@@ -1,17 +1,14 @@
 <script lang="ts">
   import Icon from "$lib/components/Icon.svelte";
-  import { skillArt } from "./art";
   import { num, phone } from "./data.svelte";
-  import Img from "./Img.svelte";
+  import Enemy from "./Enemy.svelte";
+  import MainSkill from "./MainSkill.svelte";
   import Pob from "./Pob.svelte";
   import Sheet from "./Sheet.svelte";
 
   let sheet = $state<"stats" | "defences" | "health" | null>(null);
   let open = $state(false);
   $effect(() => phone.need("core"));
-  $effect(() => {
-    if (open && sheet === "stats") phone.need("sidebar");
-  });
   const show = (s: typeof sheet) => {
     sheet = s;
     open = true;
@@ -42,11 +39,15 @@
       { label: "Effective health", color: null, value: num(n("TotalEHP")), show: n("TotalEHP") > 0 },
     ].filter((p) => p.show),
   );
+  const resist = (key: string, label: string, color: string, elemental = true) => {
+    const over = n(`${key}ResistOverCap`);
+    return { label, color, value: n(`${key}Resist`), over, short: elemental && over <= 0 && n(`${key}Resist`) < 75 };
+  };
   const resists = $derived([
-    { label: "Fire", color: "var(--c-fire)", value: n("FireResist") },
-    { label: "Cold", color: "var(--c-cold)", value: n("ColdResist") },
-    { label: "Lightning", color: "var(--c-lightning)", value: n("LightningResist") },
-    { label: "Chaos", color: "var(--c-chaos)", value: n("ChaosResist") },
+    resist("Fire", "Fire", "var(--c-fire)"),
+    resist("Cold", "Cold", "var(--c-cold)"),
+    resist("Lightning", "Lightning", "var(--c-lightning)"),
+    resist("Chaos", "Chaos", "var(--c-chaos)", false),
   ]);
   const hits = $derived([
     { label: "Physical", color: "var(--c-physical)", value: n("PhysicalMaximumHitTaken") },
@@ -81,36 +82,39 @@
 {#if !s}
   <p class="wait">Loading the build…</p>
 {:else}
-  <section class="hero" aria-label="Damage">
-    <div class="skill">
-      {#if s.mainSkill}<Img class="sicon" src={skillArt(phone.game, [s.mainSkill])} />{/if}
-      <span>{s.mainSkill ?? "No main skill"}</span>
-    </div>
+  <section class="picks" aria-label="What the build is calculated for">
+    <MainSkill />
+    <Enemy />
+  </section>
+  {#if phone.error && !open}<p class="bad" role="alert">{phone.error}</p>{/if}
+
+  <section class="hero" class:stale={phone.stale} aria-label="Damage" aria-busy={phone.stale}>
     <p class="big num">{num(headline.value)}</p>
     <p class="cap">{headline.label}</p>
     {#if playerHit}
       <dl class="minor">
-        <div><dt>Speed</dt><dd class="num">{num(n("Speed"), 2)} per second</dd></div>
-        {#if n("CritChance") > 0}<div><dt>Critical chance</dt><dd class="num">{num(n("CritChance"), 1)}%</dd></div>{/if}
-        {#if n("HitChance") > 0 && n("HitChance") < 100}<div><dt>Hit chance</dt><dd class="num">{num(n("HitChance"))}%</dd></div>{/if}
+        <div><dt>Speed</dt><dd class="num">{num(n("Speed"), 2)}/s</dd></div>
+        <div><dt>Critical chance</dt><dd class="num">{num(n("CritChance"), 1)}%</dd></div>
+        <div><dt>Hit chance</dt><dd class="num">{num(n("HitChance"))}%</dd></div>
       </dl>
     {/if}
   </section>
 
-  <section class="tiles" aria-label="Pools">
+  <section class="grid pools" aria-label="Pools">
     {#each pools as p (p.label)}
-      <div class="tile">
+      <div class="cell">
         <span class="label" style:color={p.color}>{p.label}</span>
         <span class="value num">{p.value}</span>
       </div>
     {/each}
   </section>
 
-  <section class="resists" aria-label="Resistances">
+  <section class="grid resists" aria-label="Resistances">
     {#each resists as r (r.label)}
-      <div class="res">
+      <div class="cell">
         <span class="label" style:color={r.color}>{r.label}</span>
-        <span class="value num">{num(r.value)}%</span>
+        <span class="value num" class:short={r.short}>{num(r.value)}%</span>
+        {#if r.over > 0}<span class="over num">+{num(r.over)}% over</span>{/if}
       </div>
     {/each}
   </section>
@@ -189,78 +193,91 @@
     color: var(--fg-3);
     margin: 16px 0;
   }
-  .hero {
-    padding: 18px 0 16px;
-  }
-  .skill {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--fg-1);
-    font-size: 15px;
-    min-width: 0;
-  }
-  .skill span {
+  .picks {
+    margin-top: 14px;
+    border: 1px solid var(--line-1);
+    border-radius: 10px;
+    background: var(--bg-1);
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
-  :global(.sicon) {
-    width: 28px;
-    height: 28px;
-    flex: none;
-    border-radius: 4px;
-    background: var(--bg-2);
+  .picks > :global(.pick ~ .pick) {
+    border-top: 1px solid var(--line-0);
+  }
+  .bad {
+    margin: 8px 0 0;
+    color: var(--bad);
+    font-size: 14px;
+  }
+  .hero {
+    padding: 22px 2px 18px;
+    transition: opacity 120ms;
+  }
+  .hero.stale {
+    opacity: 0.45;
   }
   .big {
-    margin: 10px 0 0;
-    font-size: clamp(34px, 11vw, 48px);
+    margin: 0;
+    font-size: clamp(38px, 12vw, 52px);
     line-height: 1;
     font-weight: 650;
     color: var(--fg-0);
     letter-spacing: -0.01em;
   }
   .cap {
-    margin: 4px 0 0;
+    margin: 6px 0 0;
     color: var(--fg-2);
     font-size: 14px;
   }
   .minor {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 18px;
-    margin: 14px 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 16px 0 0;
+    border-top: 1px solid var(--line-0);
   }
   .minor div {
     display: flex;
-    gap: 6px;
-    font-size: 13px;
+    flex-direction: column;
+    gap: 2px;
+    padding: 10px 0 0;
+  }
+  .minor div + div {
+    padding-left: 12px;
+    border-left: 1px solid var(--line-0);
   }
   .minor dt {
+    font-size: 12px;
     color: var(--fg-3);
   }
   .minor dd {
     margin: 0;
-    color: var(--fg-1);
+    font-size: 15px;
+    color: var(--fg-0);
   }
-  .tiles {
+  .grid {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border-top: 1px solid var(--line-1);
-    border-left: 1px solid var(--line-1);
+    gap: 1px;
+    border: 1px solid var(--line-1);
+    border-radius: 10px;
+    background: var(--line-1);
+    overflow: hidden;
   }
-  .tile,
-  .res {
+  .pools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pools .cell:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+  .resists {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 10px;
+  }
+  .cell {
     display: flex;
     flex-direction: column;
     gap: 2px;
     padding: 10px 12px;
-    border-right: 1px solid var(--line-1);
-    border-bottom: 1px solid var(--line-1);
+    background: var(--bg-0);
     min-width: 0;
-  }
-  .tiles .tile:last-child:nth-child(odd) {
-    grid-column: span 2;
   }
   .label {
     font-size: 13px;
@@ -274,33 +291,40 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .resists {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-left: 1px solid var(--line-1);
-  }
-  .res .value {
+  .resists .value {
     font-size: 17px;
+  }
+  .value.short {
+    color: var(--warn);
+  }
+  .over {
+    font-size: 11px;
+    color: var(--fg-3);
+    white-space: nowrap;
   }
   .rows {
     display: flex;
     flex-direction: column;
     margin-top: 16px;
-    border-top: 1px solid var(--line-1);
+    border: 1px solid var(--line-1);
+    border-radius: 10px;
+    overflow: hidden;
   }
   .rows button {
     display: flex;
     align-items: center;
     gap: 10px;
     min-height: 52px;
-    padding: 0 4px;
+    padding: 0 12px;
     border: 0;
-    border-bottom: 1px solid var(--line-1);
     background: none;
     color: var(--fg-0);
     font: inherit;
     font-size: 15px;
     text-align: left;
+  }
+  .rows button + button {
+    border-top: 1px solid var(--line-0);
   }
   .rows button > span:first-child {
     flex: 1;

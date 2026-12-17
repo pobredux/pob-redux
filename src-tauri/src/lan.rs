@@ -45,7 +45,11 @@ pub(crate) const READ_ONLY: &[&str] = &[
     "get_config",
     "list_config_options",
     "list_classes",
+    "list_bosses",
 ];
+
+// What the build is calculated for, as PoB's sidebar picks it; nothing that edits gear, gems, the tree or files.
+pub(crate) const PHONE_WRITES: &[&str] = &["set_main_skill", "set_main_skill_options", "set_enemy"];
 
 const IDLE_STOP: Duration = Duration::from_secs(30 * 60);
 const MAX_STREAMS: usize = 4;
@@ -573,9 +577,11 @@ struct EngineCall {
 }
 
 async fn engine(State(s): State<Arc<Shared>>, Json(call): Json<EngineCall>) -> Response {
-    if !READ_ONLY.contains(&call.method.as_str()) {
+    let writes = PHONE_WRITES.contains(&call.method.as_str());
+    if !writes && !READ_ONLY.contains(&call.method.as_str()) {
         return (StatusCode::FORBIDDEN, Json(json!({ "error": format!("{} is not available on the phone", call.method) }))).into_response();
     }
+    let method = call.method.clone();
     let Ok(Ok(_turn)) = tokio::time::timeout(CALL_WAIT, s.engine_turn.acquire()).await else {
         return (StatusCode::SERVICE_UNAVAILABLE, Json(json!({ "error": "the engine is busy" }))).into_response();
     };
@@ -583,6 +589,9 @@ async fn engine(State(s): State<Arc<Shared>>, Json(call): Json<EngineCall>) -> R
     let out = tauri::async_runtime::spawn_blocking(move || engine.call(&call.method, call.params)).await;
     match out {
         Ok(Ok(outcome)) => {
+            if writes {
+                let _ = s.app.emit("mcp:changed", json!({ "tool": method, "from": "phone" }));
+            }
             let mut result = outcome.result;
             redact(&mut result);
             Json(json!({ "result": result })).into_response()
@@ -765,8 +774,34 @@ mod tests {
     #[test]
     fn no_method_that_touches_files_or_the_network_is_allowed() {
         for m in ["save_build_file", "set_build_name", "load_build_file", "load_build_xml", "build_file_code", "compare_add", "trade_leagues", "trade_rates", "refresh"] {
-            assert!(!READ_ONLY.contains(&m), "{m} must not be reachable from the LAN");
+            assert!(!READ_ONLY.contains(&m) && !PHONE_WRITES.contains(&m), "{m} must not be reachable from the LAN");
         }
+        assert!(PHONE_WRITES.iter().all(|m| !READ_ONLY.contains(m)));
+    }
+
+    #[test]
+    fn phone_writes_leave_gear_gems_and_the_tree_alone() {
+        let Some(root) = pob_root() else { return };
+        let engine = boot(root, "writes");
+        sample_build(&engine);
+        engine.call("add_socket_group", &json!({})).unwrap();
+        engine.call("add_gem", &json!({ "groupIndex": 2, "nameSpec": "Spark" })).unwrap();
+        let held = |e: &pob_engine::Engine| {
+            let gems: Vec<Value> = e.call("get_skills", &Value::Null).unwrap()["socketGroups"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|g| json!(g["gems"].as_array().unwrap().iter().map(|x| json!([x["nameSpec"], x["level"], x["quality"], x["enabled"]])).collect::<Vec<_>>()))
+                .collect();
+            let items: Vec<Value> = e.call("get_items", &Value::Null).unwrap()["items"].as_array().unwrap().iter().map(|i| json!([i["id"], i["name"]])).collect();
+            json!({ "gems": gems, "items": items, "nodes": e.call("get_tree_state", &Value::Null).unwrap()["allocatedNodes"] })
+        };
+        let before = held(&engine);
+        engine.call("set_main_skill", &json!({ "index": 2 })).unwrap();
+        assert_eq!(engine.call("get_build", &Value::Null).unwrap()["mainSocketGroup"], 2);
+        engine.call("set_main_skill_options", &json!({ "groupIndex": 2, "mainActiveSkill": 1 })).unwrap();
+        engine.call("set_enemy", &json!({ "boss": "Boss" })).unwrap();
+        assert_eq!(held(&engine), before);
     }
 
     fn pob_root() -> Option<PathBuf> {

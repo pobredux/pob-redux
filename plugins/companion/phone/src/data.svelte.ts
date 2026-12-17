@@ -1,4 +1,5 @@
 import type {
+  BossEntry,
   BuildInfo,
   BuildSummary,
   ClassInfo,
@@ -7,6 +8,8 @@ import type {
   ItemInfo,
   JewelRadius,
   SanityCheck,
+  Sidebar,
+  SidebarEnemy,
   SidebarRow,
   Skills,
   SlotsResponse,
@@ -27,7 +30,10 @@ const FIELDS = [
   "Armour", "Evasion", "MeleeEvadeChance", "EffectiveBlockChance", "EffectiveSpellBlockChance", "EffectiveSpellSuppressionChance",
   "LifeRegenRecovery", "ManaRegenRecovery", "EnergyShieldRegenRecovery", "EffectiveMovementSpeedMod",
   "Minion.CombinedDPS", "Minion.TotalDPS",
+  "FireResistOverCap", "ColdResistOverCap", "LightningResistOverCap", "ChaosResistOverCap",
 ];
+
+type Change = "set_main_skill" | "set_main_skill_options" | "set_enemy";
 
 const nf = new Map<number, Intl.NumberFormat>();
 export function num(v: number, digits = 0): string {
@@ -42,6 +48,8 @@ class Phone {
   stats = $state.raw<Record<string, number | string | boolean | null>>({});
   sanity = $state.raw<SanityCheck | null>(null);
   sidebar = $state.raw<SidebarRow[] | null>(null);
+  enemy = $state.raw<SidebarEnemy | null>(null);
+  bosses = $state.raw<BossEntry[] | null>(null);
   tree = $state.raw<TreeState | null>(null);
   slots = $state.raw<SlotsResponse | null>(null);
   items = $state.raw<ItemInfo[]>([]);
@@ -55,6 +63,9 @@ class Phone {
   live = $state(false);
   lost = $state(false);
   failed = $state(false);
+  /** A change from this phone is waiting for PoB to recalculate. */
+  stale = $state(false);
+  error = $state("");
 
   private gen = $state(0);
   private tick = $state(0);
@@ -62,6 +73,7 @@ class Phone {
   private pending = new Map<Part, number>();
   private fails = 0;
   private perGame = "";
+  private seen: Rev | null = null;
 
   n(key: string): number {
     const v = this.stats[key];
@@ -106,12 +118,17 @@ class Phone {
         this.summary = summary;
         this.stats = stats.stats;
         this.sanity = sanity;
+        this.stale = false;
         await this.loadPerGame();
         return;
       }
-      case "sidebar":
-        this.sidebar = (await call<{ rows: SidebarRow[] }>("get_sidebar")).rows;
+      case "sidebar": {
+        const side = await call<Sidebar>("get_sidebar");
+        this.sidebar = side.rows;
+        this.enemy = side.enemy ?? null;
+        if (this.enemy?.hasMonsters && !this.bosses) this.bosses = (await call<{ bosses: BossEntry[] }>("list_bosses")).bosses;
         return;
+      }
       case "tree":
         this.tree = await call<TreeState>("get_tree_state");
         return;
@@ -150,20 +167,42 @@ class Phone {
     this.classes = classes.classes;
     this.radii = radii.radii;
     this.options = null;
+    this.bosses = null;
     this.perGame = key;
+  }
+
+  async change(method: Change, params: unknown): Promise<boolean> {
+    this.stale = true;
+    this.error = "";
+    const gen = this.gen;
+    try {
+      const result = await call<unknown>(method, params);
+      if (method === "set_enemy") this.enemy = result as SidebarEnemy;
+      else this.skills = result as Skills;
+      const rev = await call<Rev>("build_rev");
+      if (!this.seen || rev.rev !== this.seen.rev || rev.build !== this.seen.build) this.gen++;
+      else if (this.gen === gen) this.stale = false;
+      this.seen = rev;
+      return true;
+    } catch (e) {
+      if (e instanceof Unauthorized) this.lost = true;
+      else this.error = e instanceof Error ? e.message : String(e);
+      this.stale = false;
+      return false;
+    }
   }
 
   connect(): () => void {
     const stop = new AbortController();
-    let last: Rev | null = null;
     void (async () => {
       let wait = 1000;
       while (!stop.signal.aborted && !this.lost && auth.token) {
         try {
           await watch((r) => {
             this.live = true;
+            const last = this.seen;
             if (last && (r.rev !== last.rev || r.build !== last.build || r.game !== last.game)) this.gen++;
-            last = r;
+            this.seen = r;
             wait = 1000;
           }, stop.signal);
         } catch (e) {

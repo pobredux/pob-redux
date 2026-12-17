@@ -618,15 +618,19 @@ has a **Timeline** to step through the plan and add named milestones. Plans save
 
 A Tools sub-tab added by the Phone companion plugin (Settings > Plugins); it opens without a build.
 **Start** shows a QR code and an address on the local network; a phone on the same Wi-Fi that scans it
-sees the open build in five tabs along the bottom: Overview (main skill damage, pools, resistances,
-and sheets for all stats, defences and build health), Tree (the passive tree: drag to pan, pinch or
+sees the open build in five tabs along the bottom: Overview (pickers for the main skill, the minion and
+the enemy, then damage, pools, resistances, and sheets for all stats, defences and build health), Tree (the passive tree: drag to pan, pinch or
 double-tap to zoom, search, tap a node or jewel socket for its stats), Gear (equipped items by weapon
 set; tap one for its tooltip), Skills (socket groups; tap a gem for its tooltip) and Config (the
-options set away from their defaults). It updates as the build changes. The phone can only read: it
-cannot edit the build, open files or start trade searches. The connection is plain HTTP, so
+options set away from their defaults). It updates as the build changes. The phone can change only what
+the build is calculated for, as the sidebar does: the main skill (with its active skill, stat set, part
+and trigger source), the minion (with its skill and item set) and the enemy (type, boss and resistance
+penalty). The desktop shows each change at once. The phone cannot edit gear, gems
+or the tree, open files or start trade searches. The connection is plain HTTP, so
 the phone's browser blocks copying the build code. **Stop**, switching the plugin off, closing the app
 or 30 minutes without use ends it, and the old code stops working. If Windows marks the network as
-Public, the tab warns before anyone scans.
+Public, the tab warns before anyone scans. While it runs, the tab shows the code beside the address
+(with a copy button) and the number of phones connected; **Hide code** and **Show code** toggle the code.
 
 Scanning the code also pairs the phone. A paired phone can add the page to its home screen and open it
 later without the code, but only while the server is running. The server keeps the same port between

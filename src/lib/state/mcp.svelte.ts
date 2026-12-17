@@ -59,11 +59,11 @@ class McpStore {
     if (!this.confirm) await invoke("mcp_set_confirm", { confirm: false }).catch(() => {});
     if (!this.listening) {
       this.listening = true;
-      await listen<{ tool: string }>("mcp:changed", () => {
+      await listen<{ tool: string; from?: string }>("mcp:changed", (e) => {
         // a client changed the build; re-pull so every view shows PoB's new state
         clearTimeout(this.syncTimer);
         this.syncTimer = setTimeout(() => {
-          build.run(async () => {}, { user: false }).then(() => {
+          build.run(async () => {}, { user: e.payload.from === "phone" }).then(() => {
             if (build.view === "import" && build.loaded) build.view = "tree";
           });
         }, 60);
