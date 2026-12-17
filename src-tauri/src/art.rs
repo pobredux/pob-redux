@@ -133,7 +133,7 @@ fn valid_path(path: &str) -> bool {
     path.starts_with("Art/") && path.split('/').all(|part| !part.is_empty() && part != "..") && !path.contains(['\\', ':'])
 }
 
-async fn route(cache: &Path, rel: &str) -> Response<Vec<u8>> {
+pub(crate) async fn route(cache: &Path, rel: &str) -> Response<Vec<u8>> {
     match rel.splitn(3, '/').collect::<Vec<_>>().as_slice() {
         ["maps", file] => match file.strip_suffix(".json") {
             Some(game) if valid_game(game) => map(cache, game).await,

@@ -9,6 +9,7 @@ mod game_data;
 mod game_locale;
 mod tree_art;
 mod mcp;
+mod lan;
 mod tools;
 mod plugins;
 mod library;
@@ -1683,6 +1684,9 @@ pub fn run() {
             mcp::mcp_start,
             mcp::mcp_stop,
             mcp::mcp_set_confirm,
+            lan::lan_start,
+            lan::lan_stop,
+            lan::lan_status,
             ai_tools,
             ai_instructions,
             ai_log_append,

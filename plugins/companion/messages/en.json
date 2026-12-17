@@ -1,0 +1,18 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "companion_name": "Phone companion",
+  "companion_description": "Show the open build on a phone on the same network. The phone can read the build but cannot change it.",
+  "companion_view": "Phone",
+  "companion_intro": "Scan the code with a phone on the same Wi-Fi to see the open build's stats, skills and items. The phone cannot change the build or reach your files.",
+  "companion_start": "Start",
+  "companion_stop": "Stop",
+  "companion_address": "Address",
+  "companion_phones": "Phones connected: {count}",
+  "companion_show_code": "Show code",
+  "companion_hide_code": "Hide code",
+  "companion_code_alt": "QR code for the phone address",
+  "companion_warn_http": "The connection is not encrypted. Anyone who can read this network's traffic can see the build and the code.",
+  "companion_warn_public": "Windows marks this network as Public. Start the companion only on a network you trust.",
+  "companion_firewall": "If Windows asks whether to allow PoB Redux on networks, allow private networks only.",
+  "companion_stops": "It stops when you press Stop, switch the plugin off or close the app, and after 30 minutes without use."
+}

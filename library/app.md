@@ -549,6 +549,20 @@ tree; the side panel's **Choices** list does the same. The bar holds the plan li
 **Open a share code**). Pasting a share code anywhere on the tab opens it. In PoE2 the side panel
 has a **Timeline** to step through the plan and add named milestones. Plans save as you go.
 
+### Phone
+
+A Tools sub-tab added by the Phone companion plugin (Settings > Plugins); it opens without a build.
+**Start** shows a QR code and an address on the local network; a phone on the same Wi-Fi that scans it
+sees the open build in five tabs along the bottom: Overview (main skill damage, pools, resistances,
+and sheets for all stats, defences and build health), Tree (the passive tree: drag to pan, pinch or
+double-tap to zoom, search, tap a node or jewel socket for its stats), Gear (equipped items by weapon
+set; tap one for its tooltip), Skills (socket groups; tap a gem for its tooltip) and Config (the
+options set away from their defaults). It updates as the build changes. The phone can only read: it
+cannot edit the build, open files or start trade searches. The connection is plain HTTP, so
+the phone's browser blocks copying the build code. **Stop**, switching the plugin off, closing the app
+or 30 minutes without use ends it, and the old code stops working. If Windows marks the network as
+Public, the tab warns before anyone scans.
+
 ## Settings (Ctrl+,)
 
 Settings fills the window: the stats sidebar and the assistant panel are hidden while it is open, and Ctrl+B does

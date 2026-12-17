@@ -56,6 +56,34 @@ export const assistant = {
   },
 };
 
+export type LanStatus = {
+  running: boolean;
+  plugin: string | null;
+  url: string | null;
+  address: string | null;
+  qrSvg: string | null;
+  phones: number;
+  warnings: ("plain-http" | "public-network")[];
+};
+
+/** Serves the plugin's `phone/` files to browsers on the local network; the app owns the server, its token and the read-only method list. */
+export function lanServer(id: string) {
+  return {
+    start() {
+      const all = pluginList().find((p) => p.id === id)?.data?.[game.current] ?? {};
+      const files = Object.fromEntries(
+        Object.entries(all)
+          .filter(([rel]) => rel.startsWith("phone/"))
+          .map(([rel, f]) => [rel.slice("phone/".length), f]),
+      );
+      return invoke<LanStatus>("lan_start", { plugin: id, files });
+    },
+    stop: () => invoke<LanStatus>("lan_stop"),
+    status: () => invoke<LanStatus>("lan_status"),
+    listen: (handler: (s: LanStatus) => void): Promise<UnlistenFn> => listen<LanStatus>("lan:status", (e) => handler(e.payload)),
+  };
+}
+
 /** The plugin's native commands (`Plugin::command` in Rust) and the events it emits with `Host::emit`. */
 export function pluginHost(id: string) {
   const file = (rel: string): string | null => {

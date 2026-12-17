@@ -20,5 +20,5 @@
       "$lib/*": ["./src/lib/*"]
     }
   },
-  "include": ["src/**/*.ts", "src/**/*.svelte", "plugins/*/src/**/*.ts", "plugins/*/src/**/*.svelte", "vite.config.ts"]
+  "include": ["src/**/*.ts", "src/**/*.svelte", "plugins/*/src/**/*.ts", "plugins/*/src/**/*.svelte", "plugins/*/phone/src/**/*.ts", "plugins/*/phone/src/**/*.svelte", "vite.config.ts"]
 }

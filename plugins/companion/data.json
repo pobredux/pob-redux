@@ -1,0 +1,54 @@
+{
+  "poe1": {
+    "phone/assets/Figtree-Italic-Be74KLPS.ttf": {
+      "hash": "94dec1f18b9275d69e8b4a91b6514bdc18199048347e1c36e1285b11b0b87653",
+      "size": 62632
+    },
+    "phone/assets/Figtree-nnuniQY3.ttf": {
+      "hash": "26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714",
+      "size": 62712
+    },
+    "phone/assets/fontin-smallcaps-sp4nWI9E.ttf": {
+      "hash": "1d860a787d69032d5cdf2778491721a6c674112418aa6a8793a1a6785ae0a6d9",
+      "size": 50876
+    },
+    "phone/assets/index-CNQcJeH5.css": {
+      "hash": "f70b12926591bfa1e80d5e407da5529e83987f77e4a2bb342613107ded5c785d",
+      "size": 48354
+    },
+    "phone/assets/index-DUjRAU70.js": {
+      "hash": "8490f8c238a5039add8b3cdd56af0f6e4e545de024311d8cf07094dd815e66c2",
+      "size": 163736
+    },
+    "phone/index.html": {
+      "hash": "62354185ee8787a96f2265a41494634e8316d8140864fbdba6fcafa51a8236cb",
+      "size": 575
+    }
+  },
+  "poe2": {
+    "phone/assets/Figtree-Italic-Be74KLPS.ttf": {
+      "hash": "94dec1f18b9275d69e8b4a91b6514bdc18199048347e1c36e1285b11b0b87653",
+      "size": 62632
+    },
+    "phone/assets/Figtree-nnuniQY3.ttf": {
+      "hash": "26ad3db9b31ff7dde67a91ff515d022d2f495cd506590699cf264f0bfe6fb714",
+      "size": 62712
+    },
+    "phone/assets/fontin-smallcaps-sp4nWI9E.ttf": {
+      "hash": "1d860a787d69032d5cdf2778491721a6c674112418aa6a8793a1a6785ae0a6d9",
+      "size": 50876
+    },
+    "phone/assets/index-CNQcJeH5.css": {
+      "hash": "f70b12926591bfa1e80d5e407da5529e83987f77e4a2bb342613107ded5c785d",
+      "size": 48354
+    },
+    "phone/assets/index-DUjRAU70.js": {
+      "hash": "8490f8c238a5039add8b3cdd56af0f6e4e545de024311d8cf07094dd815e66c2",
+      "size": 163736
+    },
+    "phone/index.html": {
+      "hash": "62354185ee8787a96f2265a41494634e8316d8140864fbdba6fcafa51a8236cb",
+      "size": 575
+    }
+  }
+}

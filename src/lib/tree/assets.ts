@@ -26,6 +26,8 @@ export interface AssetManifest {
   lods?: Record<string, Lod[]>;
 }
 
+export type FetchAsset = (file: string) => Promise<Response>;
+
 interface Slot {
   img: ImageBitmap | HTMLImageElement | null;
   ready: boolean;
@@ -34,7 +36,7 @@ interface Slot {
 }
 
 /**
- * Lazily loads sprite sheets through the app's `pobasset://` protocol and draws
+ * Lazily loads sprite sheets through the app's `pobasset://` protocol, or `fetchAsset` when given, and draws
  * named assets with PoB's `DrawAsset` semantics (centre + half extents).
  */
 export class AssetStore {
@@ -46,7 +48,10 @@ export class AssetStore {
   onReady: () => void = () => {};
   private listeners = new Set<() => void>();
 
-  constructor(readonly manifest: AssetManifest) {
+  constructor(
+    readonly manifest: AssetManifest,
+    private readonly fetchAsset?: FetchAsset,
+  ) {
     for (const section of [manifest.assets, manifest.disabled]) {
       for (const r of Object.values(section)) {
         const ext = Math.max(r.x + r.w, r.y + r.h);
@@ -68,11 +73,12 @@ export class AssetStore {
     return !!this.slots.get(file)?.failed;
   }
 
-  static async load(version: string): Promise<AssetStore | null> {
+  static async load(version: string, fetchAsset?: FetchAsset): Promise<AssetStore | null> {
     try {
-      const res = await fetch(convertFileSrc(`TreeData/${version}/web/manifest.json`, "pobasset"));
+      const file = `TreeData/${version}/web/manifest.json`;
+      const res = await (fetchAsset ? fetchAsset(file) : fetch(convertFileSrc(file, "pobasset")));
       if (!res.ok) return null;
-      return new AssetStore((await res.json()) as AssetManifest);
+      return new AssetStore((await res.json()) as AssetManifest, fetchAsset);
     } catch {
       return null;
     }
@@ -101,7 +107,8 @@ export class AssetStore {
       const slot: Slot = { img: null, ready: false, failed: false, wanted: !quiet };
       this.slots.set(file, slot);
       const epoch = this.retryEpoch;
-      const url = convertFileSrc(file, "pobasset");
+      const own = this.fetchAsset;
+      const url = own ? "" : convertFileSrc(file, "pobasset");
       const settled = () => {
         if (!slot.wanted || this.disposed) return;
         this.onReady();
@@ -126,19 +133,25 @@ export class AssetStore {
         slot.failed = true;
         settled();
       };
-      const element = () => {
+      const element = (blob?: Blob) => {
         if (this.disposed || this.slots.get(file) !== slot) return;
         const img = new Image();
+        const src = blob ? URL.createObjectURL(blob) : url;
+        const settle = (then: () => void) => () => {
+          if (blob) URL.revokeObjectURL(src);
+          then();
+        };
         img.crossOrigin = "anonymous";
-        img.onload = () => done(img);
-        img.onerror = fail;
-        img.src = url;
+        img.onload = settle(() => done(img));
+        img.onerror = settle(fail);
+        img.src = src;
       };
+      const get = () => (own ? own(file) : fetch(url)).then((r) => (r.ok ? r.blob() : null));
       // Decoded off the main thread; an <img> decodes on its first draw, mid-frame.
       if (typeof createImageBitmap === "function") {
-        fetch(url)
-          .then((r) => (r.ok ? r.blob() : null))
-          .then((b) => (b ? createImageBitmap(b, { premultiplyAlpha: "premultiply" }).then(done, element) : fail()), fail);
+        get().then((b) => (b ? createImageBitmap(b, { premultiplyAlpha: "premultiply" }).then(done, () => element(own ? b : undefined)) : fail()), fail);
+      } else if (own) {
+        get().then((b) => (b ? element(b) : fail()), fail);
       } else {
         element();
       }
