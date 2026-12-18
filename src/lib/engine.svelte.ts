@@ -1360,6 +1360,8 @@ export interface SocketGroup {
   /** On a socketed group: the item's support-less copy of the same skill. */
   grantedCopy?: number;
   mercenary: boolean;
+  /** PoE2: the weapon sets the skill is used in. `lock` says what fixes them: the weapon that grants it, or Spirit it reserves. */
+  weaponSets: { sets: { set: number; on: boolean; usable: boolean }[]; lock: "item" | "spirit" | null } | null;
   mainActiveSkill: number | null;
   gems: GemInfo[];
   skills: SkillEntry[];
@@ -2744,7 +2746,7 @@ export const engine = {
   copySkillSet: (id?: number, title?: string) => call<Skills>("copy_skill_set", { id, title }),
   renameSkillSet: (id: number, title: string) => call<Skills>("rename_skill_set", { id, title }),
   deleteSkillSet: (id: number) => call<Skills>("delete_skill_set", { id }),
-  setSocketGroup: (index: number, patch: Partial<Pick<SocketGroup, "enabled" | "includeInFullDPS" | "label" | "slot" | "mainActiveSkill" | "groupCount">>) =>
+  setSocketGroup: (index: number, patch: Partial<Pick<SocketGroup, "enabled" | "includeInFullDPS" | "label" | "slot" | "mainActiveSkill" | "groupCount">> & { weaponSets?: number[] }) =>
     call<Skills>("set_socket_group", { index, ...patch }),
   /** PoE1: pass no gemId to remove it. */
   setImbuedSupport: (index: number, gemId?: string) => call<Skills>("set_imbued_support", { index, gemId }),

@@ -424,8 +424,12 @@ skill**. The arrows reorder groups; right-click or Delete removes one. Groups Po
 mechanic, such as Thorns or the enemy explosion, show **Mechanic** in place of gem dots. Selecting
 one lists the items, passives and skills that grant it, in place of the gem table; such a group
 takes no gems and cannot be deleted. A weapon's default attack (Mace Strike, Bow Shot) carries the
-granted mark, and selecting it names the weapon. The right side edits the selected group: label,
-Full DPS and Enabled checkboxes, the skill's options (skill part, stages, minion, minion skill, and
+granted mark, and selecting it names the weapon. A group used in only some weapon sets shows their
+numerals in the list. PoB calculates a skill with the weapons and weapon set passives of its set: the
+active set when the skill is in it, otherwise the first set it is in. A set the skill cannot use is
+greyed out, with the reason on hover. The right side edits the selected group: label, in PoE2
+**Weapon set** I and II (III with an additional weapon set), Full DPS and Enabled checkboxes, the
+skill's options (skill part, stages, minion, minion skill, and
 **Triggered by** for the main skill when it is triggered), and
 the gem table, with each gem's icon. In a group an item or a passive grants, the skill's own level and quality
 boxes are locked: the source sets them, and an item passes its quality to the skill it grants. PoE2 lowers an

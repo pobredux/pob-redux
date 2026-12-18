@@ -827,7 +827,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ),
         rw(
             "set_socket_group",
-            "Change a socket group's label, slot, enabled state, Full DPS inclusion, or main active skill. Omit a field to leave it unchanged.",
+            "Change a socket group's label, slot, enabled state, Full DPS inclusion, weapon sets, or main active skill. Omit a field to leave it unchanged.",
             obj(
                 json!({
                     "index": group_index(),
@@ -836,6 +836,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
                     "label": prop("string", "Group label"),
                     "slot": prop("string", "Item slot, or empty string for none"),
                     "include_in_full_dps": prop("boolean", "Count this group in Full DPS"),
+                    "weapon_sets": { "type": "array", "items": { "type": "integer" }, "description": "Weapon sets the skill is used in, e.g. [2]. PoB calculates it with that set's weapons and weapon set passives. get_skills' weaponSets lists the sets, which are usable, and what locks them" },
                     "main_active_skill": prop("integer", "1-based index of the active skill within the group")
                 }),
                 &[],
@@ -960,6 +961,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
 
 /// PoE1 wording for the tools whose PoE2 text names PoE2 mechanics.
 const POE1_TEXT: &[(&str, &str)] = &[
+    ("set_socket_group", "Change a socket group's label, slot, enabled state, Full DPS inclusion, or main active skill. Omit a field to leave it unchanged."),
     ("load_build", "Open a build in the app, replacing the one that is open. `source` may be a PoB share code, a pobb.in / Maxroll / Mobalytics / poe.ninja / Pastebin / Rentry link (a Mobalytics build page loads the PoB code its author attached), a local path to a .xml build, or raw PoB build XML."),
     ("sanity_check", "Review the open build and return ranked findings, each with `severity` (high/medium/low), `area`, `message` and a suggested `fix`. Respects build mechanics from PoB's resolved calculations: damage-taken-as conversions (e.g. Sublime Vision, Tempered by War, Divine Flesh, Mahuxotl's Machination), ignored or overridden resistances (Doryani's Prototype, Veil of the Night), lowered max-res caps (Transcendence, Replica Loreweave), Chaos Inoculation, Mind Over Matter, Eldritch Battery, Ward, The Traitor, Micro-Distillery Belt, pseudo-link Elder/Shaper/Essence items, dual-skill setups (e.g. Righteous Fire + Fire Trap), Righteous Fire net regen sustain, and Crystallised Omniscience. Covers resistances, passive and level-gated ascendancy points, effective supports on the main skill, reservation and skill cost warnings, usable flask slots, pantheon gods, defensive pools, movement speed, unmet attribute or Omniscience requirements, dead reduced-attribute-requirement rare affixes, and active gem errors. A finding with `ignored: true` is one the user chose to ignore for this build: leave it alone unless they ask about it. The `high`/`medium`/`low` counts leave ignored findings out. Run it again after a change: it is the cheapest check that the change did not break something else. An empty list is not proof the build is sound, and a finding is about numbers only: it cannot see how skills interact in play."),
     ("build_summary", "One compact snapshot of the open build: level, class, ascendancy, main skill and its support count, every skill as `skills` (group index, skill, `press` = active/persistent/trigger/granted/mercenary, support count, enabled, main, `grantedBy` for an item's skill and `duplicateOf` pointing at a socketed copy); a link can hold several skills and each is listed. `persistent` means it reserves mana or life (auras, heralds, golems, spectres, stances); `trigger` means a trigger support, a skill or an item fires it; `mercenary` means the Mercenary uses it (get_mercenary). Also: how many skills need a keypress (`activeSkills`), passive points used against the budget available at that level, ascendancy points, life, energy shield, mana, mana and life reservation (`manaReserved`, `manaReservedPercent`, `manaUnreserved` and the life equivalents), flasks equipped and active, bandit and pantheon gods, resistances, attributes, `requirements` (per attribute: need, have, met, and the item or gem that sets it; the highest single source, never a sum), movement speed, DPS, `keystones` (allocated or granted by items) and `keystoneRules`: plain rules for keystones that change which lines matter. Follow keystoneRules before recommending a line. `identity` says what the build is: `pool` (life, es, life+es or mana), `defence` (the armour, evasion and energy shield layers that matter, judged from `evadeChance` and `armourReduction` against a fixed enemy at the character's level and from energy shield bases, or null for none), `avoidance` (block, suppress), `stacks` (a stat PoB shows the damage scaling with, and the damage gained from 10% more of it), `damage` (attack, spell, minion or other, over time, main element, crit), `tags` and `rules`. Follow identity rules as you follow keystoneRules: keep the defence family and stacked stats unless the user asks to change them. Only `active` skills cost a keypress. Prefer this over several get_stats calls when starting to advise on a build."),
@@ -1192,6 +1194,9 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
             "new_build" => props["bloodline"] = prop("string", "Bloodline name or id from list_classes"),
             "select_class" => props["secondary_ascend_class_id"] = prop("integer", "Bloodline id from list_classes' secondaryAscendancies (0 for none)"),
             "add_socket_group" | "set_socket_group" => {
+                if let Some(p) = props.as_object_mut() {
+                    p.remove("weapon_sets");
+                }
                 props["slot"] = prop("string", "Item the group's gems are socketed in, from get_skills' socketSlots, or empty string for none. Gems get that item's socketed-gem modifiers; an imbued support moves with the group unless the new item has one");
             }
             "list_valid_supports" => props["imbued"] = prop("boolean", "List the supports that can be this group's imbued support (set_imbued_support) instead"),
@@ -2299,6 +2304,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                         "label": arg_str(args, "label"),
                         "slot": arg_str(args, "slot"),
                         "includeInFullDPS": arg_bool(args, "include_in_full_dps"),
+                        "weaponSets": args.get("weapon_sets"),
                         "mainActiveSkill": arg_i64(args, "main_active_skill")?,
                     }),
                 )?,

@@ -246,6 +246,15 @@
   function patchGroup(index: number, patch: Record<string, unknown>) {
     build.run(() => engine.setSocketGroup(index, patch));
   }
+  function toggleWeaponSet(g: SocketGroup, set: number) {
+    const weaponSets = g.weaponSets!.sets.filter((s) => (s.set === set ? !s.on : s.on)).map((s) => s.set);
+    if (weaponSets.length) patchGroup(g.index, { weaponSets });
+  }
+  function weaponSetBlock(g: SocketGroup, set: number) {
+    const { sets, lock } = g.weaponSets!;
+    if (lock) return lock === "item" ? m.skills_set_locked() : m.skills_set_spirit();
+    return sets.find((s) => s.set === set)!.usable ? null : m.skills_set_unusable({ set: "I".repeat(set) });
+  }
   function patchGem(g: number, i: number, patch: Record<string, unknown>) {
     build.run(() => engine.setGem(g, i, patch));
   }
@@ -534,6 +543,12 @@
               <span class="gslot">{m.skills_tag_mechanic()}</span>
             {:else}
               {#if gslot}<span class="gslot">{gslot}</span>{/if}
+              {#if g.weaponSets?.sets.some((s) => !s.on)}
+                {@const on = g.weaponSets.sets.filter((s) => s.on).map((s) => s.set)}
+                <span class="gsets" title={m.tree_in_weapon_set({ set: on.map((s) => "I".repeat(s)).join(", ") })}>
+                  {#each on as set (set)}<span class="set{set}">{"I".repeat(set)}</span>{/each}
+                </span>
+              {/if}
               {#if g.gems.length}
                 <span class="gdots" aria-hidden="true">
                   {#each g.gems as gem (gem.index)}
@@ -571,6 +586,19 @@
           {#if sel.slot && !sel.grantedBy && !socketSlots}<span class="dim small">{m.skills_socketed_in({ slot: sel.slot })}</span>{/if}
           {#if markOf(sel)}{@const sm = markOf(sel)!}<span class="dim small">{sm.glyph} {sm.text}</span>{/if}
           <span class="grow"></span>
+          {#if sel.weaponSets}
+            <div class="fld-inline" role="group" aria-label={m.items_weapon_set()}>
+              <span class="label">{m.items_weapon_set()}</span>
+              <span class="wset">
+                {#each sel.weaponSets.sets as s (s.set)}
+                  {@const block = weaponSetBlock(sel, s.set)}
+                  <button class="btn sm" class:on={s.on} aria-pressed={s.on} aria-label={m.tree_in_weapon_set({ set: "I".repeat(s.set) })} title={block ?? (s.on && sel.weaponSets.sets.filter((x) => x.on).length === 1 ? m.skills_set_last() : null)} disabled={!!block || build.busy > 0} onclick={() => toggleWeaponSet(sel, s.set)}
+                    ><span class="set{s.set}">{"I".repeat(s.set)}</span></button
+                  >
+                {/each}
+              </span>
+            </div>
+          {/if}
           <label class="chk small"><input type="checkbox" checked={sel.includeInFullDPS} onchange={(e) => patchGroup(sel.index, { includeInFullDPS: (e.target as HTMLInputElement).checked })} /> {m.skills_full_dps()}</label>
           <label class="chk small"><input type="checkbox" checked={sel.enabled} onchange={(e) => patchGroup(sel.index, { enabled: (e.target as HTMLInputElement).checked })} /> {m.skills_enabled()}</label>
           {#if sel.groupCount !== null && sel.groupCount !== undefined}
@@ -1103,6 +1131,44 @@
     flex-shrink: 0;
     font-size: var(--fs-xs);
     color: var(--fg-3);
+  }
+  .gsets {
+    flex-shrink: 0;
+    display: inline-flex;
+    gap: 4px;
+    font-size: var(--fs-xs);
+    font-weight: 600;
+  }
+  .set1 {
+    color: var(--bad);
+  }
+  .set2 {
+    color: var(--ok);
+  }
+  .set3 {
+    color: var(--ws3);
+  }
+  .wset {
+    display: inline-flex;
+  }
+  .wset .btn {
+    border-radius: 0;
+    font-weight: 600;
+  }
+  .wset .btn.on:disabled {
+    opacity: 1;
+  }
+  .wset .btn:not(.on) span {
+    color: var(--fg-3);
+  }
+  .wset .btn:first-child {
+    border-radius: var(--r-1) 0 0 var(--r-1);
+  }
+  .wset .btn:last-child {
+    border-radius: 0 var(--r-1) var(--r-1) 0;
+  }
+  .wset .btn + .btn {
+    border-left: 0;
   }
   .gdots {
     flex-shrink: 0;

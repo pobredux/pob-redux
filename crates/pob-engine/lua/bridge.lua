@@ -384,6 +384,34 @@ function gemUtil.skillDisplayName(activeSkill)
 	return name and name:gsub("%s*:?%s*{0}", ""):match("^%s*(.-)%s*$") or nil
 end
 
+function gemUtil.weaponSets(group)
+	if not IS_POE2 or group.mercenary then return null end
+	local tab = build.skillsTab
+	local locked = tab:IsSocketGroupWeaponSetLocked(group)
+	local sets = array({})
+	for set = 1, build.itemsTab:GetWeaponSetCount() do
+		local on = group["set" .. set] ~= false
+		sets[set] = { set = set, on = on, usable = locked and on or not locked and tab:IsSocketGroupWeaponSetValid(group, set) }
+	end
+	return { sets = sets, lock = locked and "item" or group.forcedBoth and "spirit" or null }
+end
+
+function gemUtil.setWeaponSets(group, list)
+	local info = gemUtil.weaponSets(group)
+	if info == null then error("this skill has no weapon sets to choose", 0) end
+	if info.lock == "item" then error("this skill comes from a weapon and only works in that weapon's set", 0) end
+	if info.lock == "spirit" then error("this skill reserves Spirit in every weapon set, so it stays in all of them", 0) end
+	local wanted = {}
+	for _, set in ipairs(type(list) == "table" and list or {}) do
+		local entry = info.sets[tonumber(set)]
+		if not entry then error("unknown weapon set " .. tostring(set), 0) end
+		if not entry.usable then error("this skill cannot be used with the weapons in set " .. entry.set, 0) end
+		wanted[entry.set] = true
+	end
+	if not next(wanted) then error("a skill needs at least one weapon set", 0) end
+	for _, entry in ipairs(info.sets) do group["set" .. entry.set] = wanted[entry.set] == true end
+end
+
 -- Where an item-granted socket group comes from. Such a group cannot be
 -- removed or re-socketed; it leaves with the item.
 function gemUtil.grantedBy(group)
@@ -5394,6 +5422,7 @@ M.get_skills = function()
 			-- comes with the item and is not a socket the player filled.
 			grantedBy = gemUtil.grantedBy(group),
 			mercenary = group.mercenary == true,
+			weaponSets = gemUtil.weaponSets(group),
 			mainActiveSkill = opt(group.mainActiveSkill),
 			gems = gems,
 			skills = groupSkills(group),
@@ -6116,6 +6145,7 @@ M.set_socket_group = function(p)
 	ensureBuild()
 	p = p or {}
 	local group = requireGroup(p.index, p.skill)
+	if p.weaponSets ~= nil and p.weaponSets ~= null then gemUtil.setWeaponSets(group, p.weaponSets) end
 	if p.enabled ~= nil then group.enabled = p.enabled end
 	if p.includeInFullDPS ~= nil then group.includeInFullDPS = p.includeInFullDPS end
 	if p.label ~= nil then group.label = p.label end
