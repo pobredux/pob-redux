@@ -1,7 +1,7 @@
 # PoE2 loot filters
 
 Tools > Loot filter customises NeverSink's MIT filter. Settings are global, independent of builds
-and build Undo. The source is pinned to 0.10.4a, not a live economy feed. No account upload.
+and build Undo. The source is pinned to 1.0.1a, not a live economy feed. No account upload.
 
 Read `get_loot_filter` first: it gives settings, detected build fit, and groups with exact `type`
 and `tier` ids, a `section` id matching the editor, shown state, real look, item count and up to five BaseTypes.
@@ -23,7 +23,7 @@ asked with `set_loot_filter`. It validates values and the UI refreshes immediate
   and minimap star; explicit `look` fields override these defaults.
 
 Strictness is 0–6, default 2 (Semi-strict). Very strict and above hide too much while levelling.
-Styles: default, darkmode, vaal, aura, cobalt, mythic, zen. Keep custom sounds out.
+Styles: default, darkmode, vaal, aura, cobalt, mythic, zen, nebula, sunprism. Keep custom sounds out.
 
 A tier override uses `type|tier`, applies to all blocks sharing those tags, and can set `show`,
 `text`, `border`, `background` (four RGBA integers 0–255), `font_size` (18–45), `beam` ({colour,

@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[1]
 module = root / 'native/src/lib.rs'
 sha = re.search(r'pub const SOURCE_COMMIT: &str = "([a-f0-9]+)"', module.read_text())[1]
 repo = 'NeverSinkDev/NeverSink-Filter-for-PoE2'
-styles = ['default', 'darkmode', 'vaal', 'aura', 'cobalt', 'mythic', 'zen']
+styles = ['default', 'darkmode', 'vaal', 'aura', 'cobalt', 'mythic', 'zen', 'nebula', 'sunprism']
 
 def fetch(url):
   with urllib.request.urlopen(url) as response:

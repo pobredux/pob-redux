@@ -155,6 +155,34 @@ Show # %D4 $type->leveling->rare->weapons $tier->quarterstaves !gear_highlighted
 	SetFontSize 40
 	SetBackgroundColor 20 20 0 255
 
+Show # %D4 $type->leveling->rare->weapons $tier->daggers !gear_highlightedsize
+	Rarity Rare
+	Class == "Daggers"
+	AreaLevel <= 64
+	SetFontSize 40
+	SetBackgroundColor 20 20 0 255
+
+Show # %D4 $type->leveling->rare->weapons $tier->onehandswords !gear_highlightedsize
+	Rarity Rare
+	Class == "One Hand Swords"
+	AreaLevel <= 64
+	SetFontSize 40
+	SetBackgroundColor 20 20 0 255
+
+Show # %D4 $type->leveling->rare->weapons $tier->twohandswords !gear_highlightedsize
+	Rarity Rare
+	Class == "Two Hand Swords"
+	AreaLevel <= 64
+	SetFontSize 40
+	SetBackgroundColor 20 20 0 255
+
+Show # %D4 $type->leveling->rare->weapons $tier->traps !gear_highlightedsize
+	Rarity Rare
+	Class == "Traps"
+	AreaLevel <= 64
+	SetFontSize 40
+	SetBackgroundColor 20 20 0 255
+
 Show # %D4 $type->leveling->rare->armours $tier->ar !gear_highlightedsize
 	BaseEnergyShield 0
 	BaseEvasion 0

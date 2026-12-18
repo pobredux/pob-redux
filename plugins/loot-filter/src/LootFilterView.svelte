@@ -47,7 +47,7 @@
   ]);
   const styles = $derived([
     ["default", m.loot_filter_default()], ["darkmode", m.loot_filter_darkmode()], ["vaal", "Vaal"],
-    ["aura", "Aura"], ["cobalt", "Cobalt"], ["mythic", "Mythic"], ["zen", "Zen"],
+    ["aura", "Aura"], ["cobalt", "Cobalt"], ["mythic", "Mythic"], ["zen", "Zen"], ["nebula", "Nebula"], ["sunprism", "Sunprism"],
   ]);
   const sections = $derived(filterSections(data?.groups ?? []));
   const changed = $derived(data ? changedTierKeys(data) : new Set<string>());

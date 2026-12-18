@@ -2,7 +2,7 @@
 
 Turn it on in Settings > Plugins to add a Loot filter sub-tab to Tools. It needs no build.
 
-Customise NeverSink's MIT filter with seven strictness levels and seven visual styles. The preview
+Customise NeverSink's MIT filter with seven strictness levels and nine visual styles. The preview
 labels use the selected file's real colours and sizes. **Fit to my build** detects class, equipped
 weapons, the main skill's weapon requirement and body armour type; toggle the type chips to change
 the choices, or choose a class without a build. It prioritises campaign gear of those types.

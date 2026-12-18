@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
 
-pub const SOURCE_COMMIT: &str = "1fc5b3ab99644388263fc991f832d9fac24a1f5d";
-pub const STYLES: &[&str] = &["default", "darkmode", "vaal", "aura", "cobalt", "mythic", "zen"];
+pub const SOURCE_COMMIT: &str = "8d52bb0f8c2134739cc06bf99bd8d16dda0f1941";
+pub const STYLES: &[&str] = &["default", "darkmode", "vaal", "aura", "cobalt", "mythic", "zen", "nebula", "sunprism"];
 pub const COLOURS: &[&str] = &[
     "Red", "Green", "Blue", "Brown", "White", "Yellow", "Cyan", "Grey", "Orange", "Pink", "Purple",
 ];
@@ -20,7 +20,7 @@ pub const SHAPES: &[&str] = &[
 ];
 pub const WEAPONS: &[&str] = &[
     "bows", "crossbows", "wands", "foci", "shieldsar", "shieldsarev", "shieldsares", "sceptres", "staves", "spears", "bucklers",
-    "onehandmaces", "twohandmaces", "talismans", "quarterstaves", "quivers",
+    "onehandmaces", "twohandmaces", "talismans", "quarterstaves", "quivers", "daggers", "onehandswords", "twohandswords", "traps",
 ];
 pub const ARMOURS: &[&str] = &["ar", "ev", "es", "arev", "ares", "eves"];
 pub const CLASSES: &[&str] = &[
@@ -697,6 +697,10 @@ fn add_weapon(out: &mut BTreeSet<String>, weapon: &str) {
         "talisman" | "idol" => "talismans",
         "quarterstaff" | "quarterstave" => "quarterstaves",
         "quiver" => "quivers",
+        "dagger" => "daggers",
+        "onehandsword" => "onehandswords",
+        "twohandsword" => "twohandswords",
+        "trap" => "traps",
         "shield" | "towershield" => "shieldsar",
         "crestshield" => "shieldsares",
         "targe" => "shieldsarev",
