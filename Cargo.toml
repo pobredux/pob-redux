@@ -6,6 +6,7 @@ members = [
     "crates/pobredux-plugin-api",
     "plugins/atlas/native",
     "plugins/loot-filter/native",
+    "plugins/stash/native",
     "src-tauri",
 ]
 

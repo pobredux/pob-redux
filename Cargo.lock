@@ -4154,6 +4154,7 @@ dependencies = [
  "pobredux-plugin-api",
  "pobredux-plugin-atlas",
  "pobredux-plugin-loot-filter",
+ "pobredux-plugin-stash",
  "ptts",
  "qrcode",
  "regex",
@@ -4230,6 +4231,15 @@ dependencies = [
  "serde_json",
  "sha1",
  "sha2",
+]
+
+[[package]]
+name = "pobredux-plugin-stash"
+version = "0.9.37"
+dependencies = [
+ "pobredux-plugin-api",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
