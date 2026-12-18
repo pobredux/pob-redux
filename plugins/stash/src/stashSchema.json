@@ -1,0 +1,3344 @@
+{
+  "schemaVersion": 4,
+  "game": "poe2",
+  "tabs": [
+    {
+      "id": "currency",
+      "label": "Currency",
+      "shortLabel": "Currency",
+      "accent": "#c8a96e",
+      "layout": "canvas",
+      "canvasW": 910,
+      "canvasH": 700,
+      "slots": [
+        {
+          "name": "Orb of Transmutation",
+          "x": 16,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Greater Orb of Transmutation",
+          "x": 106,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Perfect Orb of Transmutation",
+          "x": 196,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Orb of Alchemy",
+          "x": 316,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Vaal Orb",
+          "x": 416,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Orb of Annulment",
+          "x": 516,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Lesser Jeweller's Orb",
+          "x": 636,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Greater Jeweller's Orb",
+          "x": 726,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Perfect Jeweller's Orb",
+          "x": 816,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Orb of Augmentation",
+          "x": 16,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Greater Orb of Augmentation",
+          "x": 106,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Perfect Orb of Augmentation",
+          "x": 196,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Orb of Chance",
+          "x": 316,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Fracturing Orb",
+          "x": 416,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Divine Orb",
+          "x": 516,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Artificer's Orb",
+          "x": 816,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Regal Orb",
+          "x": 16,
+          "y": 216,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Greater Regal Orb",
+          "x": 106,
+          "y": 216,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Perfect Regal Orb",
+          "x": 196,
+          "y": 216,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Mirror of Kalandra",
+          "x": 366,
+          "y": 216,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Hinekora's Lock",
+          "x": 466,
+          "y": 216,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Arcanist's Etcher",
+          "x": 616,
+          "y": 246,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Armourer's Scrap",
+          "x": 716,
+          "y": 246,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Blacksmith's Whetstone",
+          "x": 816,
+          "y": 246,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Exalted Orb",
+          "x": 16,
+          "y": 316,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Greater Exalted Orb",
+          "x": 106,
+          "y": 316,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Perfect Exalted Orb",
+          "x": 196,
+          "y": 316,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Glassblower's Bauble",
+          "x": 716,
+          "y": 346,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Gemcutter's Prism",
+          "x": 816,
+          "y": 346,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Chaos Orb",
+          "x": 16,
+          "y": 416,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Greater Chaos Orb",
+          "x": 106,
+          "y": 416,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Perfect Chaos Orb",
+          "x": 196,
+          "y": 416,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Scroll of Wisdom",
+          "x": 816,
+          "y": 476,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Transmutation Shard",
+          "x": 266,
+          "y": 606,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Regal Shard",
+          "x": 366,
+          "y": 606,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Chance Shard",
+          "x": 466,
+          "y": 606,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Artificer's Shard",
+          "x": 566,
+          "y": 606,
+          "w": 78,
+          "h": 78
+        }
+      ],
+      "wells": [
+        {
+          "x": 395,
+          "y": 330,
+          "w": 120,
+          "h": 240,
+          "label": "Craft"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "id": "essences",
+      "label": "Essences",
+      "shortLabel": "Essences",
+      "accent": "#6ec8e8",
+      "layout": "canvas",
+      "canvasW": 881,
+      "canvasH": 912,
+      "slots": [
+        {
+          "name": "Lesser Essence of the Body",
+          "x": 16,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of the Body",
+          "x": 96,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of the Body",
+          "x": 176,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of the Body",
+          "x": 261,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Command",
+          "x": 550,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Command",
+          "x": 630,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Command",
+          "x": 710,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Command",
+          "x": 795,
+          "y": 16,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of the Mind",
+          "x": 16,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of the Mind",
+          "x": 96,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of the Mind",
+          "x": 176,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of the Mind",
+          "x": 261,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Abrasion",
+          "x": 550,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Abrasion",
+          "x": 630,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Abrasion",
+          "x": 710,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Abrasion",
+          "x": 795,
+          "y": 106,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Enhancement",
+          "x": 16,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Enhancement",
+          "x": 96,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Enhancement",
+          "x": 176,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Enhancement",
+          "x": 261,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Sorcery",
+          "x": 550,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Sorcery",
+          "x": 630,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Sorcery",
+          "x": 710,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Sorcery",
+          "x": 795,
+          "y": 196,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Flames",
+          "x": 16,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Flames",
+          "x": 96,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Flames",
+          "x": 176,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Flames",
+          "x": 261,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Haste",
+          "x": 550,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Haste",
+          "x": 630,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Haste",
+          "x": 710,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Haste",
+          "x": 795,
+          "y": 286,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Insulation",
+          "x": 16,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Insulation",
+          "x": 96,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Insulation",
+          "x": 176,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Insulation",
+          "x": 261,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Alacrity",
+          "x": 550,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Alacrity",
+          "x": 630,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Alacrity",
+          "x": 710,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Alacrity",
+          "x": 795,
+          "y": 376,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Ice",
+          "x": 16,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Ice",
+          "x": 96,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Ice",
+          "x": 176,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Ice",
+          "x": 261,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Seeking",
+          "x": 550,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Seeking",
+          "x": 630,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Seeking",
+          "x": 710,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Seeking",
+          "x": 795,
+          "y": 466,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Thawing",
+          "x": 16,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Thawing",
+          "x": 96,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Thawing",
+          "x": 176,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Thawing",
+          "x": 261,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Battle",
+          "x": 550,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Battle",
+          "x": 630,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Battle",
+          "x": 710,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Battle",
+          "x": 795,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Electricity",
+          "x": 16,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Electricity",
+          "x": 96,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Electricity",
+          "x": 176,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Electricity",
+          "x": 261,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Hysteria",
+          "x": 366,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Horror",
+          "x": 446,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of the Infinite",
+          "x": 550,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of the Infinite",
+          "x": 630,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of the Infinite",
+          "x": 710,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of the Infinite",
+          "x": 795,
+          "y": 646,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Grounding",
+          "x": 16,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Grounding",
+          "x": 96,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Grounding",
+          "x": 176,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Grounding",
+          "x": 261,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Delirium",
+          "x": 366,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Insanity",
+          "x": 446,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Opulence",
+          "x": 550,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Opulence",
+          "x": 630,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Opulence",
+          "x": 710,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Opulence",
+          "x": 795,
+          "y": 736,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Lesser Essence of Ruin",
+          "x": 16,
+          "y": 826,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Ruin",
+          "x": 96,
+          "y": 826,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Greater Essence of Ruin",
+          "x": 176,
+          "y": 826,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Perfect Essence of Ruin",
+          "x": 261,
+          "y": 826,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of the Abyss",
+          "x": 366,
+          "y": 826,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of the Breach",
+          "x": 446,
+          "y": 826,
+          "w": 70,
+          "h": 70
+        }
+      ],
+      "wells": [
+        {
+          "x": 371,
+          "y": 76,
+          "w": 140,
+          "h": 280,
+          "label": "Craft"
+        }
+      ],
+      "sections": []
+    },
+    {
+      "id": "socketables",
+      "label": "Socketables",
+      "shortLabel": "Socketables",
+      "accent": "#9b87f5",
+      "layout": "subpages",
+      "sections": [
+        {
+          "id": "runes",
+          "title": "Runes",
+          "layout": "canvas",
+          "canvasW": 910,
+          "canvasH": 830,
+          "wells": [],
+          "slots": [
+            {
+              "name": "Lesser Desert Rune",
+              "x": 16,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Desert Rune",
+              "x": 106,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Desert Rune",
+              "x": 196,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Glacial Rune",
+              "x": 326,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Glacial Rune",
+              "x": 416,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Glacial Rune",
+              "x": 506,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Storm Rune",
+              "x": 636,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Storm Rune",
+              "x": 726,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Storm Rune",
+              "x": 816,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Iron Rune",
+              "x": 16,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Iron Rune",
+              "x": 106,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Iron Rune",
+              "x": 196,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Body Rune",
+              "x": 326,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Body Rune",
+              "x": 416,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Body Rune",
+              "x": 506,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Mind Rune",
+              "x": 636,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Mind Rune",
+              "x": 726,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Mind Rune",
+              "x": 816,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Rebirth Rune",
+              "x": 16,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rebirth Rune",
+              "x": 106,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Rebirth Rune",
+              "x": 196,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Inspiration Rune",
+              "x": 326,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Inspiration Rune",
+              "x": 416,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Inspiration Rune",
+              "x": 506,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Stone Rune",
+              "x": 636,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Stone Rune",
+              "x": 726,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Stone Rune",
+              "x": 816,
+              "y": 216,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Robust Rune",
+              "x": 16,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Robust Rune",
+              "x": 106,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Robust Rune",
+              "x": 196,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Adept Rune",
+              "x": 326,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Adept Rune",
+              "x": 416,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Adept Rune",
+              "x": 506,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Resolve Rune",
+              "x": 636,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Resolve Rune",
+              "x": 726,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Resolve Rune",
+              "x": 816,
+              "y": 316,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Ward Rune",
+              "x": 171,
+              "y": 416,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ward Rune",
+              "x": 261,
+              "y": 416,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Ward Rune",
+              "x": 351,
+              "y": 416,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lesser Charging Rune",
+              "x": 481,
+              "y": 416,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Charging Rune",
+              "x": 571,
+              "y": 416,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Charging Rune",
+              "x": 661,
+              "y": 416,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Rune of Leadership",
+              "x": 16,
+              "y": 536,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Rune of Tithing",
+              "x": 116,
+              "y": 536,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Rune of Alacrity",
+              "x": 216,
+              "y": 536,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Greater Rune of Nobility",
+              "x": 316,
+              "y": 536,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Farrul's Rune of the Hunt",
+              "x": 616,
+              "y": 536,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Thane Myrk's Rune of Summer",
+              "x": 716,
+              "y": 536,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Lady Hestra's Rune of Winter",
+              "x": 816,
+              "y": 536,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Thane Leld's Rune of Spring",
+              "x": 16,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Fenumus' Rune of Agony",
+              "x": 116,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Thane Girt's Rune of Wildness",
+              "x": 216,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Hedgewitch Assandra's Rune of Wisdom",
+              "x": 316,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Saqawal's Rune of the Sky",
+              "x": 416,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "The Greatwolf's Rune of Willpower",
+              "x": 516,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Craiceann's Rune of Recovery",
+              "x": 616,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Craiceann's Rune of Warding",
+              "x": 716,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Countess Seske's Rune of Archery",
+              "x": 816,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Saqawal's Rune of Erosion",
+              "x": 16,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Saqawal's Rune of Memory",
+              "x": 116,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "The Greatwolf's Rune of Claws",
+              "x": 216,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Courtesan Mannan's Rune of Cruelty",
+              "x": 316,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Thane Grannell's Rune of Mastery",
+              "x": 416,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Fenumus' Rune of Spinning",
+              "x": 516,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Fenumus' Rune of Draining",
+              "x": 616,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Farrul's Rune of Grace",
+              "x": 716,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Farrul's Rune of the Chase",
+              "x": 816,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            }
+          ]
+        },
+        {
+          "id": "kalguuran",
+          "title": "Kalguuran",
+          "layout": "canvas",
+          "canvasW": 910,
+          "canvasH": 830,
+          "wells": [],
+          "slots": [
+            {
+              "name": "Warding Rune of Reinforcement",
+              "x": 16,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Protection",
+              "x": 116,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Disintegration",
+              "x": 216,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Symbiosis",
+              "x": 316,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Stability",
+              "x": 416,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Glancing",
+              "x": 516,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Armature",
+              "x": 616,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Obsession",
+              "x": 716,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Equinox",
+              "x": 816,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Desperation",
+              "x": 16,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Courage",
+              "x": 116,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Nourishment",
+              "x": 216,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Heart",
+              "x": 316,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Annihilation",
+              "x": 416,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Salvaging",
+              "x": 516,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Bodyguards",
+              "x": 666,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Warding Rune of Hollowing",
+              "x": 766,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Splinters",
+              "x": 16,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Dueling",
+              "x": 116,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of the Titan",
+              "x": 216,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Shattering",
+              "x": 316,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Prowess",
+              "x": 416,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Control",
+              "x": 516,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Discovery",
+              "x": 616,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Decay",
+              "x": 716,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Witchcraft",
+              "x": 816,
+              "y": 226,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of the Horde",
+              "x": 16,
+              "y": 326,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Animosity",
+              "x": 116,
+              "y": 326,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Detonation",
+              "x": 216,
+              "y": 326,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Retaliation",
+              "x": 316,
+              "y": 326,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Extraction",
+              "x": 416,
+              "y": 326,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Blades",
+              "x": 516,
+              "y": 326,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ancient Rune of Mechanism",
+              "x": 616,
+              "y": 326,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Vitality",
+              "x": 16,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of the Hunt",
+              "x": 116,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Liberation",
+              "x": 216,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Culmination",
+              "x": 316,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Renown",
+              "x": 416,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Accumulation",
+              "x": 516,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Foundations",
+              "x": 616,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of the Prism",
+              "x": 716,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of the Blossom",
+              "x": 816,
+              "y": 426,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Consistency",
+              "x": 16,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Reach",
+              "x": 116,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Vital Flame",
+              "x": 216,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rune of Confrontation",
+              "x": 316,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Passion of Aldur",
+              "x": 116,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Breath of Aldur",
+              "x": 216,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ire of Aldur",
+              "x": 316,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Betrayal of Aldur",
+              "x": 416,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Serle's Triumph",
+              "x": 516,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Cadigan's Epiphany",
+              "x": 616,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Astrid's Creativity",
+              "x": 716,
+              "y": 636,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Uhtred's Sidereus",
+              "x": 16,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Kolr's Hunt",
+              "x": 116,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Vorana's Carnage",
+              "x": 216,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Thrud's Might",
+              "x": 316,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Medved's Tending",
+              "x": 416,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Katla's Gloom",
+              "x": 516,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Masterwork Rune",
+              "x": 616,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Aldur's Legacy",
+              "x": 816,
+              "y": 736,
+              "w": 78,
+              "h": 78
+            }
+          ]
+        },
+        {
+          "id": "soul_cores",
+          "title": "Soul Cores",
+          "layout": "canvas",
+          "canvasW": 810,
+          "canvasH": 800,
+          "wells": [],
+          "slots": [
+            {
+              "name": "Soul Core of Topotante",
+              "x": 16,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Tacati",
+              "x": 116,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Opiloti",
+              "x": 216,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Jiquani",
+              "x": 316,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Zalatl",
+              "x": 416,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Citaqualotl",
+              "x": 516,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Puhuarte",
+              "x": 616,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Tzamoto",
+              "x": 716,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Xopec",
+              "x": 16,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Quipolatl",
+              "x": 116,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Ticaba",
+              "x": 216,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Atmohua",
+              "x": 316,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Cholotl",
+              "x": 416,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Zantipi",
+              "x": 516,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Azcapa",
+              "x": 616,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Soul Core of Vizoma",
+              "x": 716,
+              "y": 116,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Atmohua's Soul Core of Retreat",
+              "x": 16,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Hayoxi's Soul Core of Heatproofing",
+              "x": 116,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Zalatl's Soul Core of Insulation",
+              "x": 216,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Topotante's Soul Core of Dampening",
+              "x": 316,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Cholotl's Soul Core of War",
+              "x": 416,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Quipolatl's Soul Core of Flow",
+              "x": 516,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Tzamoto's Soul Core of Ferocity",
+              "x": 616,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Uromoti's Soul Core of Attenuation",
+              "x": 716,
+              "y": 246,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Opiloti's Soul Core of Assault",
+              "x": 66,
+              "y": 346,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Guatelitzi's Soul Core of Endurance",
+              "x": 166,
+              "y": 346,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Xopec's Soul Core of Power",
+              "x": 266,
+              "y": 346,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Estazunti's Soul Core of Convalescence",
+              "x": 366,
+              "y": 346,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Tacati's Soul Core of Affliction",
+              "x": 466,
+              "y": 346,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Xipocado's Soul Core of Dominion",
+              "x": 566,
+              "y": 346,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Citaqualotl's Soul Core of Foulness",
+              "x": 666,
+              "y": 346,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Automation",
+              "x": 66,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Malediction",
+              "x": 166,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Targeting",
+              "x": 266,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Rallying",
+              "x": 366,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Radiance",
+              "x": 466,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Severing",
+              "x": 566,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Rippling",
+              "x": 666,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Quaking",
+              "x": 116,
+              "y": 576,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Munitions",
+              "x": 216,
+              "y": 576,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Snares",
+              "x": 316,
+              "y": 576,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Abundance",
+              "x": 416,
+              "y": 576,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Squalls",
+              "x": 516,
+              "y": 576,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Soul Core of Thundering",
+              "x": 616,
+              "y": 576,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Atziri's Soul Core of Devotion",
+              "x": 216,
+              "y": 706,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Atziri's Soul Core of Vitality",
+              "x": 316,
+              "y": 706,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Atziri's Soul Core of Alacrity",
+              "x": 416,
+              "y": 706,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Atziri's Soul Core of Inoculation",
+              "x": 516,
+              "y": 706,
+              "w": 78,
+              "h": 78
+            }
+          ]
+        },
+        {
+          "id": "idols",
+          "title": "Idols",
+          "layout": "canvas",
+          "canvasW": 810,
+          "canvasH": 740,
+          "wells": [],
+          "slots": [
+            {
+              "name": "Snake Idol",
+              "x": 16,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Primate Idol",
+              "x": 116,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Owl Idol",
+              "x": 216,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Cat Idol",
+              "x": 316,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Wolf Idol",
+              "x": 416,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Boar Idol",
+              "x": 516,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Bear Idol",
+              "x": 616,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ox Idol",
+              "x": 716,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Stag Idol",
+              "x": 116,
+              "y": 136,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Rabbit Idol",
+              "x": 216,
+              "y": 136,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Fox Idol",
+              "x": 316,
+              "y": 136,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Panther Idol",
+              "x": 416,
+              "y": 136,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Stoat Idol",
+              "x": 516,
+              "y": 136,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Hawk Idol",
+              "x": 616,
+              "y": 136,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Sirrius",
+              "x": 66,
+              "y": 306,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Thruldana",
+              "x": 166,
+              "y": 306,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Grold",
+              "x": 266,
+              "y": 306,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Eeshta",
+              "x": 366,
+              "y": 306,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Egrin",
+              "x": 466,
+              "y": 306,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Maxarius",
+              "x": 566,
+              "y": 306,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Ralakesh",
+              "x": 666,
+              "y": 306,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Greust",
+              "x": 66,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Yeena",
+              "x": 166,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Eramir",
+              "x": 266,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Oak",
+              "x": 366,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Alira",
+              "x": 466,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Kraityn",
+              "x": 566,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of Silk",
+              "x": 666,
+              "y": 476,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of the Sycophant",
+              "x": 266,
+              "y": 646,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of the Martyr",
+              "x": 366,
+              "y": 646,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Idol of the Pharisee",
+              "x": 466,
+              "y": 646,
+              "w": 78,
+              "h": 78
+            }
+          ]
+        },
+        {
+          "id": "ancient_augments",
+          "title": "Ancient Augments",
+          "layout": "canvas",
+          "canvasW": 410,
+          "canvasH": 790,
+          "wells": [],
+          "slots": [
+            {
+              "name": "Amanamu's Gaze",
+              "x": 16,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Tecrod's Gaze",
+              "x": 116,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Kurgal's Gaze",
+              "x": 216,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Ulaman's Gaze",
+              "x": 316,
+              "y": 16,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Guatelitzi's Thesis",
+              "x": 16,
+              "y": 186,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Citaqualotl's Thesis",
+              "x": 116,
+              "y": 186,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Jiquani's Thesis",
+              "x": 216,
+              "y": 186,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Quipolatl's Thesis",
+              "x": 316,
+              "y": 186,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Raven-Touched Shard",
+              "x": 166,
+              "y": 356,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Emergent Vigour",
+              "x": 16,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Emergent Possibility",
+              "x": 116,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Emergent Protection",
+              "x": 216,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Emergent Instinct",
+              "x": 316,
+              "y": 526,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Carved Cunning",
+              "x": 16,
+              "y": 696,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Carved Majesty",
+              "x": 116,
+              "y": 696,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Carved Mischief",
+              "x": 216,
+              "y": 696,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Carved Tenacity",
+              "x": 316,
+              "y": 696,
+              "w": 78,
+              "h": 78
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "breach",
+      "label": "Breach",
+      "shortLabel": "Breach",
+      "accent": "#c084fc",
+      "layout": "canvas",
+      "canvasW": 710,
+      "canvasH": 748,
+      "slots": [
+        {
+          "name": "Breach Splinter",
+          "x": 266,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Breachstone",
+          "x": 366,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Breachlord Sac",
+          "x": 277,
+          "y": 116,
+          "w": 156,
+          "h": 156
+        },
+        {
+          "name": "Flesh Catalyst",
+          "x": 66,
+          "y": 324,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Neural Catalyst",
+          "x": 166,
+          "y": 324,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Adaptive Catalyst",
+          "x": 266,
+          "y": 324,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Uul-Netol's Catalyst",
+          "x": 366,
+          "y": 324,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Xoph's Catalyst",
+          "x": 466,
+          "y": 324,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Tul's Catalyst",
+          "x": 566,
+          "y": 324,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Esh's Catalyst",
+          "x": 16,
+          "y": 424,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Chayula's Catalyst",
+          "x": 116,
+          "y": 424,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Carapace Catalyst",
+          "x": 216,
+          "y": 424,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Reaver Catalyst",
+          "x": 316,
+          "y": 424,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Sibilant Catalyst",
+          "x": 416,
+          "y": 424,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Skittering Catalyst",
+          "x": 516,
+          "y": 424,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Necrotic Catalyst",
+          "x": 616,
+          "y": 424,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Flesh Catalyst",
+          "x": 66,
+          "y": 554,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Neural Catalyst",
+          "x": 166,
+          "y": 554,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Adaptive Catalyst",
+          "x": 266,
+          "y": 554,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Uul-Netol's Catalyst",
+          "x": 366,
+          "y": 554,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Xoph's Catalyst",
+          "x": 466,
+          "y": 554,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Tul's Catalyst",
+          "x": 566,
+          "y": 554,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Esh's Catalyst",
+          "x": 16,
+          "y": 654,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Chayula's Catalyst",
+          "x": 116,
+          "y": 654,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Carapace Catalyst",
+          "x": 216,
+          "y": 654,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Reaver Catalyst",
+          "x": 316,
+          "y": 654,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Sibilant Catalyst",
+          "x": 416,
+          "y": 654,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Skittering Catalyst",
+          "x": 516,
+          "y": 654,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Refined Necrotic Catalyst",
+          "x": 616,
+          "y": 654,
+          "w": 78,
+          "h": 78
+        }
+      ],
+      "wells": [],
+      "sections": []
+    },
+    {
+      "id": "delirium",
+      "label": "Delirium",
+      "shortLabel": "Delirium",
+      "accent": "#94a3b8",
+      "layout": "canvas",
+      "canvasW": 770,
+      "canvasH": 775,
+      "slots": [
+        {
+          "name": "Simulacrum Splinter",
+          "x": 288,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Simulacrum",
+          "x": 408,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Raven's Reflection",
+          "x": 346,
+          "y": 116,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Diluted Liquid Ire",
+          "x": 16,
+          "y": 226,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Diluted Liquid Guilt",
+          "x": 116,
+          "y": 226,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Diluted Liquid Greed",
+          "x": 216,
+          "y": 226,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Liquid Disgust",
+          "x": 476,
+          "y": 226,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Liquid Despair",
+          "x": 576,
+          "y": 226,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Concentrated Liquid Fear",
+          "x": 676,
+          "y": 226,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Liquid Paranoia",
+          "x": 66,
+          "y": 326,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Liquid Envy",
+          "x": 166,
+          "y": 326,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Concentrated Liquid Suffering",
+          "x": 526,
+          "y": 326,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Concentrated Liquid Isolation",
+          "x": 626,
+          "y": 326,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Diluted Liquid Ire",
+          "x": 16,
+          "y": 451,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Diluted Liquid Guilt",
+          "x": 116,
+          "y": 451,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Diluted Liquid Greed",
+          "x": 216,
+          "y": 451,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Liquid Disgust",
+          "x": 476,
+          "y": 451,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Liquid Despair",
+          "x": 576,
+          "y": 451,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Concentrated Liquid Fear",
+          "x": 676,
+          "y": 451,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Liquid Paranoia",
+          "x": 66,
+          "y": 551,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Liquid Envy",
+          "x": 166,
+          "y": 551,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Concentrated Liquid Suffering",
+          "x": 526,
+          "y": 551,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Concentrated Liquid Isolation",
+          "x": 626,
+          "y": 551,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Potent Liquid Melancholy",
+          "x": 36,
+          "y": 681,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Potent Liquid Ferocity",
+          "x": 139,
+          "y": 681,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Potent Liquid Contempt",
+          "x": 242,
+          "y": 681,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Potent Liquid Melancholy",
+          "x": 445,
+          "y": 681,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Potent Liquid Ferocity",
+          "x": 548,
+          "y": 681,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Potent Liquid Contempt",
+          "x": 651,
+          "y": 681,
+          "w": 78,
+          "h": 78
+        }
+      ],
+      "wells": [],
+      "sections": []
+    },
+    {
+      "id": "ritual",
+      "label": "Ritual",
+      "shortLabel": "Ritual",
+      "accent": "#e05a6d",
+      "layout": "canvas",
+      "canvasW": 690,
+      "canvasH": 890,
+      "slots": [
+        {
+          "name": "An Audience with the King",
+          "x": 157,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Head of the King",
+          "x": 267,
+          "y": 16,
+          "w": 156,
+          "h": 78
+        },
+        {
+          "name": "Call of the Shadows",
+          "x": 455,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Homogenising Coronation",
+          "x": 156,
+          "y": 166,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Gambling",
+          "x": 372,
+          "y": 166,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Bartering",
+          "x": 462,
+          "y": 166,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Sinistral Exaltation",
+          "x": 16,
+          "y": 296,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Dextral Exaltation",
+          "x": 106,
+          "y": 296,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Greater Exaltation",
+          "x": 196,
+          "y": 296,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Sinistral Erasure",
+          "x": 326,
+          "y": 296,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Dextral Erasure",
+          "x": 416,
+          "y": 296,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Whittling",
+          "x": 506,
+          "y": 296,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Homogenising Exaltation",
+          "x": 61,
+          "y": 386,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Catalysing Exaltation",
+          "x": 151,
+          "y": 386,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Chaotic Rarity",
+          "x": 326,
+          "y": 386,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Chaotic Quantity",
+          "x": 416,
+          "y": 386,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Chaotic Monsters",
+          "x": 506,
+          "y": 386,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Chaotic Effectiveness",
+          "x": 596,
+          "y": 386,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Sinistral Annulment",
+          "x": 41,
+          "y": 516,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Dextral Annulment",
+          "x": 131,
+          "y": 516,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Chance",
+          "x": 261,
+          "y": 516,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of the Ancients",
+          "x": 351,
+          "y": 516,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of the Blessed",
+          "x": 481,
+          "y": 516,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Sanctification",
+          "x": 571,
+          "y": 516,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Dextral Crystallisation",
+          "x": 41,
+          "y": 646,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Sinistral Crystallisation",
+          "x": 131,
+          "y": 646,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Resurgence",
+          "x": 16,
+          "y": 796,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Amelioration",
+          "x": 106,
+          "y": 796,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Refreshment",
+          "x": 196,
+          "y": 796,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of the Hunt",
+          "x": 326,
+          "y": 796,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Answered Prayers",
+          "x": 416,
+          "y": 796,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Secret Compartments",
+          "x": 506,
+          "y": 796,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Reinforcements",
+          "x": 596,
+          "y": 796,
+          "w": 78,
+          "h": 78
+        }
+      ],
+      "wells": [],
+      "sections": []
+    },
+    {
+      "id": "abyss",
+      "label": "Abyss",
+      "shortLabel": "Abyss",
+      "accent": "#4ade80",
+      "layout": "canvas",
+      "canvasW": 796,
+      "canvasH": 796,
+      "slots": [
+        {
+          "name": "Kulemak's Invitation",
+          "x": 358,
+          "y": 16,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Preserved Cranium",
+          "x": 358,
+          "y": 164,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Gnawed Jawbone",
+          "x": 261,
+          "y": 262,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Preserved Jawbone",
+          "x": 358,
+          "y": 262,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Jawbone",
+          "x": 455,
+          "y": 262,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Gnawed Collarbone",
+          "x": 212,
+          "y": 360,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Preserved Collarbone",
+          "x": 310,
+          "y": 360,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Collarbone",
+          "x": 408,
+          "y": 360,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Altered Collarbone",
+          "x": 506,
+          "y": 360,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Gnawed Rib",
+          "x": 261,
+          "y": 458,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Preserved Rib",
+          "x": 358,
+          "y": 458,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Ancient Rib",
+          "x": 455,
+          "y": 458,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Preserved Vertebrae",
+          "x": 358,
+          "y": 556,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Abyssal Echoes",
+          "x": 16,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of the Sovereign",
+          "x": 114,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of the Liege",
+          "x": 212,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of the Blackblooded",
+          "x": 310,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Putrefaction",
+          "x": 408,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Light",
+          "x": 506,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Sinistral Necromancy",
+          "x": 604,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        },
+        {
+          "name": "Omen of Dextral Necromancy",
+          "x": 702,
+          "y": 702,
+          "w": 78,
+          "h": 78
+        }
+      ],
+      "wells": [],
+      "sections": []
+    }
+  ]
+}
