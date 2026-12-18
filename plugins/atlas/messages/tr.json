@@ -97,9 +97,9 @@
   "atlas_patch": "Yama {patch}",
   "atlas_reset": "Sıfırla",
   "atlas_reset_title": "Tüm pasifleri iade et",
-  "atlas_optimise": "En iyile",
-  "atlas_optimise_title": "Aynı önemli, kilit ve uç düğümlere daha az puanla ulaş",
-  "atlas_optimised": "Kazanılan puan: {count}",
+  "atlas_optimise": "İyileştir",
+  "atlas_optimise_title": "Aynı önemli pasiflere, kilit taşlarına ve uç düğümlere daha az puanla ulaşın",
+  "atlas_optimised": "Tasarruf edilen puan: {count}",
   "atlas_optimal": "Daha kısa yol bulunamadı",
   "atlas_link": "Paylaşım kodu"
 }
