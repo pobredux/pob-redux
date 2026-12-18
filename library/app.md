@@ -373,7 +373,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   says so.
   A choose-one node on the path to another node takes its first option. Nodes that belong to one option
   (the Master at Arms Warband notables after Lessons in War) show only when that option is picked;
-  before a pick, blank placeholder nodes stand in for them.
+  before a pick, blank placeholder nodes stand in for them. Nodes with unlock requirements stay hidden until
+  every node they need is allocated, as in PoB: the Oracle passives on the main tree (frames in the Oracle
+  style) need the Oracle ascendancy node The Unseen Path, and secret notables such as The Hollowkeeper need
+  other notables. Hovering an unallocated The Unseen Path previews its passives in green.
 - Campaign rewards (PoE2 1.0): the rewards the campaign gives sit around the class start as free nodes,
   as in the game. Click one to take it; it costs no passive point, and its tooltip says where the game
   gives it. A reward with a choice (the tattoos, Venom Draught, the Clan Relics and others) opens the

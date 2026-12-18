@@ -30,6 +30,7 @@ export function edgeState(a: TNode, b: TNode, S: Scene): LineState {
   const aa = S.alloc.has(a.id);
   const ab = S.alloc.has(b.id);
   if (S.dep.size && S.dep.has(a.id) && S.dep.has(b.id)) return "Depend";
+  if (S.reveal.size && (S.reveal.has(a.id) || S.reveal.has(b.id)) && !a.asc && !b.asc) return "Reveal";
   if (S.cmp) {
     const ca = S.cmp.has(a.id);
     const cb = S.cmp.has(b.id);
@@ -93,6 +94,7 @@ export interface Scene {
   hover: TNode | null;
   path: Set<number>;
   dep: Set<number>;
+  reveal: Set<number>;
   match: Set<number>;
   cmp: Set<number> | null;
   heat: TreePower | null;
@@ -117,8 +119,8 @@ export function keptGroups(M: TreeModel, S: Scene): Set<number> {
 }
 /** The scene as it looks with nothing hovered, which is what the tiles hold. */
 export function baseScene(S: Scene): Scene {
-  if (S.hover === null && S.path.size === 0 && S.dep.size === 0) return S;
-  return { ...S, hover: null, path: NO_IDS, dep: NO_IDS };
+  if (S.hover === null && S.path.size === 0 && S.dep.size === 0 && S.reveal.size === 0) return S;
+  return { ...S, hover: null, path: NO_IDS, dep: NO_IDS, reveal: NO_IDS };
 }
 
 export const EFFECT_SCALE = 0.045;
@@ -313,7 +315,7 @@ export function glMarks(sets: MarkSet[]): DrawList {
   return list;
 }
 
-export const EDGE_ORDER = ["Normal", "Intermediate", "Set1Path", "Set2Path", "Set3Path", "Active", "Set1", "Set2", "Set3", "CompareGain", "CompareLoss", "Depend"] as const;
+export const EDGE_ORDER = ["Normal", "Intermediate", "Set1Path", "Set2Path", "Set3Path", "Active", "Set1", "Set2", "Set3", "CompareGain", "CompareLoss", "Depend", "Reveal"] as const;
 export const EDGE_INDEX = Object.fromEntries(EDGE_ORDER.map((s, i) => [s, i])) as Record<LineState, number>;
 
 // Below this many pixels the frame art is a smudge, so the nodes are drawn

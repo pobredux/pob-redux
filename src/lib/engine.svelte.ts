@@ -1085,8 +1085,8 @@ export interface TreeState {
   ascendancyPointsAvailable: number;
   /** Nodes whose live content differs from tree.json (switched attributes, ascendancy variants). */
   overrides: Record<string, NodeOverride>;
-  /** Nodes PoB hides behind another option of their multiple-choice node (the Master at Arms Warbands). */
-  variantHidden: number[];
+  /** Nodes PoB does not draw: another option of their multiple-choice node is picked (the Master at Arms Warbands), or the nodes that unlock them are not all allocated (Oracle's Unseen Path, secret notables such as The Hollowkeeper). */
+  hiddenNodes: number[];
   sockets: SocketedJewel[];
   /** PoB's Prospero's Coin slots; `shown` once Prospero's Blade lets coins be equipped. */
   coins: CoinSlot[];
@@ -1170,6 +1170,8 @@ export interface HoverInfo {
   depends: number[];
   cost?: number;
   blocked: string | null;
+  /** Hidden nodes this hover shows (Oracle's Unseen Path while The Unseen Path is unallocated). */
+  reveal?: number[];
 }
 
 export interface NodeCompare {

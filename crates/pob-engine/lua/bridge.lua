@@ -2248,12 +2248,12 @@ M.get_tree_state = function()
 		}
 	end
 	local unsupported = {}
-	local variantHidden = array({})
+	local hiddenNodes = array({})
 	for id, node in pairs(spec.nodes) do
 		local tnode = spec.tree.nodes[id]
 		local nc = M._nc.nodeLines(node)
 		if nc then unsupported[tostring(id)] = strArray(nc) end
-		if nodeUtil.variantHidden(spec, node) then variantHidden[#variantHidden + 1] = id end
+		if nodeUtil.variantHidden(spec, node) or nodeUtil.locked(spec, node) then hiddenNodes[#hiddenNodes + 1] = id end
 		if node.alloc then
 			alloc[#alloc + 1] = id
 			local set = weaponSetNodes[node.allocMode or 0]
@@ -2276,7 +2276,7 @@ M.get_tree_state = function()
 		end
 	end
 	table.sort(alloc)
-	table.sort(variantHidden)
+	table.sort(hiddenNodes)
 	for _, set in ipairs(weaponSetNodes) do table.sort(set) end
 	local sockets = array({})
 	-- Every socket in the spec, cluster jewel sub-sockets included; tree.sockets
@@ -2435,7 +2435,7 @@ M.get_tree_state = function()
 		pointsAvailableMax = math.max(0, level - 1) + questHigh + extraHigh,
 		ascendancyPointsAvailable = 8,
 		overrides = overrides,
-		variantHidden = variantHidden,
+		hiddenNodes = hiddenNodes,
 		sockets = sockets,
 		coins = coins,
 		dynamicNodes = dynamic,
@@ -2539,6 +2539,16 @@ end
 
 function nodeUtil.variantHidden(spec, node)
 	return node.variantRequirement ~= nil and spec.IsNodeVariantVisible ~= nil and not spec:IsNodeVariantVisible(node)
+end
+
+-- PoB draws a node with an unlock constraint only once all its unlock nodes are allocated (PassiveTreeView checkUnlockConstraints).
+function nodeUtil.locked(spec, node)
+	local lock = node.unlockConstraint
+	if not lock then return false end
+	for _, id in ipairs(lock.nodes or {}) do
+		if not (spec.nodes[id] and spec.nodes[id].alloc) then return true end
+	end
+	return false
 end
 
 function nodeUtil.findVariant(node, choice)
@@ -2723,6 +2733,13 @@ M.node_hover = function(p)
 	local mode = weaponSetParam(p)
 	local blocked = weaponSetBlock(node, mode)
 	local out = { id = node.id, allocated = node.alloc == true, path = array({}), depends = array({}), blocked = opt(blocked) }
+	-- PoB shows the Unseen Path's nodes while its unallocated node is hovered, and keys that on node id 5571.
+	if node.id == 5571 and not node.alloc then
+		out.reveal = array({})
+		for _, dep in ipairs(node.depends or {}) do
+			if dep.unlockConstraint and dep.unlockConstraint.nodes[1] == 5571 then out.reveal[#out.reveal + 1] = dep.id end
+		end
+	end
 	if node.alloc then
 		for i, n in ipairs(node.depends or {}) do out.depends[i] = n.id end
 	elseif node.path then

@@ -16,6 +16,7 @@ export const LINE = {
   CompareGain: { outer: "#173d24", inner: "#67d38a", ow: 13, iw: 6 },
   CompareLoss: { outer: "#4a1616", inner: "#f06a6a", ow: 13, iw: 6 },
   Depend: { outer: "#4a1616", inner: "#f06a6a", ow: 14, iw: 7 },
+  Reveal: { outer: "#173d24", inner: "#67d38a", ow: 14, iw: 7 },
 } as const;
 export type LineState = keyof typeof LINE;
 

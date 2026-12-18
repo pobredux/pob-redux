@@ -30,7 +30,7 @@
   const asc = $derived(info?.ascendClassName && info.ascendClassName !== "None" ? info.ascendClassName : null);
   const model = $derived.by(() => {
     if (!base) return null;
-    const dyn = withHiddenNodes(withDynamicNodes(base, t?.dynamicNodes ?? [], t?.dynamicGroups ?? []), t?.variantHidden ?? []);
+    const dyn = withHiddenNodes(withDynamicNodes(base, t?.dynamicNodes ?? [], t?.dynamicGroups ?? []), t?.hiddenNodes ?? []);
     return withAscendancyOnHub(dyn, asc);
   });
   const index = $derived(model ? new NodeIndex(model.nodes.values()) : null);
@@ -87,6 +87,7 @@
       hover: null,
       path: NO_IDS,
       dep: NO_IDS,
+      reveal: NO_IDS,
       match,
       cmp: null,
       heat: null,

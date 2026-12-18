@@ -190,6 +190,7 @@
   });
   let hoverPath = $state<Set<number>>(new Set());
   let hoverDep = $state<Set<number>>(new Set());
+  let hoverReveal = $state<Set<number>>(new Set());
   let hoverCost = $state<number | null>(null);
   let hoverBlocked = $state<string | null>(null);
   let mouse = $state({ x: 0, y: 0 });
@@ -587,6 +588,7 @@
       hover,
       path: hoverPath,
       dep: hoverDep,
+      reveal: hoverReveal,
       match: matches,
       cmp: compareAlloc,
       heat: powerOn && power !== null ? power : null,
@@ -1071,7 +1073,7 @@
       glRingKey = null;
     }
     const hoverJewel = S.hover?.kind === "socket" ? S.sockets.get(S.hover.id) : undefined;
-    const hk = [S.hover, S.path, S.dep, hoverJewel?.radiusIndex ? socketRadius.get(socketRadiusKey(S.hover!.id, hoverJewel.radiusIndex)) : undefined];
+    const hk = [S.hover, S.path, S.dep, S.reveal, hoverJewel?.radiusIndex ? socketRadius.get(socketRadiusKey(S.hover!.id, hoverJewel.radiusIndex)) : undefined];
     if (!glHoverKey || hk.some((v, i) => v !== glHoverKey![i])) {
       const H = hoverParts(S, EVERYWHERE);
       G.set("hoverBelow", H ? glHoverBelow(H) : null);
@@ -1133,6 +1135,7 @@
         glPut(assets, frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, tint: tint ? cssColor(SET_TINT[tint]) : undefined, lo: cut });
       }
       if (S.dep.has(n.id) && S.hover?.id !== n.id) deps.circle(n.x, n.y, { r: n.r, min: 3, fill: true }, cssColor("rgba(240,106,106,0.35)"));
+      if (S.reveal.has(n.id)) deps.circle(n.x, n.y, { r: n.r, min: 3, fill: true }, cssColor("rgba(103,211,138,0.35)"));
     }
     if (H.socketSet) {
       const c = cssColor(H.socketColor);
@@ -1540,6 +1543,12 @@
         ctx.fillStyle = "rgba(240,106,106,0.35)";
         ctx.fill();
       }
+      if (S.reveal.has(n.id)) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(n.r * scale, 3), 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(103,211,138,0.35)";
+        ctx.fill();
+      }
       if (hoverSocketSet?.has(n.id)) {
         ctx.beginPath();
         ctx.arc(sx, sy, Math.max(n.r, 30) * scale + 5, 0, Math.PI * 2);
@@ -1587,6 +1596,7 @@
 
     const hot = new Set<number>(S.path);
     for (const id of S.dep) hot.add(id);
+    for (const id of S.reveal) hot.add(id);
     if (S.hover) hot.add(S.hover.id);
 
     const edges: TEdge[][] = Array.from({ length: EDGE_ORDER.length * 2 }, () => [] as TEdge[]);
@@ -1670,6 +1680,12 @@
         ctx.beginPath();
         ctx.arc(sx, sy, Math.max(n.r * scale, 3), 0, Math.PI * 2);
         ctx.fillStyle = "rgba(240,106,106,0.35)";
+        ctx.fill();
+      }
+      if (S.reveal.has(n.id)) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, Math.max(n.r * scale, 3), 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(103,211,138,0.35)";
         ctx.fill();
       }
     }
@@ -2007,6 +2023,7 @@
       // Trace mode: extend the custom path instead of previewing the shortest one.
       clearTimeout(hoverTimer);
       hoverDep = new Set();
+      hoverReveal = new Set();
       if (n) extendTrace(n);
       hoverPath = new Set(trace);
       hoverCost = trace.length || null;
@@ -2015,6 +2032,7 @@
     }
     hoverPath = new Set();
     hoverDep = new Set();
+    hoverReveal = new Set();
     hoverCost = null;
     clearTimeout(hoverTimer);
     if (n?.kind === "socket") {
@@ -2041,6 +2059,7 @@
           if (hover?.id === n.id && wsMode === reqWs && build.rev === reqRev) {
             hoverPath = new Set(r.blocked ? [] : r.path);
             hoverDep = new Set(r.blocked ? [] : r.depends);
+            hoverReveal = new Set(r.reveal ?? []);
             hoverCost = r.cost ?? null;
             hoverBlocked = r.blocked ? treeBlockedText(r.blocked) : null;
             invalidate();
@@ -2153,6 +2172,7 @@
     if (button !== 0 && button !== 2) return;
     hoverPath = new Set();
     hoverDep = new Set();
+    hoverReveal = new Set();
     const r = await build.clickNode(n.id, { weaponSet: wsMode, attribute });
     if (r?.blocked) build.say(treeBlockedText(r.blocked));
     else if (r?.needsAttribute) attrMenu = { id: n.id, x: mouse.x, y: mouse.y };
@@ -2452,19 +2472,21 @@
     const dyn = build.tree?.dynamicNodes ?? [];
     const dynGroups = build.tree?.dynamicGroups ?? [];
     const onHub = ui.treeAscCentre;
-    const variantHidden = build.tree?.variantHidden ?? [];
+    const reveal = hoverReveal;
+    const hiddenNodes = (build.tree?.hiddenNodes ?? []).filter((id) => !reveal.has(id));
     const key =
-      `${onHub}:${currentAsc}:${variantHidden.join(",")}|` + dyn.map((d) => `${d.id}:${d.x.toFixed(1)}:${d.y.toFixed(1)}:${d.links.join(",")}`).join("|");
+      `${onHub}:${currentAsc}:${hiddenNodes.join(",")}|` + dyn.map((d) => `${d.id}:${d.x.toFixed(1)}:${d.y.toFixed(1)}:${d.links.join(",")}`).join("|");
     if (key === modelKey && model) return;
     modelKey = key;
-    const withDyn = withHiddenNodes(withDynamicNodes(baseModel, dyn, dynGroups), variantHidden);
+    const withDyn = withHiddenNodes(withDynamicNodes(baseModel, dyn, dynGroups), hiddenNodes);
     model = onHub ? withAscendancyOnHub(withDyn, currentAsc) : withDyn;
     index = new NodeIndex(model.nodes.values());
     invalidate();
   }
   $effect(() => {
     void build.tree?.dynamicNodes;
-    void build.tree?.variantHidden;
+    void build.tree?.hiddenNodes;
+    void hoverReveal;
     void currentAsc;
     void ui.treeAscCentre;
     deriveModel();
