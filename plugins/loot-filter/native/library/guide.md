@@ -12,7 +12,8 @@ campaign gear of those types.
 Choose a section on the left, then select a tier. Search for an item to jump to its tier. Arrow keys
 move the selection; Space or the eye button shows or hides a tier. The panel on the right shows the
 label on a dark ground, **Show** and **Hide**, and the look: text, border and background colour with
-opacity, size, beam colour, minimap icon size, colour and shape, and sound. Each part has its own reset
+opacity, size, beam colour, minimap icon size, colour and shape, and sound; picking a sound or volume plays
+the game's alert, and the speaker button plays it again. Each part has its own reset
 arrow, and **Reset tier** restores the whole tier. A dot marks changed tiers and sections, and
 **Only changed** lists just those.
 **Your rules** holds named Show, Highlight or Hide rules with item names, item classes, rarity and

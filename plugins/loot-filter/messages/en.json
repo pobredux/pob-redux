@@ -155,6 +155,7 @@
   "loot_filter_colours": "Colours",
   "loot_filter_reset_tier": "Reset tier",
   "loot_filter_sound_n": "Sound {n}",
+  "loot_filter_play_sound": "Play sound",
   "loot_filter_unique": "Unique",
   "loot_filter_base_types_hint": "Sapphire Ring, Gold Ring…",
   "loot_filter_classes_hint": "Rings, Amulets…",

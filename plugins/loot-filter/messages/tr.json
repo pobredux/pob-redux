@@ -155,6 +155,7 @@
   "loot_filter_colours": "Renkler",
   "loot_filter_reset_tier": "Kademeyi sıfırla",
   "loot_filter_sound_n": "Ses {n}",
+  "loot_filter_play_sound": "Sesi çal",
   "loot_filter_unique": "Eşsiz",
   "loot_filter_base_types_hint": "Sapphire Ring, Gold Ring…",
   "loot_filter_classes_hint": "Rings, Amulets…",

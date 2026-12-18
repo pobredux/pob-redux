@@ -961,6 +961,8 @@ optgroup {
     background: var(--bg-2);
     color: var(--fg-1);
     box-shadow: var(--shadow-pop);
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-2) transparent;
   }
   select option {
     padding: 5px 8px;

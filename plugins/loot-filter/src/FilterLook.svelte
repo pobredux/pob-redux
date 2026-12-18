@@ -4,6 +4,7 @@
     type Beam, type Colour, type Look, type MapIcon, type Sound,
   } from "./loot-filter";
   import { Icon, m } from "$lib/plugin-api";
+  import { playSound } from "./sounds";
 
   type ColourField = "text" | "border" | "background";
   type Props = {
@@ -42,6 +43,11 @@
   function setColour(field: ColourField, value: string) {
     const alpha = colourOf(field)[3];
     onchange({ [field]: [1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16)).concat(alpha === 0 ? 255 : alpha) as Colour });
+  }
+
+  function setSound(next: Sound) {
+    onchange({ sound: next });
+    playSound(next);
   }
 
   function setAlpha(field: ColourField, value: string) {
@@ -178,13 +184,23 @@
         class="select"
         aria-label={m.loot_filter_sound_id()}
         value={sound?.id ?? ""}
-        onchange={(event) => onchange({ sound: { ...lastSound, id: Number(event.currentTarget.value) } })}
+        onchange={(event) => setSound({ ...lastSound, id: Number(event.currentTarget.value) })}
       >
         {#if !sound}<option value="" disabled>{m.loot_filter_sound_id()}</option>{/if}
         {#each Array.from({ length: 16 }, (_, i) => i + 1) as id}
           <option value={id}>{m.loot_filter_sound_n({ n: String(id) })}</option>
         {/each}
       </select>
+      <button
+        class="play"
+        type="button"
+        title={m.loot_filter_play_sound()}
+        aria-label={m.loot_filter_play_sound()}
+        disabled={!sound}
+        onclick={() => sound && playSound(sound)}
+      >
+        <Icon name="speaker-high" size={14} />
+      </button>
       {@render reset(look.sound != null, () => onchange({ sound: null }))}
     </div>
     <div class="colour">
@@ -197,7 +213,7 @@
         step="10"
         value={lastSound.volume}
         aria-label={m.loot_filter_volume()}
-        onchange={(event) => onchange({ sound: { ...lastSound, volume: Number(event.currentTarget.value) } })}
+        onchange={(event) => setSound({ ...lastSound, volume: Number(event.currentTarget.value) })}
       />
       <output class="num value">{lastSound.volume}</output>
     </div>
@@ -299,6 +315,27 @@
   }
   .reset.on {
     visibility: visible;
+  }
+  .play {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    background: transparent;
+    color: var(--fg-1);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .play:hover:not(:disabled) {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .play:disabled {
+    opacity: 0.4;
+    cursor: default;
   }
   .reset:hover {
     color: var(--fg-0);
