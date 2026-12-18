@@ -392,6 +392,21 @@ impl api::Host for PluginHost {
         tauri::async_runtime::block_on(crate::tts::download(&client, url, dest, bytes, sha256, |_| {}))
     }
 
+    fn fetch(&self, url: &str, max_bytes: u64) -> Result<Vec<u8>, String> {
+        let client = crate::tts::client()?;
+        tauri::async_runtime::block_on(async {
+            let mut response = client.get(url).send().await.and_then(reqwest::Response::error_for_status).map_err(|e| e.to_string())?;
+            let mut body = Vec::new();
+            while let Some(chunk) = response.chunk().await.map_err(|e| e.to_string())? {
+                body.extend_from_slice(&chunk);
+                if body.len() as u64 > max_bytes {
+                    return Err(format!("{url} is larger than expected"));
+                }
+            }
+            Ok(body)
+        })
+    }
+
     fn write_atomic(&self, path: &Path, bytes: &[u8]) -> Result<(), String> {
         if crate::art::write_atomic(path, bytes) {
             Ok(())

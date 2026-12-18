@@ -9,6 +9,7 @@ import urllib.request
 root = Path(__file__).resolve().parents[1]
 module = root / 'native/src/lib.rs'
 sha = re.search(r'pub const SOURCE_COMMIT: &str = "([a-f0-9]+)"', module.read_text())[1]
+tag = re.search(r'pub const SOURCE_TAG: &str = "([^"]+)"', module.read_text())[1]
 repo = 'NeverSinkDev/NeverSink-Filter-for-PoE2'
 styles = ['default', 'darkmode', 'vaal', 'aura', 'cobalt', 'mythic', 'zen', 'nebula', 'sunprism']
 
@@ -24,6 +25,8 @@ def files(style):
   assert len(paths) == 7, (style, paths)
   return paths
 
+tagged = json.loads(fetch(f'https://api.github.com/repos/{repo}/git/ref/tags/{tag}'))['object']
+assert tagged['type'] == 'commit' and tagged['sha'] == sha, f'SOURCE_TAG {tag} is {tagged["sha"]}, not SOURCE_COMMIT {sha}'
 paths = [p for style in styles for p in files(style)]
 def entry(path):
   data = fetch(f'https://raw.githubusercontent.com/{repo}/{sha}/{urllib.parse.quote(path)}')

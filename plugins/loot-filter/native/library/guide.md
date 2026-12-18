@@ -2,21 +2,34 @@
 
 Turn it on in Settings > Plugins to add a Loot filter sub-tab to Tools. It needs no build.
 
-Customise NeverSink's MIT filter with seven strictness levels and nine visual styles. The preview
-labels use the selected file's real colours and sizes. **Fit to my build** detects class, equipped
-weapons, the main skill's weapon requirement and body armour type; toggle the type chips to change
-the choices, or choose a class without a build. It prioritises campaign gear of those types.
+Customise NeverSink's MIT filter with seven strictness levels and nine visual styles, chosen in the
+bar at the top. Labels are drawn in the game's font with the selected file's real colours and sizes;
+a small bar and shape after a label show its beam and minimap icon. **Fit to my build** detects class,
+equipped weapons, the main skill's weapon requirement and body armour type; the class button beside it
+opens the type chips, where you change the choices or choose a class without a build. It prioritises
+campaign gear of those types.
 
-Choose a section on the left, then select a tier in the compact list. Search for an item to jump to
-its tier. Arrow keys move the selection; Space toggles visibility. The inspector shows the full item
-list and edits text, border and background RGBA, font size, beam, minimap icon and sound inline.
-**Reset** restores that tier. Change counters and **Only changed** help find your edits.
-**Your rules** opens the rule editor for named Show, Hide or Highlight rules with BaseType, Class, rarity and item level;
-**Ask the assistant** opens a starter prompt. First matching rule wins. These settings are global
-and persisted separately from builds; build Undo does not restore them.
+Choose a section on the left, then select a tier. Search for an item to jump to its tier. Arrow keys
+move the selection; Space or the eye button shows or hides a tier. The panel on the right shows the
+label on a dark ground, **Show** and **Hide**, and the look: text, border and background colour with
+opacity, size, beam colour, minimap icon size, colour and shape, and sound. Each part has its own reset
+arrow, and **Reset tier** restores the whole tier. A dot marks changed tiers and sections, and
+**Only changed** lists just those.
+**Your rules** holds named Show, Highlight or Hide rules with item names, item classes, rarity and
+minimum item level. Edits keep as you type once the rule has a name and one condition; names that are
+not in the filter are marked, because they match nothing. Rules run top to bottom before NeverSink's,
+the first match wins, and the arrows on each row change the order. **Remove rule** offers **Undo** for a
+few seconds. **Ask the assistant** opens a starter prompt. These settings are global and persisted
+separately from builds; build Undo does not restore them.
 
-**Save to game** writes the chosen file name (default PoB Redux.filter) into the detected game
-folder; **Choose folder…** remembers another folder. **Save as…** writes any .filter file. In game,
-open Options → Game → Item Filter, select the file and reload. Never write into OnlineFilters.
-The pinned source downloads once per style and strictness, then works offline. For the assistant's
-tools and examples, read the loot-filters library topic.
+Every change is kept in the app; **Save to game** writes the file. Beside it, **Saved** means the game
+file matches, and **Unsaved changes** means it is out of date. It writes the chosen file name (default
+PoB Redux.filter) into the game folder; with several installs it picks the one played most recently.
+The arrow beside it holds the file name, **Choose folder…** to remember another folder, and **Save as…**
+to write any .filter file. In game, open Options → Game → Item Filter, select the file and reload.
+Never write into OnlineFilters.
+
+The app ships one NeverSink version. **Check for updates** at the bottom installs NeverSink's newest
+release from GitHub without an app update; your edits carry over, and tiers the new version dropped
+are listed with **Remove the edits**. Each style and strictness downloads once, then works offline.
+For the assistant's tools and examples, read the loot-filters library topic.

@@ -4,7 +4,7 @@ export default definePlugin({
   id: "loot-filter",
   name: () => m.loot_filter_view(),
   description: () => m.loot_filter_description(),
-  author: "Tunahan Yeniyayla",
+  author: "PoB Redux",
   games: ["poe2"],
   views: [
     {

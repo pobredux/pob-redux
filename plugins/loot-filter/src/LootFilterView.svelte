@@ -1,15 +1,15 @@
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount, tick, untrack } from "svelte";
   import { open, save } from "@tauri-apps/plugin-dialog";
-  import { assistant, currentGame, Icon, MoreMenu, m, openBuild, openUrl, pluginHost } from "$lib/plugin-api";
+  import { assistant, currentGame, Icon, m, openBuild, openUrl, pluginHost, scrollHint } from "$lib/plugin-api";
   import FilterLook from "./FilterLook.svelte";
   import FilterPreview from "./FilterPreview.svelte";
   import FilterPopover from "./FilterPopover.svelte";
   import FilterRuleEditor from "./FilterRuleEditor.svelte";
   import {
-    changedTierKeys, filterSections, previewStyle, previewText, rulePreview, searchTiers,
-    tagLabel, tierFamilies, tierKey, tierRowLabel,
-    type FilterState, type Fit, type Look, type Rule, type Settings, type Tier,
+    changedTierKeys, effectOf, familyLabel, filterSections, gameColour, previewStyle, previewText, rulePreview,
+    searchTiers, SHAPE_PATHS, tagLabel, tierFamilies, tierKey, tierRowLabel,
+    type Beam, type FilterState, type Fit, type Look, type MapIcon, type Rule, type Settings, type Tier,
   } from "./loot-filter";
 
   const host = pluginHost("loot-filter");
@@ -17,7 +17,9 @@
   let data = $state<FilterState | null>(null);
   let busy = $state(false);
   let error = $state("");
-  let status = $state("");
+  let justSaved = $state("");
+  let saveError = $state("");
+  let updateState = $state<{ kind: "idle" | "checking" | "available" | "updating" | "current" | "updated" | "failed"; text?: string }>({ kind: "idle" });
   let chosenClass = $state("");
   let fileName = $state("PoB Redux.filter");
   let sectionId = $state("currency");
@@ -25,16 +27,21 @@
   let onlyChanged = $state(false);
   let query = $state("");
   let highlightedItem = $state("");
-  let inspectorWidth = $state(320);
+  let inspectorWidth = $state(340);
   let workspaceHeight = $state(0);
-  let editingName = $state<string | null>(null);
+  let editing = $state<{ index: number | null; saved: string } | null>(null);
   let draft = $state<Rule | null>(null);
+  let removed = $state<{ rule: Rule; index: number } | null>(null);
   let list = $state<HTMLDivElement>();
   let inspector = $state<HTMLElement>();
   let request = 0;
   let flashTimer: ReturnType<typeof setTimeout> | undefined;
+  let savedTimer: ReturnType<typeof setTimeout> | undefined;
   let lookTimer: ReturnType<typeof setTimeout> | undefined;
   let lookWork: Promise<void> | null = null;
+  let ruleTimer: ReturnType<typeof setTimeout> | undefined;
+  let ruleWork: Promise<void> | null = null;
+  let removedTimer: ReturnType<typeof setTimeout> | undefined;
   let pendingLooks: Record<string, Look & { show?: boolean }> = {};
 
   const buildOpen = $derived(openBuild.loaded && !openBuild.blank);
@@ -52,15 +59,16 @@
   const sections = $derived(filterSections(data?.groups ?? []));
   const changed = $derived(data ? changedTierKeys(data) : new Set<string>());
   const navigation = $derived([
-    ...sections.slice(0, -1).map((section) => ({
-      ...section,
+    ...sections.map((section) => ({
+      id: section.id as string,
+      label: section.label,
       count: section.tiers.length,
       changes: section.tiers.filter((tier) => changed.has(tierKey(tier))).length,
     })),
-    { id: "rules", label: m.loot_filter_rules(), count: data?.settings.rules.length ?? 0, changes: data?.settings.rules.length ?? 0 },
-    { ...sections[sections.length - 1], count: sections.at(-1)?.tiers.length ?? 0,
-      changes: sections.at(-1)?.tiers.filter((tier) => changed.has(tierKey(tier))).length ?? 0 },
+    { id: "rules", label: m.loot_filter_rules(), count: data?.settings.rules.length ?? 0, changes: 0 },
   ]);
+  const itemSections = $derived(navigation.filter((section) => section.id !== "rules" && section.id !== "other"));
+  const extraSections = $derived(navigation.filter((section) => section.id === "rules" || section.id === "other"));
   const active = $derived(navigation.find((section) => section.id === sectionId) ?? navigation[0]);
   const families = $derived(tierFamilies(
     (sections.find((section) => section.id === sectionId)?.tiers ?? [])
@@ -69,31 +77,37 @@
   const visibleTiers = $derived(families.flatMap((family) => family.tiers));
   const selected = $derived(data?.groups.find((tier) => tierKey(tier) === selectedKey));
   const results = $derived(searchTiers(data?.groups ?? [], query));
+  const baseTypes = $derived([...new Set((data?.groups ?? []).flatMap((tier) => tier.base_types))].sort());
   const fit = $derived.by(() => {
     if (!data) return null;
     const saved = data.settings.build_fit;
     if (!saved.enabled && !saved.weapons.length && !saved.armours.length) return data.detected.build_fit;
     return saved;
   });
-  const fitSummary = $derived([
-    chosenClass || m.loot_filter_choose_class(),
-    fit?.weapons.map(tagLabel).join(", "), fit?.armours.map(tagLabel).join(", "),
-  ].filter(Boolean).join(" · "));
+  const fitTypes = $derived([...(fit?.weapons ?? []), ...(fit?.armours ?? [])].map(tagLabel).join(", "));
+  const folder = $derived(data?.settings.folder ?? data?.folders[0] ?? "");
+  const separator = $derived(folder.includes("\\") ? "\\" : "/");
+  const fileBase = $derived(fileName.replace(/\.filter$/i, ""));
+  const ruleIndex = $derived(editing?.index ?? null);
+  const nameTaken = $derived(Boolean(draft && data?.settings.rules.some((rule, index) => index !== ruleIndex && rule.name === draft!.name.trim())));
 
   onMount(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("pob-redux:loot-filter-view") ?? "{}");
-      if (navigation.some((section) => section.id === saved.section)) sectionId = saved.section;
+      if (typeof saved.section === "string") sectionId = saved.section;
       selectedKey = typeof saved.tier === "string" ? saved.tier : "";
-      inspectorWidth = Math.max(280, Math.min(420, Number(saved.width) || 320));
+      inspectorWidth = Math.max(300, Math.min(440, Number(saved.width) || 340));
     } catch {}
     const off = host.listen("changed", () => {
-      if (!lookTimer && !lookWork) void refresh();
+      if (!lookTimer && !lookWork && !ruleTimer && !ruleWork) void refresh();
     });
     return () => {
       request++;
       clearTimeout(flashTimer);
+      clearTimeout(savedTimer);
+      clearTimeout(removedTimer);
       void flushLooks(false).catch((cause) => error = String(cause));
+      void flushRule(false);
       void off.then((stop) => stop());
     };
   });
@@ -104,35 +118,57 @@
     if (currentGame.id === "poe2") void refresh();
   });
 
+  $effect(() => {
+    if (!data || sectionId === "rules" || !visibleTiers.length) return;
+    if (!visibleTiers.some((tier) => tierKey(tier) === selectedKey)) untrack(() => selectedKey = tierKey(visibleTiers[0]));
+  });
+
+  $effect(() => {
+    if (!data || sectionId !== "rules" || draft) return;
+    const first = data.settings.rules[0];
+    if (first) untrack(() => editRule(first, 0));
+  });
+
+  $effect(() => {
+    if (!draft || !editing) return;
+    const text = JSON.stringify(draft);
+    untrack(() => {
+      if (text === editing?.saved) return;
+      clearTimeout(ruleTimer);
+      ruleTimer = setTimeout(() => void flushRule(), 400);
+    });
+  });
+
   function remember() {
     localStorage.setItem("pob-redux:loot-filter-view", JSON.stringify({ section: sectionId, tier: selectedKey, width: inspectorWidth }));
   }
 
   function chooseSection(id: string) {
+    void flushRule();
     sectionId = id;
     selectedKey = "";
     draft = null;
+    editing = null;
     remember();
     if (list) list.scrollTop = 0;
   }
 
   function selectTier(tier: Tier) {
     selectedKey = tierKey(tier);
-    draft = null;
     remember();
     if (inspector) inspector.scrollTop = 0;
   }
 
   async function jump(tier: Tier, item: string) {
-    chooseSection(tier.section);
     onlyChanged = false;
     query = "";
+    chooseSection(tier.section);
     selectTier(tier);
     highlightedItem = item;
     clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => highlightedItem = "", 1500);
+    flashTimer = setTimeout(() => highlightedItem = "", 1600);
     await tick();
-    list?.querySelector<HTMLElement>(".selected .select-tier")?.focus();
+    list?.querySelector<HTMLElement>(".tier.selected")?.scrollIntoView({ block: "nearest" });
     inspector?.querySelector(".flash")?.scrollIntoView({ block: "nearest" });
   }
 
@@ -144,10 +180,10 @@
       tierLook(visibleTiers[index], { show: !visibleTiers[index].shown });
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
-      const next = Math.max(0, Math.min(visibleTiers.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)));
-      if (!visibleTiers[next]) return;
-      selectTier(visibleTiers[next]);
-      void tick().then(() => list?.querySelector<HTMLElement>(".selected .select-tier")?.focus());
+      const next = visibleTiers[Math.max(0, Math.min(visibleTiers.length - 1, index + (event.key === "ArrowDown" ? 1 : -1)))];
+      if (!next) return;
+      selectTier(next);
+      void tick().then(() => list?.querySelector<HTMLElement>(".tier.selected")?.scrollIntoView({ block: "nearest" }));
     }
   }
 
@@ -156,7 +192,7 @@
     handle.setPointerCapture(event.pointerId);
     const start = event.clientX;
     const width = inspectorWidth;
-    handle.onpointermove = (move) => inspectorWidth = Math.max(280, Math.min(420, width + start - move.clientX));
+    handle.onpointermove = (move) => inspectorWidth = Math.max(300, Math.min(440, width + start - move.clientX));
     handle.onpointerup = () => {
       handle.onpointermove = null;
       remember();
@@ -166,7 +202,7 @@
   function resizeKey(event: KeyboardEvent) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
     event.preventDefault();
-    inspectorWidth = Math.max(280, Math.min(420, inspectorWidth + (event.key === "ArrowLeft" ? 10 : -10)));
+    inspectorWidth = Math.max(300, Math.min(440, inspectorWidth + (event.key === "ArrowLeft" ? 10 : -10)));
     remember();
   }
 
@@ -256,86 +292,195 @@
   async function fitClass(value: string) {
     chosenClass = value;
     try {
-      const fit = await host.invoke<Fit>("loot_filter_class", { class: value });
-      await update({ build_fit: { ...fit, enabled: data?.settings.build_fit.enabled ?? false } });
-    } catch (e) {
-      error = String(e);
+      const next = await host.invoke<Fit>("loot_filter_class", { class: value });
+      await update({ build_fit: { ...next, enabled: data?.settings.build_fit.enabled ?? false } });
+    } catch (cause) {
+      error = String(cause);
     }
   }
 
   function toggleFit(kind: "weapons" | "armours", id: string) {
     if (!data || !fit) return;
     const values = fit[kind];
-    const selected = values.includes(id) ? values.filter((value) => value !== id) : [...values, id];
-    void update({ build_fit: { ...fit, enabled: data.settings.build_fit.enabled, [kind]: selected } });
+    const next = values.includes(id) ? values.filter((value) => value !== id) : [...values, id];
+    void update({ build_fit: { ...fit, enabled: data.settings.build_fit.enabled, [kind]: next } });
   }
 
   async function chooseFolder() {
     try {
-      const folder = await open({ directory: true, multiple: false, title: m.loot_filter_choose_folder() });
-      if (typeof folder === "string") await update({ folder });
-    } catch (e) {
-      error = String(e);
+      const picked = await open({ directory: true, multiple: false, title: m.loot_filter_choose_folder() });
+      if (typeof picked === "string") await update({ folder: picked });
+    } catch (cause) {
+      error = String(cause);
     }
+  }
+
+  function nameFile(input: HTMLInputElement) {
+    const base = input.value.replace(/[\\/:*?"<>|]/g, "").replace(/^\.+/, "").replace(/\.filter$/i, "");
+    if (base !== input.value) input.value = base;
+    fileName = `${base}.filter`;
+  }
+
+  function keepFileName() {
+    if (!fileBase.trim()) fileName = "PoB Redux.filter";
+    else fileName = `${fileBase.trim()}.filter`;
+    if (data && fileName !== data.settings.file_name) void update({ file_name: fileName });
   }
 
   async function write(as: boolean) {
     if (!data) return;
     busy = true;
-    status = "";
-    error = "";
+    justSaved = "";
+    saveError = "";
     try {
       await flushLooks();
+      await flushRule();
       await host.invoke("loot_filter_set", { patch: { file_name: fileName } });
-      if (!as && !data.folders.length) {
-        const folder = await open({ directory: true, multiple: false, title: m.loot_filter_choose_folder() });
-        if (typeof folder !== "string") return;
-        await host.invoke("loot_filter_set", { patch: { folder } });
+      if (!as && !data.folders.length && !data.settings.folder) {
+        const picked = await open({ directory: true, multiple: false, title: m.loot_filter_choose_folder() });
+        if (typeof picked !== "string") return;
+        await host.invoke("loot_filter_set", { patch: { folder: picked } });
       }
       let path: string | null = null;
       if (as) {
         path = await save({ defaultPath: fileName, filters: [{ name: m.loot_filter_view(), extensions: ["filter"] }] });
         if (!path) return;
       }
-      const result = await host.invoke<string>("loot_filter_save", { path });
-      status = m.loot_filter_saved({ path: result });
+      const before = data.saved?.path;
+      const saved = await host.invoke<string>("loot_filter_save", { path });
+      justSaved = saved === before ? m.loot_filter_saved_reload() : m.loot_filter_saved_first();
+      clearTimeout(savedTimer);
+      savedTimer = setTimeout(() => justSaved = "", 8000);
       await refresh();
-    } catch (e) {
-      error = String(e);
+    } catch (cause) {
+      saveError = String(cause);
     } finally {
       busy = false;
     }
   }
 
-  function editRule(rule?: Rule) {
-    selectedKey = "";
-    editingName = rule?.name ?? null;
-    draft = rule ? structuredClone($state.snapshot(rule)) : {
-      name: "",
-      action: "highlight",
-      base_types: [],
-      classes: [],
-      rarity: null,
-      min_item_level: null,
-      look: {},
-    };
+  async function checkUpdate() {
+    updateState = { kind: "checking" };
+    try {
+      const result = await host.invoke<{ latest: string; newer: boolean }>("loot_filter_check");
+      updateState = result.newer ? { kind: "available", text: result.latest } : { kind: "current" };
+    } catch (cause) {
+      updateState = { kind: "failed", text: String(cause) };
+    }
+  }
+
+  async function installUpdate() {
+    updateState = { kind: "updating", text: updateState.text };
+    try {
+      const result = await host.invoke<{ tag: string; updated: boolean }>("loot_filter_update");
+      await refresh();
+      updateState = result.updated ? { kind: "updated", text: result.tag } : { kind: "current" };
+    } catch (cause) {
+      updateState = { kind: "failed", text: String(cause) };
+    }
+  }
+
+  function clearOrphans() {
+    if (data) void update({ tiers: Object.fromEntries(data.orphans.map((key) => [key, null])) });
+  }
+
+  function hasCondition(rule: Rule) {
+    return rule.base_types.length > 0 || rule.classes.length > 0 || rule.rarity !== null || rule.min_item_level !== null;
+  }
+
+  function newRule(): Rule {
+    const names = new Set(data?.settings.rules.map((rule) => rule.name));
+    let n = (data?.settings.rules.length ?? 0) + 1;
+    while (names.has(m.loot_filter_rule_n({ n: String(n) }))) n++;
+    return { name: m.loot_filter_rule_n({ n: String(n) }), action: "highlight", base_types: [], classes: [], rarity: null, min_item_level: null, look: {} };
+  }
+
+  function editRule(rule?: Rule, index: number | null = null) {
+    void flushRule();
+    editing = { index: rule ? index : null, saved: rule ? JSON.stringify(rule) : "" };
+    draft = rule ? structuredClone($state.snapshot(rule)) : newRule();
     if (inspector) inspector.scrollTop = 0;
   }
 
-  async function applyRule() {
-    if (!draft || !data) return;
-    const rule = $state.snapshot(draft);
-    const rules = editingName
-      ? data.settings.rules.map((saved) => saved.name === editingName ? rule : saved)
-      : { add: [rule] };
+  async function flushRule(reload = true) {
+    clearTimeout(ruleTimer);
+    ruleTimer = undefined;
+    const target = editing;
+    if (!draft || !target) return;
+    const text = JSON.stringify(draft);
+    const rule = { ...$state.snapshot(draft), name: draft.name.trim() } as Rule;
+    const blocked = nameTaken;
+    while (ruleWork) await ruleWork;
+    if (!data || text === target.saved || !rule.name || !hasCondition(rule) || blocked) return;
+    const rules = $state.snapshot(data.settings.rules) as Rule[];
+    const index = target.index ?? rules.length;
+    rules[index] = rule;
+    ruleWork = (async () => {
+      try {
+        await host.invoke("loot_filter_set", { patch: { rules } });
+        target.index = index;
+        target.saved = text;
+        if (reload) await refresh();
+      } catch (cause) {
+        error = String(cause);
+      }
+    })();
+    try {
+      await ruleWork;
+    } finally {
+      ruleWork = null;
+    }
+  }
+
+  async function saveRules(rules: Rule[]) {
+    if (!data) return;
+    data.settings.rules = rules;
     await update({ rules });
-    if (!error) editRule(rule);
+    if (error) await refresh();
   }
 
   async function removeRule() {
-    if (!editingName) return;
-    await update({ rules: { remove: [editingName] } });
-    if (!error) draft = null;
+    clearTimeout(ruleTimer);
+    ruleTimer = undefined;
+    const index = editing?.index ?? null;
+    if (index === null || !data) {
+      editing = null;
+      draft = null;
+      return;
+    }
+    while (ruleWork) await ruleWork;
+    const rules = $state.snapshot(data.settings.rules) as Rule[];
+    const [rule] = rules.splice(index, 1);
+    editing = null;
+    draft = null;
+    await saveRules(rules);
+    if (error || !rule) return;
+    removed = { rule, index };
+    clearTimeout(removedTimer);
+    removedTimer = setTimeout(() => removed = null, 10000);
+  }
+
+  async function undoRemove() {
+    if (!removed || !data) return;
+    const { rule, index } = removed;
+    removed = null;
+    const rules = $state.snapshot(data.settings.rules) as Rule[];
+    const at = Math.min(index, rules.length);
+    rules.splice(at, 0, rule);
+    await saveRules(rules);
+    if (!error) editRule(rule, at);
+  }
+
+  async function moveRule(index: number, step: -1 | 1) {
+    if (!data) return;
+    await flushRule();
+    const rules = $state.snapshot(data.settings.rules) as Rule[];
+    const target = index + step;
+    if (target < 0 || target >= rules.length) return;
+    [rules[index], rules[target]] = [rules[target], rules[index]];
+    if (editing?.index === index) editing.index = target;
+    else if (editing?.index === target) editing.index = index;
+    await saveRules(rules);
   }
 
   function actionLabel(action: Rule["action"]) {
@@ -343,22 +488,13 @@
     return action === "show" ? m.loot_filter_show() : m.loot_filter_highlight();
   }
 
-  function ask() {
-    assistant.start(m.loot_filter_starter());
-  }
-
   function follow(event: MouseEvent) {
     event.preventDefault();
-    const url = (event.currentTarget as HTMLAnchorElement).href;
-    void openUrl(url).catch((cause) => error = String(cause));
+    void openUrl((event.currentTarget as HTMLAnchorElement).href).catch((cause) => error = String(cause));
   }
 </script>
 
-<div
-  class="loot"
-  style:--inspector-width={`${inspectorWidth}px`}
-  style:--workspace-height={`${workspaceHeight}px`}
->
+<div class="loot" style:--inspector-width={`${inspectorWidth}px`} style:--workspace-height={`${workspaceHeight}px`}>
   {#if error}
     <div class="error" role="alert">
       <span>{error}</span>
@@ -366,286 +502,350 @@
     </div>
   {/if}
   {#if data && currentGame.id === "poe2"}
-    <div class="toolbar">
-      <div class="segments" role="group" aria-label={m.loot_filter_strictness()}>
-        {#each shortLevels as label, strictness}
-          <button
-            class="btn sm"
-            class:active={data.settings.strictness === strictness}
-            aria-pressed={data.settings.strictness === strictness}
-            title={`${levels[strictness]} · ${m.loot_filter_strictness_hint()}`}
-            disabled={busy}
-            onclick={() => update({ strictness })}
-          >
-            {label}
-          </button>
-        {/each}
+    <div class="strip">
+      <div class="group" role="group" aria-labelledby="lf-strictness">
+        <span class="caption" id="lf-strictness">{m.loot_filter_strictness()}</span>
+        <div class="segments">
+          {#each shortLevels as label, strictness}
+            <button
+              class="btn sm"
+              class:on={data.settings.strictness === strictness}
+              aria-pressed={data.settings.strictness === strictness}
+              title={levels[strictness]}
+              disabled={busy}
+              onclick={() => update({ strictness })}
+            >{label}</button>
+          {/each}
+        </div>
       </div>
-      <select
-        class="select style-select"
-        aria-label={m.loot_filter_look()}
-        value={data.settings.style}
-        disabled={busy}
-        onchange={(event) => update({ style: event.currentTarget.value })}
-      >
-        {#each styles as [id, label]}
-          <option value={id}>{label}</option>
-        {/each}
-      </select>
-      <label class="fit-toggle" title={m.loot_filter_fit_hint()}>
-        <input
-          class="switch"
-          type="checkbox"
-          role="switch"
-          checked={data.settings.build_fit.enabled}
-          disabled={busy}
-          onchange={(event) => enableFit(event.currentTarget.checked)}
-        />
-        {m.loot_filter_fit()}
+      <label class="group">
+        <span class="caption">{m.loot_filter_look()}</span>
+        <select class="select" value={data.settings.style} disabled={busy} onchange={(event) => update({ style: event.currentTarget.value })}>
+          {#each styles as [id, label]}
+            <option value={id}>{label}</option>
+          {/each}
+        </select>
       </label>
-      <FilterPopover label={fitSummary} title={`${m.loot_filter_fit_options()} · ${fitSummary}`}>
-        <fieldset class="fit-editor" disabled={busy}>
-          <p class="hint">{m.loot_filter_fit_hint()}</p>
-          <label class="opt">
-            {m.loot_filter_choose_class()}
-            <select class="select" value={chosenClass} onchange={(event) => fitClass(event.currentTarget.value)}>
-              <option value="" disabled>{m.loot_filter_choose_class()}</option>
-              {#each data.detected.classes as cls}
-                <option>{cls}</option>
-              {/each}
-            </select>
-          </label>
-          {#if data.detected.class}
-            <button class="btn sm ghost" onclick={useBuildTypes}>{m.loot_filter_detect_again()}</button>
-          {/if}
-          {#each ["weapons", "armours"] as kind}
-            {@const key = kind as "weapons" | "armours"}
-            <h3>{key === "weapons" ? m.loot_filter_weapons() : m.loot_filter_armours()}</h3>
-            <div class="chips">
-              {#each data.detected[key] as id}
+      <div class="group">
+        <label class="fit-toggle">
+          <input
+            class="switch"
+            type="checkbox"
+            role="switch"
+            checked={data.settings.build_fit.enabled}
+            disabled={busy}
+            onchange={(event) => enableFit(event.currentTarget.checked)}
+          />
+          {m.loot_filter_fit()}
+        </label>
+        <FilterPopover label={m.loot_filter_fit_options()} title={[chosenClass, fitTypes].filter(Boolean).join(": ")} width={420}>
+          {#snippet trigger()}
+            <span class="trigger-text">{chosenClass || m.loot_filter_choose_class()}</span>
+            <Icon name="caret-down" size={10} />
+          {/snippet}
+          <fieldset class="fit-editor" disabled={busy}>
+            <p class="lede">{m.loot_filter_fit_hint()}</p>
+            <div class="fit-class">
+              <select class="select" aria-label={m.loot_filter_choose_class()} value={chosenClass} onchange={(event) => fitClass(event.currentTarget.value)}>
+                <option value="" disabled>{m.loot_filter_choose_class()}</option>
+                {#each data.detected.classes as cls}
+                  <option>{cls}</option>
+                {/each}
+              </select>
+              {#if data.detected.class}
+                <button class="btn sm ghost" onclick={useBuildTypes}>{m.loot_filter_detect_again()}</button>
+              {/if}
+            </div>
+            {#each ["weapons", "armours"] as kind}
+              {@const key = kind as "weapons" | "armours"}
+              <h3>{key === "weapons" ? m.loot_filter_weapons() : m.loot_filter_armours()}</h3>
+              <div class="chips">
+                {#each data.detected[key] as id}
+                  <button class="btn sm" class:on={fit?.[key].includes(id)} aria-pressed={fit?.[key].includes(id) ?? false} onclick={() => toggleFit(key, id)}>
+                    {tagLabel(id)}
+                  </button>
+                {/each}
+              </div>
+            {/each}
+          </fieldset>
+        </FilterPopover>
+      </div>
+      <div class="save">
+        {#if saveError}
+          <span class="save-status bad" role="alert">{saveError}</span>
+        {:else if justSaved && data.saved?.current}
+          <span class="save-status ok" role="status" title={data.saved?.path}>
+            <Icon name="check" size={12} />
+            {justSaved}
+          </span>
+        {:else if data.saved?.current}
+          <span class="save-status ok" title={data.saved.path}>
+            <Icon name="check" size={12} />
+            {m.loot_filter_saved_short()}
+          </span>
+        {:else if data.saved}
+          <span class="save-status" title={data.saved.path}>
+            <span class="change-dot"></span>
+            {m.loot_filter_unsaved()}
+          </span>
+        {/if}
+        <div class="split">
+          <button class="btn primary" disabled={busy} title={folder ? `${folder}${separator}${fileName}` : m.loot_filter_no_folder()} onclick={() => write(false)}>
+            {folder ? m.loot_filter_save_game() : m.loot_filter_save_game_choose()}
+          </button>
+          <FilterPopover label={m.loot_filter_save_options()} align="end" width={360}>
+            {#snippet trigger()}<Icon name="caret-down" size={10} />{/snippet}
+            <div class="save-settings">
+              <label>
+                <span>{m.loot_filter_file_name()}</span>
+                <span class="file-name input">
+                  <input
+                    value={fileBase}
+                    disabled={busy}
+                    autocomplete="off"
+                    spellcheck="false"
+                    oninput={(event) => nameFile(event.currentTarget)}
+                    onblur={keepFileName}
+                    onkeydown={(event) => event.key === "Enter" && event.currentTarget.blur()}
+                  />
+                  <span class="suffix">.filter</span>
+                </span>
+              </label>
+              <div class="folder">
+                <span>{m.loot_filter_folder()}</span>
+                {#if data.folders.length > 1}
+                  <select class="select" value={folder} disabled={busy} onchange={(event) => update({ folder: event.currentTarget.value })}>
+                    {#each data.folders as option}
+                      <option>{option}</option>
+                    {/each}
+                  </select>
+                {:else}
+                  <p class="path">{folder || m.loot_filter_no_folder()}</p>
+                {/if}
+                <button class="btn sm" disabled={busy} onclick={chooseFolder}>
+                  <Icon name="folder-open" size={12} />
+                  {m.loot_filter_choose_folder()}
+                </button>
+              </div>
+              <button class="btn sm" disabled={busy} onclick={() => write(true)}>{m.loot_filter_save_as()}</button>
+              <p class="lede">{m.loot_filter_game_steps()}</p>
+            </div>
+          </FilterPopover>
+        </div>
+      </div>
+    </div>
+
+    <div class="workspace" bind:clientHeight={workspaceHeight}>
+      <nav class="sections" aria-label={m.loot_filter_groups()}>
+        {@render search()}
+        {#if !query.trim()}
+          {#each [itemSections, extraSections] as group, index}
+            <div class="nav-group" class:extra={index === 1}>
+              {#each group as section}
                 <button
-                  class="btn sm"
-                  class:active={fit?.[key].includes(id)}
-                  aria-pressed={fit?.[key].includes(id) ?? false}
-                  onclick={() => toggleFit(key, id)}
+                  class="section"
+                  class:active={sectionId === section.id}
+                  aria-current={sectionId === section.id ? "page" : undefined}
+                  onclick={() => chooseSection(section.id)}
                 >
-                  {tagLabel(id)}
+                  <span class="section-name">{section.label}</span>
+                  {#if section.changes}
+                    <span class="change-dot" title={m.loot_filter_changes({ count: String(section.changes) })}></span>
+                  {/if}
+                  <span class="num count">{section.count}</span>
                 </button>
               {/each}
             </div>
           {/each}
-        </fieldset>
-      </FilterPopover>
-      <div class="save-actions">
-        <button class="btn sm" disabled={busy} onclick={() => write(false)}>{m.loot_filter_save_game()}</button>
-        <MoreMenu
-          label={m.loot_filter_save_options()}
-          align="end"
-          disabled={busy}
-          items={[
-            { label: m.loot_filter_save_as(), onclick: () => void write(true) },
-            { label: m.loot_filter_choose_folder(), onclick: () => void chooseFolder() },
-          ]}
-        />
-        <FilterPopover label={m.loot_filter_file_name()} title={fileName}>
-          <div class="save-settings">
-            <label>
-              {m.loot_filter_file_name()}
-              <input class="input" bind:value={fileName} disabled={busy} />
-            </label>
-            {#if data.folders.length > 1}
-              <label>
-                {m.loot_filter_folder()}
-                <select
-                  class="select"
-                  value={data.settings.folder ?? data.folders[0]}
-                  disabled={busy}
-                  onchange={(event) => update({ folder: event.currentTarget.value })}
-                >
-                  {#each data.folders as folder}
-                    <option>{folder}</option>
-                  {/each}
-                </select>
-              </label>
-            {:else}
-              <p class="hint">{data.folders[0] ?? m.loot_filter_no_folder()}</p>
-            {/if}
-            <p class="hint">{m.loot_filter_game_steps()}</p>
-          </div>
-        </FilterPopover>
-      </div>
-      <span class="status hint" role="status" title={status || data.settings.folder || data.folders[0]}>
-        {status || data.settings.folder || data.folders[0] || m.loot_filter_no_folder()}
-      </span>
-    </div>
-    <div class="workspace" bind:clientHeight={workspaceHeight}>
-      <nav class="sections" aria-label={m.loot_filter_groups()}>
-        {@render search()}
-        {#each navigation as section}
-          <button
-            class="section"
-            class:active={sectionId === section.id}
-            aria-current={sectionId === section.id ? "page" : undefined}
-            onclick={() => chooseSection(section.id)}
-          >
-            <span>{section.label}</span>
-            {#if section.changes}
-              <span class="change-dot" title={m.loot_filter_changes({ count: String(section.changes) })}></span>
-            {/if}
-            <small>{section.count}</small>
-          </button>
-        {/each}
+        {/if}
       </nav>
+
       <main class="tiers">
         <div class="mobile-nav">
-          <select
-            class="select"
-            aria-label={m.loot_filter_groups()}
-            value={sectionId}
-            onchange={(event) => chooseSection(event.currentTarget.value)}
-          >
+          <select class="select" aria-label={m.loot_filter_groups()} value={sectionId} onchange={(event) => chooseSection(event.currentTarget.value)}>
             {#each navigation as section}
-              <option value={section.id}>{section.label} · {section.count}</option>
+              <option value={section.id}>{section.label}</option>
             {/each}
           </select>
           {@render search()}
         </div>
-        <div class="list-heading">
-          <div>
-            <h2>{active.label}</h2>
-            <span class="hint">{m.loot_filter_changes({ count: String(active.changes) })}</span>
-          </div>
+        <div class="list-head">
+          <h2>{active.label}</h2>
           {#if sectionId === "rules"}
+            <button class="btn sm ghost" onclick={() => assistant.start(m.loot_filter_starter())}>
+              <Icon name="chat-text" size={12} />
+              {m.loot_filter_ask()}
+            </button>
             <button class="btn sm" disabled={busy} onclick={() => editRule()}>
               <Icon name="plus" size={12} />
               {m.loot_filter_add_rule()}
             </button>
           {:else}
-            <label class="hint changed-filter">
-              <input type="checkbox" bind:checked={onlyChanged} />
+            <button class="btn sm" class:on={onlyChanged} aria-pressed={onlyChanged} onclick={() => onlyChanged = !onlyChanged}>
               {m.loot_filter_only_changed()}
-            </label>
+            </button>
           {/if}
         </div>
+
         {#if sectionId === "rules"}
-          <div class="rule-list">
-            <button class="btn sm ghost" onclick={ask}>
-              <Icon name="chat-text" size={14} />
-              {m.loot_filter_ask()}
-            </button>
-            {#each data.settings.rules as rule}
-              <button
-                class="rule-row"
-                class:hidden={rule.action === "hide"}
-                class:selected={editingName === rule.name && draft !== null}
-                disabled={busy}
-                onclick={() => editRule(rule)}
-              >
-                <strong>{rule.name}</strong>
-                <span class="hint">{actionLabel(rule.action)}</span>
-                <span class="drop" style={previewStyle(rulePreview(rule))}>{rule.base_types[0] || rule.name}</span>
-              </button>
+          <div class="rule-list scope-dark scroll-hint" {@attach scrollHint}>
+            {#if data.settings.rules.length > 1}
+              <p class="order">{m.loot_filter_rule_order()}</p>
+            {/if}
+            {#each data.settings.rules as rule, index}
+              <div class="rule-row" class:hidden={rule.action === "hide"} class:selected={ruleIndex === index}>
+                <span class="num rule-number">{index + 1}</span>
+                <button class="rule-main" disabled={busy} onclick={() => editRule(rule, index)}>
+                  <span class="drop" style={previewStyle(rulePreview(rule))}>{rule.base_types[0] || rule.name}</span>
+                  <span class="rule-name">{rule.name}</span>
+                  <span class="rule-action">{actionLabel(rule.action)}</span>
+                </button>
+                {#if data.settings.rules.length > 1}
+                  <span class="rule-move">
+                    <button class="eye" aria-label={m.loot_filter_move_up({ name: rule.name })} disabled={busy || index === 0} onclick={() => moveRule(index, -1)}>
+                      <Icon name="arrow-up" size={12} />
+                    </button>
+                    <button
+                      class="eye"
+                      aria-label={m.loot_filter_move_down({ name: rule.name })}
+                      disabled={busy || index === data.settings.rules.length - 1}
+                      onclick={() => moveRule(index, 1)}
+                    >
+                      <Icon name="arrow-down" size={12} />
+                    </button>
+                  </span>
+                {/if}
+              </div>
+            {:else}
+              <p class="empty">{m.loot_filter_rules_empty()}</p>
             {/each}
+            {#if removed}
+              <div class="undo" role="status">
+                <span>{m.loot_filter_rule_removed({ name: removed.rule.name })}</span>
+                <button class="btn sm" disabled={busy} onclick={undoRemove}>{m.loot_filter_undo()}</button>
+              </div>
+            {/if}
           </div>
         {:else}
-          <div class="list-keys hint">{m.loot_filter_list_keys()}</div>
           <div
-            class="tier-list"
+            class="tier-list scope-dark scroll-hint"
             role="grid"
             tabindex="0"
             aria-label={active.label}
             onkeydown={listKeys}
             bind:this={list}
+            {@attach scrollHint}
           >
             {#each families as family (family.type)}
-              {@const count = family.tiers.filter((tier) => changed.has(tierKey(tier))).length}
-              <div class="family" role="row">
-                <span role="columnheader">{family.label}</span>
-                {#if count}
-                  <small role="gridcell">{m.loot_filter_changes({ count: String(count) })}</small>
-                {/if}
-              </div>
+              {#if families.length > 1 && family.label !== active.label}
+                <div class="family" role="row"><span role="columnheader">{family.label}</span></div>
+              {/if}
               {#each family.tiers as tier (tierKey(tier))}
+                {@const key = tierKey(tier)}
+                {@const beam = effectOf<Beam>(tier.look.beam)}
+                {@const icon = effectOf<MapIcon>(tier.look.icon)}
                 <div
                   class="tier"
-                  class:selected={selectedKey === tierKey(tier)}
-                  class:changed={changed.has(tierKey(tier))}
+                  class:selected={selectedKey === key}
                   class:hidden={!tier.shown}
                   role="row"
-                  aria-selected={selectedKey === tierKey(tier)}
+                  aria-selected={selectedKey === key}
+                  tabindex="-1"
+                  onclick={() => selectTier(tier)}
+                  onkeydown={() => {}}
                 >
-                  <div class="tier-cell" role="gridcell">
+                  <span class="tier-name" role="rowheader" title={tierRowLabel(tier, true)}>
+                    {tierRowLabel(tier, false) || family.label}
+                    {#if changed.has(key)}<span class="change-dot" title={m.loot_filter_changed()}></span>{/if}
+                  </span>
+                  <span class="label-cell" role="gridcell">
+                    <span class="drop" style={previewStyle(tier.look)}>{previewText(tier)}</span>
+                    {#if tier.shown && beam}
+                      <span class="fx-beam" style:--beam={gameColour(beam.colour)} title={m.loot_filter_beam()}></span>
+                    {/if}
+                    {#if tier.shown && icon}
+                      <svg class="fx-icon" viewBox="0 0 24 24" width="12" height="12" style:color={gameColour(icon.colour)} aria-label={m.loot_filter_icon()} role="img">
+                        <path d={SHAPE_PATHS[icon.shape]} fill="currentColor" />
+                      </svg>
+                    {/if}
+                  </span>
+                  <span class="num item-count" role="gridcell" title={m.loot_filter_items({ count: String(tier.item_count) })}>
+                    {tier.item_count || ""}
+                  </span>
+                  <span role="gridcell">
                     <button
-                      class="select-tier"
-                      title={tierRowLabel(tier, true)}
+                      class="eye"
+                      class:off={!tier.shown}
+                      aria-pressed={tier.shown}
+                      aria-label={`${m.loot_filter_show()}: ${tierRowLabel(tier, true)}`}
+                      title={tier.shown ? m.loot_filter_hide() : m.loot_filter_show()}
                       disabled={busy}
-                      onclick={() => selectTier(tier)}
+                      onclick={(event) => { event.stopPropagation(); tierLook(tier, { show: !tier.shown }); }}
                     >
-                      <span class="drop-wrap">
-                        <span class="drop" style={previewStyle(tier.look)}>{previewText(tier)}</span>
-                      </span>
-                      <span class="tier-name">{tierRowLabel(tier, false) || family.label}</span>
-                      <span class="item-count hint" title={m.loot_filter_items({ count: String(tier.item_count) })}>
-                        {tier.item_count || "—"}
-                      </span>
+                      <Icon name={tier.shown ? "eye" : "eye-slash"} size={14} />
                     </button>
-                  </div>
-                  <div class="visibility" role="gridcell">
-                    <input
-                      class="switch"
-                      type="checkbox"
-                      role="switch"
-                      aria-label={`${m.loot_filter_show()} · ${tierRowLabel(tier, true)}`}
-                      checked={tier.shown}
-                      disabled={busy}
-                      onchange={(event) => tierLook(tier, { show: event.currentTarget.checked })}
-                    />
-                  </div>
+                  </span>
                 </div>
               {/each}
+            {:else}
+              <p class="empty">{onlyChanged ? m.loot_filter_no_changes() : m.loot_filter_no_results()}</p>
             {/each}
           </div>
         {/if}
       </main>
+
       <div
         class="resize"
         role="slider"
         tabindex="0"
         aria-label={m.loot_filter_resize_inspector()}
         aria-orientation="horizontal"
-        aria-valuemin={280}
-        aria-valuemax={420}
+        aria-valuemin={300}
+        aria-valuemax={440}
         aria-valuenow={inspectorWidth}
         onpointerdown={resize}
         onkeydown={resizeKey}
       ></div>
-      <aside class="inspector" aria-label={m.loot_filter_edit()} bind:this={inspector}>
-        {#if draft && sectionId === "rules"}
-          <h2>{editingName || m.loot_filter_add_rule()}</h2>
-          <FilterRuleEditor
-            bind:rule={draft}
-            colours={data.colours}
-            shapes={data.shapes}
-            disabled={busy}
-            onsave={applyRule}
-            oncancel={() => draft = null}
-            onremove={editingName ? removeRule : undefined}
-          />
-        {:else if selected && sectionId !== "rules"}
-          <h2>{tierRowLabel(selected, true)}</h2>
-          <FilterPreview look={selected.look} text={previewText(selected)} hidden={!selected.shown} />
-          <div>
-            <h3>{m.loot_filter_item_list()} <span class="hint">{selected.item_count}</span></h3>
-            {#if selected.base_types.length}
-              <div class="base-types">
-                {#each selected.base_types as item}
-                  <span class:flash={item === highlightedItem}>{item}</span>
-                {/each}
-              </div>
-            {:else}
-              <p class="hint">{m.loot_filter_conditions_only()}</p>
-            {/if}
+
+      <aside class="inspector scroll-hint" aria-label={m.loot_filter_edit()} bind:this={inspector} {@attach scrollHint}>
+        {#if sectionId === "rules"}
+          {#if draft}
+            <h2>{ruleIndex === null ? m.loot_filter_new_rule() : data.settings.rules[ruleIndex]?.name ?? draft.name}</h2>
+            <FilterRuleEditor
+              bind:rule={draft}
+              colours={data.colours}
+              shapes={data.shapes}
+              {baseTypes}
+              classes={data.classes}
+              added={ruleIndex !== null}
+              {nameTaken}
+              disabled={busy}
+              onremove={removeRule}
+            />
+          {:else}
+            <button class="btn" disabled={busy} onclick={() => editRule()}>
+              <Icon name="plus" size={12} />
+              {m.loot_filter_add_rule()}
+            </button>
+          {/if}
+        {:else if selected}
+          <div class="inspector-head">
+            <h2>
+              <span class="family-name">{familyLabel(selected.type)}</span>
+              {tierRowLabel(selected, false)}
+            </h2>
+            <div class="segments" role="group" aria-label={m.loot_filter_visibility()}>
+              <button class="btn sm" class:on={selected.shown} aria-pressed={selected.shown} disabled={busy} onclick={() => tierLook(selected, { show: true })}>
+                <Icon name="eye" size={12} />
+                {m.loot_filter_show()}
+              </button>
+              <button class="btn sm" class:on={!selected.shown} aria-pressed={!selected.shown} disabled={busy} onclick={() => tierLook(selected, { show: false })}>
+                <Icon name="eye-slash" size={12} />
+                {m.loot_filter_hide()}
+              </button>
+            </div>
           </div>
+          <FilterPreview look={selected.look} text={previewText(selected)} hidden={!selected.shown} />
           <FilterLook
             look={data.settings.tiers[tierKey(selected)] ?? {}}
             base={selected.look}
@@ -655,52 +855,85 @@
             onchange={(patch) => tierLook(selected, patch)}
             onreset={() => resetTier(selected)}
           />
-        {:else}
-          <div class="how">
-            <Icon name="gear" size={24} />
-            <p>{m.loot_filter_how()}</p>
-          </div>
+          <section class="items">
+            <h3>{m.loot_filter_items({ count: String(selected.item_count) })}</h3>
+            {#if selected.base_types.length}
+              <div class="base-types">
+                {#each selected.base_types as item}
+                  <span class:flash={item === highlightedItem}>{item}</span>
+                {/each}
+              </div>
+            {:else}
+              <p class="lede">{m.loot_filter_conditions_only()}</p>
+            {/if}
+          </section>
         {/if}
       </aside>
     </div>
+
     <footer class="credit">
       <a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2" onclick={follow}>{m.loot_filter_credit()}</a>
-      <span>·</span>
-      <a href="https://www.filterblade.xyz/?game=Poe2" onclick={follow}>{m.loot_filter_filterblade()}</a>
-      <span>·</span>
-      <span title={data.source_version}>{m.loot_filter_source_version({ version: data.source_version })}</span>
+      <span class="num">{m.loot_filter_version({ version: data.source.tag })}</span>
+      {#if updateState.kind === "available"}
+        <button class="btn sm" onclick={installUpdate}>{m.loot_filter_update_to({ version: updateState.text ?? "" })}</button>
+      {:else if updateState.kind === "checking" || updateState.kind === "updating"}
+        <span role="status">{updateState.kind === "checking" ? m.loot_filter_checking() : m.loot_filter_updating()}</span>
+      {:else}
+        {#if updateState.kind === "current"}
+          <span class="ok" role="status">{m.loot_filter_up_to_date()}</span>
+        {:else if updateState.kind === "updated"}
+          <span class="ok" role="status">{m.loot_filter_updated({ version: updateState.text ?? "" })}</span>
+        {:else if updateState.kind === "failed"}
+          <span class="bad" role="alert">{updateState.text}</span>
+        {/if}
+        <button class="link" onclick={checkUpdate}>
+          {updateState.kind === "failed" ? m.loot_filter_try_again() : m.loot_filter_check_updates()}
+        </button>
+      {/if}
+      {#if data.orphans.length}
+        <span class="warn">{m.loot_filter_orphans({ count: data.orphans.length })}</span>
+        <button class="link" disabled={busy} onclick={clearOrphans}>{m.loot_filter_remove_them()}</button>
+      {/if}
+      <a class="end" href="https://www.filterblade.xyz/?game=Poe2" onclick={follow}>{m.loot_filter_filterblade()}</a>
     </footer>
   {:else if !error}
-    <p class="hint" role="status">{m.loot_filter_loading()}</p>
+    <p class="loading" role="status">{m.loot_filter_loading()}</p>
   {/if}
 </div>
 
 {#snippet search()}
   <div class="search">
+    <Icon name="magnifying-glass" size={12} />
     <input
       class="input"
       type="search"
       placeholder={m.loot_filter_search()}
       aria-label={m.loot_filter_search()}
       bind:value={query}
+      autocomplete="off"
+      spellcheck="false"
       onkeydown={(event) => event.key === "Enter" && results[0] && jump(results[0].tier, results[0].item)}
     />
-    {#if query.trim()}
-      <div class="results">
-        {#each results as result}
-          <button class:hidden={!result.tier.shown} onclick={() => jump(result.tier, result.item)}>
-            <span class="drop" style={previewStyle(result.tier.look)}>{result.item}</span>
-            <small>{sections.find((section) => section.id === result.tier.section)?.label} · {tierRowLabel(result.tier, true)}</small>
-          </button>
-        {:else}
-          <p class="hint">{m.loot_filter_no_results()}</p>
-        {/each}
-      </div>
-    {/if}
   </div>
+  {#if query.trim()}
+    <div class="results">
+      {#each results as result}
+        <button class:hidden={!result.tier.shown} onclick={() => jump(result.tier, result.item)}>
+          <span class="drop" style={previewStyle(result.tier.look)}>{result.item}</span>
+          <small>{sections.find((section) => section.id === result.tier.section)?.label}, {tierRowLabel(result.tier, true)}</small>
+        </button>
+      {:else}
+        <p class="empty">{m.loot_filter_no_results()}</p>
+      {/each}
+    </div>
+  {/if}
 {/snippet}
 
 <style>
+  .loot :global(:is(button, select, [role="slider"]):focus-visible) {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
   .loot {
     container: loot / inline-size;
     height: 100%;
@@ -710,399 +943,627 @@
     overflow: hidden;
     background: var(--bg-0);
   }
-  .toolbar {
+
+  .strip {
+    flex: none;
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px 10px;
-    flex: none;
+    gap: 8px 20px;
     padding: 8px 12px;
-    border-bottom: 1px solid var(--line-1);
+    border-bottom: 1px solid var(--line-0);
     background: var(--bg-1);
-    z-index: 5;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .caption {
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
   }
   .segments {
     display: flex;
-    border: 1px solid var(--line-2);
+    border: 1px solid var(--line-1);
     border-radius: var(--r-1);
     overflow: hidden;
   }
   .segments .btn {
     border: 0;
     border-radius: 0;
-    padding: 3px 7px;
   }
-  .active {
-    color: var(--accent);
-    background: var(--bg-hover);
-  }
-  .style-select {
-    max-width: 130px;
-  }
-  .fit-toggle,
-  .save-actions,
-  .opt,
-  .chips {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+  .segments .btn + .btn {
+    border-left: 1px solid var(--line-1);
   }
   .fit-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     font-size: var(--fs-sm);
+    color: var(--fg-1);
     white-space: nowrap;
   }
-  .save-actions {
-    margin-left: auto;
-  }
-  .status {
-    flex: 1 1 150px;
+  .trigger-text {
     min-width: 0;
-    max-width: 280px;
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
   }
-  .workspace {
-    display: grid;
-    grid-template-columns: 220px minmax(0, 1fr) 5px var(--inspector-width);
-    min-height: 0;
+  .save {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 420px;
+    font-size: var(--fs-sm);
+    color: var(--fg-2);
+  }
+  .save-status.ok {
+    color: var(--ok);
+  }
+  .save-status.bad {
+    color: var(--bad);
+  }
+  .file-name {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .file-name input {
     flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: var(--fg-0);
+    font: inherit;
+  }
+  .file-name:focus-within {
+    border-color: var(--focus);
+  }
+  .suffix {
+    color: var(--fg-3);
+  }
+  .split {
+    display: flex;
+  }
+  .split > .btn {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  .split :global(.trigger) {
+    width: 26px;
+    justify-content: center;
+    padding: 0;
+    border-left: 0;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+
+  .fit-editor {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: grid;
+    gap: 10px;
+  }
+  .fit-class {
+    display: flex;
+    gap: 8px;
+  }
+  .fit-class .select {
+    flex: 1;
+  }
+  .fit-editor h3 {
+    margin: 6px 0 0;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--fg-1);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .lede {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+    color: var(--fg-2);
+  }
+  .save-settings {
+    display: grid;
+    gap: 12px;
+  }
+  .save-settings label,
+  .folder {
+    display: grid;
+    gap: 6px;
+    font-size: var(--fs-sm);
+    color: var(--fg-1);
+  }
+  .folder .btn,
+  .save-settings > .btn {
+    justify-self: start;
+  }
+  .path {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+    overflow-wrap: anywhere;
+  }
+
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr) 1px var(--inspector-width);
     overflow: hidden;
   }
+
   .sections {
-    padding: 10px 8px;
+    min-height: 0;
     overflow: auto;
-    border-right: 1px solid var(--line-1);
+    padding: 10px 8px;
+    border-right: 1px solid var(--line-0);
     background: var(--bg-1);
+  }
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    color: var(--fg-3);
+  }
+  .search :global(svg) {
+    position: absolute;
+    left: 8px;
+    pointer-events: none;
+  }
+  .search .input {
+    width: 100%;
+    padding-left: 26px;
+  }
+  .nav-group {
+    display: grid;
+    gap: 1px;
+  }
+  .nav-group.extra {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-0);
   }
   .section {
     display: flex;
     align-items: center;
     gap: 6px;
     width: 100%;
-    min-height: 32px;
-    padding: 6px 8px;
-    text-align: left;
-    font: inherit;
-    font-size: var(--fs-sm);
+    height: 30px;
+    padding: 0 8px;
     border: 0;
     border-radius: var(--r-1);
     background: transparent;
     color: var(--fg-2);
+    font: inherit;
+    font-size: var(--fs-sm);
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
   }
-  .section.active,
   .section:hover {
     color: var(--fg-0);
     background: var(--bg-hover);
   }
-  .section > span:first-child {
-    flex: 1;
+  .section.active {
+    color: var(--fg-0);
+    background: var(--bg-active);
   }
-  small,
-  .hint {
-    color: var(--fg-3);
+  .section-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .count {
     font-size: var(--fs-xs);
+    color: var(--fg-3);
   }
   .change-dot {
-    width: 5px;
-    height: 5px;
+    flex: none;
+    display: inline-block;
+    width: 6px;
+    height: 6px;
     border-radius: 50%;
-    background: var(--accent);
+    background: var(--focus);
   }
+  .results {
+    display: grid;
+    gap: 2px;
+  }
+  .results button {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    width: 100%;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--r-1);
+    background: transparent;
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .results button:hover {
+    background: var(--bg-hover);
+  }
+  .results small {
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
+
   .tiers {
     min-width: 0;
     min-height: 0;
     display: flex;
     flex-direction: column;
   }
-  .list-heading {
-    min-height: 52px;
-    padding: 8px 12px;
+  .list-head {
+    flex: none;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    border-bottom: 1px solid var(--line-1);
+    gap: 6px;
+    height: 44px;
+    padding: 0 12px 0 16px;
+    border-bottom: 1px solid var(--line-0);
   }
-  h2 {
-    font-size: var(--fs-md);
+  .list-head h2 {
+    flex: 1;
+    min-width: 0;
     margin: 0;
+    font-size: var(--fs-lg);
     font-weight: 600;
+    color: var(--fg-0);
   }
-  h3 {
-    font-size: var(--fs-sm);
-    margin: 0 0 8px;
-    font-weight: 600;
-  }
-  p {
-    margin: 0;
-  }
-  .changed-filter {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    white-space: nowrap;
-  }
-  .list-keys {
-    padding: 5px 12px;
-  }
-  .tier-list {
-    overflow: auto;
+  .tier-list,
+  .rule-list {
+    flex: 1;
     min-height: 0;
-    padding-bottom: 8px;
+    overflow: auto;
+    background: var(--bg-0);
+    outline: none;
+  }
+  .tier-list:focus-visible {
+    box-shadow: inset 0 0 0 1px var(--focus);
   }
   .family {
     position: sticky;
     top: 0;
     z-index: 1;
-    min-height: 24px;
-    padding: 4px 12px;
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    background: var(--bg-1);
-    color: var(--fg-3);
+    padding: 10px 16px 4px;
     font-size: var(--fs-xs);
-    border-block: 1px solid var(--line-1);
+    font-weight: 600;
+    color: var(--fg-3);
+    background: var(--bg-0);
   }
   .tier {
-    display: flex;
-    align-items: center;
-    min-height: 36px;
-    border-left: 2px solid transparent;
-    border-bottom: 1px solid var(--line-1);
-  }
-  .tier.changed {
-    border-left-color: var(--accent);
-  }
-  .tier.selected,
-  .tier:hover,
-  .rule-row.selected {
-    background: var(--bg-hover);
-  }
-  .tier.selected {
-    box-shadow: inset 0 0 0 1px var(--line-2);
-  }
-  .tier-cell {
-    flex: 1;
-    min-width: 0;
-  }
-  .select-tier {
-    display: flex;
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr) 40px 32px;
     align-items: center;
     gap: 10px;
-    width: 100%;
-    min-height: 35px;
-    padding: 3px 10px;
-    border: 0;
-    background: transparent;
-    color: var(--fg-1);
-    text-align: left;
-    font: inherit;
-    font-size: var(--fs-sm);
+    min-height: 36px;
+    padding: 3px 8px 3px 16px;
+    border-bottom: 1px solid var(--line-0);
+    cursor: var(--cursor-pointer, pointer);
   }
-  .drop-wrap {
-    flex: 1;
+  .tier:hover {
+    background: var(--bg-1);
+  }
+  .tier.selected {
+    background: var(--bg-2);
+    box-shadow: inset 2px 0 0 var(--focus);
+  }
+  .tier-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     min-width: 0;
     overflow: hidden;
+    font-size: var(--fs-sm);
+    color: var(--fg-2);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .tier.selected .tier-name {
+    color: var(--fg-0);
+  }
+  .label-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
   }
   .drop {
     display: inline-block;
-    font-family: Georgia, serif;
-    line-height: 1.1;
-    white-space: nowrap;
     max-width: 100%;
     overflow: hidden;
+    font-family: "Fontin SmallCaps", var(--font-ui);
+    line-height: 1.15;
+    white-space: nowrap;
     text-overflow: ellipsis;
-    vertical-align: middle;
   }
   .hidden .drop {
-    opacity: 0.5;
-    text-decoration: line-through;
+    opacity: 0.25;
+    filter: grayscale(0.7);
   }
   .hidden .tier-name {
     color: var(--fg-3);
   }
-  .tier-name {
-    flex: 0 1 auto;
-    max-width: 45%;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  .fx-beam {
+    flex: none;
+    width: 3px;
+    height: 16px;
+    border-radius: 2px;
+    background: var(--beam);
+    box-shadow: 0 0 6px color-mix(in oklab, var(--beam) 60%, transparent);
   }
-  .item-count {
-    width: 24px;
-    text-align: right;
+  .fx-icon {
     flex: none;
   }
-  .visibility {
-    padding: 0 10px 0 0;
-  }
-  .resize {
-    cursor: col-resize;
-    touch-action: none;
-    background: var(--line-1);
-  }
-  .resize:hover,
-  .resize:focus-visible {
-    background: var(--accent);
-  }
-  .inspector {
-    min-width: 0;
-    overflow: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 16px 12px;
-    background: var(--bg-1);
-  }
-  .inspector > * {
-    flex-shrink: 0;
-  }
-  .base-types {
-    max-height: 135px;
-    overflow: auto;
-    display: flex;
-    flex-wrap: wrap;
-    align-content: flex-start;
-    gap: 4px;
-  }
-  .base-types span {
-    padding: 3px 6px;
+  .item-count {
+    text-align: right;
     font-size: var(--fs-xs);
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-1);
-    background: var(--bg-0);
-  }
-  .base-types .flash {
-    border-color: var(--accent);
-    color: var(--accent);
-  }
-  .how {
-    margin: auto;
-    max-width: 260px;
     color: var(--fg-3);
+  }
+  .eye {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-1);
+    background: transparent;
+    color: var(--fg-2);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .eye:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .eye.off {
+    color: var(--fg-4);
+  }
+  .eye:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  .empty {
+    margin: 0;
+    padding: 24px 16px;
     font-size: var(--fs-sm);
-    line-height: 1.7;
+    color: var(--fg-3);
   }
-  .how p {
-    margin-top: 12px;
-  }
+
   .rule-list {
-    overflow: auto;
     display: grid;
     align-content: start;
-    gap: 6px;
-    padding: 12px;
+  }
+  .order {
+    margin: 0;
+    padding: 10px 16px 6px;
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
   }
   .rule-row {
     display: flex;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    text-align: left;
-    padding: 8px;
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-1);
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 8px 0 16px;
+    border-bottom: 1px solid var(--line-0);
+  }
+  .rule-number {
+    flex: none;
+    width: 18px;
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
+  .rule-main {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    min-height: 38px;
+    padding: 0 4px;
+    border: 0;
     background: transparent;
     color: var(--fg-1);
     font: inherit;
+    text-align: left;
+    cursor: var(--cursor-pointer, pointer);
   }
-  .rule-row .drop {
+  .rule-main .drop {
+    justify-self: start;
+  }
+  .rule-move {
+    display: flex;
+  }
+  .rule-move .eye:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  .undo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    font-size: var(--fs-sm);
+    color: var(--fg-2);
+  }
+  .rule-row:hover {
+    background: var(--bg-1);
+  }
+  .rule-row.selected {
+    background: var(--bg-2);
+    box-shadow: inset 2px 0 0 var(--focus);
+  }
+  .rule-name {
+    font-size: var(--fs-sm);
+  }
+  .rule-action {
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
+
+  .resize {
+    cursor: col-resize;
+    touch-action: none;
+    background: var(--line-0);
+    position: relative;
+  }
+  .resize::after {
+    content: "";
+    position: absolute;
+    inset: 0 -3px;
+  }
+  .resize:hover,
+  .resize:focus-visible {
+    background: var(--focus);
+    outline: none;
+  }
+
+  .inspector {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 14px 14px 24px;
+    background: var(--bg-1);
+  }
+  .inspector > :global(*) {
+    flex-shrink: 0;
+  }
+  .inspector h2 {
+    margin: 0;
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--fg-0);
+  }
+  .inspector-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .family-name {
+    color: var(--fg-2);
+    font-weight: 500;
+  }
+  .items h3 {
+    margin: 0 0 8px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--fg-1);
+  }
+  .base-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .base-types span {
+    padding: 2px 7px;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    background: var(--bg-0);
+    font-size: var(--fs-xs);
+    color: var(--fg-1);
+  }
+  .base-types .flash {
+    border-color: var(--focus);
+    color: var(--fg-0);
+  }
+
+  .credit {
+    flex: none;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    min-height: 26px;
+    padding: 4px 12px;
+    border-top: 1px solid var(--line-0);
+    background: var(--bg-1);
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
+  .credit a {
+    color: var(--fg-2);
+    text-decoration: none;
+  }
+  .credit a:hover {
+    color: var(--fg-0);
+    text-decoration: underline;
+  }
+  .credit .end {
     margin-left: auto;
   }
-  .search {
-    position: relative;
-    margin-bottom: 8px;
+  .credit .ok {
+    color: var(--ok);
   }
-  .search input {
-    width: 100%;
-    min-width: 0;
+  .credit .bad {
+    color: var(--bad);
   }
-  .results {
-    max-height: 380px;
-    overflow: auto;
-    padding: 6px 0;
+  .credit .warn {
+    color: var(--warn);
   }
-  .results button {
-    display: grid;
-    gap: 4px;
-    width: 100%;
+  .link {
+    padding: 0;
     border: 0;
-    padding: 8px 4px;
     background: transparent;
-    text-align: left;
+    color: var(--fg-2);
+    font: inherit;
+    cursor: var(--cursor-pointer, pointer);
   }
-  .results button:hover {
-    background: var(--bg-hover);
+  .link:hover {
+    color: var(--fg-0);
+    text-decoration: underline;
   }
-  .results .drop {
-    justify-self: start;
+  .error {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    color: var(--bad);
+    font-size: var(--fs-sm);
+  }
+  .loading {
+    margin: auto;
+    font-size: var(--fs-sm);
+    color: var(--fg-3);
   }
   .mobile-nav {
     display: none;
   }
-  .credit {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
-    min-height: 22px;
-    padding: 3px 8px;
-    color: var(--fg-3);
-    font-size: var(--fs-xs);
-    border-top: 1px solid var(--line-1);
-  }
-  .credit > span:last-child {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 45%;
-  }
-  .fit-editor {
-    border: 0;
-    padding: 0;
-    margin: 0;
-  }
-  .fit-editor h3 {
-    margin-top: 16px;
-  }
-  .fit-editor .hint {
-    margin-bottom: 12px;
-  }
-  .opt {
-    justify-content: space-between;
-    margin-bottom: 8px;
-  }
-  .chips {
-    flex-wrap: wrap;
-  }
-  .save-settings,
-  .save-settings label {
-    display: grid;
-    gap: 8px;
-  }
-  .save-settings .select,
-  .save-settings .input {
-    width: 100%;
-    min-width: 0;
-  }
-  .save-settings p {
-    overflow-wrap: anywhere;
-  }
-  .error {
-    padding: 8px 12px;
-    display: flex;
-    gap: 12px;
-    color: var(--bad);
-  }
+
   @container loot (max-width: 899px) {
     .workspace {
-      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-columns: 188px minmax(0, 1fr);
       grid-template-rows: auto auto;
-      overflow: auto;
       align-content: start;
+      overflow: auto;
     }
     .sections {
       grid-row: 1 / 3;
@@ -1112,23 +1573,18 @@
       max-height: var(--workspace-height);
     }
     .tiers {
-      height: 430px;
-      min-height: 430px;
-    }
-    .tier-list,
-    .rule-list {
-      max-height: 330px;
-    }
-    .inspector {
-      grid-column: 2;
-      overflow: visible;
-      border-top: 1px solid var(--line-1);
+      height: 440px;
     }
     .resize {
       display: none;
     }
-    .how {
-      padding: 12px 0;
+    .inspector {
+      grid-column: 2;
+      overflow: visible;
+      border-top: 1px solid var(--line-0);
+    }
+    .inspector::after {
+      display: none;
     }
   }
   @container loot (max-width: 599px) {
@@ -1140,29 +1596,26 @@
     }
     .mobile-nav {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 8px;
-      align-items: start;
       padding: 8px 12px 0;
     }
-    .mobile-nav > .select {
-      min-width: 0;
+    .mobile-nav .search {
+      margin: 0;
+    }
+    .mobile-nav .select {
       width: 100%;
     }
     .inspector {
       grid-column: 1;
     }
-    .toolbar {
-      gap: 6px;
-    }
-    .status {
-      max-width: 100%;
-    }
-    .save-actions {
+    .save {
       margin-left: 0;
     }
-    .credit {
-      justify-content: flex-start;
+    .tier {
+      grid-template-columns: 76px minmax(0, 1fr) 32px;
+    }
+    .item-count {
+      display: none;
     }
   }
 </style>

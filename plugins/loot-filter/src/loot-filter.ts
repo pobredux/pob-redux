@@ -57,24 +57,57 @@ export type FilterState = {
   };
   groups: Tier[];
   previews: Tier[];
+  classes: string[];
+  orphans: string[];
+  source: { tag: string; built_in: boolean };
+  saved: { path: string; current: boolean } | null;
   folders: string[];
   colours: string[];
   shapes: string[];
 };
 
+export function labelSize(fontSize: number | null | undefined, large = false): number {
+  const game = Math.max(18, Math.min(45, fontSize ?? 32));
+  return Math.round(large ? 16 + ((game - 18) * 14) / 27 : 12 + ((game - 18) * 8) / 27);
+}
+
 export function previewStyle(look: Look, large = false): string {
-  const size = large
-    ? Math.max(18, Math.min(28, Math.round((look.font_size ?? 32) * 0.6)))
-    : Math.max(12, Math.min(20, Math.round((look.font_size ?? 32) * 0.42)));
+  const size = labelSize(look.font_size, large);
   const rgba = (c: Colour) => `rgba(${c[0]},${c[1]},${c[2]},${c[3] / 255})`;
   return [
     `color:${rgba(look.text ?? [200, 200, 200, 255])}`,
     `background:${rgba(look.background ?? [0, 0, 0, 210])}`,
-    `border:1px solid ${rgba(look.border ?? [0, 0, 0, 0])}`,
+    `border:${large ? 2 : 1}px solid ${rgba(look.border ?? [0, 0, 0, 0])}`,
     `font-size:${size}px`,
-    `padding:${Math.round(size * 0.1)}px ${Math.round(size * 0.35)}px`,
+    `padding:${Math.round(size * 0.12)}px ${Math.round(size * 0.4)}px`,
   ].join(";");
 }
+
+export const SHAPE_PATHS: Record<string, string> = {
+  Circle: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z",
+  Diamond: "M12 1 23 12 12 23 1 12Z",
+  Hexagon: "m6 2 12 0 6 10-6 10H6L0 12Z",
+  Square: "M2 2h20v20H2Z",
+  Star: "m12 1 3 7 8 1-6 6 2 8-7-4-7 4 2-8-6-6 8-1Z",
+  Triangle: "m12 2 11 20H1Z",
+  Cross: "M8 2h8v6h6v8h-6v6H8v-6H2V8h6Z",
+  Moon: "M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z",
+  Raindrop: "M12 1C9 6 4 11 4 15a8 8 0 0 0 16 0C20 11 15 6 12 1Z",
+  Kite: "M12 1 22 9 12 23 2 9Z",
+  Pentagon: "m12 1 11 8-4 13H5L1 9Z",
+  UpsideDownHouse: "M3 2h18v12l-9 9-9-9Z",
+};
+
+export function gameColour(name: string): string {
+  const colours: Record<string, string> = {
+    Red: "#ff3b30", Green: "#3ddc5a", Blue: "#3b82ff", Brown: "#a0682e", White: "#ffffff", Yellow: "#ffe14d",
+    Cyan: "#3de0f0", Grey: "#9a9a9a", Orange: "#ff8a1f", Pink: "#ff6fcf", Purple: "#a855f7",
+  };
+  return colours[name] ?? name.toLowerCase();
+}
+
+export const effectOf = <T>(value: T | "none" | null | undefined): T | null =>
+  typeof value === "object" && value ? value : null;
 
 export type FilterSection = {
   id: FilterSectionId;
@@ -290,6 +323,14 @@ export function tagLabel(tag: string): string {
     onehandswords: m.loot_filter_onehandswords(),
     twohandswords: m.loot_filter_twohandswords(),
     traps: m.loot_filter_traps(),
+    corrupteduniques: m.loot_filter_corrupted_enchanted(),
+    earlyleague: m.loot_filter_early_league(),
+    loreweaverecipe: m.loot_filter_loreweave_rings(),
+    multispecial: m.loot_filter_shared_bases(),
+    multispecialhigh: m.loot_filter_shared_bases_high(),
+    overqualityuniques: m.loot_filter_over_quality(),
+    oversocketuniques1: m.loot_filter_extra_sockets(),
+    oversocketuniques2: m.loot_filter_extra_sockets(),
     s: "S",
     a: "A",
     b: "B",

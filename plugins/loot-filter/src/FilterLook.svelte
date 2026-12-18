@@ -1,9 +1,11 @@
 <script lang="ts">
-  import { colourLabel, shapeLabel, type Colour, type Look, type Beam, type MapIcon, type Sound } from "./loot-filter";
-  import { m } from "$lib/plugin-api";
+  import {
+    colourLabel, effectOf, gameColour, shapeLabel, SHAPE_PATHS,
+    type Beam, type Colour, type Look, type MapIcon, type Sound,
+  } from "./loot-filter";
+  import { Icon, m } from "$lib/plugin-api";
 
   type ColourField = "text" | "border" | "background";
-  type EffectField = "beam" | "icon" | "sound";
   type Props = {
     look: Look;
     base?: Look;
@@ -20,244 +22,352 @@
     ["border", m.loot_filter_border()],
     ["background", m.loot_filter_background()],
   ]);
-  const beam = $derived<Beam>(
-    typeof look.beam === "object" && look.beam ? look.beam :
-    typeof base.beam === "object" && base.beam ? base.beam : { colour: "White", temporary: false },
-  );
-  const icon = $derived<MapIcon>(
-    typeof look.icon === "object" && look.icon ? look.icon :
-    typeof base.icon === "object" && base.icon ? base.icon : { size: 0, colour: "White", shape: "Star" },
-  );
-  const sound = $derived<Sound>(
-    typeof look.sound === "object" && look.sound ? look.sound :
-    typeof base.sound === "object" && base.sound ? base.sound : { id: 1, volume: 100 },
-  );
+  const beam = $derived(effectOf<Beam>(look.beam === undefined || look.beam === null ? base.beam : look.beam));
+  const icon = $derived(effectOf<MapIcon>(look.icon === undefined || look.icon === null ? base.icon : look.icon));
+  const sound = $derived(effectOf<Sound>(look.sound === undefined || look.sound === null ? base.sound : look.sound));
+  const lastBeam = $derived(beam ?? effectOf<Beam>(base.beam) ?? { colour: "White", temporary: false });
+  const lastIcon = $derived(icon ?? effectOf<MapIcon>(base.icon) ?? { size: 1, colour: "White", shape: "Circle" });
+  const lastSound = $derived(sound ?? effectOf<Sound>(base.sound) ?? { id: 1, volume: 100 });
+  const size = $derived(look.font_size ?? base.font_size ?? 32);
+  const changed = $derived(Object.values(look).some((value) => value != null));
+  const iconSizes = $derived<[number, string][]>([[0, m.loot_filter_large()], [1, m.loot_filter_medium()], [2, m.loot_filter_small()]]);
 
   function colourOf(field: ColourField): Colour {
-    return look[field] ?? base[field] ?? [255, 255, 255, 255];
+    return look[field] ?? base[field] ?? (field === "text" ? [200, 200, 200, 255] : [0, 0, 0, field === "border" ? 0 : 210]);
   }
 
-  function hex(colour: Colour) {
-    return "#" + colour.slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("");
-  }
+  const hex = (colour: Colour) => "#" + colour.slice(0, 3).map((n) => n.toString(16).padStart(2, "0")).join("");
+  const rgba = (colour: Colour) => `rgba(${colour[0]},${colour[1]},${colour[2]},${colour[3] / 255})`;
 
   function setColour(field: ColourField, value: string) {
-    const colour: Colour = [
-      parseInt(value.slice(1, 3), 16),
-      parseInt(value.slice(3, 5), 16),
-      parseInt(value.slice(5, 7), 16),
-      colourOf(field)[3],
-    ];
-    onchange({ [field]: colour });
+    const alpha = colourOf(field)[3];
+    onchange({ [field]: [1, 3, 5].map((at) => parseInt(value.slice(at, at + 2), 16)).concat(alpha === 0 ? 255 : alpha) as Colour });
   }
 
-  function setOpacity(field: ColourField, value: string) {
+  function setAlpha(field: ColourField, value: string) {
     const colour = [...colourOf(field)] as Colour;
     colour[3] = Number(value);
     onchange({ [field]: colour });
   }
-
-  function mode(value: unknown) {
-    if (value == null) return "inherit";
-    return value === "none" ? "none" : "on";
-  }
-
-  function setMode(field: EffectField, value: string) {
-    if (value === "inherit") {
-      onchange({ [field]: null });
-    } else if (value === "none") {
-      onchange({ [field]: "none" });
-    } else {
-      onchange({ [field]: field === "beam" ? beam : field === "icon" ? icon : sound });
-    }
-  }
 </script>
 
-<fieldset class="editor" {disabled}>
-  {#each colourFields as [field, label]}
-    {@const colour = colourOf(field)}
-    <div class="opt colour-row">
-      <label>
+{#snippet reset(on: boolean, clear: () => void)}
+  <button class="reset" class:on type="button" title={m.loot_filter_reset()} aria-label={m.loot_filter_reset()} tabindex={on ? 0 : -1} onclick={clear}>
+    <Icon name="arrow-counter-clockwise" size={12} />
+  </button>
+{/snippet}
+
+{#snippet off(active: boolean, set: () => void)}
+  <button class="btn sm off" class:on={active} type="button" aria-pressed={active} onclick={set}>{m.loot_filter_off()}</button>
+{/snippet}
+
+{#snippet dots(current: string | null, pick: (colour: string) => void)}
+  <div class="dots" role="group">
+    {#each colours as colour}
+      <button
+        class="dot"
+        class:on={current === colour}
+        type="button"
+        style:--dot={gameColour(colour)}
+        title={colourLabel(colour)}
+        aria-label={colourLabel(colour)}
+        aria-pressed={current === colour}
+        onclick={() => pick(colour)}
+      ></button>
+    {/each}
+  </div>
+{/snippet}
+
+<div class="look">
+  <fieldset {disabled}>
+    <legend>{m.loot_filter_colours()}</legend>
+    {#each colourFields as [field, label]}
+      {@const colour = colourOf(field)}
+      <div class="colour">
+        <label class="swatch" style:--swatch={rgba(colour)} title={label}>
+          <input type="color" value={hex(colour)} aria-label={label} oninput={(event) => setColour(field, event.currentTarget.value)} />
+        </label>
+        <span class="name">{label}</span>
         <input
-          type="checkbox"
-          checked={look[field] != null}
-          onchange={(e) => onchange({ [field]: e.currentTarget.checked ? colour : null })}
-        />
-        {label}
-      </label>
-      <input
-        type="color"
-        value={hex(colour)}
-        aria-label={label}
-        oninput={(e) => setColour(field, e.currentTarget.value)}
-      />
-      <label>
-        {m.loot_filter_opacity()}
-        <input
-          class="input number"
-          type="number"
+          class="alpha"
+          type="range"
           min="0"
           max="255"
           value={colour[3]}
-          onchange={(e) => setOpacity(field, e.currentTarget.value)}
+          style:--fill={hex(colour)}
+          aria-label={`${label}, ${m.loot_filter_opacity()}`}
+          oninput={(event) => setAlpha(field, event.currentTarget.value)}
         />
-      </label>
-    </div>
-  {/each}
-  <label class="opt">
-    {m.loot_filter_size()}
-    <input
-      class="size"
-      type="range"
-      min="18"
-      max="45"
-      value={look.font_size ?? base.font_size ?? 32}
-      oninput={(e) => onchange({ font_size: Number(e.currentTarget.value) })}
-    />
-    <output>{look.font_size ?? base.font_size ?? 32}</output>
-  </label>
-  <div class="opt">
-    <label>
-      {m.loot_filter_beam()}
-      <select class="select" value={mode(look.beam)} onchange={(e) => setMode("beam", e.currentTarget.value)}>
-        <option value="inherit">{m.loot_filter_inherit()}</option>
-        <option value="none">{m.loot_filter_none()}</option>
-        <option value="on">{m.loot_filter_on()}</option>
-      </select>
-    </label>
-    <select
-      class="select"
-      aria-label={m.loot_filter_colour()}
-      value={beam.colour}
-      onchange={(e) => onchange({ beam: { ...beam, colour: e.currentTarget.value } })}
-    >
-      {#each colours as colour}
-        <option value={colour}>{colourLabel(colour)}</option>
-      {/each}
-    </select>
-    <label>
+        <output class="num value">{Math.round((colour[3] / 255) * 100)}%</output>
+        {@render reset(look[field] != null, () => onchange({ [field]: null }))}
+      </div>
+    {/each}
+  </fieldset>
+
+  <fieldset {disabled}>
+    <legend>{m.loot_filter_size()}</legend>
+    <div class="colour">
       <input
-        type="checkbox"
-        checked={beam.temporary}
-        onchange={(e) => onchange({ beam: { ...beam, temporary: e.currentTarget.checked } })}
+        class="size"
+        type="range"
+        min="18"
+        max="45"
+        value={size}
+        aria-label={m.loot_filter_size()}
+        oninput={(event) => onchange({ font_size: Number(event.currentTarget.value) })}
       />
-      {m.loot_filter_temporary()}
-    </label>
-  </div>
-  <div class="opt">
-    <label>
-      {m.loot_filter_icon()}
-      <select class="select" value={mode(look.icon)} onchange={(e) => setMode("icon", e.currentTarget.value)}>
-        <option value="inherit">{m.loot_filter_inherit()}</option>
-        <option value="none">{m.loot_filter_none()}</option>
-        <option value="on">{m.loot_filter_on()}</option>
-      </select>
-    </label>
-    <label>
-      {m.loot_filter_size()}
+      <output class="num value">{size}</output>
+      {@render reset(look.font_size != null, () => onchange({ font_size: null }))}
+    </div>
+  </fieldset>
+
+  <fieldset {disabled}>
+    <legend>{m.loot_filter_beam()}</legend>
+    <div class="head">
+      {@render off(!beam, () => onchange({ beam: "none" }))}
+      <label class="check">
+        <input type="checkbox" checked={lastBeam.temporary} onchange={(event) => onchange({ beam: { ...lastBeam, temporary: event.currentTarget.checked } })} />
+        {m.loot_filter_temporary()}
+      </label>
+      {@render reset(look.beam != null, () => onchange({ beam: null }))}
+    </div>
+    {@render dots(beam?.colour ?? null, (colour) => onchange({ beam: { ...lastBeam, colour } }))}
+  </fieldset>
+
+  <fieldset {disabled}>
+    <legend>{m.loot_filter_icon()}</legend>
+    <div class="head">
+      {@render off(!icon, () => onchange({ icon: "none" }))}
+      <div class="segments" role="group" aria-label={m.loot_filter_size()}>
+        {#each iconSizes as [value, label]}
+          <button
+            class="btn sm"
+            class:on={icon?.size === value}
+            type="button"
+            aria-pressed={icon?.size === value}
+            onclick={() => onchange({ icon: { ...lastIcon, size: value } })}
+          >{label}</button>
+        {/each}
+      </div>
+      {@render reset(look.icon != null, () => onchange({ icon: null }))}
+    </div>
+    {@render dots(icon?.colour ?? null, (colour) => onchange({ icon: { ...lastIcon, colour } }))}
+    <div class="shapes" role="group" aria-label={m.loot_filter_shape()}>
+      {#each shapes as shape}
+        <button
+          class="shape"
+          class:on={icon?.shape === shape}
+          type="button"
+          title={shapeLabel(shape)}
+          aria-label={shapeLabel(shape)}
+          aria-pressed={icon?.shape === shape}
+          style:color={icon ? gameColour(icon.colour) : undefined}
+          onclick={() => onchange({ icon: { ...lastIcon, shape } })}
+        >
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d={SHAPE_PATHS[shape]} fill="currentColor" /></svg>
+        </button>
+      {/each}
+    </div>
+  </fieldset>
+
+  <fieldset {disabled}>
+    <legend>{m.loot_filter_sound()}</legend>
+    <div class="head">
+      {@render off(!sound, () => onchange({ sound: "none" }))}
       <select
         class="select"
-        value={icon.size}
-        onchange={(e) => onchange({ icon: { ...icon, size: Number(e.currentTarget.value) } })}
+        aria-label={m.loot_filter_sound_id()}
+        value={sound?.id ?? ""}
+        onchange={(event) => onchange({ sound: { ...lastSound, id: Number(event.currentTarget.value) } })}
       >
-        {#each [0, 1, 2] as size}
-          <option value={size}>{size}</option>
+        {#if !sound}<option value="" disabled>{m.loot_filter_sound_id()}</option>{/if}
+        {#each Array.from({ length: 16 }, (_, i) => i + 1) as id}
+          <option value={id}>{m.loot_filter_sound_n({ n: String(id) })}</option>
         {/each}
       </select>
-    </label>
-    <select
-      class="select"
-      aria-label={m.loot_filter_colour()}
-      value={icon.colour}
-      onchange={(e) => onchange({ icon: { ...icon, colour: e.currentTarget.value } })}
-    >
-      {#each colours as colour}
-        <option value={colour}>{colourLabel(colour)}</option>
-      {/each}
-    </select>
-    <select
-      class="select"
-      aria-label={m.loot_filter_shape()}
-      value={icon.shape}
-      onchange={(e) => onchange({ icon: { ...icon, shape: e.currentTarget.value } })}
-    >
-      {#each shapes as shape}
-        <option value={shape}>{shapeLabel(shape)}</option>
-      {/each}
-    </select>
-  </div>
-  <div class="opt">
-    <label>
-      {m.loot_filter_sound()}
-      <select class="select" value={mode(look.sound)} onchange={(e) => setMode("sound", e.currentTarget.value)}>
-        <option value="inherit">{m.loot_filter_inherit()}</option>
-        <option value="none">{m.loot_filter_none()}</option>
-        <option value="on">{m.loot_filter_on()}</option>
-      </select>
-    </label>
-    <label>
-      {m.loot_filter_sound_id()}
+      {@render reset(look.sound != null, () => onchange({ sound: null }))}
+    </div>
+    <div class="colour">
+      <span class="name">{m.loot_filter_volume()}</span>
       <input
-        class="input number"
-        type="number"
-        min="1"
-        max="16"
-        value={sound.id}
-        onchange={(e) => onchange({ sound: { ...sound, id: Number(e.currentTarget.value) } })}
-      />
-    </label>
-    <label>
-      {m.loot_filter_volume()}
-      <input
-        class="input number"
-        type="number"
+        class="size"
+        type="range"
         min="0"
         max="300"
-        value={sound.volume}
-        onchange={(e) => onchange({ sound: { ...sound, volume: Number(e.currentTarget.value) } })}
+        step="10"
+        value={lastSound.volume}
+        aria-label={m.loot_filter_volume()}
+        onchange={(event) => onchange({ sound: { ...lastSound, volume: Number(event.currentTarget.value) } })}
       />
-    </label>
-  </div>
-  <button class="btn sm ghost" onclick={onreset}>{m.loot_filter_reset()}</button>
-</fieldset>
+      <output class="num value">{lastSound.volume}</output>
+    </div>
+  </fieldset>
+
+  {#if changed}
+    <button class="btn sm reset-all" type="button" {disabled} onclick={onreset}>
+      <Icon name="arrow-counter-clockwise" size={12} />
+      {m.loot_filter_reset_tier()}
+    </button>
+  {/if}
+</div>
 
 <style>
-  .editor {
+  .look {
+    display: grid;
+    gap: 18px;
     min-width: 0;
-    border: 0;
+  }
+  fieldset {
+    min-width: 0;
     margin: 0;
     padding: 0;
+    border: 0;
     display: grid;
-    gap: 12px;
+    gap: 8px;
   }
-  .opt,
-  label {
+  legend {
+    padding: 0 0 8px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    color: var(--fg-1);
+  }
+  .colour,
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .name {
+    flex: none;
+    width: 76px;
+    font-size: var(--fs-sm);
+    color: var(--fg-2);
+  }
+  .swatch {
+    position: relative;
+    flex: none;
+    width: 30px;
+    height: 20px;
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-1);
+    overflow: hidden;
+    cursor: var(--cursor-pointer, pointer);
+    background:
+      linear-gradient(var(--swatch), var(--swatch)),
+      repeating-conic-gradient(var(--bg-3) 0 25%, var(--fg-3) 0 50%) 0 0 / 8px 8px;
+  }
+  .swatch:focus-within {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  .swatch input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: inherit;
+  }
+  .alpha,
+  .size {
+    flex: 1;
+    min-width: 60px;
+    accent-color: var(--fg-1);
+  }
+  .value {
+    flex: none;
+    width: 38px;
+    text-align: right;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+  .reset {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-left: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-1);
+    background: transparent;
+    color: var(--fg-2);
+    visibility: hidden;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .reset.on {
+    visibility: visible;
+  }
+  .reset:hover {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .check {
     display: flex;
     align-items: center;
     gap: 6px;
-    flex-wrap: wrap;
     font-size: var(--fs-sm);
+    color: var(--fg-2);
   }
-  .opt {
-    justify-content: space-between;
+  .segments {
+    display: flex;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    overflow: hidden;
   }
-  .colour-row {
+  .segments .btn {
+    border: 0;
+    border-radius: 0;
+  }
+  .segments .btn + .btn {
+    border-left: 1px solid var(--line-1);
+  }
+  .dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .dot {
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 1px solid rgb(0 0 0 / 0.5);
+    border-radius: 50%;
+    background: var(--dot);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .dot:hover {
+    box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3px var(--fg-3);
+  }
+  .dot.on {
+    box-shadow: 0 0 0 2px var(--bg-1), 0 0 0 3px var(--fg-0);
+  }
+  .shapes {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 28px auto;
+    grid-template-columns: repeat(auto-fill, minmax(26px, 1fr));
     gap: 4px;
   }
-  .number {
-    width: 64px;
-  }
-  .size {
-    flex: 1;
-    min-width: 80px;
-  }
-  input[type="color"] {
-    width: 28px;
-    height: 24px;
+  .shape {
+    display: grid;
+    place-items: center;
+    height: 26px;
     padding: 0;
-    border: 0;
-    background: transparent;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    background: var(--bg-0);
+    color: var(--fg-3);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .shape:hover {
+    border-color: var(--line-2);
+  }
+  .shape.on {
+    border-color: var(--fg-1);
+    background: var(--bg-active);
+  }
+  .reset-all {
+    justify-self: start;
   }
 </style>

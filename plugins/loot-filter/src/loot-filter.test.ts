@@ -13,8 +13,9 @@ declare const Bun: { jest(path: string): { mock: { module(name: string, factory:
 Bun.jest(import.meta.filename).mock.module("$lib/plugin-api", () => ({
   definePlugin: (def: unknown) => def,
   m: Object.fromEntries(Object.keys(en).filter((key) => key !== "$schema").map((key) => [key, (args: Record<string, string> = {}) => {
-    const text = messages[locale][key as keyof typeof en];
-    return text.replace(/\{(\w+)\}/g, (_, name: string) => args[name]);
+    const raw: unknown = messages[locale][key as keyof typeof en];
+    const text = typeof raw === "string" ? raw : (raw as { match: Record<string, string> }[])[0].match[args.count === "1" ? "countPlural=one" : "countPlural=*"];
+    return text.replace(/\{(\w+)\}/g, (_: string, name: string) => args[name]);
   }])),
 }));
 
@@ -33,8 +34,8 @@ function tier(overrides: Partial<Tier> = {}): Tier {
 describe("loot filter previews", () => {
   test("scales game font sizes and preserves RGBA colours", () => {
     const style = previewStyle({ font_size: 45, text: [1, 2, 3, 255], border: [4, 5, 6, 0], background: [7, 8, 9, 255] });
-    assert.ok(style.includes("font-size:19px"));
-    assert.ok(style.includes("padding:2px 7px"));
+    assert.ok(style.includes("font-size:20px"));
+    assert.ok(style.includes("padding:2px 8px"));
     assert.ok(style.includes("color:rgba(1,2,3,1)"));
     assert.ok(style.includes("border:1px solid rgba(4,5,6,0)"));
     assert.ok(style.includes("background:rgba(7,8,9,1)"));
@@ -141,7 +142,7 @@ describe("loot filter navigation", () => {
     assert.equal(look.font_size, 45);
     assert.equal(look.beam, "none");
     assert.deepEqual(look.icon, { size: 0, colour: "White", shape: "Star" });
-    assert.ok(previewStyle(look, true).includes("font-size:27px"));
+    assert.ok(previewStyle(look, true).includes("font-size:30px"));
   });
 });
 

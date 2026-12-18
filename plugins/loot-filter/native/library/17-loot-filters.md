@@ -1,7 +1,8 @@
 # PoE2 loot filters
 
 Tools > Loot filter customises NeverSink's MIT filter. Settings are global, independent of builds
-and build Undo. The source is pinned to 1.0.1a, not a live economy feed. No account upload.
+and build Undo. The app ships NeverSink 1.0.1a; **Check for updates** at the bottom of the tab installs
+NeverSink's newest GitHub release (`source.tag` in `get_loot_filter`). It is not a live economy feed. No account upload.
 
 Read `get_loot_filter` first: it gives settings, detected build fit, and groups with exact `type`
 and `tier` ids, a `section` id matching the editor, shown state, real look, item count and up to five BaseTypes.
@@ -34,6 +35,8 @@ BaseType and Class values cannot contain quotes or backslashes. Use `rules.add`,
 or `rules.remove` (names), or an ordered array to replace the whole list. Preserve unrelated rules.
 
 Call `save_loot_filter` only when asked to save/install; give an absolute .filter path for Save as,
-or omit it for the detected/remembered game folder. If missing, ask the player to use Choose folder
-in the tab. Tell them: Options → Game → Item Filter, select the filter, then reload. Never use
-OnlineFilters. The saved header includes NeverSink's MIT notice and PoB Redux credit.
+or omit it for the detected/remembered game folder. If missing, ask the player to open the arrow beside
+**Save to game** and use **Choose folder…**. Tell them: Options → Game → Item Filter, select the filter, then reload. Never use
+OnlineFilters. The saved header includes NeverSink's MIT notice and PoB Redux credit. `saved.current` in
+`get_loot_filter` says whether the last saved file still matches the settings; `orphans` lists tier
+edits the current NeverSink version no longer has.

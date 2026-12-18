@@ -1,20 +1,30 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
 
-  let { label, children, title = label }: { label: string; title?: string; children: Snippet } = $props();
+  let {
+    label, title = label, align = "start", width = 380, trigger, children,
+  }: {
+    label: string;
+    title?: string;
+    align?: "start" | "end";
+    width?: number;
+    trigger?: Snippet;
+    children: Snippet;
+  } = $props();
   let opened = $state(false);
   let root = $state<HTMLDivElement>();
   let panel = $state<HTMLDivElement>();
-  let width = $state(0);
-  let height = $state(0);
+  let innerWidth = $state(0);
+  let innerHeight = $state(0);
   let left = $state(8);
   let top = $state(8);
 
   $effect(() => {
     if (!opened || !root || !panel) return;
     const anchor = root.getBoundingClientRect();
-    left = Math.max(8, Math.min(anchor.left, width - panel.offsetWidth - 8));
-    top = Math.max(8, Math.min(anchor.bottom + 6, height - panel.offsetHeight - 8));
+    const start = align === "end" ? anchor.right - panel.offsetWidth : anchor.left;
+    left = Math.max(8, Math.min(start, innerWidth - panel.offsetWidth - 8));
+    top = Math.max(8, Math.min(anchor.bottom + 6, innerHeight - panel.offsetHeight - 8));
   });
 
   function outside(event: PointerEvent) {
@@ -23,18 +33,18 @@
 </script>
 
 <svelte:window
-  bind:innerWidth={width}
-  bind:innerHeight={height}
+  bind:innerWidth
+  bind:innerHeight
   onpointerdown={outside}
   onkeydown={(event) => event.key === "Escape" && (opened = false)}
 />
 
 <div class="popover" bind:this={root}>
-  <button class="btn sm ghost trigger" {title} aria-expanded={opened} onclick={() => opened = !opened}>
-    {label}
+  <button class="btn trigger" class:open={opened} type="button" {title} aria-label={label} aria-expanded={opened} onclick={() => opened = !opened}>
+    {#if trigger}{@render trigger()}{:else}{label}{/if}
   </button>
   {#if opened}
-    <div class="panel" style:left={`${left}px`} style:top={`${top}px`} bind:this={panel}>
+    <div class="panel" role="dialog" aria-label={label} style:left={`${left}px`} style:top={`${top}px`} style:width={`${width}px`} bind:this={panel}>
       {@render children()}
     </div>
   {/if}
@@ -43,24 +53,25 @@
 <style>
   .popover {
     min-width: 0;
+    display: flex;
   }
   .trigger {
-    max-width: 210px;
-    display: block;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    min-width: 0;
+    max-width: 240px;
+  }
+  .trigger.open {
+    background: var(--bg-active);
+    color: var(--fg-0);
   }
   .panel {
     position: fixed;
     z-index: 50;
-    width: 460px;
     max-width: calc(100vw - 16px);
     max-height: calc(100vh - 16px);
     overflow: auto;
-    padding: 16px;
+    padding: 14px;
     border: 1px solid var(--line-2);
-    border-radius: var(--r-1);
+    border-radius: var(--r-2);
     background: var(--bg-2);
     box-shadow: var(--shadow-pop);
   }

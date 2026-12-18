@@ -163,6 +163,9 @@ mod tests {
         fn download(&self, _: &str, _: &Path, _: u64, _: &str) -> Result<(), String> {
             Err("offline".into())
         }
+        fn fetch(&self, _: &str, _: u64) -> Result<Vec<u8>, String> {
+            Err("offline".into())
+        }
         fn write_atomic(&self, path: &Path, bytes: &[u8]) -> Result<(), String> {
             fs::write(path, bytes).map_err(|e| e.to_string())
         }

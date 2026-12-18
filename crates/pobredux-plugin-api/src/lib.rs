@@ -32,6 +32,8 @@ pub trait Host: Send + Sync {
     fn dir(&self, dir: Dir) -> Result<PathBuf, String>;
     /// Downloads `url` to `dest`, refusing a file whose size or SHA-256 differs.
     fn download(&self, url: &str, dest: &Path, bytes: u64, sha256: &str) -> Result<(), String>;
+    /// GETs `url` and returns the body, refusing an error status or a body over `max_bytes`.
+    fn fetch(&self, url: &str, max_bytes: u64) -> Result<Vec<u8>, String>;
     fn write_atomic(&self, path: &Path, bytes: &[u8]) -> Result<(), String>;
     /// Sends `<plugin id>:<event>` to every window.
     fn emit(&self, event: &str, payload: Value);

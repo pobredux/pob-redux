@@ -8,9 +8,12 @@ use std::path::{Path, PathBuf};
 use pobredux_plugin_api::{Dir, Game, Host, Plugin, ToolError, ToolOutput, ToolSpec, Topic};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
+use sha1::Sha1;
 use sha2::{Digest, Sha256};
 
 pub const SOURCE_COMMIT: &str = "8d52bb0f8c2134739cc06bf99bd8d16dda0f1941";
+pub const SOURCE_TAG: &str = "1.0.1a";
+const REPO: &str = "NeverSinkDev/NeverSink-Filter-for-PoE2";
 pub const STYLES: &[&str] = &["default", "darkmode", "vaal", "aura", "cobalt", "mythic", "zen", "nebula", "sunprism"];
 pub const COLOURS: &[&str] = &[
     "Red", "Green", "Blue", "Brown", "White", "Yellow", "Cyan", "Grey", "Orange", "Pink", "Purple",
@@ -798,24 +801,240 @@ pub fn update(host: &dyn Host, patch: Value) -> Result<Settings, String> {
     Ok(settings)
 }
 
-fn source(host: &dyn Host, settings: &Settings) -> Result<String, String> {
-    settings.validate()?;
-    let _lock = DOWNLOAD_LOCK.lock().map_err(|e| e.to_string())?;
-    let index = STYLES.iter().position(|s| *s == settings.style).unwrap() * 7 + settings.strictness as usize;
-    let (name, bytes, sha256) = manifest::FILES[index];
-    let path = host.dir(Dir::Cache)?.join(SOURCE_COMMIT).join(name);
-    let cached = std::fs::read(&path).ok().is_some_and(|data| {
-        let digest: String = Sha256::digest(&data).iter().map(|b| format!("{b:02x}")).collect();
-        data.len() as u64 == bytes && digest == sha256
-    });
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReleaseFile {
+    pub path: String,
+    pub bytes: u64,
+    pub sha1: String,
+}
+
+#[derive(Clone, Debug, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Release {
+    pub tag: String,
+    pub commit: String,
+    pub files: Vec<ReleaseFile>,
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn valid_tag(tag: &str) -> bool {
+    !tag.is_empty() && tag.len() <= 32 && tag.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+}
+
+fn valid_sha(sha: &str) -> bool {
+    sha.len() == 40 && sha.chars().all(|c| c.is_ascii_hexdigit())
+}
+
+impl Release {
+    fn validate(&self) -> Result<(), String> {
+        let safe = |path: &str| {
+            path.ends_with(".filter")
+                && !path.contains(['\\', ':', '\0'])
+                && path.split('/').all(|part| !part.is_empty() && part != "." && part != "..")
+        };
+        if !valid_tag(&self.tag)
+            || !valid_sha(&self.commit)
+            || self.files.len() != manifest::FILES.len()
+            || self.files.iter().any(|file| !safe(&file.path) || !valid_sha(&file.sha1))
+        {
+            return Err("The downloaded NeverSink release record is invalid".into());
+        }
+        Ok(())
+    }
+}
+
+pub fn version_key(tag: &str) -> (Vec<u64>, String) {
+    let tag = tag.strip_prefix('v').unwrap_or(tag);
+    let end = tag.find(|c: char| !c.is_ascii_digit() && c != '.').unwrap_or(tag.len());
+    let numbers = tag[..end].split('.').filter(|s| !s.is_empty()).map(|s| s.parse().unwrap_or(0)).collect();
+    (numbers, tag[end..].to_lowercase())
+}
+
+pub fn newer(tag: &str, than: &str) -> bool {
+    version_key(tag) > version_key(than)
+}
+
+fn release_path(host: &dyn Host) -> Result<PathBuf, String> {
+    Ok(host.dir(Dir::Config)?.join("release.json"))
+}
+
+fn active_release(host: &dyn Host) -> Option<Release> {
+    let text = std::fs::read_to_string(release_path(host).ok()?).ok()?;
+    let release: Release = serde_json::from_str(&text).ok()?;
+    (release.validate().is_ok() && newer(&release.tag, SOURCE_TAG)).then_some(release)
+}
+
+fn active_tag(host: &dyn Host) -> String {
+    active_release(host).map_or_else(|| SOURCE_TAG.to_string(), |release| release.tag)
+}
+
+#[derive(Clone, Debug)]
+pub struct Origin {
+    pub tag: String,
+    pub commit: String,
+    pub built_in: bool,
+}
+
+enum Hash<'a> {
+    Sha256(&'a str),
+    Git(&'a str),
+}
+
+fn matches(data: &[u8], bytes: u64, hash: &Hash) -> bool {
+    data.len() as u64 == bytes
+        && match hash {
+            Hash::Sha256(expected) => hex(&Sha256::digest(data)) == *expected,
+            Hash::Git(expected) => {
+                let mut digest = Sha1::new();
+                digest.update(format!("blob {}\0", data.len()).as_bytes());
+                digest.update(data);
+                hex(&digest.finalize()) == *expected
+            }
+        }
+}
+
+fn file_index(settings: &Settings) -> usize {
+    STYLES.iter().position(|s| *s == settings.style).unwrap() * 7 + settings.strictness as usize
+}
+
+fn cached_file(host: &dyn Host, commit: &str, name: &str, bytes: u64, hash: &Hash) -> Result<String, String> {
+    let path = host.dir(Dir::Cache)?.join(commit).join(name);
+    let cached = std::fs::read(&path).ok().is_some_and(|data| matches(&data, bytes, hash));
     if !cached {
         if path.exists() {
             std::fs::remove_file(&path).map_err(|e| e.to_string())?;
         }
-        let url = format!("https://raw.githubusercontent.com/NeverSinkDev/NeverSink-Filter-for-PoE2/{SOURCE_COMMIT}/{name}");
-        host.download(&url, &path, bytes, sha256)?;
+        let url = format!("https://raw.githubusercontent.com/{REPO}/{commit}/{name}");
+        match hash {
+            Hash::Sha256(sha256) => host.download(&url, &path, bytes, sha256)?,
+            Hash::Git(_) => {
+                let data = host.fetch(&url, bytes)?;
+                if !matches(&data, bytes, hash) {
+                    return Err("The download does not match NeverSink's published file. Try again.".into());
+                }
+                std::fs::create_dir_all(path.parent().unwrap()).map_err(|e| e.to_string())?;
+                host.write_atomic(&path, &data)?;
+            }
+        }
     }
     std::fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn release_source(host: &dyn Host, release: &Release, settings: &Settings) -> Result<String, String> {
+    let file = &release.files[file_index(settings)];
+    cached_file(host, &release.commit, &file.path, file.bytes, &Hash::Git(&file.sha1))
+}
+
+fn source(host: &dyn Host, settings: &Settings) -> Result<(String, Origin), String> {
+    settings.validate()?;
+    let _lock = DOWNLOAD_LOCK.lock().map_err(|e| e.to_string())?;
+    if let Some(release) = active_release(host) {
+        let text = release_source(host, &release, settings)?;
+        return Ok((text, Origin { tag: release.tag, commit: release.commit, built_in: false }));
+    }
+    let (name, bytes, sha256) = manifest::FILES[file_index(settings)];
+    let text = cached_file(host, SOURCE_COMMIT, name, bytes, &Hash::Sha256(sha256))?;
+    Ok((text, Origin { tag: SOURCE_TAG.into(), commit: SOURCE_COMMIT.into(), built_in: true }))
+}
+
+fn github(host: &dyn Host, path: &str) -> Result<Value, String> {
+    let body = host
+        .fetch(&format!("https://api.github.com/repos/{REPO}/{path}"), 4 << 20)
+        .map_err(|e| format!("Could not reach GitHub: {e}"))?;
+    serde_json::from_slice(&body).map_err(|e| e.to_string())
+}
+
+fn latest_tag(host: &dyn Host) -> Result<String, String> {
+    github(host, "releases/latest")?["tag_name"]
+        .as_str()
+        .filter(|tag| valid_tag(tag))
+        .map(str::to_string)
+        .ok_or_else(|| "NeverSink's latest release has no usable version".into())
+}
+
+pub fn check(host: &dyn Host) -> Result<Value, String> {
+    let latest = latest_tag(host)?;
+    let current = active_tag(host);
+    Ok(json!({ "current": current, "latest": latest, "newer": newer(&latest, &current) }))
+}
+
+fn tag_commit(host: &dyn Host, tag: &str) -> Result<String, String> {
+    let mut object = github(host, &format!("git/ref/tags/{tag}"))?["object"].clone();
+    if object["type"] == "tag" {
+        let sha = object["sha"].as_str().filter(|sha| valid_sha(sha)).ok_or("GitHub sent an invalid tag")?.to_string();
+        object = github(host, &format!("git/tags/{sha}"))?["object"].clone();
+    }
+    object["sha"]
+        .as_str()
+        .filter(|sha| valid_sha(sha) && object["type"] == "commit")
+        .map(str::to_string)
+        .ok_or_else(|| "GitHub sent an invalid tag".into())
+}
+
+pub fn release_files(tree: &Value) -> Result<Vec<ReleaseFile>, String> {
+    if tree["truncated"].as_bool() == Some(true) {
+        return Err("GitHub listed only part of the release".into());
+    }
+    let entries = tree["tree"].as_array().ok_or("GitHub sent no file list")?;
+    let mut files = Vec::new();
+    for style in STYLES {
+        let folder = if *style == "default" { String::new() } else { format!("(STYLE) {}/", style.to_uppercase()) };
+        let mut found: Vec<ReleaseFile> = entries
+            .iter()
+            .filter_map(|entry| {
+                let path = entry["path"].as_str()?;
+                let name = path.strip_prefix(folder.as_str())?;
+                (entry["type"] == "blob" && name.ends_with(".filter") && !name.contains('/')).then(|| ReleaseFile {
+                    path: path.to_string(),
+                    bytes: entry["size"].as_u64().unwrap_or(0),
+                    sha1: entry["sha"].as_str().unwrap_or("").to_string(),
+                })
+            })
+            .collect();
+        found.sort_by(|a, b| a.path.cmp(&b.path));
+        if found.len() != 7 {
+            return Err(format!("This NeverSink release changed its {style} files; wait for a PoB Redux update"));
+        }
+        files.extend(found);
+    }
+    Ok(files)
+}
+
+pub fn install_latest(host: &dyn Host) -> Result<Value, String> {
+    let tag = latest_tag(host)?;
+    if !newer(&tag, &active_tag(host)) {
+        return Ok(json!({ "tag": active_tag(host), "updated": false }));
+    }
+    let commit = tag_commit(host, &tag)?;
+    let tree = github(host, &format!("git/trees/{commit}?recursive=1"))?;
+    let release = Release { tag: tag.clone(), commit, files: release_files(&tree)? };
+    release.validate()?;
+    let settings = load(host)?;
+    {
+        let _lock = DOWNLOAD_LOCK.lock().map_err(|e| e.to_string())?;
+        release_source(host, &release, &settings)?;
+    }
+    let text = serde_json::to_string_pretty(&release).map_err(|e| e.to_string())?;
+    host.write_atomic(&release_path(host)?, text.as_bytes())?;
+    host.emit("changed", Value::Null);
+    Ok(json!({ "tag": tag, "updated": true }))
+}
+
+pub struct GameFiles {
+    pub folder: &'static str,
+    pub steam_app: u32,
+    pub config: &'static str,
+}
+
+pub fn game_files(game: Game) -> GameFiles {
+    match game {
+        Game::Poe1 => GameFiles { folder: "Path of Exile", steam_app: 238960, config: "production_Config.ini" },
+        Game::Poe2 => GameFiles { folder: "Path of Exile 2", steam_app: 2694490, config: "poe2_production_Config.ini" },
+    }
 }
 
 fn steam_libraries(root: &Path, vdf: &str) -> Vec<PathBuf> {
@@ -830,10 +1049,47 @@ fn steam_libraries(root: &Path, vdf: &str) -> Vec<PathBuf> {
     libraries
 }
 
-fn proton_folders(libraries: &[PathBuf]) -> Vec<PathBuf> {
-    libraries.iter().flat_map(|library| ["Documents", "My Documents"].map(|documents| {
-        library.join("steamapps/compatdata/2694490/pfx/drive_c/users/steamuser").join(documents).join("My Games/Path of Exile 2")
-    })).collect()
+fn my_games(documents: &Path, files: &GameFiles) -> PathBuf {
+    documents.join("My Games").join(files.folder)
+}
+
+fn proton_folders(libraries: &[PathBuf], files: &GameFiles) -> Vec<PathBuf> {
+    let user = format!("steamapps/compatdata/{}/pfx/drive_c/users/steamuser", files.steam_app);
+    libraries
+        .iter()
+        .flat_map(|library| ["Documents", "My Documents"].map(|documents| my_games(&library.join(&user).join(documents), files)))
+        .collect()
+}
+
+pub fn windows_candidates(documents: Option<PathBuf>, home: Option<PathBuf>, onedrive: &[PathBuf], files: &GameFiles) -> Vec<PathBuf> {
+    documents
+        .into_iter()
+        .chain(home.map(|home| home.join("Documents")))
+        .chain(onedrive.iter().map(|root| root.join("Documents")))
+        .map(|documents| my_games(&documents, files))
+        .collect()
+}
+
+pub fn linux_candidates(home: &Path, files: &GameFiles) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    for root in [".steam/steam", ".local/share/Steam", ".var/app/com.valvesoftware.Steam/.local/share/Steam", "snap/steam/common/.local/share/Steam"] {
+        let root = home.join(root);
+        let vdf = std::fs::read_to_string(root.join("steamapps/libraryfolders.vdf")).unwrap_or_default();
+        out.extend(proton_folders(&steam_libraries(&root, &vdf), files));
+    }
+    let mut prefixes = vec![home.join(".wine")];
+    if let Ok(games) = std::fs::read_dir(home.join("Games")) {
+        prefixes.extend(games.flatten().map(|entry| entry.path()));
+    }
+    for prefix in prefixes {
+        let Ok(users) = std::fs::read_dir(prefix.join("drive_c/users")) else { continue };
+        for user in users.flatten() {
+            for documents in ["Documents", "My Documents"] {
+                out.push(my_games(&user.path().join(documents), files));
+            }
+        }
+    }
+    out
 }
 
 fn allowed_folder(path: &Path) -> Result<(), String> {
@@ -847,40 +1103,68 @@ fn allowed_folder(path: &Path) -> Result<(), String> {
     Ok(())
 }
 
-pub fn folders(host: &dyn Host, settings: &Settings) -> Vec<PathBuf> {
-    let mut candidates = Vec::new();
-    if let Some(folder) = &settings.folder {
-        candidates.push(PathBuf::from(folder));
-    }
-    if cfg!(target_os = "windows") {
-        if let Ok(documents) = host.dir(Dir::Documents) {
-            candidates.push(documents.join("My Games/Path of Exile 2"));
+pub fn rank(chosen: Option<PathBuf>, mut detected: Vec<PathBuf>, files: &GameFiles) -> Vec<PathBuf> {
+    let played = |folder: &Path| std::fs::metadata(folder.join(files.config)).and_then(|m| m.modified()).ok();
+    detected.sort_by_key(|folder| std::cmp::Reverse(played(folder)));
+    let mut found: Vec<PathBuf> = Vec::new();
+    let mut seen: Vec<PathBuf> = Vec::new();
+    for path in chosen.into_iter().chain(detected) {
+        if allowed_folder(&path).is_err() {
+            continue;
         }
-    } else if let Ok(home) = host.dir(Dir::Home) {
-        if cfg!(target_os = "macos") {
-            candidates.push(home.join("Library/Application Support/Path of Exile 2"));
-        } else {
-            let roots = [
-                home.join(".steam/steam"),
-                home.join(".local/share/Steam"),
-                home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
-            ];
-            for root in roots {
-                let vdf = std::fs::read_to_string(root.join("steamapps/libraryfolders.vdf")).unwrap_or_default();
-                candidates.extend(proton_folders(&steam_libraries(&root, &vdf)));
-            }
-        }
-    }
-    let mut found = Vec::new();
-    for path in candidates {
-        if allowed_folder(&path).is_ok() {
-            let resolved = path.canonicalize().unwrap();
-            if !found.iter().any(|p: &PathBuf| p.canonicalize().ok() == Some(resolved.clone())) {
-                found.push(path);
-            }
+        let Ok(resolved) = path.canonicalize() else { continue };
+        if !seen.contains(&resolved) {
+            seen.push(resolved);
+            found.push(path);
         }
     }
     found
+}
+
+pub fn folders(host: &dyn Host, settings: &Settings) -> Vec<PathBuf> {
+    let files = game_files(host.game());
+    let home = host.dir(Dir::Home).ok();
+    let detected = if cfg!(target_os = "windows") {
+        let onedrive: Vec<PathBuf> = ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"]
+            .iter()
+            .filter_map(std::env::var_os)
+            .map(PathBuf::from)
+            .collect();
+        windows_candidates(host.dir(Dir::Documents).ok(), home, &onedrive, &files)
+    } else if cfg!(target_os = "macos") {
+        home.map(|home| vec![home.join("Library/Application Support").join(files.folder)]).unwrap_or_default()
+    } else {
+        home.map(|home| linux_candidates(&home, &files)).unwrap_or_default()
+    };
+    rank(settings.folder.as_ref().map(PathBuf::from), detected, &files)
+}
+
+pub fn class_names(source: &str) -> Vec<String> {
+    let quoted = regex::Regex::new(r#""([^"\r\n]*)""#).unwrap();
+    let mut names = BTreeSet::new();
+    for line in source.lines().filter(|line| directive(line) == "Class") {
+        for capture in quoted.captures_iter(line.split('#').next().unwrap_or("")) {
+            names.insert(capture[1].to_string());
+        }
+    }
+    names.into_iter().collect()
+}
+
+fn render(effective: &str, origin: &Origin, settings: &Settings) -> String {
+    let license = include_str!("LICENSE").lines().map(|line| format!("# {line}\n")).collect::<String>();
+    format!(
+        "# NeverSink's filter (MIT)\n# Customised with PoB Redux (https://pobredux.com)\n# Strictness: {} / Style: {}\n# Source: NeverSink {} ({})\n{license}\n{effective}",
+        settings.strictness, settings.style, origin.tag, origin.commit
+    )
+}
+
+fn saved_record(host: &dyn Host) -> Result<PathBuf, String> {
+    Ok(host.dir(Dir::Data)?.join("saved.json"))
+}
+
+fn last_saved(host: &dyn Host) -> Option<String> {
+    let text = std::fs::read_to_string(saved_record(host).ok()?).ok()?;
+    serde_json::from_str::<Value>(&text).ok()?["path"].as_str().map(str::to_string)
 }
 
 pub fn inspect(host: &dyn Host, build_loaded: Option<bool>) -> Result<Value, String> {
@@ -900,19 +1184,30 @@ fn inspect_items(host: &dyn Host, build_loaded: Option<bool>, limit: usize) -> R
     } else {
         detect(|method, params| host.engine(method, params))
     };
-    let source = source(host, &settings)?;
+    let (source, origin) = source(host, &settings)?;
     let effective = apply(&source, &settings);
     let mut tiers = groups(&effective);
     let mut previews = groups(&source);
+    let keys: BTreeSet<String> = tiers.iter().map(|tier| format!("{}|{}", tier.r#type, tier.tier)).collect();
+    let orphans: Vec<&String> = settings.tiers.keys().filter(|key| !keys.contains(*key)).collect();
+    let output = render(&effective, &origin, &settings);
+    let saved = last_saved(host).map(|path| {
+        let current = std::fs::read(&path).is_ok_and(|data| data == output.as_bytes());
+        json!({ "path": path, "current": current })
+    });
     limit_items(&mut tiers, limit);
     limit_items(&mut previews, limit);
-    let version = source.lines().find_map(|line| line.strip_prefix("# VERSION:")).map(str::trim).unwrap_or(SOURCE_COMMIT);
+    let version = source.lines().find_map(|line| line.strip_prefix("# VERSION:")).map(str::trim).unwrap_or(&origin.tag);
     Ok(json!({
         "settings": settings,
         "detected": detected,
         "groups": tiers,
         "previews": previews,
+        "classes": class_names(&source),
+        "orphans": orphans,
         "source_version": version,
+        "source": { "tag": origin.tag, "built_in": origin.built_in },
+        "saved": saved,
         "folders": folders(host, &settings),
         "colours": COLOURS,
         "shapes": SHAPES,
@@ -937,14 +1232,13 @@ pub fn save(host: &dyn Host, path: Option<String>) -> Result<String, String> {
     if target.is_symlink() {
         return Err("Choose a file that is not a symbolic link".into());
     }
-    let source = source(host, &settings)?;
-    let license = include_str!("LICENSE").lines().map(|line| format!("# {line}\n")).collect::<String>();
-    let output = format!(
-        "# NeverSink's filter (MIT)\n# Customised with PoB Redux (https://pobredux.com)\n# Strictness: {} / Style: {}\n# Source: {SOURCE_COMMIT}\n{license}\n{}",
-        settings.strictness, settings.style, apply(&source, &settings)
-    );
+    let (source, origin) = source(host, &settings)?;
+    let output = render(&apply(&source, &settings), &origin, &settings);
     host.write_atomic(&target, output.as_bytes())?;
-    Ok(target.to_string_lossy().into_owned())
+    let path = target.to_string_lossy().into_owned();
+    let record = serde_json::to_string(&json!({ "path": path })).map_err(|e| e.to_string())?;
+    host.write_atomic(&saved_record(host)?, record.as_bytes())?;
+    Ok(path)
 }
 
 fn obj(props: Value, required: &[&str]) -> Value {
@@ -1043,6 +1337,8 @@ impl Plugin for LootFilter {
                 serde_json::to_value(settings).map_err(|e| e.to_string())
             }
             "loot_filter_save" => save(host, optional_path(&args)?).map(Value::String),
+            "loot_filter_check" => check(host),
+            "loot_filter_update" => install_latest(host),
             "loot_filter_class" => {
                 let class = args.get("class").and_then(Value::as_str).filter(|class| CLASSES.contains(class)).ok_or("Unknown class")?;
                 serde_json::to_value(class_fit(class)).map_err(|e| e.to_string())
@@ -1063,7 +1359,7 @@ impl Plugin for LootFilter {
             read_only: false, idempotent: true, ..ro(name, description, schema)
         };
         let mut tools = vec![
-            ro("get_loot_filter", "Read the PoE2 loot filter: global settings, detected build fit and groups/tiers with section id, type, tier, label, shown, real look, item count and first five BaseTypes. Use section and BaseTypes to find items such as exalts. Downloads the pinned NeverSink source on first use, then works offline. Read library topic loot-filters for examples.", none()),
+            ro("get_loot_filter", "Read the PoE2 loot filter: global settings, detected build fit and groups/tiers with section id, type, tier, label, shown, real look, item count and first five BaseTypes. Use section and BaseTypes to find items such as exalts. Downloads the NeverSink source on first use (built in, or the newer release the player updated to in the tab), then works offline. Read library topic loot-filters for examples.", none()),
             rw("set_loot_filter", "Partially update the PoE2 loot filter's global settings. Tier keys are type|tier from get_loot_filter; null resets a tier or look field. Rules can be an ordered replacement array, or {add:[rules], replace:[rules by name], remove:[names]}. First matching rule wins. Does not change the build or use its Undo. Use for hide magic rings, louder exalts, or show only my weapon type.", loot_filter_schema()),
             rw("save_loot_filter", "Write the customised PoE2 loot filter to the detected or remembered game folder, or an absolute .filter path. If no folder is found, ask the player to choose one in Tools > Loot filter. Returns the path; select it in Options → Game → Item Filter and reload. Never writes into OnlineFilters.", obj(json!({ "path": prop("string", "Optional absolute .filter file path") }), &[])),
         ];
@@ -1293,13 +1589,145 @@ mod tests {
         }
     }
 
+    fn git_blob(data: &[u8]) -> String {
+        let mut digest = Sha1::new();
+        digest.update(format!("blob {}\0", data.len()).as_bytes());
+        digest.update(data);
+        hex(&digest.finalize())
+    }
+
+    fn publish(host: &TestHost, tag: &str, commit: &str) {
+        let github = format!("https://api.github.com/repos/{REPO}");
+        let mut entries = vec![
+            json!({ "path": "README.md", "type": "blob", "size": 3, "sha": "a".repeat(40) }),
+            json!({ "path": "(STYLE) DARKMODE", "type": "tree", "sha": "b".repeat(40) }),
+        ];
+        for (name, _, _) in manifest::FILES {
+            entries.push(json!({ "path": name, "type": "blob", "size": SAMPLE.len(), "sha": git_blob(SAMPLE.as_bytes()) }));
+            host.respond(format!("https://raw.githubusercontent.com/{REPO}/{commit}/{name}"), SAMPLE);
+        }
+        host.respond(format!("{github}/releases/latest"), json!({ "tag_name": tag }).to_string());
+        host.respond(format!("{github}/git/ref/tags/{tag}"), json!({ "object": { "type": "commit", "sha": commit } }).to_string());
+        host.respond(format!("{github}/git/trees/{commit}?recursive=1"), json!({ "truncated": false, "tree": entries }).to_string());
+    }
+
+    #[test]
+    fn versions_order_numbers_then_letters() {
+        assert!(newer("1.0.2", "1.0.1a"));
+        assert!(newer("1.0.1a", "1.0.1"));
+        assert!(newer("1.0.10", "1.0.9"));
+        assert!(newer("v1.1.0", "1.0.9b"));
+        assert!(!newer("1.0.1a", "1.0.1a"));
+        assert!(!newer("1.0.0c", SOURCE_TAG));
+    }
+
+    #[test]
+    fn updates_to_the_latest_release_and_then_works_offline() {
+        let host = TestHost::new();
+        let commit = "c".repeat(40);
+        publish(&host, "9.9.9", &commit);
+        assert_eq!(check(&host).unwrap(), json!({ "current": SOURCE_TAG, "latest": "9.9.9", "newer": true }));
+        assert_eq!(install_latest(&host).unwrap(), json!({ "tag": "9.9.9", "updated": true }));
+        assert_eq!(*host.calls.lock().unwrap(), ["changed"]);
+        host.responses.lock().unwrap().retain(|url, _| url.contains("api.github.com"));
+        let state = inspect(&host, Some(false)).unwrap();
+        assert_eq!(state["source"], json!({ "tag": "9.9.9", "built_in": false }));
+        assert!(state["groups"].as_array().unwrap().len() > 5);
+        assert_eq!(check(&host).unwrap()["newer"], false);
+        assert_eq!(install_latest(&host).unwrap(), json!({ "tag": "9.9.9", "updated": false }));
+        let folder = host.root.join("game");
+        std::fs::create_dir_all(&folder).unwrap();
+        update(&host, json!({ "folder": folder })).unwrap();
+        let text = std::fs::read_to_string(save(&host, None).unwrap()).unwrap();
+        assert!(text.contains(&format!("# Source: NeverSink 9.9.9 ({commit})")));
+    }
+
+    #[test]
+    fn built_in_source_wins_over_an_older_or_broken_release_record() {
+        let host = TestHost::new();
+        let record = host.dir(Dir::Config).unwrap().join("release.json");
+        let mut release = Release { tag: "1.0.0".into(), commit: "d".repeat(40), files: Vec::new() };
+        for (name, bytes, _) in manifest::FILES {
+            release.files.push(ReleaseFile { path: name.to_string(), bytes: *bytes, sha1: "e".repeat(40) });
+        }
+        std::fs::write(&record, serde_json::to_string(&release).unwrap()).unwrap();
+        assert!(active_release(&host).is_none());
+        release.tag = "9.0.0".into();
+        assert!(release.validate().is_ok());
+        release.files[3].path = "../escape.filter".into();
+        std::fs::write(&record, serde_json::to_string(&release).unwrap()).unwrap();
+        assert!(release.validate().is_err() && active_release(&host).is_none());
+        assert_eq!(inspect(&host, Some(false)).unwrap()["source"]["built_in"], true);
+    }
+
+    #[test]
+    fn release_files_need_seven_filters_per_style() {
+        let entries: Vec<Value> = manifest::FILES.iter().skip(1).map(|(name, _, _)| json!({ "path": name, "type": "blob", "size": 1, "sha": "f".repeat(40) })).collect();
+        assert!(release_files(&json!({ "tree": entries })).unwrap_err().contains("default"));
+        assert!(release_files(&json!({ "truncated": true, "tree": [] })).is_err());
+    }
+
+    #[test]
+    fn saved_state_and_orphans_follow_the_file_and_the_source() {
+        let host = TestHost::new();
+        let folder = host.root.join("game");
+        std::fs::create_dir_all(&folder).unwrap();
+        update(&host, json!({ "folder": folder, "tiers": { "gone|tier": { "show": false } } })).unwrap();
+        let state = inspect(&host, Some(false)).unwrap();
+        assert!(state["saved"].is_null());
+        assert_eq!(state["orphans"], json!(["gone|tier"]));
+        assert!(state["classes"].as_array().unwrap().contains(&json!("Wands")));
+        let path = save(&host, None).unwrap();
+        assert_eq!(inspect(&host, Some(false)).unwrap()["saved"], json!({ "path": path, "current": true }));
+        update(&host, json!({ "tiers": { "currency|s": { "show": false } } })).unwrap();
+        assert_eq!(inspect(&host, Some(false)).unwrap()["saved"]["current"], false);
+    }
+
+    #[test]
+    fn folders_prefer_the_choice_then_the_most_recently_played_install() {
+        let host = TestHost::new();
+        let files = game_files(Game::Poe2);
+        let [chosen, old, new, unplayed] = ["chosen", "old", "new", "unplayed"].map(|name| {
+            let folder = host.root.join(name).join("My Games/Path of Exile 2");
+            std::fs::create_dir_all(&folder).unwrap();
+            folder
+        });
+        std::fs::write(new.join(files.config), "").unwrap();
+        std::fs::write(old.join(files.config), "").unwrap();
+        let hour_ago = std::time::SystemTime::now() - std::time::Duration::from_secs(3600);
+        std::fs::File::options().write(true).open(old.join(files.config)).unwrap().set_modified(hour_ago).unwrap();
+        let online = host.root.join("OnlineFilters");
+        std::fs::create_dir_all(&online).unwrap();
+        let detected = vec![unplayed.clone(), old.clone(), new.clone(), new.clone(), online, host.root.join("missing")];
+        assert_eq!(rank(Some(chosen.clone()), detected, &files), [chosen, new, old, unplayed]);
+    }
+
+    #[test]
+    fn candidate_folders_cover_onedrive_wine_and_both_games() {
+        let poe2 = game_files(Game::Poe2);
+        let docs = |root: &str| PathBuf::from(root).join("My Games").join("Path of Exile 2");
+        let paths = windows_candidates(Some("D:/Docs".into()), Some("C:/Users/p".into()), &["C:/Users/p/OneDrive".into()], &poe2);
+        assert_eq!(paths, [docs("D:/Docs"), docs("C:/Users/p/Documents"), docs("C:/Users/p/OneDrive/Documents")]);
+        let host = TestHost::new();
+        let home = host.root.join("home");
+        for prefix in [".wine/drive_c/users/bob", "Games/path-of-exile-2/drive_c/users/alice"] {
+            std::fs::create_dir_all(home.join(prefix)).unwrap();
+        }
+        let linux = linux_candidates(&home, &poe2);
+        assert!(linux.contains(&home.join(".wine/drive_c/users/bob").join("Documents").join("My Games").join("Path of Exile 2")));
+        assert!(linux.contains(&home.join("Games/path-of-exile-2/drive_c/users/alice").join("My Documents").join("My Games").join("Path of Exile 2")));
+        assert!(linux.iter().any(|path| path.to_string_lossy().contains("compatdata/2694490")));
+        let poe1 = linux_candidates(&home, &game_files(Game::Poe1));
+        assert!(poe1.iter().any(|path| path.to_string_lossy().contains("compatdata/238960") && path.ends_with("My Games/Path of Exile")));
+    }
+
     #[test]
     #[cfg(unix)]
     fn detects_all_proton_libraries_from_vdf() {
         let vdf = r#""libraryfolders" { "0" { "path" "/home/player/.steam/steam" } "1" { "path" "/mnt/Steam Library" } "2" "/games/steam" }"#;
         let libraries = steam_libraries(Path::new("/home/player/.steam/steam"), vdf);
         assert_eq!(libraries.len(), 3);
-        let paths = proton_folders(&libraries);
+        let paths = proton_folders(&libraries, &game_files(Game::Poe2));
         assert_eq!(paths.len(), 6);
         let documents = PathBuf::from(
             "/mnt/Steam Library/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2",
@@ -1451,6 +1879,7 @@ mod tests {
         game: Game,
         calls: std::sync::Mutex<Vec<String>>,
         writes: std::sync::Mutex<Vec<PathBuf>>,
+        responses: std::sync::Mutex<BTreeMap<String, Vec<u8>>>,
         fail_write: bool,
     }
 
@@ -1459,7 +1888,11 @@ mod tests {
             static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
             let root = std::env::temp_dir().join(format!("pobredux-loot-filter-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
             std::fs::create_dir_all(&root).unwrap();
-            Self { root, game: Game::Poe2, calls: Default::default(), writes: Default::default(), fail_write: false }
+            Self { root, game: Game::Poe2, calls: Default::default(), writes: Default::default(), responses: Default::default(), fail_write: false }
+        }
+
+        fn respond(&self, url: String, body: impl Into<Vec<u8>>) {
+            self.responses.lock().unwrap().insert(url, body.into());
         }
     }
 
@@ -1501,6 +1934,12 @@ mod tests {
             self.calls.lock().unwrap().push("download".into());
             std::fs::create_dir_all(dest.parent().unwrap()).unwrap();
             std::fs::write(dest, SAMPLE).map_err(|e| e.to_string())
+        }
+
+        fn fetch(&self, url: &str, max_bytes: u64) -> Result<Vec<u8>, String> {
+            let body = self.responses.lock().unwrap().get(url).cloned().ok_or("offline")?;
+            assert!(body.len() as u64 <= max_bytes);
+            Ok(body)
         }
 
         fn write_atomic(&self, path: &Path, bytes: &[u8]) -> Result<(), String> {
@@ -1579,12 +2018,12 @@ mod tests {
         let text = std::fs::read_to_string(path.as_str().unwrap()).unwrap();
         assert!(text.contains("# NeverSink's filter (MIT)"));
         assert!(text.contains("# Customised with PoB Redux (https://pobredux.com)"));
-        assert!(text.contains(&format!("# Source: {SOURCE_COMMIT}")));
+        assert!(text.contains(&format!("# Source: NeverSink {SOURCE_TAG} ({SOURCE_COMMIT})")));
         for line in include_str!("LICENSE").lines() {
             assert!(text.contains(&format!("# {line}\n")));
         }
         assert!(text.contains("Show # PoB Redux: My items"));
-        assert_eq!(host.writes.lock().unwrap().last().unwrap(), &folder.join("My filter.filter"));
+        assert!(host.writes.lock().unwrap().contains(&folder.join("My filter.filter")));
         let target = folder.join("another.filter");
         let args = json!({ "path": target }).as_object().unwrap().clone();
         let out = PLUGIN.call_tool(&host, "save_loot_filter", args).unwrap_or_else(|_| panic!("save failed"));
@@ -1633,7 +2072,7 @@ mod tests {
         assert!(PLUGIN.topics(Game::Poe1).is_empty());
         assert!(PLUGIN.guide(Game::Poe1).is_none());
         assert!(PLUGIN.instructions(Game::Poe1).is_none());
-        for name in ["loot_filter_get", "loot_filter_set", "loot_filter_save", "loot_filter_class"] {
+        for name in ["loot_filter_get", "loot_filter_set", "loot_filter_save", "loot_filter_class", "loot_filter_check", "loot_filter_update"] {
             assert!(PLUGIN.command(&host, name, Value::Null).unwrap_err().contains("Path of Exile 2"));
         }
         for name in ["get_loot_filter", "set_loot_filter", "save_loot_filter"] {
