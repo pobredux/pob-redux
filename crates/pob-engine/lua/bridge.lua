@@ -9897,7 +9897,13 @@ end
 M.trade_search_result = function()
 	if not tradeState or not tradeState.done then error("no finished trade search", 0) end
 	if tradeState.err then error(tradeState.err, 0) end
-	return { query = tradeState.query }
+	return { query = tradeState.query, state = itemUtil.tradeLinkState(tradeState.query) }
+end
+
+-- The trade sites open a search from its gzipped query in the link's path; pathofexile2.com ignores ?q=.
+function itemUtil.tradeLinkState(query)
+	if type(query) == "string" then query = (dkjson.decode(query) or {}).query end
+	return query and (itemUtil.tradeHelpers().B64GzipEncode(dkjson.encode(query))) or nil
 end
 
 -- PoE2 trade lives on pathofexile2.com/trade; PoB still builds and parses pathofexile.com/trade2 links.
@@ -9993,7 +9999,7 @@ M.weighted_trade_link = function(p)
 	end
 	local base = IS_POE2 and itemUtil.POE2_TRADE_SEARCH .. "poe2/" or ("https://www.pathofexile.com/trade/search/" .. (realm == "pc" and "" or realm .. "/"))
 	return {
-		tradeUrl = base .. urlEncode(league) .. "?q=" .. urlEncode(query),
+		tradeUrl = base .. urlEncode(league) .. "/" .. itemUtil.tradeLinkState(query),
 		itemName = item.name, slot = slotName, realm = realm, league = league, maxPrice = p.max_price, currency = p.currency,
 	}
 end
@@ -10325,7 +10331,7 @@ M.trade_result_query = function(p)
 	trade.filters = trade.filters or {}
 	trade.filters.account = { input = entry.trader }
 	exact.query.filters.trade_filters = trade
-	return { query = dkjson.encode(exact) }
+	return { state = itemUtil.tradeLinkState(exact.query) }
 end
 
 -- The host fetches the character from GGG's account API and PoB's ImportTab builds it.
@@ -13455,11 +13461,8 @@ M.timeless_trade_url = function(p)
 	end
 	if #filters == 0 then error("params.seeds needs at least one seed", 0) end
 	local search = {
-		query = {
-			status = { option = tostring(p.status or "securable") },
-			stats = { { filters = filters, type = "count", value = { min = 1 } } },
-		},
-		sort = { price = "asc" },
+		status = { option = tostring(p.status or "securable") },
+		stats = { { filters = filters, type = "count", value = { min = 1 } } },
 	}
 	if tradeIds.devotion then
 		local devotion = {}
@@ -13473,7 +13476,7 @@ M.timeless_trade_url = function(p)
 			end
 		end
 		if #devotion > 0 then
-			search.query.stats[#search.query.stats + 1] = { filters = devotion, type = "and" }
+			search.stats[#search.stats + 1] = { filters = devotion, type = "and" }
 		end
 	end
 	local realm = tostring(p.realm or "pc"):lower()
@@ -13481,7 +13484,7 @@ M.timeless_trade_url = function(p)
 	local url = "https://www.pathofexile.com/trade/search/"
 		.. (realm == "pc" and "" or (realm .. "/"))
 		.. league:gsub("[^a-zA-Z0-9]", function(c) return string.format("%%%02X", c:byte()) end)
-		.. "/?q=" .. dkjson.encode(search):gsub("[^a-zA-Z0-9]", function(c) return string.format("%%%02X", c:byte()) end)
+		.. "/" .. itemUtil.tradeLinkState(search)
 	return { url = url, seeds = #(p.seeds or {}), jewelType = jewelType }
 end
 

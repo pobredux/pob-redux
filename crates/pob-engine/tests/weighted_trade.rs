@@ -35,11 +35,19 @@ fn snapshot(engine: &Engine) -> Value {
     })
 }
 
-fn parse_link(result: Value, expected_link: &str) -> Value {
+fn unpack(engine: &Engine, state: &str) -> Value {
+    let json = engine
+        .eval(&format!(r#"return (Inflate(require("base64").decode((("{state}"):gsub("-", "+"):gsub("_", "/")))))"#))
+        .unwrap();
+    serde_json::from_str(json.as_str().unwrap()).unwrap()
+}
+
+fn parse_link(engine: &Engine, result: Value, expected_link: &str) -> Value {
     let url = Url::parse(result["tradeUrl"].as_str().unwrap()).unwrap();
-    assert_eq!(format!("{}{}", url.origin().ascii_serialization(), url.path()), expected_link);
-    let query = url.query_pairs().find(|(key, _)| key == "q").unwrap().1;
-    serde_json::from_str(&query).unwrap()
+    assert_eq!(url.query(), None);
+    let (link, state) = url.as_str().rsplit_once('/').unwrap();
+    assert_eq!(link, expected_link);
+    unpack(engine, state)
 }
 
 fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) {
@@ -95,19 +103,19 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) 
         )
         .unwrap();
     let life = parse_link(
+        &engine,
         engine.call("weighted_trade_link", &params).unwrap(),
         expected_link,
     );
-    assert_eq!(life["sort"]["statgroup.0"], "desc");
     assert_eq!(
-        life["query"]["filters"]["type_filters"]["filters"]["category"]["option"],
+        life["filters"]["type_filters"]["filters"]["category"]["option"],
         "armour.boots"
     );
     assert_eq!(
-        life["query"]["filters"]["trade_filters"]["filters"]["price"],
+        life["filters"]["trade_filters"]["filters"]["price"],
         json!({ "max": 2.5, "option": "divine" })
     );
-    let weighted = &life["query"]["stats"][0];
+    let weighted = &life["stats"][0];
     assert_eq!(weighted["type"], "weight");
     assert!(weighted["value"]["min"].as_f64().unwrap() > 0.0);
     assert!(weighted["filters"].as_array().unwrap().iter().any(|entry| {
@@ -121,7 +129,10 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) 
         true
     );
     let manual = engine.call("trade_search_result", &Value::Null).unwrap();
+    let state = manual["state"].as_str().unwrap().to_owned();
     let manual: Value = serde_json::from_str(manual["query"].as_str().unwrap()).unwrap();
+    assert_eq!(manual["sort"]["statgroup.0"], "desc");
+    assert_eq!(unpack(&engine, &state), manual["query"]);
     assert_eq!(
         manual["query"]["filters"]["trade_filters"]["filters"]["price"]["max"],
         10
@@ -131,12 +142,13 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) 
     params["max_price"] = json!(30);
     params["currency"] = json!("equivalent");
     let speed = parse_link(
+        &engine,
         engine.call("weighted_trade_link", &params).unwrap(),
         expected_link,
     );
-    assert_ne!(weighted["filters"], speed["query"]["stats"][0]["filters"]);
+    assert_ne!(weighted["filters"], speed["stats"][0]["filters"]);
     assert_eq!(
-        speed["query"]["filters"]["trade_filters"]["filters"]["price"],
+        speed["filters"]["trade_filters"]["filters"]["price"],
         json!({ "max": 30 })
     );
 
@@ -222,11 +234,12 @@ return true"#,
                 "Rarity: Rare\nTrade Reference\n{base}\nImplicits: 0\n+35 to maximum Life"
             ));
             let search = parse_link(
+                &engine,
                 engine.call("weighted_trade_link", &params).unwrap(),
                 expected_link,
             );
             assert_eq!(
-                search["query"]["filters"]["type_filters"]["filters"]["category"]["option"],
+                search["filters"]["type_filters"]["filters"]["category"]["option"],
                 category
             );
         }

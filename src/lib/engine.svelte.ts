@@ -2852,7 +2852,8 @@ export const engine = {
   weightedTradeLink: (p: WeightedTradeLinkOptions) =>
     call<{ tradeUrl: string; itemName: string; slot: string; realm: string; league: string; maxPrice: number; currency: string }>("weighted_trade_link", p),
   tradeSearchStep: (steps?: number) => call<{ done: boolean }>("trade_search_step", { steps }),
-  tradeSearchResult: () => call<{ query: string }>("trade_search_result"),
+  /** `state` is the search as the trade site's links hold it. */
+  tradeSearchResult: () => call<{ query: string; state: string }>("trade_search_result"),
   /** `query` runs a generated search; `url` prices a pasted trade link. */
   tradeResultsStart: (p: TradeTarget & { query?: string; url?: string; league: string; realm?: string; pages?: number; sort?: TradeSort; statWeights?: TradeWeight[] }) =>
     call<TradeLive>("trade_results_start", p),
@@ -2860,7 +2861,7 @@ export const engine = {
   /** A row's listings again, weighed against the build as it is now. */
   tradeResults: (p: { key: string; sort?: TradeSort; statWeights?: TradeWeight[] }) =>
     call<{ results: TradeResult[]; unpriced: boolean }>("trade_results", p),
-  tradeResultQuery: (p: { key: string; index: number }) => call<{ query: string }>("trade_result_query", p),
+  tradeResultQuery: (p: { key: string; index: number }) => call<{ state: string }>("trade_result_query", p),
   tradeRows: () =>
     call<{ rows: TradeRow[]; sockets: { nodeId: number; label: string; slot: string }[]; rings: { slot: string; label: string }[] }>("trade_rows"),
   tradeOptions: () => call<TradeOptions>("trade_options"),

@@ -447,8 +447,8 @@
     game.isPoe2 ? "https://pathofexile2.com/trade/search/poe2" : `https://www.pathofexile.com/trade/search${realm === "pc" ? "" : `/${realm}`}`,
   );
 
-  function urlFor(query: string) {
-    return `${searchBase}/${encodeURIComponent(league)}?q=${encodeURIComponent(query)}`;
+  function urlFor(state: string) {
+    return `${searchBase}/${encodeURIComponent(league)}/${state}`;
   }
 
   /** A trade site search link PoB can price: league and search id, with or without a realm. */
@@ -551,8 +551,8 @@
         const step = await engine.tradeSearchStep(150);
         if (step.done) break;
       }
-      const { query } = await engine.tradeSearchResult();
-      patch(key, { url: urlFor(query) });
+      const { query, state } = await engine.tradeSearchResult();
+      patch(key, { url: urlFor(state) });
       return live ? await withListings(r, { query }) : true;
     } catch (e) {
       patch(key, { url: "", error: friendly(e) });
@@ -684,8 +684,8 @@
         await writeText(result.whisper ?? "");
         note = m.trader_whisper_copied();
       } else {
-        const { query } = await engine.tradeResultQuery({ key: r.key, index: result.index });
-        await tradeWindow.open(urlFor(query));
+        const { state } = await engine.tradeResultQuery({ key: r.key, index: result.index });
+        await tradeWindow.open(urlFor(state));
       }
     } catch (e) {
       build.error = String(e);

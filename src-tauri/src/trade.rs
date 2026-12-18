@@ -1,5 +1,6 @@
 //! Trade searches in an app window that shows the official trade page.
 
+use std::cmp::Ordering;
 use std::sync::Mutex;
 
 use tauri::webview::{NewWindowResponse, PageLoadEvent};
@@ -15,9 +16,17 @@ fn restore_search(window: &tauri::WebviewWindow, loaded: &Url) {
         return;
     }
     let Some(requested) = REQUESTED.lock().unwrap().take() else { return };
-    let bare = loaded.query().is_none() && loaded.path_segments().is_some_and(|s| s.filter(|s| !s.is_empty()).count() <= 4);
-    if bare && *loaded != requested {
+    if lost_search(loaded, &requested) {
         let _ = window.navigate(requested);
+    }
+}
+
+fn lost_search(loaded: &Url, requested: &Url) -> bool {
+    let depth = |url: &Url| url.path_segments().map_or(0, |s| s.filter(|s| !s.is_empty()).count());
+    match depth(loaded).cmp(&depth(requested)) {
+        Ordering::Less => true,
+        Ordering::Equal => loaded.query().is_none() && requested.query().is_some(),
+        Ordering::Greater => false,
     }
 }
 
@@ -40,7 +49,21 @@ fn trade_url(url: &str) -> Result<Url, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::trade_url;
+    use super::{lost_search, trade_url};
+    use tauri::Url;
+
+    #[test]
+    fn spots_a_login_that_dropped_the_search() {
+        let lost = |loaded: &str, requested: &str| lost_search(&Url::parse(loaded).unwrap(), &Url::parse(requested).unwrap());
+        let poe1 = "https://www.pathofexile.com/trade/search/Standard";
+        let poe2 = "https://pathofexile2.com/trade/search/poe2/Standard";
+        assert!(lost(poe1, &format!("{poe1}/H4sI")));
+        assert!(lost(poe2, &format!("{poe2}/H4sI")));
+        assert!(lost(poe1, &format!("{poe1}?q=%7B%7D")));
+        assert!(!lost(&format!("{poe1}/abc123"), &format!("{poe1}/H4sI")));
+        assert!(!lost(&format!("{poe1}/abc123"), &format!("{poe1}?q=%7B%7D")));
+        assert!(!lost(&format!("{poe2}/H4sI"), &format!("{poe2}/H4sI")));
+    }
 
     #[test]
     fn accepts_both_trade_sites() {
