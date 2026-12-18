@@ -1,6 +1,7 @@
 import { engine, writeTextFile, trashPlannerFiles, type GameBuildExportResult, type LoadoutApply, type LoadoutTable, type PlannerMode, type PlannerRow, type PlannerSetRef } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { m } from "$lib/paraglide/messages";
+import { setName } from "$lib/set-names";
 
 /** Where a PoB build's Build Planner export goes: a file, or a folder for one file per row. */
 export interface PlannerLink {
@@ -26,7 +27,11 @@ const LINKS_KEY = "pob-redux:planner-links";
 export function findSet<T extends PlannerSetRef>(list: T[], ref: PlannerSetRef): T | null {
   const byId = list.find((s) => s.id === ref.id);
   if (byId && byId.title === ref.title) return byId;
-  return list.find((s) => s.title === ref.title) ?? byId ?? null;
+  const exact = list.find((s) => s.title === ref.title);
+  if (exact) return exact;
+  const name = setName(ref.title);
+  if (byId && setName(byId.title) === name) return byId;
+  return list.find((s) => setName(s.title) === name) ?? byId ?? null;
 }
 export const AUTHOR_KEY = "pob-redux:author";
 

@@ -17,6 +17,7 @@
   import ChatPanel from "$lib/components/ChatPanel.svelte";
   import CommandPalette from "$lib/components/CommandPalette.svelte";
   import RegexDialogHost from "$lib/components/RegexDialogHost.svelte";
+  import LoadoutDialogHost from "$lib/components/LoadoutDialogHost.svelte";
   import { regexes } from "$lib/state/regex.svelte";
   import { navHistory } from "$lib/state/nav-history.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
@@ -196,6 +197,7 @@
   <ConfirmModal />
   <CommandPalette />
   <RegexDialogHost />
+  <LoadoutDialogHost />
   {#if ui.newBuildOpen && build.loaded}<CharacterDialog mode="new" folder={ui.newBuildFolder} onclose={() => ui.closeNewBuild()} />{/if}
   <Tooltip />
   <ItemDragGhost />

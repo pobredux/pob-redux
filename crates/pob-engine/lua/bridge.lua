@@ -3936,49 +3936,473 @@ M.spec_compare = function(p)
 	return out
 end
 
-function setUtil.tags(title)
+function setUtil.tagList(title)
 	local out = {}
-	for id in ((title or "Default"):match("%{([%w,]+)%}") or ""):gmatch("[^,]+") do out[id] = true end
+	for id in ((title or "Default"):match("%{([%w,]+)%}") or ""):gmatch("[^,]+") do out[#out + 1] = id end
 	return out
 end
 
--- PoB's loadout lookup reads link tables that go stale after a rename or delete, so each tab is matched by title and {link} id here.
-local function followLoadout(title, from)
-	if not build.SyncLoadouts then return end
-	local function same(a, b)
-		a, b = a or "Default", b or "Default"
-		if a == b then return true end
-		local la = setUtil.tags(a)
-		for id in pairs(setUtil.tags(b)) do
-			if la[id] then return true end
-		end
-		return false
+function setUtil.tags(title)
+	local out = {}
+	for _, id in ipairs(setUtil.tagList(title)) do out[id] = true end
+	return out
+end
+
+function setUtil.withTags(title, list)
+	local group = list[1] and "{" .. table.concat(list, ",") .. "}" or ""
+	if next(setUtil.tags(title)) then
+		return ((title:gsub("{[%w,]+}", function() return group end, 1)):match("^%s*(.-)%s*$"))
 	end
-	local tt, it, st, ct = build.treeTab, build.itemsTab, build.skillsTab, build.configTab
-	local specIds = {}
-	for i = 1, #tt.specList do specIds[i] = i end
-	local tabs = {
-		tree = { order = specIds, title = function(i) return tt.specList[i].title end, active = function() return tt.activeSpec end, set = function(i) tt:SetActiveSpec(i, true) end },
-		items = { order = it.itemSetOrderList, title = function(id) return it.itemSets[id].title end, active = function() return it.activeItemSetId end, set = function(id) it:SetActiveItemSet(id, true) end },
-		skills = { order = st.skillSetOrderList, title = function(id) return st.skillSets[id].title end, active = function() return st.activeSkillSetId end, set = function(id) st:SetActiveSkillSet(id, true) end },
-		config = ct and ct.configSetOrderList and { order = ct.configSetOrderList, title = function(id) return ct.configSets[id].title end, active = function() return ct.activeConfigSetId end, set = function(id) ct:SetActiveConfigSet(id, false, true) end } or nil,
+	return group == "" and title or title .. " " .. group
+end
+
+function setUtil.retitle(old, name)
+	if next(setUtil.tags(name)) then return name end
+	local tag = old:match("%{[%w,]+%}")
+	if not tag then return name end
+	return old:match("^%s*%{") and tag .. " " .. name or name .. " " .. tag
+end
+
+function setUtil.kinds()
+	local it, st, ct = build.itemsTab, build.skillsTab, build.configTab
+	return {
+		{ key = "items", label = "item set", order = it.itemSetOrderList, sets = it.itemSets,
+			active = function() return it.activeItemSetId end, open = function(id) it:SetActiveItemSet(id, true) end,
+			new = function(title) return it:NewItemSet(nil, title).id end, copy = function(id, title) return it:CopyItemSet(id, title).id end,
+			rename = function(id, title) it:RenameItemSet(id, title) end, delete = function(id, index) it:DeleteItemSet(id, index) end },
+		{ key = "skills", label = "skill set", order = st.skillSetOrderList, sets = st.skillSets,
+			active = function() return st.activeSkillSetId end, open = function(id) st:SetActiveSkillSet(id, true) end,
+			new = function(title) return st:NewSkillSet(nil, title).id end, copy = function(id, title) return st:CopySkillSet(id, title).id end,
+			rename = function(id, title) st:RenameSkillSet(id, title) end, delete = function(id, index) st:DeleteSkillSet(id, index) end },
+		{ key = "config", label = "config set", order = ct.configSetOrderList, sets = ct.configSets,
+			active = function() return ct.activeConfigSetId end, open = function(id) ct:SetActiveConfigSet(id, false, true) end,
+			new = function(title) return ct:NewConfigSet(nil, title).id end, copy = function(id, title) return ct:CopyConfigSet(id, title).id end,
+			rename = function(id, title) ct:RenameConfigSet(id, title) end, delete = function(id, index) ct:DeleteConfigSet(id, index) end },
 	}
-	local function follow(tab, anchor)
-		if same(tab.title(tab.active()), anchor) then return true end
-		for _, id in ipairs(tab.order) do
-			if same(tab.title(id), anchor) then
-				tab.set(id)
-				return true
+end
+
+-- PoB pairs a tree with sets by title alone: equal titles, a shared {id} tag (the last set wins), or a kind's only set, which every tree uses.
+function setUtil.links(kinds)
+	local links, all = {}, {}
+	for _, k in ipairs(kinds) do
+		if #k.order == 1 then all[k.key] = k.order[1] end
+	end
+	for i, spec in ipairs(build.treeTab.specList) do
+		local title = spec.title or "Default"
+		local tags = setUtil.tags(title)
+		local tagged = next(tags) ~= nil
+		local row = {}
+		for _, k in ipairs(kinds) do
+			local hit = all[k.key]
+			if not hit then
+				for _, id in ipairs(k.order) do
+					local setTitle = k.sets[id].title or "Default"
+					if tagged then
+						for tag in pairs(setUtil.tags(setTitle)) do
+							if tags[tag] then hit = id end
+						end
+					elseif not hit and setTitle == title then
+						hit = id
+					end
+				end
+			end
+			row[k.key] = hit
+		end
+		links[i] = row
+	end
+	return links, all
+end
+
+-- The sets each tree uses, by tree object. A build's only tree uses the open sets when no title pairs it.
+function setUtil.wanted()
+	local kinds, specs, want = setUtil.kinds(), build.treeTab.specList, {}
+	local links = setUtil.links(kinds)
+	for i, spec in ipairs(specs) do
+		want[spec] = links[i]
+		for _, k in ipairs(#specs == 1 and kinds or {}) do links[i][k.key] = links[i][k.key] or k.active() end
+	end
+	return want
+end
+
+-- Adds {id} tags where PoB would no longer pair a tree with its sets in want, and to every tree sharing those sets.
+function setUtil.keep(want, only)
+	local specs, kinds = build.treeTab.specList, setUtil.kinds()
+	if #specs < 2 and not only then return end
+	local links, all = setUtil.links(kinds)
+	local uses, users, queue, queued = {}, {}, {}, {}
+	for _, k in ipairs(kinds) do users[k.key] = {} end
+	for i, spec in ipairs(specs) do
+		uses[i] = {}
+		for _, k in ipairs(kinds) do
+			local id = want[spec] and want[spec][k.key]
+			if id and not k.sets[id] then id = k.active() end
+			id = all[k.key] or id or links[i][k.key]
+			uses[i][k.key] = id
+			if id and not all[k.key] then
+				users[k.key][id] = users[k.key][id] or {}
+				table.insert(users[k.key][id], i)
+			end
+			if id ~= links[i][k.key] and not queued[i] then
+				queue[#queue + 1], queued[i] = i, true
 			end
 		end
-		return false
 	end
-	if from ~= "tree" and not follow(tabs.tree, title) then return end
-	local anchor = tabs.tree.title(tt.activeSpec)
-	for name, tab in pairs(tabs) do
-		if name ~= "tree" and name ~= from then follow(tab, anchor) end
+	if not queue[1] then return end
+	local head = 1
+	while queue[head] do
+		for _, k in ipairs(kinds) do
+			for _, i in ipairs(users[k.key][uses[queue[head]][k.key] or 0] or {}) do
+				if not queued[i] then queue[#queue + 1], queued[i] = i, true end
+			end
+		end
+		head = head + 1
+	end
+	table.sort(queue)
+	local owner, taken, tags = {}, {}, {}
+	for i, spec in ipairs(specs) do
+		for _, tag in ipairs(setUtil.tagList(spec.title)) do
+			taken[tag] = true
+			if not queued[i] then owner[tag] = i end
+		end
+	end
+	for _, k in ipairs(kinds) do
+		for _, id in ipairs(k.order) do
+			for _, tag in ipairs(setUtil.tagList(k.sets[id].title)) do taken[tag] = true end
+		end
+	end
+	for _, i in ipairs(queue) do
+		local list = {}
+		for _, tag in ipairs(setUtil.tagList(specs[i].title)) do
+			if not owner[tag] then list[#list + 1], owner[tag] = tag, i end
+		end
+		if not list[1] then
+			local n = 1
+			while taken[tostring(n)] do n = n + 1 end
+			list[1] = tostring(n)
+			taken[list[1]], owner[list[1]] = true, i
+		end
+		tags[i] = list
+		specs[i].title = setUtil.withTags(specs[i].title or "Default", list)
+	end
+	for _, k in ipairs(kinds) do
+		for _, id in ipairs(all[k.key] and {} or k.order) do
+			local title = k.sets[id].title or "Default"
+			local list, has = {}, {}
+			local function add(tag)
+				if not has[tag] then list[#list + 1], has[tag] = tag, true end
+			end
+			for _, tag in ipairs(setUtil.tagList(title)) do
+				if not queued[owner[tag] or 0] then add(tag) end
+			end
+			for _, i in ipairs(users[k.key][id] or {}) do
+				for _, tag in ipairs(tags[i] or {}) do add(tag) end
+			end
+			local full = setUtil.withTags(title, list)
+			if full ~= title then k.rename(id, full) end
+		end
+	end
+	build.modFlag = true
+end
+
+-- Opening another loadout's set opens that loadout. A set the open tree uses, or no tree uses, changes nothing else.
+function setUtil.follow(from)
+	local tt, kinds = build.treeTab, setUtil.kinds()
+	local links = setUtil.links(kinds)
+	for _, k in ipairs(kinds) do
+		local id = k.active()
+		if k.key == from and links[tt.activeSpec][from] ~= id then
+			for i, row in ipairs(links) do
+				if row[from] == id then
+					tt:SetActiveSpec(i, true)
+					from = "tree"
+					break
+				end
+			end
+		end
+	end
+	if from == "tree" then
+		for _, k in ipairs(kinds) do
+			local id = links[tt.activeSpec][k.key]
+			if id and id ~= k.active() then k.open(id) end
+		end
 	end
 	build:SyncLoadouts()
+end
+
+-- The views reload on a new revision, which PoB only counts up when it recalculates.
+function setUtil.changed(recalculate)
+	if recalculate then return refresh() end
+	build.modFlag = true
+	build.outputRevision = build.outputRevision + 1
+end
+
+function setUtil.freeName(titles, name)
+	local taken = {}
+	for _, title in ipairs(titles) do taken[plannerUtil.bare(title)] = true end
+	local out, n = name, 2
+	while taken[out] do out, n = name .. " " .. n, n + 1 end
+	return out
+end
+
+function setUtil.edit(key, op, p)
+	ensureBuild()
+	local k
+	for _, kind in ipairs(setUtil.kinds()) do if kind.key == key then k = kind end end
+	local id, title = tonumber(p and p.id), p and p.title
+	if op == "copy" then id = id or k.active() end
+	if op ~= "create" and not (id and k.sets[id]) then error("unknown " .. k.label .. " id " .. tostring(p and p.id), 0) end
+	if op == "select" then
+		k.open(id)
+		setUtil.follow(key)
+		refresh()
+		return
+	end
+	local want, titles, index = setUtil.wanted(), {}, nil
+	for i, sid in ipairs(k.order) do
+		titles[i] = k.sets[sid].title or "Default"
+		if sid == id then index = i end
+	end
+	if op == "create" then
+		id = k.new(title or setUtil.freeName(titles, "New Set"))
+		k.open(id)
+	elseif op == "copy" then
+		id = k.copy(id, title or setUtil.freeName(titles, plannerUtil.bare(titles[index]) .. " (Copy)"))
+		k.open(id)
+	elseif op == "rename" then
+		if not title then error("params.title is required", 0) end
+		k.rename(id, setUtil.retitle(titles[index], title))
+	elseif op == "delete" then
+		if #k.order <= 1 then error("cannot delete the only " .. k.label, 0) end
+		if k.active() == id then
+			local own = want[build.treeTab.specList[build.treeTab.activeSpec]][key]
+			k.open(own and own ~= id and own or k.order[index > 1 and index - 1 or 2])
+		end
+		k.delete(id, index)
+	end
+	-- A {tag} in the given title pairs the set with the trees that have it.
+	for tag in pairs(op ~= "delete" and setUtil.tags(title) or {}) do
+		for spec, uses in pairs(want) do
+			if setUtil.tags(spec.title)[tag] then uses[key] = id end
+		end
+	end
+	setUtil.keep(want)
+	build:SyncLoadouts()
+	setUtil.changed(op ~= "rename")
+end
+
+-- Animate Guardian, Animate Weapon and Mercenaries wear an item set of their own.
+function setUtil.worn()
+	local out, st = {}, build.skillsTab
+	for _, id in ipairs(st.skillSetOrderList) do
+		for _, group in ipairs(st.skillSets[id].socketGroupList) do
+			for _, gem in ipairs(group.gemList) do
+				if gem.skillMinionItemSet then out[gem.skillMinionItemSet] = gem.nameSpec end
+			end
+		end
+	end
+	return out
+end
+
+-- ops: new|copy|rename|link|delete a tree's loadout, drop a tree, or add|renameSet|drop a set. Every op is checked before the first change.
+function setUtil.apply(ops)
+	local tt, kinds = build.treeTab, setUtil.kinds()
+	local want, worn = setUtil.wanted(), setUtil.worn()
+	local byKey, lists, byId, made, trees, rebuild, linked = {}, {}, {}, {}, {}, false, false
+	local function given(v) if v ~= nil and v ~= null then return v end end
+	for _, k in ipairs(kinds) do
+		byKey[k.key], lists[k.key], byId[k.key] = k, {}, {}
+		for i, id in ipairs(k.order) do
+			lists[k.key][i] = { id = id, title = k.sets[id].title or "Default" }
+			byId[k.key][id] = lists[k.key][i]
+		end
+	end
+	for i, spec in ipairs(tt.specList) do
+		trees[i] = { index = i, spec = spec, title = spec.title or "Default", uses = {} }
+		for _, k in ipairs(kinds) do trees[i].uses[k.key] = byId[k.key][want[spec][k.key] or 0] end
+	end
+	local first = trees[tt.activeSpec]
+	local open, openUses = first, copyTable(first.uses, true)
+
+	local function live(list)
+		local out = {}
+		for _, x in ipairs(list) do if not x.gone then out[#out + 1] = x end end
+		return out
+	end
+	local function kind(o)
+		return byKey[o.kind] or error("unknown set kind " .. tostring(o.kind), 0)
+	end
+	local function tree(o)
+		local t = trees[tonumber(o.tree) or 0]
+		if not t or t.gone then error("unknown tree " .. tostring(o.tree), 0) end
+		return t
+	end
+	local function setOf(k, v)
+		local s = type(v) == "string" and made[k.key .. v] or byId[k.key][tonumber(v) or 0]
+		if not s or s.gone then error("unknown " .. k.label .. " " .. tostring(v), 0) end
+		return s
+	end
+	local function nameOf(o)
+		local n = type(o.name) == "string" and o.name:match("^%s*(.-)%s*$") or ""
+		if n == "" then error("a name is required", 0) end
+		return n
+	end
+	local function addSet(k, title, from)
+		local titles = {}
+		for i, s in ipairs(live(lists[k.key])) do titles[i] = s.title end
+		local s = { title = setUtil.freeName(titles, title), from = from }
+		table.insert(lists[k.key], s)
+		rebuild = true
+		return s
+	end
+	local function choose(t, k, c)
+		if given(c.set) then return setOf(k, c.set) end
+		return addSet(k, plannerUtil.bare(t.title), given(c.from) and setOf(k, c.from) or nil)
+	end
+	local function addTree(o, from)
+		local t = { title = nameOf(o), from = from, uses = {}, named = not o.any }
+		for _, k in ipairs(kinds) do
+			local sets = live(lists[k.key])
+			local pick = type(o[k.key]) == "table" and o[k.key]
+			if pick then
+				t.uses[k.key] = choose(t, k, pick)
+			elseif o.sets == "open" then
+				for _, s in ipairs(sets) do
+					if s.title == t.title then t.uses[k.key] = s break end
+				end
+				t.uses[k.key] = t.uses[k.key] or byId[k.key][k.active()]
+			elseif o.sets ~= "own" and #sets == 1 then
+				t.uses[k.key] = sets[1]
+			elseif not from or from.uses[k.key] then
+				t.uses[k.key] = addSet(k, t.title, from and from.uses[k.key])
+			end
+		end
+		trees[#trees + 1] = t
+		rebuild = true
+		if o.open then open = t end
+	end
+
+	for _, o in ipairs(ops) do
+		if o.op == "new" or o.op == "copy" then
+			addTree(o, o.op == "copy" and tree(o) or nil)
+		elseif o.op == "rename" then
+			local t, name = tree(o), nameOf(o)
+			for _, k in ipairs(o.only and {} or (#live(trees) > 1 or not o.any) and kinds or {}) do
+				local s, n = t.uses[k.key], 0
+				for _, x in ipairs(live(trees)) do if s and x.uses[k.key] == s then n = n + 1 end end
+				if n == 1 and #live(lists[k.key]) > 1 and plannerUtil.bare(s.title) == plannerUtil.bare(t.title) then
+					s.title = setUtil.retitle(s.title, name)
+				end
+			end
+			t.title, t.named = setUtil.retitle(t.title, name), not o.any
+		elseif o.op == "link" then
+			local t, k = tree(o), kind(o)
+			t.uses[k.key], linked = choose(t, k, o), true
+		elseif o.op == "delete" then
+			local t = tree(o)
+			t.gone, rebuild = "all", true
+		elseif o.op == "drop" and o.kind == "tree" then
+			tree(o).gone, rebuild = "tree", true
+		elseif o.op == "drop" then
+			setOf(kind(o), o.set).gone, rebuild = true, true
+		elseif o.op == "add" then
+			local k = kind(o)
+			local s = addSet(k, nameOf(o), given(o.from) and setOf(k, o.from) or nil)
+			if type(o.key) == "string" then made[k.key .. o.key] = s end
+		elseif o.op == "renameSet" then
+			local s = setOf(kind(o), o.set)
+			s.title = setUtil.retitle(s.title, nameOf(o))
+		else
+			error("unknown op " .. tostring(o.op), 0)
+		end
+	end
+
+	local left = live(trees)
+	if not left[1] then error("a build needs at least one tree", 0) end
+	for _, k in ipairs(kinds) do
+		local used = {}
+		for _, t in ipairs(left) do
+			local s = t.uses[k.key]
+			if s and s.gone then error("that " .. k.label .. " is in a loadout", 0) end
+			if s then used[s] = true end
+		end
+		for _, t in ipairs(trees) do
+			local s = t.gone == "all" and t.uses[k.key]
+			if s and not used[s] and not worn[s.id or 0] and #live(lists[k.key]) > 1 then s.gone = true end
+		end
+		if not live(lists[k.key])[1] then error("a build needs at least one " .. k.label, 0) end
+	end
+	for _, t in ipairs(left) do
+		for _, x in ipairs(t.named and left or {}) do
+			if x ~= t and plannerUtil.bare(x.title) == plannerUtil.bare(t.title) then
+				error("a tree named " .. plannerUtil.bare(t.title) .. " already exists", 0)
+			end
+		end
+	end
+
+	for _, k in ipairs(kinds) do
+		for _, s in ipairs(live(lists[k.key])) do
+			if not s.id then
+				s.id = s.from and k.copy(s.from.id, s.title) or k.new(s.title)
+			elseif s.title ~= (k.sets[s.id].title or "Default") then
+				k.rename(s.id, s.title)
+			end
+		end
+	end
+	for _, t in ipairs(left) do
+		if not t.spec and t.from then
+			t.spec = tt:CopyTree(t.from.index, t.title)
+		elseif not t.spec then
+			t.spec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
+			t.spec:SelectClass(build.spec.curClassId)
+			t.spec:SelectAscendClass(build.spec.curAscendClassId)
+			table.insert(tt.specList, t.spec)
+		end
+		if t.title ~= (t.spec.title or "Default") then t.spec.title = t.title end
+	end
+	for j = #trees, 1, -1 do
+		if trees[j].gone then table.remove(tt.specList, trees[j].index) end
+	end
+	for _, k in ipairs(kinds) do
+		for index = #k.order, 1, -1 do
+			local id = k.order[index]
+			if byId[k.key][id] and byId[k.key][id].gone then k.delete(id, index) end
+		end
+	end
+
+	local target = open
+	for _, t in ipairs(open.gone and left or {}) do
+		if target == open or (t.index or 0) < open.index then target = t end
+	end
+	for _, k in ipairs(kinds) do
+		if target.uses[k.key] ~= openUses[k.key] then rebuild = true end
+	end
+	want = {}
+	local moved = array({})
+	for _, t in ipairs(trees) do
+		local to = null
+		for i, spec in ipairs(tt.specList) do if spec == t.spec then to = i end end
+		t.to = to
+		if not t.gone then
+			want[t.spec] = {}
+			for _, k in ipairs(kinds) do want[t.spec][k.key] = t.uses[k.key] and t.uses[k.key].id end
+		end
+	end
+	if rebuild then
+		tt:SetActiveSpec(target.to, true)
+		for _, k in ipairs(kinds) do
+			local s, before, now = target.uses[k.key], openUses[k.key], k.active()
+			-- A set open beside the loadout stays open until the loadout itself gets another one.
+			local beside = target == first and s == before and before and before.id ~= now and k.sets[now]
+			k.open(s and not beside and s.id or now)
+		end
+	end
+	setUtil.keep(want, linked)
+	for i, t in ipairs(trees) do
+		if t.index then moved[i] = { from = i, to = t.to, title = t.spec.title or "Default" } end
+	end
+	build:SyncLoadouts(true)
+	setUtil.changed(rebuild)
+	return moved
 end
 
 M.select_spec = function(p)
@@ -3986,53 +4410,39 @@ M.select_spec = function(p)
 	local index = tonumber(p and p.index)
 	if not index or not build.treeTab.specList[index] then error("unknown spec index", 0) end
 	build.treeTab:SetActiveSpec(index)
-	followLoadout(build.treeTab.specList[index].title, "tree")
+	setUtil.follow("tree")
 	refresh()
+	return M.list_specs()
+end
+
+function setUtil.newTree(p, op, name)
+	ensureBuild()
+	local titles = {}
+	for i, spec in ipairs(build.treeTab.specList) do titles[i] = spec.title or "Default" end
+	setUtil.apply({ { op = op, tree = p and p.index or build.treeTab.activeSpec, name = p and p.title or setUtil.freeName(titles, name), sets = "open", open = true, any = true } })
 	return M.list_specs()
 end
 
 M.create_spec = function(p)
-	ensureBuild()
-	local spec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
-	spec.title = (p and p.title) or "New Tree"
-	spec:SelectClass(build.spec.curClassId)
-	spec:SelectAscendClass(build.spec.curAscendClassId)
-	table.insert(build.treeTab.specList, spec)
-	build.treeTab:SetActiveSpec(#build.treeTab.specList)
-	refresh()
-	return M.list_specs()
+	return setUtil.newTree(p, "new", "New Tree")
 end
 
 M.copy_spec = function(p)
 	ensureBuild()
-	local src = tonumber(p and p.index) or build.treeTab.activeSpec
-	if not build.treeTab.specList[src] then error("unknown spec index", 0) end
-	build.treeTab:CopyTree(src, p and p.title)
-	build.treeTab:SetActiveSpec(#build.treeTab.specList)
-	refresh()
-	return M.list_specs()
+	local src = build.treeTab.specList[tonumber(p and p.index) or build.treeTab.activeSpec]
+	return setUtil.newTree(p, "copy", plannerUtil.bare(src and src.title) .. " (Copy)")
 end
 
 M.rename_spec = function(p)
 	ensureBuild()
-	local spec = build.treeTab.specList[tonumber(p and p.index) or -1]
-	if not spec then error("unknown spec index", 0) end
-	if not p.title then error("params.title is required", 0) end
-	spec.title = p.title
-	build.modFlag = true
+	if not (p and p.title) then error("params.title is required", 0) end
+	setUtil.apply({ { op = "rename", tree = p.index, name = p.title, any = true } })
 	return M.list_specs()
 end
 
 M.delete_spec = function(p)
 	ensureBuild()
-	local index = tonumber(p and p.index)
-	if not index or not build.treeTab.specList[index] then error("unknown spec index", 0) end
-	if #build.treeTab.specList <= 1 then error("cannot delete the only tree", 0) end
-	table.remove(build.treeTab.specList, index)
-	if index == build.treeTab.activeSpec or build.treeTab.activeSpec > #build.treeTab.specList then
-		build.treeTab:SetActiveSpec(math.max(1, index - 1))
-	end
-	refresh()
+	setUtil.apply({ { op = "drop", kind = "tree", tree = p and p.index } })
 	return M.list_specs()
 end
 
@@ -4540,54 +4950,27 @@ M.list_item_sets = function()
 end
 
 M.select_item_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.itemsTab.itemSets[id] then error("unknown item set id", 0) end
-	build.itemsTab:SetActiveItemSet(id)
-	followLoadout(build.itemsTab.itemSets[id].title, "items")
-	refresh()
+	setUtil.edit("items", "select", p)
 	return M.list_item_sets()
 end
 
 M.create_item_set = function(p)
-	ensureBuild()
-	local set = build.itemsTab:NewItemSet(nil, (p and p.title) or "New Set")
-	build.itemsTab:SetActiveItemSet(set.id)
-	refresh()
+	setUtil.edit("items", "create", p)
 	return M.list_item_sets()
 end
 
 M.copy_item_set = function(p)
-	ensureBuild()
-	local src = tonumber(p and p.id) or build.itemsTab.activeItemSetId
-	if not build.itemsTab.itemSets[src] then error("unknown item set id", 0) end
-	local set = build.itemsTab:CopyItemSet(src, p and p.title)
-	build.itemsTab:SetActiveItemSet(set.id)
-	refresh()
+	setUtil.edit("items", "copy", p)
 	return M.list_item_sets()
 end
 
 M.rename_item_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.itemsTab.itemSets[id] then error("unknown item set id", 0) end
-	if not p.title then error("params.title is required", 0) end
-	build.itemsTab:RenameItemSet(id, p.title)
+	setUtil.edit("items", "rename", p)
 	return M.list_item_sets()
 end
 
 M.delete_item_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.itemsTab.itemSets[id] then error("unknown item set id", 0) end
-	if #build.itemsTab.itemSetOrderList <= 1 then error("cannot delete the only item set", 0) end
-	local orderIndex
-	for i, sid in ipairs(build.itemsTab.itemSetOrderList) do
-		if sid == id then orderIndex = i break end
-	end
-	build.itemsTab:DeleteItemSet(id, orderIndex)
-	build.itemsTab:SetActiveItemSet(build.itemsTab.activeItemSetId)
-	refresh()
+	setUtil.edit("items", "delete", p)
 	return M.list_item_sets()
 end
 
@@ -5663,56 +6046,27 @@ M.skill_info = function(p)
 end
 
 M.select_skill_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.skillsTab.skillSets[id] then error("unknown skill set id " .. tostring(p and p.id), 0) end
-	build.skillsTab:SetActiveSkillSet(id)
-	followLoadout(build.skillsTab.skillSets[id].title, "skills")
-	refresh()
+	setUtil.edit("skills", "select", p)
 	return M.get_skills()
 end
 
 M.create_skill_set = function(p)
-	ensureBuild()
-	local set = build.skillsTab:NewSkillSet(nil, (p and p.title) or "New Set")
-	build.skillsTab:SetActiveSkillSet(set.id)
-	refresh()
+	setUtil.edit("skills", "create", p)
 	return M.get_skills()
 end
 
 M.copy_skill_set = function(p)
-	ensureBuild()
-	local src = tonumber(p and p.id) or build.skillsTab.activeSkillSetId
-	if not build.skillsTab.skillSets[src] then error("unknown skill set id", 0) end
-	local set = build.skillsTab:CopySkillSet(src, p and p.title)
-	build.skillsTab:SetActiveSkillSet(set.id)
-	refresh()
+	setUtil.edit("skills", "copy", p)
 	return M.get_skills()
 end
 
 M.rename_skill_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.skillsTab.skillSets[id] then error("unknown skill set id", 0) end
-	if not p.title then error("params.title is required", 0) end
-	build.skillsTab:RenameSkillSet(id, p.title)
+	setUtil.edit("skills", "rename", p)
 	return M.get_skills()
 end
 
 M.delete_skill_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.skillsTab.skillSets[id] then error("unknown skill set id", 0) end
-	if #build.skillsTab.skillSetOrderList <= 1 then error("cannot delete the only skill set", 0) end
-	local orderIndex
-	for i, sid in ipairs(build.skillsTab.skillSetOrderList) do
-		if sid == id then orderIndex = i break end
-	end
-	build.skillsTab:DeleteSkillSet(id, orderIndex)
-	if build.skillsTab.activeSkillSetId == id then
-		build.skillsTab:SetActiveSkillSet(build.skillsTab.skillSetOrderList[1])
-	end
-	refresh()
+	setUtil.edit("skills", "delete", p)
 	return M.get_skills()
 end
 
@@ -6238,7 +6592,9 @@ M.set_mercenary = function(p)
 	end
 	local setId
 	if p.newItemSet ~= nil and p.newItemSet ~= null then
+		local want = setUtil.wanted()
 		setId = build.itemsTab:NewItemSet(nil, tostring(p.newItemSet)).id
+		setUtil.keep(want)
 		build.itemsTab:AddUndoState()
 	elseif p.itemSetId ~= nil then
 		setId = tonumber(p.itemSetId)
@@ -10002,7 +10358,10 @@ function cmpUtil.importCharacterParts(character, tree, gear)
 			options.charImportItemsClearSkills.state = gear.deleteSkills
 			options.charImportItemsIgnoreWeaponSwap.state = gear.ignoreWeaponSwap
 		end
+		-- PoE1's import gives a Mercenary an item set of its own.
+		local want = setUtil.wanted()
 		importTab:ImportItemsAndSkills(copyTable(character), gear.deleteEquipment, gear.deleteSkills, gear.ignoreWeaponSwap)
+		setUtil.keep(want)
 		if IS_POE2 then gemUtil.mergeGranted() end
 	end
 end
@@ -11288,6 +11647,11 @@ function plannerUtil.resolve(list, ref)
 		for _, s in ipairs(list) do
 			if s.title == title then return s end
 		end
+		local bare = plannerUtil.bare(title)
+		if hit and plannerUtil.bare(hit.title) == bare then return hit end
+		for _, s in ipairs(list) do
+			if plannerUtil.bare(s.title) == bare then return s end
+		end
 	end
 	return hit
 end
@@ -11816,54 +12180,27 @@ M.set_config = function(p)
 end
 
 M.select_config_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.configTab.configSets[id] then error("unknown config set id " .. tostring(p and p.id), 0) end
-	build.configTab:SetActiveConfigSet(id)
-	followLoadout(build.configTab.configSets[id].title, "config")
-	refresh()
+	setUtil.edit("config", "select", p)
 	return M.get_config()
 end
 
 M.create_config_set = function(p)
-	ensureBuild()
-	local set = build.configTab:NewConfigSet(nil, (p and p.title) or "New Set")
-	build.configTab:SetActiveConfigSet(set.id)
-	refresh()
+	setUtil.edit("config", "create", p)
 	return M.get_config()
 end
 
 M.copy_config_set = function(p)
-	ensureBuild()
-	local src = tonumber(p and p.id) or build.configTab.activeConfigSetId
-	if not build.configTab.configSets[src] then error("unknown config set id", 0) end
-	local set = build.configTab:CopyConfigSet(src, p and p.title)
-	build.configTab:SetActiveConfigSet(set.id)
-	refresh()
+	setUtil.edit("config", "copy", p)
 	return M.get_config()
 end
 
 M.rename_config_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.configTab.configSets[id] then error("unknown config set id", 0) end
-	if not p.title then error("params.title is required", 0) end
-	build.configTab:RenameConfigSet(id, p.title)
+	setUtil.edit("config", "rename", p)
 	return M.get_config()
 end
 
 M.delete_config_set = function(p)
-	ensureBuild()
-	local id = tonumber(p and p.id)
-	if not id or not build.configTab.configSets[id] then error("unknown config set id", 0) end
-	if #build.configTab.configSetOrderList <= 1 then error("cannot delete the only config set", 0) end
-	local orderIndex
-	for i, sid in ipairs(build.configTab.configSetOrderList) do
-		if sid == id then orderIndex = i break end
-	end
-	build.configTab:DeleteConfigSet(id, orderIndex)
-	build.configTab:SetActiveConfigSet()
-	refresh()
+	setUtil.edit("config", "delete", p)
 	return M.get_config()
 end
 
@@ -11938,7 +12275,8 @@ do
 		-- PoB marks a tagged loadout open only when its tree title reads "Name {1}" exactly, as its list entry does.
 		if not name then
 			local tt, kinds = build.treeTab, setUtil.kinds()
-			local row, title = setUtil.links(kinds)[tt.activeSpec], tt.specList[tt.activeSpec].title or "Default"
+			local title = tt.specList[tt.activeSpec].title or "Default"
+			local row = setUtil.links(kinds)[tt.activeSpec]
 			local on = { items = build.itemsTab.activeItemSetId, skills = build.skillsTab.activeSkillSetId, config = build.configTab.activeConfigSetId }
 			local whole, listed = row ~= nil, {}
 			for _, k in ipairs(kinds) do
@@ -11954,7 +12292,7 @@ do
 				end
 			end
 		end
-		return { loadouts = names, active = name or null }
+		return { loadouts = names, active = name or null, tree = plannerUtil.bare(build.treeTab.specList[build.treeTab.activeSpec].title) }
 	end
 
 	-- PoB's GetLoadoutByName matches any name while a build has a single set of one kind.
@@ -11969,6 +12307,11 @@ do
 		for _, lo in ipairs(shouldExist and not exists and oldTreeLoadouts() or {}) do
 			if lo.title == name then exists = true break end
 		end
+		local tagged, count = nil, 0
+		for _, n in ipairs(shouldExist and not exists and M.get_loadouts().loadouts or {}) do
+			if plannerUtil.bare(n) == name then tagged, count = n, count + 1 end
+		end
+		if count == 1 then return tagged end
 		if shouldExist and not exists then error("unknown loadout " .. name, 0) end
 		if not shouldExist and exists then error("a loadout named " .. name .. " already exists", 0) end
 		return name
@@ -11981,312 +12324,83 @@ do
 		return M.get_loadouts()
 	end
 
+	local function loadoutTree(p, key)
+		return build:GetLoadoutByName(loadoutName(p, key, true)).specId
+	end
+
 	M.new_loadout = function(p)
 		ensureBuild()
-		build:NewLoadout(loadoutName(p, "name", false))
-		refresh()
+		setUtil.apply({ { op = "new", name = loadoutName(p, "name", false), sets = "own", open = true } })
 		return M.get_loadouts()
 	end
 
 	M.copy_loadout = function(p)
 		ensureBuild()
-		build:CopyLoadout(loadoutName(p, "source", true), loadoutName(p, "name", false))
-		refresh()
+		setUtil.apply({ { op = "copy", tree = loadoutTree(p, "source"), name = loadoutName(p, "name", false), sets = "own", open = true } })
 		return M.get_loadouts()
 	end
 
 	M.rename_loadout = function(p)
 		ensureBuild()
-		build:RenameLoadout(loadoutName(p, "name", true), loadoutName(p, "newName", false))
-		build:SyncLoadouts(true)
-		refresh()
+		setUtil.apply({ { op = "rename", tree = loadoutTree(p, "name"), name = loadoutName(p, "newName", false) } })
 		return M.get_loadouts()
 	end
 
 	M.delete_loadout = function(p)
 		ensureBuild()
-		local name = loadoutName(p, "name", true)
-		local nextName
-		for _, n in ipairs(M.get_loadouts().loadouts) do
-			if n ~= name then nextName = n break end
-		end
-		if not nextName then error("cannot delete the only loadout", 0) end
-		build:DeleteLoadout(name, nextName)
-		refresh()
+		local tree = loadoutTree(p, "name")
+		if #M.get_loadouts().loadouts < 2 then error("cannot delete the only loadout", 0) end
+		setUtil.apply({ { op = "delete", tree = tree } })
 		return M.get_loadouts()
-	end
-
-	function setUtil.kinds()
-		local it, st, ct = build.itemsTab, build.skillsTab, build.configTab
-		return {
-			{ key = "items", order = it.itemSetOrderList, sets = it.itemSets,
-				new = function(title) return it:NewItemSet(nil, title) end, copy = function(id, title) return it:CopyItemSet(id, title) end,
-				rename = function(id, title) it:RenameItemSet(id, title) end, delete = function(id, index) it:DeleteItemSet(id, index) end },
-			{ key = "skills", order = st.skillSetOrderList, sets = st.skillSets,
-				new = function(title) return st:NewSkillSet(nil, title) end, copy = function(id, title) return st:CopySkillSet(id, title) end,
-				rename = function(id, title) st:RenameSkillSet(id, title) end, delete = function(id, index) st:DeleteSkillSet(id, index) end },
-			{ key = "config", order = ct.configSetOrderList, sets = ct.configSets,
-				new = function(title) return ct:NewConfigSet(nil, title) end, copy = function(id, title) return ct:CopyConfigSet(id, title) end,
-				rename = function(id, title) ct:RenameConfigSet(id, title) end, delete = function(id, index) ct:DeleteConfigSet(id, index) end },
-		}
-	end
-
-	-- As SyncLoadouts links them: equal titles, a shared {id} tag (the last set wins), or a kind's only set, which every tree uses.
-	function setUtil.links(kinds)
-		local links, users, all = {}, {}, {}
-		for _, k in ipairs(kinds) do
-			users[k.key] = {}
-			if #k.order == 1 then all[k.key] = k.order[1] end
-		end
-		for i, spec in ipairs(build.treeTab.specList) do
-			local title = spec.title or "Default"
-			local tags = setUtil.tags(title)
-			local tagged = next(tags) ~= nil
-			local row = {}
-			for _, k in ipairs(kinds) do
-				local hit = all[k.key]
-				if not hit then
-					for _, id in ipairs(k.order) do
-						local setTitle = k.sets[id].title or "Default"
-						if tagged then
-							for tag in pairs(setUtil.tags(setTitle)) do
-								if tags[tag] then hit = id end
-							end
-						elseif not hit and setTitle == title then
-							hit = id
-						end
-					end
-					if hit then users[k.key][hit] = (users[k.key][hit] or 0) + 1 end
-				end
-				row[k.key] = hit
-			end
-			links[i] = row
-		end
-		return links, users, all
-	end
-
-	function setUtil.retitle(old, name)
-		if name:match("%{[%w,]+%}") then return name end
-		local tag = old:match("%{[%w,]+%}")
-		if not tag then return name end
-		return old:match("^%s*%{") and tag .. " " .. name or name .. " " .. tag
 	end
 
 	M.loadout_table = function()
 		ensureBuild()
-		local tt, kinds = build.treeTab, setUtil.kinds()
-		local links, users, all = setUtil.links(kinds)
-		local trees = array({})
+		local tt, kinds, want, worn = build.treeTab, setUtil.kinds(), setUtil.wanted(), setUtil.worn()
+		local trees, users = array({}), {}
+		for _, k in ipairs(kinds) do users[k.key] = {} end
 		for i, spec in ipairs(tt.specList) do
 			local title = spec.title or "Default"
 			local old = spec.treeVersion ~= latestTreeVersion and treeVersions[spec.treeVersion]
 			local asc = spec.curAscendClassName
-			local t = {
+			trees[i] = {
 				index = i, title = title, name = plannerUtil.bare(title), version = old and old.display or null,
 				className = spec.curClassName or null, ascendancy = asc and asc ~= "None" and asc or null,
 				points = spec:CountAllocNodes(), active = i == tt.activeSpec,
 			}
-			local own, complete = false, true
 			for _, k in ipairs(kinds) do
-				local id = links[i][k.key]
-				t[k.key] = id or null
-				if not id then complete = false elseif not all[k.key] then own = true end
+				local id = want[spec][k.key]
+				trees[i][k.key] = id or null
+				if id then users[k.key][id] = (users[k.key][id] or 0) + 1 end
 			end
-			t.loadout = own or complete
-			trees[#trees + 1] = t
 		end
 		local out = { trees = trees }
 		for _, k in ipairs(kinds) do
 			local list = array({})
-			for _, id in ipairs(k.order) do
-				list[#list + 1] = { id = id, title = k.sets[id].title or "Default", all = all[k.key] == id, users = users[k.key][id] or 0 }
+			for i, id in ipairs(k.order) do
+				local set, size = k.sets[id], 0
+				if k.key == "items" then
+					for _, slot in pairs(set) do
+						if type(slot) == "table" and (slot.selItemId or 0) ~= 0 then size = size + 1 end
+					end
+				elseif k.key == "skills" then
+					size = #set.socketGroupList
+				end
+				list[i] = {
+					id = id, title = set.title or "Default", name = plannerUtil.bare(set.title), size = size, users = users[k.key][id] or 0,
+					active = id == k.active(), wornBy = k.key == "items" and worn[id] or null,
+				}
 			end
 			out[k.key] = list
 		end
 		return out
 	end
 
-	-- params: { ops = [{ op = rename|copy|new|pick|delete|drop, tree, name, kind, set, from }] }; every op is checked before the first change.
 	M.manage_loadouts = function(p)
 		ensureBuild()
 		local ops = type(p) == "table" and p.ops
 		if type(ops) ~= "table" then error("params.ops is required", 0) end
-		local tt, kinds, byKey = build.treeTab, setUtil.kinds(), {}
-		for _, k in ipairs(kinds) do byKey[k.key] = k end
-		local links, users, all = setUtil.links(kinds)
-		local specs, titles, left, dropSets, counts, picked = {}, {}, {}, {}, {}, {}
-		for i, s in ipairs(tt.specList) do
-			specs[i] = s
-			titles[s.title or "Default"] = true
-		end
-		for _, k in ipairs(kinds) do
-			left[k.key], dropSets[k.key], counts[k.key], picked[k.key] = {}, {}, #k.order, {}
-			for id, n in pairs(users[k.key]) do left[k.key][id] = n end
-		end
-		local active, trees, dropSpecs, run = tt.specList[tt.activeSpec], #specs, {}, {}
-		local function opt(v) if v ~= nil and v ~= null then return v end end
-		local function tree(o)
-			local i = tonumber(o.tree)
-			if not i or not specs[i] then error("unknown tree " .. tostring(o.tree), 0) end
-			if dropSpecs[specs[i]] then error("tree " .. i .. " is deleted twice", 0) end
-			return specs[i], i
-		end
-		local function kind(o)
-			local k = byKey[o.kind]
-			if not k then error("unknown set kind " .. tostring(o.kind), 0) end
-			return k
-		end
-		local function set(k, v)
-			local id = tonumber(v)
-			if not id or not k.sets[id] then error("unknown " .. k.key .. " set " .. tostring(v), 0) end
-			return id
-		end
-		local function name(o)
-			local n = type(o.name) == "string" and o.name:match("^%s*(.-)%s*$") or ""
-			if n == "" then error("a loadout name is required", 0) end
-			return n
-		end
-		local function claim(title)
-			if titles[title] then error("a tree named " .. title .. " already exists", 0) end
-			titles[title] = true
-		end
-		for _, o in ipairs(ops) do
-			if o.op == "rename" then
-				local s, i = tree(o)
-				local old, n = s.title or "Default", name(o)
-				local full = setUtil.retitle(old, n)
-				if full ~= old then
-					titles[old] = nil
-					claim(full)
-					run[#run + 1] = function()
-						for _, k in ipairs(kinds) do
-							local id = links[i][k.key]
-							local setTitle = id and k.sets[id].title or "Default"
-							if id and not all[k.key] and users[k.key][id] == 1 and plannerUtil.bare(setTitle) == plannerUtil.bare(old) then
-								k.rename(id, setUtil.retitle(setTitle, n))
-							end
-						end
-						s.title = full
-					end
-				end
-			elseif o.op == "copy" then
-				local _, i = tree(o)
-				local n = name(o)
-				claim(n)
-				trees = trees + 1
-				for _, k in ipairs(kinds) do
-					if links[i][k.key] and not all[k.key] then counts[k.key] = counts[k.key] + 1 end
-				end
-				run[#run + 1] = function()
-					tt:CopyTree(i, n)
-					for _, k in ipairs(kinds) do
-						local id = links[i][k.key]
-						if id and not all[k.key] then k.copy(id, n) end
-					end
-				end
-			elseif o.op == "new" then
-				local n = name(o)
-				claim(n)
-				trees = trees + 1
-				for _, k in ipairs(kinds) do
-					if not all[k.key] then counts[k.key] = counts[k.key] + 1 end
-				end
-				run[#run + 1] = function()
-					local spec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
-					spec.title = n
-					spec:SelectClass(build.spec.curClassId)
-					spec:SelectAscendClass(build.spec.curAscendClassId)
-					table.insert(tt.specList, spec)
-					for _, k in ipairs(kinds) do
-						if not all[k.key] then k.new(n) end
-					end
-				end
-			elseif o.op == "pick" then
-				local s, i = tree(o)
-				local k = kind(o)
-				if links[i][k.key] or picked[k.key][i] then error("tree " .. i .. " already has a " .. k.key .. " set", 0) end
-				picked[k.key][i] = true
-				local attach, from = opt(o.set) and set(k, o.set), opt(o.from) and set(k, o.from)
-				if attach then
-					if users[k.key][attach] or picked[k.key]["set" .. attach] then error("that " .. k.key .. " set is already in a loadout", 0) end
-					picked[k.key]["set" .. attach] = true
-				else
-					counts[k.key] = counts[k.key] + 1
-				end
-				run[#run + 1] = function()
-					local title = s.title or "Default"
-					local id = attach
-					if attach then k.rename(attach, title)
-					elseif from then id = k.copy(from, title).id
-					else id = k.new(title).id end
-					links[i][k.key] = id
-					users[k.key][id] = 1
-				end
-			elseif o.op == "delete" then
-				local s, i = tree(o)
-				dropSpecs[s] = true
-				trees = trees - 1
-				for _, k in ipairs(kinds) do
-					local id = links[i][k.key]
-					if id and not all[k.key] then
-						left[k.key][id] = left[k.key][id] - 1
-						if left[k.key][id] == 0 and not dropSets[k.key][id] then
-							dropSets[k.key][id] = true
-							counts[k.key] = counts[k.key] - 1
-						end
-					end
-				end
-			elseif o.op == "drop" and o.kind == "tree" then
-				dropSpecs[tree(o)] = true
-				trees = trees - 1
-			elseif o.op == "drop" then
-				local k = kind(o)
-				local id = set(k, o.set)
-				if users[k.key][id] or all[k.key] then error("that " .. k.key .. " set is in a loadout", 0) end
-				if not dropSets[k.key][id] then
-					dropSets[k.key][id] = true
-					counts[k.key] = counts[k.key] - 1
-				end
-			else
-				error("unknown op " .. tostring(o.op), 0)
-			end
-		end
-		if trees < 1 then error("a build needs at least one tree", 0) end
-		for _, k in ipairs(kinds) do
-			if counts[k.key] < 1 then error("a build needs at least one " .. k.key .. " set", 0) end
-		end
-		for _, f in ipairs(run) do f() end
-		for j = #tt.specList, 1, -1 do
-			if dropSpecs[tt.specList[j]] then table.remove(tt.specList, j) end
-		end
-		for _, k in ipairs(kinds) do
-			for id in pairs(dropSets[k.key]) do
-				for index, sid in ipairs(k.order) do
-					if sid == id then
-						k.delete(id, index)
-						break
-					end
-				end
-			end
-		end
-		local moved, index = array({}), 1
-		for i, s in ipairs(specs) do
-			local to = null
-			for j, x in ipairs(tt.specList) do
-				if x == s then to = j break end
-			end
-			moved[i] = { from = i, to = to, title = s.title or "Default" }
-		end
-		for j, x in ipairs(tt.specList) do
-			if x == active then index = j break end
-		end
-		tt:SetActiveSpec(index, true)
-		build.itemsTab:SetActiveItemSet(build.itemsTab.activeItemSetId, true)
-		build.skillsTab:SetActiveSkillSet(build.skillsTab.activeSkillSetId, true)
-		build.configTab:SetActiveConfigSet(build.configTab.activeConfigSetId, false, true)
-		followLoadout(tt.specList[index].title, "tree")
-		build.modFlag = true
-		refresh()
+		local moved = setUtil.apply(ops)
 		return { loadouts = M.get_loadouts(), table = M.loadout_table(), trees = moved }
 	end
 end

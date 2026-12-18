@@ -64,6 +64,7 @@
   import Kbd from "$lib/components/Kbd.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
   import { stripPobText } from "$lib/pobtext";
+  import { setName } from "$lib/set-names";
   import { classColours } from "$lib/class-colours";
   import { HEADLINE_DPS, headlineDps } from "$lib/dps";
   import { m } from "$lib/paraglide/messages";
@@ -951,7 +952,7 @@
       const skills = sets.skillSets.find((s) => s.id === u.skills);
       skills?.unknownGems?.forEach((g) => unknown.add(g));
       const tree = sets.trees.find((s) => s.id === u.tree);
-      if (tree?.version) old.add(`${tree.title} (${tree.version})`);
+      if (tree?.version) old.add(setLabel(tree));
     }
     const out: string[] = [];
     if (unknown.size) out.push(m.import_planner_check_unknown({ names: [...unknown].join(", ") }));
@@ -983,7 +984,7 @@
   }
 
   function setLabel(s: { title: string; version?: string }) {
-    return s.version ? `${s.title} (${s.version})` : s.title;
+    return s.version ? `${setName(s.title)} (${s.version})` : setName(s.title);
   }
 
   async function saveGameBuild() {
@@ -2472,15 +2473,15 @@
               </div>
               {#each plannerRows as row, i (i)}
                 <div class="prow">
-                  <input class="input" bind:value={row.name} placeholder={row.tree.title} aria-label={m.import_planner_col_file()} disabled={plannerBusy} />
+                  <input class="input" bind:value={row.name} placeholder={setName(row.tree.title)} aria-label={m.import_planner_col_file()} disabled={plannerBusy} />
                   <select class="select" value={row.tree.id} aria-label={m.import_planner_col_tree()} disabled={plannerBusy} onchange={(e) => pickSet(i, "tree", Number(e.currentTarget.value))}>
                     {#each sets.trees as s (s.id)}<option value={s.id}>{setLabel(s)}</option>{/each}
                   </select>
                   <select class="select" value={row.items.id} aria-label={m.import_planner_col_items()} disabled={plannerBusy} onchange={(e) => pickSet(i, "items", Number(e.currentTarget.value))}>
-                    {#each sets.itemSets as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
+                    {#each sets.itemSets as s (s.id)}<option value={s.id}>{setName(s.title)}</option>{/each}
                   </select>
                   <select class="select" value={row.skills.id} aria-label={m.import_planner_col_skills()} disabled={plannerBusy} onchange={(e) => pickSet(i, "skills", Number(e.currentTarget.value))}>
-                    {#each sets.skillSets as s (s.id)}<option value={s.id}>{s.title}</option>{/each}
+                    {#each sets.skillSets as s (s.id)}<option value={s.id}>{setName(s.title)}</option>{/each}
                   </select>
                   <button class="ibtn" title={m.import_planner_remove_row()} aria-label={m.import_planner_remove_row()} onclick={() => plannerRows.splice(i, 1)} disabled={plannerBusy || plannerRows.length < 2}><Icon name="x" size={12} /></button>
                 </div>

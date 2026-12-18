@@ -49,16 +49,24 @@ macOS.
   does dragging its header there; the assistant panel always opens on the opposite side. The build
   menu's **Open sidebar in a window** moves the whole sidebar into its own window. That window's dock
   button puts it back, and it reopens on the next start if it was open.
-  The build menu's **Manage loadouts…** opens the **Loadouts** dialog: one row per loadout with its
-  tree (class, points, an older tree's version), item set, skill set and config set. A set two
-  loadouts share says "Shared with"; a kind with a single set is used by every loadout. A missing set
-  shows "No item set" (or skill or config) and a **Pick** list: a set from **Not in a loadout**, a
-  copy of any set, or an empty set. Each row has rename, copy and delete; **New loadout** adds an
-  empty tree with empty sets. **Not in a loadout** lists trees and sets no loadout uses, with
-  **Make loadout** for a tree and **Add to loadout** for a set. Tick rows and **Delete selected**.
-  Nothing changes until **Apply**, which makes every change with one recalculation; Cancel drops
-  them. Deleting a loadout keeps the sets another loadout still uses, and renaming keeps PoB's
-  {1} link tags. Rows saved for a .build export follow the renamed trees and sets.
+  A loadout is a passive tree plus the item set, skill set and config set it uses. The loadout
+  dropdown opens all four; it reads "Boss, other sets" while a set the open loadout does not use is
+  open. New and Copy loadout make separate sets of every kind.
+  The build menu's **Manage loadouts…** (also in the Tree tab's tree menu, and **Manage sets…** in the
+  set menu of the Items, Skills and Config tabs) opens the **Loadouts** dialog. Its **Loadouts** tab has
+  one row per tree with its class, points, an older tree's version, and a dropdown each for its item
+  set, skill set and config set: pick any set to use or share it, a copy of a set, or an empty set. A
+  set several loadouts use says "Shared with". A missing set reads "No item set" (or skill or config).
+  The **Item sets**, **Skill sets** and **Config sets** tabs list every set with the loadouts that use
+  it, or **Not in a loadout**, and the skill whose minion wears it; **Use in…** gives a set to a
+  loadout. Each row has rename, copy and delete, and the button at the top right adds a loadout or a
+  set. A set a loadout uses cannot be deleted. Tick rows and **Delete selected**. Nothing changes
+  until **Apply**, which makes every change with one recalculation; Cancel drops them. Deleting a
+  loadout deletes the sets only it uses, and renaming it renames its own sets of the same name.
+  Two loadouts cannot share one tree: copy the loadout and share its sets.
+  In the build file a link is a {1} tag in the names, as PoB reads it; the app hides the tags and adds
+  them when names alone cannot say which set a tree uses. Rows saved for a .build export follow the
+  renamed trees and sets.
 - **Status bar** at the bottom: engine state, PoB version, the latest notice, the
   **Assistant** icon (Ctrl+L) and a Discord link.
 - **Toasts** at the bottom right. Errors show as a toast that closes itself after a few seconds
@@ -408,7 +416,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 
 ### Skills
 
-The skill set dropdown and its actions, **New socket group** (Ctrl+N), **Copy group**, **Paste
+The skill set dropdown and its menu (New, Copy, Rename, Delete set, **Manage sets…**), **New socket group** (Ctrl+N), **Copy group**, **Paste
 group**, default gem level and quality, a sort stat, and support filters. The left list holds the
 socket groups, each with its skill's icon. A filled star marks the main skill's group; to change
 it, hover another group and click its hollow star, or right-click it and pick **Set as main
@@ -446,7 +454,9 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 ### Items
 
-- Toolbar: item set dropdown, weapon set I or II (III with an additional weapon set), **Craft item…**, **New item from text**, **Paste
+- Toolbar: item set dropdown and its menu (New, Copy, Rename, Delete set, **Manage sets…**). Picking a set another loadout
+  uses opens that loadout; picking one no loadout uses changes only the gear, and **Use in <loadout>** then gives it to
+  the open loadout. The set dropdowns on Skills and Config work the same way. Also weapon set I or II (III with an additional weapon set), **Craft item…**, **New item from text**, **Paste
   item** (Ctrl+V), **Trader**, **Stat differences** (Ctrl+D).
 - New item from text and Paste item read the game's Ctrl+C text and an item copied as text from the trade site's item
   popup.
@@ -496,7 +506,7 @@ hold Shift and turn the wheel.
 
 ### Config
 
-The config set dropdown, "Filter options…" (Ctrl+F), **Relevant only**, and PoB's options such as
+The config set dropdown and its menu, "Filter options…" (Ctrl+F), **Relevant only**, and PoB's options such as
 enemy, charges and conditions. **Custom Modifiers** holds mod groups with **Browse…** for a mod
 browser and **Add mod group**.
 

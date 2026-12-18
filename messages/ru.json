@@ -925,6 +925,7 @@
   "sidebar_loadout_delete": "Удалить снаряжение",
   "sidebar_loadout_delete_title": "Удалить снаряжение (вместе с его древом, наборами предметов, умений и настроек)",
   "sidebar_loadout_manage": "Управление снаряжением…",
+  "sidebar_loadout_other": "{name}, другие наборы",
   "loadouts_title": "Снаряжение",
   "loadouts_no_items": "Нет набора предметов",
   "loadouts_no_skills": "Нет набора умений",
@@ -952,15 +953,54 @@
   "loadouts_also": "Общий с {names}",
   "loadouts_undo": "Отменить",
   "loadouts_pick_for": "{kind} для {name}",
-  "loadouts_pick": "Выбрать",
-  "loadouts_loose": "Вне снаряжения",
-  "loadouts_copy_group": "Копировать набор",
   "loadouts_copy_of": "Копия {name}",
   "loadouts_empty_set": "Пустой набор",
   "loadouts_empty_tree": "Пустое древо",
-  "loadouts_make": "Сделать снаряжением",
-  "loadouts_add_to": "Добавить в снаряжение",
-  "loadouts_add_none": "У каждого снаряжения уже есть набор этого типа",
+  "loadouts_item_sets": "Наборы предметов",
+  "loadouts_skill_sets": "Наборы умений",
+  "loadouts_config_sets": "Наборы настроек",
+  "loadouts_new_items": "Новый набор предметов",
+  "loadouts_new_skills": "Новый набор умений",
+  "loadouts_new_config": "Новый набор настроек",
+  "loadouts_used_by": "Где используется",
+  "loadouts_unused": "Вне снаряжения",
+  "loadouts_worn_by": "Носит {name}",
+  "loadouts_use_in": "Использовать в…",
+  "loadouts_gone_with": "Удаляется вместе с {name}",
+  "loadouts_set_used": "Этот набор используется в снаряжении",
+  "loadouts_set_last": "Оставьте хотя бы один набор.",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} предмет",
+        "countPlural=few": "{count} предмета",
+        "countPlural=*": "{count} предметов"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} группа гнёзд",
+        "countPlural=few": "{count} группы гнёзд",
+        "countPlural=*": "{count} групп гнёзд"
+      }
+    }
+  ],
   "loadouts_keep_one": "Оставьте хотя бы одно древо.",
   "loadouts_planner_note": "Следующий экспорт .build учтёт эти изменения и переместит старые файлы .build в корзину.",
   "loadouts_selected": [
@@ -1293,7 +1333,6 @@
   "common_delete": "Удалить",
 
   "config_set_title": "Набор настроек",
-  "config_set_default": "По умолчанию",
   "config_filter": "Фильтр параметров…",
   "config_collapse_all": "Свернуть все",
   "config_expand_all": "Развернуть все",
@@ -2182,6 +2221,8 @@
   "set_copy": "Копировать набор",
   "set_rename": "Переименовать набор",
   "set_delete": "Удалить набор",
+  "set_manage": "Управление наборами…",
+  "set_use_in": "Использовать в {name}",
   "tree_spec_menu": "Действия с древом",
   "tree_rename_title": "Переименовать древо",
   "tree_link_menu": "Ссылка на древо",
@@ -2348,7 +2389,6 @@
   "common_no_matches": "Совпадений нет",
 
   "items_set_title": "Набор предметов",
-  "items_set_name_prompt": "Название набора предметов",
   "items_weapon_set": "Набор оружия",
   "items_craft": "Создать предмет…",
   "items_new_from_text": "Предмет из текста",

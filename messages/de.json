@@ -603,6 +603,7 @@
   "sidebar_loadout_delete": "Ausrüstungssatz löschen",
   "sidebar_loadout_delete_title": "Ausrüstungssatz löschen (entfernt seinen Baum sowie Gegenstands-, Fertigkeits- und Konfigurationssatz)",
   "sidebar_loadout_manage": "Ausrüstungssätze verwalten…",
+  "sidebar_loadout_other": "{name}, andere Sätze",
   "loadouts_title": "Ausrüstungssätze",
   "loadouts_no_items": "Kein Gegenstandssatz",
   "loadouts_no_skills": "Kein Fertigkeitssatz",
@@ -629,15 +630,52 @@
   "loadouts_also": "Geteilt mit {names}",
   "loadouts_undo": "Rückgängig",
   "loadouts_pick_for": "{kind} für {name}",
-  "loadouts_pick": "Wählen",
-  "loadouts_loose": "In keinem Ausrüstungssatz",
-  "loadouts_copy_group": "Satz kopieren",
   "loadouts_copy_of": "Kopie von {name}",
   "loadouts_empty_set": "Leerer Satz",
   "loadouts_empty_tree": "Leerer Baum",
-  "loadouts_make": "Zum Ausrüstungssatz machen",
-  "loadouts_add_to": "Zu Ausrüstungssatz hinzufügen",
-  "loadouts_add_none": "Jeder Ausrüstungssatz hat bereits einen Satz dieser Art",
+  "loadouts_item_sets": "Gegenstandssätze",
+  "loadouts_skill_sets": "Fertigkeitssätze",
+  "loadouts_config_sets": "Konfigurationssätze",
+  "loadouts_new_items": "Neuer Gegenstandssatz",
+  "loadouts_new_skills": "Neuer Fertigkeitssatz",
+  "loadouts_new_config": "Neuer Konfigurationssatz",
+  "loadouts_used_by": "Verwendet von",
+  "loadouts_unused": "In keinem Ausrüstungssatz",
+  "loadouts_worn_by": "Getragen von {name}",
+  "loadouts_use_in": "Verwenden in…",
+  "loadouts_gone_with": "Wird mit {name} gelöscht",
+  "loadouts_set_used": "Ein Ausrüstungssatz nutzt diesen Satz",
+  "loadouts_set_last": "Behalte mindestens einen Satz.",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Gegenstand",
+        "countPlural=*": "{count} Gegenstände"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} Sockelgruppe",
+        "countPlural=*": "{count} Sockelgruppen"
+      }
+    }
+  ],
   "loadouts_keep_one": "Behalte mindestens einen Baum.",
   "loadouts_planner_note": "Der nächste .build-Export übernimmt diese Änderungen und verschiebt die alten .build-Dateien in den Papierkorb.",
   "loadouts_selected": [
@@ -952,7 +990,6 @@
   "common_delete": "Löschen",
 
   "config_set_title": "Konfigurationssatz",
-  "config_set_default": "Standard",
   "config_filter": "Optionen filtern…",
   "config_collapse_all": "Alle einklappen",
   "config_expand_all": "Alle ausklappen",
@@ -1779,6 +1816,8 @@
   "set_copy": "Satz kopieren",
   "set_rename": "Satz umbenennen",
   "set_delete": "Satz löschen",
+  "set_manage": "Sätze verwalten…",
+  "set_use_in": "In {name} verwenden",
   "tree_spec_menu": "Baum-Aktionen",
   "tree_rename_title": "Baum umbenennen",
   "tree_link_menu": "Baum-Link",
@@ -1913,7 +1952,6 @@
   "common_no_matches": "Keine Treffer",
 
   "items_set_title": "Gegenstandssatz",
-  "items_set_name_prompt": "Name des Gegenstandssatzes",
   "items_weapon_set": "Waffensatz",
   "items_craft": "Gegenstand herstellen…",
   "items_new_from_text": "Neuer Gegenstand aus Text",

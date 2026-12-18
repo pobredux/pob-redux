@@ -9,8 +9,9 @@
   import MoreMenu, { type MenuItem } from "./MoreMenu.svelte";
   import SkillSwitcher from "./SkillSwitcher.svelte";
   import EnemyPicker from "./EnemyPicker.svelte";
-  import LoadoutManager from "./LoadoutManager.svelte";
-  import { engine } from "$lib/engine.svelte";
+  import { engine, type LoadoutState } from "$lib/engine.svelte";
+  import { loadouts as manager } from "$lib/state/loadouts.svelte";
+  import { setNames } from "$lib/set-names";
   import { build } from "$lib/state/build.svelte";
   import { app } from "$lib/state/app.svelte";
   import { groupSidebar, type SidebarSection } from "$lib/sidebar-groups";
@@ -71,9 +72,10 @@
   const side = $derived(build.sidebar);
   const sections = $derived(side ? groupSidebar(side.rows) : []);
   // loadouts: PoB's named tree+items+skills+config combos
-  let loadouts = $state<{ loadouts: string[]; active: string | null }>({ loadouts: [], active: null });
+  let loadouts = $state<LoadoutState>({ loadouts: [], active: null, tree: "" });
+  const loadoutNames = $derived(setNames(loadouts.loadouts));
+  const openTree = $derived(build.specs.find((s) => s.active)?.index);
   let loEdit = $state<{ mode: "new" | "copy" | "rename"; draft: string } | null>(null);
-  let managing = $state(false);
   $effect(() => {
     build.rev;
     if (build.loaded) engine.getLoadouts().then((r) => (loadouts = r)).catch(() => {});
@@ -90,25 +92,22 @@
     const name = e.draft.trim();
     if (!name) return;
     if (e.mode === "new") build.run(() => engine.newLoadout(name));
-    else if (e.mode === "copy" && loadouts.active) build.run(() => engine.copyLoadout(loadouts.active!, name));
-    else if (e.mode === "rename" && loadouts.active && name !== loadouts.active) build.run(() => engine.renameLoadout(loadouts.active!, name));
+    else if (openTree === undefined || (e.mode === "rename" && name === loadouts.tree)) return;
+    else if (e.mode === "copy") build.run(() => engine.manageLoadouts([{ op: "copy", tree: openTree, name, sets: "own", open: true }]));
+    else build.run(() => engine.manageLoadouts([{ op: "rename", tree: openTree, name }]));
   }
 
   const buildMenu = $derived<MenuItem[]>([
-    ...(loadouts.loadouts.length
-      ? [
-          { label: m.sidebar_loadout_new(), onclick: () => (loEdit = { mode: "new", draft: "" }) },
-          { label: m.sidebar_loadout_copy(), disabled: !loadouts.active, onclick: () => (loEdit = { mode: "copy", draft: m.sidebar_loadout_copy_suffix({ name: loadouts.active ?? "" }) }) },
-          { label: m.sidebar_loadout_rename(), disabled: !loadouts.active, onclick: () => (loEdit = { mode: "rename", draft: loadouts.active ?? "" }) },
-          {
-            label: m.sidebar_loadout_delete(),
-            danger: true,
-            disabled: loadouts.loadouts.length <= 1 || !loadouts.active,
-            onclick: () => loadouts.active && build.run(() => engine.deleteLoadout(loadouts.active!)),
-          },
-        ]
-      : []),
-    { label: m.sidebar_loadout_manage(), disabled: !build.loaded || build.busy > 0, onclick: () => (managing = true) },
+    { label: m.sidebar_loadout_new(), onclick: () => (loEdit = { mode: "new", draft: "" }) },
+    { label: m.sidebar_loadout_copy(), onclick: () => (loEdit = { mode: "copy", draft: m.sidebar_loadout_copy_suffix({ name: loadouts.tree }) }) },
+    { label: m.sidebar_loadout_rename(), onclick: () => (loEdit = { mode: "rename", draft: loadouts.tree }) },
+    {
+      label: m.sidebar_loadout_delete(),
+      danger: true,
+      disabled: build.specs.length <= 1,
+      onclick: () => openTree !== undefined && build.run(() => engine.manageLoadouts([{ op: "delete", tree: openTree }])),
+    },
+    { label: m.sidebar_loadout_manage(), disabled: !build.loaded || build.busy > 0, onclick: () => (manager.dialog = "trees") },
     { label: m.sidebar_rename_build(), separator: true, onclick: () => (nameEdit = info?.name ?? "") },
     { label: m.sidebar_close_build(), disabled: build.blank || build.busy > 0, onclick: () => void app.closeBuild() },
     ...(IS_MAIN_WINDOW && !pane
@@ -240,7 +239,7 @@
           </button>
         {/if}
       </div>
-      {#if loadouts.loadouts.length}
+      {#if loadouts.loadouts.length || loEdit}
         {#if loEdit}
           <!-- svelte-ignore a11y_autofocus -->
           <input
@@ -264,15 +263,14 @@
             title={m.sidebar_loadout_title()}
             {@attach wheelStep(stepLoadout)}
           >
-            {#if !loadouts.active}<option value="">—</option>{/if}
-            {#each loadouts.loadouts as l}
-              <option value={l}>{stripPobText(l)}</option>
+            {#if !loadouts.active}<option value="" disabled>{m.sidebar_loadout_other({ name: loadouts.tree })}</option>{/if}
+            {#each loadouts.loadouts as l, i}
+              <option value={l}>{loadoutNames[i]}</option>
             {/each}
           </select>
         {/if}
       {/if}
     </section>
-    {#if managing}<LoadoutManager onclose={() => (managing = false)} />{/if}
     <div class="charwrap">
       <SkillSwitcher />
       <EnemyPicker />

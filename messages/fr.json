@@ -603,6 +603,7 @@
   "sidebar_loadout_delete": "Supprimer l'équipement",
   "sidebar_loadout_delete_title": "Supprimer l'équipement (retire son arbre et ses jeux d'objets, de compétences et de configuration)",
   "sidebar_loadout_manage": "Gérer les équipements…",
+  "sidebar_loadout_other": "{name}, autres jeux",
   "loadouts_title": "Équipements",
   "loadouts_no_items": "Aucun jeu d'objets",
   "loadouts_no_skills": "Aucun jeu de compétences",
@@ -629,15 +630,52 @@
   "loadouts_also": "Partagé avec {names}",
   "loadouts_undo": "Annuler",
   "loadouts_pick_for": "{kind} pour {name}",
-  "loadouts_pick": "Choisir",
-  "loadouts_loose": "Hors équipement",
-  "loadouts_copy_group": "Copier un jeu",
   "loadouts_copy_of": "Copie de {name}",
   "loadouts_empty_set": "Jeu vide",
   "loadouts_empty_tree": "Arbre vide",
-  "loadouts_make": "Créer un équipement",
-  "loadouts_add_to": "Ajouter à un équipement",
-  "loadouts_add_none": "Chaque équipement a déjà un jeu de ce type",
+  "loadouts_item_sets": "Jeux d'objets",
+  "loadouts_skill_sets": "Jeux de compétences",
+  "loadouts_config_sets": "Jeux de configuration",
+  "loadouts_new_items": "Nouveau jeu d'objets",
+  "loadouts_new_skills": "Nouveau jeu de compétences",
+  "loadouts_new_config": "Nouveau jeu de configuration",
+  "loadouts_used_by": "Utilisé par",
+  "loadouts_unused": "Hors équipement",
+  "loadouts_worn_by": "Porté par {name}",
+  "loadouts_use_in": "Utiliser dans…",
+  "loadouts_gone_with": "Supprimé avec {name}",
+  "loadouts_set_used": "Un équipement utilise ce jeu",
+  "loadouts_set_last": "Gardez au moins un jeu.",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} objet",
+        "countPlural=*": "{count} objets"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} groupe de châsses",
+        "countPlural=*": "{count} groupes de châsses"
+      }
+    }
+  ],
   "loadouts_keep_one": "Gardez au moins un arbre.",
   "loadouts_planner_note": "Le prochain export .build suit ces changements et place les anciens fichiers .build dans la corbeille.",
   "loadouts_selected": [
@@ -953,7 +991,6 @@
   "common_delete": "Supprimer",
 
   "config_set_title": "Jeu de configuration",
-  "config_set_default": "Par défaut",
   "config_filter": "Filtrer les options…",
   "config_collapse_all": "Tout réduire",
   "config_expand_all": "Tout développer",
@@ -1780,6 +1817,8 @@
   "set_copy": "Copier le jeu",
   "set_rename": "Renommer le jeu",
   "set_delete": "Supprimer le jeu",
+  "set_manage": "Gérer les jeux…",
+  "set_use_in": "Utiliser dans {name}",
   "tree_spec_menu": "Actions de l'arbre",
   "tree_rename_title": "Renommer l'arbre",
   "tree_link_menu": "Lien de l'arbre",
@@ -1914,7 +1953,6 @@
   "common_no_matches": "Aucun résultat",
 
   "items_set_title": "Jeu d'objets",
-  "items_set_name_prompt": "Nom du jeu d'objets",
   "items_weapon_set": "Set d'armes",
   "items_craft": "Fabriquer un objet…",
   "items_new_from_text": "Nouvel objet à partir de texte",

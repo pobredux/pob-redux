@@ -499,6 +499,7 @@
   "sidebar_loadout_delete": "刪除配置",
   "sidebar_loadout_delete_title": "刪除配置（會一併移除其天賦、物品、技能和配置集）",
   "sidebar_loadout_manage": "管理配置…",
+  "sidebar_loadout_other": "{name}，其他集",
   "loadouts_title": "配置",
   "loadouts_no_items": "沒有物品集",
   "loadouts_no_skills": "沒有技能集",
@@ -524,15 +525,50 @@
   "loadouts_also": "與 {names} 共用",
   "loadouts_undo": "復原",
   "loadouts_pick_for": "{name} 的{kind}",
-  "loadouts_pick": "選擇",
-  "loadouts_loose": "不在任何配置中",
-  "loadouts_copy_group": "複製一個集",
   "loadouts_copy_of": "{name} 的副本",
   "loadouts_empty_set": "空集",
   "loadouts_empty_tree": "空天賦",
-  "loadouts_make": "設為配置",
-  "loadouts_add_to": "加入配置",
-  "loadouts_add_none": "每個配置都已有這類集",
+  "loadouts_item_sets": "物品集",
+  "loadouts_skill_sets": "技能集",
+  "loadouts_config_sets": "配置集",
+  "loadouts_new_items": "新建物品集",
+  "loadouts_new_skills": "新建技能集",
+  "loadouts_new_config": "新建配置集",
+  "loadouts_used_by": "使用者",
+  "loadouts_unused": "不在任何配置中",
+  "loadouts_worn_by": "由 {name} 穿戴",
+  "loadouts_use_in": "用於…",
+  "loadouts_gone_with": "隨 {name} 一起刪除",
+  "loadouts_set_used": "有配置正在使用這個集",
+  "loadouts_set_last": "至少保留一個集。",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} 件物品"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} 個插槽組"
+      }
+    }
+  ],
   "loadouts_keep_one": "至少保留一個天賦。",
   "loadouts_planner_note": "下一次 .build 匯出會跟隨這些變更，並把舊的 .build 檔案移到資源回收筒。",
   "loadouts_selected": [
@@ -846,7 +882,6 @@
   "common_delete": "刪除",
 
   "config_set_title": "配置集",
-  "config_set_default": "預設",
   "config_filter": "篩選選項…",
   "config_collapse_all": "全部摺疊",
   "config_expand_all": "全部展開",
@@ -1619,6 +1654,8 @@
   "set_copy": "複製集",
   "set_rename": "重新命名集",
   "set_delete": "刪除集",
+  "set_manage": "管理集…",
+  "set_use_in": "用於 {name}",
   "tree_spec_menu": "天賦樹操作",
   "tree_rename_title": "重新命名天賦樹",
   "tree_link_menu": "天賦樹連結",
@@ -1732,7 +1769,6 @@
   "common_no_matches": "沒有符合的項目",
 
   "items_set_title": "物品集",
-  "items_set_name_prompt": "物品集名稱",
   "items_weapon_set": "武器套裝",
   "items_craft": "製作物品…",
   "items_new_from_text": "從文字新建物品",

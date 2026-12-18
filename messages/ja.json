@@ -603,6 +603,7 @@
   "sidebar_loadout_delete": "ロードアウトを削除",
   "sidebar_loadout_delete_title": "ロードアウトを削除します（そのツリー、アイテム、スキル、設定の各セットも消えます）",
   "sidebar_loadout_manage": "ロードアウトを管理…",
+  "sidebar_loadout_other": "{name}、別のセット",
   "loadouts_title": "ロードアウト",
   "loadouts_no_items": "アイテムセットなし",
   "loadouts_no_skills": "スキルセットなし",
@@ -628,15 +629,50 @@
   "loadouts_also": "{names} と共有",
   "loadouts_undo": "元に戻す",
   "loadouts_pick_for": "{name} の{kind}",
-  "loadouts_pick": "選ぶ",
-  "loadouts_loose": "ロードアウトに入っていないもの",
-  "loadouts_copy_group": "セットをコピー",
   "loadouts_copy_of": "{name} のコピー",
   "loadouts_empty_set": "空のセット",
   "loadouts_empty_tree": "空のツリー",
-  "loadouts_make": "ロードアウトにする",
-  "loadouts_add_to": "ロードアウトに追加",
-  "loadouts_add_none": "どのロードアウトにもこの種類のセットがすでにあります",
+  "loadouts_item_sets": "アイテムセット",
+  "loadouts_skill_sets": "スキルセット",
+  "loadouts_config_sets": "設定セット",
+  "loadouts_new_items": "新しいアイテムセット",
+  "loadouts_new_skills": "新しいスキルセット",
+  "loadouts_new_config": "新しい設定セット",
+  "loadouts_used_by": "使用先",
+  "loadouts_unused": "ロードアウトに入っていないもの",
+  "loadouts_worn_by": "{name} が装備",
+  "loadouts_use_in": "使用先を選択…",
+  "loadouts_gone_with": "{name} と一緒に削除",
+  "loadouts_set_used": "ロードアウトがこのセットを使っています",
+  "loadouts_set_last": "セットを1つ以上残してください。",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "アイテム {count} 個"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "ソケットグループ {count} 個"
+      }
+    }
+  ],
   "loadouts_keep_one": "ツリーを 1 つ以上残してください。",
   "loadouts_planner_note": "次の .build エクスポートはこの変更に従い、古い .build ファイルをごみ箱に移します。",
   "loadouts_selected": [
@@ -950,7 +986,6 @@
   "common_delete": "削除",
 
   "config_set_title": "設定セット",
-  "config_set_default": "既定",
   "config_filter": "設定項目を絞り込む…",
   "config_collapse_all": "すべて折りたたむ",
   "config_expand_all": "すべて展開",
@@ -1777,6 +1812,8 @@
   "set_copy": "セットをコピー",
   "set_rename": "セットの名前を変更",
   "set_delete": "セットを削除",
+  "set_manage": "セットを管理…",
+  "set_use_in": "{name} で使う",
   "tree_spec_menu": "ツリーの操作",
   "tree_rename_title": "ツリーの名前を変更",
   "tree_link_menu": "ツリーリンク",
@@ -1911,7 +1948,6 @@
   "common_no_matches": "一致なし",
 
   "items_set_title": "アイテムセット",
-  "items_set_name_prompt": "アイテムセット名",
   "items_weapon_set": "ウェポンセット",
   "items_craft": "アイテムをクラフト…",
   "items_new_from_text": "テキストから新規アイテム",

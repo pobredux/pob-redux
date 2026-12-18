@@ -4,6 +4,7 @@
   import { game } from "$lib/state/game.svelte";
   import { groupArtNames, skillArtUrls } from "$lib/item-art";
   import { stripPobText } from "$lib/pobtext";
+  import { setName } from "$lib/set-names";
   import Switcher, { type SwitcherSection } from "./Switcher.svelte";
   import MinionLibrary from "./MinionLibrary.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -172,7 +173,7 @@
         title: m.skills_minion_item_set(),
         options: skill.minionItemSets.map((set, i) => ({
           key: String(set.id),
-          label: set.title,
+          label: setName(set.title),
           number: i + 1,
           checked: set.id === minionSet?.id,
           onpick: () => patch({ minionItemSet: set.id }),

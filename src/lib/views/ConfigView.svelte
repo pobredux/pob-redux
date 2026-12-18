@@ -10,7 +10,7 @@
   import { m } from "$lib/paraglide/messages";
   import { configLabel } from "$lib/pob-labels";
   import { configData as data, isChanged } from "$lib/config/data.svelte";
-  import ConfigSets from "$lib/config/ConfigSets.svelte";
+  import SetPicker from "$lib/components/SetPicker.svelte";
   import ConfigOptions from "$lib/config/ConfigOptions.svelte";
   import ConfigCustomMods from "$lib/config/ConfigCustomMods.svelte";
 
@@ -118,7 +118,7 @@
 
 <div class="page">
   <div class="toolbar">
-    <ConfigSets />
+    <SetPicker kind="config" sets={data.sets} />
     <span class="vr"></span>
     <span class="hinted">
       <input class="input" placeholder={m.config_filter()} bind:value={filter} bind:this={filterEl} />

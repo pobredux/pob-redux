@@ -13,7 +13,9 @@
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
-  import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
+  import type { MenuItem } from "$lib/components/MoreMenu.svelte";
+  import SetPicker from "$lib/components/SetPicker.svelte";
+  import { setName } from "$lib/set-names";
   import MinionLibrary from "$lib/components/MinionLibrary.svelte";
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { slotLabel } from "$lib/pob-labels";
@@ -41,8 +43,6 @@
   const selSkill = $derived<SkillEntry | undefined>(sel?.skills.find((s) => s.index === (sel?.mainActiveSkill ?? 1)) ?? sel?.skills[0]);
   let libraryKind = $state<"spectre" | "beast" | null>(null);
 
-  let renamingSet = $state(false);
-  let setDraft = $state("");
   let labelDraft = $state("");
 
   let pickerQuery = $state("");
@@ -423,20 +423,6 @@
     }, 120);
   }
 
-  const activeSet = $derived(skillSets.find((s) => s.active));
-  const setMenu = $derived<MenuItem[]>([
-    { label: m.set_new(), onclick: () => build.run(() => engine.createSkillSet()) },
-    { label: m.set_copy(), onclick: () => build.run(() => engine.copySkillSet()) },
-    {
-      label: m.set_rename(),
-      onclick: () => {
-        setDraft = activeSet?.title ?? "";
-        renamingSet = true;
-      },
-    },
-    { label: m.set_delete(), danger: true, disabled: skillSets.length <= 1, onclick: () => activeSet && build.run(() => engine.deleteSkillSet(activeSet.id)) },
-  ]);
-
   const RARITY_COLOUR: Record<string, string> = { UNIQUE: "var(--c-unique)", RELIC: "var(--c-gem)", RARE: "var(--c-rare)", MAGIC: "var(--c-magic)" };
   const sourceKindLabel = (kind: GrantSource["kind"]) =>
     kind === "item" ? m.skills_source_item() : kind === "node" ? m.skills_source_node() : kind === "skill" ? m.skills_source_skill() : "";
@@ -464,33 +450,7 @@
 
 <div class="page">
   <div class="toolbar">
-    {#if renamingSet}
-      <input
-        class="input setsel"
-        bind:value={setDraft}
-        onblur={() => {
-          renamingSet = false;
-          if (activeSet && setDraft.trim() && setDraft !== activeSet.title) build.run(() => engine.renameSkillSet(activeSet.id, setDraft.trim()));
-        }}
-        onkeydown={(e) => {
-          if (e.key === "Enter") (e.target as HTMLInputElement).blur();
-          if (e.key === "Escape") renamingSet = false;
-        }}
-      />
-    {:else}
-      <select
-        class="select setsel"
-        value={activeSet?.id ?? 1}
-        onchange={(e) => build.run(() => engine.selectSkillSet(Number((e.target as HTMLSelectElement).value)))}
-        disabled={build.busy > 0}
-        title={m.skills_set_title()}
-      >
-        {#each skillSets as s}
-          <option value={s.id}>{stripPobText(s.title)}</option>
-        {/each}
-      </select>
-    {/if}
-    <MoreMenu label={m.set_menu()} items={setMenu} />
+    <SetPicker kind="skills" sets={skillSets} />
     <span class="vr"></span>
     <button class="btn sm" onclick={addGroup} title={osKeys(m.skills_new_group_title())}>{m.skills_new_group()}</button>
     <button class="btn sm ghost" disabled={!sel} onclick={copyGroup} title={m.skills_copy_group_title()}>{m.skills_copy_group()}</button>
@@ -777,7 +737,7 @@
                 <span class="label">{m.skills_minion_item_set()}</span>
                 <select class="select sm wide" value={selSkill.minionItemSet ?? selSkill.minionItemSets[0].id} disabled={selSkill.minionItemSets.length < 2} onchange={(e) => patchSkill({ minionItemSet: Number((e.target as HTMLSelectElement).value) })}>
                   {#each selSkill.minionItemSets as set}
-                    <option value={set.id}>{set.title}</option>
+                    <option value={set.id}>{setName(set.title)}</option>
                   {/each}
                 </select>
               </label>
@@ -991,11 +951,6 @@
     padding: 8px 12px;
     border-bottom: 1px solid var(--line-0);
     background: var(--bg-1);
-  }
-  .setsel {
-    width: 200px;
-    height: 24px;
-    font-size: var(--fs-xs);
   }
   .vr {
     width: 1px;

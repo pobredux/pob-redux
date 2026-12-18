@@ -17,6 +17,7 @@
   } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { stripPobText } from "$lib/pobtext";
+  import { setName } from "$lib/set-names";
   import { slotLabel, statLabel } from "$lib/pob-labels";
   import { compareLabel } from "$lib/engine-text";
   import PobText from "$lib/components/PobText.svelte";
@@ -302,17 +303,17 @@
         <span class="olabel">{m.compare_their_loadout()}</span>
         <select class="select sm" value={loadouts.theirs.specs.find((s) => s.active)?.index ?? 1} onchange={(e) => setLoadout({ spec: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
           {#each loadouts.theirs.specs as s (s.index)}
-            <option value={s.index}>{stripPobText(s.title)} ({s.nodes})</option>
+            <option value={s.index}>{setName(s.title)} ({s.nodes})</option>
           {/each}
         </select>
         <select class="select sm" value={loadouts.theirs.itemSets.find((s) => s.active)?.id ?? 0} onchange={(e) => setLoadout({ itemSet: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
           {#each loadouts.theirs.itemSets as s (s.id)}
-            <option value={s.id}>{stripPobText(s.title)}</option>
+            <option value={s.id}>{setName(s.title)}</option>
           {/each}
         </select>
         <select class="select sm" value={loadouts.theirs.skillSets.find((s) => s.active)?.id ?? 0} onchange={(e) => setLoadout({ skillSet: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
           {#each loadouts.theirs.skillSets as s (s.id)}
-            <option value={s.id}>{stripPobText(s.title)}</option>
+            <option value={s.id}>{setName(s.title)}</option>
           {/each}
         </select>
         <select class="select sm grow" value={loadouts.theirs.socketGroups.find((s) => s.active)?.index ?? 1} onchange={(e) => setLoadout({ socketGroup: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
@@ -352,7 +353,7 @@
         {#if tree}
           <div class="treegrid">
             <div class="tcard">
-              <div class="label">{stripPobText(tree.mine.title)}</div>
+              <div class="label">{setName(tree.mine.title)}</div>
               <div class="big num">{tree.mine.nodes}</div>
               <div class="dim small">{m.compare_passives_allocated({ className: gameLocale.className(tree.mine.className) })}</div>
               {#if tree.keystonesLost.length}
@@ -363,7 +364,7 @@
               {/if}
             </div>
             <div class="tcard">
-              <div class="label">{stripPobText(tree.theirs.title)}</div>
+              <div class="label">{setName(tree.theirs.title)}</div>
               <div class="big num">{tree.theirs.nodes}</div>
               <div class="dim small">{m.compare_passives_allocated({ className: gameLocale.className(tree.theirs.className) })}</div>
               {#if tree.keystonesGained.length}

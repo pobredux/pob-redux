@@ -37,7 +37,6 @@
   import MercenaryPanel from "$lib/components/MercenaryPanel.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import { isWickermanSlot, WICKERMAN_AREAS } from "$lib/equipment";
-  import { stripPobText } from "$lib/pobtext";
   import { itemTypeLabel, slotLabel } from "$lib/pob-labels";
   import ItemCustomizationControls from "$lib/components/ItemCustomizationControls.svelte";
   import ItemDetailHead from "$lib/components/ItemDetailHead.svelte";
@@ -50,7 +49,8 @@
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
   import { regexes } from "$lib/state/regex.svelte";
   import Icon from "$lib/components/Icon.svelte";
-  import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
+  import type { MenuItem } from "$lib/components/MoreMenu.svelte";
+  import SetPicker from "$lib/components/SetPicker.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
@@ -463,19 +463,6 @@
   let tipTimer = 0;
   const tipCache = new Map<string, Tooltip>();
 
-  const activeSet = $derived(itemSets.find((s) => s.active));
-  const setMenu = $derived<MenuItem[]>([
-    { label: m.set_new(), onclick: () => build.run(() => engine.createItemSet()) },
-    { label: m.set_copy(), onclick: () => build.run(() => engine.copyItemSet()) },
-    {
-      label: m.set_rename(),
-      onclick: () => {
-        const t = prompt(m.items_set_name_prompt(), activeSet?.title ?? "");
-        if (t && activeSet) build.run(() => engine.renameItemSet(activeSet.id, t));
-      },
-    },
-    { label: m.set_delete(), danger: true, disabled: itemSets.length <= 1, onclick: () => activeSet && build.run(() => engine.deleteItemSet(activeSet.id)) },
-  ]);
   const shownSlots = $derived((slotsResp?.slots ?? []).filter((s) => s.shown && !s.inactive));
   const gearSlots = $derived(shownSlots.filter((s) => s.nodeId == null && !isWickermanSlot(s)));
   const socketSlots = $derived(shownSlots.filter((s) => s.nodeId != null));
@@ -1019,12 +1006,7 @@
 
 <div class="page">
   <div class="toolbar">
-    <select class="select setsel" value={activeSet?.id ?? 1} onchange={(e) => build.run(() => engine.selectItemSet(Number((e.target as HTMLSelectElement).value)))} disabled={build.busy > 0} title={m.items_set_title()}>
-      {#each itemSets as s}
-        <option value={s.id}>{stripPobText(s.title)}</option>
-      {/each}
-    </select>
-    <MoreMenu label={m.set_menu()} items={setMenu} />
+    <SetPicker kind="items" sets={itemSets} />
     <span class="vr"></span>
     <div class="wset" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()}>
       {#each [1, 2, 3] as const as set (set)}
@@ -1445,12 +1427,6 @@
   }
   .select:disabled {
     opacity: var(--fade-off);
-  }
-  .setsel {
-    flex: none;
-    width: 190px;
-    height: 24px;
-    font-size: var(--fs-xs);
   }
   .vr {
     width: 1px;

@@ -25,6 +25,7 @@
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { formatNumber } from "$lib/i18n/format";
+  import { setName } from "$lib/set-names";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { tradeErrorText } from "$lib/engine-text";
@@ -832,7 +833,7 @@
         {#if itemSets.length > 1}
           <select class="select sm" value={itemSets.find((s) => s.active)?.id} onchange={(e) => selectSet(Number((e.target as HTMLSelectElement).value))} title={m.trader_item_set()} disabled={busy}>
             {#each itemSets as s (s.id)}
-              <option value={s.id}>{s.title}</option>
+              <option value={s.id}>{setName(s.title)}</option>
             {/each}
           </select>
         {/if}

@@ -912,6 +912,7 @@
   "sidebar_loadout_delete": "Donanım düzenini sil",
   "sidebar_loadout_delete_title": "Donanım düzenini sil (ağacı, eşya, yetenek ve koşul setleri de silinir)",
   "sidebar_loadout_manage": "Donanım düzenlerini yönet…",
+  "sidebar_loadout_other": "{name}, diğer setler",
   "loadouts_title": "Donanım düzenleri",
   "loadouts_no_items": "Eşya seti yok",
   "loadouts_no_skills": "Yetenek seti yok",
@@ -937,15 +938,50 @@
   "loadouts_also": "{names} ile ortak",
   "loadouts_undo": "Geri al",
   "loadouts_pick_for": "{name} için {kind}",
-  "loadouts_pick": "Seç",
-  "loadouts_loose": "Bir donanım düzeninde değil",
-  "loadouts_copy_group": "Bir seti kopyala",
   "loadouts_copy_of": "{name} kopyası",
   "loadouts_empty_set": "Boş set",
   "loadouts_empty_tree": "Boş ağaç",
-  "loadouts_make": "Donanım düzeni yap",
-  "loadouts_add_to": "Donanım düzenine ekle",
-  "loadouts_add_none": "Her donanım düzeninde bu türde bir set zaten var",
+  "loadouts_item_sets": "Eşya setleri",
+  "loadouts_skill_sets": "Yetenek setleri",
+  "loadouts_config_sets": "Koşul setleri",
+  "loadouts_new_items": "Yeni eşya seti",
+  "loadouts_new_skills": "Yeni yetenek seti",
+  "loadouts_new_config": "Yeni koşul seti",
+  "loadouts_used_by": "Kullanan",
+  "loadouts_unused": "Bir donanım düzeninde değil",
+  "loadouts_worn_by": "{name} giyiyor",
+  "loadouts_use_in": "Şurada kullan…",
+  "loadouts_gone_with": "{name} ile birlikte silinir",
+  "loadouts_set_used": "Bir donanım düzeni bu seti kullanıyor",
+  "loadouts_set_last": "En az bir set bırakın.",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} eşya"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} yuva grubu"
+      }
+    }
+  ],
   "loadouts_keep_one": "En az bir ağaç bırakın.",
   "loadouts_planner_note": "Sonraki .build dışa aktarımı bu değişiklikleri izler ve eski .build dosyalarını Geri Dönüşüm Kutusu’na taşır.",
   "loadouts_selected": [
@@ -1261,7 +1297,6 @@
   "common_rename": "Yeniden adlandır",
   "common_delete": "Sil",
   "config_set_title": "Koşul seti",
-  "config_set_default": "Varsayılan",
   "config_filter": "Seçenekleri filtrele…",
   "config_collapse_all": "Tümünü daralt",
   "config_expand_all": "Tümünü genişlet",
@@ -2201,6 +2236,8 @@
   "set_copy": "Seti kopyala",
   "set_rename": "Seti yeniden adlandır",
   "set_delete": "Seti sil",
+  "set_manage": "Setleri yönet…",
+  "set_use_in": "{name} için kullan",
   "tree_spec_menu": "Ağaç işlemleri",
   "tree_rename_title": "Ağacı yeniden adlandır",
   "tree_link_menu": "Ağaç bağlantısı",
@@ -2371,7 +2408,6 @@
   "common_reset_order": "Sıralamayı sıfırla",
   "common_no_matches": "Eşleşme yok",
   "items_set_title": "Eşya seti",
-  "items_set_name_prompt": "Eşya seti adı",
   "items_weapon_set": "Silah Seti",
   "items_craft": "Eşya üret…",
   "items_new_from_text": "Metinden yeni eşya",

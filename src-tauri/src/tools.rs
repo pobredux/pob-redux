@@ -800,14 +800,14 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ),
         // Item sets
         ro("list_item_sets", "The build's gear sets and which one is active.", none()),
-        rw("select_item_set", "Switch the active gear set.", obj(json!({ "id": prop("integer", "Item set id from list_item_sets") }), &["id"])).idempotent(),
+        rw("select_item_set", "Switch the active gear set. A set another loadout uses opens that loadout.", obj(json!({ "id": prop("integer", "Item set id from list_item_sets") }), &["id"])).idempotent(),
         rw("create_item_set", &format!("Create an empty gear set. {activates}"), obj(json!({ "title": title() }), &[])),
         rw("copy_item_set", &format!("Duplicate a gear set (default: the active one). {activates}"), obj(json!({ "id": prop("integer", "Item set id to copy"), "title": title() }), &[])),
         rw("rename_item_set", "Rename a gear set.", obj(json!({ "id": prop("integer", "Item set id"), "title": title() }), &["id", "title"])).no_output_schema().idempotent(),
         del("delete_item_set", "Delete a gear set. Fails if it is the only one.", obj(json!({ "id": prop("integer", "Item set id") }), &["id"])),
         // Skill sets
         ro("list_skill_sets", "The build's skill sets (alternate sets of socket groups) and which one is active.", none()),
-        rw("select_skill_set", "Switch the active skill set.", obj(json!({ "id": prop("integer", "Skill set id from list_skill_sets") }), &["id"])).idempotent(),
+        rw("select_skill_set", "Switch the active skill set. A set another loadout uses opens that loadout.", obj(json!({ "id": prop("integer", "Skill set id from list_skill_sets") }), &["id"])).idempotent(),
         rw("create_skill_set", &format!("Create an empty skill set. {activates}"), obj(json!({ "title": title() }), &[])),
         rw("copy_skill_set", &format!("Duplicate a skill set (default: the active one). {activates}"), obj(json!({ "id": prop("integer", "Skill set id to copy"), "title": title() }), &[])),
         rw("rename_skill_set", "Rename a skill set.", obj(json!({ "id": prop("integer", "Skill set id"), "title": title() }), &["id", "title"])).no_output_schema().idempotent(),
@@ -949,10 +949,10 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             "Duplicate a loadout's tree, gear set, skill set and config set under a new name. The copy becomes active.",
             obj(json!({ "source": prop("string", "Loadout name from get_loadouts"), "name": prop("string", "Name of the copy") }), &["source", "name"]),
         ),
-        rw("rename_loadout", "Rename a loadout and the sets it is made of.", obj(json!({ "name": prop("string", "Loadout name from get_loadouts"), "new_name": prop("string", "New name") }), &["name", "new_name"])).no_output_schema(),
+        rw("rename_loadout", "Rename a loadout, and its own sets of the same name.", obj(json!({ "name": prop("string", "Loadout name from get_loadouts"), "new_name": prop("string", "New name") }), &["name", "new_name"])).no_output_schema(),
         del(
             "delete_loadout",
-            "Delete a loadout's tree and the gear, skill and config sets it is made of. The next loadout becomes active. Fails if it is the only one.",
+            "Delete a loadout's tree and the gear, skill and config sets no other loadout uses. Another loadout becomes active. Fails if it is the only one.",
             obj(json!({ "name": prop("string", "Loadout name from get_loadouts") }), &["name"]),
         ),
     ]

@@ -27,7 +27,8 @@
   import KeywordPopup from "$lib/components/KeywordPopup.svelte";
   import { loadKeywords, type TreeKeywords } from "$lib/tree/keywords";
   import { gameLocale } from "$lib/state/game-locale.svelte";
-  import { stripPobText } from "$lib/pobtext";
+  import { setName, setNames } from "$lib/set-names";
+  import { loadouts } from "$lib/state/loadouts.svelte";
   import { treeBlockedText } from "$lib/engine-text";
   import TimelessSearch from "$lib/components/TimelessSearch.svelte";
   import TreeSpeedReport from "$lib/components/TreeSpeedReport.svelte";
@@ -542,11 +543,12 @@
     {
       label: m.tree_rename_title(),
       onclick: () => {
-        renameDraft = activeSpec?.title ?? "";
+        renameDraft = setName(activeSpec?.title);
         renaming = true;
       },
     },
     { label: m.tree_delete_title(), danger: true, disabled: build.specs.length <= 1, onclick: () => activeSpec && build.deleteSpec(activeSpec.index) },
+    { label: m.sidebar_loadout_manage(), separator: true, onclick: () => (loadouts.dialog = "trees") },
   ]);
   const linkMenu = $derived<MenuItem[]>([
     {
@@ -2354,7 +2356,8 @@
     if (r) urlPanel = null;
   }
 
-  const specOptions = $derived(build.specs.map((s) => ({ value: String(s.index), label: `${stripPobText(s.title)} (${s.allocatedNodeCount})` })));
+  const specNames = $derived(setNames(build.specs.map((s) => s.title)));
+  const specOptions = $derived(build.specs.map((s, i) => ({ value: String(s.index), label: `${specNames[i]} (${s.allocatedNodeCount})` })));
   async function onSpecChange(index: number) {
     const before = currentClass;
     await build.selectSpec(index);
@@ -2376,7 +2379,7 @@
   }
   async function commitRename() {
     renaming = false;
-    if (activeSpec && renameDraft.trim() && renameDraft !== activeSpec.title) await build.renameSpec(activeSpec.index, renameDraft.trim());
+    if (activeSpec && renameDraft.trim() && renameDraft.trim() !== setName(activeSpec.title)) await build.renameSpec(activeSpec.index, renameDraft.trim());
   }
 
   $effect(() => {
@@ -2684,7 +2687,7 @@
       >
         <option value={0}>{m.tree_compare_off()}</option>
         {#each build.specs.filter((s) => !s.active) as s}
-          <option value={s.index}>{m.tree_compare_vs({ title: stripPobText(s.title) })}</option>
+          <option value={s.index}>{m.tree_compare_vs({ title: setName(s.title) })}</option>
         {/each}
       </select>
     </div>
@@ -2822,9 +2825,9 @@
   
   
     {#if pinnedSpec && activeSpec}
-      <div class="spec-pin" class:low={wsMode > 0} role="region" aria-label={m.tree_switch_pinned({ name: stripPobText(pinnedSpec.title) })}>
+      <div class="spec-pin" class:low={wsMode > 0} role="region" aria-label={m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}>
         <div class="spec-pin-head">
-          <span>{m.tree_switch_pinned({ name: stripPobText(pinnedSpec.title) })}</span>
+          <span>{m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}</span>
           <button class="btn sm ghost icon" onclick={() => (pinnedBase = null)} title={m.common_close()} aria-label={m.common_close()}><Icon name="x" size={12} /></button>
         </div>
         <SpecSwitch spec={activeSpec} base={pinnedSpec.index} />

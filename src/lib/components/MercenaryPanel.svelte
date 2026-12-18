@@ -3,7 +3,7 @@
   import { build } from "$lib/state/build.svelte";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { slotLabel } from "$lib/pob-labels";
-  import { stripPobText } from "$lib/pobtext";
+  import { setName } from "$lib/set-names";
   import { m } from "$lib/paraglide/messages";
   import EquipmentGrid from "./EquipmentGrid.svelte";
   import SearchSelect from "./SearchSelect.svelte";
@@ -104,7 +104,7 @@
       onchange={(e) => act(() => engine.setMercenary({ itemSetId: Number(e.currentTarget.value) }))}
     >
       {#each itemSets as s}
-        <option value={s.id}>{stripPobText(s.title)}</option>
+        <option value={s.id}>{setName(s.title)}</option>
       {/each}
     </select>
   </div>

@@ -3,7 +3,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { m } from "$lib/paraglide/messages";
   import { configData as data } from "./data.svelte";
-  import ConfigSets from "./ConfigSets.svelte";
+  import SetPicker from "$lib/components/SetPicker.svelte";
   import ConfigOptions from "./ConfigOptions.svelte";
   import ConfigCustomMods from "./ConfigCustomMods.svelte";
 
@@ -16,7 +16,7 @@
 
 {#if id === "controls"}
   <div class="sets">
-    <ConfigSets />
+    <SetPicker kind="config" sets={data.sets} />
   </div>
 {:else}
   <div class="sec scroll-hint" {@attach scrollHint}>

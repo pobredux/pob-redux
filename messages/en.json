@@ -919,6 +919,7 @@
   "sidebar_loadout_delete": "Delete loadout",
   "sidebar_loadout_delete_title": "Delete loadout (removes its tree, item, skill and config sets)",
   "sidebar_loadout_manage": "Manage loadouts…",
+  "sidebar_loadout_other": "{name}, other sets",
   "loadouts_title": "Loadouts",
   "loadouts_no_items": "No item set",
   "loadouts_no_skills": "No skill set",
@@ -945,15 +946,52 @@
   "loadouts_also": "Shared with {names}",
   "loadouts_undo": "Undo",
   "loadouts_pick_for": "{kind} for {name}",
-  "loadouts_pick": "Pick",
-  "loadouts_loose": "Not in a loadout",
-  "loadouts_copy_group": "Copy a set",
   "loadouts_copy_of": "Copy of {name}",
   "loadouts_empty_set": "Empty set",
   "loadouts_empty_tree": "Empty tree",
-  "loadouts_make": "Make loadout",
-  "loadouts_add_to": "Add to loadout",
-  "loadouts_add_none": "Every loadout already has a set of this kind",
+  "loadouts_item_sets": "Item sets",
+  "loadouts_skill_sets": "Skill sets",
+  "loadouts_config_sets": "Config sets",
+  "loadouts_new_items": "New item set",
+  "loadouts_new_skills": "New skill set",
+  "loadouts_new_config": "New config set",
+  "loadouts_used_by": "Used by",
+  "loadouts_unused": "Not in a loadout",
+  "loadouts_worn_by": "Worn by {name}",
+  "loadouts_use_in": "Use in…",
+  "loadouts_gone_with": "Deleted with {name}",
+  "loadouts_set_used": "A loadout uses this set",
+  "loadouts_set_last": "Keep at least one set.",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} item",
+        "countPlural=*": "{count} items"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} skill group",
+        "countPlural=*": "{count} skill groups"
+      }
+    }
+  ],
   "loadouts_keep_one": "Keep at least one tree.",
   "loadouts_planner_note": "The next .build export follows these changes and moves the old .build files to the Recycle Bin.",
   "loadouts_selected": [
@@ -1286,7 +1324,6 @@
   "common_delete": "Delete",
 
   "config_set_title": "Config set",
-  "config_set_default": "Default",
   "config_filter": "Filter options…",
   "config_collapse_all": "Collapse all",
   "config_expand_all": "Expand all",
@@ -2175,6 +2212,8 @@
   "set_copy": "Copy set",
   "set_rename": "Rename set",
   "set_delete": "Delete set",
+  "set_manage": "Manage sets…",
+  "set_use_in": "Use in {name}",
   "tree_spec_menu": "Tree actions",
   "tree_rename_title": "Rename tree",
   "tree_link_menu": "Tree link",
@@ -2339,7 +2378,6 @@
   "common_no_matches": "No matches",
 
   "items_set_title": "Item set",
-  "items_set_name_prompt": "Item set name",
   "items_weapon_set": "Weapon set",
   "items_craft": "Craft item…",
   "items_new_from_text": "New item from text",

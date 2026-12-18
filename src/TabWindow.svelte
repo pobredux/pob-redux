@@ -10,6 +10,7 @@
   import Sidebar from "$lib/components/Sidebar.svelte";
   import ConfirmModal from "$lib/components/ConfirmModal.svelte";
   import RegexDialogHost from "$lib/components/RegexDialogHost.svelte";
+  import LoadoutDialogHost from "$lib/components/LoadoutDialogHost.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import LogoMark from "$lib/components/LogoMark.svelte";
   import Tooltip from "$lib/components/Tooltip.svelte";
@@ -205,6 +206,7 @@
   <div class="toast-stack" style:--toast-bottom="0px"><ErrorToast /></div>
   <ConfirmModal />
   <RegexDialogHost />
+  <LoadoutDialogHost />
   <Tooltip />
   <ItemDragGhost />
 </div>

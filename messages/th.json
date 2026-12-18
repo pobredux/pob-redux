@@ -603,6 +603,7 @@
   "sidebar_loadout_delete": "ลบชุดอุปกรณ์",
   "sidebar_loadout_delete_title": "ลบชุดอุปกรณ์ (จะลบผังพาสซีฟ ชุดไอเทม ชุดสกิล และชุดการตั้งค่าของมันไปด้วย)",
   "sidebar_loadout_manage": "จัดการชุดอุปกรณ์…",
+  "sidebar_loadout_other": "{name}, ชุดอื่น",
   "loadouts_title": "ชุดอุปกรณ์",
   "loadouts_no_items": "ไม่มีชุดไอเทม",
   "loadouts_no_skills": "ไม่มีชุดสกิล",
@@ -628,15 +629,50 @@
   "loadouts_also": "ใช้ร่วมกับ {names}",
   "loadouts_undo": "เลิกทำ",
   "loadouts_pick_for": "{kind} ของ {name}",
-  "loadouts_pick": "เลือก",
-  "loadouts_loose": "ไม่อยู่ในชุดอุปกรณ์ใด",
-  "loadouts_copy_group": "คัดลอกชุด",
   "loadouts_copy_of": "สำเนาของ {name}",
   "loadouts_empty_set": "ชุดว่าง",
   "loadouts_empty_tree": "ผังว่าง",
-  "loadouts_make": "ทำเป็นชุดอุปกรณ์",
-  "loadouts_add_to": "เพิ่มในชุดอุปกรณ์",
-  "loadouts_add_none": "ชุดอุปกรณ์ทุกชุดมีชุดประเภทนี้แล้ว",
+  "loadouts_item_sets": "ชุดไอเทม",
+  "loadouts_skill_sets": "ชุดสกิล",
+  "loadouts_config_sets": "ชุดการตั้งค่า",
+  "loadouts_new_items": "ชุดไอเทมใหม่",
+  "loadouts_new_skills": "ชุดสกิลใหม่",
+  "loadouts_new_config": "ชุดการตั้งค่าใหม่",
+  "loadouts_used_by": "ใช้โดย",
+  "loadouts_unused": "ไม่อยู่ในชุดอุปกรณ์ใด",
+  "loadouts_worn_by": "{name} สวมอยู่",
+  "loadouts_use_in": "ใช้ใน…",
+  "loadouts_gone_with": "ลบพร้อมกับ {name}",
+  "loadouts_set_used": "มีชุดอุปกรณ์ใช้ชุดนี้อยู่",
+  "loadouts_set_last": "เหลือไว้อย่างน้อยหนึ่งชุด",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} ไอเทม"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=*": "{count} กลุ่มช่องใส่หิน"
+      }
+    }
+  ],
   "loadouts_keep_one": "เก็บผังไว้อย่างน้อยหนึ่งผัง",
   "loadouts_planner_note": "การส่งออก .build ครั้งถัดไปจะทำตามการเปลี่ยนแปลงนี้ และย้ายไฟล์ .build เก่าไปที่ถังรีไซเคิล",
   "loadouts_selected": [
@@ -950,7 +986,6 @@
   "common_delete": "ลบ",
 
   "config_set_title": "ชุดการตั้งค่า",
-  "config_set_default": "ค่าเริ่มต้น",
   "config_filter": "กรองตัวเลือก…",
   "config_collapse_all": "ยุบทั้งหมด",
   "config_expand_all": "ขยายทั้งหมด",
@@ -1759,6 +1794,8 @@
   "set_copy": "คัดลอกชุด",
   "set_rename": "เปลี่ยนชื่อชุด",
   "set_delete": "ลบชุด",
+  "set_manage": "จัดการชุด…",
+  "set_use_in": "ใช้ใน {name}",
   "tree_spec_menu": "การดำเนินการของผังพาสซีฟ",
   "tree_rename_title": "เปลี่ยนชื่อผังพาสซีฟ",
   "tree_link_menu": "ลิงก์ผังพาสซีฟ",
@@ -1893,7 +1930,6 @@
   "common_no_matches": "ไม่พบรายการที่ตรงกัน",
 
   "items_set_title": "ชุดไอเทม",
-  "items_set_name_prompt": "ชื่อชุดไอเทม",
   "items_weapon_set": "ชุดอาวุธ",
   "items_craft": "สร้างไอเทม…",
   "items_new_from_text": "สร้างไอเทมจากข้อความ",

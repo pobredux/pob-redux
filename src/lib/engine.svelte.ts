@@ -2148,6 +2148,8 @@ export interface ConfigState {
 export interface LoadoutState {
   loadouts: string[];
   active: string | null;
+  /** The open tree's plain name. */
+  tree: string;
 }
 
 export type LoadoutKind = "items" | "skills" | "config";
@@ -2161,8 +2163,6 @@ export interface LoadoutTree {
   ascendancy: string | null;
   points: number;
   active: boolean;
-  /** PoB lists it as a loadout, or it has a set of its own. */
-  loadout: boolean;
   items: number | null;
   skills: number | null;
   config: number | null;
@@ -2171,9 +2171,13 @@ export interface LoadoutTree {
 export interface LoadoutSet {
   id: number;
   title: string;
-  /** The kind's only set, which every tree uses. */
-  all: boolean;
+  name: string;
+  /** Equipped slots or skill groups; 0 for a config set. */
+  size: number;
   users: number;
+  active: boolean;
+  /** The skill whose minion wears this item set. */
+  wornBy: string | null;
 }
 
 export interface LoadoutTable {
@@ -2183,11 +2187,16 @@ export interface LoadoutTable {
   config: LoadoutSet[];
 }
 
+/** A set by id, or by the `key` of an `add` earlier in the same list. */
+export type LoadoutSetRef = number | string;
+
 export type LoadoutOp =
-  | { op: "rename"; tree: number; name: string }
-  | { op: "copy"; tree: number; name: string }
-  | { op: "new"; name: string }
-  | { op: "pick"; tree: number; kind: LoadoutKind; set?: number; from?: number }
+  | { op: "rename"; tree: number; name: string; only?: boolean }
+  | ({ op: "copy"; tree: number; name: string; sets?: "own"; open?: boolean } & Partial<Record<LoadoutKind, { set: LoadoutSetRef }>>)
+  | ({ op: "new"; name: string } & Partial<Record<LoadoutKind, { set: LoadoutSetRef }>>)
+  | { op: "link"; tree: number; kind: LoadoutKind; set: LoadoutSetRef }
+  | { op: "add"; kind: LoadoutKind; key: string; name: string; from?: LoadoutSetRef }
+  | { op: "renameSet"; kind: LoadoutKind; set: number; name: string }
   | { op: "delete"; tree: number }
   | { op: "drop"; kind: "tree"; tree: number }
   | { op: "drop"; kind: LoadoutKind; set: number };
@@ -2827,9 +2836,6 @@ export const engine = {
   getLoadouts: () => call<LoadoutState>("get_loadouts"),
   selectLoadout: (name: string) => call<LoadoutState>("select_loadout", { name }),
   newLoadout: (name: string) => call<LoadoutState>("new_loadout", { name }),
-  copyLoadout: (source: string, name: string) => call<LoadoutState>("copy_loadout", { source, name }),
-  renameLoadout: (name: string, newName: string) => call<LoadoutState>("rename_loadout", { name, newName }),
-  deleteLoadout: (name: string) => call<LoadoutState>("delete_loadout", { name }),
   loadoutTable: () => call<LoadoutTable>("loadout_table"),
   manageLoadouts: (ops: LoadoutOp[]) => call<LoadoutApply>("manage_loadouts", { ops }),
   catalystInfo: (itemId: number) => call<{ usable: boolean; names: string[]; catalyst: number; quality: number }>("catalyst_info", { itemId }),

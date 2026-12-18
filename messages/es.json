@@ -603,6 +603,7 @@
   "sidebar_loadout_delete": "Eliminar equipamiento",
   "sidebar_loadout_delete_title": "Eliminar el equipamiento (quita su árbol y sus conjuntos de objetos, habilidades y configuración)",
   "sidebar_loadout_manage": "Gestionar equipamientos…",
+  "sidebar_loadout_other": "{name}, otros conjuntos",
   "loadouts_title": "Equipamientos",
   "loadouts_no_items": "Sin conjunto de objetos",
   "loadouts_no_skills": "Sin conjunto de habilidades",
@@ -629,15 +630,52 @@
   "loadouts_also": "Compartido con {names}",
   "loadouts_undo": "Deshacer",
   "loadouts_pick_for": "{kind} para {name}",
-  "loadouts_pick": "Elegir",
-  "loadouts_loose": "Fuera de un equipamiento",
-  "loadouts_copy_group": "Copiar un conjunto",
   "loadouts_copy_of": "Copia de {name}",
   "loadouts_empty_set": "Conjunto vacío",
   "loadouts_empty_tree": "Árbol vacío",
-  "loadouts_make": "Crear equipamiento",
-  "loadouts_add_to": "Añadir a un equipamiento",
-  "loadouts_add_none": "Todos los equipamientos ya tienen un conjunto de este tipo",
+  "loadouts_item_sets": "Conjuntos de objetos",
+  "loadouts_skill_sets": "Conjuntos de habilidades",
+  "loadouts_config_sets": "Conjuntos de configuración",
+  "loadouts_new_items": "Nuevo conjunto de objetos",
+  "loadouts_new_skills": "Nuevo conjunto de habilidades",
+  "loadouts_new_config": "Nuevo conjunto de configuración",
+  "loadouts_used_by": "Usado por",
+  "loadouts_unused": "Fuera de un equipamiento",
+  "loadouts_worn_by": "Equipado por {name}",
+  "loadouts_use_in": "Usar en…",
+  "loadouts_gone_with": "Se elimina con {name}",
+  "loadouts_set_used": "Un equipamiento usa este conjunto",
+  "loadouts_set_last": "Conserva al menos un conjunto.",
+  "loadouts_item_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} objeto",
+        "countPlural=*": "{count} objetos"
+      }
+    }
+  ],
+  "loadouts_group_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "{count} grupo de engarces",
+        "countPlural=*": "{count} grupos de engarces"
+      }
+    }
+  ],
   "loadouts_keep_one": "Conserva al menos un árbol.",
   "loadouts_planner_note": "La próxima exportación .build sigue estos cambios y mueve los archivos .build antiguos a la papelera de reciclaje.",
   "loadouts_selected": [
@@ -953,7 +991,6 @@
   "common_delete": "Eliminar",
 
   "config_set_title": "Conjunto de configuración",
-  "config_set_default": "Por defecto",
   "config_filter": "Filtrar opciones…",
   "config_collapse_all": "Contraer todo",
   "config_expand_all": "Expandir todo",
@@ -1780,6 +1817,8 @@
   "set_copy": "Copiar conjunto",
   "set_rename": "Renombrar conjunto",
   "set_delete": "Eliminar conjunto",
+  "set_manage": "Gestionar conjuntos…",
+  "set_use_in": "Usar en {name}",
   "tree_spec_menu": "Acciones del árbol",
   "tree_rename_title": "Renombrar árbol",
   "tree_link_menu": "Enlace del árbol",
@@ -1914,7 +1953,6 @@
   "common_no_matches": "Sin coincidencias",
 
   "items_set_title": "Conjunto de objetos",
-  "items_set_name_prompt": "Nombre del conjunto de objetos",
   "items_weapon_set": "Set de armas",
   "items_craft": "Crear objeto…",
   "items_new_from_text": "Nuevo objeto desde texto",
