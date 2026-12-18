@@ -4,6 +4,7 @@ mod manifest;
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
+use std::sync::{LazyLock, OnceLock};
 
 use pobredux_plugin_api::{Dir, Game, Host, Plugin, ToolError, ToolOutput, ToolSpec, Topic};
 use serde::{Deserialize, Serialize};
@@ -441,6 +442,65 @@ pub fn apply(source: &str, settings: &Settings) -> String {
     out
 }
 
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Condition {
+    pub key: String,
+    pub op: String,
+    pub values: Vec<String>,
+}
+
+struct Checks {
+    conditions: Vec<Condition>,
+    bases: Option<Condition>,
+    classes: Option<Condition>,
+    rule: Option<String>,
+    continues: bool,
+}
+
+static TOKEN: LazyLock<regex::Regex> = LazyLock::new(|| regex::Regex::new(r#""([^"]*)"|(\S+)"#).unwrap());
+
+fn checks(lines: &[&str]) -> Checks {
+    let mut conditions: Vec<Condition> = Vec::new();
+    let mut continues = false;
+    for line in lines.iter().skip(1) {
+        let mut tokens = TOKEN
+            .captures_iter(line.split('#').next().unwrap_or(""))
+            .map(|found| found.get(1).or(found.get(2)).map_or("", |text| text.as_str()).to_string());
+        let Some(key) = tokens.next() else { continue };
+        if key == "Continue" {
+            continues = true;
+        }
+        if key == "Continue" || ["Set", "Play", "Custom", "Disable", "Enable", "Minimap"].iter().any(|action| key.starts_with(action)) {
+            continue;
+        }
+        let mut values: Vec<String> = tokens.collect();
+        let op = match values.first().map(String::as_str) {
+            Some("==" | "=" | "!=" | "!" | "<=" | ">=" | "<" | ">") => values.remove(0),
+            _ => String::new(),
+        };
+        conditions.push(Condition { key, op, values });
+    }
+    let bases = conditions.iter().position(|c| c.key == "BaseType").map(|at| conditions.remove(at));
+    let classes = conditions.iter().find(|c| c.key == "Class").cloned();
+    if bases.is_some() {
+        conditions.retain(|c| c.key != "Class");
+    }
+    let rule = lines.first().and_then(|line| line.split_once("# PoB Redux: ")).map(|(_, name)| name.trim().to_string());
+    Checks { conditions, bases, classes, rule, continues }
+}
+
+fn lists(condition: &Condition, name: &str) -> bool {
+    let name = name.to_lowercase();
+    condition.values.iter().any(|value| {
+        let value = value.to_lowercase();
+        match condition.op.as_str() {
+            "==" | "=" => value == name,
+            "!=" | "!" => false,
+            _ => name.contains(&value),
+        }
+    })
+}
+
 fn read_look(lines: &[&str]) -> Look {
     let mut look = Look::default();
     for line in lines {
@@ -530,10 +590,16 @@ fn section_id(group: &str) -> &'static str {
         "flasks"
     } else if group == "gold" {
         "gold"
-    } else if group == "leveling" || group.starts_with("leveling->") {
+    } else if group == "leveling" || group.starts_with("leveling->") || group.starts_with("decorators->leveling") {
         "campaign"
+    } else if group == "hidelayer" || group.starts_with("hidelayer->") {
+        "hiding"
+    } else if ["rr", "ut", "exotic", "exoticbases", "exoticmods", "chancing", "endgame", "decorators", "rare"]
+        .iter().any(|family| group == *family || group.starts_with(&format!("{family}->")))
+    {
+        "endgame"
     } else {
-        "other"
+        "league"
     }
 }
 
@@ -547,6 +613,7 @@ pub struct Tier {
     pub look: Look,
     pub item_count: usize,
     pub base_types: Vec<String>,
+    pub conditions: Vec<Condition>,
 }
 
 pub fn groups(source: &str) -> Vec<Tier> {
@@ -566,6 +633,7 @@ pub fn groups(source: &str) -> Vec<Tier> {
             look: read_look(&lines[block.start..block.end]),
             item_count: 0,
             base_types: Vec::new(),
+            conditions: checks(&lines[block.start..block.end]).conditions,
         });
         for line in &lines[block.start..block.end] {
             if directive(line) == "BaseType" {
@@ -582,6 +650,261 @@ pub fn groups(source: &str) -> Vec<Tier> {
         tier.item_count = tier.base_types.len();
     }
     tiers.into_values().collect()
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Base {
+    pub class: String,
+    pub armour: bool,
+    pub evasion: bool,
+    pub energy_shield: bool,
+}
+
+pub type Bases = BTreeMap<String, Base>;
+
+const ITEM_CLASSES: &[(&str, &str)] = &[
+    ("Amulet", "Amulets"), ("Belt", "Belts"), ("Body Armour", "Body Armours"), ("Boots", "Boots"), ("Gloves", "Gloves"), ("Helmet", "Helmets"),
+    ("Bow", "Bows"), ("Charm", "Charms"), ("Crossbow", "Crossbows"), ("Dagger", "Daggers"), ("Fishing Rod", "Fishing Rods"),
+    ("Flask: Life", "Life Flasks"), ("Flask: Mana", "Mana Flasks"), ("Focus", "Foci"), ("Jewel", "Jewels"), ("One Hand Mace", "One Hand Maces"),
+    ("One Hand Sword", "One Hand Swords"), ("Prospero's Coin", "Coin"), ("Quiver", "Quivers"), ("Ring", "Rings"), ("Sceptre", "Sceptres"),
+    ("Shield: Armour", "Tower Shields"), ("Shield: Armour/Energy Shield", "Crest Shields"), ("Shield: Armour/Evasion", "Targes"),
+    ("Shield: Evasion", "Bucklers"), ("Spear", "Spears"), ("Staff", "Staves"), ("Staff: Warstaff", "Quarterstaves"), ("Talisman", "Talismans"),
+    ("Trap", "Traps"), ("Two Hand Mace", "Two Hand Maces"), ("Two Hand Sword", "Two Hand Swords"), ("Wand", "Wands"),
+];
+
+pub fn read_bases(list: &Value) -> Bases {
+    let mut out = Bases::new();
+    for (kind, items) in list["bases"].as_object().into_iter().flatten() {
+        let (family, defences) = kind.split_once(": ").unwrap_or((kind, ""));
+        let class = |name: &str| ITEM_CLASSES.iter().find(|(kind, _)| *kind == name).map(|(_, class)| class.to_string());
+        let Some(class) = class(kind).or_else(|| class(family)) else { continue };
+        let has = |name: &str| defences.split('/').any(|part| part == name);
+        for name in items.as_array().into_iter().flatten().filter_map(|item| item["name"].as_str()) {
+            out.insert(name.to_string(), Base { class: class.clone(), armour: has("Armour"), evasion: has("Evasion"), energy_shield: has("Energy Shield") });
+        }
+    }
+    out
+}
+
+fn item_bases(host: &dyn Host) -> &'static Bases {
+    static CACHE: OnceLock<Bases> = OnceLock::new();
+    static EMPTY: Bases = Bases::new();
+    if let Some(bases) = CACHE.get() {
+        return bases;
+    }
+    match host.engine("craft_bases", json!({})).map(|list| read_bases(&list)) {
+        Ok(bases) if !bases.is_empty() => CACHE.get_or_init(|| bases),
+        _ => &EMPTY,
+    }
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Step {
+    pub rule: Option<String>,
+    pub r#type: String,
+    pub tier: String,
+    pub shown: bool,
+    pub normal: bool,
+    pub conditions: Vec<Condition>,
+}
+
+#[derive(Debug, PartialEq, Serialize)]
+pub struct Found {
+    pub name: String,
+    pub class: String,
+    pub is_class: bool,
+    /// The class has items with tiers of their own, so this is what happens to the others.
+    pub is_rest: bool,
+    pub by_rarity: bool,
+    pub by_area: bool,
+    pub steps: Vec<Step>,
+}
+
+pub struct Loot<'a> {
+    pub rarity: &'a str,
+    pub maps: bool,
+}
+
+const RARITIES: &[&str] = &["Normal", "Magic", "Rare", "Unique"];
+
+enum Fits {
+    Yes,
+    No,
+    Special,
+}
+
+fn compare(op: &str, left: i64, right: i64) -> bool {
+    match op {
+        ">=" => left >= right,
+        "<=" => left <= right,
+        ">" => left > right,
+        "<" => left < right,
+        "!=" | "!" => left != right,
+        _ => left == right,
+    }
+}
+
+fn fits(condition: &Condition, drop: &Loot, base: Option<&Base>) -> Fits {
+    let yes = |met: bool| if met { Fits::Yes } else { Fits::No };
+    let usual = |met: bool| if met { Fits::Yes } else { Fits::Special };
+    let Condition { key, op, values } = condition;
+    let number = values.last().and_then(|value| value.parse::<i64>().ok());
+    let rank = |name: &str| RARITIES.iter().position(|rarity| *rarity == name).map_or(-1, |at| at as i64);
+    match (key.as_str(), number, base) {
+        ("Rarity", ..) => yes(values.iter().any(|value| compare(op, rank(drop.rarity), rank(value)))),
+        ("AlwaysShow", ..) => yes(values.iter().any(|value| value == "False")),
+        ("Corrupted" | "Mirrored" | "Identified" | "TwiceCorrupted" | "AnyEnchantment" | "HasVaalUniqueMod" | "IsVaalUnique", ..) => {
+            usual(values.iter().any(|value| value == "False"))
+        }
+        ("Quality" | "Sockets", Some(number), _) => usual(compare(op, 0, number)),
+        ("StackSize" | "UnidentifiedItemTier", Some(number), _) => usual(compare(op, 1, number)),
+        ("BaseArmour", Some(number), Some(base)) => yes(compare(op, base.armour.into(), number)),
+        ("BaseEvasion", Some(number), Some(base)) => yes(compare(op, base.evasion.into(), number)),
+        ("BaseEnergyShield", Some(number), Some(base)) => yes(compare(op, base.energy_shield.into(), number)),
+        _ => Fits::Special,
+    }
+}
+
+struct Wanted<'a> {
+    name: &'a str,
+    is_class: bool,
+    is_rest: bool,
+    class: &'a str,
+    base: Option<&'a Base>,
+    gear: bool,
+}
+
+fn trace(lines: &[&str], blocks: &[(Block, Checks)], item: &Wanted, drop: &Loot) -> Option<Found> {
+    let (first, last) = if drop.maps { (65, 100) } else { (1, 64) };
+    let mut left: BTreeSet<i64> = (first..=last).collect();
+    let mut out: Vec<Step> = Vec::new();
+    let mut special: Vec<(BTreeSet<i64>, Vec<Condition>)> = Vec::new();
+    let (mut by_rarity, mut by_area) = (false, false);
+    let mut own = !item.is_class;
+    for (block, checks) in blocks {
+        let by_class = checks.classes.as_ref().is_none_or(|classes| if item.class.is_empty() { checks.bases.is_some() } else { lists(classes, item.class) });
+        let by_base = checks.bases.as_ref().is_none_or(|bases| !item.is_class && lists(bases, item.name));
+        let broad = checks.bases.is_none() && checks.classes.is_none() && !checks.conditions.is_empty();
+        if checks.continues || !by_class || !by_base || (broad && !item.gear) {
+            continue;
+        }
+        let is_level = |c: &&Condition| c.key == "ItemLevel" || c.key == "AreaLevel";
+        by_rarity |= checks.conditions.iter().any(|c| c.key == "Rarity");
+        by_area |= checks.conditions.iter().any(|c| is_level(&c));
+        let levels: Vec<(&Condition, i64)> = checks.conditions.iter().filter(is_level)
+            .filter_map(|c| Some((c, c.values.last()?.parse().ok()?)))
+            .collect();
+        let open: BTreeSet<i64> = (first..=last).filter(|level| levels.iter().all(|(c, n)| compare(&c.op, *level, *n))).collect();
+        let caught: BTreeSet<i64> = open.intersection(&left).copied().collect();
+        let mut unusual = Vec::new();
+        let mut possible = !caught.is_empty();
+        for condition in checks.conditions.iter().filter(|c| !is_level(c) && c.key != "Class") {
+            match fits(condition, drop, item.base) {
+                Fits::Yes => {}
+                Fits::No => possible = false,
+                Fits::Special => unusual.push(condition.clone()),
+            }
+        }
+        let covered = !unusual.is_empty()
+            && special.iter().any(|(levels, earlier)| open.is_subset(levels) && earlier.iter().all(|c| unusual.contains(c)));
+        if !possible || covered {
+            continue;
+        }
+        let normal = unusual.is_empty();
+        own |= normal && checks.classes.is_some();
+        let shown_levels = if normal { &caught } else { &open };
+        let mut conditions = unusual.clone();
+        let key = if levels.iter().any(|(c, _)| c.key == "ItemLevel") { "ItemLevel" } else { "AreaLevel" };
+        for (op, level, edge) in [(">=", shown_levels.first(), first), ("<=", shown_levels.last(), last)] {
+            if let Some(level) = level.filter(|level| **level != edge) {
+                conditions.push(Condition { key: key.into(), op: op.into(), values: vec![level.to_string()] });
+            }
+        }
+        out.push(Step {
+            rule: checks.rule.clone(),
+            r#type: block.group.clone(),
+            tier: block.tier.clone(),
+            shown: action(lines[block.start]) != Some("Hide"),
+            normal,
+            conditions,
+        });
+        if normal {
+            left.retain(|level| !caught.contains(level));
+            if left.is_empty() {
+                break;
+            }
+        } else {
+            special.push((open, unusual));
+        }
+    }
+    own.then(|| Found {
+        name: item.name.into(),
+        class: item.class.into(),
+        is_class: item.is_class,
+        is_rest: item.is_rest,
+        by_rarity,
+        by_area,
+        steps: out,
+    })
+}
+
+pub fn find(source: &str, query: &str, bases: &Bases, drop: &Loot, limit: usize) -> Vec<Found> {
+    let query = query.trim().to_lowercase();
+    if query.chars().count() < 2 {
+        return Vec::new();
+    }
+    let lines: Vec<&str> = source.split_inclusive('\n').collect();
+    let blocks: Vec<(Block, Checks)> = blocks(&lines)
+        .into_iter()
+        .map(|block| {
+            let checks = checks(&lines[block.start..block.end]);
+            (block, checks)
+        })
+        .filter(|(block, checks)| checks.rule.is_some() || !block.group.is_empty())
+        .collect();
+    let mut class_of: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut names: BTreeSet<&str> = BTreeSet::new();
+    let mut classes: BTreeSet<&str> = BTreeSet::new();
+    let mut gear: BTreeSet<&str> = BTreeSet::new();
+    let mut named: BTreeSet<&str> = BTreeSet::new();
+    for (_, checks) in blocks.iter().filter(|(_, checks)| checks.rule.is_none()) {
+        let own = checks.classes.as_ref().filter(|c| c.op == "==").map_or(&[][..], |c| &c.values);
+        classes.extend(own.iter().map(String::as_str));
+        if checks.conditions.iter().any(|c| c.key == "Rarity") {
+            gear.extend(own.iter().map(String::as_str));
+        }
+        if let Some(list) = checks.bases.as_ref().filter(|c| c.op == "==") {
+            named.extend(own.iter().map(String::as_str));
+            names.extend(list.values.iter().map(String::as_str));
+            if let [class] = own {
+                class_of.extend(list.values.iter().map(|base| (base.as_str(), class.as_str())));
+            }
+        }
+    }
+    for (name, base) in bases.iter().filter(|(_, base)| classes.contains(base.class.as_str())) {
+        names.insert(name);
+        named.insert(&base.class);
+        class_of.insert(name, &base.class);
+    }
+    let rank = |name: &str| {
+        let name = name.to_lowercase();
+        if name == query { 0 } else if name.starts_with(&query) { 1 } else if name.contains(&query) { 2 } else { 3 }
+    };
+    let class_of = |name: &str| class_of.get(name).copied().unwrap_or_default();
+    let mut items: Vec<(usize, usize, &str)> = names
+        .iter()
+        .filter(|name| rank(name) < 3 || rank(class_of(name)) < 3)
+        .map(|name| (rank(name), name.len(), *name))
+        .collect();
+    items.sort();
+    let items = items.into_iter().take(limit).map(|(_, _, name)| {
+        let class = class_of(name);
+        Wanted { name, is_class: false, is_rest: false, class, base: bases.get(name), gear: gear.contains(class) }
+    });
+    let rest = classes.iter().filter(|name| rank(name) < 3).map(|name| {
+        Wanted { name, is_class: true, is_rest: named.contains(name), class: name, base: None, gear: gear.contains(name) }
+    });
+    items.chain(rest).filter_map(|item| trace(&lines, &blocks, &item, drop)).collect()
 }
 
 pub fn class_fit(class: &str) -> BuildFit {
@@ -1330,13 +1653,23 @@ impl Plugin for LootFilter {
         match name {
             "loot_filter_get" => {
                 let build_loaded = args.get("buildLoaded").map(|v| v.as_bool().ok_or("buildLoaded must be a boolean")).transpose()?;
-                inspect_items(host, build_loaded, usize::MAX)
+                let mut state = inspect_items(host, build_loaded, usize::MAX)?;
+                state["items"] = json!(item_bases(host).keys().collect::<Vec<_>>());
+                Ok(state)
             }
             "loot_filter_set" => {
                 let settings = update(host, args.get("patch").cloned().ok_or("patch is required")?)?;
                 serde_json::to_value(settings).map_err(|e| e.to_string())
             }
             "loot_filter_save" => save(host, optional_path(&args)?).map(Value::String),
+            "loot_filter_find" => {
+                let query = args.get("query").and_then(Value::as_str).ok_or("query is required")?;
+                let rarity = args.get("rarity").and_then(Value::as_str).filter(|rarity| RARITIES.contains(rarity)).ok_or("Unknown rarity")?;
+                let maps = args.get("maps").and_then(Value::as_bool).ok_or("maps must be a boolean")?;
+                let settings = load(host)?;
+                let (source, _) = source(host, &settings)?;
+                Ok(json!(find(&apply(&source, &settings), query, item_bases(host), &Loot { rarity, maps }, 30)))
+            }
             "loot_filter_check" => check(host),
             "loot_filter_update" => install_latest(host),
             "loot_filter_class" => {
@@ -1374,6 +1707,9 @@ impl Plugin for LootFilter {
                 let mut value = inspect(host, None).map_err(ToolError::Failed)?;
                 if let Some(fields) = value.as_object_mut() {
                     fields.remove("previews");
+                    for tier in fields.get_mut("groups").and_then(Value::as_array_mut).into_iter().flatten().filter_map(Value::as_object_mut) {
+                        tier.remove("conditions");
+                    }
                 }
                 (value, false)
             }
@@ -1413,6 +1749,76 @@ mod tests {
 
     const SAMPLE: &str = include_str!("sample.filter");
 
+    const PATH: &str = concat!(
+        "Show # PoB Redux: My rings\n\tBaseType == \"Sapphire Ring\"\n\tRarity == Unique\n\n",
+        "Show # $type->exotic->exceptional $tier->s3\n\tClass == \"Staves\"\n\tBaseType == \"Ruby Ring\" \"Voltaic Staff\"\n\n",
+        "Show # $type->exotic->state $tier->rare\n\tTwiceCorrupted True\n\tRarity Rare\n\n",
+        "Show # $type->decorators->rareeg $tier->ilvl82\n\tRarity Rare\n\tItemLevel >= 82\n\tContinue\n\n",
+        "Show # $type->ut->rare $tier->j5a\n\tUnidentifiedItemTier >= 5\n\tRarity Rare\n\tBaseType == \"Sapphire Ring\"\n\tAreaLevel >= 65\n\n",
+        "Show # $type->ut->rare $tier->anyremaining5j\n\tUnidentifiedItemTier >= 5\n\tRarity Rare\n\tClass == \"Rings\"\n\tAreaLevel >= 65\n\n",
+        "Show # $type->rr->jewelleryeg $tier->t1\n\tItemLevel >= 82\n\tRarity Rare\n\tBaseType == \"Sapphire Ring\"\n\n",
+        "Show # $type->rr->jewellery $tier->t1\n\tCorrupted False\n\tItemLevel >= 65\n\tRarity Rare\n\tBaseType == \"Sapphire Ring\"\n\n",
+        "Hide # $type->hidelayer $tier->raresendgame\n\tClass == \"Rings\" \"Boots\" \"Staves\"\n\tRarity Rare\n\tAreaLevel >= 65\n\n",
+        "Show # $type->leveling->rare->armours $tier->ar\n\tBaseEvasion 0\n\tBaseArmour > 0\n\tRarity Rare\n\tClass == \"Boots\"\n\tAreaLevel <= 64\n\n",
+        "Show # $type->leveling->rare->armours $tier->ev\n\tBaseEvasion > 0\n\tBaseArmour 0\n\tRarity Rare\n\tClass == \"Boots\"\n\tAreaLevel <= 64\n\n",
+        "Show # $type->leveling->rare->remaining $tier->act1\n\tRarity Rare\n\tAreaLevel <= 16\n\n",
+        "Show # $type->leveling->rare->remaining $tier->any\n\tRarity Rare\n\tAreaLevel <= 64\n\n",
+        "Show # $type->currency $tier->c\n\tClass == \"Stackable Currency\"\n\tBaseType == \"Exalted Orb\"\n\n",
+        "Hide # $type->currency $tier->exhide\n\tClass == \"Stackable Currency\"\n\tBaseType == \"Exalted Orb\"\n",
+    );
+
+    fn path(query: &str, rarity: &str, maps: bool) -> Vec<String> {
+        let bases = read_bases(&json!({ "bases": {
+            "Ring": [{ "name": "Sapphire Ring" }, { "name": "Ruby Ring" }],
+            "Boots: Evasion": [{ "name": "Rawhide Boots" }],
+            "Claw": [{ "name": "Sapphire Claw" }],
+        } }));
+        find(PATH, query, &bases, &Loot { rarity, maps }, 8).remove(0).steps.iter().map(|step| {
+            let name = step.rule.clone().unwrap_or(format!("{} {}", step.r#type, step.tier));
+            let when: Vec<String> = step.conditions.iter().map(|c| format!("{}{}{}", c.key, c.op, c.values.join("/"))).collect();
+            format!("{}{}{name} {}", if step.shown { "" } else { "hide " }, if step.normal { "" } else { "special " }, when.join(" ")).trim().to_string()
+        }).collect()
+    }
+
+    fn condition(key: &str, op: &str, values: &[&str]) -> Condition {
+        Condition { key: key.into(), op: op.into(), values: values.iter().map(|v| v.to_string()).collect() }
+    }
+
+    #[test]
+    fn find_reports_where_a_drop_lands() {
+        assert_eq!(path("sapphire ring", "Rare", true), [
+            "special exotic->state rare TwiceCorruptedTrue",
+            "special ut->rare j5a UnidentifiedItemTier>=5",
+            "rr->jewelleryeg t1 ItemLevel>=82",
+            "rr->jewellery t1 ItemLevel<=81",
+        ]);
+        assert_eq!(path("sapphire ring", "Unique", true), ["My rings"]);
+        assert_eq!(path("ruby", "Rare", true)[1..], ["special ut->rare anyremaining5j UnidentifiedItemTier>=5", "hide hidelayer raresendgame"]);
+        assert_eq!(path("rawhide", "Rare", false)[1..], ["leveling->rare->armours ev"]);
+        assert_eq!(path("ruby", "Rare", false)[1..], ["leveling->rare->remaining act1 AreaLevel<=16", "leveling->rare->remaining any AreaLevel>=17"]);
+        assert_eq!(path("EXALTED", "Rare", true), ["currency c"]);
+    }
+
+    #[test]
+    fn find_names_items_and_classes() {
+        let found = |query: &str| find(PATH, query, &Bases::new(), &Loot { rarity: "Rare", maps: true }, 8);
+        let rings = found("ring");
+        assert_eq!(rings.iter().map(|item| item.name.as_str()).collect::<Vec<_>>(), ["Ruby Ring", "Sapphire Ring", "Rings"]);
+        assert!(rings[2].is_class && !rings[2].is_rest && rings[2].by_rarity && rings[2].by_area);
+        assert_eq!(found("currency").iter().map(|item| item.name.as_str()).collect::<Vec<_>>(), ["Exalted Orb"]);
+        let orb = &found("exalted orb")[0];
+        assert_eq!((orb.class.as_str(), orb.by_rarity, orb.by_area), ("Stackable Currency", false, false));
+        assert!(found("claw").is_empty() && found(" ").is_empty() && found("no such item").is_empty());
+    }
+
+    #[test]
+    fn tiers_carry_their_conditions() {
+        let tiers = groups(PATH);
+        let tier = |kind: &str| tiers.iter().find(|tier| tier.r#type == kind).unwrap();
+        assert_eq!(tier("rr->jewelleryeg").conditions, vec![condition("ItemLevel", ">=", &["82"]), condition("Rarity", "", &["Rare"])]);
+        assert_eq!(tier("hidelayer").conditions[0], condition("Class", "==", &["Rings", "Boots", "Staves"]));
+    }
+
     #[test]
     fn sections_group_player_items_before_advanced_rules() {
         let cases = [
@@ -1434,9 +1840,14 @@ mod tests {
             ("leveling->charms", "flasks"),
             ("gold", "gold"),
             ("leveling->rare->weapons", "campaign"),
-            ("ut->magic", "other"),
-            ("xenotiering", "other"),
-            ("future->unknown", "other"),
+            ("decorators->leveling->magic", "campaign"),
+            ("ut->magic", "endgame"),
+            ("rr->jewellery", "endgame"),
+            ("endgame->normalcraft->economy", "endgame"),
+            ("rare->salvagable", "endgame"),
+            ("hidelayer", "hiding"),
+            ("xenotiering", "league"),
+            ("future->unknown", "league"),
         ];
         for (group, section) in cases {
             let source = format!("Show # $type->{group} $tier->s\n\tBaseType == \"Example\"\n");
@@ -1908,6 +2319,9 @@ mod tests {
         }
 
         fn engine(&self, method: &str, _: Value) -> Result<Value, String> {
+            if method == "craft_bases" {
+                return Ok(json!({ "bases": { "Boots: Evasion": [{ "name": "Rawhide Boots" }] } }));
+            }
             self.calls.lock().unwrap().push(method.into());
             assert_eq!(method, "ping");
             Ok(json!({ "buildLoaded": false }))
@@ -1970,6 +2384,7 @@ mod tests {
         assert_eq!(*host.calls.lock().unwrap(), ["changed"]);
         assert_eq!(*host.writes.lock().unwrap(), [config]);
         let state = PLUGIN.command(&host, "loot_filter_get", json!({ "buildLoaded": false })).unwrap();
+        assert_eq!(state["items"], json!(["Rawhide Boots"]));
         let currency = state["groups"].as_array().unwrap().iter().find(|g| g["type"] == "currency" && g["tier"] == "s").unwrap();
         assert!(currency["base_types"].as_array().unwrap().len() > 5);
         assert_eq!(currency["look"]["sound"]["id"], 2);
@@ -2072,7 +2487,7 @@ mod tests {
         assert!(PLUGIN.topics(Game::Poe1).is_empty());
         assert!(PLUGIN.guide(Game::Poe1).is_none());
         assert!(PLUGIN.instructions(Game::Poe1).is_none());
-        for name in ["loot_filter_get", "loot_filter_set", "loot_filter_save", "loot_filter_class", "loot_filter_check", "loot_filter_update"] {
+        for name in ["loot_filter_get", "loot_filter_set", "loot_filter_save", "loot_filter_class", "loot_filter_find", "loot_filter_check", "loot_filter_update"] {
             assert!(PLUGIN.command(&host, name, Value::Null).unwrap_err().contains("Path of Exile 2"));
         }
         for name in ["get_loot_filter", "set_loot_filter", "save_loot_filter"] {

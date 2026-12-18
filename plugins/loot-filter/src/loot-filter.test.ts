@@ -20,14 +20,14 @@ Bun.jest(import.meta.filename).mock.module("$lib/plugin-api", () => ({
 }));
 
 const {
-  changedTierKeys, filterSections, previewStyle, previewText, rulePreview, searchTiers, tagLabel,
+  changedTierKeys, conditionText, conditionsText, filterSections, previewStyle, previewText, rulePreview, searchTiers, tagLabel,
   tierFamilies, tierRowLabel,
 } = await import("./loot-filter");
 
 function tier(overrides: Partial<Tier> = {}): Tier {
   return {
     section: "currency", type: "currency", tier: "s", label: "S", shown: true,
-    look: {}, item_count: 1, base_types: ["Mirror of Kalandra"], ...overrides,
+    look: {}, item_count: 1, base_types: ["Mirror of Kalandra"], conditions: [], ...overrides,
   };
 }
 
@@ -51,23 +51,23 @@ describe("loot filter previews", () => {
 });
 
 describe("loot filter sections and names", () => {
-  test("uses the backend section id, fixed order and a single advanced section", () => {
+  test("uses the backend section id and a fixed order", () => {
     overwriteGetLocale(() => "en");
     const tiers = [
-      tier({ section: "other", type: "xenotiering" }),
+      tier({ section: "league", type: "xenotiering" }),
       tier({ type: "currency->omen" }),
       tier(),
-      tier({ section: "other", type: "artifact" }),
+      tier({ section: "league", type: "artifact" }),
       tier({ section: "socketables", type: "sockets->general" }),
     ];
     const sections = filterSections(tiers);
     assert.deepEqual(sections.map((section) => section.id), [
-      "currency", "uniques", "waystones", "fragments", "gems", "socketables", "jewels", "flasks", "gold", "campaign", "other",
+      "currency", "uniques", "waystones", "fragments", "gems", "socketables", "jewels", "flasks", "gold", "league", "campaign", "endgame", "hiding",
     ]);
     assert.equal(sections[0].merged, true);
     assert.equal(sections[5].merged, false);
-    assert.equal(sections.at(-1)?.label, "Other (advanced)");
-    assert.equal(sections.at(-1)?.tiers.length, 2);
+    assert.equal(sections[9].tiers.length, 2);
+    assert.equal(sections.at(-1)?.label, "Hiding rules");
     assert.equal(sections.reduce((sum, section) => sum + section.tiers.length, 0), tiers.length);
     assert.equal(tierRowLabel(tiers[1], true), "Omens · S");
     assert.equal(tierRowLabel(tiers[1], false), "S");
@@ -110,14 +110,45 @@ describe("loot filter navigation", () => {
     assert.equal(maps[0].tiers[0].tier, "waystone_t17");
   });
 
-  test("finds an item beyond the assistant's five examples and retains its jump target", () => {
+  test("names gear tiers plainly and lists the best first", () => {
     overwriteGetLocale(() => "en");
-    const target = tier({ base_types: ["A", "B", "C", "D", "E", "Exalted Orb"], item_count: 6 });
-    const results = searchTiers([target], " exALted ");
-    assert.equal(results[0].item, "Exalted Orb");
-    assert.equal(results[0].tier, target);
-    assert.deepEqual(searchTiers([target], "unknown"), []);
-    assert.deepEqual(searchTiers([target], "   "), []);
+    const gear = (type: string, ...tiers: string[]) => tierFamilies(tiers.map((id) => tier({ section: "endgame", type, tier: id })))[0];
+    const rares = gear("rr", "t2_other", "t1_other", "t2_top", "t1_top");
+    assert.equal(rares.label, "Rare gear");
+    assert.deepEqual(rares.tiers.map((member) => tierRowLabel(member, false)), ["Tier 1, top", "Tier 1, low", "Tier 2, top", "Tier 2, low"]);
+    const bases = gear("endgame->jewellery", "jt1", "jt2", "jt1ideallevel");
+    assert.equal(bases.label, "Jewellery");
+    assert.deepEqual(bases.tiers.map((member) => member.tier), ["jt1ideallevel", "jt1", "jt2"]);
+    assert.deepEqual(gear("ut->rare", "gear4a", "j5a", "gear5b", "gear5a").tiers.map((member) => member.tier), ["gear5a", "gear4a", "gear5b", "j5a"]);
+    assert.equal(tierRowLabel(tier({ type: "hidelayer", tier: "final" }), true), "Hidden gear · All other gear");
+    const stack = { key: "StackSize", op: ">=", values: ["5000"] };
+    assert.equal(tierRowLabel(tier({ type: "gold", tier: "stack3", conditions: [stack] }), false), "Stack size 5000+");
+    assert.equal(tierRowLabel(tier({ type: "uniques", tier: "t3boss", base_types: ["Ring"] }), false), "Ring");
+  });
+
+  test("finds tiers by their plain name", () => {
+    overwriteGetLocale(() => "en");
+    const omens = tier({ type: "currency->omen" });
+    assert.deepEqual(searchTiers([tier(), omens], " OMen "), [omens]);
+    assert.deepEqual(searchTiers([omens], "unknown"), []);
+    assert.deepEqual(searchTiers([omens], "   "), []);
+  });
+
+  test("writes filter conditions in plain words", () => {
+    overwriteGetLocale(() => "en");
+    const condition = (key: string, op: string, ...values: string[]) => ({ key, op, values });
+    assert.equal(conditionsText([condition("ItemLevel", ">=", "82"), condition("AreaLevel", "<", "65")]), "item level 82+, area level up to 64");
+    assert.equal(conditionsText([condition("ItemLevel", ">=", "75"), condition("ItemLevel", "<=", "81")]), "item level 75 to 81");
+    assert.equal(conditionText(condition("HasExplicitMod", "", ">=7", "a", "o")), "with many modifiers");
+    assert.equal(conditionText(condition("Rarity", "<=", "Rare")), "Normal, Magic or Rare");
+    assert.equal(conditionText(condition("Rarity", "", "Magic", "Rare")), "Magic or Rare");
+    assert.equal(conditionText(condition("Corrupted", "", "False")), "not corrupted");
+    assert.equal(conditionText(condition("Class", "==", "A", "B", "C", "D", "E")), "A, B, C and 2 more");
+    assert.equal(conditionText(condition("TwiceCorrupted", "", "True")), "twice corrupted");
+    assert.equal(conditionText(condition("BaseArmour", ">", "0")), "has armour");
+    assert.equal(conditionsText([condition("BaseEvasion", "", "0"), condition("BaseArmour", ">", "0")]), "has armour");
+    assert.equal(conditionText(condition("HasExplicitMod", "", ">=1", "Hellion's")), "with Hellion's");
+    assert.equal(conditionText(condition("NewThing", ">=", "3")), "new thing >= 3");
   });
 
   test("tracks explicit edits and build-fit changes while ignoring reset properties", () => {

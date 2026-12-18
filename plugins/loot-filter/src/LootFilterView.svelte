@@ -7,9 +7,9 @@
   import FilterPopover from "./FilterPopover.svelte";
   import FilterRuleEditor from "./FilterRuleEditor.svelte";
   import {
-    changedTierKeys, effectOf, familyLabel, filterSections, gameColour, previewStyle, previewText, rulePreview,
+    changedTierKeys, conditionsText, effectOf, familyLabel, filterSections, gameColour, previewStyle, previewText, rulePreview,
     searchTiers, SHAPE_PATHS, tagLabel, tierFamilies, tierKey, tierRowLabel,
-    type Beam, type FilterState, type Fit, type Look, type MapIcon, type Rule, type Settings, type Tier,
+    type Beam, type Condition, type FilterState, type Fit, type Found, type Look, type MapIcon, type Rule, type Settings, type Step, type Tier,
   } from "./loot-filter";
 
   const host = pluginHost("loot-filter");
@@ -26,7 +26,11 @@
   let selectedKey = $state("");
   let onlyChanged = $state(false);
   let query = $state("");
-  let highlightedItem = $state("");
+  let focusItem = $state("");
+  let found = $state<Found[]>([]);
+  let foundFor = $state("");
+  let rarity = $state("Rare");
+  let maps = $state(true);
   let inspectorWidth = $state(340);
   let workspaceHeight = $state(0);
   let editing = $state<{ index: number | null; saved: string } | null>(null);
@@ -35,7 +39,7 @@
   let list = $state<HTMLDivElement>();
   let inspector = $state<HTMLElement>();
   let request = 0;
-  let flashTimer: ReturnType<typeof setTimeout> | undefined;
+  let findRequest = 0;
   let savedTimer: ReturnType<typeof setTimeout> | undefined;
   let lookTimer: ReturnType<typeof setTimeout> | undefined;
   let lookWork: Promise<void> | null = null;
@@ -67,8 +71,12 @@
     })),
     { id: "rules", label: m.loot_filter_rules(), count: data?.settings.rules.length ?? 0, changes: 0 },
   ]);
-  const itemSections = $derived(navigation.filter((section) => section.id !== "rules" && section.id !== "other"));
-  const extraSections = $derived(navigation.filter((section) => section.id === "rules" || section.id === "other"));
+  const gearSections = ["campaign", "endgame", "hiding"];
+  const navigationGroups = $derived([
+    navigation.filter((section) => section.id !== "rules" && !gearSections.includes(section.id)),
+    navigation.filter((section) => gearSections.includes(section.id)),
+    navigation.filter((section) => section.id === "rules"),
+  ]);
   const active = $derived(navigation.find((section) => section.id === sectionId) ?? navigation[0]);
   const families = $derived(tierFamilies(
     (sections.find((section) => section.id === sectionId)?.tiers ?? [])
@@ -76,8 +84,12 @@
   ));
   const visibleTiers = $derived(families.flatMap((family) => family.tiers));
   const selected = $derived(data?.groups.find((tier) => tierKey(tier) === selectedKey));
-  const results = $derived(searchTiers(data?.groups ?? [], query));
-  const baseTypes = $derived([...new Set((data?.groups ?? []).flatMap((tier) => tier.base_types))].sort());
+  const searching = $derived(query.trim().length > 1);
+  const matchingTiers = $derived(searching ? searchTiers(data?.groups ?? [], query) : []);
+  const rarities = $derived([
+    ["Normal", m.loot_filter_normal()], ["Magic", m.loot_filter_magic()], ["Rare", m.loot_filter_rare()], ["Unique", m.loot_filter_unique()],
+  ]);
+  const baseTypes = $derived([...new Set([...(data?.items ?? []), ...(data?.groups ?? []).flatMap((tier) => tier.base_types)])].sort());
   const fit = $derived.by(() => {
     if (!data) return null;
     const saved = data.settings.build_fit;
@@ -94,7 +106,7 @@
   onMount(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("pob-redux:loot-filter-view") ?? "{}");
-      if (typeof saved.section === "string") sectionId = saved.section;
+      if (saved.section === "rules" || filterSections([]).some((section) => section.id === saved.section)) sectionId = saved.section;
       selectedKey = typeof saved.tier === "string" ? saved.tier : "";
       inspectorWidth = Math.max(300, Math.min(440, Number(saved.width) || 340));
     } catch {}
@@ -103,7 +115,6 @@
     });
     return () => {
       request++;
-      clearTimeout(flashTimer);
       clearTimeout(savedTimer);
       clearTimeout(removedTimer);
       void flushLooks(false).catch((cause) => error = String(cause));
@@ -139,37 +150,98 @@
     });
   });
 
+  $effect(() => {
+    const args = { query: query.trim(), rarity, maps };
+    data;
+    if (!searching) {
+      found = [];
+      foundFor = "";
+      return;
+    }
+    const timer = setTimeout(async () => {
+      const id = ++findRequest;
+      try {
+        const next = await host.invoke<Found[]>("loot_filter_find", args);
+        if (id !== findRequest) return;
+        const fresh = foundFor !== args.query;
+        found = next;
+        foundFor = args.query;
+        const step = landing(next[0]);
+        if (fresh && step) openStep(step, next[0]);
+      } catch (cause) {
+        error = String(cause);
+      }
+    }, 120);
+    return () => clearTimeout(timer);
+  });
+
+  $effect(() => {
+    if (!searching) void tick().then(() => list?.querySelector<HTMLElement>(".tier.selected")?.scrollIntoView({ block: "center" }));
+  });
+
   function remember() {
     localStorage.setItem("pob-redux:loot-filter-view", JSON.stringify({ section: sectionId, tier: selectedKey, width: inspectorWidth }));
   }
 
-  function chooseSection(id: string) {
+  function openSection(id: string) {
     void flushRule();
     sectionId = id;
     selectedKey = "";
+    focusItem = "";
     draft = null;
     editing = null;
     remember();
+  }
+
+  function chooseSection(id: string) {
+    query = "";
+    openSection(id);
     if (list) list.scrollTop = 0;
   }
 
-  function selectTier(tier: Tier) {
+  function selectTier(tier: Tier, item = "") {
     selectedKey = tierKey(tier);
+    focusItem = item;
     remember();
     if (inspector) inspector.scrollTop = 0;
   }
 
-  async function jump(tier: Tier, item: string) {
+  const unusual = ({ key, op, values }: Condition) => key !== "Class"
+    && !((key === "Corrupted" || key === "Mirrored") && values[0] === "False")
+    && !(key === "AreaLevel" && (sectionId === "campaign" ? op === "<=" && values[0] === "64" : op === ">=" && values[0] === "65"));
+  const dropName = (tier: Tier) => (tierKey(tier) === selectedKey && focusItem) || previewText(tier);
+  const tierOf = (step: Step) => data?.groups.find((tier) => tier.type === step.type && tier.tier === step.tier);
+  const ruleOf = (step: Step) => data?.settings.rules.findIndex((rule) => rule.name === step.rule) ?? -1;
+
+  function openTier(tier: Tier, item = "") {
     onlyChanged = false;
-    query = "";
-    chooseSection(tier.section);
-    selectTier(tier);
-    highlightedItem = item;
-    clearTimeout(flashTimer);
-    flashTimer = setTimeout(() => highlightedItem = "", 1600);
-    await tick();
-    list?.querySelector<HTMLElement>(".tier.selected")?.scrollIntoView({ block: "nearest" });
-    inspector?.querySelector(".flash")?.scrollIntoView({ block: "nearest" });
+    openSection(tier.section);
+    selectTier(tier, item);
+  }
+
+  function openRule(index: number) {
+    openSection("rules");
+    editRule(data?.settings.rules[index], index);
+  }
+
+  const foundName = (item: Found) => item.is_rest ? m.loot_filter_other_class({ name: item.name }) : item.name;
+  const landing = (item?: Found) => item?.steps.find((step) => step.normal) ?? item?.steps[0];
+
+  function openStep(step: Step, item: Found) {
+    const tier = tierOf(step);
+    if (step.rule !== null) openRule(ruleOf(step));
+    else if (tier) openTier(tier, item.is_class ? "" : item.name);
+  }
+
+  function changeOnly(item: Found) {
+    if (!data) return;
+    const tier = item.steps.filter((step) => step.normal && step.rule === null).map(tierOf)[0];
+    const names = data.settings.rules.map((rule) => rule.name);
+    let name = item.by_rarity ? `${item.name} (${rarities.find(([id]) => id === rarity)?.[1]})` : item.name;
+    for (let n = 2; names.includes(name); n++) name = `${item.name} ${n}`;
+    openSection("rules");
+    editRule();
+    draft = { ...newRule(), name, action: "show", base_types: [item.name], rarity: item.by_rarity ? rarity : null, look: structuredClone($state.snapshot(tier?.look ?? {})) as Look };
   }
 
   function listKeys(event: KeyboardEvent) {
@@ -638,26 +710,24 @@
     <div class="workspace" bind:clientHeight={workspaceHeight}>
       <nav class="sections" aria-label={m.loot_filter_groups()}>
         {@render search()}
-        {#if !query.trim()}
-          {#each [itemSections, extraSections] as group, index}
-            <div class="nav-group" class:extra={index === 1}>
-              {#each group as section}
-                <button
-                  class="section"
-                  class:active={sectionId === section.id}
-                  aria-current={sectionId === section.id ? "page" : undefined}
-                  onclick={() => chooseSection(section.id)}
-                >
-                  <span class="section-name">{section.label}</span>
-                  {#if section.changes}
-                    <span class="change-dot" title={m.loot_filter_changes({ count: String(section.changes) })}></span>
-                  {/if}
-                  <span class="num count">{section.count}</span>
-                </button>
-              {/each}
-            </div>
-          {/each}
-        {/if}
+        {#each navigationGroups as group, index}
+          <div class="nav-group" class:extra={index > 0}>
+            {#each group as section}
+              <button
+                class="section"
+                class:active={sectionId === section.id}
+                aria-current={sectionId === section.id ? "page" : undefined}
+                onclick={() => chooseSection(section.id)}
+              >
+                <span class="section-name">{section.label}</span>
+                {#if section.changes}
+                  <span class="change-dot" title={m.loot_filter_changes({ count: String(section.changes) })}></span>
+                {/if}
+                <span class="num count">{section.count}</span>
+              </button>
+            {/each}
+          </div>
+        {/each}
       </nav>
 
       <main class="tiers">
@@ -670,8 +740,10 @@
           {@render search()}
         </div>
         <div class="list-head">
-          <h2>{active.label}</h2>
-          {#if sectionId === "rules"}
+          <h2>{searching ? m.loot_filter_results({ query: query.trim() }) : active.label}</h2>
+          {#if searching}
+            <button class="btn sm" onclick={() => query = ""}>{m.loot_filter_close_search()}</button>
+          {:else if sectionId === "rules"}
             <button class="btn sm ghost" onclick={() => assistant.start(m.loot_filter_starter())}>
               <Icon name="chat-text" size={12} />
               {m.loot_filter_ask()}
@@ -687,7 +759,61 @@
           {/if}
         </div>
 
-        {#if sectionId === "rules"}
+        {#if searching}
+          {#if found.some((item) => item.by_rarity || item.by_area)}
+            <div class="drop-bar">
+              {#if found.some((item) => item.by_rarity)}
+                <div class="segments" role="group" aria-label={m.loot_filter_rarity_drop()}>
+                  {#each rarities as [id, label]}
+                    <button class="btn sm" class:on={rarity === id} aria-pressed={rarity === id} onclick={() => rarity = id}>{label}</button>
+                  {/each}
+                </div>
+              {/if}
+              {#if found.some((item) => item.by_area)}
+                <div class="segments" role="group" aria-label={m.loot_filter_where()}>
+                  <button class="btn sm" class:on={!maps} aria-pressed={!maps} onclick={() => maps = false}>{m.loot_filter_where_campaign()}</button>
+                  <button class="btn sm" class:on={maps} aria-pressed={maps} onclick={() => maps = true}>{m.loot_filter_where_maps()}</button>
+                </div>
+              {/if}
+            </div>
+          {/if}
+          <div class="found scope-dark scroll-hint" {@attach scrollHint}>
+            {@render undoRow()}
+            {#each found as item (`${item.is_class} ${item.name}`)}
+              {@const special = item.steps.filter((step) => !step.normal)}
+              <section class="item">
+                <div class="item-head">
+                  <h3>{foundName(item)}</h3>
+                  {#if item.class && !item.is_class}<span class="item-class">{item.class}</span>{/if}
+                  {#if !item.is_class && !landing(item)?.rule}
+                    <button class="btn sm" disabled={busy} onclick={() => changeOnly(item)}>{m.loot_filter_only_this()}</button>
+                  {/if}
+                </div>
+                {#each item.steps.filter((step) => step.normal) as step}
+                  {@render stepRow(step, item)}
+                {/each}
+                {#if special.length}
+                  <details open={special.length === item.steps.length}>
+                    <summary>{m.loot_filter_special_copies()} <span class="num count">{special.length}</span></summary>
+                    {#each special as step}
+                      {@render stepRow(step, item)}
+                    {/each}
+                  </details>
+                {/if}
+              </section>
+            {/each}
+            {#if matchingTiers.length}
+              <section class="item">
+                <div class="item-head"><h3>{m.loot_filter_matching_tiers()}</h3></div>
+                {#each matchingTiers as tier (tierKey(tier))}
+                  {@render placeRow(previewText(tier), tier.look, tier.shown, tierRowLabel(tier, true), tier.section, "", sectionId !== "rules" && selectedKey === tierKey(tier), () => openTier(tier))}
+                {/each}
+              </section>
+            {:else if !found.length && foundFor === query.trim()}
+              <p class="empty">{m.loot_filter_no_results()}</p>
+            {/if}
+          </div>
+        {:else if sectionId === "rules"}
           <div class="rule-list scope-dark scroll-hint" {@attach scrollHint}>
             {#if data.settings.rules.length > 1}
               <p class="order">{m.loot_filter_rule_order()}</p>
@@ -719,12 +845,7 @@
             {:else}
               <p class="empty">{m.loot_filter_rules_empty()}</p>
             {/each}
-            {#if removed}
-              <div class="undo" role="status">
-                <span>{m.loot_filter_rule_removed({ name: removed.rule.name })}</span>
-                <button class="btn sm" disabled={busy} onclick={undoRemove}>{m.loot_filter_undo()}</button>
-              </div>
-            {/if}
+            {@render undoRow()}
           </div>
         {:else}
           <div
@@ -759,7 +880,7 @@
                     {#if changed.has(key)}<span class="change-dot" title={m.loot_filter_changed()}></span>{/if}
                   </span>
                   <span class="label-cell" role="gridcell">
-                    <span class="drop" style={previewStyle(tier.look)}>{previewText(tier)}</span>
+                    <span class="drop" style={previewStyle(tier.look)}>{dropName(tier)}</span>
                     {#if tier.shown && beam}
                       <span class="fx-beam" style:--beam={gameColour(beam.colour)} title={m.loot_filter_beam()}></span>
                     {/if}
@@ -767,6 +888,10 @@
                       <svg class="fx-icon" viewBox="0 0 24 24" width="12" height="12" style:color={gameColour(icon.colour)} aria-label={m.loot_filter_icon()} role="img">
                         <path d={SHAPE_PATHS[icon.shape]} fill="currentColor" />
                       </svg>
+                    {/if}
+                    {#if gearSections.includes(sectionId)}
+                      {@const when = conditionsText(tier.conditions.filter(unusual))}
+                      <span class="tier-when" title={when}>{when}</span>
                     {/if}
                   </span>
                   <span class="num item-count" role="gridcell" title={m.loot_filter_items({ count: String(tier.item_count) })}>
@@ -845,7 +970,18 @@
               </button>
             </div>
           </div>
-          <FilterPreview look={selected.look} text={previewText(selected)} hidden={!selected.shown} />
+          {#if searching}
+            <button class="btn sm show-in" onclick={() => query = ""}>
+              {m.loot_filter_show_in({ section: sections.find((section) => section.id === sectionId)?.label ?? "" })}
+            </button>
+          {/if}
+          {#if conditionsText(selected.conditions)}
+            <p class="lede">{m.loot_filter_only_when({ conditions: conditionsText(selected.conditions) })}</p>
+          {/if}
+          <FilterPreview look={selected.look} text={dropName(selected)} hidden={!selected.shown} />
+          {#if focusItem && selected.item_count > 1}
+            <p class="lede">{m.loot_filter_tier_shared({ count: String(selected.item_count) })}</p>
+          {/if}
           <FilterLook
             look={data.settings.tiers[tierKey(selected)] ?? {}}
             base={selected.look}
@@ -856,11 +992,11 @@
             onreset={() => resetTier(selected)}
           />
           <section class="items">
-            <h3>{m.loot_filter_items({ count: String(selected.item_count) })}</h3>
             {#if selected.base_types.length}
+              <h3>{m.loot_filter_items({ count: String(selected.item_count) })}</h3>
               <div class="base-types">
                 {#each selected.base_types as item}
-                  <span class:flash={item === highlightedItem}>{item}</span>
+                  <span class:mark={item === focusItem}>{item}</span>
                 {/each}
               </div>
             {:else}
@@ -912,20 +1048,47 @@
       bind:value={query}
       autocomplete="off"
       spellcheck="false"
-      onkeydown={(event) => event.key === "Enter" && results[0] && jump(results[0].tier, results[0].item)}
+      onkeydown={(event) => {
+        const step = landing(found[0]);
+        if (event.key === "Enter" && step) openStep(step, found[0]);
+        if (event.key === "Escape") query = "";
+      }}
     />
   </div>
-  {#if query.trim()}
-    <div class="results">
-      {#each results as result}
-        <button class:hidden={!result.tier.shown} onclick={() => jump(result.tier, result.item)}>
-          <span class="drop" style={previewStyle(result.tier.look)}>{result.item}</span>
-          <small>{sections.find((section) => section.id === result.tier.section)?.label}, {tierRowLabel(result.tier, true)}</small>
-        </button>
-      {:else}
-        <p class="empty">{m.loot_filter_no_results()}</p>
-      {/each}
+{/snippet}
+
+{#snippet undoRow()}
+  {#if removed}
+    <div class="undo" role="status">
+      <span>{m.loot_filter_rule_removed({ name: removed.rule.name })}</span>
+      <button class="btn sm" disabled={busy} onclick={undoRemove}>{m.loot_filter_undo()}</button>
     </div>
+  {/if}
+{/snippet}
+
+{#snippet placeRow(name: string, look: Look, shown: boolean, place: string, section: string, when: string, current: boolean, open: () => void)}
+  {@const sectionLabel = navigation.find((entry) => entry.id === section)?.label ?? ""}
+  <button class="place" class:hidden={!shown} class:selected={current} aria-current={current ? "true" : undefined} onclick={open}>
+    <span class="place-label"><span class="drop" style={previewStyle(look)}>{name}</span></span>
+    <span class="place-name">
+      {place}
+      {#if section !== "rules" && !place.startsWith(sectionLabel)}<small>{sectionLabel}</small>{/if}
+    </span>
+    <span class="place-when">{when}</span>
+    <span class="place-state" role="img" aria-label={shown ? m.loot_filter_shown_word() : m.loot_filter_hidden_word()}>
+      <Icon name={shown ? "eye" : "eye-slash"} size={14} />
+    </span>
+  </button>
+{/snippet}
+
+{#snippet stepRow(step: Step, item: Found)}
+  {@const tier = tierOf(step)}
+  {@const rule = data?.settings.rules[ruleOf(step)]}
+  {@const when = conditionsText(step.conditions)}
+  {#if rule}
+    {@render placeRow(foundName(item), rulePreview(rule), step.shown, m.loot_filter_your_rule({ name: rule.name }), "rules", when, sectionId === "rules" && ruleIndex === ruleOf(step), () => openStep(step, item))}
+  {:else if tier}
+    {@render placeRow(foundName(item), tier.look, step.shown, tierRowLabel(tier, true), tier.section, when, sectionId !== "rules" && selectedKey === tierKey(tier) && focusItem === (item.is_class ? "" : item.name), () => openStep(step, item))}
   {/if}
 {/snippet}
 
@@ -1185,28 +1348,120 @@
     border-radius: 50%;
     background: var(--focus);
   }
-  .results {
-    display: grid;
-    gap: 2px;
+
+  .drop-bar {
+    flex: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    padding: 8px 12px 8px 16px;
+    border-bottom: 1px solid var(--line-0);
   }
-  .results button {
+  .found {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    background: var(--bg-0);
+  }
+  .item {
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line-0);
+  }
+  .item-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 8px 4px 16px;
+  }
+  .item-head h3 {
+    margin: 0;
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--fg-0);
+  }
+  .item-class {
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+  }
+  .item-head .btn {
+    margin-left: auto;
+  }
+  .place {
     display: grid;
-    justify-items: start;
-    gap: 4px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 0.9fr) 32px;
+    align-items: center;
+    gap: 12px;
     width: 100%;
-    padding: 6px;
+    min-height: 42px;
+    padding: 4px 8px 4px 16px;
     border: 0;
-    border-radius: var(--r-1);
     background: transparent;
+    color: var(--fg-1);
+    font: inherit;
+    font-size: var(--fs-sm);
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
   }
-  .results button:hover {
-    background: var(--bg-hover);
+  .place:hover {
+    background: var(--bg-1);
   }
-  .results small {
+  .place.selected {
+    background: var(--bg-2);
+    box-shadow: inset 2px 0 0 var(--focus);
+  }
+  .place-label {
+    min-width: 0;
+  }
+  .place-name small {
+    display: block;
     font-size: var(--fs-xs);
     color: var(--fg-3);
+  }
+  .place-when {
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+  }
+  .place-when::first-letter {
+    text-transform: uppercase;
+  }
+  .place-state {
+    display: grid;
+    place-items: center;
+    color: var(--fg-2);
+  }
+  .place.hidden .place-state {
+    color: var(--fg-4);
+  }
+  .found summary {
+    padding: 6px 16px;
+    font-size: var(--fs-xs);
+    color: var(--fg-2);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .found summary:hover {
+    color: var(--fg-0);
+  }
+  .found summary:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: -2px;
+  }
+  .show-in {
+    justify-self: start;
+    align-self: flex-start;
+  }
+  .tier-when {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--fs-xs);
+    color: var(--fg-3);
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tier-when::first-letter {
+    text-transform: uppercase;
   }
 
   .tiers {
@@ -1255,7 +1510,7 @@
   }
   .tier {
     display: grid;
-    grid-template-columns: 108px minmax(0, 1fr) 40px 32px;
+    grid-template-columns: 152px minmax(0, 1fr) 40px 32px;
     align-items: center;
     gap: 10px;
     min-height: 36px;
@@ -1491,7 +1746,7 @@
     font-size: var(--fs-xs);
     color: var(--fg-1);
   }
-  .base-types .flash {
+  .base-types .mark {
     border-color: var(--focus);
     color: var(--fg-0);
   }
@@ -1615,6 +1870,17 @@
       grid-template-columns: 76px minmax(0, 1fr) 32px;
     }
     .item-count {
+      display: none;
+    }
+    .place {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 32px;
+    }
+    .place-when {
+      grid-column: 1 / 3;
+      grid-row: 2;
+    }
+    .place-when:empty,
+    .tier-when {
       display: none;
     }
   }

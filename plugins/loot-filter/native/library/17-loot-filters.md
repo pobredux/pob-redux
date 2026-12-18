@@ -7,8 +7,10 @@ NeverSink's newest GitHub release (`source.tag` in `get_loot_filter`). It is not
 Read `get_loot_filter` first: it gives settings, detected build fit, and groups with exact `type`
 and `tier` ids, a `section` id matching the editor, shown state, real look, item count and up to five BaseTypes.
 Use `section` (currency, uniques, waystones, fragments, gems, socketables, jewels, flasks, gold,
-campaign, other) and BaseTypes together when finding an item such as Exalted Orb. Change only what the player
-asked with `set_loot_filter`. It validates values and the UI refreshes immediately.
+league, campaign, endgame, hiding) and BaseTypes together when finding an item such as Exalted Orb. Change only what the player
+asked with `set_loot_filter`. It validates values and the UI refreshes immediately. Campaign gear is
+area level 1 to 64, endgame gear is maps, and the hiding section hides gear that no earlier tier shows. To
+see which tier catches one item, the player can type its name in the tab's search box.
 
 - “Hide all magic rings”: `rules: {add: [{name: "Hide magic rings", action: "hide", classes:
   ["Rings"], rarity: "Magic"}]}`. Use real English Class and BaseType names. Arrays are OR within
