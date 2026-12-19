@@ -42,6 +42,9 @@ local function frame()
 	runCallback("OnFrame")
 end
 
+-- Tables, not locals: the main chunk is at LuaJIT's 200-local limit.
+local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil, partyUtil, plannerUtil, identityUtil, setUtil = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
+
 -- Calcs owns socket and active selection; unsupported detail selectors follow the main skill.
 local calcsSelection = {
 	twins = {
@@ -125,7 +128,7 @@ local function refresh()
 	local level = build.characterLevel
 	frame()
 	-- PoB sets an auto level after the calc that used the old one.
-	if build.characterLevel ~= level then
+	if itemUtil.mercOwnSet() or build.characterLevel ~= level then
 		build.buildFlag = true
 		frame()
 	end
@@ -197,9 +200,6 @@ end
 -- the differences the bridge has to bracket are keyed on this.
 local GAME = (tostring(APP_NAME or ""):find("PoE2", 1, true) or tostring(liveTargetVersion or ""):match("^0_")) and "poe2" or "poe1"
 local IS_POE2 = GAME == "poe2"
-
--- Tables, not locals: the main chunk is at LuaJIT's 200-local limit.
-local nodeUtil, gemUtil, itemUtil, jewelUtil, gearUtil, cmpUtil, timelessUtil, partyUtil, plannerUtil, identityUtil, setUtil = {}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}
 
 -- CalcSetup's addExtraSupports sets fromItem on the shared data.skills support, so it leaks into
 -- every later build; PoB resets its caches through wipeGlobalCache, so restore the shipped flags there.
@@ -833,8 +833,9 @@ local function openBuild(path, name, xml)
 	M._overview.state()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
+	local unsaved = build.unsaved
+	if itemUtil.mercOwnSet() then changed = true end
 	if changed then
-		local unsaved = build.unsaved
 		refresh()
 		if not unsaved then
 			build:ResetModFlags()
@@ -5087,7 +5088,7 @@ local function groupSkills(group)
 					local set = itemsTab.itemSets[id]
 					if set then sets[#sets + 1] = { id = id, title = set.title or "Default" } end
 				end
-				entry.minionItemSets = sets
+				entry.minionItemSets = src.skillId == "CallMercenary" and itemUtil.mercSets() or sets
 				entry.minionItemSet = opt(src.skillMinionItemSet or itemsTab.itemSetOrderList[1])
 			elseif not flags.disable and minionList and minionList[1] then
 				local minions = array({})
@@ -5509,6 +5510,7 @@ M.set_main_skill_options = function(p)
 		if p.minionItemSet ~= nil then
 			local id = tonumber(p.minionItemSet)
 			if not build.itemsTab.itemSets[id] then error("no item set " .. tostring(p.minionItemSet)) end
+			if src.skillId == "CallMercenary" then itemUtil.mercWear(id) end
 			src.skillMinionItemSet = id
 		end
 	end
@@ -6370,6 +6372,82 @@ function itemUtil.mercSetId()
 	return build.itemsTab.itemSets[id or 0] and id or build.itemsTab.itemSetOrderList[1]
 end
 
+function itemUtil.characterSets()
+	local used = { [build.itemsTab.activeItemSetId] = true }
+	if #build.treeTab.specList > 1 then
+		for _, uses in pairs(setUtil.wanted()) do used[uses.items or 0] = true end
+	end
+	return used
+end
+
+-- The item sets a Mercenary can wear: its own, and any that no loadout's character uses.
+function itemUtil.mercSets()
+	local itemsTab, used, current = build.itemsTab, itemUtil.characterSets(), itemUtil.mercSetId()
+	local out = array({})
+	for _, id in ipairs(itemsTab.itemSetOrderList) do
+		if id == current or not used[id] then out[#out + 1] = { id = id, title = itemsTab.itemSets[id].title or "Default" } end
+	end
+	return out
+end
+
+function itemUtil.mercWear(id)
+	if itemUtil.characterSets()[id] then error("a character wears that item set; a Mercenary needs a set of its own", 0) end
+	build.__reduxMerc.id = id
+end
+
+function itemUtil.emptySet(set)
+	for _, entry in pairs(set) do
+		if type(entry) == "table" and (entry.selItemId or 0) ~= 0 then return false end
+	end
+	return true
+end
+
+-- PoB starts a Mercenary on the build's first item set, which is the character's gear; in the game it only wears its own.
+function itemUtil.mercOwnSet()
+	if IS_POE2 then return false end
+	local itemsTab, state = build.itemsTab, build.__reduxMerc
+	local opened = not state or state.sections ~= build.xmlSectionList
+	if opened then
+		state = { sections = build.xmlSectionList }
+		build.__reduxMerc = state
+	end
+	local calls, stale = build.skillsTab:FindCallMercenaryGems(), {}
+	if not calls[1] then
+		local set = itemsTab.itemSets[state.made or 0]
+		if set and itemUtil.emptySet(set) and not setUtil.worn()[set.id] and not itemUtil.characterSets()[set.id] then
+			itemsTab:DeleteItemSet(set.id, isValueInArray(itemsTab.itemSetOrderList, set.id))
+			state.id, state.made = nil, nil
+		end
+		return false
+	end
+	local first = itemsTab.itemSetOrderList[1]
+	for _, gem in ipairs(calls) do
+		local id = gem.skillMinionItemSet
+		-- A build file does not say whether its first set was chosen or is PoB's default, so only a character's set counts there.
+		if not itemsTab.itemSets[id or 0] or (id == first and id ~= state.id and (not opened or itemUtil.characterSets()[id])) then
+			stale[#stale + 1] = gem
+		else
+			state.id = id
+		end
+	end
+	if not stale[1] then return false end
+	if not itemsTab.itemSets[state.id or 0] then
+		local used, worn = itemUtil.characterSets(), setUtil.worn()
+		state.id = nil
+		for _, id in ipairs(itemsTab.itemSetOrderList) do
+			if not used[id] and not worn[id] and tostring(itemsTab.itemSets[id].title):find("^Mercenary") then state.id = id end
+		end
+	end
+	if not state.id then
+		local want = setUtil.wanted()
+		state.id = itemsTab:NewItemSet(nil, "Mercenary").id
+		state.made = state.id
+		setUtil.keep(want)
+	end
+	for _, gem in ipairs(stale) do gem.skillMinionItemSet, gem.skillMinionItemSetCalcs = state.id, state.id end
+	return true
+end
+
 function itemUtil.mercUniqueSlots()
 	local env = build.calcsTab.mainEnv
 	local list, allowed = array({}), {}
@@ -6568,7 +6646,7 @@ M.get_mercenary = function()
 		stats.skill = opt(skill and skill.activeEffect.grantedEffect.name)
 	end
 	local setId = itemUtil.mercSetId()
-	local set = itemsTab.itemSets[setId]
+	local set = srcGroup and itemsTab.itemSets[setId]
 	local uniqueSlots, allowed = itemUtil.mercUniqueSlots()
 	return {
 		available = srcGroup ~= nil,
@@ -6580,7 +6658,8 @@ M.get_mercenary = function()
 		level = opt(tonumber(build.configTab.input.mercenaryLevel)),
 		effectiveLevel = opt(call and call.minion and call.minion.level),
 		itemSet = set and { id = setId, title = set.title or "Default" } or null,
-		sharesItemSet = setId == itemsTab.activeItemSetId,
+		itemSets = set and itemUtil.mercSets() or array({}),
+		sharesItemSet = set ~= nil and setId == itemsTab.activeItemSetId,
 		uniqueSlots = uniqueSlots,
 		slots = set and itemUtil.mercSlots(set, allowed) or array({}),
 		skills = skills,
@@ -6636,6 +6715,7 @@ M.set_mercenary = function(p)
 		if not setId or not build.itemsTab.itemSets[setId] then error("unknown item set id", 0) end
 	end
 	if setId then
+		itemUtil.mercWear(setId)
 		for _, gem in ipairs(calls) do
 			gem.skillMinionItemSet = setId
 			gem.skillMinionItemSetCalcs = setId
@@ -12347,6 +12427,8 @@ do
 		-- An older tree's loadout listed under PoB's "[3.29] Title" still answers to the bare title corpus stages recorded.
 		for _, lo in ipairs(shouldExist and not exists and oldTreeLoadouts() or {}) do
 			if lo.title == name then exists = true break end
+			-- PoB drops that "[3.29] " once the build has a second set of one kind.
+			if lo.name == name:gsub("^%[[^%]]+%]%s*", "") then return lo.name end
 		end
 		local tagged, count = nil, 0
 		for _, n in ipairs(shouldExist and not exists and M.get_loadouts().loadouts or {}) do

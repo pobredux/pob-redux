@@ -1072,7 +1072,7 @@
       </div>
       {:else if mercOpen && merc}
       <div class="scroll scroll-hint" {@attach scrollHint}>
-        <MercenaryPanel {merc} {items} {itemSets} busy={itemBusy} selectedItem={shownItem} optionsFor={squireOptions}
+        <MercenaryPanel {merc} {items} busy={itemBusy} selectedItem={shownItem} optionsFor={squireOptions}
           onstate={(next) => (merc = next)}
           onselect={selectItem}
           onitemhover={itemTip}

@@ -1102,7 +1102,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
     });
     defs.push(ToolDef {
         name: "get_mercenary",
-        description: "The Mercenary the build hires with Order: To me! (from the Luminary's Noble Blood or the gem). `available` is false when the build has no Order: To me!. Gives its `type` (which decides the skills it can use) and the `types` to choose from, its `level`, and the item set it wears (`sharesItemSet` true means the character's own set, PoB's default). `slots` lists its gear: the item in each, `ignored` when it may not use that item, `options`, the item ids from list_items it can wear there, and `worn`, ids that would fit but that the character wears. Also gives `uniqueSlots` (where it may wear uniques), the `skills` its type can use, its skill `groups` (socket groups that get_skills marks `mercenary`, with their supports and `supportOptions`), PoB's Mercenary `warnings`, and `stats`: its own life, resistances and DPS, only while one of its skills is the main skill.".into(),
+        description: "The Mercenary the build hires with Order: To me! (from the Luminary's Noble Blood or the gem). `available` is false when the build has no Order: To me!. Gives its `type` (which decides the skills it can use) and the `types` to choose from, its `level`, the item set it wears, and the `itemSets` it can wear. It has a set of its own from the start; `sharesItemSet` is true only while the character has that set open. `slots` lists its gear: the item in each, `ignored` when it may not use that item, `options`, the item ids from list_items it can wear there, and `worn`, ids that would fit but that the character wears. Also gives `uniqueSlots` (where it may wear uniques), the `skills` its type can use, its skill `groups` (socket groups that get_skills marks `mercenary`, with their supports and `supportOptions`), PoB's Mercenary `warnings`, and `stats`: its own life, resistances and DPS, only while one of its skills is the main skill.".into(),
         schema: none(),
         output_schema: None,
         read_only: true,
@@ -1114,13 +1114,13 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
     });
     defs.push(ToolDef {
         name: "set_mercenary",
-        description: "Set up the Mercenary. `hire` adds Order: To me! when the build has none. `type` takes a name from get_mercenary's `types`. `item_set_id` points it at a gear set from list_item_sets, and `new_item_set` gives it a new empty gear set with that title. It wears the character's gear until it has a set of its own. Returns the Mercenary as get_mercenary does.".into(),
+        description: "Set up the Mercenary. `hire` adds Order: To me! when the build has none. `type` takes a name from get_mercenary's `types`. It always has an item set of its own, apart from the character's: `item_set_id` switches it to another one from get_mercenary's `itemSets`, and `new_item_set` gives it a new empty one with that title. Returns the Mercenary as get_mercenary does.".into(),
         schema: obj(
             json!({
                 "hire": prop("boolean", "Add Order: To me! if the build has none"),
                 "type": prop("string", "Mercenary type name, or an empty string for none"),
                 "level": prop("integer", "Mercenary level, 1 to 100, or 0 for PoB's default"),
-                "item_set_id": prop("integer", "Item set id from list_item_sets"),
+                "item_set_id": prop("integer", "Item set id from get_mercenary's itemSets"),
                 "new_item_set": prop("string", "Title of a new empty item set for the Mercenary"),
             }),
             &[],
@@ -1135,7 +1135,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
     });
     defs.push(ToolDef {
         name: "equip_mercenary_item",
-        description: "Put an item in one of the Mercenary's gear slots from get_mercenary. Pass `item_id` for an item the build owns that the character does not wear (the slot's `options`), `item_text` for a new item, or item_id 0 to empty the slot. Needs the Mercenary's own item set (set_mercenary new_item_set). It wears a unique only in `uniqueSlots`.".into(),
+        description: "Put an item in one of the Mercenary's gear slots from get_mercenary. Pass `item_id` for an item the build owns that the character does not wear (the slot's `options`), `item_text` for a new item, or item_id 0 to empty the slot. It wears a unique only in `uniqueSlots`.".into(),
         schema: obj(
             json!({
                 "slot": prop("string", "Slot name from get_mercenary's slots"),
@@ -1495,7 +1495,7 @@ fn lean_mercenary(mut v: Value) -> Value {
                 if let Some(m) = s.as_object_mut() {
                     m.retain(|k, v| {
                         let empty = v.is_null() || v.as_array().is_some_and(Vec::is_empty);
-                        !empty && matches!(k.as_str(), "slot" | "itemId" | "itemName" | "parent" | "ignored" | "options")
+                        !empty && matches!(k.as_str(), "slot" | "itemId" | "itemName" | "parent" | "ignored" | "options" | "worn")
                     });
                 }
             }

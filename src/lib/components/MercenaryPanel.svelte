@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { engine, type ItemInfo, type ItemSetInfo, type MercenarySlot, type MercenaryState, type SquireSlot } from "$lib/engine.svelte";
+  import { engine, type ItemInfo, type MercenarySlot, type MercenaryState, type SquireSlot } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { slotLabel } from "$lib/pob-labels";
@@ -11,10 +11,9 @@
 
   type Option = { value: string; label: string; color?: string; search?: string; detail?: string; disabled?: boolean };
 
-  let { merc, items, itemSets, busy, selectedItem, optionsFor, onstate, onselect, onitemhover, onleave }: {
+  let { merc, items, busy, selectedItem, optionsFor, onstate, onselect, onitemhover, onleave }: {
     merc: MercenaryState;
     items: ItemInfo[];
-    itemSets: ItemSetInfo[];
     busy: boolean;
     selectedItem: number | null;
     optionsFor: (slot: SquireSlot) => Option[];
@@ -106,10 +105,10 @@
       id="merc-set"
       class="select"
       value={merc.itemSet?.id}
-      disabled={busy}
+      disabled={busy || merc.itemSets.length < 2}
       onchange={(e) => act(() => engine.setMercenary({ itemSetId: Number(e.currentTarget.value) }))}
     >
-      {#each itemSets as s}
+      {#each merc.itemSets as s (s.id)}
         <option value={s.id}>{setName(s.title)}</option>
       {/each}
     </select>

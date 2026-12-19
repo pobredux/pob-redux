@@ -1833,7 +1833,9 @@ export interface MercenaryState {
   level: number | null;
   effectiveLevel: number | null;
   itemSet: { id: number; title: string } | null;
-  /** PoB gives the Mercenary the first item set until it has its own, which is usually the character's. */
+  /** The sets it can wear: never one a character uses. */
+  itemSets: { id: number; title: string }[];
+  /** Only while the character has the Mercenary's set open. */
   sharesItemSet: boolean;
   uniqueSlots: string[];
   slots: MercenarySlot[];

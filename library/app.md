@@ -479,8 +479,9 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   the equipped item, and a live paste-item tester. **Save** names the regex and keeps it in Tools >
   Regex and on Overview. In PoE1 the Mercenary sub-tab is always there. The Squire sub-tab
   (PoE2) appears for a Knight or a build with Summon Squire, and Wickerman when the build uses it. The Mercenary sub-tab sets the
-  Mercenary's type, level and item set (**Give it its own set** when it still wears the
-  character's), equips its gear from items the character does not wear (uniques only in slots a
+  Mercenary's type, level and item set (it has a set of its own from the start; **Give it its
+  own set** shows only while the character has that set open), equips its gear from items the
+  character does not wear (uniques only in slots a
   Luminary passive unlocks; items the character wears are listed but cannot be picked), and adds its
   skills and their supports; the star makes a Mercenary skill the main skill, which shows the
   Mercenary's stats in the sidebar. A build without one gets
