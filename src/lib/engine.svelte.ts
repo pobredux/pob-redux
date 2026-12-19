@@ -2451,6 +2451,8 @@ export interface BuySimilarInfo {
   baseName: string | null;
   realms: string[];
   listed: string[];
+  /** Trade site status id of each `listed` label. */
+  listedStatus: string[];
   defences: { label: string; value: number }[];
   /** `searchable` is false when the trade site has no filter for the mod; `ranged` rows take min/max. */
   mods: { lines: string[]; type: string; searchable: boolean; value: number | string | null; ranged: boolean }[];

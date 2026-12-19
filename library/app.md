@@ -824,9 +824,10 @@ conversation until it is closed or the next answer is read.
   It does not see seller names.
 - Hovering a jewel socket row, or a special jewel row, shows where its socket sits on the tree.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
-  dialog with league, listing status and the item's mods to tick, then **Open search**. From an
-  Optimize proposal it starts on **Weighted by build**: a weighted-sum search with the aim's DPS,
-  Life and Effective HP weights and an optional max price; **Exact mods** is the tick-list search.
+  dialog with league, listing status (Instant Buyout at first) and the item's mods to tick, then
+  **Open search**. From an Optimize proposal it starts on **Weighted by build**: a weighted-sum
+  search with the aim's DPS, Life and Effective HP weights, the listing status and an optional max
+  price; **Exact mods** is the tick-list search.
 - Searches open in the browser, or in an app window when Settings, General, "Open trade searches in
   the app" is on. PoE2 searches open on pathofexile2.com/trade and PoE1 searches on
   pathofexile.com/trade. The site lists a weighted search cheapest first; click the sum on a result to

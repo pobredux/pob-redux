@@ -50,6 +50,21 @@ fn parse_link(engine: &Engine, result: Value, expected_link: &str) -> Value {
     unpack(engine, state)
 }
 
+fn check_listed_status(engine: &Engine, params: &Value, expected_link: &str) {
+    let item = json!({ "raw": params["item_text"], "slot": params["slot"] });
+    let info = engine.call("buy_similar_info", &item).unwrap();
+    let statuses = info["listedStatus"].as_array().unwrap();
+    assert_eq!(info["listed"].as_array().unwrap().len(), statuses.len());
+    assert_eq!(info["listed"][0], "Instant Buyout");
+    assert_eq!(info["listedStatus"], json!(["securable", "available", "online", "any"]));
+    for status in statuses {
+        let mut search = params.clone();
+        search["status"] = status.clone();
+        let query = parse_link(engine, engine.call("weighted_trade_link", &search).unwrap(), expected_link);
+        assert_eq!(&query["status"]["option"], status);
+    }
+}
+
 fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) {
     let root = std::env::var_os(root_env).map(PathBuf::from).unwrap_or_else(|| {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -152,7 +167,10 @@ fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) 
         json!({ "max": 30 })
     );
 
+    check_listed_status(&engine, &params, expected_link);
+
     for (key, value) in [
+        ("status", json!("bad-status")),
         ("slot", json!("Ring 1")),
         ("currency", json!("bad-currency")),
         ("item_text", json!("Rarity: Normal\nRawhide Boots")),

@@ -14062,7 +14062,13 @@ M.compare_copy_item = function(p)
 end
 
 -- The trade URL comes from CompareBuySimilar's own buildURL, read as an upvalue of its popup.
-itemUtil.buySimilar, itemUtil.buySimilarUrl, itemUtil.buySimilarListed, itemUtil.buySimilarHelpers = nil, nil, nil, nil
+itemUtil.buySimilar, itemUtil.buySimilarUrl, itemUtil.buySimilarHelpers = nil, nil, nil
+itemUtil.buySimilarListed = {
+	{ label = "Instant Buyout", apiValue = "securable" },
+	{ label = "Instant Buyout & In Person", apiValue = "available" },
+	{ label = "In Person (Online)", apiValue = "online" },
+	{ label = "Any", apiValue = "any" },
+}
 
 function itemUtil.buySimilarModule()
 	if itemUtil.buySimilar then return itemUtil.buySimilar end
@@ -14078,10 +14084,16 @@ function itemUtil.buySimilarModule()
 		local name, value = debug.getupvalue(itemUtil.buySimilar.openPopup, i)
 		if not name then break end
 		if name == "buildURL" then itemUtil.buySimilarUrl = value end
-		if name == "LISTED_STATUS_LABELS" then itemUtil.buySimilarListed = value end
 		i = i + 1
 	end
 	if not itemUtil.buySimilarUrl then error("this Path of Building version has no Buy Similar search", 0) end
+	i = 1
+	while true do
+		local name, value = debug.getupvalue(itemUtil.buySimilarUrl, i)
+		if not name then break end
+		if name == "LISTED_STATUS_OPTIONS" then itemUtil.buySimilarListed = value end
+		i = i + 1
+	end
 	return itemUtil.buySimilar
 end
 
@@ -14167,9 +14179,10 @@ M.buy_similar_info = function(p)
 	for i, d in ipairs(defences) do
 		outDefences[i] = { label = d.label, value = math.floor(d.value) }
 	end
-	local listed = array({})
-	for i, l in ipairs(itemUtil.buySimilarListed or { "Instant Buyout", "Instant Buyout & In Person", "In Person (Online)", "Any" }) do
-		listed[i] = l
+	local listed, listedStatus = array({}), array({})
+	for i, option in ipairs(itemUtil.buySimilarListed) do
+		listed[i] = option.label
+		listedStatus[i] = option.apiValue
 	end
 	return {
 		name = item.name,
@@ -14178,6 +14191,7 @@ M.buy_similar_info = function(p)
 		baseName = opt(item.baseName),
 		realms = IS_POE2 and array({ "PoE2" }) or array({ "PC", "PS4", "Xbox" }),
 		listed = listed,
+		listedStatus = listedStatus,
 		defences = outDefences,
 		mods = outMods,
 	}

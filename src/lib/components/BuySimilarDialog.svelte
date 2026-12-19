@@ -107,6 +107,7 @@
                 slot: target.slot,
                 league,
                 realm: TRADE_REALM[realm],
+                status: info.listedStatus[listed - 1],
                 currency,
                 max_price: maxPrice != null && maxPrice > 0 ? maxPrice : undefined,
                 stat_weights: weights.map(({ stat, weightMult }) => ({ stat, weightMult })),
@@ -182,19 +183,18 @@
               {#each leagues as l (l.id)}<option value={l.id}>{l.text}</option>{/each}
             </select>
           </label>
+          <label class="fld">
+            <span class="label">{m.buy_listed()}</span>
+            <select class="select sm" bind:value={listed}>
+              {#each info.listed as l, i}<option value={i + 1}>{listedLabel(l)}</option>{/each}
+            </select>
+          </label>
           {#if weighted}
             <label class="fld">
               <span class="label">{m.buy_max_price()}</span>
               <input class="input sm num price" type="number" min="0" placeholder={m.buy_any_price()} bind:value={maxPrice} />
               <select class="select sm" bind:value={currency} disabled={currencies.length === 0}>
                 {#each currencies as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-              </select>
-            </label>
-          {:else}
-            <label class="fld">
-              <span class="label">{m.buy_listed()}</span>
-              <select class="select sm" bind:value={listed}>
-                {#each info.listed as l, i}<option value={i + 1}>{listedLabel(l)}</option>{/each}
               </select>
             </label>
           {/if}
