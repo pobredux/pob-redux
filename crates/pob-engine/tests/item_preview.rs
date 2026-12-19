@@ -1630,3 +1630,117 @@ fn trade_site_popup_text_reads_like_game_text() {
     drop(engine);
     std::fs::remove_dir_all(user_dir).unwrap();
 }
+
+#[test]
+fn imported_affixes_keep_their_marks_and_rolls_when_edited() {
+    let root = std::env::var_os("POB_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob")
+        });
+    if !root.join("Launch.lua").is_file() {
+        return;
+    }
+    let user_dir = std::env::temp_dir().join(format!("pob-imported-affixes-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig {
+        pob_root: root,
+        user_dir: user_dir.clone(),
+        cache_dir: None,
+        data_dir: None,
+    })
+    .unwrap();
+    if engine.call("version", &Value::Null).unwrap()["game"] == "poe1" {
+        return;
+    }
+    engine.call("new_build", &json!({})).unwrap();
+    let raw = engine
+        .eval(
+            r#"
+            local b = launch.main.modes.BUILD
+            b.importTab:ImportItem({
+                id = "imported", frameType = 2, name = "Beast Spiral", typeLine = "Gold Ring",
+                inventoryId = "Ring", ilvl = 80,
+                mods = {
+                    fractured = { { id = "AddedLightningDamage6", stats = { attack_minimum_added_lightning_damage = 2, attack_maximum_added_lightning_damage = 35 } } },
+                    crafted = { { id = "ColdResist7", stats = { ["base_cold_damage_resistance_%"] = 39 } } },
+                },
+            })
+            return b.itemsTab.items[b.itemsTab.slots["Ring 1"].selItemId].raw
+            "#,
+        )
+        .unwrap();
+    let data = engine
+        .call("item_customization", &json!({ "raw": raw }))
+        .unwrap();
+    assert_eq!(data["affixes"]["crafted"], true);
+    assert_eq!(
+        data["affixes"]["prefixes"][0]["value"],
+        "Adds 2 to 35 Lightning damage to Attacks"
+    );
+    assert!(
+        data["modifiers"].as_array().unwrap().iter().all(|m| m["section"] != "explicit"),
+        "an affix line is edited with the affix controls: {}", data["modifiers"]
+    );
+    let edited = engine
+        .call(
+            "item_customize",
+            &json!({ "raw": raw, "operation": "affix", "table": "prefixes", "index": 1, "modId": "AddedLightningDamage6", "range": 1 }),
+        )
+        .unwrap();
+    let text = edited["raw"].as_str().unwrap();
+    assert!(text.contains("Prefix: {fractured}{range:1}AddedLightningDamage6"), "{text}");
+    assert!(text.contains("{crafted}") && text.contains("+39% to Cold Resistance"), "{text}");
+
+    let split = "Rarity: Rare\nSplit rolls\nChain Mail\nCrafted: true\nItem Level: 80\nPrefix: {range:0,1}LocalBaseArmourAndEvasionRating3\nImplicits: 0";
+    let value = engine.call("item_customization", &json!({ "raw": split })).unwrap()["affixes"]["prefixes"][0]["value"].clone();
+    assert_eq!(value, "+47 to Armour/+64 to Evasion Rating");
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn a_bloodmarked_modifier_survives_an_affix_change() {
+    let root = std::env::var_os("POB_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob")
+        });
+    if !root.join("Launch.lua").is_file() {
+        return;
+    }
+    let user_dir = std::env::temp_dir().join(format!("pob-bloodmarked-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig {
+        pob_root: root,
+        user_dir: user_dir.clone(),
+        cache_dir: None,
+        data_dir: None,
+    })
+    .unwrap();
+    if engine.call("version", &Value::Null).unwrap()["game"] == "poe1" {
+        return;
+    }
+    engine.call("new_build", &json!({})).unwrap();
+    let raw = "Rarity: Rare\nBlood candidate\nIron Ring\nCrafted: true\nItem Level: 80\nImplicits: 0";
+    let start = engine.call("item_customization", &json!({ "raw": raw })).unwrap();
+    assert!(
+        start["modifierSources"].as_array().unwrap().iter().any(|s| s["id"] == "BLOODMARKED"),
+        "{}", start["modifierSources"]
+    );
+    let query = json!({ "raw": raw, "source": "BLOODMARKED", "query": "Wind Skill Gems" });
+    let option = engine.call("item_modifier_options", &query).unwrap()["options"][0].clone();
+    let marked = engine
+        .call(
+            "item_customize",
+            &json!({ "raw": raw, "operation": "add_modifier", "source": "BLOODMARKED", "modId": option["id"], "label": option["label"] }),
+        )
+        .unwrap();
+    let prefix = &marked["affixes"]["prefixes"][0]["options"][0]["modIds"][0];
+    let edited = engine
+        .call(
+            "item_customize",
+            &json!({ "raw": marked["raw"], "operation": "affix", "table": "prefixes", "index": 1, "modId": prefix }),
+        )
+        .unwrap();
+    let text = edited["raw"].as_str().unwrap();
+    assert!(text.contains("+1 to Level of all Wind Skill Gems"), "{text}");
+    let _ = std::fs::remove_dir_all(user_dir);
+}

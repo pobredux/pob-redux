@@ -1,0 +1,41 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Sat, 19 Dec 2026 13:13:55 -0800
+Subject: [PATCH] Count "+1 to Limit" for Earthquake's Aftershock again
+
+#2923 renamed the "+1 to Limit" modifier from AdditionalCooldownUses to
+SkillLimit. #2535, merged after it, still reads the old name.
+---
+ src/Modules/CalcOffence.lua  | 2 +-
+ src/Modules/CalcSections.lua | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 50b57640d..b1df37c1c 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2353,7 +2353,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		-- Limit on the active patches that each detonate once (e.g. Earthquake's Jagged Ground), "+X to Limit" included
+ 		if skillData.hitRateLimitedByDetonation then
+ 			local baseLimit = skillModList:Sum("BASE", skillCfg, "ActiveEarthquakeLimit")
+-			local additionalLimit = skillModList:Sum("BASE", skillCfg, "AdditionalCooldownUses")
++			local additionalLimit = skillModList:Sum("BASE", skillCfg, "SkillLimit")
+ 			output.ActiveEarthquakeLimit = m_floor(baseLimit + additionalLimit)
+ 			if breakdown then
+ 				breakdown.ActiveEarthquakeLimit = {
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 29c8da8ae..594960f79 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -776,7 +776,7 @@ return {
+ 	{ label = "Sustainable Trauma", haveOutput = "SustainableTrauma", { format = "{0:output:SustainableTrauma}", { breakdown = "SustainableTrauma" }, { modName = { "ExtraTrauma", "RepeatCount", "Duration", "PrimaryDuration", "SecondaryDuration", "DamagingAilmentDuration"}, cfg = "skill" }, }, },
+ 	{ label = "Detonation Time", haveOutput = "DetonationTime", { format = "{3:output:DetonationTime}s", { breakdown = "DetonationTime" }, { modName = { "DetonationTime" }, cfg = "skill" } }},
+ 	{ label = "Corrupted Blood", haveOutput = "CorruptedBlood", { format = "{3:output:CorruptedBlood}", { breakdown = "CorruptedBlood" }, { modName = { "CorruptedBlood", "CorruptedBloodMultiplyByMonsterPower" }, cfg = "skill" } }},
+-	{ label = "Limit", haveOutput = "ActiveEarthquakeLimit", { format = "{0:output:ActiveEarthquakeLimit}", { breakdown = "ActiveEarthquakeLimit" }, { modName = { "ActiveEarthquakeLimit", "AdditionalCooldownUses" }, cfg = "skill" }, }, },
++	{ label = "Limit", haveOutput = "ActiveEarthquakeLimit", { format = "{0:output:ActiveEarthquakeLimit}", { breakdown = "ActiveEarthquakeLimit" }, { modName = { "ActiveEarthquakeLimit", "SkillLimit" }, cfg = "skill" }, }, },
+ 	{ label = "Repeat Count", haveOutput = "RepeatCount", { format = "{output:Repeats}", { modName = { "RepeatCount" }, cfg = "skill" }, }, },
+ 	{ label = "Projectile Count", flag = "projectile", { format = "{output:ProjectileCount}", { modName = { "NoAdditionalProjectiles" , "ProjectileCount", "SurpassingProjectileChance", "TwoAdditionalProjectilesChance" }, cfg = "skill" }, }, },
+ 	{ label = "2 Add. Proj. Chance", haveOutput = "TwoAdditionalProjectiles", { format = "{output:TwoAdditionalProjectiles}%", { modName = { "TwoAdditionalProjectilesChance", "NoAdditionalProjectiles" }, cfg = "skill" }, }, },
+-- 
+2.56.1.windows.1
+

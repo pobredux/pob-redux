@@ -8624,7 +8624,8 @@ end
 
 function M._affix.render(mod, range)
 	local lines = {}
-	for _, line in ipairs(mod) do lines[#lines + 1] = itemLib.applyRange(line, range) end
+	local ranges = itemLib.getModLineRanges and itemLib.getModLineRanges(mod, range)
+	for i, line in ipairs(mod) do lines[#lines + 1] = itemLib.applyRange(line, ranges and ranges[i] or range) end
 	return table.concat(lines, "/")
 end
 
@@ -8769,10 +8770,10 @@ function M._affix.applyEdit(item, tableName, index, modId, range, series)
 	end
 	if not valid then error("affix is not compatible with this item", 0) end
 	if range ~= nil and (type(range) ~= "number" or range < 0 or range > 1) then error("invalid affix roll", 0) end
-	item[tableName][index] = {
-		modId = modId,
-		range = tonumber(range) or (main.defaultItemAffixQuality or 0.5),
-	}
+	local old = item[tableName][index] or {}
+	local affix = { modId = modId, range = tonumber(range) or (main.defaultItemAffixQuality or 0.5) }
+	for _, flag in ipairs(itemLib.affixFlags or { "fractured" }) do affix[flag] = old[flag] end
+	item[tableName][index] = affix
 	item:Craft()
 	itemUtil.commitItemEdit(item)
 end
@@ -9205,8 +9206,8 @@ end
 do
 	local lineTables = { explicit = "explicitModLines", implicit = "implicitModLines", enchant = "enchantModLines" }
 	local function editableModifier(item, section, line)
-		-- Craft() overwrites explicit lines from affix definitions, keeping custom and bench lines.
-		return not line.rune and not (item.crafted and section == "explicit" and not line.custom and not line.crafted)
+		-- Craft() overwrites explicit lines from affix definitions, keeping custom lines and PoE1's bench lines.
+		return not line.rune and not (item.crafted and section == "explicit" and not line.custom and (IS_POE2 or not line.crafted))
 	end
 	local function ranged(line)
 		return not line.extra and type(line.range) ~= "table" and line.line:match("%(%-?[%d%.]+%-%-?[%d%.]+%)") ~= nil
@@ -9379,10 +9380,10 @@ do
 				if p.source then
 					local entry = M._modifierPopup(item, function(c) return M._modifierList(c, p.source)[tonumber(p.modId) or 0] end)
 					if not entry or (p.label and M._modifierLabel(entry.label) ~= p.label) then error("the modifier list changed; pick it again", 0) end
-					-- As PoB's addModifier writes them; a desecrated line is also custom.
+					-- As PoB's addModifier writes them; desecrated and Bloodmarked lines are also custom.
 					for _, line in ipairs(entry.mod) do
 						table.insert(item.explicitModLines, { line = line, modTags = entry.mod.modTags, [entry.type] = true,
-							custom = entry.type == "desecrated" or nil, range = main.defaultItemAffixQuality or 0.5 })
+							custom = (p.source == "DESECRATED" or p.source == "BLOODMARKED") or nil, range = main.defaultItemAffixQuality or 0.5 })
 					end
 				else
 					table.insert(item.explicitModLines, { line = singleLine(p.text), custom = true, range = main.defaultItemAffixQuality or 0.5 })
@@ -9707,9 +9708,10 @@ end
 -- PoB's "other trades" rows: unique items searched by name and weighed by their own mods.
 function itemUtil.tradeSpecials()
 	if IS_POE2 then
-		return { { name = "Megalomaniac", needs = "socket" }, { name = "Heart of the Well", needs = "socket" }, { name = "Against the Darkness", needs = "socket" } }
+		return { { name = "Megalomaniac", needs = "socket", corrupted = true }, { name = "Heart of the Well", needs = "socket" }, { name = "Against the Darkness", needs = "socket" },
+			{ name = "Pale Sovereign's Demand", needs = "socket", corrupted = true } }
 	end
-	return { { name = "Megalomaniac" }, { name = "Watcher's Eye", needs = "socket" }, { name = "Pearl of Tsoatha", needs = "ring" } }
+	return { { name = "Megalomaniac", corrupted = true }, { name = "Watcher's Eye", needs = "socket" }, { name = "Pearl of Tsoatha", needs = "ring" } }
 end
 
 function itemUtil.tradeSockets()
@@ -9734,7 +9736,7 @@ function itemUtil.tradeTarget(p)
 			if special.name == p.special then def = special end
 		end
 		if not def then error("unknown trade row " .. tostring(p.special), 0) end
-		local slotTbl = { slotName = def.name, unique = true, alreadyCorrupted = def.name == "Megalomaniac" or nil }
+		local slotTbl = { slotName = def.name, unique = true, alreadyCorrupted = def.corrupted }
 		local slot
 		if def.needs == "ring" then
 			slot = itemsTab.slots[tostring(p.ringSlot or "Ring 1")]

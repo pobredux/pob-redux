@@ -1,4 +1,4 @@
-From ea96f708229bc580547f4a6b82e5a00d9e5e91a7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: YayFeminism <99383343+YayFeminism@users.noreply.github.com>
 Date: Sat, 12 Dec 2026 14:53:04 +0300
 Subject: [PATCH] Add 48 new 1.0 unique items (upstream PR #2756)
@@ -23,36 +23,36 @@ Adds the uniques new in PoE2 1.0, such as Screamcatcher, Bonemeld, Duskblight an
  15 files changed, 524 insertions(+)
 
 diff --git a/src/Data/Uniques/amulet.lua b/src/Data/Uniques/amulet.lua
-index f7d21f9e1..542b646eb 100644
+index c61845af0..044829a81 100644
 --- a/src/Data/Uniques/amulet.lua
 +++ b/src/Data/Uniques/amulet.lua
 @@ -309,5 +309,68 @@ Implicits: 1
- {variant:2}your Ailments on them
- {variant:1}{tags:fire,cold,lightning}(20-30)% reduced Duration of Ignite, Shock and Chill on Enemies
- {variant:2}{tags:fire,cold,lightning}(30-40)% reduced Duration of Ignite, Shock and Chill on Enemies
+ {variant:2}{tags:damage}your Ailments on them
+ {variant:1}{tags:elemental,fire,cold,lightning,ailment}(20-30)% reduced Duration of Ignite, Shock and Chill on Enemies
+ {variant:2}{tags:elemental,fire,cold,lightning,ailment}(30-40)% reduced Duration of Ignite, Shock and Chill on Enemies
 +]],[[
 +Bonemeld
 +Gold Amulet
 +Requires Level 45
 +Implicits: 1
-+(12-20)% increased Rarity of Items found
-+{tags:minion}+(1-2) to Level of all Minion Skills
++{tags:drop}(12-20)% increased Rarity of Items found
++{tags:minion,gem}+(1-2) to Level of all Minion Skills
 +{tags:attribute}+(10-15) to all Attributes
-++1% Chance to Block per Undead Minion
++{tags:block}+1% Chance to Block per Undead Minion
 +{tags:minion}Minions Revive (30-50)% slower
-+{tags:defences}+50 to Armour per Undead Minion
++{tags:defences,armour}+50 to Armour per Undead Minion
 +]],[[
 +Dreadroar
 +Bloodstone Amulet
 +Requires Level 42
 +Implicits: 2
 +Grants Skill: Level (1-20) Maul
-+{tags:life}+(30-40) to maximum Life
-+{tags:physical,attack}Adds (8-13) to (17-22) Physical Damage to Attacks
-+{tags:defences}(30-40)% increased Armour
++{tags:resource,life}+(30-40) to maximum Life
++{tags:physical_damage,damage,physical,attack}Adds (8-13) to (17-22) Physical Damage to Attacks
++{tags:defences,armour}(30-40)% increased Armour
 +(30-40)% increased Stun Buildup
-+Lose all Rage when you use a Warcry to empower 1 additional Attack per 15 Rage Lost
-+{tags:life}Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage
++{tags:skill}Lose all Rage when you use a Warcry to empower 1 additional Attack per 15 Rage Lost
++{tags:resource,life}Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage
 +Feral
 +]],[[
 +Fellflight
@@ -61,11 +61,11 @@ index f7d21f9e1..542b646eb 100644
 +Implicits: 2
 +Grants Skill: Level (1-20) Rend
 +{tags:attribute}+(5-7) to all Attributes
-+{tags:fire,attack}Adds (5-8) to (11-15) Fire damage to Attacks
-+{tags:lightning,attack}Adds 1 to (17-21) Lightning damage to Attacks
-+{tags:fire}(30-40)% increased Flammability Magnitude
-+{tags:lightning}(20-30)% increased chance to Shock
-+Gain a Power Charge every 3 seconds while Sprinting
++{tags:elemental_damage,damage,elemental,fire,attack}Adds (5-8) to (11-15) Fire damage to Attacks
++{tags:elemental_damage,damage,elemental,lightning,attack}Adds 1 to (17-21) Lightning damage to Attacks
++{tags:elemental,fire,ailment}(30-40)% increased Flammability Magnitude
++{tags:elemental,lightning,ailment}(20-30)% increased chance to Shock
++{tags:power_charge}Gain a Power Charge every 3 seconds while Sprinting
 +Gain 2 Rage per second while Sprinting
 +Feral
 +]],[[
@@ -74,12 +74,12 @@ index f7d21f9e1..542b646eb 100644
 +Requires Level 42
 +Implicits: 2
 +Grants Skill: Level (1-20) Shred
-+{tags:defences}+(20-30) to maximum Energy Shield
-+{tags:cold,attack}Adds (8-13) to (19-25) Cold damage to Attacks
-+{tags:life}+(40-60) to maximum Life
-+{tags:cold}+(30-42)% to Cold Resistance
-+Hits that Freeze targets always inflict Bleeding
-+{tags:cold}Every Rage also Grants 2% increased Freeze Buildup
++{tags:defences,energy_shield}+(20-30) to maximum Energy Shield
++{tags:elemental_damage,damage,elemental,cold,attack}Adds (8-13) to (19-25) Cold damage to Attacks
++{tags:resource,life}+(40-60) to maximum Life
++{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}+(30-42)% to Cold Resistance
++{tags:bleed,ailment}Hits that Freeze targets always inflict Bleeding
++{tags:elemental,cold,ailment}Every Rage also Grants 2% increased Freeze Buildup
 +{tags:speed}10% increased Movement Speed while Sprinting
 +Feral
 +]],[[
@@ -88,71 +88,71 @@ index f7d21f9e1..542b646eb 100644
 +Requires Level 53
 +Implicits: 1
 +{tags:attribute}+(10-15) to Intelligence
-+{tags:chaos,caster}+1 to Level of all Chaos Spell Skills
++{tags:chaos,caster,gem}+1 to Level of all Chaos Spell Skills
 +Mana Flasks gain 0.5 charges per Second
-+{tags:chaos}When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50%
-+{tags:chaos}That Spell deals 2% more Chaos Damage over Time per Flask Charge removed this way
++{tags:chaos_damage,damage,chaos}When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50%
++{tags:chaos_damage,damage,chaos}That Spell deals 2% more Chaos Damage over Time per Flask Charge removed this way
 +Consume all Power Charges every 8 seconds to cause Mana Flasks to gain 20 Flask Charges per Power Charge Consumed
  ]],
  }
 diff --git a/src/Data/Uniques/belt.lua b/src/Data/Uniques/belt.lua
-index 7133bcfc6..aa8796691 100644
+index e5bd52e70..036b07af0 100644
 --- a/src/Data/Uniques/belt.lua
 +++ b/src/Data/Uniques/belt.lua
-@@ -300,5 +300,30 @@ Has (1-3) Charm Slot
+@@ -300,5 +300,30 @@ Implicits: 2
  {variant:3}Skills from Corrupted Gems have (15-25)% increased Cost Efficiency during any Flask Effect
- Corrupted Blood cannot be inflicted on you
- {variant:1,2}(10-30)% increased Charm Charges used
+ {tags:bleed,physical,ailment}Corrupted Blood cannot be inflicted on you
+ {variant:1,2}{tags:charm}(10-30)% increased Charm Charges used
 +]],[[
 +Siegebreaker
 +Ornate Belt
 +Requires Level 50
 +Implicits: 3
 +Grants Skill: Level (1-20) Bunkerbuster
-+Has (1-3) Charm Slot
-+(10-15)% reduced Charm Charges used
-++(60-100) to maximum Life
-++(20-30) to Strength
-+Minions have (20-30)% increased maximum Life
-+Minions Regenerate (1-2)% of maximum Life per second
-+-1.5 seconds to Minion Revival timer when you cast Bunkerbuster
++{tags:charm}Has (1-3) Charm Slot
++{tags:charm}(10-15)% reduced Charm Charges used
++{tags:resource,life}+(60-100) to maximum Life
++{tags:attribute}+(20-30) to Strength
++{tags:resource,life,minion}Minions have (20-30)% increased maximum Life
++{tags:resource,life,minion}Minions Regenerate (1-2)% of maximum Life per second
++{tags:minion}-1.5 seconds to Minion Revival timer when you cast Bunkerbuster
 +]],[[
 +Solerai's Radiance
 +Plate Belt
 +Requires Level 45
 +Implicits: 3
 +Grants Skill: Level (1-20) Blazing Glare
-++(140-180) to Armour
-+Has (1-3) Charm Slot
-++(30-50)% to Fire Resistance
++{tags:defences,armour}+(140-180) to Armour
++{tags:charm}Has (1-3) Charm Slot
++{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}+(30-50)% to Fire Resistance
 +(10-20)% increased Light Radius
-+Ignites you inflict on Blinded targets deal Damage (80-100)% faster
++{tags:elemental_damage,damage,elemental,fire,ailment}Ignites you inflict on Blinded targets deal Damage (80-100)% faster
 +Targets Blinded by you cannot inflict Damaging Ailments
  ]],
  }
 diff --git a/src/Data/Uniques/body.lua b/src/Data/Uniques/body.lua
-index e6791984c..4b741d627 100644
+index 1acf01d38..cafb4c5e9 100644
 --- a/src/Data/Uniques/body.lua
 +++ b/src/Data/Uniques/body.lua
 @@ -164,6 +164,15 @@ Variant: Current
- +(10-20) to Strength
+ {tags:attribute}+(10-20) to Strength
  {variant:2}+(60-80) to Stun Threshold
- 50% of Physical Damage prevented Recouped as Life
+ {tags:resource,life,physical}50% of Physical Damage prevented Recouped as Life
 +]],[[
 +The Leviathan
 +Chieftain Cuirass
-+(150-300)% increased Armour
++{tags:defences,armour}(150-300)% increased Armour
 ++30 to Spirit
-++(35-50)% to Fire and Cold Resistances
++{tags:cold_resistance,elemental_resistance,fire_resistance,elemental,fire,cold,resistance}+(35-50)% to Fire and Cold Resistances
 +Gain 1 Leviathan Scale every 4 seconds
 +Gain 3 Leviathan Scales for each Endurance Charge you consume
-+You have no Lightning Resistance
++{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}You have no Lightning Resistance
  ]],
  -- Body: Evasion
  [[
 @@ -307,6 +316,15 @@ Implicits: 1
- (40-60)% reduced Duration of Bleeding on You
- (40-60)% reduced Poison Duration on you
+ {tags:bleed,physical,ailment}(40-60)% reduced Duration of Bleeding on You
+ {tags:poison,chaos,ailment}(40-60)% reduced Poison Duration on you
  You can have two Companions of different types
 +]],[[
 +The Wanderer
@@ -160,7 +160,7 @@ index e6791984c..4b741d627 100644
 ++(100-150) to Ailment Threshold
 +20% increased Experience gain
 +1% reduced Experience gained per 5 Player levels
-+Ignore all Movement Penalties from Armour
++{tags:speed}Ignore all Movement Penalties from Armour
 +You cannot increase the Rarity of Items found
 +Wayfarer
  ]],
@@ -175,35 +175,35 @@ index e6791984c..4b741d627 100644
 +Gladiator Armour
 +Implicits: 1
 +Generate 1 Glory when Hit by an Enemy
-+(120-160)% increased Armour and Evasion
-++(10-20) to Strength and Dexterity
-+Gain 1 Daresso's Dance whenever you Consume a Frenzy Charge
++{tags:defences,armour,evasion}(120-160)% increased Armour and Evasion
++{tags:attribute}+(10-20) to Strength and Dexterity
++{tags:frenzy_charge}Gain 1 Daresso's Dance whenever you Consume a Frenzy Charge
 +Lose 1 Daresso's Dance when you take damage from a Hit
-++5% of Armour also applies to Elemental Damage per 5% Chance to Deflect that Hit
++{tags:defences}+5% of Armour also applies to Elemental Damage per 5% Chance to Deflect that Hit
  ]],
  -- Body: Armour/Energy Shield
  [[
 @@ -812,6 +840,14 @@ League: Dawn of the Hunt
- (-30-30)% reduced Life Regeneration rate
- (-30-30)% reduced Mana Regeneration Rate
+ {tags:resource,life}(-30-30)% reduced Life Regeneration rate
+ {tags:resource,mana}(-30-30)% reduced Mana Regeneration Rate
  Soul Eater
 +]],[[
 +Sorrowshroud
 +Ascetic Garb
-+(180-240)% increased Evasion and Energy Shield
-++(20-30) to Dexterity
-+(30-50)% increased Critical Hit chance with Ambushing Skills
++{tags:defences,evasion,energy_shield}(180-240)% increased Evasion and Energy Shield
++{tags:attribute}+(20-30) to Dexterity
++{tags:critical}(30-50)% increased Critical Hit chance with Ambushing Skills
 +Shades cannot be damaged by enemies while you have no Equipped Helmet
 +Shade duration is infinite
  ]],
  -- Body: Armour/Evasion/Energy Shield
  [[
 diff --git a/src/Data/Uniques/boots.lua b/src/Data/Uniques/boots.lua
-index 29e5c32f9..bf5c16aeb 100644
+index 86dd63532..dc5127ec3 100644
 --- a/src/Data/Uniques/boots.lua
 +++ b/src/Data/Uniques/boots.lua
 @@ -65,6 +65,26 @@ Variant: Current
- (50-100)% increased Armour
+ {tags:defences,armour}(50-100)% increased Armour
  50% increased Attribute Requirements
  Deal 30% of Overkill damage to enemies within 2 metres of the enemy killed
 +]],[[
@@ -211,7 +211,7 @@ index 29e5c32f9..bf5c16aeb 100644
 +Monument Greaves
 +Implicits: 1
 +Grants Skill: Level (1-20) Mountain's Wake
-++(200-350) to maximum Life
++{tags:resource,life}+(200-350) to maximum Life
 +Cannot be Knocked Back
 +Cannot be Light Stunned
 +Your speed is unaffected by Slows
@@ -220,28 +220,28 @@ index 29e5c32f9..bf5c16aeb 100644
 +]],[[
 +Torchoak Step
 +Reefsteel Greaves
-+(15-20)% increased Movement Speed
-+(60-80)% increased Armour
-++(15-25)% to Fire Resistance
-+(20-30)% increased Totem Placement speed
-+Totems gain Fire Thorns damage equal to (80-100)% of their maximum Life
-+Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to (160-200)% of their maximum Life
++{tags:speed}(15-20)% increased Movement Speed
++{tags:defences,armour}(60-80)% increased Armour
++{tags:elemental_resistance,fire_resistance,elemental,fire,resistance}+(15-25)% to Fire Resistance
++{tags:speed}(20-30)% increased Totem Placement speed
++{tags:elemental_damage,damage,elemental,fire}Totems gain Fire Thorns damage equal to (80-100)% of their maximum Life
++{tags:elemental_damage,damage,elemental,fire}Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to (160-200)% of their maximum Life
  ]],
  -- Boots: Evasion
  [[
 @@ -97,6 +117,10 @@ Variant: Current
- {variant:2}+(15-25)% to Lightning Resistance
+ {variant:2}{tags:elemental_resistance,lightning_resistance,elemental,lightning,resistance}+(15-25)% to Lightning Resistance
  Gain 0% to 40% increased Movement Speed at random when Hit, until Hit again
  ]],[[
 +Seven-League Step
 +Featherweight Boots
-+40% increased Movement Speed
++{tags:speed}40% increased Movement Speed
 +]],[[
  Thunderstep
  Studded Boots
  Source: No longer obtainable
 @@ -208,6 +232,16 @@ Grants Skill: Level (1-20) Black Powder Blitz
- Gain Deflection Rating equal to 20% of Armour
+ {tags:defences,armour}Gain Deflection Rating equal to 20% of Armour
  +(200-300) to Stun Threshold
  You cannot Sprint
 +]],[[
@@ -249,8 +249,8 @@ index 29e5c32f9..bf5c16aeb 100644
 +Bold Sabatons
 +Implicits: 1
 +Grants Skill: Level (1-20) Impurity
-+(20-25)% increased Movement Speed
-+(120-150)% increased Armour and Evasion
++{tags:speed}(20-25)% increased Movement Speed
++{tags:defences,armour,evasion}(120-150)% increased Armour and Evasion
 +(20-30)% increased Light Radius
 ++(40-50)% of Armour also applies to Chaos Damage
 +(40-50)% of Evasion Rating also grants Chaos Damage reduction
@@ -258,27 +258,27 @@ index 29e5c32f9..bf5c16aeb 100644
  -- Boots: Armour/Energy Shield
  [[
 @@ -250,6 +284,16 @@ Variant: Current
- +(17-23)% to Chaos Resistance
+ {tags:chaos_resistance,chaos,resistance}+(17-23)% to Chaos Resistance
  Dodge Roll passes through Enemies
  ]],[[
 +Nightwalker
 +Frayed Shoes
 +Implicits: 1
 +Grants Skill: Level (1-20) Shadowstep
-+10% increased Movement Speed
-++(20-30) to Evasion Rating
-++(15-25) to maximum Energy Shield
-+(20-30)% increased Damage with Ambushing Skills
-+10% increased Movement Speed while in Stealth
++{tags:speed}10% increased Movement Speed
++{tags:defences,evasion}+(20-30) to Evasion Rating
++{tags:defences,evasion,energy_shield}+(15-25) to maximum Energy Shield
++{tags:damage}(20-30)% increased Damage with Ambushing Skills
++{tags:speed}10% increased Movement Speed while in Stealth
 +]],[[
  Powertread
  Hunting Shoes
  Variant: Pre 0.1.1
 diff --git a/src/Data/Uniques/bow.lua b/src/Data/Uniques/bow.lua
-index f10018b7d..871fbd6f8 100644
+index cc8102284..f028ff08e 100644
 --- a/src/Data/Uniques/bow.lua
 +++ b/src/Data/Uniques/bow.lua
-@@ -123,5 +123,31 @@ Chaos Damage from Hits also Contributes to Shock Chance
+@@ -123,5 +123,31 @@ Variant: Current
  Widowhail
  Crude Bow
  (150-250)% increased bonuses gained from Equipped Quiver
@@ -288,30 +288,30 @@ index f10018b7d..871fbd6f8 100644
 +Implicits: 2
 +Grants Skill: Level (1-20) Blazing Vortex
 +Targets can be affected by +1 of your Poisons at the same time
-+Adds (152-195) to (449-517) Fire Damage
-+(13-18)% increased Attack Speed
-+Ignites inflicted with this Weapon Spread to other
-+Enemies that stay within 2 metres for 0.5 seconds
++{tags:elemental_damage,damage,elemental,fire,attack}Adds (152-195) to (449-517) Fire Damage
++{tags:attack,speed}(13-18)% increased Attack Speed
++{tags:elemental,fire,ailment}Ignites inflicted with this Weapon Spread to other
++{tags:elemental,fire,ailment}Enemies that stay within 2 metres for 0.5 seconds
 +Modifiers which make Ignite deal damage faster also affect how quickly it Spreads
-+Ignites you inflict deal Damage (50-100)% faster
-+Avatar of Fire
++{tags:elemental_damage,damage,elemental,fire,ailment}Ignites you inflict deal Damage (50-100)% faster
++{tags:elemental_damage,damage,elemental,fire}Avatar of Fire
 +]],[[
 +Windripper
 +Double Limb Bow
 +Implicits: 2
 +Grants Skill: Level (1-20) Perfect Squall
 +Repeatable Attacks have (20-25)% chance to Repeat an additional time
-+(80-120)% increased Physical Damage
-+Gain (20-30)% of Damage as Extra Lightning Damage
-+Gain (20-30)% of Damage as Extra Cold Damage
-+(12-18)% increased Attack Speed
-+Hits with this weapon Penetrate infinite Lightning Resistance of Shocked monsters
-+Hits with this weapon Penetrate infinite Cold Resistance of Chilled monsters
-+(30-50)% increased Magnitude of Non-Damaging Ailments you inflict
++{tags:physical_damage,damage,physical,attack}(80-120)% increased Physical Damage
++{tags:elemental_damage,damage,elemental,lightning}Gain (20-30)% of Damage as Extra Lightning Damage
++{tags:elemental_damage,damage,elemental,cold}Gain (20-30)% of Damage as Extra Cold Damage
++{tags:attack,speed}(12-18)% increased Attack Speed
++{tags:elemental_damage,damage,elemental,lightning}Hits with this weapon Penetrate infinite Lightning Resistance of Shocked monsters
++{tags:elemental_damage,damage,elemental,cold}Hits with this weapon Penetrate infinite Cold Resistance of Chilled monsters
++{tags:ailment}(30-50)% increased Magnitude of Non-Damaging Ailments you inflict
  ]],
  }
 diff --git a/src/Data/Uniques/dagger.lua b/src/Data/Uniques/dagger.lua
-index 48d36ef04..288469cfc 100644
+index 48d36ef04..e9f9b0994 100644
 --- a/src/Data/Uniques/dagger.lua
 +++ b/src/Data/Uniques/dagger.lua
 @@ -2,5 +2,26 @@
@@ -324,36 +324,36 @@ index 48d36ef04..288469cfc 100644
 +Implicits: 2
 +Grants Skill: Level (1-20) Batwing Brume
 +Projectile Attacks Chain an additional time
-+(200-300)% increased Physical Damage
-++(5-7)% to Critical Hit Chance
-+Hits with this Weapon Impale 5 times
-+Extracting Impales causes you to recover 1% of Extracted damage as life over 4 seconds
-+Targets you have Extracted Impale from cannot ever recover life
++{tags:physical_damage,damage,physical,attack}(200-300)% increased Physical Damage
++{tags:attack,critical}+(5-7)% to Critical Hit Chance
++{tags:physical,attack}Hits with this Weapon Impale 5 times
++{tags:resource,life}Extracting Impales causes you to recover 1% of Extracted damage as life over 4 seconds
++{tags:physical,attack}Targets you have Extracted Impale from cannot ever recover life
 +Projectiles from Spells Chain +1 times
 +]],[[
 +Seske's Spoon
 +Crone Knife
-+Adds (6-9) to (11-16) Physical Damage
-++8% to Critical Hit Chance
-+100% increased Critical Hit chance with Ambushing Skills
-+Hits Daze enemies that are on full life
-+Recover (22-33) Mana when you Kill an Enemy with a Critical Hit
++{tags:physical_damage,damage,physical,attack}Adds (6-9) to (11-16) Physical Damage
++{tags:attack,critical}+8% to Critical Hit Chance
++{tags:critical}100% increased Critical Hit chance with Ambushing Skills
++{tags:physical}Hits Daze enemies that are on full life
++{tags:resource,mana,critical}Recover (22-33) Mana when you Kill an Enemy with a Critical Hit
 +]],
  
  }
 diff --git a/src/Data/Uniques/gloves.lua b/src/Data/Uniques/gloves.lua
-index 2a2c9fd94..497f7c713 100644
+index daf86e947..ff4b7dd63 100644
 --- a/src/Data/Uniques/gloves.lua
 +++ b/src/Data/Uniques/gloves.lua
 @@ -83,6 +83,23 @@ Variant: Current
- {variant:3}+(15-20) to Strength
+ {variant:3}{tags:attribute}+(15-20) to Strength
  {variant:2,3}(20-30)% increased Stun Buildup
  Giant's Blood
 +]],[[
 +Caged Mammoth
 +Titan Mitts
-+(80-110)% increased Armour
-+Adds 10 to 15 Physical Damage to Attacks
++{tags:defences,armour}(80-110)% increased Armour
++{tags:physical_damage,damage,physical,attack}Adds 10 to 15 Physical Damage to Attacks
 +Aftershocks of Slam skills have (10-20)% chance to create Jagged Ground
 +(20-30)% increased Glory generation
 +Melee Skills have (25-75)% reduced Detonation Time
@@ -361,9 +361,9 @@ index 2a2c9fd94..497f7c713 100644
 +]],[[
 +The Celestial Brace
 +Destroyer Mitts
-+(140-200)% increased Armour
-+Adds (12-16) to (24-30) Physical Damage to Attacks
-+(10-15)% increased Block chance
++{tags:defences,armour}(140-200)% increased Armour
++{tags:physical_damage,damage,physical,attack}Adds (12-16) to (24-30) Physical Damage to Attacks
++{tags:block}(10-15)% increased Block chance
 +Gain Fortified when you Block a Hit while your Shield is Raised
 +Your Armour cannot be Broken
  ]],
@@ -378,19 +378,19 @@ index 2a2c9fd94..497f7c713 100644
 +Requires Level 55
 +Implicits: 1
 +Grants Skill: Level (1-20) Chayula's Grasp
-++(40-70) to Evasion Rating
-++(30-50) to maximum Energy Shield
-++(30-50) to maximum Energy Shield
++{tags:defences,evasion,energy_shield}+(40-70) to Evasion Rating
++{tags:defences,energy_shield}+(30-50) to maximum Energy Shield
++{tags:defences,energy_shield}+(30-50) to maximum Energy Shield
 +100% increased Attribute Requirements
-+(10-15)% increased Cast Speed
-+(40-60)% increased Mana Cost Efficiency of Curses
-+Curse Skills have (30-50)% increased Skill Effect Duration
++{tags:caster_speed,caster,speed}(10-15)% increased Cast Speed
++{tags:resource,mana,curse}(40-60)% increased Mana Cost Efficiency of Curses
++{tags:caster,curse}Curse Skills have (30-50)% increased Skill Effect Duration
 +]],[[
  Hand of Wisdom and Action
  Variant: Pre 0.2.0
  Variant: Current
 diff --git a/src/Data/Uniques/helmet.lua b/src/Data/Uniques/helmet.lua
-index cc83e54ce..ad2a95d01 100644
+index 3fb17ddfb..2800da9f5 100644
 --- a/src/Data/Uniques/helmet.lua
 +++ b/src/Data/Uniques/helmet.lua
 @@ -3,6 +3,16 @@
@@ -399,45 +399,45 @@ index cc83e54ce..ad2a95d01 100644
  [[
 +Abyssus
 +Goliath Greathelm
-+(200-300)% increased Armour
-+(30-40)% increased Critical Hit Chance
-++(10-20) to all Attributes
-+Every Rage also grants 1 to 3 Added Physical Damage to Melee Attacks
-+Every Rage also grants 1% increased physical Damage Taken
-+Every Rage also grants 1 Life gained per enemy killed
++{tags:defences,armour}(200-300)% increased Armour
++{tags:critical}(30-40)% increased Critical Hit Chance
++{tags:attribute}+(10-20) to all Attributes
++{tags:physical_damage,damage,physical}Every Rage also grants 1 to 3 Added Physical Damage to Melee Attacks
++{tags:physical}Every Rage also grants 1% increased physical Damage Taken
++{tags:resource,life}Every Rage also grants 1 Life gained per enemy killed
 +Extra gore
 +]],[[
  Black Sun Crest
  Wrapped Greathelm
- (50-80)% increased Armour
+ {tags:defences,armour}(50-80)% increased Armour
 @@ -383,6 +393,15 @@ Shielded Helm
- +(75-125) to Accuracy Rating
- (10-15) Life Regeneration per second
+ {tags:attack}+(75-125) to Accuracy Rating
+ {tags:flat_life_regen,resource,life}(10-15) Life Regeneration per second
  Deal 4% increased Damage with Hits to Rare or Unique Enemies for each second they've ever been in your Presence, up to a maximum of 200%
 +]],[[
 +The Honoured Dead
 +Closed Helm
-+10% increased Movement Speed
-+(100-150)% increased Armour and Evasion
-++(115-155) to maximum Life
-++(11-17)% to Chaos Resistance
-+Targets you Fully Armour Break count as on Full Life
-+Critical Hits Break (500-750) Armour
++{tags:speed}10% increased Movement Speed
++{tags:defences,armour,evasion}(100-150)% increased Armour and Evasion
++{tags:resource,life}+(115-155) to maximum Life
++{tags:chaos_resistance,chaos,resistance}+(11-17)% to Chaos Resistance
++{tags:attack}Targets you Fully Armour Break count as on Full Life
++{tags:attack}Critical Hits Break (500-750) Armour
  ]],
  -- Helmet: Armour/Energy Shield
  [[
 @@ -470,6 +489,16 @@ Martyr Crown
- +(10-20) to all Attributes
+ {tags:attribute}+(10-20) to all Attributes
  40% reduced Light Radius
- You have no Elemental Resistances
+ {tags:elemental_resistance,elemental,resistance}You have no Elemental Resistances
 +]],[[
 +The Hallowed Monarch
 +Lavish Crown
 +Implicits: 1
 +Grants Skill: Level (1-20) Holyflame Link
-+(150-200)% increased Armour and Energy Shield
-++(10-15) to all Attributes
-++(10-15)% to all Elemental Resistances
++{tags:defences,armour,energy_shield}(150-200)% increased Armour and Energy Shield
++{tags:attribute}+(10-15) to all Attributes
++{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}+(10-15)% to all Elemental Resistances
 +50% increased Light Radius
 +On Killing a Rare monster, a random Linked Minion gains its Modifiers for 60 seconds
  ]],
@@ -452,8 +452,8 @@ index cc83e54ce..ad2a95d01 100644
 +Shaded Mask
 +Implicits: 1
 +Grants Skill: Level (1-20) Curtain Call
-+(100-120)% increased Evasion and Energy Shield
-++(10-20) to Dexterity and Intelligence
++{tags:defences,evasion,energy_shield}(100-120)% increased Evasion and Energy Shield
++{tags:attribute}+(10-20) to Dexterity and Intelligence
 +Chance to Deflect Hits is Lucky if Stealth has broken Recently
 +Surprise enemies in your Presence when you break Stealth
 +Trigger Curtain Call when your Marks Activate
@@ -461,19 +461,19 @@ index cc83e54ce..ad2a95d01 100644
  -- Helmet: Armour/Evasion/Energy Shield
  [[
 diff --git a/src/Data/Uniques/quiver.lua b/src/Data/Uniques/quiver.lua
-index cdaf492c8..b3f4ce2b9 100644
+index 3664da51b..2e4dec85f 100644
 --- a/src/Data/Uniques/quiver.lua
 +++ b/src/Data/Uniques/quiver.lua
-@@ -95,5 +95,29 @@ Adds (7-11) to (14-20) Physical Damage to Attacks
- +(150-200) to Armour
- (20-30)% increased Projectile Speed
- +(15-25)% to Block chance
+@@ -95,5 +95,29 @@ Implicits: 2
+ {tags:defences,armour}+(150-200) to Armour
+ {tags:speed}(20-30)% increased Projectile Speed
+ {tags:block}+(15-25)% to Block chance
 +]],[[
 +Spinehail
 +Penetrating Quiver
 +Implicits: 1
 ++100% Surpassing chance to Pierce a target
-+Minions Revive (60-80)% faster
++{tags:minion}Minions Revive (60-80)% faster
 +(40-60)% increased Reservation Efficiency of Minion Skills
 +Bow Attacks Sacrifice a random Reviving Minion to fire (2-3) additional Arrows
 +Bow Attacks that Sacrifice a Minion are Pinning
@@ -484,22 +484,22 @@ index cdaf492c8..b3f4ce2b9 100644
 +Implicits: 3
 +Grants Skill: Level (1-20) Archmage
 +Grants Skill: Level (1-20) Mana Tempest
-+(20-30)% increased Arrow Speed
-++(150-250) to maximum Mana
-+(10-16)% increased Attack Speed
-+Leeches (8-10)% of Physical Damage as Mana
-+(80-100)% increased Mana Recovery from Flasks
++{tags:attack,speed}(20-30)% increased Arrow Speed
++{tags:resource,mana}+(150-250) to maximum Mana
++{tags:attack,speed}(10-16)% increased Attack Speed
++{tags:resource,mana,physical,attack}Leeches (8-10)% of Physical Damage as Mana
++{tags:flask,resource,mana}(80-100)% increased Mana Recovery from Flasks
 +Benefits granted by Archmage also apply to Attacks
-+Mana Leech recovers based on Lightning Damage as well as Physical Damage
++{tags:resource,mana,elemental,lightning}Mana Leech recovers based on Lightning Damage as well as Physical Damage
 +Benefits granted by Mana Tempest also apply to Attacks
  ]],
  }
 diff --git a/src/Data/Uniques/sceptre.lua b/src/Data/Uniques/sceptre.lua
-index 2b6c3c8a7..19c12dbca 100644
+index cf06e524d..ef8230b24 100644
 --- a/src/Data/Uniques/sceptre.lua
 +++ b/src/Data/Uniques/sceptre.lua
-@@ -123,5 +123,28 @@ Allies in your Presence Regenerate (50-100) Life per second
- +(6-12) to all Attributes
+@@ -123,5 +123,28 @@ Grants Skill: Level (1-20) Azmerian Wolf
+ {tags:attribute}+(6-12) to all Attributes
  Companions deal (50-100)% increased damage to your Marked targets
  You can have any number of Companions of different types
 +]],[[
@@ -508,11 +508,11 @@ index 2b6c3c8a7..19c12dbca 100644
 +Implicits: 1
 +Grants Skill: Level (1-20) Heart of Ice
 +(30-50)% increased Spirit
-+Minions have (15-30)% reduced maximum Life
-+Gain Unholy Might for 10 seconds when your Minions Revive
-+Your Minions Gain Unholy Might for 10 seconds when they Revive
-+All Damage dealt by Minions Contributes to Freeze Buildup
-+Minions Revive (15-25)% faster
++{tags:resource,life,minion}Minions have (15-30)% reduced maximum Life
++{tags:minion}Gain Unholy Might for 10 seconds when your Minions Revive
++{tags:minion}Your Minions Gain Unholy Might for 10 seconds when they Revive
++{tags:minion,ailment}All Damage dealt by Minions Contributes to Freeze Buildup
++{tags:minion}Minions Revive (15-25)% faster
 +]],[[
 +Hand of Weeping Black
 +Rattling Sceptre
@@ -520,29 +520,29 @@ index 2b6c3c8a7..19c12dbca 100644
 +Implicits: 1
 +Grants Skill: Level (1-20) Skeletal Warrior Minion
 +Has No Spirit
-+Allies in your Presence deal (6-10) to (12-17) added Attack Physical Damage
-+Raise Zombie does not Consume a Corpse or Power Charge
-+Take Physical Damage equal to 20% of your maximum Life plus maximum Energy Shield when you Raise a Zombie
-+Raised Zombies are always empowered
-+Raised Zombies have infinite Duration
++{tags:physical_damage,damage,physical,attack}Allies in your Presence deal (6-10) to (12-17) added Attack Physical Damage
++{tags:minion}Raise Zombie does not Consume a Corpse or Power Charge
++{tags:physical_damage,damage,physical}Take Physical Damage equal to 20% of your maximum Life plus maximum Energy Shield when you Raise a Zombie
++{tags:minion}Raised Zombies are always empowered
++{tags:minion}Raised Zombies have infinite Duration
  ]],
  }
 diff --git a/src/Data/Uniques/shield.lua b/src/Data/Uniques/shield.lua
-index 89db3b286..1544084d9 100644
+index 214e5be22..b372c780a 100644
 --- a/src/Data/Uniques/shield.lua
 +++ b/src/Data/Uniques/shield.lua
 @@ -230,6 +230,16 @@ Grants Skill: Parry
- Parrying applies 10 Stacks of Critical Weakness
- 100% increased Parry Damage
+ {tags:block,curse}Parrying applies 10 Stacks of Critical Weakness
+ {tags:block,damage}100% increased Parry Damage
  ]],[[
 +Stalwart Ode
 +Laminate Buckler
 +Implicits: 1
 +Grants Skill: Parry
-++(80-120) to maximum Energy Shield
-+(80-120)% increased Evasion Rating
-++(10-15)% to all Elemental Resistances
-+Prevent +(5-10)% of Damage from Deflected Hits while you have a Magic Barrier
++{tags:defences,energy_shield}+(80-120) to maximum Energy Shield
++{tags:defences,evasion}(80-120)% increased Evasion Rating
++{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}+(10-15)% to all Elemental Resistances
++{tags:defences}Prevent +(5-10)% of Damage from Deflected Hits while you have a Magic Barrier
 +Gain 1 Magic Barrier when you inflict Parried
 +]],[[
  Sunsplinter
@@ -556,21 +556,21 @@ index 89db3b286..1544084d9 100644
 +Deified Crest Shield
 +Implicits: 1
 +Grants Skill: Raise Shield
-+(200-300)% increased Armour and Energy Shield
-++5% to Maximum Cold Resistance
-++(15-25)% to all Elemental Resistances
-+Recover Energy Shield equal to 2% of Armour over 4 seconds when you Block
++{tags:defences,armour,energy_shield}(200-300)% increased Armour and Energy Shield
++{tags:cold_resistance,elemental_resistance,elemental,cold,resistance}+5% to Maximum Cold Resistance
++{tags:cold_resistance,elemental_resistance,fire_resistance,lightning_resistance,elemental,fire,cold,lightning,resistance}+(15-25)% to all Elemental Resistances
++{tags:block,defences,energy_shield}Recover Energy Shield equal to 2% of Armour over 4 seconds when you Block
 +]],[[
  Alkem Eira
  Blazon Crest Shield
  Variant: Pre 0.1.1
 diff --git a/src/Data/Uniques/spear.lua b/src/Data/Uniques/spear.lua
-index 7befda35c..c9282dad9 100644
+index 580006982..b9f9d8d3e 100644
 --- a/src/Data/Uniques/spear.lua
 +++ b/src/Data/Uniques/spear.lua
 @@ -134,5 +134,18 @@ Grants Skill: Spear Throw
- Strikes deal Splash Damage
- Knocks Back Enemies on Hit
+ {tags:attack}Strikes deal Splash Damage
+ {tags:attack}Knocks Back Enemies on Hit
  Cannot use Projectile Attacks
 +]],[[
 +Riptide
@@ -580,19 +580,19 @@ index 7befda35c..c9282dad9 100644
 +Grants Skill: Spear Throw
 +Grants Skill: Level (1-20) Tasalio's Charge
 +Strikes are Ancestrally Boosted, no more than once every 6 seconds
-+Adds (118-138) to (212-242) Cold Damage
-+Gain (15-25)% of Damage as Extra Cold Damage against Frozen targets
-++(5-7)% to Critical Hit Chance
-++(20-30) to Dexterity
-+(200-300)% increased Freeze Buildup inflicted on Parried targets
++{tags:elemental_damage,damage,elemental,cold,attack}Adds (118-138) to (212-242) Cold Damage
++{tags:elemental,cold,ailment}Gain (15-25)% of Damage as Extra Cold Damage against Frozen targets
++{tags:attack,critical}+(5-7)% to Critical Hit Chance
++{tags:attribute}+(20-30) to Dexterity
++{tags:block,ailment}(200-300)% increased Freeze Buildup inflicted on Parried targets
  ]],
  }
 diff --git a/src/Data/Uniques/staff.lua b/src/Data/Uniques/staff.lua
-index 64f729e36..fe99c190a 100644
+index 1b4f83c80..f3a77b25c 100644
 --- a/src/Data/Uniques/staff.lua
 +++ b/src/Data/Uniques/staff.lua
 @@ -120,6 +120,46 @@ Grants Skill: Level (1-20) Icestorm
- {variant:2}2% increased Spell Damage per 10 Intelligence
+ {variant:2}{tags:caster_damage,damage,caster}2% increased Spell Damage per 10 Intelligence
  {variant:1}Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by (20-30)%
  {variant:2}Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by (50-60)%
 +]],[[
@@ -603,11 +603,11 @@ index 64f729e36..fe99c190a 100644
 +Grants Skill: Level (1-20) Fungal Terrain
 ++20 Strength Requirement
 +(49-61)% more Spell Physical Damage
-+(5-10)% increased Cast Speed
++{tags:caster_speed,caster,speed}(5-10)% increased Cast Speed
 +(70-100)% increased Stun Buildup
 +(10-20)% increased Area of Effect
 +Cannot be Light Stunned while Channeling
-+Enemies you Heavy Stun are permanently Crushed
++{tags:physical}Enemies you Heavy Stun are permanently Crushed
 +Enemies you Hinder are Dazed
 +]],[[
 +Screamcatcher
@@ -616,13 +616,13 @@ index 64f729e36..fe99c190a 100644
 +Grants Skill: Level (1-20) Unleash
 +Grants Skill: Level (1-20) Eternal Screams
 +(83-97)% more Spell Damage
-++30 to Intelligence
-++3 to Level of all Physical Spell Skills
++{tags:attribute}+30 to Intelligence
++{tags:physical,caster,gem}+3 to Level of all Physical Spell Skills
 +Debuffs you inflict have (20-30)% increased Slow Magnitude
-+Deal no Elemental Damage
-+Enemies Pinned by you are Pacified
++{tags:elemental_damage,damage,elemental}Deal no Elemental Damage
++{tags:physical}Enemies Pinned by you are Pacified
 +50% increased Pin Buildup
-+Trigger Eternal Screams when you Pin a target
++{tags:skill}Trigger Eternal Screams when you Pin a target
 +]],[[
 +The Watcher in the Dark
 +Rotwood Oar
@@ -630,34 +630,34 @@ index 64f729e36..fe99c190a 100644
 +Grants Skill: Level (1-20) Abyssal Pact
 +Grants Skill: Level (1-20) Lightless Stalker
 ++(100-150) to Spirit
-++1 to Level of all Minion Skills
-+(10-20)% reduced Cast Speed
-+Minions deal (80-120)% increased Damage
-+Minions explode on death, dealing (8-12)% of their maximum
-+life as Physical Damage to enemies within 2 metres
++{tags:minion,gem}+1 to Level of all Minion Skills
++{tags:caster_speed,caster,speed}(10-20)% reduced Cast Speed
++{tags:minion_damage,damage,minion}Minions deal (80-120)% increased Damage
++{tags:minion_damage,physical_damage,damage,physical,minion}Minions explode on death, dealing (8-12)% of their maximum
++{tags:minion_damage,physical_damage,damage,physical,minion}life as Physical Damage to enemies within 2 metres
  ]],
  -- Weapon: Warstaff
  [[
 @@ -247,5 +287,17 @@ Grants Skill: Level (1-20) Feast of Flesh
- {variant:12}{desecrated}(28-56)% increased Magnitude of Unholy Might buffs you grant
- {variant:12}{desecrated}You have Unholy Might
- {variant:10}{desecrated}(40-50)% increased Pin Buildup
+ {variant:12}{tags:unveiled_mod,kulemak_abyss_special_prefix}{desecrated}(28-56)% increased Magnitude of Unholy Might buffs you grant
+ {variant:12}{tags:unveiled_mod,kulemak_abyss_special_prefix}{desecrated}You have Unholy Might
+ {variant:10}{tags:physical_damage,unveiled_mod,kulemak_abyss_special_prefix,damage,physical}{desecrated}(40-50)% increased Pin Buildup
 +]],[[
 +Ako's Answer
 +Barrier Quarterstaff
 +Implicits: 1
-++(12-18)% to Block chance
-+(130-180)% increased Physical Damage
-++(1-3) to Level of all Melee Skills
++{tags:block}+(12-18)% to Block chance
++{tags:physical_damage,damage,physical,attack}(130-180)% increased Physical Damage
++{tags:attack}+(1-3) to Level of all Melee Skills
 +50% increased Stun Buildup
 +Strike skills which create Bells are Ancestrally Boosted
 +Skills which create Bells have +2 to Limit
-+Bells you create are Immune to Elemental Ailments
++{tags:ailment}Bells you create are Immune to Elemental Ailments
 +Hits with this weapon do not count towards the number of Hits Bells take to destroy
  ]],
  }
 diff --git a/src/Data/Uniques/sword.lua b/src/Data/Uniques/sword.lua
-index f5f6b5ac5..7721f1327 100644
+index f5f6b5ac5..aaf21d3ca 100644
 --- a/src/Data/Uniques/sword.lua
 +++ b/src/Data/Uniques/sword.lua
 @@ -2,9 +2,96 @@
@@ -671,9 +671,9 @@ index f5f6b5ac5..7721f1327 100644
 +Grants Skill: Parry
 +Grants Skill: Level (1-20) Tear Through Reality
 +Rallies for (10-12)% of Weapon Damage
-++(10-15)% to Critical Hit Chance
-+Adds (73-157) to (271-367) Chaos damage
-+(200-300)% increased Magnitude of Ignite inflicted with this weapon
++{tags:attack,critical}+(10-15)% to Critical Hit Chance
++{tags:chaos_damage,damage,chaos,attack}Adds (73-157) to (271-367) Chaos damage
++{tags:elemental_damage,damage,elemental,fire,ailment}(200-300)% increased Magnitude of Ignite inflicted with this weapon
 +Chaos Incarnate
 +]],[[
 +Elysium
@@ -681,10 +681,10 @@ index f5f6b5ac5..7721f1327 100644
 +Implicits: 3
 +Grants Skill: Parry
 +Grants Skill: Level (1-20) Siege of Sands
-+25% increased Melee Strike Range with this weapon
-+Adds (26-32) to (40-48) Physical Damage
-++(200-300) to Accuracy Rating
-+(10-15)% increased Attack Speed
++{tags:attack}25% increased Melee Strike Range with this weapon
++{tags:physical_damage,damage,physical,attack}Adds (26-32) to (40-48) Physical Damage
++{tags:attack}+(200-300) to Accuracy Rating
++{tags:attack,speed}(10-15)% increased Attack Speed
 +(20-30)% increased Area of Effect
 +Gain Sand-Ingrained after using a Skill from Ready Stance
 +Breaks (100-150) Armour on Hit
@@ -694,9 +694,9 @@ index f5f6b5ac5..7721f1327 100644
 +Implicits: 2
 +Grants Skill: Parry
 +Parried Debuff lasts for an additional +1 second
-+Adds (8-12) to (14-20) Physical Damage
-+(10-15)% increased Attack Speed
-++(10-20) to Dexterity
++{tags:physical_damage,damage,physical,attack}Adds (8-12) to (14-20) Physical Damage
++{tags:attack,speed}(10-15)% increased Attack Speed
++{tags:attribute}+(10-20) to Dexterity
 +]],
  
  -- Weapon: Thrusting Sword
@@ -707,92 +707,92 @@ index f5f6b5ac5..7721f1327 100644
 +Vampiric Longsword
 +Implicits: 2
 +Grants Skill: Level (1-20) Fangs of Agnar
-+Leeches (8-12)% of Physical Damage as Life
-+Hits with this Weapon have (2-4) to (5-7) Added Cold Damage per Player Level
-++(5-8)% to Critical Hit Chance
-++(10-20)% to Critical Damage Bonus
-+Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies
++{tags:resource,life,physical,attack}Leeches (8-12)% of Physical Damage as Life
++{tags:elemental_damage,damage,elemental,cold,attack}Hits with this Weapon have (2-4) to (5-7) Added Cold Damage per Player Level
++{tags:attack,critical}+(5-8)% to Critical Hit Chance
++{tags:damage,attack,critical}+(10-20)% to Critical Damage Bonus
++{tags:elemental_damage,damage,elemental,cold,attack}Hits with this Weapon Penetrate 50% Cold Resistance against Frozen Enemies
 +(50-100)% increased Immobilisation Buildup
-+Life Leech recovers based on your Cold damage as well as Physical damage
++{tags:elemental,cold}Life Leech recovers based on your Cold damage as well as Physical damage
 +]],[[
 +Edge of Confluence
 +Arced Blade
-+(80-120)% increased Physical Damage
-+(10-20)% increased Attack Speed
++{tags:physical_damage,damage,physical,attack}(80-120)% increased Physical Damage
++{tags:attack,speed}(10-20)% increased Attack Speed
 +Hits from your Sand Disks inflict 1 Wind Blade
 +Hits which inflict Wind Blades on Unique targets inflict +1 Wind Blade
 +Gain Sand-Ingrained after inflicting a total of 50 Wind Blades
 +]],[[
 +Hiltless
 +Arced Blade
-+(90-130)% increased Physical Damage
-+(8-12)% increased Attack Speed
++{tags:physical_damage,damage,physical,attack}(90-130)% increased Physical Damage
++{tags:attack,speed}(8-12)% increased Attack Speed
 +You are Blood-Soaked
-+Attacks that consume Blood-Soaked deal 3 to 6 Added Physical 
-+Damage per 10 Blood Loss on you
-+Take Physical Damage equal to 8% of your maximum Life when you use an Attack
-+ Physical damage taken this way causes Blood Loss
++{tags:physical_damage,damage,physical}Attacks that consume Blood-Soaked deal 3 to 6 Added Physical 
++{tags:physical_damage,damage,physical}Damage per 10 Blood Loss on you
++{tags:physical_damage,damage,physical}Take Physical Damage equal to 8% of your maximum Life when you use an Attack
++{tags:physical_damage,damage,physical} Physical damage taken this way causes Blood Loss
 +]],[[
 +Oro's Sacrifice
 +Twilight Longsword
 +Implicits: 2
 +Grants Skill: Level (1-20) Infernal Step
 +Bejewelled
-+No Physical Damage
-+Adds (234-268) to (332-410) Fire Damage
-+(14-22)% increased Attack Speed
-+Hits with this Weapon always Ignite targets that are on Full Life
-+Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame
-+Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame
++{tags:physical_damage,damage,physical,attack}No Physical Damage
++{tags:elemental_damage,damage,elemental,fire,attack}Adds (234-268) to (332-410) Fire Damage
++{tags:attack,speed}(14-22)% increased Attack Speed
++{tags:elemental,fire,ailment}Hits with this Weapon always Ignite targets that are on Full Life
++{tags:elemental_damage,damage,elemental,fire}Gain 12% of Damage as Extra Fire Damage per Sacrificial Flame
++{tags:frenzy_charge}Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame
 +]],[[
 +Shiversting
 +Bastard Sword
 +Implicits: 1
 +Grants Skill: Level (1-20) Arctic Cyclone
-+(60-90)% increased Physical Damage
-+Adds (15-20) to (30-40) Cold Damage
-+Leeches (8-10)% of Physical Damage as Mana
-+50% increased Freeze Buildup
-+Cannot be Frozen
++{tags:physical_damage,damage,physical,attack}(60-90)% increased Physical Damage
++{tags:elemental_damage,damage,elemental,cold,attack}Adds (15-20) to (30-40) Cold Damage
++{tags:resource,mana,physical,attack}Leeches (8-10)% of Physical Damage as Mana
++{tags:elemental,cold,ailment}50% increased Freeze Buildup
++{tags:elemental,cold,ailment}Cannot be Frozen
 +]],
  
  }
 diff --git a/src/Data/Uniques/wand.lua b/src/Data/Uniques/wand.lua
-index b3e16489c..7871397f8 100644
+index e8a88e35c..d421a419d 100644
 --- a/src/Data/Uniques/wand.lua
 +++ b/src/Data/Uniques/wand.lua
 @@ -16,6 +16,17 @@ Grants Skill: Pinnacle of Power
- -10% to all Elemental Resistances per Power Charge
- +(-1-1) to Maximum Power Charges
+ {tags:elemental_resistance,elemental,resistance}-10% to all Elemental Resistances per Power Charge
+ {tags:power_charge}+(-1-1) to Maximum Power Charges
  ]],[[
 +Ashcaller
 +Searing Wand
 +Implicits: 2
 +Grants Skill: Level (1-20) Burning Effigy
 +Grants Skill: Level (1-20) Spirit of Ngamahu
-+Gain 50% of Damage as Extra Fire Damage
++{tags:elemental_damage,damage,elemental,fire}Gain 50% of Damage as Extra Fire Damage
 +(49-59)% more Spell Fire Damage
-+The next (2-3) Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted
++{tags:elemental,fire}The next (2-3) Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted
 +Ancestral Boost has (15-25)% increased effect on your skills per summoned Spirit of Ngamahu
-++1 to maximum Fire Infusions
++{tags:elemental,fire}+1 to maximum Fire Infusions
 +]],[[
  Cursecarver
  Acrid Wand
  League: Dawn of the Hunt
-@@ -84,6 +95,17 @@ Gain (10-15) Life per enemy killed
+@@ -84,6 +95,17 @@ Grants Skill: Level (1-20) Bone Blast
  25% chance to inflict Bleeding
- 25% of Spell Mana Cost Converted to Life Cost
+ {tags:resource,life,caster}25% of Spell Mana Cost Converted to Life Cost
  ]],[[
 +Shattered Moon
 +Frigid Wand
 +Implicits: 2
 +Grants Skill: Level (1-20) Shard of Winter
 +Grants Skill: Level (1-20) Bloodmoon Crystals
-+Trigger Blood Moon Crystals on Hitting a Bleeding and Frozen target
++{tags:skill}Trigger Blood Moon Crystals on Hitting a Bleeding and Frozen target
 +(51-63)% more Spell Cold Damage
-+(25-50)% chance to inflict Bleeding on Critical Hit with Spells
-+Cold Damage also Contributes to Bleeding Magnitude
-+Aggravate Bleeding on targets you Freeze
++{tags:bleed,physical,caster,ailment}(25-50)% chance to inflict Bleeding on Critical Hit with Spells
++{tags:bleed,physical,elemental,cold,ailment}Cold Damage also Contributes to Bleeding Magnitude
++{tags:bleed,physical,elemental,cold,ailment}Aggravate Bleeding on targets you Freeze
 +]],[[
  The Wicked Quill
  Withered Wand

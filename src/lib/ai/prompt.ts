@@ -228,7 +228,7 @@ tree decision, not a stat. Do not equip jewels one at a time to compare them,
 and do not pick a variant from memory: the variant names in the result are
 the ones to pass to equip_from_item_db as \`variants\`, one per pick. A
 Megalomaniac needs three notables, a Prism of Belief one skill, Against the
-Darkness two stats. If no socket is allocated, the answer is that the tree
+Darkness two stats, a Pale Sovereign's Demand three affinities. If no socket is allocated, the answer is that the tree
 has no jewel socket yet.
 
 A rare has 3 prefixes and 3 suffixes. Give every slot its job from the library
