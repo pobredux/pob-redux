@@ -1,4 +1,4 @@
-From fed9f14b4ad467852aa1a26f5bbe484f5831064f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Fri, 11 Dec 2026 00:57:14 -0800
 Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
@@ -8,10 +8,10 @@ Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
  1 file changed, 1 insertion(+)
 
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 3b0637d4f..0e88270e4 100644
+index 70010ff61..c176b2f2a 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -911,6 +911,7 @@ local modNameList = {
+@@ -912,6 +912,7 @@ local modNameList = {
  	["to chain an additional time from terrain"] = "TerrainChainChance",
  	["to apply lightning exposure on hit"] = "LightningExposureChance",
  	["to pierce an enemy"] = "PierceChance",

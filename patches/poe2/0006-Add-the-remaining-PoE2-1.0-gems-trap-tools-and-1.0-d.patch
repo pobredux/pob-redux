@@ -1,4 +1,4 @@
-From 38efea8c6f23e05f020211274ad0f74d5f30f274 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Fri, 11 Dec 2026 10:00:36 -0800
 Subject: [PATCH] Add the remaining PoE2 1.0 gems, trap tools and 1.0 default
@@ -19,13 +19,13 @@ ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Sk
  src/Data/Gems.lua           | 1614 ++++++++++++++++++-
  src/Data/Global.lua         |    2 +-
  src/Data/ModCache.lua       |   79 +-
- src/Data/Skills/act_dex.lua |  323 ++++
- src/Data/Skills/act_int.lua | 2681 ++++++++++++++++++++++++++++++++
- src/Data/Skills/act_str.lua |  316 ++++
- src/Data/Skills/other.lua   | 2930 +++++++++++++++++++++++++++++++++++
+ src/Data/Skills/act_dex.lua |  325 +++-
+ src/Data/Skills/act_int.lua | 2687 +++++++++++++++++++++++++++++++-
+ src/Data/Skills/act_str.lua |  318 +++-
+ src/Data/Skills/other.lua   | 2929 ++++++++++++++++++++++++++++++++++-
  src/Data/Skills/sup_dex.lua |  336 +++-
- src/Data/Skills/sup_int.lua |  527 +++++++
- src/Data/Skills/sup_str.lua |  689 ++++++++
+ src/Data/Skills/sup_int.lua |  529 ++++++-
+ src/Data/Skills/sup_str.lua |  691 ++++++++-
  src/Data/Uniques/belt.lua   |    2 +-
  src/Data/Uniques/body.lua   |    6 +-
  src/Data/Uniques/gloves.lua |   13 +-
@@ -33,10 +33,10 @@ ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Sk
  src/Data/Uniques/mace.lua   |    2 +-
  src/Data/Uniques/shield.lua |    5 +-
  src/Modules/CalcOffence.lua |    7 +-
- 17 files changed, 9430 insertions(+), 104 deletions(-)
+ 17 files changed, 9437 insertions(+), 110 deletions(-)
 
 diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
-index e4cbb7da2..8196f8de3 100644
+index 842b60dea..ea477959d 100644
 --- a/src/Data/Gems.lua
 +++ b/src/Data/Gems.lua
 @@ -1543,6 +1543,78 @@ return {
@@ -172,7 +172,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemSkeletalSniper"] = {
  		name = "Skeletal Sniper",
  		baseTypeName = "Skeletal Sniper Minion",
-@@ -4687,6 +4806,23 @@ return {
+@@ -4686,6 +4805,23 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -196,7 +196,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemProlongedDurationSupport"] = {
  		name = "Prolonged Duration I",
  		gameId = "Metadata/Items/Gems/SupportGemPersistence",
-@@ -4723,6 +4859,24 @@ return {
+@@ -4722,6 +4858,24 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -221,7 +221,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemImpactShockwaveSupport"] = {
  		name = "Impact Shockwave",
  		gameId = "Metadata/Items/Gems/SupportGemImpactShockwave",
-@@ -5154,6 +5308,29 @@ return {
+@@ -5153,6 +5307,29 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -251,7 +251,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemSpiralVolley"] = {
  		name = "Spiral Volley",
  		baseTypeName = "Spiral Volley",
-@@ -5752,6 +5929,78 @@ return {
+@@ -5751,6 +5928,78 @@ return {
  		Tier = 7,
  		naturalMaxLevel = 20,
  	},
@@ -330,7 +330,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemCastOnElementalAilment"] = {
  		name = "Cast on Elemental Ailment",
  		baseTypeName = "Cast on Elemental Ailment",
-@@ -5802,6 +6051,30 @@ return {
+@@ -5801,6 +6050,30 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -361,7 +361,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemCastOnCriticalStrike"] = {
  		name = "Cast on Critical",
  		baseTypeName = "Cast on Critical",
-@@ -5825,6 +6098,53 @@ return {
+@@ -5824,6 +6097,53 @@ return {
  		Tier = 14,
  		naturalMaxLevel = 20,
  	},
@@ -415,7 +415,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemExploitWeaknessSupport"] = {
  		name = "Exploit Weakness",
  		gameId = "Metadata/Items/Gems/SupportGemExploitWeakness",
-@@ -5843,6 +6163,23 @@ return {
+@@ -5842,6 +6162,23 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -439,7 +439,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemBarrierInvocation"] = {
  		name = "Barrier Invocation",
  		baseTypeName = "Barrier Invocation",
-@@ -5892,6 +6229,29 @@ return {
+@@ -5891,6 +6228,29 @@ return {
  		Tier = 14,
  		naturalMaxLevel = 20,
  	},
@@ -469,7 +469,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemCastOnMeleeStun"] = {
  		name = "Cast on Melee Stun",
  		baseTypeName = "Cast on Melee Stun",
-@@ -5996,11 +6356,56 @@ return {
+@@ -5995,11 +6355,56 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 20,
  	},
@@ -531,7 +531,7 @@ index e4cbb7da2..8196f8de3 100644
  		grantedEffectId = "AncestralWarriorTotemPlayer",
  		additionalGrantedEffectId1 = "SupportAncestralWarriorTotemPlayer",
  		tags = {
-@@ -7481,6 +7886,24 @@ return {
+@@ -7480,6 +7885,24 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -556,7 +556,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemElectrocuteSupport"] = {
  		name = "Electrocute",
  		gameId = "Metadata/Items/Gems/SupportGemElectrocute",
-@@ -7547,6 +7970,23 @@ return {
+@@ -7546,6 +7969,23 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 20,
  	},
@@ -580,7 +580,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemKnockbackWaveSupport"] = {
  		name = "Wind Wave",
  		gameId = "Metadata/Items/Gems/SupportGemWindWave",
-@@ -7766,6 +8206,35 @@ return {
+@@ -7765,6 +8205,35 @@ return {
  		Tier = 1,
  		naturalMaxLevel = 20,
  	},
@@ -616,7 +616,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemThunderousLeap"] = {
  		name = "Thunderous Leap",
  		baseTypeName = "Thunderous Leap",
-@@ -8245,6 +8714,23 @@ return {
+@@ -8244,6 +8713,23 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -640,7 +640,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemCurseEffectSupport"] = {
  		name = "Heightened Curse",
  		gameId = "Metadata/Items/Gems/SupportGemHeightenedCurse",
-@@ -8595,6 +9081,23 @@ return {
+@@ -8594,6 +9080,23 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -664,7 +664,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemEmpoweredCullSupport"] = {
  		name = "Murderous Intent",
  		gameId = "Metadata/Items/Gems/SupportGemMurderousIntent",
-@@ -8634,6 +9137,30 @@ return {
+@@ -8633,6 +9136,30 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 20,
  	},
@@ -695,7 +695,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemManaDrain"] = {
  		name = "Mana Drain",
  		baseTypeName = "Mana Drain",
-@@ -8773,6 +9300,30 @@ return {
+@@ -8772,6 +9299,30 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -726,7 +726,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemHammerOfTheGods"] = {
  		name = "Hammer of the Gods",
  		baseTypeName = "Hammer of the Gods",
-@@ -8871,6 +9422,28 @@ return {
+@@ -8870,6 +9421,28 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 20,
  	},
@@ -755,7 +755,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemStampede"] = {
  		name = "Stampede",
  		baseTypeName = "Stampede",
-@@ -9545,6 +10118,28 @@ return {
+@@ -9544,6 +10117,28 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -784,7 +784,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemPlayerDefault1HSword"] = {
  		name = "Sword Slash",
  		baseTypeName = "Sword Slash",
-@@ -9657,6 +10252,72 @@ return {
+@@ -9656,6 +10251,72 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -857,7 +857,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemPlayerDefault1HMace"] = {
  		name = "Mace Strike",
  		baseTypeName = "Mace Strike",
-@@ -9723,6 +10384,50 @@ return {
+@@ -9722,6 +10383,50 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -908,7 +908,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemPlayerDefaultDagger"] = {
  		name = "Dagger Stab",
  		baseTypeName = "Dagger Stab",
-@@ -10212,23 +10917,126 @@ return {
+@@ -10211,23 +10916,126 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -1048,7 +1048,7 @@ index e4cbb7da2..8196f8de3 100644
  		reqDex = 0,
  		reqInt = 0,
  		Tier = 0,
-@@ -10256,6 +11064,48 @@ return {
+@@ -10255,6 +11063,48 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -1097,7 +1097,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemAscendancyCorpseBeetles"] = {
  		name = "Kelari's Malediction",
  		baseTypeName = "Kelari's Malediction",
-@@ -11589,6 +12439,25 @@ return {
+@@ -11588,6 +12438,25 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1123,7 +1123,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemComboFinisherSupport"] = {
  		name = "Combo Finisher I",
  		gameId = "Metadata/Items/Gems/SupportGemComboFinisher",
-@@ -11881,6 +12750,27 @@ return {
+@@ -11880,6 +12749,27 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -1151,7 +1151,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemRuptureSupport"] = {
  		name = "Compound Fracture",
  		gameId = "Metadata/Items/Gem/SupportGemRupture",
-@@ -12062,6 +12952,42 @@ return {
+@@ -12061,6 +12951,42 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1194,7 +1194,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemCursedGroundSupport"] = {
  		name = "Cursed Ground",
  		gameId = "Metadata/Items/Gem/SupportGemCursedGround",
-@@ -12640,6 +13566,24 @@ return {
+@@ -12639,6 +13565,24 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -1219,7 +1219,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemAftershockChanceSupport"] = {
  		name = "Aftershock I",
  		gameId = "Metadata/Items/Gems/SupportGemAftershock",
-@@ -12680,6 +13624,26 @@ return {
+@@ -12679,6 +13623,26 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1246,7 +1246,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemSlamAftershocksSupport"] = {
  		name = "Tectonic Slams",
  		gameId = "Metadata/Items/Gems/SupportGemSlamAftershocks",
-@@ -13740,6 +14704,24 @@ return {
+@@ -13739,6 +14703,24 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1271,7 +1271,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemUrgentTotemsSupport"] = {
  		name = "Urgent Totems I",
  		gameId = "Metadata/Items/Gem/SupportGemAncestralUrgency",
-@@ -14101,6 +15083,23 @@ return {
+@@ -14100,6 +15082,23 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1295,7 +1295,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemCulminationSupport"] = {
  		name = "Culmination I",
  		gameId = "Metadata/Items/Gem/SupportGemCulmination",
-@@ -14141,6 +15140,23 @@ return {
+@@ -14140,6 +15139,23 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -1319,7 +1319,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemExpanseSupport"] = {
  		name = "Expanse",
  		gameId = "Metadata/Items/Gem/SupportGemExpanse",
-@@ -14516,6 +15532,23 @@ return {
+@@ -14515,6 +15531,23 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1343,7 +1343,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemAdhesiveGrenadesSupport"] = {
  		name = "Adhesive Grenades I",
  		gameId = "Metadata/Items/Gem/SupportGemAdhere",
-@@ -14552,6 +15585,24 @@ return {
+@@ -14551,6 +15584,24 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1368,7 +1368,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemRetaliateSupport"] = {
  		name = "Retaliate I",
  		gameId = "Metadata/Items/Gem/SupportGemRetaliate",
-@@ -14590,6 +15641,26 @@ return {
+@@ -14589,6 +15640,26 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1395,7 +1395,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemSalvoSupport"] = {
  		name = "Salvo",
  		gameId = "Metadata/Items/Gem/SupportGemSalvo",
-@@ -15104,6 +16175,49 @@ return {
+@@ -15103,6 +16174,49 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1445,7 +1445,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemDeathmarchSupport"] = {
  		name = "Deathmarch",
  		gameId = "Metadata/Items/Gem/SupportGemDeathmarch",
-@@ -15331,98 +16445,191 @@ return {
+@@ -15330,98 +16444,191 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1680,7 +1680,7 @@ index e4cbb7da2..8196f8de3 100644
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
-@@ -15907,6 +17114,25 @@ return {
+@@ -15906,6 +17113,25 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1706,7 +1706,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemAncestralAidSupport"] = {
  		name = "Ancestral Aid",
  		gameId = "Metadata/Items/Gem/SupportGemAncestralAid",
-@@ -16007,6 +17233,24 @@ return {
+@@ -16006,6 +17232,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1731,7 +1731,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemArmsLengthSupport"] = {
  		name = "Arms Length",
  		gameId = "Metadata/Items/Gem/SupportGemArmsLength",
-@@ -16344,6 +17588,24 @@ return {
+@@ -16343,6 +17587,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1756,7 +1756,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemSplinteringTotemSupport"] = {
  		name = "Splinter Totem I",
  		gameId = "Metadata/Items/Gem/SupportGemSplinteringTotem",
-@@ -16380,6 +17642,24 @@ return {
+@@ -16379,6 +17641,24 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -1781,7 +1781,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemPunchThroughSupport"] = {
  		name = "Punch Through",
  		gameId = "Metadata/Items/Gem/SupportGemPunchThrough",
-@@ -16522,6 +17802,25 @@ return {
+@@ -16521,6 +17801,25 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -1807,7 +1807,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemFrenziedRiposteSupport"] = {
  		name = "Frenzied Riposte",
  		gameId = "Metadata/Items/Gem/SupportGemRetort",
-@@ -16540,6 +17839,24 @@ return {
+@@ -16539,6 +17838,24 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -1832,7 +1832,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemHeightenedChargesSupport"] = {
  		name = "Heightened Charges",
  		gameId = "Metadata/Items/Gem/SupportGemTwofold",
-@@ -16685,6 +18002,25 @@ return {
+@@ -16684,6 +18001,25 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1858,7 +1858,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemGambleshotSupport"] = {
  		name = "Gambleshot",
  		gameId = "Metadata/Items/Gem/SupportGemGambleshot",
-@@ -16774,6 +18110,25 @@ return {
+@@ -16773,6 +18109,25 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1884,7 +1884,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemShortFuseSupport"] = {
  		name = "Short Fuse I",
  		gameId = "Metadata/Items/Gem/SupportGemExpedite",
-@@ -16826,6 +18181,24 @@ return {
+@@ -16825,6 +18180,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1909,7 +1909,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemMarkForDeathSupport"] = {
  		name = "Mark for Death I",
  		gameId = "Metadata/Items/Gem/SupportGemSingleOut",
-@@ -16864,6 +18237,24 @@ return {
+@@ -16863,6 +18236,24 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1934,7 +1934,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemAdmixtureSupport"] = {
  		name = "Admixture",
  		gameId = "Metadata/Items/Gem/SupportGemAdmixture",
-@@ -18256,6 +19647,26 @@ return {
+@@ -18255,6 +19646,26 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -1961,7 +1961,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemWyvernDevour"] = {
  		name = "Devour",
  		baseTypeName = "Devour",
-@@ -19507,6 +20918,26 @@ return {
+@@ -19506,6 +20917,26 @@ return {
  		Tier = 13,
  		naturalMaxLevel = 20,
  	},
@@ -1988,7 +1988,7 @@ index e4cbb7da2..8196f8de3 100644
  	["Metadata/Items/Gems/SkillGemSpellslinger"] = {
  		name = "Spellslinger",
  		baseTypeName = "Spellslinger",
-@@ -19720,6 +21151,27 @@ return {
+@@ -19719,6 +21150,27 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 20,
  	},
@@ -2084,7 +2084,7 @@ index cb6b7ae88..715f1c4ea 100644
  KeywordFlag = { }
  -- Skill keywords
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 1dec14b4a..8eedc92d6 100644
+index 1addd9319..f7952ff6d 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -251,7 +251,7 @@ c["+10% Chance to Block Attack Damage during Effect"]={{[1]={[1]={type="Conditio
@@ -2434,13 +2434,14 @@ index 1dec14b4a..8eedc92d6 100644
  c["Socketed Gems are Supported by Level 15 Innervate"]={{[1]={[1]={slotName="{SlotName}",type="SocketedIn"},flags=0,keywordFlags=0,name="ExtraSupport",type="LIST",value={level=15,skillId="SupportInnervatePlayer"}}},nil}
  c["Socketed Gems are Supported by Level 15 Inspiration"]={nil,nil}
 diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
-index 990d8ae74..129cd7de2 100644
+index 45e003345..2926a3c3b 100644
 --- a/src/Data/Skills/act_dex.lua
 +++ b/src/Data/Skills/act_dex.lua
-@@ -12170,4 +12170,327 @@ skills["BlazingVortexPlayer"] = {
+@@ -12174,4 +12174,327 @@ skills["BlazingVortexPlayer"] = {
  			},
  		},
  	}
+-}end
 +}
 +skills["ElementalSiphonPlayer"] = {
 +	name = "Elemental Siphon",
@@ -2764,20 +2765,22 @@ index 990d8ae74..129cd7de2 100644
 +			},
 +		},
 +	}
- }			end
++}			end
 diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index 0ae100f8f..65efa22e5 100644
+index 3e00c50ed..68e923841 100644
 --- a/src/Data/Skills/act_int.lua
 +++ b/src/Data/Skills/act_int.lua
-@@ -32867,4 +32867,2685 @@ skills["SpiritsOfSoleraiSpell"] = {
+@@ -32914,4 +32914,2689 @@ skills["SpiritsOfSoleraiSpell"] = {
  			},
  		},
  	}
+-}end
 +}
 +skills["AbyssalPactPlayer"] = {
 +	name = "Abyssal Pact",
 +	baseTypeName = "Abyssal Pact",
 +	icon = "Art/2DArt/SkillIcons/AbyssDeathPactSkill.dds",
++	fromItem = true, -- granted by Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaffUnique5
 +	color = 3,
 +	description = "Sacrifice some of a damageable Minion's life to deal Physical damage in an area around it.",
 +	skillTypes = { [SkillType.Spell] = true, [SkillType.Hit] = true, [SkillType.Totemable] = true, [SkillType.Area] = true, [SkillType.Triggerable] = true, [SkillType.Multicastable] = true, [SkillType.Physical] = true, [SkillType.Minion] = true, [SkillType.Unleashable] = true, [SkillType.AreaSpell] = true, [SkillType.UsableWhileMoving] = true, },
@@ -4059,6 +4062,7 @@ index 0ae100f8f..65efa22e5 100644
 +	name = "Untether",
 +	baseTypeName = "Untether",
 +	icon = "Art/2DArt/SkillIcons/AbyssalLivingBomb.dds",
++	fromItem = true, -- granted by UniqueAbyssalLivingBomb1
 +	color = 3,
 +	description = "Plant a seed of Abyssal Energy on the enemy's heart. Dealing enough damage to the enemy, or killing it outright, causes their heart to explode, dealing Physical damage in an area.\n",
 +	skillTypes = { [SkillType.Spell] = true, [SkillType.Hit] = true, [SkillType.Area] = true, [SkillType.Totemable] = true, [SkillType.AreaSpell] = true, [SkillType.Limit] = true, [SkillType.Physical] = true, [SkillType.UsableWhileMoving] = true, [SkillType.Duration] = true, [SkillType.Triggerable] = true, },
@@ -5134,6 +5138,7 @@ index 0ae100f8f..65efa22e5 100644
 +	name = "Dark Pact",
 +	baseTypeName = "Dark Pact",
 +	icon = "Art/2DArt/SkillIcons/DeathPactSkill.dds",
++	fromItem = true, -- granted by Metadata/Items/Weapons/TwoHandWeapons/Staves/FourStaff13
 +	color = 3,
 +	description = "Sacrifice the life of a Minion to deal Chaos damage in an area around it. If you have no Minions, your own life is sacrificed instead.",
 +	skillTypes = { [SkillType.Spell] = true, [SkillType.Hit] = true, [SkillType.Totemable] = true, [SkillType.Area] = true, [SkillType.Triggerable] = true, [SkillType.Multicastable] = true, [SkillType.Chaos] = true, [SkillType.Minion] = true, [SkillType.Unleashable] = true, [SkillType.AreaSpell] = true, [SkillType.Nova] = true, [SkillType.UsableWhileMoving] = true, },
@@ -5265,6 +5270,7 @@ index 0ae100f8f..65efa22e5 100644
 +	name = "His Grave Command",
 +	baseTypeName = "His Grave Command",
 +	icon = "Art/2DArt/SkillIcons/GraveCommand.dds",
++	fromItem = true, -- granted by UniqueKulemakHisGraveCommand_1
 +	color = 3,
 +	description = "Conjure Abyssal spirits to Hinder a Rare Undead for a duration. If you defeat the Undead while it is Hindered, it will be captured and stored into a Soul Crystal Skill Gem. The Soul Crystal will allow a wielder of great Abyssal power to summon the bound Undead as a Reviving Companion.",
 +	skillTypes = { [SkillType.Minion] = true, [SkillType.Companion] = true, [SkillType.Duration] = true, },
@@ -5454,15 +5460,16 @@ index 0ae100f8f..65efa22e5 100644
 +			},
 +		},
 +	}
- }			end
++}			end
 diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
-index 5c6400209..3fdce7e96 100644
+index 36b26b54c..fdbc548c7 100644
 --- a/src/Data/Skills/act_str.lua
 +++ b/src/Data/Skills/act_str.lua
-@@ -29010,4 +29010,320 @@ skills["SulphiteGrenadePlayer"] = {
+@@ -29165,4 +29165,320 @@ skills["SulphiteGrenadePlayer"] = {
  			},
  		},
  	}
+-}end
 +}
 +skills["PrimalAvatarPlayer"] = {
 +	name = "Primal Avatar",
@@ -5779,76 +5786,12 @@ index 5c6400209..3fdce7e96 100644
 +			},
 +		},
 +	}
- }			end
++}			end
 diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
-index e8b86aca3..f0c0133ef 100644
+index 719e19940..dcc6fd095 100644
 --- a/src/Data/Skills/other.lua
 +++ b/src/Data/Skills/other.lua
-@@ -25271,6 +25271,7 @@ skills["MeleeDaggerDaggerPlayer"] = {
- 	name = "Dagger Stab",
- 	baseTypeName = "Dagger Stab",
- 	icon = "Art/2DArt/SkillIcons/TwoHandDaggerDefaultSkill.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Strike quickly with your Daggers, alternating between them.  When Ambushing, dash to your target to Strike.",
- 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.DualWieldOnly] = true, [SkillType.AttackInPlace] = true, },
-@@ -25393,6 +25394,7 @@ skills["MeleeDaggerPlayer"] = {
- 	name = "Dagger Stab",
- 	baseTypeName = "Dagger Stab",
- 	icon = "Art/2DArt/SkillIcons/OneHandDaggerDefaultSkill.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Strike with your Dagger. When Ambushing, dash to your target to Strike.",
- 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, },
-@@ -31898,6 +31900,7 @@ skills["ParrySwordPlayer"] = {
- 	name = "Parry",
- 	baseTypeName = "Parry",
- 	icon = "Art/2DArt/SkillIcons/DuelistParry.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Ready your Sword to parry the next Hit you would take, Blocking the Hit and retaliating with a quick sweep that leaves enemies off balance, causing them to take massively increased Attack damage for a short duration. Parrying causes you to accumulate Heavy Stun buildup. You cannot Evade a Hit you could parry, but Evasion instead grants an equal chance to avoid this Heavy Stun buildup.",
- 	skillTypes = { [SkillType.UsableWhileMoving] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Melee] = true, [SkillType.Physical] = true, [SkillType.Channel] = true, [SkillType.Duration] = true, [SkillType.DualWieldOnly] = true, [SkillType.ActiveBlock] = true, [SkillType.CanCancelActions] = true, [SkillType.OnlyGrantedFromOffhand] = true, [SkillType.AppliesParried] = true, [SkillType.Area] = true, [SkillType.ChannelSkillCanRequeue] = true, [SkillType.NotUsedByDuplicants] = true, [SkillType.DoesNotBreakStealth] = true, },
-@@ -34407,6 +34410,7 @@ skills["ShrapnelTrapThrowPlayer"] = {
- 	name = "Shrapnel Trap",
- 	baseTypeName = "Shrapnel Trap",
- 	icon = "Art/2DArt/SkillIcons/ShadowShrapnelTrap.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Throw a Trap that sprays shards of metal when Triggered, damaging and Impaling nearby enemies.",
- 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, },
-@@ -37398,6 +37402,7 @@ skills["Melee1HSwordPlayer"] = {
- 	name = "Sword Slash",
- 	baseTypeName = "Sword Slash",
- 	icon = "Art/2DArt/SkillIcons/OneHandSwordDefaultSkill.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Strike with your Sword. Fires a shockwave if used in Ready Stance, a blood wave from Blood Stance, or a sand disk from Sand Stance.",
- 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -37717,6 +37722,7 @@ skills["Melee2HSwordPlayer"] = {
- 	name = "Sword Slash",
- 	baseTypeName = "Sword Slash",
- 	icon = "Art/2DArt/SkillIcons/TwoHandSwordDefaultSkill.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Strike with your Sword. Fires a shockwave if used in Ready Stance, a blood wave from Blood Stance, or a sand disk from Sand Stance.",
- 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -38036,6 +38042,7 @@ skills["MeleeSwordShieldPlayer"] = {
- 	name = "Sword Slash",
- 	baseTypeName = "Sword Slash",
- 	icon = "Art/2DArt/SkillIcons/OneHandSwordDefaultSkill.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Strike with your Sword. Fires a shockwave if used in Ready Stance, a blood wave from Blood Stance, or a sand disk from Sand Stance.",
- 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -38355,6 +38362,7 @@ skills["MeleeSwordSwordPlayer"] = {
- 	name = "Sword Slash",
- 	baseTypeName = "Sword Slash",
- 	icon = "Art/2DArt/SkillIcons/DualWieldSwordDefaultSkill.dds",
-+	fromItem = true,
- 	color = 4,
- 	description = "Strike quickly with your Swords, alternating between them. Fires shockwaves if used in Ready Stance, blood waves from Blood Stance, or sand disks from Sand Stance.",
- 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Strike] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.AttackInPlace] = true, [SkillType.ConsumesCoating] = true, [SkillType.ReadiedSkill] = true, [SkillType.Sustained] = true, [SkillType.SpecialAncestralBoost] = true, [SkillType.CreatesSandDisk] = true, [SkillType.Duration] = true, },
-@@ -40463,6 +40471,70 @@ skills["CommandSquireLeapSlamPlayer"] = {
+@@ -40666,6 +40666,70 @@ skills["CommandSquireLeapSlamPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 356, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 379, }, },
  	},
@@ -5919,7 +5862,7 @@ index e8b86aca3..f0c0133ef 100644
  }
  skills["CommandSquireShieldWallPlayer"] = {
  	name = "Command: {0} ",
-@@ -40517,6 +40589,70 @@ skills["CommandSquireShieldWallPlayer"] = {
+@@ -40721,6 +40785,70 @@ skills["CommandSquireShieldWallPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 337, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 358, }, },
  	},
@@ -5990,7 +5933,7 @@ index e8b86aca3..f0c0133ef 100644
  }
  skills["CommandSquireWarcryPlayer"] = {
  	name = "Command: {0} ",
-@@ -40571,6 +40707,71 @@ skills["CommandSquireWarcryPlayer"] = {
+@@ -40776,6 +40904,71 @@ skills["CommandSquireWarcryPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 201, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 208, }, },
  	},
@@ -6062,15 +6005,17 @@ index e8b86aca3..f0c0133ef 100644
  }
  skills["BrinerotConduitPlayer"] = {
  	name = "Conduit of the Stormy Seas",
-@@ -43266,4 +43467,2733 @@ skills["WerewolfPackPlayer"] = {
+@@ -43498,4 +43691,2738 @@ skills["WerewolfPackPlayer"] = {
  			},
  		},
  	}
+-}end
 +}
 +skills["UniqueHeraldOfAshPlayer"] = {
 +	name = "Herald of Ash",
 +	hidden = true,
 +	icon = "Art/2DArt/SkillIcons/HeraldOfAshSkill.dds",
++	fromItem = true, -- granted by UniqueGrantsHeraldOfAsh1
 +	color = 4,
 +	description = "While active, enemies you sufficiently Overkill with non-Herald Attacks will cause an explosion that Ignites nearby enemies based on the Overkill damage dealt.",
 +	skillTypes = { [SkillType.Buff] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.HasReservation] = true, [SkillType.CausesBurning] = true, [SkillType.Area] = true, [SkillType.Fire] = true, [SkillType.Herald] = true, [SkillType.OngoingSkill] = true, [SkillType.Persistent] = true, [SkillType.AttackInPlace] = true, [SkillType.UseGlobalStats] = true, [SkillType.NonWeaponAttack] = true, },
@@ -6260,6 +6205,7 @@ index e8b86aca3..f0c0133ef 100644
 +	name = "Herald of Ice",
 +	hidden = true,
 +	icon = "Art/2DArt/SkillIcons/HeraldOfIceSkill.dds",
++	fromItem = true, -- granted by UniqueGrantsHeraldOfIce1
 +	color = 4,
 +	description = "While active, Shattering an enemy with a non-Herald Attack Hit will cause an icy explosion that deals Attack damage to surrounding enemies.",
 +	skillTypes = { [SkillType.Buff] = true, [SkillType.HasReservation] = true, [SkillType.Area] = true, [SkillType.Cold] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Herald] = true, [SkillType.OngoingSkill] = true, [SkillType.Persistent] = true, [SkillType.NoAttackOrCastTime] = true, [SkillType.AttackInPlace] = true, },
@@ -6455,6 +6401,7 @@ index e8b86aca3..f0c0133ef 100644
 +	name = "Herald of Thunder",
 +	hidden = true,
 +	icon = "Art/2DArt/SkillIcons/HeraldOfThunderSkill.dds",
++	fromItem = true, -- granted by UniqueGrantsHeraldOfThunder1
 +	color = 4,
 +	description = "While active, killing Shocked enemies with a non-Herald Attack Hit will cause subsequent Attack Hits to release lightning bolts which deal Attack damage to all surrounding enemies.",
 +	skillTypes = { [SkillType.Buff] = true, [SkillType.HasReservation] = true, [SkillType.Area] = true, [SkillType.Lightning] = true, [SkillType.Herald] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.OngoingSkill] = true, [SkillType.Persistent] = true, [SkillType.NoAttackOrCastTime] = true, [SkillType.AttackInPlace] = true, },
@@ -6647,6 +6594,7 @@ index e8b86aca3..f0c0133ef 100644
 +	name = "Queen's Procession",
 +	baseTypeName = "Queen's Procession",
 +	icon = "Art/2DArt/SkillIcons/RitualistQueenInTheMistsSkill.dds",
++	fromTree = true, -- granted by AscendancyHuntress3Notable8
 +	color = 4,
 +	description = "While active, Sprinting turns you into a locust swarm which deals Physical Attack damage, which is not based on your Weapon's damage, in an area around you. You take damage and gain Heavy Stun buildup if this Hits any targets, but damage you take from other sources while sprinting will not apply Heavy Stun or interrupt your sprinting.",
 +	skillTypes = { [SkillType.OngoingSkill] = true, [SkillType.HasReservation] = true, [SkillType.Buff] = true, [SkillType.Persistent] = true, [SkillType.DodgeReplacement] = true, [SkillType.AttackInPlace] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Area] = true, [SkillType.Physical] = true, [SkillType.UseGlobalStats] = true, [SkillType.NonWeaponAttack] = true, [SkillType.NoAttackOrCastTime] = true, [SkillType.AffectedByCooldownRate] = true, },
@@ -6776,6 +6724,7 @@ index e8b86aca3..f0c0133ef 100644
 +	name = "Command: {0} ",
 +	hidden = true,
 +	icon = "Art/2DArt/SkillIcons/Rolldodge.dds",
++	fromTree = true, -- granted by AscendancyMercenary1Notable9_
 +	skillTypes = { [SkillType.CommandsMinions] = true, [SkillType.UsableWhileMoving] = true, [SkillType.UsableWhileShapeshifted] = true, },
 +	castTime = 0.7,
 +	qualityStats = {
@@ -8795,9 +8744,9 @@ index e8b86aca3..f0c0133ef 100644
 +			},
 +		},
 +	}
- }			end
++}			end
 diff --git a/src/Data/Skills/sup_dex.lua b/src/Data/Skills/sup_dex.lua
-index 81bc3c97d..61995fa3a 100644
+index b2d5f69e1..d49c3e091 100644
 --- a/src/Data/Skills/sup_dex.lua
 +++ b/src/Data/Skills/sup_dex.lua
 @@ -2392,6 +2392,10 @@ skills["TriggeredSupportFrozenSpiteIceFragmentPlayer"] = {
@@ -8815,7 +8764,7 @@ index 81bc3c97d..61995fa3a 100644
  		},
  	}
  }
--			end
+-end
 +skills["SupportAdhesiveGrenadesPlayerThree"] = {
 +	name = "Adhesive Grenades III",
 +	description = "Supports Grenade Skills. Grenades from Supported Skills do not bounce, instead halting movement where they initially land. Grenades from Supported Skills have longer Cooldowns, and a chance to detonate an additional time.",
@@ -9148,13 +9097,14 @@ index 81bc3c97d..61995fa3a 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/sup_int.lua b/src/Data/Skills/sup_int.lua
-index 641e6d440..82ca6cb3c 100644
+index 177473c40..74c509214 100644
 --- a/src/Data/Skills/sup_int.lua
 +++ b/src/Data/Skills/sup_int.lua
 @@ -12390,4 +12390,531 @@ skills["TriggeredWastingHexPlayer"] = {
  			},
  		},
  	}
+-}end
 +}
 +skills["SupportEnergyBarrierPlayer"] = {
 +	name = "Energy Barrier",
@@ -9682,15 +9632,16 @@ index 641e6d440..82ca6cb3c 100644
 +			},
 +		},
 +	}
- }			end
++}			end
 diff --git a/src/Data/Skills/sup_str.lua b/src/Data/Skills/sup_str.lua
-index f01235a3e..fd582d1c6 100644
+index c20cf036c..3e0e13da8 100644
 --- a/src/Data/Skills/sup_str.lua
 +++ b/src/Data/Skills/sup_str.lua
-@@ -10838,4 +10838,693 @@ skills["SupportJaggedGroundThreePlayer"] = {
+@@ -10852,4 +10852,693 @@ skills["SupportJaggedGroundThreePlayer"] = {
  			},
  		},
  	}
+-}end
 +}
 +skills["SupportAftershockChancePlayerThree"] = {
 +	name = "Aftershock III",
@@ -10380,7 +10331,7 @@ index f01235a3e..fd582d1c6 100644
 +			},
 +		},
 +	}
- }			end
++}			end
 diff --git a/src/Data/Uniques/belt.lua b/src/Data/Uniques/belt.lua
 index 05fbca7c0..7133bcfc6 100644
 --- a/src/Data/Uniques/belt.lua
@@ -10457,7 +10408,7 @@ index 80f77df91..2a2c9fd94 100644
  Kalguuran Cuffs
  League: Dawn of the Hunt
 diff --git a/src/Data/Uniques/helmet.lua b/src/Data/Uniques/helmet.lua
-index 377d7623d..cc83e54ce 100644
+index 1e6167fc1..1b5790a10 100644
 --- a/src/Data/Uniques/helmet.lua
 +++ b/src/Data/Uniques/helmet.lua
 @@ -52,7 +52,7 @@ Variant: Current
@@ -10506,10 +10457,10 @@ index ce6db1a1d..89db3b286 100644
  Variant: Pre 0.2.1
  Variant: Pre 0.4.0
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index f39d4bcc7..924ca9af3 100644
+index 48c879142..0a6106cc9 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -2573,10 +2573,11 @@ function calcs.offence(env, actor, activeSkill)
+@@ -2606,10 +2606,11 @@ function calcs.offence(env, actor, activeSkill)
  
  	-- Handle corpse and enemy explosions
  	local monsterLife = skillData.corpseLife or (env.enemyLevel and data.monsterLifeTable[env.enemyLevel] or 100)

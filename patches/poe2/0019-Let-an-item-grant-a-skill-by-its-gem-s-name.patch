@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Sat, 19 Dec 2026 12:50:18 -0800
+Subject: [PATCH] Let an item grant a skill by its gem's name
+
+Skills marked fromItem are looked up by their base type name only, so Grants Skill: Graven Stakes and Spirit of Ngamahu found nothing.
+---
+ src/Modules/ModParser.lua | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index c176b2f2a..5e5cf1d7c 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2229,6 +2229,14 @@ for _, gem in ipairs(gems) do
+ 		gemIdLookup[gemName] = grantedEffect.id
+ 	end
+ end
++-- Some items name the gem ("Graven Stakes") where the skill is called something else ("Load Graven Stakes")
++for _, gem in ipairs(gems) do
++	local gemData = data.gems[gem]
++	local gemName = gemData.name:lower()
++	if gemData.grantedEffect.fromItem and not gemIdLookup[gemName] then
++		gemIdLookup[gemName] = gemData.grantedEffect.id
++	end
++end
+ local function grantedExtraSkill(name, level, noSupports)
+ 	name = name:gsub(" skill","")
+ 	if gemIdLookup[name] then
+-- 
+2.56.1.windows.1
+

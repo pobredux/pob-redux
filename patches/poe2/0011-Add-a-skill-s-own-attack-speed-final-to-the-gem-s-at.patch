@@ -1,4 +1,4 @@
-From 5d39abfec512cada539a127e37bba4709d814a98 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sat, 12 Dec 2026 16:39:54 -0800
 Subject: [PATCH] Add a skill's own attack speed final to the gem's attack
@@ -11,10 +11,10 @@ The game feeds a gem level's attack speed multiplier into active_skill_attack_sp
  2 files changed, 6 insertions(+), 4 deletions(-)
 
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 32a6409f9..24e01160b 100644
+index 470081fac..4c1bb9bb6 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -2218,7 +2218,7 @@ return function(mod, flag, skill)
+@@ -2241,7 +2241,7 @@ return function(mod, flag, skill)
  	mod("Speed", "INC", nil, ModFlag.Attack),
  },
  ["active_skill_attack_speed_+%_final"] = {
@@ -24,10 +24,10 @@ index 32a6409f9..24e01160b 100644
  ["base_attack_speed_+%_per_frenzy_charge"] = {
  	mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "Multiplier", var = "FrenzyCharge" }),
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 924ca9af3..f1288fcb5 100644
+index 0a6106cc9..1113ffb80 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -3039,11 +3039,13 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3072,11 +3072,13 @@ function calcs.offence(env, actor, activeSkill)
  		else
  			local baseTime
  			if isAttack then
@@ -43,7 +43,7 @@ index 924ca9af3..f1288fcb5 100644
 +				local additionalAttackTime = (skillData.additionalAttackTime or 0) / (1 + attackSpeedMultiplier / 100)
  				if skillData.castTimeOverridesAttackTime then
  					-- Skill is overriding weapon attack speed
- 					baseTime = activeSkill.activeEffect.grantedEffect.castTime / (1 + (source.AttackSpeedInc or 0) / 100)
+ 					baseTime = skillData.castTimeOverride or activeSkill.activeEffect.grantedEffect.castTime / (1 + (source.AttackSpeedInc or 0) / 100)
 -- 
 2.56.1.windows.1
 
