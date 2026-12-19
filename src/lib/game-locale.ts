@@ -90,9 +90,9 @@ const LEADING_COLOR_RE = /^((?:\s*(?:\^x[0-9a-fA-F]{6}|\^\d))*\s*)([\s\S]*)$/;
 const POB_COLOR_RE = /\^x[0-9a-fA-F]{6}|\^\d/g;
 const TRAILING_COLOR_RE = /(?:\^x[0-9a-fA-F]{6}|\^\d)+$/;
 const POB_COLOR_SPLIT_RE = /(\^x[0-9a-fA-F]{6}|\^\d)/g;
-// Matches PoB value ranges like (60-79) or (1.5-2.5), or signed/plain decimals/integers.
-const VALUE_TOKEN_RE = /\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?/g;
-const VALUE_AT_START_RE = /^(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|-?\d+(?:\.\d+)?)/;
+// Matches PoB value ranges like (60-79) or (1.5-2.5), signed/plain numbers, or a roll with its range like 40(40-49).
+const VALUE_TOKEN_RE = /\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\))?/g;
+const VALUE_AT_START_RE = /^(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|-?\d+(?:\.\d+)?(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\))?)/;
 const TRAILING_TAG_RE = /^(.*?)(\s*\((?:implicit|enchant|crafted|fractured|synthesised|scourge|crucible|mutated|desecrated|augmented|unmet|rune|soul core)\))$/i;
 
 function mapColoredText(text: string, fn: (segment: string) => string): string {
@@ -244,6 +244,36 @@ const CLIPBOARD_PROP_KEYS = [
   "Note",
 ] as const;
 
+const MOD_HEADER_KINDS = [
+  "Implicit Modifier",
+  "Corruption Implicit Modifier",
+  "Vestigial Implicit Modifier",
+  "Unique Modifier",
+  "Vaal Unique Modifier",
+  "Foulborn Unique Modifier",
+  "Enchantment Modifier",
+  "Scourge Modifier",
+  "Enhancement",
+  "Corruption Enhancement",
+] as const;
+
+const MOD_HEADER_TEMPLATES = [
+  'Prefix Modifier "{0}"',
+  'Suffix Modifier "{0}"',
+  "Eater of Worlds Implicit Modifier ({0})",
+  "Searing Exarch Implicit Modifier ({0})",
+] as const;
+
+const MOD_TAGS = [
+  "Damage", "Elemental", "Physical", "Fire", "Cold", "Lightning", "Chaos", "Attack", "Caster", "Speed", "Critical",
+  "Defences", "Armour", "Evasion", "Energy Shield", "Life", "Mana", "Attribute", "Resistance", "Ailment",
+  "Minion", "Gem", "Aura", "Curse",
+] as const;
+
+const REQUIREMENT_KEYS = new Set(["Level", "Str", "Dex", "Int", "Strength", "Dexterity", "Intelligence"]);
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 const CLIPBOARD_FLAGS = ["Corrupted", "Unidentified", "Mirrored", "Split", "Synthesised", "Fractured"] as const;
 
 export class CompiledGameLocale {
@@ -262,6 +292,10 @@ export class CompiledGameLocale {
   readonly revRarity = new Map<string, string>();
   readonly revPropKey = new Map<string, string>();
   readonly revFlag = new Map<string, string>();
+  readonly revModTag = new Map<string, string>();
+  readonly revHeaderKind = new Map<string, string>();
+  readonly headerTemplates: { en: string; re: RegExp }[] = [];
+  readonly requiresKeys = new Set<string>();
   readonly basesLower: Map<string, string>;
   readonly gemsLower: Map<string, string>;
   readonly gemTagsLower: Map<string, string>;
@@ -299,10 +333,7 @@ export class CompiledGameLocale {
       }
       SIGNED_PLACEHOLDER_RE.lastIndex = 0;
 
-      const rev = this.reverseStats.get(locParsed.skeleton);
-      const revRule: CompiledRule = { src: locParsed, dst: enParsed };
-      if (rev) rev.push(revRule);
-      else this.reverseStats.set(locParsed.skeleton, [revRule]);
+      this.addReverseStat({ src: locParsed, dst: enParsed });
 
       if (SIGNED_PLACEHOLDER_RE.test(locTpl)) {
         SIGNED_PLACEHOLDER_RE.lastIndex = 0;
@@ -312,10 +343,7 @@ export class CompiledGameLocale {
           return `{${d}}`;
         });
         const negSrc = parseTemplate(negSrcTpl);
-        const negRule: CompiledRule = { src: negSrc, dst: enParsed, requireNegative: negIndices };
-        const negBucket = this.reverseStats.get(negSrc.skeleton);
-        if (negBucket) negBucket.push(negRule);
-        else this.reverseStats.set(negSrc.skeleton, [negRule]);
+        this.addReverseStat({ src: negSrc, dst: enParsed, requireNegative: negIndices });
       }
       SIGNED_PLACEHOLDER_RE.lastIndex = 0;
     }
@@ -347,6 +375,26 @@ export class CompiledGameLocale {
       const loc = pack.clientLabels[f];
       if (loc) this.revFlag.set(loc.toLowerCase(), f);
       this.revFlag.set(f.toLowerCase(), f);
+    }
+
+    for (const tag of MOD_TAGS) {
+      for (const loc of [pack.gemTags[tag], pack.clientLabels[tag]]) {
+        if (loc && !this.revModTag.has(loc.toLowerCase())) this.revModTag.set(loc.toLowerCase(), tag);
+      }
+    }
+    for (const kind of MOD_HEADER_KINDS) {
+      const loc = pack.clientLabels[kind];
+      if (loc) this.revHeaderKind.set(loc.toLowerCase(), kind);
+    }
+    for (const en of MOD_HEADER_TEMPLATES) {
+      const [before, after] = (pack.statTemplates[en] ?? "").split("{0}");
+      if (!before?.trim() || !after) continue;
+      const source = [before, after].map((part) => escapeRegExp(part.trim()).replace(/\s+/g, "\\s*")).join("\\s*(.+?)\\s*");
+      this.headerTemplates.push({ en, re: new RegExp(`${source}\\s*(.*)$`, "iu") });
+    }
+    for (const key of ["Requires", "Requires:"]) {
+      const loc = pack.clientLabels[key]?.replace(/\s*[:：]\s*$/, "").toLowerCase();
+      if (loc) this.requiresKeys.add(loc);
     }
 
     const alloc = pack.statTemplates["Allocates {0}"];
@@ -813,11 +861,26 @@ export class CompiledGameLocale {
         continue;
       }
 
+      if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+        out.push(this.reverseModHeader(trimmed.slice(1, -1).trim()) ?? raw);
+        continue;
+      }
+
+      // PoB skips reminder text only when it starts with an ASCII letter.
+      if (/^[(（]\p{L}/u.test(trimmed)) {
+        while (i < lines.length - 1 && !/[)）]$/.test(lines[i].trim()) && lines[i + 1].trim() !== "--------") i++;
+        continue;
+      }
+
       // Property lines (Quality, Armour, Requirements, Level, Str, Dex, Int, Item Level, etc.)
       const colon = normColon.indexOf(":");
       if (colon > 0 && colon < 40) {
         const rawKey = normColon.slice(0, colon).trim();
         const rawVal = normColon.slice(colon + 1).trim();
+        if (rawVal && this.requiresKeys.has(rawKey.toLowerCase())) {
+          out.push(this.reverseRequirements(rawVal) ?? raw);
+          continue;
+        }
         const enKey = this.revPropKey.get(rawKey.toLowerCase());
         if (enKey) {
           const cleanVal = this.reversePropertyValue(rawVal);
@@ -836,7 +899,7 @@ export class CompiledGameLocale {
 
       // Mod lines: strip localized trailing parenthetical tags like (implicit), (enchant), (crafted), (fractured), (desecrated).
       const { core, tag } = this.splitLocalizedModTag(trimmed);
-      const enCore = this.reverseStatLine(core);
+      const enCore = this.reverseModLine(core);
       out.push(tag ? `${enCore} ${tag}` : enCore);
     }
 
@@ -854,6 +917,59 @@ export class CompiledGameLocale {
     }
 
     return out.join("\n");
+  }
+
+  // "Grants {0}% increased Attack Speed" and the plain stat can share one translation; items use the plain stat.
+  private addReverseStat(rule: CompiledRule) {
+    const bucket = this.reverseStats.get(rule.src.skeleton);
+    if (!bucket) {
+      this.reverseStats.set(rule.src.skeleton, [rule]);
+      return;
+    }
+    const plain = rule.dst.skeleton.toLowerCase();
+    const at = bucket.findIndex(({ dst }) => {
+      const other = dst.skeleton.toLowerCase();
+      return other.endsWith(plain) && /[a-z]/.test(other.slice(0, -plain.length));
+    });
+    bucket.splice(at < 0 ? bucket.length : at, 0, rule);
+  }
+
+  private reverseModLine(line: string): string {
+    const direct = this.reverseStatLine(line);
+    const dash = line.lastIndexOf(" — ");
+    if (direct !== line || dash < 0) return direct;
+    const core = line.slice(0, dash).trim();
+    const en = this.reverseStatLine(core);
+    return en === core ? line : `${en} — Unscalable Value`;
+  }
+
+  /** The inside of an advanced-copy header, such as `Prefix Modifier "Heavy" (Tier: 8) — Damage, Attack`. */
+  private reverseModHeader(inner: string): string | null {
+    const [head, details = ""] = inner.split(/\s+[—–-]\s+/);
+    let en = this.revHeaderKind.get(head.toLowerCase()) ?? null;
+    for (const template of en ? [] : this.headerTemplates) {
+      const match = template.re.exec(head);
+      if (!match) continue;
+      const tier = match[2] && matchAndRender(match[2], this.reverseStats);
+      en = template.en.replace("{0}", () => match[1]) + (tier ? ` ${tier}` : "");
+      break;
+    }
+    if (!en) return null;
+    const tags = details.split(/\s*[,、，]\s*/).flatMap((tag) => this.revModTag.get(tag.toLowerCase()) ?? []);
+    return tags.length ? `{ ${en} — ${tags.join(", ")} }` : `{ ${en} }`;
+  }
+
+  /** "Уровень 6, 9 Ловк" to "Requires: Level 6, 9 Dex". */
+  private reverseRequirements(value: string): string | null {
+    const parts: string[] = [];
+    for (const part of value.split(/\s*[,、，]\s*/)) {
+      const amount = /\d+/.exec(part)?.[0];
+      const label = part.replace(/\d+|[(（][^)）]*[)）]/g, "").trim().toLowerCase();
+      const en = this.revPropKey.get(label);
+      if (!amount || !en || !REQUIREMENT_KEYS.has(en)) return null;
+      parts.push(en === "Level" ? `Level ${amount}` : `${amount} ${en.slice(0, 3)}`);
+    }
+    return `Requires: ${parts.join(", ")}`;
   }
 
   private reverseSingleNameLine(line: string, rarity: string | null): string {

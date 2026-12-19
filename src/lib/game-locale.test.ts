@@ -37,6 +37,104 @@ describe("CompiledGameLocale (offline)", () => {
     assert.equal(tr.className("Witch"), "Cadı");
     assert.equal(tr.statLine("+50 to maximum Life"), "+50 maksimum Can");
   });
+
+  test("reads a stat that shares its translation with a longer line as the plain stat", () => {
+    const pack = mergeGameLocaleOverride(
+      null,
+      {
+        statTemplates: {
+          "Grants {0}% increased Attack Speed": "공격 속도 {0}% 증가",
+          "{0}% increased Attack Speed": "공격 속도 {0}% 증가",
+        },
+      },
+      "poe2",
+      "ko",
+    );
+    assert.ok(pack);
+    const english = new CompiledGameLocale(pack).translateClipboardToEnglish("--------\n공격 속도 6(5-7)% 증가");
+    assert.equal(english, "--------\n6(5-7)% increased Attack Speed");
+  });
+
+  test("converts a Russian advanced copy with rolls, modifier headers and requirements", () => {
+    const pack = mergeGameLocaleOverride(
+      null,
+      {
+        itemClasses: { Quarterstaves: "Боевые посохи" },
+        bases: { "Long Quarterstaff": "Длинный боевой посох" },
+        gemTags: { Attack: "Атака", Physical: "Физический", Fire: "Огонь" },
+        clientLabels: {
+          "Item Class": "Класс предмета",
+          Rarity: "Редкость",
+          Rare: "Редкий",
+          "Item Level": "Уровень предмета",
+          "Requires:": "Требуется:",
+          Level: "Уровень",
+          Dex: "Ловк",
+          Damage: "Урон",
+          "Implicit Modifier": "Собственное свойство",
+        },
+        statTemplates: {
+          'Prefix Modifier "{0}"': 'Префикс "{0}"',
+          'Suffix Modifier "{0}"': 'Суффикс "{0}"',
+          "(Tier: {0})": "(Уровень: {0})",
+          "{0}% increased Physical Damage": "{0}% увеличение физического урона",
+          "Adds {0} to {1} Fire Damage": "Добавляет от {0} до {1} урона от огня",
+          "{0}% increased Attack Speed": "{0}% повышение скорости атаки",
+          "{0}% increased Melee Strike Range with this weapon": "{0}% увеличение дальности ударов этим оружием в ближнем бою",
+          "{0}% to Fire Resistance": "{0}% к сопротивлению огню",
+        },
+      },
+      "poe2",
+      "ru",
+    );
+    assert.ok(pack);
+    const english = new CompiledGameLocale(pack).translateClipboardToEnglish(
+      [
+        "Класс предмета: Боевые посохи",
+        "Редкость: Редкий",
+        "Тяжёлый напев",
+        "Длинный боевой посох",
+        "--------",
+        "Требуется: Уровень 6, 9 (не выполнено) Ловк",
+        "--------",
+        "Уровень предмета: 8",
+        "--------",
+        "{ Собственное свойство — Атака }",
+        "16% увеличение дальности ударов этим оружием в ближнем бою",
+        "--------",
+        '{ Префикс "Увесистый" (Уровень: 8) — Урон, Физический, Неизвестный, Атака }',
+        "40(40-49)% увеличение физического урона",
+        "(Пояснение на",
+        "две строки)",
+        '{ Префикс "Тлеющий" (Уровень: 9) — Урон, Огонь, Атака  — 20% увеличение }',
+        "Добавляет от 6(5-9) до 13(9-15) урона от огня",
+        '{ Суффикс "навыка" (Уровень: 8) — Неизвестный }',
+        "6(5-7)% повышение скорости атаки",
+        "-10(-15--5)% к сопротивлению огню — Неизменяемое значение",
+      ].join("\r\n"),
+    );
+    assert.deepEqual(english.split("\n"), [
+      "Item Class: Quarterstaves",
+      "Rarity: Rare",
+      "Тяжёлый напев",
+      "Long Quarterstaff",
+      "--------",
+      "Requires: Level 6, 9 Dex",
+      "--------",
+      "Item Level: 8",
+      "--------",
+      "{ Implicit Modifier — Attack }",
+      "16% increased Melee Strike Range with this weapon",
+      "--------",
+      '{ Prefix Modifier "Увесистый" (Tier: 8) — Damage, Physical, Attack }',
+      "40(40-49)% increased Physical Damage",
+      '{ Prefix Modifier "Тлеющий" (Tier: 9) — Damage, Fire, Attack }',
+      "Adds 6(5-9) to 13(9-15) Fire Damage",
+      '{ Suffix Modifier "навыка" (Tier: 8) }',
+      "6(5-7)% increased Attack Speed",
+      "-10(-15--5)% to Fire Resistance — Unscalable Value",
+    ]);
+  });
 });
 
 if (hasPacks("poe2", ["de", "ja", "ko", "zh-CN"])) {
