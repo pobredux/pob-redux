@@ -2073,6 +2073,7 @@
   "mercenary_shares_set": "Tu Mercenario lleva el conjunto de objetos de tu personaje.",
   "mercenary_own_set": "Darle su propio conjunto",
   "mercenary_equipment_hint": "Tu Mercenario puede llevar objetos de esta build que tu personaje no tenga equipados.",
+  "mercenary_item_worn": "Equipado por tu personaje",
   "mercenary_uniques": "Únicos permitidos en: {slots}",
   "mercenary_unique_blocked": "Sin uso: un objeto único aquí requiere una pasiva de {class}.",
   "mercenary_unique_banned": "Sin uso: un Mercenario no puede llevar este objeto único.",

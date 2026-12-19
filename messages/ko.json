@@ -2068,6 +2068,7 @@
   "mercenary_shares_set": "용병이 캐릭터의 아이템 세트를 착용하고 있습니다.",
   "mercenary_own_set": "전용 세트 만들기",
   "mercenary_equipment_hint": "용병은 이 빌드에 있는 아이템 중 캐릭터가 착용하지 않은 아이템을 장착할 수 있습니다.",
+  "mercenary_item_worn": "캐릭터가 착용 중",
   "mercenary_uniques": "고유 아이템 허용 부위: {slots}",
   "mercenary_unique_blocked": "미사용: 이 부위의 고유 아이템은 {class} 특성이 필요합니다.",
   "mercenary_unique_banned": "미사용: 용병은 이 고유 아이템을 착용할 수 없습니다.",

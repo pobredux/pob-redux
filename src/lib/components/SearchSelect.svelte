@@ -8,7 +8,7 @@
   let { value, options, label, placeholder, disabled = false, wheel = false, onchange, onalt, onhover, aside, lead }: {
     value: string;
     placeholder?: string;
-    options: { value: string; label: string; color?: string; detail?: string; search?: string }[];
+    options: { value: string; label: string; color?: string; detail?: string; search?: string; disabled?: boolean }[];
     label: string;
     disabled?: boolean;
     wheel?: boolean;
@@ -54,7 +54,8 @@
     if (refocus) trigger?.focus();
   }
 
-  function pick(o: { value: string }, alt = false) {
+  function pick(o: { value: string; disabled?: boolean }, alt = false) {
+    if (o.disabled) return;
     close(true);
     if (alt && onalt) onalt(o.value);
     else if (o.value !== value) onchange(o.value);
@@ -89,8 +90,9 @@
 
   function step(dir: 1 | -1) {
     if (!wheel || disabled || open) return;
-    const next = options[options.findIndex((o) => o.value === value) + dir];
-    if (next) onchange(next.value);
+    let i = options.findIndex((o) => o.value === value) + dir;
+    while (options[i]?.disabled) i += dir;
+    if (options[i]) onchange(options[i].value);
   }
 
   function outside(e: PointerEvent) {
@@ -174,8 +176,10 @@
             id={`${listId}-${i}`}
             role="option"
             aria-selected={o.value === value}
+            aria-disabled={o.disabled}
             class="opt"
             class:led={lead}
+            class:off={o.disabled}
             class:hot={i === active}
             class:on={o.value === value}
             tabindex="-1"
@@ -189,6 +193,9 @@
               <span class="olabel">{o.label}</span>
               {#if o.detail}<span class="detail">{o.detail}</span>{/if}
               <span class="check">{#if o.value === value}<Icon name="check" size={11} />{/if}</span>
+            {:else if o.disabled}
+              <span class="faded">{o.label}</span>
+              {#if o.detail}<span class="reason">{o.detail}</span>{/if}
             {:else}
               {o.label}
             {/if}
@@ -297,6 +304,20 @@
   .opt.on {
     color: var(--fg-0);
     font-weight: 600;
+  }
+  .opt.off {
+    cursor: default;
+  }
+  .opt.off.hot {
+    background: none;
+  }
+  .faded {
+    opacity: var(--fade-off);
+  }
+  .reason {
+    display: block;
+    color: var(--fg-2);
+    font-size: var(--fs-2xs);
   }
   .none {
     padding: 6px;

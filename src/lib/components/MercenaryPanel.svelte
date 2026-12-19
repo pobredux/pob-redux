@@ -9,7 +9,7 @@
   import SearchSelect from "./SearchSelect.svelte";
   import Icon from "./Icon.svelte";
 
-  type Option = { value: string; label: string; color?: string; search?: string };
+  type Option = { value: string; label: string; color?: string; search?: string; detail?: string; disabled?: boolean };
 
   let { merc, items, itemSets, busy, selectedItem, optionsFor, onstate, onselect, onitemhover, onleave }: {
     merc: MercenaryState;
@@ -56,6 +56,12 @@
     return merc.uniqueSlots.includes(s.slot.replace(/ Swap$/, ""))
       ? m.mercenary_unique_banned()
       : m.mercenary_unique_blocked({ class: gameLocale.className("Luminary") });
+  }
+
+  function gearOptions(s: MercenarySlot): Option[] {
+    const free = optionsFor(s.itemId ? { ...s, options: [s.itemId, ...s.options] } : s);
+    const worn = optionsFor({ ...s, options: s.worn }).filter((o) => o.value !== "0");
+    return [...free, ...worn.map((o) => ({ ...o, detail: m.mercenary_item_worn(), disabled: true }))];
   }
 
   function supportOptions(options: { gemId: string; name: string }[]): Option[] {
@@ -126,7 +132,7 @@
       <span class="pick" class:off={s.ignored}>
         <SearchSelect
           value={String(s.itemId)}
-          options={optionsFor(s.itemId ? { ...s, options: [s.itemId, ...s.options] } : s)}
+          options={gearOptions(s)}
           label={s.label}
           disabled={busy || merc.sharesItemSet}
           onchange={(id) => act(() => engine.setMercenaryItem(s.slot, Number(id)))}

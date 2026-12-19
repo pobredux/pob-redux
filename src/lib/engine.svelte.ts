@@ -1796,6 +1796,8 @@ export interface MercenarySlot extends SquireSlot {
   parent: string | null;
   /** Why the Mercenary does not use the item in this slot. */
   ignored: string | null;
+  /** Items that would fit this slot but that the character wears. */
+  worn: number[];
 }
 
 export interface MercenaryGem {

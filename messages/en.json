@@ -2498,6 +2498,7 @@
   "mercenary_shares_set": "Your Mercenary wears your character's item set.",
   "mercenary_own_set": "Give it its own set",
   "mercenary_equipment_hint": "Your Mercenary can wear items from this build that your character does not wear.",
+  "mercenary_item_worn": "Worn by your character",
   "mercenary_uniques": "Uniques allowed in: {slots}",
   "mercenary_unique_blocked": "Not used: a unique item here needs a {class} passive.",
   "mercenary_unique_banned": "Not used: a Mercenary cannot wear this unique item.",

@@ -1889,6 +1889,7 @@
   "mercenary_shares_set": "傭兵正在使用角色的物品集。",
   "mercenary_own_set": "為其建立獨立物品集",
   "mercenary_equipment_hint": "傭兵可以裝備本構築中角色未穿戴的物品。",
+  "mercenary_item_worn": "角色已穿戴",
   "mercenary_uniques": "可裝備傳奇的部位：{slots}",
   "mercenary_unique_blocked": "未生效：此處的傳奇物品需要{class}天賦。",
   "mercenary_unique_banned": "未生效：傭兵無法裝備這件傳奇物品。",

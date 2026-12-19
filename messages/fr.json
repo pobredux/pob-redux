@@ -2073,6 +2073,7 @@
   "mercenary_shares_set": "Votre Mercenaire porte le jeu d'objets de votre personnage.",
   "mercenary_own_set": "Lui donner son propre jeu",
   "mercenary_equipment_hint": "Votre Mercenaire peut porter des objets de ce build que votre personnage ne porte pas.",
+  "mercenary_item_worn": "Porté par votre personnage",
   "mercenary_uniques": "Uniques autorisés : {slots}",
   "mercenary_unique_blocked": "Non utilisé : un objet unique ici nécessite un passif de {class}.",
   "mercenary_unique_banned": "Non utilisé : un Mercenaire ne peut pas porter cet objet unique.",

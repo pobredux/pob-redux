@@ -1889,6 +1889,7 @@
   "mercenary_shares_set": "佣兵正在使用角色的物品集。",
   "mercenary_own_set": "为其创建独立物品集",
   "mercenary_equipment_hint": "佣兵可以装备本构筑中角色未穿戴的物品。",
+  "mercenary_item_worn": "角色已穿戴",
   "mercenary_uniques": "可装备传奇的部位：{slots}",
   "mercenary_unique_blocked": "未生效：此处的传奇物品需要{class}天赋。",
   "mercenary_unique_banned": "未生效：佣兵无法装备这件传奇物品。",

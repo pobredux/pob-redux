@@ -6428,14 +6428,18 @@ function itemUtil.mercSlots(set, allowed)
 			local ok, why = itemUtil.mercCanEquip(row.item, row.slot.slotName, allowed)
 			if not ok then ignored = why end
 		end
-		local options = array({})
+		local options, worn = array({}), array({})
 		if ownSet and row.shown then
 			for _, id in ipairs(itemsTab.itemOrderList) do
 				local c = itemsTab.items[id]
-				if c and (not held[id] or held[id] == row.key) and itemUtil.mercFree(c)
+				if c and (not held[id] or held[id] == row.key)
 					and itemsTab:IsItemValidForSlot(c, row.slot.slotName, set)
 					and (row.child or itemUtil.mercCanEquip(c, row.slot.slotName, allowed)) then
-					options[#options + 1] = id
+					if itemUtil.mercFree(c) then
+						options[#options + 1] = id
+					elseif not held[id] then
+						worn[#worn + 1] = id
+					end
 				end
 			end
 		end
@@ -6453,6 +6457,7 @@ function itemUtil.mercSlots(set, allowed)
 			active = null,
 			ignored = ignored,
 			options = options,
+			worn = worn,
 		}
 	end
 	return out

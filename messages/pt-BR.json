@@ -2073,6 +2073,7 @@
   "mercenary_shares_set": "Seu Mercenário usa o conjunto de itens do seu personagem.",
   "mercenary_own_set": "Dar a ele um conjunto próprio",
   "mercenary_equipment_hint": "Seu Mercenário pode usar itens desta build que seu personagem não está equipando.",
+  "mercenary_item_worn": "Equipado pelo seu personagem",
   "mercenary_uniques": "Únicos permitidos em: {slots}",
   "mercenary_unique_blocked": "Não usado: um item único aqui exige uma passiva do {class}.",
   "mercenary_unique_banned": "Não usado: um Mercenário não pode usar este item único.",

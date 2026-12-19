@@ -481,8 +481,9 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   (PoE2) appears for a Knight or a build with Summon Squire, and Wickerman when the build uses it. The Mercenary sub-tab sets the
   Mercenary's type, level and item set (**Give it its own set** when it still wears the
   character's), equips its gear from items the character does not wear (uniques only in slots a
-  Luminary passive unlocks), and adds its skills and their supports; the star makes a Mercenary
-  skill the main skill, which shows the Mercenary's stats in the sidebar. A build without one gets
+  Luminary passive unlocks; items the character wears are listed but cannot be picked), and adds its
+  skills and their supports; the star makes a Mercenary skill the main skill, which shows the
+  Mercenary's stats in the sidebar. A build without one gets
   **Add Order: To me!**. Hovering or focusing a jewel socket row shows a
   preview of the passive tree around that socket, with the radius of every socketed jewel.
 - Column 2, Items in build: **Equip**, **Edit**, delete.

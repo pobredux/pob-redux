@@ -2072,6 +2072,7 @@
   "mercenary_shares_set": "Dein Söldner trägt den Gegenstandssatz deines Charakters.",
   "mercenary_own_set": "Eigenen Satz geben",
   "mercenary_equipment_hint": "Dein Söldner kann Gegenstände aus diesem Build tragen, die dein Charakter nicht angelegt hat.",
+  "mercenary_item_worn": "Von deinem Charakter angelegt",
   "mercenary_uniques": "Einzigartige erlaubt in: {slots}",
   "mercenary_unique_blocked": "Nicht genutzt: Ein einzigartiger Gegenstand braucht hier einen {class}-Passivpunkt.",
   "mercenary_unique_banned": "Nicht genutzt: Ein Söldner kann diesen einzigartigen Gegenstand nicht tragen.",

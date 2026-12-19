@@ -2068,6 +2068,7 @@
   "mercenary_shares_set": "傭兵はキャラクターのアイテムセットを装備しています。",
   "mercenary_own_set": "専用のセットを作成",
   "mercenary_equipment_hint": "傭兵には、キャラクターが着用していないこのビルド内のアイテムを装備させられます。",
+  "mercenary_item_worn": "キャラクターが着用中",
   "mercenary_uniques": "ユニークを装備できる部位: {slots}",
   "mercenary_unique_blocked": "未使用: この部位のユニークには {class} のパッシブが必要です。",
   "mercenary_unique_banned": "未使用: 傭兵はこのユニークを装備できません。",

@@ -2528,6 +2528,7 @@
   "mercenary_shares_set": "Paralı Askeriniz karakterinizin eşya setini kuşanıyor.",
   "mercenary_own_set": "Ona kendi setini ver",
   "mercenary_equipment_hint": "Paralı Asker, karakterinizin kuşanmadığı bu build'deki eşyaları kuşanabilir.",
+  "mercenary_item_worn": "Karakteriniz kuşanıyor",
   "mercenary_uniques": "Eşsiz izinli yuvalar: {slots}",
   "mercenary_unique_blocked": "Kullanılmıyor: buradaki eşsiz eşya bir {class} pasifi gerektirir.",
   "mercenary_unique_banned": "Kullanılmıyor: Paralı Asker bu eşsiz eşyayı kuşanamaz.",
