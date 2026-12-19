@@ -1,0 +1,357 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Sat, 19 Dec 2026 14:00:29 -0800
+Subject: [PATCH] Apply more 1.0 gem stats and modifier wording
+
+Maps gem stats that had no effect, among them Contagion per spread,
+Cadence per use, Uhtred's Constellation, Steadfast, Mark of Siphoning,
+Sundered Armour from Sunder and Leap Slam's quality.
+
+Follows three stats the game renamed: Charge Regulation's Critical Hit
+Chance, Overwhelming Presence's thresholds and Rake's distance damage.
+
+Reads wording for Boosted Skills, Fragment Skills, Empowered Attacks,
+Puppet Master, Remnants and Runic Ward per body armour defences, and adds
+the Config options these need.
+---
+ src/Data/SkillStatMap.lua     | 56 ++++++++++++++++++++++++++++++++---
+ src/Data/Skills/act_dex.lua   |  2 +-
+ src/Data/Skills/act_int.lua   |  4 +--
+ src/Data/Skills/act_str.lua   |  3 ++
+ src/Modules/CalcSetup.lua     |  6 ++++
+ src/Modules/ConfigOptions.lua | 49 ++++++++++++++++++++++++++++++
+ src/Modules/ModParser.lua     | 32 ++++++++++++++++++--
+ 7 files changed, 143 insertions(+), 9 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 9fd14a132..5e77aa085 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -1102,6 +1102,54 @@ return function(mod, flag, skill)
+ ["active_skill_damage_+%_final_vs_immobilised_enemies"] = {
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Immobilised" }),
+ },
++["active_skill_damage_+%_final_vs_fully_broken_armour"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "ArmourFullyBroken" }),
++},
++["active_skill_damage_+%_final_per_time_chained"] = {
++	mod("Damage", "MORE", nil, ModFlag.Hit, 0, { type = "PerStat", stat = "Chain" }),
++},
++["plant_skill_damage_+%_final_when_wet"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "PlantsOvergrown" }),
++},
++["support_uhtred_damage_+%_final_per_different_cooldown_skill_in_last_8_seconds"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "DifferentCooldownSkillUsedInPast8Sec" }),
++},
++["support_puppet_master_surpassing_chance_%_to_gain_1_puppeteer_stack_when_one_of_your_minions_is_revived"] = {
++	flag("Condition:CanHavePuppetMaster", { type = "GlobalEffect", effectType = "Buff" }),
++},
++["support_measured_speed_attack_speed_+%_final_per_stack"] = {
++	mod("Speed", "MORE", nil, ModFlag.Attack, 0, { type = "Multiplier", var = "CadenceStack", limit = 6 }),
++},
++["support_steadfast_stun_threshold_+%_final_while_channelling"] = {
++	mod("StunThreshold", "MORE", nil, 0, 0, { type = "Condition", var = "Channelling" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Steadfast" }),
++},
++["support_steadfast_ailment_threshold_+%_final_while_channelling"] = {
++	mod("AilmentThreshold", "MORE", nil, 0, 0, { type = "Condition", var = "Channelling" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Steadfast" }),
++},
++["marked_enemies_leech_physical_attack_damage_taken_as_life_to_you_permyriad"] = {
++	mod("PhysicalDamageLifeLeech", "BASE", nil, ModFlag.Attack, 0, { type = "ActorCondition", actor = "enemy", var = "Marked" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mark of Siphoning" }),
++	div = 100,
++},
++["marked_enemies_leech_physical_attack_damage_taken_as_mana_to_you_permyriad"] = {
++	mod("PhysicalDamageManaLeech", "BASE", nil, ModFlag.Attack, 0, { type = "ActorCondition", actor = "enemy", var = "Marked" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mark of Siphoning" }),
++	div = 100,
++},
++["sunder_armor_break_extra_magnitude"] = {
++	mod("PhysicalDamageTaken", "INC", nil, 0, 0, { type = "Condition", var = "ArmourFullyBroken" }, { type = "GlobalEffect", effectType = "Debuff", effectName = "Sundered Armour" }),
++},
++["skill_base_ghost_dance_grants_%_evasion_as_es_regeneration_per_minute_if_have_lost_ghost_dance_shroud_recently"] = {
++	mod("EnergyShieldRegen", "BASE", nil, 0, 0, { type = "PerStat", stat = "Evasion" }, { type = "Condition", var = "LostGhostShroudRecently" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Ghost Dance" }),
++	div = 6000,
++},
++["contagion_spread_magnitude_+%_final"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "ContagionSpread", limit = 300, limitTotal = true }),
++},
++["wyvern_devour_base_all_damage_%_to_gain_as_lightning"] = {
++	mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "RendBuff" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Rend" }),
++},
++["firestorm_damage_+%_final_if_consumed_fire_infusion"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "FirestormFireInfused" }),
++},
+ ["active_skill_damage_+%_final_vs_burning_enemies"] = {
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Burning" }),
+ },
+@@ -1444,11 +1492,11 @@ return function(mod, flag, skill)
+ 	mod("PhysicalDamageConvertToRandom", "BASE", nil)
+ },
+ -- Ailments
+-["skill_overwhelming_pressure_aura_enemy_ailment_threshold_+%"] = {
+-	mod("EnemyAilmentThreshold", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence" }, { type = "Limit", limit = 90, neg = true }),
++["skill_overwhelming_pressure_aura_enemy_ailment_threshold_+%_final"] = {
++	mod("EnemyAilmentThreshold", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence" }, { type = "Limit", limit = 90, neg = true }),
+ },
+-["skill_overwhelming_pressure_aura_enemy_stun_threshold_+%"] = {
+-	mod("EnemyStunThreshold", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence" }, { type = "Limit", limit = 90, neg = true }),
++["skill_overwhelming_pressure_aura_enemy_stun_threshold_+%_final"] = {
++	mod("EnemyStunThreshold", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "AuraDebuff", effectName = "Overwhelming Presence" }, { type = "Limit", limit = 90, neg = true }),
+ },
+ ["bleed_on_hit_with_attacks_%"] = {
+ 	mod("BleedChance", "BASE", nil, ModFlag.Attack),
+diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
+index 52de04a00..8e3290916 100644
+--- a/src/Data/Skills/act_dex.lua
++++ b/src/Data/Skills/act_dex.lua
+@@ -6440,7 +6440,7 @@ skills["RakePlayer"] = {
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "rake",
+ 			statMap = {
+-				["base_dash_additional_damage_from_distance_+%_final"] = {
++				["base_additional_damage_from_distance_+%_final"] = {
+ 					mod("Damage", "MORE", nil, 0, 0, { type = "DistanceRamp", ramp = {{0,0},{50,1}} }),
+ 				},
+ 				["quality_display_spear_puncture_is_gem"] = {
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index 5e0505a7d..b0cc3c9b1 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -3195,8 +3195,8 @@ skills["ChargeRegulationPlayer"] = {
+ 					mod("WarcrySpeed", "INC", nil, 0, KeywordFlag.Warcry, { type = "StatThreshold", stat = "FrenzyCharges", threshold = 1 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Charge Infusion" }),
+ 					mod("TotemPlacementSpeed", "INC", nil, 0, 0, { type = "StatThreshold", stat = "FrenzyCharges", threshold = 1 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Charge Infusion" }),
+ 				},
+-				["charge_mastery_crit_chance_+%_final_with_power_charges"] = {
+-					mod("CritChance", "MORE", nil, 0, 0, { type = "StatThreshold", stat = "PowerCharges", threshold = 1 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Charge Infusion" }),
++				["charge_mastery_crit_chance_+%_with_power_charges"] = {
++					mod("CritChance", "INC", nil, 0, 0, { type = "StatThreshold", stat = "PowerCharges", threshold = 1 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Charge Infusion" }),
+ 				},
+ 				["charge_mastery_armour_evasion_energy_shield_+%_final_with_endurance_charges"] = {
+ 					mod("Armour", "MORE", nil, 0, 0, { type = "StatThreshold", stat = "EnduranceCharges", threshold = 1 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Charge Infusion" }),
+diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
+index 7197742db..e5ff9e7c0 100644
+--- a/src/Data/Skills/act_str.lua
++++ b/src/Data/Skills/act_str.lua
+@@ -7583,6 +7583,9 @@ skills["HeraldOfBloodPlayer"] = {
+ 				["display_herald_of_blood_behaviour"] = {
+ 					flag("Condition:EnemiesExplode", { type = "GlobalEffect", effectType = "Buff", effectName = "Herald of Blood" } ),
+ 				},
++				["herald_of_blood_bleeding_effect_granted_+%"] = {
++					mod("AilmentMagnitude", "INC", nil, 0, KeywordFlag.Bleed, { type = "GlobalEffect", effectType = "Buff", effectName = "Herald of Blood" }),
++				},
+ 				["herald_of_blood_global_physical_damage_granted_+%"] = {
+ 					mod("PhysicalDamage", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Herald of Blood" }),
+ 				},
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index beb6405f1..5b56a25d7 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1031,6 +1031,12 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 		modDB:NewMod("AncestralBoostAreaOfEffect", "INC", 25, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "AncestrallyBoosted" })
+ 		modDB:NewMod("AdditionalStrikeTarget", "BASE", 2, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam, neg = true }, { type = "Condition", var = "AncestrallyBoosted" })
+ 		modDB:NewMod("Condition:Empowered", "FLAG", 1, "Base", { type = "Condition", var = "AncestrallyBoosted" })
++		modDB:NewMod("Condition:Boosted", "FLAG", 1, "Base", { type = "Condition", var = "AncestrallyBoosted" })
++		modDB:NewMod("Multiplier:PuppetMasterStacksMax", "BASE", 5, "Base")
++		modDB:NewMod("Multiplier:PuppetMasterEffect", "BASE", 100, "Base")
++		modDB:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Damage", "INC", 0.1, "Puppet Master", { type = "Condition", var = "CommandableSkill" }) }, "Puppet Master", { type = "Multiplier", var = "PuppetMasterStack", limitVar = "PuppetMasterStacksMax" }, { type = "Multiplier", var = "PuppetMasterEffect" })
++		modDB:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Speed", "INC", 0.03, "Puppet Master") }, "Puppet Master", { type = "Multiplier", var = "PuppetMasterStack", limitVar = "PuppetMasterStacksMax" }, { type = "Multiplier", var = "PuppetMasterEffect" })
++		modDB:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("MovementSpeed", "INC", 0.02, "Puppet Master") }, "Puppet Master", { type = "Multiplier", var = "PuppetMasterStack", limitVar = "PuppetMasterStacksMax" }, { type = "Multiplier", var = "PuppetMasterEffect" })
+ 
+ 
+ 		-- Initialise enemy modifier database
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 8544ed5c0..596c0cbb3 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -247,6 +247,18 @@ local configSettings = {
+ 	{ var = "arcLightningInfused", type = "check", label = "Lightning Infused?", ifSkill = "Arc", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:ArcLightningInfused", "FLAG", true, "Config", { type = "Condition", var = "CannotConsumeInfusion", neg = true })
+ 	end },
++	{ label = "Contagion:", ifSkill = "Contagion" },
++	{ var = "contagionSpreadCount", type = "count", label = "# of times spread:", ifSkill = "Contagion", tooltip = "Contagion deals more Damage for each time it has spread, up to a maximum.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ContagionSpread", "BASE", val, "Config")
++	end },
++	{ label = "Firestorm:", ifSkill = "Firestorm" },
++	{ var = "firestormFireInfused", type = "check", label = "Fire Infused?", ifSkill = "Firestorm", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:FirestormFireInfused", "FLAG", true, "Config", { type = "Condition", var = "CannotConsumeInfusion", neg = true })
++	end },
++	{ label = "Rend:", ifSkill = "Rend" },
++	{ var = "rendBuff", type = "check", label = "Is the Rend Buff active?", ifSkill = "Rend", tooltip = "Rend consumes a Power Charge to grant damage Gained as Extra Lightning Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:RendBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Eldritch Empowerment:", ifFlag = "EldritchEmpowerment" },
+ 	{ var = "eldritchEmpowermentSacrifice", type = "check", label = "Are you Sacrificing?", tooltip = "Sacrifice 5% ^x88FFFFEnergy Shield^7 when you cast a Spell to give that Spell 30% more Damage.", ifFlag = "EldritchEmpowerment", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:EldritchEmpowermentSacrifice", "FLAG", true, "Config")
+@@ -769,6 +781,10 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 	{ var = "windDancerStacks", type = "countAllowZero", label = "# of Wind Dancer Stacks:", ifSkill = "Wind Dancer", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:WindDancerStacks", "BASE", val, "Config")
+ 	end },
++	{ var = "conditionBoosted", type = "check", label = "Is the skill Boosted?", ifCond = "Boosted", tooltip = "Ancestrally, Holyflame, Lunaris, Vampirically and Runically Boosted Skills are all Boosted.\nBoosted Skills are also Empowered.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:Boosted", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		modList:NewMod("Condition:Empowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "conditionEmpowered", type = "check", label = "Is the skill Empowered?", ifCond = "Empowered", tooltip = "Skills can be temporarily Empowered by certain buff skills.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:Empowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+@@ -982,6 +998,9 @@ Huge sets the radius to 11.
+ 	{ var = "overrideFortification", type = "count", label = "# of Fortification Stacks (if not maximum):", ifFlag = "Condition:Fortified", tooltip = "You have 1% less damage taken from hits per stack of fortification:\nHas a default cap of 20 stacks.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("FortificationStacks", "OVERRIDE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "multiplierPuppetMasterStack", type = "count", label = "# of Puppet Master Stacks:", ifFlag = "Condition:CanHavePuppetMaster", tooltip = "Puppet Master grants the following per stack, up to a base of 5 stacks:\n\tMinions deal 10% increased Damage with Command Skills\n\tMinions have 3% increased Skill Speed\n\tMinions have 2% increased Movement Speed", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:PuppetMasterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "multiplierTailwind", type = "count", label = "# of Tailwind Stacks:", ifFlag = "Condition:CanHaveTailwind", tooltip = "Tailwind grants the following, up to a base of 10 stacks:\n\t1% increased movement speed\n\t3% increased Skill Speed\n\t15% increased Evasion Rating", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:Tailwind", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+@@ -1346,6 +1365,36 @@ Huge sets the radius to 11.
+ 	{ var = "conditionShapeshiftToHuman", type = "check", label = "Shapeshifted to human recently?", ifSkillType = SkillType.Shapeshift, apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:ShapeshiftToHuman", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "conditionCollectedRemnantRecently", type = "check", label = "Collected a Remnant Recently?", ifCond = "CollectedRemnantRecently", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:CollectedRemnantRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionLostGhostShroudRecently", type = "check", label = "Lost a Ghost Shroud Recently?", ifCond = "LostGhostShroudRecently", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:LostGhostShroudRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionInflictedDamagingAilmentInPast8Sec", type = "check", label = "Inflicted a Damaging Ailment in the past 8s?", ifCond = "InflictedDamagingAilmentInPast8Sec", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:InflictedDamagingAilmentInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionExtractedImpaleInPast8Sec", type = "check", label = "Extracted Impale in the past 8s?", ifCond = "ExtractedImpaleInPast8Sec", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ExtractedImpaleInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionPlantsOvergrown", type = "check", label = "Are your Plants Overgrown?", ifCond = "PlantsOvergrown", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:PlantsOvergrown", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierEnemyIgnitedInPast8Sec", type = "count", label = "# of Enemies Ignited in the past 8s:", ifMult = "EnemyIgnitedInPast8Sec", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:EnemyIgnitedInPast8Sec", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierDifferentWarcryUsedRecently", type = "count", label = "# of different Warcries used Recently:", ifMult = "DifferentWarcryUsedRecently", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DifferentWarcryUsedRecently", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierDifferentSpellCastInPast8Sec", type = "count", label = "# of different Spells cast in the past 8s:", ifMult = "DifferentSpellCastInPast8Sec", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DifferentSpellCastInPast8Sec", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierDifferentCooldownSkillUsedInPast8Sec", type = "count", label = "# of different Cooldown Skills used in the past 8s:", ifMult = "DifferentCooldownSkillUsedInPast8Sec", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DifferentCooldownSkillUsedInPast8Sec", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierCadenceStack", type = "count", label = "# of times used Recently (Cadence):", ifMult = "CadenceStack", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:CadenceStack", "BASE", m_min(val, 6), "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "conditionInfusionConsumedRecently", type = "check", label = "Infusion consumed recently?", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:InfusionConsumedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 489c66972..41196bac9 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -291,6 +291,7 @@ local modNameList = {
+ 	["elemental resistances"] = "ElementalResist",
+ 	["all elemental resistances"] = "ElementalResist",
+ 	["all resistances"] = { "ElementalResist", "ChaosResist" },
++	["maximum elemental resistances"] = "ElementalResistMax",
+ 	["all maximum elemental resistances"] = "ElementalResistMax",
+ 	["all maximum resistances"] = { "ElementalResistMax", "ChaosResistMax" },
+ 	["all elemental resistances and maximum elemental resistances"] = { "ElementalResist", "ElementalResistMax" },
+@@ -840,6 +841,9 @@ local modNameList = {
+ 	["elemental ailment duration on you"] = "SelfElementalAilmentDuration",
+ 	["duration of ailments you inflict"] = "EnemyAilmentDuration",
+ 	["duration of ailments inflicted"] = "EnemyAilmentDuration",
++	["duration of chill inflicted on you"] = "SelfChillDuration",
++	["duration of shock inflicted on you"] = "SelfShockDuration",
++	["duration of ignites inflicted on you"] = "SelfIgniteDuration",
+ 	["duration of ailments inflicted on you"] = "SelfAilmentDuration",
+ 	["duration of damaging ailments"] = { "EnemyIgniteDuration" , "EnemyBleedDuration", "EnemyPoisonDuration" },
+ 	["duration of damaging ailments on you"] = { "SelfIgniteDuration" , "SelfBleedDuration", "SelfPoisonDuration" },
+@@ -1162,6 +1166,8 @@ local modFlagList = {
+ 	["for command skills"] = { tag = { type = "Condition", var = "CommandableSkill" } },
+ 	["while shapeshifted"] = { tag = { type = "Condition", var = "Shapeshifted" } },
+ 	["with plant skills"] = { tag = { type = "SkillType", skillType = SkillType.Plant } },
++	["for plant skills"] = { tag = { type = "SkillType", skillType = SkillType.Plant } },
++	["with empowered attacks"] = { flags = ModFlag.Attack, tag = { type = "Condition", var = "Empowered" } },
+ 	["with storm skills"] = { tag = { type = "SkillType", skillType = SkillType.Storm } },
+ 	["minion"] = { addToMinion = true },
+ 	["zombie"] = { addToMinion = true, addToMinionTag = { type = "SkillName", skillName = "Raise Zombie", includeTransfigured = true } },
+@@ -1189,6 +1195,7 @@ local modFlagList = {
+ 	["from equipped focus"] = { tagList = { { type = "SlotName", slotName = "Weapon 2" }, { type = "Condition", var = "UsingFocus" } } },
+ 	["from equipped helmet"] = { tag = { type = "SlotName", slotName = "Helmet" } },
+ 	["from equipped gloves and boots"] = { tag = { type = "SlotName", slotNameList = { "Gloves", "Boots" } } },
++	["from equipped boots"] = { tag = { type = "SlotName", slotName = "Boots" } },
+ 	["from equipped boots and gloves"] = { tag = { type = "SlotName", slotNameList = { "Gloves", "Boots" } } },
+ 	["from equipped helmet and gloves"] = { tag = { type = "SlotName", slotNameList = { "Helmet", "Gloves" } } },
+ 	["from equipped helmet and boots"] = { tag = { type = "SlotName", slotNameList = { "Helmet", "Boots" } } },
+@@ -1283,9 +1290,9 @@ local preFlagList = {
+ 	["^skills used by totems [hd][ae][va][el] "] = { keywordFlags = KeywordFlag.Totem },
+ 	["^trap and mine damage "] = { keywordFlags = bor(KeywordFlag.Trap, KeywordFlag.Mine) },
+ 	["^skills used by traps [hgd][ae][via][enl] "] = { keywordFlags = KeywordFlag.Trap },
+-	["^skills which throw traps ([hgd][ae][via][enl])? "] = { keywordFlags = KeywordFlag.Trap },
++	["^skills which throw traps [hgd][ae][via][enl] "] = { keywordFlags = KeywordFlag.Trap },
+ 	["^skills used by mines [hgd][ae][via][enl] "] = { keywordFlags = KeywordFlag.Mine },
+-	["^skills which throw mines ([hgd][ae][via][enl])? "] = { keywordFlags = KeywordFlag.Mine },
++	["^skills which throw mines [hgd][ae][via][enl] "] = { keywordFlags = KeywordFlag.Mine },
+ 	-- Local damage
+ 	["^attacks with this weapon "] = { tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },
+ 	["^attacks with this weapon [hd][ae][va][el] "] = { tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },
+@@ -1434,6 +1441,14 @@ local preFlagList = {
+ 	["^skills supported by spellslinger have "] = { tag = { type = "Condition", var = "SupportedBySpellslinger" } },
+ 	["^skills that have dealt a critical hit in the past 8 seconds deal "] = { tag = { type = "Condition", var = "CritInPast8Sec" } },
+ 	["^skills used while readied [hd][ae][va][el] "] = { tag = { type = "Condition", var = "Readied" } },
++	["^boosted skills have "] = { tag = { type = "Condition", var = "Boosted" } },
++	["^boosted skills deal "] = { tag = { type = "Condition", var = "Boosted" } },
++	["^fragment skills have "] = { tag = { type = "SkillType", skillType = SkillType.Fragment } },
++	["^fragment skills deal "] = { tag = { type = "SkillType", skillType = SkillType.Fragment } },
++	["^fragment skills fire "] = { tag = { type = "SkillType", skillType = SkillType.Fragment } },
++	["^enemies pinned by you deal "] = { tag = { type = "Condition", var = "Pinned" }, applyToEnemy = true },
++	["^empowered attacks have "] = { flags = ModFlag.Attack, tag = { type = "Condition", var = "Empowered" } },
++	["^empowered attacks gain "] = { flags = ModFlag.Attack, tag = { type = "Condition", var = "Empowered" } },
+ 	["^skills used while readied gain "] = { tag = { type = "Condition", var = "Readied" } },
+ 	["^opening blows [hd][ae][va][el] "] = { keywordFlags = KeywordFlag.Hit, tag = { type = "Condition", var = "OpeningBlow" } },
+ 	["^blink arrow and mirror arrow have "] = { tag = { type = "SkillName", skillNameList = { "Blink Arrow", "Mirror Arrow" }, includeTransfigured = true } },
+@@ -1646,6 +1661,8 @@ local modTagList = {
+ 	["per (%d+) (i?t?e?m? ?)evasion rating on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "EvasionOnAllArmourItems", div = num } } end,
+ 	["per (%d+) t?o?t?a?l? ?(i?t?e?m? ?)armour on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnAllArmourItems", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)energy shield on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnAllArmourItems", div = num } } end,
++	["per (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
++	["per (%d+) (i?t?e?m? ?)armour and evasion on equipped body armour"] = function(num) return { tag = { type = "PerStat", statList = { "ArmourOnBody Armour", "EvasionOnBody Armour" }, div = num } } end,
+ 	["for every (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour on equipped shield"] = function(num) return { tagList = { { type = "PerStat", stat = "ArmourOnWeapon 2", div = num }, { type = "Condition", var = "UsingShield" } } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour [ao][nr]d? evasion r?a?t?i?n?g? ?on shield"] = function(num) return { tagList = { { type = "PerStat", statList = { "ArmourOnWeapon 2", "EvasionOnWeapon 2" }, div = num }, { type = "Condition", var = "UsingShield" } } } end,
+@@ -1801,6 +1818,10 @@ local modTagList = {
+ 	-- Player status conditions
+ 	["if you have shapeshifted to an animal form recently"] = { tag = { type = "Condition", var = "ShapeshiftToAnimal"} },
+ 	["if you have shapeshifted to human form recently"] = { tag = { type = "Condition", var = "ShapeshiftToHuman"} },
++	["if you have collected a remnant recently"] = { tag = { type = "Condition", var = "CollectedRemnantRecently" } },
++	["if you[' ]h?a?ve inflicted a damaging ailment in the past 8 seconds"] = { tag = { type = "Condition", var = "InflictedDamagingAilmentInPast8Sec" } },
++	["if your hits have extracted impale in the past 8 seconds"] = { tag = { type = "Condition", var = "ExtractedImpaleInPast8Sec" } },
++	["during empowered attacks"] = { tag = { type = "Condition", var = "Empowered" } },
+ 	["if you have consumed an elemental infusion recently"] = { tag = { type = "Condition", var = "InfusionConsumedRecently"} },
+ 	["if used while y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
+ 	["wh[ie][ln]e? y?o?u?%s?a?r?e?%s?on low life"] = { tag = { type = "Condition", var = "LowLife" } },
+@@ -2032,6 +2053,9 @@ local modTagList = {
+ 	["on skill use"] = { },
+ 	["for each skill you've used recently, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "SkillUsedRecently", limit = num, limitTotal = true } } end,
+ 	["for each different non%-instant spell you[' ]h?a?ve cast recently"] = { tag = { type = "Multiplier", var = "NonInstantSpellCastRecently" } },
++	["for each different spell you[' ]h?a?ve cast in the last eight seconds"] = { tag = { type = "Multiplier", var = "DifferentSpellCastInPast8Sec" } },
++	["for each different warcry you[' ]h?a?ve used recently"] = { tag = { type = "Multiplier", var = "DifferentWarcryUsedRecently" } },
++	["per enemy you[' ]h?a?ve ignited in the past 8 seconds, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "EnemyIgnitedInPast8Sec", limit = num, limitTotal = true } } end,
+ 	["if you[' ]h?a?ve used a warcry recently"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
+ 	["when you warcry"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
+ 	["if you[' ]h?a?ve warcried recently"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
+@@ -2122,6 +2146,7 @@ local modTagList = {
+ 	["against targets in your presence"] = { tag = { type = "Condition", var = "EnemyInPresence" } },
+ 	["against enemies that are on full life"] = { tag = { type = "ActorCondition", actor = "enemy", var = "FullLife" } },
+ 	["that are on full life"] = { tag = { type = "ActorCondition", actor = "enemy", var = "FullLife" } },
++	["against targets that are on low life"] = { tag = { type = "ActorCondition", actor = "enemy", var = "LowLife" } },
+ 	["against enemies on low life"] = { tag = { type = "ActorCondition", actor = "enemy", var = "LowLife" } },
+ 	["against enemies that are on low life"] = { tag = { type = "ActorCondition", actor = "enemy", var = "LowLife" } },
+ 	["to enemies which have energy shield"] = { tag = { type = "ActorCondition", actor = "enemy", var = "HaveEnergyShield" }, keywordFlags = bor(KeywordFlag.Hit, KeywordFlag.Ailment) },
+@@ -4478,6 +4503,9 @@ local specialModList = {
+ 		mod("ExtraCurse", "LIST", { skillId = gemIdLookup[skill], level = 1, applyToPlayer = true }),
+ 		mod("CurseEffectOnSelf", "INC", tonumber(num), { type = "SkillName", skillName = string.gsub(" "..skill, "%W%l", string.upper):sub(2) }),
+ 	} end,
++	["(%d+)%% surpassing chance to gain a puppet master stack whenever you use a command skill"] = { flag("Condition:CanHavePuppetMaster") },
++	["(%d+)%% increased effect of puppet master"] = function(num) return { mod("Multiplier:PuppetMasterEffect", "BASE", num) } end,
++	["%+(%d+) maximum stacks of puppet master"] = function(num) return { mod("Multiplier:PuppetMasterStacksMax", "BASE", num) } end,
+ 	["you count as on low life"] = { flag("Condition:LowLife") },
+ 	["you count as on low life while you are cursed with vulnerability"] = { flag("Condition:LowLife", { type = "Condition", var = "AffectedByVulnerability" }) },
+ 	["you count as on full life while you are cursed with vulnerability"] = { flag("Condition:FullLife", { type = "Condition", var = "AffectedByVulnerability" }) },
+-- 
+2.56.1.windows.1
+
