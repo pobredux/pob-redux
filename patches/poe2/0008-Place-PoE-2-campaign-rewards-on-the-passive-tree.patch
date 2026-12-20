@@ -17,10 +17,10 @@ keeps them.
  4 files changed, 119 insertions(+), 6 deletions(-)
 
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index 450189763..53c61d087 100644
+index fc04c1b22..7cda483c8 100644
 --- a/src/Classes/ImportTab.lua
 +++ b/src/Classes/ImportTab.lua
-@@ -922,6 +922,10 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
+@@ -1006,6 +1006,10 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
  
  	self.build.spec:AddUndoState()
  	self:ImportQuestRewardConfig(charPassiveData.quest_stats)

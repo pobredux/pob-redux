@@ -2410,10 +2410,10 @@ index a5f429b4b..52de04a00 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index fb9a15079..4604b6eb8 100644
+index 2cc9c4cbf..2d16605a8 100644
 --- a/src/Data/Skills/act_int.lua
 +++ b/src/Data/Skills/act_int.lua
-@@ -33068,4 +33068,2559 @@ skills["AbyssalPactPlayer"] = {
+@@ -33079,4 +33079,2559 @@ skills["AbyssalPactPlayer"] = {
  			},
  		},
  	}
@@ -4975,10 +4975,10 @@ index fb9a15079..4604b6eb8 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
-index 05c74f106..7197742db 100644
+index d100a9ea3..13cb0d7d1 100644
 --- a/src/Data/Skills/act_str.lua
 +++ b/src/Data/Skills/act_str.lua
-@@ -29169,4 +29169,320 @@ skills["SulphiteGrenadePlayer"] = {
+@@ -29174,4 +29174,320 @@ skills["SulphiteGrenadePlayer"] = {
  			},
  		},
  	}
@@ -9846,10 +9846,10 @@ index c20cf036c..3e0e13da8 100644
 +	}
 +}			end
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index f3caf8c53..616d1cad8 100644
+index 5ab3c43d3..7a2c0752f 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -2624,10 +2624,11 @@ function calcs.offence(env, actor, activeSkill)
+@@ -2625,10 +2625,11 @@ function calcs.offence(env, actor, activeSkill)
  
  	-- Handle corpse and enemy explosions
  	local monsterLife = skillData.corpseLife or (env.enemyLevel and data.monsterLifeTable[env.enemyLevel] or 100)

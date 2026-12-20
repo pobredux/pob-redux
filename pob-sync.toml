@@ -8,7 +8,7 @@
 
 [poe2]
 source_path = "../PathOfBuilding-PoE2"
-commit = "8e60cb54fae25076dc2ca147a80b291e86f518bb"
+commit = "fe64d19f40608af7595d4a737441c7651aa33e2f"
 
 [poe1]
 source_path = "../PathOfBuilding"

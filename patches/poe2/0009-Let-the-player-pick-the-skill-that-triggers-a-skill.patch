@@ -1,4 +1,4 @@
-From fbbadfd671ce46c025fe3b2d5aa8f70a80cb65d1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sun, 13 Dec 2026 11:40:31 -0800
 Subject: [PATCH] Let the player pick the skill that triggers a skill
@@ -36,7 +36,7 @@ index 142e854ef..52193bc25 100644
  				removedSource = entry.source,
  				removedSlot = entry.slot,
 diff --git a/src/Modules/CalcTriggers.lua b/src/Modules/CalcTriggers.lua
-index 12bb49296..51392f51b 100644
+index 8d4289680..fe080c8ff 100644
 --- a/src/Modules/CalcTriggers.lua
 +++ b/src/Modules/CalcTriggers.lua
 @@ -289,6 +289,33 @@ local function isHitSource(env, skill, sourceCond, allowFakeHit, allowTriggered)
@@ -89,7 +89,7 @@ index 12bb49296..51392f51b 100644
  			local cachedData = getSourceData(env, skill)
  			if cachedData then
  				local sourceSkill = cachedData.ActiveSkill
-@@ -725,6 +759,7 @@ local function defaultTriggerHandler(env, actor, config)
+@@ -727,6 +761,7 @@ local function defaultTriggerHandler(env, actor, config)
  	local triggerName = skill.activeEffect.grantedEffect.name
  
  	local source, sourceData
@@ -97,7 +97,7 @@ index 12bb49296..51392f51b 100644
  	for _, candidate in ipairs(env.player.activeSkillList) do
  		local isSource
  		-- Skills that trigger on use don't need to Hit, such as Curses and Warcries
-@@ -734,6 +769,12 @@ local function defaultTriggerHandler(env, actor, config)
+@@ -736,6 +771,12 @@ local function defaultTriggerHandler(env, actor, config)
  			isSource = isHitSource(env, candidate, config.sourceCond, nil, config.allowTriggered)
  		end
  		if candidate ~= skill and isSource and (not config.fromSupport or isSupportedBy(candidate, skill.activeEffect.srcInstance)) then

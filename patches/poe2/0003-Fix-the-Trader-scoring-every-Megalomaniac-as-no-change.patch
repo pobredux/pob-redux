@@ -1,4 +1,4 @@
-From faf9aaf1d2a1775e4cfea37b3c2e87363a1a4172 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sun, 11 Oct 2026 17:15:00 -0700
 Subject: [PATCH] Fix the Trader scoring every Megalomaniac as no change
@@ -15,10 +15,10 @@ Check `recipe`, the field the tree sets.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/Classes/TradeQuery.lua b/src/Classes/TradeQuery.lua
-index 4ee220876..d622b099e 100644
+index 002f26076..6b171ce9b 100644
 --- a/src/Classes/TradeQuery.lua
 +++ b/src/Classes/TradeQuery.lua
-@@ -909,7 +909,7 @@ function TradeQueryClass:GetResultEvaluation(row_idx, result_index, calcFunc, ba
+@@ -917,7 +917,7 @@ function TradeQueryClass:GetResultEvaluation(row_idx, result_index, calcFunc, ba
  		local addedNodes = {}
  		for nodeName in (result.item_string.."\r\n"):gmatch("Allocates (.-)\r?\n") do
  			local node = self.itemsTab.build.spec.tree.notableMap[nodeName:lower()]

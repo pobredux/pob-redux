@@ -8,12 +8,12 @@ Subject: [PATCH] Parse the 1.0 Surpassing chance to Pierce wording
  1 file changed, 1 insertion(+)
 
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 70010ff61..c176b2f2a 100644
+index c90167e10..1a2fa59e6 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -912,6 +912,7 @@ local modNameList = {
+@@ -949,6 +949,7 @@ local modNameList = {
+ 	["weapon swap speed"] = "WeaponSwapSpeed",
  	["to chain an additional time from terrain"] = "TerrainChainChance",
- 	["to apply lightning exposure on hit"] = "LightningExposureChance",
  	["to pierce an enemy"] = "PierceChance",
 +	["surpassing chance to pierce a target"] = "PierceChance",
  	["to chain an additional time"] = "ChainChance",
