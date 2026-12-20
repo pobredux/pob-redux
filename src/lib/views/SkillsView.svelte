@@ -585,40 +585,41 @@
           />
           {#if sel.slot && !sel.grantedBy && !socketSlots}<span class="dim small">{m.skills_socketed_in({ slot: sel.slot })}</span>{/if}
           {#if markOf(sel)}{@const sm = markOf(sel)!}<span class="dim small">{sm.glyph} {sm.text}</span>{/if}
-          <span class="grow"></span>
-          {#if sel.weaponSets}
-            <div class="fld-inline" role="group" aria-label={m.items_weapon_set()}>
-              <span class="label">{m.items_weapon_set()}</span>
-              <span class="wset">
-                {#each sel.weaponSets.sets as s (s.set)}
-                  {@const block = weaponSetBlock(sel, s.set)}
-                  <button class="btn sm" class:on={s.on} aria-pressed={s.on} aria-label={m.tree_in_weapon_set({ set: "I".repeat(s.set) })} title={block ?? (s.on && sel.weaponSets.sets.filter((x) => x.on).length === 1 ? m.skills_set_last() : null)} disabled={!!block || build.busy > 0} onclick={() => toggleWeaponSet(sel, s.set)}
-                    ><span class="set{s.set}">{"I".repeat(s.set)}</span></button
-                  >
-                {/each}
-              </span>
-            </div>
-          {/if}
-          <label class="chk small"><input type="checkbox" checked={sel.includeInFullDPS} onchange={(e) => patchGroup(sel.index, { includeInFullDPS: (e.target as HTMLInputElement).checked })} /> {m.skills_full_dps()}</label>
-          <label class="chk small"><input type="checkbox" checked={sel.enabled} onchange={(e) => patchGroup(sel.index, { enabled: (e.target as HTMLInputElement).checked })} /> {m.skills_enabled()}</label>
-          {#if sel.groupCount !== null && sel.groupCount !== undefined}
-            <label class="fld-inline" title={m.skills_count_title()}>
-              <span class="label">{m.skills_count()}</span>
-              <input
-                class="input opt num"
-                type="number"
-                min="1"
-                max="99"
-                value={sel.groupCount}
-                onchange={(e) => patchGroup(sel.index, { groupCount: Number((e.target as HTMLInputElement).value) })}
-              />
-            </label>
-          {/if}
-          <button
-            class="btn sm ghost danger"
-            disabled={!!sel.source}
-            title={sel.source ? m.skills_delete_group_blocked() : m.skills_delete_group_title()}
-            onclick={() => removeGroup()}>{m.skills_delete_group()}</button>
+          <div class="dctl">
+            {#if sel.weaponSets}
+              <div class="fld-inline" role="group" aria-label={m.items_weapon_set()}>
+                <span class="label">{m.items_weapon_set()}</span>
+                <span class="wset">
+                  {#each sel.weaponSets.sets as s (s.set)}
+                    {@const block = weaponSetBlock(sel, s.set)}
+                    <button class="btn sm" class:on={s.on} aria-pressed={s.on} aria-label={m.tree_in_weapon_set({ set: "I".repeat(s.set) })} title={block ?? (s.on && sel.weaponSets.sets.filter((x) => x.on).length === 1 ? m.skills_set_last() : null)} disabled={!!block || build.busy > 0} onclick={() => toggleWeaponSet(sel, s.set)}
+                      ><span class="set{s.set}">{"I".repeat(s.set)}</span></button
+                    >
+                  {/each}
+                </span>
+              </div>
+            {/if}
+            <label class="chk small"><input type="checkbox" checked={sel.includeInFullDPS} onchange={(e) => patchGroup(sel.index, { includeInFullDPS: (e.target as HTMLInputElement).checked })} /> {m.skills_full_dps()}</label>
+            <label class="chk small"><input type="checkbox" checked={sel.enabled} onchange={(e) => patchGroup(sel.index, { enabled: (e.target as HTMLInputElement).checked })} /> {m.skills_enabled()}</label>
+            {#if sel.groupCount !== null && sel.groupCount !== undefined}
+              <label class="fld-inline" title={m.skills_count_title()}>
+                <span class="label">{m.skills_count()}</span>
+                <input
+                  class="input opt num"
+                  type="number"
+                  min="1"
+                  max="99"
+                  value={sel.groupCount}
+                  onchange={(e) => patchGroup(sel.index, { groupCount: Number((e.target as HTMLInputElement).value) })}
+                />
+              </label>
+            {/if}
+            <button
+              class="btn sm ghost danger"
+              disabled={!!sel.source}
+              title={sel.source ? m.skills_delete_group_blocked() : m.skills_delete_group_title()}
+              onclick={() => removeGroup()}>{m.skills_delete_group()}</button>
+          </div>
         </div>
 
         {#if socketSlots && !sel.source}
@@ -800,53 +801,51 @@
             <p class="dim small">{m.skills_mechanic_note()}</p>
           </div>
         {:else}
-          <div class="gems" class:poe2={game.isPoe2}>
-            <div class="gcols label"><span></span><span>{m.skills_col_gem()}</span><span class="r" title={m.skills_col_worth_title({ stat: SORT_LABELS[sortField] ?? sortField })}>{SORT_LABELS[sortField] ?? sortField}</span><span class="r">{m.skills_col_level()}</span><span class="r">{m.skills_col_quality()}</span><span class="r" title={m.skills_gem_count_title()}>{m.skills_col_count()}</span>{#if game.isPoe2}<span>{m.skills_col_corrupt()}</span>{/if}<span></span></div>
-            {#each sel.gems as gem (gem.index)}
-              {@const w = worth.get(gem.index)}
-              {@const gicon = gemArt(gem)}
-              {@const fromSource = gem.index === 1 && sel.grantedBy != null}
-              <div class="gem" class:disabled={!gem.enabled} {@attach onContextMenu((e) => gemMenu(e, sel.index, gem.index))}>
-                <span class="ops">
-                  <button class="mini" disabled={gem.index <= 1} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index - 1))}>▲</button>
-                  <button class="mini" disabled={gem.index >= sel.gems.length} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index + 1))}>▼</button>
-                </span>
-                <span
-                  class="gemname"
-                  class:sup={gem.support}
-                  role="note"
-                  onmouseenter={(e) => showTip(e, `${sel.index}:${gem.index}`, () => engine.gemTooltip(sel.index, gem.index, true))}
-                  onmouseleave={hideTip}
-                >
-                  <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
-                  <span class="gemicon">{#if gicon}<img src={gicon} alt="" />{/if}</span>
-                  <PobText text={(gem.color ?? "^7") + gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} />
-                  {#if gem.errMsg}<span class="err small">{gemErrorText(gem.errMsg)}</span>{/if}
-                </span>
-                <span class="worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}{#if fmtPct(w, worthBase)}<span class="pct">{fmtPct(w, worthBase)}</span>{/if}</span>
-                {#if fromSource && gem.levelCap}
-                  <span class="capped num r" title={levelCapTitle(gem, gem.levelCap, sel.grantedBy?.item ?? gem.name ?? "")}>{gem.level ?? 1}<span class="of">/{gem.levelCap.grants}</span></span>
-                {:else}
-                  <input class="input sm num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
-                {/if}
-                <input class="input sm num r" type="number" min="0" max="30" value={gem.quality ?? 0} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
-                {#if gem.countable}
-                  <input
-                    class="input sm num r"
-                    type="number"
-                    min="0"
-                    step={game.isPoe2 ? "any" : 1}
-                    title={m.skills_gem_count_title()}
-                    value={gem.count ?? 1}
-                    onchange={(e) => patchGem(sel.index, gem.index, { count: Number((e.target as HTMLInputElement).value) })}
-                  />
-                {:else}
-                  <span></span>
-                {/if}
-                {#if game.isPoe2}
-                  {#if gem.corruptible}
+          <div class="gems">
+            <div class="gtable" class:poe2={game.isPoe2}>
+              <div class="gcols label"><span class="a-name">{m.skills_col_gem()}</span><span class="a-worth r" title={m.skills_col_worth_title({ stat: SORT_LABELS[sortField] ?? sortField })}>{SORT_LABELS[sortField] ?? sortField}</span><span class="a-lvl r">{m.skills_col_level()}</span><span class="a-qual r">{m.skills_col_quality()}</span><span class="a-cnt r" title={m.skills_gem_count_title()}>{m.skills_col_count()}</span>{#if game.isPoe2}<span class="a-corr">{m.skills_col_corrupt()}</span>{/if}</div>
+              {#each sel.gems as gem (gem.index)}
+                {@const w = worth.get(gem.index)}
+                {@const gicon = gemArt(gem)}
+                {@const fromSource = gem.index === 1 && sel.grantedBy != null}
+                <div class="gem" class:disabled={!gem.enabled} {@attach onContextMenu((e) => gemMenu(e, sel.index, gem.index))}>
+                  <span class="ops a-ops">
+                    <button class="mini" disabled={gem.index <= 1} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index - 1))}>▲</button>
+                    <button class="mini" disabled={gem.index >= sel.gems.length} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index + 1))}>▼</button>
+                  </span>
+                  <span
+                    class="gemname a-name"
+                    class:sup={gem.support}
+                    role="note"
+                    onmouseenter={(e) => showTip(e, `${sel.index}:${gem.index}`, () => engine.gemTooltip(sel.index, gem.index, true))}
+                    onmouseleave={hideTip}
+                  >
+                    <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
+                    <span class="gemicon">{#if gicon}<img src={gicon} alt="" />{/if}</span>
+                    <PobText text={(gem.color ?? "^7") + gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} />
+                    {#if gem.errMsg}<span class="err small">{gemErrorText(gem.errMsg)}</span>{/if}
+                  </span>
+                  <span class="worth a-worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}{#if fmtPct(w, worthBase)}<span class="pct">{fmtPct(w, worthBase)}</span>{/if}</span>
+                  {#if fromSource && gem.levelCap}
+                    <span class="capped a-lvl num r" title={levelCapTitle(gem, gem.levelCap, sel.grantedBy?.item ?? gem.name ?? "")}>{gem.level ?? 1}<span class="of">/{gem.levelCap.grants}</span></span>
+                  {:else}
+                    <input class="input sm a-lvl num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
+                  {/if}
+                  <input class="input sm a-qual num r" type="number" min="0" max="30" value={gem.quality ?? 0} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
+                  {#if gem.countable}
+                    <input
+                      class="input sm a-cnt num r"
+                      type="number"
+                      min="0"
+                      step={game.isPoe2 ? "any" : 1}
+                      title={m.skills_gem_count_title()}
+                      value={gem.count ?? 1}
+                      onchange={(e) => patchGem(sel.index, gem.index, { count: Number((e.target as HTMLInputElement).value) })}
+                    />
+                  {/if}
+                  {#if game.isPoe2 && gem.corruptible}
                     <select
-                      class="select sm"
+                      class="select sm a-corr"
                       aria-label={m.skills_col_corrupt()}
                       value={corruptKey(gem)}
                       onchange={(e) => patchGem(sel.index, gem.index, CORRUPT[(e.target as HTMLSelectElement).value as CorruptKey])}
@@ -855,27 +854,25 @@
                         <option value={o.key}>{o.label}</option>
                       {/each}
                     </select>
-                  {:else}
-                    <span></span>
                   {/if}
-                {/if}
-                <button class="mini x" title={m.skills_remove_gem()} onclick={() => build.run(() => engine.removeGem(sel.index, gem.index))}>✕</button>
-                {#if gem.globalEffects?.length}
-                  <span class="effects">
-                    {#each gem.globalEffects as effect (effect.index)}
-                      <label>
-                        <input
-                          type="checkbox"
-                          checked={effect.enabled}
-                          onchange={(e) => patchGem(sel.index, gem.index, { [`enableGlobal${effect.index}`]: (e.target as HTMLInputElement).checked })}
-                        />
-                        {m.skills_enable_effect({ name: effect.name })}
-                      </label>
-                    {/each}
-                  </span>
-                {/if}
-              </div>
-            {/each}
+                  <button class="mini x a-del" title={m.skills_remove_gem()} onclick={() => build.run(() => engine.removeGem(sel.index, gem.index))}>✕</button>
+                  {#if gem.globalEffects?.length}
+                    <span class="effects">
+                      {#each gem.globalEffects as effect (effect.index)}
+                        <label>
+                          <input
+                            type="checkbox"
+                            checked={effect.enabled}
+                            onchange={(e) => patchGem(sel.index, gem.index, { [`enableGlobal${effect.index}`]: (e.target as HTMLInputElement).checked })}
+                          />
+                          {m.skills_enable_effect({ name: effect.name })}
+                        </label>
+                      {/each}
+                    </span>
+                  {/if}
+                </div>
+              {/each}
+            </div>
 
             <div class="adder" class:open={pickerOpen}>
               <input
@@ -985,9 +982,6 @@
     height: 16px;
     background: var(--line-1);
     margin: 0 4px;
-  }
-  .grow {
-    flex: 1;
   }
   .cols {
     flex: 1;
@@ -1237,15 +1231,24 @@
     color: var(--bad);
   }
   .detail {
+    --measure: 800px;
     display: flex;
     flex-direction: column;
   }
   .dhead {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
+    gap: 8px 10px;
+    padding: 10px max(12px, calc(100% - var(--measure) + 12px)) 10px 12px;
     border-bottom: 1px solid var(--line-0);
+  }
+  .dctl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-left: auto;
   }
   .dlabel {
     width: 260px;
@@ -1337,18 +1340,52 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-width: 800px;
+    max-width: var(--measure);
+  }
+  .gtable {
+    container-type: inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
   .gcols,
   .gem {
     display: grid;
-    grid-template-columns: 44px 1fr 96px 70px 70px 64px 26px;
+    grid-template: "ops name worth lvl qual cnt del" / 44px minmax(0, 1fr) 96px 70px 70px 64px 26px;
     gap: 8px;
     align-items: center;
   }
-  .gems.poe2 .gcols,
-  .gems.poe2 .gem {
-    grid-template-columns: 44px 1fr 96px 70px 70px 64px 124px 26px;
+  .poe2 .gcols,
+  .poe2 .gem {
+    grid-template: "ops name worth lvl qual cnt corr del" / 44px minmax(0, 1fr) 96px 70px 70px 64px 124px 26px;
+  }
+  .a-ops {
+    grid-area: ops;
+  }
+  .a-name {
+    grid-area: name;
+  }
+  .a-worth {
+    grid-area: worth;
+  }
+  .a-lvl {
+    grid-area: lvl;
+  }
+  .a-qual {
+    grid-area: qual;
+  }
+  .a-cnt {
+    grid-area: cnt;
+  }
+  .a-corr {
+    grid-area: corr;
+  }
+  .a-del {
+    grid-area: del;
+  }
+  .gem .select.a-corr {
+    min-width: 0;
+    width: 100%;
   }
   .gcols {
     padding: 2px 0 6px;
@@ -1398,6 +1435,48 @@
     display: flex;
     align-items: center;
     gap: 6px;
+  }
+  @container (max-width: 590px) {
+    .gcols,
+    .gem {
+      grid-template: "ops name worth lvl qual del" ". . . . cnt ." / 44px minmax(0, 1fr) 96px 70px 70px 26px;
+      row-gap: 0;
+    }
+    .a-cnt,
+    .effects {
+      margin-top: 4px;
+    }
+  }
+  @container (max-width: 720px) {
+    .poe2 .gcols,
+    .poe2 .gem {
+      grid-template: "ops name worth lvl qual del" ". . cnt corr corr ." / 44px minmax(0, 1fr) 96px 70px 70px 26px;
+      row-gap: 0;
+    }
+    .poe2 .a-cnt {
+      justify-self: end;
+    }
+    .poe2 .a-cnt,
+    .poe2 .a-corr,
+    .poe2 .effects {
+      margin-top: 4px;
+    }
+  }
+  @container (max-width: 520px) {
+    .gtable .gcols,
+    .gtable .gem {
+      grid-template: "ops name name name worth del" ". lvl qual cnt corr corr" / 44px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) 96px 26px;
+    }
+    .gem .a-lvl,
+    .gem .a-qual,
+    .gcols .a-lvl,
+    .gcols .a-qual {
+      margin-top: 4px;
+    }
+    .gem .input.sm.num {
+      justify-self: end;
+      width: min(100%, 64px);
+    }
   }
   .err {
     color: var(--bad);
