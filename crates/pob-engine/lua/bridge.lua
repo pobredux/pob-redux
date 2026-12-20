@@ -11542,18 +11542,28 @@ end
 
 plannerUtil.ATTRIBUTES = { "Strength", "Dexterity", "Intelligence" }
 
+-- Maxroll's step notes name the recommended attribute only by its colour.
+plannerUtil.ATTRIBUTE_COLOURS = { ["200,103,110"] = "Strength", ["134,189,163"] = "Dexterity", ["162,207,251"] = "Intelligence" }
+
 -- Maxroll's step notes say "Next node: X", which names the next node, not this one's attribute.
 function plannerUtil.attributeHint(text)
 	if type(text) ~= "string" then return nil end
-	local plain = plannerUtil.plain(text):gsub("<[^<>]*>", ""):gsub("[Nn]ext node:[^\n]*", "")
-	local found
-	for _, name in ipairs(plannerUtil.ATTRIBUTES) do
-		if plain:find(name, 1, true) then
-			if found then return nil end
-			found = name
-		end
+	local own = text:gsub("\r", ""):gsub("[Nn]ext node:[^\n]*", "")
+	local found = {}
+	for rgb in own:gmatch("<rgb%(([%d%s,]+)%)>") do
+		local name = plannerUtil.ATTRIBUTE_COLOURS[(rgb:gsub("%s", ""))]
+		if name then found[name] = true end
 	end
-	return found
+	local plain = plannerUtil.plain(own):gsub("<[^<>]*>", "")
+	for _, name in ipairs(plannerUtil.ATTRIBUTES) do
+		if plain:find(name, 1, true) then found[name] = true end
+	end
+	local pick
+	for name in pairs(found) do
+		if pick then return nil end
+		pick = name
+	end
+	return pick
 end
 
 function plannerUtil.attributeFromId(stringId)
