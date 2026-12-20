@@ -12140,6 +12140,7 @@ M.export_game_build = function(p)
 	}
 	local originalSpec = build.spec
 	local stages = {}
+	itemUtil.holdCharms(true)
 	local ok, err = pcall(function()
 		for _, r in ipairs(rows) do
 			build:SetActiveLoadout({ specId = r.specId, itemSetId = r.itemSetId, skillSetId = r.skillSetId, configSetId = build.configTab.activeConfigSetId })
@@ -12155,6 +12156,7 @@ M.export_game_build = function(p)
 	if build.configTab.activeConfigSetId ~= was.config then build.configTab:SetActiveConfigSet(was.config, false, true) end
 	build:SyncLoadouts()
 	refresh()
+	itemUtil.holdCharms(false)
 	for i, tab in ipairs(tabs) do tab.modFlag = flags[i] end
 	originalSpec.modFlag = specFlag
 	frame()
@@ -16536,6 +16538,11 @@ function gearUtil.optDelta(before, after)
 	return d
 end
 
+-- PoB unequips charms for good when the charm limit drops, which a trial item or loadout must not do.
+function itemUtil.holdCharms(hold)
+	if IS_POE2 then build.itemsTab.ReconcileCharmSlots = hold and function() return false end or nil end
+end
+
 function gearUtil.restoreGear(original, added)
 	for s, id in pairs(original) do
 		local slot = build.itemsTab.slots[s]
@@ -16544,6 +16551,7 @@ function gearUtil.restoreGear(original, added)
 	for _, item in ipairs(added) do build.itemsTab:DeleteItem(item, true) end
 	build.itemsTab:PopulateSlots()
 	refresh()
+	itemUtil.holdCharms(false)
 end
 
 function gearUtil.normKeywords(list)
@@ -16618,6 +16626,7 @@ function gearUtil.runGearOpt(p)
 	end
 	local added = {}
 	if gearUtil.gearOpt then gearUtil.gearOpt.restore = { original = original, added = added, itemsTab = build.itemsTab } end
+	itemUtil.holdCharms(true)
 	local proposals, skipped = array({}), array({})
 	for _, name in ipairs(unknownSlots) do skipped[#skipped + 1] = { slot = name, reason = "not a gear slot" } end
 	local ok, err = pcall(function()
@@ -18560,14 +18569,13 @@ M.build_summary = function(p)
 		identity = p and p.identity and identityUtil.read(keys) or null,
 	}
 	if IS_POE2 then
-		-- Charm slots come from the belt. PoB's EmptyCharms counts charms not
-		-- toggled active rather than empty slots, so count the slots directly.
 		local charmLimit = o.CharmLimit or 0
-		local emptyCharms, charmsEquipped = 0, 0
-		for i = 1, 3 do
+		local emptyCharms, charmsEquipped, charmsActive = 0, 0, 0
+		for i = 1, 6 do
 			local slot = build.itemsTab.slots["Charm " .. i]
 			local filled = slot and slot.selItemId and slot.selItemId ~= 0
 			if filled then charmsEquipped = charmsEquipped + 1 end
+			if filled and slot.active then charmsActive = charmsActive + 1 end
 			if i <= charmLimit and not filled then emptyCharms = emptyCharms + 1 end
 		end
 		out.weaponSetPointsUsed = ws1 + ws2 + ws3
@@ -18578,7 +18586,7 @@ M.build_summary = function(p)
 		out.emptyCharms = emptyCharms
 		out.charmsEquipped = charmsEquipped
 		-- PoB only applies a charm the user has toggled active, as with flasks.
-		out.charmsActive = math.max(0, charmLimit - (o.EmptyCharms or charmLimit))
+		out.charmsActive = math.min(charmLimit, charmsActive)
 	else
 		local flasksEquipped, flasksActive = 0, 0
 		for i = 1, 5 do

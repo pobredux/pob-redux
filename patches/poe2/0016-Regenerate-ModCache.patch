@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Sat, 19 Dec 2026 13:12:41 -0800
+Date: Sat, 19 Dec 2026 21:45:00 -0800
 Subject: [PATCH] Regenerate ModCache
 
 ---
- src/Data/ModCache.lua | 233 +++++++++++++++++++-----------------------
- 1 file changed, 106 insertions(+), 127 deletions(-)
+ src/Data/ModCache.lua | 229 +++++++++++++++++++-----------------------
+ 1 file changed, 104 insertions(+), 125 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 6e605a169..87fd12524 100644
+index 2b16ccbb5..7756f8fda 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -109,7 +109,7 @@ c["+1 Prefix Modifier allowed"]={{},nil}
@@ -251,7 +251,7 @@ index 6e605a169..87fd12524 100644
  c["10% increased Critical Hit Chance for Spells"]={{[1]={flags=2,keywordFlags=0,name="CritChance",type="INC",value=10}},nil}
  c["10% increased Curse Duration"]={{[1]={flags=0,keywordFlags=2,name="Duration",type="INC",value=10}},nil}
  c["10% increased Curse Magnitudes"]={{[1]={flags=0,keywordFlags=0,name="CurseEffect",type="INC",value=10}},nil}
-@@ -2096,8 +2089,7 @@ c["100% increased Reservation Efficiency of Totem Skills Place up to your Totem
+@@ -2095,8 +2088,7 @@ c["100% increased Reservation Efficiency of Totem Skills"]={{[1]={flags=0,keywor
  c["100% increased Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="INC",value=100}},nil}
  c["100% increased Spell Damage taken when on Low Mana"]={{[1]={[1]={type="Condition",var="LowMana"},flags=0,keywordFlags=0,name="SpellDamageTaken",type="INC",value=100}},nil}
  c["100% increased Stun Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyHeavyStunBuildup",type="INC",value=100}},nil}
@@ -261,7 +261,7 @@ index 6e605a169..87fd12524 100644
  c["100% increased Stun Threshold for each time you've been Stunned Recently"]={{[1]={[1]={type="Multiplier",var="StunnedRecently"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=100}},nil}
  c["100% increased Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="Damage",type="INC",value=100}},nil}
  c["100% increased Thorns damage if you've consumed an Endurance Charge Recently"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovableEnduranceCharge"},flags=32,keywordFlags=0,name="Damage",type="INC",value=100}},nil}
-@@ -2305,7 +2297,7 @@ c["12% increased Reservation Efficiency of Minion Skills"]={{[1]={[1]={skillType
+@@ -2304,7 +2296,7 @@ c["12% increased Reservation Efficiency of Minion Skills"]={{[1]={[1]={skillType
  c["12% increased Reservation Efficiency of Skills"]={{[1]={flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=12}},nil}
  c["12% increased Reservation Efficiency of Skills which create Undead Minions"]={{[1]={[1]={skillType=127,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=12}},nil}
  c["12% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=12}},nil}
@@ -270,7 +270,7 @@ index 6e605a169..87fd12524 100644
  c["12% increased Skill Speed"]={{[1]={flags=0,keywordFlags=0,name="Speed",type="INC",value=12},[2]={flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=12},[3]={flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=12}},nil}
  c["12% increased Skill Speed if you've consumed a Frenzy Charge in the past 8 seconds"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovableFrenzyCharge"},flags=0,keywordFlags=0,name="Speed",type="INC",value=12},[2]={[1]={limit=1,type="Multiplier",var="RemovableFrenzyCharge"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=12},[3]={[1]={limit=1,type="Multiplier",var="RemovableFrenzyCharge"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=12}},nil}
  c["12% increased Skill Speed while on Full Mana"]={{[1]={[1]={type="Condition",var="FullMana"},flags=0,keywordFlags=0,name="Speed",type="INC",value=12},[2]={[1]={type="Condition",var="FullMana"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=12},[3]={[1]={type="Condition",var="FullMana"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=12}},nil}
-@@ -2517,7 +2509,7 @@ c["15 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeReg
+@@ -2516,7 +2508,7 @@ c["15 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeReg
  c["15 to 25 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=15},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=25}},nil}
  c["15% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
  c["15% Surpassing Chance to create an additional Fissure 10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing Chance to create an additional Fissure 10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock "}
@@ -279,7 +279,7 @@ index 6e605a169..87fd12524 100644
  c["15% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},[2]={skillType=157,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=15}},nil}
  c["15% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=15}},nil}
  c["15% Surpassing chance to extract an additional Impale"]={{},"% Surpassing chance to extract an additional Impale "}
-@@ -2653,7 +2645,7 @@ c["15% increased Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="
+@@ -2652,7 +2644,7 @@ c["15% increased Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="
  c["15% increased Duration of Damaging Ailments on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyIgniteDuration",type="INC",value=15},[2]={flags=0,keywordFlags=0,name="EnemyBleedDuration",type="INC",value=15},[3]={flags=0,keywordFlags=0,name="EnemyPoisonDuration",type="INC",value=15}},nil}
  c["15% increased Duration of Elemental Ailments on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyElementalAilmentDuration",type="INC",value=15}},nil}
  c["15% increased Duration of Ignite, Shock and Chill on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockDuration",type="INC",value=15},[2]={flags=0,keywordFlags=0,name="EnemyChillDuration",type="INC",value=15},[3]={flags=0,keywordFlags=0,name="EnemyIgniteDuration",type="INC",value=15}},nil}
@@ -288,7 +288,7 @@ index 6e605a169..87fd12524 100644
  c["15% increased Effect of your Mark Skills"]={{[1]={[1]={skillType=99,type="SkillType"},flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=15}},nil}
  c["15% increased Electrocute Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyElectrocuteBuildup",type="INC",value=15}},nil}
  c["15% increased Elemental Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThreshold",type="INC",value=15}},nil}
-@@ -2904,11 +2896,8 @@ c["16% increased Critical Hit Chance with Fire Skills"]={{[1]={flags=0,keywordFl
+@@ -2903,11 +2895,8 @@ c["16% increased Critical Hit Chance with Fire Skills"]={{[1]={flags=0,keywordFl
  c["16% increased Critical Hit Chance with Lightning Skills"]={{[1]={flags=0,keywordFlags=128,name="CritChance",type="INC",value=16}},nil}
  c["16% increased Critical Hit Chance with One Handed Melee Weapons"]={{[1]={flags=21474836484,keywordFlags=0,name="CritChance",type="INC",value=16}},nil}
  c["16% increased Critical Hit Chance with Two Handed Melee Weapons"]={{[1]={flags=38654705668,keywordFlags=0,name="CritChance",type="INC",value=16}},nil}
@@ -302,7 +302,7 @@ index 6e605a169..87fd12524 100644
  c["16% increased Damage with Bows"]={{[1]={flags=131076,keywordFlags=0,name="Damage",type="INC",value=16}},nil}
  c["16% increased Damage with Warcries"]={{[1]={flags=0,keywordFlags=4,name="Damage",type="INC",value=16}},nil}
  c["16% increased Effect of Jewel Socket Passive Skills containing Corrupted Rare Jewels"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="corruptedRareJewelIncEffect",value=16}}},nil}
-@@ -3283,7 +3272,7 @@ c["20% increased Damage"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="INC"
+@@ -3282,7 +3271,7 @@ c["20% increased Damage"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="INC"
  c["20% increased Damage against Enemies with Fully Broken Armour"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="ArmourFullyBroken"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
  c["20% increased Damage against Immobilised Enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Immobilised"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
  c["20% increased Damage against Immobilised Enemies while Shapeshifted"]={{[1]={[1]={type="Condition",var="Shapeshifted"},[2]={actor="enemy",type="ActorCondition",var="Immobilised"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
@@ -311,7 +311,7 @@ index 6e605a169..87fd12524 100644
  c["20% increased Damage for each type of Elemental Ailment on Enemy"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Electrocuted"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20},[2]={[1]={actor="enemy",type="ActorCondition",var="Frozen"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20},[3]={[1]={actor="enemy",type="ActorCondition",var="Chilled"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20},[4]={[1]={actor="enemy",type="ActorCondition",var="Ignited"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20},[5]={[1]={actor="enemy",type="ActorCondition",var="Shocked"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
  c["20% increased Damage if you've used a Life Flask in the past 8 seconds"]={{[1]={[1]={type="Condition",var="UsingLifeFlask"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
  c["20% increased Damage while Leeching"]={{[1]={[1]={type="Condition",var="Leeching"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
-@@ -3307,7 +3296,7 @@ c["20% increased Duration of Elemental Ailments on Enemies"]={{[1]={flags=0,keyw
+@@ -3306,7 +3295,7 @@ c["20% increased Duration of Elemental Ailments on Enemies"]={{[1]={flags=0,keyw
  c["20% increased Duration of each Puppet Master stack"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=20}},"  of each Puppet Master stack "}
  c["20% increased Effect of Arcane Surge on you per ten percent missing Mana"]={{[1]={flags=0,keywordFlags=0,name="ArcaneSurgeEffect",type="INC",value=20}},"  per ten percent missing Mana "}
  c["20% increased Effect of Chill on you"]={{[1]={flags=0,keywordFlags=0,name="SelfChillEffect",type="INC",value=20}},nil}
@@ -320,7 +320,7 @@ index 6e605a169..87fd12524 100644
  c["20% increased Effect of your Mark Skills"]={{[1]={[1]={skillType=99,type="SkillType"},flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=20}},nil}
  c["20% increased Electrocute Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyElectrocuteBuildup",type="INC",value=20}},nil}
  c["20% increased Electrocution Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=20}}," Electrocution  "}
-@@ -3340,7 +3329,7 @@ c["20% increased Flask Charges gained"]={{[1]={flags=0,keywordFlags=0,name="Flas
+@@ -3339,7 +3328,7 @@ c["20% increased Flask Charges gained"]={{[1]={flags=0,keywordFlags=0,name="Flas
  c["20% increased Flask Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="FlaskDuration",type="INC",value=20}},nil}
  c["20% increased Flask and Charm Charges gained"]={{[1]={flags=0,keywordFlags=0,name="CharmChargesGained",type="INC",value=20},[2]={flags=0,keywordFlags=0,name="FlaskChargesGained",type="INC",value=20}},nil}
  c["20% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=20}},nil}
@@ -329,7 +329,7 @@ index 6e605a169..87fd12524 100644
  c["20% increased Freeze Buildup with Quarterstaves"]={{[1]={flags=2097156,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=20}},nil}
  c["20% increased Freeze Duration on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeDuration",type="INC",value=20}},nil}
  c["20% increased Frenzy Charge Duration"]={{[1]={flags=0,keywordFlags=0,name="FrenzyChargesDuration",type="INC",value=20}},nil}
-@@ -3433,8 +3422,7 @@ c["20% increased Sand Disk Travel Distance"]={{}," Sand Disk Travel Distance "}
+@@ -3432,8 +3421,7 @@ c["20% increased Sand Disk Travel Distance"]={{}," Sand Disk Travel Distance "}
  c["20% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=20}}," Shade  "}
  c["20% increased Shock Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockDuration",type="INC",value=20}},nil}
  c["20% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=20}},nil}
@@ -339,7 +339,7 @@ index 6e605a169..87fd12524 100644
  c["20% increased Spell Area Damage"]={{[1]={flags=514,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
  c["20% increased Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
  c["20% increased Spell Damage if you've dealt a Critical Hit Recently"]={{[1]={[1]={type="Condition",var="CritRecently"},flags=2,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
-@@ -3693,7 +3681,7 @@ c["25% Chance to gain a charge when you kill an enemy Energy Shield Recharge sta
+@@ -3692,7 +3680,7 @@ c["25% Chance to gain a charge when you kill an enemy Energy Shield Recharge sta
  c["25% Chance to revive a random Permanent Minion whenever you use a Command Skill"]={{}," to revive a random Permanent  whenever you use a Command Skill "}
  c["25% Chance to revive a random Permanent Minion whenever you use a Command Skill 25% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill"]={{}," to revive a random Permanent  whenever you use a Command Skill 25% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill "}
  c["25% Life Recovery from Flasks also applies to Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskRecoveryAppliesToWard",type="BASE",value=25}},nil}
@@ -348,7 +348,7 @@ index 6e605a169..87fd12524 100644
  c["25% Surpassing chance for Empowered Slams to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},[2]={type="Condition",var="Empowered"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=25}},nil}
  c["25% Surpassing chance to extract an additional Impale"]={{},"% Surpassing chance to extract an additional Impale "}
  c["25% chance for Attacks to Maim on Hit against Bleeding Enemies"]={{},"  to Maim on Hit  "}
-@@ -3823,7 +3811,7 @@ c["25% increased Deflection Rating"]={{[1]={flags=0,keywordFlags=0,name="Deflect
+@@ -3822,7 +3810,7 @@ c["25% increased Deflection Rating"]={{[1]={flags=0,keywordFlags=0,name="Deflect
  c["25% increased Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=25}},nil}
  c["25% increased Duration of Damaging Ailments on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyIgniteDuration",type="INC",value=25},[2]={flags=0,keywordFlags=0,name="EnemyBleedDuration",type="INC",value=25},[3]={flags=0,keywordFlags=0,name="EnemyPoisonDuration",type="INC",value=25}},nil}
  c["25% increased Duration of each Puppet Master stack"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=25}},"  of each Puppet Master stack "}
@@ -357,7 +357,7 @@ index 6e605a169..87fd12524 100644
  c["25% increased Electrocute Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyElectrocuteBuildup",type="INC",value=25}},nil}
  c["25% increased Elemental Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThreshold",type="INC",value=25}},nil}
  c["25% increased Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ElementalDamage",type="INC",value=25}},nil}
-@@ -4545,7 +4533,7 @@ c["333% increased effect of Socketed Soul Cores"]={{[1]={flags=0,keywordFlags=0,
+@@ -4544,7 +4532,7 @@ c["333% increased effect of Socketed Soul Cores"]={{[1]={flags=0,keywordFlags=0,
  c["340% increased Armour and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="ArmourAndEnergyShield",type="INC",value=340}},nil}
  c["35 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=35}},nil}
  c["35 to 53 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=35},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=53}},nil}
@@ -366,7 +366,7 @@ index 6e605a169..87fd12524 100644
  c["35% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=35}},nil}
  c["35% chance for Spell Skills to fire 2 additional Projectiles"]={{[1]={flags=2,keywordFlags=0,name="TwoAdditionalProjectilesChance",type="BASE",value=35}},nil}
  c["35% chance to Chill Attackers for 4 seconds on Block"]={{}," to Chill Attackers  on Block "}
-@@ -4685,7 +4673,7 @@ c["4% faster start of Energy Shield Recharge"]={{[1]={flags=0,keywordFlags=0,nam
+@@ -4684,7 +4672,7 @@ c["4% faster start of Energy Shield Recharge"]={{[1]={flags=0,keywordFlags=0,nam
  c["4% increased Area Damage per 10 Devotion"]={{[1]={[1]={actor="parent",div=10,stat="Devotion",type="PerStat"},flags=512,keywordFlags=0,name="Damage",type="INC",value=4}},nil}
  c["4% increased Area of Effect"]={{[1]={flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=4}},nil}
  c["4% increased Area of Effect for Attacks"]={{[1]={flags=1,keywordFlags=0,name="AreaOfEffect",type="INC",value=4}},nil}
@@ -375,7 +375,7 @@ index 6e605a169..87fd12524 100644
  c["4% increased Area of Effect of Ancestrally Boosted Attacks"]={{[1]={flags=1,keywordFlags=0,name="AncestralBoostAreaOfEffect",type="INC",value=4}},nil}
  c["4% increased Armour, Evasion and Energy Shield while Channelling"]={{[1]={[1]={type="Condition",var="Channelling"},flags=0,keywordFlags=0,name="Armour",type="INC",value=4},[2]={[1]={type="Condition",var="Channelling"},flags=0,keywordFlags=0,name="Evasion",type="INC",value=4},[3]={[1]={type="Condition",var="Channelling"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=4}},nil}
  c["4% increased Attack Damage per 75 Item Armour and Evasion on Equipped Shield"]={{[1]={[1]={div=75,statList={[1]="ArmourOnWeapon 2",[2]="EvasionOnWeapon 2"},type="PerStat"},[2]={type="Condition",var="UsingShield"},flags=1,keywordFlags=0,name="Damage",type="INC",value=4}},nil}
-@@ -4701,7 +4689,7 @@ c["4% increased Block chance per 100 total Item Armour on Equipped Armour Items"
+@@ -4700,7 +4688,7 @@ c["4% increased Block chance per 100 total Item Armour on Equipped Armour Items"
  c["4% increased Brand Damage per 10 Devotion"]={{[1]={[1]={skillType=65,type="SkillType"},[2]={actor="parent",div=10,stat="Devotion",type="PerStat"},flags=0,keywordFlags=0,name="Damage",type="INC",value=4}},nil}
  c["4% increased Cast Speed"]={{[1]={flags=16,keywordFlags=0,name="Speed",type="INC",value=4}},nil}
  c["4% increased Cast Speed for each different Non-Instant Spell you've Cast Recently"]={{[1]={[1]={type="Multiplier",var="NonInstantSpellCastRecently"},flags=16,keywordFlags=0,name="Speed",type="INC",value=4}},nil}
@@ -384,7 +384,7 @@ index 6e605a169..87fd12524 100644
  c["4% increased Cast Speed while Dual Wielding"]={{[1]={[1]={type="Condition",var="DualWielding"},flags=16,keywordFlags=0,name="Speed",type="INC",value=4}},nil}
  c["4% increased Cast Speed while holding a Shield"]={{[1]={[1]={type="Condition",varList={[1]="UsingShield"}},flags=16,keywordFlags=0,name="Speed",type="INC",value=4}},nil}
  c["4% increased Cast Speed while wielding a Staff"]={{[1]={[1]={type="Condition",var="UsingStaff"},flags=16,keywordFlags=0,name="Speed",type="INC",value=4}},nil}
-@@ -4987,7 +4975,7 @@ c["43% reduced effect of Shock on you"]={{[1]={flags=0,keywordFlags=0,name="Self
+@@ -4986,7 +4974,7 @@ c["43% reduced effect of Shock on you"]={{[1]={flags=0,keywordFlags=0,name="Self
  c["44% more Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="MORE",value=44}},nil}
  c["45 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=45}},nil}
  c["45 to 90 added Physical Thorns damage per Runic Plate"]={{[1]={flags=32,keywordFlags=0,name="Damage",type="BASE",value=45}}," to 90 added Physical  per Runic Plate "}
@@ -393,23 +393,23 @@ index 6e605a169..87fd12524 100644
  c["45% additional Physical Damage Reduction during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=45}},nil}
  c["45% chance to Blind Enemies on Critical Hit"]={{}," to Blind Enemies "}
  c["45% chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
-@@ -5001,7 +4989,6 @@ c["45% increased Critical Hit Chance against Marked Enemies"]={{[1]={[1]={actor=
- c["45% increased Critical Hit chance with Ambushing Skills"]={{[1]={flags=0,keywordFlags=0,name="CritChance",type="INC",value=45}},"  with Ambushing Skills "}
+@@ -5001,7 +4989,6 @@ c["45% increased Critical Hit chance with Ambushing Skills"]={{[1]={flags=0,keyw
  c["45% increased Damage against Enemies with Fully Broken Armour"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="ArmourFullyBroken"},flags=0,keywordFlags=0,name="Damage",type="INC",value=45}},nil}
  c["45% increased Damage while Channelling"]={{[1]={[1]={type="Condition",var="Channelling"},flags=0,keywordFlags=0,name="Damage",type="INC",value=45}},nil}
--end)();(function()
  c["45% increased Elemental Damage with Attacks"]={{[1]={flags=0,keywordFlags=65536,name="ElementalDamage",type="INC",value=45}},nil}
+-end)();(function()
  c["45% increased Energy Shield Recharge Rate if you've Blocked Recently"]={{[1]={[1]={type="Condition",var="BlockedRecently"},flags=0,keywordFlags=0,name="EnergyShieldRecharge",type="INC",value=45}},nil}
  c["45% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=45}},nil}
-@@ -5014,6 +5001,7 @@ c["45% increased Magnitude of Shock you inflict"]={{[1]={flags=0,keywordFlags=0,
- c["45% increased Mana Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=45}},nil}
+ c["45% increased Global Damage"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="Damage",type="INC",value=45}},nil}
+@@ -5014,6 +5001,7 @@ c["45% increased Mana Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="Ma
  c["45% increased Mana Regeneration Rate while stationary"]={{[1]={[1]={type="Condition",var="Stationary"},flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=45}},nil}
  c["45% increased Melee Damage if you've dealt a Projectile Attack Hit in the past eight seconds"]={{[1]={[1]={type="Condition",var="HitProjectileRecently"},flags=256,keywordFlags=0,name="Damage",type="INC",value=45}},nil}
-+end)();(function()
  c["45% increased Physical Damage taken"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageTaken",type="INC",value=45}},nil}
++end)();(function()
  c["45% increased Pin Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyPinBuildup",type="INC",value=45}},nil}
  c["45% increased Presence Area of Effect"]={{[1]={flags=0,keywordFlags=0,name="PresenceArea",type="INC",value=45}},nil}
-@@ -5407,9 +5395,7 @@ c["50% less Poison Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyPoisonDur
+ c["45% increased Projectile Damage if you've dealt a Melee Hit in the past eight seconds"]={{[1]={[1]={type="Condition",var="HitMeleeRecently"},flags=1024,keywordFlags=0,name="Damage",type="INC",value=45}},nil}
+@@ -5406,9 +5394,7 @@ c["50% less Poison Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyPoisonDur
  c["50% less Spirit"]={{[1]={flags=0,keywordFlags=0,name="Spirit",type="MORE",value=-50}},nil}
  c["50% less bonuses gained from Equipped Wand"]={{[1]={flags=0,keywordFlags=0,name="EffectOfBonusesFromWand",type="MORE",value=-50}},nil}
  c["50% more Armour from Equipped Body Armour"]={{[1]={[1]={slotName="Body Armour",type="SlotName"},flags=0,keywordFlags=0,name="Armour",type="MORE",value=50}},nil}
@@ -420,7 +420,7 @@ index 6e605a169..87fd12524 100644
  c["50% more Damage with Arrow Hits at Close Range"]={{[1]={[1]={type="Condition",var="AtCloseRange"},flags=4,keywordFlags=2048,name="Damage",type="MORE",value=50}},nil}
  c["50% more Magnitude of Bleeding you inflict"]={{[1]={flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="MORE",value=50}},nil}
  c["50% more Mana Cost of Skills if you have no Energy Shield"]={{[1]={[1]={neg=true,type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="ManaCost",type="MORE",value=50}},nil}
-@@ -5469,11 +5455,9 @@ c["50% reduced Slowing Potency of Debuffs on You"]={{[1]={flags=0,keywordFlags=0
+@@ -5468,11 +5454,9 @@ c["50% reduced Slowing Potency of Debuffs on You"]={{[1]={flags=0,keywordFlags=0
  c["50% reduced Slowing Potency of Debuffs on You while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="SlowEffectOnSelf",type="INC",value=-50}},nil}
  c["50% reduced Spirit"]={{[1]={flags=0,keywordFlags=0,name="Spirit",type="INC",value=-50}},nil}
  c["50% reduced bonuses gained from Equipped Focus"]={{[1]={flags=0,keywordFlags=0,name="EffectOfBonusesFromFocus",type="INC",value=-50}},nil}
@@ -435,7 +435,7 @@ index 6e605a169..87fd12524 100644
  c["50% reduced effect of Curses on you"]={{[1]={flags=0,keywordFlags=0,name="CurseEffectOnSelf",type="INC",value=-50}},nil}
  c["50% reduced effect of Shock on you"]={{[1]={flags=0,keywordFlags=0,name="SelfShockEffect",type="INC",value=-50}},nil}
  c["50% reduced effect of Withered on you"]={{[1]={flags=0,keywordFlags=0,name="WitherEffectOnSelf",type="INC",value=-50}},nil}
-@@ -5558,7 +5542,7 @@ c["6% increased Attack and Cast Speed with Lightning Skills"]={{[1]={flags=0,key
+@@ -5557,7 +5541,7 @@ c["6% increased Attack and Cast Speed with Lightning Skills"]={{[1]={flags=0,key
  c["6% increased Block chance"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="INC",value=6}},nil}
  c["6% increased Cast Speed"]={{[1]={flags=16,keywordFlags=0,name="Speed",type="INC",value=6}},nil}
  c["6% increased Cast Speed for each different Non-Instant Spell you've Cast Recently"]={{[1]={[1]={type="Multiplier",var="NonInstantSpellCastRecently"},flags=16,keywordFlags=0,name="Speed",type="INC",value=6}},nil}
@@ -444,7 +444,7 @@ index 6e605a169..87fd12524 100644
  c["6% increased Cast Speed while you have a Totem"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=16,keywordFlags=0,name="Speed",type="INC",value=6}},nil}
  c["6% increased Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ChaosDamage",type="INC",value=6}},nil}
  c["6% increased Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="ColdDamage",type="INC",value=6}},nil}
-@@ -6659,7 +6643,7 @@ c["Allies in your Presence have +12% to all Elemental Resistances"]={{[1]={flags
+@@ -6657,7 +6641,7 @@ c["Allies in your Presence have +12% to all Elemental Resistances"]={{[1]={flags
  c["Allies in your Presence have +15% to all Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=15},onlyAllies=true}}},nil}
  c["Allies in your Presence have +16% to all Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=16},onlyAllies=true}}},nil}
  c["Allies in your Presence have +18% to all Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=18},onlyAllies=true}}},nil}
@@ -453,7 +453,7 @@ index 6e605a169..87fd12524 100644
  c["Allies in your Presence have 12% increased Cast Speed"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=16,keywordFlags=0,name="Speed",type="INC",value=12},onlyAllies=true}}},nil}
  c["Allies in your Presence have 13% increased Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="CritMultiplier",type="INC",value=13},onlyAllies=true}}},nil}
  c["Allies in your Presence have 15% increased Attack Speed"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=1,keywordFlags=0,name="Speed",type="INC",value=15},onlyAllies=true}}},nil}
-@@ -7908,11 +7892,11 @@ c["Bolts fired by Crossbow Attacks have 15% chance to not expend Ammunition"]={{
+@@ -7906,11 +7890,11 @@ c["Bolts fired by Crossbow Attacks have 15% chance to not expend Ammunition"]={{
  c["Bolts fired by Crossbow Attacks have 30% chance to not"]={{}," to not "}
  c["Bolts fired by Crossbow Attacks have 30% chance to not expend Ammunition if you've Reloaded Recently"]={{[1]={[1]={skillType=116,type="SkillType"},[2]={type="Condition",var="ReloadedRecently"},flags=67108864,keywordFlags=0,name="ChanceToNotConsumeAmmo",type="BASE",value=30}},nil}
  c["Bone Spells remove 1 Defiler if able to gain 30% increased Critical Hit Chance"]={nil,"Bone Spells remove 1 Defiler if able to gain 30% increased Critical Hit Chance "}
@@ -470,7 +470,7 @@ index 6e605a169..87fd12524 100644
  c["Bow Attacks Sacrifice a random Reviving Minion to fire 3 additional Arrows"]={nil,"Bow Attacks Sacrifice a random Reviving Minion to fire 3 additional Arrows "}
  c["Bow Attacks Sacrifice a random Reviving Minion to fire 3 additional Arrows Bow Attacks that Sacrifice a Minion are Pinning"]={nil,"Bow Attacks Sacrifice a random Reviving Minion to fire 3 additional Arrows Bow Attacks that Sacrifice a Minion are Pinning "}
  c["Bow Attacks consume 10% of your maximum Life Flask Charges if possible to deal added Physical damage equal to 10% of Flask's Life Recovery amount"]={{[1]={[1]={percent="10",stat="LifeFlaskRecovery",type="PercentStat"},flags=131073,keywordFlags=0,name="PhysicalMin",type="BASE",value=1},[2]={[1]={percent="10",stat="LifeFlaskRecovery",type="PercentStat"},flags=131073,keywordFlags=0,name="PhysicalMax",type="BASE",value=1}},nil}
-@@ -8212,7 +8196,7 @@ c["Companions have 8% increased maximum Life"]={{[1]={[1]={skillType=219,type="S
+@@ -8210,7 +8194,7 @@ c["Companions have 8% increased maximum Life"]={{[1]={[1]={skillType=219,type="S
  c["Companions have a 10% chance to Poison on Hit"]={{[1]={[1]={skillType=219,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="PoisonChance",type="BASE",value=10}}}},nil}
  c["Companions in your Presence have Onslaught while you are Shapeshifted"]={nil,"in your Presence have Onslaught while you are Shapeshifted "}
  c["Completing a Heist generates 3 additional Reveals"]={nil,"Completing a Heist generates 3 additional Reveals "}
@@ -479,7 +479,7 @@ index 6e605a169..87fd12524 100644
  c["Conduit"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Conduit"},[2]={flags=0,keywordFlags=0,name="Condition:HaveConduit",type="FLAG",value=true}},nil}
  c["Conduit of the Stormy Seas also Triggers Brinerot Arc when you use a Strike within its radius"]={nil,"also Triggers Brinerot Arc when you use a Strike within its radius "}
  c["Conduit of the Stormy Seas creates two Conduits"]={nil,"creates two Conduits "}
-@@ -8294,7 +8278,7 @@ c["Current Energy Shield also grants Elemental Damage reduction"]={{[1]={[1]={li
+@@ -8292,7 +8276,7 @@ c["Current Energy Shield also grants Elemental Damage reduction"]={{[1]={[1]={li
  c["Currently Tempered with the Soulflame of 1"]={nil,"Currently Tempered with the Soulflame of 1 "}
  c["Currently Tempered with the Soulflame of Captain Oran"]={nil,"Currently Tempered with the Soulflame of Captain Oran "}
  c["Curse Enemies with Enfeeble on Block"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="EnfeeblePlayer",triggered=true}}},nil}
@@ -488,7 +488,7 @@ index 6e605a169..87fd12524 100644
  c["Curse Enemies with Temporal Chains on Hit"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="TemporalChainsPlayer",triggered=true}}},nil}
  c["Curse Enemies with Vulnerability on Hit"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,noSupports=true,skillId="VulnerabilityPlayer",triggered=true}}},nil}
  c["Curse Reflection"]={nil,"Curse Reflection "}
-@@ -8533,9 +8517,9 @@ c["Elemental Weakness has no Reservation if Cast as an Aura"]={{[1]={[1]={skillI
+@@ -8531,9 +8515,9 @@ c["Elemental Weakness has no Reservation if Cast as an Aura"]={{[1]={[1]={skillI
  c["Embrace the Night"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Embrace the Night"},[2]={flags=0,keywordFlags=0,name="Condition:HaveEmbraceTheNight",type="FLAG",value=true}},nil}
  c["Emergency Aid"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Emergency Aid"},[2]={flags=0,keywordFlags=0,name="Condition:HaveEmergencyAid",type="FLAG",value=true}},nil}
  c["Emits a golden glow"]={nil,"Emits a golden glow "}
@@ -501,7 +501,7 @@ index 6e605a169..87fd12524 100644
  c["Empowered Attacks deal 15% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=15}},nil}
  c["Empowered Attacks deal 16% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=16}},nil}
  c["Empowered Attacks deal 2% increased damage per 10 Tribute"]={nil,"Empowered Attacks deal 2% increased damage per 10 Tribute "}
-@@ -8547,7 +8531,7 @@ c["Empowered Attacks deal 35% increased Damage"]={{[1]={[1]={type="Condition",va
+@@ -8545,7 +8529,7 @@ c["Empowered Attacks deal 35% increased Damage"]={{[1]={[1]={type="Condition",va
  c["Empowered Attacks deal 50% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=50}},nil}
  c["Empowered Attacks deal 8% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=8}},nil}
  c["Empowered Attacks deal 93% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=93}},nil}
@@ -510,7 +510,7 @@ index 6e605a169..87fd12524 100644
  c["Empowerment effect per additional Feather expended"]={nil,"Empowerment effect per additional Feather expended "}
  c["Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster"]={nil,"Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster "}
  c["Enables a set of passives associated with the selected Skill"]={nil,"Enables a set of passives associated with the selected Skill "}
-@@ -8579,8 +8563,7 @@ c["Enemies Killed with Attack or Spell Hits Explode, dealing 10% of their Life a
+@@ -8577,8 +8561,7 @@ c["Enemies Killed with Attack or Spell Hits Explode, dealing 10% of their Life a
  c["Enemies Pinned by you are Pacified"]={nil,"Pacified "}
  c["Enemies Pinned by you are Pacified 50% increased Pin Buildup"]={nil,"Pacified 50% increased Pin Buildup "}
  c["Enemies Pinned by you cannot deal Critical Hits"]={nil,"you cannot deal Critical Hits "}
@@ -520,7 +520,7 @@ index 6e605a169..87fd12524 100644
  c["Enemies are Culled on Block"]={nil,"Enemies are Culled on Block "}
  c["Enemies are Intimidated for 4 seconds when you Immobilise them"]={nil,"Enemies are Intimidated for 4 seconds when you Immobilise them "}
  c["Enemies are Intimidated for 4 seconds when you Immobilise them 20% increased Immobilisation Buildup"]={nil,"Enemies are Intimidated for 4 seconds when you Immobilise them 20% increased Immobilisation Buildup "}
-@@ -8812,7 +8795,7 @@ c["Fissures Branch an additional time Strikes deal Splash Damage Slams have 25%
+@@ -8810,7 +8793,7 @@ c["Fissures Branch an additional time Strikes deal Splash Damage Slams have 25%
  c["Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures"]={nil,"Fissures created by Empowered Attacks create Jagged Ground with a radius of 2 metres at the end of the Fissures "}
  c["Flammability Magnitude is doubled"]={{[1]={[1]={globalLimit=100,globalLimitKey="EnemyIgniteChanceDoubledLimit",type="Multiplier",var="EnemyIgniteChanceDoubled"},flags=0,keywordFlags=0,name="EnemyIgniteChance",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:EnemyIgniteChanceDoubled",type="OVERRIDE",value=1}},nil}
  c["Flammability cannot be inflicted on you"]={nil,"Flammability cannot be inflicted on you "}
@@ -529,7 +529,7 @@ index 6e605a169..87fd12524 100644
  c["Flasks applied to you have 8% increased Effect"]={{[1]={[1]={actor="player",type="ActorCondition"},flags=0,keywordFlags=0,name="FlaskEffect",type="INC",value=8}},nil}
  c["Flasks do not apply to you"]={{[1]={flags=0,keywordFlags=0,name="FlasksDoNotApplyToPlayer",type="FLAG",value=true}},nil}
  c["Flasks do not recover Life"]={nil,"Flasks do not recover Life "}
-@@ -8829,24 +8812,21 @@ c["Fork an additional time Chain an additional time"]={nil,"Fork an additional t
+@@ -8827,24 +8810,21 @@ c["Fork an additional time Chain an additional time"]={nil,"Fork an additional t
  c["Fork an additional time Chain an additional time Chain from Terrain an additional time"]={nil,"Fork an additional time Chain an additional time Chain from Terrain an additional time "}
  c["Fork an additional time Chain an additional time Chain from Terrain an additional time Cannot collide with targets"]={nil,"Fork an additional time Chain an additional time Chain from Terrain an additional time Cannot collide with targets "}
  c["Found Magic Items drop Identified"]={nil,"Found Magic Items drop Identified "}
@@ -569,16 +569,16 @@ index 6e605a169..87fd12524 100644
  c["Fragments have a 20% chance to Detonate a second time"]={nil,"Fragments have a 20% chance to Detonate a second time "}
  c["Freeze you inflict can be Consumed +1 times before being removed"]={nil,"Freeze you inflict can be Consumed +1 times before being removed "}
  c["Freeze you inflict can be Consumed +1 times before being removed Adds 9 to 15 Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="ColdMin",type="BASE",value=9},[2]={flags=0,keywordFlags=0,name="ColdMax",type="BASE",value=15}},"Freeze you inflict can be Consumed +1 times before being removed  "}
-@@ -9414,7 +9394,7 @@ c["Grants 8 Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"
+@@ -9412,7 +9392,7 @@ c["Grants 8 Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"
  c["Grants Greater Aegis Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="LightningEnergyShieldRecoup",type="BASE",value=15},[2]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="ColdEnergyShieldRecoup",type="BASE",value=15},[3]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="FireEnergyShieldRecoup",type="BASE",value=15},[4]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=100},[5]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShieldRecharge",type="INC",value=20},[6]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShieldRechargeFaster",type="INC",value=16},[7]={[1]={slotName="Body Armour",type="SlotName"},[2]={threshold=6,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=70}},nil}
  c["Grants Greater Agility Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="SlowEffectOnSelf",type="INC",value=15},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="SelfDebuffExpirationRate",type="BASE",value=20},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=4},[4]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="Condition:IgnoreMovementPenalties",type="FLAG",value=true},[5]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="Speed",type="INC",value=6},[6]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=6},[7]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=6}},nil}
  c["Grants Greater Anima Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="Mana",type="BASE",value=60},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="ManaRecoup",type="BASE",value=20},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="DamageTakenFromManaBeforeLife",type="BASE",value=12},[4]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="Mana",type="INC",value=6},[5]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="ManaRecoveryRate",type="INC",value=20}},nil}
 -c["Grants Greater Arcana Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemcaster"},flags=2,keywordFlags=0,name="Damage",type="INC",value=16},[2]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcaster"},flags=16,keywordFlags=0,name="Speed",type="INC",value=8},[3]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="Duration",type="INC",value=16},[4]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell",value=1}}},nil}
 +c["Grants Greater Arcana Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemcaster"},flags=2,keywordFlags=0,name="Damage",type="INC",value=16},[2]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcaster"},flags=16,keywordFlags=0,name="Speed",type="INC",value=8},[3]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="Duration",type="INC",value=16},[4]={[1]={type="Multiplier",var="DifferentSpellCastInPast8Sec"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemcaster"},flags=16,keywordFlags=0,name="Speed",type="INC",value=4},[5]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="spell",value=1}}},nil}
  c["Grants Greater Assault Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=0,name="Damage",type="INC",value=16},[2]={[1]={skillType=1,type="SkillType"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="CostEfficiency",type="INC",value=16},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="Accuracy",type="INC",value=20},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=0,name="AreaOfEffect",type="INC",value=12},[5]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="attack",value=1}}},nil}
- c["Grants Greater Bewitchment Affinity"]={{[1]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseEffectOnSelf",type="INC",value=-35},[2]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseEffect",type="INC",value=12},[3]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=2,name="AreaOfEffect",type="INC",value=18},[4]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="curse",value=1}}},nil}
+ c["Grants Greater Bewitchment Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=2,name="ManaCostEfficiency",type="INC",value=15},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseEffectOnSelf",type="INC",value=-35},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseEffect",type="INC",value=12},[4]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=2,name="AreaOfEffect",type="INC",value=18},[5]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="curse",value=1}}},nil}
  c["Grants Greater Defiance Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=12},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="AilmentThreshold",type="INC",value=20},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1},[4]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="ChaosResistMax",type="BASE",value=1},[5]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="SelfAilmentDuration",type="INC",value=-30},[6]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="ElementalResist",type="INC",value=33},[7]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="PhysicalDamageFromHitsTakenAsFire",type="BASE",value=1.6666666666667},[8]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="PhysicalDamageFromHitsTakenAsCold",type="BASE",value=1.6666666666667},[9]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="PhysicalDamageFromHitsTakenAsLightning",type="BASE",value=1.6666666666667}},nil}
-@@ -9423,7 +9403,7 @@ c["Grants Greater Entropy Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThr
+@@ -9421,7 +9401,7 @@ c["Grants Greater Entropy Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThr
  c["Grants Greater Fulmination Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="LightningResist",type="BASE",value=20},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="SelfShockEffect",type="INC",value=-33},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="DamageGainAsLightning",type="BASE",value=10},[5]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="IgnoreLightningResistance",type="FLAG",value=true},[6]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="lightning",value=1}}},nil}
  c["Grants Greater Glacial Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemcold"},flags=0,keywordFlags=0,name="ColdResist",type="BASE",value=20},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcold"},flags=0,keywordFlags=0,name="SelfFreezeDuration",type="INC",value=-33},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcold"},flags=0,keywordFlags=0,name="ColdResistMax",type="BASE",value=1},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcold"},flags=0,keywordFlags=0,name="DamageGainAsCold",type="BASE",value=10},[5]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemcold"},flags=0,keywordFlags=0,name="IgnoreColdResistance",type="FLAG",value=true},[6]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemcold"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Frozen"},flags=0,keywordFlags=0,name="DamageTaken",type="INC",value=12}}},[7]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemcold"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="cold",value=1}}},nil}
  c["Grants Greater Impact Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="SelfBleedDuration",type="INC",value=50},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="EnemyHeavyStunBuildup",type="INC",value=40},[3]={[1]={type="Global"},[2]={threshold=3,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=20},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="DamageGainAsPhysical",type="BASE",value=10},[5]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="PartialIgnoreEnemyPhysicalDamageReduction",type="BASE",value=20},[6]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=30},[7]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="physical",value=1}}},nil}
@@ -587,7 +587,7 @@ index 6e605a169..87fd12524 100644
  c["Grants Greater Leadership Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=20}}},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Life",type="INC",value=16}}},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Damage",type="INC",value=18}}},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=12},[5]={[1]={skillType=6,type="SkillType"},[2]={threshold=6,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=6},[6]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Gigantic",type="FLAG",value=true}}}},nil}
  c["Grants Greater Menace Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-25}}},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=12},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="Accuracy",type="INC",value=20},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="CritMultiplier",type="INC",value=12},[5]={[1]={div=333,stat="Accuracy",type="PerStat"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="CritMultiplier",type="INC",value=1},[6]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="CritChance",type="BASE",value=2},[7]={[1]={skillType=21,type="SkillType"},[2]={threshold=7,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="CritCanCull",type="FLAG",value=true}},nil}
  c["Grants Greater Molten Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemfire"},flags=0,keywordFlags=0,name="FireResist",type="BASE",value=20},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemfire"},flags=0,keywordFlags=0,name="SelfIgniteEffect",type="INC",value=-33},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemfire"},flags=0,keywordFlags=0,name="FireResistMax",type="BASE",value=1},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemfire"},flags=0,keywordFlags=0,name="DamageGainAsFire",type="BASE",value=10},[5]={[1]={threshold=7,type="MultiplierThreshold",var="AffinityItemfire"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="fire",value=1}}},nil}
-@@ -9487,7 +9467,7 @@ c["Grants Level 25 Vaal Impurity of Lightning Skill"]={nil,"Grants Level 25 Vaal
+@@ -9485,7 +9465,7 @@ c["Grants Level 25 Vaal Impurity of Lightning Skill"]={nil,"Grants Level 25 Vaal
  c["Grants Level 30 Precision Skill"]={nil,"Grants Level 30 Precision Skill "}
  c["Grants Level 30 Reckoning Skill"]={nil,"Grants Level 30 Reckoning Skill "}
  c["Grants Malachai's Endurance, Frenzy and Power for 6 seconds each, in sequence"]={nil,"Grants Malachai's Endurance, Frenzy and Power for 6 seconds each, in sequence "}
@@ -596,16 +596,16 @@ index 6e605a169..87fd12524 100644
  c["Grants Moderate Aegis Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShieldRechargeFaster",type="INC",value=12},[2]={[1]={type="Global"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=16},[3]={[1]={percent=20,stat="EnergyShield",type="PercentStat"},[2]={threshold=3,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1},[4]={[1]={percent=20,stat="EnergyShield",type="PercentStat"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
  c["Grants Moderate Agility Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=3},[2]={[1]={type="Condition",var="Sprinting"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=8},[3]={[1]={type="Condition",var="Sprinting"},[2]={type="Condition",var="BeenHitRecently"},[3]={threshold=5,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="HeavyStunnedImmune",type="FLAG",value=true}},nil}
  c["Grants Moderate Alacrity Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=3},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="SlowEffectOnSelf",type="INC",value=10},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=10}},nil}
-@@ -9497,7 +9477,7 @@ c["Grants Moderate Arctic Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThr
+@@ -9495,7 +9475,7 @@ c["Grants Moderate Arctic Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThr
  c["Grants Moderate Bastion Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="BlockChance",type="INC",value=15},[2]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=0,name="Speed",type="INC",value=4},[3]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="BlockChanceMax",type="BASE",value=1}},nil}
  c["Grants Moderate Berserk Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true},[3]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="MaximumRage",type="BASE",value=3},[4]={[1]={type="Condition",var="HaveMaximumRage"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="Speed",type="INC",value=6},[5]={[1]={type="Condition",var="HaveMaximumRage"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=6},[6]={[1]={type="Condition",var="HaveMaximumRage"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=6}},nil}
- c["Grants Moderate Bewitchment Affinity"]={{[1]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcurse"},flags=16,keywordFlags=2,name="Speed",type="INC",value=12},[2]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Curse"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=-5}}},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Curse"},flags=0,keywordFlags=0,name="ChaosResist",type="BASE",value=-5}}},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseEffect",type="INC",value=12},[5]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="EnemyCurseLimit",type="BASE",value=1}},nil}
+ c["Grants Moderate Bewitchment Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=2,name="ManaCostEfficiency",type="INC",value=12},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcurse"},flags=16,keywordFlags=2,name="Speed",type="INC",value=12},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Cursed"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=-5}}},[4]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Cursed"},flags=0,keywordFlags=0,name="ChaosResist",type="BASE",value=-5}}},[5]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseEffect",type="INC",value=12},[6]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="EnemyCurseLimit",type="BASE",value=1}},nil}
 -c["Grants Moderate Boast Affinity"]={{[1]={[1]={type="Condition",var="Empowered"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=20},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="WarcryPower",type="INC",value=12},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="ExtraEmpoweredAttacks",type="BASE",value=1},[4]={[1]={skillType=63,type="SkillType"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=20}},nil}
 +c["Grants Moderate Boast Affinity"]={{[1]={[1]={type="Condition",var="Empowered"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=20},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="WarcryPower",type="INC",value=12},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="ExtraEmpoweredAttacks",type="BASE",value=1},[4]={[1]={skillType=63,type="SkillType"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=20},[5]={[1]={type="Condition",var="Empowered"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=0,name="DamageGainAsPhysical",type="BASE",value=8}},nil}
  c["Grants Moderate Bond Affinity"]={{[1]={[1]={skillType=219,type="SkillType"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=5}}},[2]={[1]={skillType=219,type="SkillType"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=22}}},[3]={[1]={skillType=219,type="SkillType"},[2]={threshold=3,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Life",type="INC",value=30}}},[4]={[1]={skillType=219,type="SkillType"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=18}},nil}
  c["Grants Moderate Charged Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="SelfShockEffect",type="INC",value=-20},[3]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemlightning"},flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=12}},nil}
  c["Grants Moderate Conduction Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="LightningResist",type="BASE",value=15},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="SelfShockEffect",type="INC",value=-30},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="AilmentThreshold",type="INC",value=16}},nil}
-@@ -9529,7 +9509,7 @@ c["Grants Moderate Osteomancy Affinity"]={{[1]={[1]={type="Global"},[2]={thresho
+@@ -9527,7 +9507,7 @@ c["Grants Moderate Osteomancy Affinity"]={{[1]={[1]={type="Global"},[2]={thresho
  c["Grants Moderate Principle Affinity"]={{[1]={[1]={skillType=122,type="SkillType"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="EnergyGenerated",type="INC",value=12},[2]={[1]={skillType=158,type="SkillType"},[2]={threshold=3,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="EnergyConsumeHalfChance",type="BASE",value=20},[3]={[1]={type="Condition",var="InvocationSkill"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=131072,name="Damage",type="INC",value=12},[4]={[1]={skillType=158,type="SkillType"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="MaximumEnergy",type="INC",value=20}},nil}
  c["Grants Moderate Reaper Affinity"]={{[1]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-20}}},[2]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="CullPercent",type="INC",value=12}},nil}
  c["Grants Moderate Resilience Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=12},[2]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=12},[3]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=12},[4]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="Armour",type="INC",value=16},[5]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=30},[6]={[1]={slotName="Body Armour",type="SlotName"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="Armour",type="INC",value=30}},nil}
@@ -614,7 +614,7 @@ index 6e605a169..87fd12524 100644
  c["Grants Moderate Ruination Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseActivation",type="INC",value=15},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcurse"},flags=16,keywordFlags=2,name="Speed",type="INC",value=12},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=2,name="Duration",type="MORE",value=-20},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcurse"},flags=0,keywordFlags=0,name="CurseEffect",type="INC",value=12}},nil}
  c["Grants Moderate Sanguimancy Affinity"]={{[1]={[1]={skillType=2,type="SkillType"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemlife"},flags=0,keywordFlags=0,name="HybridManaAndLifeCost_Life",type="BASE",value=25},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemlife"},flags=0,keywordFlags=0,name="Life",type="INC",value=4},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemlife"},flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=10},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemlife"},flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=25},[5]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemlife"},flags=0,keywordFlags=0,name="LifeCostEfficiency",type="INC",value=20}},nil}
  c["Grants Moderate Satiety Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="ManaLeechAmount",type="INC",value=33},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="Mana",type="INC",value=4},[3]={[1]={percent=2,stat="Mana",type="PercentStat"},[2]={threshold=3,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="ManaOnKill",type="BASE",value=1},[4]={[1]={type="Condition",var="LeechingMana"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="Damage",type="INC",value=30},[5]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemmana"},flags=0,keywordFlags=0,name="ManaLeechRate",type="INC",value=12}},nil}
-@@ -9598,10 +9578,11 @@ c["Grants Skill: Izaro's Prototype"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
+@@ -9596,8 +9576,8 @@ c["Grants Skill: Izaro's Prototype"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
  c["Grants Skill: Kalguuran Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKalguurPlayer"}}},nil}
  c["Grants Skill: Karui Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CulturalBannerKaruiPlayer"}}},nil}
  c["Grants Skill: Keeper of the Flame"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ChayulaClonePlayer"}}},nil}
@@ -624,11 +624,8 @@ index 6e605a169..87fd12524 100644
 +c["Grants Skill: Kelari's Judgement"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CommandSandDjinnHandSlamPlayer"}}},nil}
  c["Grants Skill: Kelari's Malediction"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="CorpseBeetlesPlayer"}}},nil}
  c["Grants Skill: Kelari, the Tainted Sands"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonSandDjinnPlayer"}}},nil}
-+c["Grants Skill: Level 11 Abyssal Pact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AbyssalPactPlayer"}}},nil}
- c["Grants Skill: Level 11 Anchor Drop"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AnchorDropPlayer"}}},nil}
- c["Grants Skill: Level 11 Archmage"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="ArchmagePlayer"}}},nil}
- c["Grants Skill: Level 11 Arctic Cyclone"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="ArcticCyclonePlayer"}}},nil}
-@@ -9725,14 +9706,14 @@ c["Grants Skill: Level 11 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,nam
+ c["Grants Skill: Level 11 Abyssal Pact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AbyssalPactPlayer"}}},nil}
+@@ -9724,6 +9704,7 @@ c["Grants Skill: Level 11 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,nam
  c["Grants Skill: Level 11 Thunderous Impact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="TriggeredThunderousImpactPlayer"}}},nil}
  c["Grants Skill: Level 11 Transience"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="TransiencePlayer"}}},nil}
  c["Grants Skill: Level 11 Unleash"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="UnleashPlayer"}}},nil}
@@ -636,16 +633,7 @@ index 6e605a169..87fd12524 100644
  c["Grants Skill: Level 11 Valako's Charge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="ValakosChargePlayer"}}},nil}
  c["Grants Skill: Level 11 Volatile Dead"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="VolatileDeadPlayer"}}},nil}
  c["Grants Skill: Level 11 Warmth"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="WarmthPlayer"}}},nil}
- c["Grants Skill: Level 11 Werewolf Pack"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="WerewolfPackPlayer"}}},nil}
- c["Grants Skill: Level 11 Wildwood's Gifts"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="AncientGiftsPlayer"}}},nil}
- c["Grants Skill: Level 11 Withering Presence"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=11,skillId="WitheringPresencePlayer"}}},nil}
--c["Grants Skill: Level 20 Abyssal Pact"]={nil,nil}
--c["Grants Skill: Level 20 Abyssal Pact Grants Skill: Level 20 Lightless Stalker"]={nil,nil}
-+c["Grants Skill: Level 20 Abyssal Pact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="AbyssalPactPlayer"}}},nil}
- c["Grants Skill: Level 20 Anchor Drop"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="AnchorDropPlayer"}}},nil}
- c["Grants Skill: Level 20 Archmage"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ArchmagePlayer"}}},nil}
- c["Grants Skill: Level 20 Arctic Cyclone"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ArcticCyclonePlayer"}}},nil}
-@@ -9793,8 +9774,7 @@ c["Grants Skill: Level 20 Herald of Ice"]={{[1]={flags=0,keywordFlags=0,name="Ex
+@@ -9791,8 +9772,7 @@ c["Grants Skill: Level 20 Herald of Ice"]={{[1]={flags=0,keywordFlags=0,name="Ex
  c["Grants Skill: Level 20 Herald of Thunder"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HeraldOfThunderPlayer"}}},nil}
  c["Grants Skill: Level 20 Herald of the Royal Queen"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="UniqueAtziriHeraldPlayer"}}},nil}
  c["Grants Skill: Level 20 His Foul Emergence"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HisFoulEmergencePlayer"}}},nil}
@@ -655,7 +643,7 @@ index 6e605a169..87fd12524 100644
  c["Grants Skill: Level 20 His Scattering Calamity"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ScatteringCalamityPlayer"}}},nil}
  c["Grants Skill: Level 20 His Vile Intrusion"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="VileDisruptionPlayer"}}},nil}
  c["Grants Skill: Level 20 His Winnowing Flame"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="HisWinnowingFlamePlayer"}}},nil}
-@@ -9861,8 +9841,7 @@ c["Grants Skill: Level 20 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,nam
+@@ -9859,8 +9839,7 @@ c["Grants Skill: Level 20 Thundergod's Wrath"]={{[1]={flags=0,keywordFlags=0,nam
  c["Grants Skill: Level 20 Thunderous Impact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="TriggeredThunderousImpactPlayer"}}},nil}
  c["Grants Skill: Level 20 Transience"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="TransiencePlayer"}}},nil}
  c["Grants Skill: Level 20 Unleash"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="UnleashPlayer"}}},nil}
@@ -665,7 +653,7 @@ index 6e605a169..87fd12524 100644
  c["Grants Skill: Level 20 Valako's Charge"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="ValakosChargePlayer"}}},nil}
  c["Grants Skill: Level 20 Volatile Dead"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="VolatileDeadPlayer"}}},nil}
  c["Grants Skill: Level 20 Warmth"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=20,skillId="WarmthPlayer"}}},nil}
-@@ -9877,9 +9856,9 @@ c["Grants Skill: Maraketh Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
+@@ -9875,9 +9854,9 @@ c["Grants Skill: Maraketh Standard"]={{[1]={flags=0,keywordFlags=0,name="ExtraSk
  c["Grants Skill: Meditate"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MeditatePlayer"}}},nil}
  c["Grants Skill: Mirage Deadeye"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MetaMirageDeadeyePlayer"}}},nil}
  c["Grants Skill: Moment of Vulnerability"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="MomentOfVulnerabilityPlayer"}}},nil}
@@ -678,7 +666,7 @@ index 6e605a169..87fd12524 100644
  c["Grants Skill: Navira, the Last Mirage"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonWaterDjinnPlayer"}}},nil}
  c["Grants Skill: Parry"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ParrySwordTwoHandPlayer"}}},nil}
  c["Grants Skill: Pinnacle of Power"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PinnacleOfPowerPlayer"}}},nil}
-@@ -9888,13 +9867,13 @@ c["Grants Skill: Purity of Fire"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill
+@@ -9886,13 +9865,13 @@ c["Grants Skill: Purity of Fire"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill
  c["Grants Skill: Purity of Ice"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PurityOfIcePlayer"}}},nil}
  c["Grants Skill: Purity of Lightning"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PurityOfLightningPlayer"}}},nil}
  c["Grants Skill: Pyromantic Pact"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="PyromanticPactPlayer"}}},nil}
@@ -696,23 +684,23 @@ index 6e605a169..87fd12524 100644
  c["Grants Skill: Ruzhan, the Blazing Sword"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SummonFireDjinnPlayer"}}},nil}
  c["Grants Skill: Sand of the Dunes"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="SandDiskPlayer"}}},nil}
  c["Grants Skill: Scapegoat"]={{[1]={flags=0,keywordFlags=0,name="ExtraSkill",type="LIST",value={level=1,skillId="ScapegoatPlayer"}}},nil}
-@@ -10003,7 +9982,6 @@ c["Historic"]={{},nil}
- c["Hit damage is taken from Mana before Life if your current Mana is higher than your current Life"]={nil,"Hit damage is taken from Mana before Life if your current Mana is higher than your current Life "}
- c["Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life"]={nil,"Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life "}
- c["Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life 15% less maximum Mana"]={nil,"Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life 15% less maximum Mana "}
--end)();(function()
+@@ -10003,7 +9982,6 @@ c["Hit damage is taken from Mana before Life if your current Mana is higher than
  c["Hit equal to 37% of Damage dealt"]={nil,"Hit equal to 37% of Damage dealt "}
  c["Hit equal to 37% of Damage dealt 140% increased Physical Damage"]={nil,"Hit equal to 37% of Damage dealt 140% increased Physical Damage "}
  c["Hits Break 30% increased Armour on targets with Ailments"]={{[1]={[1]={actor="enemy",type="ActorCondition",varList={[1]="Frozen",[2]="Chilled",[3]="Shocked",[4]="Electrocuted",[5]="Ignited",[6]="Poisoned",[7]="Bleeding"}},flags=0,keywordFlags=0,name="ArmourBreakPerHit",type="INC",value=30}},nil}
-@@ -10025,6 +10003,7 @@ c["Hits against you have 20% reduced Critical Damage Bonus"]={{[1]={flags=0,keyw
- c["Hits against you have 20% reduced Critical Damage Bonus per Socket filled"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Multiplier",var="RunesSocketedIn{SlotName}"},flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-20}}}},nil}
- c["Hits against you have 25% reduced Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-25}}}},nil}
- c["Hits against you have 30% reduced Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-30}}}},nil}
-+end)();(function()
+-end)();(function()
+ c["Hits Break 50% increased Armour on targets with Ailments"]={{[1]={[1]={actor="enemy",type="ActorCondition",varList={[1]="Frozen",[2]="Chilled",[3]="Shocked",[4]="Electrocuted",[5]="Ignited",[6]="Poisoned",[7]="Bleeding"}},flags=0,keywordFlags=0,name="ArmourBreakPerHit",type="INC",value=50}},nil}
+ c["Hits Daze enemies that are on full life"]={nil,"Hits Daze enemies that are on full life "}
+ c["Hits Daze enemies that are on full life Recover 33 Mana when you Kill an Enemy with a Critical Hit"]={nil,"Hits Daze enemies that are on full life Recover 33 Mana when you Kill an Enemy with a Critical Hit "}
+@@ -10025,6 +10003,7 @@ c["Hits against you have 30% reduced Critical Damage Bonus"]={{[1]={flags=0,keyw
  c["Hits against you have 43% reduced Critical Hit Chance while you are Chilled"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Chilled"},flags=4,keywordFlags=0,name="CritChance",type="INC",value=-43}}}},nil}
  c["Hits against you have 5% reduced Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-5}}}},nil}
  c["Hits against you have 50% more Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="MORE",value=50}}}},nil}
-@@ -11314,10 +11293,10 @@ c["Regenerate 2 Mana per Second per Power Charge"]={{[1]={[1]={type="Multiplier"
++end)();(function()
+ c["Hits against you have 50% reduced Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-50}}}},nil}
+ c["Hits against you have 50% reduced Critical Damage Bonus while you have a Totem"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="HaveTotem"},flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-50}}}},nil}
+ c["Hits against you have 50% reduced Critical Hit Chance while you are Chilled"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Chilled"},flags=4,keywordFlags=0,name="CritChance",type="INC",value=-50}}}},nil}
+@@ -11311,10 +11290,10 @@ c["Regenerate 2 Mana per Second per Power Charge"]={{[1]={[1]={type="Multiplier"
  c["Regenerate 2% of maximum Energy Shield per second"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldRegenPercent",type="BASE",value=2}},nil}
  c["Regenerate 2% of maximum Energy Shield per second while on Low Life"]={{[1]={[1]={type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="EnergyShieldRegenPercent",type="BASE",value=2}},nil}
  c["Regenerate 2% of maximum Life per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegenPercent",type="BASE",value=2}},nil}
@@ -725,7 +713,7 @@ index 6e605a169..87fd12524 100644
  c["Regenerate 2% of your Armour as Life over 1 second when you Block"]={nil,"Regenerate 2% of your Armour as Life over 1 second when you Block "}
  c["Regenerate 2.25% of maximum Life per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegenPercent",type="BASE",value=2.25}},nil}
  c["Regenerate 2.5% of maximum Life per second while Surrounded"]={{[1]={[1]={type="Condition",var="Surrounded"},flags=0,keywordFlags=0,name="LifeRegenPercent",type="BASE",value=2.5}},nil}
-@@ -11576,7 +11555,7 @@ c["Skills used while Readied have 50% increased Critical Damage Bonus"]={{[1]={[
+@@ -11573,7 +11552,7 @@ c["Skills used while Readied have 50% increased Critical Damage Bonus"]={{[1]={[
  c["Skills which Empower an Attack have 15% chance to not count that Attack"]={nil,"Skills which Empower an Attack have 15% chance to not count that Attack "}
  c["Skills which Empower an Attack have 20% chance to not count that Attack"]={nil,"Skills which Empower an Attack have 20% chance to not count that Attack "}
  c["Skills which Empower an Attack have 20% chance to not count that Attack 50 to 100 added Physical Thorns damage per Runic Plate"]={nil,"Skills which Empower an Attack have 20% chance to not count that Attack 50 to 100 added Physical Thorns damage per Runic Plate "}
@@ -734,7 +722,7 @@ index 6e605a169..87fd12524 100644
  c["Skills which can be boosted by Elemental Ground Surfaces can also be Boosted by Blood Ground"]={nil,"Skills which can be boosted by Elemental Ground Surfaces can also be Boosted by Blood Ground "}
  c["Skills which create Bells have +2 to Limit"]={nil,"Skills which create Bells have +2 to Limit "}
  c["Skills which create Bells have +2 to Limit Bells you create are Immune to Elemental Ailments"]={nil,"Skills which create Bells have +2 to Limit Bells you create are Immune to Elemental Ailments "}
-@@ -11633,7 +11612,7 @@ c["Socketed Gems are Supported by Level 15 Added Cold Damage"]={nil,nil}
+@@ -11630,7 +11609,7 @@ c["Socketed Gems are Supported by Level 15 Added Cold Damage"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Cold Penetration"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Concentrated Effect"]={nil,nil}
  c["Socketed Gems are Supported by Level 15 Faster Attacks"]={nil,nil}

@@ -11,10 +11,10 @@ to the character's quest_stats, since that list carries no quest names. Reset Tr
 keeps them.
 ---
  src/Classes/ImportTab.lua   |   4 ++
- src/Classes/PassiveSpec.lua | 115 ++++++++++++++++++++++++++++++++++--
- src/Classes/PassiveTree.lua |   4 ++
+ src/Classes/PassiveSpec.lua | 107 ++++++++++++++++++++++++++++++++++--
+ src/Classes/PassiveTree.lua |   5 ++
  src/Classes/TreeTab.lua     |   9 ++-
- 4 files changed, 126 insertions(+), 6 deletions(-)
+ 4 files changed, 119 insertions(+), 6 deletions(-)
 
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
 index 450189763..53c61d087 100644
@@ -32,7 +32,7 @@ index 450189763..53c61d087 100644
  		self.lastLeague = charSelectLeague and charSelectLeague:GetSelValueByKey("league")
  	end
 diff --git a/src/Classes/PassiveSpec.lua b/src/Classes/PassiveSpec.lua
-index ec9fc475a..3f1aa1a2e 100644
+index 4c49763b3..f0132b2cf 100644
 --- a/src/Classes/PassiveSpec.lua
 +++ b/src/Classes/PassiveSpec.lua
 @@ -957,9 +957,9 @@ function PassiveSpecClass:ConnectToClass(classId)
@@ -47,7 +47,7 @@ index ec9fc475a..3f1aa1a2e 100644
  			node.alloc = false
  			self.allocNodes[id] = nil
  			if node.isMultipleChoiceVariant then
-@@ -1110,12 +1110,12 @@ function PassiveSpecClass:AllocNode(node, altPath)
+@@ -1115,12 +1115,12 @@ function PassiveSpecClass:AllocNode(node, altPath)
  			self:SwitchVariantNode(node.id, node.options[1].effectId)
  		end
  		node.alloc = true
@@ -57,25 +57,15 @@ index ec9fc475a..3f1aa1a2e 100644
  	else
  		for _, pathNode in ipairs(path) do
  			pathNode.alloc = true
--			pathNode.allocMode = (node.ascendancyName or pathNode.type == "Keystone" or pathNode.type == "Socket" or pathNode.containJewelSocket) and 0 or self.allocMode
-+			pathNode.allocMode = (node.ascendancyName or node.isCampaignReward or pathNode.type == "Keystone" or pathNode.type == "Socket" or pathNode.containJewelSocket) and 0 or self.allocMode
+-			pathNode.allocMode = ((pathNode.ascendancyName and not pathNode.isOnlyWeaponSet) or pathNode.type == "Keystone" or pathNode.type == "Socket" or pathNode.containJewelSocket) and 0 or self.allocMode
++			pathNode.allocMode = ((pathNode.ascendancyName and not pathNode.isOnlyWeaponSet) or pathNode.isCampaignReward or pathNode.type == "Keystone" or pathNode.type == "Socket" or pathNode.containJewelSocket) and 0 or self.allocMode
  			-- set path attribute nodes to latest chosen attribute or default to Strength if allocating before choosing an attribute
  			if pathNode.isAttribute then 
  				self:SwitchAttributeNode(pathNode.id, self.attributeIndex or 1)
-@@ -2235,6 +2235,113 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
- 		alternateClassStartNodesArray[#alternateClassStartNodesArray + 1] = node
- 	end
+@@ -2268,6 +2268,105 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
  	self:BuildNodePathsToRootNodes(alternateClassStartNodesArray)
-+	-- Campaign rewards stand apart from the tree, so each is its own path.
-+	for _, reward in ipairs(self.tree.campaignRewards or { }) do
-+		local node = self.nodes[reward.id]
-+		if node and not node.alloc then
-+			node.path = { node }
-+			node.pathDist = 1
-+		end
-+	end
-+end
-+
+ end
+ 
 +-- Matched by totals: quest_stats may list a reward's lines apart or summed, and two rewards can share a line.
 +function PassiveSpecClass:AllocCampaignRewardsFromStats(questStats)
 +	if not self.tree.campaignRewards then
@@ -173,18 +163,21 @@ index ec9fc475a..3f1aa1a2e 100644
 +		end
 +	end
 +	self:BuildAllDependsAndPaths()
- end
- 
++end
++
  function PassiveSpecClass:ReplaceNode(old, newNode)
+ 	old.overlay = newNode.overlay
+ 	old.icon = newNode.icon
 diff --git a/src/Classes/PassiveTree.lua b/src/Classes/PassiveTree.lua
-index 7f9e77378..bac3dc5d4 100644
+index f4a89cae8..7f717d75f 100644
 --- a/src/Classes/PassiveTree.lua
 +++ b/src/Classes/PassiveTree.lua
-@@ -222,6 +222,10 @@ function PassiveTreeClass:PassiveTree(treeVersion)
+@@ -222,6 +222,11 @@ function PassiveTreeClass:PassiveTree(treeVersion)
  		node.__index = node
  		node.linkedId = { }
  		nodeMap[node.id] = node
 +		if node.isCampaignReward then
++			node.isQuestReward = true
 +			self.campaignRewards = self.campaignRewards or { }
 +			t_insert(self.campaignRewards, node)
 +		end
