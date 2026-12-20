@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use pobredux_plugin_api::{Dir, Game, Host, Plugin, ToolError, ToolOutput, ToolSpec};
+use pobredux_plugin_api::{BOTH_GAMES, Dir, Game, Host, Plugin, ToolError, ToolOutput, ToolSpec};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
@@ -15,17 +15,23 @@ pub static PLUGIN: Stash = Stash;
 static STASH_LOCK: Mutex<()> = Mutex::new(());
 
 const DEFAULT_PROFILE: &str = "Default";
-const POE2_ONLY: &[Game] = &[Game::Poe2];
 
 const GUIDE: &str = "### Currency tracker (plugin)
 
-Turn it on in Settings > Plugins to add a Currency view modeled after Path of Exile 2's currency and league affinity tabs (Currency, Essences, Socketables, Breach, Delirium, Ritual, and Abyss). It needs no build.
+Turn it on in Settings > Plugins to add a Currency view modeled after Path of Exile 1 and 2's currency and league affinity tabs. It needs no build.
 
 - Left-click a slot to add 1 (Shift +10), right-click to remove 1 (Shift -10), scroll wheel for +/-1, or click the number badge (or middle-click) to type an exact count.
-- Create separate profiles per league (for example Standard, SSF, or HC). Stashes save automatically to PoB Redux's plugin data folder.";
+- Create separate profiles per league (for example Standard, SSF, or HC). Stashes save automatically per game to PoB Redux's plugin data folder.";
 
 const INSTRUCTIONS: &str =
-    "When the Stash plugin is enabled in PoE2, call `get_stash` to inspect the user's owned crafting currencies, essences, omens, and socketables before suggesting crafting steps.";
+    "When the Stash plugin is enabled, call `get_stash` to inspect the user's owned crafting currencies, essences, fragments, omens, and socketables before suggesting crafting steps.";
+
+fn game_dir(game: Game) -> &'static str {
+    match game {
+        Game::Poe1 => "poe1",
+        Game::Poe2 => "poe2",
+    }
+}
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 #[serde(default)]
@@ -218,7 +224,7 @@ impl StashInventory {
 }
 
 fn stash_file(host: &dyn Host) -> Result<PathBuf, String> {
-    let dir = host.dir(Dir::Data)?.join("poe2");
+    let dir = host.dir(Dir::Data)?.join(game_dir(host.game()));
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     Ok(dir.join("stash.json"))
 }
@@ -250,7 +256,7 @@ impl Plugin for Stash {
     }
 
     fn games(&self) -> &'static [Game] {
-        POE2_ONLY
+        BOTH_GAMES
     }
 
     fn command(&self, host: &dyn Host, name: &str, args: Value) -> Result<Value, String> {
@@ -344,13 +350,10 @@ impl Plugin for Stash {
         }
     }
 
-    fn tools(&self, game: Game) -> Vec<ToolSpec> {
-        if game != Game::Poe2 {
-            return Vec::new();
-        }
+    fn tools(&self, _game: Game) -> Vec<ToolSpec> {
         vec![ToolSpec {
             name: "get_stash",
-            description: "Return the user's tracked PoE 2 crafting stash profile and owned item counts."
+            description: "Return the user's tracked crafting stash profile and owned item counts for the open game."
                 .into(),
             schema: json!({
                 "type": "object",
@@ -405,12 +408,12 @@ impl Plugin for Stash {
         })
     }
 
-    fn instructions(&self, game: Game) -> Option<&'static str> {
-        (game == Game::Poe2).then_some(INSTRUCTIONS)
+    fn instructions(&self, _game: Game) -> Option<&'static str> {
+        Some(INSTRUCTIONS)
     }
 
-    fn guide(&self, game: Game) -> Option<&'static str> {
-        (game == Game::Poe2).then_some(GUIDE)
+    fn guide(&self, _game: Game) -> Option<&'static str> {
+        Some(GUIDE)
     }
 }
 

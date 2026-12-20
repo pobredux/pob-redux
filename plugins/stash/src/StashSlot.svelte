@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { itemArtUrl, m } from "$lib/plugin-api";
+  import { itemArtUrl, m, type Game } from "$lib/plugin-api";
 
   interface Props {
+    game: Game;
     name: string;
     qty: number;
     highlighted?: boolean;
@@ -13,6 +14,7 @@
   }
 
   let {
+    game,
     name,
     qty,
     highlighted = false,
@@ -32,9 +34,10 @@
 
   $effect(() => {
     const itemName = name;
+    const g = game;
     imgFailed = false;
     let alive = true;
-    void itemArtUrl({ game: "poe2", name: null, baseName: itemName, rarity: "NORMAL" }).then((u) => {
+    void itemArtUrl({ game: g, name: null, baseName: itemName, rarity: "NORMAL" }).then((u) => {
       if (alive) artUrl = u;
     });
     return () => {

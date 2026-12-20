@@ -5,7 +5,7 @@ export default definePlugin({
   name: () => m.stash_name(),
   description: () => m.stash_description(),
   author: "Joop",
-  games: ["poe2"],
+  games: ["poe1", "poe2"],
   views: [
     {
       id: "stash",

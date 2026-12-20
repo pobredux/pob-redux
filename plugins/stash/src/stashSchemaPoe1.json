@@ -1,0 +1,3875 @@
+{
+  "schemaVersion": 4,
+  "game": "poe1",
+  "tabs": [
+    {
+      "id": "currency",
+      "label": "Currency",
+      "shortLabel": "Currency",
+      "accent": "#c8a96e",
+      "layout": "subpages",
+      "sections": [
+        {
+          "id": "general",
+          "title": "General",
+          "layout": "canvas",
+          "canvasW": 871,
+          "canvasH": 469,
+          "slots": [
+            {
+              "name": "Scroll Fragment",
+              "x": 16,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Portal Scroll",
+              "x": 186,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Armourer's Scrap",
+              "x": 622,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Scroll of Wisdom",
+              "x": 101,
+              "y": 17,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Blacksmith's Whetstone",
+              "x": 537,
+              "y": 17,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Glassblower's Bauble",
+              "x": 706,
+              "y": 17,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Gemcutter's Prism",
+              "x": 791,
+              "y": 17,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Hinekora's Lock",
+              "x": 319,
+              "y": 33,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Mirror of Kalandra",
+              "x": 404,
+              "y": 33,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Transmutation",
+              "x": 16,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Alteration",
+              "x": 101,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Augmentation",
+              "x": 186,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Mirror Shard",
+              "x": 404,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Alchemy",
+              "x": 537,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Chaos Orb",
+              "x": 622,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Blessed Orb",
+              "x": 706,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Sacred Orb",
+              "x": 791,
+              "y": 117,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Divine Orb",
+              "x": 319,
+              "y": 118,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Transmutation Shard",
+              "x": 16,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Alteration Shard",
+              "x": 101,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Regal Orb",
+              "x": 186,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Annulment",
+              "x": 319,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Exalted Orb",
+              "x": 404,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Alchemy Shard",
+              "x": 537,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Jeweller's Orb",
+              "x": 622,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Fusing",
+              "x": 706,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Chromatic Orb",
+              "x": 791,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Fracturing Orb",
+              "x": 16,
+              "y": 304,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Instilling Orb",
+              "x": 101,
+              "y": 304,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Enkindling Orb",
+              "x": 186,
+              "y": 304,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Scouring",
+              "x": 574,
+              "y": 304,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Regret",
+              "x": 659,
+              "y": 304,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Unmaking",
+              "x": 743,
+              "y": 304,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Fracturing Shard",
+              "x": 16,
+              "y": 388,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Ancient Orb",
+              "x": 101,
+              "y": 388,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Chance",
+              "x": 186,
+              "y": 388,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Stacked Deck",
+              "x": 574,
+              "y": 389,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Vaal Orb",
+              "x": 659,
+              "y": 389,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Reflecting Mist",
+              "x": 743,
+              "y": 389,
+              "w": 64,
+              "h": 64
+            }
+          ]
+        },
+        {
+          "id": "atlas",
+          "title": "Atlas",
+          "layout": "canvas",
+          "canvasW": 913,
+          "canvasH": 521,
+          "slots": [
+            {
+              "name": "Maven's Chisel of Procurement",
+              "x": 381,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Maven's Chisel of Proliferation",
+              "x": 466,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Hunter's Exalted Orb",
+              "x": 622,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Crusader's Exalted Orb",
+              "x": 707,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Shaper's Exalted Orb",
+              "x": 791,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Memory of Loneliness",
+              "x": 41,
+              "y": 17,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Memory of Trauma",
+              "x": 134,
+              "y": 17,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Memory of Reverence",
+              "x": 227,
+              "y": 17,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Remembrance",
+              "x": 41,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Intention",
+              "x": 134,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Unravelling",
+              "x": 227,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Maven's Chisel of Threads",
+              "x": 381,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Maven's Chisel of Divination",
+              "x": 466,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Redeemer's Exalted Orb",
+              "x": 622,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Warlord's Exalted Orb",
+              "x": 707,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Elder's Exalted Orb",
+              "x": 791,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Divine Vessel",
+              "x": 381,
+              "y": 186,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Maven's Chisel of Avarice",
+              "x": 466,
+              "y": 186,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Dominance",
+              "x": 664,
+              "y": 186,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Awakener's Orb",
+              "x": 748,
+              "y": 186,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Lightless Astrolabe",
+              "x": 16,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Grasping Astrolabe",
+              "x": 101,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Nameless Astrolabe",
+              "x": 186,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Fungal Astrolabe",
+              "x": 271,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Eldritch Chaos Orb",
+              "x": 579,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Eldritch Exalted Orb",
+              "x": 664,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Eldritch Orb of Annulment",
+              "x": 748,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Orb of Conflict",
+              "x": 833,
+              "y": 271,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Chaotic Astrolabe",
+              "x": 16,
+              "y": 356,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Timeless Astrolabe",
+              "x": 101,
+              "y": 356,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Runic Astrolabe",
+              "x": 186,
+              "y": 356,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Immortal Astrolabe",
+              "x": 271,
+              "y": 356,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Feral Astrolabe",
+              "x": 101,
+              "y": 441,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Royal Astrolabe",
+              "x": 186,
+              "y": 441,
+              "w": 64,
+              "h": 64
+            }
+          ]
+        },
+        {
+          "id": "league",
+          "title": "League",
+          "layout": "canvas",
+          "canvasW": 913,
+          "canvasH": 568,
+          "slots": [
+            {
+              "name": "Wild Crystallised Lifeforce",
+              "x": 16,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Vivid Crystallised Lifeforce",
+              "x": 101,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Primal Crystallised Lifeforce",
+              "x": 186,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Sacred Crystallised Lifeforce",
+              "x": 271,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Crystallised Rancour",
+              "x": 381,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Volatile Vaal Orb",
+              "x": 466,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Blacksmith's Whetstone",
+              "x": 579,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Armourer's Scrap",
+              "x": 664,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Exalted Orb",
+              "x": 748,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Chaos Orb",
+              "x": 833,
+              "y": 16,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Foulborn Orb of Augmentation",
+              "x": 16,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Foulborn Regal Orb",
+              "x": 101,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Foulborn Exalted Orb",
+              "x": 186,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Divine Teardrop",
+              "x": 381,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Mythic Orb",
+              "x": 466,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Jeweller's Orb",
+              "x": 616,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Chromatic Orb",
+              "x": 701,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tainted Orb of Fusing",
+              "x": 785,
+              "y": 101,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Refracting Fog",
+              "x": 16,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Royal Visage",
+              "x": 101,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tempering Orb",
+              "x": 186,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Tailoring Orb",
+              "x": 271,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Veiled Exalted Orb",
+              "x": 381,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Veiled Chaos Orb",
+              "x": 466,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Soul Core of Instability",
+              "x": 579,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Soul Core of Might",
+              "x": 664,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Soul Core of Finesse",
+              "x": 748,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Soul Core of Intellect",
+              "x": 833,
+              "y": 203,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Karui Enshrouding Crystal",
+              "x": 58,
+              "y": 318,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Imperial Enshrouding Crystal",
+              "x": 143,
+              "y": 318,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Vaal Enshrouding Crystal",
+              "x": 228,
+              "y": 318,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of Kulemak",
+              "x": 579,
+              "y": 318,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of Resplendence",
+              "x": 664,
+              "y": 318,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of Propagation",
+              "x": 748,
+              "y": 318,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of Flesh",
+              "x": 833,
+              "y": 318,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Templar Enshrouding Crystal",
+              "x": 58,
+              "y": 403,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Maraketh Enshrouding Crystal",
+              "x": 143,
+              "y": 403,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Afarud Enshrouding Crystal",
+              "x": 228,
+              "y": 403,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of the Wildwood",
+              "x": 579,
+              "y": 403,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of the Ethereal",
+              "x": 664,
+              "y": 403,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of the Gilded",
+              "x": 748,
+              "y": 403,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of Toads",
+              "x": 833,
+              "y": 403,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of the Cloister",
+              "x": 616,
+              "y": 488,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of the Multitude",
+              "x": 701,
+              "y": 488,
+              "w": 64,
+              "h": 64
+            },
+            {
+              "name": "Allflame Ember of the Divine",
+              "x": 785,
+              "y": 488,
+              "w": 64,
+              "h": 64
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "essences",
+      "label": "Essences",
+      "shortLabel": "Essences",
+      "accent": "#6ec8e8",
+      "layout": "canvas",
+      "canvasW": 885,
+      "canvasH": 896,
+      "slots": [
+        {
+          "name": "Deafening Essence of Greed",
+          "x": 16,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Greed",
+          "x": 89,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Greed",
+          "x": 162,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Greed",
+          "x": 235,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Greed",
+          "x": 307,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Greed",
+          "x": 380,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Whispering Essence of Greed",
+          "x": 452,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Loathing",
+          "x": 585,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Loathing",
+          "x": 657,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Loathing",
+          "x": 732,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Loathing",
+          "x": 805,
+          "y": 16,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Contempt",
+          "x": 16,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Contempt",
+          "x": 89,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Contempt",
+          "x": 162,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Contempt",
+          "x": 235,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Contempt",
+          "x": 307,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Contempt",
+          "x": 380,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Whispering Essence of Contempt",
+          "x": 452,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Zeal",
+          "x": 585,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Zeal",
+          "x": 658,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Zeal",
+          "x": 732,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Zeal",
+          "x": 805,
+          "y": 89,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Anguish",
+          "x": 585,
+          "y": 160,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Anguish",
+          "x": 657,
+          "y": 160,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Anguish",
+          "x": 732,
+          "y": 160,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Anguish",
+          "x": 805,
+          "y": 160,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Hatred",
+          "x": 16,
+          "y": 161,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Hatred",
+          "x": 89,
+          "y": 161,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Hatred",
+          "x": 162,
+          "y": 161,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Hatred",
+          "x": 235,
+          "y": 161,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Hatred",
+          "x": 307,
+          "y": 161,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Hatred",
+          "x": 380,
+          "y": 161,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Whispering Essence of Hatred",
+          "x": 452,
+          "y": 161,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Woe",
+          "x": 16,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Woe",
+          "x": 89,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Woe",
+          "x": 162,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Woe",
+          "x": 235,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Woe",
+          "x": 307,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Woe",
+          "x": 380,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Whispering Essence of Woe",
+          "x": 452,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Spite",
+          "x": 585,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Spite",
+          "x": 658,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Spite",
+          "x": 732,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Spite",
+          "x": 805,
+          "y": 234,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Fear",
+          "x": 16,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Fear",
+          "x": 89,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Fear",
+          "x": 162,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Fear",
+          "x": 235,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Fear",
+          "x": 307,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Fear",
+          "x": 380,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Scorn",
+          "x": 658,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Scorn",
+          "x": 732,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Scorn",
+          "x": 805,
+          "y": 307,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Anger",
+          "x": 16,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Anger",
+          "x": 89,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Anger",
+          "x": 162,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Anger",
+          "x": 235,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Anger",
+          "x": 307,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Anger",
+          "x": 380,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Envy",
+          "x": 658,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Envy",
+          "x": 732,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Envy",
+          "x": 805,
+          "y": 380,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Torment",
+          "x": 16,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Torment",
+          "x": 89,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Torment",
+          "x": 162,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Torment",
+          "x": 235,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Torment",
+          "x": 307,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Torment",
+          "x": 380,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Misery",
+          "x": 658,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Misery",
+          "x": 732,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Misery",
+          "x": 805,
+          "y": 452,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Sorrow",
+          "x": 16,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Sorrow",
+          "x": 89,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Sorrow",
+          "x": 162,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Sorrow",
+          "x": 235,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Sorrow",
+          "x": 307,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Muttering Essence of Sorrow",
+          "x": 380,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Dread",
+          "x": 658,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Dread",
+          "x": 732,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Dread",
+          "x": 805,
+          "y": 525,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Rage",
+          "x": 16,
+          "y": 596,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Rage",
+          "x": 89,
+          "y": 597,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Rage",
+          "x": 162,
+          "y": 597,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Rage",
+          "x": 235,
+          "y": 597,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Rage",
+          "x": 307,
+          "y": 597,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Essence of Insanity",
+          "x": 805,
+          "y": 598,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Suffering",
+          "x": 16,
+          "y": 670,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Suffering",
+          "x": 89,
+          "y": 670,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Suffering",
+          "x": 162,
+          "y": 670,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Suffering",
+          "x": 235,
+          "y": 670,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Suffering",
+          "x": 307,
+          "y": 670,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Essence of Desolation",
+          "x": 732,
+          "y": 671,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Essence of Horror",
+          "x": 805,
+          "y": 671,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Wrath",
+          "x": 16,
+          "y": 742,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Wrath",
+          "x": 89,
+          "y": 742,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Wrath",
+          "x": 162,
+          "y": 742,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Wrath",
+          "x": 235,
+          "y": 742,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Wrath",
+          "x": 307,
+          "y": 742,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Essence of Trickery",
+          "x": 732,
+          "y": 743,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Essence of Delirium",
+          "x": 805,
+          "y": 743,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Deafening Essence of Doubt",
+          "x": 16,
+          "y": 815,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Shrieking Essence of Doubt",
+          "x": 89,
+          "y": 815,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Screaming Essence of Doubt",
+          "x": 162,
+          "y": 815,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Wailing Essence of Doubt",
+          "x": 235,
+          "y": 815,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Weeping Essence of Doubt",
+          "x": 307,
+          "y": 815,
+          "w": 64,
+          "h": 64
+        },
+        {
+          "name": "Essence of Hysteria",
+          "x": 805,
+          "y": 816,
+          "w": 64,
+          "h": 64
+        }
+      ],
+      "sections": []
+    },
+    {
+      "id": "fragments",
+      "label": "Fragments",
+      "shortLabel": "Fragments",
+      "accent": "#9b87f5",
+      "layout": "subpages",
+      "sections": [
+        {
+          "id": "general",
+          "title": "General",
+          "layout": "canvas",
+          "canvasW": 829,
+          "canvasH": 833,
+          "slots": [
+            {
+              "name": "Sacrifice at Dusk",
+              "x": 100,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Sacrifice at Midnight",
+              "x": 187,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Veritania's Crest",
+              "x": 284,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Al-Hezmin's Crest",
+              "x": 374,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Offering to the Goddess",
+              "x": 471,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Dedication to the Goddess",
+              "x": 561,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Mortal Grief",
+              "x": 660,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Mortal Rage",
+              "x": 747,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Sacrifice at Noon",
+              "x": 100,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Sacrifice at Dawn",
+              "x": 187,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Drox's Crest",
+              "x": 284,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Baran's Crest",
+              "x": 374,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Gift to the Goddess",
+              "x": 471,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Tribute to the Goddess",
+              "x": 561,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Mortal Ignorance",
+              "x": 660,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Mortal Hope",
+              "x": 747,
+              "y": 106,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Ritual Splinter",
+              "x": 136,
+              "y": 201,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Eternal Empire Splinter",
+              "x": 243,
+              "y": 201,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Karui Splinter",
+              "x": 334,
+              "y": 201,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Vaal Splinter",
+              "x": 426,
+              "y": 201,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Templar Splinter",
+              "x": 516,
+              "y": 201,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Maraketh Splinter",
+              "x": 606,
+              "y": 201,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Crescent Splinter",
+              "x": 714,
+              "y": 201,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Ritual Vessel",
+              "x": 136,
+              "y": 288,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Eternal Emblem",
+              "x": 243,
+              "y": 288,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Karui Emblem",
+              "x": 334,
+              "y": 288,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Vaal Emblem",
+              "x": 426,
+              "y": 288,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Templar Emblem",
+              "x": 516,
+              "y": 288,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Timeless Maraketh Emblem",
+              "x": 606,
+              "y": 288,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "The Maven's Writ",
+              "x": 714,
+              "y": 288,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Unrelenting Timeless Eternal Emblem",
+              "x": 243,
+              "y": 376,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Unrelenting Timeless Karui Emblem",
+              "x": 334,
+              "y": 376,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Unrelenting Timeless Vaal Emblem",
+              "x": 471,
+              "y": 376,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Unrelenting Timeless Templar Emblem",
+              "x": 516,
+              "y": 376,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Unrelenting Timeless Maraketh Emblem",
+              "x": 606,
+              "y": 376,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Divine Vessel",
+              "x": 136,
+              "y": 473,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Sacred Blossom",
+              "x": 714,
+              "y": 473,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Purification",
+              "x": 136,
+              "y": 568,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Enslavement",
+              "x": 226,
+              "y": 568,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of the Hydra",
+              "x": 380,
+              "y": 568,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of the Phoenix",
+              "x": 471,
+              "y": 568,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Knowledge",
+              "x": 623,
+              "y": 568,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Terror",
+              "x": 714,
+              "y": 568,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Constriction",
+              "x": 136,
+              "y": 656,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Eradication",
+              "x": 226,
+              "y": 656,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of the Chimera",
+              "x": 380,
+              "y": 656,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of the Minotaur",
+              "x": 471,
+              "y": 656,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Shape",
+              "x": 623,
+              "y": 656,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Fragment of Emptiness",
+              "x": 714,
+              "y": 656,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Awakening Fragment",
+              "x": 16,
+              "y": 751,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Cosmic Fragment",
+              "x": 106,
+              "y": 751,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Blazing Fragment",
+              "x": 198,
+              "y": 751,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Reality Fragment",
+              "x": 289,
+              "y": 751,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Decaying Fragment",
+              "x": 379,
+              "y": 751,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Devouring Fragment",
+              "x": 469,
+              "y": 751,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Synthesising Fragment",
+              "x": 561,
+              "y": 751,
+              "w": 66,
+              "h": 66
+            }
+          ]
+        },
+        {
+          "id": "breach_legion",
+          "title": "Breach & Legion",
+          "layout": "canvas",
+          "canvasW": 511,
+          "canvasH": 813,
+          "slots": [
+            {
+              "name": "Blessing of Xoph",
+              "x": 16,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Blessing of Tul",
+              "x": 117,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Blessing of Esh",
+              "x": 218,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Blessing of Uul-Netol",
+              "x": 320,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Blessing of Chayula",
+              "x": 421,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Splinter of Xoph",
+              "x": 16,
+              "y": 135,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Splinter of Tul",
+              "x": 117,
+              "y": 135,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Splinter of Esh",
+              "x": 218,
+              "y": 135,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Splinter of Uul-Netol",
+              "x": 320,
+              "y": 135,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Splinter of Chayula",
+              "x": 421,
+              "y": 135,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Xoph's Breachstone",
+              "x": 16,
+              "y": 253,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Tul's Breachstone",
+              "x": 117,
+              "y": 253,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Esh's Breachstone",
+              "x": 218,
+              "y": 253,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Uul-Netol's Breachstone",
+              "x": 320,
+              "y": 253,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Chayula's Breachstone",
+              "x": 421,
+              "y": 253,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Xoph's Charged Breachstone",
+              "x": 16,
+              "y": 371,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Tul's Charged Breachstone",
+              "x": 117,
+              "y": 371,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Esh's Charged Breachstone",
+              "x": 218,
+              "y": 371,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Uul-Netol's Charged Breachstone",
+              "x": 320,
+              "y": 371,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Chayula's Charged Breachstone",
+              "x": 421,
+              "y": 371,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Xoph's Enriched Breachstone",
+              "x": 16,
+              "y": 489,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Tul's Enriched Breachstone",
+              "x": 117,
+              "y": 489,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Esh's Enriched Breachstone",
+              "x": 218,
+              "y": 489,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Uul-Netol's Enriched Breachstone",
+              "x": 320,
+              "y": 489,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Chayula's Enriched Breachstone",
+              "x": 421,
+              "y": 489,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Xoph's Pure Breachstone",
+              "x": 16,
+              "y": 606,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Tul's Pure Breachstone",
+              "x": 117,
+              "y": 606,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Esh's Pure Breachstone",
+              "x": 218,
+              "y": 606,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Uul-Netol's Pure Breachstone",
+              "x": 320,
+              "y": 606,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Chayula's Pure Breachstone",
+              "x": 421,
+              "y": 606,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Xoph's Flawless Breachstone",
+              "x": 16,
+              "y": 723,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Tul's Flawless Breachstone",
+              "x": 117,
+              "y": 723,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Esh's Flawless Breachstone",
+              "x": 218,
+              "y": 723,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Uul-Netol's Flawless Breachstone",
+              "x": 320,
+              "y": 723,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Chayula's Flawless Breachstone",
+              "x": 421,
+              "y": 723,
+              "w": 74,
+              "h": 74
+            }
+          ]
+        },
+        {
+          "id": "scarabs",
+          "title": "Scarabs",
+          "layout": "canvas",
+          "canvasW": 872,
+          "canvasH": 856,
+          "slots": [
+            {
+              "name": "Cartography Scarab of Escalation",
+              "x": 16,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Cartography Scarab of Risk",
+              "x": 76,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Cartography Scarab of the Multitude",
+              "x": 136,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Cartography Scarab of Corruption",
+              "x": 196,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Influencing Scarab of the Shaper",
+              "x": 376,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Influencing Scarab of the Elder",
+              "x": 436,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Influencing Scarab of Hordes",
+              "x": 496,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Influencing Scarab of Interference",
+              "x": 556,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Titanic Scarab",
+              "x": 682,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Titanic Scarab of Treasures",
+              "x": 742,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Titanic Scarab of Legend",
+              "x": 802,
+              "y": 16,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Divination Scarab of The Cloister",
+              "x": 16,
+              "y": 86,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Divination Scarab of Plenty",
+              "x": 76,
+              "y": 86,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Divination Scarab of Pilfering",
+              "x": 136,
+              "y": 86,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Trarthan Scarab",
+              "x": 376,
+              "y": 86,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Trarthan Scarab of Infamy",
+              "x": 436,
+              "y": 86,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Trarthan Scarab of Renown",
+              "x": 496,
+              "y": 86,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Trarthan Scarab of Surprising Alliances",
+              "x": 556,
+              "y": 86,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Bestiary Scarab",
+              "x": 16,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Bestiary Scarab of the Herd",
+              "x": 76,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Bestiary Scarab of Duplicating",
+              "x": 136,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Abyss Scarab",
+              "x": 376,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Abyss Scarab of Multitudes",
+              "x": 436,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Abyss Scarab of Crystals",
+              "x": 496,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Abyss Scarab of Descending",
+              "x": 556,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Abyss Scarab of the Consort",
+              "x": 616,
+              "y": 156,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of Monstrous Lineage",
+              "x": 732,
+              "y": 191,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Horned Scarab of Bloodlines",
+              "x": 802,
+              "y": 221,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Betrayal Scarab",
+              "x": 16,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Betrayal Scarab of the Allflame",
+              "x": 76,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Betrayal Scarab of Reinforcements",
+              "x": 136,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Betrayal Scarab of Unbreaking",
+              "x": 196,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Blight Scarab",
+              "x": 376,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Blight Scarab of the Blightheart",
+              "x": 436,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Blight Scarab of Blooming",
+              "x": 496,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Blight Scarab of Invigoration",
+              "x": 556,
+              "y": 226,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of Adversaries",
+              "x": 732,
+              "y": 251,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Horned Scarab of Nemeses",
+              "x": 802,
+              "y": 281,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Incursion Scarab",
+              "x": 16,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Incursion Scarab of Invasion",
+              "x": 76,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Incursion Scarab of Champions",
+              "x": 136,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Incursion Scarab of Timelines",
+              "x": 196,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Breach Scarab of the Hive",
+              "x": 376,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Breach Scarab of Instability",
+              "x": 436,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Breach Scarab of the Marshal",
+              "x": 496,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Breach Scarab of the Incensed Swarm",
+              "x": 556,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Breach Scarab of Resonant Cascade",
+              "x": 616,
+              "y": 296,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of Divinity",
+              "x": 732,
+              "y": 311,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Horned Scarab of Preservation",
+              "x": 802,
+              "y": 341,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Sulphite Scarab",
+              "x": 16,
+              "y": 366,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Sulphite Scarab of Fumes",
+              "x": 76,
+              "y": 366,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Delirium Scarab",
+              "x": 376,
+              "y": 366,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Delirium Scarab of Mania",
+              "x": 436,
+              "y": 366,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Delirium Scarab of Paranoia",
+              "x": 496,
+              "y": 366,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Delirium Scarab of Neuroses",
+              "x": 556,
+              "y": 366,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Delirium Scarab of Delusions",
+              "x": 616,
+              "y": 366,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of the Dextral",
+              "x": 732,
+              "y": 371,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Horned Scarab of Awakening",
+              "x": 802,
+              "y": 401,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of the Sinistral",
+              "x": 732,
+              "y": 431,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ambush Scarab",
+              "x": 16,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ambush Scarab of Hidden Compartments",
+              "x": 76,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ambush Scarab of Potency",
+              "x": 136,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ambush Scarab of Containment",
+              "x": 196,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ambush Scarab of Discernment",
+              "x": 256,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Expedition Scarab",
+              "x": 376,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Expedition Scarab of Runefinding",
+              "x": 436,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Expedition Scarab of Verisium Powder",
+              "x": 496,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Expedition Scarab of Infusion",
+              "x": 556,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Expedition Scarab of Archaeology",
+              "x": 616,
+              "y": 436,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Horned Scarab of Tradition",
+              "x": 802,
+              "y": 461,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of Wisps",
+              "x": 732,
+              "y": 491,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Anarchy Scarab",
+              "x": 16,
+              "y": 506,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Anarchy Scarab of Gigantification",
+              "x": 76,
+              "y": 506,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Anarchy Scarab of Partnership",
+              "x": 136,
+              "y": 506,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Anarchy Scarab of the Exceptional",
+              "x": 196,
+              "y": 506,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Harvest Scarab",
+              "x": 376,
+              "y": 506,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Harvest Scarab of Doubling",
+              "x": 436,
+              "y": 506,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Harvest Scarab of Cornucopia",
+              "x": 496,
+              "y": 506,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Horned Scarab of Glittering",
+              "x": 802,
+              "y": 521,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of Radiant Storms",
+              "x": 732,
+              "y": 551,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Beyond Scarab",
+              "x": 16,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Beyond Scarab of Corruption",
+              "x": 76,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Beyond Scarab of Resurgence",
+              "x": 136,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Beyond Scarab of the Invasion",
+              "x": 196,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Kalguuran Scarab",
+              "x": 376,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Kalguuran Scarab of Guarded Riches",
+              "x": 436,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Kalguuran Scarab of Refinement",
+              "x": 496,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Kalguuran Scarab of Enriching",
+              "x": 556,
+              "y": 576,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Horned Scarab of Pandemonium",
+              "x": 802,
+              "y": 581,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Scarab of Stability",
+              "x": 732,
+              "y": 611,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Domination Scarab",
+              "x": 16,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Domination Scarab of Apparitions",
+              "x": 76,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Domination Scarab of Evolution",
+              "x": 136,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Domination Scarab of Terrors",
+              "x": 196,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Legion Scarab",
+              "x": 376,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Legion Scarab of Officers",
+              "x": 436,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Legion Scarab of Treasures",
+              "x": 496,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Legion Scarab of Eternal Conflict",
+              "x": 556,
+              "y": 646,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Essence Scarab",
+              "x": 16,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Essence Scarab of Ascent",
+              "x": 76,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Essence Scarab of Stability",
+              "x": 136,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Essence Scarab of Calcification",
+              "x": 196,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Essence Scarab of Adaptation",
+              "x": 256,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ritual Scarab of Selectiveness",
+              "x": 376,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ritual Scarab of Wisps",
+              "x": 436,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ritual Scarab of Abundance",
+              "x": 496,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ritual Scarab of Corpses",
+              "x": 556,
+              "y": 716,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Torment Scarab",
+              "x": 16,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Torment Scarab of Peculiarity",
+              "x": 76,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Torment Scarab of Possession",
+              "x": 136,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ultimatum Scarab",
+              "x": 376,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ultimatum Scarab of Bribing",
+              "x": 436,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ultimatum Scarab of Dueling",
+              "x": 496,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ultimatum Scarab of Catalysing",
+              "x": 556,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            },
+            {
+              "name": "Ultimatum Scarab of Inscription",
+              "x": 616,
+              "y": 786,
+              "w": 54,
+              "h": 54
+            }
+          ]
+        },
+        {
+          "id": "eldritch",
+          "title": "Boss & Eldritch",
+          "layout": "canvas",
+          "canvasW": 795,
+          "canvasH": 473,
+          "slots": [
+            {
+              "name": "An Audience With The King",
+              "x": 16,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Syndicate Medallion",
+              "x": 306,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Hivebrain Gland",
+              "x": 594,
+              "y": 16,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "The Black Barya",
+              "x": 16,
+              "y": 113,
+              "w": 70,
+              "h": 70
+            },
+            {
+              "name": "Echo of Trauma",
+              "x": 189,
+              "y": 113,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Echo of Loneliness",
+              "x": 304,
+              "y": 113,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Echo of Reverence",
+              "x": 420,
+              "y": 113,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Lonely Fragment",
+              "x": 531,
+              "y": 391,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Traumatic Fragment",
+              "x": 622,
+              "y": 391,
+              "w": 66,
+              "h": 66
+            },
+            {
+              "name": "Reverent Fragment",
+              "x": 713,
+              "y": 391,
+              "w": 66,
+              "h": 66
+            }
+          ]
+        },
+        {
+          "id": "allflame",
+          "title": "Allflame",
+          "layout": "canvas",
+          "canvasW": 410,
+          "canvasH": 227,
+          "slots": [
+            {
+              "name": "Allflame Ember of Resplendence",
+              "x": 16,
+              "y": 16,
+              "w": 75,
+              "h": 75
+            },
+            {
+              "name": "Allflame Ember of Kulemak",
+              "x": 117,
+              "y": 16,
+              "w": 75,
+              "h": 75
+            },
+            {
+              "name": "Allflame Ember of the Ethereal",
+              "x": 218,
+              "y": 16,
+              "w": 75,
+              "h": 75
+            },
+            {
+              "name": "Allflame Ember of Propagation",
+              "x": 319,
+              "y": 16,
+              "w": 75,
+              "h": 75
+            },
+            {
+              "name": "Allflame Ember of the Gilded",
+              "x": 16,
+              "y": 136,
+              "w": 75,
+              "h": 75
+            },
+            {
+              "name": "Allflame Ember of Flesh",
+              "x": 117,
+              "y": 136,
+              "w": 75,
+              "h": 75
+            },
+            {
+              "name": "Allflame Ember of the Wildwood",
+              "x": 218,
+              "y": 136,
+              "w": 75,
+              "h": 75
+            },
+            {
+              "name": "Allflame Ember of Toads",
+              "x": 319,
+              "y": 136,
+              "w": 75,
+              "h": 75
+            }
+          ]
+        },
+        {
+          "id": "threads",
+          "title": "Threads",
+          "layout": "canvas",
+          "canvasW": 510,
+          "canvasH": 226,
+          "slots": [
+            {
+              "name": "Ultimatum Thread",
+              "x": 16,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Ritual Thread",
+              "x": 117,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Legion Thread",
+              "x": 218,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Incursion Thread",
+              "x": 319,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Expedition Thread",
+              "x": 420,
+              "y": 16,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Breach Thread",
+              "x": 16,
+              "y": 136,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Blight Thread",
+              "x": 117,
+              "y": 136,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Betrayal Thread",
+              "x": 218,
+              "y": 136,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Bestiary Thread",
+              "x": 319,
+              "y": 136,
+              "w": 74,
+              "h": 74
+            },
+            {
+              "name": "Abyss Thread",
+              "x": 420,
+              "y": 136,
+              "w": 74,
+              "h": 74
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "delve",
+      "label": "Delve",
+      "shortLabel": "Delve",
+      "accent": "#f59e0b",
+      "layout": "canvas",
+      "canvasW": 890,
+      "canvasH": 806,
+      "slots": [
+        {
+          "name": "Jagged Fossil",
+          "x": 114,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Dense Fossil",
+          "x": 212,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Frigid Fossil",
+          "x": 311,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Aberrant Fossil",
+          "x": 409,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Scorched Fossil",
+          "x": 507,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Metallic Fossil",
+          "x": 606,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Pristine Fossil",
+          "x": 704,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Bound Fossil",
+          "x": 16,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Corroded Fossil",
+          "x": 115,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Opulent Fossil",
+          "x": 213,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Prismatic Fossil",
+          "x": 311,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Deft Fossil",
+          "x": 409,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Aetheric Fossil",
+          "x": 507,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Lucent Fossil",
+          "x": 606,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Serrated Fossil",
+          "x": 704,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Shuddering Fossil",
+          "x": 802,
+          "y": 114,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Tangled Fossil",
+          "x": 64,
+          "y": 212,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Bloodstained Fossil",
+          "x": 162,
+          "y": 212,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Gilded Fossil",
+          "x": 310,
+          "y": 212,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Fundamental Fossil",
+          "x": 409,
+          "y": 212,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Sanctified Fossil",
+          "x": 507,
+          "y": 212,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Hollow Fossil",
+          "x": 655,
+          "y": 212,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Fractured Fossil",
+          "x": 753,
+          "y": 212,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Glyphic Fossil",
+          "x": 114,
+          "y": 310,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Faceted Fossil",
+          "x": 704,
+          "y": 310,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Potent Chaotic Resonator",
+          "x": 300,
+          "y": 662,
+          "w": 64,
+          "h": 128
+        },
+        {
+          "name": "Powerful Chaotic Resonator",
+          "x": 399,
+          "y": 662,
+          "w": 128,
+          "h": 128
+        },
+        {
+          "name": "Prime Chaotic Resonator",
+          "x": 555,
+          "y": 662,
+          "w": 128,
+          "h": 128
+        },
+        {
+          "name": "Primitive Chaotic Resonator",
+          "x": 200,
+          "y": 687,
+          "w": 72,
+          "h": 72
+        }
+      ],
+      "sections": []
+    },
+    {
+      "id": "blight",
+      "label": "Blight",
+      "shortLabel": "Blight",
+      "accent": "#eab308",
+      "layout": "canvas",
+      "canvasW": 869,
+      "canvasH": 177,
+      "slots": [
+        {
+          "name": "Clear Oil",
+          "x": 16,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Sepia Oil",
+          "x": 106,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Amber Oil",
+          "x": 200,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Verdant Oil",
+          "x": 293,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Teal Oil",
+          "x": 385,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Azure Oil",
+          "x": 477,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Indigo Oil",
+          "x": 571,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Tainted Oil",
+          "x": 698,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Oil Extractor",
+          "x": 793,
+          "y": 16,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Violet Oil",
+          "x": 63,
+          "y": 97,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Crimson Oil",
+          "x": 154,
+          "y": 97,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Black Oil",
+          "x": 246,
+          "y": 97,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Opalescent Oil",
+          "x": 339,
+          "y": 97,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Silver Oil",
+          "x": 432,
+          "y": 97,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Golden Oil",
+          "x": 525,
+          "y": 97,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Reflective Oil",
+          "x": 698,
+          "y": 101,
+          "w": 60,
+          "h": 60
+        },
+        {
+          "name": "Prismatic Oil",
+          "x": 793,
+          "y": 101,
+          "w": 60,
+          "h": 60
+        }
+      ],
+      "sections": []
+    },
+    {
+      "id": "ultimatum",
+      "label": "Ultimatum",
+      "shortLabel": "Ultimatum",
+      "accent": "#e05a6d",
+      "layout": "canvas",
+      "canvasW": 753,
+      "canvasH": 313,
+      "slots": [
+        {
+          "name": "Sinistral Catalyst",
+          "x": 243,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Tainted Catalyst",
+          "x": 342,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Dextral Catalyst",
+          "x": 441,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Turbulent Catalyst",
+          "x": 194,
+          "y": 117,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Imbued Catalyst",
+          "x": 292,
+          "y": 117,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Abrasive Catalyst",
+          "x": 390,
+          "y": 117,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Accelerating Catalyst",
+          "x": 488,
+          "y": 117,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Unstable Catalyst",
+          "x": 16,
+          "y": 225,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Tempering Catalyst",
+          "x": 112,
+          "y": 225,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Fertile Catalyst",
+          "x": 211,
+          "y": 225,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Prismatic Catalyst",
+          "x": 472,
+          "y": 225,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Intrinsic Catalyst",
+          "x": 568,
+          "y": 225,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Noxious Catalyst",
+          "x": 665,
+          "y": 225,
+          "w": 72,
+          "h": 72
+        }
+      ],
+      "sections": []
+    },
+    {
+      "id": "delirium",
+      "label": "Delirium",
+      "shortLabel": "Delirium",
+      "accent": "#94a3b8",
+      "layout": "canvas",
+      "canvasW": 851,
+      "canvasH": 385,
+      "slots": [
+        {
+          "name": "Simulacrum Splinter",
+          "x": 263,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Simulacrum",
+          "x": 518,
+          "y": 16,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Singular Delirium Orb",
+          "x": 16,
+          "y": 92,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Cartographer's Delirium Orb",
+          "x": 118,
+          "y": 92,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Armoursmith's Delirium Orb",
+          "x": 763,
+          "y": 92,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Thaumaturge's Delirium Orb",
+          "x": 16,
+          "y": 195,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Jeweller's Delirium Orb",
+          "x": 118,
+          "y": 195,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Whispering Delirium Orb",
+          "x": 662,
+          "y": 195,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Threaded Delirium Orb",
+          "x": 763,
+          "y": 195,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Blacksmith's Delirium Orb",
+          "x": 16,
+          "y": 297,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Fine Delirium Orb",
+          "x": 118,
+          "y": 297,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Diviner's Delirium Orb",
+          "x": 662,
+          "y": 297,
+          "w": 72,
+          "h": 72
+        },
+        {
+          "name": "Blighted Delirium Orb",
+          "x": 763,
+          "y": 297,
+          "w": 72,
+          "h": 72
+        }
+      ],
+      "sections": []
+    }
+  ]
+}

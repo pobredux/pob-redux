@@ -1,9 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { confirm } from "@tauri-apps/plugin-dialog";
-  import { Icon, ItemFrame, MoreMenu, m, pluginHost, type MenuItem, type TooltipLine } from "$lib/plugin-api";
-  import rawSchema from "./stashSchema.json";
-  import rawTooltips from "./stashTooltips.json";
+  import { Icon, ItemFrame, MoreMenu, currentGame, m, pluginHost, type MenuItem, type TooltipLine } from "$lib/plugin-api";
+  import rawSchemaPoe1 from "./stashSchemaPoe1.json";
+  import rawSchemaPoe2 from "./stashSchema.json";
+  import rawTooltipsPoe1 from "./stashTooltipsPoe1.json";
+  import rawTooltipsPoe2 from "./stashTooltips.json";
   import StashSlot from "./StashSlot.svelte";
 
   interface CanvasSlot {
@@ -49,8 +51,14 @@
   }
 
   const host = pluginHost("stash");
-  const tabs = (rawSchema as { tabs: SchemaTab[] }).tabs;
-  const tooltips = rawTooltips as Record<string, TooltipItem>;
+  const poe1Tabs = (rawSchemaPoe1 as { tabs: SchemaTab[] }).tabs;
+  const poe2Tabs = (rawSchemaPoe2 as { tabs: SchemaTab[] }).tabs;
+  const poe1Tooltips = rawTooltipsPoe1 as Record<string, TooltipItem>;
+  const poe2Tooltips = rawTooltipsPoe2 as Record<string, TooltipItem>;
+
+  const activeGame = $derived(currentGame.id);
+  const tabs = $derived(activeGame === "poe1" ? poe1Tabs : poe2Tabs);
+  const tooltips = $derived(activeGame === "poe1" ? poe1Tooltips : poe2Tooltips);
 
   let inv = $state<StashInventory>({
     updated_epoch: 0,
@@ -163,16 +171,29 @@
     tipPos = { left, top: Math.max(pad, top) };
   });
 
-  onMount(() => {
+  $effect(() => {
+    const _game = activeGame;
+    hovered = null;
+    profileMode = "none";
+    confirmReset = false;
+    if (!tabs.some((t) => t.id === activeTabId)) {
+      activeTabId = tabs[0]?.id ?? "currency";
+    }
+    let alive = true;
     void host
       .invoke<StashInventory>("load")
       .then((loaded) => {
-        inv = loaded;
+        if (alive) inv = loaded;
       })
       .catch((e) => {
-        notice = String(e);
+        if (alive) notice = String(e);
       });
+    return () => {
+      alive = false;
+    };
+  });
 
+  onMount(() => {
     const unlisten = host.listen<StashInventory>("updated", (next) => {
       if (pendingWrites === 0) inv = next;
     });
@@ -412,6 +433,7 @@
         {#each activeTab.slots ?? [] as slot, idx (`${slot.name}-${idx}`)}
           {@const matched = searchActive && fuzzyMatch(search, slot.name, tooltips[slot.name]?.description ?? "")}
           <StashSlot
+            game={activeGame}
             name={slot.name}
             qty={inv.items[slot.name] ?? 0}
             highlighted={matched}
@@ -455,6 +477,7 @@
         {#each activeSec.slots as slot, idx (`${slot.name}-${idx}`)}
           {@const matched = searchActive && fuzzyMatch(search, slot.name, tooltips[slot.name]?.description ?? "")}
           <StashSlot
+            game={activeGame}
             name={slot.name}
             qty={inv.items[slot.name] ?? 0}
             highlighted={matched}
@@ -487,7 +510,7 @@
     <ItemFrame
       header="NORMAL"
       lines={buildTooltipLines(hovered.name, qty, tipItem)}
-      itemArt={{ game: "poe2", name: null, baseName: hovered.name, rarity: "NORMAL" }}
+      itemArt={{ game: activeGame, name: null, baseName: hovered.name, rarity: "NORMAL" }}
     />
   </div>
 {/if}

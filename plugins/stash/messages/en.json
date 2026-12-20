@@ -1,7 +1,7 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
   "stash_name": "Currency tracker",
-  "stash_description": "Track your PoE2 currencies, essences, socketables, catalysts, emotions, omens and bones across league profiles.",
+  "stash_description": "Track your PoE1 and PoE2 currencies, essences, fragments, socketables and league materials across league profiles.",
   "stash_view": "Currency",
   "stash_profile_select": "Active league / stash profile",
   "stash_profile_actions": "Profile actions",
@@ -16,7 +16,7 @@
   "stash_save": "Save",
   "stash_tracked": "{count} tracked",
   "stash_search_placeholder": "Search all stash tabs...",
-  "stash_legend_hover": "Hover any slot for PoE 2 tooltip",
+  "stash_legend_hover": "Hover any slot for item tooltip",
   "stash_stack_size": "Stack Size",
   "stash_qty_title": "Click to type exact quantity"
 }

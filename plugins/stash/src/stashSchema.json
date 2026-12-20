@@ -271,15 +271,6 @@
           "h": 78
         }
       ],
-      "wells": [
-        {
-          "x": 395,
-          "y": 330,
-          "w": 120,
-          "h": 240,
-          "label": "Craft"
-        }
-      ],
       "sections": []
     },
     {
@@ -866,15 +857,6 @@
           "h": 70
         }
       ],
-      "wells": [
-        {
-          "x": 371,
-          "y": 76,
-          "w": 140,
-          "h": 280,
-          "label": "Craft"
-        }
-      ],
       "sections": []
     },
     {
@@ -890,7 +872,6 @@
           "layout": "canvas",
           "canvasW": 910,
           "canvasH": 830,
-          "wells": [],
           "slots": [
             {
               "name": "Lesser Desert Rune",
@@ -1369,7 +1350,6 @@
           "layout": "canvas",
           "canvasW": 910,
           "canvasH": 830,
-          "wells": [],
           "slots": [
             {
               "name": "Warding Rune of Reinforcement",
@@ -1806,7 +1786,6 @@
           "layout": "canvas",
           "canvasW": 810,
           "canvasH": 800,
-          "wells": [],
           "slots": [
             {
               "name": "Soul Core of Topotante",
@@ -2152,7 +2131,6 @@
           "layout": "canvas",
           "canvasW": 810,
           "canvasH": 740,
-          "wells": [],
           "slots": [
             {
               "name": "Snake Idol",
@@ -2379,7 +2357,6 @@
           "layout": "canvas",
           "canvasW": 410,
           "canvasH": 790,
-          "wells": [],
           "slots": [
             {
               "name": "Amanamu's Gaze",
@@ -2526,13 +2503,6 @@
           "y": 16,
           "w": 78,
           "h": 78
-        },
-        {
-          "name": "Breachlord Sac",
-          "x": 277,
-          "y": 116,
-          "w": 156,
-          "h": 156
         },
         {
           "name": "Flesh Catalyst",
@@ -2717,7 +2687,6 @@
           "h": 78
         }
       ],
-      "wells": [],
       "sections": []
     },
     {
@@ -2732,13 +2701,6 @@
         {
           "name": "Simulacrum Splinter",
           "x": 288,
-          "y": 16,
-          "w": 78,
-          "h": 78
-        },
-        {
-          "name": "Simulacrum",
-          "x": 408,
           "y": 16,
           "w": 78,
           "h": 78
@@ -2933,7 +2895,6 @@
           "h": 78
         }
       ],
-      "wells": [],
       "sections": []
     },
     {
@@ -2957,13 +2918,6 @@
           "x": 267,
           "y": 16,
           "w": 156,
-          "h": 78
-        },
-        {
-          "name": "Call of the Shadows",
-          "x": 455,
-          "y": 16,
-          "w": 78,
           "h": 78
         },
         {
@@ -3177,7 +3131,6 @@
           "h": 78
         }
       ],
-      "wells": [],
       "sections": []
     },
     {
@@ -3337,7 +3290,6 @@
           "h": 78
         }
       ],
-      "wells": [],
       "sections": []
     }
   ]

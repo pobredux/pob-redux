@@ -1,0 +1,2502 @@
+{
+  "Aberrant Fossil": {
+    "stack_size": 20,
+    "description": "More Chaos modifiers\r\nNo Lightning modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Abrasive Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Attack modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Abyss Scarab": {
+    "stack_size": 20,
+    "description": "Area contains an additional Abyss",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Abyss Scarab of Crystals": {
+    "stack_size": 20,
+    "description": "Non-final Abyss Pits in Area create an Abyssal Crystal on closing",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Abyss Scarab of Descending": {
+    "stack_size": 20,
+    "description": "Area contains an Abyssal Depths",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Abyss Scarab of Multitudes": {
+    "stack_size": 20,
+    "description": "Abyss Chasms in Area spawn 100% increased Monsters per fed Soul",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Abyss Scarab of the Consort": {
+    "stack_size": 20,
+    "description": "An Abyss Pit in Area will spawn an Abyssal Consort",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Abyss Thread": {
+    "stack_size": 100,
+    "description": "Threads Abysses into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Accelerating Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Speed modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Aetheric Fossil": {
+    "stack_size": 20,
+    "description": "More Caster modifiers\r\nFewer Attack modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Afarud Enshrouding Crystal": {
+    "stack_size": 10,
+    "description": "Enshrouds Unique Quivers",
+    "directions": "Right click this item and then left click a Unique item."
+  },
+  "Al-Hezmin's Crest": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Alchemy Shard": {
+    "stack_size": 20,
+    "directions": "A stack of 20 shards becomes an Orb of Alchemy."
+  },
+  "Allflame Ember of Flesh": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 18 Monster Packs in Area with a single meaty Monster",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of Kulemak": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 7 Monster Packs in Area with Syndicate Members\nPack Monsters revive after Final Map Boss has been slain",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of Propagation": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 11 Monster Packs in Area with Fungal Shamans\nPack Monsters that die when Rare spread Modifiers to\nother Rare Monsters in Area",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of Resplendence": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 15 Monster Packs in Area with\nPacks that do not drop items\nPack Monsters grant increased Item Rarity when slain, up to\n400%, decaying over time",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of the Cloister": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 30 Monster Packs in Area with Doedre's Devoted",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of the Divine": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 5 Monster Packs in Area with Packs led by\na Pantheon-Touched Rare Monster",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of the Ethereal": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 11 Monster Packs in Area with Packs that\ncannot drop Equipment, Flasks or Tinctures",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of the Gilded": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 12 Monster Packs in Area with Packs that\nconvert dropped Equipment to Gold",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of the Multitude": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 30 Monster Packs in Area with Difficult and Rewarding Packs which drop 300% increased Maps",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of the Wildwood": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 11 Monster Packs in Area with Wildwood Fiends\nPack Leaders Empower Map Bosses with Wildwood Wisps when slain",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Allflame Ember of Toads": {
+    "stack_size": 20,
+    "description": "Enchants a Map to substitute 17 Monster Packs in Area with harmless Toads",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Alteration Shard": {
+    "stack_size": 20,
+    "directions": "A stack of 20 shards becomes an Orb of Alteration."
+  },
+  "Amber Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Ambush Scarab": {
+    "stack_size": 20,
+    "description": "Area contains 4 additional Strongboxes",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ambush Scarab of Containment": {
+    "stack_size": 20,
+    "description": "Area contains many additional Strongboxes\nArea's inhabitants are lying in ambush",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ambush Scarab of Discernment": {
+    "stack_size": 20,
+    "description": "Strongboxes in Area are more likely to be rarer varieties",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ambush Scarab of Hidden Compartments": {
+    "stack_size": 20,
+    "description": "15% Chance for Strongboxes in Area to be openable again",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ambush Scarab of Potency": {
+    "stack_size": 20,
+    "description": "75% Increased effect of Explicit Modifiers on Strongboxes in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "An Audience With The King": {
+    "stack_size": 1,
+    "directions": "Open a portal to the Crux of Nothingness by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Anarchy Scarab": {
+    "stack_size": 20,
+    "description": "Area contains 5 additional Rogue Exiles",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Anarchy Scarab of Gigantification": {
+    "stack_size": 20,
+    "description": "Wild Rogue Exiles in Area have a 30% chance to be replaced with a Rogue Giant",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Anarchy Scarab of Partnership": {
+    "stack_size": 20,
+    "description": "Wild Rogue Exiles in Area have a 50% chance to appear in pairs",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Anarchy Scarab of the Exceptional": {
+    "stack_size": 20,
+    "description": "Area contains an additional Exceptional Rogue Exile",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ancient Orb": {
+    "stack_size": 20,
+    "description": "Reforges a unique equipment as another of the same item class",
+    "directions": "Right click this item then left click a unique item to apply it."
+  },
+  "Armourer's Scrap": {
+    "stack_size": 40,
+    "description": "Improves the quality of an armour",
+    "directions": "Right click this item then left click an armour to apply it. Has greater effect on lower item level, non-unique armours. The maximum quality is 20%."
+  },
+  "Armoursmith's Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Armour",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Awakener's Orb": {
+    "stack_size": 10,
+    "description": "Destroys an item, applying its influence to another of the same item class\r\nThe second item is reforged as a rare item with both influence types and new modifiers",
+    "directions": "Right click this item, then left click the item you wish to take the influence from, then left click an item of the same item class you wish to apply it to."
+  },
+  "Awakening Fragment": {
+    "stack_size": 1,
+    "description": "The Eye of the Storm is level 85\r\nSirus' full power is unleashed in The Eye of the Storm",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Eye of the Storm. Can only be used once."
+  },
+  "Azure Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Baran's Crest": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Bestiary Scarab": {
+    "stack_size": 20,
+    "description": "Area contains Einhar",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Bestiary Scarab of Duplicating": {
+    "stack_size": 20,
+    "description": "Create a copy of Beasts captured in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Bestiary Scarab of the Herd": {
+    "stack_size": 20,
+    "description": "Area contains 5 additional Red Beasts if it contains Einhar",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Bestiary Thread": {
+    "stack_size": 100,
+    "description": "Threads capturable Beasts into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Betrayal Scarab": {
+    "stack_size": 20,
+    "description": "Area contains Jun",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Betrayal Scarab of Reinforcements": {
+    "stack_size": 20,
+    "description": "Immortal Syndicate Members in Area have 50% increased chance to be accompanied by reinforcements",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Betrayal Scarab of the Allflame": {
+    "stack_size": 20,
+    "description": "75% Increased number of Monster Packs Substituted by Allflame Embers in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Betrayal Scarab of Unbreaking": {
+    "stack_size": 20,
+    "description": "Interrogated Immortal Syndicate targets in Area have a 50% chance to\nnot lose Rank upon completing Interrogation",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Betrayal Thread": {
+    "stack_size": 100,
+    "description": "Threads the Immortal Syndicate into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Beyond Scarab": {
+    "stack_size": 20,
+    "description": "Slaying enemies close together in Area can attract monsters from Beyond this realm",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Beyond Scarab of Corruption": {
+    "stack_size": 20,
+    "description": "Items dropped by Beyond Demons in Area are Corrupted",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Beyond Scarab of Resurgence": {
+    "stack_size": 20,
+    "description": "Beyond Bosses Spawned in Area are accompanied by Beyond Bosses of other Factions\nBeyond Bosses in Area drop 20% increased Tainted Currency\nBeyond Portals in Area have 30% increased chance to spawn a Unique Boss",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Beyond Scarab of the Invasion": {
+    "stack_size": 20,
+    "description": "Rare and Unique Monsters slain in Area create 8 to 12 additional Beyond Portals",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Black Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Blacksmith's Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Weapons",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Blacksmith's Whetstone": {
+    "stack_size": 20,
+    "description": "Improves the quality of a weapon",
+    "directions": "Right click this item then left click a weapon to apply it. Has greater effect on lower item level, non-unique weapons. The maximum quality is 20%."
+  },
+  "Blazing Fragment": {
+    "stack_size": 1,
+    "description": "The Absence of Patience and Wisdom is level 85\r\nThe Searing Exarch's full power is unleashed in The Absence of Patience and Wisdom",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Absence of Patience and Wisdom. Can only be used once."
+  },
+  "Blessed Orb": {
+    "stack_size": 20,
+    "description": "Randomises the values of the implicit modifiers of an item",
+    "directions": "Right click this item then left click another item to apply it."
+  },
+  "Blessing of Chayula": {
+    "stack_size": 10,
+    "description": "Upgrades Chayula's Breachstone to a more powerful version",
+    "directions": "Right click this item then left click an applicable breachstone item to upgrade it."
+  },
+  "Blessing of Esh": {
+    "stack_size": 10,
+    "description": "Upgrades Esh's Breachstone to a more powerful version",
+    "directions": "Right click this item then left click an applicable breachstone item to upgrade it."
+  },
+  "Blessing of Tul": {
+    "stack_size": 10,
+    "description": "Upgrades Tul's Breachstone to a more powerful version",
+    "directions": "Right click this item then left click an applicable breachstone item to upgrade it."
+  },
+  "Blessing of Uul-Netol": {
+    "stack_size": 10,
+    "description": "Upgrades Uul-Netol's Breachstone to a more powerful version",
+    "directions": "Right click this item then left click an applicable breachstone item to upgrade it."
+  },
+  "Blessing of Xoph": {
+    "stack_size": 10,
+    "description": "Upgrades Xoph's Breachstone to a more powerful version",
+    "directions": "Right click this item then left click an applicable breachstone item to upgrade it."
+  },
+  "Blight Scarab": {
+    "stack_size": 20,
+    "description": "Area contains a Blight Encounter",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Blight Scarab of Blooming": {
+    "stack_size": 20,
+    "description": "Blight Encounters in Area have up to 3 additional Unique Bosses\nUnique enemies in Blight Encounters have 100% increased life\nTier 14+ Blighted Maps found in Area drop as Blight-Ravaged Maps instead",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Blight Scarab of Invigoration": {
+    "stack_size": 20,
+    "description": "Each Empowering Tower in Areas grants Blighted Monsters in\nrange increased Difficulty and Reward",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Blight Scarab of the Blightheart": {
+    "stack_size": 20,
+    "description": "Blight Encounters in Area have one Blighted Chest\nBlight Encounters in Area spawn additional waves of Enemies\nBlighted Chests in Area grow larger and more\nrewarding the more Blighted Enemies are slain",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Blight Thread": {
+    "stack_size": 100,
+    "description": "Threads a Blight Encounter into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Blighted Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Blight",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Bloodstained Fossil": {
+    "stack_size": 10,
+    "description": "Corrupted\r\nHas a Corrupted implicit modifier",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Bound Fossil": {
+    "stack_size": 20,
+    "description": "More Minion, Aura or Curse modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Breach Scarab of Instability": {
+    "stack_size": 20,
+    "description": "Area contains 2 additional Unstable Breaches",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Breach Scarab of Resonant Cascade": {
+    "stack_size": 20,
+    "description": "Unstable Breaches in Areas are 10% faster for each Unstable Breach already opened\nMonsters from Unstable Breaches in Areas have increased Difficulty and Reward for\neach Unstable Breach already opened",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Breach Scarab of the Hive": {
+    "stack_size": 20,
+    "description": "Area contains a Breach Hive",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Breach Scarab of the Incensed Swarm": {
+    "stack_size": 20,
+    "description": "Ailith's skills in Area instead enrage the Hive, increasing the Difficulty\nand Reward of subsequent waves",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Breach Scarab of the Marshal": {
+    "stack_size": 20,
+    "description": "Unstable Breaches in Area contain a Boss\r\nBreach Hives in Area lead to a Hive Fortress",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Breach Thread": {
+    "stack_size": 100,
+    "description": "Threads Breaches into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Cartographer's Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Map Items",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Cartography Scarab of Corruption": {
+    "stack_size": 20,
+    "description": "Non-Unique Maps found in Area are Corrupted with 8 Modifiers",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Cartography Scarab of Escalation": {
+    "stack_size": 20,
+    "description": "10% increased Maps found in Area for each Map Modifier affecting Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Cartography Scarab of Risk": {
+    "stack_size": 20,
+    "description": "Area has 2 additional random Modifiers",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Cartography Scarab of the Multitude": {
+    "stack_size": 20,
+    "description": "Area contains 8 to 12 additional packs of\nDifficult and Rewarding Monsters which drop 300% increased Maps",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Chaos Orb": {
+    "stack_size": 20,
+    "description": "Reforges a rare item with new random modifiers",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Chaotic Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing an Ultimatum Encounter",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Chayula's Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Chayula's Charged Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Chayula's Enriched Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Chayula's Flawless Breachstone": {
+    "stack_size": 1
+  },
+  "Chayula's Pure Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Chromatic Orb": {
+    "stack_size": 20,
+    "description": "Reforges the colour of sockets on an item",
+    "directions": "Right click this item then left click a socketed item to apply it. The item's quality increases the chances of non-white sockets."
+  },
+  "Clear Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Corroded Fossil": {
+    "stack_size": 20,
+    "description": "More Physical Ailment or Chaos Ailment modifiers\r\nNo Elemental modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Cosmic Fragment": {
+    "stack_size": 1,
+    "description": "The Shaper's Realm is level 85\r\nThe Shaper's full power is unleashed in The Shaper's Realm",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Shaper's Realm. Can only be used once."
+  },
+  "Crescent Splinter": {
+    "stack_size": 10,
+    "directions": "Combine 10 Crescent Splinters to create The Maven's Writ."
+  },
+  "Crimson Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Crusader's Exalted Orb": {
+    "stack_size": 20,
+    "description": "Adds Crusader influence and a new Crusader modifier to a rare item",
+    "directions": "Right click this item then left click a high-level rare item with no influence to apply it. Rare items can have up to six random modifiers."
+  },
+  "Crystallised Rancour": {
+    "stack_size": 10,
+    "directions": "Can be used at the Horticrafting bench in your hideout."
+  },
+  "Deafening Essence of Anger": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Anguish": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Contempt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Doubt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Dread": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Envy": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Fear": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Greed": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Hatred": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Loathing": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Misery": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Rage": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Scorn": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Sorrow": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Spite": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Suffering": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Torment": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Woe": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Wrath": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Deafening Essence of Zeal": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Decaying Fragment": {
+    "stack_size": 1,
+    "description": "The Shaper's Realm is level 85\r\nThe Shaper's and The Elder's full power are unleashed in The Shaper's Realm",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Shaper's Realm. Can only be used once."
+  },
+  "Dedication to the Goddess": {
+    "stack_size": 1,
+    "description": "The Divine Font will offer additional Corrupted Gem crafting options.",
+    "directions": "Travel to the Aspirants' Plaza and spend this item to open the Eternal Labyrinth of Potential."
+  },
+  "Deft Fossil": {
+    "stack_size": 20,
+    "description": "More Critical modifiers\r\nNo Attribute modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Delirium Scarab": {
+    "stack_size": 20,
+    "description": "Area contains a Mirror of Delirium",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Delirium Scarab of Delusions": {
+    "stack_size": 20,
+    "description": "Maps found in Area have layers of Delirium",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Delirium Scarab of Mania": {
+    "stack_size": 20,
+    "description": "Delirium Reward Meters fill 100% faster in Area\nDelirium in Area increases 50% faster with distance from the mirror",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Delirium Scarab of Neuroses": {
+    "stack_size": 20,
+    "description": "Delirium Encounters in Area contain all Unique Delirium Bosses\nDelirium Reward Types in Area gain +1 to count on defeating a Unique Delirium Boss\nCan only be used with Tier 11+ Maps",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Delirium Scarab of Paranoia": {
+    "stack_size": 20,
+    "description": "Delirium Encounters in Area generate 2 additional Reward types",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Dense Fossil": {
+    "stack_size": 20,
+    "description": "More Defence modifiers\r\nNo Life Modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Devouring Fragment": {
+    "stack_size": 1,
+    "description": "The Absence of Symmetry and Harmony is level 85\r\nThe Eater of Worlds' full power is unleashed in The Absence of Symmetry and Harmony",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Absence of Symmetry and Harmony. Can only be used once."
+  },
+  "Dextral Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Suffix modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Divination Scarab of Pilfering": {
+    "stack_size": 20,
+    "description": "Divination Cards which drop in Area are stolen by a Final Map Boss\nThat Final Map Boss becomes more Difficult and deals\nincreased Damage the more Divination Cards they have stolen\nThat Final Map Boss duplicates all stolen Divination Cards when defeated",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Divination Scarab of Plenty": {
+    "stack_size": 20,
+    "description": "Area contains 6 to 10 additional Packs of Divination Touched Magic Monsters that\nhave 1000% increased chance to drop Divination Cards",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Divination Scarab of The Cloister": {
+    "stack_size": 20,
+    "description": "Area contains 8 to 12 additional packs of Doedre's Devoted\nDoedre's Devoted have 1% additional chance to drop a Stacked Deck",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Divine Orb": {
+    "stack_size": 20,
+    "description": "Randomises the values of the random modifiers on an item",
+    "directions": "Right click this item then left click a magic, rare or unique item to apply it."
+  },
+  "Divine Vessel": {
+    "stack_size": 20,
+    "description": "Enchants a Map to be Deified",
+    "directions": "Right click this item then left click\na non-Unique Map item to use."
+  },
+  "Diviner's Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Divination Cards",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Domination Scarab": {
+    "stack_size": 20,
+    "description": "Area contains 3 additional Shrines",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Domination Scarab of Apparitions": {
+    "stack_size": 20,
+    "description": "Area contains 2 additional Apparition Shrines",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Domination Scarab of Evolution": {
+    "stack_size": 20,
+    "description": "Area contains an additional Evolving Shrine",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Domination Scarab of Terrors": {
+    "stack_size": 20,
+    "description": "Shrines in Area are guarded by an Atlas Boss\nModifiers to the Final Map Boss also apply to these Atlas Bosses",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Drox's Crest": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Echo of Loneliness": {
+    "stack_size": 1,
+    "directions": "Open portals to the Moment of Loneliness to face the Incarnation of Neglect by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Echo of Reverence": {
+    "stack_size": 1,
+    "directions": "Open portals to the Moment of Reverence to face the Incarnation of Dread by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Echo of Trauma": {
+    "stack_size": 1,
+    "directions": "Open portals to the Moment of Trauma to face the Incarnation of Fear by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Elder's Exalted Orb": {
+    "stack_size": 20,
+    "description": "Adds Elder influence and a new Elder modifier to a rare item",
+    "directions": "Right click this item then left click a high-level rare item with no influence to apply it. Rare items can have up to six random modifiers."
+  },
+  "Eldritch Chaos Orb": {
+    "stack_size": 20,
+    "description": "If The Searing Exarch is dominant, reroll prefix modifiers\r\nIf The Eater of Worlds is dominant, reroll suffix modifiers",
+    "directions": "Right click this item then left click a rare item with The Searing Exarch or The Eater of Worlds dominance to apply it."
+  },
+  "Eldritch Exalted Orb": {
+    "stack_size": 20,
+    "description": "If The Searing Exarch is dominant, add a prefix modifier\r\nIf The Eater of Worlds is dominant, add a suffix modifier",
+    "directions": "Right click this item then left click a rare item with The Searing Exarch or The Eater of Worlds dominance to apply it. Rare items can have up to six random modifiers."
+  },
+  "Eldritch Orb of Annulment": {
+    "stack_size": 20,
+    "description": "If The Searing Exarch is dominant, remove a prefix modifier\r\nIf The Eater of Worlds is dominant, remove a suffix modifier",
+    "directions": "Right click this item then left click on a magic or rare item with The Searing Exarch or The Eater of Worlds dominance to apply it."
+  },
+  "Enkindling Orb": {
+    "stack_size": 20,
+    "description": "Adds an enchantment to a utility flask that will improve it\r\nbut prevent it from gaining charges during its effect\r\nReplaces any existing enchantment",
+    "directions": "Right click this item then left click a flask to apply it."
+  },
+  "Esh's Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Esh's Charged Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Esh's Enriched Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Esh's Flawless Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Esh's Pure Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Essence of Delirium": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Essence of Desolation": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Essence of Horror": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Essence of Hysteria": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Essence of Insanity": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Essence of Trickery": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Essence Scarab": {
+    "stack_size": 20,
+    "description": "Area contains 3 additional Imprisoned Monsters",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Essence Scarab of Adaptation": {
+    "stack_size": 20,
+    "description": "Imprisoned Monsters released in Areas grant a random Essence Modifier to another Imprisoned Monster in the Area\nImprisoned Monsters in Areas have increased Difficulty and Reward for\neach Essence Modifier",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Essence Scarab of Ascent": {
+    "stack_size": 20,
+    "description": "Essences found in Area are a tier higher",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Essence Scarab of Calcification": {
+    "stack_size": 20,
+    "description": "Rare monsters that are natural inhabitants of the Area are imprisoned by Essences",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Essence Scarab of Stability": {
+    "stack_size": 20,
+    "description": "Corrupting an Essence in Area can only result in\nupgrading or transforming Essences",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Exalted Orb": {
+    "stack_size": 20,
+    "description": "Augments a rare item with a new random modifier",
+    "directions": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers."
+  },
+  "Expedition Scarab": {
+    "stack_size": 20,
+    "description": "Area contains an Expedition Encounter",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Expedition Scarab of Archaeology": {
+    "stack_size": 20,
+    "description": "Remnants in Expedition Encounters in Area have 2 additional Suffixes and Prefixes",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Expedition Scarab of Infusion": {
+    "stack_size": 20,
+    "description": "Logbooks found in Area always have 4 Implicits\nExpedition Monsters gain increased Difficulty and Reward for each Remnant detonated",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Expedition Scarab of Runefinding": {
+    "stack_size": 20,
+    "description": "Expedition Encounters in Area have 100% increased\nnumber of Runic Monster Markers",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Expedition Scarab of Verisium Powder": {
+    "stack_size": 20,
+    "description": "Expedition Encounters in Area have 50% increased number of Explosives\n80% increased Explosive Radius",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Expedition Thread": {
+    "stack_size": 100,
+    "description": "Threads an Expedition Encounter into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Faceted Fossil": {
+    "stack_size": 10,
+    "description": "More Gem modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Feral Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing capturable Beasts",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Fertile Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Life and Mana modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Fine Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Currency Items",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Foulborn Exalted Orb": {
+    "stack_size": 10,
+    "description": "Augments a rare item with a new random modifier with\nhigher level modifiers being more likely",
+    "directions": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers."
+  },
+  "Foulborn Orb of Augmentation": {
+    "stack_size": 10,
+    "description": "Augments a magic item with a new random modifier with\nhigher level modifiers being more likely",
+    "directions": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers."
+  },
+  "Foulborn Regal Orb": {
+    "stack_size": 10,
+    "description": "Upgrades a magic item to a rare item with higher level\nmodifiers being more likely",
+    "directions": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added."
+  },
+  "Fractured Fossil": {
+    "stack_size": 10,
+    "description": "Fracture a random modifier\r\nCannot be used on Influenced or Fractured items",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Fracturing Orb": {
+    "stack_size": 20,
+    "description": "Fracture a random modifier on a rare item with at least 4 modifiers, locking it in place",
+    "directions": "Right click this item then left click a rare item to apply it. Cannot be used on Influenced or Fractured items."
+  },
+  "Fracturing Shard": {
+    "stack_size": 20,
+    "directions": "A stack of 20 shards becomes a Fracturing Orb."
+  },
+  "Fragment of Constriction": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of Emptiness": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of Enslavement": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of Eradication": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of Knowledge": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of Purification": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of Shape": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of Terror": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Fragment of the Chimera": {
+    "stack_size": 1
+  },
+  "Fragment of the Hydra": {
+    "stack_size": 1
+  },
+  "Fragment of the Minotaur": {
+    "stack_size": 1
+  },
+  "Fragment of the Phoenix": {
+    "stack_size": 1
+  },
+  "Frigid Fossil": {
+    "stack_size": 20,
+    "description": "More Cold modifiers\r\nNo Fire modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Fundamental Fossil": {
+    "stack_size": 20,
+    "description": "More Attribute modifiers\r\nNo Critical modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Fungal Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing a Blight Encounter",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Gemcutter's Prism": {
+    "stack_size": 20,
+    "description": "Improves the quality of a gem",
+    "directions": "Right click this item then left click a gem to apply it. The maximum quality is 20%."
+  },
+  "Gift to the Goddess": {
+    "stack_size": 1,
+    "description": "The Divine Font can be used additional times.",
+    "directions": "Travel to the Aspirants' Plaza and spend this item to open the Eternal Labyrinth of Opportunity."
+  },
+  "Gilded Fossil": {
+    "stack_size": 10,
+    "description": "Item is overvalued by vendors",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Glassblower's Bauble": {
+    "stack_size": 20,
+    "description": "Improves the quality of a flask or tincture",
+    "directions": "Right click this item then left click a flask or tincture to apply it. Has greater effect on lower item level, non-unique flasks. The maximum quality is 20%."
+  },
+  "Glyphic Fossil": {
+    "stack_size": 10,
+    "description": "Has a Corrupt Essence modifier",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Golden Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Grasping Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing Breaches",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Harvest Scarab": {
+    "stack_size": 20,
+    "description": "Area contains the Sacred Grove",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Harvest Scarab of Cornucopia": {
+    "stack_size": 20,
+    "description": "If Area contains the Sacred Grove, it will contain up to 1 additional Tier 4 seed of each type, if possible",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Harvest Scarab of Doubling": {
+    "stack_size": 20,
+    "description": "Lifeforce dropped by Harvest Monsters in Area is duplicated\nHarvest Monsters in Area have 100% more Life",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Hinekora's Lock": {
+    "stack_size": 10,
+    "description": "Allows an item to foresee the result of the next Currency item used on it\nModifying the item in any way removes the ability to foresee",
+    "directions": "Right click this item then left click an item to apply it."
+  },
+  "Hivebrain Gland": {
+    "stack_size": 1,
+    "directions": "Open a portal to the Hive Colony by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Hollow Fossil": {
+    "stack_size": 10,
+    "description": "Has an Abyssal socket",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Horned Scarab of Awakening": {
+    "stack_size": 20,
+    "description": "Tier 16+ Areas contain the Bosses from a random Maven Invitation",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Horned Scarab of Bloodlines": {
+    "stack_size": 20,
+    "description": "Area has 150% increased Magic Monsters\nMagic Monsters in area have an additional Modifier",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Horned Scarab of Glittering": {
+    "stack_size": 20,
+    "description": "Players in Area gain increased Item Rarity for each Monster\nslain, up to 400%, decaying over time",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Horned Scarab of Nemeses": {
+    "stack_size": 20,
+    "description": "Rare Monsters in Area have 2 additional Modifiers",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Horned Scarab of Pandemonium": {
+    "stack_size": 20,
+    "description": "Monster packs in Area have a 15% chance to be replaced by a random Atlas Boss\nModifiers to the Final Map Boss also apply to these Atlas Bosses",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Horned Scarab of Preservation": {
+    "stack_size": 20,
+    "description": "Other Scarabs are not consumed on use",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Horned Scarab of Tradition": {
+    "stack_size": 20,
+    "description": "All Rare and Unique Monsters in Area have dropped items\ntransformed by a Reward Modifier",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Hunter's Exalted Orb": {
+    "stack_size": 20,
+    "description": "Adds Hunter influence and a new Hunter modifier to a rare item",
+    "directions": "Right click this item then left click a high-level rare item with no influence to apply it. Rare items can have up to six random modifiers."
+  },
+  "Imbued Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Caster modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Immortal Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing the Immortal Syndicate",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Imperial Enshrouding Crystal": {
+    "stack_size": 10,
+    "description": "Enshrouds Unique Boots",
+    "directions": "Right click this item and then left click a Unique item."
+  },
+  "Incursion Scarab": {
+    "stack_size": 20,
+    "description": "Area contains Alva",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Incursion Scarab of Champions": {
+    "stack_size": 20,
+    "description": "Incursions in Area have a 35% chance for all Monsters to be at least Magic\nIncursions in Area have 15% increased Pack Size",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Incursion Scarab of Invasion": {
+    "stack_size": 20,
+    "description": "Area contains 12 to 16 additional packs of Incursion Monsters",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Incursion Scarab of Timelines": {
+    "stack_size": 20,
+    "description": "Final Architect slain in Area will drop an Itemised Temple\n Itemised Temples dropped in Area are generated based on current Temple layout, but with randomised room tiers",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Incursion Thread": {
+    "stack_size": 100,
+    "description": "Threads Temporal Incursions into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Indigo Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Influencing Scarab of Hordes": {
+    "stack_size": 20,
+    "description": "Influenced Monster Packs in Area have 40% increased Pack Size",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Influencing Scarab of Interference": {
+    "stack_size": 20,
+    "description": "A Map Boss is accompanied by a random Shaper Guardian, Elder Guardian, Conqueror or Synthesis Boss\r\nCan only be used with Tier 14+ Maps",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Influencing Scarab of the Elder": {
+    "stack_size": 20,
+    "description": "Adds Elder Influence outcome to Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Influencing Scarab of the Shaper": {
+    "stack_size": 20,
+    "description": "Adds Shaper Influence outcome to Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Instilling Orb": {
+    "stack_size": 20,
+    "description": "Adds an enchantment to a utility flask that will cause\r\nit to be used when certain conditions are met\r\nReplaces any existing enchantment",
+    "directions": "Right click this item then left click a flask to apply it."
+  },
+  "Intrinsic Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Attribute modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Jagged Fossil": {
+    "stack_size": 20,
+    "description": "More Physical modifiers\r\nNo Chaos modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Jeweller's Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Trinkets",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Jeweller's Orb": {
+    "stack_size": 20,
+    "description": "Reforges the number of sockets on an item",
+    "directions": "Right click this item then left click a socketed item to apply it. The item's quality increases the chances of obtaining more sockets."
+  },
+  "Kalguuran Scarab": {
+    "stack_size": 20,
+    "description": "Area contains 2 additional Ore Deposits",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Kalguuran Scarab of Enriching": {
+    "stack_size": 20,
+    "description": "Monsters guarding Ore Deposits have increased Difficulty and\nReward and Ore Deposits contain 15% increased Ore\nfor each Ore Deposit completed in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Kalguuran Scarab of Guarded Riches": {
+    "stack_size": 20,
+    "description": "Monsters guarding Ore Deposits in Area are at least Magic",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Kalguuran Scarab of Refinement": {
+    "stack_size": 20,
+    "description": "Ore Deposits in Area grant Smelted Bars instead of Marking Ore",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Karui Enshrouding Crystal": {
+    "stack_size": 10,
+    "description": "Enshrouds Unique Gloves",
+    "directions": "Right click this item and then left click a Unique item."
+  },
+  "Legion Scarab": {
+    "stack_size": 20,
+    "description": "Area contains an additional Legion Encounter",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Legion Scarab of Eternal Conflict": {
+    "stack_size": 20,
+    "description": "Legion Monsters in Area can be broken out of Stasis multiple times\nLegion Monsters in Area gain increased Difficulty and Reward for each time they are broken out",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Legion Scarab of Officers": {
+    "stack_size": 20,
+    "description": "Legion Factions in Area have 5 additional Sergeants",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Legion Scarab of Treasures": {
+    "stack_size": 20,
+    "description": "Legion Chests in Area have a 20% chance to spread their Rewards\n to Legion Monsters they release from stasis when they are broken out\nLegion Monsters that have gained Rewards have increased Difficulty",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Legion Thread": {
+    "stack_size": 100,
+    "description": "Threads Legion Encounters into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Lightless Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing Abysses",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Lonely Fragment": {
+    "stack_size": 1,
+    "description": "The Moment of Loneliness is level 85\r\nThe Incarnation of Neglect's full power is unleashed in The Moment of Loneliness",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Moment of Loneliness. Can only be used once."
+  },
+  "Lucent Fossil": {
+    "stack_size": 20,
+    "description": "More Mana modifiers\r\nNo Speed modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Maraketh Enshrouding Crystal": {
+    "stack_size": 10,
+    "description": "Enshrouds Unique Body Armours",
+    "directions": "Right click this item and then left click a Unique item."
+  },
+  "Maven's Chisel of Avarice": {
+    "stack_size": 20,
+    "description": "Improves the quality of a map enhancing Currency found\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a map to apply it. The maximum quality is 20%."
+  },
+  "Maven's Chisel of Divination": {
+    "stack_size": 20,
+    "description": "Improves the quality of a map enhancing Divination Cards found\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a map to apply it. The maximum quality is 20%."
+  },
+  "Maven's Chisel of Procurement": {
+    "stack_size": 20,
+    "description": "Improves the quality of a map enhancing Item Rarity\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a map to apply it. The maximum quality is 20%."
+  },
+  "Maven's Chisel of Proliferation": {
+    "stack_size": 20,
+    "description": "Improves the quality of a map enhancing Pack Size\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a map to apply it. The maximum quality is 20%."
+  },
+  "Maven's Chisel of Threads": {
+    "stack_size": 20,
+    "description": "Improves the quality of a map enhancing Threads found\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a map to apply it. The maximum quality is 20%."
+  },
+  "Memory of Loneliness": {
+    "stack_size": 10,
+    "description": "Adds a Memory Trace to the Atlas leading to the Incarnation of Neglect",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Memory Trace to that quadrant."
+  },
+  "Memory of Reverence": {
+    "stack_size": 10,
+    "description": "Adds a Memory Trace to the Atlas leading to the Incarnation of Dread",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Memory Trace to that quadrant."
+  },
+  "Memory of Trauma": {
+    "stack_size": 10,
+    "description": "Adds a Memory Trace to the Atlas leading to the Incarnation of Fear",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Memory Trace to that quadrant."
+  },
+  "Metallic Fossil": {
+    "stack_size": 20,
+    "description": "More Lightning modifiers\r\nNo Physical modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Mirror of Kalandra": {
+    "stack_size": 10,
+    "description": "Creates a mirrored copy of an item",
+    "directions": "Right click this item then left click an equipable non-unique item to apply it. Mirrored copies cannot be modified."
+  },
+  "Mirror Shard": {
+    "stack_size": 20,
+    "directions": "A stack of 20 shards becomes a Mirror of Kalandra."
+  },
+  "Mortal Grief": {
+    "stack_size": 10,
+    "description": "10% increased Quantity of Items found in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Mortal Hope": {
+    "stack_size": 10,
+    "description": "10% increased Quantity of Items found in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Mortal Ignorance": {
+    "stack_size": 10,
+    "description": "10% increased Quantity of Items found in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Mortal Rage": {
+    "stack_size": 10,
+    "description": "10% increased Quantity of Items found in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Muttering Essence of Anger": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Muttering Essence of Contempt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Muttering Essence of Fear": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Muttering Essence of Greed": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Muttering Essence of Hatred": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Muttering Essence of Sorrow": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Muttering Essence of Torment": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Muttering Essence of Woe": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Nameless Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing Ritual Altars",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Noxious Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Physical and Chaos Damage modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Offering to the Goddess": {
+    "stack_size": 1,
+    "directions": "Travel to the Aspirants' Plaza and spend this item to open the Eternal Labyrinth."
+  },
+  "Oil Extractor": {
+    "stack_size": 10,
+    "description": "Destroys an Anointed Equipment or Map Item to\nrecover one of the Oils that was used to apply that Anointment",
+    "directions": "Right click this item then left click an Anointed Equipment or Map item to destroy it."
+  },
+  "Opalescent Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Opulent Fossil": {
+    "stack_size": 20,
+    "description": "More Drop modifiers\r\nNo Tagless modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Orb of Alchemy": {
+    "stack_size": 20,
+    "description": "Upgrades a normal item to a rare item",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Orb of Alteration": {
+    "stack_size": 20,
+    "description": "Reforges a magic item with new random modifiers",
+    "directions": "Right click this item then left click a magic item to apply it."
+  },
+  "Orb of Annulment": {
+    "stack_size": 20,
+    "description": "Removes a random modifier from an item",
+    "directions": "Right click this item then left click on a magic or rare item to apply it."
+  },
+  "Orb of Augmentation": {
+    "stack_size": 30,
+    "description": "Augments a magic item with a new random modifier",
+    "directions": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers."
+  },
+  "Orb of Chance": {
+    "stack_size": 20,
+    "description": "Upgrades a normal item to a random rarity",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Orb of Conflict": {
+    "stack_size": 10,
+    "description": "Unpredictably raise the strength of one Searing Exarch or Eater of Worlds modifier on an item and lower the strength of another\r\nLesser modifiers that have their strength lowered will be removed",
+    "directions": "Right click this item then left click a non-unique item to apply it. Can only be used on items that have both a Searing Exarch and an Eater of Worlds implicit modifier. The chance of raising or lowering a modifier depends on its relative strength."
+  },
+  "Orb of Dominance": {
+    "stack_size": 10,
+    "description": "Removes one Influenced Modifier from an item with at least two Influenced\r\nModifiers and upgrades another Influenced Modifier\r\nUpgrading a modifier of the highest tier transforms the\r\nmodifier into an Elevated Modifier\r\nAttempting to upgrade an Elevated Modifier rerolls its values\r\nCan be used on Body Armours, Boots, Gloves and Helmets",
+    "directions": "Right click this item then left click an item with at least two Influenced Modifiers to apply it."
+  },
+  "Orb of Fusing": {
+    "stack_size": 20,
+    "description": "Reforges the links between sockets on an item",
+    "directions": "Right click this item then left click a socketed item to apply it. The item's quality increases the chances of obtaining more links."
+  },
+  "Orb of Intention": {
+    "stack_size": 10,
+    "description": "Modifies a Memory Influenced Map, causing items found to\r\nhave more Memory Strands, but fewer items drop",
+    "directions": "Right click this item then left click a Memory Influenced Map item to apply it. Can apply up to 3 to a single Map item."
+  },
+  "Orb of Regret": {
+    "stack_size": 40,
+    "description": "Grants a passive skill refund point",
+    "directions": "Right click on this item to use it."
+  },
+  "Orb of Remembrance": {
+    "stack_size": 10,
+    "description": "Randomises the number of Memory Strands on a normal equipment item",
+    "directions": "Right click this item then left click a normal equipment item to apply it."
+  },
+  "Orb of Scouring": {
+    "stack_size": 30,
+    "description": "Removes all modifiers from an item",
+    "directions": "Right click this item then left click on a magic or rare item to apply it."
+  },
+  "Orb of Transmutation": {
+    "stack_size": 40,
+    "description": "Upgrades a normal item to a magic item",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Orb of Unmaking": {
+    "stack_size": 40,
+    "description": "Grants an atlas passive skill refund point",
+    "directions": "Right click on this item to use it."
+  },
+  "Orb of Unravelling": {
+    "stack_size": 10,
+    "description": "Consumes all Memory Strands on an item to attempt to upgrade the tier\r\nof explicit modifiers based on the number of Memory Strands consumed",
+    "directions": "Right click this item then left click an equipment item with Memory Strands to apply it."
+  },
+  "Portal Scroll": {
+    "stack_size": 40,
+    "description": "Creates a portal to town",
+    "directions": "Right click on this item to use it."
+  },
+  "Potent Chaotic Resonator": {
+    "stack_size": 1,
+    "description": "Reforges a rare item with new random modifiers",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Powerful Chaotic Resonator": {
+    "stack_size": 1,
+    "description": "Reforges a rare item with new random modifiers",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Primal Crystallised Lifeforce": {
+    "stack_size": 50000,
+    "directions": "Can be used at the Horticrafting bench in your hideout."
+  },
+  "Prime Chaotic Resonator": {
+    "stack_size": 1,
+    "description": "Reforges a rare item with new random modifiers",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Primitive Chaotic Resonator": {
+    "stack_size": 1,
+    "description": "Reforges a rare item with new random modifiers",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Prismatic Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Resistance modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Prismatic Fossil": {
+    "stack_size": 20,
+    "description": "More Elemental modifiers\r\nNo Physical Ailment or Chaos Ailment modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Prismatic Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to enchant Amulets."
+  },
+  "Pristine Fossil": {
+    "stack_size": 20,
+    "description": "More Life modifiers\r\nNo Defence modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Reality Fragment": {
+    "stack_size": 1,
+    "description": "The Absence of Mercy and Empathy is level 85\r\nThe Maven's full power is unleashed in The Absence of Mercy and Empathy",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Absence of Mercy and Empathy. Can only be used once."
+  },
+  "Redeemer's Exalted Orb": {
+    "stack_size": 20,
+    "description": "Adds Redeemer influence and a new Redeemer modifier to a rare item",
+    "directions": "Right click this item then left click a high-level rare item with no influence to apply it. Rare items can have up to six random modifiers."
+  },
+  "Reflecting Mist": {
+    "stack_size": 10,
+    "description": "Unpredictably reflects a rare amulet or ring, breaking it\ninto two mirrored halves with reflected modifiers",
+    "directions": "Right click this item then left click a rare amulet or ring to reflect it. Cannot be used on Veiled or Influenced items."
+  },
+  "Reflective Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to enchant mirrored Rings, Amulets or Blighted Maps."
+  },
+  "Refracting Fog": {
+    "stack_size": 20,
+    "description": "Replaces the Small Passive Skill Enchantment of a Cluster Jewel",
+    "directions": "Right click this item then left click a Cluster Jewel item to apply it."
+  },
+  "Regal Orb": {
+    "stack_size": 20,
+    "description": "Upgrades a magic item to a rare item",
+    "directions": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added."
+  },
+  "Reverent Fragment": {
+    "stack_size": 1,
+    "description": "The Moment of Reverence is level 85\r\nThe Incarnation of Dread's full power is unleashed in The Moment of Reverence",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Moment of Reverence. Can only be used once."
+  },
+  "Ritual Scarab of Abundance": {
+    "stack_size": 20,
+    "description": "Rituals in Area offer 100% increased Favours",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ritual Scarab of Corpses": {
+    "stack_size": 20,
+    "description": "Rituals in Area contain an additional Rare Itemised Corpse Monster",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ritual Scarab of Selectiveness": {
+    "stack_size": 20,
+    "description": "Rerolling Favours at Ritual Altars in Area has no cost the first 2 times\nRitual Altars in Area allow rerolling Favours 2 additional times",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ritual Scarab of Wisps": {
+    "stack_size": 20,
+    "description": "Ritual Altars in Area spawn a Wildwood Wisp\nWildwood Wisps grant 100% increased Tribute Gained to nearby Players",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ritual Splinter": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create a Ritual Vessel."
+  },
+  "Ritual Thread": {
+    "stack_size": 100,
+    "description": "Threads Ritual Altars into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Ritual Vessel": {
+    "stack_size": 10,
+    "description": "Stores the monsters slain for the first time from a completed Ritual Altar for future use",
+    "directions": "Right-click this item then left-click a Ritual Altar to store the monsters from the completed Ritual in this item. Cannot be used on a Ritual in a map opened with a Blood-Filled Vessel."
+  },
+  "Royal Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing Temporal Incursions",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Royal Visage": {
+    "stack_size": 10,
+    "description": "Enchants a Map to contain Alluring Temporal Incursions",
+    "directions": "Right click this item then left click\na tier 16 non-Unique Map item to use."
+  },
+  "Runic Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing an Expedition Encounter",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Sacred Blossom": {
+    "stack_size": 1,
+    "directions": "Open a portal to the Sacred Grove by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Sacred Crystallised Lifeforce": {
+    "stack_size": 10,
+    "directions": "Can be used at the Horticrafting bench in your hideout."
+  },
+  "Sacred Orb": {
+    "stack_size": 10,
+    "description": "Randomises the numeric values of base defences on an armour",
+    "directions": "Right click this item then left click an armour to apply it."
+  },
+  "Sacrifice at Dawn": {
+    "stack_size": 1
+  },
+  "Sacrifice at Dusk": {
+    "stack_size": 1
+  },
+  "Sacrifice at Midnight": {
+    "stack_size": 1
+  },
+  "Sacrifice at Noon": {
+    "stack_size": 1
+  },
+  "Sanctified Fossil": {
+    "stack_size": 10,
+    "description": "Numeric modifier values are lucky\r\nHigh Level modifiers are more common",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Scarab of Adversaries": {
+    "stack_size": 20,
+    "description": "Area contains 4 additional Packs with Mirrored Rare Monsters",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scarab of Divinity": {
+    "stack_size": 20,
+    "description": "Up to 3 additional Rare Monsters in Area will be Pantheon-Touched\nApparitions spawned by Pantheon-Touched Monsters deal 100% increased damage",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scarab of Monstrous Lineage": {
+    "stack_size": 20,
+    "description": "40% increased Magic Pack Size",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scarab of Radiant Storms": {
+    "stack_size": 20,
+    "description": "Area contains a Resplendent Tempest",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scarab of Stability": {
+    "stack_size": 20,
+    "description": "Portals to Area have a 50% chance to not be consumed on use",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scarab of the Dextral": {
+    "stack_size": 20,
+    "description": "100% increased effect of Area Suffix Modifiers\nArea Prefix Modifiers have no effect",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scarab of the Sinistral": {
+    "stack_size": 20,
+    "description": "100% increased effect of Area Prefix Modifiers\nArea Suffix Modifiers have no effect",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scarab of Wisps": {
+    "stack_size": 20,
+    "description": "Monsters in Area have a chance to be Empowered by 2000 Wildwood Wisps",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Scorched Fossil": {
+    "stack_size": 20,
+    "description": "More Fire modifiers\r\nNo Cold modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Screaming Essence of Anger": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Anguish": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Contempt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Doubt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Dread": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Envy": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Fear": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Greed": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Hatred": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Loathing": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Misery": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Rage": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Scorn": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Sorrow": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Spite": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Suffering": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Torment": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Woe": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Wrath": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Screaming Essence of Zeal": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Scroll Fragment": {
+    "stack_size": 5,
+    "directions": "A stack of 5 fragments becomes a Scroll of Wisdom."
+  },
+  "Scroll of Wisdom": {
+    "stack_size": 40,
+    "description": "Identifies an item",
+    "directions": "Right click this item then left click an unidentified item to apply it."
+  },
+  "Sepia Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Serrated Fossil": {
+    "stack_size": 20,
+    "description": "More Attack modifiers\r\nFewer Caster modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Shaper's Exalted Orb": {
+    "stack_size": 20,
+    "description": "Adds Shaper influence and a new Shaper modifier to a rare item",
+    "directions": "Right click this item then left click a high-level rare item with no influence to apply it. Rare items can have up to six random modifiers."
+  },
+  "Shrieking Essence of Anger": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Anguish": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Contempt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Doubt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Dread": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Envy": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Fear": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Greed": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Hatred": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Loathing": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Misery": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Rage": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Scorn": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Sorrow": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Spite": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Suffering": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Torment": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Woe": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Wrath": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shrieking Essence of Zeal": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare or reforges a rare item, guaranteeing one property",
+    "directions": "Right click this item then left click a normal or rare item to apply it."
+  },
+  "Shuddering Fossil": {
+    "stack_size": 20,
+    "description": "More Speed modifiers\r\nNo Mana modifiers",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Silver Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Simulacrum": {
+    "stack_size": 1,
+    "directions": "Open a Delirium portal by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Simulacrum Splinter": {
+    "stack_size": 300,
+    "directions": "Combine 300 Splinters to create a Simulacrum."
+  },
+  "Singular Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Unique Items",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Sinistral Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Prefix modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Soul Core of Finesse": {
+    "stack_size": 10,
+    "description": "Corrupts a level 20 Skill Gem, Imbuing it with a random Dexterity Support effect",
+    "directions": "Right click this item then left click a level 20 Skill Gem to corrupt it. The added Support effect will always be valid for the Skill Gem. Corrupted items cannot be modified again."
+  },
+  "Soul Core of Instability": {
+    "stack_size": 10,
+    "description": "Corrupts a level 20 Skill Gem, Imbuing it with a random Support effect",
+    "directions": "Right click this item then left click a level 20 Skill Gem to corrupt it. The added Support effect will always be valid for the Skill Gem. Corrupted items cannot be modified again."
+  },
+  "Soul Core of Intellect": {
+    "stack_size": 10,
+    "description": "Corrupts a level 20 Skill Gem, Imbuing it with a random Intelligence Support effect",
+    "directions": "Right click this item then left click a level 20 Skill Gem to corrupt it. The added Support effect will always be valid for the Skill Gem. Corrupted items cannot be modified again."
+  },
+  "Soul Core of Might": {
+    "stack_size": 10,
+    "description": "Corrupts a level 20 Skill Gem, Imbuing it with a random Strength Support effect",
+    "directions": "Right click this item then left click a level 20 Skill Gem to corrupt it. The added Support effect will always be valid for the Skill Gem. Corrupted items cannot be modified again."
+  },
+  "Splinter of Chayula": {
+    "stack_size": 100,
+    "directions": "Combine 100 splinters to create Chayula's Breachstone."
+  },
+  "Splinter of Esh": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create Esh's Breachstone."
+  },
+  "Splinter of Tul": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create Tul's Breachstone."
+  },
+  "Splinter of Uul-Netol": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create Uul-Netol's Breachstone."
+  },
+  "Splinter of Xoph": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create Xoph's Breachstone."
+  },
+  "Stacked Deck": {
+    "stack_size": 20,
+    "description": "A stack of unknown divination cards",
+    "directions": "Right click to take a divination card out of the deck.  \n Hold Ctrl + Right Click to repeatedly move a card from the stack into your inventory."
+  },
+  "Sulphite Scarab": {
+    "stack_size": 20,
+    "description": "Area contains Niko",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Sulphite Scarab of Fumes": {
+    "stack_size": 20,
+    "description": "Sulphite found in Map Area releases Enraging Fumes\nMonsters affected by Enraging Fumes have 50% increased Item Quantity\nSulphite in your maps is guarded by Monsters from the Azurite Mine",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Syndicate Medallion": {
+    "stack_size": 1,
+    "directions": "Open a portal to the Mastermind's Lair by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Synthesising Fragment": {
+    "stack_size": 1,
+    "description": "The Cortex is level 85\r\nVenarius' full power is unleashed in the Cortex",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Cortex. Can only be used once."
+  },
+  "Tailoring Orb": {
+    "stack_size": 20,
+    "description": "Adds or replaces an enchantment on a body armour\r\nThis may reforge the body armour's sockets",
+    "directions": "Right click this item then left click on the item you wish to modify."
+  },
+  "Tainted Armourer's Scrap": {
+    "stack_size": 40,
+    "description": "Randomises the quality of a corrupted armour",
+    "directions": "Right click this item then left click a corrupted armour to apply it. The maximum random quality is 20%."
+  },
+  "Tainted Blacksmith's Whetstone": {
+    "stack_size": 20,
+    "description": "Randomises the quality of a corrupted weapon",
+    "directions": "Right click this item then left click a corrupted weapon to apply it. The maximum random quality is 20%."
+  },
+  "Tainted Catalyst": {
+    "stack_size": 20,
+    "description": "Applies a random quality type and amount of quality to a Corrupted ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a Corrupted ring, amulet or belt to apply it. The maximum quality is 20%."
+  },
+  "Tainted Chaos Orb": {
+    "stack_size": 20,
+    "description": "Unpredictably either reforges a corrupted rare item with new random modifiers or removes all of its modifiers",
+    "directions": "Right click this item then left click a corrupted rare item to apply it."
+  },
+  "Tainted Chromatic Orb": {
+    "stack_size": 20,
+    "description": "Unpredictably reforges the colour of sockets on a corrupted item",
+    "directions": "Right click this item then left click a corrupted socketed item to apply it. The item's quality increases the chances of non-white sockets."
+  },
+  "Tainted Divine Teardrop": {
+    "stack_size": 10,
+    "description": "Unpredictably raises or lowers the tier of each modifier on a corrupted rare item",
+    "directions": "Right click this item then left click a corrupted rare item to apply it."
+  },
+  "Tainted Exalted Orb": {
+    "stack_size": 20,
+    "description": "Unpredictably adds or removes a modifier on a corrupted rare item",
+    "directions": "Right click this item then left click a corrupted rare item to apply it. Rare items can have up to six random modifiers."
+  },
+  "Tainted Jeweller's Orb": {
+    "stack_size": 20,
+    "description": "Unpredictably adds or removes a socket on a corrupted item",
+    "directions": "Right click this item then left click a corrupted socketed item to apply it."
+  },
+  "Tainted Mythic Orb": {
+    "stack_size": 20,
+    "description": "Unpredictably either upgrades a corrupted item to unique rarity or destroys it",
+    "directions": "Right click this item then left click a corrupted item to apply it. Cannot apply to Maps or Vestigial items."
+  },
+  "Tainted Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to enchant corrupted Rings, Amulets or Blighted Maps."
+  },
+  "Tainted Orb of Fusing": {
+    "stack_size": 20,
+    "description": "Unpredictably adds or removes a link to the largest group of linked sockets on a corrupted item",
+    "directions": "Right click this item then left click a corrupted socketed item to apply it."
+  },
+  "Tangled Fossil": {
+    "stack_size": 10,
+    "description": "Makes a random modifier type much more likely and prevents \r\nanother random modifier type\r\nEffects revealed once resonator is fully socketed",
+    "directions": "Place in a Resonator to influence item crafting."
+  },
+  "Teal Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Tempering Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Defence modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Tempering Orb": {
+    "stack_size": 20,
+    "description": "Adds or replaces an enchantment on a weapon\r\nThis may reforge the weapon's sockets",
+    "directions": "Right click this item then left click on the item you wish to modify."
+  },
+  "Templar Enshrouding Crystal": {
+    "stack_size": 10,
+    "description": "Enshrouds Unique Shields",
+    "directions": "Right click this item and then left click a Unique item."
+  },
+  "Thaumaturge's Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Gems",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "The Black Barya": {
+    "stack_size": 1,
+    "directions": "Open a portal into the Black Barya by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "The Maven's Writ": {
+    "stack_size": 1,
+    "directions": "Open a portal to Absence of Mercy and Empathy by using this item in a personal Map Device. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Threaded Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Threads",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Timeless Astrolabe": {
+    "stack_size": 10,
+    "description": "Adds an Empowered Shaped Region containing Legion Encounters",
+    "directions": "Right click this item and then left click a Map on your Atlas to apply a Shaped Region."
+  },
+  "Timeless Eternal Emblem": {
+    "stack_size": 1,
+    "description": "10% increased Experience Gain\r\n20% increased Reward progress from Monster Kills\r\nMonsters deal 10% increased Damage\r\nMonsters have 10% increased Toughness for each time they have been Revived\r\nMonsters have 10% increased Accuracy Rating for each time they have been Revived\r\nMonsters have 5% increased Area of Effect for each time they have been Revived",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Timeless Eternal Empire Splinter": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create a Timeless Eternal Emblem."
+  },
+  "Timeless Karui Emblem": {
+    "stack_size": 1,
+    "description": "10% increased Experience Gain\r\n20% increased Reward progress from Monster Kills\r\nMonsters deal 10% increased Damage\r\nMonsters have 10% increased Toughness for each time they have been Revived\r\nMonsters gain 50% increased Critical Strike Chance each time they are Revived\r\nMonsters gain +5% to Critical Strike Multiplier each time they are Revived",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Timeless Karui Splinter": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create a Timeless Karui Emblem."
+  },
+  "Timeless Maraketh Emblem": {
+    "stack_size": 1,
+    "description": "10% increased Experience Gain\r\n20% increased Reward progress from Monster Kills\r\nMonsters deal 10% increased Damage\r\nMonsters have 10% increased Toughness for each time they have been Revived\r\nMonsters have 5% increased Attack and Cast Speed for each time they have been Revived",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Timeless Maraketh Splinter": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create a Timeless Maraketh Emblem."
+  },
+  "Timeless Templar Emblem": {
+    "stack_size": 1,
+    "description": "10% increased Experience Gain\r\n20% increased Reward progress from Monster Kills\r\nMonsters deal 10% increased Damage\r\nMonsters have 10% increased Toughness for each time they have been Revived\r\nMonsters Penetrate 3% of Enemy Elemental Resistances for each time\nthey have been Revived",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Timeless Templar Splinter": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create a Timeless Templar Emblem."
+  },
+  "Timeless Vaal Emblem": {
+    "stack_size": 1,
+    "description": "10% increased Experience Gain\r\n20% increased Reward progress from Monster Kills\r\nMonsters deal 10% increased Damage\r\nMonsters have 10% increased Toughness for each time they have been Revived\r\nMonsters gain 5% of Physical Damage as Extra Chaos Damage for each time\nthey have been Revived",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Timeless Vaal Splinter": {
+    "stack_size": 100,
+    "directions": "Combine 100 Splinters to create a Timeless Vaal Emblem."
+  },
+  "Titanic Scarab": {
+    "stack_size": 20,
+    "description": "Unique Monsters have 1% increased Toughness, Damage, Rarity and Quantity of items dropped per 1% increased Pack Size of Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Titanic Scarab of Legend": {
+    "stack_size": 20,
+    "description": "Unique Monsters in Area have 4 additional Monster Modifiers",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Titanic Scarab of Treasures": {
+    "stack_size": 20,
+    "description": "Unique Monsters in Area have an additional Reward\nUnique Monsters in Area have 30% increased Toughness",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Torment Scarab": {
+    "stack_size": 20,
+    "description": "Area is haunted by 4 additional Tormented Spirits\nTormented Spirits in Area have a 10% chance to\nbe set free when Possessed Monsters are slain\n and dig up a Possessed Monster",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Torment Scarab of Peculiarity": {
+    "stack_size": 20,
+    "description": "Tormented Spirits in Area are replaced with unusual variants",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Torment Scarab of Possession": {
+    "stack_size": 20,
+    "description": "Rare Monsters in Area have a quarter chance to be Possessed by up to 3 Tormented Spirits",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Transmutation Shard": {
+    "stack_size": 20,
+    "directions": "A stack of 20 shards becomes an Orb of Transmutation."
+  },
+  "Trarthan Scarab": {
+    "stack_size": 20,
+    "description": "Area is inhabited by a Mercenary",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Trarthan Scarab of Infamy": {
+    "stack_size": 20,
+    "description": "Mercenaries found in Area are Infamous\r\nMercenaries found in Area are accompanied by two Wild Mercenaries",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Trarthan Scarab of Renown": {
+    "stack_size": 20,
+    "description": "All Equipment Items on Mercenaries found in Area are Unique",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Trarthan Scarab of Surprising Alliances": {
+    "stack_size": 20,
+    "description": "Wild Rogue Exiles in Area have 50% chance to be accompanied by a Wild Mercenary\r\nWild Mercenaries have increased Difficulty for each Wild Mercenary in Area",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Traumatic Fragment": {
+    "stack_size": 1,
+    "description": "The Moment of Trauma is level 85\r\nThe Incarnation of Fear's full power is unleashed in The Moment of Trauma",
+    "directions": "Use four of these in a personal Map Device to open Portals to The Moment of Trauma. Can only be used once."
+  },
+  "Tribute to the Goddess": {
+    "stack_size": 1,
+    "description": "The Labyrinth's rewards have been enriched.",
+    "directions": "Travel to the Aspirants' Plaza and spend this item to open the Eternal Labyrinth of Fortune."
+  },
+  "Tul's Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Tul's Charged Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Tul's Enriched Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Tul's Flawless Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Tul's Pure Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Turbulent Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Elemental Damage modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Ultimatum Scarab": {
+    "stack_size": 20,
+    "description": "Area contains an Ultimatum Encounter",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ultimatum Scarab of Bribing": {
+    "stack_size": 20,
+    "description": "Ultimatum Monsters grant 150% increased Experience\nUltimatum Encounters grant rewards as though you completed 2 additional Rounds",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ultimatum Scarab of Catalysing": {
+    "stack_size": 20,
+    "description": "Ultimatum Encounters in Area will only offer Catalysts\nas Rewards to the Map Owner",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ultimatum Scarab of Dueling": {
+    "stack_size": 20,
+    "description": "Ultimatum Encounters in Area will always lead to a Unique Boss if possible",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ultimatum Scarab of Inscription": {
+    "stack_size": 20,
+    "description": "Ultimatum Encounter rewards in Area offering Catalysts\nwill offer Inscribed Ultimatums to the Map Owner instead",
+    "directions": "Can be used in a personal Map Device to add modifiers to a Map."
+  },
+  "Ultimatum Thread": {
+    "stack_size": 100,
+    "description": "Threads an Ultimatum Encounter into an Area",
+    "directions": "Can be used in a personal Map Device to add content to a Map."
+  },
+  "Unrelenting Timeless Eternal Emblem": {
+    "stack_size": 1,
+    "description": "Monsters gain 10% increased Maximum Life each time they are Revived\r\nMonsters gain 50% increased Critical Strike Chance each time they are Revived\r\nMonsters gain 3% additional Critical Strike Multiplier each time they are Revived\r\n10% increased Experience Gain\r\n10% improved Rewards",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Unrelenting Timeless Karui Emblem": {
+    "stack_size": 1,
+    "description": "Monsters gain 10% increased Maximum Life each time they are Revived\r\nMonsters Regenerate 1% of Life per second for each time they have been Revived\r\nMonsters gain +20% chance to Avoid being Stunned for each time they are Revived\r\n10% increased Experience Gain\r\n10% improved Rewards",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Unrelenting Timeless Maraketh Emblem": {
+    "stack_size": 1,
+    "description": "Monsters gain 10% increased Maximum Life each time they are Revived\r\nMonsters gain 10% increased Attack and Cast Speed each time they are Revived\r\nMonsters gain 10% increased Movement Speed each time they are Revived\r\n10% increased Experience Gain\r\n10% improved Rewards",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Unrelenting Timeless Templar Emblem": {
+    "stack_size": 1,
+    "description": "Monsters gain 10% increased Maximum Life each time they are Revived\r\nMonsters gain 4% additional Physical Damage Reduction each time they are Revived\r\nMonsters gain 4% additional Resistances each time they are Revived\r\n10% increased Experience Gain\r\n10% improved Rewards",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Unrelenting Timeless Vaal Emblem": {
+    "stack_size": 1,
+    "description": "Monsters gain 10% increased Maximum Life each time they are Revived\r\nMonsters deal 10% increased Damage for each time they have been Revived\r\n10% increased Experience Gain\r\n10% improved Rewards",
+    "directions": "Place two or more different Emblems in a Map Device to access the Domain of Timeless Conflict. Can only be used once. While viewing your Atlas, Right-click this item to pinpoint its location."
+  },
+  "Unstable Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Critical modifiers on a ring, amulet or belt\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring, amulet or belt to apply it. Has greater effect on lower item level, non-unique jewellery. The maximum quality is 20%."
+  },
+  "Uul-Netol's Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Uul-Netol's Charged Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Uul-Netol's Enriched Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Uul-Netol's Flawless Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Uul-Netol's Pure Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Vaal Enshrouding Crystal": {
+    "stack_size": 10,
+    "description": "Enshrouds Unique Helmets",
+    "directions": "Right click this item and then left click a Unique item."
+  },
+  "Vaal Orb": {
+    "stack_size": 20,
+    "description": "Corrupts an item, modifying it unpredictably",
+    "directions": "Right click this item then left click an item to corrupt it. Corrupted items cannot be modified again."
+  },
+  "Veiled Chaos Orb": {
+    "stack_size": 20,
+    "description": "Reforges a rare item with new random modifiers including a random Veiled modifier",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Veiled Exalted Orb": {
+    "stack_size": 20,
+    "description": "Removes a random modifier and adds a random Veiled modifier to a rare item",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Verdant Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Veritania's Crest": {
+    "stack_size": 10,
+    "directions": "Can be used in a personal Map Device."
+  },
+  "Violet Oil": {
+    "stack_size": 10,
+    "directions": "Can be combined with other Oils at Cassia to Enchant Rings or Amulets, or to modify Blighted Maps."
+  },
+  "Vivid Crystallised Lifeforce": {
+    "stack_size": 50000,
+    "directions": "Can be used at the Horticrafting bench in your hideout."
+  },
+  "Volatile Vaal Orb": {
+    "stack_size": 20,
+    "description": "Unpredictably either randomises the values of random modifiers on a\nunique equipment and corrupts it, or destroys it",
+    "directions": "Right click this item then left click a unique item to apply it. Corrupted items cannot be modified again."
+  },
+  "Wailing Essence of Anger": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Anguish": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Contempt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Doubt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Fear": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Greed": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Hatred": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Loathing": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Rage": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Sorrow": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Spite": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Suffering": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Torment": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Woe": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Wrath": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wailing Essence of Zeal": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Warlord's Exalted Orb": {
+    "stack_size": 20,
+    "description": "Adds Warlord influence and a new Warlord modifier to a rare item",
+    "directions": "Right click this item then left click a high-level rare item with no influence to apply it. Rare items can have up to six random modifiers."
+  },
+  "Weeping Essence of Anger": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Contempt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Doubt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Fear": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Greed": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Hatred": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Rage": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Sorrow": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Suffering": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Torment": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Woe": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Weeping Essence of Wrath": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Whispering Delirium Orb": {
+    "stack_size": 10,
+    "description": "Reforges a rare Map item with a modifier making players in area Delirious\nDelirium Reward Type: Essences",
+    "directions": "Right click this item then left click a Map item to apply it. Applying multiple Delirium Orbs of the same type will add to the current Delirious percentage, up to 100%. Using a Delirium Orb of a different reward type resets the Delirious percentage."
+  },
+  "Whispering Essence of Contempt": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Whispering Essence of Greed": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Whispering Essence of Hatred": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Whispering Essence of Woe": {
+    "stack_size": 10,
+    "description": "Upgrades a normal item to rare with one guaranteed property",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Wild Crystallised Lifeforce": {
+    "stack_size": 50000,
+    "directions": "Can be used at the Horticrafting bench in your hideout."
+  },
+  "Xoph's Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Xoph's Charged Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Xoph's Enriched Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Xoph's Flawless Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  },
+  "Xoph's Pure Breachstone": {
+    "stack_size": 1,
+    "directions": "Can be traded to a vendor for a Hivebrain Gland."
+  }
+}
