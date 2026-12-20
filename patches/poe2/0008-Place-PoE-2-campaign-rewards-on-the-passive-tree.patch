@@ -1,4 +1,4 @@
-From c94dac57c52832a4f91f51106e0c8350f42427bc Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Sat, 12 Dec 2026 14:43:09 -0800
 Subject: [PATCH] Place PoE 2 campaign rewards on the passive tree
@@ -6,76 +6,36 @@ Subject: [PATCH] Place PoE 2 campaign rewards on the passive tree
 The 1.0 passive tree shows each campaign reward as a free node around the class
 start, with the reward choices as its options. On a tree that carries these nodes
 (isCampaignReward), they allocate without a path and stay global in weapon set
-mode, and the Quest Rewards config options hide and stop applying. A spec on such
-a tree takes its rewards from the build's config once, so builds saved before keep
-their numbers, and records that in the Spec's campaignRewards attribute. Character
-import picks the reward nodes and options whose lines best add up to the
-character's quest_stats, since that list carries no quest names. Reset Tree keeps them.
+mode. Character import picks the reward nodes and options whose lines best add up
+to the character's quest_stats, since that list carries no quest names. Reset Tree
+keeps them.
 ---
- src/Classes/ConfigTab.lua     |   5 +
- src/Classes/ImportTab.lua     |   8 ++
- src/Classes/PassiveSpec.lua   | 197 +++++++++++++++++++++++++++++++++-
- src/Classes/PassiveTree.lua   |   4 +
- src/Classes/TreeTab.lua       |  17 ++-
- src/Modules/ConfigOptions.lua |  19 +++-
- 6 files changed, 239 insertions(+), 11 deletions(-)
+ src/Classes/ImportTab.lua   |   4 ++
+ src/Classes/PassiveSpec.lua | 115 ++++++++++++++++++++++++++++++++++--
+ src/Classes/PassiveTree.lua |   4 ++
+ src/Classes/TreeTab.lua     |   9 ++-
+ 4 files changed, 126 insertions(+), 6 deletions(-)
 
-diff --git a/src/Classes/ConfigTab.lua b/src/Classes/ConfigTab.lua
-index 59e23523d..e85089cbc 100644
---- a/src/Classes/ConfigTab.lua
-+++ b/src/Classes/ConfigTab.lua
-@@ -407,6 +407,11 @@ function ConfigTabClass:ConfigTab(build)
- 				end)
- 			end
- 
-+			if varData.shownFunc then
-+				t_insert(shownFuncs, function()
-+					return varData.shownFunc(self.build)
-+				end)
-+			end
- 			if varData.ifNode then
- 				t_insert(shownFuncs, listOrSingleIfOption(varData.ifNode, function(ifOption)
- 					if self.build.spec.allocNodes[ifOption] then
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index 3cc77afbc..b114681d8 100644
+index 450189763..53c61d087 100644
 --- a/src/Classes/ImportTab.lua
 +++ b/src/Classes/ImportTab.lua
-@@ -994,6 +994,14 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
+@@ -922,6 +922,10 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
  
  	self.build.spec:AddUndoState()
  	self:ImportQuestRewardConfig(charPassiveData.quest_stats)
 +	if self.build.spec.tree.campaignRewards then
-+		if charPassiveData.quest_stats and #charPassiveData.quest_stats > 0 then
-+			self.build.spec:AllocCampaignRewardsFromStats(charPassiveData.quest_stats)
-+		else
-+			self.build.spec:AllocCampaignRewardsFromConfig(self.build.configTab.input)
-+		end
++		self.build.spec:AllocCampaignRewardsFromStats(charPassiveData.quest_stats)
 +		self.build.spec:AddUndoState()
 +	end
  	if not self.lastLeague then
  		self.lastLeague = charSelectLeague and charSelectLeague:GetSelValueByKey("league")
  	end
 diff --git a/src/Classes/PassiveSpec.lua b/src/Classes/PassiveSpec.lua
-index a256726d0..8ac4c0b0e 100644
+index ec9fc475a..3f1aa1a2e 100644
 --- a/src/Classes/PassiveSpec.lua
 +++ b/src/Classes/PassiveSpec.lua
-@@ -210,6 +210,7 @@ function PassiveSpecClass:Load(xml, dbFileName)
- 			launch:ShowErrMsg("^1Error parsing '%s': 'Spec' element missing 'ascendClassId' / 'ascendancyInternalId' attribute", dbFileName)
- 			return true
- 		end
-+		self.campaignRewardsOnTree = xml.attrib.campaignRewards == "true"
- 
- 		local hashList = { }
- 		for hash in xml.attrib.nodes:gmatch("%d+") do
-@@ -330,6 +331,7 @@ function PassiveSpecClass:Save(xml)
- 		secondaryAscendClassId = tostring(self.curSecondaryAscendClassId),
- 		nodes = table.concat(allocNodeIdList, ","),
- 		masteryEffects = table.concat(masterySelections, ","),
-+		campaignRewards = self.tree.campaignRewards and self.campaignRewardsOnTree and "true" or nil,
- 	}
- 	t_insert(xml, {
- 		-- Legacy format
-@@ -957,9 +959,9 @@ function PassiveSpecClass:ConnectToClass(classId)
+@@ -957,9 +957,9 @@ function PassiveSpecClass:ConnectToClass(classId)
  end
  
  -- Clear the allocated status of all non-class-start nodes
@@ -87,7 +47,7 @@ index a256726d0..8ac4c0b0e 100644
  			node.alloc = false
  			self.allocNodes[id] = nil
  			if node.isMultipleChoiceVariant then
-@@ -1110,12 +1112,12 @@ function PassiveSpecClass:AllocNode(node, altPath)
+@@ -1110,12 +1110,12 @@ function PassiveSpecClass:AllocNode(node, altPath)
  			self:SwitchVariantNode(node.id, node.options[1].effectId)
  		end
  		node.alloc = true
@@ -102,7 +62,7 @@ index a256726d0..8ac4c0b0e 100644
  			-- set path attribute nodes to latest chosen attribute or default to Strength if allocating before choosing an attribute
  			if pathNode.isAttribute then 
  				self:SwitchAttributeNode(pathNode.id, self.attributeIndex or 1)
-@@ -2235,6 +2237,189 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
+@@ -2235,6 +2235,113 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
  		alternateClassStartNodesArray[#alternateClassStartNodesArray + 1] = node
  	end
  	self:BuildNodePathsToRootNodes(alternateClassStartNodesArray)
@@ -116,84 +76,8 @@ index a256726d0..8ac4c0b0e 100644
 +	end
 +end
 +
-+-- Allocates the campaign rewards a Quest Rewards config enables, which is where builds kept them before the tree showed them.
-+function PassiveSpecClass:AllocCampaignRewardsFromConfig(input)
-+	self.campaignRewardsOnTree = true
-+	if not self.tree.campaignRewards or not input then
-+		return
-+	end
-+	local rewards = copyTable(self.tree.campaignRewards, true)
-+	table.sort(rewards, function(a, b) return a.id < b.id end)
-+	local function linesKey(lines)
-+		local out = { }
-+		for _, line in ipairs(lines) do
-+			for part in tostring(line):gmatch("[^\r\n]+") do
-+				t_insert(out, (part:lower():gsub("^%s+", ""):gsub("%s+$", "")))
-+			end
-+		end
-+		table.sort(out)
-+		return table.concat(out, "\n")
-+	end
-+	local taken = { }
-+	local function find(quest, text)
-+		local wanted = linesKey({ text })
-+		local area = quest.Area:lower()
-+		local found
-+		for _, node in ipairs(rewards) do
-+			if not taken[node.id] then
-+				for _, option in ipairs(node.options or { node }) do
-+					if linesKey(option.sd or option.stats or { }) == wanted then
-+						local hint = node.reminderText and node.reminderText[1] or ""
-+						if hint:lower():find(area, 1, true) then
-+							return { node = node, option = node.options and option }
-+						end
-+						found = found or { node = node, option = node.options and option }
-+					end
-+				end
-+			end
-+		end
-+		return found
-+	end
-+	local function alloc(found)
-+		taken[found.node.id] = true
-+		local node = self.nodes[found.node.id]
-+		if found.option and not (node.alloc and self.hashOverrides[node.id]) then
-+			self:SwitchVariantNode(node.id, found.option.effectId)
-+		end
-+		node.alloc = true
-+		self.allocNodes[node.id] = node
-+	end
-+	for _, quest in ipairs(data.questRewards) do
-+		local value = quest.useConfig ~= false and input["quest" .. quest.Description .. quest.Area .. quest.Info]
-+		if quest.Stat and value == true then
-+			local found = find(quest, quest.Stat)
-+			if found then
-+				alloc(found)
-+			end
-+		elseif quest.Options and type(value) == "string" and value ~= "None" then
-+			local found = find(quest, value)
-+			if not found then
-+				-- An option reworded since keeps its place among its node's options.
-+				local index = isValueInArray(quest.Options, value)
-+				for _, other in ipairs(quest.Options) do
-+					local sibling = index and other ~= value and find(quest, other)
-+					if sibling and sibling.option and sibling.node.options[index] then
-+						found = { node = sibling.node, option = sibling.node.options[index] }
-+						break
-+					end
-+				end
-+			end
-+			if found and found.option then
-+				alloc(found)
-+			end
-+		end
-+	end
-+	self:BuildAllDependsAndPaths()
-+end
-+
 +-- Matched by totals: quest_stats may list a reward's lines apart or summed, and two rewards can share a line.
 +function PassiveSpecClass:AllocCampaignRewardsFromStats(questStats)
-+	self.campaignRewardsOnTree = true
 +	if not self.tree.campaignRewards then
 +		return
 +	end
@@ -292,26 +176,8 @@ index a256726d0..8ac4c0b0e 100644
  end
  
  function PassiveSpecClass:ReplaceNode(old, newNode)
-@@ -2785,7 +2970,8 @@ function PassiveSpecClass:CreateUndoState()
- 		hashOverrides = copyTable(self.hashOverrides, true),
- 		masteryEffects = selections,
- 		nodeNotes = copyTable(self.nodeNotes),
--		treeVersion = self.treeVersion
-+		treeVersion = self.treeVersion,
-+		campaignRewardsOnTree = self.campaignRewardsOnTree,
- 	}
- end
- 
-@@ -2802,6 +2988,7 @@ function PassiveSpecClass:RestoreUndoState(state, treeVersion)
- 	end
- 	self:ImportFromNodeList(nil, classId, ascendClassId, state.secondaryAscendClassId, state.hashList, state.weaponSets, state.hashOverrides, state.masteryEffects, treeVersion or state.treeVersion)
- 	self.nodeNotes = copyTable(state.nodeNotes or {})
-+	self.campaignRewardsOnTree = state.campaignRewardsOnTree
- 	self:SetWindowTitleWithBuildClass()
- end
- 
 diff --git a/src/Classes/PassiveTree.lua b/src/Classes/PassiveTree.lua
-index 901bf54f1..3c47617e6 100644
+index 7f9e77378..bac3dc5d4 100644
 --- a/src/Classes/PassiveTree.lua
 +++ b/src/Classes/PassiveTree.lua
 @@ -222,6 +222,10 @@ function PassiveTreeClass:PassiveTree(treeVersion)
@@ -326,7 +192,7 @@ index 901bf54f1..3c47617e6 100644
  		-- Determine node type
  		if node.classesStart then
 diff --git a/src/Classes/TreeTab.lua b/src/Classes/TreeTab.lua
-index 3108a0388..7f1bcaa92 100644
+index 7b1235d7c..d108824b9 100644
 --- a/src/Classes/TreeTab.lua
 +++ b/src/Classes/TreeTab.lua
 @@ -147,8 +147,13 @@ function TreeTabClass:TreeTab(build)
@@ -345,65 +211,6 @@ index 3108a0388..7f1bcaa92 100644
  			self.build.spec:BuildAllDependsAndPaths()
  			self.build.spec:AddUndoState()
  			self.build.buildFlag = true
-@@ -547,6 +552,14 @@ function TreeTabClass:SetActiveSpec(specId, deferSync)
- 	local curSpec = self.specList[self.activeSpec]
- 	data.setJewelRadiiGlobally(curSpec.treeVersion)
- 	self.build.spec = curSpec
-+	if curSpec.tree.campaignRewards and not curSpec.campaignRewardsOnTree and self.build.configTab then
-+		curSpec:AllocCampaignRewardsFromConfig(self.build.configTab.input)
-+		curSpec:ResetUndo()
-+	end
-+	if prevSpec and (prevSpec.tree.campaignRewards == nil) ~= (curSpec.tree.campaignRewards == nil) then
-+		-- The Quest Rewards options apply only on a tree without campaign reward nodes.
-+		self.build.configTab:BuildModList()
-+	end
- 	self.build.buildFlag = true
- 	self.build.spec:SetWindowTitleWithBuildClass()
- 	self.build:UpdateClassDropdowns(curSpec.treeVersion)
-diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 549270ac3..f6c6c2f23 100644
---- a/src/Modules/ConfigOptions.lua
-+++ b/src/Modules/ConfigOptions.lua
-@@ -56,6 +56,11 @@ end
- local function addQuestModsRewardsConfigOptions(configSettings)
- 	table.insert(configSettings, { section = "Quest Rewards", col = 3 })
- 
-+	-- A tree that places the campaign rewards as passives replaces these options.
-+	local function offTree(build)
-+		return not (build and build.spec and build.spec.tree.campaignRewards)
-+	end
-+
- 	-- Loop through sections of line to apply multiple mods
- 	local function applyModsFromString(source, str, modList)
- 		for line in tostring(str):gmatch("[^\r\n]+") do
-@@ -79,8 +84,12 @@ local function addQuestModsRewardsConfigOptions(configSettings)
- 				type = "check",
- 				defaultState = true,
- 				tooltip = "^x88FFFF" .. quest.Info .. "^7\n" .. quest.Stat,
--				apply = function(val, modList, enemyModList)
--					applyModsFromString(source, quest.Stat, modList)
-+				shownFunc = offTree,
-+				hideIfInvalid = true,
-+				apply = function(val, modList, enemyModList, build)
-+					if offTree(build) then
-+						applyModsFromString(source, quest.Stat, modList)
-+					end
- 				end
- 			})
- 		elseif quest.Options then
-@@ -95,8 +104,10 @@ local function addQuestModsRewardsConfigOptions(configSettings)
- 				list = listOptions,
- 				defaultIndex = 1,
- 				tooltip = "^x88FFFF" .. quest.Info .. "^7\nOne of the following:\n" .. table.concat(quest.Options, "\n"),
--				apply = function(val, modList, enemyModList)
--				if val == "None" then
-+				shownFunc = offTree,
-+				hideIfInvalid = true,
-+				apply = function(val, modList, enemyModList, build)
-+				if val == "None" or not offTree(build) then
- 					return
- 				end
- 				applyModsFromString(source, val, modList)
 -- 
 2.56.1.windows.1
 

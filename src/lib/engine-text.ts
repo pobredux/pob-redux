@@ -232,7 +232,7 @@ const FIXES: Record<string, () => string> = {
   "Disable spirit-reserving persistent buffs, minions or meta gems, or drop Embrace the Night.": m.engine_anti_fix_no_spirit,
   "Doryani's Prototype sets nearby enemies' Lightning Resistance equal to yours. Lower your Lightning Resistance (ideally deep negative) to multiply damage.": m.engine_anti_fix_doryani,
   "Refund those jewel sockets or replace them with cluster jewels.": m.engine_anti_fix_jewels,
-  "Imported builds sometimes omit campaign quest Spirit (30 after Act 1, 60 after Act 3, 100 after Act 5). Verify quest rewards in Config, or trim reservations / add Spirit on sceptre, amulet or body armour.": m.engine_anti_fix_quest_spirit,
+  "Imported builds sometimes omit campaign quest Spirit (30 after Act 1, 60 after Act 3, 100 after Act 5). On a 1.0 tree, take the campaign rewards around the class start, or trim reservations / add Spirit on sceptre, amulet or body armour.": m.engine_anti_fix_quest_spirit,
   "Characters start at -50%. Quest rewards first, then suffixes on belt, boots, rings and body armour. An elemental rune in an armour piece is +14%.": m.engine_fix_res_poe2,
   "Your fire resistance also raises cold and lightning resistance. Stack fire resistance on gear or a Ruby Flask to cap all three.": m.engine_fix_res_fire_all,
   "The campaign leaves -60% after Act 10. Resistance suffixes on rings, amulet, belt, boots, gloves and helmet close it; a Purity aura or a resistance flask covers a gap.": m.engine_fix_res_poe1,

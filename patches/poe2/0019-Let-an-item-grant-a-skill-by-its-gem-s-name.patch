@@ -9,7 +9,7 @@ Skills marked fromItem are looked up by their base type name only, so Grants Ski
  1 file changed, 8 insertions(+)
 
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index c176b2f2a..5e5cf1d7c 100644
+index 2608f1224..a8afb6746 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
 @@ -2229,6 +2229,14 @@ for _, gem in ipairs(gems) do
@@ -26,7 +26,7 @@ index c176b2f2a..5e5cf1d7c 100644
 +end
  local function grantedExtraSkill(name, level, noSupports)
  	name = name:gsub(" skill","")
- 	if gemIdLookup[name] then
+ 	local skillId = gemIdLookup[name]
 -- 
 2.56.1.windows.1
 

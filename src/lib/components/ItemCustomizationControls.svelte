@@ -51,9 +51,7 @@
     data.implicitSources != null && data.shape.canBeInfluenced && !data.implicitSources.some((s) => s.id === "EXARCH" || s.id === "EATER"),
   );
 
-  function changeVariant(index: number, value: number) {
-    onchange({ operation: "variant", picks: data.variants.picks.map((p, i) => i === index ? value : p) });
-  }
+  const variantPicks = $derived(data.variants.picks.map((pick, i) => ({ ...pick, number: i + 1 })).filter((pick) => pick.options.length > 1));
 </script>
 
 <fieldset disabled={controlsBusy} class="controls">
@@ -88,11 +86,11 @@
     {/each}
   {/if}
 
-  {#if data.variants.names.length > 1}
+  {#if variantPicks.length > 0}
     <div class="label">{m.items_variants()}</div>
-    {#each data.variants.picks as pick, index}
-      <select class="select" aria-label={m.items_variant_number({ index: index + 1 })} value={pick} onchange={(e) => changeVariant(index, Number(e.currentTarget.value))}>
-        {#each data.variants.names as name, i}<option value={i + 1}>{name}</option>{/each}
+    {#each variantPicks as pick (pick.number)}
+      <select class="select" aria-label={m.items_variant_number({ index: pick.number })} value={pick.value} onchange={(e) => onchange({ operation: "variant", pick: pick.number, value: Number(e.currentTarget.value) })}>
+        {#each pick.options as option (option)}<option value={option}>{data.variants.names[option - 1]}</option>{/each}
       </select>
     {/each}
   {/if}

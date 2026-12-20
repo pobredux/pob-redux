@@ -524,7 +524,54 @@ fn customization_edits_drafts_and_commits_saved_items() {
             &json!({"raw":variant,"operation":"variant","picks":[2]}),
         )
         .unwrap();
-    assert_eq!(variants["variants"]["picks"][0], 2);
+    assert_eq!(variants["variants"]["picks"][0]["value"], 2);
+    let one = engine
+        .call(
+            "item_customize",
+            &json!({"raw":variant,"operation":"variant","pick":1,"value":2}),
+        )
+        .unwrap();
+    assert_eq!(one["raw"], variants["raw"]);
+
+    let customize = |raw: &Value, pick: u32, value: u32| {
+        engine
+            .call(
+                "item_customize",
+                &json!({"raw":raw,"operation":"variant","pick":pick,"value":value}),
+            )
+            .unwrap()
+    };
+    let versioned = json!(
+        "Rarity: Unique\nVersion candidate\nIron Ring\nVersion: Pre 1.0.0\nVersion: Current\nVariant: Fire\nVariant: Cold\nVariant: Old\nImplicits: 0\n{version:1}+10 to maximum Life\n{version:2}+90 to maximum Life\n{version:1,2}{variant:1}{group:1}+11% to Fire Resistance\n{version:1,2}{variant:2}{group:1}+12% to Cold Resistance\n{version:1}{variant:3}{group:1}+13% to Lightning Resistance"
+    );
+    let shown = |data: &Value| {
+        let preview = engine
+            .call("item_tooltip", &json!({"raw":data["raw"],"slotName":false}))
+            .unwrap();
+        lines(&json!({ "tooltip": preview }))
+    };
+    let current = engine
+        .call("item_customization", &json!({ "raw": versioned }))
+        .unwrap();
+    assert_eq!(current["variants"]["names"], json!(["Pre 1.0.0", "Current", "Fire", "Cold", "Old"]));
+    assert_eq!(
+        current["variants"]["picks"],
+        json!([{"value":2,"options":[1,2]},{"value":3,"options":[3,4]}])
+    );
+    assert!(shown(&current).contains("+90 to maximum Life"));
+    let cold = customize(&versioned, 2, 4);
+    assert!(shown(&cold).contains("+12% to Cold Resistance"));
+    let old = customize(&cold["raw"], 1, 1);
+    assert_eq!(
+        old["variants"]["picks"],
+        json!([{"value":1,"options":[1,2]},{"value":4,"options":[3,4,5]}])
+    );
+    let text = shown(&old);
+    assert!(text.contains("+10 to maximum Life") && text.contains("+12% to Cold Resistance"), "{text}");
+    let legacy_only = customize(&old["raw"], 2, 5);
+    assert!(shown(&legacy_only).contains("+13% to Lightning Resistance"));
+    let back = customize(&legacy_only["raw"], 1, 2);
+    assert_eq!(back["variants"]["picks"][1]["value"], 3);
     assert_eq!(snapshot(&engine), before);
 
     let weapon = "Rarity: Normal\nCrude Bow\nQuality: 0";

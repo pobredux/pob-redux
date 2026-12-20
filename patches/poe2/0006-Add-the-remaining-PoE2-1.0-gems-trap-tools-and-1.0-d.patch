@@ -10,11 +10,9 @@ Weapon default attacks (Sword Slash, Dagger Stab, Axe Slash, Claw Stab, Flail St
 
 Trap tools, which load with upstream's Trap mod flag, count as weapons in ModFlag.WeaponMask.
 
-Uniques follow the 1.0 game names and bases: Kingsguard, Infernoclasp, The Dancing Mirage, Horns of Bynden and Aerisvane's Wings take their 1.0 names (The Biting Gale, Molten Tenet, Vow of Naoma, Horns of Brynden, Pledge of Absolution); Nebuloch, Nightfall, Prism Guardian and Silks of Veneration move to their 1.0 bases; The Master's Reach is added. Living Bomb is a gem again, so the gem picker offers it.
+Living Bomb is a gem again, so the gem picker offers it.
 
 Frozen Spite's Ice Fragments reads its 1.0 stat name, ice_fragments_%_enemy_maximum_life_dealt_as_secondary_cold_damage. Bone Shrapnel's explosion has no life multiplier stat in 1.0, so a corpse explosion without one adds no damage instead of failing the calculation.
-
-ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Skill: Navira's Oasis" no longer stay cached as unparsed.
 ---
  src/Data/Gems.lua           | 1614 ++++++++++++++++++-
  src/Data/Global.lua         |    2 +-
@@ -25,14 +23,8 @@ ModCache is regenerated with REGENERATE_MOD_CACHE=1, so lines such as "Grants Sk
  src/Data/Skills/sup_dex.lua |  336 +++-
  src/Data/Skills/sup_int.lua |  529 ++++++-
  src/Data/Skills/sup_str.lua |  691 ++++++++-
- src/Data/Uniques/belt.lua   |    2 +-
- src/Data/Uniques/body.lua   |    6 +-
- src/Data/Uniques/gloves.lua |   13 +-
- src/Data/Uniques/helmet.lua |    2 +-
- src/Data/Uniques/mace.lua   |    2 +-
- src/Data/Uniques/shield.lua |    5 +-
  src/Modules/CalcOffence.lua |    7 +-
- 16 files changed, 9387 insertions(+), 81 deletions(-)
+ 10 files changed, 9366 insertions(+), 72 deletions(-)
 
 diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
 index 842b60dea..ea477959d 100644
@@ -2083,10 +2075,10 @@ index cb6b7ae88..715f1c4ea 100644
  KeywordFlag = { }
  -- Skill keywords
 diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
-index 45e003345..2926a3c3b 100644
+index a5f429b4b..52de04a00 100644
 --- a/src/Data/Skills/act_dex.lua
 +++ b/src/Data/Skills/act_dex.lua
-@@ -12174,4 +12174,327 @@ skills["BlazingVortexPlayer"] = {
+@@ -12181,4 +12181,327 @@ skills["BlazingVortexPlayer"] = {
  			},
  		},
  	}
@@ -2416,10 +2408,10 @@ index 45e003345..2926a3c3b 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index 3e00c50ed..68e923841 100644
+index 24ae1e7aa..5e0505a7d 100644
 --- a/src/Data/Skills/act_int.lua
 +++ b/src/Data/Skills/act_int.lua
-@@ -32914,4 +32914,2689 @@ skills["SpiritsOfSoleraiSpell"] = {
+@@ -32935,4 +32935,2689 @@ skills["SpiritsOfSoleraiSpell"] = {
  			},
  		},
  	}
@@ -5111,10 +5103,10 @@ index 3e00c50ed..68e923841 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
-index 16e65a491..879cfd3da 100644
+index 05c74f106..7197742db 100644
 --- a/src/Data/Skills/act_str.lua
 +++ b/src/Data/Skills/act_str.lua
-@@ -29165,4 +29165,320 @@ skills["SulphiteGrenadePlayer"] = {
+@@ -29169,4 +29169,320 @@ skills["SulphiteGrenadePlayer"] = {
  			},
  		},
  	}
@@ -9981,135 +9973,11 @@ index c20cf036c..3e0e13da8 100644
 +		},
 +	}
 +}			end
-diff --git a/src/Data/Uniques/belt.lua b/src/Data/Uniques/belt.lua
-index 9a412e5af..e5bd52e70 100644
---- a/src/Data/Uniques/belt.lua
-+++ b/src/Data/Uniques/belt.lua
-@@ -117,7 +117,7 @@ Implicits: 2
- {tags:attribute}+(10-20) to Dexterity
- When you kill a Rare monster, you gain its Modifiers for 60 seconds
- ]],[[
--Infernoclasp
-+Molten Tenet
- Plate Belt
- Source: No longer obtainable
- Variant: Pre 0.1.1
-diff --git a/src/Data/Uniques/body.lua b/src/Data/Uniques/body.lua
-index 0b68a4241..1acf01d38 100644
---- a/src/Data/Uniques/body.lua
-+++ b/src/Data/Uniques/body.lua
-@@ -135,7 +135,7 @@ Intimidate enemies when they Hit you
- {variant:2}{tags:resource,life}+1500 to maximum Life
- You have no Spirit
- ]],[[
--Kingsguard
-+The Biting Gale
- Full Plate
- {tags:resource,life}+(60-80) to maximum Life
- {tags:resource,mana}+(40-60) to maximum Mana
-@@ -407,7 +407,7 @@ Variant: Current
- Energy Shield Recharge is not interrupted by Damage if Recharge began Recently
- ]],[[
- Silks of Veneration
--Enlightened Robe
-+Arcane Raiment
- League: Dawn of the Hunt
- Variant: Pre 0.4.0
- Variant: Current
-@@ -748,7 +748,7 @@ Grants Skill: Level (1-20) Withering Presence
- Curses you inflict can affect Hexproof Enemies
- Withered you inflict has infinite Duration
- ]],[[
--The Dancing Mirage
-+Vow of Naoma
- Wayfarer Jacket
- Variant: Pre 0.1.1
- Variant: Current
-diff --git a/src/Data/Uniques/gloves.lua b/src/Data/Uniques/gloves.lua
-index b29881955..daf86e947 100644
---- a/src/Data/Uniques/gloves.lua
-+++ b/src/Data/Uniques/gloves.lua
-@@ -234,7 +234,7 @@ Variant: Current
- ]],
- -- Gloves: Armour/Evasion
- [[
--Aerisvane's Wings
-+Pledge of Absolution
- Burnished Gauntlets
- {tags:defences,armour,evasion}(80-120)% increased Armour and Evasion
- {tags:attack,speed}(8-14)% increased Attack Speed
-@@ -311,6 +311,17 @@ Your other Modifiers to Rarity of Items found do not apply
- {tags:resource,mana}Gain (4-6) Mana per enemy killed
- Enemies in your Presence killed by anyone count as being killed by you instead
- ]],[[
-+The Master's Reach
-+Tethering Bands
-+Implicits: 1
-+Grants Skill: Level (1-20) Untether
-+{tags:defences,armour,energy_shield}(200-300)% increased Armour and Energy Shield
-+{tags:resource,life}+(75-125) to maximum Life
-+{tags:attribute}+(15-25) to Intelligence
-+Reveal Weaknesses against Rare and Unique enemies
-+Eat a Soul when you Hit an enemy with an Open Weakness
-+(80-100)% of damage taken from enemies with an Open Weakness Recouped as Life
-+]],[[
- The Prisoner's Manacles
- Kalguuran Cuffs
- League: Dawn of the Hunt
-diff --git a/src/Data/Uniques/helmet.lua b/src/Data/Uniques/helmet.lua
-index 90e10e4dd..3fb17ddfb 100644
---- a/src/Data/Uniques/helmet.lua
-+++ b/src/Data/Uniques/helmet.lua
-@@ -52,7 +52,7 @@ Variant: Current
- (15-25)% increased Area of Effect
- {tags:defences,evasion}Unwavering Stance
- ]],[[
--Horns of Bynden
-+Horns of Brynden
- Rusted Greathelm
- Variant: Pre 0.1.1
- Variant: Current
-diff --git a/src/Data/Uniques/mace.lua b/src/Data/Uniques/mace.lua
-index 6cf22cacd..5b58e1af1 100644
---- a/src/Data/Uniques/mace.lua
-+++ b/src/Data/Uniques/mace.lua
-@@ -68,7 +68,7 @@ Grants Skill: Level (1-20) Thundergod's Wrath
- {variant:2}{tags:elemental,lightning,gem}+(2-4) to Level of all Lightning Skills
- ]],[[
- Nebuloch
--Brigand Mace
-+Execratus Hammer
- League: Dawn of the Hunt
- Implicits: 1
- Breaks (15-25) Armour on Hit
-diff --git a/src/Data/Uniques/shield.lua b/src/Data/Uniques/shield.lua
-index 9c1f472f8..214e5be22 100644
---- a/src/Data/Uniques/shield.lua
-+++ b/src/Data/Uniques/shield.lua
-@@ -57,7 +57,7 @@ Grants Skill: Raise Shield
- {variant:2,3}Blocking Damage Poisons the Enemy as though dealing 200 Base Chaos Damage
- ]],[[
- Nightfall
--Fortress Tower Shield
-+Glacial Fortress
- League: Runes of Aldur
- Implicits: 1
- Grants Skill: Raise Shield
-@@ -401,7 +401,8 @@ Grants Skill: Raise Shield
- {variant:2,3}{tags:resource,life}50% increased Life Regeneration rate
- ]],[[
- Prism Guardian
--Sectarian Crest Shield
-+{variant:1,2}Sectarian Crest Shield
-+{variant:3}Intricate Crest Shield
- League: Dawn of the Hunt
- Variant: Pre 0.2.1
- Variant: Pre 0.4.0
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 48c879142..0a6106cc9 100644
+index 01f9ab2c0..797382cc5 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -2606,10 +2606,11 @@ function calcs.offence(env, actor, activeSkill)
+@@ -2624,10 +2624,11 @@ function calcs.offence(env, actor, activeSkill)
  
  	-- Handle corpse and enemy explosions
  	local monsterLife = skillData.corpseLife or (env.enemyLevel and data.monsterLifeTable[env.enemyLevel] or 100)

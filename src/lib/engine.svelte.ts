@@ -2092,7 +2092,7 @@ export type ItemCustomizationEdit =
   | { operation: "affix"; table: "prefixes" | "suffixes"; index: number; modId: string; range?: number }
   | { operation: "affix"; table: "prefixes" | "suffixes"; index: number; seriesId: string; relativePosition: number }
   | { operation: "rune"; index: number; name: string }
-  | { operation: "variant"; picks: number[] }
+  | { operation: "variant"; pick: number; value: number }
   | { operation: "shape"; influences?: string[]; sockets?: ItemSocket[]; clusterSkill?: string; clusterNodeCount?: number }
   | { operation: "crucible"; selected: string[] }
   | { operation: "enchant"; line?: string; remove?: boolean; slot: number; skill?: string; source?: string }
@@ -2552,9 +2552,10 @@ export interface ItemShape {
 }
 
 export interface ItemVariants {
+  /** The item's versions, then its variants. */
   names: string[];
-  /** A 1-based index into `names` per pick; a Watcher's Eye takes two or three. */
-  picks: number[];
+  /** 1-based indexes into `names`: the version first when there is one, then each variant pick. */
+  picks: { value: number | null; options: number[] }[];
 }
 
 export interface PartyState {

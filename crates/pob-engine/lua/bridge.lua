@@ -632,6 +632,9 @@ local POE1_ACTS = {
 	{ level = 64, questPoints = 20 }, { level = 67, questPoints = 23 },
 }
 
+-- Area levels of the PoE2 quests that give passive points, two points each.
+local POE2_QUEST_LEVELS = { 10, 12, 21, 28, 34, 44, 47, 51, 56, 59, 63, 64 }
+
 local function questPointsForLevel(level, extra)
 	extra = extra or 0
 	if not IS_POE2 then
@@ -647,11 +650,9 @@ local function questPointsForLevel(level, extra)
 	end
 	-- Players run a few levels either side of a quest's area level, so a level only brackets the points.
 	local low, high = 0, 0
-	for _, quest in ipairs(data.questRewards) do
-		if quest.questPoints then
-			if quest.AreaLevel <= level - 3 then low = low + quest.questPoints end
-			if quest.AreaLevel <= level + 3 then high = high + quest.questPoints end
-		end
+	for _, areaLevel in ipairs(POE2_QUEST_LEVELS) do
+		if areaLevel <= level - 3 then low = low + 2 end
+		if areaLevel <= level + 3 then high = high + 2 end
 	end
 	return low, high, extra, extra
 end
@@ -1111,7 +1112,7 @@ M.get_build = function()
 		weaponSetMax = (build.maxWeaponSets or 0) + extraWs,
 		socketsUsed = socketsUsed or 0,
 		requiredLevelText = opt(build.controls.pointDisplay and build.controls.pointDisplay.req),
-		act = opt(build.Act),
+		act = opt(type(build.Act) == "number" and (build.Act == build.maxActs and "Endgame" or "Act " .. build.Act) or build.Act),
 	}
 	return {
 		points = points,
@@ -4495,30 +4496,56 @@ function itemUtil.setWeaponSet(itemSet, set)
 	end
 end
 
-function itemUtil.variantPickCount(item)
-	if not item.variantList then return 0 end
-	local n = 0
-	for _, flag in ipairs(itemUtil.PICK_FLAGS) do
-		if flag == true or item[flag] then n = n + 1 end
-	end
-	return n
+function itemUtil.usesGroups(item)
+	return item.variantGroups ~= nil and next(item.variantGroups) ~= nil
 end
 
-function itemUtil.pickNamesOf(item)
-	local names = array({})
-	for i, flag in ipairs(itemUtil.PICK_FLAGS) do
-		if flag == true or item[flag] then
-			local idx = item[itemUtil.PICK_FIELDS[i]]
-			if idx and item.variantList[idx] then names[#names + 1] = item.variantList[idx] end
+function itemUtil.versionCount(item)
+	local n = item.versionList and #item.versionList or 0
+	return n > 1 and n or 0
+end
+
+function itemUtil.variantSlots(item)
+	local slots = {}
+	if itemUtil.usesGroups(item) then
+		for id in pairs(item.variantGroups) do
+			if #item:GetVariantGroupOptions(id, false) > 0 then slots[#slots + 1] = { group = id, value = item.variantGroupSelections[id] } end
 		end
+		table.sort(slots, function(a, b) return a.group < b.group end)
+	elseif item.variantList then
+		for i, flag in ipairs(itemUtil.PICK_FLAGS) do
+			local field = itemUtil.PICK_FIELDS[i]
+			if flag == true or item[flag] then slots[#slots + 1] = { field = field, value = item[field] or 1 } end
+		end
+	end
+	return slots
+end
+
+-- Callers outside the bridge index this list: versions first, then variants.
+function itemUtil.choiceNames(item, limit)
+	local names = array({})
+	for i = 1, itemUtil.versionCount(item) do names[i] = item.versionList[i] end
+	for _, name in ipairs(item.variantList or {}) do
+		if limit and #names >= limit then break end
+		names[#names + 1] = name
 	end
 	return names
 end
 
--- A long list (a notable per variant) is cut; `variants` carries the full count.
-function itemUtil.variantNamesOf(item, limit)
+function itemUtil.choiceCount(item)
+	return itemUtil.versionCount(item) + (item.variantList and #item.variantList or 0)
+end
+
+function itemUtil.pickCount(item)
+	return #itemUtil.variantSlots(item) + (itemUtil.versionCount(item) > 0 and 1 or 0)
+end
+
+function itemUtil.pickNamesOf(item)
 	local names = array({})
-	for i = 1, math.min(limit, item.variantList and #item.variantList or 0) do names[i] = item.variantList[i] end
+	if itemUtil.versionCount(item) > 0 then names[1] = item.versionList[item.selectedVersion] end
+	for _, slot in ipairs(itemUtil.variantSlots(item)) do
+		names[#names + 1] = slot.value and item.variantList[slot.value] or nil
+	end
 	return names
 end
 
@@ -4543,10 +4570,10 @@ function itemUtil.itemSummary(item)
 		corrupted = item.corrupted == true,
 		quality = opt(item.quality),
 		itemLevel = opt(item.itemLevel),
-		variants = item.variantList and #item.variantList or 0,
-		variantPicks = itemUtil.variantPickCount(item),
-		variantNames = itemUtil.variantNamesOf(item, 40),
-		selectedVariants = item.variantList and itemUtil.pickNamesOf(item) or array({}),
+		variants = itemUtil.choiceCount(item),
+		variantPicks = itemUtil.pickCount(item),
+		variantNames = itemUtil.choiceNames(item, 40),
+		selectedVariants = itemUtil.pickNamesOf(item),
 		requirements = item.requirements and {
 			level = opt(item.requirements.level),
 			str = opt(item.requirements.str),
@@ -7158,22 +7185,66 @@ function itemUtil.dbFor(name)
 	return main.uniqueDB
 end
 
--- Missing picks repeat the first, so the chosen lines appear once.
+-- Picks index variantList. Missing legacy picks repeat the first, so the chosen lines appear once.
 function itemUtil.setPicks(item, picks)
-	if not item.variantList then return end
-	local n = #item.variantList
-	local first = math.max(1, math.min(n, picks[1] or item.variant or n))
-	for i, flag in ipairs(itemUtil.PICK_FLAGS) do
-		if flag == true or item[flag] then
-			item[itemUtil.PICK_FIELDS[i]] = math.max(1, math.min(n, picks[i] or first))
+	local slots = itemUtil.variantSlots(item)
+	if #picks > #slots then return false end
+	if itemUtil.usesGroups(item) then
+		local function fits(slot, idx) return item:IsVariantGroupOptionEligible(slot.group, idx) end
+		local chosen, used = {}, {}
+		local function place(i)
+			if i > #picks then return true end
+			for _, slot in ipairs(slots) do
+				if not chosen[slot.group] and not used[picks[i]] and fits(slot, picks[i]) then
+					chosen[slot.group], used[picks[i]] = picks[i], true
+					if place(i + 1) then return true end
+					chosen[slot.group], used[picks[i]] = nil, nil
+				end
+			end
+			return false
 		end
+		if not place(1) then return false end
+		for _, slot in ipairs(slots) do
+			if not chosen[slot.group] and slot.value and not used[slot.value] then
+				chosen[slot.group], used[slot.value] = slot.value, true
+			end
+		end
+		item.variantGroupSelections = chosen
+		item:NormaliseVariantSelections()
+	elseif item.variantList then
+		local n = #item.variantList
+		local first = math.max(1, math.min(n, picks[1] or item.variant or n))
+		for i, slot in ipairs(slots) do item[slot.field] = math.max(1, math.min(n, picks[i] or first)) end
+	end
+	return true
+end
+
+function itemUtil.applyChoices(item, specs, keep)
+	local versions, version, picks = itemUtil.versionCount(item), nil, {}
+	for _, spec in ipairs(specs) do
+		local idx = itemUtil.resolveVariant(item, spec)
+		if idx <= versions then version = idx else picks[#picks + 1] = idx - versions end
+	end
+	if version then
+		item.selectedVersion = version
+		item:NormaliseVariantSelections()
+	end
+	local slots = itemUtil.variantSlots(item)
+	if #picks > #slots then error(item.name .. " takes " .. #slots .. " variant pick" .. (#slots == 1 and "" or "s") .. ", not " .. #picks, 0) end
+	if keep and not itemUtil.usesGroups(item) then
+		for i = #picks + 1, #slots do picks[i] = slots[i].value end
+	end
+	if #picks > 0 and not itemUtil.setPicks(item, picks) then
+		local names = {}
+		for i, idx in ipairs(picks) do names[i] = item.variantList[idx] end
+		error(item.name .. " cannot have " .. table.concat(names, " with ") .. (versions > 0 and " on version " .. item.versionList[item.selectedVersion] or ""), 0)
 	end
 end
 
--- A variant given as its index, its exact name, or a substring of the name.
+-- A choice given as its index in choiceNames, its exact name, or a substring of the name.
 function itemUtil.resolveVariant(item, spec)
-	local list = item.variantList
-	if not list then error(item.name .. " has no variants", 0) end
+	local list = itemUtil.choiceNames(item)
+	if #list == 0 then error(item.name .. " has no variants", 0) end
 	local n = tonumber(spec)
 	if n then
 		if n < 1 or n > #list then error(item.name .. " has " .. #list .. " variants; " .. n .. " is out of range", 0) end
@@ -7277,10 +7348,8 @@ M.preview_item = function(p)
 		local dbItem = itemUtil.dbFor(p.db).list[p.name]
 		if not dbItem then error("unknown database item " .. tostring(p.name) .. "; search_item_db gives the names", 0) end
 		item = new("Item"):Item(dbItem:BuildRaw())
-		local picks = {}
-		for i, v in ipairs(type(p.variants) == "table" and p.variants or {}) do picks[i] = itemUtil.resolveVariant(item, v) end
-		if #picks > 0 then
-			itemUtil.setPicks(item, picks)
+		if type(p.variants) == "table" and #p.variants > 0 then
+			itemUtil.applyChoices(item, p.variants)
 			item:BuildAndParseRaw()
 		end
 	else
@@ -7365,8 +7434,6 @@ M.item_db_list = function(p)
 		for _, ml in ipairs(item.implicitModLines or {}) do
 			if item:CheckModLineVariant(ml) then implicits[#implicits + 1] = ml.line end
 		end
-		local variantNames = array({})
-		for vi = 1, math.min(40, item.variantList and #item.variantList or 0) do variantNames[vi] = item.variantList[vi] end
 		local shortBy = null
 		if attrs and req then
 			local miss = {}
@@ -7387,10 +7454,10 @@ M.item_db_list = function(p)
 			implicits = implicits,
 			mods = itemUtil.activeModLines(item),
 			notCounted = strArray(M._nc.itemLines(item)),
-			variants = item.variantList and #item.variantList or 0,
-			variantPicks = itemUtil.variantPickCount(item),
-			variantNames = variantNames,
-			selectedVariants = item.variantList and itemUtil.pickNamesOf(item) or array({}),
+			variants = itemUtil.choiceCount(item),
+			variantPicks = itemUtil.pickCount(item),
+			variantNames = itemUtil.choiceNames(item, 40),
+			selectedVariants = itemUtil.pickNamesOf(item),
 			upgrade = item.upgradePaths and true or false,
 		}
 	end
@@ -7504,15 +7571,9 @@ M.item_db_equip = function(p)
 	local dbItem = itemUtil.dbFor(p.db).list[p.name]
 	if not dbItem then error("unknown database item " .. tostring(p.name), 0) end
 	local item = new("Item"):Item(dbItem:BuildRaw())
-	local picks = {}
-	if p.variant ~= nil then picks[1] = itemUtil.resolveVariant(item, p.variant) end
-	if type(p.variants) == "table" then
-		for i, v in ipairs(p.variants) do picks[i] = itemUtil.resolveVariant(item, v) end
-	end
-	if #picks > 0 then
-		local n = itemUtil.variantPickCount(item)
-		if #picks > n then error(item.name .. " takes " .. n .. " variant pick" .. (n == 1 and "" or "s") .. ", not " .. #picks, 0) end
-		itemUtil.setPicks(item, picks)
+	local choices = type(p.variants) == "table" and #p.variants > 0 and p.variants or { p.variant }
+	if #choices > 0 then
+		itemUtil.applyChoices(item, choices)
 		item:BuildAndParseRaw()
 	end
 	local charLevel = build.characterLevel or 1
@@ -7522,7 +7583,7 @@ M.item_db_equip = function(p)
 	end
 	local r = M.equip_item_raw({ text = item.raw, slot = p.slotName, strict = p.strict })
 	local equipped = build.itemsTab.items[r.itemId]
-	r.variants = equipped and equipped.variantList and itemUtil.pickNamesOf(equipped) or array({})
+	r.variants = equipped and itemUtil.pickNamesOf(equipped) or array({})
 	r.mods = equipped and itemUtil.activeModLines(equipped) or array({})
 	return r
 end
@@ -8852,13 +8913,24 @@ M.set_item_props = function(p)
 end
 
 function itemUtil.variantInfo(item)
-	local picks = array({})
-	if item.variantList then
-		for i, flag in ipairs(itemUtil.PICK_FLAGS) do
-			if flag == true or item[flag] then picks[#picks + 1] = item[itemUtil.PICK_FIELDS[i]] or 1 end
-		end
+	local picks, versions = array({}), itemUtil.versionCount(item)
+	local function range(from, to)
+		local out = array({})
+		for i = from, to do out[#out + 1] = i end
+		return out
 	end
-	return { names = strArray(item.variantList or {}), picks = picks }
+	if versions > 0 then picks[1] = { value = item.selectedVersion, options = range(1, versions) } end
+	for _, slot in ipairs(itemUtil.variantSlots(item)) do
+		local options
+		if slot.group then
+			options = array({})
+			for i, idx in ipairs(item:GetVariantGroupOptions(slot.group, true)) do options[i] = idx + versions end
+		else
+			options = range(versions + 1, versions + #item.variantList)
+		end
+		picks[#picks + 1] = { value = slot.value and slot.value + versions or null, options = options }
+	end
+	return { names = strArray(itemUtil.choiceNames(item)), picks = picks }
 end
 
 M.item_variants = function(p)
@@ -8866,20 +8938,23 @@ M.item_variants = function(p)
 	return itemUtil.variantInfo(itemUtil.requireItem(p))
 end
 
--- params: { itemId, picks = { one variant per pick: its index, name or a substring } }
+-- params: { itemId, picks = { versions or variants: index, name or a substring } } or { itemId, pick, value } to change one pick.
 M.set_item_variant = function(p)
 	ensureBuild()
 	local item = itemUtil.requireItem(p)
-	if not item.variantList then error(item.name .. " has no variants", 0) end
-	local wanted = type(p.picks) == "table" and p.picks or {}
-	local picks, ordinal = {}, 0
-	for i, flag in ipairs(itemUtil.PICK_FLAGS) do
-		if flag == true or item[flag] then
-			ordinal = ordinal + 1
-			picks[i] = wanted[ordinal] ~= nil and itemUtil.resolveVariant(item, wanted[ordinal]) or item[itemUtil.PICK_FIELDS[i]] or 1
-		end
+	if p.pick ~= nil then
+		local versions, value = itemUtil.versionCount(item), tonumber(p.value)
+		local at = tonumber(p.pick) - (versions > 0 and 1 or 0)
+		local slot = itemUtil.variantSlots(item)[at]
+		if not value or value < 1 or value > itemUtil.choiceCount(item) or (at > 0 and value <= versions) then error("unknown variant", 0) end
+		if at == 0 then item.selectedVersion = value
+		elseif not slot then error("unknown variant pick", 0)
+		elseif slot.group then item.variantGroupSelections[slot.group] = value - versions
+		else item[slot.field] = value - versions end
+		if versions > 0 or itemUtil.usesGroups(item) then item:NormaliseVariantSelections() end
+	else
+		itemUtil.applyChoices(item, type(p.picks) == "table" and p.picks or {}, true)
 	end
-	itemUtil.setPicks(item, picks)
 	itemUtil.commitItemEdit(item)
 	return itemUtil.variantInfo(item)
 end
@@ -11488,16 +11563,27 @@ function plannerUtil.attributeFromId(stringId)
 	end
 end
 
--- A new build takes every fixed campaign reward; a planner stage takes those whose area its level has reached.
+-- Area levels of the campaign rewards that have no choice to make.
+plannerUtil.REWARD_LEVELS = {
+	QuestFlagRewardPassiveCroneDropUsed = 2,
+	QuestFlagRewardPassiveSpiritDraught1Used = 11,
+	QuestFlagRewardPassiveManorGargoyleUsed = 15,
+	QuestFlagRewardPassiveKinarhaShrineActivated = 30,
+	QuestFlagRewardPassiveSpiritDraught2Used = 36,
+	QuestFlagRewardPassiveSoulCoreConsumableUsed = 37,
+	QuestFlagRewardPassiveNavaliCorpseActivated = 51,
+	["QuestFlagRewardPassiveWaterWheelVial-TitansHeadUsed"] = 61,
+	QuestFlagRewardPassiveGemcrustSkullUsed = 61,
+}
+
 function plannerUtil.allocCampaignRewards(spec, level)
-	if not spec.tree.campaignRewards then return end
-	local input = copyTable(build.configTab.input, true)
-	for _, quest in ipairs(data.questRewards or {}) do
-		if quest.useConfig ~= false and (quest.AreaLevel or 0) > level then
-			input["quest" .. quest.Description .. quest.Area .. quest.Info] = quest.Options and "None" or false
+	for _, reward in ipairs(spec.tree.campaignRewards or {}) do
+		if (plannerUtil.REWARD_LEVELS[reward.stringId] or math.huge) <= level then
+			local node = spec.nodes[reward.id]
+			node.alloc = true
+			spec.allocNodes[node.id] = node
 		end
 	end
-	spec:AllocCampaignRewardsFromConfig(input)
 end
 
 function plannerUtil.connectors(spec, listed)
@@ -17386,9 +17472,24 @@ jewelUtil.jewelRun = nil
 function jewelUtil.variantLines(item, idx)
 	local out = {}
 	for _, ml in ipairs(item.explicitModLines or {}) do
-		if ml.variantList and ml.variantList[idx] then out[#out + 1] = ml.line end
+		if ml.variantList and ml.variantList[idx] and (not ml.versionList or ml.versionList[item.selectedVersion]) then out[#out + 1] = ml.line end
 	end
 	return out
+end
+
+-- PoB fills every variant group when it parses; groups without a pick are emptied again so a score holds only the picks.
+function jewelUtil.applyPicks(item, picks)
+	if not itemUtil.setPicks(item, picks) then return false end
+	item:BuildAndParseRaw()
+	if itemUtil.usesGroups(item) then
+		local wanted = {}
+		for _, idx in ipairs(picks) do wanted[idx] = true end
+		for group, idx in pairs(item.variantGroupSelections) do
+			if not wanted[idx] then item.variantGroupSelections[group] = nil end
+		end
+		item:BuildModList()
+	end
+	return true
 end
 
 function jewelUtil.pickNames(item, picks)
@@ -17552,8 +17653,13 @@ function jewelUtil.relevantVariants(item, ctx)
 		if name == "Current" then hasCurrent = true end
 	end
 	local out = {}
+	local slots = itemUtil.variantSlots(item)
 	for idx, name in ipairs(item.variantList) do
 		local keep = not (hasCurrent and name:match("^Pre "))
+		if keep and itemUtil.usesGroups(item) then
+			keep = false
+			for _, slot in ipairs(slots) do keep = keep or item:IsVariantGroupOptionEligible(slot.group, idx) end
+		end
 		for _, line in ipairs(jewelUtil.variantLines(item, idx)) do
 			local skill = line:match("to Level of all (.+) Skills$")
 			if skill then keep = keep and ctx.skills[skill:lower()] == true end
@@ -17681,8 +17787,9 @@ M.jewel_plan = function(p)
 				run.notScored[#run.notScored + 1] = { name = cand.name, reason = "multiplies corrupted magic jewels and none is socketed", mods = mods }
 				return
 			end
-			local variantIdx = item.variantList and jewelUtil.relevantVariants(item, ctx) or {}
-			if item.variantList and #variantIdx == 0 then
+			local hasPicks = #itemUtil.variantSlots(item) > 0
+			local variantIdx = hasPicks and jewelUtil.relevantVariants(item, ctx) or {}
+			if hasPicks and #variantIdx == 0 then
 				run.notScored[#run.notScored + 1] = { name = cand.name, reason = "none of its " .. #item.variantList .. " variants applies to this build (its skills or unallocated notables)", mods = mods }
 				return
 			end
@@ -17726,8 +17833,7 @@ M.score_jewel_variants = function(chunk)
 		results[1] = { idx = null, out = jewelUtil.jewelHeadline(calcFunc, chunk.slot, item) }
 	else
 		for _, i in ipairs(idx) do
-			itemUtil.setPicks(item, { tonumber(i) })
-			item:BuildAndParseRaw()
+			if not jewelUtil.applyPicks(item, { tonumber(i) }) then error("unknown variant " .. tostring(i) .. " of " .. item.name, 0) end
 			results[#results + 1] = { idx = tonumber(i), out = jewelUtil.jewelHeadline(calcFunc, chunk.slot, item) }
 		end
 	end
@@ -17803,7 +17909,7 @@ M.jewel_finish = function(p)
 		local item, rules = entry.item, entry.rules
 		local slotName = sk.slot.slotName
 		if #singles == 0 then return nil end
-		local picks = itemUtil.variantPickCount(item)
+		local picks, grouped = #itemUtil.variantSlots(item), itemUtil.usesGroups(item)
 		if picks == 0 then
 			return row(item, sk, nil, singles[1].score, singles[1].out)
 		end
@@ -17868,12 +17974,12 @@ M.jewel_finish = function(p)
 						local trial = {}
 						for _, idx in ipairs(chosen) do trial[#trial + 1] = idx end
 						trial[#trial + 1] = s.idx
-						itemUtil.setPicks(item, trial)
-						item:BuildAndParseRaw()
-						local sc, out = score(slotName, item)
-						local better = sc > bestSc + 1e-9
-						if (better or requiredLeft) and (not bestEntrySc or sc > bestEntrySc) then
-							best, bestEntrySc, bestEntryOut = s, sc, out
+						if jewelUtil.applyPicks(item, trial) then
+							local sc, out = score(slotName, item)
+							local better = sc > bestSc + 1e-9
+							if (better or requiredLeft or grouped) and (not bestEntrySc or sc > bestEntrySc) then
+								best, bestEntrySc, bestEntryOut = s, sc, out
+							end
 						end
 					end
 				end
@@ -17882,8 +17988,7 @@ M.jewel_finish = function(p)
 				bestSc, bestOut = bestEntrySc, bestEntryOut
 			end
 		end
-		itemUtil.setPicks(item, chosen)
-		item:BuildAndParseRaw()
+		jewelUtil.applyPicks(item, chosen)
 		return row(item, sk, chosen, bestSc, bestOut, { alternatives = alternatives })
 	end
 
@@ -18900,7 +19005,7 @@ M.sanity_check = function()
 			add("spirit.over", "high", "spirit",
 				string.format("spirit is over-reserved by %d (%d reserved of %d)", -s.spiritUnreserved, s.spiritReserved, s.spirit),
 				missingQuestSpirit
-					and "Imported builds sometimes omit campaign quest Spirit (30 after Act 1, 60 after Act 3, 100 after Act 5). Verify quest rewards in Config, or trim reservations / add Spirit on sceptre, amulet or body armour."
+					and "Imported builds sometimes omit campaign quest Spirit (30 after Act 1, 60 after Act 3, 100 after Act 5). On a 1.0 tree, take the campaign rewards around the class start, or trim reservations / add Spirit on sceptre, amulet or body armour."
 					or "Disable or trim a persistent buff, minion or meta gem, or add spirit on sceptre, amulet or body armour.")
 		elseif s.characterLevel >= 15 and s.spiritUnreserved >= 30 and not keys.ancestralBond and not keys.noSpirit then
 			-- 30 spirit is the cheapest herald, so below that there is nothing to spend on.

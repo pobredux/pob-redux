@@ -389,8 +389,9 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   as in the game. Click one to take it; it costs no passive point, and its tooltip says where the game
   gives it. A reward with a choice (the tattoos, Venom Draught, the Clan Relics and others) opens the
   same option menu as a choose-one node; right-click a taken one to change its choice. Importing a character
-  takes the rewards and choices it earned. **Reset** keeps the rewards. A build saved before this takes
-  the rewards its Quest Rewards config had on, once; on a 1.0 tree those config options are hidden.
+  takes the rewards and choices it earned, and a Build Planner stage takes the ones without a choice that its
+  level has reached. A new build starts with none. **Reset** keeps the rewards. Trees before 1.0 have no such
+  nodes, and Config has no quest reward options, as in PoB: convert the tree to 1.0 to add the rewards.
 - Prospero's Coin sockets (PoE2 Assassin): two coin sockets sit under Prospero's Blade, as in the game. They
   light up once the Blade is allocated. Click one to pick a coin from the build's items, remove the one in it,
   or go to Items to add one; hovering shows the socketed coin. They are the Items view's Prospero's Coin slots.
