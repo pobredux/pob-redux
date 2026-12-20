@@ -2098,6 +2098,7 @@
   "chat_skip": "Atla",
   "chat_allow_all": "tümüne izin ver",
   "chat_web_lookup": "Web üzerinden {site} okunur.",
+  "chat_code_lookup": "Bu işlem PoB kodunu çözer; internetten bir şey indirilmez.",
   "chat_allow": "İzin ver",
   "chat_allow_site": "Bu site için her zaman",
   "chat_working": "çalışıyor",

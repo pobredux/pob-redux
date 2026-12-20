@@ -59,6 +59,7 @@ export const ALLOWED = new Set([
   "search_poedb",
   "search_wiki",
   "read_web_page",
+  "read_build_source",
   // write, approval-gated
   "new_build",
   "alloc_node",

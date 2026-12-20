@@ -3,6 +3,7 @@
   import { osKeys, shortcutKey } from "$lib/keys";
   import { onMount, tick } from "svelte";
   import { chat, DEFAULT_WIDTH, experimentDelta, lookupSite, MAX_WIDTH, MIN_WIDTH, type ToolTurn } from "$lib/state/chat.svelte";
+  import { POB_CODE_SITE } from "$lib/ai/lookup";
   import Icon from "$lib/components/Icon.svelte";
   import ModelPicker from "$lib/components/ModelPicker.svelte";
   import TraitsPicker from "$lib/components/TraitsPicker.svelte";
@@ -496,7 +497,7 @@
               {/if}
               {#if turn.status === "awaiting" && turn.lookup}
                 <div class="approve">
-                  <span>{m.chat_web_lookup({ site: lookupSite(turn) })}</span>
+                  <span>{lookupSite(turn) === POB_CODE_SITE ? m.chat_code_lookup() : m.chat_web_lookup({ site: lookupSite(turn) })}</span>
                   <button class="btn sm" onclick={() => chat.resolveApproval(turn.id, true)}>{m.chat_allow()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, true, true)}>{m.chat_allow_site()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, false)}>{m.chat_skip()}</button>
