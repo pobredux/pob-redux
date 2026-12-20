@@ -46,6 +46,14 @@ export type PluginDef = {
   games: readonly Game[];
   views?: PluginView[];
   data?: PluginData;
+  communitySources?: CommunitySource[];
+};
+
+export type CommunitySource = {
+  id: string;
+  game?: Game;
+  label: () => string;
+  component: () => Promise<{ default: Component<{ source: string }> }>;
 };
 
 const core = (id: CoreView, label: () => string, name: string, icon: IconName, key: string, minWidth: number): ViewDef => ({
@@ -86,6 +94,11 @@ export function registerPlugin(def: PluginDef) {
   if (!def.author?.trim()) throw new Error(`plugin ${def.id}: author is required`);
   if (!def.games?.length || def.games.some((g) => g !== "poe1" && g !== "poe2")) throw new Error(`plugin ${def.id}: games must list poe1, poe2 or both`);
   const views = def.views ?? [];
+  const sources = def.communitySources ?? [];
+  for (const s of sources) {
+    if (!validId(s.id) || sources.filter((other) => other.id === s.id).length > 1) throw new Error(`plugin ${def.id}: invalid or duplicate Community source id ${s.id}`);
+    if (s.game && !def.games.includes(s.game)) throw new Error(`plugin ${def.id}: Community source ${s.id} uses an unsupported game`);
+  }
   for (const v of views) {
     if (!validId(v.id)) throw new Error(`plugin ${def.id}: "${v.id}" is not a valid view id`);
     if (all.some((d) => d.id === v.id) || views.filter((o) => o.id === v.id).length > 1) throw new Error(`plugin ${def.id}: view id "${v.id}" is taken`);

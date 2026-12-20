@@ -1,0 +1,18 @@
+[package]
+name = "pobredux-plugin-external-builds"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+pobredux-plugin-api = { path = "../../../crates/pobredux-plugin-api" }
+serde_json.workspace = true
+regex = "1"
+
+[dev-dependencies]
+pob-engine = { path = "../../../crates/pob-engine", default-features = false }
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "system-proxy", "blocking"] }
+
+[lints]
+workspace = true
