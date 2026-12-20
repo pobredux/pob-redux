@@ -9,7 +9,6 @@ use serde_json::Value;
 
 use crate::sites;
 
-const UA: &str = "pob-redux/0.1 Path of Building";
 const MAX_PLANNERS: usize = 8;
 
 #[derive(Serialize, Clone, Debug)]
@@ -80,21 +79,18 @@ fn title_of(html: &str) -> Option<String> {
     (!title.is_empty()).then_some(title)
 }
 
-async fn get_text(client: &reqwest::Client, url: &str) -> Result<String, String> {
-    let resp = client.get(url).send().await.map_err(|e| format!("Maxroll: {e}"))?;
-    let status = resp.status();
-    if status == reqwest::StatusCode::NOT_FOUND {
-        return Err(format!("Maxroll has nothing at {url}"));
-    }
-    if !status.is_success() {
-        return Err(format!("Maxroll returned HTTP {status}"));
-    }
-    resp.text().await.map_err(|e| format!("Maxroll: {e}"))
+async fn get_text(url: &str) -> Result<String, String> {
+    crate::source_net::fetch(url, 2 << 20).await.map(|(_, body)| body).map_err(|e| message(url, e))
+}
+
+fn message(url: &str, error: String) -> String {
+    if error == "source_http:404" { return format!("Maxroll has nothing at {url}"); }
+    crate::source_net::site_message("Maxroll", error)
 }
 
 /// A planner's name and its `pobLinks` as (name, link) pairs.
-async fn planner(client: &reqwest::Client, game: &str, id: &str) -> Result<(String, Vec<(String, String)>), String> {
-    let text = get_text(client, &format!("https://planners.maxroll.gg/profiles/{game}/{id}")).await?;
+async fn planner(game: &str, id: &str) -> Result<(String, Vec<(String, String)>), String> {
+    let text = get_text(&format!("https://planners.maxroll.gg/profiles/{game}/{id}")).await?;
     let profile: Value = serde_json::from_str(&text).map_err(|_| "Maxroll returned something other than JSON".to_string())?;
     let name = profile["name"].as_str().unwrap_or_default().trim().to_string();
     let data: Value = profile["data"].as_str().and_then(|s| serde_json::from_str(s).ok()).unwrap_or(Value::Null);
@@ -133,15 +129,10 @@ fn add(links: &mut Vec<PobLink>, game: &str, name: &str, source: String, link: &
 /// Every PoB link a guide or planner offers, the planners' own links first.
 pub async fn resolve(url: &str) -> Result<Resolved, String> {
     let page = page(url).ok_or_else(|| "Not a Maxroll build guide or planner link".to_string())?;
-    let client = reqwest::Client::builder()
-        .user_agent(UA)
-        .timeout(std::time::Duration::from_secs(20))
-        .build()
-        .map_err(|e| e.to_string())?;
     let mut links = Vec::new();
     let (title, page_url) = match page {
         Page::Planner { game, id } => {
-            let (name, found) = planner(&client, game, &id).await?;
+            let (name, found) = planner(game, &id).await?;
             let source = if name.is_empty() { format!("Planner {id}") } else { name.clone() };
             for (n, l) in &found {
                 add(&mut links, game, n, source.clone(), l);
@@ -150,9 +141,9 @@ pub async fn resolve(url: &str) -> Result<Resolved, String> {
         }
         Page::Guide { game, slug } => {
             let page_url = format!("https://maxroll.gg/{game}/build-guides/{slug}");
-            let html = get_text(&client, &page_url).await?.replace("\\/", "/").replace("\\u002F", "/");
+            let html = get_text(&page_url).await?.replace("\\/", "/").replace("\\u002F", "/");
             for id in ids_after(&html, &format!("maxroll.gg/{game}/planner/")).into_iter().take(MAX_PLANNERS) {
-                match planner(&client, game, &id).await {
+                match planner(game, &id).await {
                     Ok((name, found)) => {
                         let source = if name.is_empty() { format!("Planner {id}") } else { name };
                         for (n, l) in &found {
@@ -176,7 +167,16 @@ pub async fn resolve(url: &str) -> Result<Resolved, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ids_after, page, title_of, Page};
+    use super::{ids_after, message, page, title_of, Page};
+
+    #[test]
+    fn source_errors_keep_import_wording() {
+        let url = "https://maxroll.gg/poe/build-guides/x";
+        assert_eq!(message(url, "source_http:404".into()), format!("Maxroll has nothing at {url}"));
+        assert_eq!(message(url, "source_http:500".into()), "Maxroll returned HTTP 500 Internal Server Error");
+        assert_eq!(message(url, "source_timeout".into()), "Maxroll: the request timed out");
+        assert_eq!(message(url, "source_network:builder error".into()), "Maxroll: could not connect (builder error)");
+    }
 
     #[test]
     fn pages() {
