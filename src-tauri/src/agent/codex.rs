@@ -183,25 +183,17 @@ impl Proc {
             "config": config,
         });
 
-        let resume = s.resume.lock().unwrap().clone();
-        let mut started = match resume {
-            Some(id) => server.rpc.request("thread/resume", json!({ "threadId": id, "excludeTurns": true, "config": params["config"] })).await.ok(),
-            None => None,
+        // No environment means no shell, file or image tools and no project AGENTS.md; older versions lack the field.
+        params["environments"] = json!([]);
+        // Ephemeral threads cannot be resumed, so each process starts one and its first message carries the earlier turns.
+        let started = match server.rpc.request("thread/start", params.clone()).await {
+            Ok(v) => v,
+            Err(_) => {
+                params.as_object_mut().map(|p| p.remove("environments"));
+                server.rpc.request("thread/start", params).await.map_err(|e| server.explain(e))?
+            }
         };
-        if started.is_none() {
-            // No environment means no shell, file or image tools and no project AGENTS.md; older versions lack the field.
-            params["environments"] = json!([]);
-            started = match server.rpc.request("thread/start", params.clone()).await {
-                Ok(v) => Some(v),
-                Err(_) => {
-                    params.as_object_mut().map(|p| p.remove("environments"));
-                    Some(server.rpc.request("thread/start", params).await.map_err(|e| server.explain(e))?)
-                }
-            };
-        }
-        let started = started.unwrap_or_default();
         let thread = started["thread"]["id"].as_str().ok_or("Codex did not open a conversation")?.to_string();
-        *s.resume.lock().unwrap() = Some(thread.clone());
         Ok(Self { server, thread, totals: [0; 4] })
     }
 

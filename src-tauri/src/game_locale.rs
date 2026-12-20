@@ -6,11 +6,10 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
 use serde::Deserialize;
-use tauri::{AppHandle, Manager, State};
+use tauri::{AppHandle, Manager};
 
 use crate::downloads::{self, Job};
 use crate::game::Game;
-use crate::AppState;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -55,11 +54,10 @@ fn decode_zst_file(path: &Path) -> Result<String, String> {
 }
 
 #[tauri::command]
-pub async fn read_game_locale(app: AppHandle, state: State<'_, AppState>, locale: String) -> Result<Option<String>, String> {
+pub async fn read_game_locale(app: AppHandle, game: Game, locale: String) -> Result<Option<String>, String> {
     if locale.is_empty() || locale == "en" || !locale.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
         return Ok(None);
     }
-    let game = state.game();
 
     if let Some(dev_path) = dev_file(game, &locale) {
         return tauri::async_runtime::spawn_blocking(move || decode_zst_file(&dev_path).map(Some))

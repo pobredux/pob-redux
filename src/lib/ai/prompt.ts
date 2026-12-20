@@ -1,4 +1,5 @@
 import type { Game } from "$lib/state/game.svelte";
+import { LOCALIZED_REPLIES } from "./game-terms";
 
 const ANSWER = `
 
@@ -733,8 +734,12 @@ const replyIn = (name: string) => `
 Reply in ${name}, the language of the user's interface, unless the user writes
 in another language. The interface may show Path of Exile names (skills, gems,
 passives, items, mods, classes and ascendancies) in the user's language, but the
-tools take and return them in English: call tools with the English names, and
-keep those names in English in replies, exactly as the tools return them.
+tools take and return canonical English names and lines. Use the per-message
+Game terms context to resolve localized user terms to canonical English before
+calling tools. Keep IDs, tool names, argument keys and payloads canonical.
+When entries are ambiguous, look up the candidates and clarify if necessary.
+${LOCALIZED_REPLIES.prompt}The locale context may be unavailable; then use tool lookups and English names.
+These rules also apply when resuming an older conversation.
 `;
 
 /** For the panel's own loop, which starts with part of the registry. */
