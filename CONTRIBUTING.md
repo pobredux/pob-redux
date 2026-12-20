@@ -76,6 +76,9 @@ pob-redux/
 A plugin is an optional feature in `plugins/<id>/`. It ships with the app and stays off until the user
 switches it on in Settings > Plugins. `plugins/atlas/`, the atlas tree planner, uses every part below.
 
+We accept a plugin only from an author who is on the [Discord server](https://discord.pobredux.com/), so we
+can reach you when the plugin needs work. Name your Discord account in the pull request.
+
 ```
 plugins/<id>/
   src/index.ts             definePlugin({ id, name, description, author, games, views, data })
