@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Popcorn8493 <160625122+Popcorn8493@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 23:13:44 -0500
+Subject: [PATCH] Add support for Ambushing modifiers (#2770)
+
+---
+ src/Modules/CalcOffence.lua | 10 +++++-----
+ src/Modules/ModParser.lua   |  8 ++++++++
+ 2 files changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index ea8962fe2..d00e33747 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -4681,13 +4681,13 @@ function calcs.offence(env, actor, activeSkill)
+ 						damageTypeHitMin = damageTypeHitMin * allMult
+ 						damageTypeHitMax = damageTypeHitMax * allMult
+ 					end
+-					if skillModList:Flag(skillCfg, "LuckyHits")
+-					or (pass == 2 and damageType == "Lightning" and skillModList:Flag(skillCfg, "LightningNoCritLucky"))
+-					or (pass == 1 and skillModList:Flag(skillCfg, "CritLucky"))
+-					or ((damageType == "Lightning" or damageType == "Cold" or damageType == "Fire") and skillModList:Flag(skillCfg, "ElementalLuckHits")) then
++					if skillModList:Flag(cfg, "LuckyHits")
++					or (pass == 2 and damageType == "Lightning" and skillModList:Flag(cfg, "LightningNoCritLucky"))
++					or (pass == 1 and skillModList:Flag(cfg, "CritLucky"))
++					or ((damageType == "Lightning" or damageType == "Cold" or damageType == "Fire") and skillModList:Flag(cfg, "ElementalLuckHits")) then
+ 						damageTypeLuckyChance = 1
+ 					else
+-						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", skillCfg, damageType.."LuckyHitsChance", "LuckyHitsChance"), 100) / 100
++						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", cfg, damageType.."LuckyHitsChance", "LuckyHitsChance"), 100) / 100
+ 					end
+ 					damageTypeHitAvgNotLucky = (damageTypeHitMin / 2 + damageTypeHitMax / 2)
+ 					damageTypeHitAvgLucky = (damageTypeHitMin / 3 + 2 * damageTypeHitMax / 3)
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 9ab79d5e5..dc4a081d5 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -1191,6 +1191,7 @@ local modFlagList = {
+ 	["with chaos skills"] = { keywordFlags = KeywordFlag.Chaos },
+ 	["with physical skills"] = { keywordFlags = KeywordFlag.Physical },
+ 	["with channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
++	["with ambushing skills"] = { tagList = { { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack } } },
+ 	["with non-channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel, neg = true } },
+ 	["channelling"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
+ 	["channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
+@@ -4502,6 +4503,13 @@ local specialModList = {
+ 	["damage with hits is lucky against heavy stunned enemies"] = { mod("LuckyHitsChance", "BASE", 100, { type = "ActorCondition", actor = "enemy", var = "HeavyStunned" }) },
+ 	["damage with hits is lucky against enemies that are on low life"] = { mod("LuckyHitsChance", "BASE", 100, { type = "ActorCondition", actor = "enemy", var = "LowLife" }) },
+ 	["your damage with hits is lucky"] = { mod("LuckyHitsChance", "BASE", 100) },
++	["damage of ambushing hits with this weapon is lucky"] = { mod("LuckyHitsChance", "BASE", 100, nil, 0, { type = "Condition", var = "{Hand}Attack" }, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack }) },
++	["ambushing hits with this weapon inflict bleeding"] = { mod("BleedChance", "BASE", 100, nil, ModFlag.Hit, { type = "Condition", var = "{Hand}Attack" }, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Attack }) },
++	-- Lunaris Boosted: Strikes convert Physical to Cold, inflict increased Freeze buildup (extra Freeze consumptions are not modelled)
++	["ambushing strikes are lunaris boosted"] = {
++		mod("PhysicalDamageConvertToCold", "BASE", data.gameConstants["LunarisBoostPhysicalDamagePercentToConvertToCold"], nil, 0, 0, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Strike }),
++		mod("EnemyFreezeBuildup", "INC", data.gameConstants["LunarisBoostFreezeBuildupPluspercent"], nil, 0, 0, { type = "Condition", var = "InStealth" }, { type = "SkillType", skillType = SkillType.Strike }),
++	},
+ 	["(physical|fire|cold|lightning|chaos) damage with hits is lucky"] = function(_, damageType) return { mod(firstToUpper(damageType).."LuckyHitsChance", "BASE", 100) } end,
+ 	["(%w+) damage with hits is lucky"] = function(_, damageType)
+ 		local validTypes = {
+-- 
+2.56.1.windows.1
+

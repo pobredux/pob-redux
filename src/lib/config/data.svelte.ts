@@ -28,6 +28,7 @@ class ConfigData {
   placeholder = $state<Record<string, unknown>>({});
   sets = $state<ConfigState["sets"]>([]);
   visibility = $state<Record<string, boolean> | null>(null);
+  lists = $state<Record<string, ConfigOption["list"] | null>>({});
   customBlocks = $state<CustomModBlock[]>([]);
   relevantOnly = $state(true);
   loaded = $state(false);
@@ -115,7 +116,11 @@ class ConfigData {
       .catch(() => seq === this.seq && (this.customBlocks = []));
     engine
       .configVisibility()
-      .then((r) => seq === this.seq && (this.visibility = r.visibility))
+      .then((r) => {
+        if (seq !== this.seq) return;
+        this.visibility = r.visibility;
+        this.lists = r.lists;
+      })
       .catch(() => seq === this.seq && (this.visibility = null));
   }
 

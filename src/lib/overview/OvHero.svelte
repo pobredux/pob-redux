@@ -61,6 +61,10 @@
         return max > 0 ? `${fmt(v)} / ${fmt(max)}` : fmt(v);
       },
     },
+    CurrentDarkness: {
+      label: () => statLabel("Darkness"),
+      format: (v) => `${fmt(v)} / ${fmt(value("MaximumDarkness") ?? v)}`,
+    },
   };
 
   function labelFor(key: string) {

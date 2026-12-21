@@ -2668,7 +2668,7 @@ export const engine = {
   calcSkill: (patch?: { group?: number; activeSkill?: number }) => call<CalcSkillSelection>("calc_skill", patch ?? {}),
   calcCellBreakdown: (ref: { section: number; sub: number; row: number; col: number; actor?: string }) =>
     call<{ sections: BreakdownSection[]; rev: number }>("calc_cell_breakdown", ref),
-  configVisibility: () => call<{ visibility: Record<string, boolean>; rev: number }>("config_visibility"),
+  configVisibility: () => call<{ visibility: Record<string, boolean>; lists: Record<string, ConfigOption["list"] | null>; rev: number }>("config_visibility"),
   getStats: (fields?: string[]) => call<{ stats: Record<string, number | string | boolean>; rev: number }>("get_stats", fields ? { fields } : undefined),
   getOverviewStats: (fields: string[]) =>
     call<{ columns: OverviewColumns; stats: Record<string, number | string | boolean | null>; minion: boolean }>("get_overview_stats", { fields }),

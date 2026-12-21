@@ -116,7 +116,13 @@ extract it. From 1.0:
 - Extracting impale from a **poisoned** target causes an explosion. It deals
   physical damage equal to **20% of the stored damage** to the target and
   everything within 1.5 metres, and nothing can scale it. Each target hit gets a
-  festering wound.
+  festering wound: poison has 2% more effect per wound, up to 20 wounds, for 8
+  seconds.
+- A **spectral** impale adds its damage as chaos and explodes for **60%** of the
+  stored damage as chaos. An **electrified** impale adds lightning and explodes
+  for **40%** as lightning.
+- In the app, impale damage counts only after an **Impale Source** is picked on
+  the Config tab.
 - Each extracting hit takes one impale, the strongest first.
 - The passive tree no longer helps to inflict impale; other sources do.
 
@@ -154,7 +160,11 @@ Rage, darkness and valour exclude each other.
 
 **Darkness** — a Shadow resource, 30 maximum by default. Ambush attacks spend all
 of it for 2% more damage per point. It decays only after 30 seconds without
-gaining any.
+gaining any. An Ambush attack is one used from Stealth that breaks Stealth. Traps
+count only when Detonate is used from Stealth.
+
+**Shade** — a clone of you that cannot move, 3 at most by default. When a melee attack
+Ambushes, each Shade in range Echoes it for 50% less damage.
 
 **Stealth** — enemies do not notice you. Dealing or taking hit damage, or using
 a skill, breaks it; traps and marks do not. Cooldowns do not recover while in

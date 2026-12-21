@@ -2061,7 +2061,8 @@ M.config_visibility = function()
 		local ok, shown = pcall(control.IsShown, control)
 		vis[var] = (ok and shown) and true or false
 	end
-	return { visibility = vis, rev = build.outputRevision }
+	local sources = setUtil.impaleSources()
+	return { visibility = vis, lists = { impaleSource = sources or null }, rev = build.outputRevision }
 end
 
 M.set_level = function(p)
@@ -3993,8 +3994,24 @@ function setUtil.retitle(old, name)
 	return old:match("^%s*%{") and tag .. " " .. name or name .. " " .. tag
 end
 
+-- PoB fills this dropdown while drawing, which never happens headless.
+function setUtil.impaleSources()
+	local control = build and build.configTab and build.configTab.varControls.impaleSource
+	if not control or not build.configTab.UpdateImpaleSourceList or not (build.calcsTab and build.calcsTab.mainEnv) then return nil end
+	build.configTab:UpdateImpaleSourceList(true)
+	local list = array({})
+	for _, e in ipairs(control.list) do
+		local label = e.label:gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
+		if label ~= e.label and not label:find("^Unavailable") then label = label .. " (unavailable)" end
+		list[#list + 1] = { val = e.val, label = label }
+	end
+	return list
+end
+
 function setUtil.kinds()
 	local it, st, ct = build.itemsTab, build.skillsTab, build.configTab
+	-- A copied skill set gets new group ids, which the copied config's Impale source has to follow.
+	local groupIds = {}
 	return {
 		{ key = "items", label = "item set", order = it.itemSetOrderList, sets = it.itemSets,
 			active = function() return it.activeItemSetId end, open = function(id) it:SetActiveItemSet(id, true) end,
@@ -4002,11 +4019,15 @@ function setUtil.kinds()
 			rename = function(id, title) it:RenameItemSet(id, title) end, delete = function(id, index) it:DeleteItemSet(id, index) end },
 		{ key = "skills", label = "skill set", order = st.skillSetOrderList, sets = st.skillSets,
 			active = function() return st.activeSkillSetId end, open = function(id) st:SetActiveSkillSet(id, true) end,
-			new = function(title) return st:NewSkillSet(nil, title).id end, copy = function(id, title) return st:CopySkillSet(id, title).id end,
+			new = function(title) return st:NewSkillSet(nil, title).id end, copy = function(id, title)
+				local set, ids = st:CopySkillSet(id, title)
+				groupIds[title] = ids
+				return set.id
+			end,
 			rename = function(id, title) st:RenameSkillSet(id, title) end, delete = function(id, index) st:DeleteSkillSet(id, index) end },
 		{ key = "config", label = "config set", order = ct.configSetOrderList, sets = ct.configSets,
 			active = function() return ct.activeConfigSetId end, open = function(id) ct:SetActiveConfigSet(id, false, true) end,
-			new = function(title) return ct:NewConfigSet(nil, title).id end, copy = function(id, title) return ct:CopyConfigSet(id, title).id end,
+			new = function(title) return ct:NewConfigSet(nil, title).id end, copy = function(id, title) return ct:CopyConfigSet(id, title, groupIds[title]).id end,
 			rename = function(id, title) ct:RenameConfigSet(id, title) end, delete = function(id, index) ct:DeleteConfigSet(id, index) end },
 	}
 end
@@ -12309,6 +12330,9 @@ M.list_config_options = function()
 		end
 		configOptionsCache = { options = options }
 	end
+	for _, o in ipairs(configOptionsCache.options) do
+		if o.var == "impaleSource" then o.list = setUtil.impaleSources() or o.list end
+	end
 	return configOptionsCache
 end
 
@@ -14474,7 +14498,7 @@ M.compare_config = function(p)
 	for _, k in ipairs(keys) do
 		local a, b = mine[k], theirs[k]
 		local same = a == b
-		if not (onlyDiff and same) then
+		if k ~= "impaleSource" and not (onlyDiff and same) then
 			rows[#rows + 1] = {
 				var = k,
 				label = cmpUtil.configLabel(k),
@@ -14497,6 +14521,8 @@ M.compare_copy_config = function()
 	for k, v in pairs(mine) do if isScalar(v) then keys[k] = true end end
 	for k, v in pairs(theirs) do if isScalar(v) then keys[k] = true end end
 	local changed = 0
+	-- The Impale source names a skill group of the build it was set in.
+	keys.impaleSource = nil
 	for k in pairs(keys) do
 		if mine[k] ~= theirs[k] then
 			mine[k] = theirs[k]

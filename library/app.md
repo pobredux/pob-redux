@@ -315,7 +315,7 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 The top section shows the ascendancy's art behind the character name, the level and class line
 (click it to change class or ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
 headline DPS and effective HP. Under them, four short lists: speed, crit chance, crit multiplier and hit
-chance; life, energy shield, mana, spirit (PoE2), and Rage (current / maximum), Darkness or Runic Ward when the build has them;
+chance; life, energy shield, mana, spirit (PoE2), and Rage and Darkness (current / maximum), Nightguard or Runic Ward when the build has them;
 fire, cold, lightning and chaos resistance; armour, evasion, life regen, energy shield regen and mana regen (armour,
 evasion and ES regen only when above 0). When the main skill is a minion skill, the headline DPS falls back to the
 minion's DPS and the first list shows the minion's speed, crit and hit chance. The class line's dialog has a
@@ -526,6 +526,25 @@ hold Shift and turn the wheel.
 The config set dropdown and its menu, "Filter options…" (Ctrl+F), **Relevant only**, and PoB's options such as
 enemy, charges and conditions. **Custom Modifiers** holds mod groups with **Browse…** for a mod
 browser and **Add mod group**.
+
+In PoE2 the **Impale** section works out impale damage. **Impale Source** (`impaleSource`) lists the build's
+skills that store impale; no impale damage counts until one is picked. The attacks that extract it then gain
+the damage in their hit and DPS. **Impale uptime %** (`impaleUptime`, 100 by default) is the share of hits
+that find an impale to extract, and **Impales Extracted per Hit** (`impaleExtractionCount`) caps the number.
+Other options appear only when something in the build uses them, such as **# of Impales on enemy** and
+**# of Festering Wounds on enemy**. A source reads "unavailable" when its skill no longer stores impale. The
+Calcs tab has an Impale section with the stored and extracted damage.
+
+In PoE2 **Are you in Stealth?** (`conditionInStealth`) makes attacks count as Ambushing, which spends Darkness
+for 2% more damage per point. **Darkness** (`multiplierDarkness`) sets how much the build has; empty means its
+maximum. It appears only when the build has a source of Darkness. The DPS then assumes every use Ambushes, so
+treat it as the opening hit unless the build re-enters Stealth each time. Ethereal Knives and thrown traps do not
+Ambush. **Detonate used from Stealth?** makes traps Ambush, and **Is Eclipse active?** makes attacks count as
+Ambushing at maximum Darkness. **Darkness spent in past 8s** feeds the passives that scale with it. The Calcs tab
+has a Darkness section with the regeneration rate and the time to fill. **# of Shades in range**
+(`multiplierActiveShades`) adds a Shade Echo at 50% less damage per Shade to Ambushing melee attacks, up to the
+Shade Limit; for Nightmare's Shade Whip it is the number of demonic Shades. **Is the enemy Haunted?** and
+**# of Shadowcloak stacks** appear when the build has a source of them.
 
 ### Notes
 
