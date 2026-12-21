@@ -2080,6 +2080,7 @@
   "chat_skip": "Skip",
   "chat_allow_all": "allow all",
   "chat_web_lookup": "This reads {site} on the web.",
+  "chat_code_lookup": "This decodes a PoB code; nothing is fetched.",
   "chat_allow": "Allow",
   "chat_allow_site": "Always for this site",
   "chat_working": "working",

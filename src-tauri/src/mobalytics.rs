@@ -90,6 +90,14 @@ fn doc_error(node: &Value) -> Option<String> {
 
 /// Resolve a build page to its PoB code and one Build Planner file per variant.
 pub async fn resolve(url: &str) -> Result<Resolved, String> {
+    resolve_inner(url, None, false).await
+}
+
+pub(crate) async fn inspect(url: &str, variant: Option<&str>) -> Result<Resolved, String> {
+    resolve_inner(url, variant, true).await
+}
+
+async fn resolve_inner(url: &str, selected: Option<&str>, inspect: bool) -> Result<Resolved, String> {
     let (game, slug) = build_slug(url).ok_or_else(|| "Not a Mobalytics build link (expected mobalytics.gg/poe-2/builds/<name> or mobalytics.gg/poe/builds/<name>)".to_string())?;
     let page = format!("https://mobalytics.gg/{}/builds/{slug}", section(game));
     let (by_slug, root) = match game {
@@ -110,7 +118,14 @@ pub async fn resolve(url: &str) -> Result<Resolved, String> {
     let variant_ids = variant_ids(&doc["data"]["data"]["buildVariants"]["values"]);
 
     let mut variants = Vec::with_capacity(variant_ids.len());
-    for vid in variant_ids {
+    if let Some(selected) = selected {
+        if !variant_ids.iter().any(|id| id == selected) { return Err("source_unknown_variant".into()); }
+    }
+    for (index, vid) in variant_ids.into_iter().enumerate() {
+        if inspect && selected != Some(vid.as_str()) {
+            variants.push(Variant { id: vid, name: format!("Variant {}", index + 1), json: String::new(), passives: 0, skills: 0 });
+            continue;
+        }
         let data = query(game, &slug, "Poe2UgDocumentWidgetBuildPlannerExportQuery", EXPORT, json!({ "input": { "id": id }, "variantId": vid })).await?;
         let node = &data["poe2"]["documents"]["userGeneratedDocumentById"];
         if let Some(e) = doc_error(node) {

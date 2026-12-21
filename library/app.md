@@ -212,6 +212,10 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   community session. A build already shared by the same account is refused with **Show it**.
   Builds with several reports are hidden until reviewed. Stats are as saved by the uploader and
   are not checked by the server.
+- The assistant reads a shared build with `read_build_source` (loaded through `find_tools`)
+  without opening it: a PoB code, a link the Import box accepts, or a Maxroll or Mobalytics
+  guide, whose export variants it lists first. Other sites and poe.ninja profiles are not read.
+  Exported values are the source's, not calculated stats for the open build.
 - **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
   **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks

@@ -19,6 +19,7 @@ import { gameLocale } from "$lib/state/game-locale.svelte";
 import { unlessStopped } from "$lib/stoppable";
 import { proxyFetch } from "$lib/ai/transport";
 import { routeTools } from "$lib/ai/decide";
+import { lookupHost, POB_CODE_SITE } from "$lib/ai/lookup";
 import { decider } from "$lib/state/decide.svelte";
 import { LOADING, languageName, style } from "$lib/ai/prompt";
 import { locale } from "$lib/state/locale.svelte";
@@ -266,11 +267,7 @@ const DB: Record<Game, string> = { poe2: "poe2db.tw", poe1: "poedb.tw" };
 export function lookupSite(turn: Pick<ToolTurn, "name" | "args">): string {
   if (turn.name === "search_wiki") return WIKI[game.current];
   if (turn.name === "search_poedb") return DB[game.current];
-  try {
-    return new URL(String((turn.args as { url?: unknown } | null)?.url ?? "")).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
+  return lookupHost(turn.name, turn.args);
 }
 
 export type Turn =
@@ -1156,7 +1153,9 @@ class ChatStore {
   }
 
   private approvalKey(turn: ToolTurn): string {
-    return turn.lookup ? `web:${lookupSite(turn)}` : turn.name;
+    if (!turn.lookup) return turn.name;
+    const site = lookupSite(turn);
+    return `web:${site === POB_CODE_SITE ? "pob-code" : site}`;
   }
 
   /** Whether a write or a web lookup waits for the user instead of running at once. */

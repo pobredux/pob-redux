@@ -22,6 +22,7 @@ mod browser;
 mod decide;
 mod sites;
 mod source_net;
+mod source_reader;
 mod mobalytics;
 mod maxroll;
 mod character;
@@ -1587,6 +1588,7 @@ pub fn run() {
                 session,
             });
             plugins::init(app.handle());
+            source_reader::init(app.handle());
             downloads::start(app.handle(), game, pob_root);
             watch_links(app.handle());
             #[cfg(desktop)]
