@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { fetchBuildCode } from "$lib/engine.svelte";
+import { creditFor } from "$lib/build-source";
 import { build } from "$lib/state/build.svelte";
 import { confirm } from "$lib/state/confirm.svelte";
 import { game } from "$lib/state/game.svelte";
@@ -44,7 +45,10 @@ class LinkStore {
     try {
       const r = await fetchBuildCode(link.url);
       const loaded = await build.loadCode(r.code, undefined, false);
-      if (loaded) build.say(m.link_opened({ site: r.site }));
+      if (loaded) {
+        await build.credit(creditFor(link.url, { site: r.site }));
+        build.say(m.link_opened({ site: r.site }));
+      }
       return !!loaded;
     } catch (e) {
       build.error = m.link_failed({ error: String(e) });

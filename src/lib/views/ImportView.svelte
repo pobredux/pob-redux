@@ -1,5 +1,6 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
+  import { creditFor } from "$lib/build-source";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { keepScroll } from "$lib/view-memory";
   import { onMount, untrack } from "svelte";
@@ -841,11 +842,11 @@
   }
 
   async function importGameBuildJson(json: string, name: string) {
-    await runGameImport(() => engine.importGameBuild(json, name));
+    return runGameImport(() => engine.importGameBuild(json, name));
   }
 
   async function importGameBuildsJson(files: { json: string; name: string }[], name?: string) {
-    await runGameImport(() => engine.importGameBuilds(files, name));
+    return runGameImport(() => engine.importGameBuilds(files, name));
   }
 
   async function runGameImport(load: () => Promise<GameBuildImportResult>) {
@@ -860,6 +861,7 @@
         const summary = m.import_gb_summary({ passives, groups: r.skillGroups, gear, hints, issues: issues.length ? m.import_gb_issues({ count: issues.length }) : "" });
         build.say(r.loadouts > 1 ? m.import_gb_loadouts({ count: r.loadouts, summary }) : summary);
         build.view = "overview";
+        return true;
       } else if (build.error) {
         say(m.import_failed({ error: build.error }));
       }
@@ -1079,20 +1081,28 @@
   let moba = $state<MobalyticsBuild | null>(null);
   let mobaBusy = $state(false);
 
-  async function loadCodeOrLink(codeOrLink: string) {
+  async function loadCodeOrLink(codeOrLink: string, from?: { page: string; site: string; title?: string }) {
     if (/^https?:\/\//i.test(codeOrLink)) {
       const r = await fetchBuildCode(codeOrLink);
       say(m.import_fetched_from({ site: r.site }));
-      return build.loadCode(r.code);
+      const loaded = await build.loadCode(r.code);
+      if (loaded) await credit(from?.page ?? codeOrLink, { site: from?.site ?? r.site, title: from?.title, buildUrl: codeOrLink });
+      return loaded;
     }
-    return build.loadCode(codeOrLink);
+    const loaded = await build.loadCode(codeOrLink);
+    if (loaded && from) await credit(from.page, { site: from.site, title: from.title, buildUrl: codeOrLink });
+    return loaded;
+  }
+
+  function credit(page: string, found: Parameters<typeof creditFor>[1]) {
+    return build.credit(creditFor(page, found));
   }
 
   async function mobaImportPob() {
     if (!moba?.pobCode) return;
     mobaBusy = true;
     try {
-      const ok = await loadCodeOrLink(moba.pobCode);
+      const ok = await loadCodeOrLink(moba.pobCode, { page: moba.url, site: "Mobalytics" });
       if (ok) {
         moba = null;
         build.view = "overview";
@@ -1105,9 +1115,10 @@
   }
 
   async function mobaOpenVariant(v: MobalyticsVariant) {
+    const page = moba?.url ?? "";
     mobaBusy = true;
     try {
-      await importGameBuildJson(v.json, v.name);
+      if (await importGameBuildJson(v.json, v.name)) await credit(page, { site: "Mobalytics", title: v.name, buildUrl: null });
       if (!build.error) moba = null;
     } finally {
       mobaBusy = false;
@@ -1133,9 +1144,10 @@
 
   async function mobaOpenAll() {
     if (!moba) return;
+    const page = moba.url;
     mobaBusy = true;
     try {
-      await importGameBuildsJson(moba.variants.map((v) => ({ name: v.name, json: v.json })));
+      if (await importGameBuildsJson(moba.variants.map((v) => ({ name: v.name, json: v.json })))) await credit(page, { site: "Mobalytics", buildUrl: null });
       if (!build.error) moba = null;
     } finally {
       mobaBusy = false;
@@ -1267,7 +1279,7 @@
   async function guideImport(l: MaxrollPobLink) {
     guideBusy = true;
     try {
-      if (await loadCodeOrLink(l.url)) guide = null;
+      if (await loadCodeOrLink(l.url, guide ? { page: guide.url, site: "Maxroll", title: guide.title } : undefined)) guide = null;
     } catch (e) {
       build.error = String(e);
     } finally {
@@ -1275,11 +1287,13 @@
     }
   }
 
-  async function plannerImport(p: MaxrollPlanner, index?: number) {
+  async function plannerImport(p: MaxrollPlanner, index?: number, from = guide) {
     guideBusy = true;
     try {
       const own = index === undefined ? "" : p.builds[index].name;
-      await runGameImport(() => engine.importMaxrollPlanner(p.json, p.url, own ? `${p.name} - ${own}` : p.name, index));
+      if (await runGameImport(() => engine.importMaxrollPlanner(p.json, p.url, own ? `${p.name} - ${own}` : p.name, index))) {
+        await credit(from?.url ?? p.url, { site: "Maxroll", title: from?.title ?? p.name, buildUrl: p.url });
+      }
       if (!build.error) guide = null;
     } finally {
       guideBusy = false;
@@ -1304,10 +1318,10 @@
       try {
         const r = await resolveMaxroll(text);
         const builds = r.planners.reduce((n, p) => n + p.builds.length, 0);
-        if (r.links.length === 1 && !builds) await loadCodeOrLink(r.links[0].url);
+        if (r.links.length === 1 && !builds) await loadCodeOrLink(r.links[0].url, { page: r.url, site: "Maxroll", title: r.title });
         else if (builds === 1 && !r.links.length) {
           importOpen = false;
-          await plannerImport(r.planners[0], 0);
+          await plannerImport(r.planners[0], 0, r);
         } else {
           guide = r;
           importOpen = false;

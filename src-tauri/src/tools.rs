@@ -1478,6 +1478,7 @@ pub(crate) async fn dispatch(
     }
     if name == "load_build" {
         args.remove("maxroll");
+        args.remove("page");
         let url = args
             .get("source")
             .and_then(Value::as_str)
@@ -1493,6 +1494,7 @@ pub(crate) async fn dispatch(
                 args.insert("source".into(), Value::String(fetched.code));
                 args.insert("site".into(), Value::String(fetched.site));
             }
+            args.insert("page".into(), Value::String(url.split('#').next().unwrap_or_default().to_string()));
         }
     }
     if name == "sync_character" {
@@ -1518,6 +1520,34 @@ pub(crate) async fn dispatch(
         let _ = ctx.app.emit("mcp:changed", json!({ "tool": name }));
     }
     out
+}
+
+const CREDIT_MARK: &str = "== Based on ==";
+
+// Same block as withAttribution in src/lib/build-source.ts; a build that already carries one keeps it.
+fn with_credit(notes: &str, site: &str, page: &str) -> String {
+    let lines: Vec<&str> = match notes.rfind(CREDIT_MARK) {
+        Some(at) => notes[at + CREDIT_MARK.len()..].split('\n').skip(1).take(5).collect(),
+        None => Vec::new(),
+    };
+    let credited = ["Site: ", "Build: "]
+        .iter()
+        .any(|p| lines.iter().find_map(|l| l.strip_prefix(p)).is_some_and(|v| !v.trim().is_empty()));
+    if credited {
+        return notes.to_string();
+    }
+    let mut block = vec![CREDIT_MARK.to_string()];
+    for (label, value) in [("Site", site), ("Page", page), ("Build", page)] {
+        let value = value.split_whitespace().collect::<Vec<_>>().join(" ");
+        if !value.is_empty() {
+            block.push(format!("{label}: {value}"));
+        }
+    }
+    let block = block.join("\n");
+    match notes.trim_end() {
+        "" => block,
+        kept => format!("{kept}\n\n{block}"),
+    }
 }
 
 /// The renderer's per-node art and the whole tree's unsupported lines would fill a model's context.
@@ -1693,6 +1723,14 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             } else {
                 ctx.call("load_build_code", json!({ "code": src, "name": name }))?
             };
+            if let (Some(site), Some(page)) = (arg_str(args, "site"), arg_str(args, "page")) {
+                let notes = ctx.call("get_notes", Value::Null)?;
+                let text = notes.get("text").and_then(Value::as_str).unwrap_or_default();
+                let credited = with_credit(text, &site, &page);
+                if credited != text {
+                    ctx.call("set_notes", json!({ "text": credited }))?;
+                }
+            }
             let mut out = json!({ "loaded": true, "game": ctx.game().id(), "build": info });
             if let Some(site) = arg_str(args, "site") {
                 out["site"] = json!(site);
@@ -2622,7 +2660,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
 
 #[cfg(test)]
 mod tests {
-    use super::{defs, instructions, weighted_trade_params, POE1_TEXT};
+    use super::{defs, instructions, weighted_trade_params, with_credit, POE1_TEXT};
     use crate::game::Game;
     use serde_json::json;
 
@@ -2640,6 +2678,16 @@ mod tests {
         assert_eq!(params["stat_weights"][0]["weightMult"], json!(0.5));
         input["max_level"] = json!(80.5);
         assert!(weighted_trade_params(input.as_object().unwrap()).is_err());
+    }
+
+    #[test]
+    fn load_build_credits_a_link_once() {
+        let fresh = "== Based on ==\nSite: pobb.in\nPage: https://pobb.in/x\nBuild: https://pobb.in/x";
+        assert_eq!(with_credit("", "pobb.in", "https://pobb.in/x"), fresh);
+        assert_eq!(with_credit("Level with Fireball.\n\n", "pobb.in", "https://pobb.in/x"), format!("Level with Fireball.\n\n{fresh}"));
+        let original = "Mine\n\n== Based on ==\nTitle: Lightning Arrow Deadeye\nSite: Maxroll\nPage: https://maxroll.gg/poe2/build-guides/la\nBuild: https://pobb.in/x";
+        assert_eq!(with_credit(original, "pobb.in", "https://pobb.in/y"), original);
+        assert_eq!(with_credit("== Based on ==\nAuthor: Someone", "pobb.in", "https://pobb.in/x"), format!("== Based on ==\nAuthor: Someone\n\n{fresh}"));
     }
 
     #[test]
