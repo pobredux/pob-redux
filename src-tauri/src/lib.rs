@@ -3,6 +3,7 @@ use std::time::UNIX_EPOCH;
 
 mod art;
 mod build_index;
+mod copied_items;
 mod downloads;
 mod economy;
 mod fonts;
@@ -1770,6 +1771,10 @@ pub fn run() {
             item_window::item_window_open,
             item_window::item_window_close,
             item_window::item_window_current,
+            copied_items::copied_items,
+            copied_items::copied_items_watch,
+            copied_items::copied_items_add,
+            copied_items::copied_items_remove,
             overlay_window::overlay_window_open,
             overlay_window::overlay_window_close,
             overlay_window::overlay_window_update,

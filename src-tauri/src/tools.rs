@@ -696,6 +696,11 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             "Every item the build owns, equipped or not, with its id and slot. `raw` adds each item's text, for equip_item_raw or weighted_trade_link.",
             obj(json!({ "raw": prop("boolean", "Include item text and variant names") }), &[]),
         ),
+        ro(
+            "get_copied_items",
+            "Items the player copied in game (Ctrl+C or Ctrl+Alt+C) while Collect items was on, newest first. Pass an item's `text` to preview_item to compare it with what the build wears.",
+            none(),
+        ),
         rw(
             "equip_item_raw",
             "Parse in-game item text (as copied from the game or written in PoB's item format) and equip it. Without `slot`, the first slot the item fits is used.",
@@ -2207,6 +2212,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             }
             read(v)
         }
+        "get_copied_items" => read(crate::copied_items::tool_output()),
         "equip_item_raw" => stats(lean_slots(ctx.call(
             "equip_item_raw",
             json!({ "text": req_str(args, "item_text")?, "slot": arg_str(args, "slot"), "strict": true }),
@@ -2717,7 +2723,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 110, "PoE1 tool count changed");
+        assert_eq!(d.len(), 111, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -2735,7 +2741,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 101, "tool count changed");
+        assert_eq!(d.len(), 102, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();

@@ -1,17 +1,18 @@
 import type { CardSpecs } from "$lib/card-columns";
 import { CardLayout } from "$lib/state/card-layout.svelte";
 
-export type ItemCard = "equipment" | "slots" | "list" | "jewels" | "database";
+export type ItemCard = "equipment" | "slots" | "list" | "jewels" | "copied" | "database";
 
 const specs: CardSpecs<ItemCard> = {
   equipment: { size: "content", width: 380, min: 260 },
   slots: { size: "content", width: 380, min: 260 },
   list: { size: "list", width: 400, min: 210 },
   jewels: { size: "content", width: 340, min: 210 },
+  copied: { size: "list", width: 400, min: 210 },
   database: { size: "fill", width: 400, min: 210 },
 };
 
-const defaults: ItemCard[][] = [["equipment", "slots"], ["list", "jewels"], ["database"]];
+const defaults: ItemCard[][] = [["equipment", "slots"], ["list", "jewels", "copied"], ["database"]];
 
 /** The old three-column tab saved the equipment width in pixels and the list's share of the rest. */
 function readColumnWidths(saved: unknown) {

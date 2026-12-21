@@ -44,6 +44,7 @@ export const ALLOWED = new Set([
   "list_valid_supports",
   "search_item_db",
   "preview_item",
+  "get_copied_items",
   // Scores every unique jewel against the build; the one call that answers
   // "which jewel", where equipping them one by one would take a dozen.
   "suggest_unique_jewels",

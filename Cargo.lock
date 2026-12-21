@@ -4010,6 +4010,7 @@ dependencies = [
  "auto-launch",
  "axum",
  "base64 0.23.1",
+ "clipboard-win",
  "cpal",
  "flate2",
  "getrandom 0.4.4",
@@ -4018,6 +4019,9 @@ dependencies = [
  "libmimalloc-sys",
  "log",
  "mimalloc",
+ "objc2",
+ "objc2-app-kit",
+ "objc2-foundation",
  "open",
  "pob-engine",
  "pobredux-plugin-api",
@@ -4055,6 +4059,8 @@ dependencies = [
  "windows-core",
  "windows-registry 0.101.0",
  "windows-sys 0.101.0",
+ "wl-clipboard-rs",
+ "x11rb",
  "zstd",
 ]
 

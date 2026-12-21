@@ -1,0 +1,492 @@
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
+
+use serde::Serialize;
+use serde_json::{json, Value};
+use tauri::{AppHandle, Emitter};
+
+const CAP: usize = 100;
+const MAX_TEXT: usize = 64 * 1024;
+#[cfg(not(target_os = "linux"))]
+const POLL: std::time::Duration = std::time::Duration::from_millis(400);
+
+// What password managers offer beside a secret so clipboard history leaves it out.
+const PRIVATE_MARKERS: &[&str] = &[
+    "x-kde-passwordManagerHint",
+    "org.nspasteboard.ConcealedType",
+    "org.nspasteboard.TransientType",
+    "ExcludeClipboardContentFromMonitorProcessing",
+    "Clipboard Viewer Ignore",
+    // Windows offers it as 1 too; the watcher lists it only when it is 0.
+    HISTORY_FORMAT,
+];
+const HISTORY_FORMAT: &str = "CanIncludeInClipboardHistory";
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct CopiedItem {
+    id: u64,
+    // PoB's own text for the item, in English.
+    text: String,
+    rarity: Option<String>,
+    name: String,
+    base: Option<String>,
+    item_level: Option<u32>,
+    advanced: bool,
+    #[serde(skip)]
+    copied: String,
+}
+
+#[derive(Serialize, Clone)]
+pub struct Status {
+    watching: bool,
+    items: Vec<CopiedItem>,
+    error: Option<String>,
+}
+
+#[derive(Default)]
+struct Stopper {
+    stopped: AtomicBool,
+    wake: Mutex<Option<Box<dyn Fn() + Send>>>,
+}
+
+impl Stopper {
+    fn stop(&self) {
+        self.stopped.store(true, Ordering::Relaxed);
+        if let Some(wake) = self.wake.lock().unwrap().as_ref() {
+            wake();
+        }
+    }
+
+    fn stopped(&self) -> bool {
+        self.stopped.load(Ordering::Relaxed)
+    }
+}
+
+static ITEMS: Mutex<Vec<CopiedItem>> = Mutex::new(Vec::new());
+static WATCH: Mutex<Option<Arc<Stopper>>> = Mutex::new(None);
+static ERROR: Mutex<Option<String>> = Mutex::new(None);
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+
+fn status() -> Status {
+    Status {
+        watching: WATCH.lock().unwrap().is_some(),
+        items: ITEMS.lock().unwrap().clone(),
+        error: ERROR.lock().unwrap().clone(),
+    }
+}
+
+fn publish(app: &AppHandle) -> Status {
+    let s = status();
+    let _ = app.emit("copied-items", s.clone());
+    s
+}
+
+#[tauri::command]
+pub fn copied_items() -> Status {
+    status()
+}
+
+#[tauri::command]
+pub fn copied_items_watch(app: AppHandle, on: bool) -> Status {
+    let mut watch = WATCH.lock().unwrap();
+    if let Some(stop) = watch.take() {
+        stop.stop();
+    }
+    if on {
+        *ERROR.lock().unwrap() = None;
+        let stop = Arc::new(Stopper::default());
+        let (mine, handle) = (stop.clone(), app.clone());
+        let spawned = std::thread::Builder::new().name("copied-items".into()).spawn(move || {
+            let mut found = |text: String| {
+                if let Some(text) = candidate(&text) {
+                    let _ = handle.emit_to("main", "copied-items:candidate", text);
+                }
+            };
+            let result = platform::watch(&mine, &mut found);
+            let mut watch = WATCH.lock().unwrap();
+            if watch.as_ref().is_some_and(|s| Arc::ptr_eq(s, &mine)) {
+                *watch = None;
+                drop(watch);
+                if let Err(e) = result {
+                    log::warn!("collect items: {e}");
+                    *ERROR.lock().unwrap() = Some(e);
+                }
+                publish(&handle);
+            }
+        });
+        match spawned {
+            Ok(_) => *watch = Some(stop),
+            Err(e) => *ERROR.lock().unwrap() = Some(e.to_string()),
+        }
+    }
+    drop(watch);
+    publish(&app)
+}
+
+// `copied` is the clipboard text, `text` what PoB made of it.
+#[tauri::command]
+pub fn copied_items_add(app: AppHandle, copied: String, text: String) -> Status {
+    if WATCH.lock().unwrap().is_none() {
+        return status();
+    }
+    let item = describe(NEXT_ID.fetch_add(1, Ordering::Relaxed), copied, text);
+    if merge(&mut ITEMS.lock().unwrap(), item) {
+        return publish(&app);
+    }
+    status()
+}
+
+// Without an id, clears the list.
+#[tauri::command]
+pub fn copied_items_remove(app: AppHandle, id: Option<u64>) -> Status {
+    ITEMS.lock().unwrap().retain(|i| id.is_some_and(|id| i.id != id));
+    publish(&app)
+}
+
+pub(crate) fn tool_output() -> Value {
+    let s = status();
+    let items: Vec<Value> = s
+        .items
+        .iter()
+        .map(|i| json!({ "id": i.id, "rarity": i.rarity, "name": i.name, "base": i.base, "itemLevel": i.item_level, "advanced": i.advanced, "text": i.text }))
+        .collect();
+    let mut out = json!({ "collecting": s.watching, "items": items });
+    if s.items.is_empty() {
+        out["note"] = json!("Nothing collected yet. The player turns on Collect items in the Items tab, then copies items in game with Ctrl+C or Ctrl+Alt+C.");
+    }
+    out
+}
+
+// Clipboard text worth showing PoB: every Ctrl+C item text has a `--------` separator.
+fn candidate(text: &str) -> Option<String> {
+    if text.len() > MAX_TEXT {
+        return None;
+    }
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
+    let text = text.trim();
+    text.lines().any(|l| l.trim() == "--------").then(|| text.to_string())
+}
+
+fn is_private(offered: &[&str]) -> bool {
+    offered.iter().any(|t| PRIVATE_MARKERS.contains(t))
+}
+
+// Reads PoB's text: `Rarity:`, the name, and the base below it for a titled item.
+fn describe(id: u64, copied: String, text: String) -> CopiedItem {
+    let mut lines = text.lines().map(str::trim);
+    let rarity = lines.next().and_then(|l| l.strip_prefix("Rarity:")).map(|r| r.trim().to_string());
+    let name = lines.next().unwrap_or_default().to_string();
+    let base = matches!(rarity.as_deref(), Some("RARE" | "UNIQUE" | "RELIC")).then(|| lines.next().map(str::to_string)).flatten();
+    let item_level = text.lines().find_map(|l| l.trim().strip_prefix("Item Level:")).and_then(|v| v.trim().parse().ok());
+    let advanced = copied.lines().map(str::trim).any(|l| l.len() > 1 && l.starts_with('{') && l.ends_with('}'));
+    CopiedItem { id, text, rarity, name, base, item_level, advanced, copied }
+}
+
+// Newest first. The same text is kept once, and an advanced copy (Ctrl+Alt+C) replaces the plain copy of that item.
+fn merge(list: &mut Vec<CopiedItem>, item: CopiedItem) -> bool {
+    if list.iter().any(|i| i.copied == item.copied) {
+        return false;
+    }
+    let same = |i: &CopiedItem| i.name == item.name && i.base == item.base && i.item_level == item.item_level;
+    if let Some(at) = list.iter().position(same) {
+        match (list[at].advanced, item.advanced) {
+            (true, false) => return false,
+            (false, true) => {
+                list.remove(at);
+            }
+            _ => {}
+        }
+    }
+    list.insert(0, item);
+    list.truncate(CAP);
+    true
+}
+
+// Change detection over a counter the system bumps on every copy; the first value is what was there before watching.
+#[derive(Default)]
+struct Changes(Option<u64>);
+
+impl Changes {
+    fn changed(&mut self, stamp: u64) -> bool {
+        let new = self.0.is_some_and(|last| last != stamp);
+        self.0 = Some(stamp);
+        new
+    }
+}
+
+#[cfg(windows)]
+mod platform {
+    use super::{is_private, Changes, Stopper, HISTORY_FORMAT, POLL, PRIVATE_MARKERS};
+    use clipboard_win::{raw, Clipboard};
+
+    pub(super) fn watch(stop: &Stopper, found: &mut dyn FnMut(String)) -> Result<(), String> {
+        let mut changes = Changes::default();
+        while !stop.stopped() {
+            if changes.changed(raw::seq_num().map_or(0, |n| u64::from(n.get()))) {
+                if let Some(text) = read() {
+                    found(text);
+                }
+            }
+            std::thread::sleep(POLL);
+        }
+        Ok(())
+    }
+
+    fn read() -> Option<String> {
+        let _open = Clipboard::new_attempts(10).ok()?;
+        let offered: Vec<&str> = PRIVATE_MARKERS.iter().copied().filter(|name| marked(name)).collect();
+        if is_private(&offered) {
+            return None;
+        }
+        let mut out = Vec::new();
+        raw::get_string(&mut out).ok()?;
+        String::from_utf8(out).ok()
+    }
+
+    fn marked(name: &str) -> bool {
+        let Some(format) = raw::register_format(name).map(|f| f.get()).filter(|f| raw::is_format_avail(*f)) else {
+            return false;
+        };
+        if name != HISTORY_FORMAT {
+            return true;
+        }
+        let mut value = [1u8; 4];
+        raw::get(format, &mut value).is_ok() && u32::from_le_bytes(value) == 0
+    }
+}
+
+#[cfg(target_os = "macos")]
+mod platform {
+    use super::{is_private, Changes, Stopper, POLL};
+    use objc2::rc::autoreleasepool;
+    use objc2_app_kit::{NSPasteboard, NSPasteboardTypeString};
+
+    pub(super) fn watch(stop: &Stopper, found: &mut dyn FnMut(String)) -> Result<(), String> {
+        let mut changes = Changes::default();
+        while !stop.stopped() {
+            autoreleasepool(|_| {
+                let board = NSPasteboard::generalPasteboard();
+                if changes.changed(board.changeCount() as u64) {
+                    if let Some(text) = read(&board) {
+                        found(text);
+                    }
+                }
+            });
+            std::thread::sleep(POLL);
+        }
+        Ok(())
+    }
+
+    fn read(board: &NSPasteboard) -> Option<String> {
+        let types: Vec<String> = board.types().map(|t| t.iter().map(|t| t.to_string()).collect()).unwrap_or_default();
+        if is_private(&types.iter().map(String::as_str).collect::<Vec<_>>()) {
+            return None;
+        }
+        board.stringForType(unsafe { NSPasteboardTypeString }).map(|s| s.to_string())
+    }
+}
+
+#[cfg(target_os = "linux")]
+mod platform {
+    use std::io::Read;
+    use std::time::Duration;
+
+    use super::{is_private, Changes, Stopper, MAX_TEXT, PRIVATE_MARKERS};
+
+    const TEXT_TYPES: &[&str] = &["text/plain;charset=utf-8", "UTF8_STRING", "text/plain"];
+
+    // Wayland data-control selection events where the compositor has them (KWin, wlroots), else X11 XFixes (GNOME through Xwayland, X11 sessions).
+    pub(super) fn watch(stop: &Stopper, found: &mut dyn FnMut(String)) -> Result<(), String> {
+        match wayland(stop, found) {
+            Err(e) if std::env::var_os("DISPLAY").is_some() => x11(stop, found).map_err(|x| format!("{e}; X11: {x}")),
+            Err(e) => Err(e),
+            Ok(result) => result,
+        }
+    }
+
+    // The outer error means data-control is unavailable here.
+    fn wayland(stop: &Stopper, found: &mut dyn FnMut(String)) -> Result<Result<(), String>, String> {
+        use wl_clipboard_rs::paste::Seat;
+        use wl_clipboard_rs::watch::{ClipboardEvent, ClipboardType, Watcher};
+
+        let mut watcher = Watcher::new(ClipboardType::Regular, Seat::Unspecified).map_err(|e| e.to_string())?;
+        let cancel = watcher.cancel_handle();
+        *stop.wake.lock().unwrap() = Some(Box::new(move || cancel.cancel()));
+        if stop.stopped() {
+            return Ok(Ok(()));
+        }
+        let (mut changes, mut events) = (Changes::default(), 0);
+        Ok(loop {
+            let event = match watcher.next_event() {
+                Ok(Some(event)) => event,
+                Ok(None) => break Ok(()),
+                Err(e) => break Err(e.to_string()),
+            };
+            events += 1;
+            let fresh = changes.changed(events);
+            let ClipboardEvent::Changed { mime_types, mut offer, .. } = event else { continue };
+            let offered: Vec<&str> = mime_types.iter().map(String::as_str).collect();
+            let Some(mime) = TEXT_TYPES.iter().find(|t| offered.contains(t)) else { continue };
+            if !fresh || is_private(&offered) {
+                continue;
+            }
+            if let Some(text) = offer.receive(mime).ok().and_then(read_pipe) {
+                found(text);
+            }
+        })
+    }
+
+    // A source that never closes its end must not stall the watcher.
+    fn read_pipe(mut pipe: impl Read + Send + 'static) -> Option<String> {
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            let mut buf = Vec::new();
+            let ok = (&mut pipe).take(MAX_TEXT as u64 + 1).read_to_end(&mut buf).is_ok();
+            let _ = tx.send(ok.then_some(buf));
+        });
+        String::from_utf8(rx.recv_timeout(Duration::from_secs(2)).ok()??).ok()
+    }
+
+    fn x11(stop: &Stopper, found: &mut dyn FnMut(String)) -> Result<(), String> {
+        use x11rb::connection::Connection;
+        use x11rb::protocol::xfixes::{ConnectionExt as _, SelectionEventMask};
+        use x11rb::protocol::xproto::{AtomEnum, ConnectionExt as _, CreateWindowAux, WindowClass};
+        use x11rb::protocol::Event;
+
+        let (conn, screen) = x11rb::connect(None).map_err(|e| e.to_string())?;
+        let root = conn.setup().roots[screen].root;
+        let window = conn.generate_id().map_err(|e| e.to_string())?;
+        conn.create_window(0, window, root, 0, 0, 1, 1, 0, WindowClass::INPUT_ONLY, 0, &CreateWindowAux::new()).map_err(|e| e.to_string())?;
+        conn.xfixes_query_version(5, 0).map_err(|e| e.to_string())?.reply().map_err(|e| e.to_string())?;
+        let atom = |name: &str| -> Result<u32, String> {
+            Ok(conn.intern_atom(false, name.as_bytes()).map_err(|e| e.to_string())?.reply().map_err(|e| e.to_string())?.atom)
+        };
+        let [clipboard, targets, utf8, property, incr] =
+            ["CLIPBOARD", "TARGETS", "UTF8_STRING", "POB_REDUX_CLIPBOARD", "INCR"].map(|n| atom(n));
+        let (clipboard, targets, utf8, property, incr) = (clipboard?, targets?, utf8?, property?, incr?);
+        let markers = PRIVATE_MARKERS.iter().map(|m| atom(m)).collect::<Result<Vec<_>, _>>()?;
+        conn.xfixes_select_selection_input(window, clipboard, SelectionEventMask::SET_SELECTION_OWNER).map_err(|e| e.to_string())?;
+        conn.flush().map_err(|e| e.to_string())?;
+
+        let fetch = |target: u32, time: u32| -> Option<x11rb::protocol::xproto::GetPropertyReply> {
+            conn.convert_selection(window, clipboard, target, property, time).ok()?;
+            conn.flush().ok()?;
+            let deadline = std::time::Instant::now() + Duration::from_secs(1);
+            loop {
+                match conn.poll_for_event().ok()? {
+                    Some(Event::SelectionNotify(n)) if n.requestor == window => {
+                        if n.property == x11rb::NONE {
+                            return None;
+                        }
+                        break;
+                    }
+                    Some(_) => {}
+                    None if std::time::Instant::now() > deadline => return None,
+                    None => std::thread::sleep(Duration::from_millis(10)),
+                }
+            }
+            let reply = conn.get_property(true, window, property, AtomEnum::ANY, 0, (MAX_TEXT / 4) as u32).ok()?.reply().ok()?;
+            (reply.type_ != incr).then_some(reply)
+        };
+
+        while !stop.stopped() {
+            while let Some(event) = conn.poll_for_event().map_err(|e| e.to_string())? {
+                let Event::XfixesSelectionNotify(e) = event else { continue };
+                if e.owner == x11rb::NONE {
+                    continue;
+                }
+                let Some(offered) = fetch(targets, e.selection_timestamp) else { continue };
+                let offered: Vec<u32> = offered.value32().map(|v| v.collect()).unwrap_or_default();
+                if offered.iter().any(|a| markers.contains(a)) || !offered.contains(&utf8) {
+                    continue;
+                }
+                if let Some(text) = fetch(utf8, e.selection_timestamp).and_then(|r| String::from_utf8(r.value).ok()) {
+                    found(text);
+                }
+            }
+            std::thread::sleep(Duration::from_millis(250));
+        }
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PLAIN: &str = "Item Class: Rings\r\nRarity: Rare\r\nDusk Loop\r\nSapphire Ring\r\n--------\r\nItem Level: 80\r\n--------\r\n+20% to Cold Resistance (implicit)\r\n--------\r\n+50 to maximum Life";
+    const ADVANCED: &str = "Item Class: Rings\nRarity: Rare\nDusk Loop\nSapphire Ring\n--------\nItem Level: 80\n--------\n{ Implicit Modifier — Elemental, Cold, Resistance }\n+20% to Cold Resistance (implicit)\n--------\n{ Prefix Modifier \"Hale\" (Tier: 9) — Life }\n+50(40-59) to maximum Life";
+    const POB: &str = "Rarity: RARE\nDusk Loop\nSapphire Ring\nItem Level: 80\nImplicits: 1\n+20% to Cold Resistance\n+50 to maximum Life";
+
+    fn item(copied: &str, text: &str) -> CopiedItem {
+        describe(0, candidate(copied).unwrap(), text.to_string())
+    }
+
+    #[test]
+    fn changes_need_a_new_stamp_after_the_first() {
+        let mut c = Changes::default();
+        assert!(!c.changed(7), "what was copied before watching is not collected");
+        assert!(!c.changed(7));
+        assert!(c.changed(8));
+        assert!(!c.changed(8));
+        assert!(c.changed(3), "a counter that wraps or restarts still counts as a change");
+    }
+
+    #[test]
+    fn password_manager_markers_are_private() {
+        assert!(is_private(&["text/plain;charset=utf-8", "x-kde-passwordManagerHint"]));
+        assert!(is_private(&["public.utf8-plain-text", "org.nspasteboard.ConcealedType"]));
+        assert!(is_private(&["org.nspasteboard.TransientType"]));
+        assert!(is_private(&["ExcludeClipboardContentFromMonitorProcessing"]));
+        assert!(is_private(&["Clipboard Viewer Ignore"]));
+        assert!(is_private(&["CanIncludeInClipboardHistory"]));
+        assert!(!is_private(&["text/plain;charset=utf-8", "application/x.winewayland.tag"]));
+        assert!(!is_private(&[]));
+    }
+
+    #[test]
+    fn candidates_need_a_separator_and_lose_crlf() {
+        let tr = "Eşya Sınıfı: Biriktirilebilir Para\r\nNadirlik: Para Birimi\r\nBilgelik Parşömeni\r\n--------\r\nİstif Boyutu: 27/40\r\n";
+        assert_eq!(candidate(tr).unwrap(), "Eşya Sınıfı: Biriktirilebilir Para\nNadirlik: Para Birimi\nBilgelik Parşömeni\n--------\nİstif Boyutu: 27/40");
+        assert!(candidate("Rarity: Rare\nhunter2").is_none());
+        assert!(candidate("hello").is_none());
+        assert!(candidate(&format!("--------\n{}", "a".repeat(MAX_TEXT))).is_none());
+    }
+
+    #[test]
+    fn describe_reads_pob_text() {
+        let i = item(PLAIN, POB);
+        assert_eq!((i.rarity.as_deref(), i.name.as_str(), i.base.as_deref(), i.item_level), (Some("RARE"), "Dusk Loop", Some("Sapphire Ring"), Some(80)));
+        assert!(!i.advanced);
+        assert!(item(ADVANCED, POB).advanced);
+        let magic = describe(0, "x".into(), "Rarity: MAGIC\nHale Sapphire Ring\nItem Level: 12".into());
+        assert_eq!((magic.name.as_str(), magic.base, magic.item_level), ("Hale Sapphire Ring", None, Some(12)));
+    }
+
+    #[test]
+    fn merge_dedupes_and_prefers_advanced_copies() {
+        let mut list = Vec::new();
+        assert!(merge(&mut list, item(PLAIN, POB)));
+        assert!(!merge(&mut list, item(PLAIN, POB)), "the same text once");
+        assert!(merge(&mut list, item(ADVANCED, POB)));
+        assert_eq!(list.len(), 1, "the advanced copy replaces the plain one");
+        assert!(list[0].advanced);
+        assert!(!merge(&mut list, item(PLAIN, POB)), "a plain copy does not replace an advanced one");
+        let other = POB.replace("Item Level: 80", "Item Level: 81");
+        assert!(merge(&mut list, item(&PLAIN.replace("80", "81"), &other)));
+        assert_eq!(list.len(), 2);
+        assert_eq!(list[0].item_level, Some(81), "newest first");
+    }
+
+    #[test]
+    fn merge_caps_the_list() {
+        let mut list = Vec::new();
+        for n in 0..CAP + 5 {
+            let pob = format!("Rarity: RARE\nItem {n}\nSapphire Ring\nItem Level: 80");
+            assert!(merge(&mut list, item(&format!("Rarity: Rare\nItem {n}\n--------"), &pob)));
+        }
+        assert_eq!(list.len(), CAP);
+        assert_eq!(list[0].name, format!("Item {}", CAP + 4));
+    }
+}
