@@ -55,6 +55,55 @@ describe("CompiledGameLocale (offline)", () => {
     assert.equal(english, "--------\n6(5-7)% increased Attack Speed");
   });
 
+  test("reads a changed fixed value that shows its base value in brackets", () => {
+    const pack = mergeGameLocaleOverride(
+      null,
+      {
+        statTemplates: {
+          "{0}% reduced Life Recovery rate": "{0}% снижение скорости восстановления здоровья",
+          "{0}% to Fire Resistance": "{0}% к сопротивлению огню",
+        },
+      },
+      "poe2",
+      "ru",
+    );
+    assert.ok(pack);
+    const english = new CompiledGameLocale(pack).translateClipboardToEnglish(
+      "--------\n33(30)% снижение скорости восстановления здоровья\n-12.5(-10)% к сопротивлению огню",
+    );
+    assert.equal(english, "--------\n33(30)% reduced Life Recovery rate\n-12.5(-10)% to Fire Resistance");
+  });
+
+  test("reads quality that applies to one kind of modifier, including long labels", () => {
+    const pack = mergeGameLocaleOverride(
+      null,
+      {
+        clientLabels: {
+          Quality: "Качество",
+          "Quality (Fire Modifiers)": "Качество (свойства урона от огня)",
+          "Quality (Physical and Chaos Damage Modifiers)": "Качество (свойства физического урона и урона хаосом)",
+        },
+      },
+      "poe2",
+      "ru",
+    );
+    assert.ok(pack);
+    const english = new CompiledGameLocale(pack).translateClipboardToEnglish(
+      [
+        "--------",
+        "Качество: +20% (augmented)",
+        "Качество (свойства урона от огня): +10% (augmented)",
+        "Качество (свойства физического урона и урона хаосом): +12% (augmented)",
+      ].join("\n"),
+    );
+    assert.deepEqual(english.split("\n"), [
+      "--------",
+      "Quality: +20% (augmented)",
+      "Quality (Fire Modifiers): +10% (augmented)",
+      "Quality (Physical and Chaos Damage Modifiers): +12% (augmented)",
+    ]);
+  });
+
   test("converts a Russian advanced copy with rolls, modifier headers and requirements", () => {
     const pack = mergeGameLocaleOverride(
       null,

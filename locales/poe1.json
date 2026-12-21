@@ -1,55 +1,55 @@
 {
   "game": "poe1",
-  "version": "3.30.0.9",
+  "version": "3.30.0.9.2",
   "files": {
     "de": {
-      "hash": "e6f8130c211a58a3159badd7f38008807e577fbc6f868d3b6ec6a569f4e7c287",
-      "size": 992164,
+      "hash": "c39146bdebe3c52c28a8f1c3a397bce6df5861431c5128271e6033d380a0b5f7",
+      "size": 992330,
       "hasDat": true
     },
     "es": {
-      "hash": "94a7804079cb77ecf2da122072ce8afb2ba8477ab7d2adb64e902021333bee37",
-      "size": 973606,
+      "hash": "a25f447214e21afc5bfca36d1e6e6e6ecc7ba4bc59eacc41b92910f7f717ee18",
+      "size": 973679,
       "hasDat": true
     },
     "fr": {
-      "hash": "38af875d95a86626385bf23d90da29c35a7f5ea2f8c0c0ada5ca258fc4abf454",
-      "size": 991579,
+      "hash": "dc9c654ae75916e8890f2a92f61aeac553418eed63e3ae8b1b20bc754f5bf420",
+      "size": 991965,
       "hasDat": true
     },
     "ja": {
-      "hash": "6c9f9022fe4d2e109c98d66ebb70c20e437c8503683edfe0eb62a3f93cb0081b",
-      "size": 969705,
+      "hash": "57b9286e7b8b53b0634bc148e451591d510001cf033d35111788a5b75ac51b6f",
+      "size": 970090,
       "hasDat": true
     },
     "ko": {
-      "hash": "f950c3d981db39f8418770626099c1307d4396de4107f26b0a0ab4b3d2237453",
-      "size": 950403,
+      "hash": "9e3aef7d71ea3439ec6b50b07ecd6032722eb4d75304bdc221be2efded2c4945",
+      "size": 950713,
       "hasDat": true
     },
     "pt-BR": {
-      "hash": "c72096eeb0d87746ac8ff390874b0c26c873606f3ef35b479cea30954a808fc7",
-      "size": 972235,
+      "hash": "73c3efba2d0c0bc2a0116644b7b626396882467122437c86f17d489dd58501e3",
+      "size": 972504,
       "hasDat": true
     },
     "ru": {
-      "hash": "4ff05e0e51512545c27b01a362da2772fb2790e98114811717321b7295fd7b20",
-      "size": 1071498,
+      "hash": "7a9526d5cefae74b190908d4db2a86779edc2960af8b8ee268f683b582a2d59a",
+      "size": 1071691,
       "hasDat": true
     },
     "th": {
-      "hash": "e6b7d0494286767c47880a2df4ead5b2714b59ceee885c45856032a2b1d45017",
-      "size": 1002850,
+      "hash": "44b8de9eb337131cf98e0a02bb6377625244f38e3c25e8aacea219a8de9dd5c3",
+      "size": 1003124,
       "hasDat": true
     },
     "zh-CN": {
-      "hash": "94e0ed631fd672be92eadb993ec6f9a6ca9bbbe54eb47a6e4fd06ad8db6bc1a7",
-      "size": 370711,
+      "hash": "b94685aa061ddd54d6c12b16465fd961b0d6024859fdcacde71ffabcd97ab72c",
+      "size": 370885,
       "hasDat": false
     },
     "zh-TW": {
-      "hash": "b67fe57b547b8a72afd90f4cece0989fd0ff3152ae79f5d2cfa273e097e0d1b8",
-      "size": 971105,
+      "hash": "71e7ffc9053596af0447321a773832bc98088d4dfc65a9820f9bc4218a712db4",
+      "size": 971477,
       "hasDat": true
     }
   }
