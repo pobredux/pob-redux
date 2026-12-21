@@ -22,6 +22,7 @@
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { DEFAULT_OVERLAY_HOTKEYS, overlays } from "$lib/state/overlays.svelte";
   import { chat } from "$lib/state/chat.svelte";
+  import { addAssistantFolder, listAssistantFolders, removeAssistantFolder } from "$lib/ai/providers";
   import AssistantSettings from "$lib/components/AssistantSettings.svelte";
   import SettingsImportDialog from "$lib/components/SettingsImportDialog.svelte";
   import { collectSettings, parseSettingsFile, type SettingsFile } from "$lib/settings-file";
@@ -59,6 +60,37 @@
       const on = !ui.hiddenTabs.includes(t.id);
       return { id: t.id, label: t.label, shown: on, locked: on && shown === 1 };
     });
+  });
+
+  let assistantFolders = $state<string[]>([]);
+  let assistantFolderError = $state("");
+
+  async function refreshAssistantFolders() {
+    assistantFolders = await listAssistantFolders().catch(() => []);
+  }
+
+  async function pickAssistantFolder() {
+    assistantFolderError = "";
+    const picked = await openDialog({ directory: true, title: m.assistant_folders_pick_title() }).catch(() => null);
+    if (typeof picked !== "string" || !picked) return;
+    try {
+      assistantFolders = await addAssistantFolder(picked);
+    } catch (e) {
+      assistantFolderError = String(e);
+    }
+  }
+
+  async function dropAssistantFolder(path: string) {
+    assistantFolderError = "";
+    try {
+      assistantFolders = await removeAssistantFolder(path);
+    } catch (e) {
+      assistantFolderError = String(e);
+    }
+  }
+
+  $effect(() => {
+    if (active === "assistant") void refreshAssistantFolders();
   });
 
   function toggleBarItem(item: BarItem) {
@@ -1091,6 +1123,31 @@
             <input class="switch" type="checkbox" role="switch" checked={chat.askFirst} onchange={(e) => chat.setAskFirst((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
+        <h2 class="label ghead">{m.assistant_folders()}</h2>
+        <div class="rows">
+          <div class="opt">
+            <span>
+              {m.assistant_folders_add()}
+              <span class="hint">{m.assistant_folders_hint()}</span>
+            </span>
+            <button class="btn sm" onclick={pickAssistantFolder}>{m.assistant_folders_add()}</button>
+          </div>
+          {#if assistantFolders.length}
+            {#each assistantFolders as dir (dir)}
+              <div class="opt">
+                <span class="mono path-cell">{dir}</span>
+                <button class="btn sm ghost" onclick={() => dropAssistantFolder(dir)}>{m.provider_remove()}</button>
+              </div>
+            {/each}
+          {:else}
+            <div class="opt">
+              <span class="hint">{m.assistant_folders_empty()}</span>
+            </div>
+          {/if}
+          {#if assistantFolderError}
+            <div class="opt err mono">{assistantFolderError}</div>
+          {/if}
+        </div>
         <p class="note">{m.provider_intro_agents()}</p>
       {:else if active === "mcp"}
         {@render head(m.settings_mcp(), m.settings_mcp_desc(), mcpState, mcpTone)}
@@ -2076,5 +2133,9 @@
     white-space: nowrap;
     font-size: var(--fs-xs);
     color: var(--fg-1);
+  }
+  .path-cell {
+    font-size: var(--fs-xs);
+    word-break: break-all;
   }
 </style>

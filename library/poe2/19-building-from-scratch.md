@@ -16,12 +16,13 @@ Ask or confirm three constraints upfront (if the user did not state them, pick s
 
 A build is **one main damage skill** amplified by everything else, plus supporting utility (movement, curse/mark, exposure/armour break, persistent Spirit buffs).
 
-1. Call `list_gems` filtered to the build's level to verify real 1.0 gems, tags, weapon requirements, and gem tiers.
-2. Pick **one primary scaling axis** (for example: Physical/Elemental Attack Crit, Elemental Spell + Infusions, Chaos DoT, Poison via `Plaguefinger`, Minions/Companions, Totems, or Mana/Life/Attribute stacking).
-3. Remember PoE 2 1.0 changes:
+1. Call `corpus_meta` with the requested `skill` or `ascendancy` (or no args for league baselines) to see what real 1.0 builds actually pair with it: ascendancies, main-link supports, companion buffs/curses, uniques, keystones, notables, and SC vs HC stat targets. Treat thin samples (`n < 5`) as hints rather than rules.
+2. Call `list_gems` filtered to the build's level to verify real 1.0 gems, tags, weapon requirements, and gem tiers.
+3. Pick **one primary scaling axis** (for example: Physical/Elemental Attack Crit, Elemental Spell + Infusions, Chaos DoT, Poison via `Plaguefinger`, Minions/Companions, Totems, or Mana/Life/Attribute stacking).
+4. Remember PoE 2 1.0 changes:
    - The passive tree has very little generic increased Critical Hit Chance, Bleed, Poison, or Impale chance. Plan for crit chance on the **weapon and gloves** (or Blood Mage `Sunder the Flesh` / Amazon `Critical Strike`), and ailment chance from the **skill, supports, or ascendancy**.
    - **Damage conversion does not double-scale.** If the main skill converts Physical to Lightning, invest in Lightning/Elemental/Attack/Area scaling, not generic Physical damage.
-4. For campaign builds, pick a strong **levelling skill** that works at tier 1-5 and name the level when the build swaps to the endgame skill.
+5. For campaign builds, pick a strong **levelling skill** that works at tier 1-5 and name the level when the build swaps to the endgame skill.
 
 ## Step 3: Pick class and ascendancy
 
@@ -66,7 +67,7 @@ Pick the defensive shell **before** pathing the tree or picking gear. Read [18-a
 ## Step 7: Build the passive tree skeleton and verify
 
 1. Plan within `pointsAvailableMin..pointsAvailableMax` (remember roughly one third of a real PoE 2 tree goes to "+5 to any Attribute" travel nodes that satisfy gear and gem requirements).
-2. Path to core keystones and high-value notables first using `search_tree`, `node_info`, `path_plan`, and `set_attribute_choice` on travel nodes. Reserve Weapon Set points for endgame dual-setup optimization.
+2. Path to core keystones and high-value notables first using `corpus_meta` priors plus `search_tree`, `node_info`, `path_plan`, and `set_attribute_choice` on travel nodes. Once the skill, weapon, and defensive shell are equipped, run `tree_suggest` with `stat: "Identity"` to score nearby additions and trim weak points. Reserve Weapon Set points for endgame dual-setup optimization.
 3. Run `build_summary` and `sanity_check` and confirm:
    - `identity.constraints.antiSynergies` is empty.
    - `requirements.*.met` is true for Str, Dex, Int, and character level.
@@ -78,7 +79,7 @@ Pick the defensive shell **before** pathing the tree or picking gear. Read [18-a
 
 When the user asks to create or optimize a build around a specific unique item, invert the normal order and start from the unique before choosing skills, ascendancy, or passives.
 
-1. **Inspect the unique first (bypass the level-1 filter):** Call `search_item_db` with `query` and `max_level: 0` so a fresh level 1 character does not hide the item. Read its `req` (level, Str, Dex, Int), `slot`, `baseName`, `implicits`, `mods`, `variants`, and `notCounted` (lines PoB does not calculate). Call `set_level` to the target stage (at least `req.level`, usually 80-90 for endgame uniques).
+1. **Inspect the unique first (bypass the level-1 filter):** Call `search_item_db` with `query` and `max_level: 0` so a fresh level 1 character does not hide the item, and call `corpus_meta` with `unique` to see which ascendancies, main skills, partner uniques, and keystones real 1.0 builds pair with it. Read its `req` (level, Str, Dex, Int), `slot`, `baseName`, `implicits`, `mods`, `variants`, and `notCounted` (lines PoB does not calculate). Call `set_level` to the target stage (at least `req.level`, usually 80-90 for endgame uniques).
 2. **Decompose the unique into four parts:**
    - **Scaling hook:** What stat or mechanic multiplies its payoff (for example: `Ghostwrithe` converts max Life to ES; `Plaguefinger` makes all hit damage contribute to Poison; `Howa` / attribute items scale flat damage per attribute; `Shavronne's Satchel` applies Life Flasks to ES).
    - **Payoff condition:** What state must stay active in play (Low Life, crits, ignites, chill/freeze, charges, block, recent triggers).

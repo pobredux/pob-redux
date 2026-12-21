@@ -24,6 +24,8 @@ export interface ProviderStatus {
   kind: ApiKind;
   base_url: string | null;
   default_base: string | null;
+  needs_key: boolean;
+  keys_url: string | null;
   has_key: boolean;
   key_hint: string | null;
   agent: AgentStatus | null;
@@ -55,6 +57,9 @@ export const setBase = (provider: string, baseUrl: string) =>
   invoke<void>("ai_base_set", { provider, baseUrl });
 export const setAgentPath = (provider: string, path: string) =>
   invoke<void>("agent_path_set", { provider, path });
+export const listAssistantFolders = () => invoke<string[]>("assistant_folders_list");
+export const addAssistantFolder = (path: string) => invoke<string[]>("assistant_folders_add", { path });
+export const removeAssistantFolder = (path: string) => invoke<string[]>("assistant_folders_remove", { path });
 
 /** Open a terminal running the install or sign-in command; returns the command it ran. */
 export const openTerminal = (provider: string, action: "install" | "login") => invoke<string>("agent_terminal", { provider, action });

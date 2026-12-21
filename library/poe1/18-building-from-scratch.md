@@ -14,9 +14,10 @@ Confirm three constraints upfront (state sensible defaults if the user did not s
 
 ## Step 2: Pick one main skill and scaling axis
 
-1. Call `list_gems` to check current 3.30 gems (including Transfigured and Vaal variants), tags, level requirements, and weapon types. Never name gems from memory.
-2. Commit to **one main damage skill** in a 4-link (campaign) or 6-link (endgame) plus utility (movement, guard skill, curse/mark, reservation auras/heralds, exposure/wither).
-3. Match scaling to the skill's mechanics:
+1. Call `corpus_meta` with the requested `skill` or `ascendancy` (or no args for league baselines) to see what real 3.30 builds pair with it: ascendancies, 6-link supports, auras/utility skills, uniques, keystones, notables, and SC vs HC vs SSF stat targets. Treat thin samples (`n < 5`) as hints rather than rules.
+2. Call `list_gems` to check current 3.30 gems (including Transfigured and Vaal variants), tags, level requirements, and weapon types. Never name gems from memory.
+3. Commit to **one main damage skill** in a 4-link (campaign) or 6-link (endgame) plus utility (movement, guard skill, curse/mark, reservation auras/heralds, exposure/wither).
+4. Match scaling to the skill's mechanics:
    - **Spell / Minion / DoT:** scales heavily with gem levels (+1/+2 weapons, amulet, Empower) and DoT multiplier / cast speed / minion stats.
    - **Attack:** scales primarily from weapon local DPS (flat + % phys or elemental + attack speed + crit) and accuracy (100% hit chance unless `Resolute Technique` or `Champion: Worthy Foe`).
    - **Special scaling:** Attribute stacking, Mana stacking (`Archmage` / `Hierophant`), ES stacking (`Ephemeral Edge`), or Life stacking (`Rathpith Globe` / `Righteous Fire`).
@@ -59,7 +60,7 @@ Read [17-archetypes.md](17-archetypes.md) and [14-keystones.md](14-keystones.md)
 
 ## Step 7: Path the tree and verify
 
-1. Stay inside `pointsAvailableMin..pointsAvailableMax` for the target level. Path to keystones, life/ES clusters, core damage clusters, and high-value **Masteries** (pass `effect` to `alloc_node`).
+1. Stay inside `pointsAvailableMin..pointsAvailableMax` for the target level. Path to keystones, life/ES clusters, core damage clusters (using `corpus_meta` priors plus `search_tree`, `node_info`, and `path_plan`), and high-value **Masteries** (pass `effect` to `alloc_node`). Once the skill, weapon, and defensive shell are equipped, run `tree_suggest` with `stat: "Identity"` to score nearby additions and trim weak points.
 2. Run `build_summary` and `sanity_check` and confirm:
    - `identity.constraints.antiSynergies` is empty.
    - `requirements.*.met` is true for Str, Dex, Int, and level.
@@ -71,7 +72,7 @@ Read [17-archetypes.md](17-archetypes.md) and [14-keystones.md](14-keystones.md)
 
 When the user asks to create or optimize a build around a specific unique item, invert the normal order and start from the unique before choosing skills, ascendancy, or passives.
 
-1. **Inspect the unique first (bypass the level-1 filter):** Call `search_item_db` with `query` and `max_level: 0` so a fresh level 1 character does not hide the item. Read its `req` (level, Str, Dex, Int), `slot`, `baseName`, `implicits`, `mods`, `variants`, and `notCounted` (lines PoB does not calculate). Call `set_level` to the target stage (at least `req.level`, usually 90-95 for endgame uniques).
+1. **Inspect the unique first (bypass the level-1 filter):** Call `search_item_db` with `query` and `max_level: 0` so a fresh level 1 character does not hide the item, and call `corpus_meta` with `unique` to see which ascendancies, main skills, partner uniques, and keystones real 3.30 builds pair with it. Read its `req` (level, Str, Dex, Int), `slot`, `baseName`, `implicits`, `mods`, `variants`, and `notCounted` (lines PoB does not calculate). Call `set_level` to the target stage (at least `req.level`, usually 90-95 for endgame uniques).
 2. **Decompose the unique into four parts:**
    - **Scaling hook:** What stat or mechanic multiplies its payoff (for example: `Ephemeral Edge` scales flat Lightning attack damage off max ES; `Rathpith Globe` scales spell damage and crit off max Life; `Doryani's Prototype` sets nearby enemy Lightning Resistance to yours; `Whispers of Infinity` scales Chaos damage off Mana).
    - **Payoff condition:** What state must stay active in play (Low Life, charges, ailments, block, leech, recent triggers, empty sockets).

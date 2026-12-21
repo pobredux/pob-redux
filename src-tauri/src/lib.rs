@@ -14,6 +14,8 @@ mod lan;
 mod tools;
 mod plugins;
 mod library;
+mod corpus_meta;
+mod local_folders;
 mod ai;
 mod agent;
 mod browser;
@@ -1703,6 +1705,9 @@ pub fn run() {
             ai::ai_warm_model,
             ai::ai_unload_model,
             ai::ai_chat_stream,
+            local_folders::assistant_folders_list,
+            local_folders::assistant_folders_add,
+            local_folders::assistant_folders_remove,
             agent::agent_open,
             agent::agent_send,
             agent::agent_approve,

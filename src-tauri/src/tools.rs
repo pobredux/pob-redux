@@ -28,7 +28,10 @@ antiSynergies and blindSpots) — then sanity_check for ranked findings with fix
 against build_summary.identity and keystoneRules, and never move a build off its archetype or violate its \
 slotConstraints unless the user asks. The library tool holds game knowledge PoB does not carry (point \
 budgets, gem levels, archetype interactions, creating builds from scratch, what belongs in each gear slot); \
-pass `topic#section` to read one heading. Read advising-builds before a recommendation, building-from-scratch \
+pass `topic#section` to read one heading. Call `corpus_meta` for real current-patch builds by skill, \
+ascendancy, or unique (supports, companion skills, uniques, keystones, notables, and SC/HC/SSF baselines). \
+Use `list_local_files` and `read_local_file` to read files inside folders the user explicitly allowed in \
+Settings > Assistant > Allowed folders. Read advising-builds before a recommendation, building-from-scratch \
 when starting a new build, archetypes for keystone/unique/ascendancy interactions, and the topic that matches \
 the question. \
 Set the level with set_level before anything else if the user names a level or act: it changes every number, \
@@ -74,7 +77,10 @@ ranked findings with fixes. Judge every change against build_summary.identity an
 move a build off its archetype or violate its slotConstraints unless the user asks. The library tool holds \
 game knowledge PoB does not carry (point budgets, gem levels, archetype interactions, creating builds from \
 scratch, what builds in our corpus do, what belongs in each gear slot); pass `topic#section` to read one \
-heading. Read advising-builds before a recommendation, building-from-scratch when starting a new build, \
+heading. Call `corpus_meta` for real current-patch builds by skill, ascendancy, or unique (supports, \
+companion skills, uniques, keystones, notables, and SC/HC/SSF baselines). Use `list_local_files` and \
+`read_local_file` to read files inside folders the user explicitly allowed in Settings > Assistant > \
+Allowed folders. Read advising-builds before a recommendation, building-from-scratch when starting a new build, \
 archetypes for keystone/unique/ascendancy interactions, and the topic that matches the question. \
 Set the level with set_level before anything else if the user names a level or act: it changes every number, \
 returns `limits` (passive point range, ascendancy cap, and item level), and gates list_gems, list_valid_supports, \
@@ -497,6 +503,44 @@ fn defs_poe2() -> Vec<ToolDef> {
                 crate::library::slugs(Game::Poe2)
             ),
             obj(json!({ "topic": prop("string", "Topic slug (optionally `topic#section`), or a word from its description") }), &[]),
+        ),
+        ro(
+            "corpus_meta",
+            "Current-patch ladder build statistics: common supports, companion skills, uniques by slot, keystones, notables, ascendancy nodes, progression, and SC/HC/SSF baselines. Pass `skill`, `ascendancy`, `unique`, or `league_type`; omit all for the league overview.",
+            obj(
+                json!({
+                    "skill": prop("string", "Main skill name"),
+                    "ascendancy": prop("string", "Ascendancy name"),
+                    "unique": prop("string", "Unique item name"),
+                    "league_type": { "type": "string", "enum": ["SC", "HC", "SSF"], "description": "Filter baselines" }
+                }),
+                &[],
+            ),
+        ),
+        ro(
+            "list_local_files",
+            "List user-allowed local folders or files inside them (read-only). Omit `path` to see which folders the user allowed in Settings > Assistant; pass `path` to list a folder or `query` to search filenames.",
+            obj(
+                json!({
+                    "path": prop("string", "Folder path inside an allowed folder (omit to list allowed folders)"),
+                    "query": prop("string", "Filename substring to search recursively"),
+                    "limit": prop("integer", "Maximum entries (default 50, max 200)")
+                }),
+                &[],
+            ),
+        ),
+        ro(
+            "read_local_file",
+            "Read text lines from a file inside a user-allowed local folder (read-only). Pass `offset` and `limit` to page, or `find` to return matching lines.",
+            obj(
+                json!({
+                    "path": prop("string", "File path inside an allowed folder"),
+                    "offset": prop("integer", "1-based starting line number (default 1)"),
+                    "limit": prop("integer", "Maximum lines to return (default 100, max 200)"),
+                    "find": prop("string", "Case-insensitive substring to filter matching lines")
+                }),
+                &["path"],
+            ),
         ),
         ro(
             "checkpoint",
@@ -1602,7 +1646,9 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                     let s = ctx.app.state::<crate::AppState>();
                     (s.builds_dir(), crate::planner_dir(&s, None))
                 };
-                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src)).map_err(ToolError::Failed)?;
+                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src))
+                    .or_else(|_| crate::local_folders::is_allowed_build_file(&ctx.app, Path::new(src)))
+                    .map_err(ToolError::Failed)?;
                 let json = crate::read_text_lossy(src).map_err(ToolError::Failed)?;
                 ctx.call("import_game_build", json!({ "json": json, "name": name }))?
             } else if is_path {
@@ -1611,7 +1657,9 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                     let s = ctx.app.state::<crate::AppState>();
                     (s.builds_dir(), crate::planner_dir(&s, None))
                 };
-                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src)).map_err(ToolError::Failed)?;
+                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src))
+                    .or_else(|_| crate::local_folders::is_allowed_build_file(&ctx.app, Path::new(src)))
+                    .map_err(ToolError::Failed)?;
                 ctx.call("load_build_file", json!({ "path": src }))?
             } else {
                 ctx.call("load_build_code", json!({ "code": src, "name": name }))?
@@ -1817,6 +1865,35 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 }
             }
         }
+        "corpus_meta" => read(
+            crate::corpus_meta::query(
+                ctx.game(),
+                arg_str(args, "skill").as_deref(),
+                arg_str(args, "ascendancy").as_deref(),
+                arg_str(args, "unique").as_deref(),
+                arg_str(args, "league_type").as_deref(),
+            )
+            .map_err(ToolError::Invalid)?,
+        ),
+        "list_local_files" => read(
+            crate::local_folders::list_files(
+                &ctx.app,
+                arg_str(args, "path").as_deref(),
+                arg_str(args, "query").as_deref(),
+                arg_i64(args, "limit")?.unwrap_or(50).clamp(1, 200) as usize,
+            )
+            .map_err(ToolError::Invalid)?,
+        ),
+        "read_local_file" => read(
+            crate::local_folders::read_file(
+                &ctx.app,
+                &req_str(args, "path")?,
+                arg_i64(args, "offset")?.unwrap_or(1).max(1) as usize,
+                arg_i64(args, "limit")?.unwrap_or(100).clamp(1, 200) as usize,
+                arg_str(args, "find").as_deref(),
+            )
+            .map_err(ToolError::Invalid)?,
+        ),
         "checkpoint" => read(ctx.call("checkpoint", json!({ "label": arg_str(args, "label") }))?),
         "rollback" => stats(ctx.call("rollback", json!({ "label": arg_str(args, "label") }))?),
         // Tree
@@ -2539,7 +2616,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 106, "PoE1 tool count changed");
+        assert_eq!(d.len(), 109, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -2557,7 +2634,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 97, "tool count changed");
+        assert_eq!(d.len(), 100, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();
@@ -2579,7 +2656,7 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        assert!(bytes < 68_000, "registry grew to {bytes} bytes; check what was added");
+        assert!(bytes < 71_500, "registry grew to {bytes} bytes; check what was added");
     }
 
     #[test]

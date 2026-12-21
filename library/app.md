@@ -757,10 +757,14 @@ nothing until it closes.
   keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
   Kimi Code, OpenCode, Antigravity, Ollama on this computer, llama.cpp on this computer (a running
-  llama-server, at http://localhost:8080/v1 unless the Address is changed), or OpenAI-compatible for a
-  server such as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change".
+  llama-server, at http://localhost:8080/v1 unless the Address is changed), OpenRouter (using an
+  OpenRouter API key, shared with Experimental if already saved), or OpenAI-compatible for a
+  server such as LiteLLM, llama-swap or LM Studio), sign in, pick models, "Ask before each change",
+  and **Allowed folders** (local folders the assistant is allowed to read, such as your own build
+  files, notes or build corpus; read-only).
   Each provider has an on/off switch; the app never starts a provider that is off and shows it as Off.
-  Ollama, llama.cpp and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
+  Ollama, llama.cpp, OpenRouter and OpenAI-compatible have an Address and an API key (required for
+  OpenRouter, optional for the others); OpenAI-compatible needs an Address
   (the base URL, usually ending in /v1) before it lists models. Claude Code or Codex signed in with an
   API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
   ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
