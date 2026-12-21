@@ -14,12 +14,8 @@ macOS.
   page; a narrow window hides the name first), then
   **Builds** at the right end of that cell, above the sidebar when it is on the left (a folder icon; click it or press Ctrl+O to open the Builds page; it is highlighted
   while that page is open, and a narrow window shows only the icon), a short divider, the tabs, **Search** (Ctrl+K; only its magnifier
-  icon when the window is narrow), the Path of Exile account button, the **Settings** gear
-  (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left). The
-  account button appears only once you are signed in with Path of Exile; signing in happens where
-  it is needed (Builds > Characters, the Trader, Community sharing). It is a person icon, with a
-  dot when sign-in expires within a day. Clicking it shows the account name, how many days are
-  left before you must sign in again, and **Sign out**.
+  icon when the window is narrow), the **Settings** gear
+  (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left).
 - **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
   loadout dropdown (the mouse wheel over it steps to the next or previous loadout) and a menu with New, Copy, Rename and Delete loadout,
   **Manage loadouts…**, Rename build and **Close
@@ -207,8 +203,8 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   is no league to pick: PoB builds don't record one, so each build is listed under its patch,
   taken from the passive tree version it uses (0.5, or 3.26 Ruthless for a Ruthless tree).
   Replacing the build updates its patch and its contents. Publishing reads the contents filters
-  from the open build; the server keeps only names the build code backs up. Sharing, voting and reporting use the Path of Exile sign-in (the title
-  bar's account button, or "Characters" under My builds); there is no separate community account. Signing out of Path of Exile also ends the
+  from the open build; the server keeps only names the build code backs up. Sharing, voting and reporting use the Path of Exile sign-in (the button
+  left of **Import** under My builds); there is no separate community account. Signing out of Path of Exile also ends the
   community session. A build already shared by the same account is refused with **Show it**.
   Builds with several reports are hidden until reviewed. Stats are as saved by the uploader and
   are not checked by the server.
@@ -230,7 +226,10 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 - Left column, in five sections. "Library": **All builds** (in PoE2 this includes the Build
   Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
   "Characters": the signed-in account's characters, one entry per league with a count. Signed out,
-  it shows **Sign in with Path of Exile** (finishes in the browser). The arrows icon in its heading
+  it asks you to sign in: **Sign in with Path of Exile** is at the top of the page, left of **Import**, and
+  finishes in the browser. While it waits, "Characters" shows **Copy link** and **Cancel**. Signed in, your
+  account name takes that button's place, with a dot when sign-in expires within a day. Click it for the days
+  left before you must sign in again and **Sign out**. The Trader and Community sharing also offer sign-in. The arrows icon in its heading
   reloads the list (**List my characters**). The list is remembered between visits and restarts;
   clicking a league reloads it only when it is more than five minutes old. In PoE1 a realm
   dropdown (PC, Xbox, PlayStation) sits above the leagues. Only the signed-in account's own characters are listed. For anyone else's

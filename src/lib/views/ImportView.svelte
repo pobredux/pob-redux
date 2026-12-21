@@ -55,7 +55,9 @@
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
+  import AccountMenu from "$lib/components/AccountMenu.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
+  import Spinner from "$lib/components/Spinner.svelte";
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
@@ -1763,8 +1765,13 @@
         <input class="input" placeholder={m.builds_search()} aria-label={m.builds_search_label()} bind:value={filter} bind:this={filterEl} />
         {#if !filter}<Kbd keys="Mod+F" hint />{/if}
       </span>
-    </div>
-    <div class="hcell hside">
+      {#if ggg.account}
+        <AccountMenu />
+      {:else if ggg.ready}
+        <button class="btn" onclick={signIn} disabled={ggg.signingIn} aria-busy={ggg.signingIn}>
+          {#if ggg.signingIn}<Spinner />{:else}<Icon name="user" size={14} />{/if}<span>{m.import_ggg_sign_in()}</span>
+        </button>
+      {/if}
       <div class="importwrap" bind:this={importBox}>
         <button class="btn" class:on={importOpen} aria-expanded={importOpen} aria-haspopup="dialog" onclick={() => (importOpen = !importOpen)}>
           <Icon name="arrow-square-in" size={14} />{m.import_title()}<Icon name="caret-down" size={11} />
@@ -1812,18 +1819,16 @@
             </span>
           {/if}
         </div>
-        {#if !ggg.account}
-          {#if ggg.signingIn}<p class="rnote">{m.import_ggg_waiting()}</p>{/if}
+        {#if ggg.signingIn}
+          <p class="rnote" role="status">{m.import_ggg_waiting()}</p>
           <div class="rbtns">
-            {#if ggg.signingIn}
-              {#if ggg.link}
-                <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
-              {/if}
-              <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
-            {:else}
-              <button class="btn sm primary" onclick={signIn}>{m.import_ggg_sign_in()}</button>
+            {#if ggg.link}
+              <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
             {/if}
+            <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
           </div>
+        {:else if !ggg.account}
+          {#if ggg.ready}<p class="rnote">{m.builds_characters_signed_out()}</p>{/if}
         {:else}
           {#if !game.isPoe2}
             <select class="select" value={charRealm} title={m.import_realm()} aria-label={m.import_realm()} onchange={(e) => pickRealm((e.target as HTMLSelectElement).value)}>
@@ -2687,13 +2692,14 @@
     padding: 0 8px;
   }
   .hmain {
-    padding: 0 12px;
-  }
-  .hside {
     position: relative;
     z-index: 5;
-    justify-content: flex-end;
-    padding: 0 14px;
+    grid-column: 2 / -1;
+    padding: 0 14px 0 12px;
+  }
+  .hmain > .btn,
+  .hmain > .importwrap {
+    flex: none;
   }
   .seg {
     display: inline-flex;

@@ -2962,6 +2962,7 @@
   "builds_open": "Открыть сборку",
   "builds_open_planner": "Открыть как новую сборку",
   "builds_characters": "Персонажи",
+  "builds_characters_signed_out": "Войдите в учётную запись Path of Exile.",
   "builds_no_characters": "На этом аккаунте нет персонажей.",
   "builds_no_match_characters": "Нет персонажей, подходящих под эти фильтры.",
   "builds_char_hint": "Нажмите, чтобы увидеть подробности. Двойной щелчок или Enter импортирует персонажа как новую сборку.",

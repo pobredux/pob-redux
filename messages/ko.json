@@ -2503,6 +2503,7 @@
   "builds_open": "빌드 열기",
   "builds_open_planner": "새 빌드로 열기",
   "builds_characters": "캐릭터",
+  "builds_characters_signed_out": "Path of Exile 계정으로 로그인하세요.",
   "builds_no_characters": "이 계정에 캐릭터가 없습니다.",
   "builds_no_match_characters": "이 필터와 일치하는 캐릭터가 없습니다.",
   "builds_char_hint": "클릭하면 세부 정보를 봅니다. 더블클릭하거나 Enter를 누르면 새 빌드로 가져옵니다.",

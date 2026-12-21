@@ -2503,6 +2503,7 @@
   "builds_open": "ビルドを開く",
   "builds_open_planner": "新規ビルドとして開く",
   "builds_characters": "キャラクター",
+  "builds_characters_signed_out": "Path of Exile アカウントでサインインしてください。",
   "builds_no_characters": "このアカウントにはキャラクターがありません。",
   "builds_no_match_characters": "これらのフィルターに一致するキャラクターはありません。",
   "builds_char_hint": "クリックで詳細を表示。ダブルクリックまたは Enter で新規ビルドとしてインポートします。",

@@ -2308,6 +2308,7 @@
   "builds_open": "打开构筑",
   "builds_open_planner": "作为新构筑打开",
   "builds_characters": "角色",
+  "builds_characters_signed_out": "请使用你的 Path of Exile 账号登录。",
   "builds_no_characters": "此账号没有角色。",
   "builds_no_match_characters": "没有角色匹配这些筛选条件。",
   "builds_char_hint": "单击查看详情。双击或按 Enter 将其导入为新构筑。",

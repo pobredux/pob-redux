@@ -21,7 +21,7 @@
   import { wheelX } from "$lib/wheel-x";
   import { m } from "$lib/paraglide/messages";
 
-  import AccountMenu from "$lib/components/AccountMenu.svelte";
+  import { ggg } from "$lib/state/ggg.svelte";
   import { windowFrame } from "$lib/state/window-frame.svelte";
 
   const win = getCurrentWindow();
@@ -270,6 +270,8 @@
     const name = build.info?.name;
     win.setTitle(name ? `${name}${build.info?.unsaved ? " •" : ""} — PoB Redux` : "PoB Redux").catch(() => {});
   });
+
+  onMount(() => void ggg.sync());
 
   onMount(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -531,7 +533,6 @@
         {/if}
       </button>
     {/if}
-    <AccountMenu />
   </div>
 
   <div class="controls">

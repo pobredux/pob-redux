@@ -2308,6 +2308,7 @@
   "builds_open": "開啟構築",
   "builds_open_planner": "開啟為新構築",
   "builds_characters": "角色",
+  "builds_characters_signed_out": "請使用你的 Path of Exile 帳號登入。",
   "builds_no_characters": "此帳號沒有角色。",
   "builds_no_match_characters": "沒有符合這些篩選的角色。",
   "builds_char_hint": "按一下檢視詳情。按兩下或按 Enter 將其匯入為新構築。",

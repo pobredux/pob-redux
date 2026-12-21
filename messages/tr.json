@@ -2978,6 +2978,7 @@
   "builds_open": "Build'i aç",
   "builds_open_planner": "Yeni build olarak aç",
   "builds_characters": "Karakterler",
+  "builds_characters_signed_out": "Path of Exile hesabınızla oturum açın.",
   "builds_no_characters": "Bu hesapta karakter yok.",
   "builds_no_match_characters": "Bu filtrelerle eşleşen karakter yok.",
   "builds_char_hint": "Ayrıntıları görmek için tıklayın. Yeni build olarak içe aktarmak için çift tıklayın veya Enter tuşuna basın.",

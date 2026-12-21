@@ -2957,6 +2957,7 @@
   "builds_open": "Open build",
   "builds_open_planner": "Open as a new build",
   "builds_characters": "Characters",
+  "builds_characters_signed_out": "Sign in with your Path of Exile account.",
   "builds_no_characters": "No characters on this account.",
   "builds_no_match_characters": "No characters match these filters.",
   "builds_char_hint": "Click to see the details. Double-click or press Enter to import it as a new build.",

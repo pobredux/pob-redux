@@ -2508,6 +2508,7 @@
   "builds_open": "Abrir build",
   "builds_open_planner": "Abrir como nova build",
   "builds_characters": "Personagens",
+  "builds_characters_signed_out": "Entre com sua conta do Path of Exile.",
   "builds_no_characters": "Nenhum personagem nesta conta.",
   "builds_no_match_characters": "Nenhum personagem corresponde a estes filtros.",
   "builds_char_hint": "Clique para ver os detalhes. Clique duplo ou pressione Enter para importar como nova build.",

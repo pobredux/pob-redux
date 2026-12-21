@@ -2469,6 +2469,7 @@
   "builds_open": "เปิดบิลด์",
   "builds_open_planner": "เปิดเป็นบิลด์ใหม่",
   "builds_characters": "ตัวละคร",
+  "builds_characters_signed_out": "ลงชื่อเข้าใช้ด้วยบัญชี Path of Exile ของคุณ",
   "builds_no_characters": "ไม่มีตัวละครในบัญชีนี้",
   "builds_no_match_characters": "ไม่มีตัวละครที่ตรงกับตัวกรองเหล่านี้",
   "builds_char_hint": "คลิกเพื่อดูรายละเอียด ดับเบิลคลิกหรือกด Enter เพื่อนำเข้าเป็นบิลด์ใหม่",

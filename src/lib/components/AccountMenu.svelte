@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import { build } from "$lib/state/build.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -14,8 +13,6 @@
     const at = name.lastIndexOf("#");
     return at > 0 ? { base: name.slice(0, at), tag: name.slice(at) } : { base: name, tag: "" };
   });
-
-  onMount(() => void ggg.sync());
 
   async function signOut() {
     open = false;
@@ -32,19 +29,19 @@
 {#if ggg.account}
   <div class="account" bind:this={root}>
     <button
-      class="trigger"
+      class="btn"
       class:on={open}
       aria-haspopup="dialog"
       aria-expanded={open}
-      aria-label={m.ggg_account_title()}
       title={`${m.ggg_account_title()}\n${ggg.account.name}${expiring ? `\n${m.ggg_reauth_soon()}` : ""}`}
       onclick={() => (open = !open)}
     >
-      <Icon name="user" size={15} />
+      <span class="name">{handle.base}</span>
       {#if expiring}<span class="dot"></span>{/if}
+      <Icon name="caret-down" size={11} />
     </button>
     {#if open}
-      <div class="pop" role="dialog" aria-label={m.ggg_account_title()} data-tauri-drag-region="false">
+      <div class="pop" role="dialog" aria-label={m.ggg_account_title()}>
         <div class="who">
           <span class="mono" aria-hidden="true"><Icon name="user" size={18} /></span>
           <span class="aname">{handle.base}{#if handle.tag}<span class="tag num">{handle.tag}</span>{/if}</span>
@@ -66,31 +63,16 @@
   .account {
     position: relative;
     display: flex;
+    flex: none;
     align-items: center;
   }
-  .trigger {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    color: var(--fg-2);
-    cursor: var(--cursor-pointer, pointer);
-    transition: background-color 120ms ease, color 120ms ease;
-  }
-  .trigger:hover,
-  .trigger.on {
-    background: var(--bg-hover);
-    color: var(--fg-0);
+  .name {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .dot {
-    position: absolute;
-    top: 3px;
-    right: 4px;
     width: 6px;
     height: 6px;
     border-radius: 50%;
