@@ -704,10 +704,10 @@ index 7713c11e3..c81e0f8ec 100644
  		modDB:NewMod("Multiplier:IntensityLimit", "BASE", 3, "Base")
  		modDB:NewMod("Multiplier:DemonFlameMaximum", "BASE", 10, "Base")
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 999f77bd7..43776e6f3 100644
+index 999f77bd7..6a7042f70 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -1363,9 +1363,30 @@ Huge sets the radius to 11.
+@@ -1363,9 +1363,27 @@ Huge sets the radius to 11.
  	{ var = "conditionInDodgeRoll", type = "check", label = "Are you in dodge roll?", ifCond = "InDodgeRoll", apply = function(val, modList, enemyModList)
  		modList:NewMod("Condition:InDodgeRoll", "FLAG", true, "Config", { type = "Condition", var = "Combat" }, { type = "Condition", var ="CannotDodgeRoll", neg = true })
  	end },
@@ -727,9 +727,6 @@ index 999f77bd7..43776e6f3 100644
 +	{ var = "multiplierShadowcloak", type = "count", label = "# of Shadowcloak stacks:", ifPlayerFlag = "Condition:CanGainShadowcloak", tooltip = "Each stack removes 1 Physical Damage from a Hit before mitigation, and is then lost.\nCounts towards Physical Maximum Hit only.", apply = function(val, modList, enemyModList)
 +		modList:NewMod("Shadowcloak", "BASE", val, "Config", { type = "Condition", var = "Combat" })
 +	end },
-+	{ var = "conditionEnemyHaunted", type = "check", label = "Is the enemy Haunted?", ifPlayerFlag = "Condition:CanInflictHaunted", tooltip = "Haunted enemies take 10% more damage from Bleeding, Ignite and Poison.", apply = function(val, modList, enemyModList)
-+		modList:NewMod("AilmentMagnitude", "MORE", data.gameConstants["HauntedMoreDamagingAilmentEffectOnSelf"], "Haunted", 0, bit.bor(KeywordFlag.Bleed, KeywordFlag.Ignite, KeywordFlag.Poison), { type = "Condition", var = "Effective" })
-+	end },
 +	{ var = "conditionEclipseActive", type = "check", label = "Is Eclipse active?", ifSkill = "Eclipse", tooltip = "Attacks count as used from Stealth and as expending maximum Darkness.", apply = function(val, modList, enemyModList)
 +		modList:NewMod("Condition:EclipseActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 +	end },
@@ -738,6 +735,16 @@ index 999f77bd7..43776e6f3 100644
 +	end },
  	{ var = "conditionStealthBrokenRecently", type = "check", label = "Has Stealth broken Recently?", ifCond = "StealthBrokenRecently", apply = function(val, modList, enemyModList)
  		modList:NewMod("Condition:StealthBrokenRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+@@ -1838,6 +1856,9 @@ Huge sets the radius to 11.
+ 	{ var = "conditionEnemyHindered", type = "check", label = "Is the enemy Hindered?", ifEnemyCond = "Hindered", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Hindered", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+ 	end },
++	{ var = "conditionEnemyHaunted", type = "check", label = "Is the enemy Haunted?", ifPlayerFlag = "Condition:CanInflictHaunted", tooltip = "Haunted enemies take 10% more damage from Bleeding, Ignite and Poison.", apply = function(val, modList, enemyModList)
++		modList:NewMod("AilmentMagnitude", "MORE", data.gameConstants["HauntedMoreDamagingAilmentEffectOnSelf"], "Haunted", 0, bit.bor(KeywordFlag.Bleed, KeywordFlag.Ignite, KeywordFlag.Poison), { type = "Condition", var = "Effective" })
++	end },
+ 	{ var = "conditionEnemyBlinded", type = "check", label = "Is the enemy Blinded?", tooltip = "In addition to allowing 'against Blinded Enemies' modifiers to apply,\n Blind applies the following effects.\n -20% Less Accuracy \n -20% Less ^x33FF77Evasion", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Blinded", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
  	end },
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
 index dc4a081d5..d7981ff13 100644

@@ -12347,6 +12347,10 @@ M.get_config = function()
 	for key, value in pairs(set.placeholder or {}) do
 		if isScalar(value) then placeholder[key] = value end
 	end
+	local output = build.calcsTab.mainOutput
+	if output and output.MaximumDarkness and placeholder.multiplierDarkness == nil then
+		placeholder.multiplierDarkness = output.MaximumDarkness
+	end
 	local sets = array({})
 	for _, id in ipairs(configTab.configSetOrderList) do
 		local s = configTab.configSets[id]

@@ -537,7 +537,7 @@ Calcs tab has an Impale section with the stored and extracted damage.
 
 In PoE2 **Are you in Stealth?** (`conditionInStealth`) makes attacks count as Ambushing, which spends Darkness
 for 2% more damage per point. **Darkness** (`multiplierDarkness`) sets how much the build has; empty means its
-maximum. It appears only when the build has a source of Darkness. The DPS then assumes every use Ambushes, so
+maximum, shown in grey. It appears only when the build has a source of Darkness. The DPS then assumes every use Ambushes, so
 treat it as the opening hit unless the build re-enters Stealth each time. Ethereal Knives and thrown traps do not
 Ambush. **Detonate used from Stealth?** makes traps Ambush, and **Is Eclipse active?** makes attacks count as
 Ambushing at maximum Darkness. **Darkness spent in past 8s** feeds the passives that scale with it. The Calcs tab
