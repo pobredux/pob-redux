@@ -26,6 +26,7 @@
   import { ui } from "$lib/state/ui.svelte";
   import { goTo } from "$lib/state/tabs.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
+  import { itemsLayout, type ItemCard } from "$lib/state/items-layout.svelte";
   import { createScrollHold } from "$lib/scroll-hold";
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
   import { modKey, osKeys, shortcutKey } from "$lib/keys";
@@ -39,7 +40,8 @@
   import { isWickermanSlot, WICKERMAN_AREAS } from "$lib/equipment";
   import { itemTypeLabel, slotLabel } from "$lib/pob-labels";
   import ItemCustomizationControls from "$lib/components/ItemCustomizationControls.svelte";
-  import ItemDetailHead from "$lib/components/ItemDetailHead.svelte";
+  import CardColumns from "$lib/components/CardColumns.svelte";
+  import ItemDetailActions from "$lib/components/ItemDetailActions.svelte";
   import ItemDetailPane from "$lib/components/ItemDetailPane.svelte";
   import ItemTooltipBox from "$lib/components/ItemTooltipBox.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
@@ -135,7 +137,9 @@
   let alive = true;
   const generation = untrack(() => build.info!.generation);
   const previewStale = $derived(preview?.rev !== build.rev);
-  const itemTransitionBusy = $derived(affixPending || previewLoading || previewCommitting || detailTransition);
+  // Both flags belong to the open item's controls and stay set if its card folds mid-edit.
+  const controlsBusy = $derived((affixPending || detailTransition) && itemsLayout.bodyShown("database"));
+  const itemTransitionBusy = $derived(controlsBusy || previewLoading || previewCommitting);
   const itemBusy = $derived(itemTransitionBusy || build.busy > 0);
 
   onDestroy(() => {
@@ -203,6 +207,7 @@
       }
       const pane = updated && preview ? detailPane : undefined;
       const restoreScroll = scrollHold.keep(pane, () => alive && pane === detailPane);
+      if (!updated && preview?.text !== text) itemsLayout.open("database");
       preview = { ...result, text, customization };
       restoreScroll();
       if (dbSlot && result.slots.some((s) => s.slot === dbSlot)) previewSlot = dbSlot;
@@ -425,6 +430,7 @@
       if (preview) discardPreview();
       hideTip();
       selectedItem = id;
+      itemsLayout.open("database");
     });
   });
 
@@ -513,6 +519,7 @@
     if (preview) discardPreview();
     selectedItem = null;
     sharedTab = false;
+    itemsLayout.open("database");
     if (tab) dbTab = tab;
     dbType = "";
     dbSlot = slot;
@@ -703,6 +710,7 @@
       return;
     }
     selectedItem = id;
+    if (id != null) itemsLayout.open("database");
   }
   const shownItem = $derived(selectedItem ?? (itemWindow.open ? itemWindow.itemId : null));
 
@@ -728,13 +736,19 @@
   let dbSearchEl = $state<HTMLInputElement>();
   const scope = moduleScope();
 
+  async function focusSearch() {
+    itemsLayout.open("database");
+    await tick();
+    dbSearchEl?.focus();
+    dbSearchEl?.select();
+  }
+
   function onKey(e: KeyboardEvent) {
     if (!scope.owns()) return;
     if (e.defaultPrevented) return;
     if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f" && !editOpen && !craftOpen && !traderOpen && buySimilarFor == null && !document.querySelector('[aria-modal="true"]')) {
       e.preventDefault();
-      dbSearchEl?.focus();
-      dbSearchEl?.select();
+      void focusSearch();
       return;
     }
     const target = e.target;
@@ -791,74 +805,14 @@
 
   let socketView = $state<{ nodeId: number; anchor: DOMRect } | null>(null);
 
-  type Column = "slots" | "list";
-  const COLUMNS_KEY = "pob-redux:items-columns";
-  const SLOTS_WIDTH = 380;
-  const MIN_SLOTS = 280;
-  const MIN_LIST = 220;
-  let colsWidth = $state(0);
-  let slotsCol = $state<HTMLElement>();
-  let listCol = $state<HTMLElement>();
-  let slotsWidth = $state(SLOTS_WIDTH);
-  let listShare = $state(0.5);
-  let resizing = $state<Column | null>(null);
-  try {
-    const saved = JSON.parse(localStorage.getItem(COLUMNS_KEY) ?? "{}");
-    if (Number.isFinite(saved.slots)) slotsWidth = saved.slots;
-    if (Number.isFinite(saved.list)) listShare = saved.list;
-  } catch {}
-
-  function saveColumns() {
-    try {
-      localStorage.setItem(COLUMNS_KEY, JSON.stringify({ slots: slotsWidth, list: listShare }));
-    } catch {}
-  }
-
-  function resizeColumn(column: Column, px: number) {
-    if (column === "slots") {
-      slotsWidth = Math.round(Math.max(MIN_SLOTS, Math.min(px, colsWidth - 2 * MIN_LIST)));
-      return;
-    }
-    const rest = colsWidth - (slotsCol?.offsetWidth ?? 0);
-    if (rest > 2 * MIN_LIST) listShare = Math.max(MIN_LIST, Math.min(px, rest - MIN_LIST)) / rest;
-  }
-
-  function dragColumn(e: PointerEvent, column: Column) {
-    const grip = e.currentTarget as HTMLElement;
-    const start = (column === "slots" ? slotsCol : listCol)?.getBoundingClientRect().left ?? 0;
-    grip.setPointerCapture(e.pointerId);
-    resizing = column;
-    const move = (ev: PointerEvent) => resizeColumn(column, ev.clientX - start);
-    const end = () => {
-      resizing = null;
-      saveColumns();
-      grip.removeEventListener("pointermove", move);
-      grip.removeEventListener("pointerup", end);
-      grip.removeEventListener("pointercancel", end);
-    };
-    grip.addEventListener("pointermove", move);
-    grip.addEventListener("pointerup", end);
-    grip.addEventListener("pointercancel", end);
-  }
-
-  function nudgeColumn(e: KeyboardEvent, column: Column) {
-    const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
-    if (!dir) return;
-    e.preventDefault();
-    const width = (column === "slots" ? slotsCol : listCol)?.offsetWidth ?? 0;
-    resizeColumn(column, width + dir * (e.shiftKey ? 40 : 12));
-    saveColumns();
-  }
-
-  function resetColumn(column: Column) {
-    if (column === "slots") slotsWidth = SLOTS_WIDTH;
-    else listShare = 0.5;
-    saveColumns();
-  }
-
-  const columnPercent = $derived({
-    slots: colsWidth ? Math.round((Math.min(slotsWidth, colsWidth * 0.6) / colsWidth) * 100) : 0,
-    list: Math.round(listShare * 100),
+  const LIST_ROW = 27;
+  const databaseTitle = $derived(preview ? m.items_preview_title() : selectedItem != null ? m.items_item() : m.items_database());
+  const cards = $derived<Partial<Record<ItemCard, { title: string; sum?: string; minHeight?: number }>>>({
+    equipment: { title: m.items_equipment() },
+    slots: mercOpen ? undefined : { title: m.items_slots() },
+    list: { title: m.items_in_build(), sum: String(items.length), minHeight: 32 + Math.min(Math.max(items.length, 2), 8) * LIST_ROW },
+    jewels: socketSlots.length ? { title: m.items_jewel_sockets(), sum: String(socketSlots.length) } : undefined,
+    database: { title: databaseTitle, sum: preview || selectedItem != null ? undefined : String(sharedTab ? sharedRows.length : dbTotal) },
   });
 
   async function openEdit(itemId: number | null) {
@@ -987,21 +941,269 @@
   </div>
 {/snippet}
 
-{#snippet grip(column: Column)}
-  <div
-    class="grip"
-    class:dragging={resizing === column}
-    role="slider"
-    aria-label={column === "slots" ? m.items_resize_equipment() : m.items_resize_lists()}
-    aria-valuenow={columnPercent[column]}
-    aria-valuemin={0}
-    aria-valuemax={100}
-    tabindex="0"
-    title={m.items_resize_title()}
-    onpointerdown={(e) => dragColumn(e, column)}
-    onkeydown={(e) => nudgeColumn(e, column)}
-    ondblclick={() => resetColumn(column)}
-  ></div>
+{#snippet equipmentCard()}
+  {#if squireOffered || mercOffered || wickermanSlots.length}
+    {@const characterOpen = !squireOpen && !wickermanOpen && !mercOpen}
+    <div class="tabrow">
+      <span class="tabs2" role="tablist" aria-label={m.items_equipment()}>
+        <button class="t2" role="tab" aria-selected={characterOpen} class:on={characterOpen} onclick={() => (doll = "character")}>{m.squire_character()}</button>
+        {#if squireOffered}
+          <button class="t2" role="tab" aria-selected={squireOpen} class:on={squireOpen} onclick={() => (doll = "squire")}>{m.squire_title()}</button>
+        {/if}
+        {#if mercOffered}
+          <button class="t2" role="tab" aria-selected={mercOpen} class:on={mercOpen} onclick={() => (doll = "mercenary")}>{m.mercenary_title()}</button>
+        {/if}
+        {#if wickermanSlots.length}
+          <button class="t2" role="tab" aria-selected={wickermanOpen} class:on={wickermanOpen} onclick={() => (doll = "wickerman")}>{m.wickerman_title()}</button>
+        {/if}
+      </span>
+    </div>
+  {/if}
+  {#if wickermanOpen}
+    <EquipmentGrid slots={wickermanSlots} areas={wickermanAreas} {items} game={game.current} selectedItem={shownItem} legend={false}
+      onselect={selectItem}
+      onitemhover={(event, id) => itemTip(event, id)}
+      ongemhover={() => {}}
+      onleave={hideTip} />
+    <p class="sqnote">{m.wickerman_hint()}</p>
+    {#if wickermanEmpty}<p class="sqnote">{m.wickerman_no_items()}</p>{/if}
+  {:else if mercOpen}
+    {#if merc}
+      <MercenaryPanel {merc} {items} busy={itemBusy} selectedItem={shownItem} optionsFor={squireOptions}
+        onstate={(next) => (merc = next)}
+        onselect={selectItem}
+        onitemhover={itemTip}
+        onleave={hideTip} />
+    {/if}
+  {:else if squireOpen}
+    <div class="squirehead">
+      <span class="sqname">{m.squire_title()}</span>
+      {#if squire?.level != null}<span class="dim num small">{m.squire_level({ level: squire.level })}</span>{/if}
+      {#if squire?.grantedBy?.node}<span class="dim small">{m.squire_granted_by({ node: gameLocale.passive(squire.grantedBy.node) })}</span>{/if}
+      <span class="grow"></span>
+      {#if squire?.group != null}
+        <button class="btn sm ghost" title={m.squire_open_skill_title()} onclick={openSquireSkill}>{m.squire_open_skill()}</button>
+      {/if}
+    </div>
+    {#if !squire?.present}<p class="sqnote warn">{m.squire_no_skill()}</p>{/if}
+    <EquipmentGrid slots={squireSlots} {items} game={game.current} selectedItem={shownItem} legend={false}
+      onselect={selectItem}
+      onitemhover={(event, id) => itemTip(event, id)}
+      ongemhover={() => {}}
+      onleave={hideTip} />
+    <p class="sqnote">{m.squire_equipment_hint()}</p>
+    <div class="subhead"><span>{m.squire_stats()}</span></div>
+    <p class="sqnote">{m.squire_stats_pending()}</p>
+    <p class="sqnote">{m.squire_note()}</p>
+  {:else}
+    <EquipmentGrid slots={characterSlots} {items} game={game.current} groups={build.skills?.socketGroups ?? []} selectedItem={shownItem}
+      framed
+      weaponSet={slotsResp?.weaponSet ?? 1}
+      weaponSetCount={slotsResp?.weaponSetCount ?? 2}
+      weaponSetDisabled={build.busy > 0}
+      onweaponset={swapWeaponSet}
+      targetSlot={preview ? previewSlot : selectedItem == null ? dbSlot : null}
+      onselect={(id) => selectItem(selectedItem === id ? null : id)}
+      onempty={(slot) => findForSlot(slot)}
+      onslotmenu={openSlotMenu}
+      ondragitem={(event, slot, id) => dragItem(event, id, slot)}
+      onactive={setSlotActive}
+      onitemhover={(event, id) => showTip(event, `i${id}`, () => engine.itemTooltip({ itemId: id }))}
+      ongemhover={(event, group, gem) => showTip(event, `g${group}:${gem}`, () => engine.gemTooltip(group, gem))}
+      onleave={hideTip} />
+  {/if}
+{/snippet}
+
+{#snippet slotsCard()}
+  {#if squireOpen}
+    {#each squireSlots as s (s.slot)}{@render squireRow(s)}{/each}
+  {:else}
+    {#each wickermanOpen ? wickermanSlots : gearSlots as s (s.slot)}{@render slotRow(s)}{/each}
+  {/if}
+{/snippet}
+
+{#snippet jewelsCard()}
+  {#each socketSlots as s (s.slot)}{@render slotRow(s)}{/each}
+{/snippet}
+
+{#snippet listCard()}
+  <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:list")}>
+    {#each items as it (it.id)}
+      <div
+        class="item"
+        class:sel={shownItem === it.id}
+        role="note"
+        onpointerdown={(e) => !(e.target as Element).closest(".iops") && dragItem(e, it.id, it.equippedSlot)}
+        onmouseenter={(e) => showTip(e, `i${it.id}`, () => engine.itemTooltip({ itemId: it.id }))}
+        onmouseleave={hideTip}
+      >
+        <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={() => selectItem(it.id)}>
+          {gameLocale.itemName(it.name, it.rarity)}
+        </button>
+        <span class="itag dim">{it.equippedSlot ? slotLabel(it.equippedSlot) : squireHeld.has(it.id) ? m.squire_tag() : mercHeld.has(it.id) ? m.mercenary_title() : ""}</span>
+        <span class="iops">
+          {#if !it.equippedSlot && it.primarySlot}
+            <button class="mini w" title={m.items_equip_in({ slot: it.primarySlot })} onclick={() => it.primarySlot && build.run(() => engine.equipItem(it.primarySlot!, it.id))}>{m.items_equip()}</button>
+          {/if}
+          <button class="mini w" onclick={() => openEdit(it.id)}>{m.common_edit()}</button>
+          <button class="mini x" title={m.items_delete()} onclick={() => build.run(() => engine.deleteItem(it.id))}>✕</button>
+        </span>
+      </div>
+    {/each}
+    {#if items.length === 0}
+      <div class="dim small pad">{m.items_none()}</div>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet databaseCard()}
+  {#if preview}
+    <div class="scroll detailpane scroll-hint" {@attach scrollHint} bind:this={detailPane} onscroll={scrollHold.follow}>
+      <div class="detailcontent">
+        <p class="dim small">{m.items_preview_note()}</p>
+        <ItemTooltipBox tt={preview.tooltip} art={false} />
+        <div class="modrow">
+          <button class="btn sm" onclick={editPreview} disabled={itemTransitionBusy}>{m.items_preview_edit()}</button>
+          <button class="btn sm primary" onclick={() => addPreview(false)} disabled={itemBusy || previewStale}>{m.items_preview_add()}</button>
+        </div>
+        {#if preview.slots.length}
+          <div class="modrow">
+            <select class="select" bind:value={previewSlot} aria-label={m.items_preview_slot()} disabled={itemTransitionBusy}>
+              {#each preview.slots as s}<option value={s.slot}>{slotLabel(s.label)}</option>{/each}
+            </select>
+            <button class="btn sm" onclick={() => addPreview(true)} disabled={itemBusy || previewStale}>{m.items_preview_equip()}</button>
+          </div>
+        {:else}
+          <p class="dim small">{m.items_preview_no_slot()}</p>
+        {/if}
+        <ItemCustomizationControls
+          data={preview.customization}
+          target={{ raw: preview.text, generation }}
+          busy={itemBusy}
+          sourceSlot={previewSlot || undefined}
+          onchange={customizePreview}
+          onpendingchange={setAffixPending}
+        />
+      </div>
+    </div>
+  {:else if selectedItem != null}
+    <ItemDetailPane
+      itemId={selectedItem}
+      {generation}
+      rev={build.rev}
+      busy={build.busy > 0}
+      bind:transitioning={detailTransition}
+      onmissing={() => selectItem(null)}
+    >
+      {#if selectedEquippedSlot}
+        <div class="craftsec">
+          <div class="label">{m.items_modify()}</div>
+          <div class="modrow">
+            <button class="btn sm ghost" title={m.items_find_upgrades_title()} onclick={() => openTrader(selectedEquippedSlot!)}>{m.items_find_upgrades()}</button>
+          </div>
+        </div>
+      {/if}
+    </ItemDetailPane>
+  {:else}
+    <div class="dbbar">
+      <span class="tabs2">
+        <button class="t2" class:on={!sharedTab && dbShown === "unique"} onclick={() => { dbTab = "unique"; sharedTab = false; dbType = ""; }}>{m.items_db_uniques()}</button>
+        <button class="t2" class:on={!sharedTab && dbShown === "rare"} onclick={() => { dbTab = "rare"; sharedTab = false; dbType = ""; }}>{m.items_db_rares()}</button>
+        {#if wickermanSlots.length}
+          <button class="t2" class:on={!sharedTab && dbShown === "viscera"} onclick={() => { dbTab = "viscera"; sharedTab = false; dbType = ""; }}>{m.items_db_viscera()}</button>
+        {/if}
+        <button class="t2" class:on={sharedTab} title={m.items_shared_title()} onclick={() => (sharedTab = true)}>{m.items_shared()}</button>
+      </span>
+      <div class="dbfind">
+        <span class="hinted">
+          <input class="input" placeholder={m.common_search()} bind:value={dbQuery} bind:this={dbSearchEl} />
+          {#if !dbQuery}<Kbd keys="Mod+F" hint />{/if}
+        </span>
+        {#if sharedTab}
+          <button class="btn sm" onclick={() => openCraft(null, false)}>{m.items_craft()}</button>
+        {:else}
+          <select class="select typesel" bind:value={dbType}>
+            <option value="">{m.common_all_types()}</option>
+            {#each dbTypes as t}
+              <option value={t.type}>{gameLocale.itemClass(t.type)} ({t.count})</option>
+            {/each}
+          </select>
+        {/if}
+      </div>
+    </div>
+    {#if dbSlot}
+      <div class="slotbar">
+        <span>{m.items_db_for_slot({ slot: slotLabel(dbSlotInfo?.label ?? dbSlot) })}</span>
+        <button class="mini x" title={m.items_db_clear_slot()} aria-label={m.items_db_clear_slot()} onclick={() => (dbSlot = null)}>✕</button>
+      </div>
+    {/if}
+    <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:side")}>
+      {#if sharedTab}
+        {#each sharedRows as it (it.index)}
+          <div
+            class="item"
+            role="note"
+            onmouseenter={(e) => showTip(e, `h${it.raw}`, () => engine.itemTooltip({ raw: it.raw }))}
+            onmouseleave={hideTip}
+          >
+            <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => it.raw)}>{gameLocale.itemName(it.name, it.rarity)}</button>
+            <span class="itag dim">{gameLocale.base(it.baseName)}</span>
+            <span class="iops">
+              <button class="mini w" title={m.items_shared_equip_title()} onclick={() => equipShared(it.index)}>{m.items_equip()}</button>
+              <button class="mini x" title={m.items_shared_remove_title()} onclick={() => removeShared(it)}>✕</button>
+            </span>
+          </div>
+        {/each}
+        {#if sharedRows.length === 0}
+          <div class="dim small pad">{shared.length ? m.items_db_none() : m.items_shared_none()}</div>
+        {/if}
+      {:else}
+      {#if dbLoading}
+        <div class="dim small pad">{m.items_db_parsing()}</div>
+      {/if}
+      {#each dbRows as row (dbShown + row.name)}
+        <div
+          class="item"
+          role="note"
+          onmouseenter={(e) => showTip(e, `d${dbShown}:${row.name}:${build.rev}`, () => engine.itemTooltip({ db: dbShown, name: row.name }))}
+          onmouseleave={hideTip}
+        >
+          <button class="iname" style:color={rarityColor[row.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => (await engine.itemDbRaw(dbShown, row.name)).raw)}>{gameLocale.itemName(row.name, row.rarity)}</button>
+          <span class="itag dim">{row.baseName ? gameLocale.base(row.baseName) : gameLocale.itemClass(row.type)}</span>
+          <span class="iops">
+            <button class="mini w" title={m.items_db_equip_title()} onclick={() => equipFromDb(row.name)}>{m.items_equip()}</button>
+          </span>
+        </div>
+      {/each}
+      {#if !dbLoading && dbRows.length === 0}
+        <div class="dim small pad">{m.items_db_none()}</div>
+      {/if}
+      {/if}
+    </div>
+  {/if}
+{/snippet}
+
+{#snippet previewActions()}
+  <button class="btn sm ghost" onclick={discardPreview} disabled={itemTransitionBusy}>{m.items_preview_discard()}</button>
+{/snippet}
+
+{#snippet detailActions()}
+  <ItemDetailActions
+    saved={templateSaved === selectedItem}
+    busy={itemBusy}
+    onsave={() => selectedItem != null && addShared(selectedItem)}
+    onbuy={() => (buySimilarFor = selectedItem)}
+    move={{ icon: "arrow-square-out", title: m.items_pop_out_title(), onclick: popOut }}
+    close={{ title: m.items_back_to_database(), disabled: itemTransitionBusy, onclick: () => selectItem(null) }}
+  />
+{/snippet}
+
+{#snippet cardBody(id: ItemCard)}
+  {#if id === "equipment"}{@render equipmentCard()}
+  {:else if id === "slots"}{@render slotsCard()}
+  {:else if id === "jewels"}{@render jewelsCard()}
+  {:else if id === "list"}{@render listCard()}
+  {:else}{@render databaseCard()}{/if}
 {/snippet}
 
 <div class="page">
@@ -1026,288 +1228,21 @@
       <span class="vr"></span>
       <button class="btn sm" class:on={statDiff} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
     {/if}
+    {#if itemsLayout.changed}<button class="btn sm ghost reset" onclick={() => itemsLayout.reset()}>{m.ov_reset_layout()}</button>{/if}
   </div>
 
-  {#if previewError}<div class="err small pad" role="alert">{previewError}</div>{/if}
+  {#if previewError}<div class="alert err small" role="alert">{previewError}</div>{/if}
 
-  <div
-    class="cols"
-    class:resizing={resizing != null}
-    bind:clientWidth={colsWidth}
-    style:grid-template-columns={`min(${slotsWidth}px, 60%) minmax(0, ${listShare}fr) minmax(0, ${1 - listShare}fr)`}
-  >
-    <section class="col slots" bind:this={slotsCol}>
-      {@render grip("slots")}
-      <div class="panel-head">
-        {#if squireOffered || mercOffered || wickermanSlots.length}
-          {@const characterOpen = !squireOpen && !wickermanOpen && !mercOpen}
-          <span class="tabs2" role="tablist" aria-label={m.items_equipment()}>
-            <button class="t2" role="tab" aria-selected={characterOpen} class:on={characterOpen} onclick={() => (doll = "character")}>{m.squire_character()}</button>
-            {#if squireOffered}
-              <button class="t2" role="tab" aria-selected={squireOpen} class:on={squireOpen} onclick={() => (doll = "squire")}>{m.squire_title()}</button>
-            {/if}
-            {#if mercOffered}
-              <button class="t2" role="tab" aria-selected={mercOpen} class:on={mercOpen} onclick={() => (doll = "mercenary")}>{m.mercenary_title()}</button>
-            {/if}
-            {#if wickermanSlots.length}
-              <button class="t2" role="tab" aria-selected={wickermanOpen} class:on={wickermanOpen} onclick={() => (doll = "wickerman")}>{m.wickerman_title()}</button>
-            {/if}
-          </span>
-        {:else}
-          <span class="label">{m.items_equipment()}</span>
-        {/if}
-      </div>
-      {#if wickermanOpen}
-      <div class="scroll scroll-hint" {@attach scrollHint}>
-        <EquipmentGrid slots={wickermanSlots} areas={wickermanAreas} {items} game={game.current} selectedItem={shownItem} legend={false}
-          onselect={selectItem}
-          onitemhover={(event, id) => itemTip(event, id)}
-          ongemhover={() => {}}
-          onleave={hideTip} />
-        {#each wickermanSlots as s (s.slot)}
-          {@render slotRow(s)}
-        {/each}
-        <p class="sqnote">{m.wickerman_hint()}</p>
-        {#if wickermanEmpty}<p class="sqnote">{m.wickerman_no_items()}</p>{/if}
-      </div>
-      {:else if mercOpen && merc}
-      <div class="scroll scroll-hint" {@attach scrollHint}>
-        <MercenaryPanel {merc} {items} busy={itemBusy} selectedItem={shownItem} optionsFor={squireOptions}
-          onstate={(next) => (merc = next)}
-          onselect={selectItem}
-          onitemhover={itemTip}
-          onleave={hideTip} />
-      </div>
-      {:else if squireOpen}
-      <div class="scroll scroll-hint" {@attach scrollHint}>
-        <div class="squirehead">
-          <span class="sqname">{m.squire_title()}</span>
-          {#if squire?.level != null}<span class="dim num small">{m.squire_level({ level: squire.level })}</span>{/if}
-          {#if squire?.grantedBy?.node}<span class="dim small">{m.squire_granted_by({ node: gameLocale.passive(squire.grantedBy.node) })}</span>{/if}
-          <span class="grow"></span>
-          {#if squire?.group != null}
-            <button class="btn sm ghost" title={m.squire_open_skill_title()} onclick={openSquireSkill}>{m.squire_open_skill()}</button>
-          {/if}
-        </div>
-        {#if !squire?.present}<p class="sqnote warn">{m.squire_no_skill()}</p>{/if}
-        <EquipmentGrid slots={squireSlots} {items} game={game.current} selectedItem={shownItem} legend={false}
-          onselect={selectItem}
-          onitemhover={(event, id) => itemTip(event, id)}
-          ongemhover={() => {}}
-          onleave={hideTip} />
-        {#each squireSlots as s (s.slot)}
-          {@render squireRow(s)}
-        {/each}
-        <p class="sqnote">{m.squire_equipment_hint()}</p>
-        <div class="subhead"><span>{m.squire_stats()}</span></div>
-        <p class="sqnote">{m.squire_stats_pending()}</p>
-        <p class="sqnote">{m.squire_note()}</p>
-      </div>
-      {:else}
-      <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:equipment")}>
-        <EquipmentGrid slots={characterSlots} {items} game={game.current} groups={build.skills?.socketGroups ?? []} selectedItem={shownItem}
-          framed
-          weaponSet={slotsResp?.weaponSet ?? 1}
-          weaponSetCount={slotsResp?.weaponSetCount ?? 2}
-          weaponSetDisabled={build.busy > 0}
-          onweaponset={swapWeaponSet}
-          targetSlot={preview ? previewSlot : selectedItem == null ? dbSlot : null}
-          onselect={(id) => selectItem(selectedItem === id ? null : id)}
-          onempty={(slot) => findForSlot(slot)}
-          onslotmenu={openSlotMenu}
-          ondragitem={(event, slot, id) => dragItem(event, id, slot)}
-          onactive={setSlotActive}
-          onitemhover={(event, id) => showTip(event, `i${id}`, () => engine.itemTooltip({ itemId: id }))}
-          ongemhover={(event, group, gem) => showTip(event, `g${group}:${gem}`, () => engine.gemTooltip(group, gem))}
-          onleave={hideTip} />
-        {#each gearSlots as s (s.slot)}
-          {@render slotRow(s)}
-        {/each}
-        {#if socketSlots.length}
-          <div class="subhead" title={m.items_jewel_sockets_title()}>
-            <span>{m.items_jewel_sockets()}</span>
-            <span class="dim num">{socketSlots.length}</span>
-          </div>
-          {#each socketSlots as s (s.slot)}
-            {@render slotRow(s)}
-          {/each}
-        {/if}
-      </div>
-      {/if}
-    </section>
-
-    <section class="col" bind:this={listCol}>
-      {@render grip("list")}
-      <div class="panel-head"><span class="label">{m.items_in_build()}</span><span class="dim num">{items.length}</span></div>
-      <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:list")}>
-        {#each items as it (it.id)}
-          <div
-            class="item"
-            class:sel={shownItem === it.id}
-            role="note"
-            onpointerdown={(e) => !(e.target as Element).closest(".iops") && dragItem(e, it.id, it.equippedSlot)}
-            onmouseenter={(e) => showTip(e, `i${it.id}`, () => engine.itemTooltip({ itemId: it.id }))}
-            onmouseleave={hideTip}
-          >
-            <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={() => selectItem(it.id)}>
-              {gameLocale.itemName(it.name, it.rarity)}
-            </button>
-            <span class="itag dim">{it.equippedSlot ? slotLabel(it.equippedSlot) : squireHeld.has(it.id) ? m.squire_tag() : mercHeld.has(it.id) ? m.mercenary_title() : ""}</span>
-            <span class="iops">
-              {#if !it.equippedSlot && it.primarySlot}
-                <button class="mini w" title={m.items_equip_in({ slot: it.primarySlot })} onclick={() => it.primarySlot && build.run(() => engine.equipItem(it.primarySlot!, it.id))}>{m.items_equip()}</button>
-              {/if}
-              <button class="mini w" onclick={() => openEdit(it.id)}>{m.common_edit()}</button>
-              <button class="mini x" title={m.items_delete()} onclick={() => build.run(() => engine.deleteItem(it.id))}>✕</button>
-            </span>
-          </div>
-        {/each}
-        {#if items.length === 0}
-          <div class="dim small pad">{m.items_none()}</div>
-        {/if}
-      </div>
-    </section>
-
-    <section class="col db">
-      {#if preview}
-        <div class="panel-head">
-          <span class="label">{m.items_preview_title()}</span>
-          <button class="btn sm ghost" onclick={discardPreview} disabled={itemTransitionBusy}>{m.items_preview_discard()}</button>
-        </div>
-        <div class="scroll detailpane scroll-hint" {@attach scrollHint} bind:this={detailPane} onscroll={scrollHold.follow}>
-          <div class="detailcontent">
-            <p class="dim small">{m.items_preview_note()}</p>
-            <ItemTooltipBox tt={preview.tooltip} art={false} />
-            <div class="modrow">
-              <button class="btn sm" onclick={editPreview} disabled={itemTransitionBusy}>{m.items_preview_edit()}</button>
-              <button class="btn sm primary" onclick={() => addPreview(false)} disabled={itemBusy || previewStale}>{m.items_preview_add()}</button>
-            </div>
-            {#if preview.slots.length}
-              <div class="modrow">
-                <select class="select" bind:value={previewSlot} aria-label={m.items_preview_slot()} disabled={itemTransitionBusy}>
-                  {#each preview.slots as s}<option value={s.slot}>{slotLabel(s.label)}</option>{/each}
-                </select>
-                <button class="btn sm" onclick={() => addPreview(true)} disabled={itemBusy || previewStale}>{m.items_preview_equip()}</button>
-              </div>
-            {:else}
-              <p class="dim small">{m.items_preview_no_slot()}</p>
-            {/if}
-            <ItemCustomizationControls
-              data={preview.customization}
-              target={{ raw: preview.text, generation }}
-              busy={itemBusy}
-              sourceSlot={previewSlot || undefined}
-              onchange={customizePreview}
-              onpendingchange={setAffixPending}
-            />
-          </div>
-        </div>
-      {:else if selectedItem != null}
-        <ItemDetailHead
-          saved={templateSaved === selectedItem}
-          busy={itemBusy}
-          onsave={() => selectedItem != null && addShared(selectedItem)}
-          onbuy={() => (buySimilarFor = selectedItem)}
-          move={{ icon: "arrow-square-out", title: m.items_pop_out_title(), onclick: popOut }}
-          close={{ title: m.items_back_to_database(), disabled: itemTransitionBusy, onclick: () => selectItem(null) }}
-        />
-        <ItemDetailPane
-          itemId={selectedItem}
-          {generation}
-          rev={build.rev}
-          busy={build.busy > 0}
-          bind:transitioning={detailTransition}
-          onmissing={() => selectItem(null)}
-        >
-          {#if selectedEquippedSlot}
-            <div class="craftsec">
-              <div class="label">{m.items_modify()}</div>
-              <div class="modrow">
-                <button class="btn sm ghost" title={m.items_find_upgrades_title()} onclick={() => openTrader(selectedEquippedSlot!)}>{m.items_find_upgrades()}</button>
-              </div>
-            </div>
-          {/if}
-        </ItemDetailPane>
-      {:else}
-      <div class="panel-head dbhead">
-        <span class="tabs2">
-          <button class="t2" class:on={!sharedTab && dbShown === "unique"} onclick={() => { dbTab = "unique"; sharedTab = false; dbType = ""; }}>{m.items_db_uniques()}</button>
-          <button class="t2" class:on={!sharedTab && dbShown === "rare"} onclick={() => { dbTab = "rare"; sharedTab = false; dbType = ""; }}>{m.items_db_rares()}</button>
-          {#if wickermanSlots.length}
-            <button class="t2" class:on={!sharedTab && dbShown === "viscera"} onclick={() => { dbTab = "viscera"; sharedTab = false; dbType = ""; }}>{m.items_db_viscera()}</button>
-          {/if}
-          <button class="t2" class:on={sharedTab} title={m.items_shared_title()} onclick={() => (sharedTab = true)}>{m.items_shared()}</button>
-        </span>
-        <span class="dim num">{sharedTab ? sharedRows.length : dbTotal}</span>
-      </div>
-      <div class="dbbar">
-        <span class="hinted">
-          <input class="input" placeholder={m.common_search()} bind:value={dbQuery} bind:this={dbSearchEl} />
-          {#if !dbQuery}<Kbd keys="Mod+F" hint />{/if}
-        </span>
-        {#if sharedTab}
-          <button class="btn sm" onclick={() => openCraft(null, false)}>{m.items_craft()}</button>
-        {:else}
-          <select class="select typesel" bind:value={dbType}>
-            <option value="">{m.common_all_types()}</option>
-            {#each dbTypes as t}
-              <option value={t.type}>{gameLocale.itemClass(t.type)} ({t.count})</option>
-            {/each}
-          </select>
-        {/if}
-      </div>
-      {#if dbSlot}
-        <div class="slotbar">
-          <span>{m.items_db_for_slot({ slot: slotLabel(dbSlotInfo?.label ?? dbSlot) })}</span>
-          <button class="mini x" title={m.items_db_clear_slot()} aria-label={m.items_db_clear_slot()} onclick={() => (dbSlot = null)}>✕</button>
-        </div>
-      {/if}
-      <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:side")}>
-        {#if sharedTab}
-          {#each sharedRows as it (it.index)}
-            <div
-              class="item"
-              role="note"
-              onmouseenter={(e) => showTip(e, `h${it.raw}`, () => engine.itemTooltip({ raw: it.raw }))}
-              onmouseleave={hideTip}
-            >
-              <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => it.raw)}>{gameLocale.itemName(it.name, it.rarity)}</button>
-              <span class="itag dim">{gameLocale.base(it.baseName)}</span>
-              <span class="iops">
-                <button class="mini w" title={m.items_shared_equip_title()} onclick={() => equipShared(it.index)}>{m.items_equip()}</button>
-                <button class="mini x" title={m.items_shared_remove_title()} onclick={() => removeShared(it)}>✕</button>
-              </span>
-            </div>
-          {/each}
-          {#if sharedRows.length === 0}
-            <div class="dim small pad">{shared.length ? m.items_db_none() : m.items_shared_none()}</div>
-          {/if}
-        {:else}
-        {#if dbLoading}
-          <div class="dim small pad">{m.items_db_parsing()}</div>
-        {/if}
-        {#each dbRows as row (dbShown + row.name)}
-          <div
-            class="item"
-            role="note"
-            onmouseenter={(e) => showTip(e, `d${dbShown}:${row.name}:${build.rev}`, () => engine.itemTooltip({ db: dbShown, name: row.name }))}
-            onmouseleave={hideTip}
-          >
-            <button class="iname" style:color={rarityColor[row.rarity ?? ""] ?? "var(--fg-1)"} onclick={(e) => previewOnOpen(e, async () => (await engine.itemDbRaw(dbShown, row.name)).raw)}>{gameLocale.itemName(row.name, row.rarity)}</button>
-            <span class="itag dim">{row.baseName ? gameLocale.base(row.baseName) : gameLocale.itemClass(row.type)}</span>
-            <span class="iops">
-              <button class="mini w" title={m.items_db_equip_title()} onclick={() => equipFromDb(row.name)}>{m.items_equip()}</button>
-            </span>
-          </div>
-        {/each}
-        {#if !dbLoading && dbRows.length === 0}
-          <div class="dim small pad">{m.items_db_none()}</div>
-        {/if}
-        {/if}
-      </div>
-      {/if}
-    </section>
-  </div>
+  <CardColumns
+    layout={itemsLayout}
+    {cards}
+    body={cardBody}
+    actions={{ database: preview ? previewActions : selectedItem != null ? detailActions : undefined }}
+    ondragstart={() => {
+      hideTip();
+      socketView = null;
+    }}
+  />
 
   <DialogPortal>
     {#if craftOpen}
@@ -1415,14 +1350,29 @@
     flex-direction: column;
     min-height: 0;
     position: relative;
+    gap: var(--gap);
+    padding: var(--view-pad, var(--gap));
+    background: var(--bg-0);
   }
   .toolbar {
+    flex: none;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 6px;
-    padding: 8px 12px;
-    border-bottom: 1px solid var(--line-0);
+    padding: 7px 10px;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    background: var(--bg-1);
+  }
+  .reset {
+    margin-left: auto;
+  }
+  .alert {
+    flex: none;
+    padding: 7px 12px;
+    border: 1px solid color-mix(in oklab, var(--bad) 45%, var(--line-1));
+    border-radius: var(--r-2);
     background: var(--bg-1);
   }
   .select:disabled {
@@ -1476,49 +1426,9 @@
     border-radius: 0 var(--r-1) var(--r-1) 0;
     border-left: 0;
   }
-  .cols {
-    flex: 1;
-    display: grid;
-    min-height: 0;
-  }
-  .cols.resizing {
-    cursor: col-resize;
-    user-select: none;
-  }
-  .col {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-    border-right: 1px solid var(--line-0);
-  }
-  .grip {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    right: -3px;
-    width: 7px;
-    z-index: 2;
-    cursor: col-resize;
-    touch-action: none;
-  }
-  .grip:hover::after,
-  .grip:focus-visible::after,
-  .grip.dragging::after {
-    content: "";
-    position: absolute;
-    inset: 0 3px;
-    background: var(--focus);
-  }
-  .grip:focus-visible {
-    outline: none;
-  }
-  .col:last-child {
-    border-right: 0;
-  }
   .scroll {
-    flex: 1;
+    flex: 1 1 auto;
+    min-height: 0;
     overflow-y: auto;
   }
   .slot {
@@ -1526,8 +1436,12 @@
     grid-template-columns: 104px 1fr auto;
     align-items: center;
     gap: 8px;
-    padding: 3px 10px;
+    padding: 3px 10px 3px 14px;
     border-bottom: 1px solid var(--line-0);
+  }
+  .slot:last-child,
+  .item:last-child {
+    border-bottom: 0;
   }
   .pick {
     min-width: 0;
@@ -1579,11 +1493,12 @@
   }
   .item {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     position: relative;
     gap: 10px;
-    padding: 4px 10px;
+    height: 27px;
+    padding: 0 10px 0 14px;
     border-bottom: 1px solid var(--line-0);
     font-size: var(--fs-sm);
   }
@@ -1621,12 +1536,14 @@
     white-space: nowrap;
   }
   .iops {
-    display: inline-flex;
+    display: none;
     gap: 4px;
-    visibility: hidden;
   }
-  .item:hover .iops {
-    visibility: visible;
+  .item:is(:hover, :focus-within) .iops {
+    display: inline-flex;
+  }
+  .item:is(:hover, :focus-within) .itag {
+    display: none;
   }
   .mini {
     appearance: none;
@@ -1649,7 +1566,7 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    padding: 8px 12px;
+    padding: 8px 14px;
     border-bottom: 1px solid var(--line-0);
   }
   .sqname {
@@ -1662,7 +1579,7 @@
   }
   .sqnote {
     margin: 0;
-    padding: 6px 12px;
+    padding: 6px 14px;
     font-size: var(--fs-xs);
     color: var(--fg-3);
   }
@@ -1676,11 +1593,6 @@
     border: 1px solid var(--line-1);
     border-radius: var(--r-2);
     overflow: hidden;
-  }
-  .panel-head.dbhead {
-    height: auto;
-    min-height: 30px;
-    padding-block: 4px;
   }
   .t2 {
     appearance: none;
@@ -1703,11 +1615,29 @@
     color: var(--fg-0);
     background: var(--bg-active);
   }
+  .tabrow,
   .dbbar {
+    flex: none;
     display: flex;
+    flex-wrap: wrap;
     gap: 6px;
     padding: 8px 10px;
     border-bottom: 1px solid var(--line-0);
+  }
+  .tabrow .tabs2,
+  .dbbar .tabs2 {
+    flex: 1 1 auto;
+  }
+  .tabrow .t2,
+  .dbbar .t2 {
+    flex: 1 0 auto;
+    min-height: 24px;
+  }
+  .dbfind {
+    flex: 1 1 260px;
+    display: flex;
+    gap: 6px;
+    min-width: 0;
   }
   .dbbar .hinted {
     position: relative;
@@ -1722,6 +1652,15 @@
     flex: 0 1 170px;
     min-width: 0;
     font-size: var(--fs-xs);
+  }
+  @container (width < 300px) {
+    .slot {
+      grid-template-columns: 62px minmax(0, 1fr) auto;
+      gap: 6px;
+    }
+    .dbbar .hinted > :global(:not(.input)) {
+      display: none;
+    }
   }
   .slotbar {
     display: flex;

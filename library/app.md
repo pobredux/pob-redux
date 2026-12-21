@@ -459,6 +459,12 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 ### Items
 
+- The toolbar sits in its own card on top. Below it, each section is a card in a column: **Equipment**, **Item slots**,
+  **Items in build**, **Jewel sockets** (when the tree has any) and **Item database**. Drag a card by its header to
+  move it up, down or to another column; drop it on the strip at the left or right edge to give it a new column (the
+  strip shows only when the window is wide enough). With the keyboard, focus a header and press Alt+arrow keys. Click a
+  header to fold the card. Drag the gap between two columns to resize them, and double-click it to reset the widths.
+  **Reset layout** at the right end of the toolbar puts everything back; it shows only after a change.
 - Toolbar: item set dropdown and its menu (New, Copy, Rename, Delete set, **Manage sets…**). Picking a set another loadout
   uses opens that loadout; picking one no loadout uses changes only the gear, and **Use in <loadout>** then gives it to
   the open loadout. The set dropdowns on Skills and Config work the same way. Also weapon set I or II (III with an additional weapon set), **Craft item…**, **New item from text**, **Paste
@@ -467,10 +473,10 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   popup.
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
-- Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs (and III with an additional weapon set) above every slot
-  picker; the magnifier is **Buy similar**; right-click a slot
-  for Add unique, Add template, Craft item…, Create regex… and Remove from slot. Drag an equipped
-  item, or an item from the In build list, onto another slot or slot row to move it there (the two
+- **Equipment** is the game's inventory panel with weapon set I/II swap tabs (and III with an additional weapon set).
+  **Item slots** has a picker for every slot, and **Jewel sockets** one for every socket on the tree; the magnifier
+  is **Buy similar**. Right-click a slot for Add unique, Add template, Craft item…, Create regex… and Remove from slot. Drag an equipped
+  item, or an item from Items in build, onto another slot or slot row to move it there (the two
   items swap when each fits the other's slot); hold Ctrl (Option on macOS) while dropping to put a
   copy there instead, such as a second identical dagger for dual wielding. Slots the item fits light
   up while dragging; Esc cancels. **Create regex…**
@@ -488,13 +494,13 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   Mercenary's stats in the sidebar. A build without one gets
   **Add Order: To me!**. Hovering or focusing a jewel socket row shows a
   preview of the passive tree around that socket, with the radius of every socketed jewel.
-- Column 2, Items in build: **Equip**, **Edit**, delete.
-- Column 3, the database: Uniques, Templates and saved templates, with search (Ctrl+F) and a type
+- **Items in build** lists every item; hover a row for **Equip**, **Edit** and delete.
+- **Item database** has Uniques, Templates and saved templates, with search (Ctrl+F) and a type
   filter. **Equip** adds an item and equips it. Double-click a name (or press Enter on it) to open
   the item first: pick a variant, then **Add to build** without equipping, or choose a slot and
   **Add & equip**.
-- Clicking an item opens its detail: quality, item level, prefixes and suffixes with tiers and
-  rolls, modifiers, sockets, runes, anoints, corruption and more. Its header has **Save as
+- Clicking an item opens its detail in place of the database; the close button brings the database back. The detail
+  has quality, item level, prefixes and suffixes with tiers and rolls, modifiers, sockets, runes, anoints, corruption and more. Its header has **Save as
   template**, **Buy similar**, and a pop-out icon that opens the item in its own window. While that
   window is open, it switches to each item you click, equip or add. An equipped item has **Find
   upgrades on trade…**.

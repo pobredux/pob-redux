@@ -325,5 +325,5 @@
   .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px auto 0; max-width: 400px; }
   .extras .cell { width: 38px; height: 62px; }
   .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: var(--fs-2xs); color: var(--fg-2); }
-  .equipment.framed .legend { margin-top: 0; padding: 6px 10px; border-top: 1px solid var(--line-0); border-bottom: 1px solid var(--line-0); background: var(--bg-1); }
+  .equipment.framed .legend { margin-top: 0; padding: 6px 14px; border-top: 1px solid var(--line-0); background: var(--bg-1); }
 </style>

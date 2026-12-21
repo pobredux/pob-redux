@@ -196,7 +196,7 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    padding: 8px 12px;
+    padding: 8px 14px;
     border-bottom: 1px solid var(--line-0);
   }
   .name {
@@ -206,7 +206,7 @@
   }
   .note {
     margin: 0;
-    padding: 6px 12px;
+    padding: 6px 14px;
     font-size: var(--fs-xs);
     color: var(--fg-3);
   }
@@ -214,7 +214,7 @@
     color: var(--warn);
   }
   .actions {
-    padding: 2px 12px 8px;
+    padding: 2px 14px 8px;
   }
   .row,
   .slot {
@@ -222,7 +222,7 @@
     grid-template-columns: 104px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    padding: 3px 10px;
+    padding: 3px 10px 3px 14px;
     border-bottom: 1px solid var(--line-0);
   }
   .rname,
@@ -270,19 +270,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 12px;
+    padding: 6px 14px;
     border-bottom: 1px solid var(--line-0);
     font-size: var(--fs-xs);
     color: var(--warn);
   }
   .subhead {
-    padding: 10px 12px 4px;
+    padding: 10px 14px 4px;
     font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--fg-2);
   }
   .skill {
-    padding: 4px 10px 6px;
+    padding: 4px 10px 6px 14px;
     border-bottom: 1px solid var(--line-0);
   }
   .skill.off .sk,

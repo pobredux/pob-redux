@@ -96,7 +96,7 @@
   const railOverTree = $derived(showRail && build.view === "tree");
   const railInset = $derived(railOverTree ? "68px" : null);
   const flip = $derived(ui.sidebarSide === "right");
-  const cardsView = $derived(!appOptions.open && !(layout.on && build.view !== "import") && build.view === "overview" && status?.state === "ready" && app.ready);
+  const cardsView = $derived(!appOptions.open && !(layout.on && build.view !== "import") && (build.view === "overview" || build.view === "items") && status?.state === "ready" && app.ready);
 
   $effect(() => {
     const g = game.current;
@@ -245,6 +245,9 @@
     display: flex;
     flex-direction: column;
     container-type: inline-size;
+  }
+  .view:not(.framed) {
+    --view-pad: 0px;
   }
   .view.framed {
     border: 1px solid var(--line-1);

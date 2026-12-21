@@ -23,6 +23,8 @@ export const GROUPS: Record<GroupId, GroupDef> = {
       "pob-redux:stats-collapsed",
       "pob-redux:config-collapsed",
       "pob-redux:items-columns",
+      "pob-redux:items-layout",
+      "pob-redux:items-layout-collapsed",
       "pob-redux:community-cards",
       "pob-redux:compare-only-diff",
       "pob-redux:builds-view",
