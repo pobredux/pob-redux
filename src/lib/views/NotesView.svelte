@@ -2,6 +2,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { keepScroll } from "$lib/view-memory";
   import { tick } from "svelte";
+  import { listen } from "@tauri-apps/api/event";
   import { engine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ui, NOTE_COLOURS_MAX, type NoteColour } from "$lib/state/ui.svelte";
@@ -108,6 +109,24 @@
       });
     }
     loadedFor = rev;
+  });
+
+  $effect(() => {
+    let alive = true;
+    const off = listen<{ tool: string }>("mcp:changed", (e) => {
+      if (!["set_notes", "rollback", "load_build", "new_build"].includes(e.payload.tool)) return;
+      clearTimeout(timer);
+      engine.getNotes().then((r) => {
+        if (!alive) return;
+        text = r.text;
+        if (e.payload.tool !== "set_notes" && e.payload.tool !== "rollback") editing = !r.text.trim();
+        else if (r.text.trim()) editing = false;
+      });
+    });
+    return () => {
+      alive = false;
+      void off.then((f) => f());
+    };
   });
 
   let caret = { start: 0, end: 0 };

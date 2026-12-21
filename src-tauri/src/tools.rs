@@ -49,7 +49,7 @@ for a route — it takes an objective (defence, damage, speed, attributes, or a 
 point budget, so \"path to X optimising for defence\" is one call — and alloc_path to take it. Most of this \
 tree is attribute nodes, so call set_attribute_choice (1 Str, 2 Dex, 3 Int) before pathing when the user \
 says which they want. Change the build with alloc_node / dealloc_node / select_class / set_level, \
-equip_item_raw / unequip_item / set_flask_active, add_gem / set_gem / remove_gem / set_main_skill, and set_config. For better \
+equip_item_raw / unequip_item / set_flask_active, add_gem / set_gem / remove_gem / set_main_skill, set_config, and set_notes. For better \
 supports on an active skill, optimise_skills searches multi-pass swaps within attribute and resource budgets while preserving utility/clear supports by default. For better \
 gear, optimise_gear searches the real mod pool for every slot and scores each candidate with PoB, keeping \
 resistances capped; apply its proposals with `apply` or equip_item_raw. For unique jewels, suggest_unique_jewels \
@@ -97,7 +97,7 @@ for a route — it takes an objective (defence, damage, speed, attributes, or a 
 point budget, so \"path to X optimising for defence\" is one call — and alloc_path to take it. A mastery needs \
 an effect: node_info lists them, and alloc_node takes the chosen one as `effect`. Change the build with \
 alloc_node / dealloc_node / select_class / set_level, equip_item_raw / unequip_item / set_flask_active, add_gem / set_gem / \
-remove_gem / set_main_skill, and set_config, which also holds the bandit and pantheon choices. For better \
+remove_gem / set_main_skill, set_notes, and set_config, which also holds the bandit and pantheon choices. For better \
 supports on an active skill, optimise_skills searches multi-pass swaps within attribute and resource budgets while preserving utility/clear supports by default. For better \
 gear, optimise_gear searches the real mod pool for every slot and scores each candidate with PoB, keeping \
 resistances capped; apply its proposals with `apply` or equip_item_raw. For unique jewels, suggest_unique_jewels \
@@ -985,7 +985,13 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ).idempotent(),
         // Notes and loadouts
         ro("get_notes", "The build's notes text.", none()),
-        rw("set_notes", "Replace the build's notes text.", obj(json!({ "text": prop("string", "Notes text") }), &["text"])).no_output_schema().idempotent(),
+        rw(
+            "set_notes",
+            "Replace the build's notes text. Call get_notes first when adding to or editing existing notes so nothing is overwritten.",
+            obj(json!({ "text": prop("string", "Notes text") }), &["text"]),
+        )
+        .no_output_schema()
+        .idempotent(),
         ro("get_loadouts", "The build's loadouts (named tree + items + skills + config combinations) and which one is active.", none()),
         rw("select_loadout", "Activate a loadout by name.", obj(json!({ "name": prop("string", "Loadout name from get_loadouts") }), &["name"])).idempotent(),
         rw("new_loadout", "Create a loadout: an empty tree, gear set, skill set and config set under one name. It becomes active.", obj(json!({ "name": prop("string", "Name of the new loadout") }), &["name"])),
