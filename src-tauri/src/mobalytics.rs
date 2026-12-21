@@ -12,11 +12,10 @@ use crate::game::Game;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-const UA: &str = "pob-redux/0.1 Path of Building";
-
 const BY_SLUG: &str = "query PobReduxDocumentBySlug($input: Poe2UserGeneratedDocumentInputBySlug!) { poe2 { documents { userGeneratedDocumentBySlug(input: $input) { error errorMessage data { id data { pobCode buildVariants { values { id } } } } } } } }";
 const BY_SLUG_POE1: &str = "query PobReduxDocumentBySlug($input: PoeUserGeneratedDocumentInputBySlug!) { poe { documents { userGeneratedDocumentBySlug(input: $input) { error errorMessage data { id data { pobCode } } } } } }";
 const EXPORT: &str = "query Poe2UgDocumentWidgetBuildPlannerExportQuery($input: Poe2UserGeneratedDocumentInputById!, $variantId: String!) { poe2 { documents { userGeneratedDocumentById(input: $input) { error errorMessage data { exportToGame(variantId: $variantId) } } } } }";
+const MAX_VARIANTS: usize = 40;
 
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
@@ -68,23 +67,13 @@ struct Envelope {
     errors: Option<Vec<Value>>,
 }
 
-async fn query(client: &reqwest::Client, game: Game, slug: &str, op: &str, query: &str, variables: Value) -> Result<Value, String> {
+async fn query(game: Game, slug: &str, op: &str, query: &str, variables: Value) -> Result<Value, String> {
     let section = section(game);
-    let resp = client
-        .post(format!("https://mobalytics.gg/api/{section}/v1/graphql/query"))
-        .header("accept", "application/json")
-        .header("origin", "https://mobalytics.gg")
-        .header("referer", format!("https://mobalytics.gg/{section}/builds/{slug}"))
-        .header("content-type", "application/json")
-        .body(json!({ "operationName": op, "variables": variables, "query": query }).to_string())
-        .send()
-        .await
-        .map_err(|e| format!("Mobalytics: {e}"))?;
-    let status = resp.status();
-    let text = resp.text().await.map_err(|e| format!("Mobalytics: {e}"))?;
-    if !status.is_success() {
-        return Err(format!("Mobalytics returned HTTP {status}"));
-    }
+    let headers = [("accept", "application/json".to_string()), ("origin", "https://mobalytics.gg".to_string()),
+        ("referer", format!("https://mobalytics.gg/{section}/builds/{slug}"))];
+    let text = crate::source_net::post_json(&format!("https://mobalytics.gg/api/{section}/v1/graphql/query"),
+        json!({ "operationName": op, "variables": variables, "query": query }), &headers, 2 << 20).await
+        .map_err(|e| crate::source_net::site_message("Mobalytics", e))?;
     let env: Envelope = serde_json::from_str(&text).map_err(|_| "Mobalytics returned something other than JSON".to_string())?;
     if let Some(errs) = env.errors.filter(|e| !e.is_empty()) {
         let msg = errs[0].get("message").and_then(Value::as_str).unwrap_or("unknown error");
@@ -103,17 +92,11 @@ fn doc_error(node: &Value) -> Option<String> {
 pub async fn resolve(url: &str) -> Result<Resolved, String> {
     let (game, slug) = build_slug(url).ok_or_else(|| "Not a Mobalytics build link (expected mobalytics.gg/poe-2/builds/<name> or mobalytics.gg/poe/builds/<name>)".to_string())?;
     let page = format!("https://mobalytics.gg/{}/builds/{slug}", section(game));
-    let client = reqwest::Client::builder()
-        .user_agent(UA)
-        .timeout(std::time::Duration::from_secs(20))
-        .build()
-        .map_err(|e| e.to_string())?;
-
     let (by_slug, root) = match game {
         Game::Poe1 => (BY_SLUG_POE1, "poe"),
         Game::Poe2 => (BY_SLUG, "poe2"),
     };
-    let data = query(&client, game, &slug, "PobReduxDocumentBySlug", by_slug, json!({ "input": { "slug": slug, "type": "builds" } })).await?;
+    let data = query(game, &slug, "PobReduxDocumentBySlug", by_slug, json!({ "input": { "slug": slug, "type": "builds" } })).await?;
     let doc = &data[root]["documents"]["userGeneratedDocumentBySlug"];
     if let Some(e) = doc_error(doc) {
         return Err(if e.starts_with("NOT_FOUND") { format!("Mobalytics has no build at {page}") } else { format!("Mobalytics: {e}") });
@@ -124,14 +107,11 @@ pub async fn resolve(url: &str) -> Result<Resolved, String> {
         let pob_code = pob_code.ok_or_else(|| format!("The Mobalytics build at {page} has no Path of Building code"))?;
         return Ok(Resolved { slug, url: page, pob_code: Some(pob_code), variants: Vec::new() });
     }
-    let variant_ids: Vec<String> = doc["data"]["data"]["buildVariants"]["values"]
-        .as_array()
-        .map(|v| v.iter().filter_map(|x| x["id"].as_str().map(str::to_string)).collect())
-        .unwrap_or_default();
+    let variant_ids = variant_ids(&doc["data"]["data"]["buildVariants"]["values"]);
 
     let mut variants = Vec::with_capacity(variant_ids.len());
     for vid in variant_ids {
-        let data = query(&client, game, &slug, "Poe2UgDocumentWidgetBuildPlannerExportQuery", EXPORT, json!({ "input": { "id": id }, "variantId": vid })).await?;
+        let data = query(game, &slug, "Poe2UgDocumentWidgetBuildPlannerExportQuery", EXPORT, json!({ "input": { "id": id }, "variantId": vid })).await?;
         let node = &data["poe2"]["documents"]["userGeneratedDocumentById"];
         if let Some(e) = doc_error(node) {
             log::warn!("mobalytics: variant {vid} of {slug}: {e}");
@@ -151,10 +131,34 @@ pub async fn resolve(url: &str) -> Result<Resolved, String> {
     Ok(Resolved { slug, url: page, pob_code, variants })
 }
 
+fn variant_ids(values: &Value) -> Vec<String> {
+    let mut ids: Vec<String> = Vec::new();
+    for value in values.as_array().into_iter().flatten() {
+        let Some(id) = value["id"].as_str().filter(|id| !id.is_empty() && id.len() <= 128) else { continue };
+        if !ids.iter().any(|existing| existing == id) { ids.push(id.to_string()); }
+        if ids.len() == MAX_VARIANTS { break; }
+    }
+    ids
+}
+
 #[cfg(test)]
 mod tests {
-    use super::build_slug;
+    use super::{build_slug, variant_ids, MAX_VARIANTS};
     use crate::game::Game;
+
+    #[test]
+    fn variants_truncate_instead_of_failing() {
+        let values: Vec<_> = (0..MAX_VARIANTS + 5).map(|i| serde_json::json!({ "id": format!("v{i}") })).collect();
+        let ids = variant_ids(&serde_json::json!(values));
+        assert_eq!(ids.len(), MAX_VARIANTS);
+        assert_eq!(ids[0], "v0");
+        assert_eq!(variant_ids(&serde_json::json!([{ "id": "a" }, { "id": "a" }, { "id": "" }])), ["a"]);
+    }
+
+    #[test]
+    fn source_errors_keep_import_wording() {
+        assert_eq!(crate::source_net::site_message("Mobalytics", "source_http:404".into()), "Mobalytics returned HTTP 404 Not Found");
+    }
 
     #[test]
     fn slugs() {
