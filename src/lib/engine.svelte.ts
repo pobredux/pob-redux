@@ -136,8 +136,8 @@ export function readTreeKeywords(version: string): Promise<string | null> {
   return invoke<string | null>("read_tree_keywords", { version });
 }
 
-export function readGameLocale(locale: string): Promise<string | null> {
-  return invoke<string | null>("read_game_locale", { locale });
+export function readGameLocale(game: "poe1" | "poe2", locale: string): Promise<string | null> {
+  return invoke<string | null>("read_game_locale", { game, locale });
 }
 
 export function readTextFile(path: string): Promise<string> {

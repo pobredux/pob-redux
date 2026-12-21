@@ -134,7 +134,7 @@ pub enum AgentEvent {
     TextStart,
     Text { text: String },
     Tool { id: String, name: String, args: Value, read_only: bool, awaiting: bool },
-    ToolDone { id: String, result: Value },
+    ToolDone { id: String, result: Value, localize: bool },
     ToolFailed { id: String, error: String, skipped: bool },
     Usage { input: u64, output: u64, cache_read: u64, cache_write: u64 },
     /// Tokens the conversation now fills, out of the model's window.
@@ -151,6 +151,8 @@ pub(crate) struct Gate {
     pending: Mutex<HashMap<String, oneshot::Sender<bool>>>,
     seq: AtomicU64,
     seen: Mutex<HashMap<String, u32>>,
+    localize: AtomicBool,
+    localized: Mutex<HashMap<String, oneshot::Sender<String>>>,
 }
 
 fn clip(name: &str, value: &Value) -> String {
@@ -175,6 +177,8 @@ impl Gate {
             pending: Mutex::new(HashMap::new()),
             seq: AtomicU64::new(0),
             seen: Mutex::new(HashMap::new()),
+            localize: AtomicBool::new(false),
+            localized: Mutex::new(HashMap::new()),
         }
     }
 
@@ -192,7 +196,8 @@ impl Gate {
         }
     }
 
-    fn begin(&self, sink: Channel<AgentEvent>) {
+    fn begin(&self, sink: Channel<AgentEvent>, localize: bool) {
+        self.localize.store(localize, Ordering::Relaxed);
         self.seen.lock().unwrap().clear();
         *self.sink.lock().unwrap() = Some(sink);
     }
@@ -208,7 +213,14 @@ impl Gate {
         }
     }
 
+    fn resolve_terms(&self, id: &str, terms: String) {
+        if let Some(tx) = self.localized.lock().unwrap().remove(id) {
+            let _ = tx.send(terms);
+        }
+    }
+
     fn decline_all(&self) {
+        self.localized.lock().unwrap().clear();
         for (_, tx) in self.pending.lock().unwrap().drain() {
             let _ = tx.send(false);
         }
@@ -249,8 +261,24 @@ impl Gate {
 
         match dispatch(ctx, name.clone(), args).await {
             Ok((value, _)) => {
-                let text = clip(&name, &value);
-                self.emit(AgentEvent::ToolDone { id, result: value });
+                let mut text = clip(&name, &value);
+                let localize = self.localize.load(Ordering::Relaxed);
+                let localized = localize.then(|| {
+                    let (tx, rx) = oneshot::channel();
+                    self.localized.lock().unwrap().insert(id.clone(), tx);
+                    rx
+                });
+                self.emit(AgentEvent::ToolDone { id: id.clone(), result: value, localize });
+                if let Some(rx) = localized {
+                    // The frontend owns the active locale, including downloaded packs and overrides.
+                    if let Ok(Ok(terms)) = tokio::time::timeout(Duration::from_secs(3), rx).await {
+                        if !terms.is_empty() {
+                            text.push_str("\n\n");
+                            text.extend(terms.chars().take(MAX_RESULT_CHARS));
+                        }
+                    }
+                    self.localized.lock().unwrap().remove(&id);
+                }
                 Ok(text)
             }
             Err(ToolError::Invalid(msg) | ToolError::Failed(msg)) => {
@@ -601,12 +629,14 @@ pub async fn agent_send(
     session: String,
     text: String,
     on_event: Channel<AgentEvent>,
+    localize: Option<bool>,
+    earlier: Option<String>,
 ) -> Result<String, String> {
     let s = self::session(&app, &session)?;
     let mut proc = s.proc.lock().await;
     let stop = s.stop.subscribe();
-    s.gate.begin(on_event);
-    let out = run_turn(&s, &mut proc, &text, stop).await;
+    s.gate.begin(on_event, localize.unwrap_or(false));
+    let out = run_turn(&s, &mut proc, &text, earlier.as_deref().unwrap_or(""), stop).await;
     s.gate.end();
     match out {
         Ok(Outcome::Done) => Ok("done".into()),
@@ -621,11 +651,22 @@ pub async fn agent_send(
     }
 }
 
-async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, stop: watch::Receiver<u64>) -> Result<Outcome, String> {
+/// Only Claude Code reopens a conversation by id; any other new process starts empty and needs the earlier turns.
+fn opening(cli: Cli, resumable: bool, earlier: &str, text: &str) -> String {
+    if cli == Cli::Claude && resumable {
+        text.to_string()
+    } else {
+        format!("{earlier}{text}")
+    }
+}
+
+async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, earlier: &str, stop: watch::Receiver<u64>) -> Result<Outcome, String> {
     if s.restart.swap(false, Ordering::Relaxed) {
         *proc = None;
     }
+    let mut text = text.to_string();
     if proc.is_none() {
+        text = opening(s.cli, s.resume.lock().unwrap().is_some(), earlier, &text);
         *proc = Some(match (s.cli, s.cli.acp(&s.launch)) {
             (_, Some(spec)) => Proc::Acp(acp::Proc::start(spec, s, &s.launch, s.gate.names()).await?),
             (Cli::Codex, None) => Proc::Codex(codex::Proc::start(s, &s.launch).await?),
@@ -633,9 +674,9 @@ async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, stop: w
         });
     }
     match proc.as_mut() {
-        Some(Proc::Claude(p)) => p.turn(s, text, stop).await,
-        Some(Proc::Codex(p)) => p.turn(s, text, stop).await,
-        Some(Proc::Acp(p)) => p.turn(s, text, stop).await,
+        Some(Proc::Claude(p)) => p.turn(s, &text, stop).await,
+        Some(Proc::Codex(p)) => p.turn(s, &text, stop).await,
+        Some(Proc::Acp(p)) => p.turn(s, &text, stop).await,
         None => unreachable!(),
     }
 }
@@ -643,6 +684,12 @@ async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, stop: w
 #[tauri::command]
 pub fn agent_approve(app: AppHandle, session: String, id: String, ok: bool) -> Result<(), String> {
     self::session(&app, &session)?.gate.resolve(&id, ok);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn agent_terms(app: AppHandle, session: String, id: String, terms: String) -> Result<(), String> {
+    self::session(&app, &session)?.gate.resolve_terms(&id, terms);
     Ok(())
 }
 
@@ -690,6 +737,45 @@ pub fn agent_close(app: AppHandle, session: String) {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_new_process_gets_the_earlier_turns_unless_claude_resumes() {
+        use super::{opening, Cli};
+        let earlier = "Earlier in this conversation:\n\nUser: hi\n\n---\n\n";
+        for cli in [Cli::Codex, Cli::Copilot, Cli::Antigravity] {
+            assert_eq!(opening(cli, true, earlier, "next"), format!("{earlier}next"));
+            assert_eq!(opening(cli, false, earlier, "next"), format!("{earlier}next"));
+        }
+        assert_eq!(opening(Cli::Claude, true, earlier, "next"), "next");
+        assert_eq!(opening(Cli::Claude, false, earlier, "next"), format!("{earlier}next"));
+        assert_eq!(opening(Cli::Codex, false, "", "first"), "first");
+    }
+
+    #[tokio::test]
+    async fn localized_context_is_separate_from_write_approval() {
+        let gate = super::Gate::new("test".into(), Default::default());
+        let (approval, approved) = tokio::sync::oneshot::channel();
+        let (terms, translated) = tokio::sync::oneshot::channel();
+        gate.pending.lock().unwrap().insert("write".into(), approval);
+        gate.localized.lock().unwrap().insert("result".into(), terms);
+        gate.resolve("result", true);
+        assert!(gate.localized.lock().unwrap().contains_key("result"));
+        gate.resolve_terms("result", "Game terms".into());
+        assert_eq!(translated.await.unwrap(), "Game terms");
+        assert!(gate.pending.lock().unwrap().contains_key("write"));
+        gate.resolve("write", false);
+        assert!(!approved.await.unwrap());
+    }
+
+    #[tokio::test]
+    async fn stopping_cancels_localization_waits() {
+        let gate = super::Gate::new("test".into(), Default::default());
+        let (terms, translated) = tokio::sync::oneshot::channel();
+        gate.localized.lock().unwrap().insert("result".into(), terms);
+        gate.decline_all();
+        assert!(translated.await.is_err());
+        gate.resolve_terms("result", "late response".into());
+    }
+
     #[test]
     fn long_results_are_clipped_with_a_note() {
         let long = serde_json::Value::String("x".repeat(super::MAX_RESULT_CHARS + 10));

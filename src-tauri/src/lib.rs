@@ -1712,6 +1712,7 @@ pub fn run() {
             agent::agent_open,
             agent::agent_send,
             agent::agent_approve,
+            agent::agent_terms,
             agent::agent_stop,
             agent::agent_configure,
             agent::agent_close,
