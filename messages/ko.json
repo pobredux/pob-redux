@@ -733,6 +733,7 @@
   "sidebar_manage_spectres": "망령 관리…",
   "sidebar_manage_spectres_title": "이 빌드가 보유한 망령을 고르면 망령 소환 젬이 사용할 수 있습니다",
   "sidebar_warnings": "경고",
+  "sidebar_dps_from": "{skill}에서",
   "sidebar_not_counted": "계산 제외됨",
   "sidebar_not_counted_title": "PoB에서 아직 계산하지 못하는 항목이므로 위 통계에서 제외되었습니다.",
   "not_calculated": "(계산 안 됨)",

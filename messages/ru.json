@@ -1063,6 +1063,7 @@
   "sidebar_manage_spectres": "Управление призраками…",
   "sidebar_manage_spectres_title": "Выберите, какими призраками владеет эта сборка, чтобы камень «Призыв призрака» мог их использовать",
   "sidebar_warnings": "Предупреждения",
+  "sidebar_dps_from": "от {skill}",
   "sidebar_not_counted": "Не учитывается",
   "sidebar_not_counted_title": "PoB пока не умеет рассчитывать эти строки, поэтому они не входят в характеристики выше.",
   "not_calculated": "(не рассчитывается)",

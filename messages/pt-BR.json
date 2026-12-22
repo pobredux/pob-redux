@@ -738,6 +738,7 @@
   "sidebar_manage_spectres": "Gerenciar espectros…",
   "sidebar_manage_spectres_title": "Escolha quais espectros esta build possui, para que uma gema de Invocar Espectro possa usá-los",
   "sidebar_warnings": "Avisos",
+  "sidebar_dps_from": "de {skill}",
   "sidebar_not_counted": "Não contabilizado",
   "sidebar_not_counted_title": "O PoB ainda não consegue calcular estas linhas, então os atributos acima as deixam de fora.",
   "not_calculated": "(não calculado)",

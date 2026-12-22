@@ -733,6 +733,7 @@
   "sidebar_manage_spectres": "スペクターを管理…",
   "sidebar_manage_spectres_title": "このビルドが所有するスペクターを選びます。レイズスペクタージェムがそれを使えるようになります",
   "sidebar_warnings": "警告",
+  "sidebar_dps_from": "{skill}から",
   "sidebar_not_counted": "未計算",
   "sidebar_not_counted_title": "PoB はまだこれらの行を計算できないため、上のステータスには含まれていません。",
   "not_calculated": "（未計算）",

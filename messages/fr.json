@@ -738,6 +738,7 @@
   "sidebar_manage_spectres": "Gérer les spectres…",
   "sidebar_manage_spectres_title": "Choisissez les spectres que possède ce build, afin qu'une gemme Invocation de spectre puisse les utiliser",
   "sidebar_warnings": "Avertissements",
+  "sidebar_dps_from": "de {skill}",
   "sidebar_not_counted": "Non pris en compte",
   "sidebar_not_counted_title": "PoB ne peut pas encore calculer ces lignes ; les statistiques ci-dessus ne les prennent donc pas en compte.",
   "not_calculated": "(non calculé)",

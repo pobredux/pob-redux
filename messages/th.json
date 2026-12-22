@@ -733,6 +733,7 @@
   "sidebar_manage_spectres": "จัดการสเปกเตอร์…",
   "sidebar_manage_spectres_title": "เลือกว่าบิลด์นี้มีสเปกเตอร์ตัวใด เพื่อให้หิน Raise Spectre ใช้งานได้",
   "sidebar_warnings": "คำเตือน",
+  "sidebar_dps_from": "จาก {skill}",
   "sidebar_not_counted": "ไม่ถูกนำมาคำนวณ",
   "sidebar_not_counted_title": "PoB ยังไม่สามารถคำนวณบรรทัดเหล่านี้ได้ ค่าสถานะด้านบนจึงยังไม่รวมผลของมัน",
   "not_calculated": "(ไม่ถูกคำนวณ)",

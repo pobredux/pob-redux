@@ -12,6 +12,12 @@
   let { kind, sec, bd }: { kind: "stats" | "warnings" | "notcounted"; sec?: SidebarSection; bd: SidebarBreakdown } = $props();
 
   const side = $derived(build.sidebar);
+  const fullDps = $derived(sec?.key === "fulldps");
+
+  function sourceText(lhs: string | null) {
+    const text = stripPobText(lhs).trim();
+    return text.startsWith("from ") ? m.sidebar_dps_from({ skill: text.slice(5) }) : text;
+  }
 
   // PoB emits "label:" / "value" pairs plus header rows (only lhs) and spacer rows (no text).
   function rowKind(r: { lhs: string | null; rhs: string | null; align: string | null }) {
@@ -27,9 +33,11 @@
     {#each sec.items as { row: r, index: rowIndex } (rowIndex)}
       {@const k = rowKind(r)}
       {#if k === "space"}
-        <div class="space"></div>
+        <div class="space" class:rule={fullDps}></div>
       {:else if k === "head"}
         <div class="shead"><PobText text={r.lhs} /></div>
+      {:else if k === "center" && fullDps}
+        <div class="ssub">{sourceText(r.lhs)}</div>
       {:else if k === "center"}
         <div class="scenter"><PobText text={r.lhs} defaultColor="var(--fg-2)" /></div>
       {:else}
@@ -37,6 +45,7 @@
         <div
           class="srow"
           class:hasbd={r.hasBreakdown}
+          class:total={r.stat === "FullDPS"}
           aria-pressed={pinned}
           role="button"
           tabindex={r.hasBreakdown ? 0 : -1}
@@ -45,7 +54,13 @@
           onclick={(e) => r.hasBreakdown && bd.show(e.clientY, rowIndex + 1, rowTitle(r.lhs), true)}
           onkeydown={(e) => e.key === "Enter" && r.hasBreakdown && bd.show(200, rowIndex + 1, rowTitle(r.lhs), true)}
         >
-          <span class="k"><PobText text={statLabelText(r.lhs).replace(/:\s*$/, "")} defaultColor="var(--fg-1)" /></span>
+          <span class="k">
+            {#if fullDps}
+              {stripPobText(statLabelText(r.lhs)).replace(/:\s*$/, "")}
+            {:else}
+              <PobText text={statLabelText(r.lhs).replace(/:\s*$/, "")} defaultColor="var(--fg-1)" />
+            {/if}
+          </span>
           <span class="svalue">
             <span class="v num"><PobText text={r.rhs} /></span>
             {#if pinned}<span class="pinmark" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={11} /></span>{/if}
@@ -79,6 +94,11 @@
   .space {
     height: 7px;
   }
+  .space.rule {
+    height: 0;
+    margin: 5px 0;
+    border-top: 1px solid var(--line-1);
+  }
   .shead {
     padding: 8px 0 3px;
     font-size: var(--fs-sm);
@@ -89,6 +109,15 @@
     text-align: center;
     font-size: var(--fs-xs);
     padding: 1px 0;
+  }
+  .ssub {
+    padding: 0 0 3px;
+    font-size: var(--fs-xs);
+    line-height: 14px;
+    color: var(--fg-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .srow {
     display: flex;
@@ -105,6 +134,12 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .srow.total .k {
+    color: var(--fg-0);
+  }
+  .srow.total {
+    font-weight: 600;
   }
   .srow .v {
     white-space: nowrap;
