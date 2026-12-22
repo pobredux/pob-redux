@@ -1,13 +1,13 @@
 {
-  "version": "0.9.44",
+  "version": "0.9.45",
   "debs": {
     "x86_64-linux": {
-      "url": "https://github.com/pobredux/pob-redux/releases/download/v0.9.44/PoB.Redux_0.9.44_amd64.deb",
-      "hash": "sha256-sxujsp5GZrUsH+9Em4o8n5U+0TVXR7RkTinuGnLHFRg="
+      "url": "https://github.com/pobredux/pob-redux/releases/download/v0.9.45/PoB.Redux_0.9.45_amd64.deb",
+      "hash": "sha256-XkuTWAdbB6rbRJPIszO2Udi5DBuY35ErM1nDUKdxpOk="
     },
     "aarch64-linux": {
-      "url": "https://github.com/pobredux/pob-redux/releases/download/v0.9.44/PoB.Redux_0.9.44_arm64.deb",
-      "hash": "sha256-XNtsOy9mwY6N0nwETIRx//pmV92PNJhjk+ztQY0PQYo="
+      "url": "https://github.com/pobredux/pob-redux/releases/download/v0.9.45/PoB.Redux_0.9.45_arm64.deb",
+      "hash": "sha256-69MXwnHvcJr52XPZEsRg1Gx3g5ubGQeqLwhbWQGBs9o="
     }
   }
 }
