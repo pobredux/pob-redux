@@ -253,16 +253,16 @@
       {:else}
         <span class="dim small">{m.compare_nothing()}</span>
       {/if}
-      <button class="btn sm" class:on={picker} onclick={openPicker} disabled={busy}>{m.compare_add()}</button>
+      <button class={["btn sm", { on: picker }]} onclick={openPicker} disabled={busy}>{m.compare_add()}</button>
     </div>
     {#if entries.length}
       <div class="group">
         <span class="seg">
           {#each [["summary", m.compare_pane_summary()], ["tree", m.compare_pane_tree()], ["items", m.compare_pane_items()], ["skills", m.compare_pane_skills()], ["config", m.compare_pane_config()]] as [id, label] (id)}
-            <button class:on={pane === id} onclick={() => (pane = id as Pane)}>{label}</button>
+            <button class={{ on: pane === id }} onclick={() => (pane = id as Pane)}>{label}</button>
           {/each}
         </span>
-        <button class="btn sm" class:on={onlyDiff} aria-pressed={onlyDiff} title={m.compare_only_diff_title()} onclick={() => (onlyDiff = !onlyDiff)}>{m.compare_only_diff()}</button>
+        <button class={["btn sm", { on: onlyDiff }]} aria-pressed={onlyDiff} title={m.compare_only_diff_title()} onclick={() => (onlyDiff = !onlyDiff)}>{m.compare_only_diff()}</button>
         {#if note}<span class="dim small">{note}</span>{/if}
       </div>
     {/if}
@@ -341,8 +341,8 @@
                 <span class="tlabel">{statLabel(r.label)}</span>
                 <span class="tnum num">{r.mineText ?? "—"}</span>
                 <span class="tnum num">{r.theirsText ?? "—"}</span>
-                <span class="tnum num" class:up={r.better === true} class:down={r.better === false}>{r.deltaText ?? ""}</span>
-                <span class="tpct num" class:up={r.better === true} class:down={r.better === false}>{pct(r)}</span>
+                <span class={["tnum num", { up: r.better === true, down: r.better === false }]}>{r.deltaText ?? ""}</span>
+                <span class={["tpct num", { up: r.better === true, down: r.better === false }]}>{pct(r)}</span>
               </div>
             {:else}
               <div class="dim small pad">{m.compare_same_numbers()}</div>
@@ -426,14 +426,14 @@
               <span class="tlabel"><PobText text={r.mine?.label ? gameLocale.gem(r.mine.label) : r.theirs?.label ? gameLocale.gem(r.theirs.label) : m.compare_group_fallback({ index: r.index })} /></span>
               <span class="tside gems">
                 {#each r.mine?.gems ?? [] as g}
-                  <span class="gem" class:off={!g.enabled}>{gameLocale.gem(g.name)} <span class="dim num">{g.level}/{g.quality}</span></span>
+                  <span class={["gem", { off: !g.enabled }]}>{gameLocale.gem(g.name)} <span class="dim num">{g.level}/{g.quality}</span></span>
                 {:else}
                   <span class="dim small">—</span>
                 {/each}
               </span>
               <span class="tside gems">
                 {#each r.theirs?.gems ?? [] as g}
-                  <span class="gem" class:off={!g.enabled}>{gameLocale.gem(g.name)} <span class="dim num">{g.level}/{g.quality}</span></span>
+                  <span class={["gem", { off: !g.enabled }]}>{gameLocale.gem(g.name)} <span class="dim num">{g.level}/{g.quality}</span></span>
                 {:else}
                   <span class="dim small">—</span>
                 {/each}

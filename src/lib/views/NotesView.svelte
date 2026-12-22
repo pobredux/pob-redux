@@ -166,11 +166,11 @@
         <PobText text={`^x${c.hex}${c.name}`} />
       </button>
     {/each}
-    <button class="tool" class:on={managing} aria-pressed={managing} title={m.notes_colours_title()} aria-label={m.notes_colours()} onclick={() => (managing = !managing)}>
+    <button class={["tool", { on: managing }]} aria-pressed={managing} title={m.notes_colours_title()} aria-label={m.notes_colours()} onclick={() => (managing = !managing)}>
       <Icon name="palette" size={15} />
     </button>
     <span class="vr"></span>
-    <button class="btn sm" class:on={editing} aria-pressed={editing} title={m.notes_edit_title()} onclick={toggleEdit}>{m.notes_edit()}</button>
+    <button class={["btn sm", { on: editing }]} aria-pressed={editing} title={m.notes_edit_title()} onclick={toggleEdit}>{m.notes_edit()}</button>
   </div>
   {#if managing}
     <div class="colours" role="group" aria-label={m.notes_colours()} bind:this={strip}>

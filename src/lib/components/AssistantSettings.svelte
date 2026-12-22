@@ -175,8 +175,8 @@
 <div class="panes">
   <div class="list" role="listbox" aria-label={m.assistant_providers()}>
     {#each chat.providers as x (x.id)}
-      {@const st = status(x)}
-      {@const on = !chat.disabled.includes(x.id)}
+      {const st = $derived(status(x))}
+      {const on = $derived(!chat.disabled.includes(x.id))}
       <div class={["item", { sel: x.id === p?.id, off: !on }]}>
         <button class="pick" role="option" aria-selected={x.id === p?.id} onclick={() => select(x.id)}>
           <span class="icon"><ProviderIcon id={x.id} size={16} /></span>
@@ -194,7 +194,7 @@
   </div>
 
   {#if p}
-    {@const st = status(p)}
+    {const st = $derived(status(p))}
     <div class="detail">
       <div class="dhead">
         <ProviderIcon id={p.id} size={18} />
@@ -320,7 +320,7 @@
           </div>
           <div class="mlist scroll-hint" {@attach scrollHint}>
             {#each listed as x (x.id)}
-              {@const inUse = p.id === chat.provider && x.id === chat.model}
+              {const inUse = $derived(p.id === chat.provider && x.id === chat.model)}
               <label class="mrow">
                 <span class="mname">{x.label}</span>
                 {#if x.label.toLowerCase() !== x.id.toLowerCase()}<span class="mid">{x.id}</span>{/if}

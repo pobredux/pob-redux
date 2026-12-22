@@ -31,9 +31,9 @@
 {#if sec}
   <div class="cardbody">
     {#each sec.items as { row: r, index: rowIndex } (rowIndex)}
-      {@const k = rowKind(r)}
+      {const k = $derived(rowKind(r))}
       {#if k === "space"}
-        <div class="space" class:rule={fullDps}></div>
+        <div class={["space", { rule: fullDps }]}></div>
       {:else if k === "head"}
         <div class="shead"><PobText text={r.lhs} /></div>
       {:else if k === "center" && fullDps}
@@ -41,11 +41,9 @@
       {:else if k === "center"}
         <div class="scenter"><PobText text={r.lhs} defaultColor="var(--fg-2)" /></div>
       {:else}
-        {@const pinned = bd.pinned?.row === rowIndex + 1}
+        {const pinned = $derived(bd.pinned?.row === rowIndex + 1)}
         <div
-          class="srow"
-          class:hasbd={r.hasBreakdown}
-          class:total={r.stat === "FullDPS"}
+          class={["srow", { hasbd: r.hasBreakdown, total: r.stat === "FullDPS" }]}
           aria-pressed={pinned}
           role="button"
           tabindex={r.hasBreakdown ? 0 : -1}
@@ -76,7 +74,7 @@
     {/each}
   </div>
 {:else if kind === "notcounted" && side?.notCounted}
-  {@const nc = side.notCounted}
+  {const nc = $derived(side.notCounted)}
   <div class="cardbody notcounted">
     {#each [...nc.items.map((x) => ({ key: x.slot, head: x.slot, sub: stripPobText(x.name), lines: x.lines })), ...nc.nodes.map((x) => ({ key: String(x.id), head: x.name ?? "", sub: "", lines: x.lines }))] as src (src.key)}
       <div class="ncsrc">

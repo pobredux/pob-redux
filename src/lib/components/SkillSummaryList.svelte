@@ -63,22 +63,22 @@
   }
 </script>
 
-<div class="skills" class:compact>
+<div class={["skills", { compact }]}>
   {#each shown as r, i (`${r.group}:${r.skill}:${i}`)}
-    {@const icon = iconOf(r.group, r.skill)}
-    {@const activeGem = activeGemOf(r.group, r.skill)}
-    {@const supports = supportsOf(r.group)}
+    {const icon = $derived(iconOf(r.group, r.skill))}
+    {const activeGem = $derived(activeGemOf(r.group, r.skill))}
+    {const supports = $derived(supportsOf(r.group))}
     {#if r.press === "persistent" && (i === 0 || shown[i - 1].press !== "persistent")}
       <div class="grp">
         <span>{m.ov_persistent()}</span>
         {#if game === "poe2" && spirit}
-          <span class:neg={spirit.unreserved < 0}>
+          <span class={{ neg: spirit.unreserved < 0 }}>
             {m.ov_spirit_used({ used: fmtInt(spirit.used), total: fmtInt(spirit.total) })}
           </span>
         {/if}
       </div>
     {/if}
-    <div class="sk" class:main={r.main} aria-current={r.main ? "true" : undefined}>
+    <div class={["sk", { main: r.main }]} aria-current={r.main ? "true" : undefined}>
       <button
         type="button"
         class="head"
@@ -100,7 +100,7 @@
       {#if supports.length}
         <div class="sups">
           {#each supports as sup (sup.index)}
-            {@const supIcon = supportIconOf(sup)}
+            {const supIcon = $derived(supportIconOf(sup))}
             <button
               type="button"
               class="sup"

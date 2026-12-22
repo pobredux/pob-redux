@@ -124,7 +124,7 @@
       <input class="input" placeholder={m.config_filter()} bind:value={filter} bind:this={filterEl} />
       {#if !filter}<Kbd keys="Mod+F" hint />{/if}
     </span>
-    <button class="btn sm" class:on={data.relevantOnly} aria-pressed={data.relevantOnly} title={m.config_relevant_only_title()} disabled={!data.visibility} onclick={() => (data.relevantOnly = !data.relevantOnly)}>{m.config_relevant_only()}</button>
+    <button class={["btn sm", { on: data.relevantOnly }]} aria-pressed={data.relevantOnly} title={m.config_relevant_only_title()} disabled={!data.visibility} onclick={() => (data.relevantOnly = !data.relevantOnly)}>{m.config_relevant_only()}</button>
     <button class="btn sm ghost" onclick={toggleAll}>{allCollapsed ? m.config_expand_all() : m.config_collapse_all()}</button>
     <span class="dim small count">
       {#if data.visibility}
@@ -135,7 +135,7 @@
   <div class="scroll scroll-hint" bind:clientWidth={scrollW} {@attach scrollHint} {@attach keepScroll("config")}>
     <section class="card custom">
       <button class="chead" aria-expanded={!collapsed.has("__custom")} onclick={() => toggle("__custom")}>
-        <span class="caret" class:open={!collapsed.has("__custom")}>▸</span>
+        <span class={["caret", { open: !collapsed.has("__custom") }]}>▸</span>
         <span class="cname">{m.config_custom_mods()}</span>
         <span class="ccount num">{data.customBlocks.length}</span>
       </button>
@@ -147,11 +147,11 @@
     {/if}
     <div class="cards" style:height={`${layout.height}px`}>
       {#each sections as sec (sec.name)}
-        {@const changed = sec.items.filter((o) => isChanged(o, data.config[o.var])).length}
-        {@const p = layout.pos[sec.name]}
+        {const changed = $derived(sec.items.filter((o) => isChanged(o, data.config[o.var])).length)}
+        {const p = $derived(layout.pos[sec.name])}
         <section class="card" bind:offsetHeight={heights[sec.name]} style:width={`${layout.width}px`} style:left={`${p.x}px`} style:top={`${p.y}px`}>
           <button class="chead" aria-expanded={!collapsed.has(sec.name)} onclick={() => toggle(sec.name)}>
-            <span class="caret" class:open={!collapsed.has(sec.name)}>▸</span>
+            <span class={["caret", { open: !collapsed.has(sec.name) }]}>▸</span>
             <span class="cname">{configLabel(sec.name)}</span>
             {#if changed}<span class="cset">{m.config_set_count({ count: changed, total: sec.items.length })}</span>{:else}<span class="ccount num">{sec.items.length}</span>{/if}
           </button>

@@ -480,7 +480,7 @@
         <span class="warn-txt">{w}</span>
       {/each}
       {#each compiled?.fragments ?? [] as f (f.group + ":" + f.familyId + ":" + f.action)}
-        <span class="chip" class:excl={f.action === "exclude"} title={f.fragment}>
+        <span class={["chip", { excl: f.action === "exclude" }]} title={f.fragment}>
           <span class="chip-sign">{f.action === "exclude" ? "!" : "+"}</span>
           {#if crossType || f.group !== draft.type}
             <button type="button" class="chip-type" onclick={() => handleTypeChange(f.group)}>{itemTypeLabel(f.group)}</button>
@@ -530,8 +530,8 @@
       {/if}
 
       <div class="seg" role="group" aria-label={m.regex_title()}>
-        <button type="button" class:on={draft.mode === "rare"} onclick={() => (draft.mode = "rare")}>{m.regex_mode_rare()}</button>
-        <button type="button" class:on={draft.mode === "magic"} onclick={() => (draft.mode = "magic")}>{m.regex_mode_magic()}</button>
+        <button type="button" class={{ on: draft.mode === "rare" }} onclick={() => (draft.mode = "rare")}>{m.regex_mode_rare()}</button>
+        <button type="button" class={{ on: draft.mode === "magic" }} onclick={() => (draft.mode = "magic")}>{m.regex_mode_magic()}</button>
       </div>
 
       {#if seedableCount > 0}
@@ -549,9 +549,9 @@
     <div class="cfg-row sub">
       {#if draft.mode === "rare"}
         <div class="seg sm" title={crossType ? m.regex_cross_type_title() : undefined}>
-          <button type="button" disabled={crossType} class:on={rareMatchMode === "all"} onclick={() => (draft.rareMatchMode = "all")}>{m.regex_match_all()}</button>
-          <button type="button" disabled={crossType} class:on={rareMatchMode === "any"} onclick={() => (draft.rareMatchMode = "any")}>{m.regex_match_any()}</button>
-          <button type="button" disabled={crossType} class:on={rareMatchMode === "prefix_and_suffix"} onclick={() => (draft.rareMatchMode = "prefix_and_suffix")}>{m.regex_match_both()}</button>
+          <button type="button" disabled={crossType} class={{ on: rareMatchMode === "all" }} onclick={() => (draft.rareMatchMode = "all")}>{m.regex_match_all()}</button>
+          <button type="button" disabled={crossType} class={{ on: rareMatchMode === "any" }} onclick={() => (draft.rareMatchMode = "any")}>{m.regex_match_any()}</button>
+          <button type="button" disabled={crossType} class={{ on: rareMatchMode === "prefix_and_suffix" }} onclick={() => (draft.rareMatchMode = "prefix_and_suffix")}>{m.regex_match_both()}</button>
         </div>
       {:else}
         <label class="chk small" title={crossType ? m.regex_cross_type_title() : undefined}>
@@ -622,8 +622,7 @@
           {#each pool.availableSources as src (src.id)}
             <button
               type="button"
-              class="tag src"
-              class:on={draft.sources.includes(src.id)}
+              class={["tag src", { on: draft.sources.includes(src.id) }]}
               disabled={loading}
               onclick={() => toggleSource(src.id)}
             >
@@ -641,11 +640,11 @@
     <div class="search-row">
       <input class="input sm grow" bind:value={search} placeholder={m.regex_search_placeholder()} />
       <div class="tags">
-        <button type="button" class="tag" class:on={activeTag === "all"} onclick={() => (activeTag = "all")}>
+        <button type="button" class={["tag", { on: activeTag === "all" }]} onclick={() => (activeTag = "all")}>
           {m.regex_tag_all()}
         </button>
         {#each topTags as tag}
-          <button type="button" class="tag" class:on={activeTag === tag} onclick={() => (activeTag = activeTag === tag ? "all" : tag)}>
+          <button type="button" class={["tag", { on: activeTag === tag }]} onclick={() => (activeTag = activeTag === tag ? "all" : tag)}>
             {formatTag(tag)}
           </button>
         {/each}
@@ -668,24 +667,22 @@
             </div>
             <div class="list scroll-hint" {@attach scrollHint}>
               {#each col.list as fam (fam.id)}
-                {@const eq = equippedByFamily.get(fam.id)}
+                {const eq = $derived(equippedByFamily.get(fam.id))}
                 {#if draft.mode === "rare"}
-                  {@const pick = draft.rarePicks[fam.id]}
-                  {@const bounds = familyNumericBounds(fam)}
-                  <div class="mrow" class:inc={pick?.action === "include"} class:exc={pick?.action === "exclude"}>
+                  {const pick = $derived(draft.rarePicks[fam.id])}
+                  {const bounds = $derived(familyNumericBounds(fam))}
+                  <div class={["mrow", { inc: pick?.action === "include", exc: pick?.action === "exclude" }]}>
                     <div class="mtop">
                       <div class="mbtns">
                         <button
                           type="button"
-                          class="actbtn add"
-                          class:on={pick?.action === "include"}
+                          class={["actbtn add", { on: pick?.action === "include" }]}
                           title={m.regex_include_title()}
                           onclick={() => toggleRare(fam.id, "include")}
                         >+</button>
                         <button
                           type="button"
-                          class="actbtn sub"
-                          class:on={pick?.action === "exclude"}
+                          class={["actbtn sub", { on: pick?.action === "exclude" }]}
                           title={m.regex_exclude_title()}
                           onclick={() => toggleRare(fam.id, "exclude")}
                         >−</button>
@@ -743,9 +740,9 @@
                     {/if}
                   </div>
                 {:else}
-                  {@const pickedIds = draft.magicPicks[fam.id] ?? []}
-                  {@const isOpen = expandedMagic[fam.id] ?? pickedIds.length > 0}
-                  <div class="mrow" class:inc={pickedIds.length > 0}>
+                  {const pickedIds = $derived(draft.magicPicks[fam.id] ?? [])}
+                  {const isOpen = $derived(expandedMagic[fam.id] ?? pickedIds.length > 0)}
+                  <div class={["mrow", { inc: pickedIds.length > 0 }]}>
                     <div class="mtop">
                       <button
                         type="button"

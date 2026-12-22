@@ -110,18 +110,17 @@
 </script>
 
 {#snippet mark(t: ThreadMeta | null)}
-  {@const st = t && status(t)}
-  <span class="monogram" class:open={t ? t.id === chat.thread.id : fresh} class:new={!t} class:hued={!!t} style:--h={t ? hue(t.id) : null}>
+  {const st = $derived(t && status(t))}
+  <span class={["monogram", { open: t ? t.id === chat.thread.id : fresh, new: !t, hued: !!t }]} style:--h={t ? hue(t.id) : null}>
     {#if t}{monogram(t.title)}{:else}<Icon name="plus" size={13} />{/if}
     {#if st}<span class="dot {st}"></span>{/if}
   </span>
 {/snippet}
 
 {#snippet tile(t: ThreadMeta)}
-  {@const open = t.id === chat.thread.id}
+  {const open = $derived(t.id === chat.thread.id)}
   <button
-    class="tile"
-    class:open
+    class={["tile", { open }]}
     disabled={chat.busy && !open}
     aria-current={open ? "true" : undefined}
     aria-label={t.title}
@@ -134,10 +133,10 @@
 {/snippet}
 
 {#snippet row(t: ThreadMeta)}
-  {@const open = t.id === chat.thread.id}
-  {@const locked = chat.busy && !open}
-  {@const st = status(t)}
-  <div class="row" class:open class:locked role="listitem">
+  {const open = $derived(t.id === chat.thread.id)}
+  {const locked = $derived(chat.busy && !open)}
+  {const st = $derived(status(t))}
+  <div class={["row", { open, locked }]} role="listitem">
     {#if renaming === t.id}
       <!-- svelte-ignore a11y_autofocus -->
       <input
@@ -206,11 +205,10 @@
   </div>
 {/snippet}
 
-<nav class="side" class:full class:floating aria-label={m.threads_title()}>
+<nav class={["side", { full, floating }]} aria-label={m.threads_title()}>
   <div class="top">
     <button
-      class="icon"
-      class:on={full}
+      class={["icon", { on: full }]}
       aria-expanded={full}
       title={`${full ? m.threads_collapse() : m.threads_expand()}. ${osKeys(m.threads_menu_title())}`}
       aria-label={full ? m.threads_collapse() : m.threads_expand()}
@@ -254,7 +252,7 @@
       {/if}
     </div>
   {:else}
-    <button class="tile add" class:open={fresh} disabled={chat.busy} title={chat.busy ? m.threads_busy() : osKeys(m.threads_new_title())} aria-label={m.threads_new()} onclick={startNew}>
+    <button class={["tile add", { open: fresh }]} disabled={chat.busy} title={chat.busy ? m.threads_busy() : osKeys(m.threads_new_title())} aria-label={m.threads_new()} onclick={startNew}>
       {@render mark(null)}
     </button>
     <div class="tiles scroll-hint" {@attach scrollHint} role="list" aria-label={m.threads_title()}>

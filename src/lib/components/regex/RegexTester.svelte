@@ -47,7 +47,7 @@
       <div class="dim small">{m.regex_test_empty()}</div>
     {:else}
       <div class="tstatus">
-        <span class="verdict" class:ok={report.matched} class:no={!report.matched}>
+        <span class={["verdict", { ok: report.matched, no: !report.matched }]}>
           {report.matched ? m.regex_test_match() : m.regex_test_no_match()}
         </span>
         {#if report.augmentedCount > 0}
@@ -56,7 +56,7 @@
       </div>
       <div class="tblocks">
         {#each report.blocks as blk, bi (blk.raw + bi)}
-          <span class="tblk mono" class:ok={blk.passed} class:no={!blk.passed}>
+          <span class={["tblk mono", { ok: blk.passed, no: !blk.passed }]}>
             {blk.passed ? "✓" : "✕"} {blk.raw}
           </span>
         {/each}
@@ -64,7 +64,7 @@
       <div class="tlines scroll-hint" {@attach scrollHint}>
         {#each report.lines as line, li (li)}
           {#if line.text}
-            <div class="tline mono" class:hit={line.matchedBy.length > 0 && line.excludedBy.length === 0} class:excl={line.excludedBy.length > 0}>
+            <div class={["tline mono", { hit: line.matchedBy.length > 0 && line.excludedBy.length === 0, excl: line.excludedBy.length > 0 }]}>
               {line.text}
             </div>
           {/if}

@@ -43,13 +43,13 @@
 </script>
 
 {#snippet resist(value: number, element: string)}
-  <span class="r num {element}" class:zero={value === 0}>{value}%</span>
+  <span class={["r num", element, { zero: value === 0 }]}>{value}%</span>
 {/snippet}
 
 <svelte:window onkeydown={(e) => e.key === "Escape" && onclose()} />
 
 <div class="modal">
-  <div class="panel dialog enemydlg" class:full={!!lib} role="dialog" aria-modal="true" aria-label={m.enemy_dialog_title()}>
+  <div class={["panel dialog enemydlg", { full: !!lib }]} role="dialog" aria-modal="true" aria-label={m.enemy_dialog_title()}>
     <div class="head">
       <span class="label">{m.enemy_dialog_title()}</span>
       {#if offer}
@@ -65,7 +65,7 @@
 
     <div class="tiers">
       {#each enemy.bosses as t (t.val)}
-        <button class="tier" class:on={!monster && t.val === enemy.boss} aria-pressed={!monster && t.val === enemy.boss} onclick={() => onpick({ boss: t.val })}>
+        <button class={["tier", { on: !monster && t.val === enemy.boss }]} aria-pressed={!monster && t.val === enemy.boss} onclick={() => onpick({ boss: t.val })}>
           <img src={tierArt(t.val)} alt="" />
           <span>{tierLabel(t.val, t.label)}</span>
         </button>
@@ -76,7 +76,7 @@
       <span class="sub">{m.sidebar_enemy_penalty()}</span>
       <span class="seg">
         {#each enemy.penalties as p (p.val)}
-          <button class:on={p.val === enemy.penalty} aria-pressed={p.val === enemy.penalty} onclick={() => onpick({ penalty: p.val })}>{p.label}</button>
+          <button class={{ on: p.val === enemy.penalty }} aria-pressed={p.val === enemy.penalty} onclick={() => onpick({ penalty: p.val })}>{p.label}</button>
         {/each}
       </span>
     </div>
@@ -103,8 +103,7 @@
             <div class="gh">{g.act >= 10 ? m.bosses_endgame() : m.bosses_act({ act: g.act })}</div>
             {#each g.bosses as b (b.id)}
               <button
-                class="grid row"
-                class:on={b.id === monster?.id}
+                class={["grid row", { on: b.id === monster?.id }]}
                 aria-pressed={b.id === monster?.id}
                 onclick={() => onpick({ monster: b.id })}
                 {@attach b.id === anchor && reveal}

@@ -510,13 +510,13 @@
   <div class="cols">
     <section class="col list scroll-hint" {@attach scrollHint} {@attach keepScroll("skills:list")} bind:this={listEl}>
       {#each groups as g (g.index)}
-        {@const gmark = markOf(g)}
-        {@const gslot = g.mercenary ? m.mercenary_title() : groupSlot(g)}
-        {@const icon = groupArt(g)}
-        {@const first = g.gems.find((x) => !x.support)}
-        <div class="grow-row" class:sel={sel?.index === g.index} class:off={!g.enabled || !g.slotEnabled} class:dup={!!g.duplicateOf} {@attach onContextMenu((e) => groupMenu(e, g))}>
+        {const gmark = $derived(markOf(g))}
+        {const gslot = $derived(g.mercenary ? m.mercenary_title() : groupSlot(g))}
+        {const icon = $derived(groupArt(g))}
+        {const first = $derived(g.gems.find((x) => !x.support))}
+        <div class={["grow-row", { sel: sel?.index === g.index, off: !g.enabled || !g.slotEnabled, dup: !!g.duplicateOf }]} {@attach onContextMenu((e) => groupMenu(e, g))}>
           <button class="gname" onclick={() => (selectedIdx = g.index)} onmouseenter={(e) => showGroupTip(e, g)} onmouseleave={hideTip}>
-            <span class="gicon" class:main={g.isMainSkill}>
+            <span class={["gicon", { main: g.isMainSkill }]}>
               {#if icon}
                 <img src={icon} alt="" />
               {:else if first}
@@ -544,7 +544,7 @@
             {:else}
               {#if gslot}<span class="gslot">{gslot}</span>{/if}
               {#if g.weaponSets?.sets.some((s) => !s.on)}
-                {@const on = g.weaponSets.sets.filter((s) => s.on).map((s) => s.set)}
+                {const on = $derived(g.weaponSets.sets.filter((s) => s.on).map((s) => s.set))}
                 <span class="gsets" title={m.tree_in_weapon_set({ set: on.map((s) => "I".repeat(s)).join(", ") })}>
                   {#each on as set (set)}<span class="set{set}">{"I".repeat(set)}</span>{/each}
                 </span>
@@ -552,7 +552,7 @@
               {#if g.gems.length}
                 <span class="gdots" aria-hidden="true">
                   {#each g.gems as gem (gem.index)}
-                    <span class="gdot" class:sup={gem.support} class:off={!gem.enabled} style:background={gemColour(gem)}></span>
+                    <span class={["gdot", { sup: gem.support, off: !gem.enabled }]} style:background={gemColour(gem)}></span>
                   {/each}
                 </span>
               {/if}
@@ -584,15 +584,15 @@
             onkeydown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
           />
           {#if sel.slot && !sel.grantedBy && !socketSlots}<span class="dim small">{m.skills_socketed_in({ slot: sel.slot })}</span>{/if}
-          {#if markOf(sel)}{@const sm = markOf(sel)!}<span class="dim small">{sm.glyph} {sm.text}</span>{/if}
+          {#if markOf(sel)}{const sm = $derived(markOf(sel)!)}<span class="dim small">{sm.glyph} {sm.text}</span>{/if}
           <div class="dctl">
             {#if sel.weaponSets}
               <div class="fld-inline" role="group" aria-label={m.items_weapon_set()}>
                 <span class="label">{m.items_weapon_set()}</span>
                 <span class="wset">
                   {#each sel.weaponSets.sets as s (s.set)}
-                    {@const block = weaponSetBlock(sel, s.set)}
-                    <button class="btn sm" class:on={s.on} aria-pressed={s.on} aria-label={m.tree_in_weapon_set({ set: "I".repeat(s.set) })} title={block ?? (s.on && sel.weaponSets.sets.filter((x) => x.on).length === 1 ? m.skills_set_last() : null)} disabled={!!block || build.busy > 0} onclick={() => toggleWeaponSet(sel, s.set)}
+                    {const block = $derived(weaponSetBlock(sel, s.set))}
+                    <button class={["btn sm", { on: s.on }]} aria-pressed={s.on} aria-label={m.tree_in_weapon_set({ set: "I".repeat(s.set) })} title={block ?? (s.on && sel.weaponSets.sets.filter((x) => x.on).length === 1 ? m.skills_set_last() : null)} disabled={!!block || build.busy > 0} onclick={() => toggleWeaponSet(sel, s.set)}
                       ><span class="set{s.set}">{"I".repeat(s.set)}</span></button
                     >
                   {/each}
@@ -649,7 +649,7 @@
               </span>
             {/if}
             {#if sel.imbued}
-              {@const imb = sel.imbued}
+              {const imb = $derived(sel.imbued)}
               <label class="fld-inline" title={imb.editable || !sel.slot ? m.skills_imbued_title() : m.skills_imbued_taken()}>
                 <span class="label">{m.skills_imbued()}</span>
                 <select
@@ -699,7 +699,7 @@
               </label>
             {/if}
             {#if selSkill?.triggerSources && selSkill.triggerSources.length > 1}
-              {@const sources = selSkill.triggerSources}
+              {const sources = $derived(selSkill.triggerSources)}
               <label class="fld">
                 <span class="label">{m.skills_triggered_by()}</span>
                 <select class="select sm wide" value={sources.some((s) => s.id === selSkill.triggerSource) ? selSkill.triggerSource : ""} onchange={(e) => patchSkill({ triggerSource: (e.target as HTMLSelectElement).value })}>
@@ -733,7 +733,7 @@
               </label>
             {/if}
             {#if selSkill?.minionLibrary}
-              {@const kind = selSkill.minionLibrary}
+              {const kind = $derived(selSkill.minionLibrary)}
               <div class="fld">
                 <span class="label">{m.skills_minion()}</span>
                 <span class="fld-inline">
@@ -785,7 +785,7 @@
         {/if}
 
         {#if sel.grantedBy?.kind === "mechanic"}
-          {@const sources = sel.grantedBy.sources ?? []}
+          {const sources = $derived(sel.grantedBy.sources ?? [])}
           <div class="mech">
             <p>{sources.length ? m.skills_mechanic_from() : m.skills_mechanic_unknown()}</p>
             {#if sources.length}
@@ -802,20 +802,19 @@
           </div>
         {:else}
           <div class="gems">
-            <div class="gtable" class:poe2={game.isPoe2}>
+            <div class={["gtable", { poe2: game.isPoe2 }]}>
               <div class="gcols label"><span class="a-name">{m.skills_col_gem()}</span><span class="a-worth r" title={m.skills_col_worth_title({ stat: SORT_LABELS[sortField] ?? sortField })}>{SORT_LABELS[sortField] ?? sortField}</span><span class="a-lvl r">{m.skills_col_level()}</span><span class="a-qual r">{m.skills_col_quality()}</span><span class="a-cnt r" title={m.skills_gem_count_title()}>{m.skills_col_count()}</span>{#if game.isPoe2}<span class="a-corr">{m.skills_col_corrupt()}</span>{/if}</div>
               {#each sel.gems as gem (gem.index)}
-                {@const w = worth.get(gem.index)}
-                {@const gicon = gemArt(gem)}
-                {@const fromSource = gem.index === 1 && sel.grantedBy != null}
-                <div class="gem" class:disabled={!gem.enabled} {@attach onContextMenu((e) => gemMenu(e, sel.index, gem.index))}>
+                {const w = $derived(worth.get(gem.index))}
+                {const gicon = $derived(gemArt(gem))}
+                {const fromSource = $derived(gem.index === 1 && sel.grantedBy != null)}
+                <div class={["gem", { disabled: !gem.enabled }]} {@attach onContextMenu((e) => gemMenu(e, sel.index, gem.index))}>
                   <span class="ops a-ops">
                     <button class="mini" disabled={gem.index <= 1} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index - 1))}>▲</button>
                     <button class="mini" disabled={gem.index >= sel.gems.length} onclick={() => build.run(() => engine.moveGem(sel.index, gem.index, gem.index + 1))}>▼</button>
                   </span>
                   <span
-                    class="gemname a-name"
-                    class:sup={gem.support}
+                    class={["gemname a-name", { sup: gem.support }]}
                     role="note"
                     onmouseenter={(e) => showTip(e, `${sel.index}:${gem.index}`, () => engine.gemTooltip(sel.index, gem.index, true))}
                     onmouseleave={hideTip}
@@ -874,7 +873,7 @@
               {/each}
             </div>
 
-            <div class="adder" class:open={pickerOpen}>
+            <div class={["adder", { open: pickerOpen }]}>
               <input
                 class="input"
                 placeholder={m.skills_add_gem()}
@@ -889,7 +888,7 @@
                 }}
               />
               {#if pickerOpen}
-                <button class="btn sm" class:on={ui.gemValidOnly} aria-pressed={ui.gemValidOnly} onclick={() => ui.setGemValidOnly(!ui.gemValidOnly)} title={m.skills_valid_only_title()}>{m.skills_valid_only()}</button>
+                <button class={["btn sm", { on: ui.gemValidOnly }]} aria-pressed={ui.gemValidOnly} onclick={() => ui.setGemValidOnly(!ui.gemValidOnly)} title={m.skills_valid_only_title()}>{m.skills_valid_only()}</button>
                 <select class="select sm rank" aria-label={m.skills_rank_label()} title={m.skills_rank_title()} value={pickerDps ? sortField : ""} onchange={(e) => setRanking(e.currentTarget.value)}>
                   <option value="">{m.skills_rank_name()}</option>
                   {#each options?.sortFields ?? [] as f (f)}
@@ -915,8 +914,7 @@
                 {/if}
                 {#each pickerRows.slice(0, pickerLimit) as row (row.gemId)}
                   <button
-                    class="prow"
-                    class:invalid={!row.valid}
+                    class={["prow", { invalid: !row.valid }]}
                     onclick={() => {
                       hideTip();
                       addGem(row);

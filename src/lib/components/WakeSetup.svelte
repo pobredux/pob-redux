@@ -124,7 +124,7 @@
     <div class="body">
       <div class="steps" aria-hidden={number === 0}>
         {#each [1, 2, 3] as n}
-          <span class="pip" class:on={n === number} class:past={n < number || step === "done"}></span>
+          <span class={["pip", { on: n === number, past: n < number || step === "done" }]}></span>
         {/each}
         {#if number}<span class="steplabel">{m.wake_setup_step({ step: number })}</span>{/if}
       </div>
@@ -155,8 +155,8 @@
         </div>
         <div class="dots" aria-hidden="true">
           {#each Array.from({ length: total }) as _, i}
-            {@const r = step === "test" ? tested[i] : undefined}
-            <span class="dot" class:filled={step === "test" ? !!r : i < collected} class:miss={r && !r.personal}></span>
+            {const r = $derived(step === "test" ? tested[i] : undefined)}
+            <span class={["dot", { filled: step === "test" ? !!r : i < collected, miss: r && !r.personal }]}></span>
           {/each}
         </div>
       {:else if step === "read"}
@@ -177,7 +177,7 @@
         </div>
       {/if}
 
-      <div class="wave" class:idle={step === "intro" || step === "done" || step === "failed"} aria-hidden="true" bind:clientWidth={waveWidth}>
+      <div class={["wave", { idle: step === "intro" || step === "done" || step === "failed" }]} aria-hidden="true" bind:clientWidth={waveWidth}>
         {#each bars as h, i (i)}<i style:height="{h}px"></i>{/each}
       </div>
       {#if handsfree.error}<p class="warnline mono">{handsfree.error}</p>{/if}

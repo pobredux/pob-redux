@@ -62,7 +62,7 @@
 {#snippet spans(list: NoteSpan[], linked = true)}{#each list as s, i (i)}{#if s.kind === "link"}
   {#if !linked}{label(s.text, s.href)}
   {:else if s.href.startsWith("#")}
-    {@const anchor = fragment(s.href)}
+    {const anchor = $derived(fragment(s.href))}
     {#if anchors.has(anchor)}
       <a href="#{prefix}-heading-{anchor}" onclick={(event) => jump(event, `${prefix}-heading-${anchor}`)} onauxclick={(event) => event.preventDefault()}>{label(s.text, s.href)}</a>
     {:else}<span title={m.notes_missing_anchor({ anchor })}>{label(s.text, s.href)}</span>{/if}
@@ -70,7 +70,7 @@
     <a href={s.href} title={s.href} onclick={(e) => follow(e, s.href)} onauxclick={(e) => e.preventDefault()}>{label(s.text, s.href)}</a>
   {/if}
 {:else if s.kind === "reference"}
-  {@const number = noteNumbers.get(s.key)}
+  {const number = $derived(noteNumbers.get(s.key))}
   {#if linked && number !== undefined}
     <sup><a id="{prefix}-ref-{s.index}" href="#{prefix}-note-{s.key}" aria-label={m.notes_footnote({ number })} onclick={(event) => {
       lastReference.set(s.key, s.index);
@@ -95,11 +95,11 @@
       <div class="twrap">
         <table>
           <thead>
-            <tr>{#each b.head as c, j (j)}<th class:n={isNumeric(c)}>{@render spans(c)}</th>{/each}</tr>
+            <tr>{#each b.head as c, j (j)}<th class={{ n: isNumeric(c) }}>{@render spans(c)}</th>{/each}</tr>
           </thead>
           <tbody>
             {#each b.rows as row, r (r)}
-              <tr>{#each row as c, j (j)}<td class:n={isNumeric(c)}>{@render spans(c)}</td>{/each}</tr>
+              <tr>{#each row as c, j (j)}<td class={{ n: isNumeric(c) }}>{@render spans(c)}</td>{/each}</tr>
             {/each}
           </tbody>
         </table>
@@ -116,7 +116,7 @@
         <div class="footnotes-title">{m.notes_footnotes()}</div>
         <ol>
           {#each b.notes as note (note.key)}
-            {@const reference = lastReference.get(note.key) ?? note.references[0]}
+            {const reference = $derived(lastReference.get(note.key) ?? note.references[0])}
             <li id="{prefix}-note-{note.key}" tabindex="-1">
               {@render spans(note.spans)}
               {#if reference !== undefined}
@@ -132,14 +132,14 @@
   {/each}
 {/snippet}
 
-<div class="nt" class:with-outline={showOutline} bind:this={root}>
+<div class={["nt", { "with-outline": showOutline }]} bind:this={root}>
   {#if showOutline}
     <nav class="outline" aria-label={m.notes_outline()}>
       <div class="outline-title">{m.notes_outline()}</div>
       <ul>
         {#each outline as heading (heading.anchor)}
           <li>
-            <a class:major={heading.level <= 2} style:--outline-indent="{(heading.level - 1) * 0.55}rem" href="#{prefix}-heading-{heading.anchor}" onclick={(event) => jump(event, `${prefix}-heading-${heading.anchor}`)} onauxclick={(event) => event.preventDefault()}>
+            <a class={{ major: heading.level <= 2 }} style:--outline-indent="{(heading.level - 1) * 0.55}rem" href="#{prefix}-heading-{heading.anchor}" onclick={(event) => jump(event, `${prefix}-heading-${heading.anchor}`)} onauxclick={(event) => event.preventDefault()}>
               {heading.spans.map((span) => span.kind === "link" ? label(span.text, span.href) : span.text).join("")}
             </a>
           </li>

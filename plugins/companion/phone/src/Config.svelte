@@ -50,7 +50,7 @@
         {#each sec.rows as r (r.o.var)}
           <div>
             <dt>{label(r.o)}</dt>
-            <dd class:num={r.o.type === "count" || r.o.type === "integer"}>{r.value}</dd>
+            <dd class={{ num: r.o.type === "count" || r.o.type === "integer" }}>{r.value}</dd>
           </div>
         {/each}
       </dl>

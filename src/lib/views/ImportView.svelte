@@ -1524,15 +1524,15 @@
 {/snippet}
 
 {#snippet navItem(id: string, label: string, count: number, title?: string)}
-  <button class="nav" class:on={activeSource === id} aria-current={activeSource === id ? "true" : undefined} {title} onclick={() => pickSource(id)}>
+  <button class={["nav", { on: activeSource === id }]} aria-current={activeSource === id ? "true" : undefined} {title} onclick={() => pickSource(id)}>
     <span class="nlabel">{label}</span>
     <span class="num ncount">{count}</span>
   </button>
 {/snippet}
 
 {#snippet plannerRow(gb: GameBuild, inAll: boolean)}
-  {@const w = whoOf(null, gb.ascendancy)}
-  <div class="row" class:gbrow={!inAll} class:sel={selected === gb.path}>
+  {const w = $derived(whoOf(null, gb.ascendancy))}
+  <div class={["row", { gbrow: !inAll, sel: selected === gb.path }]}>
     <button
       class="name"
       aria-pressed={selected === gb.path}
@@ -1565,10 +1565,10 @@
 {/snippet}
 
 {#snippet charRow(c: CharRow)}
-  {@const w = charWho(c)}
-  {@const id = `char:${c.key}`}
-  {@const open = c.name === openCharacter}
-  <div class="row" class:sel={selected === id}>
+  {const w = $derived(charWho(c))}
+  {const id = $derived(`char:${c.key}`)}
+  {const open = $derived(c.name === openCharacter)}
+  <div class={["row", { sel: selected === id }]}>
     <button
       class="name"
       aria-pressed={selected === id}
@@ -1627,7 +1627,7 @@
           }
         }}
       >
-        <span class="caret" class:open>▸</span>
+        <span class={["caret", { open }]}>▸</span>
         <Icon name={open ? "folder-open" : "folder"} size={16} />
         <span class="nname"><span class="ntrunc">{folderName(f)}</span></span>
         <span class="num dim fcount">{count}</span>
@@ -1648,7 +1648,7 @@
     </span>
   </div>
   {#if shareUrl && shareUrl.path === path}
-    {@const url = shareUrl.url}
+    {const url = $derived(shareUrl.url)}
     <div class="arow">
       <input class="input grow mono" readonly value={url} aria-label={m.import_what_link()} onfocus={(e) => (e.target as HTMLInputElement).select()} />
       <button class="btn sm" onclick={() => copyToClipboard(url, m.import_what_link())}>{m.common_copy_button()}</button>
@@ -1658,8 +1658,7 @@
 
 {#snippet moreButton(target: CtxTarget)}
   <button
-    class="ibtn more"
-    class:on={!!ctx && ctxPath(ctx) === ctxPath(target)}
+    class={["ibtn more", { on: !!ctx && ctxPath(ctx) === ctxPath(target) }]}
     aria-haspopup="menu"
     title={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
     aria-label={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
@@ -1671,8 +1670,7 @@
 {#snippet sortHead(key: SortKey, label: string, cls: string)}
   {#if sortable}
     <button
-      class="th {cls}"
-      class:on={sort.key === key}
+      class={["th", cls, { on: sort.key === key }]}
       title={m.builds_sort_by({ column: label })}
       aria-label={sort.key === key ? `${label}, ${sort.desc ? m.builds_sorted_desc() : m.builds_sorted_asc()}` : m.builds_sort_by({ column: label })}
       onclick={() => sortBy(key)}
@@ -1685,11 +1683,11 @@
 {/snippet}
 
 {#snippet buildRow(b: BuildEntry, depth = 0)}
-  {@const w = whoOf(b.class_name, b.ascend_class_name)}
-  {@const main = skillOf(b)}
-  {@const hit = tokens.length ? hitNote(b) : null}
-  {@const opened = openedAt[b.path]}
-  <div class="row" class:sel={selPath === b.path} style:--depth={depth}>
+  {const w = $derived(whoOf(b.class_name, b.ascend_class_name))}
+  {const main = $derived(skillOf(b))}
+  {const hit = $derived(tokens.length ? hitNote(b) : null)}
+  {const opened = $derived(openedAt[b.path])}
+  <div class={["row", { sel: selPath === b.path }]} style:--depth={depth}>
     <button
       class="name"
       aria-pressed={selPath === b.path}
@@ -1725,8 +1723,8 @@
 {#snippet viewSwitch()}
   <div class="hcell hrail">
     <div class="seg" role="group" aria-label={m.builds_source()}>
-      <button class="segb" class:on={pageView === "mine"} aria-pressed={pageView === "mine"} onclick={() => pickView("mine")}>{m.builds_mine()}</button>
-      <button class="segb" class:on={pageView === "community"} aria-pressed={pageView === "community"} title={m.builds_community_title()} onclick={() => pickView("community")}>
+      <button class={["segb", { on: pageView === "mine" }]} aria-pressed={pageView === "mine"} onclick={() => pickView("mine")}>{m.builds_mine()}</button>
+      <button class={["segb", { on: pageView === "community" }]} aria-pressed={pageView === "community"} title={m.builds_community_title()} onclick={() => pickView("community")}>
         <Icon name="users-three" size={13} />{m.builds_community()}
       </button>
     </div>
@@ -1734,14 +1732,12 @@
 {/snippet}
 
 <div
-  class="page"
-  class:resizing={railDrag}
+  class={["page", { resizing: railDrag }]}
   bind:clientWidth={pageWidth}
   style:grid-template-columns={`minmax(${MIN_RAIL}px, ${railShown}px) minmax(290px, 1fr) minmax(300px, 380px)`}
 >
   <div
-    class="railgrip"
-    class:dragging={railDrag}
+    class={["railgrip", { dragging: railDrag }]}
     role="slider"
     aria-label={m.builds_resize_rail()}
     aria-valuenow={railShown}
@@ -1773,7 +1769,7 @@
         </button>
       {/if}
       <div class="importwrap" bind:this={importBox}>
-        <button class="btn" class:on={importOpen} aria-expanded={importOpen} aria-haspopup="dialog" onclick={() => (importOpen = !importOpen)}>
+        <button class={["btn", { on: importOpen }]} aria-expanded={importOpen} aria-haspopup="dialog" onclick={() => (importOpen = !importOpen)}>
           <Icon name="arrow-square-in" size={14} />{m.import_title()}<Icon name="caret-down" size={11} />
         </button>
         {#if importOpen}
@@ -1866,7 +1862,7 @@
           </span>
         </div>
         {#each folderList as f (f)}
-          {@const id = `dir:${f}`}
+          {const id = $derived(`dir:${f}`)}
           <div class="frow" style:--depth={f === "" ? 0 : f.split("/").length}>
             {#if renamingFolder === f && renameWhere === "nav"}
               <!-- svelte-ignore a11y_autofocus -->
@@ -1883,8 +1879,7 @@
               />
             {:else}
               <button
-                class="nav"
-                class:on={activeSource === id}
+                class={["nav", { on: activeSource === id }]}
                 aria-current={activeSource === id ? "true" : undefined}
                 onclick={() => pickSource(id)}
                 oncontextmenu={(e) => openCtx(e, { kind: "folder", path: f, where: "nav" })}
@@ -1893,7 +1888,7 @@
                 <span class="num ncount">{inDirCount(f)}</span>
               </button>
               {#if f !== ""}
-                <span class="facts" class:open={confirmFolder === f}>
+                <span class={["facts", { open: confirmFolder === f }]}>
                   {#if confirmFolder === f}
                     <button class="act danger" onclick={() => commitDeleteFolder(f)}>{m.import_confirm()}</button>
                     <button class="act" onclick={() => (confirmFolder = null)}>{m.import_keep()}</button>
@@ -1984,7 +1979,7 @@
       </section>
     </nav>
 
-    <section class="main" class:unopened={!anyOpened} aria-label={sourceTitle}>
+    <section class={["main", { unopened: !anyOpened }]} aria-label={sourceTitle}>
       <div class="mbar">
         {#if crumbs.length > 1}
           <nav class="crumbs" aria-label={m.builds_folder_path()}>
@@ -2061,7 +2056,7 @@
             {:else}
               <div class="ahead">
                 <button class="ahead-toggle" aria-expanded={!gbCollapsed.has(group)} onclick={() => toggleAuthor(group)}>
-                  <span class="caret" class:open={!gbCollapsed.has(group)}>▸</span>
+                  <span class={["caret", { open: !gbCollapsed.has(group) }]}>▸</span>
                   <span class="aname">{group}</span>
                   <span class="dim num">{items.length}</span>
                 </button>
@@ -2157,11 +2152,11 @@
 
     <aside class="details scroll-hint" aria-label={m.builds_details()} {@attach scrollHint}>
       {#if panel === "character" && selCharacter}
-        {@const c = selCharacter}
-        {@const w = charWho(c)}
-        {@const open = c.name === openCharacter}
+        {const c = $derived(selCharacter)}
+        {const w = $derived(charWho(c))}
+        {const open = $derived(c.name === openCharacter)}
         {#snippet importNew()}
-          <button class="btn wide" class:primary={!open} onclick={() => importCharacter(c)} disabled={charBusy !== null || characterSync.busy || build.busy > 0}>
+          <button class={["btn wide", { primary: !open }]} onclick={() => importCharacter(c)} disabled={charBusy !== null || characterSync.busy || build.busy > 0}>
             {charBusy === c.key ? m.builds_char_importing() : m.builds_char_import()}
           </button>
         {/snippet}
@@ -2190,8 +2185,7 @@
             <div class="rgo">
               <span class="dim small">{m.import_reimport_into({ name: build.info.name })}</span>
               <button
-                class="btn sm"
-                class:primary={open}
+                class={["btn sm", { primary: open }]}
                 title={m.import_update_open_title()}
                 onclick={() => reimportCharacter(c)}
                 disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || characterSync.busy || build.busy > 0}
@@ -2207,8 +2201,8 @@
         {/if}
         {#if open}{@render importNew()}{/if}
       {:else if panel === "file" && selEntry}
-        {@const b = selEntry}
-        {@const w = whoOf(b.class_name, b.ascend_class_name)}
+        {const b = $derived(selEntry)}
+        {const w = $derived(whoOf(b.class_name, b.ascend_class_name))}
         <div class="dhead">
           {@render art(w.cls, w.asc, 40)}
           <div class="dtitle">
@@ -2305,8 +2299,8 @@
           </div>
         {/if}
       {:else if panel === "planner" && selPlanner}
-        {@const gb = selPlanner}
-        {@const w = whoOf(null, gb.ascendancy)}
+        {const gb = $derived(selPlanner)}
+        {const w = $derived(whoOf(null, gb.ascendancy))}
         <div class="dhead">
           {@render art(w.cls, w.asc, 40)}
           <div class="dtitle">
@@ -2346,7 +2340,7 @@
           </div>
         {/if}
       {:else if panel === "open" && build.info}
-        {@const w = whoOf(build.info.className, build.info.ascendClassName)}
+        {const w = $derived(whoOf(build.info.className, build.info.ascendClassName))}
         <div class="dhead">
           {@render art(w.cls, w.asc, 40)}
           <div class="dtitle">
@@ -2452,7 +2446,7 @@
 
   {#if plannerOpen}
     <div class="overlay" role="presentation" onclick={() => !plannerBusy && (plannerOpen = false)} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
-      <div class="modal" class:rows={plannerSplit && plannerMode !== "current"} role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
+      <div class={["modal", { rows: plannerSplit && plannerMode !== "current" }]} role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
         <div class="mhead">
           <span class="label">{m.import_planner_dialog()}</span>
           <button class="btn sm ghost" onclick={() => (plannerOpen = false)} disabled={plannerBusy}>{m.common_close()}</button>
@@ -2467,7 +2461,7 @@
             {/each}
           {/if}
           {#if plannerSplit && plannerMode !== "current" && plannerSets}
-            {@const sets = plannerSets}
+            {const sets = $derived(plannerSets)}
             <div class="prows" role="group" aria-label={plannerMode === "each" ? m.import_planner_rows_files() : m.import_planner_rows_stages()}>
               <div class="prow phead">
                 <span>{plannerMode === "each" ? m.import_planner_col_file() : m.import_planner_col_stage()}</span>
@@ -2560,7 +2554,7 @@
               {#if moba.variants.length > 1}
                 <button class="btn sm" onclick={mobaOpenAll} disabled={mobaBusy || build.busy > 0}>{m.import_open_as_one()}</button>
               {/if}
-              <button class="btn sm" class:primary={!moba.pobCode} onclick={mobaSaveAll} disabled={mobaBusy}>{m.import_moba_save_all()}</button>
+              <button class={["btn sm", { primary: !moba.pobCode }]} onclick={mobaSaveAll} disabled={mobaBusy}>{m.import_moba_save_all()}</button>
             </div>
             <div class="mvariants">
               {#each moba.variants as v (v.id)}
@@ -2578,7 +2572,7 @@
   {/if}
 
   {#if combine}
-    {@const c = combine}
+    {const c = $derived(combine)}
     <div class="overlay" role="presentation" onclick={() => !combineBusy && (combine = null)} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
       <div class="modal" role="dialog" aria-label={m.import_open_as_one_title()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
         <div class="mhead">
@@ -2620,7 +2614,7 @@
                 <div class="mtitle">{l.name}</div>
                 <div class="dim small mtrunc" title={l.url}>{l.source}: <span class="mono">{l.url.replace(/^https?:\/\//, "")}</span></div>
               </div>
-              <button class="btn sm" class:primary={i === 0} onclick={() => guideImport(l)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
+              <button class={["btn sm", { primary: i === 0 }]} onclick={() => guideImport(l)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
             </div>
           {/each}
         </div>

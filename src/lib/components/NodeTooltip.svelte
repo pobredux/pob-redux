@@ -62,11 +62,11 @@
   const locKeywords = $derived(gameLocale.keywords(keywords));
 </script>
 
-{#snippet line(s: string)}{@const shown = gameLocale.statLine(s)}{@const linked = locKeywords?.lines[s]}{#if linked && locKeywords}<KeywordText text={gameLocale.keywordLine(linked, shown, locKeywords.keywords)} keywords={locKeywords.keywords} {onpeek} {onleave} {onpin} />{:else}{shown}{/if}{/snippet}
+{#snippet line(s: string)}{const shown = $derived(gameLocale.statLine(s))}{const linked = $derived(locKeywords?.lines[s])}{#if linked && locKeywords}<KeywordText text={gameLocale.keywordLine(linked, shown, locKeywords.keywords)} keywords={locKeywords.keywords} {onpeek} {onleave} {onpin} />{:else}{shown}{/if}{/snippet}
 
-<div class="tip" class:fixed class:interactive bind:this={el} use:wheelScroll={[node, diff]} data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })} style:left={`${left}px`} style:top={`${top}px`}>
+<div class={["tip", { fixed, interactive }]} bind:this={el} {@attach wheelScroll([node, diff])} data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })} style:left={`${left}px`} style:top={`${top}px`}>
   <div class="tip-head">
-    <span class="tip-name" class:key={node.kind === "keystone"} class:notable={node.kind === "notable"}>{gameLocale.passive(override?.name ?? node.name)}</span>
+    <span class={["tip-name", { key: node.kind === "keystone", notable: node.kind === "notable" }]}>{gameLocale.passive(override?.name ?? node.name)}</span>
     <span class="label">{node.asc ? gameLocale.className(node.asc) : node.kind}</span>
   </div>
   {#if socketed}
@@ -82,8 +82,8 @@
     </div>
   {/if}
   {#each override?.stats?.length ? override.stats : node.stats as s}
-    {@const nc = notCalc.size > 0 && s.split("\n").some((l) => notCalc.has(l))}
-    <div class="tip-stat" class:nc>{@render line(s)}{#if nc}<span class="ncnote">{` ${m.not_calculated()}`}</span>{/if}</div>
+    {const nc = $derived(notCalc.size > 0 && s.split("\n").some((l) => notCalc.has(l)))}
+    <div class={["tip-stat", { nc }]}>{@render line(s)}{#if nc}<span class="ncnote">{` ${m.not_calculated()}`}</span>{/if}</div>
   {/each}
   {#if compareEffect}
     <div class="tip-cmp">
@@ -128,7 +128,7 @@
         <div class="dim">{m.tree_no_changes()}</div>
       {:else}
         {#each diff.lines as l}
-          <div class:head={l.head}><PobText text={tooltipLine(l.text)} /></div>
+          <div class={{ head: l.head }}><PobText text={tooltipLine(l.text)} /></div>
         {/each}
       {/if}
     </div>
@@ -158,7 +158,7 @@
     pointer-events: none;
     font-size: var(--fs-sm);
   }
-  .tip:global(.overflowing)::after {
+  .tip:global([data-overflowing])::after {
     content: attr(data-scroll-hint);
     position: sticky;
     bottom: -10px;

@@ -805,7 +805,7 @@
 </script>
 
 <div class="modal">
-  <div class="panel dialog trdlg" class:tall={slotsOpen}>
+  <div class={["panel dialog trdlg", { tall: slotsOpen }]}>
     <div class="head">
       <span class="label">{m.trader_title()}</span>
       <span class="dim small">{ggg.account ? m.trader_signed_in({ name: ggg.account.name }) : m.trader_subtitle()}</span>
@@ -912,7 +912,7 @@
               {/each}
             </span>
           {/if}
-          <span class="hcaret" class:open={weightsOpen}><Icon name="caret-down" size={11} /></span>
+          <span class={["hcaret", { open: weightsOpen }]}><Icon name="caret-down" size={11} /></span>
         </button>
         {#if weightsOpen}
           <div class="wbody">
@@ -928,9 +928,9 @@
             </div>
             <div class="wgrid">
               {#each weights as w, i}
-                {@const was = before?.[w.stat] ?? null}
-                {@const now = values[w.stat] ?? null}
-                {@const gain = was !== null && now !== null && was !== now ? (lowerIsBetter(w.stat) ? was - now : now - was) : null}
+                {const was = $derived(before?.[w.stat] ?? null)}
+                {const now = $derived(values[w.stat] ?? null)}
+                {const gain = $derived(was !== null && now !== null && was !== now ? (lowerIsBetter(w.stat) ? was - now : now - was) : null)}
                 <div class="wcell">
                   <select
                     class="select sm grow"
@@ -1053,12 +1053,12 @@
       </div>
     </div>
 
-    <div class="side" class:open={slotsOpen}>
+    <div class={["side", { open: slotsOpen }]}>
       <button class="shead" onclick={toggleSlots} aria-expanded={slotsOpen} title={slotsOpen ? m.trader_slots_hide_title() : m.trader_slots_show_title()}>
         <span class="htitle">{m.trader_slots()}</span>
         <span class="dim num">{rows.length}</span>
         {#if ready}<span class="dim small">{m.trader_with_search({ count: ready })}</span>{/if}
-        <span class="hcaret" class:open={slotsOpen}><Icon name="caret-down" size={11} /></span>
+        <span class={["hcaret", { open: slotsOpen }]}><Icon name="caret-down" size={11} /></span>
       </button>
       <div class="scroll scroll-hint" hidden={!slotsOpen} {@attach scrollHint}>
         {#each rows as r, index (r.key)}
@@ -1066,8 +1066,7 @@
             <div class="other dim small">{m.trader_other_trades()}</div>
           {/if}
           <div
-            class="trow"
-            class:focus={r.slot !== null && r.slot === focusSlot}
+            class={["trow", { focus: r.slot !== null && r.slot === focusSlot }]}
             role="group"
             aria-label={r.label}
             onmouseenter={(e) => socketOf(r) != null && (viewer = { key: r.key, anchor: e.currentTarget.getBoundingClientRect() })}
@@ -1130,7 +1129,7 @@
                 {m.trader_all_mods()}
               </label>
             {:else if !r.special}
-              <button class="btn sm" class:on={r.filtersOpen || r.required.length + r.blocked.length > 0} aria-pressed={r.filtersOpen} onclick={() => toggleFilters(r)} title={m.trader_stats_title()}>
+              <button class={["btn sm", { on: r.filtersOpen || r.required.length + r.blocked.length > 0 }]} aria-pressed={r.filtersOpen} onclick={() => toggleFilters(r)} title={m.trader_stats_title()}>
                 {m.trader_stats()}{#if r.required.length + r.blocked.length}<span class="num">{r.required.length + r.blocked.length}</span>{/if}
               </button>
             {/if}
@@ -1146,8 +1145,8 @@
           {#if r.filtersOpen}
             <div class="filters" style:padding-left={`${RESULT_INDENT}px`}>
               {#each FILTER_KINDS as kind (kind)}
-                {@const list = r[kind]}
-                {@const title = kind === "required" ? m.trader_required() : m.trader_blocked()}
+                {const list = $derived(r[kind])}
+                {const title = $derived(kind === "required" ? m.trader_required() : m.trader_blocked())}
                 <div class="fcol">
                   <span class="dim small">{title}</span>
                   {#each list as filter, i (i)}
@@ -1189,9 +1188,9 @@
           {:else if r.results?.length && !r.collapsed}
             <div class="lists" style:padding-left={`${RESULT_INDENT}px`}>
               {#each shown(r) as { result, i } (result.index)}
-                {@const open = r.open === result.index}
+                {const open = $derived(r.open === result.index)}
                 <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <div class="lrow" class:picked={i === r.picked} onmouseenter={(e) => showTip(e, r, result)} onmouseleave={hideTip}>
+                <div class={["lrow", { picked: i === r.picked }]} onmouseenter={(e) => showTip(e, r, result)} onmouseleave={hideTip}>
                   <button class="lpick" onclick={() => patch(r.key, { picked: i })} title={m.trader_pick_title()}>
                     <span class="lname" style:color={rarityColor[result.rarity ?? ""] ?? "var(--fg-1)"}>{gameLocale.itemName(result.name, result.rarity)}</span>
                     <span class="lprice num">{formatNumber(result.amount)} {gameLocale.base(result.currency)}</span>
@@ -1211,7 +1210,7 @@
                   </span>
                 </div>
                 {#if open}
-                  {@const sum = weightTotal(result)}
+                  {const sum = $derived(weightTotal(result))}
                   <div class="why small">
                     <span class="dim">{m.trader_why_stat()}</span>
                     <span class="dim">{m.trader_why_change()}</span>

@@ -27,12 +27,12 @@
 </script>
 
 {#if actions}
-  <div class="cardhead-row" class:collapsed={!open}>
+  <div class={["cardhead-row", { collapsed: !open }]}>
     <button class="cardhead" aria-expanded={open} {title} {onclick} {onpointerdown} {onkeydown}>
       {#if sortable}<span class="grip" title={m.common_reorder()}><Icon name="dots-six-vertical" size={9} /></span>{/if}
       <span class="cardname">{@render name()}</span>
       {#if extra}<span class="cardsum">{@render extra()}</span>{/if}
-      <span class="caret" class:open><Icon name="caret-down" size={11} /></span>
+      <span class={["caret", { open }]}><Icon name="caret-down" size={11} /></span>
     </button>
     <div class="cardacts">{@render actions()}</div>
   </div>
@@ -41,7 +41,7 @@
     {#if sortable}<span class="grip" title={m.common_reorder()}><Icon name="dots-six-vertical" size={9} /></span>{/if}
     <span class="cardname">{@render name()}</span>
     {#if extra}<span class="cardsum">{@render extra()}</span>{/if}
-    <span class="caret" class:open><Icon name="caret-down" size={11} /></span>
+    <span class={["caret", { open }]}><Icon name="caret-down" size={11} /></span>
   </button>
 {/if}
 

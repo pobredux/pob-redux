@@ -42,7 +42,7 @@
   {/if}
   {#if engineIssue}
     <div class="seg">
-      <span class="dot" style:background={stateColor} class:pulse={status?.state === "booting"}></span>
+      <span class={["dot", { pulse: status?.state === "booting" }]} style:background={stateColor}></span>
       <span>{m.status_engine({ state: engineStateLabel(status?.state) })}</span>
     </div>
   {/if}
@@ -51,11 +51,10 @@
     <div class="seg ok"><span>{build.notice}</span></div>
   {/if}
   {#if handsfree.listening}
-    <span class="seg dim wake" class:hot={handsfree.state === "capturing"} title={handsfree.state === "capturing" ? m.status_wake_capturing() : m.status_wake_title()}><Icon name="ear" size={13} /></span>
+    <span class={["seg dim wake", { hot: handsfree.state === "capturing" }]} title={handsfree.state === "capturing" ? m.status_wake_capturing() : m.status_wake_title()}><Icon name="ear" size={13} /></span>
   {/if}
   <button
-    class="seg iconbtn"
-    class:on={chat.open && !appOptions.open}
+    class={["seg iconbtn", { on: chat.open && !appOptions.open }]}
     onclick={() => {
       if (appOptions.open && chat.open) appOptions.open = false;
       else chat.toggle();

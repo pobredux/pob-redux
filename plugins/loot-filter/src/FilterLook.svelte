@@ -58,21 +58,20 @@
 </script>
 
 {#snippet reset(on: boolean, clear: () => void)}
-  <button class="reset" class:on type="button" title={m.loot_filter_reset()} aria-label={m.loot_filter_reset()} tabindex={on ? 0 : -1} onclick={clear}>
+  <button class={["reset", { on }]} type="button" title={m.loot_filter_reset()} aria-label={m.loot_filter_reset()} tabindex={on ? 0 : -1} onclick={clear}>
     <Icon name="arrow-counter-clockwise" size={12} />
   </button>
 {/snippet}
 
 {#snippet off(active: boolean, set: () => void)}
-  <button class="btn sm off" class:on={active} type="button" aria-pressed={active} onclick={set}>{m.loot_filter_off()}</button>
+  <button class={["btn sm off", { on: active }]} type="button" aria-pressed={active} onclick={set}>{m.loot_filter_off()}</button>
 {/snippet}
 
 {#snippet dots(current: string | null, pick: (colour: string) => void)}
   <div class="dots" role="group">
     {#each colours as colour}
       <button
-        class="dot"
-        class:on={current === colour}
+        class={["dot", { on: current === colour }]}
         type="button"
         style:--dot={gameColour(colour)}
         title={colourLabel(colour)}
@@ -88,7 +87,7 @@
   <fieldset {disabled}>
     <legend>{m.loot_filter_colours()}</legend>
     {#each colourFields as [field, label]}
-      {@const colour = colourOf(field)}
+      {const colour = $derived(colourOf(field))}
       <div class="colour">
         <label class="swatch" style:--swatch={rgba(colour)} title={label}>
           <input type="color" value={hex(colour)} aria-label={label} oninput={(event) => setColour(field, event.currentTarget.value)} />
@@ -147,8 +146,7 @@
       <div class="segments" role="group" aria-label={m.loot_filter_size()}>
         {#each iconSizes as [value, label]}
           <button
-            class="btn sm"
-            class:on={icon?.size === value}
+            class={["btn sm", { on: icon?.size === value }]}
             type="button"
             aria-pressed={icon?.size === value}
             onclick={() => onchange({ icon: { ...lastIcon, size: value } })}
@@ -161,8 +159,7 @@
     <div class="shapes" role="group" aria-label={m.loot_filter_shape()}>
       {#each shapes as shape}
         <button
-          class="shape"
-          class:on={icon?.shape === shape}
+          class={["shape", { on: icon?.shape === shape }]}
           type="button"
           title={shapeLabel(shape)}
           aria-label={shapeLabel(shape)}

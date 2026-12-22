@@ -4,7 +4,7 @@
   let { keys, hint = false }: { keys: string; hint?: boolean } = $props();
 </script>
 
-<span class="kbd" class:hint aria-hidden="true">
+<span class={["kbd", { hint }]} aria-hidden="true">
   {#each keycaps(keys) as k}<kbd>{k}</kbd>{/each}
 </span>
 

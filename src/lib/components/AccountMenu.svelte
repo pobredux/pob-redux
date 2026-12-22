@@ -29,8 +29,7 @@
 {#if ggg.account}
   <div class="account" bind:this={root}>
     <button
-      class="btn"
-      class:on={open}
+      class={["btn", { on: open }]}
       aria-haspopup="dialog"
       aria-expanded={open}
       title={`${m.ggg_account_title()}\n${ggg.account.name}${expiring ? `\n${m.ggg_reauth_soon()}` : ""}`}
@@ -46,7 +45,7 @@
           <span class="mono" aria-hidden="true"><Icon name="user" size={18} /></span>
           <span class="aname">{handle.base}{#if handle.tag}<span class="tag num">{handle.tag}</span>{/if}</span>
           <span class="service">{m.ggg_account_title()}</span>
-          <span class="renew" class:warn={expiring}>
+          <span class={["renew", { warn: expiring }]}>
             <Icon name="clock" size={12} />
             {expiring ? m.ggg_reauth_soon() : m.ggg_reauth_days({ count: ggg.daysLeft })}
           </span>

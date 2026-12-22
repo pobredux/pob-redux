@@ -155,7 +155,7 @@
           <span class="label">{m.items_influence()}</span>
           <span class="chips">
             {#each shape.influences as inf (inf.key)}
-              <button class="chip" class:on={inf.on} title={m.items_influence_title()} onclick={() => toggleInfluence(inf.key)}>{gameLocale.clientLabel(inf.name)}</button>
+              <button class={["chip", { on: inf.on }]} title={m.items_influence_title()} onclick={() => toggleInfluence(inf.key)}>{gameLocale.clientLabel(inf.name)}</button>
             {/each}
           </span>
         </div>
@@ -167,8 +167,7 @@
             {#each shape.sockets as sock, i (i)}
               {#if i > 0}
                 <button
-                  class="link"
-                  class:on={shape.sockets[i - 1].group === sock.group}
+                  class={["link", { on: shape.sockets[i - 1].group === sock.group }]}
                   title={shape.sockets[i - 1].group === sock.group ? m.items_linked_title() : m.items_not_linked_title()}
                   onclick={() => toggleLink(i)}>—</button
                 >
@@ -247,7 +246,7 @@
         </div>
         <div class="anointlist scroll-hint" {@attach scrollHint}>
           {#each anointList as n (n.id)}
-            <button class="arow" class:alloc={n.allocated} title={n.stats.map((s) => gameLocale.statLine(s)).join("\n")} onclick={() => applyAnoint(n.id)}>
+            <button class={["arow", { alloc: n.allocated }]} title={n.stats.map((s) => gameLocale.statLine(s)).join("\n")} onclick={() => applyAnoint(n.id)}>
               <span class="aname">{gameLocale.passive(n.name)}</span>
               <span class="dim small">{n.recipe.map((r) => gameLocale.base(r)).join(" + ")}</span>
             </button>

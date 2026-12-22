@@ -81,7 +81,7 @@
 </script>
 
 {#if info}
-  <div class="page scroll-hint" {@attach scrollHint} {@attach keepScroll("overview")} class:sorting={dragging !== null} class:resettable={overviewLayout.changed} bind:this={pageEl}>
+  <div class={["page scroll-hint", { sorting: dragging !== null, resettable: overviewLayout.changed }]} {@attach scrollHint} {@attach keepScroll("overview")} bind:this={pageEl}>
     <div class="col" bind:this={colEls.left}>
       <section class="panel"><OvHero /></section>
 
@@ -95,18 +95,17 @@
 
   {#snippet panels(column: Column)}
     {#each overviewLayout.columns[column].filter((p) => !hidden.includes(p)) as id (id)}
-      {@const open = overviewLayout.isOpen(id)}
-      {@const kind = overlayKind(id)}
-      <section class="panel" class:dragging={dragging === id} data-sort={id} animate:flip={{ duration: dragging === id ? 0 : 200 }}>
+      {const open = $derived(overviewLayout.isOpen(id))}
+      {const kind = $derived(overlayKind(id))}
+      <section class={["panel", { dragging: dragging === id }]} data-sort={id} animate:flip={{ duration: dragging === id ? 0 : 200 }}>
         {#snippet overlayActions()}
           {#if kind}
-            {@const ov = overlays.configs[kind]}
-            {@const hk = overlays.hotkey}
+            {const ov = $derived(overlays.configs[kind])}
+            {const hk = $derived(overlays.hotkey)}
             {#if ov.open}
               <button
                 type="button"
-                class="ovact"
-                class:locked={ov.clickThrough}
+                class={["ovact", { locked: ov.clickThrough }]}
                 title={ov.clickThrough
                   ? hk
                     ? m.ov_overlay_unlock_key({ hotkey: hk })
@@ -148,7 +147,7 @@
         {/snippet}
         <CardHead {open} sortable onclick={() => overviewLayout.toggle(id)} onpointerdown={(e) => startDrag(e, id)} onkeydown={(e) => nudge(e, id)} actions={kind ? overlayActions : undefined}>
           {#snippet name()}{heads[id].title}{/snippet}
-          {#snippet extra()}<span class="sum" class:num={heads[id].num}>{heads[id].sum}</span>{/snippet}
+          {#snippet extra()}<span class={["sum", { num: heads[id].num }]}>{heads[id].sum}</span>{/snippet}
         </CardHead>
         {#if open}
           <div class="pb">

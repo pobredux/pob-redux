@@ -42,13 +42,11 @@
     <div class="hit-heroes">
       {#each sec.subSections as sub (sub.index)}
         {#each sub.rows.filter((row) => isHitDamageHero(sec, row) && match.rowShown(sec, sub, row)) as row (row.index)}
-          {@const cell = row.cells[0]}
+          {const cell = $derived(row.cells[0])}
           {#if cell}
-            {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index, actor)}
+            {const pinned = $derived(ui.pinned(sec, sub.index, row.index, cell.index, actor))}
             <button
-              class="stat-hero"
-              class:link={cell.hasBreakdown}
-              class:pinned
+              class={["stat-hero", { link: cell.hasBreakdown, pinned }]}
               aria-pressed={pinned}
               disabled={!cell.hasBreakdown}
               onmouseenter={(e) => cell.hasBreakdown && ui.show(e.currentTarget, sec, sub.index, row.index, cell.index, stripPobText(calcLabel(row.label ?? "")), false, actor)}
@@ -67,11 +65,9 @@
   {#if damageHeroes.length > 0}
     <div class="damage-heroes">
       {#each damageHeroes as hero (hero.key)}
-        {@const pinned = ui.pinned(sec, hero.sub, hero.row, hero.col, actor)}
+        {const pinned = $derived(ui.pinned(sec, hero.sub, hero.row, hero.col, actor))}
         <button
-          class="stat-hero"
-          class:link={hero.hasBreakdown}
-          class:pinned
+          class={["stat-hero", { link: hero.hasBreakdown, pinned }]}
           aria-pressed={pinned}
           disabled={!hero.hasBreakdown}
           onmouseenter={(e) => hero.hasBreakdown && ui.show(e.currentTarget, sec, hero.sub, hero.row, hero.col, stripPobText(hero.label), false, actor)}
@@ -86,11 +82,11 @@
     </div>
   {/if}
   {#each bodySubSections as sub, si (sub.index)}
-    {@const cols = Math.max(1, ...sub.rows.map((r) => r.cells.length))}
-    {@const chargeArt = chargeArtName(sec, sub.label)}
-    <div class="subsection" class:charge-subsection={chargeArt != null}>
+    {const cols = $derived(Math.max(1, ...sub.rows.map((r) => r.cells.length)))}
+    {const chargeArt = $derived(chargeArtName(sec, sub.label))}
+    <div class={["subsection", { "charge-subsection": chargeArt != null }]}>
       {#if sub.index !== head.index}
-        <div class="subhead" class:first={si === 0} class:match={match.hit(sub.label)}>
+        <div class={["subhead", { first: si === 0, match: match.hit(sub.label) }]}>
           <span class="sublabel"><PobText text={calcSubsectionLabel(sec, sub.label)} /></span>
           {#if sub.extra && !(sec.id === "DamageTaken" && sub.label === 'Effective "Health" Pool')}
             <span class="extra num"><PobText text={calcWords(sub.extra)} /></span>
@@ -98,18 +94,15 @@
         </div>
       {/if}
       <div class="tablewrap side-hint">
-        <div class="rows" class:wide={cols > 1} class:hscroll={cols > 1} style:--cols={cols} style:--colw={`${Math.round((sub.colWidth ?? 95) * 0.72)}px`} {@attach cols > 1 && sideHint}>
+        <div class={["rows", { wide: cols > 1, hscroll: cols > 1 }]} style:--cols={cols} style:--colw={`${Math.round((sub.colWidth ?? 95) * 0.72)}px`} {@attach cols > 1 && sideHint}>
           {#each sub.rows.filter((row) => !isHitDamageHero(sec, row) && !isAttributeRequirementRow(sec, row) && (!row.label || match.rowShown(sec, sub, row))) as row, ri (row.index)}
-            <div class="crow" class:small={row.textSize != null && row.textSize < 16} class:head={ri === 0 && !row.label && row.cells.length > 1} class:match={match.hit(row.label)}>
+            <div class={["crow", { small: row.textSize != null && row.textSize < 16, head: ri === 0 && !row.label && row.cells.length > 1, match: match.hit(row.label) }]}>
               <span class="rlabel">{#if row.label}<PobText text={calcRowLabel(sec, row.label)} />{/if}</span>
               {#each row.cells as cell, i (cell.index)}
-                {@const span = cols > 1 && i === row.cells.length - 1 && row.cells.length < cols}
-                {@const pinned = ui.pinned(sec, sub.index, row.index, cell.index, actor)}
+                {const span = $derived(cols > 1 && i === row.cells.length - 1 && row.cells.length < cols)}
+                {const pinned = $derived(ui.pinned(sec, sub.index, row.index, cell.index, actor))}
                 <button
-                  class="cell num"
-                  class:link={cell.hasBreakdown}
-                  class:pinned
-                  class:span
+                  class={["cell num", { link: cell.hasBreakdown, pinned, span }]}
                   aria-pressed={pinned}
                   disabled={!cell.hasBreakdown}
                   title={isSkillHitDamageRow(sec, row) && !cell.hasBreakdown ? stripPobText(calcWords(cell.text)) : undefined}

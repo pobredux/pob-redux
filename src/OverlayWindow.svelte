@@ -147,8 +147,7 @@
 </script>
 
 <div
-  class="shell"
-  class:locked={cfg.clickThrough}
+  class={["shell", { locked: cfg.clickThrough }]}
   style:opacity={!nativeOpacity ? cfg.opacity : undefined}
 >
   <header class="bar" data-tauri-drag-region>
@@ -165,8 +164,7 @@
       <div class="ctrls">
         <button
           type="button"
-          class="cbtn"
-          class:on={cfg.alwaysOnTop}
+          class={["cbtn", { on: cfg.alwaysOnTop }]}
           aria-pressed={cfg.alwaysOnTop}
           title={m.ov_overlay_pin()}
           onclick={() => overlays.setAlwaysOnTop(kind, !cfg.alwaysOnTop)}
@@ -275,7 +273,7 @@
     />
   {/if}
   {#if menu}
-    {@const slot = menu.slot}
+    {const slot = $derived(menu.slot)}
     <ContextMenu
       x={menu.x}
       y={menu.y}

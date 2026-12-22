@@ -102,10 +102,9 @@
 
 {#if header}
   <div
-    class="game"
-    class:compact
+    class={["game", { compact }]}
     bind:this={el}
-    use:wheelScroll={lines}
+    {@attach wheelScroll(lines)}
     data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })}
     style:left={`${left}px`}
     style:top={`${top}px`}
@@ -116,10 +115,9 @@
   </div>
 {:else}
   <div
-    class="ptt"
-    class:compact
+    class={["ptt", { compact }]}
     bind:this={el}
-    use:wheelScroll={lines}
+    {@attach wheelScroll(lines)}
     data-scroll-hint={m.tooltip_scroll_hint({ key: keycaps("Mod")[0] })}
     style:left={`${left}px`}
     style:top={`${top}px`}
@@ -130,7 +128,7 @@
       {#if l.sep}
         <div class="sep"></div>
       {:else}
-        <div class="line" class:center={l.center} style={style(l)}><PobText text={tooltipLine(l.text)} /></div>
+        <div class={["line", { center: l.center }]} style={style(l)}><PobText text={tooltipLine(l.text)} /></div>
       {/if}
     {/each}
   </div>
@@ -151,8 +149,8 @@
   .game {
     width: max-content;
   }
-  .ptt:global(.overflowing)::after,
-  .game:global(.overflowing)::after {
+  .ptt:global([data-overflowing])::after,
+  .game:global([data-overflowing])::after {
     content: attr(data-scroll-hint);
     position: sticky;
     bottom: 0;
@@ -164,16 +162,16 @@
     font-size: 11px;
     text-align: center;
   }
-  .ptt.compact:global(.overflowing)::after,
-  .game.compact:global(.overflowing)::after {
+  .ptt.compact:global([data-overflowing])::after,
+  .game.compact:global([data-overflowing])::after {
     padding: 3px 8px;
     font-size: 10px;
   }
-  .ptt:global(.overflowing)::after {
+  .ptt:global([data-overflowing])::after {
     bottom: -10px;
     margin: 6px -14px -10px;
   }
-  .ptt.compact:global(.overflowing)::after {
+  .ptt.compact:global([data-overflowing])::after {
     bottom: -7px;
     margin: 4px -10px -7px;
   }

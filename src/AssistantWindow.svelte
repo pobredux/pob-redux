@@ -59,7 +59,7 @@
 </script>
 
 <div class="win">
-  <header class="bar" class:lights={windowFrame.lights} data-tauri-drag-region>
+  <header class={["bar", { lights: windowFrame.lights }]} data-tauri-drag-region>
     <LogoMark class="mark" />
     <span class="name" data-tauri-drag-region>{m.assistant_window_title()}</span>
     {#if build.info}<span class="build" data-tauri-drag-region>{build.info.name}</span>{/if}

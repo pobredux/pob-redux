@@ -10,13 +10,13 @@
 <div class="items">
   <!-- PoB's PoE2 options repeat a var, so the var cannot be the key. -->
   {#each items as o, i (o)}
-    {@const v = data.config[o.var]}
-    {@const ph = data.placeholder[o.var]}
-    {@const list = data.lists[o.var] ?? o.list}
+    {const v = $derived(data.config[o.var])}
+    {const ph = $derived(data.placeholder[o.var])}
+    {const list = $derived(data.lists[o.var] ?? o.list)}
     {#if o.group && o.group !== items[i - 1]?.group}
       <div class="ogroup"><PobText text={configLabel(o.group.replace(/:\s*$/, ""))} /></div>
     {/if}
-    <label class="opt" class:set={isChanged(o, v)} title={o.tooltip ? configLabel(o.tooltip) : undefined}>
+    <label class={["opt", { set: isChanged(o, v) }]} title={o.tooltip ? configLabel(o.tooltip) : undefined}>
       <span class="olabel"><PobText text={configLabel(o.label ?? o.var)} /></span>
       {#if o.type === "check"}
         <input type="checkbox" checked={v === true} onchange={(e) => data.set(o, (e.target as HTMLInputElement).checked ? true : null)} />

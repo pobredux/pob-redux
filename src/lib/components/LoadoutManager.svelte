@@ -166,7 +166,7 @@
       }}
     />
   {:else}
-    <span class="name" class:bad={clash} title={clash ? m.loadouts_name_taken() : value}>{value}</span>
+    <span class={["name", { bad: clash }]} title={clash ? m.loadouts_name_taken() : value}>{value}</span>
     {#if active && !gone}<span class="inuse">{m.loadouts_in_use()}</span>{/if}
   {/if}
 {/snippet}
@@ -186,11 +186,11 @@
     <span></span>
   </div>
   {#each d.trees as t (t.key)}
-    {@const source = t.from === null ? undefined : d.trees.find((x) => x.key === t.from)}
-    <div class="grid row" class:gone={t.gone} class:fresh={t.index === null}>
+    {const source = $derived(t.from === null ? undefined : d.trees.find((x) => x.key === t.from))}
+    <div class={["grid row", { gone: t.gone, fresh: t.index === null }]}>
       <label class="check"><input type="checkbox" aria-label={t.name} checked={selected.includes(t.key)} disabled={t.gone} onchange={() => toggle(t.key)} /></label>
       <div class="cell lead">
-        <span class="dot" class:on={t.active}></span>
+        <span class={["dot", { on: t.active }]}></span>
         {@render nameCell(t.key, t.name, m.sidebar_loadout_rename(), t.active, t.gone, !t.gone && clashes.has(t.name))}
       </div>
       <div class="cell stack">
@@ -203,17 +203,15 @@
         {/if}
       </div>
       {#each dr.SET_KINDS as kind (kind)}
-        {@const set = dr.setByKey(d, kind, t.uses[kind])}
-        {@const note = t.gone ? "" : cellNote(d, t, kind)}
+        {const set = $derived(dr.setByKey(d, kind, t.uses[kind]))}
+        {const note = $derived(t.gone ? "" : cellNote(d, t, kind))}
         <div class="cell stack">
           {#if t.gone}
             <span>{set?.name ?? MISSING[kind]()}</span>
           {:else}
-            {@const sets = dr.liveSets(d, kind)}
+            {const sets = $derived(dr.liveSets(d, kind))}
             <select
-              class="select cellsel"
-              class:missing={!set}
-              class:changed={t.index !== null && t.uses[kind] !== t.had[kind]}
+              class={["select cellsel", { missing: !set, changed: t.index !== null && t.uses[kind] !== t.had[kind] }]}
               aria-label={m.loadouts_pick_for({ name: t.name, kind: KIND_LABEL[kind]() })}
               value={set ? `use:${set.key}` : ""}
               onchange={(e) => dr.chooseSet(d, t, kind, e.currentTarget.value)}
@@ -247,7 +245,7 @@
 {/snippet}
 
 {#snippet setRows(d: Draft, kind: LoadoutKind)}
-  {@const goneWith = dr.goneSets(d, kind)}
+  {const goneWith = $derived(dr.goneSets(d, kind))}
   <div class="grid sets head">
     <span></span>
     <span>{m.items_name()}</span>
@@ -256,15 +254,15 @@
     <span></span>
   </div>
   {#each dr.shownSets(d, kind) as s (s.key)}
-    {@const gone = goneWith.has(s.key)}
-    {@const users = dr.usersOf(d, kind, s)}
-    {@const free = dr.liveTrees(d).filter((t) => t.uses[kind] !== s.key)}
-    {@const blockedBy = users.length ? m.loadouts_set_used() : dr.canDrop(d, kind, s) ? undefined : m.loadouts_set_last()}
-    <div class="grid sets row" class:gone class:fresh={s.id === null}>
+    {const gone = $derived(goneWith.has(s.key))}
+    {const users = $derived(dr.usersOf(d, kind, s))}
+    {const free = $derived(dr.liveTrees(d).filter((t) => t.uses[kind] !== s.key))}
+    {const blockedBy = $derived(users.length ? m.loadouts_set_used() : dr.canDrop(d, kind, s) ? undefined : m.loadouts_set_last())}
+    <div class={["grid sets row", { gone, fresh: s.id === null }]}>
       <label class="check"><input type="checkbox" aria-label={s.name} checked={selected.includes(s.key)} disabled={gone || !!blockedBy} onchange={() => toggle(s.key)} /></label>
       <div class="cell stack">
         <div class="lead">
-          <span class="dot" class:on={s.active}></span>
+          <span class={["dot", { on: s.active }]}></span>
           {@render nameCell(s.key, s.name, m.set_rename(), s.active, gone, false)}
         </div>
         {#if s.id === null}<span class="note under">{madeFrom(d, kind, s)}</span>
@@ -329,9 +327,9 @@
     >
       <header class="mhead">
         <div class="seg" role="group" aria-label={m.loadouts_title()}>
-          <button class:on={tab === "trees"} aria-pressed={tab === "trees"} onclick={() => show("trees")}>{m.loadouts_title()}</button>
+          <button class={{ on: tab === "trees" }} aria-pressed={tab === "trees"} onclick={() => show("trees")}>{m.loadouts_title()}</button>
           {#each dr.SET_KINDS as kind (kind)}
-            <button class:on={tab === kind} aria-pressed={tab === kind} onclick={() => show(kind)}>
+            <button class={{ on: tab === kind }} aria-pressed={tab === kind} onclick={() => show(kind)}>
               {SETS_LABEL[kind]()}{#if draft}<span class="num">{dr.liveSets(draft, kind).length}</span>{/if}
             </button>
           {/each}
@@ -351,7 +349,7 @@
       </div>
 
       {#if error || plannerNote || blocked}
-        <p class="msg" class:err={!!error || blocked}>
+        <p class={["msg", { err: !!error || blocked }]}>
           {error || (treesLeft < 1 ? m.loadouts_keep_one() : blocked ? m.loadouts_name_taken() : m.loadouts_planner_note())}
         </p>
       {/if}

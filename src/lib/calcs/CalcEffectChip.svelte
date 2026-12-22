@@ -11,10 +11,7 @@
 </script>
 
 <div
-  class="effect"
-  class:debuff
-  class:charge
-  class:named={!art && !charge}
+  class={["effect", { debuff, charge, named: !art && !charge }]}
   role={charge ? undefined : "listitem"}
   title={count != null ? `${label} (${count})` : label}
 >

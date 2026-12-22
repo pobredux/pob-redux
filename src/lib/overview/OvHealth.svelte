@@ -25,9 +25,9 @@
 </script>
 
 {#snippet row(f: SanityFinding, ignored: boolean)}
-  {@const view = links && !ignored ? AREA_VIEW[f.area] : undefined}
-  <div class="finding" class:ignored>
-    <span class="dot" class:warn={f.severity === "medium"} class:bad={f.severity === "high"} class:low={f.severity === "low"} role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
+  {const view = $derived(links && !ignored ? AREA_VIEW[f.area] : undefined)}
+  <div class={["finding", { ignored }]}>
+    <span class={["dot", { warn: f.severity === "medium", bad: f.severity === "high", low: f.severity === "low" }]} role="img" aria-label={sevLabel[f.severity]} title={sevLabel[f.severity]}></span>
     <div class="ft"><div class="msg">{sentence(healthMessage(stripPobText(f.message)))}</div>{#if f.fix && !ignored}<div class="fix">{healthFix(f.fix)}</div>{/if}</div>
     <div class="acts">
       {#if view}<button class="golink" onclick={() => goTo(view)}>{m.ov_open_view({ view: VIEW_LABEL[view] })}</button>{/if}

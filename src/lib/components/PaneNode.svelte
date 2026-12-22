@@ -105,15 +105,12 @@
 {#if isStack(node)}
   <PaneStack {page} {node} {path} />
 {:else}
-  {@const split = node}
-  <div class="split" class:row={split.split === "row"} bind:this={splitEl} bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
+  {const split = $derived(node)}
+  <div class={["split", { row: split.split === "row" }]} bind:this={splitEl} bind:clientWidth={boxWidth} bind:clientHeight={boxHeight}>
     {#each split.children as child, i (i)}
       {#if i > 0}
         <div
-          class="divider"
-          class:edit={layout.editing}
-          class:on={resizing === i}
-          class:snap={resizing === i && snapped}
+          class={["divider", { edit: layout.editing, on: resizing === i, snap: resizing === i && snapped }]}
           title={m.layout_resize_hint({ key: shortcutLabel("Mod") })}
           role="slider"
           tabindex="0"

@@ -33,7 +33,7 @@
       src={src}
       alt=""
       decoding="sync"
-      class:loaded
+      class={{ loaded }}
       onload={() => {
         loadedUrls.add(src);
         failedFor = null;

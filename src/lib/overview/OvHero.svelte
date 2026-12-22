@@ -204,8 +204,8 @@
         <b style:color={nameColour}>{gameLocale.className(info.ascendClassName ?? info.className)}</b>{#if info.ascendClassName}<span class="dim">{gameLocale.className(info.className)}</span>{/if}
       </button>
       {#if data.summary?.mainSkill}
-        {@const main = data.summary.mainSkill}
-        {@const icon = data.artFor(info.mainSocketGroup, main)}
+        {const main = $derived(data.summary.mainSkill)}
+        {const icon = $derived(data.artFor(info.mainSocketGroup, main))}
         <button
           class="skilllink"
           onclick={() => {
@@ -228,11 +228,11 @@
           <span class="dim">{m.ov_ehp()}</span>
         </div>
         {#each OVERVIEW_COLUMNS as c (c)}
-          <div class="kv ledger" class:editing={!!draft} bind:this={zones[c]}>
+          <div class={["kv ledger", { editing: !!draft }]} bind:this={zones[c]}>
             {#if draft}
               {#each draft[c] as key (key)}
-                {@const r = row(key)}
-                <div class="erow" class:dragging={dragging === key} data-sort={key} animate:flip={{ duration: dragging === key ? 0 : 160 }}>
+                {const r = $derived(row(key))}
+                <div class={["erow", { dragging: dragging === key }]} data-sort={key} animate:flip={{ duration: dragging === key ? 0 : 160 }}>
                   <button class="grip" title={r.title} aria-label={m.ov_stats_move({ stat: r.label })} onpointerdown={(e) => startDrag(e, key)} onkeydown={(e) => nudge(e, c, key)}>
                     <Icon name="dots-six-vertical" size={12} />{r.label}
                   </button>
@@ -246,7 +246,7 @@
               </div>
             {:else}
               {#each shown[c] as key (key)}
-                {@const r = row(key)}
+                {const r = $derived(row(key))}
                 <OvKv stat={key} label={r.label} value={r.text} title={r.title} />
               {/each}
             {/if}

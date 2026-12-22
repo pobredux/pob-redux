@@ -386,7 +386,7 @@
   });
 </script>
 
-<header class="titlebar" class:lights={windowFrame.lights} class:flip={ui.sidebarSide === "right"} data-tauri-drag-region="deep">
+<header class={["titlebar", { lights: windowFrame.lights, flip: ui.sidebarSide === "right" }]} data-tauri-drag-region="deep">
   <div class="brand">
     <button
       class="logo"
@@ -399,9 +399,7 @@
       {#if nameShown}<span class="name">PoB <span class="redux">Redux</span></span>{/if}
     </button>
     <button
-      class="tab home"
-      class:active={onBuilds}
-      class:icon={homeIcon}
+      class={["tab home", { active: onBuilds, icon: homeIcon }]}
       aria-current={onBuilds ? "page" : undefined}
       aria-label={homeIcon ? m.view_builds() : undefined}
       title={homeIcon ? `${m.view_builds()} (${shortcutLabel("Mod+O")})` : shortcutLabel("Mod+O")}
@@ -412,7 +410,7 @@
     </button>
   </div>
 
-  <div class="tabs" class:compact class:tight role="tablist" bind:this={tabsEl} {@attach wheelX}>
+  <div class={["tabs", { compact, tight }]} role="tablist" bind:this={tabsEl} {@attach wheelX}>
     {#if pages}
       {#each pages as p (p.id)}
         {#if renaming === p.id}
@@ -428,11 +426,7 @@
         {:else}
           <button
             role="tab"
-            class="tab"
-            class:active={pageOpen(p.id)}
-            class:torn={p.torn}
-            class:pulling={pulling === p.id}
-            class:sliding={sliding === p.id}
+            class={["tab", { active: pageOpen(p.id), torn: p.torn, pulling: pulling === p.id, sliding: sliding === p.id }]}
             data-page={p.id}
             aria-selected={pageOpen(p.id)}
             disabled={!p.usable}
@@ -460,10 +454,7 @@
       {#each shownTabs as t (t.id)}
         <button
           role="tab"
-          class="tab"
-          class:active={build.view === t.id && !appOptions.open}
-          class:torn={tabWindows.isTorn(t.id)}
-          class:pulling={pulling === t.id}
+          class={["tab", { active: build.view === t.id && !appOptions.open, torn: tabWindows.isTorn(t.id), pulling: pulling === t.id }]}
           aria-selected={build.view === t.id && !appOptions.open}
           disabled={!viewUsable(t.id)}
           onclick={() => {
@@ -519,8 +510,7 @@
   <div class="findcell">
     {#if build.loaded}
       <button
-        class="find"
-        class:icon={findIcon}
+        class={["find", { icon: findIcon }]}
         bind:this={findEl}
         title={findIcon ? `${m.palette_title()} (${shortcutLabel("Mod+K")})` : m.palette_title()}
         aria-label={findIcon ? m.palette_button() : undefined}
@@ -537,8 +527,7 @@
 
   <div class="controls">
     <button
-      class="wc opts"
-      class:on={appOptions.open}
+      class={["wc opts", { on: appOptions.open }]}
       aria-label={m.titlebar_settings()}
       aria-pressed={appOptions.open}
       title={osKeys(m.titlebar_settings_title())}

@@ -8,7 +8,7 @@
   const ui = overviewUi();
 </script>
 
-{#if ui.pinned(stat)}<span class="pinmark" class:side title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={10} /></span>{/if}
+{#if ui.pinned(stat)}<span class={["pinmark", { side }]} title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={10} /></span>{/if}
 
 <style>
   .pinmark {

@@ -193,11 +193,10 @@
   }
 </script>
 
-<aside class="sidebar" class:pane class:card={!pane} class:peek class:onright={ui.sidebarSide === "right"} bind:this={asideEl}>
+<aside class={["sidebar", { pane, card: !pane, peek, onright: ui.sidebarSide === "right" }]} bind:this={asideEl}>
   {#if info}
     <section
-      class="head"
-      class:movable={!pane && !peek}
+      class={["head", { movable: !pane && !peek }]}
       {@attach !pane && !peek && dockDrag({ panel: () => asideEl, side: () => ui.sidebarSide, drop: (s) => ui.setSidebarSide(s) })}
     >
       <div class="namerow">
@@ -276,13 +275,13 @@
       <EnemyPicker />
     </div>
 
-    <div class="stats scroll-hint" {@attach scrollHint} class:busy={build.busy > 0} class:sorting={sorting !== null} bind:this={statsEl}>
+    <div class={["stats scroll-hint", { busy: build.busy > 0, sorting: sorting !== null }]} {@attach scrollHint} bind:this={statsEl}>
       {#if side}
         {#each infoSections as sec (sec.key)}
           <section class="scard"><SidebarCardBody kind="stats" {sec} {bd} /></section>
         {/each}
         {#each cards as card (card.key)}
-          <section class="scard" class:warncard={card.kind === "warnings"} class:dragging={sorting === card.key} data-sort={card.key} animate:flip={{ duration: sorting === card.key ? 0 : 200 }}>
+          <section class={["scard", { warncard: card.kind === "warnings", dragging: sorting === card.key }]} data-sort={card.key} animate:flip={{ duration: sorting === card.key ? 0 : 200 }}>
             {@render cardHead(card.label, card.open, card.toggle, cardSum(card), card.key, card.title)}
             {#if card.open}<SidebarCardBody kind={card.kind} sec={card.sec} {bd} />{/if}
           </section>
@@ -298,7 +297,7 @@
 
   {#snippet cardHead(label: string, open: boolean, toggle: string, sum: CardSum | null, sortKey: string | null, title: string | undefined)}
     {#snippet summary()}
-      {#if sum}<span class:num={sum.num}>{#each sum.parts as p, i}{#if i}<span class="sep">{sum.sep}</span>{/if}<PobText text={p.text} defaultColor={p.color ?? null} />{/each}</span>{/if}
+      {#if sum}<span class={{ num: sum.num }}>{#each sum.parts as p, i}{#if i}<span class="sep">{sum.sep}</span>{/if}<PobText text={p.text} defaultColor={p.color ?? null} />{/each}</span>{/if}
     {/snippet}
     <CardHead
       {open}

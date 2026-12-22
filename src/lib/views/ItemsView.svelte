@@ -934,13 +934,10 @@
 <svelte:window onkeydown={onKey} />
 
 {#snippet slotRow(s: SlotsResponse["slots"][number])}
-  {@const drag = itemDrag.current}
-  {@const fits = !!drag && canDrop(drag, s.slot)}
+  {const drag = $derived(itemDrag.current)}
+  {const fits = $derived(!!drag && canDrop(drag, s.slot))}
   <div
-    class="slot"
-    class:jewel={s.nodeId != null}
-    class:drop-ok={fits}
-    class:drop-over={fits && drag?.over === s.slot}
+    class={["slot", { jewel: s.nodeId != null, "drop-ok": fits, "drop-over": fits && drag?.over === s.slot }]}
     data-drop-slot={s.slot}
     role="note"
     onmouseenter={(e) => {
@@ -966,7 +963,7 @@
     {:else}
       <span class="sname">{slotLabel(s.label ?? s.slot)}</span>
     {/if}
-    <span class="pick" class:off={s.active === false && s.itemId !== 0}>
+    <span class={["pick", { off: s.active === false && s.itemId !== 0 }]}>
       <SearchSelect
         value={String(s.itemId)}
         options={slotOptions(s.slot)}
@@ -1006,18 +1003,18 @@
 
 {#snippet equipmentCard()}
   {#if squireOffered || mercOffered || wickermanSlots.length}
-    {@const characterOpen = !squireOpen && !wickermanOpen && !mercOpen}
+    {const characterOpen = $derived(!squireOpen && !wickermanOpen && !mercOpen)}
     <div class="tabrow">
       <span class="tabs2" role="tablist" aria-label={m.items_equipment()}>
-        <button class="t2" role="tab" aria-selected={characterOpen} class:on={characterOpen} onclick={() => (doll = "character")}>{m.squire_character()}</button>
+        <button class={["t2", { on: characterOpen }]} role="tab" aria-selected={characterOpen} onclick={() => (doll = "character")}>{m.squire_character()}</button>
         {#if squireOffered}
-          <button class="t2" role="tab" aria-selected={squireOpen} class:on={squireOpen} onclick={() => (doll = "squire")}>{m.squire_title()}</button>
+          <button class={["t2", { on: squireOpen }]} role="tab" aria-selected={squireOpen} onclick={() => (doll = "squire")}>{m.squire_title()}</button>
         {/if}
         {#if mercOffered}
-          <button class="t2" role="tab" aria-selected={mercOpen} class:on={mercOpen} onclick={() => (doll = "mercenary")}>{m.mercenary_title()}</button>
+          <button class={["t2", { on: mercOpen }]} role="tab" aria-selected={mercOpen} onclick={() => (doll = "mercenary")}>{m.mercenary_title()}</button>
         {/if}
         {#if wickermanSlots.length}
-          <button class="t2" role="tab" aria-selected={wickermanOpen} class:on={wickermanOpen} onclick={() => (doll = "wickerman")}>{m.wickerman_title()}</button>
+          <button class={["t2", { on: wickermanOpen }]} role="tab" aria-selected={wickermanOpen} onclick={() => (doll = "wickerman")}>{m.wickerman_title()}</button>
         {/if}
       </span>
     </div>
@@ -1107,8 +1104,7 @@
   <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("items:list")}>
     {#each items as it (it.id)}
       <div
-        class="item"
-        class:sel={shownItem === it.id}
+        class={["item", { sel: shownItem === it.id }]}
         role="note"
         onpointerdown={(e) => !(e.target as Element).closest(".iops") && dragItem(e, it.id, it.equippedSlot)}
         onmouseenter={(e) => showTip(e, `i${it.id}`, () => engine.itemTooltip({ itemId: it.id }))}
@@ -1184,12 +1180,12 @@
   {:else}
     <div class="dbbar">
       <span class="tabs2">
-        <button class="t2" class:on={!sharedTab && dbShown === "unique"} onclick={() => { dbTab = "unique"; sharedTab = false; dbType = ""; }}>{m.items_db_uniques()}</button>
-        <button class="t2" class:on={!sharedTab && dbShown === "rare"} onclick={() => { dbTab = "rare"; sharedTab = false; dbType = ""; }}>{m.items_db_rares()}</button>
+        <button class={["t2", { on: !sharedTab && dbShown === "unique" }]} onclick={() => { dbTab = "unique"; sharedTab = false; dbType = ""; }}>{m.items_db_uniques()}</button>
+        <button class={["t2", { on: !sharedTab && dbShown === "rare" }]} onclick={() => { dbTab = "rare"; sharedTab = false; dbType = ""; }}>{m.items_db_rares()}</button>
         {#if wickermanSlots.length}
-          <button class="t2" class:on={!sharedTab && dbShown === "viscera"} onclick={() => { dbTab = "viscera"; sharedTab = false; dbType = ""; }}>{m.items_db_viscera()}</button>
+          <button class={["t2", { on: !sharedTab && dbShown === "viscera" }]} onclick={() => { dbTab = "viscera"; sharedTab = false; dbType = ""; }}>{m.items_db_viscera()}</button>
         {/if}
-        <button class="t2" class:on={sharedTab} title={m.items_shared_title()} onclick={() => (sharedTab = true)}>{m.items_shared()}</button>
+        <button class={["t2", { on: sharedTab }]} title={m.items_shared_title()} onclick={() => (sharedTab = true)}>{m.items_shared()}</button>
       </span>
       <div class="dbfind">
         <span class="hinted">
@@ -1289,7 +1285,7 @@
   <div class="wset" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()}>
     {#each [1, 2, 3] as const as set (set)}
       {#if set < 3 || slotsResp?.weaponSetCount === 3}
-        <button class="btn sm" class:on={(slotsResp?.weaponSet ?? 1) === set} disabled={build.busy > 0} onclick={() => (slotsResp?.weaponSet ?? 1) !== set && swapWeaponSet(set)}
+        <button class={["btn sm", { on: (slotsResp?.weaponSet ?? 1) === set }]} disabled={build.busy > 0} onclick={() => (slotsResp?.weaponSet ?? 1) !== set && swapWeaponSet(set)}
           ><span class="set{set}">{"I".repeat(set)}</span></button
         >
       {/if}
@@ -1302,7 +1298,7 @@
   <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
   {#if statDiff !== null}
     <span class="vr"></span>
-    <button class="btn sm" class:on={statDiff} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
+    <button class={["btn sm", { on: statDiff }]} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
   {/if}
   {#if !placed && itemsLayout.changed}<button class="btn sm ghost reset" onclick={() => itemsLayout.reset()}>{m.ov_reset_layout()}</button>{/if}
 {/snippet}

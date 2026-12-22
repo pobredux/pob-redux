@@ -156,7 +156,7 @@
   <UpdateBanner />
   <div class="body">
     {#if flip}{@render chatSlot()}{:else}{@render sidebarSlot()}{/if}
-    <main class="view" class:framed={!cardsView} style:--rail-left={flip ? null : railInset} style:--rail-right={flip ? railInset : null}>
+    <main class={["view", { framed: !cardsView }]} style:--rail-left={flip ? null : railInset} style:--rail-right={flip ? railInset : null}>
       {#if railOverTree}<SidebarRail overlay />{/if}
       {#if appOptions.open}
         <SettingsView />

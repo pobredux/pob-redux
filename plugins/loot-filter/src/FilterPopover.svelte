@@ -40,7 +40,7 @@
 />
 
 <div class="popover" bind:this={root}>
-  <button class="btn trigger" class:open={opened} type="button" {title} aria-label={label} aria-expanded={opened} onclick={() => opened = !opened}>
+  <button class={["btn trigger", { open: opened }]} type="button" {title} aria-label={label} aria-expanded={opened} onclick={() => opened = !opened}>
     {#if trigger}{@render trigger()}{:else}{label}{/if}
   </button>
   {#if opened}

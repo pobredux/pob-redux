@@ -334,14 +334,13 @@
         {#each groups as g (g.name)}
           <div class="ghead" role="presentation">{g.name}</div>
           {#each g.entries as e (e.id)}
-            {@const i = flat.indexOf(e)}
+            {const i = $derived(flat.indexOf(e))}
             <button
               type="button"
               id={`palette-${i}`}
               role="option"
               aria-selected={i === active}
-              class="prow"
-              class:hot={i === active}
+              class={["prow", { hot: i === active }]}
               tabindex="-1"
               onpointermove={() => (active = i)}
               onclick={() => run(e)}

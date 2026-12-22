@@ -75,11 +75,11 @@
       <div class="twrap">
         <table>
           <thead>
-            <tr>{#each b.head as c, j (j)}<th class:num={isNumeric(c)}>{@render spans(c)}</th>{/each}</tr>
+            <tr>{#each b.head as c, j (j)}<th class={{ num: isNumeric(c) }}>{@render spans(c)}</th>{/each}</tr>
           </thead>
           <tbody>
             {#each b.rows as row, r (r)}
-              <tr>{#each row as c, j (j)}<td class:num={isNumeric(c)}>{@render spans(c)}</td>{/each}</tr>
+              <tr>{#each row as c, j (j)}<td class={{ num: isNumeric(c) }}>{@render spans(c)}</td>{/each}</tr>
             {/each}
           </tbody>
         </table>

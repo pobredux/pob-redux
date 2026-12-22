@@ -67,8 +67,8 @@
       <span class="label">{kind === "beast" ? m.minions_beast_library() : m.minions_spectre_library()}</span>
       {#if lib?.hasBeasts}
         <span class="seg">
-          <button class:on={kind === "spectre"} onclick={() => (kind = "spectre")}>{m.minions_spectres()}</button>
-          <button class:on={kind === "beast"} onclick={() => (kind = "beast")}>{m.minions_beasts()}</button>
+          <button class={{ on: kind === "spectre" }} onclick={() => (kind = "spectre")}>{m.minions_spectres()}</button>
+          <button class={{ on: kind === "beast" }} onclick={() => (kind = "beast")}>{m.minions_beasts()}</button>
         </span>
       {/if}
     </div>

@@ -574,7 +574,7 @@
 {/snippet}
 
 {#snippet cardHead(key: CardKey, label: string, summary: string)}
-  {@const open = cardOpen(key)}
+  {const open = $derived(cardOpen(key))}
   {#snippet name()}{label}{/snippet}
   {#snippet extra()}<span class="csum">{summary}</span>{/snippet}
   <CardHead {open} onclick={() => toggleCard(key)} {name} extra={!open && summary ? extra : undefined} />
@@ -607,7 +607,7 @@
       <span class="label">{m.community_tags()} <span class="dim">{m.community_tags_hint({ count: MAX_TAGS })}</span></span>
       <div class="chips">
         {#each community.meta?.tags ?? [] as t (t)}
-          <button class="chip" class:on={tags.includes(t)} aria-pressed={tags.includes(t)} disabled={busy || (!tags.includes(t) && tags.length >= MAX_TAGS)} onclick={() => toggleTag(t)}>{t}</button>
+          <button class={["chip", { on: tags.includes(t) }]} aria-pressed={tags.includes(t)} disabled={busy || (!tags.includes(t) && tags.length >= MAX_TAGS)} onclick={() => toggleTag(t)}>{t}</button>
         {/each}
       </div>
     </div>
@@ -663,8 +663,7 @@
             id="community-suggest-{i}"
             role="option"
             aria-selected={i === suggestActive}
-            class="sopt"
-            class:hot={i === suggestActive}
+            class={["sopt", { hot: i === suggestActive }]}
             tabindex="-1"
             onpointerdown={(e) => e.preventDefault()}
             onpointermove={() => (suggestActive = i)}
@@ -687,12 +686,11 @@
   <div class="rsec"><GameSwitch /></div>
   <section class="rsec" aria-label={m.builds_community()}>
     <div class="rhead"><span class="label">{m.builds_community()}</span></div>
-    <button class="nav" class:on={community.view === "browse"} aria-current={community.view === "browse" ? "true" : undefined} onclick={() => pickView("browse")}>
+    <button class={["nav", { on: community.view === "browse" }]} aria-current={community.view === "browse" ? "true" : undefined} onclick={() => pickView("browse")}>
       <span class="nlabel">{m.community_browse()}</span>
     </button>
     <button
-      class="nav"
-      class:on={community.view === "mine"}
+      class={["nav", { on: community.view === "mine" }]}
       aria-current={community.view === "mine" ? "true" : undefined}
       title={ggg.account ? undefined : m.community_sign_in_needed()}
       onclick={() => pickView("mine")}
@@ -729,7 +727,7 @@
     <div class="rhead"><span class="label">{m.community_tags()}</span></div>
     <div class="chips">
       {#each community.meta?.tags ?? [] as t (t)}
-        <button class="chip" class:on={community.tag === t} aria-pressed={community.tag === t} onclick={() => pickTag(t)}>{t}</button>
+        <button class={["chip", { on: community.tag === t }]} aria-pressed={community.tag === t} onclick={() => pickTag(t)}>{t}</button>
       {/each}
       {#if !community.meta && !community.error}
         {#each [70, 52, 60, 44, 66, 50] as w, i (i)}<span class="skel chipskel" style:width="{w}px" aria-hidden="true"></span>{/each}
@@ -746,8 +744,8 @@
     {/each}
   {/if}
   {#each facetGroups as g (g.key)}
-    {@const label = FACET_LABEL[g.key]()}
-    <section class="rsec" class:stale={community.countsLoading} aria-label={label}>
+    {const label = $derived(FACET_LABEL[g.key]())}
+    <section class={["rsec", { stale: community.countsLoading }]} aria-label={label}>
       <div class="rhead">
         <span class="label" title={SINGLE_FACETS.includes(g.key) ? m.community_facet_any() : m.community_facet_all()}>{label}</span>
         {#if community.facets[g.key]?.length}
@@ -762,12 +760,11 @@
         <input class="input fsearch" placeholder={m.community_facet_find({ facet: label })} aria-label={m.community_facet_find({ facet: label })} bind:value={facetFind[g.key]} />
       {/if}
       {#each g.shown as v (v.value)}
-        {@const on = community.hasFacet(g.key, v.value)}
-        {@const share = percent(v.count, g.total)}
-        {@const shownVal = facetDisplay(g.key, v.value)}
+        {const on = $derived(community.hasFacet(g.key, v.value))}
+        {const share = $derived(percent(v.count, g.total))}
+        {const shownVal = $derived(facetDisplay(g.key, v.value))}
         <button
-          class="fval"
-          class:on
+          class={["fval", { on }]}
           aria-pressed={on}
           style:--pct={g.total ? `${(v.count / g.total) * 100}%` : "0%"}
           title={m.community_facet_count({ value: shownVal, count: v.count, total: g.total })}
@@ -810,7 +807,7 @@
       {/each}
     </div>
   {/if}
-  <div class="list scroll-hint" class:stale={refreshing} aria-busy={listBusy} {@attach scrollHint}>
+  <div class={["list scroll-hint", { stale: refreshing }]} aria-busy={listBusy} {@attach scrollHint}>
     <div class="thead label">
       <span class="tname">{m.builds_col_build()}</span>
       <span class="votes">{m.community_col_votes()}</span>
@@ -820,7 +817,7 @@
       <div class="empty">{@render signInBox(m.community_sign_in_needed())}</div>
     {:else}
       {#each shown as b (b.slug)}
-        <div class="row" class:sel={active === b.slug}>
+        <div class={["row", { sel: active === b.slug }]}>
           <button class="name" aria-pressed={active === b.slug} onclick={() => select(b)} ondblclick={() => sel?.slug === b.slug && openSelected()}>
             {@render art(b.class, b.ascendancy, 24)}
             <span class="ntext">
@@ -832,7 +829,7 @@
               >
             </span>
           </button>
-          <span class="votes num" class:mine={community.voted.includes(b.slug)}><Icon name="arrow-up" size={11} />{b.votes}</span>
+          <span class={["votes num", { mine: community.voted.includes(b.slug) }]}><Icon name="arrow-up" size={11} />{b.votes}</span>
           <span class="date num dim">{fmtDate(b.updated_at)}</span>
         </div>
       {/each}
@@ -887,7 +884,7 @@
       {#if active}<button class="btn sm" onclick={() => active && community.select(active)}>{m.community_retry()}</button>{/if}
     </div>
   {:else if sel}
-    {@const cells = statCells(sel)}
+    {const cells = $derived(statCells(sel))}
     <div class="dhead">
       {@render art(sel.class, sel.ascendancy, 40)}
       <div class="dtitle">
@@ -909,8 +906,7 @@
     </button>
     <div class="dacts">
       <button
-        class="btn"
-        class:on={voted}
+        class={["btn", { on: voted }]}
         aria-pressed={voted}
         title={own ? m.community_vote_own() : voted ? m.community_unvote() : m.community_vote()}
         disabled={busy || own}
@@ -1006,14 +1002,14 @@
           {#if cardOpen(c.card)}
             <div class="cbody">
               {#each c.groups as g (g.key)}
-                {@const open = detailOpen.includes(g.key)}
+                {const open = $derived(detailOpen.includes(g.key))}
                 <div class="fgroup">
                   <span class="glabel">{FACET_LABEL[g.key]()}</span>
                   <div class="chips">
                     {#each open ? g.values : g.values.slice(0, DETAIL_SHOWN) as v (v)}
-                      {@const on = community.hasFacet(g.key, v)}
-                      {@const shownVal = facetDisplay(g.key, v)}
-                      <button class="chip" class:on aria-pressed={on} title={on ? m.community_facet_remove({ value: shownVal }) : m.community_facet_add({ value: shownVal })} onclick={() => pickFacet(g.key, v)}>{shownVal}</button>
+                      {const on = $derived(community.hasFacet(g.key, v))}
+                      {const shownVal = $derived(facetDisplay(g.key, v))}
+                      <button class={["chip", { on }]} aria-pressed={on} title={on ? m.community_facet_remove({ value: shownVal }) : m.community_facet_add({ value: shownVal })} onclick={() => pickFacet(g.key, v)}>{shownVal}</button>
                     {/each}
                     {#if !open && g.values.length > DETAIL_SHOWN}
                       <button class="chip more" onclick={() => (detailOpen = [...detailOpen, g.key])}>{m.community_facet_more({ count: g.values.length - DETAIL_SHOWN })}</button>

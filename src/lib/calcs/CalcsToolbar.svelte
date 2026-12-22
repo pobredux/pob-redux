@@ -57,9 +57,9 @@
   {#if data.skill.hasMinion}
     <span class="vr"></span>
     <span class="tabs2">
-      <button class="t2" class:on={data.view === "player"} aria-pressed={data.view === "player"} onclick={() => (data.view = "player")}>{m.calcs_player()}</button>
-      <button class="t2" class:on={data.view === "minion"} aria-pressed={data.view === "minion"} onclick={() => (data.view = "minion")}>{m.calcs_minion()}</button>
-      <button class="t2" class:on={data.view === "both"} aria-pressed={data.view === "both"} onclick={() => (data.view = "both")} title={m.calcs_both_title()}>{m.calcs_both()}</button>
+      <button class={["t2", { on: data.view === "player" }]} aria-pressed={data.view === "player"} onclick={() => (data.view = "player")}>{m.calcs_player()}</button>
+      <button class={["t2", { on: data.view === "minion" }]} aria-pressed={data.view === "minion"} onclick={() => (data.view = "minion")}>{m.calcs_minion()}</button>
+      <button class={["t2", { on: data.view === "both" }]} aria-pressed={data.view === "both"} onclick={() => (data.view = "both")} title={m.calcs_both_title()}>{m.calcs_both()}</button>
     </span>
   {/if}
 </div>

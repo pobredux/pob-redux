@@ -68,7 +68,7 @@
         </p>
         <div class="groups">
           {#each present as id (id)}
-            {@const label = LABELS[id]()}
+            {const label = $derived(LABELS[id]())}
             <label class="group">
               <input type="checkbox" checked={!skipped.includes(id)} disabled={busy} onchange={(e) => toggle(id, (e.target as HTMLInputElement).checked)} />
               <span>

@@ -55,11 +55,9 @@
   }
 </script>
 
-<div class="kwpop" class:pinned role="note" bind:offsetWidth={width} bind:offsetHeight={height} style:left={`${x}px`} style:top={`${top}px`}>
+<div class={["kwpop", { pinned }]} role="note" bind:offsetWidth={width} bind:offsetHeight={height} style:left={`${x}px`} style:top={`${top}px`}>
   <div
-    class="head"
-    class:movable
-    class:dragging={drag != null}
+    class={["head", { movable, dragging: drag != null }]}
     role="presentation"
     onpointerdown={grab}
     onpointermove={move}

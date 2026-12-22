@@ -70,11 +70,10 @@
   });
 </script>
 
-<div class="hk" class:compact>
+<div class={["hk", { compact }]}>
   <button
     type="button"
-    class="rec"
-    class:recording
+    class={["rec", { recording }]}
     bind:this={buttonEl}
     aria-label={label}
     aria-pressed={recording}

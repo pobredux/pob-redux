@@ -137,9 +137,7 @@
 </script>
 
 <div
-  class="cols hscroll"
-  class:sorting={layout.dragging !== null}
-  class:resizing={resizing !== null}
+  class={["cols hscroll", { sorting: layout.dragging !== null, resizing: resizing !== null }]}
   bind:this={root}
   bind:clientWidth={width}
   style:grid-template-columns={tracks}
@@ -148,12 +146,14 @@
     <div class="lane">
       <div class="col scroll-hint" {@attach scrollHint} {@attach keepScroll(`cards:${col.id}`)} bind:this={colEls[col.id]}>
         {#each col.cards as id (id)}
-          {@const head = cards[id]!}
-          {@const open = layout.isOpen(id)}
+          {const head = $derived(cards[id]!)}
+          {const open = $derived(layout.isOpen(id))}
           <section
-            class={["card", open && layout.dragging !== id ? layout.specs[id].size : "folded"]}
-            class:mark={layout.dragging === id}
-            class:shared={col.cards.some((c) => c !== id && layout.specs[c].size === "fill" && layout.bodyShown(c))}
+            class={[
+              "card",
+              open && layout.dragging !== id ? layout.specs[id].size : "folded",
+              { mark: layout.dragging === id, shared: col.cards.some((c) => c !== id && layout.specs[c].size === "fill" && layout.bodyShown(c)) },
+            ]}
             data-sort={id}
             style:--card-min={head.minHeight === undefined ? null : `${head.minHeight}px`}
             animate:flip={{ duration: 200 }}
@@ -179,10 +179,9 @@
         {/each}
       </div>
       {#if i < columns.length - 1 && layout.dragging === null}
-        {@const next = columns[i + 1]}
+        {const next = $derived(columns[i + 1])}
         <div
-          class="divider"
-          class:dragging={resizing === col.id}
+          class={["divider", { dragging: resizing === col.id }]}
           role="slider"
           aria-label={m.layout_resize()}
           aria-valuenow={Math.round((col.width / (col.width + next.width)) * 100)}

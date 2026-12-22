@@ -2653,7 +2653,7 @@
   });
 </script>
 
-<div class="page" class:dockbottom={ui.treeBarDock === "bottom"} style:--bar-h="{barH}px">
+<div class={["page", { dockbottom: ui.treeBarDock === "bottom" }]} style:--bar-h="{barH}px">
   <div class="bar" bind:offsetHeight={barH}>
     <div class="group">
       {#if renaming}
@@ -2693,24 +2693,24 @@
     </div>
     {#if game.isPoe2}
       <div class="seg" role="group" aria-label={m.tree_allocate_into()} title={m.tree_allocate_into_title()}>
-        <button class:on={wsMode === 0} onclick={() => setWeaponSet(0)}>{m.tree_set_all()}</button>
-        <button class="s1" class:on={wsMode === 1} aria-label={m.tree_set_1()} onclick={() => setWeaponSet(1)}>
-          <span class="rn set1">I</span><span class="num" class:over={(build.tree?.weaponSet1PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet1PointsUsed ?? 0}/{wsMax}</span>
+        <button class={{ on: wsMode === 0 }} onclick={() => setWeaponSet(0)}>{m.tree_set_all()}</button>
+        <button class={["s1", { on: wsMode === 1 }]} aria-label={m.tree_set_1()} onclick={() => setWeaponSet(1)}>
+          <span class="rn set1">I</span><span class={["num", { over: (build.tree?.weaponSet1PointsUsed ?? 0) > wsMax }]}>{build.tree?.weaponSet1PointsUsed ?? 0}/{wsMax}</span>
         </button>
-        <button class="s2" class:on={wsMode === 2} aria-label={m.tree_set_2()} onclick={() => setWeaponSet(2)}>
-          <span class="rn set2">II</span><span class="num" class:over={(build.tree?.weaponSet2PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet2PointsUsed ?? 0}/{wsMax}</span>
+        <button class={["s2", { on: wsMode === 2 }]} aria-label={m.tree_set_2()} onclick={() => setWeaponSet(2)}>
+          <span class="rn set2">II</span><span class={["num", { over: (build.tree?.weaponSet2PointsUsed ?? 0) > wsMax }]}>{build.tree?.weaponSet2PointsUsed ?? 0}/{wsMax}</span>
         </button>
         {#if wsCount === 3}
-          <button class="s3" class:on={wsMode === 3} aria-label={m.tree_set_3()} onclick={() => setWeaponSet(3)}>
-            <span class="rn set3">III</span><span class="num" class:over={(build.tree?.weaponSet3PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet3PointsUsed ?? 0}/{wsMax}</span>
+          <button class={["s3", { on: wsMode === 3 }]} aria-label={m.tree_set_3()} onclick={() => setWeaponSet(3)}>
+            <span class="rn set3">III</span><span class={["num", { over: (build.tree?.weaponSet3PointsUsed ?? 0) > wsMax }]}>{build.tree?.weaponSet3PointsUsed ?? 0}/{wsMax}</span>
           </button>
         {/if}
       </div>
     {/if}
     {#if build.info}
-      {@const pts = build.info.points}
+      {const pts = $derived(build.info.points)}
       <div class="group pts num" title={pts.requiredLevelText ?? ""}>
-        <button class="select ascpick" class:none={!currentAsc} title={m.ov_asc_title()} aria-haspopup="dialog" onclick={openAscPicker}>
+        <button class={["select ascpick", { none: !currentAsc }]} title={m.ov_asc_title()} aria-haspopup="dialog" onclick={openAscPicker}>
           {#if currentAsc}<span style:color={ascColour}>{currentAsc}</span>{:else}{m.tree_asc_choose()}{/if}
         </button>
         <span class="vr"></span>
@@ -2727,15 +2727,14 @@
           />
         </label>
         <button
-          class="btn sm lvlauto"
-          class:on={build.info.levelAuto}
+          class={["btn sm lvlauto", { on: build.info.levelAuto }]}
           aria-pressed={build.info.levelAuto}
           title={build.info.levelAuto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
           onclick={() => build.setLevelAuto(!build.info?.levelAuto)}>{m.sidebar_level_auto()}</button
         >
         <span class="vr"></span>
-        <span class:over={pts.used > pts.max}>{pts.used}<span class="dim">/{pts.max}</span></span>
-        <span class="ascpts" class:over={pts.ascUsed > pts.ascMax}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
+        <span class={{ over: pts.used > pts.max }}>{pts.used}<span class="dim">/{pts.max}</span></span>
+        <span class={["ascpts", { over: pts.ascUsed > pts.ascMax }]}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
         <span class="dim">{m.tree_points_asc()}</span>
       </div>
     {/if}
@@ -2756,10 +2755,10 @@
         <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
       {/if}
       <span class="vr"></span>
-      <button class="btn sm" class:on={ui.treeStatDiff} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
+      <button class={["btn sm", { on: ui.treeStatDiff }]} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
       </button>
-      <button class="btn sm" class:on={powerOn} aria-pressed={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
+      <button class={["btn sm", { on: powerOn }]} aria-pressed={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
         {m.tree_power()}
       </button>
       <select class="select sm unalloc" value={ui.treeUnalloc} onchange={(e) => ui.setTreeUnalloc((e.target as HTMLSelectElement).value as TreeUnalloc)} title={m.tree_unalloc_title()} aria-label={m.tree_unalloc_title()}>
@@ -2781,7 +2780,7 @@
           <option value={10}>≤ 10</option>
           <option value={15}>≤ 15</option>
         </select>
-        <button class="btn sm" class:on={showReport} aria-pressed={showReport} onclick={() => (showReport = !showReport)}>{m.tree_report()}</button>
+        <button class={["btn sm", { on: showReport }]} aria-pressed={showReport} onclick={() => (showReport = !showReport)}>{m.tree_report()}</button>
         {#if powerBusy}
           <span class="dim num small">{m.tree_power_scoring()}{powerProgress ? ` ${powerProgress}%` : ""}</span>
         {:else if powerNote}
@@ -2809,10 +2808,10 @@
   <div class="tree scope-dark" bind:this={wrap}>
     <!-- A lost WebGL context cannot be revived and an opaque 2D one would hide it, so a switch takes fresh canvases. -->
     {#key ui.treeGpu}
-      <canvas class="gl" class:off={!glActive} bind:this={glCanvas} aria-hidden="true"></canvas>
+      <canvas class={["gl", { off: !glActive }]} bind:this={glCanvas} aria-hidden="true"></canvas>
       <canvas
         bind:this={canvas}
-        class:panning
+        class={{ panning }}
         onwheel={onWheel}
         onpointerenter={syncWrapRect}
         onpointerdown={onPointerDown}
@@ -2825,7 +2824,7 @@
   
   
     {#if pinnedSpec && activeSpec}
-      <div class="spec-pin" class:low={wsMode > 0} role="region" aria-label={m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}>
+      <div class={["spec-pin", { low: wsMode > 0 }]} role="region" aria-label={m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}>
         <div class="spec-pin-head">
           <span>{m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}</span>
           <button class="btn sm ghost icon" onclick={() => (pinnedBase = null)} title={m.common_close()} aria-label={m.common_close()}><Icon name="x" size={12} /></button>
@@ -2835,7 +2834,7 @@
     {/if}
 
     {#if wsMode > 0}
-      <div class="wsbadge" class:set2={wsMode === 2} class:set3={wsMode === 3}>{m.tree_weapon_set_badge({ set: "I".repeat(wsMode) })}</div>
+      <div class={["wsbadge", { set2: wsMode === 2, set3: wsMode === 3 }]}>{m.tree_weapon_set_badge({ set: "I".repeat(wsMode) })}</div>
     {/if}
 
     {#if speedStep}
@@ -2848,7 +2847,7 @@
       <div class="scanning" role="status">
         <span>{m.tree_scoring_nodes()}</span>
         <span class="num">{powerProgress}%</span>
-        <div class="scan-track"><div class="scan-fill" class:idle={powerProgress === 0} style:width="{powerProgress || 100}%"></div></div>
+        <div class="scan-track"><div class={["scan-fill", { idle: powerProgress === 0 }]} style:width="{powerProgress || 100}%"></div></div>
       </div>
     {/if}
 
@@ -2884,22 +2883,22 @@
         </div>
         <div class="report-tools">
           <div class="seg" role="radiogroup" aria-label={m.tree_report_sort()}>
-            <button role="radio" aria-checked={reportSort === "point"} class:on={reportSort === "point"} onclick={() => (reportSort = "point")}>{m.tree_col_per_point()}</button>
-            <button role="radio" aria-checked={reportSort === "node"} class:on={reportSort === "node"} onclick={() => (reportSort = "node")}>{m.tree_col_node_value()}</button>
+            <button role="radio" aria-checked={reportSort === "point"} class={{ on: reportSort === "point" }} onclick={() => (reportSort = "point")}>{m.tree_col_per_point()}</button>
+            <button role="radio" aria-checked={reportSort === "node"} class={{ on: reportSort === "node" }} onclick={() => (reportSort = "node")}>{m.tree_col_node_value()}</button>
           </div>
-          <button class="btn sm" class:on={reportAnoints} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
+          <button class={["btn sm", { on: reportAnoints }]} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
         </div>
         <div class="report-cols label">
           {#if power?.stat}
-            <span>{m.tree_col_node()}</span><span class="r" class:sorted={reportSort === "point"}>{m.tree_col_per_point()}</span><span class="r" class:sorted={reportSort === "node"}>{m.tree_col_node_value()}</span><span class="r">{m.tree_col_points()}</span>
+            <span>{m.tree_col_node()}</span><span class={["r", { sorted: reportSort === "point" }]}>{m.tree_col_per_point()}</span><span class={["r", { sorted: reportSort === "node" }]}>{m.tree_col_node_value()}</span><span class="r">{m.tree_col_points()}</span>
           {:else}
             <span>{m.tree_col_node()}</span><span class="r">{reportSort === "node" ? m.tree_col_off() : m.tree_col_off_per_point()}</span><span class="r">{reportSort === "node" ? m.tree_col_def() : m.tree_col_def_per_point()}</span><span class="r">{m.tree_col_points()}</span>
           {/if}
         </div>
-        <div class="report-list scroll-hint" {@attach scrollHint} class:stale={powerBusy}>
+        <div class={["report-list scroll-hint", { stale: powerBusy }]} {@attach scrollHint}>
           {#each reportRows as r (r.key)}
-            <button class="report-row" class:sel={focusNode === r.id} onclick={() => jumpTo(r.id)} onmouseenter={() => { const n = model?.nodes.get(r.id); if (n) setHover(n); }}>
-              <span class="rn" class:notable={r.kind === "notable"} class:keystone={r.kind === "keystone"}>{r.name}</span>
+            <button class={["report-row", { sel: focusNode === r.id }]} onclick={() => jumpTo(r.id)} onmouseenter={() => { const n = model?.nodes.get(r.id); if (n) setHover(n); }}>
+              <span class={["rn", { notable: r.kind === "notable", keystone: r.kind === "keystone" }]}>{r.name}</span>
               <span class="r num"><PobText text={r.a} /></span>
               <span class="r num"><PobText text={r.b} /></span>
               <span class="r num dim">{r.dist}</span>
@@ -2932,8 +2931,7 @@
         <div class="label">{gameLocale.passive(masteryMenu.name)}</div>
         {#each masteryMenu.effects as e (e.effect)}
           <button
-            class="mi effect"
-            class:on={e.effect === masteryMenu.selected}
+            class={["mi effect", { on: e.effect === masteryMenu.selected }]}
             disabled={e.takenBy != null && e.takenBy !== masteryMenu.id}
             title={e.takenBy != null && e.takenBy !== masteryMenu.id ? m.tree_mastery_taken() : ""}
             onclick={() => pickMastery(e.effect)}
@@ -2950,7 +2948,7 @@
       <div class="menu mastery" style:left={`${Math.min(optionMenu.x, w - 360)}px`} style:top={`${Math.max(10, Math.min(optionMenu.y, h - 56 * (optionMenu.options.length + 1)))}px`}>
         <div class="label">{gameLocale.passive(optionMenu.name)}</div>
         {#each optionMenu.options as o (o.effect)}
-          <button class="mi effect" class:on={o.effect === optionMenu.selected} onclick={() => pickOption(o.effect)}>
+          <button class={["mi effect", { on: o.effect === optionMenu.selected }]} onclick={() => pickOption(o.effect)}>
             {#if o.name}<span class="optname">{gameLocale.passive(o.name)}</span>{/if}
             {#each o.stats as s}<span>{gameLocale.statLine(s)}</span>{/each}
           </button>
@@ -2963,7 +2961,7 @@
       <div class="menu mastery" style:left={`${Math.min(coinMenu.x, w - 360)}px`} style:top={`${Math.max(10, Math.min(coinMenu.y, h - 40 * (coinMenu.items.length + 3)))}px`}>
         <div class="label">{slotLabel(coinMenu.slot)}</div>
         {#each coinMenu.items as it (it.id)}
-          <button class="mi coin" class:on={it.id === coinMenu.current} onclick={() => pickCoin(it.id)}>
+          <button class={["mi coin", { on: it.id === coinMenu.current }]} onclick={() => pickCoin(it.id)}>
             <span class="rarity" data-rarity={it.rarity ?? ""}>{gameLocale.itemName(it.title ?? it.name, it.rarity)}</span>
           </button>
         {:else}
@@ -2996,7 +2994,7 @@
         </label>
         <div class="tatlist scroll-hint" {@attach scrollHint}>
           {#each tattooMenu.info.options as t (t.id)}
-            <button class="mi effect" class:on={t.name === tattooMenu.info.applied?.name} onclick={() => pickTattoo(t.id)}>
+            <button class={["mi effect", { on: t.name === tattooMenu.info.applied?.name }]} onclick={() => pickTattoo(t.id)}>
               <span class="tatname">{gameLocale.base(t.name)}</span>
               {#each t.stats as s}<span class="dim small">{gameLocale.statLine(s)}</span>{/each}
             </button>
@@ -3034,14 +3032,14 @@
     </DialogPortal>
   
     {#if hover && !attrMenu && !masteryMenu && !optionMenu && !coinMenu}
-      {@const ov = overrides[String(hover.id)]}
-      {@const socketed = hover.kind === "socket" ? sockets.get(hover.id) : undefined}
-      {@const notCalc = new Set(build.tree?.unsupported?.[String(hover.id)] ?? [])}
-      {@const linked = keywords != null && [...(ov?.stats?.length ? ov.stats : hover.stats), ...(hover.masteryEffects ?? []).flatMap((e) => e.stats)].some((s) => keywords!.lines[s])}
-      {@const place = held ?? { ...tipPlacement, top: tipTop() }}
-      {@const cmpEffect = hover.kind === "mastery" ? compareMasteries.get(hover.id) : undefined}
-      {@const cmpStats = cmpEffect != null ? (hover.masteryEffects?.find((e) => e.effect === cmpEffect)?.stats ?? null) : null}
-      {@const sameAsCompare = cmpStats != null && allocated.has(hover.id) && cmpStats.join("\n") === (ov?.stats ?? []).join("\n")}
+      {const ov = $derived(overrides[String(hover.id)])}
+      {const socketed = $derived(hover.kind === "socket" ? sockets.get(hover.id) : undefined)}
+      {const notCalc = $derived(new Set(build.tree?.unsupported?.[String(hover.id)] ?? []))}
+      {const linked = $derived(keywords != null && [...(ov?.stats?.length ? ov.stats : hover.stats), ...(hover.masteryEffects ?? []).flatMap((e) => e.stats)].some((s) => keywords!.lines[s]))}
+      {const place = $derived(held ?? { ...tipPlacement, top: tipTop() })}
+      {const cmpEffect = $derived(hover.kind === "mastery" ? compareMasteries.get(hover.id) : undefined)}
+      {const cmpStats = $derived(cmpEffect != null ? (hover.masteryEffects?.find((e) => e.effect === cmpEffect)?.stats ?? null) : null)}
+      {const sameAsCompare = $derived(cmpStats != null && allocated.has(hover.id) && cmpStats.join("\n") === (ov?.stats ?? []).join("\n"))}
       <NodeTooltip
         node={hover}
         bind:el={tipEl}
@@ -3064,8 +3062,8 @@
         diff={ui.treeStatDiff && statDiff && statDiff.id === hover.id ? statDiff : null}
       >
         {#snippet foot()}
-          {@const node = hover!}
-          {@const set = allocated.has(node.id) ? weaponSets.get(node.id) : undefined}
+          {const node = $derived(hover!)}
+          {const set = $derived(allocated.has(node.id) ? weaponSets.get(node.id) : undefined)}
           {#if node.coin}
             <span>{coinLit.has(node.id) ? m.tree_coin_hint() : m.tree_coin_locked()}</span>
           {:else if set}
@@ -3084,7 +3082,7 @@
       {/if}
     {/if}
     {#if keywords}
-      {@const all = (gameLocale.keywords(keywords) ?? keywords).keywords}
+      {const all = $derived((gameLocale.keywords(keywords) ?? keywords).keywords)}
       {#each pins as p (p.key)}
         <KeywordPopup
           keyword={all[p.id]}

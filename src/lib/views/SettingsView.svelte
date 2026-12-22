@@ -432,7 +432,7 @@
     <div class="ptitle">
       <h1>{title}</h1>
       {#if status}
-        <span class="badge" class:num={!tone}>
+        <span class={["badge", { num: !tone }]}>
           {#if tone}<span class="bdot {tone}" aria-hidden="true"></span>{/if}
           {status}
         </span>
@@ -448,7 +448,7 @@
     <div class="label ntitle">{m.settings_title()}</div>
     {#each sections as s (s.id)}
       {#if s.gap}<hr class="nsep" />{/if}
-      <button class="nitem" class:on={active === s.id} aria-current={active === s.id ? "page" : undefined} data-section={s.id} onclick={() => go(s.id)}>
+      <button class={["nitem", { on: active === s.id }]} aria-current={active === s.id ? "page" : undefined} data-section={s.id} onclick={() => go(s.id)}>
         <span>{s.label}</span>
         {#if s.tone === "ok" || s.tone === "warn"}<span class="ndot {s.tone}" aria-hidden="true"></span>{/if}
       </button>
@@ -659,7 +659,7 @@
             </span>
             <div class="themes" role="radiogroup" aria-label={m.settings_theme()}>
               {#each themes as [id, label] (id)}
-                <button role="radio" aria-checked={ui.theme === id} class={["tcard", id === "system" ? "system scope-dark" : `scope-${id}`]} class:on={ui.theme === id} onclick={() => ui.setTheme(id)}>
+                <button role="radio" aria-checked={ui.theme === id} class={[["tcard", id === "system" ? "system scope-dark" : `scope-${id}`], { on: ui.theme === id }]} onclick={() => ui.setTheme(id)}>
                   {#if id === "system"}<span class="lighthalf scope-light"></span>{/if}
                   <span class="tname">{label}<i class="cursor"></i></span>
                   <span class="sw">
@@ -680,7 +680,7 @@
             </span>
             <div class="cursors" role="radiogroup" aria-label={m.settings_cursor()}>
               {#each cursorOptions as c (c.id)}
-                <button role="radio" aria-checked={ui.cursor === c.id} class="ccard" class:on={ui.cursor === c.id} title={c.label} style:cursor={c.preview} onclick={() => ui.setCursor(c.id)}>
+                <button role="radio" aria-checked={ui.cursor === c.id} class={["ccard", { on: ui.cursor === c.id }]} title={c.label} style:cursor={c.preview} onclick={() => ui.setCursor(c.id)}>
                   {#if c.image}
                     <img src={c.image} alt="" />
                   {:else}
@@ -697,7 +697,7 @@
               <span class="hint">{m.settings_contrast_hint()}</span>
             </span>
             <div class="ctrast">
-              <button class="btn sm" class:on={ui.contrastAuto} aria-pressed={ui.contrastAuto} onclick={() => ui.setContrastAuto(!ui.contrastAuto)}>{m.common_auto()}</button>
+              <button class={["btn sm", { on: ui.contrastAuto }]} aria-pressed={ui.contrastAuto} onclick={() => ui.setContrastAuto(!ui.contrastAuto)}>{m.common_auto()}</button>
               <input
                 class="range"
                 type="range"
@@ -766,7 +766,7 @@
             </span>
             <div class="chips" role="group" aria-label={layout.on ? m.settings_pages() : m.settings_tabs()}>
               {#each barItems as item (item.id)}
-                <button class="chip" class:on={item.shown} aria-pressed={item.shown} disabled={item.locked} onclick={() => toggleBarItem(item)}>{item.label}</button>
+                <button class={["chip", { on: item.shown }]} aria-pressed={item.shown} disabled={item.locked} onclick={() => toggleBarItem(item)}>{item.label}</button>
               {/each}
             </div>
           </div>
@@ -1215,7 +1215,7 @@
         {#if installed.length}
           <div class="rows">
             {#each installed as p (p.id)}
-              {@const data = plugins.on(p.id) ? plugins.data(p.id) : null}
+              {const data = $derived(plugins.on(p.id) ? plugins.data(p.id) : null)}
               <label class="opt">
                 <span>
                   {p.name()}
@@ -1242,7 +1242,7 @@
         {/if}
       {:else if active === "experimental"}
         {@render head(m.settings_experimental(), m.settings_experimental_desc(), decideState, decideTone)}
-        <div class="rows master" class:live={decider.enabled}>
+        <div class={["rows master", { live: decider.enabled }]}>
           <label class="opt">
             <span>
               {m.experimental_enable()}
@@ -1261,7 +1261,7 @@
               </span>
               <div class="seg" role="radiogroup" aria-label={m.experimental_backend()}>
                 {#each decider.status.backends as b (b.id)}
-                  <button role="radio" aria-checked={b.id === dm.id} class:on={b.id === dm.id} disabled={decider.busy} onclick={() => decider.select(b.id)}>{b.label}</button>
+                  <button role="radio" aria-checked={b.id === dm.id} class={{ on: b.id === dm.id }} disabled={decider.busy} onclick={() => decider.select(b.id)}>{b.label}</button>
                 {/each}
               </div>
             </div>

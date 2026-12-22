@@ -94,7 +94,7 @@
         <div class="fld-inline" role="group" aria-label={m.regex_affix_type()}>
           <span class="flbl">{m.regex_affix_type()}</span>
           {#each data.types as t (t.id)}
-            <button type="button" class="tag" class:on={picks.types.includes(t.id)} aria-pressed={picks.types.includes(t.id)} onclick={() => (picks.types = flip(picks.types, t.id))}>{t.name}</button>
+            <button type="button" class={["tag", { on: picks.types.includes(t.id) }]} aria-pressed={picks.types.includes(t.id)} onclick={() => (picks.types = flip(picks.types, t.id))}>{t.name}</button>
           {/each}
         </div>
         <span class="sep"></span>
@@ -109,15 +109,15 @@
         <div class="fld-inline" role="group" aria-label={m.regex_heist_value()}>
           <span class="flbl">{m.regex_heist_value()}</span>
           {#each data.values as v (v.id)}
-            <button type="button" class="tag" class:on={picks.values.includes(v.id)} aria-pressed={picks.values.includes(v.id)} onclick={() => (picks.values = flip(picks.values, v.id))}>{v.name}</button>
+            <button type="button" class={["tag", { on: picks.values.includes(v.id) }]} aria-pressed={picks.values.includes(v.id)} onclick={() => (picks.values = flip(picks.values, v.id))}>{v.name}</button>
           {/each}
         </div>
         <span class="sep"></span>
         <div class="fld-inline">
           <span class="flbl">{m.regex_heist_match()}</span>
           <div class="seg sm" role="group" aria-label={m.regex_heist_match()}>
-            <button type="button" class:on={picks.both} onclick={() => (picks.both = true)}>{m.regex_match_all()}</button>
-            <button type="button" class:on={!picks.both} onclick={() => (picks.both = false)}>{m.regex_match_any()}</button>
+            <button type="button" class={{ on: picks.both }} onclick={() => (picks.both = true)}>{m.regex_match_all()}</button>
+            <button type="button" class={{ on: !picks.both }} onclick={() => (picks.both = false)}>{m.regex_match_any()}</button>
           </div>
         </div>
       </div>
@@ -143,9 +143,9 @@
     </div>
     <div class="list scroll-hint" {@attach scrollHint}>
       {#each data.jobs as j (j.id)}
-        {@const span = picks.jobs[j.id] ?? [null, null]}
-        {@const piece = jobPiece(data, picks, j) ?? j.frag}
-        <div class="jrow" class:on={!!jobRange(data, picks, j.id)}>
+        {const span = $derived(picks.jobs[j.id] ?? [null, null])}
+        {const piece = $derived(jobPiece(data, picks, j) ?? j.frag)}
+        <div class={["jrow", { on: !!jobRange(data, picks, j.id) }]}>
           <span class="jname">{j.name}</span>
           <input class="input xs num minval" type="number" min="1" max={data.maxJob} placeholder={m.common_min()} aria-label={`${j.name} ${m.common_min()}`} value={span[0] ?? ""} oninput={(e) => setJob(j.id, 0, e.currentTarget.value)} />
           <span class="dim">–</span>

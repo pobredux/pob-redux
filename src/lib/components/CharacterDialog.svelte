@@ -169,8 +169,7 @@
 
 <div class="overlay" role="presentation" onclick={() => !busy && onclose()}>
   <div
-    class="modal"
-    class:narrow={mode === "ascendancy"}
+    class={["modal", { narrow: mode === "ascendancy" }]}
     role="dialog"
     aria-modal="true"
     aria-label={mode === "new" ? m.char_new_title() : m.char_asc_title()}
@@ -236,9 +235,9 @@
             {#if attrFocusLabel}<span class="dim xs">{attrFocusLabel}</span>{/if}
           </div>
           {#snippet classCard(c: ClassInfo, previewOf: string | null)}
-            {@const attrs = primaryAttrs(c)}
-            {@const selected = c.id === classId && fromPreview === !!previewOf}
-            <button class="art-card cls-card scope-dark" class:on={selected} type="button" disabled={busy} onclick={() => pickClass(c.id, !!previewOf)}>
+            {const attrs = $derived(primaryAttrs(c))}
+            {const selected = $derived(c.id === classId && fromPreview === !!previewOf)}
+            <button class={["art-card cls-card scope-dark", { on: selected }]} type="button" disabled={busy} onclick={() => pickClass(c.id, !!previewOf)}>
               <div class="card-media">
                 <ClassBackdrop version={previewOf ?? version} mode="class" className={c.name} />
               </div>
@@ -259,7 +258,7 @@
               </div>
             </button>
           {/snippet}
-          <div class="cls-grid" class:two={classCount > 8} style:--cols={Math.max(1, classCount > 8 ? Math.ceil(classCount / 2) : classCount)}>
+          <div class={["cls-grid", { two: classCount > 8 }]} style:--cols={Math.max(1, classCount > 8 ? Math.ceil(classCount / 2) : classCount)}>
             {#each classList as c (c.id)}
               {@render classCard(c, null)}
             {/each}
@@ -304,8 +303,7 @@
           </div>
           <div class="asc-grid">
             <button
-              class="art-card asc-card none-card scope-dark"
-              class:on={ascId === 0}
+              class={["art-card asc-card none-card scope-dark", { on: ascId === 0 }]}
               type="button"
               disabled={busy}
               onclick={() => (ascId = 0)}
@@ -321,10 +319,9 @@
               {/if}
             </button>
             {#each cls.ascendancies as a (a.id)}
-              {@const selected = a.id === ascId}
+              {const selected = $derived(a.id === ascId)}
               <button
-                class="art-card asc-card scope-dark"
-                class:on={selected}
+                class={["art-card asc-card scope-dark", { on: selected }]}
                 type="button"
                 disabled={busy}
                 onclick={() => (ascId = a.id)}
@@ -381,8 +378,7 @@
           <span class="dim xs">{m.sidebar_level()}</span>
           <input class="input num lvl" type="number" min="1" max="100" bind:value={level} disabled={auto || busy} />
           <button
-            class="btn sm auto"
-            class:on={auto}
+            class={["btn sm auto", { on: auto }]}
             aria-pressed={auto}
             type="button"
             disabled={busy}

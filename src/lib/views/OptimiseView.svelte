@@ -268,7 +268,7 @@
   }
 </script>
 
-<div class="page" class:part={part !== null}>
+<div class={["page", { part: part !== null }]}>
   {#if !part}<p class="disclaimer"><strong>{m.opt_disclaimer_title()}</strong> {m.opt_disclaimer()}</p>{/if}
   {#if !part || part === "review"}
   <section class="col review scroll-hint" {@attach scrollHint} {@attach keepScroll(scrollKey("optimise:review"))}>
@@ -293,7 +293,7 @@
           <div class="fact" title={m.opt_spirit_title()}><span class="k">{m.opt_spirit()}</span><span class="v num">{summary.spiritReserved}<span class="dim">{` / ${summary.spirit}`}</span></span></div>
           <div class="fact" title={m.opt_charms_title()}><span class="k">{m.opt_charms()}</span><span class="v num">{summary.charmsEquipped}<span class="dim">{` / ${summary.charmLimit}`}</span></span></div>
         {/if}
-        <div class="fact" title={m.opt_resists_title()}><span class="k">{m.opt_resists()}</span><span class="v num"><span class="fire" class:bad={summary.fireResist < 75}>{Math.round(summary.fireResist)}</span> / <span class="cold" class:bad={summary.coldResist < 75}>{Math.round(summary.coldResist)}</span> / <span class="lightning" class:bad={summary.lightningResist < 75}>{Math.round(summary.lightningResist)}</span> / <span class="chaos">{Math.round(summary.chaosResist)}</span></span></div>
+        <div class="fact" title={m.opt_resists_title()}><span class="k">{m.opt_resists()}</span><span class="v num"><span class={["fire", { bad: summary.fireResist < 75 }]}>{Math.round(summary.fireResist)}</span> / <span class={["cold", { bad: summary.coldResist < 75 }]}>{Math.round(summary.coldResist)}</span> / <span class={["lightning", { bad: summary.lightningResist < 75 }]}>{Math.round(summary.lightningResist)}</span> / <span class="chaos">{Math.round(summary.chaosResist)}</span></span></div>
       </div>
       <div class="findings">
         {#if sanity && data.findings.length === 0}
@@ -310,7 +310,7 @@
     {#if !part}
     <div class="tabbar" role="tablist">
       {#each TABS as t (t.id)}
-        <button class="tab" class:on={opt.activeTab === t.id} role="tab" aria-selected={opt.activeTab === t.id} onclick={() => (opt.activeTab = t.id)}>
+        <button class={["tab", { on: opt.activeTab === t.id }]} role="tab" aria-selected={opt.activeTab === t.id} onclick={() => (opt.activeTab = t.id)}>
           <span>{t.label}</span>
           {#if t.count !== null}<span class="tcount num">{t.count}</span>{/if}
         </button>
@@ -325,7 +325,7 @@
             <span class="label">{m.opt_aim()}</span>
             <div class="seg" role="radiogroup">
               {#each [["balanced", m.opt_aim_balanced()], ["defence", m.opt_aim_defence()], ["damage", m.opt_aim_damage()]] as [id, label]}
-                <button class:on={opt.preset === id} onclick={() => opt.setPreset(id as "balanced" | "defence" | "damage")} disabled={opt.running}>{label}</button>
+                <button class={{ on: opt.preset === id }} onclick={() => opt.setPreset(id as "balanced" | "defence" | "damage")} disabled={opt.running}>{label}</button>
               {/each}
               {#if opt.preset === "custom"}
                 <button class="on" disabled>{m.opt_aim_custom()}</button>
@@ -342,7 +342,7 @@
             <span class="label">{m.opt_dps_stat()}</span>
             <div class="seg" role="radiogroup">
               {#each [["CombinedDPS", m.opt_dps_combined()], ["FullDPS", m.opt_dps_full()], ["AverageDamage", m.opt_dps_avg_hit()], ["TotalDot", m.opt_dps_dot()]] as [id, label]}
-                <button class:on={opt.dpsStat === id} onclick={() => (opt.dpsStat = id as GearDpsStat)} disabled={opt.running}>{label}</button>
+                <button class={{ on: opt.dpsStat === id }} onclick={() => (opt.dpsStat = id as GearDpsStat)} disabled={opt.running}>{label}</button>
               {/each}
             </div>
           </div>
@@ -353,7 +353,7 @@
             <span class="sublabel dim">{m.opt_rolls()}</span>
             <div class="seg" role="radiogroup">
               {#each [[1, m.opt_roll_perfect()], [0.8, m.opt_roll_good()], [0.5, m.opt_roll_average()]] as [v, label]}
-                <button class:on={opt.range === v} onclick={() => (opt.range = v as number)} disabled={opt.running}>{label}</button>
+                <button class={{ on: opt.range === v }} onclick={() => (opt.range = v as number)} disabled={opt.running}>{label}</button>
               {/each}
             </div>
           </div>
@@ -364,7 +364,7 @@
             <label class="wfield"><span class="dim">{m.opt_chaos_res()}</span><input class="input num wnum" type="number" min="-60" max="90" bind:value={opt.chaosTarget} disabled={opt.running} /><span class="dim">%</span></label>
             <div class="seg" role="radiogroup">
               {#each [0, 35, 75] as c}
-                <button class:on={opt.chaosTarget === c} onclick={() => (opt.chaosTarget = c)} disabled={opt.running}>{c}%</button>
+                <button class={{ on: opt.chaosTarget === c }} onclick={() => (opt.chaosTarget = c)} disabled={opt.running}>{c}%</button>
               {/each}
             </div>
             <label class="wfield">
@@ -417,9 +417,7 @@
             <div class="chips">
               {#each gearSlots as e (e.slot)}
                 <button
-                  class="chip"
-                  class:on={opt.chosen.has(e.slot)}
-                  class:muted={e.unique && !opt.replaceUniques}
+                  class={["chip", { on: opt.chosen.has(e.slot), muted: e.unique && !opt.replaceUniques }]}
                   disabled={opt.running}
                   title={e.name ?? m.opt_empty()}
                   onclick={() => opt.toggleSlot(e.slot)}
@@ -488,8 +486,8 @@
               </tbody>
             </table>
             {#each opt.result.proposals as p (p.slot)}
-              {@const rev = opt.gearReviews.get(p.slot)}
-              <div class="prop" class:done={opt.applied.has(p.slot)}>
+              {const rev = $derived(opt.gearReviews.get(p.slot))}
+              <div class={["prop", { done: opt.applied.has(p.slot) }]}>
                 <div class="phead">
                   <span class="pslot">{p.slot}</span>
                   <span class="pbase">{p.base}</span>
@@ -501,7 +499,7 @@
                 </div>
                 {#if rev}
                   <div class="mrev">
-                    <span class="mbadge" class:ok={rev.verdict === "strong_upgrade"} class:warn={rev.verdict !== "strong_upgrade"}>
+                    <span class={["mbadge", { ok: rev.verdict === "strong_upgrade", warn: rev.verdict !== "strong_upgrade" }]}>
                       {gearVerdictLabel(rev.verdict)}
                       {#if rev.confidence > 0}<span class="num">({Math.round(rev.confidence * 100)}%)</span>{/if}
                     </span>
@@ -518,7 +516,7 @@
                 <div class="deltas">
                   {#each DELTA_KEYS as d}
                     {#if p.delta[d.key] !== undefined && Math.abs(p.delta[d.key]) >= 0.5}
-                      {@const rel = relPct(d.key, p.delta[d.key], proposalBase(p, d.key))}
+                      {const rel = $derived(relPct(d.key, p.delta[d.key], proposalBase(p, d.key)))}
                       <span class="dchip {deltaClass(p.delta[d.key])}"><span class="num">{fmtDelta(p.delta[d.key], d.pct)}</span> {d.label}{#if rel}<span class="num rel">({rel})</span>{/if}</span>
                     {/if}
                   {/each}
@@ -547,7 +545,7 @@
             </div>
             <div class="chips">
               {#each optimisableGroups as g (g.index)}
-                <button class="chip" class:on={opt.skillGroups.has(g.index)} disabled={opt.skillRunning} onclick={() => opt.toggleSkillGroup(g.index)}>
+                <button class={["chip", { on: opt.skillGroups.has(g.index) }]} disabled={opt.skillRunning} onclick={() => opt.toggleSkillGroup(g.index)}>
                   {stripPobText(g.displayLabel || g.label || g.skills[0]?.name || `#${g.index}`)}{#if g.isMainSkill}<span class="dim">{` ${m.opt_skill_main().toLowerCase()}`}</span>{/if}
                 </button>
               {/each}
@@ -566,10 +564,9 @@
                     {/if}
                     <div class="chips">
                       {#each g.gems.filter((gem) => gem.support && gem.enabled && !gem.granted) as gem (gem.index)}
-                        {@const locked = opt.skillLocked.has(`${g.index}:${gem.index}`)}
+                        {const locked = $derived(opt.skillLocked.has(`${g.index}:${gem.index}`))}
                         <button
-                          class="chip"
-                          class:locked={locked}
+                          class={["chip", { locked }]}
                           disabled={opt.skillRunning}
                           title={gem.errMsg ? gemErrorText(gem.errMsg) : m.opt_skill_locks_hint()}
                           onclick={() => opt.toggleSkillLock(g.index, gem.index)}
@@ -591,7 +588,7 @@
             <span class="label">{m.opt_skill_target()}</span>
             <div class="seg" role="radiogroup">
               {#each SKILL_TARGETS as [id, label]}
-                <button class:on={opt.skillMetric === id} onclick={() => (opt.skillMetric = id)} disabled={opt.skillRunning}>{label}</button>
+                <button class={{ on: opt.skillMetric === id }} onclick={() => (opt.skillMetric = id)} disabled={opt.skillRunning}>{label}</button>
               {/each}
             </div>
           </div>
@@ -600,7 +597,7 @@
             <span class="label">{m.opt_skill_pool()}</span>
             <div class="seg" role="radiogroup">
               {#each SKILL_POOLS as [id, label]}
-                <button class:on={opt.skillSupportTypes === id} onclick={() => (opt.skillSupportTypes = id)} disabled={opt.skillRunning}>{label}</button>
+                <button class={{ on: opt.skillSupportTypes === id }} onclick={() => (opt.skillSupportTypes = id)} disabled={opt.skillRunning}>{label}</button>
               {/each}
             </div>
             {#if game.isPoe1}
@@ -609,7 +606,7 @@
             <span class="sublabel dim">{m.opt_skill_levels()}</span>
             <div class="seg" role="radiogroup">
               {#each [["match", m.opt_skill_level_match()], ["default", m.opt_skill_level_default()], ["max", m.opt_skill_level_max()]] as [id, label]}
-                <button class:on={opt.skillLevelMode === id} onclick={() => (opt.skillLevelMode = id as SkillOptLevelMode)} disabled={opt.skillRunning}>{label}</button>
+                <button class={{ on: opt.skillLevelMode === id }} onclick={() => (opt.skillLevelMode = id as SkillOptLevelMode)} disabled={opt.skillRunning}>{label}</button>
               {/each}
             </div>
           </div>
@@ -620,7 +617,7 @@
             <span class="sublabel dim">{m.opt_skill_max_cost()}</span>
             <div class="seg" role="radiogroup">
               {#each [[null, m.opt_skill_cost_any()], [0, "0%"], [25, "+25%"], [50, "+50%"]] as [val, label]}
-                <button class:on={opt.skillMaxCostPct === val} onclick={() => (opt.skillMaxCostPct = val as number | null)} disabled={opt.skillRunning}>{label}</button>
+                <button class={{ on: opt.skillMaxCostPct === val }} onclick={() => (opt.skillMaxCostPct = val as number | null)} disabled={opt.skillRunning}>{label}</button>
               {/each}
             </div>
           </div>
@@ -691,16 +688,16 @@
                     {formatNumber(Math.round(grp.before.metric))} -> {formatNumber(Math.round(grp.after.metric))}
                   </span>
                   {#if Math.abs(grp.metricPct) >= 0.05}
-                    <span class="small num" class:up={grp.metricPct > 0} class:down={grp.metricPct < 0}>{fmtPct(grp.metricPct)}</span>
+                    <span class={["small num", { up: grp.metricPct > 0, down: grp.metricPct < 0 }]}>{fmtPct(grp.metricPct)}</span>
                   {/if}
                 </div>
                 {#if grp.swaps.length === 0}
                   <div class="dim small pad">{m.opt_skill_optimal()}</div>
                 {/if}
                 {#each grp.swaps as swap (swap.id)}
-                  {@const picked = opt.selectedCandidate(swap)}
-                  {@const rev = opt.skillReviews.get(swap.id)}
-                  <div class="prop" class:done={opt.skillApplied.has(swap.id)}>
+                  {const picked = $derived(opt.selectedCandidate(swap))}
+                  {const rev = $derived(opt.skillReviews.get(swap.id))}
+                  <div class={["prop", { done: opt.skillApplied.has(swap.id) }]}>
                     <div class="phead">
                       <span class="sfrom">{gameLocale.gem(stripPobText(swap.fromName))}</span>
                       <span class="dim">-></span>
@@ -746,8 +743,7 @@
                       <div class="alts">
                         {#each swap.alternatives as alt (alt.gemId)}
                           <button
-                            class="chip"
-                            class:on={picked.gemId === alt.gemId}
+                            class={["chip", { on: picked.gemId === alt.gemId }]}
                             disabled={opt.skillApplied.has(swap.id)}
                             title={alt.description || gameLocale.gem(alt.name)}
                             onclick={() => opt.selectSkillCandidate(swap.id, alt.gemId)}
@@ -805,7 +801,7 @@
             <div class="seg" role="radiogroup">
               {#each TREE_STATS as [id, label]}
                 <button
-                  class:on={opt.treeStat === id}
+                  class={{ on: opt.treeStat === id }}
                   onclick={() => {
                     opt.treeStatChosen = true;
                     opt.treeStat = id;
@@ -881,7 +877,7 @@
               <div class="node">
                 <span class="nname" title={gameLocale.passive(r.name)}>{gameLocale.passive(r.name)}</span>
                 <span class="ntype dim small">{r.type}</span>
-                <span class="ngain num" class:down={r.power < 0}>{r.power < 0 ? fmtGain(r.power) : "0"}</span>
+                <span class={["ngain num", { down: r.power < 0 }]}>{r.power < 0 ? fmtGain(r.power) : "0"}</span>
                 <span class="npct num down">{r.power < 0 ? relPct(opt.treeRows.key, r.power, opt.treeRows.base) : ""}</span>
                 <span class="nnote dim small">{m.opt_if_removed()} <span class="num">{r.pathDist}</span> {m.opt_depend_on_it()}</span>
                 <button class="btn sm ghost" onclick={() => opt.remove(r.id)} disabled={build.busy > 0}>{m.common_remove()}</button>
@@ -927,7 +923,7 @@
                   <div class="deltas">
                     {#each DELTA_KEYS as d}
                       {#if s.delta[d.key] !== undefined && Math.abs(s.delta[d.key]) >= 0.5}
-                        {@const rel = relPct(d.key, s.delta[d.key], opt.clusters.before?.[d.key])}
+                        {const rel = $derived(relPct(d.key, s.delta[d.key], opt.clusters.before?.[d.key]))}
                         <span class="dchip {deltaClass(s.delta[d.key])}"><span class="num">{fmtDelta(s.delta[d.key], d.pct)}</span> {d.label}{#if rel}<span class="num rel">({rel})</span>{/if}</span>
                       {/if}
                     {/each}
@@ -944,7 +940,7 @@
 </div>
 
 {#if buyFor}
-  {@const w = opt.result?.weights}
+  {const w = $derived(opt.result?.weights)}
   <BuySimilarDialog
     target={{ raw: buyFor.raw, slot: buyFor.slot }}
     weights={w

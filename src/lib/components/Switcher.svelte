@@ -97,14 +97,13 @@
 <svelte:window onpointerdown={outside} onresize={() => open && hide(false)} />
 
 {#snippet tile(src: string | undefined, name: string, size: number, number?: number)}
-  <span class="tile" class:numtile={!src && number != null} style:width="{size}px" style:height="{size}px">
+  <span class={["tile", { numtile: !src && number != null }]} style:width="{size}px" style:height="{size}px">
     {#if src}<img {src} alt="" />{:else if number != null}{number}{:else}<span class="ini">{initials(name)}</span>{/if}
   </span>
 {/snippet}
 
 <button
-  class="picker"
-  class:open
+  class={["picker", { open }]}
   bind:this={trigger}
   aria-haspopup="menu"
   aria-expanded={open}
@@ -143,9 +142,7 @@
       {#if section.title}<div class="mh">{section.title}</div>{/if}
       {#each section.options as option (option.key)}
         <button
-          class="mi"
-          class:off={option.dim}
-          class:action={option.action}
+          class={["mi", { off: option.dim, action: option.action }]}
           role={option.action ? "menuitem" : "menuitemradio"}
           aria-checked={option.action ? undefined : !!option.checked}
           title={option.title}

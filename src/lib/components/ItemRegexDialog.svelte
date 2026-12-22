@@ -23,8 +23,7 @@
 
 <div class="overlay" role="presentation" onclick={onclose}>
   <div
-    class="modal"
-    class:wide
+    class={["modal", { wide }]}
     role="dialog"
     aria-modal="true"
     aria-label={m.regex_title()}

@@ -18,7 +18,7 @@
 </script>
 
 {#if build.info}
-  <div class="sec scroll-hint" class:busy={build.busy > 0} bind:this={el} {@attach scrollHint}>
+  <div class={["sec scroll-hint", { busy: build.busy > 0 }]} bind:this={el} {@attach scrollHint}>
     {#if empty}
       <p class="empty">{m.layout_section_empty()}</p>
     {:else}

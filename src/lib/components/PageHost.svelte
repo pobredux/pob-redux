@@ -63,7 +63,7 @@
     </div>
   {/if}
   {#if drag.target}
-    {@const b = drag.target.box}
+    {const b = $derived(drag.target.box)}
     <div class="drop" style:left="{b.x}px" style:top="{b.y}px" style:width="{b.w}px" style:height="{b.h}px"></div>
   {/if}
 </div>

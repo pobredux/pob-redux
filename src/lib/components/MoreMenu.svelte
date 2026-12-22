@@ -46,14 +46,14 @@
 <svelte:window onpointerdown={outside} onkeydown={(e) => open && e.key === "Escape" && (open = false)} />
 
 <div class="more" bind:this={root}>
-  <button class="btn trigger" class:on={open} aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} {disabled} onclick={() => (open = !open)}>
+  <button class={["btn trigger", { on: open }]} aria-haspopup="menu" aria-expanded={open} aria-label={label} title={label} {disabled} onclick={() => (open = !open)}>
     <Icon name={icon} size={14} />
   </button>
   {#if open}
-    <div class="pop" class:end={align === "end"} class:up role="menu" aria-label={label} bind:this={pop}>
+    <div class={["pop", { end: align === "end", up }]} role="menu" aria-label={label} bind:this={pop}>
       {#each items as item}
         {#if item.separator}<div class="rule" role="separator"></div>{/if}
-        <button class="item" class:danger={item.danger} role="menuitem" disabled={item.disabled} title={item.title} onclick={() => pick(item)}>{item.label}</button>
+        <button class={["item", { danger: item.danger }]} role="menuitem" disabled={item.disabled} title={item.title} onclick={() => pick(item)}>{item.label}</button>
       {/each}
     </div>
   {/if}
