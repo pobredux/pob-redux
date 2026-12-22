@@ -34,24 +34,24 @@
     "i18n": "paraglide-js compile --project ./project.inlang --output-structure locale-modules"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.105",
+    "@ai-sdk/openai-compatible": "^3.0.109",
     "@tauri-apps/api": "~2.13.0",
     "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
-    "ai": "^7.1.5"
+    "ai": "^7.1.15"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "^3.5.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
-    "@tauri-apps/cli": "~2.13.0",
+    "@tauri-apps/cli": "~2.13.1",
     "@types/node": "^26.6.12",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.8.0",
+    "svelte": "^5.62.0",
+    "svelte-check": "^4.8.1",
     "typescript": "^6.0.3",
-    "vite": "^8.4.1"
+    "vite": "^8.4.4"
   },
   "trustedDependencies": [
     "esbuild"
