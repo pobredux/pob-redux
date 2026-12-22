@@ -1,0 +1,101 @@
+From b9276b95a2fb942f96a60a1d30bc7e1843b094a6 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 23:27:10 -0800
+Subject: [PATCH 44/47] Support Intimidate effect and passive sources (upstream
+ PR #2867)
+
+---
+ src/Modules/CalcPerform.lua   | 34 ++++++++++++++++++++++++++++++++++
+ src/Modules/ConfigOptions.lua |  6 +++++-
+ src/Modules/ModParser.lua     |  5 +++++
+ 3 files changed, 44 insertions(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index bbff59051..bbd4fe753 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -833,6 +833,17 @@ local function applyEnemyModifiers(actor, clearCache)
+ 	end
+ end
+ 
++local function inflictedIntimidate(actor)
++	if actor.modDB:Flag(nil, "InflictedIntimidate") then
++		return true
++	end
++	for mod in pairs(actor.appliedEnemyModifiers or { }) do
++		if mod.name == "Condition:Intimidated" and actor.enemy.modDB:EvalMod(mod, nil) then
++			return true
++		end
++	end
++end
++
+ -- Process enemy modifiers and other buffs
+ ---@param env Env
+ ---@param actor Actor
+@@ -3744,6 +3755,29 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 	doActorCharges(env, env.enemy)
+ 	doActorMisc(env, env.enemy)
+ 
++	-- Intimidate does not stack. Scale the existing debuff using the strongest
++	-- known application, rather than adding another copy of the base debuff.
++	if env.mode_effective and enemyDB:GetCondition("Intimidated") then
++		local effect
++		if inflictedIntimidate(env.player) then
++			local inc = modDB:Sum("INC", nil, "IntimidateEffect")
++			if modDB:Flag(nil, "InflictedIntimidate") and modDB:Flag(nil, "InflictedBoostedIntimidate") then
++				inc = inc + modDB:Sum("INC", nil, "BoostedIntimidateEffect")
++			end
++			effect = m_max(0, 10 * (1 + inc / 100))
++		end
++		if env.minion and env.minion.enemy == env.enemy and inflictedIntimidate(env.minion) then
++			effect = m_max(effect or 0, 10 * m_max(0, calcLib.mod(env.minion.modDB, nil, "IntimidateEffect")))
++		end
++		if effect then
++			if enemyDB:GetCondition("Party:Intimidated") then
++				effect = m_max(10, effect)
++			end
++			enemyDB:NewMod("DamageTaken", "INC", effect - 10, "Intimidate Effect")
++			enemyDB:NewMod("Damage", "INC", 10 - effect, "Intimidate Effect")
++		end
++	end
++
+ 	-- Handle consecrated ground effects on enemies
+ 	if enemyDB:Flag(nil, "Condition:OnConsecratedGround") then
+ 		local effect = 1 + modDB:Sum("INC", nil, "ConsecratedGroundEffect") / 100
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 2c056091a..7e6b6663f 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -2001,8 +2001,12 @@ Huge sets the radius to 11.
+ 	{ var = "conditionEnemyIsolated", type = "check", label = "Is the enemy Isolated?", ifEnemyCond = "Isolated", tooltip = "A target is Isolated if none of its allies are within 6m of it.", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Isolated", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+ 	end },
+-	{ var = "conditionEnemyIntimidated", type = "check", label = "Is the enemy Intimidated?", tooltip = "Intimidate is a Debuff that inflicts 10% increased damage taken and 10% reduced damage dealt.", apply = function(val, modList, enemyModList)
++	{ var = "conditionEnemyIntimidated", type = "check", label = "Is the enemy Intimidated?", tooltip = "Assumes you have Intimidated the enemy. Intimidate is a Debuff that inflicts 10% increased damage taken and 10% reduced damage dealt, before modifiers to its effect.", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Intimidated", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
++		modList:NewMod("InflictedIntimidate", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionIntimidatedByBoostedSkill", type = "check", label = "Intimidated by your Boosted Skill?", ifOption = "conditionEnemyIntimidated", ifMod = { "BoostedIntimidateChance", "BoostedIntimidateEffect" }, tooltip = "Assumes a Boosted Skill successfully inflicted Intimidate. This models the active debuff, not its chance to apply or uptime.", apply = function(val, modList, enemyModList)
++		modList:NewMod("InflictedBoostedIntimidate", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+ 	{ var = "conditionEnemyCrushed", type = "check", label = "Is the enemy Crushed?", tooltip = "Crushed enemies have 15% reduced Physical Damage Reduction.", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Crushed", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 06a0d2c9d..f5ddf4019 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5741,6 +5741,11 @@ local specialModList = {
+ 	["hits that stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysStunning" }) },
+ 	["hits that heavy stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysHeavyStunning" }) },
+ 	-- Intimidate
++	["(%d+)%% increased effect of intimidate"] = function(num) return { mod("IntimidateEffect", "INC", num) } end,
++	["(%d+)%% increased effect of intimidate inflicted by boosted skills"] = function(num) return { mod("BoostedIntimidateEffect", "INC", num) } end,
++	["boosted skills have a (%d+)%% chance to intimidate on hit"] = function(num) return { mod("BoostedIntimidateChance", "BASE", num) } end,
++	["enemies you heavy stun while shapeshifted are intimidated for %d+ seconds"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "Condition", var = "Shapeshifted" }, { type = "ActorCondition", actor = "enemy", var = "HeavyStunned" }) },
++	["enemies are intimidated for %d+ seconds when you immobilise them"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "ActorCondition", actor = "enemy", var = "Immobilised" }) },
+ 	["permanently intimidate enemies on block"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "Condition", var = "BlockedRecently" }) },
+ 	["with a murderous eye jewel socketed, intimidate enemies for (%d) seconds on hit with attacks"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "Condition", var = "HaveMurderousEyeJewelIn{SlotName}" }) },
+ 	["enemies taunted by your warcries are intimidated"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated", { type = "Condition", var = "Taunted" }) }, { type = "Condition", var = "UsedWarcryRecently" }) },
+-- 
+2.56.1.windows.1
+
