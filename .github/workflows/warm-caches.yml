@@ -7,17 +7,23 @@ on:
   push:
     branches: [main]
     paths: [Cargo.lock]
+  workflow_run:
+    workflows: [release]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-concurrency:
-  group: warm-caches
-  cancel-in-progress: true
-
 jobs:
   warm:
+    # macOS runners are scarce, so a release's version bump waits for its build instead of competing with it.
+    if: >-
+      (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')) &&
+      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    concurrency:
+      group: warm-caches-${{ matrix.os }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
