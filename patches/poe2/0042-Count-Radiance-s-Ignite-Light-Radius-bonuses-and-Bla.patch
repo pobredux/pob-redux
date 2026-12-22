@@ -1,0 +1,192 @@
+From 03c54d425cb483f73629895232cdc8b4cfc4ab11 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 22:39:39 -0800
+Subject: [PATCH 42/43] Count Radiance's Ignite, Light Radius bonuses and
+ Blackflame (upstream PR #3011)
+
+---
+ src/Data/ModCache.lua       | 11 ++++-------
+ src/Data/SkillStatMap.lua   |  4 ++++
+ src/Data/Skills/other.lua   |  9 +++++++++
+ src/Modules/CalcOffence.lua | 14 ++++++++++----
+ src/Modules/CalcPerform.lua | 15 ++++++++++-----
+ src/Modules/ModParser.lua   |  9 +++++++--
+ 6 files changed, 44 insertions(+), 18 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 1bb5751c8..6f6f02363 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -10051,7 +10051,7 @@ c["If you would lose Energy Shield or Life from taking Damage, Reserve that much
+ c["If you would lose Energy Shield or Life from taking Damage, Reserve that much Nightguard instead if able Nightguard Reservation lasts for 5 seconds"]={nil,"If you would lose Energy Shield or Life from taking Damage, Reserve that much Nightguard instead if able Nightguard Reservation lasts for 5 seconds "}
+ c["If you've Warcried Recently, you and nearby allies have 20% increased Attack, Cast and Movement Speed"]={{[1]={[1]={type="Condition",var="UsedWarcryRecently"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Speed",type="INC",value=20}}},[2]={[1]={type="Condition",var="UsedWarcryRecently"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=20}}}},nil}
+ c["Ignite inflicted with Fire Spells deals Chaos Damage instead of Fire Damage"]={{[1]={[1]={skillType=2,type="SkillType"},[2]={skillType=28,type="SkillType"},flags=0,keywordFlags=0,name="IgniteToChaos",type="FLAG",value=true},[2]={[1]={skillType=2,type="SkillType"},[2]={skillType=28,type="SkillType"},flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="IgniteToChaos",value=true}}},nil}
+-c["Ignite you inflict deals Chaos Damage instead of Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="IgniteToChaos",type="FLAG",value=true}},nil}
++c["Ignite you inflict deals Chaos Damage instead of Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="IgniteToChaos",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="IgniteToChaos",value=true}}},nil}
+ c["Ignited enemies killed by your Hits are destroyed"]={nil,"Ignited enemies killed by your Hits are destroyed "}
+ c["Ignites inflicted with this Weapon Spread to other"]={nil,"Ignites inflicted with this Weapon Spread to other "}
+ c["Ignites inflicted with this Weapon Spread to other Enemies that stay within 2 metres for 0.5 seconds"]={nil,"Ignites inflicted with this Weapon Spread to other Enemies that stay within 2 metres for 0.5 seconds "}
+@@ -10130,8 +10130,8 @@ c["Increases and Reductions to  Cold and Lightning Damage in Radius are transfor
+ c["Increases and Reductions to  Fire and Lightning Damage in Radius are transformed to apply to Cold Damage"]={nil,"Increases and Reductions to  Fire and Lightning Damage in Radius are transformed to apply to Cold Damage "}
+ c["Increases and Reductions to Companion Damage also apply to you"]={{[1]={flags=0,keywordFlags=0,name="CompanionDamageAppliesToPlayer",type="FLAG",value=true}},nil}
+ c["Increases and Reductions to Light Radius also"]={nil,"Increases and Reductions to Light Radius also "}
+-c["Increases and Reductions to Light Radius also apply to Area of Effect at 38% of their value"]={nil,"Increases and Reductions to Light Radius also apply to Area of Effect at 38% of their value "}
+-c["Increases and Reductions to Light Radius also apply to Ignite Magnitude"]={nil,"Increases and Reductions to Light Radius also apply to Ignite Magnitude "}
++c["Increases and Reductions to Light Radius also apply to Area of Effect at 38% of their value"]={{[1]={flags=0,keywordFlags=0,name="LightRadiusAppliesToAreaOfEffect",type="BASE",value=38}},nil}
++c["Increases and Reductions to Light Radius also apply to Ignite Magnitude"]={{[1]={flags=0,keywordFlags=0,name="LightRadiusAppliesToIgniteMagnitude",type="FLAG",value=true}},nil}
+ c["Increases and Reductions to Mana Regeneration Rate also"]={nil,"Increases and Reductions to Mana Regeneration Rate also "}
+ c["Increases and Reductions to Mana Regeneration Rate also apply to Energy Shield Recharge Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegenAppliesToEnergyShieldRecharge",type="FLAG",value=true}},nil}
+ c["Increases and Reductions to Mana Regeneration Rate also apply to Rage Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegenAppliesToRageRegen",type="FLAG",value=true}},nil}
+@@ -12080,8 +12080,7 @@ c["Withered also causes enemies to deal 1% reduced Damage"]={nil,"Withered also
+ c["Withered does not expire on Enemies Ignited by you"]={nil,"Withered does not expire on Enemies Ignited by you "}
+ c["Withered does not expire on Enemies Ignited by you 25% chance to Intimidate Enemies for 4 seconds on Hit"]={nil,"Withered does not expire on Enemies Ignited by you 25% chance to Intimidate Enemies for 4 seconds on Hit "}
+ c["Withered you inflict also increases Chaos Hit Damage Taken"]={{[1]={flags=0,keywordFlags=0,name="WitheredAddsChaosHitDamageTaken",type="FLAG",value=true}},nil}
+-c["Withered you inflict also increases Fire Hit Damage Taken"]={nil,"Withered you inflict also increases Fire Hit Damage Taken "}
+-c["Withered you inflict also increases Fire Hit Damage Taken Withered does not expire on Enemies Ignited by you"]={nil,"Withered you inflict also increases Fire Hit Damage Taken Withered does not expire on Enemies Ignited by you "}
++c["Withered you inflict also increases Fire Hit Damage Taken"]={{[1]={flags=0,keywordFlags=0,name="WitheredAddsFireHitDamageTaken",type="FLAG",value=true}},nil}
+ c["Withered you inflict has infinite Duration"]={nil,"Withered you inflict has infinite Duration "}
+ c["Withering Disintegration"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Withering Disintegration"},[2]={flags=0,keywordFlags=0,name="Condition:HaveWitheringDisintegration",type="FLAG",value=true}},nil}
+ c["You Recoup 10% of damage taken by your Shades as Life"]={nil,"You Recoup 10% of damage taken by your Shades as Life "}
+@@ -12339,8 +12338,6 @@ c["Zealot's Oath during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},
+ c["additional Elemental Infusion of the same type"]={nil,"additional Elemental Infusion of the same type "}
+ c["additional Rune-only sockets:"]={{},nil}
+ c["also Leech the same amount of Life"]={nil,"also Leech the same amount of Life "}
+-c["apply to Ignite Magnitude"]={nil,"apply to Ignite Magnitude "}
+-c["apply to Ignite Magnitude Enemies in your Presence are Ignited as though dealt 100 Base Fire Damage"]={nil,"apply to Ignite Magnitude Enemies in your Presence are Ignited as though dealt 100 Base Fire Damage "}
+ c["apply to amount of Mana Recovered by Flasks"]={nil,"apply to amount of Mana Recovered by Flasks "}
+ c["as being boosted by Chilled Ground"]={nil,"as being boosted by Chilled Ground "}
+ c["as being boosted by Chilled Ground Wind Skills which can be boosted by Elemental Ground Surfaces count"]={nil,"as being boosted by Chilled Ground Wind Skills which can be boosted by Elemental Ground Surfaces count "}
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 295bfa2e7..7cf903f7e 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -202,6 +202,10 @@ return function(mod, flag, skill)
+ ["additive_arrow_speed_modifiers_apply_to_area_of_effect"] = {
+ 	skill("arrowSpeedAppliesToAreaOfEffect", true),
+ },
++["additive_modifiers_to_light_radius_also_apply_to_area_of_effect"] = {
++	mod("LightRadiusAppliesToAreaOfEffect", "BASE", nil),
++	value = 100,
++},
+ ["modifiers_to_warcry_damage_also_apply_to_this"] = {
+ 	flag("WarcryDamageAppliesToSkill"),
+ },
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index fd954a19e..d41397d31 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -33266,8 +33266,17 @@ skills["RadiancePlayer"] = {
+ 			incrementalEffectiveness = 0.17000000178814,
+ 			damageIncrementalEffectiveness = 0.010599999688566,
+ 			statDescriptionScope = "radiance",
++			statMap = {
++				["base_skill_show_average_damage_instead_of_dps"] = {
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
++				fakeHit = true,
++			},
++			baseMods = {
++				mod("EnemyIgniteChance", "BASE", 100),
++				flag("NeverCrit"),
+ 			},
+ 			constantStats = {
+ 				{ "skill_desired_amount_override", 1 },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index bc6d9c093..bfd357086 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1347,11 +1347,17 @@ function calcs.offence(env, actor, activeSkill)
+ 			skillModList:NewMod("Accuracy", "INC", mod.value, mod.source, mod.flags, mod.keywordFlags, unpack(mod))
+ 		end
+ 	end
+-	if skillModList:Flag(nil, "LightRadiusAppliesToAreaOfEffect") then
+-		-- Light Radius conversion from Wreath of Phrecia
+-		for i, value in ipairs(skillModList:Tabulate("INC",  { }, "LightRadius")) do
++	local lightRadiusToArea = skillModList:Sum("BASE", skillCfg, "LightRadiusAppliesToAreaOfEffect")
++	local lightRadiusToIgnite = skillModList:Flag(skillCfg, "LightRadiusAppliesToIgniteMagnitude")
++	if lightRadiusToArea or lightRadiusToIgnite then
++		for _, value in ipairs(skillModList:Tabulate("INC", skillCfg, "LightRadius")) do
+ 			local mod = value.mod
+-			skillModList:NewMod("AreaOfEffect", "INC", m_floor(mod.value / 2), mod.source, mod.flags, mod.keywordFlags, unpack(mod))
++			if lightRadiusToArea then
++				skillModList:NewMod("AreaOfEffect", "INC", m_floor(mod.value * lightRadiusToArea / 100), mod.source, mod.flags, mod.keywordFlags, unpack(mod))
++			end
++			if lightRadiusToIgnite then
++				skillModList:NewMod("AilmentMagnitude", "INC", mod.value, mod.source, mod.flags, bor(mod.keywordFlags, KeywordFlag.Ignite), unpack(mod))
++			end
+ 		end
+ 	end
+ 	if skillModList:Flag(nil, "LightRadiusAppliesToDamage") then
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 4c3958364..bbff59051 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -975,10 +975,15 @@ local function doActorMisc(env, actor)
+ 			modDB:NewMod("Condition:CanWither", "FLAG", true, "Config")
+ 			local effect = modDB:Max(nil, "WitherEffectStack")
+ 			enemyDB:NewMod("DamageTakenOverTime", "INC", effect, "Withered", { type = "Multiplier", var = "WitheredStack", limit = 10 } )
+-			local chaosHitEffect = modDB:Max(nil, "WitherChaosHitEffectStack")
+-			if chaosHitEffect then
++			local playerEffect = modDB:Max(nil, "WitherPlayerEffectStack")
++			if playerEffect then
+ 				local playerStackLimit = enemyDB:Override(nil, "WitheredStacksFromYou") or 10
+-				enemyDB:NewMod("ChaosDamageTaken", "INC", chaosHitEffect, "Withered", ModFlag.Hit, { type = "Multiplier", var = "WitheredStack", limit = playerStackLimit })
++				if modDB:Flag(nil, "WitheredAddsChaosHitDamageTaken") then
++					enemyDB:NewMod("ChaosDamageTaken", "INC", playerEffect, "Withered", ModFlag.Hit, { type = "Multiplier", var = "WitheredStack", limit = playerStackLimit })
++				end
++				if modDB:Flag(nil, "WitheredAddsFireHitDamageTaken") then
++					enemyDB:NewMod("FireDamageTaken", "INC", playerEffect, "Withered", ModFlag.Hit, { type = "Multiplier", var = "WitheredStack", limit = playerStackLimit })
++				end
+ 			end
+ 		end
+ 		if modDB:Flag(nil, "Condition:CanInflictIncision") then
+@@ -2939,8 +2944,8 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		if activeSkill.skillModList:Flag(nil, "Condition:CanWither") or (activeSkill.minion and env.minion and env.minion.modDB:Flag(nil, "Condition:CanWither")) then
+ 			local effect = activeSkill.minion and 5 or m_floor(5 * (1 + modDB:Sum("INC", nil, "WitherEffect") / 100))
+ 			modDB:NewMod("WitherEffectStack", "MAX", effect)
+-			if not activeSkill.minion and modDB:Flag(nil, "WitheredAddsChaosHitDamageTaken") then
+-				modDB:NewMod("WitherChaosHitEffectStack", "MAX", effect)
++			if not activeSkill.minion then
++				modDB:NewMod("WitherPlayerEffectStack", "MAX", effect)
+ 			end
+ 		end
+ 		if activeSkill.skillModList:Flag(nil, "ApplyCriticalWeakness") then
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 95cd74212..d60ce17a9 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -3858,7 +3858,8 @@ local specialModList = {
+ 	["modifiers to claw critical hit chance also apply to unarmed attack critical hit chance"] = { flag("ClawCritChanceAppliesToUnarmed") },
+ 	["modifiers to claw critical hit chance also apply to unarmed critical hit chance with melee skills"] = { flag("ClawCritChanceAppliesToUnarmed") },
+ 	["increases and reductions to light radius also apply to accuracy"] = { flag("LightRadiusAppliesToAccuracy") },
+-	["increases and reductions to light radius also apply to area of effect at 50%% of their value"] = { flag("LightRadiusAppliesToAreaOfEffect") },
++	["increases and reductions to light radius also apply to area of effect at (%d+)%% of their value"] = function(num) return { mod("LightRadiusAppliesToAreaOfEffect", "BASE", num) } end,
++	["increases and reductions to light radius also apply to ignite magnitude"] = { flag("LightRadiusAppliesToIgniteMagnitude") },
+ 	["increases and reductions to light radius also apply to damage"] = { flag("LightRadiusAppliesToDamage") },
+ 	["increases and reductions to cast speed also apply to trap throwing speed"] = { flag("CastSpeedAppliesToTrapThrowingSpeed") },
+ 	["spells have %+([%d%.]+) seconds? to total cast time"] = function(num) return { mod("TotalCastTime", "BASE", num, nil, ModFlag.Spell) } end,
+@@ -4160,7 +4161,10 @@ local specialModList = {
+ 	} end,
+ 	["enemies ignited by you during f?l?a?s?k? ?effect take (%d+)%% increased damage"] = function(num) return { mod("EnemyModifier", "LIST", { mod = mod("DamageTaken", "INC", num) }, { type = "ActorCondition", actor = "enemy", var = "Ignited" }) } end,
+ 	["enemies ignited by you take chaos damage instead of fire damage from ignite"] = { flag("IgniteToChaos") },
+-	["ignite you inflict deals chaos damage instead of fire damage"] = { flag("IgniteToChaos") },
++	["ignite you inflict deals chaos damage instead of fire damage"] = {
++		flag("IgniteToChaos"),
++		mod("SkillData", "LIST", { key = "IgniteToChaos", value = true }),
++	},
+ 	["enemies chilled by your hits are shocked"] = {
+ 		mod("ShockBase", "BASE", data.nonDamagingAilment["Shock"].default, { type = "ActorCondition", actor = "enemy", var = "ChilledByYourHits" }),
+ 		mod("EnemyModifier", "LIST", { mod = flag("Condition:Shocked", { type = "Condition", var = "ChilledByYourHits" }) })
+@@ -4683,6 +4687,7 @@ local specialModList = {
+ 	["(%d+)%% chance to inflict corrosion on hit with attacks"] = { flag("Condition:CanCorrode") },
+ 	["(%d+)%% chance to inflict withered for (%d+) seconds on hit"] = { flag("Condition:CanWither") },
+ 	["withered you inflict also increase[sd] chaos hit damage taken"] = { flag("WitheredAddsChaosHitDamageTaken") },
++	["withered you inflict also increase[sd] fire hit damage taken"] = { flag("WitheredAddsFireHitDamageTaken") },
+ 	["melee weapon hits inflict (%d+) withered debuffs for (%d+) seconds"] = { flag("Condition:CanWither") },
+ 	["inflict withered for (%d+) seconds on hit if you've cast (.-) in the past (%d+) seconds"] = function (_, _, curse) return { flag("Condition:CanWither", { type = "Condition", var = "SelfCast"..curse:gsub("^%l", string.upper):gsub(" %l", string.upper):gsub(" ", "") }) } end,
+ 	["(%d+)%% chance for attack hits to apply t?e?n? ?incision"] = { flag("Condition:CanInflictIncision") },
+-- 
+2.56.1.windows.1
+

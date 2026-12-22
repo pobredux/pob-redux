@@ -835,6 +835,7 @@ local function openBuild(path, name, xml)
 	if calcsSelection.sync() then changed = true end
 	local unsaved = build.unsaved
 	if itemUtil.minionOwnSet() then changed = true end
+	if M._questFlags.apply() then changed = true end
 	if changed then
 		refresh()
 		if not unsaved then
@@ -11695,6 +11696,52 @@ function plannerUtil.allocCampaignRewards(spec, level)
 			spec.allocNodes[node.id] = node
 		end
 	end
+end
+
+M._questFlags = {
+	choices = {
+		MedallionSerpentActive = { 22820, 1 }, MedallionHyenaActive = { 22820, 2 },
+		SnakeLadyPotionUsed1 = { 52660, 1 }, SnakeLadyPotionUsed2 = { 52660, 2 }, SnakeLadyPotionUsed3 = { 52660, 3 },
+		Act4KaomTotemUsed = { 61963, 1 }, Act4RakiataTotemUsed = { 61963, 2 },
+		Tattoo1Used = { 30762, 1 }, Tattoo1_2Used = { 30762, 2 },
+		Tattoo2Used = { 61559, 1 }, Tattoo2_2Used = { 61559, 2 },
+		Tattoo3Used = { 7855, 1 }, Tattoo3_2Used = { 7855, 2 },
+		JusticeScaleActive1 = { 64768, 1 }, JusticeScaleActive2 = { 64768, 2 },
+	},
+}
+
+-- Some planners save quest rewards as Config flags, and only the ones with a choice.
+function M._questFlags.apply()
+	if not IS_POE2 then return false end
+	local input, picks, found = build.configTab.input, {}, false
+	for name, value in pairs(input) do
+		local pick = name:match("^quest") and type(value) == "string" and M._questFlags.choices[value:gsub("_+$", "")]
+		if pick then
+			picks[pick[1]] = pick[2]
+			input[name] = nil
+			found = true
+		end
+	end
+	if not found then return false end
+	for _, spec in ipairs(build.treeTab.specList) do
+		local taken = not spec.tree.campaignRewards
+		for _, reward in ipairs(spec.tree.campaignRewards or {}) do
+			taken = taken or spec.allocNodes[reward.id] ~= nil
+		end
+		if not taken then
+			plannerUtil.allocCampaignRewards(spec, build.characterLevel or 1)
+			for id, option in pairs(picks) do
+				local node = spec.nodes[id]
+				if node and node.options and node.options[option] then
+					spec:SwitchVariantNode(id, node.options[option].effectId)
+					node.alloc = true
+					spec.allocNodes[id] = node
+				end
+			end
+			spec:BuildAllDependsAndPaths()
+		end
+	end
+	return true
 end
 
 function plannerUtil.connectors(spec, listed)
