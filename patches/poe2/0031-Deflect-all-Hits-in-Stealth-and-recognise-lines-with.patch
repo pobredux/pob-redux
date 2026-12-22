@@ -1,0 +1,155 @@
+From 21e271b5bd82dfe00fa50b01db71b245fdb4efdc Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 17:50:30 -0800
+Subject: [PATCH] Deflect all Hits in Stealth and recognise lines without a
+ stat
+
+---
+ src/Data/ModCache.lua       | 26 +++++++++++++-------------
+ src/Modules/CalcDefence.lua |  3 +++
+ src/Modules/ModParser.lua   |  8 ++++++++
+ 3 files changed, 24 insertions(+), 13 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index f9e736c8b..d4bf07eba 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -1657,7 +1657,7 @@ c["1% reduced Mana Cost of Skills per 10 Devotion"]={{[1]={[1]={actor="parent",d
+ c["10 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=10}},nil}
+ c["10 Life Regeneration per second per Socket filled"]={{[1]={[1]={type="Multiplier",var="RunesSocketedIn{SlotName}"},flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=10}},nil}
+ c["10 Life gained when you Block"]={{[1]={flags=0,keywordFlags=0,name="LifeOnBlock",type="BASE",value=10}},nil}
+-c["10% Chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
++c["10% Chance to build an additional Combo on Hit"]={{},nil}
+ c["10% Global chance to Blind Enemies on Hit"]={{[1]={flags=0,keywordFlags=0,name="BlindChance",type="BASE",value=10}},nil}
+ c["10% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
+ c["10% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},[2]={skillType=157,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=10}},nil}
+@@ -3129,7 +3129,7 @@ c["20"]={{}," "}
+ c["20 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=20}},nil}
+ c["20 Life gained on Kill per Frenzy Charge"]={{[1]={[1]={type="Condition",var="KilledRecently"},[2]={type="Multiplier",var="FrenzyCharge"},flags=0,keywordFlags=0,name="Life",type="BASE",value=20}},"  gained   "}
+ c["20 to 30 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=20},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=30}},nil}
+-c["20% Chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
++c["20% Chance to build an additional Combo on Hit"]={{},nil}
+ c["20% Life Recovery from Flasks also applies to Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskRecoveryAppliesToWard",type="BASE",value=20}},nil}
+ c["20% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
+ c["20% Surpassing Chance to create an additional Fissure +10 to Strength"]={{[1]={flags=0,keywordFlags=0,name="Str",type="BASE",value=20}},"% Surpassing Chance to create an additional Fissure +10 to  "}
+@@ -3171,7 +3171,7 @@ c["20% chance to Trigger Level 20 Shade Form when you Use a Socketed Skill"]={{}
+ c["20% chance to Trigger Level 20 Summon Volatile Anomaly on Kill"]={{}," to Trigger Level 20 Summon Volatile Anomaly  "}
+ c["20% chance to Trigger Level 20 Tentacle Whip on Kill"]={{}," to Trigger Level 20 Tentacle Whip  "}
+ c["20% chance to Trigger Level 25 Summon Spectral Wolf on Critical Hit with this Weapon"]={{}," to Trigger Level 25 Summon Spectral Wolf  "}
+-c["20% chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
++c["20% chance to build an additional Combo on Hit"]={{},nil}
+ c["20% chance to deal your Thorns Damage to Enemies you Hit with Melee Attacks"]={{[1]={flags=288,keywordFlags=0,name="Damage",type="BASE",value=20}}," to deal your  to Enemies you Hit  "}
+ c["20% chance to double Projectiles of Merging Skills"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=20}}," to double  of Merging Skills "}
+ c["20% chance to gain Onslaught for 3 seconds when you kill an"]={{[1]={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},"  when you kill an "}
+@@ -4161,7 +4161,7 @@ c["30% chance to Blind Enemies on Critical Hit"]={{}," to Blind Enemies "}
+ c["30% chance to Poison on Hit"]={{[1]={flags=0,keywordFlags=0,name="PoisonChance",type="BASE",value=30}},nil}
+ c["30% chance to Poison on Hit with Attacks"]={{[1]={flags=0,keywordFlags=65536,name="PoisonChance",type="BASE",value=30}},nil}
+ c["30% chance to Shock"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockChance",type="BASE",value=30}},nil}
+-c["30% chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
++c["30% chance to build an additional Combo on Hit"]={{},nil}
+ c["30% chance to gain a Frenzy Charge on kill"]={nil,"a Frenzy Charge  "}
+ c["30% chance to gain a Power Charge on kill"]={nil,"a Power Charge  "}
+ c["30% chance to gain a Power Charge when you Stun"]={nil,"a Power Charge when you Stun "}
+@@ -4472,7 +4472,7 @@ c["33% Surpassing chance to extract an additional Impale"]={{[1]={flags=0,keywor
+ c["33% chance for Recouped Life or Mana to have 1000% increased Recoup Speed"]={{[1]={flags=0,keywordFlags=0,name="Life",type="BASE",value=33}}," for Recouped  or Mana to have 1000% increased Recoup Speed "}
+ c["33% chance to Aggravate Bleeding on Hit"]={{}," to Aggravate Bleeding  "}
+ c["33% chance to avoid Projectiles"]={{[1]={flags=0,keywordFlags=0,name="AvoidProjectilesChance",type="BASE",value=33}},nil}
+-c["33% chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
++c["33% chance to build an additional Combo on Hit"]={{},nil}
+ c["33% chance to count as being boosted by Chilled Ground"]={{}," to count as being boosted by Chilled Ground "}
+ c["33% chance to count as being boosted by Chilled Ground 50% reduced Duration of Curses on you"]={{[1]={flags=0,keywordFlags=2,name="Duration",type="BASE",value=33}}," to count as being boosted by Chilled Ground 50% reduced   on you "}
+ c["33% chance to count as being boosted by Ignited Ground,"]={{}," to count as being boosted by Ignited Ground, "}
+@@ -4967,7 +4967,7 @@ c["45 to 90 added Physical Thorns damage per Runic Plate"]={{[1]={flags=32,keywo
+ c["45% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanHavePuppetMaster",type="FLAG",value=true}},nil}
+ c["45% additional Physical Damage Reduction during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=45}},nil}
+ c["45% chance to Blind Enemies on Critical Hit"]={{}," to Blind Enemies "}
+-c["45% chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
++c["45% chance to build an additional Combo on Hit"]={{},nil}
+ c["45% faster start of Energy Shield Recharge"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldRechargeFaster",type="INC",value=45}},nil}
+ c["45% increased Archon Buff duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=45}}," Archon Buff  "}
+ c["45% increased Area Damage"]={{[1]={flags=512,keywordFlags=0,name="Damage",type="INC",value=45}},nil}
+@@ -5029,7 +5029,7 @@ c["5 Maximum Void Charges"]={{[1]={flags=0,keywordFlags=0,name="FlaskCharges",ty
+ c["5 to 10 Added Attack Fire Damage per 25 Strength"]={{[1]={[1]={div=25,stat="Str",type="PerStat"},flags=0,keywordFlags=65536,name="FireMin",type="BASE",value=5},[2]={[1]={div=25,stat="Str",type="PerStat"},flags=0,keywordFlags=65536,name="FireMax",type="BASE",value=10}},nil}
+ c["5 to 10 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=5},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=10}},nil}
+ c["5 to 9 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=5},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=9}},nil}
+-c["5% Chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
++c["5% Chance to build an additional Combo on Hit"]={{},nil}
+ c["5% Surpassing chance for Slam Skills to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=5}},nil}
+ c["5% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=5}},nil}
+ c["5% Surpassing chance per monster Power for Freeze you inflict to be Consumable +1 time before being removed"]={{},"% Surpassing chance per monster Power for Freeze you inflict to be Consumable +1 time before being removed "}
+@@ -8074,7 +8074,7 @@ c["Chain from Terrain an additional time"]={nil,"Chain from Terrain an additiona
+ c["Chain from Terrain an additional time Cannot collide with targets"]={nil,"Chain from Terrain an additional time Cannot collide with targets "}
+ c["Chance is doubled against Undead and Demons"]={{},"Chance  against Undead and Demons "}
+ c["Chance to Block Damage is Lucky"]={{[1]={flags=0,keywordFlags=0,name="BlockChanceIsLucky",type="FLAG",value=true}},nil}
+-c["Chance to Deflect Hits is Lucky if Stealth has broken Recently"]={nil,"Chance to Deflect Hits is Lucky if Stealth has broken Recently "}
++c["Chance to Deflect Hits is Lucky if Stealth has broken Recently"]={{[1]={[1]={type="Condition",var="StealthBrokenRecently"},flags=0,keywordFlags=0,name="DeflectIsLucky",type="FLAG",value=true}},nil}
+ c["Chance to Deflect Hits is Lucky if Stealth has broken Recently Surprise enemies in your Presence when you break Stealth"]={nil,"Chance to Deflect Hits is Lucky if Stealth has broken Recently Surprise enemies in your Presence when you break Stealth "}
+ c["Chance to Deflect is Lucky"]={{[1]={flags=0,keywordFlags=0,name="DeflectIsLucky",type="FLAG",value=true}},nil}
+ c["Chance to Deflect is Lucky while on Low Life"]={{[1]={[1]={type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="DeflectIsLucky",type="FLAG",value=true}},nil}
+@@ -8439,9 +8439,9 @@ c["Defend with 200% of Armour during effect"]={{[1]={flags=0,keywordFlags=0,name
+ c["Defend with 200% of Armour while you have Energy Shield"]={{[1]={[1]={type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="ArmourDefense",type="MAX",value=100}},nil}
+ c["Deflect Hits you take if you haven't Deflected Recently"]={nil,"Deflect Hits you take if you haven't Deflected Recently "}
+ c["Deflect Hits you take if you haven't Deflected Recently Deflecting grants a Frenzy Charge if you haven't Deflected Recently"]={nil,"Deflect Hits you take if you haven't Deflected Recently Deflecting grants a Frenzy Charge if you haven't Deflected Recently "}
+-c["Deflect all Hits while in Stealth"]={nil,"Deflect all Hits while in Stealth "}
++c["Deflect all Hits while in Stealth"]={{[1]={[1]={type="Condition",var="InStealth"},flags=0,keywordFlags=0,name="AlwaysDeflect",type="FLAG",value=true}},nil}
+ c["Deflect all Hits while in Stealth Grants Skill: Into The Shadows"]={nil,"Deflect all Hits while in Stealth Grants Skill: Into The Shadows "}
+-c["Deflect all Hits you take while you have Endurance Charges"]={nil,"Deflect all Hits you take while you have Endurance Charges "}
++c["Deflect all Hits you take while you have Endurance Charges"]={{[1]={[1]={stat="EnduranceCharges",threshold=1,type="StatThreshold"},flags=0,keywordFlags=0,name="AlwaysDeflect",type="FLAG",value=true}},nil}
+ c["Deflect all Hits you take while you have Endurance Charges 25% reduced Endurance Charge Duration"]={nil,"Deflect all Hits you take while you have Endurance Charges 25% reduced Endurance Charge Duration "}
+ c["Deflected Hits cannot inflict Bleeding on you"]={nil,"Deflected Hits cannot inflict Bleeding on you "}
+ c["Deflected Hits cannot inflict Maim on you"]={nil,"Deflected Hits cannot inflict Maim on you "}
+@@ -8607,7 +8607,7 @@ c["Enemies take 5% increased Damage for each Elemental Ailment type among your A
+ c["Enemies take 5% increased Elemental Damage from your Hits for each Withered you have inflicted on them"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={limit=15,type="Multiplier",var="WitheredStack"},flags=0,keywordFlags=0,name="ElementalDamageTaken",type="INC",value=5}}}},nil}
+ c["Enemies that stay within 2 metres for 0.5 seconds"]={nil,"Enemies that stay within 2 metres for 0.5 seconds "}
+ c["Enemies that stay within 2 metres for 0.5 seconds Modifiers which make Ignite deal damage faster also affect how quickly it Spreads"]={nil,"Enemies that stay within 2 metres for 0.5 seconds Modifiers which make Ignite deal damage faster also affect how quickly it Spreads "}
+-c["Enemies within 10 metres have 15% reduced Stealth detection range"]={nil,"Enemies within 10 metres have 15% reduced Stealth detection range "}
++c["Enemies within 10 metres have 15% reduced Stealth detection range"]={{},nil}
+ c["Enemies within 2 metres of your Shades are Haunted"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanInflictHaunted",type="FLAG",value=true}},nil}
+ c["Enemies you Attack Reflect 100 Physical Damage to you"]={nil,"Enemies you Attack Reflect 100 Physical Damage to you "}
+ c["Enemies you Attack have 20% chance to Reflect 35 to 50 Chaos Damage to you"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Attack"},flags=0,keywordFlags=0,name="ChaosDamage",type="BASE",value=20}}}}," to Reflect 35 to 50  to you "}
+@@ -8856,10 +8856,10 @@ c["Gain 1 Rage on Melee Hit while a Buried Blade is in your Presence"]={{[1]={fl
+ c["Gain 1 Rage when you kill an enemy affected by Abyssal Wasting"]={{}," Rage  affected by Abyssal Wasting "}
+ c["Gain 1 Rage when you kill an enemy affected by Abyssal Wasting Abyssal Wasting also applies -10% to Fire Resistance"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="FireResist",type="BASE",value=1}}," Rage  affected by Abyssal Wasting Abyssal Wasting also applies -10% to  "}
+ c["Gain 1 Rage when your Hit Ignites a target"]={{}," Rage when your Hit Ignites a target "}
+-c["Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies"]={{}," Reaper's Touch per Power of slain Rare or Unique Enemies "}
++c["Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies"]={{},nil}
+ c["Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies 15% more Damage against Rare and Unique enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="RareOrUnique"},flags=0,keywordFlags=0,name="Damage",type="BASE",value=1}}," Reaper's Touch per Power of slain Rare or Unique Enemies 15% more   "}
+ c["Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies Culling Strike"]={{}," Reaper's Touch per Power of slain Rare or Unique Enemies Culling Strike "}
+-c["Gain 1 Reaper's Touch when you Hit a Rare or Unique Enemy with Unarmed Attacks"]={{}," Reaper's Touch when you Hit a Rare or Unique Enemy  "}
++c["Gain 1 Reaper's Touch when you Hit a Rare or Unique Enemy with Unarmed Attacks"]={{},nil}
+ c["Gain 1 Reckoning when Hit by an Enemy"]={{}," Reckoning when Hit by an Enemy "}
+ c["Gain 1 Reckoning when Hit by an Enemy Adds 48 to 79 Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="BASE",value=1}}," Reckoning when Hit by an Enemy Adds 48 to 79  "}
+ c["Gain 1 Runefather's Boast per Power of targets affected by Runefather's Challenge you kill"]={{}," Runefather's Boast per Power of targets affected by Runefather's Challenge you kill "}
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 26cbf21ed..3866f2958 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -1578,6 +1578,9 @@ function calcs.defence(env, actor)
+ 			local notDeflect = 1 - output.DeflectChance / 100
+ 			output.DeflectChance = (1 - notDeflect * notDeflect) * 100
+ 		end
++		if modDB:Flag(nil, "AlwaysDeflect") then
++			output.DeflectChance = 100
++		end
+ 		output.DeflectEffect = m_min(m_max(data.misc.DeflectEffect + modDB:Sum("BASE", nil, "DeflectEffect"), 0), 100)
+ 		if breakdown then
+ 			breakdown.DeflectChance = {
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index d7981ff13..dc9bd4f57 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -4429,6 +4429,14 @@ local specialModList = {
+ 	["prevent %+(%d+)%% of damage from deflected hits"] = function(num) return { mod("DeflectEffect", "BASE", num) } end,
+ 	["chance to deflect is lucky"] = { flag("DeflectIsLucky") },
+ 	["chance to deflect is lucky while on low life"] = { flag("DeflectIsLucky", { type = "Condition", var = "LowLife" }), },
++	["chance to deflect hits is lucky if stealth has broken recently"] = { flag("DeflectIsLucky", { type = "Condition", var = "StealthBrokenRecently" }) },
++	["deflect all hits while in stealth"] = { flag("AlwaysDeflect", { type = "Condition", var = "InStealth" }) },
++	["deflect all hits you take while you have endurance charges"] = { flag("AlwaysDeflect", { type = "StatThreshold", stat = "EnduranceCharges", threshold = 1 }) },
++	-- Recognised lines that no calculated stat depends on
++	["(%d+)%% chance to build an additional combo on hit"] = { },
++	["gain (%d+) reaper's touch per power of slain rare or unique enemies"] = { },
++	["gain (%d+) reaper's touch when you hit a rare or unique enemy with unarmed attacks"] = { },
++	["enemies within (%d+) metres have (%d+)%% reduced stealth detection range"] = { },
+ 	["y?o?u?r? ?chance to suppress spell damage is lucky"] = { flag("SpellSuppressionChanceIsLucky") },
+ 	["y?o?u?r? ?chance to suppress spell damage is unlucky"] = { flag("SpellSuppressionChanceIsUnlucky") },
+ 	["prevent %+(%d+)%% of suppressed spell damage"] = function(num) return { mod("SpellSuppressionEffect", "BASE", num) } end,
