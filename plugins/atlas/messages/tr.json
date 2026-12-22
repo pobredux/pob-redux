@@ -98,7 +98,11 @@
   "atlas_reset": "Sıfırla",
   "atlas_reset_title": "Tüm pasifleri iade et",
   "atlas_optimise": "İyileştir",
-  "atlas_optimise_title": "Aynı önemli pasiflere, kilit taşlarına ve uç düğümlere daha az puanla ulaşın",
+  "atlas_optimise_title": "Aynı önemli pasiflere, kilit taşlarına, uç düğümlere ve kilitli pasiflere daha az puanla ulaşın",
+  "atlas_tip_lock": "Kilitlemek için {keys}tıklayın; İyileştir bunu korur",
+  "atlas_tip_unlock": "İyileştir için kilitli. Kilidi açmak için {keys}tıklayın",
+  "atlas_lock_matches": "Bulunan pasifleri kilitle",
+  "atlas_lock_matches_title": "Bu plandaki bulunan pasifleri kilitleyin; İyileştir bunları korur. Kilidi açmak için yeniden tıklayın",
   "atlas_optimised": "Tasarruf edilen puan: {count}",
   "atlas_optimal": "Daha kısa yol bulunamadı",
   "atlas_link": "Paylaşım kodu"

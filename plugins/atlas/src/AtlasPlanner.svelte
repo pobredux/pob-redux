@@ -47,7 +47,7 @@
   let hovered = $state<number | null>(null);
   let query = $state("");
   let matchAt = 0;
-  let colors = $state({ focus: "#6ea8ff", bad: "#f06a6a" });
+  let colors = $state({ focus: "#6ea8ff", bad: "#f06a6a", lock: "#ffffff" });
 
   let id = $state(newId());
   let saved = $state(false);
@@ -72,6 +72,8 @@
   const timeline = $derived(planner.points === null);
   const used = $derived(planner.steps.length);
   const found = $derived(matches(atlas, query));
+  const foundPlanned = $derived([...found].filter((f) => planner.planned.has(f)));
+  const foundLocked = $derived(planner.allLocked(foundPlanned));
   const cluster = $derived(content ? clusterOf(atlas, content) : NONE);
   const lit = $derived(cluster.size ? new Set([...found, ...cluster]) : found);
   const rest = $derived({ alpha: UNPLANNED_ALPHA[unplanned], keep: lit });
@@ -80,7 +82,7 @@
   const drawn = $derived(nodes(planner, rest));
   const shown = $derived(click ? preview(planner, click.ids, click.mode) : { edges: null, nodes: null });
   const ringed = $derived(
-    marks(atlas, { matches: lit, hovered, warn: click && click.mode !== "take" ? click.ids : NONE, accent: colors.focus, bad: colors.bad }),
+    marks(atlas, { matches: lit, locked: planner.locked, hovered, warn: click && click.mode !== "take" ? click.ids : NONE, accent: colors.focus, bad: colors.bad, lock: colors.lock }),
   );
   const layers: TreeLayers = $derived({ below: base, hoverBelow: shown.edges, nodes: drawn, hoverNodes: shown.nodes, marks: ringed });
   const effects = $derived(effectLines(atlas, planner.steps.slice(0, planner.cursor), planner.choices));
@@ -260,10 +262,11 @@
     if (altHeld) openPicker();
   }
 
-  function onNode(nid: number) {
+  function onNode(nid: number, e: PointerEvent) {
     if (hidden(nid)) return;
     const n = atlas.byId.get(nid);
     if (n?.kind === "mastery") content = content === n.name ? null : n.name;
+    else if (e.shiftKey) planner.toggleLock(nid);
     else planner.toggle(nid);
   }
 
@@ -332,7 +335,7 @@
   $effect(() => {
     if (!root) return;
     const style = getComputedStyle(root);
-    colors = { focus: style.getPropertyValue("--focus").trim() || colors.focus, bad: style.getPropertyValue("--bad").trim() || colors.bad };
+    colors = { focus: style.getPropertyValue("--focus").trim() || colors.focus, bad: style.getPropertyValue("--bad").trim() || colors.bad, lock: style.getPropertyValue("--fg-0").trim() || colors.lock };
   });
 
   $effect(() => {
@@ -411,6 +414,11 @@
             <span class="num">{m.atlas_tip_step({ at: planner.index.get(nid)! + 1 })}</span>
           {/if}
         </p>
+        {#if click.mode !== "blocked"}
+          <p class="tip-hint">
+            {planner.locked.has(nid) ? m.atlas_tip_unlock({ keys: `${keycaps("Shift")[0]}+` }) : m.atlas_tip_lock({ keys: `${keycaps("Shift")[0]}+` })}
+          </p>
+        {/if}
       {/if}
     </div>
   {/if}
@@ -469,6 +477,18 @@
         {#if !query}<Kbd keys="Mod+F" hint />{/if}
       </span>
       {#if found.size}<span class="dim num">{m.atlas_matches({ count: found.size })}</span>{/if}
+      {#if foundPlanned.length}
+        <button
+          class="btn sm ghost icon"
+          class:on={foundLocked}
+          aria-pressed={foundLocked}
+          title={m.atlas_lock_matches_title()}
+          aria-label={m.atlas_lock_matches()}
+          onclick={() => planner.lockAll(foundPlanned)}
+        >
+          <Icon name="lock-simple" size={14} />
+        </button>
+      {/if}
       <select class="select sm" value={unplanned} onchange={(e) => setUnplanned(e.currentTarget.value as UnplannedMode)} title={m.atlas_unalloc_title()} aria-label={m.atlas_unalloc_title()}>
         {#each UNPLANNED as v (v)}
           <option value={v}>{UNPLANNED_LABEL[v]()}</option>

@@ -79,6 +79,13 @@ test("optimising keeps every goal and finds the shorter route", () => {
   assert.equal(ring.shorter([2, 4, 6, 7], [6, 7]), null);
   assert.equal(atlas.shorter([2, 3, 7, 6], [6]), null);
   assert.deepEqual(atlas.shorter([2, 3, 7, 6, 4], [6, 4]), [2, 3, 4, 6]);
+
+  const steps = [2, 3, 5, 6, 7];
+  assert.deepEqual(ring.goals(steps, new Set()), [6, 7]);
+  assert.deepEqual(ring.goals(steps, new Set([3])), [3, 6, 7]);
+  assert.equal(ring.shorter(steps, ring.goals(steps, new Set([3, 5]))), null);
+  const kept = ring.shorter([...steps, 4], ring.goals([...steps, 4], new Set([5])));
+  assert.ok(kept?.includes(5) && kept.length === 5);
 });
 
 test("effects add up single numbers and count other repeats", () => {

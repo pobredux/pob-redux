@@ -95,7 +95,11 @@
   "atlas_reset": "重設",
   "atlas_reset_title": "退還全部天賦",
   "atlas_optimise": "最佳化",
-  "atlas_optimise_title": "用更少的點數到達相同的重要天賦、基石天賦和末端天賦",
+  "atlas_optimise_title": "用更少的點數到達相同的重要天賦、基石天賦、末端天賦和已鎖定的天賦",
+  "atlas_tip_lock": "{keys}點擊可鎖定，最佳化時會保留",
+  "atlas_tip_unlock": "已為最佳化鎖定。{keys}點擊可解鎖",
+  "atlas_lock_matches": "鎖定找到的天賦",
+  "atlas_lock_matches_title": "鎖定此方案中找到的天賦，最佳化時會保留。再次點擊可解鎖",
   "atlas_optimised": "節省點數：{count}",
   "atlas_optimal": "沒有更短的路線",
   "atlas_link": "分享碼"

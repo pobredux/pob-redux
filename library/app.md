@@ -690,9 +690,11 @@ to refund it. PoE1 allows 150 points. Hold Alt over a passive with options to pi
 tree; the side panel's **Choices** list does the same. The bar holds the plan list (its menu has
 **New plan**, **Rename** and **Delete plan**), search (Ctrl+F, Enter jumps to the next match), a dropdown that
 shows, fades or hides unallocated passives (U; search matches and highlights stay visible), Fit (F), Undo and Redo
-(Ctrl+Z, Ctrl+Y), **Optimize** (keeps the plan's notables, keystones, wormholes and end passives and finds a route
+(Ctrl+Z, Ctrl+Y), **Optimize** (keeps the plan's notables, keystones, wormholes, end passives and locked passives and finds a route
 to them with fewer points; Undo puts the old route back), **Reset**, and the share code menu (**Copy share code**,
-**Open a share code**). Pasting a share code anywhere on the tab opens it. In PoE1, click a mastery (the icon at the
+**Open a share code**). Shift+click a passive to lock it, so Optimize keeps it: a locked passive has a white
+ring, and Shift+click again unlocks it. After a search, the lock icon beside the count locks every match in the plan, such
+as all explicit modifier passives. Locks save with the plan; share codes leave them out. Pasting a share code anywhere on the tab opens it. In PoE1, click a mastery (the icon at the
 centre of a cluster) to highlight every cluster of that content, such as all Shrines clusters; click it again or
 press Esc to clear it. In PoE2 the side panel
 has a **Timeline** to step through the plan and add named milestones. Plans save as you go.
