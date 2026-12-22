@@ -1,0 +1,77 @@
+From d6e3c0866405c2714d6e3858e6e1d39de4b04086 Mon Sep 17 00:00:00 2001
+From: vaisest <4550061+vaisest@users.noreply.github.com>
+Date: Mon, 21 Dec 2026 20:49:09 -0800
+Subject: [PATCH 36/40] Parse Treefingers and Ngamahu's Chosen (upstream PR
+ #2988)
+
+---
+ src/Data/ModCache.lua       | 4 ++--
+ src/Modules/CalcPerform.lua | 5 ++++-
+ src/Modules/ModParser.lua   | 2 ++
+ 3 files changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index d4bf07eba..d482af3fb 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -9900,7 +9900,7 @@ c["Grants effect of Dreaming Gloom Shrine"]={nil,"Grants effect of Dreaming Gloo
+ c["Grants effect of Guided Freezing Shrine"]={nil,"Grants effect of Guided Freezing Shrine "}
+ c["Grants effect of Guided Meteoric Shrine"]={nil,"Grants effect of Guided Meteoric Shrine "}
+ c["Grants effect of Guided Tempest Shrine"]={nil,"Grants effect of Guided Tempest Shrine "}
+-c["Grants up to your maximum Rage on use"]={nil,"Grants up to your maximum Rage on use "}
++c["Grants up to your maximum Rage on use"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
+ c["Green: 40% less Movement Speed Penalty from using Skills while Moving"]={{[1]={[1]={type="Condition",var="MostNumerousGreenSocketedSupports"},flags=0,keywordFlags=0,name="MovementSpeedPenalty",type="MORE",value=-40}},nil}
+ c["Green: Shock"]={{[1]={[1]={type="Condition",var="MajorityGreenSocketedSupports"},flags=0,keywordFlags=0,name="ShockImmune",type="FLAG",value=true}},nil}
+ c["Grenade Skills Fire an additional Projectile"]={{[1]={[1]={skillType=159,type="SkillType"},flags=1024,keywordFlags=0,name="ProjectileCount",type="BASE",value=1}},nil}
+@@ -10077,7 +10077,7 @@ c["Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0
+ c["Ignites you inflict with Attacks deal Damage 35% faster"]={{[1]={flags=1,keywordFlags=0,name="IgniteFaster",type="INC",value=35}},nil}
+ c["Ignore Attribute Requirements"]={{[1]={flags=0,keywordFlags=0,name="IgnoreAttributeRequirements",type="FLAG",value=true}},nil}
+ c["Ignore Attribute Requirements to equip Gloves"]={nil,"Ignore Attribute Requirements to equip Gloves "}
+-c["Ignore Strength Requirements of main hand Weapon"]={nil,"Ignore Strength Requirements of main hand Weapon "}
++c["Ignore Strength Requirements of main hand Weapon"]={{[1]={flags=0,keywordFlags=0,name="IgnoreMainHandStrRequirement",type="FLAG",value=true}},nil}
+ c["Ignore Strength Requirements of main hand Weapon Giant's Blood"]={nil,"Ignore Strength Requirements of main hand Weapon Giant's Blood "}
+ c["Ignore Strength Requirements to equip Melee Weapons and Melee Skills"]={nil,"Ignore Strength Requirements to equip Melee Weapons and Melee Skills "}
+ c["Ignore all Movement Penalties from Armour"]={{[1]={flags=0,keywordFlags=0,name="Condition:IgnoreMovementPenalties",type="FLAG",value=true}},nil}
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index cf9d209c3..4c3958364 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -2236,6 +2236,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 			end
+ 		end
+ 		local ignoreAttrReq = modDB:Flag(nil, "IgnoreAttributeRequirements")
++		local ignoreMainHandStr = modDB:Flag(nil, "IgnoreMainHandStrRequirement")
+ 		local strengthSatisfiesMeleeFlag = modDB:Flag(nil, "StrengthSatisfiesMeleeWeaponsAndSkills")
+ 		for _, attr in ipairs(attrTable) do
+ 			local breakdownAttr = attr
+@@ -2256,7 +2257,9 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 					local req = 0
+ 					if reqSource.source == "Item" then
+ 						if reqSource.sourceItem.base.weapon then
+-							req = m_floor(reqSource[attr] * reqMultWeapon)
++							if not (ignoreMainHandStr and attr == "Str" and reqSource.sourceSlot == "Weapon 1") then
++								req = m_floor(reqSource[attr] * reqMultWeapon)
++							end
+ 						else
+ 							req = m_floor(reqSource[attr] * reqMultItem)
+ 						end
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index dc9bd4f57..380b3c9b8 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2676,6 +2676,7 @@ local specialModList = {
+ 	["critical hits inflict scorch, brittle and sapped"] = { flag("CritAlwaysAltAilments") },
+ 	["you take (%d+)%% of damage from blocked hits"] = function(num) return { mod("BlockEffect", "BASE", num) } end,
+ 	["ignore attribute requirements"] = { flag("IgnoreAttributeRequirements") },
++	["ignore strength requirements of main hand weapon"] = { flag("IgnoreMainHandStrRequirement") },
+ 	["gain no inherent bonuses from attributes"] = { flag("NoAttributeBonuses") },
+ 	["gain no inherent bonuses from strength"] = { flag("NoStrengthAttributeBonuses") },
+ 	["gain no inherent bonuses from dexterity"] = { flag("NoDexterityAttributeBonuses") },
+@@ -5748,6 +5749,7 @@ local specialModList = {
+ 	["recover an additional (%d+)%% of flask's life recovery amount over 10 seconds if used while not on full life"] = function(num) return {
+ 		mod("FlaskAdditionalLifeRecovery", "BASE", num)
+ 	} end,
++	["grants up to your maximum rage on use"] = { flag("Condition:CanGainRage") },
+ 	["creates a smoke cloud on use"] = { },
+ 	["creates chilled ground on use"] = { },
+ 	["creates consecrated ground on use"] = { },

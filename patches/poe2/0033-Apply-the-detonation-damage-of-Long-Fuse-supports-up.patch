@@ -1,0 +1,24 @@
+From e01ef5db56b96f4ce7794b7915a6ac574e28cc04 Mon Sep 17 00:00:00 2001
+From: JoeMarsh <digitalmarsh@gmail.com>
+Date: Mon, 21 Dec 2026 20:49:07 -0800
+Subject: [PATCH 33/40] Apply the detonation damage of Long Fuse supports
+ (upstream PR #2961)
+
+---
+ src/Data/SkillStatMap.lua | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 3a2c20e8c..14234d577 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -955,6 +955,9 @@ return function(mod, flag, skill)
+ ["skill_detonation_time_+%"] = {
+ 	mod("DetonationTime", "INC", nil),
+ },
++["support_long_fuse_detonation_damage_+%_final"] = {
++	mod("Damage", "MORE", nil, 0, 0),
++},
+ -- Damage
+ ["damage_+%"] = {
+ 	mod("Damage", "INC", nil),

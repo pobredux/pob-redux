@@ -1,0 +1,73 @@
+From 6401b51f1719e8632db907ec195474e787dccb1f Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 20:49:46 -0800
+Subject: [PATCH 40/40] Average Barrage's repeats over its cooldown
+
+Barrage empowers one attack per use. Its cooldown gains a percentage of that attack's time, so the repeats count for one attack per cooldown. Replaces a formula that added about 1.5% damage.
+---
+ src/Data/Skills/act_dex.lua |  8 ++++++--
+ src/Modules/CalcOffence.lua | 23 +++++++++++++++++++----
+ 2 files changed, 25 insertions(+), 6 deletions(-)
+
+diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
+index 1313e8693..70d460ab9 100644
+--- a/src/Data/Skills/act_dex.lua
++++ b/src/Data/Skills/act_dex.lua
+@@ -219,8 +219,12 @@ skills["BarragePlayer"] = {
+ 				["empower_barrage_number_of_barrage_repeats_per_frenzy_charge"] = {
+ 					mod("BarrageRepeats", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Barrage" }, { type = "Multiplier", var = "RemovableFrenzyCharge", scalar = "ConsumedFrenzyChargeEffect" }, { type = "Condition", var = "CannotConsumeCharges", neg = true }),
+ 				},
+-				["empower_barrage_cooldown_%of_attack_time"] = {
+-					-- how to set attack time for this cooldown?
++				["empower_barrage_cooldown_%_of_attack_time"] = {
++					skill("cooldownPercentOfAttackTime", nil),
++				},
++				["empowered_barrage_maximum_cooldown_ms"] = {
++					skill("maximumCooldown", nil),
++					div = 1000,
+ 				},
+ 				["empower_barrage_damage_-%_final_with_repeated_projectiles"] = {
+ 					mod("BarrageRepeatDamage", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Barrage" }),
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index c7bf0c969..bc6d9c093 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1377,12 +1377,11 @@ function calcs.offence(env, actor, activeSkill)
+ 			skillModList:NewMod("AreaOfEffect", "INC", mod.value, mod.source, mod.flags, mod.keywordFlags, unpack(mod))
+ 		end
+ 	end
++	local barrageRepeats = 0
+ 	if activeSkill.skillTypes[SkillType.Barrageable] and skillModList:Flag(nil, "SequentialProjectiles") and not skillModList:Flag(nil, "OneShotProj") and not skillModList:Flag(nil, "NoAdditionalProjectiles") and not skillModList:Flag(nil, "TriggeredBySnipe") then
+ 		-- Applies DPS multiplier based on projectile count
+-		if skillModList:Sum("BASE", skillCfg, "BarrageRepeats") > 0 then
+-			local dpsMulti = (1 + skillModList:Sum("BASE", skillCfg, "BarrageRepeats")) * (calcLib.mod(skillModList, skillCfg, "BarrageRepeatDamage"))
+-			skillModList:NewMod("DPS", "MORE", dpsMulti, "Barrage Repeats")
+-		else
++		barrageRepeats = skillModList:Sum("BASE", skillCfg, "BarrageRepeats")
++		if barrageRepeats == 0 then
+ 			local additionalProjectiles = (skillModList:Sum("BASE", skillCfg, "ProjectileCount") + 2 * skillModList:Sum("BASE", skillCfg, "TwoAdditionalProjectilesChance") / 100 + skillModList:Sum("BASE", skillCfg, "SurpassingProjectileChance") / 100 - 1) * skillModList:More(skillCfg, "ProjectileCount")
+ 			if additionalProjectiles > 0 then
+ 				local barrageAttackTimePenalty = skillModList:Sum("BASE", skillCfg, "BarrageAttackTimePenalty")
+@@ -3634,6 +3633,22 @@ function calcs.offence(env, actor, activeSkill)
+ 			end
+ 		end
+ 	end
++	if barrageRepeats > 0 and (output.Speed or 0) > 0 then
++		-- Barrage empowers one attack per use, so its repeats are averaged over its cooldown
++		local uptime = 1
++		for _, value in ipairs(actor.activeSkillList) do
++			local barrage = value.skillData
++			if barrage.cooldownPercentOfAttackTime then
++				local castRate = output.MainHand and output.MainHand.CastRate or output.CastRate or output.Speed
++				local attackTime = output.ChannelTime or 1 / castRate
++				local cooldown = m_min((barrage.cooldown or 0) + attackTime * barrage.cooldownPercentOfAttackTime / 100, barrage.maximumCooldown or m_huge)
++				cooldown = cooldown / calcLib.mod(value.skillModList, value.skillCfg, "CooldownRecovery")
++				uptime = m_min((output.ChannelTime or output.Time) / cooldown, 1)
++				break
++			end
++		end
++		skillModList:NewMod("DPS", "MORE", barrageRepeats * calcLib.mod(skillModList, skillCfg, "BarrageRepeatDamage") * uptime * 100, "Barrage Repeats")
++	end
+ 	if breakdown then
+ 		if skillData.channelTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
+ 			breakdown.ChannelTime = { }
