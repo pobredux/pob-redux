@@ -1,0 +1,234 @@
+From 6750241d1d59af07b4a1917b2b216e2003c7d87b Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 15:21:23 -0800
+Subject: [PATCH] Count Warcry recovery, Warcries without a Cooldown and
+ Sprinting modifiers
+
+---
+ src/Data/ModCache.lua        | 20 ++++++++--------
+ src/Modules/CalcDefence.lua  | 45 +++++++++++++++++++++++++++++++++++-
+ src/Modules/CalcPerform.lua  |  2 +-
+ src/Modules/CalcSections.lua |  5 ++++
+ src/Modules/ModParser.lua    | 11 +++++++++
+ 5 files changed, 71 insertions(+), 12 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 7e82a5dc0..188e309fd 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -10009,7 +10009,7 @@ c["Hits ignore Enemy Monster Chaos Resistance if all Equipped Items are Shaper I
+ c["Hits ignore Enemy Monster Fire Resistance while you are Ignited"]={{[1]={[1]={type="Condition",var="Ignited"},flags=0,keywordFlags=0,name="IgnoreFireResistance",type="FLAG",value=true}},nil}
+ c["Hits ignore Physical Damage Reduction of Pinned Enemy Monsters"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Pinned"},flags=0,keywordFlags=0,name="IgnoreEnemyPhysicalDamageReduction",type="FLAG",value=true}},nil}
+ c["Hits ignore non-negative Elemental Resistances of Frozen Enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Frozen"},flags=0,keywordFlags=0,name="IgnoreNonNegativeEleRes",type="FLAG",value=true}},nil}
+-c["Hits taken while Sprinting only cause 35% Heavy Stun buildup"]={nil,"Hits taken while Sprinting only cause 35% Heavy Stun buildup "}
++c["Hits taken while Sprinting only cause 35% Heavy Stun buildup"]={{[1]={flags=0,keywordFlags=0,name="SprintingHeavyStunBuildupTaken",type="MORE",value=-65},[2]={flags=0,keywordFlags=0,name="SprintingHitsBuildUpHeavyStun",type="FLAG",value=true}},nil}
+ c["Hits taken while Sprinting only cause 35% Heavy Stun buildup Movement Speed bonus from Sprinting is halved"]={nil,"Hits taken while Sprinting only cause 35% Heavy Stun buildup Movement Speed bonus from Sprinting is halved "}
+ c["Hits that Freeze targets always inflict Bleeding"]={nil,"Hits that Freeze targets always inflict Bleeding "}
+ c["Hits that Freeze targets always inflict Bleeding Every Rage also Grants 2% increased Freeze Buildup"]={nil,"Hits that Freeze targets always inflict Bleeding Every Rage also Grants 2% increased Freeze Buildup "}
+@@ -10119,11 +10119,11 @@ c["Implicit Modifier magnitudes are doubled"]={{},nil}
+ c["Implicit Modifier magnitudes are tripled"]={nil,"Implicit Modifier magnitudes are tripled "}
+ c["Inactive Ammunition Skills Overload a bolt every second"]={nil,"Inactive Ammunition Skills Overload a bolt every second "}
+ c["Inactive Ammunition Skills Overload a bolt every second Enemies killed with this Weapon explode, dealing 1% of their maximum Life as Physical Damage per Impale on them to targets within 2 metres"]={nil,"Inactive Ammunition Skills Overload a bolt every second Enemies killed with this Weapon explode, dealing 1% of their maximum Life as Physical Damage per Impale on them to targets within 2 metres "}
+-c["Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75%"]={nil,"Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75% "}
++c["Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75%"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeedFromEvasion",type="LIST",value={base=25,div=500,limit=75}}},nil}
+ c["Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply"]={nil,"Increases Movement Speed by 25%, plus 1% per 500 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply "}
+-c["Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%"]={nil,"Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75% "}
++c["Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeedFromEvasion",type="LIST",value={base=25,div=600,limit=75}}},nil}
+ c["Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply"]={nil,"Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply "}
+-c["Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75%"]={nil,"Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75% "}
++c["Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75%"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeedFromEvasion",type="LIST",value={base=25,div=800,limit=75}}},nil}
+ c["Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply"]={nil,"Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75% Other Modifiers to Movement Speed except for Sprinting do not apply "}
+ c["Increases and Reductions to  Cold and Fire Damage in Radius are transformed to apply to Lightning Damage"]={nil,"Increases and Reductions to  Cold and Fire Damage in Radius are transformed to apply to Lightning Damage "}
+ c["Increases and Reductions to  Cold and Lightning Damage in Radius are transformed to apply to Fire Damage"]={nil,"Increases and Reductions to  Cold and Lightning Damage in Radius are transformed to apply to Fire Damage "}
+@@ -10691,7 +10691,7 @@ c["Monsters have 100% more Life"]={nil,"Monsters have 100% more Life "}
+ c["Movement Attack Skills have 40% reduced Attack Speed"]={{[1]={flags=1,keywordFlags=8,name="Speed",type="INC",value=-40}},nil}
+ c["Movement Skills Cost no Mana"]={{[1]={flags=0,keywordFlags=8,name="ManaCost",type="MORE",value=-100}},nil}
+ c["Movement Skills deal no Physical Damage"]={nil,"Movement Skills deal no Physical Damage "}
+-c["Movement Speed bonus from Sprinting is halved"]={nil,"Movement Speed bonus from Sprinting is halved "}
++c["Movement Speed bonus from Sprinting is halved"]={{[1]={[1]={type="Condition",var="Sprinting"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=-25}},nil}
+ c["Movement Speed cannot be modified to below base value"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeedCannotBeBelowBase",type="FLAG",value=true}},nil}
+ c["Moving while Bleeding doesn't cause you to take extra damage"]={nil,"Moving while Bleeding doesn't cause you to take extra damage "}
+ c["Nearby Allies and Enemies Share Charges with you"]={nil,"Nearby Allies and Enemies Share Charges with you "}
+@@ -10799,7 +10799,7 @@ c["Opening Blows have 15% increased Critical Damage Bonus"]={{[1]={[1]={type="Co
+ c["Opening Blows have 30% increased Critical Damage Bonus"]={{[1]={[1]={type="Condition",var="OpeningBlow"},flags=0,keywordFlags=262144,name="CritMultiplier",type="INC",value=30}},nil}
+ c["Opening Blows have 45% increased Critical Damage Bonus"]={{[1]={[1]={type="Condition",var="OpeningBlow"},flags=0,keywordFlags=262144,name="CritMultiplier",type="INC",value=45}},nil}
+ c["Orb Skills have +1 to Limit"]={{[1]={[1]={skillType=101,type="SkillType"},flags=0,keywordFlags=0,name="SkillLimit",type="BASE",value="1"}},nil}
+-c["Other Modifiers to Movement Speed except for Sprinting do not apply"]={nil,"Other Modifiers to Movement Speed except for Sprinting do not apply "}
++c["Other Modifiers to Movement Speed except for Sprinting do not apply"]={{[1]={flags=0,keywordFlags=0,name="OnlySprintingModifiesMovementSpeed",type="FLAG",value=true}},nil}
+ c["Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75%"]={nil,"Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 600 Evasion Rating, up to a maximum of 75% "}
+ c["Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75%"]={nil,"Other Modifiers to Movement Speed except for Sprinting do not apply Increases Movement Speed by 25%, plus 1% per 800 Evasion Rating, up to a maximum of 75% "}
+ c["Overgrow allied Plants in your Presence when you use a Flask"]={nil,"Overgrow allied Plants in your Presence when you use a Flask "}
+@@ -11087,7 +11087,7 @@ c["Recover 130 Mana when Used"]={nil,"Recover 130 Mana when Used "}
+ c["Recover 15% of your maximum Life over 4 seconds when a Companion Revives"]={nil,"Recover 15% of your maximum Life over 4 seconds when a Companion Revives "}
+ c["Recover 157 Life when Used"]={nil,"Recover 157 Life when Used "}
+ c["Recover 165 Mana when Used"]={nil,"Recover 165 Mana when Used "}
+-c["Recover 2% of maximum Life and Mana when you use a Warcry"]={nil,"Recover 2% of maximum Life and Mana when you use a Warcry "}
++c["Recover 2% of maximum Life and Mana when you use a Warcry"]={{[1]={flags=0,keywordFlags=0,name="LifeOnWarcryPercent",type="BASE",value=2},[2]={flags=0,keywordFlags=0,name="ManaOnWarcryPercent",type="BASE",value=2}},nil}
+ c["Recover 2% of maximum Life and Mana when you use a Warcry 24% increased Warcry Speed"]={nil,"Recover 2% of maximum Life and Mana when you use a Warcry 24% increased Warcry Speed "}
+ c["Recover 2% of maximum Life and Mana when you use a Warcry 24% increased Warcry Speed 18% increased Warcry Cooldown Recovery Rate"]={nil,"Recover 2% of maximum Life and Mana when you use a Warcry 24% increased Warcry Speed 18% increased Warcry Cooldown Recovery Rate "}
+ c["Recover 2% of maximum Life on Kill"]={{[1]={[1]={percent=2,stat="Life",type="PercentStat"},flags=0,keywordFlags=0,name="LifeOnKill",type="BASE",value=1}},nil}
+@@ -11997,8 +11997,8 @@ c["Warcries Explode Corpses dealing 10% of their Life as Physical Damage"]={{[1]
+ c["Warcries Explode Corpses dealing 25% of their Life as Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="ExplodeMod",type="LIST",value={amount=25,keyOfScaledMod="value",type="Physical",value=100}},[2]={flags=0,keywordFlags=0,name="CanExplode",type="FLAG",value=true}},nil}
+ c["Warcries Explode Corpses dealing 7% of their Life as Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="ExplodeMod",type="LIST",value={amount=7,keyOfScaledMod="value",type="Physical",value=100}},[2]={flags=0,keywordFlags=0,name="CanExplode",type="FLAG",value=true}},nil}
+ c["Warcries Knock Back and Interrupt Enemies in a smaller Area"]={nil,"Warcries Knock Back and Interrupt Enemies in a smaller Area "}
+-c["Warcries do not expend their Cooldown when used"]={nil,"Warcries do not expend their Cooldown when used "}
+-c["Warcries grant 2 Rage per 5 Power of Enemies in range"]={nil,"Warcries grant 2 Rage per 5 Power of Enemies in range "}
++c["Warcries do not expend their Cooldown when used"]={{[1]={[1]={skillType=63,type="SkillType"},flags=0,keywordFlags=0,name="CooldownDoesNotLimitSkillSpeed",type="FLAG",value=true}},nil}
++c["Warcries grant 2 Rage per 5 Power of Enemies in range"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
+ c["Warcries have 15% chance to Empower 3 additional Attacks"]={{[1]={flags=0,keywordFlags=0,name="ExtraEmpoweredAttacks",type="BASE",value=0.45}},nil}
+ c["Warcries have a minimum of 10 Power"]={{[1]={flags=0,keywordFlags=0,name="MinimumWarcryPower",type="BASE",value=10}},nil}
+ c["Warcries inflict Blind"]={nil,"Warcries inflict Blind "}
+@@ -12330,7 +12330,7 @@ c["Your other Modifiers to Rarity of Items found do not apply 85% increased Rari
+ c["Your other Modifiers to Rarity of Items found do not apply Wind Skills which can be boosted by Elemental Ground Surfaces count"]={nil,"Your other Modifiers to Rarity of Items found do not apply Wind Skills which can be boosted by Elemental Ground Surfaces count "}
+ c["Your speed is unaffected by Slows"]={{[1]={flags=0,keywordFlags=0,name="UnaffectedBySlows",type="FLAG",value=true}},nil}
+ c["Your speed is unaffected by Slows while Dodge Rolling"]={nil,"Your speed is unaffected by Slows while Dodge Rolling "}
+-c["Your speed is unaffected by Slows while Sprinting"]={nil,"Your speed is unaffected by Slows while Sprinting "}
++c["Your speed is unaffected by Slows while Sprinting"]={{[1]={[1]={type="Condition",var="Sprinting"},flags=0,keywordFlags=0,name="UnaffectedBySlows",type="FLAG",value=true}},nil}
+ c["Your speed is unaffected by Slows while Sprinting 10% less Movement and Skill Speed per Dodge Roll in the past 20 seconds"]={nil,"Your speed is unaffected by Slows while Sprinting 10% less Movement and Skill Speed per Dodge Roll in the past 20 seconds "}
+ c["Your spells have 100% chance to Shock against Frozen Enemies"]={nil,"Your spells have 100% chance to Shock against Frozen Enemies "}
+ c["Zealot's Oath"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Zealot's Oath"},[2]={flags=0,keywordFlags=0,name="Condition:HaveZealot'sOath",type="FLAG",value=true}},nil}
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 0c2cd09dc..dfa8cca28 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -1918,7 +1918,26 @@ function calcs.defence(env, actor)
+ 	end
+ 
+ 	-- Miscellaneous: move speed, avoidance, weapon swap speed
+-	output.MovementSpeedMod = modDB:Override(nil, "MovementSpeed") or (modDB:Flag(nil, "MovementSpeedEqualHighestLinkedPlayers") and actor.partyMembers.output.MovementSpeedMod or (round((1 + modDB:Sum("BASE", nil, "MovementSpeed")) * calcLib.mod(modDB, nil, "MovementSpeed"), 3)))
++	local evasionMovementSpeed = 0
++	for _, value in ipairs(modDB:List(nil, "MovementSpeedFromEvasion")) do
++		evasionMovementSpeed = evasionMovementSpeed + m_min(value.base + m_floor(output.Evasion / value.div), value.limit)
++	end
++	if evasionMovementSpeed > 0 then
++		modDB:NewMod("MovementSpeed", "INC", evasionMovementSpeed, "Evasion Rating")
++	end
++	local onlySprintingSpeed
++	if modDB:Flag(nil, "OnlySprintingModifiesMovementSpeed") then
++		local inc = evasionMovementSpeed
++		for _, value in ipairs(modDB:Tabulate("INC", nil, "MovementSpeed")) do
++			for _, tag in ipairs(value.mod) do
++				if tag.var == "Sprinting" or tag.stat == "Spirit" then
++					inc = inc + value.value
++				end
++			end
++		end
++		onlySprintingSpeed = round(1 + inc / 100, 3)
++	end
++	output.MovementSpeedMod = modDB:Override(nil, "MovementSpeed") or onlySprintingSpeed or (modDB:Flag(nil, "MovementSpeedEqualHighestLinkedPlayers") and actor.partyMembers.output.MovementSpeedMod or (round((1 + modDB:Sum("BASE", nil, "MovementSpeed")) * calcLib.mod(modDB, nil, "MovementSpeed"), 3)))
+ 	if modDB:Flag(nil, "MovementSpeedCannotBeBelowBase") then
+ 		output.MovementSpeedMod = m_max(output.MovementSpeedMod, 1)
+ 	end
+@@ -1950,6 +1969,17 @@ function calcs.defence(env, actor)
+ 
+ 	output.ManaOnBlock = modDB:Sum("BASE", nil, "ManaOnBlock")
+ 
++	local warcriesPerSecond = modDB:Sum("BASE", nil, "Multiplier:WarcryUsedRecently") / 4
++	for _, pool in ipairs({ "Life", "Mana" }) do
++		local percent = modDB:Sum("BASE", nil, pool.."OnWarcryPercent")
++		if percent > 0 and not (pool == "Life" and modDB:Flag(nil, "CannotRecoverLifeOutsideLeech")) then
++			output[pool.."OnWarcry"] = output[pool] * percent / 100
++			if warcriesPerSecond > 0 then
++				output[pool.."OnWarcryRate"] = output[pool.."OnWarcry"] * warcriesPerSecond
++			end
++		end
++	end
++
+ 	output.WardOnBlock = modDB:Sum("BASE", nil, "WardOnBlock")
+ 
+ 	output.EnergyShieldOnBlock = modDB:Sum("BASE", nil, "EnergyShieldOnBlock")
+@@ -2908,6 +2938,19 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		elseif damageCategoryConfig ~= "Melee" then
+ 			effectiveEnemyDamage = effectiveEnemyDamage * data.misc.PhysicalStunMult
+ 		end
++		if modDB:Flag(nil, "SprintingHitsBuildUpHeavyStun") and output.StunThreshold > 0 then
++			local buildupTaken = modDB:More(nil, "SprintingHeavyStunBuildupTaken")
++			output.SprintingHeavyStunBuildup = data.gameConstants["HeavyStunDamageScalePlayer"] * effectiveEnemyDamage / output.StunThreshold * buildupTaken * 100
++			if breakdown then
++				breakdown.SprintingHeavyStunBuildup = {
++					s_format("%.0f ^8(effective enemy stun damage)", effectiveEnemyDamage),
++					s_format("x %.2f ^8(player Heavy Stun damage scale)", data.gameConstants["HeavyStunDamageScalePlayer"]),
++					s_format("/ %.0f ^8(stun threshold)", output.StunThreshold),
++					s_format("x %.2f ^8(buildup taken while Sprinting)", buildupTaken),
++					s_format("= %.1f%%", output.SprintingHeavyStunBuildup),
++				}
++			end
++		end
+ 		local baseStunChance = m_min(data.misc.StunBaseMult * effectiveEnemyDamage / output.StunThreshold, 100)
+ 		output.SelfStunChance = (baseStunChance >= data.misc.MinStunChanceNeeded and baseStunChance or 0) * notAvoidChance / 100
+ 		if breakdown then
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 6e1793e7d..c154104c7 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -2606,7 +2606,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 						end
+ 						local full_duration = calcSkillDuration(modStore, skillCfg, activeSkill.skillData, env, enemyDB)
+ 						local actual_cooldown = calcSkillCooldown(modStore, skillCfg, activeSkill.skillData)
+-						local uptime = modDB:Flag(nil, "Condition:WarcryMaxHit") and 1 or m_min(full_duration / actual_cooldown, 1)
++						local uptime = (modDB:Flag(nil, "Condition:WarcryMaxHit") or modStore:Flag(skillCfg, "CooldownDoesNotLimitSkillSpeed")) and 1 or m_min(full_duration / actual_cooldown, 1)
+ 						local extraWarcryModList = activeSkill.activeEffect.grantedEffect.name == "Rallying Cry" and new("ModList"):ModList() or {}
+ 						if not modDB:Flag(nil, "CannotGainWarcryBuffs") then
+ 							if not buff.applyNotPlayer then
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 505839fc9..85373391c 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1736,6 +1736,8 @@ return {
+ 		{ label = "Increased Life Recovery", modName = { "LifeRegen", "LifeRecoveryRate" }, modType = "INC" },
+ 		{ label = "More Life Recovery", modName = { "LifeRegen", "LifeRecoveryRate" }, modType = "MORE" },
+ 	}, },
++	{ label = "Recovered per Warcry", haveOutput = "LifeOnWarcry", { format = "{0:output:LifeOnWarcry}", { modName = "LifeOnWarcryPercent" }, }, },
++	{ label = "Warcry Recovery Rate", haveOutput = "LifeOnWarcryRate", { format = "{1:output:LifeOnWarcryRate}", { modName = { "LifeOnWarcryPercent", "Multiplier:WarcryUsedRecently" } }, }, },
+ 	{ label = "Recoup", haveOutput = "LifeRecoup", { format = "{1:output:LifeRecoup}%", { breakdown = "LifeRecoup" },
+ 		{ label = "Sources", modName = "LifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+@@ -1790,6 +1792,8 @@ return {
+ 		{ label = "Increased Mana Recovery", modName = { "ManaRegen", "ManaRecoveryRate" }, modType = "INC" },
+ 		{ label = "More Mana Recovery", modName = { "ManaRegen", "ManaRecoveryRate" }, modType = "MORE" },
+ 	}, },
++	{ label = "Recovered per Warcry", haveOutput = "ManaOnWarcry", { format = "{0:output:ManaOnWarcry}", { modName = "ManaOnWarcryPercent" }, }, },
++	{ label = "Warcry Recovery Rate", haveOutput = "ManaOnWarcryRate", { format = "{1:output:ManaOnWarcryRate}", { modName = { "ManaOnWarcryPercent", "Multiplier:WarcryUsedRecently" } }, }, },
+ 	{ label = "Recoup", haveOutput = "ManaRecoup", { format = "{1:output:ManaRecoup}%", { breakdown = "ManaRecoup" },
+ 		{ label = "Sources", modName = "ManaRecoup" },
+ 		{ label = "Recovery modifiers", modName = "ManaRecoveryRate" },
+@@ -2151,6 +2155,7 @@ return {
+ 	{ label = "Stun Avoid Chance", haveOutput = "StunAvoidChance", { format = "{0:output:StunAvoidChance}%",  { breakdown = "StunAvoidChance" }, { modName = "AvoidStun" }, }, },
+ 	{ label = "Stun Threshold", { format = "{0:output:StunThreshold}", { breakdown = "StunThreshold" }, { modName = { "StunThreshold", "StunThresholdManaPercent", "StunThresholdEnergyShieldPercent" } }, }, },
+ 	{ label = "Stun Chance", { format = "{0:output:SelfStunChance}%", { breakdown = "SelfStunChance" }, }, },
++	{ label = "Heavy Stun when Sprinting", haveOutput = "SprintingHeavyStunBuildup", { format = "{1:output:SprintingHeavyStunBuildup}%", { breakdown = "SprintingHeavyStunBuildup" }, { modName = "SprintingHeavyStunBuildupTaken" }, }, },
+ 	{ label = "Interrupt Avoid Ch.", haveOutput = "InterruptStunAvoidChance", { format = "{0:output:InterruptStunAvoidChance}%", { modName = "AvoidInterruptStun" }, }, },
+ 	{ label = "Stun Duration", { format = "{2:output:StunDuration}s",
+ 		{ breakdown = "StunDuration" },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 6cd6f28e3..f1f2592e3 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2907,6 +2907,11 @@ local specialModList = {
+ 	["you cannot be impaled"] = { flag("ImpaleImmune") },
+ 	["cannot dodge roll or sprint"] = { flag("Condition:CannotDodgeRoll"), flag("Condition:CannotSprint") },
+ 	["you cannot sprint"] = { flag("Condition:CannotSprint") },
++	["movement speed bonus from sprinting is halved"] = { mod("MovementSpeed", "INC", -data.characterConstants["sprint_movement_speed_+%"] / 2, { type = "Condition", var = "Sprinting" }) },
++	["hits taken while sprinting only cause (%d+)%% heavy stun buildup"] = function(num) return { mod("SprintingHeavyStunBuildupTaken", "MORE", num - 100), flag("SprintingHitsBuildUpHeavyStun") } end,
++	["your speed is unaffected by slows while sprinting"] = { flag("UnaffectedBySlows", { type = "Condition", var = "Sprinting" }) },
++	["increases movement speed by (%d+)%%, plus 1%% per (%d+) evasion rating, up to a maximum of (%d+)%%"] = function(num, _, div, limit) return { mod("MovementSpeedFromEvasion", "LIST", { base = num, div = tonumber(div), limit = tonumber(limit) }) } end,
++	["other modifiers to movement speed except for sprinting do not apply"] = { flag("OnlySprintingModifiesMovementSpeed") },
+ 	-- Exerted Attacks
+ 	["exerted attacks deal (%d+)%% increased damage"] = function(num) return { mod("ExertIncrease", "INC", num, nil, ModFlag.Attack, 0) } end,
+ 	["exerted attacks have (%d+)%% chance to deal double damage"] = function(num) return { mod("ExertDoubleDamageChance", "BASE", num, nil, ModFlag.Attack, 0) } end,
+@@ -3053,6 +3058,12 @@ local specialModList = {
+ 	["gain %d+ rage when you kill an enemy"] = {
+ 		flag("Condition:CanGainRage"),
+ 	},
++	["recover (%d+)%% of maximum life when you use a warcry"] = function(num) return { mod("LifeOnWarcryPercent", "BASE", num) } end,
++	["recover (%d+)%% of maximum life and mana when you use a warcry"] = function(num) return { mod("LifeOnWarcryPercent", "BASE", num), mod("ManaOnWarcryPercent", "BASE", num) } end,
++	["warcries do not expend their cooldown when used"] = { flag("CooldownDoesNotLimitSkillSpeed", { type = "SkillType", skillType = SkillType.Warcry }) },
++	["warcries grant %d+ rage per %d+ power of enemies in range"] = {
++		flag("Condition:CanGainRage"),
++	},
+ 	["gain %d+ rage when you use a warcry"] = {
+ 		flag("Condition:CanGainRage"),
+ 	},
+-- 
+2.56.1.windows.1
+
