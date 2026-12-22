@@ -4,8 +4,10 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import PaneNode from "$lib/components/PaneNode.svelte";
+  import ItemsView from "$lib/views/ItemsView.svelte";
   import ViewHost from "$lib/components/ViewHost.svelte";
-  import { modules, type Page, type PageView } from "$lib/layout";
+  import { modules, parseId, type Page, type PageView } from "$lib/layout";
+  import { build } from "$lib/state/build.svelte";
   import { layout } from "$lib/state/layout.svelte";
   import { providePageDrag } from "$lib/state/page-drag.svelte";
   import { tabList } from "$lib/state/tabs.svelte";
@@ -16,6 +18,7 @@
   const drag = providePageDrag();
   const labels = $derived(Object.fromEntries(tabList().map((t) => [t.id, t.label])) as Record<string, string>);
   const empty = $derived(!page || !modules(page.root).length);
+  const itemCards = $derived(!!page && modules(page.root).some((id) => parseId(id).owner === "items"));
   let menu = $state<{ x: number; y: number; items: MenuItem[] } | null>(null);
 
   function openPicker(e: MouseEvent) {
@@ -48,6 +51,9 @@
     </div>
   {:else if page && !empty}
     <PaneNode {page} node={page.root} path={[]} />
+    {#if itemCards && build.info}
+      {#key build.info.generation}<ItemsView {page} />{/key}
+    {/if}
   {:else}
     <div class="empty" role="presentation" oncontextmenu={emptyMenu}>
       <p>{m.layout_empty()}</p>

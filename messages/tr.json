@@ -3381,6 +3381,7 @@
   "layout_reset_all_title": "Tüm sayfalar sıfırlansın mı?",
   "layout_reset_all_message": "Her sayfa varsayılan sekmelere döner ve oluşturduğunuz sayfalar kaldırılır.",
   "layout_mod_summary": "Özet",
+  "layout_mod_item_tools": "Eşya araçları",
   "layout_module_missing": "Bu bölüm artık kullanılamıyor.",
   "layout_sidebar": "Kenar çubuğu",
   "layout_whole_tab": "Sekmenin tamamı",

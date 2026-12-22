@@ -224,7 +224,10 @@ export function goTo(view: ViewId, jump: Jump | null = null) {
   }
   appOptions.open = false;
   ui.jump = jump;
+  const already = build.view === view;
   build.view = view;
+  // A card's click leaves its tab current, so the view does not change and nothing else would open the whole tab.
+  if (already && jump) layout.follow(view);
 }
 
 /** Re-pulls the build whenever another window or the assistant changes it; `itemWindow.init` covers the item window. */

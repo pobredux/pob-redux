@@ -130,7 +130,10 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   fit and a group scrolls sideways to reach the rest of its view. A fade on a group's edge means more
   is hidden that way, and a thin scrollbar along its bottom can be dragged. Hold the middle mouse
   button and drag to pan it, or hold Shift and turn the wheel.
-- **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
+- **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; the Items tab's
+  **Equipment**, **Item slots**, **Items in build**, **Jewel sockets** and **Item database** cards plus **Item tools**
+  (its toolbar). These share the open item: one clicked in Equipment opens in the page's Item database. When
+  the page has no Item database, it opens on another page that has one, or in the whole Items tab. Also each
   Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
   **Config sets** and **Custom Modifiers**; Tools' **Optimize** and **Regex**, and Optimize's Review,
   Gear, Skills and Tree columns; Overview's **Saved regex** panel; and the

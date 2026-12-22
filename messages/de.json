@@ -2869,6 +2869,7 @@
   "layout_reset_all_title": "Alle Seiten zurücksetzen?",
   "layout_reset_all_message": "Jede Seite wird wieder zu den Standard-Tabs, und selbst erstellte Seiten werden entfernt.",
   "layout_mod_summary": "Zusammenfassung",
+  "layout_mod_item_tools": "Item-Werkzeuge",
   "layout_module_missing": "Dieser Abschnitt ist nicht mehr verfügbar.",
   "layout_sidebar": "Seitenleiste",
   "layout_whole_tab": "Ganzer Tab",

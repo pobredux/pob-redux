@@ -27,6 +27,9 @@
   import { goTo } from "$lib/state/tabs.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { itemsLayout, type ItemCard } from "$lib/state/items-layout.svelte";
+  import { itemCards } from "$lib/state/item-cards.svelte";
+  import { layout } from "$lib/state/layout.svelte";
+  import { holds, showsItem, type ItemSection, type Page } from "$lib/layout";
   import { createScrollHold } from "$lib/scroll-hold";
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
   import { modKey, osKeys, shortcutKey } from "$lib/keys";
@@ -57,6 +60,17 @@
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
 
+  /** With a page, the view shows nothing itself: it draws the Items cards placed on that page. */
+  let { page = null }: { page?: Page | null } = $props();
+  const placed = untrack(() => page !== null);
+  const hasDatabase = $derived(!page || showsItem(page));
+  if (placed) onMount(() => itemCards.draw(placedCard));
+
+  function showDatabase() {
+    if (page) layout.showModule(page, "items.database");
+    else itemsLayout.open("database");
+  }
+
   let slotsResp = $state.raw<SlotsResponse | null>(null);
   let items = $state.raw<ItemInfo[]>([]);
   async function swapWeaponSet(set: WeaponSet) {
@@ -78,8 +92,8 @@
   let itemSets = $state<ItemSetInfo[]>([]);
   let selectedItem = $state<number | null>(null);
   const memoryScope = buildScope();
-  let restoreItem = recall<number | null>("items:selected", memoryScope) ?? null;
-  onDestroy(() => remember("items:selected", memoryScope, selectedItem));
+  let restoreItem = untrack(() => hasDatabase) ? (recall<number | null>("items:selected", memoryScope) ?? null) : null;
+  onDestroy(() => hasDatabase && remember("items:selected", memoryScope, selectedItem));
   let squire = $state<SquireState | null>(null);
   let doll = $state<"character" | "squire" | "wickerman" | "mercenary">("character");
   const squireOffered = $derived(game.current === "poe2" && (build.info?.ascendClassName === "Knight" || !!squire?.present));
@@ -138,7 +152,7 @@
   const generation = untrack(() => build.info!.generation);
   const previewStale = $derived(preview?.rev !== build.rev);
   // Both flags belong to the open item's controls and stay set if its card folds mid-edit.
-  const controlsBusy = $derived((affixPending || detailTransition) && itemsLayout.bodyShown("database"));
+  const controlsBusy = $derived((affixPending || detailTransition) && (placed ? itemCards.has("database") : itemsLayout.bodyShown("database")));
   const itemTransitionBusy = $derived(controlsBusy || previewLoading || previewCommitting);
   const itemBusy = $derived(itemTransitionBusy || build.busy > 0);
 
@@ -192,6 +206,10 @@
         text = prepared.raw;
       }
       if (!text.trim()) throw new Error(m.items_paste_empty());
+      if (!hasDatabase) {
+        goTo("items", { view: "items", preview: text });
+        return true;
+      }
       let result: Awaited<ReturnType<typeof engine.itemPreview>>;
       let customization: ItemCustomization;
       for (;;) {
@@ -207,7 +225,7 @@
       }
       const pane = updated && preview ? detailPane : undefined;
       const restoreScroll = scrollHold.keep(pane, () => alive && pane === detailPane);
-      if (!updated && preview?.text !== text) itemsLayout.open("database");
+      if (!updated && preview?.text !== text) showDatabase();
       preview = { ...result, text, customization };
       restoreScroll();
       if (dbSlot && result.slots.some((s) => s.slot === dbSlot)) previewSlot = dbSlot;
@@ -428,9 +446,7 @@
     untrack(() => {
       itemWindow.docked = null;
       if (preview) discardPreview();
-      hideTip();
-      selectedItem = id;
-      itemsLayout.open("database");
+      openItem(id);
     });
   });
 
@@ -460,7 +476,7 @@
     const r = await build.run(() => engine.craftItem({ type: craftType, baseName: craftBase, rarity: craftRarity, title: craftTitle, equip: craftEquip, slotName }));
     if (r) {
       craftOpen = false;
-      selectedItem = r.itemId;
+      if (hasDatabase) selectedItem = r.itemId;
     }
   }
 
@@ -503,11 +519,15 @@
 
   const dbSlotInfo = $derived(dbSlot ? characterSlots.find((s) => s.slot === dbSlot) : undefined);
   $effect(() => {
-    if (dbSlot && (!dbSlotInfo || items.some((it) => it.id === dbSlotInfo.itemId))) dbSlot = null;
+    if (dbSlot && slotsResp && (!dbSlotInfo || items.some((it) => it.id === dbSlotInfo.itemId))) dbSlot = null;
   });
 
   function findForSlot(slot: string, tab?: ItemDbName) {
     hideTip();
+    if (!hasDatabase) {
+      goTo("items", { view: "items", slot, db: tab });
+      return;
+    }
     if (preview && !tab) {
       if (preview.slots.some((s) => s.slot === slot)) previewSlot = slot;
       return;
@@ -519,7 +539,7 @@
     if (preview) discardPreview();
     selectedItem = null;
     sharedTab = false;
-    itemsLayout.open("database");
+    showDatabase();
     if (tab) dbTab = tab;
     dbType = "";
     dbSlot = slot;
@@ -704,22 +724,34 @@
   }
 
   function selectItem(id: number | null) {
-    hideTip();
     if (id != null && itemWindow.open) {
+      hideTip();
       void itemWindow.show(id);
       return;
     }
+    openItem(id);
+  }
+
+  function openItem(id: number | null) {
+    hideTip();
+    if (id != null && !hasDatabase) {
+      goTo("items", { view: "items", item: id });
+      return;
+    }
     selectedItem = id;
-    if (id != null) itemsLayout.open("database");
+    if (id != null) showDatabase();
   }
   const shownItem = $derived(selectedItem ?? (itemWindow.open ? itemWindow.itemId : null));
 
   $effect(() => {
     const j = ui.jump;
-    if (j?.view !== "items") return;
+    if ((page && (!hasDatabase || holds(page, "items"))) || j?.view !== "items") return;
     untrack(() => {
       ui.jump = null;
-      selectItem(j.item);
+      restoreItem = null;
+      if ("preview" in j) void requestPreview(j.preview);
+      else if ("slot" in j) findForSlot(j.slot, j.db ?? dbShown);
+      else selectItem(j.item);
     });
   });
 
@@ -734,10 +766,10 @@
     } catch {}
   }
   let dbSearchEl = $state<HTMLInputElement>();
-  const scope = moduleScope();
+  const scope = placed ? itemCards : moduleScope();
 
   async function focusSearch() {
-    itemsLayout.open("database");
+    showDatabase();
     await tick();
     dbSearchEl?.focus();
     dbSearchEl?.select();
@@ -746,7 +778,7 @@
   function onKey(e: KeyboardEvent) {
     if (!scope.owns()) return;
     if (e.defaultPrevented) return;
-    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f" && !editOpen && !craftOpen && !traderOpen && buySimilarFor == null && !document.querySelector('[aria-modal="true"]')) {
+    if (modKey(e) && !e.shiftKey && !e.altKey && shortcutKey(e).toLowerCase() === "f" && hasDatabase && !editOpen && !craftOpen && !traderOpen && buySimilarFor == null && !document.querySelector('[aria-modal="true"]')) {
       e.preventDefault();
       void focusSearch();
       return;
@@ -807,6 +839,7 @@
 
   const LIST_ROW = 27;
   const databaseTitle = $derived(preview ? m.items_preview_title() : selectedItem != null ? m.items_item() : m.items_database());
+  const errorCard = $derived((["database", "controls", "equipment", "slots", "list", "jewels"] as const).find((id) => itemCards.has(id)));
   const cards = $derived<Partial<Record<ItemCard, { title: string; sum?: string; minHeight?: number }>>>({
     equipment: { title: m.items_equipment() },
     slots: mercOpen ? undefined : { title: m.items_slots() },
@@ -1206,30 +1239,54 @@
   {:else}{@render databaseCard()}{/if}
 {/snippet}
 
-<div class="page">
-  <div class="toolbar">
-    <SetPicker kind="items" sets={itemSets} />
-    <span class="vr"></span>
-    <div class="wset" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()}>
-      {#each [1, 2, 3] as const as set (set)}
-        {#if set < 3 || slotsResp?.weaponSetCount === 3}
-          <button class="btn sm" class:on={(slotsResp?.weaponSet ?? 1) === set} disabled={build.busy > 0} onclick={() => (slotsResp?.weaponSet ?? 1) !== set && swapWeaponSet(set)}
-            ><span class="set{set}">{"I".repeat(set)}</span></button
-          >
-        {/if}
-      {/each}
-    </div>
-    <span class="vr"></span>
-    <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
-    <button class="btn sm" onclick={() => openEdit(null)} disabled={previewCommitting}>{m.items_new_from_text()}</button>
-    <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={osKeys(m.items_paste_hint())}>{m.items_paste()}</button>
-    <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
-    {#if statDiff !== null}
-      <span class="vr"></span>
-      <button class="btn sm" class:on={statDiff} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
-    {/if}
-    {#if itemsLayout.changed}<button class="btn sm ghost reset" onclick={() => itemsLayout.reset()}>{m.ov_reset_layout()}</button>{/if}
+{#snippet toolbar()}
+  <SetPicker kind="items" sets={itemSets} />
+  <span class="vr"></span>
+  <div class="wset" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()}>
+    {#each [1, 2, 3] as const as set (set)}
+      {#if set < 3 || slotsResp?.weaponSetCount === 3}
+        <button class="btn sm" class:on={(slotsResp?.weaponSet ?? 1) === set} disabled={build.busy > 0} onclick={() => (slotsResp?.weaponSet ?? 1) !== set && swapWeaponSet(set)}
+          ><span class="set{set}">{"I".repeat(set)}</span></button
+        >
+      {/if}
+    {/each}
   </div>
+  <span class="vr"></span>
+  <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
+  <button class="btn sm" onclick={() => openEdit(null)} disabled={previewCommitting}>{m.items_new_from_text()}</button>
+  <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={osKeys(m.items_paste_hint())}>{m.items_paste()}</button>
+  <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
+  {#if statDiff !== null}
+    <span class="vr"></span>
+    <button class="btn sm" class:on={statDiff} aria-pressed={statDiff} title={osKeys(m.items_stat_diff_title())} onclick={() => setStatDiff(!statDiff)}>{m.items_stat_diff()}</button>
+  {/if}
+  {#if !placed && itemsLayout.changed}<button class="btn sm ghost reset" onclick={() => itemsLayout.reset()}>{m.ov_reset_layout()}</button>{/if}
+{/snippet}
+
+{#snippet placedCard(id: ItemSection)}
+  {#if previewError && errorCard === id}<div class="alert err small" role="alert">{previewError}</div>{/if}
+  {#if id === "controls"}
+    <div class="toolbar flat">{@render toolbar()}</div>
+  {:else if !cards[id]}
+    <div class="flatcard"><p class="dim small pad">{m.layout_section_empty()}</p></div>
+  {:else if id === "list" || id === "database"}
+    <div class="flatcard">
+      {#if id === "database" && (preview || selectedItem != null)}
+        <div class="flathead">
+          <span>{databaseTitle}</span>
+          {#if preview}{@render previewActions()}{:else}{@render detailActions()}{/if}
+        </div>
+      {/if}
+      {@render cardBody(id)}
+    </div>
+  {:else}
+    <div class="flatcard scroll scroll-hint" {@attach scrollHint}>{@render cardBody(id)}</div>
+  {/if}
+{/snippet}
+
+{#if !placed}
+<div class="page">
+  <div class="toolbar">{@render toolbar()}</div>
 
   {#if previewError}<div class="alert err small" role="alert">{previewError}</div>{/if}
 
@@ -1243,105 +1300,106 @@
       socketView = null;
     }}
   />
-
-  <DialogPortal>
-    {#if craftOpen}
-      <div class="modal">
-        <div class="panel dialog craftdlg">
-          <div class="label">{m.items_craft_title()}</div>
-          {#if craftSlot}
-            <div class="dim small">{m.items_db_for_slot({ slot: slotLabel(characterSlots.find((s) => s.slot === craftSlot)?.label ?? craftSlot) })}</div>
-          {/if}
-          <div class="crow">
-            <span class="clabel">{m.items_rarity()}</span>
-            <select class="select" bind:value={craftRarity}>
-              <option value="NORMAL">{m.items_rarity_normal()}</option>
-              <option value="MAGIC">{m.items_rarity_magic()}</option>
-              {#if !craftNoRare}<option value="RARE">{m.items_rarity_rare()}</option>{/if}
-              <option value="UNIQUE">{m.items_rarity_unique()}</option>
-            </select>
-          </div>
-          {#if craftRarity === "RARE" || craftRarity === "UNIQUE"}
-            <div class="crow"><span class="clabel">{m.items_name()}</span><input class="input" bind:value={craftTitle} /></div>
-          {/if}
-          <div class="crow">
-            <span class="clabel">{m.items_type()}</span>
-            <SearchSelect
-              value={craftType}
-              options={(craftData?.types ?? []).map((t) => ({ value: t, label: itemTypeLabel(t), search: t }))}
-              label={m.items_type()}
-              onchange={(t) => {
-                craftType = t;
-                craftBase = craftData?.bases[t]?.[0]?.name ?? "";
-              }}
-            />
-          </div>
-          <div class="crow">
-            <span class="clabel">{m.items_base()}</span>
-            <SearchSelect
-              value={craftBase}
-              options={(craftData?.bases[craftType] ?? []).map((b) => ({
-                value: b.name,
-                label: gameLocale.base(b.name),
-                search: b.name,
-              }))}
-              label={m.items_base()}
-              onchange={(b) => (craftBase = b)}
-              onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}
-            />
-          </div>
-          <div class="crow">
-            <span class="clabel"></span>
-            <label class="chk small"><input type="checkbox" bind:checked={craftEquip} /> {m.items_equip_after()}</label>
-          </div>
-          <div class="actions">
-            <button class="btn primary" onclick={doCraft} disabled={!craftBase || itemBusy}>{m.common_create()}</button>
-            <button class="btn ghost" onclick={() => (craftOpen = false)}>{m.common_cancel()}</button>
-          </div>
-        </div>
-      </div>
-    {/if}
-
-    {#if editOpen}
-      <div class="modal">
-        <div class="panel dialog">
-          <div class="label">{editItemId != null ? m.items_edit_title() : m.items_new_title()}</div>
-          <textarea class="textarea mono" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
-          {#if editError}<div class="err small">{editError}</div>{/if}
-          <div class="actions">
-            {#if editItemId != null}
-              <button class="btn" onclick={() => saveEdit(true)} disabled={editBusy || itemBusy}>{m.items_save_as_copy()}</button>
-            {/if}
-            <button class="btn primary" onclick={() => saveEdit(editItemId == null)} disabled={!editText.trim() || editBusy || itemBusy}>
-              {editItemId != null ? m.common_save() : m.items_preview_action()}
-            </button>
-            <button class="btn ghost" onclick={() => (editOpen = false)} disabled={editBusy}>{m.common_cancel()}</button>
-          </div>
-        </div>
-      </div>
-    {/if}
-
-    {#if traderOpen}
-      <TraderWindow focusSlot={traderFocus} onclose={() => (traderOpen = false)} />
-    {/if}
-  </DialogPortal>
-
-  {#if slotMenu}
-    <ContextMenu x={slotMenu.x} y={slotMenu.y} label={m.items_slot_menu()} items={slotMenuItems} onclose={() => (slotMenu = null)} />
-  {/if}
-
-  {#if buySimilarFor != null}
-    <BuySimilarDialog target={{ itemId: buySimilarFor }} onclose={() => (buySimilarFor = null)} />
-  {/if}
-
-  {#if socketView}
-    <SocketViewer nodeId={socketView.nodeId} anchor={socketView.anchor} />
-  {/if}
-
-  {#if tip}
-    <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} itemArt={tip.tt.itemArt} x={tip.x} y={tip.y} />
-  {/if}
 </div>
+{/if}
+
+<DialogPortal>
+  {#if craftOpen}
+    <div class="modal">
+      <div class="panel dialog craftdlg">
+        <div class="label">{m.items_craft_title()}</div>
+        {#if craftSlot}
+          <div class="dim small">{m.items_db_for_slot({ slot: slotLabel(characterSlots.find((s) => s.slot === craftSlot)?.label ?? craftSlot) })}</div>
+        {/if}
+        <div class="crow">
+          <span class="clabel">{m.items_rarity()}</span>
+          <select class="select" bind:value={craftRarity}>
+            <option value="NORMAL">{m.items_rarity_normal()}</option>
+            <option value="MAGIC">{m.items_rarity_magic()}</option>
+            {#if !craftNoRare}<option value="RARE">{m.items_rarity_rare()}</option>{/if}
+            <option value="UNIQUE">{m.items_rarity_unique()}</option>
+          </select>
+        </div>
+        {#if craftRarity === "RARE" || craftRarity === "UNIQUE"}
+          <div class="crow"><span class="clabel">{m.items_name()}</span><input class="input" bind:value={craftTitle} /></div>
+        {/if}
+        <div class="crow">
+          <span class="clabel">{m.items_type()}</span>
+          <SearchSelect
+            value={craftType}
+            options={(craftData?.types ?? []).map((t) => ({ value: t, label: itemTypeLabel(t), search: t }))}
+            label={m.items_type()}
+            onchange={(t) => {
+              craftType = t;
+              craftBase = craftData?.bases[t]?.[0]?.name ?? "";
+            }}
+          />
+        </div>
+        <div class="crow">
+          <span class="clabel">{m.items_base()}</span>
+          <SearchSelect
+            value={craftBase}
+            options={(craftData?.bases[craftType] ?? []).map((b) => ({
+              value: b.name,
+              label: gameLocale.base(b.name),
+              search: b.name,
+            }))}
+            label={m.items_base()}
+            onchange={(b) => (craftBase = b)}
+            onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}
+          />
+        </div>
+        <div class="crow">
+          <span class="clabel"></span>
+          <label class="chk small"><input type="checkbox" bind:checked={craftEquip} /> {m.items_equip_after()}</label>
+        </div>
+        <div class="actions">
+          <button class="btn primary" onclick={doCraft} disabled={!craftBase || itemBusy}>{m.common_create()}</button>
+          <button class="btn ghost" onclick={() => (craftOpen = false)}>{m.common_cancel()}</button>
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  {#if editOpen}
+    <div class="modal">
+      <div class="panel dialog">
+        <div class="label">{editItemId != null ? m.items_edit_title() : m.items_new_title()}</div>
+        <textarea class="textarea mono" rows="18" bind:value={editText} placeholder={m.items_edit_placeholder()}></textarea>
+        {#if editError}<div class="err small">{editError}</div>{/if}
+        <div class="actions">
+          {#if editItemId != null}
+            <button class="btn" onclick={() => saveEdit(true)} disabled={editBusy || itemBusy}>{m.items_save_as_copy()}</button>
+          {/if}
+          <button class="btn primary" onclick={() => saveEdit(editItemId == null)} disabled={!editText.trim() || editBusy || itemBusy}>
+            {editItemId != null ? m.common_save() : m.items_preview_action()}
+          </button>
+          <button class="btn ghost" onclick={() => (editOpen = false)} disabled={editBusy}>{m.common_cancel()}</button>
+        </div>
+      </div>
+    </div>
+  {/if}
+
+  {#if traderOpen}
+    <TraderWindow focusSlot={traderFocus} onclose={() => (traderOpen = false)} />
+  {/if}
+</DialogPortal>
+
+{#if slotMenu}
+  <ContextMenu x={slotMenu.x} y={slotMenu.y} label={m.items_slot_menu()} items={slotMenuItems} onclose={() => (slotMenu = null)} />
+{/if}
+
+{#if buySimilarFor != null}
+  <BuySimilarDialog target={{ itemId: buySimilarFor }} onclose={() => (buySimilarFor = null)} />
+{/if}
+
+{#if socketView}
+  <SocketViewer nodeId={socketView.nodeId} anchor={socketView.anchor} />
+{/if}
+
+{#if tip}
+  <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} itemArt={tip.tt.itemArt} x={tip.x} y={tip.y} />
+{/if}
 
 <style>
   .page {
@@ -1364,6 +1422,33 @@
     border: 1px solid var(--line-1);
     border-radius: var(--r-2);
     background: var(--bg-1);
+  }
+  .toolbar.flat {
+    flex: 1;
+    align-content: flex-start;
+    border: 0;
+    border-radius: 0;
+  }
+  .flatcard {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-1);
+  }
+  .flathead {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: 30px;
+    padding: 0 5px 0 14px;
+    border-bottom: 1px solid var(--line-0);
+    background: var(--bg-2);
+    font-weight: 600;
+  }
+  .flathead > span {
+    flex: 1;
   }
   .reset {
     margin-left: auto;

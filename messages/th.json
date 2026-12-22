@@ -2831,6 +2831,7 @@
   "layout_reset_all_title": "รีเซ็ตทุกหน้าหรือไม่",
   "layout_reset_all_message": "ทุกหน้าจะกลับเป็นแท็บเริ่มต้น และหน้าที่คุณสร้างจะถูกลบ",
   "layout_mod_summary": "สรุป",
+  "layout_mod_item_tools": "เครื่องมือไอเทม",
   "layout_module_missing": "ส่วนนี้ไม่มีให้ใช้แล้ว",
   "layout_sidebar": "แถบด้านข้าง",
   "layout_whole_tab": "ทั้งแท็บ",

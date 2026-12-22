@@ -2635,6 +2635,7 @@
   "layout_reset_all_title": "重置所有页面？",
   "layout_reset_all_message": "所有页面将恢复为默认标签页，你创建的页面将被删除。",
   "layout_mod_summary": "概要",
+  "layout_mod_item_tools": "物品工具",
   "layout_module_missing": "此部分已不可用。",
   "layout_sidebar": "侧边栏",
   "layout_whole_tab": "整个标签页",

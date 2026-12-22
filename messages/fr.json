@@ -2870,6 +2870,7 @@
   "layout_reset_all_title": "Réinitialiser toutes les pages ?",
   "layout_reset_all_message": "Chaque page revient aux onglets par défaut, et les pages que vous avez créées sont supprimées.",
   "layout_mod_summary": "Résumé",
+  "layout_mod_item_tools": "Outils d'objets",
   "layout_module_missing": "Cette section n'est plus disponible.",
   "layout_sidebar": "Barre latérale",
   "layout_whole_tab": "Onglet entier",

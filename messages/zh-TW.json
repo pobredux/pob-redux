@@ -2635,6 +2635,7 @@
   "layout_reset_all_title": "重設所有頁面？",
   "layout_reset_all_message": "所有頁面將恢復為預設標籤頁，你建立的頁面將被刪除。",
   "layout_mod_summary": "概要",
+  "layout_mod_item_tools": "物品工具",
   "layout_module_missing": "此區塊已無法使用。",
   "layout_sidebar": "側邊欄",
   "layout_whole_tab": "整個分頁",

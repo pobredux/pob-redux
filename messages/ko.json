@@ -2865,6 +2865,7 @@
   "layout_reset_all_title": "모든 페이지를 재설정할까요?",
   "layout_reset_all_message": "모든 페이지가 기본 탭으로 돌아가고, 직접 만든 페이지는 삭제됩니다.",
   "layout_mod_summary": "요약",
+  "layout_mod_item_tools": "아이템 도구",
   "layout_module_missing": "이 섹션은 더 이상 사용할 수 없습니다.",
   "layout_sidebar": "사이드바",
   "layout_whole_tab": "탭 전체",

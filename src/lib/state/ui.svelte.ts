@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { WeaponSetMode } from "$lib/engine.svelte";
+import type { ItemDbName, WeaponSetMode } from "$lib/engine.svelte";
 import { CURSORS, cursorValue } from "$lib/cursors";
 import { renamedView } from "$lib/layout";
 import { m } from "$lib/paraglide/messages";
@@ -21,6 +21,8 @@ export type TreeUnalloc = (typeof TREE_UNALLOC)[number];
 export type Jump =
   | { view: "tree"; node: number; name: string }
   | { view: "items"; item: number }
+  | { view: "items"; slot: string; db?: ItemDbName }
+  | { view: "items"; preview: string }
   | { view: "skills"; group: number }
   | { view: "config"; label: string }
   | { view: "calcs"; label: string }

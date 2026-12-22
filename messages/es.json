@@ -2870,6 +2870,7 @@
   "layout_reset_all_title": "¿Restablecer todas las páginas?",
   "layout_reset_all_message": "Todas las páginas vuelven a las pestañas predeterminadas y se eliminan las páginas que creaste.",
   "layout_mod_summary": "Resumen",
+  "layout_mod_item_tools": "Herramientas de objetos",
   "layout_module_missing": "Esta sección ya no está disponible.",
   "layout_sidebar": "Barra lateral",
   "layout_whole_tab": "Pestaña completa",

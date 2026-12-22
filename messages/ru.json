@@ -3376,6 +3376,7 @@
   "layout_reset_all_title": "Сбросить все страницы?",
   "layout_reset_all_message": "Все страницы вернутся к стандартным вкладкам, а созданные вами страницы будут удалены.",
   "layout_mod_summary": "Сводка",
+  "layout_mod_item_tools": "Инструменты предметов",
   "layout_module_missing": "Этот раздел больше недоступен.",
   "layout_sidebar": "Боковая панель",
   "layout_whole_tab": "Вся вкладка",

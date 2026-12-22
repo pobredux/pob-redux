@@ -3370,6 +3370,7 @@
   "layout_reset_all_title": "Reset all pages?",
   "layout_reset_all_message": "Every page goes back to the default tabs, and pages you made are removed.",
   "layout_mod_summary": "Summary",
+  "layout_mod_item_tools": "Item tools",
   "layout_module_missing": "This section is no longer available.",
   "layout_sidebar": "Sidebar",
   "layout_whole_tab": "Whole tab",

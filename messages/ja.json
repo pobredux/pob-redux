@@ -2865,6 +2865,7 @@
   "layout_reset_all_title": "すべてのページをリセットしますか？",
   "layout_reset_all_message": "すべてのページが既定のタブに戻り、作成したページは削除されます。",
   "layout_mod_summary": "概要",
+  "layout_mod_item_tools": "アイテムツール",
   "layout_module_missing": "このセクションは利用できなくなりました。",
   "layout_sidebar": "サイドバー",
   "layout_whole_tab": "タブ全体",

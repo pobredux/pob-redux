@@ -4,7 +4,7 @@ import { viewDef, viewDefs } from "$lib/view-registry";
 export type PageView = Exclude<ViewId, "import">;
 /** `view.<view>` for a whole view, or `<owner>.<section>` for one section of it. */
 export type ModuleId = string;
-export type Owner = "overview" | "calcs" | "config" | "optimise" | "tools" | "sidebar";
+export type Owner = "overview" | "calcs" | "config" | "items" | "optimise" | "tools" | "sidebar";
 export type Stack = { stack: ModuleId[]; active: number };
 export type Split = { split: "row" | "column"; sizes: number[]; children: Node[] };
 export type Node = Stack | Split;
@@ -18,17 +18,22 @@ const isPageView = (id: string) => viewDef(id) !== null;
 const MIN_HEIGHT = 240;
 
 export const OVERVIEW_SECTIONS = ["hero", "gear", "skills", "health", "defences", "passives", "regex"] as const;
+export const ITEM_SECTIONS = ["controls", "equipment", "slots", "list", "jewels", "database"] as const;
+export type ItemSection = (typeof ITEM_SECTIONS)[number];
 export const OPTIMISE_SECTIONS = ["review", "gear", "skills", "tree"] as const;
 export const TOOLS_SECTIONS = ["optimise", "regex"] as const;
 export const SIDEBAR_SECTIONS = ["minion", "offence", "skill", "attributes", "resources", "mitigation", "resistances", "misc", "fulldps", "warnings", "notcounted"] as const;
 export const SIDEBAR_PANEL: ModuleId = "sidebar.panel";
 
-const OWNER: Record<Owner, PageView | null> = { overview: "overview", calcs: "calcs", config: "config", optimise: "tools", tools: "tools", sidebar: null };
-const FIXED: Partial<Record<Owner, readonly string[]>> = { overview: OVERVIEW_SECTIONS, optimise: OPTIMISE_SECTIONS, tools: TOOLS_SECTIONS, sidebar: [...SIDEBAR_SECTIONS, "panel"] };
-const SECTION_MIN: Record<Owner, number> = { overview: 300, calcs: 340, config: 380, optimise: 380, tools: 560, sidebar: 240 };
-const MIN_BY_ID: Record<string, number> = { "overview.hero": 420, "overview.gear": 340, "calcs.controls": 420, "config.controls": 400, "sidebar.panel": 260, "tools.optimise": 760 };
+const OWNER: Record<Owner, PageView | null> = { overview: "overview", calcs: "calcs", config: "config", items: "items", optimise: "tools", tools: "tools", sidebar: null };
+const FIXED: Partial<Record<Owner, readonly string[]>> = { overview: OVERVIEW_SECTIONS, items: ITEM_SECTIONS, optimise: OPTIMISE_SECTIONS, tools: TOOLS_SECTIONS, sidebar: [...SIDEBAR_SECTIONS, "panel"] };
+const SECTION_MIN: Record<Owner, number> = { overview: 300, calcs: 340, config: 380, items: 300, optimise: 380, tools: 560, sidebar: 240 };
+const MIN_BY_ID: Record<string, number> = { "overview.hero": 420, "overview.gear": 340, "calcs.controls": 420, "config.controls": 400, "items.controls": 420, "items.equipment": 340, "items.database": 360, "sidebar.panel": 260, "tools.optimise": 760 };
 
 export const moduleOf = (view: PageView): ModuleId => `view.${view}`;
+
+/** The Item database card also shows an opened item, so a page holding it needs no whole Items tab for one. */
+export const showsItem = (page: Page) => modules(page.root).includes("items.database");
 
 /** Older saved layouts and settings name the Tools tab "optimise". */
 export function renamedView<T>(v: T): T | "tools" {

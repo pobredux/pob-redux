@@ -2870,6 +2870,7 @@
   "layout_reset_all_title": "Redefinir todas as páginas?",
   "layout_reset_all_message": "Todas as páginas voltam às abas padrão, e as páginas que você criou são removidas.",
   "layout_mod_summary": "Resumo",
+  "layout_mod_item_tools": "Ferramentas de itens",
   "layout_module_missing": "Esta seção não está mais disponível.",
   "layout_sidebar": "Barra lateral",
   "layout_whole_tab": "Aba inteira",
