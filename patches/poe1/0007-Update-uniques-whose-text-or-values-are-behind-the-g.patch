@@ -1,0 +1,130 @@
+From 4fd62d743a9be807cebe35ff3358b6a76abf347b Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 16:49:48 -0800
+Subject: [PATCH] Update uniques whose text or values are behind the game
+
+Dawnstrider supports with level 25 Earthbreaker, Martyr of Innocence
+grants Battlemage's Cry, and Death Rush rolls 1 to 3 seconds. Quecholli,
+Panquetzaliztli, Skirmish and Lifesprig use the current wording.
+---
+ src/Data/ModCache.lua       | 2 +-
+ src/Data/Uniques/boots.lua  | 2 +-
+ src/Data/Uniques/mace.lua   | 4 ++--
+ src/Data/Uniques/quiver.lua | 2 +-
+ src/Data/Uniques/ring.lua   | 2 +-
+ src/Data/Uniques/staff.lua  | 1 +
+ src/Data/Uniques/wand.lua   | 2 +-
+ src/Modules/ModParser.lua   | 1 +
+ 8 files changed, 9 insertions(+), 7 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index cf62b6622..961627e15 100755
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -19746,7 +19746,7 @@ c["Regenerate 6.3 Life per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRege
+ c["Regenerate 6.5 Mana per second"]={{[1]={flags=0,keywordFlags=0,name="ManaRegen",type="BASE",value=6.5}},nil}
+ c["Regenerate 60 Life per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=60}},nil}
+ c["Regenerate 7 Life over 1 second for each Spell you Cast"]={{[1]={[1]={type="Condition",var="CastLast1Seconds"},flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=7}},nil}
+-c["Regenerate 7 Life over 1 second when you Cast a Spell"]={nil,"Regenerate 7 Life over 1 second when you Cast a Spell "}
++c["Regenerate 7 Life over 1 second when you Cast a Spell"]={{[1]={[1]={type="Condition",var="CastLast1Seconds"},flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=7}},nil}
+ c["Regenerate 7 Mana per second"]={{[1]={flags=0,keywordFlags=0,name="ManaRegen",type="BASE",value=7}},nil}
+ c["Regenerate 7.5 Life per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=7.5}},nil}
+ c["Regenerate 70 Life per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=70}},nil}
+diff --git a/src/Data/Uniques/boots.lua b/src/Data/Uniques/boots.lua
+index 08c0335a0..cd7f577d2 100644
+--- a/src/Data/Uniques/boots.lua
++++ b/src/Data/Uniques/boots.lua
+@@ -205,7 +205,7 @@ Vaal Greaves
+ Variant: Pre 3.25.0
+ Variant: Current
+ Source: Drops from unique{The Searing Exarch}
+-{variant:2}Socketed Gems are Supported by Level 1 Earthbreaker Support
++{variant:2}Socketed Gems are Supported by Level 25 Earthbreaker Support
+ +(80-100) to maximum Life
+ 30% increased Movement Speed
+ {variant:2}(3-5)% of Damage from Hits is taken from your nearest Totem's Life before you
+diff --git a/src/Data/Uniques/mace.lua b/src/Data/Uniques/mace.lua
+index 83a67bd07..dcaa5eefa 100644
+--- a/src/Data/Uniques/mace.lua
++++ b/src/Data/Uniques/mace.lua
+@@ -863,7 +863,7 @@ Implicits: 2
+ (80-100)% increased Physical Damage
+ Adds 5 to 25 Physical Damage
+ Gain 10 Life per Enemy Killed
+-Enemies killed explode dealing 10% of their Life as Fire Damage
++Enemies Killed with Attack or Spell Hits Explode, dealing 10% of their Life as Fire Damage
+ ]],[[
+ Panquetzaliztli
+ Jagged Maul
+@@ -875,7 +875,7 @@ Implicits: 1
+ (80-100)% increased Physical Damage
+ Adds (94-98) to (115-121) Physical Damage
+ Recover 5% of Life on Kill
+-Enemies killed explode dealing 10% of their Life as Fire Damage
++Enemies Killed with Attack or Spell Hits Explode, dealing 10% of their Life as Fire Damage
+ ]],[[
+ Serle's Masterwork
+ Phantom Mace
+diff --git a/src/Data/Uniques/quiver.lua b/src/Data/Uniques/quiver.lua
+index b82955285..2ad33272e 100644
+--- a/src/Data/Uniques/quiver.lua
++++ b/src/Data/Uniques/quiver.lua
+@@ -278,7 +278,7 @@ Implicits: 1
+ +(30-50) to maximum Mana
+ (20-30)% increased Mana Regeneration Rate
+ 0.2% of Physical Attack Damage Leeched as Mana
+-Attack skills can have 1 additional Totem Summoned at a time
++Attack Skills have +1 to maximum number of Summoned Totems
+ ]],[[
+ Steelworm
+ Broadhead Arrow Quiver
+diff --git a/src/Data/Uniques/ring.lua b/src/Data/Uniques/ring.lua
+index 42fd0f41f..354a58eab 100644
+--- a/src/Data/Uniques/ring.lua
++++ b/src/Data/Uniques/ring.lua
+@@ -431,7 +431,7 @@ Implicits: 1
+ {variant:3}{tags:resource}Recover (3-5)% of Life on Kill
+ {variant:1}You gain Onslaught for 2 seconds on Kill
+ {variant:2}You gain Onslaught for 4 seconds on Kill
+-{variant:3}Gain Adrenaline for 3 seconds on Kill
++{variant:3}Gain Adrenaline for (1-3) seconds on Kill
+ ]],[[
+ Doedre's Damning
+ Paua Ring
+diff --git a/src/Data/Uniques/staff.lua b/src/Data/Uniques/staff.lua
+index c91c3f288..a621076c6 100644
+--- a/src/Data/Uniques/staff.lua
++++ b/src/Data/Uniques/staff.lua
+@@ -530,6 +530,7 @@ Implicits: 2
+ {variant:3,4,5}Adds (315-360) to (450-540) Fire Damage
+ Damage Penetrates 15% of Fire Resistance if you have Blocked Recently
+ Immune to Freeze and Chill while Ignited
++Grants Level 15 Battlemage's Cry
+ Battlemage
+ ]],[[
+ Pillar of the Caged God
+diff --git a/src/Data/Uniques/wand.lua b/src/Data/Uniques/wand.lua
+index b056c0dfe..9bf8a347e 100644
+--- a/src/Data/Uniques/wand.lua
++++ b/src/Data/Uniques/wand.lua
+@@ -139,7 +139,7 @@ Implicits: 1
+ (5-8)% increased Cast Speed
+ +(15-20) to maximum Life
+ +(15-20) to maximum Mana
+-Regenerate (6-8) Life over 1 second for each Spell you Cast
++Regenerate (6-8) Life over 1 second when you Cast a Spell
+ ]],[[
+ Midnight Bargain
+ {variant:1,2,3}Engraved Wand
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index c7577a622..09ee158ee 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -4323,6 +4323,7 @@ local specialModList = {
+ 	["you take (%d+) chaos damage per second for 3 seconds on kill"] = function(num) return { mod("ChaosDegen", "BASE", num, { type = "Condition", var = "KilledLast3Seconds" }) } end,
+ 	["regenerate (%d+) life per second for each (%d+)%% uncapped fire resistance"] = function(num, _, percent) return { mod("LifeRegen", "BASE", num, { type = "PerStat", stat = "FireResistTotal", div = 1 / percent }) } end,
+ 	["regenerate (%d+) life over 1 second for each spell you cast"] = function(num) return { mod("LifeRegen", "BASE", num, { type = "Condition", var = "CastLast1Seconds" }) } end,
++	["regenerate (%d+) life over 1 second when you cast a spell"] = function(num) return { mod("LifeRegen", "BASE", num, { type = "Condition", var = "CastLast1Seconds" }) } end,
+ 	["and nearby allies regenerate (%d+) life per second"] = function(num) return { mod("ExtraAura", "LIST", { mod = mod("LifeRegen", "BASE", num) }, { type = "Condition", var = "KilledPoisonedLast2Seconds" }) } end,
+ 	["(%d+)%% increased life regeneration rate"] = function(num) return { mod("LifeRegen", "INC", num) } end,
+ 	["every (%d+) seconds, regenerate life equal to (%d+)%% of armour and evasion rating over (%d+) second"] = function (interval, _, percent, duration) return {
