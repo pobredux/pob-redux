@@ -1,0 +1,434 @@
+From 1aebe3a81ecdaaeea01a58e97d26679b2ac81d63 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 13:46:46 -0800
+Subject: [PATCH 52/53] Calculate Glory generation and Valour
+
+---
+ src/Data/ModCache.lua         | 60 +++++++++++++++++------------------
+ src/Data/SkillStatMap.lua     | 31 ++++++++++++++++++
+ src/Modules/CalcOffence.lua   | 49 ++++++++++++++++++++++++++++
+ src/Modules/CalcPerform.lua   |  8 +++++
+ src/Modules/CalcSections.lua  |  5 +++
+ src/Modules/CalcSetup.lua     |  2 +-
+ src/Modules/ConfigOptions.lua | 13 ++++++++
+ src/Modules/ModParser.lua     | 16 ++++++++++
+ 8 files changed, 153 insertions(+), 31 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index ddb606fe1..5b5d85e46 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -2662,8 +2662,8 @@ c["15% increased Freeze Buildup with Quarterstaves"]={{[1]={flags=2097156,keywor
+ c["15% increased Freeze Duration on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeDuration",type="INC",value=15}},nil}
+ c["15% increased Freeze Threshold"]={{[1]={flags=0,keywordFlags=0,name="FreezeThreshold",type="INC",value=15}},nil}
+ c["15% increased Global Physical Damage"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=15}},nil}
+-c["15% increased Glory generation"]={{}," Glory generation "}
+-c["15% increased Glory generation for Banner Skills"]={{}," Glory generation for Banner Skills "}
++c["15% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=15}},nil}
++c["15% increased Glory generation for Banner Skills"]={{[1]={[1]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=15}},nil}
+ c["15% increased Hazard Area of Effect"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=15}},nil}
+ c["15% increased Hazard Critical Hit Chance"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=15}},nil}
+ c["15% increased Hazard Damage"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="Damage",type="INC",value=15}},nil}
+@@ -3004,7 +3004,7 @@ c["18% increased Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="Elementa
+ c["18% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="INC",value=18}},nil}
+ c["18% increased Fire Damage if you've consumed an Endurance Charge in the past 8 seconds"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovableEnduranceCharge"},flags=0,keywordFlags=0,name="FireDamage",type="INC",value=18}},nil}
+ c["18% increased Global Physical Damage"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=18}},nil}
+-c["18% increased Glory generation for Banner Skills"]={{}," Glory generation for Banner Skills "}
++c["18% increased Glory generation for Banner Skills"]={{[1]={[1]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=18}},nil}
+ c["18% increased Golem Damage for each Type of Golem you have Summoned"]={{[1]={[1]={skillType=51,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="HavePhysicalGolem"},flags=0,keywordFlags=0,name="Damage",type="INC",value=18}}},[2]={[1]={skillType=51,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="HaveLightningGolem"},flags=0,keywordFlags=0,name="Damage",type="INC",value=18}}},[3]={[1]={skillType=51,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="HaveColdGolem"},flags=0,keywordFlags=0,name="Damage",type="INC",value=18}}},[4]={[1]={skillType=51,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="HaveFireGolem"},flags=0,keywordFlags=0,name="Damage",type="INC",value=18}}},[5]={[1]={skillType=51,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="HaveChaosGolem"},flags=0,keywordFlags=0,name="Damage",type="INC",value=18}}},[6]={[1]={skillType=51,type="SkillType"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="HaveCarrionGolem"},flags=0,keywordFlags=0,name="Damage",type="INC",value=18}}}},nil}
+ c["18% increased Life Cost Efficiency"]={{[1]={flags=0,keywordFlags=0,name="LifeCostEfficiency",type="INC",value=18}},nil}
+ c["18% increased Lightning Damage per 1% Lightning Resistance above 75%"]={{[1]={[1]={div=1,stat="LightningResistOver75",type="PerStat"},flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=18}},nil}
+@@ -3329,8 +3329,8 @@ c["20% increased Freeze Duration on Enemies"]={{[1]={flags=0,keywordFlags=0,name
+ c["20% increased Frenzy Charge Duration"]={{[1]={flags=0,keywordFlags=0,name="FrenzyChargesDuration",type="INC",value=20}},nil}
+ c["20% increased Global Armour, Evasion and Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="Armour",type="INC",value=20},[2]={[1]={type="Global"},flags=0,keywordFlags=0,name="Evasion",type="INC",value=20},[3]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=20}},nil}
+ c["20% increased Global Physical Damage"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=20}},nil}
+-c["20% increased Glory generation"]={{}," Glory generation "}
+-c["20% increased Glory generation for Banner Skills"]={{}," Glory generation for Banner Skills "}
++c["20% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=20}},nil}
++c["20% increased Glory generation for Banner Skills"]={{[1]={[1]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=20}},nil}
+ c["20% increased Hazard Critical Hit Chance"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=20}},nil}
+ c["20% increased Hazard Damage"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}},nil}
+ c["20% increased Hazard Duration"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="Duration",type="INC",value=20}},nil}
+@@ -3683,7 +3683,7 @@ c["25% chance for Attacks to Maim on Hit against Poisoned Enemies 25% increased
+ c["25% chance for Damage of Enemies Hitting you to be Unlucky"]={{[1]={flags=0,keywordFlags=0,name="EnemyUnluckyDamageChance",type="BASE",value=25}},nil}
+ c["25% chance for Lightning Damage with Hits to be Lucky"]={{[1]={flags=0,keywordFlags=0,name="LightningLuckyHitsChance",type="BASE",value=25}},nil}
+ c["25% chance for Projectiles to Pierce Enemies within 3m distance of you"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=25}}," for  to Pierce Enemies within 3m distance of you "}
+-c["25% chance for Skills to retain 40% of Glory on use"]={{}," for Skills to retain 40% of Glory on use "}
++c["25% chance for Skills to retain 40% of Glory on use"]={{[1]={flags=0,keywordFlags=0,name="ChanceToRetainGlory",type="BASE",value=25}},nil}
+ c["25% chance for Slam Skills to create Jagged Ground"]={{}," for Slam Skills to create Jagged Ground "}
+ c["25% chance for Slam Skills to create Jagged Ground 172% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="BASE",value=25}}," for Slam Skills to create Jagged Ground 172% increased  "}
+ c["25% chance for Slam Skills to create Jagged Ground Adds 53 to 86 Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="FireDamage",type="BASE",value=25}}," for Slam Skills to create Jagged Ground Adds 53 to 86  "}
+@@ -3828,7 +3828,7 @@ c["25% increased Freeze Duration on Enemies"]={{[1]={flags=0,keywordFlags=0,name
+ c["25% increased Freeze Threshold"]={{[1]={flags=0,keywordFlags=0,name="FreezeThreshold",type="INC",value=25}},nil}
+ c["25% increased Frenzy Charge Duration"]={{[1]={flags=0,keywordFlags=0,name="FrenzyChargesDuration",type="INC",value=25}},nil}
+ c["25% increased Global Physical Damage with Weapons per Red Socket"]={{[1]={[1]={type="Global"},flags=8192,keywordFlags=0,name="PhysicalDamage",type="INC",value=25}},"   per Red Socket "}
+-c["25% increased Glory generation"]={{}," Glory generation "}
++c["25% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=25}},nil}
+ c["25% increased Hazard Immobilisation buildup"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="EnemyImmobilisationBuildup",type="INC",value=25}},nil}
+ c["25% increased Ignite Magnitude"]={{[1]={flags=0,keywordFlags=8388608,name="AilmentMagnitude",type="INC",value=25}},nil}
+ c["25% increased Immobilisation Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyImmobilisationBuildup",type="INC",value=25}},nil}
+@@ -4039,7 +4039,7 @@ c["28% increased Effect of your Mark Skills"]={{[1]={[1]={skillType=99,type="Ski
+ c["28% increased Electrocute Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyElectrocuteBuildup",type="INC",value=28}},nil}
+ c["28% increased Evasion and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EvasionAndEnergyShield",type="INC",value=28}},nil}
+ c["28% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=28}},nil}
+-c["28% increased Glory generation"]={{}," Glory generation "}
++c["28% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=28}},nil}
+ c["28% increased Life and Mana Recovery from Flasks"]={{[1]={flags=0,keywordFlags=0,name="FlaskLifeRecovery",type="INC",value=28},[2]={flags=0,keywordFlags=0,name="FlaskManaRecovery",type="INC",value=28}},nil}
+ c["28% increased Pin Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyPinBuildup",type="INC",value=28}},nil}
+ c["28% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=28}}," Shade  "}
+@@ -4275,8 +4275,8 @@ c["30% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreez
+ c["30% increased Freeze Buildup with Quarterstaves"]={{[1]={flags=2097156,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=30}},nil}
+ c["30% increased Freeze Threshold"]={{[1]={flags=0,keywordFlags=0,name="FreezeThreshold",type="INC",value=30}},nil}
+ c["30% increased Frenzy Charge Duration"]={{[1]={flags=0,keywordFlags=0,name="FrenzyChargesDuration",type="INC",value=30}},nil}
+-c["30% increased Glory generation"]={{}," Glory generation "}
+-c["30% increased Glory generation Melee Skills have 75% reduced Detonation Time"]={{[1]={flags=256,keywordFlags=0,name="DetonationTime",type="INC",value=30}}," Glory generation  Skills have 75% reduced  "}
++c["30% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=30}},nil}
++c["30% increased Glory generation Melee Skills have 75% reduced Detonation Time"]={{[1]={flags=256,keywordFlags=0,name="GloryGeneration",type="INC",value=30}},"   Skills have 75% reduced Detonation Time "}
+ c["30% increased Grenade Area of Effect"]={{[1]={[1]={skillType=159,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=30}},nil}
+ c["30% increased Hazard Duration"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="Duration",type="INC",value=30}},nil}
+ c["30% increased Hazard Immobilisation buildup"]={{[1]={[1]={skillType=203,type="SkillType"},flags=0,keywordFlags=0,name="EnemyImmobilisationBuildup",type="INC",value=30}},nil}
+@@ -5921,7 +5921,7 @@ c["8% increased Flask Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Flas
+ c["8% increased Flask and Charm Charges gained"]={{[1]={flags=0,keywordFlags=0,name="CharmChargesGained",type="INC",value=8},[2]={flags=0,keywordFlags=0,name="FlaskChargesGained",type="INC",value=8}},nil}
+ c["8% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=8}},nil}
+ c["8% increased Freeze Duration on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeDuration",type="INC",value=8}},nil}
+-c["8% increased Glory generation"]={{}," Glory generation "}
++c["8% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=8}},nil}
+ c["8% increased Ignite Duration on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyIgniteDuration",type="INC",value=8}},nil}
+ c["8% increased Ignite Magnitude"]={{[1]={flags=0,keywordFlags=8388608,name="AilmentMagnitude",type="INC",value=8}},nil}
+ c["8% increased Immobilisation Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyImmobilisationBuildup",type="INC",value=8}},nil}
+@@ -6635,7 +6635,7 @@ c["Allies in your Presence have 15% increased Cast Speed"]={{[1]={flags=0,keywor
+ c["Allies in your Presence have 20% increased Attack Speed"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=1,keywordFlags=0,name="Speed",type="INC",value=20},onlyAllies=true}}},nil}
+ c["Allies in your Presence have 20% increased Cast Speed"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=16,keywordFlags=0,name="Speed",type="INC",value=20},onlyAllies=true}}},nil}
+ c["Allies in your Presence have 25% increased Critical Hit Chance"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="CritChance",type="INC",value=25},onlyAllies=true}}},nil}
+-c["Allies in your Presence have 30% increased Glory generation"]={{}," Glory generation "}
++c["Allies in your Presence have 30% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=30},onlyAllies=true}}},nil}
+ c["Allies in your Presence have 32% increased Critical Damage Bonus"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="CritMultiplier",type="INC",value=32},onlyAllies=true}}},nil}
+ c["Allies in your Presence have 32% increased Critical Hit Chance"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="CritChance",type="INC",value=32},onlyAllies=true}}},nil}
+ c["Allies in your Presence have 34% increased Critical Hit Chance"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="CritChance",type="INC",value=34},onlyAllies=true}}},nil}
+@@ -7799,8 +7799,8 @@ c["Banner Skills have 20% increased Duration"]={{[1]={[1]={skillType=89,type="Sk
+ c["Banner Skills have 25% increased Duration"]={{[1]={[1]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="Duration",type="INC",value=25}},nil}
+ c["Banners also grant +25% to all Elemental Resistances for affected targets"]={{[1]={[1]={type="Condition",var="BannerPlanted"},[2]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="ExtraAuraEffect",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=25}}}},nil}
+ c["Banners always have maximum Valour"]={nil,"Banners always have maximum Valour "}
+-c["Banners gain 4 Glory per second"]={nil,"Banners gain 4 Glory per second "}
+-c["Banners gain 5 Glory per second"]={nil,"Banners gain 5 Glory per second "}
++c["Banners gain 4 Glory per second"]={{[1]={[1]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=4}},nil}
++c["Banners gain 5 Glory per second"]={{[1]={[1]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=5}},nil}
+ c["Banners gain 5 Glory per second Skills can store up to double their maximum Glory"]={{},"Banners gain 5 Glory per second Skills can store up to  their maximum Glory "}
+ c["Base Bleeding Duration is 1 second"]={{[1]={flags=0,keywordFlags=0,name="BleedDurationBase",type="OVERRIDE",value="1"}},nil}
+ c["Base Critical Hit Chance for Attacks with Weapons is 7%"]={{[1]={flags=0,keywordFlags=0,name="WeaponBaseCritChance",type="OVERRIDE",value=7}},nil}
+@@ -7864,7 +7864,7 @@ c["Body Armour grants 15% increased maximum Life"]={{[1]={[1]={itemSlot="Body Ar
+ c["Body Armour grants 20% increased Strength"]={{[1]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="Str",type="INC",value=20}},nil}
+ c["Body Armour grants 25% of Physical Damage from Hits taken as Fire Damage"]={{[1]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="PhysicalDamageFromHitsTakenAsFire",type="BASE",value=25}},nil}
+ c["Body Armour grants 30% increased Spirit"]={{[1]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="Spirit",type="INC",value=30}},nil}
+-c["Body Armour grants 60% increased Glory generation"]={{}," Glory generation "}
++c["Body Armour grants 60% increased Glory generation"]={{[1]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=60}},nil}
+ c["Body Armour grants Hits against you have 100% reduced Critical Damage Bonus"]={{[1]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="ReduceCritExtraDamage",type="BASE",value=100}},nil}
+ c["Body Armour grants Unaffected by Damaging Ailments"]={{[1]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="SelfBleedEffect",type="MORE",value=-100},[2]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="SelfIgniteEffect",type="MORE",value=-100},[3]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="SelfPoisonEffect",type="MORE",value=-100}},nil}
+ c["Body Armour grants regenerate 3% of maximum Life per second"]={{[1]={[1]={itemSlot="Body Armour",rarityCond="NORMAL",type="ItemCondition"},flags=0,keywordFlags=0,name="LifeRegenPercent",type="BASE",value=3}},nil}
+@@ -8197,7 +8197,7 @@ c["Consumes a Void Charge to Trigger Level 20 Void Shot when you fire Arrows wit
+ c["Consumes all charges when used to grant Bloodwell for 10 seconds"]={nil,"Consumes all charges when used to grant Bloodwell for 10 seconds "}
+ c["Consumes all charges when used to grant Bloodwell for 12 seconds"]={nil,"Consumes all charges when used to grant Bloodwell for 12 seconds "}
+ c["Consumes all charges when used to grant Bloodwell for 30 seconds"]={nil,"Consumes all charges when used to grant Bloodwell for 30 seconds "}
+-c["Consuming Glory grants you 3% increased Attack damage per Glory consumed for 6 seconds, up to 60%"]={nil,"Consuming Glory grants you 3% increased Attack damage per Glory consumed for 6 seconds, up to 60% "}
++c["Consuming Glory grants you 3% increased Attack damage per Glory consumed for 6 seconds, up to 60%"]={{[1]={[1]={limit=60,limitTotal=true,type="Multiplier",var="GloryConsumedPast6Seconds"},flags=1,keywordFlags=0,name="Damage",type="INC",value=3}},nil}
+ c["Consuming Redblade-Forged causes a Forged Mirage to Echo the Strike"]={nil,"Consuming Redblade-Forged causes a Forged Mirage to Echo the Strike "}
+ c["Convert 1% of maximum Life to twice as much Armour per 1% Chaos Resistance above 0%"]={{[1]={[1]={div=1,stat="ChaosResist",type="PerStat"},flags=0,keywordFlags=0,name="LifeConvertToArmour",type="BASE",value=1},[2]={[1]={div=1,stat="ChaosResist",type="PerStat"},flags=0,keywordFlags=0,name="LifeGainAsArmour",type="BASE",value=1}},nil}
+ c["Convert 100% of Fire Damage with Mace Skills to Cold Damage"]={nil,"Convert 100% of Fire Damage with Mace Skills to Cold Damage "}
+@@ -8870,7 +8870,7 @@ c["Gain 1 Tailwind after expending a total of 10 Combo"]={{[1]={flags=0,keywordF
+ c["Gain 1 Tailwind when you enter Stealth"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanHaveTailwind",type="BASE",value=1}},"  when you enter Stealth "}
+ c["Gain 1 Tailwind when you enter Stealth 80% increased Evasion and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanHaveTailwind",type="BASE",value=1}},"  when you enter Stealth 80% increased Evasion and Energy Shield "}
+ c["Gain 1 Time-Infused Sand per Wind Blade you cause to activate, up to a maximum of 30"]={{}," Time-Infused Sand per Wind Blade you cause to activate, up to a maximum of 30 "}
+-c["Gain 1 Valour for every metre travelled"]={{}," Valour for every metre travelled "}
++c["Gain 1 Valour for every metre travelled"]={{[1]={flags=0,keywordFlags=0,name="CanGainValour",type="FLAG",value=true}},nil}
+ c["Gain 1 Valour for every metre travelled Alternating every 5 seconds:"]={{}," Valour for every metre travelled Alternating every 5 seconds: "}
+ c["Gain 1 Volatility when you kill an enemy affected by Abyssal Wasting"]={{}," Volatility  affected by Abyssal Wasting "}
+ c["Gain 1% of Cold Damage as Extra Chaos Damage per Frenzy Charge"]={{[1]={[1]={type="Multiplier",var="FrenzyCharge"},flags=0,keywordFlags=0,name="ColdDamageGainAsChaos",type="BASE",value=1}},nil}
+@@ -9049,10 +9049,10 @@ c["Gain 35% of Physical Damage as extra Chaos Damage"]={{[1]={flags=0,keywordFla
+ c["Gain 39 Life per enemy killed"]={{[1]={flags=0,keywordFlags=0,name="LifeOnKill",type="BASE",value=39}},nil}
+ c["Gain 4 Life per Enemy Hit with Spells"]={{[1]={flags=4,keywordFlags=131072,name="LifeOnHit",type="BASE",value=4}},nil}
+ c["Gain 4 Rage when Hit by an Enemy during effect"]={{}," Rage when Hit by an Enemy  "}
+-c["Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence"]={{}," Valour every 2 seconds while a Rare or Unique monster is in your Presence "}
++c["Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence"]={{[1]={flags=0,keywordFlags=0,name="CanGainValour",type="FLAG",value=true}},nil}
+ c["Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed"]={{}," Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed "}
+ c["Gain 4 Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed Grants Skill: Honourbound Blade"]={{}," Valour every 2 seconds while a Rare or Unique monster is in your Presence Gain 4 Valour per 10 Glory consumed Grants Skill:Blade "}
+-c["Gain 4 Valour per 10 Glory consumed"]={{}," Valour per 10 Glory consumed "}
++c["Gain 4 Valour per 10 Glory consumed"]={{[1]={flags=0,keywordFlags=0,name="CanGainValour",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="ValourPerGlory",type="BASE",value=0.4}},nil}
+ c["Gain 4 Valour per 10 Glory consumed Grants Skill: Honourbound Blade"]={{}," Valour per 10 Glory consumed Grants Skill:Blade "}
+ c["Gain 4% of Damage as Extra Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="DamageGainAsChaos",type="BASE",value=4}},nil}
+ c["Gain 4% of Damage as Extra Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="DamageGainAsCold",type="BASE",value=4}},nil}
+@@ -9312,9 +9312,9 @@ c["Gems Socketed in Blue Sockets gain 100% increased Experience"]={nil,"Gems Soc
+ c["Gems Socketed in Green Sockets have +30% to Quality"]={{[1]={[1]={slotName="{SlotName}",socketColor="G",type="SocketedIn"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="quality",keyOfScaledMod="value",keyword="all",value=30}}},nil}
+ c["Gems Socketed in Red Sockets have +2 to Level"]={{[1]={[1]={slotName="{SlotName}",socketColor="R",type="SocketedIn"},flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keyword="all",value=2}}},nil}
+ c["Gems can be Socketed in this Item ignoring Socket Colour"]={nil,"Gems can be Socketed in this Item ignoring Socket Colour "}
+-c["Generate 1 Glory when Hit by an Enemy"]={nil,"Generate 1 Glory when Hit by an Enemy "}
++c["Generate 1 Glory when Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="GloryWhenHit",type="BASE",value=1}},nil}
+ c["Generate 1 Glory when Hit by an Enemy 160% increased Armour and Evasion"]={nil,"Generate 1 Glory when Hit by an Enemy 160% increased Armour and Evasion "}
+-c["Generate 1 Glory when you kill an enemy"]={nil,"Generate 1 Glory when you kill an enemy "}
++c["Generate 1 Glory when you kill an enemy"]={{[1]={[1]={type="Multiplier",var="EnemyKilledRecently"},flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=0.25}},nil}
+ c["Generate 1 Glory when you kill an enemy Warcries Empower an additional Attack"]={nil,"Generate 1 Glory when you kill an enemy Warcries Empower an additional Attack "}
+ c["Giant's Blood"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Giant's Blood"},[2]={flags=0,keywordFlags=0,name="Condition:HaveGiant'sBlood",type="FLAG",value=true}},nil}
+ c["Glancing Blows"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Glancing Blows"},[2]={flags=0,keywordFlags=0,name="Condition:HaveGlancingBlows",type="FLAG",value=true}},nil}
+@@ -11472,10 +11472,10 @@ c["Skills fire an additional Projectile"]={{[1]={flags=0,keywordFlags=0,name="Pr
+ c["Skills from Corrupted Gems have 20% increased Cost Efficiency during any Flask Effect"]={{[1]={[1]={type="Condition",var="GemCorrupted"},[2]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="CostEfficiency",type="INC",value=20}},nil}
+ c["Skills from Corrupted Gems have 25% increased Cost Efficiency during any Flask Effect"]={{[1]={[1]={type="Condition",var="GemCorrupted"},[2]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="CostEfficiency",type="INC",value=25}},nil}
+ c["Skills from Corrupted Gems have 50% of Mana Costs Converted to Life Costs"]={{[1]={[1]={type="Condition",var="GemCorrupted"},flags=0,keywordFlags=0,name="HybridManaAndLifeCost_Life",type="BASE",value=50}},nil}
+-c["Skills gain 1 Glory every 2 seconds for each Rare or Unique monster in your Presence"]={{}," Glory every 2 seconds for each Rare or Unique monster in your Presence "}
++c["Skills gain 1 Glory every 2 seconds for each Rare or Unique monster in your Presence"]={{[1]={[1]={actor="enemy",type="ActorCondition",varList={[1]="NearbyRareOrUniqueEnemy",[2]="RareOrUnique"}},flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=0.5}},nil}
+ c["Skills gain 1 Glory when you use a Boosted Skill"]={{}," Glory when you use a Boosted Skill "}
+ c["Skills gain a Base Life Cost equal to Base Mana Cost"]={{[1]={flags=0,keywordFlags=0,name="BaseManaCostAsLifeCost",type="BASE",value=100}},nil}
+-c["Skills generate 4 Glory when you Warcry"]={nil,"Skills generate 4 Glory when you Warcry "}
++c["Skills generate 4 Glory when you Warcry"]={{[1]={[1]={type="Multiplier",var="WarcryUsedRecently"},flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=1}},nil}
+ c["Skills have +1 to Limit"]={{[1]={flags=0,keywordFlags=0,name="SkillLimit",type="BASE",value=1}},nil}
+ c["Skills have +5 to Rage cost"]={{[1]={flags=0,keywordFlags=0,name="RageCostBase",type="BASE",value=5},[2]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
+ c["Skills have -1 seconds to Cooldown"]={{[1]={flags=0,keywordFlags=0,name="CooldownRecoveryFromTemporalis",type="BASE",value=-1}},nil}
+@@ -11498,7 +11498,7 @@ c["Skills have 6% increased Skill Speed per Connected Green Support Gem"]={{[1]=
+ c["Skills have 7% increased Critical Hit Chance per Connected Blue Support Gem"]={{[1]={flags=0,keywordFlags=0,name="SkillCritChanceIncreasedPerBlueSupport",type="FLAG",value=7}},nil}
+ c["Skills have 8% chance to not remove Elemental Infusions but still count as consuming them"]={{}," to not remove Elemental Infusions but still count as consuming them "}
+ c["Skills have a 125% longer Perfect Timing window"]={{[1]={flags=0,keywordFlags=0,name="PerfectTiming",type="INC",value=125}},nil}
+-c["Skills have a 15% chance to not consume Glory"]={{}," to not consume Glory "}
++c["Skills have a 15% chance to not consume Glory"]={{[1]={flags=0,keywordFlags=0,name="ChanceToNotConsumeGlory",type="BASE",value=15}},nil}
+ c["Skills have a 150% longer Perfect Timing window"]={{[1]={flags=0,keywordFlags=0,name="PerfectTiming",type="INC",value=150}},nil}
+ c["Skills have a 51% longer Perfect Timing window"]={{[1]={flags=0,keywordFlags=0,name="PerfectTiming",type="INC",value=51}},nil}
+ c["Skills lose Combo 20% faster"]={nil,"Skills lose Combo 20% faster "}
+@@ -11540,16 +11540,16 @@ c["Skills which create Fissures have a 50% chance to create an additional Fissur
+ c["Skills which leap into the air Trigger Thunderous Impact when you land"]={nil,"Skills which leap into the air Trigger Thunderous Impact when you land "}
+ c["Skills which leap into the air Trigger Thunderous Impact when you land +15 to Dexterity"]={nil,"Skills which leap into the air Trigger Thunderous Impact when you land +15 to Dexterity "}
+ c["Skills which leap into the air grant Agility when you land"]={nil,"Skills which leap into the air grant Agility when you land "}
+-c["Skills which require Glory generate 1 Glory every 2 seconds"]={nil,"Skills which require Glory generate 1 Glory every 2 seconds "}
++c["Skills which require Glory generate 1 Glory every 2 seconds"]={{[1]={flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=0.5}},nil}
+ c["Skills which require Glory generate 10 Glory every"]={nil,"Skills which require Glory generate 10 Glory every "}
+-c["Skills which require Glory generate 10 Glory every second if you have used a Life Flask Recently"]={nil,"Skills which require Glory generate 10 Glory every second if you have used a Life Flask Recently "}
+-c["Skills which require Glory generate 3 Glory every 2 seconds"]={nil,"Skills which require Glory generate 3 Glory every 2 seconds "}
++c["Skills which require Glory generate 10 Glory every second if you have used a Life Flask Recently"]={{[1]={[1]={type="Condition",var="UsedLifeFlaskRecently"},flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=10}},nil}
++c["Skills which require Glory generate 3 Glory every 2 seconds"]={{[1]={flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=1.5}},nil}
+ c["Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while Surrounded"]={nil,"Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while Surrounded "}
+ c["Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while Surrounded 15% less Damage taken while a single Rare or Unique enemy is in your Presence"]={nil,"Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while Surrounded 15% less Damage taken while a single Rare or Unique enemy is in your Presence "}
+ c["Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while a single Rare or Unique enemy is in your Presence"]={nil,"Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while a single Rare or Unique enemy is in your Presence "}
+ c["Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while a single Rare or Unique enemy is in your Presence 15% less Damage taken while Surrounded"]={nil,"Skills which require Glory generate 3 Glory every 2 seconds 15% more Damage while a single Rare or Unique enemy is in your Presence 15% less Damage taken while Surrounded "}
+-c["Skills which require Glory generate 4 Glory every 2 seconds"]={nil,"Skills which require Glory generate 4 Glory every 2 seconds "}
+-c["Skills which require Glory generate 5 Glory every 2 seconds"]={nil,"Skills which require Glory generate 5 Glory every 2 seconds "}
++c["Skills which require Glory generate 4 Glory every 2 seconds"]={{[1]={flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=2}},nil}
++c["Skills which require Glory generate 5 Glory every 2 seconds"]={{[1]={flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=2.5}},nil}
+ c["Skills which require Glory generate 5 Glory every 2 seconds Enemies in your Presence have Exposure"]={nil,"Skills which require Glory generate 5 Glory every 2 seconds Enemies in your Presence have Exposure "}
+ c["Slam Skills have 8% increased Area of Effect"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=8}},nil}
+ c["Slam Skills you use yourself cause an additional Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=100}},nil}
+@@ -12008,7 +12008,7 @@ c["Warcry Skills have 25% increased Area of Effect"]={{[1]={[1]={skillType=63,ty
+ c["Warcry Skills have 30% increased Area of Effect"]={{[1]={[1]={skillType=63,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=30}},nil}
+ c["Wayfarer"]={nil,"Wayfarer "}
+ c["When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood"]={nil,"When Corrupted Blood reaches half your maximum Life, remove it to gain Petrified Blood "}
+-c["When a Banner expires, recover 15% of the Glory required for that Banner"]={nil,"When a Banner expires, recover 15% of the Glory required for that Banner "}
++c["When a Banner expires, recover 15% of the Glory required for that Banner"]={{[1]={[1]={skillType=89,type="SkillType"},flags=0,keywordFlags=0,name="BannerGloryRecovered",type="BASE",value=15}},nil}
+ c["When a Party Member in your Presence Casts a Spell, you"]={nil,"When a Party Member in your Presence Casts a Spell, you "}
+ c["When a Party Member in your Presence Casts a Spell, you Sacrifice 20% of Mana and they Leech that Mana"]={nil,"When a Party Member in your Presence Casts a Spell, you Sacrifice 20% of Mana and they Leech that Mana "}
+ c["When collecting an Elemental Infusion, gain another different Elemental Infusion"]={nil,"When collecting an Elemental Infusion, gain another different Elemental Infusion "}
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index cd1574946..3a47ba252 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3279,6 +3279,37 @@ return function(mod, flag, skill)
+ ["brand_cannot_be_recalled"] = {
+ 	flag("Condition:CannotRecallBrand"),
+ },
++-- Glory
++["active_skill_requires_X_glory"] = {
++	mod("GloryCost", "BASE", nil),
++	flag("UsesMonsterPower", { type = "GlobalEffect", effectType = "Buff", unscalable = true }),
++	flag("UsesGlory", { type = "GlobalEffect", effectType = "Buff", unscalable = true }),
++},
++["support_glory_required_+%_final"] = {
++	mod("GloryCost", "MORE", nil),
++},
++["active_skill_generates_mp_%_glory_per_attack_hit"] = {
++	mod("GloryPowerPercentPerHit", "BASE", nil),
++},
++["active_skill_generates_mp_%_glory_per_elemental_hit"] = {
++	mod("GloryPowerPercentPerHit", "BASE", nil),
++},
++["active_skill_generates_mp_%_glory_per_chaos_hit"] = {
++	mod("GloryPowerPercentPerHit", "BASE", nil),
++},
++["glory_generated_from_unique_monsters_+%_final"] = {
++	mod("GloryFromUniques", "MORE", nil),
++},
++["gain_X_glory_when_an_enemy_is_killed"] = {
++	mod("GloryPerSecond", "BASE", nil, 0, 0, { type = "Multiplier", var = "EnemyKilledRecently" }),
++	div = 4,
++},
++["chance_to_not_consume_glory_%"] = {
++	mod("ChanceToNotConsumeGlory", "BASE", nil),
++},
++["chance_to_retain_40%_of_glory_on_use_%"] = {
++	mod("ChanceToRetainGlory", "BASE", nil),
++},
+ -- Banner
+ ["banner_aura_magnitude_+%_final_per_resource"] = {
+ 	mod("AuraEffect", "MORE", nil, 0, 0, { type = "Multiplier", var = "BannerValour" }, { type = "Condition", var = "BannerPlanted" }),
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index b155da39a..a8befa5f9 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2619,6 +2619,55 @@ local function calcOffence(env, actor, activeSkill)
+ 			t_insert(breakdown.TotemDuration, s_format("= %.3fs", output.TotemDuration))
+ 		end
+ 	end
++	local gloryCost = skillModList:Sum("BASE", skillCfg, "GloryCost") * skillModList:More(skillCfg, "GloryCost")
++	if gloryCost > 0 and actor == env.player then
++		local banner = activeSkill.skillTypes[SkillType.Banner]
++		local power = skillModList:Override(skillCfg, "MonsterPower") or skillModList:Sum("BASE", skillCfg, "MonsterPower")
++		local ownRate = skillModList:Override(skillCfg, "GloryFromSkill")
++		if not ownRate then
++			-- Each monster can only grant Glory once every 0.5 seconds
++			ownRate = 2 * power * skillModList:Sum("BASE", skillCfg, "GloryPowerPercentPerHit") / 100
++			if power >= 20 then
++				ownRate = ownRate * skillModList:More(skillCfg, "GloryFromUniques")
++			end
++		end
++		local eventRate = skillModList:Sum("BASE", skillCfg, "GloryPerSecond")
++		if (output.enemySkillTime or 0) > 0 then
++			eventRate = eventRate + skillModList:Sum("BASE", skillCfg, "GloryWhenHit") * (1 - (output.ConfiguredNotHitChance or 0) / 100) / output.enemySkillTime
++		end
++		local generationMod = calcLib.mod(skillModList, skillCfg, "GloryGeneration")
++		local rate = (ownRate + eventRate) * generationMod
++		local spent = gloryCost * (1 - m_min(skillModList:Sum("BASE", skillCfg, "ChanceToNotConsumeGlory"), 100) / 100) * (1 - m_min(skillModList:Sum("BASE", skillCfg, "ChanceToRetainGlory"), 100) / 100 * 0.4)
++		if banner then
++			spent = m_max(spent - gloryCost * skillModList:Sum("BASE", skillCfg, "BannerGloryRecovered") / 100, 0)
++		end
++		output.GloryCost = gloryCost
++		output.GloryPerSecond = rate
++		output.ValourPerGloryUse = spent * skillModList:Sum("BASE", nil, "ValourPerGlory")
++		if rate > 0 then
++			output.GloryRefillTime = spent / rate
++			local duration = output.Duration or 0
++			if duration > 0 then
++				-- Only Banners gain Glory while they are active
++				output.GloryUptime = 100 * (banner and m_min(duration / m_max(output.GloryRefillTime, 0.001), 1) or duration / (duration + output.GloryRefillTime))
++			end
++		end
++		if breakdown then
++			breakdown.GloryPerSecond = {
++				s_format("%.2f ^8(from the Skill's own Glory generation)", ownRate),
++				s_format("+ %.2f ^8(from other sources)", eventRate),
++				s_format("x %.2f ^8(increased Glory generation)", generationMod),
++				s_format("= %.2f ^8per second", rate),
++			}
++			if output.GloryRefillTime then
++				breakdown.GloryRefillTime = {
++					s_format("%.1f ^8(average Glory consumed per use)", spent),
++					s_format("/ %.2f ^8(Glory per second)", rate),
++					s_format("= %.2fs", output.GloryRefillTime),
++				}
++			end
++		end
++	end
+ 
+ 	-- Skill uptime
+ 	do
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index aa741e6ab..6e1793e7d 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1562,6 +1562,14 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 
+ 	local hasGuaranteedBonechill = false
+ 
++	if modDB:Flag(nil, "CanGainValour") then
++		local valour = m_min(modDB:Sum("BASE", nil, "Multiplier:Valour"), modDB:Sum("BASE", nil, "MaximumValour"))
++		env.player.output.Valour = valour
++		if valour > 0 then
++			modDB:NewMod("ArmourAndEvasion", "MORE", valour * data.gameConstants["MoreArmourAndEvasionPerValour"], "Valour")
++		end
++	end
++
+ 	-- Banners
+ 	if modDB:Flag(nil,"Condition:BannerPlanted") then
+ 		local max = modDB:Sum("BASE", nil, "MaximumValour")
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 471197e9b..6a0718ea1 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1675,6 +1675,11 @@ return {
+ 	{ label = "Hinder Duration", haveOutput = "HinderDuration", { format = "{2:output:HinderDuration}s", { modName = "HinderDuration", cfg = "skill" }, }, },
+ 	{ label = "Armour Break Dur.", haveOutput = "ArmourBreakDuration", { format = "{2:output:ArmourBreakDuration}s", { modName = "ArmourBreakDuration", cfg = "skill" }, }, },
+ 	{ label = "Infusion Duration", haveOutput = "InfusionDuration", { format = "{2:output:InfusionDuration}s", { modName = "InfusionDuration", cfg = "skill" }, }, },
++	{ label = "Glory Cost", haveOutput = "GloryCost", { format = "{0:output:GloryCost}", { modName = "GloryCost", cfg = "skill" }, }, },
++	{ label = "Glory per second", haveOutput = "GloryPerSecond", { format = "{2:output:GloryPerSecond}", { breakdown = "GloryPerSecond" }, { modName = { "GloryGeneration", "GloryPerSecond", "GloryWhenHit", "GloryPowerPercentPerHit", "GloryFromUniques" }, cfg = "skill" }, }, },
++	{ label = "Glory Refill Time", haveOutput = "GloryRefillTime", { format = "{2:output:GloryRefillTime}s", { breakdown = "GloryRefillTime" }, { modName = { "ChanceToNotConsumeGlory", "ChanceToRetainGlory", "BannerGloryRecovered" }, cfg = "skill" }, }, },
++	{ label = "Glory Skill Uptime", haveOutput = "GloryUptime", { format = "{0:output:GloryUptime}%", }, },
++	{ label = "Valour per Use", haveOutput = "ValourPerGloryUse", { format = "{1:output:ValourPerGloryUse}", { modName = "ValourPerGlory" }, }, },
+ 	{ label = "Chance to Rearm", haveOutput = "HazardRearmChance", { format = "{2:mod:1}%", { modName = "HazardRearmChance", modType = "BASE", cfg = "skill"}, }, },
+ 	{ label = "Inc. Quiver Effect", { format = "{0:mod:1}%", { modName="EffectOfBonusesFromQuiver", modType= "INC", cfg = "skill" }, }, },
+ 	{ label = "Inc. Item Quantity", { format = "{0:mod:1}%", { modName = "LootQuantity", modType = "INC", cfg = "skill" }, }, },
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 3d88f04be..7e0d08f11 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1026,7 +1026,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 		modDB:NewMod("TotemLightningResist", "BASE", 40, "Base")
+ 		modDB:NewMod("TotemChaosResist", "BASE", 20, "Base")
+ 		modDB:NewMod("MaximumFortification", "BASE", data.characterConstants["base_max_fortification"], "Base")
+-		modDB:NewMod("MaximumValour", "BASE", 50, "Base")
++		modDB:NewMod("MaximumValour", "BASE", data.characterConstants["base_maximum_valour"], "Base")
+ 		modDB:NewMod("MaximumDarkness", "BASE", data.gameConstants["BaseMaximumDarkness"], "Base")
+ 		modDB:NewMod("ShadeLimit", "BASE", data.gameConstants["BaseMaximumNumberOfShadesLimit"], "Base")
+ 		modDB:NewMod("Condition:Ambushing", "FLAG", true, "Base", { type = "SkillType", skillType = SkillType.Attack }, { type = "SkillType", skillTypeList = { SkillType.Triggered, SkillType.ThrowsTrap, SkillType.DoesNotBreakStealth }, neg = true }, { type = "Condition", varList = { "InStealth", "EclipseActive" } })
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 638c57298..ad966c8f3 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -695,6 +695,19 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 	{ var = "monsterPower", type = "count", label = "Monster Power:", ifFlag = "UsesMonsterPower", defaultPlaceholderState = 20, tooltip = "Some Skills scale with the Power of the enemies involved.\nPower is assumed to be 20, the Power of a Unique enemy, but you can override it here.\n\tEach enemy's Power is its base Power multiplied by a rarity coefficient\n\tBase Power is usually between 0.5 and 3, depending on how strong the monster is\n\tThe rarity coefficient is 1, 2 or 5 for Normal, Magic or Rare enemies\n\tUnique enemies always have 20 Power\n\nThe total Power of a full pack is usually also around 15 to 20, but only if you hit every monster in it.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("MonsterPower", "OVERRIDE", val, "Config")
+ 	end },
++	{ var = "gloryFromSkill", type = "float", label = "Glory per second from the Skill:", ifFlag = "UsesGlory", tooltip = "Glory your selected Skill gains from its own method, before increased Glory generation.\nSkills that gain Glory from Hits assume you Hit one monster of the chosen Monster Power every 0.5 seconds, the fastest one monster allows.\nSet this for Skills that gain Glory another way, such as from Heavy Stuns.", apply = function(val, modList, enemyModList)
++		modList:NewMod("GloryFromSkill", "OVERRIDE", val, "Config")
++	end },
++	{ var = "multiplierValour", type = "count", label = "Valour:", ifFlag = "CanGainValour", tooltip = "Each Valour grants 1% more Armour and Evasion Rating.\nYou cannot gain Rage or Darkness while you have Valour.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:Valour", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionUsedLifeFlaskRecently", type = "check", label = "Used a ^xE05030Life ^7Flask Recently?", ifCond = "UsedLifeFlaskRecently", implyCond = "UsedLifeFlaskInPast8Sec", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:UsedLifeFlaskRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		modList:NewMod("Condition:UsedLifeFlaskInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierGloryConsumedRecently", type = "count", label = "Glory consumed in the past 6 seconds:", ifMult = "GloryConsumedPast6Seconds", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:GloryConsumedPast6Seconds", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "multiplierCharmChargesUsedPerSecond", type = "float", label = "Charm Charges used per second:", ifSkill = "Cast on Charm Use", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:CharmChargesUsedPerSecond", "BASE", val, "Config")
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 34cbb7d85..c87fc0421 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -919,6 +919,8 @@ local modNameList = {
+ 	["to daze"] = "DazeChance",
+ 	["to inflict daze"] = "DazeChance",
+ 	["magnitude of daze"] = "DazeMagnitude",
++	["glory generation"] = "GloryGeneration",
++	["glory generation for banner skills"] = { "GloryGeneration", tag = { type = "SkillType", skillType = SkillType.Banner } },
+ 	["to maim on hit"] = "MaimChance",
+ 	["slow magnitude"] = "SlowMagnitude",
+ 	["daze duration"] = "DazeDuration",
+@@ -5038,6 +5040,20 @@ local specialModList = {
+ 	} end,
+ 	-- Hazards
+ 	["(%d+)%% increased damage for each hazard triggered recently, up to (%d+)%%"] = function(num, _, limit) return { mod("Damage", "INC", tonumber(num), { type = "Multiplier", var = "HazardsTriggeredRecently", globalLimit = tonumber(limit), globalLimitKey = "DmgPerHazardRecently" }) } end,
++	["skills which require glory generate (%d+) glory every (%d+) seconds"] = function(num, _, seconds) return { mod("GloryPerSecond", "BASE", num / tonumber(seconds)) } end,
++	["skills which require glory generate (%d+) glory every second if you have used a life flask recently"] = function(num) return { mod("GloryPerSecond", "BASE", num, { type = "Condition", var = "UsedLifeFlaskRecently" }) } end,
++	["skills gain (%d+) glory every (%d+) seconds for each rare or unique monster in your presence"] = function(num, _, seconds) return { mod("GloryPerSecond", "BASE", num / tonumber(seconds), { type = "ActorCondition", actor = "enemy", varList = { "NearbyRareOrUniqueEnemy", "RareOrUnique" } }) } end,
++	["banners gain (%d+) glory per second"] = function(num) return { mod("GloryPerSecond", "BASE", num, { type = "SkillType", skillType = SkillType.Banner }) } end,
++	["generate (%d+) glory when you kill an enemy"] = function(num) return { mod("GloryPerSecond", "BASE", num / 4, { type = "Multiplier", var = "EnemyKilledRecently" }) } end,
++	["generate (%d+) glory when hit by an enemy"] = function(num) return { mod("GloryWhenHit", "BASE", num) } end,
++	["skills generate (%d+) glory when you warcry"] = function(num) return { mod("GloryPerSecond", "BASE", num / 4, { type = "Multiplier", var = "WarcryUsedRecently" }) } end,
++	["skills have a (%d+)%% chance to not consume glory"] = function(num) return { mod("ChanceToNotConsumeGlory", "BASE", num) } end,
++	["(%d+)%% chance for skills to retain 40%% of glory on use"] = function(num) return { mod("ChanceToRetainGlory", "BASE", num) } end,
++	["when a banner expires, recover (%d+)%% of the glory required for that banner"] = function(num) return { mod("BannerGloryRecovered", "BASE", num, { type = "SkillType", skillType = SkillType.Banner }) } end,
++	["consuming glory grants you (%d+)%% increased attack damage per glory consumed for 6 seconds, up to (%d+)%%"] = function(num, _, limit) return { mod("Damage", "INC", num, nil, ModFlag.Attack, { type = "Multiplier", var = "GloryConsumedPast6Seconds", limit = tonumber(limit), limitTotal = true }) } end,
++	["gain (%d+) valour every (%d+) seconds while a rare or unique monster is in your presence"] = { flag("CanGainValour") },
++	["gain (%d+) valour for every metre travelled"] = { flag("CanGainValour") },
++	["gain (%d+) valour per (%d+) glory consumed"] = function(num, _, glory) return { flag("CanGainValour"), mod("ValourPerGlory", "BASE", num / tonumber(glory)) } end,
+ 	["hazards have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.Hazard, SkillType.TriggeredByTrap } }) } end,
+ 	["traps have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.ThrowsTrap, SkillType.TriggeredByTrap } }) } end,
+ 	["traps triggered by breaking stealth gain bonuses based on order triggered:"] = { },
+-- 
+2.56.1.windows.1
+
