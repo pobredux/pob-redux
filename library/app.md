@@ -384,7 +384,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   Bannerlord): the tooltip of an unallocated one lists its options, and tree search finds it by an
   option's name or stats. Clicking one opens a menu of its options with their stats, and the node is
   allocated with the option picked. Right-click an allocated one to choose another option; its tooltip
-  says so.
+  says so. A build saved without an option counts none of them: **Not counted** in the sidebar then says no option is picked.
   A choose-one node on the path to another node takes its first option. Nodes that belong to one option
   (the Master at Arms Warband notables after Lessons in War) show only when that option is picked;
   before a pick, blank placeholder nodes stand in for them. Nodes with unlock requirements stay hidden until

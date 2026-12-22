@@ -738,6 +738,7 @@
   "sidebar_manage_spectres_title": "Wählen Sie, welche Gespenster dieser Build besitzt, damit eine Gespenst-beschwören-Gemme sie nutzen kann",
   "sidebar_warnings": "Warnungen",
   "sidebar_dps_from": "von {skill}",
+  "sidebar_choice_not_picked": "Keine Option gewählt. Wähle eine im Passivbaum, damit ihre Werte zählen.",
   "sidebar_not_counted": "Nicht gezählt",
   "sidebar_not_counted_title": "PoB kann diese Zeilen noch nicht berechnen, daher lassen die Werte oben sie aus.",
   "not_calculated": "(nicht berechnet)",

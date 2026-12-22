@@ -630,6 +630,7 @@
   "sidebar_manage_spectres_title": "選擇此構築擁有的幽魂，以便 Raise Spectre 寶石可以使用它們",
   "sidebar_warnings": "警告",
   "sidebar_dps_from": "來自 {skill}",
+  "sidebar_choice_not_picked": "尚未選擇選項。請在天賦樹上選擇一項以計入其屬性。",
   "sidebar_not_counted": "未計入",
   "sidebar_not_counted_title": "PoB 還無法計算這些條目，因此上方的統計資料未包含它們。",
   "not_calculated": "（未計算）",

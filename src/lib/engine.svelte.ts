@@ -967,7 +967,7 @@ export interface CalcEffect {
 export interface NotCounted {
   count: number;
   items: { slot: string; name: string; lines: string[] }[];
-  nodes: { id: number; name: string | null; lines: string[] }[];
+  nodes: { id: number; name: string | null; lines: string[]; choose?: boolean }[];
 }
 
 export interface BossEntry {

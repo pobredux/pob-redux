@@ -1553,11 +1553,18 @@ function M._nc.nodeLines(node)
 	for i = 1, #sd do
 		local line = sd[i]
 		local mod = mods[i]
-		if mod and line ~= " " and (mod.extra or not mod.list) then
+		if mod and not mod.isVariantName and line ~= " " and (mod.extra or not mod.list) then
 			if not out then out = { line } else out[#out + 1] = line end
 		end
 	end
 	return out
+end
+
+function M._nc.needsChoice(node)
+	for _, mod in ipairs(node.mods or {}) do
+		if mod.isVariantName then return true end
+	end
+	return false
 end
 
 function M._nc.itemLines(item)
@@ -1594,10 +1601,11 @@ function M._nc.list()
 	table.sort(ids)
 	for _, id in ipairs(ids) do
 		local node = env.allocNodes[id]
-		local lines = M._nc.nodeLines(node)
+		local choose = M._nc.needsChoice(node)
+		local lines = choose and {} or M._nc.nodeLines(node)
 		if lines then
-			out.nodes[#out.nodes + 1] = { id = id, name = opt(node.dn), lines = strArray(lines) }
-			out.count = out.count + #lines
+			out.nodes[#out.nodes + 1] = { id = id, name = opt(node.dn), lines = strArray(lines), choose = choose or nil }
+			out.count = out.count + (choose and 1 or #lines)
 		end
 	end
 	return out

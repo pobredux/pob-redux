@@ -1043,6 +1043,7 @@
   "sidebar_manage_spectres_title": "Bu build'in sahip olduğu hayaletleri seçin; böylece Raise Spectre taşı bunları kullanabilir",
   "sidebar_warnings": "Uyarılar",
   "sidebar_dps_from": "Kaynak: {skill}",
+  "sidebar_choice_not_picked": "Seçenek seçilmedi. İstatistiklerinin sayılması için ağaçta birini seçin.",
   "sidebar_not_counted": "Hesaba katılmıyor",
   "sidebar_not_counted_title": "PoB bu satırları henüz hesaplayamadığı için yukarıdaki istatistiklere dahil edilmez.",
   "not_calculated": "(hesaplanmadı)",

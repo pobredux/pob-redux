@@ -76,7 +76,7 @@
 {:else if kind === "notcounted" && side?.notCounted}
   {const nc = $derived(side.notCounted)}
   <div class="cardbody notcounted">
-    {#each [...nc.items.map((x) => ({ key: x.slot, head: x.slot, sub: stripPobText(x.name), lines: x.lines })), ...nc.nodes.map((x) => ({ key: String(x.id), head: x.name ?? "", sub: "", lines: x.lines }))] as src (src.key)}
+    {#each [...nc.items.map((x) => ({ key: x.slot, head: x.slot, sub: stripPobText(x.name), lines: x.lines })), ...nc.nodes.map((x) => ({ key: String(x.id), head: x.name ?? "", sub: "", lines: x.choose ? [m.sidebar_choice_not_picked()] : x.lines }))] as src (src.key)}
       <div class="ncsrc">
         <div class="nchead">{src.head}{#if src.sub}<span class="dim">{`, ${src.sub}`}</span>{/if}</div>
         {#each src.lines as l}<div class="ncline">{l}</div>{/each}

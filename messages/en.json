@@ -1055,6 +1055,7 @@
   "sidebar_manage_spectres_title": "Choose which spectres this build owns, so a Raise Spectre gem can use them",
   "sidebar_warnings": "Warnings",
   "sidebar_dps_from": "from {skill}",
+  "sidebar_choice_not_picked": "No option picked. Pick one on the tree to count its stats.",
   "sidebar_not_counted": "Not counted",
   "sidebar_not_counted_title": "PoB cannot calculate these lines yet, so the stats above leave them out.",
   "not_calculated": "(not calculated)",

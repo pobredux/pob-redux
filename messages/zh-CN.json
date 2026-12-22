@@ -630,6 +630,7 @@
   "sidebar_manage_spectres_title": "选择此构筑拥有的幽魂，以便 Raise Spectre 技能石可以使用它们",
   "sidebar_warnings": "警告",
   "sidebar_dps_from": "来自 {skill}",
+  "sidebar_choice_not_picked": "尚未选择选项。请在天赋树上选择一项以计入其属性。",
   "sidebar_not_counted": "未计入",
   "sidebar_not_counted_title": "PoB 还无法计算这些条目，因此上方的统计数据未包含它们。",
   "not_calculated": "（未计算）",
