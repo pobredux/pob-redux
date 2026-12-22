@@ -4332,9 +4332,9 @@ dependencies = [
 
 [[package]]
 name = "ptts"
-version = "0.8.5"
+version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "06dbbaec5670cc0614325dde541fbcf1dec3556e66eee7a1b10bf27c0764cb00"
+checksum = "0a81bfc18ebc23f12143579ea7954e23253ad8d7b111ce687cbb04f946415ff8"
 dependencies = [
  "ebur128",
  "rand 0.9.5",
@@ -7653,9 +7653,9 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xn"
-version = "0.2.15"
+version = "0.2.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "01354edeeb5f30afc9afd1c0b2a5593b59368c33565aca4577500195da86ec67"
+checksum = "25332be49bbb515c77ceedc1958c921aae733b2d4a4a8893c6387cf68518fe61"
 dependencies = [
  "byteorder",
  "half",
