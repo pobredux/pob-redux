@@ -17,7 +17,7 @@
     type SharedItem,
     type SlotsResponse,
     type WeaponSet,
-    type SquireSlot,
+    type SquireSlot, type SquireStatKey,
     type SquireState,
     type Tooltip,
   } from "$lib/engine.svelte";
@@ -41,7 +41,7 @@
   import MercenaryPanel from "$lib/components/MercenaryPanel.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import { isWickermanSlot, WICKERMAN_AREAS } from "$lib/equipment";
-  import { itemTypeLabel, slotLabel } from "$lib/pob-labels";
+  import { statLabel, itemTypeLabel, slotLabel } from "$lib/pob-labels";
   import ItemCustomizationControls from "$lib/components/ItemCustomizationControls.svelte";
   import CardColumns from "$lib/components/CardColumns.svelte";
   import ItemDetailActions from "$lib/components/ItemDetailActions.svelte";
@@ -107,6 +107,32 @@
     Boots: m.squire_slot_boots(),
   });
   const squireSlots = $derived<SquireSlot[]>((squire?.slots ?? []).map((s) => ({ ...s, label: squireLabels[s.slot] ?? s.slot })));
+  const SQUIRE_STATS: { key: SquireStatKey; label: string; unit?: string; digits?: number }[] = [
+    { key: "TotalDPS", label: "Hit DPS" },
+    { key: "AverageDamage", label: "Average Damage" },
+    { key: "Speed", label: "Attack/Cast Rate", digits: 2 },
+    { key: "CritChance", label: "Effective Crit Chance", unit: "%", digits: 1 },
+    { key: "HitChance", label: "Hit Chance", unit: "%" },
+    { key: "Life", label: "Total Life" },
+    { key: "Toughness", label: "Toughness", unit: "%" },
+    { key: "EnergyShield", label: "Energy Shield" },
+    { key: "Armour", label: "Armour" },
+    { key: "Evasion", label: "Evasion rating" },
+    { key: "BlockChance", label: "Block Chance", unit: "%" },
+    { key: "FireResist", label: "Fire Resistance", unit: "%" },
+    { key: "ColdResist", label: "Cold Resistance", unit: "%" },
+    { key: "LightningResist", label: "Lightning Resistance", unit: "%" },
+    { key: "ChaosResist", label: "Chaos Resistance", unit: "%" },
+    { key: "Str", label: "Strength" },
+    { key: "Dex", label: "Dexterity" },
+    { key: "Int", label: "Intelligence" },
+  ];
+  const squireStats = $derived(
+    SQUIRE_STATS.flatMap(({ key, label, unit = "", digits = 0 }) => {
+      const value = squire?.stats?.[key];
+      return value == null ? [] : [{ key, label: statLabel(label), value: value.toLocaleString(undefined, { maximumFractionDigits: digits }) + unit }];
+    }),
+  );
   const squireHeld = $derived(new Set(squireSlots.filter((s) => s.itemId !== 0).map((s) => s.itemId)));
   let merc = $state<MercenaryState | null>(null);
   const mercOffered = $derived(game.current === "poe1");
@@ -713,6 +739,10 @@
     showTip(anchor, `c${craftType}:${baseName}:${craftRarity}:${craftTitle}:${slotName ?? ""}`, () => engine.itemTooltip({ craft, slotName }));
   }
 
+  function showSquireStats() {
+    if (squire?.group != null) build.setMainSkill(squire.group);
+  }
+
   function openSquireSkill() {
     if (squire?.group == null) return;
     goTo("skills", { view: "skills", group: squire.group });
@@ -1025,9 +1055,23 @@
       ongemhover={() => {}}
       onleave={hideTip} />
     <p class="sqnote">{m.squire_equipment_hint()}</p>
-    <div class="subhead"><span>{m.squire_stats()}</span></div>
-    <p class="sqnote">{m.squire_stats_pending()}</p>
-    <p class="sqnote">{m.squire_note()}</p>
+    {#if squire?.stats}
+      <div class="subhead"><span>{m.squire_stats()}</span></div>
+      {#if squire.stats.skill}
+        <p class="sqnote">{gameLocale.gem(squire.stats.skill)}</p>
+      {:else}
+        <p class="sqnote">{m.squire_no_usable_skill()}</p>
+      {/if}
+      <dl class="sqstats">
+        {#each squireStats as row (row.key)}
+          <div><dt>{row.label}</dt><dd class="num">{row.value}</dd></div>
+        {/each}
+      </dl>
+    {:else if squire?.group != null}
+      <div class="subhead"><span>{m.squire_stats()}</span></div>
+      <p class="sqnote">{m.squire_stats_main_hint({ skill: gameLocale.gem("Summon Squire") })}</p>
+      <div class="sqaction"><button class="btn sm" disabled={itemBusy} onclick={showSquireStats}>{m.skills_set_main()}</button></div>
+    {/if}
   {:else}
     <EquipmentGrid slots={characterSlots} {items} game={game.current} groups={build.skills?.socketGroups ?? []} selectedItem={shownItem}
       framed
@@ -1670,6 +1714,31 @@
   }
   .sqnote.warn {
     color: var(--warn);
+  }
+  .sqaction {
+    padding: 2px 14px 8px;
+  }
+  .sqstats {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0 20px;
+    margin: 0;
+    padding: 2px 14px 10px;
+    font-size: var(--fs-xs);
+  }
+  .sqstats > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 3px 0;
+    border-bottom: 1px solid var(--line-0);
+  }
+  .sqstats dt {
+    color: var(--fg-2);
+  }
+  .sqstats dd {
+    margin: 0;
+    color: var(--fg-0);
   }
   .tabs2 {
     display: inline-flex;

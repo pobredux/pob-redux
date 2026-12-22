@@ -491,7 +491,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
   the equipped item, and a live paste-item tester. **Save** names the regex and keeps it in Tools >
   Regex and on Overview. In PoE1 the Mercenary sub-tab is always there. The Squire sub-tab
-  (PoE2) appears for a Knight or a build with Summon Squire, and Wickerman when the build uses it. The Mercenary sub-tab sets the
+  (PoE2) appears for a Knight or a build with Summon Squire. It equips the Squire (melee weapons except Talismans,
+  shields and armour) from items the character does not wear; that gear is its own item set named Squire. The
+  Squire uses the melee attacks, warcries and marks socketed in Summon Squire, and its stats show there while Summon
+  Squire is the main skill (**Set as main skill** does that). Config > "Different skills used in the past 8 seconds"
+  adds its 20% more damage per skill. Wickerman shows when the build uses it. The Mercenary sub-tab sets the
   Mercenary's type, level and item set (it has a set of its own from the start; **Give it its
   own set** shows only while the character has that set open), equips its gear from items the
   character does not wear (uniques only in slots a

@@ -1,0 +1,64 @@
+From 12cb80293577d25e672e0c8a1c1c55eaa06b66ed Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 17:10:30 -0800
+Subject: [PATCH 28/30] Turn the Squire's increased Life into Toughness
+
+The game client leaves the Squire's Life alone and lowers the damage he
+takes instead.
+---
+ src/Data/Skills/other.lua         |  3 +++
+ src/Modules/BuildDisplayStats.lua |  1 +
+ src/Modules/CalcDefence.lua       | 10 +++++++++-
+ 3 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index 4c74edf20..56bf49333 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -37348,6 +37348,9 @@ skills["SquireCompanionPlayer"] = {
+ 					mod("MinionModifier", "LIST", { mod = mod("ElementalResist", "BASE", nil) }),
+ 					value = 30,
+ 				},
++				["combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%"] = {
++					mod("MinionModifier", "LIST", { mod = mod("IncreasedLifeAppliesToToughness", "BASE", nil) }),
++				},
+ 			},
+ 			baseFlags = {
+ 				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
+diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
+index 6690463ce..b0c357983 100644
+--- a/src/Modules/BuildDisplayStats.lua
++++ b/src/Modules/BuildDisplayStats.lua
+@@ -284,6 +284,7 @@ local minionDisplayStats = {
+ 	{ stat = "CombinedDPS", label = "Combined DPS", fmt = ".1f", compPercent = true, condFunc = function(v,o) return v ~= ((o.TotalDPS or 0) + (o.TotalDot or 0)) and v ~= o.WithPoisonDPS and v ~= o.WithIgniteDPS and v ~= o.WithBleedDPS end},
+ 	{ stat = "Cooldown", label = "Skill Cooldown", fmt = ".3fs", lowerIsBetter = true },
+ 	{ stat = "Life", label = "Total Life", fmt = ".1f", color = colorCodes.LIFE, compPercent = true, modNames = { "Life" }, ignoredSections = { "Base from Gear", "Inc. from Tree" } },
++	{ stat = "Toughness", label = "Toughness", fmt = ".0f%%" },
+ 	{ stat = "LifeRegenRecovery", label = "Life Recovery", fmt = ".1f", color = colorCodes.LIFE },
+ 	{ stat = "LifeLeechGainRate", label = "Life Leech/On Hit Rate", fmt = ".1f", color = colorCodes.LIFE, compPercent = true },
+ 	{ stat = "EnergyShield", label = "Energy Shield", fmt = "d", color = colorCodes.ES, compPercent = true, modNames = { "EnergyShield", "Defences" }, ignoredSections = defenseIgnoredSections },
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index f4f3dcbab..26cbf21ed 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -84,11 +84,19 @@ function calcs.doActorLifeManaSpirit(actor, skipBreakdown)
+ 
+ 	output.ChaosInoculation = modDB:Flag(nil, "ChaosInoculation")
+ 
++	local lifeToToughness = modDB:Sum("BASE", nil, "IncreasedLifeAppliesToToughness")
++	if lifeToToughness ~= 0 then
++		output.Toughness = modDB:Sum("INC", nil, "Life") * lifeToToughness / 100
++		-- The game client divides by gained Toughness but multiplies by lost Toughness
++		local taken = output.Toughness >= 0 and 1 / (1 + output.Toughness / 100) or 1 - output.Toughness / 100
++		modDB:ReplaceMod("DamageTaken", "MORE", (taken - 1) * 100, "Toughness")
++	end
++
+ 	for _, res in ipairs({ "Life", "Mana", "Spirit" }) do
+ 		local base = modDB:Sum("BASE", nil, res)
+ 		local extra = modDB:Sum("BASE", nil, "Extra" .. res)
+ 		local total = modDB:Sum("BASE", nil, res .. "Total")
+-		local inc = modDB:Sum("INC", nil, res)
++		local inc = res == "Life" and lifeToToughness ~= 0 and 0 or modDB:Sum("INC", nil, res)
+ 		local more = modDB:More(nil, res)
+ 		local conv = m_min(modDB:Sum("BASE", nil, res .. "ConvertToEnergyShield", res .. "ConvertToArmour", res .. "ConvertToEvasion"), 100)
+ 		local override = modDB:Override(nil, res)

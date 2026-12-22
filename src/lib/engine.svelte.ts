@@ -1783,12 +1783,22 @@ export interface SquireSlot extends SlotInfo {
   options: number[];
 }
 
+export type SquireStatKey =
+  | "Life" | "Toughness" | "EnergyShield" | "Armour" | "Evasion" | "BlockChance"
+  | "FireResist" | "ColdResist" | "LightningResist" | "ChaosResist"
+  | "Str" | "Dex" | "Int"
+  | "TotalDPS" | "CombinedDPS" | "AverageDamage" | "Speed" | "CritChance" | "HitChance";
+
 export interface SquireState {
   present: boolean;
   group: number | null;
   level: number | null;
   grantedBy: GrantedBy | null;
   slots: SquireSlot[];
+  itemSet: { id: number; title: string } | null;
+  isMainSkill: boolean;
+  /** Only while Summon Squire is the main skill; `problem` is PoB's reason that no socketed skill works. */
+  stats: (Record<SquireStatKey, number | null> & { level: number; skill: string | null; problem: string | null }) | null;
 }
 
 export interface MercenarySlot extends SquireSlot {

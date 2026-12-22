@@ -128,7 +128,7 @@ local function refresh()
 	local level = build.characterLevel
 	frame()
 	-- PoB sets an auto level after the calc that used the old one.
-	if itemUtil.mercOwnSet() or build.characterLevel ~= level then
+	if itemUtil.minionOwnSet() or build.characterLevel ~= level then
 		build.buildFlag = true
 		frame()
 	end
@@ -829,13 +829,12 @@ local function openBuild(path, name, xml)
 		error(message:gsub("%s*\n%s*", " "), 0)
 	end
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
-	itemUtil.squireState()
 	M._health.state()
 	M._overview.state()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
 	local unsaved = build.unsaved
-	if itemUtil.mercOwnSet() then changed = true end
+	if itemUtil.minionOwnSet() then changed = true end
 	if changed then
 		refresh()
 		if not unsaved then
@@ -4651,6 +4650,7 @@ end
 M.get_items = function()
 	ensureBuild()
 	local items = array({})
+	local squireSet = IS_POE2 and itemUtil.squireSet()
 	for _, id in ipairs(build.itemsTab.itemOrderList) do
 		local item = build.itemsTab.items[id]
 		if item then
@@ -4664,7 +4664,8 @@ M.get_items = function()
 				end
 			end
 			-- Returns the slot control object; only its name is serialisable.
-			local ok2, equipped = pcall(build.itemsTab.GetEquippedSlotForItem, build.itemsTab, item)
+			local ok2, equipped, otherSet = pcall(build.itemsTab.GetEquippedSlotForItem, build.itemsTab, item)
+			if otherSet and otherSet == squireSet then equipped = nil end
 			s.equippedSlot = (ok2 and type(equipped) == "table" and opt(equipped.slotName)) or null
 			items[#items + 1] = s
 		end
@@ -4821,6 +4822,7 @@ M.equip_item = function(p)
 		error(string.format("%s is not allocated, so a jewel there would do nothing. Allocate node %d first.", slot.slotName, slot.nodeId), 0)
 	end
 	itemUtil.fillSlot(slot, id)
+	if IS_POE2 and id ~= 0 then itemUtil.squireRelease(id) end
 	build.itemsTab:AddUndoState()
 	refresh()
 	return M.list_slots()
@@ -4883,89 +4885,162 @@ M.delete_item = function(p)
 	return M.get_items()
 end
 
--- PoB does not model the Squire: its kit lives in a <Squire> section PoB ignores and drops on save.
-itemUtil.SQUIRE_SKILL = "Summon Squire"
+-- PoB (PR #3009) models the Squire as the minion of Summon Squire: an item set is its gear and the socketed gems are its skills.
+itemUtil.SQUIRE_ID = "SquireCompanionPlayer"
 itemUtil.SQUIRE_SLOTS = { "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots" }
-itemUtil.SQUIRE_OFFHAND = { Shield = true, Buckler = true, Focus = true, Quiver = true }
+itemUtil.SQUIRE_STATS = { "Life", "Toughness", "EnergyShield", "Armour", "Evasion", "BlockChance", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "TotalDPS", "CombinedDPS", "AverageDamage", "Speed", "CritChance", "HitChance" }
 
 function itemUtil.squireFits(item, slotName)
 	if not item or not item.base then return false end
-	if slotName == "Weapon 1" then return item.base.weapon ~= nil end
-	if slotName == "Weapon 2" then return itemUtil.SQUIRE_OFFHAND[item.type] == true or item.base.weapon ~= nil end
+	if slotName == "Weapon 2" and item.type == "Shield" then return true end
+	if slotName == "Weapon 1" or slotName == "Weapon 2" then
+		local info = item.base.weapon and data.weaponTypeInfo[item.type]
+		return info ~= nil and info ~= false and info.melee == true and item.type ~= "Talisman"
+	end
 	return item.type == slotName
 end
 
-function itemUtil.squireFree(item)
-	local ok, equipped = pcall(build.itemsTab.GetEquippedSlotForItem, build.itemsTab, item)
-	return not (ok and type(equipped) == "table")
+function itemUtil.squireKey(set, slotName)
+	return slotName:find("^Weapon") and weaponSetSlotName(slotName, itemUtil.weaponSet(set)) or slotName
 end
 
--- The character wins an item both could hold, and a deleted item leaves its slot.
-function itemUtil.squirePrune(state)
-	local held = {}
-	for slotName, id in pairs(state.slots) do
-		local item = build.itemsTab.items[id]
-		if item and itemUtil.squireFree(item) and itemUtil.squireFits(item, slotName) then held[id] = slotName else state.slots[slotName] = nil end
-	end
-	return held
-end
-
-function itemUtil.squireSaver(state)
-	return {
-		Save = function(_, xml)
-			itemUtil.squirePrune(state)
-			for _, slotName in ipairs(itemUtil.SQUIRE_SLOTS) do
-				local id = state.slots[slotName]
-				if id then xml[#xml + 1] = { elem = "Slot", attrib = { name = slotName, itemId = tostring(id) } } end
+function itemUtil.squireGems()
+	local gems, index, group = {}, nil, nil
+	for i, g in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(g.gemList or {}) do
+			local effect = gem.grantedEffect or gem.gemData and gem.gemData.grantedEffect
+			if gem.skillId == itemUtil.SQUIRE_ID or effect and effect.id == itemUtil.SQUIRE_ID then
+				gems[#gems + 1] = gem
+				if not index then index, group = i, g end
 			end
-		end,
-	}
+		end
+	end
+	return gems, index, group
 end
 
 function itemUtil.squireState()
 	local state = build.__reduxSquire
 	-- PoB reuses the build table across loads; Build:Init gives each load a new xmlSectionList.
 	if not state or state.sections ~= build.xmlSectionList then
-		state = { slots = {}, sections = build.xmlSectionList }
+		state = { sections = build.xmlSectionList, opened = true }
+		-- Builds saved before PoB modelled the Squire keep its gear in a <Squire> section.
 		for _, node in ipairs(build.xmlSectionList or {}) do
 			if type(node) == "table" and node.elem == "Squire" then
 				for _, child in ipairs(node) do
-					if type(child) == "table" and child.elem == "Slot" and child.attrib then
-						state.slots[child.attrib.name] = tonumber(child.attrib.itemId)
+					local id = type(child) == "table" and child.elem == "Slot" and child.attrib and tonumber(child.attrib.itemId)
+					if id and build.itemsTab.items[id] and isValueInArray(itemUtil.SQUIRE_SLOTS, child.attrib.name) then
+						state.legacy = state.legacy or {}
+						state.legacy[child.attrib.name] = id
 					end
 				end
 			end
 		end
 		build.__reduxSquire = state
 	end
-	-- An empty kit writes no section, so builds without a Squire save unchanged.
-	if build.savers then build.savers.Squire = next(state.slots) and itemUtil.squireSaver(state) or nil end
 	return state
 end
 
-function itemUtil.squireGroup()
-	for index, group in ipairs(build.skillsTab.socketGroupList) do
-		for _, gem in ipairs(group.gemList or {}) do
-			local name = gem.grantedEffect and gem.grantedEffect.name or gem.nameSpec
-			if name == itemUtil.SQUIRE_SKILL then return index, group, gem end
+function itemUtil.squireSet(create)
+	local itemsTab, state = build.itemsTab, itemUtil.squireState()
+	if itemsTab.itemSets[state.id or 0] then return itemsTab.itemSets[state.id] end
+	local used = itemUtil.characterSets()
+	state.id = nil
+	for _, id in ipairs(itemsTab.itemSetOrderList) do
+		if not used[id] and tostring(itemsTab.itemSets[id].title):find("^Squire") then
+			state.id = id
+			break
 		end
 	end
+	if not state.id and create then
+		local want = setUtil.wanted()
+		local set = itemsTab:NewItemSet(nil, "Squire")
+		itemUtil.setWeaponSet(set, 1)
+		state.id, state.made = set.id, set.id
+		setUtil.keep(want)
+	end
+	return itemsTab.itemSets[state.id or 0]
+end
+
+-- PoB dresses a Squire with no set of its own in the build's first item set, which is the character's gear.
+function itemUtil.squireRelease(id)
+	local set = itemUtil.squireSet()
+	if not set or set.id == build.itemsTab.activeItemSetId then return end
+	for _, name in ipairs(itemUtil.SQUIRE_SLOTS) do
+		local entry = set[itemUtil.squireKey(set, name)]
+		if entry.selItemId == id then entry.selItemId = 0 end
+	end
+end
+function itemUtil.squireOwnSet()
+	local itemsTab, state = build.itemsTab, itemUtil.squireState()
+	local gems, changed = itemUtil.squireGems(), false
+	local first, opened, stale = itemsTab.itemSetOrderList[1], state.opened, {}
+	state.opened = nil
+	for _, gem in ipairs(gems) do
+		local id = gem.skillMinionItemSet
+		if not itemsTab.itemSets[id or 0] or (id == first and id ~= state.id and (not opened or itemUtil.characterSets()[id])) then
+			stale[#stale + 1] = gem
+		else
+			state.id = id
+		end
+	end
+	if state.legacy then
+		local set = itemUtil.squireSet(true)
+		for slotName, id in pairs(state.legacy) do
+			local entry = set[itemUtil.squireKey(set, slotName)]
+			if (entry.selItemId or 0) == 0 then entry.selItemId = id end
+		end
+		state.legacy = nil
+		changed = true
+	end
+	if not gems[1] then
+		local set = itemsTab.itemSets[state.made or 0]
+		if set and itemUtil.emptySet(set) and not setUtil.worn()[set.id] and not itemUtil.characterSets()[set.id] then
+			itemsTab:DeleteItemSet(set.id, isValueInArray(itemsTab.itemSetOrderList, set.id))
+			state.id, state.made = nil, nil
+		end
+		return changed
+	end
+	if not stale[1] then return changed end
+	local set = itemUtil.squireSet(true)
+	for _, gem in ipairs(stale) do gem.skillMinionItemSet, gem.skillMinionItemSetCalcs = set.id, set.id end
+	return true
+end
+
+function itemUtil.minionOwnSet()
+	if IS_POE2 then return itemUtil.squireOwnSet() end
+	return itemUtil.mercOwnSet()
+end
+
+function itemUtil.squireStats()
+	local env = build.calcsTab.mainEnv
+	local minion = env and env.minion
+	local summon = minion and minion.mainSkill and minion.mainSkill.summonSkill
+	if not summon or summon.activeEffect.grantedEffect.id ~= itemUtil.SQUIRE_ID then return null end
+	local o, stats = build.calcsTab.mainOutput.Minion or {}, {}
+	for _, key in ipairs(itemUtil.SQUIRE_STATS) do stats[key] = isScalar(o[key]) and o[key] or null end
+	stats.level = minion.level
+	local skill = minion.mainSkill
+	stats.skill = not skill.disableReason and skill.activeEffect.grantedEffect.name or null
+	stats.problem = opt(skill.disableReason)
+	return stats
 end
 
 M.get_squire = function()
 	ensureBuild()
-	local state = itemUtil.squireState()
 	local itemsTab = build.itemsTab
-	local held = itemUtil.squirePrune(state)
-	itemUtil.squireState()
+	local set = itemUtil.squireSet()
+	local held = {}
+	for _, slotName in ipairs(set and itemUtil.SQUIRE_SLOTS or {}) do
+		held[set[itemUtil.squireKey(set, slotName)].selItemId or 0] = slotName
+	end
 	local slots = array({})
 	for _, slotName in ipairs(itemUtil.SQUIRE_SLOTS) do
-		local item = itemsTab.items[state.slots[slotName] or 0]
+		local item = set and itemsTab.items[set[itemUtil.squireKey(set, slotName)].selItemId or 0]
 		local options = array({})
 		for _, id in ipairs(itemsTab.itemOrderList) do
 			local candidate = itemsTab.items[id]
-			local elsewhere = held[id] and held[id] ~= slotName
-			if candidate and not elsewhere and itemUtil.squireFree(candidate) and itemUtil.squireFits(candidate, slotName) then options[#options + 1] = id end
+			local own = held[id] == slotName
+			if candidate and (own or not held[id] and itemUtil.mercFree(candidate) and itemUtil.squireFits(candidate, slotName)) then options[#options + 1] = id end
 		end
 		slots[#slots + 1] = {
 			slot = slotName,
@@ -4981,38 +5056,44 @@ M.get_squire = function()
 			options = options,
 		}
 	end
-	local index, group, gem = itemUtil.squireGroup()
+	local gems, index, group = itemUtil.squireGems()
+	local gem = gems[1]
 	return {
 		present = index ~= nil,
 		group = opt(index),
 		level = gem and opt(gem.level) or null,
 		grantedBy = group and gemUtil.grantedBy(group) or null,
 		slots = slots,
+		itemSet = set and { id = set.id, title = set.title or "Default" } or null,
+		isMainSkill = index ~= nil and build.mainSocketGroup == index,
+		stats = itemUtil.squireStats(),
 	}
 end
 
 M.set_squire_item = function(p)
 	ensureBuild()
 	local slotName = p and p.slot
-	local known = false
-	for _, name in ipairs(itemUtil.SQUIRE_SLOTS) do known = known or name == slotName end
-	if not known then error("unknown Squire slot; slots: " .. table.concat(itemUtil.SQUIRE_SLOTS, ", "), 0) end
-	local state = itemUtil.squireState()
+	if not isValueInArray(itemUtil.SQUIRE_SLOTS, slotName) then
+		error("unknown Squire slot; slots: " .. table.concat(itemUtil.SQUIRE_SLOTS, ", "), 0)
+	end
 	local id = tonumber(p.itemId) or 0
-	if id == 0 then
-		state.slots[slotName] = nil
-	else
-		local item = build.itemsTab.items[id]
+	local item = build.itemsTab.items[id]
+	if id ~= 0 then
 		if not item then error("unknown item id", 0) end
 		if not itemUtil.squireFits(item, slotName) then error(item.name .. " does not fit the Squire's " .. slotName, 0) end
-		if not itemUtil.squireFree(item) then error(item.name .. " is equipped on the character; unequip it first", 0) end
-		for other, held in pairs(state.slots) do
-			if held == id then state.slots[other] = nil end
-		end
-		state.slots[slotName] = id
+		if not itemUtil.mercFree(item) then error(item.name .. " is equipped on the character; unequip it first", 0) end
 	end
-	build.modFlag = true
-	itemUtil.squireState()
+	local set = itemUtil.squireSet(id ~= 0)
+	if set then
+		for _, name in ipairs(itemUtil.SQUIRE_SLOTS) do
+			local entry = set[itemUtil.squireKey(set, name)]
+			if id ~= 0 and entry.selItemId == id then entry.selItemId = 0 end
+		end
+		set[itemUtil.squireKey(set, slotName)].selItemId = id
+		if set.id == build.itemsTab.activeItemSetId then build.itemsTab:SetActiveItemSet(set.id) end
+		build.itemsTab:AddUndoState()
+	end
+	refresh()
 	return M.get_squire()
 end
 
@@ -6452,7 +6533,6 @@ end
 
 -- PoB starts a Mercenary on the build's first item set, which is the character's gear; in the game it only wears its own.
 function itemUtil.mercOwnSet()
-	if IS_POE2 then return false end
 	local itemsTab, state = build.itemsTab, build.__reduxMerc
 	local opened = not state or state.sections ~= build.xmlSectionList
 	if opened then
