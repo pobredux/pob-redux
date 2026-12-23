@@ -164,7 +164,7 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 
 - Header: **My builds** and **Community** switch the page between your own files and builds other
   players shared. The app remembers the choice. With **My builds**: the search box "Search name, skill, unique,
-  passive…" (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
+  passive…" (Ctrl+F), **Import** (a code, a link or a file) and **New build**
   (Class, Ascendancy, Level, then **Start**). In PoE2, while a preview tree is out, the class row also
   shows the classes only that tree has (Duelist and Shadow for 1.0), tagged "1.0 preview"; picking one starts
   the build on the preview tree.
@@ -219,7 +219,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   Exported values are the source's, not calculated stats for the open build.
 - **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
   **Import**, or **Paste and import**. A line under the box says what the text is before you import: the class and
-  level in a code, the site of a link, or that the code is cut off or the site is not supported. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
+  level in a code, the site of a link, or that the code is cut off or the site is not supported. **Open file…** at the bottom of the box opens an
+  .xml (Save then writes to that file) or, in PoE2, a `.build` planner file; Ctrl+K has it too, and a file
+  dropped on the Builds page opens the same way. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several builds asks
   which one. A PoE2 Maxroll planner (`maxroll.gg/poe2/planner/...`) opens with the author's gear, runes, jewels,
   gems and tree; each gem, gear or tree stage in it becomes a loadout. It also keeps the author's order:

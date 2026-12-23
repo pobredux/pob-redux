@@ -92,6 +92,7 @@ class UiStore {
   newBuildOpen = $state(false);
   newBuildFolder = $state<string | null>(null);
   jump = $state<Jump | null>(null);
+  openFileAsked = $state(false);
 
   private systemLight = window.matchMedia("(prefers-color-scheme: light)");
   private systemContrast = window.matchMedia("(prefers-contrast: more)");

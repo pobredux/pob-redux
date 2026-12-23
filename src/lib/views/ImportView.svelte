@@ -3,6 +3,7 @@
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { keepScroll } from "$lib/view-memory";
   import { onMount, untrack } from "svelte";
+  import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { open, save } from "@tauri-apps/plugin-dialog";
   import {
@@ -1101,6 +1102,8 @@
       ? null
       : { unknown: m.import_check_unknown, damaged: m.import_check_damaged, site: m.import_check_site, notBuild: m.import_check_not_build }[codeCheck.why](),
   );
+  const fileTypes = $derived(game.isPoe2 ? ["xml", "build"] : ["xml"]);
+  const fileTypesText = $derived(fileTypes.map((t) => `.${t}`).join(", "));
   let importBox = $state<HTMLElement>();
   function onWindowPointer(e: PointerEvent) {
     if (importOpen && importBox && !importBox.contains(e.target as Node)) importOpen = false;
@@ -1428,21 +1431,51 @@
     try {
       p = await open({
         multiple: false,
-        filters: [{ name: "Builds", extensions: ["xml", "build"] }],
+        filters: [{ name: "Builds", extensions: fileTypes }],
       });
     } catch (e) {
       build.error = m.import_open_dialog_failed({ error: String(e) });
       return;
     }
-    if (typeof p === "string") {
-      if (p.toLowerCase().endsWith(".build")) {
-        await importGameBuildFile(p, p.replace(/^.*[\\/]/, "").replace(/\.build$/i, ""));
-      } else {
-        noteRecent(p);
-        await build.loadFile(p);
-      }
+    if (typeof p === "string") await openPath(p);
+  }
+
+  async function openPath(p: string) {
+    if (p.toLowerCase().endsWith(".build")) {
+      await importGameBuildFile(p, p.replace(/^.*[\\/]/, "").replace(/\.build$/i, ""));
+    } else {
+      noteRecent(p);
+      await build.loadFile(p);
     }
   }
+
+  $effect(() => {
+    if (!ui.openFileAsked) return;
+    untrack(() => {
+      ui.openFileAsked = false;
+      void openXml();
+    });
+  });
+
+  let dropping = $state<{ name: string | null } | null>(null);
+  function droppedBuild(paths: string[]): string | null {
+    return paths.length === 1 && fileTypes.some((t) => paths[0].toLowerCase().endsWith(`.${t}`)) ? paths[0] : null;
+  }
+  $effect(() => {
+    const off = getCurrentWebview().onDragDropEvent(({ payload }) => {
+      if (payload.type === "enter") {
+        dropping = payload.paths.length ? { name: droppedBuild(payload.paths)?.replace(/^.*[\\/]/, "") ?? null } : null;
+      } else if (payload.type !== "over") {
+        dropping = null;
+        const path = payload.type === "drop" ? droppedBuild(payload.paths) : null;
+        if (path && build.busy === 0) {
+          importOpen = false;
+          void openPath(path);
+        }
+      }
+    });
+    return () => void off.then((f) => f());
+  });
 
   async function saveAs() {
     const r = await build.saveAs();
@@ -1846,14 +1879,30 @@
                 </button>
                 <button class="btn" onclick={pasteImport} disabled={build.busy > 0 || fetching}>{m.import_paste_and_import()}</button>
               </div>
+              <div class="fromfile">
+                <button
+                  class="btn"
+                  onclick={() => {
+                    importOpen = false;
+                    void openXml();
+                  }}
+                  disabled={build.busy > 0}
+                ><Icon name="folder-open" size={14} />{m.import_open_file()}</button>
+                <span class="dim small">{m.import_file_hint({ types: fileTypesText })}</span>
+              </div>
             </div>
           </div>
         {/if}
       </div>
-      <button class="btn" onclick={openXml}>{m.import_open_file()}</button>
       <button class="btn primary" onclick={() => newBuild()} disabled={build.busy > 0}>{m.import_new_build()}</button>
     </div>
   </header>
+
+  {#if dropping}
+    <div class={["dropzone", { problem: !dropping.name }]}>
+      {dropping.name ? m.import_drop_open({ name: dropping.name }) : m.import_drop_bad({ types: fileTypesText })}
+    </div>
+  {/if}
 
   <div class="body">
     <nav class="rail scroll-hint" aria-label={m.builds_library()} {@attach scrollHint}>
@@ -2869,6 +2918,30 @@
     gap: 10px;
     padding: 10px;
     overflow-y: auto;
+  }
+  .fromfile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-0);
+  }
+  .dropzone {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--bg-0) 85%, transparent);
+    border: 1px solid var(--focus);
+    border-radius: var(--r-2);
+    font-size: 16px;
+    color: var(--fg-0);
+  }
+  .dropzone.problem {
+    border-color: var(--warn);
+    color: var(--warn);
   }
   .checkline {
     display: flex;
