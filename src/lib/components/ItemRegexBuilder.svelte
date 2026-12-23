@@ -19,7 +19,7 @@
   import RegexTester from "./regex/RegexTester.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
-  import { itemTypeLabel } from "$lib/pob-labels";
+  import { baseOption, itemTypeLabel } from "$lib/pob-labels";
 
   let {
     slot = null,
@@ -78,7 +78,7 @@
       pool = next;
       draft.type = next.itemType;
       poolType = next.itemType;
-      draft.base = next.baseName;
+      draft.base = next.baseId;
       draft.sources = next.activeSources;
       if (initial) {
         draft.mode = next.magicOnly ? "magic" : "rare";
@@ -106,7 +106,7 @@
   async function firstBase(bases: Promise<typeof craftData>) {
     const b = await bases;
     const type = b?.types[0];
-    const base = type ? b?.bases[type]?.[0]?.name : undefined;
+    const base = type ? b?.bases[type]?.[0]?.id : undefined;
     if (type && base) await loadPool({ type, baseName: base }, true);
     else loading = false;
   }
@@ -125,7 +125,7 @@
       craftData = found;
       if (pool && !found.types.includes(draft.type) && found.types.length > 0) {
         for (const t of found.types) {
-          if (found.bases[t]?.some((b) => b.name === pool?.baseName)) {
+          if (found.bases[t]?.some((b) => b.id === pool?.baseId)) {
             draft.type = t;
             poolType = t;
             break;
@@ -395,7 +395,7 @@
   }
 
   function defaultName() {
-    return crossType ? pickedTypes.map(itemTypeLabel).join(" + ") : gameLocale.base(draft.base) || draft.base;
+    return crossType ? pickedTypes.map(itemTypeLabel).join(" + ") : gameLocale.base(pool?.baseName) || "";
   }
 
   function save(name?: string) {
@@ -424,7 +424,7 @@
     draft.type = nextType;
     draft.rarePicks = restored?.rarePicks ?? {};
     draft.magicPicks = restored?.magicPicks ?? {};
-    const nextBase = restored?.base || craftData?.bases[nextType]?.[0]?.name || "";
+    const nextBase = restored?.base || craftData?.bases[nextType]?.[0]?.id || "";
     draft.base = nextBase;
     if (nextBase) void loadPool({ type: nextType, baseName: nextBase, sources: restored?.sources });
   }
@@ -518,11 +518,7 @@
           <span class="flbl">{m.items_base()}</span>
           <SearchSelect
             value={draft.base}
-            options={(craftData.bases[draft.type] ?? []).map((b) => ({
-              value: b.name,
-              label: gameLocale.base(b.name),
-              search: b.name,
-            }))}
+            options={(craftData.bases[draft.type] ?? []).map(baseOption)}
             label={m.items_base()}
             onchange={handleBaseChange}
           />

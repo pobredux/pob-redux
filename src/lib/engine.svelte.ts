@@ -2021,6 +2021,7 @@ export interface ItemSetInfo {
 }
 
 export interface CraftBase {
+  id: string;
   name: string;
   label: string | null;
   subType: string | null;
@@ -2100,6 +2101,7 @@ export interface ItemRegexEquippedMod {
 export interface ItemRegexPool {
   game: "poe1" | "poe2";
   baseName: string;
+  baseId: string;
   itemType: string;
   itemClass: string;
   itemLevel: number;

@@ -1837,7 +1837,7 @@
   "tree_points_asc": "asc",
   "tree_level_short": "Niv.",
   "tree_search": "Rechercher des nœuds… (Entrée pour y aller)",
-  "tree_search_title": "Chaque mot doit correspondre. Utilisez \"phrase exacte\", froid|feu, notable, keystone ou oil: amber.",
+  "tree_search_title": "Chaque mot doit correspondre ; une virgule signifie « ou » : froid, feu. Aussi \"phrase exacte\", notable, keystone ou oil: amber.",
   "sidebar_sync": "Mettre à jour depuis le compte",
   "sidebar_sync_sign_in": "Se connecter pour mettre à jour depuis le compte",
   "tree_center_class": "Centrer sur la classe",

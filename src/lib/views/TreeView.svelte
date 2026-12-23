@@ -48,7 +48,7 @@
   import { goTo } from "$lib/state/tabs.svelte";
   import { slotLabel } from "$lib/pob-labels";
   import { recipeArt } from "$lib/item-art";
-  import { nodeSearch } from "$lib/tree/search";
+  import { findNodes } from "$lib/tree/search";
   import { wheelX, zoomDelta } from "$lib/wheel-x";
 
   let timelessOpen = $state(false);
@@ -2544,19 +2544,9 @@
   });
 
   $effect(() => {
-    const found = nodeSearch(search);
     const loc = gameLocale.active;
-    if (!model || !found) {
-      matches = new Set();
-      invalidate();
-      return;
-    }
-    const s = new Set<number>();
-    for (const n of model.nodes.values()) {
-      if (n.hidden || n.r <= 0) continue;
-      if (found(n, loc ? [loc.passive(n.name), ...n.stats.map((t) => loc.statLine(t))] : [])) s.add(n.id);
-    }
-    matches = s;
+    const nodes = [...(model?.nodes.values() ?? [])].filter((n) => !n.hidden && n.r > 0);
+    matches = findNodes(search, nodes, (n) => (loc ? [loc.passive(n.name), ...n.stats.map((t) => loc.statLine(t))] : [])) ?? new Set();
     invalidate();
   });
 

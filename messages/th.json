@@ -1814,7 +1814,7 @@
   "tree_points_asc": "asc",
   "tree_level_short": "Lv",
   "tree_search": "ค้นหาโหนด… (กด Enter เพื่อเลื่อนไปหา)",
-  "tree_search_title": "ต้องตรงทุกคำ ใช้ \"วลีตรงตัว\", cold|fire, notable, keystone หรือ oil: amber ได้",
+  "tree_search_title": "ต้องตรงทุกคำ เครื่องหมายจุลภาคหมายถึง \"หรือ\": cold, fire ใช้ \"วลีตรงตัว\", notable, keystone หรือ oil: amber ได้ด้วย",
   "sidebar_sync": "อัปเดตจากบัญชี",
   "sidebar_sync_sign_in": "เข้าสู่ระบบเพื่ออัปเดตจากบัญชี",
   "tree_center_class": "เลื่อนไปที่คลาส",

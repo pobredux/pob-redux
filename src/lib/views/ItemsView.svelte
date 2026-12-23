@@ -41,7 +41,7 @@
   import MercenaryPanel from "$lib/components/MercenaryPanel.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import { isWickermanSlot, WICKERMAN_AREAS } from "$lib/equipment";
-  import { statLabel, itemTypeLabel, slotLabel } from "$lib/pob-labels";
+  import { baseOption, statLabel, itemTypeLabel, slotLabel } from "$lib/pob-labels";
   import ItemCustomizationControls from "$lib/components/ItemCustomizationControls.svelte";
   import CardColumns from "$lib/components/CardColumns.svelte";
   import ItemDetailActions from "$lib/components/ItemDetailActions.svelte";
@@ -491,9 +491,9 @@
     const loaded = slot ? await engine.craftBases(slot).catch(() => null) : (craftAll ??= await engine.craftBases().catch(() => null));
     if (craftSlot !== slot) return;
     craftData = loaded;
-    if (craftData && !craftData.bases[craftType]?.some((b) => b.name === craftBase)) {
+    if (craftData && !craftData.bases[craftType]?.some((b) => b.id === craftBase)) {
       if (!craftData.types.includes(craftType)) craftType = craftData.types[0] ?? "";
-      craftBase = craftData.bases[craftType]?.[0]?.name ?? "";
+      craftBase = craftData.bases[craftType]?.[0]?.id ?? "";
     }
   }
   async function doCraft() {
@@ -1368,7 +1368,7 @@
             label={m.items_type()}
             onchange={(t) => {
               craftType = t;
-              craftBase = craftData?.bases[t]?.[0]?.name ?? "";
+              craftBase = craftData?.bases[t]?.[0]?.id ?? "";
             }}
           />
         </div>
@@ -1376,11 +1376,7 @@
           <span class="clabel">{m.items_base()}</span>
           <SearchSelect
             value={craftBase}
-            options={(craftData?.bases[craftType] ?? []).map((b) => ({
-              value: b.name,
-              label: gameLocale.base(b.name),
-              search: b.name,
-            }))}
+            options={(craftData?.bases[craftType] ?? []).map(baseOption)}
             label={m.items_base()}
             onchange={(b) => (craftBase = b)}
             onhover={(b, anchor) => (anchor && b ? craftTip(anchor, b) : hideTip())}

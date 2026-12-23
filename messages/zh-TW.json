@@ -1674,7 +1674,7 @@
   "tree_points_asc": "昇華",
   "tree_level_short": "等級",
   "tree_search": "搜尋天賦點…（Enter 跳轉）",
-  "tree_search_title": "必須符合每個詞。可用 \"完整片語\"、cold|fire、notable、keystone 或 oil: amber。",
+  "tree_search_title": "必須符合每個詞；逗號表示「或」：cold, fire。也可用 \"完整片語\"、notable、keystone 或 oil: amber。",
   "sidebar_sync": "從帳號更新",
   "sidebar_sync_sign_in": "登入後從帳號更新",
   "tree_center_class": "定位到職業",

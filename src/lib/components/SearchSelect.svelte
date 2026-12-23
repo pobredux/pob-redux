@@ -171,7 +171,7 @@
     />
     <div class="body">
       <div class="list scroll-hint" {@attach scrollHint} id={listId} role="listbox" aria-label={label}>
-        {#each shown as o, i (o.value)}
+        {#each shown as o, i (o)}
           <button
             type="button"
             id={`${listId}-${i}`}

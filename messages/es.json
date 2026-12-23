@@ -1837,7 +1837,7 @@
   "tree_points_asc": "asc",
   "tree_level_short": "Nv.",
   "tree_search": "Buscar nodos… (Intro salta)",
-  "tree_search_title": "Deben coincidir todas las palabras. Usa \"frase exacta\", frío|fuego, notable, keystone u oil: amber.",
+  "tree_search_title": "Deben coincidir todas las palabras; una coma significa \"o\": frío, fuego. También \"frase exacta\", notable, keystone u oil: amber.",
   "sidebar_sync": "Actualizar desde la cuenta",
   "sidebar_sync_sign_in": "Inicia sesión para actualizar desde la cuenta",
   "tree_center_class": "Centrar en la clase",

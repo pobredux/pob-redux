@@ -1836,7 +1836,7 @@
   "tree_points_asc": "Aufst.",
   "tree_level_short": "St.",
   "tree_search": "Knoten suchen… (Enter springt)",
-  "tree_search_title": "Jedes Wort muss passen. Möglich: \"genaue Wortfolge\", kälte|feuer, notable, keystone oder oil: amber.",
+  "tree_search_title": "Jedes Wort muss passen; ein Komma heißt „oder“: kälte, feuer. Möglich sind auch \"genaue Wortfolge\", notable, keystone oder oil: amber.",
   "sidebar_sync": "Vom Konto aktualisieren",
   "sidebar_sync_sign_in": "Anmelden, um vom Konto zu aktualisieren",
   "tree_center_class": "Auf Klasse zentrieren",

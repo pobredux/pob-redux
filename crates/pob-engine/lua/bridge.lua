@@ -8149,6 +8149,7 @@ M.craft_bases = function(p)
 			-- IsItemValidForSlot reads only these fields, so no full Item is built per base.
 			if not slot or build.itemsTab:IsItemValidForSlot({ type = e.base.type, base = e.base, baseName = e.name, rarity = "NORMAL" }, slot) then
 				list[#list + 1] = {
+					id = e.id or e.name,
 					name = e.name,
 					label = opt(e.label),
 					subType = e.base and opt(e.base.subType) or null,
@@ -8165,19 +8166,21 @@ M.craft_bases = function(p)
 end
 
 -- `itemType` may be a typed list ("Boots: Armour") or its family ("Boots"),
--- which searches every typed list of that family.
+-- which searches every typed list of that family. `baseName` may be a base id, which tells same-named bases apart.
 function itemUtil.findBase(itemType, baseName)
 	if not itemType or not baseName then error("params.type and params.baseName are required", 0) end
 	local want = tostring(baseName):lower()
-	local known = false
+	local known, named, namedType = false
 	for _, t in ipairs(data.itemBaseTypeList) do
 		if t == itemType or t:match("^(.-):") == itemType then
 			known = true
 			for _, e in ipairs(data.itemBaseLists[t] or {}) do
-				if e.name:lower() == want then return e, t end
+				if e.id == baseName then return e, t end
+				if not named and e.name:lower() == want then named, namedType = e, t end
 			end
 		end
 	end
+	if named then return named, namedType end
 	if not known then error("unknown item type " .. tostring(itemType) .. "; see list_bases", 0) end
 	error("unknown base " .. tostring(baseName) .. " in type " .. tostring(itemType) .. "; see list_bases", 0)
 end
@@ -8557,8 +8560,10 @@ local function regexExtractNumbers(line)
 	return out
 end
 
-local function findCraftBaseByName(baseName, slot)
-	local want = tostring(baseName or ""):lower()
+local function findCraftBase(item, slot)
+	local ok, exact, exactType = pcall(itemUtil.findBase, item.base and item.base.type, item.base and item.base.id)
+	if ok then return exact, exactType end
+	local want = tostring(item.baseName or ""):lower()
 	local fallbackEntry, fallbackType
 	for _, t in ipairs(data.itemBaseTypeList) do
 		for _, e in ipairs(data.itemBaseLists[t] or {}) do
@@ -8602,7 +8607,7 @@ M.item_regex_pool = function(p)
 	if p.type and p.baseName then
 		entry, itemType = itemUtil.findBase(p.type, p.baseName)
 	elseif equippedItem and equippedItem.baseName then
-		entry, itemType = findCraftBaseByName(equippedItem.baseName, slot)
+		entry, itemType = findCraftBase(equippedItem, slot)
 		if not entry and equippedItem.base then
 			entry = { name = equippedItem.baseName, base = equippedItem.base }
 			itemType = equippedItem.base.type or equippedItem.type or ""
@@ -8934,6 +8939,7 @@ M.item_regex_pool = function(p)
 	return {
 		game = IS_POE2 and "poe2" or "poe1",
 		baseName = entry.name,
+		baseId = entry.id or entry.base.id or entry.name,
 		itemType = itemType or (entry.base and entry.base.type) or "",
 		itemClass = (entry.base and entry.base.type) or "",
 		itemLevel = itemLevel,
@@ -17358,7 +17364,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		entry, itemType = itemUtil.findBase(wantType, wantName)
 	elseif current then
 		if (current.rarity == "UNIQUE" or current.rarity == "RELIC") and not cfg.replaceUniques then return nil, "unique kept" end
-		local ok, e, t = pcall(itemUtil.findBase, current.base.type, current.baseName)
+		local ok, e, t = pcall(itemUtil.findBase, current.base.type, current.base.id or current.baseName)
 		if not ok then
 			if cfg.replaceUniques then
 				local pe, pt, why = gearUtil.pickBaseForSlot(slotName, build.characterLevel or 1, build.calcsTab.mainOutput or {}, cfg.defenceProfile, cfg)

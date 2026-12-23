@@ -2248,7 +2248,7 @@
   "tree_points_asc": "asc",
   "tree_level_short": "Lv",
   "tree_search": "Search nodes… (Enter jumps)",
-  "tree_search_title": "Every word must match. Use \"exact phrase\", cold|fire, notable, keystone or oil: amber.",
+  "tree_search_title": "Every word must match; a comma means or: cold, fire. Also \"exact phrase\", notable, keystone or oil: amber.",
   "sidebar_sync": "Update from account",
   "sidebar_sync_sign_in": "Sign in to update from account",
   "tree_center_class": "Center on class",

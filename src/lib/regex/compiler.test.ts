@@ -18,6 +18,7 @@ function makeBootsPool(): ItemRegexPool {
   return {
     game: "poe2",
     baseName: "Rough Greaves",
+    baseId: "Rough Greaves",
     itemType: "Boots: Armour",
     itemClass: "Boots",
     itemLevel: 82,
@@ -135,6 +136,7 @@ function makeDaggerPool(): ItemRegexPool {
   return {
     game: "poe2",
     baseName: "Glass Shank",
+    baseId: "Glass Shank",
     itemType: "Dagger",
     itemClass: "Dagger",
     itemLevel: 82,

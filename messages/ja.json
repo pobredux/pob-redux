@@ -1832,7 +1832,7 @@
   "tree_points_asc": "アセ",
   "tree_level_short": "Lv",
   "tree_search": "ノードを検索…（Enterで移動）",
-  "tree_search_title": "すべての語に一致するものを探します。\"完全な語句\"、cold|fire、notable、keystone、oil: amber が使えます。",
+  "tree_search_title": "すべての語に一致するものを探します。カンマは「または」です: cold, fire。\"完全な語句\"、notable、keystone、oil: amber も使えます。",
   "sidebar_sync": "アカウントから更新",
   "sidebar_sync_sign_in": "サインインしてアカウントから更新",
   "tree_center_class": "クラスを中央に表示",

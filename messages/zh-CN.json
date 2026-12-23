@@ -1674,7 +1674,7 @@
   "tree_points_asc": "升华",
   "tree_level_short": "等级",
   "tree_search": "搜索天赋点…（Enter 跳转）",
-  "tree_search_title": "必须匹配每个词。可用 \"完整短语\"、cold|fire、notable、keystone 或 oil: amber。",
+  "tree_search_title": "必须匹配每个词；逗号表示“或”：cold, fire。也可用 \"完整短语\"、notable、keystone 或 oil: amber。",
   "sidebar_sync": "从账号更新",
   "sidebar_sync_sign_in": "登录后从账号更新",
   "tree_center_class": "定位到职业",

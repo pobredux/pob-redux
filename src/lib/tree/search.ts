@@ -1,7 +1,6 @@
 import type { TNode } from "./model";
 
 type Term = (text: string) => boolean;
-export type NodeSearch = (node: TNode, local?: string[]) => boolean;
 
 const CLASSES: Record<string, string> = { a: "\\p{L}", d: "\\d", l: "\\p{Ll}", p: "\\p{P}\\p{S}", s: "\\s", u: "\\p{Lu}", w: "\\p{L}\\d" };
 const literal = (c: string) => c.replace(/[\\^$.*+?()[\]{}|/-]/, "\\$&");
@@ -42,31 +41,83 @@ function term(word: string): Term {
   return (text) => text.includes(word) || (pattern?.test(text) ?? false);
 }
 
-function words(query: string): string[] {
+function words(query: string): { word: string; quoted: boolean }[] {
   const phrases: string[] = [];
   const rest = query.replace(/"([^"]*)(?:"|$)/g, (_, phrase: string) => {
     if (phrase.trim()) phrases.push(phrase);
     return " ";
   });
-  return [...phrases, ...rest.split(/\s+/).filter(Boolean)];
+  const loose = rest.split(/\s+/).filter(Boolean);
+  return [...phrases.map((word) => ({ word, quoted: true })), ...loose.map((word) => ({ word, quoted: false }))];
 }
 
-/** PoB's tree search: each word or "quoted phrase" must match the name, a stat line, the node type or the id. */
-export function nodeSearch(query: string): NodeSearch | null {
-  const q = query.trim().toLowerCase();
-  if (q.length < (/[\u3040-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/.test(q) ? 1 : 2)) return null;
-  const oils = /^oil:(.*)$/.exec(q);
-  const list = words(oils ? oils[1] : q);
-  if (!list.length) return null;
-  const terms = list.map(term);
-  if (oils) {
-    return (n) => {
-      const recipe = n.recipe?.map((r) => r.replace(/Oil$/, "").toLowerCase());
-      return !!recipe && terms.every((t) => recipe.some(t));
-    };
+const searchable = (q: string) => q.length >= (/[\u3040-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/.test(q) ? 1 : 2);
+
+/** The parts between commas, leaving commas inside quotes and numbers alone. */
+const alternatives = (query: string) => (query.match(/(?:"[^"]*(?:"|$)|\d,\d|[^,，、"])+/g) ?? []).map((part) => part.trim()).filter(searchable);
+
+const wordsIn = (text: string): string[] => text.match(/\p{L}+/gu) ?? [];
+
+/** Whether `word` is at most `limit` typed, missing, extra or swapped letters away from the start of `target`. */
+function typoOf(word: string, target: string, limit: number): boolean {
+  let before: number[] = [];
+  let row = Array.from({ length: target.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= word.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= target.length; j++) {
+      const same = word[i - 1] === target[j - 1];
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (same ? 0 : 1));
+      if (i > 1 && j > 1 && word[i - 1] === target[j - 2] && word[i - 2] === target[j - 1]) next[j] = Math.min(next[j], before[j - 2] + 1);
+    }
+    before = row;
+    row = next;
   }
-  return (n, local = []) => {
-    const texts = [n.name, ...n.stats, ...(n.masteryEffects?.flatMap((e) => e.stats) ?? []), ...(n.isVariant ? (n.options?.flatMap((o) => [o.name, ...o.stats]) ?? []) : []), ...local, n.kind].map((t) => t.toLowerCase());
-    return terms.every((t, i) => list[i] === String(n.id) || texts.some(t));
+  return Math.min(...row) <= limit;
+}
+
+function inOrder(word: string, target: string): boolean {
+  let at = -1;
+  return [...word].every((c) => (at = target.indexOf(c, at + 1)) >= 0);
+}
+
+/** For a word found nowhere: a typo ("atack"), else the initials of a phrase ("aoe") or a short form ("dmg"), whichever is more common. */
+function looseTerm(word: string, texts: string[]): Term | null {
+  if (!/^\p{L}{3,}$/u.test(word)) return null;
+  const known = [...new Set(texts.flatMap(wordsIn))].filter((w) => w[0] === word[0]);
+  const oneOf = (list: string[]): Term => {
+    const near = new Set(list);
+    return (text) => wordsIn(text).some((w) => near.has(w));
   };
+  const typos = word.length < 4 ? [] : known.filter((w) => typoOf(word, w, word.length < 8 ? 1 : 2));
+  if (typos.length) return oneOf(typos);
+  const initials: Term = (text) => wordsIn(text).map((w) => w[0]).join("").includes(word);
+  const short = oneOf(known.filter((w) => inOrder(word, w)));
+  const count = (t: Term) => texts.filter(t).length;
+  const [a, b] = [count(initials), count(short)];
+  return a + b === 0 ? null : a >= b ? initials : short;
+}
+
+/** PoB's tree search, where every word or "quoted phrase" must match, plus commas between alternatives; null when there is nothing to search for yet. */
+export function findNodes(query: string, nodes: Iterable<TNode>, local: (n: TNode) => string[] = () => []): Set<number> | null {
+  const q = query.trim().toLowerCase();
+  const oils = /^oil:(.*)$/.exec(q);
+  const groups = (oils ? [oils[1].replaceAll(",", " ")] : alternatives(q)).map(words).filter((g) => g.length);
+  if (!groups.length) return null;
+  const rows = [...nodes].map((n) => {
+    const texts = oils
+      ? (n.recipe?.map((r) => r.replace(/Oil$/, "")) ?? [])
+      : [n.name, ...n.stats, ...(n.masteryEffects?.flatMap((e) => e.stats) ?? []), ...(n.isVariant ? (n.options?.flatMap((o) => [o.name, ...o.stats]) ?? []) : []), ...local(n), n.kind];
+    return { id: n.id, texts: texts.map((t) => t.toLowerCase()) };
+  });
+  const found = new Set<number>();
+  for (const group of groups) {
+    const tests = group.map(({ word, quoted }) => {
+      const exact = term(word);
+      const known = (row: (typeof rows)[number]) => word === String(row.id) || row.texts.some(exact);
+      const loose = quoted || rows.some(known) ? null : looseTerm(word, rows.flatMap((r) => r.texts));
+      return loose ? (row: (typeof rows)[number]) => row.texts.some(loose) : known;
+    });
+    for (const row of rows) if (tests.every((t) => t(row))) found.add(row.id);
+  }
+  return found;
 }

@@ -2257,7 +2257,7 @@
   "tree_points_asc": "yüks.",
   "tree_level_short": "Sv.",
   "tree_search": "Düğümlerde ara… (Enter ile git)",
-  "tree_search_title": "Her sözcük eşleşmeli. \"tam ifade\", soğuk|ateş, notable, keystone veya oil: amber kullanılabilir.",
+  "tree_search_title": "Her sözcük eşleşmeli; virgül \"veya\" demektir: soğuk, ateş. Ayrıca \"tam ifade\", notable, keystone veya oil: amber kullanılabilir.",
   "sidebar_sync": "Hesaptan güncelle",
   "sidebar_sync_sign_in": "Hesaptan güncellemek için giriş yap",
   "tree_center_class": "Sınıfı ortala",

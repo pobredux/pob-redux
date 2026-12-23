@@ -1837,7 +1837,7 @@
   "tree_points_asc": "asc",
   "tree_level_short": "Nv",
   "tree_search": "Pesquisar nós… (Enter navega)",
-  "tree_search_title": "Todas as palavras devem coincidir. Use \"frase exata\", gelo|fogo, notable, keystone ou oil: amber.",
+  "tree_search_title": "Todas as palavras devem coincidir; uma vírgula significa \"ou\": gelo, fogo. Também \"frase exata\", notable, keystone ou oil: amber.",
   "sidebar_sync": "Atualizar pela conta",
   "sidebar_sync_sign_in": "Entre para atualizar pela conta",
   "tree_center_class": "Centralizar na classe",

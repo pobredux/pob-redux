@@ -377,7 +377,8 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change
   class or ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
   level box with **auto**; points used; the search box (Enter jumps; every word must match the name, a stat line or the type, as in PoB:
-  `"up to" notable`, `cold|fire`, `(cold|fire).damage`, or `oil: amber` for anoint recipes); three view icons: centre on the
+  `"up to" notable`, `cold|fire`, `(cold|fire).damage`, or `oil: amber` for anoint recipes; a comma means or, as in `area, stun`;
+  a word found nowhere on the tree falls back to typos, initials and short forms: `atack`, `aoe`, `dmg`); three view icons: centre on the
   class start (h), centre on the ascendancy ring (a; greyed out until an ascendancy is chosen) and
   **Fit** (f); **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated

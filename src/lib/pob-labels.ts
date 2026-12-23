@@ -2,7 +2,7 @@ import { osKeys } from "$lib/keys";
 import { m } from "$lib/paraglide/messages";
 import * as english from "$lib/paraglide/messages/en.js";
 import { labelSlug, slotLabelKey, withoutColon } from "$lib/pob-label-slug";
-import type { Tooltip } from "$lib/engine.svelte";
+import type { CraftBase, Tooltip } from "$lib/engine.svelte";
 import { gameLocale } from "$lib/state/game-locale.svelte";
 
 type Message = (params: { n: string }) => string;
@@ -70,6 +70,15 @@ export function slotLabel(english: string): string {
 const ITEM_TYPE_NAMES: Record<string, string> = { "Staff: Warstaff": "Quarterstaff" };
 
 export const itemTypeLabel = (pobType: string) => gameLocale.itemClass(ITEM_TYPE_NAMES[pobType] ?? pobType);
+
+/** A picker entry for a base; bases that share a name keep PoB's suffix: an implicit, a level or a number. */
+export function baseOption(b: CraftBase): { value: string; label: string; search: string } {
+  const name = gameLocale.base(b.name);
+  const suffix = b.label?.startsWith(`${b.name} (`) ? b.label.slice(b.name.length + 2, -1) : "";
+  const level = /^Level (\d+)$/.exec(suffix)?.[1];
+  const label = suffix ? `${name} (${level ? m.items_mod_level({ level }) : gameLocale.statLine(suffix)})` : name;
+  return { value: b.id, label, search: b.label ?? b.name };
+}
 
 const TIP_RE = /^Tip: Press Ctrl\+D( in the Items tab)? to (enable|disable) the display of stat differences\.$/;
 const SLOT_HEAD_RE = /^(Removing this item from|Equipping this item in) (.+?) will give you:([\s\S]*)$/;
