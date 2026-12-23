@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import { confirm } from "@tauri-apps/plugin-dialog";
   import { Icon, ItemFrame, MoreMenu, currentGame, m, pluginHost, type MenuItem, type TooltipLine } from "$lib/plugin-api";
   import rawSchemaPoe1 from "./stashSchemaPoe1.json";
@@ -60,12 +60,15 @@
   const tabs = $derived(activeGame === "poe1" ? poe1Tabs : poe2Tabs);
   const tooltips = $derived(activeGame === "poe1" ? poe1Tooltips : poe2Tooltips);
 
-  let inv = $state<StashInventory>({
+  const emptyStash = (): StashInventory => ({
     updated_epoch: 0,
     active_profile: "Default",
     profiles: { Default: { updated_epoch: 0, items: {} } },
     items: {},
   });
+
+  let inv = $state<StashInventory>(emptyStash());
+  let lastSaved = emptyStash();
   let activeTabId = $state("currency");
   let activeSubpageId = $state("runes");
   let search = $state("");
@@ -74,8 +77,8 @@
   let profileDraft = $state("");
   let confirmReset = $state(false);
   let resetTimer: ReturnType<typeof setTimeout> | null = null;
-  let pendingWrites = 0;
-  let writeChain: Promise<void> = Promise.resolve();
+  let pending = 0;
+  let queue: Promise<unknown> = Promise.resolve();
 
   let hovered = $state<{ name: string; rect: DOMRect } | null>(null);
   let tipEl = $state<HTMLDivElement | null>(null);
@@ -172,30 +175,25 @@
   });
 
   $effect(() => {
-    const _game = activeGame;
-    hovered = null;
-    profileMode = "none";
-    confirmReset = false;
-    if (!tabs.some((t) => t.id === activeTabId)) {
-      activeTabId = tabs[0]?.id ?? "currency";
-    }
-    let alive = true;
-    void host
-      .invoke<StashInventory>("load")
-      .then((loaded) => {
-        if (alive) inv = loaded;
-      })
-      .catch((e) => {
-        if (alive) notice = String(e);
-      });
-    return () => {
-      alive = false;
-    };
+    void activeGame;
+    untrack(() => {
+      hovered = null;
+      profileMode = "none";
+      confirmReset = false;
+      if (!tabs.some((t) => t.id === activeTabId)) {
+        activeTabId = tabs[0]?.id ?? "currency";
+      }
+      lastSaved = emptyStash();
+      inv = lastSaved;
+      void run("load");
+    });
   });
 
   onMount(() => {
-    const unlisten = host.listen<StashInventory>("updated", (next) => {
-      if (pendingWrites === 0) inv = next;
+    const unlisten = host.listen<{ game: string; stash: StashInventory }>("updated", ({ game, stash }) => {
+      if (game !== activeGame) return;
+      lastSaved = stash;
+      if (pending === 0) inv = stash;
     });
     return () => {
       if (resetTimer) clearTimeout(resetTimer);
@@ -203,20 +201,25 @@
     };
   });
 
-  function enqueueWrite(op: () => Promise<StashInventory>) {
-    pendingWrites++;
-    writeChain = writeChain
-      .then(async () => {
-        try {
-          const saved = await op();
-          if (pendingWrites === 1) inv = saved;
-          notice = null;
-        } catch (e) {
-          notice = String(e);
-        } finally {
-          pendingWrites--;
-        }
-      });
+  function run(command: string, args: Record<string, unknown> = {}): Promise<boolean> {
+    const game = activeGame;
+    pending++;
+    const done = queue.then(async () => {
+      let ok = true;
+      try {
+        const saved = await host.invoke<StashInventory>(command, { ...args, game });
+        if (game === activeGame) lastSaved = saved;
+        if (command !== "load") notice = null;
+      } catch (e) {
+        ok = false;
+        notice = String(e);
+      }
+      pending--;
+      if (pending === 0 && game === activeGame) inv = lastSaved;
+      return ok;
+    });
+    queue = done;
+    return done;
   }
 
   function adjustItem(name: string, delta: number) {
@@ -226,7 +229,7 @@
     if (nextQty === 0) delete nextItems[name];
     else nextItems[name] = nextQty;
     inv = { ...inv, items: nextItems };
-    enqueueWrite(() => host.invoke<StashInventory>("adjust", { name, delta }));
+    void run("adjust", { name, delta });
   }
 
   function setItemQty(name: string, qty: number) {
@@ -234,46 +237,31 @@
     if (qty <= 0) delete nextItems[name];
     else nextItems[name] = qty;
     inv = { ...inv, items: nextItems };
-    enqueueWrite(() => host.invoke<StashInventory>("set", { name, qty }));
+    void run("set", { name, qty });
   }
 
-  async function selectProfile(name: string) {
-    try {
-      inv = await host.invoke<StashInventory>("select_profile", { name });
-      notice = null;
-    } catch (e) {
-      notice = String(e);
-    }
+  function selectProfile(name: string) {
+    void run("select_profile", { name });
   }
 
   async function submitProfile(e: SubmitEvent) {
     e.preventDefault();
     const trimmed = profileDraft.trim();
     if (!trimmed) return;
-    try {
-      inv =
-        profileMode === "new"
-          ? await host.invoke<StashInventory>("create_profile", { name: trimmed })
-          : await host.invoke<StashInventory>("rename_profile", {
-              oldName: inv.active_profile,
-              newName: trimmed,
-            });
-      profileMode = "none";
-      profileDraft = "";
-      notice = null;
-    } catch (err) {
-      notice = String(err);
-    }
+    const saved =
+      profileMode === "new"
+        ? await run("create_profile", { name: trimmed })
+        : await run("rename_profile", { oldName: inv.active_profile, newName: trimmed });
+    if (!saved) return;
+    profileMode = "none";
+    profileDraft = "";
   }
 
   async function deleteProfile() {
-    if (!(await confirm(m.stash_profile_delete_confirm({ name: inv.active_profile }), { kind: "warning" }))) return;
-    try {
-      inv = await host.invoke<StashInventory>("delete_profile", { name: inv.active_profile });
-      notice = null;
-    } catch (e) {
-      notice = String(e);
-    }
+    const name = inv.active_profile;
+    const game = activeGame;
+    if (!(await confirm(m.stash_profile_delete_confirm({ name }), { kind: "warning" })) || game !== activeGame) return;
+    await run("delete_profile", { name });
   }
 
   async function resetProfile() {
@@ -291,12 +279,7 @@
       clearTimeout(resetTimer);
       resetTimer = null;
     }
-    try {
-      inv = await host.invoke<StashInventory>("reset_profile");
-      notice = null;
-    } catch (e) {
-      notice = String(e);
-    }
+    await run("reset_profile");
   }
 
   function onHover(name: string | null, rect: DOMRect | null) {
@@ -343,7 +326,7 @@
           class="select profile-select"
           value={inv.active_profile}
           aria-label={m.stash_profile_select()}
-          onchange={(e) => void selectProfile((e.currentTarget as HTMLSelectElement).value)}
+          onchange={(e) => selectProfile((e.currentTarget as HTMLSelectElement).value)}
           title={m.stash_profile_select()}
         >
           {#each profileNames as p (p)}
@@ -353,7 +336,7 @@
 
         <MoreMenu label={m.stash_profile_actions()} items={profileMenu} />
 
-        <button type="button" class="btn" class:danger={confirmReset} onclick={() => void resetProfile()}>
+        <button type="button" class={["btn", { danger: confirmReset }]} onclick={() => void resetProfile()}>
           {confirmReset ? m.stash_profile_reset_confirm() : m.stash_profile_reset()}
         </button>
       {:else}
@@ -396,16 +379,14 @@
   <!-- Affinity Sub-Tab Strip -->
   <div class="tab-strip">
     {#each tabs as tab (tab.id)}
-      {@const names = tabNames(tab)}
-      {@const ownedKinds = names.filter((n) => (inv.items[n] ?? 0) > 0).length}
-      {@const matches = searchActive
+      {const names = $derived(tabNames(tab))}
+      {const ownedKinds = $derived(names.filter((n) => (inv.items[n] ?? 0) > 0).length)}
+      {const matches = $derived(searchActive
         ? names.filter((n) => fuzzyMatch(search, n, tooltips[n]?.description ?? "")).length
-        : 0}
+        : 0)}
       <button
         type="button"
-        class="tab-btn"
-        class:active={tab.id === activeTab.id}
-        class:has-hits={searchActive && matches > 0}
+        class={["tab-btn", { active: tab.id === activeTab.id, "has-hits": searchActive && matches > 0 }]}
         style:--tab-accent={tab.accent}
         onclick={() => (activeTabId = tab.id)}
       >
@@ -423,15 +404,15 @@
   <!-- Board Viewport -->
   <div class="board-shell">
     {#if activeTab.layout === "canvas"}
-      {@const cw = activeTab.canvasW ?? 900}
-      {@const ch = activeTab.canvasH ?? 800}
+      {const cw = $derived(activeTab.canvasW ?? 900)}
+      {const ch = $derived(activeTab.canvasH ?? 800)}
       <div
         class="canvas"
         style:max-width={`${Math.min(Math.round(cw * 0.8), 740)}px`}
         style:aspect-ratio={`${cw} / ${ch}`}
       >
         {#each activeTab.slots ?? [] as slot, idx (`${slot.name}-${idx}`)}
-          {@const matched = searchActive && fuzzyMatch(search, slot.name, tooltips[slot.name]?.description ?? "")}
+          {const matched = $derived(searchActive && fuzzyMatch(search, slot.name, tooltips[slot.name]?.description ?? ""))}
           <StashSlot
             game={activeGame}
             name={slot.name}
@@ -446,18 +427,16 @@
         {/each}
       </div>
     {:else}
-      {@const activeSec = activeTab.sections.find((s) => s.id === activeSubpageId) ?? activeTab.sections[0]}
+      {const activeSec = $derived(activeTab.sections.find((s) => s.id === activeSubpageId) ?? activeTab.sections[0])}
       <div class="subpages">
         {#each activeTab.sections as sec (sec.id)}
-          {@const subOwned = sec.slots.filter((s) => (inv.items[s.name] ?? 0) > 0).length}
-          {@const subMatches = searchActive
+          {const subOwned = $derived(sec.slots.filter((s) => (inv.items[s.name] ?? 0) > 0).length)}
+          {const subMatches = $derived(searchActive
             ? sec.slots.filter((s) => fuzzyMatch(search, s.name, tooltips[s.name]?.description ?? "")).length
-            : 0}
+            : 0)}
           <button
             type="button"
-            class="sub-btn"
-            class:active={sec.id === activeSec.id}
-            class:has-hits={searchActive && subMatches > 0}
+            class={["sub-btn", { active: sec.id === activeSec.id, "has-hits": searchActive && subMatches > 0 }]}
             onclick={() => (activeSubpageId = sec.id)}
           >
             <span>{sec.title}</span>
@@ -475,7 +454,7 @@
         style:aspect-ratio={`${activeSec.canvasW} / ${activeSec.canvasH}`}
       >
         {#each activeSec.slots as slot, idx (`${slot.name}-${idx}`)}
-          {@const matched = searchActive && fuzzyMatch(search, slot.name, tooltips[slot.name]?.description ?? "")}
+          {const matched = $derived(searchActive && fuzzyMatch(search, slot.name, tooltips[slot.name]?.description ?? ""))}
           <StashSlot
             game={activeGame}
             name={slot.name}
@@ -492,15 +471,15 @@
     {/if}
 
     <div class="legend">
-      <span><strong>LMB</strong> +1 · <strong>RMB</strong> −1 · <strong>Wheel</strong> ±1 · <strong>Shift</strong> ±10 · <strong>Click number / Middle-click</strong> type exact</span>
+      <span>{m.stash_legend()}</span>
       <span>{m.stash_legend_hover()}</span>
     </div>
   </div>
 </div>
 
 {#if hovered}
-  {@const tipItem = tooltips[hovered.name]}
-  {@const qty = inv.items[hovered.name] ?? 0}
+  {const tipItem = $derived(tooltips[hovered.name])}
+  {const qty = $derived(inv.items[hovered.name] ?? 0)}
   <div
     bind:this={tipEl}
     class="tooltip"

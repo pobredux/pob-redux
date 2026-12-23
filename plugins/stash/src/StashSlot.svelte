@@ -26,6 +26,7 @@
   }: Props = $props();
 
   let slotEl = $state<HTMLDivElement | null>(null);
+  let hitEl = $state<HTMLButtonElement | null>(null);
   let inputEl = $state<HTMLInputElement | null>(null);
   let editing = $state(false);
   let draft = $state("");
@@ -69,11 +70,13 @@
 
   function handleClick(e: MouseEvent) {
     if (editing || e.button !== 0) return;
+    hitEl?.focus();
     onAdjust(name, e.shiftKey ? 10 : 1);
   }
 
   function handleContext(e: MouseEvent) {
     e.preventDefault();
+    hitEl?.focus();
     if (editing || qty <= 0) return;
     onAdjust(name, e.shiftKey ? -10 : -1);
   }
@@ -86,7 +89,7 @@
   }
 
   function handleWheel(e: WheelEvent) {
-    if (editing) return;
+    if (editing || document.activeElement !== hitEl) return;
     e.preventDefault();
     const step = (e.deltaY < 0 ? 1 : -1) * (e.shiftKey ? 10 : 1);
     if (step < 0 && qty === 0) return;
@@ -110,16 +113,14 @@
   bind:this={slotEl}
   {style}
   role="group"
-  class="slot"
-  class:owned
-  class:highlighted
-  class:dimmed-search={dimmedBySearch}
+  class={["slot", { owned, highlighted, "dimmed-search": dimmedBySearch }]}
   onmouseenter={() => {
     if (!editing && slotEl) onHover(name, slotEl.getBoundingClientRect());
   }}
   onmouseleave={() => onHover(null, null)}
 >
   <button
+    bind:this={hitEl}
     type="button"
     aria-label={`${name}: ${qty}`}
     class="slot-hit"
@@ -147,14 +148,13 @@
         alt={name}
         draggable="false"
         loading="lazy"
-        class="art"
-        class:art-dim={!owned}
+        class={["art", { "art-dim": !owned }]}
         onerror={() => {
           imgFailed = true;
         }}
       />
     {:else}
-      <span class="fallback" class:art-dim={!owned}>{initials(name)}</span>
+      <span class={["fallback", { "art-dim": !owned }]}>{initials(name)}</span>
     {/if}
   </button>
 
@@ -180,8 +180,7 @@
   {:else}
     <button
       type="button"
-      class="qty-badge"
-      class:qty-zero={!owned}
+      class={["qty-badge", { "qty-zero": !owned }]}
       title={m.stash_qty_title()}
       onclick={openEdit}
     >

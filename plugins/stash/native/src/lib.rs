@@ -20,11 +20,19 @@ const GUIDE: &str = "### Currency tracker (plugin)
 
 Turn it on in Settings > Plugins to add a Currency view modeled after Path of Exile 1 and 2's currency and league affinity tabs. It needs no build.
 
-- Left-click a slot to add 1 (Shift +10), right-click to remove 1 (Shift -10), scroll wheel for +/-1, or click the number badge (or middle-click) to type an exact count.
+- Left-click a slot to add 1 (Shift +10), right-click to remove 1 (Shift -10), scroll over a slot you have clicked for +/-1, or click the number badge (or middle-click) to type an exact count.
 - Create separate profiles per league (for example Standard, SSF, or HC). Stashes save automatically per game to PoB Redux's plugin data folder.";
 
 const INSTRUCTIONS: &str =
     "When the Stash plugin is enabled, call `get_stash` to inspect the user's owned crafting currencies, essences, fragments, omens, and socketables before suggesting crafting steps.";
+
+fn parse_game(args: &Value) -> Result<Game, String> {
+    match args.get("game").and_then(Value::as_str) {
+        Some("poe1") => Ok(Game::Poe1),
+        Some("poe2") => Ok(Game::Poe2),
+        _ => Err("missing or unknown game".to_string()),
+    }
+}
 
 fn game_dir(game: Game) -> &'static str {
     match game {
@@ -223,14 +231,14 @@ impl StashInventory {
     }
 }
 
-fn stash_file(host: &dyn Host) -> Result<PathBuf, String> {
-    let dir = host.dir(Dir::Data)?.join(game_dir(host.game()));
+fn stash_file(host: &dyn Host, game: Game) -> Result<PathBuf, String> {
+    let dir = host.dir(Dir::Data)?.join(game_dir(game));
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     Ok(dir.join("stash.json"))
 }
 
-fn load_inv(host: &dyn Host) -> Result<StashInventory, String> {
-    let path = stash_file(host)?;
+fn load_inv(host: &dyn Host, game: Game) -> Result<StashInventory, String> {
+    let path = stash_file(host, game)?;
     let mut inv = match fs::read(&path) {
         Ok(bytes) => serde_json::from_slice::<StashInventory>(&bytes)
             .map_err(|e| format!("failed to parse {}: {e}", path.display()))?,
@@ -241,12 +249,12 @@ fn load_inv(host: &dyn Host) -> Result<StashInventory, String> {
     Ok(inv)
 }
 
-fn save_inv(host: &dyn Host, inv: &StashInventory) -> Result<Value, String> {
-    let path = stash_file(host)?;
+fn save_inv(host: &dyn Host, game: Game, inv: &StashInventory) -> Result<Value, String> {
+    let path = stash_file(host, game)?;
     let bytes = serde_json::to_vec_pretty(inv).map_err(|e| e.to_string())?;
     host.write_atomic(&path, &bytes)?;
     let val = serde_json::to_value(inv).map_err(|e| e.to_string())?;
-    host.emit("updated", val.clone());
+    host.emit("updated", json!({ "game": game_dir(game), "stash": val }));
     Ok(val)
 }
 
@@ -260,10 +268,11 @@ impl Plugin for Stash {
     }
 
     fn command(&self, host: &dyn Host, name: &str, args: Value) -> Result<Value, String> {
+        let game = parse_game(&args)?;
         match name {
             "load" => {
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let inv = load_inv(host)?;
+                let inv = load_inv(host, game)?;
                 serde_json::to_value(inv).map_err(|e| e.to_string())
             }
             "adjust" => {
@@ -277,9 +286,9 @@ impl Plugin for Stash {
                     .ok_or("missing delta")?
                     .clamp(-999_999, 999_999) as i32;
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut inv = load_inv(host)?;
+                let mut inv = load_inv(host, game)?;
                 inv.adjust_item(item, delta, now_epoch());
-                save_inv(host, &inv)
+                save_inv(host, game, &inv)
             }
             "set" => {
                 let item = args
@@ -292,9 +301,9 @@ impl Plugin for Stash {
                     .ok_or("missing qty")?
                     .min(999_999) as u32;
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut inv = load_inv(host)?;
+                let mut inv = load_inv(host, game)?;
                 inv.set_item(item, qty, now_epoch());
-                save_inv(host, &inv)
+                save_inv(host, game, &inv)
             }
             "select_profile" => {
                 let profile = args
@@ -302,9 +311,9 @@ impl Plugin for Stash {
                     .and_then(Value::as_str)
                     .ok_or("missing profile name")?;
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut inv = load_inv(host)?;
+                let mut inv = load_inv(host, game)?;
                 inv.select_profile(profile)?;
-                save_inv(host, &inv)
+                save_inv(host, game, &inv)
             }
             "create_profile" => {
                 let profile = args
@@ -312,9 +321,9 @@ impl Plugin for Stash {
                     .and_then(Value::as_str)
                     .ok_or("missing profile name")?;
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut inv = load_inv(host)?;
+                let mut inv = load_inv(host, game)?;
                 inv.create_profile(profile, now_epoch())?;
-                save_inv(host, &inv)
+                save_inv(host, game, &inv)
             }
             "rename_profile" => {
                 let old_name = args
@@ -326,9 +335,9 @@ impl Plugin for Stash {
                     .and_then(Value::as_str)
                     .ok_or("missing newName")?;
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut inv = load_inv(host)?;
+                let mut inv = load_inv(host, game)?;
                 inv.rename_profile(old_name, new_name, now_epoch())?;
-                save_inv(host, &inv)
+                save_inv(host, game, &inv)
             }
             "delete_profile" => {
                 let profile = args
@@ -336,15 +345,15 @@ impl Plugin for Stash {
                     .and_then(Value::as_str)
                     .ok_or("missing profile name")?;
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut inv = load_inv(host)?;
+                let mut inv = load_inv(host, game)?;
                 inv.delete_profile(profile, now_epoch())?;
-                save_inv(host, &inv)
+                save_inv(host, game, &inv)
             }
             "reset_profile" => {
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-                let mut inv = load_inv(host)?;
+                let mut inv = load_inv(host, game)?;
                 inv.reset_active_profile(now_epoch());
-                save_inv(host, &inv)
+                save_inv(host, game, &inv)
             }
             _ => Err(format!("stash has no command {name}")),
         }
@@ -382,7 +391,7 @@ impl Plugin for Stash {
         }
         let inv = {
             let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-            load_inv(host).map_err(ToolError::Failed)?
+            load_inv(host, host.game()).map_err(ToolError::Failed)?
         };
         let requested = args.get("profile").and_then(Value::as_str);
         let (profile_name, items) = match requested {
@@ -420,6 +429,52 @@ impl Plugin for Stash {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::path::Path;
+
+    struct TestHost {
+        dir: PathBuf,
+        emitted: Mutex<Vec<Value>>,
+    }
+
+    impl Host for TestHost {
+        fn game(&self) -> Game {
+            Game::Poe2
+        }
+        fn engine(&self, _: &str, _: Value) -> Result<Value, String> {
+            Err("no engine".into())
+        }
+        fn dir(&self, _: Dir) -> Result<PathBuf, String> {
+            Ok(self.dir.clone())
+        }
+        fn download(&self, _: &str, _: &Path, _: u64, _: &str) -> Result<(), String> {
+            Err("no downloads".into())
+        }
+        fn fetch(&self, _: &str, _: u64) -> Result<Vec<u8>, String> {
+            Err("no network".into())
+        }
+        fn write_atomic(&self, path: &Path, bytes: &[u8]) -> Result<(), String> {
+            fs::write(path, bytes).map_err(|e| e.to_string())
+        }
+        fn emit(&self, _: &str, payload: Value) {
+            self.emitted.lock().unwrap().push(payload);
+        }
+    }
+
+    #[test]
+    fn a_command_saves_to_the_game_it_names() {
+        let dir = std::env::temp_dir().join(format!("pobredux-stash-{}", std::process::id()));
+        let host = TestHost { dir: dir.clone(), emitted: Mutex::default() };
+        let set = json!({ "game": "poe1", "name": "Chaos Orb", "qty": 7 });
+        assert_eq!(PLUGIN.command(&host, "set", set).unwrap()["items"]["Chaos Orb"], 7);
+
+        let load = |game: &str| PLUGIN.command(&host, "load", json!({ "game": game })).unwrap();
+        assert_eq!(load("poe1")["items"]["Chaos Orb"], 7);
+        assert_eq!(load("poe2")["items"], json!({}));
+        assert_eq!(host.emitted.lock().unwrap()[0]["game"], "poe1");
+        assert!(PLUGIN.command(&host, "set", json!({ "name": "Chaos Orb", "qty": 1 })).is_err());
+
+        fs::remove_dir_all(dir).unwrap();
+    }
 
     #[test]
     fn stash_inventory_profiles_and_adjustments() {

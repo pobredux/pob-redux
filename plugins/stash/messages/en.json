@@ -16,6 +16,7 @@
   "stash_save": "Save",
   "stash_tracked": "{count} tracked",
   "stash_search_placeholder": "Search all stash tabs...",
+  "stash_legend": "Click +1, right-click -1. Scroll on a slot you clicked to change it. Hold Shift for 10. Click the number to type it.",
   "stash_legend_hover": "Hover any slot for item tooltip",
   "stash_stack_size": "Stack Size",
   "stash_qty_title": "Click to type exact quantity"
