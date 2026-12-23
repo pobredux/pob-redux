@@ -592,6 +592,7 @@
   "sidebar_skill": "Compétence",
   "sidebar_stats_for": "Statistiques pour",
   "sidebar_switch_skills": "Compétences",
+  "sidebar_weapon_set_skill_title": "Passer à ce set et à sa compétence principale. Pour donner à un set sa propre compétence principale, choisissez-la pendant que ce set est actif.",
   "sidebar_switch_title": "Choisissez la compétence pour laquelle afficher les statistiques",
   "sidebar_minion_title": "Choisissez le sbire et la compétence qu'il utilise",
   "sidebar_not_saved": "Pas encore enregistré. ",

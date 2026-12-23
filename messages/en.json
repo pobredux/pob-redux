@@ -890,6 +890,7 @@
   "sidebar_skill": "Skill",
   "sidebar_stats_for": "Stats for",
   "sidebar_switch_skills": "Skills",
+  "sidebar_weapon_set_skill_title": "Switch to this set and its main skill. To give a set its own main skill, pick one while that set is active.",
   "sidebar_switch_title": "Choose the skill the stats are for",
   "sidebar_minion_title": "Choose the minion and the skill it uses",
   "sidebar_enemy_title": "Choose the enemy the damage is measured against",

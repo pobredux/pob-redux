@@ -107,7 +107,9 @@ function calcsSelection.setMainSocketGroup(index)
 	local list = build.skillsTab.socketGroupList
 	local input = build.calcsTab.input
 	if list[tonumber(input.skill_number) or 1] == list[build.mainSocketGroup or 1] then input.skill_number = index end
+	calcsSelection.rememberMain()
 	build.mainSocketGroup = index
+	calcsSelection.rememberMain()
 end
 
 function calcsSelection.setMainActiveSkill(group, index)
@@ -832,6 +834,7 @@ local function openBuild(path, name, xml)
 	M._health.state()
 	M._overview.state()
 	M._path.load()
+	calcsSelection.loadMains()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
 	local unsaved = build.unsaved
@@ -3435,6 +3438,31 @@ function nodeUtil.calcPowerStat(calcsTab, powerStat, output, calcBase, idCtx)
 	return calcsTab:CalculatePowerStat(powerStat, output, calcBase)
 end
 
+-- Numbers PoB calculates but leaves out of its own list.
+function nodeUtil.addPowerStats()
+	local extra = IS_POE2 and {
+		{ after = "Speed", stat = "AreaOfEffectMod", label = "Area of Effect", relative = true },
+		{ after = "ShockChance", stat = "HeavyStunBuildupAvg", label = "Stun Buildup", relative = true },
+		{ after = "HeavyStunBuildupAvg", stat = "FreezeBuildupAvg", label = "Freeze Buildup", relative = true },
+		{ after = "FreezeBuildupAvg", stat = "ElectrocuteBuildupAvg", label = "Electrocute Buildup", relative = true },
+		{ after = "ElectrocuteBuildupAvg", stat = "PinBuildupAvg", label = "Pin Buildup", relative = true },
+		{ after = "Spirit", stat = "StunThreshold", label = "Stun Threshold", requiresEHP = true },
+		{ after = "StunThreshold", stat = "AilmentThreshold", label = "Ailment Threshold" },
+	} or {
+		{ after = "Speed", stat = "AreaOfEffectMod", label = "Area of Effect", relative = true },
+		{ after = "ShockChance", stat = "EnemyStunDuration", label = "Enemy Stun Duration", relative = true },
+	}
+	for _, entry in ipairs(extra) do
+		local at, known = #data.powerStatList, false
+		for i, s in ipairs(data.powerStatList) do
+			if s.stat == entry.after then at = i end
+			known = known or s.stat == entry.stat
+		end
+		if not known then table.insert(data.powerStatList, at + 1, { stat = entry.stat, label = entry.label, relative = entry.relative, requiresEHP = entry.requiresEHP }) end
+	end
+end
+nodeUtil.addPowerStats()
+
 -- Stats selectable for the node power heat map (Data.lua powerStatList).
 M.power_stats = function()
 	local out = array({})
@@ -3510,6 +3538,12 @@ M.tree_power_step = function(p)
 	return { done = nodeUtil.powerDone(calcsTab), progress = powerProgress }
 end
 
+-- These values are too small to read as plain differences, so they show as a share of the current value.
+function nodeUtil.gainText(gain, base)
+	local text = base and base > 0 and string.format("%+.1f%%", gain / base * 100) or string.format("%+.3g", gain)
+	return gain == 0 and "0" or (gain > 0 and colorCodes.POSITIVE or colorCodes.NEGATIVE) .. text
+end
+
 local function powerResult()
 	local calcsTab = build.calcsTab
 	local powerStat = calcsTab.powerStat or data.powerStatList[1]
@@ -3526,6 +3560,11 @@ local function powerResult()
 			}
 		end
 	end
+	local baseOk, base = false, nil
+	if not powerStat.identity then
+		baseOk, base = pcall(data.powerStatList.GetFromOutput, calcsTab.mainOutput or {}, powerStat)
+	end
+	base = baseOk and type(base) == "number" and base or nil
 	local report = array({})
 	local ok, list = pcall(build.treeTab.BuildPowerReportList, build.treeTab, powerStat)
 	if ok and type(list) == "table" then
@@ -3534,9 +3573,9 @@ local function powerResult()
 				id = r.id,
 				name = r.name,
 				power = r.power,
-				powerStr = r.powerStr,
+				powerStr = powerStat.relative and nodeUtil.gainText(r.power, base) or r.powerStr,
 				pathPower = r.pathPower,
-				pathPowerStr = r.pathPowerStr,
+				pathPowerStr = powerStat.relative and nodeUtil.gainText(r.pathPower, base) or r.pathPowerStr,
 				allocated = r.allocated == true,
 				pathDist = opt(r.pathDist),
 				type = opt(r.type),
@@ -3545,14 +3584,10 @@ local function powerResult()
 		end
 	end
 	local max = calcsTab.powerMax or {}
-	local baseOk, base = false, nil
-	if not powerStat.identity then
-		baseOk, base = pcall(data.powerStatList.GetFromOutput, calcsTab.mainOutput or {}, powerStat)
-	end
 	return {
 		stat = opt(powerStat.stat),
 		label = powerStat.label,
-		base = opt(baseOk and type(base) == "number" and base or nil),
+		base = opt(base),
 		nodes = nodes,
 		max = {
 			singleStat = max.singleStat or 0,
@@ -5909,6 +5944,7 @@ M.get_skills = function()
 		skillSets = sets.skillSets,
 		activeSkillSet = sets.activeSkillSet,
 		socketSlots = gemUtil.socketSlots(),
+		weaponSetMains = calcsSelection.setMains(),
 	}
 end
 
@@ -13188,7 +13224,92 @@ M.export_game_build = function(p)
 	}) }, dropped)
 end
 
--- Weapon set I, II or III, with PoB's main-skill hand-off to a group socketed in the newly active set.
+function calcsSelection.usableIn(group, set)
+	local slot = group.slot and build.itemsTab.slots[group.slot]
+	if slot and slot.weaponSet and slot.weaponSet ~= set then return false end
+	return not IS_POE2 or group["set" .. set] ~= false
+end
+
+-- The mark lives on the group, so undo, skill sets and reordering carry it along.
+function calcsSelection.rememberMain()
+	local list = build.skillsTab.socketGroupList
+	local main = list[build.mainSocketGroup or 1]
+	if not main then return end
+	local set = itemUtil.weaponSet(build.itemsTab.activeItemSet)
+	if not calcsSelection.usableIn(main, set) then
+		set = 1
+		while set < 3 and not calcsSelection.usableIn(main, set) do set = set + 1 end
+	end
+	for _, group in ipairs(list) do group["reduxMain" .. set] = nil end
+	main["reduxMain" .. set] = true
+	calcsSelection.keepMains()
+end
+
+function calcsSelection.mainFor(set)
+	local list = build.skillsTab.socketGroupList
+	for i, group in ipairs(list) do
+		if group["reduxMain" .. set] and group.enabled and calcsSelection.usableIn(group, set) then return i end
+	end
+	local main = list[build.mainSocketGroup or 1]
+	if main and calcsSelection.usableIn(main, set) then return build.mainSocketGroup or 1 end
+	local mainSlot = main and main.slot and build.itemsTab.slots[main.slot]
+	if not mainSlot or not mainSlot.weaponSet then return nil end
+	for i, group in ipairs(list) do
+		local slot = group.slot and build.itemsTab.slots[group.slot]
+		if slot and slot.weaponSet == set then return i end
+	end
+end
+
+function calcsSelection.setMains()
+	local itemsTab = build.itemsTab
+	local count = IS_POE2 and itemsTab.GetWeaponSetCount and itemsTab:GetWeaponSetCount() or 2
+	local used = count > 2
+	for _, slot in pairs(itemsTab.slots) do
+		used = used or (slot.weaponSet or 1) > 1 and (slot.selItemId or 0) > 0
+	end
+	if not used then return null end
+	local sets = array({})
+	local active = itemUtil.weaponSet(itemsTab.activeItemSet)
+	local main = build.skillsTab.socketGroupList[build.mainSocketGroup or 1]
+	for set = 1, count do
+		local current = set == active and main and calcsSelection.usableIn(main, set) and (build.mainSocketGroup or 1)
+		sets[set] = { set = set, group = opt(current or calcsSelection.mainFor(set)) }
+	end
+	return { active = active, sets = sets }
+end
+
+function calcsSelection.keepMains()
+	build.savers.WeaponSetSkills = {
+		Save = function(_, xml)
+			for id, skillSet in pairs(build.skillsTab.skillSets) do
+				for i, group in ipairs(skillSet.socketGroupList) do
+					for set = 1, 3 do
+						if group["reduxMain" .. set] then
+							xml[#xml + 1] = { elem = "Main", attrib = { skillSet = tostring(id), group = tostring(i), set = tostring(set) } }
+						end
+					end
+				end
+			end
+		end,
+	}
+end
+
+function calcsSelection.loadMains()
+	for _, section in ipairs(build.xmlSectionList or {}) do
+		for _, child in ipairs(type(section) == "table" and section.elem == "WeaponSetSkills" and section or {}) do
+			local a = type(child) == "table" and child.attrib or {}
+			local skillSet = build.skillsTab.skillSets[tonumber(a.skillSet)]
+			local group = skillSet and skillSet.socketGroupList[tonumber(a.group)]
+			local set = tonumber(a.set)
+			if group and (set == 1 or set == 2 or set == 3) then
+				group["reduxMain" .. set] = true
+				calcsSelection.keepMains()
+			end
+		end
+	end
+end
+
+-- Weapon set I, II or III, each with its own main skill.
 M.set_weapon_set = function(p)
 	ensureBuild()
 	local itemsTab = build.itemsTab
@@ -13198,17 +13319,11 @@ M.set_weapon_set = function(p)
 	if from == to then
 		return M.list_slots()
 	end
+	calcsSelection.rememberMain()
 	itemUtil.setWeaponSet(itemsTab.activeItemSet, to)
 	itemsTab:AddUndoState()
-	local mainSocketGroup = build.skillsTab.socketGroupList[build.mainSocketGroup]
-	if mainSocketGroup and mainSocketGroup.slot and itemsTab.slots[mainSocketGroup.slot] and itemsTab.slots[mainSocketGroup.slot].weaponSet == from then
-		for index, socketGroup in ipairs(build.skillsTab.socketGroupList) do
-			if socketGroup.slot and itemsTab.slots[socketGroup.slot] and itemsTab.slots[socketGroup.slot].weaponSet == to then
-				calcsSelection.setMainSocketGroup(index)
-				break
-			end
-		end
-	end
+	local index = calcsSelection.mainFor(to)
+	if index then calcsSelection.setMainSocketGroup(index) end
 	refresh()
 	return M.list_slots()
 end

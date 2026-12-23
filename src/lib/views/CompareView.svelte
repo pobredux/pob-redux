@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { buildScope, keepScroll, recall, remember } from "$lib/view-memory";
   import { onDestroy, untrack } from "svelte";
@@ -316,11 +317,9 @@
             <option value={s.id}>{setName(s.title)}</option>
           {/each}
         </select>
-        <select class="select sm grow" value={loadouts.theirs.socketGroups.find((s) => s.active)?.index ?? 1} onchange={(e) => setLoadout({ socketGroup: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
-          {#each loadouts.theirs.socketGroups as s (s.index)}
-            <option value={s.index}>{gameLocale.gem(stripPobText(s.label))}</option>
-          {/each}
-        </select>
+        <span class="grow">
+          <SearchSelect small value={String(loadouts.theirs.socketGroups.find((s) => s.active)?.index ?? 1)} options={loadouts.theirs.socketGroups.map((s) => ({ value: String(s.index), label: gameLocale.gem(stripPobText(s.label)) }))} label={m.calcs_socket_group()} disabled={busy} onchange={(v) => setLoadout({ socketGroup: Number(v) })} />
+        </span>
       </div>
     {/if}
 

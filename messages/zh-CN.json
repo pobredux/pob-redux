@@ -488,6 +488,7 @@
   "sidebar_skill": "技能",
   "sidebar_stats_for": "统计对象",
   "sidebar_switch_skills": "技能",
+  "sidebar_weapon_set_skill_title": "切换到此武器组及其主技能。要为某个武器组设置单独的主技能，请在该武器组启用时选择。",
   "sidebar_switch_title": "选择统计数据对应的技能",
   "sidebar_minion_title": "选择召唤物及其使用的技能",
   "sidebar_not_saved": "尚未保存。",

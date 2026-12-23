@@ -726,6 +726,10 @@
     tip = null;
   }
 
+  const weightOptions = $derived([
+    { value: "FullDPS", label: m.trader_full_dps() },
+    ...powerStats.flatMap((s) => (s.stat && s.stat !== "FullDPS" ? [{ value: s.stat, label: s.label }] : [])),
+  ]);
   const statLabel = (stat: string) => (stat === "FullDPS" ? m.trader_full_dps() : (powerStats.find((s) => s.stat === stat)?.label ?? stat));
   const weightList = $derived(weights.map((w) => `${statLabel(w.stat)} ${formatNumber(w.weightMult)}`).join(", "));
 
@@ -932,19 +936,18 @@
                 {const now = $derived(values[w.stat] ?? null)}
                 {const gain = $derived(was !== null && now !== null && was !== now ? (lowerIsBetter(w.stat) ? was - now : now - was) : null)}
                 <div class="wcell">
-                  <select
-                    class="select sm grow"
-                    value={w.stat}
-                    onchange={(e) => {
-                      weights[i] = { ...w, stat: (e.target as HTMLSelectElement).value };
-                      void weightsChanged();
-                    }}
-                  >
-                    <option value="FullDPS">{m.trader_full_dps()}</option>
-                    {#each powerStats as s (s.stat)}
-                      <option value={s.stat}>{s.label}</option>
-                    {/each}
-                  </select>
+                  <span class="grow">
+                    <SearchSelect
+                      small
+                      value={w.stat}
+                      options={weightOptions}
+                      label={statLabel(w.stat)}
+                      onchange={(v) => {
+                        weights[i] = { ...w, stat: v };
+                        void weightsChanged();
+                      }}
+                    />
+                  </span>
                   <span class="cur num" title={gain === null ? m.trader_current_title() : m.trader_before_after_title()}>
                     {#if gain !== null}
                       <span class="dim">{fmt(was)} →</span>
@@ -997,11 +1000,7 @@
         <label class="chk small"><input type="checkbox" bind:checked={mirrored} /> {m.trader_mirrored()}</label>
         <span class="olabel wide">{m.trader_max_price()}</span>
         <input class="input sm wnum" type="number" min="0" bind:value={maxPrice} title={m.trader_max_price_title()} />
-        <select class="select sm" bind:value={maxPriceType} title={m.trader_max_price_title()}>
-          {#each options?.currencies ?? [] as c (c.id)}
-            <option value={c.id}>{c.name}</option>
-          {/each}
-        </select>
+        <SearchSelect small width="150px" value={maxPriceType} options={(options?.currencies ?? []).map((c) => ({ value: c.id, label: c.name }))} label={m.trader_max_price_title()} title={m.trader_max_price_title()} onchange={(v) => (maxPriceType = v)} />
         <span class="olabel wide">{m.trader_max_level()}</span>
         <input class="input sm wnum" type="number" min="0" max="100" bind:value={maxLevel} title={m.trader_max_level_title()} />
       </div>

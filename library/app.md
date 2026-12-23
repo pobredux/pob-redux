@@ -385,6 +385,12 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   the nodes, lines and group art that this tree and the compared tree do not use. Hidden nodes show no
   tooltip and cannot be clicked; switch to Fade to plan new nodes. **Power** shows every node while it
   is on. The choice is saved for all builds.
+- The Power stat list covers damage, defences, attributes, area of effect, stun, freeze, electrocute and pin buildup,
+  and stun and ailment threshold (PoE1: area of effect and enemy stun duration). Buildup, area and stun duration gains
+  show as a percentage of the current value. In **Report**, click a column
+  header to sort by it: per point, node or points. With Offence/Defence, the headers sort by offence, defence or points
+  (click again for both together), and **per point** / **node** picks which value the columns show. **Anointable**
+  lists only notables that can be anointed.
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
   passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
   the results stay until another build opens. Click a result row to pick it, Ctrl-click to pick
@@ -463,7 +469,10 @@ one lists the items, passives and skills that grant it, in place of the gem tabl
 takes no gems and cannot be deleted. A weapon's default attack (Mace Strike, Bow Shot) carries the
 granted mark, and selecting it names the weapon. A group used in only some weapon sets shows their
 numerals in the list. PoB calculates a skill with the weapons and weapon set passives of its set: the
-active set when the skill is in it, otherwise the first set it is in. A set the skill cannot use is
+active set when the skill is in it, otherwise the first set it is in. When a build uses more than one
+weapon set, each set remembers its own main skill: switch to a set, pick its main skill, and switching sets later
+brings it back. The main skill menu in the sidebar has a **Weapon sets** section that shows each set's main skill and
+switches to it. The choice is saved in the build file and in PoB codes; Path of Building ignores it. A set the skill cannot use is
 greyed out, with the reason on hover. The right side edits the selected group: label, in PoE2
 **Weapon set** I and II (III with an additional weapon set), Full DPS and Enabled checkboxes, the
 skill's options (skill part, stages, minion, minion skill, and

@@ -264,7 +264,9 @@
   let powerProgress = $state(0);
   let powerNote = $state("");
   let showReport = $state(false);
-  let reportSort = $state<"point" | "node">("point");
+  let reportSort = $state<"point" | "node" | "dist">("point");
+  let splitSort = $state<"both" | "off" | "def" | "dist">("both");
+  let splitPerPoint = $state(true);
   let reportAnoints = $state(false);
   let powerKey = "";
   let powerRerun = false;
@@ -534,12 +536,11 @@
   const reportRows = $derived.by(() => {
     if (!power || !model) return [];
     const M = model;
-    const byNode = reportSort === "node";
     const listed = (n: TNode | undefined): n is TNode => !!n && (!reportAnoints || n.recipe !== null);
     if (power.stat) {
       return power.report
-        .filter((r) => !r.allocated && (byNode ? r.power : r.pathPower) !== 0 && listed(M.nodes.get(r.id)))
-        .sort((a, b) => (byNode ? b.power - a.power : b.pathPower - a.pathPower))
+        .filter((r) => !r.allocated && (reportSort === "node" ? r.power : r.pathPower) !== 0 && listed(M.nodes.get(r.id)))
+        .sort((a, b) => (reportSort === "node" ? b.power - a.power : (reportSort === "dist" && (a.pathDist ?? 0) - (b.pathDist ?? 0)) || b.pathPower - a.pathPower))
         .slice(0, 60)
         .map((r) => ({ key: `${r.id}:${r.name}`, id: r.id, name: gameLocale.passive(r.name), kind: M.nodes.get(r.id)!.kind, a: r.pathPowerStr, b: r.powerStr, dist: r.pathDist ?? 0 }));
     }
@@ -548,19 +549,20 @@
       const n = M.nodes.get(Number(id));
       if (!listed(n) || allocated.has(n.id) || n.asc) continue;
       const dist = Math.max(pw.dist ?? 1, 1);
-      const per = byNode ? 1 : dist;
+      const per = splitPerPoint ? dist : 1;
       const o = (pw.o ?? 0) * 100;
       const d = (pw.d ?? 0) * 100;
       if (o <= 0 && d <= 0) continue;
-      rows.push({ key: id, id: n.id, name: gameLocale.passive(n.name), kind: n.kind, a: `${(o / per).toFixed(2)}%`, b: `${(d / per).toFixed(2)}%`, dist, score: (o + d) / per });
+      rows.push({ key: id, id: n.id, name: gameLocale.passive(n.name), kind: n.kind, a: `${(o / per).toFixed(2)}%`, b: `${(d / per).toFixed(2)}%`, dist, score: (splitSort === "off" ? o : splitSort === "def" ? d : o + d) / per });
     }
-    return rows.sort((x, y) => y.score - x.score).slice(0, 60);
+    return rows.sort((x, y) => (splitSort === "dist" && x.dist - y.dist) || y.score - x.score).slice(0, 60);
   });
 
   function toggleAnoints() {
     reportAnoints = !reportAnoints;
     if (!reportAnoints) return;
     reportSort = "node";
+    splitPerPoint = false;
     powerDepth = null;
   }
 
@@ -2768,18 +2770,16 @@
       {/if}
       <MoreMenu label={m.tree_spec_menu()} items={specMenu} />
       <span class="vr"></span>
-      <select
-        class="select sm cmp"
-        value={compareIdx}
-        onchange={(e) => (compareIdx = Number((e.target as HTMLSelectElement).value))}
-        disabled={build.specs.length <= 1}
+      <SearchSelect
+        small
+        width="150px"
+        value={String(compareIdx)}
+        options={[{ value: "0", label: m.tree_compare_off() }, ...build.specs.filter((s) => !s.active).map((s) => ({ value: String(s.index), label: m.tree_compare_vs({ title: setName(s.title) }) }))]}
+        label={m.tree_compare_title()}
         title={m.tree_compare_title()}
-      >
-        <option value={0}>{m.tree_compare_off()}</option>
-        {#each build.specs.filter((s) => !s.active) as s}
-          <option value={s.index}>{m.tree_compare_vs({ title: setName(s.title) })}</option>
-        {/each}
-      </select>
+        disabled={build.specs.length <= 1}
+        onchange={(v) => (compareIdx = Number(v))}
+      />
     </div>
     {#if game.isPoe2}
       <div class="seg" role="group" aria-label={m.tree_allocate_into()} title={m.tree_allocate_into_title()}>
@@ -2862,11 +2862,7 @@
     </div>
     {#if powerOn}
       <div class="group">
-        <select class="select sm" value={powerStat ?? ""} onchange={(e) => (powerStat = (e.target as HTMLSelectElement).value || null)} title={m.tree_power_stat_title()}>
-          {#each powerStats as s}
-            <option value={s.stat ?? ""}>{s.label}</option>
-          {/each}
-        </select>
+        <SearchSelect small width="180px" value={powerStat ?? ""} options={powerStats.map((s) => ({ value: s.stat ?? "", label: s.label }))} label={m.tree_power_stat_title()} title={m.tree_power_stat_title()} onchange={(v) => (powerStat = v || null)} />
         <select class="select sm depth" value={powerDepth ?? 0} onchange={(e) => { const v = Number((e.target as HTMLSelectElement).value); powerDepth = v || null; }} title={m.tree_power_depth_title()}>
           <option value={0}>{m.tree_depth_all()}</option>
           <option value={5}>≤ 5</option>
@@ -2968,6 +2964,9 @@
       </div>
     {/if}
   
+    {#snippet sortHead(label: string, on: boolean, pick: () => void, up = false)}
+      <button class={["r sorthead", { sorted: on }]} aria-pressed={on} title="{m.tree_report_sort()}: {label}" onclick={pick}>{label}{#if on}<Icon name={up ? "caret-up" : "caret-down"} size={9} />{/if}</button>
+    {/snippet}
     {#if powerOn && showReport}
       <aside class="report">
         <div class="report-head">
@@ -2975,17 +2974,25 @@
           <span class="dim small">{power?.label ?? ""}</span>
         </div>
         <div class="report-tools">
-          <div class="seg" role="radiogroup" aria-label={m.tree_report_sort()}>
-            <button role="radio" aria-checked={reportSort === "point"} class={{ on: reportSort === "point" }} onclick={() => (reportSort = "point")}>{m.tree_col_per_point()}</button>
-            <button role="radio" aria-checked={reportSort === "node"} class={{ on: reportSort === "node" }} onclick={() => (reportSort = "node")}>{m.tree_col_node_value()}</button>
-          </div>
+          {#if !power?.stat}
+            <div class="seg" role="radiogroup" aria-label={m.tree_power_report()}>
+              <button role="radio" aria-checked={splitPerPoint} class={{ on: splitPerPoint }} onclick={() => (splitPerPoint = true)}>{m.tree_col_per_point()}</button>
+              <button role="radio" aria-checked={!splitPerPoint} class={{ on: !splitPerPoint }} onclick={() => (splitPerPoint = false)}>{m.tree_col_node_value()}</button>
+            </div>
+          {/if}
           <button class={["btn sm", { on: reportAnoints }]} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
         </div>
         <div class="report-cols label">
           {#if power?.stat}
-            <span>{m.tree_col_node()}</span><span class={["r", { sorted: reportSort === "point" }]}>{m.tree_col_per_point()}</span><span class={["r", { sorted: reportSort === "node" }]}>{m.tree_col_node_value()}</span><span class="r">{m.tree_col_points()}</span>
+            <span>{m.tree_col_node()}</span>
+            {@render sortHead(m.tree_col_per_point(), reportSort === "point", () => (reportSort = "point"))}
+            {@render sortHead(m.tree_col_node_value(), reportSort === "node", () => (reportSort = "node"))}
+            {@render sortHead(m.tree_col_points(), reportSort === "dist", () => (reportSort = "dist"), true)}
           {:else}
-            <span>{m.tree_col_node()}</span><span class="r">{reportSort === "node" ? m.tree_col_off() : m.tree_col_off_per_point()}</span><span class="r">{reportSort === "node" ? m.tree_col_def() : m.tree_col_def_per_point()}</span><span class="r">{m.tree_col_points()}</span>
+            <span>{m.tree_col_node()}</span>
+            {@render sortHead(splitPerPoint ? m.tree_col_off_per_point() : m.tree_col_off(), splitSort === "off", () => (splitSort = splitSort === "off" ? "both" : "off"))}
+            {@render sortHead(splitPerPoint ? m.tree_col_def_per_point() : m.tree_col_def(), splitSort === "def", () => (splitSort = splitSort === "def" ? "both" : "def"))}
+            {@render sortHead(m.tree_col_points(), splitSort === "dist", () => (splitSort = splitSort === "dist" ? "both" : "dist"), true)}
           {/if}
         </div>
         <div class={["report-list scroll-hint", { stale: powerBusy }]} {@attach scrollHint}>
@@ -3545,9 +3552,6 @@
   .select.sm.depth {
     width: 72px;
   }
-  .select.sm.cmp {
-    width: 150px;
-  }
   .select.sm.unalloc {
     width: auto;
   }
@@ -3655,6 +3659,23 @@
     border-bottom: 1px solid var(--line-0);
   }
   .report-cols .sorted {
+    color: var(--fg-0);
+  }
+  .sorthead {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    white-space: nowrap;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .sorthead:hover {
     color: var(--fg-0);
   }
   .report-tools {

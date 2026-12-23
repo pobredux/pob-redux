@@ -16,6 +16,7 @@ import {
   type SpecInfo,
   type TreeClickResult,
   type TreeState,
+  type WeaponSet,
   type WeaponSetMode,
 } from "$lib/engine.svelte";
 import { game } from "$lib/state/game.svelte";
@@ -470,6 +471,10 @@ class BuildStore {
       this.view = "tree";
       this.ascendancyFocus = true;
     }
+  }
+
+  setWeaponSet(set: WeaponSet) {
+    return this.run(() => engine.setWeaponSet(set));
   }
 
   setMainSkill(index: number) {

@@ -1,7 +1,9 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import type { ConfigOption } from "$lib/engine.svelte";
   import PobText from "$lib/components/PobText.svelte";
   import { configLabel } from "$lib/pob-labels";
+  import { stripPobText } from "$lib/pobtext";
   import { configData as data, isChanged, listLabel } from "./data.svelte";
 
   let { items }: { items: ConfigOption[] } = $props();
@@ -20,6 +22,21 @@
       <span class="olabel"><PobText text={configLabel(o.label ?? o.var)} /></span>
       {#if o.type === "check"}
         <input type="checkbox" checked={v === true} onchange={(e) => data.set(o, (e.target as HTMLInputElement).checked ? true : null)} />
+      {:else if o.type === "list" && list && list.length > 8}
+        <SearchSelect
+          small
+          width="180px"
+          value={String(v ?? "")}
+          options={[
+            ...(list.some((x) => x.val === "") ? [] : [{ value: "", label: ph != null ? `(${stripPobText(listLabel(list.find((x) => String(x.val) === String(ph))?.label) || String(ph))})` : "—" }]),
+            ...list.map((e) => ({ value: String(e.val ?? ""), label: stripPobText(listLabel(e.label) ?? "") })),
+          ]}
+          label={stripPobText(configLabel(o.label ?? o.var))}
+          onchange={(raw) => {
+            const opt = list.find((x) => String(x.val ?? "") === raw);
+            data.set(o, opt ? opt.val : null);
+          }}
+        />
       {:else if o.type === "list" && list}
         <select
           class="select sm"

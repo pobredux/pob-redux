@@ -1195,12 +1195,9 @@
         {#if sharedTab}
           <button class="btn sm" onclick={() => openCraft(null, false)}>{m.items_craft()}</button>
         {:else}
-          <select class="select typesel" bind:value={dbType}>
-            <option value="">{m.common_all_types()}</option>
-            {#each dbTypes as t}
-              <option value={t.type}>{gameLocale.itemClass(t.type)} ({t.count})</option>
-            {/each}
-          </select>
+          <div class="typesel">
+            <SearchSelect value={dbType} options={[{ value: "", label: m.common_all_types() }, ...dbTypes.map((t) => ({ value: t.type, label: `${gameLocale.itemClass(t.type)} (${t.count})` }))]} label={m.common_all_types()} onchange={(v) => (dbType = v)} />
+          </div>
         {/if}
       </div>
     </div>

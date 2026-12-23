@@ -592,6 +592,7 @@
   "sidebar_skill": "สกิล",
   "sidebar_stats_for": "ค่าสถานะของ",
   "sidebar_switch_skills": "สกิล",
+  "sidebar_weapon_set_skill_title": "สลับไปใช้ชุดนี้และสกิลหลักของชุด หากต้องการให้แต่ละชุดมีสกิลหลักของตัวเอง ให้เลือกสกิลขณะที่ชุดนั้นใช้งานอยู่",
   "sidebar_switch_title": "เลือกสกิลที่ต้องการดูค่าสถานะ",
   "sidebar_minion_title": "เลือกมิเนียนและสกิลที่มิเนียนใช้",
   "sidebar_not_saved": "ยังไม่ได้บันทึก ",

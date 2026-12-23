@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { onMount } from "svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
@@ -193,9 +194,7 @@
             <label class="fld">
               <span class="label">{m.buy_max_price()}</span>
               <input class="input sm num price" type="number" min="0" placeholder={m.buy_any_price()} bind:value={maxPrice} />
-              <select class="select sm" bind:value={currency} disabled={currencies.length === 0}>
-                {#each currencies as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
-              </select>
+              <SearchSelect small width="160px" value={currency} options={currencies.map((c) => ({ value: c.id, label: c.name }))} label={m.buy_max_price()} disabled={currencies.length === 0} onchange={(v) => (currency = v)} />
             </label>
           {/if}
         </div>

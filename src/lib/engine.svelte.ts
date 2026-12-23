@@ -1417,6 +1417,8 @@ export interface Skills {
   activeSkillSet: number | null;
   /** PoE1: PoB's "Socketed in" choices with the item equipped in each; null in PoE2. */
   socketSlots: { slot: string; label: string; item: string | null }[] | null;
+  /** The main skill each weapon set switches to; null when the build uses one set. */
+  weaponSetMains: { active: WeaponSet; sets: { set: WeaponSet; group: number | null }[] } | null;
 }
 
 export interface GemSearchRow {

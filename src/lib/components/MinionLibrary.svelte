@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { untrack } from "svelte";
   import { engine, type MinionLibrary, type MinionEntry } from "$lib/engine.svelte";
@@ -76,12 +77,7 @@
     <div class="filters">
       <input class="input grow" placeholder={m.minions_search()} bind:value={search} />
       {#if (lib?.categories.length ?? 0) > 0}
-        <select class="select sm" bind:value={category}>
-          <option value="">{m.common_all_types()}</option>
-          {#each lib?.categories ?? [] as c}
-            <option value={c}>{c}</option>
-          {/each}
-        </select>
+        <SearchSelect small width="150px" value={category} options={[{ value: "", label: m.common_all_types() }, ...(lib?.categories ?? []).map((c) => ({ value: c, label: c }))]} label={m.common_all_types()} onchange={(v) => (category = v)} />
       {/if}
       <label class="chk small" title={m.minions_recommended_title()}>
         <input type="checkbox" bind:checked={recommendedOnly} />

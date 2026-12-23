@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { keepScroll } from "$lib/view-memory";
@@ -2071,18 +2072,9 @@
             </span>
           {/if}
         </div>
-        <select class="select" value={classFilter} aria-label={m.builds_any_class()} onchange={(e) => pickClass((e.target as HTMLSelectElement).value)}>
-          <option value="">{m.builds_any_class()}</option>
-          {#each classOptions as c (c)}<option value={c}>{gameLocale.className(c)}</option>{/each}
-        </select>
-        <select class="select" value={ascFilter} aria-label={m.builds_any_ascendancy()} onchange={(e) => pickAscendancy((e.target as HTMLSelectElement).value)}>
-          <option value="">{m.builds_any_ascendancy()}</option>
-          {#each ascOptions as a (a)}<option value={a}>{gameLocale.className(a)}</option>{/each}
-        </select>
-        <select class="select" bind:value={skillFilter} aria-label={m.builds_any_skill()}>
-          <option value="">{m.builds_any_skill()}</option>
-          {#each skillOptions as s (s)}<option value={s}>{gameLocale.gem(s)}</option>{/each}
-        </select>
+        <div class="fsel"><SearchSelect value={classFilter} options={[{ value: "", label: m.builds_any_class() }, ...classOptions.map((c) => ({ value: c, label: gameLocale.className(c) }))]} label={m.builds_any_class()} onchange={(v) => pickClass(v)} /></div>
+        <div class="fsel"><SearchSelect value={ascFilter} options={[{ value: "", label: m.builds_any_ascendancy() }, ...ascOptions.map((a) => ({ value: a, label: gameLocale.className(a) }))]} label={m.builds_any_ascendancy()} onchange={(v) => pickAscendancy(v)} /></div>
+        <div class="fsel"><SearchSelect value={skillFilter} options={[{ value: "", label: m.builds_any_skill() }, ...skillOptions.map((s) => ({ value: s, label: gameLocale.gem(s) }))]} label={m.builds_any_skill()} onchange={(v) => (skillFilter = v)} /></div>
       </section>
     </nav>
 
@@ -2974,7 +2966,8 @@
   .rsec + .rsec {
     border-top: 1px solid var(--line-1);
   }
-  .rsec > .select {
+  .rsec > .select,
+  .fsel {
     margin: 2px 0;
   }
   .rhead {

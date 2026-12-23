@@ -4,14 +4,18 @@
   import { m } from "$lib/paraglide/messages";
   import Icon from "$lib/components/Icon.svelte";
   import { wheelStep } from "$lib/wheel-x";
+  import { pickMatches } from "$lib/pick-search";
 
-  let { value, options, label, placeholder, disabled = false, wheel = false, onchange, onalt, onhover, aside, lead }: {
+  let { value, options, label, placeholder, disabled = false, wheel = false, small = false, width, title, onchange, onalt, onhover, aside, lead }: {
     value: string;
     placeholder?: string;
     options: { value: string; label: string; color?: string; detail?: string; search?: string; disabled?: boolean }[];
     label: string;
     disabled?: boolean;
     wheel?: boolean;
+    small?: boolean;
+    width?: string;
+    title?: string;
     onchange: (value: string) => void;
     onalt?: (value: string) => void;
     onhover?: (value: string | null, anchor: HTMLElement | null) => void;
@@ -30,11 +34,7 @@
   const listId = `ss-${Math.random().toString(36).slice(2, 9)}`;
 
   const current = $derived(options.find((o) => o.value === value));
-  // Every word has to appear somewhere, so "cold" finds "#% increased Cold Damage".
-  const shown = $derived.by(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return words.length ? options.filter((o) => words.every((w) => `${o.label} ${o.detail ?? ""} ${o.search ?? ""}`.toLowerCase().includes(w))) : options;
-  });
+  const shown = $derived(pickMatches(options, query));
 
   async function show(initial = "") {
     if (disabled || !trigger) return;
@@ -43,7 +43,7 @@
     const width = Math.max(r.width, 320) + (aside ? ASIDE_WIDTH : 0);
     place = { left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), top: up ? r.top : r.bottom, width, up };
     query = initial;
-    active = Math.max(0, options.findIndex((o) => o.value === value));
+    active = initial ? 0 : Math.max(0, options.findIndex((o) => o.value === value));
     open = true;
     await tick();
     document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
@@ -132,11 +132,12 @@
 <button
   bind:this={trigger}
   type="button"
-  class={["select trigger", { led: lead }]}
+  class={["select trigger", { led: lead, small }]}
   aria-label={label}
   aria-haspopup="listbox"
   aria-expanded={open}
-  title={current?.label}
+  title={title ?? current?.label}
+  style:width={width}
   style:color={current?.color}
   {disabled}
   onclick={() => (open ? close() : show())}
@@ -150,6 +151,8 @@
   <div
     bind:this={pop}
     class={["pop", { up: place.up }]}
+    role="presentation"
+    onclick={(e) => e.preventDefault()}
     style:left={`${place.left}px`}
     style:top={place.up ? undefined : `${place.top + 4}px`}
     style:bottom={place.up ? `${window.innerHeight - place.top + 4}px` : undefined}
@@ -213,6 +216,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
     font-size: var(--fs-xs);
+  }
+  .trigger.small {
+    height: 22px;
   }
   .placeholder {
     color: var(--fg-2);

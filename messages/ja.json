@@ -592,6 +592,7 @@
   "sidebar_skill": "スキル",
   "sidebar_stats_for": "表示対象",
   "sidebar_switch_skills": "スキル",
+  "sidebar_weapon_set_skill_title": "このセットとそのメインスキルに切り替えます。セットごとにメインスキルを設定するには、そのセットが有効なときに選んでください。",
   "sidebar_switch_title": "ステータスの計算対象にするスキルを選びます",
   "sidebar_minion_title": "ミニオンとそれが使用するスキルを選びます",
   "sidebar_not_saved": "未保存です。",

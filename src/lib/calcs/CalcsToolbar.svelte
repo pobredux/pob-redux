@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import type { Snippet } from "svelte";
   import { build } from "$lib/state/build.svelte";
   import { gameLocale } from "$lib/state/game-locale.svelte";
@@ -18,32 +19,28 @@
 
 <div class="toolbar">
   {@render lead?.()}
-  <label class="fld-inline skill-picker">
+  <label class="fld-inline">
     <span class="label">{m.calcs_socket_group()}</span>
-    <select
-      class="select"
-      value={data.skill.group ?? ""}
+    <SearchSelect
+      width="clamp(150px, 24cqi, 260px)"
+      value={String(data.skill.group ?? "")}
+      options={data.skill.groups.map((g) => ({ value: String(g.index), label: gameLocale.gem(stripPobText(g.label)) }))}
+      label={m.calcs_socket_group()}
       disabled={build.busy > 0 || data.skill.groups.length === 0}
-      onchange={(e) => data.setSkill({ group: Number((e.target as HTMLSelectElement).value) })}
-    >
-      {#each data.skill.groups as group}
-        <option value={group.index}>{gameLocale.gem(stripPobText(group.label))}</option>
-      {/each}
-    </select>
+      onchange={(v) => data.setSkill({ group: Number(v) })}
+    />
   </label>
   {#if data.skill.activeSkills.length > 1}
-    <label class="fld-inline skill-picker active-skill">
+    <label class="fld-inline">
       <span class="label">{m.calcs_active_skill()}</span>
-      <select
-        class="select"
-        value={data.skill.activeSkill ?? ""}
+      <SearchSelect
+        width="clamp(130px, 21cqi, 230px)"
+        value={String(data.skill.activeSkill ?? "")}
+        options={data.skill.activeSkills.map((s) => ({ value: String(s.index), label: gameLocale.gem(stripPobText(s.label)) }))}
+        label={m.calcs_active_skill()}
         disabled={build.busy > 0}
-        onchange={(e) => data.setSkill({ activeSkill: Number((e.target as HTMLSelectElement).value) })}
-      >
-        {#each data.skill.activeSkills as skill}
-          <option value={skill.index}>{gameLocale.gem(stripPobText(skill.label))}</option>
-        {/each}
-      </select>
+        onchange={(v) => data.setSkill({ activeSkill: Number(v) })}
+      />
     </label>
   {/if}
   <label class="fld-inline" title={m.calcs_buff_help()}>
@@ -80,12 +77,6 @@
     align-items: center;
     gap: 7px;
     flex: none;
-  }
-  .skill-picker .select {
-    width: clamp(150px, 24cqi, 260px);
-  }
-  .skill-picker.active-skill .select {
-    width: clamp(130px, 21cqi, 230px);
   }
   .tabs2 {
     display: inline-flex;

@@ -488,6 +488,7 @@
   "sidebar_skill": "技能",
   "sidebar_stats_for": "統計對象",
   "sidebar_switch_skills": "技能",
+  "sidebar_weapon_set_skill_title": "切換到此武器套裝及其主技能。若要為某個武器套裝設定單獨的主技能，請在該套裝啟用時選擇。",
   "sidebar_switch_title": "選擇統計資料所依據的技能",
   "sidebar_minion_title": "選擇召喚物及其使用的技能",
   "sidebar_not_saved": "尚未儲存。",

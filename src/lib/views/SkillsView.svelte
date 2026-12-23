@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { buildScope, keepScroll, recall, remember } from "$lib/view-memory";
   import { onDestroy, untrack } from "svelte";
@@ -485,17 +486,16 @@
       <input type="checkbox" checked={options?.sortGemsByDPS ?? true} onchange={(e) => setOptions({ sortGemsByDPS: (e.target as HTMLInputElement).checked })} />
       {m.skills_sort_by()}
     </label>
-    <select
-      class="select opt"
+    <SearchSelect
+      small
+      width="120px"
       title={m.skills_sort_field_title()}
+      label={m.skills_sort_field_title()}
       disabled={!(options?.sortGemsByDPS ?? true)}
       value={options?.sortGemsByDPSField ?? "FullDPS"}
-      onchange={(e) => setOptions({ sortGemsByDPSField: (e.target as HTMLSelectElement).value })}
-    >
-      {#each options?.sortFields ?? [] as f}
-        <option value={f}>{SORT_LABELS[f] ?? f}</option>
-      {/each}
-    </select>
+      options={(options?.sortFields ?? []).map((f) => ({ value: f, label: SORT_LABELS[f] ?? f }))}
+      onchange={(v) => setOptions({ sortGemsByDPSField: v })}
+    />
     <label class="fld-inline" title={m.skills_supports_title()}>
       <span class="label">{m.skills_supports()}</span>
       <select class="select opt" value={options?.showSupportGemTypes ?? "ALL"} onchange={(e) => setOptions({ showSupportGemTypes: (e.target as HTMLSelectElement).value })}>
@@ -707,12 +707,15 @@
               {const sources = $derived(selSkill.triggerSources)}
               <label class="fld">
                 <span class="label">{m.skills_triggered_by()}</span>
-                <select class="select sm wide" value={sources.some((s) => s.id === selSkill.triggerSource) ? selSkill.triggerSource : ""} onchange={(e) => patchSkill({ triggerSource: (e.target as HTMLSelectElement).value })}>
-                  <option value="" title={m.skills_trigger_auto_title()}>{m.skills_trigger_auto()}</option>
-                  {#each sources as source}
-                    <option value={source.id}>{gameLocale.gem(source.name)}</option>
-                  {/each}
-                </select>
+                <SearchSelect
+                  small
+                  width="200px"
+                  value={sources.find((s) => s.id === selSkill.triggerSource)?.id ?? ""}
+                  options={[{ value: "", label: m.skills_trigger_auto() }, ...sources.map((s) => ({ value: s.id, label: gameLocale.gem(s.name) }))]}
+                  label={m.skills_triggered_by()}
+                  title={selSkill.triggerSource ? undefined : m.skills_trigger_auto_title()}
+                  onchange={(v) => patchSkill({ triggerSource: v })}
+                />
               </label>
             {/if}
             {#if selSkill?.parts?.length}
@@ -743,11 +746,7 @@
                 <span class="label">{m.skills_minion()}</span>
                 <span class="fld-inline">
                   {#if selSkill.minions?.length}
-                    <select class="select sm wide" aria-label={m.skills_minion()} value={selSkill.minion ?? selSkill.minions[0].id} onchange={(e) => patchSkill({ minionId: (e.target as HTMLSelectElement).value })}>
-                      {#each selSkill.minions as minion}
-                        <option value={minion.id}>{minion.name}</option>
-                      {/each}
-                    </select>
+                    <SearchSelect small width="200px" value={selSkill.minion ?? selSkill.minions[0].id} options={selSkill.minions.map((x) => ({ value: x.id, label: x.name }))} label={m.skills_minion()} onchange={(v) => patchSkill({ minionId: v })} />
                   {:else}
                     <span class="dim small">{kind === "beast" ? m.sidebar_no_beasts() : m.sidebar_no_spectres()}</span>
                   {/if}
@@ -759,11 +758,7 @@
             {:else if selSkill?.minions?.length}
               <label class="fld">
                 <span class="label">{m.skills_minion()}</span>
-                <select class="select sm wide" value={selSkill.minion ?? selSkill.minions[0].id} onchange={(e) => patchSkill({ minionId: (e.target as HTMLSelectElement).value })}>
-                  {#each selSkill.minions as minion}
-                    <option value={minion.id}>{minion.name}</option>
-                  {/each}
-                </select>
+                <SearchSelect small width="200px" value={selSkill.minion ?? selSkill.minions[0].id} options={selSkill.minions.map((x) => ({ value: x.id, label: x.name }))} label={m.skills_minion()} onchange={(v) => patchSkill({ minionId: v })} />
               </label>
             {/if}
             {#if selSkill?.minionItemSets?.length}
@@ -779,11 +774,7 @@
             {#if selSkill?.minionSkills?.length}
               <label class="fld">
                 <span class="label">{m.skills_minion_skill()}</span>
-                <select class="select sm wide" value={selSkill.minionSkill ?? 1} onchange={(e) => patchSkill({ minionSkill: Number((e.target as HTMLSelectElement).value) })}>
-                  {#each selSkill.minionSkills as name, i}
-                    <option value={i + 1}>{name}</option>
-                  {/each}
-                </select>
+                <SearchSelect small width="200px" value={String(selSkill.minionSkill ?? 1)} options={selSkill.minionSkills.map((name, i) => ({ value: String(i + 1), label: name }))} label={m.skills_minion_skill()} onchange={(v) => patchSkill({ minionSkill: Number(v) })} />
               </label>
             {/if}
           </div>

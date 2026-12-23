@@ -69,6 +69,27 @@
         })),
       },
     ];
+    const mains = build.skills?.weaponSetMains;
+    if (mains) {
+      const names = [m.tree_set_1(), m.tree_set_2(), m.tree_set_3()];
+      out.unshift({
+        key: "sets",
+        title: m.ov_weapon_sets(),
+        options: mains.sets.map((s) => {
+          const main = groups.find((g) => g.index === s.group);
+          return {
+            key: String(s.set),
+            label: names[s.set - 1],
+            art: main && artFor(artNames(main)),
+            number: s.set,
+            checked: s.set === mains.active,
+            hint: main && groupDisplayLabel(main),
+            title: m.sidebar_weapon_set_skill_title(),
+            onpick: () => build.setWeaponSet(s.set),
+          };
+        }),
+      });
+    }
     const group = mainGroup;
     const skill = mainSkill;
     if (group && group.skills.length > 1) {

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import SearchSelect from "$lib/components/SearchSelect.svelte";
   import { onMount, untrack, type Snippet } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { save } from "@tauri-apps/plugin-dialog";
@@ -713,14 +714,8 @@
       <option value="">{m.community_all_patches()}</option>
       {#each patches as p (p.id)}<option value={p.id}>{m.community_patch_option({ patch: p.name, count: p.builds })}</option>{/each}
     </select>
-    <select class="select" value={community.cls} aria-label={m.builds_any_class()} disabled={!meta} onchange={(e) => pickClass((e.target as HTMLSelectElement).value)}>
-      <option value="">{m.builds_any_class()}</option>
-      {#each classes as c (c.name)}<option value={c.name}>{gameLocale.className(c.name)}</option>{/each}
-    </select>
-    <select class="select" value={community.asc} aria-label={m.builds_any_ascendancy()} disabled={!meta} onchange={(e) => pickAscendancy((e.target as HTMLSelectElement).value)}>
-      <option value="">{m.builds_any_ascendancy()}</option>
-      {#each ascendancies as a (a)}<option value={a}>{gameLocale.className(a)}</option>{/each}
-    </select>
+    <div class="fsel"><SearchSelect value={community.cls} options={[{ value: "", label: m.builds_any_class() }, ...classes.map((c) => ({ value: c.name, label: gameLocale.className(c.name) }))]} label={m.builds_any_class()} disabled={!meta} onchange={(v) => pickClass(v)} /></div>
+    <div class="fsel"><SearchSelect value={community.asc} options={[{ value: "", label: m.builds_any_ascendancy() }, ...ascendancies.map((a) => ({ value: a, label: gameLocale.className(a) }))]} label={m.builds_any_ascendancy()} disabled={!meta} onchange={(v) => pickAscendancy(v)} /></div>
   </section>
 
   <section class="rsec" aria-label={m.community_tags()}>
@@ -1138,7 +1133,8 @@
   .rsec + .rsec {
     border-top: 1px solid var(--line-1);
   }
-  .rsec > .select {
+  .rsec > .select,
+  .fsel {
     margin: 2px 0;
   }
   .rhead {
