@@ -363,7 +363,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   an empty tree if you like; new passives join the end and a refund becomes a respec step. **Delete path** removes it, and
   tree Undo brings it back. Outside Record, a passive you add still joins the end and one you refund leaves the path.
   **Follow**: steps through the tree by level. The tree shows what is taken by that level,
-  green marks what to take next and red what to refund; the bar lists both, and clicking one finds it on the tree.
+  green marks what to take next and red what to refund; the bar lists both, and clicking one finds it on the tree. Red ticks on the slider mark the levels with refunds.
   Clicking a passive goes to the level it is taken at. Passives cannot be changed in Follow or Order,
   and the stats stay those of the whole build. Esc closes it. Levels are worked out from passive points and campaign
   rewards. The path is saved in

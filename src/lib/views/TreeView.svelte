@@ -20,6 +20,7 @@
     glRingArt, glRings, glRound, heatOf, iconFor, kept, keptGroups, markPlan, nodeState, otherSet, ringPlan, tintFor, withAlpha,
     type RingDraw, type RingPart, type Scene,
   } from "$lib/tree/scene";
+  import PathSlider from "$lib/components/PathSlider.svelte";
   import PobText from "$lib/components/PobText.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
   import NodeTooltip from "$lib/components/NodeTooltip.svelte";
@@ -312,6 +313,11 @@
   let pathMode = $state<"follow" | "order" | "record">("follow");
   let pathCount = $state(0);
   const pathView = $derived(!pathOn || !path || pathMode === "record" ? null : pathMode === "order" ? pathAfter(path, pathCount) : pathAt(path, pathLevel));
+  const pathMarks = $derived.by(() => {
+    if (!path) return [];
+    const marks = path.steps.flatMap((s, i) => (s.remove ? [pathMode === "order" ? i + 1 : s.level] : []));
+    return [...new Set(marks)];
+  });
   const nodeName = (id: number) => overrides[String(id)]?.name ?? model?.nodes.get(id)?.name ?? String(id);
 
   async function togglePath() {
@@ -3004,7 +3010,8 @@
         <button class="btn sm primary" onclick={startPath} disabled={build.busy > 0}>{m.tree_path_start()}</button>
       </div>
     {:else if pathOn && path}
-      <div class="pathbar" role="group" aria-label={m.tree_path()}>
+      <div class="pathbar rows" role="group" aria-label={m.tree_path()}>
+        <div class="pathrow">
         <div class="seg" role="radiogroup" aria-label={m.tree_path()}>
           <button role="radio" aria-checked={pathMode === "follow"} class={{ on: pathMode === "follow" }} onclick={() => setPathMode("follow")}>{m.tree_path_follow()}</button>
           <button role="radio" aria-checked={pathMode === "order"} class={{ on: pathMode === "order" }} onclick={() => setPathMode("order")}>{m.tree_path_order()}</button>
@@ -3012,20 +3019,24 @@
         </div>
         {#if pathMode === "record"}
           <span class="num">{m.tree_path_steps({ count: path.steps.length })}</span>
-          <span class="dim pathhint">{m.tree_path_record_hint()}</span>
         {:else if pathMode === "order"}
-          <input type="range" min="0" max={path.steps.length} bind:value={pathCount} aria-label={m.tree_path_order()} />
-          <span class="num">{pathCount}<span class="dim">/{path.steps.length}</span></span>
-          <span class="pathlvl num"><span class="dim">{m.tree_level_short()}</span> {levelAfter(path, pathCount)}</span>
-          <span class="dim pathhint">{pathView?.nextLevel == null ? m.tree_path_done() : m.tree_path_order_hint()}</span>
+          <PathSlider min={0} max={path.steps.length} bind:value={pathCount} marks={pathMarks} label={m.tree_path_order()} />
+          <span class="pathnum num" style:--digits={2 * String(path.steps.length).length + 1}>{pathCount}<span class="dim">/{path.steps.length}</span></span>
+          <span class="num"><span class="dim">{m.tree_level_short()}</span> <span class="pathnum">{levelAfter(path, pathCount)}</span></span>
         {:else if pathView}
-        <button class="btn sm ghost icon" disabled={pathLevel <= 1} onclick={() => path && (pathLevel = levelBefore(path, pathLevel))} title={m.tree_path_back()} aria-label={m.tree_path_back()}><Icon name="caret-left" size={14} /></button>
-        <input type="range" min="1" max={path.lastLevel} bind:value={pathLevel} aria-label={m.tree_level_short()} />
-        <button class="btn sm ghost icon" disabled={pathView.nextLevel === null} onclick={() => (pathLevel = pathView?.nextLevel ?? pathLevel)} title={m.tree_path_forward()} aria-label={m.tree_path_forward()}><Icon name="caret-right" size={14} /></button>
-        <span class="pathlvl num"><span class="dim">{m.tree_level_short()}</span> {pathLevel}</span>
-        <span class="vr"></span>
-        {#if pathView.nextLevel === null}
+          <button class="btn sm ghost icon" disabled={pathLevel <= 1} onclick={() => path && (pathLevel = levelBefore(path, pathLevel))} title={m.tree_path_back()} aria-label={m.tree_path_back()}><Icon name="caret-left" size={14} /></button>
+          <PathSlider min={1} max={path.lastLevel} bind:value={pathLevel} marks={pathMarks} label={m.tree_level_short()} />
+          <button class="btn sm ghost icon" disabled={pathView.nextLevel === null} onclick={() => (pathLevel = pathView?.nextLevel ?? pathLevel)} title={m.tree_path_forward()} aria-label={m.tree_path_forward()}><Icon name="caret-right" size={14} /></button>
+          <span class="num"><span class="dim">{m.tree_level_short()}</span> <span class="pathnum">{pathLevel}</span></span>
+        {/if}
+        </div>
+        <div class="pathrow">
+        {#if pathMode === "record"}
+          <span class="dim pathhint">{m.tree_path_record_hint()}</span>
+        {:else if !pathView || pathView.nextLevel === null}
           <span class="dim">{m.tree_path_done()}</span>
+        {:else if pathMode === "order"}
+          <span class="dim pathhint">{m.tree_path_order_hint()}</span>
         {:else}
           <span class="dim num">{m.tree_path_next({ level: pathView.nextLevel })}</span>
           {#if pathView.next.length > 6}
@@ -3039,10 +3050,10 @@
             {/each}
           </div>
         {/if}
-        {/if}
         {#if pathMode !== "follow"}
           <button class="btn sm ghost pathdel" onclick={deletePath} disabled={build.busy > 0}>{m.tree_path_delete()}</button>
         {/if}
+        </div>
       </div>
     {/if}
 
@@ -3558,22 +3569,35 @@
     font-size: var(--fs-sm);
     white-space: nowrap;
   }
-  .pathbar input {
-    flex: 0 1 200px;
-    min-width: 80px;
-    accent-color: var(--fg-0);
+  .pathbar.rows {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
   }
-  .pathlvl {
-    min-width: 44px;
+  .pathrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    height: 26px;
   }
-  .pathhint {
+  .pathrow > * {
+    flex-shrink: 0;
+  }
+  .pathnum {
+    display: inline-block;
+    min-width: calc(var(--digits, 3) * 1ch);
+    text-align: right;
+  }
+  .pathrow > .pathhint {
+    flex-shrink: 1;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .pathdel {
     margin-left: auto;
   }
-  .pathnext {
+  .pathrow > .pathnext {
     display: flex;
     flex: 1 1 auto;
     gap: 4px;
