@@ -11,7 +11,7 @@
   import { moduleScope } from "$lib/state/module-scope.svelte";
   import { ui as appUi } from "$lib/state/ui.svelte";
   import { modKey, osKeys, shortcutKey } from "$lib/keys";
-  import Kbd from "$lib/components/Kbd.svelte";
+  import SearchClear from "$lib/components/SearchClear.svelte";
   import PobText from "$lib/components/PobText.svelte";
   import CalcBreakdownWindows from "$lib/components/CalcBreakdownWindows.svelte";
   import { calcLabel } from "$lib/pob-labels";
@@ -209,7 +209,7 @@
           title={osKeys(m.calcs_search_title())}
           onkeydown={(e) => e.key === "Escape" && (query = "")}
         />
-        {#if !query}<Kbd keys="Mod+F" hint />{/if}
+        <SearchClear bind:value={query} />
       </span>
     {/snippet}
   </CalcsToolbar>

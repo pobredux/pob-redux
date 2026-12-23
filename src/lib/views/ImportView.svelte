@@ -68,7 +68,7 @@
   import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
   import GameSwitch from "$lib/components/GameSwitch.svelte";
   import ClassIcon from "$lib/components/ClassIcon.svelte";
-  import Kbd from "$lib/components/Kbd.svelte";
+  import SearchClear from "$lib/components/SearchClear.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
   import { stripPobText } from "$lib/pobtext";
   import { setName } from "$lib/set-names";
@@ -1841,7 +1841,7 @@
       <span class="hinted search">
         <span class="sicon"><Icon name="magnifying-glass" size={13} /></span>
         <input class="input" placeholder={m.builds_search()} aria-label={m.builds_search_label()} bind:value={filter} bind:this={filterEl} />
-        {#if !filter}<Kbd keys="Mod+F" hint />{/if}
+        <SearchClear bind:value={filter} />
       </span>
       {#if ggg.account}
         <AccountMenu />

@@ -378,7 +378,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   class or ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
   level box with **auto**; points used; the search box (Enter jumps; every word must match the name, a stat line or the type, as in PoB:
   `"up to" notable`, `cold|fire`, `(cold|fire).damage`, or `oil: amber` for anoint recipes; a comma means or, as in `area, stun`;
-  a word found nowhere on the tree falls back to typos, initials and short forms: `atack`, `aoe`, `dmg`); three view icons: centre on the
+  a word found nowhere on the tree falls back to typos, initials and short forms: `atack`, `aoe`, `dmg`; matches keep their colour and get a pink ring while the rest of the tree turns grey, except the build's own nodes and paths; the x in the box clears it, as in the search boxes on the other tabs); three view icons: centre on the
   class start (h), centre on the ascendancy ring (a; greyed out until an ascendancy is chosen) and
   **Fit** (f); **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated
@@ -389,8 +389,9 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 - The Power stat list covers damage, defences, attributes, area of effect, stun, freeze, electrocute and pin buildup,
   and stun and ailment threshold (PoE1: area of effect and enemy stun duration). Buildup, area and stun duration gains
   show as a percentage of the current value. In **Report**, click a column
-  header to sort by it: per point, node or points. With Offence/Defence, the headers sort by offence, defence or points
-  (click again for both together), and **per point** / **node** picks which value the columns show. **Anointable**
+  header to sort by it: node name, per point, node value or points; click it again to reverse the order. With
+  Offence/Defence, a third click goes back to both together, and **per point** / **node** picks which value the columns
+  show. More rows load as you scroll. **Anointable**
   lists only notables that can be anointed.
 - PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
   passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and

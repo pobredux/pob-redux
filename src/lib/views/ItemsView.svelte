@@ -34,7 +34,7 @@
   import { removeTemplate, saveTemplate, SHARED_ITEMS_CHANGED } from "$lib/shared-items";
   import { modKey, osKeys, shortcutKey } from "$lib/keys";
   import { canDrop, itemDrag, startItemDrag } from "$lib/item-drag.svelte";
-  import Kbd from "$lib/components/Kbd.svelte";
+  import SearchClear from "$lib/components/SearchClear.svelte";
   import DialogPortal from "$lib/components/DialogPortal.svelte";
   import { game } from "$lib/state/game.svelte";
   import EquipmentGrid from "$lib/components/EquipmentGrid.svelte";
@@ -1190,7 +1190,7 @@
       <div class="dbfind">
         <span class="hinted">
           <input class="input" placeholder={m.common_search()} bind:value={dbQuery} bind:this={dbSearchEl} />
-          {#if !dbQuery}<Kbd keys="Mod+F" hint />{/if}
+          <SearchClear bind:value={dbQuery} />
         </span>
         {#if sharedTab}
           <button class="btn sm" onclick={() => openCraft(null, false)}>{m.items_craft()}</button>

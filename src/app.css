@@ -618,6 +618,9 @@
   --statusbar-h: 24px;
   --sidebar-w: 300px;
   --gap: 8px;
+
+  /* Search rings: a hue that no tree path, weapon set or node art uses. */
+  --tree-match: oklch(68% 0.25 345);
 }
 
 *,
@@ -940,6 +943,9 @@ input[type="number"]:read-write:focus::-webkit-inner-spin-button {
 }
 .hinted > .input {
   padding-right: 54px;
+}
+.hinted > .input::-webkit-search-cancel-button {
+  display: none;
 }
 /* The dropdown list is drawn by the platform, which paints an unstyled option
    on its own light ground regardless of color-scheme. Giving options an

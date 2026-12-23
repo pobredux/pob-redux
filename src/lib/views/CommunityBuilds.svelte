@@ -25,6 +25,7 @@
   import CardHead from "$lib/components/CardHead.svelte";
   import GameSwitch from "$lib/components/GameSwitch.svelte";
   import Icon from "$lib/components/Icon.svelte";
+  import SearchClear from "$lib/components/SearchClear.svelte";
   import Spinner from "$lib/components/Spinner.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { m } from "$lib/paraglide/messages";
@@ -656,6 +657,7 @@
       onfocus={() => ((suggestOpen = true), void loadSuggestions())}
       onblur={() => (suggestOpen = false)}
     />
+    <SearchClear bind:value={community.q} hint={false} onclear={onSearchInput} />
     {#if suggestShown}
       <div class="suggest" id="community-suggest" role="listbox" aria-label={m.community_suggestions()}>
         {#each suggestions as s, i (suggestKey(s))}

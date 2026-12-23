@@ -112,7 +112,7 @@
   const bg = () => cssColor(getComputedStyle(document.documentElement).getPropertyValue("--bg-0").trim() || "#000");
   const colors = () => {
     const cs = getComputedStyle(document.documentElement);
-    return { edgeAlloc: cs.getPropertyValue("--fg-0").trim() || "#fff", search: cs.getPropertyValue("--warn").trim() || "#e7b04e" };
+    return { edgeAlloc: cs.getPropertyValue("--fg-0").trim() || "#fff", search: cs.getPropertyValue("--warn").trim() || "#e7b04e", match: cs.getPropertyValue("--tree-match").trim() || "#f23fb0" };
   };
   const same = (a: unknown[] | null, b: unknown[]) => !!a && a.length === b.length && a.every((v, i) => v === b[i]);
   const ringColor = (code: string) => pobColor(code, colors().search);

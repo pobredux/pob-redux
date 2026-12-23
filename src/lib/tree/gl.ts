@@ -47,6 +47,8 @@ export interface EdgePass {
 }
 
 const FAR = 1e9;
+/** How bright the greyed tree is behind search matches. */
+export const MUTE_LIGHT = 0.6;
 const SPRITE_FLOATS = 16;
 const CIRCLE_FLOATS = 14;
 const HEAT_FLOATS = 8;
@@ -190,6 +192,10 @@ uniform float uPx;
 vec4 clip(vec2 css) { return vec4(css.x / uView.x * 2.0 - 1.0, 1.0 - css.y / uView.y * 2.0, 0.0, 1.0); }
 vec2 screen(vec2 tree) { return (tree - uCenter) * uScale + uView * 0.5; }
 `;
+const FS_HEAD = `#version 300 es
+precision highp float;
+uniform float uMute;
+vec3 mute(vec3 c) { return mix(c, vec3(dot(c, vec3(0.299, 0.587, 0.114)) * ${MUTE_LIGHT.toFixed(2)}), uMute); }`;
 const CULLED = "gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return;";
 
 const SPRITE_VS = `${HEAD}
@@ -218,8 +224,7 @@ void main() {
   vRect = aRect;
   vRound = float(flags & 1);
 }`;
-const SPRITE_FS = `#version 300 es
-precision highp float;
+const SPRITE_FS = `${FS_HEAD}
 // One mip level sharper than the GPU picks, near the canvas's unfiltered look that thin lines in the art rely on.
 const float BIAS = -1.0;
 uniform sampler2D uTex;
@@ -238,7 +243,8 @@ void main() {
     float d = length(vLocal);
     a *= clamp((1.0 - d) / max(fwidth(d), 1e-4) + 0.5, 0.0, 1.0);
   }
-  outColor = vec4(c.rgb * vColor.rgb, c.a) * a;
+  vec3 rgb = c.rgb * vColor.rgb;
+  outColor = vec4(mute(rgb), c.a) * a;
 }`;
 
 const CIRCLE_VS = `${HEAD}
@@ -261,8 +267,7 @@ void main() {
   vShape = vec3(r, w, aB.w);
   vColor = aColor;
 }`;
-const CIRCLE_FS = `#version 300 es
-precision highp float;
+const CIRCLE_FS = `${FS_HEAD}
 uniform float uPx;
 in vec2 vPx;
 flat in vec3 vShape;
@@ -285,7 +290,7 @@ void main() {
     float u = mod(mod(atan(vPx.y, vPx.x), 6.2831853) * r + p * 0.25, p) - p * 0.5;
     a *= clamp((p * 0.25 - abs(u)) / uPx + 0.5, 0.0, 1.0);
   }
-  outColor = vec4(vColor.rgb, 1.0) * vColor.a * a;
+  outColor = vec4(mute(vColor.rgb), 1.0) * vColor.a * a;
 }`;
 
 const HEAT_VS = `${HEAD}
@@ -303,8 +308,7 @@ void main() {
   vShape = vec3(inner, outer, aA.w);
   vColor = aC.rgb;
 }`;
-const HEAT_FS = `#version 300 es
-precision highp float;
+const HEAT_FS = `${FS_HEAD}
 in vec2 vPx;
 flat in vec3 vShape;
 flat in vec3 vColor;
@@ -317,7 +321,7 @@ void main() {
   float a0 = 0.15 + 0.3 * k;
   float a1 = 0.35 + 0.55 * k;
   float a = t < t1 ? mix(a0, a1, t / max(t1, 1e-4)) : mix(a1, 0.0, (t - t1) / (1.0 - t1));
-  outColor = vec4(vColor, 1.0) * a;
+  outColor = vec4(mute(vColor), 1.0) * a;
 }`;
 
 const EDGE_VS = `${HEAD}
@@ -335,8 +339,7 @@ void main() {
   vDist = aSide * ext;
   vHw = hw;
 }`;
-const EDGE_FS = `#version 300 es
-precision highp float;
+const EDGE_FS = `${FS_HEAD}
 uniform float uPx;
 uniform vec4 uColor;
 in float vDist;
@@ -345,7 +348,7 @@ out vec4 outColor;
 void main() {
   float w = max(vHw * 2.0, uPx);
   float a = clamp((w * 0.5 - abs(vDist)) / uPx + 0.5, 0.0, 1.0) * (vHw * 2.0 / w);
-  outColor = vec4(uColor.rgb, 1.0) * uColor.a * a;
+  outColor = vec4(mute(uColor.rgb), 1.0) * uColor.a * a;
 }`;
 
 const BACKDROP_VS = `${HEAD}
@@ -355,8 +358,7 @@ void main() {
   vCss = vec2(aCorner.x * 0.5 + 0.5, 0.5 - aCorner.y * 0.5) * uView;
   gl_Position = vec4(aCorner, 0.0, 1.0);
 }`;
-const BACKDROP_FS = `#version 300 es
-precision highp float;
+const BACKDROP_FS = `${FS_HEAD}
 uniform sampler2D uTex;
 uniform vec2 uSheet;
 uniform vec4 uRect;
@@ -370,6 +372,7 @@ void main() {
   float m = 0.5 * exp2(lod);
   vec2 uv = uRect.xy + fract((vCss - uOrigin) / uTile) * uRect.zw;
   outColor = textureLod(uTex, clamp(uv, uRect.xy + m, uRect.xy + uRect.zw - m) / uSheet, lod);
+  outColor.rgb = mute(outColor.rgb);
 }`;
 
 interface Program {
@@ -377,8 +380,9 @@ interface Program {
   u: Record<string, WebGLUniformLocation | null>;
 }
 
-const SLOTS = ["below", "hoverBelow", "nodes", "hoverNodes", "marks", "rings"] as const;
-const UPLOAD_ORDER: readonly Slot[] = ["nodes", "hoverNodes", "rings", "below", "hoverBelow"];
+const SLOTS = ["below", "hoverBelow", "nodes", "spot", "hoverNodes", "marks", "rings"] as const;
+const MUTED: ReadonlySet<Slot> = new Set(["below", "nodes"]);
+const UPLOAD_ORDER: readonly Slot[] = ["spot", "nodes", "hoverNodes", "rings", "below", "hoverBelow"];
 const CONTEXT: WebGLContextAttributes = {
   alpha: false,
   antialias: false,
@@ -397,7 +401,7 @@ export class TreeGL {
   private quadVao: WebGLVertexArrayObject;
   private edgeVbo: WebGLBuffer | null = null;
   private edgeIdx: Uint32Array[] = [];
-  private lists: Record<Slot, DrawList | null> = { below: null, hoverBelow: null, nodes: null, hoverNodes: null, marks: null, rings: null };
+  private lists: Record<Slot, DrawList | null> = { below: null, hoverBelow: null, nodes: null, spot: null, hoverNodes: null, marks: null, rings: null };
   private textures = new Map<Img, { tex: WebGLTexture; bytes: number; used: number }>();
   private partial = new Map<Img, { tex: WebGLTexture; y: number; bytes: number; used: number }>();
   private shown = new Map<string, { img: Img; w: number; h: number }>();
@@ -408,6 +412,8 @@ export class TreeGL {
   private textureBudget: number;
   private abort = new AbortController();
   lost = false;
+  /** Draws everything but the `spot` slot and the decorations in dim grey. */
+  muted = false;
 
   private constructor(
     private gl: WebGL2RenderingContext,
@@ -418,7 +424,7 @@ export class TreeGL {
     const renderer = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) ?? "").toLowerCase() : "";
     const isSoftware = /llvmpipe|swiftshader|softpipe|microsoft basic render|software/.test(renderer);
     this.textureBudget = isSoftware ? 64 << 20 : TEXTURE_BUDGET;
-    const p = (vs: string, fs: string, names: string[]) => this.program(vs, fs, ["uCenter", "uScale", "uView", "uPx", ...names]);
+    const p = (vs: string, fs: string, names: string[]) => this.program(vs, fs, ["uCenter", "uScale", "uView", "uPx", "uMute", ...names]);
     this.progs = {
       sprite: p(SPRITE_VS, SPRITE_FS, ["uTex", "uSheet"]),
       circle: p(CIRCLE_VS, CIRCLE_FS, []),
@@ -743,6 +749,7 @@ export class TreeGL {
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     let current: Program | null = null;
+    let mute = 0;
     const use = (p: Program) => {
       if (current === p) return p;
       current = p;
@@ -751,6 +758,7 @@ export class TreeGL {
       gl.uniform1f(p.u.uScale, v.scale);
       gl.uniform2f(p.u.uView, v.w, v.h);
       gl.uniform1f(p.u.uPx, 1 / v.dpr);
+      gl.uniform1f(p.u.uMute, mute);
       return p;
     };
     const bind = (p: Program, file: string): boolean => {
@@ -767,6 +775,8 @@ export class TreeGL {
     for (const slot of SLOTS) {
       const list = this.lists[slot];
       if (!list) continue;
+      mute = this.muted && MUTED.has(slot) ? 1 : 0;
+      current = null;
       for (const layer of list.layers) {
         for (const g of layer.groups) {
           if (g.kind === "backdrop") {

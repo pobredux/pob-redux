@@ -6,7 +6,7 @@
   import { untrack } from "svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { modKey, shortcutKey } from "$lib/keys";
-  import Kbd from "$lib/components/Kbd.svelte";
+  import SearchClear from "$lib/components/SearchClear.svelte";
   import { m } from "$lib/paraglide/messages";
   import { configLabel } from "$lib/pob-labels";
   import { configData as data, isChanged } from "$lib/config/data.svelte";
@@ -122,7 +122,7 @@
     <span class="vr"></span>
     <span class="hinted">
       <input class="input" placeholder={m.config_filter()} bind:value={filter} bind:this={filterEl} />
-      {#if !filter}<Kbd keys="Mod+F" hint />{/if}
+      <SearchClear bind:value={filter} />
     </span>
     <button class={["btn sm", { on: data.relevantOnly }]} aria-pressed={data.relevantOnly} title={m.config_relevant_only_title()} disabled={!data.visibility} onclick={() => (data.relevantOnly = !data.relevantOnly)}>{m.config_relevant_only()}</button>
     <button class="btn sm ghost" onclick={toggleAll}>{allCollapsed ? m.config_expand_all() : m.config_collapse_all()}</button>

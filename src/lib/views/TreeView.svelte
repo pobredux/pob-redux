@@ -12,12 +12,12 @@
   import { ascendancyShift, withAscendancyOnHub, withDynamicNodes, withHiddenNodes, NodeIndex, type TEdge, type TreeModel, type TNode } from "$lib/tree/model";
   import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, weaponSetMap, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
-  import { DrawList, TreeGL, cssColor } from "$lib/tree/gl";
+  import { DrawList, MUTE_LIGHT, TreeGL, cssColor } from "$lib/tree/gl";
   import { levelAfter, levelBefore, pathAfter, pathAt } from "$lib/tree/path";
   import { loadTree, warmTreeArt, warmedFiles } from "$lib/tree/load";
   import {
-    DOT_FILL, DOT_PX, EDGE_INDEX, EDGE_ORDER, ICON_PX, OTHER_SET_ALPHA, baseScene, dotBucket, edgeState, frameFor, glBelow, glDot, glEdges, glMarks, glNodes, glPut,
-    glRingArt, glRings, glRound, heatOf, iconFor, kept, keptGroups, markPlan, nodeState, otherSet, ringPlan, tintFor, withAlpha,
+    DOT_FILL, DOT_PX, EDGE_INDEX, edgeDim, EDGE_ORDER, ICON_PX, OTHER_SET_ALPHA, baseScene, dotBucket, edgeState, frameFor, glBelow, glDot, glEdges, glMarks, glNodes, glPut,
+    glRingArt, glRings, glRound, glSpot, heatOf, iconFor, kept, keptGroups, markPlan, nodeState, otherSet, ringPlan, spotlit, tintFor, withAlpha,
     type RingDraw, type RingPart, type Scene,
   } from "$lib/tree/scene";
   import PathSlider from "$lib/components/PathSlider.svelte";
@@ -38,7 +38,7 @@
   import { SPEED_STEPS, runSpeedTest, speedReport, webglRenderer, type SpeedResult, type SpeedRig } from "$lib/tree/speed";
   import CharacterDialog from "$lib/components/CharacterDialog.svelte";
   import { classColours } from "$lib/class-colours";
-  import Kbd from "$lib/components/Kbd.svelte";
+  import SearchClear from "$lib/components/SearchClear.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
   import { isTextField, modKey, osKeys, shortcutKey } from "$lib/keys";
@@ -49,6 +49,7 @@
   import { slotLabel } from "$lib/pob-labels";
   import { recipeArt } from "$lib/item-art";
   import { findNodes } from "$lib/tree/search";
+  import { nextSort, pointsUp, sortReport, type ReportColumn, type ReportEntry, type ReportSort } from "$lib/tree/report-sort";
   import { wheelX, zoomDelta } from "$lib/wheel-x";
 
   let timelessOpen = $state(false);
@@ -264,8 +265,11 @@
   let powerProgress = $state(0);
   let powerNote = $state("");
   let showReport = $state(false);
-  let reportSort = $state<"point" | "node" | "dist">("point");
-  let splitSort = $state<"both" | "off" | "def" | "dist">("both");
+  const REPORT_PAGE = 60;
+  let statSort = $state.raw<ReportSort>({ column: "a", reverse: false });
+  let splitSort = $state.raw<ReportSort | null>(null);
+  let reportShown = $state(REPORT_PAGE);
+  let reportList = $state<HTMLDivElement | null>(null);
   let splitPerPoint = $state(true);
   let reportAnoints = $state(false);
   let powerKey = "";
@@ -429,6 +433,7 @@
     nodeStroke: "#3b3b44",
     nodeAlloc: "#f2f2f4",
     search: "#e7b04e",
+    match: "#f23fb0",
     bad: "#f06a6a",
   };
   function readPalette() {
@@ -442,6 +447,7 @@
     palette.nodeStroke = v("--line-2", palette.nodeStroke);
     palette.nodeAlloc = v("--fg-0", palette.nodeAlloc);
     palette.search = v("--warn", palette.search);
+    palette.match = v("--tree-match", palette.match);
     palette.bad = v("--bad", palette.bad);
   }
 
@@ -533,35 +539,45 @@
     }
   }
 
-  const reportRows = $derived.by(() => {
+  type ReportRow = ReportEntry & { key: string; id: number; kind: string; aText: string; bText: string };
+  const reportSort = $derived(power?.stat ? statSort : splitSort);
+  const reportRows = $derived.by((): ReportRow[] => {
     if (!power || !model) return [];
     const M = model;
     const listed = (n: TNode | undefined): n is TNode => !!n && (!reportAnoints || n.recipe !== null);
+    const rows: ReportRow[] = [];
     if (power.stat) {
-      return power.report
-        .filter((r) => !r.allocated && (reportSort === "node" ? r.power : r.pathPower) !== 0 && listed(M.nodes.get(r.id)))
-        .sort((a, b) => (reportSort === "node" ? b.power - a.power : (reportSort === "dist" && (a.pathDist ?? 0) - (b.pathDist ?? 0)) || b.pathPower - a.pathPower))
-        .slice(0, 60)
-        .map((r) => ({ key: `${r.id}:${r.name}`, id: r.id, name: gameLocale.passive(r.name), kind: M.nodes.get(r.id)!.kind, a: r.pathPowerStr, b: r.powerStr, dist: r.pathDist ?? 0 }));
+      for (const r of power.report) {
+        const n = M.nodes.get(r.id);
+        if (r.allocated || !listed(n) || (r.power === 0 && (reportAnoints || r.pathPower === 0))) continue;
+        rows.push({ key: `${r.id}:${r.name}`, id: r.id, name: gameLocale.passive(r.name), kind: n.kind, a: r.pathPower, b: r.power, aText: r.pathPowerStr, bText: r.powerStr, dist: r.pathDist ?? 0, score: reportAnoints ? r.power : r.pathPower });
+      }
+      return sortReport(rows, reportSort);
     }
-    const rows: { key: string; id: number; name: string; kind: string; a: string; b: string; dist: number; score: number }[] = [];
     for (const [id, pw] of Object.entries(power.nodes)) {
       const n = M.nodes.get(Number(id));
       if (!listed(n) || allocated.has(n.id) || n.asc) continue;
       const dist = Math.max(pw.dist ?? 1, 1);
       const per = splitPerPoint ? dist : 1;
-      const o = (pw.o ?? 0) * 100;
-      const d = (pw.d ?? 0) * 100;
-      if (o <= 0 && d <= 0) continue;
-      rows.push({ key: id, id: n.id, name: gameLocale.passive(n.name), kind: n.kind, a: `${(o / per).toFixed(2)}%`, b: `${(d / per).toFixed(2)}%`, dist, score: (splitSort === "off" ? o : splitSort === "def" ? d : o + d) / per });
+      const a = ((pw.o ?? 0) * 100) / per;
+      const b = ((pw.d ?? 0) * 100) / per;
+      if (a <= 0 && b <= 0) continue;
+      rows.push({ key: id, id: n.id, name: gameLocale.passive(n.name), kind: n.kind, a, b, aText: `${a.toFixed(2)}%`, bText: `${b.toFixed(2)}%`, dist, score: a + b });
     }
-    return rows.sort((x, y) => (splitSort === "dist" && x.dist - y.dist) || y.score - x.score).slice(0, 60);
+    return sortReport(rows, reportSort);
   });
+
+  function sortBy(column: ReportColumn) {
+    if (power?.stat) statSort = nextSort(statSort, column);
+    else splitSort = nextSort(splitSort, column, null);
+    reportShown = REPORT_PAGE;
+    if (reportList) reportList.scrollTop = 0;
+  }
 
   function toggleAnoints() {
     reportAnoints = !reportAnoints;
     if (!reportAnoints) return;
-    reportSort = "node";
+    statSort = { column: "b", reverse: false };
     splitPerPoint = false;
     powerDepth = null;
   }
@@ -1010,9 +1026,15 @@
     ctx.fillRect(0, 0, w, h);
     standIn("below");
     blitTiles(ctx, T, V, "below");
-    if (H) drawHoverEdges(ctx, V, H);
+    const spot = spotlit(S);
+    if (H && !spot) drawHoverEdges(ctx, V, H);
     standIn("nodes");
     blitTiles(ctx, T, V, "nodes");
+    if (spot) {
+      drawMuted(ctx, spot.scene, V);
+      if (H) drawHoverEdges(ctx, V, H);
+      drawNodes(ctx, spot.scene, V, spot.ids);
+    }
     if (H) drawHoverNodes(ctx, S, V, H);
     drawMarks(ctx, S, V);
     drawRings(ctx, S, V);
@@ -1029,6 +1051,7 @@
   let glKey: unknown[] | null = null;
   let glHoverKey: unknown[] | null = null;
   let glMarkKey: unknown[] | null = null;
+  let glSpotFor: Set<number> | null = null;
   let glRingKey: unknown[] | null = null;
   let glSpinRings: RingDraw[] = [];
   let edgeIds: { model: TreeModel; map: Map<TEdge, number> } | null = null;
@@ -1126,6 +1149,7 @@
     glModel = null;
     glArt = null;
     glKey = null;
+    glSpotFor = null;
     glHoverKey = null;
     glMarkKey = null;
     glRingKey = null;
@@ -1159,9 +1183,16 @@
       G.set("below", glBelow(M, assets!, B));
       G.set("nodes", glNodes(M, assets!, B));
       glKey = key;
+      glSpotFor = null;
       glHoverKey = null;
       glMarkKey = null;
       glRingKey = null;
+    }
+    if (glSpotFor !== S.match) {
+      const spot = spotlit(S);
+      G.set("spot", spot ? glSpot(M, assets!, spot) : null);
+      G.muted = spot !== null;
+      glSpotFor = S.match;
     }
     const hoverJewel = S.hover?.kind === "socket" ? S.sockets.get(S.hover.id) : undefined;
     const hk = [S.hover, S.path, S.dep, S.reveal, hoverJewel?.radiusIndex ? socketRadius.get(socketRadiusKey(S.hover!.id, hoverJewel.radiusIndex)) : undefined];
@@ -1520,7 +1551,7 @@
       const b = M.nodes.get(e.b)!;
       const st = edgeState(a, b, S);
       if (st === "Normal" && S.unalloc === 0) continue;
-      const dim = (e.asc !== null && e.asc !== S.ascNodes) || otherSet(e.a, S) || otherSet(e.b, S);
+      const dim = edgeDim(e, S);
       (st === "Normal" && S.unalloc < 1 ? fadedEdgeBuckets : edgeBuckets)[EDGE_INDEX[st] * 2 + (dim ? 1 : 0)].push(e);
     }
     for (const [buckets, k] of [[fadedEdgeBuckets, S.unalloc], [edgeBuckets, 1]] as const) {
@@ -1533,9 +1564,32 @@
     }
   }
 
+  /** Greys what is drawn so far, then paints the build's own connectors again. */
+  function drawMuted(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+    const M = model!;
+    ctx.save();
+    ctx.globalCompositeOperation = "saturation";
+    ctx.fillStyle = "#808080";
+    ctx.fillRect(0, 0, w, h);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.globalAlpha = 1 - MUTE_LIGHT;
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, w, h);
+    ctx.restore();
+    const { tx, ty, boxInView, bounds } = viewMath(V);
+    const lit: TEdge[][] = Array.from({ length: EDGE_ORDER.length * 2 }, () => []);
+    for (const e of edgesNear(M, bounds)) {
+      if (!boxInView(e.box)) continue;
+      const st = edgeState(M.nodes.get(e.a)!, M.nodes.get(e.b)!, S);
+      if (st !== "Normal") lit[EDGE_INDEX[st] * 2 + (edgeDim(e, S) ? 1 : 0)].push(e);
+    }
+    ctx.lineCap = "round";
+    lit.forEach((list, i) => list.length && strokeEdges(ctx, M, list, EDGE_ORDER[i >> 1], i % 2 === 1, tx, ty));
+  }
+
   // The nodes are their own layer so a highlighted connector can be painted
   // between the two and still pass behind the node art, as PoB draws it.
-  function drawNodes(ctx: CanvasRenderingContext2D, S: Scene, V: View) {
+  function drawNodes(ctx: CanvasRenderingContext2D, S: Scene, V: View, only?: Set<number>) {
     const M = model;
     if (!M) return;
     const A = assets;
@@ -1547,7 +1601,7 @@
     const hoverSocketColor = hoverJewel?.radiusIndex ? pobColor(S.radii[hoverJewel.radiusIndex - 1]?.color ?? "") : palette.search;
     for (const d of dots) d.length = 0;
     for (const n of nodesNear(M, bounds, gridOf(M).reach)) {
-      if (n.hidden || n.kind === "classStart") continue;
+      if (n.hidden || n.kind === "classStart" || (only && !only.has(n.id))) continue;
       if (!inView(n.x, n.y, nodeReach(n))) continue;
       const keep = kept(n.id, S) || n.kind === "ascStart";
       if (!keep && S.unalloc === 0) continue;
@@ -1605,7 +1659,7 @@
         }
       } else {
         if (n.size.base * scale >= ICON_PX) {
-          const off = !lit && !(heat && heatOf(n.id, S));
+          const off = !lit && !only && !(heat && heatOf(n.id, S));
           drawCircularAsset(ctx, A, iconFor(n, S, lit), sx, sy, n.size.base * scale, off);
           if (off) {
             ctx.beginPath();
@@ -2821,7 +2875,7 @@
     <div class="group">
       <span class="hinted">
         <input class="input search" placeholder={m.tree_search()} title={m.tree_search_title()} bind:value={search} bind:this={searchEl} oninput={clearFocus} onkeydown={(e) => e.key === "Enter" && jumpToMatch()} />
-        {#if !search}<Kbd keys="Mod+F" hint />{/if}
+        <SearchClear bind:value={search} onclear={clearFocus} />
       </span>
       {#if matches.size}<span class="dim num">{matches.size}</span>{/if}
       <button class="btn sm ghost icon" onclick={() => focusClass()} title={m.tree_class_title()} aria-label={m.tree_center_class()}><Icon name="crosshair-simple" size={14} /></button>
@@ -2954,8 +3008,9 @@
       </div>
     {/if}
   
-    {#snippet sortHead(label: string, on: boolean, pick: () => void, up = false)}
-      <button class={["r sorthead", { sorted: on }]} aria-pressed={on} title="{m.tree_report_sort()}: {label}" onclick={pick}>{label}{#if on}<Icon name={up ? "caret-up" : "caret-down"} size={9} />{/if}</button>
+    {#snippet sortHead(label: string, column: ReportColumn)}
+      {const on = $derived(reportSort?.column === column)}
+      <button class={["sorthead", { r: column !== "name", sorted: on }]} aria-pressed={on} title="{m.tree_report_sort()}: {label}" onclick={() => sortBy(column)}>{label}{#if on && reportSort}<Icon name={pointsUp(reportSort) ? "caret-up" : "caret-down"} size={9} />{/if}</button>
     {/snippet}
     {#if powerOn && showReport}
       <aside class="report">
@@ -2973,24 +3028,30 @@
           <button class={["btn sm", { on: reportAnoints }]} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
         </div>
         <div class="report-cols label">
+          {@render sortHead(m.tree_col_node(), "name")}
           {#if power?.stat}
-            <span>{m.tree_col_node()}</span>
-            {@render sortHead(m.tree_col_per_point(), reportSort === "point", () => (reportSort = "point"))}
-            {@render sortHead(m.tree_col_node_value(), reportSort === "node", () => (reportSort = "node"))}
-            {@render sortHead(m.tree_col_points(), reportSort === "dist", () => (reportSort = "dist"), true)}
+            {@render sortHead(m.tree_col_per_point(), "a")}
+            {@render sortHead(m.tree_col_node_value(), "b")}
           {:else}
-            <span>{m.tree_col_node()}</span>
-            {@render sortHead(splitPerPoint ? m.tree_col_off_per_point() : m.tree_col_off(), splitSort === "off", () => (splitSort = splitSort === "off" ? "both" : "off"))}
-            {@render sortHead(splitPerPoint ? m.tree_col_def_per_point() : m.tree_col_def(), splitSort === "def", () => (splitSort = splitSort === "def" ? "both" : "def"))}
-            {@render sortHead(m.tree_col_points(), splitSort === "dist", () => (splitSort = splitSort === "dist" ? "both" : "dist"), true)}
+            {@render sortHead(splitPerPoint ? m.tree_col_off_per_point() : m.tree_col_off(), "a")}
+            {@render sortHead(splitPerPoint ? m.tree_col_def_per_point() : m.tree_col_def(), "b")}
           {/if}
+          {@render sortHead(m.tree_col_points(), "dist")}
         </div>
-        <div class={["report-list scroll-hint", { stale: powerBusy }]} {@attach scrollHint}>
-          {#each reportRows as r (r.key)}
+        <div
+          bind:this={reportList}
+          class={["report-list scroll-hint", { stale: powerBusy }]}
+          onscroll={(e) => {
+            const el = e.currentTarget;
+            if (reportShown < reportRows.length && el.scrollTop + el.clientHeight * 2 > el.scrollHeight) reportShown += REPORT_PAGE;
+          }}
+          {@attach scrollHint}
+        >
+          {#each reportRows.slice(0, reportShown) as r (r.key)}
             <button class={["report-row", { sel: focusNode === r.id }]} onclick={() => jumpTo(r.id)} onmouseenter={() => { const n = model?.nodes.get(r.id); if (n) setHover(n); }}>
               <span class={["rn", { notable: r.kind === "notable", keystone: r.kind === "keystone" }]}>{r.name}</span>
-              <span class="r num"><PobText text={r.a} /></span>
-              <span class="r num"><PobText text={r.b} /></span>
+              <span class="r num"><PobText text={r.aText} /></span>
+              <span class="r num"><PobText text={r.bText} /></span>
               <span class="r num dim">{r.dist}</span>
             </button>
           {/each}
@@ -3655,7 +3716,6 @@
     appearance: none;
     display: inline-flex;
     align-items: center;
-    justify-content: flex-end;
     gap: 2px;
     padding: 0;
     border: 0;
@@ -3664,6 +3724,9 @@
     font: inherit;
     white-space: nowrap;
     cursor: var(--cursor-pointer, pointer);
+  }
+  .sorthead.r {
+    justify-content: flex-end;
   }
   .sorthead:hover {
     color: var(--fg-0);

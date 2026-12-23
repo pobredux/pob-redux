@@ -2,7 +2,7 @@ import type { JewelRadius, NodeOverride, SocketedJewel, TreePower, WeaponSetMode
 import { LINE, OFF_SHADE, SET_LINE, SET_PATH_LINE, SET_TINT, jewelArt, timelessRings, type LineState } from "./art";
 import type { AssetStore } from "./assets";
 import { DrawList, cssColor, type CircleShape, type Layer, type RGBA, type SpriteOpts } from "./gl";
-import type { TNode, TreeModel } from "./model";
+import type { TEdge, TNode, TreeModel } from "./model";
 export function nodeState(n: TNode, S: Scene): "alloc" | "path" | "unalloc" {
   if (S.alloc.has(n.id) || S.granted.has(n.id) || S.coinLit.has(n.id) || S.hover?.id === n.id) return "alloc";
   if (S.path.has(n.id)) return "path";
@@ -61,6 +61,10 @@ export function otherSet(id: number, S: Scene): boolean {
   return S.mode !== 0 && (S.ws.get(id) ?? S.mode) !== S.mode;
 }
 
+export function edgeDim(e: TEdge, S: Scene): boolean {
+  return (e.asc !== null && e.asc !== S.ascNodes) || otherSet(e.a, S) || otherSet(e.b, S);
+}
+
 /** The weapon set whose colour a node's frame takes (PassiveTreeView's allocModeColor), or 0. */
 export function tintFor(n: TNode, S: Scene): number {
   if (S.heat || S.cmp || n.kind === "socket") return 0;
@@ -106,6 +110,12 @@ export const NO_IDS: Set<number> = new Set();
 
 export function kept(id: number, S: Scene): boolean {
   return S.alloc.has(id) || S.granted.has(id) || S.coinLit.has(id) || (S.cmp?.has(id) ?? false);
+}
+/** What keeps its colour while a search greys the tree: the matches and the build's own nodes. */
+export function spotlit(S: Scene): { scene: Scene; ids: Set<number> } | null {
+  if (S.match.size === 0) return null;
+  const ids = new Set([...S.match, ...S.alloc, ...S.granted.keys(), ...S.coinLit, ...(S.cmp ?? [])]);
+  return { scene: { ...baseScene(S), unalloc: 1 }, ids };
 }
 export function keptGroups(M: TreeModel, S: Scene): Set<number> {
   const out = new Set<number>();
@@ -221,7 +231,7 @@ export function glBelow(M: TreeModel, A: AssetStore, S: Scene): DrawList {
   M.edges.forEach((e, i) => {
     const st = edgeState(M.nodes.get(e.a)!, M.nodes.get(e.b)!, S);
     if (st === "Normal" && S.unalloc === 0) return;
-    const dim = (e.asc !== null && e.asc !== S.ascNodes) || otherSet(e.a, S) || otherSet(e.b, S);
+    const dim = edgeDim(e, S);
     (st === "Normal" ? faded : buckets)[EDGE_INDEX[st] * 2 + (dim ? 1 : 0)].push(i);
   });
   const lines = list.layer();
@@ -230,12 +240,12 @@ export function glBelow(M: TreeModel, A: AssetStore, S: Scene): DrawList {
   return list;
 }
 
-export function glNodes(M: TreeModel, A: AssetStore, S: Scene): DrawList {
+export function glNodes(M: TreeModel, A: AssetStore, S: Scene, only?: Set<number>): DrawList {
   const list = new DrawList();
   const [effects, ascs, icons, shades, frames, jewels, dotLayer] = Array.from({ length: 7 }, () => list.layer());
   const shade = cssColor(M.poe1 ? OFF_SHADE.poe1 : OFF_SHADE.poe2);
   for (const n of M.nodes.values()) {
-    if (n.hidden || n.kind === "classStart") continue;
+    if (n.hidden || n.kind === "classStart" || (only && !only.has(n.id))) continue;
     if (n.kind === "onlyImage") {
       if (n.effect && S.unalloc > 0) glPut(A, effects, n.effect, n.x, n.y, n.size.base, n.size.base, { alpha: 0.15 * S.unalloc, lo: EFFECT_SCALE });
       continue;
@@ -264,7 +274,7 @@ export function glNodes(M: TreeModel, A: AssetStore, S: Scene): DrawList {
       continue;
     }
     if (n.size.base > 0) {
-      const off = !lit && !(S.heat && heatOf(n.id, S));
+      const off = !lit && !only && !(S.heat && heatOf(n.id, S));
       const lo = ICON_PX / n.size.base;
       glRound(A, icons, iconFor(n, S, lit), n.x, n.y, n.size.base, off, { alpha, lo });
       if (off) shades.circle(n.x, n.y, { r: n.size.base, fill: true }, withAlpha(shade, alpha), lo);
@@ -277,6 +287,19 @@ export function glNodes(M: TreeModel, A: AssetStore, S: Scene): DrawList {
       glPut(A, frames, frameFor(n, S, st), n.x, n.y, size, size, { alpha, tint: tint ? cssColor(SET_TINT[tint]) : undefined, lo: cut });
     }
   }
+  return list;
+}
+
+export function glSpot(M: TreeModel, A: AssetStore, spot: { scene: Scene; ids: Set<number> }): DrawList {
+  const S = spot.scene;
+  const list = new DrawList();
+  const buckets: number[][] = Array.from({ length: EDGE_ORDER.length * 2 }, () => []);
+  M.edges.forEach((e, i) => {
+    const st = edgeState(M.nodes.get(e.a)!, M.nodes.get(e.b)!, S);
+    if (st !== "Normal") buckets[EDGE_INDEX[st] * 2 + (edgeDim(e, S) ? 1 : 0)].push(i);
+  });
+  glEdges(list.layer(), buckets);
+  list.layers.push(...glNodes(M, A, S, spot.ids).layers);
   return list;
 }
 
@@ -341,7 +364,7 @@ export interface MarkSet {
   dash: boolean;
 }
 
-export function markPlan(M: TreeModel | null, S: Scene, colors: { edgeAlloc: string; search: string }): MarkSet[] {
+export function markPlan(M: TreeModel | null, S: Scene, colors: { edgeAlloc: string; match: string }): MarkSet[] {
   const sets: MarkSet[] = [];
   if (!M) return sets;
   const add = (ids: Iterable<number>, pad: number, width: number, color: string, skip?: Set<number>, dash = false) => {
@@ -355,7 +378,7 @@ export function markPlan(M: TreeModel | null, S: Scene, colors: { edgeAlloc: str
     if (nodes.length) sets.push({ nodes, pad, width, color, dash });
   };
   add(S.granted.keys(), 3, 1.25, colors.edgeAlloc, undefined, true);
-  add(S.match, 6, 1.5, colors.search);
+  add(S.match, 6, 2, colors.match);
   if (S.cmp) {
     add(S.cmp, 4, 2, "#67d38a", S.alloc);
     add(S.alloc, 4, 2, "#f06a6a", S.cmp);
