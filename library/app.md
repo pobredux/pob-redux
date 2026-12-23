@@ -16,7 +16,9 @@ macOS.
   while that page is open, and a narrow window shows only the icon), a short divider, the tabs, **Search** (Ctrl+K; only its magnifier
   icon when the window is narrow), the **Settings** gear
   (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left).
-- **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
+- **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), a refresh
+  icon on a build that came from an account character (updates it from the account; signed out, it opens the
+  Builds page to sign in; the menu then has **Undo the update**), the
   loadout dropdown (the mouse wheel over it steps to the next or previous loadout) and a menu with New, Copy, Rename and Delete loadout,
   **Manage loadouts…**, Rename build and **Close
   build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
@@ -310,7 +312,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 - A build imported from the signed-in account remembers its character. The current build's
   details then show **Update from account**, which brings the open build up to date with the live
   character in one click, using the same tree, items and skills checkboxes, followed by **Undo**.
-  Ctrl+K offers it as "Update build from account". A build with no link yet, such as one imported
+  Ctrl+K offers it as "Update build from account", and so does the refresh icon beside the build name in the
+  sidebar. The update keeps the main skill, Full DPS ticks, labels, skill parts and gem pickup order of each
+  skill the character still has, also when its supports changed. A build with no link yet, such as one imported
   by an older version, gets one from a single **Update** in a character's details. The
   `sync_character` tool does the same for the assistant and MCP clients.
 - `pob://` and `pob2://` links (the "Open in Path of Building" buttons on build sites) open the

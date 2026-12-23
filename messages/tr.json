@@ -2257,6 +2257,8 @@
   "tree_level_short": "Sv.",
   "tree_search": "Düğümlerde ara… (Enter ile git)",
   "tree_search_title": "Her sözcük eşleşmeli. \"tam ifade\", soğuk|ateş, notable, keystone veya oil: amber kullanılabilir.",
+  "sidebar_sync": "Hesaptan güncelle",
+  "sidebar_sync_sign_in": "Hesaptan güncellemek için giriş yap",
   "tree_center_class": "Sınıfı ortala",
   "tree_class_title": "Sınıf başlangıcını ortala (h)",
   "tree_center_asc": "Yükselişi ortala",

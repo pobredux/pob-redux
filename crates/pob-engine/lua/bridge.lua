@@ -10986,6 +10986,110 @@ function cmpUtil.characterData(p)
 	return character
 end
 
+-- PoB restores a skill's settings only when its gems are unchanged, so one swapped support would lose them.
+function cmpUtil.skillStates()
+	local states = {}
+	for i, group in ipairs(build.skillsTab.socketGroupList) do
+		states[i] = { group = group, main = i == build.mainSocketGroup, calcs = i == tonumber(build.calcsTab.input.skill_number) }
+	end
+	return states
+end
+
+function cmpUtil.gemKey(gem)
+	return gem.skillId or gem.gemId or gem.nameSpec or ""
+end
+
+function cmpUtil.activeKeys(group)
+	local keys = {}
+	for _, gem in ipairs(group.gemList) do
+		local effect = gem.grantedEffect or (gem.gemData and gem.gemData.grantedEffect)
+		if not (effect and effect.support) then keys[#keys + 1] = cmpUtil.gemKey(gem) end
+	end
+	return keys
+end
+
+function cmpUtil.sharedGems(a, b)
+	local counts, shared = {}, 0
+	for _, gem in ipairs(a.gemList) do counts[cmpUtil.gemKey(gem)] = (counts[cmpUtil.gemKey(gem)] or 0) + 1 end
+	for _, gem in ipairs(b.gemList) do
+		local key = cmpUtil.gemKey(gem)
+		if (counts[key] or 0) > 0 then
+			counts[key] = counts[key] - 1
+			shared = shared + 1
+		end
+	end
+	return shared
+end
+
+function cmpUtil.copySkillState(from, to)
+	for _, key in ipairs({ "enabled", "includeInFullDPS", "groupCount", "mainActiveSkill", "mainActiveSkillCalcs" }) do to[key] = from[key] end
+	if (to.label or "") == "" then to.label = from.label end
+	-- A default attack comes back tied to the weapon set its weapon is in now.
+	if to.set1 ~= false and to.set2 ~= false then to.set1, to.set2, to.set3 = from.set1, from.set2, from.set3 end
+	local used = {}
+	for _, gem in ipairs(to.gemList) do
+		for i, old in ipairs(from.gemList) do
+			if not used[i] and cmpUtil.gemKey(old) == cmpUtil.gemKey(gem) then
+				used[i] = true
+				for _, key in ipairs({ "enabled", "count", "enableGlobal1", "enableGlobal2", "reduxPickup" }) do gem[key] = old[key] end
+				for key, twin in pairs(calcsSelection.twins) do
+					if not key:find("^skillMinion") or gem[key] == nil then
+						gem[key], gem[twin] = old[key], old[twin]
+					end
+				end
+				break
+			end
+		end
+	end
+end
+
+function cmpUtil.restoreSkills(states)
+	local list = build.skillsTab.socketGroupList
+	local ids, pairsFound, taken = {}, {}, {}
+	for i, group in ipairs(list) do
+		if group.id then ids[group.id] = true end
+		local keys = table.concat(cmpUtil.activeKeys(group), "|")
+		for j, state in ipairs(states) do
+			if keys ~= "" and table.concat(cmpUtil.activeKeys(state.group), "|") == keys then
+				pairsFound[#pairsFound + 1] = { new = i, old = j, gap = #group.gemList + #state.group.gemList - 2 * cmpUtil.sharedGems(group, state.group) }
+			end
+		end
+	end
+	table.sort(pairsFound, function(a, b)
+		if a.gap ~= b.gap then return a.gap < b.gap end
+		if a.old ~= b.old then return a.old < b.old end
+		return a.new < b.new
+	end)
+	for _, pair in ipairs(pairsFound) do
+		local state, group = states[pair.old], list[pair.new]
+		if not state.index and not taken[pair.new] then
+			state.index, taken[pair.new] = pair.new, true
+			cmpUtil.copySkillState(state.group, group)
+			if state.group.id and not ids[state.group.id] then
+				group.id = state.group.id
+				ids[group.id] = true
+			end
+		end
+	end
+	local function find(field)
+		for _, state in ipairs(states) do
+			if state[field] then
+				if state.index then return state.index end
+				local active = state.group.mainActiveSkill or 1
+				local want = cmpUtil.activeKeys(state.group)
+				want = want[active] or want[1]
+				for i, group in ipairs(list) do
+					if want and isValueInArray(cmpUtil.activeKeys(group), want) then return i end
+				end
+			end
+		end
+	end
+	build.mainSocketGroup = find("main") or build.importTab:GuessMainSocketGroup() or 1
+	build.calcsTab.input.skill_number = find("calcs") or build.mainSocketGroup
+	M._path.keep()
+	build.buildFlag = true
+end
+
 function cmpUtil.importCharacterParts(character, tree, gear)
 	local importTab = build.importTab
 	-- PoE2's ImportTab reads its options from its own checkboxes; PoE1's takes them as arguments.
@@ -11000,11 +11104,18 @@ function cmpUtil.importCharacterParts(character, tree, gear)
 			options.charImportItemsClearSkills.state = gear.deleteSkills
 			options.charImportItemsIgnoreWeaponSwap.state = gear.ignoreWeaponSwap
 		end
+		local states = gear.deleteSkills and build.skillsTab.socketGroupList[1] and cmpUtil.skillStates()
 		-- PoE1's import gives a Mercenary an item set of its own.
 		local want = setUtil.wanted()
 		importTab:ImportItemsAndSkills(copyTable(character), gear.deleteEquipment, gear.deleteSkills, gear.ignoreWeaponSwap)
 		setUtil.keep(want)
-		if IS_POE2 then gemUtil.mergeGranted() end
+		if IS_POE2 then
+			gemUtil.mergeGranted()
+		elseif states then
+			build.buildFlag = true
+			frame()
+		end
+		if states then cmpUtil.restoreSkills(states) end
 	end
 end
 

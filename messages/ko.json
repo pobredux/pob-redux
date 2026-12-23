@@ -1832,6 +1832,8 @@
   "tree_level_short": "Lv",
   "tree_search": "노드 검색… (Enter로 이동)",
   "tree_search_title": "모든 단어가 일치해야 합니다. \"정확한 문구\", cold|fire, notable, keystone, oil: amber를 쓸 수 있습니다.",
+  "sidebar_sync": "계정에서 업데이트",
+  "sidebar_sync_sign_in": "로그인하여 계정에서 업데이트",
   "tree_center_class": "직업으로 이동",
   "tree_class_title": "직업 시작 위치로 이동 (h)",
   "tree_center_asc": "승천으로 이동",

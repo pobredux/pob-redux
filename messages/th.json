@@ -1814,6 +1814,8 @@
   "tree_level_short": "Lv",
   "tree_search": "ค้นหาโหนด… (กด Enter เพื่อเลื่อนไปหา)",
   "tree_search_title": "ต้องตรงทุกคำ ใช้ \"วลีตรงตัว\", cold|fire, notable, keystone หรือ oil: amber ได้",
+  "sidebar_sync": "อัปเดตจากบัญชี",
+  "sidebar_sync_sign_in": "เข้าสู่ระบบเพื่ออัปเดตจากบัญชี",
   "tree_center_class": "เลื่อนไปที่คลาส",
   "tree_class_title": "เลื่อนไปที่จุดเริ่มต้นของคลาส (h)",
   "tree_center_asc": "เลื่อนไปที่ Ascendancy",

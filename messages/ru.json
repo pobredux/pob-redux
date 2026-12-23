@@ -2241,6 +2241,8 @@
   "tree_level_short": "Ур.",
   "tree_search": "Поиск узлов… (Enter — перейти)",
   "tree_search_title": "Должны совпасть все слова. Можно: \"точная фраза\", холод|огонь, notable, keystone или oil: amber.",
+  "sidebar_sync": "Обновить из аккаунта",
+  "sidebar_sync_sign_in": "Войдите, чтобы обновить из аккаунта",
   "tree_center_class": "Центрировать на классе",
   "tree_class_title": "Центрировать на старте класса (h)",
   "tree_center_asc": "Центрировать на восхождении",
