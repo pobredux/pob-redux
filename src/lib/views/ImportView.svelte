@@ -670,7 +670,7 @@
       if (source.startsWith("dir:") && inFolder(source.slice(4), folder)) pickSource(`dir:${next}${source.slice(4 + folder.length)}`);
       if (selected && moved.has(selected)) selected = moved.get(selected)!;
       const open = build.info?.file;
-      if (open && moved.has(open)) await build.loadFile(moved.get(open)!, false);
+      if (open && moved.has(open)) await build.setFile(moved.get(open)!);
       say(m.import_folder_renamed({ name: next }));
     } catch (e) {
       build.error = String(e);
