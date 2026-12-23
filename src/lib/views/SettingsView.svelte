@@ -6,7 +6,7 @@
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { getVersion } from "@tauri-apps/api/app";
   import { appUpdate } from "$lib/state/update.svelte";
-  import { FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
+  import { AUTO_SAVE_MINUTES, FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, linkHandlers, openUrl, poolStatus, readTextFile, revealLogs, setAutostart, setLinkHandler, setTray, telemetry, trayStatus, writeTextFile, type GpuMode, type LinkHandler, type PoolStatus, type TrayStatus } from "$lib/engine.svelte";
@@ -478,6 +478,26 @@
               </SearchSelect>
             </div>
           </div>
+        </div>
+        <h2 class="label ghead">{m.settings_saving()}</h2>
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.settings_autosave()}
+              <span class="hint">{m.settings_autosave_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={ui.autoSave} onchange={(e) => ui.setAutoSave((e.target as HTMLInputElement).checked)} />
+          </label>
+          {#if ui.autoSave}
+            <label class="opt">
+              <span>{m.settings_autosave_every()}</span>
+              <select class="select" value={String(ui.autoSaveMinutes)} onchange={(e) => ui.setAutoSave(true, Number((e.target as HTMLSelectElement).value))}>
+                {#each AUTO_SAVE_MINUTES as n (n)}
+                  <option value={String(n)}>{m.settings_autosave_minutes({ count: n })}</option>
+                {/each}
+              </select>
+            </label>
+          {/if}
         </div>
         <h2 class="label ghead">{m.settings_startup()}</h2>
         <div class="rows">

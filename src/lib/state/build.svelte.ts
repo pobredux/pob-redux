@@ -310,11 +310,11 @@ class BuildStore {
     this.savedHooks.push(fn);
   }
 
-  private async saved(result: SavedBuildFile) {
+  private async saved(result: SavedBuildFile, quiet = false) {
     await this.autosave(result);
     const { path } = result;
     this.newBuildFolder = null;
-    this.say(m.build_saved({ path }));
+    if (!quiet) this.say(m.build_saved({ path }));
     for (const fn of this.savedHooks) void fn(path);
   }
 
@@ -324,6 +324,30 @@ class BuildStore {
     const r = await this.run(() => engine.saveBuildFile(), { user: false });
     if (r) await this.saved(r);
     return r;
+  }
+
+  /** The last auto-save problem shown, so a repeat stays quiet until a save works. */
+  private autoSaveProblem: string | null = null;
+
+  /** Save to the build's file on the auto-save timer. A build without a file waits for its first Save. */
+  async autoSaveFile() {
+    const info = this.info;
+    if (!info?.file || !info.unsaved || this.busy > 0) return;
+    let problem: string | null = null;
+    try {
+      const r = await engine.autoSaveBuildFile(info.generation);
+      if ("skipped" in r) {
+        if (r.skipped === "changed") problem = m.build_autosave_changed({ build: `"${info.name}"` });
+      } else {
+        await this.run(async () => {}, { user: false });
+        await this.saved(r, true);
+      }
+    } catch (e) {
+      problem = m.build_autosave_failed({ error: e instanceof EngineError ? e.message : String(e) });
+    }
+    const key = problem && `${info.file} ${problem}`;
+    if (key && key !== this.autoSaveProblem) this.error = problem;
+    this.autoSaveProblem = key;
   }
 
   async saveAs() {

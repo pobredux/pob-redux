@@ -32,7 +32,7 @@ export const GROUPS: Record<GroupId, GroupDef> = {
       "pob-redux:builds-rail",
     ],
   },
-  build: { ui: ["treeStatDiff", "treeAscCentre", "treeUnalloc", "gemValidOnly"], keys: ["pob-redux:options", "pobredux:atlas:unalloc", ...GAMES.map((g) => `pob-redux:trade-weight-sets:${g}`)] },
+  build: { ui: ["treeStatDiff", "treeAscCentre", "treeUnalloc", "gemValidOnly", "autoSave", "autoSaveMinutes"], keys: ["pob-redux:options", "pobredux:atlas:unalloc", ...GAMES.map((g) => `pob-redux:trade-weight-sets:${g}`)] },
   hotkeys: { ui: ["treeAttrKeys"], keys: ["pob-redux:overlay-hotkeys", "pob-redux:overlay-prefs:gear", "pob-redux:overlay-prefs:skills"] },
   regex: { ui: [], keys: [...GAMES.map((g) => `pob-redux:regex:${g}`), "pob-redux:regex-lang", "pob-redux:regex-price-view", "pob-redux:economy-league"] },
 };

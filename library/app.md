@@ -735,7 +735,9 @@ removes every one, and a forgotten phone must scan the code again.
 Settings fills the window: the stats sidebar and the assistant panel are hidden while it is open, and Ctrl+B does
 nothing until it closes.
 
-- **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
+- **General**: language, **Saving** ("Auto-save", off by default: saves the open build to its file every 1, 2, 5, 10, 15 or 30
+  minutes when it has changes; a build without a file needs Save once first, and a file that another program
+  changed is left alone with a message until the user saves it), **Startup** ("Start with an empty build": off reopens the last build; on
   starts empty, and the Builds page still offers the last build under Unsaved session; "Keep running in
   the tray": closing the window leaves the app in the system tray with the MCP server still on, the tray
   icon opens it again or quits it, and starting the app again brings it back from the tray; "Start when

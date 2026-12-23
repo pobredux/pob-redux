@@ -2665,6 +2665,9 @@ export const engine = {
   buildFileCode: (path: string) => call<{ code: string }>("build_file_code", { path }),
   communityFacets: () => call<CommunityFacetsInput>("community_facets"),
   saveBuildFile: (path?: string) => call<SavedBuildFile>("save_build_file", { path, snapshot: true }),
+  /** Save to the build's own file, unless another build is open, nothing changed, or the file changed on disk. */
+  autoSaveBuildFile: (generation: number) =>
+    call<SavedBuildFile | { skipped: "current" | "changed" }>("save_build_file", { auto: true, generation, snapshot: true }),
   /** Rename the open build; a saved build's file moves with it. */
   setBuildName: (name: string) => call<BuildInfo>("set_build_name", { name }),
   getBuild: () => call<BuildInfo>("get_build"),

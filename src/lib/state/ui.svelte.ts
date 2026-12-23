@@ -53,6 +53,8 @@ function parseNoteColours(raw: unknown): NoteColour[] {
     .map((c) => ({ name: c.name.slice(0, 40), hex: c.hex.toUpperCase() }));
 }
 
+export const AUTO_SAVE_MINUTES = [1, 2, 5, 10, 15, 30] as const;
+
 class UiStore {
   private sidebarPref = $state(false);
   private sidebarAutoCollapsed = $state(false);
@@ -76,6 +78,8 @@ class UiStore {
   /** Tabs left out of the tab bar when custom layout is off. */
   hiddenTabs = $state<string[]>([]);
   startEmpty = $state(false);
+  autoSave = $state(false);
+  autoSaveMinutes = $state<number>(5);
   cursor = $state("system");
   font = $state<UiFont>("figtree");
   fontCopy = $state<string | null>(null);
@@ -144,6 +148,8 @@ class UiStore {
       if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
       if (Array.isArray(saved.hiddenTabs)) this.hiddenTabs = saved.hiddenTabs.map(renamedView).filter((v: unknown): v is string => typeof v === "string");
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
+      if (typeof saved.autoSave === "boolean") this.autoSave = saved.autoSave;
+      if ((AUTO_SAVE_MINUTES as readonly number[]).includes(saved.autoSaveMinutes)) this.autoSaveMinutes = saved.autoSaveMinutes;
       if (typeof saved.cursor === "string" && CURSORS.includes(saved.cursor)) this.cursor = saved.cursor;
       if ((FONTS as readonly string[]).includes(saved.font)) this.font = saved.font;
       this.fontCopy = typeof saved.fontCopy === "string" ? saved.fontCopy : null;
@@ -251,6 +257,12 @@ class UiStore {
 
   setStartEmpty(empty: boolean) {
     this.startEmpty = empty;
+    this.save();
+  }
+
+  setAutoSave(on: boolean, minutes = this.autoSaveMinutes) {
+    this.autoSave = on;
+    this.autoSaveMinutes = minutes;
     this.save();
   }
 
@@ -459,6 +471,8 @@ class UiStore {
           snapDividers: this.snapDividers,
           hiddenTabs: this.hiddenTabs,
           startEmpty: this.startEmpty,
+          autoSave: this.autoSave,
+          autoSaveMinutes: this.autoSaveMinutes,
           cursor: this.cursor,
           font: this.font,
           fontCopy: this.fontCopy,

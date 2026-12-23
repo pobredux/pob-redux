@@ -952,6 +952,8 @@ M.load_build_xml = function(p)
 	local info = openBuild(path, p.name or "Imported build", p.xml)
 	if type(p.unsaved) ~= "boolean" then return info end
 	if p.unsaved then build.modFlag = true else build:ResetModFlags() end
+	-- The old stamp shows auto-save that the file changed after this work was last saved.
+	if path and p.unsaved and type(p.fileModified) == "number" then build.__reduxFileModified = p.fileModified end
 	frame()
 	return M.get_build()
 end
@@ -1037,6 +1039,10 @@ M.save_build_file = function(p)
 	end
 	if type(path) ~= "string" or not (path:match("^[/\\]") or path:match("^%a:[/\\]")) then
 		error("the build file path must be absolute: " .. tostring(path), 0)
+	end
+	if p and p.auto then
+		if p.generation ~= main.__reduxBuildGeneration or not build.unsaved then return { skipped = "current" } end
+		if native.file_modified_ms(path) ~= build.__reduxFileModified then return { skipped = "changed" } end
 	end
 	local xml = build:SaveDB(path)
 	if not xml then

@@ -108,6 +108,19 @@
     untrack(() => layout.follow(view));
   });
 
+  $effect(() => {
+    if (!ui.autoSave) return;
+    const every = ui.autoSaveMinutes * 60_000;
+    let due = Date.now() + every;
+    // Checked often, so a save that is due while the engine or the assistant works runs soon after.
+    const timer = setInterval(() => {
+      if (Date.now() < due || !app.ready || build.busy > 0 || chat.busy) return;
+      due = Date.now() + every;
+      void build.autoSaveFile();
+    }, 5_000);
+    return () => clearInterval(timer);
+  });
+
   onMount(() => {
     // Single-letter keys belong to the tree view.
     const onKey = (e: KeyboardEvent) => {
