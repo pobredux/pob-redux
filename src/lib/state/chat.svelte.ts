@@ -292,19 +292,66 @@ type AgentEvent =
 /** Characters of earlier conversation a new CLI session is given. */
 const MAX_CARRIED_CHARS = 12_000;
 
-/** Turn a local model failure into something worth reading. */
+/** Extract a human-readable provider error message from a JSON `responseBody`, if present. */
+function extractProviderMessage(detail: string): string | null {
+  const match = detail.match(/responseBody:\s*(\{[\s\S]*\})/);
+  if (!match) return null;
+  try {
+    const body = JSON.parse(match[1]) as { error?: { message?: string; metadata?: { raw?: string } } | string; message?: string };
+    if (typeof body.error === "string" && body.error.trim()) return body.error.trim();
+    if (body.error && typeof body.error === "object") {
+      const msg = body.error.message?.trim();
+      const raw = body.error.metadata?.raw?.trim();
+      if (msg && raw && !msg.includes(raw)) return `${msg} (${raw})`;
+      if (msg) return msg;
+    }
+    if (typeof body.message === "string" && body.message.trim()) return body.message.trim();
+  } catch {}
+  return null;
+}
+
+/** Turn a local or HTTP model failure into something worth reading. */
 function explainError(e: unknown, providerLabel: string): string {
-  const t = describeError(e).toLowerCase();
+  const detail = describeError(e);
+  const t = detail.toLowerCase();
+  const providerMsg = extractProviderMessage(detail);
+  if (t.includes("data policy") || (t.includes("privacy") && t.includes("free"))) {
+    return m.chat_err_openrouter_privacy({ provider: providerLabel });
+  }
+  if (t.includes("statuscode: 429") || t.includes("rate limit") || t.includes("too many requests")) {
+    return providerMsg ? `${providerLabel}: ${providerMsg}` : m.chat_err_rate_limit({ provider: providerLabel });
+  }
+  if (t.includes("statuscode: 402") || t.includes("insufficient credits") || t.includes("more credits")) {
+    return providerMsg ? `${providerLabel}: ${providerMsg}` : m.chat_err_credits({ provider: providerLabel });
+  }
   if (t.includes("model is unavailable") || t.includes("model_not_found") || t.includes("does not exist") || t.includes("statuscode: 404")) {
-    return m.chat_err_model({ provider: providerLabel });
+    return providerMsg ? `${providerLabel}: ${providerMsg}` : m.chat_err_model({ provider: providerLabel });
   }
   if (t.includes("fetch failed") || t.includes("connection") || t.includes("econnrefused")) {
     return m.chat_err_unreachable({ provider: providerLabel });
   }
   if (t.includes("statuscode: 401") || t.includes("statuscode: 403")) {
-    return m.chat_err_refused({ provider: providerLabel });
+    return providerMsg ? `${providerLabel}: ${providerMsg}` : m.chat_err_refused({ provider: providerLabel });
   }
-  return String(e);
+  return providerMsg ? `${providerLabel}: ${providerMsg}` : String(e);
+}
+
+/** Prefer a lightweight model on the active provider for background thread titles. */
+function pickTitleModel(models: ModelInfo[], fallback: string): string {
+  const usable = models.filter((x) => !x.unavailable);
+  const fast = ["haiku", "flash", "mini", "nano", "carbon", "lite", "small"];
+  for (const hint of fast) {
+    const hit = usable.find((x) => x.id.toLowerCase().includes(hint) || x.label.toLowerCase().includes(hint));
+    if (hit) return hit.id;
+  }
+  return fallback;
+}
+
+/** Append streamed text deltas while preserving `plainDashes` across chunk boundaries. */
+function appendCleanText(existing: string, chunk: string): string {
+  if (!chunk) return existing;
+  const keep = Math.min(2, existing.length);
+  return existing.slice(0, existing.length - keep) + plainDashes(existing.slice(existing.length - keep) + chunk);
 }
 
 class ChatStore {
@@ -884,10 +931,16 @@ class ChatStore {
   private async writeTitle(id: string) {
     const first = this.turns.find((t) => t.kind === "user")?.text;
     if (this.titling || !first) return;
+    // Antigravity spawns a dedicated worker process per session; keep quickTitle to avoid extra worker churn.
+    if (this.provider === "antigravity") {
+      await this.patchThread(id, { titled: true });
+      return;
+    }
     this.titling = id;
     try {
       const ask = `<message>\n${first.slice(0, 2000)}\n</message>`;
-      const raw = this.isAgent ? await this.askAgentOnce(ask) : await this.askModelOnce(ask);
+      const titleModel = pickTitleModel(this.models, this.model);
+      const raw = this.isAgent ? await this.askAgentOnce(ask, titleModel) : await this.askModelOnce(ask, titleModel);
       const line = (raw.split("\n").map((l) => l.trim()).find(Boolean) ?? "").replace(/^title:\s*/i, "");
       const title = line.replace(/^["'“”‘’`*#\s]+|["'“”‘’`*.!\s]+$/g, "").slice(0, 80);
       await this.patchThread(id, title && title.toLowerCase() !== "new thread" ? { title, titled: true } : { titled: true });
@@ -898,10 +951,10 @@ class ChatStore {
     }
   }
 
-  private async askAgentOnce(text: string): Promise<string> {
+  private async askAgentOnce(text: string, model: string): Promise<string> {
     const session = await invoke<string>("agent_open", {
       provider: this.provider,
-      model: this.model,
+      model,
       effort: null,
       fast: false,
       tools: [],
@@ -922,9 +975,9 @@ class ChatStore {
     return out;
   }
 
-  private async askModelOnce(text: string): Promise<string> {
+  private async askModelOnce(text: string, model: string): Promise<string> {
     const result = streamText({
-      model: this.buildModel(),
+      model: this.buildModel(model),
       maxOutputTokens: 40,
       instructions: { role: "system", content: titlePrompt() },
       messages: [{ role: "user", content: text }],
@@ -973,13 +1026,18 @@ class ChatStore {
     this.setModel(model);
   }
 
-  /** Load one provider's models for the picker; kept until the providers are checked again. */
+  /** Load one provider's models for the picker; kept until refreshed or providers are checked again. */
   async loadCatalog(provider: string, force = false) {
     const have = this.catalog[provider];
     if (have && (have.loading || (!force && !have.error))) return;
     this.catalog[provider] = { models: have?.models ?? [], loading: true, error: null };
     try {
-      this.catalog[provider] = { models: await listModels(provider), loading: false, error: null };
+      const models = await listModels(provider, force);
+      this.catalog[provider] = { models, loading: false, error: null };
+      if (provider === this.provider) {
+        this.models = models;
+        this.ensureValidModel();
+      }
     } catch (e) {
       this.catalog[provider] = { models: [], loading: false, error: String(e) };
     }
@@ -1110,22 +1168,29 @@ class ChatStore {
     this.persist();
   }
 
+  private ensureValidModel() {
+    if (!this.models.length) return;
+    const current = this.models.find((m) => m.id === this.model);
+    if (current && !current.unavailable) return;
+    const usable = this.models.filter((m) => !m.unavailable);
+    const pick = usable.find((m) => m.recommended) ?? usable[0] ?? this.models[0];
+    if (pick && pick.id !== this.model) {
+      this.model = pick.id;
+      this.persist();
+    }
+  }
+
   /** Pull the model list for the selected provider and keep the choice valid. */
-  async refreshModels() {
+  async refreshModels(force = false) {
     this.modelsError = null;
     if (!this.ready) {
       this.models = [];
       return;
     }
     try {
-      this.models = await listModels(this.provider);
+      this.models = await listModels(this.provider, force);
       this.catalog[this.provider] = { models: this.models, loading: false, error: null };
-      if (this.models.length && !this.models.some((m) => m.id === this.model)) {
-        // Prefer a current-generation model over whatever merely sorts newest —
-        // a provider's newest entry can be a niche preview.
-        this.model = (this.models.find((m) => m.recommended) ?? this.models[0]).id;
-        this.persist();
-      }
+      this.ensureValidModel();
     } catch (e) {
       this.models = [];
       this.modelsError = String(e);
@@ -1346,15 +1411,34 @@ class ChatStore {
     const abort = new AbortController();
     this.abort = abort;
     let at = -1;
-    const pushText = (chunk: string) => {
+    let buffered = "";
+    let frame: number | null = null;
+    const flushText = () => {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+      }
+      if (!buffered) return;
+      const chunk = buffered;
+      buffered = "";
       if (at < 0) {
         at = this.turns.length;
-        this.turns = [...this.turns, { kind: "assistant", text: "" }];
+        this.turns = [...this.turns, { kind: "assistant", text: plainDashes(chunk) }];
+        return;
       }
       const next = [...this.turns];
       const cur = next[at];
-      if (cur.kind === "assistant") next[at] = { kind: "assistant", text: plainDashes(cur.text + chunk) };
+      if (cur?.kind === "assistant") next[at] = { kind: "assistant", text: appendCleanText(cur.text, chunk) };
       this.turns = next;
+    };
+    const pushText = (chunk: string) => {
+      buffered += chunk;
+      if (frame === null) {
+        frame = requestAnimationFrame(() => {
+          frame = null;
+          if (run === this.agentRun) flushText();
+        });
+      }
     };
     try {
       const session = await this.openAgent();
@@ -1363,12 +1447,14 @@ class ChatStore {
         if (run !== this.agentRun) return;
         switch (e.kind) {
           case "textStart":
+            flushText();
             at = -1;
             break;
           case "text":
             pushText(e.text);
             break;
           case "tool": {
+            flushText();
             at = -1;
             const turn: ToolTurn = { kind: "tool", id: e.id, name: e.name, args: e.args, readOnly: e.readOnly, lookup: e.readOnly && e.awaiting, status: "running" };
             if (e.awaiting && this.asks(turn)) turn.status = "awaiting";
@@ -1415,7 +1501,9 @@ class ChatStore {
       if (abort.signal.aborted) return;
       this.terms = terms;
       await invoke<string>("agent_send", { session, text: content, earlier, onEvent: channel, localize: terms.enabled });
+      flushText();
     } catch (e) {
+      flushText();
       if (run !== this.agentRun) return;
       if (resumed) {
         // The provider no longer has the saved session, so the reply starts over from the transcript.
@@ -1431,6 +1519,10 @@ class ChatStore {
       this.lastErrorDetail = describeError(e);
       console.error("assistant run failed", e);
     } finally {
+      if (frame !== null) {
+        cancelAnimationFrame(frame);
+        frame = null;
+      }
       if (run === this.agentRun) this.busy = false;
       if (this.abort === abort) this.abort = null;
       void this.log();
@@ -1537,13 +1629,13 @@ class ChatStore {
    * (`http://localhost:11434/v1`), so the placeholder here must not repeat it,
    * or every request becomes `/v1/v1/chat/completions` and a 404.
    */
-  private buildModel(): LanguageModel {
+  private buildModel(modelId = this.model): LanguageModel {
     return createOpenAICompatible({
       name: this.provider,
       baseURL: "https://managed-by-host",
       apiKey: "managed-by-host",
       fetch: proxyFetch(this.provider),
-    })(this.model);
+    })(modelId);
   }
 
   /** The tool definitions loaded for this step. */
@@ -1620,19 +1712,42 @@ class ChatStore {
         });
 
         let at = -1;
-        for await (const part of result.fullStream) {
-          if (part.type === "text-delta") {
-            if (at < 0) {
-              at = this.turns.length;
-              this.turns = [...this.turns, { kind: "assistant", text: "" }];
-            }
-            const next = [...this.turns];
-            const cur = next[at];
-            if (cur.kind === "assistant") next[at] = { kind: "assistant", text: plainDashes(cur.text + part.text) };
-            this.turns = next;
-          } else if (part.type === "error") {
-            throw part.error;
+        let buffered = "";
+        let frame: number | null = null;
+        const flushText = () => {
+          if (frame !== null) {
+            cancelAnimationFrame(frame);
+            frame = null;
           }
+          if (!buffered) return;
+          const chunk = buffered;
+          buffered = "";
+          if (at < 0) {
+            at = this.turns.length;
+            this.turns = [...this.turns, { kind: "assistant", text: plainDashes(chunk) }];
+            return;
+          }
+          const next = [...this.turns];
+          const cur = next[at];
+          if (cur?.kind === "assistant") next[at] = { kind: "assistant", text: appendCleanText(cur.text, chunk) };
+          this.turns = next;
+        };
+        try {
+          for await (const part of result.fullStream) {
+            if (part.type === "text-delta") {
+              buffered += part.text;
+              if (frame === null) {
+                frame = requestAnimationFrame(() => {
+                  frame = null;
+                  flushText();
+                });
+              }
+            } else if (part.type === "error") {
+              throw part.error;
+            }
+          }
+        } finally {
+          flushText();
         }
 
         this.lastRequestAt = Date.now();

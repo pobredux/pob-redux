@@ -420,6 +420,12 @@ pub struct ModelInfo {
     pub(crate) recommended: bool,
     /// Offers a faster service tier (Claude fast mode, Codex's fast tier, Cursor's fast option).
     pub(crate) fast: bool,
+    /// Short provider note or warning shown in the picker and settings.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) note: Option<String>,
+    /// True when the provider blocks this model through this integration.
+    #[serde(default)]
+    pub(crate) unavailable: bool,
 }
 
 #[derive(Deserialize)]
@@ -434,6 +440,8 @@ struct RawModel {
     name: Option<String>,
     #[serde(default)]
     created: Option<i64>,
+    #[serde(default)]
+    supported_parameters: Vec<String>,
 }
 
 /// Endpoints that are not chat models, such as embeddings.
@@ -447,8 +455,10 @@ fn is_chat_model(id: &str) -> bool {
 fn is_recommended(id: &str) -> bool {
     let l = id.to_ascii_lowercase();
     const CURRENT: &[&str] = &[
-        "claude-sonnet-4", "claude-opus-4", "gpt-5", "gpt-4.1", "gemini-2.5", "gemini-3",
-        "llama-4", "llama3.3", "deepseek-v3", "deepseek-r1", "qwen3", "gemma4", "granite4", "mistral-large", "kimi-k2", "glm-4", "gpt-oss",
+        "claude-sonnet-5", "claude-opus-5", "claude-fable-5", "claude-haiku-5",
+        "claude-sonnet-4", "claude-opus-4", "gpt-6", "gpt-5", "gpt-4.1", "gemini-4", "gemini-3", "gemini-2.5",
+        "llama-4", "llama3.3", "deepseek-v4", "deepseek-v3", "deepseek-r1", "qwen3", "qwen4", "gemma4", "gemma-4",
+        "granite4", "mistral-large", "kimi-k2", "kimi-k3", "glm-4", "glm-5", "gpt-oss",
     ];
     CURRENT.iter().any(|c| l.contains(c))
 }
@@ -462,9 +472,52 @@ fn effort_capable(id: &str) -> bool {
         || l.contains("thinking")
         || l.contains("gpt-oss")
         || l.contains("claude-sonnet-4")
+        || l.contains("claude-sonnet-5")
         || l.contains("claude-opus-4")
+        || l.contains("claude-opus-5")
+        || l.contains("claude-fable-")
+        || l.contains("claude-haiku-5")
         || l.contains("/o3")
         || l.contains("/o4")
+}
+
+const OPENROUTER_FREE_NOTE: &str = "Free tier: rate-limited; may require allowing free providers in OpenRouter privacy settings.";
+
+fn is_openrouter_free(id: &str) -> bool {
+    id == "openrouter/free" || id.ends_with(":free")
+}
+
+fn supports_param(params: &[String], name: &str) -> bool {
+    params.iter().any(|p| p.eq_ignore_ascii_case(name))
+}
+
+fn parse_http_models(provider_id: &str, text: &str) -> Result<Vec<ModelInfo>, String> {
+    let list: ModelList = serde_json::from_str(text).map_err(|e| format!("unexpected model list: {e}"))?;
+    let mut raw: Vec<RawModel> = list
+        .data
+        .into_iter()
+        .filter(|m| is_chat_model(&m.id))
+        .filter(|m| provider_id != "openrouter" || m.supported_parameters.is_empty() || supports_param(&m.supported_parameters, "tools"))
+        .collect();
+    raw.sort_by(|a, b| b.created.unwrap_or(0).cmp(&a.created.unwrap_or(0)).then_with(|| a.id.cmp(&b.id)));
+    Ok(raw
+        .into_iter()
+        .map(|m| {
+            let reasoning = effort_capable(&m.id)
+                || supports_param(&m.supported_parameters, "reasoning")
+                || supports_param(&m.supported_parameters, "include_reasoning");
+            let note = (provider_id == "openrouter" && is_openrouter_free(&m.id)).then(|| OPENROUTER_FREE_NOTE.to_string());
+            ModelInfo {
+                efforts: if reasoning { ["none", "low", "medium", "high"].map(String::from).to_vec() } else { Vec::new() },
+                recommended: is_recommended(&m.id),
+                fast: false,
+                note,
+                unavailable: false,
+                label: m.name.filter(|s| !s.trim().is_empty()).unwrap_or_else(|| m.id.clone()),
+                id: m.id,
+            }
+        })
+        .collect())
 }
 
 /// Load a local Ollama model into memory ahead of the first message and keep
@@ -509,9 +562,9 @@ async fn ollama_keep(app: &AppHandle, provider: &str, model: &str, keep_alive: s
 }
 
 #[tauri::command]
-pub async fn ai_models(app: AppHandle, provider: String) -> Result<Vec<ModelInfo>, String> {
+pub async fn ai_models(app: AppHandle, provider: String, refresh: Option<bool>) -> Result<Vec<ModelInfo>, String> {
     if let Some(cli) = Cli::from_id(&provider) {
-        return agent::models(&app, cli).await;
+        return agent::models(&app, cli, refresh.unwrap_or(false)).await;
     }
     let p = find(&provider)?;
     let base = require_base(&app, p)?;
@@ -526,21 +579,7 @@ pub async fn ai_models(app: AppHandle, provider: String) -> Result<Vec<ModelInfo
         return Err(format!("{} returned {status}.{fix}", p.label));
     }
     let text = res.text().await.map_err(|e| e.to_string())?;
-    let list: ModelList =
-        serde_json::from_str(&text).map_err(|e| format!("unexpected model list from {}: {e}", p.label))?;
-
-    let mut raw: Vec<RawModel> = list.data.into_iter().filter(|m| is_chat_model(&m.id)).collect();
-    raw.sort_by(|a, b| b.created.unwrap_or(0).cmp(&a.created.unwrap_or(0)).then_with(|| a.id.cmp(&b.id)));
-    Ok(raw
-        .into_iter()
-        .map(|m| ModelInfo {
-            efforts: if effort_capable(&m.id) { ["none", "low", "medium", "high"].map(String::from).to_vec() } else { Vec::new() },
-            recommended: is_recommended(&m.id),
-            fast: false,
-            label: m.name.filter(|s| !s.trim().is_empty()).unwrap_or_else(|| m.id.clone()),
-            id: m.id,
-        })
-        .collect())
+    parse_http_models(p.id, &text).map_err(|e| format!("unexpected model list from {}: {e}", p.label))
 }
 
 /// One event in a streamed response. The webview reassembles these into a
@@ -725,8 +764,27 @@ mod tests {
     fn effort_matches_reasoning_models_only() {
         assert!(effort_capable("deepseek-r1:70b"));
         assert!(effort_capable("gpt-oss:20b"));
+        assert!(effort_capable("anthropic/claude-opus-5-6"));
         assert!(!effort_capable("llama3.2"));
         assert!(!effort_capable("qwen3-vl:8b-instruct"));
+    }
+
+    #[test]
+    fn openrouter_filters_non_tool_models_and_notes_free_tier() {
+        let raw = r#"{"data":[
+            {"id":"google/gemma-4-31b-it:free","name":"Gemma 4 (free)","supported_parameters":["tools","reasoning"]},
+            {"id":"vendor/no-tools:free","name":"No Tools","supported_parameters":["temperature"]},
+            {"id":"anthropic/claude-sonnet-5.6","name":"Claude Sonnet 5.6","supported_parameters":["tools","reasoning"]}
+        ]}"#;
+        let models = super::parse_http_models("openrouter", raw).expect("parsed");
+        assert_eq!(models.len(), 2);
+        let free = models.iter().find(|m| m.id == "google/gemma-4-31b-it:free").unwrap();
+        assert!(free.note.as_deref().unwrap_or("").contains("Free tier"));
+        assert!(!free.efforts.is_empty());
+        assert!(!free.unavailable);
+        let paid = models.iter().find(|m| m.id == "anthropic/claude-sonnet-5.6").unwrap();
+        assert!(paid.note.is_none());
+        assert!(paid.recommended);
     }
 
     /// The OS credential store is reachable and round-trips. Uses a throwaway

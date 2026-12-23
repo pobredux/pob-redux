@@ -1199,7 +1199,7 @@ async fn ai_log_reveal(app: tauri::AppHandle) -> Result<String, String> {
 /// sends to external clients.
 #[tauri::command]
 fn ai_instructions(state: State<'_, AppState>) -> String {
-    tools::instructions(state.game())
+    tools::assistant_instructions(state.game())
 }
 
 /// The tool registry as JSON Schema, for the in-app chat panel. Same list the

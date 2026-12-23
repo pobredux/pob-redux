@@ -70,7 +70,7 @@ fn cli_version(s: &str) -> Option<[u32; 3]> {
     Some([parts.next()??, parts.next()??, parts.next()??])
 }
 
-/// The models the installed Claude Code can run; all of them when its version is unknown.
+/// The models the installed Claude Code can run; fallback when `live_models` is unavailable.
 pub(crate) fn models(installed: Option<&str>) -> Vec<ModelInfo> {
     let installed = installed.and_then(cli_version);
     MODELS
@@ -82,8 +82,124 @@ pub(crate) fn models(installed: Option<&str>) -> Vec<ModelInfo> {
             efforts: m.efforts.iter().map(|e| e.to_string()).collect(),
             recommended: m.id == DEFAULT_MODEL,
             fast: m.fast,
+            note: None,
+            unavailable: false,
         })
         .collect()
+}
+
+fn label_from_init(id: &str, display: Option<&str>, description: Option<&str>) -> String {
+    if let Some(desc) = description.map(str::trim).filter(|s| !s.is_empty()) {
+        let head = desc.split(" · ").next().unwrap_or("").trim();
+        if !head.is_empty() && !head.to_ascii_lowercase().starts_with("use the default") && head.len() <= 40 {
+            return if head.to_ascii_lowercase().starts_with("claude ") { head.to_string() } else { format!("Claude {head}") };
+        }
+    }
+    if let Some(name) = display.map(str::trim).filter(|s| !s.is_empty() && !s.to_ascii_lowercase().starts_with("default")) {
+        return if name.to_ascii_lowercase().starts_with("claude ") { name.to_string() } else { format!("Claude {name}") };
+    }
+    id.to_string()
+}
+
+pub(crate) fn parse_init_models(v: &Value) -> Vec<ModelInfo> {
+    let Some(list) = v["response"]["response"]["models"].as_array().or_else(|| v["models"].as_array()) else {
+        return Vec::new();
+    };
+    let default_id = list
+        .iter()
+        .find(|m| m["value"].as_str() == Some("default"))
+        .and_then(|m| m["resolvedModel"].as_str())
+        .map(str::to_string);
+    let mut out: Vec<ModelInfo> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
+    for m in list {
+        let value = m["value"].as_str().unwrap_or("");
+        if value == "default" {
+            continue;
+        }
+        let id = m["resolvedModel"].as_str().filter(|s| !s.is_empty()).unwrap_or(value).to_string();
+        if id.is_empty() || !seen.insert(id.clone()) {
+            continue;
+        }
+        let supports_effort = m["supportsEffort"].as_bool().unwrap_or(true);
+        let efforts: Vec<String> = if supports_effort {
+            m["supportedEffortLevels"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|e| e.as_str().map(str::to_string))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let label = label_from_init(&id, m["displayName"].as_str(), m["description"].as_str());
+        let recommended = default_id.as_deref().map_or(out.is_empty(), |d| d == id);
+        let fast = m["supportsFastMode"].as_bool().unwrap_or(false);
+        out.push(ModelInfo { id, label, efforts, recommended, fast, note: None, unavailable: false });
+    }
+    if out.is_empty() {
+        if let Some(m) = list.iter().find(|m| m["value"].as_str() == Some("default")) {
+            let id = m["resolvedModel"].as_str().filter(|s| !s.is_empty()).unwrap_or("default").to_string();
+            let efforts: Vec<String> = m["supportedEffortLevels"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|e| e.as_str().map(str::to_string))
+                .collect();
+            out.push(ModelInfo {
+                label: label_from_init(&id, m["displayName"].as_str(), m["description"].as_str()),
+                recommended: true,
+                fast: m["supportsFastMode"].as_bool().unwrap_or(false),
+                efforts,
+                id,
+                note: None,
+                unavailable: false,
+            });
+        }
+    }
+    out
+}
+
+/// Ask Claude Code for its live model list via the stream-json `initialize` control request.
+pub(crate) async fn live_models(launch: &Launch) -> Result<Vec<ModelInfo>, String> {
+    let mut cmd = launch.command();
+    for var in INHERITED {
+        cmd.env_remove(var);
+    }
+    cmd.current_dir(std::env::temp_dir())
+        .stdin(Stdio::piped())
+        .args(["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"])
+        .args(["--tools", "", "--disable-slash-commands"])
+        .arg("--setting-sources=")
+        .env("ENABLE_CLAUDEAI_MCP_SERVERS", "false")
+        .env("CLAUDE_CODE_AUTO_CONNECT_IDE", "0");
+    let mut child = cmd.spawn().map_err(|e| format!("could not start Claude Code ({}): {e}", launch.display()))?;
+    let _tree = super::which::Tree::attach(&child);
+    let mut stdin = child.stdin.take().ok_or("no stdin")?;
+    let stdout = child.stdout.take().ok_or("no stdout")?;
+    let req = json!({ "type": "control_request", "request_id": "1", "request": { "subtype": "initialize" } });
+    stdin.write_all(format!("{req}\n").as_bytes()).await.map_err(|e| e.to_string())?;
+    stdin.flush().await.map_err(|e| e.to_string())?;
+    let read = async {
+        let mut lines = BufReader::new(stdout).lines();
+        while let Ok(Some(line)) = lines.next_line().await {
+            let Ok(v) = serde_json::from_str::<Value>(&line) else { continue };
+            if v["type"] == "control_response" && v["response"]["request_id"] == "1" {
+                return Ok(parse_init_models(&v));
+            }
+        }
+        Err("Claude Code closed before answering initialize".to_string())
+    };
+    let models = tokio::time::timeout(Duration::from_secs(15), read)
+        .await
+        .map_err(|_| "Claude Code did not answer initialize in time".to_string())??;
+    drop(stdin);
+    let _ = child.kill().await;
+    if models.is_empty() {
+        Err("Claude Code returned no models".into())
+    } else {
+        Ok(models)
+    }
 }
 
 pub(crate) async fn auth(launch: &Launch, status: &mut AgentStatus) {
@@ -170,7 +286,7 @@ impl Proc {
         if let Some(effort) = &cfg.effort {
             cmd.args(["--effort", effort]);
         }
-        if cfg.fast && (cfg.model == "opus" || MODELS.iter().any(|m| m.id == cfg.model && m.fast)) {
+        if cfg.fast {
             cmd.arg("--settings").arg(json!({ "fastMode": true }).to_string());
         }
         if let Some(id) = s.resume.lock().unwrap().clone() {
@@ -424,5 +540,32 @@ mod tests {
         assert!(!old.contains(&"claude-opus-5-5".to_string()) && !old.contains(&"claude-opus-5".to_string()));
         assert_eq!(ids(Some("2.1.283 (Claude Code)")).len(), 11);
         assert_eq!(ids(None).len(), 11);
+    }
+
+    #[test]
+    fn init_control_response_parses_live_models() {
+        use serde_json::json;
+        let resp = json!({
+            "type": "control_response",
+            "response": {
+                "subtype": "success",
+                "request_id": "1",
+                "response": {
+                    "models": [
+                        { "value": "default", "resolvedModel": "claude-opus-5-6", "displayName": "Default (recommended)", "description": "Use the default model (currently Opus 5.6) · $4/$20", "supportsEffort": true, "supportedEffortLevels": ["low", "medium", "high", "xhigh", "max"] },
+                        { "value": "opus", "resolvedModel": "claude-opus-5-6", "displayName": "Opus", "description": "Opus 5.6 · For complex work", "supportsEffort": true, "supportedEffortLevels": ["low", "medium", "high", "xhigh", "max"], "supportsFastMode": false },
+                        { "value": "fable", "resolvedModel": "claude-fable-5-2", "displayName": "Fable", "description": "Fable 5.2 · For your toughest challenges", "supportsEffort": true, "supportedEffortLevels": ["low", "medium", "high", "xhigh", "max"], "supportsFastMode": true },
+                        { "value": "haiku", "resolvedModel": "claude-haiku-5-5", "displayName": "Haiku", "description": "Haiku 5.5 · Fastest", "supportsEffort": true, "supportedEffortLevels": ["low", "medium", "high"] }
+                    ]
+                }
+            }
+        });
+        let got = super::parse_init_models(&resp);
+        assert_eq!(got.iter().map(|m| m.id.as_str()).collect::<Vec<_>>(), ["claude-opus-5-6", "claude-fable-5-2", "claude-haiku-5-5"]);
+        assert_eq!(got[0].label, "Claude Opus 5.6");
+        assert!(got[0].recommended && !got[0].fast);
+        assert_eq!(got[1].label, "Claude Fable 5.2");
+        assert!(got[1].fast && !got[1].recommended);
+        assert_eq!(got[2].efforts, ["low", "medium", "high"]);
     }
 }

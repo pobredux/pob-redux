@@ -99,23 +99,26 @@ fn harness_of(exe: &Path) -> PathBuf {
 }
 
 /// Starting the legacy server unpacks about 1 GB, so its status comes from the files, not a probe.
-pub(crate) async fn status(app: &AppHandle, launch: Option<Launch>) -> AgentStatus {
+pub(crate) async fn status(app: &AppHandle, launch: Option<Launch>) -> (AgentStatus, Option<Vec<crate::ai::ModelInfo>>) {
     let Some(launch) = launch else {
-        return AgentStatus::default();
+        return (AgentStatus::default(), None);
     };
     if !is_legacy(&launch) {
         return super::detect(Some(launch), Cli::Antigravity).await;
     }
     super::remove_launch(&launch);
     let signed_in = profile(app).is_ok_and(|p| p.join(MARKER).is_file());
-    AgentStatus {
-        installed: true,
-        path: Some(launch.program.display().to_string()),
-        version: Some(LEGACY_VERSION.trim_start_matches("agy_acp_server_").to_string()),
-        signed_in: Some(signed_in),
-        account: signed_in.then(|| "Google account".to_string()),
-        ..Default::default()
-    }
+    (
+        AgentStatus {
+            installed: true,
+            path: Some(launch.program.display().to_string()),
+            version: Some(LEGACY_VERSION.trim_start_matches("agy_acp_server_").to_string()),
+            signed_in: Some(signed_in),
+            account: signed_in.then(|| "Google account".to_string()),
+            ..Default::default()
+        },
+        None,
+    )
 }
 
 pub(crate) fn mark_signed_out(app: &AppHandle) {

@@ -97,7 +97,7 @@ pub(crate) static KIMI: Spec = Spec {
 /// Google's CLI only offers HTTP MCP servers with a worker process per session.
 pub(crate) static ANTIGRAVITY: Spec = Spec {
     name: "Antigravity",
-    args: &["acp", "--process-per-session"],
+    args: &["acp", "--process-per-session", "--include-default-customizations=false", "--disable-telemetry"],
     auth: None,
     key: None,
     env: &[],
@@ -128,11 +128,11 @@ fn strip_ansi(s: &str) -> String {
     re.replace_all(s, "").into_owned()
 }
 
-pub(crate) async fn auth(spec: &Spec, launch: &Launch, status: &mut AgentStatus) {
+pub(crate) async fn auth(spec: &Spec, launch: &Launch, status: &mut AgentStatus) -> Option<Vec<ModelInfo>> {
     let run = |args: &'static [&'static str]| launch.output(args, Duration::from_secs(15));
     match spec.check {
         Check::CursorAbout => {
-            let Ok((out, err, _)) = run(&["about", "--format", "json"]).await else { return };
+            let Ok((out, err, _)) = run(&["about", "--format", "json"]).await else { return None };
             let text = format!("{out}\n{err}");
             if let Ok(v) = serde_json::from_str::<Value>(out.trim()) {
                 status.signed_in = Some(v["userEmail"].as_str().is_some_and(|e| !e.is_empty()));
@@ -140,48 +140,67 @@ pub(crate) async fn auth(spec: &Spec, launch: &Launch, status: &mut AgentStatus)
             } else if text.to_ascii_lowercase().contains("not logged in") || text.to_ascii_lowercase().contains("login required") {
                 status.signed_in = Some(false);
             }
+            None
         }
         Check::GrokModels => {
-            let Ok((out, err, ok)) = run(&["models"]).await else { return };
+            let Ok((out, err, ok)) = run(&["models"]).await else { return None };
             let text = strip_ansi(&format!("{out}\n{err}")).to_ascii_lowercase();
             status.signed_in = Some(ok && !text.contains("not logged in") && !text.contains("not authenticated"));
             status.account = Some(if std::env::var_os("XAI_API_KEY").is_some() { "xAI API key" } else { "Grok account" }.into());
+            None
         }
         Check::OpenCodeAuth => {
             // 2.x dropped the counted text and 1.x rejects --format; --standalone reads our env.
             let (total, names) = if status.version.as_deref().and_then(major).is_some_and(|m| m >= 2) {
-                let Ok((out, _, true)) = launch.output(&["auth", "list", "--format", "json", "--standalone"], Duration::from_secs(30)).await else { return };
-                let Some(found) = opencode2_accounts(&out) else { return };
+                let Ok((out, _, true)) = launch.output(&["auth", "list", "--format", "json", "--standalone"], Duration::from_secs(30)).await else { return None };
+                let Some(found) = opencode2_accounts(&out) else { return None };
                 found
             } else {
-                let Ok((out, err, _)) = run(&["auth", "list"]).await else { return };
+                let Ok((out, err, _)) = run(&["auth", "list"]).await else { return None };
                 opencode_accounts(&strip_ansi(&format!("{out}\n{err}")))
             };
             status.signed_in = Some(total > 0);
             status.account = (!names.is_empty()).then(|| names.join(", "));
+            None
         }
         Check::Session => {
             let temp = std::env::temp_dir();
             let probe = open(spec, launch, &temp, json!([]), Vec::new(), false);
-            let Ok(opened) = tokio::time::timeout(Duration::from_secs(60), probe).await else { return };
+            let opened = match tokio::time::timeout(Duration::from_secs(60), probe).await {
+                Ok(r) => r,
+                Err(_) => {
+                    status.error = Some(format!("{} did not respond within 60s.", spec.name));
+                    return None;
+                }
+            };
             match opened {
                 Ok((conn, session)) => {
+                    let cached = models_from_session(spec, &session);
                     if let Some(id) = session["sessionId"].as_str() {
                         let _ = conn.rpc.request_for("session/close", json!({ "sessionId": id }), Some(Duration::from_secs(2))).await;
                     }
                     status.signed_in = Some(true);
+                    (!cached.is_empty()).then_some(cached)
                 }
-                Err(e) if e == signed_out(spec) => status.signed_in = Some(false),
-                Err(_) => {}
+                Err(e) if e == signed_out(spec) => {
+                    status.signed_in = Some(false);
+                    None
+                }
+                Err(e) => {
+                    status.error = Some(e);
+                    None
+                }
             }
         }
-        Check::Unknown => {}
+        Check::Unknown => None,
     }
 }
 
 fn auth_error(e: &str) -> bool {
     let e = e.to_ascii_lowercase();
-    ["authentication required", "authorization is required", "api key is missing"].iter().any(|s| e.contains(s))
+    ["authentication required", "authorization is required", "api key is missing", "not logged in", "login required", "unauthenticated"]
+        .iter()
+        .any(|s| e.contains(s))
 }
 
 /// Stored credentials plus provider keys found in the environment, and their provider names.
@@ -330,17 +349,42 @@ fn efforts_of(list: &Value) -> Vec<String> {
     list.as_array().into_iter().flatten().filter_map(|e| e["value"].as_str().or(e["id"].as_str()).or(e.as_str()).map(str::to_string)).collect()
 }
 
+fn narrow_efforts(base: &str, effort_levels: &[String], available: &[&str]) -> Vec<String> {
+    if available.is_empty() || effort_levels.is_empty() {
+        return effort_levels.to_vec();
+    }
+    let matched: Vec<String> = effort_levels
+        .iter()
+        .filter(|e| available.iter().any(|id| *id == format!("{base}-{e}")))
+        .cloned()
+        .collect();
+    if !matched.is_empty() {
+        return matched;
+    }
+    if available.contains(&base) {
+        return Vec::new();
+    }
+    effort_levels.to_vec()
+}
+
 /// The agent's models: a `model` config option, or the older `models` list
 /// (whose entries may carry their own reasoning levels, as Grok's do).
 fn model_choices(session: &Value) -> (Vec<Choice>, Option<String>) {
     let (effort_levels, _) = effort_option(session);
+    let available: Vec<&str> = session["models"]["availableModels"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|m| m["modelId"].as_str())
+        .collect();
     if let Some(opt) = session["configOptions"].as_array().and_then(|o| o.iter().find(|c| c["category"] == "model" && c["type"] == "select")) {
         let mut out: Vec<Choice> = Vec::new();
         for o in opt["options"].as_array().into_iter().flatten() {
             for item in o["options"].as_array().cloned().unwrap_or_else(|| vec![o.clone()]) {
                 // Copilot lists a model in more than one group.
                 if let Some(v) = item["value"].as_str().filter(|v| out.iter().all(|c| c.id != *v)) {
-                    out.push(Choice { id: v.into(), label: item["name"].as_str().unwrap_or(v).into(), efforts: effort_levels.clone() });
+                    let efforts = narrow_efforts(v, &effort_levels, &available);
+                    out.push(Choice { id: v.into(), label: item["name"].as_str().unwrap_or(v).into(), efforts });
                 }
             }
         }
@@ -390,13 +434,53 @@ fn effort_option(session: &Value) -> (Vec<String>, Option<String>) {
     (efforts_of(&opt["options"]), opt["id"].as_str().map(str::to_string))
 }
 
+fn is_opencode_free(spec: &Spec, id: &str) -> bool {
+    spec.name == "OpenCode" && id.starts_with("opencode/") && (id.ends_with("-free") || id == "opencode/big-pickle")
+}
+
+fn models_from_choices(spec: &Spec, session: &Value, choices: Vec<Choice>) -> Vec<ModelInfo> {
+    let current = current_model(session).filter(|m| !is_opencode_free(spec, m));
+    let fallback_rec = if current.is_none() {
+        choices.iter().find(|c| !is_opencode_free(spec, &c.id)).map(|c| c.id.clone())
+    } else {
+        None
+    };
+    let fast = fast_option(session).is_some();
+    choices
+        .into_iter()
+        .map(|c| {
+            let unavailable = is_opencode_free(spec, &c.id);
+            let recommended = !unavailable
+                && match (&current, &fallback_rec) {
+                    (Some(m), _) => *m == c.id,
+                    (None, Some(f)) => *f == c.id,
+                    (None, None) => false,
+                };
+            ModelInfo {
+                recommended,
+                fast: fast && !unavailable,
+                note: unavailable.then(|| OPENCODE_FREE.to_string()),
+                unavailable,
+                id: c.id,
+                label: c.label,
+                efforts: c.efforts,
+            }
+        })
+        .collect()
+}
+
+fn models_from_session(spec: &Spec, session: &Value) -> Vec<ModelInfo> {
+    let (choices, _) = model_choices(session);
+    models_from_choices(spec, session, choices)
+}
+
 pub(crate) async fn models(spec: &Spec, launch: &Launch) -> Result<Vec<ModelInfo>, String> {
     let (conn, session) = open(spec, launch, &std::env::temp_dir(), json!([]), Vec::new(), false).await?;
-    let (mut models, _) = model_choices(&session);
-    if models.is_empty() {
+    let (mut choices, _) = model_choices(&session);
+    if choices.is_empty() {
         if let Some(method) = spec.list_models {
             if let Ok(v) = conn.rpc.request(method, json!({})).await {
-                models = v["models"]
+                choices = v["models"]
                     .as_array()
                     .into_iter()
                     .flatten()
@@ -411,12 +495,7 @@ pub(crate) async fn models(spec: &Spec, launch: &Launch) -> Result<Vec<ModelInfo
     if let Some(id) = session["sessionId"].as_str() {
         let _ = conn.rpc.request_for("session/close", json!({ "sessionId": id }), Some(Duration::from_secs(2))).await;
     }
-    let current = current_model(&session);
-    let fast = fast_option(&session).is_some();
-    Ok(models
-        .into_iter()
-        .map(|c| ModelInfo { recommended: current.as_deref().is_none_or(|m| m == c.id), id: c.id, label: c.label, efforts: c.efforts, fast })
-        .collect())
+    Ok(models_from_choices(spec, &session, choices))
 }
 
 pub(crate) struct Proc {
@@ -448,31 +527,36 @@ impl Proc {
         let cfg = s.config();
         let (models, model_opt) = model_choices(&self.choices);
         let Some(choice) = models.iter().find(|m| m.id == cfg.model) else { return };
-        let effort = cfg.effort.filter(|e| choice.efforts.contains(e));
+        let initial_effort = cfg.effort.clone().filter(|e| choice.efforts.contains(e));
         let model_changed = self.model.as_deref() != Some(cfg.model.as_str());
-        let (_, effort_opt) = effort_option(&self.choices);
+        let (_, effort_opt_before) = effort_option(&self.choices);
         match &model_opt {
             Some(opt) if model_changed => {
                 if self.set_option(opt, json!(cfg.model), false).await {
                     self.model = Some(cfg.model.clone());
+                    // Switching models can change the agent's active thought_level; re-apply below.
+                    self.effort = None;
                 }
             }
-            None if model_changed || (effort_opt.is_none() && effort.is_some() && effort != self.effort) => {
+            None if model_changed || (effort_opt_before.is_none() && initial_effort.is_some() && initial_effort != self.effort) => {
                 let mut params = json!({ "sessionId": self.session, "modelId": cfg.model });
-                if effort_opt.is_none() {
-                    if let Some(e) = &effort {
+                if effort_opt_before.is_none() {
+                    if let Some(e) = &initial_effort {
                         params["_meta"] = json!({ "reasoningEffort": e });
                     }
                 }
                 if self.conn.rpc.request("session/set_model", params).await.is_ok() {
                     self.model = Some(cfg.model.clone());
-                    if effort_opt.is_none() {
-                        self.effort = effort.clone();
+                    if effort_opt_before.is_none() {
+                        self.effort = initial_effort.clone();
                     }
                 }
             }
             _ => {}
         }
+        // Re-read after switching model because `set_option` refreshes `configOptions`.
+        let (effort_levels, effort_opt) = effort_option(&self.choices);
+        let effort = cfg.effort.filter(|e| effort_levels.contains(e) && choice.efforts.contains(e));
         if let (Some(e), Some(opt)) = (effort, effort_opt) {
             if self.effort.as_ref() != Some(&e) && self.set_option(&opt, json!(e), false).await {
                 self.effort = Some(e);
@@ -554,7 +638,7 @@ impl Proc {
                         }
                         Err(e) => return Err(self.conn.explain(e)),
                     };
-                    let u = &out["usage"];
+                    let u = if out["usage"].is_object() { &out["usage"] } else { &out["_meta"]["antigravity"]["turnUsage"] };
                     if u.is_object() {
                         let n = |k: &str| u[k].as_u64().unwrap_or(0);
                         s.gate.emit(AgentEvent::Usage { input: n("inputTokens"), output: n("outputTokens"), cache_read: n("cachedReadTokens"), cache_write: n("cachedWriteTokens") });
@@ -701,5 +785,51 @@ mod tests {
         assert_eq!(super::major("2.0.22"), Some(2));
         assert_eq!(super::major("v1.18.34"), Some(1));
         assert_eq!(super::major("opencode 10.1"), Some(10));
+    }
+
+    #[test]
+    fn antigravity_efforts_narrow_per_model_from_available_models() {
+        let session = json!({
+            "models": {
+                "availableModels": [
+                    { "modelId": "gemini-4-neon-low" },
+                    { "modelId": "gemini-4-neon-xhigh" },
+                    { "modelId": "claude-opus-5-5-low" },
+                    { "modelId": "claude-opus-5-5-high" },
+                    { "modelId": "gemini-pro-orchestrator-neon" }
+                ]
+            },
+            "configOptions": [
+                { "id": "model", "category": "model", "type": "select", "currentValue": "gemini-4-neon", "options": [
+                    { "value": "gemini-4-neon", "name": "Gemini Neon" },
+                    { "value": "claude-opus-5-5", "name": "Claude Opus 5.5" },
+                    { "value": "gemini-pro-orchestrator-neon", "name": "Orchestrator (Neon)" }
+                ] },
+                { "id": "thought_level", "category": "thought_level", "type": "select", "options": [
+                    { "value": "low" }, { "value": "medium" }, { "value": "high" }, { "value": "xhigh" }
+                ] }
+            ]
+        });
+        let (choices, _) = super::model_choices(&session);
+        assert_eq!(choices[0].efforts, ["low", "xhigh"]);
+        assert_eq!(choices[1].efforts, ["low", "high"]);
+        assert!(choices[2].efforts.is_empty());
+    }
+
+    #[test]
+    fn opencode_free_models_are_marked_unavailable_and_skipped_as_default() {
+        let session = json!({
+            "configOptions": [
+                { "id": "model", "category": "model", "type": "select", "currentValue": "opencode/deepseek-v4.1-flash-free", "options": [
+                    { "value": "opencode/deepseek-v4.1-flash-free", "name": "OpenCode / DeepSeek Free" },
+                    { "value": "opencode/big-pickle", "name": "OpenCode / Big Pickle" },
+                    { "value": "github-copilot/claude-sonnet-5.6", "name": "GitHub Copilot / Claude Sonnet 5.6" }
+                ] }
+            ]
+        });
+        let models = super::models_from_session(&super::OPENCODE, &session);
+        assert!(models[0].unavailable && !models[0].recommended && models[0].note.is_some());
+        assert!(models[1].unavailable && !models[1].recommended);
+        assert!(!models[2].unavailable && models[2].recommended && models[2].note.is_none());
     }
 }

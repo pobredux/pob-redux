@@ -46,11 +46,15 @@ export interface ModelInfo {
   recommended: boolean;
   /** Offers a faster service tier. */
   fast: boolean;
+  /** Short provider warning or caveat shown in the picker and settings. */
+  note?: string | null;
+  /** True when the provider blocks this model over this integration. */
+  unavailable?: boolean;
 }
 
 export const listProviders = (refresh = false, only?: string, skip: string[] = []) =>
   invoke<ProviderStatus[]>("ai_providers", { refresh, only, skip });
-export const listModels = (provider: string) => invoke<ModelInfo[]>("ai_models", { provider });
+export const listModels = (provider: string, refresh = false) => invoke<ModelInfo[]>("ai_models", { provider, refresh });
 export const setKey = (provider: string, key: string) => invoke<void>("ai_key_set", { provider, key });
 export const clearKey = (provider: string) => invoke<void>("ai_key_clear", { provider });
 export const setBase = (provider: string, baseUrl: string) =>

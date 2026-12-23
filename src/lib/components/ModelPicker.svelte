@@ -20,6 +20,7 @@
     return q ? list.filter((x) => x.label.toLowerCase().includes(q) || x.id.toLowerCase().includes(q)) : list;
   });
   const current = $derived(chat.models.find((x) => x.id === chat.model));
+  const activeNote = $derived(shown[active]?.note ?? null);
 
   function show(id: string) {
     tab = id;
@@ -29,7 +30,14 @@
     if (p?.ready) void chat.loadCatalog(id);
   }
 
+  function refresh() {
+    if (!provider?.ready || entry?.loading) return;
+    void chat.loadCatalog(tab, true);
+  }
+
   async function pick(id: string) {
+    const model = shown.find((x) => x.id === id);
+    if (model?.unavailable) return;
     open = false;
     await chat.choose(tab, id);
   }
@@ -40,7 +48,7 @@
       const n = shown.length;
       if (n) active = (active + (e.key === "ArrowDown" ? 1 : n - 1)) % n;
       document.getElementById(`model-opt-${active}`)?.scrollIntoView({ block: "nearest" });
-    } else if (e.key === "Enter" && shown[active]) {
+    } else if (e.key === "Enter" && shown[active] && !shown[active].unavailable) {
       e.preventDefault();
       void pick(shown[active].id);
     }
@@ -78,6 +86,18 @@
       <div class="search">
         <Icon name="magnifying-glass" size={12} />
         <input bind:this={searchEl} {@attach (el) => el.focus()} bind:value={query} placeholder={m.chat_search_models({ name: provider?.label ?? "" })} onkeydown={onKey} oninput={() => (active = 0)} />
+        {#if provider?.ready}
+          <button
+            type="button"
+            class="refresh"
+            disabled={!!entry?.loading}
+            title={m.chat_refresh_models()}
+            aria-label={m.chat_refresh_models()}
+            onclick={refresh}
+          >
+            <span class={["spin", { on: !!entry?.loading }]}><Icon name="arrows-clockwise" size={12} /></span>
+          </button>
+        {/if}
       </div>
       <div class="list scroll-hint" {@attach scrollHint} role="listbox" aria-label={provider?.label}>
         {#if provider && !provider.ready}
@@ -98,18 +118,28 @@
               id="model-opt-{i}"
               role="option"
               aria-selected={selected}
-              class={["opt", { hot: i === active }]}
+              aria-disabled={x.unavailable ? "true" : undefined}
+              class={["opt", { hot: i === active, unavail: !!x.unavailable }]}
+              title={x.note ?? undefined}
               onpointermove={() => (active = i)}
               onclick={() => pick(x.id)}
             >
               <span class="olabel">{x.label}</span>
               {#if x.label.toLowerCase() !== x.id.toLowerCase()}<span class="oid">{x.id}</span>{/if}
+              {#if x.unavailable}
+                <span class="pill warn">{m.chat_model_unavailable()}</span>
+              {:else if x.note}
+                <span class="pill">{m.chat_model_free()}</span>
+              {/if}
               {#if x.fast}<span class="flag" title={m.chat_fast_available()}><Icon name="lightning" size={11} /></span>{/if}
               {#if selected}<span class="check"><Icon name="check" size={12} /></span>{/if}
             </button>
           {/each}
         {/if}
       </div>
+      {#if activeNote}
+        <div class={["foot", { warn: !!shown[active]?.unavailable }]}>{activeNote}</div>
+      {/if}
     </div>
   </div>
 </ComposerMenu>
@@ -194,6 +224,38 @@
     font: inherit;
     font-size: var(--fs-sm);
   }
+  .refresh {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--r-1);
+    color: var(--fg-3);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .refresh:hover:not(:disabled) {
+    color: var(--fg-0);
+    background: var(--bg-hover);
+  }
+  .refresh:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .spin {
+    display: inline-grid;
+    place-items: center;
+  }
+  .spin.on {
+    animation: turn 900ms linear infinite;
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
   .list {
     flex: 1;
     overflow-y: auto;
@@ -217,6 +279,35 @@
   .opt.hot {
     background: var(--bg-hover);
     color: var(--fg-0);
+  }
+  .opt.unavail {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .pill {
+    flex: none;
+    align-self: center;
+    padding: 1px 5px;
+    border-radius: var(--r-1);
+    border: 1px solid var(--line-1);
+    font-size: var(--fs-2xs);
+    color: var(--fg-2);
+    white-space: nowrap;
+  }
+  .pill.warn {
+    border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+    color: var(--warn);
+  }
+  .foot {
+    padding: 6px 10px;
+    border-top: 1px solid var(--line-1);
+    background: var(--bg-1);
+    font-size: var(--fs-2xs);
+    line-height: 1.4;
+    color: var(--fg-2);
+  }
+  .foot.warn {
+    color: var(--warn);
   }
   .olabel {
     white-space: nowrap;

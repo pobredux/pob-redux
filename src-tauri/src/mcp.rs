@@ -381,9 +381,14 @@ fn to_response(out: Result<(Value, bool), ToolError>) -> Result<CallToolResult, 
 
 impl ServerHandler for PobMcp {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tasks().build())
-            .with_server_info(Implementation::new("pob-redux", env!("CARGO_PKG_VERSION")))
-            .with_instructions(instructions(self.ctx.game()))
+        let config = ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_tasks().build())
+            .with_server_info(Implementation::new("pob-redux", env!("CARGO_PKG_VERSION")));
+        // The in-app assistant already supplies the system prompt; avoid duplicating it in MCP ServerInfo.
+        if self.gate.is_some() {
+            config
+        } else {
+            config.with_instructions(instructions(self.ctx.game()))
+        }
     }
 
     fn supported_protocol_versions(&self) -> Cow<'static, [ProtocolVersion]> {

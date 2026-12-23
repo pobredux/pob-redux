@@ -115,6 +115,8 @@ pub(crate) async fn models(launch: &Launch) -> Result<Vec<ModelInfo>, String> {
                     .collect(),
                 recommended: true,
                 id,
+                note: None,
+                unavailable: false,
             })
         })
         .collect())

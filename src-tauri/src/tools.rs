@@ -122,6 +122,30 @@ pub(crate) fn instructions(game: Game) -> String {
     std::iter::once(base).chain(crate::plugins::instructions(game)).collect::<Vec<_>>().join(" ")
 }
 
+const ASSISTANT_BASE_POE2: &str = "You drive the build open in PoB Redux (Path of Building for Path of Exile 2). \
+Every number comes from Path of Building's calculation engine, and changes appear in the app immediately. \
+Use path_plan (objective: defence, damage, speed, attributes, or a stat substring; max_extra budget) and alloc_path to route to notables; \
+call set_attribute_choice (1 Str, 2 Dex, 3 Int) before pathing when the user wants a specific travel attribute. \
+For shopping with weighted_trade_link, ask for league and per-slot price cap with currency if unclear, and return one search per item. \
+Manage alternate trees, gear sets, skill sets and whole loadouts with the _spec, _item_set, _skill_set and _loadout tools.";
+
+const ASSISTANT_BASE_POE1: &str = "You drive the build open in PoB Redux (Path of Building for Path of Exile 1). \
+Every number comes from Path of Building's calculation engine, and changes appear in the app immediately. \
+Use path_plan (objective: defence, damage, speed, attributes, or a stat substring; max_extra budget) and alloc_path to route to notables; \
+a mastery needs an effect from node_info passed to alloc_node as `effect`. \
+For cluster jewels, call suggest_cluster_jewels and apply_cluster_jewel. \
+For shopping with weighted_trade_link, ask for league and per-slot price cap with currency if unclear, and return one search per item. \
+Manage alternate trees, gear sets, skill sets and whole loadouts with the _spec, _item_set, _skill_set and _loadout tools.";
+
+/// Compact tool pointers for the in-app assistant (which appends `prompt.ts` and does not need `INSTRUCTIONS` repeated).
+pub(crate) fn assistant_instructions(game: Game) -> String {
+    let base = match game {
+        Game::Poe1 => ASSISTANT_BASE_POE1,
+        Game::Poe2 => ASSISTANT_BASE_POE2,
+    };
+    std::iter::once(base).chain(crate::plugins::instructions(game)).collect::<Vec<_>>().join(" ")
+}
+
 const HEADLINE: &[&str] = &[
     "Life",
     "EnergyShield",

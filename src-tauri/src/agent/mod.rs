@@ -432,9 +432,9 @@ impl AgentState {
     }
 }
 
-async fn detect(launch: Option<Launch>, cli: Cli) -> AgentStatus {
+async fn detect(launch: Option<Launch>, cli: Cli) -> (AgentStatus, Option<Vec<crate::ai::ModelInfo>>) {
     let Some(launch) = launch else {
-        return AgentStatus::default();
+        return (AgentStatus::default(), None);
     };
     let mut status = AgentStatus { installed: true, path: Some(launch.display()), ..Default::default() };
     match launch.output(&["--version"], Duration::from_secs(15)).await {
@@ -443,14 +443,20 @@ async fn detect(launch: Option<Launch>, cli: Cli) -> AgentStatus {
         Err(e) => status.error = Some(e),
     }
     if status.error.is_some() {
-        return status;
+        return (status, None);
     }
-    match (cli, cli.acp(&launch)) {
+    let models = match (cli, cli.acp(&launch)) {
         (_, Some(spec)) => acp::auth(spec, &launch, &mut status).await,
-        (Cli::Codex, None) => codex::auth(&launch, &mut status).await,
-        _ => claude::auth(&launch, &mut status).await,
-    }
-    status
+        (Cli::Codex, None) => {
+            codex::auth(&launch, &mut status).await;
+            None
+        }
+        _ => {
+            claude::auth(&launch, &mut status).await;
+            None
+        }
+    };
+    (status, models)
 }
 
 /// Installed, version and sign-in state per CLI. Cached; `refresh` checks again,
@@ -484,24 +490,34 @@ pub(crate) async fn statuses(app: &AppHandle, refresh: bool, only: Option<Cli>, 
         })
         .collect();
     for (cli, check) in probed.into_iter().zip(checks) {
-        cache.insert(cli, AgentStatus { checked: true, ..check.await.unwrap_or_default() });
+        let (st, cached_models) = check.await.unwrap_or_default();
+        if let Some(list) = cached_models.filter(|l| !l.is_empty()) {
+            state.models.lock().unwrap().insert(cli, list);
+        }
+        cache.insert(cli, AgentStatus { checked: true, ..st });
     }
     cache.clone()
 }
 
-pub(crate) async fn models(app: &AppHandle, cli: Cli) -> Result<Vec<crate::ai::ModelInfo>, String> {
-    if cli == Cli::Claude {
-        let installed = statuses(app, false, Some(cli), &[]).await.remove(&cli).and_then(|s| s.version);
-        return Ok(claude::models(installed.as_deref()));
-    }
+pub(crate) async fn models(app: &AppHandle, cli: Cli, refresh: bool) -> Result<Vec<crate::ai::ModelInfo>, String> {
     let state = app.state::<AgentState>();
-    if let Some(list) = state.models.lock().unwrap().get(&cli) {
+    if refresh {
+        state.models.lock().unwrap().remove(&cli);
+    } else if let Some(list) = state.models.lock().unwrap().get(&cli) {
         return Ok(list.clone());
     }
     let launch = state.launch(app, cli).ok_or_else(|| format!("{} is not installed", cli.label()))?;
-    let list = match cli.acp(&launch) {
-        Some(spec) => acp::models(spec, &launch).await,
-        None => codex::models(&launch).await,
+    let list = match (cli, cli.acp(&launch)) {
+        (Cli::Claude, None) => match claude::live_models(&launch).await {
+            Ok(list) => Ok(list),
+            Err(e) => {
+                log::warn!("claude: live model list failed ({e}); falling back to static list");
+                let installed = statuses(app, false, Some(cli), &[]).await.remove(&cli).and_then(|s| s.version);
+                Ok(claude::models(installed.as_deref()))
+            }
+        },
+        (_, Some(spec)) => acp::models(spec, &launch).await,
+        (_, None) => codex::models(&launch).await,
     };
     remove_launch(&launch);
     let list = list?;

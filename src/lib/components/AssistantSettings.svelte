@@ -321,12 +321,17 @@
           <div class="mlist scroll-hint" {@attach scrollHint}>
             {#each listed as x (x.id)}
               {const inUse = $derived(p.id === chat.provider && x.id === chat.model)}
-              <label class="mrow">
+              <label class={["mrow", { unavail: !!x.unavailable }]} title={x.note ?? undefined}>
                 <span class="mname">{x.label}</span>
                 {#if x.label.toLowerCase() !== x.id.toLowerCase()}<span class="mid">{x.id}</span>{/if}
                 <span class="grow"></span>
-                <span class="tags">
-                  {[x.fast ? m.assistant_tag_fast() : "", x.efforts.length ? m.assistant_tag_reasoning() : ""].filter(Boolean).join(", ")}
+                <span class={["tags", { warn: !!x.unavailable }]}>
+                  {[
+                    x.unavailable ? m.assistant_tag_unavailable() : "",
+                    !x.unavailable && x.note ? m.assistant_tag_free() : "",
+                    x.fast ? m.assistant_tag_fast() : "",
+                    x.efforts.length ? m.assistant_tag_reasoning() : "",
+                  ].filter(Boolean).join(", ")}
                 </span>
                 <input
                   class="switch"
@@ -337,6 +342,7 @@
                   title={inUse ? m.assistant_model_in_use() : m.assistant_model_show()}
                   onchange={(e) => chat.setHidden(p.id, [x.id], !(e.target as HTMLInputElement).checked)}
                 />
+                {#if x.note}<span class={["mnote", { warn: !!x.unavailable }]}>{x.note}</span>{/if}
               </label>
             {/each}
           </div>
@@ -644,6 +650,9 @@
   .mrow:hover {
     background: var(--bg-hover);
   }
+  .mrow.unavail {
+    opacity: 0.65;
+  }
   .mname {
     color: var(--fg-0);
     white-space: nowrap;
@@ -661,6 +670,18 @@
     font-size: var(--fs-2xs);
     color: var(--fg-3);
     white-space: nowrap;
+  }
+  .tags.warn {
+    color: var(--warn);
+  }
+  .mnote {
+    flex-basis: 100%;
+    font-size: var(--fs-2xs);
+    color: var(--fg-2);
+    line-height: 1.35;
+  }
+  .mnote.warn {
+    color: var(--warn);
   }
   .err {
     margin-top: 8px;
