@@ -1,0 +1,121 @@
+From c12b313d45809dc4dd40c9a8c0cc2151024044a7 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Wed, 23 Dec 2026 00:06:35 -0800
+Subject: [PATCH] Count Multitrap, Contingency Plan and the base trap limit
+
+---
+ src/Data/SkillStatMap.lua         | 15 +++++++++++++++
+ src/Data/Skills/sup_dex.lua       |  2 +-
+ src/Modules/BuildDisplayStats.lua |  2 +-
+ src/Modules/CalcOffence.lua       |  1 +
+ src/Modules/CalcSections.lua      |  4 ++--
+ src/Modules/CalcSetup.lua         |  2 +-
+ 6 files changed, 21 insertions(+), 5 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index c6894e862..a918a45fb 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2770,6 +2770,9 @@ return function(mod, flag, skill)
+ 	mod("AdditionalStrikeTarget", "BASE", nil)
+ },
+ -- Trap
++["support_clustertrap_damage_+%_final"] = {
++	mod("Damage", "MORE", nil),
++},
+ ["support_trap_damage_+%_final"] = {
+ 	mod("Damage", "MORE", nil, 0, KeywordFlag.Trap),
+ },
+@@ -2800,6 +2803,18 @@ return function(mod, flag, skill)
+ ["number_of_additional_traps_to_throw"] = {
+ 	mod("TrapThrowCount", "BASE", nil)
+ },
++["base_number_of_additional_traps_to_attempt_to_throw"] = {
++	mod("TrapThrowCount", "BASE", nil)
++},
++["contingency_plan_additional_traps_to_attempt_to_throw"] = {
++	mod("TrapThrowCount", "BASE", nil, 0, KeywordFlag.Trap, { type = "GlobalEffect", effectType = "Buff", effectName = "Contingency Plan" }),
++},
++["contingency_plan_additional_max_number_of_active_traps"] = {
++	mod("ActiveTrapLimit", "BASE", nil, 0, KeywordFlag.Trap, { type = "GlobalEffect", effectType = "Buff", effectName = "Contingency Plan" }),
++},
++["contingency_plan_trap_cooldown_speed_granted_+%"] = {
++	mod("CooldownRecovery", "INC", nil, 0, KeywordFlag.Trap, { type = "GlobalEffect", effectType = "Buff", effectName = "Contingency Plan" }),
++},
+ -- Mine
+ ["number_of_additional_remote_mines_allowed"] = {
+ 	mod("ActiveMineLimit", "BASE", nil),
+diff --git a/src/Data/Skills/sup_dex.lua b/src/Data/Skills/sup_dex.lua
+index d49c3e091..55dd7652e 100644
+--- a/src/Data/Skills/sup_dex.lua
++++ b/src/Data/Skills/sup_dex.lua
+@@ -7617,7 +7617,7 @@ skills["SupportMultiTrapPlayer"] = {
+ 	description = "Supports Trap Skills, making them throw an additional Trap but deal less damage. Each Trap thrown spends a Cooldown use.",
+ 	color = 2,
+ 	support = true,
+-	requireSkillTypes = { SkillType.ThrowsTrap, },
++	requireSkillTypes = { SkillType.ThrowsTrap, SkillType.TriggeredByTrap, },
+ 	addSkillTypes = { },
+ 	excludeSkillTypes = { },
+ 	gemFamily = { "Multitrap",},
+diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
+index b19a88544..17d450fd5 100644
+--- a/src/Modules/BuildDisplayStats.lua
++++ b/src/Modules/BuildDisplayStats.lua
+@@ -58,7 +58,7 @@ local displayStats = {
+ 	{ stat = "TrapThrowingTime", label = "Trap Throwing Time", fmt = ".2fs", compPercent = true, lowerIsBetter = true, },
+ 	{ stat = "TrapCooldown", label = "Trap Cooldown", fmt = ".3fs", lowerIsBetter = true },
+ 	{ stat = "MineLayingTime", label = "Mine Throwing Time", fmt = ".2fs", compPercent = true, lowerIsBetter = true, },
+-	{ stat = "TrapThrowCount", label = "Avg. Traps per Throw", fmt = ".2f"},
++	{ stat = "TrapThrowCount", label = "Avg. Traps per Throw", fmt = ".2f", condFunc = function(v,o) return v > 1 end },
+ 	{ stat = "MineThrowCount", label = "Avg. Mines per Throw", fmt = ".2f"},
+ 	{ stat = "TotemPlacementTime", label = "Totem Placement Time", fmt = ".2fs", compPercent = true, lowerIsBetter = true, condFunc = function(v,o) return not o.TriggerTime end },
+ 	{ stat = "FiringRate", label = "Firing Rate", fmt = ".2f", compPercent = true, condFunc = function(v,o) return o.FiringRate end },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 3f6edc037..766afcc6e 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2130,6 +2130,7 @@ local function calcOffence(env, actor, activeSkill)
+ 	if activeSkill.skillTypes[SkillType.ThrowsTrap] or activeSkill.skillTypes[SkillType.TriggeredByTrap] then
+ 		local chance = skillModList:Sum("BASE", skillCfg, "TrapCooldownUseChancePerAilmentOnKill")
+ 		output.TrapCooldownUseChancePerAilmentOnKill = chance > 0 and chance or nil
++		output.TrapThrowCount = skillModList:Sum("BASE", skillCfg, "TrapThrowCount")
+ 	end
+ 	if skillModList:Flag(skillCfg, "RevivingMinion") then
+ 		local MinionRevivalSpeedMod = calcLib.mod(skillModList, skillCfg, "MinionRevivalSpeed")
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 2991852a4..33a260cf8 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -919,13 +919,13 @@ return {
+ 	{ label = "DPS Multiplier", haveOutput = "SkillDPSMultiplier", { format = "{3:output:SkillDPSMultiplier}", { breakdown = "SkillDPSMultiplier" }, }, },
+ 	-- Traps
+ 	{ label = "Avg. Active Traps", haveOutput = "AverageActiveTraps", { format = "{2:output:AverageActiveTraps}", { breakdown = "AverageActiveTraps" }, }, },
+-	{ label = "Active Trap Limit", flag = "trap", { format = "{0:output:ActiveTrapLimit}", { modName = "ActiveTrapLimit", cfg = "skill" }, }, },
++	{ label = "Active Trap Limit", haveOutput = "TrapThrowCount", { format = "{0:output:ActiveTrapLimit}", { modName = "ActiveTrapLimit", cfg = "skill" }, }, },
+ 	{ label = "Trap Throw Rate", flag = "trap", { format = "{2:output:TrapThrowingSpeed}",
+ 		{ breakdown = "TrapThrowingSpeed" },
+ 		{ modName = "TrapThrowingSpeed", cfg = "skill" },
+ 	}, },
+ 	{ label = "Trap Throw Time", flag = "trap", { format = "{2:output:TrapThrowingTime}s", { breakdown = "TrapThrowingTime" }, }, },
+-	{ label = "Avg. Traps per Throw", flag = "trap", { format = "{2:output:TrapThrowCount}", { modName = "TrapThrowCount", cfg = "skill"}, }, },
++	{ label = "Avg. Traps per Throw", haveOutput = "TrapThrowCount", { format = "{2:output:TrapThrowCount}", { modName = "TrapThrowCount", cfg = "skill"}, }, },
+ 	{ label = "Trap Trigg. Radius", flag = "trap", { format = "{1:output:TrapTriggerRadiusMetre}m",
+ 		{ breakdown = "TrapTriggerRadius" },
+ 		{ label = "Area of Effect modifiers", modName = "TrapTriggerAreaOfEffect", cfg = "skill" },
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index e0bed6afa..d42b55e52 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1039,7 +1039,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Attack, { type = "Multiplier", var = "SoulEater"})
+ 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Cast, { type = "Multiplier", var = "SoulEater" })
+ 		modDB:NewMod("WarcrySpeed", "INC", 1, "Base", 0, KeywordFlag.Warcry, { type = "Multiplier", var = "SoulEater" })
+-		modDB:NewMod("ActiveTrapLimit", "BASE", data.characterConstants["base_number_of_traps_allowed"] or data.characterConstants["TrapBaseLimit"] or 0, "Base")
++		modDB:NewMod("ActiveTrapLimit", "BASE", data.gameConstants["TrapBaseLimit"], "Base")
+ 		modDB:NewMod("ActiveMineLimit", "BASE", data.characterConstants["base_number_of_remote_mines_allowed"] or 0, "Base")
+ 		modDB:NewMod("MineThrowCount", "BASE", 1, "Base")
+ 		modDB:NewMod("TrapThrowCount", "BASE", 1, "Base")
+-- 
+2.56.1.windows.1
+
