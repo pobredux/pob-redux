@@ -808,7 +808,7 @@
         {:else}
           <div class="gems">
             <div class={["gtable", { poe2: game.isPoe2 }]}>
-              <div class="gcols label"><span class="a-name">{m.skills_col_gem()}</span><span class="a-worth r" title={m.skills_col_worth_title({ stat: SORT_LABELS[sortField] ?? sortField })}>{SORT_LABELS[sortField] ?? sortField}</span><span class="a-lvl r">{m.skills_col_level()}</span><span class="a-qual r">{m.skills_col_quality()}</span><span class="a-cnt r" title={m.skills_gem_count_title()}>{m.skills_col_count()}</span>{#if game.isPoe2}<span class="a-corr">{m.skills_col_corrupt()}</span>{/if}</div>
+              <div class="gcols label"><span class="a-name">{m.skills_col_gem()}</span><span class="a-worth r" title={m.skills_col_worth_title({ stat: SORT_LABELS[sortField] ?? sortField })}>{SORT_LABELS[sortField] ?? sortField}</span><span class="a-lvl">{m.skills_col_level()}</span><span class="a-qual">{m.skills_col_quality()}</span><span class="a-cnt" title={m.skills_gem_count_title()}>{m.skills_col_count()}</span>{#if game.isPoe2}<span class="a-corr">{m.skills_col_corrupt()}</span>{/if}</div>
               {#each sel.gems as gem (gem.index)}
                 {const w = $derived(worth.get(gem.index))}
                 {const gicon = $derived(gemArt(gem))}
@@ -832,14 +832,14 @@
                   </span>
                   <span class="worth a-worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}{#if fmtPct(w, worthBase)}<span class="pct">{fmtPct(w, worthBase)}</span>{/if}</span>
                   {#if fromSource && gem.levelCap}
-                    <span class="capped a-lvl num r" title={levelCapTitle(gem, gem.levelCap, sel.grantedBy?.item ?? gem.name ?? "")}>{gem.level ?? 1}<span class="of">/{gem.levelCap.grants}</span></span>
+                    <span class="capped a-lvl num" title={levelCapTitle(gem, gem.levelCap, sel.grantedBy?.item ?? gem.name ?? "")}>{gem.level ?? 1}<span class="of">/{gem.levelCap.grants}</span></span>
                   {:else}
-                    <input class="input sm a-lvl num r" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
+                    <input class="input sm a-lvl num" type="number" min="1" max={gem.maxLevel + 10} value={gem.level ?? 1} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { level: Number((e.target as HTMLInputElement).value) })} />
                   {/if}
-                  <input class="input sm a-qual num r" type="number" min="0" max="30" value={gem.quality ?? 0} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
+                  <input class="input sm a-qual num" type="number" min="0" max="30" value={gem.quality ?? 0} disabled={fromSource} title={fromSource ? m.skills_gem_set_by_source() : undefined} onchange={(e) => patchGem(sel.index, gem.index, { quality: Number((e.target as HTMLInputElement).value) })} />
                   {#if gem.countable}
                     <input
-                      class="input sm a-cnt num r"
+                      class="input sm a-cnt num"
                       type="number"
                       min="0"
                       step={game.isPoe2 ? "any" : 1}
@@ -1361,7 +1361,7 @@
   }
   .poe2 .gcols,
   .poe2 .gem {
-    grid-template: "ops name worth lvl qual cnt corr del" / 44px minmax(0, 1fr) 96px 70px 70px 64px 124px 26px;
+    grid-template: "ops name worth lvl qual cnt corr del" / 44px minmax(0, 1fr) 96px 70px 70px 64px 136px 26px;
   }
   .a-ops {
     grid-area: ops;
@@ -1390,9 +1390,30 @@
   .gem .select.a-corr {
     min-width: 0;
     width: 100%;
+    padding: 0 20px;
+    text-align-last: center;
+  }
+  .gem .input.sm.num {
+    width: 100%;
+    max-width: 70px;
+    text-align: center;
+  }
+  /* Chromium reserves 15px for the hidden arrows, which pushes the number off centre. */
+  .gem .input.num::-webkit-inner-spin-button {
+    position: relative;
+    z-index: 1;
+    order: -1;
+    margin-right: -15px;
   }
   .gcols {
     padding: 2px 0 6px;
+  }
+  .gcols .a-lvl,
+  .gcols .a-qual,
+  .gcols .a-cnt,
+  .gcols .a-corr,
+  .gem .capped {
+    text-align: center;
   }
   .r {
     text-align: right;
@@ -1411,7 +1432,6 @@
     color: var(--fg-2);
   }
   .capped {
-    padding-right: 9px;
     color: var(--warn);
     cursor: help;
   }
@@ -1468,6 +1488,8 @@
     }
     .poe2 .a-cnt {
       justify-self: end;
+      width: 100%;
+      max-width: 70px;
     }
     .poe2 .a-cnt,
     .poe2 .a-corr,
@@ -1486,9 +1508,9 @@
     .gcols .a-qual {
       margin-top: 4px;
     }
-    .gem .input.sm.num {
-      justify-self: end;
-      width: min(100%, 64px);
+    .gem .input.sm.num,
+    .gtable .gcols .a-cnt {
+      justify-self: center;
     }
   }
   .err {
