@@ -19874,8 +19874,8 @@ M.sanity_check = function()
 	local s = M.build_summary()
 	local keys = keystone.profile()
 	local findings = array({})
-	local function add(id, severity, area, message, fix)
-		findings[#findings + 1] = { id = id, severity = severity, area = area, message = message, fix = opt(fix) }
+	local function add(id, severity, area, message, fix, tools)
+		findings[#findings + 1] = { id = id, severity = severity, area = area, message = message, fix = opt(fix), tools = tools and array(tools) or nil }
 	end
 
 	local input = build.configTab and build.configTab.input or {}
@@ -19971,10 +19971,10 @@ M.sanity_check = function()
 	-- Live characters hold one point more than PoB's quest data allows.
 	if s.passivePointsSpent > s.pointsAvailableMax + 1 then
 		add("points.over", "high", "passive points", string.format("%d passive points spent but at level %d the maximum is %d", s.passivePointsSpent, s.characterLevel, s.pointsAvailableMax),
-			"Either the level is unset or the tree is over budget. Call set_level if the level is wrong.")
+			"Check the character level on the Tree tab. If it is right, refund the extra points.", { "set_level" })
 	elseif s.passivePointsSpent < s.pointsAvailableMin then
 		add("points.unspent", "low", "passive points", string.format("%d of %d available passive points spent", s.passivePointsSpent, s.pointsAvailableMin),
-			"Unspent points.")
+			"Spend the rest on the Tree tab.")
 	end
 	local ascended = s.ascendancyName ~= null and s.ascendancyName ~= "None"
 	local expectedAsc = gemUtil.expectedAscendancy(s.characterLevel)
@@ -20023,7 +20023,7 @@ M.sanity_check = function()
 		if target > 0 and mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
 			add("supports.main", target >= 4 and mainEffectiveSupports <= 2 and "high" or "medium", "supports",
 				string.format("main skill %s has %d support(s) (expected %d+ at level %d)", tostring(s.mainSkill), mainEffectiveSupports, target, s.characterLevel),
-				"Published builds scale supports with Jeweller's Orbs through the campaign and run 4-5 in endgame. Call list_valid_supports for the legal options.")
+				"Most published builds add supports with Jeweller's Orbs through the campaign and use 4 or 5 in the endgame. The Skills tab lists the supports that fit.", { "list_valid_supports" })
 		end
 	end
 	local linkSkills, itemSkill = 0, false
@@ -20042,12 +20042,12 @@ M.sanity_check = function()
 		if mainEffectiveSupports < target and not anotherSkillHasTargetSupports(target) then
 			add("supports.main", mainEffectiveSupports < 3 and "high" or "medium", "supports",
 				string.format("main skill %s has %d effective support(s)", tostring(s.mainSkill), mainEffectiveSupports),
-				"246 of 324 ladder characters in our PoE1 corpus run their largest link with 5 supports, a 6-link. Call list_valid_supports for the legal options.")
+				"246 of the 324 ladder characters we checked have 5 supports on their largest link. The Skills tab lists the supports that fit.", { "list_valid_supports" })
 		end
 	end
 	for _, d in ipairs(s.deadSupports) do
 		add("supports.dead:" .. tostring(d.gem) .. ":" .. tostring(d.group), d.group == s.mainSkillGroup and "high" or "medium", "supports", string.format("%s in group %d does nothing: %s", tostring(d.gem), d.group, d.reason),
-			"Replace it with a support from list_valid_supports for that group.")
+			"Swap it for a support that works with this skill. The Skills tab lists the ones that fit.", { "list_valid_supports" })
 	end
 	if IS_POE2 and s.characterLevel < 25 then
 		local baseSockets = s.limits and s.limits.baseSupportSockets or 2
@@ -20079,12 +20079,12 @@ M.sanity_check = function()
 	end
 	if pobWarnings.mainSkillDisabled ~= null then
 		add("main.disabled", "high", "main skill", "PoB disables the main skill: " .. pobWarnings.mainSkillDisabled,
-			"Equip what the skill needs, or choose another main skill with set_main_skill.")
+			"Equip what the skill needs, or pick another main skill in the sidebar.", { "set_main_skill" })
 	end
 	if s.activeSkills > (IS_POE2 and 6 or 10) then
 		add("buttons", "low", "buttons", string.format("%d skills need a keypress", s.activeSkills),
 			IS_POE2 and "Most builds settle at 4-5. Extra power is usually better spent on a persistent buff, trigger or meta gem."
-				or "Nine in ten builds in our PoE1 corpus press 10 skills or fewer. Extra power is usually better spent on an aura, a trigger setup or a guard skill.")
+				or "Nine in ten PoE1 builds we checked use 10 skills or fewer. An aura, a trigger setup or a guard skill usually adds more.")
 	end
 
 	if not IS_POE2 then
@@ -20215,8 +20215,8 @@ M.sanity_check = function()
 						or "Your travel skill covers movement, though boots movement speed still speeds up dodging and Shield Charge.")
 			else
 				add("movement", "medium", "movement", string.format("movement speed is %+.0f%%", (s.movementSpeedMod - 1) * 100),
-					IS_POE2 and "57 of 63 published builds carry movement speed on boots, usually 20-35%. It shortens the campaign and is a primary avoidance layer."
-						or "317 of 327 ladder characters in our PoE1 corpus have at least +15% and 302 at least +30%, counting their flasks as active as PoB does. It shortens the campaign and is a primary avoidance layer.")
+					IS_POE2 and "57 of 63 published builds have movement speed on their boots, usually 20-35%. It makes the campaign faster and helps you avoid hits."
+						or "317 of the 327 ladder characters we checked have at least +15%, and 302 have at least +30%, with their flasks active. It makes the campaign faster and helps you avoid hits.")
 			end
 		end
 	end
@@ -20228,7 +20228,7 @@ M.sanity_check = function()
 		if r and r.from ~= null then bindingSources[tostring(r.from)] = true end
 		if r and not r.met then
 			add("req." .. attr, "high", "requirements", string.format("%s %d needed, %d available (from %s)", attr, r.need, r.have, r.from ~= null and r.from or "?"),
-				"The requirement is the highest single source, not a sum. Meet it with attribute travel nodes, an attribute affix, or a lower gem level; or swap the binding item or gem.")
+				"Only the highest requirement counts; they do not add up. Get more of the attribute from the tree or gear, lower the gem's level, or swap the item or gem that needs it.")
 		end
 	end
 	local overLevel = s.requirements.overLevel or {}
@@ -20246,13 +20246,13 @@ M.sanity_check = function()
 			end
 			add("req.level:" .. tostring(ov.kind) .. ":" .. tostring(ov.name), "high", "requirements",
 				string.format("character level %d needed, the build is level %d (from %s)", ov.need, s.characterLevel, what),
-				"Replace with an item or gem obtainable at this level (list_gems, list_valid_supports, list_bases), run set_gem_levels, or call set_level if planned for a higher level.")
+				"Use an item or gem you can have at this level, or lower the gem's level. If you are planning for a higher level, raise the character level on the Tree tab.", { "list_gems", "list_valid_supports", "list_bases", "set_gem_levels", "set_level" })
 		end
 	else
 		local lr = s.requirements.level
 		if lr and not lr.met then
 			add("req.level", "high", "requirements", string.format("character level %d needed, the build is level %d (from %s)", lr.need, lr.have, lr.from ~= null and lr.from or "?"),
-				"set_gem_levels lowers gems to what the level allows; swap the item for one the character can wear, or call set_level if the build is planned for a higher level.")
+				"Use an item or gem you can have at this level, or lower the gem's level. If you are planning for a higher level, raise the character level on the Tree tab.", { "set_gem_levels", "set_level" })
 		end
 	end
 
@@ -20275,7 +20275,7 @@ M.sanity_check = function()
 	end
 	if #deadLines > 0 then
 		add("gear.reduced-req", "low", "gear", string.format("%d affix(es) spent on reduced attribute requirements: %s", #deadLines, table.concat(deadLines, "; ")),
-			"Usually a dead affix: the same suffix slot could carry resistance, life or an attribute, which meets the requirement and adds something. Keep it only when the item is otherwise the best available and nothing else would meet the requirement.")
+			"This affix is usually wasted. Resistance, life or the attribute itself would help more in the same place. Keep it only if the item is the best you can get and nothing else meets the requirement.")
 	end
 
 	-- Attribute shortfalls surface as per-gem errors from PoB itself.
@@ -20292,7 +20292,7 @@ M.sanity_check = function()
 	end
 	if #gemErrors > 0 then
 		add("gems.errors", "high", "gems", string.format("%d gem problem(s): %s", #gemErrors, table.concat(gemErrors, "; ")),
-			"PoB sets these for a gem name it does not recognise, or a support where an active skill is needed. Fix the name, or replace the gem.")
+			"PoB does not recognise the gem's name, or a support sits where an active skill is needed. Fix the name or replace the gem.")
 	end
 
 	local order = { high = 1, medium = 2, low = 3 }
