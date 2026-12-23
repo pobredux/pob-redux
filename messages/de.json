@@ -2795,6 +2795,8 @@
   "build_replace_ok": "Ersetzen",
   "build_replace_cancel": "Weiter bearbeiten",
   "import_close_build": "Build schließen",
+  "import_planner_levels": "Stufen aus dem Levelpfad übernehmen",
+  "import_planner_levels_hint": "Jede Passive bekommt die Stufe, auf der du sie nimmst. So kann das Spiel den Baum Stufe für Stufe zeigen.",
   "builds_folder_hint": "Klicken zum Aufklappen. Doppelklick oder Enter öffnet den Ordner.",
   "builds_folder_path": "Ordnerpfad",
   "builds_folder_open": "Ordner öffnen",

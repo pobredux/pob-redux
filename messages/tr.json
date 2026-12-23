@@ -3192,6 +3192,8 @@
   "import_planner_reset_rows": "Satırları sıfırla",
   "import_planner_check_unknown": "PoB şu adları tanımadığı için bunlar dahil edilmez: {names}.",
   "import_planner_check_old_tree": "Şu setler eski bir pasif ağacı kullanıyor: {names}. Bazı pasifler oyunla eşleşmeyebilir.",
+  "import_planner_levels": "Yoldaki seviyeleri kullan",
+  "import_planner_levels_hint": "Her pasif, alındığı seviyeyi taşır; oyun ağacı seviye seviye gösterebilir.",
   "import_planner_notes": "Build'in notlarını açıklama olarak kullan",
   "import_planner_notes_hint": "Renk kodları ve markdown kaldırılır.",
   "import_planner_trashed": [{"declarations": ["input count", "local countPlural = count: plural"], "selectors": ["countPlural"], "match": {"countPlural=one": "{count} eski .build dosyası Geri Dönüşüm Kutusu’na taşındı.", "countPlural=*": "{count} eski .build dosyası Geri Dönüşüm Kutusu’na taşındı."}}],

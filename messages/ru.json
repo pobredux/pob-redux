@@ -3181,6 +3181,8 @@
   "import_planner_reset_rows": "Сбросить строки",
   "import_planner_check_unknown": "PoB не распознал {names}, поэтому они пропущены.",
   "import_planner_check_old_tree": "{names} используют старое древо пассивных умений. Часть умений может не совпадать с игрой.",
+  "import_planner_levels": "Использовать уровни из пути",
+  "import_planner_levels_hint": "Каждое умение получает уровень, на котором его берут, чтобы игра показывала дерево по уровням.",
   "import_planner_notes": "Использовать заметки сборки как описание",
   "import_planner_notes_hint": "Цветовые коды PoB удаляются.",
   "import_planner_trashed": [

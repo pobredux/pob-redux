@@ -176,6 +176,7 @@ export interface PlannerRow {
 export interface PlannerSet extends PlannerSetRef {
   version?: string;
   unknownGems?: string[];
+  path?: boolean;
 }
 
 export interface PlannerVariants {
@@ -2937,7 +2938,7 @@ export const engine = {
   checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
   rollback: (label: string) => call<{ restored: string }>("rollback", { label }),
   mergeBuild: (p: { code: string } & ReimportOptions) => call<BuildInfo>("merge_build", p),
-  exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean }) =>
+  exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean; levels?: boolean }) =>
     call<GameBuildExportResult>("export_game_build", p ?? {}),
   plannerVariants: () => call<PlannerVariants>("planner_variants"),
   /** One build of a Maxroll planner by index, or all of them as loadouts. */

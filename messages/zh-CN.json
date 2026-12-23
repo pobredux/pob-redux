@@ -2561,6 +2561,8 @@
   "build_replace_ok": "替换",
   "build_replace_cancel": "继续编辑",
   "import_close_build": "关闭构筑",
+  "import_planner_levels": "使用路线中的等级",
+  "import_planner_levels_hint": "每个天赋都会带上点出它的等级，游戏便可逐级显示天赋树。",
   "builds_folder_hint": "单击展开。双击或按 Enter 打开文件夹。",
   "builds_folder_path": "文件夹路径",
   "builds_folder_open": "打开文件夹",

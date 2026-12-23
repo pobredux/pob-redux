@@ -2796,6 +2796,8 @@
   "build_replace_ok": "Remplacer",
   "build_replace_cancel": "Continuer à modifier",
   "import_close_build": "Fermer le build",
+  "import_planner_levels": "Utiliser les niveaux du parcours",
+  "import_planner_levels_hint": "Chaque passif reçoit le niveau où vous le prenez, pour que le jeu montre l'arbre niveau par niveau.",
   "builds_folder_hint": "Cliquer pour déplier. Double-clic ou Entrée ouvre le dossier.",
   "builds_folder_path": "Chemin du dossier",
   "builds_folder_open": "Ouvrir le dossier",

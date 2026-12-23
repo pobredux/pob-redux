@@ -3176,6 +3176,8 @@
   "import_planner_check_old_tree": "{names} use an older passive tree. Some passives may not match the game.",
   "import_planner_notes": "Use the build's notes as the description",
   "import_planner_notes_hint": "Colour codes and markdown are removed.",
+  "import_planner_levels": "Use the levels from the levelling path",
+  "import_planner_levels_hint": "Each passive gets the level you take it at, so the game can show the tree level by level.",
   "import_planner_trashed": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

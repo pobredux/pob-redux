@@ -2791,6 +2791,8 @@
   "build_replace_ok": "置き換える",
   "build_replace_cancel": "編集を続ける",
   "import_close_build": "ビルドを閉じる",
+  "import_planner_levels": "順路のレベルを使う",
+  "import_planner_levels_hint": "各パッシブに取得レベルを付けるので、ゲーム内でツリーをレベルごとに表示できます。",
   "builds_folder_hint": "クリックで展開します。ダブルクリックまたは Enter でフォルダーを開きます。",
   "builds_folder_path": "フォルダーのパス",
   "builds_folder_open": "フォルダーを開く",

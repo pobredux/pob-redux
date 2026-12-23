@@ -2757,6 +2757,8 @@
   "build_replace_ok": "แทนที่",
   "build_replace_cancel": "แก้ไขต่อ",
   "import_close_build": "ปิดบิลด์",
+  "import_planner_levels": "ใช้เลเวลจากเส้นทาง",
+  "import_planner_levels_hint": "พาสซีฟแต่ละอันจะมีเลเวลที่เอา เกมจึงแสดงต้นไม้ทีละเลเวลได้",
   "builds_folder_hint": "คลิกเพื่อขยาย ดับเบิลคลิกหรือกด Enter เพื่อเปิดโฟลเดอร์",
   "builds_folder_path": "เส้นทางโฟลเดอร์",
   "builds_folder_open": "เปิดโฟลเดอร์",

@@ -2791,6 +2791,8 @@
   "build_replace_ok": "대체",
   "build_replace_cancel": "계속 편집",
   "import_close_build": "빌드 닫기",
+  "import_planner_levels": "경로의 레벨 사용",
+  "import_planner_levels_hint": "패시브마다 찍는 레벨이 들어가 게임에서 트리를 레벨별로 볼 수 있습니다.",
   "builds_folder_hint": "클릭하면 펼칩니다. 더블클릭하거나 Enter를 누르면 폴더를 엽니다.",
   "builds_folder_path": "폴더 경로",
   "builds_folder_open": "폴더 열기",

@@ -299,7 +299,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   it holds as its supports; skills granted by items, ascendancy nodes and Spear Throw are included,
   a weapon's basic attack only when it has supports; anointed notables and notables a jewel grants
   are passives, sockets a jewel adds are not. Jewels and attribute choices go into the game's hover
-  text. **Use the build's notes as the
+  text. When a tree has a levelling path (**Path** on the Tree tab), **Use the levels from the levelling path**
+  gives each passive the level it is taken at, and keeps passives refunded later for the levels they are held;
+  opening such a file here brings the path back. Gems get no levels from the pickup order. **Use the build's notes as the
   description** (colour codes and markdown removed, tables as "a | b" lines, links as "text (url)")
   and **Update the game's file when I save this build** are checkboxes; with the
   second on, each save writes the files again and moves files for removed rows to the Recycle

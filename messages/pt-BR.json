@@ -2796,6 +2796,8 @@
   "build_replace_ok": "Substituir",
   "build_replace_cancel": "Continuar editando",
   "import_close_build": "Fechar build",
+  "import_planner_levels": "Usar os níveis do caminho",
+  "import_planner_levels_hint": "Cada passiva recebe o nível em que você a pega, para o jogo mostrar a árvore nível a nível.",
   "builds_folder_hint": "Clique para expandir. Clique duplo ou Enter abre a pasta.",
   "builds_folder_path": "Caminho da pasta",
   "builds_folder_open": "Abrir pasta",

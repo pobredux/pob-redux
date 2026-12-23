@@ -144,6 +144,33 @@ fn a_planner_opens_with_its_tree_gear_and_stages() {
     assert_eq!(ids().len(), path.len() + 1);
     engine.call("tree_undo", &json!({})).unwrap();
     assert_eq!(ids().last(), Some(&(branch, false)));
+
+    engine
+        .eval(
+            "local B, spec = __bridge, launch.main.modes.BUILD.spec; local far; \
+             for _, n in pairs(spec.nodes) do if n.type == 'Notable' and not n.ascendancyName and n.path and #n.path > 12 and #n.path < 20 and (not far or n.id < far) then far = n.id end end \
+             B.tree_click({ id = far, attribute = 1 }); B.record_path_refunds({ on = true }); B.tree_click({ id = far }); B.record_path_refunds({ on = false }); return far",
+        )
+        .unwrap();
+    let steps = levelling()["steps"].clone();
+    let refund = steps.as_array().unwrap().last().unwrap().clone();
+    assert_eq!(refund["remove"], true);
+    let export = |levels: bool| -> serde_json::Value {
+        let out = engine.call("export_game_build", &json!({ "levels": levels })).unwrap();
+        serde_json::from_str(out["files"][0]["json"].as_str().unwrap()).unwrap()
+    };
+    assert!(export(false)["passives"].as_array().unwrap().iter().all(|p| p.get("level_interval").is_none()));
+    let file = export(true);
+    let spans: Vec<_> = file["passives"].as_array().unwrap().iter().filter_map(|p| p.get("level_interval")).collect();
+    let added: Vec<_> = steps.as_array().unwrap().iter().filter(|s| s["remove"] == false).collect();
+    assert!(spans.windows(2).all(|w| w[0][0].as_u64() <= w[1][0].as_u64()), "{spans:?}");
+    assert!(added.len() - spans.len() <= 1, "{} of {}", spans.len(), added.len());
+    let back = engine.call("import_game_build", &json!({ "json": file.to_string(), "name": "Back" })).unwrap();
+    assert_eq!(back["loadouts"], 1);
+    let kept: Vec<_> = levelling()["steps"].as_array().unwrap().iter().filter(|s| s["remove"] == false).map(|s| s["id"].clone()).collect();
+    let mut want: Vec<_> = added.iter().map(|s| s["id"].clone()).collect();
+    want.truncate(spans.len());
+    assert_eq!(kept, want);
     engine.call("delete_levelling_path", &json!({})).unwrap();
     assert!(levelling().is_null());
     let _ = std::fs::remove_dir_all(&user_dir);

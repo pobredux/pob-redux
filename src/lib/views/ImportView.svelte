@@ -931,6 +931,7 @@
   let plannerMode = $state<PlannerMode>("current");
   let plannerAuto = $state(true);
   let plannerNotes = $state(true);
+  let plannerLevels = $state(true);
   let plannerBusy = $state(false);
   let plannerSets = $state<PlannerVariants | null>(null);
   let plannerRows = $state<PlannerRow[]>([]);
@@ -944,6 +945,11 @@
     ["levelling", m.import_planner_mode_levelling(), m.import_planner_mode_levelling_hint()],
   ]);
   const rowKey = (rows: PlannerRow[]) => JSON.stringify(rows.map((r) => [r.name.trim(), r.tree.id, r.items.id, r.skills.id]));
+  const plannerHasPath = $derived.by(() => {
+    if (!plannerSets) return false;
+    const used = plannerMode === "current" ? [plannerSets.open.tree] : plannerRows.map((r) => r.tree.id);
+    return plannerSets.trees.some((t) => t.path && used.includes(t.id));
+  });
   const plannerCustom = $derived(!!plannerSets && rowKey(plannerRows) !== rowKey(plannerSets.rows));
   const plannerChecks = $derived.by(() => {
     const sets = plannerSets;
@@ -999,6 +1005,7 @@
     plannerMode = plannerSplit ? (link?.mode ?? "current") : "current";
     plannerAuto = !!build.info?.file && (link ? planner.isAuto(link) : true);
     plannerNotes = link?.notes ?? true;
+    plannerLevels = link?.levels ?? true;
     plannerOpen = true;
   }
 
@@ -1031,6 +1038,7 @@
         target,
         rows: plannerMode !== "current" && plannerCustom ? $state.snapshot(plannerRows) : null,
         notes: plannerNotes,
+        levels: plannerLevels,
         auto: plannerAuto,
         written: before?.written,
       };
@@ -2513,6 +2521,15 @@
             <div class="mrow pchecks">
               {#each plannerChecks as line (line)}<p class="small">{line}</p>{/each}
             </div>
+          {/if}
+          {#if plannerHasPath}
+            <label class="mrow pmode">
+              <input type="checkbox" bind:checked={plannerLevels} disabled={plannerBusy} />
+              <span class="mtext">
+                <span class="mtitle">{m.import_planner_levels()}</span>
+                <span class="dim small">{m.import_planner_levels_hint()}</span>
+              </span>
+            </label>
           {/if}
           <label class="mrow pmode">
             <input type="checkbox" bind:checked={plannerNotes} disabled={plannerBusy} />

@@ -11256,9 +11256,66 @@ function plannerUtil.finalLevel(dat)
 	return level == 0 and 100 or level
 end
 
+-- A levelling path gives nearly every passive its own start level; stages share a few.
+function plannerUtil.followsPath(dat)
+	local starts, count = {}, 0
+	for _, entry in ipairs(dat.passives or {}) do
+		local lo = plannerUtil.interval(entry)
+		if not starts[lo] then
+			starts[lo] = true
+			count = count + 1
+		end
+	end
+	return count > 2 and #dat.passives < count * 4
+end
+
+function plannerUtil.pathFrom(dat, level, byString)
+	if not plannerUtil.followsPath(dat) then return nil end
+	local events = {}
+	for i, entry in ipairs(dat.passives) do
+		local id = type(entry) == "table" and entry.level_interval ~= nil and byString[entry.id]
+		local lo, hi = plannerUtil.interval(entry)
+		if id and lo <= level then
+			events[#events + 1] = { at = lo, order = i, id = id, set = tonumber(entry.weapon_set) or 0 }
+			if hi < level then events[#events + 1] = { at = hi + 1, order = 0, id = id, remove = true } end
+		end
+	end
+	table.sort(events, function(a, b)
+		if a.at ~= b.at then return a.at < b.at end
+		if a.order ~= b.order then return a.order < b.order end
+		return a.id < b.id
+	end)
+	local path = {}
+	for i, e in ipairs(events) do path[i] = { id = e.id, set = e.set, remove = e.remove } end
+	return path
+end
+
+-- When the open tree's path holds each passive: node id -> { from, to, set, order }, a refund closing a span.
+function plannerUtil.pathSpans()
+	local path = M.get_levelling_path().path
+	if path == null or #path.steps == 0 then return nil end
+	local spans = {}
+	for order, step in ipairs(path.steps) do
+		local list = spans[step.id] or {}
+		spans[step.id] = list
+		local open = list[#list]
+		if open and not open.to then open.to = step.level - 1 end
+		if not step.remove then list[#list + 1] = { from = step.level, set = step.set, order = order } end
+	end
+	for id, list in pairs(spans) do
+		local kept = {}
+		for _, s in ipairs(list) do
+			s.to = s.to or 100
+			if s.to >= s.from then kept[#kept + 1] = s end
+		end
+		spans[id] = kept
+	end
+	return spans
+end
+
 function plannerUtil.stages(dat)
 	local entries = {}
-	for _, field in ipairs({ "passives", "skills", "inventory_slots" }) do
+	for _, field in ipairs(plannerUtil.followsPath(dat) and { "skills", "inventory_slots" } or { "passives", "skills", "inventory_slots" }) do
 		for _, v in ipairs(dat[field] or {}) do
 			entries[#entries + 1] = v
 			if field == "skills" and type(v) == "table" and type(v.support_skills) == "table" then
@@ -11540,7 +11597,7 @@ function plannerUtil.apply(dat, level, problems)
 			end
 		end
 	end
-	build.spec.__reduxPath = dat.path
+	build.spec.__reduxPath = dat.path or plannerUtil.pathFrom(dat, level, byString)
 	local addedGroups, missingSkills = 0, {}
 	-- planners often list a gem twice (socketed setup plus a bare mention);
 	-- a bare repeat of an active already imported is dropped
@@ -11966,7 +12023,7 @@ M.import_game_build = function(p)
 	end
 	local parts = {}
 	for i, s in ipairs(stages) do
-		parts[i] = { dat = dat, problems = i == 1 and problems or {}, name = s.name, level = s.lo }
+		parts[i] = { dat = dat, problems = i == 1 and problems or {}, name = s.name, level = plannerUtil.followsPath(dat) and s.hi or s.lo }
 	end
 	return plannerUtil.importAll(parts, name)
 end
@@ -12566,7 +12623,7 @@ function plannerUtil.sets()
 	local trees, items, skills = {}, {}, {}
 	for id, spec in ipairs(build.treeTab.specList) do
 		local old = spec.treeVersion ~= latestTreeVersion and treeVersions[spec.treeVersion]
-		trees[#trees + 1] = { id = id, title = spec.title or "Default", version = old and old.display or nil }
+		trees[#trees + 1] = { id = id, title = spec.title or "Default", version = old and old.display or nil, path = (spec.__reduxPath or {})[1] ~= nil }
 	end
 	for _, id in ipairs(build.itemsTab.itemSetOrderList) do
 		items[#items + 1] = { id = id, title = build.itemsTab.itemSets[id].title or "Default" }
@@ -12707,7 +12764,7 @@ M.planner_variants = function()
 	}
 end
 
--- params: { mode = "current" | "each" | "levelling", rows, author, link, description, notes } (all optional)
+-- params: { mode = "current" | "each" | "levelling", rows, author, link, description, notes, levels } (all optional); levels = true takes them from each tree's path
 M.export_game_build = function(p)
 	ensureBuild()
 	p = p or {}
@@ -12735,6 +12792,7 @@ M.export_game_build = function(p)
 	}
 	local unknownGems = {}
 	local skillKeys = setmetatable({}, { __mode = "k" })
+	local nodeOf = setmetatable({}, { __mode = "k" })
 	local function snapshot()
 		local spec = build.spec
 		local snap = { passives = {}, skills = {}, gear = {} }
@@ -12765,6 +12823,7 @@ M.export_game_build = function(p)
 				local jewel = jewelId and jewelId ~= 0 and build.itemsTab.items[jewelId]
 				if jewel then hover[#hover + 1] = plannerUtil.itemText(jewel, true) end
 				if #hover > 0 then entry.additional_text = table.concat(hover, "\n") end
+				nodeOf[entry] = id
 				snap.passives[#snap.passives + 1] = entry
 			end
 		end
@@ -12814,7 +12873,47 @@ M.export_game_build = function(p)
 		local used, _, _, _, ws1, ws2, ws3 = countAllocNodes(spec)
 		snap.points = nodeUtil.passivePointsSpent(used, ws1, ws2, ws3)
 		snap.extra = build.calcsTab.mainOutput and build.calcsTab.mainOutput.ExtraPoints or 0
+		if p.levels == true then
+			snap.spans = plannerUtil.pathSpans()
+			snap.from = build.skillsTab.skillSets[build.skillsTab.activeSkillSetId].reduxStageLevel
+			for id, list in pairs(snap.spans or {}) do
+				local base = spec.tree.nodes[id]
+				list.id = base and base.stringId or (current and current[id] and current[id].stringId)
+			end
+		end
 		return snap
+	end
+	local function levelled(snap)
+		if not snap.spans then return snap.passives end
+		local order, out = {}, {}
+		local function add(entry, at)
+			order[entry] = at
+			out[#out + 1] = entry
+		end
+		local open = {}
+		for _, e in ipairs(snap.passives) do
+			local list = snap.spans[nodeOf[e]]
+			local last = list and list[#list]
+			if last and last.to == 100 then
+				open[last] = true
+				e.level_interval = { last.from, 100 }
+				add(e, last.order)
+			else
+				add(e, 0)
+			end
+		end
+		for _, list in pairs(snap.spans) do
+			for _, s in ipairs(list.id and list or {}) do
+				if not open[s] and s.to < 100 then
+					add({ id = list.id, weapon_set = s.set > 0 and s.set or nil, level_interval = { s.from, s.to } }, s.order)
+				end
+			end
+		end
+		table.sort(out, function(a, b)
+			if order[a] ~= order[b] then return order[a] < order[b] end
+			return a.id < b.id
+		end)
+		return out
 	end
 	local description = text(p.description)
 	if not description and p.notes then description = text(plannerUtil.description(M.get_notes().text)) end
@@ -12844,7 +12943,11 @@ M.export_game_build = function(p)
 		return { files = out, unknownGems = sorted(unknownGems), droppedRows = strArray(dropped) }
 	end
 	local buildName = build.buildName or "PoB Redux build"
-	if mode == "current" then return result({ file(buildName, snapshot()) }, {}) end
+	local function single(name, snap)
+		snap.passives = levelled(snap)
+		return file(name, snap)
+	end
+	if mode == "current" then return result({ single(buildName, snapshot()) }, {}) end
 
 	local trees, items, skills = plannerUtil.sets()
 	local wanted = type(p.rows) == "table" and p.rows or plannerUtil.suggest(trees, items, skills)
@@ -12863,7 +12966,7 @@ M.export_game_build = function(p)
 			dropped[#dropped + 1] = name
 		end
 	end
-	if #rows == 0 then return result({ file(buildName, snapshot()) }, dropped) end
+	if #rows == 0 then return result({ single(buildName, snapshot()) }, dropped) end
 
 	-- Visit each row, then put back the exact sets and unsaved state the user had.
 	local tabs = { build, build.notesTab, build.partyTab, build.configTab, build.treeTab, build.skillsTab, build.itemsTab, build.calcsTab }
@@ -12898,11 +13001,11 @@ M.export_game_build = function(p)
 	originalSpec.modFlag = specFlag
 	frame()
 	if not ok then error(err, 0) end
-	if #stages == 1 then return result({ file(buildName, stages[1]) }, dropped) end
+	if #stages == 1 then return result({ single(buildName, stages[1]) }, dropped) end
 
 	if mode == "each" then
 		local files = {}
-		for _, s in ipairs(stages) do files[#files + 1] = file(buildName .. " - " .. s.name, s) end
+		for _, s in ipairs(stages) do files[#files + 1] = single(buildName .. " - " .. s.name, s) end
 		return result(files, dropped)
 	end
 
@@ -12913,7 +13016,7 @@ M.export_game_build = function(p)
 			act = act + 1
 			level = math.min(math.max(s.points + 1 - build.acts[act].questPoints - s.extra, build.acts[act].level), 100)
 		until act == build.maxActs or level <= build.acts[act + 1].level
-		s.level = i == 1 and 1 or math.min(math.max(level, stages[i - 1].level + 1), 100)
+		s.level = i == 1 and 1 or math.min(math.max(s.from or level, stages[i - 1].level + 1), 100)
 	end
 	local function span(first, last)
 		local nextStage = stages[last + 1]
@@ -12939,6 +13042,7 @@ M.export_game_build = function(p)
 					local j = i
 					while j < last and at[j + 1] do j = j + 1 end
 					local e = copyTable(at[j])
+					e.node = nodeOf[at[j]]
 					e.level_interval = { span(i, j) }
 					if finish then finish(e, i, j, k) end
 					out[#out + 1] = e
@@ -12953,7 +13057,12 @@ M.export_game_build = function(p)
 	local final = stages[#stages]
 	return result({ file(buildName, {
 		ascendancy = final.ascendancy,
-		passives = merge(function(s) return s.passives end, function(e) return e.id .. "|" .. (e.weapon_set or 0) end, 1, #stages),
+		passives = merge(function(s) return s.passives end, function(e) return e.id .. "|" .. (e.weapon_set or 0) end, 1, #stages, function(e, i)
+			local list = stages[i].spans and stages[i].spans[e.node]
+			local last = list and list[#list]
+			e.node = nil
+			if last then e.level_interval[1] = math.max(e.level_interval[1], math.min(last.from, e.level_interval[2])) end
+		end),
 		skills = merge(function(s) return s.skills end, function(e) return skillKeys[e] end, 1, #stages, function(e, i, j, key)
 			e.support_skills = nil
 			local supports = merge(function(s)

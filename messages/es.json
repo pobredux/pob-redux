@@ -2796,6 +2796,8 @@
   "build_replace_ok": "Reemplazar",
   "build_replace_cancel": "Seguir editando",
   "import_close_build": "Cerrar build",
+  "import_planner_levels": "Usar los niveles de la ruta",
+  "import_planner_levels_hint": "Cada pasiva lleva el nivel en que la tomas, para que el juego muestre el árbol nivel a nivel.",
   "builds_folder_hint": "Haz clic para desplegar. Doble clic o Intro abre la carpeta.",
   "builds_folder_path": "Ruta de la carpeta",
   "builds_folder_open": "Abrir carpeta",
