@@ -4105,7 +4105,7 @@ dependencies = [
 
 [[package]]
 name = "pobredux-plugin-stash"
-version = "0.9.38"
+version = "0.9.53"
 dependencies = [
  "pobredux-plugin-api",
  "serde",
