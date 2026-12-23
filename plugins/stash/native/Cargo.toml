@@ -1,0 +1,15 @@
+[package]
+name = "pobredux-plugin-stash"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "PoE 2 currency tracker plugin for PoB Redux."
+
+[dependencies]
+pobredux-plugin-api = { path = "../../../crates/pobredux-plugin-api" }
+serde.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

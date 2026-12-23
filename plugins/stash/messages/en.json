@@ -1,0 +1,23 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "stash_name": "Currency tracker",
+  "stash_description": "Track your PoE1 and PoE2 currencies, essences, fragments, socketables and league materials across league profiles.",
+  "stash_view": "Currency",
+  "stash_profile_select": "Active league / stash profile",
+  "stash_profile_actions": "Profile actions",
+  "stash_profile_new": "New profile",
+  "stash_profile_rename": "Rename profile",
+  "stash_profile_delete": "Delete profile",
+  "stash_profile_delete_confirm": "Delete profile \"{name}\"? This cannot be undone.",
+  "stash_profile_reset": "Reset",
+  "stash_profile_reset_confirm": "Confirm zero?",
+  "stash_profile_new_placeholder": "e.g. SSF, HC, League",
+  "stash_profile_rename_placeholder": "New name",
+  "stash_save": "Save",
+  "stash_tracked": "{count} tracked",
+  "stash_search_placeholder": "Search all stash tabs...",
+  "stash_legend": "Click +1, right-click -1. Scroll on a slot you clicked to change it. Hold Shift for 10. Click the number to type it.",
+  "stash_legend_hover": "Hover any slot for item tooltip",
+  "stash_stack_size": "Stack Size",
+  "stash_qty_title": "Click to type exact quantity"
+}

@@ -9,6 +9,8 @@ import { pluginList, type PluginData, type PluginDef, type PluginFile, type Plug
 
 export { m } from "$lib/paraglide/messages";
 export { default as Icon, type IconName } from "$lib/components/Icon.svelte";
+export { default as ItemFrame } from "$lib/components/ItemFrame.svelte";
+export type { TooltipLine } from "$lib/engine.svelte";
 export { default as Kbd } from "$lib/components/Kbd.svelte";
 export { default as MoreMenu, type MenuItem } from "$lib/components/MoreMenu.svelte";
 export { default as TreeCanvas, type TreeGraph, type TreeLayers } from "$lib/components/TreeCanvas.svelte";
@@ -20,6 +22,7 @@ export { isTextField, keycaps, modKey, osKeys } from "$lib/keys";
 export { moduleScope } from "$lib/state/module-scope.svelte";
 export { scrollHint } from "$lib/scroll-hint";
 export { formatDate } from "$lib/i18n/format";
+export { itemArtUrl } from "$lib/item-art";
 export { openUrl };
 export type { Game, PluginData, PluginDef, PluginFile, PluginView };
 

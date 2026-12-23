@@ -1,0 +1,2102 @@
+{
+  "Adaptive Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Attribute modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Adept Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Aldur's Legacy": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any non-Corrupted Kalguuran or Ezomyte Unique to destroy that Unique and create a new Rune."
+  },
+  "Altered Collarbone": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Amulet, Ring or Belt with a\nchance for otherworldly modifiers",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Amanamu's Gaze": {
+    "stack_size": 1,
+    "description": "Body Armour: +2 to Armour per 1 Spirit\nHelmet: Remove a Damaging Ailment when you use a Command Skill\nBoots: 1% increased Movement Speed per 15 Spirit, up to a maximum of 40%\nOther Modifiers to Movement Speed except for Sprinting do not apply\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Abyssal Eye effect."
+  },
+  "An Audience with the King": {
+    "stack_size": 1,
+    "directions": "Required to reveal the Crux of Nothingness on the Atlas."
+  },
+  "Ancient Collarbone": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Amulet, Ring or Belt",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Ancient Concentrated Liquid Fear": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Concentrated Liquid Isolation": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Concentrated Liquid Suffering": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Diluted Liquid Greed": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Diluted Liquid Guilt": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Diluted Liquid Ire": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Jawbone": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Weapon or Quiver",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Ancient Liquid Despair": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Liquid Disgust": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Liquid Envy": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Liquid Paranoia": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Potent Liquid Contempt": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted Fractured modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Potent Liquid Ferocity": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Potent Liquid Melancholy": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Time-Lost Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Right click this item then left click a Rare Time-Lost Jewel to apply it."
+  },
+  "Ancient Rib": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Armour",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Ancient Rune of Animosity": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Talisman to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Blades": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Sword to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Control": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a  Quarterstaff to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Decay": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Wand to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Detonation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Crossbow to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Discovery": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Staff to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Dueling": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Buckler to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Extraction": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Dagger to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Mechanism": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Trap or Spear to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Prowess": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Spear to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Retaliation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Shield to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Shattering": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a One Hand Mace to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Splinters": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Bow to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of the Horde": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of the Titan": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Two Hand Mace to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ancient Rune of Witchcraft": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Focus to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Arcanist's Etcher": {
+    "stack_size": 20,
+    "description": "Improves the quality of a wand, staff or sceptre",
+    "directions": "Right click this item then left click a wand, staff or sceptre to apply it."
+  },
+  "Armourer's Scrap": {
+    "stack_size": 20,
+    "description": "Improves the quality of an armour",
+    "directions": "Right click this item then left click an armour to apply it."
+  },
+  "Artificer's Orb": {
+    "stack_size": 20,
+    "description": "Adds an Augment Socket to a Martial Weapon, wand, staff or Armour",
+    "directions": "Right click this item then left click a Martial Weapon, wand, staff or Armour to apply it."
+  },
+  "Artificer's Shard": {
+    "stack_size": 10,
+    "directions": "A stack of 10 shards becomes an Artificer's Orb."
+  },
+  "Astrid's Creativity": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Atmohua's Soul Core of Retreat": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or a Focus to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Atziri's Soul Core of Alacrity": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Atziri's Soul Core of Devotion": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Atziri's Soul Core of Inoculation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Atziri's Soul Core of Vitality": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Bear Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Betrayal of Aldur": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Rare Weapon to apply its effect to that item. Transforms modifiers upon socketing, further added modifiers will not be transformed. Once socketed it cannot be retrieved or replaced."
+  },
+  "Blacksmith's Whetstone": {
+    "stack_size": 20,
+    "description": "Improves the quality of a martial weapon",
+    "directions": "Right click this item then left click a martial weapon to apply it."
+  },
+  "Boar Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Body Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Leeches 6% of Physical Damage as Life\nWand or Staff: +45 to maximum Energy Shield\nArmour: +60 to maximum Life\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Breach Splinter": {
+    "stack_size": 300,
+    "directions": "Combine 300 Splinters to create a Revelatory Wombgift."
+  },
+  "Breachstone": {
+    "stack_size": 1,
+    "directions": "Required to reveal Breach Strongholds on the Atlas."
+  },
+  "Breath of Aldur": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Rare Weapon to apply its effect to that item. Transforms modifiers upon socketing, further added modifiers will not be transformed. Once socketed it cannot be retrieved or replaced."
+  },
+  "Cadigan's Epiphany": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Carapace Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Armour, Evasion and Energy Shield modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Carved Cunning": {
+    "stack_size": 1,
+    "description": "Body Armour: Prevent +5% of Damage from Deflected Hits if you've\nDeflected no Hits Recently\nHelmet: Enemies which are on Full Life cannot Evade your Hits\nBoots: Gain Onslaught for 4 seconds when your Marks Activate\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Idol effect."
+  },
+  "Carved Majesty": {
+    "stack_size": 1,
+    "description": "Body Armour: +3 to Spirit per Idol socketed in your Equipment\nGloves: Companions gain Onslaught for 4 seconds on Hitting your Marked targets\nBoots: 1% increased Movement Speed while Sprinting per Persistent Minion\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Idol effect."
+  },
+  "Carved Mischief": {
+    "stack_size": 1,
+    "description": "Body Armour: 200% increased Stun Threshold if you've been Stunned Recently\nHelmet: Gain Guard equal to 10% of maximum Life for 4 seconds on taking Savage Hit\nGloves: +5% to maximum Block chance if you've Blocked a Hit with a Blocking Skill Recently\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Idol effect."
+  },
+  "Carved Tenacity": {
+    "stack_size": 1,
+    "description": "Helmet: Enemies have no Critical Damage Bonus for 4 seconds after you Blind them\nGloves: Enemies you Critically Hit get 100% reduced Life Regeneration Rate for 4 seconds\nBoots: Your speed is unaffected by Slows while Sprinting\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Idol effect."
+  },
+  "Cat Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Chance Shard": {
+    "stack_size": 10,
+    "directions": "A stack of 10 shards becomes an Orb of Chance."
+  },
+  "Chaos Orb": {
+    "stack_size": 20,
+    "description": "Removes a random modifier and augments a Rare item with a new random modifier",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Charging Rune": {
+    "stack_size": 10,
+    "description": "Armour: 12% increased Runic Ward Regeneration Rate\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Chayula's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Chaos modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Cholotl's Soul Core of War": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Bow to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Citaqualotl's Soul Core of Foulness": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Martial Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Citaqualotl's Thesis": {
+    "stack_size": 1,
+    "description": "Body Armour: You Recoup 50% of Damage taken by your Offerings as Life\nGloves: One of your Persistent Minions revives when an Offering expires\nBoots: Sacrifice 10% of maximum Life to gain that much Guard when you Dodge Roll\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Concentrated Liquid Fear": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Concentrated Liquid Isolation": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Concentrated Liquid Suffering": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Countess Seske's Rune of Archery": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Bow to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Courtesan Mannan's Rune of Cruelty": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Craiceann's Rune of Recovery": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Craiceann's Rune of Warding": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Desert Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 7 to 11 Fire Damage\nWand or Staff: Gain 14% of Damage as Extra Fire Damage\nArmour: +14% to Fire Resistance\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Diluted Liquid Greed": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Diluted Liquid Guilt": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Diluted Liquid Ire": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Divine Orb": {
+    "stack_size": 10,
+    "description": "Randomises the numeric values of modifiers on an item",
+    "directions": "Right click this item then left click an item to apply it."
+  },
+  "Emergent Instinct": {
+    "stack_size": 1,
+    "description": "Body Armour: Thorns Damage is Lucky against targets with Fully Broken Armour\nHelmet: Targets that are Blinded, Maimed, and Bleeding cannot Evade your Hits\nGloves: Regenerate 5% of maximum Life per Second if you have used a Command Skill Recently\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Emergent Possibility": {
+    "stack_size": 1,
+    "description": "Body Armour: 15% of Chaos Damage from Hits taken as Damage of a random Element\nGloves: Gain 1% of Damage as Extra Damage of a random Element per\nRune Socketed in Equipped Items\nBoots: 50% increased Runic Ward Regeneration Rate while Sprinting\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Emergent Protection": {
+    "stack_size": 1,
+    "description": "Helmet: Gain 1 Endurance Charge on reaching Low Life, only once every 2 seconds\nGloves: Banners also grant 2% of Life Regenerated per second to affected targets\nBoots: When you stop Sprinting, gain Guard equal to 4% of maximum Life per second spent Sprinting, up to a maximum of 20%, for 4 seconds\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Emergent Vigour": {
+    "stack_size": 1,
+    "description": "Body Armour: Gain Maximum Energy Shield equal to 50% of total\nStrength Requirements of Equipped Armour Items\nHelmet: +1 to maximum Life per 8 Armour on Equipped Helmet\nBoots: Hits against you have no Critical Damage Bonus while on Consecrated Ground\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Esh's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Lightning modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Essence of Abrasion": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Alacrity": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Battle": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Command": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Delirium": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Essence of Electricity": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Enhancement": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Flames": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Grounding": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Haste": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Horror": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Essence of Hysteria": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Essence of Ice": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Insanity": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Essence of Insulation": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Opulence": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Ruin": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Seeking": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Sorcery": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of Thawing": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of the Abyss": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Essence of the Body": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of the Breach": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a\nnew guaranteed Fractured Crafted modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Essence of the Infinite": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of the Mind": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Estazunti's Soul Core of Convalescence": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Boots or a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Exalted Orb": {
+    "stack_size": 20,
+    "description": "Augments a Rare item with a new random modifier",
+    "directions": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers."
+  },
+  "Farrul's Rune of Grace": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Farrul's Rune of the Chase": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Farrul's Rune of the Hunt": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Martial Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Fenumus' Rune of Agony": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Fenumus' Rune of Draining": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Fenumus' Rune of Spinning": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Flesh Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Life modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Fox Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Fracturing Orb": {
+    "stack_size": 20,
+    "description": "Fracture a random modifier on a rare item with at least 4 Fracturable modifiers, \nlocking it in place.",
+    "directions": "Right click this item then left click a rare item to apply it. Cannot be used on Fractured items."
+  },
+  "Gemcutter's Prism": {
+    "stack_size": 20,
+    "description": "Improves the quality of a Skill Gem",
+    "directions": "Right click this item then left click a skill gem to apply it."
+  },
+  "Glacial Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 6 to 10 Cold Damage\nWand or Staff: Gain 14% of Damage as Extra Cold Damage\nArmour: +14% to Cold Resistance\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Glassblower's Bauble": {
+    "stack_size": 20,
+    "description": "Improves the quality of a flask",
+    "directions": "Right click this item then left click a flask to apply it."
+  },
+  "Gnawed Collarbone": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Amulet, Ring or Belt",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Gnawed Jawbone": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Weapon or Quiver",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Gnawed Rib": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Armour",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Greater Adept Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Greater Body Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Leeches 7% of Physical Damage as Life\nWand or Staff: +60 to maximum Energy Shield\nArmour: +75 to maximum Life\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Chaos Orb": {
+    "stack_size": 20,
+    "description": "Removes a random modifier and augments a Rare item with a new random modifier",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Greater Charging Rune": {
+    "stack_size": 10,
+    "description": "Armour: 16% increased Runic Ward Regeneration Rate\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Desert Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 13 to 16 Fire Damage\nWand or Staff: Gain 16% of Damage as Extra Fire Damage\nArmour: +18% to Fire Resistance\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Essence of Abrasion": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Alacrity": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Battle": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Command": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Electricity": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Enhancement": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Flames": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Grounding": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Haste": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Ice": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Insulation": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Opulence": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Ruin": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Seeking": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Sorcery": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of Thawing": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of the Body": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of the Infinite": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Essence of the Mind": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Greater Exalted Orb": {
+    "stack_size": 20,
+    "description": "Augments a Rare item with a new random modifier",
+    "directions": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers."
+  },
+  "Greater Glacial Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 9 to 15 Cold Damage\nWand or Staff: Gain 16% of Damage as Extra Cold Damage\nArmour: +18% to Cold Resistance\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Inspiration Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Gain 30 Mana per enemy killed\nWand or Staff: 30% increased Mana Regeneration Rate\nArmour: 18% increased Mana Regeneration Rate\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Iron Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: 18% increased Physical Damage\nWand or Staff: 50% increased Spell Damage\nArmour: 18% increased Armour, Evasion and Energy Shield\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Jeweller's Orb": {
+    "stack_size": 20,
+    "description": "Sets a Skill Gem to have 4 Support Gem Sockets",
+    "directions": "Right click this item then left click a Skill Gem to apply it. Can only apply to Skill Gems with fewer than 4 Support Gem Sockets."
+  },
+  "Greater Mind Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Leeches 7% of Physical Damage as Mana\nWand or Staff: +75 to maximum Mana\nArmour: +40 to maximum Mana\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Orb of Augmentation": {
+    "stack_size": 30,
+    "description": "Augments a Magic item with a new random modifier",
+    "directions": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers."
+  },
+  "Greater Orb of Transmutation": {
+    "stack_size": 40,
+    "description": "Upgrades a Normal item to a Magic item with 1 modifier",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Greater Rebirth Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Gain 35 Life per enemy killed\nWand or Staff: 10% increased Energy Shield Recharge Rate\nArmour: Regenerate 0.45% of maximum Life per second\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Regal Orb": {
+    "stack_size": 20,
+    "description": "Upgrades a Magic item to a Rare item, adding 1 modifier",
+    "directions": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added."
+  },
+  "Greater Resolve Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Greater Robust Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Greater Rune of Alacrity": {
+    "stack_size": 10,
+    "description": "Martial Weapon: 8% increased Skill Speed\nArmour: Debuffs on you expire 8% faster",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Rune of Leadership": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Minions Gain 10% of their Physical Damage as Extra Lightning Damage\nArmour: Minions take 10% of Physical Damage as Lightning Damage",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Rune of Nobility": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Attacks with this Weapon have 10% chance to inflict Exposure\nArmour: 10% reduced effect of Shock on you",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Rune of Tithing": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Meta Skills gain 10% increased Energy\nArmour: 1 to 100 Lightning Thorns damage",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Stone Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Causes 40% increased Stun Buildup\nWand or Staff: Add 14% of maximum Energy Shield to your Stun Threshold\nArmour: +110 to Stun and Ailment Threshold\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Storm Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 1 to 30 Lightning Damage\nWand or Staff: Gain 16% of Damage as Extra Lightning Damage\nArmour: +18% to Lightning Resistance\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Greater Ward Rune": {
+    "stack_size": 10,
+    "description": "Armour: +25 to maximum Runic Ward\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Guatelitzi's Soul Core of Endurance": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Guatelitzi's Thesis": {
+    "stack_size": 1,
+    "description": "Body Armour: 10% of Physical Damage prevented Recouped as Life\nHelmet: Gain Armour equal to 35% of Life Lost from Hits in the past 8 seconds\nBoots: Lose 5% of maximum Life per second while Sprinting\nBoots: 25% increased Movement Speed while Sprinting\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Hawk Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Hayoxi's Soul Core of Heatproofing": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Head of the King": {
+    "stack_size": 1,
+    "directions": "Bring this proof of your victory to Aoife in Caer Tarth."
+  },
+  "Hedgewitch Assandra's Rune of Wisdom": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Wand or a Staff to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Hinekora's Lock": {
+    "stack_size": 10,
+    "description": "Allows an item to foresee the result of the next Currency item used on it\nModifying the item in any way removes the ability to foresee",
+    "directions": "Right click this item then left click an item to apply it."
+  },
+  "Idol of Alira": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Eeshta": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Egrin": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Eramir": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Greust": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Shield, a Buckler or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Grold": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Kraityn": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Maxarius": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Oak": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Boots or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Ralakesh": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Silk": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Shield, Buckler or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Sirrius": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of the Martyr": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of the Pharisee": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of the Sycophant": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Thruldana": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Martial Weapon or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Idol of Yeena": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Boots or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Inspiration Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Gain 20 Mana per enemy killed\nWand or Staff: 25% increased Mana Regeneration Rate\nArmour: 15% increased Mana Regeneration Rate\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Ire of Aldur": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Rare Weapon to apply its effect to that item. Transforms modifiers upon socketing, further added modifiers will not be transformed. Once socketed it cannot be retrieved or replaced."
+  },
+  "Iron Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: 16% increased Physical Damage\nWand or Staff: 40% increased Spell Damage\nArmour: 16% increased Armour, Evasion and Energy Shield\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Jiquani's Soul Core of Abundance": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Automation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Malediction": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Munitions": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Quaking": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Radiance": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Rallying": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Rippling": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Severing": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Snares": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Squalls": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Targeting": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Soul Core of Thundering": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Jiquani's Thesis": {
+    "stack_size": 1,
+    "description": "Helmet: +1 to maximum Mana per 3 Item Armour on Equipped Helmet\nGloves: Energy Shield Recharge starts after spending a total of\n 2000 Mana, no more than once every 2 seconds\nBoots: Increases and Reductions to Movement Speed also\n apply to Energy Shield Recharge Rate\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Katla's Gloom": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Kolr's Hunt": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Kulemak's Invitation": {
+    "stack_size": 1,
+    "directions": "Something awaits you in the Well."
+  },
+  "Kurgal's Gaze": {
+    "stack_size": 1,
+    "description": "Helmet: Increases and Reductions to Life Regeneration Rate also apply to Mana Regeneration Rate\nGloves: 40% increased effect of Arcane Surge on you\nBoots: 15% increased Mana Cost Efficiency if you haven't Dodge Rolled Recently\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Abyssal Eye effect."
+  },
+  "Lady Hestra's Rune of Winter": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Martial Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Lesser Adept Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Lesser Body Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Leeches 5% of Physical Damage as Life\nWand or Staff: +30 to maximum Energy Shield\nArmour: +30 to maximum Life",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Charging Rune": {
+    "stack_size": 10,
+    "description": "Armour: 8% increased Runic Ward Regeneration Rate",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Desert Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 4 to 6 Fire Damage\nWand or Staff: Gain 12% of Damage as Extra Fire Damage\nArmour: +10% to Fire Resistance",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Essence of Abrasion": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Alacrity": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Battle": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Command": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Electricity": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Enhancement": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Flames": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Grounding": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Haste": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Ice": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Insulation": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Opulence": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Ruin": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Seeking": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Sorcery": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of Thawing": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of the Body": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of the Infinite": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Essence of the Mind": {
+    "stack_size": 10,
+    "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
+    "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Lesser Glacial Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 3 to 5 Cold Damage\nWand or Staff: Gain 12% of Damage as Extra Cold Damage\nArmour: +10% to Cold Resistance",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Inspiration Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Gain 10 Mana per enemy killed\nWand or Staff: 20% increased Mana Regeneration Rate\nArmour: 12% increased Mana Regeneration Rate",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Iron Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: 14% increased Physical Damage\nWand or Staff: 25% increased Spell Damage\nArmour: 14% increased Armour, Evasion and Energy Shield",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Jeweller's Orb": {
+    "stack_size": 20,
+    "description": "Sets a Skill Gem to have 3 Support Gem Sockets",
+    "directions": "Right click this item then left click a Skill Gem to apply it. Can only apply to Skill Gems with fewer than 3 Support Gem Sockets."
+  },
+  "Lesser Mind Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Leeches 5% of Physical Damage as Mana\nWand or Staff: +45 to maximum Mana\nArmour: +20 to maximum Mana",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Rebirth Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Gain 15 Life per enemy killed\nWand or Staff: 6% increased Energy Shield Recharge Rate\nArmour: Regenerate 0.35% of maximum Life per second",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Resolve Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Lesser Robust Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Lesser Stone Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Causes 20% increased Stun Buildup\nWand or Staff: Add 10% of maximum Energy Shield to your Stun Threshold\nArmour: +50 to Stun and Ailment Threshold",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Storm Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 1 to 10 Lightning Damage\nWand or Staff: Gain 12% of Damage as Extra Lightning Damage\nArmour: +10% to Lightning Resistance",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Lesser Ward Rune": {
+    "stack_size": 10,
+    "description": "Armour: +15 to maximum Runic Ward",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Liquid Despair": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Liquid Disgust": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Liquid Envy": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Liquid Paranoia": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Masterwork Rune": {
+    "stack_size": 10,
+    "description": "Place into an Augment Socket containing any tiered Rune to upgrade that Rune."
+  },
+  "Medved's Tending": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Mind Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Leeches 6% of Physical Damage as Mana\nWand or Staff: +60 to maximum Mana\nArmour: +30 to maximum Mana\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Mirror of Kalandra": {
+    "stack_size": 10,
+    "description": "Creates a Mirrored copy of an item",
+    "directions": "Right click this item then left click an equipable non-unique item to apply it. Mirrored copies cannot be modified."
+  },
+  "Necrotic Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Minion modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Neural Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Mana modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Omen of Abyssal Echoes": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory the next time you\nreveal Desecrated modifiers you can reroll the options once",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Amelioration": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory\nprevent 75% of Experience loss when you die",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered. Only one Omen can be triggered from combat in each instance."
+  },
+  "Omen of Answered Prayers": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory the next\nShrine you click on will grant an additional Effect",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered. Only one Omen can be triggered from combat in each instance."
+  },
+  "Omen of Bartering": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nsold item's Gold value will be incorrectly assessed by the Vendor",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Catalysing Exaltation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nExalted Orb will consume all Catalyst Quality to increase\nthe chance of the corresponding type of Modifier",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Chance": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nOrb of Chance will not destroy the Item",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Chaotic Effectiveness": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nChaos Orb will replace all Modifiers on a Waystone\nwith Modifiers that do not grant Monster Effectiveness",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Chaotic Monsters": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nChaos Orb will replace all Modifiers on a Waystone\nwith Modifiers that do not grant Monster Rarity",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Chaotic Quantity": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nChaos Orb will replace all Modifiers on a Waystone\nwith Modifiers that do not grant Pack Size",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Chaotic Rarity": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nChaos Orb will replace all Modifiers on a Waystone\nwith Modifiers that do not grant Item Rarity",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Dextral Annulment": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nOrb of Annulment will remove only suffix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Dextral Crystallisation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next \nAlloy, Perfect or Corrupted Essence will remove only Suffix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Dextral Erasure": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nChaos Orb will remove only suffix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Dextral Exaltation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nExalted Orb will add only suffix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Dextral Necromancy": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nDesecration attempt will add only suffix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Gambling": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nGamble purchase will have a 50% chance of costing no Gold\nand not consuming this Omen",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Greater Exaltation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nExalted Orb will add two random modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Homogenising Coronation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nRegal Orb will add a Modifier of the same\ntype as an existing Modifier on the Item",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Homogenising Exaltation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nExalted Orb will add a Modifier of the same\ntype as an existing Modifier on the Item",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Light": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nOrb of Annulment will remove only Desecrated modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Putrefaction": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nDesecration attempt will replace all modifiers on the item\ncreating an item with up to 6 Unrevealed modifiers and Corrupting the item",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Refreshment": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory\nfully recover your flask and charm charges when you reach Low Life",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered. Only one Omen can be triggered from combat in each instance."
+  },
+  "Omen of Reinforcements": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory the next\nRogue Exile you encounter will summon an ally",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered. Only one Omen can be triggered from combat in each instance."
+  },
+  "Omen of Resurgence": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory\nfully recover your Life, Mana and Energy Shield when you reach Low Life",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered. Only one Omen can be triggered from combat in each instance."
+  },
+  "Omen of Sanctification": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nDivine Orb used on a Rare item will Sanctify it",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Secret Compartments": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory the next\nStrongbox you click on will be reopenable",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered. Only one Omen can be triggered from combat in each instance."
+  },
+  "Omen of Sinistral Annulment": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nOrb of Annulment will remove only prefix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Sinistral Crystallisation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next \nAlloy, Perfect or Corrupted Essence will remove only Prefix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Sinistral Erasure": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nChaos Orb will remove only prefix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Sinistral Exaltation": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nExalted Orb will add only prefix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Sinistral Necromancy": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nDesecration attempt will add only prefix modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of the Ancients": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nOrb of Chance will upgrade the Item to a random\nUnique of the same Item Class",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of the Blackblooded": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nWeapon or Jewellery Desecration attempt will guarantee a random Kurgal modifier",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of the Blessed": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nDivine Orb will only reroll Implicit Modifiers",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of the Hunt": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory the next\nPossessed monster you kill will Release and manifest all Azmeri Spirits",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered. Only one Omen can be triggered from combat in each instance."
+  },
+  "Omen of the Liege": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nWeapon or Jewellery Desecration attempt will guarantee a random Amanamu modifier",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of the Sovereign": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nWeapon or Jewellery Desecration attempt will guarantee a random Ulaman modifier",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Omen of Whittling": {
+    "stack_size": 10,
+    "description": "While this item is active in your inventory your next\nChaos Orb will remove the lowest level modifier",
+    "directions": "Right click this item in your inventory to set it to be active. This item is consumed when triggered."
+  },
+  "Opiloti's Soul Core of Assault": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Orb of Alchemy": {
+    "stack_size": 20,
+    "description": "Upgrades a Normal or Magic item to a Rare item with 4 random modifiers",
+    "directions": "Right click this item then left click a normal or magic item to apply it. Current modifiers are not retained."
+  },
+  "Orb of Annulment": {
+    "stack_size": 20,
+    "description": "Removes a random modifier from an item",
+    "directions": "Right click this item then left click on a magic or rare item to apply it."
+  },
+  "Orb of Augmentation": {
+    "stack_size": 30,
+    "description": "Augments a Magic item with a new random modifier",
+    "directions": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers."
+  },
+  "Orb of Chance": {
+    "stack_size": 10,
+    "description": "Unpredictably either upgrades a Normal item to Unique rarity or destroys it",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Orb of Transmutation": {
+    "stack_size": 40,
+    "description": "Upgrades a Normal item to a Magic item with 1 modifier",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Owl Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Focus or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Ox Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Shield, a Buckler or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Panther Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Passion of Aldur": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Rare Weapon to apply its effect to that item. Transforms modifiers upon socketing, further added modifiers will not be transformed. Once socketed it cannot be retrieved or replaced."
+  },
+  "Perfect Chaos Orb": {
+    "stack_size": 20,
+    "description": "Removes a random modifier and augments a Rare item with a new random modifier",
+    "directions": "Right click this item then left click a rare item to apply it."
+  },
+  "Perfect Essence of Abrasion": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Alacrity": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Battle": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Command": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Electricity": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Enhancement": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Flames": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Grounding": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Haste": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Ice": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Insulation": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Opulence": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Ruin": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Seeking": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Sorcery": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of Thawing": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of the Body": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of the Infinite": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Essence of the Mind": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare item with a new guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Perfect Exalted Orb": {
+    "stack_size": 20,
+    "description": "Augments a Rare item with a new random modifier",
+    "directions": "Right click this item then left click a rare item to apply it. Rare items can have up to six random modifiers."
+  },
+  "Perfect Jeweller's Orb": {
+    "stack_size": 20,
+    "description": "Sets a Skill Gem to have 5 Support Gem Sockets",
+    "directions": "Right click this item then left click a Skill Gem to apply it. Can only apply to Skill Gems with fewer than 5 Support Gem Sockets."
+  },
+  "Perfect Orb of Augmentation": {
+    "stack_size": 30,
+    "description": "Augments a Magic item with a new random modifier",
+    "directions": "Right click this item then left click a magic item to apply it. Magic items can have up to two random modifiers."
+  },
+  "Perfect Orb of Transmutation": {
+    "stack_size": 40,
+    "description": "Upgrades a Normal item to a Magic item with 1 modifier",
+    "directions": "Right click this item then left click a normal item to apply it."
+  },
+  "Perfect Regal Orb": {
+    "stack_size": 20,
+    "description": "Upgrades a Magic item to a Rare item, adding 1 modifier",
+    "directions": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added."
+  },
+  "Potent Liquid Contempt": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted Fractured modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Potent Liquid Ferocity": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Potent Liquid Melancholy": {
+    "stack_size": 10,
+    "description": "Removes a random modifer and Augments a Rare Basic Jewel with a\nnew guaranteed Crafted modifier",
+    "directions": "Can be used at The Withered Willow to Instil Amulets with a Notable Passive Skill.\r\nRight click this item then left click a Rare Jewel to apply it."
+  },
+  "Preserved Collarbone": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Amulet, Ring or Belt",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Preserved Cranium": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Jewel",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Preserved Jawbone": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Weapon or Quiver",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Preserved Rib": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Armour",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Preserved Vertebrae": {
+    "stack_size": 20,
+    "description": "Desecrates a Rare Waystone",
+    "directions": "Right click this item then left click a Rare item to apply it."
+  },
+  "Primate Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Quipolatl's Soul Core of Flow": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Quipolatl's Thesis": {
+    "stack_size": 1,
+    "description": "Body Armour: +75% of Armour also applies to Chaos Damage while on full Energy Shield\nHelmet: A random Skill that requires Glory generates 50% of its maximum Glory when your Marks Activate\nGloves: Your Energy Shield Recharge starts when your Minions are Revived by the timer\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Rabbit Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Raven-Touched Shard": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Raven's Reflection": {
+    "stack_size": 1,
+    "directions": "Bring this to the Mirror in the Withered Willow."
+  },
+  "Reaver Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Attack modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Rebirth Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Gain 25 Life per enemy killed\nWand or Staff: 8% increased Energy Shield Recharge Rate\nArmour: Regenerate 0.4% of maximum Life per second\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Refined Adaptive Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Attribute modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Carapace Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Armour, Evasion and Energy Shield modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Chayula's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Chaos modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Esh's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Lightning modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Flesh Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Life modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Necrotic Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Minion modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Neural Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Mana modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Reaver Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Attack modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Sibilant Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Caster modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Skittering Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Speed modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Tul's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Cold modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Uul-Netol's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Physical modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Refined Xoph's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Fire modifiers on a jewel\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a jewel to apply it."
+  },
+  "Regal Orb": {
+    "stack_size": 20,
+    "description": "Upgrades a Magic item to a Rare item, adding 1 modifier",
+    "directions": "Right click this item then left click a magic item to apply it. Current modifiers are retained and a new one is added."
+  },
+  "Regal Shard": {
+    "stack_size": 10,
+    "directions": "A stack of 10 shards becomes a Regal Orb."
+  },
+  "Resolve Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Robust Rune": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Accumulation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Ranged Weapon or pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Confrontation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Quarterstaff or Spear to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Consistency": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Wand, Staff or Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Culmination": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a One Hand Mace, Quarterstaff, or pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Foundations": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Liberation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a weapon or pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Reach": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Wand, Staff or Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Renown": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Caster Weapon or pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of the Blossom": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of the Hunt": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Sceptre or pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of the Prism": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Vital Flame": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Mace or Talisman to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Rune of Vitality": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon, Shield or Buckler to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Saqawal's Rune of Erosion": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Saqawal's Rune of Memory": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Saqawal's Rune of the Sky": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Scroll of Wisdom": {
+    "stack_size": 40,
+    "description": "Identifies an item",
+    "directions": "Right click this item then left click an unidentified item to apply it."
+  },
+  "Serle's Triumph": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in any Equipment to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Sibilant Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Caster modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Simulacrum Splinter": {
+    "stack_size": 300,
+    "directions": "Combine 300 Splinters to create a Simulacrum."
+  },
+  "Skittering Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Speed modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Snake Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Atmohua": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Convert 40% of Requirements to Strength\nArmour: Convert 40% of Requirements to Strength",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Soul Core of Azcapa": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Cholotl": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Convert 40% of Requirements to Dexterity\nArmour: Convert 40% of Requirements to Dexterity",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Soul Core of Citaqualotl": {
+    "stack_size": 10,
+    "description": "Martial Weapon: 40% increased Elemental Damage with Attacks\nArmour: +6% to all Elemental Resistances",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Soul Core of Jiquani": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Opiloti": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Puhuarte": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Quipolatl": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Tacati": {
+    "stack_size": 10,
+    "description": "Martial Weapon: 25% increased Magnitude of Poison you inflict\nArmour: +13% to Chaos Resistance",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Soul Core of Ticaba": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon, a Body Armour or a Shield to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Topotante": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Tzamoto": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Vizoma": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Xopec": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Zalatl": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon or a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Soul Core of Zantipi": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Convert 40% of Requirements to Intelligence\nArmour: Convert 40% of Requirements to Intelligence",
+    "directions": "Place into an empty Socket on an item to apply its Soul Core effect."
+  },
+  "Stag Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Stoat Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Stone Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Causes 30% increased Stun Buildup\nWand or Staff: Add 12% of maximum Energy Shield to your Stun Threshold\nArmour: +80 to Stun and Ailment Threshold\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Storm Rune": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Adds 1 to 20 Lightning Damage\nWand or Staff: Gain 14% of Damage as Extra Lightning Damage\nArmour: +14% to Lightning Resistance\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Tacati's Soul Core of Affliction": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Tecrod's Gaze": {
+    "stack_size": 1,
+    "description": "Body Armour: Regenerate 1.5% of maximum Life per second\nGloves: 25% increased Life Cost Efficiency\nBoots: 10% increased Movement Speed when on Low Life\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Abyssal Eye effect."
+  },
+  "Thane Girt's Rune of Wildness": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Wand or a Staff to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Thane Grannell's Rune of Mastery": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Thane Leld's Rune of Spring": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Martial Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Thane Myrk's Rune of Summer": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Martial Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "The Greatwolf's Rune of Claws": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "The Greatwolf's Rune of Willpower": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Thrud's Might": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Topotante's Soul Core of Dampening": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Gloves to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Transmutation Shard": {
+    "stack_size": 10,
+    "directions": "A stack of 10 shards becomes an Orb of Transmutation"
+  },
+  "Tul's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Cold modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Tzamoto's Soul Core of Ferocity": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Uhtred's Sidereus": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Ulaman's Gaze": {
+    "stack_size": 1,
+    "description": "Body Armour: Prevent +3% of Damage from Deflected Hits\nHelmet: +1 to Accuracy Rating per 1 Item Evasion Rating on Equipped Helmet\nGloves: Critical Hit chance is Lucky against Parried enemies\nLimit: 1 Ancient Augment\nRequires Level 60",
+    "directions": "Place into an empty Socket on an item to apply its Abyssal Eye effect."
+  },
+  "Uromoti's Soul Core of Attenuation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Uul-Netol's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Physical modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Vaal Orb": {
+    "stack_size": 20,
+    "description": "Modifies an item unpredictably and Corrupts it",
+    "directions": "Right click this item then left click an item to corrupt it. Corrupted items cannot be modified again."
+  },
+  "Vorana's Carnage": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Helmet to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
+  },
+  "Ward Rune": {
+    "stack_size": 10,
+    "description": "Armour: +20 to maximum Runic Ward\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Annihilation": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Attacks spend 5% of your maximum Runic Ward if possible to gain that much added Physical damage\nLimit: 1\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Armature": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Gain maximum Runic Ward equal to 15% of this Weapon's maximum damage\nLimit: 1\nRequires Level 45",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Bodyguards": {
+    "stack_size": 10,
+    "description": "Sceptre: Minions in your Presence have Onslaught while you are on Low Runic Ward\nLimit: 1\nRequires Level 45",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Courage": {
+    "stack_size": 10,
+    "description": "Helmet: 25% increased Armour and Evasion Rating while on Low Runic Ward\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Desperation": {
+    "stack_size": 10,
+    "description": "Wand or Staff: Spell damage Penetrates 25% of enemy Elemental Resistances while on Low Runic Ward\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Disintegration": {
+    "stack_size": 10,
+    "description": "Martial Weapon: Attacks Break Armour equal to 15% of maximum Runic Ward\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Equinox": {
+    "stack_size": 10,
+    "description": "Caster Weapon: Mana Recovery from Regeneration is also applied to Runic Ward\nCaster Weapon: 60% less Mana Regeneration Rate\nLimit: 1\nRequires Level 45",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Glancing": {
+    "stack_size": 10,
+    "description": "Body Armour: +3 to Deflection Rating per 10 maximum Runic Ward\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Heart": {
+    "stack_size": 10,
+    "description": "Body Armour: Gain 5% of maximum Life as Extra maximum Runic Ward\nLimit: 1\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Hollowing": {
+    "stack_size": 10,
+    "description": "Caster Weapon: 15% less maximum Life\nCaster Weapon: Gain 15% of maximum Life as Extra maximum Runic Ward\nLimit: 1\nRequires Level 45",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Nourishment": {
+    "stack_size": 10,
+    "description": "Armour: 15% Life Recovery from Flasks also applies to Runic Ward\nLimit: 1\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Obsession": {
+    "stack_size": 10,
+    "description": "Wand: All damage taken bypasses Runic Ward\nWand: Runic Ward Regeneration Rate is doubled\nLimit: 1\nRequires Level 45",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Protection": {
+    "stack_size": 10,
+    "description": "Armour: Every 4 seconds, gain Guard equal to 20% of maximum Runic Ward for 2 seconds\nLimit: 1\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Reinforcement": {
+    "stack_size": 10,
+    "description": "Armour: 20% increased Runic Ward\nRequires Level 15",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Salvaging": {
+    "stack_size": 10,
+    "description": "Sceptre: Recover 3% of maximum Runic Ward when one of your Reviving Minions is Killed\nLimit: 1\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Stability": {
+    "stack_size": 10,
+    "description": "Shield: +4 to Stun Threshold per 10 maximum Runic Ward\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Warding Rune of Symbiosis": {
+    "stack_size": 10,
+    "description": "Boots: 1% increased Energy Shield Recharge Rate per 30 maximum Runic Ward\nLimit: 1\nRequires Level 30",
+    "directions": "Place into an empty Socket on an item to apply its Rune effect."
+  },
+  "Wolf Idol": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in Gloves or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Xipocado's Soul Core of Dominion": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Wand, a Staff or a Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Xopec's Soul Core of Power": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a Weapon to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  },
+  "Xoph's Catalyst": {
+    "stack_size": 20,
+    "description": "Adds quality that enhances Fire modifiers on a ring or amulet\r\nReplaces other quality types",
+    "directions": "Right click this item then left click a ring or amulet to apply it."
+  },
+  "Zalatl's Soul Core of Insulation": {
+    "stack_size": 10,
+    "description": "Place into an empty Augment Socket in a pair of Boots to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
+  }
+}
