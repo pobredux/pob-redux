@@ -35,7 +35,7 @@ Match the class and ascendancy to both the scaling axis and the tree start regio
 - **Intelligence (Witch / Sorceress):** Energy Shield / CI / Minions / Curses / Spells (`Infernalist`, `Blood Mage`, `Lich`, `Abyssal Lich`, `Stormweaver`, `Chronomancer`, `Disciple of Varashta`).
 - **Strength / Intelligence (Druid):** Armour/ES, Shapeshifting, Plant/Storm Spells, Mana/Totem scaling (`Shaman`, `Oracle`).
 
-Call `list_classes` to verify valid 1.0 classes and ascendancies. If no build is open, call `new_build` with `name`, `class`, `ascendancy`, and `level` directly; if another build is already open, confirm with the user that replacing it is okay before calling `new_build`. Allocate only the ascendancy points obtainable at the target level (2 at ~22, 4 at ~38-45, 6 at ~60, 8 in endgame).
+Call `list_classes` to verify valid 1.0 classes and ascendancies. Call `new_build` with `name`, `class`, `ascendancy`, and `level` directly, also when another build is open: the app asks about unsaved changes itself, and Undo restores the old build. Allocate only the ascendancy points obtainable at the target level (2 at ~22, 4 at ~38-45, 6 at ~60, 8 in endgame).
 
 ## Step 4: Choose the defensive shell and target keystones
 
@@ -75,6 +75,16 @@ Pick the defensive shell **before** pathing the tree or picking gear. Read [18-a
    - Weakest `MaximumHitTaken` across all five damage types is safe for the stage, and Spirit/Mana costs are sustainable.
    - Set Config honestly (campaign act penalty/enemy for campaign stages; boss/endgame settings for endgame).
 
+## Choosing a class
+
+Use this when the user names a skill, a unique or an idea and leaves the class open.
+
+1. **Shortlist from evidence.** Call `corpus_meta` with the `unique` or `skill`. Its `ascendancies` list shows what real builds pick. Popularity is a starting point: a small `n`, or a unique that fits any build (`Headhunter`), says little about the class.
+2. **Add the mechanical fit.** Call `list_classes`, then `search_tree` with `ascendancy_name` and a keyword from the scaling hook or the downside. Look for a node that multiplies the hook, removes the downside, or supplies a missing defence or recovery. Include one candidate the ladder does not favour if its nodes fit.
+3. **Compare two or three.** For each: what the ascendancy adds, what it fails to cover, how close the class start is to the needed passives and attributes, and its ladder share with `n`.
+4. **Test when it is close.** Start with `new_build`, equip the unique, add the main skill, and set the config the unique needs. Allocate each candidate's key ascendancy nodes within the same point budget and read the main skill's damage, main pool and EHP. Switch with `select_class` (`reset_tree` true). Keep the winner in the build.
+5. **Say what decided it.** Give the pick, the runner-up and when the runner-up is better. Say which part PoB does not calculate (`notCounted`), since the numbers cannot rank that.
+
 ## Building around a unique
 
 When the user asks to create or optimize a build around a specific unique item, invert the normal order and start from the unique before choosing skills, ascendancy, or passives.
@@ -88,7 +98,7 @@ When the user asks to create or optimize a build around a specific unique item, 
 3. **Equip the unique and configure PoB upfront:** Call `equip_from_item_db` (passing exact `variants` if it has them). If the unique depends on a combat state (Low Life, charges, ailments, recent trigger), turn that realistic state on via `set_config` before scoring anything — otherwise PoB scores the unique's synergies at zero. Note any `notCounted` lines plainly so you do not let sheet DPS override the unique's real mechanic.
 4. **Build the synergy web outward from the unique:**
    - **Main skill:** Call `list_gems` filtered to the weapon type, damage type, or tag the unique amplifies.
-   - **Class and ascendancy:** Pick the ascendancy that either doubles down on the scaling hook or cleanly solves the downside (for example: `Lich` Eternal Life solving ES bypass; `Amazon` / `Blood Mage` solving crit chance; `Invoker` / `Ritualist` matching armour/ring scaling).
+   - **Class and ascendancy:** If the user named none, follow [Choosing a class](#choosing-a-class). Pick the ascendancy that either doubles down on the scaling hook or cleanly solves the downside (for example: `Lich` Eternal Life solving ES bypass; `Amazon` / `Blood Mage` solving crit chance; `Invoker` / `Ritualist` matching armour/ring scaling).
    - **Passive tree and keystones:** Call `search_tree` using keywords from the unique's mechanic (e.g., `"Poison"`, `"Energy Shield"`, `"Block"`, `"Mana"`, `"Curse"`) and check [18-archetypes.md](18-archetypes.md) and [14-keystones.md](14-keystones.md) for synergistic or conflicting keystones.
    - **Partner uniques and rare fill:** Search `search_item_db` for partner uniques that solve the anchor unique's downside or feed its condition, then run `optimise_gear` (which leaves equipped uniques untouched), `optimise_skills`, `tree_suggest` with `stat: "Identity"`, and `suggest_unique_jewels`.
 5. **Verify against constraints:** Run `build_summary` and `sanity_check`. Confirm `identity.constraints.antiSynergies` is empty, resistances and attributes are met, weakest `MaximumHitTaken` is safe, and every `notCounted` line from the anchor unique is explained to the user.

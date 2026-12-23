@@ -34,7 +34,7 @@ Pick the class and ascendancy whose starting region and 8 ascendancy points dire
 - **Templar:** Mana/Totems, Crit/Regen, Auras/Minions (`Hierophant`, `Inquisitor`, `Guardian`).
 - **Scion:** Flexible tree pathing, Aura/Link supports, unique/mercenary archetypes (`Ascendant`, `Reliquarian`, `Luminary`).
 
-Call `list_classes` to verify valid 3.30 classes, ascendancies, and bloodlines. If no build is open, call `new_build` with `name`, `class`, `ascendancy`, optional `bloodline`, and `level` directly; if another build is already open, confirm with the user that replacing it is okay before calling `new_build`. Allocate only the ascendancy points available for the target level (Normal Lab ~33, Cruel ~55, Merciless ~68, Uber ~75+).
+Call `list_classes` to verify valid 3.30 classes, ascendancies, and bloodlines. Call `new_build` with `name`, `class`, `ascendancy`, optional `bloodline`, and `level` directly, also when another build is open: the app asks about unsaved changes itself, and Undo restores the old build. Allocate only the ascendancy points available for the target level (Normal Lab ~33, Cruel ~55, Merciless ~68, Uber ~75+).
 
 ## Step 4: Pick the defensive shell and target keystones
 
@@ -68,6 +68,16 @@ Read [17-archetypes.md](17-archetypes.md) and [14-keystones.md](14-keystones.md)
    - Main skill cost fits inside unreserved mana/life/ES (`cost.main` is clear).
    - Weakest `MaximumHitTaken` across Physical, Fire, Cold, Lightning, and Chaos is solid for the target content.
 
+## Choosing a class
+
+Use this when the user names a skill, a unique or an idea and leaves the class open.
+
+1. **Shortlist from evidence.** Call `corpus_meta` with the `unique` or `skill`. Its `ascendancies` list shows what real builds pick. Popularity is a starting point: a small `n`, or a unique that fits any build (`Mageblood`), says little about the class.
+2. **Add the mechanical fit.** Call `list_classes`, then `search_tree` with `ascendancy_name` and a keyword from the scaling hook or the downside. Look for a node that multiplies the hook, removes the downside, or supplies a missing defence or recovery. Include one candidate the ladder does not favour if its nodes fit.
+3. **Compare two or three.** For each: what the ascendancy adds, what it fails to cover, how close the class start is to the needed passives and attributes, and its ladder share with `n`. Consider the bloodline as well.
+4. **Test when it is close.** Start with `new_build`, equip the unique, add the main skill, and set the config the unique needs. Allocate each candidate's key ascendancy nodes within the same point budget and read the main skill's damage, main pool and EHP. Switch with `select_class` (`reset_tree` true). Keep the winner in the build.
+5. **Say what decided it.** Give the pick, the runner-up and when the runner-up is better. Say which part PoB does not calculate (`notCounted`), since the numbers cannot rank that.
+
 ## Building around a unique
 
 When the user asks to create or optimize a build around a specific unique item, invert the normal order and start from the unique before choosing skills, ascendancy, or passives.
@@ -81,7 +91,7 @@ When the user asks to create or optimize a build around a specific unique item, 
 3. **Equip the unique and configure PoB upfront:** Call `equip_from_item_db` (passing exact `variants` if it has them). If the unique depends on a combat state (Low Life, charges, ailments, block, recent trigger), turn that realistic state on via `set_config` before scoring anything — otherwise PoB scores the unique's synergies at zero. Note any `notCounted` lines plainly so you do not let sheet DPS override the unique's real mechanic.
 4. **Build the synergy web outward from the unique:**
    - **Main skill:** Call `list_gems` filtered to the weapon type, damage type, or tag the unique amplifies (check Transfigured variants too).
-   - **Class, ascendancy, and bloodline:** Pick the ascendancy that multiplies the scaling hook or cancels the downside (for example: `Trickster` for `Ephemeral Edge` ES + overleech; `Inquisitor` / `Hierophant` for mana/life/ES sustain; `Champion` / `Juggernaut` / `Chieftain` for armour/max-res mitigation).
+   - **Class, ascendancy, and bloodline:** If the user named none, follow [Choosing a class](#choosing-a-class). Pick the ascendancy that multiplies the scaling hook or cancels the downside (for example: `Trickster` for `Ephemeral Edge` ES + overleech; `Inquisitor` / `Hierophant` for mana/life/ES sustain; `Champion` / `Juggernaut` / `Chieftain` for armour/max-res mitigation).
    - **Passive tree, masteries, and keystones:** Call `search_tree` using keywords from the unique's mechanic and check [17-archetypes.md](17-archetypes.md) and [14-keystones.md](14-keystones.md) for synergistic or conflicting keystones (for example: `CI` + `Ephemeral Edge`, `Divine Flesh` / `Tempered by War` / `Mahuxotl's Machination` for resistance conversions).
    - **Partner uniques, rares, and jewels:** Search `search_item_db` for partner uniques that solve the downside or amplify the loop, then run `optimise_gear` (which leaves equipped uniques untouched), `optimise_skills`, `tree_suggest` with `stat: "Identity"`, `suggest_unique_jewels`, and `suggest_cluster_jewels`.
 5. **Verify against constraints:** Run `build_summary` and `sanity_check`. Confirm `identity.constraints.antiSynergies` is empty, resistances (or intentional overrides) and attributes are met, main skill cost fits unreserved mana/life/ES, weakest `MaximumHitTaken` is safe, and every `notCounted` line from the anchor unique is explained to the user.

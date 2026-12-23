@@ -18575,6 +18575,8 @@ M.checkpoint = function(p)
 		xml = build:SaveDB("checkpoint"),
 		name = build.buildName,
 		file = build.dbFileName,
+		fileModified = build.__reduxFileModified,
+		unsaved = build.unsaved == true,
 		life = o.Life or 0,
 		dps = o.CombinedDPS or o.TotalDPS or 0,
 		ehp = o.TotalEHP or 0,
@@ -18587,8 +18589,12 @@ M.rollback = function(p)
 	local label = p and p.label and tostring(p.label) or checkpointOrder[#checkpointOrder]
 	local cp = label and checkpoints[label]
 	if not cp then error("no checkpoint " .. tostring(label) .. "; existing: " .. table.concat(checkpointOrder, ", "), 0) end
-	M.load_build_xml({ xml = cp.xml, name = cp.name })
+	-- A save made after the checkpoint leaves the file newer than what comes back.
+	local savedSince = cp.file and build.dbFileName == cp.file and build.__reduxFileModified ~= cp.fileModified
+	local stamp = savedSince and build.__reduxFileModified or cp.fileModified
+	M.load_build_xml({ xml = cp.xml, name = cp.name, unsaved = cp.unsaved or savedSince or false })
 	build.dbFileName = cp.file
+	build.__reduxFileModified = stamp
 	return { restored = label, life = cp.life, dps = cp.dps, ehp = cp.ehp }
 end
 

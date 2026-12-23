@@ -412,7 +412,7 @@ fn defs_poe2() -> Vec<ToolDef> {
         ).open_world().destructive(),
         rw(
             "new_build",
-            "Start a blank build with optional class, ascendancy, and level. Replaces the open build; ask the user first if a build is already open.",
+            "Start a new blank build with optional class, ascendancy, and level, also when a build is open. Replaces the open build: over MCP, check `unsaved` in get_character and ask the user before discarding unsaved changes; the in-app assistant need not ask, because the app does.",
             obj(
                 json!({
                     "name": prop("string", "Build name"),

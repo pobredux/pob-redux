@@ -500,7 +500,11 @@
                 </div>
               {:else if turn.status === "awaiting" && turn.name === "new_build" && build.loaded}
                 <div class="approve">
-                  <span>{m.chat_replace_open_build({ name: build.info?.name ?? m.chat_current_build() })}</span>
+                  <span>
+                    {build.info?.unsaved
+                      ? m.build_replace_message({ build: `"${build.info.name}"` })
+                      : m.chat_replace_open_build({ name: build.info?.name ?? m.chat_current_build() })}
+                  </span>
                   <button class="btn sm" onclick={() => chat.resolveApproval(turn.id, true)}>{m.chat_run()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, false)}>{m.chat_skip()}</button>
                 </div>

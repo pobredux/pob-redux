@@ -136,10 +136,17 @@ const CHANGING = `## Changing a build
 Call checkpoint before the first write of a task. Gear, gem and config edits
 have no undo; rollback is the way back.
 
-To create a new build from scratch, check list_classes and call new_build with
-name, class, ascendancy and level. If a build is already open, ask the user
-whether it is okay to replace the open build (naming it) before calling
-new_build, unless they already explicitly asked to replace it.
+When the user wants a new build ("let's make a build around X"), start one with
+new_build (name, class, ascendancy, level), whether or not a build is open. Do
+not edit the open build into it, and do not ask before replacing: the app asks
+the user itself when unsaved changes would go, and Undo brings the old build
+back. A question about the open build ("would X fit here?") is not a request
+for a new one.
+
+If the user names no class, choose it yourself. Read
+building-from-scratch#choosing-a-class, compare two or three ascendancies in a
+short table with what each adds and costs, name your pick and why, then build
+it. Ask only when two are close and the choice depends on taste.
 
 Make one change at a time and read its delta. Every write returns \`stats\` and
 \`delta\`, the headline numbers and how each moved. Judge the change from that

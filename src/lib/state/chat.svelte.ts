@@ -98,6 +98,8 @@ export interface Experiment {
   now: Record<string, number>;
   /** `build.userEdits` when the checkpoint was taken. */
   editsAt: number;
+  /** This reply already put a new build in place of the open one. */
+  replaced?: boolean;
 }
 
 /** One conversation in the thread list. The conversation itself is saved beside it (`threads.rs`). */
@@ -1161,9 +1163,16 @@ class ChatStore {
   /** Whether a write or a web lookup waits for the user instead of running at once. */
   private asks(turn: ToolTurn): boolean {
     if (turn.readOnly && !turn.lookup) return false;
-    if (turn.name === "new_build" && build.loaded) return true;
+    if (turn.name === "new_build" && this.replacesUnsaved()) return true;
     if (this.allowedTools.includes(this.approvalKey(turn))) return false;
     return turn.lookup || (this.askFirst && !this.allowWrites);
+  }
+
+  /** False once this reply made the open build itself, so it can try another class without asking again. */
+  private replacesUnsaved(): boolean {
+    if (!build.info?.unsaved || build.blank) return false;
+    const e = this.experiment;
+    return !(e?.replaced && build.userEdits === e.editsAt);
   }
 
   /** Every write lands inside the reply's checkpoint, so Undo covers it. */
@@ -1171,6 +1180,7 @@ class ChatStore {
     if (turn.readOnly && !turn.lookup) return true;
     const ok = this.asks(turn) ? await new Promise<boolean>((resolve) => this.pending.set(turn.id, resolve)) : true;
     if (ok && !turn.readOnly) await this.startExperiment();
+    if (ok && turn.name === "new_build" && this.experiment) this.experiment = { ...this.experiment, replaced: true };
     return ok;
   }
 

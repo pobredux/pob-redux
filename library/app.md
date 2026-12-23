@@ -835,7 +835,9 @@ narrow one they open over it. Right-click a thread for Pin, Rename and Delete. C
 thread, Ctrl+Shift+[ and ] switch threads. Each reply is headed by the model that wrote it. The
 composer has the model picker, reasoning effort, speed, and **Auto** or **Supervised**
 for changes; Supervised asks before each change. Every web lookup asks first. After a reply that
-changed the build, a bar shows the stat changes with **Keep** and **Undo**. Enter sends,
+changed the build, a bar shows the stat changes with **Keep** and **Undo**. The assistant can start a new
+build with a class and ascendancy while another is open; it asks first only if that build has unsaved
+changes, and Undo brings it back. Enter sends,
 Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphone button records;
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
 "Hey Redux" and a question sends it hands-free, even with the game focused (when it wakes on other
