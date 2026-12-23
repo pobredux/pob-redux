@@ -1,0 +1,23 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "stash_name": "Para birimi takibi",
+  "stash_description": "PoE1 ve PoE2 para birimlerinizi, özlerinizi, parçalarınızı, güçlendirmelerinizi ve lig malzemelerinizi lig profilleriyle takip edin.",
+  "stash_view": "Para birimi",
+  "stash_profile_select": "Etkin lig / depo profili",
+  "stash_profile_actions": "Profil işlemleri",
+  "stash_profile_new": "Yeni profil",
+  "stash_profile_rename": "Profili yeniden adlandır",
+  "stash_profile_delete": "Profili sil",
+  "stash_profile_delete_confirm": "“{name}” profili silinsin mi? Bu işlem geri alınamaz.",
+  "stash_profile_reset": "Sıfırla",
+  "stash_profile_reset_confirm": "Sıfırlansın mı?",
+  "stash_profile_new_placeholder": "Örn. SSF, HC, Lig",
+  "stash_profile_rename_placeholder": "Yeni ad",
+  "stash_save": "Kaydet",
+  "stash_tracked": "{count} eşya türü takip ediliyor",
+  "stash_search_placeholder": "Tüm depo sekmelerinde ara...",
+  "stash_legend": "Sol tık +1, sağ tık -1. Tıkladığınız yuvada fare tekerleğiyle miktarı değiştirin. 10 için Shift tuşunu basılı tutun. Miktarı yazmak için sayıya tıklayın.",
+  "stash_legend_hover": "Eşya ipucu için bir yuvanın üzerine gelin",
+  "stash_stack_size": "Yığın Boyutu",
+  "stash_qty_title": "Miktarı doğrudan yazmak için tıklayın"
+}
