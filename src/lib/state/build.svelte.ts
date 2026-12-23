@@ -1,4 +1,5 @@
 import { m } from "$lib/paraglide/messages";
+import { withAttribution, type SourceCredit } from "$lib/build-source";
 import type { CoreView } from "$lib/view-registry";
 import {
   engine,
@@ -81,6 +82,10 @@ class BuildStore {
 
   get loaded() {
     return this.info !== null;
+  }
+
+  async credit(source: SourceCredit | null) {
+    if (source) await this.run(async () => engine.setNotes(withAttribution((await engine.getNotes()).text, source)), { user: false });
   }
 
   async run<T>(fn: () => Promise<T>, opts: { sync?: boolean; user?: boolean } = {}): Promise<T | undefined> {

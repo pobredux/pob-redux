@@ -227,6 +227,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   gems and tree; each gem, gear or tree stage in it becomes a loadout. It also keeps the author's order:
   **Path** on the Tree tab and the numbers beside gems on the Skills tab. A Mobalytics build offers its PoB code and its Build Planner files, one at a time,
   **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
+  A build imported from a link (also by the assistant's load_build), or opened from a site's Open in PoB button, gets a "== Based on ==" block in its Notes
+  (title, site, page, build link); a build whose notes already carry one keeps that original credit. **Share current build** and **Replace with current build**
+  then put that credit in the shared notes and need the "I have permission to share this build" tick.
 - A PoE2 `.build` planner file has no item values and no attribute choices, so opening one fills them in
   and says so in the import messages: gear that lists stats as `#` (Maxroll's "Stat Priority") becomes example
   rares with each listed stat at its best tier for the build's level, rolled in the middle; "+5 to any

@@ -29,6 +29,7 @@
   import Spinner from "$lib/components/Spinner.svelte";
   import { scrollHint } from "$lib/scroll-hint";
   import { m } from "$lib/paraglide/messages";
+  import { creditedNotes, readAttribution, shareAllowed, sourceAttribution, type SourceCredit } from "$lib/build-source";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { formatDate, formatNumber } from "$lib/i18n/format";
 
@@ -77,6 +78,9 @@
   let title = $state("");
   let tags = $state<string[]>([]);
   let notes = $state("");
+  let rights = $state(false);
+  let credit = $state<SourceCredit | null>(null);
+  let replacing = $state<{ slug: string; credit: SourceCredit } | null>(null);
   let reporting = $state(false);
   let reason = $state("");
   let expanded = $state<Partial<Record<FacetKey, boolean>>>({});
@@ -455,13 +459,21 @@
     }
   }
 
-  function startShare() {
+  const basedOn = (c: SourceCredit) => m.community_based_on({ source: sourceAttribution(c, (title, author) => m.community_based_on_by({ title, author })) });
+
+  async function currentCredit() {
+    return readAttribution((await engine.getNotes().catch(() => ({ text: "" }))).text);
+  }
+
+  async function startShare() {
+    credit = await currentCredit();
     panel = "share";
     error = null;
     duplicate = null;
     title = build.info?.name ?? "";
     tags = [];
-    notes = "";
+    notes = credit ? basedOn(credit).slice(0, 2000) : "";
+    rights = false;
   }
 
   function startEdit() {
@@ -479,11 +491,13 @@
   }
 
   async function publish() {
+    if (!shareAllowed(credit, rights)) return;
     if (!(await signedInOrAsk())) return;
     duplicate = null;
+    const sent = credit ? creditedNotes(notes, credit, basedOn(credit)) : notes;
     await run("publish", async () => {
       try {
-        await community.publish({ game: game.current, title, notes, tags, code: await openCode(), facets: await openFacets() });
+        await community.publish({ game: game.current, title, notes: sent, tags, code: await openCode(), facets: await openFacets() });
         panel = "detail";
         say(m.community_published());
       } catch (e) {
@@ -517,8 +531,16 @@
   async function replaceCode() {
     const b = sel;
     if (!b) return;
+    const found = await currentCredit();
+    if (!shareAllowed(found, rights && replacing?.slug === b.slug)) {
+      if (replacing?.slug !== b.slug) rights = false;
+      replacing = { slug: b.slug, credit: found! };
+      return;
+    }
+    const next = found ? creditedNotes(b.notes, found, basedOn(found)) : b.notes;
     await run("replace", async () => {
-      await community.update(b.slug, { code: await openCode(), facets: await openFacets() });
+      await community.update(b.slug, { code: await openCode(), facets: await openFacets(), ...(next !== b.notes ? { notes: next } : {}) });
+      replacing = null;
       say(m.community_updated());
     });
   }
@@ -617,6 +639,9 @@
       <span class="label">{m.community_notes()}</span>
       <textarea class="textarea" rows="6" maxlength="2000" placeholder={m.community_notes_placeholder()} bind:value={notes} disabled={busy}></textarea>
     </label>
+    {#if mode === "share" && credit}
+      <label class="field"><span><input type="checkbox" bind:checked={rights} disabled={busy} /> {m.community_source_rights()}</span></label>
+    {/if}
     {#if error}
       <div class="err">
         <span>{error}</span>
@@ -625,7 +650,7 @@
     {/if}
     <div class="dacts">
       {#if mode === "share"}
-        <button class="btn primary" onclick={publish} disabled={busy || ggg.signingIn || build.busy > 0 || title.trim().length < 3}>
+        <button class="btn primary" onclick={publish} disabled={busy || !shareAllowed(credit, rights) || ggg.signingIn || build.busy > 0 || title.trim().length < 3}>
           {#if pending !== "publish"}<Icon name="paper-plane" size={13} />{/if}{@render busyLabel("publish", m.community_publish(), m.community_publishing())}
         </button>
       {:else}
@@ -940,7 +965,7 @@
       <div class="owner">
         <span class="label">{m.community_yours()}</span>
         <div class="dacts">
-          <button class="btn" onclick={replaceCode} disabled={busy || !build.info || build.busy > 0} title={build.info ? undefined : m.community_share_needs_build()}>
+          <button class="btn" onclick={replaceCode} disabled={busy || !build.info || build.busy > 0 || (replacing?.slug === sel.slug && !rights)} title={build.info ? undefined : m.community_share_needs_build()}>
             {#if pending !== "replace"}<Icon name="arrows-clockwise" size={13} />{/if}{@render busyLabel("replace", m.community_update_code(), m.community_updating())}
           </button>
           <button class="btn" onclick={startEdit} disabled={busy}><Icon name="pencil" size={13} />{m.community_edit()}</button>
@@ -948,6 +973,10 @@
             {#if pending !== "delete"}<Icon name="trash" size={13} />{/if}{@render busyLabel("delete", m.common_delete(), m.community_deleting())}
           </button>
         </div>
+        {#if replacing?.slug === sel.slug}
+          <p class="dim small">{basedOn(replacing.credit)}</p>
+          <label class="field"><span><input type="checkbox" bind:checked={rights} disabled={busy} /> {m.community_source_rights()}</span></label>
+        {/if}
       </div>
     {/if}
     {#if error}<div class="err"><span>{error}</span></div>{/if}
