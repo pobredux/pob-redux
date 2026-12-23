@@ -5046,6 +5046,15 @@ itemUtil.SLOT_SYNONYMS = {
 	helm = "Helmet", head = "Helmet", chest = "Body Armour", body = "Body Armour", armour = "Body Armour", armor = "Body Armour", bodyarmor = "Body Armour",
 	ring = "Ring 1", ring1 = "Ring 1", ring2 = "Ring 2", neck = "Amulet", flask = "Flask 1", charm = "Charm 1",
 }
+function itemUtil.slotShown(slot)
+	if type(slot.shown) ~= "function" then return true end
+	local ok, shown = pcall(slot.shown)
+	return ok and shown and true or false
+end
+-- A weapon slot is hidden while its set is not in use, but the character still has it.
+function itemUtil.slotAvailable(slot)
+	return not slot.inactive and (slot.weaponSet ~= nil or itemUtil.slotShown(slot))
+end
 function itemUtil.resolveSlotName(name)
 	if name == nil then return nil end
 	local raw = tostring(name)
@@ -5078,14 +5087,9 @@ function itemUtil.strictSlot(item, requested)
 		return slotName
 	end
 	local fits, taken = {}, {}
-	local function shown(slot)
-		if type(slot.shown) ~= "function" then return true end
-		local ok, s = pcall(slot.shown)
-		return ok and s and true or false
-	end
 	for _, slot in ipairs(itemsTab.orderedSlots) do
 		local name = slot.slotName
-		if (requested == nil or name:lower():find("^" .. family)) and not slot.inactive and shown(slot)
+		if (requested == nil or name:lower():find("^" .. family)) and not slot.inactive and itemUtil.slotShown(slot)
 			and (not slot.nodeId or spec.allocNodes[slot.nodeId]) and itemsTab:IsItemValidForSlot(item, name) then
 			if (slot.selItemId or 0) == 0 then return name end
 			fits[#fits + 1] = name
@@ -11838,6 +11842,7 @@ function plannerUtil.apply(dat, level, problems)
 		Amulet1 = "Amulet",
 		Ring1 = "Ring 1",
 		Ring2 = "Ring 2",
+		Ring3 = "Ring 3",
 	}
 	local gearAdded, gearHints, offhands = 0, {}, {}
 	local hintReport = { items = 0, wanted = 0, resolved = 0, skipped = {}, seen = {} }
@@ -11864,6 +11869,8 @@ function plannerUtil.apply(dat, level, problems)
 			local slotName = invMapIn[iid]
 			if not slotName and iid == "Flask1" then slotName = "Flask " .. (sx + 1) end
 			if not slotName and iid == "Charm1" then slotName = "Charm " .. (sx + 1) end
+			-- the game's own id for charms, whose columns follow the two flasks
+			if not slotName and iid == "Trinket1" and sx >= 2 then slotName = "Charm " .. (sx - 1) end
 			local text = tostring(slot.additional_text or "")
 			-- Guide sites wrap the hint text in their own markup (Maxroll:
 			-- `<rgb(1,2,3)>{<b>{name}}`) and pad it with headings and `#`
@@ -12942,6 +12949,7 @@ M.export_game_build = function(p)
 		["Amulet"] = "Amulet1",
 		["Ring 1"] = "Ring1",
 		["Ring 2"] = "Ring2",
+		["Ring 3"] = "Ring3",
 	}
 	local unknownGems = {}
 	local skillKeys = setmetatable({}, { __mode = "k" })
@@ -13013,7 +13021,7 @@ M.export_game_build = function(p)
 			local flask, charm = slotName:match("^Flask (%d)$"), slotName:match("^Charm (%d)$")
 			if flask then invId, sx = "Flask1", tonumber(flask) - 1 end
 			if charm then invId, sx = "Charm1", tonumber(charm) - 1 end
-			if item and invId and not slot.nodeId then
+			if item and invId and not slot.nodeId and itemUtil.slotAvailable(slot) then
 				local entry = { inventory_id = invId, slot_x = sx, slot_y = 0, additional_text = plannerUtil.itemText(item) }
 				if item.rarity == "UNIQUE" or item.rarity == "RELIC" then entry.unique_name = item.title or item.name end
 				snap.gear[#snap.gear + 1] = entry
@@ -16112,7 +16120,7 @@ end
 -- the original gear is restored at the end.
 -- ---------------------------------------------------------------------------
 
-gearUtil.OPT_SLOTS = { "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2" }
+gearUtil.OPT_SLOTS = { "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2", "Ring 3" }
 gearUtil.OPT_PRESETS = {
 	balanced = { dps = 1.0, life = 1.0, ehp = 1.0 },
 	defence = { dps = 0.5, life = 1.5, ehp = 1.5 },
@@ -17097,11 +17105,13 @@ gearUtil.JEWELLERY_PREFERENCE = IS_POE2 and {
 	Amulet = { "Stellar Amulet", "Solar Amulet", "Lunar Amulet", "Bloodstone Amulet", "Amber Amulet" },
 	["Ring 1"] = { "Ruby Ring", "Iron Ring" },
 	["Ring 2"] = { "Sapphire Ring", "Topaz Ring", "Iron Ring" },
+	["Ring 3"] = { "Topaz Ring", "Iron Ring" },
 	Belt = { "Heavy Belt", "Plate Belt", "Wide Belt", "Linen Belt" },
 } or {
 	Amulet = { "Onyx Amulet", "Citrine Amulet", "Amber Amulet", "Jade Amulet", "Lapis Amulet" },
 	["Ring 1"] = { "Diamond Ring", "Ruby Ring", "Iron Ring" },
 	["Ring 2"] = { "Sapphire Ring", "Topaz Ring", "Iron Ring" },
+	["Ring 3"] = { "Topaz Ring", "Iron Ring" },
 	Belt = { "Stygian Vise", "Leather Belt", "Heavy Belt" },
 }
 -- The weapon family to try when the main skill does not say.
@@ -17347,7 +17357,7 @@ end
 
 function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local slot = build.itemsTab.slots[slotName]
-	if not slot or slot.inactive then return nil, "no such slot" end
+	if not slot or not itemUtil.slotAvailable(slot) then return nil, "no such slot" end
 	local keys = cfg.keys or {}
 	if keys.hollowPalm and (slotName == "Weapon 1" or slotName == "Weapon 2") then
 		return nil, "kept empty for Hollow Palm Technique"
@@ -17702,7 +17712,7 @@ function gearUtil.runGearOpt(p)
 		local w2Wanted = gearUtil.buildWantsShield() or gearUtil.hasGiantsBlood() or optKeys.arcaneArchery or optKeys.lordOfTheWilds or (IS_POE2 and dmgKind == "spell")
 		for _, s in ipairs(gearUtil.OPT_SLOTS) do
 			local slot = build.itemsTab.slots[s]
-			if slot and not slot.inactive then
+			if slot and itemUtil.slotAvailable(slot) then
 				local filled = slot.selItemId and slot.selItemId ~= 0
 				local blocked = (optKeys.hollowPalm and (s == "Weapon 1" or s == "Weapon 2")) or (optKeys.smithMasterwork and s == "Body Armour")
 				if not blocked and (filled or s ~= "Weapon 2" or w2Wanted) then slots[#slots + 1] = s end

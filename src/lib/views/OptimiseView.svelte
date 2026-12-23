@@ -35,7 +35,7 @@
 
   $effect(() => opt.syncBuild());
 
-  const OPT_SLOTS = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2"];
+  const OPT_SLOTS = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2", "Ring 3"];
 
   $effect(() => {
     const lvl = summary?.characterLevel;

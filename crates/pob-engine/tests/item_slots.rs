@@ -78,3 +78,79 @@ fn a_gear_run_with_a_smaller_belt_keeps_the_charms() {
 
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn planner_files_place_charms_under_either_slot_name() {
+    let Some(root) = pob_root() else {
+        eprintln!("skipping: no PoB data (run pob-sync or set POB_ROOT)");
+        return;
+    };
+    let user_dir = std::env::temp_dir().join(format!("pob-engine-trinket-test-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: user_dir.clone(), cache_dir: None, data_dir: None }).expect("boot");
+    if engine.call("version", &Value::Null).unwrap()["game"] == "poe1" {
+        return;
+    }
+    for (id, first) in [("Trinket1", 2), ("Charm1", 0)] {
+        let slot = |x: i32, text: &str| json!({ "inventory_id": id, "slot_x": first + x, "slot_y": 0, "additional_text": text });
+        let file = json!({ "name": "charms", "passives": [], "skills": [], "inventory_slots": [slot(0, "Thawing Charm"), slot(1, "Ruby Charm")] });
+        engine.call("new_build", &json!({})).unwrap();
+        engine.call("import_game_build", &json!({ "json": file.to_string() })).unwrap();
+        let charm = |n: i32| {
+            engine
+                .eval(&format!("local t = launch.main.modes.BUILD.itemsTab; local i = t.items[t.slots['Charm {n}'].selItemId]; return i and i.baseName"))
+                .unwrap()
+        };
+        assert_eq!((charm(1), charm(2)), (json!("Thawing Charm"), json!("Ruby Charm")), "{id}");
+    }
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn the_third_ring_slot_reaches_planner_files_and_the_optimiser() {
+    let Some(root) = pob_root() else {
+        eprintln!("skipping: no PoB data (run pob-sync or set POB_ROOT)");
+        return;
+    };
+    let user_dir = std::env::temp_dir().join(format!("pob-engine-ring-test-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: user_dir.clone(), cache_dir: None, data_dir: None }).expect("boot");
+    if engine.call("version", &Value::Null).unwrap()["game"] == "poe1" {
+        return;
+    }
+    let ring = || {
+        engine
+            .eval("local t = launch.main.modes.BUILD.itemsTab; local i = t.items[t.slots['Ring 3'].selItemId]; return i and i.baseName")
+            .unwrap()
+    };
+    let planner_slots = |file: &str| -> Vec<Value> {
+        let file: Value = serde_json::from_str(file).unwrap();
+        file["inventory_slots"].as_array().into_iter().flatten().map(|s| s["inventory_id"].clone()).collect()
+    };
+    let export = || engine.call("export_game_build", &json!({})).unwrap()["files"][0]["json"].as_str().unwrap().to_owned();
+    let optimise = |slots: Value| engine.call("optimise_gear", &json!({ "slots": slots, "itemLevel": 60, "maxEhpDrop": false })).unwrap();
+
+    engine.call("new_build", &json!({ "ascendancy": "Ritualist", "level": 60 })).unwrap();
+    let node = engine
+        .eval("for id, n in pairs(launch.main.modes.BUILD.spec.nodes) do if n.dn == 'Unfurled Finger' then return id end end")
+        .unwrap();
+    engine.call("alloc_node", &json!({ "id": node })).unwrap();
+    engine.call("equip_item_raw", &json!({ "slot": "Ring 3", "text": "Rarity: NORMAL\nRuby Ring" })).unwrap();
+    assert_eq!(ring(), json!("Ruby Ring"));
+
+    let file = export();
+    assert!(planner_slots(&file).contains(&json!("Ring3")), "{file}");
+    let result = optimise(json!([]));
+    let slots: Vec<&Value> = result["proposals"].as_array().unwrap().iter().map(|p| &p["slot"]).collect();
+    assert!(slots.contains(&&json!("Ring 3")), "{result}");
+
+    engine.call("new_build", &json!({})).unwrap();
+    engine.call("import_game_build", &json!({ "json": file })).unwrap();
+    assert_eq!(ring(), json!("Ruby Ring"));
+
+    engine.call("dealloc_node", &json!({ "id": node })).unwrap();
+    assert!(!planner_slots(&export()).contains(&json!("Ring3")));
+    let result = optimise(json!(["Ring 3"]));
+    assert!(result["proposals"].as_array().unwrap().is_empty(), "{result}");
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}
