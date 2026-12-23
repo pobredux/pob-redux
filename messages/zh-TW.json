@@ -1673,6 +1673,7 @@
   "tree_points_asc": "昇華",
   "tree_level_short": "等級",
   "tree_search": "搜尋天賦點…（Enter 跳轉）",
+  "tree_search_title": "必須符合每個詞。可用 \"完整片語\"、cold|fire、notable、keystone 或 oil: amber。",
   "tree_center_class": "定位到職業",
   "tree_class_title": "定位到職業起始點（h）",
   "tree_center_asc": "定位到昇華",

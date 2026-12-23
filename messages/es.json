@@ -1836,6 +1836,7 @@
   "tree_points_asc": "asc",
   "tree_level_short": "Nv.",
   "tree_search": "Buscar nodos… (Intro salta)",
+  "tree_search_title": "Deben coincidir todas las palabras. Usa \"frase exacta\", frío|fuego, notable, keystone u oil: amber.",
   "tree_center_class": "Centrar en la clase",
   "tree_class_title": "Centrar en el inicio de la clase (h)",
   "tree_center_asc": "Centrar en la ascendencia",

@@ -2240,6 +2240,7 @@
   "tree_points_asc": "восх",
   "tree_level_short": "Ур.",
   "tree_search": "Поиск узлов… (Enter — перейти)",
+  "tree_search_title": "Должны совпасть все слова. Можно: \"точная фраза\", холод|огонь, notable, keystone или oil: amber.",
   "tree_center_class": "Центрировать на классе",
   "tree_class_title": "Центрировать на старте класса (h)",
   "tree_center_asc": "Центрировать на восхождении",

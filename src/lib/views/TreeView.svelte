@@ -47,6 +47,7 @@
   import { goTo } from "$lib/state/tabs.svelte";
   import { slotLabel } from "$lib/pob-labels";
   import { recipeArt } from "$lib/item-art";
+  import { nodeSearch } from "$lib/tree/search";
   import { wheelX, zoomDelta } from "$lib/wheel-x";
 
   let timelessOpen = $state(false);
@@ -589,7 +590,7 @@
     if (j?.view !== "tree" || !model) return;
     untrack(() => {
       ui.jump = null;
-      search = j.name;
+      search = `"${j.name}"`;
       jumpTo(j.node);
     });
   });
@@ -2535,10 +2536,9 @@
   });
 
   $effect(() => {
-    const q = search.trim().toLowerCase();
-    const minLen = /[\u3040-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/.test(q) ? 1 : 2;
+    const found = nodeSearch(search);
     const loc = gameLocale.active;
-    if (!model || q.length < minLen) {
+    if (!model || !found) {
       matches = new Set();
       invalidate();
       return;
@@ -2546,14 +2546,7 @@
     const s = new Set<number>();
     for (const n of model.nodes.values()) {
       if (n.hidden || n.r <= 0) continue;
-      if (
-        n.name.toLowerCase().includes(q) ||
-        n.stats.some((t) => t.toLowerCase().includes(q)) ||
-        (n.isVariant && n.options?.some((o) => o.name.toLowerCase().includes(q) || o.stats.some((t) => t.toLowerCase().includes(q)))) ||
-        (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((t) => loc.statLine(t).toLowerCase().includes(q))))
-      ) {
-        s.add(n.id);
-      }
+      if (found(n, loc ? [loc.passive(n.name), ...n.stats.map((t) => loc.statLine(t))] : [])) s.add(n.id);
     }
     matches = s;
     invalidate();
@@ -2831,7 +2824,7 @@
     {/if}
     <div class="group">
       <span class="hinted">
-        <input class="input search" placeholder={m.tree_search()} bind:value={search} bind:this={searchEl} oninput={clearFocus} onkeydown={(e) => e.key === "Enter" && jumpToMatch()} />
+        <input class="input search" placeholder={m.tree_search()} title={m.tree_search_title()} bind:value={search} bind:this={searchEl} oninput={clearFocus} onkeydown={(e) => e.key === "Enter" && jumpToMatch()} />
         {#if !search}<Kbd keys="Mod+F" hint />{/if}
       </span>
       {#if matches.size}<span class="dim num">{matches.size}</span>{/if}

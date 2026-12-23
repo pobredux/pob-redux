@@ -1836,6 +1836,7 @@
   "tree_points_asc": "asc",
   "tree_level_short": "Niv.",
   "tree_search": "Rechercher des nœuds… (Entrée pour y aller)",
+  "tree_search_title": "Chaque mot doit correspondre. Utilisez \"phrase exacte\", froid|feu, notable, keystone ou oil: amber.",
   "tree_center_class": "Centrer sur la classe",
   "tree_class_title": "Centrer sur le départ de la classe (h)",
   "tree_center_asc": "Centrer sur l'ascendance",

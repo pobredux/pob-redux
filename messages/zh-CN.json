@@ -1673,6 +1673,7 @@
   "tree_points_asc": "升华",
   "tree_level_short": "等级",
   "tree_search": "搜索天赋点…（Enter 跳转）",
+  "tree_search_title": "必须匹配每个词。可用 \"完整短语\"、cold|fire、notable、keystone 或 oil: amber。",
   "tree_center_class": "定位到职业",
   "tree_class_title": "定位到职业起始点（h）",
   "tree_center_asc": "定位到升华",
