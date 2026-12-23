@@ -10,6 +10,7 @@ return {
 	["EmergentPossibility"] = "Emergent Possibility",
 	["EmergentProtection"] = "Emergent Protection",
 	["EmergentVigour"] = "Emergent Vigour",
+	["IdolBat"] = "Bat Idol",
 	["IdolCorrupted1"] = "Idol of the Sycophant",
 	["IdolCorrupted2"] = "Idol of the Martyr",
 	["IdolCorrupted3"] = "Idol of the Pharisee",

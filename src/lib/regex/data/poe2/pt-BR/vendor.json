@@ -1,5 +1,5 @@
 {
- "version": "1.0.0.5",
+ "version": "1.0.1.1",
  "links": false,
  "stats": [
   [
@@ -385,7 +385,7 @@
       "lo": 17,
       "hi": 20,
       "level": 2,
-      "frag": "ientad"
+      "frag": "do ori"
      },
      {
       "name": "Cobalto",
@@ -709,7 +709,7 @@
       "lo": 27,
       "hi": 32,
       "level": 60,
-      "frag": "a águ"
+      "frag": "águ"
      },
      {
       "name": "(Arquimago)",
@@ -854,7 +854,7 @@
       "lo": 2,
       "hi": 4,
       "level": 8,
-      "frag": "uscad"
+      "frag": "do bu"
      },
      {
       "name": "do Diácono",
@@ -1009,8 +1009,7 @@
       "name": "do Espírito",
       "lo": 26,
       "hi": 29,
-      "level": 54,
-      "frag": "\\bdo espí"
+      "level": 54
      },
      {
       "name": "Fulgente",
@@ -1222,7 +1221,7 @@
       "lo": 16,
       "hi": 20,
       "level": 24,
-      "frag": "o dra"
+      "frag": "o drago"
      },
      {
       "name": "do Forno",
@@ -1361,8 +1360,7 @@
       "name": "do Temporal",
       "lo": 21,
       "hi": 25,
-      "level": 37,
-      "frag": "do tempo"
+      "level": 37
      },
      {
       "name": "da Tormenta",
@@ -1376,7 +1374,7 @@
       "lo": 31,
       "hi": 35,
       "level": 60,
-      "frag": "o vó"
+      "frag": "vó"
      },
      {
       "name": "do Relâmpago",
@@ -2360,8 +2358,8 @@
     "names": [
      {
       "name": "do Aprendiz",
-      "lo": 9,
-      "hi": 14,
+      "lo": 14,
+      "hi": 18,
       "level": 1
      },
      {
@@ -2372,8 +2370,8 @@
      },
      {
       "name": "do Adepto",
-      "lo": 15,
-      "hi": 20,
+      "lo": 19,
+      "hi": 23,
       "level": 16,
       "frag": "do ade"
      },
@@ -2392,8 +2390,8 @@
      },
      {
       "name": "do Erudito",
-      "lo": 21,
-      "hi": 26,
+      "lo": 24,
+      "hi": 28,
       "level": 33
      },
      {
@@ -2405,8 +2403,8 @@
      },
      {
       "name": "do Professor",
-      "lo": 27,
-      "hi": 32,
+      "lo": 29,
+      "hi": 34,
       "level": 46,
       "frag": "o profes"
      },
@@ -2415,14 +2413,14 @@
       "lo": 22,
       "hi": 25,
       "level": 55,
-      "frag": "\\bdo ocu"
+      "frag": "do ocu"
      },
      {
       "name": "do Ocultista",
-      "lo": 33,
-      "hi": 38,
+      "lo": 35,
+      "hi": 41,
       "level": 60,
-      "frag": "\\bdo ocu"
+      "frag": "do ocu"
      },
      {
       "name": "Do Encantador",
@@ -2438,8 +2436,8 @@
      },
      {
       "name": "do Encantador",
-      "lo": 39,
-      "hi": 45,
+      "lo": 42,
+      "hi": 48,
       "level": 75
      },
      {
@@ -3054,7 +3052,7 @@
       "lo": 1,
       "hi": 1,
       "level": 5,
-      "frag": "o capat"
+      "frag": "do capa"
      },
      {
       "name": "(Déspota)",

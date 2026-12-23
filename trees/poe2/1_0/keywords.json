@@ -177,7 +177,7 @@
       "term": "Buff/Debuff Magnitude"
     },
     "BuriedBlade": {
-      "definition": "Buried Blade is a [Trigger|Triggered] skill which is [Trigger|Triggered] certain skills and effects, such as Earthrend.\n\nIt makes a blade emerge from the ground, damaging nearby enemies and persisting for a duration. These Blades can be charged by [Chain|Chaining] [Lightning] beams, causing them to fire their own [Chain] [Lightning] at nearby targets.",
+      "definition": "Buried Blade is a [Trigger|Triggered] skill which is [Trigger|Triggered] by certain skills and effects, such as Earthrend.\n\nIt makes a blade emerge from the ground, damaging nearby enemies and persisting for a duration. These Blades can be charged by [Chain|Chaining] [Lightning] beams, causing them to fire their own [Chain] [Lightning] at nearby targets.",
       "term": "Buried Blade"
     },
     "Burning": {
@@ -493,7 +493,7 @@
       "term": "Faster Start of Energy Shield Recharge"
     },
     "FesteringWounds": {
-      "definition": "[Poison] has 2% more [BuffEffect|Effect] on targets per Festering Wound they have. Targets can have up to 20 Festering Wounds, each of which lasts for 4 seconds by default.",
+      "definition": "[Poison] has 2% more [BuffEffect|Effect] on targets per Festering Wound they have. Targets can have up to 20 Festering Wounds, each of which lasts for 8 seconds by default.",
       "term": "Festering Wounds"
     },
     "FinalStrike": {
@@ -693,7 +693,7 @@
       "term": "Killing Blow"
     },
     "Killstreak": {
-      "definition": "Killstreak causes you to become stronger the more monsters you kill within an area, unlocking bonuses at the milestones below.\n\nMilestone rewards are permanent within each area. If you go 8 seconds without killing an enemy, your Killstreak resets to the highest milestone you've achieved.\n\nMilestones:\n• 25: 15% More [Evasion] and [EnergyShield|Energy Shield]\n• 60: Gain 20 [ReapersTouch|Reapers Touch] (once per area)\n• 100: Gain 5 life on [OpeningBlow|Opening Blow]\n• 150: Enemies in your [Presence] are [Haunted]\n• 250: 8% increased [SkillSpeed|Skill Speed]\n• 400: [Intimidate] enemies in your [Presence] on kill\n• 600: Gain 5% increased [Critical|Critical Hit] chance per second up to 40%, resetting when you [Critical|Critically Hit]\n• 800: 50% increased [OpeningBlow|Opening Blow] Threshold\n• 1000: [CullingStrike|Culling Strike] against [Rarity|Unique] Enemies, with 100% increased [CullingStrike|Culling Strike] Threshold",
+      "definition": "Killstreak causes you to become stronger the more monsters you kill within an area, unlocking bonuses at the milestones below.\n\nMilestone rewards are permanent within each area. If you go 8 seconds without killing an enemy, your Killstreak resets to the highest milestone you've achieved.\n\nMilestones:\n• 25: 15% More [Evasion] and [EnergyShield|Energy Shield]\n• 60: Gain 20 [ReapersTouch|Reapers Touch] (once per area)\n• 100: Gain 5 life on [OpeningBlow|Opening Blow]\n• 150: 30% increased Damage\n• 200: Enemies in your [Presence] are\n[Haunted] for 4 seconds\n• 250: 8% increased [SkillSpeed|Skill Speed]\n• 350: [Intimidate] enemies in your [Presence] on kill\n• 450: 10% increased Movement Speed\n• 600: Gain 5% increased [Critical|Critical Hit] chance per second up to 40%, resetting when you [Critical|Critically Hit]\n• 800: 50% increased [OpeningBlow|Opening Blow] Threshold\n• 1000: [CullingStrike|Culling Strike] against [Rarity|Unique] Enemies, with 100% increased [CullingStrike|Culling Strike] Threshold",
       "term": "Killstreak"
     },
     "Knockback": {
@@ -977,11 +977,11 @@
       "term": "Ravenous"
     },
     "ReadyStance": {
-      "definition": "Some [Sword] Skills can be held down to enter a [Channelling|Channelled] Ready Stance after the Skill ends. Many [Sword] Skills have more powerful effects if used while in Ready Stance. The Skill that places you in Ready Stance may also be able to place you in Blood Stance or Sand Stance, which grant even more powerful effects to specific Skills. These stances otherwise function identically to, and count as, Ready Stance.\n\nUsing a Skill normally breaks you out of Ready Stance, but [Warcry|Warcries] and [Mark|Marks] maintain Ready Stance when used.\n\nReady Stance can be [Channelling|Channelled] indefinitely, but you move more slowly while doing so.",
+      "definition": "Some [Sword] Skills can be held down to enter a [Channelling|Channelled] Ready Stance after the Skill ends. Many [Sword] Skills have more powerful effects if used while in Ready Stance. Skills may also be able to place you in Blood or Sand Stance, from which specific Skills gain additional benefits. These stances otherwise function identically to, and count as, Ready Stance. \n\nA Skill which could benefit from Blood or Sand Stance will only benefit from a single stance unless [DualWield|Dual Wielding]. If multiple stances could be chosen when not [DualWield|Dual Wielding], [WeaponSets|Weapon Set] 1 will prioritise Blood, and [WeaponSets|Weapon Set] 2 will prioritise Sand.\n\nUsing a Skill normally breaks you out of Ready Stance, but [Warcry|Warcries] and [Mark|Marks] maintain Ready Stance when used.\n\nReady Stance can be [Channelling|Channelled] indefinitely, but you move more slowly while doing so.",
       "term": "Ready Stance"
     },
     "ReapersTouch": {
-      "definition": "You can have up to 100 Reaper's Touch.\n\nYou lose 1 Reaper's Touch if able when [Hit|Hitting] a [MonsterRarity|Normal] or [MonsterRarity|Magic] target to give that [Hit] [CullingStrike|Culling Strike] and infinite [CullingStrike|Culling Strike] threshold.\n\nAll Reaper's Touch is lost if you go 10 seconds without gaining any.",
+      "definition": "You can have up to 100 Reaper's Touch.\n\nYou lose 1 Reaper's Touch if able when [Hit|Hitting] a [MonsterRarity|Normal] or [MonsterRarity|Magic] target to give that [Hit] [CullingStrike|Culling Strike] and infinite [CullingStrike|Culling Strike] threshold.\n\nAll Reaper's Touch is lost if you go 15 seconds without gaining any.",
       "term": "Reaper's Touch"
     },
     "Rearm": {
@@ -1277,7 +1277,7 @@
       "term": "Tower Shields"
     },
     "Trap": {
-      "definition": "Traps are [Two-Handed] ranged weapons that require [Dexterity] and [Intelligence] to equip.\n\nTraps cannot be used to [Attack] directly. Instead, they can be thrown to a target location, where they will arm after a short delay. Once it is armed, nearby enemies will [Trigger] the Trap. Trap Skills tend to be area of effect explosions, and have cooldowns that can store multiple uses.\n\nBy default:\n• Traps arm 0.4 seconds after landing, affected by modifiers to [DetonationTime|Detonation Time]\n• Armed Traps [Trigger] if there is an enemy within 1.6 metres of them\n• Your Trap [Limit] is 5\n\nTraps will not [Trigger] while you are in [Stealth], but throwing a Trap does not break [Stealth]. Entering [Stealth] causes Traps to regain a cooldown use.\n\nIf multiple Traps would [Trigger] at the same time (such as when you break [Stealth]), they [Trigger] in the order in which they were placed with a short delay between each.",
+      "definition": "Traps are [Two-Handed] ranged weapons that require [Dexterity] and [Intelligence] to equip.\n\nTraps cannot be used to [Attack] directly. Instead, they can be thrown to a target location, where they will arm after a short delay. Once it is armed, nearby enemies will [Trigger] the Trap. Trap Skills tend to be area of effect explosions, and have cooldowns that can store multiple uses.\n\nBy default:\n• Traps arm 0.4 seconds after landing, affected by modifiers to [DetonationTime|Detonation Time]\n• Armed Traps [Trigger] if there is an enemy within 1.6 metres of them\n• Your Trap [Limit] is 7\n\nTraps will not [Trigger] while you are in [Stealth], but throwing a Trap does not break [Stealth]. Entering [Stealth] causes Traps to regain a cooldown use.\n\nIf multiple Traps would [Trigger] at the same time (such as when you break [Stealth]), they [Trigger] in the order in which they were placed with a short delay between each.",
       "term": "Traps"
     },
     "Trigger": {
@@ -1392,6 +1392,7 @@
     "+1 to Evasion Rating per 1 Item Energy Shield on Equipped Helmet": "+1 to [Evasion] Rating per 1 [ItemEnergyShield|Item Energy Shield] on Equipped Helmet",
     "+1 to Level of all Chaos Skills": "+1 to Level of all [Chaos] Skills",
     "+1 to Level of all Cold Skills": "+1 to Level of all [Cold] Skills",
+    "+1 to Level of all Fire Skills": "+1 to Level of all [Fire] Skills",
     "+1 to Level of all Trap Skills": "+1 to Level of all [Trap] Skills",
     "+1 to Maximum Endurance Charges": "+1 to Maximum [Charges|Endurance Charges]",
     "+1 to Maximum Energy Shield per 12 Item Evasion on Equipped Body Armour": "+1 to Maximum [EnergyShield|Energy Shield] per 12 [ItemEvasion|Item Evasion] on Equipped Body Armour",
@@ -1421,7 +1422,7 @@
     "+1% to Maximum Lightning Resistance": "+1% to [MaximumResistances|Maximum Lightning Resistance]",
     "+1% to Maximum Lightning Resistance per 3 Green Support Gems Socketed": "+1% to [MaximumResistances|Maximum Lightning Resistance] per 3 Green [SupportGem|Support Gems] Socketed",
     "+1% to Maximum Lightning Resistance while Shapeshifted": "+1% to [MaximumResistances|Maximum Lightning Resistance] while [Shapeshift|Shapeshifted]",
-    "+1% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently": "+1% to [MaximumResistances|Maximum Resistances] of each [ElementalDamage|Elemental] Damage Type you have been [Hit] with [Recently]",
+    "+1% to all Maximum Elemental Resistances": "+1% to all [MaximumResistances|Maximum Elemental Resistances]",
     "+1% to all Maximum Elemental Resistances if you have at": "+1% to all [MaximumResistances|Maximum Elemental Resistances] if you have at",
     "+10 to Armour": "+10 to [Armour]",
     "+10 to Dexterity": "+10 to [Dexterity]",
@@ -1480,6 +1481,7 @@
     "+2% to Maximum Fire Resistance if you have at least 5 Red Support Gems Socketed": "+2% to [MaximumResistances|Maximum Fire Resistance] if you have at least 5 Red [SupportGem|Support Gems] Socketed",
     "+2% to Maximum Fire Resistance while Ignited": "+2% to [MaximumResistances|Maximum Fire Resistance] while [Ignite|Ignited]",
     "+2% to Maximum Lightning Resistance if you have at least 5 Green Support Gems Socketed": "+2% to [MaximumResistances|Maximum Lightning Resistance] if you have at least 5 Green [SupportGem|Support Gems] Socketed",
+    "+2% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently": "+2% to [MaximumResistances|Maximum Resistances] of each [ElementalDamage|Elemental] Damage Type you have been [Hit] with [Recently]",
     "+2% to Quality of all Skills": "+2% to [Quality] of all Skills",
     "+2% to maximum Block chance": "+2% to maximum [Block] chance",
     "+20 to Armour": "+20 to [Armour]",
@@ -1738,6 +1740,7 @@
     "10% reduced Projectile Speed for Spell Skills": "10% reduced [Projectile] Speed for [Spell] Skills",
     "10% reduced Slowing Potency of Debuffs on You": "10% reduced [Slow|Slowing] Potency of [Debuff|Debuffs] on You",
     "10% reduced Spell Area Damage": "10% reduced [Spell] Area Damage",
+    "10% reduced Trap Detonation Time": "10% reduced [Trap] [DetonationTime|Detonation Time]",
     "10% reduced additional Life Loss from Corrupted Blood": "10% reduced additional [LifeLoss|Life Loss] from [CorruptedBlood|Corrupted Blood]",
     "10% reduced duration of Ailments on you": "10% reduced duration of [Ailments] on you",
     "10% reduced effect of Curses on you": "10% reduced [BuffEffect|effect] of [Curse|Curses] on you",
@@ -1881,6 +1884,7 @@
     "15% increased Charm Charges gained": "15% increased [Charm] Charges gained",
     "15% increased Chill Duration on Enemies": "15% increased [Chill] Duration on Enemies",
     "15% increased Chill and Freeze Duration on Enemies": "15% increased [Chill] and [Freeze] Duration on Enemies",
+    "15% increased Cold Damage": "15% increased [Cold] Damage",
     "15% increased Cooldown Recovery Rate": "15% increased [CooldownRecovery|Cooldown Recovery Rate]",
     "15% increased Cooldown Recovery Rate for Grenade Skills": "15% increased Cooldown Recovery Rate for [Grenade] Skills",
     "15% increased Cost Efficiency": "15% increased Cost [Efficiency]",
@@ -2003,6 +2007,7 @@
     "15% reduced Presence Area of Effect": "15% reduced [Presence] Area of Effect",
     "15% reduced Slowing Potency of Debuffs on You": "15% reduced [Slow|Slowing] Potency of [Debuff|Debuffs] on You",
     "15% reduced Spell Damage": "15% reduced [Spell] Damage",
+    "15% reduced Trap Detonation Time": "15% reduced [Trap] [DetonationTime|Detonation Time]",
     "15% reduced effect of Curses on you": "15% reduced [BuffEffect|effect] of [Curse|Curses] on you",
     "15% reduced effect of Shock on you": "15% reduced [BuffEffect|effect] of [Shock] on you",
     "16% increased Armour": "16% increased [Armour]",
@@ -2330,6 +2335,7 @@
     "25% increased Evasion Rating": "25% increased [Evasion|Evasion Rating]",
     "25% increased Evasion Rating while Parrying": "25% increased [Evasion|Evasion Rating] while [Parry|Parrying]",
     "25% increased Evasion Rating while Sprinting": "25% increased [Evasion|Evasion Rating] while [Sprint|Sprinting]",
+    "25% increased Exposure Effect": "25% increased [Exposure] Effect",
     "25% increased Fire Damage": "25% increased [Fire] Damage",
     "25% increased Freeze Buildup": "25% increased [Freeze] Buildup",
     "25% increased Freeze Threshold": "25% increased [FreezeThreshold|Freeze Threshold]",
@@ -2357,6 +2363,7 @@
     "25% increased Presence Area of Effect": "25% increased [Presence] Area of Effect",
     "25% increased Reservation Efficiency of Companion Skills": "25% increased [Reservation] [Efficiency] of [Companion] Skills",
     "25% increased Shock Duration": "25% increased [Shock] Duration",
+    "25% increased Spell Damage": "25% increased [Spell] Damage",
     "25% increased Spell Damage if you've dealt a Critical Hit Recently": "25% increased [Spell] Damage if you've dealt a [Critical|Critical Hit] [Recently]",
     "25% increased Spell Damage while on Full Energy Shield": "25% increased [Spell] Damage while on Full [EnergyShield|Energy Shield]",
     "25% increased Stun Threshold": "25% increased [StunThreshold|Stun Threshold]",
@@ -2527,7 +2534,6 @@
     "30% increased Pin Buildup": "30% increased [Pinned|Pin] Buildup",
     "30% increased Presence Area of Effect": "30% increased [Presence] Area of Effect",
     "30% increased Projectile Damage if you've dealt a Melee Hit in the past eight seconds": "30% increased [Projectile] Damage if you've dealt a [Melee] [Hit] in the past eight seconds",
-    "30% increased Spell Damage": "30% increased [Spell] Damage",
     "30% increased Spell Damage if you've used a Mana Flask in the past 8 seconds": "30% increased [Spell] Damage if you've used a Mana [Flask] in the past 8 seconds",
     "30% increased Spell Damage while wielding a Martial Weapon": "30% increased [Spell] Damage while wielding a [MartialWeapon|Martial Weapon]",
     "30% increased Spell Damage while you have Arcane Surge": "30% increased Spell Damage while you have [ArcaneSurge|Arcane Surge]",
@@ -2639,6 +2645,7 @@
     "40% increased Critical Damage Bonus if you've gained a Power Charge Recently": "40% increased [CriticalDamageBonus|Critical Damage Bonus] if you've gained a [Charges|Power Charge] [Recently]",
     "40% increased Critical Damage Bonus with Ambushing Skills": "40% increased [CriticalDamageBonus|Critical Damage Bonus] with [Ambushing] Skills",
     "40% increased Critical Damage Bonus with Spears": "40% increased [CriticalDamageBonus|Critical Damage Bonus] with [Spear|Spears]",
+    "40% increased Critical Damage Bonus with Traps": "40% increased [CriticalDamageBonus|Critical Damage Bonus] with [Trap|Traps]",
     "40% increased Crossbow Reload speed": "40% increased [Crossbow] [Reload] speed",
     "40% increased Culling Strike Threshold against Immobilised Enemies": "40% increased [CullingStrike|Culling Strike] Threshold against [Immobilised] Enemies",
     "40% increased Culling Strike Threshold against Rare or Unique Enemies": "40% increased [CullingStrike|Culling Strike] Threshold against [Rarity|Rare or Unique] Enemies",
@@ -2848,6 +2855,7 @@
     "6% increased Attack Speed with One Handed Melee Weapons": "6% increased [Attack] Speed with One Handed [Melee] Weapons",
     "6% increased Attack and Cast Speed with Lightning Skills": "6% increased [Attack] and Cast Speed with [Lightning] Skills",
     "6% increased Cast Speed for each different Spell you've Cast in the last eight seconds": "6% increased Cast Speed for each different [Spell] you've Cast in the last eight seconds",
+    "6% increased Cast Speed per Spell Echoed Recently, up to 30%": "6% increased Cast Speed per [Spell] Echoed [Recently], up to 30%",
     "6% increased Cooldown Recovery Rate": "6% increased [CooldownRecovery|Cooldown Recovery Rate]",
     "6% increased Cooldown Recovery Rate for throwing Traps": "6% increased [CooldownRecovery|Cooldown Recovery Rate] for throwing [Trap|Traps]",
     "6% increased Curse Magnitudes": "6% increased [Curse] [BuffMagnitude|Magnitudes]",
@@ -3157,7 +3165,7 @@
     "Charms applied to you have 100% increased Effect per empty Charm slot": "[Charm|Charms] applied to you have 100% increased Effect per empty [Charm] slot",
     "Charms applied to you have 25% increased Effect": "[Charm|Charms] applied to you have 25% increased Effect",
     "Charms gain 0.2 charges per Second": "[Charm|Charms] gain 0.2 charges per Second",
-    "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation": "Chosen Skill has 100% increased [Ward|Runic Ward] Cost [Efficiency] and no Reservation",
+    "Chosen Skill has 100% increased Runic Ward Cost Efficiency and no base Reservation": "Chosen Skill has 100% increased [Ward|Runic Ward] Cost [Efficiency] and no base Reservation",
     "Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes": "[Cold] Damage from [Hit|Hits] also [Contributes] to [Flammability] and [Ignite] [BuffMagnitude|Magnitudes]",
     "Collect all Remnants in your Presence when Stealth breaks": "Collect all [Remnant|Remnants] in your [Presence] when [Stealth] breaks",
     "Companions deal 10% increased Damage": "[Companion|Companions] deal 10% increased Damage",
@@ -3268,6 +3276,7 @@
     "Double Adaptation Effect": "Double [Adaptation] Effect",
     "Double the number of your Poisons that targets can be affected by at the same time": "Double the number of your [Poison|Poisons] that targets can be affected by at the same time",
     "Echoed Spells have 25% increased Area of Effect": "Echoed [Spell|Spells] have 25% increased Area of Effect",
+    "Echoed Spells have 8% increased Area of Effect": "Echoed [Spell|Spells] have 8% increased Area of Effect",
     "Electrocute you inflict with Hazards can be Consumed an additional time": "[Electrocute] you inflict with [Hazard|Hazards] can be [Consume|Consumed] an additional time",
     "Elemental Damage also Contributes to Bleeding Magnitude": "[ElementalDamage|Elemental Damage] also [Contributes] to [Bleeding] [BuffMagnitude|Magnitude]",
     "Empowered Attacks Gain 15% of Physical Damage as Extra Fire damage": "[Empowered] [Attack|Attacks] [Gain] 15% of [Physical] Damage as Extra [Fire] damage",
@@ -3285,7 +3294,7 @@
     "Enemies Cannot Leech Life From you while you have a Totem": "Enemies Cannot [Leech] Life From you while you have a [Totem]",
     "Enemies Frozen by you have -8% to Cold Resistance": "Enemies [Freeze|Frozen] by you have -8% to Cold Resistance",
     "Enemies Frozen by you take 20% increased Cold Damage": "Enemies [Frozen] by you take 20% increased [Cold] Damage",
-    "Enemies Ignited by you have -5% to Fire Resistance": "Enemies [Ignite|Ignited] by you have -5% to Fire [Resistances|Resistance]",
+    "Enemies Ignited by you have -15% to Fire Resistance": "Enemies [Ignite|Ignited] by you have -15% to Fire [Resistances|Resistance]",
     "Enemies Ignited by you permanently take 1% increased Fire Damage for each second they have ever been Ignited by you, up to a maximum of 10%": "Enemies [Ignite|Ignited] by you permanently take 1% increased [Fire] Damage for each second they have ever been [Ignite|Ignited] by you, up to a maximum of 10%",
     "Enemies Pinned by you cannot deal Critical Hits": "Enemies [Pinned] by you cannot deal [Critical|Critical Hits]",
     "Enemies Pinned by you deal 25% reduced Damage": "Enemies [Pinned] by you deal 25% reduced Damage",
@@ -3379,6 +3388,7 @@
     "Gain 10 Life on dealing an Opening Blow": "Gain 10 Life on dealing an [OpeningBlow|Opening Blow]",
     "Gain 10% of Damage as Extra Cold Damage while you have a Totem": "[Gain] 10% of Damage as Extra [Cold] Damage while you have a [Totem]",
     "Gain 10% of Damage as Extra Damage of a random Element": "[Gain] 10% of Damage as Extra Damage of a random [ElementalDamage|Element]",
+    "Gain 10% of Damage as Extra Fire Damage": "[Gain] 10% of Damage as Extra [Fire] Damage",
     "Gain 10% of Damage as Extra Fire Damage while you have a Totem": "[Gain] 10% of Damage as Extra [Fire] Damage while you have a [Totem]",
     "Gain 10% of Damage as Extra Lightning Damage while you have a Totem": "[Gain] 10% of Damage as Extra [Lightning] Damage while you have a [Totem]",
     "Gain 10% of Damage as Extra Physical Damage": "[Gain] 10% of Damage as Extra [Physical] Damage",
@@ -3431,7 +3441,6 @@
     "Gain 8 Rage when you use a Life Flask": "Gain 8 [Rage] when you use a Life [Flask]",
     "Gain 8% of Damage as Extra Cold Damage while Shapeshifted": "[Gain] 8% of Damage as Extra [Cold] Damage while [Shapeshift|Shapeshifted]",
     "Gain 8% of Damage as Extra Damage of a random Element while Shapeshifted": "[Gain] 8% of Damage as Extra Damage of a random [ElementalDamage|Element] while [Shapeshift|Shapeshifted]",
-    "Gain 8% of Damage as Extra Fire Damage": "[Gain] 8% of Damage as Extra [Fire] Damage",
     "Gain 8% of Damage as Extra Fire Damage while Shapeshifted": "[Gain] 8% of Damage as Extra [Fire] Damage while [Shapeshift|Shapeshifted]",
     "Gain 8% of Damage as Extra Lightning Damage while Shapeshifted": "[Gain] 8% of Damage as Extra [Lightning] Damage while [Shapeshift|Shapeshifted]",
     "Gain 8% of Damage as Extra Physical Damage": "[Gain] 8% of Damage as Extra [Physical] Damage",
@@ -3854,7 +3863,7 @@
     "Skills used while Readied have 30% increased amount Leeched": "Skills used while [ReadyStance|Readied] have 30% increased amount [Leech|Leeched]",
     "Skills used while Readied have 40% increased Bleeding Magnitude": "Skills used while [ReadyStance|Readied] have 40% increased [Bleeding] [BuffMagnitude|Magnitude]",
     "Skills used while Readied have 50% increased Critical Damage Bonus": "Skills used while [ReadyStance|Readied] have 50% increased [CriticalDamageBonus|Critical Damage Bonus]",
-    "Skills which Throw Traps have +1 Cooldown Use": "Skills which Throw [Trap|Traps] have +1 Cooldown Use",
+    "Skills which Throw Traps have +1 Cooldown use": "Skills which Throw [Trap|Traps] have +1 Cooldown use",
     "Skills which require Glory generate 1 Glory every 2 seconds": "Skills which require [Glory] generate 1 [Glory] every 2 seconds",
     "Skills which require Glory generate 3 Glory every 2 seconds": "Skills which require [Glory] generate 3 [Glory] every 2 seconds",
     "Slam Skills have 8% increased Area of Effect": "[Slam] Skills have 8% increased Area of Effect",

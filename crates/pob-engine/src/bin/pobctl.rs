@@ -428,7 +428,7 @@ fn corpus_commit(dir: &std::path::Path) -> Value {
             .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
     };
     match git(&["rev-parse", "HEAD"]) {
-        Some(sha) if git(&["status", "--porcelain"]).is_some_and(|s| !s.is_empty()) => json!(format!("{sha}-dirty")),
+        Some(sha) if git(&["status", "--porcelain", "--untracked-files=no"]).is_some_and(|s| !s.is_empty()) => json!(format!("{sha}-dirty")),
         Some(sha) => json!(sha),
         None => Value::Null,
     }

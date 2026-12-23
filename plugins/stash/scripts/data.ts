@@ -23,7 +23,7 @@ interface GgpkRow {
   ShowIfEmpty?: boolean;
   HideIfEmpty?: boolean;
   IsHidden?: boolean;
-  SubGroup?: string;
+  SubGroup?: string | number | { RowIndex?: number };
   SlotGroup?: number;
   Tab?: number;
   Subtab?: number;
@@ -115,8 +115,10 @@ function formatAugment(aug: RawAugment): { description: string; directions: stri
   return { description: lines.join("\n"), directions };
 }
 
-function parseKeyIndex(val: string | undefined): number | null {
-  if (!val) return null;
+function parseKeyIndex(val: string | number | { RowIndex?: number } | undefined): number | null {
+  if (val === undefined || val === null) return null;
+  if (typeof val === "number") return val;
+  if (typeof val === "object") return typeof val.RowIndex === "number" ? val.RowIndex : null;
   const m = /^Key\((\d+)\)$/.exec(val);
   return m ? Number(m[1]) : null;
 }

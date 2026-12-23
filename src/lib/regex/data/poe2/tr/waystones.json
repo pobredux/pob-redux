@@ -1,5 +1,5 @@
 {
- "version": "1.0.0.5",
+ "version": "1.0.1.1",
  "mods": [
   {
    "id": "MapMonsterLifeIncrease1",
@@ -49,7 +49,7 @@
    "text": [
     "Canavarlar %(10-15) artırılmış saldırı, büyü kullanma ve hareket hızına sahiptir"
    ],
-   "frag": ", bü",
+   "frag": ", b",
    "tags": [
     "map_key_high",
     "map_key_highest"
@@ -477,8 +477,8 @@
  "counts": [
   {
    "id": "revives",
-   "label": "Dirilme Mevcut",
-   "frag": "ut:."
+   "label": "Dirilme Hakkı",
+   "frag": "kı:."
   }
  ],
  "fixed": {

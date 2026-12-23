@@ -1,5 +1,5 @@
 {
- "version": "1.0.0.5",
+ "version": "1.0.1.1",
  "links": false,
  "stats": [
   [
@@ -2343,38 +2343,38 @@
      {
       "name": "del aprendiz",
       "lo": 6,
-      "hi": 14,
+      "hi": 18,
       "level": 1
      },
      {
       "name": "del adepto",
       "lo": 10,
-      "hi": 20,
+      "hi": 23,
       "level": 16
      },
      {
       "name": "del erudito",
       "lo": 14,
-      "hi": 26,
+      "hi": 28,
       "level": 31
      },
      {
       "name": "del profesor",
       "lo": 18,
-      "hi": 32,
+      "hi": 34,
       "level": 46
      },
      {
       "name": "del ocultista",
       "lo": 22,
-      "hi": 38,
+      "hi": 41,
       "level": 55,
       "frag": "l ocu"
      },
      {
       "name": "del encantador",
       "lo": 26,
-      "hi": 45,
+      "hi": 48,
       "level": 63
      },
      {
@@ -2397,7 +2397,7 @@
     "frag": "go ext",
     "min": [
      " ",
-     "%.*eg"
+     "%.* fu"
     ],
     "names": [
      {

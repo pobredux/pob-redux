@@ -741,12 +741,12 @@
    "id": "TowerRitualTributeIncrease",
    "affix": "suffix",
    "text": [
-    "增加(18-30)%在地圖內的祭祀神壇所獻祭的怪物提供的貢禮數量"
+    "增加(18-30)%區域中被獻祭至祭祀神壇的怪物所賦予的貢禮"
    ],
-   "frag": "%在地",
+   "frag": "中被獻",
    "min": [
     "加",
-    "%在"
+    "%.*中被"
    ],
    "on": [
     "Metadata/Items/TowerAugment/RitualAugment"
@@ -869,7 +869,7 @@
    "frag": "兆的機",
    "min": [
     "加",
-    "%.*壇獎"
+    "%.*的祭"
    ],
    "on": [
     "Metadata/Items/TowerAugment/RitualAugment"

@@ -213,6 +213,11 @@
     "stack_size": 10,
     "description": "Place into an empty Augment Socket in a Body Armour to apply its effect to that item. Once socketed it cannot be retrieved or replaced."
   },
+  "Bat Idol": {
+    "stack_size": 1,
+    "description": "Sceptre: Minions Leech 8% of Physical Attack Damage as Life\nBoots: Drop Blood Ground while moving, dealing 25% of your\nmaximum Life per second as Physical Damage\nLimit: 1\nRequires Level 50",
+    "directions": "Place into an empty Socket on an item to apply its Idol effect."
+  },
   "Bear Idol": {
     "stack_size": 10,
     "description": "Place into an empty Augment Socket in a Helmet or Sceptre to apply its effect to that item. Once socketed it cannot be retrieved but can be replaced by other Augment items."
@@ -225,6 +230,11 @@
     "stack_size": 20,
     "description": "Improves the quality of a martial weapon",
     "directions": "Right click this item then left click a martial weapon to apply it."
+  },
+  "Bloodbound Essence": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare Martial Weapon with a\nnew guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
   },
   "Boar Idol": {
     "stack_size": 10,
@@ -517,6 +527,11 @@
     "stack_size": 10,
     "description": "Upgrades a Magic item to a Rare item, adding a guaranteed modifier",
     "directions": "Right click this item then left click a Magic item to apply it."
+  },
+  "Essence of the Sanguar": {
+    "stack_size": 10,
+    "description": "Removes a random modifier and augments a Rare Caster Weapon with a\nnew guaranteed modifier",
+    "directions": "Right click this item then left click a Rare item to apply it."
   },
   "Estazunti's Soul Core of Convalescence": {
     "stack_size": 10,

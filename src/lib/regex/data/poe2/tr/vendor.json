@@ -1,5 +1,5 @@
 {
- "version": "1.0.0.5",
+ "version": "1.0.1.1",
  "links": false,
  "stats": [
   [
@@ -465,7 +465,7 @@
       "lo": 9,
       "hi": 16,
       "level": 16,
-      "frag": "ngin\\b"
+      "frag": "ingin\\b"
      },
      {
       "name": "Reksin",
@@ -1680,7 +1680,7 @@
       "lo": 17,
       "hi": 20,
       "level": 33,
-      "frag": "hini\\b"
+      "frag": "ş kâhini\\b"
      },
      {
       "name": "Filozof",
@@ -2816,7 +2816,7 @@
       "lo": 5,
       "hi": 5,
       "level": 78,
-      "frag": "vagi"
+      "frag": "rava"
      }
     ]
    }
@@ -2979,7 +2979,7 @@
   {
    "id": "LifeFlask",
    "name": "Can Şişesi",
-   "frag": "ca"
+   "frag": "c"
   },
   {
    "id": "ManaFlask",
@@ -3124,7 +3124,7 @@
   {
    "id": "Buckler",
    "name": "Küçük Kalkan",
-   "frag": ".*k.kalk"
+   "frag": ".*k.k"
   },
   {
    "id": "TrapTool",

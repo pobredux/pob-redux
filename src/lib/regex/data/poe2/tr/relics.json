@@ -4,37 +4,37 @@
  "bases": [
   {
    "id": "Metadata/Items/Relics/SanctumRelic1x2",
-   "name": "Kül Vazosu Kalıntısı",
-   "frag": "ül v"
+   "name": "Kavanoz Yadigârı",
+   "frag": "noz "
   },
   {
    "id": "Metadata/Items/Relics/SanctumRelic1x3",
-   "name": "Testi Kalıntısı",
+   "name": "Testi Yadigârı",
    "frag": "sti "
   },
   {
    "id": "Metadata/Items/Relics/SanctumRelic1x4",
-   "name": "Vazo Kalıntısı",
+   "name": "Vazo Yadigârı",
    "frag": "zo "
   },
   {
    "id": "Metadata/Items/Relics/SanctumRelic2x1",
-   "name": "Mühür Kalıntısı",
-   "frag": "ühür "
+   "name": "Mühür Yadigârı",
+   "frag": "ür y"
   },
   {
    "id": "Metadata/Items/Relics/SanctumRelic2x2",
-   "name": "Kutu Kalıntısı",
+   "name": "Kutu Yadigârı",
    "frag": "utu "
   },
   {
    "id": "Metadata/Items/Relics/SanctumRelic3x1",
-   "name": "Kilim Kalıntısı",
+   "name": "Kilim Yadigârı",
    "frag": "kilim"
   },
   {
    "id": "Metadata/Items/Relics/SanctumRelic4x1",
-   "name": "Tütsü Kalıntısı",
+   "name": "Tütsü Yadigârı",
    "frag": "tüt"
   }
  ],

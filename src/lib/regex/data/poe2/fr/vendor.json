@@ -1,5 +1,5 @@
 {
- "version": "1.0.0.5",
+ "version": "1.0.1.1",
  "links": false,
  "stats": [
   [
@@ -480,7 +480,7 @@
       "lo": 9,
       "hi": 16,
       "level": 16,
-      "frag": "pad"
+      "frag": "'espa"
      },
      {
       "name": "du Martin-pêcheur",
@@ -1081,8 +1081,7 @@
       "name": "Incandescent",
       "lo": 80,
       "hi": 90,
-      "level": 70,
-      "frag": "cand"
+      "level": 70
      },
      {
       "name": "Transcendant",
@@ -2366,40 +2365,40 @@
      {
       "name": "de l'Apprenti",
       "lo": 6,
-      "hi": 14,
+      "hi": 18,
       "level": 1
      },
      {
       "name": "de l'Adepte",
       "lo": 10,
-      "hi": 20,
+      "hi": 23,
       "level": 16,
       "frag": "'ade"
      },
      {
       "name": "de l'Érudit",
       "lo": 14,
-      "hi": 26,
+      "hi": 28,
       "level": 31,
       "frag": "l'érud"
      },
      {
       "name": "du Professeur",
       "lo": 18,
-      "hi": 32,
+      "hi": 34,
       "level": 46,
       "frag": "fesse"
      },
      {
       "name": "de l'Occultiste",
       "lo": 22,
-      "hi": 38,
+      "hi": 41,
       "level": 55
      },
      {
       "name": "de l'Incantateur",
       "lo": 26,
-      "hi": 45,
+      "hi": 48,
       "level": 63,
       "frag": "l'inca"
      },
@@ -2535,8 +2534,7 @@
       "name": "Létal",
       "lo": 16,
       "hi": 36,
-      "level": 16,
-      "frag": "léta"
+      "level": 16
      },
      {
       "name": "Fatal",
@@ -2747,7 +2745,8 @@
       "name": "Searing",
       "lo": 2,
       "hi": 2,
-      "level": 18
+      "level": 18,
+      "frag": "sea"
      },
      {
       "name": "Blazing",
@@ -2761,7 +2760,7 @@
       "lo": 4,
       "hi": 4,
       "level": 55,
-      "frag": "mmol"
+      "frag": "mol"
      },
      {
       "name": "Infernal",
@@ -2993,7 +2992,7 @@
       "lo": 3,
       "hi": 3,
       "level": 55,
-      "frag": "see"
+      "frag": "ove"
      },
      {
       "name": "du Superviseur",

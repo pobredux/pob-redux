@@ -1,5 +1,5 @@
 {
- "version": "1.0.0.5",
+ "version": "1.0.1.1",
  "mods": [
   {
    "id": "MapMonsterLifeIncrease1",
@@ -130,9 +130,9 @@
    "id": "MapMonsterArmourBreak1",
    "affix": "prefix",
    "text": [
-    "怪物破壞的護甲值等同於造成的(15-45)%物理傷害"
+    "怪物破壞等同於(15-45)%造成物理傷害的護甲值"
    ],
-   "frag": "%物理",
+   "frag": "%造成",
    "tags": [
     "map_key_high",
     "map_key_highest",
@@ -307,9 +307,9 @@
    "id": "MapMonsterEnergyShield1",
    "affix": "suffix",
    "text": [
-    "怪物獲得等同於最大生命(12-25)%的額外最大能量護盾"
+    "怪物獲得等同於(12-25)%最大生命的額外最大能量護盾"
    ],
-   "frag": "同於最",
+   "frag": "命的額",
    "tags": [
     "default"
    ]
@@ -362,7 +362,7 @@
    "text": [
     "玩家(-10--3)%最大抗性"
    ],
-   "frag": "%最大",
+   "frag": "大抗性",
    "tags": [
     "map_key_high",
     "map_key_highest",

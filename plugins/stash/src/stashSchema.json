@@ -647,6 +647,20 @@
           "h": 70
         },
         {
+          "name": "Essence of Hysteria",
+          "x": 366,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
+          "name": "Essence of Horror",
+          "x": 446,
+          "y": 556,
+          "w": 70,
+          "h": 70
+        },
+        {
           "name": "Lesser Essence of Battle",
           "x": 550,
           "y": 556,
@@ -703,14 +717,14 @@
           "h": 70
         },
         {
-          "name": "Essence of Hysteria",
+          "name": "Essence of Delirium",
           "x": 366,
           "y": 646,
           "w": 70,
           "h": 70
         },
         {
-          "name": "Essence of Horror",
+          "name": "Essence of Insanity",
           "x": 446,
           "y": 646,
           "w": 70,
@@ -773,14 +787,14 @@
           "h": 70
         },
         {
-          "name": "Essence of Delirium",
+          "name": "Essence of the Abyss",
           "x": 366,
           "y": 736,
           "w": 70,
           "h": 70
         },
         {
-          "name": "Essence of Insanity",
+          "name": "Essence of the Breach",
           "x": 446,
           "y": 736,
           "w": 70,
@@ -843,14 +857,14 @@
           "h": 70
         },
         {
-          "name": "Essence of the Abyss",
+          "name": "Essence of the Sanguar",
           "x": 366,
           "y": 826,
           "w": 70,
           "h": 70
         },
         {
-          "name": "Essence of the Breach",
+          "name": "Bloodbound Essence",
           "x": 446,
           "y": 826,
           "w": 70,
@@ -2190,42 +2204,49 @@
             },
             {
               "name": "Stag Idol",
-              "x": 116,
+              "x": 66,
               "y": 136,
               "w": 78,
               "h": 78
             },
             {
               "name": "Rabbit Idol",
-              "x": 216,
+              "x": 166,
               "y": 136,
               "w": 78,
               "h": 78
             },
             {
               "name": "Fox Idol",
-              "x": 316,
+              "x": 266,
               "y": 136,
               "w": 78,
               "h": 78
             },
             {
               "name": "Panther Idol",
-              "x": 416,
+              "x": 366,
               "y": 136,
               "w": 78,
               "h": 78
             },
             {
               "name": "Stoat Idol",
-              "x": 516,
+              "x": 466,
               "y": 136,
               "w": 78,
               "h": 78
             },
             {
               "name": "Hawk Idol",
-              "x": 616,
+              "x": 566,
+              "y": 136,
+              "w": 78,
+              "h": 78
+            },
+            {
+              "name": "Bat Idol",
+              "x": 666,
               "y": 136,
               "w": 78,
               "h": 78
