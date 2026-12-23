@@ -66,7 +66,7 @@ class ConfigData {
     const q = filter.trim().toLowerCase();
     const out: ConfigGroup[] = [];
     for (const o of this.options) {
-      if (q && !`${o.section ?? ""} ${configLabel(o.section ?? "")} ${o.group ?? ""} ${configLabel(o.group ?? "")} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`.toLowerCase().includes(q)) continue;
+      if (q && !stripPobText(`${o.section ?? ""} ${configLabel(o.section ?? "")} ${o.group ?? ""} ${configLabel(o.group ?? "")} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`).toLowerCase().includes(q)) continue;
       // Hide options PoB would hide for this build, but never hide one the user changed.
       if (relevantOnly && !q && this.visibility && !this.visibility[o.var] && !isChanged(o, this.config[o.var])) continue;
       const name = o.section ?? m.config_section_general();
@@ -74,6 +74,7 @@ class ConfigData {
       if (!s) out.push((s = { name, key: sectionKey(o.section ?? "General"), items: [] }));
       s.items.push(o);
     }
+    for (const s of out) s.items = [...s.items.filter((o) => !o.group), ...s.items.filter((o) => o.group)];
     return out;
   }
 

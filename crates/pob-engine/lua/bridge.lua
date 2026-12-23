@@ -12431,11 +12431,15 @@ M.list_config_options = function()
 	if not configOptionsCache then
 		local varList = LoadModule("Modules/ConfigOptions")
 		local options = array({})
-		local section, group = null, null
+		local section, group, groupIsSkill = null, null, false
 		for _, o in ipairs(varList) do
 			if o.section then
-				section, group = o.section, null
+				section, group, groupIsSkill = o.section, null, false
 			elseif o.var then
+				-- PoB lists general options straight after a skill's own, with no heading between them
+				if groupIsSkill and not o.ifSkill and (o.ifFlag or o.ifCond or o.ifMult or o.ifMod) then
+					group, groupIsSkill = null, false
+				end
 				local default = o.defaultState
 				if o.defaultIndex and o.list and o.list[o.defaultIndex] then default = o.list[o.defaultIndex].val end
 				local entry = {
@@ -12460,7 +12464,7 @@ M.list_config_options = function()
 				end
 				options[#options + 1] = entry
 			elseif o.label then
-				group = o.label
+				group, groupIsSkill = o.label, o.ifSkill ~= nil
 			end
 		end
 		configOptionsCache = { options = options }

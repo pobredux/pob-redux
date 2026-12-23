@@ -302,7 +302,7 @@ diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
 index 97aceb6d9..6b91d38df 100644
 --- a/src/Modules/CalcSections.lua
 +++ b/src/Modules/CalcSections.lua
-@@ -507,6 +507,23 @@ return {
+@@ -507,6 +507,25 @@ return {
  		{ format = "" },
  		{ format = "{2:output:MaxFistOfWarDamageEffect}" },
  	},
@@ -317,11 +317,13 @@ index 97aceb6d9..6b91d38df 100644
 +		{ format = "" },
 +		{ format = "" },
 +		{ format = "{0:output:VampiricBoostUptimeRatio}%", { breakdown = "VampiricBoostUptimeRatio" }, },
++		{ format = "" },
 +	},
 +	{ label = "Holyflame Boost", bgCol = colorCodes.MAINHANDBG, haveOutput = "HolyflameBoostUptimeRatio",
 +		{ format = "" },
 +		{ format = "" },
 +		{ format = "{0:output:HolyflameBoostUptimeRatio}%", { breakdown = "HolyflameBoostUptimeRatio" }, },
++		{ format = "" },
 +	},
  	{ label = "Ancestor Strikes", bgCol = colorCodes.MAINHANDBG, haveOutput = "AncestralSpiritCount",
  	  { haveOutput = "AverageDamage", format = "{2:output:AvgAncestralCallDamageEffect}", { breakdown = "AvgAncestralCallDamageEffect"}, },
