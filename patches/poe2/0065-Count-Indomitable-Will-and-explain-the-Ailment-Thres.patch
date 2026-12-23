@@ -1,0 +1,253 @@
+From cebc5fa4abbf18f1076ca2fb55462ee8d873886f Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 16:31:53 -0800
+Subject: [PATCH] Count Indomitable Will and explain the Ailment Threshold
+ (upstream PR #2993)
+
+---
+ src/Data/ModCache.lua        | 32 ++++++++++-----------
+ src/Modules/CalcDefence.lua  | 55 +++++++++++++++++++++++++++++-------
+ src/Modules/CalcSections.lua |  4 +--
+ src/Modules/CalcSetup.lua    |  2 +-
+ src/Modules/ModParser.lua    | 13 +++++----
+ 5 files changed, 72 insertions(+), 34 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 79574a56f..aa36a7b3f 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -6164,22 +6164,22 @@ c["Adapt to the highest Elemental Damage Type of each Hit you take 10% less Elem
+ c["Adapt to the highest Elemental Damage Type of each Hit you take 10% less Elemental Damage taken 10% less Damage taken of each Elemental Damage Type per matching Adaptation"]={nil,"Adapt to the highest Elemental Damage Type of each Hit you take 10% less Elemental Damage taken 10% less Damage taken of each Elemental Damage Type per matching Adaptation "}
+ c["Adaptations have a duration of 5 seconds"]={nil,"Adaptations have a duration of 5 seconds "}
+ c["Adaptations have a duration of 5 seconds Double Adaptation Effect"]={{[1]={[1]={globalLimit=100,globalLimitKey="DurationDoubledLimit",type="Multiplier",var="DurationDoubled"},flags=0,keywordFlags=0,name="Duration",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:DurationDoubled",type="OVERRIDE",value=1}},"Adaptations have a  of 5 seconds  Adaptation Effect "}
+-c["Add 10% of maximum Energy Shield to your Ailment Threshold"]={{[1]={[1]={percent=10,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1}},nil}
+-c["Add 10% of maximum Energy Shield to your Stun Threshold"]={{[1]={[1]={percent=10,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
+-c["Add 12% of maximum Energy Shield to your Ailment Threshold"]={{[1]={[1]={percent=12,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1}},nil}
+-c["Add 12% of maximum Energy Shield to your Stun Threshold"]={{[1]={[1]={percent=12,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
+-c["Add 15% of maximum Energy Shield to your Ailment Threshold"]={{[1]={[1]={percent=15,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1}},nil}
++c["Add 10% of maximum Energy Shield to your Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=10}},nil}
++c["Add 10% of maximum Energy Shield to your Stun Threshold"]={{[1]={flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=10}},nil}
++c["Add 12% of maximum Energy Shield to your Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=12}},nil}
++c["Add 12% of maximum Energy Shield to your Stun Threshold"]={{[1]={flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=12}},nil}
++c["Add 15% of maximum Energy Shield to your Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=15}},nil}
+ c["Add 15% of maximum Energy Shield to your Freeze Threshold"]={{[1]={[1]={percent=15,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="FreezeThreshold",type="BASE",value=1}},nil}
+-c["Add 15% of maximum Energy Shield to your Stun Threshold"]={{[1]={[1]={percent=15,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
+-c["Add 20% of maximum Energy Shield to your Ailment Threshold"]={{[1]={[1]={percent=20,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1}},nil}
+-c["Add 20% of maximum Energy Shield to your Stun Threshold"]={{[1]={[1]={percent=20,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
+-c["Add 30% of maximum Energy Shield to your Ailment Threshold"]={{[1]={[1]={percent=30,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1}},nil}
+-c["Add 30% of maximum Energy Shield to your Stun Threshold"]={{[1]={[1]={percent=30,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
++c["Add 15% of maximum Energy Shield to your Stun Threshold"]={{[1]={flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=15}},nil}
++c["Add 20% of maximum Energy Shield to your Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=20}},nil}
++c["Add 20% of maximum Energy Shield to your Stun Threshold"]={{[1]={flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=20}},nil}
++c["Add 30% of maximum Energy Shield to your Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=30}},nil}
++c["Add 30% of maximum Energy Shield to your Stun Threshold"]={{[1]={flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=30}},nil}
+ c["Add 50% of maximum Energy Shield to your Freeze Threshold"]={{[1]={[1]={percent=50,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="FreezeThreshold",type="BASE",value=1}},nil}
+-c["Add 7% of maximum Energy Shield to your Ailment Threshold"]={{[1]={[1]={percent=7,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1}},nil}
+-c["Add 7% of maximum Energy Shield to your Stun Threshold"]={{[1]={[1]={percent=7,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
+-c["Add 8% of maximum Energy Shield to your Ailment Threshold"]={{[1]={[1]={percent=8,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1}},nil}
+-c["Add 8% of maximum Energy Shield to your Stun Threshold"]={{[1]={[1]={percent=8,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
++c["Add 7% of maximum Energy Shield to your Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=7}},nil}
++c["Add 7% of maximum Energy Shield to your Stun Threshold"]={{[1]={flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=7}},nil}
++c["Add 8% of maximum Energy Shield to your Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=8}},nil}
++c["Add 8% of maximum Energy Shield to your Stun Threshold"]={{[1]={flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=8}},nil}
+ c["Adds 1 to 10 Lightning Damage for each Shocked Enemy you've Killed Recently"]={{[1]={[1]={type="Multiplier",var="ShockedEnemyKilledRecently"},flags=0,keywordFlags=0,name="LightningMin",type="BASE",value=1},[2]={[1]={type="Multiplier",var="ShockedEnemyKilledRecently"},flags=0,keywordFlags=0,name="LightningMax",type="BASE",value=10}},nil}
+ c["Adds 1 to 10 Lightning Damage to Attacks per 20 Intelligence"]={{[1]={[1]={div=20,stat="Int",type="PerStat"},flags=0,keywordFlags=65536,name="LightningMin",type="BASE",value=1},[2]={[1]={div=20,stat="Int",type="PerStat"},flags=0,keywordFlags=65536,name="LightningMax",type="BASE",value=10}},nil}
+ c["Adds 1 to 10 Lightning Damage to Attacks with this Weapon per 10 Intelligence"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},[2]={neg=true,skillType=166,type="SkillType"},[3]={div=10,stat="Int",type="PerStat"},flags=8192,keywordFlags=65536,name="LightningMin",type="BASE",value=1},[2]={[1]={type="Condition",var="{Hand}Attack"},[2]={neg=true,skillType=166,type="SkillType"},[3]={div=10,stat="Int",type="PerStat"},flags=8192,keywordFlags=65536,name="LightningMax",type="BASE",value=10}},nil}
+@@ -9448,7 +9448,7 @@ c["Grants Level 30 Precision Skill"]={nil,"Grants Level 30 Precision Skill "}
+ c["Grants Level 30 Reckoning Skill"]={nil,"Grants Level 30 Reckoning Skill "}
+ c["Grants Malachai's Endurance, Frenzy and Power for 6 seconds each, in sequence"]={nil,"Grants Malachai's Endurance, Frenzy and Power for 6 seconds each, in sequence "}
+ c["Grants Moderate Adjuration Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={type="Condition",var="CommandableSkill"},flags=0,keywordFlags=0,name="Damage",type="INC",value=20}}},[2]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="Condition:CanHavePuppetMaster",type="FLAG",value=true},[3]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={type="Condition",var="CommandableSkill"},flags=0,keywordFlags=0,name="Damage",type="INC",value=12}}},[4]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemminion"},flags=0,keywordFlags=0,name="Multiplier:PuppetMasterStacksMax",type="BASE",value=1}},nil}
+-c["Grants Moderate Aegis Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShieldRechargeFaster",type="INC",value=12},[2]={[1]={type="Global"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=16},[3]={[1]={percent=20,stat="EnergyShield",type="PercentStat"},[2]={threshold=3,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="AilmentThreshold",type="BASE",value=1},[4]={[1]={percent=20,stat="EnergyShield",type="PercentStat"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="StunThreshold",type="BASE",value=1}},nil}
++c["Grants Moderate Aegis Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShieldRechargeFaster",type="INC",value=12},[2]={[1]={type="Global"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=16},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="AilmentThresholdFromEnergyShield",type="BASE",value=20},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="StunThresholdFromEnergyShield",type="BASE",value=20}},nil}
+ c["Grants Moderate Agility Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=3},[2]={[1]={type="Condition",var="Sprinting"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=8},[3]={[1]={type="Condition",var="Sprinting"},[2]={type="Condition",var="BeenHitRecently"},[3]={threshold=5,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="HeavyStunnedImmune",type="FLAG",value=true}},nil}
+ c["Grants Moderate Alacrity Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=3},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="SlowEffectOnSelf",type="INC",value=10},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=10}},nil}
+ c["Grants Moderate Anemia Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemailment"},flags=0,keywordFlags=0,name="BleedFaster",type="INC",value=8},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemailment"},flags=0,keywordFlags=0,name="EnemyBleedDuration",type="INC",value=12},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemailment"},flags=0,keywordFlags=4194304,name="AilmentMagnitude",type="INC",value=8},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemailment"},flags=0,keywordFlags=0,name="SelfAilmentDuration",type="INC",value=-12}},nil}
+@@ -10682,7 +10682,7 @@ c["Modifiers to Fire Resistance also grant Cold and Lightning Resistance at 50%
+ c["Modifiers to Maximum Block Chance instead apply to Maximum Resistances"]={{[1]={flags=0,keywordFlags=0,name="MaxBlockChanceModsApplyMaxResist",type="FLAG",value=true}},nil}
+ c["Modifiers to Maximum Fire Resistance also grant Maximum Cold and Lightning Resistance"]={{[1]={flags=0,keywordFlags=0,name="FireMaxResConvertToCold",type="BASE",value=100},[2]={flags=0,keywordFlags=0,name="FireMaxResConvertToLightning",type="BASE",value=100}},nil}
+ c["Modifiers to Stun Buildup apply to Freeze Buildup instead for Parry"]={{[1]={[1]={includeTransfigured=true,skillName="Parry",type="SkillName"},flags=0,keywordFlags=0,name="FreezeBuildupInsteadOfStunBuildup",type="FLAG",value=true},[2]={[1]={includeTransfigured=true,skillName="Parry",type="SkillName"},flags=0,keywordFlags=0,name="CannotStun",type="FLAG",value=true},[3]={[1]={includeTransfigured=true,skillName="Parry",type="SkillName"},flags=0,keywordFlags=0,name="CannotHeavyStun",type="FLAG",value=true}},nil}
+-c["Modifiers which add a percentage of maximum Energy Shield to your Stun or Ailment Threshold add a percentage of maximum Mana to your Stun or Ailment Threshold instead"]={nil,"Modifiers which add a percentage of maximum Energy Shield to your Stun or Ailment Threshold add a percentage of maximum Mana to your Stun or Ailment Threshold instead "}
++c["Modifiers which add a percentage of maximum Energy Shield to your Stun or Ailment Threshold add a percentage of maximum Mana to your Stun or Ailment Threshold instead"]={{[1]={flags=0,keywordFlags=0,name="IndomitableWill",type="FLAG",value=true}},nil}
+ c["Modifiers which make Ignite deal damage faster also affect how quickly it Spreads"]={nil,"Modifiers which make Ignite deal damage faster also affect how quickly it Spreads "}
+ c["Modifiers which make Ignite deal damage faster also affect how quickly it Spreads Ignites you inflict deal Damage 100% faster"]={nil,"Modifiers which make Ignite deal damage faster also affect how quickly it Spreads Ignites you inflict deal Damage 100% faster "}
+ c["Molten Eruptions grant Redblade-Forged on Hit"]={nil,"Molten Eruptions grant Redblade-Forged on Hit "}
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index dfa8cca28..a0b28fdb7 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -101,6 +101,10 @@ function calcs.doActorLifeManaSpirit(actor, skipBreakdown)
+ 		local conv = m_min(modDB:Sum("BASE", nil, res .. "ConvertToEnergyShield", res .. "ConvertToArmour", res .. "ConvertToEvasion"), 100)
+ 		local override = modDB:Override(nil, res)
+ 		output[res.."HasOverride"] = override ~= nil
++		-- Override is manually applied later. Some game mechanics use Life even if CI is allocated
++		if res == "Life" and output.ChaosInoculation then
++			override = nil
++		end
+ 		local minResource = res == "Spirit" and 0 or 1
+ 		output[res] = override or m_max(round((base * (1 - conv / 100) + extra) * (1 + inc / 100) * more + total), minResource)
+ 		if breakdown then
+@@ -130,8 +134,12 @@ function calcs.doActorLifeManaSpirit(actor, skipBreakdown)
+ 			end
+ 		end
+ 	end
++	output.LifeBeforeChaosInoculation = output.Life
+ 	if output.ChaosInoculation then
+ 		output.Life = 1
++		if breakdown then
++			t_insert(breakdown.Life, s_format("= %g ^8(Chaos Inoculation)", output.Life))
++		end
+ 		condList["FullLife"] = true
+ 	end
+ 	output.LowestOfMaximumLifeAndMaximumMana = m_min(output.Life, output.Mana)
+@@ -2020,8 +2028,33 @@ function calcs.defence(env, actor)
+ 		end
+ 	end
+ 
+-	-- TODO: Calculate elemental ailment threshold by refactoring calcLib.val to allow for multiple mods, similar to calcLib.mod
+-	output.AilmentThreshold = calcLib.val(modDB, "AilmentThreshold")
++	do
++		local base = modDB:Sum("BASE", nil, "AilmentThreshold")
++		local inc, more = calcLib.mods(modDB, nil, "AilmentThreshold")
++		local useMana = modDB:Flag(nil, "IndomitableWill")
++		local pool = useMana and output.Mana or output.EnergyShield
++		local percent = modDB:Sum("BASE", nil, "AilmentThresholdFromEnergyShield")
++		local added = m_floor(pool * percent / 100)
++		output.AilmentThreshold = (base + added) * inc * more
++		if breakdown then
++			local fromLife = modDB:Sum("BASE", { source = "Base" }, "AilmentThreshold")
++			local lines = { s_format("%g ^8(base from %s)", fromLife, output.ChaosInoculation and "Life before Chaos Inoculation" or "Life") }
++			if base ~= fromLife then
++				t_insert(lines, s_format("%+g ^8(from other modifiers)", base - fromLife))
++			end
++			if percent ~= 0 then
++				t_insert(lines, s_format("+ %d ^8(%g%% of %g %s, rounded down)", added, percent, pool, useMana and "Mana" or "Energy Shield"))
++			end
++			if inc ~= 1 then
++				t_insert(lines, s_format("x %.2f ^8(increased/reduced)", inc))
++			end
++			if more ~= 1 then
++				t_insert(lines, s_format("x %.2f ^8(more/less)", more))
++			end
++			t_insert(lines, s_format("= %.2f", output.AilmentThreshold))
++			breakdown.AilmentThreshold = lines
++		end
++	end
+ 	for _, ailment in ipairs(data.nonElementalAilmentTypeList) do
+ 		output[ailment.."AvoidChance"] = modDB:Flag(nil, ailment.."Immune") and 100 or m_floor(m_min(modDB:Sum("BASE", nil, "Avoid"..ailment, "AvoidAilments"), 100))
+ 	end
+@@ -2852,22 +2885,21 @@ function calcs.buildDefenceEstimations(env, actor)
+ 			local stunThresholdMult = modDB:Sum("BASE", nil, "StunThresholdManaPercent")
+ 			stunThresholdBase = output.Mana * stunThresholdMult / 100
+ 			stunThresholdSource = stunThresholdMult.."% of Mana"
+-		elseif modDB:Flag(nil, "ChaosInoculation") then
+-			stunThresholdBase = modDB:Sum("BASE", nil, "Life")
++		elseif output.ChaosInoculation then
++			stunThresholdBase = output.LifeBeforeChaosInoculation
+ 			stunThresholdSource = "Life before Chaos Inoculation"
+ 		else
+ 			stunThresholdBase = output.Life
+ 			stunThresholdSource = "Life"
+ 		end
+-		if modDB:Flag(nil, "AddESToStunThreshold") then
+-			local ESMult = modDB:Sum("BASE", nil, "ESToStunThresholdPercent")
+-			stunThresholdBase = stunThresholdBase + output.EnergyShield * ESMult / 100
+-			stunThresholdSource = stunThresholdSource.." and "..ESMult.."% of Energy Shield"
+-		end
++		local useMana = modDB:Flag(nil, "IndomitableWill")
++		local pool = useMana and output.Mana or output.EnergyShield
++		local percent = modDB:Sum("BASE", nil, "StunThresholdFromEnergyShield")
++		local stunThresholdESBase = m_floor(pool * percent / 100)
+ 		local StunThresholdInc = 1 + modDB:Sum("INC", nil, "StunThreshold") / 100
+ 		local StunThresholdMore = modDB:More(nil, "StunThreshold")
+ 		local StunThresholdModBase = modDB:Sum("BASE", nil, "StunThreshold")
+-		output.StunThreshold = (stunThresholdBase + StunThresholdModBase) * StunThresholdInc * StunThresholdMore
++		output.StunThreshold = (stunThresholdBase + StunThresholdModBase + stunThresholdESBase) * StunThresholdInc * StunThresholdMore
+ 
+ 		local notAvoidChance = modDB:Flag(nil, "StunImmune") and 0 or 100 - m_min(modDB:Sum("BASE", nil, "AvoidStun"), 100)
+ 		if output.EnergyShield > output["totalTakenHit"] and not env.modDB:Flag(nil, "EnergyShieldProtectsMana") then
+@@ -2883,6 +2915,9 @@ function calcs.buildDefenceEstimations(env, actor)
+ 					t_insert(breakdown.StunThreshold, s_format("+ %d ^8(base from %s)", sourceVal, source))
+ 				end
+ 			end
++			if percent ~= 0 then
++				t_insert(breakdown.StunThreshold, s_format("+ %d ^8(%g%% of %g %s, rounded down)", stunThresholdESBase, percent, pool, useMana and "Mana" or "Energy Shield"))
++			end
+ 			if StunThresholdInc ~= 1 then
+ 				t_insert(breakdown.StunThreshold, s_format("* %.2f ^8(increased threshold)", StunThresholdInc))
+ 			end
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 6976cfb75..28c1d13a6 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -2167,7 +2167,7 @@ return {
+ 	{ label = "Weap. Swap Speed", { format = "{0:output:WeaponSwapSpeed} ms", { breakdown = "WeaponSwapSpeedMod" }, { modName = { "WeaponSwapSpeed" } }, }, },
+ } }, { defaultCollapsed = false, label = "Stun Duration", data = {
+ 	{ label = "Stun Avoid Chance", haveOutput = "StunAvoidChance", { format = "{0:output:StunAvoidChance}%",  { breakdown = "StunAvoidChance" }, { modName = "AvoidStun" }, }, },
+-	{ label = "Stun Threshold", { format = "{0:output:StunThreshold}", { breakdown = "StunThreshold" }, { modName = { "StunThreshold", "StunThresholdManaPercent", "StunThresholdEnergyShieldPercent" } }, }, },
++	{ label = "Stun Threshold", { format = "{0:output:StunThreshold}", { breakdown = "StunThreshold" }, { modName = { "StunThreshold", "StunThresholdManaPercent", "StunThresholdEnergyShieldPercent", "StunThresholdFromEnergyShield" } }, }, },
+ 	{ label = "Stun Chance", { format = "{0:output:SelfStunChance}%", { breakdown = "SelfStunChance" }, }, },
+ 	{ label = "Heavy Stun when Sprinting", haveOutput = "SprintingHeavyStunBuildup", { format = "{1:output:SprintingHeavyStunBuildup}%", { breakdown = "SprintingHeavyStunBuildup" }, { modName = "SprintingHeavyStunBuildupTaken" }, }, },
+ 	{ label = "Interrupt Avoid Ch.", haveOutput = "InterruptStunAvoidChance", { format = "{0:output:InterruptStunAvoidChance}%", { modName = "AvoidInterruptStun" }, }, },
+@@ -2200,7 +2200,7 @@ return {
+ 	{ label = "Knockback Immune", haveOutput = "KnockbackImmunity", { format = "True", { modName = "KnockbackImmune" }, }, },
+ 	{ label = "Blind Duration", haveOutput = "SelfBlindDuration", { format = "{0:output:SelfBlindDuration}%", { modName = "SelfBlindDuration" }, }, },
+ } }, { defaultCollapsed = true, label = "Other Ailment Defences", data = {
+-	{ label = "Ailment Threshold", { format = "{2:output:AilmentThreshold}", { modName = { "AilmentThreshold" }, }, }, },
++	{ label = "Ailment Threshold", { format = "{2:output:AilmentThreshold}", { breakdown = "AilmentThreshold" }, { modName = { "AilmentThreshold", "AilmentThresholdFromEnergyShield" } }, }, },
+ 	{ label = "Freeze Duration", { format = "{1:output:SelfFreezeDuration}%", { modName = { "SelfFreezeDuration", "SelfDebuffExpirationRate", "SelfFreezeDebuffExpirationRate", "SelfAilmentDuration", "SelfElementalAilmentDuration", "SelfIgniteDurationToElementalAilments" }, }, }, },
+ 	{ label = "Chill Duration", { format = "{1:output:SelfChillDuration}%", { modName = { "SelfChillDuration", "SelfDebuffExpirationRate", "SelfChillDebuffExpirationRate", "SelfAilmentDuration", "SelfElementalAilmentDuration", "SelfIgniteDurationToElementalAilments" }, }, }, },
+ 	{ label = "Shock Duration", { format = "{1:output:SelfShockDuration}%", { modName = { "SelfShockDuration", "SelfDebuffExpirationRate", "SelfShockDebuffExpirationRate", "SelfAilmentDuration", "SelfElementalAilmentDuration", "SelfIgniteDurationToElementalAilments" }, }, }, },
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index b188599b8..e0bed6afa 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -69,7 +69,7 @@ function calcs.initModDB(env, modDB)
+ 	modDB:NewMod("MovementSpeed", "INC", -30, "Base", { type = "Condition", var = "Maimed" })
+ 	modDB:NewMod("Evasion", "INC", -15, "Base", { type = "Condition", var = "Maimed" })
+ 	modDB:NewMod("MovementSpeed", "INC", -30, "Base", { type = "Condition", var = "Hindered" })
+-	modDB:NewMod("AilmentThreshold", "BASE", 50, "Base", { type = "PercentStat", stat = "Life", percent = 1 })
++	modDB:NewMod("AilmentThreshold", "BASE", 50, "Base", { type = "PercentStat", stat = "LifeBeforeChaosInoculation", percent = 1 })
+ 	modDB:NewMod("PoiseThreshold", "BASE", 50, "Base", { type = "PercentStat", stat = "Life", percent = 1 })
+ 	modDB:NewMod("DamageTaken", "INC", 10, "Base", { type = "Condition", var = "Intimidated"})
+ 	modDB:NewMod("DamageTaken", "INC", 10, "Base", { type = "Condition", var = "Intimidated", neg = true}, { type = "Condition", var = "Party:Intimidated"})
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index f7337bd5b..de24dd393 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5768,7 +5768,11 @@ local specialModList = {
+ 		return { mod(firstToUpper(statType) .. "Threshold", "BASE", 1, { type = "PercentStat", stat = "EnergyShield", percent = num }) }
+ 	end,
+ 	["add (%d+)%% of maximum energy shield to your (%a+) threshold"] = function(num, _, statType)
+-		return { mod(firstToUpper(statType) .. "Threshold", "BASE", 1, { type = "PercentStat", stat = "EnergyShield", percent = num }) }
++		-- Stun and Ailment are resolved in CalcDefence, as Indomitable Will can make them use Mana instead
++		if statType == "freeze" then
++			return { mod("FreezeThreshold", "BASE", 1, { type = "PercentStat", stat = "EnergyShield", percent = num }) }
++		end
++		return { mod(firstToUpper(statType) .. "ThresholdFromEnergyShield", "BASE", num) }
+ 	end,
+ 	["(%d+)%% increased maximum life, mana and energy shield"] = function(num) return {
+ 		mod("Life", "INC", num),
+@@ -5851,6 +5855,9 @@ local specialModList = {
+ 	} end,
+ 	["phasing while on low life"] = { flag("Condition:Phasing", { type = "Condition", var = "LowLife" }) },
+ 	["cannot be ignited while on low life"] = { flag("IgniteImmune", { type = "Condition", var = "LowLife" }), },
++	["modifiers which add a percentage of maximum energy shield to your stun or ailment threshold add a percentage of maximum mana to your stun or ailment threshold instead"] = {
++		flag("IndomitableWill"),
++	},
+ 	["stun threshold is based on energy shield instead of life"] = {
+ 		flag("StunThresholdBasedOnEnergyShieldInsteadOfLife"),
+ 		mod("StunThresholdEnergyShieldPercent", "BASE", 100),
+@@ -5863,10 +5870,6 @@ local specialModList = {
+ 		flag("StunThresholdBasedOnManaInsteadOfLife"),
+ 		mod("StunThresholdManaPercent", "BASE", num),
+ 	} end,
+-	["(%d+)%% of your energy shield is added to your stun threshold"] = function(num) return {
+-		flag("AddESToStunThreshold"),
+-		mod("ESToStunThresholdPercent", "BASE", num),
+-	} end,
+ 	["gain 1 dark whisper every second there is a cursed enemy in your presence"] = { flag("Condition:CanGainDarkWhispers") },
+ 	["targets you fully armour break count as on full life"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:FullLife", { type = "Condition", var = "ArmourFullyBroken" }) }) },
+ 	["heavy stuns enemies that are on full life"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:HeavyStunned", { type = "Condition", var = "FullLife" }) }) },
+-- 
+2.56.1.windows.1
+

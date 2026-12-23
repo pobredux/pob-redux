@@ -1,0 +1,162 @@
+From df8340443c9de980c7c8bd4ff4f0fe4347d8b0b1 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 16:31:52 -0800
+Subject: [PATCH] Calculate the Spellslinger trigger rate (upstream PR #2954)
+
+---
+ src/Data/Skills/act_int.lua  |  5 ++++
+ src/Modules/CalcOffence.lua  |  7 +++++-
+ src/Modules/CalcTriggers.lua | 47 ++++++++++++++++++++++++++++++------
+ src/Modules/Common.lua       |  2 ++
+ 4 files changed, 53 insertions(+), 8 deletions(-)
+
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index ef36a1f10..26b49dba3 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -21072,6 +21072,11 @@ skills["MetaSpellslingerPlayer"] = {
+ 			label = "Spellslinger",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "skill_stat_descriptions",
++			statMap = {
++				["spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time"] = {
++					skill("energyPerSecBaseTime", nil),
++				}
++			},
+ 			baseFlags = {
+ 			},
+ 			constantStats = {
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 2a4c6ca99..f9a0a8814 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -3441,7 +3441,11 @@ local function calcOffence(env, actor, activeSkill)
+ 			output.Time = skillData.timeOverride
+ 			output.Speed = 1 / output.Time
+ 		elseif skillData.fixedCastTime then
+-			output.Time = activeSkill.activeEffect.grantedEffect.castTime
++			output.BaseTime = activeSkill.activeEffect.grantedEffect.castTime
++			output.Time = output.BaseTime
++			if globalOutput.Cooldown and not skillModList:Flag(skillCfg, "CooldownDoesNotLimitSkillSpeed") then
++				output.Time = m_max(output.Time, globalOutput.Cooldown / (globalOutput.Repeats or 1))
++			end
+ 			output.Speed = 1 / output.Time
+ 		elseif skillData.triggerTime and skillData.triggered then
+ 			local activeSkillsLinked = skillModList:Sum("BASE", cfg, "ActiveSkillsLinkedToTrigger")
+@@ -3482,6 +3486,7 @@ local function calcOffence(env, actor, activeSkill)
+ 			else
+ 				baseTime = (skillData.castTimeOverride or activeSkill.activeEffect.grantedEffect.castTime or 1) + skillModList:Sum("BASE", cfg, "Speed")
+ 			end
++			output.BaseTime = baseTime
+ 			local more = skillModList:More(cfg, "Speed")
+ 			output.Repeats = globalOutput.Repeats or 1
+ 
+diff --git a/src/Modules/CalcTriggers.lua b/src/Modules/CalcTriggers.lua
+index fe080c8ff..94e7976d9 100644
+--- a/src/Modules/CalcTriggers.lua
++++ b/src/Modules/CalcTriggers.lua
+@@ -246,7 +246,7 @@ local function calcAilmentEnergy(env, cachedData, metaData, config, maxAward)
+ 	shockEnergy, igniteEnergy, freezeEnergy = m_min(shockEnergy, maxAward), m_min(igniteEnergy, maxAward), m_min(freezeEnergy, maxAward)
+ 	local breakdown
+ 	if env.player.breakdown then
+-		breakdown = {}
++		breakdown = { s_format("^8(average over %ss inflicted)", config.eventName) }
+ 		if shockRate > 0 then
+ 			t_insert(breakdown, s_format("^8%.2f Shocks per second, %.2f base Energy each (Monster Power)", shockRate, shockEnergy))
+ 		end
+@@ -414,6 +414,16 @@ local function isMeleeAttack(skill)
+ 	return skill.skillTypes[SkillType.Melee] and skill.skillTypes[SkillType.Attack]
+ end
+ 
++---@param skill ActiveSkill
++local function isSpell(skill)
++	return skill.skillTypes[SkillType.Spell]
++end
++
++---@param skill ActiveSkill
++local function isSpellslingerSource(skill)
++	return isSpell(skill) and (not skill.skillTypes[SkillType.Persistent] or skill.skillTypes[SkillType.PersistentShowsCastTime])
++end
++
+ -- Keyed by the hidden support each meta gem applies to its socketed skills.
+ -- energy returns the Energy gained per event, how often that event happens, and the skill causing it if any.
+ -- Defaults to Energy from the player's hits
+@@ -454,6 +464,35 @@ local metaGemConfigs = {
+ 	["SupportMetaCastOnCharmUsePlayer"] = { eventName = "Charm Charge", energy = function(env, actor, metaData)
+ 		return metaData.energyPerCharmCharge, env.modDB:Sum("BASE", nil, "Multiplier:CharmChargesUsedPerSecond")
+ 	end },
++	["SupportSpellslingerPlayer"] = {
++		eventName = "Cast",
++		energy = function(env, actor, metaData, energyMult)
++			local bestEnergyPerEvent, bestData, source
++			local bestEnergyRate = 0
++			for _, skill in ipairs(env.player.activeSkillList) do
++				if isUseSource(env, skill, isSpellslingerSource) then
++					local cachedData = getSourceData(env, skill)
++					if cachedData and cachedData.BaseTime then
++						local energyPerCast = metaData.energyPerSecBaseTime * cachedData.BaseTime
++						local energyRate = roundEnergy(energyPerCast, energyMult) * cachedData.Speed
++						if energyRate > bestEnergyRate or not source then
++							bestEnergyRate = energyRate
++							bestEnergyPerEvent = energyPerCast
++							bestData = cachedData
++							source = skill
++						end
++					end
++				end
++			end
++			if bestData then
++				local breakdown
++				if actor.breakdown then
++					breakdown = { s_format("^8(%.2fs base cast time x %.2f Energy per second of base cast time)", bestData.BaseTime, metaData.energyPerSecBaseTime) }
++				end
++				return bestEnergyPerEvent, bestData.Speed, source, breakdown
++			end
++		end,
++	},
+ }
+ 
+ ---@param skill ActiveSkill
+@@ -612,7 +651,6 @@ local function metaGemTriggerHandler(env, actor, metaSkill, config)
+ 		if source then
+ 			t_insert(breakdown.EnergyPerSecond, s_format("%.2f ^8(base Energy per %s from %s)", baseEnergyPerEvent, config.eventName, source.activeEffect.grantedEffect.name))
+ 			if energyBreakdown then
+-				t_insert(breakdown.EnergyPerSecond, s_format("^8(average over %ss inflicted)", config.eventName))
+ 				for _, line in ipairs(energyBreakdown) do
+ 					t_insert(breakdown.EnergyPerSecond, line)
+ 				end
+@@ -983,11 +1021,6 @@ local function defaultTriggerHandler(env, actor, config)
+ 	skill.infoTrigger = triggerName
+ end
+ 
+----@param skill ActiveSkill
+-local function isSpell(skill)
+-	return skill.skillTypes[SkillType.Spell]
+-end
+-
+ ---@param skill ActiveSkill
+ local function isAttack(skill)
+ 	return skill.skillTypes[SkillType.Attack]
+diff --git a/src/Modules/Common.lua b/src/Modules/Common.lua
+index 2aab44a6d..7dd2f7f87 100644
+--- a/src/Modules/Common.lua
++++ b/src/Modules/Common.lua
+@@ -977,6 +977,7 @@ end
+ ---@class CachedSkillData
+ ---@field Name string
+ ---@field Speed number
++---@field BaseTime number?
+ ---@field HitSpeed number?
+ ---@field ManaCost number?
+ ---@field LifeCost number?
+@@ -996,6 +997,7 @@ function cacheData(uuid, env)
+ 	GlobalCache.cachedData[env.mode][uuid] = {
+ 		Name = env.player.mainSkill.activeEffect.grantedEffect.name,
+ 		Speed = env.player.output.Speed,
++		BaseTime = env.player.output.BaseTime,
+ 		HitSpeed = env.player.output.HitSpeed,
+ 		ManaCost = env.player.output.ManaCost,
+ 		LifeCost = env.player.output.LifeCost,
+-- 
+2.56.1.windows.1
+

@@ -1,0 +1,28 @@
+From 88d428483e1989c6f824c0d8e7899c387a38e1f0 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 16:32:02 -0800
+Subject: [PATCH] Count both weapons in Average Burst for skills that hit twice
+ (upstream PR #2989)
+
+---
+ src/Modules/CalcOffence.lua | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 6dd53f755..be3584fae 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -5824,6 +5824,10 @@ local function calcOffence(env, actor, activeSkill)
+ 	end
+ 
+ 	output.AverageBurstHits = skillData.averageBurstHits or (output.Repeats > 1 and output.Repeats) or output.AverageBurstHits or 1
++	if skillFlags.bothWeaponAttack and skillData.doubleHitsWhenDualWielding then
++		-- AverageDamage is the average of both weapons, but each strike hits once with each of them
++		output.AverageBurstHits = output.AverageBurstHits * 2
++	end
+ 	output.ShowBurst = output.AverageBurstHits > 1
+ 	local repeatPenalty = skillModList:Flag(nil, "HasSeals") and skillModList:Flag(nil, "DamageSeal") and not skillModList:Flag(nil, "NoRepeatBonuses") and calcLib.mod(skillModList, skillCfg, "SealRepeatPenalty") or 1
+ 	-- The strike rate already counts the sequence for DPS. Include the Ancestors in each burst hit after combining hands.
+-- 
+2.56.1.windows.1
+
