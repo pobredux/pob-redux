@@ -88,8 +88,48 @@ fn a_planner_opens_with_its_tree_gear_and_stages() {
 
     engine.call("tree_click", &json!({ "id": attribute })).unwrap();
     assert_eq!(levelling()["steps"].as_array().unwrap().len(), taken.len() - 1);
+    engine.call("tree_undo", &json!({})).unwrap();
+    assert_eq!(levelling()["steps"], steps);
     engine.call("new_build", &json!({ "class": "Monk" })).unwrap();
     assert!(levelling().is_null());
     assert!(!engine.call("save_build_xml", &json!({})).unwrap()["xml"].as_str().unwrap().contains("LevellingPath"));
+
+    let ids = || -> Vec<(u64, bool)> {
+        levelling()["steps"].as_array().unwrap().iter().map(|s| (s["id"].as_u64().unwrap(), s["remove"] == true)).collect()
+    };
+    let taken = |list: &[u64]| -> Vec<(u64, bool)> { list.iter().map(|id| (*id, false)).collect() };
+    engine.call("start_levelling_path", &json!({})).unwrap();
+    assert!(ids().is_empty());
+    let last = path[path.len() - 1];
+    engine.call("tree_click", &json!({ "id": last, "attribute": 1 })).unwrap();
+    assert_eq!(ids(), taken(&path));
+    engine.call("record_path_refunds", &json!({ "on": true })).unwrap();
+    engine.call("tree_click", &json!({ "id": last })).unwrap();
+    let mut refunded = taken(&path);
+    refunded.push((last, true));
+    assert_eq!(ids(), refunded);
+    engine.call("tree_undo", &json!({})).unwrap();
+    assert_eq!(ids(), taken(&path));
+    engine.call("record_path_refunds", &json!({ "on": false })).unwrap();
+
+    let branch = engine
+        .eval(
+            "local spec = launch.main.modes.BUILD.spec; local best; \
+             for id in pairs(spec.allocNodes) do for _, o in ipairs(spec.nodes[id].linked) do \
+             if not o.alloc and o.type == 'Normal' and not o.isAttribute and o.path and #o.path == 1 and (not best or o.id < best) then best = o.id end end end; return best",
+        )
+        .unwrap()
+        .as_u64()
+        .unwrap();
+    engine.call("tree_click", &json!({ "id": branch })).unwrap();
+    assert_eq!(ids().last(), Some(&(branch, false)));
+    let moved = engine.call("path_take_next", &json!({ "id": branch, "after": 0 })).unwrap();
+    let after = moved["after"].as_u64().unwrap() as usize;
+    assert_eq!(ids()[after - 1], (branch, false));
+    assert_eq!(ids().len(), path.len() + 1);
+    engine.call("tree_undo", &json!({})).unwrap();
+    assert_eq!(ids().last(), Some(&(branch, false)));
+    engine.call("delete_levelling_path", &json!({})).unwrap();
+    assert!(levelling().is_null());
     let _ = std::fs::remove_dir_all(&user_dir);
 }

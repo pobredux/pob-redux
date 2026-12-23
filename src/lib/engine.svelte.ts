@@ -1061,6 +1061,7 @@ export interface PathStep {
   level: number;
   set: number;
   remove: boolean;
+  ascendancy: boolean;
 }
 
 /** The order the open tree's passives are taken in; `base` nodes cost nothing and are always there. */
@@ -2740,6 +2741,11 @@ export const engine = {
   importTreeUrl: (url: string) => call<TreeState>("import_tree_url", { url }),
   jewelRadii: () => call<{ radii: JewelRadius[] }>("jewel_radii"),
   levellingPath: () => call<{ path: LevellingPath | null }>("get_levelling_path"),
+  startLevellingPath: () => call<{ path: LevellingPath | null }>("start_levelling_path"),
+  deleteLevellingPath: () => call<{ path: LevellingPath | null }>("delete_levelling_path"),
+  recordPathRefunds: (on: boolean) => call<{ on: boolean }>("record_path_refunds", { on }),
+  /** Moves a passive to follow the first `after` steps; the result's `after` counts it and what connects it. */
+  pathTakeNext: (id: number, after: number) => call<{ path: LevellingPath; after: number }>("path_take_next", { id, after }),
   specAlloc: (index: number) =>
     call<{ index: number; allocatedNodes: number[]; masteries: { id: number; effect: number }[] }>("spec_alloc", { index }),
   allocTrace: (ids: number[], weaponSet: WeaponSetMode = 0, attribute?: number) => call<TreeState>("alloc_trace", { ids, weaponSet, attribute }),

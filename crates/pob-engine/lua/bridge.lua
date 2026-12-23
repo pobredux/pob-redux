@@ -1555,10 +1555,11 @@ function M._path.saver()
 		Save = function(_, xml)
 			for index, spec in ipairs(build.treeTab.specList) do
 				local steps = {}
+				M._path.sync(spec)
 				for i, op in ipairs(spec.__reduxPath or {}) do
 					steps[i] = (op.remove and "-" or "") .. op.id .. ((op.set or 0) > 0 and ":" .. op.set or "")
 				end
-				if steps[1] then xml[#xml + 1] = { elem = "Tree", attrib = { index = tostring(index), steps = table.concat(steps, ",") } } end
+				if spec.__reduxPath then xml[#xml + 1] = { elem = "Tree", attrib = { index = tostring(index), steps = table.concat(steps, ",") } } end
 			end
 			for _, id in ipairs(build.skillsTab.skillSetOrderList) do
 				local order = build.skillsTab.skillSets[id].__reduxGemOrder
@@ -1571,8 +1572,12 @@ function M._path.saver()
 end
 
 function M._path.keep()
+	M._path.watch()
 	local found = false
-	for _, spec in ipairs(build.treeTab.specList) do found = found or spec.__reduxPath ~= nil end
+	for _, spec in ipairs(build.treeTab.specList) do
+		found = found or spec.__reduxPath ~= nil
+		if spec.undo[1] then spec.undo[1].reduxPath = spec.__reduxPath end
+	end
 	for _, set in pairs(build.skillsTab.skillSets) do found = found or set.__reduxGemOrder ~= nil end
 	build.savers.LevellingPath = found and M._path.saver() or nil
 end
@@ -1588,7 +1593,7 @@ function M._path.load()
 				for sign, id, weaponSet in tostring(a.steps or ""):gmatch("(%-?)(%d+):?(%d*)") do
 					ops[#ops + 1] = { id = tonumber(id), set = tonumber(weaponSet), remove = sign == "-" or nil }
 				end
-				spec.__reduxPath = ops[1] and ops or nil
+				spec.__reduxPath = ops
 			elseif set then
 				local order = { level = tonumber(a.level) }
 				for id in tostring(a.gems or ""):gmatch("[^,]+") do
@@ -1614,23 +1619,158 @@ function M._path.isBase(node)
 	return node.type == "ClassStart" or node.type == "AscendClassStart" or node.isFreeAllocate ~= nil
 end
 
--- Edits made after the path was set: a passive taken out leaves it, a new one goes at the end.
+-- Brings the path in line with the tree: new passives go at the end, and a refund is a step only while recording.
+function M._path.sync(spec)
+	local path = spec.__reduxPath
+	if not path then return end
+	local kept = {}
+	for i, op in ipairs(path) do kept[op.id] = not op.remove and i or nil end
+	local ops, dropped, added, count = {}, {}, {}, 0
+	for id, i in pairs(kept) do
+		if not spec.allocNodes[id] then dropped[i] = true end
+	end
+	for id, node in pairs(spec.allocNodes) do
+		if not kept[id] and not M._path.isBase(node) then
+			added[id] = node
+			count = count + 1
+		end
+	end
+	if count == 0 and not next(dropped) then return end
+	for i, op in ipairs(path) do
+		if not dropped[i] or M._path.refunds then ops[#ops + 1] = op end
+	end
+	if M._path.refunds then
+		for i, op in ipairs(path) do
+			if dropped[i] then ops[#ops + 1] = { id = op.id, remove = true } end
+		end
+	end
+	while count > 0 do
+		local ready = {}
+		for id, node in pairs(added) do
+			for _, other in ipairs(node.linked or {}) do
+				if spec.allocNodes[other.id] and not added[other.id] then
+					ready[#ready + 1] = id
+					break
+				end
+			end
+		end
+		if #ready == 0 then
+			for id in pairs(added) do ready[#ready + 1] = id end
+		end
+		table.sort(ready)
+		for _, id in ipairs(ready) do
+			ops[#ops + 1] = { id = id, set = added[id].allocMode or 0 }
+			added[id] = nil
+			count = count - 1
+		end
+	end
+	spec.__reduxPath = ops
+end
+
+-- The path travels in PoB's own undo states, so undo, tree copies and version conversions all keep it.
+function M._path.watch()
+	local class = common.classes.PassiveSpec
+	if class.__reduxPathWatched then return end
+	class.__reduxPathWatched = true
+	local create, restore = class.CreateUndoState, class.RestoreUndoState
+	class.CreateUndoState = function(self, ...)
+		M._path.sync(self)
+		local state = create(self, ...)
+		state.reduxPath = self.__reduxPath
+		return state
+	end
+	class.RestoreUndoState = function(self, state, ...)
+		restore(self, state, ...)
+		self.__reduxPath = state.reduxPath
+	end
+end
+
 function M._path.ops(spec)
-	local kept, out = {}, {}
-	for _, op in ipairs(spec.__reduxPath) do kept[op.id] = not op.remove end
+	M._path.sync(spec)
+	local held, out = {}, {}
 	for _, op in ipairs(spec.__reduxPath) do
 		local node = spec.nodes[op.id]
-		if node and not M._path.isBase(node) and (not kept[op.id] or node.alloc) then
+		if node and not M._path.isBase(node) and (held[op.id] or not op.remove) then
+			held[op.id] = not op.remove
 			out[#out + 1] = { id = op.id, set = op.set or 0, remove = op.remove }
 		end
 	end
-	local added = {}
-	for id, node in pairs(spec.allocNodes) do
-		if not kept[id] and not M._path.isBase(node) then added[#added + 1] = id end
-	end
-	table.sort(added)
-	for _, id in ipairs(added) do out[#out + 1] = { id = id, set = spec.nodes[id].allocMode or 0 } end
 	return out
+end
+
+function M._path.set(path)
+	build.spec.__reduxPath = path
+	build.spec:AddUndoState()
+	M._path.keep()
+	frame()
+	return M.get_levelling_path()
+end
+
+M.start_levelling_path = function()
+	ensureBuild()
+	return M._path.set(build.spec.__reduxPath or {})
+end
+
+M.delete_levelling_path = function()
+	ensureBuild()
+	return M._path.set(nil)
+end
+
+-- params: { on }; while on, a refunded passive stays in the path as a step
+M.record_path_refunds = function(p)
+	M._path.refunds = type(p) == "table" and p.on == true
+	return { on = M._path.refunds }
+end
+
+-- params: { id, after }; moves a passive, and what connects it, to follow the first `after` steps
+M.path_take_next = function(p)
+	ensureBuild()
+	local spec = build.spec
+	if not spec.__reduxPath then error("this tree has no path", 0) end
+	local id, after = tonumber(p and p.id), tonumber(p and p.after)
+	if not id or not after then error("params.id and params.after are required", 0) end
+	local ops = M._path.ops(spec)
+	after = math.max(0, math.min(math.floor(after), #ops))
+	local held, later = {}, {}
+	for i, op in ipairs(ops) do
+		if i <= after then
+			held[op.id] = not op.remove or nil
+		elseif not op.remove and not later[op.id] then
+			later[op.id] = i
+		end
+	end
+	if held[id] or not later[id] then error("that passive is not later in the path", 0) end
+	local from, queue, at = { [id] = 0 }, { id }, 1
+	local nearest
+	while queue[at] and not nearest do
+		local here = queue[at]
+		at = at + 1
+		for _, other in ipairs(spec.nodes[here].linked or {}) do
+			local node = spec.allocNodes[other.id]
+			if held[other.id] or (node and M._path.isBase(node)) then
+				nearest = here
+				break
+			elseif later[other.id] and not from[other.id] then
+				from[other.id] = here
+				queue[#queue + 1] = other.id
+			end
+		end
+	end
+	local out, moved = {}, {}
+	for i = 1, after do out[i] = ops[i] end
+	local step = nearest or id
+	while step ~= 0 do
+		moved[later[step]] = true
+		out[#out + 1] = ops[later[step]]
+		step = from[step]
+	end
+	local cursor = #out
+	for i = after + 1, #ops do
+		if not moved[i] then out[#out + 1] = ops[i] end
+	end
+	local result = M._path.set(out)
+	result.after = cursor
+	return result
 end
 
 M.get_levelling_path = function()
@@ -1671,7 +1811,7 @@ M.get_levelling_path = function()
 		if before or not op.remove then
 			takenAt[op.id] = at
 			last = math.max(last, at)
-			steps[#steps + 1] = { id = op.id, level = at, set = op.set or 0, remove = op.remove == true }
+			steps[#steps + 1] = { id = op.id, level = at, set = op.set, remove = op.remove == true, ascendancy = spec.nodes[op.id].ascendancyName ~= nil }
 		end
 	end
 	for id, node in pairs(spec.allocNodes) do
@@ -4067,14 +4207,9 @@ M.convert_tree = function(p)
 	local target = (p and p.version) or latestTreeVersion
 	if not treeVersions[target] then error("unknown tree version " .. tostring(target), 0) end
 	if p and p.all then
-		local paths = {}
-		for i, spec in ipairs(build.treeTab.specList) do paths[i] = spec.__reduxPath end
 		build.treeTab:ConvertAllToVersion(target)
-		for i, spec in ipairs(build.treeTab.specList) do spec.__reduxPath = paths[i] end
 	else
-		local path = build.spec.__reduxPath
 		build.treeTab:ConvertToVersion(target, p and p.replace == true, false)
-		build.spec.__reduxPath = path
 	end
 	build.modFlag = true
 	refresh()
@@ -4580,7 +4715,6 @@ function setUtil.apply(ops)
 	for _, t in ipairs(left) do
 		if not t.spec and t.from then
 			t.spec = tt:CopyTree(t.from.index, t.title)
-			t.spec.__reduxPath = tt.specList[t.from.index].__reduxPath
 		elseif not t.spec then
 			t.spec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
 			t.spec:SelectClass(build.spec.curClassId)

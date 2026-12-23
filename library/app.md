@@ -347,10 +347,15 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 
 ### Tree
 
-- **Path** (in the toolbar, only when the open tree has an author's order, which today comes from a PoE2 Maxroll
-  planner import): a bar at the bottom steps through the tree by level. The tree shows what is taken by that level,
+- **Path** (in the toolbar): the order to take the open tree's passives in. A PoE2 Maxroll planner import brings its
+  author's order; for any other tree, **Start a path** makes one from what is allocated. The bar at the bottom has
+  three modes. **Order**: click passives in the order to take them; each click moves that passive, and any that connect
+  it, to come next, and clicking one already taken goes back to it. **Record**: click the tree as usual, starting from
+  an empty tree if you like; new passives join the end and a refund becomes a respec step. **Delete path** removes it, and
+  tree Undo brings it back. Outside Record, a passive you add still joins the end and one you refund leaves the path.
+  **Follow**: steps through the tree by level. The tree shows what is taken by that level,
   green marks what to take next and red what to refund; the bar lists both, and clicking one finds it on the tree.
-  Clicking a passive goes to the level it is taken at. It is a view only: passives cannot be changed while it is on,
+  Clicking a passive goes to the level it is taken at. Passives cannot be changed in Follow or Order,
   and the stats stay those of the whole build. Esc closes it. Levels are worked out from passive points and campaign
   rewards. On the Skills tab the number beside a gem is its place in the author's pickup order. The path is saved in
   the build file and in PoB codes; Path of Building ignores it and drops it when it saves the build.

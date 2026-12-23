@@ -13,7 +13,7 @@
   import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, weaponSetMap, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor } from "$lib/tree/gl";
-  import { levelBefore, pathAt } from "$lib/tree/path";
+  import { levelAfter, levelBefore, pathAfter, pathAt } from "$lib/tree/path";
   import { loadTree, warmTreeArt, warmedFiles } from "$lib/tree/load";
   import {
     DOT_FILL, DOT_PX, EDGE_INDEX, EDGE_ORDER, ICON_PX, OTHER_SET_ALPHA, baseScene, dotBucket, edgeState, frameFor, glBelow, glDot, glEdges, glMarks, glNodes, glPut,
@@ -308,16 +308,55 @@
   let pathOn = $state(false);
   let path = $state.raw<LevellingPath | null>(null);
   let pathLevel = $state(1);
-  const pathView = $derived(pathOn && path ? pathAt(path, pathLevel) : null);
+  let pathMode = $state<"follow" | "order" | "record">("follow");
+  let pathCount = $state(0);
+  const pathView = $derived(!pathOn || !path || pathMode === "record" ? null : pathMode === "order" ? pathAfter(path, pathCount) : pathAt(path, pathLevel));
   const nodeName = (id: number) => overrides[String(id)]?.name ?? model?.nodes.get(id)?.name ?? String(id);
 
   async function togglePath() {
     pathOn = !pathOn;
-    if (!pathOn) return;
+    if (!pathOn) return setPathMode("follow");
     const r = await engine.levellingPath().catch(() => null);
     const level = build.info?.level ?? 1;
     path = r?.path ?? null;
     pathLevel = path && level < path.lastLevel ? level : 1;
+  }
+
+  function setPathMode(mode: typeof pathMode) {
+    if ((mode === "record") !== (pathMode === "record")) void engine.recordPathRefunds(mode === "record").catch(() => {});
+    if (mode === "order" && pathMode !== "order") pathCount = 0;
+    pathMode = mode;
+    hoverPath = new Set();
+    hoverDep = new Set();
+  }
+
+  async function startPath() {
+    const r = await build.run(() => engine.startLevellingPath());
+    if (!r?.path) return;
+    path = r.path;
+    setPathMode(r.path.steps.length ? "order" : "record");
+  }
+
+  async function deletePath() {
+    await build.run(() => engine.deleteLevellingPath());
+    path = null;
+    setPathMode("follow");
+  }
+
+  async function clickPath(id: number) {
+    if (!path) return;
+    if (pathMode === "follow") {
+      const taken = path.steps.filter((s) => s.id === id && !s.remove).at(-1);
+      if (taken) pathLevel = taken.level;
+    } else if (pathView?.alloc.has(id)) {
+      const index = path.steps.slice(0, pathCount).findIndex((s) => s.id === id && !s.remove);
+      if (index >= 0) pathCount = index;
+    } else if (path.steps.some((s, i) => i >= pathCount && s.id === id && !s.remove)) {
+      const r = await build.run(() => engine.pathTakeNext(id, pathCount));
+      if (!r) return;
+      path = r.path;
+      pathCount = r.after;
+    }
   }
 
   $effect(() => {
@@ -327,14 +366,16 @@
     untrack(() => {
       if (!pathOn) return;
       if (!has) {
-        pathOn = false;
         path = null;
+        setPathMode("follow");
         return;
       }
       engine
         .levellingPath()
         .then((r) => {
-          if (live) path = r.path;
+          if (!live) return;
+          path = r.path;
+          pathCount = Math.min(pathCount, r.path?.steps.length ?? 0);
         })
         .catch(() => {});
     });
@@ -2189,8 +2230,7 @@
     if (!wasClick || !hover || build.busy > 0 || held) return;
     const n = hover;
     if (path && pathView) {
-      const taken = path.steps.filter((s) => s.id === n.id && !s.remove).at(-1);
-      if (taken) pathLevel = taken.level;
+      await clickPath(n.id);
       return;
     }
     if (n.coin) {
@@ -2297,7 +2337,7 @@
     if (key === "Escape" && pins.length) pins = [];
     else if (key === "Escape" && pinnedBase != null) pinnedBase = null;
     else if (key === "Escape" && focusNode !== null) clearFocus();
-    else if (key === "Escape" && pathOn) pathOn = false;
+    else if (key === "Escape" && pathOn) void togglePath();
     else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
     else if (key === "f" && modKey(e)) searchEl?.focus();
     else if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2673,6 +2713,7 @@
     window.addEventListener("blur", onBlur);
     return () => {
       unmounted = true;
+      if (pathMode === "record") void engine.recordPathRefunds(false).catch(() => {});
       cancelGpuWarm();
       speedAbort?.abort();
       endSpeed();
@@ -2808,11 +2849,9 @@
       <button class={["btn sm", { on: ui.treeStatDiff }]} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
       </button>
-      {#if build.tree?.hasPath}
-        <button class={["btn sm", { on: pathOn }]} aria-pressed={pathOn} onclick={togglePath} title={m.tree_path_title()}>
-          {m.tree_path()}
-        </button>
-      {/if}
+      <button class={["btn sm", { on: pathOn }]} aria-pressed={pathOn} onclick={togglePath} title={m.tree_path_title()}>
+        {m.tree_path()}
+      </button>
       <button class={["btn sm", { on: powerOn }]} aria-pressed={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
         {m.tree_power()}
       </button>
@@ -2966,8 +3005,27 @@
       </aside>
     {/if}
   
-    {#if path && pathView}
+    {#if pathOn && !path}
       <div class="pathbar" role="group" aria-label={m.tree_path()}>
+        <span class="dim">{m.tree_path_none()}</span>
+        <button class="btn sm primary" onclick={startPath} disabled={build.busy > 0}>{m.tree_path_start()}</button>
+      </div>
+    {:else if pathOn && path}
+      <div class="pathbar" role="group" aria-label={m.tree_path()}>
+        <div class="seg" role="radiogroup" aria-label={m.tree_path()}>
+          <button role="radio" aria-checked={pathMode === "follow"} class={{ on: pathMode === "follow" }} onclick={() => setPathMode("follow")}>{m.tree_path_follow()}</button>
+          <button role="radio" aria-checked={pathMode === "order"} class={{ on: pathMode === "order" }} onclick={() => setPathMode("order")}>{m.tree_path_order()}</button>
+          <button role="radio" aria-checked={pathMode === "record"} class={{ on: pathMode === "record" }} onclick={() => setPathMode("record")}>{m.tree_path_record()}</button>
+        </div>
+        {#if pathMode === "record"}
+          <span class="num">{m.tree_path_steps({ count: path.steps.length })}</span>
+          <span class="dim pathhint">{m.tree_path_record_hint()}</span>
+        {:else if pathMode === "order"}
+          <input type="range" min="0" max={path.steps.length} bind:value={pathCount} aria-label={m.tree_path_order()} />
+          <span class="num">{pathCount}<span class="dim">/{path.steps.length}</span></span>
+          <span class="pathlvl num"><span class="dim">{m.tree_level_short()}</span> {levelAfter(path, pathCount)}</span>
+          <span class="dim pathhint">{pathView?.nextLevel == null ? m.tree_path_done() : m.tree_path_order_hint()}</span>
+        {:else if pathView}
         <button class="btn sm ghost icon" disabled={pathLevel <= 1} onclick={() => path && (pathLevel = levelBefore(path, pathLevel))} title={m.tree_path_back()} aria-label={m.tree_path_back()}><Icon name="caret-left" size={14} /></button>
         <input type="range" min="1" max={path.lastLevel} bind:value={pathLevel} aria-label={m.tree_level_short()} />
         <button class="btn sm ghost icon" disabled={pathView.nextLevel === null} onclick={() => (pathLevel = pathView?.nextLevel ?? pathLevel)} title={m.tree_path_forward()} aria-label={m.tree_path_forward()}><Icon name="caret-right" size={14} /></button>
@@ -2987,6 +3045,10 @@
               <button class={["pathstep", { out: s.remove }]} title={s.remove ? m.tree_path_refund() : undefined} onclick={() => jumpTo(s.id)}>{s.remove ? "−" : "+"} {nodeName(s.id)}</button>
             {/each}
           </div>
+        {/if}
+        {/if}
+        {#if pathMode !== "follow"}
+          <button class="btn sm ghost pathdel" onclick={deletePath} disabled={build.busy > 0}>{m.tree_path_delete()}</button>
         {/if}
       </div>
     {/if}
@@ -3510,6 +3572,13 @@
   }
   .pathlvl {
     min-width: 44px;
+  }
+  .pathhint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pathdel {
+    margin-left: auto;
   }
   .pathnext {
     display: flex;
