@@ -4022,6 +4022,7 @@ dependencies = [
  "pob-engine",
  "pobredux-plugin-api",
  "pobredux-plugin-atlas",
+ "pobredux-plugin-external-builds",
  "pobredux-plugin-loot-filter",
  "ptts",
  "qrcode",
@@ -4087,6 +4088,17 @@ name = "pobredux-plugin-atlas"
 version = "0.9.51"
 dependencies = [
  "pobredux-plugin-api",
+ "serde_json",
+]
+
+[[package]]
+name = "pobredux-plugin-external-builds"
+version = "0.9.46"
+dependencies = [
+ "pob-engine",
+ "pobredux-plugin-api",
+ "regex",
+ "reqwest",
  "serde_json",
 ]
 

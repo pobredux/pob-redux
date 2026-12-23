@@ -211,6 +211,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   community session. A build already shared by the same account is refused with **Show it**.
   Builds with several reports are hidden until reviewed. Stats are as saved by the uploader and
   are not checked by the server.
+- Optional plugins may add Community source tabs. Their imports add the author and source to the
+  build's notes, so Share current build keeps the attribution after saving and reopening, and
+  publishing requires confirming the rights.
 - The assistant reads a shared build with `read_build_source` (loaded through `find_tools`)
   without opening it: a PoB code, a link the Import box accepts, or a Maxroll or Mobalytics
   guide, whose export variants it lists first. Other sites and poe.ninja profiles are not read.

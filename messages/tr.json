@@ -3481,5 +3481,18 @@
   "engine_anti_fix_armour": "{name}, Enerji Kalkanının Zırhınızın üzerine iyileştirilmesini engeller. Zırhı artırın veya fazla Enerji Kalkanını azaltın.",
   "engine_anti_equipped_chest": "takılı gövde zırhı",
   "engine_skip_hollow_palm": "Hollow Palm Technique için boş bırakıldı",
-  "engine_skip_smith": "Smith's Masterwork için Normal bırakıldı"
+  "engine_skip_smith": "Smith's Masterwork için Normal bırakıldı",
+  "source_attribution": "Kaynak bilgisi",
+  "source_rights": "Bu yapıyı yayımlama hakkım var ve kaynak bilgisini korudum.",
+  "source_invalid_code": "Bu geçerli bir PoB kodu değil. Sitenin dışa aktarma düğmesini kullanın; profil sayfası yapı kodu değildir.",
+  "source_too_large": "Kaynak boyut sınırını aşıyor.",
+  "source_wrong_game": "Bu kod diğer oyuna ait. İçe aktarmadan önce oyunu değiştirin.",
+  "source_http": "Kaynak HTTP {status} yanıtı verdi. Sayfayı tarayıcıda açıp PoB kodunu yapıştırın.",
+  "source_unavailable": "Kaynağa erişilemiyor. Asıl sayfayı tarayıcıda açıp PoB kodunu yapıştırın.",
+  "source_unsupported": "Bir PoB kodu, paylaşım bağlantısı ya da Maxroll veya Mobalytics rehber bağlantısı kullanın.",
+  "source_ninja_browser_required": "poe.ninja profilleri ve sıralamaları okunmaz. Profili tarayıcıda açıp PoB kodunu yapıştırın ya da poe.ninja /pob/ paylaşım bağlantısı kullanın.",
+  "source_choose_variant": "Listelenen varyantlardan birini seçip önizleyin.",
+  "source_no_export": "Bu rehberde desteklenen bir PoB kodu yok. Varsa PoB kodunu asıl sayfadan alıp yapıştırın.",
+  "source_tree_version": "Kod okundu ancak içe aktarmak için daha yeni bir Path of Building pasif ağacı gerekiyor. Bu yapıyı içe aktarmadan önce uygulamadaki motoru güncelleyin.",
+  "source_import_failed": "Path of Building bu kodu içe aktaramadı. Ayrıntılar için uygulamanın yapı hatasına bakın."
 }

@@ -1663,6 +1663,8 @@ pub fn run() {
             write_text_file,
             trash_planner_files,
             fetch_build_code,
+            source_reader::source_read,
+            source_reader::source_inspect_code,
             mobalytics_resolve,
             maxroll_resolve,
             economy::economy_prices,

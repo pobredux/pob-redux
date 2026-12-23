@@ -12,7 +12,7 @@ use crate::downloads::{self, Job};
 use crate::game::Game;
 use crate::tools::{ToolDef, ToolError};
 
-static PLUGINS: &[&dyn api::Plugin] = &[&pobredux_plugin_atlas::PLUGIN, &pobredux_plugin_loot_filter::PLUGIN];
+static PLUGINS: &[&dyn api::Plugin] = &[&pobredux_plugin_atlas::PLUGIN, &pobredux_plugin_loot_filter::PLUGIN, &pobredux_plugin_external_builds::PLUGIN];
 
 static CONFIG: OnceLock<PathBuf> = OnceLock::new();
 static ENABLED: RwLock<Vec<String>> = RwLock::new(Vec::new());

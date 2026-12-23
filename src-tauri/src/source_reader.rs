@@ -188,6 +188,16 @@ pub(crate) async fn inspect(source: &str, variant: Option<&str>) -> Result<Arc<V
     }).await
 }
 
+#[tauri::command]
+pub async fn source_read(source: String, variant: Option<String>) -> Result<Value, String> {
+    inspect(&source, variant.as_deref()).await.map(|value| (*value).clone())
+}
+
+#[tauri::command]
+pub async fn source_inspect_code(code: String) -> Result<Value, String> {
+    tauri::async_runtime::spawn_blocking(move || inspect_code(&code)).await.map_err(|_| "source_invalid_code".to_string())?
+}
+
 async fn read(source: &str, variant: Option<&str>) -> Result<Value, String> {
     if !(source.starts_with("https://") || source.starts_with("http://")) {
         if foreign_scheme(source) { return Err("source_invalid_url".into()); }
@@ -317,6 +327,14 @@ mod tests {
         let mut encoder = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::default());
         encoder.write_all(xml.as_bytes()).unwrap();
         base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(encoder.finish().unwrap())
+    }
+
+    #[tokio::test]
+    async fn preview_commands_decode_off_the_async_thread_and_never_fetch_codes() {
+        let code = encode("<PathOfBuilding2><Build level=\"3\"/></PathOfBuilding2>");
+        assert_eq!(source_inspect_code(code.clone()).await.unwrap()["game"], "poe2");
+        assert_eq!(source_inspect_code("https://pobb.in/example".into()).await.unwrap_err(), "source_invalid_code");
+        assert_eq!(source_read(code, None).await.unwrap()["payload"]["format"], "pob");
     }
 
     #[tokio::test]
