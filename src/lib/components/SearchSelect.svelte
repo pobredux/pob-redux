@@ -132,8 +132,7 @@
 <button
   bind:this={trigger}
   type="button"
-  class="select trigger"
-  class:led={lead}
+  class={["select trigger", { led: lead }]}
   aria-label={label}
   aria-haspopup="listbox"
   aria-expanded={open}
@@ -145,13 +144,12 @@
   {@attach wheelStep(step)}
 >
   {#if lead && current}{@render lead(current.value)}{/if}
-  <span class="text" class:placeholder={!current}>{current?.label ?? placeholder ?? ""}</span>
+  <span class={["text", { placeholder: !current }]}>{current?.label ?? placeholder ?? ""}</span>
 </button>
 {#if open}
   <div
     bind:this={pop}
-    class="pop"
-    class:up={place.up}
+    class={["pop", { up: place.up }]}
     style:left={`${place.left}px`}
     style:top={place.up ? undefined : `${place.top + 4}px`}
     style:bottom={place.up ? `${window.innerHeight - place.top + 4}px` : undefined}
@@ -177,11 +175,7 @@
             role="option"
             aria-selected={o.value === value}
             aria-disabled={o.disabled}
-            class="opt"
-            class:led={lead}
-            class:off={o.disabled}
-            class:hot={i === active}
-            class:on={o.value === value}
+            class={["opt", { led: lead, off: o.disabled, hot: i === active, on: o.value === value }]}
             tabindex="-1"
             style:color={o.color}
             onpointerenter={() => hover(i)}

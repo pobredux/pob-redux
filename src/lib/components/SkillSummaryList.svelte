@@ -63,22 +63,22 @@
   }
 </script>
 
-<div class="skills" class:compact>
+<div class={["skills", { compact }]}>
   {#each shown as r, i (`${r.group}:${r.skill}:${i}`)}
-    {@const icon = iconOf(r.group, r.skill)}
-    {@const activeGem = activeGemOf(r.group, r.skill)}
-    {@const supports = supportsOf(r.group)}
+    {const icon = $derived(iconOf(r.group, r.skill))}
+    {const activeGem = $derived(activeGemOf(r.group, r.skill))}
+    {const supports = $derived(supportsOf(r.group))}
     {#if r.press === "persistent" && (i === 0 || shown[i - 1].press !== "persistent")}
       <div class="grp">
         <span>{m.ov_persistent()}</span>
         {#if game === "poe2" && spirit}
-          <span class:neg={spirit.unreserved < 0}>
+          <span class={{ neg: spirit.unreserved < 0 }}>
             {m.ov_spirit_used({ used: fmtInt(spirit.used), total: fmtInt(spirit.total) })}
           </span>
         {/if}
       </div>
     {/if}
-    <div class="sk" class:main={r.main} aria-current={r.main ? "true" : undefined}>
+    <div class={["sk", { main: r.main }]} aria-current={r.main ? "true" : undefined}>
       <button
         type="button"
         class="head"
@@ -100,7 +100,7 @@
       {#if supports.length}
         <div class="sups">
           {#each supports as sup (sup.index)}
-            {@const supIcon = supportIconOf(sup)}
+            {const supIcon = $derived(supportIconOf(sup))}
             <button
               type="button"
               class="sup"
@@ -224,21 +224,51 @@
     font-weight: 600;
   }
   .sups {
+    --link: 15px;
+    --row: 18px;
+    --wire: var(--line-2);
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 10px;
-    padding-left: 24px;
+    gap: 2px var(--link);
+    margin-left: 9px;
+    padding-left: var(--link);
   }
   .compact .sups {
-    gap: 2px 8px;
-    padding-left: 20px;
+    --link: 12px;
+    --row: 17px;
+    margin-left: 8px;
+  }
+  .sk.main .sups {
+    --wire: color-mix(in oklab, var(--c-gem) 45%, var(--line-2));
+  }
+  .sups::before,
+  .sup::before {
+    content: "";
+    position: absolute;
+    background: var(--wire);
+    pointer-events: none;
+  }
+  .sups::before {
+    top: -3px;
+    bottom: calc(var(--row) / 2 - 1px);
+    left: 0;
+    width: 1px;
+  }
+  .sup::before {
+    top: calc(var(--row) / 2);
+    left: calc(var(--link) * -1);
+    width: calc(var(--link) - 1px);
+    height: 1px;
   }
   .sup {
     appearance: none;
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     max-width: 100%;
+    height: var(--row);
     padding: 1px 4px 1px 2px;
     border: 0;
     border-radius: var(--r-1);

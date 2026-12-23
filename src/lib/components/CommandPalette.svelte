@@ -124,6 +124,15 @@
     }
     list.push(
       { id: "new", group: g, label: m.palette_new_build(), run: () => ui.openNewBuild() },
+      {
+        id: "open-file",
+        group: g,
+        label: m.import_open_file(),
+        run: () => {
+          goTo("import");
+          ui.openFileAsked = true;
+        },
+      },
       { id: "assistant", group: g, label: m.palette_assistant(), keys: "Mod+L", run: () => chat.toggle() },
       { id: "sidebar", group: g, label: m.palette_sidebar(), keys: "Mod+B", run: () => ui.toggleSidebar() },
       { id: "options", group: g, label: m.palette_options(), keys: "Mod+,", run: () => (appOptions.open = true) },
@@ -334,14 +343,13 @@
         {#each groups as g (g.name)}
           <div class="ghead" role="presentation">{g.name}</div>
           {#each g.entries as e (e.id)}
-            {@const i = flat.indexOf(e)}
+            {const i = $derived(flat.indexOf(e))}
             <button
               type="button"
               id={`palette-${i}`}
               role="option"
               aria-selected={i === active}
-              class="prow"
-              class:hot={i === active}
+              class={["prow", { hot: i === active }]}
               tabindex="-1"
               onpointermove={() => (active = i)}
               onclick={() => run(e)}

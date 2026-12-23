@@ -2,14 +2,13 @@
 //! (`maxroll.gg/<game>/planner/<id>`), and each planner profile lists the PoB
 //! links its author attached (`pobLinks`); the guide's "Open in PoB" button
 //! points at those. Guide text can link more PoB codes. PoE2 planners carry
-//! no PoB links today, so in practice this serves PoE1 guides.
+//! no PoB links, so their own data is handed to the engine instead.
 
 use serde::Serialize;
 use serde_json::Value;
 
 use crate::sites;
 
-const UA: &str = "pob-redux/0.1 Path of Building";
 const MAX_PLANNERS: usize = 8;
 
 #[derive(Serialize, Clone, Debug)]
@@ -21,12 +20,31 @@ pub struct PobLink {
     pub url: String,
 }
 
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub struct PlannerBuild {
+    pub name: String,
+    pub level: Option<u64>,
+    /// Gem, gear and tree stages, each of which becomes a loadout.
+    pub stages: usize,
+}
+
+#[derive(Serialize, Clone, Debug)]
+#[serde(rename_all = "camelCase")]
+pub struct Planner {
+    pub name: String,
+    pub url: String,
+    pub builds: Vec<PlannerBuild>,
+    pub json: String,
+}
+
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct Resolved {
     pub title: String,
     pub url: String,
     pub links: Vec<PobLink>,
+    pub planners: Vec<Planner>,
 }
 
 #[derive(PartialEq, Debug)]
@@ -80,24 +98,51 @@ fn title_of(html: &str) -> Option<String> {
     (!title.is_empty()).then_some(title)
 }
 
-async fn get_text(client: &reqwest::Client, url: &str) -> Result<String, String> {
-    let resp = client.get(url).send().await.map_err(|e| format!("Maxroll: {e}"))?;
-    let status = resp.status();
-    if status == reqwest::StatusCode::NOT_FOUND {
-        return Err(format!("Maxroll has nothing at {url}"));
-    }
-    if !status.is_success() {
-        return Err(format!("Maxroll returned HTTP {status}"));
-    }
-    resp.text().await.map_err(|e| format!("Maxroll: {e}"))
+async fn get_text(url: &str) -> Result<String, String> {
+    crate::source_net::fetch(url, 2 << 20).await.map(|(_, body)| body).map_err(|e| message(url, e))
 }
 
-/// A planner's name and its `pobLinks` as (name, link) pairs.
-async fn planner(client: &reqwest::Client, game: &str, id: &str) -> Result<(String, Vec<(String, String)>), String> {
-    let text = get_text(client, &format!("https://planners.maxroll.gg/profiles/{game}/{id}")).await?;
+fn message(url: &str, error: String) -> String {
+    if error == "source_http:404" { return format!("Maxroll has nothing at {url}"); }
+    crate::source_net::site_message("Maxroll", error)
+}
+
+fn builds(data: &Value) -> Vec<PlannerBuild> {
+    let filled = |list: &Value, key: &str| {
+        list.as_array().map_or(0, |a| {
+            a.iter().filter(|v| v[key].as_array().is_some_and(|x| !x.is_empty()) || v[key].as_object().is_some_and(|x| !x.is_empty())).count()
+        })
+    };
+    data["profiles"]
+        .as_array()
+        .map(|profiles| {
+            profiles
+                .iter()
+                .map(|p| PlannerBuild {
+                    name: p["name"].as_str().unwrap_or_default().trim().to_string(),
+                    level: p["level"].as_u64().filter(|l| *l < 100),
+                    stages: filled(&p["passives"]["variants"], "history")
+                        .max(filled(&p["skills"]["steps"], "skills"))
+                        .max(filled(&p["equipment"]["variants"], "items"))
+                        .max(1),
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+struct Profile {
+    name: String,
+    links: Vec<(String, String)>,
+    planner: Option<Planner>,
+}
+
+async fn planner(game: &str, id: &str) -> Result<Profile, String> {
+    let text = get_text(&format!("https://planners.maxroll.gg/profiles/{game}/{id}")).await?;
     let profile: Value = serde_json::from_str(&text).map_err(|_| "Maxroll returned something other than JSON".to_string())?;
     let name = profile["name"].as_str().unwrap_or_default().trim().to_string();
-    let data: Value = profile["data"].as_str().and_then(|s| serde_json::from_str(s).ok()).unwrap_or(Value::Null);
+    let raw = profile["data"].as_str().unwrap_or_default();
+    let data: Value = serde_json::from_str(raw).unwrap_or(Value::Null);
     let links = data["pobLinks"]
         .as_array()
         .map(|a| {
@@ -109,7 +154,14 @@ async fn planner(client: &reqwest::Client, game: &str, id: &str) -> Result<(Stri
                 .collect()
         })
         .unwrap_or_default();
-    Ok((name, links))
+    let builds = if game == "poe2" { builds(&data) } else { Vec::new() };
+    let planner = (!builds.is_empty()).then(|| Planner {
+        name: if name.is_empty() { "Maxroll planner".to_string() } else { name.clone() },
+        url: format!("https://maxroll.gg/{game}/planner/{id}"),
+        builds,
+        json: raw.to_string(),
+    });
+    Ok(Profile { name, links, planner })
 }
 
 fn add(links: &mut Vec<PobLink>, game: &str, name: &str, source: String, link: &str) {
@@ -130,18 +182,15 @@ fn add(links: &mut Vec<PobLink>, game: &str, name: &str, source: String, link: &
     links.push(PobLink { name: name.to_string(), source, url });
 }
 
-/// Every PoB link a guide or planner offers, the planners' own links first.
+/// Every PoB link and PoE2 planner a guide or planner page offers, the planners' own links first.
 pub async fn resolve(url: &str) -> Result<Resolved, String> {
     let page = page(url).ok_or_else(|| "Not a Maxroll build guide or planner link".to_string())?;
-    let client = reqwest::Client::builder()
-        .user_agent(UA)
-        .timeout(std::time::Duration::from_secs(20))
-        .build()
-        .map_err(|e| e.to_string())?;
     let mut links = Vec::new();
+    let mut planners = Vec::new();
     let (title, page_url) = match page {
         Page::Planner { game, id } => {
-            let (name, found) = planner(&client, game, &id).await?;
+            let Profile { name, links: found, planner } = planner(game, &id).await?;
+            planners.extend(planner);
             let source = if name.is_empty() { format!("Planner {id}") } else { name.clone() };
             for (n, l) in &found {
                 add(&mut links, game, n, source.clone(), l);
@@ -150,10 +199,11 @@ pub async fn resolve(url: &str) -> Result<Resolved, String> {
         }
         Page::Guide { game, slug } => {
             let page_url = format!("https://maxroll.gg/{game}/build-guides/{slug}");
-            let html = get_text(&client, &page_url).await?.replace("\\/", "/").replace("\\u002F", "/");
+            let html = get_text(&page_url).await?.replace("\\/", "/").replace("\\u002F", "/");
             for id in ids_after(&html, &format!("maxroll.gg/{game}/planner/")).into_iter().take(MAX_PLANNERS) {
-                match planner(&client, game, &id).await {
-                    Ok((name, found)) => {
+                match planner(game, &id).await {
+                    Ok(Profile { name, links: found, planner }) => {
+                        planners.extend(planner);
                         let source = if name.is_empty() { format!("Planner {id}") } else { name };
                         for (n, l) in &found {
                             add(&mut links, game, n, source.clone(), l);
@@ -168,15 +218,33 @@ pub async fn resolve(url: &str) -> Result<Resolved, String> {
             (title_of(&html).unwrap_or(slug), page_url)
         }
     };
-    if links.is_empty() {
-        return Err(format!("The Maxroll page {page_url} has no Path of Building link"));
+    if links.is_empty() && planners.is_empty() {
+        return Err(format!("The Maxroll page {page_url} has no Path of Building link or planner"));
     }
-    Ok(Resolved { title, url: page_url, links })
+    Ok(Resolved { title, url: page_url, links, planners })
+}
+
+/// The page's first PoE2 planner when it offers no PoB link; `None` for any other link.
+pub async fn only_planner(url: &str) -> Result<Option<Planner>, String> {
+    if !matches!(page(url), Some(Page::Guide { game: "poe2", .. } | Page::Planner { game: "poe2", .. })) {
+        return Ok(None);
+    }
+    let found = resolve(url).await?;
+    Ok(if found.links.is_empty() { found.planners.into_iter().next() } else { None })
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{ids_after, page, title_of, Page};
+    use super::{builds, ids_after, message, page, title_of, Page, PlannerBuild};
+
+    #[test]
+    fn source_errors_keep_import_wording() {
+        let url = "https://maxroll.gg/poe/build-guides/x";
+        assert_eq!(message(url, "source_http:404".into()), format!("Maxroll has nothing at {url}"));
+        assert_eq!(message(url, "source_http:500".into()), "Maxroll returned HTTP 500 Internal Server Error");
+        assert_eq!(message(url, "source_timeout".into()), "Maxroll: the request timed out");
+        assert_eq!(message(url, "source_network:builder error".into()), "Maxroll: could not connect (builder error)");
+    }
 
     #[test]
     fn pages() {
@@ -190,6 +258,22 @@ mod tests {
         assert_eq!(page("https://maxroll.gg/poe/pob/g312000h"), None);
         assert_eq!(page("https://maxroll.gg/d4/build-guides/x"), None);
         assert_eq!(page("https://mobalytics.gg/poe/builds/x"), None);
+    }
+
+    #[test]
+    fn planner_builds() {
+        let data = serde_json::json!({ "profiles": [
+            { "name": "Campaign ", "level": 100,
+              "passives": { "variants": [{ "history": [1, 2] }] },
+              "skills": { "steps": [{ "skills": [{}] }, { "skills": [{}] }, { "skills": [] }] },
+              "equipment": { "variants": [{ "items": { "Helm": 1 } }, { "items": {} }] } },
+            { "name": "Endgame", "level": 97 }
+        ] });
+        assert_eq!(builds(&data), [
+            PlannerBuild { name: "Campaign".into(), level: None, stages: 2 },
+            PlannerBuild { name: "Endgame".into(), level: Some(97), stages: 1 },
+        ]);
+        assert!(builds(&serde_json::Value::Null).is_empty());
     }
 
     #[test]

@@ -41,6 +41,8 @@ rmcp = { version = "3.2", default-features = false, features = ["server", "trans
 axum = "0.8"
 getrandom = "0.4"
 base64 = "0.23"
+flate2 = "1"
+quick-xml = "0.42"
 qrcode = { version = "0.15", default-features = false, features = ["std", "svg"] }
 tokio-stream = "0.1"
 regex = "1"
@@ -50,7 +52,7 @@ tauri-plugin-log = "2"
 tokio = { version = "1", features = ["net", "rt", "sync", "macros", "process", "io-util", "time"] }
 cpal = "0.18"
 whisper-rs = { version = "0.16", features = ["log_backend"] }
-ptts = { version = "0.8", features = ["hf"] }
+ptts = { version = "0.9", features = ["hf"] }
 rubato = "5.1"
 rustfft = "6"
 trash = "5.4"

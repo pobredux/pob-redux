@@ -95,9 +95,9 @@
 
 {#snippet tri(value: Tri, set: (v: Tri) => void, name: string)}
   <div class="seg sm" role="group" aria-label={name}>
-    <button type="button" class:on={value === "any"} onclick={() => set("any")}>{m.regex_rarity_any()}</button>
-    <button type="button" class:on={value === "yes"} onclick={() => set("yes")}>{m.regex_maps_yes()}</button>
-    <button type="button" class:on={value === "no"} onclick={() => set("no")}>{m.regex_maps_no()}</button>
+    <button type="button" class={{ on: value === "any" }} onclick={() => set("any")}>{m.regex_rarity_any()}</button>
+    <button type="button" class={{ on: value === "yes" }} onclick={() => set("yes")}>{m.regex_maps_yes()}</button>
+    <button type="button" class={{ on: value === "no" }} onclick={() => set("no")}>{m.regex_maps_no()}</button>
   </div>
 {/snippet}
 
@@ -123,9 +123,9 @@
   >
     {#snippet chips()}
       {#each [...picks.want.map((id) => ["want", id] as const), ...picks.avoid.map((id) => ["avoid", id] as const)] as [kind, id] (kind + id)}
-        {@const x = byId.get(id)}
+        {const x = $derived(byId.get(id))}
         {#if x}
-          <span class="chip" class:excl={kind === "avoid"} title={x.frag}>
+          <span class={["chip", { excl: kind === "avoid" }]} title={x.frag}>
             <span class="chip-sign">{kind === "avoid" ? "!" : "+"}</span>
             <span class="chip-lbl">{gameLocale.statLine(x.text[0])}</span>
             <button class="chip-x" aria-label={m.common_remove()} onclick={() => toggle(id, kind)}>✕</button>
@@ -147,7 +147,7 @@
         <div class="fld-inline" role="group" aria-label={m.regex_filter_rarity()}>
           <span class="flbl">{m.regex_filter_rarity()}</span>
           {#each MAP_RARITIES as r (r)}
-            <button type="button" class="tag" class:on={picks.rarity.includes(r)} aria-pressed={picks.rarity.includes(r)} onclick={() => setRarity(r)}>{rarityLabel[r]()}</button>
+            <button type="button" class={["tag", { on: picks.rarity.includes(r) }]} aria-pressed={picks.rarity.includes(r)} onclick={() => setRarity(r)}>{rarityLabel[r]()}</button>
           {/each}
         </div>
         <span class="sep"></span>
@@ -178,8 +178,8 @@
           </label>
         {/each}
         <div class="seg sm" role="group" aria-label={m.regex_maps_at_least()}>
-          <button type="button" class:on={picks.minsAll} onclick={() => (picks.minsAll = true)}>{m.regex_match_all()}</button>
-          <button type="button" class:on={!picks.minsAll} onclick={() => (picks.minsAll = false)}>{m.regex_match_any()}</button>
+          <button type="button" class={{ on: picks.minsAll }} onclick={() => (picks.minsAll = true)}>{m.regex_match_all()}</button>
+          <button type="button" class={{ on: !picks.minsAll }} onclick={() => (picks.minsAll = false)}>{m.regex_match_any()}</button>
         </div>
         <label class="chk small" title={m.regex_maps_round_title()}>
           <input type="checkbox" bind:checked={picks.round} />
@@ -192,8 +192,8 @@
         <div class="fld-inline">
           <span class="flbl">{m.regex_maps_wanted()}</span>
           <div class="seg sm" role="group" aria-label={m.regex_maps_wanted()}>
-            <button type="button" class:on={picks.wantAll} onclick={() => (picks.wantAll = true)}>{m.regex_match_all()}</button>
-            <button type="button" class:on={!picks.wantAll} onclick={() => (picks.wantAll = false)}>{m.regex_match_any()}</button>
+            <button type="button" class={{ on: picks.wantAll }} onclick={() => (picks.wantAll = true)}>{m.regex_match_all()}</button>
+            <button type="button" class={{ on: !picks.wantAll }} onclick={() => (picks.wantAll = false)}>{m.regex_match_any()}</button>
           </div>
         </div>
         <input class="input sm extra mono" placeholder={m.regex_maps_extra()} aria-label={m.regex_maps_extra()} bind:value={picks.custom} />
@@ -209,12 +209,12 @@
           </div>
           <div class="list scroll-hint" {@attach scrollHint}>
             {#each col.list as x (x.id)}
-              {@const want = picks.want.includes(x.id)}
-              {@const avoid = picks.avoid.includes(x.id)}
-              <div class="mrow" class:inc={want} class:exc={avoid}>
+              {const want = $derived(picks.want.includes(x.id))}
+              {const avoid = $derived(picks.avoid.includes(x.id))}
+              <div class={["mrow", { inc: want, exc: avoid }]}>
                 <div class="mbtns">
-                  <button type="button" class="actbtn add" class:on={want} aria-pressed={want} title={m.regex_include_title()} onclick={() => toggle(x.id, "want")}>+</button>
-                  <button type="button" class="actbtn sub" class:on={avoid} aria-pressed={avoid} title={m.regex_exclude_title()} onclick={() => toggle(x.id, "avoid")}>−</button>
+                  <button type="button" class={["actbtn add", { on: want }]} aria-pressed={want} title={m.regex_include_title()} onclick={() => toggle(x.id, "want")}>+</button>
+                  <button type="button" class={["actbtn sub", { on: avoid }]} aria-pressed={avoid} title={m.regex_exclude_title()} onclick={() => toggle(x.id, "avoid")}>−</button>
                 </div>
                 <button type="button" class="mtxt" title={also(x)} onclick={() => toggle(x.id, "avoid")}>
                   {#each x.text as line, li (li)}

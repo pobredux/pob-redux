@@ -35,7 +35,7 @@
 <div class="tools">
   <div class="bar" role="tablist" aria-label={m.view_tools()}>
     {#each TABS as t (t.id)}
-      <button class="tab" class:on={active === t.id} role="tab" aria-selected={active === t.id} disabled={!t.usable} onclick={() => tools.open(t.id)}>
+      <button class={["tab", { on: active === t.id }]} role="tab" aria-selected={active === t.id} disabled={!t.usable} onclick={() => tools.open(t.id)}>
         <Icon name={t.icon} size={13} />
         <span>{t.label}</span>
         {#if t.count !== null}<span class="tcount num">{t.count}</span>{/if}

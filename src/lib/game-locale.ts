@@ -90,9 +90,9 @@ const LEADING_COLOR_RE = /^((?:\s*(?:\^x[0-9a-fA-F]{6}|\^\d))*\s*)([\s\S]*)$/;
 const POB_COLOR_RE = /\^x[0-9a-fA-F]{6}|\^\d/g;
 const TRAILING_COLOR_RE = /(?:\^x[0-9a-fA-F]{6}|\^\d)+$/;
 const POB_COLOR_SPLIT_RE = /(\^x[0-9a-fA-F]{6}|\^\d)/g;
-// Matches PoB value ranges like (60-79) or (1.5-2.5), signed/plain numbers, or a roll with its range like 40(40-49).
-const VALUE_TOKEN_RE = /\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\))?/g;
-const VALUE_AT_START_RE = /^(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|-?\d+(?:\.\d+)?(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\))?)/;
+// Matches PoB value ranges like (60-79) or (1.5-2.5), signed/plain numbers, or a roll with its range or base value like 40(40-49) or 33(30).
+const VALUE_TOKEN_RE = /\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|(?<![A-Za-z0-9_])-?\d+(?:\.\d+)?(?:\(-?\d+(?:\.\d+)?(?:--?\d+(?:\.\d+)?)?\))?/g;
+const VALUE_AT_START_RE = /^(?:\(-?\d+(?:\.\d+)?--?\d+(?:\.\d+)?\)|-?\d+(?:\.\d+)?(?:\(-?\d+(?:\.\d+)?(?:--?\d+(?:\.\d+)?)?\))?)/;
 const TRAILING_TAG_RE = /^(.*?)(\s*\((?:implicit|enchant|crafted|fractured|synthesised|scourge|crucible|mutated|desecrated|augmented|unmet|rune|soul core)\))$/i;
 
 function mapColoredText(text: string, fn: (segment: string) => string): string {
@@ -370,6 +370,9 @@ export class CompiledGameLocale {
       const loc = pack.clientLabels[k];
       if (loc) this.revPropKey.set(loc.replace(/:\s*$/, "").toLowerCase(), k);
       this.revPropKey.set(k.toLowerCase(), k);
+    }
+    for (const [en, loc] of Object.entries(pack.clientLabels)) {
+      if (loc && /^Quality \(.+\)$/.test(en)) this.revPropKey.set(loc.toLowerCase(), en);
     }
     for (const f of CLIPBOARD_FLAGS) {
       const loc = pack.clientLabels[f];
@@ -874,7 +877,7 @@ export class CompiledGameLocale {
 
       // Property lines (Quality, Armour, Requirements, Level, Str, Dex, Int, Item Level, etc.)
       const colon = normColon.indexOf(":");
-      if (colon > 0 && colon < 40) {
+      if (colon > 0) {
         const rawKey = normColon.slice(0, colon).trim();
         const rawVal = normColon.slice(colon + 1).trim();
         if (rawVal && this.requiresKeys.has(rawKey.toLowerCase())) {

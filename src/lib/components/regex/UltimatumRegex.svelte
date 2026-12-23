@@ -151,13 +151,11 @@
         <div class="fld-inline" role="group" aria-label={m.regex_ult_challenge()} title={m.regex_ult_challenge_title()}>
           <span class="flbl">{m.regex_ult_challenge()}</span>
           {#each data.challenges as c (c.id)}
-            {@const on = picks.challenges.includes(c.id)}
-            {@const skipped = picks.skip.includes(c.id)}
+            {const on = $derived(picks.challenges.includes(c.id))}
+            {const skipped = $derived(picks.skip.includes(c.id))}
             <button
               type="button"
-              class="tag"
-              class:on
-              class:skip={skipped}
+              class={["tag", { on, skip: skipped }]}
               aria-label={skipped ? m.regex_ult_challenge_skipped({ name: c.name }) : c.name}
               aria-pressed={on ? "true" : skipped ? "mixed" : "false"}
               onclick={() => cycleChallenge(c.id)}>{#if skipped}<span class="sign">!</span>{/if}{c.name}</button>
@@ -167,20 +165,20 @@
       <div class="cfg-row tags" role="group" aria-label={m.regex_ult_reward()}>
         <span class="flbl">{m.regex_ult_reward()}</span>
         {#each data.rewards as r (r.id)}
-          <button type="button" class="tag" class:on={picks.rewards.includes(r.id)} aria-pressed={picks.rewards.includes(r.id)} onclick={() => (picks.rewards = flip(picks.rewards, r.id))}>{r.name}</button>
+          <button type="button" class={["tag", { on: picks.rewards.includes(r.id) }]} aria-pressed={picks.rewards.includes(r.id)} onclick={() => (picks.rewards = flip(picks.rewards, r.id))}>{r.name}</button>
         {/each}
-        <button type="button" class="tag" class:on={picks.rewards.includes(UNIQUE_REWARD)} aria-pressed={picks.rewards.includes(UNIQUE_REWARD)} title={m.regex_ult_unique_title()} onclick={() => (picks.rewards = flip(picks.rewards, UNIQUE_REWARD))}>{m.regex_ult_unique()}</button>
+        <button type="button" class={["tag", { on: picks.rewards.includes(UNIQUE_REWARD) }]} aria-pressed={picks.rewards.includes(UNIQUE_REWARD)} title={m.regex_ult_unique_title()} onclick={() => (picks.rewards = flip(picks.rewards, UNIQUE_REWARD))}>{m.regex_ult_unique()}</button>
       </div>
       <div class="cfg-row tags" role="group" aria-label={m.regex_ult_sacrifice()} title={m.regex_ult_sacrifice_title()}>
         <span class="flbl">{m.regex_ult_sacrifice()}</span>
         {#each data.sacrifices as x (x.id)}
-          {@const on = picks.sacrifices.includes(x.id)}
-          <span class="sac" class:open={on && (x.amounts?.length ?? 0) > 1}>
-            <button type="button" class="tag" class:on aria-pressed={on} onclick={() => toggleSacrifice(x.id)}>{x.name}</button>
+          {const on = $derived(picks.sacrifices.includes(x.id))}
+          <span class={["sac", { open: on && (x.amounts?.length ?? 0) > 1 }]}>
+            <button type="button" class={["tag", { on }]} aria-pressed={on} onclick={() => toggleSacrifice(x.id)}>{x.name}</button>
             {#if on && x.amounts && x.amounts.length > 1}
               {#each x.amounts as a (a.n)}
-                {@const amountOn = picks.amounts[x.id]?.includes(a.n) ?? false}
-                <button type="button" class="tier amt num" class:on={amountOn} aria-pressed={amountOn} aria-label={m.regex_ult_amount({ name: x.name, count: a.n })} title={a.frag} onclick={() => toggleAmount(x.id, a.n)}>×{a.n}</button>
+                {const amountOn = $derived(picks.amounts[x.id]?.includes(a.n) ?? false)}
+                <button type="button" class={["tier amt num", { on: amountOn }]} aria-pressed={amountOn} aria-label={m.regex_ult_amount({ name: x.name, count: a.n })} title={a.frag} onclick={() => toggleAmount(x.id, a.n)}>×{a.n}</button>
               {/each}
             {/if}
           </span>
@@ -198,18 +196,18 @@
     </div>
     <div class="list scroll-hint" {@attach scrollHint}>
       {#each families as f (f.id)}
-        {@const picked = avoided(f)}
-        {@const all = picked.length === f.tiers.length}
-        <div class="mrow" class:exc={picked.length > 0}>
-          <button type="button" class="actbtn sub" class:on={all} aria-pressed={all} title={m.regex_ult_avoid_all()} onclick={() => toggleFamily(f)}>−</button>
+        {const picked = $derived(avoided(f))}
+        {const all = $derived(picked.length === f.tiers.length)}
+        <div class={["mrow", { exc: picked.length > 0 }]}>
+          <button type="button" class={["actbtn sub", { on: all }]} aria-pressed={all} title={m.regex_ult_avoid_all()} onclick={() => toggleFamily(f)}>−</button>
           <button type="button" class="mtxt" title={f.tiers.map((t) => `${t.name}: ${t.text}`).join("\n")} onclick={() => toggleFamily(f)}>
             <span class="tmpl">{f.name}</span>
           </button>
           {#if f.tiers.length > 1}
             <div class="tiers" role="group" aria-label={f.name}>
               {#each f.tiers as t (t.id)}
-                {@const on = picks.avoid.includes(t.id)}
-                <button type="button" class="tier num" class:on aria-pressed={on} title={`${t.name}: ${t.text}`} onclick={() => (picks.avoid = flip(picks.avoid, t.id))}>{ROMAN[t.tier] ?? t.tier}</button>
+                {const on = $derived(picks.avoid.includes(t.id))}
+                <button type="button" class={["tier num", { on }]} aria-pressed={on} title={`${t.name}: ${t.text}`} onclick={() => (picks.avoid = flip(picks.avoid, t.id))}>{ROMAN[t.tier] ?? t.tier}</button>
               {/each}
             </div>
           {/if}

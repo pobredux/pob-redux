@@ -17,13 +17,13 @@
 
 <div class="list">
   {#each regexes.list as e (e.id)}
-    {@const copied = copiedId === e.id}
+    {const copied = $derived(copiedId === e.id)}
     <div class="row">
       <button class="open" title={m.regex_open_title()} onclick={() => goTo("tools", { view: "tools", tool: "regex", regex: e.id })}>
         <span class="name">{e.name}</span>
         <span class="q mono">{e.query}</span>
       </button>
-      <button class="btn sm copy" class:done={copied} onclick={() => copy(e)}>
+      <button class={["btn sm copy", { done: copied }]} onclick={() => copy(e)}>
         <Icon name={copied ? "check" : "copy"} size={12} />{copied ? m.regex_copied() : m.regex_copy()}
       </button>
     </div>

@@ -1,23 +1,96 @@
 # Buildcraft patterns
 
-What 63 published build guides (324 saved stages) actually do. Measured, not
-guessed — every number here was counted from the `.build` files in
-`Documents/My Games/Path of Exile 2/BuildPlanner`.
+What real Path of Exile 2 1.0 builds actually do. Measured from our 1.0
+Conquerors of Wraeclast corpus (553 day-3 ladder characters across 27
+ascendancies, 475 of them level 65+, plus hour-6 through day-3 time-machine
+snapshots), alongside structural tree ratios from 63 earlier published guides.
 
-These are what experienced players ship. They are not proofs of optimality, but
-where 63 independent authors agree, that agreement is worth treating as a
-default.
+Call `corpus_meta` for per-skill, per-ascendancy, and per-unique setups from
+the current patch instead of guessing from memory.
 
-**These builds are from 0.5.** The broad shapes (travel node share, support
-depth, button count) should hold in 1.0. Patterns tied to the 0.5 tree do not:
-1.0 removed almost all increased crit chance from the tree, moved jewel sockets
-behind notables, and removed bleed, poison, blind, daze, armour break and impale
-sources from the tree. The notes below mark where that matters.
+## Early-league progression (1.0 Conquerors of Wraeclast)
 
-## How a passive tree is actually spent
+Medians across the 1.0 ladder time machine (about 550 characters per snapshot,
+balanced across SC, HC, and SSF):
 
-Distinct main-tree allocations across the 63 endgame trees (6,397 nodes,
-ascendancy and weapon-set excluded):
+| Snapshot | Level | Tree pts | Main supports | Uniques | Non-CI Life | ES | EHP | CI share |
+|---|---|---|---|---|---|---|---|---|
+| hour-6 | 47 | 58 | 3 | 1 | 871 | 73 | 988 | 0% |
+| hour-12 | 64 | 85 | 3 | 1 | 1,291 | 127 | 2,574 | 0.2% |
+| hour-18 | 72 | 95 | 3 | 1 | 1,422 | 142 | 4,024 | 0.9% |
+| day-1 | 79 | 101 | 4 | 1 | 1,485 | 188 | 5,302 | 3.3% |
+| day-2 | 89 | 112 | 4 | 2 | 1,634 | 219 | 8,699 | 6.7% |
+| day-3 | 93 | 115 | 4 | 2 | 1,681 | 419 | 13,675 | 11.0% |
+
+Chaos Inoculation starts at 0% on hour-6 and ramps to 11% overall by day-3 (and
+32% in Hardcore at level 90–94). Early builds stay Life or Hybrid until ES gear
+exists.
+
+## Typical endgame numbers by league mode (1.0 day-3)
+
+Medians (25th–75th percentile) for full-gear characters:
+
+| Group | Builds | Non-CI Life | ES | CI ES | EHP | DPS | Phys Max Hit | CI share |
+|---|---|---|---|---|---|---|---|---|
+| SC, level 90–94 | 51 | 1,760 (1,555–2,121) | 1,412 | 5,168 | 15,807 | 58,526 | 5,540 | 9.8% |
+| SC, level 95–100 | 161 | 2,011 (1,542–2,502) | 545 | 6,278 | 17,991 | 53,745 | 4,758 | 15.5% |
+| HC, level 80–89 | 37 | 1,578 (1,425–2,249) | 3,610 | 6,741 | 14,989 | 24,568 | 5,657 | 16.2% |
+| HC, level 90–94 | 50 | 1,888 (1,478–2,295) | 6,066 | 7,660 | 24,101 | 38,573 | 7,771 | 32.0% |
+| SSF, level 90–94 | 71 | 2,049 (1,736–2,358) | 1,376 | 8,826 | 17,498 | 38,816 | 4,798 | 4.2% |
+
+Hardcore characters lean hard into Energy Shield and CI, carry ~1.5x the EHP
+and ~1.4x the Physical Max Hit of Softcore at the same level, and trade about a
+third of Softcore DPS for it. Note that poe.ninja exports for PoE 2 omit
+campaign quest resistance and Spirit rewards, so imported ladder characters
+often appear uncapped or short on Spirit in PoB.
+
+## Supports carry builds, not skills
+
+Across the 374 endgame 1.0 characters with a socketed main skill:
+
+| Supports on main skill | Characters | Share |
+|---|---|---|
+| **5 supports** | **226** | **60.4%** |
+| **4 supports** | **95** | **25.4%** |
+| 3 supports | 47 | 12.6% |
+| 1–2 supports | 6 | 1.6% |
+
+86% of endgame builds run 4 or 5 supports on their main skill. The median
+endgame build runs **9 skill groups**, **26 total supports**, and only **4
+active skills** that need a keypress. Adding power means deepening supports or
+adding persistent Spirit buffs and triggers, never piling on extra manual
+attack skills.
+
+## Top supports, buffs, keystones, and uniques (1.0 day-3)
+
+Among the 475 level 65+ characters (call `corpus_meta` for per-skill and
+per-ascendancy breakdowns):
+
+- **Top main-skill supports:** `Rapid Attacks II` (26.5%), `Elemental Armament
+  II` (23.2%), `Heft` (13.3%), `Considered Casting` (12.6%), `Magnified Area
+  II` (11.8%), `Close Combat II` (10.7%), `Ice Bite II` (9.3%), `Concentrated
+  Area` (8.6%). Speed, coverage, and flat/scaling enablers sit right alongside
+  pure damage multipliers.
+- **Top companion skills and Spirit buffs:** `Blasphemy` (23.2%), `Freezing
+  Mark` (21.1%), `Wind Dancer` (20.0%), `Elemental Weakness` (19.4%), `Herald
+  of Ash` (18.5%), `Frost Bomb` (17.7%), `Ghost Dance` (17.1%), `Herald of Ice`
+  (16.8%), `Infernal Cry` (16.8%), `Temporal Chains` (16.8%), `Convalescence`
+  (15.6%), `War Banner` (14.5%).
+- **Top keystones:** `Chaos Inoculation` (12.6%), `Whispers of Doom` (9.1%),
+  `Giant's Blood` (6.9%), `Mind Over Matter` (5.7%), `Trusted Kinship` (4.4%),
+  `Unwavering Stance` (4.4%), `Iron Reflexes` (4.2%), `Eldritch Battery` (3.8%).
+- **Top uniques:** Unique charms carry the early endgame unique budget —
+  `Beira's Anguish` (15.4%), `Nascent Hope` (11.6%), `Sanguis Heroum` (11.2%),
+  `The Fall of the Axe` (10.7%), `Arakaali's Gift` (8.2%), `Rite of Passage`
+  (6.5%), alongside `Headhunter` (8.2%), `Greentusk` (5.9%), `The Hammer of
+  Faith` (4.8%), `Mageblood` (4.4%), and `Cadiro's Gambit` (4.2%). Median
+  endgame uniques is **3** (up from 1 on hour-6 through day-1).
+
+## How a passive tree is spent (structural guide ratios)
+
+From 63 published endgame guides (324 stages, measured on 0.5; the structural
+split holds in 1.0, while 1.0 removed almost all generic crit chance and
+ailment chance from the tree and moved jewel sockets behind notables):
 
 | Node type | Share |
 |---|---|
@@ -26,225 +99,44 @@ ascendancy and weapon-set excluded):
 | Notables | 19.0% |
 | Jewel sockets | 4.0% |
 
-**Over a third of every tree is "+5 to any Attribute" travel nodes.** This is the
-single most surprising number in the dataset, and it reframes what a passive tree
-is for. Roughly one point in three buys no damage and no defence — it buys
-attributes to meet gem and gear requirements, and distance to reach the notables
-that matter.
+Over a third of a real tree is "+5 to any Attribute" travel nodes that satisfy
+gem and gear requirements while reaching core notables. Watch the node IDs:
+`intelligence19`, `dexterity19`, and `strength5` are all switchable "+5 to any
+Attribute" nodes; never infer the attribute from the node ID.
 
-A path-planner that optimises purely for damage-per-point will therefore
-disagree with every published build. The travel nodes are not waste to be
-minimised away; they are how the build meets its requirements.
+Other structural patterns from the staged guides:
 
-Watch the naming: `intelligence19`, `dexterity19` and `strength5` are all just
-**"+5 to any Attribute"**. The cluster name describes the tree region, not the
-attribute granted. Never infer the attribute from the node id.
-
-Per endgame build:
-
-| Measure | Median | Max |
-|---|---|---|
-| Main-tree points | 103 | 132 |
-| Weapon-set allocations | 48 | 64 |
-| Ascendancy entries | 9 | 10 |
-| Jewel sockets | 4 | 10 |
-
-Median 103 main-tree points is a level ~80 character with all 24 quest points —
-the level most guides actually target. The ascendancy count of 9 is the start
-node plus 8 points.
-
-The planner does not enforce the point cap. Trees above ~123 main-tree points
-exist in the data and are aspirational rather than reachable.
-
-## Supports carry builds, not skills
-
-Distribution of support count across all 2,850 skill placements:
-
-| Supports | Count |
-|---|---|
-| 0 | 351 |
-| 1 | 349 |
-| 2 | 536 |
-| 3 | 529 |
-| 4 | 406 |
-| **5** | **678** |
-
-**Five supports is the most common configuration.** The zero- and one-support
-entries are persistent buffs and situational utility.
-
-Across the campaign this deepens rather than widens:
-
-| Stage | Skills | Total supports |
-|---|---|---|
-| Act 1 | 6 | 7 |
-| Act 3 | 8 | 16 |
-| Interludes | 9 | 20 |
-| Endgame | 9 | 34 |
-| Late endgame | 11 | 40 |
-
-Skill count barely moves (6 → 11) while supports nearly six-fold. **A build gets
-stronger by supporting the skills it has, not by adding more skills.** Advice
-that answers "my build is weak" with another skill gem is going against every
-guide in the dataset.
-
-The "skills" column above counts socketed gems, which overstates how busy a build
-is to play. Fewer than half are keys you press: the median endgame build runs
-**5 active skills**, and the count of active skills does not grow across the
-whole game. See [12-playstyle-and-buttons.md](12-playstyle-and-buttons.md).
-
-Average support tier also climbs, from 1.21 (mostly tier I) at the first stage to
-1.57 at the last — players upgrade I → II → III in place.
-
-## The supports everyone takes
-
-Top picks across all 8,028 support placements:
-
-| Uses | Support | Tier | What it is |
-|---|---|---|---|
-| 389 | Elemental Armament II | 2 | Added elemental damage |
-| 356 | Prolonged Duration II | 3 | Skill effect duration |
-| 321 | Magnified Area II | 3 | Area of effect |
-| 252 | Cooldown Recovery II | 4 | Cooldown recovery rate |
-| 198 | Rapid Casting II | 4 | Cast speed |
-| 187 | Efficiency II | 4 | Reduced cost |
-| 162 | Rapid Attacks II | 4 | Attack speed |
-| 139 | Concentrated Area | 1 | Less area, more damage |
-| 102 | Prolonged Duration I | 1 | Duration |
-| 97 | Elemental Focus | 3 | Elemental damage, no ailments |
-| 96 | Multishot II | 2 | Extra projectiles |
-| 93 | Blind II | 5 | Blind on hit |
-| 89 | Muster | 3 | Minion related |
-| 82 | Pinpoint Critical | 2 | Critical scaling |
-
-**Almost none of these are flat "more damage" supports.** The most-taken supports
-are duration, area, cooldown recovery, speed and cost efficiency — the throughput
-and uptime multipliers. This matches what the mechanics guides say about utility
-supports beating raw damage supports when extra area creates extra overlaps.
-
-When recommending supports, reach for uptime and coverage before raw damage
-multipliers.
-
-## The levelling skill is usually not the endgame skill
-
-Of 54 guides with more than one saved stage, **32 change their main skill**
-between the first and last stage, and only 22 keep it.
-
-The recurring pattern is a cheap, always-available skill carrying the campaign
-until the real payoff comes online:
-
-| Levelling skill | Becomes |
-|---|---|
-| Whirling Slash | Twister (3 separate guides) |
-| Explosive Grenade | Cluster Grenade, or Flameblast |
-| Contagion | Essence Drain |
-| Tempest Flurry | Staggering Palm |
-| Wind Blast | Falling Thunder |
-| Rolling Slam | Harbinger of Madness |
-| Volcano | Entangle |
-
-**Consequence for advice:** when asked for a low-level build, do not simply
-down-scale the endgame setup. Give the levelling skill that works now and name
-the skill it becomes, with the level it arrives at. "Whirling Slash until 22,
-then swap to Twister" is the shape of real guidance.
-
-## Where the passive investment goes
-
-Non-travel clusters, by allocations across the 63 endgame trees:
-
-| Allocations | Cluster |
-|---|---|
-| 519 | criticals |
-| 274 | jewel sockets |
-| 222 | energy shield |
-| 196 | attack |
-| 185 | attack speed |
-| 176 | elemental |
-| 164 | evasion and energy shield |
-| 149 | area attacks |
-| 147 | projectiles |
-| 104 | slow mitigation |
-| 99 | movement speed |
-
-**Criticals is the largest single investment by a wide margin** — around 8 nodes
-per build. Critical scaling in PoE 2 rewards this because flat critical chance
-raises the base that every multiplier then works on
-(see [02-damage.md](02-damage.md)). **This was 0.5.** In 1.0 the tree lost almost
-all increased critical chance; its crit nodes now give damage on crit or critical
-damage bonus, so crit chance comes from the weapon, gloves and skills.
-
-**Slow mitigation at 104 allocations** is the defensive stat outsiders never
-think of. Being slowed is what gets characters killed, and experienced builds
-pay for it.
-
-## Weapon-set points are an endgame tool
-
-Weapon-set allocations are **zero through the entire campaign** in this dataset,
-then jump to a median of 48 at endgame. Just over half of all saved stages
-(171 of 324) use them at all.
-
-The median of 48 is consistent with 24 points allocated independently in each of
-the two sets.
-
-Do not include weapon-set planning in campaign advice. Do raise it for an endgame
-build that has not used it — it is free power that half the field leaves on the
-table.
-
-## Uniques are an endgame layer
-
-Campaign stages in this dataset use **zero unique items**. Uniques appear only at
-maps and after:
-
-| Stage | Median uniques |
-|---|---|
-| Campaign (all acts) | 0 |
-| Early endgame / maps | 3 |
-| Endgame | 5 |
-| Late endgame | 8 |
-
-**Never build a campaign recommendation around a unique.** Rares and bases carry
-the campaign.
-
-## What the archetype spread looks like
-
-Guides per base class, from 63 guides:
-
-| Guides | Class | Most-used ascendancy |
-|---|---|---|
-| 12 | Mercenary | Gemling Legionnaire (8) |
-| 9 | Druid | Oracle (7) |
-| 8 | Ranger | Deadeye (6) |
-| 7 | Witch | Infernalist (3) |
-| 7 | Huntress | Spirit Walker (5) |
-| 6 | Warrior | Titan (5) |
-| 5 | Monk | Martial Artist (3) |
-| 5 | Sorceress | Stormweaver (2) |
-
-Gemling Legionnaire is the most-published ascendancy at 8 guides. Chronomancer,
-Amazon, Acolyte of Chayula, Warbringer and Blood Mage have one guide each — thin
-coverage, so be more cautious asserting what works for those.
+- **Levelling skill swaps:** 32 of 54 multi-stage guides swap their main skill
+  between campaign and endgame. Give a working levelling skill and name the
+  swap level instead of down-scaling an endgame-only setup.
+- **Weapon-set points:** Zero across the campaign, median 48 in endgame guides
+  (24 per set). Raise weapon-set optimisation for endgame builds, never for
+  early campaign ones.
+- **Uniques in campaign:** Median 0 in campaign guides (1 by hour-6 ladder).
+  Keep campaign plans rare-based.
+- **Slow mitigation:** Experienced builds invest explicitly in slow mitigation
+  because slows cause deaths that sheet EHP does not show.
 
 ## Checklist: does this build look like a real one?
 
-Compare a build against the dataset shape before calling it finished.
-
-1. **Main skill has 4–5 supports.** Anything less on the damage skill is
-   unfinished.
-2. **Skill count is 6–11 gems, of which 4–5 are buttons.** More skills is not
-   more power, and added power should arrive as automation.
-3. **Roughly a third of tree points are travel nodes.** If far fewer, check
-   whether attribute requirements are actually met.
-4. **Notables are around 19% of points.** Far fewer means the tree is wandering
-   without arriving.
-5. **Some critical investment**, unless the build has an explicit reason not to.
-   In 1.0 that means the weapon's critical chance and gloves more than the tree.
-6. **Charms filled** — see [11-gear-and-charms.md](11-gear-and-charms.md).
-7. **Weapon-set points used** if this is an endgame build.
-8. **Slow mitigation present** somewhere.
-9. **A stated main-skill swap** if the build spans levelling and endgame.
+1. **Main skill has 4–5 supports** at endgame (86% of 1.0 builds).
+2. **About 9 skill groups, of which ~4 are manual buttons.** Add power through
+   supports, Spirit buffs, and triggers.
+3. **Roughly a third of tree points are travel nodes**, and attribute
+   requirements are met.
+4. **Defensive shell matches the league mode.** HC leans heavily into ES/CI and
+   higher Physical Max Hit; early builds avoid premature CI.
+5. **Crit and ailment sources match 1.0.** Crit chance comes from weapons,
+   gloves, skills, or ascendancies; ailment chance comes from skills, supports,
+   or ascendancies.
+6. **Charms filled** (unless using `Oasis`) and **weapon-set points** used at
+   endgame.
+7. **Slow mitigation** present somewhere.
 
 ## Sources
 
-63 build guides, 324 `.build` files, analysed 2026-09-03. Node classification
-resolved against `TreeData/0_5/tree.json`; gem and unique names resolved against
-PoB's `data.gems` and `data.uniques`. 1.0 notes: the 1.0.0 patch notes
-(pathofexile2.com/community/post/683).
+- PoB Redux corpus: `corpus/poe2/conquerors-of-wraeclast/` (`hour-6` through
+  `day-3`, 553 day-3 ladder builds, 475 level 65+) and
+  `library/poe2/corpus-meta.json`.
+- Staged guide structure: 63 published guides (324 `.build` files, 0.5) plus
+  the 1.0.0 patch notes (`pathofexile2.com/community/post/683`).

@@ -164,19 +164,14 @@
 <div class="bd">
   {#each sections as s}
     {#if s.type === "text"}
-      <div class="txt" class:big={s.size >= 16}>
+      <div class={["txt", { big: s.size >= 16 }]}>
         {#each s.lines as line, i}
-          <div
-            class="tl"
-            class:lead={i === 0 && s.lines.length > 1}
-            class:formula={isFormulaLine(line)}
-            class:note={isNoteLine(line)}
-          ><PobText text={line} calcs /></div>
+          <div class={["tl", { lead: i === 0 && s.lines.length > 1, formula: isFormulaLine(line), note: isNoteLine(line) }]}><PobText text={line} calcs /></div>
         {/each}
       </div>
     {:else if s.type === "table"}
-      {@const columns = visibleColumns(s)}
-      {@const links = linkIndex(s)}
+      {const columns = $derived(visibleColumns(s))}
+      {const links = $derived(linkIndex(s))}
       <div class="tbl">
         {#if s.label}<div class="tlabel"><PobText text={calcLabel(s.label)} calcs /></div>{/if}
         <div class="table-scroll">
@@ -184,7 +179,7 @@
             <thead>
               <tr>
                 {#each columns as c}
-                  <th class:r={c.right} scope="col"><PobText text={calcLabel(c.label)} calcs /></th>
+                  <th class={{ r: c.right }} scope="col"><PobText text={calcLabel(c.label)} calcs /></th>
                 {/each}
               </tr>
             </thead>
@@ -192,8 +187,8 @@
               {#each s.rows as row, rowIndex}
                 <tr>
                   {#each columns as c}
-                    {@const link = links.get(`${rowIndex}:${c.key}`)}
-                    <td class:r={c.right} class:wrap={cellWraps(row[c.key] ?? "")}>
+                    {const link = $derived(links.get(`${rowIndex}:${c.key}`))}
+                    <td class={{ r: c.right, wrap: cellWraps(row[c.key] ?? "") }}>
                       {#if link}
                         <button
                           type="button"
@@ -237,7 +232,7 @@
       <PobTooltip lines={itemTip.tt.lines} header={itemTip.tt.header} runic={itemTip.tt.runic} uniqueGem={itemTip.tt.uniqueGem} itemArt={itemTip.tt.itemArt} x={itemTip.anchor.right} y={itemTip.anchor.top} anchor={itemTip.anchor} />
     {/if}
     {#if nodeTip}
-      {@const id = String(nodeTip.node.id)}
+      {const id = $derived(String(nodeTip.node.id))}
       <NodeTooltip
         node={nodeTip.node}
         fixed

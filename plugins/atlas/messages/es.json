@@ -98,7 +98,11 @@
   "atlas_reset": "Restablecer",
   "atlas_reset_title": "Reembolsar todas las pasivas",
   "atlas_optimise": "Optimizar",
-  "atlas_optimise_title": "Llegar a los mismos notables, piedras angulares y nodos finales con menos puntos",
+  "atlas_optimise_title": "Llegar a los mismos notables, piedras angulares, nodos finales y pasivas bloqueadas con menos puntos",
+  "atlas_tip_lock": "{keys}clic para bloquear y que Optimizar la conserve",
+  "atlas_tip_unlock": "Bloqueada para Optimizar. {keys}clic para desbloquear",
+  "atlas_lock_matches": "Bloquear las pasivas encontradas",
+  "atlas_lock_matches_title": "Bloquear las pasivas encontradas de este plan para que Optimizar las conserve. Haz clic otra vez para desbloquearlas",
   "atlas_optimised": "Puntos ahorrados: {count}",
   "atlas_optimal": "No hay un camino más corto",
   "atlas_link": "Código para compartir"

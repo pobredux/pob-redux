@@ -93,13 +93,13 @@
   }
 </script>
 
-<section class="pane" class:editing={layout.editing} data-pane={path.join(".")} role="group" aria-label={active ? moduleRegistry.fullTitle(active) : m.layout_pane_menu()} oncontextmenu={openMenu}>
+<section class={["pane", { editing: layout.editing }]} data-pane={path.join(".")} role="group" aria-label={active ? moduleRegistry.fullTitle(active) : m.layout_pane_menu()} oncontextmenu={openMenu}>
   {#if head}
     <div class="phead" role="tablist">
       {#each node.stack as id, i (id)}
-        {@const name = moduleRegistry.title(id)}
-        {@const full = moduleRegistry.fullTitle(id)}
-        <div class="ptab" class:on={id === active} class:moving={drag.moving === id} data-module={id}>
+        {const name = $derived(moduleRegistry.title(id))}
+        {const full = $derived(moduleRegistry.fullTitle(id))}
+        <div class={["ptab", { on: id === active, moving: drag.moving === id }]} data-module={id}>
           <button
             role="tab"
             class="plabel"

@@ -439,7 +439,7 @@
 
 <Sheet bind:open title={sel?.name ?? ""}>
   {#if sel}
-    <p class="kind">{sel.kind}<span class:lit={sel.lit}>{sel.state}</span></p>
+    <p class="kind">{sel.kind}<span class={{ lit: sel.lit }}>{sel.state}</span></p>
     {#if sel.stats.length}
       <ul class="stats">
         {#each sel.stats as line, i (i)}<li><Pob text={line} /></li>{/each}

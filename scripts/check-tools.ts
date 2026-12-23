@@ -59,6 +59,7 @@ const intents: [string, string][] = [
   ["what gear and skills does my mercenary have", "get_mercenary"],
   ["give my mercenary a skill", "add_mercenary_gem"],
   ["equip an item on my mercenary", "equip_mercenary_item"],
+  ["edit the build notes", "set_notes"],
 ];
 for (const [query, want] of intents) {
   if (!defs.some((d) => d.name === want) && !CORE.has(want)) continue;

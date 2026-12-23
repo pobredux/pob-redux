@@ -86,7 +86,7 @@
   });
 </script>
 
-<div class="railwrap" class:overlay class:onright={ui.sidebarSide === "right"} bind:this={wrap} onmouseleave={leave} role="presentation">
+<div class={["railwrap", { overlay, onright: ui.sidebarSide === "right" }]} bind:this={wrap} onmouseleave={leave} role="presentation">
   <button class="rail" aria-label={m.titlebar_sidebar_show()} title={osKeys(m.titlebar_sidebar_show_title())} onclick={dock} onmouseenter={enter}>
     <svg class="icon" width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1" aria-hidden="true">
       <rect x="0.5" y="0.5" width="13" height="11" rx="1.5" />

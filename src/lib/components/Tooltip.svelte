@@ -25,8 +25,7 @@
 
 {#if tooltip.open}
   <div
-    class="tip"
-    class:below={pos?.below}
+    class={["tip", { below: pos?.below }]}
     role="tooltip"
     aria-hidden="true"
     bind:this={el}

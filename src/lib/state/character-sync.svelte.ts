@@ -28,7 +28,8 @@ class CharacterSync {
   async update(from?: () => Promise<Source>) {
     if (!(from ? build.info : this.available) || this.busy || build.busy > 0) return;
     if (!this.options.tree && !this.options.gear) return;
-    if (build.info?.unsaved) {
+    const untouched = this.done !== null && build.userEdits === this.done.edits;
+    if (build.info?.unsaved && !untouched) {
       const ok = await confirm.ask({
         title: m.import_sync_unsaved_title(),
         message: m.import_sync_unsaved_message(),

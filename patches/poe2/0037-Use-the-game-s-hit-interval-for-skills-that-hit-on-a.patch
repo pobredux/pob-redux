@@ -1,0 +1,170 @@
+From e0b3e3cb41f30482b186820c5af80753896a9f2a Mon Sep 17 00:00:00 2001
+From: AdamZ <adamz258@gmail.com>
+Date: Mon, 21 Dec 2026 20:49:10 -0800
+Subject: [PATCH 37/40] Use the game's hit interval for skills that hit on a
+ timer (upstream PR #3010)
+
+---
+ src/Data/SkillStatMap.lua   | 17 +++++++++++++++++
+ src/Data/Skills/act_dex.lua |  4 ----
+ src/Data/Skills/act_int.lua |  7 +------
+ src/Data/Skills/act_str.lua |  9 +--------
+ src/Data/Skills/other.lua   |  4 ++++
+ src/Data/Skills/sup_int.lua |  6 ------
+ 6 files changed, 23 insertions(+), 24 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 2f3dbec28..295bfa2e7 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -4,6 +4,10 @@
+ -- Stat data (c) Grinding Gear Games
+ --
+ return function(mod, flag, skill)
++	local hitTimeOverride = {
++		skill("hitTimeOverride", nil),
++		div = 1000,
++	}
+ 	return {
+ --
+ -- Skill data modifiers
+@@ -20,6 +24,19 @@ return function(mod, flag, skill)
+ 	skill("durationTertiary", nil),
+ 	div = 1000,
+ },
++["twister_hit_interval_ms"] = hitTimeOverride,
++["solar_orb_base_pulse_frequency_ms"] = hitTimeOverride,
++["lightning_storm_hit_frequency_ms"] = hitTimeOverride,
++["blade_pillar_beam_frequency_ms"] = hitTimeOverride,
++["archon_of_chayula_tornado_attack_interval_ms"] = hitTimeOverride,
++["active_skill_damage_tick_interval_ms"] = hitTimeOverride,
++["world_cutter_sand_hit_frequency_ms"] = hitTimeOverride,
++["voltaic_barrier_damage_interval_ms"] = hitTimeOverride,
++["batwing_brume_batstorm_hit_interval_ms"] = hitTimeOverride,
++["lightning_storm_hit_prevention_duration_ms"] = {
++	skill("maxHitRatePerEnemy", nil),
++	div = 1000,
++},
+ ["spell_minimum_base_physical_damage"] = {
+ 	skill("PhysicalMin", nil),
+ },
+diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
+index 8e3290916..1313e8693 100644
+--- a/src/Data/Skills/act_dex.lua
++++ b/src/Data/Skills/act_dex.lua
+@@ -10165,10 +10165,6 @@ skills["TwisterPlayer"] = {
+ 				["twister_damage_+%_final_per_whirling_slash_stage"] = {
+ 					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "WhirlwindStages" }),
+ 				},
+-				["twister_hit_interval_ms"] = {
+-					skill("hitTimeOverride", nil),
+-					div = 1000,
+-				},
+ 			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index 1711ad1ab..ef36a1f10 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -19958,12 +19958,6 @@ skills["SolarOrbPlayer"] = {
+ 			incrementalEffectiveness = 0.12999999523163,
+ 			damageIncrementalEffectiveness = 0.0096000004559755,
+ 			statDescriptionScope = "solar_orb_statset_0",
+-			statMap = {
+-				["solar_orb_base_pulse_frequency_ms"] = {
+-					skill("hitTimeOverride", nil),
+-					div = 1000,
+-				},
+-			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				duration = true, -- duration stat with Duration type
+@@ -28598,6 +28592,7 @@ skills["GeyserPlayer"] = {
+ 			incrementalEffectiveness = 0.12999999523163,
+ 			damageIncrementalEffectiveness = 0.008899999782443,
+ 			statDescriptionScope = "geyser",
++			infoMessage = "DPS of one active geyser",
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				duration = true, -- duration stat with Duration type
+diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
+index ed15faad7..987a7dd41 100644
+--- a/src/Data/Skills/act_str.lua
++++ b/src/Data/Skills/act_str.lua
+@@ -19615,14 +19615,6 @@ skills["ThunderstormPlayer"] = {
+ 			damageIncrementalEffectiveness = 0.0096000004559755,
+ 			statDescriptionScope = "thunderstorm",
+ 			statMap = {
+-				["lightning_storm_hit_frequency_ms"] = {
+-					skill("hitTimeOverride", nil),
+-					div = 1000,
+-				},
+-				["lightning_storm_hit_prevention_duration_ms"] = {
+-					skill("maxHitRatePerEnemy", nil),
+-					div = 1000,
+-				},
+ 				["thunderstorm_wet_debuff_shock_chance_on_+%_final"] = {
+ 					mod("EnemyShockChance", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Thunderstorm"}),
+ 				},
+@@ -28830,6 +28822,7 @@ skills["WorldcutterPlayer"] = {
+ 			label = "Sand-Enhanced",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "worldcutter_statset_2",
++			infoMessage = "DPS while the sandstorm hits the enemy",
+ 			statMap = {
+ 				["world_cutter_damage_+%_final_per_additional_stage"] = {
+ 					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "WorldcutterStageAfterFirst" }),
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index 56bf49333..fd954a19e 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -22154,6 +22154,7 @@ skills["BatwingBrumePlayer"] = {
+ 			label = "Batwing Brume",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "batwing_brume",
++			infoMessage = "DPS of one active storm",
+ 			baseFlags = {
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+ 				duration = true, -- duration stat with Duration type
+@@ -32649,6 +32650,7 @@ skills["PerfectSquallPlayer"] = {
+ 			label = "Large Squall",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "perfect_squall_statset_1",
++			infoMessage = "DPS while the squall stays on target",
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+@@ -32736,6 +32738,7 @@ skills["PerfectSquallPlayer"] = {
+ 			label = "Small Squall",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "perfect_squall_statset_2",
++			infoMessage = "DPS while squalls from one burst stay on target",
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+@@ -36818,6 +36821,7 @@ skills["StormshroudPlayer"] = {
+ 			label = "Stormshroud",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "stormshroud",
++			infoMessage = "Maximum DPS against one enemy in the storm",
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+diff --git a/src/Data/Skills/sup_int.lua b/src/Data/Skills/sup_int.lua
+index 91996db86..d147ad4ae 100644
+--- a/src/Data/Skills/sup_int.lua
++++ b/src/Data/Skills/sup_int.lua
+@@ -10992,12 +10992,6 @@ skills["TriggeredLundarasGalePlayer"] = {
+ 			incrementalEffectiveness = 0.12999999523163,
+ 			damageIncrementalEffectiveness = 0.0068999999202788,
+ 			statDescriptionScope = "hurricane",
+-			statMap = {
+-				["twister_hit_interval_ms"] = {
+-					skill("hitTimeOverride", nil),
+-					div = 1000,
+-				},
+-			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				duration = true, -- duration stat with Duration type

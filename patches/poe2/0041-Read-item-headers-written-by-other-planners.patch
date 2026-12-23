@@ -1,0 +1,29 @@
+From a4151ce11f7bad6c25851512238f88c72c4516a6 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 22:36:45 -0800
+Subject: [PATCH] Read item headers written by other planners
+
+---
+ src/Classes/Item.lua | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 2af17797f..09e9f2d65 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -875,6 +875,12 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
+ 						savedBaseId = savedBaseId or specVal
+ 					end
+ 					goto continue
++				elseif specName == "Base ID" then
++					savedBaseId = savedBaseId or specVal
++					goto continue
++				elseif specName == "UniqueID" or specName == "Rare Name Word IDs" or specName == "Explicit Mod" or specName == "Implicit Mod" then
++					-- Written by other planners
++					goto continue
+ 				elseif specName == "Item Level" then
+ 					self.itemLevel = specToNumber(specVal)
+ 				elseif specName == "Requires Class" then
+-- 
+2.56.1.windows.1
+

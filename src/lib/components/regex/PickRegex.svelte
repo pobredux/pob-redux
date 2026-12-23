@@ -142,7 +142,7 @@
   >
     {#snippet chips()}
       {#each picks.picks as id (id)}
-        {@const x = byId.get(id)}
+        {const x = $derived(byId.get(id))}
         {#if x}
           <span class="chip" title={x.frag}>
             <span class="chip-sign">+</span>
@@ -179,7 +179,7 @@
             <div class="fld-inline" role="group" aria-label={m.regex_affix_type()}>
               <span class="flbl">{m.regex_affix_type()}</span>
               {#each data.kinds as k (k)}
-                <button type="button" class="tag" class:on={picks.kinds.includes(k)} aria-pressed={picks.kinds.includes(k)} onclick={() => (picks.kinds = flip(picks.kinds, k))}>{KIND_LABEL[k]?.() ?? k}</button>
+                <button type="button" class={["tag", { on: picks.kinds.includes(k) }]} aria-pressed={picks.kinds.includes(k)} onclick={() => (picks.kinds = flip(picks.kinds, k))}>{KIND_LABEL[k]?.() ?? k}</button>
               {/each}
             </div>
           {/if}
@@ -222,7 +222,7 @@
                 />
                 <span class="flbl">{m.regex_price_min_unit()}</span>
               </label>
-              <button type="button" class="tag" class:on={view.sort} aria-pressed={view.sort} onclick={() => setView({ sort: !view.sort })}>{m.regex_price_sort()}</button>
+              <button type="button" class={["tag", { on: view.sort }]} aria-pressed={view.sort} onclick={() => setView({ sort: !view.sort })}>{m.regex_price_sort()}</button>
             {/if}
           {/if}
           {#if current}
@@ -249,16 +249,16 @@
     </div>
     <div class="list scroll-hint" {@attach scrollHint}>
       {#each shown as x (x.id)}
-        {@const on = picks.picks.includes(x.id)}
-        <div class="mrow" class:inc={on}>
-          <button type="button" class="actbtn add" class:on aria-pressed={on} title={m.regex_include_title()} onclick={() => (picks.picks = flip(picks.picks, x.id))}>+</button>
+        {const on = $derived(picks.picks.includes(x.id))}
+        <div class={["mrow", { inc: on }]}>
+          <button type="button" class={["actbtn add", { on }]} aria-pressed={on} title={m.regex_include_title()} onclick={() => (picks.picks = flip(picks.picks, x.id))}>+</button>
           <button type="button" class="mtxt" title={hint(x)} onclick={() => (picks.picks = flip(picks.picks, x.id))}>
             <span class="tmpl">{x.name}</span>
             {#if x.also?.length || x.shared}<span class="mark" aria-hidden="true">*</span>{/if}
             {#if x.note}<span class="note">{x.note}</span>{/if}
           </button>
           {#if priceList}
-            {@const price = priceOf(x)}
+            {const price = $derived(priceOf(x))}
             <span class="price num" title={price ? m.regex_price_chaos({ value: price.toLocaleString(locale.current) }) : undefined}>{price ? formatPrice(price) : ""}</span>
           {/if}
           <span class="frag mono" title={x.frag}>{x.frag}</span>

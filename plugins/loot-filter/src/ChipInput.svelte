@@ -48,7 +48,7 @@
 
 <div class="chips input" role="group" aria-label={label}>
   {#each values as value}
-    <span class="chip" class:strange={isStrange(value)}>
+    <span class={["chip", { strange: isStrange(value) }]}>
       {value}
       <button type="button" aria-label={m.loot_filter_remove_value({ value })} onclick={() => onchange(values.filter((other) => other !== value))}>
         <Icon name="x" size={10} />

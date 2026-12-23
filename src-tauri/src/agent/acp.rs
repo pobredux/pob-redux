@@ -228,7 +228,8 @@ fn is_allowed_mcp_call(call: &Value, allowed: &[String]) -> bool {
         || title_lower.contains(&format!("({SERVER} "))
         || title_lower.contains(&format!("({SERVER})"));
     allowed.iter().any(|t| {
-        if name == format!("mcp__{SERVER}__{t}") {
+        let qualified = format!("mcp__{SERVER}__{t}");
+        if name == qualified || (name.is_empty() && title == qualified) {
             return true;
         }
         if (is_mcp || from_server) && (name == t || name.ends_with(&format!("__{t}"))) {
@@ -630,6 +631,10 @@ mod tests {
         };
         assert_eq!(pick(json!({ "title": "get_stats (pobredux MCP Server)" }), &options), "a");
         assert_eq!(pick(json!({ "name": "mcp__pobredux__get_stats" }), &options), "a");
+        assert_eq!(pick(json!({ "title": "mcp__pobredux__get_stats" }), &options), "a");
+        assert_eq!(pick(json!({ "title": "mcp__pobredux__set_config" }), &options), "r");
+        assert_eq!(pick(json!({ "title": "mcp__other__get_stats" }), &options), "r");
+        assert_eq!(pick(json!({ "title": "mcp__pobredux__get_stats", "kind": "execute" }), &options), "r");
         assert_eq!(pick(json!({ "title": "rm -rf /", "kind": "execute" }), &options), "r");
         assert_eq!(pick(json!({ "title": "Run shell: rm -rf ~/dev.pobredux.desktop", "kind": "execute" }), &options), "r");
         assert_eq!(pick(json!({ "title": "Write file pobredux.txt" }), &options), "r");

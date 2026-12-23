@@ -56,12 +56,12 @@
 
 <div class="regex">
   <nav class="saved scroll-hint" aria-label={m.regex_saved_list()} {@attach scrollHint}>
-    <button class="new" class:on={!entry} onclick={() => regexes.startNew()}>
+    <button class={["new", { on: !entry }]} onclick={() => regexes.startNew()}>
       <Icon name="plus" size={12} />
       {m.regex_new()}
     </button>
     {#each saved as e (e.id)}
-      <div class="row" class:on={entry?.id === e.id}>
+      <div class={["row", { on: entry?.id === e.id }]}>
         <button class="pick" aria-current={entry?.id === e.id} onclick={() => regexes.edit(e.id)}>
           <span class="name">{e.name}</span>
           <span class="q mono">{e.query}</span>
@@ -81,7 +81,7 @@
     <div class="pagebar">
       <div class="pages" role="tablist" aria-label={m.regex_pages()} {@attach wheelX}>
         {#each pages as p (p.id)}
-          <button class="page" class:on={regexes.view === p.id} role="tab" aria-selected={regexes.view === p.id} onclick={() => regexes.setPage(p.id)}>{p.label}</button>
+          <button class={["page", { on: regexes.view === p.id }]} role="tab" aria-selected={regexes.view === p.id} onclick={() => regexes.setPage(p.id)}>{p.label}</button>
         {/each}
       </div>
       {#if regexes.view !== "items" && languages.length > 1}

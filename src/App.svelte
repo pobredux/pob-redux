@@ -96,7 +96,7 @@
   const railOverTree = $derived(showRail && build.view === "tree");
   const railInset = $derived(railOverTree ? "68px" : null);
   const flip = $derived(ui.sidebarSide === "right");
-  const cardsView = $derived(!appOptions.open && !(layout.on && build.view !== "import") && build.view === "overview" && status?.state === "ready" && app.ready);
+  const cardsView = $derived(!appOptions.open && !(layout.on && build.view !== "import") && (build.view === "overview" || build.view === "items") && status?.state === "ready" && app.ready);
 
   $effect(() => {
     const g = game.current;
@@ -106,6 +106,19 @@
   $effect(() => {
     const view = build.view;
     untrack(() => layout.follow(view));
+  });
+
+  $effect(() => {
+    if (!ui.autoSave) return;
+    const every = ui.autoSaveMinutes * 60_000;
+    let due = Date.now() + every;
+    // Checked often, so a save that is due while the engine or the assistant works runs soon after.
+    const timer = setInterval(() => {
+      if (Date.now() < due || !app.ready || build.busy > 0 || chat.busy) return;
+      due = Date.now() + every;
+      void build.autoSaveFile();
+    }, 5_000);
+    return () => clearInterval(timer);
   });
 
   onMount(() => {
@@ -156,7 +169,7 @@
   <UpdateBanner />
   <div class="body">
     {#if flip}{@render chatSlot()}{:else}{@render sidebarSlot()}{/if}
-    <main class="view" class:framed={!cardsView} style:--rail-left={flip ? null : railInset} style:--rail-right={flip ? railInset : null}>
+    <main class={["view", { framed: !cardsView }]} style:--rail-left={flip ? null : railInset} style:--rail-right={flip ? railInset : null}>
       {#if railOverTree}<SidebarRail overlay />{/if}
       {#if appOptions.open}
         <SettingsView />
@@ -245,6 +258,9 @@
     display: flex;
     flex-direction: column;
     container-type: inline-size;
+  }
+  .view:not(.framed) {
+    --view-pad: 0px;
   }
   .view.framed {
     border: 1px solid var(--line-1);

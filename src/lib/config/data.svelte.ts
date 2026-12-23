@@ -28,6 +28,7 @@ class ConfigData {
   placeholder = $state<Record<string, unknown>>({});
   sets = $state<ConfigState["sets"]>([]);
   visibility = $state<Record<string, boolean> | null>(null);
+  lists = $state<Record<string, ConfigOption["list"] | null>>({});
   customBlocks = $state<CustomModBlock[]>([]);
   relevantOnly = $state(true);
   loaded = $state(false);
@@ -65,7 +66,7 @@ class ConfigData {
     const q = filter.trim().toLowerCase();
     const out: ConfigGroup[] = [];
     for (const o of this.options) {
-      if (q && !`${o.section ?? ""} ${configLabel(o.section ?? "")} ${o.group ?? ""} ${configLabel(o.group ?? "")} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`.toLowerCase().includes(q)) continue;
+      if (q && !stripPobText(`${o.section ?? ""} ${configLabel(o.section ?? "")} ${o.group ?? ""} ${configLabel(o.group ?? "")} ${o.label ?? ""} ${configLabel(o.label ?? "")} ${o.var}`).toLowerCase().includes(q)) continue;
       // Hide options PoB would hide for this build, but never hide one the user changed.
       if (relevantOnly && !q && this.visibility && !this.visibility[o.var] && !isChanged(o, this.config[o.var])) continue;
       const name = o.section ?? m.config_section_general();
@@ -73,6 +74,7 @@ class ConfigData {
       if (!s) out.push((s = { name, key: sectionKey(o.section ?? "General"), items: [] }));
       s.items.push(o);
     }
+    for (const s of out) s.items = [...s.items.filter((o) => !o.group), ...s.items.filter((o) => o.group)];
     return out;
   }
 
@@ -115,7 +117,11 @@ class ConfigData {
       .catch(() => seq === this.seq && (this.customBlocks = []));
     engine
       .configVisibility()
-      .then((r) => seq === this.seq && (this.visibility = r.visibility))
+      .then((r) => {
+        if (seq !== this.seq) return;
+        this.visibility = r.visibility;
+        this.lists = r.lists;
+      })
       .catch(() => seq === this.seq && (this.visibility = null));
   }
 

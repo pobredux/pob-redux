@@ -136,8 +136,8 @@ export function readTreeKeywords(version: string): Promise<string | null> {
   return invoke<string | null>("read_tree_keywords", { version });
 }
 
-export function readGameLocale(locale: string): Promise<string | null> {
-  return invoke<string | null>("read_game_locale", { locale });
+export function readGameLocale(game: "poe1" | "poe2", locale: string): Promise<string | null> {
+  return invoke<string | null>("read_game_locale", { game, locale });
 }
 
 export function readTextFile(path: string): Promise<string> {
@@ -176,6 +176,7 @@ export interface PlannerRow {
 export interface PlannerSet extends PlannerSetRef {
   version?: string;
   unknownGems?: string[];
+  path?: boolean;
 }
 
 export interface PlannerVariants {
@@ -261,6 +262,13 @@ export function planPointsParallel(stat: string, budget: number): Promise<{ resu
 /** Warm the gem DPS cache for a group across the pool; best effort. */
 export function gemDpsParallel(groupIndex: number): Promise<{ result: unknown; elapsed_ms: number }> {
   return invoke<{ result: unknown; elapsed_ms: number }>("gem_dps_parallel", { groupIndex });
+}
+
+/** The site of a share link the app can read, or null. */
+export async function buildLinkSite(url: string): Promise<string | null> {
+  if (isMobalyticsLink(url)) return "Mobalytics";
+  if (isMaxrollGuideLink(url)) return "Maxroll";
+  return invoke<string | null>("build_link_site", { url });
 }
 
 export function fetchBuildCode(url: string): Promise<{ site: string; code: string }> {
@@ -768,17 +776,27 @@ export interface MaxrollPobLink {
   url: string;
 }
 
+export interface MaxrollPlanner {
+  name: string;
+  url: string;
+  /** `level` is null when the author left it unset; each stage becomes a loadout. */
+  builds: { name: string; level: number | null; stages: number }[];
+  json: string;
+}
+
 export interface MaxrollGuide {
   title: string;
   url: string;
   links: MaxrollPobLink[];
+  /** PoE2 planners, which carry their own gear, gems and tree. */
+  planners: MaxrollPlanner[];
 }
 
 export function isMaxrollGuideLink(url: string): boolean {
   return /^https?:\/\/(www\.)?maxroll\.gg\/poe2?\/(build-guides|planner)\/[^/?#]+/i.test(url.trim());
 }
 
-/** A Maxroll build guide or planner, resolved to the PoB links it offers. */
+/** A Maxroll build guide or planner, resolved to the PoB links and PoE2 planners it offers. */
 export function resolveMaxroll(url: string): Promise<MaxrollGuide> {
   return invoke<MaxrollGuide>("maxroll_resolve", { url });
 }
@@ -967,7 +985,7 @@ export interface CalcEffect {
 export interface NotCounted {
   count: number;
   items: { slot: string; name: string; lines: string[] }[];
-  nodes: { id: number; name: string | null; lines: string[] }[];
+  nodes: { id: number; name: string | null; lines: string[]; choose?: boolean }[];
 }
 
 export interface BossEntry {
@@ -1046,7 +1064,23 @@ export interface NodeOverride {
   overlay: { alloc: string; path: string; unalloc: string } | null;
 }
 
+export interface PathStep {
+  id: number;
+  level: number;
+  set: number;
+  remove: boolean;
+  ascendancy: boolean;
+}
+
+/** The order the open tree's passives are taken in; `base` nodes cost nothing and are always there. */
+export interface LevellingPath {
+  steps: PathStep[];
+  base: number[];
+  lastLevel: number;
+}
+
 export interface TreeState {
+  hasPath: boolean;
   treeVersion: string;
   classId: number;
   className: string;
@@ -1268,6 +1302,8 @@ export interface ClassChangeCheck {
 
 export interface GemInfo {
   index: number;
+  /** Place in the open skill set's pickup order. */
+  pickup: number | null;
   nameSpec: string | null;
   name: string | null;
   gemId: string | null;
@@ -1783,12 +1819,22 @@ export interface SquireSlot extends SlotInfo {
   options: number[];
 }
 
+export type SquireStatKey =
+  | "Life" | "Toughness" | "EnergyShield" | "Armour" | "Evasion" | "BlockChance"
+  | "FireResist" | "ColdResist" | "LightningResist" | "ChaosResist"
+  | "Str" | "Dex" | "Int"
+  | "TotalDPS" | "CombinedDPS" | "AverageDamage" | "Speed" | "CritChance" | "HitChance";
+
 export interface SquireState {
   present: boolean;
   group: number | null;
   level: number | null;
   grantedBy: GrantedBy | null;
   slots: SquireSlot[];
+  itemSet: { id: number; title: string } | null;
+  isMainSkill: boolean;
+  /** Only while Summon Squire is the main skill; `problem` is PoB's reason that no socketed skill works. */
+  stats: (Record<SquireStatKey, number | null> & { level: number; skill: string | null; problem: string | null }) | null;
 }
 
 export interface MercenarySlot extends SquireSlot {
@@ -2655,6 +2701,9 @@ export const engine = {
   buildFileCode: (path: string) => call<{ code: string }>("build_file_code", { path }),
   communityFacets: () => call<CommunityFacetsInput>("community_facets"),
   saveBuildFile: (path?: string) => call<SavedBuildFile>("save_build_file", { path, snapshot: true }),
+  /** Save to the build's own file, unless another build is open, nothing changed, or the file changed on disk. */
+  autoSaveBuildFile: (generation: number) =>
+    call<SavedBuildFile | { skipped: "current" | "changed" }>("save_build_file", { auto: true, generation, snapshot: true }),
   /** Rename the open build; a saved build's file moves with it. */
   setBuildName: (name: string) => call<BuildInfo>("set_build_name", { name }),
   getBuild: () => call<BuildInfo>("get_build"),
@@ -2668,7 +2717,7 @@ export const engine = {
   calcSkill: (patch?: { group?: number; activeSkill?: number }) => call<CalcSkillSelection>("calc_skill", patch ?? {}),
   calcCellBreakdown: (ref: { section: number; sub: number; row: number; col: number; actor?: string }) =>
     call<{ sections: BreakdownSection[]; rev: number }>("calc_cell_breakdown", ref),
-  configVisibility: () => call<{ visibility: Record<string, boolean>; rev: number }>("config_visibility"),
+  configVisibility: () => call<{ visibility: Record<string, boolean>; lists: Record<string, ConfigOption["list"] | null>; rev: number }>("config_visibility"),
   getStats: (fields?: string[]) => call<{ stats: Record<string, number | string | boolean>; rev: number }>("get_stats", fields ? { fields } : undefined),
   getOverviewStats: (fields: string[]) =>
     call<{ columns: OverviewColumns; stats: Record<string, number | string | boolean | null>; minion: boolean }>("get_overview_stats", { fields }),
@@ -2699,6 +2748,12 @@ export const engine = {
   exportTreeUrl: () => call<{ url: string }>("export_tree_url"),
   importTreeUrl: (url: string) => call<TreeState>("import_tree_url", { url }),
   jewelRadii: () => call<{ radii: JewelRadius[] }>("jewel_radii"),
+  levellingPath: () => call<{ path: LevellingPath | null }>("get_levelling_path"),
+  startLevellingPath: () => call<{ path: LevellingPath | null }>("start_levelling_path"),
+  deleteLevellingPath: () => call<{ path: LevellingPath | null }>("delete_levelling_path"),
+  recordPathRefunds: (on: boolean) => call<{ on: boolean }>("record_path_refunds", { on }),
+  /** Moves a passive to follow the first `after` steps; the result's `after` counts it and what connects it. */
+  pathTakeNext: (id: number, after: number) => call<{ path: LevellingPath; after: number }>("path_take_next", { id, after }),
   specAlloc: (index: number) =>
     call<{ index: number; allocatedNodes: number[]; masteries: { id: number; effect: number }[] }>("spec_alloc", { index }),
   allocTrace: (ids: number[], weaponSet: WeaponSetMode = 0, attribute?: number) => call<TreeState>("alloc_trace", { ids, weaponSet, attribute }),
@@ -2732,6 +2787,7 @@ export const engine = {
   addGem: (groupIndex: number, gemId: string, level?: number, quality?: number) =>
     call<Skills>("add_gem", { groupIndex, gemId, level, quality }),
   removeGem: (groupIndex: number, gemIndex: number) => call<Skills>("remove_gem", { groupIndex, gemIndex }),
+  setGemOrder: (order: { group: number; gem: number }[]) => call<Skills>("set_gem_order", { order }),
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
   gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; validOnly?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),
@@ -2889,9 +2945,12 @@ export const engine = {
   checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
   rollback: (label: string) => call<{ restored: string }>("rollback", { label }),
   mergeBuild: (p: { code: string } & ReimportOptions) => call<BuildInfo>("merge_build", p),
-  exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean }) =>
+  exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean; levels?: boolean }) =>
     call<GameBuildExportResult>("export_game_build", p ?? {}),
   plannerVariants: () => call<PlannerVariants>("planner_variants"),
+  /** One build of a Maxroll planner by index, or all of them as loadouts. */
+  importMaxrollPlanner: (json: string, link: string, name: string, profile?: number) =>
+    call<GameBuildImportResult>("import_maxroll_planner", { json, link, name, profile }),
   importGameBuilds: (files: { json: string; name: string }[], name?: string) => call<GameBuildImportResult>("import_game_builds", { files, name }),
   getParty: () => call<PartyState>("get_party"),
   setPartyText: (kind: PartyKind, text: string) => call<PartyState>("set_party_text", { kind, text }),

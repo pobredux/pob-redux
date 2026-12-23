@@ -6,9 +6,9 @@
   const icon = $derived(effectOf<MapIcon>(look.icon));
 </script>
 
-<div class="ground scope-dark" class:hidden aria-hidden="true">
+<div class={["ground scope-dark", { hidden }]} aria-hidden="true">
   {#if beam && !hidden}
-    <span class="beam" class:temporary={beam.temporary} style:--beam={gameColour(beam.colour)}></span>
+    <span class={["beam", { temporary: beam.temporary }]} style:--beam={gameColour(beam.colour)}></span>
   {/if}
   <span class="drop" style={previewStyle(look, true)}>{text}</span>
   {#if icon && !hidden}

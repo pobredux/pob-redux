@@ -1,0 +1,119 @@
+From 284e2c525119db69b9975d6de104939f955ad3af Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 16:31:53 -0800
+Subject: [PATCH] Let Blade Eruption support the skill it enables (upstream PR
+ #3015)
+
+---
+ src/Modules/CalcActiveSkill.lua | 29 ++++++++++++++++++++++-------
+ src/Modules/CalcBase.lua        |  1 +
+ src/Modules/CalcTools.lua       | 17 +++++++++++++----
+ 3 files changed, 36 insertions(+), 11 deletions(-)
+
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index 8437f9597..0a70a97d2 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -149,6 +149,16 @@ function calcs.resolveStatSetIndex(grantedEffect, selections, key)
+ 	return index or 1
+ end
+ 
++local function addSupportSkillTypes(activeSkill, grantedEffect)
++	for _, skillType in pairs(grantedEffect.addSkillTypes) do
++		if skillType == SkillType.CreatesBuriedBlades then
++			-- Blade Eruption excludes this type unless it was the sole source.
++			activeSkill.buriedBladeSource = not activeSkill.skillTypes[skillType] and grantedEffect or nil
++		end
++		activeSkill.skillTypes[skillType] = true
++	end
++end
++
+ -- Create an active skill using the given active gem and list of support gems
+ -- It will determine the base flag set, and check which of the support gems can support this skill
+ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGroup, summonSkill)
+@@ -198,18 +208,25 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
+ 	-- Process support skills
+ 	activeSkill.effectList = { activeEffect }
+ 	local rejectedSupportsIndices = {}
++	local bladeEruption
+ 
+ 	for index, supportEffect in ipairs(supportList) do
+ 		-- Pass 1: Add skill types from compatible supports
+-		if calcLib.canGrantedEffectSupportActiveSkill(supportEffect.grantedEffect, activeSkill) then
+-			for _, skillType in pairs(supportEffect.grantedEffect.addSkillTypes) do
+-				activeSkill.skillTypes[skillType] = true
+-			end
++		local grantedEffect = supportEffect.grantedEffect
++		if grantedEffect.id == "SupportBladeEruptionPlayer" then
++			bladeEruption = grantedEffect
++		elseif calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill) then
++			addSupportSkillTypes(activeSkill, grantedEffect)
+ 		else
+ 			t_insert(rejectedSupportsIndices, index)
+ 		end
+ 	end
+ 
++	-- Resolve proxy and trigger restrictions before Blade Eruption can enable other supports.
++	if bladeEruption and calcLib.canGrantedEffectSupportActiveSkill(bladeEruption, activeSkill) then
++		addSupportSkillTypes(activeSkill, bladeEruption)
++	end
++
+ 	-- loop over rejected supports until none are added.
+ 	-- Makes sure that all skillType flags that should be added are added regardless of support gem order in group
+ 	local notAddedNewSupport = true
+@@ -220,9 +237,7 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
+ 			if calcLib.canGrantedEffectSupportActiveSkill(supportEffect.grantedEffect, activeSkill) then
+ 				notAddedNewSupport = false
+ 				rejectedSupportsIndices[index] = nil
+-				for _, skillType in pairs(supportEffect.grantedEffect.addSkillTypes) do
+-					activeSkill.skillTypes[skillType] = true
+-				end
++				addSupportSkillTypes(activeSkill, supportEffect.grantedEffect)
+ 			end
+ 		end
+ 	until (notAddedNewSupport)
+diff --git a/src/Modules/CalcBase.lua b/src/Modules/CalcBase.lua
+index 3fc106f31..b3b2df6ee 100644
+--- a/src/Modules/CalcBase.lua
++++ b/src/Modules/CalcBase.lua
+@@ -144,6 +144,7 @@ return calcs
+ ---@field socketGroup? table
+ ---@field skillData table<string, any>
+ ---@field skillTypes table<number, boolean>
++---@field buriedBladeSource? table
+ ---@field minionSkillTypes? table<number, boolean>
+ ---@field effectList table[]
+ ---@field buffList table[]
+diff --git a/src/Modules/CalcTools.lua b/src/Modules/CalcTools.lua
+index e0254fa69..a71d1e98e 100644
+--- a/src/Modules/CalcTools.lua
++++ b/src/Modules/CalcTools.lua
+@@ -127,12 +127,21 @@ function calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill)
+ 		end
+ 		summon = nil
+ 	end
+-	local effectiveSkillTypes = summon and summon.skillTypes or activeSkill.skillTypes
++	local effectiveSkill = summon or activeSkill
++	local effectiveSkillTypes = effectiveSkill.skillTypes
+ 	local effectiveMinionTypes = not grantedEffect.ignoreMinionTypes and (summon and summon.minionSkillTypes or activeSkill.minionSkillTypes)
+ 	
+-	-- if the activeSkill is a Minion's skill like "Default Attack", use minion's skillTypes instead for exclusions
+-	-- otherwise compare support to activeSkill directly
+-	if grantedEffect.excludeSkillTypes[1] and calcLib.doesTypeExpressionMatch(grantedEffect.excludeSkillTypes, effectiveSkillTypes) then
++	local exclusionTypes = effectiveSkillTypes
++	if grantedEffect.id == "SupportBladeEruptionPlayer" then
++		-- The player must use the melee attack. A minion's melee hit doesn't qualify its summoning skill.
++		effectiveMinionTypes = nil
++		if effectiveSkill.buriedBladeSource == grantedEffect then
++			-- Other supports must still see the type added by Blade Eruption.
++			exclusionTypes = copyTable(effectiveSkillTypes, true)
++			exclusionTypes[SkillType.CreatesBuriedBlades] = nil
++		end
++	end
++	if grantedEffect.excludeSkillTypes[1] and calcLib.doesTypeExpressionMatch(grantedEffect.excludeSkillTypes, exclusionTypes) then
+ 		return false
+ 	end
+ 	if grantedEffect.isTrigger and activeSkill.actor.enemy.player ~= activeSkill.actor then
+-- 
+2.56.1.windows.1
+

@@ -3,6 +3,7 @@
   import { osKeys, shortcutKey } from "$lib/keys";
   import { onMount, tick } from "svelte";
   import { chat, DEFAULT_WIDTH, experimentDelta, lookupSite, MAX_WIDTH, MIN_WIDTH, type ToolTurn } from "$lib/state/chat.svelte";
+  import { POB_CODE_SITE } from "$lib/ai/lookup";
   import Icon from "$lib/components/Icon.svelte";
   import ModelPicker from "$lib/components/ModelPicker.svelte";
   import TraitsPicker from "$lib/components/TraitsPicker.svelte";
@@ -339,10 +340,9 @@
 <svelte:window onkeydown={onWindowKey} onpointerdown={closePeek} />
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<aside class="chat" class:windowed class:onleft={onLeft} bind:this={panelEl} bind:clientWidth={panelWidth} style:width={windowed ? null : `${chat.width}px`} onkeydown={onPanelKey}>
+<aside class={["chat", { windowed, onleft: onLeft }]} bind:this={panelEl} bind:clientWidth={panelWidth} style:width={windowed ? null : `${chat.width}px`} onkeydown={onPanelKey}>
   {#if !windowed}<div
-    class="grip"
-    class:dragging
+    class={["grip", { dragging }]}
     role="slider"
     aria-orientation="vertical"
     aria-label={m.chat_resize()}
@@ -355,13 +355,12 @@
     ondblclick={() => chat.setWidth(DEFAULT_WIDTH, true)}
     title={m.chat_resize_title()}
   ></div>{/if}
-  <div class="sidewrap" class:floating bind:this={sidewrap}>
+  <div class={["sidewrap", { floating }]} bind:this={sidewrap}>
     <ThreadSidebar full={sideFull} {floating} ontoggle={toggleSide} onpick={() => (peek = false)} />
   </div>
   <div class="main">
     <div
-      class="head"
-      class:movable={!windowed}
+      class={["head", { movable: !windowed }]}
       {@attach !windowed && dockDrag({ panel: () => panelEl, side: () => (onLeft ? "left" : "right"), drop: (s) => ui.setSidebarSide(s === "left" ? "right" : "left") })}
     >
       <span class="title">
@@ -389,7 +388,7 @@
     </div>
 
     {#if chat.experiment}
-      <div class="trying" class:warn={chat.undoWarning}>
+      <div class={["trying", { warn: chat.undoWarning }]}>
         <div class="trow">
           <span class="tlabel">{m.chat_reply_changed()}</span>
           {#if moved.length}
@@ -444,8 +443,7 @@
                 <div class="botacts">
                   {#if handsfree.canSpeak}
                     <button
-                      class="copy"
-                      class:done={reading === i}
+                      class={["copy", { done: reading === i }]}
                       onclick={() => readAloud(i, turn.text)}
                       title={reading === i ? m.chat_stop_reading() : m.chat_read_aloud()}
                       aria-label={reading === i ? m.chat_stop_reading() : m.chat_read_aloud()}
@@ -454,8 +452,7 @@
                     </button>
                   {/if}
                   <button
-                    class="copy"
-                    class:done={copied === i}
+                    class={["copy", { done: copied === i }]}
                     onclick={() => copyText(i, turn.text)}
                     title={copied === i ? m.common_copied() : m.chat_copy_reply()}
                     aria-label={m.chat_copy_reply()}
@@ -472,7 +469,7 @@
               {/each}
             </div>
           {:else}
-            <div class="tool" class:err={turn.status === "error"} class:recovered={recovered.has(turn.id)}>
+            <div class={["tool", { err: turn.status === "error", recovered: recovered.has(turn.id) }]}>
               <button class="tline" aria-expanded={!!expanded[turn.id]} onclick={() => (expanded[turn.id] = !expanded[turn.id])}>
                 <span class="ticon"><Icon name={turn.lookup ? "globe" : turn.readOnly ? "eye" : "pencil"} size={11} /></span>
                 <span class="tname">{turn.name}</span>
@@ -496,14 +493,18 @@
               {/if}
               {#if turn.status === "awaiting" && turn.lookup}
                 <div class="approve">
-                  <span>{m.chat_web_lookup({ site: lookupSite(turn) })}</span>
+                  <span>{lookupSite(turn) === POB_CODE_SITE ? m.chat_code_lookup() : m.chat_web_lookup({ site: lookupSite(turn) })}</span>
                   <button class="btn sm" onclick={() => chat.resolveApproval(turn.id, true)}>{m.chat_allow()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, true, true)}>{m.chat_allow_site()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, false)}>{m.chat_skip()}</button>
                 </div>
               {:else if turn.status === "awaiting" && turn.name === "new_build" && build.loaded}
                 <div class="approve">
-                  <span>{m.chat_replace_open_build({ name: build.info?.name ?? m.chat_current_build() })}</span>
+                  <span>
+                    {build.info?.unsaved
+                      ? m.build_replace_message({ build: `"${build.info.name}"` })
+                      : m.chat_replace_open_build({ name: build.info?.name ?? m.chat_current_build() })}
+                  </span>
                   <button class="btn sm" onclick={() => chat.resolveApproval(turn.id, true)}>{m.chat_run()}</button>
                   <button class="btn sm ghost" onclick={() => chat.resolveApproval(turn.id, false)}>{m.chat_skip()}</button>
                 </div>
@@ -577,16 +578,16 @@
           <div class="slash scroll-hint" {@attach scrollHint}>
             <div class="slabel">{m.chat_builtin_tools({ count: chat.toolNames.length })}</div>
             {#each slashHits as t, i}
-              <button class="srow" class:sel={i === slashIndex} onclick={() => pickTool(t.name)}>
+              <button class={["srow", { sel: i === slashIndex }]} onclick={() => pickTool(t.name)}>
                 <span class="sname">{t.name}</span>
-                <span class="skind" class:ro={t.read_only}>{t.read_only ? m.chat_tool_read() : m.chat_tool_write()}</span>
+                <span class={["skind", { ro: t.read_only }]}>{t.read_only ? m.chat_tool_read() : m.chat_tool_write()}</span>
                 <span class="sdesc">{t.description}</span>
               </button>
             {/each}
           </div>
         {/if}
         {#if voice.phase !== "idle"}
-          <div class="listen" class:working={voice.phase === "transcribing"}>
+          <div class={["listen", { working: voice.phase === "transcribing" }]}>
             <span class="wave" aria-hidden="true" bind:clientWidth={waveWidth}>
               {#each wave as h, i (i)}<i style:height="{h}px" style:--i={i % 16}></i>{/each}
             </span>
@@ -628,9 +629,7 @@
             <ContextMeter />
             {#if voice.ready && !chat.busy}
               <button
-                class="mic"
-                class:rec={voice.phase === "recording"}
-                class:wait={voice.phase === "transcribing"}
+                class={["mic", { rec: voice.phase === "recording", wait: voice.phase === "transcribing" }]}
                 style:--lvl={loudness(voice.level)}
                 onclick={toggleVoice}
                 disabled={voice.phase === "transcribing"}

@@ -10,27 +10,30 @@
 <div class="items">
   <!-- PoB's PoE2 options repeat a var, so the var cannot be the key. -->
   {#each items as o, i (o)}
-    {@const v = data.config[o.var]}
-    {@const ph = data.placeholder[o.var]}
+    {const v = $derived(data.config[o.var])}
+    {const ph = $derived(data.placeholder[o.var])}
+    {const list = $derived(data.lists[o.var] ?? o.list)}
     {#if o.group && o.group !== items[i - 1]?.group}
       <div class="ogroup"><PobText text={configLabel(o.group.replace(/:\s*$/, ""))} /></div>
     {/if}
-    <label class="opt" class:set={isChanged(o, v)} title={o.tooltip ? configLabel(o.tooltip) : undefined}>
+    <label class={["opt", { set: isChanged(o, v) }]} title={o.tooltip ? configLabel(o.tooltip) : undefined}>
       <span class="olabel"><PobText text={configLabel(o.label ?? o.var)} /></span>
       {#if o.type === "check"}
         <input type="checkbox" checked={v === true} onchange={(e) => data.set(o, (e.target as HTMLInputElement).checked ? true : null)} />
-      {:else if o.type === "list" && o.list}
+      {:else if o.type === "list" && list}
         <select
           class="select sm"
           value={v ?? ""}
           onchange={(e) => {
             const raw = (e.target as HTMLSelectElement).value;
-            const opt = o.list!.find((x) => String(x.val ?? "") === raw);
+            const opt = list.find((x) => String(x.val ?? "") === raw);
             data.set(o, opt ? opt.val : null);
           }}
         >
-          <option value="">{ph != null ? `(${listLabel(o.list.find((x) => String(x.val) === String(ph))?.label) || ph})` : "—"}</option>
-          {#each o.list as e}
+          {#if !list.some((x) => x.val === "")}
+            <option value="">{ph != null ? `(${listLabel(list.find((x) => String(x.val) === String(ph))?.label) || ph})` : "—"}</option>
+          {/if}
+          {#each list as e}
             <option value={String(e.val ?? "")}>{listLabel(e.label)}</option>
           {/each}
         </select>

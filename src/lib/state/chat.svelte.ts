@@ -14,8 +14,12 @@ import {
   type ModelInfo,
   type ProviderStatus,
 } from "$lib/ai/providers";
+import { GameTermBridge } from "$lib/ai/game-terms";
+import { gameLocale } from "$lib/state/game-locale.svelte";
+import { unlessStopped } from "$lib/stoppable";
 import { proxyFetch } from "$lib/ai/transport";
 import { routeTools } from "$lib/ai/decide";
+import { lookupHost, POB_CODE_SITE } from "$lib/ai/lookup";
 import { decider } from "$lib/state/decide.svelte";
 import { LOADING, languageName, style } from "$lib/ai/prompt";
 import { locale } from "$lib/state/locale.svelte";
@@ -94,6 +98,8 @@ export interface Experiment {
   now: Record<string, number>;
   /** `build.userEdits` when the checkpoint was taken. */
   editsAt: number;
+  /** This reply already put a new build in place of the open one. */
+  replaced?: boolean;
 }
 
 /** One conversation in the thread list. The conversation itself is saved beside it (`threads.rs`). */
@@ -263,11 +269,7 @@ const DB: Record<Game, string> = { poe2: "poe2db.tw", poe1: "poedb.tw" };
 export function lookupSite(turn: Pick<ToolTurn, "name" | "args">): string {
   if (turn.name === "search_wiki") return WIKI[game.current];
   if (turn.name === "search_poedb") return DB[game.current];
-  try {
-    return new URL(String((turn.args as { url?: unknown } | null)?.url ?? "")).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
+  return lookupHost(turn.name, turn.args);
 }
 
 export type Turn =
@@ -281,7 +283,7 @@ type AgentEvent =
   | { kind: "textStart" }
   | { kind: "text"; text: string }
   | { kind: "tool"; id: string; name: string; args: unknown; readOnly: boolean; awaiting: boolean }
-  | { kind: "toolDone"; id: string; result: unknown }
+  | { kind: "toolDone"; id: string; result: unknown; localize: boolean }
   | { kind: "toolFailed"; id: string; error: string; skipped: boolean }
   | { kind: "usage"; input: number; output: number; cacheRead: number; cacheWrite: number }
   | { kind: "context"; used: number; size: number }
@@ -392,6 +394,7 @@ class ChatStore {
   private elided = 0;
   private routed: { picked?: string[]; model?: string; ms?: number; error?: string } | null = null;
   private history: ModelMessage[] = [];
+  private terms = new GameTermBridge(null, "poe2", "en");
   private abort: AbortController | null = null;
   private pending = new Map<string, (ok: boolean) => void>();
   /** The open coding-agent conversation. */
@@ -1152,15 +1155,24 @@ class ChatStore {
   }
 
   private approvalKey(turn: ToolTurn): string {
-    return turn.lookup ? `web:${lookupSite(turn)}` : turn.name;
+    if (!turn.lookup) return turn.name;
+    const site = lookupSite(turn);
+    return `web:${site === POB_CODE_SITE ? "pob-code" : site}`;
   }
 
   /** Whether a write or a web lookup waits for the user instead of running at once. */
   private asks(turn: ToolTurn): boolean {
     if (turn.readOnly && !turn.lookup) return false;
-    if (turn.name === "new_build" && build.loaded) return true;
+    if (turn.name === "new_build" && this.replacesUnsaved()) return true;
     if (this.allowedTools.includes(this.approvalKey(turn))) return false;
     return turn.lookup || (this.askFirst && !this.allowWrites);
+  }
+
+  /** False once this reply made the open build itself, so it can try another class without asking again. */
+  private replacesUnsaved(): boolean {
+    if (!build.info?.unsaved || build.blank) return false;
+    const e = this.experiment;
+    return !(e?.replaced && build.userEdits === e.editsAt);
   }
 
   /** Every write lands inside the reply's checkpoint, so Undo covers it. */
@@ -1168,6 +1180,7 @@ class ChatStore {
     if (turn.readOnly && !turn.lookup) return true;
     const ok = this.asks(turn) ? await new Promise<boolean>((resolve) => this.pending.set(turn.id, resolve)) : true;
     if (ok && !turn.readOnly) await this.startExperiment();
+    if (ok && turn.name === "new_build" && this.experiment) this.experiment = { ...this.experiment, replaced: true };
     return ok;
   }
 
@@ -1233,9 +1246,34 @@ class ChatStore {
       constraintsLine,
       rows ? `Sidebar: ${rows}` : "",
       tab,
+      this.terms.note(summary, "output"),
     ]
       .filter(Boolean)
       .join("\n");
+  }
+
+  private async bridge(): Promise<GameTermBridge> {
+    return new GameTermBridge(await gameLocale.forAssistant(), game.current, locale.current);
+  }
+
+  private async message(text: string): Promise<{ terms: GameTermBridge; content: string }> {
+    const terms = await this.bridge();
+    return { terms, content: terms.message(text, await this.context()) };
+  }
+
+  /** The wait before a run, under an abort that stop() can cancel; null when it did. */
+  private async prepare<T>(work: () => Promise<T>): Promise<{ abort: AbortController; value: T } | null> {
+    const abort = new AbortController();
+    this.abort = abort;
+    this.busy = true;
+    try {
+      const done = await unlessStopped(abort.signal, work);
+      return done && { abort, value: done.value };
+    } catch (e) {
+      this.abort = null;
+      this.busy = false;
+      throw e;
+    }
   }
 
   async send(opts: { spoken?: boolean } = {}) {
@@ -1254,18 +1292,22 @@ class ChatStore {
     this.notice = null;
     this.canContinue = false;
     const resumed = this.isAgent && !this.agent && this.canResume;
-    const carried = this.isAgent && !this.agent && !resumed ? this.transcript() : "";
+    const earlier = this.isAgent ? this.transcript() : "";
     this.turns = [...this.turns, { kind: "user", text, mark: this.history.length, to: { provider: this.provider, model: this.model }, spoken: opts.spoken || undefined }];
     const ask = opts.spoken ? `${text}\n\n${spokenNote()}` : text;
     if (this.isAgent) {
-      await this.runAgent(ask, carried, resumed);
+      await this.runAgent(ask, earlier, resumed);
       return;
     }
+    const ready = await this.prepare(() => this.message(ask));
+    if (!ready) return;
+    this.terms = ready.value.terms;
     // The snapshot rides with the question rather than the instructions, so the
     // cached prefix stays byte-identical between turns.
-    this.history.push({ role: "user", content: `${await this.context()}\n\n${ask}` });
+    this.history.push({ role: "user", content: ready.value.content });
     await this.route(text);
-    await this.run();
+    if (ready.abort.signal.aborted) return;
+    await this.run(ready.abort);
   }
 
   /** The visible conversation as plain text, for a new CLI session to pick up from. */
@@ -1297,10 +1339,12 @@ class ChatStore {
   }
 
   /** One message through Claude Code or Codex. The CLI runs the loop; tools arrive as events. */
-  private async runAgent(text: string, carried: string, resumed = false): Promise<void> {
+  private async runAgent(text: string, earlier: string, resumed = false): Promise<void> {
     this.busy = true;
     this.startedAt = Date.now();
     const run = ++this.agentRun;
+    const abort = new AbortController();
+    this.abort = abort;
     let at = -1;
     const pushText = (chunk: string) => {
       if (at < 0) {
@@ -1338,6 +1382,10 @@ class ChatStore {
             break;
           }
           case "toolDone": {
+            if (e.localize) {
+              const terms = this.terms.note(e.result, "output");
+              void invoke("agent_terms", { session, id: e.id, terms }).catch(() => {});
+            }
             this.patchTool(e.id, { result: e.result, status: "done" });
             const stats = (e.result as { stats?: Record<string, number> })?.stats;
             if (this.experiment && stats) this.experiment = { ...this.experiment, now: { ...this.experiment.now, ...stats } };
@@ -1362,8 +1410,11 @@ class ChatStore {
             break;
         }
       };
-      const message = `${carried}${await this.context()}\n\n${text}`;
-      await invoke<string>("agent_send", { session, text: message, onEvent: channel });
+      // The agent prepends the earlier turns itself when it has to start a new conversation.
+      const { terms, content } = await this.message(text);
+      if (abort.signal.aborted) return;
+      this.terms = terms;
+      await invoke<string>("agent_send", { session, text: content, earlier, onEvent: channel, localize: terms.enabled });
     } catch (e) {
       if (run !== this.agentRun) return;
       if (resumed) {
@@ -1381,6 +1432,7 @@ class ChatStore {
       console.error("assistant run failed", e);
     } finally {
       if (run === this.agentRun) this.busy = false;
+      if (this.abort === abort) this.abort = null;
       void this.log();
       if (run === this.agentRun) void this.afterRun();
       if (this.logPath) {
@@ -1461,7 +1513,10 @@ class ChatStore {
     if (this.busy || !this.history.length || this.deletingThreads.has(this.thread.id)) return;
     this.notice = null;
     this.canContinue = false;
-    await this.run();
+    const ready = await this.prepare(() => this.bridge());
+    if (!ready) return;
+    this.terms = ready.value;
+    await this.run(ready.abort);
   }
 
   /** Send the last message again, dropping whatever it produced. */
@@ -1528,10 +1583,10 @@ class ChatStore {
     }
   }
 
-  private async run() {
+  private async run(abort: AbortController) {
     this.busy = true;
     this.startedAt = Date.now();
-    this.abort = new AbortController();
+    this.abort = abort;
     try {
       if (!this.defs.length) this.defs = await loadToolDefs();
       const readOnly = new Map(this.defs.map((d) => [d.name, d.read_only]));
@@ -1696,7 +1751,7 @@ class ChatStore {
               type: "tool-result",
               toolName: call.toolName,
               toolCallId: call.toolCallId,
-              output: { type: "text", value: clipResult(call.toolName, value) },
+              output: { type: "text", value: [clipResult(call.toolName, value), this.terms.note(value, "output")].filter(Boolean).join("\n\n") },
             });
           } catch (e) {
             this.patchTool(turn.id, { error: String(e), status: "error" });

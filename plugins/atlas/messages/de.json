@@ -98,7 +98,11 @@
   "atlas_reset": "Zurücksetzen",
   "atlas_reset_title": "Alle Passivpunkte zurückerstatten",
   "atlas_optimise": "Optimieren",
-  "atlas_optimise_title": "Dieselben bemerkenswerten Knoten, Schlüsselknoten und Endknoten mit weniger Punkten erreichen",
+  "atlas_optimise_title": "Dieselben bemerkenswerten Knoten, Schlüsselknoten, Endknoten und gesperrten Knoten mit weniger Punkten erreichen",
+  "atlas_tip_lock": "{keys}Klick zum Sperren, damit Optimieren den Knoten behält",
+  "atlas_tip_unlock": "Für Optimieren gesperrt. {keys}Klick zum Entsperren",
+  "atlas_lock_matches": "Gefundene Knoten sperren",
+  "atlas_lock_matches_title": "Gefundene Knoten in diesem Plan sperren, damit Optimieren sie behält. Erneut klicken zum Entsperren",
   "atlas_optimised": "Gesparte Punkte: {count}",
   "atlas_optimal": "Kein kürzerer Weg gefunden",
   "atlas_link": "Freigabecode"

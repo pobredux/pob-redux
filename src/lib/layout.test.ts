@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import { defaultLayout, dropModule, edgeModule, holds, minSize, modules, normalize, parseLayout, removeModule, touches, viewOf, type Node, type Page } from "./layout";
+import { defaultLayout, dropModule, edgeModule, holds, minSize, modules, normalize, parseLayout, removeModule, showsItem, touches, viewOf, type Node, type Page } from "./layout";
 
 const tree: Node = { stack: ["view.tree"], active: 0 };
 
@@ -154,4 +154,16 @@ test("minSize adds widths along a row and takes the widest across a column", () 
 test("a section is narrower than its whole tab", () => {
   assert.equal(minSize({ stack: ["overview.defences"], active: 0 }, "row"), 300);
   assert.equal(minSize({ stack: ["overview.hero", "overview.gear"], active: 0 }, "row"), 420);
+});
+
+test("an item opens on a page that holds the Item database card", () => {
+  const page = (id: string): Page => ({ id: "p", root: { stack: [id], active: 0 } });
+  assert.equal(viewOf("items.slots"), "items");
+  assert.equal(showsItem(page("items.database")), true);
+  assert.equal(showsItem(page("items.equipment")), false);
+});
+
+test("a saved page keeps Items cards and drops an unknown one", () => {
+  const text = JSON.stringify({ pages: [{ id: "p", root: { stack: ["items.equipment", "items.slots", "items.nope"], active: 0 } }] });
+  assert.deepEqual(modules(parseLayout(text).pages[0].root), ["items.equipment", "items.slots"]);
 });

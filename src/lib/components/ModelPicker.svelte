@@ -93,7 +93,7 @@
           <div class="note dim">{m.chat_no_models()}</div>
         {:else}
           {#each shown as x, i (x.id)}
-            {@const selected = chat.provider === tab && chat.model === x.id}
+            {const selected = $derived(chat.provider === tab && chat.model === x.id)}
             <button
               id="model-opt-{i}"
               role="option"

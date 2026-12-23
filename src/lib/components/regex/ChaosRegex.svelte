@@ -77,14 +77,14 @@
         <div class="fld-inline" role="group" aria-label={m.regex_chaos_trials()}>
           <span class="flbl">{m.regex_chaos_trials()}</span>
           {#each data.lengths as l (l.length)}
-            <button type="button" class="tag num" class:on={picks.trials.includes(l.length)} aria-pressed={picks.trials.includes(l.length)} title={m.regex_chaos_trials_title({ level: l.minLevel })} onclick={() => (picks.trials = flip(picks.trials, l.length))}>{l.length}</button>
+            <button type="button" class={["tag num", { on: picks.trials.includes(l.length) }]} aria-pressed={picks.trials.includes(l.length)} title={m.regex_chaos_trials_title({ level: l.minLevel })} onclick={() => (picks.trials = flip(picks.trials, l.length))}>{l.length}</button>
           {/each}
         </div>
         <span class="sep"></span>
         <div class="fld-inline" role="group" aria-label={m.regex_chaos_fate()} title={m.regex_chaos_fate_title()}>
           <span class="flbl">{m.regex_chaos_fate()}</span>
           {#each data.fates as f (f.id)}
-            <button type="button" class="tag" class:on={picks.fates.includes(f.id)} aria-pressed={picks.fates.includes(f.id)} onclick={() => (picks.fates = flip(picks.fates, f.id))}>{f.name}</button>
+            <button type="button" class={["tag", { on: picks.fates.includes(f.id) }]} aria-pressed={picks.fates.includes(f.id)} onclick={() => (picks.fates = flip(picks.fates, f.id))}>{f.name}</button>
           {/each}
         </div>
       </div>

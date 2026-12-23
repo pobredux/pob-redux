@@ -2,6 +2,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { keepScroll } from "$lib/view-memory";
   import { tick } from "svelte";
+  import { listen } from "@tauri-apps/api/event";
   import { engine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { ui, NOTE_COLOURS_MAX, type NoteColour } from "$lib/state/ui.svelte";
@@ -110,6 +111,24 @@
     loadedFor = rev;
   });
 
+  $effect(() => {
+    let alive = true;
+    const off = listen<{ tool: string }>("mcp:changed", (e) => {
+      if (!["set_notes", "rollback", "load_build", "new_build"].includes(e.payload.tool)) return;
+      clearTimeout(timer);
+      engine.getNotes().then((r) => {
+        if (!alive) return;
+        text = r.text;
+        if (e.payload.tool !== "set_notes" && e.payload.tool !== "rollback") editing = !r.text.trim();
+        else if (r.text.trim()) editing = false;
+      });
+    });
+    return () => {
+      alive = false;
+      void off.then((f) => f());
+    };
+  });
+
   let caret = { start: 0, end: 0 };
 
   async function toggleEdit() {
@@ -147,11 +166,11 @@
         <PobText text={`^x${c.hex}${c.name}`} />
       </button>
     {/each}
-    <button class="tool" class:on={managing} aria-pressed={managing} title={m.notes_colours_title()} aria-label={m.notes_colours()} onclick={() => (managing = !managing)}>
+    <button class={["tool", { on: managing }]} aria-pressed={managing} title={m.notes_colours_title()} aria-label={m.notes_colours()} onclick={() => (managing = !managing)}>
       <Icon name="palette" size={15} />
     </button>
     <span class="vr"></span>
-    <button class="btn sm" class:on={editing} aria-pressed={editing} title={m.notes_edit_title()} onclick={toggleEdit}>{m.notes_edit()}</button>
+    <button class={["btn sm", { on: editing }]} aria-pressed={editing} title={m.notes_edit_title()} onclick={toggleEdit}>{m.notes_edit()}</button>
   </div>
   {#if managing}
     <div class="colours" role="group" aria-label={m.notes_colours()} bind:this={strip}>

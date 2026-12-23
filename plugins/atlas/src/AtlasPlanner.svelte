@@ -47,7 +47,7 @@
   let hovered = $state<number | null>(null);
   let query = $state("");
   let matchAt = 0;
-  let colors = $state({ focus: "#6ea8ff", bad: "#f06a6a" });
+  let colors = $state({ focus: "#6ea8ff", bad: "#f06a6a", lock: "#ffffff" });
 
   let id = $state(newId());
   let saved = $state(false);
@@ -72,6 +72,8 @@
   const timeline = $derived(planner.points === null);
   const used = $derived(planner.steps.length);
   const found = $derived(matches(atlas, query));
+  const foundPlanned = $derived([...found].filter((f) => planner.planned.has(f)));
+  const foundLocked = $derived(planner.allLocked(foundPlanned));
   const cluster = $derived(content ? clusterOf(atlas, content) : NONE);
   const lit = $derived(cluster.size ? new Set([...found, ...cluster]) : found);
   const rest = $derived({ alpha: UNPLANNED_ALPHA[unplanned], keep: lit });
@@ -80,7 +82,7 @@
   const drawn = $derived(nodes(planner, rest));
   const shown = $derived(click ? preview(planner, click.ids, click.mode) : { edges: null, nodes: null });
   const ringed = $derived(
-    marks(atlas, { matches: lit, hovered, warn: click && click.mode !== "take" ? click.ids : NONE, accent: colors.focus, bad: colors.bad }),
+    marks(atlas, { matches: lit, locked: planner.locked, hovered, warn: click && click.mode !== "take" ? click.ids : NONE, accent: colors.focus, bad: colors.bad, lock: colors.lock }),
   );
   const layers: TreeLayers = $derived({ below: base, hoverBelow: shown.edges, nodes: drawn, hoverNodes: shown.nodes, marks: ringed });
   const effects = $derived(effectLines(atlas, planner.steps.slice(0, planner.cursor), planner.choices));
@@ -260,10 +262,11 @@
     if (altHeld) openPicker();
   }
 
-  function onNode(nid: number) {
+  function onNode(nid: number, e: PointerEvent) {
     if (hidden(nid)) return;
     const n = atlas.byId.get(nid);
     if (n?.kind === "mastery") content = content === n.name ? null : n.name;
+    else if (e.shiftKey) planner.toggleLock(nid);
     else planner.toggle(nid);
   }
 
@@ -332,7 +335,7 @@
   $effect(() => {
     if (!root) return;
     const style = getComputedStyle(root);
-    colors = { focus: style.getPropertyValue("--focus").trim() || colors.focus, bad: style.getPropertyValue("--bad").trim() || colors.bad };
+    colors = { focus: style.getPropertyValue("--focus").trim() || colors.focus, bad: style.getPropertyValue("--bad").trim() || colors.bad, lock: style.getPropertyValue("--fg-0").trim() || colors.lock };
   });
 
   $effect(() => {
@@ -364,7 +367,7 @@
 <svelte:window {onkeydown} onkeyup={(e) => e.key === "Alt" && releaseAlt()} onblur={releaseAlt} {onpaste} />
 
 {#snippet tooltip(nid: number)}
-  {@const n = atlas.byId.get(nid)}
+  {const n = $derived(atlas.byId.get(nid))}
   {#if n}
     <div class="tip">
       <div class="tip-head">
@@ -379,7 +382,7 @@
         {/each}
         <ul class="tip-choices">
           {#each n.choices as c (c.id)}
-            <li class:chosen={planner.choices[nid] === c.id}>{#each c.stats as line, i (i)}<span class="line">{line}</span>{/each}</li>
+            <li class={{ chosen: planner.choices[nid] === c.id }}>{#each c.stats as line, i (i)}<span class="line">{line}</span>{/each}</li>
           {/each}
         </ul>
         <p class="tip-hint">{m.atlas_tip_choose({ key: keycaps("Alt")[0] })}</p>
@@ -397,7 +400,7 @@
         <p class="tip-flavour">{n.flavour.join(" ")}</p>
       {/if}
       {#if hovered === nid && click}
-        <p class="tip-act" class:bad={click.mode !== "take"}>
+        <p class={["tip-act", { bad: click.mode !== "take" }]}>
           <span>
             {#if click.mode === "take"}
               {m.atlas_tip_take({ count: click.ids.size })}
@@ -411,6 +414,11 @@
             <span class="num">{m.atlas_tip_step({ at: planner.index.get(nid)! + 1 })}</span>
           {/if}
         </p>
+        {#if click.mode !== "blocked"}
+          <p class="tip-hint">
+            {planner.locked.has(nid) ? m.atlas_tip_unlock({ keys: `${keycaps("Shift")[0]}+` }) : m.atlas_tip_lock({ keys: `${keycaps("Shift")[0]}+` })}
+          </p>
+        {/if}
       {/if}
     </div>
   {/if}
@@ -447,7 +455,7 @@
       <MoreMenu label={m.atlas_more()} items={planMenu} />
     </div>
 
-    <span class="pts num" class:full={planner.points !== null && used >= planner.points}>
+    <span class={["pts num", { full: planner.points !== null && used >= planner.points }]}>
       {planner.points !== null ? m.atlas_points({ used, total: planner.points }) : m.atlas_passives({ count: used })}
     </span>
 
@@ -469,6 +477,17 @@
         {#if !query}<Kbd keys="Mod+F" hint />{/if}
       </span>
       {#if found.size}<span class="dim num">{m.atlas_matches({ count: found.size })}</span>{/if}
+      {#if foundPlanned.length}
+        <button
+          class={["btn sm ghost icon", { on: foundLocked }]}
+          aria-pressed={foundLocked}
+          title={m.atlas_lock_matches_title()}
+          aria-label={m.atlas_lock_matches()}
+          onclick={() => planner.lockAll(foundPlanned)}
+        >
+          <Icon name="lock-simple" size={14} />
+        </button>
+      {/if}
       <select class="select sm" value={unplanned} onchange={(e) => setUnplanned(e.currentTarget.value as UnplannedMode)} title={m.atlas_unalloc_title()} aria-label={m.atlas_unalloc_title()}>
         {#each UNPLANNED as v (v)}
           <option value={v}>{UNPLANNED_LABEL[v]()}</option>
@@ -514,7 +533,7 @@
     {/if}
 
     {#if status}
-      <span class="msg" class:bad={status.bad} role="status">{status.text}</span>
+      <span class={["msg", { bad: status.bad }]} role="status">{status.text}</span>
     {/if}
 
     <span class="patch dim num">{m.atlas_patch({ patch: data.patch })}</span>
@@ -532,8 +551,8 @@
       label={m.atlas_canvas_label()}
     />
     {#if picker && pickNode}
-      {@const chosen = planner.choices[pickNode.id] ?? null}
-      {@const can = planner.canPick(pickNode.id)}
+      {const chosen = $derived(planner.choices[pickNode.id] ?? null)}
+      {const can = $derived(planner.canPick(pickNode.id))}
       <div class="tip picker" style:left="{pickLeft}px" style:top="{pickTop}px" bind:clientWidth={pickW} bind:clientHeight={pickH}>
         <div class="tip-head">
           <span class="tip-name">{pickNode.name}</span>
@@ -544,13 +563,13 @@
         {/each}
         <div class="choice" role="radiogroup" aria-label={pickNode.name}>
           {#each pickNode.choices ?? [] as c (c.id)}
-            <button role="radio" aria-checked={chosen === c.id} class:on={chosen === c.id} disabled={!can} onclick={() => pickOption(c.id)}>
+            <button role="radio" aria-checked={chosen === c.id} class={{ on: chosen === c.id }} disabled={!can} onclick={() => pickOption(c.id)}>
               {#each c.stats as line, i (i)}<span class="line">{line}</span>{/each}
             </button>
           {/each}
         </div>
         {#if pickClick}
-          <p class="tip-act" class:bad={pickClick.mode !== "take"}>
+          <p class={["tip-act", { bad: pickClick.mode !== "take" }]}>
             {pickClick.mode === "take" ? m.atlas_tip_take({ count: pickClick.ids.size }) : m.atlas_tip_blocked()}
           </p>
         {/if}
@@ -577,7 +596,7 @@
               oninput={(e) => planner.setCursor(Number(e.currentTarget.value))}
             />
             {#each planner.milestones as ms, i (i)}
-              <span class="tick" class:here={ms.at === planner.cursor} style:left="{(ms.at / used) * 100}%"></span>
+              <span class={["tick", { here: ms.at === planner.cursor }]} style:left="{(ms.at / used) * 100}%"></span>
             {/each}
           </div>
           <button class="btn ghost sm icon" aria-label={m.atlas_step_forward()} disabled={planner.cursor >= used} onclick={() => planner.setCursor(planner.cursor + 1)}>
@@ -589,7 +608,7 @@
           {#if lastTaken}<span class="dim">{lastTaken}</span>{/if}
         </p>
         {#each planner.milestones as ms, i (i)}
-          <div class="ms" class:here={ms.at === planner.cursor}>
+          <div class={["ms", { here: ms.at === planner.cursor }]}>
             <button class="at num" title={m.atlas_step({ at: ms.at, total: used })} onclick={() => planner.setCursor(ms.at)}>{ms.at}</button>
             <input
               class="input"
@@ -615,11 +634,11 @@
       <section>
         <h3>{m.atlas_choices()}</h3>
         {#each choiceNodes as n (n.id)}
-          {@const chosen = planner.choices[n.id] ?? null}
+          {const chosen = $derived(planner.choices[n.id] ?? null)}
           <div class="choice" role="radiogroup" aria-label={n.name}>
             <span class="choice-name">{n.name}</span>
             {#each n.choices ?? [] as c (c.id)}
-              <button role="radio" aria-checked={chosen === c.id} class:on={chosen === c.id} onclick={() => planner.choose(n.id, chosen === c.id ? null : c.id)}>
+              <button role="radio" aria-checked={chosen === c.id} class={{ on: chosen === c.id }} onclick={() => planner.choose(n.id, chosen === c.id ? null : c.id)}>
                 {#each c.stats as line, i (i)}<span class="line">{line}</span>{/each}
               </button>
             {/each}

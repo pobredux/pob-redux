@@ -85,7 +85,7 @@
   >
     {#snippet chips()}
       {#each picks.gems as id (id)}
-        {@const g = byId.get(id)}
+        {const g = $derived(byId.get(id))}
         {#if g}
           <span class="chip" title={g.frag}>
             <span class="chip-sign">+</span>
@@ -128,7 +128,7 @@
         <div class="fld-inline" role="group" aria-label={m.regex_affix_type()}>
           <span class="flbl">{m.regex_affix_type()}</span>
           {#each GEM_KINDS as k (k)}
-            <button type="button" class="tag" class:on={picks.kinds.includes(k)} aria-pressed={picks.kinds.includes(k)} onclick={() => (picks.kinds = flip(picks.kinds, k))}>{KIND_LABEL[k]()}</button>
+            <button type="button" class={["tag", { on: picks.kinds.includes(k) }]} aria-pressed={picks.kinds.includes(k)} onclick={() => (picks.kinds = flip(picks.kinds, k))}>{KIND_LABEL[k]()}</button>
           {/each}
         </div>
       </div>
@@ -144,9 +144,9 @@
     </div>
     <div class="list scroll-hint" {@attach scrollHint}>
       {#each shown as g (g.id)}
-        {@const on = picks.gems.includes(g.id)}
-        <div class="mrow" class:inc={on}>
-          <button type="button" class="actbtn add" class:on aria-pressed={on} title={m.regex_include_title()} onclick={() => (picks.gems = flip(picks.gems, g.id))}>+</button>
+        {const on = $derived(picks.gems.includes(g.id))}
+        <div class={["mrow", { inc: on }]}>
+          <button type="button" class={["actbtn add", { on }]} aria-pressed={on} title={m.regex_include_title()} onclick={() => (picks.gems = flip(picks.gems, g.id))}>+</button>
           <button type="button" class="mtxt" title={vaalOf(g.name)} onclick={() => (picks.gems = flip(picks.gems, g.id))}>
             <span class="tmpl">{g.name}</span>
           </button>

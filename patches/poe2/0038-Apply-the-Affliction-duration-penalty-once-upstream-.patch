@@ -1,0 +1,131 @@
+From 78894f047ac94b3406550365d7324ca0176dc5e1 Mon Sep 17 00:00:00 2001
+From: AdamZ <adamz258@gmail.com>
+Date: Mon, 21 Dec 2026 20:49:11 -0800
+Subject: [PATCH 38/40] Apply the Affliction duration penalty once (upstream PR
+ #2999)
+
+---
+ src/Modules/CalcOffence.lua  | 22 +++++++++++-----------
+ src/Modules/CalcSections.lua |  4 ++--
+ 2 files changed, 13 insertions(+), 13 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 48732c12d..c7bf0c969 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -470,7 +470,7 @@ local function calcBuffExpirationMult(actorDB, cfg)
+ end
+ 
+ function calcSkillDuration(skillModList, skillCfg, skillData, env, enemyDB)
+-	local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++	local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 	durationMod = m_max(durationMod, 0)
+ 	local durationBase = (skillData.duration or 0) + skillModList:Sum("BASE", skillCfg, "Duration", "PrimaryDuration")
+ 	local duration = durationBase * durationMod
+@@ -2290,10 +2290,10 @@ function calcs.offence(env, actor, activeSkill)
+ 		debuffDurationMult = 1 / m_max(data.misc.BuffExpirationSlowCap, calcLib.mod(enemyDB, skillCfg, "BuffExpireFaster"))
+ 	end
+ 	do
+-		output.DurationMod = calcLib.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++		output.DurationMod = calcLib.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 		output.DurationMod = m_max(output.DurationMod, 0)
+ 		if breakdown then
+-			breakdown.DurationMod = breakdown.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++			breakdown.DurationMod = breakdown.mod(skillModList, skillCfg, "Duration", "PrimaryDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 			if breakdown.DurationMod and skillData.durationSecondary then
+ 				t_insert(breakdown.DurationMod, 1, "Primary duration:")
+ 			end
+@@ -2321,7 +2321,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		end
+ 		durationBase = (skillData.durationSecondary or 0) + skillModList:Sum("BASE", skillCfg, "Duration", "SecondaryDuration")
+ 		if durationBase > 0 then
+-			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "SecondaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "SecondaryDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 			durationMod = m_max(durationMod, 0)
+ 			output.DurationSecondary = durationBase * durationMod
+ 			if skillData.debuffSecondary then
+@@ -2329,7 +2329,7 @@ function calcs.offence(env, actor, activeSkill)
+ 			end
+ 			output.DurationSecondary = m_ceil(output.DurationSecondary * data.misc.ServerTickRate) / data.misc.ServerTickRate
+ 			if breakdown and output.DurationSecondary ~= durationBase then
+-				breakdown.SecondaryDurationMod = breakdown.mod(skillModList, skillCfg, "Duration", "SecondaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++				breakdown.SecondaryDurationMod = breakdown.mod(skillModList, skillCfg, "Duration", "SecondaryDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 				if breakdown.SecondaryDurationMod then
+ 					t_insert(breakdown.SecondaryDurationMod, 1, "Secondary duration:")
+ 				end
+@@ -2348,7 +2348,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		end
+ 		durationBase = (skillData.durationTertiary or 0) + skillModList:Sum("BASE", skillCfg, "Duration", "TertiaryDuration")
+ 		if durationBase > 0 then
+-			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "TertiaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "TertiaryDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 			durationMod = m_max(durationMod, 0)
+ 			output.DurationTertiary = durationBase * durationMod
+ 			if skillData.debuffTertiary then
+@@ -2356,7 +2356,7 @@ function calcs.offence(env, actor, activeSkill)
+ 			end
+ 			output.DurationTertiary = m_ceil(output.DurationTertiary * data.misc.ServerTickRate) / data.misc.ServerTickRate
+ 			if breakdown and output.DurationTertiary ~= durationBase then
+-				breakdown.TertiaryDurationMod = breakdown.mod(skillModList, skillCfg, "Duration", "TertiaryDuration", "DamagingAilmentDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++				breakdown.TertiaryDurationMod = breakdown.mod(skillModList, skillCfg, "Duration", "TertiaryDuration", skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 				if breakdown.TertiaryDurationMod then
+ 					t_insert(breakdown.TertiaryDurationMod, 1, "Tertiary duration:")
+ 				end
+@@ -2375,7 +2375,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		end
+ 		durationBase = (skillData.auraDuration or 0)
+ 		if durationBase > 0 then
+-			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "DamagingAilmentDuration")
++			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration")
+ 			durationMod = m_max(durationMod, 0)
+ 			output.AuraDuration = durationBase * durationMod
+ 			output.AuraDuration = m_ceil(output.AuraDuration * data.misc.ServerTickRate) / data.misc.ServerTickRate
+@@ -2390,7 +2390,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		end
+ 		durationBase = (skillData.reserveDuration or 0)
+ 		if durationBase > 0 then
+-			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration", "DamagingAilmentDuration")
++			local durationMod = calcLib.mod(skillModList, skillCfg, "Duration")
+ 			durationMod = m_max(durationMod, 0)
+ 			output.ReserveDuration = durationBase * durationMod
+ 			output.ReserveDuration = m_ceil(output.ReserveDuration * data.misc.ServerTickRate) / data.misc.ServerTickRate
+@@ -2405,7 +2405,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		end
+ 		durationBase = (skillData.soulPreventionDuration or 0)
+ 		if durationBase > 0 then
+-			local durationMod = calcLib.mod(skillModList, skillCfg, "SoulGainPreventionDuration", skillData.skillEffectAppliesToSoulGainPrevention and "Duration" or "DamagingAilmentDuration" or nil, skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
++			local durationMod = calcLib.mod(skillModList, skillCfg, "SoulGainPreventionDuration", skillData.skillEffectAppliesToSoulGainPrevention and "Duration" or nil, skillData.mineDurationAppliesToSkill and "MineDuration" or nil)
+ 			durationMod = m_max(durationMod, 0)
+ 			output.SoulGainPreventionDuration = durationBase * durationMod
+ 			output.SoulGainPreventionDuration = m_max(m_ceil(output.SoulGainPreventionDuration * data.misc.ServerTickRate), 1) / data.misc.ServerTickRate
+@@ -3239,7 +3239,7 @@ function calcs.offence(env, actor, activeSkill)
+ 			--Calculates the max number of trauma stacks you can sustain
+ 			if skillModList:Flag(nil, "HasTrauma") then
+ 				local effectiveAttackRateCap = data.misc.ServerTickRate * output.Repeats
+-				local duration = skillModList:Sum("BASE", cfg, "TraumaDuration") * calcLib.mod(skillModList, skillCfg, "Duration", "DamagingAilmentDuration")
++				local duration = skillModList:Sum("BASE", cfg, "TraumaDuration") * calcLib.mod(skillModList, skillCfg, "Duration")
+ 				local traumaPerAttack = 1 + m_min(skillModList:Sum("BASE", cfg, "ExtraTrauma"), 100) / 100
+ 				local incAttackSpeedPerTrauma = skillModList:Sum("INC", skillCfg, "SpeedPerTrauma")
+ 				-- compute trauma using an exact form.
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index c6cb05caa..9186d0352 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -741,7 +741,7 @@ return {
+ 		{ breakdown = "DurationMod" },
+ 		{ breakdown = "SecondaryDurationMod" },
+ 		{ breakdown = "TertiaryDurationMod" },
+-		{ modName = { "Duration", "PrimaryDuration", "SecondaryDuration", "TertiaryDuration", "DamagingAilmentDuration" }, cfg = "skill" },
++		{ modName = { "Duration", "PrimaryDuration", "SecondaryDuration", "TertiaryDuration" }, cfg = "skill" },
+ 	}, },
+ 	{ label = "Skill Duration", flag = "duration", haveOutput = "Duration", { format = "{3:output:Duration}s", { breakdown = "Duration" }, }, },
+ 	{ label = "Secondary Duration", flag = "duration", haveOutput = "DurationSecondary", { format = "{3:output:DurationSecondary}s", { breakdown = "DurationSecondary" }, }, },
+@@ -755,7 +755,7 @@ return {
+ 	{ label = "Tertiary Uptime", haveOutput = "DurationTertiaryUptime", { format = "{2:output:DurationTertiaryUptime}%", { breakdown = "DurationTertiaryUptime" }, }, },
+ 	{ label = "Aura Uptime", haveOutput = "AuraDurationUptime", { format = "{2:output:AuraDurationUptime}%", { breakdown = "AuraDurationUptime" }, }, },
+ 	{ label = "Reserve Uptime", haveOutput = "ReserveDurationUptime", { format = "{2:output:ReserveDurationUptime}%", { breakdown = "ReserveDurationUptime" }, }, },
+-	{ label = "Sustainable Trauma", haveOutput = "SustainableTrauma", { format = "{0:output:SustainableTrauma}", { breakdown = "SustainableTrauma" }, { modName = { "ExtraTrauma", "RepeatCount", "Duration", "PrimaryDuration", "SecondaryDuration", "DamagingAilmentDuration"}, cfg = "skill" }, }, },
++	{ label = "Sustainable Trauma", haveOutput = "SustainableTrauma", { format = "{0:output:SustainableTrauma}", { breakdown = "SustainableTrauma" }, { modName = { "ExtraTrauma", "RepeatCount", "Duration", "PrimaryDuration", "SecondaryDuration"}, cfg = "skill" }, }, },
+ 	{ label = "Detonation Time", haveOutput = "DetonationTime", { format = "{3:output:DetonationTime}s", { breakdown = "DetonationTime" }, { modName = { "DetonationTime" }, cfg = "skill" } }},
+ 	{ label = "Corrupted Blood", haveOutput = "CorruptedBlood", { format = "{3:output:CorruptedBlood}", { breakdown = "CorruptedBlood" }, { modName = { "CorruptedBlood", "CorruptedBloodMultiplyByMonsterPower" }, cfg = "skill" } }},
+ 	{ label = "Limit", haveOutput = "ActiveEarthquakeLimit", { format = "{0:output:ActiveEarthquakeLimit}", { breakdown = "ActiveEarthquakeLimit" }, { modName = { "ActiveEarthquakeLimit", "SkillLimit" }, cfg = "skill" }, }, },

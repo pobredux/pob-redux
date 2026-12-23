@@ -66,7 +66,7 @@
     <span id="rule-action">{m.loot_filter_action()}</span>
     <div class="segments" role="group" aria-labelledby="rule-action">
       {#each actions as [value, label]}
-        <button class="btn sm" class:on={rule.action === value} type="button" aria-pressed={rule.action === value} onclick={() => rule.action = value}>{label}</button>
+        <button class={["btn sm", { on: rule.action === value }]} type="button" aria-pressed={rule.action === value} onclick={() => rule.action = value}>{label}</button>
       {/each}
     </div>
   </div>
@@ -97,8 +97,7 @@
     <div class="segments" role="group" aria-labelledby="rule-rarity">
       {#each rarities as [value, label, colour]}
         <button
-          class="btn sm"
-          class:on={rule.rarity === value}
+          class={["btn sm", { on: rule.rarity === value }]}
           type="button"
           style:color={colour}
           aria-pressed={rule.rarity === value}

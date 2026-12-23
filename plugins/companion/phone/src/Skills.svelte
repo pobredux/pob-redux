@@ -64,8 +64,8 @@
     <h2>{sec.title}</h2>
     <ul class="groups">
       {#each sec.groups as g (g.index)}
-        {@const on = isOpen(g)}
-        <li class:off={!g.enabled}>
+        {const on = $derived(isOpen(g))}
+        <li class={{ off: !g.enabled }}>
           <button type="button" class="head" aria-expanded={on} onclick={() => toggle(g)}>
             <Img class="gicon" src={skillArt(phone.game, [activeGem(g)?.name ?? "", title(g)])} />
             <span class="what">
@@ -80,8 +80,8 @@
           {#if on}
             <ul class="gems">
               {#each g.gems as x (x.index)}
-                <li class:off={!x.enabled}>
-                  <button type="button" onclick={() => show(g, x)} class:support={x.support}>
+                <li class={{ off: !x.enabled }}>
+                  <button type="button" onclick={() => show(g, x)} class={{ support: x.support }}>
                     <span class="gname"><Pob text={`${x.color ?? ""}${x.name ?? x.nameSpec ?? "Unknown gem"}`} /></span>
                     <span class="gl num">{gemLine(x)}</span>
                   </button>

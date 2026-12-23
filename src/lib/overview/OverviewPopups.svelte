@@ -18,7 +18,7 @@
 </script>
 
 {#if ui.nodeTip}
-  {@const id = ui.nodeTip.node.id}
+  {const id = $derived(ui.nodeTip.node.id)}
   <NodeTooltip
     node={ui.nodeTip.node}
     fixed

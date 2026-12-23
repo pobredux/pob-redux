@@ -1,7 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import type { WeaponSetMode } from "$lib/engine.svelte";
+import type { ItemDbName, WeaponSetMode } from "$lib/engine.svelte";
 import { CURSORS, cursorValue } from "$lib/cursors";
 import { renamedView } from "$lib/layout";
 import { m } from "$lib/paraglide/messages";
@@ -21,6 +21,8 @@ export type TreeUnalloc = (typeof TREE_UNALLOC)[number];
 export type Jump =
   | { view: "tree"; node: number; name: string }
   | { view: "items"; item: number }
+  | { view: "items"; slot: string; db?: ItemDbName }
+  | { view: "items"; preview: string }
   | { view: "skills"; group: number }
   | { view: "config"; label: string }
   | { view: "calcs"; label: string }
@@ -51,6 +53,8 @@ function parseNoteColours(raw: unknown): NoteColour[] {
     .map((c) => ({ name: c.name.slice(0, 40), hex: c.hex.toUpperCase() }));
 }
 
+export const AUTO_SAVE_MINUTES = [1, 2, 5, 10, 15, 30] as const;
+
 class UiStore {
   private sidebarPref = $state(false);
   private sidebarAutoCollapsed = $state(false);
@@ -74,6 +78,8 @@ class UiStore {
   /** Tabs left out of the tab bar when custom layout is off. */
   hiddenTabs = $state<string[]>([]);
   startEmpty = $state(false);
+  autoSave = $state(false);
+  autoSaveMinutes = $state<number>(5);
   cursor = $state("system");
   font = $state<UiFont>("figtree");
   fontCopy = $state<string | null>(null);
@@ -86,6 +92,7 @@ class UiStore {
   newBuildOpen = $state(false);
   newBuildFolder = $state<string | null>(null);
   jump = $state<Jump | null>(null);
+  openFileAsked = $state(false);
 
   private systemLight = window.matchMedia("(prefers-color-scheme: light)");
   private systemContrast = window.matchMedia("(prefers-contrast: more)");
@@ -142,6 +149,8 @@ class UiStore {
       if (typeof saved.snapDividers === "boolean") this.snapDividers = saved.snapDividers;
       if (Array.isArray(saved.hiddenTabs)) this.hiddenTabs = saved.hiddenTabs.map(renamedView).filter((v: unknown): v is string => typeof v === "string");
       if (typeof saved.startEmpty === "boolean") this.startEmpty = saved.startEmpty;
+      if (typeof saved.autoSave === "boolean") this.autoSave = saved.autoSave;
+      if ((AUTO_SAVE_MINUTES as readonly number[]).includes(saved.autoSaveMinutes)) this.autoSaveMinutes = saved.autoSaveMinutes;
       if (typeof saved.cursor === "string" && CURSORS.includes(saved.cursor)) this.cursor = saved.cursor;
       if ((FONTS as readonly string[]).includes(saved.font)) this.font = saved.font;
       this.fontCopy = typeof saved.fontCopy === "string" ? saved.fontCopy : null;
@@ -249,6 +258,12 @@ class UiStore {
 
   setStartEmpty(empty: boolean) {
     this.startEmpty = empty;
+    this.save();
+  }
+
+  setAutoSave(on: boolean, minutes = this.autoSaveMinutes) {
+    this.autoSave = on;
+    this.autoSaveMinutes = minutes;
     this.save();
   }
 
@@ -457,6 +472,8 @@ class UiStore {
           snapDividers: this.snapDividers,
           hiddenTabs: this.hiddenTabs,
           startEmpty: this.startEmpty,
+          autoSave: this.autoSave,
+          autoSaveMinutes: this.autoSaveMinutes,
           cursor: this.cursor,
           font: this.font,
           fontCopy: this.fontCopy,

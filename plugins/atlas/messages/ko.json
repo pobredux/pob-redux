@@ -95,7 +95,11 @@
   "atlas_reset": "초기화",
   "atlas_reset_title": "모든 패시브 환급",
   "atlas_optimise": "최적화",
-  "atlas_optimise_title": "같은 특출, 핵심, 끝 노드에 더 적은 포인트로 도달합니다",
+  "atlas_optimise_title": "같은 특출, 핵심, 끝 노드와 잠근 패시브에 더 적은 포인트로 도달합니다",
+  "atlas_tip_lock": "{keys}클릭으로 잠그면 최적화할 때 유지됩니다",
+  "atlas_tip_unlock": "최적화용으로 잠김. {keys}클릭으로 잠금 해제",
+  "atlas_lock_matches": "찾은 패시브 잠그기",
+  "atlas_lock_matches_title": "이 계획에서 찾은 패시브를 잠가 최적화할 때 유지합니다. 다시 클릭하면 잠금 해제",
   "atlas_optimised": "절약한 포인트: {count}",
   "atlas_optimal": "더 짧은 경로가 없습니다",
   "atlas_link": "공유 코드"

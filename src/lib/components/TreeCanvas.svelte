@@ -373,7 +373,7 @@
       bind:this={canvas}
       tabindex="0"
       aria-label={label}
-      class:grab={dragging}
+      class={{ grab: dragging }}
       {onpointerdown}
       {onpointermove}
       {onpointerup}

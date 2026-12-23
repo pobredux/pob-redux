@@ -14,7 +14,7 @@
   {#each data.hits as h (h.key)}
     <div class="drow">
       <span style:color={h.color}>{h.label}</span>
-      <span class="v num" class:low={data.weakest?.key === h.key} title={data.weakest?.key === h.key ? m.ov_lowest_hit() : undefined} {...ui.bd(h.key)}>{fmt(h.value)}<OvPin stat={h.key} side /></span>
+      <span class={["v num", { low: data.weakest?.key === h.key }]} title={data.weakest?.key === h.key ? m.ov_lowest_hit() : undefined} {...ui.bd(h.key)}>{fmt(h.value)}<OvPin stat={h.key} side /></span>
     </div>
   {/each}
 </div>

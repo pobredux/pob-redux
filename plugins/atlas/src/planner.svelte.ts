@@ -10,15 +10,17 @@ export interface Plan {
   /** Node id -> the chosen effect's id. */
   choices: Record<number, number>;
   milestones: Milestone[];
+  /** Passives an optimised route has to keep. */
+  locked?: number[];
   title: string;
   notes: string;
 }
 
-export const emptyPlan = (): Plan => ({ steps: [], choices: {}, milestones: [], title: "", notes: "" });
+export const emptyPlan = (): Plan => ({ steps: [], choices: {}, milestones: [], locked: [], title: "", notes: "" });
 
 export type Click = { mode: "take" | "blocked" | "refund"; ids: Set<number> };
 
-type Snapshot = Pick<Plan, "steps" | "choices" | "milestones"> & { cursor: number };
+type Snapshot = Pick<Plan, "steps" | "choices" | "milestones"> & { cursor: number; locked: number[] };
 
 const HISTORY = 200;
 
@@ -156,6 +158,15 @@ export class Atlas {
     return best;
   }
 
+  /** The locked nodes, notables, keystones, wormholes and end nodes of `steps`, in order: what an optimised route has to keep. */
+  goals(steps: readonly number[], locked: ReadonlySet<number>): number[] {
+    const inPlan = new Set([...this.roots, ...steps]);
+    return steps.filter((id) => {
+      const n = this.byId.get(id)!;
+      return locked.has(id) || n.kind !== "normal" || n.links.filter((l) => inPlan.has(l)).length <= 1;
+    });
+  }
+
   /** `steps` with fewer nodes that still reach every one of `goals`, the goals in their old order; null when none is shorter. */
   shorter(steps: readonly number[], goals: readonly number[]): number[] | null {
     const want = new Set(goals);
@@ -197,6 +208,7 @@ export class Planner {
   steps = $state<number[]>([]);
   choices = $state<Record<number, number>>({});
   milestones = $state<Milestone[]>([]);
+  locked = $state.raw<ReadonlySet<number>>(new Set());
   title = $state("");
   notes = $state("");
   /** How many steps the tree shows as taken; the rest are drawn as still to come. */
@@ -266,6 +278,7 @@ export class Planner {
     this.cursor -= before(this.cursor);
     this.steps = this.atlas.ordered(this.steps.filter((s) => !ids.has(s)));
     this.choices = Object.fromEntries(Object.entries(this.choices).filter(([k]) => !ids.has(Number(k))));
+    this.locked = new Set([...this.locked].filter((id) => !ids.has(id)));
   }
 
   choose(id: number, effect: number | null) {
@@ -290,18 +303,32 @@ export class Planner {
     this.choices = { ...this.choices, [id]: effect };
   }
 
-  /** The plan's notables, keystones, wormholes and end nodes, in plan order: what an optimised route has to keep. */
-  goals(): number[] {
-    const inPlan = new Set([...this.atlas.roots, ...this.steps]);
-    return this.steps.filter((id) => {
-      const n = this.atlas.byId.get(id)!;
-      return n.kind !== "normal" || n.links.filter((l) => inPlan.has(l)).length <= 1;
-    });
+  /** Locks or unlocks a planned passive; one outside the plan is taken with its path first. */
+  toggleLock(id: number) {
+    if (this.planned.has(id)) return this.lockAll([id]);
+    const c = this.click(id);
+    if (c?.mode !== "take") return;
+    this.record();
+    this.insert([...c.ids]);
+    this.locked = new Set([...this.locked, id]);
+  }
+
+  allLocked(ids: Iterable<number>) {
+    const mine = [...ids].filter((id) => this.planned.has(id));
+    return mine.length > 0 && mine.every((id) => this.locked.has(id));
+  }
+
+  /** Locks the planned passives among `ids`, or unlocks them when all are locked. */
+  lockAll(ids: Iterable<number>) {
+    const mine = new Set([...ids].filter((id) => this.planned.has(id)));
+    if (!mine.size) return;
+    this.record();
+    this.locked = this.allLocked(mine) ? new Set([...this.locked].filter((id) => !mine.has(id))) : new Set([...this.locked, ...mine]);
   }
 
   /** Swaps the plan for a shorter route to the same goals and returns the points saved. */
   optimise(): number {
-    const goals = this.goals();
+    const goals = this.atlas.goals(this.steps, this.locked);
     const next = this.atlas.shorter(this.steps, goals);
     if (!next) return 0;
     const saved = this.steps.length - next.length;
@@ -346,6 +373,7 @@ export class Planner {
     this.steps = [];
     this.choices = {};
     this.milestones = [];
+    this.locked = new Set();
     this.cursor = 0;
   }
 
@@ -366,13 +394,14 @@ export class Planner {
   }
 
   private snapshot(): Snapshot {
-    return { steps: [...this.steps], choices: { ...this.choices }, milestones: this.milestones.map((m) => ({ ...m })), cursor: this.cursor };
+    return { steps: [...this.steps], choices: { ...this.choices }, milestones: this.milestones.map((m) => ({ ...m })), cursor: this.cursor, locked: [...this.locked] };
   }
 
   private restore(s: Snapshot) {
     this.steps = s.steps;
     this.choices = s.choices;
     this.milestones = s.milestones;
+    this.locked = new Set(s.locked);
     this.cursor = s.cursor;
   }
 
@@ -386,6 +415,7 @@ export class Planner {
       steps: [...this.steps],
       choices: { ...this.choices },
       milestones: this.milestones.map((m) => ({ ...m })),
+      locked: [...this.locked],
       title: this.title,
       notes: this.notes,
     };
@@ -400,6 +430,7 @@ export class Planner {
       Object.entries(p.choices).filter(([k, v]) => kept.has(Number(k)) && this.atlas.byId.get(Number(k))?.choices?.some((c) => c.id === v)),
     );
     this.milestones = p.milestones.map((m) => ({ label: m.label, at: Math.max(0, Math.min(m.at, n)) })).sort((a, b) => a.at - b.at);
+    this.locked = new Set((p.locked ?? []).filter((id) => kept.has(id)));
     this.title = p.title;
     this.notes = p.notes;
     this.cursor = n;

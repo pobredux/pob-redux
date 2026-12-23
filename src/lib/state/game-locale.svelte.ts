@@ -1,3 +1,4 @@
+import { BackoffCache } from "$lib/backoff-cache";
 import { readGameLocale } from "$lib/engine.svelte";
 import {
   CompiledGameLocale,
@@ -22,8 +23,7 @@ async function loadOverride(g: Game, loc: string): Promise<GameLocaleOverride | 
 
 /** Reactive game-data locale store: keeps PoB's Lua engine English and localizes display, search, and clipboard paste. */
 class GameLocaleStore {
-  private cache = new Map<string, CompiledGameLocale | null>();
-  private pending = new Map<string, Promise<CompiledGameLocale | null>>();
+  private packs = new BackoffCache<CompiledGameLocale>(5 * 60_000);
   active = $state<CompiledGameLocale | null>(null);
   private loadSeq = 0;
 
@@ -37,30 +37,20 @@ class GameLocaleStore {
     });
   }
 
+  private async fetch(g: Game, loc: string): Promise<CompiledGameLocale | null> {
+    const [base, override] = await Promise.all([
+      readGameLocale(g, loc)
+        .then((text) => (text ? (JSON.parse(text) as GameLocalePack) : null))
+        .catch(() => null),
+      loadOverride(g, loc),
+    ]);
+    const merged = mergeGameLocaleOverride(base, override, g, loc);
+    return merged ? new CompiledGameLocale(merged) : null;
+  }
+
   private async load(g: Game, loc: string): Promise<CompiledGameLocale | null> {
     if (!loc || loc === "en") return null;
-    const key = `${g}:${loc}`;
-    if (this.cache.has(key)) return this.cache.get(key) ?? null;
-    let inflight = this.pending.get(key);
-    if (!inflight) {
-      inflight = Promise.all([
-        readGameLocale(loc)
-          .then((text) => (text ? (JSON.parse(text) as GameLocalePack) : null))
-          .catch(() => null),
-        loadOverride(g, loc),
-      ])
-        .then(([base, override]) => {
-          const merged = mergeGameLocaleOverride(base, override, g, loc);
-          return merged ? new CompiledGameLocale(merged) : null;
-        })
-        .then((compiled) => {
-          this.cache.set(key, compiled);
-          this.pending.delete(key);
-          return compiled;
-        });
-      this.pending.set(key, inflight);
-    }
-    return inflight;
+    return this.packs.load(`${g}:${loc}`, () => this.fetch(g, loc));
   }
 
   private async activate(g: Game, loc: string) {
@@ -69,13 +59,24 @@ class GameLocaleStore {
       this.active = null;
       return;
     }
-    const key = `${g}:${loc}`;
-    if (this.cache.has(key)) {
-      this.active = this.cache.get(key) ?? null;
+    const known = this.packs.peek(`${g}:${loc}`);
+    if (known !== undefined) {
+      this.active = known;
       return;
     }
+    this.active = null;
     const compiled = await this.load(g, loc);
     if (seq === this.loadSeq) this.active = compiled;
+  }
+
+  /** Waits briefly for a pack still loading; a message is never held up by a slow or failing download. */
+  async forAssistant(): Promise<CompiledGameLocale | null> {
+    const g = game.current;
+    const loc = locale.current;
+    if (!loc || loc === "en") return null;
+    const compiled = await this.packs.within(`${g}:${loc}`, () => this.fetch(g, loc), 1500);
+    if (game.current !== g || locale.current !== loc) return null;
+    return compiled?.pack.game === g && compiled.pack.locale === loc ? compiled : null;
   }
 
   className(en: string | null | undefined): string {

@@ -18,7 +18,7 @@
   const parts = $derived(segments(text, keywords));
 </script>
 
-{#each parts as part, i (i)}{#if part.id}{@const id = part.id}<button
+{#each parts as part, i (i)}{#if part.id}{const id = $derived(part.id)}<button
       type="button"
       class="kw"
       tabindex="-1"

@@ -51,7 +51,7 @@ const KEYS: Record<StatGroup, string[]> = {
     "ManaRegenRecovery", "ManaLeechGainRate", "ManaLeechGainPerHit",
     "EnergyShield", "EnergyShieldRecoveryCap", "Spec:EnergyShieldInc",
     "EnergyShieldRegenRecovery", "EnergyShieldLeechGainRate", "EnergyShieldLeechGainPerHit",
-    "Ward", "WardRegenRecovery", "Rage", "RageRegenRecovery",
+    "Ward", "WardRegenRecovery", "Rage", "CurrentDarkness", "RageRegenRecovery",
     "TotalBuildDegen", "TotalNetRegen", "NetLifeRegen", "NetManaRegen", "NetWardRegen", "NetEnergyShieldRegen",
   ],
   mitigation: [

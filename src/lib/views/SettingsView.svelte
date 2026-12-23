@@ -6,7 +6,7 @@
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { getVersion } from "@tauri-apps/api/app";
   import { appUpdate } from "$lib/state/update.svelte";
-  import { FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
+  import { AUTO_SAVE_MINUTES, FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
   import { exportDiagnostics, linkHandlers, openUrl, poolStatus, readTextFile, revealLogs, setAutostart, setLinkHandler, setTray, telemetry, trayStatus, writeTextFile, type GpuMode, type LinkHandler, type PoolStatus, type TrayStatus } from "$lib/engine.svelte";
@@ -22,6 +22,7 @@
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { DEFAULT_OVERLAY_HOTKEYS, overlays } from "$lib/state/overlays.svelte";
   import { chat } from "$lib/state/chat.svelte";
+  import { addAssistantFolder, listAssistantFolders, removeAssistantFolder } from "$lib/ai/providers";
   import AssistantSettings from "$lib/components/AssistantSettings.svelte";
   import SettingsImportDialog from "$lib/components/SettingsImportDialog.svelte";
   import { collectSettings, parseSettingsFile, type SettingsFile } from "$lib/settings-file";
@@ -59,6 +60,37 @@
       const on = !ui.hiddenTabs.includes(t.id);
       return { id: t.id, label: t.label, shown: on, locked: on && shown === 1 };
     });
+  });
+
+  let assistantFolders = $state<string[]>([]);
+  let assistantFolderError = $state("");
+
+  async function refreshAssistantFolders() {
+    assistantFolders = await listAssistantFolders().catch(() => []);
+  }
+
+  async function pickAssistantFolder() {
+    assistantFolderError = "";
+    const picked = await openDialog({ directory: true, title: m.assistant_folders_pick_title() }).catch(() => null);
+    if (typeof picked !== "string" || !picked) return;
+    try {
+      assistantFolders = await addAssistantFolder(picked);
+    } catch (e) {
+      assistantFolderError = String(e);
+    }
+  }
+
+  async function dropAssistantFolder(path: string) {
+    assistantFolderError = "";
+    try {
+      assistantFolders = await removeAssistantFolder(path);
+    } catch (e) {
+      assistantFolderError = String(e);
+    }
+  }
+
+  $effect(() => {
+    if (active === "assistant") void refreshAssistantFolders();
   });
 
   function toggleBarItem(item: BarItem) {
@@ -400,7 +432,7 @@
     <div class="ptitle">
       <h1>{title}</h1>
       {#if status}
-        <span class="badge" class:num={!tone}>
+        <span class={["badge", { num: !tone }]}>
           {#if tone}<span class="bdot {tone}" aria-hidden="true"></span>{/if}
           {status}
         </span>
@@ -416,7 +448,7 @@
     <div class="label ntitle">{m.settings_title()}</div>
     {#each sections as s (s.id)}
       {#if s.gap}<hr class="nsep" />{/if}
-      <button class="nitem" class:on={active === s.id} aria-current={active === s.id ? "page" : undefined} data-section={s.id} onclick={() => go(s.id)}>
+      <button class={["nitem", { on: active === s.id }]} aria-current={active === s.id ? "page" : undefined} data-section={s.id} onclick={() => go(s.id)}>
         <span>{s.label}</span>
         {#if s.tone === "ok" || s.tone === "warn"}<span class="ndot {s.tone}" aria-hidden="true"></span>{/if}
       </button>
@@ -446,6 +478,26 @@
               </SearchSelect>
             </div>
           </div>
+        </div>
+        <h2 class="label ghead">{m.settings_saving()}</h2>
+        <div class="rows">
+          <label class="opt">
+            <span>
+              {m.settings_autosave()}
+              <span class="hint">{m.settings_autosave_hint()}</span>
+            </span>
+            <input class="switch" type="checkbox" role="switch" checked={ui.autoSave} onchange={(e) => ui.setAutoSave((e.target as HTMLInputElement).checked)} />
+          </label>
+          {#if ui.autoSave}
+            <label class="opt">
+              <span>{m.settings_autosave_every()}</span>
+              <select class="select" value={String(ui.autoSaveMinutes)} onchange={(e) => ui.setAutoSave(true, Number((e.target as HTMLSelectElement).value))}>
+                {#each AUTO_SAVE_MINUTES as n (n)}
+                  <option value={String(n)}>{m.settings_autosave_minutes({ count: n })}</option>
+                {/each}
+              </select>
+            </label>
+          {/if}
         </div>
         <h2 class="label ghead">{m.settings_startup()}</h2>
         <div class="rows">
@@ -627,7 +679,7 @@
             </span>
             <div class="themes" role="radiogroup" aria-label={m.settings_theme()}>
               {#each themes as [id, label] (id)}
-                <button role="radio" aria-checked={ui.theme === id} class={["tcard", id === "system" ? "system scope-dark" : `scope-${id}`]} class:on={ui.theme === id} onclick={() => ui.setTheme(id)}>
+                <button role="radio" aria-checked={ui.theme === id} class={[["tcard", id === "system" ? "system scope-dark" : `scope-${id}`], { on: ui.theme === id }]} onclick={() => ui.setTheme(id)}>
                   {#if id === "system"}<span class="lighthalf scope-light"></span>{/if}
                   <span class="tname">{label}<i class="cursor"></i></span>
                   <span class="sw">
@@ -648,7 +700,7 @@
             </span>
             <div class="cursors" role="radiogroup" aria-label={m.settings_cursor()}>
               {#each cursorOptions as c (c.id)}
-                <button role="radio" aria-checked={ui.cursor === c.id} class="ccard" class:on={ui.cursor === c.id} title={c.label} style:cursor={c.preview} onclick={() => ui.setCursor(c.id)}>
+                <button role="radio" aria-checked={ui.cursor === c.id} class={["ccard", { on: ui.cursor === c.id }]} title={c.label} style:cursor={c.preview} onclick={() => ui.setCursor(c.id)}>
                   {#if c.image}
                     <img src={c.image} alt="" />
                   {:else}
@@ -665,7 +717,7 @@
               <span class="hint">{m.settings_contrast_hint()}</span>
             </span>
             <div class="ctrast">
-              <button class="btn sm" class:on={ui.contrastAuto} aria-pressed={ui.contrastAuto} onclick={() => ui.setContrastAuto(!ui.contrastAuto)}>{m.common_auto()}</button>
+              <button class={["btn sm", { on: ui.contrastAuto }]} aria-pressed={ui.contrastAuto} onclick={() => ui.setContrastAuto(!ui.contrastAuto)}>{m.common_auto()}</button>
               <input
                 class="range"
                 type="range"
@@ -734,7 +786,7 @@
             </span>
             <div class="chips" role="group" aria-label={layout.on ? m.settings_pages() : m.settings_tabs()}>
               {#each barItems as item (item.id)}
-                <button class="chip" class:on={item.shown} aria-pressed={item.shown} disabled={item.locked} onclick={() => toggleBarItem(item)}>{item.label}</button>
+                <button class={["chip", { on: item.shown }]} aria-pressed={item.shown} disabled={item.locked} onclick={() => toggleBarItem(item)}>{item.label}</button>
               {/each}
             </div>
           </div>
@@ -1091,6 +1143,31 @@
             <input class="switch" type="checkbox" role="switch" checked={chat.askFirst} onchange={(e) => chat.setAskFirst((e.target as HTMLInputElement).checked)} />
           </label>
         </div>
+        <h2 class="label ghead">{m.assistant_folders()}</h2>
+        <div class="rows">
+          <div class="opt">
+            <span>
+              {m.assistant_folders_add()}
+              <span class="hint">{m.assistant_folders_hint()}</span>
+            </span>
+            <button class="btn sm" onclick={pickAssistantFolder}>{m.assistant_folders_add()}</button>
+          </div>
+          {#if assistantFolders.length}
+            {#each assistantFolders as dir (dir)}
+              <div class="opt">
+                <span class="mono path-cell">{dir}</span>
+                <button class="btn sm ghost" onclick={() => dropAssistantFolder(dir)}>{m.provider_remove()}</button>
+              </div>
+            {/each}
+          {:else}
+            <div class="opt">
+              <span class="hint">{m.assistant_folders_empty()}</span>
+            </div>
+          {/if}
+          {#if assistantFolderError}
+            <div class="opt err mono">{assistantFolderError}</div>
+          {/if}
+        </div>
         <p class="note">{m.provider_intro_agents()}</p>
       {:else if active === "mcp"}
         {@render head(m.settings_mcp(), m.settings_mcp_desc(), mcpState, mcpTone)}
@@ -1158,7 +1235,7 @@
         {#if installed.length}
           <div class="rows">
             {#each installed as p (p.id)}
-              {@const data = plugins.on(p.id) ? plugins.data(p.id) : null}
+              {const data = $derived(plugins.on(p.id) ? plugins.data(p.id) : null)}
               <label class="opt">
                 <span>
                   {p.name()}
@@ -1185,7 +1262,7 @@
         {/if}
       {:else if active === "experimental"}
         {@render head(m.settings_experimental(), m.settings_experimental_desc(), decideState, decideTone)}
-        <div class="rows master" class:live={decider.enabled}>
+        <div class={["rows master", { live: decider.enabled }]}>
           <label class="opt">
             <span>
               {m.experimental_enable()}
@@ -1204,7 +1281,7 @@
               </span>
               <div class="seg" role="radiogroup" aria-label={m.experimental_backend()}>
                 {#each decider.status.backends as b (b.id)}
-                  <button role="radio" aria-checked={b.id === dm.id} class:on={b.id === dm.id} disabled={decider.busy} onclick={() => decider.select(b.id)}>{b.label}</button>
+                  <button role="radio" aria-checked={b.id === dm.id} class={{ on: b.id === dm.id }} disabled={decider.busy} onclick={() => decider.select(b.id)}>{b.label}</button>
                 {/each}
               </div>
             </div>
@@ -2076,5 +2153,9 @@
     white-space: nowrap;
     font-size: var(--fs-xs);
     color: var(--fg-1);
+  }
+  .path-cell {
+    font-size: var(--fs-xs);
+    word-break: break-all;
   }
 </style>

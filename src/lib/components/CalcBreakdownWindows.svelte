@@ -1,6 +1,7 @@
 <script lang="ts">
   import { scrollHint } from "$lib/scroll-hint";
   import { onDestroy, tick, untrack } from "svelte";
+  import type { Attachment } from "svelte/attachments";
   import { engine, type BreakdownSection } from "$lib/engine.svelte";
   import {
     calcBreakdownKey,
@@ -71,20 +72,22 @@
     onpinnedchange?.(new Set(pinned.map((popup) => popup.key)));
   }
 
-  function registerPinned(node: HTMLElement, key: string) {
-    pinnedElements.set(key, node);
-    const observer = new ResizeObserver(() => {
-      const height = node.getBoundingClientRect().height;
-      updatePinned(key, (popup) => popup.heightCustom || popup.height === height
-        ? popup
-        : { ...popup, height, defaultHeight: height });
-    });
-    observer.observe(node);
-    return {
-      destroy() {
+  // Takes a getter because every drag step replaces the popup, which would re-run the attachment.
+  function registerPinned(getKey: () => string): Attachment<HTMLElement> {
+    return (node) => {
+      const key = untrack(getKey);
+      pinnedElements.set(key, node);
+      const observer = new ResizeObserver(() => {
+        const height = node.getBoundingClientRect().height;
+        updatePinned(key, (popup) => popup.heightCustom || popup.height === height
+          ? popup
+          : { ...popup, height, defaultHeight: height });
+      });
+      observer.observe(node);
+      return () => {
         observer.disconnect();
         pinnedElements.delete(key);
-      },
+      };
     };
   }
 
@@ -339,8 +342,7 @@
   {#if hover}
     <aside
       bind:this={hoverElement}
-      class="bdpop hover"
-      class:ready={hover.ready}
+      class={["bdpop hover", { ready: hover.ready }]}
       style:left={`${hover.x}px`}
       style:top={`${hover.y}px`}
       style:width={`${hover.width}px`}
@@ -358,9 +360,8 @@
 
   {#each pinned as popup (popup.key)}
     <div
-      use:registerPinned={popup.key}
-      class="bdpop pinned"
-      class:ready={popup.ready}
+      {@attach registerPinned(() => popup.key)}
+      class={["bdpop pinned", { ready: popup.ready }]}
       style:left={`${popup.x}px`}
       style:top={`${popup.y}px`}
       style:width={`${popup.width}px`}

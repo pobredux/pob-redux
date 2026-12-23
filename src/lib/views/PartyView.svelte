@@ -186,9 +186,9 @@
                 {/if}
               </span>
               {#each group.buffs as buff, i (i)}
-                {@const name = buff.group === "extraAura" ? buff.name : gameLocale.gem(buff.name)}
-                {@const effect = buff.effect ? `${Number(buff.effect.toFixed(1))}%` : ""}
-                {@const key = `${group.kind}:${i}:${buff.name}`}
+                {const name = $derived(buff.group === "extraAura" ? buff.name : gameLocale.gem(buff.name))}
+                {const effect = $derived(buff.effect ? `${Number(buff.effect.toFixed(1))}%` : "")}
+                {const key = $derived(`${group.kind}:${i}:${buff.name}`)}
                 <div class="gname">
                   <span>{name}</span>
                   {#if buff.group === "extraAura"}<span class="tag">{m.party_extra_effects()}</span>{/if}
@@ -203,7 +203,7 @@
                       title={m.party_effect_sources({ name })}
                       onclick={() => (openSources[key] = !openSources[key])}
                     >
-                      {effect}<span class="caret" class:open={openSources[key]}><Icon name="caret-down" size={10} /></span>
+                      {effect}<span class={["caret", { open: openSources[key] }]}><Icon name="caret-down" size={10} /></span>
                     </button>
                   {:else}
                     {effect}
@@ -235,10 +235,10 @@
         {#if !advanced}<p class="dim small note">{m.party_values_note()}</p>{/if}
         <div class="cols">
           {#each boxes as b (b.kind)}
-            {@const box = party[b.kind]}
-            {@const d = party.details}
-            {@const buffs = buffsOf(b.kind)}
-            <div class="box" class:empty={advanced ? !box.text : isEmpty(b.kind)}>
+            {const box = $derived(party[b.kind])}
+            {const d = $derived(party.details)}
+            {const buffs = $derived(buffsOf(b.kind))}
+            <div class={["box", { empty: advanced ? !box.text : isEmpty(b.kind) }]}>
               <div class="bhead">
                 <span class="blabel">{b.label}</span>
                 {#if b.hint}<span class="dim small">{b.hint}</span>{/if}
@@ -260,7 +260,7 @@
                   {/if}
                   {#if buffs}
                     {#each buffs as buff (buff.group + buff.name)}
-                      {@const lines = buffLines(buff)}
+                      {const lines = $derived(buffLines(buff))}
                       <div class="buff">
                         <div class="bname">
                           <span>{buff.name}</span>

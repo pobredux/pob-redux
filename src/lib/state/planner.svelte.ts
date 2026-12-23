@@ -10,6 +10,8 @@ export interface PlannerLink {
   /** Rows the user changed; absent, each export follows the suggestion. */
   rows?: PlannerRow[] | null;
   notes?: boolean;
+  /** Absent means on; it only matters for a tree with a levelling path. */
+  levels?: boolean;
   /** Absent means on, as links from older versions always updated. */
   auto?: boolean;
   written?: string[];
@@ -75,7 +77,7 @@ class PlannerStore {
       author = localStorage.getItem(AUTHOR_KEY) ?? "";
     } catch {}
     const r = await build.run(
-      () => engine.exportGameBuild({ mode: link.mode, rows: link.rows ?? undefined, notes: !!link.notes, author: author || undefined }),
+      () => engine.exportGameBuild({ mode: link.mode, rows: link.rows ?? undefined, notes: !!link.notes, levels: link.levels !== false, author: author || undefined }),
       { sync: link.mode !== "current", user: false },
     );
     if (!r) throw new Error(build.error ?? "export failed");

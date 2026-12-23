@@ -98,7 +98,11 @@
   "atlas_reset": "Réinitialiser",
   "atlas_reset_title": "Rembourser tous les passifs",
   "atlas_optimise": "Optimiser",
-  "atlas_optimise_title": "Atteindre les mêmes notables, clés de voûte et nœuds de fin avec moins de points",
+  "atlas_optimise_title": "Atteindre les mêmes notables, clés de voûte, nœuds de fin et passifs verrouillés avec moins de points",
+  "atlas_tip_lock": "{keys}clic pour verrouiller, afin qu’Optimiser le conserve",
+  "atlas_tip_unlock": "Verrouillé pour Optimiser. {keys}clic pour déverrouiller",
+  "atlas_lock_matches": "Verrouiller les passifs trouvés",
+  "atlas_lock_matches_title": "Verrouiller les passifs trouvés dans ce plan, afin qu’Optimiser les conserve. Cliquez à nouveau pour déverrouiller",
   "atlas_optimised": "Points économisés : {count}",
   "atlas_optimal": "Aucun chemin plus court trouvé",
   "atlas_link": "Code de partage"

@@ -22,7 +22,7 @@
         {m.update_downloading()} <span class="num">{appUpdate.version}</span>
         {#if appUpdate.progress !== null}<span class="num">{appUpdate.progress}%</span>{/if}
       </span>
-      <div class="bar"><div class="fill" style:width="{appUpdate.progress ?? 15}%" class:idle={appUpdate.progress === null}></div></div>
+      <div class="bar"><div class={["fill", { idle: appUpdate.progress === null }]} style:width="{appUpdate.progress ?? 15}%"></div></div>
     {:else if appUpdate.phase === "ready"}
       <span class="txt">{m.update_ready()}</span>
       <button class="btn sm" onclick={() => appUpdate.restart()}>{m.update_restart()}</button>

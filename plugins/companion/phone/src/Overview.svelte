@@ -88,7 +88,7 @@
   </section>
   {#if phone.error && !open}<p class="bad" role="alert">{phone.error}</p>{/if}
 
-  <section class="hero" class:stale={phone.stale} aria-label="Damage" aria-busy={phone.stale}>
+  <section class={["hero", { stale: phone.stale }]} aria-label="Damage" aria-busy={phone.stale}>
     <p class="big num">{num(headline.value)}</p>
     <p class="cap">{headline.label}</p>
     {#if playerHit}
@@ -113,7 +113,7 @@
     {#each resists as r (r.label)}
       <div class="cell">
         <span class="label" style:color={r.color}>{r.label}</span>
-        <span class="value num" class:short={r.short}>{num(r.value)}%</span>
+        <span class={["value num", { short: r.short }]}>{num(r.value)}%</span>
         {#if r.over > 0}<span class="over num">+{num(r.over)}% over</span>{/if}
       </div>
     {/each}
@@ -162,7 +162,7 @@
     {#each hits as h (h.label)}
       <div class="kv">
         <span style:color={h.color}>{h.label}</span>
-        <span class="num" class:low={h === weakest}>{num(h.value)}</span>
+        <span class={["num", { low: h === weakest }]}>{num(h.value)}</span>
       </div>
     {/each}
     <h3>Mitigation and recovery</h3>

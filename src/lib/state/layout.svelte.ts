@@ -15,6 +15,7 @@ import {
   presetPage,
   removeModule,
   setSizes,
+  showsItem,
   stackPath,
   touches,
   viewOf,
@@ -245,10 +246,10 @@ class LayoutStore {
     this.fallback = target;
   }
 
-  /** A page fits `view` when it shows it whole, or shows a section of it and no jump needs the whole view. */
+  /** A page fits `view` when it shows it whole, or shows a section of it that any jump can use. */
   fits(view: PageView, jump: Jump | null = ui.jump) {
     const whole = jump?.view === view;
-    return (page: Page) => holds(page, view) || (!whole && touches(page, view));
+    return (page: Page) => holds(page, view) || (whole ? view === "items" && showsItem(page) : touches(page, view));
   }
 
   /** A torn-off page window holding `view`, when no docked page holds it. */
@@ -266,7 +267,11 @@ class LayoutStore {
     const shown = visible(page.root);
     const own = modules(page.root).filter((m) => viewOf(m) === view);
     const id = own.includes(moduleOf(view)) ? moduleOf(view) : shown.some((m) => viewOf(m) === view) ? null : own[0];
-    if (!id) return;
+    if (id) this.showModule(page, id);
+  }
+
+  /** Brings the tab of `id` to the front of its stack. */
+  showModule(page: Page, id: ModuleId) {
     const path = stackPath(page.root, id);
     const node = path && nodeAt(page.root, path);
     if (path && node && isStack(node) && node.stack[node.active] !== id) this.setRoot(page.id, activate(page.root, path, node.stack.indexOf(id)));

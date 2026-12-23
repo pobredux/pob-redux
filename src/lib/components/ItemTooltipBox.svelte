@@ -21,7 +21,7 @@
   <div class="plain">
     {#each tt.lines as l}
       {#if l.sep}<div class="sep"></div>
-      {:else}<div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={tooltipLine(l.text)} /></div>{/if}
+      {:else}<div class={["line", { center: l.center }]} style={lineStyle(l)}><PobText text={tooltipLine(l.text)} /></div>{/if}
     {/each}
   </div>
 {/if}

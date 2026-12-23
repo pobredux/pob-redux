@@ -116,9 +116,9 @@
   >
     {#snippet chips()}
       {#each [...picks.want.map((id) => ["want", id] as const), ...picks.avoid.map((id) => ["avoid", id] as const)] as [kind, id] (kind + id)}
-        {@const x = byId.get(id)}
+        {const x = $derived(byId.get(id))}
         {#if x}
-          <span class="chip" class:excl={kind === "avoid"} title={modBody(x, picks.mins[id], picks.round)}>
+          <span class={["chip", { excl: kind === "avoid" }]} title={modBody(x, picks.mins[id], picks.round)}>
             <span class="chip-sign">{kind === "avoid" ? "!" : "+"}</span>
             <span class="chip-lbl">{chipText(x)}</span>
             <button class="chip-x" aria-label={m.common_remove()} onclick={() => toggle(id, kind)}>✕</button>
@@ -139,7 +139,7 @@
       <div class="cfg-row tags" role="group" aria-label={m.regex_affix_type()}>
         <span class="flbl">{m.regex_affix_type()}</span>
         {#each data.bases as b (b.id)}
-          <button type="button" class="tag" class:on={picks.bases.includes(b.id)} aria-pressed={picks.bases.includes(b.id)} onclick={() => (picks.bases = flip(picks.bases, b.id))}>{baseName.get(b.id)}</button>
+          <button type="button" class={["tag", { on: picks.bases.includes(b.id) }]} aria-pressed={picks.bases.includes(b.id)} onclick={() => (picks.bases = flip(picks.bases, b.id))}>{baseName.get(b.id)}</button>
         {/each}
       </div>
 
@@ -149,7 +149,7 @@
             <div class="fld-inline" role="group" aria-label={m.regex_filter_rarity()}>
               <span class="flbl">{m.regex_filter_rarity()}</span>
               {#each RARITIES as r (r)}
-                <button type="button" class="tag" class:on={picks.rarity.includes(r)} aria-pressed={picks.rarity.includes(r)} onclick={() => (picks.rarity = flip(picks.rarity, r))}>{rarityLabel[r]()}</button>
+                <button type="button" class={["tag", { on: picks.rarity.includes(r) }]} aria-pressed={picks.rarity.includes(r)} onclick={() => (picks.rarity = flip(picks.rarity, r))}>{rarityLabel[r]()}</button>
               {/each}
             </div>
           {/if}
@@ -170,8 +170,8 @@
         <div class="fld-inline">
           <span class="flbl">{m.regex_maps_wanted()}</span>
           <div class="seg sm" role="group" aria-label={m.regex_maps_wanted()}>
-            <button type="button" class:on={picks.wantAll} onclick={() => (picks.wantAll = true)}>{m.regex_match_all()}</button>
-            <button type="button" class:on={!picks.wantAll} onclick={() => (picks.wantAll = false)}>{m.regex_match_any()}</button>
+            <button type="button" class={{ on: picks.wantAll }} onclick={() => (picks.wantAll = true)}>{m.regex_match_all()}</button>
+            <button type="button" class={{ on: !picks.wantAll }} onclick={() => (picks.wantAll = false)}>{m.regex_match_any()}</button>
           </div>
         </div>
         {#if hasMins}
@@ -195,12 +195,12 @@
             {#each col.sections as s (s.title)}
               <div class="sect">{s.title}</div>
               {#each s.list as x (x.id)}
-                {@const want = picks.want.includes(x.id)}
-                {@const avoid = picks.avoid.includes(x.id)}
-                <div class="mrow" class:inc={want} class:exc={avoid}>
+                {const want = $derived(picks.want.includes(x.id))}
+                {const avoid = $derived(picks.avoid.includes(x.id))}
+                <div class={["mrow", { inc: want, exc: avoid }]}>
                   <div class="mbtns">
-                    <button type="button" class="actbtn add" class:on={want} aria-pressed={want} title={m.regex_include_title()} onclick={() => toggle(x.id, "want")}>+</button>
-                    <button type="button" class="actbtn sub" class:on={avoid} aria-pressed={avoid} title={m.regex_exclude_title()} onclick={() => toggle(x.id, "avoid")}>−</button>
+                    <button type="button" class={["actbtn add", { on: want }]} aria-pressed={want} title={m.regex_include_title()} onclick={() => toggle(x.id, "want")}>+</button>
+                    <button type="button" class={["actbtn sub", { on: avoid }]} aria-pressed={avoid} title={m.regex_exclude_title()} onclick={() => toggle(x.id, "avoid")}>−</button>
                   </div>
                   <button type="button" class="mtxt" onclick={() => toggle(x.id, "want")}>
                     {#each x.text as line, li (li)}

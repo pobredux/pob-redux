@@ -1,0 +1,332 @@
+From 11c28ec59f148648e7ca4be9c27ffee20615382a Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 23:27:10 -0800
+Subject: [PATCH 45/47] Transform Way of the Stonefist gloves (upstream PR
+ #2864)
+
+---
+ src/Classes/Item.lua      | 180 ++++++++++++++++++++++++++++++++++++++
+ src/Classes/ItemsTab.lua  |  45 +++++++---
+ src/Modules/CalcSetup.lua |  10 ++-
+ src/Modules/ModParser.lua |   4 +
+ 4 files changed, 222 insertions(+), 17 deletions(-)
+
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 09e9f2d65..a597966d7 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -2345,6 +2345,186 @@ function ItemClass:BuildAndParseRaw()
+ 	self:ParseRaw(raw)
+ end
+ 
++local function stonefistParseLine(text, meta)
++	local modList, extra = modLib.parseMod(text)
++	local modLine = { line = text, modList = modList or { }, extra = extra }
++	if meta then
++		for k, v in pairs(meta) do
++			modLine[k] = v
++		end
++	end
++	return modLine
++end
++
++local function stonefistTarget(affixes, modId)
++	return affixes["HandWraps" .. modId] or affixes["HandWraps" .. modId:gsub("_+$", "")]
++end
++
++local function stonefistAppendConverted(clone, target, meta, out)
++	for _, stat in ipairs(target) do
++		if stat:find("%(%-?%d+%.?%d*%-%-?%d+%.?%d*%)") then
++			clone.stonefistEstimated = true
++		end
++		t_insert(out, stonefistParseLine(itemLib.applyRange(stat, 0.5), meta))
++	end
++end
++
++local function stonefistLineMatchesStat(itemLine, itemNorm, modStat)
++	if itemNorm ~= normaliseModLine(modStat) then
++		return false
++	end
++	local minRoll = modStat:gsub("%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)", "%1"):gmatch("%-?%d+%.?%d*")
++	local maxRoll = modStat:gsub("%((%-?%d+%.?%d*)%-(%-?%d+%.?%d*)%)", "%2"):gmatch("%-?%d+%.?%d*")
++	for val in itemLine:gmatch("%-?%d+%.?%d*") do
++		local v, lo, hi = tonumber(val), tonumber(minRoll()), tonumber(maxRoll())
++		if not lo or not hi or v < m_min(lo, hi) or v > m_max(lo, hi) then
++			return false
++		end
++	end
++	return minRoll() == nil
++end
++
++local function stonefistMatchMod(mod, lines)
++	local matched, used = { }, { }
++	for i, stat in ipairs(mod) do
++		local foundIdx
++		for idx, info in pairs(lines) do
++			if not used[idx] and stonefistLineMatchesStat(info.line, info.norm, stat) then
++				foundIdx = idx
++				break
++			end
++		end
++		if not foundIdx then
++			return nil
++		end
++		used[foundIdx] = true
++		matched[i] = foundIdx
++	end
++	return matched
++end
++
++local function stonefistConvertCraftedMods(clone, affixes)
++	local disabledLines = { }
++	for _, modLine in ipairs(clone.explicitModLines) do
++		if modLine.disabled then
++			disabledLines[modLine.line] = true
++		end
++	end
++	local out = { }
++	for _, list in ipairs({ clone.prefixes, clone.suffixes }) do
++		for _, affix in ipairs(list) do
++			local srcMod = affix.modId and affixes[affix.modId]
++			if srcMod then
++				local range = affix.range or 0.5
++				local isDisabled = true
++				for _, stat in ipairs(srcMod) do
++					if not disabledLines[itemLib.applyRange(stat, range)] then
++						isDisabled = false
++						break
++					end
++				end
++				local target = not isDisabled and stonefistTarget(affixes, affix.modId)
++				if target then
++					stonefistAppendConverted(clone, target, { fractured = affix.fractured }, out)
++				else
++					clone.stonefistPartial = clone.stonefistPartial or not isDisabled
++					local meta = { disabled = isDisabled or nil, fractured = affix.fractured }
++					for _, stat in ipairs(srcMod) do
++						t_insert(out, stonefistParseLine(itemLib.applyRange(stat, range), meta))
++					end
++				end
++			end
++		end
++	end
++	for _, modLine in ipairs(clone.explicitModLines) do
++		if modLine.custom then
++			t_insert(out, modLine)
++		end
++	end
++	return out
++end
++
++local function stonefistConvertPlainMods(clone, affixes)
++	local lines = { }
++	for idx, modLine in ipairs(clone.explicitModLines) do
++		if modLine.desecrated then
++			clone.stonefistPartial = true
++		elseif not modLine.disabled and not modLine.custom then
++			local stat = modLine.line:gsub("%s+", " "):gsub("^%s+", ""):gsub("%s+$", "")
++			if stat ~= "" then
++				lines[idx] = { line = stat, norm = normaliseModLine(stat) }
++			end
++		end
++	end
++	local owner = { }
++	for modId, mod in pairs(affixes) do
++		local target = not modId:match("^HandWraps") and #mod > 0 and stonefistTarget(affixes, modId)
++		local matched = target and stonefistMatchMod(mod, lines)
++		if matched then
++			local group = { target = target, first = m_min(unpack(matched)), ambiguous = false }
++			for _, idx in ipairs(matched) do
++				local prev = owner[idx]
++				if not prev then
++					owner[idx] = group
++				elseif prev.target ~= target then
++					prev.ambiguous = true
++					group.ambiguous = true
++				end
++			end
++		end
++	end
++	local out = { }
++	for idx, modLine in ipairs(clone.explicitModLines) do
++		local group = owner[idx]
++		if group and not group.ambiguous then
++			if idx == group.first then
++				local meta = { fractured = modLine.fractured, variantList = modLine.variantList, versionList = modLine.versionList }
++				stonefistAppendConverted(clone, group.target, meta, out)
++			end
++		else
++			if group then
++				clone.stonefistPartial = true
++			end
++			t_insert(out, modLine)
++		end
++	end
++	return out
++end
++
++function ItemClass:CreateStonefistVariant()
++	if not self.base or self.base.type ~= "Gloves" or self.baseName:find("Fists of Stone", 1, true) then
++		return nil
++	end
++	local runeforged = self.runicItem or (self.base.armour and (self.base.armour.Ward or 0) > 0)
++	local fistsBase = data.getItemBase(runeforged and "Runeforged Fists of Stone" or "Fists of Stone")
++	if not fistsBase then
++		return nil
++	end
++	local sourceRaw = self:BuildRaw()
++	local cacheKey = sourceRaw .. "\0" .. tostring(self.id or "")
++	if self.stonefistCacheKey == cacheKey then
++		return self.stonefistVariant
++	end
++	local clone = new("Item"):Item(sourceRaw)
++	if clone.rarity == "UNIQUE" or clone.rarity == "RELIC" then
++		clone.stonefistPartial = #clone.explicitModLines > 0
++	elseif clone.crafted and clone.affixes then
++		clone.explicitModLines = stonefistConvertCraftedMods(clone, clone.affixes)
++	elseif clone.affixes then
++		clone.explicitModLines = stonefistConvertPlainMods(clone, clone.affixes)
++	end
++	clone:SetBase(fistsBase)
++	clone.baseName = fistsBase.name
++	for i, line in ipairs(fistsBase.implicitLines) do
++		t_insert(clone.implicitModLines, i, stonefistParseLine(line:gsub("{[^}]*}", ""), { implicit = true, unscalable = true }))
++	end
++	clone.id = self.id
++	clone:BuildModList()
++	self.stonefistCacheKey = cacheKey
++	self.stonefistVariant = clone
++	return clone
++end
++
+ -- Rebuild rune modifiers using the item's runes
+ function ItemClass:UpdateRunes()
+ 	if self.requirements and self.requirements.naturalLevel then
+diff --git a/src/Classes/ItemsTab.lua b/src/Classes/ItemsTab.lua
+index f44b1e4b6..8d4e67a11 100644
+--- a/src/Classes/ItemsTab.lua
++++ b/src/Classes/ItemsTab.lua
+@@ -3926,12 +3926,18 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 		tooltip:AddLine(fontSizeTitle, colorCodes.NEGATIVE.."Item base is not supported by the current version.", "FONTIN SC")
+ 		return
+ 	end
++	local stonefistVariant
++	if not dbMode and tooltip ~= self.displayItemTooltip and item.base and item.base.type == "Gloves"
++		and self.build.calcsTab.mainEnv.modDB:Flag(nil, "WayOfTheStonefist") then
++		stonefistVariant = item:CreateStonefistVariant()
++	end
++	local displayVariant = stonefistVariant or item
+ 	-- Item name
+-	if item.title then
+-		tooltip:AddLine(fontSizeTitle, rarityCode..item.title, "FONTIN SC")
+-		tooltip:AddLine(fontSizeTitle, rarityCode..item.baseName:gsub(" %(.+%)",""), "FONTIN SC")
++	if displayVariant.title then
++		tooltip:AddLine(fontSizeTitle, rarityCode..displayVariant.title, "FONTIN SC")
++		tooltip:AddLine(fontSizeTitle, rarityCode..displayVariant.baseName:gsub(" %(.+%)",""), "FONTIN SC")
+ 	else
+-		tooltip:AddLine(fontSizeTitle, rarityCode..item.namePrefix..item.baseName:gsub(" %(.+%)","")..item.nameSuffix, "FONTIN SC")
++		tooltip:AddLine(fontSizeTitle, rarityCode..displayVariant.namePrefix..displayVariant.baseName:gsub(" %(.+%)","")..displayVariant.nameSuffix, "FONTIN SC")
+ 	end
+ 	tooltip.runicItem = item.runicItem
+ 	tooltip:AddSeparator(10)
+@@ -4090,13 +4096,13 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 			tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FWeapon Range: %s%.1f ^x7F7F7Fmetres", main:StatColor(weaponData.range, base.weapon.Range), weaponData.range / 10), "FONTIN SC")
+ 		end
+ 	elseif base.armour then
+-		-- Armour-specific info
+-		local armourData = item.armourData
++		-- Armour-specific info (sourced from the Stonefist variant when active)
++		local armourData = displayVariant.armourData
+ 		local level = self.build.characterLevel
+-		local armour = item:GetArmourDataValue("Armour", level)
+-		local evasion = item:GetArmourDataValue("Evasion", level)
+-		local energyShield = item:GetArmourDataValue("EnergyShield", level)
+-		local ward = item:GetArmourDataValue("Ward", level)
++		local armour = displayVariant:GetArmourDataValue("Armour", level)
++		local evasion = displayVariant:GetArmourDataValue("Evasion", level)
++		local energyShield = displayVariant:GetArmourDataValue("EnergyShield", level)
++		local ward = displayVariant:GetArmourDataValue("Ward", level)
+ 		if base.armour.BlockChance and armourData.BlockChance > 0 then
+ 			tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FChance to Block: %s%d%%", main:StatColor(armourData.BlockChance, base.armour.BlockChance), armourData.BlockChance), "FONTIN SC")
+ 		end
+@@ -4232,11 +4238,22 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 	end
+ 
+ 	-- Requirements
+-	self.build:AddRequirementsToTooltip(tooltip, item.requirements.level,
+-		item.requirements.strMod, item.requirements.dexMod, item.requirements.intMod,
+-		item.requirements.str or 0, item.requirements.dex or 0, item.requirements.int or 0)
++	if stonefistVariant then
++		self.build:AddRequirementsToTooltip(tooltip, item.requirements.level)
++	else
++		self.build:AddRequirementsToTooltip(tooltip, item.requirements.level,
++			item.requirements.strMod, item.requirements.dexMod, item.requirements.intMod,
++			item.requirements.str or 0, item.requirements.dex or 0, item.requirements.int or 0)
++	end
+ 
+ 	-- Modifiers
++	if stonefistVariant and (stonefistVariant.stonefistEstimated or stonefistVariant.stonefistPartial) then
++		tooltip:AddSeparator(10)
++		local note = stonefistVariant.stonefistPartial
++			and "Stonefist preview: some modifiers could not be resolved; import transformed gloves for exact values."
++			or "Stonefist preview: converted rolls use tier midpoints; import transformed gloves for exact values."
++		tooltip:AddLine(fontSizeSmall, colorCodes.WARNING..note)
++	end
+ 	-- Support for Lich Socket Jewel only for tooltip display
+ 	-- the real calculation is done in the CalcSetup
+ 	local scale = 1
+@@ -4257,7 +4274,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+ 		end
+ 	end
+ 
+-	for _, modList in ipairs{item.enchantModLines, item.runeModLines, item.implicitModLines, item.explicitModLines} do
++	for _, modList in ipairs{item.enchantModLines, item.runeModLines, displayVariant.implicitModLines, displayVariant.explicitModLines} do
+ 		if modList[1] then
+ 			for _, modLine in ipairs(modList) do
+ 				local variantCount = item:GetModLineVariantCount(modLine)
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 4712d2f63..b7d4b06bd 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1577,6 +1577,10 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 			end
+ 
+ 			if item then
++				local stonefistGloves = item.base and item.base.type == "Gloves" and nodesModsList:Flag(nil, "WayOfTheStonefist")
++				if stonefistGloves then
++					item = item:CreateStonefistVariant() or item
++				end
+ 				env.player.itemList[slotName] = item
+ 				-- Merge mods for this item
+ 				local srcList = item:GetActiveModListForSlotNum(slot.slotNum, canUseBonded)
+@@ -1605,9 +1609,9 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 						source = "Item",
+ 						sourceItem = item,
+ 						sourceSlot = slotName,
+-						Str = item.requirements.strMod,
+-						Dex = item.requirements.dexMod,
+-						Int = item.requirements.intMod,
++						Str = not stonefistGloves and item.requirements.strMod or nil,
++						Dex = not stonefistGloves and item.requirements.dexMod or nil,
++						Int = not stonefistGloves and item.requirements.intMod or nil,
+ 					})
+ 				end
+ 				-- Rune / Soul Core / Idol Sockets
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index f5ddf4019..cf7e99bdb 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -3620,6 +3620,10 @@ local specialModList = {
+ 	["(%d+)%% chance on shocking enemies to created shocked ground"] = { mod("ShockBase", "BASE", data.nonDamagingAilment["Shock"].default, { type = "ActorCondition", actor = "enemy", var = "OnShockedGround" }) },
+ 	["on freezing enemies create chilled ground"] = { mod("ChillBase", "BASE", data.nonDamagingAilment["Chill"].default, { type = "ActorCondition", actor = "enemy", var = "OnChilledGround" }) },
+ 	["physical damage reduction from armour is based on your combined armour and evasion rating"] = { mod("EvasionAppliesToPhysicalDamageTaken", "BASE", 100) },
++	-- Monk - Martial Artist
++	["gloves you equip have their base type transformed to fists of stone while equipped, and their explicit modifiers are transformed into more powerful related modifiers ignore attribute requirements to equip gloves"] = {
++		flag("WayOfTheStonefist"),
++	},
+ 	-- Chronomancer
+ 	["skills have (%d+)%% chance to not consume a cooldown when used"] = function(num) return {
+ 		mod("CooldownChanceNotConsume", "BASE", num / 100, { type = "SkillType", skillType = SkillType.Cooldown })
+-- 
+2.56.1.windows.1
+

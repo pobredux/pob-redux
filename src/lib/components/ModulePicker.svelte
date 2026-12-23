@@ -108,11 +108,11 @@
     <Icon name="magnifying-glass" size={12} />
     <input class="input" type="search" placeholder={m.layout_find()} aria-label={m.layout_find()} bind:value={query} bind:this={input} />
   </div>
-  <div class="body" class:flat={!!query.trim()}>
+  <div class={["body", { flat: !!query.trim() }]}>
     {#if !query.trim()}
       <div class="groups">
         {#each groups as g (g.key)}
-          <button type="button" class:on={g.key === group.key} onmouseenter={() => (current = g.key)} onfocus={() => (current = g.key)} onclick={() => (current = g.key)}>
+          <button type="button" class={{ on: g.key === group.key }} onmouseenter={() => (current = g.key)} onfocus={() => (current = g.key)} onclick={() => (current = g.key)}>
             <Icon name={g.icon} size={13} />
             <span>{g.label}</span>
             {#if g.sections.length}<Icon name="caret-right" size={10} />{/if}
@@ -122,7 +122,7 @@
     {/if}
     <div class="rows">
       {#each rows as r (r.id)}
-        {@const on = placed.has(r.id)}
+        {const on = $derived(placed.has(r.id))}
         <button type="button" aria-disabled={on} title={on ? m.layout_on_page() : undefined} onclick={() => pick(r.id)}>
           <span class="t">{r.title}</span>
           {#if r.group}<span class="g">{r.group}</span>{/if}

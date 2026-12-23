@@ -85,14 +85,12 @@
 </script>
 
 {#snippet cell(slot: SlotInfo, rect?: PanelRect)}
-  {@const item = byId.get(slot.itemId)}
-  {@const sockets = item?.sockets ?? []}
-  {@const gems = game === "poe1" ? socketedGems(slot.slot, sockets, groups) : []}
-  {@const drag = ondragitem ? itemDrag.current : null}
-  {@const fits = !!drag && canDrop(drag, slot.slot)}
-  <div class="cell" class:occupied={!!item} class:off={!!item && slot.active === false} class:selected={!!item && selectedItem === item.id} class:targeted={!item && targetSlot === slot.slot} class:keyboard={keyboardSlot === slot.slot} class:placed={!!rect}
-    class:drop-ok={fits} class:drop-over={fits && drag?.over === slot.slot} class:drop-no={!!drag && !fits && drag.from !== slot.slot}
-    class:drag-src={!!drag && !drag.copy && drag.from === slot.slot}
+  {const item = $derived(byId.get(slot.itemId))}
+  {const sockets = $derived(item?.sockets ?? [])}
+  {const gems = $derived(game === "poe1" ? socketedGems(slot.slot, sockets, groups) : [])}
+  {const drag = $derived(ondragitem ? itemDrag.current : null)}
+  {const fits = $derived(!!drag && canDrop(drag, slot.slot))}
+  <div class={["cell", { occupied: !!item, off: !!item && slot.active === false, selected: !!item && selectedItem === item.id, targeted: !item && targetSlot === slot.slot, keyboard: keyboardSlot === slot.slot, placed: !!rect, "drop-ok": fits, "drop-over": fits && drag?.over === slot.slot, "drop-no": !!drag && !fits && drag.from !== slot.slot, "drag-src": !!drag && !drag.copy && drag.from === slot.slot }]}
     data-drop-slot={ondragitem ? slot.slot : undefined}
     onfocusin={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) keyboardSlot = slot.slot; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardSlot = null; }}
@@ -117,7 +115,7 @@
       {#if item}
         <ItemIcon item={{ game, name: item.title ?? item.name, baseName: item.baseName, rarity: item.rarity }} fallback={item.name} />
       {:else if !rect}
-        {@const ghost = slotArtBase(game, slot.slot)}
+        {const ghost = $derived(slotArtBase(game, slot.slot))}
         {#if ghost}
           <span class="ghost"><ItemIcon item={{ game, name: ghost, baseName: ghost, rarity: null }} fallback={slotLabel(slot.label ?? slot.slot)} /></span>
         {:else}
@@ -129,34 +127,34 @@
       {/if}
     </button>
     {#if item && slot.active != null && onactive}
-      {@const tip = (slot.active ? m.items_slot_on : m.items_slot_off)({ slot: slotLabel(slot.label ?? slot.slot) })}
-      <button class="act" class:on={slot.active} aria-pressed={slot.active} aria-label={tip} title={tip}
+      {const tip = $derived((slot.active ? m.items_slot_on : m.items_slot_off)({ slot: slotLabel(slot.label ?? slot.slot) }))}
+      <button class={["act", { on: slot.active }]} aria-pressed={slot.active} aria-label={tip} title={tip}
         onclick={() => onactive(slot.slot, !slot.active)}></button>
     {/if}
     {#if item}
       {#if game === "poe1" && sockets.length}
-        {@const height = Math.ceil(sockets.length / 2) * 24}
+        {const height = $derived(Math.ceil(sockets.length / 2) * 24)}
         <div class="sockets socket-overlay" style:--h={height} aria-label={m.items_assigned_gems()}>
           {#each sockets as socket, index}
-            {@const point = socketPosition(index, sockets.length)}
+            {const point = $derived(socketPosition(index, sockets.length))}
             {#if index && socket.group === sockets[index - 1].group}
-              {@const previous = socketPosition(index - 1, sockets.length)}
-              <span class="link" class:vertical={previous.x === point.x} aria-hidden="true"
+              {const previous = $derived(socketPosition(index - 1, sockets.length))}
+              <span class={["link", { vertical: previous.x === point.x }]} aria-hidden="true"
                 style:left={`${(previous.x + point.x) / 2 / 48 * 100}%`} style:top={`${(previous.y + point.y) / 2 / height * 100}%`}
                 style:background-image={socketLink ? `url("${socketLink}")` : undefined}></span>
             {/if}
           {/each}
           {#each sockets as socket, index}
-            {@const point = socketPosition(index, sockets.length)}
-            {@const art = socketArt[socket.colour] ?? socketWhite}
+            {const point = $derived(socketPosition(index, sockets.length))}
+            {const art = $derived(socketArt[socket.colour] ?? socketWhite)}
             <span class="socket" aria-hidden="true" style:left={`${point.x / 48 * 100}%`} style:top={`${point.y / height * 100}%`}
               style:background-image={art ? `url("${art}")` : undefined}></span>
           {/each}
           {#each gems as entry, index}
             {#if entry}
-              {@const point = socketPosition(index, sockets.length)}
-              {@const name = entry.gem.name ?? entry.gem.nameSpec ?? ""}
-              <button class="gem" class:disabled={!entry.enabled} aria-label={name}
+              {const point = $derived(socketPosition(index, sockets.length))}
+              {const name = $derived(entry.gem.name ?? entry.gem.nameSpec ?? "")}
+              <button class={["gem", { disabled: !entry.enabled }]} aria-label={name}
                 style:left={`${point.x / 48 * 100}%`} style:top={`${point.y / height * 100}%`}
                 onmouseenter={(event) => ongemhover(event, entry.groupIndex, entry.gem.index)} onmouseleave={onleave}
                 onfocus={(event) => ongemhover(event, entry.groupIndex, entry.gem.index)} onblur={onleave}
@@ -168,11 +166,11 @@
         </div>
       {/if}
       {#if game === "poe2" && item.runes?.length}
-        {@const rows = Math.ceil(item.runes.length / 2)}
+        {const rows = $derived(Math.ceil(item.runes.length / 2))}
         <div class="runes socket-overlay" style:grid-template-rows={`repeat(${rows}, minmax(0, 1fr))`}
           style:height={`min(${rows * 32}px, calc(100% - 6px))`} aria-label={m.items_runes()}>
           {#each item.runes as rune, index}
-            {@const point = socketPosition(index, item.runes.length)}
+            {const point = $derived(socketPosition(index, item.runes.length))}
             <span class="rune" style:grid-column={item.runes.length === 1 ? "1 / -1" : `${(point.x + 12) / 24}`}
               style:grid-row={`${(point.y + 12) / 24}`} style:background-image={socketRune ? `url("${socketRune}")` : undefined} title={`${index + 1}: ${rune}`}>
               {#if rune !== "None"}
@@ -186,7 +184,7 @@
   </div>
 {/snippet}
 
-<div class="equipment" class:framed={useFrame} class:scope-dark={useFrame}>
+<div class={["equipment", { framed: useFrame, "scope-dark": useFrame }]}>
   {#if useFrame}
     <div class="stage" role="group" aria-label={m.items_equipment()} style:aspect-ratio={`${panel.width} / ${panel.height}`}>
       <img class="backdrop" src={panelArt.bg} alt="" decoding="sync" draggable="false" />
@@ -195,14 +193,14 @@
       {/if}
       {#if panelArt.charmBlocker}
         {#each blockedCharms as name (name)}
-          {@const rect = panel.slots[name]}
+          {const rect = $derived(panel.slots[name])}
           {#if rect}
             <img class="overlay" src={panelArt.charmBlocker} alt="" decoding="sync" draggable="false" style={rectStyle(rect)} />
           {/if}
         {/each}
       {/if}
       {#each body as slot (slot.slot)}
-        {@const rect = panelRect(game, slot.slot)}
+        {const rect = $derived(panelRect(game, slot.slot))}
         {#if rect}{@render cell(slot, rect)}{/if}
       {/each}
       {#if onweaponset}
@@ -212,8 +210,7 @@
               <img class="swapbg" src={panelArt.swapCombined[weaponSet === 2 ? 2 : 1]} alt="" draggable="false" />
               {#each [1, 2] as const as set (set)}
                 <button
-                  class="swaphit"
-                  class:on={weaponSet === set}
+                  class={["swaphit", { on: weaponSet === set }]}
                   aria-pressed={weaponSet === set}
                   aria-label={`${m.items_weapon_set()} ${"I".repeat(set)}`}
                   disabled={weaponSetDisabled}
@@ -223,8 +220,7 @@
             {:else if panelArt.swapTabs}
               {#each swapSets as set (set)}
                 <button
-                  class="swaptab"
-                  class:on={weaponSet === set}
+                  class={["swaptab", { on: weaponSet === set }]}
                   aria-pressed={weaponSet === set}
                   aria-label={`${m.items_weapon_set()} ${"I".repeat(set)}`}
                   disabled={weaponSetDisabled}
@@ -325,5 +321,5 @@
   .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px auto 0; max-width: 400px; }
   .extras .cell { width: 38px; height: 62px; }
   .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: var(--fs-2xs); color: var(--fg-2); }
-  .equipment.framed .legend { margin-top: 0; padding: 6px 10px; border-top: 1px solid var(--line-0); border-bottom: 1px solid var(--line-0); background: var(--bg-1); }
+  .equipment.framed .legend { margin-top: 0; padding: 6px 14px; border-top: 1px solid var(--line-0); background: var(--bg-1); }
 </style>

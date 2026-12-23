@@ -56,12 +56,12 @@
       {:else}
         <div class="who"><h1>PoB Redux</h1></div>
       {/if}
-      <span class="live" class:on={phone.live} role="status" aria-label={phone.live ? "Connected to PoB Redux" : "Reconnecting to PoB Redux"}></span>
+      <span class={["live", { on: phone.live }]} role="status" aria-label={phone.live ? "Connected to PoB Redux" : "Reconnecting to PoB Redux"}></span>
     </header>
 
     {#if phone.failed}<p class="busy" role="status">PoB Redux did not answer. Trying again.</p>{/if}
 
-    <main class:flush={tab === "tree"}>
+    <main class={{ flush: tab === "tree" }}>
       {#if tab === "overview"}
         <Overview />
       {:else if tab === "tree"}
@@ -77,7 +77,7 @@
 
     <nav aria-label="Sections">
       {#each TABS as t (t.id)}
-        <button type="button" class:on={tab === t.id} aria-current={tab === t.id ? "page" : undefined} onclick={() => (tab = t.id)}>
+        <button type="button" class={{ on: tab === t.id }} aria-current={tab === t.id ? "page" : undefined} onclick={() => (tab = t.id)}>
           <Icon name={t.icon} size={22} />
           <span>{t.label}</span>
         </button>

@@ -158,17 +158,19 @@ export function preview(planner: Planner, ids: ReadonlySet<number>, mode: Previe
 
 export function marks(
   atlas: Atlas,
-  o: { matches: ReadonlySet<number>; hovered: number | null; warn: ReadonlySet<number>; accent: string; bad: string },
+  o: { matches: ReadonlySet<number>; locked: ReadonlySet<number>; hovered: number | null; warn: ReadonlySet<number>; accent: string; bad: string; lock: string },
 ): DrawList | null {
-  if (!o.matches.size && o.hovered === null && !o.warn.size) return null;
+  if (!o.matches.size && !o.locked.size && o.hovered === null && !o.warn.size) return null;
   const list = new DrawList();
   const l = list.layer();
-  const ring = (id: number, c: RGBA, w: number) => {
+  const ring = (id: number, c: RGBA, w: number, size = 0.55) => {
     const n = atlas.byId.get(id);
-    if (n && n.kind !== "start") l.circle(n.x, n.y, { r: frameSize(atlas.data, n) * 0.55, w, wMin: 1.5 }, c);
+    if (n && n.kind !== "start") l.circle(n.x, n.y, { r: frameSize(atlas.data, n) * size, w, wMin: 1.5 }, c);
   };
   const accent = cssColor(o.accent);
   const bad = cssColor(o.bad);
+  const lock = cssColor(o.lock);
+  for (const id of o.locked) ring(id, lock, 8, 0.68);
   for (const id of o.matches) ring(id, accent, 8);
   for (const id of o.warn) ring(id, bad, 6);
   if (o.hovered !== null && !o.warn.has(o.hovered)) ring(o.hovered, withAlpha(accent, 0.6), 4);

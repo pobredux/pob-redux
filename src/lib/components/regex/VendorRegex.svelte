@@ -124,7 +124,7 @@
   >
     {#snippet chips()}
       {#each picks.want as id (id)}
-        {@const x = byId.get(id)}
+        {const x = $derived(byId.get(id))}
         {#if x}
           <span class="chip" title={wantBody(x, picks)}>
             <span class="chip-sign">+</span>
@@ -155,7 +155,7 @@
         <div class="fld-inline" role="group" aria-label={m.regex_filter_rarity()}>
           <span class="flbl">{m.regex_filter_rarity()}</span>
           {#each RARITIES as r (r)}
-            <button type="button" class="tag" class:on={picks.rarity.includes(r)} aria-pressed={picks.rarity.includes(r)} onclick={() => (picks.rarity = flip(picks.rarity, r))}>{rarityLabel[r]()}</button>
+            <button type="button" class={["tag", { on: picks.rarity.includes(r) }]} aria-pressed={picks.rarity.includes(r)} onclick={() => (picks.rarity = flip(picks.rarity, r))}>{rarityLabel[r]()}</button>
           {/each}
         </div>
         {#if data.labels.itemLevel}
@@ -170,7 +170,7 @@
         {@render count(m.items_sockets(), picks.sockets, MAX_SOCKETS, (v) => (picks.sockets = cap(v, MAX_SOCKETS)))}
         {@render count(m.items_quality(), picks.quality, 100, (v) => (picks.quality = cap(v, 100)))}
         <span class="sep"></span>
-        <button type="button" class="tag" class:on={picks.names} aria-pressed={picks.names} title={m.regex_vendor_names_title()} onclick={() => (picks.names = !picks.names)}>{m.regex_vendor_names()}</button>
+        <button type="button" class={["tag", { on: picks.names }]} aria-pressed={picks.names} title={m.regex_vendor_names_title()} onclick={() => (picks.names = !picks.names)}>{m.regex_vendor_names()}</button>
         {#if picks.names && !data.labels.itemLevel}
           <label class="fld-inline" title={m.regex_vendor_names_level_title()}>
             <span class="flbl">{m.items_item_level()}</span>
@@ -185,7 +185,7 @@
             <span class="flbl">{m.regex_vendor_links()}</span>
             <div class="seg sm">
               {#each [2, 3, 4, 5, 6] as n (n)}
-                <button type="button" class:on={link.size === n} aria-pressed={link.size === n} onclick={() => (link.size = n)}>{n}</button>
+                <button type="button" class={{ on: link.size === n }} aria-pressed={link.size === n} onclick={() => (link.size = n)}>{n}</button>
               {/each}
             </div>
             {#each COLOURS as c (c)}
@@ -204,7 +204,7 @@
       <div class="cfg-row classes" role="group" aria-label={m.regex_filter_class()}>
         <span class="flbl">{m.regex_filter_class()}</span>
         {#each data.classes as c (c.id)}
-          <button type="button" class="tag" class:on={picks.classes.includes(c.id)} aria-pressed={picks.classes.includes(c.id)} onclick={() => (picks.classes = flip(picks.classes, c.id))}>{gameLocale.itemClass(c.name)}</button>
+          <button type="button" class={["tag", { on: picks.classes.includes(c.id) }]} aria-pressed={picks.classes.includes(c.id)} onclick={() => (picks.classes = flip(picks.classes, c.id))}>{gameLocale.itemClass(c.name)}</button>
         {/each}
       </div>
 
@@ -213,8 +213,8 @@
         <div class="fld-inline">
           <span class="flbl">{m.regex_maps_wanted()}</span>
           <div class="seg sm" role="group" aria-label={m.regex_maps_wanted()}>
-            <button type="button" class:on={picks.wantAll} onclick={() => (picks.wantAll = true)}>{m.regex_match_all()}</button>
-            <button type="button" class:on={!picks.wantAll} onclick={() => (picks.wantAll = false)}>{m.regex_match_any()}</button>
+            <button type="button" class={{ on: picks.wantAll }} onclick={() => (picks.wantAll = true)}>{m.regex_match_all()}</button>
+            <button type="button" class={{ on: !picks.wantAll }} onclick={() => (picks.wantAll = false)}>{m.regex_match_any()}</button>
           </div>
         </div>
         <input class="input sm extra mono" placeholder={m.regex_maps_extra()} aria-label={m.regex_maps_extra()} bind:value={picks.custom} />
@@ -225,10 +225,10 @@
       {#each groups as g, gi (gi)}
         <div class="group">
           {#each g as x (x.id)}
-            {@const want = picks.want.includes(x.id)}
-            {@const body = wantBody(x, picks)}
-            <div class="srow" class:inc={want}>
-              <button type="button" class="actbtn add" class:on={want} aria-pressed={want} title={m.regex_include_title()} onclick={() => toggle(x.id)}>+</button>
+            {const want = $derived(picks.want.includes(x.id))}
+            {const body = $derived(wantBody(x, picks))}
+            <div class={["srow", { inc: want }]}>
+              <button type="button" class={["actbtn add", { on: want }]} aria-pressed={want} title={m.regex_include_title()} onclick={() => toggle(x.id)}>+</button>
               <button type="button" class="stxt" title={gameLocale.statLine(x.text)} onclick={() => toggle(x.id)}>{gameLocale.statLine(x.text)}</button>
               {#if x.min}
                 <input class="input xs num minval" type="number" min="1" placeholder={m.common_min()} aria-label={`${gameLocale.statLine(x.text)} ${m.common_min()}`} value={picks.mins[x.id] ?? ""} oninput={(e) => setMin(x.id, e.currentTarget.value)} />

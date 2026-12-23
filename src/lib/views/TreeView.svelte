@@ -2,7 +2,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { onMount, untrack } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeOption, type NodeTattoos, type PowerStat, type ItemInfo, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
+  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type LevellingPath, type MasteryEffect, type NodeCompare, type NodeOption, type NodeTattoos, type PowerStat, type ItemInfo, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { moduleScope } from "$lib/state/module-scope.svelte";
   import DialogPortal from "$lib/components/DialogPortal.svelte";
@@ -13,6 +13,7 @@
   import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, weaponSetMap, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor } from "$lib/tree/gl";
+  import { levelAfter, levelBefore, pathAfter, pathAt } from "$lib/tree/path";
   import { loadTree, warmTreeArt, warmedFiles } from "$lib/tree/load";
   import {
     DOT_FILL, DOT_PX, EDGE_INDEX, EDGE_ORDER, ICON_PX, OTHER_SET_ALPHA, baseScene, dotBucket, edgeState, frameFor, glBelow, glDot, glEdges, glMarks, glNodes, glPut,
@@ -46,7 +47,8 @@
   import { goTo } from "$lib/state/tabs.svelte";
   import { slotLabel } from "$lib/pob-labels";
   import { recipeArt } from "$lib/item-art";
-  import { zoomDelta } from "$lib/wheel-x";
+  import { nodeSearch } from "$lib/tree/search";
+  import { wheelX, zoomDelta } from "$lib/wheel-x";
 
   let timelessOpen = $state(false);
   let ascOpen = $state(false);
@@ -304,6 +306,85 @@
   let compareAlloc = $state<Set<number> | null>(null);
   let compareMasteries = $state<Map<number, number>>(new Map());
 
+  let pathOn = $state(false);
+  let path = $state.raw<LevellingPath | null>(null);
+  let pathLevel = $state(1);
+  let pathMode = $state<"follow" | "order" | "record">("follow");
+  let pathCount = $state(0);
+  const pathView = $derived(!pathOn || !path || pathMode === "record" ? null : pathMode === "order" ? pathAfter(path, pathCount) : pathAt(path, pathLevel));
+  const nodeName = (id: number) => overrides[String(id)]?.name ?? model?.nodes.get(id)?.name ?? String(id);
+
+  async function togglePath() {
+    pathOn = !pathOn;
+    if (!pathOn) return setPathMode("follow");
+    const r = await engine.levellingPath().catch(() => null);
+    const level = build.info?.level ?? 1;
+    path = r?.path ?? null;
+    pathLevel = path && level < path.lastLevel ? level : 1;
+  }
+
+  function setPathMode(mode: typeof pathMode) {
+    if ((mode === "record") !== (pathMode === "record")) void engine.recordPathRefunds(mode === "record").catch(() => {});
+    if (mode === "order" && pathMode !== "order") pathCount = 0;
+    pathMode = mode;
+    hoverPath = new Set();
+    hoverDep = new Set();
+  }
+
+  async function startPath() {
+    const r = await build.run(() => engine.startLevellingPath());
+    if (!r?.path) return;
+    path = r.path;
+    setPathMode(r.path.steps.length ? "order" : "record");
+  }
+
+  async function deletePath() {
+    await build.run(() => engine.deleteLevellingPath());
+    path = null;
+    setPathMode("follow");
+  }
+
+  async function clickPath(id: number) {
+    if (!path) return;
+    if (pathMode === "follow") {
+      const taken = path.steps.filter((s) => s.id === id && !s.remove).at(-1);
+      if (taken) pathLevel = taken.level;
+    } else if (pathView?.alloc.has(id)) {
+      const index = path.steps.slice(0, pathCount).findIndex((s) => s.id === id && !s.remove);
+      if (index >= 0) pathCount = index;
+    } else if (path.steps.some((s, i) => i >= pathCount && s.id === id && !s.remove)) {
+      const r = await build.run(() => engine.pathTakeNext(id, pathCount));
+      if (!r) return;
+      path = r.path;
+      pathCount = r.after;
+    }
+  }
+
+  $effect(() => {
+    build.rev;
+    const has = build.tree?.hasPath ?? false;
+    let live = true;
+    untrack(() => {
+      if (!pathOn) return;
+      if (!has) {
+        path = null;
+        setPathMode("follow");
+        return;
+      }
+      engine
+        .levellingPath()
+        .then((r) => {
+          if (!live) return;
+          path = r.path;
+          pathCount = Math.min(pathCount, r.path?.steps.length ?? 0);
+        })
+        .catch(() => {});
+    });
+    return () => {
+      live = false;
+    };
+  });
+
   // shift-hover path tracing (PoB's trace mode)
   let shiftDown = $state(false);
   let trace = $state<number[]>([]);
@@ -509,7 +590,7 @@
     if (j?.view !== "tree" || !model) return;
     untrack(() => {
       ui.jump = null;
-      search = j.name;
+      search = `"${j.name}"`;
       jumpTo(j.node);
     });
   });
@@ -576,9 +657,9 @@
       ovPlain = { from: ov, copy: any ? { ...ov } : ov, any };
     }
     return {
-      alloc: allocated,
+      alloc: pathView?.alloc ?? allocated,
       granted,
-      ws: weaponSets,
+      ws: pathView?.sets ?? weaponSets,
       mode: wsMode,
       ov: ovPlain.copy,
       ovAny: ovPlain.any,
@@ -592,7 +673,7 @@
       dep: hoverDep,
       reveal: hoverReveal,
       match: matches,
-      cmp: compareAlloc,
+      cmp: pathView ? pathView.goal : compareAlloc,
       heat: powerOn && power !== null ? power : null,
       radii: jewelRadii,
       unalloc: powerOn ? 1 : UNALLOC_ALPHA[ui.treeUnalloc],
@@ -2037,6 +2118,10 @@
     hoverReveal = new Set();
     hoverCost = null;
     clearTimeout(hoverTimer);
+    if (pathView) {
+      invalidate();
+      return;
+    }
     if (n?.kind === "socket") {
       const j = sockets.get(n.id);
       if (j?.radiusIndex) {
@@ -2100,11 +2185,11 @@
     mouse = { x: sx, y: sy };
     if (!index) return;
     const [wx, wy] = toWorld(sx, sy);
-    setHover(index.nearest(wx, wy, !powerOn && ui.treeUnalloc === "hide" ? (n) => allocated.has(n.id) || granted.has(n.id) || coinLit.has(n.id) || !!compareAlloc?.has(n.id) : undefined));
+    setHover(index.nearest(wx, wy, !powerOn && ui.treeUnalloc === "hide" ? (n) => (pathView?.alloc ?? allocated).has(n.id) || granted.has(n.id) || coinLit.has(n.id) || !!(pathView ? pathView.goal : compareAlloc)?.has(n.id) : undefined));
   }
 
   async function extendTrace(n: TNode) {
-    if (!model || allocated.has(n.id) || n.coin) return;
+    if (!model || pathView || allocated.has(n.id) || n.coin) return;
     if (trace.length === 0) {
       try {
         const r = await engine.nodeHover(n.id, wsMode);
@@ -2145,6 +2230,10 @@
     else invalidate();
     if (!wasClick || !hover || build.busy > 0 || held) return;
     const n = hover;
+    if (path && pathView) {
+      await clickPath(n.id);
+      return;
+    }
     if (n.coin) {
       if (coinLit.has(n.id)) await openCoinMenu(n.coin.slot, mouse.x, mouse.y);
       return;
@@ -2249,6 +2338,7 @@
     if (key === "Escape" && pins.length) pins = [];
     else if (key === "Escape" && pinnedBase != null) pinnedBase = null;
     else if (key === "Escape" && focusNode !== null) clearFocus();
+    else if (key === "Escape" && pathOn) void togglePath();
     else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
     else if (key === "f" && modKey(e)) searchEl?.focus();
     else if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2392,6 +2482,7 @@
     currentAsc;
     currentClass;
     compareAlloc;
+    pathView;
     ui.treeUnalloc;
     powerOn;
     invalidate();
@@ -2445,10 +2536,9 @@
   });
 
   $effect(() => {
-    const q = search.trim().toLowerCase();
-    const minLen = /[\u3040-\u9fff\uac00-\ud7af\u0e00-\u0e7f]/.test(q) ? 1 : 2;
+    const found = nodeSearch(search);
     const loc = gameLocale.active;
-    if (!model || q.length < minLen) {
+    if (!model || !found) {
       matches = new Set();
       invalidate();
       return;
@@ -2456,14 +2546,7 @@
     const s = new Set<number>();
     for (const n of model.nodes.values()) {
       if (n.hidden || n.r <= 0) continue;
-      if (
-        n.name.toLowerCase().includes(q) ||
-        n.stats.some((t) => t.toLowerCase().includes(q)) ||
-        (n.isVariant && n.options?.some((o) => o.name.toLowerCase().includes(q) || o.stats.some((t) => t.toLowerCase().includes(q)))) ||
-        (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((t) => loc.statLine(t).toLowerCase().includes(q))))
-      ) {
-        s.add(n.id);
-      }
+      if (found(n, loc ? [loc.passive(n.name), ...n.stats.map((t) => loc.statLine(t))] : [])) s.add(n.id);
     }
     matches = s;
     invalidate();
@@ -2623,6 +2706,7 @@
     window.addEventListener("blur", onBlur);
     return () => {
       unmounted = true;
+      if (pathMode === "record") void engine.recordPathRefunds(false).catch(() => {});
       cancelGpuWarm();
       speedAbort?.abort();
       endSpeed();
@@ -2653,7 +2737,7 @@
   });
 </script>
 
-<div class="page" class:dockbottom={ui.treeBarDock === "bottom"} style:--bar-h="{barH}px">
+<div class={["page", { dockbottom: ui.treeBarDock === "bottom" }]} style:--bar-h="{barH}px">
   <div class="bar" bind:offsetHeight={barH}>
     <div class="group">
       {#if renaming}
@@ -2693,24 +2777,24 @@
     </div>
     {#if game.isPoe2}
       <div class="seg" role="group" aria-label={m.tree_allocate_into()} title={m.tree_allocate_into_title()}>
-        <button class:on={wsMode === 0} onclick={() => setWeaponSet(0)}>{m.tree_set_all()}</button>
-        <button class="s1" class:on={wsMode === 1} aria-label={m.tree_set_1()} onclick={() => setWeaponSet(1)}>
-          <span class="rn set1">I</span><span class="num" class:over={(build.tree?.weaponSet1PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet1PointsUsed ?? 0}/{wsMax}</span>
+        <button class={{ on: wsMode === 0 }} onclick={() => setWeaponSet(0)}>{m.tree_set_all()}</button>
+        <button class={["s1", { on: wsMode === 1 }]} aria-label={m.tree_set_1()} onclick={() => setWeaponSet(1)}>
+          <span class="rn set1">I</span><span class={["num", { over: (build.tree?.weaponSet1PointsUsed ?? 0) > wsMax }]}>{build.tree?.weaponSet1PointsUsed ?? 0}/{wsMax}</span>
         </button>
-        <button class="s2" class:on={wsMode === 2} aria-label={m.tree_set_2()} onclick={() => setWeaponSet(2)}>
-          <span class="rn set2">II</span><span class="num" class:over={(build.tree?.weaponSet2PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet2PointsUsed ?? 0}/{wsMax}</span>
+        <button class={["s2", { on: wsMode === 2 }]} aria-label={m.tree_set_2()} onclick={() => setWeaponSet(2)}>
+          <span class="rn set2">II</span><span class={["num", { over: (build.tree?.weaponSet2PointsUsed ?? 0) > wsMax }]}>{build.tree?.weaponSet2PointsUsed ?? 0}/{wsMax}</span>
         </button>
         {#if wsCount === 3}
-          <button class="s3" class:on={wsMode === 3} aria-label={m.tree_set_3()} onclick={() => setWeaponSet(3)}>
-            <span class="rn set3">III</span><span class="num" class:over={(build.tree?.weaponSet3PointsUsed ?? 0) > wsMax}>{build.tree?.weaponSet3PointsUsed ?? 0}/{wsMax}</span>
+          <button class={["s3", { on: wsMode === 3 }]} aria-label={m.tree_set_3()} onclick={() => setWeaponSet(3)}>
+            <span class="rn set3">III</span><span class={["num", { over: (build.tree?.weaponSet3PointsUsed ?? 0) > wsMax }]}>{build.tree?.weaponSet3PointsUsed ?? 0}/{wsMax}</span>
           </button>
         {/if}
       </div>
     {/if}
     {#if build.info}
-      {@const pts = build.info.points}
+      {const pts = $derived(build.info.points)}
       <div class="group pts num" title={pts.requiredLevelText ?? ""}>
-        <button class="select ascpick" class:none={!currentAsc} title={m.ov_asc_title()} aria-haspopup="dialog" onclick={openAscPicker}>
+        <button class={["select ascpick", { none: !currentAsc }]} title={m.ov_asc_title()} aria-haspopup="dialog" onclick={openAscPicker}>
           {#if currentAsc}<span style:color={ascColour}>{currentAsc}</span>{:else}{m.tree_asc_choose()}{/if}
         </button>
         <span class="vr"></span>
@@ -2727,21 +2811,20 @@
           />
         </label>
         <button
-          class="btn sm lvlauto"
-          class:on={build.info.levelAuto}
+          class={["btn sm lvlauto", { on: build.info.levelAuto }]}
           aria-pressed={build.info.levelAuto}
           title={build.info.levelAuto ? m.sidebar_level_auto_on() : m.sidebar_level_auto_off()}
           onclick={() => build.setLevelAuto(!build.info?.levelAuto)}>{m.sidebar_level_auto()}</button
         >
         <span class="vr"></span>
-        <span class:over={pts.used > pts.max}>{pts.used}<span class="dim">/{pts.max}</span></span>
-        <span class="ascpts" class:over={pts.ascUsed > pts.ascMax}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
+        <span class={{ over: pts.used > pts.max }}>{pts.used}<span class="dim">/{pts.max}</span></span>
+        <span class={["ascpts", { over: pts.ascUsed > pts.ascMax }]}>{pts.ascUsed}<span class="dim">/{pts.ascMax}</span></span>
         <span class="dim">{m.tree_points_asc()}</span>
       </div>
     {/if}
     <div class="group">
       <span class="hinted">
-        <input class="input search" placeholder={m.tree_search()} bind:value={search} bind:this={searchEl} oninput={clearFocus} onkeydown={(e) => e.key === "Enter" && jumpToMatch()} />
+        <input class="input search" placeholder={m.tree_search()} title={m.tree_search_title()} bind:value={search} bind:this={searchEl} oninput={clearFocus} onkeydown={(e) => e.key === "Enter" && jumpToMatch()} />
         {#if !search}<Kbd keys="Mod+F" hint />{/if}
       </span>
       {#if matches.size}<span class="dim num">{matches.size}</span>{/if}
@@ -2756,10 +2839,13 @@
         <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
       {/if}
       <span class="vr"></span>
-      <button class="btn sm" class:on={ui.treeStatDiff} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
+      <button class={["btn sm", { on: ui.treeStatDiff }]} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
       </button>
-      <button class="btn sm" class:on={powerOn} aria-pressed={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
+      <button class={["btn sm", { on: pathOn }]} aria-pressed={pathOn} onclick={togglePath} title={m.tree_path_title()}>
+        {m.tree_path()}
+      </button>
+      <button class={["btn sm", { on: powerOn }]} aria-pressed={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
         {m.tree_power()}
       </button>
       <select class="select sm unalloc" value={ui.treeUnalloc} onchange={(e) => ui.setTreeUnalloc((e.target as HTMLSelectElement).value as TreeUnalloc)} title={m.tree_unalloc_title()} aria-label={m.tree_unalloc_title()}>
@@ -2781,7 +2867,7 @@
           <option value={10}>≤ 10</option>
           <option value={15}>≤ 15</option>
         </select>
-        <button class="btn sm" class:on={showReport} aria-pressed={showReport} onclick={() => (showReport = !showReport)}>{m.tree_report()}</button>
+        <button class={["btn sm", { on: showReport }]} aria-pressed={showReport} onclick={() => (showReport = !showReport)}>{m.tree_report()}</button>
         {#if powerBusy}
           <span class="dim num small">{m.tree_power_scoring()}{powerProgress ? ` ${powerProgress}%` : ""}</span>
         {:else if powerNote}
@@ -2809,10 +2895,10 @@
   <div class="tree scope-dark" bind:this={wrap}>
     <!-- A lost WebGL context cannot be revived and an opaque 2D one would hide it, so a switch takes fresh canvases. -->
     {#key ui.treeGpu}
-      <canvas class="gl" class:off={!glActive} bind:this={glCanvas} aria-hidden="true"></canvas>
+      <canvas class={["gl", { off: !glActive }]} bind:this={glCanvas} aria-hidden="true"></canvas>
       <canvas
         bind:this={canvas}
-        class:panning
+        class={{ panning }}
         onwheel={onWheel}
         onpointerenter={syncWrapRect}
         onpointerdown={onPointerDown}
@@ -2825,7 +2911,7 @@
   
   
     {#if pinnedSpec && activeSpec}
-      <div class="spec-pin" class:low={wsMode > 0} role="region" aria-label={m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}>
+      <div class={["spec-pin", { low: wsMode > 0 }]} role="region" aria-label={m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}>
         <div class="spec-pin-head">
           <span>{m.tree_switch_pinned({ name: setName(pinnedSpec.title) })}</span>
           <button class="btn sm ghost icon" onclick={() => (pinnedBase = null)} title={m.common_close()} aria-label={m.common_close()}><Icon name="x" size={12} /></button>
@@ -2835,7 +2921,7 @@
     {/if}
 
     {#if wsMode > 0}
-      <div class="wsbadge" class:set2={wsMode === 2} class:set3={wsMode === 3}>{m.tree_weapon_set_badge({ set: "I".repeat(wsMode) })}</div>
+      <div class={["wsbadge", { set2: wsMode === 2, set3: wsMode === 3 }]}>{m.tree_weapon_set_badge({ set: "I".repeat(wsMode) })}</div>
     {/if}
 
     {#if speedStep}
@@ -2848,7 +2934,7 @@
       <div class="scanning" role="status">
         <span>{m.tree_scoring_nodes()}</span>
         <span class="num">{powerProgress}%</span>
-        <div class="scan-track"><div class="scan-fill" class:idle={powerProgress === 0} style:width="{powerProgress || 100}%"></div></div>
+        <div class="scan-track"><div class={["scan-fill", { idle: powerProgress === 0 }]} style:width="{powerProgress || 100}%"></div></div>
       </div>
     {/if}
 
@@ -2884,22 +2970,22 @@
         </div>
         <div class="report-tools">
           <div class="seg" role="radiogroup" aria-label={m.tree_report_sort()}>
-            <button role="radio" aria-checked={reportSort === "point"} class:on={reportSort === "point"} onclick={() => (reportSort = "point")}>{m.tree_col_per_point()}</button>
-            <button role="radio" aria-checked={reportSort === "node"} class:on={reportSort === "node"} onclick={() => (reportSort = "node")}>{m.tree_col_node_value()}</button>
+            <button role="radio" aria-checked={reportSort === "point"} class={{ on: reportSort === "point" }} onclick={() => (reportSort = "point")}>{m.tree_col_per_point()}</button>
+            <button role="radio" aria-checked={reportSort === "node"} class={{ on: reportSort === "node" }} onclick={() => (reportSort = "node")}>{m.tree_col_node_value()}</button>
           </div>
-          <button class="btn sm" class:on={reportAnoints} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
+          <button class={["btn sm", { on: reportAnoints }]} aria-pressed={reportAnoints} title={m.tree_report_anoints_title()} onclick={toggleAnoints}>{m.tree_report_anoints()}</button>
         </div>
         <div class="report-cols label">
           {#if power?.stat}
-            <span>{m.tree_col_node()}</span><span class="r" class:sorted={reportSort === "point"}>{m.tree_col_per_point()}</span><span class="r" class:sorted={reportSort === "node"}>{m.tree_col_node_value()}</span><span class="r">{m.tree_col_points()}</span>
+            <span>{m.tree_col_node()}</span><span class={["r", { sorted: reportSort === "point" }]}>{m.tree_col_per_point()}</span><span class={["r", { sorted: reportSort === "node" }]}>{m.tree_col_node_value()}</span><span class="r">{m.tree_col_points()}</span>
           {:else}
             <span>{m.tree_col_node()}</span><span class="r">{reportSort === "node" ? m.tree_col_off() : m.tree_col_off_per_point()}</span><span class="r">{reportSort === "node" ? m.tree_col_def() : m.tree_col_def_per_point()}</span><span class="r">{m.tree_col_points()}</span>
           {/if}
         </div>
-        <div class="report-list scroll-hint" {@attach scrollHint} class:stale={powerBusy}>
+        <div class={["report-list scroll-hint", { stale: powerBusy }]} {@attach scrollHint}>
           {#each reportRows as r (r.key)}
-            <button class="report-row" class:sel={focusNode === r.id} onclick={() => jumpTo(r.id)} onmouseenter={() => { const n = model?.nodes.get(r.id); if (n) setHover(n); }}>
-              <span class="rn" class:notable={r.kind === "notable"} class:keystone={r.kind === "keystone"}>{r.name}</span>
+            <button class={["report-row", { sel: focusNode === r.id }]} onclick={() => jumpTo(r.id)} onmouseenter={() => { const n = model?.nodes.get(r.id); if (n) setHover(n); }}>
+              <span class={["rn", { notable: r.kind === "notable", keystone: r.kind === "keystone" }]}>{r.name}</span>
               <span class="r num"><PobText text={r.a} /></span>
               <span class="r num"><PobText text={r.b} /></span>
               <span class="r num dim">{r.dist}</span>
@@ -2912,6 +2998,54 @@
       </aside>
     {/if}
   
+    {#if pathOn && !path}
+      <div class="pathbar" role="group" aria-label={m.tree_path()}>
+        <span class="dim">{m.tree_path_none()}</span>
+        <button class="btn sm primary" onclick={startPath} disabled={build.busy > 0}>{m.tree_path_start()}</button>
+      </div>
+    {:else if pathOn && path}
+      <div class="pathbar" role="group" aria-label={m.tree_path()}>
+        <div class="seg" role="radiogroup" aria-label={m.tree_path()}>
+          <button role="radio" aria-checked={pathMode === "follow"} class={{ on: pathMode === "follow" }} onclick={() => setPathMode("follow")}>{m.tree_path_follow()}</button>
+          <button role="radio" aria-checked={pathMode === "order"} class={{ on: pathMode === "order" }} onclick={() => setPathMode("order")}>{m.tree_path_order()}</button>
+          <button role="radio" aria-checked={pathMode === "record"} class={{ on: pathMode === "record" }} onclick={() => setPathMode("record")}>{m.tree_path_record()}</button>
+        </div>
+        {#if pathMode === "record"}
+          <span class="num">{m.tree_path_steps({ count: path.steps.length })}</span>
+          <span class="dim pathhint">{m.tree_path_record_hint()}</span>
+        {:else if pathMode === "order"}
+          <input type="range" min="0" max={path.steps.length} bind:value={pathCount} aria-label={m.tree_path_order()} />
+          <span class="num">{pathCount}<span class="dim">/{path.steps.length}</span></span>
+          <span class="pathlvl num"><span class="dim">{m.tree_level_short()}</span> {levelAfter(path, pathCount)}</span>
+          <span class="dim pathhint">{pathView?.nextLevel == null ? m.tree_path_done() : m.tree_path_order_hint()}</span>
+        {:else if pathView}
+        <button class="btn sm ghost icon" disabled={pathLevel <= 1} onclick={() => path && (pathLevel = levelBefore(path, pathLevel))} title={m.tree_path_back()} aria-label={m.tree_path_back()}><Icon name="caret-left" size={14} /></button>
+        <input type="range" min="1" max={path.lastLevel} bind:value={pathLevel} aria-label={m.tree_level_short()} />
+        <button class="btn sm ghost icon" disabled={pathView.nextLevel === null} onclick={() => (pathLevel = pathView?.nextLevel ?? pathLevel)} title={m.tree_path_forward()} aria-label={m.tree_path_forward()}><Icon name="caret-right" size={14} /></button>
+        <span class="pathlvl num"><span class="dim">{m.tree_level_short()}</span> {pathLevel}</span>
+        <span class="vr"></span>
+        {#if pathView.nextLevel === null}
+          <span class="dim">{m.tree_path_done()}</span>
+        {:else}
+          <span class="dim num">{m.tree_path_next({ level: pathView.nextLevel })}</span>
+          {#if pathView.next.length > 6}
+            {const refunds = $derived(pathView.next.filter((s) => s.remove).length)}
+            {#if refunds}<span class="num out">−{refunds}</span>{/if}
+            <span class="num in">+{pathView.next.length - refunds}</span>
+          {/if}
+          <div class="pathnext" {@attach wheelX}>
+            {#each pathView.next as s, i (i)}
+              <button class={["pathstep", { out: s.remove }]} title={s.remove ? m.tree_path_refund() : undefined} onclick={() => jumpTo(s.id)}>{s.remove ? "−" : "+"} {nodeName(s.id)}</button>
+            {/each}
+          </div>
+        {/if}
+        {/if}
+        {#if pathMode !== "follow"}
+          <button class="btn sm ghost pathdel" onclick={deletePath} disabled={build.busy > 0}>{m.tree_path_delete()}</button>
+        {/if}
+      </div>
+    {/if}
+
     {#if loadError}
       <div class="overlay err">{loadError}</div>
     {:else if !model}
@@ -2932,8 +3066,7 @@
         <div class="label">{gameLocale.passive(masteryMenu.name)}</div>
         {#each masteryMenu.effects as e (e.effect)}
           <button
-            class="mi effect"
-            class:on={e.effect === masteryMenu.selected}
+            class={["mi effect", { on: e.effect === masteryMenu.selected }]}
             disabled={e.takenBy != null && e.takenBy !== masteryMenu.id}
             title={e.takenBy != null && e.takenBy !== masteryMenu.id ? m.tree_mastery_taken() : ""}
             onclick={() => pickMastery(e.effect)}
@@ -2950,7 +3083,7 @@
       <div class="menu mastery" style:left={`${Math.min(optionMenu.x, w - 360)}px`} style:top={`${Math.max(10, Math.min(optionMenu.y, h - 56 * (optionMenu.options.length + 1)))}px`}>
         <div class="label">{gameLocale.passive(optionMenu.name)}</div>
         {#each optionMenu.options as o (o.effect)}
-          <button class="mi effect" class:on={o.effect === optionMenu.selected} onclick={() => pickOption(o.effect)}>
+          <button class={["mi effect", { on: o.effect === optionMenu.selected }]} onclick={() => pickOption(o.effect)}>
             {#if o.name}<span class="optname">{gameLocale.passive(o.name)}</span>{/if}
             {#each o.stats as s}<span>{gameLocale.statLine(s)}</span>{/each}
           </button>
@@ -2963,7 +3096,7 @@
       <div class="menu mastery" style:left={`${Math.min(coinMenu.x, w - 360)}px`} style:top={`${Math.max(10, Math.min(coinMenu.y, h - 40 * (coinMenu.items.length + 3)))}px`}>
         <div class="label">{slotLabel(coinMenu.slot)}</div>
         {#each coinMenu.items as it (it.id)}
-          <button class="mi coin" class:on={it.id === coinMenu.current} onclick={() => pickCoin(it.id)}>
+          <button class={["mi coin", { on: it.id === coinMenu.current }]} onclick={() => pickCoin(it.id)}>
             <span class="rarity" data-rarity={it.rarity ?? ""}>{gameLocale.itemName(it.title ?? it.name, it.rarity)}</span>
           </button>
         {:else}
@@ -2996,7 +3129,7 @@
         </label>
         <div class="tatlist scroll-hint" {@attach scrollHint}>
           {#each tattooMenu.info.options as t (t.id)}
-            <button class="mi effect" class:on={t.name === tattooMenu.info.applied?.name} onclick={() => pickTattoo(t.id)}>
+            <button class={["mi effect", { on: t.name === tattooMenu.info.applied?.name }]} onclick={() => pickTattoo(t.id)}>
               <span class="tatname">{gameLocale.base(t.name)}</span>
               {#each t.stats as s}<span class="dim small">{gameLocale.statLine(s)}</span>{/each}
             </button>
@@ -3034,14 +3167,14 @@
     </DialogPortal>
   
     {#if hover && !attrMenu && !masteryMenu && !optionMenu && !coinMenu}
-      {@const ov = overrides[String(hover.id)]}
-      {@const socketed = hover.kind === "socket" ? sockets.get(hover.id) : undefined}
-      {@const notCalc = new Set(build.tree?.unsupported?.[String(hover.id)] ?? [])}
-      {@const linked = keywords != null && [...(ov?.stats?.length ? ov.stats : hover.stats), ...(hover.masteryEffects ?? []).flatMap((e) => e.stats)].some((s) => keywords!.lines[s])}
-      {@const place = held ?? { ...tipPlacement, top: tipTop() }}
-      {@const cmpEffect = hover.kind === "mastery" ? compareMasteries.get(hover.id) : undefined}
-      {@const cmpStats = cmpEffect != null ? (hover.masteryEffects?.find((e) => e.effect === cmpEffect)?.stats ?? null) : null}
-      {@const sameAsCompare = cmpStats != null && allocated.has(hover.id) && cmpStats.join("\n") === (ov?.stats ?? []).join("\n")}
+      {const ov = $derived(overrides[String(hover.id)])}
+      {const socketed = $derived(hover.kind === "socket" ? sockets.get(hover.id) : undefined)}
+      {const notCalc = $derived(new Set(build.tree?.unsupported?.[String(hover.id)] ?? []))}
+      {const linked = $derived(keywords != null && [...(ov?.stats?.length ? ov.stats : hover.stats), ...(hover.masteryEffects ?? []).flatMap((e) => e.stats)].some((s) => keywords!.lines[s]))}
+      {const place = $derived(held ?? { ...tipPlacement, top: tipTop() })}
+      {const cmpEffect = $derived(hover.kind === "mastery" ? compareMasteries.get(hover.id) : undefined)}
+      {const cmpStats = $derived(cmpEffect != null ? (hover.masteryEffects?.find((e) => e.effect === cmpEffect)?.stats ?? null) : null)}
+      {const sameAsCompare = $derived(cmpStats != null && allocated.has(hover.id) && cmpStats.join("\n") === (ov?.stats ?? []).join("\n"))}
       <NodeTooltip
         node={hover}
         bind:el={tipEl}
@@ -3064,8 +3197,8 @@
         diff={ui.treeStatDiff && statDiff && statDiff.id === hover.id ? statDiff : null}
       >
         {#snippet foot()}
-          {@const node = hover!}
-          {@const set = allocated.has(node.id) ? weaponSets.get(node.id) : undefined}
+          {const node = $derived(hover!)}
+          {const set = $derived(allocated.has(node.id) ? weaponSets.get(node.id) : undefined)}
           {#if node.coin}
             <span>{coinLit.has(node.id) ? m.tree_coin_hint() : m.tree_coin_locked()}</span>
           {:else if set}
@@ -3084,7 +3217,7 @@
       {/if}
     {/if}
     {#if keywords}
-      {@const all = (gameLocale.keywords(keywords) ?? keywords).keywords}
+      {const all = $derived((gameLocale.keywords(keywords) ?? keywords).keywords)}
       {#each pins as p (p.key)}
         <KeywordPopup
           keyword={all[p.id]}
@@ -3406,6 +3539,65 @@
   }
   .select.sm.unalloc {
     width: auto;
+  }
+  .pathbar {
+    position: absolute;
+    z-index: 5;
+    left: calc(var(--gap) + var(--rail-left, 0px));
+    right: calc(var(--gap) + var(--rail-right, 0px));
+    bottom: var(--clear-bottom);
+    max-width: 960px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--bg-1);
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .pathbar input {
+    flex: 0 1 200px;
+    min-width: 80px;
+    accent-color: var(--fg-0);
+  }
+  .pathlvl {
+    min-width: 44px;
+  }
+  .pathhint {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pathdel {
+    margin-left: auto;
+  }
+  .pathnext {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .pathbar .in {
+    color: var(--ok);
+  }
+  .pathbar .out {
+    color: var(--bad);
+  }
+  .pathstep {
+    appearance: none;
+    flex: none;
+    padding: 2px 6px;
+    background: none;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    color: var(--ok);
+    font: inherit;
+  }
+  .pathstep:hover {
+    background: var(--bg-hover);
   }
   .report {
     position: absolute;

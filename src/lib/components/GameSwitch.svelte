@@ -7,8 +7,7 @@
 <div class="games" role="group" aria-label={m.builds_game()}>
   {#each GAMES as g (g)}
     <button
-      class="gb"
-      class:on={game.current === g}
+      class={["gb", { on: game.current === g }]}
       aria-pressed={game.current === g}
       aria-label={GAME_LABEL[g]}
       title={GAME_LABEL[g]}

@@ -54,7 +54,7 @@
 >
   {#each items as item}
     {#if item.separator}<div class="rule" role="separator"></div>{/if}
-    <button class="item" class:danger={item.danger} role="menuitem" disabled={item.disabled} title={item.title} onclick={() => pick(item)}>{item.label}</button>
+    <button class={["item", { danger: item.danger }]} role="menuitem" disabled={item.disabled} title={item.title} onclick={() => pick(item)}>{item.label}</button>
   {/each}
 </div>
 

@@ -30,10 +30,20 @@
     }
   }
 
+  function isLocalHost(url: string) {
+    try {
+      const h = new URL(url).hostname;
+      return h === "localhost" || h === "127.0.0.1" || h === "::1";
+    } catch {
+      return false;
+    }
+  }
+
   function status(x: ProviderStatus): { text: string; tone: "ok" | "warn" | "bad" } {
     const a = x.agent;
     if (!a && !x.base_url) return { text: m.assistant_status_no_address(), tone: "warn" };
-    if (!a) return { text: x.default_base ? m.assistant_status_local() : host(x.base_url!), tone: "ok" };
+    if (!a && x.needs_key && !x.has_key) return { text: m.assistant_status_no_key(), tone: "warn" };
+    if (!a) return { text: x.default_base && isLocalHost(x.base_url!) ? m.assistant_status_local() : host(x.base_url!), tone: "ok" };
     if (!a.checked) return { text: m.status_off(), tone: "warn" };
     if (!a.installed) return { text: m.assistant_status_missing(), tone: "bad" };
     if (a.error) return { text: m.assistant_status_broken(), tone: "bad" };
@@ -165,8 +175,8 @@
 <div class="panes">
   <div class="list" role="listbox" aria-label={m.assistant_providers()}>
     {#each chat.providers as x (x.id)}
-      {@const st = status(x)}
-      {@const on = !chat.disabled.includes(x.id)}
+      {const st = $derived(status(x))}
+      {const on = $derived(!chat.disabled.includes(x.id))}
       <div class={["item", { sel: x.id === p?.id, off: !on }]}>
         <button class="pick" role="option" aria-selected={x.id === p?.id} onclick={() => select(x.id)}>
           <span class="icon"><ProviderIcon id={x.id} size={16} /></span>
@@ -184,7 +194,7 @@
   </div>
 
   {#if p}
-    {@const st = status(p)}
+    {const st = $derived(status(p))}
     <div class="detail">
       <div class="dhead">
         <ProviderIcon id={p.id} size={18} />
@@ -263,7 +273,13 @@
           <div class="opt">
             <span>
               {m.experimental_key()}
-              <span class={["hint", { mono: p.has_key }]}>{p.has_key ? `···${p.key_hint}` : m.provider_key_optional()}</span>
+              <span class={["hint", { mono: p.has_key }]}>
+                {p.has_key ? `···${p.key_hint}` : p.needs_key ? m.provider_key_required() : m.provider_key_optional()}
+                {#if p.keys_url && !p.has_key}
+                  {" "}
+                  <button class="link" onclick={() => openUrl(p.keys_url!)}>{m.provider_get_key()}</button>
+                {/if}
+              </span>
             </span>
             <div class="acts">
               <input
@@ -274,7 +290,7 @@
                 aria-label={m.experimental_key()}
                 onkeydown={(e) => e.key === "Enter" && keyDraft.trim() && saveKey(p)}
               />
-              <button class="btn sm ghost" disabled={!keyDraft.trim()} onclick={() => saveKey(p)}>{m.common_save()}</button>
+              <button class={["btn", "sm", { ghost: !p.needs_key || p.has_key }]} disabled={!keyDraft.trim()} onclick={() => saveKey(p)}>{m.common_save()}</button>
               {#if p.has_key}
                 <button class="btn sm ghost" onclick={() => saveKey(p, true)}>{m.provider_remove()}</button>
               {/if}
@@ -304,7 +320,7 @@
           </div>
           <div class="mlist scroll-hint" {@attach scrollHint}>
             {#each listed as x (x.id)}
-              {@const inUse = p.id === chat.provider && x.id === chat.model}
+              {const inUse = $derived(p.id === chat.provider && x.id === chat.model)}
               <label class="mrow">
                 <span class="mname">{x.label}</span>
                 {#if x.label.toLowerCase() !== x.id.toLowerCase()}<span class="mid">{x.id}</span>{/if}

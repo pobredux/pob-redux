@@ -4,6 +4,8 @@ export interface SortZone<C extends string> {
   el: HTMLElement | undefined;
   /** Items flow in rows and columns: the dragged one takes the place of the item under the pointer. */
   grid?: boolean;
+  /** A strip along an edge: it counts only after the pointer has been off it, so a grab that starts there does nothing. */
+  edge?: boolean;
 }
 
 interface SortOptions<C extends string> {
@@ -11,6 +13,8 @@ interface SortOptions<C extends string> {
   zones: () => SortZone<C>[];
   scroller: () => HTMLElement | undefined;
   move: (column: C, index: number) => void;
+  /** Gets the dragged item's top left corner every frame, and the item in the list stays in its slot. */
+  follow?: (x: number, y: number) => void;
   onstart: () => void;
   onend: (end?: { x: number; y: number; outside: boolean }) => void;
 }
@@ -39,12 +43,16 @@ function slot(el: HTMLElement, zone: HTMLElement) {
   return { left: r.left + zone.clientLeft - zone.scrollLeft + el.offsetLeft, top: r.top + zone.clientTop - zone.scrollTop + el.offsetTop, width: el.offsetWidth };
 }
 
-function dropTarget<C extends string>(id: string, zones: SortZone<C>[], x: number, y: number): { column: C; index: number } | null {
+function dropTarget<C extends string>(id: string, zones: SortZone<C>[], x: number, y: number, armed: Set<C>): { column: C; index: number } | null {
   let best: { zone: SortZone<C>; el: HTMLElement; d: number } | null = null;
   for (const zone of zones) {
     if (!zone.el) continue;
     const r = zone.el.getBoundingClientRect();
     const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (zone.edge && !armed.has(zone.column)) {
+      if (d > 0) armed.add(zone.column);
+      continue;
+    }
     if (!best || d < best.d) best = { zone, el: zone.el, d };
   }
   if (!best) return null;
@@ -81,13 +89,15 @@ export function sortDrag<C extends string>(e: PointerEvent, o: SortOptions<C>) {
   let active = false;
   let frame = 0;
   // Where the item was grabbed: a share of its width, since a move to another column can change the width.
-  let grab = { rx: 0, dy: 0 };
+  let grab = { rx: 0, dx: 0, dy: 0 };
+  const armed = new Set<C>();
   const place = () => {
-    const t = dropTarget(o.id, o.zones(), x, y);
+    const t = dropTarget(o.id, o.zones(), x, y, armed);
     if (t) o.move(t.column, t.index);
   };
   // Runs every frame: the item may have been remounted or re-laid out since the last one.
   const follow = () => {
+    if (o.follow) return o.follow(x - grab.dx, y - grab.dy);
     const found = findItem(o.zones(), o.id);
     if (!found) return;
     const s = slot(found.el, found.zone);
@@ -113,8 +123,8 @@ export function sortDrag<C extends string>(e: PointerEvent, o: SortOptions<C>) {
       const found = findItem(o.zones(), o.id);
       if (found) {
         const r = found.el.getBoundingClientRect();
-        grab = { rx: (sx - r.left) / r.width, dy: sy - r.top };
-        found.el.style.transition = "opacity 180ms ease, box-shadow 180ms ease";
+        grab = { rx: (sx - r.left) / r.width, dx: sx - r.left, dy: sy - r.top };
+        if (!o.follow) found.el.style.transition = "opacity 180ms ease, box-shadow 180ms ease";
       }
       o.onstart();
       frame = requestAnimationFrame(tick);
@@ -130,7 +140,7 @@ export function sortDrag<C extends string>(e: PointerEvent, o: SortOptions<C>) {
     cancelAnimationFrame(frame);
     window.addEventListener("click", swallow, { capture: true, once: true });
     setTimeout(() => window.removeEventListener("click", swallow, true), 0);
-    const found = findItem(o.zones(), o.id);
+    const found = o.follow ? null : findItem(o.zones(), o.id);
     if (found) {
       const el = found.el;
       el.style.transition = SETTLE;

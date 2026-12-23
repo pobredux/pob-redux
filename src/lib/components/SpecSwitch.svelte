@@ -76,7 +76,7 @@
           <div class="dim">{base == null ? m.tree_switch_same() : m.tree_switch_same_pinned()}</div>
         {:else}
           {#each lines as l}
-            <div class:head={l.head}><PobText text={tooltipLine(l.text)} /></div>
+            <div class={{ head: l.head }}><PobText text={tooltipLine(l.text)} /></div>
           {/each}
         {/if}
       {/if}

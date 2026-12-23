@@ -1,0 +1,34 @@
+From 2c0f1a334d7615fe36f40c2d8aca611e648fd826 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 16:31:50 -0800
+Subject: [PATCH] Keep damage conversion independent of table order (upstream
+ PR #3021)
+
+---
+ src/Modules/CalcOffence.lua | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 6204899be..2a4c6ca99 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -3082,13 +3082,15 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 
+-		-- Apply all conversions simultaneously
++		-- Set all retained amounts first so they cannot overwrite incoming conversions.
+ 		for fromType, data in pairs(tempConversions) do
+ 			if fromType == damageType then
+ 				activeSkill.conversionTable[damageType].mult = data.mult
+ 			else
+ 				activeSkill.conversionTable[damageType][fromType] = data.base
+ 			end
++		end
++		for _, data in pairs(tempConversions) do
+ 			for toType, amount in pairs(data.conv) do
+ 				activeSkill.conversionTable[damageType][toType] =
+ 					(activeSkill.conversionTable[damageType][toType] or 0) + amount
+-- 
+2.56.1.windows.1
+

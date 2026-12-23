@@ -14,13 +14,11 @@ macOS.
   page; a narrow window hides the name first), then
   **Builds** at the right end of that cell, above the sidebar when it is on the left (a folder icon; click it or press Ctrl+O to open the Builds page; it is highlighted
   while that page is open, and a narrow window shows only the icon), a short divider, the tabs, **Search** (Ctrl+K; only its magnifier
-  icon when the window is narrow), the Path of Exile account button, the **Settings** gear
-  (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left). The
-  account button appears only once you are signed in with Path of Exile; signing in happens where
-  it is needed (Builds > Characters, the Trader, Community sharing). It is a person icon, with a
-  dot when sign-in expires within a day. Clicking it shows the account name, how many days are
-  left before you must sign in again, and **Sign out**.
-- **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), the
+  icon when the window is narrow), the **Settings** gear
+  (Ctrl+,), and the window buttons (on macOS, the system's own buttons at the top left).
+- **Sidebar** on the left by default: build name (click to rename; a dot means unsaved, Ctrl+S saves), a refresh
+  icon on a build that came from an account character (updates it from the account; signed out, it opens the
+  Builds page to sign in; the menu then has **Undo the update**), the
   loadout dropdown (the mouse wheel over it steps to the next or previous loadout) and a menu with New, Copy, Rename and Delete loadout,
   **Manage loadouts…**, Rename build and **Close
   build** (also in Search; asks first if there are unsaved changes, then opens the Builds page with
@@ -134,7 +132,10 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   fit and a group scrolls sideways to reach the rest of its view. A fade on a group's edge means more
   is hidden that way, and a thin scrollbar along its bottom can be dragged. Hold the middle mouse
   button and drag to pan it, or hold Shift and turn the wheel.
-- **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; each
+- **Sections**: Overview's Summary, Gear, Skills, Build health, Defences and Passives panels; the Items tab's
+  **Equipment**, **Item slots**, **Items in build**, **Jewel sockets** and **Item database** cards plus **Item tools**
+  (its toolbar). These share the open item: one clicked in Equipment opens in the page's Item database. When
+  the page has no Item database, it opens on another page that has one, or in the whole Items tab. Also each
   Calcs section plus **Skill and buffs** (the skill, mode and buff bar); each Config section plus
   **Config sets** and **Custom Modifiers**; Tools' **Optimize** and **Regex**, and Optimize's Review,
   Gear, Skills and Tree columns; Overview's **Saved regex** panel; and the
@@ -163,7 +164,7 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 
 - Header: **My builds** and **Community** switch the page between your own files and builds other
   players shared. The app remembers the choice. With **My builds**: the search box "Search name, skill, unique,
-  passive…" (Ctrl+F), **Import**, **Open file…** (.xml, or a PoE2 `.build` planner file) and **New build**
+  passive…" (Ctrl+F), **Import** (a code, a link or a file) and **New build**
   (Class, Ascendancy, Level, then **Start**). In PoE2, while a preview tree is out, the class row also
   shows the classes only that tree has (Duelist and Shadow for 1.0), tagged "1.0 preview"; picking one starts
   the build on the preview tree.
@@ -207,15 +208,24 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   is no league to pick: PoB builds don't record one, so each build is listed under its patch,
   taken from the passive tree version it uses (0.5, or 3.26 Ruthless for a Ruthless tree).
   Replacing the build updates its patch and its contents. Publishing reads the contents filters
-  from the open build; the server keeps only names the build code backs up. Sharing, voting and reporting use the Path of Exile sign-in (the title
-  bar's account button, or "Characters" under My builds); there is no separate community account. Signing out of Path of Exile also ends the
+  from the open build; the server keeps only names the build code backs up. Sharing, voting and reporting use the Path of Exile sign-in (the button
+  left of **Import** under My builds); there is no separate community account. Signing out of Path of Exile also ends the
   community session. A build already shared by the same account is refused with **Show it**.
   Builds with several reports are hidden until reviewed. Stats are as saved by the uploader and
   are not checked by the server.
+- The assistant reads a shared build with `read_build_source` (loaded through `find_tools`)
+  without opening it: a PoB code, a link the Import box accepts, or a Maxroll or Mobalytics
+  guide, whose export variants it lists first. Other sites and poe.ninja profiles are not read.
+  Exported values are the source's, not calculated stats for the open build.
 - **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
-  **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
-  poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks
-  which one; a Mobalytics build offers its PoB code and its Build Planner files, one at a time,
+  **Import**, or **Paste and import**. A line under the box says what the text is before you import: the class and
+  level in a code, the site of a link, or that the code is cut off or the site is not supported. **Open file…** at the bottom of the box opens an
+  .xml (Save then writes to that file) or, in PoE2, a `.build` planner file; Ctrl+K has it too, and a file
+  dropped on the Builds page opens the same way. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
+  poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several builds asks
+  which one. A PoE2 Maxroll planner (`maxroll.gg/poe2/planner/...`) opens with the author's gear, runes, jewels,
+  gems and tree; each gem, gear or tree stage in it becomes a loadout. It also keeps the author's order:
+  **Path** on the Tree tab and the numbers beside gems on the Skills tab. A Mobalytics build offers its PoB code and its Build Planner files, one at a time,
   **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
 - A PoE2 `.build` planner file has no item values and no attribute choices, so opening one fills them in
   and says so in the import messages: gear that lists stats as `#` (Maxroll's "Stat Priority") becomes example
@@ -226,7 +236,10 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 - Left column, in five sections. "Library": **All builds** (in PoE2 this includes the Build
   Planner files, marked "Build planner" in the Folder column) and **Recently opened**.
   "Characters": the signed-in account's characters, one entry per league with a count. Signed out,
-  it shows **Sign in with Path of Exile** (finishes in the browser). The arrows icon in its heading
+  it asks you to sign in: **Sign in with Path of Exile** is at the top of the page, left of **Import**, and
+  finishes in the browser. While it waits, "Characters" shows **Copy link** and **Cancel**. Signed in, your
+  account name takes that button's place, with a dot when sign-in expires within a day. Click it for the days
+  left before you must sign in again and **Sign out**. The Trader and Community sharing also offer sign-in. The arrows icon in its heading
   reloads the list (**List my characters**). The list is remembered between visits and restarts;
   clicking a league reloads it only when it is more than five minutes old. In PoE1 a realm
   dropdown (PC, Xbox, PlayStation) sits above the leagues. Only the signed-in account's own characters are listed. For anyone else's
@@ -291,7 +304,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   it holds as its supports; skills granted by items, ascendancy nodes and Spear Throw are included,
   a weapon's basic attack only when it has supports; anointed notables and notables a jewel grants
   are passives, sockets a jewel adds are not. Jewels and attribute choices go into the game's hover
-  text. **Use the build's notes as the
+  text. When a tree has a levelling path (**Path** on the Tree tab), **Use the levels from the levelling path**
+  gives each passive the level it is taken at, and keeps passives refunded later for the levels they are held;
+  opening such a file here brings the path back. Gems get no levels from the pickup order. **Use the build's notes as the
   description** (colour codes and markdown removed, tables as "a | b" lines, links as "text (url)")
   and **Update the game's file when I save this build** are checkboxes; with the
   second on, each save writes the files again and moves files for removed rows to the Recycle
@@ -300,7 +315,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 - A build imported from the signed-in account remembers its character. The current build's
   details then show **Update from account**, which brings the open build up to date with the live
   character in one click, using the same tree, items and skills checkboxes, followed by **Undo**.
-  Ctrl+K offers it as "Update build from account". A build with no link yet, such as one imported
+  Ctrl+K offers it as "Update build from account", and so does the refresh icon beside the build name in the
+  sidebar. The update keeps the main skill, Full DPS ticks, labels, skill parts and gem pickup order of each
+  skill the character still has, also when its supports changed. A build with no link yet, such as one imported
   by an older version, gets one from a single **Update** in a character's details. The
   `sync_character` tool does the same for the assistant and MCP clients.
 - `pob://` and `pob2://` links (the "Open in Path of Building" buttons on build sites) open the
@@ -311,7 +328,7 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
 The top section shows the ascendancy's art behind the character name, the level and class line
 (click it to change class or ascendancy), the main skill with its gem icon (hover for the gem tooltip, click to open it in Skills),
 headline DPS and effective HP. Under them, four short lists: speed, crit chance, crit multiplier and hit
-chance; life, energy shield, mana, spirit (PoE2), and Rage (current / maximum), Darkness or Runic Ward when the build has them;
+chance; life, energy shield, mana, spirit (PoE2), and Rage and Darkness (current / maximum), Nightguard or Runic Ward when the build has them;
 fire, cold, lightning and chaos resistance; armour, evasion, life regen, energy shield regen and mana regen (armour,
 evasion and ES regen only when above 0). When the main skill is a minion skill, the headline DPS falls back to the
 minion's DPS and the first list shows the minion's speed, crit and hit chance. The class line's dialog has a
@@ -339,6 +356,18 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 
 ### Tree
 
+- **Path** (in the toolbar): the order to take the open tree's passives in. A PoE2 Maxroll planner import brings its
+  author's order; for any other tree, **Start a path** makes one from what is allocated. The bar at the bottom has
+  three modes. **Order**: click passives in the order to take them; each click moves that passive, and any that connect
+  it, to come next, and clicking one already taken goes back to it. **Record**: click the tree as usual, starting from
+  an empty tree if you like; new passives join the end and a refund becomes a respec step. **Delete path** removes it, and
+  tree Undo brings it back. Outside Record, a passive you add still joins the end and one you refund leaves the path.
+  **Follow**: steps through the tree by level. The tree shows what is taken by that level,
+  green marks what to take next and red what to refund; the bar lists both, and clicking one finds it on the tree.
+  Clicking a passive goes to the level it is taken at. Passives cannot be changed in Follow or Order,
+  and the stats stay those of the whole build. Esc closes it. Levels are worked out from passive points and campaign
+  rewards. The path is saved in
+  the build file and in PoB codes; Path of Building ignores it and drops it when it saves the build.
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
   previous tree and keeps the zoom; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
   the respec refunds; Alt+click a tree, or Alt+Enter, to switch to it and pin the comparison in a panel on the tree, which then compares
@@ -347,7 +376,8 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   compared tree takes); in PoE2, **Allocate into** All, I or II for weapon sets (III appears once the build has an additional weapon set, such as Master at Arms' Manifold Master); the
   ascendancy button (shows the current ascendancy, or "Choose ascendancy"; click it to change
   class or ascendancy, the same dialog as on Overview, and the tree then centres on the new ring); the
-  level box with **auto**; points used; the search box (Enter jumps); three view icons: centre on the
+  level box with **auto**; points used; the search box (Enter jumps; every word must match the name, a stat line or the type, as in PoB:
+  `"up to" notable`, `cold|fire`, `(cold|fire).damage`, or `oil: amber` for anoint recipes); three view icons: centre on the
   class start (h), centre on the ascendancy ring (a; greyed out until an ascendancy is chosen) and
   **Fit** (f); **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated
@@ -378,7 +408,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   Bannerlord): the tooltip of an unallocated one lists its options, and tree search finds it by an
   option's name or stats. Clicking one opens a menu of its options with their stats, and the node is
   allocated with the option picked. Right-click an allocated one to choose another option; its tooltip
-  says so.
+  says so. A build saved without an option counts none of them: **Not counted** in the sidebar then says no option is picked.
   A choose-one node on the path to another node takes its first option. Nodes that belong to one option
   (the Master at Arms Warband notables after Lessons in War) show only when that option is picked;
   before a pick, blank placeholder nodes stand in for them. Nodes with unlock requirements stay hidden until
@@ -416,6 +446,12 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   report**, which copies the numbers with the system and graphics details for a bug report.
 
 ### Skills
+
+**Pickup order** in the toolbar lists every gem of the open skill set in the order to pick it up while levelling,
+across all its skills. Click gems under "Not in the order" to add them one after another, or **Add all**; drag a row or
+use its arrows to move it, X to take it out, **Clear order** to start over. A PoE2 Maxroll planner import brings its
+author's order when there is one. The number beside a gem in the gem table is its place. Each skill set has its own
+order, saved with the build; Path of Building ignores it.
 
 The skill set dropdown and its menu (New, Copy, Rename, Delete set, **Manage sets…**), **New socket group** (Ctrl+N), **Copy group**, **Paste
 group**, default gem level and quality, a sort stat, and support filters. The left list holds the
@@ -459,6 +495,12 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
 
 ### Items
 
+- The toolbar sits in its own card on top. Below it, each section is a card in a column: **Equipment**, **Item slots**,
+  **Items in build**, **Jewel sockets** (when the tree has any) and **Item database**. Drag a card by its header to
+  move it up, down or to another column; drop it on the strip at the left or right edge to give it a new column (the
+  strip shows only when the window is wide enough). With the keyboard, focus a header and press Alt+arrow keys. Click a
+  header to fold the card. Drag the gap between two columns to resize them, and double-click it to reset the widths.
+  **Reset layout** at the right end of the toolbar puts everything back; it shows only after a change.
 - Toolbar: item set dropdown and its menu (New, Copy, Rename, Delete set, **Manage sets…**). Picking a set another loadout
   uses opens that loadout; picking one no loadout uses changes only the gear, and **Use in <loadout>** then gives it to
   the open loadout. The set dropdowns on Skills and Config work the same way. Also weapon set I or II (III with an additional weapon set), **Craft item…**, **New item from text**, **Paste
@@ -467,10 +509,10 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   popup.
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
-- Column 1, Equipment: the game's inventory panel with weapon set I/II swap tabs (and III with an additional weapon set) above every slot
-  picker; the magnifier is **Buy similar**; right-click a slot
-  for Add unique, Add template, Craft item…, Create regex… and Remove from slot. Drag an equipped
-  item, or an item from the In build list, onto another slot or slot row to move it there (the two
+- **Equipment** is the game's inventory panel with weapon set I/II swap tabs (and III with an additional weapon set).
+  **Item slots** has a picker for every slot, and **Jewel sockets** one for every socket on the tree; the magnifier
+  is **Buy similar**. Right-click a slot for Add unique, Add template, Craft item…, Create regex… and Remove from slot. Drag an equipped
+  item, or an item from Items in build, onto another slot or slot row to move it there (the two
   items swap when each fits the other's slot); hold Ctrl (Option on macOS) while dropping to put a
   copy there instead, such as a second identical dagger for dual wielding. Slots the item fits light
   up while dragging; Esc cancels. **Create regex…**
@@ -479,7 +521,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   pools (Essence, Desecrated, Influenced, Veiled, Delve, Corrupted, Eldritch), one-click seeding from
   the equipped item, and a live paste-item tester. **Save** names the regex and keeps it in Tools >
   Regex and on Overview. In PoE1 the Mercenary sub-tab is always there. The Squire sub-tab
-  (PoE2) appears for a Knight or a build with Summon Squire, and Wickerman when the build uses it. The Mercenary sub-tab sets the
+  (PoE2) appears for a Knight or a build with Summon Squire. It equips the Squire (melee weapons except Talismans,
+  shields and armour) from items the character does not wear; that gear is its own item set named Squire. The
+  Squire uses the melee attacks, warcries and marks socketed in Summon Squire, and its stats show there while Summon
+  Squire is the main skill (**Set as main skill** does that). Config > "Different skills used in the past 8 seconds"
+  adds its 20% more damage per skill. Wickerman shows when the build uses it. The Mercenary sub-tab sets the
   Mercenary's type, level and item set (it has a set of its own from the start; **Give it its
   own set** shows only while the character has that set open), equips its gear from items the
   character does not wear (uniques only in slots a
@@ -488,13 +534,13 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   Mercenary's stats in the sidebar. A build without one gets
   **Add Order: To me!**. Hovering or focusing a jewel socket row shows a
   preview of the passive tree around that socket, with the radius of every socketed jewel.
-- Column 2, Items in build: **Equip**, **Edit**, delete.
-- Column 3, the database: Uniques, Templates and saved templates, with search (Ctrl+F) and a type
+- **Items in build** lists every item; hover a row for **Equip**, **Edit** and delete.
+- **Item database** has Uniques, Templates and saved templates, with search (Ctrl+F) and a type
   filter. **Equip** adds an item and equips it. Double-click a name (or press Enter on it) to open
   the item first: pick a variant, then **Add to build** without equipping, or choose a slot and
   **Add & equip**.
-- Clicking an item opens its detail: quality, item level, prefixes and suffixes with tiers and
-  rolls, modifiers, sockets, runes, anoints, corruption and more. Its header has **Save as
+- Clicking an item opens its detail in place of the database; the close button brings the database back. The detail
+  has quality, item level, prefixes and suffixes with tiers and rolls, modifiers, sockets, runes, anoints, corruption and more. Its header has **Save as
   template**, **Buy similar**, and a pop-out icon that opens the item in its own window. While that
   window is open, it switches to each item you click, equip or add. An equipped item has **Find
   upgrades on trade…**.
@@ -516,6 +562,25 @@ hold Shift and turn the wheel.
 The config set dropdown and its menu, "Filter options…" (Ctrl+F), **Relevant only**, and PoB's options such as
 enemy, charges and conditions. **Custom Modifiers** holds mod groups with **Browse…** for a mod
 browser and **Add mod group**.
+
+In PoE2 the **Impale** section works out impale damage. **Impale Source** (`impaleSource`) lists the build's
+skills that store impale; no impale damage counts until one is picked. The attacks that extract it then gain
+the damage in their hit and DPS. **Impale uptime %** (`impaleUptime`, 100 by default) is the share of hits
+that find an impale to extract, and **Impales Extracted per Hit** (`impaleExtractionCount`) caps the number.
+Other options appear only when something in the build uses them, such as **# of Impales on enemy** and
+**# of Festering Wounds on enemy**. A source reads "unavailable" when its skill no longer stores impale. The
+Calcs tab has an Impale section with the stored and extracted damage.
+
+In PoE2 **Are you in Stealth?** (`conditionInStealth`) makes attacks count as Ambushing, which spends Darkness
+for 2% more damage per point. **Darkness** (`multiplierDarkness`) sets how much the build has; empty means its
+maximum, shown in grey. It appears only when the build has a source of Darkness. The DPS then assumes every use Ambushes, so
+treat it as the opening hit unless the build re-enters Stealth each time. Ethereal Knives and thrown traps do not
+Ambush. **Detonate used from Stealth?** makes traps Ambush, and **Is Eclipse active?** makes attacks count as
+Ambushing at maximum Darkness. **Darkness spent in past 8s** feeds the passives that scale with it. The Calcs tab
+has a Darkness section with the regeneration rate and the time to fill. **# of Shades in range**
+(`multiplierActiveShades`) adds a Shade Echo at 50% less damage per Shade to Ambushing melee attacks, up to the
+Shade Limit; for Nightmare's Shade Whip it is the number of demonic Shades. **Is the enemy Haunted?** and
+**# of Shadowcloak stacks** appear when the build has a source of them.
 
 ### Notes
 
@@ -662,9 +727,11 @@ to refund it. PoE1 allows 150 points. Hold Alt over a passive with options to pi
 tree; the side panel's **Choices** list does the same. The bar holds the plan list (its menu has
 **New plan**, **Rename** and **Delete plan**), search (Ctrl+F, Enter jumps to the next match), a dropdown that
 shows, fades or hides unallocated passives (U; search matches and highlights stay visible), Fit (F), Undo and Redo
-(Ctrl+Z, Ctrl+Y), **Optimize** (keeps the plan's notables, keystones, wormholes and end passives and finds a route
+(Ctrl+Z, Ctrl+Y), **Optimize** (keeps the plan's notables, keystones, wormholes, end passives and locked passives and finds a route
 to them with fewer points; Undo puts the old route back), **Reset**, and the share code menu (**Copy share code**,
-**Open a share code**). Pasting a share code anywhere on the tab opens it. In PoE1, click a mastery (the icon at the
+**Open a share code**). Shift+click a passive to lock it, so Optimize keeps it: a locked passive has a white
+ring, and Shift+click again unlocks it. After a search, the lock icon beside the count locks every match in the plan, such
+as all explicit modifier passives. Locks save with the plan; share codes leave them out. Pasting a share code anywhere on the tab opens it. In PoE1, click a mastery (the icon at the
 centre of a cluster) to highlight every cluster of that content, such as all Shrines clusters; click it again or
 press Esc to clear it. In PoE2 the side panel
 has a **Timeline** to step through the plan and add named milestones. Plans save as you go.
@@ -698,7 +765,9 @@ removes every one, and a forgotten phone must scan the code again.
 Settings fills the window: the stats sidebar and the assistant panel are hidden while it is open, and Ctrl+B does
 nothing until it closes.
 
-- **General**: language, **Startup** ("Start with an empty build": off reopens the last build; on
+- **General**: language, **Saving** ("Auto-save", off by default: saves the open build to its file every 1, 2, 5, 10, 15 or 30
+  minutes when it has changes; a build without a file needs Save once first, and a file that another program
+  changed is left alone with a message until the user saves it), **Startup** ("Start with an empty build": off reopens the last build; on
   starts empty, and the Builds page still offers the last build under Unsaved session; "Keep running in
   the tray": closing the window leaves the app in the system tray with the MCP server still on, the tray
   icon opens it again or quits it, and starting the app again brings it back from the tray; "Start when
@@ -757,10 +826,14 @@ nothing until it closes.
   keyboard shortcuts.
 - **Assistant**: choose and set up the provider (Claude Code, Codex, GitHub Copilot, Cursor, Grok,
   Kimi Code, OpenCode, Antigravity, Ollama on this computer, llama.cpp on this computer (a running
-  llama-server, at http://localhost:8080/v1 unless the Address is changed), or OpenAI-compatible for a
-  server such as LiteLLM, llama-swap or LM Studio), sign in, pick models, and "Ask before each change".
+  llama-server, at http://localhost:8080/v1 unless the Address is changed), OpenRouter (using an
+  OpenRouter API key, shared with Experimental if already saved), or OpenAI-compatible for a
+  server such as LiteLLM, llama-swap or LM Studio), sign in, pick models, "Ask before each change",
+  and **Allowed folders** (local folders the assistant is allowed to read, such as your own build
+  files, notes or build corpus; read-only).
   Each provider has an on/off switch; the app never starts a provider that is off and shows it as Off.
-  Ollama, llama.cpp and OpenAI-compatible have an Address and an optional API key; OpenAI-compatible needs an Address
+  Ollama, llama.cpp, OpenRouter and OpenAI-compatible have an Address and an API key (required for
+  OpenRouter, optional for the others); OpenAI-compatible needs an Address
   (the base URL, usually ending in /v1) before it lists models. Claude Code or Codex signed in with an
   API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
   ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
@@ -794,7 +867,9 @@ narrow one they open over it. Right-click a thread for Pin, Rename and Delete. C
 thread, Ctrl+Shift+[ and ] switch threads. Each reply is headed by the model that wrote it. The
 composer has the model picker, reasoning effort, speed, and **Auto** or **Supervised**
 for changes; Supervised asks before each change. Every web lookup asks first. After a reply that
-changed the build, a bar shows the stat changes with **Keep** and **Undo**. Enter sends,
+changed the build, a bar shows the stat changes with **Keep** and **Undo**. The assistant can start a new
+build with a class and ascendancy while another is open; it asks first only if that build has unsaved
+changes, and Undo brings it back. Enter sends,
 Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphone button records;
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
 "Hey Redux" and a question sends it hands-free, even with the game focused (when it wakes on other

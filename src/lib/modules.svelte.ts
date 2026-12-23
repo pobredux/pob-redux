@@ -1,5 +1,5 @@
 import { m } from "$lib/paraglide/messages";
-import { moduleOf, OPTIMISE_SECTIONS, OVERVIEW_SECTIONS, parseId, SIDEBAR_PANEL, SIDEBAR_SECTIONS, TOOLS_SECTIONS, viewOf, type ModuleId, type Owner, type PageView } from "$lib/layout";
+import { ITEM_SECTIONS, moduleOf, OPTIMISE_SECTIONS, OVERVIEW_SECTIONS, parseId, SIDEBAR_PANEL, SIDEBAR_SECTIONS, TOOLS_SECTIONS, viewOf, type ModuleId, type Owner, type PageView } from "$lib/layout";
 import { sidebarCardTitle } from "$lib/sidebar-groups";
 import { tabList } from "$lib/state/tabs.svelte";
 import { viewDef } from "$lib/view-registry";
@@ -18,6 +18,15 @@ const OVERVIEW_TITLES: Record<(typeof OVERVIEW_SECTIONS)[number], () => string> 
   regex: () => m.ov_regex(),
 };
 
+const ITEM_TITLES: Record<(typeof ITEM_SECTIONS)[number], () => string> = {
+  controls: () => m.layout_mod_item_tools(),
+  equipment: () => m.items_equipment(),
+  slots: () => m.items_slots(),
+  list: () => m.items_in_build(),
+  jewels: () => m.items_jewel_sockets(),
+  database: () => m.items_database(),
+};
+
 const OPTIMISE_TITLES: Record<(typeof OPTIMISE_SECTIONS)[number], () => string> = {
   review: () => m.opt_review(),
   gear: () => m.opt_gear(),
@@ -30,7 +39,7 @@ const TOOLS_TITLES: Record<(typeof TOOLS_SECTIONS)[number], () => string> = {
   regex: () => m.tools_regex(),
 };
 
-const FIXED_OWNERS: Owner[] = ["overview", "optimise", "tools", "sidebar"];
+const FIXED_OWNERS: Owner[] = ["overview", "items", "optimise", "tools", "sidebar"];
 
 class ModuleRegistry {
   private sections = $state<Partial<Record<Owner, ModuleEntry[]>>>({});
@@ -47,6 +56,7 @@ class ModuleRegistry {
 
   list(owner: Owner): ModuleEntry[] {
     if (owner === "overview") return OVERVIEW_SECTIONS.map((s) => ({ id: `overview.${s}`, title: OVERVIEW_TITLES[s]() }));
+    if (owner === "items") return ITEM_SECTIONS.map((s) => ({ id: `items.${s}`, title: ITEM_TITLES[s]() }));
     if (owner === "optimise") return OPTIMISE_SECTIONS.map((s) => ({ id: `optimise.${s}`, title: OPTIMISE_TITLES[s]() }));
     if (owner === "tools") return TOOLS_SECTIONS.map((s) => ({ id: `tools.${s}`, title: TOOLS_TITLES[s]() }));
     if (owner === "sidebar") return SIDEBAR_SECTIONS.map((s) => ({ id: `sidebar.${s}`, title: sidebarCardTitle(s) }));
@@ -77,7 +87,7 @@ class ModuleRegistry {
   groups(): ModuleGroup[] {
     const out: ModuleGroup[] = tabList().map((tab) => {
       const v = tab.id;
-      const owner = (["overview", "calcs", "config"] as const).find((o) => o === v);
+      const owner = (["overview", "items", "calcs", "config"] as const).find((o) => o === v);
       const sections =
         v === "tools" ? [...this.list("tools"), ...this.list("optimise").map((e) => ({ ...e, title: this.fullTitle(e.id) }))] : owner ? this.list(owner) : [];
       return { key: v, label: tab.label, icon: tab.icon, whole: moduleOf(v), sections };

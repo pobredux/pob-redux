@@ -23,7 +23,7 @@
 <ul class="choice">
   {#each options as o (o.key)}
     <li>
-      <button type="button" class:on={o.checked} class:dim={o.dim} aria-pressed={o.checked} onclick={o.onpick}>
+      <button type="button" class={{ on: o.checked, dim: o.dim }} aria-pressed={o.checked} onclick={o.onpick}>
         {#if o.src}
           <img class="art" src={o.src} alt="" />
         {:else if o.art !== undefined}

@@ -580,8 +580,7 @@
         <div class="segments">
           {#each shortLevels as label, strictness}
             <button
-              class="btn sm"
-              class:on={data.settings.strictness === strictness}
+              class={["btn sm", { on: data.settings.strictness === strictness }]}
               aria-pressed={data.settings.strictness === strictness}
               title={levels[strictness]}
               disabled={busy}
@@ -629,11 +628,11 @@
               {/if}
             </div>
             {#each ["weapons", "armours"] as kind}
-              {@const key = kind as "weapons" | "armours"}
+              {const key = $derived(kind as "weapons" | "armours")}
               <h3>{key === "weapons" ? m.loot_filter_weapons() : m.loot_filter_armours()}</h3>
               <div class="chips">
                 {#each data.detected[key] as id}
-                  <button class="btn sm" class:on={fit?.[key].includes(id)} aria-pressed={fit?.[key].includes(id) ?? false} onclick={() => toggleFit(key, id)}>
+                  <button class={["btn sm", { on: fit?.[key].includes(id) }]} aria-pressed={fit?.[key].includes(id) ?? false} onclick={() => toggleFit(key, id)}>
                     {tagLabel(id)}
                   </button>
                 {/each}
@@ -711,11 +710,10 @@
       <nav class="sections" aria-label={m.loot_filter_groups()}>
         {@render search()}
         {#each navigationGroups as group, index}
-          <div class="nav-group" class:extra={index > 0}>
+          <div class={["nav-group", { extra: index > 0 }]}>
             {#each group as section}
               <button
-                class="section"
-                class:active={sectionId === section.id}
+                class={["section", { active: sectionId === section.id }]}
                 aria-current={sectionId === section.id ? "page" : undefined}
                 onclick={() => chooseSection(section.id)}
               >
@@ -753,7 +751,7 @@
               {m.loot_filter_add_rule()}
             </button>
           {:else}
-            <button class="btn sm" class:on={onlyChanged} aria-pressed={onlyChanged} onclick={() => onlyChanged = !onlyChanged}>
+            <button class={["btn sm", { on: onlyChanged }]} aria-pressed={onlyChanged} onclick={() => onlyChanged = !onlyChanged}>
               {m.loot_filter_only_changed()}
             </button>
           {/if}
@@ -765,14 +763,14 @@
               {#if found.some((item) => item.by_rarity)}
                 <div class="segments" role="group" aria-label={m.loot_filter_rarity_drop()}>
                   {#each rarities as [id, label]}
-                    <button class="btn sm" class:on={rarity === id} aria-pressed={rarity === id} onclick={() => rarity = id}>{label}</button>
+                    <button class={["btn sm", { on: rarity === id }]} aria-pressed={rarity === id} onclick={() => rarity = id}>{label}</button>
                   {/each}
                 </div>
               {/if}
               {#if found.some((item) => item.by_area)}
                 <div class="segments" role="group" aria-label={m.loot_filter_where()}>
-                  <button class="btn sm" class:on={!maps} aria-pressed={!maps} onclick={() => maps = false}>{m.loot_filter_where_campaign()}</button>
-                  <button class="btn sm" class:on={maps} aria-pressed={maps} onclick={() => maps = true}>{m.loot_filter_where_maps()}</button>
+                  <button class={["btn sm", { on: !maps }]} aria-pressed={!maps} onclick={() => maps = false}>{m.loot_filter_where_campaign()}</button>
+                  <button class={["btn sm", { on: maps }]} aria-pressed={maps} onclick={() => maps = true}>{m.loot_filter_where_maps()}</button>
                 </div>
               {/if}
             </div>
@@ -780,7 +778,7 @@
           <div class="found scope-dark scroll-hint" {@attach scrollHint}>
             {@render undoRow()}
             {#each found as item (`${item.is_class} ${item.name}`)}
-              {@const special = item.steps.filter((step) => !step.normal)}
+              {const special = $derived(item.steps.filter((step) => !step.normal))}
               <section class="item">
                 <div class="item-head">
                   <h3>{foundName(item)}</h3>
@@ -819,7 +817,7 @@
               <p class="order">{m.loot_filter_rule_order()}</p>
             {/if}
             {#each data.settings.rules as rule, index}
-              <div class="rule-row" class:hidden={rule.action === "hide"} class:selected={ruleIndex === index}>
+              <div class={["rule-row", { hidden: rule.action === "hide", selected: ruleIndex === index }]}>
                 <span class="num rule-number">{index + 1}</span>
                 <button class="rule-main" disabled={busy} onclick={() => editRule(rule, index)}>
                   <span class="drop" style={previewStyle(rulePreview(rule))}>{rule.base_types[0] || rule.name}</span>
@@ -862,13 +860,11 @@
                 <div class="family" role="row"><span role="columnheader">{family.label}</span></div>
               {/if}
               {#each family.tiers as tier (tierKey(tier))}
-                {@const key = tierKey(tier)}
-                {@const beam = effectOf<Beam>(tier.look.beam)}
-                {@const icon = effectOf<MapIcon>(tier.look.icon)}
+                {const key = $derived(tierKey(tier))}
+                {const beam = $derived(effectOf<Beam>(tier.look.beam))}
+                {const icon = $derived(effectOf<MapIcon>(tier.look.icon))}
                 <div
-                  class="tier"
-                  class:selected={selectedKey === key}
-                  class:hidden={!tier.shown}
+                  class={["tier", { selected: selectedKey === key, hidden: !tier.shown }]}
                   role="row"
                   aria-selected={selectedKey === key}
                   tabindex="-1"
@@ -890,7 +886,7 @@
                       </svg>
                     {/if}
                     {#if gearSections.includes(sectionId)}
-                      {@const when = conditionsText(tier.conditions.filter(unusual))}
+                      {const when = $derived(conditionsText(tier.conditions.filter(unusual)))}
                       <span class="tier-when" title={when}>{when}</span>
                     {/if}
                   </span>
@@ -899,8 +895,7 @@
                   </span>
                   <span role="gridcell">
                     <button
-                      class="eye"
-                      class:off={!tier.shown}
+                      class={["eye", { off: !tier.shown }]}
                       aria-pressed={tier.shown}
                       aria-label={`${m.loot_filter_show()}: ${tierRowLabel(tier, true)}`}
                       title={tier.shown ? m.loot_filter_hide() : m.loot_filter_show()}
@@ -960,11 +955,11 @@
               {tierRowLabel(selected, false)}
             </h2>
             <div class="segments" role="group" aria-label={m.loot_filter_visibility()}>
-              <button class="btn sm" class:on={selected.shown} aria-pressed={selected.shown} disabled={busy} onclick={() => tierLook(selected, { show: true })}>
+              <button class={["btn sm", { on: selected.shown }]} aria-pressed={selected.shown} disabled={busy} onclick={() => tierLook(selected, { show: true })}>
                 <Icon name="eye" size={12} />
                 {m.loot_filter_show()}
               </button>
-              <button class="btn sm" class:on={!selected.shown} aria-pressed={!selected.shown} disabled={busy} onclick={() => tierLook(selected, { show: false })}>
+              <button class={["btn sm", { on: !selected.shown }]} aria-pressed={!selected.shown} disabled={busy} onclick={() => tierLook(selected, { show: false })}>
                 <Icon name="eye-slash" size={12} />
                 {m.loot_filter_hide()}
               </button>
@@ -996,7 +991,7 @@
               <h3>{m.loot_filter_items({ count: String(selected.item_count) })}</h3>
               <div class="base-types">
                 {#each selected.base_types as item}
-                  <span class:mark={item === focusItem}>{item}</span>
+                  <span class={{ mark: item === focusItem }}>{item}</span>
                 {/each}
               </div>
             {:else}
@@ -1067,8 +1062,8 @@
 {/snippet}
 
 {#snippet placeRow(name: string, look: Look, shown: boolean, place: string, section: string, when: string, current: boolean, open: () => void)}
-  {@const sectionLabel = navigation.find((entry) => entry.id === section)?.label ?? ""}
-  <button class="place" class:hidden={!shown} class:selected={current} aria-current={current ? "true" : undefined} onclick={open}>
+  {const sectionLabel = $derived(navigation.find((entry) => entry.id === section)?.label ?? "")}
+  <button class={["place", { hidden: !shown, selected: current }]} aria-current={current ? "true" : undefined} onclick={open}>
     <span class="place-label"><span class="drop" style={previewStyle(look)}>{name}</span></span>
     <span class="place-name">
       {place}
@@ -1082,9 +1077,9 @@
 {/snippet}
 
 {#snippet stepRow(step: Step, item: Found)}
-  {@const tier = tierOf(step)}
-  {@const rule = data?.settings.rules[ruleOf(step)]}
-  {@const when = conditionsText(step.conditions)}
+  {const tier = $derived(tierOf(step))}
+  {const rule = $derived(data?.settings.rules[ruleOf(step)])}
+  {const when = $derived(conditionsText(step.conditions))}
   {#if rule}
     {@render placeRow(foundName(item), rulePreview(rule), step.shown, m.loot_filter_your_rule({ name: rule.name }), "rules", when, sectionId === "rules" && ruleIndex === ruleOf(step), () => openStep(step, item))}
   {:else if tier}

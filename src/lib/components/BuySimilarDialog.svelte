@@ -163,8 +163,8 @@
       {:else if info}
         {#if weights?.length && "raw" in target}
           <div class="seg" role="radiogroup" aria-label={m.buy_title()}>
-            <button role="radio" aria-checked={weighted} class:on={weighted} onclick={() => (weighted = true)}>{m.buy_mode_weighted()}</button>
-            <button role="radio" aria-checked={!weighted} class:on={!weighted} onclick={() => (weighted = false)}>{m.buy_mode_exact()}</button>
+            <button role="radio" aria-checked={weighted} class={{ on: weighted }} onclick={() => (weighted = true)}>{m.buy_mode_weighted()}</button>
+            <button role="radio" aria-checked={!weighted} class={{ on: !weighted }} onclick={() => (weighted = false)}>{m.buy_mode_exact()}</button>
           </div>
         {/if}
         <div class="row">
@@ -233,7 +233,7 @@
 
         <div class="grid mods" hidden={weighted}>
           {#each info.mods as mod, i}
-            <label class="chk small span2" class:off={!mod.searchable} title={mod.searchable ? "" : m.buy_mod_unsearchable()}>
+            <label class={["chk small span2", { off: !mod.searchable }]} title={mod.searchable ? "" : m.buy_mod_unsearchable()}>
               <input type="checkbox" bind:checked={mods[i].checked} disabled={!mod.searchable} />
               <span class="lines">{#each mod.lines as l}<span class="line"><PobText text={gameLocale.statLine(l)} /></span>{/each}</span>
             </label>

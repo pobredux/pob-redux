@@ -65,14 +65,13 @@
 <div class="outbar">
   <div class="outrow">
     <input
-      class="input mono outinput"
-      class:over
+      class={["input mono outinput", { over }]}
       readonly
       value={query}
       placeholder={m.regex_empty_output()}
       onclick={(e) => e.currentTarget.select()}
     />
-    <span class="meter num" class:warn={length > limit - 40 && !over} class:over>
+    <span class={["meter num", { warn: length > limit - 40 && !over, over }]}>
       {m.regex_char_count({ count: length, limit })}
     </span>
     <button class="btn sm primary" onclick={copy} disabled={!query}>
@@ -81,7 +80,7 @@
     <button class="btn sm" onclick={save} disabled={!query || saved || naming !== null} title={saved ? m.regex_saved_title() : undefined}>
       {saved ? m.regex_saved() : m.regex_save()}
     </button>
-    <button type="button" class="btn sm" class:active={tester} onclick={() => (tester = !tester)}>
+    <button type="button" class={["btn sm", { active: tester }]} onclick={() => (tester = !tester)}>
       {m.regex_test_toggle()}
     </button>
     <button class="btn sm ghost" onclick={onreset} disabled={!canReset}>

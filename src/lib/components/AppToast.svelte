@@ -94,7 +94,7 @@
 </script>
 
 {#if toast && toast.key !== dismissed}
-  <div class="toast" class:failed={toast.kind === "failed" || toast.kind === "warn"} role="status" aria-live="polite" transition:fade={{ duration: 150 }}>
+  <div class={["toast", { failed: toast.kind === "failed" || toast.kind === "warn" }]} role="status" aria-live="polite" transition:fade={{ duration: 150 }}>
     <div class="head">
       {#if toast.kind === "done"}<span class="ok"><Icon name="check" size={13} /></span>{/if}
       <span class="title">{toast.title}</span>

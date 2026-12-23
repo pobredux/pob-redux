@@ -51,7 +51,7 @@
 
 <div class="blocks">
   {#each data.customBlocks as b (b.index)}
-    <div class="block" class:off={!b.enabled}>
+    <div class={["block", { off: !b.enabled }]}>
       <div class="bhead">
         <input
           type="checkbox"
@@ -79,7 +79,7 @@
       {#if badLines(b).length}
         <div class="bstatus">
           {#each badLines(b) as l}
-            <div class="bline" class:partial={l.status === "partial"}>
+            <div class={["bline", { partial: l.status === "partial" }]}>
               <span class="mark">{l.status === "partial" ? "~" : "✕"}</span>
               <span class="mono"><PobText text={l.text.trim()} /></span>
               <span class="dim">{l.status === "partial" ? m.config_line_partial() : m.config_line_unknown()}</span>

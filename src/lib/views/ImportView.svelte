@@ -3,6 +3,7 @@
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { keepScroll } from "$lib/view-memory";
   import { onMount, untrack } from "svelte";
+  import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { open, save } from "@tauri-apps/plugin-dialog";
   import {
@@ -18,6 +19,7 @@
     createBuildFolder,
     deleteBuildFolder,
     renameBuildFolder,
+    buildLinkSite,
     fetchBuildCode,
     isMobalyticsLink,
     resolveMobalytics,
@@ -44,18 +46,22 @@
     type MobalyticsBuild,
     type MobalyticsVariant,
     type MaxrollGuide,
+    type MaxrollPlanner,
     type MaxrollPobLink,
   } from "$lib/engine.svelte";
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
   import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
+  import { checkImport, type ImportCheck } from "$lib/import-check";
   import { planner, findSet, AUTHOR_KEY, type PlannerLink } from "$lib/state/planner.svelte";
   import { game } from "$lib/state/game.svelte";
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
   import { characterSync } from "$lib/state/character-sync.svelte";
   import { confirm } from "$lib/state/confirm.svelte";
+  import AccountMenu from "$lib/components/AccountMenu.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
+  import Spinner from "$lib/components/Spinner.svelte";
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import CommunityBuilds from "$lib/views/CommunityBuilds.svelte";
@@ -928,6 +934,7 @@
   let plannerMode = $state<PlannerMode>("current");
   let plannerAuto = $state(true);
   let plannerNotes = $state(true);
+  let plannerLevels = $state(true);
   let plannerBusy = $state(false);
   let plannerSets = $state<PlannerVariants | null>(null);
   let plannerRows = $state<PlannerRow[]>([]);
@@ -941,6 +948,11 @@
     ["levelling", m.import_planner_mode_levelling(), m.import_planner_mode_levelling_hint()],
   ]);
   const rowKey = (rows: PlannerRow[]) => JSON.stringify(rows.map((r) => [r.name.trim(), r.tree.id, r.items.id, r.skills.id]));
+  const plannerHasPath = $derived.by(() => {
+    if (!plannerSets) return false;
+    const used = plannerMode === "current" ? [plannerSets.open.tree] : plannerRows.map((r) => r.tree.id);
+    return plannerSets.trees.some((t) => t.path && used.includes(t.id));
+  });
   const plannerCustom = $derived(!!plannerSets && rowKey(plannerRows) !== rowKey(plannerSets.rows));
   const plannerChecks = $derived.by(() => {
     const sets = plannerSets;
@@ -996,6 +1008,7 @@
     plannerMode = plannerSplit ? (link?.mode ?? "current") : "current";
     plannerAuto = !!build.info?.file && (link ? planner.isAuto(link) : true);
     plannerNotes = link?.notes ?? true;
+    plannerLevels = link?.levels ?? true;
     plannerOpen = true;
   }
 
@@ -1028,6 +1041,7 @@
         target,
         rows: plannerMode !== "current" && plannerCustom ? $state.snapshot(plannerRows) : null,
         notes: plannerNotes,
+        levels: plannerLevels,
         auto: plannerAuto,
         written: before?.written,
       };
@@ -1066,6 +1080,30 @@
   }
 
   let importOpen = $state(false);
+  let codeCheck = $state.raw<ImportCheck | null>(null);
+  $effect(() => {
+    const text = code;
+    if (!importOpen || !text.trim()) {
+      codeCheck = null;
+      return;
+    }
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const r = await checkImport(text, buildLinkSite).catch(() => null);
+      if (!stale) codeCheck = r;
+    }, 150);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  });
+  const checkProblem = $derived(
+    codeCheck?.kind !== "bad"
+      ? null
+      : { unknown: m.import_check_unknown, damaged: m.import_check_damaged, site: m.import_check_site, notBuild: m.import_check_not_build }[codeCheck.why](),
+  );
+  const fileTypes = $derived(game.isPoe2 ? ["xml", "build"] : ["xml"]);
+  const fileTypesText = $derived(fileTypes.map((t) => `.${t}`).join(", "));
   let importBox = $state<HTMLElement>();
   function onWindowPointer(e: PointerEvent) {
     if (importOpen && importBox && !importBox.contains(e.target as Node)) importOpen = false;
@@ -1257,7 +1295,7 @@
     else void importCharacter(c);
   }
 
-  // A Maxroll guide with more than one PoB link: the user picks which to load.
+  // A Maxroll page with more than one build: the user picks which to load.
   let guide = $state<MaxrollGuide | null>(null);
   let guideBusy = $state(false);
 
@@ -1267,6 +1305,17 @@
       if (await loadCodeOrLink(l.url)) guide = null;
     } catch (e) {
       build.error = String(e);
+    } finally {
+      guideBusy = false;
+    }
+  }
+
+  async function plannerImport(p: MaxrollPlanner, index?: number) {
+    guideBusy = true;
+    try {
+      const own = index === undefined ? "" : p.builds[index].name;
+      await runGameImport(() => engine.importMaxrollPlanner(p.json, p.url, own ? `${p.name} - ${own}` : p.name, index));
+      if (!build.error) guide = null;
     } finally {
       guideBusy = false;
     }
@@ -1289,8 +1338,12 @@
       fetching = true;
       try {
         const r = await resolveMaxroll(text);
-        if (r.links.length === 1) await loadCodeOrLink(r.links[0].url);
-        else {
+        const builds = r.planners.reduce((n, p) => n + p.builds.length, 0);
+        if (r.links.length === 1 && !builds) await loadCodeOrLink(r.links[0].url);
+        else if (builds === 1 && !r.links.length) {
+          importOpen = false;
+          await plannerImport(r.planners[0], 0);
+        } else {
           guide = r;
           importOpen = false;
         }
@@ -1378,21 +1431,51 @@
     try {
       p = await open({
         multiple: false,
-        filters: [{ name: "Builds", extensions: ["xml", "build"] }],
+        filters: [{ name: "Builds", extensions: fileTypes }],
       });
     } catch (e) {
       build.error = m.import_open_dialog_failed({ error: String(e) });
       return;
     }
-    if (typeof p === "string") {
-      if (p.toLowerCase().endsWith(".build")) {
-        await importGameBuildFile(p, p.replace(/^.*[\\/]/, "").replace(/\.build$/i, ""));
-      } else {
-        noteRecent(p);
-        await build.loadFile(p);
-      }
+    if (typeof p === "string") await openPath(p);
+  }
+
+  async function openPath(p: string) {
+    if (p.toLowerCase().endsWith(".build")) {
+      await importGameBuildFile(p, p.replace(/^.*[\\/]/, "").replace(/\.build$/i, ""));
+    } else {
+      noteRecent(p);
+      await build.loadFile(p);
     }
   }
+
+  $effect(() => {
+    if (!ui.openFileAsked) return;
+    untrack(() => {
+      ui.openFileAsked = false;
+      void openXml();
+    });
+  });
+
+  let dropping = $state<{ name: string | null } | null>(null);
+  function droppedBuild(paths: string[]): string | null {
+    return paths.length === 1 && fileTypes.some((t) => paths[0].toLowerCase().endsWith(`.${t}`)) ? paths[0] : null;
+  }
+  $effect(() => {
+    const off = getCurrentWebview().onDragDropEvent(({ payload }) => {
+      if (payload.type === "enter") {
+        dropping = payload.paths.length ? { name: droppedBuild(payload.paths)?.replace(/^.*[\\/]/, "") ?? null } : null;
+      } else if (payload.type !== "over") {
+        dropping = null;
+        const path = payload.type === "drop" ? droppedBuild(payload.paths) : null;
+        if (path && build.busy === 0) {
+          importOpen = false;
+          void openPath(path);
+        }
+      }
+    });
+    return () => void off.then((f) => f());
+  });
 
   async function saveAs() {
     const r = await build.saveAs();
@@ -1522,15 +1605,15 @@
 {/snippet}
 
 {#snippet navItem(id: string, label: string, count: number, title?: string)}
-  <button class="nav" class:on={activeSource === id} aria-current={activeSource === id ? "true" : undefined} {title} onclick={() => pickSource(id)}>
+  <button class={["nav", { on: activeSource === id }]} aria-current={activeSource === id ? "true" : undefined} {title} onclick={() => pickSource(id)}>
     <span class="nlabel">{label}</span>
     <span class="num ncount">{count}</span>
   </button>
 {/snippet}
 
 {#snippet plannerRow(gb: GameBuild, inAll: boolean)}
-  {@const w = whoOf(null, gb.ascendancy)}
-  <div class="row" class:gbrow={!inAll} class:sel={selected === gb.path}>
+  {const w = $derived(whoOf(null, gb.ascendancy))}
+  <div class={["row", { gbrow: !inAll, sel: selected === gb.path }]}>
     <button
       class="name"
       aria-pressed={selected === gb.path}
@@ -1563,10 +1646,10 @@
 {/snippet}
 
 {#snippet charRow(c: CharRow)}
-  {@const w = charWho(c)}
-  {@const id = `char:${c.key}`}
-  {@const open = c.name === openCharacter}
-  <div class="row" class:sel={selected === id}>
+  {const w = $derived(charWho(c))}
+  {const id = $derived(`char:${c.key}`)}
+  {const open = $derived(c.name === openCharacter)}
+  <div class={["row", { sel: selected === id }]}>
     <button
       class="name"
       aria-pressed={selected === id}
@@ -1625,7 +1708,7 @@
           }
         }}
       >
-        <span class="caret" class:open>▸</span>
+        <span class={["caret", { open }]}>▸</span>
         <Icon name={open ? "folder-open" : "folder"} size={16} />
         <span class="nname"><span class="ntrunc">{folderName(f)}</span></span>
         <span class="num dim fcount">{count}</span>
@@ -1646,7 +1729,7 @@
     </span>
   </div>
   {#if shareUrl && shareUrl.path === path}
-    {@const url = shareUrl.url}
+    {const url = $derived(shareUrl.url)}
     <div class="arow">
       <input class="input grow mono" readonly value={url} aria-label={m.import_what_link()} onfocus={(e) => (e.target as HTMLInputElement).select()} />
       <button class="btn sm" onclick={() => copyToClipboard(url, m.import_what_link())}>{m.common_copy_button()}</button>
@@ -1656,8 +1739,7 @@
 
 {#snippet moreButton(target: CtxTarget)}
   <button
-    class="ibtn more"
-    class:on={!!ctx && ctxPath(ctx) === ctxPath(target)}
+    class={["ibtn more", { on: !!ctx && ctxPath(ctx) === ctxPath(target) }]}
     aria-haspopup="menu"
     title={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
     aria-label={target.kind === "planner" ? m.builds_planner_menu() : m.builds_build_menu()}
@@ -1669,8 +1751,7 @@
 {#snippet sortHead(key: SortKey, label: string, cls: string)}
   {#if sortable}
     <button
-      class="th {cls}"
-      class:on={sort.key === key}
+      class={["th", cls, { on: sort.key === key }]}
       title={m.builds_sort_by({ column: label })}
       aria-label={sort.key === key ? `${label}, ${sort.desc ? m.builds_sorted_desc() : m.builds_sorted_asc()}` : m.builds_sort_by({ column: label })}
       onclick={() => sortBy(key)}
@@ -1683,11 +1764,11 @@
 {/snippet}
 
 {#snippet buildRow(b: BuildEntry, depth = 0)}
-  {@const w = whoOf(b.class_name, b.ascend_class_name)}
-  {@const main = skillOf(b)}
-  {@const hit = tokens.length ? hitNote(b) : null}
-  {@const opened = openedAt[b.path]}
-  <div class="row" class:sel={selPath === b.path} style:--depth={depth}>
+  {const w = $derived(whoOf(b.class_name, b.ascend_class_name))}
+  {const main = $derived(skillOf(b))}
+  {const hit = $derived(tokens.length ? hitNote(b) : null)}
+  {const opened = $derived(openedAt[b.path])}
+  <div class={["row", { sel: selPath === b.path }]} style:--depth={depth}>
     <button
       class="name"
       aria-pressed={selPath === b.path}
@@ -1723,8 +1804,8 @@
 {#snippet viewSwitch()}
   <div class="hcell hrail">
     <div class="seg" role="group" aria-label={m.builds_source()}>
-      <button class="segb" class:on={pageView === "mine"} aria-pressed={pageView === "mine"} onclick={() => pickView("mine")}>{m.builds_mine()}</button>
-      <button class="segb" class:on={pageView === "community"} aria-pressed={pageView === "community"} title={m.builds_community_title()} onclick={() => pickView("community")}>
+      <button class={["segb", { on: pageView === "mine" }]} aria-pressed={pageView === "mine"} onclick={() => pickView("mine")}>{m.builds_mine()}</button>
+      <button class={["segb", { on: pageView === "community" }]} aria-pressed={pageView === "community"} title={m.builds_community_title()} onclick={() => pickView("community")}>
         <Icon name="users-three" size={13} />{m.builds_community()}
       </button>
     </div>
@@ -1732,14 +1813,12 @@
 {/snippet}
 
 <div
-  class="page"
-  class:resizing={railDrag}
+  class={["page", { resizing: railDrag }]}
   bind:clientWidth={pageWidth}
   style:grid-template-columns={`minmax(${MIN_RAIL}px, ${railShown}px) minmax(290px, 1fr) minmax(300px, 380px)`}
 >
   <div
-    class="railgrip"
-    class:dragging={railDrag}
+    class={["railgrip", { dragging: railDrag }]}
     role="slider"
     aria-label={m.builds_resize_rail()}
     aria-valuenow={railShown}
@@ -1763,10 +1842,15 @@
         <input class="input" placeholder={m.builds_search()} aria-label={m.builds_search_label()} bind:value={filter} bind:this={filterEl} />
         {#if !filter}<Kbd keys="Mod+F" hint />{/if}
       </span>
-    </div>
-    <div class="hcell hside">
+      {#if ggg.account}
+        <AccountMenu />
+      {:else if ggg.ready}
+        <button class="btn" onclick={signIn} disabled={ggg.signingIn} aria-busy={ggg.signingIn}>
+          {#if ggg.signingIn}<Spinner />{:else}<Icon name="user" size={14} />{/if}<span>{m.import_ggg_sign_in()}</span>
+        </button>
+      {/if}
       <div class="importwrap" bind:this={importBox}>
-        <button class="btn" class:on={importOpen} aria-expanded={importOpen} aria-haspopup="dialog" onclick={() => (importOpen = !importOpen)}>
+        <button class={["btn", { on: importOpen }]} aria-expanded={importOpen} aria-haspopup="dialog" onclick={() => (importOpen = !importOpen)}>
           <Icon name="arrow-square-in" size={14} />{m.import_title()}<Icon name="caret-down" size={11} />
         </button>
         {#if importOpen}
@@ -1778,21 +1862,47 @@
             </div>
             <div class="popbody">
               <!-- svelte-ignore a11y_autofocus -->
-              <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
+              <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus aria-describedby="import-check"></textarea>
+              <p id="import-check" class={["small checkline", { problem: checkProblem }]} aria-live="polite">
+                {#if checkProblem}
+                  {checkProblem}
+                {:else if codeCheck?.kind === "link"}
+                  {m.import_check_link({ site: codeCheck.site })}
+                {:else if codeCheck?.kind === "build"}
+                  {@render whoLine(codeCheck, codeCheck.level)}
+                  {#if codeCheck.game !== game.current}<span class="dim">{codeCheck.game === "poe1" ? "Path of Exile 1" : "Path of Exile 2"}</span>{/if}
+                {/if}
+              </p>
               <div class="actions">
                 <button class="btn primary" onclick={doImport} disabled={!code.trim() || build.busy > 0 || fetching}>
                   {fetching ? m.import_fetching() : m.import_title()}
                 </button>
                 <button class="btn" onclick={pasteImport} disabled={build.busy > 0 || fetching}>{m.import_paste_and_import()}</button>
               </div>
+              <div class="fromfile">
+                <button
+                  class="btn"
+                  onclick={() => {
+                    importOpen = false;
+                    void openXml();
+                  }}
+                  disabled={build.busy > 0}
+                ><Icon name="folder-open" size={14} />{m.import_open_file()}</button>
+                <span class="dim small">{m.import_file_hint({ types: fileTypesText })}</span>
+              </div>
             </div>
           </div>
         {/if}
       </div>
-      <button class="btn" onclick={openXml}>{m.import_open_file()}</button>
       <button class="btn primary" onclick={() => newBuild()} disabled={build.busy > 0}>{m.import_new_build()}</button>
     </div>
   </header>
+
+  {#if dropping}
+    <div class={["dropzone", { problem: !dropping.name }]}>
+      {dropping.name ? m.import_drop_open({ name: dropping.name }) : m.import_drop_bad({ types: fileTypesText })}
+    </div>
+  {/if}
 
   <div class="body">
     <nav class="rail scroll-hint" aria-label={m.builds_library()} {@attach scrollHint}>
@@ -1812,18 +1922,16 @@
             </span>
           {/if}
         </div>
-        {#if !ggg.account}
-          {#if ggg.signingIn}<p class="rnote">{m.import_ggg_waiting()}</p>{/if}
+        {#if ggg.signingIn}
+          <p class="rnote" role="status">{m.import_ggg_waiting()}</p>
           <div class="rbtns">
-            {#if ggg.signingIn}
-              {#if ggg.link}
-                <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
-              {/if}
-              <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
-            {:else}
-              <button class="btn sm primary" onclick={signIn}>{m.import_ggg_sign_in()}</button>
+            {#if ggg.link}
+              <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
             {/if}
+            <button class="btn sm" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
           </div>
+        {:else if !ggg.account}
+          {#if ggg.ready}<p class="rnote">{m.builds_characters_signed_out()}</p>{/if}
         {:else}
           {#if !game.isPoe2}
             <select class="select" value={charRealm} title={m.import_realm()} aria-label={m.import_realm()} onchange={(e) => pickRealm((e.target as HTMLSelectElement).value)}>
@@ -1861,7 +1969,7 @@
           </span>
         </div>
         {#each folderList as f (f)}
-          {@const id = `dir:${f}`}
+          {const id = $derived(`dir:${f}`)}
           <div class="frow" style:--depth={f === "" ? 0 : f.split("/").length}>
             {#if renamingFolder === f && renameWhere === "nav"}
               <!-- svelte-ignore a11y_autofocus -->
@@ -1878,8 +1986,7 @@
               />
             {:else}
               <button
-                class="nav"
-                class:on={activeSource === id}
+                class={["nav", { on: activeSource === id }]}
                 aria-current={activeSource === id ? "true" : undefined}
                 onclick={() => pickSource(id)}
                 oncontextmenu={(e) => openCtx(e, { kind: "folder", path: f, where: "nav" })}
@@ -1888,7 +1995,7 @@
                 <span class="num ncount">{inDirCount(f)}</span>
               </button>
               {#if f !== ""}
-                <span class="facts" class:open={confirmFolder === f}>
+                <span class={["facts", { open: confirmFolder === f }]}>
                   {#if confirmFolder === f}
                     <button class="act danger" onclick={() => commitDeleteFolder(f)}>{m.import_confirm()}</button>
                     <button class="act" onclick={() => (confirmFolder = null)}>{m.import_keep()}</button>
@@ -1979,7 +2086,7 @@
       </section>
     </nav>
 
-    <section class="main" class:unopened={!anyOpened} aria-label={sourceTitle}>
+    <section class={["main", { unopened: !anyOpened }]} aria-label={sourceTitle}>
       <div class="mbar">
         {#if crumbs.length > 1}
           <nav class="crumbs" aria-label={m.builds_folder_path()}>
@@ -2056,7 +2163,7 @@
             {:else}
               <div class="ahead">
                 <button class="ahead-toggle" aria-expanded={!gbCollapsed.has(group)} onclick={() => toggleAuthor(group)}>
-                  <span class="caret" class:open={!gbCollapsed.has(group)}>▸</span>
+                  <span class={["caret", { open: !gbCollapsed.has(group) }]}>▸</span>
                   <span class="aname">{group}</span>
                   <span class="dim num">{items.length}</span>
                 </button>
@@ -2152,11 +2259,11 @@
 
     <aside class="details scroll-hint" aria-label={m.builds_details()} {@attach scrollHint}>
       {#if panel === "character" && selCharacter}
-        {@const c = selCharacter}
-        {@const w = charWho(c)}
-        {@const open = c.name === openCharacter}
+        {const c = $derived(selCharacter)}
+        {const w = $derived(charWho(c))}
+        {const open = $derived(c.name === openCharacter)}
         {#snippet importNew()}
-          <button class="btn wide" class:primary={!open} onclick={() => importCharacter(c)} disabled={charBusy !== null || characterSync.busy || build.busy > 0}>
+          <button class={["btn wide", { primary: !open }]} onclick={() => importCharacter(c)} disabled={charBusy !== null || characterSync.busy || build.busy > 0}>
             {charBusy === c.key ? m.builds_char_importing() : m.builds_char_import()}
           </button>
         {/snippet}
@@ -2185,8 +2292,7 @@
             <div class="rgo">
               <span class="dim small">{m.import_reimport_into({ name: build.info.name })}</span>
               <button
-                class="btn sm"
-                class:primary={open}
+                class={["btn sm", { primary: open }]}
                 title={m.import_update_open_title()}
                 onclick={() => reimportCharacter(c)}
                 disabled={(!reimport.tree && !reimport.gear) || charBusy !== null || characterSync.busy || build.busy > 0}
@@ -2202,8 +2308,8 @@
         {/if}
         {#if open}{@render importNew()}{/if}
       {:else if panel === "file" && selEntry}
-        {@const b = selEntry}
-        {@const w = whoOf(b.class_name, b.ascend_class_name)}
+        {const b = $derived(selEntry)}
+        {const w = $derived(whoOf(b.class_name, b.ascend_class_name))}
         <div class="dhead">
           {@render art(w.cls, w.asc, 40)}
           <div class="dtitle">
@@ -2300,8 +2406,8 @@
           </div>
         {/if}
       {:else if panel === "planner" && selPlanner}
-        {@const gb = selPlanner}
-        {@const w = whoOf(null, gb.ascendancy)}
+        {const gb = $derived(selPlanner)}
+        {const w = $derived(whoOf(null, gb.ascendancy))}
         <div class="dhead">
           {@render art(w.cls, w.asc, 40)}
           <div class="dtitle">
@@ -2341,7 +2447,7 @@
           </div>
         {/if}
       {:else if panel === "open" && build.info}
-        {@const w = whoOf(build.info.className, build.info.ascendClassName)}
+        {const w = $derived(whoOf(build.info.className, build.info.ascendClassName))}
         <div class="dhead">
           {@render art(w.cls, w.asc, 40)}
           <div class="dtitle">
@@ -2447,7 +2553,7 @@
 
   {#if plannerOpen}
     <div class="overlay" role="presentation" onclick={() => !plannerBusy && (plannerOpen = false)} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
-      <div class="modal" class:rows={plannerSplit && plannerMode !== "current"} role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
+      <div class={["modal", { rows: plannerSplit && plannerMode !== "current" }]} role="dialog" aria-label={m.import_planner_dialog()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !plannerBusy && (plannerOpen = false)}>
         <div class="mhead">
           <span class="label">{m.import_planner_dialog()}</span>
           <button class="btn sm ghost" onclick={() => (plannerOpen = false)} disabled={plannerBusy}>{m.common_close()}</button>
@@ -2462,7 +2568,7 @@
             {/each}
           {/if}
           {#if plannerSplit && plannerMode !== "current" && plannerSets}
-            {@const sets = plannerSets}
+            {const sets = $derived(plannerSets)}
             <div class="prows" role="group" aria-label={plannerMode === "each" ? m.import_planner_rows_files() : m.import_planner_rows_stages()}>
               <div class="prow phead">
                 <span>{plannerMode === "each" ? m.import_planner_col_file() : m.import_planner_col_stage()}</span>
@@ -2498,6 +2604,15 @@
             <div class="mrow pchecks">
               {#each plannerChecks as line (line)}<p class="small">{line}</p>{/each}
             </div>
+          {/if}
+          {#if plannerHasPath}
+            <label class="mrow pmode">
+              <input type="checkbox" bind:checked={plannerLevels} disabled={plannerBusy} />
+              <span class="mtext">
+                <span class="mtitle">{m.import_planner_levels()}</span>
+                <span class="dim small">{m.import_planner_levels_hint()}</span>
+              </span>
+            </label>
           {/if}
           <label class="mrow pmode">
             <input type="checkbox" bind:checked={plannerNotes} disabled={plannerBusy} />
@@ -2555,7 +2670,7 @@
               {#if moba.variants.length > 1}
                 <button class="btn sm" onclick={mobaOpenAll} disabled={mobaBusy || build.busy > 0}>{m.import_open_as_one()}</button>
               {/if}
-              <button class="btn sm" class:primary={!moba.pobCode} onclick={mobaSaveAll} disabled={mobaBusy}>{m.import_moba_save_all()}</button>
+              <button class={["btn sm", { primary: !moba.pobCode }]} onclick={mobaSaveAll} disabled={mobaBusy}>{m.import_moba_save_all()}</button>
             </div>
             <div class="mvariants">
               {#each moba.variants as v (v.id)}
@@ -2573,7 +2688,7 @@
   {/if}
 
   {#if combine}
-    {@const c = combine}
+    {const c = $derived(combine)}
     <div class="overlay" role="presentation" onclick={() => !combineBusy && (combine = null)} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
       <div class="modal" role="dialog" aria-label={m.import_open_as_one_title()} tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key === "Escape" && !combineBusy && (combine = null)}>
         <div class="mhead">
@@ -2615,8 +2730,32 @@
                 <div class="mtitle">{l.name}</div>
                 <div class="dim small mtrunc" title={l.url}>{l.source}: <span class="mono">{l.url.replace(/^https?:\/\//, "")}</span></div>
               </div>
-              <button class="btn sm" class:primary={i === 0} onclick={() => guideImport(l)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
+              <button class={["btn sm", { primary: i === 0 }]} onclick={() => guideImport(l)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
             </div>
+          {/each}
+          {#each guide.planners as p, i (p.url)}
+            <div class="mrow">
+              <div class="mtext">
+                <div class="mtitle">{p.name}</div>
+                <div class="dim small mtrunc mono" title={p.url}>{p.url.replace(/^https?:\/\//, "")}</div>
+              </div>
+              {#if p.builds.length > 1}
+                <button class="btn sm" onclick={() => plannerImport(p)} disabled={guideBusy || build.busy > 0}>{m.import_open_as_one()}</button>
+              {:else}
+                <button class={["btn sm", { primary: i === 0 && !guide.links.length }]} onclick={() => plannerImport(p, 0)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
+              {/if}
+            </div>
+            {#if p.builds.length > 1}
+              <div class="mvariants">
+                {#each p.builds as b, n (n)}
+                  <div class="mvar">
+                    <span class="mvname" title={b.name}>{b.name}</span>
+                    <span class="dim small num">{m.import_maxroll_loadouts({ count: b.stages })}</span>
+                    <button class="act" onclick={() => plannerImport(p, n)} disabled={guideBusy || build.busy > 0}>{m.import_moba_open_here()}</button>
+                  </div>
+                {/each}
+              </div>
+            {/if}
           {/each}
         </div>
       </div>
@@ -2687,13 +2826,14 @@
     padding: 0 8px;
   }
   .hmain {
-    padding: 0 12px;
-  }
-  .hside {
     position: relative;
     z-index: 5;
-    justify-content: flex-end;
-    padding: 0 14px;
+    grid-column: 2 / -1;
+    padding: 0 14px 0 12px;
+  }
+  .hmain > .btn,
+  .hmain > .importwrap {
+    flex: none;
   }
   .seg {
     display: inline-flex;
@@ -2778,6 +2918,40 @@
     gap: 10px;
     padding: 10px;
     overflow-y: auto;
+  }
+  .fromfile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-0);
+  }
+  .dropzone {
+    position: absolute;
+    inset: 0;
+    z-index: 60;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+    background: color-mix(in oklab, var(--bg-0) 85%, transparent);
+    border: 1px solid var(--focus);
+    border-radius: var(--r-2);
+    font-size: 16px;
+    color: var(--fg-0);
+  }
+  .dropzone.problem {
+    border-color: var(--warn);
+    color: var(--warn);
+  }
+  .checkline {
+    display: flex;
+    gap: 8px;
+    min-height: 1.4em;
+    margin: 0;
+    color: var(--fg-1);
+  }
+  .checkline.problem {
+    color: var(--warn);
   }
   .popbody .textarea {
     height: auto;

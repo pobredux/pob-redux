@@ -14,11 +14,15 @@ mod lan;
 mod tools;
 mod plugins;
 mod library;
+mod corpus_meta;
+mod local_folders;
 mod ai;
 mod agent;
 mod browser;
 mod decide;
 mod sites;
+mod source_net;
+mod source_reader;
 mod mobalytics;
 mod maxroll;
 mod character;
@@ -596,6 +600,11 @@ pub(crate) struct FetchedCode {
 #[tauri::command]
 async fn fetch_build_code(url: String) -> Result<FetchedCode, String> {
     fetch_code(&url).await
+}
+
+#[tauri::command]
+fn build_link_site(url: String) -> Option<&'static str> {
+    sites::download_url(&url).map(|(site, _)| site)
 }
 
 #[derive(Serialize)]
@@ -1584,6 +1593,7 @@ pub fn run() {
                 session,
             });
             plugins::init(app.handle());
+            source_reader::init(app.handle());
             downloads::start(app.handle(), game, pob_root);
             watch_links(app.handle());
             #[cfg(desktop)]
@@ -1658,6 +1668,7 @@ pub fn run() {
             write_text_file,
             trash_planner_files,
             fetch_build_code,
+            build_link_site,
             mobalytics_resolve,
             maxroll_resolve,
             economy::economy_prices,
@@ -1703,9 +1714,13 @@ pub fn run() {
             ai::ai_warm_model,
             ai::ai_unload_model,
             ai::ai_chat_stream,
+            local_folders::assistant_folders_list,
+            local_folders::assistant_folders_add,
+            local_folders::assistant_folders_remove,
             agent::agent_open,
             agent::agent_send,
             agent::agent_approve,
+            agent::agent_terms,
             agent::agent_stop,
             agent::agent_configure,
             agent::agent_close,

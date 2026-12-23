@@ -48,6 +48,7 @@ function charRows(characters: GameCharacter[]): CharRow[] {
 
 class GggStore {
   account = $state<GggAccount | null>(null);
+  ready = $state(false);
   signingIn = $state(false);
   link = $state<string | null>(null);
   linkCopied = $state(false);
@@ -60,6 +61,7 @@ class GggStore {
 
   async sync() {
     this.account = await gggAccount().catch(() => null);
+    this.ready = true;
   }
 
   /** Resolves to false when the user cancelled. */

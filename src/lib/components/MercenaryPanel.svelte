@@ -126,9 +126,9 @@
     ongemhover={() => {}}
     {onleave} />
   {#each rows as s (s.slot)}
-    <div class="slot" class:child={s.parent} role="note" onmouseenter={(e) => s.itemId !== 0 && onitemhover(e, s.itemId)} onmouseleave={onleave}>
+    <div class={["slot", { child: s.parent }]} role="note" onmouseenter={(e) => s.itemId !== 0 && onitemhover(e, s.itemId)} onmouseleave={onleave}>
       <span class="sname">{s.label}</span>
-      <span class="pick" class:off={s.ignored}>
+      <span class={["pick", { off: s.ignored }]}>
         <SearchSelect
           value={String(s.itemId)}
           options={gearOptions(s)}
@@ -147,9 +147,9 @@
   <div class="subhead">{m.mercenary_skills()}</div>
   {#if !merc.type}<p class="note">{m.mercenary_choose_type()}</p>{/if}
   {#each merc.groups as g (g.index)}
-    {@const skill = g.gems.find((gem) => !gem.support)}
-    {@const name = gameLocale.gem(skill?.name ?? "")}
-    <div class="skill" class:off={!g.enabled}>
+    {const skill = $derived(g.gems.find((gem) => !gem.support))}
+    {const name = $derived(gameLocale.gem(skill?.name ?? ""))}
+    <div class={["skill", { off: !g.enabled }]}>
       <div class="srow">
         {#if g.isMainSkill}
           <span class="mainmark" role="img" title={m.sidebar_main_skill()} aria-label={m.sidebar_main_skill()}><Icon name="star-fill" /></span>
@@ -158,13 +158,13 @@
         {/if}
         <input type="checkbox" checked={g.enabled} title={m.mercenary_skill_on()} aria-label={m.mercenary_skill_on()} disabled={busy}
           onchange={(e) => act(() => engine.setMercenaryGroup(g.index, { enabled: e.currentTarget.checked }))} />
-        <span class="sk" class:bad={!g.usable} title={g.usable ? undefined : m.mercenary_skill_unusable()}>{name}</span>
+        <span class={["sk", { bad: !g.usable }]} title={g.usable ? undefined : m.mercenary_skill_unusable()}>{name}</span>
         <button class="del" title={m.mercenary_remove({ name })} aria-label={m.mercenary_remove({ name })} disabled={busy}
           onclick={() => act(() => engine.removeMercenarySkill(g.index))}><Icon name="x" size={12} /></button>
       </div>
       <div class="sups">
         {#each g.gems.filter((gem) => gem.support) as gem (gem.index)}
-          {@const sup = gameLocale.gem(gem.name ?? "")}
+          {const sup = $derived(gameLocale.gem(gem.name ?? ""))}
           <span class="sup">
             {sup}
             <button class="del" title={m.mercenary_remove({ name: sup })} aria-label={m.mercenary_remove({ name: sup })} disabled={busy}
@@ -196,7 +196,7 @@
     display: flex;
     align-items: baseline;
     gap: 8px;
-    padding: 8px 12px;
+    padding: 8px 14px;
     border-bottom: 1px solid var(--line-0);
   }
   .name {
@@ -206,7 +206,7 @@
   }
   .note {
     margin: 0;
-    padding: 6px 12px;
+    padding: 6px 14px;
     font-size: var(--fs-xs);
     color: var(--fg-3);
   }
@@ -214,7 +214,7 @@
     color: var(--warn);
   }
   .actions {
-    padding: 2px 12px 8px;
+    padding: 2px 14px 8px;
   }
   .row,
   .slot {
@@ -222,7 +222,7 @@
     grid-template-columns: 104px minmax(0, 1fr);
     align-items: center;
     gap: 8px;
-    padding: 3px 10px;
+    padding: 3px 10px 3px 14px;
     border-bottom: 1px solid var(--line-0);
   }
   .rname,
@@ -270,19 +270,19 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 6px 12px;
+    padding: 6px 14px;
     border-bottom: 1px solid var(--line-0);
     font-size: var(--fs-xs);
     color: var(--warn);
   }
   .subhead {
-    padding: 10px 12px 4px;
+    padding: 10px 14px 4px;
     font-size: var(--fs-sm);
     font-weight: 600;
     color: var(--fg-2);
   }
   .skill {
-    padding: 4px 10px 6px;
+    padding: 4px 10px 6px 14px;
     border-bottom: 1px solid var(--line-0);
   }
   .skill.off .sk,

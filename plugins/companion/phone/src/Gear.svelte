@@ -68,7 +68,7 @@
 </script>
 
 {#snippet cell(s: SlotInfo | null, label: string, area?: string)}
-  {@const it = s?.itemId ? items.get(s.itemId) : undefined}
+  {const it = $derived(s?.itemId ? items.get(s.itemId) : undefined)}
   {#if s && it}
     <button type="button" class="cell" style:grid-area={area} onclick={() => show(s, label)} aria-label="{label}: {it.name}">
       <Img class="pic" src={art(it)} />
@@ -85,7 +85,7 @@
   {#if sets.length > 1}
     <div class="sets" role="radiogroup" aria-label="Weapon set">
       {#each sets as k (k)}
-        <button type="button" role="radio" aria-checked={shownSet === k} class:on={shownSet === k} onclick={() => (set = k)}>Set {["", "I", "II", "III"][k]}</button>
+        <button type="button" role="radio" aria-checked={shownSet === k} class={{ on: shownSet === k }} onclick={() => (set = k)}>Set {["", "I", "II", "III"][k]}</button>
       {/each}
     </div>
   {/if}
@@ -107,7 +107,7 @@
     <h2>Jewels and other slots</h2>
     <ul class="list">
       {#each [...jewels, ...others] as s (s.slot)}
-        {@const it = items.get(s.itemId)}
+        {const it = $derived(items.get(s.itemId))}
         {#if it}
           <li>
             <button type="button" onclick={() => show(s, s.label ?? s.slot)}>

@@ -95,7 +95,11 @@
   "atlas_reset": "リセット",
   "atlas_reset_title": "すべてのパッシブを払い戻し",
   "atlas_optimise": "最適化",
-  "atlas_optimise_title": "同じノータブル、キーストーン、末端ノードに少ないポイントで到達します",
+  "atlas_optimise_title": "同じノータブル、キーストーン、末端ノード、ロックしたパッシブに少ないポイントで到達します",
+  "atlas_tip_lock": "{keys}クリックでロックし、最適化で残します",
+  "atlas_tip_unlock": "最適化用にロック中。{keys}クリックで解除",
+  "atlas_lock_matches": "見つかったパッシブをロック",
+  "atlas_lock_matches_title": "このプラン内の見つかったパッシブをロックし、最適化で残します。もう一度クリックで解除",
   "atlas_optimised": "節約したポイント: {count}",
   "atlas_optimal": "より短いルートは見つかりません",
   "atlas_link": "共有コード"

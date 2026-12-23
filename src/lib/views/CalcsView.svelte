@@ -186,11 +186,9 @@
 
   function masonryCard(node: HTMLElement) {
     sharedMasonryObserver?.observe(node);
-    return {
-      destroy() {
-        sharedMasonryObserver?.unobserve(node);
-        masonryHeights.delete(node);
-      },
+    return () => {
+      sharedMasonryObserver?.unobserve(node);
+      masonryHeights.delete(node);
     };
   }
 </script>
@@ -226,11 +224,11 @@
           </div>
           <div class="sectiongrid" bind:this={gridEls[`${actor}:${band.id}`]}>
             {#each band.sections as sec (sec.id)}
-              {@const table = sec.subSections.some((s) => s.rows.some((r) => r.cells.length >= 4))}
-              {@const head = sec.subSections[0]!}
-              {@const open = needle !== "" || sectionIsOpen(sec)}
-              {@const headerExtra = cardHeaderExtra(sec, head.extra ?? null)}
-              <section class="section" class:table class:dragging={sorting === sec.id} data-sort={sec.id} use:masonryCard animate:flip={{ duration: sorting === sec.id ? 0 : 200 }}>
+              {const table = $derived(sec.subSections.some((s) => s.rows.some((r) => r.cells.length >= 4)))}
+              {const head = $derived(sec.subSections[0]!)}
+              {const open = $derived(needle !== "" || sectionIsOpen(sec))}
+              {const headerExtra = $derived(cardHeaderExtra(sec, head.extra ?? null))}
+              <section class={["section", { table, dragging: sorting === sec.id }]} data-sort={sec.id} {@attach masonryCard} animate:flip={{ duration: sorting === sec.id ? 0 : 200 }}>
                 {#snippet extraText()}<span class="num"><PobText text={headerExtra} /></span>{/snippet}
                 <CardHead
                   {open}
@@ -249,7 +247,7 @@
         </div>
       {/each}
     {/snippet}
-    <div class="cards scroll-hint" {@attach scrollHint} {@attach keepScroll("calcs")} class:sorting={sorting !== null} bind:this={cardsEl}>
+    <div class={["cards scroll-hint", { sorting: sorting !== null }]} {@attach scrollHint} {@attach keepScroll("calcs")} bind:this={cardsEl}>
       {#if data.view === "both"}
         <div class="pair">
           {#each columns as col (col.actor)}

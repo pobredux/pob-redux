@@ -10,8 +10,8 @@
 </script>
 
 {#if bd.shown}
-  {@const shown = bd.shown}
-  <div bind:this={bd.pop} class="bdpop" class:ready={shown.ready} class:pinned={bd.isPinned} style:top={`${shown.y}px`} style:left={`${shown.left}px`} style:width={`${shown.width}px`}>
+  {const shown = $derived(bd.shown)}
+  <div bind:this={bd.pop} class={["bdpop", { ready: shown.ready, pinned: bd.isPinned }]} style:top={`${shown.y}px`} style:left={`${shown.left}px`} style:width={`${shown.width}px`}>
     <div class="bdhead">
       <span class="bdtitle">
         {#if bd.isPinned}<span class="bdpin" title={m.sidebar_breakdown_pinned()}><Icon name="push-pin" size={12} /></span>{/if}

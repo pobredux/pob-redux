@@ -28,7 +28,7 @@
       {#if l.sep}
         <hr />
       {:else if l.text}
-        <p class={size(l.size)} class:center={l.center}><Pob text={l.text} /></p>
+        <p class={[size(l.size), { center: l.center }]}><Pob text={l.text} /></p>
       {:else}
         <div class="gap"></div>
       {/if}

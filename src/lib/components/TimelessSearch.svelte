@@ -222,7 +222,7 @@
           {m.timeless_wanted()}
           <span class="dim num">{timeless.wanted.length}</span>
           {#if timeless.wanted.length}
-            <span class="dim small cols3" class:three={timeless.jewelType === 1}>
+            <span class={["dim small cols3", { three: timeless.jewelType === 1 }]}>
               <span>{m.timeless_col_weight()}</span>{#if timeless.jewelType === 1}<span>{m.timeless_col_second()}</span>{/if}<span>{m.timeless_col_minimum()}</span>
             </span>
           {/if}
@@ -318,8 +318,8 @@
         </div>
         <div class="scroll scroll-hint" {@attach scrollHint} bind:this={resultsEl}>
           {#each timeless.result.results as r (r.seed)}
-            {@const added = timeless.added[r.seed] !== undefined}
-            <div class="res" class:on={timeless.selected.includes(r.seed)} class:added data-seed={r.seed}>
+            {const added = $derived(timeless.added[r.seed] !== undefined)}
+            <div class={["res", { on: timeless.selected.includes(r.seed), added }]} data-seed={r.seed}>
               <button class="pick" onclick={(e) => pick(r.seed, e)} ondblclick={() => timeless.add(r.seed)}>
                 <span class="seed num">{formatNumber(r.seed)}</span>
                 <span class="score num">{r.weight.toFixed(1)}</span>

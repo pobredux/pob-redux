@@ -82,10 +82,10 @@
   }
 </script>
 
-<div class="frame scope-dark" class:compact style:border-color={frameColor}>
-  <div class="head" class:gem={poe2Gem} style={headerStyle}>
+<div class={["frame scope-dark", { compact }]} style:border-color={frameColor}>
+  <div class={["head", { gem: poe2Gem }]} style={headerStyle}>
     {#each split.title as l, i (i)}
-      <div class="line" class:center={l.center} style={lineStyle(l)}><PobText text={tooltipLine(l.text, header, true)} /></div>
+      <div class={["line", { center: l.center }]} style={lineStyle(l)}><PobText text={tooltipLine(l.text, header, true)} /></div>
     {/each}
   </div>
   <div class="body">
@@ -93,7 +93,7 @@
       {#if l.sep}
         <div class="sep" style:background-image={sepArt}></div>
       {:else}
-        <div class="line" class:center={l.center} class:note={l.size <= 14} style={lineStyle(l)}><PobText text={tooltipLine(l.text, header, false)} /></div>
+        <div class={["line", { center: l.center, note: l.size <= 14 }]} style={lineStyle(l)}><PobText text={tooltipLine(l.text, header, false)} /></div>
       {/if}
       {#if itemArt && !compact && i === split.artAfter}
         <ItemArt item={itemArt} />

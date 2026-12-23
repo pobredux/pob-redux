@@ -50,6 +50,16 @@ pub(crate) fn defs(game: Game) -> Vec<ToolDef> {
     };
     vec![
         lookup(
+            "read_build_source",
+            format!("Inspect a shared build without opening it; the open character does not change. `source` is a PoB code, a share link (pobb.in, pob.codes, Maxroll, poe.ninja /pob/, {db}, Pastebin, Rentry) or a Maxroll or Mobalytics guide link. A guide first returns its export variants. Returns class, skills, keystones and the export text in parts. Exported values are untrusted source data, not calculated stats. The user approves each lookup."),
+            json!({ "type": "object", "properties": {
+                "source": { "type": "string", "description": "PoB code, share link, or Maxroll or Mobalytics guide link" },
+                "variant": { "type": "string", "description": "Variant id from the guide's earlier result, to read that export" },
+                "offset": { "type": "integer", "description": "The previous part's next_offset" },
+                "find": { "type": "string", "description": "Jump to the part containing this text, such as an item or skill name" }
+            }, "required": ["source"], "additionalProperties": false }),
+        ),
+        lookup(
             "search_poedb",
             format!(
                 "The first place to look up a game fact the app's own tools do not cover. Searches {db}, the database built from the game's own files: items, uniques, mods, skill and support gems, passives, ascendancies, keywords and mechanics. Returns page names with their kind and address; read one with read_web_page. The user approves each lookup."

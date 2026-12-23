@@ -38,6 +38,8 @@ pub struct Provider {
     pub label: &'static str,
     /// None: the user has to give the address.
     pub default_base: Option<&'static str>,
+    pub needs_key: bool,
+    pub keys_url: Option<&'static str>,
 }
 
 pub const PROVIDERS: &[Provider] = &[
@@ -45,16 +47,29 @@ pub const PROVIDERS: &[Provider] = &[
         id: "ollama-local",
         label: "Ollama (Local)",
         default_base: Some("http://localhost:11434/v1"),
+        needs_key: false,
+        keys_url: None,
     },
     Provider {
         id: "llamacpp-local",
         label: "llama.cpp (Local)",
         default_base: Some("http://localhost:8080/v1"),
+        needs_key: false,
+        keys_url: None,
+    },
+    Provider {
+        id: "openrouter",
+        label: "OpenRouter",
+        default_base: Some("https://openrouter.ai/api/v1"),
+        needs_key: true,
+        keys_url: Some("https://openrouter.ai/keys"),
     },
     Provider {
         id: "openai-compatible",
         label: "OpenAI-compatible",
         default_base: None,
+        needs_key: false,
+        keys_url: None,
     },
 ];
 
@@ -244,6 +259,8 @@ pub struct ProviderStatus {
     /// HTTP providers only.
     base_url: Option<String>,
     default_base: Option<&'static str>,
+    needs_key: bool,
+    keys_url: Option<&'static str>,
     has_key: bool,
     key_hint: Option<String>,
     /// CLI providers only.
@@ -270,6 +287,8 @@ pub async fn ai_providers(app: AppHandle, refresh: Option<bool>, only: Option<St
             kind: ApiKind::Agent,
             base_url: None,
             default_base: None,
+            needs_key: false,
+            keys_url: None,
             has_key: false,
             key_hint: None,
             ready: status.installed && status.error.is_none() && status.signed_in != Some(false),
@@ -286,9 +305,11 @@ pub async fn ai_providers(app: AppHandle, refresh: Option<bool>, only: Option<St
             id: p.id,
             label: p.label,
             kind: ApiKind::OpenAiCompatible,
-            ready: base.is_some(),
+            ready: base.is_some() && (!p.needs_key || key.is_some()),
             base_url: base,
             default_base: p.default_base,
+            needs_key: p.needs_key,
+            keys_url: p.keys_url,
             has_key: key.is_some(),
             key_hint: key.as_deref().map(hint),
             agent: None,
@@ -410,6 +431,8 @@ struct ModelList {
 struct RawModel {
     id: String,
     #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
     created: Option<i64>,
 }
 
@@ -420,10 +443,11 @@ fn is_chat_model(id: &str) -> bool {
     !EXCLUDE.iter().any(|bad| l.contains(bad))
 }
 
-/// Widely used current open models, grouped at the top of the picker.
+/// Widely used current models, grouped at the top of the picker.
 fn is_recommended(id: &str) -> bool {
     let l = id.to_ascii_lowercase();
     const CURRENT: &[&str] = &[
+        "claude-sonnet-4", "claude-opus-4", "gpt-5", "gpt-4.1", "gemini-2.5", "gemini-3",
         "llama-4", "llama3.3", "deepseek-v3", "deepseek-r1", "qwen3", "gemma4", "granite4", "mistral-large", "kimi-k2", "glm-4", "gpt-oss",
     ];
     CURRENT.iter().any(|c| l.contains(c))
@@ -433,7 +457,14 @@ fn is_recommended(id: &str) -> bool {
 /// not advertise the capability in its model list.
 fn effort_capable(id: &str) -> bool {
     let l = id.to_ascii_lowercase();
-    l.contains("deepseek-r") || l.contains("qwq") || l.contains("thinking") || l.contains("gpt-oss")
+    l.contains("deepseek-r")
+        || l.contains("qwq")
+        || l.contains("thinking")
+        || l.contains("gpt-oss")
+        || l.contains("claude-sonnet-4")
+        || l.contains("claude-opus-4")
+        || l.contains("/o3")
+        || l.contains("/o4")
 }
 
 /// Load a local Ollama model into memory ahead of the first message and keep
@@ -506,7 +537,7 @@ pub async fn ai_models(app: AppHandle, provider: String) -> Result<Vec<ModelInfo
             efforts: if effort_capable(&m.id) { ["none", "low", "medium", "high"].map(String::from).to_vec() } else { Vec::new() },
             recommended: is_recommended(&m.id),
             fast: false,
-            label: m.id.clone(),
+            label: m.name.filter(|s| !s.trim().is_empty()).unwrap_or_else(|| m.id.clone()),
             id: m.id,
         })
         .collect())
@@ -559,6 +590,9 @@ pub async fn ai_chat_stream(
     // otherwise 404 with nothing to say why.
     let url = format!("{base}{path}").replace("/v1/v1/", "/v1/");
     let mut req = with_key(&app, p, client.post(url).body(body));
+    if p.id == "openrouter" {
+        req = req.header("HTTP-Referer", "https://pobredux.com").header("X-Title", "PoB Redux");
+    }
     for (name, value) in headers {
         if FORWARDABLE.contains(&name.to_ascii_lowercase().as_str()) {
             req = req.header(name, value);
@@ -634,6 +668,7 @@ mod tests {
     fn only_known_providers_resolve() {
         assert!(find("ollama-local").is_ok());
         assert!(find("llamacpp-local").is_ok());
+        assert!(find("openrouter").is_ok());
         assert!(find("openai-compatible").is_ok());
         assert!(find("anthropic").is_err());
         assert!(find("evil.example.com").is_err());
@@ -658,7 +693,8 @@ mod tests {
         assert!(super::known("anthropic").is_err());
         assert!(super::known("claude").is_err());
         for p in PROVIDERS {
-            assert!(!crate::decide::BACKENDS.iter().any(|b| b.key_id == p.id), "{} shares a key slot with a decision backend", p.id);
+            let shared = crate::decide::BACKENDS.iter().any(|b| b.key_id == p.id);
+            assert!(!shared || p.id == "openrouter", "{} shares a key slot with a decision backend", p.id);
         }
     }
 

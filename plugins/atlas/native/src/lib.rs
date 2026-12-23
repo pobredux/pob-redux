@@ -18,6 +18,7 @@ Turn it on in Settings > Plugins; it then downloads the atlas tree for the open 
 - Click a passive to take it and every passive on the way to it; click a taken passive to refund it and whatever only it connected.
 - PoE1 plans have 150 points. PoE2 plans have no limit: the timeline slider shows the plan at any step, and milestones name steps.
 - Passives with options (PoE1 choice notables, PoE2 keystones) get a picker in the side panel once taken.
+- Optimize finds a shorter route that keeps notables, keystones, wormholes, end passives and locked passives. Shift+click locks or unlocks a passive; after a search, the lock icon locks every match in the plan.
 - Plans save on their own. Share copies a code that starts with A1 (PoE1) or A2 (PoE2); Open code loads one.";
 
 fn game_dir(game: Game) -> &'static str {

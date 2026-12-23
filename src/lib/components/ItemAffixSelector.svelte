@@ -104,11 +104,9 @@
       observer.observe(fieldset, { attributes: true, attributeFilter: ["disabled"] });
     }
     document.addEventListener("focusout", onFocusOut, true);
-    return {
-      destroy() {
-        document.removeEventListener("focusout", onFocusOut, true);
-        observer?.disconnect();
-      },
+    return () => {
+      document.removeEventListener("focusout", onFocusOut, true);
+      observer?.disconnect();
     };
   }
 
@@ -266,7 +264,7 @@
         {#each ticks as at}
           <span class="tick" style:--at={at} aria-hidden="true"></span>
         {/each}
-        <input use:restoreFocusAfterBusy type="range" min="0" max={lastPosition} step="1" value={shownChoice.position} disabled={changing}
+        <input {@attach restoreFocusAfterBusy} type="range" min="0" max={lastPosition} step="1" value={shownChoice.position} disabled={changing}
           aria-label={m.items_affix_roll()}
           aria-valuetext={`${valueText}, ${shownChoice.affix ?? ""}, ${m.items_affix_tier({ tier: shownChoice.tier })}`}
           oninput={(e) => choose(Number(e.currentTarget.value), e.currentTarget)}

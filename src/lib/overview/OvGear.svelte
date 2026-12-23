@@ -41,7 +41,7 @@
 />
 
 {#if menu}
-  {@const slot = menu.slot}
+  {const slot = $derived(menu.slot)}
   <ContextMenu
     x={menu.x}
     y={menu.y}

@@ -1,0 +1,109 @@
+From d69e48172c3859c4d92e8ed30dad3a25d3f073b9 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 00:00:33 -0800
+Subject: [PATCH 49/49] Apply Mountain's Teachings from Way of the Mountain
+
+---
+ src/Data/ModCache.lua         |  4 ++--
+ src/Modules/CalcDefence.lua   | 14 ++++++++++++++
+ src/Modules/ConfigOptions.lua |  3 +++
+ src/Modules/ModParser.lua     |  8 ++++++++
+ 4 files changed, 27 insertions(+), 2 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 92fba6bf8..8a2ce73ab 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -1992,7 +1992,7 @@ c["10% reduced maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="IN
+ c["10% reduced maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="INC",value=-10}},nil}
+ c["100 Passive Skill Points become Weapon Set Skill Points"]={{[1]={flags=0,keywordFlags=0,name="PassivePointsToWeaponSetPoints",type="BASE",value=100}},nil}
+ c["100% Chance to Cause Monster to Flee on Block"]={{}," to Cause Monster to Flee on Block "}
+-c["100% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy, up to a maximum of 30"]={{},"% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy, up to a maximum of 30 "}
++c["100% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy, up to a maximum of 30"]={{[1]={[1]={type="Condition",var="MountainsTeachings"},[2]={neg=true,skillType=37,type="SkillType"},[3]={neg=true,skillType=258,type="SkillType"},[4]={neg=true,skillType=96,type="SkillType"},flags=1,keywordFlags=0,name="Damage",source="Mountain's Teachings",type="MORE",value=15},[2]={[1]={type="Condition",var="MountainsTeachings"},[2]={skillName="Hollow Resonance",type="SkillName"},flags=1,keywordFlags=0,name="Damage",source="Mountain's Teachings",type="MORE",value=15},[3]={[1]={type="Condition",var="MountainsTeachings"},flags=0,keywordFlags=0,name="StunThreshold",source="Mountain's Teachings",type="MORE",value=50},[4]={[1]={type="Condition",var="MountainsTeachings"},flags=0,keywordFlags=0,name="SmallHitDamageTaken",source="Mountain's Teachings",type="MORE",value=-40},[5]={[1]={type="Condition",var="MountainsTeachings"},flags=0,keywordFlags=0,name="SmallHitLifeThreshold",source="Mountain's Teachings",type="MAX",value=30}},nil}
+ c["100% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy, up to a maximum of 30 Lose a Mountain's Teaching when you are Hit, or when you use or Sustain an Attack that benefits from Mountain's Teachings"]={{},"% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy, up to a maximum of 30 Lose a Mountain's Teaching when you are Hit, or when you use or Sustain an Attack that benefits from Mountain's Teachings "}
+ c["100% chance for Lightning Skills to Chain an additional time"]={{[1]={flags=0,keywordFlags=128,name="ChainChance",type="BASE",value=100}},nil}
+ c["100% chance to Avoid being Chilled during Onslaught"]={{[1]={[1]={type="Condition",var="Onslaught"},flags=0,keywordFlags=0,name="AvoidChill",type="BASE",value=100}},nil}
+@@ -10402,7 +10402,7 @@ c["Lose 5% of maximum Life per second"]={{[1]={flags=0,keywordFlags=0,name="Life
+ c["Lose 5% of maximum Mana per Second"]={{[1]={flags=0,keywordFlags=0,name="ManaDegenPercent",type="BASE",value=5}},nil}
+ c["Lose 50% of current Runic Ward when Effect ends to gain"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=-50}}," current  when Effect ends to gain "}
+ c["Lose 50% of current Runic Ward when Effect ends to gain 200% of that amount as Guard for 10 seconds"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="BASE",value=-50}}," current  when Effect ends to gain 200% of that amount as Guard  "}
+-c["Lose a Mountain's Teaching when you are Hit, or when you use or Sustain an Attack that benefits from Mountain's Teachings"]={nil,"Lose a Mountain's Teaching when you are Hit, or when you use or Sustain an Attack that benefits from Mountain's Teachings "}
++c["Lose a Mountain's Teaching when you are Hit, or when you use or Sustain an Attack that benefits from Mountain's Teachings"]={{},nil}
+ c["Lose all Eaten Souls when you use a Flask"]={nil,"Lose all Eaten Souls when you use a Flask "}
+ c["Lose all Entropic Wasting when you Perfectly Time a Skill"]={nil,"Lose all Entropic Wasting when you Perfectly Time a Skill "}
+ c["Lose all Entropic Wasting when you Perfectly Time a Skill Sword Skills Convert 73% of Physical Damage to Chaos Damage"]={nil,"Lose all Entropic Wasting when you Perfectly Time a Skill Sword Skills Convert 73% of Physical Damage to Chaos Damage "}
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 073097133..848118e98 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -2528,6 +2528,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 
+ 	-- Incoming hit damage multipliers
+ 	output["totalTakenHit"] = 0
++	local mitigatedHit = 0
+ 	if breakdown then
+ 		breakdown["totalTakenHit"] = {
+ 			label = "Total damage taken after mitigation",
+@@ -2657,6 +2658,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		output[damageType.."AfterReductionTakenHitMulti"] = afterReductionMulti
+ 		local baseMult = resMult * reductMult
+ 		output[damageType.."BaseTakenHitMult"] = baseMult * afterReductionMulti
++		mitigatedHit = mitigatedHit + damage * baseMult
+ 		local takenMultReflect = output[damageType.."TakenReflect"]
+ 		local finalReflect = baseMult * takenMultReflect
+ 		output[damageType.."TakenHit"] = m_max(damage * baseMult + takenFlat, 0) * afterReductionMulti + impaleDamage
+@@ -2742,6 +2744,18 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		end
+ 	end
+ 
++	local smallHitTaken = modDB:More(nil, "SmallHitDamageTaken")
++	if smallHitTaken ~= 1 and mitigatedHit <= output.Life * (modDB:Max(nil, "SmallHitLifeThreshold") or 0) / 100 then
++		output["totalTakenHit"] = output["totalTakenHit"] * smallHitTaken
++		for _, damageType in ipairs(dmgTypeList) do
++			output[damageType.."TakenHit"] = output[damageType.."TakenHit"] * smallHitTaken
++			output[damageType.."TakenHitMult"] = output[damageType.."TakenHitMult"] * smallHitTaken
++			if breakdown then
++				t_insert(breakdown[damageType.."TakenHitMult"], s_format("x Small Hit: %.2f", smallHitTaken))
++			end
++		end
++	end
++
+ 	-- stun
+ 	do
+ 		local stunThresholdBase = 0
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index c3c47e351..ca462286f 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1404,6 +1404,9 @@ Huge sets the radius to 11.
+ 	{ var = "multiplierEnemiesPinnedPast8Sec", type = "count", label = "# of enemies Pinned in past 8s:", ifMult = "EnemiesPinnedPast8Sec", tooltip = "The number of enemies you have Pinned in the past 8 seconds.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:EnemiesPinnedPast8Sec", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "conditionMountainsTeachings", type = "check", label = "Do you have Mountain's Teachings?", ifCond = "MountainsTeachings", tooltip = "While you have any Mountain's Teachings:\n\tAttacks you use yourself deal 15% more damage\n\tHits that would deal no more than 30% of your maximum Life deal 40% less damage\n\tYou have 50% more Stun Threshold", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:MountainsTeachings", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "conditionConsumedHeat", type = "check", label = "Do your Skills consume Heat?", ifCond = "ConsumedHeat", tooltip = "Applies modifiers for Skills consuming Heat.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:ConsumedHeat", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 69dd345ff..6e1051cca 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -6473,6 +6473,14 @@ local specialModList = {
+ 		mod("EnemyModifier", "LIST", { mod = flag("Condition:Scorched") }),
+ 		mod("ScorchBase", "BASE", 10),
+ 	},
++	["(%d+)%% surpassing chance per enemy power to gain mountain's teachings on immobilising an enemy, up to a maximum of (%d+)"] = {
++		mod("Damage", "MORE", 15, "Mountain's Teachings", ModFlag.Attack, { type = "Condition", var = "MountainsTeachings" }, { type = "SkillType", skillType = SkillType.Triggered, neg = true }, { type = "SkillType", skillType = SkillType.UsedByProxy, neg = true }, { type = "SkillType", skillType = SkillType.UsedByTotem, neg = true }),
++		mod("Damage", "MORE", 15, "Mountain's Teachings", ModFlag.Attack, { type = "Condition", var = "MountainsTeachings" }, { type = "SkillName", skillName = "Hollow Resonance" }),
++		mod("StunThreshold", "MORE", 50, "Mountain's Teachings", { type = "Condition", var = "MountainsTeachings" }),
++		mod("SmallHitDamageTaken", "MORE", -40, "Mountain's Teachings", { type = "Condition", var = "MountainsTeachings" }),
++		mod("SmallHitLifeThreshold", "MAX", 30, "Mountain's Teachings", { type = "Condition", var = "MountainsTeachings" }),
++	},
++	["lose a mountain's teaching when you are hit, or when you use or sustain an attack that benefits from mountain's teachings"] = { },
+ 	["hits ignore physical damage reduction of pinned enemy monsters"] = { flag("IgnoreEnemyPhysicalDamageReduction", { type = "ActorCondition", actor = "enemy", var = "Pinned" }) },
+ 	["skills consuming heat gain (%d+)%% of damage as extra fire damage"] = function(num) return { mod("DamageGainAsFire", "BASE", num, { type = "Condition", var = "ConsumedHeat" }) } end,
+ 	["(%d+)%% increased projectile damage with spears while there are no enemies within (%d+)m"] = function(num, _, dist) return { mod("Damage", "INC", num, nil, bor(ModFlag.Projectile, ModFlag.Spear), { type = "MultiplierThreshold", var = "enemyDistance", threshold = tonumber(dist) * 10 + 1 }) } end,
+-- 
+2.56.1.windows.1
+

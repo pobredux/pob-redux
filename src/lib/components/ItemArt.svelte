@@ -24,7 +24,7 @@
 
 {#if src}
   {#key src}
-    <div class="art" class:loaded>
+    <div class={["art", { loaded }]}>
       <img src={src} alt="" width={size?.width} height={size?.height} onload={imageLoaded} onerror={() => loaded = false} />
     </div>
   {/key}

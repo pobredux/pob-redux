@@ -36,7 +36,7 @@
     <div class="label">{m.tree_speed_title()}</div>
     <dl>
       {#each rows as [name, p] (name)}
-        {@const v = verdict(p, result.display)}
+        {const v = $derived(verdict(p, result.display))}
         <div class="line">
           <dt>{name}</dt>
           <dd class="num">{m.tree_speed_fps({ fps: Math.round(p.fps) })}</dd>

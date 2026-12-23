@@ -79,8 +79,8 @@
       <h3>Your resistance penalty</h3>
       <div class="seg" role="group" aria-label="Your resistance penalty">
         {#each enemy.penalties as p (p.val)}
-          {@const [name, pct] = split(p.label)}
-          <button type="button" class:on={p.val === enemy.penalty} aria-pressed={p.val === enemy.penalty} onclick={() => pick({ penalty: p.val }, false)}>
+          {const [name, pct] = $derived(split(p.label))}
+          <button type="button" class={{ on: p.val === enemy.penalty }} aria-pressed={p.val === enemy.penalty} onclick={() => pick({ penalty: p.val }, false)}>
             <span>{name}</span>{#if pct}<span class="pct num">{pct}</span>{/if}
           </button>
         {/each}

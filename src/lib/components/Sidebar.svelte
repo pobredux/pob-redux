@@ -6,6 +6,7 @@
   import { statsOrder } from "$lib/state/saved-order.svelte";
   import CardHead from "./CardHead.svelte";
   import PobText from "./PobText.svelte";
+  import Icon from "./Icon.svelte";
   import MoreMenu, { type MenuItem } from "./MoreMenu.svelte";
   import SkillSwitcher from "./SkillSwitcher.svelte";
   import EnemyPicker from "./EnemyPicker.svelte";
@@ -14,6 +15,8 @@
   import { setNames } from "$lib/set-names";
   import { build } from "$lib/state/build.svelte";
   import { app } from "$lib/state/app.svelte";
+  import { characterSync } from "$lib/state/character-sync.svelte";
+  import { ggg } from "$lib/state/ggg.svelte";
   import { groupSidebar, type SidebarSection } from "$lib/sidebar-groups";
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { osKeys } from "$lib/keys";
@@ -108,6 +111,7 @@
       onclick: () => openTree !== undefined && build.run(() => engine.manageLoadouts([{ op: "delete", tree: openTree }])),
     },
     { label: m.sidebar_loadout_manage(), disabled: !build.loaded || build.busy > 0, onclick: () => (manager.dialog = "trees") },
+    ...(IS_MAIN_WINDOW && characterSync.done ? [{ label: m.import_sync_undo_title(), separator: true, disabled: build.busy > 0, onclick: () => void characterSync.undo() }] : []),
     { label: m.sidebar_rename_build(), separator: true, onclick: () => (nameEdit = info?.name ?? "") },
     { label: m.sidebar_close_build(), disabled: build.blank || build.busy > 0, onclick: () => void app.closeBuild() },
     ...(IS_MAIN_WINDOW && !pane
@@ -119,6 +123,11 @@
         ]
       : []),
   ]);
+
+  function syncCharacter() {
+    if (ggg.account) void characterSync.update();
+    else build.view = "import";
+  }
 
   // Click the build name to rename it; Enter or blur commits, Escape cancels.
   let nameEdit = $state<string | null>(null);
@@ -193,11 +202,10 @@
   }
 </script>
 
-<aside class="sidebar" class:pane class:card={!pane} class:peek class:onright={ui.sidebarSide === "right"} bind:this={asideEl}>
+<aside class={["sidebar", { pane, card: !pane, peek, onright: ui.sidebarSide === "right" }]} bind:this={asideEl}>
   {#if info}
     <section
-      class="head"
-      class:movable={!pane && !peek}
+      class={["head", { movable: !pane && !peek }]}
       {@attach !pane && !peek && dockDrag({ panel: () => asideEl, side: () => ui.sidebarSide, drop: (s) => ui.setSidebarSide(s) })}
     >
       <div class="namerow">
@@ -222,6 +230,15 @@
             <span class="bn">{info.name}</span>
             {#if info.unsaved}<span class="unsaved" title={osKeys(m.sidebar_unsaved())}>●</span>{/if}
           </button>
+        {/if}
+        {#if IS_MAIN_WINDOW && info.characterLinked}
+          <button
+            class="sidetoggle"
+            onclick={syncCharacter}
+            disabled={characterSync.busy || ggg.signingIn || build.busy > 0}
+            title={ggg.account ? m.sidebar_sync() : m.sidebar_sync_sign_in()}
+            aria-label={ggg.account ? m.sidebar_sync() : m.sidebar_sync_sign_in()}
+          ><span class={["syncicon", { on: characterSync.busy }]}><Icon name="arrows-clockwise" size={13} /></span></button>
         {/if}
         <MoreMenu label={m.sidebar_build_menu()} align="end" items={buildMenu} />
         {#if !pane}
@@ -276,13 +293,13 @@
       <EnemyPicker />
     </div>
 
-    <div class="stats scroll-hint" {@attach scrollHint} class:busy={build.busy > 0} class:sorting={sorting !== null} bind:this={statsEl}>
+    <div class={["stats scroll-hint", { busy: build.busy > 0, sorting: sorting !== null }]} {@attach scrollHint} bind:this={statsEl}>
       {#if side}
         {#each infoSections as sec (sec.key)}
           <section class="scard"><SidebarCardBody kind="stats" {sec} {bd} /></section>
         {/each}
         {#each cards as card (card.key)}
-          <section class="scard" class:warncard={card.kind === "warnings"} class:dragging={sorting === card.key} data-sort={card.key} animate:flip={{ duration: sorting === card.key ? 0 : 200 }}>
+          <section class={["scard", { warncard: card.kind === "warnings", dragging: sorting === card.key }]} data-sort={card.key} animate:flip={{ duration: sorting === card.key ? 0 : 200 }}>
             {@render cardHead(card.label, card.open, card.toggle, cardSum(card), card.key, card.title)}
             {#if card.open}<SidebarCardBody kind={card.kind} sec={card.sec} {bd} />{/if}
           </section>
@@ -298,7 +315,7 @@
 
   {#snippet cardHead(label: string, open: boolean, toggle: string, sum: CardSum | null, sortKey: string | null, title: string | undefined)}
     {#snippet summary()}
-      {#if sum}<span class:num={sum.num}>{#each sum.parts as p, i}{#if i}<span class="sep">{sum.sep}</span>{/if}<PobText text={p.text} defaultColor={p.color ?? null} />{/each}</span>{/if}
+      {#if sum}<span class={{ num: sum.num }}>{#each sum.parts as p, i}{#if i}<span class="sep">{sum.sep}</span>{/if}<PobText text={p.text} defaultColor={p.color ?? null} />{/each}</span>{/if}
     {/snippet}
     <CardHead
       {open}
@@ -355,9 +372,26 @@
     color: var(--fg-3);
     cursor: var(--cursor-pointer, pointer);
   }
-  .sidetoggle:hover {
+  .sidetoggle:hover:not(:disabled) {
     color: var(--fg-0);
     background: var(--bg-hover);
+  }
+  .syncicon {
+    display: grid;
+  }
+  .syncicon.on {
+    animation: sync-turn 1s linear infinite;
+  }
+  @keyframes sync-turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .syncicon.on {
+      animation: none;
+      opacity: 0.5;
+    }
   }
   .head {
     padding: 10px 12px 8px;

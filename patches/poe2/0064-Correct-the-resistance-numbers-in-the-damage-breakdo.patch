@@ -1,0 +1,35 @@
+From 213cc0f6b4f4a884110d4867def8eed695af347b Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 16:31:52 -0800
+Subject: [PATCH] Correct the resistance numbers in the damage breakdown
+ (upstream PR #2986)
+
+---
+ src/Modules/CalcOffence.lua | 10 ++++------
+ 1 file changed, 4 insertions(+), 6 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index f9a0a8814..401b1ed6a 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -5227,13 +5227,11 @@ local function calcOffence(env, actor, activeSkill)
+ 						damageTypeHitMax = damageTypeHitMax * effMult
+ 						damageTypeHitAvg = damageTypeHitAvg * effMult
+ 						output[damageType.."EffMult"] = effMult
+-						local breakdownResist = invertChance > 0 and resist or normalHitResist
+-						if pass == 2 and breakdown and (effMult ~= 1 or sourceRes ~= damageType or invertChance > 0) and cannotElePenIgnore then
++						if pass == 2 and breakdown and (effMult ~= 1 or pen ~= 0 or sourceRes ~= damageType or invertChance > 0 or normalHitResist ~= resist) then
++							local ignored = not cannotElePenIgnore and ignoreNonNegativeEleRes and resist >= 0 and invertChance == 0
++							local breakdownPen = (cannotElePenIgnore or ignored) and 0 or pen
+ 							t_insert(breakdown[damageType], s_format("x %.3f ^8(effective DPS modifier)", effMult))
+-							breakdown[damageType.."EffMult"] = breakdown.effMult(damageType, breakdownResist, 0, takenInc, effMult, takenMore, sourceRes, usesResistance, invertChance, minPen, effectiveResist, normalHitResist, invertedHitResist)
+-						elseif pass == 2 and breakdown and (effMult ~= 1 or (resist - pen) < minPen or sourceRes ~= damageType or invertChance > 0) then
+-							t_insert(breakdown[damageType], s_format("x %.3f ^8(effective DPS modifier)", effMult))
+-							breakdown[damageType.."EffMult"] = breakdown.effMult(damageType, breakdownResist, pen, takenInc, effMult, takenMore, sourceRes, usesResistance, invertChance, minPen, effectiveResist, normalHitResist, invertedHitResist)
++							breakdown[damageType.."EffMult"] = breakdown.effMult(damageType, resist, breakdownPen, takenInc, effMult, takenMore, sourceRes, usesResistance and not ignored, invertChance, minPen, effectiveResist, normalHitResist, invertedHitResist)
+ 						end
+ 					end
+ 					if impaleCount > 0 then
+-- 
+2.56.1.windows.1
+

@@ -98,7 +98,11 @@
   "atlas_reset": "Redefinir",
   "atlas_reset_title": "Reembolsar todas as passivas",
   "atlas_optimise": "Otimizar",
-  "atlas_optimise_title": "Chegar aos mesmos notáveis, pedras angulares e nós finais com menos pontos",
+  "atlas_optimise_title": "Chegar aos mesmos notáveis, pedras angulares, nós finais e passivas travadas com menos pontos",
+  "atlas_tip_lock": "{keys}clique para travar, assim Otimizar a mantém",
+  "atlas_tip_unlock": "Travada para Otimizar. {keys}clique para destravar",
+  "atlas_lock_matches": "Travar as passivas encontradas",
+  "atlas_lock_matches_title": "Travar as passivas encontradas neste plano, para que Otimizar as mantenha. Clique de novo para destravar",
   "atlas_optimised": "Pontos economizados: {count}",
   "atlas_optimal": "Nenhum caminho mais curto encontrado",
   "atlas_link": "Código de compartilhamento"

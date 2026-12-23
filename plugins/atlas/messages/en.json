@@ -98,7 +98,11 @@
   "atlas_reset": "Reset",
   "atlas_reset_title": "Refund every passive",
   "atlas_optimise": "Optimize",
-  "atlas_optimise_title": "Reach the same notables, keystones and end nodes with fewer points",
+  "atlas_optimise_title": "Reach the same notables, keystones, end nodes and locked passives with fewer points",
+  "atlas_tip_lock": "{keys}click to lock, so Optimize keeps it",
+  "atlas_tip_unlock": "Locked for Optimize. {keys}click to unlock",
+  "atlas_lock_matches": "Lock found passives",
+  "atlas_lock_matches_title": "Lock the found passives in this plan, so Optimize keeps them. Click again to unlock",
   "atlas_optimised": "Points saved: {count}",
   "atlas_optimal": "No shorter route found",
   "atlas_link": "Share code"

@@ -151,7 +151,7 @@
 </script>
 
 <div class="win">
-  <header class="bar" class:lights={windowFrame.lights} data-tauri-drag-region>
+  <header class={["bar", { lights: windowFrame.lights }]} data-tauri-drag-region>
     <LogoMark class="mark" />
     {#if icon}<span class="icon" data-tauri-drag-region><Icon name={icon} size={14} /></span>{/if}
     <span class="name" data-tauri-drag-region>{heading}</span>

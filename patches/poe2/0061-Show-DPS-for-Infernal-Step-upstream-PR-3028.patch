@@ -1,0 +1,26 @@
+From c18808e0b5e84bd8ecb39c4fbb3c392ded98fc21 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 22 Dec 2026 16:31:52 -0800
+Subject: [PATCH] Show DPS for Infernal Step (upstream PR #3028)
+
+---
+ src/Data/Skills/other.lua | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index d41397d31..c74dc1097 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -28706,6 +28706,9 @@ skills["InfernalStepPlayer"] = {
+ 				["passions_rebuke_base_flicker_count"] = {
+ 					skill("baseFlickers", nil)
+ 				},
++				["base_skill_show_average_damage_instead_of_dps"] = {
++					-- Override
++				},
+ 			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+-- 
+2.56.1.windows.1
+

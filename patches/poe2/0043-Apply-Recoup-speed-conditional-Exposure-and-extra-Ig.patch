@@ -1,0 +1,352 @@
+From c7b09a291692f9d011b10fb6cd13fe3cfa2bfb90 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 21 Dec 2026 22:40:23 -0800
+Subject: [PATCH 43/43] Apply Recoup speed, conditional Exposure and extra
+ Ignite damage types
+
+---
+ src/Data/ModCache.lua        | 32 ++++++++++++++++----------------
+ src/Modules/CalcDefence.lua  | 15 ++++++++++-----
+ src/Modules/CalcSections.lua | 28 ++++++++++++++--------------
+ src/Modules/CalcSetup.lua    |  3 +++
+ src/Modules/ModParser.lua    |  9 +++++++++
+ 5 files changed, 52 insertions(+), 35 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 6f6f02363..5c68bfa1b 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -2167,7 +2167,7 @@ c["11% increased Withered Magnitude"]={{[1]={flags=0,keywordFlags=0,name="Wither
+ c["11% increased amount of Life Leeched"]={{[1]={flags=0,keywordFlags=0,name="LifeLeechAmount",type="INC",value=11}},nil}
+ c["11% increased amount of Mana Leeched"]={{[1]={flags=0,keywordFlags=0,name="ManaLeechAmount",type="INC",value=11}},nil}
+ c["11% increased bonuses gained from Equipped Rings and Amulets"]={{[1]={flags=0,keywordFlags=0,name="EffectOfBonusesFromRing 1",type="INC",value=11},[2]={flags=0,keywordFlags=0,name="EffectOfBonusesFromRing 2",type="INC",value=11},[3]={flags=0,keywordFlags=0,name="EffectOfBonusesFromRing 3",type="INC",value=11},[4]={flags=0,keywordFlags=0,name="EffectOfBonusesFromAmulet",type="INC",value=11}},nil}
+-c["11% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=11}}," speed of Recoup s "}
++c["11% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=11}},nil}
+ c["11% less damage taken while on Low Life"]={{[1]={[1]={type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="DamageTaken",type="MORE",value=-11}},nil}
+ c["11% of Damage taken Recouped as Life"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=11}},nil}
+ c["110% increased Armour"]={{[1]={flags=0,keywordFlags=0,name="Armour",type="INC",value=110}},nil}
+@@ -2486,8 +2486,8 @@ c["14% increased Shock Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyShock
+ c["14% increased Spell Damage per Power Charge"]={{[1]={[1]={type="Multiplier",var="PowerCharge"},flags=2,keywordFlags=0,name="Damage",type="INC",value=14}},nil}
+ c["14% increased Spirit Reservation Efficiency"]={{[1]={flags=0,keywordFlags=0,name="SpiritReservationEfficiency",type="INC",value=14}},nil}
+ c["14% increased Totem Damage"]={{[1]={flags=0,keywordFlags=16384,name="Damage",type="INC",value=14}},nil}
+-c["14% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=14}}," speed of Recoup s "}
+-c["14% increased speed of Recoup Effects Recover 4% of maximum Life on Killing a Poisoned Enemy"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=14}}," speed of Recoup s Recover 4% of maximum Life ing a Poisoned Enemy "}
++c["14% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=14}},nil}
++c["14% increased speed of Recoup Effects Recover 4% of maximum Life on Killing a Poisoned Enemy"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=14}},"  Recover 4% of maximum Life ing a Poisoned Enemy "}
+ c["14% less damage taken while on Low Life"]={{[1]={[1]={type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="DamageTaken",type="MORE",value=-14}},nil}
+ c["14% more Global Evasion Rating and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="MORE",value=14},[2]={flags=0,keywordFlags=0,name="EnergyShield",type="MORE",value=14}},nil}
+ c["14% of Chaos Damage from Hits taken as Damage of a random Element"]={{[1]={flags=0,keywordFlags=0,name="ChaosDamageFromHitsTaken",type="BASE",value=14}},"  as Damage of a random Element "}
+@@ -2790,7 +2790,7 @@ c["15% increased effect of Socketed Soul Cores"]={{[1]={flags=0,keywordFlags=0,n
+ c["15% increased maximum Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=15}},nil}
+ c["15% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="INC",value=15}},nil}
+ c["15% increased maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="INC",value=15}},nil}
+-c["15% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=15}}," speed of Recoup s "}
++c["15% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=15}},nil}
+ c["15% less Armour, Evasion and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="Armour",type="MORE",value=-15},[2]={flags=0,keywordFlags=0,name="Evasion",type="MORE",value=-15},[3]={flags=0,keywordFlags=0,name="EnergyShield",type="MORE",value=-15}},nil}
+ c["15% less Damage"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="MORE",value=-15}},nil}
+ c["15% less Damage taken while Surrounded"]={{[1]={[1]={type="Condition",var="Surrounded"},flags=0,keywordFlags=0,name="DamageTaken",type="MORE",value=-15}},nil}
+@@ -3467,7 +3467,7 @@ c["20% increased maximum Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keyw
+ c["20% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="INC",value=20}},nil}
+ c["20% increased maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="INC",value=20}},nil}
+ c["20% increased maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="INC",value=20}},nil}
+-c["20% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=20}}," speed of Recoup s "}
++c["20% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=20}},nil}
+ c["20% less Armour, Evasion and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="Armour",type="MORE",value=-20},[2]={flags=0,keywordFlags=0,name="Evasion",type="MORE",value=-20},[3]={flags=0,keywordFlags=0,name="EnergyShield",type="MORE",value=-20}},nil}
+ c["20% less Attack Speed"]={{[1]={flags=1,keywordFlags=0,name="Speed",type="MORE",value=-20}},nil}
+ c["20% less Attributes"]={{[1]={flags=0,keywordFlags=0,name="Str",type="MORE",value=-20},[2]={flags=0,keywordFlags=0,name="Dex",type="MORE",value=-20},[3]={flags=0,keywordFlags=0,name="Int",type="MORE",value=-20},[4]={flags=0,keywordFlags=0,name="All",type="MORE",value=-20}},nil}
+@@ -3917,7 +3917,7 @@ c["25% increased chance to inflict Ailments"]={{[1]={flags=0,keywordFlags=0,name
+ c["25% increased chance to inflict Ailments with Projectiles"]={{[1]={flags=1024,keywordFlags=0,name="AilmentChance",type="INC",value=25}},nil}
+ c["25% increased effect of Arcane Surge on you"]={{[1]={flags=0,keywordFlags=0,name="ArcaneSurgeEffect",type="INC",value=25}},nil}
+ c["25% increased maximum Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=25}},nil}
+-c["25% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=25}}," speed of Recoup s "}
++c["25% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=25}},nil}
+ c["25% less Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="MORE",value=-25}},nil}
+ c["25% less Life Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="MORE",value=-25}},nil}
+ c["25% less Magnitude of Chill you inflict"]={{[1]={flags=0,keywordFlags=0,name="EnemyChillMagnitude",type="MORE",value=-25}},nil}
+@@ -4372,7 +4372,7 @@ c["30% increased maximum Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keyw
+ c["30% increased maximum Energy Shield if you've consumed a Power Charge Recently"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovablePowerCharge"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=30}},nil}
+ c["30% increased maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="INC",value=30}},nil}
+ c["30% increased penalty to Accuracy Rating at range"]={{[1]={flags=0,keywordFlags=0,name="AccuracyPenalty",type="INC",value=30}},nil}
+-c["30% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=30}}," speed of Recoup s "}
++c["30% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=30}},nil}
+ c["30% less Life Recovery from Flasks"]={{[1]={flags=0,keywordFlags=0,name="FlaskLifeRecovery",type="MORE",value=-30}},nil}
+ c["30% less effects of Rage"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="MORE",value=-30}}," s of Rage "}
+ c["30% less minimum Physical Attack Damage"]={{[1]={[1]={skillType=1,type="SkillType"},flags=0,keywordFlags=0,name="MinPhysicalDamage",type="MORE",value=-30}},nil}
+@@ -5130,7 +5130,7 @@ c["5% increased effect of Archon Buffs on you"]={{[1]={flags=0,keywordFlags=0,na
+ c["5% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="INC",value=5}},nil}
+ c["5% increased maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="INC",value=5}},nil}
+ c["5% increased maximum Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="Ward",type="INC",value=5}},nil}
+-c["5% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=5}}," speed of Recoup s "}
++c["5% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=5}},nil}
+ c["5% increased total Power counted by Warcries"]={{[1]={flags=0,keywordFlags=0,name="WarcryPower",type="INC",value=5}},nil}
+ c["5% less Damage taken of each Elemental Damage Type per matching Adaptation"]={{[1]={flags=0,keywordFlags=0,name="DamageTaken",type="MORE",value=-5}},"  of each Elemental Damage Type per matching Adaptation "}
+ c["5% of Chaos Damage from Hits taken as Damage of a random Element"]={{[1]={flags=0,keywordFlags=0,name="ChaosDamageFromHitsTaken",type="BASE",value=5}},"  as Damage of a random Element "}
+@@ -5367,8 +5367,8 @@ c["50% increased effect of Small Passive Skills"]={{[1]={flags=0,keywordFlags=0,
+ c["50% increased maximum Divinity"]={{}," maximum Divinity "}
+ c["50% increased maximum Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=50}},nil}
+ c["50% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="INC",value=50}},nil}
+-c["50% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=50}}," speed of Recoup s "}
+-c["50% increased speed of Recoup Effects Maximum 10 Fragile Regrowth"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=50}}," speed of Recoup s Maximum 10 Fragile Regrowth "}
++c["50% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=50}},nil}
++c["50% increased speed of Recoup Effects Maximum 10 Fragile Regrowth"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=50}},"  Maximum 10 Fragile Regrowth "}
+ c["50% less Armour and Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="ArmourAndEvasion",type="MORE",value=-50}},nil}
+ c["50% less Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResist",type="MORE",value=-50}},nil}
+ c["50% less Flask Charges used"]={{[1]={flags=0,keywordFlags=0,name="FlaskChargesUsed",type="MORE",value=-50}},nil}
+@@ -5592,7 +5592,7 @@ c["6% increased bonuses gained from Equipped Quiver"]={{[1]={flags=0,keywordFlag
+ c["6% increased chance to inflict Ailments"]={{[1]={flags=0,keywordFlags=0,name="AilmentChance",type="INC",value=6}},nil}
+ c["6% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="INC",value=6}},nil}
+ c["6% increased maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="INC",value=6}},nil}
+-c["6% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=6}}," speed of Recoup s "}
++c["6% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=6}},nil}
+ c["6% of Damage is taken from Mana before Life"]={{[1]={flags=0,keywordFlags=0,name="DamageTakenFromManaBeforeLife",type="BASE",value=6}},nil}
+ c["6% of Damage taken Recouped as Life"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=6}},nil}
+ c["6% of Physical Damage taken Recouped as Life"]={{[1]={flags=0,keywordFlags=0,name="PhysicalLifeRecoup",type="BASE",value=6}},nil}
+@@ -5972,7 +5972,7 @@ c["8% increased effect of Arcane Surge on you"]={{[1]={flags=0,keywordFlags=0,na
+ c["8% increased maximum Energy Shield"]={{[1]={[1]={type="Global"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=8}},nil}
+ c["8% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="Life",type="INC",value=8}},nil}
+ c["8% increased maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="Mana",type="INC",value=8}},nil}
+-c["8% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=8}}," speed of Recoup s "}
++c["8% increased speed of Recoup Effects"]={{[1]={flags=0,keywordFlags=0,name="RecoupSpeed",type="INC",value=8}},nil}
+ c["8% less damage taken while on Low Life"]={{[1]={[1]={type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="DamageTaken",type="MORE",value=-8}},nil}
+ c["8% of Damage Taken Recouped as Life, Mana and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=8},[2]={flags=0,keywordFlags=0,name="EnergyShieldRecoup",type="BASE",value=8},[3]={flags=0,keywordFlags=0,name="ManaRecoup",type="BASE",value=8}},nil}
+ c["8% of Damage from Hits is taken from your nearest Totem's Life before you"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="TakenFromTotemsBeforeYou",type="BASE",value=8}},nil}
+@@ -8093,7 +8093,7 @@ c["Channelling Skills deal 8% increased Damage"]={{[1]={[1]={skillType=48,type="
+ c["Channelling Skills deal 93% increased Damage"]={{[1]={[1]={skillType=48,type="SkillType"},flags=0,keywordFlags=0,name="Damage",type="INC",value=93}},nil}
+ c["Chaos Damage from Fire Spells Contributes to Flammability and Ignite Magnitudes"]={{[1]={[1]={skillType=2,type="SkillType"},[2]={skillType=28,type="SkillType"},flags=0,keywordFlags=0,name="ChaosCanIgnite",type="FLAG",value=true}},nil}
+ c["Chaos Damage from Hits also Contributes to Electrocute Buildup"]={{[1]={flags=0,keywordFlags=0,name="ChaosCanElectrocute",type="FLAG",value=true}},nil}
+-c["Chaos Damage from Hits also Contributes to Flammability and Ignite Magnitudes"]={nil,"Chaos Damage from Hits also Contributes to Flammability and Ignite Magnitudes "}
++c["Chaos Damage from Hits also Contributes to Flammability and Ignite Magnitudes"]={{[1]={flags=0,keywordFlags=0,name="ChaosCanIgnite",type="FLAG",value=true}},nil}
+ c["Chaos Damage from Hits also Contributes to Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="ChaosCanFreeze",type="FLAG",value=true}},nil}
+ c["Chaos Damage from Hits also Contributes to Shock Chance"]={{[1]={flags=0,keywordFlags=0,name="ChaosCanShock",type="FLAG",value=true}},nil}
+ c["Chaos Damage taken does not cause double loss of Energy Shield"]={{[1]={[1]={globalLimit=100,globalLimitKey="ChaosDamageTakenDoubledLimit",type="Multiplier",var="ChaosDamageTakenDoubled"},flags=0,keywordFlags=0,name="ChaosDamageTaken",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:ChaosDamageTakenDoubled",type="OVERRIDE",value=1}}," does not  loss of Energy Shield "}
+@@ -8129,7 +8129,7 @@ c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation
+ c["Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation Grants Skill: Remnants of Kalguur"]={nil,"Chosen Skill has 100% increased Runic Ward Cost Efficiency and no Reservation Grants Skill: Remnants of Kalguur "}
+ c["Cold Damage also Contributes to Bleeding Magnitude"]={{[1]={flags=0,keywordFlags=0,name="ColdCanBleed",type="FLAG",value=true}},nil}
+ c["Cold Damage from Hits Contributes to Flammability and Ignite Magnitudes instead of Chill Magnitude or Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="ColdCanIgnite",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="ColdCannotChill",type="FLAG",value=true},[3]={flags=0,keywordFlags=0,name="ColdCannotFreeze",type="FLAG",value=true}},nil}
+-c["Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes"]={nil,"Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes "}
++c["Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes"]={{[1]={flags=0,keywordFlags=0,name="ColdCanIgnite",type="FLAG",value=true}},nil}
+ c["Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes Hits from your Sand Disks inflict 1 Wind Blade"]={nil,"Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes Hits from your Sand Disks inflict 1 Wind Blade "}
+ c["Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes Hits from your Sand Disks inflict 1 Wind Blade 15% increased Strength"]={nil,"Cold Damage from Hits also Contributes to Flammability and Ignite Magnitudes Hits from your Sand Disks inflict 1 Wind Blade 15% increased Strength "}
+ c["Cold Damage from Hits also Contributes to Poison Magnitude"]={nil,"Cold Damage from Hits also Contributes to Poison Magnitude "}
+@@ -10156,7 +10156,7 @@ c["Inflict Cold Exposure on Igniting an Enemy"]={nil,"Inflict Cold Exposure on I
+ c["Inflict Cold Exposure on Igniting an Enemy Inflict Fire Exposure on Shocking an Enemy"]={nil,"Inflict Cold Exposure on Igniting an Enemy Inflict Fire Exposure on Shocking an Enemy "}
+ c["Inflict Corrupted Blood equal to 200% of your maximum Life when you Block"]={nil,"Inflict Corrupted Blood equal to 200% of your maximum Life when you Block "}
+ c["Inflict Corrupted Blood equal to 200% of your maximum Life when you Block Deal Physical damage equal to 5% of target's Corrupted Blood when inflicting Parried"]={nil,"Inflict Corrupted Blood equal to 200% of your maximum Life when you Block Deal Physical damage equal to 5% of target's Corrupted Blood when inflicting Parried "}
+-c["Inflict Elemental Exposure on Hit while you have a Ruby and an Emerald socketed in your tree"]={nil,"Inflict Elemental Exposure on Hit while you have a Ruby and an Emerald socketed in your tree "}
++c["Inflict Elemental Exposure on Hit while you have a Ruby and an Emerald socketed in your tree"]={{[1]={[1]={type="Condition",var="Effective"},[2]={type="Condition",var="RubySocketedInTree"},[3]={type="Condition",var="EmeraldSocketedInTree"},flags=0,keywordFlags=0,name="Condition:CanApplyFireExposure",type="FLAG",value=true},[2]={[1]={type="Condition",var="Effective"},[2]={type="Condition",var="RubySocketedInTree"},[3]={type="Condition",var="EmeraldSocketedInTree"},flags=0,keywordFlags=0,name="Condition:CanApplyColdExposure",type="FLAG",value=true},[3]={[1]={type="Condition",var="Effective"},[2]={type="Condition",var="RubySocketedInTree"},[3]={type="Condition",var="EmeraldSocketedInTree"},flags=0,keywordFlags=0,name="Condition:CanApplyLightningExposure",type="FLAG",value=true}},nil}
+ c["Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by 25%"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="FireExposure",type="BASE",value=25}}},[2]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="ColdExposure",type="BASE",value=25}}},[3]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="LightningExposure",type="BASE",value=25}}},[4]={flags=0,keywordFlags=0,name="Condition:CanApplyFireExposure",type="FLAG",value=true},[5]={flags=0,keywordFlags=0,name="Condition:CanApplyColdExposure",type="FLAG",value=true},[6]={flags=0,keywordFlags=0,name="Condition:CanApplyLightningExposure",type="FLAG",value=true}},nil}
+ c["Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by 30%"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="FireExposure",type="BASE",value=30}}},[2]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="ColdExposure",type="BASE",value=30}}},[3]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="LightningExposure",type="BASE",value=30}}},[4]={flags=0,keywordFlags=0,name="Condition:CanApplyFireExposure",type="FLAG",value=true},[5]={flags=0,keywordFlags=0,name="Condition:CanApplyColdExposure",type="FLAG",value=true},[6]={flags=0,keywordFlags=0,name="Condition:CanApplyLightningExposure",type="FLAG",value=true}},nil}
+ c["Inflict Elemental Exposure on Hit, lowering Total Elemental Resistances by 55%"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="FireExposure",type="BASE",value=55}}},[2]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="ColdExposure",type="BASE",value=55}}},[3]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="LightningExposure",type="BASE",value=55}}},[4]={flags=0,keywordFlags=0,name="Condition:CanApplyFireExposure",type="FLAG",value=true},[5]={flags=0,keywordFlags=0,name="Condition:CanApplyColdExposure",type="FLAG",value=true},[6]={flags=0,keywordFlags=0,name="Condition:CanApplyLightningExposure",type="FLAG",value=true}},nil}
+@@ -10355,7 +10355,7 @@ c["Life that would be lost by taking Damage is instead Reserved until you take n
+ c["Light Radius is based on Energy Shield instead of Life"]={nil,"Light Radius is based on Energy Shield instead of Life "}
+ c["Lightning Damage from Hits Contributes to Freeze Buildup instead of Shock Chance"]={{[1]={flags=0,keywordFlags=0,name="LightningCanFreeze",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="LightningCannotShock",type="FLAG",value=true}},nil}
+ c["Lightning Damage from Hits against enemies on Shocked Ground Contributes to Electrocution Buildup"]={nil,"Lightning Damage from Hits against enemies on Shocked Ground Contributes to Electrocution Buildup "}
+-c["Lightning Damage from Hits also Contributes to Flammability and Ignite Magnitudes"]={nil,"Lightning Damage from Hits also Contributes to Flammability and Ignite Magnitudes "}
++c["Lightning Damage from Hits also Contributes to Flammability and Ignite Magnitudes"]={{[1]={flags=0,keywordFlags=0,name="LightningCanIgnite",type="FLAG",value=true}},nil}
+ c["Lightning Damage from Hits also Contributes to Poison Magntiude"]={nil,"Lightning Damage from Hits also Contributes to Poison Magntiude "}
+ c["Lightning Damage is Lucky against Electrocuted targets"]={nil,"Lightning Damage is Lucky against Electrocuted targets "}
+ c["Lightning Damage of Enemies Hitting you is Lucky"]={nil,"Lightning Damage of Enemies Hitting you is Lucky "}
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 3866f2958..2e1aaa8dc 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -781,6 +781,11 @@ local function incomingDamageBreakdown(breakdownTable, poolsRemaining, output)
+ 	return breakdownTable
+ end
+ 
++local function recoupDuration(modDB, recoupType)
++	local base = (modDB:Flag(nil, "4Second" .. recoupType .. "Recoup") or modDB:Flag(nil, "4SecondRecoup")) and 4 or 8
++	return base / m_max(calcLib.mod(modDB, nil, "RecoupSpeed"), 0.01)
++end
++
+ local function calcRecoup(output, breakdown, modDB, recoup, recoupType, damageType)
+ 	output[damageType .. recoupType .. "Recoup"] = recoup * output[recoupType .. "RecoveryRateMod"]
+ 	output["anyRecoup"] = output["anyRecoup"] + output[damageType .. recoupType .. "Recoup"]
+@@ -789,10 +794,10 @@ local function calcRecoup(output, breakdown, modDB, recoup, recoupType, damageTy
+ 			breakdown[damageType .. recoupType .. "Recoup"] = {
+ 				s_format("%d%% ^8(base)", recoup),
+ 				s_format("* %.2f ^8(recovery rate modifier)", output[recoupType .. "RecoveryRateMod"]),
+-				s_format("= %.1f%% over %d seconds", output[damageType .. recoupType .. "Recoup"], (modDB:Flag(nil, "4Second" .. recoupType .. "Recoup") or modDB:Flag(nil, "4SecondRecoup")) and 4 or 8)
++				s_format("= %.1f%% over %.2f seconds", output[damageType .. recoupType .. "Recoup"], recoupDuration(modDB, recoupType))
+ 			}
+ 		else
+-			breakdown[damageType .. recoupType .. "Recoup"] = { s_format("%d%% over %d seconds", output[damageType .. recoupType .. "Recoup"], (modDB:Flag(nil, "4Second" .. recoupType .. "Recoup") or modDB:Flag(nil, "4SecondRecoup")) and 4 or 8) }
++			breakdown[damageType .. recoupType .. "Recoup"] = { s_format("%d%% over %.2f seconds", output[damageType .. recoupType .. "Recoup"], recoupDuration(modDB, recoupType)) }
+ 		end
+ 	end
+ end
+@@ -3456,7 +3461,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		end
+ 		local recoupTypeList = {"Life", "Mana", "EnergyShield"}
+ 		for i, recoupType in ipairs(recoupTypeList) do
+-			local recoupTime = (modDB:Flag(nil, "4Second"..recoupType.."Recoup") or modDB:Flag(nil, "4SecondRecoup")) and 4 or 8
++			local recoupTime = recoupDuration(modDB, recoupType)
+ 			output["Total"..recoupType.."RecoupRecovery"] = (output[recoupType.."Recoup"] or 0) / 100 * totalDamage
+ 			if (output["Elemental"..recoupType.."Recoup"] or 0) > 0 and totalElementalDamage > 0 then
+ 				output["Total"..recoupType.."RecoupRecovery"] = output["Total"..recoupType.."RecoupRecovery"] + output["Elemental"..recoupType.."Recoup"] / 100 * totalElementalDamage
+@@ -3507,7 +3512,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 				end
+ 				t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("= %d ^8(total damage recoup amount)", output["Total"..recoupType.."RecoupRecovery"]))
+ 				breakdown[recoupType.."RecoupRecoveryAvg"] = copyTable(breakdown[recoupType.."RecoupRecoveryMax"])
+-				t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("/ %.2f ^8(over %d seconds)", recoupTime, recoupTime))
++				t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("/ %.2f ^8(over %.2f seconds)", recoupTime, recoupTime))
+ 				if output["Total"..recoupType.."PseudoRecoup"] > 0 then
+ 					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("+ %.2f ^8(total damage mitigated pseudo recoup amount)", output["Total"..recoupType.."PseudoRecoup"]))
+ 					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("/ %.2f ^8(over %d seconds)", PseudoRecoupDuration, PseudoRecoupDuration))
+@@ -3517,7 +3522,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("/ %.2f ^8(over %d seconds)", extraPseudoRecoup[recoupType][2], extraPseudoRecoup[recoupType][2]))
+ 				end
+ 				t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("= %.2f per second ^8", output[recoupType.."RecoupRecoveryMax"]))
+-				t_insert(breakdown[recoupType.."RecoupRecoveryAvg"], s_format("/ %.2f ^8(total time of the recoup (survival time + %d seconds))", (output["EHPSurvivalTime"] + recoupTime), recoupTime))
++				t_insert(breakdown[recoupType.."RecoupRecoveryAvg"], s_format("/ %.2f ^8(total time of the recoup (survival time + %.2f seconds))", (output["EHPSurvivalTime"] + recoupTime), recoupTime))
+ 				if output["Total"..recoupType.."PseudoRecoup"] > 0 then
+ 					t_insert(breakdown[recoupType.."RecoupRecoveryAvg"], s_format("+ %.2f ^8(total damage mitigated pseudo recoup amount)", output["Total"..recoupType.."PseudoRecoup"]))
+ 					t_insert(breakdown[recoupType.."RecoupRecoveryAvg"], s_format("/ %.2f ^8(total time of the recoup (survival time + %d seconds)", (output["EHPSurvivalTime"] + PseudoRecoupDuration), PseudoRecoupDuration))
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 9186d0352..e39a6b75f 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1695,32 +1695,32 @@ return {
+ 	{ label = "Recoup", haveOutput = "LifeRecoup", { format = "{1:output:LifeRecoup}%", { breakdown = "LifeRecoup" },
+ 		{ label = "Sources", modName = "LifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondLifeRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondLifeRecoup" } },
+ 	}, },
+ 	{ label = "Phys Recoup", haveOutput = "PhysicalLifeRecoup", { format = "{1:output:PhysicalLifeRecoup}%", { breakdown = "PhysicalLifeRecoup" },
+ 		{ label = "Sources", modName = "PhysicalLifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondLifeRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondLifeRecoup" } },
+ 	}, },
+ 	{ label = "Light Recoup", haveOutput = "LightningLifeRecoup", { format = "{1:output:LightningLifeRecoup}%", { breakdown = "LightningLifeRecoup" },
+ 		{ label = "Sources", modName = "LightningLifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondLifeRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondLifeRecoup" } },
+ 	}, },
+ 	{ label = "Cold Recoup", haveOutput = "ColdLifeRecoup", { format = "{1:output:ColdLifeRecoup}%", { breakdown = "ColdLifeRecoup" },
+ 		{ label = "Sources", modName = "ColdLifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondLifeRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondLifeRecoup" } },
+ 	}, },
+ 	{ label = "Fire Recoup", haveOutput = "FireLifeRecoup", { format = "{1:output:FireLifeRecoup}%", { breakdown = "FireLifeRecoup" },
+ 		{ label = "Sources", modName = "FireLifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondLifeRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondLifeRecoup" } },
+ 	}, },
+ 	{ label = "Chaos Recoup", haveOutput = "ChaosLifeRecoup", { format = "{1:output:ChaosLifeRecoup}%", { breakdown = "ChaosLifeRecoup" },
+ 		{ label = "Sources", modName = "ChaosLifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondLifeRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondLifeRecoup" } },
+ 	}, },
+ 	{ label = "Dmg. Mit. Regen", haveOutput = "PhysicalDamageMitigatedLifePseudoRecoup", { format = "{1:output:PhysicalDamageMitigatedLifePseudoRecoup}%", { breakdown = "PhysicalDamageMitigatedLifePseudoRecoup" },
+ 		{ label = "Sources", modName = "PhysicalDamageMitigatedLifePseudoRecoup" },
+@@ -1749,7 +1749,7 @@ return {
+ 	{ label = "Recoup", haveOutput = "ManaRecoup", { format = "{1:output:ManaRecoup}%", { breakdown = "ManaRecoup" },
+ 		{ label = "Sources", modName = "ManaRecoup" },
+ 		{ label = "Recovery modifiers", modName = "ManaRecoveryRate" },
+-		{ label = "FasterRecoup", modName = "3SecondRecoup" },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup" } },
+ 	}, },
+ } }
+ } },
+@@ -1792,37 +1792,37 @@ return {
+ 	{ label = "Recoup", haveOutput = "EnergyShieldRecoup", { format = "{1:output:EnergyShieldRecoup}%", { breakdown = "EnergyShieldRecoup" },
+ 		{ label = "Sources", modName = "EnergyShieldRecoup" },
+ 		{ label = "Recovery modifiers", modName = "EnergyShieldRecoveryRate" },
+-		{ label = "FasterRecoup", modName = "3SecondRecoup" },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup" } },
+ 	}, },
+ 	{ label = "Phys Recoup", haveOutput = "PhysicalEnergyShieldRecoup", { format = "{1:output:PhysicalEnergyShieldRecoup}%", { breakdown = "PhysicalEnergyShieldRecoup" },
+ 		{ label = "Sources", modName = "PhysicalEnergyShieldRecoup" },
+ 		{ label = "Recovery modifiers", modName = "EnergyShieldRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondEnergyShieldRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondEnergyShieldRecoup" } },
+ 	}, },
+ 	{ label = "Ele Recoup", haveOutput = "ElementalEnergyShieldRecoup", { format = "{1:output:ElementalEnergyShieldRecoup}%", { breakdown = "ElementalEnergyShieldRecoup" },
+ 		{ label = "Sources", modName = "ElementalEnergyShieldRecoup" },
+ 		{ label = "Recovery modifiers", modName = "EnergyShieldRecoveryRate" },
+-		{ label = "FasterRecoup", modName = "3SecondRecoup" },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup" } },
+ 	}, },
+ 	{ label = "Light Recoup", haveOutput = "LightningEnergyShieldRecoup", { format = "{1:output:LightningEnergyShieldRecoup}%", { breakdown = "LightningEnergyShieldRecoup" },
+ 		{ label = "Sources", modName = "LightningEnergyShieldRecoup" },
+ 		{ label = "Recovery modifiers", modName = "EnergyShieldRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondEnergyShieldRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondEnergyShieldRecoup" } },
+ 	}, },
+ 	{ label = "Cold Recoup", haveOutput = "ColdEnergyShieldRecoup", { format = "{1:output:ColdEnergyShieldRecoup}%", { breakdown = "ColdEnergyShieldRecoup" },
+ 		{ label = "Sources", modName = "ColdEnergyShieldRecoup" },
+ 		{ label = "Recovery modifiers", modName = "EnergyShieldRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondEnergyShieldRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondEnergyShieldRecoup" } },
+ 	}, },
+ 	{ label = "Fire Recoup", haveOutput = "FireEnergyShieldRecoup", { format = "{1:output:FireEnergyShieldRecoup}%", { breakdown = "FireEnergyShieldRecoup" },
+ 		{ label = "Sources", modName = "FireEnergyShieldRecoup" },
+ 		{ label = "Recovery modifiers", modName = "EnergyShieldRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondEnergyShieldRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondEnergyShieldRecoup" } },
+ 	}, },
+ 	{ label = "Chaos Recoup", haveOutput = "ChaosEnergyShieldRecoup", { format = "{1:output:ChaosEnergyShieldRecoup}%", { breakdown = "ChaosEnergyShieldRecoup" },
+ 		{ label = "Sources", modName = "ChaosEnergyShieldRecoup" },
+ 		{ label = "Recovery modifiers", modName = "EnergyShieldRecoveryRate" },
+-		{ label = "FasterRecoup", modName = { "3SecondRecoup", "3SecondEnergyShieldRecoup" } },
++		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondEnergyShieldRecoup" } },
+ 	}, },
+ 	{ label = "Dmg. Mit. Regen", haveOutput = "PhysicalDamageMitigatedEnergyShieldPseudoRecoup", { format = "{1:output:PhysicalDamageMitigatedEnergyShieldPseudoRecoup}%", { breakdown = "PhysicalDamageMitigatedEnergyShieldPseudoRecoup" },
+ 		{ label = "Sources", modName = "PhysicalDamageMitigatedEnergyShieldPseudoRecoup" },
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index aad26625c..4712d2f63 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1571,6 +1571,9 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 					local inc = node.modList:Sum("INC", nil, "SocketedJewelEffect")
+ 					scale = scale + (inc / 100)
+ 				end
++				if item.baseName == "Ruby" or item.baseName == "Sapphire" or item.baseName == "Emerald" then
++					env.itemModDB.conditions[item.baseName.."SocketedInTree"] = true
++				end
+ 			end
+ 
+ 			if item then
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index d60ce17a9..06a0d2c9d 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -477,6 +477,7 @@ local modNameList = {
+ 	["recovery rate of life and energy shield"] = { "LifeRecoveryRate", "EnergyShieldRecoveryRate" },
+ 	["maximum life, mana and global energy shield"] = { "Life", "Mana", "EnergyShield", tag = { type = "Global" } },
+ 	["non-chaos damage taken bypasses energy shield"] = { "PhysicalEnergyShieldBypass", "LightningEnergyShieldBypass", "ColdEnergyShieldBypass", "FireEnergyShieldBypass" },
++	["speed of recoup effects"] = "RecoupSpeed",
+ 	["damage taken recouped as life"] = "LifeRecoup",
+ 	["physical damage taken recouped as life"] = "PhysicalLifeRecoup",
+ 	["lightning damage taken recouped as life"] = "LightningLifeRecoup",
+@@ -3236,6 +3237,7 @@ local specialModList = {
+ 		flag("FireCanShock"),
+ 		flag("FireCannotIgnite"),
+ 	},
++	["(%a+) damage from hits also contributes to flammability and ignite magnitudes"] = function(_, sourceType) return { flag(firstToUpper(sourceType) .. "CanIgnite") } end,
+ 	["cold damage from hits contributes to flammability and ignite magnitudes instead of chill magnitude or freeze buildup"] = {
+ 		flag("ColdCanIgnite"),
+ 		flag("ColdCannotChill"),
+@@ -4796,6 +4798,13 @@ local specialModList = {
+ 		mod("ColdExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }),
+ 		mod("LightningExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }),
+ 	},
++	["inflict elemental exposure on hit while you have an? (%a+) and an? (%a+) socketed in your tree"] = function(_, first, second)
++		local mods = { }
++		for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
++			t_insert(mods, flag("Condition:CanApply"..element.."Exposure", { type = "Condition", var = "Effective" }, { type = "Condition", var = firstToUpper(first).."SocketedInTree" }, { type = "Condition", var = firstToUpper(second).."SocketedInTree" }))
++		end
++		return mods
++	end,
+ 	["inflict fire exposure on hit"] = {
+ 		mod("FireExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }),
+ 	},
+-- 
+2.56.1.windows.1
+

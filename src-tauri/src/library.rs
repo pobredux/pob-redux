@@ -23,7 +23,7 @@ pub(crate) const TOPICS: &[Topic] = &[
     topic!("tree-and-emotions", "Passive tree structure, attribute nodes, distilled emotion anoints", "poe2/06-tree-and-emotions.md"),
     topic!("advising-builds", "How to turn the library into a build recommendation; read first", "poe2/07-advising-builds.md"),
     topic!("keywords", "Short definitions: blind, exposure, withered, impale, rage, pin, primed, culling, corrupted blood, opening blow, decay, nightguard, darkness, stealth, valour, buffs, minions", "poe2/08-keywords.md"),
-    topic!("buildcraft", "What 63 published builds do: tree composition, support depth, skill swaps", "poe2/09-buildcraft.md"),
+    topic!("buildcraft", "What 1.0 corpus builds do: progression, supports, buffs, keystones, uniques, SC/HC baselines", "poe2/09-buildcraft.md"),
     topic!("progression-curve", "Stage-by-stage targets: points, skills, supports, gear, uniques", "poe2/10-progression-curve.md"),
     topic!("gear-and-charms", "What goes in each gear slot, and why charms carry the unique budget", "poe2/11-gear-and-charms.md"),
     topic!("playstyle-and-buttons", "Button count as a design goal, automation via triggers, movement speed", "poe2/12-playstyle-and-buttons.md"),
