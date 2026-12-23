@@ -18,6 +18,7 @@
     createBuildFolder,
     deleteBuildFolder,
     renameBuildFolder,
+    buildLinkSite,
     fetchBuildCode,
     isMobalyticsLink,
     resolveMobalytics,
@@ -51,6 +52,7 @@
   import { build, autosaveKey, readSnapshot } from "$lib/state/build.svelte";
   import { ui } from "$lib/state/ui.svelte";
   import { app } from "$lib/state/app.svelte";
+  import { checkImport, type ImportCheck } from "$lib/import-check";
   import { planner, findSet, AUTHOR_KEY, type PlannerLink } from "$lib/state/planner.svelte";
   import { game } from "$lib/state/game.svelte";
   import { ggg, CHARS_FRESH_MS, type CharRow } from "$lib/state/ggg.svelte";
@@ -1077,6 +1079,28 @@
   }
 
   let importOpen = $state(false);
+  let codeCheck = $state.raw<ImportCheck | null>(null);
+  $effect(() => {
+    const text = code;
+    if (!importOpen || !text.trim()) {
+      codeCheck = null;
+      return;
+    }
+    let stale = false;
+    const timer = setTimeout(async () => {
+      const r = await checkImport(text, buildLinkSite).catch(() => null);
+      if (!stale) codeCheck = r;
+    }, 150);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  });
+  const checkProblem = $derived(
+    codeCheck?.kind !== "bad"
+      ? null
+      : { unknown: m.import_check_unknown, damaged: m.import_check_damaged, site: m.import_check_site, notBuild: m.import_check_not_build }[codeCheck.why](),
+  );
   let importBox = $state<HTMLElement>();
   function onWindowPointer(e: PointerEvent) {
     if (importOpen && importBox && !importBox.contains(e.target as Node)) importOpen = false;
@@ -1805,7 +1829,17 @@
             </div>
             <div class="popbody">
               <!-- svelte-ignore a11y_autofocus -->
-              <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus></textarea>
+              <textarea class="textarea mono" rows="5" placeholder={m.import_code_placeholder()} aria-label={m.import_code_placeholder()} bind:value={code} autofocus aria-describedby="import-check"></textarea>
+              <p id="import-check" class={["small checkline", { problem: checkProblem }]} aria-live="polite">
+                {#if checkProblem}
+                  {checkProblem}
+                {:else if codeCheck?.kind === "link"}
+                  {m.import_check_link({ site: codeCheck.site })}
+                {:else if codeCheck?.kind === "build"}
+                  {@render whoLine(codeCheck, codeCheck.level)}
+                  {#if codeCheck.game !== game.current}<span class="dim">{codeCheck.game === "poe1" ? "Path of Exile 1" : "Path of Exile 2"}</span>{/if}
+                {/if}
+              </p>
               <div class="actions">
                 <button class="btn primary" onclick={doImport} disabled={!code.trim() || build.busy > 0 || fetching}>
                   {fetching ? m.import_fetching() : m.import_title()}
@@ -2835,6 +2869,16 @@
     gap: 10px;
     padding: 10px;
     overflow-y: auto;
+  }
+  .checkline {
+    display: flex;
+    gap: 8px;
+    min-height: 1.4em;
+    margin: 0;
+    color: var(--fg-1);
+  }
+  .checkline.problem {
+    color: var(--warn);
   }
   .popbody .textarea {
     height: auto;

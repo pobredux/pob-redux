@@ -218,7 +218,8 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   guide, whose export variants it lists first. Other sites and poe.ninja profiles are not read.
   Exported values are the source's, not calculated stats for the open build.
 - **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
-  **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
+  **Import**, or **Paste and import**. A line under the box says what the text is before you import: the class and
+  level in a code, the site of a link, or that the code is cut off or the site is not supported. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several builds asks
   which one. A PoE2 Maxroll planner (`maxroll.gg/poe2/planner/...`) opens with the author's gear, runes, jewels,
   gems and tree; each gem, gear or tree stage in it becomes a loadout. It also keeps the author's order:

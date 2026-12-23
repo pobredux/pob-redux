@@ -264,6 +264,13 @@ export function gemDpsParallel(groupIndex: number): Promise<{ result: unknown; e
   return invoke<{ result: unknown; elapsed_ms: number }>("gem_dps_parallel", { groupIndex });
 }
 
+/** The site of a share link the app can read, or null. */
+export async function buildLinkSite(url: string): Promise<string | null> {
+  if (isMobalyticsLink(url)) return "Mobalytics";
+  if (isMaxrollGuideLink(url)) return "Maxroll";
+  return invoke<string | null>("build_link_site", { url });
+}
+
 export function fetchBuildCode(url: string): Promise<{ site: string; code: string }> {
   return invoke<{ site: string; code: string }>("fetch_build_code", { url });
 }

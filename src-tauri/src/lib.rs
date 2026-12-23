@@ -602,6 +602,11 @@ async fn fetch_build_code(url: String) -> Result<FetchedCode, String> {
     fetch_code(&url).await
 }
 
+#[tauri::command]
+fn build_link_site(url: String) -> Option<&'static str> {
+    sites::download_url(&url).map(|(site, _)| site)
+}
+
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct SharedLink {
@@ -1663,6 +1668,7 @@ pub fn run() {
             write_text_file,
             trash_planner_files,
             fetch_build_code,
+            build_link_site,
             mobalytics_resolve,
             maxroll_resolve,
             economy::economy_prices,
