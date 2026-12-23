@@ -656,7 +656,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ),
         ro(
             "preview_item",
-            "What an item would change in a slot, scored by PoB, without equipping it: the stat `delta`, the item it `replaces`, any requirement the character falls short of, equipped items the swap leaves short of an attribute (`othersShort`), and lines PoB cannot calculate. Pass `item_text`, or `name` (and `variants`) from search_item_db. Use it to compare candidates before equipping one.",
+            "What an item would change in a slot, scored by PoB, without equipping it: the stat `delta` (with damage over time: `TotalDotDPS` and its poison part `TotalPoisonDPS`), the item it `replaces`, any requirement the character falls short of, equipped items the swap leaves short of an attribute (`othersShort`), and lines PoB cannot calculate. For a skill PoB shows as average damage, `CombinedDPS` is one average hit without damage over time; `CombinedAvg` is hit plus ailment damage per use. Pass `item_text`, or `name` (and `variants`) from search_item_db. Use it to compare candidates before equipping one.",
             obj(
                 json!({
                     "item_text": prop("string", "Item text, as in-game Ctrl+C"),
