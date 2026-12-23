@@ -44,6 +44,7 @@
     type MobalyticsBuild,
     type MobalyticsVariant,
     type MaxrollGuide,
+    type MaxrollPlanner,
     type MaxrollPobLink,
   } from "$lib/engine.svelte";
   import { revealItemInDir } from "@tauri-apps/plugin-opener";
@@ -1259,7 +1260,7 @@
     else void importCharacter(c);
   }
 
-  // A Maxroll guide with more than one PoB link: the user picks which to load.
+  // A Maxroll page with more than one build: the user picks which to load.
   let guide = $state<MaxrollGuide | null>(null);
   let guideBusy = $state(false);
 
@@ -1269,6 +1270,17 @@
       if (await loadCodeOrLink(l.url)) guide = null;
     } catch (e) {
       build.error = String(e);
+    } finally {
+      guideBusy = false;
+    }
+  }
+
+  async function plannerImport(p: MaxrollPlanner, index?: number) {
+    guideBusy = true;
+    try {
+      const own = index === undefined ? "" : p.builds[index].name;
+      await runGameImport(() => engine.importMaxrollPlanner(p.json, p.url, own ? `${p.name} - ${own}` : p.name, index));
+      if (!build.error) guide = null;
     } finally {
       guideBusy = false;
     }
@@ -1291,8 +1303,12 @@
       fetching = true;
       try {
         const r = await resolveMaxroll(text);
-        if (r.links.length === 1) await loadCodeOrLink(r.links[0].url);
-        else {
+        const builds = r.planners.reduce((n, p) => n + p.builds.length, 0);
+        if (r.links.length === 1 && !builds) await loadCodeOrLink(r.links[0].url);
+        else if (builds === 1 && !r.links.length) {
+          importOpen = false;
+          await plannerImport(r.planners[0], 0);
+        } else {
           guide = r;
           importOpen = false;
         }
@@ -2616,6 +2632,30 @@
               </div>
               <button class={["btn sm", { primary: i === 0 }]} onclick={() => guideImport(l)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
             </div>
+          {/each}
+          {#each guide.planners as p, i (p.url)}
+            <div class="mrow">
+              <div class="mtext">
+                <div class="mtitle">{p.name}</div>
+                <div class="dim small mtrunc mono" title={p.url}>{p.url.replace(/^https?:\/\//, "")}</div>
+              </div>
+              {#if p.builds.length > 1}
+                <button class="btn sm" onclick={() => plannerImport(p)} disabled={guideBusy || build.busy > 0}>{m.import_open_as_one()}</button>
+              {:else}
+                <button class={["btn sm", { primary: i === 0 && !guide.links.length }]} onclick={() => plannerImport(p, 0)} disabled={guideBusy || build.busy > 0}>{m.import_title()}</button>
+              {/if}
+            </div>
+            {#if p.builds.length > 1}
+              <div class="mvariants">
+                {#each p.builds as b, n (n)}
+                  <div class="mvar">
+                    <span class="mvname" title={b.name}>{b.name}</span>
+                    <span class="dim small num">{m.import_maxroll_loadouts({ count: b.stages })}</span>
+                    <button class="act" onclick={() => plannerImport(p, n)} disabled={guideBusy || build.busy > 0}>{m.import_moba_open_here()}</button>
+                  </div>
+                {/each}
+              </div>
+            {/if}
           {/each}
         </div>
       </div>

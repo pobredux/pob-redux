@@ -3104,6 +3104,7 @@
   "import_moba_open_here": "открыть здесь",
   "import_maxroll_dialog": "Руководство Maxroll",
   "import_maxroll": "Maxroll",
+  "import_maxroll_loadouts": [{"declarations":["input count","local countPlural = count: plural"],"selectors":["countPlural"],"match":{"countPlural=one":"{count} набор","countPlural=few":"{count} набора","countPlural=many":"{count} наборов","countPlural=*":"{count} набора"}}],
 
   "import_current": "Текущая сборка",
   "import_unsaved": "несохранённые изменения",

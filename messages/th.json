@@ -2608,6 +2608,7 @@
   "import_moba_open_here": "เปิดที่นี่",
   "import_maxroll_dialog": "ไกด์จาก Maxroll",
   "import_maxroll": "Maxroll",
+  "import_maxroll_loadouts": [{"declarations":["input count","local countPlural = count: plural"],"selectors":["countPlural"],"match":{"countPlural=*":"ชุดอุปกรณ์ {count} ชุด"}}],
 
   "import_current": "บิลด์ปัจจุบัน",
   "import_unsaved": "มีการแก้ไขที่ยังไม่ได้บันทึก",

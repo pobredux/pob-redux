@@ -768,17 +768,27 @@ export interface MaxrollPobLink {
   url: string;
 }
 
+export interface MaxrollPlanner {
+  name: string;
+  url: string;
+  /** `level` is null when the author left it unset; each stage becomes a loadout. */
+  builds: { name: string; level: number | null; stages: number }[];
+  json: string;
+}
+
 export interface MaxrollGuide {
   title: string;
   url: string;
   links: MaxrollPobLink[];
+  /** PoE2 planners, which carry their own gear, gems and tree. */
+  planners: MaxrollPlanner[];
 }
 
 export function isMaxrollGuideLink(url: string): boolean {
   return /^https?:\/\/(www\.)?maxroll\.gg\/poe2?\/(build-guides|planner)\/[^/?#]+/i.test(url.trim());
 }
 
-/** A Maxroll build guide or planner, resolved to the PoB links it offers. */
+/** A Maxroll build guide or planner, resolved to the PoB links and PoE2 planners it offers. */
 export function resolveMaxroll(url: string): Promise<MaxrollGuide> {
   return invoke<MaxrollGuide>("maxroll_resolve", { url });
 }
@@ -2905,6 +2915,9 @@ export const engine = {
   exportGameBuild: (p?: { mode?: PlannerMode; rows?: PlannerRow[]; author?: string; link?: string; description?: string; notes?: boolean }) =>
     call<GameBuildExportResult>("export_game_build", p ?? {}),
   plannerVariants: () => call<PlannerVariants>("planner_variants"),
+  /** One build of a Maxroll planner by index, or all of them as loadouts. */
+  importMaxrollPlanner: (json: string, link: string, name: string, profile?: number) =>
+    call<GameBuildImportResult>("import_maxroll_planner", { json, link, name, profile }),
   importGameBuilds: (files: { json: string; name: string }[], name?: string) => call<GameBuildImportResult>("import_game_builds", { files, name }),
   getParty: () => call<PartyState>("get_party"),
   setPartyText: (kind: PartyKind, text: string) => call<PartyState>("set_party_text", { kind, text }),

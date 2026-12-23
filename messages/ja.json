@@ -2642,6 +2642,7 @@
   "import_moba_open_here": "ここで開く",
   "import_maxroll_dialog": "Maxroll ガイド",
   "import_maxroll": "Maxroll",
+  "import_maxroll_loadouts": [{"declarations":["input count","local countPlural = count: plural"],"selectors":["countPlural"],"match":{"countPlural=*":"ロードアウト{count}件"}}],
 
   "import_current": "現在のビルド",
   "import_unsaved": "未保存の変更",

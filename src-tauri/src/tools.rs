@@ -1477,6 +1477,7 @@ pub(crate) async fn dispatch(
         return out;
     }
     if name == "load_build" {
+        args.remove("maxroll");
         let url = args
             .get("source")
             .and_then(Value::as_str)
@@ -1484,9 +1485,14 @@ pub(crate) async fn dispatch(
             .filter(|s| s.starts_with("http://") || s.starts_with("https://"))
             .map(str::to_string);
         if let Some(url) = url {
-            let fetched = crate::fetch_code(&url).await.map_err(ToolError::Failed)?;
-            args.insert("source".into(), Value::String(fetched.code));
-            args.insert("site".into(), Value::String(fetched.site));
+            if let Some(planner) = crate::maxroll::only_planner(&url).await.map_err(ToolError::Failed)? {
+                args.insert("maxroll".into(), json!({ "json": planner.json, "link": planner.url, "name": planner.name }));
+                args.insert("site".into(), json!("Maxroll"));
+            } else {
+                let fetched = crate::fetch_code(&url).await.map_err(ToolError::Failed)?;
+                args.insert("source".into(), Value::String(fetched.code));
+                args.insert("site".into(), Value::String(fetched.site));
+            }
         }
     }
     if name == "sync_character" {
@@ -1649,7 +1655,16 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             let src = source.trim();
             let lower = src.to_ascii_lowercase();
             let is_path = (lower.ends_with(".xml") || lower.ends_with(".build")) && Path::new(src).is_file();
-            let info = if src.starts_with('<') {
+            let info = if let Some(planner) = args.get("maxroll") {
+                if ctx.game() == Game::Poe1 {
+                    return Err(ToolError::Failed("That Maxroll planner is a PoE2 build. Switch the app to PoE2 to open it.".into()));
+                }
+                let mut params = planner.clone();
+                if let Some(name) = name {
+                    params["name"] = json!(name);
+                }
+                ctx.call("import_maxroll_planner", params)?
+            } else if src.starts_with('<') {
                 ctx.call("load_build_xml", json!({ "xml": src, "name": name }))?
             } else if is_path && lower.ends_with(".build") {
                 if ctx.game() == Game::Poe1 {

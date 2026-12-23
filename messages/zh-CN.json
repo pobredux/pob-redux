@@ -2433,6 +2433,7 @@
   "import_moba_open_here": "在此打开",
   "import_maxroll_dialog": "Maxroll 指南",
   "import_maxroll": "Maxroll",
+  "import_maxroll_loadouts": [{"declarations":["input count","local countPlural = count: plural"],"selectors":["countPlural"],"match":{"countPlural=*":"{count} 个配置"}}],
 
   "import_current": "当前构筑",
   "import_unsaved": "未保存的更改",

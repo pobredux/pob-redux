@@ -1,0 +1,71 @@
+use std::path::PathBuf;
+
+use pob_engine::{Engine, EngineConfig};
+use serde_json::{Value, json};
+
+#[test]
+fn a_planner_opens_with_its_tree_gear_and_stages() {
+    let root = std::env::var_os("POB_ROOT")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob"));
+    if !root.join("Launch.lua").is_file() {
+        eprintln!("skipping: run pob-sync or set POB_ROOT");
+        return;
+    }
+    let user_dir = std::env::temp_dir().join(format!("pob-maxroll-planner-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: user_dir.clone(), cache_dir: None, data_dir: None }).unwrap();
+    if engine.call("version", &Value::Null).unwrap()["game"] == "poe1" {
+        return;
+    }
+    engine.call("new_build", &json!({ "class": "Monk" })).unwrap();
+    let path = engine
+        .eval(
+            "local spec = launch.main.modes.BUILD.spec; \
+             local id; for cid, c in pairs(spec.tree.classes) do if c.name == 'Monk' then id = c.startNodeId end end; \
+             local start = spec.nodes[id]; local parent, queue = { [start.id] = 0 }, { start }; \
+             while #queue > 0 do local node = table.remove(queue, 1); \
+             for _, other in ipairs(node.linked) do if not parent[other.id] and not other.ascendancyName and other.type ~= 'ClassStart' then \
+             parent[other.id] = node.id; \
+             if other.isAttribute then local out, at = {}, other.id; while at ~= start.id do table.insert(out, 1, at); at = parent[at] end; return out end; \
+             queue[#queue + 1] = other end end end",
+        )
+        .unwrap();
+    let path: Vec<u64> = path.as_array().unwrap().iter().map(|v| v.as_u64().unwrap()).collect();
+    let (attribute, before) = path.split_last().unwrap();
+
+    let mut history = vec![json!(path[0]), json!({ "remove": [path[0]] }), json!({ "add": before })];
+    history.push(json!({ "id": attribute, "set": 0 }));
+    let planner = json!({
+        "profiles": [{
+            "name": "Campaign", "class": "DexIntFourb", "level": 100,
+            "passives": { "variants": [{ "name": "Tree", "history": history, "jewels": {}, "attributes": { attribute.to_string(): 2 } }] },
+            "skills": { "steps": [
+                { "name": "Act 1", "skills": [{ "gems": [{ "id": "Metadata/Items/Gems/SkillGemIceNova", "level": 20 }] }] },
+                { "name": "Act 2", "buildMetadata": { "minLevel": 16 }, "skills": [{ "gems": [{ "id": "Metadata/Items/Gems/SkillGemIceNova", "level": 20 }] }] },
+                { "name": "Blank", "skills": [] }
+            ] },
+            "equipment": { "variants": [{ "name": "Gear", "items": { "Ring": 1, "Helm": 2 } }, { "name": "Blank", "items": {} }] }
+        }],
+        "items": {
+            "1": { "base": "Metadata/Items/Rings/FourRing6", "rarity": "rare", "ilvl": 74, "quality": 0, "flags": 1, "name": "Grim Coil", "sockets": [],
+                   "stats": { "rune": {} }, "mods": { "explicit": { "Dexterity7": { "additional_dexterity": 30 } } } },
+            "2": { "base": "Metadata/Items/Armours/Helmets/FourHelmetDexInt1", "rarity": "normal", "ilvl": 10, "quality": 0, "flags": 0,
+                   "sockets": [null, "Metadata/Items/SoulCores/RuneEnhancePerfect"],
+                   "stats": { "rune": { "local_armour_and_evasion_and_energy_shield_+%": 20 } }, "mods": {} }
+        }
+    });
+    let result = engine.call("import_maxroll_planner", &json!({ "json": planner.to_string(), "name": "Test", "link": "https://example.com" })).unwrap();
+    assert_eq!(result["loadouts"], 2, "{result}");
+    assert_eq!(result["allocated"], path.len(), "{result}");
+    assert_eq!(result["gearItems"], 2, "{result}");
+    assert_eq!(result["info"]["className"], "Monk", "{result}");
+
+    let read = |lua: &str| engine.eval(&format!("local b = launch.main.modes.BUILD; {lua}")).unwrap();
+    assert_eq!(read(&format!("return b.spec.hashOverrides[{attribute}].dn")), "Intelligence");
+    assert_eq!(read("return b.treeTab.specList[2].title"), "Act 2");
+    let ring = read("return b.itemsTab.items[b.itemsTab.slots['Ring 1'].selItemId].raw");
+    assert!(ring.as_str().unwrap().contains("to Dexterity") && ring.as_str().unwrap().contains("Corrupted"), "{ring}");
+    let helmet = read("return b.itemsTab.items[b.itemsTab.slots.Helmet.selItemId].raw");
+    assert!(helmet.as_str().unwrap().contains("Rune: Perfect Iron Rune"), "{helmet}");
+    let _ = std::fs::remove_dir_all(&user_dir);
+}

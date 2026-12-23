@@ -2647,6 +2647,7 @@
   "import_moba_open_here": "abrir aquí",
   "import_maxroll_dialog": "Guía de Maxroll",
   "import_maxroll": "Maxroll",
+  "import_maxroll_loadouts": [{"declarations":["input count","local countPlural = count: plural"],"selectors":["countPlural"],"match":{"countPlural=one":"{count} equipamiento","countPlural=*":"{count} equipamientos"}}],
 
   "import_current": "Build actual",
   "import_unsaved": "cambios sin guardar",

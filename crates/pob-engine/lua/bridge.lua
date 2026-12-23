@@ -10992,14 +10992,15 @@ function plannerUtil.apply(dat, level, problems)
 	-- become set-specific (PoB allocMode 1-3). Getting this wrong severs the
 	-- base tree and PoB prunes everything downstream.
 	local hashList, weaponSets, missing, seen = {}, {}, {}, {}
-	local inBase, inSet, passiveText = {}, {}, {}
+	local inBase, inSet, passiveText, passiveAttr = {}, {}, {}, {}
 	for i, pass in ipairs(dat.passives or {}) do
 		local pid, entry = entryId(pass, "passives[" .. i .. "]")
 		if pid and not activeAtTarget(entry) then pid = nil end
 		if pid then
-			local nid = byString[pid]
+			local nid = entry.node and spec.tree.nodes[entry.node] and entry.node or byString[pid]
 			if nid then
 				passiveText[nid] = passiveText[nid] or entry.additional_text
+				passiveAttr[nid] = passiveAttr[nid] or entry.attribute
 				if not seen[nid] then
 					seen[nid] = true
 					hashList[#hashList + 1] = nid
@@ -11145,7 +11146,10 @@ function plannerUtil.apply(dat, level, problems)
 		end
 	end
 	-- the format carries no character level; gem levels below follow the estimate
-	if allocatedCount > 0 then
+	if dat.characterLevel then
+		build.characterLevelAutoMode = false
+		build.characterLevel = dat.characterLevel
+	elseif allocatedCount > 0 then
 		build.characterLevelAutoMode = true
 		build:EstimatePlayerProgress()
 	end
@@ -11154,7 +11158,7 @@ function plannerUtil.apply(dat, level, problems)
 	for _, nid in ipairs(treeList) do
 		local node = spec.allocNodes[nid]
 		if node and node.isAttribute then
-			local hint = plannerUtil.attributeHint(passiveText[nid])
+			local hint = passiveAttr[nid] or plannerUtil.attributeHint(passiveText[nid])
 			local pick = hint or plannerUtil.attributeFromId(spec.tree.nodes[nid].stringId)
 			local index = pick and spec:GetAttributeIndexForNodeId(nid, pick) or 0
 			if index > 0 then
@@ -11220,7 +11224,7 @@ function plannerUtil.apply(dat, level, problems)
 		if gid and not (seenActive[gid] and #supports == 0) then
 			seenActive[gid] = true
 			local group = { label = "", enabled = true, gemList = {} }
-			local function addGem(id)
+			local function addGem(id, from)
 				local gemData = data.gems[id]
 				local gem = {
 					level = 1,
@@ -11233,16 +11237,20 @@ function plannerUtil.apply(dat, level, problems)
 					skillId = gemData.grantedEffectId,
 				}
 				gem.level = build.skillsTab:ProcessGemLevel(gemData)
+				if type(from) == "table" then
+					gem.level = tonumber(from.level) or gem.level
+					gem.quality = tonumber(from.quality) or gem.quality
+				end
 				group.gemList[#group.gemList + 1] = gem
 			end
-			addGem(gid)
+			addGem(gid, skEntry)
 			if skEntry.support_skills ~= nil and type(skEntry.support_skills) ~= "table" then
 				problems[#problems + 1] = "skills[" .. i .. ']: "support_skills" must be an array'
 			end
 			for j, sup in ipairs(supports) do
 				local supId, supEntry = entryId(sup, "skills[" .. i .. "].support_skills[" .. j .. "]")
 				local sgid = supId and activeAtTarget(supEntry) and findGem(supId)
-				if sgid then addGem(sgid) elseif supId and activeAtTarget(supEntry) then missingSkills[#missingSkills + 1] = supId end
+				if sgid then addGem(sgid, supEntry) elseif supId and activeAtTarget(supEntry) then missingSkills[#missingSkills + 1] = supId end
 			end
 			table.insert(build.skillsTab.socketGroupList, group)
 			build.skillsTab:ProcessSocketGroup(group)
@@ -11361,6 +11369,13 @@ function plannerUtil.apply(dat, level, problems)
 			elseif #lines > 0 or uniqueName then
 				gearHints[#gearHints + 1] = { id = iid, unique = uniqueName, text = text }
 			end
+		end
+	end
+	for _, entry in ipairs(dat.items or {}) do
+		if plannerUtil.maxrollItem(entry) then
+			gearAdded = gearAdded + 1
+		else
+			problems[#problems + 1] = "PoB could not read the item in " .. entry.slot
 		end
 	end
 	if #offhands > 0 then
@@ -11513,6 +11528,7 @@ function plannerUtil.importAll(parts, buildName)
 		list[#list + 1] = value
 	end
 	local used, last = {}, nil
+	local raised, raisedBy = {}, {}
 	for i, part in ipairs(parts) do
 		local name = (part.name:gsub("[{}]", ""))
 		if multi then
@@ -11536,12 +11552,20 @@ function plannerUtil.importAll(parts, buildName)
 		for _, s in ipairs(part.problems or {}) do problems[#problems + 1] = s end
 		last = plannerUtil.apply(part.dat, part.level, problems)
 		for _, s in ipairs(problems) do
-			local line = multi and (name .. ": " .. s) or s
-			once(issues, "i|" .. line, line)
+			if not raisedBy[s] then
+				raisedBy[s] = {}
+				raised[#raised + 1] = s
+			end
+			local names = raisedBy[s]
+			if names[#names] ~= name then names[#names + 1] = name end
 		end
 		for _, s in ipairs(last.missing) do once(missing, "p|" .. s, s) end
 		for _, s in ipairs(last.missingSkills) do once(missingSkills, "g|" .. s, s) end
 		for _, h in ipairs(last.hints) do once(hints, "h|" .. h.id .. "|" .. (h.unique or "") .. "|" .. h.text, h) end
+	end
+	for _, s in ipairs(raised) do
+		local names = raisedBy[s]
+		issues[#issues + 1] = #names == #parts and s or (table.concat(names, ", ") .. ": " .. s)
 	end
 	local dat = parts[1].dat
 	local notes = {}
@@ -11598,6 +11622,190 @@ M.import_game_build = function(p)
 		parts[i] = { dat = dat, problems = i == 1 and problems or {}, name = s.name, level = s.lo }
 	end
 	return plannerUtil.importAll(parts, name)
+end
+
+plannerUtil.MAXROLL_SLOTS = {
+	Weapon = "Weapon 1", Offhand = "Weapon 2", Weapon2 = "Weapon 1 Swap", Offhand2 = "Weapon 2 Swap", Weapon3 = "Weapon 1 Set 3", Offhand3 = "Weapon 2 Set 3",
+	Helm = "Helmet", BodyArmour = "Body Armour", Gloves = "Gloves", Boots = "Boots", Belt = "Belt", Amulet = "Amulet", Ring = "Ring 1", Ring2 = "Ring 2", Ring3 = "Ring 3",
+	Flask1 = "Flask 1", Flask2 = "Flask 2", Charm1 = "Charm 1", Charm2 = "Charm 2", Charm3 = "Charm 3", Coin1 = "Prospero's Coin 1", Coin2 = "Prospero's Coin 2",
+}
+plannerUtil.MAXROLL_CLASSES = {
+	StrFourb = "Warrior", StrDexFour = "Duelist", StrDexFourb = "Mercenary", DexFour = "Ranger", DexFourb = "Huntress",
+	DexIntFour = "Shadow", DexIntFourb = "Monk", IntFour = "Witch", IntFourb = "Sorceress", StrIntFourb = "Druid",
+}
+plannerUtil.MAXROLL_FRAMES = { normal = 0, magic = 1, rare = 2, unique = 3 }
+
+function plannerUtil.statLines(stats)
+	if not stats or not next(stats) then return {} end
+	return data.describeStats(copyTable(stats), "stat_descriptions")
+end
+
+-- Maxroll leaves the name off some uniques; the one on this base sharing the most lines is it.
+function plannerUtil.uniqueName(baseName, lines)
+	local best, bestScore
+	for _, item in pairs(main.uniqueDB.list) do
+		if item.baseName == baseName then
+			local keys, score = {}, 0
+			for _, modLine in ipairs(item.explicitModLines) do keys[plannerUtil.statKey(modLine.line)] = true end
+			for _, line in ipairs(lines) do
+				if keys[plannerUtil.statKey(line)] then score = score + 1 end
+			end
+			if not best or score > bestScore then best, bestScore = item.title, score end
+		end
+	end
+	return best
+end
+
+function plannerUtil.maxrollItem(entry)
+	local src = entry.item
+	local base = data.itemBases[src.base]
+	local rarityFrame = plannerUtil.MAXROLL_FRAMES[src.rarity]
+	if not base or not rarityFrame then return false end
+	local mods, lines, explicit = {}, { implicit = {}, explicit = {}, enchant = {} }, {}
+	for group, list in pairs(src.mods or {}) do
+		local out = lines[group] or lines.explicit
+		for id, stats in pairsSortByKey(list) do
+			mods[group] = mods[group] or {}
+			table.insert(mods[group], { id = id, stats = stats })
+			for _, line in ipairs(plannerUtil.statLines(stats)) do
+				out[#out + 1] = line
+				if out == lines.explicit then explicit[#explicit + 1] = line end
+			end
+		end
+	end
+	local name = src.name or ""
+	if src.rarity == "unique" and name == "" then name = plannerUtil.uniqueName(base.name, explicit) or "" end
+	local sockets, runes, runeMods = {}, {}, plannerUtil.statLines(src.stats and src.stats.rune)
+	for i = 1, table.maxn(src.sockets or {}) do
+		sockets[i] = { type = "rune" }
+		local rune = __rune_ids[tostring(src.sockets[i]):match("[^/]+$")]
+		if rune then runes[#runes + 1] = { socket = i - 1, baseType = rune } end
+	end
+	local before = build.itemsTab.slots[entry.slot] and build.itemsTab.slots[entry.slot].selItemId
+	build.importTab:ImportItem({
+		id = entry.uid,
+		frameType = rarityFrame,
+		name = (src.rarity == "rare" and name == "") and "Imported" or (src.rarity == "magic" or src.rarity == "normal") and "" or name,
+		typeLine = base.name,
+		ilvl = tonumber(src.ilvl) or 0,
+		properties = (tonumber(src.quality) or 0) > 0 and { { name = "Quality", values = { { "+" .. src.quality .. "%" } } } } or nil,
+		corrupted = (tonumber(src.flags) or 0) % 2 == 1 or nil,
+		sockets = sockets,
+		socketedItems = runes,
+		mods = mods,
+		implicitMods = lines.implicit,
+		explicitMods = lines.explicit,
+		enchantMods = lines.enchant,
+		runeMods = runeMods,
+	}, entry.slot)
+	local slot = build.itemsTab.slots[entry.slot]
+	return slot ~= nil and slot.selItemId ~= before and slot.selItemId ~= 0
+end
+
+-- Maxroll records a tree as the order it was clicked in: a node, a node for one weapon set, or a step that adds and removes several.
+function plannerUtil.maxrollTree(history)
+	local at, order = {}, {}
+	local function add(e)
+		local id = type(e) == "table" and e.id or e
+		order[#order + 1] = id
+		at[id] = { index = #order, set = type(e) == "table" and e.set or 0 }
+	end
+	for _, step in ipairs(history or {}) do
+		if type(step) == "table" and not step.id then
+			for _, e in ipairs(step.add or {}) do add(e) end
+			for _, id in ipairs(step.remove or {}) do at[id] = nil end
+		else
+			add(step)
+		end
+	end
+	local out = {}
+	for i, id in ipairs(order) do
+		if at[id] and at[id].index == i then out[#out + 1] = { id = id, set = at[id].set } end
+	end
+	return out
+end
+
+function plannerUtil.maxrollPart(planner, profile, tree, step, gear)
+	local dat = { ascendancy = profile.ascendancy or plannerUtil.MAXROLL_CLASSES[profile.class], passives = {}, skills = {}, items = {} }
+	for _, node in ipairs(plannerUtil.maxrollTree(tree and tree.history)) do
+		local choice = tree.attributes and tree.attributes[tostring(node.id)]
+		dat.passives[#dat.passives + 1] = {
+			id = tostring(node.id), node = node.id,
+			weapon_set = node.set > 0 and node.set or nil,
+			attribute = choice and plannerUtil.ATTRIBUTES[choice + 1] or nil,
+		}
+	end
+	local level = tonumber(profile.level)
+	-- 100 is what a planner shows until its author sets a level
+	if level and level < 100 then dat.characterLevel = level end
+	for _, skill in ipairs(step and step.skills or {}) do
+		local gems = skill.gems or {}
+		if gems[1] then
+			local entry = { id = gems[1].id, support_skills = {} }
+			if dat.characterLevel then entry.level, entry.quality = gems[1].level, gems[1].quality end
+			for i = 2, #gems do entry.support_skills[i - 1] = { id = gems[i].id } end
+			dat.skills[#dat.skills + 1] = entry
+		end
+	end
+	local function item(slotName, id)
+		local src = slotName and planner.items and planner.items[tostring(id)]
+		if src then dat.items[#dat.items + 1] = { slot = slotName, item = src, uid = "maxroll-" .. id .. "-" .. slotName } end
+	end
+	for key, id in pairsSortByKey(gear and gear.items or {}) do item(plannerUtil.MAXROLL_SLOTS[key], id) end
+	table.sort(dat.items, function(a, b) return a.slot < b.slot end)
+	for node, id in pairsSortByKey(tree and tree.jewels or {}) do item("Jewel " .. node, id) end
+	return dat
+end
+
+-- params: { json, name, link, profile }; profile (from 0) loads one of the planner's builds
+M.import_maxroll_planner = function(p)
+	if not IS_POE2 then error("Maxroll planners load in PoE2 only", 0) end
+	if type(p) ~= "table" or type(p.json) ~= "string" then error("params.json is required", 0) end
+	local planner = dkjson.decode(p.json)
+	if type(planner) ~= "table" or type(planner.profiles) ~= "table" or #planner.profiles == 0 then error("not a Maxroll planner", 0) end
+	local parts = {}
+	-- authors leave blank sets behind; one adds nothing to a loadout
+	local function filled(list, has)
+		local out = {}
+		for _, v in ipairs(list or {}) do
+			if has(v) then out[#out + 1] = v end
+		end
+		return out
+	end
+	local function named(set, title)
+		for _, v in ipairs(set) do
+			if v.name == title then return v end
+		end
+	end
+	for index, profile in ipairs(planner.profiles) do
+		if not p.profile or p.profile == index - 1 then
+			local trees = filled(profile.passives and profile.passives.variants, function(v) return next(v.history or {}) end)
+			local steps = filled(profile.skills and profile.skills.steps, function(v) return next(v.skills or {}) end)
+			local gears = filled(profile.equipment and profile.equipment.variants, function(v) return next(v.items or {}) end)
+			local count = math.max(#trees, #steps, #gears, 1)
+			for i = 1, count do
+				local step = steps[math.min(i, #steps)]
+				local level = step and step.buildMetadata and step.buildMetadata.minLevel
+				local gear = step and named(gears, step.name)
+				if not gear and level then
+					for _, g in ipairs(gears) do
+						if g.buildMetadata and (g.buildMetadata.minLevel or 0) <= level then gear = g end
+					end
+				end
+				gear = gear or gears[math.min(i, #gears)]
+				local tree = trees[math.min(i, #trees)]
+				local dat = plannerUtil.maxrollPart(planner, profile, tree, step, gear)
+				dat.link = p.link
+				local title = #steps == count and step.name or #gears == count and gear.name or #trees == count and tree.name or nil
+				title = title and title:match("^%s*(.-)%s*$")
+				local name = count == 1 and profile.name or title
+				if count > 1 and (not p.profile and #planner.profiles > 1) then name = (profile.name or "") .. ": " .. (title or i) end
+				parts[#parts + 1] = { dat = dat, name = name and name:match("%S") and name or ("Build " .. #parts + 1), level = 100 }
+			end
+		end
+	end
+	if #parts == 0 then error("the planner has no build " .. tostring(p.profile), 0) end
+	return plannerUtil.importAll(parts, p.name and p.name:match("%S") and p.name or parts[1].name)
 end
 
 -- params: { files = [{ json, name }], name }

@@ -217,8 +217,9 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   Exported values are the source's, not calculated stats for the open build.
 - **Import** opens a "Code or link" box: paste a share code, PoB XML or a link and click
   **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
-  poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several PoB links asks
-  which one; a Mobalytics build offers its PoB code and its Build Planner files, one at a time,
+  poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several builds asks
+  which one. A PoE2 Maxroll planner (`maxroll.gg/poe2/planner/...`) opens with the author's gear, runes, jewels,
+  gems and tree; each gem, gear or tree stage in it becomes a loadout. A Mobalytics build offers its PoB code and its Build Planner files, one at a time,
   **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
 - A PoE2 `.build` planner file has no item values and no attribute choices, so opening one fills them in
   and says so in the import messages: gear that lists stats as `#` (Maxroll's "Stat Priority") becomes example
