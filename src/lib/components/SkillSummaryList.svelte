@@ -224,21 +224,51 @@
     font-weight: 600;
   }
   .sups {
+    --link: 15px;
+    --row: 18px;
+    --wire: var(--line-2);
+    position: relative;
     display: flex;
     flex-wrap: wrap;
-    gap: 2px 10px;
-    padding-left: 24px;
+    gap: 2px var(--link);
+    margin-left: 9px;
+    padding-left: var(--link);
   }
   .compact .sups {
-    gap: 2px 8px;
-    padding-left: 20px;
+    --link: 12px;
+    --row: 17px;
+    margin-left: 8px;
+  }
+  .sk.main .sups {
+    --wire: color-mix(in oklab, var(--c-gem) 45%, var(--line-2));
+  }
+  .sups::before,
+  .sup::before {
+    content: "";
+    position: absolute;
+    background: var(--wire);
+    pointer-events: none;
+  }
+  .sups::before {
+    top: -3px;
+    bottom: calc(var(--row) / 2 - 1px);
+    left: 0;
+    width: 1px;
+  }
+  .sup::before {
+    top: calc(var(--row) / 2);
+    left: calc(var(--link) * -1);
+    width: calc(var(--link) - 1px);
+    height: 1px;
   }
   .sup {
     appearance: none;
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 4px;
     max-width: 100%;
+    height: var(--row);
     padding: 1px 4px 1px 2px;
     border: 0;
     border-radius: var(--r-1);
