@@ -638,7 +638,6 @@
       <textarea class="textarea" rows="6" maxlength="2000" placeholder={m.community_notes_placeholder()} bind:value={notes} disabled={busy}></textarea>
     </label>
     {#if mode === "share" && credit}
-      <p class="dim small">{basedOn(credit)}</p>
       <label class="field"><span><input type="checkbox" bind:checked={rights} disabled={busy} /> {m.community_source_rights()}</span></label>
     {/if}
     {#if error}
