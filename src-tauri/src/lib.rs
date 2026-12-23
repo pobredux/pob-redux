@@ -1316,9 +1316,11 @@ async fn set_game(app: tauri::AppHandle, state: State<'_, AppState>, game: Game)
     settings.game = Some(game);
     game::save_settings(&app, &settings)?;
     if switching {
+        let collecting = copied_items::before_game_change(&app);
         let fresh = boot_runtime(&app, game, &state.user_dir);
         let root = fresh.pob_root.clone();
         let old = std::mem::replace(&mut *state.rt.write().unwrap(), fresh);
+        copied_items::after_game_change(&app, collecting);
         downloads::start(&app, game, root);
         tauri::async_runtime::spawn_blocking(move || {
             old.pool.release();

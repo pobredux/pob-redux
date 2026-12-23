@@ -39,6 +39,7 @@ pub struct CopiedItem {
 
 #[derive(Serialize, Clone)]
 pub struct Status {
+    epoch: u64,
     watching: bool,
     items: Vec<CopiedItem>,
     error: Option<String>,
@@ -63,15 +64,52 @@ impl Stopper {
     }
 }
 
-static ITEMS: Mutex<Vec<CopiedItem>> = Mutex::new(Vec::new());
+#[derive(Default)]
+struct Collection {
+    epoch: u64,
+    switching: bool,
+    items: Vec<CopiedItem>,
+}
+
+impl Collection {
+    fn reset(&mut self) {
+        self.epoch += 1;
+        self.items.clear();
+    }
+
+    fn begin_game_change(&mut self) {
+        self.switching = true;
+        self.reset();
+    }
+
+    fn finish_game_change(&mut self) {
+        self.reset();
+        self.switching = false;
+    }
+
+    fn add(&mut self, epoch: u64, item: CopiedItem) -> bool {
+        !self.switching && epoch == self.epoch && merge(&mut self.items, item)
+    }
+}
+
+#[derive(Serialize, Clone)]
+struct Candidate {
+    epoch: u64,
+    copied: String,
+}
+
+static ITEMS: Mutex<Collection> = Mutex::new(Collection { epoch: 0, switching: false, items: Vec::new() });
 static WATCH: Mutex<Option<Arc<Stopper>>> = Mutex::new(None);
 static ERROR: Mutex<Option<String>> = Mutex::new(None);
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
 fn status() -> Status {
+    let watch = WATCH.lock().unwrap();
+    let collection = ITEMS.lock().unwrap();
     Status {
-        watching: WATCH.lock().unwrap().is_some(),
-        items: ITEMS.lock().unwrap().clone(),
+        epoch: collection.epoch,
+        watching: watch.is_some(),
+        items: collection.items.clone(),
         error: ERROR.lock().unwrap().clone(),
     }
 }
@@ -93,6 +131,11 @@ pub fn copied_items_watch(app: AppHandle, on: bool) -> Status {
     if let Some(stop) = watch.take() {
         stop.stop();
     }
+    let epoch = {
+        let mut collection = ITEMS.lock().unwrap();
+        collection.epoch += 1;
+        collection.epoch
+    };
     if on {
         *ERROR.lock().unwrap() = None;
         let stop = Arc::new(Stopper::default());
@@ -100,7 +143,7 @@ pub fn copied_items_watch(app: AppHandle, on: bool) -> Status {
         let spawned = std::thread::Builder::new().name("copied-items".into()).spawn(move || {
             let mut found = |text: String| {
                 if let Some(text) = candidate(&text) {
-                    let _ = handle.emit_to("main", "copied-items:candidate", text);
+                    let _ = handle.emit_to("main", "copied-items:candidate", Candidate { epoch, copied: text });
                 }
             };
             let result = platform::watch(&mine, &mut found);
@@ -126,21 +169,33 @@ pub fn copied_items_watch(app: AppHandle, on: bool) -> Status {
 
 // `copied` is the clipboard text, `text` what PoB made of it.
 #[tauri::command]
-pub fn copied_items_add(app: AppHandle, copied: String, text: String) -> Status {
-    if WATCH.lock().unwrap().is_none() {
-        return status();
-    }
-    let item = describe(NEXT_ID.fetch_add(1, Ordering::Relaxed), copied, text);
-    if merge(&mut ITEMS.lock().unwrap(), item) {
-        return publish(&app);
-    }
-    status()
+pub fn copied_items_add(app: AppHandle, epoch: u64, copied: String, text: String) -> Status {
+    let changed = {
+        let watch = WATCH.lock().unwrap();
+        let mut collection = ITEMS.lock().unwrap();
+        let item = describe(NEXT_ID.fetch_add(1, Ordering::Relaxed), copied, text);
+        watch.is_some() && collection.add(epoch, item)
+    };
+    if changed { publish(&app) } else { status() }
+}
+
+pub(crate) fn before_game_change(app: &AppHandle) -> bool {
+    let watching = status().watching;
+    copied_items_watch(app.clone(), false);
+    ITEMS.lock().unwrap().begin_game_change();
+    publish(app);
+    watching
+}
+
+pub(crate) fn after_game_change(app: &AppHandle, watching: bool) {
+    ITEMS.lock().unwrap().finish_game_change();
+    copied_items_watch(app.clone(), watching);
 }
 
 // Without an id, clears the list.
 #[tauri::command]
 pub fn copied_items_remove(app: AppHandle, id: Option<u64>) -> Status {
-    ITEMS.lock().unwrap().retain(|i| id.is_some_and(|id| i.id != id));
+    ITEMS.lock().unwrap().items.retain(|i| id.is_some_and(|id| i.id != id));
     publish(&app)
 }
 
@@ -421,6 +476,25 @@ mod tests {
 
     fn item(copied: &str, text: &str) -> CopiedItem {
         describe(0, candidate(copied).unwrap(), text.to_string())
+    }
+
+    #[test]
+    fn game_change_clears_items_and_fences_pending_candidates() {
+        let mut collection = Collection::default();
+        let old = collection.epoch;
+        assert!(collection.add(old, item(PLAIN, POB)));
+        collection.begin_game_change();
+        assert!(collection.items.is_empty());
+        assert!(!collection.add(old, item(ADVANCED, POB)), "a completed preview from the old game is discarded");
+        let during = collection.epoch;
+        assert!(!collection.add(during, item(PLAIN, POB)), "copies are blocked while the engine is switching");
+        collection.finish_game_change();
+        assert!(!collection.add(during, item(PLAIN, POB)), "a copy started during the switch is discarded too");
+        assert!(collection.items.is_empty());
+        assert!(collection.add(collection.epoch, item(PLAIN, POB)), "new-game copies are accepted");
+        collection.begin_game_change();
+        collection.finish_game_change();
+        assert!(!collection.add(old, item(PLAIN, POB)), "switching back must not revive old candidates");
     }
 
     #[test]

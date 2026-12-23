@@ -36,7 +36,7 @@
 </script>
 
 {#snippet collectItemsButton()}
-  <button class="btn sm" class:on={copiedItems.watching} aria-pressed={copiedItems.watching} title={m.copied_items_collect_title()} onclick={() => copiedItems.toggle()}>
+  <button class={["btn", "sm", { on: copiedItems.watching }]} aria-pressed={copiedItems.watching} title={m.copied_items_collect_title()} onclick={() => copiedItems.toggle()}>
     {#if copiedItems.watching}<span class="live" aria-hidden="true"></span>{/if}{m.copied_items_collect()}
   </button>
 {/snippet}

@@ -16,10 +16,12 @@ export type CopiedItem = {
   advanced: boolean;
 };
 
-type Status = { watching: boolean; items: CopiedItem[]; error: string | null };
+type Status = { epoch: number; watching: boolean; items: CopiedItem[]; error: string | null };
+type Candidate = { epoch: number; copied: string };
 
 // Only the main window asks PoB to validate clipboard candidates.
 class CopiedItems {
+  private epoch = 0;
   watching = $state(false);
   items = $state.raw<CopiedItem[]>([]);
   error = $state<string | null>(null);
@@ -27,10 +29,12 @@ class CopiedItems {
   constructor() {
     void listen<Status>("copied-items", (e) => this.apply(e.payload));
     void invoke<Status>("copied_items").then((s) => this.apply(s), () => {});
-    if (IS_MAIN_WINDOW) void listen<string>("copied-items:candidate", (e) => void this.consider(e.payload));
+    if (IS_MAIN_WINDOW) void listen<Candidate>("copied-items:candidate", (e) => void this.consider(e.payload));
   }
 
   private apply(s: Status) {
+    if (s.epoch < this.epoch) return;
+    this.epoch = s.epoch;
     this.watching = s.watching;
     this.items = s.items;
     this.error = s.error;
@@ -44,13 +48,15 @@ class CopiedItems {
     this.apply(await invoke<Status>("copied_items_remove", { id }));
   }
 
-  private async consider(copied: string) {
+  private async consider({ epoch, copied }: Candidate) {
+    if (epoch < this.epoch) return;
     const generation = build.info?.generation;
     if (generation == null) return;
     try {
       const english = await gameLocale.translateClipboardToEnglish(copied);
+      if (epoch < this.epoch) return;
       const { raw } = await engine.prepareItemPreview(english, generation, true);
-      if (raw) this.apply(await invoke<Status>("copied_items_add", { copied, text: raw }));
+      if (raw && epoch >= this.epoch) this.apply(await invoke<Status>("copied_items_add", { epoch, copied, text: raw }));
     } catch {
       // Not an item PoB can read.
     }

@@ -526,7 +526,7 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   "Collecting items" and every item the player copies in game (Ctrl+C, or Ctrl+Alt+C for the advanced text) that PoB
   reads as an item lands in **Copied items**, newest first; other clipboard text and entries password managers mark as
   secret are skipped. The same text is kept once, an advanced copy replaces the plain copy of that item, and the list
-  holds 100 items in memory until the app closes. Clicking a row opens it in the item preview; ✕ removes a row and
+  holds 100 items in memory until cleared, the game changes, or the app closes. Clicking a row opens it in the item preview; ✕ removes a row and
   **Clear** empties the list. The assistant reads the same list with get_copied_items.
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
