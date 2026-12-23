@@ -183,6 +183,128 @@ fn poe2_item_preview_lists_equipped_items_that_lose_their_requirement() {
     let _ = std::fs::remove_dir_all(user_dir);
 }
 
+const POISON_RING: &str = "Rarity: Rare\nPoison Ring\nIron Ring\nItem Level: 80\nImplicits: 0\n100% chance to Poison on Hit\nAdds 10 to 20 Chaos Damage to Spells";
+
+fn load_single_skill(engine: &Engine, game: &str, gem: &str) {
+    let (root, class, target) = if game == "poe2" {
+        ("PathOfBuilding2", "Sorceress", "0_1")
+    } else {
+        ("PathOfBuilding", "Shadow", "3_0")
+    };
+    let xml = format!(
+        r#"<{root}>
+        <Build className="{class}" level="90" mainSocketGroup="1" characterLevelAutoMode="false" targetVersion="{target}" />
+        <Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="1">
+            <Gem nameSpec="{gem}" level="15" quality="0" enabled="true" />
+        </Skill></SkillSet></Skills>
+        </{root}>"#
+    );
+    engine.call("load_build_xml", &json!({ "xml": xml, "name": gem })).unwrap();
+}
+
+fn equip_ring(engine: &Engine, text: &str) {
+    engine.call("equip_item_raw", &json!({ "text": text, "slot": "Ring 1" })).unwrap();
+}
+
+fn preview_ring(engine: &Engine, text: &str) -> Value {
+    let state = || {
+        json!({
+            "xml": engine.call("save_build_xml", &Value::Null).unwrap(),
+            "stats": engine.call("get_stats", &Value::Null).unwrap(),
+            "undo": engine.eval("return #launch.main.modes.BUILD.itemsTab.undo").unwrap(),
+        })
+    };
+    let before = state();
+    let preview = engine.call("preview_item", &json!({ "text": text, "slot": "Ring 1" })).unwrap();
+    assert_eq!(state(), before, "a preview must leave the build unchanged");
+    preview["delta"].clone()
+}
+
+fn damage_stats(engine: &Engine) -> [(&'static str, f64); 3] {
+    let stats = engine.call("get_stats", &Value::Null).unwrap()["stats"].clone();
+    let poison = stats["TotalPoisonDPS"].as_f64().or(stats["PoisonDPS"].as_f64());
+    [
+        ("TotalDotDPS", stats["TotalDotDPS"].as_f64().unwrap_or(0.0)),
+        ("TotalPoisonDPS", poison.unwrap_or(0.0)),
+        ("CombinedAvg", stats["CombinedAvg"].as_f64().unwrap_or(0.0)),
+    ]
+}
+
+fn assert_preview_matches_equipping(engine: &Engine, text: &str) -> Value {
+    let before = damage_stats(engine);
+    let delta = preview_ring(engine, text);
+    equip_ring(engine, text);
+    for (side, stats) in [("from", before), ("to", damage_stats(engine))] {
+        for (stat, want) in stats {
+            let got = delta[stat][side].as_f64().unwrap_or_else(|| panic!("{stat} missing from {delta}"));
+            assert!((got - want).abs() <= want.abs() * 1e-9, "{stat} {side}: {got}, get_stats has {want}");
+        }
+    }
+    delta
+}
+
+fn check_damage_over_time_preview(engine: &Engine, game: &str, average_skill: &str) {
+    let stronger = format!("{POISON_RING}\n100% increased Damage");
+
+    load_single_skill(engine, game, average_skill);
+    let gained = assert_preview_matches_equipping(engine, POISON_RING);
+    assert_eq!(gained["TotalPoisonDPS"]["from"].as_f64(), Some(0.0), "{gained}");
+    assert!(gained["TotalPoisonDPS"]["to"].as_f64().unwrap() > 0.0, "{gained}");
+    assert_preview_matches_equipping(engine, &stronger);
+    let lost = assert_preview_matches_equipping(engine, "Rarity: Normal\nIron Ring");
+    assert_eq!(lost["TotalPoisonDPS"]["to"].as_f64(), Some(0.0), "{lost}");
+
+    let life = preview_ring(engine, "Rarity: Rare\nLife Ring\nIron Ring\nImplicits: 0\n+50 to maximum Life");
+    assert!(life["Life"].is_object(), "{life}");
+    for stat in ["TotalDotDPS", "TotalPoisonDPS", "CombinedAvg"] {
+        assert!(life.get(stat).is_none(), "{stat} did not change: {life}");
+    }
+
+    load_single_skill(engine, game, "Fireball");
+    let ignite = preview_ring(engine, "Rarity: Rare\nFire Ring\nIron Ring\nImplicits: 0\n100% increased Fire Damage");
+    assert!(ignite["TotalDotDPS"].is_object(), "{ignite}");
+    assert!(ignite.get("TotalPoisonDPS").is_none(), "{ignite}");
+    let poison = preview_ring(engine, POISON_RING);
+    equip_ring(engine, POISON_RING);
+    let (_, total) = damage_stats(engine)[1];
+    assert!((poison["TotalPoisonDPS"]["to"].as_f64().unwrap() - total).abs() <= total * 1e-9, "{poison}, get_stats has {total}");
+    assert!(poison.get("CombinedAvg").is_none(), "{poison}");
+}
+
+#[test]
+fn poe1_item_preview_reports_damage_over_time() {
+    let Some((engine, user_dir)) = boot_game("poe1", "POB1_ROOT", "pob1") else {
+        return;
+    };
+    check_damage_over_time_preview(&engine, "poe1", "Bear Trap");
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn poe2_item_preview_reports_damage_over_time() {
+    let Some((engine, user_dir)) = boot_game("poe2", "POB2_ROOT", "pob") else {
+        return;
+    };
+    check_damage_over_time_preview(&engine, "poe2", "Flameblast");
+
+    load_single_skill(&engine, "poe2", "Flameblast");
+    equip_ring(&engine, POISON_RING);
+    let stacking = format!("{POISON_RING}\nTargets can be affected by +1 of your Poisons at the same time\n100% increased Damage");
+    let stacked = assert_preview_matches_equipping(&engine, &stacking);
+    assert!(stacked["TotalPoisonDPS"]["from"].as_f64().unwrap() > 0.0, "{stacked}");
+
+    // A cooldown makes PoB show Flameblast as DPS instead of average damage.
+    let cooldown = format!("{POISON_RING}\n+2 seconds to Flameblast and Incinerate Cooldown");
+    assert_preview_matches_equipping(&engine, &cooldown);
+    let still_rate = preview_ring(&engine, &format!("{cooldown}\n100% increased Damage"));
+    assert!(still_rate["TotalDotDPS"].is_object(), "{still_rate}");
+    assert!(still_rate.get("CombinedAvg").is_none(), "{still_rate}");
+    assert_preview_matches_equipping(&engine, POISON_RING);
+    drop(engine);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
 fn skill_selector_dps(engine: &Engine, group: &Value, field: &str, value: i64) -> (Value, f64) {
     engine.call("set_main_skill_options", &json!({ "groupIndex": group, field: value })).unwrap();
     let skills = engine.call("get_skills", &Value::Null).unwrap();

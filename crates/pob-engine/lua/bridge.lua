@@ -7820,6 +7820,13 @@ function itemUtil.othersShort(before, after, skipSlot)
 	return array(rows)
 end
 
+-- The misc calculator returns only its output; PoB's cache still holds the skill it came from.
+function itemUtil.calculatedSkill(output)
+	for _, entry in pairs(GlobalCache.cachedData.CALCULATOR) do
+		if entry.Env.player.output == output then return entry.ActiveSkill end
+	end
+end
+
 -- Scores an item in a slot with PoB's misc calculator; the build keeps none of it.
 M.preview_item = function(p)
 	ensureBuild()
@@ -7847,10 +7854,19 @@ M.preview_item = function(p)
 	local before = build.calcsTab.mainOutput or {}
 	local after = withoutFullDPS(build.calcsTab:GetMiscCalculator(), { repSlotName = slotName, repItem = item }, false)
 	local delta = {}
+	local function compare(k, a, b)
+		if type(a) == "number" and type(b) == "number" and math.abs(b - a) > 1e-6 then delta[k] = { from = a, to = b } end
+	end
 	for _, k in ipairs({ "Life", "EnergyShield", "Mana", "Spirit", "TotalEHP", "CombinedDPS", "TotalDPS", "Armour", "Evasion",
 		"FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int", "EffectiveMovementSpeedMod" }) do
-		local a, b = before[k], after[k]
-		if type(a) == "number" and type(b) == "number" and math.abs(b - a) > 1e-6 then delta[k] = { from = a, to = b } end
+		compare(k, before[k], after[k])
+	end
+	compare("TotalDotDPS", before.TotalDotDPS or 0, after.TotalDotDPS or 0)
+	-- PoE2 sets TotalPoisonDPS only when poisons can stack; PoB's TotalDotDPS falls back to PoisonDPS the same way.
+	compare("TotalPoisonDPS", before.TotalPoisonDPS or before.PoisonDPS or 0, after.TotalPoisonDPS or after.PoisonDPS or 0)
+	local skillBefore, skillAfter = build.calcsTab.mainEnv.player.mainSkill, itemUtil.calculatedSkill(after)
+	if cmpUtil.skillFlags(skillBefore).showAverage or cmpUtil.skillFlags(skillAfter).showAverage then
+		compare("CombinedAvg", before.CombinedAvg or 0, after.CombinedAvg or 0)
 	end
 	local req = item.requirements or {}
 	local short = {}
@@ -15071,11 +15087,16 @@ function cmpUtil.fmtStat(value, entry, delta)
 	return (delta and v > 0) and ("+" .. s) or s
 end
 
+function cmpUtil.skillFlags(skill)
+	if not skill then return {} end
+	return (IS_POE2 and skill.activeEffect and skill.activeEffect.statSet and skill.activeEffect.statSet.skillFlags) or skill.skillFlags or {}
+end
+
 --- nil where Build:AddDisplayStatList would leave the row out for that build's main skill.
 function cmpUtil.statValue(output, entry, skill)
 	if not output or entry.hideStat then return nil end
 	if skill and (entry.flag or entry.notFlag) then
-		local flags = (IS_POE2 and skill.activeEffect and skill.activeEffect.statSet and skill.activeEffect.statSet.skillFlags) or skill.skillFlags or {}
+		local flags = cmpUtil.skillFlags(skill)
 		local need = type(entry.flag) == "string" and { entry.flag } or entry.flag or {}
 		local refuse = type(entry.notFlag) == "string" and { entry.notFlag } or entry.notFlag or {}
 		for _, f in ipairs(need) do
