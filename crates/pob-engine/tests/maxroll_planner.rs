@@ -79,6 +79,17 @@ fn a_planner_opens_with_its_tree_gear_and_stages() {
 
     engine.call("select_loadout", &json!({ "name": "Act 1" })).unwrap();
     assert_eq!(engine.call("get_skills", &json!({})).unwrap()["socketGroups"][0]["gems"][0]["pickup"], 1);
+    engine.call("add_socket_group", &json!({ "label": "Second" })).unwrap();
+    engine.call("add_gem", &json!({ "groupIndex": 2, "gemId": "Metadata/Items/Gems/SkillGemIceNova" })).unwrap();
+    let order = json!([{ "group": 2, "gem": 1 }, { "group": 1, "gem": 1 }]);
+    engine.call("set_gem_order", &json!({ "order": order })).unwrap();
+    let places = || {
+        let skills = engine.call("get_skills", &json!({})).unwrap();
+        [0, 1].map(|g| skills["socketGroups"][g]["gems"][0]["pickup"].as_u64())
+    };
+    assert_eq!(places(), [Some(2), Some(1)]);
+    engine.call("move_socket_group", &json!({ "from": 2, "to": 1 })).unwrap();
+    assert_eq!(places(), [Some(1), Some(2)]);
     engine.call("copy_spec", &json!({})).unwrap();
     assert_eq!(levelling()["steps"], steps);
     let xml = engine.call("save_build_xml", &json!({})).unwrap()["xml"].clone();
@@ -86,6 +97,10 @@ fn a_planner_opens_with_its_tree_gear_and_stages() {
     engine.call("load_build_xml", &json!({ "xml": xml, "name": "Again" })).unwrap();
     assert_eq!(levelling()["steps"], steps);
 
+    assert_eq!(places(), [Some(1), Some(2)]);
+    engine.call("copy_skill_set", &json!({ "id": 1, "title": "Copy" })).unwrap();
+    engine.call("set_gem_order", &json!({ "order": [] })).unwrap();
+    assert_eq!(places(), [None, None]);
     engine.call("tree_click", &json!({ "id": attribute })).unwrap();
     assert_eq!(levelling()["steps"].as_array().unwrap().len(), taken.len() - 1);
     engine.call("tree_undo", &json!({})).unwrap();

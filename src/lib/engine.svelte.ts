@@ -1294,7 +1294,7 @@ export interface ClassChangeCheck {
 
 export interface GemInfo {
   index: number;
-  /** Place in the author's pickup order for the open skill set. */
+  /** Place in the open skill set's pickup order. */
   pickup: number | null;
   nameSpec: string | null;
   name: string | null;
@@ -2779,6 +2779,7 @@ export const engine = {
   addGem: (groupIndex: number, gemId: string, level?: number, quality?: number) =>
     call<Skills>("add_gem", { groupIndex, gemId, level, quality }),
   removeGem: (groupIndex: number, gemIndex: number) => call<Skills>("remove_gem", { groupIndex, gemIndex }),
+  setGemOrder: (order: { group: number; gem: number }[]) => call<Skills>("set_gem_order", { order }),
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
   gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; validOnly?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),

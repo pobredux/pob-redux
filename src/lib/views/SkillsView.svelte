@@ -16,6 +16,7 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import SetPicker from "$lib/components/SetPicker.svelte";
   import { setName } from "$lib/set-names";
+  import GemOrder from "$lib/components/GemOrder.svelte";
   import MinionLibrary from "$lib/components/MinionLibrary.svelte";
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { slotLabel } from "$lib/pob-labels";
@@ -43,6 +44,7 @@
   const selSkill = $derived<SkillEntry | undefined>(sel?.skills.find((s) => s.index === (sel?.mainActiveSkill ?? 1)) ?? sel?.skills[0]);
   let libraryKind = $state<"spectre" | "beast" | null>(null);
 
+  let orderOn = $state(false);
   let labelDraft = $state("");
 
   let pickerQuery = $state("");
@@ -464,6 +466,7 @@
     <button class="btn sm" onclick={addGroup} title={osKeys(m.skills_new_group_title())}>{m.skills_new_group()}</button>
     <button class="btn sm ghost" disabled={!sel} onclick={copyGroup} title={m.skills_copy_group_title()}>{m.skills_copy_group()}</button>
     <button class="btn sm ghost" onclick={pasteGroup} title={m.skills_paste_group_title()}>{m.skills_paste_group()}</button>
+    <button class={["btn sm", { on: orderOn }]} aria-pressed={orderOn} onclick={() => (orderOn = !orderOn)} title={m.skills_order_title()}>{m.skills_order()}</button>
     <span class="vr"></span>
     <label class="fld-inline" title={m.skills_default_level_title()}>
       <span class="label">{m.skills_default_level()}</span>
@@ -515,7 +518,7 @@
         {const icon = $derived(groupArt(g))}
         {const first = $derived(g.gems.find((x) => !x.support))}
         <div class={["grow-row", { sel: sel?.index === g.index, off: !g.enabled || !g.slotEnabled, dup: !!g.duplicateOf }]} {@attach onContextMenu((e) => groupMenu(e, g))}>
-          <button class="gname" onclick={() => (selectedIdx = g.index)} onmouseenter={(e) => showGroupTip(e, g)} onmouseleave={hideTip}>
+          <button class="gname" onclick={() => { selectedIdx = g.index; orderOn = false; }} onmouseenter={(e) => showGroupTip(e, g)} onmouseleave={hideTip}>
             <span class={["gicon", { main: g.isMainSkill }]}>
               {#if icon}
                 <img src={icon} alt="" />
@@ -574,7 +577,9 @@
     </section>
 
     <section class="col detail scroll-hint" {@attach scrollHint} {@attach keepScroll("skills:detail")}>
-      {#if sel}
+      {#if orderOn}
+        <GemOrder {groups} art={gemArt} />
+      {:else if sel}
         <div class="dhead">
           <input
             class="input dlabel"

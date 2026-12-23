@@ -357,7 +357,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   green marks what to take next and red what to refund; the bar lists both, and clicking one finds it on the tree.
   Clicking a passive goes to the level it is taken at. Passives cannot be changed in Follow or Order,
   and the stats stay those of the whole build. Esc closes it. Levels are worked out from passive points and campaign
-  rewards. On the Skills tab the number beside a gem is its place in the author's pickup order. The path is saved in
+  rewards. The path is saved in
   the build file and in PoB codes; Path of Building ignores it and drops it when it saves the build.
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
   previous tree and keeps the zoom; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
@@ -436,6 +436,12 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   report**, which copies the numbers with the system and graphics details for a bug report.
 
 ### Skills
+
+**Pickup order** in the toolbar lists every gem of the open skill set in the order to pick it up while levelling,
+across all its skills. Click gems under "Not in the order" to add them one after another, or **Add all**; drag a row or
+use its arrows to move it, X to take it out, **Clear order** to start over. A PoE2 Maxroll planner import brings its
+author's order when there is one. The number beside a gem in the gem table is its place. Each skill set has its own
+order, saved with the build; Path of Building ignores it.
 
 The skill set dropdown and its menu (New, Copy, Rename, Delete set, **Manage sets…**), **New socket group** (Ctrl+N), **Copy group**, **Paste
 group**, default gem level and quality, a sort stat, and support filters. The left list holds the

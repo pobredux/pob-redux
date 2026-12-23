@@ -1562,9 +1562,11 @@ function M._path.saver()
 				if spec.__reduxPath then xml[#xml + 1] = { elem = "Tree", attrib = { index = tostring(index), steps = table.concat(steps, ",") } } end
 			end
 			for _, id in ipairs(build.skillsTab.skillSetOrderList) do
-				local order = build.skillsTab.skillSets[id].__reduxGemOrder
-				if order then
-					xml[#xml + 1] = { elem = "Skills", attrib = { id = tostring(id), level = order.level and tostring(order.level), gems = table.concat(order, ",") } }
+				local set = build.skillsTab.skillSets[id]
+				local places = {}
+				for i, entry in ipairs(M._path.gems(set)) do places[i] = entry.place end
+				if places[1] then
+					xml[#xml + 1] = { elem = "Skills", attrib = { id = tostring(id), level = set.reduxStageLevel and tostring(set.reduxStageLevel), gems = table.concat(places, ",") } }
 				end
 			end
 		end,
@@ -1578,7 +1580,9 @@ function M._path.keep()
 		found = found or spec.__reduxPath ~= nil
 		if spec.undo[1] then spec.undo[1].reduxPath = spec.__reduxPath end
 	end
-	for _, set in pairs(build.skillsTab.skillSets) do found = found or set.__reduxGemOrder ~= nil end
+	local saved = build.skillsTab.undo[1]
+	if saved then saved.skillSets = build.skillsTab:CreateUndoState().skillSets end
+	for _, set in pairs(build.skillsTab.skillSets) do found = found or M._path.gems(set)[1] ~= nil end
 	build.savers.LevellingPath = found and M._path.saver() or nil
 end
 
@@ -1595,11 +1599,16 @@ function M._path.load()
 				end
 				spec.__reduxPath = ops
 			elseif set then
-				local order = { level = tonumber(a.level) }
-				for id in tostring(a.gems or ""):gmatch("[^,]+") do
-					if data.gems[id] then order[#order + 1] = id end
+				local n = 0
+				set.reduxStageLevel = tonumber(a.level)
+				for g, i in tostring(a.gems or ""):gmatch("(%d+)%.(%d+)") do
+					local group = set.socketGroupList[tonumber(g)]
+					local gem = group and group.gemList[tonumber(i)]
+					if gem then
+						n = n + 1
+						gem.reduxPickup = n
+					end
 				end
-				set.__reduxGemOrder = order[1] and order or nil
 			end
 		end
 	end
@@ -1821,26 +1830,21 @@ M.get_levelling_path = function()
 	return { path = { steps = steps, base = base, lastLevel = last } }
 end
 
--- Where each gem of the open skill set comes in its author's order; the same gem can be picked up more than once.
+-- A gem's place sits on the gem itself, so PoB's undo states and set copies carry it.
+function M._path.gems(set)
+	local out = {}
+	for g, group in ipairs(set.socketGroupList) do
+		for i, gem in ipairs(group.gemList) do
+			if gem.reduxPickup and not gemUtil.isGenerated(group, i) then out[#out + 1] = { gem = gem, place = g .. "." .. i } end
+		end
+	end
+	table.sort(out, function(a, b) return a.gem.reduxPickup < b.gem.reduxPickup end)
+	return out
+end
+
 function M._path.pickups()
-	local set = build.skillsTab.skillSets[build.skillsTab.activeSkillSetId]
-	local waiting, out, n = {}, {}, 0
-	if not (set and set.__reduxGemOrder) then return out end
-	for _, group in ipairs(build.skillsTab.socketGroupList) do
-		for _, gem in ipairs(not group.source and group.gemList or {}) do
-			if gem.gemId then
-				waiting[gem.gemId] = waiting[gem.gemId] or {}
-				table.insert(waiting[gem.gemId], gem)
-			end
-		end
-	end
-	for _, id in ipairs(set.__reduxGemOrder) do
-		local gem = waiting[id] and table.remove(waiting[id], 1)
-		if gem then
-			n = n + 1
-			out[gem] = n
-		end
-	end
+	local out = {}
+	for n, entry in ipairs(M._path.gems(build.skillsTab)) do out[entry.gem] = n end
 	return out
 end
 
@@ -6007,6 +6011,29 @@ M.move_gem = function(p)
 	build.skillsTab:ProcessSocketGroup(group)
 	build.skillsTab:AddUndoState()
 	refresh()
+	return M.get_skills()
+end
+
+-- params: { order = [{ group, gem }] }; the whole pickup order of the open skill set, empty to clear it
+M.set_gem_order = function(p)
+	ensureBuild()
+	if type(p) ~= "table" or type(p.order) ~= "table" then error("params.order is required", 0) end
+	local list, seen = {}, {}
+	for i, entry in ipairs(p.order) do
+		local group = requireGroup(entry.group)
+		local gem = group.gemList[tonumber(entry.gem)]
+		if not gem or gemUtil.isGenerated(group, tonumber(entry.gem)) then error("order[" .. i .. "] is not a gem you socketed", 0) end
+		if seen[gem] then error("order[" .. i .. "] is listed twice", 0) end
+		seen[gem] = true
+		list[i] = gem
+	end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(group.gemList) do gem.reduxPickup = nil end
+	end
+	for i, gem in ipairs(list) do gem.reduxPickup = i end
+	build.skillsTab:AddUndoState()
+	M._path.keep()
+	frame()
 	return M.get_skills()
 end
 
@@ -11514,11 +11541,6 @@ function plannerUtil.apply(dat, level, problems)
 		end
 	end
 	build.spec.__reduxPath = dat.path
-	if dat.gemOrder then
-		local order = { level = dat.gemOrder.level }
-		for _, id in ipairs(dat.gemOrder) do order[#order + 1] = findGem(id) end
-		build.skillsTab.skillSets[build.skillsTab.activeSkillSetId].__reduxGemOrder = order[1] and order or nil
-	end
 	local addedGroups, missingSkills = 0, {}
 	-- planners often list a gem twice (socketed setup plus a bare mention);
 	-- a bare repeat of an active already imported is dropped
@@ -11565,6 +11587,23 @@ function plannerUtil.apply(dat, level, problems)
 		elseif skId and not gid then
 			missingSkills[#missingSkills + 1] = skId
 		end
+	end
+	if dat.gemOrder then
+		local waiting = {}
+		for _, group in ipairs(build.skillsTab.socketGroupList) do
+			for _, gem in ipairs(group.gemList) do
+				if gem.gemId then
+					waiting[gem.gemId] = waiting[gem.gemId] or {}
+					table.insert(waiting[gem.gemId], gem)
+				end
+			end
+		end
+		for i, id in ipairs(dat.gemOrder) do
+			local copies = waiting[findGem(id)]
+			local gem = copies and table.remove(copies, 1)
+			if gem then gem.reduxPickup = i end
+		end
+		build.skillsTab.skillSets[build.skillsTab.activeSkillSetId].reduxStageLevel = dat.gemOrder.level
 	end
 	if addedGroups > 0 then
 		build.mainSocketGroup = 1
