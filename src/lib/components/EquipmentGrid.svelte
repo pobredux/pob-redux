@@ -53,6 +53,8 @@
       ? Object.keys(panel.slots).filter((name) => name.startsWith("Charm ") && !body.some((slot) => slot.slot === name))
       : [],
   );
+  const isSquare = (slot: SlotInfo) => /^(Charm|Prospero's Coin) \d$/.test(slot.slot);
+  const charmWidth = $derived(panel.slots["Charm 1"] ? `${(panel.slots["Charm 1"].w / panel.width) * 100}%` : undefined);
   const isLimb = (slot: SlotInfo) => /^(Arm|Leg) [12]$/.test(slot.slot);
   const limbs = $derived(visible.filter((slot) => isLimb(slot) && byId.has(slot.itemId)));
   const extras = $derived.by(() => {
@@ -90,7 +92,7 @@
   {const gems = $derived(game === "poe1" ? socketedGems(slot.slot, sockets, groups) : [])}
   {const drag = $derived(ondragitem ? itemDrag.current : null)}
   {const fits = $derived(!!drag && canDrop(drag, slot.slot))}
-  <div class={["cell", { occupied: !!item, off: !!item && slot.active === false, selected: !!item && selectedItem === item.id, targeted: !item && targetSlot === slot.slot, keyboard: keyboardSlot === slot.slot, placed: !!rect, "drop-ok": fits, "drop-over": fits && drag?.over === slot.slot, "drop-no": !!drag && !fits && drag.from !== slot.slot, "drag-src": !!drag && !drag.copy && drag.from === slot.slot }]}
+  <div class={["cell", { occupied: !!item, off: !!item && slot.active === false, selected: !!item && selectedItem === item.id, targeted: !item && targetSlot === slot.slot, keyboard: keyboardSlot === slot.slot, placed: !!rect, square: !rect && isSquare(slot), "drop-ok": fits, "drop-over": fits && drag?.over === slot.slot, "drop-no": !!drag && !fits && drag.from !== slot.slot, "drag-src": !!drag && !drag.copy && drag.from === slot.slot }]}
     data-drop-slot={ondragitem ? slot.slot : undefined}
     onfocusin={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) keyboardSlot = slot.slot; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardSlot = null; }}
@@ -240,7 +242,7 @@
     </div>
   {/if}
   {#if extras.length}
-    <div class="extras">{#each extras as slot (slot.slot)}{@render cell(slot)}{/each}</div>
+    <div class="extras" style:--charm={charmWidth}>{#each extras as slot (slot.slot)}{@render cell(slot)}{/each}</div>
   {/if}
   {#if limbs.length}
     <div class="extras">{#each limbs as slot (slot.slot)}{@render cell(slot)}{/each}</div>
@@ -274,7 +276,8 @@
   .cell.placed.occupied { background: color-mix(in srgb, var(--rarity) 11%, rgb(0 0 0 / 0.22)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rarity) 40%, transparent); }
   .cell.occupied:hover, .cell:focus-within, .cell.selected { border-color: var(--rarity); box-shadow: 0 0 0 1px var(--rarity); }
   .cell.placed.occupied:hover, .cell.placed:focus-within, .cell.placed.selected { box-shadow: inset 0 0 0 1.5px var(--rarity), inset 0 0 10px color-mix(in srgb, var(--rarity) 24%, transparent); }
-  .equipment.framed .extras { padding: 8px 12px 10px; margin-top: 0; }
+  .equipment.framed .extras { max-width: 560px; padding: 8px 0 10px; margin-top: 0; }
+  .equipment.framed .extras:has(.square) { gap: 0.3%; }
   .gear { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 3px; background: none; border: 0; color: var(--fg-2); cursor: var(--cursor-pointer, pointer); }
   .gear:disabled { cursor: var(--cursor-arrow, default); }
   .cell:not(.occupied):has(.gear:enabled):hover { border-color: var(--line-2); background: var(--bg-1); }
@@ -320,6 +323,8 @@
   .gem.disabled { opacity: 0.45; }
   .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px auto 0; max-width: 400px; }
   .extras .cell { width: 38px; height: 62px; }
+  .extras .cell.square { align-self: center; height: auto; aspect-ratio: 1; }
+  .equipment.framed .extras .cell.square { width: var(--charm); }
   .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: var(--fs-2xs); color: var(--fg-2); }
   .equipment.framed .legend { margin-top: 0; padding: 6px 14px; border-top: 1px solid var(--line-0); background: var(--bg-1); }
 </style>
