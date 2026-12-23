@@ -40,7 +40,7 @@ fn a_planner_opens_with_its_tree_gear_and_stages() {
             "name": "Campaign", "class": "DexIntFourb", "level": 100,
             "passives": { "variants": [{ "name": "Tree", "history": history, "jewels": {}, "attributes": { attribute.to_string(): 2 } }] },
             "skills": { "steps": [
-                { "name": "Act 1", "skills": [{ "gems": [{ "id": "Metadata/Items/Gems/SkillGemIceNova", "level": 20 }] }] },
+                { "name": "Act 1", "gemOrder": ["Metadata/Items/Gems/SkillGemIceNova"], "skills": [{ "gems": [{ "id": "Metadata/Items/Gems/SkillGemIceNova", "level": 20 }] }] },
                 { "name": "Act 2", "buildMetadata": { "minLevel": 16 }, "skills": [{ "gems": [{ "id": "Metadata/Items/Gems/SkillGemIceNova", "level": 20 }] }] },
                 { "name": "Blank", "skills": [] }
             ] },
@@ -67,5 +67,29 @@ fn a_planner_opens_with_its_tree_gear_and_stages() {
     assert!(ring.as_str().unwrap().contains("to Dexterity") && ring.as_str().unwrap().contains("Corrupted"), "{ring}");
     let helmet = read("return b.itemsTab.items[b.itemsTab.slots.Helmet.selItemId].raw");
     assert!(helmet.as_str().unwrap().contains("Rune: Perfect Iron Rune"), "{helmet}");
+
+    let levelling = || engine.call("get_levelling_path", &json!({})).unwrap()["path"].clone();
+    let steps = levelling()["steps"].clone();
+    let taken: Vec<(u64, bool)> = steps.as_array().unwrap().iter().map(|s| (s["id"].as_u64().unwrap(), s["remove"] == true)).collect();
+    let mut expected = vec![(path[0], false), (path[0], true)];
+    expected.extend(path.iter().map(|id| (*id, false)));
+    assert_eq!(taken, expected, "{steps}");
+    assert_eq!(steps[0]["level"], 2);
+    assert_eq!(steps[taken.len() - 1]["level"], path.len() + 1);
+
+    engine.call("select_loadout", &json!({ "name": "Act 1" })).unwrap();
+    assert_eq!(engine.call("get_skills", &json!({})).unwrap()["socketGroups"][0]["gems"][0]["pickup"], 1);
+    engine.call("copy_spec", &json!({})).unwrap();
+    assert_eq!(levelling()["steps"], steps);
+    let xml = engine.call("save_build_xml", &json!({})).unwrap()["xml"].clone();
+    assert!(xml.as_str().unwrap().contains("<LevellingPath"), "{xml}");
+    engine.call("load_build_xml", &json!({ "xml": xml, "name": "Again" })).unwrap();
+    assert_eq!(levelling()["steps"], steps);
+
+    engine.call("tree_click", &json!({ "id": attribute })).unwrap();
+    assert_eq!(levelling()["steps"].as_array().unwrap().len(), taken.len() - 1);
+    engine.call("new_build", &json!({ "class": "Monk" })).unwrap();
+    assert!(levelling().is_null());
+    assert!(!engine.call("save_build_xml", &json!({})).unwrap()["xml"].as_str().unwrap().contains("LevellingPath"));
     let _ = std::fs::remove_dir_all(&user_dir);
 }

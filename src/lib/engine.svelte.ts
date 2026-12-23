@@ -1056,7 +1056,22 @@ export interface NodeOverride {
   overlay: { alloc: string; path: string; unalloc: string } | null;
 }
 
+export interface PathStep {
+  id: number;
+  level: number;
+  set: number;
+  remove: boolean;
+}
+
+/** The order the open tree's passives are taken in; `base` nodes cost nothing and are always there. */
+export interface LevellingPath {
+  steps: PathStep[];
+  base: number[];
+  lastLevel: number;
+}
+
 export interface TreeState {
+  hasPath: boolean;
   treeVersion: string;
   classId: number;
   className: string;
@@ -1278,6 +1293,8 @@ export interface ClassChangeCheck {
 
 export interface GemInfo {
   index: number;
+  /** Place in the author's pickup order for the open skill set. */
+  pickup: number | null;
   nameSpec: string | null;
   name: string | null;
   gemId: string | null;
@@ -2722,6 +2739,7 @@ export const engine = {
   exportTreeUrl: () => call<{ url: string }>("export_tree_url"),
   importTreeUrl: (url: string) => call<TreeState>("import_tree_url", { url }),
   jewelRadii: () => call<{ radii: JewelRadius[] }>("jewel_radii"),
+  levellingPath: () => call<{ path: LevellingPath | null }>("get_levelling_path"),
   specAlloc: (index: number) =>
     call<{ index: number; allocatedNodes: number[]; masteries: { id: number; effect: number }[] }>("spec_alloc", { index }),
   allocTrace: (ids: number[], weaponSet: WeaponSetMode = 0, attribute?: number) => call<TreeState>("alloc_trace", { ids, weaponSet, attribute }),

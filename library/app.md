@@ -219,7 +219,8 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   **Import**, or **Paste and import**. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several builds asks
   which one. A PoE2 Maxroll planner (`maxroll.gg/poe2/planner/...`) opens with the author's gear, runes, jewels,
-  gems and tree; each gem, gear or tree stage in it becomes a loadout. A Mobalytics build offers its PoB code and its Build Planner files, one at a time,
+  gems and tree; each gem, gear or tree stage in it becomes a loadout. It also keeps the author's order:
+  **Path** on the Tree tab and the numbers beside gems on the Skills tab. A Mobalytics build offers its PoB code and its Build Planner files, one at a time,
   **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
 - A PoE2 `.build` planner file has no item values and no attribute choices, so opening one fills them in
   and says so in the import messages: gear that lists stats as `#` (Maxroll's "Stat Priority") becomes example
@@ -346,6 +347,13 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
 
 ### Tree
 
+- **Path** (in the toolbar, only when the open tree has an author's order, which today comes from a PoE2 Maxroll
+  planner import): a bar at the bottom steps through the tree by level. The tree shows what is taken by that level,
+  green marks what to take next and red what to refund; the bar lists both, and clicking one finds it on the tree.
+  Clicking a passive goes to the level it is taken at. It is a view only: passives cannot be changed while it is on,
+  and the stats stay those of the whole build. Esc closes it. Levels are worked out from passive points and campaign
+  rewards. On the Skills tab the number beside a gem is its place in the author's pickup order. The path is saved in
+  the build file and in PoB codes; Path of Building ignores it and drops it when it saves the build.
 - Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
   previous tree and keeps the zoom; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
   the respec refunds; Alt+click a tree, or Alt+Enter, to switch to it and pin the comparison in a panel on the tree, which then compares

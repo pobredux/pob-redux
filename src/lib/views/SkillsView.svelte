@@ -822,6 +822,7 @@
                     <input type="checkbox" checked={gem.enabled} onchange={(e) => patchGem(sel.index, gem.index, { enabled: (e.target as HTMLInputElement).checked })} />
                     <span class="gemicon">{#if gicon}<img src={gicon} alt="" />{/if}</span>
                     <PobText text={(gem.color ?? "^7") + gameLocale.gem(gem.name ?? gem.nameSpec ?? "?")} />
+                    {#if gem.pickup}<span class="pickup num" title={m.skills_pickup_title({ place: gem.pickup })}>{gem.pickup}</span>{/if}
                     {#if gem.errMsg}<span class="err small">{gemErrorText(gem.errMsg)}</span>{/if}
                   </span>
                   <span class="worth a-worth num r" style:color={w == null || w === 0 ? "var(--fg-3)" : w > 0 ? "var(--ok)" : "var(--bad)"}>{w === 0 ? "0" : fmtDps(w)}{#if fmtPct(w, worthBase)}<span class="pct">{fmtPct(w, worthBase)}</span>{/if}</span>
@@ -1418,6 +1419,15 @@
     gap: 8px;
     overflow: hidden;
     white-space: nowrap;
+  }
+  .pickup {
+    min-width: 18px;
+    padding: 0 4px;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+    text-align: center;
   }
   .gemname.sup {
     padding-left: 14px;

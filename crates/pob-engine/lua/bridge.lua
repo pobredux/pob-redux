@@ -831,6 +831,7 @@ local function openBuild(path, name, xml)
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
 	M._health.state()
 	M._overview.state()
+	M._path.load()
 	local changed = calcsSelection.startOnMainSkill()
 	if calcsSelection.sync() then changed = true end
 	local unsaved = build.unsaved
@@ -1544,6 +1545,163 @@ function M._health.state()
 	end
 	if build.savers then build.savers.IgnoredFindings = next(state) and M._health.saver(state) or nil end
 	return state
+end
+
+-- The order an author took passives and gems in, kept in a <LevellingPath> section PoB ignores and drops on save.
+M._path = {}
+
+function M._path.saver()
+	return {
+		Save = function(_, xml)
+			for index, spec in ipairs(build.treeTab.specList) do
+				local steps = {}
+				for i, op in ipairs(spec.__reduxPath or {}) do
+					steps[i] = (op.remove and "-" or "") .. op.id .. ((op.set or 0) > 0 and ":" .. op.set or "")
+				end
+				if steps[1] then xml[#xml + 1] = { elem = "Tree", attrib = { index = tostring(index), steps = table.concat(steps, ",") } } end
+			end
+			for _, id in ipairs(build.skillsTab.skillSetOrderList) do
+				local order = build.skillsTab.skillSets[id].__reduxGemOrder
+				if order then
+					xml[#xml + 1] = { elem = "Skills", attrib = { id = tostring(id), level = order.level and tostring(order.level), gems = table.concat(order, ",") } }
+				end
+			end
+		end,
+	}
+end
+
+function M._path.keep()
+	local found = false
+	for _, spec in ipairs(build.treeTab.specList) do found = found or spec.__reduxPath ~= nil end
+	for _, set in pairs(build.skillsTab.skillSets) do found = found or set.__reduxGemOrder ~= nil end
+	build.savers.LevellingPath = found and M._path.saver() or nil
+end
+
+function M._path.load()
+	for _, section in ipairs(build.xmlSectionList or {}) do
+		for _, child in ipairs(type(section) == "table" and section.elem == "LevellingPath" and section or {}) do
+			local a = type(child) == "table" and child.attrib or {}
+			local spec = child.elem == "Tree" and build.treeTab.specList[tonumber(a.index)]
+			local set = child.elem == "Skills" and build.skillsTab.skillSets[tonumber(a.id)]
+			if spec then
+				local ops = {}
+				for sign, id, weaponSet in tostring(a.steps or ""):gmatch("(%-?)(%d+):?(%d*)") do
+					ops[#ops + 1] = { id = tonumber(id), set = tonumber(weaponSet), remove = sign == "-" or nil }
+				end
+				spec.__reduxPath = ops[1] and ops or nil
+			elseif set then
+				local order = { level = tonumber(a.level) }
+				for id in tostring(a.gems or ""):gmatch("[^,]+") do
+					if data.gems[id] then order[#order + 1] = id end
+				end
+				set.__reduxGemOrder = order[1] and order or nil
+			end
+		end
+	end
+	M._path.keep()
+end
+
+function M._path.levelFor(used, shared)
+	local act, level = 0, 1
+	repeat
+		act = act + 1
+		level = math.min(math.max(used + 1 - build.acts[act].questPoints - shared, build.acts[act].level), 100)
+	until act == build.maxActs or level <= build.acts[act + 1].level
+	return level
+end
+
+function M._path.isBase(node)
+	return node.type == "ClassStart" or node.type == "AscendClassStart" or node.isFreeAllocate ~= nil
+end
+
+-- Edits made after the path was set: a passive taken out leaves it, a new one goes at the end.
+function M._path.ops(spec)
+	local kept, out = {}, {}
+	for _, op in ipairs(spec.__reduxPath) do kept[op.id] = not op.remove end
+	for _, op in ipairs(spec.__reduxPath) do
+		local node = spec.nodes[op.id]
+		if node and not M._path.isBase(node) and (not kept[op.id] or node.alloc) then
+			out[#out + 1] = { id = op.id, set = op.set or 0, remove = op.remove }
+		end
+	end
+	local added = {}
+	for id, node in pairs(spec.allocNodes) do
+		if not kept[id] and not M._path.isBase(node) then added[#added + 1] = id end
+	end
+	table.sort(added)
+	for _, id in ipairs(added) do out[#out + 1] = { id = id, set = spec.nodes[id].allocMode or 0 } end
+	return out
+end
+
+M.get_levelling_path = function()
+	ensureBuild()
+	local spec = build.spec
+	if not spec.__reduxPath then return { path = null } end
+	local held, takenAt, sets = {}, {}, { 0, 0, 0 }
+	local used, ascendancy, level, last = 0, 0, 1, 1
+	local steps, base = array({}), array({})
+	local function count(op, by)
+		local node = spec.nodes[op.id]
+		if node.ascendancyName then
+			if not node.isMultipleChoiceOption then ascendancy = ascendancy + by end
+			return true
+		end
+		used = used + by
+		if sets[op.set] then sets[op.set] = sets[op.set] + by end
+	end
+	for _, op in ipairs(M._path.ops(spec)) do
+		local at
+		local before = held[op.id]
+		if before then count(before, -1) end
+		if op.remove then
+			at = math.max(level, takenAt[op.id] or 1)
+			held[op.id] = nil
+		else
+			held[op.id] = op
+			if count(op, 1) then
+				-- authors often click the whole ascendancy first, so its points do not hold back the passives after it
+				at = 1
+				while at < 100 and gemUtil.expectedAscendancy(at) < math.min(ascendancy, 8) do at = at + 1 end
+			else
+				level = math.max(level, M._path.levelFor(used, sets[1] + sets[2] + sets[3] - math.max(sets[1], sets[2], sets[3])))
+				at = level
+			end
+			at = math.max(at, takenAt[op.id] or 1)
+		end
+		if before or not op.remove then
+			takenAt[op.id] = at
+			last = math.max(last, at)
+			steps[#steps + 1] = { id = op.id, level = at, set = op.set or 0, remove = op.remove == true }
+		end
+	end
+	for id, node in pairs(spec.allocNodes) do
+		if M._path.isBase(node) then base[#base + 1] = id end
+	end
+	table.sort(base)
+	return { path = { steps = steps, base = base, lastLevel = last } }
+end
+
+-- Where each gem of the open skill set comes in its author's order; the same gem can be picked up more than once.
+function M._path.pickups()
+	local set = build.skillsTab.skillSets[build.skillsTab.activeSkillSetId]
+	local waiting, out, n = {}, {}, 0
+	if not (set and set.__reduxGemOrder) then return out end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(not group.source and group.gemList or {}) do
+			if gem.gemId then
+				waiting[gem.gemId] = waiting[gem.gemId] or {}
+				table.insert(waiting[gem.gemId], gem)
+			end
+		end
+	end
+	for _, id in ipairs(set.__reduxGemOrder) do
+		local gem = waiting[id] and table.remove(waiting[id], 1)
+		if gem then
+			n = n + 1
+			out[gem] = n
+		end
+	end
+	return out
 end
 
 -- Lines PoB parsed only partly or not at all; its calcs skip them (Item:BuildModList, PassiveTree:ProcessStats).
@@ -2445,6 +2603,7 @@ M.get_tree_state = function()
 	local extra = mainOutput.ExtraPoints or 0
 	local questLow, questHigh, extraLow, extraHigh = questPointsForLevel(level, extra)
 	return {
+		hasPath = spec.__reduxPath ~= nil,
 		treeVersion = spec.treeVersion,
 		classId = spec.curClassId,
 		className = spec.curClassName,
@@ -3908,9 +4067,14 @@ M.convert_tree = function(p)
 	local target = (p and p.version) or latestTreeVersion
 	if not treeVersions[target] then error("unknown tree version " .. tostring(target), 0) end
 	if p and p.all then
+		local paths = {}
+		for i, spec in ipairs(build.treeTab.specList) do paths[i] = spec.__reduxPath end
 		build.treeTab:ConvertAllToVersion(target)
+		for i, spec in ipairs(build.treeTab.specList) do spec.__reduxPath = paths[i] end
 	else
+		local path = build.spec.__reduxPath
 		build.treeTab:ConvertToVersion(target, p and p.replace == true, false)
+		build.spec.__reduxPath = path
 	end
 	build.modFlag = true
 	refresh()
@@ -4416,6 +4580,7 @@ function setUtil.apply(ops)
 	for _, t in ipairs(left) do
 		if not t.spec and t.from then
 			t.spec = tt:CopyTree(t.from.index, t.title)
+			t.spec.__reduxPath = tt.specList[t.from.index].__reduxPath
 		elseif not t.spec then
 			t.spec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
 			t.spec:SelectClass(build.spec.curClassId)
@@ -5521,12 +5686,14 @@ M.get_skills = function()
 		return #list > 0 and list or null
 	end
 	local groups = array({})
+	local pickups = M._path.pickups()
 	for i, group in ipairs(build.skillsTab.socketGroupList) do
 		local gems = array({})
 		for gi, gem in ipairs(group.gemList) do
 			local gd = gem.gemData
 			gems[#gems + 1] = {
 				index = gi,
+				pickup = opt(pickups[gem]),
 				nameSpec = opt(gem.nameSpec),
 				name = gd and gd.name or opt(gem.nameSpec ~= "" and gem.nameSpec or (gem.grantedEffect and gem.grantedEffect.name)),
 				gemId = opt(gem.gemId),
@@ -11212,6 +11379,12 @@ function plannerUtil.apply(dat, level, problems)
 			end
 		end
 	end
+	build.spec.__reduxPath = dat.path
+	if dat.gemOrder then
+		local order = { level = dat.gemOrder.level }
+		for _, id in ipairs(dat.gemOrder) do order[#order + 1] = findGem(id) end
+		build.skillsTab.skillSets[build.skillsTab.activeSkillSetId].__reduxGemOrder = order[1] and order or nil
+	end
 	local addedGroups, missingSkills = 0, {}
 	-- planners often list a gem twice (socketed setup plus a bare mention);
 	-- a bare repeat of an active already imported is dropped
@@ -11592,6 +11765,7 @@ function plannerUtil.importAll(parts, buildName)
 		for _, s in ipairs(all) do notes[#notes + 1] = "- " .. s end
 	end
 	if #notes > 0 then M.set_notes({ text = table.concat(notes, "\n") }) end
+	M._path.keep()
 	calcsSelection.startOnMainSkill()
 	refresh()
 	return {
@@ -11704,16 +11878,20 @@ end
 
 -- Maxroll records a tree as the order it was clicked in: a node, a node for one weapon set, or a step that adds and removes several.
 function plannerUtil.maxrollTree(history)
-	local at, order = {}, {}
+	local at, order, path = {}, {}, {}
 	local function add(e)
 		local id = type(e) == "table" and e.id or e
 		order[#order + 1] = id
 		at[id] = { index = #order, set = type(e) == "table" and e.set or 0 }
+		path[#path + 1] = { id = id, set = at[id].set }
 	end
 	for _, step in ipairs(history or {}) do
 		if type(step) == "table" and not step.id then
 			for _, e in ipairs(step.add or {}) do add(e) end
-			for _, id in ipairs(step.remove or {}) do at[id] = nil end
+			for _, id in ipairs(step.remove or {}) do
+				at[id] = nil
+				path[#path + 1] = { id = id, remove = true }
+			end
 		else
 			add(step)
 		end
@@ -11722,12 +11900,18 @@ function plannerUtil.maxrollTree(history)
 	for i, id in ipairs(order) do
 		if at[id] and at[id].index == i then out[#out + 1] = { id = id, set = at[id].set } end
 	end
-	return out
+	return out, path
 end
 
 function plannerUtil.maxrollPart(planner, profile, tree, step, gear)
 	local dat = { ascendancy = profile.ascendancy or plannerUtil.MAXROLL_CLASSES[profile.class], passives = {}, skills = {}, items = {} }
-	for _, node in ipairs(plannerUtil.maxrollTree(tree and tree.history)) do
+	local nodes, path = plannerUtil.maxrollTree(tree and tree.history)
+	dat.path = path[1] and path or nil
+	if step and step.gemOrder then
+		dat.gemOrder = copyTable(step.gemOrder)
+		dat.gemOrder.level = step.buildMetadata and step.buildMetadata.minLevel
+	end
+	for _, node in ipairs(nodes) do
 		local choice = tree.attributes and tree.attributes[tostring(node.id)]
 		dat.passives[#dat.passives + 1] = {
 			id = tostring(node.id), node = node.id,

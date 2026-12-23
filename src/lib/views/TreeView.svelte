@@ -2,7 +2,7 @@
   import { scrollHint } from "$lib/scroll-hint";
   import { onMount, untrack } from "svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type MasteryEffect, type NodeCompare, type NodeOption, type NodeTattoos, type PowerStat, type ItemInfo, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
+  import { engine, graphicsInfo, poolStatus, powerScanParallel, type JewelRadius, type LevellingPath, type MasteryEffect, type NodeCompare, type NodeOption, type NodeTattoos, type PowerStat, type ItemInfo, type SocketedJewel, type Tooltip, type TreePower, type WeaponSetMode } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { moduleScope } from "$lib/state/module-scope.svelte";
   import DialogPortal from "$lib/components/DialogPortal.svelte";
@@ -13,6 +13,7 @@
   import { LINE, OFF_SHADE, SET_TINT, drawCircularAsset, jewelArt, pobColor as colorOf, weaponSetMap, type LineState } from "$lib/tree/art";
   import type { AssetStore } from "$lib/tree/assets";
   import { DrawList, TreeGL, cssColor } from "$lib/tree/gl";
+  import { levelBefore, pathAt } from "$lib/tree/path";
   import { loadTree, warmTreeArt, warmedFiles } from "$lib/tree/load";
   import {
     DOT_FILL, DOT_PX, EDGE_INDEX, EDGE_ORDER, ICON_PX, OTHER_SET_ALPHA, baseScene, dotBucket, edgeState, frameFor, glBelow, glDot, glEdges, glMarks, glNodes, glPut,
@@ -46,7 +47,7 @@
   import { goTo } from "$lib/state/tabs.svelte";
   import { slotLabel } from "$lib/pob-labels";
   import { recipeArt } from "$lib/item-art";
-  import { zoomDelta } from "$lib/wheel-x";
+  import { wheelX, zoomDelta } from "$lib/wheel-x";
 
   let timelessOpen = $state(false);
   let ascOpen = $state(false);
@@ -303,6 +304,44 @@
   let compareIdx = $state(0);
   let compareAlloc = $state<Set<number> | null>(null);
   let compareMasteries = $state<Map<number, number>>(new Map());
+
+  let pathOn = $state(false);
+  let path = $state.raw<LevellingPath | null>(null);
+  let pathLevel = $state(1);
+  const pathView = $derived(pathOn && path ? pathAt(path, pathLevel) : null);
+  const nodeName = (id: number) => overrides[String(id)]?.name ?? model?.nodes.get(id)?.name ?? String(id);
+
+  async function togglePath() {
+    pathOn = !pathOn;
+    if (!pathOn) return;
+    const r = await engine.levellingPath().catch(() => null);
+    const level = build.info?.level ?? 1;
+    path = r?.path ?? null;
+    pathLevel = path && level < path.lastLevel ? level : 1;
+  }
+
+  $effect(() => {
+    build.rev;
+    const has = build.tree?.hasPath ?? false;
+    let live = true;
+    untrack(() => {
+      if (!pathOn) return;
+      if (!has) {
+        pathOn = false;
+        path = null;
+        return;
+      }
+      engine
+        .levellingPath()
+        .then((r) => {
+          if (live) path = r.path;
+        })
+        .catch(() => {});
+    });
+    return () => {
+      live = false;
+    };
+  });
 
   // shift-hover path tracing (PoB's trace mode)
   let shiftDown = $state(false);
@@ -576,9 +615,9 @@
       ovPlain = { from: ov, copy: any ? { ...ov } : ov, any };
     }
     return {
-      alloc: allocated,
+      alloc: pathView?.alloc ?? allocated,
       granted,
-      ws: weaponSets,
+      ws: pathView?.sets ?? weaponSets,
       mode: wsMode,
       ov: ovPlain.copy,
       ovAny: ovPlain.any,
@@ -592,7 +631,7 @@
       dep: hoverDep,
       reveal: hoverReveal,
       match: matches,
-      cmp: compareAlloc,
+      cmp: pathView ? pathView.goal : compareAlloc,
       heat: powerOn && power !== null ? power : null,
       radii: jewelRadii,
       unalloc: powerOn ? 1 : UNALLOC_ALPHA[ui.treeUnalloc],
@@ -2037,6 +2076,10 @@
     hoverReveal = new Set();
     hoverCost = null;
     clearTimeout(hoverTimer);
+    if (pathView) {
+      invalidate();
+      return;
+    }
     if (n?.kind === "socket") {
       const j = sockets.get(n.id);
       if (j?.radiusIndex) {
@@ -2100,11 +2143,11 @@
     mouse = { x: sx, y: sy };
     if (!index) return;
     const [wx, wy] = toWorld(sx, sy);
-    setHover(index.nearest(wx, wy, !powerOn && ui.treeUnalloc === "hide" ? (n) => allocated.has(n.id) || granted.has(n.id) || coinLit.has(n.id) || !!compareAlloc?.has(n.id) : undefined));
+    setHover(index.nearest(wx, wy, !powerOn && ui.treeUnalloc === "hide" ? (n) => (pathView?.alloc ?? allocated).has(n.id) || granted.has(n.id) || coinLit.has(n.id) || !!(pathView ? pathView.goal : compareAlloc)?.has(n.id) : undefined));
   }
 
   async function extendTrace(n: TNode) {
-    if (!model || allocated.has(n.id) || n.coin) return;
+    if (!model || pathView || allocated.has(n.id) || n.coin) return;
     if (trace.length === 0) {
       try {
         const r = await engine.nodeHover(n.id, wsMode);
@@ -2145,6 +2188,11 @@
     else invalidate();
     if (!wasClick || !hover || build.busy > 0 || held) return;
     const n = hover;
+    if (path && pathView) {
+      const taken = path.steps.filter((s) => s.id === n.id && !s.remove).at(-1);
+      if (taken) pathLevel = taken.level;
+      return;
+    }
     if (n.coin) {
       if (coinLit.has(n.id)) await openCoinMenu(n.coin.slot, mouse.x, mouse.y);
       return;
@@ -2249,6 +2297,7 @@
     if (key === "Escape" && pins.length) pins = [];
     else if (key === "Escape" && pinnedBase != null) pinnedBase = null;
     else if (key === "Escape" && focusNode !== null) clearFocus();
+    else if (key === "Escape" && pathOn) pathOn = false;
     else if (key === "d" && modKey(e)) ui.setTreeStatDiff(!ui.treeStatDiff);
     else if (key === "f" && modKey(e)) searchEl?.focus();
     else if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -2392,6 +2441,7 @@
     currentAsc;
     currentClass;
     compareAlloc;
+    pathView;
     ui.treeUnalloc;
     powerOn;
     invalidate();
@@ -2758,6 +2808,11 @@
       <button class={["btn sm", { on: ui.treeStatDiff }]} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
       </button>
+      {#if build.tree?.hasPath}
+        <button class={["btn sm", { on: pathOn }]} aria-pressed={pathOn} onclick={togglePath} title={m.tree_path_title()}>
+          {m.tree_path()}
+        </button>
+      {/if}
       <button class={["btn sm", { on: powerOn }]} aria-pressed={powerOn} onclick={() => (powerOn = !powerOn)} title={m.tree_power_title()}>
         {m.tree_power()}
       </button>
@@ -2911,6 +2966,31 @@
       </aside>
     {/if}
   
+    {#if path && pathView}
+      <div class="pathbar" role="group" aria-label={m.tree_path()}>
+        <button class="btn sm ghost icon" disabled={pathLevel <= 1} onclick={() => path && (pathLevel = levelBefore(path, pathLevel))} title={m.tree_path_back()} aria-label={m.tree_path_back()}><Icon name="caret-left" size={14} /></button>
+        <input type="range" min="1" max={path.lastLevel} bind:value={pathLevel} aria-label={m.tree_level_short()} />
+        <button class="btn sm ghost icon" disabled={pathView.nextLevel === null} onclick={() => (pathLevel = pathView?.nextLevel ?? pathLevel)} title={m.tree_path_forward()} aria-label={m.tree_path_forward()}><Icon name="caret-right" size={14} /></button>
+        <span class="pathlvl num"><span class="dim">{m.tree_level_short()}</span> {pathLevel}</span>
+        <span class="vr"></span>
+        {#if pathView.nextLevel === null}
+          <span class="dim">{m.tree_path_done()}</span>
+        {:else}
+          <span class="dim num">{m.tree_path_next({ level: pathView.nextLevel })}</span>
+          {#if pathView.next.length > 6}
+            {const refunds = $derived(pathView.next.filter((s) => s.remove).length)}
+            {#if refunds}<span class="num out">−{refunds}</span>{/if}
+            <span class="num in">+{pathView.next.length - refunds}</span>
+          {/if}
+          <div class="pathnext" {@attach wheelX}>
+            {#each pathView.next as s, i (i)}
+              <button class={["pathstep", { out: s.remove }]} title={s.remove ? m.tree_path_refund() : undefined} onclick={() => jumpTo(s.id)}>{s.remove ? "−" : "+"} {nodeName(s.id)}</button>
+            {/each}
+          </div>
+        {/if}
+      </div>
+    {/if}
+
     {#if loadError}
       <div class="overlay err">{loadError}</div>
     {:else if !model}
@@ -3404,6 +3484,58 @@
   }
   .select.sm.unalloc {
     width: auto;
+  }
+  .pathbar {
+    position: absolute;
+    z-index: 5;
+    left: calc(var(--gap) + var(--rail-left, 0px));
+    right: calc(var(--gap) + var(--rail-right, 0px));
+    bottom: var(--clear-bottom);
+    max-width: 960px;
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 10px;
+    background: var(--bg-1);
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-2);
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+  }
+  .pathbar input {
+    flex: 0 1 200px;
+    min-width: 80px;
+    accent-color: var(--fg-0);
+  }
+  .pathlvl {
+    min-width: 44px;
+  }
+  .pathnext {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .pathbar .in {
+    color: var(--ok);
+  }
+  .pathbar .out {
+    color: var(--bad);
+  }
+  .pathstep {
+    appearance: none;
+    flex: none;
+    padding: 2px 6px;
+    background: none;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    color: var(--ok);
+    font: inherit;
+  }
+  .pathstep:hover {
+    background: var(--bg-hover);
   }
   .report {
     position: absolute;
