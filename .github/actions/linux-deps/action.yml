@@ -1,0 +1,43 @@
+name: Linux dependencies
+description: Install the apt packages the app needs, from cached downloads when they are current.
+runs:
+  using: composite
+  steps:
+    # The key is the exact files and checksums apt would fetch, so a cached set is never out of date.
+    - name: List the packages to download
+      id: debs
+      shell: bash
+      run: |
+        packages="libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev libclang-dev libfuse2"
+        sudo apt-get update
+        sudo apt-get install -y --print-uris $packages | sed -n "s/^'[^']*' //p" | sort > "$RUNNER_TEMP/debs.txt"
+        echo "$(wc -l < "$RUNNER_TEMP/debs.txt") packages to install"
+        echo "packages=$packages" >> "$GITHUB_OUTPUT"
+        echo "key=apt-$RUNNER_ARCH-$(sha256sum "$RUNNER_TEMP/debs.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+    - name: Restore the downloaded packages
+      id: cache
+      uses: actions/cache/restore@v6
+      with:
+        path: ~/.cache/apt-debs
+        key: ${{ steps.debs.outputs.key }}
+
+    # A mirror can stall for an hour, so the cache keeps most runs from downloading.
+    - name: Install the packages
+      shell: bash
+      env:
+        PACKAGES: ${{ steps.debs.outputs.packages }}
+      run: |
+        dir="$HOME/.cache/apt-debs"
+        mkdir -p "$dir/partial"
+        sudo apt-get install -y -o Dir::Cache::archives="$dir" -o APT::Keep-Downloaded-Packages=true $PACKAGES
+        sudo rm -rf "$dir/partial" "$dir/lock"
+        sudo chown -R "$(id -u):$(id -g)" "$dir"
+
+    # A cache saved on a tag can only be read by that tag.
+    - name: Save the downloaded packages
+      if: steps.cache.outputs.cache-hit != 'true' && github.ref_type != 'tag'
+      uses: actions/cache/save@v6
+      with:
+        path: ~/.cache/apt-debs
+        key: ${{ steps.debs.outputs.key }}

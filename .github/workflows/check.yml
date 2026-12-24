@@ -14,8 +14,16 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   check:
+    # A version bump pushed on its own changes no code, and the commit before it has its own run.
+    if: >-
+      github.event_name != 'push' ||
+      !startsWith(github.event.head_commit.message, 'chore(release)') ||
+      github.event.commits[1].id != ''
     runs-on: ubuntu-22.04
     env:
       # Secrets cannot appear in `if:`; pull requests from forks get none.
@@ -82,9 +90,7 @@ jobs:
           save-if: ${{ github.ref == 'refs/heads/main' }}
 
       - name: Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev libclang-dev
+        uses: ./.github/actions/linux-deps
 
       - run: bun install --frozen-lockfile
 

@@ -3,13 +3,10 @@ name: warm caches
 # A tag cannot restore caches another tag saved, so this saves the release builds' caches on main for the next tag.
 on:
   schedule:
-    - cron: "23 4 * * 1"
+    - cron: "23 4 * * *"
   push:
     branches: [main]
     paths: [Cargo.lock]
-  workflow_run:
-    workflows: [release]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -17,10 +14,8 @@ permissions:
 
 jobs:
   warm:
-    # macOS runners are scarce, so a release's version bump waits for its build instead of competing with it.
-    if: >-
-      (github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')) &&
-      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    # A version bump leaves the Rust cache key unchanged.
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'chore(release)')
     concurrency:
       group: warm-caches-${{ matrix.os }}
       cancel-in-progress: true
@@ -32,7 +27,18 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - uses: dtolnay/rust-toolchain@stable
+      # Inputs must match release.yml and windows.yml, or the cache key differs.
+      # An exact hit is never saved again, so only a finished build may save, and a hit skips the build.
+      - uses: Swatinem/rust-cache@v2
+        id: rust
+        with:
+          workspaces: ". -> target"
+          shared-key: pob-redux-${{ runner.arch }}
+          env-vars: ${{ runner.os == 'Windows' && 'ImageVersion' || '' }}
+
       - name: Read pinned PoB commits
+        if: steps.rust.outputs.cache-hit != 'true'
         id: pin
         shell: bash
         run: |
@@ -41,6 +47,7 @@ jobs:
           echo "commit1=$(pin poe1)" >> "$GITHUB_OUTPUT"
 
       - name: Cache vendored Path of Building
+        if: steps.rust.outputs.cache-hit != 'true'
         id: pob
         uses: actions/cache@v6
         with:
@@ -51,7 +58,7 @@ jobs:
           key: pob-${{ runner.os }}-${{ steps.pin.outputs.commit }}-${{ steps.pin.outputs.commit1 }}-${{ hashFiles('crates/pob-sync/**/*.rs', 'crates/pob-sync/Cargo.toml', 'pob-sync.toml', 'patches/**', 'trees/**') }}
 
       - name: Checkout PathOfBuilding-PoE2
-        if: steps.pob.outputs.cache-hit != 'true'
+        if: steps.rust.outputs.cache-hit != 'true' && steps.pob.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
           repository: PathOfBuildingCommunity/PathOfBuilding-PoE2
@@ -59,7 +66,7 @@ jobs:
           path: upstream/PathOfBuilding-PoE2
 
       - name: Checkout PathOfBuilding (PoE1)
-        if: steps.pob.outputs.cache-hit != 'true'
+        if: steps.rust.outputs.cache-hit != 'true' && steps.pob.outputs.cache-hit != 'true'
         uses: actions/checkout@v7
         with:
           repository: PathOfBuildingCommunity/PathOfBuilding
@@ -67,37 +74,31 @@ jobs:
           path: upstream/PathOfBuilding
 
       - uses: oven-sh/setup-bun@v2
+        if: steps.rust.outputs.cache-hit != 'true'
         with:
           bun-version: latest
       - name: Cache bun packages
+        if: steps.rust.outputs.cache-hit != 'true'
         uses: actions/cache@v6
         with:
           path: ~/.bun/install/cache
           key: bun-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('bun.lock') }}
           restore-keys: bun-${{ runner.os }}-${{ runner.arch }}-
-      - uses: dtolnay/rust-toolchain@stable
-      # Inputs must match release.yml and windows.yml, or the cache key differs.
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: ". -> target"
-          shared-key: pob-redux-${{ runner.arch }}
-          env-vars: ${{ runner.os == 'Windows' && 'ImageVersion' || '' }}
-          cache-on-failure: true
 
       - name: Linux dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev libclang-dev
+        if: steps.rust.outputs.cache-hit != 'true' && runner.os == 'Linux'
+        uses: ./.github/actions/linux-deps
 
       - run: bun install --frozen-lockfile
+        if: steps.rust.outputs.cache-hit != 'true'
 
       - name: Vendor Path of Building
-        if: steps.pob.outputs.cache-hit != 'true'
+        if: steps.rust.outputs.cache-hit != 'true' && steps.pob.outputs.cache-hit != 'true'
         run: |
           cargo run -p pob-sync -- --source upstream/PathOfBuilding-PoE2
           cargo run -p pob-sync -- --game poe1 --source upstream/PathOfBuilding
 
       # Only bundling needs the updater signing key, and bundles add nothing to the cache.
       - name: Build the app
+        if: steps.rust.outputs.cache-hit != 'true'
         run: bun run tauri build --no-bundle

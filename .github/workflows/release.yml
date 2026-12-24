@@ -76,11 +76,10 @@ jobs:
           echo "commit=$(pin poe2)" >> "$GITHUB_OUTPUT"
           echo "commit1=$(pin poe1)" >> "$GITHUB_OUTPUT"
 
-      # Same cache as check.yml, so a tag usually reuses the vendored trees
-      # that main already produced for these pinned commits.
-      - name: Cache vendored Path of Building
+      # check.yml saves this on main for Linux. Nothing could read a copy saved on a tag.
+      - name: Restore vendored Path of Building
         id: pob
-        uses: actions/cache@v6
+        uses: actions/cache/restore@v6
         with:
           path: |
             src-tauri/resources/pob
@@ -125,9 +124,7 @@ jobs:
 
       - name: Linux dependencies
         if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libasound2-dev libclang-dev libfuse2
+        uses: ./.github/actions/linux-deps
 
       - run: bun install --frozen-lockfile
 
