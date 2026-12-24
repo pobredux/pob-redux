@@ -1,0 +1,370 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Wed, 23 Dec 2026 17:05:12 -0800
+Subject: [PATCH] Count Shrine Buffs, Defiler, Open Weakness, Jade, Agility,
+ Neurotoxin, Detonators and doubled Adaptations
+
+---
+ src/Data/ModCache.lua           | 40 +++++++++++++++------------------
+ src/Modules/CalcActiveSkill.lua |  9 +++++++-
+ src/Modules/CalcPerform.lua     | 18 +++++++++++++++
+ src/Modules/ConfigOptions.lua   | 28 +++++++++++++++++++++--
+ src/Modules/Data.lua            | 29 ++++++++++++++++++++++++
+ src/Modules/ModParser.lua       | 18 +++++++++++++++
+ 6 files changed, 117 insertions(+), 25 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 632e4ea33..09cba0faa 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -1682,7 +1682,7 @@ c["10% chance to Shock"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockChance",t
+ c["10% chance to Steal Power, Frenzy, and Endurance Charges on Hit"]={{[1]={flags=4,keywordFlags=0,name="FlaskCharges",type="BASE",value=10}}," to Steal Power, Frenzy, and Endurance   "}
+ c["10% chance to Wither on Hit for 4 seconds per Necrotic Poison on targets"]={{}," to Wither   per Necrotic Poison on targets "}
+ c["10% chance to create an additional Remnant"]={{[1]={flags=0,keywordFlags=0,name="AdditionalRemnantChance",type="BASE",value=10}},nil}
+-c["10% chance to gain 1 Defiler when you Hit a Rare or Unique target with a Bone Skill"]={nil,"1 Defiler when you Hit a Rare or Unique target with a Bone Skill "}
++c["10% chance to gain 1 Defiler when you Hit a Rare or Unique target with a Bone Skill"]={{[1]={[1]={type="Condition",var="HaveDefiler"},flags=0,keywordFlags=0,name="DefilerBuff",type="FLAG",value=true}},nil}
+ c["10% chance to gain Onslaught for 10 seconds on kill"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},nil}
+ c["10% chance to gain Onslaught for 4 seconds on Hit"]={{[1]={flags=4,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},nil}
+ c["10% chance to gain a Frenzy Charge on Hit"]={nil,"a Frenzy Charge on Hit "}
+@@ -2099,7 +2099,7 @@ c["100% of Lightning Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFla
+ c["100% of Parry Physical Damage Converted to Cold Damage"]={{[1]={[1]={includeTransfigured=true,skillName="Parry",type="SkillName"},flags=0,keywordFlags=0,name="PhysicalDamageConvertToCold",type="BASE",value=100}},nil}
+ c["100% of Physical Damage Converted to Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageConvertToCold",type="BASE",value=100}},nil}
+ c["100% of Physical Damage Converted to Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageConvertToFire",type="BASE",value=100}},nil}
+-c["100% of damage taken from enemies with an Open Weakness Recouped as Life"]={{[1]={flags=0,keywordFlags=0,name="DamageTaken",type="BASE",value=100}},"  from enemies with an Open Weakness Recouped as Life "}
++c["100% of damage taken from enemies with an Open Weakness Recouped as Life"]={{[1]={[1]={type="Condition",var="EnemyHasOpenWeakness"},flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=100}},nil}
+ c["100% reduced Armour Break taken"]={{[1]={flags=0,keywordFlags=0,name="Armour",type="INC",value=-100}},"  Break taken "}
+ c["100% reduced Duration of Curses on you"]={{[1]={flags=0,keywordFlags=2,name="Duration",type="INC",value=-100}},"   on you "}
+ c["100% reduced Duration of Curses on you 50% increased Runic Ward Regeneration Rate"]={{[1]={flags=0,keywordFlags=2,name="Duration",type="INC",value=-100}},"   on you 50% increased Runic Ward Regeneration Rate "}
+@@ -5629,7 +5629,7 @@ c["60% increased bonuses gained from Equipped Rings"]={{[1]={flags=0,keywordFlag
+ c["60% less Life Flask Recovery"]={{[1]={flags=0,keywordFlags=0,name="FlaskLifeRecovery",type="MORE",value=-60}},nil}
+ c["60% more Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="MORE",value=60}},nil}
+ c["60% of Evasion Rating also grants Elemental Damage reduction"]={{[1]={flags=0,keywordFlags=0,name="EvasionAppliesToFireDamageTaken",type="BASE",value=60},[2]={flags=0,keywordFlags=0,name="EvasionAppliesToColdDamageTaken",type="BASE",value=60},[3]={flags=0,keywordFlags=0,name="EvasionAppliesToLightningDamageTaken",type="BASE",value=60}},nil}
+-c["60% of damage taken from enemies with an Open Weakness Recouped as Life and Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="DamageTaken",type="BASE",value=60}},"  from enemies with an Open Weakness Recouped as Life and Energy Shield "}
++c["60% of damage taken from enemies with an Open Weakness Recouped as Life and Energy Shield"]={{[1]={[1]={type="Condition",var="EnemyHasOpenWeakness"},flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=60},[2]={[1]={type="Condition",var="EnemyHasOpenWeakness"},flags=0,keywordFlags=0,name="EnergyShieldRecoup",type="BASE",value=60}},nil}
+ c["60% of your current Energy Shield is added to your Armour for"]={{[1]={flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=60}}," your current  is added to your Armour for "}
+ c["60% of your current Energy Shield is added to your Armour for determining your Physical Damage Reduction from Armour"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldAppliesToPhysicalDamageTaken",type="BASE",value=60}},nil}
+ c["60% reduced Duration of Bleeding on You"]={{[1]={flags=0,keywordFlags=0,name="SelfBleedDuration",type="INC",value=-60}},nil}
+@@ -6091,7 +6091,7 @@ c["90% increased Thorns damage if you've consumed an Endurance Charge Recently"]
+ c["90% less Life Recovered"]={{[1]={flags=0,keywordFlags=0,name="FlaskRecovery",type="MORE",value=-90}},nil}
+ c["90% more Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="MORE",value=90}},nil}
+ c["90% of Mana Recovery from Flasks also applies to Life"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskRecoveryAppliesToLife",type="BASE",value=90}},nil}
+-c["90% of damage taken from enemies with an Open Weakness Recouped as Life"]={{[1]={flags=0,keywordFlags=0,name="DamageTaken",type="BASE",value=90}},"  from enemies with an Open Weakness Recouped as Life "}
++c["90% of damage taken from enemies with an Open Weakness Recouped as Life"]={{[1]={[1]={type="Condition",var="EnemyHasOpenWeakness"},flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=90}},nil}
+ c["91% increased Mana Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=91}},nil}
+ c["92% increased Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="INC",value=92}},nil}
+ c["93% increased Attack Damage while Surrounded"]={{[1]={[1]={type="Condition",var="Surrounded"},flags=1,keywordFlags=0,name="Damage",type="INC",value=93}},nil}
+@@ -8067,7 +8067,7 @@ c["Chaos Resistance is doubled"]={{[1]={[1]={globalLimit=100,globalLimitKey="Cha
+ c["Chaos Resistance is zero"]={{[1]={flags=0,keywordFlags=0,name="ChaosResist",type="OVERRIDE",value=0}},nil}
+ c["Chaos Resistance of Enemies in your Presence is 0"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="ActorCondition",var="EnemyInPresence"},flags=0,keywordFlags=0,name="ChaosResist",type="OVERRIDE",value=0}}}},nil}
+ c["Chaos Skills have 40% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=256,name="Duration",type="INC",value=40}},nil}
+-c["Chaos area damage dealt when Extracting Impales inflicts Neurotoxin"]={nil,"Chaos area damage dealt when Extracting Impales inflicts Neurotoxin "}
++c["Chaos area damage dealt when Extracting Impales inflicts Neurotoxin"]={{[1]={flags=0,keywordFlags=0,name="CanInflictNeurotoxin",type="FLAG",value=true}},nil}
+ c["Charms applied to you have 1% increased Effect per 10 Tribute"]={nil,"Charms applied to you have 1% increased Effect per 10 Tribute "}
+ c["Charms applied to you have 10% increased Effect"]={{[1]={[1]={actor="player",type="ActorCondition"},flags=0,keywordFlags=0,name="CharmEffect",type="INC",value=10}},nil}
+ c["Charms applied to you have 100% increased Effect per empty Charm slot"]={nil,"Charms applied to you have 100% increased Effect per empty Charm slot "}
+@@ -8419,7 +8419,7 @@ c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more"]={
+ c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended"]={nil,"Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended "}
+ c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster"]={nil,"Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster "}
+ c["Double Activation Delay of Curses"]={{[1]={flags=0,keywordFlags=0,name="CurseDelay",type="MORE",value=100}},nil}
+-c["Double Adaptation Effect"]={{[1]={[1]={globalLimit=100,globalLimitKey="LocalEffectDoubledLimit",type="Multiplier",var="LocalEffectDoubled"},flags=0,keywordFlags=0,name="LocalEffect",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:LocalEffectDoubled",type="OVERRIDE",value=1}}," Adaptation  "}
++c["Double Adaptation Effect"]={{[1]={flags=0,keywordFlags=0,name="DoubleAdaptationEffect",type="FLAG",value=true}},nil}
+ c["Double the number of your Poisons that targets can be affected by at the same time"]={{[1]={flags=0,keywordFlags=0,name="PoisonCanStack",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="PoisonStacks",type="MORE",value=100}},nil}
+ c["Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life"]={nil,"Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life "}
+ c["Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life +25% of Armour also applies to Fire Damage"]={nil,"Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life +25% of Armour also applies to Fire Damage "}
+@@ -8631,14 +8631,14 @@ c["Evasion Rating is increased by Overcapped Cold Resistance"]={{[1]={flags=0,ke
+ c["Evasion Rating is increased by Uncapped Lightning Resistance"]={{[1]={flags=0,keywordFlags=0,name="EvasionRatingIncreasedByUncappedLightningRes",type="FLAG",value=true}},nil}
+ c["Everlasting Sacrifice"]={{[1]={flags=0,keywordFlags=0,name="Condition:EverlastingSacrifice",type="FLAG",value=true}},nil}
+ c["Every 10 Rage also grants 12% increased Physical Damage"]={{[1]={[1]={div=10,type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=12}},nil}
+-c["Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds"]={nil,"Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds "}
++c["Every 10 seconds, gain a random non-damaging Shrine buff for 20 seconds"]={{[1]={flags=0,keywordFlags=0,name="CanGainShrineBuff",type="FLAG",value=true}},nil}
+ c["Every 16 seconds you gain Iron Reflexes for 8 seconds"]={{[1]={flags=0,keywordFlags=0,name="Condition:HaveArborix",type="FLAG",value=true}},nil}
+ c["Every 2 Rage also grants 1% more Spell damage"]={{[1]={[1]={div=2,type="Multiplier",var="RageEffect"},flags=2,keywordFlags=0,name="Damage",type="MORE",value=1}},nil}
+ c["Every 3 seconds during Effect, deal 100% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres"]={nil,"Every 3 seconds during Effect, deal 100% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres "}
+ c["Every 3 seconds during Effect, deal 100% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres Recover all Mana when Used"]={nil,"Every 3 seconds during Effect, deal 100% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres Recover all Mana when Used "}
+ c["Every 3 seconds during Effect, deal 50% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres"]={nil,"Every 3 seconds during Effect, deal 50% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres "}
+ c["Every 3 seconds during Effect, deal 50% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres Every 3 seconds during Effect, deal 100% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres"]={nil,"Every 3 seconds during Effect, deal 50% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres Every 3 seconds during Effect, deal 100% of Mana spent in those seconds as Chaos Damage to Enemies within 3 metres "}
+-c["Every 3 seconds, Consume a Corpse in your Presence to gain 1 Defiler"]={nil,"Every 3 seconds, Consume a Corpse in your Presence to gain 1 Defiler "}
++c["Every 3 seconds, Consume a Corpse in your Presence to gain 1 Defiler"]={{[1]={[1]={type="Condition",var="HaveDefiler"},flags=0,keywordFlags=0,name="DefilerBuff",type="FLAG",value=true}},nil}
+ c["Every 3 seconds, Consume a nearby Corpse to Recover 10% of maximum Life"]={nil,"Every 3 seconds, Consume a nearby Corpse to Recover 10% of maximum Life "}
+ c["Every 3 seconds, Consume a nearby Corpse to Recover 20% of maximum Life"]={nil,"Every 3 seconds, Consume a nearby Corpse to Recover 20% of maximum Life "}
+ c["Every 3 seconds, Consume a nearby Corpse to Recover 5% of maximum Life"]={nil,"Every 3 seconds, Consume a nearby Corpse to Recover 5% of maximum Life "}
+@@ -9204,8 +9204,7 @@ c["Gain a Void Charge every 0.5 seconds"]={nil,"a Void Charge every 0.5 seconds
+ c["Gain a random Charge on reaching Maximum Rage, no more than once every 4.5 seconds"]={nil,"a random Charge on reaching Maximum Rage, no more than once every 4.5 seconds "}
+ c["Gain a random Charge on reaching Maximum Rage, no more than once every 6 seconds"]={nil,"a random Charge on reaching Maximum Rage, no more than once every 6 seconds "}
+ c["Gain a random Charge on reaching Maximum Rage, no more than once every 6 seconds Lose all Rage on reaching Maximum Rage"]={nil,"a random Charge on reaching Maximum Rage, no more than once every 6 seconds Lose all Rage on reaching Maximum Rage "}
+-c["Gain a stack of Jade every second"]={nil,"a stack of Jade every second "}
+-c["Gain a stack of Jade every second Grants Skill: Encase in Jade"]={nil,"a stack of Jade every second Grants Skill: Encase in Jade "}
++c["Gain a stack of Jade every second"]={{[1]={[1]={limit=10,type="Multiplier",var="JadeStacks"},flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=1}},nil}
+ c["Gain added Cold Attack damage equal to 30% of thrown weapon's Cold damage"]={nil,"added Cold Attack damage equal to 30% of thrown weapon's Cold damage "}
+ c["Gain added Fire Attack damage equal to 30% of thrown weapon's Fire damage"]={nil,"added Fire Attack damage equal to 30% of thrown weapon's Fire damage "}
+ c["Gain added Lightning Attack damage equal to 30% of thrown weapon's Lightning damage"]={nil,"added Lightning Attack damage equal to 30% of thrown weapon's Lightning damage "}
+@@ -9413,7 +9412,7 @@ c["Grants Moderate Molten Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThr
+ c["Grants Moderate Monument Affinity"]={{[1]={[1]={skillType=1,type="SkillType"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemattack"},flags=0,keywordFlags=0,name="CostEfficiency",type="INC",value=12},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=16384,name="Speed",type="INC",value=6},[3]={[1]={type="Condition",var="HaveTotem"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemattack"},flags=1,keywordFlags=0,name="Damage",type="INC",value=12}},nil}
+ c["Grants Moderate Morale Affinity"]={{[1]={[1]={skillType=39,type="SkillType"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemaura"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=6},[2]={[1]={skillType=39,type="SkillType"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemaura"},flags=0,keywordFlags=0,name="Magnitude",type="INC",value=12},[3]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemaura"},flags=0,keywordFlags=0,name="PresenceArea",type="INC",value=16},[4]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemaura"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="ManaRegen",type="INC",value=50},onlyAllies=true}}},nil}
+ c["Grants Moderate Order Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="ChaosResist",type="BASE",value=13},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="ChaosResistMax",type="BASE",value=1},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="WitherEffectOnSelf",type="INC",value=-30},[4]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemresistance"},flags=0,keywordFlags=0,name="AilmentThreshold",type="INC",value=16}},nil}
+-c["Grants Moderate Osteomancy Affinity"]={{[1]={[1]={type="Global"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=12}},nil}
++c["Grants Moderate Osteomancy Affinity"]={{[1]={[1]={type="Global"},[2]={threshold=2,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=12},[2]={[1]={type="Condition",var="HaveDefiler"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemphysical"},flags=0,keywordFlags=0,name="DefilerBuff",type="FLAG",value=true}},nil}
+ c["Grants Moderate Principle Affinity"]={{[1]={[1]={skillType=122,type="SkillType"},[2]={threshold=1,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="EnergyGenerated",type="INC",value=12},[2]={[1]={skillType=158,type="SkillType"},[2]={threshold=3,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="EnergyConsumeHalfChance",type="BASE",value=20},[3]={[1]={type="Condition",var="InvocationSkill"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=131072,name="Damage",type="INC",value=12},[4]={[1]={skillType=158,type="SkillType"},[2]={threshold=5,type="MultiplierThreshold",var="AffinityItemcaster"},flags=0,keywordFlags=0,name="MaximumEnergy",type="INC",value=20}},nil}
+ c["Grants Moderate Reaper Affinity"]={{[1]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=4,keywordFlags=0,name="CritMultiplier",type="INC",value=-20}}},[2]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemcritical"},flags=0,keywordFlags=0,name="CullPercent",type="INC",value=12}},nil}
+ c["Grants Moderate Resilience Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=12},[2]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=12},[3]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=12},[4]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="Armour",type="INC",value=16},[5]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=30},[6]={[1]={slotName="Body Armour",type="SlotName"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemarmour"},flags=0,keywordFlags=0,name="Armour",type="INC",value=30}},nil}
+@@ -10003,8 +10002,8 @@ c["Ignites you inflict deal Damage 6% faster"]={{[1]={flags=0,keywordFlags=0,nam
+ c["Ignites you inflict deal Damage 75% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=75}},nil}
+ c["Ignites you inflict on Blinded targets deal Damage 100% faster"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Blinded"},flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=100}},nil}
+ c["Ignites you inflict on Blinded targets deal Damage 90% faster"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Blinded"},flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=90}},nil}
+-end)();(function()
+ c["Ignites you inflict spread to other Enemies that"]={nil,"Ignites you inflict spread to other Enemies that "}
++end)();(function()
+ c["Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0.5 seconds"]={nil,"Ignites you inflict spread to other Enemies that stay within 1.5 metres for 0.5 seconds "}
+ c["Ignites you inflict with Attacks deal Damage 35% faster"]={{[1]={flags=1,keywordFlags=0,name="IgniteFaster",type="INC",value=35}},nil}
+ c["Ignore Attribute Requirements"]={{[1]={flags=0,keywordFlags=0,name="IgnoreAttributeRequirements",type="FLAG",value=true}},nil}
+@@ -10077,7 +10076,7 @@ c["Indomitable Will"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",
+ c["Inevitable Attack Critical Hits"]={{[1]={flags=1,keywordFlags=0,name="InevitableCriticalHits",type="FLAG",value=true}},nil}
+ c["Inevitable Critical Hits"]={{[1]={flags=0,keywordFlags=0,name="InevitableCriticalHits",type="FLAG",value=true}},nil}
+ c["Infinite Parry Range"]={{[1]={flags=0,keywordFlags=0,name="ParryRangeNonProj",type="INC",value=math.huge},[2]={flags=0,keywordFlags=0,name="ParryRangeProj",type="INC",value=math.huge}},nil}
+-c["Inflict 1 Critical Weakness on Enemies within 3 metres of Shades you create"]={nil,"Inflict 1 Critical Weakness on Enemies within 3 metres of Shades you create "}
++c["Inflict 1 Critical Weakness on Enemies within 3 metres of Shades you create"]={{[1]={flags=0,keywordFlags=0,name="ApplyCriticalWeakness",type="FLAG",value=true}},nil}
+ c["Inflict Abyssal Wasting on Hit"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="Effective"},flags=4,keywordFlags=0,name="AbyssalWasted",type="FLAG",value=true}}}},nil}
+ c["Inflict Anaemia on Hit, increasing additional Life Loss from Corrupted Blood by 3%"]={nil,"Inflict Anaemia on Hit, increasing additional Life Loss from Corrupted Blood by 3% "}
+ c["Inflict Cold Exposure on Igniting an Enemy"]={nil,"Inflict Cold Exposure on Igniting an Enemy "}
+@@ -10677,8 +10676,7 @@ c["Non-Instant Skills with Cooldowns have +1 Cooldown Use"]={{[1]={[1]={skillTyp
+ c["Non-Keystone Passive Skills in Medium Radius of allocated Keystone Passive Skills can be allocated without being connected to your tree"]={{[1]={flags=0,keywordFlags=0,name="AllocateFromNodeRadius",type="LIST",value={from="Keystone",radiusIndex=2,to={[1]="Notable",[2]="Normal"}}}},nil}
+ c["Non-Minion Skills have 50% less Reservation Efficiency"]={{[1]={[1]={neg=true,skillType=6,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="MORE",value=-50}},nil}
+ c["Non-Necrotic Poison you inflict has 50% chance to be re-inflicted as Necrotic Poison after expiring, with an unscalable duration of 16 seconds"]={nil,"Non-Necrotic Poison you inflict has 50% chance to be re-inflicted as Necrotic Poison after expiring, with an unscalable duration of 16 seconds "}
+-c["Non-Persistent Area Fire Skills are Detonators"]={nil,"Non-Persistent Area Fire Skills are Detonators "}
+-c["Non-Persistent Area Fire Skills are Detonators Skills detonated by Detonators deal 20% more Damage"]={nil,"Non-Persistent Area Fire Skills are Detonators Skills detonated by Detonators deal 20% more Damage "}
++c["Non-Persistent Area Fire Skills are Detonators"]={{[1]={flags=0,keywordFlags=0,name="FireAreaSkillsAreDetonators",type="FLAG",value=true}},nil}
+ c["Non-Unique Life Flasks apply their Effects constantly"]={nil,"Non-Unique Life Flasks apply their Effects constantly "}
+ c["Non-Unique Life Flasks apply their Effects constantly Recovery from Life Flasks cannot be Instant"]={nil,"Non-Unique Life Flasks apply their Effects constantly Recovery from Life Flasks cannot be Instant "}
+ c["Non-Unique Time-Lost Jewels have 40% increased radius"]={{[1]={flags=0,keywordFlags=0,name="NonUniqueTimeLostJewelRadius",type="INC",value=40}},nil}
+@@ -11276,9 +11274,7 @@ c["Reserves 15% of Life"]={{[1]={flags=0,keywordFlags=0,name="ExtraLifeReserved"
+ c["Reserves 33% of Life"]={{[1]={flags=0,keywordFlags=0,name="ExtraLifeReserved",type="BASE",value=33}},nil}
+ c["Resolute Technique"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Resolute Technique"},[2]={flags=0,keywordFlags=0,name="Condition:HaveResoluteTechnique",type="FLAG",value=true}},nil}
+ c["Resonance"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Resonance"},[2]={flags=0,keywordFlags=0,name="Condition:HaveResonance",type="FLAG",value=true}},nil}
+-c["Reveal Weaknesses against Rare and Unique enemies"]={nil,"Reveal Weaknesses against Rare and Unique enemies "}
+-c["Reveal Weaknesses against Rare and Unique enemies 25% more damage against enemies with an Open Weakness"]={nil,"Reveal Weaknesses against Rare and Unique enemies 25% more damage against enemies with an Open Weakness "}
+-c["Reveal Weaknesses against Rare and Unique enemies Eat a Soul when you Hit an enemy with an Open Weakness"]={nil,"Reveal Weaknesses against Rare and Unique enemies Eat a Soul when you Hit an enemy with an Open Weakness "}
++c["Reveal Weaknesses against Rare and Unique enemies"]={{[1]={[1]={type="Condition",var="EnemyHasOpenWeakness"},flags=0,keywordFlags=0,name="RevealsWeaknesses",type="FLAG",value=true}},nil}
+ c["Right ring slot: Projectiles from Spells Chain +1 times"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="ChainCountMax",type="BASE",value=1}},nil}
+ c["Right ring slot: Projectiles from Spells cannot Fork"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="CannotFork",type="FLAG",value=true}},nil}
+ c["Right ring slot: Regenerate 6% of maximum Energy Shield per second"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="EnergyShieldRegenPercent",type="BASE",value=6}},nil}
+@@ -11369,7 +11365,7 @@ c["Skills deal 15% increased Damage per Connected Red Support Gem"]={{[1]={flags
+ c["Skills deal 20% increased Damage per Connected Red Support Gem"]={{[1]={flags=0,keywordFlags=0,name="SkillDamageIncreasedPerRedSupport",type="FLAG",value=20}},nil}
+ c["Skills deal 4% increased Damage per Combo consumed"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="INC",value=4}},"  per Combo consumed "}
+ c["Skills deal 8% increased Damage per Combo consumed, up to 40%"]={{[1]={[1]={limit=40,limitTotal=true,type="Multiplier",var="ComboStacks"},[2]={skillType=153,type="SkillType"},flags=0,keywordFlags=0,name="Damage",type="INC",value=8}},nil}
+-c["Skills detonated by Detonators deal 20% more Damage"]={nil,"Skills detonated by Detonators deal 20% more Damage "}
++c["Skills detonated by Detonators deal 20% more Damage"]={{[1]={[1]={type="Condition",var="DetonatedByDetonator"},[2]={type="Condition",var="PartCanBeDetonated"},flags=0,keywordFlags=0,name="Damage",type="MORE",value=20}},nil}
+ c["Skills fire 2 additional Projectiles during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=2}},nil}
+ c["Skills fire an additional Projectile"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=1}},nil}
+ c["Skills from Corrupted Gems have 20% increased Cost Efficiency during any Flask Effect"]={{[1]={[1]={type="Condition",var="GemCorrupted"},[2]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="CostEfficiency",type="INC",value=20}},nil}
+@@ -11442,7 +11438,7 @@ c["Skills which create Fissures have a 30% chance to create an additional Fissur
+ c["Skills which create Fissures have a 50% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=50}},nil}
+ c["Skills which leap into the air Trigger Thunderous Impact when you land"]={nil,"Skills which leap into the air Trigger Thunderous Impact when you land "}
+ c["Skills which leap into the air Trigger Thunderous Impact when you land +15 to Dexterity"]={nil,"Skills which leap into the air Trigger Thunderous Impact when you land +15 to Dexterity "}
+-c["Skills which leap into the air grant Agility when you land"]={nil,"Skills which leap into the air grant Agility when you land "}
++c["Skills which leap into the air grant Agility when you land"]={{[1]={[1]={type="Condition",var="HaveAgility"},[2]={neg=true,type="Condition",var="Sprinting"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=50}},nil}
+ c["Skills which require Glory generate 1 Glory every 2 seconds"]={{[1]={flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=0.5}},nil}
+ c["Skills which require Glory generate 10 Glory every"]={nil,"Skills which require Glory generate 10 Glory every "}
+ c["Skills which require Glory generate 10 Glory every second if you have used a Life Flask Recently"]={{[1]={[1]={type="Condition",var="UsedLifeFlaskRecently"},flags=0,keywordFlags=0,name="GloryPerSecond",type="BASE",value=10}},nil}
+@@ -11893,7 +11889,7 @@ c["When stealing 37, instead become possessed by a random Azmerian Spirit for 20
+ c["When stealing 37, instead gain a random Abyss Modifier for 20 seconds"]={nil,"When stealing 37, instead gain a random Abyss Modifier for 20 seconds "}
+ c["When stealing 37, instead gain a random Rare Monster Modifier for 20 seconds"]={nil,"When stealing 37, instead gain a random Rare Monster Modifier for 20 seconds "}
+ c["When stealing 37, instead gain a random Runic Modifier for 20 seconds"]={nil,"When stealing 37, instead gain a random Runic Modifier for 20 seconds "}
+-c["When stealing 37, instead gain a random Shrine buff for 20 seconds"]={nil,"When stealing 37, instead gain a random Shrine buff for 20 seconds "}
++c["When stealing 37, instead gain a random Shrine buff for 20 seconds"]={{[1]={flags=0,keywordFlags=0,name="CanGainShrineBuff",type="FLAG",value=true}},nil}
+ c["When taking damage from Hits, 20% of Life Loss is prevented, then 150% of Life Loss prevented this way is Lost over 4 seconds"]={{[1]={flags=0,keywordFlags=0,name="LifeLossPrevented",type="BASE",value=20},[2]={flags=0,keywordFlags=0,name="LifeLossLost",type="BASE",value="150"}},nil}
+ c["When used in the Synthesiser, the new item will have an additional Herald Modifier"]={nil,"When used in the Synthesiser, the new item will have an additional Herald Modifier "}
+ c["When you Attack, take 18% of Life as Physical Damage for each Warcry Empowering the Attack"]={nil,"When you Attack, take 18% of Life as Physical Damage for each Warcry Empowering the Attack "}
+@@ -11912,7 +11908,7 @@ c["When you Reload, triggers Gemini Surge to alternately"]={nil,"When you Reload
+ c["When you Reload, triggers Gemini Surge to alternately gain 4 Cold Surges or 4 Fire Surges"]={nil,"When you Reload, triggers Gemini Surge to alternately gain 4 Cold Surges or 4 Fire Surges "}
+ c["When you Reload, triggers Gemini Surge to alternately gain 6 Cold Surges or 6 Fire Surges"]={nil,"When you Reload, triggers Gemini Surge to alternately gain 6 Cold Surges or 6 Fire Surges "}
+ c["When you Shapeshift to Human form, gain 10% increased Spell Damage per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds"]={nil,"When you Shapeshift to Human form, gain 10% increased Spell Damage per second you were Shapeshifted, up to a maximum of 80%, for 8 seconds "}
+-c["When you become Honourbound, gain a random non-damaging Shrine buff for 20 seconds"]={nil,"When you become Honourbound, gain a random non-damaging Shrine buff for 20 seconds "}
++c["When you become Honourbound, gain a random non-damaging Shrine buff for 20 seconds"]={{[1]={flags=0,keywordFlags=0,name="CanGainShrineBuff",type="FLAG",value=true}},nil}
+ c["When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50%"]={nil,"When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50% "}
+ c["When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50% That Spell deals 2% more Chaos Damage over Time per Flask Charge removed this way"]={nil,"When you cast a Spell, set a Mana Flask with greater than 50% of maximum Charges remaining to 50% That Spell deals 2% more Chaos Damage over Time per Flask Charge removed this way "}
+ c["When you create a Shade consume all your Power Charges to create an additional Shade per Power Charge consumed"]={nil,"When you create a Shade consume all your Power Charges to create an additional Shade per Power Charge consumed "}
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index 5db48612d..1aae25254 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -177,6 +177,9 @@ function calcs.createActiveSkill(activeEffect, supportList, env, actor, socketGr
+ 
+ 	-- Initialise skill types
+ 	activeSkill.skillTypes = copyTable(activeGrantedEffect.skillTypes)
++	if actor == env.player and activeSkill.skillTypes[SkillType.Area] and activeSkill.skillTypes[SkillType.Fire] and not activeSkill.skillTypes[SkillType.Persistent] and env.modDB:Flag(nil, "FireAreaSkillsAreDetonators") then
++		activeSkill.skillTypes[SkillType.Detonator] = true
++	end
+ 	if activeGrantedEffect.minionSkillTypes then
+ 		activeSkill.minionSkillTypes = copyTable(activeGrantedEffect.minionSkillTypes)
+ 	end
+@@ -551,6 +554,10 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+ 	-- Initialise skill modifier list
+ 	local skillModList = new("ModList"):ModList(activeSkill.actor.modDB)
+ 	activeSkill.skillModList = skillModList
++	local detonatedParts = data.detonatedParts[activeGrantedEffect.id]
++	if (detonatedParts and detonatedParts[activeStatSet.label]) or (skillTypes[SkillType.Grenade] and activeStatSet.label ~= "Gas Cloud" and activeStatSet.label ~= "Oil Ground") then
++		skillModList:NewMod("Condition:PartCanBeDetonated", "FLAG", true, "Base")
++	end
+ 	activeSkill.baseSkillModList = skillModList
+ 
+ 	local useMainHandMartialWeapon = activeSkill.actor.grenadesUseMainHandMartialWeapon
+@@ -755,7 +762,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+ 		skillGrantedEffect = activeGrantedEffect,
+ 		skillPart = activeSkill.skillPart,
+ 		skillTypes = activeSkill.skillTypes,
+-		skillCond = { },
++		skillCond = { ["UsedByMinion"] = activeSkill.actor ~= env.player or nil },
+ 		skillDist = env.mode_effective and effectiveRange,
+ 		slotName = activeSkill.slotName,
+ 	}
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index ffdcc4c0b..288e2aa8d 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -708,6 +708,24 @@ local function doActorAttribsConditions(env, actor)
+ 		end
+ 		-- Shrine Buffs: Must be done before life pool calculated for massive shrine
+ 		local shrineEffectMod = 1 + modDB:Sum("INC", nil, "BuffEffectOnSelf", "ShrineBuffEffect") / 100
++		for _, shrine in ipairs(data.shrineBuffs) do
++			if modDB:Flag(nil, "ShrineBuff"..shrine.name) then
++				for _, buff in ipairs(shrine.mods) do
++					modDB:NewMod(buff[1], buff[2], buff.unscalable and buff[3] or m_floor(buff[3] * shrineEffectMod), shrine.name.." Shrine")
++				end
++				if shrine.manaRegenPercent then
++					modDB:NewMod("ManaRegen", "BASE", 1, shrine.name.." Shrine", { type = "PercentStat", stat = "Mana", percent = shrine.manaRegenPercent * shrineEffectMod })
++				end
++			end
++		end
++		if modDB:Flag(nil, "DefilerBuff") then
++			modDB:NewMod("PhysicalDamage", "MORE", 10, "Defiler", ModFlag.Spell)
++		end
++		if modDB:Flag(nil, "DoubleAdaptationEffect") then
++			for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
++				modDB:NewMod("Multiplier:"..element.."Adaptation", "BASE", modDB:Sum("BASE", nil, "Multiplier:"..element.."Adaptation"), "Double Adaptation Effect")
++			end
++		end
+ 		if modDB:Flag(nil, "LesserMassiveShrine") then
+ 			modDB:NewMod("Life", "INC", m_floor(20 * shrineEffectMod), "Lesser Massive Shrine")
+ 			modDB:NewMod("AreaOfEffect", "INC", m_floor(20 * shrineEffectMod), "Lesser Massive Shrine")
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index dcf592a70..72977563c 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -715,9 +715,28 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 	{ var = "energyShieldHeldPercent", type = "countAllowZero", label = "^x88FFFFEnergy Shield^7 % you have:", ifFlag = "HasBonusFromMissingEnergyShield", defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Energy Shield you are missing. Defaults to full Energy Shield.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("EnergyShieldHeldPercent", "OVERRIDE", m_max(m_min(val, 100), 0), "Config")
+ 	end },
+-	{ var = "conditionHaveDefiler", type = "check", label = "Do you have Defiler?", ifCond = "HaveDefiler", apply = function(val, modList, enemyModList)
++	{ var = "conditionHaveDefiler", type = "check", label = "Do you have Defiler?", ifCond = "HaveDefiler", tooltip = "Any amount of Defiler grants 10% more Physical Spell Damage.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:HaveDefiler", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "multiplierJadeStacks", type = "count", label = "Jade stacks:", ifMult = "JadeStacks", tooltip = "Each Jade grants 1% additional Physical Damage Reduction, up to 10 Jade.\nEncase in Jade consumes all of them.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:JadeStacks", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionHaveAgility", type = "check", label = "Do you have Agility?", ifCond = "HaveAgility", tooltip = "Agility grants the benefits of Sprinting.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:HaveAgility", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionDetonatedByDetonator", type = "check", label = "Skill detonated by a Detonator?", ifCond = "DetonatedByDetonator", tooltip = "Applies to Grenades and to explosions that Detonator Skills set off, such as the gas cloud of Gas Arrow.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:DetonatedByDetonator", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "shrineBuff", type = "list", label = "Shrine Buff:", ifFlag = "CanGainShrineBuff", tooltip = "Freezing, Meteoric and Tempest are damaging Shrines: The Hammer of Faith cannot grant them.", list = {{val="NONE",label="None"},{val="Acceleration",label="Acceleration"},{val="Diamond",label="Diamond"},{val="Enduring",label="Enduring"},{val="Gloom",label="Gloom"},{val="Replenishing",label="Replenishing"},{val="Resistance",label="Resistance"},{val="Freezing",label="Freezing"},{val="Meteoric",label="Meteoric"},{val="Tempest",label="Tempest"}}, apply = function(val, modList, enemyModList)
++		if val ~= "NONE" then
++			modList:NewMod("ShrineBuff"..val, "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		end
++	end },
++	{ var = "shrineBuffSecond", type = "list", label = "Second Shrine Buff:", ifFlag = "CanGainShrineBuff", tooltip = "The Hammer of Faith grants a Shrine Buff every 10 seconds for 20 seconds, so two can be active.", list = {{val="NONE",label="None"},{val="Acceleration",label="Acceleration"},{val="Diamond",label="Diamond"},{val="Enduring",label="Enduring"},{val="Gloom",label="Gloom"},{val="Replenishing",label="Replenishing"},{val="Resistance",label="Resistance"},{val="Freezing",label="Freezing"},{val="Meteoric",label="Meteoric"},{val="Tempest",label="Tempest"}}, apply = function(val, modList, enemyModList)
++		if val ~= "NONE" then
++			modList:NewMod("ShrineBuff"..val, "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		end
++	end },
+ 	{ var = "multiplierValour", type = "count", label = "Valour:", ifFlag = "CanGainValour", tooltip = "Each Valour grants 1% more Armour and Evasion Rating.\nYou cannot gain Rage or Darkness while you have Valour.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:Valour", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+@@ -2156,9 +2175,14 @@ Huge sets the radius to 11.
+ 	{ var = "conditionEnemyCoveredInFrost", type = "check", label = "Is the enemy covered in Frost?", tooltip = "Covered in Frost applies the following to the enemy:\n\t20% increased ^x3F6DB3Cold ^7Damage taken\n\t50% less Critical Strike Chance", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("CoveredInFrostEffect", "BASE", 20, "Covered in Frost")
+ 	end },
+-	{ var = "conditionEnemyHasOpenWeakness", type = "check", label = "Does enemy have Open Weakness?", ifCond = "EnemyHasOpenWeakness", apply = function(val, modList, enemyModList)
++	{ var = "conditionEnemyHasOpenWeakness", type = "check", label = "Does enemy have Open Weakness?", ifCond = "EnemyHasOpenWeakness", tooltip = "Enemies with an Open Weakness take 20% more Damage from you.\nRevealed Weaknesses cover 45% of the enemy's maximum Life.", apply = function(val, modList, enemyModList)
+ 		-- This one means the enemy you're targeting has open weakness
+ 		modList:NewMod("Condition:EnemyHasOpenWeakness", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		enemyModList:NewMod("DamageTaken", "MORE", 20, "Open Weakness", { type = "Condition", var = "Effective" }, { type = "Condition", var = "UsedByMinion", neg = true })
++	end },
++	{ var = "conditionEnemyNeurotoxin", type = "check", label = "Is the enemy paralysed by Neurotoxin?", ifFlag = "CanInflictNeurotoxin", tooltip = "At 100% Neurotoxin the enemy is Immobilised for 5 seconds and takes 20% increased Chaos Damage.\nIt is then immune to Neurotoxin for 12 seconds.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Condition:Immobilised", "FLAG", true, "Neurotoxin", { type = "Condition", var = "Effective" })
++		enemyModList:NewMod("ChaosDamageTaken", "INC", 20, "Neurotoxin", { type = "Condition", var = "Effective" })
+ 	end },
+ 	{ var = "conditionOpenWeaknessEnemyPresence", type = "check", label = "Enemy Open Weakness Presence?", ifCond = "OpenWeaknessEnemyPresence", apply = function(val, modList, enemyModList)
+ 		-- This one means there's an enemy that has open weakness "nearby"
+diff --git a/src/Modules/Data.lua b/src/Modules/Data.lua
+index 1e8022798..1e387037e 100644
+--- a/src/Modules/Data.lua
++++ b/src/Modules/Data.lua
+@@ -244,6 +244,35 @@ for i = 1, #data.powerStatList do
+ 	t_insert(data.powerStatList, minionStat)
+ 	::statContinue::
+ end
++-- Skill parts that a Detonator Skill sets off, from each skill's description
++data.detonatedParts = {
++	AcidicConcoctionPlayer = { Explosion = true },
++	ClusterTrapPlayer = { Projectiles = true },
++	CorpseCloudPlayer = { Explosion = true },
++	CorpsewadeCorpseCloudPlayer = { Explosion = true },
++	ExplosiveSpearPlayer = { Explosion = true, ["Frenzy-Charged"] = true },
++	GasArrowPlayer = { Explosion = true },
++	PestilentVolleyPlayer = { ["Gas Explosion"] = true },
++	PoisonTrapPlayer = { Explosion = true },
++	RapidAssaultPlayer = { Explosion = true },
++	ReleaseToxinsPlayer = { Explosion = true },
++	StormblastBoltsPlayer = { Explosion = true },
++	StormLancePlayer = { Detonation = true },
++}
++
++-- From BuffTemplates, the player versions of each Shrine
++data.shrineBuffs = {
++	{ name = "Acceleration", mods = { { "Speed", "INC", 60 }, { "WarcrySpeed", "INC", 60 }, { "MovementSpeed", "INC", 40 } } },
++	{ name = "Diamond", mods = { { "CritChance", "OVERRIDE", 100, unscalable = true } } },
++	{ name = "Enduring", mods = { { "Defences", "INC", 100 }, { "Life", "INC", 50 } } },
++	{ name = "Gloom", mods = { { "DamageGainAsChaos", "BASE", 25 } } },
++	{ name = "Replenishing", mods = { { "LifeRegenPercent", "BASE", 10 } }, manaRegenPercent = 10 },
++	{ name = "Resistance", mods = { { "ElementalResist", "BASE", 50 }, { "ElementalResistMax", "BASE", 10 }, { "ChaosResistMax", "BASE", 10 } } },
++	{ name = "Freezing", mods = { { "DamageGainAsCold", "BASE", 50 } } },
++	{ name = "Meteoric", mods = { { "DamageGainAsFire", "BASE", 50 } } },
++	{ name = "Tempest", mods = { { "DamageGainAsLightning", "BASE", 50 } } },
++}
++
+ data.misc = { -- magic numbers
+ 	ServerTickTime = 0.033,
+ 	ServerTickRate = 1 / 0.033,
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 2133128e0..9797ab99b 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -4053,6 +4053,24 @@ local specialModList = {
+ 	} end,
+ 	["take %-(%d+) physical damage from hits while you have defiler"] = function(num) return { mod("PhysicalDamageTakenWhenHit", "BASE", -num, { type = "Condition", var = "HaveDefiler" }) } end,
+ 	["bone spells remove 1 defiler if able to gain (%d+)%% increased critical hit chance"] = function(num) return { mod("CritChance", "INC", num, nil, ModFlag.Spell, { type = "SkillType", skillType = SkillType.Bone }, { type = "Condition", var = "HaveDefiler" }) } end,
++	["every %d+ seconds?, consume a corpse in your presence to gain 1 defiler"] = { flag("DefilerBuff", { type = "Condition", var = "HaveDefiler" }) },
++	["%d+%% chance to gain 1 defiler when you hit a rare or unique target with a bone skill"] = { flag("DefilerBuff", { type = "Condition", var = "HaveDefiler" }) },
++	["reveal weaknesses against rare and unique enemies"] = { flag("RevealsWeaknesses", { type = "Condition", var = "EnemyHasOpenWeakness" }) },
++	["(%d+)%% of damage taken from enemies with an open weakness recouped as life"] = function(num) return { mod("LifeRecoup", "BASE", num, { type = "Condition", var = "EnemyHasOpenWeakness" }) } end,
++	["(%d+)%% of damage taken from enemies with an open weakness recouped as life and energy shield"] = function(num) return {
++		mod("LifeRecoup", "BASE", num, { type = "Condition", var = "EnemyHasOpenWeakness" }),
++		mod("EnergyShieldRecoup", "BASE", num, { type = "Condition", var = "EnemyHasOpenWeakness" }),
++	} end,
++	["inflict %d+ critical weakness on enemies within %d+ metres of shades you create"] = { flag("ApplyCriticalWeakness") },
++	["gain a stack of jade every second"] = { mod("PhysicalDamageReduction", "BASE", 1, { type = "Multiplier", var = "JadeStacks", limit = 10 }) },
++	["skills which leap into the air grant agility when you land"] = { mod("MovementSpeed", "INC", data.characterConstants["sprint_movement_speed_+%"], { type = "Condition", var = "HaveAgility" }, { type = "Condition", var = "Sprinting", neg = true }) },
++	["chaos area damage dealt when extracting impales inflicts neurotoxin"] = { flag("CanInflictNeurotoxin") },
++	["non%-persistent area fire skills are detonators"] = { flag("FireAreaSkillsAreDetonators") },
++	["skills detonated by detonators deal (%d+)%% more damage"] = function(num) return { mod("Damage", "MORE", num, { type = "Condition", var = "DetonatedByDetonator" }, { type = "Condition", var = "PartCanBeDetonated" }) } end,
++	["double adaptation effect"] = { flag("DoubleAdaptationEffect") },
++	["every %d+ seconds, gain a random non%-damaging shrine buff for %d+ seconds"] = { flag("CanGainShrineBuff") },
++	["when you become honourbound, gain a random non%-damaging shrine buff for %d+ seconds"] = { flag("CanGainShrineBuff") },
++	["when stealing %d+, instead gain a random shrine buff for %d+ seconds"] = { flag("CanGainShrineBuff") },
+ 	["increases and reductions to mana regeneration rate also apply to rage regeneration rate"] = { flag("ManaRegenAppliesToRageRegen") },
+ 	["increases and reductions to minion attack speed also affects? you"] = { flag("MinionAttackSpeedAppliesToPlayer"), mod("ImprovedMinionAttackSpeedAppliesToPlayer", "MAX", 100) },
+ 	["increases and reductions to cast speed apply to attack speed at (%d+)%% of their value"] =  function(num) return { flag("CastSpeedAppliesToAttacks"), mod("ImprovedCastSpeedAppliesToAttacks", "MAX", num) } end,
+-- 
+2.56.1.windows.1
+
