@@ -36,6 +36,9 @@ export interface PanelLayout {
   height: number;
   ring3Frame: PanelRect;
   weaponSwaps: [PanelRect, PanelRect];
+  weaponMinis: { frames: [PanelRect, PanelRect]; opening: PanelRect };
+  sixCharms?: { frame: PanelRect; slots: Record<string, PanelRect> };
+  tray: { top: number; bottom: number; frame: number; opening: number; pitch: number; row: number; perRow: number };
   slots: Record<string, PanelRect>;
 }
 
@@ -48,6 +51,14 @@ export const PANEL_LAYOUT: Record<"poe1" | "poe2", PanelLayout> = {
       { x: 180, y: 12, w: 116, h: 50 },
       { x: 1006, y: 12, w: 116, h: 50 },
     ],
+    weaponMinis: {
+      frames: [
+        { x: 22, y: 60, w: 103, h: 178 },
+        { x: 1179, y: 60, w: 103, h: 178 },
+      ],
+      opening: { x: 13, y: 11, w: 77, h: 155 },
+    },
+    tray: { top: 20, bottom: 24, frame: 122, opening: 10, pitch: 132, row: 130, perRow: 8 },
     slots: {
       "Weapon 1": { x: 134, y: 67, w: 209, h: 417 },
       Helmet: { x: 547, y: 41, w: 209, h: 207 },
@@ -75,6 +86,25 @@ export const PANEL_LAYOUT: Record<"poe1" | "poe2", PanelLayout> = {
       { x: 171, y: 20, w: 142, h: 43 },
       { x: 997, y: 20, w: 142, h: 43 },
     ],
+    weaponMinis: {
+      frames: [
+        { x: 20, y: 60, w: 105, h: 200 },
+        { x: 1185, y: 60, w: 105, h: 200 },
+      ],
+      opening: { x: 12, y: 14, w: 81, h: 168 },
+    },
+    sixCharms: {
+      frame: { x: 489, y: 740, w: 332, h: 224 },
+      slots: {
+        "Charm 1": { x: 498, y: 747, w: 102, h: 103 },
+        "Charm 2": { x: 604, y: 747, w: 102, h: 103 },
+        "Charm 3": { x: 710, y: 747, w: 102, h: 103 },
+        "Charm 4": { x: 498, y: 854, w: 102, h: 103 },
+        "Charm 5": { x: 604, y: 854, w: 102, h: 103 },
+        "Charm 6": { x: 710, y: 854, w: 102, h: 103 },
+      },
+    },
+    tray: { top: 48, bottom: 36, frame: 122, opening: 10, pitch: 162, row: 134, perRow: 7 },
     slots: {
       "Weapon 1": { x: 138, y: 67, w: 208, h: 418 },
       Helmet: { x: 551, y: 41, w: 208, h: 208 },
@@ -101,8 +131,43 @@ export function weaponSwapRect(rect: PanelRect, sets: number): PanelRect {
   return { ...rect, x: rect.x + (rect.w - w) / 2, w };
 }
 
-export function panelRect(game: "poe1" | "poe2", slot: string): PanelRect | undefined {
-  return PANEL_LAYOUT[game].slots[firstSetSlot(slot)];
+export function panelRect(game: "poe1" | "poe2", slot: string, sixCharms = false): PanelRect | undefined {
+  const layout = PANEL_LAYOUT[game];
+  return (sixCharms ? layout.sixCharms?.slots[slot] : undefined) ?? layout.slots[firstSetSlot(slot)];
+}
+
+const inset = (rect: PanelRect, by: number): PanelRect => ({ x: rect.x + by, y: rect.y + by, w: rect.w - by * 2, h: rect.h - by * 2 });
+
+export interface WeaponMini {
+  slot: SlotInfo;
+  frame: PanelRect;
+  rect: PanelRect;
+}
+
+export function weaponMinis(game: "poe1" | "poe2", slots: SlotInfo[], weaponSet: number, weaponSetCount: number): WeaponMini[] {
+  const { frames, opening } = PANEL_LAYOUT[game].weaponMinis;
+  return ["Weapon 1", "Weapon 2"].flatMap((name, side) =>
+    slots
+      .filter((slot) => slot.weaponSet != null && slot.weaponSet !== weaponSet && slot.weaponSet <= weaponSetCount && firstSetSlot(slot.slot) === name)
+      .sort((a, b) => a.weaponSet! - b.weaponSet!)
+      .map((slot, index) => {
+        const frame = { ...frames[side], y: frames[side].y + index * (frames[side].h + 6) };
+        return { slot, frame, rect: { x: frame.x + opening.x, y: frame.y + opening.y, w: opening.w, h: opening.h } };
+      }),
+  );
+}
+
+export function trayLayout(game: "poe1" | "poe2", count: number) {
+  const { width, tray } = PANEL_LAYOUT[game];
+  const rows = Math.ceil(count / tray.perRow);
+  const cells = Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / tray.perRow);
+    const inRow = Math.min(tray.perRow, count - row * tray.perRow);
+    const left = (width - tray.frame - (inRow - 1) * tray.pitch) / 2;
+    const frame = { x: left + (index % tray.perRow) * tray.pitch, y: tray.top + row * tray.row, w: tray.frame, h: tray.frame };
+    return { frame, rect: inset(frame, tray.opening) };
+  });
+  return { width, height: tray.top + (rows - 1) * tray.row + tray.frame + tray.bottom, cells };
 }
 
 // Plain bases with art in poe-art's maps for each game, drawn faintly in empty slots.
@@ -120,6 +185,8 @@ const SLOT_ART: Record<"poe1" | "poe2", Record<string, string>> = {
     "Flask 1": "Small Life Flask",
     "Flask 2": "Small Mana Flask",
     Flask: "Quicksilver Flask",
+    "Abyssal Socket": "Murderous Eye Jewel",
+    Graft: "Battering Uulgraft",
   },
   poe2: {
     "Weapon 1": "Broadsword",
@@ -134,13 +201,17 @@ const SLOT_ART: Record<"poe1" | "poe2", Record<string, string>> = {
     "Flask 1": "Lesser Life Flask",
     "Flask 2": "Lesser Mana Flask",
     Charm: "Thawing Charm",
+    "Prospero's Coin": "Prospero's Coin",
+    "Jewel Socket": "Ruby",
   },
 };
 
 export function slotArtBase(game: "poe1" | "poe2", slot: string): string | null {
   const table = SLOT_ART[game];
   const key = firstSetSlot(slot);
-  return table[key] ?? table[key.replace(/ \d+$/, "")] ?? null;
+  const kind = key.replace(/ \d+$/, "");
+  const socket = /(Abyssal|Jewel) Socket$/.exec(kind)?.[0];
+  return table[key] ?? table[kind] ?? (socket ? table[socket] : undefined) ?? null;
 }
 
 export function visibleEquipment(slots: SlotInfo[]): SlotInfo[] {

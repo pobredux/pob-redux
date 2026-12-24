@@ -1,16 +1,24 @@
 <script lang="ts">
   import type { ItemInfo, SlotInfo, SocketGroup, WeaponSet, WeaponSetCount } from "$lib/engine.svelte";
-  import { socketedGems, equipmentArea, PANEL_LAYOUT, panelRect, slotArtBase, socketPosition, visibleEquipment, weaponSwapRect, type PanelRect } from "$lib/equipment";
+  import { socketedGems, equipmentArea, PANEL_LAYOUT, panelRect, slotArtBase, socketPosition, trayLayout, visibleEquipment, weaponMinis, weaponSwapRect, type PanelRect } from "$lib/equipment";
   import { m } from "$lib/paraglide/messages";
   import { slotLabel } from "$lib/pob-labels";
   import { socketArtUrls } from "$lib/item-art";
   import poe1Panel from "$lib/assets/inventory/poe1-panel.webp";
   import poe1RingSlot from "$lib/assets/inventory/poe1-ring-slot.webp";
+  import poe1Slot from "$lib/assets/inventory/poe1-slot.webp";
+  import poe1Tray from "$lib/assets/inventory/poe1-tray.webp";
+  import poe1WeaponMini from "$lib/assets/inventory/poe1-weapon-mini.webp";
   import poe1Swap1 from "$lib/assets/inventory/poe1-swap-1.webp";
   import poe1Swap2 from "$lib/assets/inventory/poe1-swap-2.webp";
   import poe2Panel from "$lib/assets/inventory/poe2-panel.webp";
   import poe2RingSlot from "$lib/assets/inventory/poe2-ring-slot.webp";
   import poe2CharmBlocker from "$lib/assets/inventory/poe2-charm-blocker.webp";
+  import poe2SixCharms from "$lib/assets/inventory/poe2-charm-slots-6.webp";
+  import poe2Slot from "$lib/assets/inventory/poe2-slot.webp";
+  import poe2Tray from "$lib/assets/inventory/poe2-tray.webp";
+  import poe2TrayEdge from "$lib/assets/inventory/poe2-tray-edge.webp";
+  import poe2WeaponMini from "$lib/assets/inventory/poe2-weapon-mini.webp";
   import poe2Swap1On from "$lib/assets/inventory/poe2-swap-1-on.webp";
   import poe2Swap1Off from "$lib/assets/inventory/poe2-swap-1-off.webp";
   import poe2Swap2On from "$lib/assets/inventory/poe2-swap-2-on.webp";
@@ -22,10 +30,15 @@
   import Icon from "./Icon.svelte";
 
   const PANEL_ART = {
-    poe1: { bg: poe1Panel, ring3: poe1RingSlot, charmBlocker: null, swapCombined: { 1: poe1Swap1, 2: poe1Swap2 }, swapTabs: null },
+    poe1: { bg: poe1Panel, ring3: poe1RingSlot, slot: poe1Slot, tray: poe1Tray, trayEdge: null, weaponMini: poe1WeaponMini, sixCharms: null, charmBlocker: null, swapCombined: { 1: poe1Swap1, 2: poe1Swap2 }, swapTabs: null },
     poe2: {
       bg: poe2Panel,
       ring3: poe2RingSlot,
+      slot: poe2Slot,
+      tray: poe2Tray,
+      trayEdge: poe2TrayEdge,
+      weaponMini: poe2WeaponMini,
+      sixCharms: poe2SixCharms,
       charmBlocker: poe2CharmBlocker,
       swapCombined: null,
       swapTabs: { 1: { on: poe2Swap1On, off: poe2Swap1Off }, 2: { on: poe2Swap2On, off: poe2Swap2Off }, 3: { on: poe2Swap3On, off: poe2Swap3Off } },
@@ -46,19 +59,20 @@
   const panel = $derived(PANEL_LAYOUT[game]);
   const panelArt = $derived(PANEL_ART[game]);
   const areaOf = (slot: SlotInfo) => areas?.[slot.slot] ?? equipmentArea(slot.slot);
-  const body = $derived(visible.filter((slot) => (useFrame ? !!panelRect(game, slot.slot) : !!areaOf(slot))));
+  const sixCharms = $derived(useFrame && visible.some((slot) => /^Charm [456]$/.test(slot.slot)));
+  const placeOf = (slot: string) => panelRect(game, slot, sixCharms);
+  const body = $derived(visible.filter((slot) => (useFrame ? !!placeOf(slot.slot) : !!areaOf(slot))));
   const hasRing3 = $derived(body.some((slot) => slot.slot === "Ring 3"));
   const blockedCharms = $derived(
     useFrame && game === "poe2"
-      ? Object.keys(panel.slots).filter((name) => name.startsWith("Charm ") && !body.some((slot) => slot.slot === name))
+      ? [1, 2, 3, 4, 5, 6].map((n) => `Charm ${n}`).filter((name) => placeOf(name) && !body.some((slot) => slot.slot === name))
       : [],
   );
   const isSquare = (slot: SlotInfo) => /^(Charm|Prospero's Coin) \d$/.test(slot.slot);
-  const charmWidth = $derived(panel.slots["Charm 1"] ? `${(panel.slots["Charm 1"].w / panel.width) * 100}%` : undefined);
   const isLimb = (slot: SlotInfo) => /^(Arm|Leg) [12]$/.test(slot.slot);
   const limbs = $derived(visible.filter((slot) => isLimb(slot) && byId.has(slot.itemId)));
   const extras = $derived.by(() => {
-    const other = visible.filter((slot) => (useFrame ? !panelRect(game, slot.slot) : !areaOf(slot)) && !isLimb(slot));
+    const other = visible.filter((slot) => (useFrame ? !placeOf(slot.slot) : !areaOf(slot)) && !isLimb(slot));
     if (game !== "poe2") return other;
     const rank = (slot: string) => {
       if (slot === "Flask 1") return 0;
@@ -68,9 +82,12 @@
     };
     return other.sort((a, b) => rank(a.slot) - rank(b.slot));
   });
+  const minis = $derived(useFrame ? weaponMinis(game, slots, weaponSet, weaponSetCount) : []);
+  const traySlots = $derived(useFrame ? [...extras, ...limbs] : []);
+  const tray = $derived(trayLayout(game, traySlots.length));
   const swapSets = $derived<WeaponSet[]>(weaponSetCount === 3 && panelArt.swapTabs ? [1, 2, 3] : [1, 2]);
-  const rectStyle = (rect: PanelRect) =>
-    `left:${(rect.x / panel.width) * 100}%;top:${(rect.y / panel.height) * 100}%;width:${(rect.w / panel.width) * 100}%;height:${(rect.h / panel.height) * 100}%`;
+  const rectStyle = (rect: PanelRect, within: { width: number; height: number } = panel) =>
+    `left:${(rect.x / within.width) * 100}%;top:${(rect.y / within.height) * 100}%;width:${(rect.w / within.width) * 100}%;height:${(rect.h / within.height) * 100}%`;
   const byId = $derived(new Map(items.map((item) => [item.id, item])));
   let sockets = $state<Record<string, string>>({});
   $effect(() => {
@@ -86,7 +103,7 @@
   const rarity: Record<string, string> = { UNIQUE: "var(--c-unique)", RELIC: "var(--c-gem)", RARE: "var(--c-rare)", MAGIC: "var(--c-magic)" };
 </script>
 
-{#snippet cell(slot: SlotInfo, rect?: PanelRect)}
+{#snippet cell(slot: SlotInfo, rect?: PanelRect, within: { width: number; height: number } = panel, ghosted = !rect)}
   {const item = $derived(byId.get(slot.itemId))}
   {const sockets = $derived(item?.sockets ?? [])}
   {const gems = $derived(game === "poe1" ? socketedGems(slot.slot, sockets, groups) : [])}
@@ -96,10 +113,10 @@
     data-drop-slot={ondragitem ? slot.slot : undefined}
     onfocusin={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) keyboardSlot = slot.slot; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardSlot = null; }}
-    style:left={rect ? `${(rect.x / panel.width) * 100}%` : undefined}
-    style:top={rect ? `${(rect.y / panel.height) * 100}%` : undefined}
-    style:width={rect ? `${(rect.w / panel.width) * 100}%` : undefined}
-    style:height={rect ? `${(rect.h / panel.height) * 100}%` : undefined}
+    style:left={rect ? `${(rect.x / within.width) * 100}%` : undefined}
+    style:top={rect ? `${(rect.y / within.height) * 100}%` : undefined}
+    style:width={rect ? `${(rect.w / within.width) * 100}%` : undefined}
+    style:height={rect ? `${(rect.h / within.height) * 100}%` : undefined}
     style:grid-area={rect ? undefined : areaOf(slot)}
     style:--rarity={rarity[item?.rarity ?? ""] ?? "var(--line-1)"}>
     <button class="gear" disabled={!item && !onempty} aria-label={`${slotLabel(slot.label ?? slot.slot)}: ${item?.name ?? m.items_empty_slot()}`}
@@ -116,7 +133,7 @@
       }}>
       {#if item}
         <ItemIcon item={{ game, name: item.title ?? item.name, baseName: item.baseName, rarity: item.rarity }} fallback={item.name} />
-      {:else if !rect}
+      {:else if ghosted}
         {const ghost = $derived(slotArtBase(game, slot.slot))}
         {#if ghost}
           <span class="ghost"><ItemIcon item={{ game, name: ghost, baseName: ghost, rarity: null }} fallback={slotLabel(slot.label ?? slot.slot)} /></span>
@@ -193,16 +210,23 @@
       {#if hasRing3}
         <img class="overlay" src={panelArt.ring3} alt="" decoding="sync" draggable="false" style={rectStyle(panel.ring3Frame)} />
       {/if}
+      {#if sixCharms && panelArt.sixCharms && panel.sixCharms}
+        <img class="overlay" src={panelArt.sixCharms} alt="" decoding="sync" draggable="false" style={rectStyle(panel.sixCharms.frame)} />
+      {/if}
+      {#each minis as mini (mini.slot.slot)}
+        <img class="overlay" src={panelArt.weaponMini} alt="" decoding="sync" draggable="false" style={rectStyle(mini.frame)} />
+        {@render cell(mini.slot, mini.rect, panel, game === "poe2")}
+      {/each}
       {#if panelArt.charmBlocker}
         {#each blockedCharms as name (name)}
-          {const rect = $derived(panel.slots[name])}
+          {const rect = $derived(placeOf(name))}
           {#if rect}
             <img class="overlay" src={panelArt.charmBlocker} alt="" decoding="sync" draggable="false" style={rectStyle(rect)} />
           {/if}
         {/each}
       {/if}
       {#each body as slot (slot.slot)}
-        {const rect = $derived(panelRect(game, slot.slot))}
+        {const rect = $derived(placeOf(slot.slot))}
         {#if rect}{@render cell(slot, rect)}{/if}
       {/each}
       {#if onweaponset}
@@ -241,11 +265,18 @@
       {#each body as slot (slot.slot)}{@render cell(slot)}{/each}
     </div>
   {/if}
-  {#if extras.length}
-    <div class="extras" style:--charm={charmWidth}>{#each extras as slot (slot.slot)}{@render cell(slot)}{/each}</div>
-  {/if}
-  {#if limbs.length}
-    <div class="extras">{#each limbs as slot (slot.slot)}{@render cell(slot)}{/each}</div>
+  {#if traySlots.length}
+    <div class="stage tray" style:aspect-ratio={`${tray.width} / ${tray.height}`} style:background-image={`url("${panelArt.tray}")`}>
+      {#if panelArt.trayEdge}<img class="trayedge" src={panelArt.trayEdge} alt="" decoding="sync" draggable="false" />{/if}
+      {#each traySlots as slot, index (slot.slot)}
+        {const place = $derived(tray.cells[index])}
+        <img class="overlay" src={panelArt.slot} alt="" decoding="sync" draggable="false" style={rectStyle(place.frame, tray)} />
+        {@render cell(slot, place.rect, tray, true)}
+      {/each}
+    </div>
+  {:else if !useFrame}
+    {#if extras.length}<div class="extras">{#each extras as slot (slot.slot)}{@render cell(slot)}{/each}</div>{/if}
+    {#if limbs.length}<div class="extras">{#each limbs as slot (slot.slot)}{@render cell(slot)}{/each}</div>{/if}
   {/if}
   {#if legend}
     <div class="legend">
@@ -261,6 +292,8 @@
   .stage { position: relative; width: 100%; max-width: 560px; margin: 0 auto; user-select: none; isolation: isolate; contain: layout style; }
   .backdrop { display: block; width: 100%; height: 100%; pointer-events: none; }
   .overlay { position: absolute; object-fit: fill; pointer-events: none; }
+  .tray { background-size: 100% auto; background-repeat: no-repeat; }
+  .trayedge { position: absolute; left: 0; bottom: 0; width: 100%; pointer-events: none; }
   .wswap { position: absolute; display: flex; z-index: 2; }
   .swapbg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; }
   .swaphit, .swaptab { position: relative; flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; cursor: var(--cursor-pointer, pointer); }
@@ -276,8 +309,6 @@
   .cell.placed.occupied { background: color-mix(in srgb, var(--rarity) 11%, rgb(0 0 0 / 0.22)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rarity) 40%, transparent); }
   .cell.occupied:hover, .cell:focus-within, .cell.selected { border-color: var(--rarity); box-shadow: 0 0 0 1px var(--rarity); }
   .cell.placed.occupied:hover, .cell.placed:focus-within, .cell.placed.selected { box-shadow: inset 0 0 0 1.5px var(--rarity), inset 0 0 10px color-mix(in srgb, var(--rarity) 24%, transparent); }
-  .equipment.framed .extras { max-width: 560px; padding: 8px 0 10px; margin-top: 0; }
-  .equipment.framed .extras:has(.square) { gap: 0.3%; }
   .gear { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; padding: 3px; background: none; border: 0; color: var(--fg-2); cursor: var(--cursor-pointer, pointer); }
   .gear:disabled { cursor: var(--cursor-arrow, default); }
   .cell:not(.occupied):has(.gear:enabled):hover { border-color: var(--line-2); background: var(--bg-1); }
@@ -324,7 +355,6 @@
   .extras { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin: 10px auto 0; max-width: 400px; }
   .extras .cell { width: 38px; height: 62px; }
   .extras .cell.square { align-self: center; height: auto; aspect-ratio: 1; }
-  .equipment.framed .extras .cell.square { width: var(--charm); }
   .legend { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px; margin-top: 12px; font-size: var(--fs-2xs); color: var(--fg-2); }
   .equipment.framed .legend { margin-top: 0; padding: 6px 14px; border-top: 1px solid var(--line-0); background: var(--bg-1); }
 </style>
