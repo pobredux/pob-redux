@@ -70,10 +70,18 @@ libc = "0.2"
 
 [target."cfg(target_os = \"linux\")".dependencies]
 open = "5"
+wl-clipboard-rs = "0.9.4"
+x11rb = { version = "0.13", features = ["xfixes"] }
+
+[target."cfg(target_os = \"macos\")".dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSPasteboard"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSEnumerator", "NSString"] }
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Cryptography", "Win32_System_JobObjects", "Win32_System_Threading", "Win32_UI_WindowsAndMessaging"] }
 windows-registry = "0.101"
+clipboard-win = "5.4"
 webview2-com = "0.39"
 windows-core = "0.62"
 

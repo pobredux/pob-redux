@@ -4,6 +4,7 @@
   import { build } from "$lib/state/build.svelte";
   import { chat } from "$lib/state/chat.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
+  import { collectItemsStatus } from "$lib/components/CopiedItems.svelte";
   import { appOptions } from "$lib/state/options.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { osKeys } from "$lib/keys";
@@ -50,6 +51,7 @@
   {#if build.notice}
     <div class="seg ok"><span>{build.notice}</span></div>
   {/if}
+  {@render collectItemsStatus()}
   {#if handsfree.listening}
     <span class={["seg dim wake", { hot: handsfree.state === "capturing" }]} title={handsfree.state === "capturing" ? m.status_wake_capturing() : m.status_wake_title()}><Icon name="ear" size={13} /></span>
   {/if}

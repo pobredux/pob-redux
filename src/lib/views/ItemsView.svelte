@@ -27,6 +27,7 @@
   import { goTo } from "$lib/state/tabs.svelte";
   import { itemWindow } from "$lib/state/item-window.svelte";
   import { itemsLayout, type ItemCard } from "$lib/state/items-layout.svelte";
+  import CopiedItems, { collectItemsButton, copiedItemsActions, copiedItemsCard } from "$lib/components/CopiedItems.svelte";
   import { itemCards } from "$lib/state/item-cards.svelte";
   import { layout } from "$lib/state/layout.svelte";
   import { holds, showsItem, type ItemSection, type Page } from "$lib/layout";
@@ -875,6 +876,7 @@
     slots: mercOpen ? undefined : { title: m.items_slots() },
     list: { title: m.items_in_build(), sum: String(items.length), minHeight: 32 + Math.min(Math.max(items.length, 2), 8) * LIST_ROW },
     jewels: socketSlots.length ? { title: m.items_jewel_sockets(), sum: String(socketSlots.length) } : undefined,
+    copied: copiedItemsCard(LIST_ROW),
     database: { title: databaseTitle, sum: preview || selectedItem != null ? undefined : String(sharedTab ? sharedRows.length : dbTotal) },
   });
 
@@ -1273,6 +1275,7 @@
   {:else if id === "slots"}{@render slotsCard()}
   {:else if id === "jewels"}{@render jewelsCard()}
   {:else if id === "list"}{@render listCard()}
+  {:else if id === "copied"}<CopiedItems {showTip} {hideTip} {rarityColor} onopen={(text) => previewText(async () => text)} />
   {:else}{@render databaseCard()}{/if}
 {/snippet}
 
@@ -1292,6 +1295,7 @@
   <button class="btn sm" onclick={() => openCraft()}>{m.items_craft()}</button>
   <button class="btn sm" onclick={() => openEdit(null)} disabled={previewCommitting}>{m.items_new_from_text()}</button>
   <button class="btn sm" onclick={pasteItem} disabled={previewCommitting} title={osKeys(m.items_paste_hint())}>{m.items_paste()}</button>
+  {@render collectItemsButton()}
   <button class="btn sm" title={m.items_trader_title()} onclick={() => openTrader(null)}><Icon name="storefront" size={13} />{m.items_trader()}</button>
   {#if statDiff !== null}
     <span class="vr"></span>
@@ -1331,7 +1335,7 @@
     layout={itemsLayout}
     {cards}
     body={cardBody}
-    actions={{ database: preview ? previewActions : selectedItem != null ? detailActions : undefined }}
+    actions={{ database: preview ? previewActions : selectedItem != null ? detailActions : undefined, copied: copiedItemsActions() }}
     ondragstart={() => {
       hideTip();
       socketView = null;

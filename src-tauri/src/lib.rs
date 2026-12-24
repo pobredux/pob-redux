@@ -3,6 +3,7 @@ use std::time::UNIX_EPOCH;
 
 mod art;
 mod build_index;
+mod copied_items;
 mod downloads;
 mod economy;
 mod fonts;
@@ -1315,9 +1316,11 @@ async fn set_game(app: tauri::AppHandle, state: State<'_, AppState>, game: Game)
     settings.game = Some(game);
     game::save_settings(&app, &settings)?;
     if switching {
+        let collecting = copied_items::before_game_change(&app);
         let fresh = boot_runtime(&app, game, &state.user_dir);
         let root = fresh.pob_root.clone();
         let old = std::mem::replace(&mut *state.rt.write().unwrap(), fresh);
+        copied_items::after_game_change(&app, collecting);
         downloads::start(&app, game, root);
         tauri::async_runtime::spawn_blocking(move || {
             old.pool.release();
@@ -1770,6 +1773,10 @@ pub fn run() {
             item_window::item_window_open,
             item_window::item_window_close,
             item_window::item_window_current,
+            copied_items::copied_items,
+            copied_items::copied_items_watch,
+            copied_items::copied_items_add,
+            copied_items::copied_items_remove,
             overlay_window::overlay_window_open,
             overlay_window::overlay_window_close,
             overlay_window::overlay_window_update,

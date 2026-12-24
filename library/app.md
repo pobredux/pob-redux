@@ -521,6 +521,13 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   item** (Ctrl+V), **Trader**, **Stat differences** (Ctrl+D).
 - New item from text and Paste item read the game's Ctrl+C text and an item copied as text from the trade site's item
   popup.
+- **Collect items** sits in the toolbar after Paste item and is off at every start. Its **Copied items** card shows in
+  the Items in build column while Collect items is on or the list has items. While it is on, the status bar shows
+  "Collecting items" and every item the player copies in game (Ctrl+C, or Ctrl+Alt+C for the advanced text) that PoB
+  reads as an item lands in **Copied items**, newest first; other clipboard text and entries password managers mark as
+  secret are skipped. The same text is kept once, an advanced copy replaces the plain copy of that item, and the list
+  holds 100 items in memory until cleared, the game changes, or the app closes. Clicking a row opens it in the item preview; ✕ removes a row and
+  **Clear** empties the list. The assistant reads the same list with get_copied_items.
 - Craft item… picks rarity, type and base. Hovering a base in the Base list shows its tooltip and
   what equipping it would change.
 - **Equipment** is the game's inventory panel with weapon set I/II swap tabs (and III with an additional weapon set).
