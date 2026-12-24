@@ -1324,6 +1324,8 @@
   "skills_full_dps": "Gesamt-DPS",
   "skills_enabled": "Aktiv",
   "skills_set_locked": "Diese Fertigkeit stammt von einer Waffe und funktioniert nur in deren Waffensatz.",
+  "skills_form": "Form",
+  "skills_form_title": "Die Waffe gewährt den Basisangriff der gewählten Gestalt. Die Unterstützungen bleiben beim Wechsel erhalten.",
   "skills_set_spirit": "Diese Fertigkeit reserviert Willen in jedem Waffensatz.",
   "skills_set_unusable": "Diese Fertigkeit kann mit den Waffen in Satz {set} nicht eingesetzt werden.",
   "skills_set_last": "Eine Fertigkeit braucht mindestens einen Waffensatz.",

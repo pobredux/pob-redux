@@ -1325,6 +1325,8 @@
   "skills_full_dps": "DPS total",
   "skills_enabled": "Activé",
   "skills_set_locked": "Cette compétence vient d'une arme et ne fonctionne que dans le set de cette arme.",
+  "skills_form": "Forme",
+  "skills_form_title": "L'arme confère l'attaque de base de la forme choisie. Les soutiens restent en place quand vous en changez.",
   "skills_set_spirit": "Cette compétence réserve de l'Esprit dans tous les sets d'armes.",
   "skills_set_unusable": "Cette compétence est inutilisable avec les armes du set {set}.",
   "skills_set_last": "Une compétence a besoin d'au moins un set d'armes.",

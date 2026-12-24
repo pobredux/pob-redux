@@ -1688,6 +1688,8 @@
   "skills_full_dps": "Full DPS",
   "skills_enabled": "Enabled",
   "skills_set_locked": "This skill comes from a weapon, so it only works in that weapon's set.",
+  "skills_form": "Form",
+  "skills_form_title": "The weapon gives the basic attack of the form you choose. The supports stay when you change it.",
   "skills_set_spirit": "This skill reserves Spirit in every weapon set.",
   "skills_set_unusable": "This skill can't be used with the weapons in set {set}.",
   "skills_set_last": "A skill needs at least one weapon set.",

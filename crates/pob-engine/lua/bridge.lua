@@ -414,6 +414,37 @@ function gemUtil.setWeaponSets(group, list)
 	for _, entry in ipairs(info.sets) do group["set" .. entry.set] = wanted[entry.set] == true end
 end
 
+function gemUtil.attackForms(group)
+	local forms = data.characterShapeShiftBasicSkills
+	if not forms or group.source ~= "Default Attack" or not group.gemList[1] then return null end
+	local list, current = array({}), false
+	for _, gem in ipairs(forms) do
+		if gem then
+			local on = group.gemList[1].skillId == gem.grantedEffectId
+			current = current or on
+			list[#list + 1] = { skillId = gem.grantedEffectId, name = gem.name, on = on }
+		end
+	end
+	return current and list or null
+end
+
+function gemUtil.setAttackForm(group, wanted)
+	local forms = gemUtil.attackForms(group)
+	if forms == null then error("only a Talisman's default attack has forms to choose", 0) end
+	local names = {}
+	for _, form in ipairs(forms) do
+		if form.skillId == wanted or form.name:lower() == tostring(wanted):lower() then
+			if form.on then return end
+			local old = group.gemList[1]
+			group.gemList[1] = { skillId = form.skillId, nameSpec = form.name, level = old.level, quality = old.quality, enabled = true, count = 1, enableGlobal1 = true, enableGlobal2 = true, fromItem = true }
+			group.mainActiveSkill, group.mainActiveSkillCalcs = 1, 1
+			return
+		end
+		names[#names + 1] = form.name
+	end
+	error("unknown attack form " .. tostring(wanted) .. "; choose " .. table.concat(names, ", "), 0)
+end
+
 -- Where an item-granted socket group comes from. Such a group cannot be
 -- removed or re-socketed; it leaves with the item.
 function gemUtil.grantedBy(group)
@@ -5928,6 +5959,7 @@ M.get_skills = function()
 			grantedBy = gemUtil.grantedBy(group),
 			mercenary = group.mercenary == true,
 			weaponSets = gemUtil.weaponSets(group),
+			attackForms = gemUtil.attackForms(group),
 			mainActiveSkill = opt(group.mainActiveSkill),
 			gems = gems,
 			skills = groupSkills(group),
@@ -6676,6 +6708,7 @@ M.set_socket_group = function(p)
 	p = p or {}
 	local group = requireGroup(p.index, p.skill)
 	if p.weaponSets ~= nil and p.weaponSets ~= null then gemUtil.setWeaponSets(group, p.weaponSets) end
+	if p.attackForm ~= nil and p.attackForm ~= null then gemUtil.setAttackForm(group, p.attackForm) end
 	if p.enabled ~= nil then group.enabled = p.enabled end
 	if p.includeInFullDPS ~= nil then group.includeInFullDPS = p.includeInFullDPS end
 	if p.label ~= nil then group.label = p.label end
@@ -12777,6 +12810,9 @@ function plannerUtil.basicAttack(id)
 			for _, defaults in pairs(offHand) do
 				if defaults[1] then plannerUtil.basicAttacks[defaults[1].gameId] = true end
 			end
+		end
+		for _, gem in ipairs(data.characterShapeShiftBasicSkills or {}) do
+			if gem then plannerUtil.basicAttacks[gem.gameId] = true end
 		end
 	end
 	return plannerUtil.basicAttacks[id]

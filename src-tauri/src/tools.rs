@@ -909,7 +909,8 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
                     "label": prop("string", "Group label"),
                     "slot": prop("string", "Item slot, or empty string for none"),
                     "include_in_full_dps": prop("boolean", "Count this group in Full DPS"),
-                    "weapon_sets": { "type": "array", "items": { "type": "integer" }, "description": "Weapon sets the skill is used in, e.g. [2]. PoB calculates it with that set's weapons and weapon set passives. get_skills' weaponSets lists the sets, which are usable, and what locks them" },
+                    "weapon_sets": { "type": "array", "items": { "type": "integer" }, "description": "Weapon sets the skill is used in, e.g. [2]; PoB uses that set's weapons and passives. get_skills' weaponSets says which are usable" },
+                    "attack_form": prop("string", "Talisman only: Maul, Shred or Rend"),
                     "main_active_skill": prop("integer", "1-based index of the active skill within the group")
                 }),
                 &[],
@@ -2479,6 +2480,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                         "slot": arg_str(args, "slot"),
                         "includeInFullDPS": arg_bool(args, "include_in_full_dps"),
                         "weaponSets": args.get("weapon_sets"),
+                        "attackForm": arg_str(args, "attack_form"),
                         "mainActiveSkill": arg_i64(args, "main_active_skill")?,
                     }),
                 )?,

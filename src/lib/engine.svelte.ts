@@ -1398,6 +1398,8 @@ export interface SocketGroup {
   mercenary: boolean;
   /** PoE2: the weapon sets the skill is used in. `lock` says what fixes them: the weapon that grants it, or Spirit it reserves. */
   weaponSets: { sets: { set: number; on: boolean; usable: boolean }[]; lock: "item" | "spirit" | null } | null;
+  /** PoE2: the Shapeshift forms' attacks a Talisman's default attack can be; null for every other group. */
+  attackForms: { skillId: string; name: string; on: boolean }[] | null;
   mainActiveSkill: number | null;
   gems: GemInfo[];
   skills: SkillEntry[];
@@ -2814,7 +2816,7 @@ export const engine = {
   copySkillSet: (id?: number, title?: string) => call<Skills>("copy_skill_set", { id, title }),
   renameSkillSet: (id: number, title: string) => call<Skills>("rename_skill_set", { id, title }),
   deleteSkillSet: (id: number) => call<Skills>("delete_skill_set", { id }),
-  setSocketGroup: (index: number, patch: Partial<Pick<SocketGroup, "enabled" | "includeInFullDPS" | "label" | "slot" | "mainActiveSkill" | "groupCount">> & { weaponSets?: number[] }) =>
+  setSocketGroup: (index: number, patch: Partial<Pick<SocketGroup, "enabled" | "includeInFullDPS" | "label" | "slot" | "mainActiveSkill" | "groupCount">> & { weaponSets?: number[]; attackForm?: string }) =>
     call<Skills>("set_socket_group", { index, ...patch }),
   /** PoE1: pass no gemId to remove it. */
   setImbuedSupport: (index: number, gemId?: string) => call<Skills>("set_imbued_support", { index, gemId }),

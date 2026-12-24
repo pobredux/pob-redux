@@ -604,6 +604,16 @@
                 </span>
               </div>
             {/if}
+            {#if sel.attackForms}
+              <div class="fld-inline" role="group" aria-label={m.skills_form()} title={m.skills_form_title()}>
+                <span class="label">{m.skills_form()}</span>
+                <span class="wset">
+                  {#each sel.attackForms as f (f.skillId)}
+                    <button class={["btn sm", { on: f.on }]} aria-pressed={f.on} disabled={build.busy > 0} onclick={() => !f.on && patchGroup(sel.index, { attackForm: f.skillId })}>{gameLocale.gem(f.name)}</button>
+                  {/each}
+                </span>
+              </div>
+            {/if}
             <label class="chk small"><input type="checkbox" checked={sel.includeInFullDPS} onchange={(e) => patchGroup(sel.index, { includeInFullDPS: (e.target as HTMLInputElement).checked })} /> {m.skills_full_dps()}</label>
             <label class="chk small"><input type="checkbox" checked={sel.enabled} onchange={(e) => patchGroup(sel.index, { enabled: (e.target as HTMLInputElement).checked })} /> {m.skills_enabled()}</label>
             {#if sel.groupCount !== null && sel.groupCount !== undefined}

@@ -1320,6 +1320,8 @@
   "skills_full_dps": "フルDPS",
   "skills_enabled": "有効",
   "skills_set_locked": "このスキルは武器に付属しているため、その武器のセットでのみ使用できます。",
+  "skills_form": "形態",
+  "skills_form_title": "武器は選んだ形態の基本アタックを付与します。形態を変えてもサポートはそのまま残ります。",
   "skills_set_spirit": "このスキルはすべてのウェポンセットでスピリットをリザーブします。",
   "skills_set_unusable": "このスキルはセット {set} の武器では使用できません。",
   "skills_set_last": "スキルには少なくとも1つのウェポンセットが必要です。",

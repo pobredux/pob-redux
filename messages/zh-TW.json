@@ -1198,6 +1198,8 @@
   "skills_full_dps": "完整 DPS",
   "skills_enabled": "已啟用",
   "skills_set_locked": "此技能來自武器，只能在該武器所在的武器套裝中使用。",
+  "skills_form": "形態",
+  "skills_form_title": "武器賦予所選形態的基礎攻擊。更換形態時，輔助寶石會保留。",
   "skills_set_spirit": "此技能在所有武器套裝中保留精魂。",
   "skills_set_unusable": "此技能無法搭配武器套裝 {set} 的武器使用。",
   "skills_set_last": "技能至少需要一個武器套裝。",

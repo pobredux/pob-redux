@@ -1320,6 +1320,8 @@
   "skills_full_dps": "전체 DPS에 포함",
   "skills_enabled": "활성화",
   "skills_set_locked": "이 스킬은 무기에서 부여되므로 해당 무기의 세트에서만 작동합니다.",
+  "skills_form": "형상",
+  "skills_form_title": "무기는 선택한 형상의 기본 공격을 부여합니다. 형상을 바꿔도 보조 젬은 유지됩니다.",
   "skills_set_spirit": "이 스킬은 모든 무기 세트에서 정신력을 점유합니다.",
   "skills_set_unusable": "이 스킬은 세트 {set}의 무기로 사용할 수 없습니다.",
   "skills_set_last": "스킬에는 무기 세트가 하나 이상 필요합니다.",

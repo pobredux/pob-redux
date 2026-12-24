@@ -1325,6 +1325,8 @@
   "skills_full_dps": "DPS total",
   "skills_enabled": "Ativado",
   "skills_set_locked": "Esta habilidade vem de uma arma e só funciona no conjunto dessa arma.",
+  "skills_form": "Forma",
+  "skills_form_title": "A arma concede o ataque básico da forma escolhida. Os suportes permanecem ao trocar de forma.",
   "skills_set_spirit": "Esta habilidade reserva Espírito em todos os conjuntos de armas.",
   "skills_set_unusable": "Esta habilidade não pode ser usada com as armas do conjunto {set}.",
   "skills_set_last": "Uma habilidade precisa de pelo menos um conjunto de armas.",

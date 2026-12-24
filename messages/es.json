@@ -1325,6 +1325,8 @@
   "skills_full_dps": "DPS total",
   "skills_enabled": "Activado",
   "skills_set_locked": "Esta habilidad proviene de un arma y solo funciona en el set de esa arma.",
+  "skills_form": "Forma",
+  "skills_form_title": "El arma otorga el ataque básico de la forma que elijas. Las asistencias se mantienen al cambiarla.",
   "skills_set_spirit": "Esta habilidad reserva Espíritu en todos los sets de armas.",
   "skills_set_unusable": "Esta habilidad no se puede usar con las armas del set {set}.",
   "skills_set_last": "Una habilidad necesita al menos un set de armas.",

@@ -1670,6 +1670,8 @@
   "skills_full_dps": "Tam DPS",
   "skills_enabled": "Etkin",
   "skills_set_locked": "Bu yetenek bir silahtan gelir, bu yüzden yalnızca o silahın setinde çalışır.",
+  "skills_form": "Form",
+  "skills_form_title": "Silah, seçtiğin formun temel saldırısını verir. Formu değiştirdiğinde destekler yerinde kalır.",
   "skills_set_spirit": "Bu yetenek her silah setinde Ruh ayırır.",
   "skills_set_unusable": "Bu yetenek {set}. setteki silahlarla kullanılamaz.",
   "skills_set_last": "Bir yeteneğin en az bir silah setine ihtiyacı vardır.",

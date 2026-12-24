@@ -472,7 +472,9 @@ skill**. The arrows reorder groups; right-click or Delete removes one. Groups Po
 mechanic, such as Thorns or the enemy explosion, show **Mechanic** in place of gem dots. Selecting
 one lists the items, passives and skills that grant it, in place of the gem table; such a group
 takes no gems and cannot be deleted. A weapon's default attack (Mace Strike, Bow Shot) carries the
-granted mark, and selecting it names the weapon. A group used in only some weapon sets shows their
+granted mark, and selecting it names the weapon. In PoE2 a Talisman's default attack follows its Shapeshift
+form: select the group and pick Maul (Bear), Shred (Werewolf) or Rend (Wyvern) beside **Form**. It starts as Shred unless the build already has one of the three. Each weapon set's
+Talisman has its own form, and the group's supports stay when the form changes. A group used in only some weapon sets shows their
 numerals in the list. PoB calculates a skill with the weapons and weapon set passives of its set: the
 active set when the skill is in it, otherwise the first set it is in. When a build uses more than one
 weapon set, each set remembers its own main skill: switch to a set, pick its main skill, and switching sets later
