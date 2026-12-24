@@ -89,16 +89,19 @@ pub(crate) fn models(installed: Option<&str>) -> Vec<ModelInfo> {
 }
 
 fn label_from_init(id: &str, display: Option<&str>, description: Option<&str>) -> String {
-    if let Some(desc) = description.map(str::trim).filter(|s| !s.is_empty()) {
-        let head = desc.split(" · ").next().unwrap_or("").trim();
+    let claude = |name: &str| if name.to_ascii_lowercase().starts_with("claude ") { name.to_string() } else { format!("Claude {name}") };
+    let display = display.map(str::trim).filter(|s| !s.is_empty() && !s.to_ascii_lowercase().starts_with("default"));
+    // Newer Claude Code puts the version in the display name and only a tagline in the description.
+    if let Some(name) = display.filter(|s| s.chars().any(|c| c.is_ascii_digit())) {
+        return claude(name);
+    }
+    if let Some((head, _)) = description.and_then(|d| d.split_once(" · ")) {
+        let head = head.trim();
         if !head.is_empty() && !head.to_ascii_lowercase().starts_with("use the default") && head.len() <= 40 {
-            return if head.to_ascii_lowercase().starts_with("claude ") { head.to_string() } else { format!("Claude {head}") };
+            return claude(head);
         }
     }
-    if let Some(name) = display.map(str::trim).filter(|s| !s.is_empty() && !s.to_ascii_lowercase().starts_with("default")) {
-        return if name.to_ascii_lowercase().starts_with("claude ") { name.to_string() } else { format!("Claude {name}") };
-    }
-    id.to_string()
+    display.map(claude).unwrap_or_else(|| id.to_string())
 }
 
 pub(crate) fn parse_init_models(v: &Value) -> Vec<ModelInfo> {
@@ -567,5 +570,20 @@ mod tests {
         assert_eq!(got[1].label, "Claude Fable 5.2");
         assert!(got[1].fast && !got[1].recommended);
         assert_eq!(got[2].efforts, ["low", "medium", "high"]);
+    }
+
+    #[test]
+    fn init_models_read_the_version_from_the_display_name() {
+        use serde_json::json;
+        // Claude Code 2.1.300: the description is only a tagline.
+        let resp = json!({ "models": [
+            { "value": "default", "resolvedModel": "claude-opus-5-5", "displayName": "Default (recommended)", "description": "Opus 5.5 · Best for everyday, complex tasks" },
+            { "value": "opus", "resolvedModel": "claude-opus-5-5", "displayName": "Opus 5.5", "description": "For complex work and everyday tasks" },
+            { "value": "claude-haiku-4-5-20251001", "resolvedModel": "claude-haiku-4-5-20251001", "displayName": "Haiku 4.5", "description": "Fastest for quick answers" }
+        ]});
+        let got = super::parse_init_models(&resp);
+        assert_eq!(got.iter().map(|m| m.label.as_str()).collect::<Vec<_>>(), ["Claude Opus 5.5", "Claude Haiku 4.5"]);
+        let only_default = json!({ "models": [{ "value": "default", "resolvedModel": "claude-opus-5-5", "displayName": "Default (recommended)", "description": "Opus 5.5 · Best for everyday, complex tasks" }] });
+        assert_eq!(super::parse_init_models(&only_default)[0].label, "Claude Opus 5.5");
     }
 }
