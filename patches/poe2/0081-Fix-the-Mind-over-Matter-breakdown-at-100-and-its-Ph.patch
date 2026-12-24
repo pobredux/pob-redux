@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Wed, 23 Dec 2026 16:53:48 -0800
+Subject: [PATCH] Fix the Mind over Matter breakdown at 100% and its Physical,
+ Cold and Fire sources
+
+---
+ src/Modules/CalcDefence.lua  | 12 ++++++++++--
+ src/Modules/CalcSections.lua |  6 +++---
+ 2 files changed, 13 insertions(+), 5 deletions(-)
+
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index cac1d7407..44faa1a8d 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -3131,7 +3131,11 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		end
+ 		if breakdown then
+ 			if output["sharedMindOverMatter"] then
+-				breakdown["sharedMindOverMatter"] = {
++				breakdown["sharedMindOverMatter"] = output["sharedMindOverMatter"] >= 100 and {
++					s_format("%d ^8(recoverable life)", output.LifeRecoverable),
++					s_format("+ %d ^8(%s, all used before life)", sourcePool, manatext),
++					s_format("Effective life: %d", output["sharedManaEffectiveLife"])
++				} or {
+ 					s_format("Total life protected:"),
+ 					s_format("%d ^8(%s)", sourcePool, manatext),
+ 					s_format("/ %.2f ^8(portion taken from mana)", output["sharedMindOverMatter"] / 100),
+@@ -3178,7 +3182,11 @@ function calcs.buildDefenceEstimations(env, actor)
+ 			end
+ 			if breakdown then
+ 				if output[damageType.."MindOverMatter"] then
+-					breakdown[damageType.."MindOverMatter"] = {
++					breakdown[damageType.."MindOverMatter"] = MindOverMatter >= 100 and {
++						s_format("%d ^8(recoverable life)", output.LifeRecoverable),
++						s_format("+ %d ^8(%s, all used before life)", sourcePool, manatext),
++						s_format("Effective life: %d", output[damageType.."ManaEffectiveLife"])
++					} or {
+ 						s_format("Total life protected:"),
+ 						s_format("%d ^8(%s)", sourcePool, manatext),
+ 						s_format("/ %.2f ^8(portion taken from mana)", MindOverMatter / 100),
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 50cea3d70..fc2860d88 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -2504,7 +2504,7 @@ return {
+ 		},
+ 		{ format = "+{0:output:PhysicalMindOverMatter}%",
+ 			{ breakdown = "PhysicalMindOverMatter" },
+-			{ modName = "DamageTakenFromManaBeforeLife", "PhysicalDamageTakenFromManaBeforeLife" },
++			{ modName = { "DamageTakenFromManaBeforeLife", "PhysicalDamageTakenFromManaBeforeLife" } },
+ 		},
+ 		{ format = "+{0:output:LightningMindOverMatter}%",
+ 			{ breakdown = "LightningMindOverMatter" },
+@@ -2512,11 +2512,11 @@ return {
+ 		},
+ 		{ format = "+{0:output:ColdMindOverMatter}%",
+ 			{ breakdown = "ColdMindOverMatter" },
+-			{ modName = "DamageTakenFromManaBeforeLife", "ColdDamageTakenFromManaBeforeLife" },
++			{ modName = { "DamageTakenFromManaBeforeLife", "ColdDamageTakenFromManaBeforeLife" } },
+ 		},
+ 		{ format = "+{0:output:FireMindOverMatter}%",
+ 			{ breakdown = "FireMindOverMatter" },
+-			{ modName = "DamageTakenFromManaBeforeLife", "FireDamageTakenFromManaBeforeLife" },
++			{ modName = { "DamageTakenFromManaBeforeLife", "FireDamageTakenFromManaBeforeLife" } },
+ 		},
+ 		{ format = "+{0:output:ChaosMindOverMatter}%",
+ 			{ breakdown = "ChaosMindOverMatter" },
+-- 
+2.56.1.windows.1
+
