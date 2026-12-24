@@ -2710,6 +2710,7 @@ export const engine = {
     call<SavedBuildFile | { skipped: "current" | "changed" }>("save_build_file", { auto: true, generation, snapshot: true }),
   /** Rename the open build; a saved build's file moves with it. */
   setBuildName: (name: string) => call<BuildInfo>("set_build_name", { name }),
+  setBuildFile: (path: string) => call<BuildInfo>("set_build_file", { path }),
   getBuild: () => call<BuildInfo>("get_build"),
   getSidebar: () => call<Sidebar>("get_sidebar"),
   setEnemy: (p: { boss?: string; penalty?: number; monster?: string }) => call<SidebarEnemy>("set_enemy", p),

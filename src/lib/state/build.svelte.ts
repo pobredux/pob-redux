@@ -465,6 +465,11 @@ class BuildStore {
     return this.run(() => engine.setBuildName(name));
   }
 
+  /** Point the open build at its file's new path after a move on disk; unsaved changes stay. */
+  setFile(path: string) {
+    return this.run(() => engine.setBuildFile(path));
+  }
+
   selectClass(classId?: number, ascendClassId?: number, secondaryAscendClassId?: number, connectPath?: boolean) {
     return this.run(() => engine.selectClass(classId, ascendClassId, secondaryAscendClassId, connectPath));
   }

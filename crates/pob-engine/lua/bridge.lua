@@ -1102,6 +1102,19 @@ M.set_build_name = function(p)
 	return M.get_build()
 end
 
+-- Follow the open build's file to a path it was moved to outside the engine;
+-- unsaved changes stay in memory and the next Save writes to the new path.
+M.set_build_file = function(p)
+	ensureBuild()
+	local path = p and p.path
+	if type(path) ~= "string" or not (path:match("^[/\\]") or path:match("^%a:[/\\]")) then
+		error("params.path must be an absolute path", 0)
+	end
+	build.dbFileName = path
+	frame()
+	return M.get_build()
+end
+
 M.get_build = function()
 	ensureBuild()
 	local spec = build.spec
