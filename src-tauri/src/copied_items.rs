@@ -1,3 +1,5 @@
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -22,17 +24,26 @@ const PRIVATE_MARKERS: &[&str] = &[
 ];
 const HISTORY_FORMAT: &str = "CanIncludeInClipboardHistory";
 
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "lowercase")]
+enum Kind {
+    Pob,
+    Game,
+}
+
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct CopiedItem {
     id: u64,
-    // PoB's own text for the item, in English.
+    // In English: PoB's own text for the item, or the game's text for one PoB cannot read.
     text: String,
     rarity: Option<String>,
     name: String,
     base: Option<String>,
     item_level: Option<u32>,
     advanced: bool,
+    kind: Kind,
+    stack: Option<u32>,
     #[serde(skip)]
     copied: String,
 }
@@ -102,6 +113,7 @@ static ITEMS: Mutex<Collection> = Mutex::new(Collection { epoch: 0, switching: f
 static WATCH: Mutex<Option<Arc<Stopper>>> = Mutex::new(None);
 static ERROR: Mutex<Option<String>> = Mutex::new(None);
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
+static NAMES: Mutex<Option<(PathBuf, Arc<HashSet<String>>)>> = Mutex::new(None);
 
 fn status() -> Status {
     let watch = WATCH.lock().unwrap();
@@ -179,6 +191,19 @@ pub fn copied_items_add(app: AppHandle, epoch: u64, copied: String, text: String
     if changed { publish(&app) } else { status() }
 }
 
+// For text PoB's parser rejected; `text` is the game's text in English.
+#[tauri::command]
+pub fn copied_items_add_game(app: AppHandle, state: tauri::State<'_, crate::AppState>, epoch: u64, copied: String, text: String) -> Status {
+    let names = game_names(&state.pob_root());
+    let changed = {
+        let watch = WATCH.lock().unwrap();
+        let mut collection = ITEMS.lock().unwrap();
+        let item = describe_game(NEXT_ID.fetch_add(1, Ordering::Relaxed), copied, text, &names);
+        watch.is_some() && item.is_some_and(|item| collection.add(epoch, item))
+    };
+    if changed { publish(&app) } else { status() }
+}
+
 pub(crate) fn before_game_change(app: &AppHandle) -> bool {
     let watching = status().watching;
     copied_items_watch(app.clone(), false);
@@ -204,7 +229,7 @@ pub(crate) fn tool_output() -> Value {
     let items: Vec<Value> = s
         .items
         .iter()
-        .map(|i| json!({ "id": i.id, "rarity": i.rarity, "name": i.name, "base": i.base, "itemLevel": i.item_level, "advanced": i.advanced, "text": i.text }))
+        .map(|i| json!({ "id": i.id, "kind": i.kind, "rarity": i.rarity, "name": i.name, "base": i.base, "itemLevel": i.item_level, "stack": i.stack, "advanced": i.advanced, "text": i.text }))
         .collect();
     let mut out = json!({ "collecting": s.watching, "items": items });
     if s.items.is_empty() {
@@ -233,9 +258,64 @@ fn describe(id: u64, copied: String, text: String) -> CopiedItem {
     let rarity = lines.next().and_then(|l| l.strip_prefix("Rarity:")).map(|r| r.trim().to_string());
     let name = lines.next().unwrap_or_default().to_string();
     let base = matches!(rarity.as_deref(), Some("RARE" | "UNIQUE" | "RELIC")).then(|| lines.next().map(str::to_string)).flatten();
-    let item_level = text.lines().find_map(|l| l.trim().strip_prefix("Item Level:")).and_then(|v| v.trim().parse().ok());
-    let advanced = copied.lines().map(str::trim).any(|l| l.len() > 1 && l.starts_with('{') && l.ends_with('}'));
-    CopiedItem { id, text, rarity, name, base, item_level, advanced, copied }
+    let (item_level, advanced) = (item_level(&text), advanced(&copied));
+    CopiedItem { id, text, rarity, name, base, item_level, advanced, kind: Kind::Pob, stack: None, copied }
+}
+
+fn item_level(text: &str) -> Option<u32> {
+    text.lines().find_map(|l| l.trim().strip_prefix("Item Level:")).and_then(|v| v.trim().parse().ok())
+}
+
+fn advanced(copied: &str) -> bool {
+    copied.lines().map(str::trim).any(|l| l.len() > 1 && l.starts_with('{') && l.ends_with('}'))
+}
+
+// Kept only with the game's full header and a name PoB's data for the active game knows.
+fn describe_game(id: u64, copied: String, text: String, names: &HashSet<String>) -> Option<CopiedItem> {
+    let lines: Vec<&str> = text.lines().map(str::trim).collect();
+    lines.first()?.strip_prefix("Item Class:")?;
+    let rarity = lines.get(1)?.strip_prefix("Rarity:")?.trim().to_uppercase();
+    let end = lines.iter().position(|l| *l == "--------")?;
+    let header = lines.get(2..end)?;
+    let (name, base) = (header.first()?.to_string(), (header.len() > 1).then(|| header[header.len() - 1].to_string()));
+    if !names.contains(base.as_deref().unwrap_or(&name)) {
+        return None;
+    }
+    let stack = lines.get(end + 1).and_then(|l| stack_size(l));
+    let (item_level, advanced) = (item_level(&text), advanced(&copied));
+    Some(CopiedItem { id, text, rarity: Some(rarity), name, base, item_level, advanced, kind: Kind::Game, stack, copied })
+}
+
+// The line under the header of a stackable, "Stack Size: 1,234/5,000" in any language; the first count is held.
+fn stack_size(line: &str) -> Option<u32> {
+    let (held, max) = line.rsplit_once(':')?.1.split_once('/')?;
+    let count = |s: &str| {
+        let s = s.trim();
+        let digits: String = s.chars().filter(char::is_ascii_digit).collect();
+        (!digits.is_empty() && s.chars().all(|c| c.is_ascii_digit() || matches!(c, ',' | '.' | ' ' | '\u{a0}' | '\u{202f}'))).then_some(digits)
+    };
+    count(max)?;
+    count(held)?.parse().ok()
+}
+
+fn game_names(pob_root: &Path) -> Arc<HashSet<String>> {
+    let mut cache = NAMES.lock().unwrap();
+    if let Some((root, names)) = cache.as_ref() {
+        if root == pob_root {
+            return names.clone();
+        }
+    }
+    let read = |file: &str| std::fs::read_to_string(pob_root.join("Data").join(file)).unwrap_or_default();
+    let names = Arc::new(lua_names(&read("CurrencyNames.lua"), &read("ModRunes.lua")));
+    *cache = Some((pob_root.to_path_buf(), names.clone()));
+    names
+}
+
+// CurrencyNames maps metadata ids to names; ModRunes (runes, soul cores, idols) is keyed by name.
+fn lua_names(currency: &str, runes: &str) -> HashSet<String> {
+    let values = currency.lines().filter_map(|l| l.strip_prefix("\t[\"")?.split_once("\"] = \"")?.1.strip_suffix("\","));
+    let keys = runes.lines().filter_map(|l| l.strip_prefix("\t[\"")?.strip_suffix("\"] = {"));
+    values.chain(keys).map(str::to_string).collect()
 }
 
 // The mod lines both copy styles share: no `{ … }` headers, roll ranges, reminder text or notes after a dash.
@@ -267,15 +347,17 @@ fn rolls(copied: &str) -> Vec<String> {
 
 // A rare's random name identifies it; two of one unique, magic or normal item differ only in their rolls.
 fn same_item(a: &CopiedItem, b: &CopiedItem) -> bool {
-    a.name == b.name && a.base == b.base && a.item_level == b.item_level && (a.rarity.as_deref() == Some("RARE") || rolls(&a.copied) == rolls(&b.copied))
+    a.kind == b.kind && a.name == b.name && a.base == b.base && a.item_level == b.item_level && (a.rarity.as_deref() == Some("RARE") || rolls(&a.copied) == rolls(&b.copied))
 }
 
-// Newest first. The same text is kept once, and an advanced copy (Ctrl+Alt+C) replaces the plain copy of that item.
+// Newest first. The same text is kept once, a new count of a stack replaces the old one, and an advanced copy (Ctrl+Alt+C) replaces the plain copy of that item.
 fn merge(list: &mut Vec<CopiedItem>, item: CopiedItem) -> bool {
     if list.iter().any(|i| i.copied == item.copied) {
         return false;
     }
-    if let Some(at) = list.iter().position(|i| same_item(i, &item)) {
+    if item.stack.is_some() {
+        list.retain(|i| !(i.stack.is_some() && i.kind == item.kind && i.name == item.name));
+    } else if let Some(at) = list.iter().position(|i| same_item(i, &item)) {
         match (list[at].advanced, item.advanced) {
             (true, false) => return false,
             (false, true) => {
@@ -600,6 +682,102 @@ mod tests {
         assert!(!merge(&mut list, belt(40, false)));
         list.remove(1);
         assert!(merge(&mut list, belt(60, false)), "a plain copy of the other roll is kept");
+    }
+
+    const SCROLLS: &str = "Item Class: Stackable Currency\r\nRarity: Currency\r\nScroll of Wisdom\r\n--------\r\nStack Size: 27/40\r\n--------\r\nIdentifies an item\r\n";
+    // What the game-locale translation makes of the Turkish copy.
+    const SCROLLS_TR: &str = "Item Class: Stackable Currency\nRarity: Currency\nScroll of Wisdom\n--------\nİstif Boyutu: 27/40";
+
+    fn names() -> HashSet<String> {
+        let currency = "return {\r\n\t[\"Metadata/Items/Currency/CurrencyIdentification\"] = \"Scroll of Wisdom\",\r\n}\r\n";
+        let runes = "return {\n\t[\"Lesser Iron Rune\"] = {\n\t\t[\"weapon\"] = {\n\t\t},\n\t},\n}\n";
+        let mut names = lua_names(currency, runes);
+        names.insert("Waystone (Tier 15)".into());
+        names
+    }
+
+    fn game(copied: &str, english: &str) -> Option<CopiedItem> {
+        describe_game(0, candidate(copied)?, candidate(english)?, &names())
+    }
+
+    #[test]
+    fn lua_names_read_currency_values_and_rune_keys() {
+        let n = names();
+        assert!(n.contains("Scroll of Wisdom") && n.contains("Lesser Iron Rune"));
+        assert!(!n.contains("weapon") && !n.contains("Metadata/Items/Currency/CurrencyIdentification"));
+    }
+
+    #[test]
+    fn game_items_keep_an_english_currency_stack() {
+        let i = game(SCROLLS, SCROLLS).unwrap();
+        assert_eq!((i.kind, i.name.as_str(), i.rarity.as_deref(), i.stack), (Kind::Game, "Scroll of Wisdom", Some("CURRENCY"), Some(27)));
+        assert!(!i.text.contains('\r'));
+        let rune = game("Item Class: Socketable\nRarity: Currency\nLesser Iron Rune\n--------\nStack Size: 1,234/5,000", "Item Class: Socketable\nRarity: Currency\nLesser Iron Rune\n--------\nStack Size: 1,234/5,000").unwrap();
+        assert_eq!(rune.stack, Some(1234));
+    }
+
+    #[test]
+    fn game_items_keep_a_turkish_copy_after_translation() {
+        let copied = "Eşya Sınıfı: Biriktirilebilir Para\r\nNadirlik: Para Birimi\r\nBilgelik Parşömeni\r\n--------\r\nİstif Boyutu: 27/40";
+        let i = game(copied, SCROLLS_TR).unwrap();
+        assert_eq!((i.name.as_str(), i.stack), ("Scroll of Wisdom", Some(27)));
+        assert!(game(copied, copied).is_none(), "an untranslated header is not the game's English header");
+    }
+
+    #[test]
+    fn game_items_need_a_known_name_the_header_and_a_separator() {
+        assert!(game(&SCROLLS.replace("Scroll of Wisdom", "Scroll of Wealth"), &SCROLLS.replace("Scroll of Wisdom", "Scroll of Wealth")).is_none());
+        let no_separator = "Item Class: Stackable Currency\nRarity: Currency\nScroll of Wisdom\nStack Size: 27/40";
+        assert!(describe_game(0, no_separator.into(), no_separator.into(), &names()).is_none());
+        assert!(game("Rarity: Currency\nScroll of Wisdom\n--------", "Rarity: Currency\nScroll of Wisdom\n--------").is_none(), "a Rarity line alone is not enough");
+        assert!(game("Item Class: Stackable Currency\nRarity: Currency\n--------\nScroll of Wisdom", "Item Class: Stackable Currency\nRarity: Currency\n--------\nScroll of Wisdom").is_none());
+    }
+
+    #[test]
+    fn game_item_names_come_from_the_active_game() {
+        let read = |game: &str, file: &str| std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("resources").join(game).join("Data").join(file)).unwrap_or_default();
+        let poe2 = lua_names(&read("pob", "CurrencyNames.lua"), &read("pob", "ModRunes.lua"));
+        let poe1 = lua_names(&read("pob1", "CurrencyNames.lua"), &read("pob1", "ModRunes.lua"));
+        for name in ["Scroll of Wisdom", "Exalted Orb", "Lesser Iron Rune", "Soul Core of Tacati", "Greater Essence of Battle"] {
+            assert!(poe2.contains(name), "PoE2 data names {name}");
+        }
+        assert!(poe1.contains("Omen of Fortune") && !poe2.contains("Omen of Fortune"), "a PoE1 currency is not accepted in PoE2");
+        assert!(!poe1.contains("Lesser Iron Rune"));
+    }
+
+    #[test]
+    fn a_new_stack_size_replaces_the_row() {
+        let mut list = Vec::new();
+        assert!(merge(&mut list, game(SCROLLS, SCROLLS).unwrap()));
+        assert!(!merge(&mut list, game(SCROLLS, SCROLLS).unwrap()), "the same text once");
+        assert!(merge(&mut list, item(PLAIN, POB)));
+        let more = SCROLLS.replace("27/40", "28/40");
+        assert!(merge(&mut list, game(&more, &more).unwrap()));
+        assert_eq!(list.iter().map(|i| (i.kind, i.stack)).collect::<Vec<_>>(), [(Kind::Game, Some(28)), (Kind::Pob, None)]);
+    }
+
+    #[test]
+    fn two_waystones_of_one_tier_are_both_kept() {
+        let waystone = |mod_line: &str| {
+            let text = format!("Item Class: Waystones\r\nRarity: Magic\r\nWaystone (Tier 15)\r\n--------\r\nWaystone Tier: 15\r\n--------\r\nItem Level: 79\r\n--------\r\n{mod_line}");
+            game(&text, &text).unwrap()
+        };
+        let mut list = Vec::new();
+        assert!(merge(&mut list, waystone("20% increased Monster Damage")));
+        assert!(merge(&mut list, waystone("30% more Monster Life")));
+        assert_eq!(list.len(), 2);
+        assert!(list.iter().all(|i| i.stack.is_none() && i.item_level == Some(79)));
+    }
+
+    #[test]
+    fn game_items_follow_the_game_change_fence() {
+        let mut collection = Collection::default();
+        let old = collection.epoch;
+        collection.begin_game_change();
+        assert!(!collection.add(collection.epoch, game(SCROLLS, SCROLLS).unwrap()), "a copy during the switch is not kept");
+        collection.finish_game_change();
+        assert!(!collection.add(old, game(SCROLLS, SCROLLS).unwrap()));
+        assert!(collection.add(collection.epoch, game(SCROLLS, SCROLLS).unwrap()));
     }
 
     #[test]

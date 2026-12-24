@@ -57,10 +57,15 @@
     <div
       class="item"
       role="note"
-      onmouseenter={(e) => showTip(e, `c${it.id}:${build.rev}`, () => engine.itemTooltip({ raw: it.text }))}
+      title={it.kind === "game" ? m.copied_items_game_title() : undefined}
+      onmouseenter={it.kind === "game" ? undefined : (e) => showTip(e, `c${it.id}:${build.rev}`, () => engine.itemTooltip({ raw: it.text }))}
       onmouseleave={hideTip}
     >
-      <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} title={m.copied_items_open_title()} onclick={() => onopen(it.text)}>{gameLocale.itemName(it.name, it.rarity)}</button>
+      {#if it.kind === "game"}
+        <span class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"}>{gameLocale.itemName(it.name, it.rarity)}{#if it.stack != null}<span class="dim">{` ×${it.stack}`}</span>{/if}</span>
+      {:else}
+        <button class="iname" style:color={rarityColor[it.rarity ?? ""] ?? "var(--fg-1)"} title={m.copied_items_open_title()} onclick={() => onopen(it.text)}>{gameLocale.itemName(it.name, it.rarity)}</button>
+      {/if}
       <span class="itag dim">{it.base ? gameLocale.base(it.base) : ""}</span>
       <span class="iops">
         <button class="mini x" title={m.copied_items_remove()} aria-label={m.copied_items_remove()} onclick={() => copiedItems.remove(it.id)}>✕</button>

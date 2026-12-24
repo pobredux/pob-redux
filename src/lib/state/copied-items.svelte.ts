@@ -14,6 +14,8 @@ export type CopiedItem = {
   base: string | null;
   itemLevel: number | null;
   advanced: boolean;
+  kind: "pob" | "game";
+  stack: number | null;
 };
 
 type Status = { epoch: number; watching: boolean; items: CopiedItem[]; error: string | null };
@@ -55,10 +57,13 @@ class CopiedItems {
     try {
       const english = await gameLocale.translateClipboardToEnglish(copied);
       if (epoch < this.epoch) return;
-      const { raw } = await engine.prepareItemPreview(english, generation, true);
-      if (raw && epoch >= this.epoch) this.apply(await invoke<Status>("copied_items_add", { epoch, copied, text: raw }));
+      const raw = await engine.prepareItemPreview(english, generation, true).then((p) => p.raw, () => undefined);
+      if (epoch < this.epoch) return;
+      // The backend keeps text PoB cannot read only when it is a game item it knows by name.
+      if (raw) this.apply(await invoke<Status>("copied_items_add", { epoch, copied, text: raw }));
+      else this.apply(await invoke<Status>("copied_items_add_game", { epoch, copied, text: english }));
     } catch {
-      // Not an item PoB can read.
+      // Neither an item PoB can read nor a known game item.
     }
   }
 }
