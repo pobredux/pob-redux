@@ -608,6 +608,19 @@ has a Darkness section with the regeneration rate and the time to fill. **# of S
 Shade Limit; for Nightmare's Shade Whip it is the number of demonic Shades. **Is the enemy Haunted?** and
 **# of Shadowcloak stacks** appear when the build has a source of them.
 
+These PoE2 options also appear only when the build has a source of them, and add nothing until they are set:
+
+- **Shrine Buff** and **Second Shrine Buff** (`shrineBuff`, `shrineBuffSecond`) pick the active Shrine Buffs, for
+  items such as The Hammer of Faith, which can keep two up.
+- **Jade stacks** (`multiplierJadeStacks`) gives 1% additional Physical Damage Reduction per Jade, up to 10.
+- **Do you have Agility?** (`conditionHaveAgility`) gives the benefits of Sprinting. **Do you have Defiler?**
+  (`conditionHaveDefiler`) gives 10% more Physical Spell Damage.
+- **Does enemy have Open Weakness?** (`conditionEnemyHasOpenWeakness`) makes the enemy take 20% more damage from the
+  player, but not from minions. **Is the enemy paralysed by Neurotoxin?** (`conditionEnemyNeurotoxin`) makes it
+  Immobilised and take 20% increased Chaos Damage.
+- **Skill detonated by a Detonator?** (`conditionDetonatedByDetonator`) applies to Grenades and to explosions that
+  Detonator Skills set off, such as the gas cloud of Gas Arrow.
+
 ### Notes
 
 Free text for the build, with an **Edit** toggle. Notes save with the build. While editing, the toolbar

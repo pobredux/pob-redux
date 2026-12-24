@@ -16624,7 +16624,7 @@ function identityUtil.words(label)
 	return table.concat(parts, " and ")
 end
 
-identityUtil.CUTS = { poe2 = { evade = 24, armour = 31 }, poe1 = { evade = 36, armour = 44 } }
+identityUtil.CUTS = { poe2 = { evade = 29, armour = 34 }, poe1 = { evade = 36, armour = 46 } }
 
 -- A fixed enemy at the character's level keeps the label the same whichever enemy the sidebar measures against.
 function identityUtil.layers(o)
