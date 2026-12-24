@@ -355,6 +355,7 @@ function gemUtil.grantedGemNote(gemData)
 	local ge = gemData.grantedEffect
 	if ge and ge.support then return nil end
 	local variant = gemData.variantId or ""
+	if variant == "PlayerDefaultUnarmed" then return "default attack with empty hands, not a gem" end
 	if variant:find("^PlayerDefault") then
 		return "default attack of " .. tostring(gemData.weaponRequirements or "the weapon") .. "; comes with the weapon, not a gem"
 	end
@@ -412,6 +413,10 @@ function gemUtil.setWeaponSets(group, list)
 	end
 	if not next(wanted) then error("a skill needs at least one weapon set", 0) end
 	for _, entry in ipairs(info.sets) do group["set" .. entry.set] = wanted[entry.set] == true end
+end
+
+function gemUtil.isBarePunch(group)
+	return group.source == "Default Attack" and #group.gemList == 1 and group.gemList[1].skillId == "MeleeUnarmedPlayer"
 end
 
 function gemUtil.attackForms(group)
@@ -6667,7 +6672,7 @@ M.add_socket_group = function(p)
 	if p and p.slot then gemUtil.setGroupSlot(group, p.slot) end
 	table.insert(build.skillsTab.socketGroupList, group)
 	local index = #build.skillsTab.socketGroupList
-	if not build.mainSocketGroup or build.mainSocketGroup == 0 then
+	if not build.mainSocketGroup or build.mainSocketGroup == 0 or index == 2 and gemUtil.isBarePunch(build.skillsTab.socketGroupList[1]) then
 		build.mainSocketGroup = index
 	end
 	build.skillsTab:ProcessSocketGroup(group)

@@ -1,0 +1,78 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 10:31:02 -0800
+Subject: [PATCH] Grant Punch when both hands are empty
+
+The game's default attack for an empty main hand is Punch, but it had no gem
+data, so it could not be selected or supported. Wands, Staves and Sceptres
+have no default attack in the game's table and still get none. An empty
+second or third weapon set gets no Punch of its own.
+---
+ src/Data/Gems.lua         | 21 +++++++++++++++++++++
+ src/Modules/CalcSetup.lua |  2 ++
+ src/Modules/ItemTools.lua |  4 ++++
+ 3 files changed, 27 insertions(+)
+
+diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
+index 8fb54d5de..8e5ddf5d3 100644
+--- a/src/Data/Gems.lua
++++ b/src/Data/Gems.lua
+@@ -10095,6 +10095,27 @@ return {
+ 		Tier = 5,
+ 		naturalMaxLevel = 1,
+ 	},
++	["Metadata/Items/Gems/SkillGemPlayerDefaultUnarmed"] = {
++		name = "Punch",
++		baseTypeName = "Punch",
++		gameId = "Metadata/Items/Gem/SkillGemPlayerDefaultUnarmed",
++		variantId = "PlayerDefaultUnarmed",
++		grantedEffectId = "MeleeUnarmedPlayer",
++		tags = {
++			grants_active_skill = true,
++			attack = true,
++			melee = true,
++			strike = true,
++			area = true,
++		},
++		gemType = "Attack",
++		tagString = "Melee, Strike, AoE",
++		reqStr = 0,
++		reqDex = 0,
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 20,
++	},
+ 	["Metadata/Items/Gems/SkillGemPlayerDefaultQuarterstaff"] = {
+ 		name = "Quarterstaff Strike",
+ 		baseTypeName = "Quarterstaff Strike",
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 32871a0f5..8803dada2 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -2039,6 +2039,8 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 				local mainSkills, offSkills, mainDisplay, offDisplay = itemLib.getDefaultSkills(mainItem, offItem)
+ 				if mainItem and mainItem.base and mainItem.base.type == "Talisman" then
+ 					mainSkills = { getShapeShiftBasicSkill(build, slots[1]) }
++				elseif set > 1 and not mainItem and not offItem then
++					mainSkills = { }
+ 				end
+ 				for hand, slot in ipairs(slots) do
+ 					local gems = hand == 1 and mainSkills or offSkills
+diff --git a/src/Modules/ItemTools.lua b/src/Modules/ItemTools.lua
+index 1da8f3f50..b0d02655e 100644
+--- a/src/Modules/ItemTools.lua
++++ b/src/Modules/ItemTools.lua
+@@ -80,6 +80,10 @@ function itemLib.getDefaultSkills(mainItem, offItem)
+ 	local offType = getCharacterMeleeSkillClass(offItem)
+ 	local skills = data.characterMeleeSkills[mainType]
+ 	local mainSkills = skills and (skills[offType] or skills.Any) or noDefaultSkills
++	-- Wands, Staves and Sceptres also have the Unarmed class, but only an empty main hand can Punch.
++	if mainItem and mainSkills == data.characterMeleeSkills.Unarmed.Any then
++		mainSkills = noDefaultSkills
++	end
+ 	local offSkills = data.characterMeleeSkills.Any[offType] or noDefaultSkills
+ 	local mainDisplay, mainDisabled, mainGranted = getDisplaySkill(mainItem)
+ 	local offDisplay, offDisabled = getDisplaySkill(offItem)
+-- 
+2.56.1.windows.1
+
