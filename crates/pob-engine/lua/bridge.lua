@@ -8097,7 +8097,8 @@ M.item_preview = function(p)
 	local tab = build.itemsTab
 	-- Jewel/socket availability is normally updated by the legacy draw path.
 	M.list_slots()
-	local weaponSet = build.calcsTab.mainEnv.weaponSet or itemUtil.weaponSet(tab.activeItemSet)
+	local main = build.skillsTab.socketGroupList[build.mainSocketGroup or 1]
+	local weaponSet = not (main and gemUtil.isBarePunch(main)) and build.calcsTab.mainEnv.weaponSet or itemUtil.weaponSet(tab.activeItemSet)
 	for _, slot in ipairs(tab.orderedSlots) do
 		if not slot.inactive and (not slot.weaponSet or slot.weaponSet == weaponSet)
 			and (slot.weaponSet or slot.shown()) and tab:IsItemValidForSlot(item, slot.slotName) then

@@ -78,17 +78,23 @@ fn a_planner_opens_with_its_tree_gear_and_stages() {
     assert_eq!(steps[taken.len() - 1]["level"], path.len() + 1);
 
     engine.call("select_loadout", &json!({ "name": "Act 1" })).unwrap();
-    assert_eq!(engine.call("get_skills", &json!({})).unwrap()["socketGroups"][0]["gems"][0]["pickup"], 1);
-    engine.call("add_socket_group", &json!({ "label": "Second" })).unwrap();
-    engine.call("add_gem", &json!({ "groupIndex": 2, "gemId": "Metadata/Items/Gems/SkillGemIceNova" })).unwrap();
-    let order = json!([{ "group": 2, "gem": 1 }, { "group": 1, "gem": 1 }]);
+    let own_groups = || -> Vec<(usize, Option<u64>)> {
+        let skills = engine.call("get_skills", &json!({})).unwrap();
+        let groups = skills["socketGroups"].as_array().unwrap().iter().enumerate();
+        groups.filter(|(_, g)| g["source"].is_null()).map(|(i, g)| (i + 1, g["gems"][0]["pickup"].as_u64())).collect()
+    };
+    let first = own_groups()[0];
+    assert_eq!(first.1, Some(1));
+    let (first, second) = (first.0, engine.call("add_socket_group", &json!({ "label": "Second" })).unwrap()["groupIndex"].clone());
+    engine.call("add_gem", &json!({ "groupIndex": second, "gemId": "Metadata/Items/Gems/SkillGemIceNova" })).unwrap();
+    let order = json!([{ "group": second, "gem": 1 }, { "group": first, "gem": 1 }]);
     engine.call("set_gem_order", &json!({ "order": order })).unwrap();
     let places = || {
-        let skills = engine.call("get_skills", &json!({})).unwrap();
-        [0, 1].map(|g| skills["socketGroups"][g]["gems"][0]["pickup"].as_u64())
+        let own = own_groups();
+        [own[0].1, own[1].1]
     };
     assert_eq!(places(), [Some(2), Some(1)]);
-    engine.call("move_socket_group", &json!({ "from": 2, "to": 1 })).unwrap();
+    engine.call("move_socket_group", &json!({ "from": second, "to": first })).unwrap();
     assert_eq!(places(), [Some(1), Some(2)]);
     engine.call("copy_spec", &json!({})).unwrap();
     assert_eq!(levelling()["steps"], steps);

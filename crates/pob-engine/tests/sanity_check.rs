@@ -84,7 +84,8 @@ fn poe2_gem_group_limit_updates_after_mcp_edits() {
 
     engine.call("remove_socket_group", &json!({ "index": 10 })).unwrap();
     let skills = engine.call("get_skills", &Value::Null).unwrap();
-    assert_eq!(skills["socketGroups"].as_array().unwrap().len(), 9);
+    let own = skills["socketGroups"].as_array().unwrap().iter().filter(|group| group["source"].is_null());
+    assert_eq!(own.count(), 9);
     assert!(!has_group_limit_warning(), "removing the extra group should clear the warning");
     drop(engine);
     let _ = std::fs::remove_dir_all(user_dir);
@@ -97,14 +98,15 @@ fn poe2_add_socket_group_returns_the_created_group() {
     };
     reset_build(&engine, 70, "");
     let first = engine.call("add_socket_group", &json!({ "label": "First" })).unwrap();
-    assert_eq!(first["groupIndex"], 1);
-    assert_eq!(first["mainSocketGroup"], 1);
-    assert_eq!(first["socketGroups"][0]["label"], "First");
+    assert_eq!(first["socketGroups"][0]["source"], "Default Attack", "empty hands grant Punch");
+    assert_eq!(first["groupIndex"], 2);
+    assert_eq!(first["mainSocketGroup"], 2, "the first added group takes over from Punch");
+    assert_eq!(first["socketGroups"][1]["label"], "First");
 
     let second = engine.call("add_socket_group", &json!({ "label": "Second" })).unwrap();
-    assert_eq!(second["groupIndex"], 2);
-    assert_eq!(second["mainSocketGroup"], 1);
-    assert_eq!(second["socketGroups"][1]["label"], "Second");
+    assert_eq!(second["groupIndex"], 3);
+    assert_eq!(second["mainSocketGroup"], 2);
+    assert_eq!(second["socketGroups"][2]["label"], "Second");
     drop(engine);
     let _ = std::fs::remove_dir_all(user_dir);
 }
