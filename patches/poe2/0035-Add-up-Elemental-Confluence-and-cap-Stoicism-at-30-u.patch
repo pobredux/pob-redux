@@ -1,8 +1,8 @@
-From 010b6778d8555e5e20dd0377961039b64da2e399 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: JoeMarsh <digitalmarsh@gmail.com>
 Date: Mon, 21 Dec 2026 20:49:08 -0800
-Subject: [PATCH 35/40] Add up Elemental Confluence and cap Stoicism at 30%
- (upstream PR #2962)
+Subject: [PATCH] Add up Elemental Confluence and cap Stoicism at 30% (upstream
+ PR #2962)
 
 ---
  src/Data/SkillStatMap.lua     | 11 +++++++++++
@@ -10,10 +10,10 @@ Subject: [PATCH 35/40] Add up Elemental Confluence and cap Stoicism at 30%
  2 files changed, 14 insertions(+), 3 deletions(-)
 
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 46782acdc..2f3dbec28 100644
+index 22cadcea5..b95971f91 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -2945,6 +2945,17 @@ return function(mod, flag, skill)
+@@ -2974,6 +2974,17 @@ return function(mod, flag, skill)
  ["support_loyalty_parent_damage_takes_%_from_companion_life"] = {
  	skill("loyaltyRedirect", nil),
  },
@@ -32,10 +32,10 @@ index 46782acdc..2f3dbec28 100644
  	mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Electrocuted" }) }),
  	mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Frozen" }) }),
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 688c8ba05..838f4ce06 100644
+index 5e105ed12..12cbd65e3 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -469,10 +469,10 @@ local configSettings = {
+@@ -471,10 +471,10 @@ local configSettings = {
  		modList:NewMod("Condition:Moved2m", "FLAG", true, "Config")
  	end },
  	{ label = "Stoicism:", ifSkill = { "Stoicism I", "Stoicism II" } },
@@ -48,4 +48,7 @@ index 688c8ba05..838f4ce06 100644
 +		modList:NewMod("Multiplier:StoicismCap", "BASE", 30, "Config")
  	end },
  	{ label = "Parry:", ifFlag = "CanParry" },
- 	{ var = "parryActive", type = "check", label = "Enemy has Parry Debuff", ifFlag = "CanParry", tooltip = "The Parry debuff grants:\n\tEnemies take 50% more Attack Damage", apply = function(val, modList, enemyModList)
+ 	{ var = "parryActive", type = "check", label = "Enemy has Parry Debuff", ifFlag = "CanParry", tooltip = "Parried enemies cannot Evade Attacks and take 50% more Attack Damage.", apply = function(val, modList, enemyModList)
+-- 
+2.56.1.windows.1
+

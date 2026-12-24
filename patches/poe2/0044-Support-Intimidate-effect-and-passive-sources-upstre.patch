@@ -1,8 +1,8 @@
-From b9276b95a2fb942f96a60a1d30bc7e1843b094a6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 23:27:10 -0800
-Subject: [PATCH 44/47] Support Intimidate effect and passive sources (upstream
- PR #2867)
+Subject: [PATCH] Support Intimidate effect and passive sources (upstream PR
+ #2867)
 
 ---
  src/Modules/CalcPerform.lua   | 34 ++++++++++++++++++++++++++++++++++
@@ -11,10 +11,10 @@ Subject: [PATCH 44/47] Support Intimidate effect and passive sources (upstream
  3 files changed, 44 insertions(+), 1 deletion(-)
 
 diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
-index bbff59051..bbd4fe753 100644
+index f8a453dd9..99e50908f 100644
 --- a/src/Modules/CalcPerform.lua
 +++ b/src/Modules/CalcPerform.lua
-@@ -833,6 +833,17 @@ local function applyEnemyModifiers(actor, clearCache)
+@@ -836,6 +836,17 @@ local function applyEnemyModifiers(actor, clearCache)
  	end
  end
  
@@ -32,7 +32,7 @@ index bbff59051..bbd4fe753 100644
  -- Process enemy modifiers and other buffs
  ---@param env Env
  ---@param actor Actor
-@@ -3744,6 +3755,29 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3758,6 +3769,29 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  	doActorCharges(env, env.enemy)
  	doActorMisc(env, env.enemy)
  
@@ -63,10 +63,10 @@ index bbff59051..bbd4fe753 100644
  	if enemyDB:Flag(nil, "Condition:OnConsecratedGround") then
  		local effect = 1 + modDB:Sum("INC", nil, "ConsecratedGroundEffect") / 100
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 2c056091a..7e6b6663f 100644
+index a5ce25dc3..ab97b69e5 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -2001,8 +2001,12 @@ Huge sets the radius to 11.
+@@ -2014,8 +2014,12 @@ Huge sets the radius to 11.
  	{ var = "conditionEnemyIsolated", type = "check", label = "Is the enemy Isolated?", ifEnemyCond = "Isolated", tooltip = "A target is Isolated if none of its allies are within 6m of it.", apply = function(val, modList, enemyModList)
  		enemyModList:NewMod("Condition:Isolated", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
  	end },
@@ -81,10 +81,10 @@ index 2c056091a..7e6b6663f 100644
  	{ var = "conditionEnemyCrushed", type = "check", label = "Is the enemy Crushed?", tooltip = "Crushed enemies have 15% reduced Physical Damage Reduction.", apply = function(val, modList, enemyModList)
  		enemyModList:NewMod("Condition:Crushed", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 06a0d2c9d..f5ddf4019 100644
+index 4a696bb2f..c84a7ae9b 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -5741,6 +5741,11 @@ local specialModList = {
+@@ -5775,6 +5775,11 @@ local specialModList = {
  	["hits that stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysStunning" }) },
  	["hits that heavy stun enemies have culling strike"] = { mod("CanCull", "FLAG", 1, { type = "Condition", var = "AlwaysHeavyStunning" }) },
  	-- Intimidate

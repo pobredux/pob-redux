@@ -14,10 +14,10 @@ initMinionModDB.
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 81cb59704..49f3a98ea 100644
+index 89ae567ea..c6324e83f 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -796,11 +796,12 @@ local function replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet)
+@@ -819,11 +819,12 @@ local function replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet)
  			t_insert(replacements[group], activeSkill)
  		end
  	end

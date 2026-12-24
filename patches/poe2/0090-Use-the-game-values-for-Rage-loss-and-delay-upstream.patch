@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: JoeMarsh <digitalmarsh@gmail.com>
+Date: Thu, 24 Dec 2026 11:02:28 -0800
+Subject: [PATCH] Use the game values for Rage loss and delay (upstream PR
+ #2910)
+
+---
+ src/Modules/CalcPerform.lua | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index f536507a5..e2458a462 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1117,8 +1117,8 @@ local function doActorMisc(env, actor)
+ 			if stacks == maxStacks then
+ 				modDB:NewMod("Condition:HaveMaximumRage", "FLAG", true, "")
+ 			end
+-			output.InherentRageLossDelay = 2 + modDB:Sum("BASE", nil, "InherentRageLossDelay")
+-			output.InherentRageLoss = (not modDB:Flag(nil, "InherentRageLossIsPrevented")) and 10 * (1 + modDB:Sum("INC", nil, "InherentRageLoss") / 100) or 0
++			output.InherentRageLossDelay = data.gameConstants.BaseRageLossDelayMs / 1000 + modDB:Sum("BASE", nil, "InherentRageLossDelay")
++			output.InherentRageLoss = (not modDB:Flag(nil, "InherentRageLossIsPrevented")) and data.gameConstants.BaseRageLossPerMinute / 60 * (1 + modDB:Sum("INC", nil, "InherentRageLoss") / 100) or 0
+ 		end
+ 		if actor == env.player then
+ 			modDB.conditions["NoHelmet"] = not actor.itemList["Helmet"]
+-- 
+2.56.1.windows.1
+

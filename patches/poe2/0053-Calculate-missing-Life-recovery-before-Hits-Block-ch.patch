@@ -1,97 +1,21 @@
-From c6bbb9268e0ebb064306d4b7a9c7e06806b5c8c9 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Tue, 22 Dec 2026 13:49:51 -0800
-Subject: [PATCH 53/53] Calculate missing Life recovery before Hits, Block
- chance from Mana and delayed Hit damage
+Subject: [PATCH] Calculate missing Life recovery before Hits, Block chance
+ from Mana and delayed Hit damage
 
 ---
- src/Data/ModCache.lua         | 16 +++++------
  src/Modules/CalcDefence.lua   | 53 +++++++++++++++++++++++++++++++++--
  src/Modules/CalcSections.lua  |  1 +
  src/Modules/ConfigOptions.lua |  5 +++-
  src/Modules/ModParser.lua     |  4 +++
- 5 files changed, 68 insertions(+), 11 deletions(-)
+ 4 files changed, 60 insertions(+), 3 deletions(-)
 
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 5b5d85e46..7e82a5dc0 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -1244,7 +1244,7 @@ c["+5% of Armour also applies to Elemental Damage"]={{[1]={flags=0,keywordFlags=
- c["+5% of Armour also applies to Elemental Damage per 5% Chance to Deflect that Hit"]={{[1]={[1]={div=5,stat="DeflectChance",type="PerStat"},flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=5},[2]={[1]={div=5,stat="DeflectChance",type="PerStat"},flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=5},[3]={[1]={div=5,stat="DeflectChance",type="PerStat"},flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=5}},nil}
- c["+5% of Armour also applies to Elemental Damage while Shapeshifted"]={{[1]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="ArmourAppliesToFireDamageTaken",type="BASE",value=5},[2]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="ArmourAppliesToColdDamageTaken",type="BASE",value=5},[3]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=5}},nil}
- c["+5% to Block chance"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="BASE",value=5}},nil}
--c["+5% to Block chance per 10% of maximum Mana you have"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="BASE",value=5}},"  per 10% of maximum Mana you have "}
-+c["+5% to Block chance per 10% of maximum Mana you have"]={{[1]={flags=0,keywordFlags=0,name="BlockChancePerTenPercentMana",type="BASE",value=5},[2]={flags=0,keywordFlags=0,name="BlockChanceFromMana",type="FLAG",value=true}},nil}
- c["+5% to Block chance per 10% of maximum Mana you have Lose 10% of your maximum Mana when you Block"]={{[1]={flags=0,keywordFlags=0,name="BlockChance",type="BASE",value=5}},"  per 10% of maximum Mana you have Lose 10% of your maximum Mana when you Block "}
- c["+5% to Chaos Resistance"]={{[1]={flags=0,keywordFlags=0,name="ChaosResist",type="BASE",value=5}},nil}
- c["+5% to Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="ColdResist",type="BASE",value=5}},nil}
-@@ -4650,7 +4650,7 @@ c["38% reduced Recovery rate"]={{[1]={flags=0,keywordFlags=0,name="FlaskRecovery
- c["38% reduced effect of Shock on you"]={{[1]={flags=0,keywordFlags=0,name="SelfShockEffect",type="INC",value=-38}},nil}
- c["39% more Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="MORE",value=39}},nil}
- c["4 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=4}},nil}
--c["4 seconds after being Damaged by an Enemy Hit, take Damage equal to 30% of that Hit's Damage"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="BASE",value=4}}," seconds after being d by an Enemy Hit, take Damage equal to 30% of that Hit's Damage "}
-+c["4 seconds after being Damaged by an Enemy Hit, take Damage equal to 30% of that Hit's Damage"]={{[1]={flags=0,keywordFlags=0,name="DelayedHitDamage",type="BASE",value=30}},nil}
- c["4 to 8 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=4},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=8}},nil}
- c["4% additional Physical Damage Reduction"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=4}},nil}
- c["4% additional Physical Damage Reduction while affected by Herald of Purity"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=4}},"  while affected by Herald of Purity "}
-@@ -5101,7 +5101,7 @@ c["5% increased Maximum Life per socketed Grand Spectrum"]={{[1]={[1]={type="Mul
- c["5% increased Maximum Mana if you have at least 10 Blue Support Gems Socketed"]={{[1]={[1]={threshold=10,type="MultiplierThreshold",var="BlueSupportGems"},flags=0,keywordFlags=0,name="Mana",type="INC",value=5}},nil}
- c["5% increased Maximum Mana per Socket filled"]={{[1]={[1]={type="Multiplier",var="RunesSocketedIn{SlotName}"},flags=0,keywordFlags=0,name="Mana",type="INC",value=5}},nil}
- c["5% increased Movement Speed"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=5}},nil}
--c["5% increased Movement Speed Penalty from using Skills while moving"]={{[1]={[1]={type="Condition",var="Moving"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=5}},"  Penalty from using Skills  "}
-+c["5% increased Movement Speed Penalty from using Skills while moving"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeedPenalty",type="INC",value=5}},nil}
- c["5% increased Movement Speed if all Equipped Armour Items grant Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=5}},"  if all Equipped Armour Items grant Evasion Rating "}
- c["5% increased Movement Speed if you have at least 10 Green Support Gems Socketed"]={{[1]={[1]={threshold=10,type="MultiplierThreshold",var="GreenSupportGems"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=5}},nil}
- c["5% increased Movement Speed if you've Pinned an Enemy Recently"]={{[1]={[1]={type="Condition",var="PinnedEnemyRecently"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=5}},nil}
-@@ -11073,7 +11073,7 @@ c["Recover 1% of your maximum Mana per second if you inflicted a Curse Recently"
- c["Recover 10 Life when Used"]={nil,"Recover 10 Life when Used "}
- c["Recover 10 Life when you Block"]={{[1]={flags=0,keywordFlags=0,name="LifeOnBlock",type="BASE",value=10}},nil}
- c["Recover 10 Mana when you Kill an Enemy with a Critical Hit"]={nil,"Recover 10 Mana when you Kill an Enemy with a Critical Hit "}
--c["Recover 10% of Missing Life before being Hit by an Enemy"]={nil,"Recover 10% of Missing Life before being Hit by an Enemy "}
-+c["Recover 10% of Missing Life before being Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="MissingLifeBeforeEnemyHit",type="BASE",value=10}},nil}
- c["Recover 10% of Missing Life before being Hit by an Enemy Recover 20% of Missing Life before being Hit by an Enemy"]={nil,"Recover 10% of Missing Life before being Hit by an Enemy Recover 20% of Missing Life before being Hit by an Enemy "}
- c["Recover 10% of maximum Mana when a Charm is used"]={nil,"Recover 10% of maximum Mana when a Charm is used "}
- c["Recover 10% of maximum Mana when a Charm is used 25% increased Culling Strike Threshold"]={nil,"Recover 10% of maximum Mana when a Charm is used 25% increased Culling Strike Threshold "}
-@@ -11100,14 +11100,14 @@ c["Recover 2% of the total Evasion Rating on your Equipped Items as Life over 4
- c["Recover 20 Life when you Block"]={{[1]={flags=0,keywordFlags=0,name="LifeOnBlock",type="BASE",value=20}},nil}
- c["Recover 20 Mana when Used"]={nil,"Recover 20 Mana when Used "}
- c["Recover 20 Runic Ward when you Block"]={{[1]={flags=0,keywordFlags=0,name="WardOnBlock",type="BASE",value=20}},nil}
--c["Recover 20% of Missing Life before being Hit by an Enemy"]={nil,"Recover 20% of Missing Life before being Hit by an Enemy "}
-+c["Recover 20% of Missing Life before being Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="MissingLifeBeforeEnemyHit",type="BASE",value=20}},nil}
- c["Recover 20% of Missing Life before being Hit by an Enemy Recover 30% of Missing Life before being Hit by an Enemy"]={nil,"Recover 20% of Missing Life before being Hit by an Enemy Recover 30% of Missing Life before being Hit by an Enemy "}
- c["Recover 20% of maximum Life on Rampage"]={nil,"Recover 20% of maximum Life on Rampage "}
- c["Recover 205 Mana when Used"]={nil,"Recover 205 Mana when Used "}
- c["Recover 208 Life when Used"]={nil,"Recover 208 Life when Used "}
- c["Recover 25 Life when you Ignite an Enemy"]={nil,"Recover 25 Life when you Ignite an Enemy "}
- c["Recover 25 Runic Ward when you Block"]={{[1]={flags=0,keywordFlags=0,name="WardOnBlock",type="BASE",value=25}},nil}
--c["Recover 25% of Missing Life before being Hit by an Enemy"]={nil,"Recover 25% of Missing Life before being Hit by an Enemy "}
-+c["Recover 25% of Missing Life before being Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="MissingLifeBeforeEnemyHit",type="BASE",value=25}},nil}
- c["Recover 258 Life when Used"]={nil,"Recover 258 Life when Used "}
- c["Recover 265 Mana when Used"]={nil,"Recover 265 Mana when Used "}
- c["Recover 28 Mana when you Kill an Enemy with a Critical Hit"]={nil,"Recover 28 Mana when you Kill an Enemy with a Critical Hit "}
-@@ -11130,7 +11130,7 @@ c["Recover 3% of maximum Runic Ward on Kill"]={nil,"Recover 3% of maximum Runic
- c["Recover 3% of your maximum Life when an Enemy dies in your Presence"]={nil,"Recover 3% of your maximum Life when an Enemy dies in your Presence "}
- c["Recover 3% of your maximum Life when an Enemy dies in your Presence 18% increased Area of Effect for Attacks"]={nil,"Recover 3% of your maximum Life when an Enemy dies in your Presence 18% increased Area of Effect for Attacks "}
- c["Recover 3% of your maximum Life when an Enemy dies in your Presence Gain Deflection Rating equal to 20% of Evasion Rating"]={nil,"Recover 3% of your maximum Life when an Enemy dies in your Presence Gain Deflection Rating equal to 20% of Evasion Rating "}
--c["Recover 30% of Missing Life before being Hit by an Enemy"]={nil,"Recover 30% of Missing Life before being Hit by an Enemy "}
-+c["Recover 30% of Missing Life before being Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="MissingLifeBeforeEnemyHit",type="BASE",value=30}},nil}
- c["Recover 318 Life when Used"]={nil,"Recover 318 Life when Used "}
- c["Recover 33 Mana when you Kill an Enemy with a Critical Hit"]={nil,"Recover 33 Mana when you Kill an Enemy with a Critical Hit "}
- c["Recover 35% of your maximum Life on reaching Low Life, no more than once every 30 seconds"]={nil,"Recover 35% of your maximum Life on reaching Low Life, no more than once every 30 seconds "}
-@@ -11148,7 +11148,7 @@ c["Recover 42 Mana when Used"]={nil,"Recover 42 Mana when Used "}
- c["Recover 44 Life when Used"]={nil,"Recover 44 Life when Used "}
- c["Recover 5 Life when you Block"]={{[1]={flags=0,keywordFlags=0,name="LifeOnBlock",type="BASE",value=5}},nil}
- c["Recover 5% of Maximum Mana when you expend at least 10 Combo"]={nil,"Recover 5% of Maximum Mana when you expend at least 10 Combo "}
--c["Recover 5% of Missing Life before being Hit by an Enemy"]={nil,"Recover 5% of Missing Life before being Hit by an Enemy "}
-+c["Recover 5% of Missing Life before being Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="MissingLifeBeforeEnemyHit",type="BASE",value=5}},nil}
- c["Recover 5% of Missing Life before being Hit by an Enemy Recover 10% of Missing Life before being Hit by an Enemy"]={nil,"Recover 5% of Missing Life before being Hit by an Enemy Recover 10% of Missing Life before being Hit by an Enemy "}
- c["Recover 5% of maximum Life for each Endurance Charge consumed"]={nil,"Recover 5% of maximum Life for each Endurance Charge consumed "}
- c["Recover 5% of maximum Life on Kill"]={{[1]={[1]={percent=5,stat="Life",type="PercentStat"},flags=0,keywordFlags=0,name="LifeOnKill",type="BASE",value=1}},nil}
 diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
-index c6d8620ac..0c2cd09dc 100644
+index e73998932..cff6d0c06 100644
 --- a/src/Modules/CalcDefence.lua
 +++ b/src/Modules/CalcDefence.lua
-@@ -1038,6 +1038,11 @@ function calcs.defence(env, actor)
+@@ -1065,6 +1065,11 @@ function calcs.defence(env, actor)
  	end
  	output.ShieldBlockChance = baseBlockChance
  	baseBlockChance = modDB:Override(nil, "ReplaceShieldBlock") or baseBlockChance
@@ -103,7 +27,7 @@ index c6d8620ac..0c2cd09dc 100644
  	if modDB:Flag(nil, "BlockAttackChanceIsEqualToParent") then
  		output.BlockChance = m_min(actor.parent.output.BlockChance, output.BlockChanceMax)
  	elseif modDB:Flag(nil, "BlockAttackChanceIsEqualToPartyMember") then
-@@ -2041,6 +2046,19 @@ function calcs.defence(env, actor)
+@@ -2119,6 +2124,19 @@ function calcs.defence(env, actor)
  end
  
  -- function that iteratively reduces pools until life hits 0 to determine the number of hits it would take with given damage to die
@@ -123,7 +47,7 @@ index c6d8620ac..0c2cd09dc 100644
  local function numberOfHitsToDie(output, actor, DamageIn)
  	local numHits = 0
  	DamageIn["cycles"] = DamageIn["cycles"] or 1
-@@ -2122,6 +2140,13 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+@@ -2200,6 +2218,13 @@ local function numberOfHitsToDie(output, actor, DamageIn)
  	local damageTotal = 0
  	local maxDamage = data.misc.ehpCalcMaxDamage
  	local maxIterations = data.misc.ehpCalcMaxIterationsToCalc
@@ -137,7 +61,7 @@ index c6d8620ac..0c2cd09dc 100644
  	while poolTable.Life > 0 and DamageIn["iterations"] < maxIterations do
  		DamageIn["iterations"] = DamageIn["iterations"] + 1
  		local Damage = {}
-@@ -2140,6 +2165,9 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+@@ -2218,6 +2243,9 @@ local function numberOfHitsToDie(output, actor, DamageIn)
  			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit * (gainMult - 1), gainMult * output.EnergyShieldRecoveryCap)
  			poolTable.Ward = m_min(poolTable.Ward + DamageIn.WardWhenHit * (gainMult - 1), gainMult * (output.Ward or 0))
  		end
@@ -147,7 +71,7 @@ index c6d8620ac..0c2cd09dc 100644
  		poolTable = calcs.reducePoolsByDamage(poolTable, Damage, actor)
  
  		-- If still living and the amount of damage exceeds maximum threshold we survived infinite number of hits.
-@@ -2152,13 +2180,20 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+@@ -2230,13 +2258,20 @@ local function numberOfHitsToDie(output, actor, DamageIn)
  			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit, output.EnergyShieldRecoveryCap)
  			poolTable.Ward = m_min(poolTable.Ward + (DamageIn.WardWhenHit or 0), output.Ward or 0)
  		end
@@ -169,7 +93,7 @@ index c6d8620ac..0c2cd09dc 100644
  			Damage = {}
  			for _, damageType in ipairs(dmgTypeList) do
  				Damage[damageType] = DamageIn[damageType] * speedUp
-@@ -2762,6 +2797,19 @@ function calcs.buildDefenceEstimations(env, actor)
+@@ -2850,6 +2885,19 @@ function calcs.buildDefenceEstimations(env, actor)
  		end
  	end
  
@@ -189,7 +113,7 @@ index c6d8620ac..0c2cd09dc 100644
  	-- stun
  	do
  		local stunThresholdBase = 0
-@@ -3341,6 +3389,7 @@ function calcs.buildDefenceEstimations(env, actor)
+@@ -3431,6 +3479,7 @@ function calcs.buildDefenceEstimations(env, actor)
  			end
  			-- gain when hit (currently just gain on block/suppress)
  			if not env.configInput.DisableEHPGainOnBlock then
@@ -197,7 +121,7 @@ index c6d8620ac..0c2cd09dc 100644
  				if (DamageIn.LifeWhenHit or 0) ~= 0 or (DamageIn.ManaWhenHit or 0) ~= 0 or DamageIn.EnergyShieldWhenHit ~= 0 or DamageIn.WardWhenHit ~= 0 then
  					DamageIn.GainWhenHit = true
  				end
-@@ -3386,7 +3435,7 @@ function calcs.buildDefenceEstimations(env, actor)
+@@ -3476,7 +3525,7 @@ function calcs.buildDefenceEstimations(env, actor)
  			DamageIn["LimitEHPSpeedup"] = DamageIn["TrackRecoupable"] or DamageIn["TrackLifeLossOverTime"] or DamageIn.GainWhenHit
  			averageAvoidChance = averageAvoidChance / 5
  			output["ConfiguredDamageChance"] = 100 * (blockEffect * suppressionEffect * effectiveDeflectMulti * (1 - averageAvoidChance / 100))
@@ -207,10 +131,10 @@ index c6d8620ac..0c2cd09dc 100644
  				breakdown["ConfiguredDamageChance"] = {
  					s_format("%.2f ^8(chance for block to fail)", 1 - BlockChance)
 diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
-index 6a0718ea1..505839fc9 100644
+index 6360d841f..d777a3b32 100644
 --- a/src/Modules/CalcSections.lua
 +++ b/src/Modules/CalcSections.lua
-@@ -2590,6 +2590,7 @@ return {
+@@ -2592,6 +2592,7 @@ return {
  		{ breakdown = "ConfiguredNotHitChance" },
  		{ label = "Enemy modifiers", modName = { "CannotBeEvaded", "CannotBeDodged", "reduceEnemyDodge" }, enemy = true },
  	}, },
@@ -219,7 +143,7 @@ index 6a0718ea1..505839fc9 100644
  	{ label = "Effective Hit Pool",{ format = "{0:output:TotalEHP}", { breakdown = "TotalEHP" }, },},
  	{ label = "Time before death",{ format = "{2:output:EHPSurvivalTime}s",
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index ad966c8f3..b1f850c5e 100644
+index c8b98e569..2c18cb0e0 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
 @@ -149,7 +149,7 @@ local configSettings = {
@@ -231,7 +155,7 @@ index ad966c8f3..b1f850c5e 100644
  	{ var = "armourCalculationMode", type = "list", label = "Armour calculation mode:", ifCond = { "ArmourMax", "ArmourAvg" }, tooltip = "Controls how Defending with Double Armour is calculated:\n\tMinimum: never Defend with Double Armour\n\tAverage: Damage Reduction from Defending with Double Armour is proportional to chance\n\tMaximum: always Defend with Double Armour\nThis setting has no effect if you have 100% chance to Defend with Double Armour.", list = {{val="MIN",label="Minimum"},{val="AVERAGE",label="Average"},{val="MAX",label="Maximum"}}, apply = function(val, modList, enemyModList)
  		if val == "MAX" then
  			modList:NewMod("Condition:ArmourMax", "FLAG", true, "Config")
-@@ -698,6 +698,9 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+@@ -700,6 +700,9 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
  	{ var = "gloryFromSkill", type = "float", label = "Glory per second from the Skill:", ifFlag = "UsesGlory", tooltip = "Glory your selected Skill gains from its own method, before increased Glory generation.\nSkills that gain Glory from Hits assume you Hit one monster of the chosen Monster Power every 0.5 seconds, the fastest one monster allows.\nSet this for Skills that gain Glory another way, such as from Heavy Stuns.", apply = function(val, modList, enemyModList)
  		modList:NewMod("GloryFromSkill", "OVERRIDE", val, "Config")
  	end },
@@ -242,10 +166,10 @@ index ad966c8f3..b1f850c5e 100644
  		modList:NewMod("Multiplier:Valour", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index c87fc0421..6cd6f28e3 100644
+index 3dafe18e2..893c47c91 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -5054,6 +5054,9 @@ local specialModList = {
+@@ -5085,6 +5085,9 @@ local specialModList = {
  	["gain (%d+) valour every (%d+) seconds while a rare or unique monster is in your presence"] = { flag("CanGainValour") },
  	["gain (%d+) valour for every metre travelled"] = { flag("CanGainValour") },
  	["gain (%d+) valour per (%d+) glory consumed"] = function(num, _, glory) return { flag("CanGainValour"), mod("ValourPerGlory", "BASE", num / tonumber(glory)) } end,
@@ -255,7 +179,7 @@ index c87fc0421..6cd6f28e3 100644
  	["hazards have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.Hazard, SkillType.TriggeredByTrap } }) } end,
  	["traps have (%d+)%% surpassing chance to rearm"] = function(num) return { mod("HazardRearmChance", "BASE", num, { type = "SkillType", skillTypeList = { SkillType.ThrowsTrap, SkillType.TriggeredByTrap } }) } end,
  	["traps triggered by breaking stealth gain bonuses based on order triggered:"] = { },
-@@ -6597,6 +6600,7 @@ local specialModList = {
+@@ -6644,6 +6647,7 @@ local specialModList = {
  	["attacks have added maximum lightning damage equal to (%d+)%% of maximum mana"] = function(num) return {
  		mod("LightningMax", "BASE", 1, { type = "PercentStat", stat = "Mana" , percent = num }, { type = "SkillType", skillType = SkillType.Attack }),
  	} end,

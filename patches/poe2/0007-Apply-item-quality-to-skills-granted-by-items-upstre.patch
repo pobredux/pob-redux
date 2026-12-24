@@ -10,10 +10,10 @@ Skills granted by items take the source item's quality, so a Shrine Sceptre's qu
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 0136f3108..732d7e13a 100644
+index 5cd4bbd2a..896dd223e 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -2090,7 +2090,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2123,7 +2123,7 @@ function calcs.initEnv(build, mode, override, specEnv)
  				activeGemInstance.skillId = grantedSkill.skillId
  				activeGemInstance.gemId = nil
  				activeGemInstance.level = grantedSkill.level

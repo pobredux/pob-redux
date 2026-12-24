@@ -1,8 +1,7 @@
-From a9e220fc7895f8df33f316ee5391a57a4cb1ab9e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 17:17:20 -0800
-Subject: [PATCH 29/30] Hide minion DPS totals for skills that show average
- damage
+Subject: [PATCH] Hide minion DPS totals for skills that show average damage
 
 ---
  src/Modules/BuildDisplayStats.lua | 8 ++++----
@@ -34,3 +33,6 @@ index b0c357983..20afb5c68 100644
  	{ stat = "Cooldown", label = "Skill Cooldown", fmt = ".3fs", lowerIsBetter = true },
  	{ stat = "Life", label = "Total Life", fmt = ".1f", color = colorCodes.LIFE, compPercent = true, modNames = { "Life" }, ignoredSections = { "Base from Gear", "Inc. from Tree" } },
  	{ stat = "Toughness", label = "Toughness", fmt = ".0f%%" },
+-- 
+2.56.1.windows.1
+

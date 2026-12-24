@@ -1,77 +1,18 @@
-From a67870ff1ccaaf6ceeab235aa3ea80cbbf416953 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Wed, 23 Dec 2026 00:06:39 -0800
 Subject: [PATCH] Apply the 1.0.1 trap and Killstreak changes
 
 ---
- src/Data/Misc.lua             | 2 +-
- src/Data/ModCache.lua         | 2 +-
- src/Data/Skills/act_int.lua   | 2 +-
- src/Data/Skills/sup_dex.lua   | 5 +++--
  src/Modules/ConfigOptions.lua | 2 +-
  src/Modules/ModParser.lua     | 4 +++-
- 6 files changed, 10 insertions(+), 7 deletions(-)
+ 2 files changed, 4 insertions(+), 2 deletions(-)
 
-diff --git a/src/Data/Misc.lua b/src/Data/Misc.lua
-index 09c292a24..6c7446d9d 100644
---- a/src/Data/Misc.lua
-+++ b/src/Data/Misc.lua
-@@ -192,7 +192,7 @@ data.gameConstants = {
- 	["TrapBaseArmingTimeMs"] = 400,
- 	["TrapBaseExpirationDurationMs"] = 0,
- 	["TrapBaseDetectionRadius"] = 16,
--	["TrapBaseLimit"] = 5,
-+	["TrapBaseLimit"] = 7,
- 	["LinkSkillMaxLinks"] = 5,
- 	["FortifiedDurationAfterBeingHitMs"] = 4000,
- 	["FortifiedLostRecentlyDurationMs"] = 4000,
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 9827eae4e..d37fa1622 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -8844,7 +8844,7 @@ c["Gain 1 Fear Overwhelming when you Cull a target"]={{}," Fear Overwhelming whe
- c["Gain 1 Fragile Regrowth each second"]={{}," Fragile Regrowth each second "}
- c["Gain 1 Fragile Regrowth each second 50% increased Life and Mana Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=1},[2]={flags=0,keywordFlags=0,name="ManaRegen",type="BASE",value=1}}," Fragile Regrowth each second 50% increased  "}
- c["Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"]={{}," Frenzy Charge every 1 second while at maximum Sacrificial Flame "}
--c["Gain 1 Killstreak per Power of slain enemies"]={{[1]={[1]={threshold=25,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Evasion",type="MORE",value=15},[2]={[1]={threshold=25,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="EnergyShield",type="MORE",value=15},[3]={[1]={threshold=150,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Condition:CanInflictHaunted",type="FLAG",value=true},[4]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Speed",type="INC",value=8},[5]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=8},[6]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=8}},nil}
-+c["Gain 1 Killstreak per Power of slain enemies"]={{[1]={[1]={threshold=25,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Evasion",type="MORE",value=15},[2]={[1]={threshold=25,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="EnergyShield",type="MORE",value=15},[3]={[1]={threshold=150,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Damage",type="INC",value=30},[4]={[1]={threshold=200,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Condition:CanInflictHaunted",type="FLAG",value=true},[5]={[1]={threshold=450,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=10},[6]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Speed",type="INC",value=8},[7]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=8},[8]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=8}},nil}
- c["Gain 1 Leviathan Scale every 4 seconds"]={{[1]={[1]={limit=10,type="Multiplier",var="LeviathanScale"},flags=0,keywordFlags=0,name="Armour",type="MORE",value=4},[2]={[1]={limit=10,type="Multiplier",var="LeviathanScale"},flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=25}},nil}
- c["Gain 1 Life on Kill per Level"]={{[1]={[1]={type="Condition",var="KilledRecently"},[2]={type="Multiplier",var="Level"},flags=0,keywordFlags=0,name="Life",type="BASE",value=1}},nil}
- c["Gain 1 Magic Barrier when you inflict Parried"]={{}," Magic Barrier when you inflict Parried "}
-diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index 26b49dba3..65c63fe50 100644
---- a/src/Data/Skills/act_int.lua
-+++ b/src/Data/Skills/act_int.lua
-@@ -26483,7 +26483,7 @@ skills["ContingencyPlanPlayer"] = {
- 				{ "movement_speed_+%_final_while_performing_action", -50 },
- 				{ "movement_speed_acceleration_+%_per_second_while_performing_action", 160 },
- 				{ "movement_speed_while_performing_action_locked_duration_%", 50 },
--				{ "contingency_plan_additional_traps_to_attempt_to_throw", 1 },
-+				{ "contingency_plan_additional_traps_to_attempt_to_throw", 2 },
- 				{ "contingency_plan_additional_max_number_of_active_traps", 4 },
- 			},
- 			stats = {
-diff --git a/src/Data/Skills/sup_dex.lua b/src/Data/Skills/sup_dex.lua
-index 55dd7652e..71dacf467 100644
---- a/src/Data/Skills/sup_dex.lua
-+++ b/src/Data/Skills/sup_dex.lua
-@@ -7632,8 +7632,9 @@ skills["SupportMultiTrapPlayer"] = {
- 			baseFlags = {
- 			},
- 			constantStats = {
--				{ "base_number_of_additional_traps_to_attempt_to_throw", 1 },
--				{ "support_clustertrap_damage_+%_final", -30 },
-+				{ "base_number_of_additional_traps_to_attempt_to_throw", 2 },
-+				{ "support_clustertrap_damage_+%_final", -20 },
-+				{ "base_added_cooldown_count", -1 },
- 			},
- 			stats = {
- 			},
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 5c6b76197..662fe794e 100644
+index 12a775ddb..57e600db4 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -942,7 +942,7 @@ Huge sets the radius to 11.
+@@ -955,7 +955,7 @@ Huge sets the radius to 11.
  	{ var = "multiplierRampage", type = "count", label = "# of Rampage Kills:", ifFlag = "Condition:Rampage", tooltip = "Rampage grants the following, up to 1000 stacks:\n\t1% increased Movement Speed per 20 Rampage\n\t2% increased Damage per 20 Rampage\nYou lose Rampage if you do not get a Kill within 5 seconds.", apply = function(val, modList, enemyModList)
  		modList:NewMod("Multiplier:Rampage", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
@@ -81,10 +22,10 @@ index 5c6b76197..662fe794e 100644
  	end },
  	{ var = "multiplierSoulEater", type = "count", label = "# of Soul Eater Stacks:", ifFlag = "Condition:CanHaveSoulEater", tooltip = "Soul Eater grants the following, up to a base of 45 stacks:\n\t5% increased Attack Speed\n\t5% increased Cast Speed\n\t1% increased character size per stack.", apply = function(val, modList, enemyModList)
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 8c768082a..68eee5f1e 100644
+index 3a14ce000..512632424 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -4606,7 +4606,9 @@ local specialModList = {
+@@ -4674,7 +4674,9 @@ local specialModList = {
  	["gain (%d+) killstreak per power of slain enemies"] = {
  		mod("Evasion", "MORE", 15, { type = "MultiplierThreshold", var = "Killstreak", threshold = 25 }),
  		mod("EnergyShield", "MORE", 15, { type = "MultiplierThreshold", var = "Killstreak", threshold = 25 }),

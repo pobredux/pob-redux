@@ -16,7 +16,7 @@ removed skill, is ignored. The Skill element saves it as triggerSource.
  2 files changed, 43 insertions(+)
 
 diff --git a/src/Classes/SkillsTab.lua b/src/Classes/SkillsTab.lua
-index 142e854ef..52193bc25 100644
+index a01529d3c..bc1d2f9e4 100644
 --- a/src/Classes/SkillsTab.lua
 +++ b/src/Classes/SkillsTab.lua
 @@ -322,6 +322,7 @@ function SkillsTabClass:LoadSkill(node, skillSetId)
@@ -36,7 +36,7 @@ index 142e854ef..52193bc25 100644
  				removedSource = entry.source,
  				removedSlot = entry.slot,
 diff --git a/src/Modules/CalcTriggers.lua b/src/Modules/CalcTriggers.lua
-index 8d4289680..fe080c8ff 100644
+index a5ce68bff..2e769123c 100644
 --- a/src/Modules/CalcTriggers.lua
 +++ b/src/Modules/CalcTriggers.lua
 @@ -289,6 +289,33 @@ local function isHitSource(env, skill, sourceCond, allowFakeHit, allowTriggered)
@@ -89,7 +89,7 @@ index 8d4289680..fe080c8ff 100644
  			local cachedData = getSourceData(env, skill)
  			if cachedData then
  				local sourceSkill = cachedData.ActiveSkill
-@@ -727,6 +761,7 @@ local function defaultTriggerHandler(env, actor, config)
+@@ -774,6 +808,7 @@ local function defaultTriggerHandler(env, actor, config)
  	local triggerName = skill.activeEffect.grantedEffect.name
  
  	local source, sourceData
@@ -97,7 +97,7 @@ index 8d4289680..fe080c8ff 100644
  	for _, candidate in ipairs(env.player.activeSkillList) do
  		local isSource
  		-- Skills that trigger on use don't need to Hit, such as Curses and Warcries
-@@ -736,6 +771,12 @@ local function defaultTriggerHandler(env, actor, config)
+@@ -783,6 +818,12 @@ local function defaultTriggerHandler(env, actor, config)
  			isSource = isHitSource(env, candidate, config.sourceCond, nil, config.allowTriggered)
  		end
  		if candidate ~= skill and isSource and (not config.fromSupport or isSupportedBy(candidate, skill.activeEffect.srcInstance)) then

@@ -1,130 +1,20 @@
-From 3f36d4fc7d6d2e537e6f7f68d2263e96c0f2bf60 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Tue, 22 Dec 2026 20:10:36 -0800
 Subject: [PATCH] Count Shade Life, Shade Duration, Scapegoat, Rage on Ignite,
  Catalytic Trigger and Lifelong Friend
 
 ---
- src/Data/ModCache.lua        | 34 +++++++++++++++++-----------------
  src/Data/SkillStatMap.lua    | 12 ++++++++++++
  src/Modules/CalcDefence.lua  | 25 +++++++++++++++++++++++++
  src/Modules/CalcOffence.lua  | 16 ++++++++++++++++
  src/Modules/CalcPerform.lua  | 15 +++++++++++++++
  src/Modules/CalcSections.lua |  9 +++++++++
  src/Modules/ModParser.lua    | 11 +++++++++++
- 7 files changed, 105 insertions(+), 17 deletions(-)
+ 6 files changed, 88 insertions(+)
 
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index a6dc0abf9..a0e4456ad 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -1668,7 +1668,7 @@ c["10% chance for Attacks to Maim on Hit against Bleeding Enemies 20% increased
- c["10% chance for Enemies you Kill to Explode, dealing 100%"]={{}," for Enemies you Kill to Explode, dealing 100% "}
- c["10% chance for Enemies you Kill to Explode, dealing 100% of their maximum Life as Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="ExplodeMod",type="LIST",value={amount=100,keyOfScaledMod="value",type="Physical",value=10}},[2]={flags=0,keywordFlags=0,name="CanExplode",type="FLAG",value=true}},nil}
- c["10% chance for Flasks you use to not consume Charges"]={{[1]={flags=0,keywordFlags=0,name="FlaskChanceNotConsumeCharges",type="BASE",value=10}},nil}
--c["10% chance per Ailment on Enemies you kill to gain a Cooldown use of your Traps"]={{[1]={flags=0,keywordFlags=4096,name="AdditionalCooldownUses",type="BASE",value=10}}," per Ailment  you kill to gain a  of your s "}
-+c["10% chance per Ailment on Enemies you kill to gain a Cooldown use of your Traps"]={{[1]={flags=0,keywordFlags=0,name="TrapCooldownUseChancePerAilmentOnKill",type="BASE",value=10}},nil}
- c["10% chance that if you would gain Endurance Charges, you instead gain up to maximum Endurance Charges"]={{[1]={flags=0,keywordFlags=0,name="FlaskCharges",type="BASE",value=10}}," that if you would gain Endurance , you instead gain up to maximum Endurance Charges "}
- c["10% chance that if you would gain Frenzy Charges, you instead gain up to your maximum number of Frenzy Charges"]={{[1]={flags=0,keywordFlags=0,name="FlaskCharges",type="BASE",value=10}}," that if you would gain Frenzy , you instead gain up to your maximum number of Frenzy Charges "}
- c["10% chance that if you would gain Power Charges, you instead gain up to"]={{[1]={flags=0,keywordFlags=0,name="FlaskCharges",type="BASE",value=10}}," that if you would gain Power , you instead gain up to "}
-@@ -2417,7 +2417,7 @@ c["13% increased Quantity of Gold Dropped by Slain Enemies"]={{}," Quantity of G
- c["13% increased Quantity of Items found when on Low Life"]={{[1]={[1]={type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="LootQuantity",type="INC",value=13}},nil}
- c["13% increased Quantity of Items found with a Magic Item Equipped"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="MagicItem"},flags=0,keywordFlags=0,name="LootQuantity",type="INC",value=13}},nil}
- c["13% increased Rarity of Items found"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=13}},nil}
--c["13% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=13}}," Shade  "}
-+c["13% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="ShadeDuration",type="INC",value=13}},nil}
- c["13% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=13}},nil}
- c["13% increased Skill Speed"]={{[1]={flags=0,keywordFlags=0,name="Speed",type="INC",value=13},[2]={flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=13},[3]={flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=13}},nil}
- c["13% increased Spell damage for each 200 total Mana you have Spent Recently"]={{[1]={[1]={div=200,type="Multiplier",var="ManaSpentRecently"},flags=2,keywordFlags=0,name="Damage",type="INC",value=13}},nil}
-@@ -2743,7 +2743,7 @@ c["15% increased Reservation Efficiency of Herald Skills"]={{[1]={[1]={skillType
- c["15% increased Reservation Efficiency of Skills"]={{[1]={flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=15}},nil}
- c["15% increased Sand Disk Travel Distance"]={{[1]={flags=0,keywordFlags=0,name="SandDiskTravelDistance",type="INC",value=15}},nil}
- c["15% increased Sand Disk Travel Distance 20% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="SandDiskTravelDistance",type="INC",value=15}},"  20% increased Physical Damage "}
--c["15% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=15}}," Shade  "}
-+c["15% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="ShadeDuration",type="INC",value=15}},nil}
- c["15% increased Shock Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockDuration",type="INC",value=15}},nil}
- c["15% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=15}},nil}
- c["15% increased Skill Speed"]={{[1]={flags=0,keywordFlags=0,name="Speed",type="INC",value=15},[2]={flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=15},[3]={flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=15}},nil}
-@@ -3413,7 +3413,7 @@ c["20% increased Rarity of Items found Your other Modifiers to Rarity of Items f
- c["20% increased Reload speed"]={{[1]={flags=1,keywordFlags=0,name="ReloadSpeed",type="INC",value=20}},nil}
- c["20% increased Reservation Efficiency of Herald Skills"]={{[1]={[1]={skillType=52,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=20}},nil}
- c["20% increased Sand Disk Travel Distance"]={{[1]={flags=0,keywordFlags=0,name="SandDiskTravelDistance",type="INC",value=20}},nil}
--c["20% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=20}}," Shade  "}
-+c["20% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="ShadeDuration",type="INC",value=20}},nil}
- c["20% increased Shock Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockDuration",type="INC",value=20}},nil}
- c["20% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=20}},nil}
- c["20% increased Skill Effect Duration for Plant Skills"]={{[1]={[1]={skillType=251,type="SkillType"},flags=0,keywordFlags=0,name="Duration",type="INC",value=20}},nil}
-@@ -3494,7 +3494,7 @@ c["20% of Blood Loss on enemies Leeched as Life on Killing Blow"]={{[1]={[1]={ty
- c["20% of Blood Loss on enemies Leeched as Life on Killing Blow Physical Damage with Hits is Lucky"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=262144,name="Life",type="BASE",value=20}}," Blood Loss  Leeched as  ing Blow Physical Damage  is Lucky "}
- c["20% of Blood Loss on enemies Leeched as Life on Killing Blow Physical Damage with Hits is Lucky Final Strikes can be performed twice in succession"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=262144,name="Life",type="BASE",value=20}}," Blood Loss  Leeched as  ing Blow Physical Damage  is Lucky Final Strikes can be performed twice in succession "}
- c["20% of Cold Damage taken as Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="ColdDamageTakenAsFire",type="BASE",value=20}},nil}
--c["20% of Damage from Hits is taken from your nearest Shade's Life before you"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="BASE",value=20}},"  from Hits is taken from your nearest Shade's Life before you "}
-+c["20% of Damage from Hits is taken from your nearest Shade's Life before you"]={{[1]={flags=0,keywordFlags=0,name="TakenFromShadeBeforeYou",type="BASE",value=20}},nil}
- c["20% of Damage from Hits is taken from your nearest Shade's Life before you Grants Skill: Scapegoat"]={{[1]={[1]={includeTransfigured=true,skillName="Scapegoat",type="SkillName"},flags=0,keywordFlags=0,name="Damage",type="BASE",value=20}},"  from Hits is taken from your nearest Shade's Life before you Grants Skill:"}
- c["20% of Damage is taken from Mana before Life"]={{[1]={flags=0,keywordFlags=0,name="DamageTakenFromManaBeforeLife",type="BASE",value=20}},nil}
- c["20% of Damage is taken from Mana before Life if you've"]={{[1]={flags=0,keywordFlags=0,name="DamageTakenFromManaBeforeLife",type="BASE",value=20}},"  if you've "}
-@@ -3883,7 +3883,7 @@ c["25% increased Reservation Efficiency of Companion Skills"]={{[1]={[1]={skillT
- c["25% increased Reservation Efficiency of Herald Skills"]={{[1]={[1]={skillType=52,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=25}},nil}
- c["25% increased Reservation Efficiency of Minion Skills"]={{[1]={[1]={skillType=6,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=25}},nil}
- c["25% increased Reservation Efficiency of Skills which create Undead Minions"]={{[1]={[1]={skillType=127,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=25}},nil}
--c["25% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=25}}," Shade  "}
-+c["25% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="ShadeDuration",type="INC",value=25}},nil}
- c["25% increased Shock Duration"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockDuration",type="INC",value=25}},nil}
- c["25% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=25}},nil}
- c["25% increased Skill Effect Duration for Grenade Skills"]={{[1]={[1]={skillType=159,type="SkillType"},flags=0,keywordFlags=0,name="Duration",type="INC",value=25}},nil}
-@@ -4041,7 +4041,7 @@ c["28% increased Freeze Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreez
- c["28% increased Glory generation"]={{[1]={flags=0,keywordFlags=0,name="GloryGeneration",type="INC",value=28}},nil}
- c["28% increased Life and Mana Recovery from Flasks"]={{[1]={flags=0,keywordFlags=0,name="FlaskLifeRecovery",type="INC",value=28},[2]={flags=0,keywordFlags=0,name="FlaskManaRecovery",type="INC",value=28}},nil}
- c["28% increased Pin Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyPinBuildup",type="INC",value=28}},nil}
--c["28% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=28}}," Shade  "}
-+c["28% increased Shade duration"]={{[1]={flags=0,keywordFlags=0,name="ShadeDuration",type="INC",value=28}},nil}
- c["28% increased Stun Buildup"]={{[1]={flags=0,keywordFlags=0,name="EnemyHeavyStunBuildup",type="INC",value=28}},nil}
- c["28% increased Totem Placement speed"]={{[1]={flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=28}},nil}
- c["28% increased Warcry Cooldown Recovery Rate"]={{[1]={flags=0,keywordFlags=4,name="CooldownRecovery",type="INC",value=28}},nil}
-@@ -8854,7 +8854,7 @@ c["Gain 1 Rage on Melee Hit"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanG
- c["Gain 1 Rage on Melee Hit while a Buried Blade is in your Presence"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
- c["Gain 1 Rage when you kill an enemy affected by Abyssal Wasting"]={{}," Rage  affected by Abyssal Wasting "}
- c["Gain 1 Rage when you kill an enemy affected by Abyssal Wasting Abyssal Wasting also applies -10% to Fire Resistance"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="FireResist",type="BASE",value=1}}," Rage  affected by Abyssal Wasting Abyssal Wasting also applies -10% to  "}
--c["Gain 1 Rage when your Hit Ignites a target"]={{}," Rage when your Hit Ignites a target "}
-+c["Gain 1 Rage when your Hit Ignites a target"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
- c["Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies"]={{},nil}
- c["Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies 15% more Damage against Rare and Unique enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="RareOrUnique"},flags=0,keywordFlags=0,name="Damage",type="BASE",value=1}}," Reaper's Touch per Power of slain Rare or Unique Enemies 15% more   "}
- c["Gain 1 Reaper's Touch per Power of slain Rare or Unique Enemies Culling Strike"]={{}," Reaper's Touch per Power of slain Rare or Unique Enemies Culling Strike "}
-@@ -10516,8 +10516,8 @@ c["Minions Revive 15% faster"]={{[1]={flags=0,keywordFlags=0,name="MinionRevival
- c["Minions Revive 20% faster"]={{[1]={flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=20}},nil}
- c["Minions Revive 25% faster"]={{[1]={flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=25}},nil}
- c["Minions Revive 25% slower"]={{[1]={flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=-25}},nil}
--c["Minions Revive 30% faster if all your Minions are Companions"]={nil,"Revive 30% faster if all your Minions are Companions "}
--c["Minions Revive 35% faster if all your Minions are Companions"]={nil,"Revive 35% faster if all your Minions are Companions "}
-+c["Minions Revive 30% faster if all your Minions are Companions"]={{[1]={[1]={type="Condition",var="OnlyCompanions"},flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=30}},nil}
-+c["Minions Revive 35% faster if all your Minions are Companions"]={{[1]={[1]={type="Condition",var="OnlyCompanions"},flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=35}},nil}
- c["Minions Revive 40% slower"]={{[1]={flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=-40}},nil}
- c["Minions Revive 50% faster"]={{[1]={flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=50}},nil}
- c["Minions Revive 50% slower"]={{[1]={flags=0,keywordFlags=0,name="MinionRevivalSpeed",type="INC",value=-50}},nil}
-@@ -11418,14 +11418,14 @@ c["Select a Skill learned from your time with a Warband Enables a set of passive
- c["Select a Warband to reveal new Passive Skills"]={nil,"Select a Warband to reveal new Passive Skills "}
- c["Select a clever trick learned in your youth"]={nil,"Select a clever trick learned in your youth "}
- c["Sentinels of Purity deal 85% increased Damage"]={{[1]={[1]={skillName="Herald of Purity",type="SkillName"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Damage",type="INC",value=85}}}},nil}
--c["Shade duration is infinite"]={nil,"Shade duration is infinite "}
--c["Shades cannot be damaged by enemies while you have no Equipped Helmet"]={nil,"Shades cannot be damaged by enemies while you have no Equipped Helmet "}
-+c["Shade duration is infinite"]={{[1]={flags=0,keywordFlags=0,name="ShadeDurationIsInfinite",type="FLAG",value=true}},nil}
-+c["Shades cannot be damaged by enemies while you have no Equipped Helmet"]={{[1]={[1]={type="Condition",var="NoHelmet"},flags=0,keywordFlags=0,name="ShadesCannotBeDamaged",type="FLAG",value=true}},nil}
- c["Shades cannot be damaged by enemies while you have no Equipped Helmet Shade duration is infinite"]={nil,"Shades cannot be damaged by enemies while you have no Equipped Helmet Shade duration is infinite "}
--c["Shades have 13% increased maximum Life"]={nil,"Shades have 13% increased maximum Life "}
--c["Shades have 15% increased maximum Life"]={nil,"Shades have 15% increased maximum Life "}
--c["Shades have 20% increased maximum Life"]={nil,"Shades have 20% increased maximum Life "}
--c["Shades have 25% increased maximum Life"]={nil,"Shades have 25% increased maximum Life "}
--c["Shades have 28% increased maximum Life"]={nil,"Shades have 28% increased maximum Life "}
-+c["Shades have 13% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="ShadeLife",type="INC",value=13}},nil}
-+c["Shades have 15% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="ShadeLife",type="INC",value=15}},nil}
-+c["Shades have 20% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="ShadeLife",type="INC",value=20}},nil}
-+c["Shades have 25% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="ShadeLife",type="INC",value=25}},nil}
-+c["Shades have 28% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="ShadeLife",type="INC",value=28}},nil}
- c["Shapeshift Skills have 15% increased Skill Effect Duration"]={{[1]={[1]={skillType=157,type="SkillType"},flags=0,keywordFlags=0,name="Duration",type="INC",value=15}},nil}
- c["Shapeshift Skills have 30% increased Skill Effect Duration"]={{[1]={[1]={skillType=157,type="SkillType"},flags=0,keywordFlags=0,name="Duration",type="INC",value=30}},nil}
- c["Share Charges with Allies in your Presence"]={nil,"Share Charges with "}
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 4e9a1017b..c6894e862 100644
+index 3b124a5bc..415208625 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
 @@ -20,6 +20,18 @@ return function(mod, flag, skill)
@@ -147,10 +37,10 @@ index 4e9a1017b..c6894e862 100644
  	skill("durationSecondary", nil),
  	div = 1000,
 diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
-index a0b28fdb7..cbfa65f57 100644
+index d60abb405..4d2bc159a 100644
 --- a/src/Modules/CalcDefence.lua
 +++ b/src/Modules/CalcDefence.lua
-@@ -515,6 +515,9 @@ function calcs.reducePoolsByDamage(poolTable, damageTable, actor)
+@@ -534,6 +534,9 @@ function calcs.reducePoolsByDamage(poolTable, damageTable, actor)
  		if output.TotalCompanionLife then
  			alliesTakenBeforeYou["companion"] = { remaining = output.TotalCompanionLife, percent = output.CompanionAllyDamageMitigation / 100 }
  		end
@@ -160,7 +50,7 @@ index a0b28fdb7..cbfa65f57 100644
  		if output.AlliedEnergyShield then
  			alliesTakenBeforeYou["soulLink"] = { remaining = output.AlliedEnergyShield, percent = output.SoulLinkMitigation / 100 }
  		end
-@@ -741,6 +744,9 @@ local function incomingDamageBreakdown(breakdownTable, poolsRemaining, output)
+@@ -760,6 +763,9 @@ local function incomingDamageBreakdown(breakdownTable, poolsRemaining, output)
  	if output.TotalCompanionLife and output.TotalCompanionLife > 0 then
  		t_insert(breakdownTable, s_format("\t%d "..colorCodes.GEM.."Total Companion Life ^7(%d remaining)", output.TotalCompanionLife - poolsRemaining.AlliesTakenBeforeYou["companion"].remaining, poolsRemaining.AlliesTakenBeforeYou["companion"].remaining))
  	end
@@ -170,7 +60,7 @@ index a0b28fdb7..cbfa65f57 100644
  	if output.AlliedEnergyShield and output.AlliedEnergyShield > 0 then
  		t_insert(breakdownTable, s_format("\t%d "..colorCodes.GEM.."Total Allied Energy shield ^7(%d remaining)", output.AlliedEnergyShield - poolsRemaining.AlliesTakenBeforeYou["soulLink"].remaining, poolsRemaining.AlliesTakenBeforeYou["soulLink"].remaining))
  	end
-@@ -2170,6 +2176,9 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+@@ -2215,6 +2221,9 @@ local function numberOfHitsToDie(output, actor, DamageIn)
  	if output.TotalCompanionLife then
  		alliesTakenBeforeYou["companion"] = { remaining = output.TotalCompanionLife, percent = output.CompanionAllyDamageMitigation / 100 }
  	end
@@ -180,7 +70,7 @@ index a0b28fdb7..cbfa65f57 100644
  	if output.AlliedEnergyShield then
  		alliesTakenBeforeYou["soulLink"] = { remaining = output.AlliedEnergyShield, percent = output.SoulLinkMitigation / 100 }
  	end
-@@ -3306,6 +3315,12 @@ function calcs.buildDefenceEstimations(env, actor)
+@@ -3361,6 +3370,12 @@ function calcs.buildDefenceEstimations(env, actor)
  			output["TotalRadianceSentinelLife"] = modDB:Sum("BASE", nil, "TotalRadianceSentinelLife")
  		end
  
@@ -193,7 +83,7 @@ index a0b28fdb7..cbfa65f57 100644
  		-- from companions
  		local companionMitigation = modDB:Sum("BASE", nil, "TakenFromCompanionBeforeYou")
  		local companionMitigationFromDeflected = modDB:Sum("BASE", nil, "TakenFromCompanionBeforeYouFromDeflected")
-@@ -3854,6 +3869,16 @@ function calcs.buildDefenceEstimations(env, actor)
+@@ -3909,6 +3924,16 @@ function calcs.buildDefenceEstimations(env, actor)
  				local poolProtected = output["TotalRadianceSentinelLife"] / (output["RadianceSentinelAllyDamageMitigation"] / 100) * (1 - output["RadianceSentinelAllyDamageMitigation"] / 100)
  				output[damageType.."TotalHitPool"] = m_max(output[damageType.."TotalHitPool"] - poolProtected, 0) + m_min(output[damageType.."TotalHitPool"], poolProtected) / (1 - output["RadianceSentinelAllyDamageMitigation"] / 100)
  			end
@@ -211,7 +101,7 @@ index a0b28fdb7..cbfa65f57 100644
  			if output["TotalCompanionLife"] and output["TotalCompanionLife"] > 0 then
  				if output["CompanionAllyDamageMitigation"] >= 100 then
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index d78a38001..3f6edc037 100644
+index 15d3f5c9b..d8c72d2dc 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
 @@ -2115,6 +2115,22 @@ local function calcOffence(env, actor, activeSkill)
@@ -238,10 +128,10 @@ index d78a38001..3f6edc037 100644
  		local MinionRevivalSpeedMod = calcLib.mod(skillModList, skillCfg, "MinionRevivalSpeed")
  		local baseMinionRevivalTime = skillModList:Override(skillCfg, "BaseReviveTime") or (activeSkill.skillTypes[SkillType.CreatesCompanion] and data.misc.CompanionRevivalTimeBase or data.misc.MinionRevivalTimeBase)
 diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
-index b58b3e120..fc841f514 100644
+index 33bf3243a..58859f43b 100644
 --- a/src/Modules/CalcPerform.lua
 +++ b/src/Modules/CalcPerform.lua
-@@ -1676,6 +1676,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -1685,6 +1685,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  	local minionTypeCount, undeadMinionTypeCount, ammoTypeCount, grenadeTypeCount = 0, 0, 0, 0
  	local minionCount, minionType, undeadMinionType, ammoType, grenadeType = { }, { }, { }, { }, { }
  	local loyaltyRedirect
@@ -249,7 +139,7 @@ index b58b3e120..fc841f514 100644
  	for _, activeSkill in ipairs(env.player.activeSkillList) do
  		local skillFlags
  		if env.mode == "CALCS" then
-@@ -1817,6 +1818,8 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -1826,6 +1827,8 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  		env.modDB.multipliers["GrenadeTypes"] = grenadeTypeCount
  		if activeSkill.activeEffect.grantedEffect and activeSkill.skillTypes[SkillType.CreatesCompanion] then
  			modDB:NewMod("Condition:HaveCompanion", "FLAG", true, activeSkill.activeEffect.grantedEffect.name)
@@ -258,7 +148,7 @@ index b58b3e120..fc841f514 100644
  		end
  		if env.mode_buffs and skillFlags.warcry then
  			if activeSkill.activeEffect.grantedEffect.name == "Infernal Cry" and not modDB:Flag(nil, "InfernalActive") then
-@@ -1835,6 +1838,9 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -1844,6 +1847,9 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  			activeSkill.infoTrigger = "Saviour"
  		end
  	end
@@ -268,7 +158,7 @@ index b58b3e120..fc841f514 100644
  	-- Stat sorting category calcs
  	output.EffectiveLootRarityMod = calcLib.mod(modDB, nil, "LootRarity")
  	output.Spirit = m_floor(calcLib.val(modDB, nil, "Spirit"))
-@@ -3918,6 +3924,15 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3932,6 +3938,15 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  		modDB:NewMod("TotalCompanionLife", "BASE", totalCompanionLife, "Companions")
  		env.player.companionLifeList = companionLifeList
  	end
@@ -319,10 +209,10 @@ index ef4961036..2991852a4 100644
  		{ format = "{0:output:AlliedEnergyShield}",
  			{ breakdown = "AlliedEnergyShield" },
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 51b1484a5..69982c712 100644
+index a957b026d..bc83cabb0 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -557,6 +557,7 @@ local modNameList = {
+@@ -558,6 +558,7 @@ local modNameList = {
  	["maximum valour"] = "MaximumValour",
  	["maximum darkness"] = "MaximumDarkness",
  	["shade limit"] = "ShadeLimit",
@@ -330,7 +220,7 @@ index 51b1484a5..69982c712 100644
  	["damage with shades"] = "ShadeDamage",
  	["parried debuff magnitude"] = "ParryDebuffMagnitude",
  	["parried debuff duration"] = "ParryDebuffDuration",
-@@ -3144,6 +3145,9 @@ local specialModList = {
+@@ -3167,6 +3168,9 @@ local specialModList = {
  	["gain %d+ rage on hit with axes or swords"] = {
  		flag("Condition:CanGainRage"),
  	},
@@ -340,7 +230,7 @@ index 51b1484a5..69982c712 100644
  	["gain %d+ rage on melee hit"] = {
  		flag("Condition:CanGainRage"),
  	},
-@@ -4683,6 +4687,12 @@ local specialModList = {
+@@ -4711,6 +4715,12 @@ local specialModList = {
  	["ambushing skills that consume darkness count as consuming (%d+)%% reduced amount of darkness"] = function(num) return { mod("DarknessEffect", "INC", -num, { type = "Condition", var = "Ambushing" }) } end,
  	["regenerate (%d+) darkness per second"] = function(num) return { mod("DarknessRegen", "BASE", num), flag("Condition:CanGainDarkness") } end,
  	["darkness remnants you create also grant (%d+) shadowcloak"] = { flag("Condition:CanGainShadowcloak"), flag("Condition:CanGainDarkness") },
@@ -353,7 +243,7 @@ index 51b1484a5..69982c712 100644
  	["enemies within 2 metres of your shades are haunted"] = { flag("Condition:CanInflictHaunted") },
  	["inflict haunted for (%d+) seconds on blinding an enemy"] = { flag("Condition:CanInflictHaunted") },
  	["trigger engulf in darkness on hit with chaos skills"] = { flag("Condition:CanGainDarkness") },
-@@ -5171,6 +5181,7 @@ local specialModList = {
+@@ -5202,6 +5212,7 @@ local specialModList = {
  	} end,
  	-- Minions
  	["minions revive (%d+)%% faster"] = function(num) return { mod("MinionRevivalSpeed", "INC", num) } end,

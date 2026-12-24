@@ -1,75 +1,19 @@
-From 2d8ae920ecdae0fd6e0ae3e8b4aedc7eee07eb00 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Tue, 22 Dec 2026 09:14:30 -0800
 Subject: [PATCH] Count timed, alternating and Heavy Stun Boosts by their
  uptime
 
 ---
- src/Data/ModCache.lua         |  14 ++--
  src/Modules/CalcOffence.lua   | 119 +++++++++++++++++++++++++++++++---
- src/Modules/CalcSections.lua  |  17 +++++
+ src/Modules/CalcSections.lua  |  19 ++++++
  src/Modules/CalcSetup.lua     |   3 +-
  src/Modules/ConfigOptions.lua |   4 ++
  src/Modules/ModParser.lua     |  23 +++++++
- 6 files changed, 164 insertions(+), 16 deletions(-)
+ 5 files changed, 159 insertions(+), 9 deletions(-)
 
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 8a2ce73ab..b9e0968a7 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -8718,10 +8718,10 @@ c["Every Rage also grants you 1% increased Minion Damage"]={{[1]={flags=0,keywor
- c["Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area"]={nil,"Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area "}
- c["Every five Rage also grants you 2% increased Minion Attack Speed"]={nil,"Every five Rage also grants you 2% increased Minion Attack Speed "}
- c["Every five Rage also grants you 2% increased Minion Attack Speed Every Rage also grants you 1% increased Minion Damage"]={nil,"Every five Rage also grants you 2% increased Minion Attack Speed Every Rage also grants you 1% increased Minion Damage "}
--c["Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted"]={nil,"Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted "}
-+c["Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted"]={{[1]={[1]={skillType=93,type="SkillType"},[2]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="AncestralEmpowerment",type="FLAG",value=true},[2]={[1]={skillType=93,type="SkillType"},[2]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="Condition:AncestrallyBoosted",type="FLAG",value=true}},nil}
- c["Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted"]={nil,"Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted "}
- c["Every second Slam Skill you use yourself is Ancestrally Boosted"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AncestralEmpowerment",type="FLAG",value=true},[2]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="Condition:AncestrallyBoosted",type="FLAG",value=true}},nil}
--c["Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted"]={nil,"Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted "}
-+c["Every second Strike Skill you use while Shapeshifted is Ancestrally Boosted"]={{[1]={[1]={skillType=21,type="SkillType"},[2]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="EverySecondStrikeBoosted",type="FLAG",value=true},[2]={[1]={skillType=21,type="SkillType"},[2]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="Condition:AncestrallyBoosted",type="FLAG",value=true}},nil}
- c["Every second, inflicts Critical Weakness on enemies in your Presence for 1 second"]={{[1]={flags=0,keywordFlags=0,name="ApplyCriticalWeakness",type="FLAG",value=true}},nil}
- c["Every second, inflicts Critical Weakness on enemies in your Presence for 15 seconds"]={{[1]={flags=0,keywordFlags=0,name="ApplyCriticalWeakness",type="FLAG",value=true}},nil}
- c["Every second, inflicts Critical Weakness on enemies in your Presence for 18 seconds"]={{[1]={flags=0,keywordFlags=0,name="ApplyCriticalWeakness",type="FLAG",value=true}},nil}
-@@ -9218,7 +9218,7 @@ c["Gain Onslaught for 4 seconds when a Minion Dies"]={{[1]={flags=0,keywordFlags
- c["Gain Onslaught for 4 seconds when a Minion Dies +25 to Spirit while you have at least 200 Strength"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={stat="Str",threshold=200,type="StatThreshold"},flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}}}},"  when a  Dies +25 to   "}
- c["Gain Onslaught for 4 seconds when a Minion Dies Gain Onslaught for 4 seconds when a Minion Dies"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}}}},"  when a  Dies Gain   when a Minion Dies "}
- c["Gain Onslaught for 4 seconds when a Minion Dies You and Allies in your Presence have 12% increased Attack Speed"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true},onlyAllies=true}}},"  when a  Dies You and 12% increased  "}
--c["Gain Onslaught for 8 seconds on Killing Blow with Boosted Skills"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},"  ing Blow with Boosted Skills "}
-+c["Gain Onslaught for 8 seconds on Killing Blow with Boosted Skills"]={{[1]={[1]={type="Condition",var="KilledWithBoostedRecently"},flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},nil}
- c["Gain Onslaught when you use a Flask"]={{[1]={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}}," when you use a Flask "}
- c["Gain Onslaught when you use a Flask Remove Poison on you when you use a Life Flask"]={{[1]={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}}," when you use a Flask Remove Poison on you when you use a  Flask "}
- c["Gain Overencumbrance for 4 seconds when you Dodge Roll"]={nil,"Overencumbrance  when you Dodge Roll "}
-@@ -11701,7 +11701,7 @@ c["Storm and Plant Spells: deal 50% more damage cost 50% less have 75% less dura
- c["Strength can satisfy other Attribute Requirements of Melee Weapons and Melee Skills"]={{[1]={flags=0,keywordFlags=0,name="StrengthSatisfiesMeleeWeaponsAndSkills",type="FLAG",value=true}},nil}
- c["Strike skills which create Bells are Ancestrally Boosted"]={nil,"Strike skills which create Bells are Ancestrally Boosted "}
- c["Strike skills which create Bells are Ancestrally Boosted Skills which create Bells have +2 to Limit"]={nil,"Strike skills which create Bells are Ancestrally Boosted Skills which create Bells have +2 to Limit "}
--c["Strikes are Ancestrally Boosted, no more than once every 6 seconds"]={nil,"Strikes are Ancestrally Boosted, no more than once every 6 seconds "}
-+c["Strikes are Ancestrally Boosted, no more than once every 6 seconds"]={{[1]={[1]={skillType=21,type="SkillType"},flags=0,keywordFlags=0,name="AncestralBoostRate",type="BASE",value=0.16666666666667},[2]={[1]={skillType=21,type="SkillType"},flags=0,keywordFlags=0,name="Condition:AncestrallyBoosted",type="FLAG",value=true}},nil}
- c["Strikes are Ancestrally Boosted, no more than once every 6 seconds Adds 138 to 242 Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="ColdMin",type="BASE",value=138},[2]={flags=0,keywordFlags=0,name="ColdMax",type="BASE",value=242}},"Strikes are Ancestrally Boosted, no more than once every 6 seconds  "}
- c["Strikes deal Splash Damage"]={nil,"Strikes deal Splash Damage "}
- c["Strikes deal Splash Damage 172% increased Physical Damage"]={nil,"Strikes deal Splash Damage 172% increased Physical Damage "}
-@@ -11797,7 +11797,7 @@ c["The Effect of Chill on you is reversed"]={{[1]={flags=0,keywordFlags=0,name="
- c["The final bolt of Crossbow Attacks inflicts Bleeding on Hit"]={nil,"The final bolt of Crossbow Attacks inflicts Bleeding on Hit "}
- c["The next 3 Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted"]={nil,"The next 3 Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted "}
- c["The next 3 Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted Ancestral Boost has 25% increased effect on your skills per summoned Spirit of Ngamahu"]={nil,"The next 3 Fire Spells you cast after gaining a Fire Infusion are Ancestrally Boosted Ancestral Boost has 25% increased effect on your skills per summoned Spirit of Ngamahu "}
--c["The next Attack you use within 4 seconds after Heavy Stunning a Rare or Unique Enemy is Ancestrally Boosted"]={nil,"The next Attack you use within 4 seconds after Heavy Stunning a Rare or Unique Enemy is Ancestrally Boosted "}
-+c["The next Attack you use within 4 seconds after Heavy Stunning a Rare or Unique Enemy is Ancestrally Boosted"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="RareOrUnique"},flags=1,keywordFlags=0,name="AncestralBoostOnHeavyStun",type="FLAG",value=true}},nil}
- c["The next Attack you use within 4 seconds after Heavy Stunning a Rare or Unique Enemy is Ancestrally Boosted Ancestrally Boosted Attacks deal 30% increased Damage"]={nil,"The next Attack you use within 4 seconds after Heavy Stunning a Rare or Unique Enemy is Ancestrally Boosted Ancestrally Boosted Attacks deal 30% increased Damage "}
- c["The next Fire Spell you cast yourself after using a Warcry is Ancestrally Boosted"]={nil,"The next Fire Spell you cast yourself after using a Warcry is Ancestrally Boosted "}
- c["Third Trap: +40% Surpassing chance to Rearm"]={nil,"Third Trap: +40% Surpassing chance to Rearm "}
-@@ -12310,8 +12310,8 @@ c["Your Shades are Spectral"]={nil,"Your Shades are Spectral "}
- c["Your Skills treat Electrocuted targets as though also Frozen Can Consume Electrocution from targets as though it was Freeze"]={nil,"Your Skills treat Electrocuted targets as though also Frozen Can Consume Electrocution from targets as though it was Freeze "}
- c["Your Spells are disabled"]={{[1]={[1]={skillType=2,type="SkillType"},flags=0,keywordFlags=0,name="DisableSkill",type="FLAG",value=true}},nil}
- c["Your Spells have Culling Strike"]={{[1]={flags=2,keywordFlags=0,name="CanCull",type="FLAG",value=1}},nil}
--c["Your Strikes are Holyflame Boosted once every 8 seconds"]={nil,"Your Strikes are Holyflame Boosted once every 8 seconds "}
--c["Your Strikes are Vampirically Boosted once every 6 seconds"]={nil,"Your Strikes are Vampirically Boosted once every 6 seconds "}
-+c["Your Strikes are Holyflame Boosted once every 8 seconds"]={{[1]={[1]={skillType=21,type="SkillType"},flags=0,keywordFlags=0,name="HolyflameBoostRate",type="BASE",value=0.125},[2]={[1]={skillType=21,type="SkillType"},flags=0,keywordFlags=0,name="Condition:Empowered",type="FLAG",value=true}},nil}
-+c["Your Strikes are Vampirically Boosted once every 6 seconds"]={{[1]={[1]={skillType=21,type="SkillType"},flags=0,keywordFlags=0,name="VampiricBoostRate",type="BASE",value=0.16666666666667},[2]={[1]={skillType=21,type="SkillType"},flags=0,keywordFlags=0,name="Condition:Empowered",type="FLAG",value=true}},nil}
- c["Your Totem Limit is doubled"]={{[1]={[1]={globalLimit=100,globalLimitKey="ActiveTotemLimitDoubledLimit",type="Multiplier",var="ActiveTotemLimitDoubled"},flags=0,keywordFlags=0,name="ActiveTotemLimit",type="MORE",value=100},[2]={flags=0,keywordFlags=0,name="Multiplier:ActiveTotemLimitDoubled",type="OVERRIDE",value=1}},nil}
- c["Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to 180% of their maximum Life"]={nil,"Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to 180% of their maximum Life "}
- c["Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to 200% of their maximum Life"]={nil,"Your Totems Ignite Enemies within a radius of 2 metres as though dealing Base Fire Damage equal to 200% of their maximum Life "}
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 0c54d6f6b..434e6d5aa 100644
+index fddf5b241..f78ef152e 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
 @@ -778,6 +778,45 @@ local function calcPooledDualWieldLeech(mhOutput, ohOutput, res, mhInstances, oh
@@ -174,7 +118,7 @@ index 0c54d6f6b..434e6d5aa 100644
  			t_insert(lines, s_format("= %.2f%% ^8(%s)", output.AncestralCallUptimeRatio, uptime == 1 and "boost uptime, capped at 100%" or "boost uptime"))
  			if repeatInterval then
  				t_insert(lines, "Assumes Ancestral Call repeats on cooldown while channelling.")
-@@ -3839,6 +3890,7 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3856,6 +3907,7 @@ local function calcOffence(env, actor, activeSkill)
  	local strikesPerUse = not output.HitSpeed and not activeSkill.skillTypes[SkillType.Channel] and skillData.averageBurstHits or 1
  	if env.mode_combat and actor == env.player then
  		calcAncestorStrikes(activeSkill, output, breakdown, strikesPerUse)
@@ -182,7 +126,7 @@ index 0c54d6f6b..434e6d5aa 100644
  	end
  	if skillFlags.melee and activeSkill.skillTypes[SkillType.Strike] then
  		local targets = 1 + skillModList:Sum("BASE", skillCfg, "AdditionalStrikeTarget")
-@@ -4215,6 +4267,7 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4232,6 +4284,7 @@ local function calcOffence(env, actor, activeSkill)
  		end
  
  		output.FistOfWarDamageEffect = 1
@@ -190,7 +134,7 @@ index 0c54d6f6b..434e6d5aa 100644
  		output.AncestralEmpowermentDamageEffect = 1
  		output.AncestralEmpowermentCombinedDamageEffect = 1
  		if env.mode_combat then
-@@ -4239,6 +4292,14 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4256,6 +4309,14 @@ local function calcOffence(env, actor, activeSkill)
  			local ancestrallyBoostedMoreDamageMulti = skillModList:Sum("BASE", cfg, "AncestralBoostMoreDamage") / 100
  
  			globalOutput.FistOfWarCooldown = skillModList:Sum("BASE", cfg, "FistOfWarCooldown") or 0
@@ -205,7 +149,7 @@ index 0c54d6f6b..434e6d5aa 100644
  			if skillModList:Flag(cfg, "AncestralEmpowerment") and activeSkill.skillTypes[SkillType.Slam] and not activeSkill.skillTypes[SkillType.Vaal] and not activeSkill.skillTypes[SkillType.OtherThingUsesSkill] then
  				if globalOutput.FistOfWarCooldown ~= 0 then -- get the fist of war calcs in output to use in Empowerment
  					calcAncestralBoost(output, "Fist Of War", ancestrallyBoostedMoreDamageMulti, nil, true)
-@@ -4263,8 +4324,8 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4280,8 +4341,8 @@ local function calcOffence(env, actor, activeSkill)
  		-- Ancestrally Boosted attacks are also Empowered, so we need to check for the highest uptime among both lists
  		-- we can use these ratio flags to max the uptime for attacks/skills that guarantee Ancestrally Boosted or Empowered in specific cases like Crescendo III
  		local maxEmpoweredUptimeRatio = (skillModList:Flag(cfg, "MaxBoostedUptimeRatio") or skillModList:Flag(cfg, "MaxEmpoweredUptimeRatio")) and 100
@@ -216,7 +160,7 @@ index 0c54d6f6b..434e6d5aa 100644
  		local combinedList = {}
  		for _, ratio in ipairs(warcryList) do
  			t_insert(combinedList, ratio)
-@@ -4325,6 +4386,25 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4342,6 +4403,25 @@ local function calcOffence(env, actor, activeSkill)
  			end
  			t_insert(globalBreakdown.BoostedAttackUptimeRatio, s_format("= %d%%", globalOutput.BoostedAttackUptimeRatio))
  		end
@@ -242,7 +186,7 @@ index 0c54d6f6b..434e6d5aa 100644
  		if globalOutput.BoostedAttackUptimeRatio > 0 and not globalOutput.BoostedAttackUptimeRatioCalculated then
  			local incBoostedAttacks = skillModList:Sum("INC", cfg, "AncestralBoostDamage")
  			local incAoEBoostedAttacks = skillModList:Sum("INC", cfg, "AncestralBoostAreaOfEffect")
-@@ -4823,6 +4903,9 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4840,6 +4920,9 @@ local function calcOffence(env, actor, activeSkill)
  						if output.FistOfWarDamageEffect ~= 1 then
  							t_insert(breakdown[damageType], s_format("x %.2f ^8(fist of war effect modifier)", output.FistOfWarDamageEffect))
  						end
@@ -252,7 +196,7 @@ index 0c54d6f6b..434e6d5aa 100644
  						if output.AncestralEmpowermentDamageEffect ~= 1 then
  							t_insert(breakdown[damageType], s_format("x %.2f ^8(ancestral empowerment effect modifier)", output.AncestralEmpowermentDamageEffect))
  						end
-@@ -4837,9 +4920,9 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4854,9 +4937,9 @@ local function calcOffence(env, actor, activeSkill)
  						end
  					end
  					if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
@@ -264,7 +208,7 @@ index 0c54d6f6b..434e6d5aa 100644
  					end
  					local allMult = output.allMult
  					if pass == 1 then
-@@ -7501,6 +7584,25 @@ local function blendHeavyStunOutput(output, stunnedOutput, uptime)
+@@ -7526,6 +7609,25 @@ local function blendHeavyStunOutput(output, stunnedOutput, uptime)
  	end
  end
  
@@ -290,7 +234,7 @@ index 0c54d6f6b..434e6d5aa 100644
  -- Performs all offensive calculations
  -- When the enemy is Heavy Stunned for only part of the time, the calculations are run against a Heavy Stunned and a normal
  -- enemy, and the results are averaged by the share of the time the enemy spends Heavy Stunned
-@@ -7508,6 +7610,7 @@ end
+@@ -7533,6 +7635,7 @@ end
  ---@param actor Actor
  ---@param activeSkill ActiveSkill
  function calcs.offence(env, actor, activeSkill)
@@ -299,7 +243,7 @@ index 0c54d6f6b..434e6d5aa 100644
  	local selectedUptime = tonumber(uptimeSetting)
  	if uptimeSetting ~= "CALCULATED" and not (selectedUptime and selectedUptime > 0 and selectedUptime < 100) then
 diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
-index 97aceb6d9..6b91d38df 100644
+index 940a9c956..0262b44b5 100644
 --- a/src/Modules/CalcSections.lua
 +++ b/src/Modules/CalcSections.lua
 @@ -507,6 +507,25 @@ return {
@@ -329,10 +273,10 @@ index 97aceb6d9..6b91d38df 100644
  	  { haveOutput = "AverageDamage", format = "{2:output:AvgAncestralCallDamageEffect}", { breakdown = "AvgAncestralCallDamageEffect"}, },
  	  { haveOutput = "AverageDamage", format = "{2:output:AvgAncestralCallDamage}", { breakdown = "AvgAncestralCallDamage" }},
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 0c0727a11..3d88f04be 100644
+index 0d2c4b7dd..2f4e39d73 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -1073,8 +1073,9 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -1094,8 +1094,9 @@ function calcs.initEnv(build, mode, override, specEnv)
  		modDB:NewMod("Multiplier:AncestralBoostEffect", "BASE", 1, "Base", { type = "Condition", var = "AncestrallyBoosted" })
  		modDB:NewMod("AncestralBoostMoreDamage", "BASE", 30, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "AncestrallyBoosted" })
  		modDB:NewMod("AncestralBoostAreaOfEffect", "INC", 25, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "AncestrallyBoosted" })
@@ -344,10 +288,10 @@ index 0c0727a11..3d88f04be 100644
  		modDB:NewMod("Multiplier:PuppetMasterEffect", "BASE", 100, "Base")
  		modDB:NewMod("MinionModifier", "LIST", { mod = modLib.createMod("Damage", "INC", 0.1, "Puppet Master", { type = "Condition", var = "CommandableSkill" }) }, "Puppet Master", { type = "Multiplier", var = "PuppetMasterStack", limitVar = "PuppetMasterStacksMax" }, { type = "Multiplier", var = "PuppetMasterEffect" })
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index ca462286f..172d020e2 100644
+index 8873d2560..ffef61bd5 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -1224,6 +1224,10 @@ Huge sets the radius to 11.
+@@ -1229,6 +1229,10 @@ Huge sets the radius to 11.
  	{ var = "conditionKilledRecently", type = "check", label = "Have you Killed Recently?", ifCond = "KilledRecently", apply = function(val, modList, enemyModList)
  		modList:NewMod("Condition:KilledRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
  	end },
@@ -359,10 +303,10 @@ index ca462286f..172d020e2 100644
  		modList:NewMod("Multiplier:EnemyKilledRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  		modList:NewMod("Condition:KilledRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 6e1051cca..89ba2ee8a 100644
+index 77d4e8c0d..a71a4e9be 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -2880,6 +2880,29 @@ local specialModList = {
+@@ -2900,6 +2900,29 @@ local specialModList = {
  		flag("AncestralEmpowerment", { type = "SkillType", skillType = SkillType.Slam }),
  		flag("Condition:AncestrallyBoosted", { type = "SkillType", skillType = SkillType.Slam }),
  	},

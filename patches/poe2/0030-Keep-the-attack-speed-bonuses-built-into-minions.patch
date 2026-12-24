@@ -1,7 +1,7 @@
-From de3e179c35aa6e3eabb4fd716d50e107d63b008e Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 17:25:12 -0800
-Subject: [PATCH 30/30] Keep the attack speed bonuses built into minions
+Subject: [PATCH] Keep the attack speed bonuses built into minions
 
 ---
  src/Data/Minions.lua  | 2 +-
@@ -9,7 +9,7 @@ Subject: [PATCH 30/30] Keep the attack speed bonuses built into minions
  2 files changed, 4 insertions(+), 4 deletions(-)
 
 diff --git a/src/Data/Minions.lua b/src/Data/Minions.lua
-index 066a123c3..c87b90207 100644
+index 3543f0d8b..b7f0cc3db 100644
 --- a/src/Data/Minions.lua
 +++ b/src/Data/Minions.lua
 @@ -74,7 +74,7 @@ minions["SummonedRagingSpirit"] = {
@@ -22,10 +22,10 @@ index 066a123c3..c87b90207 100644
  		-- set_action_attack_or_cast_time_uses_animation_length [set_action_attack_or_cast_time_uses_animation_length = 0]
  	},
 diff --git a/src/Data/Spectres.lua b/src/Data/Spectres.lua
-index 84d65850a..5d7745b6f 100644
+index 65f37f1e7..5a040b9db 100644
 --- a/src/Data/Spectres.lua
 +++ b/src/Data/Spectres.lua
-@@ -5068,7 +5068,7 @@ minions["Metadata/Monsters/Wolves/Wolf1"] = {
+@@ -5074,7 +5074,7 @@ minions["Metadata/Monsters/Wolves/Wolf1"] = {
  		"MeleeAtAnimationSpeed",
  	},
  	modList = {
@@ -34,7 +34,7 @@ index 84d65850a..5d7745b6f 100644
  		mod("StunDuration", "OVERRIDE", 2, 0, 0), -- set_base_heavy_stun_duration_ms [set_base_heavy_stun_duration_ms = 2000]
  	},
  }
-@@ -5660,7 +5660,7 @@ minions["Metadata/Monsters/Urchins/SlingUrchin1"] = {
+@@ -5666,7 +5666,7 @@ minions["Metadata/Monsters/Urchins/SlingUrchin1"] = {
  	modList = {
  		-- MonsterNecromancerRaisable [undead_description = 1]
  		-- MonsterSpellActionDistanceVariation20 [spell_maximum_action_distance_+% = -20]
@@ -43,7 +43,7 @@ index 84d65850a..5d7745b6f 100644
  		mod("StunDuration", "OVERRIDE", 2.333, 0, 0), -- set_base_heavy_stun_duration_ms [set_base_heavy_stun_duration_ms = 2333]
  	},
  }
-@@ -6630,7 +6630,7 @@ minions["Metadata/Monsters/Wolves/RottenWolf1_"] = {
+@@ -6637,7 +6637,7 @@ minions["Metadata/Monsters/Wolves/RottenWolf1_"] = {
  		"TauntWolfRespond",
  	},
  	modList = {
@@ -52,3 +52,6 @@ index 84d65850a..5d7745b6f 100644
  		mod("StunDuration", "OVERRIDE", 2, 0, 0), -- set_base_heavy_stun_duration_ms [set_base_heavy_stun_duration_ms = 2000]
  	},
  }
+-- 
+2.56.1.windows.1
+

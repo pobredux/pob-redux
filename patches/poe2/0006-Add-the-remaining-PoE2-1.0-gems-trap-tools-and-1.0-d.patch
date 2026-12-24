@@ -14,7 +14,7 @@ Living Bomb is a gem again, so the gem picker offers it.
 
 Frozen Spite's Ice Fragments reads its 1.0 stat name, ice_fragments_%_enemy_maximum_life_dealt_as_secondary_cold_damage. Bone Shrapnel's explosion has no life multiplier stat in 1.0, so a corpse explosion without one adds no damage instead of failing the calculation.
 ---
- src/Data/Gems.lua           | 1605 ++++++++++++++++++-
+ src/Data/Gems.lua           | 1591 ++++++++++++++++++-
  src/Data/Global.lua         |    2 +-
  src/Data/Skills/act_dex.lua |  325 +++-
  src/Data/Skills/act_int.lua | 2557 +++++++++++++++++++++++++++++-
@@ -24,10 +24,10 @@ Frozen Spite's Ice Fragments reads its 1.0 stat name, ice_fragments_%_enemy_maxi
  src/Data/Skills/sup_int.lua |  529 ++++++-
  src/Data/Skills/sup_str.lua |  691 ++++++++-
  src/Modules/CalcOffence.lua |    7 +-
- 10 files changed, 9220 insertions(+), 79 deletions(-)
+ 10 files changed, 9193 insertions(+), 92 deletions(-)
 
 diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
-index 44e7b7c24..62fdd24b4 100644
+index d9fbbfb25..2b9e5f56a 100644
 --- a/src/Data/Gems.lua
 +++ b/src/Data/Gems.lua
 @@ -1543,6 +1543,78 @@ return {
@@ -219,7 +219,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemSpiralVolley"] = {
  		name = "Spiral Volley",
  		baseTypeName = "Spiral Volley",
-@@ -5774,6 +5928,78 @@ return {
+@@ -5775,6 +5929,78 @@ return {
  		Tier = 7,
  		naturalMaxLevel = 20,
  	},
@@ -298,7 +298,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemCastOnElementalAilment"] = {
  		name = "Cast on Elemental Ailment",
  		baseTypeName = "Cast on Elemental Ailment",
-@@ -5824,6 +6050,30 @@ return {
+@@ -5825,6 +6051,30 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -329,7 +329,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemCastOnCriticalStrike"] = {
  		name = "Cast on Critical",
  		baseTypeName = "Cast on Critical",
-@@ -5847,6 +6097,53 @@ return {
+@@ -5848,6 +6098,53 @@ return {
  		Tier = 14,
  		naturalMaxLevel = 20,
  	},
@@ -383,7 +383,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemExploitWeaknessSupport"] = {
  		name = "Exploit Weakness",
  		gameId = "Metadata/Items/Gems/SupportGemExploitWeakness",
-@@ -5865,6 +6162,23 @@ return {
+@@ -5866,6 +6163,23 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -407,7 +407,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemBarrierInvocation"] = {
  		name = "Barrier Invocation",
  		baseTypeName = "Barrier Invocation",
-@@ -5914,6 +6228,29 @@ return {
+@@ -5915,6 +6229,29 @@ return {
  		Tier = 14,
  		naturalMaxLevel = 20,
  	},
@@ -437,7 +437,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemCastOnMeleeStun"] = {
  		name = "Cast on Melee Stun",
  		baseTypeName = "Cast on Melee Stun",
-@@ -6018,27 +6355,72 @@ return {
+@@ -6019,27 +6356,72 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 20,
  	},
@@ -528,7 +528,7 @@ index 44e7b7c24..62fdd24b4 100644
  		reqStr = 100,
  		reqDex = 0,
  		reqInt = 0,
-@@ -7503,6 +7885,24 @@ return {
+@@ -7504,6 +7886,24 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -553,7 +553,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemElectrocuteSupport"] = {
  		name = "Electrocute",
  		gameId = "Metadata/Items/Gems/SupportGemElectrocute",
-@@ -7569,6 +7969,23 @@ return {
+@@ -7570,6 +7970,23 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 20,
  	},
@@ -577,7 +577,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemKnockbackWaveSupport"] = {
  		name = "Wind Wave",
  		gameId = "Metadata/Items/Gems/SupportGemWindWave",
-@@ -7788,6 +8205,35 @@ return {
+@@ -7789,6 +8206,35 @@ return {
  		Tier = 1,
  		naturalMaxLevel = 20,
  	},
@@ -613,7 +613,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemThunderousLeap"] = {
  		name = "Thunderous Leap",
  		baseTypeName = "Thunderous Leap",
-@@ -8267,6 +8713,23 @@ return {
+@@ -8268,6 +8714,23 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -637,7 +637,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemCurseEffectSupport"] = {
  		name = "Heightened Curse",
  		gameId = "Metadata/Items/Gems/SupportGemHeightenedCurse",
-@@ -8617,6 +9080,23 @@ return {
+@@ -8618,6 +9081,23 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -661,7 +661,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemEmpoweredCullSupport"] = {
  		name = "Murderous Intent",
  		gameId = "Metadata/Items/Gems/SupportGemMurderousIntent",
-@@ -8656,6 +9136,30 @@ return {
+@@ -8657,6 +9137,30 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 20,
  	},
@@ -692,7 +692,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemManaDrain"] = {
  		name = "Mana Drain",
  		baseTypeName = "Mana Drain",
-@@ -8795,6 +9299,30 @@ return {
+@@ -8796,6 +9300,30 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -723,7 +723,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemHammerOfTheGods"] = {
  		name = "Hammer of the Gods",
  		baseTypeName = "Hammer of the Gods",
-@@ -8893,6 +9421,28 @@ return {
+@@ -8894,6 +9422,28 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 20,
  	},
@@ -752,7 +752,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemStampede"] = {
  		name = "Stampede",
  		baseTypeName = "Stampede",
-@@ -9567,6 +10117,28 @@ return {
+@@ -9568,6 +10118,28 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -781,7 +781,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemPlayerDefault1HSword"] = {
  		name = "Sword Slash",
  		baseTypeName = "Sword Slash",
-@@ -9679,6 +10251,72 @@ return {
+@@ -9680,6 +10252,72 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -854,7 +854,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemPlayerDefault1HMace"] = {
  		name = "Mace Strike",
  		baseTypeName = "Mace Strike",
-@@ -9745,6 +10383,50 @@ return {
+@@ -9746,6 +10384,50 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -905,16 +905,89 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemPlayerDefaultDagger"] = {
  		name = "Dagger Stab",
  		baseTypeName = "Dagger Stab",
-@@ -10234,12 +10916,51 @@ return {
- 		Tier = 0,
- 		naturalMaxLevel = 20,
- 	},
--	["Metadata/Items/Gems/SkillGemAscendancySummonFireDjinn"] = {
--		name = "Ruzhan, the Blazing Sword",
--		baseTypeName = "Ruzhan, the Blazing Sword",
--		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonFireDjinn",
--		variantId = "AscendancySummonFireDjinn",
--		grantedEffectId = "SummonFireDjinnPlayer",
+@@ -10158,121 +10840,266 @@ return {
+ 		grantedEffectId = "CovenantOfGhorrPlayer",
+ 		tags = {
+ 			grants_active_skill = true,
+-			spell = true,
+-			minion = true,
++			spell = true,
++			minion = true,
++			area = true,
++			duration = true,
++		},
++		gemType = "Spell",
++		tagString = "Minion, AoE, Duration",
++		reqStr = 0,
++		reqDex = 0,
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 20,
++	},
++	["Metadata/Items/Gems/SkillGemAscendancyCovenantOfKtash"] = {
++		name = "Covenant of K'Tash",
++		baseTypeName = "Covenant of K'Tash",
++		gameId = "Metadata/Items/Gem/SkillGemAscendancyCovenantOfKtash",
++		variantId = "AscendancyCovenantOfKtash",
++		grantedEffectId = "CovenantOfKtashPlayer",
++		tags = {
++			grants_active_skill = true,
++			spell = true,
++			area = true,
++			duration = true,
++		},
++		gemType = "Spell",
++		tagString = "AoE, Duration",
++		reqStr = 0,
++		reqDex = 0,
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 20,
++	},
++	["Metadata/Items/Gems/SkillGemAscendancySummonInfernalHound"] = {
++		name = "Summon Infernal Hound",
++		baseTypeName = "Summon Infernal Hound",
++		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonInfernalHound",
++		variantId = "AscendancySummonInfernalHound",
++		grantedEffectId = "SummonInfernalHoundPlayer",
++		additionalGrantedEffectId1 = "CommandInfernalHoundPlayer",
++		tags = {
++			grants_active_skill = true,
++			minion = true,
++			persistent = true,
++			command = true,
++			fire = true,
++		},
++		gemType = "Minion",
++		tagString = "Persistent, Command, Fire",
++		reqStr = 0,
++		reqDex = 0,
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 20,
++	},
++	["Metadata/Items/Gems/SkillGemAscendancySummonWaterDjinn"] = {
++		name = "Navira, the Last Mirage",
++		baseTypeName = "Navira, the Last Mirage",
++		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonWaterDjinn",
++		variantId = "AscendancySummonWaterDjinn",
++		grantedEffectId = "SummonWaterDjinnPlayer",
++		additionalGrantedEffectId1 = "CommandWaterDjinnBubblePlayer",
++		tags = {
++			grants_active_skill = true,
++			minion = true,
++			persistent = true,
++			command = true,
++			cold = true,
++		},
++		gemType = "Minion",
++		tagString = "Persistent, Command, Cold",
++		reqStr = 0,
++		reqDex = 0,
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 20,
++	},
 +	["Metadata/Items/Gems/SkillGemAscendancyCommandWaterDjinnGroundBurst"] = {
 +		name = "Navira's Fracturing",
 +		baseTypeName = "Command: {0} ",
@@ -960,13 +1033,22 @@ index 44e7b7c24..62fdd24b4 100644
 +		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonFireDjinn",
 +		variantId = "AscendancySummonFireDjinn",
 +		grantedEffectId = "SummonFireDjinnPlayer",
- 		additionalGrantedEffectId1 = "CommandFireDjinnLivingBombPlayer",
- 		tags = {
- 			grants_active_skill = true,
-@@ -10256,6 +10977,70 @@ return {
- 		Tier = 0,
- 		naturalMaxLevel = 20,
- 	},
++		additionalGrantedEffectId1 = "CommandFireDjinnLivingBombPlayer",
++		tags = {
++			grants_active_skill = true,
++			minion = true,
++			persistent = true,
++			command = true,
++			fire = true,
++		},
++		gemType = "Minion",
++		tagString = "Persistent, Command, Fire",
++		reqStr = 0,
++		reqDex = 0,
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 20,
++	},
 +	["Metadata/Items/Gems/SkillGemAscendancyCommandFireDjinnFireRunes"] = {
 +		name = "Ruzhan's Gambit",
 +		baseTypeName = "Command: {0} ",
@@ -977,113 +1059,177 @@ index 44e7b7c24..62fdd24b4 100644
 +			grants_active_skill = true,
 +			command = true,
 +			projectile = true,
-+			area = true,
+ 			area = true,
 +			fire = true,
-+			duration = true,
+ 			duration = true,
 +			hazard = true,
-+		},
+ 		},
+-		gemType = "Spell",
+-		tagString = "Minion, AoE, Duration",
 +		gemType = "Command",
 +		tagString = "Projectile, AoE, Fire, Duration, Hazard",
-+		reqStr = 0,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 20,
-+	},
+ 		reqStr = 0,
+ 		reqDex = 0,
+ 		reqInt = 0,
+ 		Tier = 0,
+ 		naturalMaxLevel = 20,
+ 	},
+-	["Metadata/Items/Gems/SkillGemAscendancyCovenantOfKtash"] = {
+-		name = "Covenant of K'Tash",
+-		baseTypeName = "Covenant of K'Tash",
+-		gameId = "Metadata/Items/Gem/SkillGemAscendancyCovenantOfKtash",
+-		variantId = "AscendancyCovenantOfKtash",
+-		grantedEffectId = "CovenantOfKtashPlayer",
 +	["Metadata/Items/Gems/SkillGemAscendancyCommandFireDjinnMeteor"] = {
 +		name = "Ruzhan's Reckoning",
 +		baseTypeName = "Command: {0} ",
 +		gameId = "Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnMeteor",
 +		variantId = "AscendancyCommandFireDjinnMeteor",
 +		grantedEffectId = "CommandFireDjinnMeteorPlayer",
-+		tags = {
-+			grants_active_skill = true,
+ 		tags = {
+ 			grants_active_skill = true,
+-			spell = true,
 +			command = true,
-+			area = true,
+ 			area = true,
+-			duration = true,
 +			fire = true,
-+		},
+ 		},
+-		gemType = "Spell",
+-		tagString = "AoE, Duration",
 +		gemType = "Command",
 +		tagString = "AoE, Fire",
-+		reqStr = 0,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 20,
-+	},
+ 		reqStr = 0,
+ 		reqDex = 0,
+ 		reqInt = 0,
+ 		Tier = 0,
+ 		naturalMaxLevel = 20,
+ 	},
+-	["Metadata/Items/Gems/SkillGemAscendancySummonInfernalHound"] = {
+-		name = "Summon Infernal Hound",
+-		baseTypeName = "Summon Infernal Hound",
+-		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonInfernalHound",
+-		variantId = "AscendancySummonInfernalHound",
+-		grantedEffectId = "SummonInfernalHoundPlayer",
+-		additionalGrantedEffectId1 = "CommandInfernalHoundPlayer",
 +	["Metadata/Items/Gems/SkillGemAscendancyCommandFireDjinnMassFusillade"] = {
 +		name = "Ruzhan's Fury",
 +		baseTypeName = "Command: {0} ",
 +		gameId = "Metadata/Items/Gem/SkillGemAscendancyCommandFireDjinnMassFusillade",
 +		variantId = "AscendancyCommandFireDjinnMassFusillade",
 +		grantedEffectId = "CommandFireDjinnMassFusillade",
-+		tags = {
-+			grants_active_skill = true,
-+			command = true,
+ 		tags = {
+ 			grants_active_skill = true,
+-			minion = true,
+-			persistent = true,
+ 			command = true,
 +			projectile = true,
 +			area = true,
-+			fire = true,
-+		},
+ 			fire = true,
+ 		},
+-		gemType = "Minion",
+-		tagString = "Persistent, Command, Fire",
 +		gemType = "Command",
 +		tagString = "Projectile, AoE, Fire",
-+		reqStr = 0,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 20,
-+	},
- 	["Metadata/Items/Gems/SkillGemAscendancySummonSandDjinn"] = {
- 		name = "Kelari, the Tainted Sands",
- 		baseTypeName = "Kelari, the Tainted Sands",
-@@ -10278,6 +11063,48 @@ return {
+ 		reqStr = 0,
+ 		reqDex = 0,
+ 		reqInt = 0,
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
+-	["Metadata/Items/Gems/SkillGemAscendancySummonWaterDjinn"] = {
+-		name = "Navira, the Last Mirage",
+-		baseTypeName = "Navira, the Last Mirage",
+-		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonWaterDjinn",
+-		variantId = "AscendancySummonWaterDjinn",
+-		grantedEffectId = "SummonWaterDjinnPlayer",
+-		additionalGrantedEffectId1 = "CommandWaterDjinnBubblePlayer",
++	["Metadata/Items/Gems/SkillGemAscendancySummonSandDjinn"] = {
++		name = "Kelari, the Tainted Sands",
++		baseTypeName = "Kelari, the Tainted Sands",
++		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonSandDjinn",
++		variantId = "AscendancySummonSandDjinn",
++		grantedEffectId = "SummonSandDjinnPlayer",
++		additionalGrantedEffectId1 = "CommandSandDjinnKnifeThrowPlayer",
+ 		tags = {
+ 			grants_active_skill = true,
+ 			minion = true,
+ 			persistent = true,
+ 			command = true,
+-			cold = true,
++			physical = true,
+ 		},
+ 		gemType = "Minion",
+-		tagString = "Persistent, Command, Cold",
++		tagString = "Persistent, Command, Physical",
+ 		reqStr = 0,
+ 		reqDex = 0,
+ 		reqInt = 0,
+ 		Tier = 0,
+ 		naturalMaxLevel = 20,
+ 	},
+-	["Metadata/Items/Gems/SkillGemAscendancySummonFireDjinn"] = {
+-		name = "Ruzhan, the Blazing Sword",
+-		baseTypeName = "Ruzhan, the Blazing Sword",
+-		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonFireDjinn",
+-		variantId = "AscendancySummonFireDjinn",
+-		grantedEffectId = "SummonFireDjinnPlayer",
+-		additionalGrantedEffectId1 = "CommandFireDjinnLivingBombPlayer",
 +	["Metadata/Items/Gems/SkillGemAscendancyCommandSandDjinnExplosiveTeleport"] = {
 +		name = "Kelari's Deception",
 +		baseTypeName = "Command: {0} ",
 +		gameId = "Metadata/Items/Gem/SkillGemAscendancyCommandSandExplodeTeleport",
 +		variantId = "AscendancyCommandSandDjinnExplosiveTeleport",
 +		grantedEffectId = "CommandSandDjinnExplosiveTeleportPlayer",
-+		tags = {
-+			grants_active_skill = true,
-+			command = true,
+ 		tags = {
+ 			grants_active_skill = true,
+-			minion = true,
+-			persistent = true,
+ 			command = true,
+-			fire = true,
 +			area = true,
 +			physical = true,
 +			duration = true,
-+		},
+ 		},
+-		gemType = "Minion",
+-		tagString = "Persistent, Command, Fire",
 +		gemType = "Command",
 +		tagString = "AoE, Physical, Duration",
-+		reqStr = 0,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 20,
-+	},
+ 		reqStr = 0,
+ 		reqDex = 0,
+ 		reqInt = 0,
+ 		Tier = 0,
+ 		naturalMaxLevel = 20,
+ 	},
+-	["Metadata/Items/Gems/SkillGemAscendancySummonSandDjinn"] = {
+-		name = "Kelari, the Tainted Sands",
+-		baseTypeName = "Kelari, the Tainted Sands",
+-		gameId = "Metadata/Items/Gem/SkillGemAscendancySummonSandDjinn",
+-		variantId = "AscendancySummonSandDjinn",
+-		grantedEffectId = "SummonSandDjinnPlayer",
+-		additionalGrantedEffectId1 = "CommandSandDjinnKnifeThrowPlayer",
 +	["Metadata/Items/Gems/SkillGemAscendancyCommandSandDjinnHandSlam"] = {
 +		name = "Kelari's Judgement",
 +		baseTypeName = "Command: {0} ",
 +		gameId = "Metadata/Items/Gem/SkillGemAscendancyCommandSandDaggerSlam",
 +		variantId = "AscendancyCommandSandDjinnHandSlam",
 +		grantedEffectId = "CommandSandDjinnHandSlamPlayer",
-+		tags = {
-+			grants_active_skill = true,
-+			command = true,
+ 		tags = {
+ 			grants_active_skill = true,
+-			minion = true,
+-			persistent = true,
+ 			command = true,
 +			area = true,
-+			physical = true,
+ 			physical = true,
 +			channelling = true,
-+		},
+ 		},
+-		gemType = "Minion",
+-		tagString = "Persistent, Command, Physical",
 +		gemType = "Command",
 +		tagString = "AoE, Physical, Channelling",
-+		reqStr = 0,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 20,
-+	},
- 	["Metadata/Items/Gems/SkillGemAscendancyCorpseBeetles"] = {
- 		name = "Kelari's Malediction",
- 		baseTypeName = "Kelari's Malediction",
-@@ -11611,6 +12438,25 @@ return {
+ 		reqStr = 0,
+ 		reqDex = 0,
+ 		reqInt = 0,
+@@ -11612,6 +12439,25 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1109,7 +1255,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemComboFinisherSupport"] = {
  		name = "Combo Finisher I",
  		gameId = "Metadata/Items/Gems/SupportGemComboFinisher",
-@@ -11903,6 +12749,27 @@ return {
+@@ -11904,6 +12750,27 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -1137,28 +1283,10 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemRuptureSupport"] = {
  		name = "Compound Fracture",
  		gameId = "Metadata/Items/Gem/SupportGemRupture",
-@@ -12084,6 +12951,42 @@ return {
- 		Tier = 0,
+@@ -12103,6 +12970,24 @@ return {
+ 		Tier = 3,
  		naturalMaxLevel = 1,
  	},
-+	["Metadata/Items/Gems/SkillGemDazedBreakSupport"] = {
-+		name = "Break Posture",
-+		gameId = "Metadata/Items/Gems/SupportGemBreakPosture",
-+		variantId = "DazedBreakSupport",
-+		grantedEffectId = "SupportDazedBreakPlayer",
-+		tags = {
-+			support = true,
-+			attack = true,
-+		},
-+		gemType = "Support",
-+		gemFamily = "Break Posture",
-+		tagString = "Attack",
-+		reqStr = 0,
-+		reqDex = 100,
-+		reqInt = 0,
-+		Tier = 3,
-+		naturalMaxLevel = 1,
-+	},
 +	["Metadata/Items/Gems/SkillGemDazingCrySupport"] = {
 +		name = "Dazing Cry",
 +		gameId = "Metadata/Items/Gem/SupportGemDazingCry",
@@ -1180,7 +1308,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemCursedGroundSupport"] = {
  		name = "Cursed Ground",
  		gameId = "Metadata/Items/Gem/SupportGemCursedGround",
-@@ -12662,6 +13565,24 @@ return {
+@@ -12681,6 +13566,24 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -1205,7 +1333,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemAftershockChanceSupport"] = {
  		name = "Aftershock I",
  		gameId = "Metadata/Items/Gems/SupportGemAftershock",
-@@ -12702,6 +13623,26 @@ return {
+@@ -12721,6 +13624,26 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1232,7 +1360,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemSlamAftershocksSupport"] = {
  		name = "Tectonic Slams",
  		gameId = "Metadata/Items/Gems/SupportGemSlamAftershocks",
-@@ -13762,6 +14703,24 @@ return {
+@@ -13781,6 +14704,24 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1257,7 +1385,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemUrgentTotemsSupport"] = {
  		name = "Urgent Totems I",
  		gameId = "Metadata/Items/Gem/SupportGemAncestralUrgency",
-@@ -14123,6 +15082,23 @@ return {
+@@ -14142,6 +15083,23 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1281,7 +1409,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemCulminationSupport"] = {
  		name = "Culmination I",
  		gameId = "Metadata/Items/Gem/SupportGemCulmination",
-@@ -14163,6 +15139,23 @@ return {
+@@ -14182,6 +15140,23 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -1305,7 +1433,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemExpanseSupport"] = {
  		name = "Expanse",
  		gameId = "Metadata/Items/Gem/SupportGemExpanse",
-@@ -14538,6 +15531,23 @@ return {
+@@ -14557,6 +15532,23 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1329,7 +1457,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemAdhesiveGrenadesSupport"] = {
  		name = "Adhesive Grenades I",
  		gameId = "Metadata/Items/Gem/SupportGemAdhere",
-@@ -14574,6 +15584,24 @@ return {
+@@ -14593,6 +15585,24 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1354,7 +1482,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemRetaliateSupport"] = {
  		name = "Retaliate I",
  		gameId = "Metadata/Items/Gem/SupportGemRetaliate",
-@@ -14612,6 +15640,26 @@ return {
+@@ -14631,6 +15641,26 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1381,10 +1509,20 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemSalvoSupport"] = {
  		name = "Salvo",
  		gameId = "Metadata/Items/Gem/SupportGemSalvo",
-@@ -15126,6 +16174,49 @@ return {
- 		Tier = 4,
- 		naturalMaxLevel = 1,
- 	},
+@@ -15137,12 +16167,55 @@ return {
+ 			projectile = true,
+ 		},
+ 		gemType = "Support",
+-		gemFamily = "Spectral Projectiles",
+-		tagString = "Attack, Projectile",
++		gemFamily = "Spectral Projectiles",
++		tagString = "Attack, Projectile",
++		reqStr = 0,
++		reqDex = 100,
++		reqInt = 0,
++		Tier = 4,
++		naturalMaxLevel = 1,
++	},
 +	["Metadata/Items/Gems/SkillGemRallySupport"] = {
 +		name = "Rally",
 +		gameId = "Metadata/Items/Gem/SupportGemRally",
@@ -1422,80 +1560,20 @@ index 44e7b7c24..62fdd24b4 100644
 +		gemType = "Support",
 +		gemFamily = "Hoarfrost",
 +		tagString = "Spell, Trigger, AoE, Cold, Duration",
-+		reqStr = 0,
+ 		reqStr = 0,
+-		reqDex = 100,
+-		reqInt = 0,
+-		Tier = 4,
 +		reqDex = 0,
 +		reqInt = 100,
 +		Tier = 0,
-+		naturalMaxLevel = 1,
-+	},
+ 		naturalMaxLevel = 1,
+ 	},
  	["Metadata/Items/Gems/SkillGemDeathmarchSupport"] = {
- 		name = "Deathmarch",
- 		gameId = "Metadata/Items/Gem/SupportGemDeathmarch",
-@@ -15353,98 +16444,191 @@ return {
+@@ -15428,6 +16501,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
--	["Metadata/Items/Gems/SkillGemReverberateSupport"] = {
--		name = "Reverberate",
--		gameId = "Metadata/Items/Gem/SupportGemReverberate",
--		variantId = "ReverberateSupport",
--		grantedEffectId = "SupportReveberatePlayer",
-+	["Metadata/Items/Gems/SkillGemReverberateSupport"] = {
-+		name = "Reverberate",
-+		gameId = "Metadata/Items/Gem/SupportGemReverberate",
-+		variantId = "ReverberateSupport",
-+		grantedEffectId = "SupportReveberatePlayer",
-+		tags = {
-+			support = true,
-+			attack = true,
-+			melee = true,
-+			slam = true,
-+		},
-+		gemType = "Support",
-+		gemFamily = "Reverberate",
-+		tagString = "Attack, Melee, Slam",
-+		reqStr = 100,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 1,
-+	},
-+	["Metadata/Items/Gems/SkillGemClashSupport"] = {
-+		name = "Clash",
-+		gameId = "Metadata/Items/Gem/SupportGemClash",
-+		variantId = "ClashSupport",
-+		grantedEffectId = "SupportClashPlayer",
-+		tags = {
-+			support = true,
-+			attack = true,
-+			melee = true,
-+		},
-+		gemType = "Support",
-+		gemFamily = "Clash",
-+		tagString = "Attack, Melee",
-+		reqStr = 100,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 3,
-+		naturalMaxLevel = 1,
-+	},
-+	["Metadata/Items/Gems/SkillGemMaladySupport"] = {
-+		name = "Malady",
-+		gameId = "Metadata/Items/Gem/SupportGemMalady",
-+		variantId = "MaladySupport",
-+		grantedEffectId = "SupportMaladyPlayer",
-+		tags = {
-+			support = true,
-+		},
-+		gemType = "Support",
-+		gemFamily = "Malady",
-+		tagString = "",
-+		reqStr = 0,
-+		reqDex = 100,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 1,
-+	},
 +	["Metadata/Items/Gems/SkillGemDazzleSupport"] = {
 +		name = "Dazzle",
 +		gameId = "Metadata/Items/Gem/SupportGemDazzle",
@@ -1514,159 +1592,99 @@ index 44e7b7c24..62fdd24b4 100644
 +		Tier = 0,
 +		naturalMaxLevel = 1,
 +	},
-+	["Metadata/Items/Gems/SkillGemSyzygySupport"] = {
-+		name = "Syzygy",
-+		gameId = "Metadata/Items/Gem/SupportGemSyzygy",
-+		variantId = "SyzygySupport",
-+		grantedEffectId = "SupportSyzygyPlayer",
+ 	["Metadata/Items/Gems/SkillGemSyzygySupport"] = {
+ 		name = "Syzygy",
+ 		gameId = "Metadata/Items/Gem/SupportGemSyzygy",
+@@ -15449,6 +16540,44 @@ return {
+ 		Tier = 0,
+ 		naturalMaxLevel = 1,
+ 	},
++	["Metadata/Items/Gems/SkillGemUnyieldingSupport"] = {
++		name = "Unyielding",
++		gameId = "Metadata/Items/Gem/SupportGemUnyielding",
++		variantId = "UnyieldingSupport",
++		grantedEffectId = "SupportUnyieldingPlayer",
 +		tags = {
 +			support = true,
 +			attack = true,
 +			melee = true,
-+			slam = true,
-+			fire = true,
 +		},
 +		gemType = "Support",
-+		gemFamily = "Syzygy",
-+		tagString = "Attack, Melee, Slam, Fire",
++		gemFamily = "Unyielding",
++		tagString = "Attack, Melee",
 +		reqStr = 100,
 +		reqDex = 0,
 +		reqInt = 0,
 +		Tier = 0,
 +		naturalMaxLevel = 1,
 +	},
-+	["Metadata/Items/Gems/SkillGemUnyieldingSupport"] = {
-+		name = "Unyielding",
-+		gameId = "Metadata/Items/Gem/SupportGemUnyielding",
-+		variantId = "UnyieldingSupport",
-+		grantedEffectId = "SupportUnyieldingPlayer",
- 		tags = {
- 			support = true,
- 			attack = true,
- 			melee = true,
--			slam = true,
- 		},
- 		gemType = "Support",
--		gemFamily = "Reverberate",
--		tagString = "Attack, Melee, Slam",
-+		gemFamily = "Unyielding",
-+		tagString = "Attack, Melee",
- 		reqStr = 100,
- 		reqDex = 0,
- 		reqInt = 0,
- 		Tier = 0,
- 		naturalMaxLevel = 1,
- 	},
--	["Metadata/Items/Gems/SkillGemClashSupport"] = {
--		name = "Clash",
--		gameId = "Metadata/Items/Gem/SupportGemClash",
--		variantId = "ClashSupport",
--		grantedEffectId = "SupportClashPlayer",
 +	["Metadata/Items/Gems/SkillGemDesperationSupport"] = {
 +		name = "Desperation",
 +		gameId = "Metadata/Items/Gem/SupportGemDesperation",
 +		variantId = "DesperationSupport",
 +		grantedEffectId = "SupportDesperationPlayer",
- 		tags = {
- 			support = true,
- 			attack = true,
- 			melee = true,
- 		},
- 		gemType = "Support",
--		gemFamily = "Clash",
-+		gemFamily = "Desperation",
- 		tagString = "Attack, Melee",
- 		reqStr = 100,
- 		reqDex = 0,
- 		reqInt = 0,
--		Tier = 3,
-+		Tier = 0,
- 		naturalMaxLevel = 1,
- 	},
--	["Metadata/Items/Gems/SkillGemMaladySupport"] = {
--		name = "Malady",
--		gameId = "Metadata/Items/Gem/SupportGemMalady",
--		variantId = "MaladySupport",
--		grantedEffectId = "SupportMaladyPlayer",
-+	["Metadata/Items/Gems/SkillGemOverextendSupport"] = {
-+		name = "Overextend",
-+		gameId = "Metadata/Items/Gem/SupportGemOverextend",
-+		variantId = "OverextendSupport",
-+		grantedEffectId = "SupportOverextendPlayer",
- 		tags = {
- 			support = true,
++		tags = {
++			support = true,
 +			attack = true,
- 		},
- 		gemType = "Support",
--		gemFamily = "Malady",
--		tagString = "",
-+		gemFamily = "Overextend",
-+		tagString = "Attack",
- 		reqStr = 0,
- 		reqDex = 100,
- 		reqInt = 0,
++			melee = true,
++		},
++		gemType = "Support",
++		gemFamily = "Desperation",
++		tagString = "Attack, Melee",
++		reqStr = 100,
++		reqDex = 0,
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 1,
++	},
+ 	["Metadata/Items/Gems/SkillGemOverextendSupport"] = {
+ 		name = "Overextend",
+ 		gameId = "Metadata/Items/Gem/SupportGemOverextend",
+@@ -15467,6 +16596,43 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
--	["Metadata/Items/Gems/SkillGemSyzygySupport"] = {
--		name = "Syzygy",
--		gameId = "Metadata/Items/Gem/SupportGemSyzygy",
--		variantId = "SyzygySupport",
--		grantedEffectId = "SupportSyzygyPlayer",
 +	["Metadata/Items/Gems/SkillGemExcoriateSupport"] = {
 +		name = "Excoriate",
 +		gameId = "Metadata/Items/Gem/SupportGemExcoriate",
 +		variantId = "ExcoriateSupport",
 +		grantedEffectId = "SupportExcoriatePlayer",
- 		tags = {
- 			support = true,
- 			attack = true,
- 			melee = true,
--			slam = true,
--			fire = true,
- 		},
- 		gemType = "Support",
--		gemFamily = "Syzygy",
--		tagString = "Attack, Melee, Slam, Fire",
--		reqStr = 100,
--		reqDex = 0,
++		tags = {
++			support = true,
++			attack = true,
++			melee = true,
++		},
++		gemType = "Support",
 +		gemFamily = "Excoriate",
 +		tagString = "Attack, Melee",
 +		reqStr = 0,
 +		reqDex = 100,
- 		reqInt = 0,
- 		Tier = 0,
- 		naturalMaxLevel = 1,
- 	},
--	["Metadata/Items/Gems/SkillGemOverextendSupport"] = {
--		name = "Overextend",
--		gameId = "Metadata/Items/Gem/SupportGemOverextend",
--		variantId = "OverextendSupport",
--		grantedEffectId = "SupportOverextendPlayer",
++		reqInt = 0,
++		Tier = 0,
++		naturalMaxLevel = 1,
++	},
 +	["Metadata/Items/Gems/SkillGemUnbendingSupport"] = {
 +		name = "Unbending",
 +		gameId = "Metadata/Items/Gem/SupportGemUnbending",
 +		variantId = "UnbendingSupport",
 +		grantedEffectId = "SupportUnbendingPlayer",
- 		tags = {
- 			support = true,
--			attack = true,
++		tags = {
++			support = true,
 +			spell = true,
- 		},
- 		gemType = "Support",
--		gemFamily = "Overextend",
--		tagString = "Attack",
++		},
++		gemType = "Support",
 +		gemFamily = "Unbending",
 +		tagString = "Spell",
- 		reqStr = 0,
--		reqDex = 100,
--		reqInt = 0,
++		reqStr = 0,
 +		reqDex = 0,
 +		reqInt = 100,
- 		Tier = 0,
- 		naturalMaxLevel = 1,
- 	},
-@@ -15929,6 +17113,25 @@ return {
++		Tier = 0,
++		naturalMaxLevel = 1,
++	},
+ 	["Metadata/Items/Gems/SkillGemRetreatSupport"] = {
+ 		name = "Retreat I",
+ 		gameId = "Metadata/Items/Gem/SupportGemRetreat",
+@@ -15948,6 +17114,25 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1692,7 +1710,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemAncestralAidSupport"] = {
  		name = "Ancestral Aid",
  		gameId = "Metadata/Items/Gem/SupportGemAncestralAid",
-@@ -16029,6 +17232,24 @@ return {
+@@ -16048,6 +17233,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1717,7 +1735,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemArmsLengthSupport"] = {
  		name = "Arms Length",
  		gameId = "Metadata/Items/Gem/SupportGemArmsLength",
-@@ -16366,6 +17587,24 @@ return {
+@@ -16385,6 +17588,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1742,7 +1760,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemSplinteringTotemSupport"] = {
  		name = "Splinter Totem I",
  		gameId = "Metadata/Items/Gem/SupportGemSplinteringTotem",
-@@ -16402,6 +17641,24 @@ return {
+@@ -16421,6 +17642,24 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -1767,7 +1785,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemPunchThroughSupport"] = {
  		name = "Punch Through",
  		gameId = "Metadata/Items/Gem/SupportGemPunchThrough",
-@@ -16544,6 +17801,25 @@ return {
+@@ -16563,6 +17802,25 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -1793,7 +1811,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemFrenziedRiposteSupport"] = {
  		name = "Frenzied Riposte",
  		gameId = "Metadata/Items/Gem/SupportGemRetort",
-@@ -16562,6 +17838,24 @@ return {
+@@ -16581,6 +17839,24 @@ return {
  		Tier = 2,
  		naturalMaxLevel = 1,
  	},
@@ -1818,7 +1836,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemHeightenedChargesSupport"] = {
  		name = "Heightened Charges",
  		gameId = "Metadata/Items/Gem/SupportGemTwofold",
-@@ -16707,6 +18001,25 @@ return {
+@@ -16726,6 +18002,25 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1844,7 +1862,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemGambleshotSupport"] = {
  		name = "Gambleshot",
  		gameId = "Metadata/Items/Gem/SupportGemGambleshot",
-@@ -16796,6 +18109,25 @@ return {
+@@ -16815,6 +18110,25 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 1,
  	},
@@ -1870,7 +1888,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemShortFuseSupport"] = {
  		name = "Short Fuse I",
  		gameId = "Metadata/Items/Gem/SupportGemExpedite",
-@@ -16848,6 +18180,24 @@ return {
+@@ -16867,6 +18181,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -1895,7 +1913,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemMarkForDeathSupport"] = {
  		name = "Mark for Death I",
  		gameId = "Metadata/Items/Gem/SupportGemSingleOut",
-@@ -16886,6 +18236,24 @@ return {
+@@ -16905,6 +18237,24 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -1920,7 +1938,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemAdmixtureSupport"] = {
  		name = "Admixture",
  		gameId = "Metadata/Items/Gem/SupportGemAdmixture",
-@@ -18278,6 +19646,26 @@ return {
+@@ -18298,6 +19648,26 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 20,
  	},
@@ -1947,7 +1965,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemWyvernDevour"] = {
  		name = "Devour",
  		baseTypeName = "Devour",
-@@ -19529,6 +20917,26 @@ return {
+@@ -19549,6 +20919,26 @@ return {
  		Tier = 13,
  		naturalMaxLevel = 20,
  	},
@@ -1974,7 +1992,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemSpellslinger"] = {
  		name = "Spellslinger",
  		baseTypeName = "Spellslinger",
-@@ -19742,6 +21150,27 @@ return {
+@@ -19762,6 +21152,27 @@ return {
  		Tier = 3,
  		naturalMaxLevel = 20,
  	},
@@ -2002,7 +2020,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemSoulCrystal"] = {
  		name = "Soul Crystal: {0}",
  		baseTypeName = "Soul Crystal: {0}",
-@@ -21693,6 +23122,24 @@ return {
+@@ -21713,6 +23124,24 @@ return {
  		Tier = 0,
  		naturalMaxLevel = 1,
  	},
@@ -2027,36 +2045,7 @@ index 44e7b7c24..62fdd24b4 100644
  	["Metadata/Items/Gems/SkillGemCathasBrillianceSupport"] = {
  		name = "Catha's Brilliance",
  		gameId = "Metadata/Items/Gem/SupportGemCathasBrilliance",
-@@ -22679,6 +24126,28 @@ return {
- 		Tier = 0,
- 		naturalMaxLevel = 20,
- 	},
-+	["Metadata/Items/Gems/SkillGemQueensProcessionReservation"] = {
-+		name = "Queen's Procession",
-+		baseTypeName = "Queen's Procession",
-+		gameId = "Metadata/Items/Gem/SkillGemAscendancyQueensProcession",
-+		variantId = "QueensProcessionReservation",
-+		grantedEffectId = "QueensProcessionReservationPlayer",
-+		tags = {
-+			buff = true,
-+			grants_active_skill = true,
-+			attack = true,
-+			persistent = true,
-+			area = true,
-+			physical = true,
-+		},
-+		gemType = "Buff",
-+		tagString = "Attack, Persistent, AoE, Physical",
-+		reqStr = 0,
-+		reqDex = 0,
-+		reqInt = 0,
-+		Tier = 0,
-+		naturalMaxLevel = 20,
-+	},
- 	["Metadata/Items/Gems/SkillGemMountainsWake"] = {
- 		name = "Mountain's Wake",
- 		baseTypeName = "Mountain's Wake",
-@@ -26973,4 +28442,4 @@ return {
+@@ -27017,4 +28446,4 @@ return {
  		Tier = 4,
  		naturalMaxLevel = 1,
  	},
@@ -2064,7 +2053,7 @@ index 44e7b7c24..62fdd24b4 100644
 \ No newline at end of file
 +}
 diff --git a/src/Data/Global.lua b/src/Data/Global.lua
-index cb6b7ae88..715f1c4ea 100644
+index 45f6b82c3..50a3f2cd5 100644
 --- a/src/Data/Global.lua
 +++ b/src/Data/Global.lua
 @@ -270,7 +270,7 @@ ModFlag.WeaponMelee =0x0000000100000000
@@ -2077,10 +2066,10 @@ index cb6b7ae88..715f1c4ea 100644
  KeywordFlag = { }
  -- Skill keywords
 diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
-index a5f429b4b..52de04a00 100644
+index b5d17147a..4038b8f81 100644
 --- a/src/Data/Skills/act_dex.lua
 +++ b/src/Data/Skills/act_dex.lua
-@@ -12181,4 +12181,327 @@ skills["BlazingVortexPlayer"] = {
+@@ -12191,4 +12191,327 @@ skills["BlazingVortexPlayer"] = {
  			},
  		},
  	}
@@ -2410,10 +2399,10 @@ index a5f429b4b..52de04a00 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index 2cc9c4cbf..2d16605a8 100644
+index 53207dc45..38dc57c03 100644
 --- a/src/Data/Skills/act_int.lua
 +++ b/src/Data/Skills/act_int.lua
-@@ -33079,4 +33079,2559 @@ skills["AbyssalPactPlayer"] = {
+@@ -33076,4 +33076,2559 @@ skills["AbyssalPactPlayer"] = {
  			},
  		},
  	}
@@ -4975,10 +4964,10 @@ index 2cc9c4cbf..2d16605a8 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
-index d100a9ea3..13cb0d7d1 100644
+index 694e44298..2ef274959 100644
 --- a/src/Data/Skills/act_str.lua
 +++ b/src/Data/Skills/act_str.lua
-@@ -29174,4 +29174,320 @@ skills["SulphiteGrenadePlayer"] = {
+@@ -29190,4 +29190,320 @@ skills["SulphiteGrenadePlayer"] = {
  			},
  		},
  	}
@@ -5301,10 +5290,10 @@ index d100a9ea3..13cb0d7d1 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
-index 3c4e7abd6..8da526c10 100644
+index 693994d99..ccd1b47d6 100644
 --- a/src/Data/Skills/other.lua
 +++ b/src/Data/Skills/other.lua
-@@ -40666,6 +40666,70 @@ skills["CommandSquireLeapSlamPlayer"] = {
+@@ -40924,6 +40924,70 @@ skills["CommandSquireLeapSlamPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 356, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 379, }, },
  	},
@@ -5375,7 +5364,7 @@ index 3c4e7abd6..8da526c10 100644
  }
  skills["CommandSquireShieldWallPlayer"] = {
  	name = "Command: {0} ",
-@@ -40721,6 +40785,70 @@ skills["CommandSquireShieldWallPlayer"] = {
+@@ -40979,6 +41043,70 @@ skills["CommandSquireShieldWallPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 337, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 358, }, },
  	},
@@ -5446,7 +5435,7 @@ index 3c4e7abd6..8da526c10 100644
  }
  skills["CommandSquireWarcryPlayer"] = {
  	name = "Command: {0} ",
-@@ -40776,6 +40904,71 @@ skills["CommandSquireWarcryPlayer"] = {
+@@ -41034,6 +41162,71 @@ skills["CommandSquireWarcryPlayer"] = {
  		[39] = { levelRequirement = 90, cost = { Mana = 201, }, },
  		[40] = { levelRequirement = 90, cost = { Mana = 208, }, },
  	},
@@ -5518,7 +5507,7 @@ index 3c4e7abd6..8da526c10 100644
  }
  skills["BrinerotConduitPlayer"] = {
  	name = "Conduit of the Stormy Seas",
-@@ -43498,4 +43691,2738 @@ skills["WerewolfPackPlayer"] = {
+@@ -43756,4 +43949,2738 @@ skills["WerewolfPackPlayer"] = {
  			},
  		},
  	}
@@ -5542,7 +5531,7 @@ index 3c4e7abd6..8da526c10 100644
 +		["One Hand Mace"] = true,
 +		["One Hand Sword"] = true,
 +		["Spear"] = true,
-+		["Staff"] = true,
++		["Quarterstaff"] = true,
 +		["Talisman"] = true,
 +		["Two Hand Axe"] = true,
 +		["Two Hand Mace"] = true,
@@ -5732,7 +5721,7 @@ index 3c4e7abd6..8da526c10 100644
 +		["One Hand Mace"] = true,
 +		["One Hand Sword"] = true,
 +		["Spear"] = true,
-+		["Staff"] = true,
++		["Quarterstaff"] = true,
 +		["Talisman"] = true,
 +		["Two Hand Axe"] = true,
 +		["Two Hand Mace"] = true,
@@ -5928,7 +5917,7 @@ index 3c4e7abd6..8da526c10 100644
 +		["One Hand Mace"] = true,
 +		["One Hand Sword"] = true,
 +		["Spear"] = true,
-+		["Staff"] = true,
++		["Quarterstaff"] = true,
 +		["Talisman"] = true,
 +		["Two Hand Axe"] = true,
 +		["Two Hand Mace"] = true,
@@ -8259,10 +8248,10 @@ index 3c4e7abd6..8da526c10 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/sup_dex.lua b/src/Data/Skills/sup_dex.lua
-index b2d5f69e1..d49c3e091 100644
+index daf6b51da..61e3a26cc 100644
 --- a/src/Data/Skills/sup_dex.lua
 +++ b/src/Data/Skills/sup_dex.lua
-@@ -2392,6 +2392,10 @@ skills["TriggeredSupportFrozenSpiteIceFragmentPlayer"] = {
+@@ -2423,6 +2423,10 @@ skills["TriggeredSupportFrozenSpiteIceFragmentPlayer"] = {
  					skill("corpseExplosionLifeMultiplier", nil),
  					div = 100,
  				},
@@ -8273,7 +8262,7 @@ index b2d5f69e1..d49c3e091 100644
  			},
  			baseFlags = {
  				area = true, -- is_area_damage stat
-@@ -8205,4 +8209,334 @@ skills["SupportWindBladesPlayer"] = {
+@@ -8237,4 +8241,334 @@ skills["SupportWindBladesPlayer"] = {
  		},
  	}
  }
@@ -8610,10 +8599,10 @@ index b2d5f69e1..d49c3e091 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/sup_int.lua b/src/Data/Skills/sup_int.lua
-index 6994a6f8d..91996db86 100644
+index 96eddf9bb..c69df3dec 100644
 --- a/src/Data/Skills/sup_int.lua
 +++ b/src/Data/Skills/sup_int.lua
-@@ -12387,4 +12387,531 @@ skills["TriggeredWastingHexPlayer"] = {
+@@ -12369,4 +12369,531 @@ skills["TriggeredWastingHexPlayer"] = {
  			},
  		},
  	}
@@ -9147,10 +9136,10 @@ index 6994a6f8d..91996db86 100644
 +	}
 +}			end
 diff --git a/src/Data/Skills/sup_str.lua b/src/Data/Skills/sup_str.lua
-index c20cf036c..3e0e13da8 100644
+index d843e857f..4286892cf 100644
 --- a/src/Data/Skills/sup_str.lua
 +++ b/src/Data/Skills/sup_str.lua
-@@ -10852,4 +10852,693 @@ skills["SupportJaggedGroundThreePlayer"] = {
+@@ -10865,4 +10865,693 @@ skills["SupportJaggedGroundThreePlayer"] = {
  			},
  		},
  	}
@@ -9699,7 +9688,7 @@ index c20cf036c..3e0e13da8 100644
 +		["One Hand Mace"] = true,
 +		["One Hand Sword"] = true,
 +		["Spear"] = true,
-+		["Staff"] = true,
++		["Quarterstaff"] = true,
 +		["Talisman"] = true,
 +		["Two Hand Axe"] = true,
 +		["Two Hand Mace"] = true,
@@ -9846,10 +9835,10 @@ index c20cf036c..3e0e13da8 100644
 +	}
 +}			end
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 5ab3c43d3..7a2c0752f 100644
+index 11f9650d1..ec963fc9b 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -2625,10 +2625,11 @@ function calcs.offence(env, actor, activeSkill)
+@@ -2636,10 +2636,11 @@ function calcs.offence(env, actor, activeSkill)
  
  	-- Handle corpse and enemy explosions
  	local monsterLife = skillData.corpseLife or (env.enemyLevel and data.monsterLifeTable[env.enemyLevel] or 100)

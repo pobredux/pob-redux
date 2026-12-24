@@ -12,10 +12,10 @@ no tags, use the tags shared by every modifier with the same wording.
  2 files changed, 72 insertions(+), 11 deletions(-)
 
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 49f3a98ea..88d6cca69 100644
+index c6324e83f..0baf9a140 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -1838,17 +1838,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -1870,17 +1870,7 @@ function calcs.initEnv(build, mode, override, specEnv)
  
  					env.itemModDB.multipliers[item.type:gsub(" ", ""):gsub(".+Handed", "").."Item"] = (env.itemModDB.multipliers[item.type:gsub(" ", ""):gsub(".+Handed", "").."Item"] or 0) + 1
  					-- Affinities count each item once per tag
@@ -35,10 +35,10 @@ index 49f3a98ea..88d6cca69 100644
  					end
  					for _, resist in ipairs({ "Fire", "Cold", "Lightning", "Chaos" }) do
 diff --git a/src/Modules/ItemTools.lua b/src/Modules/ItemTools.lua
-index e73fe4d25..1da8f3f50 100644
+index b4bf92fa5..99c719a91 100644
 --- a/src/Modules/ItemTools.lua
 +++ b/src/Modules/ItemTools.lua
-@@ -640,6 +640,77 @@ function itemLib.applyRange(line, range, valueScalar, baseValueScalar)
+@@ -646,6 +646,77 @@ function itemLib.applyRange(line, range, valueScalar, baseValueScalar)
  	end
  end
  

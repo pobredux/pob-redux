@@ -15,10 +15,10 @@ same. The logbook rune and the Act 5 fish are off by default.
  3 files changed, 14 insertions(+), 1 deletion(-)
 
 diff --git a/src/Modules/Build.lua b/src/Modules/Build.lua
-index 8e412e806..81a82d9ca 100644
+index 98a4e1c2c..81e9fa12e 100644
 --- a/src/Modules/Build.lua
 +++ b/src/Modules/Build.lua
-@@ -1024,9 +1024,11 @@ function buildMode:EstimatePlayerProgress()
+@@ -1030,9 +1030,11 @@ function buildMode:EstimatePlayerProgress()
  			weaponSetPointsShared = weaponSetPointsShared + weaponSetUsed[set]
  		end
  		local extra = self.calcsTab.mainOutput and self.calcsTab.mainOutput.ExtraPoints or 0
@@ -32,10 +32,10 @@ index 8e412e806..81a82d9ca 100644
  		repeat
  			act = act + 1
 diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
-index 68d1a329c..63be63073 100644
+index eb5704148..0b527a5dd 100644
 --- a/src/Modules/Calcs.lua
 +++ b/src/Modules/Calcs.lua
-@@ -594,6 +594,7 @@ function calcs.buildOutput(build, mode)
+@@ -596,6 +596,7 @@ function calcs.buildOutput(build, mode)
  		end
  
  		output.ExtraPoints = env.modDB:Sum("BASE", nil, "ExtraPoints")
@@ -44,7 +44,7 @@ index 68d1a329c..63be63073 100644
  		output.PassivePointsToWeaponSetPoints = env.modDB:Sum("BASE", nil, "PassivePointsToWeaponSetPoints")
  
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 72977563c..6dbc6e3cc 100644
+index 533e27d53..76425bb52 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
 @@ -57,6 +57,16 @@ local configSettings = {

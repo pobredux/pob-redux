@@ -1,106 +1,18 @@
-From 4139f6b8758c15f2a3f9e960162c2d58c8bd5b45 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Tue, 22 Dec 2026 16:31:51 -0800
 Subject: [PATCH] Import item-granted skills that share a Support Gem's name
  (upstream PR #3025)
 
 ---
- src/Classes/ImportTab.lua | 25 ++++++++++++++++++++-----
- src/Classes/Item.lua      | 18 +++++++++++++++---
- 2 files changed, 35 insertions(+), 8 deletions(-)
+ src/Classes/Item.lua | 18 +++++++++++++++---
+ 1 file changed, 15 insertions(+), 3 deletions(-)
 
-diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index 8a2c517b9..78ccba12c 100644
---- a/src/Classes/ImportTab.lua
-+++ b/src/Classes/ImportTab.lua
-@@ -1229,12 +1229,21 @@ function ImportTabClass:ImportItemsAndSkills(charData)
- 	-- Item-triggered skills are excluded from gemForBaseName because their names can
- 	-- overlap with normal gems. Resolve only unambiguous grants from equipped items.
- 	local itemTriggeredGems = { }
-+	local itemGrantedEffects = { }
- 	for _, slot in pairs(itemsTab.slots) do
- 		local item = itemsTab.items[slot.selItemId]
- 		for _, grant in ipairs(item and item.grantedSkills or { }) do
- 			local effect = self.build.data.skills[grant.skillId]
- 			local gemId = effect and self.build.data.gemForSkill[effect]
- 			local gem = gemId and self.build.data.gems[gemId]
-+			if effect and not effect.support and not gemId and effect.name then
-+				local name = effect.name:lower()
-+				if itemGrantedEffects[name] == nil then
-+					itemGrantedEffects[name] = { skillId = grant.skillId, source = grant.source, sourceItem = item, slot = slot.slotName }
-+				else
-+					itemGrantedEffects[name] = false
-+				end
-+			end
- 			if gem and gem.uniqueTriggered then
- 				local name = gem.name:lower()
- 				if itemTriggeredGems[name] == nil then
-@@ -1249,9 +1258,11 @@ function ImportTabClass:ImportItemsAndSkills(charData)
- 	local funcGetGemInstance = function(skillData)
- 		local typeLine = sanitiseText(skillData.typeLine) .. (skillData.support and " Support" or "")
- 		local gemId = self.build.data.gemForBaseName[typeLine:lower()]
-+		local itemGrant = not skillData.support and itemGrantedEffects[typeLine:lower()]
- 		if not gemId and not skillData.support then
- 			gemId = itemTriggeredGems[typeLine:lower()]
- 		end
-+		if gemId then itemGrant = nil end
- 
- 		if typeLine:match("^Spectre:") then
- 			gemId = "Metadata/Items/Gems/SkillGemSummonSpectre"
-@@ -1264,13 +1275,14 @@ function ImportTabClass:ImportItemsAndSkills(charData)
- 		local variant = matchedSkills[skillData] or variants and variants[1] and t_remove(variants, 1)
- 		if variant then
- 			gemId = variant.id
-+			itemGrant = nil
- 		elseif typeLine == "Mace Strike" then
- 			-- Facebreaker uses the one-handed variant when no mace is equipped.
- 			gemId = self.build.data.characterMeleeSkills["One Hand Mace"].Any[1].id
- 		end
- 
--		if gemId then
--			local gemInstance = { level = 20, quality = 0, enabled = true, enableGlobal1 = true, enableGlobal2 = true, count = 1,  gemId = gemId }
-+		if gemId or itemGrant then
-+			local gemInstance = { level = 20, quality = 0, enabled = true, enableGlobal1 = true, enableGlobal2 = true, count = 1, gemId = gemId, skillId = itemGrant and itemGrant.skillId }
- 			gemInstance.support = skillData.support
- 			gemInstance.corrupted = skillData.corrupted
- 
-@@ -1320,7 +1332,7 @@ function ImportTabClass:ImportItemsAndSkills(charData)
- 				end
- 			end
- 
--			gemInstance.nameSpec = self.build.data.gems[gemId].name
-+			gemInstance.nameSpec = gemId and self.build.data.gems[gemId].name or typeLine
- 			for _, property in pairs(skillData.properties) do
- 				if property.name == "Level" then
- 					if skillData.properties[_ + 1] and skillData.properties[_ + 1].values[1][1]:match("(%d+) Level[s]? from Gem") then
-@@ -1338,17 +1350,20 @@ function ImportTabClass:ImportItemsAndSkills(charData)
- 				end
- 			end
- 
--			return gemInstance, variant and variant.weaponSet
-+			return gemInstance, variant and variant.weaponSet, itemGrant
- 		end
- 		return nil
- 	end
- 	local unrecognisedGems = { }
- 	local defaultWeaponSets = { }
- 	for _, skillData in pairs(charData.skills) do
--		local gemInstance, weaponSet = funcGetGemInstance(skillData)
-+		local gemInstance, weaponSet, itemGrant = funcGetGemInstance(skillData)
- 
- 		if gemInstance then
- 			local group = { label = "", enabled = true, gemList = { } }
-+			if itemGrant then
-+				group.slot, group.source, group.sourceItem = itemGrant.slot, itemGrant.source, itemGrant.sourceItem
-+			end
- 			defaultWeaponSets[group] = weaponSet
- 			t_insert(group.gemList, gemInstance )
- 
 diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
-index 62bc7294f..4d29fbd70 100644
+index 2b836c826..7cbc12cd9 100644
 --- a/src/Classes/Item.lua
 +++ b/src/Classes/Item.lua
-@@ -3310,9 +3310,21 @@ function ItemClass:BuildModList()
+@@ -3309,9 +3309,21 @@ function ItemClass:BuildModList()
  	for _, skill in ipairs(baseList:List(nil, "ExtraSkill")) do
  		if skill.name ~= "Unknown" then
  			-- Preserve explicit levels while resolving ambiguous names such as Parry by item type.

@@ -1,16 +1,16 @@
-From 6401b51f1719e8632db907ec195474e787dccb1f Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 20:49:46 -0800
-Subject: [PATCH 40/40] Average Barrage's repeats over its cooldown
+Subject: [PATCH] Average Barrage's repeats over its cooldown
 
 Barrage empowers one attack per use. Its cooldown gains a percentage of that attack's time, so the repeats count for one attack per cooldown. Replaces a formula that added about 1.5% damage.
 ---
  src/Data/Skills/act_dex.lua |  8 ++++++--
- src/Modules/CalcOffence.lua | 23 +++++++++++++++++++----
- 2 files changed, 25 insertions(+), 6 deletions(-)
+ src/Modules/CalcOffence.lua | 26 ++++++++++++++++++++------
+ 2 files changed, 26 insertions(+), 8 deletions(-)
 
 diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
-index 1313e8693..70d460ab9 100644
+index 3636b7b3f..1e385d969 100644
 --- a/src/Data/Skills/act_dex.lua
 +++ b/src/Data/Skills/act_dex.lua
 @@ -219,8 +219,12 @@ skills["BarragePlayer"] = {
@@ -29,26 +29,28 @@ index 1313e8693..70d460ab9 100644
  				["empower_barrage_damage_-%_final_with_repeated_projectiles"] = {
  					mod("BarrageRepeatDamage", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Barrage" }),
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index c7bf0c969..bc6d9c093 100644
+index f66010ec0..4dcf3da1f 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -1377,12 +1377,11 @@ function calcs.offence(env, actor, activeSkill)
+@@ -1383,13 +1383,11 @@ function calcs.offence(env, actor, activeSkill)
  			skillModList:NewMod("AreaOfEffect", "INC", mod.value, mod.source, mod.flags, mod.keywordFlags, unpack(mod))
  		end
  	end
 +	local barrageRepeats = 0
  	if activeSkill.skillTypes[SkillType.Barrageable] and skillModList:Flag(nil, "SequentialProjectiles") and not skillModList:Flag(nil, "OneShotProj") and not skillModList:Flag(nil, "NoAdditionalProjectiles") and not skillModList:Flag(nil, "TriggeredBySnipe") then
- 		-- Applies DPS multiplier based on projectile count
--		if skillModList:Sum("BASE", skillCfg, "BarrageRepeats") > 0 then
--			local dpsMulti = (1 + skillModList:Sum("BASE", skillCfg, "BarrageRepeats")) * (calcLib.mod(skillModList, skillCfg, "BarrageRepeatDamage"))
--			skillModList:NewMod("DPS", "MORE", dpsMulti, "Barrage Repeats")
+-		local barrageRepeats = skillModList:Sum("BASE", skillCfg, "BarrageRepeats")
+-		if barrageRepeats > 0 then
+-			-- The original attack is already included at full damage.
+-			local repeatDamage = calcLib.mod(skillModList, skillCfg, "BarrageRepeatDamage")
+-			skillModList:NewMod("DPS", "MORE", barrageRepeats * repeatDamage * 100, "Barrage Repeats")
 -		else
++		-- Applies DPS multiplier based on projectile count
 +		barrageRepeats = skillModList:Sum("BASE", skillCfg, "BarrageRepeats")
 +		if barrageRepeats == 0 then
  			local additionalProjectiles = (skillModList:Sum("BASE", skillCfg, "ProjectileCount") + 2 * skillModList:Sum("BASE", skillCfg, "TwoAdditionalProjectilesChance") / 100 + skillModList:Sum("BASE", skillCfg, "SurpassingProjectileChance") / 100 - 1) * skillModList:More(skillCfg, "ProjectileCount")
  			if additionalProjectiles > 0 then
  				local barrageAttackTimePenalty = skillModList:Sum("BASE", skillCfg, "BarrageAttackTimePenalty")
-@@ -3634,6 +3633,22 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3652,6 +3650,22 @@ function calcs.offence(env, actor, activeSkill)
  			end
  		end
  	end
@@ -71,3 +73,6 @@ index c7bf0c969..bc6d9c093 100644
  	if breakdown then
  		if skillData.channelTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
  			breakdown.ChannelTime = { }
+-- 
+2.56.1.windows.1
+

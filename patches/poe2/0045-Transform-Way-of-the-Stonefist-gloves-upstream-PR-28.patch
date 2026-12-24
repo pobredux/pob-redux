@@ -1,8 +1,7 @@
-From 11c28ec59f148648e7ca4be9c27ffee20615382a Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 23:27:10 -0800
-Subject: [PATCH 45/47] Transform Way of the Stonefist gloves (upstream PR
- #2864)
+Subject: [PATCH] Transform Way of the Stonefist gloves (upstream PR #2864)
 
 ---
  src/Classes/Item.lua      | 180 ++++++++++++++++++++++++++++++++++++++
@@ -12,10 +11,10 @@ Subject: [PATCH 45/47] Transform Way of the Stonefist gloves (upstream PR
  4 files changed, 222 insertions(+), 17 deletions(-)
 
 diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
-index 09e9f2d65..a597966d7 100644
+index c880ac3e5..2b836c826 100644
 --- a/src/Classes/Item.lua
 +++ b/src/Classes/Item.lua
-@@ -2345,6 +2345,186 @@ function ItemClass:BuildAndParseRaw()
+@@ -2356,6 +2356,186 @@ function ItemClass:BuildAndParseRaw()
  	self:ParseRaw(raw)
  end
  
@@ -203,10 +202,10 @@ index 09e9f2d65..a597966d7 100644
  function ItemClass:UpdateRunes()
  	if self.requirements and self.requirements.naturalLevel then
 diff --git a/src/Classes/ItemsTab.lua b/src/Classes/ItemsTab.lua
-index f44b1e4b6..8d4e67a11 100644
+index 258ef1ca8..164791a13 100644
 --- a/src/Classes/ItemsTab.lua
 +++ b/src/Classes/ItemsTab.lua
-@@ -3926,12 +3926,18 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -3950,12 +3950,18 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  		tooltip:AddLine(fontSizeTitle, colorCodes.NEGATIVE.."Item base is not supported by the current version.", "FONTIN SC")
  		return
  	end
@@ -229,7 +228,7 @@ index f44b1e4b6..8d4e67a11 100644
  	end
  	tooltip.runicItem = item.runicItem
  	tooltip:AddSeparator(10)
-@@ -4090,13 +4096,13 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4114,13 +4120,13 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  			tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FWeapon Range: %s%.1f ^x7F7F7Fmetres", main:StatColor(weaponData.range, base.weapon.Range), weaponData.range / 10), "FONTIN SC")
  		end
  	elseif base.armour then
@@ -249,7 +248,7 @@ index f44b1e4b6..8d4e67a11 100644
  		if base.armour.BlockChance and armourData.BlockChance > 0 then
  			tooltip:AddLine(fontSizeBig, s_format("^x7F7F7FChance to Block: %s%d%%", main:StatColor(armourData.BlockChance, base.armour.BlockChance), armourData.BlockChance), "FONTIN SC")
  		end
-@@ -4232,11 +4238,22 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4256,11 +4262,22 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  	end
  
  	-- Requirements
@@ -275,7 +274,7 @@ index f44b1e4b6..8d4e67a11 100644
  	-- Support for Lich Socket Jewel only for tooltip display
  	-- the real calculation is done in the CalcSetup
  	local scale = 1
-@@ -4257,7 +4274,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4281,7 +4298,7 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  		end
  	end
  
@@ -285,10 +284,10 @@ index f44b1e4b6..8d4e67a11 100644
  			for _, modLine in ipairs(modList) do
  				local variantCount = item:GetModLineVariantCount(modLine)
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 4712d2f63..b7d4b06bd 100644
+index 89881e470..82cadbe17 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -1577,6 +1577,10 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -1609,6 +1609,10 @@ function calcs.initEnv(build, mode, override, specEnv)
  			end
  
  			if item then
@@ -299,7 +298,7 @@ index 4712d2f63..b7d4b06bd 100644
  				env.player.itemList[slotName] = item
  				-- Merge mods for this item
  				local srcList = item:GetActiveModListForSlotNum(slot.slotNum, canUseBonded)
-@@ -1605,9 +1609,9 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -1637,9 +1641,9 @@ function calcs.initEnv(build, mode, override, specEnv)
  						source = "Item",
  						sourceItem = item,
  						sourceSlot = slotName,
@@ -313,10 +312,10 @@ index 4712d2f63..b7d4b06bd 100644
  				end
  				-- Rune / Soul Core / Idol Sockets
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index f5ddf4019..cf7e99bdb 100644
+index c84a7ae9b..478bc3aad 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -3620,6 +3620,10 @@ local specialModList = {
+@@ -3643,6 +3643,10 @@ local specialModList = {
  	["(%d+)%% chance on shocking enemies to created shocked ground"] = { mod("ShockBase", "BASE", data.nonDamagingAilment["Shock"].default, { type = "ActorCondition", actor = "enemy", var = "OnShockedGround" }) },
  	["on freezing enemies create chilled ground"] = { mod("ChillBase", "BASE", data.nonDamagingAilment["Chill"].default, { type = "ActorCondition", actor = "enemy", var = "OnChilledGround" }) },
  	["physical damage reduction from armour is based on your combined armour and evasion rating"] = { mod("EvasionAppliesToPhysicalDamageTaken", "BASE", 100) },

@@ -1,42 +1,19 @@
-From 2279d3d100ff3739f633a24994b7ad45bda59ed6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Wed, 23 Dec 2026 14:52:14 -0800
 Subject: [PATCH] Parse 1.0.1 passive, Prospero's Coin and Bat Idol lines
 
 ---
- src/Data/ModCache.lua     |  4 ++--
  src/Data/SkillStatMap.lua |  6 ++++++
  src/Modules/CalcSetup.lua |  5 +++++
  src/Modules/ModParser.lua | 10 ++++++++++
- 4 files changed, 23 insertions(+), 2 deletions(-)
+ 3 files changed, 21 insertions(+)
 
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 5e26ee8..cfb7ebd 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -212,7 +212,7 @@ c["+1% to Maximum Fire Resistance while Shapeshifted"]={{[1]={[1]={type="Conditi
- c["+1% to Maximum Lightning Resistance"]={{[1]={flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
- c["+1% to Maximum Lightning Resistance per 3 Green Support Gems Socketed"]={{[1]={[1]={div=3,type="Multiplier",var="GreenSupportGems"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
- c["+1% to Maximum Lightning Resistance while Shapeshifted"]={{[1]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
--c["+1% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently"]={{[1]={flags=0,keywordFlags=0,name="ElementalDamage",type="BASE",value=1}}," Maximum Resistances of each  Type you have been Hit with Recently "}
-+c["+1% to Maximum Resistances of each Elemental Damage Type you have been Hit with Recently"]={{[1]={[1]={type="Condition",var="HitByFireDamageRecently"},flags=0,keywordFlags=0,name="FireResistMax",type="BASE",value=1},[2]={[1]={type="Condition",var="HitByColdDamageRecently"},flags=0,keywordFlags=0,name="ColdResistMax",type="BASE",value=1},[3]={[1]={type="Condition",var="HitByLightningDamageRecently"},flags=0,keywordFlags=0,name="LightningResistMax",type="BASE",value=1}},nil}
- c["+1% to all Maximum Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1}},nil}
- c["+1% to all Maximum Elemental Resistances if you have at"]={{[1]={flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1}},"  if you have at "}
- c["+1% to all Maximum Elemental Resistances if you have at least 5 Red, Green and Blue Support Gems Socketed"]={{[1]={[1]={threshold=5,type="MultiplierThreshold",var="RedSupportGems"},[2]={threshold=5,type="MultiplierThreshold",var="GreenSupportGems"},[3]={threshold=5,type="MultiplierThreshold",var="BlueSupportGems"},flags=0,keywordFlags=0,name="ElementalResistMax",type="BASE",value=1}},nil}
-@@ -8479,7 +8479,7 @@ c["Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or B
- c["Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds"]={nil,"Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds "}
- c["Eat a Soul when you Hit an enemy with an Open Weakness"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness "}
- c["Eat a Soul when you Hit an enemy with an Open Weakness 100% of damage taken from enemies with an Open Weakness Recouped as Life"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness 100% of damage taken from enemies with an Open Weakness Recouped as Life "}
--c["Echoed Spells have 25% increased Area of Effect"]={nil,"Echoed Spells have 25% increased Area of Effect "}
-+c["Echoed Spells have 25% increased Area of Effect"]={{[1]={flags=2,keywordFlags=0,name="RepeatAreaOfEffect",type="INC",value=25}},nil}
- c["Effect is not removed when Unreserved Life is Filled"]={nil,"Effect is not removed when Unreserved Life is Filled "}
- c["Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life"]={nil,"Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life "}
- c["Effect is not removed when Unreserved Life is Filled Cannot be Used manually"]={nil,"Effect is not removed when Unreserved Life is Filled Cannot be Used manually "}
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index cc8eb83..65a59e1 100644
+index a3c38999e..d7d6f52dd 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -1795,6 +1795,12 @@ return function(mod, flag, skill)
+@@ -1799,6 +1799,12 @@ return function(mod, flag, skill)
  ["active_skill_poison_effect_+%_final"] = {
  	mod("AilmentMagnitude", "MORE", nil, 0, KeywordFlag.Poison),
  },
@@ -50,10 +27,10 @@ index cc8eb83..65a59e1 100644
  	mod("DotMultiplier", "BASE", nil, 0, KeywordFlag.Poison, { type = "Condition", var = "CriticalStrike" }),
  },
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index b005dce..a9d2c87 100644
+index fd3615323..89ae567ea 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -1919,6 +1919,11 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -1951,6 +1951,11 @@ function calcs.initEnv(build, mode, override, specEnv)
  
  	-- Merge env.itemModDB with env.ModDB
  	mergeDB(env.modDB, env.itemModDB)
@@ -66,10 +43,10 @@ index b005dce..a9d2c87 100644
  	-- Add granted passives (e.g., amulet anoints)
  	if not accelerate.nodeAlloc then
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index fa6590a..2180d15 100644
+index 512632424..20b310e1e 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -2592,6 +2592,8 @@ local specialModList = {
+@@ -2604,6 +2604,8 @@ local specialModList = {
  	["(%a+) damage of enemies hitting you is unlucky"] = function(_, damageType) return { mod("Enemy" .. firstToUpper(damageType) .. "UnluckyDamageChance", "BASE", 100) } end,
  	["(%d+)%% chance for damage of enemies hitting you to be unlucky"] = function(num) return { mod("EnemyUnluckyDamageChance", "BASE", num) } end,
  	["sword skills used from ready stance have (%d+)%% chance to be echoed"] = function(num) return { mod("ReadyStanceEchoChance", "BASE", num, nil, ModFlag.Sword, { type = "Condition", var = "SkillFromReadyStance" }) } end,
@@ -78,9 +55,9 @@ index fa6590a..2180d15 100644
  	["repeatable attacks have (%d+)%% chance to repeat an additional time"] = function(num) return { mod("RepeatChance", "BASE", num, { type = "SkillType", skillType = SkillType.Attack }) } end,
  	["repeatable spells have (%d+)%% chance to repeat an additional time"] = function(num) return { mod("RepeatChance", "BASE", num, { type = "SkillType", skillType = SkillType.Multicastable }) } end,
  	["cascadable spells have (%d+)%% chance to echo"] = function(num) return { mod("SpellEchoChance", "BASE", num, { type = "SkillType", skillType = SkillType.Spell }, { type = "SkillType", skillType = SkillType.Cascadable }) } end,
-@@ -3080,6 +3082,9 @@ local specialModList = {
- 	["leeche?s? ([%d%.]+)%% of (%a+) attack damage as life"] = function(num, _, dmgType) return {
- 		mod(firstToUpper(dmgType) .. "DamageLifeLeech", "BASE", num, nil, ModFlag.Attack, 0),
+@@ -3102,6 +3104,9 @@ local specialModList = {
+ 	["leech ([%d%.]+)%% of (%a+) attack damage as life against ignited enemies"] = function(num, _, dmgType) return {
+ 		mod(firstToUpper(dmgType) .. "DamageLifeLeech", "BASE", num, nil, ModFlag.Attack, 0, { type = "ActorCondition", actor = "enemy", var = "Ignited" }),
  	} end,
 +	["minions leech ([%d%.]+)%% of (%a+) attack damage as life"] = function(num, _, dmgType) return {
 +		mod("MinionModifier", "LIST", { mod = mod(firstToUpper(dmgType) .. "DamageLifeLeech", "BASE", num, nil, ModFlag.Attack, 0) }),
@@ -88,7 +65,7 @@ index fa6590a..2180d15 100644
  	["opening blows leech ([%d%.]+)%% of (%a+) attack damage as life"] = function(num, _, dmgType) return {
  		mod(firstToUpper(dmgType) .. "DamageLifeLeech", "BASE", num, nil, ModFlag.Attack, KeywordFlag.Hit, { type = "Condition", var = "OpeningBlow" }),
  	} end,
-@@ -3320,6 +3325,11 @@ local specialModList = {
+@@ -3342,6 +3347,11 @@ local specialModList = {
  	-- Elementalist
  	["gain (%d+)%% increased area of effect for %d+ seconds"] = function(num) return { mod("AreaOfEffect", "INC", num, { type = "Condition", var = "PendulumOfDestructionAreaOfEffect" }) } end,
  	["gain (%d+)%% increased elemental damage for %d+ seconds"] = function(num) return { mod("ElementalDamage", "INC", num, { type = "Condition", var = "PendulumOfDestructionElementalDamage" }) } end,

@@ -77,8 +77,10 @@ const ITEM_CLASS_BY_BASE_TYPE: Record<string, string> = {
   "Body Armour": "Body Armours",
   Boots: "Boots",
   Bow: "Bows",
+  Buckler: "Bucklers",
   Charm: "Charms",
   Claw: "Claws",
+  "Crest Shield": "Crest Shields",
   Crossbow: "Crossbows",
   Dagger: "Daggers",
   "Fishing Rod": "Fishing Rods",
@@ -93,6 +95,7 @@ const ITEM_CLASS_BY_BASE_TYPE: Record<string, string> = {
   "One Handed Mace": "One Hand Maces",
   "One Hand Sword": "One Hand Swords",
   "One Handed Sword": "One Hand Swords",
+  Quarterstaff: "Quarterstaves",
   Quiver: "Quivers",
   Ring: "Rings",
   Sceptre: "Sceptres",
@@ -100,7 +103,9 @@ const ITEM_CLASS_BY_BASE_TYPE: Record<string, string> = {
   Spear: "Spears",
   Staff: "Staves",
   Talisman: "Talismans",
+  Targe: "Targes",
   Tincture: "Tinctures",
+  "Tower Shield": "Tower Shields",
   Trap: "Traps",
   "Two Hand Axe": "Two Hand Axes",
   "Two Handed Axe": "Two Hand Axes",
@@ -118,18 +123,8 @@ export function resolveItemClassName(pool: ItemRegexPool): string {
     if (pool.itemType.includes("Hybrid")) return "Hybrid Flasks";
     return "Utility Flasks";
   }
-  if (pool.itemClass === "Staff" && pool.itemType.toLowerCase().includes("quarterstaff")) {
-    return "Quarterstaves";
-  }
   if (pool.itemClass === "Staff" && pool.itemType.toLowerCase().includes("warstaff")) {
     return "Warstaves";
-  }
-  if (pool.game === "poe2" && pool.itemClass === "Shield") {
-    const base = pool.baseName.toLowerCase();
-    if (base.endsWith("buckler")) return "Bucklers";
-    if (base.endsWith("tower shield")) return "Tower Shields";
-    if (base.endsWith("crest shield")) return "Crest Shields";
-    if (base.endsWith("targe")) return "Targes";
   }
   if (pool.itemClass === "Transcendent Limb") {
     return pool.baseName.endsWith("Leg") ? "Transcendent Leg" : "Transcendent Arm";

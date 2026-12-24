@@ -18,7 +18,7 @@ pin. Keeps the per-count scaling Necrotic Poison needs in Full DPS.
  src/Modules/BuildDisplayStats.lua |  28 +--
  src/Modules/CalcActiveSkill.lua   |   1 +
  src/Modules/CalcBreakdown.lua     | 137 +++++++++++-
- src/Modules/CalcOffence.lua       | 356 ++++++++++++++++++------------
+ src/Modules/CalcOffence.lua       | 353 ++++++++++++++++++------------
  src/Modules/CalcPerform.lua       |  80 ++++++-
  src/Modules/CalcSections.lua      |  53 ++---
  src/Modules/CalcSetup.lua         |  18 +-
@@ -26,10 +26,10 @@ pin. Keeps the per-count scaling Necrotic Poison needs in Full DPS.
  src/Modules/Common.lua            |  74 +++++--
  src/Modules/ConfigOptions.lua     |  32 ++-
  src/Modules/ModParser.lua         |  15 ++
- 16 files changed, 794 insertions(+), 269 deletions(-)
+ 16 files changed, 791 insertions(+), 269 deletions(-)
 
 diff --git a/src/Classes/ConfigTab.lua b/src/Classes/ConfigTab.lua
-index 59e23523d..34a124e26 100644
+index e6513c9c4..9a3081d94 100644
 --- a/src/Classes/ConfigTab.lua
 +++ b/src/Classes/ConfigTab.lua
 @@ -316,14 +316,23 @@ function ConfigTabClass:ConfigTab(build)
@@ -204,7 +204,7 @@ index 59e23523d..34a124e26 100644
  	newConfigSet.title = newConfigSetName or configSet.title .. " (Copy)"
  	t_insert(self.configSets, newConfigSet)
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index 7cda483c8..a431cefa4 100644
+index 8f5fe8691..167da9bb8 100644
 --- a/src/Classes/ImportTab.lua
 +++ b/src/Classes/ImportTab.lua
 @@ -1066,6 +1066,7 @@ local function snapshotSocketGroupReimportState(socketGroup, isMainGroup)
@@ -215,7 +215,7 @@ index 7cda483c8..a431cefa4 100644
  		enabled = socketGroup.enabled,
  		includeInFullDPS = socketGroup.includeInFullDPS,
  		groupCount = socketGroup.groupCount,
-@@ -1332,10 +1333,13 @@ function ImportTabClass:ImportItemsAndSkills(charData)
+@@ -1365,10 +1366,13 @@ function ImportTabClass:ImportItemsAndSkills(charData)
  		main:OpenMessagePopup("Unrecognised Gems", "These gems are not recognised by this version of Path of Building and were not imported:\n"..t_concat(unrecognisedGems, "\n"))
  	end
  
@@ -229,7 +229,7 @@ index 7cda483c8..a431cefa4 100644
  		end
  		table.sort(self.build.skillsTab.socketGroupList, function(a, b)
  			local orderA
-@@ -1372,8 +1376,13 @@ function ImportTabClass:ImportItemsAndSkills(charData)
+@@ -1405,8 +1409,13 @@ function ImportTabClass:ImportItemsAndSkills(charData)
  	if preservedSocketGroupStateByKey then
  		local restoredMainSocketGroup
  		for index, socketGroup in ipairs(self.build.skillsTab.socketGroupList) do
@@ -245,7 +245,7 @@ index 7cda483c8..a431cefa4 100644
  				local weaponSet = defaultWeaponSets[socketGroup]
  				local match
 diff --git a/src/Classes/SkillsTab.lua b/src/Classes/SkillsTab.lua
-index 52193bc25..5f8aa8a4a 100644
+index bc1d2f9e4..abc8e16fa 100644
 --- a/src/Classes/SkillsTab.lua
 +++ b/src/Classes/SkillsTab.lua
 @@ -71,6 +71,7 @@ function SkillsTabClass:SkillsTab(build)
@@ -339,7 +339,7 @@ index 52193bc25..5f8aa8a4a 100644
  				enabled = tostring(socketGroup.enabled),
  				includeInFullDPS = tostring(socketGroup.includeInFullDPS),
  				groupCount = socketGroup.groupCount ~= nil and tostring(socketGroup.groupCount),
-@@ -1333,6 +1363,7 @@ end
+@@ -1338,6 +1368,7 @@ end
  
  -- Processes the given socket group, filling in information that will be used for display or calculations
  function SkillsTabClass:ProcessSocketGroup(socketGroup)
@@ -347,7 +347,7 @@ index 52193bc25..5f8aa8a4a 100644
  	-- Loop through the skill gem list
  	local data = self.build.data
  	for _, gemInstance in ipairs(socketGroup.gemList) do
-@@ -1762,10 +1793,16 @@ local function cloneSocketGroup(socketGroup)
+@@ -1767,10 +1798,16 @@ local function cloneSocketGroup(socketGroup)
  	return clone
  end
  
@@ -365,7 +365,7 @@ index 52193bc25..5f8aa8a4a 100644
  	end
  	return clone
  end
-@@ -1839,13 +1876,14 @@ function SkillsTabClass:CopySkillSet(sourceSkillSetId, newSkillSetName)
+@@ -1844,13 +1881,14 @@ function SkillsTabClass:CopySkillSet(sourceSkillSetId, newSkillSetName)
  	local skillSet = self.skillSets[sourceSkillSetId]
  	local newSkillSet = copyTable(skillSet, true)
  	newSkillSet.title = newSkillSetName or skillSet.title .. " (Copy)"
@@ -384,10 +384,10 @@ index 52193bc25..5f8aa8a4a 100644
  
  function SkillsTabClass:RenameSkillSet(skillSetId, newTitle)
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index db5074863..0017dc419 100644
+index a0274785b..339f29521 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -1861,6 +1861,7 @@ return function(mod, flag, skill)
+@@ -1889,6 +1889,7 @@ return function(mod, flag, skill)
  },
  ["base_deal_no_damage"] = {
  	flag("DealNoDamage"),
@@ -395,7 +395,7 @@ index db5074863..0017dc419 100644
  },
  ["base_deal_no_damage_over_time"] = {
  	flag("DealNoDamageOverTime"),
-@@ -2549,6 +2550,31 @@ return function(mod, flag, skill)
+@@ -2577,6 +2578,31 @@ return function(mod, flag, skill)
  ["impale_debuff_effect_+%"] = {
  	mod("ImpaleEffect", "INC", nil)
  },
@@ -428,7 +428,7 @@ index db5074863..0017dc419 100644
  	mod("ImpaleChance", "BASE", nil, ModFlag.Spell, 0, { type = "Condition", var = "CriticalStrike" })
  },
 diff --git a/src/Modules/Build.lua b/src/Modules/Build.lua
-index 30ee035a4..8e412e806 100644
+index f40856753..98a4e1c2c 100644
 --- a/src/Modules/Build.lua
 +++ b/src/Modules/Build.lua
 @@ -787,8 +787,8 @@ function buildMode:CopyLoadout(copyLoadoutName, loadoutName)
@@ -440,9 +440,9 @@ index 30ee035a4..8e412e806 100644
 +	local newSkillSet, groupIds = self.skillsTab:CopySkillSet(loadout.skillSetId or 1, loadoutName)
 +	local newConfigSet = self.configTab:CopyConfigSet(loadout.configSetId or 1, loadoutName, groupIds)
  
+ 	self:SyncLoadouts()
  	local copyLoadout = self:GetLoadoutByName(loadoutName)
- 	self:SetActiveLoadout(copyLoadout)
-@@ -815,11 +815,11 @@ function buildMode:CustomLoadout(specId, itemSetId, skillSetId, configSetId, nam
+@@ -816,11 +816,11 @@ function buildMode:CustomLoadout(specId, itemSetId, skillSetId, configSetId, nam
  		newItemSet = self.itemsTab:CopyItemSet(itemSetId, name)
  	end
  
@@ -456,7 +456,7 @@ index 30ee035a4..8e412e806 100644
  	end
  	newSkillSet.title = name
  
-@@ -827,7 +827,7 @@ function buildMode:CustomLoadout(specId, itemSetId, skillSetId, configSetId, nam
+@@ -828,7 +828,7 @@ function buildMode:CustomLoadout(specId, itemSetId, skillSetId, configSetId, nam
  	if configSetId == -1 then
  		newConfigSet = self.configTab:NewConfigSet(#self.configTab.configSets + 1, name)
  	else
@@ -464,7 +464,7 @@ index 30ee035a4..8e412e806 100644
 +		newConfigSet = self.configTab:CopyConfigSet(configSetId, name, groupIds)
  	end
  
- 	local customLoadout = self:GetLoadoutByName(name)
+ 	self:SyncLoadouts()
 diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
 index 45e06cf2c..aa3b6771c 100644
 --- a/src/Modules/BuildDisplayStats.lua
@@ -533,7 +533,7 @@ index 45e06cf2c..aa3b6771c 100644
  	{ stat = "Life", label = "Total Life", fmt = ".1f", color = colorCodes.LIFE, compPercent = true, modNames = { "Life" }, ignoredSections = { "Base from Gear", "Inc. from Tree" } },
  	{ stat = "LifeRegenRecovery", label = "Life Recovery", fmt = ".1f", color = colorCodes.LIFE },
 diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
-index fee83d0b2..a00d7715b 100644
+index 4a6d6a1e8..39eee1ed1 100644
 --- a/src/Modules/CalcActiveSkill.lua
 +++ b/src/Modules/CalcActiveSkill.lua
 @@ -474,6 +474,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
@@ -700,7 +700,7 @@ index 72b51fb56..0dcbe75d2 100644
  		breakdown.multiChain(out, {
  			base = { "%.1f ^8(base damage per second)", baseVal },
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 7a2c0752f..54e5bfc28 100644
+index ec963fc9b..f4914269c 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
 @@ -495,6 +495,94 @@ local function calcHitResist(resist, minPen, pen, cannotElePenIgnore, ignoreNonN
@@ -798,7 +798,7 @@ index 7a2c0752f..54e5bfc28 100644
  -- Generic multi-instance effective roll helpers (reusable for leech, ailments, etc.)
  
  --- Calculates the expected effective roll range for effects with limited active instances
-@@ -3677,6 +3765,22 @@ function calcs.offence(env, actor, activeSkill)
+@@ -3697,6 +3785,22 @@ function calcs.offence(env, actor, activeSkill)
  		return not skillModList:Flag(cfg, "Ignore"..damageType.."Resistance", isElemental[damageType] and "IgnoreElementalResistances" or nil) and not enemyDB:Flag(nil, "SelfIgnore"..damageType.."Resistance")
  	end
  	--Calculate damage (exerts, crits, ruthless, DPS, etc)
@@ -821,7 +821,7 @@ index 7a2c0752f..54e5bfc28 100644
  	for _, pass in ipairs(passList) do
  		globalOutput, globalBreakdown = output, breakdown
  		local source = pass.source
-@@ -4470,10 +4574,30 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4490,10 +4594,30 @@ function calcs.offence(env, actor, activeSkill)
  		-- Calculate hit damage for each damage type
  		local totalHitMin, totalHitMax, totalHitAvg = 0, 0, 0
  		local totalCritMin, totalCritMax, totalCritAvg = 0, 0, 0
@@ -852,7 +852,7 @@ index 7a2c0752f..54e5bfc28 100644
  
  			for _, damageType in ipairs(dmgTypeList) do
  				local damageTypeHitMin, damageTypeHitMax, damageTypeHitAvg, damageTypeLuckyChance, damageTypeHitAvgLucky, damageTypeHitAvgNotLucky = 0, 0, 0, 0, 0
-@@ -4537,25 +4661,27 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4557,25 +4681,27 @@ function calcs.offence(env, actor, activeSkill)
  					damageTypeHitAvgNotLucky = (damageTypeHitMin / 2 + damageTypeHitMax / 2)
  					damageTypeHitAvgLucky = (damageTypeHitMin / 3 + 2 * damageTypeHitMax / 3)
  					damageTypeHitAvg = damageTypeHitAvgNotLucky * (1 - damageTypeLuckyChance) + damageTypeHitAvgLucky * damageTypeLuckyChance
@@ -893,7 +893,7 @@ index 7a2c0752f..54e5bfc28 100644
  						local sourceRes = damageType
  						local takenInc = enemyDB:Sum("INC", cfg, "DamageTaken", damageType.."DamageTaken")
  						local takenMore = enemyDB:More(cfg, "DamageTaken", damageType.."DamageTaken")
-@@ -4573,7 +4699,6 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4593,7 +4719,6 @@ function calcs.offence(env, actor, activeSkill)
  							local chanceIgnoreEnemyArmour = m_min(skillModList:Sum("BASE", cfg, "ChanceToIgnoreEnemyArmour") / 100, 1)
  							local ignoreEnemyArmour = skillModList:Flag(cfg, "IgnoreEnemyArmour") and enemyArmour or calcLib.val(enemyDB, "IgnoreArmour") -- check for mods that ignore Armour
  							if ignoreEnemyArmour and (enemyArmour > 0) then enemyArmour = m_max(enemyArmour - ignoreEnemyArmour, 0) end -- subtract ignored value up to zero, if Armour is still positive (to allow future support of negative Armour)
@@ -901,7 +901,7 @@ index 7a2c0752f..54e5bfc28 100644
  							local ChanceToIgnoreEnemyPhysicalDamageReduction = m_min(skillModList:Sum("BASE", cfg, "ChanceToIgnoreEnemyPhysicalDamageReduction"), 100)
  							if ChanceToIgnoreEnemyPhysicalDamageReduction > 0 and ChanceToIgnoreEnemyPhysicalDamageReduction < 100 then
  								if env.configInput.ChanceToIgnoreEnemyPhysicalDamageReductionMode == "MAX" then
-@@ -4582,11 +4707,15 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4602,11 +4727,15 @@ function calcs.offence(env, actor, activeSkill)
  									ChanceToIgnoreEnemyPhysicalDamageReduction = 0
  								end
  							end
@@ -922,7 +922,7 @@ index 7a2c0752f..54e5bfc28 100644
  							end
  						else
  							resist = calcResistForType(damageType, cfg)
-@@ -4659,6 +4788,18 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4679,6 +4808,18 @@ function calcs.offence(env, actor, activeSkill)
  							end
  							effMult = effMult * (1 - effectiveResist / 100)
  						end
@@ -941,8 +941,8 @@ index 7a2c0752f..54e5bfc28 100644
  						damageTypeHitMin = damageTypeHitMin * effMult
  						damageTypeHitMax = damageTypeHitMax * effMult
  						damageTypeHitAvg = damageTypeHitAvg * effMult
-@@ -4672,8 +4813,19 @@ function calcs.offence(env, actor, activeSkill)
- 							breakdown[damageType.."EffMult"] = breakdown.effMult(damageType, breakdownResist, pen, takenInc, effMult, takenMore, sourceRes, usesResistance, invertChance, minPen, effectiveResist, normalHitResist, invertedHitResist)
+@@ -4690,8 +4831,19 @@ function calcs.offence(env, actor, activeSkill)
+ 							breakdown[damageType.."EffMult"] = breakdown.effMult(damageType, resist, breakdownPen, takenInc, effMult, takenMore, sourceRes, usesResistance and not ignored, invertChance, minPen, effectiveResist, normalHitResist, invertedHitResist)
  						end
  					end
 +					if impaleCount > 0 then
@@ -962,7 +962,7 @@ index 7a2c0752f..54e5bfc28 100644
  					end
  				else
  					if breakdown then
-@@ -4699,6 +4851,9 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4717,6 +4869,9 @@ function calcs.offence(env, actor, activeSkill)
  					totalHitMax = totalHitMax + damageTypeHitMax
  				end
  			end
@@ -972,7 +972,7 @@ index 7a2c0752f..54e5bfc28 100644
  		end
  
  		output.TotalMin = totalHitMin
-@@ -4912,7 +5067,7 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4930,7 +5085,7 @@ function calcs.offence(env, actor, activeSkill)
  
  		-- Calculate average damage and final DPS
  		output.AverageHit = totalHitAvg * (1 - output.CritChance / 100) + totalCritAvg * output.CritChance / 100
@@ -981,7 +981,7 @@ index 7a2c0752f..54e5bfc28 100644
  		if skillFlags.fakeHit then
  			output.AverageHit = 0
  		end
-@@ -4922,7 +5077,14 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4940,7 +5095,14 @@ function calcs.offence(env, actor, activeSkill)
  				output.HitChance = output.ExplodeChance
  			end
  		end
@@ -994,10 +994,10 @@ index 7a2c0752f..54e5bfc28 100644
 +		output.ImpaleExtractDPS = output.ImpaleAddedDamage * hitRate * quantityMultiplier
 +		output.ImpalesExtractedPerSecond = output.ImpalesPerHit * hitRate * quantityMultiplier
 +		output.ImpalesInflictedPerSecond = output.ImpalesInflictedPerHit * hitRate * quantityMultiplier
- 		globalOutput.AverageBurstHits = output.AverageBurstHits or 1
- 		local repeatPenalty = skillModList:Flag(nil, "HasSeals") and skillModList:Flag(nil, "DamageSeal") and not skillModList:Flag(nil, "NoRepeatBonuses") and calcLib.mod(skillModList, skillCfg, "SealRepeatPenalty") or 1
- 		globalOutput.AverageBurstDamage = output.AverageDamage + output.AverageDamage * (globalOutput.AverageBurstHits - 1) * repeatPenalty or 0
-@@ -4942,10 +5104,13 @@ function calcs.offence(env, actor, activeSkill)
+ 		output.TotalDPS = output.AverageDamage * (globalOutput.HitSpeed or globalOutput.Speed) * output.DpsMultiplier * quantityMultiplier
+ 		if breakdown then
+ 			if output.CritEffect ~= 1 and not skillFlags.fakeHit then
+@@ -4956,10 +5118,13 @@ function calcs.offence(env, actor, activeSkill)
  				t_insert(breakdown.AverageHit, s_format("+ %.1f x %.4f ^8(damage from crits)", totalCritAvg, output.CritChance / 100))
  				t_insert(breakdown.AverageHit, s_format("= %.1f", output.AverageHit))
  			end
@@ -1012,17 +1012,7 @@ index 7a2c0752f..54e5bfc28 100644
  				t_insert(breakdown.AverageDamage, s_format("x %.2f ^8(chance to hit)", output.HitChance / 100))
  				t_insert(breakdown.AverageDamage, s_format("= %.1f", output.AverageDamage))
  			end
-@@ -4953,6 +5118,9 @@ function calcs.offence(env, actor, activeSkill)
- 		if globalBreakdown and globalOutput.AverageBurstDamage > 0 then
- 			globalBreakdown.AverageBurstDamage = { }
- 			t_insert(globalBreakdown.AverageBurstDamage, s_format("%.1f ^8(average hit)", output.AverageHit))
-+			if output.ImpaleExplosionDamage > 0 then
-+				t_insert(globalBreakdown.AverageBurstDamage, s_format("+ %.1f ^8(Spectral Impale explosion)", output.ImpaleExplosionDamage))
-+			end
- 			if output.HitChance < 100 then
- 				t_insert(globalBreakdown.AverageBurstDamage, s_format("x %.2f ^8(chance to hit)", output.HitChance / 100))
- 			end
-@@ -5085,6 +5253,12 @@ function calcs.offence(env, actor, activeSkill)
+@@ -5078,6 +5243,12 @@ function calcs.offence(env, actor, activeSkill)
  		combineStat("AftershockChance", "AVERAGE")
  		combineStat("AftershockEffect", "AVERAGE")
  		combineStat("TotalDPS", "DPS")
@@ -1035,7 +1025,7 @@ index 7a2c0752f..54e5bfc28 100644
  		combineStat("PvpTotalDPS", "DPS")
  		combineStat("LifeOnHit", "DPS")
  		combineStat("LifeOnHitRate", "DPS")
-@@ -5443,14 +5617,13 @@ function calcs.offence(env, actor, activeSkill)
+@@ -5461,14 +5632,13 @@ function calcs.offence(env, actor, activeSkill)
  	for _, ailment in ipairs(ailmentTypeList) do
  		skillFlags[string.lower(ailment)] = false
  	end
@@ -1051,7 +1041,7 @@ index 7a2c0752f..54e5bfc28 100644
  	for _, pass in ipairs(passList) do
  		globalOutput, globalBreakdown = output, breakdown
  		local source = pass.source
-@@ -5460,9 +5633,7 @@ function calcs.offence(env, actor, activeSkill)
+@@ -5478,9 +5648,7 @@ function calcs.offence(env, actor, activeSkill)
  		---@class Breakdown
  		local breakdown = pass.breakdown
  
@@ -1062,7 +1052,7 @@ index 7a2c0752f..54e5bfc28 100644
  		output.ScorchChance = 0
  		output.BrittleChance = 0
  		output.SappedChance = 0
-@@ -6397,59 +6568,6 @@ function calcs.offence(env, actor, activeSkill)
+@@ -6421,59 +6589,6 @@ function calcs.offence(env, actor, activeSkill)
  				end
  			end
  		end
@@ -1122,7 +1112,7 @@ index 7a2c0752f..54e5bfc28 100644
  	end
  
  	-- Combine secondary effect stats
-@@ -6472,9 +6590,6 @@ function calcs.offence(env, actor, activeSkill)
+@@ -6496,9 +6611,6 @@ function calcs.offence(env, actor, activeSkill)
  		combineStat("ShockEffectMod", "AVERAGE")
  		combineStat("FreezeChance", "AVERAGE")
  		combineStat("FreezeDurationMod", "AVERAGE")
@@ -1132,7 +1122,7 @@ index 7a2c0752f..54e5bfc28 100644
  	end
  
  	-- Decay debuff (1.0): totals are calculated for the whole build in calcs.perform
-@@ -6792,6 +6907,25 @@ function calcs.offence(env, actor, activeSkill)
+@@ -6816,6 +6928,25 @@ function calcs.offence(env, actor, activeSkill)
  		end
  	end
  
@@ -1158,7 +1148,7 @@ index 7a2c0752f..54e5bfc28 100644
  	-- Calculate combined DPS estimate, including DoTs
  	local baseDPS = output[(skillData.showAverage and "AverageDamage") or "TotalDPS"]
  	output.CombinedDPS = baseDPS
-@@ -6885,60 +7019,6 @@ function calcs.offence(env, actor, activeSkill)
+@@ -6909,60 +7040,6 @@ function calcs.offence(env, actor, activeSkill)
  			end
  		end
  	end
@@ -1220,7 +1210,7 @@ index 7a2c0752f..54e5bfc28 100644
  	local bestCull = 1
  	local TotalDotDPS = (output.TotalDot or 0)
 diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
-index 3532ce4d6..90ab4b6c0 100644
+index 2180a1897..d3bedb128 100644
 --- a/src/Modules/CalcPerform.lua
 +++ b/src/Modules/CalcPerform.lua
 @@ -38,6 +38,60 @@ local function getCachedOutputValue(env, activeSkill, ...)
@@ -1284,7 +1274,7 @@ index 3532ce4d6..90ab4b6c0 100644
  -- Merge an instance of a buff, taking the highest value of each modifier
  local function mergeBuff(src, destTable, destKey)
  	if not destTable[destKey] then
-@@ -1405,7 +1459,8 @@ end
+@@ -1419,7 +1473,8 @@ end
  -- 8. Calculates defence and offence stats (calcs.defence, calcs.offence)
  ---@param env Env
  ---@param skipEHP? boolean
@@ -1294,7 +1284,7 @@ index 3532ce4d6..90ab4b6c0 100644
  	---@type ModDB
  	local modDB = env.modDB
  	---@type ModDB
-@@ -3440,16 +3495,6 @@ function calcs.perform(env, skipEHP)
+@@ -3462,16 +3517,6 @@ function calcs.perform(env, skipEHP)
  		end
  	end
  
@@ -1311,7 +1301,7 @@ index 3532ce4d6..90ab4b6c0 100644
  	-- Check for extra auras
  	buffExports["Aura"]["extraAura"] = { effectMult = 1, modList = new("ModList"):ModList() }
  	for _, value in ipairs(modDB:List(nil, "ExtraAura")) do
-@@ -3788,6 +3833,19 @@ function calcs.perform(env, skipEHP)
+@@ -3810,6 +3855,19 @@ function calcs.perform(env, skipEHP)
  	end
  
  	calcs.triggers(env, env.player)
@@ -1332,7 +1322,7 @@ index 3532ce4d6..90ab4b6c0 100644
  
  	if env.minion then
 diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
-index b979c2666..1a183271b 100644
+index ced6b9c9a..38cee7ebb 100644
 --- a/src/Modules/CalcSections.lua
 +++ b/src/Modules/CalcSections.lua
 @@ -674,45 +674,24 @@ return {
@@ -1398,7 +1388,7 @@ index b979c2666..1a183271b 100644
  } },
  { 1, "SkillTypeStats", 1, colorCodes.OFFENCE, {{ defaultCollapsed = false, label = "Skill type-specific Stats", data = {
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index fbf801de0..7713c11e3 100644
+index 4330cbbf7..ba73f17b6 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
 @@ -49,7 +49,9 @@ function calcs.initModDB(env, modDB)
@@ -1412,7 +1402,7 @@ index fbf801de0..7713c11e3 100644
  	modDB:NewMod("IgniteStacksMax", "BASE", 1, "Base")
  	modDB:NewMod("BleedStacksMax", "BASE", 1, "Base")
  	modDB:NewMod("PoisonStacksMax", "BASE", 1, "Base")
-@@ -805,7 +807,7 @@ local function getGrantedSkillGroupKey(source, slot, skillId)
+@@ -828,7 +830,7 @@ local function getGrantedSkillGroupKey(source, slot, skillId)
  	return (source or "") .. "\0" .. (slot or "") .. "\0" .. (skillId or "")
  end
  
@@ -1421,7 +1411,7 @@ index fbf801de0..7713c11e3 100644
  local function isGrantedSkillGroupCustomized(build, group)
  	local sourceSlot = (group.sourceItem or group.source == "Default Attack") and group.slot and build.itemsTab.slots[group.slot]
  	return #group.gemList > 1 or group.label and group.label:match("%S") or group.enabled == false
-@@ -815,7 +817,7 @@ local function isGrantedSkillGroupCustomized(build, group)
+@@ -838,7 +840,7 @@ local function isGrantedSkillGroupCustomized(build, group)
  end
  
  local function cacheGrantedSkillGroupState(build, group)
@@ -1430,7 +1420,7 @@ index fbf801de0..7713c11e3 100644
  		return
  	end
  	local state = { gemList = { } }
-@@ -2458,10 +2460,14 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2492,10 +2494,14 @@ function calcs.initEnv(build, mode, override, specEnv)
  								if activeEffect.corruptLevel then
  									activeEffect.level = m_max(activeEffect.level + activeEffect.corruptLevel, 1)
  								end
@@ -1447,7 +1437,7 @@ index fbf801de0..7713c11e3 100644
  								end
  								if gemInstance.gemData then
  									local playerItems = env.player.itemList
-@@ -2636,7 +2642,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2673,7 +2679,7 @@ function calcs.initEnv(build, mode, override, specEnv)
  				elseif not group.displaySkillList then
  					group.displaySkillList = { }
  				end
@@ -1457,7 +1447,7 @@ index fbf801de0..7713c11e3 100644
  			end
  
 diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
-index 2844258ca..f95910330 100644
+index ca3e167a9..9ee66ff8d 100644
 --- a/src/Modules/Calcs.lua
 +++ b/src/Modules/Calcs.lua
 @@ -83,6 +83,7 @@ end
@@ -1529,28 +1519,28 @@ index 2844258ca..f95910330 100644
  	local initialWeaponSet = fullEnv.weaponSet
  	local initialActiveSkillList = fullEnv.player.activeSkillList
  
-@@ -333,7 +334,9 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
- 			end
+@@ -334,7 +335,9 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
  			activeSkill = findActiveSkillInEnv(skillEnv, sourceSkill) or activeSkill
+ 			local livingLightning = calcs.isLivingLightningSkill(activeSkill)
  			local uuid = cacheStore and cacheSkillUUID(activeSkill, skillEnv)
--			local canCacheSkill = not crossSetSkill and not (activeSkill.triggeredBy or activeSkill.skillData.triggered or calcs.hasTriggerConfig(activeSkill))
+-			local canCacheSkill = not crossSetSkill and not livingLightning and not (activeSkill.triggeredBy or activeSkill.skillData.triggered or calcs.hasTriggerConfig(activeSkill))
 +			-- The selected Impale source can change another skill's damage independently of its own mods.
 +			local canCacheSkill = not fullEnv.configInput.impaleSource or fullEnv.configInput.impaleSource == ""
-+			canCacheSkill = canCacheSkill and not crossSetSkill and not (activeSkill.triggeredBy or activeSkill.skillData.triggered or calcs.hasTriggerConfig(activeSkill))
++			canCacheSkill = canCacheSkill and not crossSetSkill and not livingLightning and not (activeSkill.triggeredBy or activeSkill.skillData.triggered or calcs.hasTriggerConfig(activeSkill))
  			local cachedPasses
  			if canCacheSkill and surfaceSame and activeSkill.baseSkillModList then
  				local ref = cacheStore.refs[uuid]
-@@ -361,7 +364,8 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
+@@ -363,7 +366,8 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
+ 						ownRef[i] = mod
  					end
  				end
- 				skillEnv.player.mainSkill = activeSkill
 -				calcs.perform(skillEnv, true)
 +				calcs.perform(skillEnv, true, impaleSource)
 +				impaleSource = impaleSource or skillEnv.impaleSource
  				usedEnv = skillEnv
  				-- Capture this pass's results into a plain snapshot, then merge it into the totals;
  				-- the snapshot lets later calls reuse the results when this skill's inputs are unchanged
-@@ -463,10 +467,6 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
+@@ -465,10 +469,6 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
  		t_insert(fullDPS.skills, { name = "Best Caustic Ground DPS", dps = fullDPS.causticGroundDPS, count = 1, source = sources.causticGroundDPS or "" })
  		fullDPS.TotalDotDPS = fullDPS.TotalDotDPS + fullDPS.causticGroundDPS
  	end
@@ -1561,7 +1551,7 @@ index 2844258ca..f95910330 100644
  	if fullDPS.decayDPS > 0 then
  		t_insert(fullDPS.skills, { name = "Full Decay DPS", dps = fullDPS.decayDPS, count = 1 })
  		fullDPS.TotalDotDPS = fullDPS.TotalDotDPS + fullDPS.decayDPS
-@@ -487,11 +487,17 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
+@@ -489,11 +489,17 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
  end
  
  -- Process active skill
@@ -1580,7 +1570,7 @@ index 2844258ca..f95910330 100644
  
  	-- env.limitedSkills contains a map of uuids that should be limited in calculation
  	-- this is in order to prevent infinite recursion loops
-@@ -508,8 +514,8 @@ function calcs.buildActiveSkill(env, mode, skill, targetUUID, limitedProcessingF
+@@ -510,8 +516,8 @@ function calcs.buildActiveSkill(env, mode, skill, targetUUID, limitedProcessingF
  		local activeSkillUUID = cacheSkillUUID(activeSkill, fullEnv)
  		if activeSkillUUID == targetUUID then
  			fullEnv.player.mainSkill = activeSkill
@@ -1591,7 +1581,7 @@ index 2844258ca..f95910330 100644
  		end
  	end
  	ConPrintf("[calcs.buildActiveSkill] Failed to process skill: " .. skill.activeEffect.grantedEffect.name)
-@@ -519,12 +525,25 @@ end
+@@ -521,12 +527,25 @@ end
  function calcs.buildOutput(build, mode)
  	-- Build output for selected main skill
  	local env, cachedPlayerDB, cachedEnemyDB, cachedMinionDB = calcs.initEnv(build, mode)
@@ -1618,7 +1608,7 @@ index 2844258ca..f95910330 100644
  
  	-- Add Full DPS data to main `env`
  	env.player.output.SkillDPS = fullDPS.skills
-@@ -539,7 +558,7 @@ function calcs.buildOutput(build, mode)
+@@ -541,7 +560,7 @@ function calcs.buildOutput(build, mode)
  			local deferred = group and group.source == "Default Attack" and #group.gemList == 1
  				and not group.includeInFullDPS and group.usingSkillSet ~= env.weaponSet
  			if not deferred and not GlobalCache.cachedData[mode][uuid] then
@@ -1718,7 +1708,7 @@ index 360a0a242..2aab44a6d 100644
  
  -- Global Cache related
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index e1be85332..543bd67f7 100644
+index 85ae7bac0..54841944d 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
 @@ -37,6 +37,22 @@ local function FullLifeTooltip(modList, build)
@@ -1744,7 +1734,7 @@ index e1be85332..543bd67f7 100644
  local configSettings = {
  	-- Section: General options
  	{ section = "General", col = 1 },
-@@ -769,6 +785,16 @@ Huge sets the radius to 11.
+@@ -771,6 +787,16 @@ Huge sets the radius to 11.
  	{ var = "TotalCompanionLife", type = "countAllowZero", label = "Total Companion Life override:", ifMod = { "TakenFromCompanionBeforeYou", "TakenFromCompanionBeforeYouFromDeflected" }, tooltip = "Overrides the automatically calculated total Life of your damageable Companions\nthat can be taken before yours (e.g. Starkonja's Head, Loyalty)", apply = function(val, modList, enemyModList)
  		modList:NewMod("TotalCompanionLife", "OVERRIDE", val, "Config")
  	end },
@@ -1761,7 +1751,7 @@ index e1be85332..543bd67f7 100644
  	-- Section: Combat options
  	{ section = "When In Combat", col = 1 },
  	{ var = "usePowerCharges", type = "check", label = "Do you use Power Charges?", apply = function(val, modList, enemyModList)
-@@ -1618,12 +1644,6 @@ Huge sets the radius to 11.
+@@ -1626,12 +1652,6 @@ Huge sets the radius to 11.
  	{ var = "multiplierBlockedPast10Sec", type = "count", label = "Number of times you've Blocked in the past 10s", ifMult = "BlockedPast10Sec", apply = function(val, modList, enemyModList)
  		modList:NewMod("Multiplier:BlockedPast10Sec", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
@@ -1775,10 +1765,10 @@ index e1be85332..543bd67f7 100644
  		modList:NewMod("Multiplier:FragileRegrowthCount", "BASE", m_min(val,10), "Config", { type = "Condition", var = "Combat" })
  	end },
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 3995eff1d..c4e17cacd 100644
+index 8f0955abd..5f63d8f62 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -619,10 +619,12 @@ local modNameList = {
+@@ -620,10 +620,12 @@ local modNameList = {
  	["to impale enemies on hit"] = "ImpaleChance",
  	["to impale on spell hit"] = { "ImpaleChance", flags = ModFlag.Spell },
  	["impale effect"] = "ImpaleEffect",
@@ -1791,7 +1781,7 @@ index 3995eff1d..c4e17cacd 100644
  	-- Projectile modifiers
  	["projectile"] = "ProjectileCount",
  	["projectiles"] = "ProjectileCount",
-@@ -1637,6 +1639,7 @@ local modTagList = {
+@@ -1635,6 +1637,7 @@ local modTagList = {
  	["to affected targets"] = { },
  	["for each impale on enemy"] = { tag = { type = "Multiplier", var = "ImpaleStacks", actor = "enemy" } },
  	["per impale on enemy"] = { tag = { type = "Multiplier", var = "ImpaleStacks", actor = "enemy" } },
@@ -1799,7 +1789,7 @@ index 3995eff1d..c4e17cacd 100644
  	["per animated weapon"] = { tag = { type = "Multiplier", var = "AnimatedWeapon", actor = "parent" } },
  	["per grasping vine"] = { tag =  { type = "Multiplier", var = "GraspingVinesCount" } },
  	["per fragile regrowth"] = { tag =  { type = "Multiplier", var = "FragileRegrowthCount" } },
-@@ -4311,6 +4314,18 @@ local specialModList = {
+@@ -4344,6 +4347,18 @@ local specialModList = {
  	} end,
  	["(%d+)%% chance for blade vortex and blade blast to impale enemies on hit"] = function(num) return {  mod("ImpaleChance", "BASE", num, { type = "SkillName", skillNameList = { "Blade Vortex", "Blade Blast" }, includeTransfigured = true }) } end,
  	["critical hits with spells inflict impale"] = { mod("ImpaleChance", "BASE", 100, nil, ModFlag.Spell, { type = "Condition", var = "CriticalStrike" }) },

@@ -15,7 +15,7 @@ Check `recipe`, the field the tree sets.
  1 file changed, 1 insertion(+), 1 deletion(-)
 
 diff --git a/src/Classes/TradeQuery.lua b/src/Classes/TradeQuery.lua
-index 002f26076..6b171ce9b 100644
+index 0283ff087..b8e7ede48 100644
 --- a/src/Classes/TradeQuery.lua
 +++ b/src/Classes/TradeQuery.lua
 @@ -917,7 +917,7 @@ function TradeQueryClass:GetResultEvaluation(row_idx, result_index, calcFunc, ba

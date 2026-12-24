@@ -1,8 +1,7 @@
-From e7605355d6b983463314c33744f463404b7f1780 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 23:27:11 -0800
-Subject: [PATCH 46/47] Add Heavy Stun uptime and Crushing Blows (upstream PR
- #2554)
+Subject: [PATCH] Add Heavy Stun uptime and Crushing Blows (upstream PR #2554)
 
 ---
  src/Classes/ConfigTab.lua     |   9 +-
@@ -14,7 +13,7 @@ Subject: [PATCH 46/47] Add Heavy Stun uptime and Crushing Blows (upstream PR
  6 files changed, 221 insertions(+), 7 deletions(-)
 
 diff --git a/src/Classes/ConfigTab.lua b/src/Classes/ConfigTab.lua
-index 34a124e26..5a7972fcf 100644
+index 9a3081d94..98a08f301 100644
 --- a/src/Classes/ConfigTab.lua
 +++ b/src/Classes/ConfigTab.lua
 @@ -934,7 +934,14 @@ function ConfigTabClass:Load(xml, fileName)
@@ -34,10 +33,10 @@ index 34a124e26..5a7972fcf 100644
  				launch:ShowErrMsg("^1Error parsing '%s': 'Input' element missing number, string or boolean attribute", fileName)
  				return true
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 7cf903f7e..bd0b9dd0c 100644
+index b95971f91..f8c14fc62 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -1865,6 +1865,9 @@ return function(mod, flag, skill)
+@@ -1873,6 +1873,9 @@ return function(mod, flag, skill)
  	flag("CannotHeavyStun"),
  	flag("CannotStun"),
  },
@@ -48,7 +47,7 @@ index 7cf903f7e..bd0b9dd0c 100644
  	flag("CannotBleed"),
  },
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index bfd357086..1411e565e 100644
+index 4dcf3da1f..fa5d89485 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
 @@ -778,11 +778,11 @@ local function calcPooledDualWieldLeech(mhOutput, ohOutput, res, mhInstances, oh
@@ -65,7 +64,7 @@ index bfd357086..1411e565e 100644
  	local modDB = actor.modDB
  	local enemyDB = actor.enemy.modDB
  	---@class Output
-@@ -7121,3 +7121,192 @@ function calcs.offence(env, actor, activeSkill)
+@@ -7133,3 +7133,192 @@ function calcs.offence(env, actor, activeSkill)
  	output.ReservationDPS = output.CombinedDPS * (output.ReservationDpsMultiplier - 1)
  	output.CombinedDPS = output.CombinedDPS * bestCull * output.ReservationDpsMultiplier
  end
@@ -259,7 +258,7 @@ index bfd357086..1411e565e 100644
 +	end
 +end
 diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
-index e39a6b75f..e5b8b1658 100644
+index cab53bd64..53ca6fb4c 100644
 --- a/src/Modules/CalcSections.lua
 +++ b/src/Modules/CalcSections.lua
 @@ -1580,6 +1580,18 @@ return {
@@ -282,10 +281,10 @@ index e39a6b75f..e5b8b1658 100644
  		{ breakdown = "PinBuildup" },
  		{ label = "Player modifiers", modName = { "EnemyPinBuildup", "EnemyImmobilisationBuildup" }, cfg = "skill" },
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 7e6b6663f..6c8386f2b 100644
+index ab97b69e5..5947b0e3d 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -1804,10 +1804,12 @@ Huge sets the radius to 11.
+@@ -1812,10 +1812,12 @@ Huge sets the radius to 11.
  	{ var = "conditionEnemyStunned", type = "check", label = "Is the enemy Stunned?", ifEnemyCond = "Stunned", apply = function(val, modList, enemyModList)
  		enemyModList:NewMod("Condition:Stunned", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
  	end },
@@ -303,10 +302,10 @@ index 7e6b6663f..6c8386f2b 100644
  	{ var = "conditionEnemyBleeding", type = "check", label = "Is the enemy Bleeding?", ifEnemyCond = "Bleeding", apply = function(val, modList, enemyModList)
  		enemyModList:NewMod("Condition:Bleeding", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index cf7e99bdb..b7788653e 100644
+index 478bc3aad..443ae2e9d 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -6158,6 +6158,7 @@ local specialModList = {
+@@ -6205,6 +6205,7 @@ local specialModList = {
  	["your hits can't be evaded by blinded enemies"] = { flag("CannotBeEvaded", { type = "ActorCondition", actor = "enemy", var = "Blinded" }) },
  	["your hits cannot be evaded by pinned enemies"] = { flag("CannotBeEvaded", { type = "ActorCondition", actor = "enemy", var = "Pinned" }) },
  	["your hits cannot be evaded by heavy stunned enemies"] = { flag("CannotBeEvaded", { type = "ActorCondition", actor = "enemy", var = "HeavyStunned" }) },

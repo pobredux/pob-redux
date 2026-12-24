@@ -1,4 +1,4 @@
-From 9f6eca2ae92b16e1f547b2a5c5ca4a54e582ef89 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 16:49:48 -0800
 Subject: [PATCH] Add Echo of Kalandra
@@ -36,3 +36,6 @@ index 1ff1caad1..37e6e37f6 100644
  ]],
  
  }
+-- 
+2.56.1.windows.1
+

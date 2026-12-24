@@ -1639,7 +1639,10 @@ fn trade_site_popup_text_reads_like_game_text() {
             (json!(3), json!(3))
         );
         assert_eq!(sword["runeLines"][0], "60% increased Physical Damage");
-        assert_eq!(sword["implicits"], json!(["Purifies on Killing Blow"]));
+        assert_eq!(
+            sword["implicits"],
+            json!(["Grants Skill: Level 17 Blood Pool", "Purifies on Killing Blow"])
+        );
         assert_eq!(sword["fractured"], 3);
         assert_eq!(sword["crafted"], json!(["23% increased Attack Speed"]));
         assert_eq!(
@@ -1647,7 +1650,6 @@ fn trade_site_popup_text_reads_like_game_text() {
             json!(["Adds 18 to 31 Physical Damage"])
         );
         let explicits = sword["explicits"].as_array().unwrap();
-        assert!(explicits.contains(&json!("Grants Skill: Level 17 Blood Pool")));
         assert!(explicits.contains(&json!("204% increased Physical Damage")));
         assert!(!explicits.iter().any(|l| {
             let l = l.as_str().unwrap();

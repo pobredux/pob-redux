@@ -14,10 +14,10 @@ second or third weapon set gets no Punch of its own.
  3 files changed, 27 insertions(+)
 
 diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
-index 8fb54d5de..8e5ddf5d3 100644
+index 0e74e8d8a..a1afb6886 100644
 --- a/src/Data/Gems.lua
 +++ b/src/Data/Gems.lua
-@@ -10095,6 +10095,27 @@ return {
+@@ -10096,6 +10096,27 @@ return {
  		Tier = 5,
  		naturalMaxLevel = 1,
  	},
@@ -46,10 +46,10 @@ index 8fb54d5de..8e5ddf5d3 100644
  		name = "Quarterstaff Strike",
  		baseTypeName = "Quarterstaff Strike",
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 32871a0f5..8803dada2 100644
+index c0fc2fdcd..f2786349a 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -2039,6 +2039,8 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2072,6 +2072,8 @@ function calcs.initEnv(build, mode, override, specEnv)
  				local mainSkills, offSkills, mainDisplay, offDisplay = itemLib.getDefaultSkills(mainItem, offItem)
  				if mainItem and mainItem.base and mainItem.base.type == "Talisman" then
  					mainSkills = { getShapeShiftBasicSkill(build, slots[1]) }
@@ -59,10 +59,10 @@ index 32871a0f5..8803dada2 100644
  				for hand, slot in ipairs(slots) do
  					local gems = hand == 1 and mainSkills or offSkills
 diff --git a/src/Modules/ItemTools.lua b/src/Modules/ItemTools.lua
-index 1da8f3f50..b0d02655e 100644
+index 99c719a91..395cdf606 100644
 --- a/src/Modules/ItemTools.lua
 +++ b/src/Modules/ItemTools.lua
-@@ -80,6 +80,10 @@ function itemLib.getDefaultSkills(mainItem, offItem)
+@@ -88,6 +88,10 @@ function itemLib.getDefaultSkills(mainItem, offItem)
  	local offType = getCharacterMeleeSkillClass(offItem)
  	local skills = data.characterMeleeSkills[mainType]
  	local mainSkills = skills and (skills[offType] or skills.Any) or noDefaultSkills

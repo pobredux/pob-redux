@@ -10,10 +10,10 @@ Subject: [PATCH] Fix the Mind over Matter breakdown at 100% and its Physical,
  2 files changed, 13 insertions(+), 5 deletions(-)
 
 diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
-index cac1d7407..44faa1a8d 100644
+index b10f93199..90cf5375d 100644
 --- a/src/Modules/CalcDefence.lua
 +++ b/src/Modules/CalcDefence.lua
-@@ -3131,7 +3131,11 @@ function calcs.buildDefenceEstimations(env, actor)
+@@ -3186,7 +3186,11 @@ function calcs.buildDefenceEstimations(env, actor)
  		end
  		if breakdown then
  			if output["sharedMindOverMatter"] then
@@ -26,7 +26,7 @@ index cac1d7407..44faa1a8d 100644
  					s_format("Total life protected:"),
  					s_format("%d ^8(%s)", sourcePool, manatext),
  					s_format("/ %.2f ^8(portion taken from mana)", output["sharedMindOverMatter"] / 100),
-@@ -3178,7 +3182,11 @@ function calcs.buildDefenceEstimations(env, actor)
+@@ -3233,7 +3237,11 @@ function calcs.buildDefenceEstimations(env, actor)
  			end
  			if breakdown then
  				if output[damageType.."MindOverMatter"] then

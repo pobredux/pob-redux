@@ -9,11 +9,11 @@ Skills marked fromItem are looked up by their base type name only, so Grants Ski
  1 file changed, 8 insertions(+)
 
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 1a2fa59e6..6f10c76c4 100644
+index 40ab964fc..73019b805 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -2271,6 +2271,14 @@ for _, gem in ipairs(gems) do
- 		gemIdLookup[gemName] = grantedEffect.id
+@@ -2279,6 +2279,14 @@ for id, effect in pairs(data.skills) do
+ 		itemSkillByName[effect.name] = itemSkillByName[effect.name] == nil and id or false
  	end
  end
 +-- Some items name the gem ("Graven Stakes") where the skill is called something else ("Load Graven Stakes")

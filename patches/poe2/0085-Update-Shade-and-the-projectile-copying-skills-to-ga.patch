@@ -14,14 +14,14 @@ selected still shows its damage.
 ---
  src/Data/Gems.lua           |   3 +-
  src/Data/Skills/act_dex.lua |   4 +-
- src/Data/Skills/other.lua   | 118 +-----------------------------------
- 3 files changed, 5 insertions(+), 120 deletions(-)
+ src/Data/Skills/other.lua   | 117 +-----------------------------------
+ 3 files changed, 4 insertions(+), 120 deletions(-)
 
 diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
-index 44d745c87..8fb54d5de 100644
+index 518235dd6..0e74e8d8a 100644
 --- a/src/Data/Gems.lua
 +++ b/src/Data/Gems.lua
-@@ -11734,8 +11734,7 @@ return {
+@@ -11735,8 +11735,7 @@ return {
  		grantedEffectId = "ShadowIllusionPlayer",
  		additionalGrantedEffectId1 = "ShadowIllusionSpawnPlayer",
  		additionalGrantedEffectId2 = "ExplodeShadowIllusionPlayer",
@@ -32,10 +32,10 @@ index 44d745c87..8fb54d5de 100644
  			grants_active_skill = true,
  			attack = true,
 diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
-index 5ad28752d..6265dfbd0 100644
+index 31a104596..0ede2dd0c 100644
 --- a/src/Data/Skills/act_dex.lua
 +++ b/src/Data/Skills/act_dex.lua
-@@ -9142,7 +9142,7 @@ skills["TornadoShotPlayer"] = {
+@@ -9155,7 +9155,7 @@ skills["TornadoShotPlayer"] = {
  	baseTypeName = "Tornado Shot",
  	icon = "Art/2DArt/SkillIcons/RangerTornadoShotSkill.dds",
  	color = 2,
@@ -44,20 +44,20 @@ index 5ad28752d..6265dfbd0 100644
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.RangedAttack] = true, [SkillType.MirageArcherCanUse] = true, [SkillType.Area] = true, [SkillType.ProjectileSpeed] = true, [SkillType.ProjectileNumber] = true, [SkillType.Totemable] = true, [SkillType.Triggerable] = true, [SkillType.Rain] = true, [SkillType.Barrageable] = true, [SkillType.Physical] = true, [SkillType.DamageOverTime] = true, [SkillType.Duration] = true, [SkillType.Limit] = true, [SkillType.UsableWhileMoving] = true, [SkillType.ProjectileNoCollision] = true, [SkillType.CannotChain] = true, [SkillType.Bow] = true, [SkillType.ObjectDurability] = true, [SkillType.Wind] = true, },
  	weaponTypes = {
  		["Bow"] = true,
-@@ -11968,7 +11968,7 @@ skills["BlazingVortexPlayer"] = {
+@@ -11981,7 +11981,7 @@ skills["BlazingVortexPlayer"] = {
  	icon = "Art/2DArt/SkillIcons/TheFlameofHope.dds",
  	fromItem = true, -- granted by UniqueBlazingVortexSkill1
  	color = 2,
--	description = "Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices. Returning or Chaining Projectile|Projectiles] cannot be copied.",
+-	description = "Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices. Returning Projectile|Projectiles] cannot be copied.",
 +	description = "Fire a skyward shot that whips up a fiery Vortex where it lands, dealing Fire damage over time and Hindering enemies standing in it. Arrows, thrown Spears and Crossbow bolts fired at the Vortex are sucked into it, causing the Vortex to spit out a ring of copied Projectiles. Vortices last for a duration, or until they have copied a number of Projectiles. Copied Projectiles can be copied by other Vortices. Returning Projectiles cannot be copied.",
  	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.RangedAttack] = true, [SkillType.MirageArcherCanUse] = true, [SkillType.Area] = true, [SkillType.ProjectileSpeed] = true, [SkillType.ProjectileNumber] = true, [SkillType.Totemable] = true, [SkillType.Triggerable] = true, [SkillType.Rain] = true, [SkillType.Barrageable] = true, [SkillType.Physical] = true, [SkillType.DamageOverTime] = true, [SkillType.Duration] = true, [SkillType.Limit] = true, [SkillType.UsableWhileMoving] = true, [SkillType.ProjectileNoCollision] = true, [SkillType.CannotChain] = true, [SkillType.Bow] = true, [SkillType.ObjectDurability] = true, [SkillType.Wind] = true, [SkillType.Cooldown] = true, },
  	weaponTypes = {
  		["Bow"] = true,
 diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
-index 50261b1db..e37aba2b2 100644
+index 79ee3a52e..7e659138f 100644
 --- a/src/Data/Skills/other.lua
 +++ b/src/Data/Skills/other.lua
-@@ -34117,7 +34117,7 @@ skills["ShadowIllusionPlayer"] = {
+@@ -34358,7 +34358,7 @@ skills["ShadowIllusionPlayer"] = {
  	icon = "Art/2DArt/SkillIcons/GloomForm.dds",
  	fromItem = true, -- granted by UniqueGrantsShadowIllusion1
  	color = 4,
@@ -66,7 +66,7 @@ index 50261b1db..e37aba2b2 100644
  	skillTypes = { [SkillType.HasReservation] = true, [SkillType.OngoingSkill] = true, [SkillType.Persistent] = true, [SkillType.Buff] = true, [SkillType.Duration] = true, },
  	weaponTypes = {
  		["Bow"] = true,
-@@ -34474,120 +34474,6 @@ skills["ExplodeShadowIllusionPlayer"] = {
+@@ -34715,121 +34715,6 @@ skills["ExplodeShadowIllusionPlayer"] = {
  		},
  	}
  }
@@ -131,6 +131,7 @@ index 50261b1db..e37aba2b2 100644
 -				attack = true, -- Attack type without Spell or NonWeaponAttack
 -			},
 -			constantStats = {
+-				{ "skill_specific_stat_description_mode", 2000 },
 -				{ "active_skill_base_area_of_effect_radius", 30 },
 -			},
 -			stats = {
@@ -187,15 +188,6 @@ index 50261b1db..e37aba2b2 100644
  skills["ShadowstepPlayer"] = {
  	name = "Shadowstep",
  	baseTypeName = "Shadowstep",
-@@ -43304,7 +43190,7 @@ skills["MutewindTempestPlayer"] = {
- 	icon = "Art/2DArt/SkillIcons/TempestoftheMutewind.dds",
- 	fromTree = true, -- granted by AscendancyDuelist1StyleSelection2Choice2
- 	color = 4,
--	description = "Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Arrows, thrown Spears, and Crossbow bolts that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon. Returning or Chaining Projectiles cannot be copied.",
-+	description = "Coat your weapon in frost and hurl it at the target location, enveloping it in an icy Tempest. Arrows, thrown Spears, and Crossbow bolts that touch the Tempest are copied and Trigger a burst of ice at the end of their flight. Slamming the Tempest Triggers bursts of ice under nearby enemies. Reusing this Skill recalls your weapon. Returning Projectiles cannot be copied.",
- 	skillTypes = { [SkillType.Attack] = true, [SkillType.Area] = true, [SkillType.Duration] = true, [SkillType.ToggleSpawnedObjectTargetable_DefaultOn] = true, [SkillType.Cooldown] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Cold] = true, [SkillType.ObjectDurability] = true, [SkillType.Melee] = true, [SkillType.Hit] = true, },
- 	weaponTypes = {
- 		["Claw"] = true,
 -- 
 2.56.1.windows.1
 

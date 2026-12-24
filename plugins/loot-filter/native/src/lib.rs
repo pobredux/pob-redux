@@ -664,11 +664,10 @@ pub type Bases = BTreeMap<String, Base>;
 
 const ITEM_CLASSES: &[(&str, &str)] = &[
     ("Amulet", "Amulets"), ("Belt", "Belts"), ("Body Armour", "Body Armours"), ("Boots", "Boots"), ("Gloves", "Gloves"), ("Helmet", "Helmets"),
-    ("Bow", "Bows"), ("Charm", "Charms"), ("Crossbow", "Crossbows"), ("Dagger", "Daggers"), ("Fishing Rod", "Fishing Rods"),
+    ("Bow", "Bows"), ("Buckler", "Bucklers"), ("Charm", "Charms"), ("Crest Shield", "Crest Shields"), ("Crossbow", "Crossbows"), ("Dagger", "Daggers"), ("Fishing Rod", "Fishing Rods"),
     ("Flask: Life", "Life Flasks"), ("Flask: Mana", "Mana Flasks"), ("Focus", "Foci"), ("Jewel", "Jewels"), ("One Hand Mace", "One Hand Maces"),
-    ("One Hand Sword", "One Hand Swords"), ("Prospero's Coin", "Coin"), ("Quiver", "Quivers"), ("Ring", "Rings"), ("Sceptre", "Sceptres"),
-    ("Shield: Armour", "Tower Shields"), ("Shield: Armour/Energy Shield", "Crest Shields"), ("Shield: Armour/Evasion", "Targes"),
-    ("Shield: Evasion", "Bucklers"), ("Spear", "Spears"), ("Staff", "Staves"), ("Staff: Warstaff", "Quarterstaves"), ("Talisman", "Talismans"),
+    ("One Hand Sword", "One Hand Swords"), ("Prospero's Coin", "Coin"), ("Quarterstaff", "Quarterstaves"), ("Quiver", "Quivers"), ("Ring", "Rings"), ("Sceptre", "Sceptres"),
+    ("Spear", "Spears"), ("Staff", "Staves"), ("Talisman", "Talismans"), ("Targe", "Targes"), ("Tower Shield", "Tower Shields"),
     ("Trap", "Traps"), ("Two Hand Mace", "Two Hand Maces"), ("Two Hand Sword", "Two Hand Swords"), ("Wand", "Wands"),
 ];
 
@@ -956,15 +955,8 @@ pub fn detect(call: impl Fn(&str, Value) -> Result<Value, String>) -> Value {
         if weapon {
             add_weapon(&mut weapons, item_type);
         }
-        let family = if slot == "Body Armour" {
-            Some("Body Armour")
-        } else if weapon && item_type == "Shield" {
-            Some("Shield")
-        } else {
-            None
-        };
-        if let Some(family) = family {
-            let bases = call("list_bases", json!({ "type": family, "query": item.get("baseName"), "limit": 100 }))
+        if slot == "Body Armour" {
+            let bases = call("list_bases", json!({ "type": "Body Armour", "query": item.get("baseName"), "limit": 100 }))
                 .unwrap_or(Value::Null);
             let base = bases.get("bases").and_then(Value::as_array).into_iter().flatten()
                 .find(|base| base.get("name") == item.get("baseName"));
@@ -980,12 +972,8 @@ pub fn detect(call: impl Fn(&str, Value) -> Result<Value, String>) -> Value {
                     (false, false, true) => "es",
                     _ => "",
                 };
-                if family == "Body Armour" && !tier.is_empty() {
+                if !tier.is_empty() {
                     fit.armours = vec![tier.into()];
-                }
-                if family == "Shield" && ["ar", "arev", "ares"].contains(&tier) {
-                    weapons.remove("shieldsar");
-                    weapons.insert(format!("shields{tier}"));
                 }
             }
         }
@@ -2181,7 +2169,7 @@ mod tests {
 
     #[test]
     fn fits_equipped_weapons_main_skill_and_body_base() {
-        let detected = detect(|method, params| {
+        let detected = detect(|method, _| {
             Ok(match method {
                 "ping" => json!({ "buildLoaded": true }),
                 "get_build" => json!({ "className": "Warrior" }),
@@ -2195,10 +2183,7 @@ mod tests {
                     { "id": 1, "type": "Bow" },
                     { "id": 2, "type": "Crossbow" },
                     { "id": 3, "baseName": "Test Body" },
-                    { "id": 4, "type": "Shield", "baseName": "Test Shield" },
-                ] }),
-                "list_bases" if params["type"] == "Shield" => json!({ "bases": [
-                    { "name": "Test Shield", "armour": { "armour": 10, "energyShield": 5 } },
+                    { "id": 4, "type": "Crest Shield", "baseName": "Test Shield" },
                 ] }),
                 "list_bases" => json!({ "bases": [
                     { "name": "Test Body", "armour": { "armour": 10, "evasion": 5, "energyShield": null } },

@@ -1,8 +1,8 @@
-From 3ae52814b2a5453c95469c3a3784f78ef33d9199 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: vaisest <4550061+vaisest@users.noreply.github.com>
 Date: Mon, 21 Dec 2026 17:08:30 -0800
-Subject: [PATCH 27/30] Calculate Squires and other meta minion skills
- (upstream PR #3009)
+Subject: [PATCH] Calculate Squires and other meta minion skills (upstream PR
+ #3009)
 
 Summon Squire, Keeper of the Flame, Demon Magus and Spirit Vessel use the
 skills socketed in them, and the Squire uses its own item set.
@@ -10,17 +10,16 @@ From PathOfBuilding-PoE2 PR #3009 at df21efc29 without its spec changes.
 ---
  src/Classes/GemSelectControl.lua |  15 +-
  src/Classes/ImportTab.lua        |  61 ++++--
- src/Data/Minions.lua             | 332 ++++++++++++++++++++++++++++++-
+ src/Data/Minions.lua             | 320 +++++++++++++++++++++++++++++++
  src/Data/SkillStatMap.lua        |   3 +
  src/Data/Skills/act_int.lua      |   3 +
  src/Data/Skills/other.lua        |  91 ++++++++-
- src/Data/Spectres.lua            |  16 +-
  src/Modules/CalcActiveSkill.lua  |  74 ++++---
- src/Modules/CalcPerform.lua      |  66 +++---
+ src/Modules/CalcPerform.lua      |  66 ++++---
  src/Modules/CalcSetup.lua        | 104 +++++++---
  src/Modules/CalcTools.lua        |  13 +-
  src/Modules/ConfigOptions.lua    |  10 +-
- 12 files changed, 669 insertions(+), 119 deletions(-)
+ 11 files changed, 655 insertions(+), 105 deletions(-)
 
 diff --git a/src/Classes/GemSelectControl.lua b/src/Classes/GemSelectControl.lua
 index 11d65c307..deb0e4457 100644
@@ -56,7 +55,7 @@ index 11d65c307..deb0e4457 100644
 \ No newline at end of file
 +end
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index a431cefa4..5f8d981c6 100644
+index 167da9bb8..bccea15b2 100644
 --- a/src/Classes/ImportTab.lua
 +++ b/src/Classes/ImportTab.lua
 @@ -1123,17 +1123,32 @@ local function applySocketGroupReimportState(socketGroup, state)
@@ -114,7 +113,7 @@ index a431cefa4..5f8d981c6 100644
  	for set = 1, itemsTab:GetWeaponSetCount() do
  		local mainItem = itemsTab.items[itemsTab.activeItemSet[weaponSetSlotName("Weapon 1", set)].selItemId]
  		local offItem = itemsTab.items[itemsTab.activeItemSet[weaponSetSlotName("Weapon 2", set)].selItemId]
-@@ -1402,6 +1422,15 @@ function ImportTabClass:ImportItemsAndSkills(charData)
+@@ -1435,6 +1455,15 @@ function ImportTabClass:ImportItemsAndSkills(charData)
  			self.build.mainSocketGroup = restoredMainSocketGroup
  		end
  	end
@@ -130,7 +129,7 @@ index a431cefa4..5f8d981c6 100644
  	-- A default skill follows its current equipment, even if the saved group was disabled or moved.
  	for group, weaponSet in pairs(defaultWeaponSets) do
  		for set = 1, 3 do
-@@ -1574,9 +1603,11 @@ function ImportTabClass:BuildModLinesFromIds(itemData, affixes)
+@@ -1613,9 +1642,11 @@ function ImportTabClass:BuildModLinesFromIds(itemData, affixes)
  	end
  	return out, prefixes, suffixes
  end
@@ -144,7 +143,7 @@ index a431cefa4..5f8d981c6 100644
  			slotName = self.build.itemsTab.runeSlotOrder[itemData.x + 1]
  			local slot = slotName and self.build.itemsTab.runeSlots[slotName]
  			if slot and itemData.baseType then
-@@ -1687,7 +1718,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
+@@ -1730,7 +1761,7 @@ function ImportTabClass:ImportItem(itemData, slotName)
  
  	item.runes = { }
  	if itemData.socketedItems then
@@ -153,7 +152,7 @@ index a431cefa4..5f8d981c6 100644
  	end
  	if itemData.requirements and (not itemData.socketedItems or not itemData.socketedItems[1]) then
  		-- Requirements cannot be trusted if there are socketed gems, as they may override the item's natural requirements
-@@ -1810,15 +1841,17 @@ function ImportTabClass:ImportItem(itemData, slotName)
+@@ -1853,15 +1884,17 @@ function ImportTabClass:ImportItem(itemData, slotName)
  		else
  			self.build.itemsTab:AddItem(item, true)
  		end
@@ -175,7 +174,7 @@ index a431cefa4..5f8d981c6 100644
  	-- Build socket group list
  	for _, socketedItem in ipairs(socketedItems) do
  		if isValueInTable({ "Diamond", "Emerald", "Ruby", "Sapphire" }, socketedItem.baseType) then
-@@ -1830,7 +1863,7 @@ function ImportTabClass:ImportSocketedItems(item, socketedItems, slotName, socke
+@@ -1873,7 +1906,7 @@ function ImportTabClass:ImportSocketedItems(item, socketedItems, slotName, socke
  					end
  				end
  			end
@@ -185,32 +184,10 @@ index a431cefa4..5f8d981c6 100644
  			t_insert(item.runes, socketedItem.baseType)
  		end
 diff --git a/src/Data/Minions.lua b/src/Data/Minions.lua
-index 5b6476406..066a123c3 100644
+index 63aef2e13..3543f0d8b 100644
 --- a/src/Data/Minions.lua
 +++ b/src/Data/Minions.lua
-@@ -4,9 +4,9 @@
- -- Minion Data
- -- Monster data (c) Grinding Gear Games
- --
--			return function(mod, flag)
--				---@class MinionData
--				local minions = {}
-+return function(mod, flag)
-+	---@class MinionData
-+	local minions = {}
- minions["RaisedZombie"] = {
- 	name = "Raised Zombie",
- 	monsterTags = { "animal_claw_weapon", "flesh_armour", "is_unarmed", "medium_height", "melee", "physical_affinity", "Unarmed_onhit_audio", "undead", "very_slow_movement", "zombie", },
-@@ -74,7 +74,7 @@ minions["SummonedRagingSpirit"] = {
- 		"MinionMeleeStep",
- 	},
- 	modList = {
--		mod("Speed", "MORE", 40, 1, 0), -- MonsterSummonedSkullFastAttack1 [active_skill_attack_speed_+%_final = 40]
-+		mod("SkillData", "LIST", { key = "attackSpeedFinal" }, 0, 0), -- MonsterSummonedSkullFastAttack1 [active_skill_attack_speed_+%_final = 40]
- 		-- set_item_drop_slots [set_item_drop_slots = 0]
- 		-- set_action_attack_or_cast_time_uses_animation_length [set_action_attack_or_cast_time_uses_animation_length = 0]
- 	},
-@@ -744,6 +744,326 @@ minions["ManifestWeapon"] = {
+@@ -745,6 +745,326 @@ minions["ManifestWeapon"] = {
  	},
  }
  
@@ -537,19 +514,11 @@ index 5b6476406..066a123c3 100644
  minions["RavenousSwarm"] = {
  	name = "Ravenous Swarm",
  	monsterTags = { "beast", "slow_movement", "Unarmed_onhit_audio", },
-@@ -1380,5 +1700,5 @@ minions["Wardbound"] = {
- 		-- set_minion_cannot_be_directed [set_minion_cannot_be_directed = 1]
- 	},
- }
--				return minions
--			end
-+	return minions
-+end
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 7fe57dd33..3a2c20e8c 100644
+index 0f69c26c1..2125bb2c0 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -3013,6 +3013,9 @@ return function(mod, flag, skill)
+@@ -3041,6 +3041,9 @@ return function(mod, flag, skill)
  ["active_skill_minion_physical_damage_+%_final"] = {
  	mod("MinionModifier", "LIST", { mod = mod("PhysicalDamage", "MORE", nil) }),
  },
@@ -560,10 +529,10 @@ index 7fe57dd33..3a2c20e8c 100644
  	mod("MinionModifier", "LIST", { mod = mod("Life", "MORE", nil) }),
  },
 diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index 271f7cac4..1711ad1ab 100644
+index 301ac549c..c33db97e1 100644
 --- a/src/Data/Skills/act_int.lua
 +++ b/src/Data/Skills/act_int.lua
-@@ -23723,6 +23723,9 @@ skills["WhirlingAssaultPlayer"] = {
+@@ -23710,6 +23710,9 @@ skills["WhirlingAssaultPlayer"] = {
  				attack = true, -- Attack type without Spell or NonWeaponAttack
  				melee = true, -- melee attack type or stat, and not a projectile
  			},
@@ -574,10 +543,10 @@ index 271f7cac4..1711ad1ab 100644
  				{ "attack_maximum_action_distance_+", 42 },
  				{ "melee_range_+", 14 },
 diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
-index 8da526c10..4c74edf20 100644
+index ccd1b47d6..95aadd602 100644
 --- a/src/Data/Skills/other.lua
 +++ b/src/Data/Skills/other.lua
-@@ -17639,6 +17639,9 @@ skills["SpiritVesselPlayer"] = {
+@@ -17867,6 +17867,9 @@ skills["SpiritVesselPlayer"] = {
  	baseTypeName = "Spirit Vessel",
  	icon = "Art/2DArt/SkillIcons/TheAncientOrder.dds",
  	fromItem = true,
@@ -587,7 +556,7 @@ index 8da526c10..4c74edf20 100644
  	color = 4,
  	description = "Summons a Shapeshifting Spirit Vessel Companion that uses copies of socketed Bear, Werewolf, and Wyvern Skills.",
  	skillTypes = { [SkillType.Companion] = true, [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Persistent] = true, [SkillType.CreatesCompanion] = true, [SkillType.AttackInPlace] = true, [SkillType.Meta] = true, [SkillType.Persistent] = true, },
-@@ -17691,13 +17694,14 @@ skills["SpiritVesselPlayer"] = {
+@@ -17919,13 +17922,14 @@ skills["SpiritVesselPlayer"] = {
  		[39] = { levelRequirement = 90, },
  		[40] = { levelRequirement = 90, },
  	},
@@ -603,7 +572,7 @@ index 8da526c10..4c74edf20 100644
  			},
  			constantStats = {
  				{ "damage_+%_final_per_skill_socketed_into_minion_gem", 20 },
-@@ -29682,6 +29686,9 @@ skills["ChayulaClonePlayer"] = {
+@@ -29925,6 +29929,9 @@ skills["ChayulaClonePlayer"] = {
  	baseTypeName = "Keeper of the Flame",
  	icon = "Art/2DArt/SkillIcons/SummonKeeperoftheFlameMonk.dds",
  	fromTree = true, -- granted by AscendancyMonk3Notable1
@@ -613,7 +582,7 @@ index 8da526c10..4c74edf20 100644
  	color = 4,
  	description = "Summon a Reviving Companion to aid you in combat. The Keeper will use socketed Quarterstaff Skills.",
  	skillTypes = { [SkillType.Companion] = true, [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Persistent] = true, [SkillType.CreatesCompanion] = true, [SkillType.AttackInPlace] = true, [SkillType.Meta] = true, },
-@@ -29733,13 +29740,22 @@ skills["ChayulaClonePlayer"] = {
+@@ -29976,13 +29983,22 @@ skills["ChayulaClonePlayer"] = {
  		[39] = { levelRequirement = 90, },
  		[40] = { levelRequirement = 90, },
  	},
@@ -637,7 +606,7 @@ index 8da526c10..4c74edf20 100644
  			},
  			constantStats = {
  				{ "skill_desired_amount_override", 1 },
-@@ -36873,6 +36889,9 @@ skills["DemonMagusPlayer"] = {
+@@ -37131,6 +37147,9 @@ skills["DemonMagusPlayer"] = {
  	baseTypeName = "Summon Demon Magus",
  	icon = "Art/2DArt/SkillIcons/SpellcastingMinionSupport.dds",
  	fromTree = true, -- granted by AscendancyWitch1Notable7
@@ -647,7 +616,7 @@ index 8da526c10..4c74edf20 100644
  	color = 4,
  	description = "Summon a Reviving Demon Magus which casts socketed Spells.",
  	skillTypes = { [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Meta] = true, [SkillType.Persistent] = true, [SkillType.Singlular] = true, [SkillType.Companion] = true, [SkillType.CreatesCompanion] = true, [SkillType.CreatesDemonMinion] = true, [SkillType.AttackInPlace] = true, },
-@@ -36925,13 +36944,22 @@ skills["DemonMagusPlayer"] = {
+@@ -37183,13 +37202,22 @@ skills["DemonMagusPlayer"] = {
  		[39] = { levelRequirement = 90, },
  		[40] = { levelRequirement = 90, },
  	},
@@ -671,7 +640,7 @@ index 8da526c10..4c74edf20 100644
  			},
  			constantStats = {
  				{ "number_of_meta_demon_caster_allowed", 1 },
-@@ -37228,6 +37256,9 @@ skills["SquireCompanionPlayer"] = {
+@@ -37486,6 +37514,9 @@ skills["SquireCompanionPlayer"] = {
  	baseTypeName = "Summon Squire",
  	icon = "Art/2DArt/SkillIcons/KnightSummonSquireSkill.dds",
  	fromTree = true, -- granted by AscendancyDuelist2Notable1
@@ -681,7 +650,7 @@ index 8da526c10..4c74edf20 100644
  	color = 4,
  	description = "Summon a Reviving Companion to aid you in combat. Your Squire can be given equipment in the Skills Panel and will use socketed Skills.",
  	skillTypes = { [SkillType.Companion] = true, [SkillType.Minion] = true, [SkillType.CreatesMinion] = true, [SkillType.HasReservation] = true, [SkillType.Persistent] = true, [SkillType.CreatesCompanion] = true, [SkillType.AttackInPlace] = true, [SkillType.Meta] = true, },
-@@ -37279,13 +37310,47 @@ skills["SquireCompanionPlayer"] = {
+@@ -37537,13 +37568,47 @@ skills["SquireCompanionPlayer"] = {
  		[39] = { levelRequirement = 90, },
  		[40] = { levelRequirement = 90, },
  	},
@@ -730,7 +699,7 @@ index 8da526c10..4c74edf20 100644
  			},
  			constantStats = {
  				{ "skill_desired_amount_override", 1 },
-@@ -42505,6 +42570,24 @@ skills["HolyflameLinkPlayer"] = {
+@@ -42763,6 +42828,24 @@ skills["HolyflameLinkPlayer"] = {
  			label = "Holyflame Link",
  			incrementalEffectiveness = 0.054999999701977,
  			statDescriptionScope = "holyflame_link",
@@ -755,60 +724,8 @@ index 8da526c10..4c74edf20 100644
  			baseFlags = {
  				spell = true, -- Spell type
  			},
-diff --git a/src/Data/Spectres.lua b/src/Data/Spectres.lua
-index aebe9c053..84d65850a 100644
---- a/src/Data/Spectres.lua
-+++ b/src/Data/Spectres.lua
-@@ -4,9 +4,9 @@
- -- Spectre Data
- -- Monster data (c) Grinding Gear Games
- --
--			return function(mod, flag)
--				---@class SpectreData
--				local minions = {}
-+return function(mod, flag)
-+	---@class SpectreData
-+	local minions = {}
- -- Abyssal
- minions["Metadata/Monsters/LeagueAbyss/Lightless/Cocoon3Spectre"] = {
- 	name = "Lightless Abomination",
-@@ -5068,7 +5068,7 @@ minions["Metadata/Monsters/Wolves/Wolf1"] = {
- 		"MeleeAtAnimationSpeed",
- 	},
- 	modList = {
--		mod("Speed", "MORE", -10, 1, 0), -- MonsterAttackSpeedPenalties10 [active_skill_attack_speed_+%_final = -10]
-+		mod("SkillData", "LIST", { key = "attackSpeedFinal" }, 0, 0), -- MonsterAttackSpeedPenalties10 [active_skill_attack_speed_+%_final = -10]
- 		mod("StunDuration", "OVERRIDE", 2, 0, 0), -- set_base_heavy_stun_duration_ms [set_base_heavy_stun_duration_ms = 2000]
- 	},
- }
-@@ -5660,7 +5660,7 @@ minions["Metadata/Monsters/Urchins/SlingUrchin1"] = {
- 	modList = {
- 		-- MonsterNecromancerRaisable [undead_description = 1]
- 		-- MonsterSpellActionDistanceVariation20 [spell_maximum_action_distance_+% = -20]
--		mod("Speed", "MORE", -10, 1, 0), -- MonsterAttackSpeedPenalties10 [active_skill_attack_speed_+%_final = -10]
-+		mod("SkillData", "LIST", { key = "attackSpeedFinal" }, 0, 0), -- MonsterAttackSpeedPenalties10 [active_skill_attack_speed_+%_final = -10]
- 		mod("StunDuration", "OVERRIDE", 2.333, 0, 0), -- set_base_heavy_stun_duration_ms [set_base_heavy_stun_duration_ms = 2333]
- 	},
- }
-@@ -6630,7 +6630,7 @@ minions["Metadata/Monsters/Wolves/RottenWolf1_"] = {
- 		"TauntWolfRespond",
- 	},
- 	modList = {
--		mod("Speed", "MORE", -10, 1, 0), -- MonsterAttackSpeedPenalties10 [active_skill_attack_speed_+%_final = -10]
-+		mod("SkillData", "LIST", { key = "attackSpeedFinal" }, 0, 0), -- MonsterAttackSpeedPenalties10 [active_skill_attack_speed_+%_final = -10]
- 		mod("StunDuration", "OVERRIDE", 2, 0, 0), -- set_base_heavy_stun_duration_ms [set_base_heavy_stun_duration_ms = 2000]
- 	},
- }
-@@ -25525,5 +25525,5 @@ minions["Metadata/Monsters/MudBurrower/DevourerDuo/DevourerBossDuoHeadMinion"] =
- 		-- set_use_boss_incremental_stats [set_use_boss_incremental_stats = 1]
- 	},
- }
--			    return minions
--			end
-+    return minions
-+end
 diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
-index a00d7715b..8437f9597 100644
+index 39eee1ed1..2c8422c11 100644
 --- a/src/Modules/CalcActiveSkill.lua
 +++ b/src/Modules/CalcActiveSkill.lua
 @@ -306,6 +306,7 @@ function calcs.copyActiveSkill(env, mode, skill)
@@ -819,17 +736,17 @@ index a00d7715b..8437f9597 100644
  	local newEnv, _, _, _ = calcs.initEnv(env.build, mode, env.override)
  	calcs.buildActiveSkillModList(newEnv, newSkill)
  	newSkill.skillModList = new("ModList"):ModList(newSkill.baseSkillModList)
-@@ -522,7 +523,8 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+@@ -521,7 +522,8 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+ 		activeEffect.srcInstance.skillPart = nil
  		activeEffect.srcInstance.skillPartCalcs = nil
  	end
- 
--	if (skillTypes[SkillType.RequiresShield] or skillFlags.shieldAttack) and not activeSkill.summonSkill and (not activeSkill.actor.itemList["Weapon 2"] or activeSkill.actor.itemList["Weapon 2"].type ~= "Shield") then
+-	if (skillTypes[SkillType.RequiresShield] or skillFlags.shieldAttack) and not activeSkill.summonSkill
 +	local ignoreWeaponRequirements = activeSkill.summonSkill and not activeSkill.summonSkill.activeEffect.grantedEffect.minionChecksWeapons
-+	if (skillTypes[SkillType.RequiresShield] or skillFlags.shieldAttack) and not ignoreWeaponRequirements and (not activeSkill.actor.itemList["Weapon 2"] or activeSkill.actor.itemList["Weapon 2"].type ~= "Shield") then
- 		-- Skill requires a shield to be equipped
- 		skillFlags.disable = true
- 		activeSkill.disableReason = "This skill requires a Shield"
-@@ -553,7 +555,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
++	if (skillTypes[SkillType.RequiresShield] or skillFlags.shieldAttack) and not ignoreWeaponRequirements
+ 		and (not activeSkill.actor.itemList["Weapon 2"] or (activeSkill.actor.itemList["Weapon 2"].type ~= "Targe"
+ 			and activeSkill.actor.itemList["Weapon 2"].type ~= "Buckler"
+ 			and activeSkill.actor.itemList["Weapon 2"].type ~= "Crest Shield"
+@@ -558,7 +560,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
  			end
  		end
  		local weapon1Flags, weapon1Info = getWeaponFlags(env, activeSkill.actor.weaponData1, weaponTypes, gemTags)
@@ -838,7 +755,7 @@ index a00d7715b..8437f9597 100644
  			-- Minion skills seem to ignore weapon types
  			weapon1Flags, weapon1Info = ModFlag[env.data.weaponTypeInfo["None"].flag], env.data.weaponTypeInfo["None"]
  		end
-@@ -570,7 +572,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+@@ -581,7 +583,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
  					skillFlags.melee = nil
  				end
  			end
@@ -847,7 +764,7 @@ index a00d7715b..8437f9597 100644
  			-- Skill requires a compatible main hand weapon
  			skillFlags.disable = true
  			activeSkill.disableReason = "Main Hand weapon is not usable with this skill"
-@@ -586,7 +588,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+@@ -597,7 +599,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
  					activeSkill.weapon2Flags = (skillFlags.unarmed and ModFlag.Unarmed) or weapon2Flags
  					skillFlags.weapon2Attack = true
  				end
@@ -856,7 +773,7 @@ index a00d7715b..8437f9597 100644
  				-- Skill requires a compatible off hand weapon
  				skillFlags.disable = true
  				activeSkill.disableReason = activeSkill.disableReason or "Off Hand weapon is not usable with this skill"
-@@ -759,7 +761,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+@@ -770,7 +772,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
  		if activeSkill.actor.minionData.damageFixup then
  			skillModList:NewMod("Damage", "MORE", -100 * activeSkill.actor.minionData.damageFixup, "Damage Fixup", ModFlag.Attack)
  			skillModList:NewMod("Speed", "MORE", 100 * activeSkill.actor.minionData.damageFixup, "Damage Fixup", ModFlag.Attack)
@@ -865,7 +782,7 @@ index a00d7715b..8437f9597 100644
  			skillModList:NewMod("AddedDamage", "MORE", (activeSkill.actor.minionData.damage - 1) * 100, activeSkill.actor.minionData.name .." Damage Multiplier", ModFlag.Attack, { type = "SkillName", skillNameList = { "Spectre", "Companion" }, partialMatch = true, summonSkill = true, neg = true })
  		end
  	end
-@@ -1019,7 +1021,8 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+@@ -1030,7 +1032,8 @@ function calcs.buildActiveSkillModList(env, activeSkill)
  				minion.parent = env.player
  				minion.enemy = env.enemy
  			end
@@ -875,7 +792,7 @@ index a00d7715b..8437f9597 100644
  								activeSkill.skillData.minionLevelIsTriggeredSkillLevel and activeEffect.srcInstance.supportEffect and activeEffect.srcInstance.supportEffect.activeSkillLevel and data.minionLevelTable[activeEffect.srcInstance.supportEffect.activeSkillLevel] or
  								activeSkill.skillData.minionLevelIsPlayerLevel and (m_min(env.build and env.build.characterLevel or activeSkill.skillData.minionLevel or activeEffect.grantedEffectLevel.levelRequirement, activeSkill.skillData.minionLevelIsPlayerLevel)) or
  								activeSkill.skillData.minionLevel or data.minionLevelTable[activeSkill.activeEffect.level] or 1
-@@ -1060,6 +1063,8 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+@@ -1071,6 +1074,8 @@ function calcs.buildActiveSkillModList(env, activeSkill)
  				minion.weaponData1 = env.player.weaponData1
  			elseif env.theIronMass and minionType == "RaisedSkeleton" then
  				minion.weaponData1 = env.player.weaponData1
@@ -884,7 +801,7 @@ index a00d7715b..8437f9597 100644
  			else
  				minion.weaponData1 = {
  					type = minion.minionData.weaponType1 or "None",
-@@ -1072,24 +1077,25 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+@@ -1083,24 +1088,25 @@ function calcs.buildActiveSkillModList(env, activeSkill)
  			end
  			minion.weaponData2 = { }
  			if minion.uses then
@@ -909,7 +826,7 @@ index a00d7715b..8437f9597 100644
 -						if item and item.weaponData then
 -							minion.weaponData2 = item.weaponData[2]
 +					-- Squires can only equip non-talisman martial weapons
-+					if item and minionType == "Squire" and env.build.itemsTab.slots[slotName].weaponSet and item.type ~= "Shield" then
++					if item and minionType == "Squire" and env.build.itemsTab.slots[slotName].weaponSet and not item.base.tags.shield then
 +						local info = env.data.weaponTypeInfo[item.type]
 +						if not item.base.weapon or not info or not info.melee or item.type == "Talisman" then
 +							item = nil
@@ -924,7 +841,7 @@ index a00d7715b..8437f9597 100644
  					end
  				end
  			end
-@@ -1192,6 +1198,9 @@ function calcs.createMinionSkills(env, activeSkill)
+@@ -1203,6 +1209,9 @@ function calcs.createMinionSkills(env, activeSkill)
  	local minion = activeSkill.minion
  	local minionData = minion.minionData
  
@@ -934,7 +851,7 @@ index a00d7715b..8437f9597 100644
  	minion.activeSkillList = { }
  	local skillIdList = { }
  	for _, skillId in ipairs(minionData.skillList) do
-@@ -1204,15 +1213,19 @@ function calcs.createMinionSkills(env, activeSkill)
+@@ -1215,15 +1224,19 @@ function calcs.createMinionSkills(env, activeSkill)
  			t_insert(skillIdList, skill.skillId)
  		end
  	end
@@ -958,7 +875,7 @@ index a00d7715b..8437f9597 100644
  			level = 1,
  			quality = 0,
  		}
-@@ -1221,7 +1234,7 @@ function calcs.createMinionSkills(env, activeSkill)
+@@ -1232,7 +1245,7 @@ function calcs.createMinionSkills(env, activeSkill)
  		else
  			activeEffect.statSet = { index = calcs.resolveStatSetIndex(activeEffect.grantedEffect, minionStatSetLookup, skillIndex) }
  		end
@@ -967,7 +884,7 @@ index a00d7715b..8437f9597 100644
  			for level, levelData in ipairs(activeEffect.grantedEffect.levels) do
  				if levelData.levelRequirement > minion.level then
  					break
-@@ -1230,7 +1243,7 @@ function calcs.createMinionSkills(env, activeSkill)
+@@ -1241,7 +1254,7 @@ function calcs.createMinionSkills(env, activeSkill)
  				end
  			end
  		end
@@ -976,7 +893,7 @@ index a00d7715b..8437f9597 100644
  		calcs.buildActiveSkillModList(env, minionSkill)
  		local skillFlags
  		if env.mode == "CALCS" then
-@@ -1241,7 +1254,14 @@ function calcs.createMinionSkills(env, activeSkill)
+@@ -1252,7 +1265,14 @@ function calcs.createMinionSkills(env, activeSkill)
  		skillFlags.minion = true
  		skillFlags.minionSkill = true
  		skillFlags.haveMinion = true
@@ -993,10 +910,10 @@ index a00d7715b..8437f9597 100644
  	end
  	local skillIndex
 diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
-index db77643a1..cf9d209c3 100644
+index 026e090e6..f8a453dd9 100644
 --- a/src/Modules/CalcPerform.lua
 +++ b/src/Modules/CalcPerform.lua
-@@ -1428,23 +1428,17 @@ local function initMinionModDB(env, activeSkill)
+@@ -1442,23 +1442,17 @@ local function initMinionModDB(env, activeSkill)
  			end
  		end
  	end
@@ -1031,7 +948,7 @@ index db77643a1..cf9d209c3 100644
  		end
  	end
  	if modDB:Flag(nil, "StrengthAddedToMinions") then
-@@ -1475,8 +1469,8 @@ local function addMinionModifiers(modList, skillCfg, minion)
+@@ -1489,8 +1483,8 @@ local function addMinionModifiers(modList, skillCfg, minion)
  	end
  end
  
@@ -1042,7 +959,7 @@ index db77643a1..cf9d209c3 100644
  		local source = "Spectre:"
  		if sourceSkill then
  			source = source .. sourceSkill .. " - " .. castingMinion.minionData.name
-@@ -2891,8 +2885,8 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -2912,8 +2906,8 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  					t_insert(curses, curse)
  				end
  			elseif buff.type == "Link" then
@@ -1053,7 +970,7 @@ index db77643a1..cf9d209c3 100644
  				if env.mode_buffs and (#linkSkills < 1) and (partyTabEnableExportBuffs or linksApplyToMinions) then
  					-- Check for extra modifiers to apply to link skills
  					local extraLinkModList = { }
-@@ -2926,6 +2920,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -2947,6 +2941,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  						activeSkill.minionBuffSkill = true
  						env.minion.modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] = true
  						env.minion.modDB.conditions["AffectedByLink"] = true
@@ -1061,7 +978,7 @@ index db77643a1..cf9d209c3 100644
  						local srcList = new("ModList"):ModList()
  						inc = inc + env.minion.modDB:Sum("INC", nil, "BuffEffectOnSelf", "LinkEffectOnSelf")
  						more = more * env.minion.modDB:More(nil, "BuffEffectOnSelf", "LinkEffectOnSelf")
-@@ -3044,7 +3039,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3065,7 +3060,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  										local srcList = new("ModList"):ModList()
  										srcList:ScaleAddList(buff.modList, mult)
  										srcList:ScaleAddList(extraAuraModList, mult)
@@ -1070,7 +987,7 @@ index db77643a1..cf9d209c3 100644
  										mergeBuff(srcList, buffs, buff.name)
  									end
  								end
-@@ -3059,7 +3054,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3080,7 +3075,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  										local srcList = new("ModList"):ModList()
  										srcList:ScaleAddList(buff.modList, mult)
  										srcList:ScaleAddList(extraAuraModList, mult)
@@ -1079,7 +996,7 @@ index db77643a1..cf9d209c3 100644
  										mergeBuff(srcList, minionBuffs, buff.name)
  									end
  								end
-@@ -3069,7 +3064,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3090,7 +3085,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  								local newModList = new("ModList"):ModList()
  								newModList:AddList(buff.modList)
  								newModList:AddList(extraAuraModList)
@@ -1088,7 +1005,7 @@ index db77643a1..cf9d209c3 100644
  								if buffExports["Aura"][buff.name] then
  									buffExports["Aura"][buff.name.."_Debuff"] = buffExports["Aura"][buff.name]
  								end
-@@ -3108,7 +3103,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3129,7 +3124,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  											end
  										end
  									end
@@ -1097,7 +1014,7 @@ index db77643a1..cf9d209c3 100644
  									mergeBuff(srcList, buffs, "Totem "..buff.name)
  								end
  							end
-@@ -3118,9 +3113,13 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3139,9 +3134,13 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  							local curse = {
  								name = buff.name,
  								priority = determineCursePriority(buff.name, activeMinionSkill),
@@ -1112,7 +1029,7 @@ index db77643a1..cf9d209c3 100644
  							curse.modList = new("ModList"):ModList()
  							curse.modList:ScaleAddList(buff.modList, (1 + inc / 100) * more)
  							t_insert(minionCurses, curse)
-@@ -3909,6 +3908,19 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -3931,6 +3930,19 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  		end
  		calcs.triggers(env, env.minion)
  		calcs.offence(env, env.minion, env.minion.mainSkill)
@@ -1132,7 +1049,7 @@ index db77643a1..cf9d209c3 100644
  	end
  
  	 -- Export modifiers to enemy conditions and stats for party tab
-@@ -4008,7 +4020,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -4030,7 +4042,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  		end
  
  		for linkName, link in pairs(buffExports["Link"]) do
@@ -1142,11 +1059,11 @@ index db77643a1..cf9d209c3 100644
  			end
  			for _, mod in ipairs(link.modList) do
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index c81e0f8ec..aad26625c 100644
+index 59392e0a8..9836bcfab 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -547,6 +547,42 @@ local function getGemModList(env, groupCfg, socketColor, socketNum)
- 	return env.modDB:Tabulate("LIST", gemCfg, "GemProperty")
+@@ -570,6 +570,42 @@ local function effectIsType(effect, keyword)
+ 		or (skillTypeForKeyword[keyword] and skillTypes[skillTypeForKeyword[keyword]])
  end
  
 +-- Single-attribute gems count twice for Virtuous Mote and Summon Squire.
@@ -1165,7 +1082,7 @@ index c81e0f8ec..aad26625c 100644
 +		or calcLib.doesTypeExpressionMatch(support.excludeSkillTypes, granted.skillTypes) then
 +		return
 +	end
-+	if group.source.minionHollowPalm and not (granted.weaponTypes and granted.weaponTypes.Staff) then
++	if group.source.minionHollowPalm and not (granted.weaponTypes and granted.weaponTypes.Quarterstaff) then
 +		return
 +	end
 +	t_insert(group.skills, effect)
@@ -1181,28 +1098,28 @@ index c81e0f8ec..aad26625c 100644
 +
 +function calcs.applyHollowPalm(actor)
 +	actor.weaponData1.asThoughUsing = actor.weaponData1.asThoughUsing or {}
-+	actor.weaponData1.asThoughUsing.Staff = true
++	actor.weaponData1.asThoughUsing.Quarterstaff = true
 +	actor.weaponData2 = copyTable(actor.weaponData1)
 +	actor.modDB.conditions.HollowPalm = true
 +end
  local function applyGemMods(effect, modList)
  	for _, mod in ipairs(modList) do
  		local match = true
-@@ -2279,12 +2315,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2313,12 +2349,7 @@ function calcs.initEnv(build, mode, override, specEnv)
  			if (not env.player.itemList["Weapon 1"]) and env.modDB.mods.Keystone then
  				for _, keystone in ipairs(env.modDB.mods.Keystone) do
  					if keystone.value == "Hollow Palm Technique" then
 -						env.player.weaponData2 = copyTable(env.data.unarmedWeaponData[env.classId])
 -						for i = 1, 2 do
 -							env.player["weaponData" .. tostring(i)].asThoughUsing = env.player["weaponData" .. tostring(i)].asThoughUsing or { }
--							env.player["weaponData" .. tostring(i)].asThoughUsing["Staff"] = true
+-							env.player["weaponData" .. tostring(i)].asThoughUsing["Quarterstaff"] = true
 -						end
 -						env.player.modDB.conditions["HollowPalm"] = true -- Had to add condition here because it was otherwise not recognized correctly when "DisableSkill" is processed
 +						calcs.applyHollowPalm(env.player)
  						break
  					end
  				end
-@@ -2424,32 +2455,45 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2458,32 +2489,45 @@ function calcs.initEnv(build, mode, override, specEnv)
  				socketGroupSkillListList[slotName or "noSlot"][group] = socketGroupSkillListList[slotName or "noSlot"][group] or {}
  				local socketGroupSkillList = socketGroupSkillListList[slotName or "noSlot"][group]
  				local slotHasActiveSkill = false
@@ -1262,7 +1179,7 @@ index c81e0f8ec..aad26625c 100644
  								end
  								local activeEffect = {
  									grantedEffect = grantedEffect,
-@@ -2490,7 +2534,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2527,7 +2571,7 @@ function calcs.initEnv(build, mode, override, specEnv)
  									gemInstance.displayEffect = activeEffect
  								end
  								local appliedSupportList = {}
@@ -1271,7 +1188,7 @@ index c81e0f8ec..aad26625c 100644
  									appliedSupportList = copyTable(supportLists[group] or supportLists[slotName][group], true)
  									-- add displayGemList for tooltip to display all gems linked to active skills
  									group.displayGemList = copyTable(group.gemList, true)
-@@ -2516,12 +2560,20 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2553,12 +2597,20 @@ function calcs.initEnv(build, mode, override, specEnv)
  										end
  									end
  								end
@@ -1298,7 +1215,7 @@ index c81e0f8ec..aad26625c 100644
  						end
  						if gemInstance.gemData and not (accelerate.requirementsGems or group.gemList[gemIndex].fromNode or group.gemList[gemIndex].fromTree or group.gemList[gemIndex].fromItem) then
 diff --git a/src/Modules/CalcTools.lua b/src/Modules/CalcTools.lua
-index 52aa97c64..e0254fa69 100644
+index fc4b6d3de..54a36eb30 100644
 --- a/src/Modules/CalcTools.lua
 +++ b/src/Modules/CalcTools.lua
 @@ -118,8 +118,17 @@ function calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill)
@@ -1322,10 +1239,10 @@ index 52aa97c64..e0254fa69 100644
  	-- if the activeSkill is a Minion's skill like "Default Attack", use minion's skillTypes instead for exclusions
  	-- otherwise compare support to activeSkill directly
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 6a7042f70..688c8ba05 100644
+index 6b9764387..5e105ed12 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -446,11 +446,11 @@ local configSettings = {
+@@ -448,11 +448,11 @@ local configSettings = {
  	{ var = "onLeyline", type = "check", label = "Are you on a Leyline?", ifSkill = "Leylines", apply = function(val, modList, enemyModList)
  		modList:NewMod("Condition:OnLeyline", "FLAG", true, "Config")
  	end },
@@ -1340,7 +1257,7 @@ index 6a7042f70..688c8ba05 100644
  		modList:NewMod("Condition:LinkedToMinion", "FLAG", true, "Config")
  	end },
  	{ var = "linkedSourceRate", type = "float", label = "Source rate for Intuitive Link", ifSkill = "Intuitive Link", apply = function(val, modList, enemyModList)
-@@ -607,6 +607,10 @@ local configSettings = {
+@@ -609,6 +609,10 @@ local configSettings = {
  	{ var = "summonCompanionEnableCurses", type = "check", defaultState = true, label = "Enable curses:", ifSkillFlag = "summonBeast", includeTransfigured = true, tooltip = "Enable any curse skills that your Companions have.", apply = function(val, modList, enemyModList)
  		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillType", skillType = SkillType.AppliesCurse }, { type = "SkillName", skillName = "Companion", partialMatch = true, summonSkill = true })
  	end },
@@ -1351,3 +1268,6 @@ index 6a7042f70..688c8ba05 100644
  	{ label = "Summon Elemental Relic:", ifSkill = "Summon Elemental Relic" },
  	{ var = "summonElementalRelicEnableAngerAura", type = "check", defaultState = true, label = "Enable Anger Aura:", ifSkill = "Summon Elemental Relic", apply = function(val, modList, enemyModList)
  		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillId", skillId = "Anger" }, { type = "SkillName", skillName = "Summon Elemental Relic", summonSkill = true })
+-- 
+2.56.1.windows.1
+

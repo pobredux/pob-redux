@@ -1,4 +1,4 @@
-From df8340443c9de980c7c8bd4ff4f0fe4347d8b0b1 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Tue, 22 Dec 2026 16:31:52 -0800
 Subject: [PATCH] Calculate the Spellslinger trigger rate (upstream PR #2954)
@@ -11,10 +11,10 @@ Subject: [PATCH] Calculate the Spellslinger trigger rate (upstream PR #2954)
  4 files changed, 53 insertions(+), 8 deletions(-)
 
 diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
-index ef36a1f10..26b49dba3 100644
+index c33db97e1..9a9011824 100644
 --- a/src/Data/Skills/act_int.lua
 +++ b/src/Data/Skills/act_int.lua
-@@ -21072,6 +21072,11 @@ skills["MetaSpellslingerPlayer"] = {
+@@ -21065,6 +21065,11 @@ skills["MetaSpellslingerPlayer"] = {
  			label = "Spellslinger",
  			incrementalEffectiveness = 0.054999999701977,
  			statDescriptionScope = "skill_stat_descriptions",
@@ -27,10 +27,10 @@ index ef36a1f10..26b49dba3 100644
  			},
  			constantStats = {
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 2a4c6ca99..f9a0a8814 100644
+index 6d7d50641..fad856913 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -3441,7 +3441,11 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3456,7 +3456,11 @@ local function calcOffence(env, actor, activeSkill)
  			output.Time = skillData.timeOverride
  			output.Speed = 1 / output.Time
  		elseif skillData.fixedCastTime then
@@ -43,7 +43,7 @@ index 2a4c6ca99..f9a0a8814 100644
  			output.Speed = 1 / output.Time
  		elseif skillData.triggerTime and skillData.triggered then
  			local activeSkillsLinked = skillModList:Sum("BASE", cfg, "ActiveSkillsLinkedToTrigger")
-@@ -3482,6 +3486,7 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3497,6 +3501,7 @@ local function calcOffence(env, actor, activeSkill)
  			else
  				baseTime = (skillData.castTimeOverride or activeSkill.activeEffect.grantedEffect.castTime or 1) + skillModList:Sum("BASE", cfg, "Speed")
  			end
@@ -52,7 +52,7 @@ index 2a4c6ca99..f9a0a8814 100644
  			output.Repeats = globalOutput.Repeats or 1
  
 diff --git a/src/Modules/CalcTriggers.lua b/src/Modules/CalcTriggers.lua
-index fe080c8ff..94e7976d9 100644
+index 2e769123c..39c7d334b 100644
 --- a/src/Modules/CalcTriggers.lua
 +++ b/src/Modules/CalcTriggers.lua
 @@ -246,7 +246,7 @@ local function calcAilmentEnergy(env, cachedData, metaData, config, maxAward)
@@ -125,7 +125,7 @@ index fe080c8ff..94e7976d9 100644
  				for _, line in ipairs(energyBreakdown) do
  					t_insert(breakdown.EnergyPerSecond, line)
  				end
-@@ -983,11 +1021,6 @@ local function defaultTriggerHandler(env, actor, config)
+@@ -1030,11 +1068,6 @@ local function defaultTriggerHandler(env, actor, config)
  	skill.infoTrigger = triggerName
  end
  

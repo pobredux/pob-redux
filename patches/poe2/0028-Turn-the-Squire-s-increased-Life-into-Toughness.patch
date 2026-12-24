@@ -1,7 +1,7 @@
-From 12cb80293577d25e672e0c8a1c1c55eaa06b66ed Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 17:10:30 -0800
-Subject: [PATCH 28/30] Turn the Squire's increased Life into Toughness
+Subject: [PATCH] Turn the Squire's increased Life into Toughness
 
 The game client leaves the Squire's Life alone and lowers the damage he
 takes instead.
@@ -12,10 +12,10 @@ takes instead.
  3 files changed, 13 insertions(+), 1 deletion(-)
 
 diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
-index 4c74edf20..56bf49333 100644
+index 95aadd602..3ff5dc11c 100644
 --- a/src/Data/Skills/other.lua
 +++ b/src/Data/Skills/other.lua
-@@ -37348,6 +37348,9 @@ skills["SquireCompanionPlayer"] = {
+@@ -37606,6 +37606,9 @@ skills["SquireCompanionPlayer"] = {
  					mod("MinionModifier", "LIST", { mod = mod("ElementalResist", "BASE", nil) }),
  					value = 30,
  				},
@@ -38,7 +38,7 @@ index 6690463ce..b0c357983 100644
  	{ stat = "LifeLeechGainRate", label = "Life Leech/On Hit Rate", fmt = ".1f", color = colorCodes.LIFE, compPercent = true },
  	{ stat = "EnergyShield", label = "Energy Shield", fmt = "d", color = colorCodes.ES, compPercent = true, modNames = { "EnergyShield", "Defences" }, ignoredSections = defenseIgnoredSections },
 diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
-index f4f3dcbab..26cbf21ed 100644
+index cc7f7b102..cf0f13793 100644
 --- a/src/Modules/CalcDefence.lua
 +++ b/src/Modules/CalcDefence.lua
 @@ -84,11 +84,19 @@ function calcs.doActorLifeManaSpirit(actor, skipBreakdown)
@@ -62,3 +62,6 @@ index f4f3dcbab..26cbf21ed 100644
  		local more = modDB:More(nil, res)
  		local conv = m_min(modDB:Sum("BASE", nil, res .. "ConvertToEnergyShield", res .. "ConvertToArmour", res .. "ConvertToEvasion"), 100)
  		local override = modDB:Override(nil, res)
+-- 
+2.56.1.windows.1
+

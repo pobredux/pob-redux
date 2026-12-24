@@ -37,10 +37,10 @@ index 000000000..0fc03a9fc
 +	"Metadata/Items/Gems/SkillGemRend",
 +}
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index 88d6cca69..32871a0f5 100644
+index 0baf9a140..c0fc2fdcd 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -844,6 +844,36 @@ local function getGrantedSkillGroupKey(source, slot, skillId)
+@@ -867,6 +867,36 @@ local function getGrantedSkillGroupKey(source, slot, skillId)
  	return (source or "") .. "\0" .. (slot or "") .. "\0" .. (skillId or "")
  end
  
@@ -77,7 +77,7 @@ index 88d6cca69..32871a0f5 100644
  local grantedSkillGroupStateFields = { "id", "label", "enabled", "includeInFullDPS", "groupCount", "set1", "set2", "set3", "mainActiveSkill", "mainActiveSkillCalcs" }
  local function isGrantedSkillGroupCustomized(build, group)
  	local sourceSlot = (group.sourceItem or group.source == "Default Attack") and group.slot and build.itemsTab.slots[group.slot]
-@@ -2007,6 +2037,9 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -2040,6 +2070,9 @@ function calcs.initEnv(build, mode, override, specEnv)
  				local mainItem = build.itemsTab.items[build.itemsTab.slots[slots[1]].selItemId]
  				local offItem = build.itemsTab.items[build.itemsTab.slots[slots[2]].selItemId]
  				local mainSkills, offSkills, mainDisplay, offDisplay = itemLib.getDefaultSkills(mainItem, offItem)
@@ -88,10 +88,10 @@ index 88d6cca69..32871a0f5 100644
  					local gems = hand == 1 and mainSkills or offSkills
  					for _, gemData in ipairs(gems) do
 diff --git a/src/Modules/Data.lua b/src/Modules/Data.lua
-index 1e387037e..45b986e61 100644
+index 2588149b3..310a1a327 100644
 --- a/src/Modules/Data.lua
 +++ b/src/Modules/Data.lua
-@@ -1063,6 +1063,7 @@ end
+@@ -1070,6 +1070,7 @@ end
  -- Load gems
  data.gems = LoadModule("Data/Gems")
  data.characterMeleeSkills = LoadModule("Data/CharacterMeleeSkills")
@@ -99,7 +99,7 @@ index 1e387037e..45b986e61 100644
  data.assets = LoadModule("Data/Assets")
  data.skillAssets = LoadModule("Data/Skills/SkillAssets")
  data.gemForSkill = { }
-@@ -1183,6 +1184,10 @@ for _, offHandSkills in pairs(data.characterMeleeSkills) do
+@@ -1190,6 +1191,10 @@ for _, offHandSkills in pairs(data.characterMeleeSkills) do
  	end
  end
  

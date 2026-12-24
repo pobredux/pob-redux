@@ -1,22 +1,21 @@
-From c12b313d45809dc4dd40c9a8c0cc2151024044a7 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Wed, 23 Dec 2026 00:06:35 -0800
 Subject: [PATCH] Count Multitrap, Contingency Plan and the base trap limit
 
 ---
  src/Data/SkillStatMap.lua         | 15 +++++++++++++++
- src/Data/Skills/sup_dex.lua       |  2 +-
  src/Modules/BuildDisplayStats.lua |  2 +-
  src/Modules/CalcOffence.lua       |  1 +
  src/Modules/CalcSections.lua      |  4 ++--
  src/Modules/CalcSetup.lua         |  2 +-
- 6 files changed, 21 insertions(+), 5 deletions(-)
+ 5 files changed, 20 insertions(+), 4 deletions(-)
 
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index c6894e862..a918a45fb 100644
+index 415208625..a3c38999e 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -2770,6 +2770,9 @@ return function(mod, flag, skill)
+@@ -2774,6 +2774,9 @@ return function(mod, flag, skill)
  	mod("AdditionalStrikeTarget", "BASE", nil)
  },
  -- Trap
@@ -26,7 +25,7 @@ index c6894e862..a918a45fb 100644
  ["support_trap_damage_+%_final"] = {
  	mod("Damage", "MORE", nil, 0, KeywordFlag.Trap),
  },
-@@ -2800,6 +2803,18 @@ return function(mod, flag, skill)
+@@ -2804,6 +2807,18 @@ return function(mod, flag, skill)
  ["number_of_additional_traps_to_throw"] = {
  	mod("TrapThrowCount", "BASE", nil)
  },
@@ -45,19 +44,6 @@ index c6894e862..a918a45fb 100644
  -- Mine
  ["number_of_additional_remote_mines_allowed"] = {
  	mod("ActiveMineLimit", "BASE", nil),
-diff --git a/src/Data/Skills/sup_dex.lua b/src/Data/Skills/sup_dex.lua
-index d49c3e091..55dd7652e 100644
---- a/src/Data/Skills/sup_dex.lua
-+++ b/src/Data/Skills/sup_dex.lua
-@@ -7617,7 +7617,7 @@ skills["SupportMultiTrapPlayer"] = {
- 	description = "Supports Trap Skills, making them throw an additional Trap but deal less damage. Each Trap thrown spends a Cooldown use.",
- 	color = 2,
- 	support = true,
--	requireSkillTypes = { SkillType.ThrowsTrap, },
-+	requireSkillTypes = { SkillType.ThrowsTrap, SkillType.TriggeredByTrap, },
- 	addSkillTypes = { },
- 	excludeSkillTypes = { },
- 	gemFamily = { "Multitrap",},
 diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
 index b19a88544..17d450fd5 100644
 --- a/src/Modules/BuildDisplayStats.lua
@@ -72,7 +58,7 @@ index b19a88544..17d450fd5 100644
  	{ stat = "TotemPlacementTime", label = "Totem Placement Time", fmt = ".2fs", compPercent = true, lowerIsBetter = true, condFunc = function(v,o) return not o.TriggerTime end },
  	{ stat = "FiringRate", label = "Firing Rate", fmt = ".2f", compPercent = true, condFunc = function(v,o) return o.FiringRate end },
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 3f6edc037..766afcc6e 100644
+index d8c72d2dc..0ccb558a0 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
 @@ -2130,6 +2130,7 @@ local function calcOffence(env, actor, activeSkill)
@@ -104,10 +90,10 @@ index 2991852a4..33a260cf8 100644
  		{ breakdown = "TrapTriggerRadius" },
  		{ label = "Area of Effect modifiers", modName = "TrapTriggerAreaOfEffect", cfg = "skill" },
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index e0bed6afa..d42b55e52 100644
+index 4de17de2e..fd3615323 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -1039,7 +1039,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -1060,7 +1060,7 @@ function calcs.initEnv(build, mode, override, specEnv)
  		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Attack, { type = "Multiplier", var = "SoulEater"})
  		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Cast, { type = "Multiplier", var = "SoulEater" })
  		modDB:NewMod("WarcrySpeed", "INC", 1, "Base", 0, KeywordFlag.Warcry, { type = "Multiplier", var = "SoulEater" })

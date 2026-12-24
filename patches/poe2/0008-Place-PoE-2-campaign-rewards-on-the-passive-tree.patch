@@ -17,7 +17,7 @@ keeps them.
  4 files changed, 119 insertions(+), 6 deletions(-)
 
 diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
-index fc04c1b22..7cda483c8 100644
+index 3ab6334a5..8f5fe8691 100644
 --- a/src/Classes/ImportTab.lua
 +++ b/src/Classes/ImportTab.lua
 @@ -1006,6 +1006,10 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
@@ -32,10 +32,10 @@ index fc04c1b22..7cda483c8 100644
  		self.lastLeague = charSelectLeague and charSelectLeague:GetSelValueByKey("league")
  	end
 diff --git a/src/Classes/PassiveSpec.lua b/src/Classes/PassiveSpec.lua
-index 4c49763b3..f0132b2cf 100644
+index c9a01e65d..a9bb70fdc 100644
 --- a/src/Classes/PassiveSpec.lua
 +++ b/src/Classes/PassiveSpec.lua
-@@ -957,9 +957,9 @@ function PassiveSpecClass:ConnectToClass(classId)
+@@ -973,9 +973,9 @@ function PassiveSpecClass:ConnectToClass(classId)
  end
  
  -- Clear the allocated status of all non-class-start nodes
@@ -47,7 +47,7 @@ index 4c49763b3..f0132b2cf 100644
  			node.alloc = false
  			self.allocNodes[id] = nil
  			if node.isMultipleChoiceVariant then
-@@ -1115,12 +1115,12 @@ function PassiveSpecClass:AllocNode(node, altPath)
+@@ -1131,12 +1131,12 @@ function PassiveSpecClass:AllocNode(node, altPath)
  			self:SwitchVariantNode(node.id, node.options[1].effectId)
  		end
  		node.alloc = true
@@ -62,7 +62,7 @@ index 4c49763b3..f0132b2cf 100644
  			-- set path attribute nodes to latest chosen attribute or default to Strength if allocating before choosing an attribute
  			if pathNode.isAttribute then 
  				self:SwitchAttributeNode(pathNode.id, self.attributeIndex or 1)
-@@ -2268,6 +2268,105 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
+@@ -2284,6 +2284,105 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
  	self:BuildNodePathsToRootNodes(alternateClassStartNodesArray)
  end
  

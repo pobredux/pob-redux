@@ -5301,7 +5301,7 @@ itemUtil.SQUIRE_STATS = { "Life", "Toughness", "EnergyShield", "Armour", "Evasio
 
 function itemUtil.squireFits(item, slotName)
 	if not item or not item.base then return false end
-	if slotName == "Weapon 2" and item.type == "Shield" then return true end
+	if slotName == "Weapon 2" and item.base.tags and item.base.tags.shield then return true end
 	if slotName == "Weapon 1" or slotName == "Weapon 2" then
 		local info = item.base.weapon and data.weaponTypeInfo[item.type]
 		return info ~= nil and info ~= false and info.melee == true and item.type ~= "Talisman"
@@ -12337,6 +12337,7 @@ function plannerUtil.maxrollItem(entry)
 		frameType = rarityFrame,
 		name = (src.rarity == "rare" and name == "") and "Imported" or (src.rarity == "magic" or src.rarity == "normal") and "" or name,
 		typeLine = base.name,
+		baseType = base.name,
 		ilvl = tonumber(src.ilvl) or 0,
 		properties = (tonumber(src.quality) or 0) > 0 and { { name = "Quality", values = { { "+" .. src.quality .. "%" } } } } or nil,
 		corrupted = (tonumber(src.flags) or 0) % 2 == 1 or nil,
@@ -17232,6 +17233,13 @@ function gearUtil.campaignBase(e, level)
 	return level >= 70 or not e.name:find("^Runeforged ")
 end
 
+gearUtil.SHIELD_LISTS = IS_POE2 and {
+	Armour = "Tower Shield: Armour",
+	Evasion = "Buckler: Evasion",
+	["Armour/Evasion"] = "Targe: Armour/Evasion",
+	["Armour/Energy Shield"] = "Crest Shield: Armour/Energy Shield",
+} or {}
+
 function gearUtil.bestArmourBase(listName, level)
 	local best, bestVal
 	for _, e in ipairs(data.itemBaseLists[listName] or {}) do
@@ -17429,8 +17437,12 @@ function gearUtil.pickBaseForSlot(slotName, level, o, defenceOverride, cfg)
 			if e then return e, "Focus", string.format("Focus for spell caster at level %d", level) end
 		end
 		if not (gearUtil.buildWantsShield() or gearUtil.hasGiantsBlood() or (w1Item and not w1TwoHanded)) then return nil, "no skill needs a shield" end
-		local listName = "Shield: " .. profile
-		local e = gearUtil.bestArmourBase(listName, level) or gearUtil.bestArmourBase("Shield: Armour", level)
+		local listName = gearUtil.SHIELD_LISTS[profile] or "Shield: " .. profile
+		local e = gearUtil.bestArmourBase(listName, level)
+		if not e then
+			listName = gearUtil.SHIELD_LISTS.Armour or "Shield: Armour"
+			e = gearUtil.bestArmourBase(listName, level)
+		end
 		if not e then return nil, "no shield base at level " .. level end
 		return e, listName, string.format("shield, %s at level %d", gearUtil.hasGiantsBlood() and "Giant's Blood" or "one free hand", level)
 	end

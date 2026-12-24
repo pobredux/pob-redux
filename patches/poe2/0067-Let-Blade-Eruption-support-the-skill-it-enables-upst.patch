@@ -1,4 +1,4 @@
-From 284e2c525119db69b9975d6de104939f955ad3af Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Tue, 22 Dec 2026 16:31:53 -0800
 Subject: [PATCH] Let Blade Eruption support the skill it enables (upstream PR
@@ -11,7 +11,7 @@ Subject: [PATCH] Let Blade Eruption support the skill it enables (upstream PR
  3 files changed, 36 insertions(+), 11 deletions(-)
 
 diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
-index 8437f9597..0a70a97d2 100644
+index 2c8422c11..a932499a6 100644
 --- a/src/Modules/CalcActiveSkill.lua
 +++ b/src/Modules/CalcActiveSkill.lua
 @@ -149,6 +149,16 @@ function calcs.resolveStatSetIndex(grantedEffect, selections, key)
@@ -85,7 +85,7 @@ index 3fc106f31..b3b2df6ee 100644
  ---@field effectList table[]
  ---@field buffList table[]
 diff --git a/src/Modules/CalcTools.lua b/src/Modules/CalcTools.lua
-index e0254fa69..a71d1e98e 100644
+index 54a36eb30..fe7e67cd9 100644
 --- a/src/Modules/CalcTools.lua
 +++ b/src/Modules/CalcTools.lua
 @@ -127,12 +127,21 @@ function calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill)

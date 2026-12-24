@@ -1,4 +1,4 @@
-From a4151ce11f7bad6c25851512238f88c72c4516a6 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 22:36:45 -0800
 Subject: [PATCH] Read item headers written by other planners
@@ -8,7 +8,7 @@ Subject: [PATCH] Read item headers written by other planners
  1 file changed, 6 insertions(+)
 
 diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
-index 2af17797f..09e9f2d65 100644
+index 20ff7d6bc..c880ac3e5 100644
 --- a/src/Classes/Item.lua
 +++ b/src/Classes/Item.lua
 @@ -875,6 +875,12 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)

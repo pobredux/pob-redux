@@ -1,23 +1,23 @@
-From b782f1fa6c59f6325a94fda1b4d2b31b3e133f1c Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Mon, 21 Dec 2026 23:59:30 -0800
-Subject: [PATCH 48/49] Calculate Ancestrally Boosted Strikes as separate hits
+Subject: [PATCH] Calculate Ancestrally Boosted Strikes as separate hits
  (upstream PR #2967)
 
 ---
- src/Data/SkillStatMap.lua     |  11 +
- src/Modules/CalcOffence.lua   | 381 +++++++++++++++++++++++++++-------
+ src/Data/SkillStatMap.lua     |  11 ++
+ src/Modules/CalcOffence.lua   | 334 +++++++++++++++++++++++++++++-----
  src/Modules/CalcSections.lua  |  10 +-
  src/Modules/CalcSetup.lua     |   1 -
  src/Modules/Calcs.lua         |   4 +
  src/Modules/ConfigOptions.lua |   2 +-
- 6 files changed, 329 insertions(+), 80 deletions(-)
+ 6 files changed, 312 insertions(+), 50 deletions(-)
 
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index bd0b9dd0c..cd1574946 100644
+index f8c14fc62..f105b3e82 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -3153,6 +3153,17 @@ return function(mod, flag, skill)
+@@ -3161,6 +3161,17 @@ return function(mod, flag, skill)
  	},
  	flag("Condition:AncestrallyBoosted"),
  },
@@ -36,7 +36,7 @@ index bd0b9dd0c..cd1574946 100644
  	{
  		mod("AncestralCallCooldown", "BASE", nil),
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 1411e565e..0c54d6f6b 100644
+index fa5d89485..fddf5b241 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
 @@ -778,6 +778,102 @@ local function calcPooledDualWieldLeech(mhOutput, ohOutput, res, mhInstances, oh
@@ -152,20 +152,7 @@ index 1411e565e..0c54d6f6b 100644
  		end
  	end
  	if skillFlags.area or skillData.radius or (skillFlags.mine and activeSkill.skillTypes[SkillType.Aura]) then
-@@ -3046,12 +3139,6 @@ local function calcOffence(env, actor, activeSkill)
- 		local cfg = pass.cfg
- 		local breakdown = pass.breakdown
- 
--		if skillData.averageBurstHits then
--			output.AverageBurstHits = skillData.averageBurstHits
--		elseif output.Repeats and output.Repeats > 1 then
--			output.AverageBurstHits = output.Repeats
--		end
--
- 		-- Calculate hit chance
- 		local base = skillModList:Sum("BASE", cfg, "Accuracy")
- 		local baseVsEnemy = skillModList:Sum("BASE", cfg, "Accuracy", "AccuracyVsEnemy")
-@@ -3218,22 +3305,26 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3229,22 +3322,26 @@ local function calcOffence(env, actor, activeSkill)
  			output.Speed = skillData.triggerRate
  			skillData.showAverage = false
  		else
@@ -200,7 +187,7 @@ index 1411e565e..0c54d6f6b 100644
  				end
  			else
  				baseTime = (skillData.castTimeOverride or activeSkill.activeEffect.grantedEffect.castTime or 1) + skillModList:Sum("BASE", cfg, "Speed")
-@@ -3330,8 +3421,13 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3341,8 +3438,13 @@ local function calcOffence(env, actor, activeSkill)
  			if skillFlags.warcry then
  				output.Speed = 1 / output.WarcryCastTime
  			else
@@ -216,7 +203,7 @@ index 1411e565e..0c54d6f6b 100644
  			end
  			output.CastRate = output.Speed
  			if skillFlags.selfCast then
-@@ -3548,6 +3644,9 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3559,6 +3661,9 @@ local function calcOffence(env, actor, activeSkill)
  		combineStat("HitChance", "AVERAGE")
  		combineStat("AccuracyHitChanceUncapped", "AVERAGE")
  		combineStat("Speed", "HARMONICMEAN")
@@ -226,7 +213,7 @@ index 1411e565e..0c54d6f6b 100644
  		combineStat("HitSpeed", "OR")
  		combineStat("HitTime", "OR")
  		combineStat("TriggerTime", "OR")
-@@ -3736,6 +3835,23 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3747,6 +3852,23 @@ local function calcOffence(env, actor, activeSkill)
  		end
  	end
  
@@ -250,7 +237,7 @@ index 1411e565e..0c54d6f6b 100644
  	-- dynamic way of calculating the Ancestral Boost from a single source without duplicating the code
  	-- uptimeOverride: Ancestral Empowerment
  	-- combinedCalcs: ignore INC AoE as we will run that in calcCombinedAncestralBoost
-@@ -3859,6 +3975,11 @@ local function calcOffence(env, actor, activeSkill)
+@@ -3870,6 +3992,11 @@ local function calcOffence(env, actor, activeSkill)
  	output.ImpaleSourcePhysical, output.ImpaleSourceCold, output.ImpaleSourceDamage = 0, 0, 0
  	output.ImpaleCritStacks, output.ImpaleCritDamage, output.ImpalesAtFullUptime = 0, 0, 0
  	output.ImpaleElectrifiedStacks = 0
@@ -262,7 +249,7 @@ index 1411e565e..0c54d6f6b 100644
  	for _, pass in ipairs(passList) do
  		globalOutput, globalBreakdown = output, breakdown
  		local source = pass.source
-@@ -4094,7 +4215,6 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4105,7 +4232,6 @@ local function calcOffence(env, actor, activeSkill)
  		end
  
  		output.FistOfWarDamageEffect = 1
@@ -270,7 +257,7 @@ index 1411e565e..0c54d6f6b 100644
  		output.AncestralEmpowermentDamageEffect = 1
  		output.AncestralEmpowermentCombinedDamageEffect = 1
  		if env.mode_combat then
-@@ -4137,14 +4257,6 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4148,14 +4274,6 @@ local function calcOffence(env, actor, activeSkill)
  			else
  				output.FistOfWarDamageEffect = 1
  			end
@@ -285,7 +272,7 @@ index 1411e565e..0c54d6f6b 100644
  		end
  
  		-- Calculate Empowered Attack Uptime
-@@ -4179,7 +4291,11 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4190,7 +4308,11 @@ local function calcOffence(env, actor, activeSkill)
  			if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
  				skillModList:NewMod("Damage", "INC", incExertedAttacks, "Empowered Attacks", ModFlag.Attack)
  			else
@@ -298,7 +285,7 @@ index 1411e565e..0c54d6f6b 100644
  			end
  			globalOutput.ExertedAttackAvgDmg = calcLib.mod(skillModList, skillCfg, "EmpoweredIncrease")
  			globalOutput.ExertedAttackHitEffect = globalOutput.ExertedAttackAvgDmg * globalOutput.ExertedAttackUptimeRatio / 100
-@@ -4216,7 +4332,15 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4227,7 +4349,15 @@ local function calcOffence(env, actor, activeSkill)
  				skillModList:NewMod("Damage", "INC", incBoostedAttacks, "Ancestrally Boosted Attacks", ModFlag.Attack)
  				skillModList:NewMod("AreaOfEffect", "INC", incAoEBoostedAttacks, "Ancestrally Boosted Attacks")
  			else
@@ -315,7 +302,7 @@ index 1411e565e..0c54d6f6b 100644
  				skillModList:NewMod("AreaOfEffect", "INC", incAoEBoostedAttacks * globalOutput.BoostedAttackUptimeRatio / 100, "Uptime Scaled Ancestrally Boosted AoE")
  			end
  			calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, globalOutput, globalBreakdown)
-@@ -4665,6 +4789,7 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4676,6 +4806,7 @@ local function calcOffence(env, actor, activeSkill)
  			handShare = output.HitChance > 0 and output.HitChance / (globalOutput.MainHand.HitChance + globalOutput.OffHand.HitChance) or 0
  			output.ImpaleHitShare = handShare
  		end
@@ -323,7 +310,7 @@ index 1411e565e..0c54d6f6b 100644
  
  		for pass = 1, 2 do
  			-- Pass 1 is critical strike damage, pass 2 is non-critical strike
-@@ -4678,7 +4803,7 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4689,7 +4820,7 @@ local function calcOffence(env, actor, activeSkill)
  			end
  
  			for _, damageType in ipairs(dmgTypeList) do
@@ -332,7 +319,7 @@ index 1411e565e..0c54d6f6b 100644
  				if skillFlags.hit and canDeal[damageType] then
  					damageTypeHitMin, damageTypeHitMax = calcDamage(activeSkill, output, cfg, pass == 2 and breakdown and breakdown[damageType], damageType, 0)
  					if pass == 2 and breakdown and skillData.unscalableDamage then
-@@ -4698,9 +4823,6 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4709,9 +4840,6 @@ local function calcOffence(env, actor, activeSkill)
  						if output.FistOfWarDamageEffect ~= 1 then
  							t_insert(breakdown[damageType], s_format("x %.2f ^8(fist of war effect modifier)", output.FistOfWarDamageEffect))
  						end
@@ -342,7 +329,7 @@ index 1411e565e..0c54d6f6b 100644
  						if output.AncestralEmpowermentDamageEffect ~= 1 then
  							t_insert(breakdown[damageType], s_format("x %.2f ^8(ancestral empowerment effect modifier)", output.AncestralEmpowermentDamageEffect))
  						end
-@@ -4715,9 +4837,9 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4726,9 +4854,9 @@ local function calcOffence(env, actor, activeSkill)
  						end
  					end
  					if activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") then
@@ -354,7 +341,7 @@ index 1411e565e..0c54d6f6b 100644
  					end
  					local allMult = output.allMult
  					if pass == 1 then
-@@ -4728,6 +4850,7 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4739,6 +4867,7 @@ local function calcOffence(env, actor, activeSkill)
  						damageTypeHitMin = damageTypeHitMin * allMult
  						damageTypeHitMax = damageTypeHitMax * allMult
  					end
@@ -362,7 +349,7 @@ index 1411e565e..0c54d6f6b 100644
  					if skillModList:Flag(cfg, "LuckyHits")
  					or (pass == 2 and damageType == "Lightning" and skillModList:Flag(cfg, "LightningNoCritLucky"))
  					or (pass == 1 and skillModList:Flag(cfg, "CritLucky"))
-@@ -4736,9 +4859,19 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4747,9 +4876,19 @@ local function calcOffence(env, actor, activeSkill)
  					else
  						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", cfg, damageType.."LuckyHitsChance", "LuckyHitsChance"), 100) / 100
  					end
@@ -385,7 +372,7 @@ index 1411e565e..0c54d6f6b 100644
  					local impaleCount, addedImpaleDamage = 0, 0
  					if impaleCfg and impalesInflicted == 0 and env.impaleSource and damageType == env.impaleSource.damageType then
  						impaleCount = calcImpaleExtractions(skillModList, impaleCfg, output, passWeight, handShare, impaleUptime)
-@@ -4754,9 +4887,10 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4765,9 +4904,10 @@ local function calcOffence(env, actor, activeSkill)
  					output[prefix.."Max"] = damageTypeHitMax + addedImpaleDamage
  
  					local impaleGain = addedImpaleDamage
@@ -397,7 +384,7 @@ index 1411e565e..0c54d6f6b 100644
  						local pen = 0
  						local minPen = 0
  						local impaleResist, mitigatedImpaleDamage
-@@ -4791,6 +4925,12 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4802,6 +4942,12 @@ local function calcOffence(env, actor, activeSkill)
  								local flatReduction = enemyDB:Sum("BASE", nil, "PhysicalDamageReduction") + skillModList:Sum("BASE", cfg, "EnemyPhysicalDamageReduction")
  								local reductionEffect = 1 - (skillModList:Sum("BASE", nil, "PartialIgnoreEnemyPhysicalDamageReduction") / 100 + ChanceToIgnoreEnemyPhysicalDamageReduction / 100)
  								resist = physicalHitReduction(damageTypeHitAvg, enemyArmour, armourMult, armourEffect, flatReduction, reductionEffect)
@@ -410,7 +397,7 @@ index 1411e565e..0c54d6f6b 100644
  								if addedImpaleDamage > 0 and enemyArmour ~= 0 and armourEffect ~= 0 then
  									impaleResist, mitigatedImpaleDamage = impaleHitReduction(env.impaleSource, impaleCount, damageTypeHitAvg, enemyArmour, armourMult, armourEffect, flatReduction, reductionEffect)
  								end
-@@ -4850,7 +4990,8 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4861,7 +5007,8 @@ local function calcOffence(env, actor, activeSkill)
  						if skillFlags.trap or skillFlags.mine then
  							takenInc = takenInc + enemyDB:Sum("INC", nil, "TrapMineDamageTaken")
  						end
@@ -420,7 +407,7 @@ index 1411e565e..0c54d6f6b 100644
  						local useRes = useThisResist(cfg,damageType)
  						local effectiveResist = resist
  						local cannotElePenIgnore = isElemental[damageType] and skillModList:Flag(cfg, "CannotElePenIgnore")
-@@ -4864,7 +5005,21 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4875,7 +5022,21 @@ local function calcOffence(env, actor, activeSkill)
  							else
  								effectiveResist = normalHitResist
  							end
@@ -443,7 +430,7 @@ index 1411e565e..0c54d6f6b 100644
  						end
  						if impaleResist and usesResistance then
  							-- Armour applies to the combined hit. Include the change in mitigation of the original hit in the gain.
-@@ -4897,6 +5052,13 @@ local function calcOffence(env, actor, activeSkill)
+@@ -4906,6 +5067,13 @@ local function calcOffence(env, actor, activeSkill)
  						damageTypeHitMax = damageTypeHitMax + addedImpaleDamage
  						damageTypeHitAvg = damageTypeHitAvg + addedImpaleDamage
  					end
@@ -457,14 +444,10 @@ index 1411e565e..0c54d6f6b 100644
  					if pass == 2 and breakdown then
  						if addedImpaleDamage > 0 then
  							t_insert(breakdown[damageType], s_format("+ %.2f ^8(extracted Impale damage)", addedImpaleDamage))
-@@ -5163,11 +5325,14 @@ local function calcOffence(env, actor, activeSkill)
+@@ -5172,7 +5340,14 @@ local function calcOffence(env, actor, activeSkill)
  		output.ImpaleExtractDPS = output.ImpaleAddedDamage * hitRate * quantityMultiplier
  		output.ImpalesExtractedPerSecond = output.ImpalesPerHit * hitRate * quantityMultiplier
  		output.ImpalesInflictedPerSecond = output.ImpalesInflictedPerHit * hitRate * quantityMultiplier
--		globalOutput.AverageBurstHits = output.AverageBurstHits or 1
--		local repeatPenalty = skillModList:Flag(nil, "HasSeals") and skillModList:Flag(nil, "DamageSeal") and not skillModList:Flag(nil, "NoRepeatBonuses") and calcLib.mod(skillModList, skillCfg, "SealRepeatPenalty") or 1
--		globalOutput.AverageBurstDamage = output.AverageDamage + output.AverageDamage * (globalOutput.AverageBurstHits - 1) * repeatPenalty or 0
--		globalOutput.ShowBurst = globalOutput.AverageBurstHits > 1
 -		output.TotalDPS = output.AverageDamage * (globalOutput.HitSpeed or globalOutput.Speed) * output.DpsMultiplier * quantityMultiplier
 +		local damagePerStrike = output.AverageDamage
 +		if ancestorHitsPerStrike then
@@ -477,38 +460,7 @@ index 1411e565e..0c54d6f6b 100644
  		if breakdown then
  			if output.CritEffect ~= 1 and not skillFlags.fakeHit then
  				breakdown.AverageHit = { }
-@@ -5193,30 +5358,6 @@ local function calcOffence(env, actor, activeSkill)
- 				t_insert(breakdown.AverageDamage, s_format("= %.1f", output.AverageDamage))
- 			end
- 		end
--		if globalBreakdown and globalOutput.AverageBurstDamage > 0 then
--			globalBreakdown.AverageBurstDamage = { }
--			t_insert(globalBreakdown.AverageBurstDamage, s_format("%.1f ^8(average hit)", output.AverageHit))
--			if output.ImpaleExplosionDamage > 0 then
--				t_insert(globalBreakdown.AverageBurstDamage, s_format("+ %.1f ^8(Impale explosions)", output.ImpaleExplosionDamage))
--			end
--			if output.HitChance < 100 then
--				t_insert(globalBreakdown.AverageBurstDamage, s_format("x %.2f ^8(chance to hit)", output.HitChance / 100))
--			end
--			if repeatPenalty < 1 then
--				t_insert(globalBreakdown.AverageBurstDamage, s_format("x %.2f ^8(number of repeats)", globalOutput.AverageBurstHits - 1))
--				t_insert(globalBreakdown.AverageBurstDamage, s_format("x %.2f ^8(repeat penalty)", repeatPenalty))
--				t_insert(globalBreakdown.AverageBurstDamage, s_format("= %.1f ^8(repeat damage total)", globalOutput.AverageBurstDamage - output.AverageDamage))
--				t_insert(globalBreakdown.AverageBurstDamage, "")
--				t_insert(globalBreakdown.AverageBurstDamage, s_format("+ %.1f ^8(first hit)", output.AverageHit))
--				if output.HitChance < 100 then
--					t_insert(globalBreakdown.AverageBurstDamage, s_format("x %.2f ^8(chance to hit)", output.HitChance / 100))
--				end
--			else
--				t_insert(globalBreakdown.AverageBurstDamage, s_format("x %.2f ^8(number of hits)", globalOutput.AverageBurstHits))
--			end
--			t_insert(globalBreakdown.AverageBurstDamage, s_format("= %.1f ^8(total burst damage)", globalOutput.AverageBurstDamage))
--		end
--
- 
- 		-- Calculate PvP values
- 
-@@ -5337,6 +5478,58 @@ local function calcOffence(env, actor, activeSkill)
+@@ -5318,6 +5493,58 @@ local function calcOffence(env, actor, activeSkill)
  		combineStat("ImpaleExtractDPS", "DPS")
  		combineStat("ImpalesExtractedPerSecond", "DPS")
  		combineStat("ImpalesInflictedPerSecond", "DPS")
@@ -567,21 +519,20 @@ index 1411e565e..0c54d6f6b 100644
  		combineStat("PvpTotalDPS", "DPS")
  		combineStat("LifeOnHit", "DPS")
  		combineStat("LifeOnHitRate", "DPS")
-@@ -5441,9 +5634,43 @@ local function calcOffence(env, actor, activeSkill)
- 			end
- 		end
+@@ -5430,16 +5657,29 @@ local function calcOffence(env, actor, activeSkill)
  	end
-+
-+	output.AverageBurstHits = skillData.averageBurstHits or (output.Repeats > 1 and output.Repeats) or output.AverageBurstHits or 1
-+	output.ShowBurst = output.AverageBurstHits > 1
-+	local repeatPenalty = skillModList:Flag(nil, "HasSeals") and skillModList:Flag(nil, "DamageSeal") and not skillModList:Flag(nil, "NoRepeatBonuses") and calcLib.mod(skillModList, skillCfg, "SealRepeatPenalty") or 1
+ 	output.ShowBurst = output.AverageBurstHits > 1
+ 	local repeatPenalty = skillModList:Flag(nil, "HasSeals") and skillModList:Flag(nil, "DamageSeal") and not skillModList:Flag(nil, "NoRepeatBonuses") and calcLib.mod(skillModList, skillCfg, "SealRepeatPenalty") or 1
+-	local repeatDamage = output.AverageDamage * (output.AverageBurstHits - 1) * repeatPenalty
+-	output.AverageBurstDamage = output.AverageDamage + repeatDamage
 +	-- The strike rate already counts the sequence for DPS. Include the Ancestors in each burst hit after combining hands.
 +	local ancestorDamagePerStrike = ancestorHitsPerStrike and output.AncestralSpiritDamage * ancestorHitsPerStrike
 +	local boostedBurst = ancestorHitsPerStrike and strikesPerUse > 1
 +	local burstHitDamage = output.AverageDamage + (boostedBurst and ancestorDamagePerStrike or 0)
 +	local repeatDamage = burstHitDamage * (output.AverageBurstHits - 1) * repeatPenalty
 +	output.AverageBurstDamage = burstHitDamage + repeatDamage
-+	if breakdown and output.ShowBurst then
+ 	if breakdown and output.ShowBurst then
+-		local burst = { s_format("%.1f ^8(average damage)", output.AverageDamage) }
 +		local burst = { }
 +		if boostedBurst then
 +			t_insert(burst, s_format("%.2f ^8(player damage per strike)", output.AverageDamage))
@@ -590,21 +541,20 @@ index 1411e565e..0c54d6f6b 100644
 +		else
 +			t_insert(burst, s_format("%.1f ^8(average damage)", output.AverageDamage))
 +		end
-+		if repeatPenalty ~= 1 then
-+			t_insert(burst, s_format("x %.2f ^8(number of repeats)", output.AverageBurstHits - 1))
-+			t_insert(burst, s_format("x %.2f ^8(repeat penalty)", repeatPenalty))
-+			t_insert(burst, s_format("= %.1f ^8(repeat damage total)", repeatDamage))
-+			t_insert(burst, "")
+ 		if repeatPenalty ~= 1 then
+ 			t_insert(burst, s_format("x %.2f ^8(number of repeats)", output.AverageBurstHits - 1))
+ 			t_insert(burst, s_format("x %.2f ^8(repeat penalty)", repeatPenalty))
+ 			t_insert(burst, s_format("= %.1f ^8(repeat damage total)", repeatDamage))
+ 			t_insert(burst, "")
+-			t_insert(burst, s_format("+ %.1f ^8(first hit)", output.AverageDamage))
 +			t_insert(burst, s_format("+ %.1f ^8(first hit)", burstHitDamage))
 +		elseif boostedBurst then
 +			t_insert(burst, s_format("x %g ^8(strikes per skill use)", strikesPerUse))
-+		else
-+			t_insert(burst, s_format("x %.2f ^8(number of hits)", output.AverageBurstHits))
-+		end
-+		t_insert(burst, s_format("= %.1f ^8(total burst damage)", output.AverageBurstDamage))
-+		breakdown.AverageBurstDamage = burst
-+	end
-+
+ 		else
+ 			t_insert(burst, s_format("x %.2f ^8(number of hits)", output.AverageBurstHits))
+ 		end
+@@ -5449,7 +5689,7 @@ local function calcOffence(env, actor, activeSkill)
+ 
  	if env.mode == "CALCS" then
  		if skillData.showAverage then
 -			output.DisplayDamage = formatNumSep(s_format("%.1f", output.AverageDamage)) .. " average damage"
@@ -612,7 +562,7 @@ index 1411e565e..0c54d6f6b 100644
  		else
  			output.DisplayDamage = formatNumSep(s_format("%.1f", output.TotalDPS)) .. " DPS"
  		end
-@@ -5476,6 +5703,10 @@ local function calcOffence(env, actor, activeSkill)
+@@ -5482,6 +5722,10 @@ local function calcOffence(env, actor, activeSkill)
  		if quantityMultiplier > 1 then
  			t_insert(breakdown.TotalDPS, s_format("x %g ^8(quantity multiplier for this skill)", quantityMultiplier))
  		end
@@ -623,7 +573,7 @@ index 1411e565e..0c54d6f6b 100644
  		t_insert(breakdown.TotalDPS, s_format("= %.1f", output.TotalDPS))
  		if skillFlags.isPvP then
  			local rateType = "cast"
-@@ -7008,7 +7239,11 @@ local function calcOffence(env, actor, activeSkill)
+@@ -7020,7 +7264,11 @@ local function calcOffence(env, actor, activeSkill)
  	-- Calculate combined DPS estimate, including DoTs
  	local baseDPS = output[(skillData.showAverage and "AverageDamage") or "TotalDPS"]
  	output.CombinedDPS = baseDPS
@@ -637,7 +587,7 @@ index 1411e565e..0c54d6f6b 100644
  		output.WithDotDPS = baseDPS + (output.TotalDot or 0)
  	end
 diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
-index e5b8b1658..97aceb6d9 100644
+index 53ca6fb4c..940a9c956 100644
 --- a/src/Modules/CalcSections.lua
 +++ b/src/Modules/CalcSections.lua
 @@ -507,12 +507,12 @@ return {
@@ -659,10 +609,10 @@ index e5b8b1658..97aceb6d9 100644
  } }
  } },
 diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
-index b7d4b06bd..0c0727a11 100644
+index 82cadbe17..0d2c4b7dd 100644
 --- a/src/Modules/CalcSetup.lua
 +++ b/src/Modules/CalcSetup.lua
-@@ -1073,7 +1073,6 @@ function calcs.initEnv(build, mode, override, specEnv)
+@@ -1094,7 +1094,6 @@ function calcs.initEnv(build, mode, override, specEnv)
  		modDB:NewMod("Multiplier:AncestralBoostEffect", "BASE", 1, "Base", { type = "Condition", var = "AncestrallyBoosted" })
  		modDB:NewMod("AncestralBoostMoreDamage", "BASE", 30, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "AncestrallyBoosted" })
  		modDB:NewMod("AncestralBoostAreaOfEffect", "INC", 25, "Base", 0, 0, { type = "Multiplier", var = "AncestralBoostEffect" }, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "AncestrallyBoosted" })
@@ -671,10 +621,10 @@ index b7d4b06bd..0c0727a11 100644
  		modDB:NewMod("Condition:Boosted", "FLAG", 1, "Base", { type = "Condition", var = "AncestrallyBoosted" })
  		modDB:NewMod("Multiplier:PuppetMasterStacksMax", "BASE", 5, "Base")
 diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
-index f95910330..68d1a329c 100644
+index 9ee66ff8d..eb5704148 100644
 --- a/src/Modules/Calcs.lua
 +++ b/src/Modules/Calcs.lua
-@@ -711,6 +711,10 @@ function calcs.buildOutput(build, mode)
+@@ -713,6 +713,10 @@ function calcs.buildOutput(build, mode)
  			end
  		end
  		for _, activeSkill in pairs(env.player.activeSkillList) do
@@ -686,10 +636,10 @@ index f95910330..68d1a329c 100644
  				addModTags(env.player, mod)
  			end
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index c80ca656c..c3c47e351 100644
+index 89616e13e..f83d8437a 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -1214,7 +1214,7 @@ Huge sets the radius to 11.
+@@ -1219,7 +1219,7 @@ Huge sets the radius to 11.
  	{ var = "conditionChannelling", type = "check", label = "Are you Channelling?", ifCond = "Channelling", tooltip = "You will automatically be considered to be Channeling if your main skill is a channelled skill,\nbut you can use this option to force it if necessary.", apply = function(val, modList, enemyModList)
  		modList:NewMod("Condition:Channelling", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
  	end },

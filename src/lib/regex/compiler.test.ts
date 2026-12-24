@@ -508,13 +508,14 @@ describe("resolveItemClassName", () => {
     assert.equal(resolveItemClassName({ ...pool, itemClass: "Trap", baseName: "Dart Trap" }), "Traps");
   });
 
-  test("splits PoE2 shields by base name", () => {
-    const pool = { ...makeBootsPool(), itemClass: "Shield" };
-    assert.equal(resolveItemClassName({ ...pool, baseName: "Iron Buckler" }), "Bucklers");
-    assert.equal(resolveItemClassName({ ...pool, baseName: "Braced Tower Shield" }), "Tower Shields");
-    assert.equal(resolveItemClassName({ ...pool, baseName: "Omen Crest Shield" }), "Crest Shields");
-    assert.equal(resolveItemClassName({ ...pool, baseName: "Grand Targe" }), "Targes");
-    assert.equal(resolveItemClassName({ ...pool, game: "poe1", baseName: "Pine Buckler" }), "Shields");
+  test("names each PoE2 shield type and PoE1's single shield class", () => {
+    const pool = makeBootsPool();
+    assert.equal(resolveItemClassName({ ...pool, itemClass: "Buckler" }), "Bucklers");
+    assert.equal(resolveItemClassName({ ...pool, itemClass: "Tower Shield" }), "Tower Shields");
+    assert.equal(resolveItemClassName({ ...pool, itemClass: "Crest Shield" }), "Crest Shields");
+    assert.equal(resolveItemClassName({ ...pool, itemClass: "Targe" }), "Targes");
+    assert.equal(resolveItemClassName({ ...pool, itemClass: "Quarterstaff" }), "Quarterstaves");
+    assert.equal(resolveItemClassName({ ...pool, game: "poe1", itemClass: "Shield", baseName: "Pine Buckler" }), "Shields");
   });
 });
 

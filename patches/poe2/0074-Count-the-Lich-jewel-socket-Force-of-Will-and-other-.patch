@@ -1,4 +1,4 @@
-From 80e918eb70f744986959fd0dcbf938a8d5d768dc Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Wed, 23 Dec 2026 02:09:02 -0800
 Subject: [PATCH] Count the Lich jewel socket, Force of Will and other
@@ -6,17 +6,16 @@ Subject: [PATCH] Count the Lich jewel socket, Force of Will and other
 
 ---
  src/Classes/ItemsTab.lua      |  3 +++
- src/Data/ModCache.lua         | 22 +++++++++++-----------
  src/Modules/CalcPerform.lua   | 12 ++++++++++--
  src/Modules/ConfigOptions.lua | 15 +++++++++++++--
  src/Modules/ModParser.lua     | 13 +++++++++++++
- 5 files changed, 50 insertions(+), 15 deletions(-)
+ 4 files changed, 39 insertions(+), 4 deletions(-)
 
 diff --git a/src/Classes/ItemsTab.lua b/src/Classes/ItemsTab.lua
-index 8d4e67a11..5f17b957f 100644
+index 164791a13..ce240e35c 100644
 --- a/src/Classes/ItemsTab.lua
 +++ b/src/Classes/ItemsTab.lua
-@@ -4544,6 +4544,9 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
+@@ -4568,6 +4568,9 @@ function ItemsTabClass:AddItemTooltip(tooltip, item, slot, dbMode, maxWidth)
  			end
  			if item.base.flask.mana then
  				local manaInc = modDB:Sum("INC", nil, "FlaskManaRecovery")
@@ -26,114 +25,11 @@ index 8d4e67a11..5f17b957f 100644
  				local manaMore = modDB:More(nil, "FlaskManaRecovery")
  				local manaRateInc = modDB:Sum("INC", nil, "FlaskManaRecoveryRate")
  				local instantPerc = flaskData.instantPerc + modDB:Sum("BASE", nil, "FlaskInstantRecovery",  "ManaFlaskInstantRecovery")
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 9827eae4e..a7b3ecde0 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -1834,7 +1834,7 @@ c["10% increased Life Cost Efficiency"]={{[1]={flags=0,keywordFlags=0,name="Life
- c["10% increased Life Flask Charges gained"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskChargesGained",type="INC",value=10}},nil}
- c["10% increased Life Recovery from Flasks"]={{[1]={flags=0,keywordFlags=0,name="FlaskLifeRecovery",type="INC",value=10}},nil}
- c["10% increased Life Recovery rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=10}},nil}
--c["10% increased Life Recovery rate per 5% missing Unreserved Life"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=10}},"  per 5% missing Unreserved Life "}
-+c["10% increased Life Recovery rate per 5% missing Unreserved Life"]={{[1]={[1]={div=5,type="Multiplier",var="MissingUnreservedLifePercent"},flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=10}},nil}
- c["10% increased Life Regeneration rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=10}},nil}
- c["10% increased Life Regeneration rate per Hazard Triggered in the past 8 seconds, up to 30%"]={{[1]={[1]={limit=30,limitTotal=true,type="Multiplier",var="HazardsTriggeredPast8s"},flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=10}},nil}
- c["10% increased Light Radius"]={{[1]={flags=0,keywordFlags=0,name="LightRadius",type="INC",value=10}},nil}
-@@ -2042,7 +2042,7 @@ c["100% increased Duration of Lightning Ailments"]={{[1]={flags=0,keywordFlags=0
- c["100% increased Effect of Jewel Socket Passive Skills"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=100}},"  of Jewel Socket Passive Skills "}
- c["100% increased Effect of Jewel Socket Passive Skills containing Corrupted Magic Jewels"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="corruptedMagicJewelIncEffect",value=100}}},nil}
- c["100% increased Effect of Lightning Ailments"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockMagnitude",type="INC",value=100}},nil}
--c["100% increased Effect of bonuses gained from Socketed Jewel"]={{[1]={flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=100}},"  of bonuses gained from Socketed Jewel "}
-+c["100% increased Effect of bonuses gained from Socketed Jewel"]={{[1]={flags=0,keywordFlags=0,name="SocketedJewelEffect",type="INC",value=100}},nil}
- c["100% increased Effect of bonuses gained from Socketed Jewel 50% more Mana Cost of Skills if you have no Energy Shield"]={{[1]={[1]={neg=true,type="Condition",var="HaveEnergyShield"},flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=100}},"  of bonuses gained from Socketed Jewel 50% more Mana Cost of Skills  "}
- c["100% increased Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ElementalDamage",type="INC",value=100}},nil}
- c["100% increased Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=100}},nil}
-@@ -3288,7 +3288,7 @@ c["20% increased Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="
- c["20% increased Duration of Damaging Ailments on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyIgniteDuration",type="INC",value=20},[2]={flags=0,keywordFlags=0,name="EnemyBleedDuration",type="INC",value=20},[3]={flags=0,keywordFlags=0,name="EnemyPoisonDuration",type="INC",value=20}},nil}
- c["20% increased Duration of Elemental Ailments on Enemies"]={{[1]={flags=0,keywordFlags=0,name="EnemyElementalAilmentDuration",type="INC",value=20}},nil}
- c["20% increased Duration of each Puppet Master stack"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=20}},"  of each Puppet Master stack "}
--c["20% increased Effect of Arcane Surge on you per ten percent missing Mana"]={{[1]={flags=0,keywordFlags=0,name="ArcaneSurgeEffect",type="INC",value=20}},"  per ten percent missing Mana "}
-+c["20% increased Effect of Arcane Surge on you per ten percent missing Mana"]={{[1]={[1]={type="Multiplier",var="MissingManaTenths"},flags=0,keywordFlags=0,name="ArcaneSurgeEffect",type="INC",value=20},[2]={flags=0,keywordFlags=0,name="HasBonusFromMissingMana",type="FLAG",value=true}},nil}
- c["20% increased Effect of Chill on you"]={{[1]={flags=0,keywordFlags=0,name="SelfChillEffect",type="INC",value=20}},nil}
- c["20% increased Effect of Puppet Master"]={{[1]={flags=0,keywordFlags=0,name="Multiplier:PuppetMasterEffect",type="BASE",value=20}},nil}
- c["20% increased Effect of your Mark Skills"]={{[1]={[1]={skillType=99,type="SkillType"},flags=0,keywordFlags=0,name="LocalEffect",type="INC",value=20}},nil}
-@@ -4101,7 +4101,7 @@ c["3% increased Evasion Rating per 10 Intelligence"]={{[1]={[1]={div=10,stat="In
- c["3% increased Experience gain"]={{}," Experience gain "}
- c["3% increased Flask Effect Duration per 25 Tribute"]={{[1]={[1]={actor="parent",div=25,stat="Tribute",type="PerStat"},flags=0,keywordFlags=0,name="FlaskDuration",type="INC",value=3}},nil}
- c["3% increased Global Critical Hit Chance per Level"]={{[1]={[1]={type="Global"},[2]={type="Multiplier",var="Level"},flags=0,keywordFlags=0,name="CritChance",type="INC",value=3}},nil}
--c["3% increased Life Recovery rate per 5% missing Unreserved Life"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=3}},"  per 5% missing Unreserved Life "}
-+c["3% increased Life Recovery rate per 5% missing Unreserved Life"]={{[1]={[1]={div=5,type="Multiplier",var="MissingUnreservedLifePercent"},flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=3}},nil}
- c["3% increased Life Regeneration rate per Soul"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="INC",value=3}},"  per Soul "}
- c["3% increased Magnitude of Non-Damaging Ailments you inflict per 10 Devotion"]={{[1]={[1]={actor="parent",div=10,stat="Devotion",type="PerStat"},flags=0,keywordFlags=0,name="EnemyShockMagnitude",type="INC",value=3},[2]={[1]={actor="parent",div=10,stat="Devotion",type="PerStat"},flags=0,keywordFlags=0,name="EnemyChillMagnitude",type="INC",value=3},[3]={[1]={actor="parent",div=10,stat="Devotion",type="PerStat"},flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=3}},nil}
- c["3% increased Magnitudes of Non-Curse Auras from your Skills"]={{[1]={flags=0,keywordFlags=0,name="Magnitude",type="INC",value=3}},"  of Non-Curse Auras from your Skills "}
-@@ -5555,7 +5555,7 @@ c["6% increased Ignite Magnitude"]={{[1]={flags=0,keywordFlags=8388608,name="Ail
- c["6% increased Impale Magnitude"]={{[1]={flags=0,keywordFlags=0,name="ImpaleEffect",type="INC",value=6}},nil}
- c["6% increased Intelligence"]={{[1]={flags=0,keywordFlags=0,name="Int",type="INC",value=6}},nil}
- c["6% increased Life Recovery rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=6}},nil}
--c["6% increased Life Recovery rate per 5% missing Unreserved Life"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=6}},"  per 5% missing Unreserved Life "}
-+c["6% increased Life Recovery rate per 5% missing Unreserved Life"]={{[1]={[1]={div=5,type="Multiplier",var="MissingUnreservedLifePercent"},flags=0,keywordFlags=0,name="LifeRecoveryRate",type="INC",value=6}},nil}
- c["6% increased Lightning Damage"]={{[1]={flags=0,keywordFlags=0,name="LightningDamage",type="INC",value=6}},nil}
- c["6% increased Magnitude of Ailments you inflict"]={{[1]={flags=0,keywordFlags=0,name="AilmentMagnitude",type="INC",value=6}},nil}
- c["6% increased Magnitude of Damaging Ailments you inflict"]={{[1]={flags=0,keywordFlags=14680064,name="AilmentMagnitude",type="INC",value=6}},nil}
-@@ -5952,7 +5952,7 @@ c["8% increased Reservation Efficiency of Companion Skills"]={{[1]={[1]={skillTy
- c["8% increased Reservation Efficiency of Herald Skills"]={{[1]={[1]={skillType=52,type="SkillType"},flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=8}},nil}
- c["8% increased Reservation Efficiency of Skills"]={{[1]={flags=0,keywordFlags=0,name="ReservationEfficiency",type="INC",value=8}},nil}
- c["8% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=8}},nil}
--c["8% increased Skill Effect Duration per Enemy you've Frozen in the past 8 seconds, up to 40%"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=8}},"  per Enemy you've Frozen in the past 8 seconds, up to 40% "}
-+c["8% increased Skill Effect Duration per Enemy you've Frozen in the past 8 seconds, up to 40%"]={{[1]={[1]={limit=40,limitTotal=true,type="Multiplier",var="EnemiesFrozenPast8Sec"},flags=0,keywordFlags=0,name="Duration",type="INC",value=8}},nil}
- c["8% increased Skill Speed"]={{[1]={flags=0,keywordFlags=0,name="Speed",type="INC",value=8},[2]={flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=8},[3]={flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=8}},nil}
- c["8% increased Skill Speed while Shapeshifted"]={{[1]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="Speed",type="INC",value=8},[2]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=8},[3]={[1]={type="Condition",var="Shapeshifted"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=8}},nil}
- c["8% increased Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="INC",value=8}},nil}
-@@ -6078,7 +6078,7 @@ c["9% increased Critical Spell Damage Bonus"]={{[1]={flags=2,keywordFlags=0,name
- c["9% increased Curse Magnitudes"]={{[1]={flags=0,keywordFlags=0,name="CurseEffect",type="INC",value=9}},nil}
- c["9% increased Damage"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="INC",value=9}},nil}
- c["9% increased Dexterity"]={{[1]={flags=0,keywordFlags=0,name="Dex",type="INC",value=9}},nil}
--c["9% increased Effect of Arcane Surge on you per ten percent missing Mana"]={{[1]={flags=0,keywordFlags=0,name="ArcaneSurgeEffect",type="INC",value=9}},"  per ten percent missing Mana "}
-+c["9% increased Effect of Arcane Surge on you per ten percent missing Mana"]={{[1]={[1]={type="Multiplier",var="MissingManaTenths"},flags=0,keywordFlags=0,name="ArcaneSurgeEffect",type="INC",value=9},[2]={flags=0,keywordFlags=0,name="HasBonusFromMissingMana",type="FLAG",value=true}},nil}
- c["9% increased Elemental Ailment Threshold"]={{[1]={flags=0,keywordFlags=0,name="AilmentThreshold",type="INC",value=9}},nil}
- c["9% increased Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="ElementalDamage",type="INC",value=9}},nil}
- c["9% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="INC",value=9}},nil}
-@@ -7874,7 +7874,7 @@ c["Bolts fired by Crossbow Attacks have 100% chance to not expend Ammunition if
- c["Bolts fired by Crossbow Attacks have 15% chance to not expend Ammunition"]={{[1]={[1]={skillType=116,type="SkillType"},flags=67108864,keywordFlags=0,name="ChanceToNotConsumeAmmo",type="BASE",value=15}},nil}
- c["Bolts fired by Crossbow Attacks have 30% chance to not"]={{}," to not "}
- c["Bolts fired by Crossbow Attacks have 30% chance to not expend Ammunition if you've Reloaded Recently"]={{[1]={[1]={skillType=116,type="SkillType"},[2]={type="Condition",var="ReloadedRecently"},flags=67108864,keywordFlags=0,name="ChanceToNotConsumeAmmo",type="BASE",value=30}},nil}
--c["Bone Spells remove 1 Defiler if able to gain 30% increased Critical Hit Chance"]={nil,"Bone Spells remove 1 Defiler if able to gain 30% increased Critical Hit Chance "}
-+c["Bone Spells remove 1 Defiler if able to gain 30% increased Critical Hit Chance"]={{[1]={[1]={skillType=319,type="SkillType"},[2]={type="Condition",var="HaveDefiler"},flags=2,keywordFlags=0,name="CritChance",type="INC",value=30}},nil}
- c["Boosted Skills deal 15% increased Damage"]={{[1]={[1]={type="Condition",var="Boosted"},flags=0,keywordFlags=0,name="Damage",type="INC",value=15}},nil}
- c["Boosted Skills have 8% increased Area of Effect"]={{[1]={[1]={type="Condition",var="Boosted"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=8}},nil}
- c["Boosted Skills have a 25% chance to Intimidate on hit"]={{[1]={flags=0,keywordFlags=0,name="BoostedIntimidateChance",type="BASE",value=25}},nil}
-@@ -8555,7 +8555,7 @@ c["Enemies have Maximum Concentration equal to 30% of their Maximum Life Break e
- c["Enemies have Maximum Concentration equal to 30% of their Maximum Life Break enemy Concentration on Hit equal to 100% of Damage Dealt Enemies regain 10% of Concentration every second if they haven't lost Concentration in the past 5 seconds"]={nil,"Enemies have Maximum Concentration equal to 30% of their Maximum Life Break enemy Concentration on Hit equal to 100% of Damage Dealt Enemies regain 10% of Concentration every second if they haven't lost Concentration in the past 5 seconds "}
- c["Enemies have an Accuracy Penalty against you based on Distance"]={{[1]={flags=0,keywordFlags=0,name="EnemyAccuracyDistancePenalty",type="FLAG",value=true}},nil}
- c["Enemies in Jagged Ground you create take 10% increased Damage"]={nil,"Enemies in Jagged Ground you create take 10% increased Damage "}
--c["Enemies in your Presence Gain 10% of their Physical Damage as Extra Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="ActorCondition",var="EnemyInPresence"},flags=0,keywordFlags=0,name="PhysicalDamageGainAsFire",type="BASE",value=10}}}}," their   "}
-+c["Enemies in your Presence Gain 10% of their Physical Damage as Extra Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="ActorCondition",var="EnemyInPresence"},flags=0,keywordFlags=0,name="PhysicalDamageGainAsFire",type="BASE",value=10}}}},nil}
- c["Enemies in your Presence Gain 10% of their Physical Damage as Extra Fire Damage 10% of Fire Damage prevented Recouped as Life"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="ActorCondition",var="EnemyInPresence"},flags=0,keywordFlags=0,name="PhysicalDamageGainAsFire",type="BASE",value=10}}}}," their   10% of Fire Damage prevented Recouped as Life "}
- c["Enemies in your Presence Gain 12% of Damage as Extra Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="ActorCondition",var="EnemyInPresence"},flags=0,keywordFlags=0,name="DamageGainAsChaos",type="BASE",value=12}}}},nil}
- c["Enemies in your Presence Gain 9% of Damage as Extra Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="ActorCondition",var="EnemyInPresence"},flags=0,keywordFlags=0,name="DamageGainAsChaos",type="BASE",value=9}}}},nil}
-@@ -10134,7 +10134,7 @@ c["Increases and Reductions to Light Radius also apply to Ignite Magnitude"]={{[
- c["Increases and Reductions to Mana Regeneration Rate also"]={nil,"Increases and Reductions to Mana Regeneration Rate also "}
- c["Increases and Reductions to Mana Regeneration Rate also apply to Energy Shield Recharge Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegenAppliesToEnergyShieldRecharge",type="FLAG",value=true}},nil}
- c["Increases and Reductions to Mana Regeneration Rate also apply to Rage Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="ManaRegenAppliesToRageRegen",type="FLAG",value=true}},nil}
--c["Increases and Reductions to Mana Regeneration Rate also apply to amount of Mana Recovered by Flasks"]={nil,"Increases and Reductions to Mana Regeneration Rate also apply to amount of Mana Recovered by Flasks "}
-+c["Increases and Reductions to Mana Regeneration Rate also apply to amount of Mana Recovered by Flasks"]={{[1]={flags=0,keywordFlags=0,name="ManaRegenAppliesToFlaskMana",type="FLAG",value=true}},nil}
- c["Increases and Reductions to Minion Attack Speed also affect you"]={{[1]={flags=0,keywordFlags=0,name="MinionAttackSpeedAppliesToPlayer",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="ImprovedMinionAttackSpeedAppliesToPlayer",type="MAX",value=100}},nil}
- c["Increases and Reductions to Minion Damage also affect you"]={{[1]={flags=0,keywordFlags=0,name="MinionDamageAppliesToPlayer",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="ImprovedMinionDamageAppliesToPlayer",type="MAX",value=100}},nil}
- c["Increases and Reductions to Minion Damage also affect you at 150% of their value"]={{[1]={flags=0,keywordFlags=0,name="MinionDamageAppliesToPlayer",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="ImprovedMinionDamageAppliesToPlayer",type="MAX",value=150}},nil}
-@@ -11732,7 +11732,7 @@ c["Sword Skills have 3% increased Area of Effect per Enemy killed Recently, up t
- c["Sword Skills used from Ready Stance have 14% chance to be Echoed"]={{[1]={[1]={type="Condition",var="SkillFromReadyStance"},flags=4194304,keywordFlags=0,name="ReadyStanceEchoChance",type="BASE",value=14}},nil}
- c["Sword Skills used from Ready Stance have 16% chance to be Echoed"]={{[1]={[1]={type="Condition",var="SkillFromReadyStance"},flags=4194304,keywordFlags=0,name="ReadyStanceEchoChance",type="BASE",value=16}},nil}
- c["Sword Skills used from Ready Stance have 20% chance to be Echoed"]={{[1]={[1]={type="Condition",var="SkillFromReadyStance"},flags=4194304,keywordFlags=0,name="ReadyStanceEchoChance",type="BASE",value=20}},nil}
--c["Take -150 Physical Damage from Hits while you have Defiler"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageTaken",type="BASE",value=-150}},"  from Hits while you have Defiler "}
-+c["Take -150 Physical Damage from Hits while you have Defiler"]={{[1]={[1]={type="Condition",var="HaveDefiler"},flags=0,keywordFlags=0,name="PhysicalDamageTakenWhenHit",type="BASE",value=-150}},nil}
- c["Take -150 Physical Damage from Hits while you have Defiler Lose 1 Defiler when you take Physical Damage from a Hit"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamageTaken",type="BASE",value=-150}},"  from Hits while you have Defiler Lose 1 Defiler when you take Physical Damage from a Hit "}
- c["Take 100 Chaos Damage per second per Entropic Wasting while not on Low Life"]={{[1]={[1]={neg=true,type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="ChaosDegen",type="BASE",value=100}}," per Entropic Wasting  "}
- c["Take 100 Chaos Damage per second per Entropic Wasting while not on Low Life Gain 1 Entropic Wasting every 1 seconds if you haven't Perfectly Timed a Skill Recently"]={{[1]={[1]={neg=true,type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="ChaosDegen",type="BASE",value=100}}," per Entropic Wasting  Gain 1 Entropic Wasting every 1 seconds if you haven't Perfectly Timed a Skill Recently "}
 diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
-index fc841f514..0a62be587 100644
+index 58859f43b..708da8968 100644
 --- a/src/Modules/CalcPerform.lua
 +++ b/src/Modules/CalcPerform.lua
-@@ -1996,6 +1996,14 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -2005,6 +2005,14 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  		output.UtilityFlaskChargeGen = chargesGenerated + utilityChargesGenerated
  	end
  
@@ -148,7 +44,7 @@ index fc841f514..0a62be587 100644
  	-- Merge flask modifiers
  	local function calcFlaskRecovery(type, item)
  		local out = {}
-@@ -2009,7 +2017,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -2018,7 +2026,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  		local base = item.flaskData[lType.."Base"]
  		local dur = item.flaskData.duration
  		local instPerc = item.flaskData.instantPerc
@@ -157,7 +53,7 @@ index fc841f514..0a62be587 100644
  		local flaskRecMore = modDB:More(nil, "Flask"..type.."Recovery")
  		local flaskRateInc = modDB:Sum("INC", nil, "Flask"..type.."RecoveryRate")
  		local flaskTotal = base * (1 - instPerc / 100) * (1 + flaskRecInc / 100) * flaskRecMore * (1 + flaskDurInc / 100)
-@@ -2045,7 +2053,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+@@ -2054,7 +2062,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
  	local function addFlaskGuard(type, item)
  		local percent = modDB:Sum("BASE", nil, "GuardFrom"..type.."FlaskRecovery")
  		if percent > 0 then
@@ -167,10 +63,10 @@ index fc841f514..0a62be587 100644
  			modDB:NewMod("GuardAbsorbLimit", "MAX", recovery * percent / 100, item.name)
  		end
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 5c6b76197..e7d33414c 100644
+index ac2e1b6fa..6297eb428 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -704,8 +704,16 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+@@ -706,8 +706,16 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
  			modList:NewMod("Condition:AffectedBy"..val.."Archon", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
  		end
  	end },
@@ -189,7 +85,7 @@ index 5c6b76197..e7d33414c 100644
  	end },
  	{ var = "multiplierValour", type = "count", label = "Valour:", ifFlag = "CanGainValour", tooltip = "Each Valour grants 1% more Armour and Evasion Rating.\nYou cannot gain Rage or Darkness while you have Valour.", apply = function(val, modList, enemyModList)
  		modList:NewMod("Multiplier:Valour", "BASE", val, "Config", { type = "Condition", var = "Combat" })
-@@ -1467,6 +1475,9 @@ Huge sets the radius to 11.
+@@ -1472,6 +1480,9 @@ Huge sets the radius to 11.
  	{ var = "multiplierHitsDealtRecently", type = "count", label = "# of times you Hit an enemy Recently:", ifMult = "HitsDealtRecently", tooltip = "Recently refers to the past 4 seconds.", apply = function(val, modList, enemyModList)
  		modList:NewMod("Multiplier:HitsDealtRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
@@ -200,10 +96,10 @@ index 5c6b76197..e7d33414c 100644
  		modList:NewMod("Multiplier:EnemiesPinnedPast8Sec", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 8c768082a..6d2a25b33 100644
+index 67390d141..957e5e9d7 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -961,6 +961,7 @@ local modNameList = {
+@@ -962,6 +962,7 @@ local modNameList = {
  	["strength and intelligence requirement"] = { "StrRequirement", "IntRequirement" },
  	["attribute requirements"] = { "StrRequirement", "DexRequirement", "IntRequirement" },
  	["effect of socketed jewels"] = "SocketedJewelEffect",
@@ -211,7 +107,7 @@ index 8c768082a..6d2a25b33 100644
  	["effect of the socketed jewel"] = "SocketedJewelEffect",
  	["effect of socketed abyss jewels"] = "SocketedJewelEffect",
  	["effect of socketed soul cores"] = "SocketedSoulCoreEffect",
-@@ -4002,6 +4003,18 @@ local specialModList = {
+@@ -4026,6 +4027,18 @@ local specialModList = {
  		mod("ImprovedMinionDamageAppliesToPlayer", "MAX", num, { type = "SkillName", skillNameList = { "Dominating Blow", "Absolution" }, includeTransfigured = true })
  	} end,
  	["increases and reductions to companion damage also apply to you"] = { flag("CompanionDamageAppliesToPlayer") },

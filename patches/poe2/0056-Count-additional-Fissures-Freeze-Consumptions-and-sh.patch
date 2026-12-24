@@ -1,155 +1,22 @@
-From 36231fe379c7593f859b5eeeb2b34b1f071b9ae2 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Tue, 22 Dec 2026 15:48:05 -0800
 Subject: [PATCH] Count additional Fissures, Freeze Consumptions and shared
  Ailment immunity
 
 ---
- src/Data/ModCache.lua         | 36 +++++++++++++++++------------------
  src/Data/SkillStatMap.lua     | 12 ++++++++++++
  src/Modules/CalcOffence.lua   | 12 ++++++++++++
  src/Modules/CalcSections.lua  |  4 ++++
  src/Modules/ConfigOptions.lua |  3 +++
- src/Modules/ModParser.lua     | 25 ++++++++++++++++++++++++
- 6 files changed, 74 insertions(+), 18 deletions(-)
+ src/Modules/ModParser.lua     | 25 +++++++++++++++++++++++++
+ 5 files changed, 56 insertions(+)
 
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index 058c4ffef..b3cf9d53c 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -1659,7 +1659,7 @@ c["10 Life Regeneration per second per Socket filled"]={{[1]={[1]={type="Multipl
- c["10 Life gained when you Block"]={{[1]={flags=0,keywordFlags=0,name="LifeOnBlock",type="BASE",value=10}},nil}
- c["10% Chance to build an additional Combo on Hit"]={{},nil}
- c["10% Global chance to Blind Enemies on Hit"]={{[1]={flags=0,keywordFlags=0,name="BlindChance",type="BASE",value=10}},nil}
--c["10% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
-+c["10% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=10}},nil}
- c["10% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},[2]={skillType=157,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=10}},nil}
- c["10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=10}},nil}
- c["10% additional Physical Damage Reduction while stationary"]={{[1]={[1]={type="Condition",var="Stationary"},flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=10}},nil}
-@@ -2183,7 +2183,7 @@ c["119% increased Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",typ
- c["12 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=12}},nil}
- c["12 Life Regeneration per second per Socket filled"]={{[1]={[1]={type="Multiplier",var="RunesSocketedIn{SlotName}"},flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=12}},nil}
- c["12 to 14 Added Cold Damage per Frenzy Charge"]={{[1]={[1]={type="Multiplier",var="FrenzyCharge"},flags=0,keywordFlags=0,name="ColdMin",type="BASE",value=12},[2]={[1]={type="Multiplier",var="FrenzyCharge"},flags=0,keywordFlags=0,name="ColdMax",type="BASE",value=14}},nil}
--c["12% Surpassing Chance for Fissures to Branch an additional time"]={{},"% Surpassing Chance for Fissures to Branch an additional time "}
-+c["12% Surpassing Chance for Fissures to Branch an additional time"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="FissureBranchChance",type="BASE",value=12}},nil}
- c["12% chance for Spell Skills to fire 2 additional Projectiles"]={{[1]={flags=2,keywordFlags=0,name="TwoAdditionalProjectilesChance",type="BASE",value=12}},nil}
- c["12% chance for Trigger skills to refund half of Energy Spent"]={{[1]={[1]={skillType=32,type="SkillType"},flags=0,keywordFlags=0,name="EnergyRefundChance",type="BASE",value=12}},nil}
- c["12% chance to Avoid Elemental Ailments per Grand Spectrum"]={{[1]={[1]={type="Multiplier",var="GrandSpectrum"},flags=0,keywordFlags=0,name="AvoidElementalAilments",type="BASE",value=12}},nil}
-@@ -2501,7 +2501,7 @@ c["140% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",
- c["140% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="INC",value=140}},nil}
- c["15 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=15}},nil}
- c["15 to 25 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=15},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=25}},nil}
--c["15% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
-+c["15% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=15}},nil}
- c["15% Surpassing Chance to create an additional Fissure 10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{},"% Surpassing Chance to create an additional Fissure 10% Surpassing chance for Slam Skills you use yourself to cause an Aftershock "}
- c["15% Surpassing Chance to gain a Puppet Master stack whenever you use a Command Skill"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanHavePuppetMaster",type="FLAG",value=true}},nil}
- c["15% Surpassing chance for Shapeshift Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},[2]={skillType=157,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=15}},nil}
-@@ -3131,7 +3131,7 @@ c["20 Life gained on Kill per Frenzy Charge"]={{[1]={[1]={type="Condition",var="
- c["20 to 30 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=20},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=30}},nil}
- c["20% Chance to build an additional Combo on Hit"]={{},nil}
- c["20% Life Recovery from Flasks also applies to Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskRecoveryAppliesToWard",type="BASE",value=20}},nil}
--c["20% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
-+c["20% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=20}},nil}
- c["20% Surpassing Chance to create an additional Fissure +10 to Strength"]={{[1]={flags=0,keywordFlags=0,name="Str",type="BASE",value=20}},"% Surpassing Chance to create an additional Fissure +10 to  "}
- c["20% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=1048576,keywordFlags=0,name="AftershockChance",type="BASE",value=20}},nil}
- c["20% Surpassing chance to extract an additional Impale"]={{[1]={flags=0,keywordFlags=0,name="SurpassingImpaleExtractionChance",type="BASE",value=20}},nil}
-@@ -4142,8 +4142,8 @@ c["30 to 40 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="Physic
- c["30 to 45 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=30},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=45}},nil}
- c["30 to 47 Cold Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="ColdMin",type="BASE",value=30},[2]={flags=32,keywordFlags=0,name="ColdMax",type="BASE",value=47}},nil}
- c["30% Chance to cause Bleeding Enemies to Flee on hit"]={{[1]={flags=4,keywordFlags=0,name="BleedChance",type="BASE",value=30}},"  Enemies to Flee  "}
--c["30% Surpassing Chance for Fissures to Branch an additional time"]={{},"% Surpassing Chance for Fissures to Branch an additional time "}
--c["30% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
-+c["30% Surpassing Chance for Fissures to Branch an additional time"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="FissureBranchChance",type="BASE",value=30}},nil}
-+c["30% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=30}},nil}
- c["30% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy if you have the Way of the Mountain Ascendancy Passive Skill"]={{},"% Surpassing chance per enemy Power to gain Mountain's Teachings on Immobilising an enemy if you have the Way of the Mountain Ascendancy Passive Skill "}
- c["30% chance for Lightning Damage with Hits to be Lucky"]={{[1]={flags=0,keywordFlags=0,name="LightningLuckyHitsChance",type="BASE",value=30}},nil}
- c["30% chance for Spell Damage with Critical Hits to be Lucky"]={{[1]={[1]={type="Condition",var="CriticalStrike"},flags=2,keywordFlags=0,name="Damage",type="BASE",value=30}}," for    to be Lucky "}
-@@ -5032,7 +5032,7 @@ c["5 to 9 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="Physical
- c["5% Chance to build an additional Combo on Hit"]={{},nil}
- c["5% Surpassing chance for Slam Skills to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=5}},nil}
- c["5% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=5}},nil}
--c["5% Surpassing chance per monster Power for Freeze you inflict to be Consumable +1 time before being removed"]={{},"% Surpassing chance per monster Power for Freeze you inflict to be Consumable +1 time before being removed "}
-+c["5% Surpassing chance per monster Power for Freeze you inflict to be Consumable +1 time before being removed"]={{[1]={[1]={type="Multiplier",var="EnemyPower"},flags=0,keywordFlags=0,name="FreezeConsumptions",type="BASE",value=0.05}},nil}
- c["5% additional Physical Damage Reduction while you have at least 150 Devotion"]={{[1]={[1]={stat="Devotion",threshold=150,type="StatThreshold"},flags=0,keywordFlags=0,name="PhysicalDamageReduction",type="BASE",value=5}},nil}
- c["5% chance for Attacks to Maim on Hit against Bleeding Enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Bleeding"},flags=1,keywordFlags=0,name="MaimChance",type="BASE",value=5}},nil}
- c["5% chance to Blind Enemies on Hit"]={{[1]={flags=0,keywordFlags=0,name="BlindChance",type="BASE",value=5}},nil}
-@@ -5836,7 +5836,7 @@ c["79% increased effect of Curses on you"]={{[1]={flags=0,keywordFlags=0,name="C
- c["8 Life Regeneration per second"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=8}},nil}
- c["8 to 14 Fire Damage per Endurance Charge"]={{[1]={[1]={type="Multiplier",var="EnduranceCharge"},flags=0,keywordFlags=0,name="FireMin",type="BASE",value=8},[2]={[1]={type="Multiplier",var="EnduranceCharge"},flags=0,keywordFlags=0,name="FireMax",type="BASE",value=14}},nil}
- c["8% Global chance to Blind Enemies on Hit"]={{[1]={flags=0,keywordFlags=0,name="BlindChance",type="BASE",value=8}},nil}
--c["8% Surpassing Chance to create an additional Fissure"]={{},"% Surpassing Chance to create an additional Fissure "}
-+c["8% Surpassing Chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=8}},nil}
- c["8% Surpassing chance for Mace Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=1048576,keywordFlags=0,name="AftershockChance",type="BASE",value=8}},nil}
- c["8% Surpassing chance for Slam Skills you use yourself to cause an Aftershock"]={{[1]={[1]={skillType=93,type="SkillType"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=8}},nil}
- c["8% Surpassing chance to extract an additional Impale"]={{[1]={flags=0,keywordFlags=0,name="SurpassingImpaleExtractionChance",type="BASE",value=8}},nil}
-@@ -8360,7 +8360,7 @@ c["Damage per 10 Blood Loss on you Take Physical Damage equal to 8% of your maxi
- c["Damage taken Recouped as Life is also Recouped as Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="AddLifeRecoupToEnergyShieldRecoup",type="FLAG",value=true}},nil}
- c["Damage with Critical Hits against Pinned targets is Lucky"]={nil,"Damage with Critical Hits against Pinned targets is Lucky "}
- c["Damage with Hits is Lucky against Heavy Stunned Enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="HeavyStunned"},flags=0,keywordFlags=0,name="LuckyHitsChance",type="BASE",value=100}},nil}
--c["Damaging Ailments Cannot Be inflicted on you while you already have one"]={nil,"Damaging Ailments Cannot Be inflicted on you while you already have one "}
-+c["Damaging Ailments Cannot Be inflicted on you while you already have one"]={{[1]={[1]={type="Condition",varList={[1]="Bleeding",[2]="Poisoned",[3]="Ignited"}},flags=0,keywordFlags=0,name="BleedImmune",type="FLAG",value=true},[2]={[1]={type="Condition",varList={[1]="Bleeding",[2]="Poisoned",[3]="Ignited"}},flags=0,keywordFlags=0,name="PoisonImmune",type="FLAG",value=true},[3]={[1]={type="Condition",varList={[1]="Bleeding",[2]="Poisoned",[3]="Ignited"}},flags=0,keywordFlags=0,name="IgniteImmune",type="FLAG",value=true}},nil}
- c["Damaging Ailments Cannot Be inflicted on you while you already have one 20% increased Magnitude of Damaging Ailments you inflict"]={nil,"Damaging Ailments Cannot Be inflicted on you while you already have one 20% increased Magnitude of Damaging Ailments you inflict "}
- c["Damaging Ailments deal damage 10% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=10},[2]={flags=0,keywordFlags=0,name="BleedFaster",type="INC",value=10},[3]={flags=0,keywordFlags=0,name="PoisonFaster",type="INC",value=10}},nil}
- c["Damaging Ailments deal damage 12% faster"]={{[1]={flags=0,keywordFlags=0,name="IgniteFaster",type="INC",value=12},[2]={flags=0,keywordFlags=0,name="BleedFaster",type="INC",value=12},[3]={flags=0,keywordFlags=0,name="PoisonFaster",type="INC",value=12}},nil}
-@@ -8486,7 +8486,7 @@ c["Effect is not removed when Unreserved Life is Filled 30% of Damage taken duri
- c["Effect is not removed when Unreserved Life is Filled Cannot be Used manually"]={nil,"Effect is not removed when Unreserved Life is Filled Cannot be Used manually "}
- c["Effect is not removed when Unreserved Mana is Filled"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskEffectNotRemoved",type="FLAG",value=true}},nil}
- c["Eldritch Battery"]={{[1]={flags=0,keywordFlags=0,name="Keystone",type="LIST",value="Eldritch Battery"},[2]={flags=0,keywordFlags=0,name="Condition:HaveEldritchBattery",type="FLAG",value=true}},nil}
--c["Electrocute you inflict with Hazards can be Consumed an additional time"]={nil,"Electrocute you inflict with Hazards can be Consumed an additional time "}
-+c["Electrocute you inflict with Hazards can be Consumed an additional time"]={{[1]={[1]={skillTypeList={[1]=203,[2]=33},type="SkillType"},flags=0,keywordFlags=0,name="ElectrocuteConsumptions",type="BASE",value=1}},nil}
- c["Electrocute you inflict with Hazards can be Consumed an additional time Freeze you inflict with Hazards can be Consumed an additional time"]={nil,"Electrocute you inflict with Hazards can be Consumed an additional time Freeze you inflict with Hazards can be Consumed an additional time "}
- c["Electrocute you inflict with Hazards can be Consumed an additional time Freeze you inflict with Hazards can be Consumed an additional time Hazards have 10% Surpassing Chance to Rearm"]={nil,"Electrocute you inflict with Hazards can be Consumed an additional time Freeze you inflict with Hazards can be Consumed an additional time Hazards have 10% Surpassing Chance to Rearm "}
- c["Elemental Ailment Threshold is increased by Uncapped Chaos Resistance"]={{[1]={flags=0,keywordFlags=0,name="AilmentThresholdIncreasedByUncappedChaosRes",type="FLAG",value=true}},nil}
-@@ -8768,7 +8768,7 @@ c["First Trap: 50% increased Damage"]={{[1]={[1]={threshold=1,type="MultiplierTh
- c["First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup"]={nil,"First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup "}
- c["First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup Third Trap: 50% increased Magnitude of Non-Damaging Ailments"]={nil,"First Trap: 50% increased Damage Second Trap: 50% increased Immobilisation Buildup Third Trap: 50% increased Magnitude of Non-Damaging Ailments "}
- c["Fissure Skills have +1 to Limit"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="SkillLimit",type="BASE",value="1"}},nil}
--c["Fissures Branch an additional time"]={nil,"Fissures Branch an additional time "}
-+c["Fissures Branch an additional time"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="FissureBranches",type="BASE",value=1}},nil}
- c["Fissures Branch an additional time 172% increased Physical Damage"]={nil,"Fissures Branch an additional time 172% increased Physical Damage "}
- c["Fissures Branch an additional time Adds 78 to 120 Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="FireMin",type="BASE",value=78},[2]={flags=0,keywordFlags=0,name="FireMax",type="BASE",value=120}},"Fissures Branch an additional time  "}
- c["Fissures Branch an additional time Strikes deal Splash Damage"]={nil,"Fissures Branch an additional time Strikes deal Splash Damage "}
-@@ -8809,9 +8809,9 @@ c["Fragment Skills have 30% reduced Detonation Time"]={{[1]={[1]={skillType=313,
- c["Fragment Skills have 35% increased Freeze Buildup"]={{[1]={[1]={skillType=313,type="SkillType"},flags=0,keywordFlags=0,name="EnemyFreezeBuildup",type="INC",value=35}},nil}
- c["Fragment Skills have 8% increased Area of Effect"]={{[1]={[1]={skillType=313,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=8}},nil}
- c["Fragments have a 20% chance to Detonate a second time"]={nil,"Fragments have a 20% chance to Detonate a second time "}
--c["Freeze you inflict can be Consumed +1 times before being removed"]={nil,"Freeze you inflict can be Consumed +1 times before being removed "}
-+c["Freeze you inflict can be Consumed +1 times before being removed"]={{[1]={flags=0,keywordFlags=0,name="FreezeConsumptions",type="BASE",value=1}},nil}
- c["Freeze you inflict can be Consumed +1 times before being removed Adds 9 to 15 Cold Damage"]={{[1]={flags=0,keywordFlags=0,name="ColdMin",type="BASE",value=9},[2]={flags=0,keywordFlags=0,name="ColdMax",type="BASE",value=15}},"Freeze you inflict can be Consumed +1 times before being removed  "}
--c["Freeze you inflict with Hazards can be Consumed an additional time"]={nil,"Freeze you inflict with Hazards can be Consumed an additional time "}
-+c["Freeze you inflict with Hazards can be Consumed an additional time"]={{[1]={[1]={skillTypeList={[1]=203,[2]=33},type="SkillType"},flags=0,keywordFlags=0,name="FreezeConsumptions",type="BASE",value=1}},nil}
- c["Freeze you inflict with Hazards can be Consumed an additional time Hazards have 10% Surpassing Chance to Rearm"]={nil,"Freeze you inflict with Hazards can be Consumed an additional time Hazards have 10% Surpassing Chance to Rearm "}
- c["Freezes targets with Opening Blows"]={nil,"Freezes targets with Opening Blows "}
- c["Freezes targets with Opening Blows 50% less Freeze Duration on Enemies"]={nil,"Freezes targets with Opening Blows 50% less Freeze Duration on Enemies "}
-@@ -11532,10 +11532,10 @@ c["Skills which create Bells have +2 to Limit"]={nil,"Skills which create Bells
- c["Skills which create Bells have +2 to Limit Bells you create are Immune to Elemental Ailments"]={nil,"Skills which create Bells have +2 to Limit Bells you create are Immune to Elemental Ailments "}
- c["Skills which create Fissures deal 12% increased Damage"]={nil,"Skills which create Fissures deal 12% increased Damage "}
- c["Skills which create Fissures have 10% increased Duration"]={nil,"Skills which create Fissures have 10% increased Duration "}
--c["Skills which create Fissures have a 20% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 20% chance to create an additional Fissure "}
--c["Skills which create Fissures have a 28% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 28% chance to create an additional Fissure "}
--c["Skills which create Fissures have a 30% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 30% chance to create an additional Fissure "}
--c["Skills which create Fissures have a 50% chance to create an additional Fissure"]={nil,"Skills which create Fissures have a 50% chance to create an additional Fissure "}
-+c["Skills which create Fissures have a 20% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=20}},nil}
-+c["Skills which create Fissures have a 28% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=28}},nil}
-+c["Skills which create Fissures have a 30% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=30}},nil}
-+c["Skills which create Fissures have a 50% chance to create an additional Fissure"]={{[1]={[1]={skillType=164,type="SkillType"},flags=0,keywordFlags=0,name="AdditionalFissureChance",type="BASE",value=50}},nil}
- c["Skills which create Fissures have a 50% chance to create an additional Fissure 300% increased Freeze Buildup"]={nil,"Skills which create Fissures have a 50% chance to create an additional Fissure 300% increased Freeze Buildup "}
- c["Skills which leap into the air Trigger Thunderous Impact when you land"]={nil,"Skills which leap into the air Trigger Thunderous Impact when you land "}
- c["Skills which leap into the air Trigger Thunderous Impact when you land +15 to Dexterity"]={nil,"Skills which leap into the air Trigger Thunderous Impact when you land +15 to Dexterity "}
-@@ -12292,7 +12292,7 @@ c["Your Melee Totems can be Overgrown"]={nil,"Your Melee Totems can be Overgrown
- c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have:"]={nil,"Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: "}
- c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time"]={nil,"Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time "}
- c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage"]={nil,"Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage "}
--c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage Slams have 25% chance to cause an additional Aftershock"]={nil,"Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage Slams have 25% chance to cause an additional Aftershock "}
-+c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage Slams have 25% chance to cause an additional Aftershock"]={{[1]={[1]={type="Condition",var="MeleeTotemsOvergrown"},[2]={skillType=20,type="SkillType"},[3]={skillType=164,type="SkillType"},flags=0,keywordFlags=16384,name="FissureBranches",type="BASE",value=1},[2]={[1]={type="Condition",var="MeleeTotemsOvergrown"},[2]={skillType=20,type="SkillType"},flags=0,keywordFlags=16384,name="StrikesSplash",type="FLAG",value=true},[3]={[1]={type="Condition",var="MeleeTotemsOvergrown"},[2]={skillType=93,type="SkillType"},flags=0,keywordFlags=16384,name="AftershockChance",type="BASE",value=25}},nil}
- c["Your Minions Gain Unholy Might for 10 seconds when they Revive"]={nil,"Your Minions Gain Unholy Might for 10 seconds when they Revive "}
- c["Your Minions Gain Unholy Might for 10 seconds when they Revive All Damage dealt by Minions Contributes to Freeze Buildup"]={nil,"Your Minions Gain Unholy Might for 10 seconds when they Revive All Damage dealt by Minions Contributes to Freeze Buildup "}
- c["Your Minions are Gigantic"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Gigantic",type="FLAG",value=true}}}},nil}
 diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
-index 4ef478b76..3d001ed65 100644
+index fc4db135d..d74fd4353 100644
 --- a/src/Data/SkillStatMap.lua
 +++ b/src/Data/SkillStatMap.lua
-@@ -3283,6 +3283,18 @@ return function(mod, flag, skill)
+@@ -3294,6 +3294,18 @@ return function(mod, flag, skill)
  	flag("CanGainArchon", { type = "GlobalEffect", effectType = "Buff", unscalable = true }),
  	flag("CanGainElementalArchon", { type = "GlobalEffect", effectType = "Buff", unscalable = true }),
  },
@@ -169,7 +36,7 @@ index 4ef478b76..3d001ed65 100644
  	mod("MinionModifier", "LIST", { mod = flag("StrikesSplash") }),
  },
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index 5300e458d..6204899be 100644
+index 2d82a312f..6d7d50641 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
 @@ -2121,6 +2121,18 @@ local function calcOffence(env, actor, activeSkill)
@@ -192,10 +59,10 @@ index 5300e458d..6204899be 100644
  		output.HazardRearmChance = skillModList:Sum("BASE", skillCfg, "HazardRearmChance")
  		skillModList:NewMod("DPS", "MORE", output.HazardRearmChance, "Chance To Rearm")
 diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
-index 8345df315..cedad7c28 100644
+index 4c18834de..28c1d13a6 100644
 --- a/src/Modules/CalcSections.lua
 +++ b/src/Modules/CalcSections.lua
-@@ -1681,6 +1681,10 @@ return {
+@@ -1683,6 +1683,10 @@ return {
  	{ label = "Glory Refill Time", haveOutput = "GloryRefillTime", { format = "{2:output:GloryRefillTime}s", { breakdown = "GloryRefillTime" }, { modName = { "ChanceToNotConsumeGlory", "ChanceToRetainGlory", "BannerGloryRecovered" }, cfg = "skill" }, }, },
  	{ label = "Glory Skill Uptime", haveOutput = "GloryUptime", { format = "{0:output:GloryUptime}%", }, },
  	{ label = "Valour per Use", haveOutput = "ValourPerGloryUse", { format = "{1:output:ValourPerGloryUse}", { modName = "ValourPerGlory" }, }, },
@@ -207,10 +74,10 @@ index 8345df315..cedad7c28 100644
  	{ label = "Inc. Quiver Effect", { format = "{0:mod:1}%", { modName="EffectOfBonusesFromQuiver", modType= "INC", cfg = "skill" }, }, },
  	{ label = "Inc. Item Quantity", { format = "{0:mod:1}%", { modName = "LootQuantity", modType = "INC", cfg = "skill" }, }, },
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index 53ef358d4..046830773 100644
+index 9cae9a4f0..c4d32ee97 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -1369,6 +1369,9 @@ Huge sets the radius to 11.
+@@ -1374,6 +1374,9 @@ Huge sets the radius to 11.
  	{ var = "conditionExtractedImpaleInPast8Sec", type = "check", label = "Extracted Impale in the past 8s?", ifCond = "ExtractedImpaleInPast8Sec", apply = function(val, modList, enemyModList)
  		modList:NewMod("Condition:ExtractedImpaleInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
  	end },
@@ -221,10 +88,10 @@ index 53ef358d4..046830773 100644
  		modList:NewMod("Condition:PlantsOvergrown", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
  	end },
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 6e4f1ee84..0dfc2a8bd 100644
+index fbe5a114d..fa09b39bd 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -2931,6 +2931,31 @@ local specialModList = {
+@@ -2951,6 +2951,31 @@ local specialModList = {
  	["(%d+)%% chance when you gain an? (%a+) charge to gain an additional (%a+) charge"] = function(num, _, charge) return { mod("Additional"..firstToUpper(charge).."ChargeChance", "BASE", num) } end,
  	["(%d+)%% chance to gain an additional random charge when you gain a charge"] = function(num) return { mod("AdditionalRandomChargeChance", "BASE", num) } end,
  	["strikes deal splash damage"] = { flag("StrikesSplash") },

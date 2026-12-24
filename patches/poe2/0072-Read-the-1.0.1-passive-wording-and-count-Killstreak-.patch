@@ -1,33 +1,19 @@
-From 57cd11d2d7dd1d009591e57e78cf923ca93ea1b0 Mon Sep 17 00:00:00 2001
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
 Date: Wed, 23 Dec 2026 00:04:38 -0800
 Subject: [PATCH] Read the 1.0.1 passive wording and count Killstreak and
  Spells Echoed
 
 ---
- src/Data/ModCache.lua         |  2 +-
  src/Modules/ConfigOptions.lua |  6 ++++++
- src/Modules/ModParser.lua     | 21 ++++++++++++++++++---
- 3 files changed, 25 insertions(+), 4 deletions(-)
+ src/Modules/ModParser.lua     | 11 +++++++++++
+ 2 files changed, 17 insertions(+)
 
-diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index a0e4456ad..9827eae4e 100644
---- a/src/Data/ModCache.lua
-+++ b/src/Data/ModCache.lua
-@@ -8844,7 +8844,7 @@ c["Gain 1 Fear Overwhelming when you Cull a target"]={{}," Fear Overwhelming whe
- c["Gain 1 Fragile Regrowth each second"]={{}," Fragile Regrowth each second "}
- c["Gain 1 Fragile Regrowth each second 50% increased Life and Mana Regeneration Rate"]={{[1]={flags=0,keywordFlags=0,name="LifeRegen",type="BASE",value=1},[2]={flags=0,keywordFlags=0,name="ManaRegen",type="BASE",value=1}}," Fragile Regrowth each second 50% increased  "}
- c["Gain 1 Frenzy Charge every 1 second while at maximum Sacrificial Flame"]={{}," Frenzy Charge every 1 second while at maximum Sacrificial Flame "}
--c["Gain 1 Killstreak per Power of slain enemies"]={{}," Killstreak per Power of slain enemies "}
-+c["Gain 1 Killstreak per Power of slain enemies"]={{[1]={[1]={threshold=25,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Evasion",type="MORE",value=15},[2]={[1]={threshold=25,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="EnergyShield",type="MORE",value=15},[3]={[1]={threshold=150,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Condition:CanInflictHaunted",type="FLAG",value=true},[4]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="Speed",type="INC",value=8},[5]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=8},[6]={[1]={threshold=250,type="MultiplierThreshold",var="Killstreak"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=8}},nil}
- c["Gain 1 Leviathan Scale every 4 seconds"]={{[1]={[1]={limit=10,type="Multiplier",var="LeviathanScale"},flags=0,keywordFlags=0,name="Armour",type="MORE",value=4},[2]={[1]={limit=10,type="Multiplier",var="LeviathanScale"},flags=0,keywordFlags=0,name="ArmourAppliesToLightningDamageTaken",type="BASE",value=25}},nil}
- c["Gain 1 Life on Kill per Level"]={{[1]={[1]={type="Condition",var="KilledRecently"},[2]={type="Multiplier",var="Level"},flags=0,keywordFlags=0,name="Life",type="BASE",value=1}},nil}
- c["Gain 1 Magic Barrier when you inflict Parried"]={{}," Magic Barrier when you inflict Parried "}
 diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
-index c50fb2eff..5c6b76197 100644
+index 7ead7bd79..ac2e1b6fa 100644
 --- a/src/Modules/ConfigOptions.lua
 +++ b/src/Modules/ConfigOptions.lua
-@@ -942,6 +942,9 @@ Huge sets the radius to 11.
+@@ -944,6 +944,9 @@ Huge sets the radius to 11.
  	{ var = "multiplierRampage", type = "count", label = "# of Rampage Kills:", ifFlag = "Condition:Rampage", tooltip = "Rampage grants the following, up to 1000 stacks:\n\t1% increased Movement Speed per 20 Rampage\n\t2% increased Damage per 20 Rampage\nYou lose Rampage if you do not get a Kill within 5 seconds.", apply = function(val, modList, enemyModList)
  		modList:NewMod("Multiplier:Rampage", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
@@ -37,7 +23,7 @@ index c50fb2eff..5c6b76197 100644
  	{ var = "multiplierSoulEater", type = "count", label = "# of Soul Eater Stacks:", ifFlag = "Condition:CanHaveSoulEater", tooltip = "Soul Eater grants the following, up to a base of 45 stacks:\n\t5% increased Attack Speed\n\t5% increased Cast Speed\n\t1% increased character size per stack.", apply = function(val, modList, enemyModList)
  		modList:NewMod("Multiplier:SoulEaterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
-@@ -1329,6 +1332,9 @@ Huge sets the radius to 11.
+@@ -1334,6 +1337,9 @@ Huge sets the radius to 11.
  	{ var = "conditionPinnedEnemyRecently", type = "check", label = "Have you Pinned an enemy Recently?", ifCond = "PinnedEnemyRecently", apply = function(val, modList, enemyModList)
  		modList:NewMod("Condition:PinnedEnemyRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
  	end },
@@ -48,7 +34,7 @@ index c50fb2eff..5c6b76197 100644
  		modList:NewMod("Multiplier:PoisonAppliedRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
  	end },
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 69982c712..8c768082a 100644
+index bc83cabb0..67390d141 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
 @@ -241,6 +241,7 @@ local modNameList = {
@@ -59,7 +45,7 @@ index 69982c712..8c768082a 100644
  	["mana cost efficiency of attacks"] = { "ManaCostEfficiency", tag = { type = "SkillType", skillType = SkillType.Attack } },
  	["life cost efficiency"] = "LifeCostEfficiency",
  	["life cost efficiency of skills"] = "LifeCostEfficiency",
-@@ -1653,6 +1654,8 @@ local modTagList = {
+@@ -1651,6 +1652,8 @@ local modTagList = {
  	["for each (%d+) total mana y?o?u? ?h?a?v?e? ?spent recently"] = function(num) return { tag = { type = "Multiplier", var = "ManaSpentRecently", div = num } } end,
  	["for each (%d+) total mana you have spent recently, up to (%d+)%%"] = function(num, _, limit) return { tag = { type = "Multiplier", var = "ManaSpentRecently", div = num, limit = tonumber(limit), limitTotal = true } } end,
  	["per (%d+) mana spent recently, up to (%d+)%%"] = function(num, _, limit) return { tag = { type = "Multiplier", var = "ManaSpentRecently", div = num, limit = tonumber(limit), limitTotal = true } } end,
@@ -68,7 +54,7 @@ index 69982c712..8c768082a 100644
  	["per (%d+) life spent in the past 8 seconds"] = function(num) return { tag = { type = "Multiplier", var = "LifeSpentPast8s", div = num } } end,
  	["per (%d+) life spent in the past 4 seconds"] = function(num) return { tag = { type = "Multiplier", var = "LifeSpentRecently", div = num } } end,
  	["for each hazard triggered in the [lp]ast 8 seconds, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "HazardsTriggeredPast8s", limit = tonumber(num), limitTotal = true } } end,
-@@ -4600,6 +4603,14 @@ local specialModList = {
+@@ -4628,6 +4631,14 @@ local specialModList = {
  	-- Recognised lines that no calculated stat depends on
  	["(%d+)%% chance to build an additional combo on hit"] = { },
  	["gain (%d+) reaper's touch per power of slain rare or unique enemies"] = { },
@@ -83,23 +69,6 @@ index 69982c712..8c768082a 100644
  	["gain (%d+) reaper's touch when you hit a rare or unique enemy with unarmed attacks"] = { },
  	["enemies within (%d+) metres have (%d+)%% reduced stealth detection range"] = { },
  	["y?o?u?r? ?chance to suppress spell damage is lucky"] = { flag("SpellSuppressionChanceIsLucky") },
-@@ -6074,9 +6085,13 @@ local specialModList = {
- 	} end,
- 	["charms applied to you have (%d+)%% increased effect"] = function(num) return { mod("CharmEffect", "INC", num, { type = "ActorCondition", actor = "player"}) } end,
- 	-- Jewels
--	["non%-keystone passive skills in medium radius of allocated keystone passive skills can be allocated without being connected to your tree"] = function(_, radius) return {
--		mod("AllocateFromNodeRadius", "LIST", { from = "Keystone", radiusIndex = 2, to = { "Notable", "Normal" } }),
--	} end,
-+	["non%-keystone passive skills in (%a[%a ]*) radius of allocated keystone passive skills can be allocated without being connected to your tree"] = function(_, radius)
-+		for index, info in ipairs(data.jewelRadii["0_1"]) do
-+			if info.label:lower() == radius then
-+				return { mod("AllocateFromNodeRadius", "LIST", { from = "Keystone", radiusIndex = index, to = { "Notable", "Normal" } }) }
-+			end
-+		end
-+	end,
- 	["passives in radius of ([%a%s']+) can be allocated without being connected to your tree"] = function(_, name) return {
- 		mod("JewelData", "LIST", { key = "fromNothingKeystone", value = name }),
- 		mod("FromNothingKeystones", "LIST", { key = name, value = true }),
 -- 
 2.56.1.windows.1
 

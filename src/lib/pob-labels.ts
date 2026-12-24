@@ -67,9 +67,7 @@ export function slotLabel(english: string): string {
   return english;
 }
 
-const ITEM_TYPE_NAMES: Record<string, string> = { "Staff: Warstaff": "Quarterstaff" };
-
-export const itemTypeLabel = (pobType: string) => gameLocale.itemClass(ITEM_TYPE_NAMES[pobType] ?? pobType);
+export const itemTypeLabel = (pobType: string) => gameLocale.itemClass(pobType);
 
 /** A picker entry for a base; bases that share a name keep PoB's suffix: an implicit, a level or a number. */
 export function baseOption(b: CraftBase): { value: string; label: string; search: string } {

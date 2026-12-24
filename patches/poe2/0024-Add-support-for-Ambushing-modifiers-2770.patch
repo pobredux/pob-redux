@@ -9,10 +9,10 @@ Subject: [PATCH] Add support for Ambushing modifiers (#2770)
  2 files changed, 13 insertions(+), 5 deletions(-)
 
 diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
-index ea8962fe2..d00e33747 100644
+index c3da9e304..f4d8b65fe 100644
 --- a/src/Modules/CalcOffence.lua
 +++ b/src/Modules/CalcOffence.lua
-@@ -4681,13 +4681,13 @@ function calcs.offence(env, actor, activeSkill)
+@@ -4701,13 +4701,13 @@ function calcs.offence(env, actor, activeSkill)
  						damageTypeHitMin = damageTypeHitMin * allMult
  						damageTypeHitMax = damageTypeHitMax * allMult
  					end
@@ -32,10 +32,10 @@ index ea8962fe2..d00e33747 100644
  					damageTypeHitAvgNotLucky = (damageTypeHitMin / 2 + damageTypeHitMax / 2)
  					damageTypeHitAvgLucky = (damageTypeHitMin / 3 + 2 * damageTypeHitMax / 3)
 diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
-index 9ab79d5e5..dc4a081d5 100644
+index fefcd99fe..9605706f6 100644
 --- a/src/Modules/ModParser.lua
 +++ b/src/Modules/ModParser.lua
-@@ -1191,6 +1191,7 @@ local modFlagList = {
+@@ -1190,6 +1190,7 @@ local modFlagList = {
  	["with chaos skills"] = { keywordFlags = KeywordFlag.Chaos },
  	["with physical skills"] = { keywordFlags = KeywordFlag.Physical },
  	["with channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
@@ -43,7 +43,7 @@ index 9ab79d5e5..dc4a081d5 100644
  	["with non-channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel, neg = true } },
  	["channelling"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
  	["channelling skills"] = { tag = { type = "SkillType", skillType = SkillType.Channel } },
-@@ -4502,6 +4503,13 @@ local specialModList = {
+@@ -4535,6 +4536,13 @@ local specialModList = {
  	["damage with hits is lucky against heavy stunned enemies"] = { mod("LuckyHitsChance", "BASE", 100, { type = "ActorCondition", actor = "enemy", var = "HeavyStunned" }) },
  	["damage with hits is lucky against enemies that are on low life"] = { mod("LuckyHitsChance", "BASE", 100, { type = "ActorCondition", actor = "enemy", var = "LowLife" }) },
  	["your damage with hits is lucky"] = { mod("LuckyHitsChance", "BASE", 100) },

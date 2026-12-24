@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: PJacek <PJacek@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 11:02:28 -0800
+Subject: [PATCH] Apply Leylines' more damage to every skill (upstream PR
+ #2751)
+
+---
+ src/Data/Skills/other.lua | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index 7e659138f..a90c3ca6d 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -10315,8 +10315,8 @@ skills["LeylinesPlayer"] = {
+ 					mod("WardDegen", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "OnLeyline" }),
+ 					div = 60,
+ 				},
+-				["skill_leylines_spell_damage_+%_final"] = {
+-					mod("Damage", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "OnLeyline" }),
++				["skill_leylines_damage_+%_final"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "Condition", var = "OnLeyline" }),
+ 				},
+ 			},
+ 			baseFlags = {
+-- 
+2.56.1.windows.1
+
