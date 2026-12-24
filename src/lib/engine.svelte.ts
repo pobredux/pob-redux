@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { untrack } from "svelte";
+import { EngineError } from "$lib/engine-error";
 
 /** Mirrors pob_engine::EngineStatus. */
 export interface EngineStatus {
@@ -13,16 +14,6 @@ export interface EngineStatus {
 export interface CallResult<T> {
   result: T;
   elapsed_ms: number;
-}
-
-export class EngineError extends Error {
-  constructor(
-    public method: string,
-    message: string,
-  ) {
-    super(message);
-    this.name = "EngineError";
-  }
 }
 
 /** Telemetry for the status bar: last call, its cost, and running count. */

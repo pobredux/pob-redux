@@ -7,7 +7,6 @@ import {
   poolTrim,
   buildFileGame,
   buildXmlGame,
-  EngineError,
   appPaths,
   type BuildInfo,
   type ClassInfo,
@@ -96,7 +95,7 @@ class BuildStore {
       if (opts.sync !== false) await this.sync();
       return r;
     } catch (e) {
-      this.error = e instanceof EngineError ? `${e.method}: ${e.message}` : String(e);
+      this.error = String(e);
       console.error(e);
       // A method can fail after it already changed the build, so the views still follow what the engine holds.
       if (opts.sync !== false) await this.sync().catch(() => {});
@@ -208,7 +207,7 @@ class BuildStore {
       return true;
     } catch (e) {
       console.warn("could not reopen the last build", e);
-      const reason = (e instanceof EngineError ? e.message : String(e)).split("\n")[0].replace(/^lua: runtime error: /, "");
+      const reason = String(e).split("\n")[0];
       this.error = m.app_reopen_failed({ build: saved.name ? `"${saved.name}"` : m.app_recover_build_fallback(), reason });
       return false;
     }
@@ -349,7 +348,7 @@ class BuildStore {
         await this.saved(r, true);
       }
     } catch (e) {
-      problem = m.build_autosave_failed({ error: e instanceof EngineError ? e.message : String(e) });
+      problem = m.build_autosave_failed({ error: String(e) });
     }
     const key = problem && `${info.file} ${problem}`;
     if (key && key !== this.autoSaveProblem) this.error = problem;
