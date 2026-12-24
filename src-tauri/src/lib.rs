@@ -744,7 +744,7 @@ async fn fetch_code_depth(url: &str, depth: u8) -> Result<FetchedCode, String> {
     if depth >= 3 {
         return Err("too many redirects while resolving build link".into());
     }
-    if mobalytics::build_slug(url).is_some() {
+    if mobalytics::build_link(url).is_some() {
         let r = mobalytics::resolve(url).await?;
         let code = r.pob_code.ok_or_else(|| {
             format!("That Mobalytics build has no Path of Building code, only {} Build Planner files (use the Builds tab to import those)", r.variants.len())

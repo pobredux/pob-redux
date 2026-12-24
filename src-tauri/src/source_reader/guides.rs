@@ -8,7 +8,7 @@ fn guide(raw: &str) -> Option<(&'static str, &'static str)> {
     if let Some(Page::Guide { game, .. } | Page::Planner { game, .. }) = crate::maxroll::page(raw) {
         return Some(("maxroll", if game == "poe" { "poe1" } else { "poe2" }));
     }
-    crate::mobalytics::build_slug(raw).map(|(game, _)| ("mobalytics", game.id()))
+    crate::mobalytics::build_link(raw).map(|link| ("mobalytics", link.game.id()))
 }
 
 async fn export(link: &str) -> Result<Value, String> {
@@ -110,6 +110,7 @@ mod tests {
             ("https://www.maxroll.gg/poe/planner/abc123#top", ("maxroll", "poe1")),
             ("https://mobalytics.gg/poe-2/builds/fubgun-spear-deadeye?ref=1", ("mobalytics", "poe2")),
             ("https://mobalytics.gg/poe/builds/rf-chieftain/", ("mobalytics", "poe1")),
+            ("https://mobalytics.gg/poe-2/profile/someone/builds/maces", ("mobalytics", "poe2")),
         ] {
             assert_eq!(guide(url), Some(expected), "{url}");
         }

@@ -225,7 +225,8 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several builds asks
   which one. A PoE2 Maxroll planner (`maxroll.gg/poe2/planner/...`) opens with the author's gear, runes, jewels,
   gems and tree; each gem, gear or tree stage in it becomes a loadout. It also keeps the author's order:
-  **Path** on the Tree tab and the numbers beside gems on the Skills tab. A Mobalytics build offers its PoB code and its Build Planner files, one at a time,
+  **Path** on the Tree tab and the numbers beside gems on the Skills tab. A Mobalytics build, from the site's build list or an
+  author's profile, offers its PoB code and its Build Planner files, one at a time,
   **Open all as one build** (each variant becomes a loadout) or **Save all** to the game's folder.
   A build imported from a link (also by the assistant's load_build), or opened from a site's Open in PoB button, gets a "== Based on ==" block in its Notes
   (title, site, page, build link); a build whose notes already carry one keeps that original credit. **Share current build** and **Replace with current build**

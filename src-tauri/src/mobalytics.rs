@@ -14,6 +14,8 @@ use serde_json::{json, Value};
 
 const BY_SLUG: &str = "query PobReduxDocumentBySlug($input: Poe2UserGeneratedDocumentInputBySlug!) { poe2 { documents { userGeneratedDocumentBySlug(input: $input) { error errorMessage data { id data { pobCode buildVariants { values { id } } } } } } } }";
 const BY_SLUG_POE1: &str = "query PobReduxDocumentBySlug($input: PoeUserGeneratedDocumentInputBySlug!) { poe { documents { userGeneratedDocumentBySlug(input: $input) { error errorMessage data { id data { pobCode } } } } } }";
+const BY_AUTHOR: &str = "query PobReduxDocumentByAuthor($input: NgfUserGeneratedDocumentInputBySlugifiedNameV2!) { poe2 { documents { userGeneratedDocumentBySlugifiedNameV2(input: $input) { error errorMessage data { id data { pobCode buildVariants { values { id } } } } } } } }";
+const BY_AUTHOR_POE1: &str = "query PobReduxDocumentByAuthor($input: NgfUserGeneratedDocumentInputBySlugifiedNameV2!) { poe { documents { userGeneratedDocumentBySlugifiedNameV2(input: $input) { error errorMessage data { id data { pobCode } } } } } }";
 const EXPORT: &str = "query Poe2UgDocumentWidgetBuildPlannerExportQuery($input: Poe2UserGeneratedDocumentInputById!, $variantId: String!) { poe2 { documents { userGeneratedDocumentById(input: $input) { error errorMessage data { exportToGame(variantId: $variantId) } } } } }";
 const MAX_VARIANTS: usize = 40;
 
@@ -39,19 +41,42 @@ pub struct Resolved {
     pub variants: Vec<Variant>,
 }
 
-/// The game and build slug from `https://mobalytics.gg/poe-2/builds/<slug>` or `/poe/builds/<slug>`.
-pub fn build_slug(url: &str) -> Option<(Game, String)> {
+#[derive(Clone, Debug, PartialEq)]
+pub struct Link {
+    pub game: Game,
+    /// Set for a build on its author's profile, which the site's own build list does not know.
+    pub author: Option<String>,
+    pub slug: String,
+}
+
+impl Link {
+    fn path(&self) -> String {
+        let profile = self.author.as_ref().map(|a| format!("profile/{a}/")).unwrap_or_default();
+        format!("{}/{profile}builds/{}", section(self.game), self.slug)
+    }
+}
+
+/// Reads `mobalytics.gg/<poe-2 or poe>/builds/<slug>` and `/<poe-2 or poe>/profile/<author>/builds/<slug>`.
+pub fn build_link(url: &str) -> Option<Link> {
     let rest = url.trim();
     let rest = rest.strip_prefix("https://").or_else(|| rest.strip_prefix("http://"))?;
     let rest = rest.strip_prefix("www.").unwrap_or(rest);
     let path = rest.strip_prefix("mobalytics.gg/")?;
     let path = path.split(['?', '#']).next().unwrap_or_default();
-    let (game, slug) = match path.strip_prefix("poe-2/builds/") {
-        Some(s) => (Game::Poe2, s),
-        None => (Game::Poe1, path.strip_prefix("poe/builds/")?),
+    let mut parts = path.split('/');
+    let game = match parts.next()? {
+        "poe-2" => Game::Poe2,
+        "poe" => Game::Poe1,
+        _ => return None,
     };
-    let slug = slug.trim_matches('/').split('/').next().unwrap_or_default();
-    (!slug.is_empty()).then(|| (game, slug.to_string()))
+    let mut kind = parts.next()?;
+    let mut author = None;
+    if kind == "profile" {
+        author = Some(parts.next().filter(|a| !a.is_empty())?.to_string());
+        kind = parts.next()?;
+    }
+    let slug = parts.next().filter(|s| kind == "builds" && !s.is_empty())?.to_string();
+    Some(Link { game, author, slug })
 }
 
 fn section(game: Game) -> &'static str {
@@ -67,10 +92,10 @@ struct Envelope {
     errors: Option<Vec<Value>>,
 }
 
-async fn query(game: Game, slug: &str, op: &str, query: &str, variables: Value) -> Result<Value, String> {
-    let section = section(game);
+async fn query(link: &Link, op: &str, query: &str, variables: Value) -> Result<Value, String> {
+    let section = section(link.game);
     let headers = [("accept", "application/json".to_string()), ("origin", "https://mobalytics.gg".to_string()),
-        ("referer", format!("https://mobalytics.gg/{section}/builds/{slug}"))];
+        ("referer", format!("https://mobalytics.gg/{}", link.path()))];
     let text = crate::source_net::post_json(&format!("https://mobalytics.gg/api/{section}/v1/graphql/query"),
         json!({ "operationName": op, "variables": variables, "query": query }), &headers, 2 << 20).await
         .map_err(|e| crate::source_net::site_message("Mobalytics", e))?;
@@ -98,14 +123,25 @@ pub(crate) async fn inspect(url: &str, variant: Option<&str>) -> Result<Resolved
 }
 
 async fn resolve_inner(url: &str, selected: Option<&str>, inspect: bool) -> Result<Resolved, String> {
-    let (game, slug) = build_slug(url).ok_or_else(|| "Not a Mobalytics build link (expected mobalytics.gg/poe-2/builds/<name> or mobalytics.gg/poe/builds/<name>)".to_string())?;
-    let page = format!("https://mobalytics.gg/{}/builds/{slug}", section(game));
-    let (by_slug, root) = match game {
-        Game::Poe1 => (BY_SLUG_POE1, "poe"),
-        Game::Poe2 => (BY_SLUG, "poe2"),
+    let link = build_link(url).ok_or_else(|| "Not a Mobalytics build link (expected mobalytics.gg/poe-2/builds/<name> or mobalytics.gg/poe-2/profile/<author>/builds/<name>, or the same under /poe/)".to_string())?;
+    let (game, slug) = (link.game, link.slug.clone());
+    let page = format!("https://mobalytics.gg/{}", link.path());
+    let root = match game {
+        Game::Poe1 => "poe",
+        Game::Poe2 => "poe2",
     };
-    let data = query(game, &slug, "PobReduxDocumentBySlug", by_slug, json!({ "input": { "slug": slug, "type": "builds" } })).await?;
-    let doc = &data[root]["documents"]["userGeneratedDocumentBySlug"];
+    let (data, field) = match &link.author {
+        Some(author) => {
+            let by_author = if game == Game::Poe1 { BY_AUTHOR_POE1 } else { BY_AUTHOR };
+            let input = json!({ "authorProfileName": crate::percent_decode(author), "slugifiedName": slug, "type": "builds" });
+            (query(&link, "PobReduxDocumentByAuthor", by_author, json!({ "input": input })).await?, "userGeneratedDocumentBySlugifiedNameV2")
+        }
+        None => {
+            let by_slug = if game == Game::Poe1 { BY_SLUG_POE1 } else { BY_SLUG };
+            (query(&link, "PobReduxDocumentBySlug", by_slug, json!({ "input": { "slug": slug, "type": "builds" } })).await?, "userGeneratedDocumentBySlug")
+        }
+    };
+    let doc = &data[root]["documents"][field];
     if let Some(e) = doc_error(doc) {
         return Err(if e.starts_with("NOT_FOUND") { format!("Mobalytics has no build at {page}") } else { format!("Mobalytics: {e}") });
     }
@@ -126,7 +162,7 @@ async fn resolve_inner(url: &str, selected: Option<&str>, inspect: bool) -> Resu
             variants.push(Variant { id: vid, name: format!("Variant {}", index + 1), json: String::new(), passives: 0, skills: 0 });
             continue;
         }
-        let data = query(game, &slug, "Poe2UgDocumentWidgetBuildPlannerExportQuery", EXPORT, json!({ "input": { "id": id }, "variantId": vid })).await?;
+        let data = query(&link, "Poe2UgDocumentWidgetBuildPlannerExportQuery", EXPORT, json!({ "input": { "id": id }, "variantId": vid })).await?;
         let node = &data["poe2"]["documents"]["userGeneratedDocumentById"];
         if let Some(e) = doc_error(node) {
             log::warn!("mobalytics: variant {vid} of {slug}: {e}");
@@ -158,7 +194,7 @@ fn variant_ids(values: &Value) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{build_slug, variant_ids, MAX_VARIANTS};
+    use super::{build_link, variant_ids, Link, MAX_VARIANTS};
     use crate::game::Game;
 
     #[test]
@@ -176,7 +212,17 @@ mod tests {
     }
 
     #[test]
-    fn slugs() {
+    fn links() {
+        let build_slug = |url: &str| build_link(url).filter(|l| l.author.is_none()).map(|l| (l.game, l.slug));
+        for (section, game) in [("poe-2", Game::Poe2), ("poe", Game::Poe1)] {
+            let url = format!("https://mobalytics.gg/{section}/profile/someone/builds/1-0-maces");
+            let link = Link { game, author: Some("someone".into()), slug: "1-0-maces".into() };
+            assert_eq!(build_link(&format!("{url}/?ref=1#top")), Some(link.clone()));
+            assert_eq!(format!("https://mobalytics.gg/{}", link.path()), url);
+        }
+        for path in ["poe-2/profile/someone", "poe-2/profile/someone/builds/", "poe-2/profile//builds/x", "poe-2/profile/someone/guides/x", "lol/builds/x"] {
+            assert_eq!(build_link(&format!("https://mobalytics.gg/{path}")), None, "{path}");
+        }
         assert_eq!(build_slug("https://mobalytics.gg/poe-2/builds/twister-gemling-legionnaire"), Some((Game::Poe2, "twister-gemling-legionnaire".into())));
         assert_eq!(build_slug("http://www.mobalytics.gg/poe-2/builds/x/?ref=1"), Some((Game::Poe2, "x".into())));
         assert_eq!(build_slug("https://mobalytics.gg/poe-2/builds/"), None);

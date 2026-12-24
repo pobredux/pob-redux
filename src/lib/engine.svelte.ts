@@ -266,7 +266,7 @@ export function gemDpsParallel(groupIndex: number): Promise<{ result: unknown; e
 
 /** The site of a share link the app can read, or null. */
 export async function buildLinkSite(url: string): Promise<string | null> {
-  if (isMobalyticsLink(url)) return "Mobalytics";
+  if (MOBALYTICS_BUILD.test(url.trim())) return "Mobalytics";
   if (isMaxrollGuideLink(url)) return "Maxroll";
   return invoke<string | null>("build_link_site", { url });
 }
@@ -292,8 +292,11 @@ export interface MobalyticsBuild {
   variants: MobalyticsVariant[];
 }
 
+const MOBALYTICS_BUILD = /^https?:\/\/(www\.)?mobalytics\.gg\/(poe|poe-2)\/(profile\/[^/?#]+\/)?builds\/[^/?#]+/i;
+
+/** PoE1 pages carry only a PoB code, so they import as a share link. */
 export function isMobalyticsLink(url: string): boolean {
-  return /^https?:\/\/(www\.)?mobalytics\.gg\/poe-2\/builds\/[^/?#]+/i.test(url.trim());
+  return MOBALYTICS_BUILD.exec(url.trim())?.[2] === "poe-2";
 }
 
 export function resolveMobalytics(url: string): Promise<MobalyticsBuild> {
