@@ -38,10 +38,12 @@ fn check_move(env: &str, resource: &str) {
     engine.call("set_level", &json!({ "level": 42 })).unwrap();
 
     std::fs::rename(tmp.join("old"), tmp.join("new")).unwrap();
-    let new = tmp.join("new").join("moved.xml");
+    let new = tmp.join("new").join("renamed.xml");
+    std::fs::rename(tmp.join("new").join("moved.xml"), &new).unwrap();
     let info: Value = engine.call("set_build_file", &json!({ "path": new })).expect("set_build_file");
     assert_eq!(info["file"], json!(new.to_string_lossy()));
     assert_eq!(info["level"], json!(42), "the edit stays in memory");
+    assert_eq!(info["name"], json!("renamed"));
     assert_eq!(info["unsaved"], json!(true));
     assert_eq!(std::fs::read_to_string(&new).unwrap(), saved, "the file is not written");
 

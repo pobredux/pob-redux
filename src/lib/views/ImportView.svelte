@@ -1533,7 +1533,7 @@
       say(m.import_renamed_to({ name }));
       repathRecent(new Map([[b.path, np]]));
       if (selected === b.path) selected = np;
-      if (build.info?.file === b.path) await build.loadFile(np, false);
+      if (build.info?.file === b.path) await build.setFile(np);
       refresh();
     } catch (e) {
       build.error = String(e);
@@ -1548,7 +1548,7 @@
       say(m.import_moved_to({ folder: folder || m.import_top_level_name() }));
       repathRecent(new Map([[b.path, np]]));
       if (selected === b.path) selected = np;
-      if (build.info?.file === b.path) await build.loadFile(np, false);
+      if (build.info?.file === b.path) await build.setFile(np);
       refresh();
     } catch (e) {
       build.error = String(e);

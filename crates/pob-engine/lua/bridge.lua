@@ -1102,8 +1102,7 @@ M.set_build_name = function(p)
 	return M.get_build()
 end
 
--- Follow the open build's file to a path it was moved to outside the engine;
--- unsaved changes stay in memory and the next Save writes to the new path.
+-- For a file already moved on disk; a reload would drop unsaved changes.
 M.set_build_file = function(p)
 	ensureBuild()
 	local path = p and p.path
@@ -1111,6 +1110,7 @@ M.set_build_file = function(p)
 		error("params.path must be an absolute path", 0)
 	end
 	build.dbFileName = path
+	build.buildName = path:match("([^/\\]+)%.xml$") or build.buildName
 	frame()
 	return M.get_build()
 end
