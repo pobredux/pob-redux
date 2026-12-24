@@ -11048,6 +11048,20 @@ M.trade_result_query = function(p)
 	return { state = itemUtil.tradeLinkState(exact.query) }
 end
 
+-- GGG keeps both coins in one inventory; PoB's slotMap expects an inventory per coin.
+function cmpUtil.placeCoins(character)
+	for _, key in ipairs({ "equipment", "jewels" }) do
+		for i = #character[key], 1, -1 do
+			local item = character[key][i]
+			local inventory = tostring(item.inventoryId)
+			if inventory:find("^AssassinCoin") or item.baseType == "Prospero's Coin" then
+				item.inventoryId = "AssassinCoin" .. (inventory:match("^AssassinCoin(%d)$") or (tonumber(item.x) or 0) + 1)
+				if key == "jewels" then table.insert(character.equipment, table.remove(character.jewels, i)) end
+			end
+		end
+	end
+end
+
 -- The host fetches the character from GGG's account API and PoB's ImportTab builds it.
 function cmpUtil.characterData(p)
 	if not p or type(p.data) ~= "string" then error("params.data is required", 0) end
@@ -11060,6 +11074,7 @@ function cmpUtil.characterData(p)
 		for _, key in ipairs({ "equipment", "jewels", "skills" }) do character[key] = character[key] or {} end
 		local passives = character.passives
 		for _, key in ipairs({ "hashes", "specialisations", "skill_overrides", "jewel_data", "quest_stats" }) do passives[key] = passives[key] or {} end
+		cmpUtil.placeCoins(character)
 	end
 	return character
 end
