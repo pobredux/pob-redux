@@ -656,7 +656,10 @@ local function questPointsForLevel(level, extra)
 		if areaLevel <= level - 3 then low = low + 2 end
 		if areaLevel <= level + 3 then high = high + 2 end
 	end
-	return low, high, extra, extra
+	-- Claimed after the campaign and not by everyone, so it only raises the top of the range.
+	local out = build and build.calcsTab and build.calcsTab.mainOutput
+	local optional = level >= 65 and out and out.OptionalExtraPoints or 0
+	return low, high, extra, extra + optional
 end
 
 function gemUtil.expectedAscendancy(level)
@@ -1125,7 +1128,7 @@ M.get_build = function()
 	local extraWs = out and out.PassivePointsToWeaponSetPoints or 0
 	local points = {
 		used = nodeUtil.passivePointsSpent(used, ws1, ws2, ws3),
-		max = IS_POE2 and (99 + (build.maxWeaponSets or 0) + extra) or (99 + 23 + extra),
+		max = IS_POE2 and (99 + (build.maxWeaponSets or 0) + extra + (out and out.OptionalExtraPoints or 0)) or (99 + 23 + extra),
 		ascUsed = ascUsed,
 		ascMax = 8,
 		weaponSet1Used = ws1,
@@ -20002,7 +20005,7 @@ M.sanity_check = function()
 		end
 	end
 
-	-- Live characters hold one point more than PoB's quest data allows.
+	-- An imported character can hold an optional point that Config does not have ticked.
 	if s.passivePointsSpent > s.pointsAvailableMax + 1 then
 		add("points.over", "high", "passive points", string.format("%d passive points spent but at level %d the maximum is %d", s.passivePointsSpent, s.characterLevel, s.pointsAvailableMax),
 			"Check the character level on the Tree tab. If it is right, refund the extra points.", { "set_level" })

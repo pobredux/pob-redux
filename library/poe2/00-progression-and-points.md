@@ -71,10 +71,11 @@ above or below an area's level.
 
 Optional single points after the campaign: Olroth's Boon from an Expedition
 remnant (+1 passive point, maxroll; the game files list +1 passive and +1 weapon
-set point for an Expedition logbook rune), and Martyr of the First Edict (+1
-passive point; maxroll only). The game files
-also list +1 passive point for a fish caught in Act 5; whether that is the Martyr
-point is not confirmed. Few ladder characters have these points.
+set point for an Expedition logbook rune), a fish caught in Act 5 (+1 passive
+point, game files), and Martyr of the First Edict (+1 passive point, maxroll and
+Game8). The Martyr is the first level 100 character sacrificed at the Site of the
+Chosen in a league; after that, every other character in that league can claim the
+point there. The Config tab has a checkbox for each of the three.
 
 ## Quest rewards by act
 

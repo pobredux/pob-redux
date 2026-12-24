@@ -1,0 +1,69 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Wed, 23 Dec 2026 20:40:51 -0800
+Subject: [PATCH] Add Config options for the Martyr, logbook rune and fish
+ passive points
+
+Once a level 100 character has been sacrificed in a league, every other
+character can claim a passive point. The option is on by default and only
+raises the maximum, so the level estimated from allocated points stays the
+same. The logbook rune and the Act 5 fish are off by default.
+---
+ src/Modules/Build.lua         |  4 +++-
+ src/Modules/Calcs.lua         |  1 +
+ src/Modules/ConfigOptions.lua | 10 ++++++++++
+ 3 files changed, 14 insertions(+), 1 deletion(-)
+
+diff --git a/src/Modules/Build.lua b/src/Modules/Build.lua
+index 8e412e806..81a82d9ca 100644
+--- a/src/Modules/Build.lua
++++ b/src/Modules/Build.lua
+@@ -1024,9 +1024,11 @@ function buildMode:EstimatePlayerProgress()
+ 			weaponSetPointsShared = weaponSetPointsShared + weaponSetUsed[set]
+ 		end
+ 		local extra = self.calcsTab.mainOutput and self.calcsTab.mainOutput.ExtraPoints or 0
++		-- Raises the maximum without lowering the estimated level, since a character may not have claimed the point
++		local optionalExtra = self.calcsTab.mainOutput and self.calcsTab.mainOutput.OptionalExtraPoints or 0
+ 		local maxWeaponSets = self.maxWeaponSets
+ 		local extraWeaponSets = self.calcsTab.mainOutput and self.calcsTab.mainOutput.PassivePointsToWeaponSetPoints or 0
+-		local usedMax, ascMax, secondaryAscMax, level, act = 99 + maxWeaponSets + extra, 8, 8, 1, 0
++		local usedMax, ascMax, secondaryAscMax, level, act = 99 + maxWeaponSets + extra + optionalExtra, 8, 8, 1, 0
+ 
+ 		repeat
+ 			act = act + 1
+diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
+index 68d1a329c..63be63073 100644
+--- a/src/Modules/Calcs.lua
++++ b/src/Modules/Calcs.lua
+@@ -594,6 +594,7 @@ function calcs.buildOutput(build, mode)
+ 		end
+ 
+ 		output.ExtraPoints = env.modDB:Sum("BASE", nil, "ExtraPoints")
++		output.OptionalExtraPoints = env.modDB:Sum("BASE", nil, "OptionalExtraPoints")
+ 		output.WeaponSetPassivePoints = env.modDB:Sum("BASE", nil, "WeaponSetPassivePoints")
+ 		output.PassivePointsToWeaponSetPoints = env.modDB:Sum("BASE", nil, "PassivePointsToWeaponSetPoints")
+ 
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 72977563c..6dbc6e3cc 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -57,6 +57,16 @@ local configSettings = {
+ 	-- Section: General options
+ 	{ section = "General", col = 1 },
+ 	{ var = "resistancePenalty", type = "list", label = "Elemental Resistance penalty:", list = {{val=0,label="Act 1 (0%)"},{val=-10,label="Act 2 (-10%)"},{val=-20,label="Act 3 (-20%)"},{val=-30,label="Act 4 (-30%)"},{val=-40,label="Act 5 (-40%)"},{val=-50,label="Act 6 (-50%)"},{val=-60,label="Endgame (-60%)"}}, defaultIndex = 7 },
++	{ var = "martyrPassivePoint", type = "check", label = "Martyr of the First Edict (+1 Passive)", defaultState = true, tooltip = "Once a level 100 character has been sacrificed in your league, every other character can claim 1 Passive Skill Point at the Site of the Chosen.\nThis raises the maximum number of points. It does not change the level estimated from the points you have allocated.", apply = function(val, modList, enemyModList)
++		modList:NewMod("OptionalExtraPoints", "BASE", 1, "Config")
++	end },
++	{ var = "logbookPassivePoint", type = "check", label = "Expedition Logbook Rune (+1 Passive)", tooltip = "Grants 1 Passive Skill Point, which can also be used as a Weapon Set Passive Skill Point.", apply = function(val, modList, enemyModList)
++		modList:NewMod("ExtraPoints", "BASE", 1, "Config")
++		modList:NewMod("PassivePointsToWeaponSetPoints", "BASE", 1, "Config")
++	end },
++	{ var = "fishPassivePoint", type = "check", label = "Act 5 Fish (+1 Passive)", tooltip = "Grants 1 Passive Skill Point.", apply = function(val, modList, enemyModList)
++		modList:NewMod("ExtraPoints", "BASE", 1, "Config")
++	end },
+ 	{ var = "detonateDeadCorpseLife", type = "count", label = "Enemy Corpse ^xE05030Life:", ifSkillData = "explodeCorpse", tooltip = "Sets the maximum ^xE05030life ^7of the target corpse for Detonate Dead and similar skills.\nFor reference, a level 70 monster has "..data.monsterLifeTable[70].." base ^xE05030life^7, and a level 80 monster has "..data.monsterLifeTable[80]..".", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("SkillData", "LIST", { key = "corpseLife", value = val }, "Config")
+ 	end },
+-- 
+2.56.1.windows.1
+

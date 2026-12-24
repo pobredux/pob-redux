@@ -584,6 +584,11 @@ The config set dropdown and its menu, "Filter options…" (Ctrl+F), **Relevant o
 enemy, charges and conditions. **Custom Modifiers** holds mod groups with **Browse…** for a mod
 browser and **Add mod group**.
 
+In PoE2 the General section has three checkboxes for optional passive points. **Martyr of the First Edict**
+(`martyrPassivePoint`, on by default) raises the maximum by 1 from level 65 and leaves Auto level alone.
+**Expedition Logbook Rune** (`logbookPassivePoint`) and **Act 5 Fish** (`fishPassivePoint`) are off by default;
+tick them for a character that has those points.
+
 In PoE2 the **Impale** section works out impale damage. **Impale Source** (`impaleSource`) lists the build's
 skills that store impale; no impale damage counts until one is picked. The attacks that extract it then gain
 the damage in their hit and DPS. **Impale uptime %** (`impaleUptime`, 100 by default) is the share of hits
