@@ -148,7 +148,7 @@
     {#if item && slot.active != null && onactive}
       {const tip = $derived((slot.active ? m.items_slot_on : m.items_slot_off)({ slot: slotLabel(slot.label ?? slot.slot) }))}
       <button class={["act", { on: slot.active }]} aria-pressed={slot.active} aria-label={tip} title={tip}
-        onclick={() => onactive(slot.slot, !slot.active)}></button>
+        onclick={() => onactive(slot.slot, !slot.active)}><Icon name="power" size={12} /></button>
     {/if}
     {#if item}
       {#if game === "poe1" && sockets.length}
@@ -333,10 +333,11 @@
   .cell.placed:hover .plus, .cell.placed:focus-within .plus, .cell.placed.targeted .plus { opacity: 1; }
   .cell:hover .plus, .cell.targeted .plus { color: var(--fg-0); border-color: var(--fg-2); }
   .cell.off .gear { opacity: 0.4; filter: grayscale(1); }
-  .act { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 12px; height: 12px; padding: 0; border: 1px solid var(--line-2); border-radius: 2px; background: var(--bg-0); }
-  .act.on { border-color: var(--ok); background: var(--ok); box-shadow: inset 0 0 0 2px var(--bg-0); }
-  .act:hover { border-color: var(--fg-2); }
-  .act.on:hover { border-color: var(--ok); }
+  .act { position: absolute; right: 2px; bottom: 2px; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-0) 85%, transparent); color: var(--fg-2); cursor: var(--cursor-pointer, pointer); }
+  .act.on { opacity: 0; color: var(--fg-0); }
+  .cell:hover .act, .cell.keyboard .act { opacity: 1; }
+  .act:hover { border-color: var(--fg-2); background: var(--bg-2); color: var(--fg-0); }
+  @media (hover: none) { .act.on { opacity: 1; } }
   .act:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
   .socket-overlay { visibility: hidden; pointer-events: none; }
   .cell:hover .socket-overlay, .cell.keyboard .socket-overlay { visibility: visible; }

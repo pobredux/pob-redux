@@ -542,6 +542,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   Small windows beside the weapons show the weapons of the sets not in use, and they work like any other slot.
   Charms 4 to 6, Prospero's Coins, Arm and Leg slots (PoE2), and item sockets and Grafts (PoE1) appear when the build has them:
   charms 4 to 6 in the charm frame, the rest in a section under the panel. The Overview's Gear card shows the same panel.
+  Flasks and charms have a power button in the corner that turns their effect on or off. It shows on hover or keyboard focus,
+  and stays visible on an item that is off, which is also greyed out.
   **Item slots** has a picker for every slot, and **Jewel sockets** one for every socket on the tree; the magnifier
   is **Buy similar**. Right-click a slot for Add unique, Add template, Craft item…, Create regex… and Remove from slot. Drag an equipped
   item, or an item from Items in build, onto another slot or slot row to move it there (the two
