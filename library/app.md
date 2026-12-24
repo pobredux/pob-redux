@@ -768,6 +768,9 @@ regex** panel.
 Tree, Items, Skills and Config panes with **Only differences**. The Tree pane can copy their tree
 into this build, and the Config pane their config into this build's active config set; the Items pane has **Buy similar** and **Use theirs** per slot, and hovering a
 jewel socket row shows where that socket sits on your tree.
+The assistant and MCP clients have the same comparison: `compare_build` reads the differences without changing
+either build, and `copy_config` copies the other build's config. Both take a code, link or saved build, or use the
+build open in the Compare tab.
 
 ### Atlas
 

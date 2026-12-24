@@ -416,6 +416,8 @@ pub(crate) fn defs(game: Game) -> Vec<ToolDef> {
     all
 }
 
+const COMPARE_SOURCE: &str = "Share code, build link, path from list_local_builds, or PoB XML. Leave out to use the build open in the Compare tab.";
+
 fn defs_poe2() -> Vec<ToolDef> {
     let ro = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: None, read_only: true, destructive: false, idempotent: false, open_world: false, slow: false, assistant: false };
     let rw = |name, description: &str, schema| ToolDef { name, description: description.into(), schema, output_schema: Some(write_output()), read_only: false, destructive: false, idempotent: false, open_world: false, slow: false, assistant: false };
@@ -447,7 +449,22 @@ fn defs_poe2() -> Vec<ToolDef> {
                 &[],
             ),
         ).destructive(),
-        ro("list_local_builds", "List the .xml builds in the user's Path of Building builds folder. Paths can be passed to load_build.", none()),
+        ro("list_local_builds", "List the .xml builds in the user's Path of Building builds folder. Paths can be passed to load_build and compare_build.", none()),
+        ro(
+            "compare_build",
+            "Compare another build with the open one, which does not change. Returns only the differences, as on the Compare tab: `stats` (`delta` is theirs minus mine, `better` whether theirs is better), `tree` (keystones, notables and masteries only one side has), `items` with their item text, `skills` and `config`. Stats use each build's own config, so read `config` before crediting a gap to gear or tree; copy_config evens it out. When their build holds several trees or sets, `theirs` lists them: pass `tree`, `item_set`, `skill_set` or `main_group` to pick others.",
+            obj(
+                json!({
+                    "source": prop("string", COMPARE_SOURCE),
+                    "sections": { "type": "array", "items": { "type": "string", "enum": ["stats", "tree", "items", "skills", "config"] }, "description": "Parts to return (default all; a full reply is long, so ask for one or two at a time)" },
+                    "tree": prop("integer", "Their tree's index from `theirs.trees`"),
+                    "item_set": prop("integer", "Their item set's id"),
+                    "skill_set": prop("integer", "Their skill set's id"),
+                    "main_group": prop("integer", "Their main socket group's index"),
+                }),
+                &[],
+            ),
+        ).open_world(),
         rw(
             "save_build",
             "Save the open build to disk as PoB XML. Uses the build's own file unless `path` is given.",
@@ -1013,6 +1030,11 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             "Set a configuration option by its var from list_config_options. The value is checked against the option's type (a list option takes its value or label); null restores PoB's default. `shown` in the result is false when PoB hides the option for this build, so it likely changes nothing.",
             obj(json!({ "var": prop("string", "Option var from list_config_options"), "value": { "type": ["boolean", "number", "string", "null"], "description": "New value, or null for the default" } }), &["var"]),
         ).idempotent(),
+        rw(
+            "copy_config",
+            "Copy another build's active config (enemy, buffs, conditions) into the open build's active config set, as Copy config on the Compare tab does. Options only the open build sets are cleared. The other build does not change. `changes` lists each option with its old and new value.",
+            obj(json!({ "source": prop("string", COMPARE_SOURCE) }), &[]),
+        ).open_world().idempotent(),
         // Notes and loadouts
         ro("get_notes", "The build's notes text.", none()),
         rw(
@@ -1527,6 +1549,16 @@ pub(crate) async fn dispatch(
             args.insert("page".into(), Value::String(url.split('#').next().unwrap_or_default().to_string()));
         }
     }
+    if name == "compare_build" || name == "copy_config" {
+        args.remove("site");
+        let source = arg_str(&args, "source").unwrap_or_default();
+        let url = source.trim();
+        if url.starts_with("http://") || url.starts_with("https://") {
+            let fetched = crate::fetch_code(url).await.map_err(ToolError::Failed)?;
+            args.insert("source".into(), Value::String(fetched.code));
+            args.insert("site".into(), Value::String(fetched.site));
+        }
+    }
     if name == "sync_character" {
         if arg_bool(&args, "tree") == Some(false) && arg_bool(&args, "gear") == Some(false) {
             return Err(ToolError::Invalid("tree and gear are both false; nothing to update".into()));
@@ -1683,6 +1715,40 @@ fn refuse_over_budget(ctx: &ToolContext, cost: &Value) -> Result<(), ToolError> 
     Ok(())
 }
 
+fn ensure_allowed(ctx: &ToolContext, path: &str) -> Result<(), ToolError> {
+    let (builds_root, planner_root) = {
+        use tauri::Manager;
+        let s = ctx.app.state::<crate::AppState>();
+        (s.builds_dir(), crate::planner_dir(&s, None))
+    };
+    crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(path))
+        .or_else(|_| crate::local_folders::is_allowed_build_file(&ctx.app, Path::new(path)))
+        .map_err(ToolError::Failed)
+}
+
+/// The bridge's parameters for a comparison source; none of them when `source` is left out.
+fn compare_source(ctx: &ToolContext, args: &JsonObject) -> Result<Value, ToolError> {
+    let source = arg_str(args, "source").unwrap_or_default();
+    let src = source.trim();
+    if src.is_empty() {
+        return Ok(json!({}));
+    }
+    if src.starts_with('<') {
+        return Ok(json!({ "xml": src, "label": "Pasted build" }));
+    }
+    let path = Path::new(src);
+    let ext = path.extension().and_then(|e| e.to_str()).unwrap_or_default().to_ascii_lowercase();
+    if ext == "build" {
+        return Err(ToolError::Failed("A GGG planner file cannot be compared directly. Open it, save it, then compare the saved build.".into()));
+    }
+    if ext == "xml" {
+        ensure_allowed(ctx, src)?;
+        let xml = crate::read_text_lossy(src).map_err(ToolError::Failed)?;
+        return Ok(json!({ "xml": xml, "label": path.file_stem().map(|s| s.to_string_lossy()).unwrap_or_default() }));
+    }
+    Ok(json!({ "code": src, "label": arg_str(args, "site").unwrap_or_else(|| "Pasted build".into()) }))
+}
+
 /// Runs one tool. Returns the result and whether the build changed.
 pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Result<(Value, bool), ToolError> {
     // Snapshot the headline before a write so the result can carry the change.
@@ -1730,25 +1796,11 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 if ctx.game() == Game::Poe1 {
                     return Err(ToolError::Failed("A GGG .build planner file is a PoE2 build. Open a PoE1 build as a PoB code, a link or an .xml file.".into()));
                 }
-                let (builds_root, planner_root) = {
-                    use tauri::Manager;
-                    let s = ctx.app.state::<crate::AppState>();
-                    (s.builds_dir(), crate::planner_dir(&s, None))
-                };
-                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src))
-                    .or_else(|_| crate::local_folders::is_allowed_build_file(&ctx.app, Path::new(src)))
-                    .map_err(ToolError::Failed)?;
+                ensure_allowed(ctx, src)?;
                 let json = crate::read_text_lossy(src).map_err(ToolError::Failed)?;
                 ctx.call("import_game_build", json!({ "json": json, "name": name }))?
             } else if is_path {
-                let (builds_root, planner_root) = {
-                    use tauri::Manager;
-                    let s = ctx.app.state::<crate::AppState>();
-                    (s.builds_dir(), crate::planner_dir(&s, None))
-                };
-                crate::ensure_build_file_allowed(&builds_root, &planner_root, Path::new(src))
-                    .or_else(|_| crate::local_folders::is_allowed_build_file(&ctx.app, Path::new(src)))
-                    .map_err(ToolError::Failed)?;
+                ensure_allowed(ctx, src)?;
                 ctx.call("load_build_file", json!({ "path": src }))?
             } else {
                 ctx.call("load_build_code", json!({ "code": src, "name": name }))?
@@ -1795,6 +1847,16 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 "directory": dir.to_string_lossy(),
                 "builds": serde_json::to_value(builds).unwrap_or(Value::Null),
             }))
+        }
+        "compare_build" => {
+            let mut params = compare_source(ctx, args)?;
+            params["sections"] = Value::Array(arg_list(args, "sections"));
+            for (arg, key) in [("tree", "tree"), ("item_set", "itemSet"), ("skill_set", "skillSet"), ("main_group", "mainGroup")] {
+                if let Some(n) = arg_i64(args, arg)? {
+                    params[key] = json!(n);
+                }
+            }
+            read(ctx.call("compare_report", params)?)
         }
         "save_build" => {
             let root = {
@@ -2677,6 +2739,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             "set_config",
             json!({ "var": req_str(args, "var")?, "value": args.get("value").cloned().unwrap_or(Value::Null), "strict": true }),
         )?),
+        "copy_config" => stats(ctx.call("copy_config", compare_source(ctx, args)?)?),
         // Notes and loadouts
         "get_notes" => read(ctx.call("get_notes", Value::Null)?),
         "set_notes" => Ok((ctx.call("set_notes", json!({ "text": arg_str(args, "text").unwrap_or_default() }))?, true)),
@@ -2725,7 +2788,7 @@ mod tests {
     #[test]
     fn poe1_registry_speaks_poe1() {
         let d = defs(Game::Poe1);
-        assert_eq!(d.len(), 111, "PoE1 tool count changed");
+        assert_eq!(d.len(), 113, "PoE1 tool count changed");
         for (name, _) in POE1_TEXT {
             assert!(d.iter().any(|t| t.name == *name), "POE1_TEXT names {name}, which is not a tool");
         }
@@ -2743,7 +2806,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 102, "tool count changed");
+        assert_eq!(d.len(), 104, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();
@@ -2765,7 +2828,7 @@ mod tests {
         // the prompt. This is a tripwire for runaway growth, not a budget.
         let bytes = serde_json::to_string(&d).unwrap().len();
         println!("tool registry: {} tools, {} bytes serialized (~{} tokens)", d.len(), bytes, bytes / 4);
-        assert!(bytes < 72_000, "registry grew to {bytes} bytes; check what was added");
+        assert!(bytes < 76_000, "registry grew to {bytes} bytes; check what was added");
     }
 
     #[test]

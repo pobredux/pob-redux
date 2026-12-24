@@ -61,6 +61,7 @@ export const ALLOWED = new Set([
   "search_wiki",
   "read_web_page",
   "read_build_source",
+  "compare_build",
   // write, approval-gated
   "new_build",
   "alloc_node",
@@ -71,6 +72,7 @@ export const ALLOWED = new Set([
   "set_level",
   "select_class",
   "set_config",
+  "copy_config",
   "set_notes",
   "set_main_skill",
   "set_skill_options",

@@ -15252,9 +15252,7 @@ M.compare_list = function()
 	return { entries = entries, active = cmpUtil.compareActive }
 end
 
-M.compare_add = function(p)
-	ensureBuild()
-	p = p or {}
+function cmpUtil.load(p)
 	local xml = p.xml
 	if not xml and p.code then xml = decodeCode(p.code) end
 	if not xml and p.path then
@@ -15270,10 +15268,16 @@ M.compare_add = function(p)
 	end
 	local label = tostring(p.label or "Comparison")
 	local ok, entry = pcall(function() return new("CompareEntry"):CompareEntry(xml, label) end)
+	build.spec:SetWindowTitleWithBuildClass()
 	if not ok or not entry or not entry.calcsTab then
 		error("could not load that build for comparison" .. (ok and "" or (": " .. tostring(entry))), 0)
 	end
-	cmpUtil.compares[#cmpUtil.compares + 1] = { entry = entry, label = label, xml = xml }
+	return { entry = entry, label = label, xml = xml }
+end
+
+M.compare_add = function(p)
+	ensureBuild()
+	cmpUtil.compares[#cmpUtil.compares + 1] = cmpUtil.load(p or {})
 	cmpUtil.compareActive = #cmpUtil.compares
 	return M.compare_list()
 end
@@ -15350,7 +15354,10 @@ M.compare_set_loadout = function(p)
 	ensureBuild()
 	local entry = cmpUtil.compareEntry()
 	p = p or {}
-	if p.spec then entry:SetActiveSpec(tonumber(p.spec)) end
+	if p.spec then
+		entry:SetActiveSpec(tonumber(p.spec))
+		build.spec:SetWindowTitleWithBuildClass()
+	end
 	if p.itemSet then entry:SetActiveItemSet(tonumber(p.itemSet)) end
 	if p.skillSet then entry:SetActiveSkillSet(tonumber(p.skillSet)) end
 	if p.socketGroup then
@@ -15697,6 +15704,241 @@ M.compare_copy_config = function()
 		refresh()
 	end
 	return { changed = changed }
+end
+
+--- Run fn against the build in p.xml or p.code without adding it to the Compare tab, or against the tab's own when p has neither.
+function cmpUtil.withBuild(p, fn)
+	local picks = { spec = p.tree, itemSet = p.itemSet, skillSet = p.skillSet, socketGroup = p.mainGroup }
+	if not p.xml and not p.code then
+		if not cmpUtil.compares[cmpUtil.compareActive] then error("no build is open in the Compare tab; pass a source", 0) end
+		if next(picks) then error("tree, item_set, skill_set and main_group need a source; the Compare tab's build keeps the sets picked there", 0) end
+		return fn()
+	end
+	local kept, keptActive = cmpUtil.compares, cmpUtil.compareActive
+	cmpUtil.compares, cmpUtil.compareActive = { cmpUtil.load(p) }, 1
+	local ok, result = pcall(function()
+		local side = cmpUtil.loadoutSide(cmpUtil.compareEntry())
+		for _, pick in ipairs({
+			{ key = "spec", list = side.specs, id = "index", what = "tree" },
+			{ key = "itemSet", list = side.itemSets, id = "id", what = "item set" },
+			{ key = "skillSet", list = side.skillSets, id = "id", what = "skill set" },
+		}) do
+			local want, found = tonumber(picks[pick.key]), picks[pick.key] == nil
+			for _, e in ipairs(pick.list) do found = found or e[pick.id] == want end
+			if not found then error("that build has no " .. pick.what .. " " .. tostring(picks[pick.key]), 0) end
+		end
+		local group = picks.socketGroup
+		picks.socketGroup = nil
+		if next(picks) then M.compare_set_loadout(picks) end
+		if group then
+			if not cmpUtil.compareEntry().skillsTab.socketGroupList[tonumber(group)] then error("that build has no socket group " .. tostring(group), 0) end
+			M.compare_set_loadout({ socketGroup = group })
+		end
+		return fn()
+	end)
+	cmpUtil.compares, cmpUtil.compareActive = kept, keptActive
+	if not ok then error(result, 0) end
+	return result
+end
+
+function cmpUtil.itemKey(item)
+	if not item then return "" end
+	local lines = {}
+	for _, list in ipairs({ "enchantModLines", "runeModLines", "implicitModLines", "explicitModLines" }) do
+		for _, modLine in ipairs(item[list] or {}) do
+			if not item.CheckModLineVariant or item:CheckModLineVariant(modLine) then lines[#lines + 1] = itemLib.formatModLine(modLine) or modLine.line end
+		end
+	end
+	table.sort(lines)
+	return item.name .. "\n" .. tostring(item.quality or 0) .. "\n" .. tostring(item.variant) .. "\n" .. table.concat(lines, "\n")
+end
+
+function cmpUtil.reportItems()
+	local entry = cmpUtil.compareEntry()
+	local function worn(b)
+		local bySlot, order = {}, {}
+		for _, slot in ipairs(b.itemsTab.orderedSlots) do
+			local shown = true
+			if type(slot.shown) == "function" then
+				local ok, s = pcall(slot.shown)
+				shown = ok and s and true or false
+			end
+			local item = shown and not slot.inactive and slot.selItemId and slot.selItemId ~= 0 and b.itemsTab.items[slot.selItemId] or nil
+			if item then
+				bySlot[slot.slotName] = item
+				order[#order + 1] = slot.slotName
+			end
+		end
+		return bySlot, order
+	end
+	local mine, order = worn(build)
+	local theirs, theirOrder = worn(entry)
+	for _, name in ipairs(theirOrder) do
+		if not mine[name] then order[#order + 1] = name end
+	end
+	local rows = array({})
+	for _, name in ipairs(order) do
+		local a, b = mine[name], theirs[name]
+		if cmpUtil.itemKey(a) ~= cmpUtil.itemKey(b) then
+			rows[#rows + 1] = {
+				slot = name,
+				mine = a and a.name or null,
+				theirs = b and b.name or null,
+				theirsText = b and ((b.raw or b:BuildRaw()):gsub("Unique ID: [^\n]*\n", "")) or null,
+			}
+		end
+	end
+	return rows
+end
+
+function cmpUtil.reportSkills()
+	local function groups(b)
+		local out, count = {}, {}
+		for i, group in ipairs(b.skillsTab.socketGroupList or {}) do
+			local gems = array({})
+			for _, gem in ipairs(group.gemList or {}) do
+				gems[#gems + 1] = string.format("%s (level %s, quality %s)%s", gem.nameSpec or (gem.gemData and gem.gemData.name) or "?",
+					tostring(gem.level), tostring(gem.quality), gem.enabled == false and " [off]" or "")
+			end
+			local key = table.concat(gems, "\n") .. tostring(group.enabled ~= false)
+			count[key] = (count[key] or 0) + 1
+			out[i] = { key = key, row = { index = i, label = StripEscapes(group.displayLabel or group.label or ""), slot = opt(group.slot), enabled = group.enabled ~= false, gems = gems } }
+		end
+		return out, count
+	end
+	local mine, mineCount = groups(build)
+	local theirs, theirCount = groups(cmpUtil.compareEntry())
+	local function without(list, other)
+		local rows = array({})
+		for _, g in ipairs(list) do
+			if (other[g.key] or 0) > 0 then
+				other[g.key] = other[g.key] - 1
+			else
+				rows[#rows + 1] = g.row
+			end
+		end
+		return rows
+	end
+	return { onlyMine = without(mine, theirCount), onlyTheirs = without(theirs, mineCount) }
+end
+
+function cmpUtil.reportTree()
+	local entry = cmpUtil.compareEntry()
+	local theirSpec = entry.treeTab.specList[entry.treeTab.activeSpec]
+	if not theirSpec then error("the comparison build has no tree", 0) end
+	local function allocated(spec)
+		local nodes, count = {}, 0
+		for id, node in pairs(spec.nodes) do
+			if node.alloc then
+				count = count + 1
+				local effect = spec.masterySelections and spec.masterySelections[id]
+				nodes[id .. ":" .. (node.dn or "") .. ":" .. tostring(effect)] = node
+			end
+		end
+		return nodes, count
+	end
+	local mine, mineCount = allocated(build.spec)
+	local theirs, theirCount = allocated(theirSpec)
+	local function without(nodes, other)
+		local rows, small = array({}), 0
+		for key, node in pairs(nodes) do
+			if not other[key] then
+				if node.type == "Keystone" or node.type == "Notable" or node.type == "Mastery" then
+					rows[#rows + 1] = {
+						id = node.id,
+						name = node.dn,
+						type = node.type,
+						ascendancy = node.ascendancyName,
+						stats = node.type == "Mastery" and strArray(node.sd) or nil,
+					}
+				else
+					small = small + 1
+				end
+			end
+		end
+		table.sort(rows, function(a, b)
+			if a.name ~= b.name then return a.name < b.name end
+			return a.id < b.id
+		end)
+		return { nodes = rows, otherNodes = small }
+	end
+	return {
+		mine = { title = build.spec.title or "Default", allocated = mineCount },
+		theirs = { title = theirSpec.title or "Default", allocated = theirCount },
+		onlyMine = without(mine, theirs),
+		onlyTheirs = without(theirs, mine),
+	}
+end
+
+function cmpUtil.reportStats()
+	local rows = array({})
+	for _, r in ipairs(M.compare_summary({ onlyDifferences = true }).rows) do
+		local row = { stat = r.stat, label = StripEscapes(r.label), mine = r.mineText, theirs = r.theirsText }
+		if r.delta ~= null then row.delta = r.deltaText end
+		if r.percent ~= null then row.percent = round(r.percent, 1) end
+		if r.better ~= null then row.better = r.better end
+		rows[#rows + 1] = row
+	end
+	return rows
+end
+
+function cmpUtil.reportConfig()
+	local rows = array({})
+	for _, r in ipairs(M.compare_config({ onlyDifferences = true }).rows) do
+		rows[#rows + 1] = { var = r.var, label = StripEscapes(r.label), mine = r.mine, theirs = r.theirs }
+	end
+	return rows
+end
+
+--- Everything the Compare tab shows, differences only, in one reply.
+--- params: { xml | code, label, tree, itemSet, skillSet, mainGroup, sections = { "stats", ... } }
+M.compare_report = function(p)
+	ensureBuild()
+	p = p or {}
+	local parts = {
+		stats = cmpUtil.reportStats,
+		tree = cmpUtil.reportTree,
+		items = cmpUtil.reportItems,
+		skills = cmpUtil.reportSkills,
+		config = cmpUtil.reportConfig,
+	}
+	local sections = type(p.sections) == "table" and #p.sections > 0 and p.sections or { "stats", "tree", "items", "skills", "config" }
+	for _, name in ipairs(sections) do
+		if not parts[name] then error("no section " .. tostring(name) .. "; use stats, tree, items, skills or config", 0) end
+	end
+	return cmpUtil.withBuild(p, function()
+		local entry = cmpUtil.compareEntry()
+		local function side(b, label)
+			local meta = cmpUtil.compareMeta({ entry = b, label = label })
+			local skill = b.calcsTab.mainEnv and b.calcsTab.mainEnv.player.mainSkill
+			meta.mainSkill = skill and skill.activeEffect and skill.activeEffect.grantedEffect.name or null
+			return meta
+		end
+		local out = {
+			mine = side(build, build.buildName or "This build"),
+			theirs = side(entry, cmpUtil.compares[cmpUtil.compareActive].label),
+		}
+		local sets = cmpUtil.loadoutSide(entry)
+		for from, to in pairs({ specs = "trees", itemSets = "itemSets", skillSets = "skillSets", socketGroups = "socketGroups" }) do
+			if #sets[from] > 1 then out.theirs[to] = sets[from] end
+		end
+		for _, name in ipairs(sections) do out[name] = parts[name]() end
+		return out
+	end)
+end
+
+--- Copy another build's active config set into this build's, and list what changed.
+--- params: { xml | code, label }
+M.copy_config = function(p)
+	ensureBuild()
+	return cmpUtil.withBuild(p or {}, function()
+		local changes = array({})
+		for _, r in ipairs(cmpUtil.reportConfig()) do
+			changes[#changes + 1] = { var = r.var, label = r.label, from = r.mine, to = r.theirs }
+		end
+		M.compare_copy_config()
+		return { changes = changes }
+	end)
 end
 
 --- What the two trees allocate, and the keystones each side has that the
