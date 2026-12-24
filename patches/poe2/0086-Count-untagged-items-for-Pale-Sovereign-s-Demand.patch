@@ -1,0 +1,121 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 01:20:48 -0800
+Subject: [PATCH] Count untagged items for Pale Sovereign's Demand
+
+Items saved before modifier tags were kept, and items pasted with a plain copy,
+have no tags, so none of them counted towards an affinity. When a whole item has
+no tags, use the tags shared by every modifier with the same wording.
+---
+ src/Modules/CalcSetup.lua | 12 +------
+ src/Modules/ItemTools.lua | 71 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 72 insertions(+), 11 deletions(-)
+
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 49f3a98ea..88d6cca69 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1838,17 +1838,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 
+ 					env.itemModDB.multipliers[item.type:gsub(" ", ""):gsub(".+Handed", "").."Item"] = (env.itemModDB.multipliers[item.type:gsub(" ", ""):gsub(".+Handed", "").."Item"] or 0) + 1
+ 					-- Affinities count each item once per tag
+-					local itemTags = { }
+-					for _, modLines in ipairs({ item.implicitModLines, item.explicitModLines }) do
+-						for _, modLine in ipairs(modLines) do
+-							if item:CheckModLineVariant(modLine) then
+-								for _, tag in ipairs(modLine.modTags or { }) do
+-									itemTags[tag] = true
+-								end
+-							end
+-						end
+-					end
+-					for tag in pairs(itemTags) do
++					for tag in pairs(itemLib.getItemModTags(item)) do
+ 						env.itemModDB.multipliers["AffinityItem"..tag] = (env.itemModDB.multipliers["AffinityItem"..tag] or 0) + 1
+ 					end
+ 					for _, resist in ipairs({ "Fire", "Cold", "Lightning", "Chaos" }) do
+diff --git a/src/Modules/ItemTools.lua b/src/Modules/ItemTools.lua
+index e73fe4d25..1da8f3f50 100644
+--- a/src/Modules/ItemTools.lua
++++ b/src/Modules/ItemTools.lua
+@@ -640,6 +640,77 @@ function itemLib.applyRange(line, range, valueScalar, baseValueScalar)
+ 	end
+ end
+ 
++local function getLineForm(line)
++	return (line:gsub("%(%-?%d+%.?%d*%-%-?%d+%.?%d*%)", "#"):gsub("%d+%.?%d*", "#"):gsub("[%+%-]#", "#"):lower())
++end
++
++local function addFormTags(forms, mods)
++	for _, mod in pairs(mods) do
++		if type(mod) == "table" and mod.modTags and mod.modTags[1] then
++			local modTags = { }
++			for _, tag in ipairs(mod.modTags) do
++				modTags[tag] = true
++			end
++			for i = 1, #mod do
++				for line in mod[i]:gmatch("[^\n]+") do
++					local form = getLineForm(line)
++					if not forms[form] then
++						forms[form] = copyTable(modTags)
++					else
++						for tag in pairs(forms[form]) do
++							if not modTags[tag] then
++								forms[form][tag] = nil
++							end
++						end
++					end
++				end
++			end
++		end
++	end
++end
++
++local allFormTags
++local affixFormTags = setmetatable({ }, { __mode = "k" })
++
++-- Returns the mod tags on an item. Items saved or pasted without tags get the ones every mod with the same wording shares
++function itemLib.getItemModTags(item)
++	local itemTags, lines, tagged = { }, { }, false
++	for _, modLines in ipairs({ item.implicitModLines, item.explicitModLines }) do
++		for _, modLine in ipairs(modLines) do
++			local modTags = modLine.modTags or { }
++			tagged = tagged or modTags[1] ~= nil
++			if item:CheckModLineVariant(modLine) then
++				for _, tag in ipairs(modTags) do
++					itemTags[tag] = true
++				end
++				if not modLine.rune then
++					t_insert(lines, modLine.line)
++				end
++			end
++		end
++	end
++	if tagged then
++		return itemTags
++	end
++	if not allFormTags then
++		allFormTags = { }
++		for _, mods in pairs(data.itemMods) do
++			addFormTags(allFormTags, mods)
++		end
++	end
++	if item.affixes and not affixFormTags[item.affixes] then
++		affixFormTags[item.affixes] = { }
++		addFormTags(affixFormTags[item.affixes], item.affixes)
++	end
++	for _, line in ipairs(lines) do
++		local form = getLineForm(line)
++		for tag in pairs(item.affixes and affixFormTags[item.affixes][form] or allFormTags[form] or { }) do
++			itemTags[tag] = true
++		end
++	end
++	return itemTags
++end
++
+ function itemLib.formatModLine(modLine, dbMode, skipUnsupported)
+ 	local valueScalar = modLine.displayValueScalar and (modLine.valueScalar or 1) * modLine.displayValueScalar or modLine.valueScalar
+ 	local line = (not dbMode and (modLine.range or modLine.displayValueScalar) and itemLib.applyRange(modLine.line, modLine.range or main.defaultItemAffixQuality, valueScalar, modLine.corruptedRange)) or modLine.line
+-- 
+2.56.1.windows.1
+
