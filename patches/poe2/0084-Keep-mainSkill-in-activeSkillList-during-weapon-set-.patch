@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Wed, 23 Dec 2026 21:26:32 -0800
+Subject: [PATCH] Keep mainSkill in activeSkillList during weapon-set
+ replacement
+
+replaceWeaponSetActiveSkills is for auxiliary groups on other weapon sets.
+When mainSkill's own socket group had usingSkillSet set to another weapon
+set, replacing its entry in activeSkillList orphaned targetEnv.player.mainSkill
+so calcs.perform skipped initialising mainSkill.minion.modDB and crashed in
+initMinionModDB.
+---
+ src/Modules/CalcSetup.lua | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 81cb59704..49f3a98ea 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -796,11 +796,12 @@ local function replaceWeaponSetActiveSkills(targetEnv, sourceEnv, sourceSet)
+ 			t_insert(replacements[group], activeSkill)
+ 		end
+ 	end
++	local mainGroup = targetEnv.player.mainSkill and targetEnv.player.mainSkill.socketGroup
+ 	local replaced = { }
+ 	local activeSkillList = { }
+ 	for _, activeSkill in ipairs(targetEnv.player.activeSkillList) do
+ 		local group = activeSkill.socketGroup
+-		if replacements[group] then
++		if replacements[group] and group ~= mainGroup then
+ 			if not replaced[group] then
+ 				replaced[group] = true
+ 				for _, replacement in ipairs(replacements[group]) do
+-- 
+2.56.1.windows.1
+
