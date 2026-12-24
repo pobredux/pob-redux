@@ -70,6 +70,7 @@ class OptimiseStore {
   gearShowAdvanced = $state(false);
 
   chosen = $state<Set<string>>(new Set());
+  slotsSeeded = $state(false);
   running = $state(false);
   progress = $state<GearOptProgress | null>(null);
   result = $state<GearOptResult | null>(null);
@@ -81,6 +82,7 @@ class OptimiseStore {
   cancel = false;
 
   skillGroups = $state<Set<number>>(new Set());
+  skillGroupsSeeded = $state(false);
   skillMetric = $state<SkillOptMetric>("CombinedDPS");
   skillSupportTypes = $state<SkillOptSupportTypes>("ALL");
   skillIncludeLegacy = $state(false);
@@ -143,12 +145,14 @@ class OptimiseStore {
     this.skillCancel = true;
     this.itemLevelTouched = false;
     this.chosen = new Set();
+    this.slotsSeeded = false;
     this.result = null;
     this.error = null;
     this.applied = new Set();
     this.gearReviews = new Map();
     this.gearReviewError = null;
     this.skillGroups = new Set();
+    this.skillGroupsSeeded = false;
     this.skillLocked = new Set();
     this.skillResult = null;
     this.skillError = null;

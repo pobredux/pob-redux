@@ -57,9 +57,10 @@
   );
 
   $effect(() => {
-    const list = gearSlots;
-    if (opt.chosen.size === 0 && list.length) {
-      opt.chosen = new Set(list.filter((e) => !e.empty && !e.unique).map((e) => e.slot));
+    const rares = gearSlots.filter((e) => !e.empty && !e.unique).map((e) => e.slot);
+    if (!opt.slotsSeeded && rares.length) {
+      opt.slotsSeeded = true;
+      if (opt.chosen.size === 0) opt.chosen = new Set(rares);
     }
   });
 
@@ -71,9 +72,10 @@
 
   $effect(() => {
     const list = optimisableGroups;
-    if (opt.skillGroups.size === 0 && list.length) {
+    if (!opt.skillGroupsSeeded && list.length) {
+      opt.skillGroupsSeeded = true;
       const main = list.find((g) => g.isMainSkill) ?? list[0];
-      if (main) opt.skillGroups = new Set([main.index]);
+      if (main && opt.skillGroups.size === 0) opt.skillGroups = new Set([main.index]);
     }
   });
 
