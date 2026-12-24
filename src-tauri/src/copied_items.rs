@@ -238,13 +238,44 @@ fn describe(id: u64, copied: String, text: String) -> CopiedItem {
     CopiedItem { id, text, rarity, name, base, item_level, advanced, copied }
 }
 
+// The mod lines both copy styles share: no `{ … }` headers, roll ranges, reminder text or notes after a dash.
+fn rolls(copied: &str) -> Vec<String> {
+    let mut depth = 0u32;
+    let bare: String = copied
+        .chars()
+        .filter(|c| match c {
+            '(' => {
+                depth += 1;
+                false
+            }
+            ')' => {
+                depth = depth.saturating_sub(1);
+                false
+            }
+            _ => depth == 0,
+        })
+        .collect();
+    let mut lines: Vec<String> = bare
+        .lines()
+        .map(|l| l.split(" — ").next().unwrap_or_default().trim())
+        .filter(|l| !l.is_empty() && !l.starts_with('{'))
+        .map(str::to_string)
+        .collect();
+    lines.sort_unstable();
+    lines
+}
+
+// A rare's random name identifies it; two of one unique, magic or normal item differ only in their rolls.
+fn same_item(a: &CopiedItem, b: &CopiedItem) -> bool {
+    a.name == b.name && a.base == b.base && a.item_level == b.item_level && (a.rarity.as_deref() == Some("RARE") || rolls(&a.copied) == rolls(&b.copied))
+}
+
 // Newest first. The same text is kept once, and an advanced copy (Ctrl+Alt+C) replaces the plain copy of that item.
 fn merge(list: &mut Vec<CopiedItem>, item: CopiedItem) -> bool {
     if list.iter().any(|i| i.copied == item.copied) {
         return false;
     }
-    let same = |i: &CopiedItem| i.name == item.name && i.base == item.base && i.item_level == item.item_level;
-    if let Some(at) = list.iter().position(same) {
+    if let Some(at) = list.iter().position(|i| same_item(i, &item)) {
         match (list[at].advanced, item.advanced) {
             (true, false) => return false,
             (false, true) => {
@@ -551,6 +582,24 @@ mod tests {
         assert!(merge(&mut list, item(&PLAIN.replace("80", "81"), &other)));
         assert_eq!(list.len(), 2);
         assert_eq!(list[0].item_level, Some(81), "newest first");
+    }
+
+    #[test]
+    fn merge_keeps_two_rolls_of_one_unique() {
+        let belt = |life: u32, advanced: bool| {
+            let (header, range) = if advanced { ("{ Unique Modifier — Life }\n", "(40-60)") } else { ("", "") };
+            let copied = format!("Item Class: Belts\nRarity: Unique\nHeadhunter\nHeavy Belt\n--------\nItem Level: 82\n--------\n{header}+{life}{range} to maximum Life\n(Reminder text)");
+            item(&copied, &format!("Rarity: UNIQUE\nHeadhunter\nHeavy Belt\nItem Level: 82\n+{life} to maximum Life"))
+        };
+        let state = |list: &[CopiedItem]| list.iter().map(|i| (i.text.contains("+40"), i.advanced)).collect::<Vec<_>>();
+        let mut list = Vec::new();
+        assert!(merge(&mut list, belt(40, false)));
+        assert!(merge(&mut list, belt(60, false)));
+        assert!(merge(&mut list, belt(40, true)));
+        assert_eq!(state(&list), [(true, true), (false, false)], "the advanced copy replaces its own plain copy only");
+        assert!(!merge(&mut list, belt(40, false)));
+        list.remove(1);
+        assert!(merge(&mut list, belt(60, false)), "a plain copy of the other roll is kept");
     }
 
     #[test]

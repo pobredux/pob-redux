@@ -4,7 +4,7 @@ import { test } from "node:test";
 import ts from "typescript";
 
 const source = readFileSync(new URL("./copied-items.svelte.ts", import.meta.url), "utf8");
-const code = ts.transpile(source.replace(/^import .*;\n/gm, ""), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
+const code = ts.transpile(source.replace(/^import .*;\r?\n/gm, ""), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
 const create = new Function("invoke", "listen", "engine", "build", "gameLocale", "IS_MAIN_WINDOW", "$state", code.replace("export const copiedItems =", "return"));
 const deferred = <T,>() => {
   let resolve!: (value: T) => void;
