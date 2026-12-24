@@ -57,10 +57,10 @@
   );
 
   $effect(() => {
-    const list = gearSlots;
-    if (!opt.slotsSeeded && list.length) {
+    const rares = gearSlots.filter((e) => !e.empty && !e.unique).map((e) => e.slot);
+    if (!opt.slotsSeeded && rares.length) {
       opt.slotsSeeded = true;
-      if (opt.chosen.size === 0) opt.chosen = new Set(list.filter((e) => !e.empty && !e.unique).map((e) => e.slot));
+      if (opt.chosen.size === 0) opt.chosen = new Set(rares);
     }
   });
 
