@@ -698,7 +698,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         ),
         ro(
             "get_copied_items",
-            "Items the player copied in game (Ctrl+C or Ctrl+Alt+C) while Collect items was on, newest first. Pass an item's `text` to preview_item to compare it with what the build wears.",
+            "Items the player copied in game (Ctrl+C or Ctrl+Alt+C) while Collect items was on, newest first. Pass an item's `text` to preview_item to compare it with what the build wears. `kind: \"game\"` marks currency and other game items PoB cannot read: `text` is the game's own, `stack` the stack size.",
             none(),
         ),
         rw(

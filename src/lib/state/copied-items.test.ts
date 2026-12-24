@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import ts from "typescript";
+import { CompiledGameLocale, mergeGameLocaleOverride } from "../game-locale";
 
 const source = readFileSync(new URL("./copied-items.svelte.ts", import.meta.url), "utf8");
 const code = ts.transpile(source.replace(/^import .*;\r?\n/gm, ""), { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 });
@@ -19,7 +20,7 @@ function setup() {
   const listeners = new Map<string, (e: { payload: unknown }) => void>();
   const initial = deferred<ReturnType<typeof status>>();
   const translation = deferred<string>();
-  const preview = deferred<{ raw: string }>();
+  const preview = deferred<{ raw?: string }>();
   const added = deferred<ReturnType<typeof status>>();
   const calls: { name: string; args: unknown }[] = [];
   const parsed: unknown[][] = [];
@@ -94,4 +95,44 @@ test("new-game candidates are accepted even if the build generation repeats", as
   await tick();
   assert.deepEqual(h.calls.at(-1), { name: "copied_items_add", args: { epoch: 3, copied: "new item", text: "PoB item" } });
   assert.deepEqual(h.store.items, [oldItem]);
+});
+
+test("text PoB rejects goes to the game item check as the translated text", async () => {
+  const h = setup();
+  h.emit("copied-items", status(1));
+  h.emit("copied-items:candidate", { epoch: 1, copied: "localized currency" });
+  h.translation.resolve("English currency");
+  h.preview.resolve({});
+  await tick();
+  assert.deepEqual(h.calls.at(-1), { name: "copied_items_add_game", args: { epoch: 1, copied: "localized currency", text: "English currency" } });
+});
+
+test("a game item rejected after a game switch is not sent", async () => {
+  const h = setup();
+  h.emit("copied-items", status(1));
+  h.emit("copied-items:candidate", { epoch: 1, copied: "localized currency" });
+  h.translation.resolve("English currency");
+  await tick();
+  h.emit("copied-items", status(3));
+  h.preview.resolve({});
+  await tick();
+  assert.equal(h.calls.some((c) => c.name === "copied_items_add_game"), false);
+});
+
+test("the Turkish game header translates to the English one the backend checks", () => {
+  // Terms from the PoE2 Turkish game pack.
+  const pack = mergeGameLocaleOverride(
+    null,
+    {
+      clientLabels: { "Item Class": "Eşya Sınıfı", Rarity: "Nadirlik", Currency: "Para Birimi" },
+      itemClasses: { "Stackable Currency": "Biriktirilebilir Para" },
+      bases: { "Scroll of Wisdom": "Bilgelik Parşömeni" },
+    },
+    "poe2",
+    "tr",
+  );
+  const tr = new CompiledGameLocale(pack!);
+  const copied = "Eşya Sınıfı: Biriktirilebilir Para\r\nNadirlik: Para Birimi\r\nBilgelik Parşömeni\r\n--------\r\nİstif Boyutu: 27/40";
+  assert.equal(tr.looksLikeMyClipboard(copied), true);
+  assert.equal(tr.translateClipboardToEnglish(copied), "Item Class: Stackable Currency\nRarity: Currency\nScroll of Wisdom\n--------\nİstif Boyutu: 27/40");
 });

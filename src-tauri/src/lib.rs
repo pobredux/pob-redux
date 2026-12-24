@@ -1776,6 +1776,7 @@ pub fn run() {
             copied_items::copied_items,
             copied_items::copied_items_watch,
             copied_items::copied_items_add,
+            copied_items::copied_items_add_game,
             copied_items::copied_items_remove,
             overlay_window::overlay_window_open,
             overlay_window::overlay_window_close,
