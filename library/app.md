@@ -527,7 +527,8 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   reads as an item lands in **Copied items**, newest first; other clipboard text and entries password managers mark as
   secret are skipped. Game items PoB cannot read (currency, runes, soul cores, essences and the like) are kept too when
   the copy has the game's full header (item class, rarity, name, separator) and PoB's data for the open game knows the
-  name; their row shows the stack size (Scroll of Wisdom ×27) and has no preview. The same text is kept once, a new
+  name; their row shows the stack size (Scroll of Wisdom ×27) and has no preview. PoB's data does not name omens, waystones,
+  tablets or uncut gems in PoE2, or maps, divination cards and sacrifice fragments in PoE1, so copying one of those adds nothing. The same text is kept once, a new
   stack size replaces that stack's row, an advanced copy replaces the plain copy of that item, and the list
   holds 100 items in memory until cleared, the game changes, or the app closes. Clicking a row opens it in the item preview; ✕ removes a row and
   **Clear** empties the list. The assistant reads the same list with get_copied_items (`kind: "game"` with the game's
