@@ -135,12 +135,26 @@ class OptimiseStore {
     return decider.enabled && decider.ready;
   }
 
+  /** The build that ended a run the user did not stop, by generation; the notice shows while it is open. */
+  gearStoppedOn = $state<number | null>(null);
+  skillStoppedOn = $state<number | null>(null);
+
+  get gearStopped() {
+    return this.gearStoppedOn !== null && this.gearStoppedOn === build.info?.generation;
+  }
+
+  get skillStopped() {
+    return this.skillStoppedOn !== null && this.skillStoppedOn === build.info?.generation;
+  }
+
   syncBuild = () => {
     const generation = build.info?.generation;
     if (generation === this.generation) return;
     const first = this.generation === undefined;
     this.generation = generation;
     if (first) return;
+    if (this.running && !this.cancel) this.gearStoppedOn = generation ?? null;
+    if (this.skillRunning && !this.skillCancel) this.skillStoppedOn = generation ?? null;
     this.cancel = true;
     this.skillCancel = true;
     this.itemLevelTouched = false;
@@ -226,6 +240,7 @@ class OptimiseStore {
     if (this.running || !build.loaded) return;
     this.running = true;
     this.cancel = false;
+    this.gearStoppedOn = null;
     this.error = null;
     this.result = null;
     this.applied = new Set();
@@ -260,8 +275,15 @@ class OptimiseStore {
         this.progress = r.progress;
         await new Promise((res) => setTimeout(res, 0));
       }
+      if (r.cancelled && !this.cancel) {
+        this.cancel = true;
+        this.gearStoppedOn = (await engine.getBuild()).generation;
+      }
       if (this.cancel) await engine.gearOptCancel();
-      else this.result = await engine.gearOptResult();
+      else {
+        const res = await engine.gearOptResult();
+        if (!this.cancel) this.result = res;
+      }
       await build.sync();
       if (!this.cancel && this.result && this.result.proposals.length > 0 && this.gearUseDecider && this.canUseDecider) {
         await this.reviewGear(summary);
@@ -316,6 +338,7 @@ class OptimiseStore {
     if (this.skillRunning || !build.loaded || this.skillGroups.size === 0) return;
     this.skillRunning = true;
     this.skillCancel = false;
+    this.skillStoppedOn = null;
     this.skillError = null;
     this.skillResult = null;
     this.skillApplied = new Set();
@@ -344,14 +367,20 @@ class OptimiseStore {
         this.skillProgress = r.progress;
         await new Promise((res) => setTimeout(res, 0));
       }
+      if (r.cancelled && !this.skillCancel) {
+        this.skillCancel = true;
+        this.skillStoppedOn = (await engine.getBuild()).generation;
+      }
       if (this.skillCancel) {
         await engine.skillOptCancel();
       } else {
         const res = await engine.skillOptResult();
-        this.skillResult = res;
-        const choices = new Map<string, string>();
-        for (const s of res.swaps) choices.set(s.id, s.to.gemId);
-        this.skillChoice = choices;
+        if (!this.skillCancel) {
+          this.skillResult = res;
+          const choices = new Map<string, string>();
+          for (const s of res.swaps) choices.set(s.id, s.to.gemId);
+          this.skillChoice = choices;
+        }
       }
       await build.sync();
       if (!this.skillCancel && this.skillResult && this.skillResult.swaps.length > 0 && this.skillUseDecider && this.canUseDecider) {

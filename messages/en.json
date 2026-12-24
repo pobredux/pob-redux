@@ -1910,6 +1910,7 @@
       "match": { "countPlural=one": "Optimize {count} slot", "countPlural=*": "Optimize {count} slots" }
     }
   ],
+  "opt_run_stopped": "The last run stopped because another build was opened or a character was imported, so it has no results.",
   "opt_result": "Result",
   "opt_result_summary": [
     {

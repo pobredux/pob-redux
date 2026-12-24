@@ -453,6 +453,7 @@
               <button class="btn sm primary" onclick={() => opt.run(summary)} disabled={!build.loaded || opt.chosen.size === 0} title={m.opt_run_title()}>{m.opt_run({ count: opt.chosen.size })}</button>
             {/if}
           </div>
+          {#if opt.gearStopped}<div class="dim small" role="status">{m.opt_run_stopped()}</div>{/if}
           {#if opt.error}<div class="err small">{opt.error}</div>{/if}
           {#if opt.gearReviewError}<div class="err small">{opt.gearReviewError}</div>{/if}
         </div>
@@ -655,6 +656,7 @@
               </button>
             {/if}
           </div>
+          {#if opt.skillStopped}<div class="dim small" role="status">{m.opt_run_stopped()}</div>{/if}
           {#if opt.skillError}<div class="err small">{opt.skillError}</div>{/if}
           {#if opt.skillReviewError}<div class="err small">{opt.skillReviewError}</div>{/if}
         </div>

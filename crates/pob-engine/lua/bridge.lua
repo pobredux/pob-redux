@@ -857,6 +857,7 @@ local function openBuild(path, name, xml)
 			return rune and "Rune: " .. rune .. "\n" or ""
 		end)
 	end
+	gearUtil.endOptimiserRuns()
 	local before = build and main.mode == "BUILD" and build.calcsTab and build.calcsTab.mainOutput
 		and { xml = build:SaveDB("code"), path = build.dbFileName or false, name = build.buildName, unsaved = build.unsaved }
 	local reason
@@ -11300,6 +11301,7 @@ end
 
 M.import_character = function(p)
 	local character = cmpUtil.characterData(p)
+	gearUtil.endOptimiserRuns()
 	main:SetMode("BUILD", false, (type(p.name) == "string" and p.name) or character.name or "Imported character")
 	frame()
 	build = main.modes["BUILD"]
@@ -11314,6 +11316,7 @@ M.import_character_into = function(p)
 	ensureBuild()
 	local character = cmpUtil.characterData(p)
 	if not p.tree and not p.gear then error("choose the passive tree, the items and skills, or both", 0) end
+	gearUtil.endOptimiserRuns()
 	cmpUtil.importCharacterParts(character,
 		p.tree and { deleteJewels = p.deleteJewels == true } or nil,
 		p.gear and { deleteEquipment = p.deleteEquipment == true, deleteSkills = p.deleteSkills == true, ignoreWeaponSwap = p.ignoreWeaponSwap == true } or nil)
@@ -18265,7 +18268,9 @@ end
 
 M.gear_opt_step = function(p)
 	ensureBuild()
-	if not gearUtil.gearOpt or not gearUtil.gearOpt.co then error("no gear optimization is running", 0) end
+	local run = gearUtil.gearOpt
+	if run and run.cancelled then return { done = true, cancelled = true, progress = run.progress } end
+	if not run or not run.co then error("no gear optimization is running", 0) end
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
 	while gearUtil.gearOpt.co and coroutine.status(gearUtil.gearOpt.co) ~= "dead" and GetTime() - t0 < budget do
@@ -18288,6 +18293,7 @@ M.gear_opt_cancel = function()
 	local run = gearUtil.gearOpt
 	if run and run.co then
 		run.co = nil
+		run.cancelled = true
 		-- A build loaded since then has its own items.
 		if run.restore and build and build.itemsTab == run.restore.itemsTab then
 			gearUtil.restoreGear(run.restore.original, run.restore.added)
@@ -18295,6 +18301,12 @@ M.gear_opt_cancel = function()
 		run.restore = nil
 	end
 	return { cancelled = true }
+end
+
+-- A run works on the open build and puts its old gear and gems back at the end, over anything imported meanwhile.
+function gearUtil.endOptimiserRuns()
+	M.gear_opt_cancel()
+	M.skill_opt_cancel()
 end
 
 M.gear_opt_result = function()
@@ -18894,7 +18906,9 @@ M.skill_opt_start = function(p)
 end
 
 M.skill_opt_step = function(p)
-	if not gemUtil.skillOpt or not gemUtil.skillOpt.co then error("no skill optimization is running", 0) end
+	local run = gemUtil.skillOpt
+	if run and run.cancelled then return { done = true, cancelled = true, progress = run.progress } end
+	if not run or not run.co then error("no skill optimization is running", 0) end
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
 	while gemUtil.skillOpt.co and coroutine.status(gemUtil.skillOpt.co) ~= "dead" and GetTime() - t0 < budget do
@@ -18916,6 +18930,7 @@ M.skill_opt_cancel = function()
 	local run = gemUtil.skillOpt
 	if run and run.co then
 		run.co = nil
+		run.cancelled = true
 		gemUtil.restoreSkills(run.restore)
 		run.restore = nil
 	end
