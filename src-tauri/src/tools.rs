@@ -590,8 +590,8 @@ fn defs_poe2() -> Vec<ToolDef> {
         ),
         rw(
             "rollback",
-            "Restore a checkpoint, replacing the open build with it. Without a label, the most recent checkpoint. Returns the life, DPS and EHP the checkpoint had.",
-            obj(json!({ "label": prop("string", "Checkpoint label (default: the latest)") }), &[]),
+            "Restore a checkpoint, replacing the open build with it. Without a label, the most recent checkpoint of the open build. A label also brings back the build that new_build or load_build replaced; it fails once the user has opened another build. Returns the life, DPS and EHP the checkpoint had.",
+            obj(json!({ "label": prop("string", "Checkpoint label (default: the open build's latest)") }), &[]),
         ),
         // Tree
         ro(
@@ -1755,6 +1755,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
     let before = if is_read_only(name) { None } else { Some(ctx.snapshot()) };
     let stats = |v: Value| Ok((ctx.with_stats(v, before.as_ref()), true));
     let read = |v: Value| Ok((v, false));
+    let open = |method: &str, params: Value| ctx.call("open_for_tool", json!({ "method": method, "params": params }));
     // The bridge's skill set methods return all of get_skills for the Skills tab.
     let skill_sets = |method: &str, params: Value| -> Result<Value, ToolError> {
         ctx.call(method, params)?;
@@ -1789,21 +1790,21 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
                 if let Some(name) = name {
                     params["name"] = json!(name);
                 }
-                ctx.call("import_maxroll_planner", params)?
+                open("import_maxroll_planner", params)?
             } else if src.starts_with('<') {
-                ctx.call("load_build_xml", json!({ "xml": src, "name": name }))?
+                open("load_build_xml", json!({ "xml": src, "name": name }))?
             } else if is_path && lower.ends_with(".build") {
                 if ctx.game() == Game::Poe1 {
                     return Err(ToolError::Failed("A GGG .build planner file is a PoE2 build. Open a PoE1 build as a PoB code, a link or an .xml file.".into()));
                 }
                 ensure_allowed(ctx, src)?;
                 let json = crate::read_text_lossy(src).map_err(ToolError::Failed)?;
-                ctx.call("import_game_build", json!({ "json": json, "name": name }))?
+                open("import_game_build", json!({ "json": json, "name": name }))?
             } else if is_path {
                 ensure_allowed(ctx, src)?;
-                ctx.call("load_build_file", json!({ "path": src }))?
+                open("load_build_file", json!({ "path": src }))?
             } else {
-                ctx.call("load_build_code", json!({ "code": src, "name": name }))?
+                open("load_build_code", json!({ "code": src, "name": name }))?
             };
             if let (Some(site), Some(page)) = (arg_str(args, "site"), arg_str(args, "page")) {
                 let notes = ctx.call("get_notes", Value::Null)?;
@@ -1825,7 +1826,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             let sec_arg = args.get("bloodline").or_else(|| args.get("secondary_ascend_class_id")).cloned().unwrap_or(Value::Null);
             stats(with_game(
                 ctx,
-                ctx.call(
+                open(
                     "new_build",
                     json!({
                         "name": arg_str(args, "name"),
