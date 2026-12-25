@@ -1,0 +1,147 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 17:49:02 -0800
+Subject: [PATCH] Make Stampede follow Movement Speed, and count Vivid
+ Stampede's leaps and wisps
+
+Stampede uses its own charge speed and Movement Speed instead of the weapon's attack time. Config sets the charge distance, the patches under the enemy and the leap that hits.
+---
+ src/Data/SkillStatMap.lua     | 14 ++++++++++++++
+ src/Modules/CalcOffence.lua   | 24 ++++++++++++++++++++++++
+ src/Modules/CalcSections.lua  |  5 +++++
+ src/Modules/ConfigOptions.lua | 11 +++++++++++
+ src/Modules/ModParser.lua     |  6 ++++++
+ 5 files changed, 60 insertions(+)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index abf161d6f..227b627cd 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3899,6 +3899,20 @@ return function(mod, flag, skill)
+ ["supported_minion_skill_gem_level_+"] = {
+ 	mod("SupportedGemProperty", "LIST", { keyword = "grants_active_skill", key = "level", value = nil }, 0, 0, { type = "GemTag", gemTag = "Minion" }),
+ },
++["active_skill_base_attack_time_override"] = {
++	skill("footstepTime", nil),
++	div = 1000,
++},
++["shield_charge_base_movement_speed"] = {
++	skill("chargeSpeed", nil),
++},
++["skill_jagged_ground_base_duration_ms"] = {
++	skill("jaggedGroundDuration", nil),
++	div = 1000,
++},
++["vivid_stag_cascade_number_of_damaging_areas"] = {
++	skill("stagLeaps", nil),
++},
+ -- Remnant stats
+ ["remnants_affect_allies_in_presence_instead"] = {
+ 	flag("RemnantsAffectAllies"),
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index a72ff23ff..ea52977fe 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2197,6 +2197,21 @@ local function calcOffence(env, actor, activeSkill)
+ 			breakdown.LinkEffectMod = breakdown.mod(skillModList, skillCfg, "LinkEffect", "BuffEffect")
+ 		end
+ 	end
++	if skillData.jaggedGroundDuration then
++		output.JaggedGroundDuration = skillData.jaggedGroundDuration * calcLib.mod(skillModList, skillCfg, "Duration")
++	end
++	local statSetInfo = env.mode == "CALCS" and activeSkill.activeEffect.statSetCalcs or activeSkill.activeEffect.statSet
++	if skillData.footstepTime and statSetInfo.statSet.label == "Explosion" then
++		skillData.dpsMultiplier = m_max(skillModList:Sum("BASE", skillCfg, "Multiplier:StampedePatches"), 1)
++	end
++	if skillData.stagLeaps then
++		output.StagLeaps = skillData.stagLeaps
++		local wispDistance = skillModList:Sum("BASE", skillCfg, "VividWispDistance")
++		if wispDistance > 0 then
++			output.StagsPerTrigger = skillModList:Sum("BASE", skillCfg, "MaximumVividWisps")
++			output.VividWispsPerSecond = data.misc.PlayerMovementSpeed / 10 * (actor.output.EffectiveMovementSpeedMod or 1) / wispDistance
++		end
++	end
+ 	if activeSkill.skillTypes[SkillType.GeneratesRemnants] then
+ 		local remnantEffectMod = calcLib.mod(skillModList, skillCfg, "RemnantEffect")
+ 		output.RemnantsAffectAllies = skillModList:Flag(skillCfg, "RemnantsAffectAllies") or nil
+@@ -3608,6 +3623,11 @@ local function calcOffence(env, actor, activeSkill)
+ 			else
+ 				baseTime = (skillData.castTimeOverride or activeSkill.activeEffect.grantedEffect.castTime or 1) + skillModList:Sum("BASE", cfg, "Speed")
+ 			end
++			if skillData.footstepTime and skillData.chargeSpeed then
++				local distance = m_max(skillModList:Sum("BASE", skillCfg, "Multiplier:StampedeDistance"), 1) * 10
++				baseTime = m_max(distance / skillData.chargeSpeed, skillData.footstepTime)
++				globalOutput.StampedeFootsteps = m_max(m_floor(distance / (skillData.chargeSpeed * skillData.footstepTime)), 1)
++			end
+ 			output.BaseTime = baseTime
+ 			local more = skillModList:More(cfg, "Speed")
+ 			output.Repeats = globalOutput.Repeats or 1
+@@ -3697,6 +3717,10 @@ local function calcOffence(env, actor, activeSkill)
+ 				skillModList:NewMod("Multiplier:TraumaStacks", "BASE", skillModList:Sum("BASE", skillCfg, "Multiplier:SustainableTraumaStacks"), "Maximum Sustainable Trauma Stacks")
+ 			end
+ 			local inc = skillModList:Sum("INC", cfg, "Speed")
++			if skillData.footstepTime and skillData.chargeSpeed then
++				inc = skillFlags.totem and 0 or ((actor.output.MovementSpeedMod or 1) - 1) * 100
++				more = 1
++			end
+ 
+ 			if skillFlags.warcry then
+ 				output.Speed = 1 / output.WarcryCastTime
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 6772bd9d0..4c86fd596 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -873,6 +873,11 @@ return {
+ 	{ label = "Life per Remnant", haveOutput = "LifeGainPerRemnant", { format = "{0:output:LifeGainPerRemnant}",
+ 		{ breakdown = "LifeGainPerRemnant" },
+ 	}, },
++	{ label = "Stampede Footsteps", haveOutput = "StampedeFootsteps", { format = "{0:output:StampedeFootsteps}", }, },
++	{ label = "Jagged Ground Dur.", haveOutput = "JaggedGroundDuration", { format = "{2:output:JaggedGroundDuration}s", }, },
++	{ label = "Leaps per Stag", haveOutput = "StagLeaps", { format = "{0:output:StagLeaps}", }, },
++	{ label = "Max Stags per Trigger", haveOutput = "StagsPerTrigger", { format = "{0:output:StagsPerTrigger}", }, },
++	{ label = "Wisps/s while moving", haveOutput = "VividWispsPerSecond", { format = "{2:output:VividWispsPerSecond}", }, },
+ 	{ label = "Remnant Range", haveOutput = "RemnantInfinitePickupRange", { format = "Any distance", }, },
+ 	{ label = "Remnant Duration", haveOutput = "RemnantDuration", { format = "{1:output:RemnantDuration}s", }, },
+ 	{ label = "Remnant on Kill", haveOutput = "RemnantOnKillChance", { format = "{0:output:RemnantOnKillChance}%", { modName = "RemnantOnKillChance", cfg = "skill" }, }, },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 24d77472b..d36b53e7b 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -200,6 +200,17 @@ local configSettings = {
+ 	{ var = "firestormFireInfused", type = "check", label = "Fire Infused?", ifSkill = "Firestorm", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:FirestormFireInfused", "FLAG", true, "Config", { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsumeFireInfusion" }, neg = true })
+ 	end },
++	{ label = "Stampede:", ifSkill = "Stampede" },
++	{ var = "stampedeDistance", type = "count", label = "Charge distance (metres):", ifSkill = "Stampede", defaultPlaceholderState = 5, tooltip = "Sets how long each Stampede takes. The charge covers 7 metres per second before Movement Speed.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:StampedeDistance", "BASE", val, "Config")
++	end },
++	{ var = "stampedePatches", type = "count", label = "Jagged Ground patches under the enemy:", ifSkill = "Stampede", defaultPlaceholderState = 1, tooltip = "Each patch explodes once, so the DPS of the Explosion part is multiplied by this number.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:StampedePatches", "BASE", val, "Config")
++	end },
++	{ label = "Vivid Stampede:", ifSkill = "Vivid Stampede" },
++	{ var = "vividStagLeap", type = "count", label = "Leap that hits the enemy (1 to 4):", ifSkill = "Vivid Stampede", defaultPlaceholderState = 1, tooltip = "Bonuses per leap grow with each leap a Stag has made.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:VividStagLeap", "BASE", m_max(m_min(val, 4), 1), "Config")
++	end },
+ 	{ label = "Rend:", ifSkill = "Rend" },
+ 	{ var = "rendBuff", type = "check", label = "Is the Rend Buff active?", ifSkill = "Rend", tooltip = "Rend consumes a Power Charge to grant damage Gained as Extra Lightning Damage.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:RendBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index ded7db9da..952b6a2cc 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -6407,6 +6407,12 @@ local specialModList = {
+ 	["remnants have (%d+)%% increased effect"] = function(num) return { mod("RemnantEffect", "INC", num) } end,
+ 	["remnants you create have (%d+)%% increased effect"] = function(num) return { mod("RemnantEffect", "INC", num) } end,
+ 	["remnants you create have (%d+)%% increased effect per (%d+) tribute"] = function(num, _, div) return { mod("RemnantEffect", "INC", num, { type = "PerStat", stat = "Tribute", actor = "parent", div = tonumber(div) }) } end,
++	["gain a vivid wisp for every (%d+) metres you move, up to a maximum of (%d+)"] = function(num, _, max) return {
++		mod("VividWispDistance", "BASE", num, { type = "SkillName", skillName = "Vivid Stampede" }),
++		mod("MaximumVividWisps", "BASE", tonumber(max), { type = "SkillName", skillName = "Vivid Stampede" }),
++	} end,
++	["stags deal (%d+)%% more damage per leap"] = function(num) return { mod("Damage", "MORE", num, { type = "SkillName", skillName = "Vivid Stampede" }, { type = "Multiplier", var = "VividStagLeap" }) } end,
++	["stags have (%d+)%% more shock magnitude per leap"] = function(num) return { mod("EnemyShockMagnitude", "MORE", num, { type = "SkillName", skillName = "Vivid Stampede" }, { type = "Multiplier", var = "VividStagLeap" }) } end,
+ 	["remnants you create have (%d+)%% reduced effect"] = function(num) return { mod("RemnantEffect", "INC", -num) } end,
+ 	["(%d+)%% chance for remnants you pick up to count as picking up an additional remnant"] = function(num) return { mod("ExtraRemnantCollectedChance", "BASE", num) } end,
+ 	["remnants can be collected from (%d+)%% further away"] = function(num) return { mod("RemnantPickupRange", "INC", num) } end,
+-- 
+2.56.1.windows.1
+

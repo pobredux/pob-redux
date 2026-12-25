@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 17:35:53 -0800
+Date: Thu, 24 Dec 2026 17:49:02 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2102 +++++++++++++++++++++--------------------
- 1 file changed, 1096 insertions(+), 1006 deletions(-)
+ src/Data/ModCache.lua | 2108 +++++++++++++++++++++--------------------
+ 1 file changed, 1099 insertions(+), 1009 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..73b8144b8 100644
+index aca8ed6bf..62e409dd5 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -4464,6 +4464,15 @@ index aca8ed6bf..73b8144b8 100644
  c["Gain Unholy Might for 10 seconds when your Minions Revive Your Minions Gain Unholy Might for 10 seconds when they Revive"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:UnholyMight",type="FLAG",value=true}}}},"  when your s Revive Your Minions Gain   when they Revive "}
  c["Gain a 20 Glory on reaching Maximum Rage"]={nil,"a 20 Glory on reaching Maximum Rage "}
  c["Gain a Divine Charge on Hit"]={nil,"a Divine Charge on Hit "}
+@@ -9323,7 +9444,7 @@ c["Gain a Primal Owl Feather every 4 seconds, up to a maximum of 3 Expend an Owl
+ c["Gain a Primal Owl Feather every 4 seconds, up to a maximum of 3 Expend an Owl Feather when you Dodge to trigger Primal Bounty Grants Skill: Primal Bounty"]={nil,"a Primal Owl Feather every 4 seconds, up to a maximum of 3 Expend an Owl Feather when you Dodge to trigger Primal Bounty Grants Skill: Primal Bounty "}
+ c["Gain a Spirit Charge every second"]={nil,"a Spirit Charge every second "}
+ c["Gain a Spirit Charge on Kill"]={nil,"a Spirit Charge  "}
+-c["Gain a Vivid Wisp for every 10 metres you move, up to a maximum of 3"]={nil,"a Vivid Wisp for every 10 metres you move, up to a maximum of 3 "}
++c["Gain a Vivid Wisp for every 10 metres you move, up to a maximum of 3"]={{[1]={[1]={skillName="Vivid Stampede",type="SkillName"},flags=0,keywordFlags=0,name="VividWispDistance",type="BASE",value=10},[2]={[1]={skillName="Vivid Stampede",type="SkillName"},flags=0,keywordFlags=0,name="MaximumVividWisps",type="BASE",value=3}},nil}
+ c["Gain a Vivid Wisp for every 10 metres you move, up to a maximum of 3 Expend all Vivid Wisps to trigger Vivid Stampede when you Attack"]={nil,"a Vivid Wisp for every 10 metres you move, up to a maximum of 3 Expend all Vivid Wisps to trigger Vivid Stampede when you Attack "}
+ c["Gain a Vivid Wisp for every 10 metres you move, up to a maximum of 3 Expend all Vivid Wisps to trigger Vivid Stampede when you Attack Grants Skill: Vivid Stampede"]={nil,"a Vivid Wisp for every 10 metres you move, up to a maximum of 3 Expend all Vivid Wisps to trigger Vivid Stampede when you Attack Grants Skill: Vivid Stampede "}
+ c["Gain a Vivid Wisp when Vivid Stampede ends"]={nil,"a Vivid Wisp when Vivid Stampede ends "}
 @@ -9333,8 +9454,7 @@ c["Gain a Void Charge every 0.5 seconds"]={nil,"a Void Charge every 0.5 seconds
  c["Gain a random Charge on reaching Maximum Rage, no more than once every 4.5 seconds"]={nil,"a random Charge on reaching Maximum Rage, no more than once every 4.5 seconds "}
  c["Gain a random Charge on reaching Maximum Rage, no more than once every 6 seconds"]={nil,"a random Charge on reaching Maximum Rage, no more than once every 6 seconds "}
@@ -5812,7 +5821,7 @@ index aca8ed6bf..73b8144b8 100644
  c["Spells Cast by Totems have 2% increased Cast Speed"]={{[1]={flags=18,keywordFlags=16384,name="Speed",type="INC",value=2}},nil}
  c["Spells Cast by Totems have 4% increased Cast Speed"]={{[1]={flags=18,keywordFlags=16384,name="Speed",type="INC",value=4}},nil}
  c["Spells Cast by Totems have 5% increased Cast Speed"]={{[1]={flags=18,keywordFlags=16384,name="Speed",type="INC",value=5}},nil}
-@@ -11755,11 +11866,11 @@ c["Spells have 30% increased Area of Effect if you haven't Cast a Spell Recently
+@@ -11755,47 +11866,38 @@ c["Spells have 30% increased Area of Effect if you haven't Cast a Spell Recently
  c["Spells have a 25% chance to inflict Withered for 4 seconds on Hit"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanWither",type="FLAG",value=true}},nil}
  c["Spells which cost Life Gain 100% of Damage as Extra Physical Damage"]={{[1]={[1]={statList={[1]="LifeCost",[2]="LifePerSecondCost"},threshold=1,type="StatThreshold"},flags=0,keywordFlags=131072,name="DamageGainAsPhysical",type="BASE",value=100}},nil}
  c["Spells which cost Life Gain 120% of Damage as Extra Physical Damage"]={{[1]={[1]={statList={[1]="LifeCost",[2]="LifePerSecondCost"},threshold=1,type="StatThreshold"},flags=0,keywordFlags=131072,name="DamageGainAsPhysical",type="BASE",value=120}},nil}
@@ -5827,7 +5836,15 @@ index aca8ed6bf..73b8144b8 100644
  c["Spend a Frenzy Charge if able when Hitting an enemy to Trigger Buried Blade"]={nil,"Spend a Frenzy Charge if able when Hitting an enemy to Trigger Buried Blade "}
  c["Spend a Power Charge if able when you Hit an enemy to Trigger Moonbeams"]={nil,"Spend a Power Charge if able when you Hit an enemy to Trigger Moonbeams "}
  c["Spend an Endurance Charge if able when you Slam to Trigger Crater"]={nil,"Spend an Endurance Charge if able when you Slam to Trigger Crater "}
-@@ -11773,29 +11884,20 @@ c["Storm and Plant Spells:"]={nil,"Storm and Plant Spells: "}
+ c["Spreads Tar when you take a Critical Hit"]={nil,"Spreads Tar when you take a Critical Hit "}
+-c["Stags deal 20% more damage per leap"]={nil,"Stags deal 20% more damage per leap "}
++c["Stags deal 20% more damage per leap"]={{[1]={[1]={skillName="Vivid Stampede",type="SkillName"},[2]={type="Multiplier",var="VividStagLeap"},flags=0,keywordFlags=0,name="Damage",type="MORE",value=20}},nil}
+ c["Stags deal 20% more damage per leap Stags have 20% more Shock Magnitude per leap"]={nil,"Stags deal 20% more damage per leap Stags have 20% more Shock Magnitude per leap "}
+-c["Stags have 20% more Shock Magnitude per leap"]={nil,"Stags have 20% more Shock Magnitude per leap "}
++c["Stags have 20% more Shock Magnitude per leap"]={{[1]={[1]={skillName="Vivid Stampede",type="SkillName"},[2]={type="Multiplier",var="VividStagLeap"},flags=0,keywordFlags=0,name="EnemyShockMagnitude",type="MORE",value=20}},nil}
+ c["Steal Power, Frenzy, and Endurance Charges on Hit"]={nil,"Steal Power, Frenzy, and Endurance Charges on Hit "}
+ c["Storm Skills have +1 to Limit"]={{[1]={[1]={skillType=254,type="SkillType"},flags=0,keywordFlags=0,name="SkillLimit",type="BASE",value="1"}},nil}
+ c["Storm and Plant Spells:"]={nil,"Storm and Plant Spells: "}
  c["Storm and Plant Spells: deal 50% more damage"]={nil,"Storm and Plant Spells: deal 50% more damage "}
  c["Storm and Plant Spells: deal 50% more damage cost 50% less"]={{},"Storm and Plant Spells: deal 50% more damage % less "}
  c["Storm and Plant Spells: deal 50% more damage cost 50% less have 75% less duration"]={{[1]={[1]={skillTypeList={[1]=254,[2]=251},type="SkillType"},flags=0,keywordFlags=131072,name="Damage",type="MORE",value=50},[2]={[1]={skillTypeList={[1]=254,[2]=251},type="SkillType"},flags=0,keywordFlags=131072,name="Cost",type="MORE",value=-50},[3]={[1]={skillTypeList={[1]=254,[2]=251},type="SkillType"},flags=0,keywordFlags=131072,name="Duration",type="MORE",value=-75}},nil}
