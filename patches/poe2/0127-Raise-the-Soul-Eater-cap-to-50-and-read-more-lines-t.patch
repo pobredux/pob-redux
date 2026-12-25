@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 11:05:53 -0800
+Subject: [PATCH] Raise the Soul Eater cap to 50 and read more lines that eat
+ Souls
+
+---
+ src/Modules/CalcSetup.lua     | 3 ++-
+ src/Modules/ConfigOptions.lua | 2 +-
+ src/Modules/ModParser.lua     | 2 ++
+ 3 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index acdb14b80..6ee9c4c20 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1095,12 +1095,13 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 		modDB:NewMod("ShadeLimit", "BASE", data.gameConstants["BaseMaximumNumberOfShadesLimit"], "Base")
+ 		modDB:NewMod("Condition:Ambushing", "FLAG", true, "Base", { type = "SkillType", skillType = SkillType.Attack }, { type = "SkillType", skillTypeList = { SkillType.Triggered, SkillType.ThrowsTrap, SkillType.DoesNotBreakStealth }, neg = true }, { type = "Condition", varList = { "InStealth", "EclipseActive" } })
+ 		modDB:NewMod("Condition:Ambushing", "FLAG", true, "Base", { type = "SkillType", skillType = SkillType.TriggeredByTrap }, { type = "Condition", var = "DetonateFromStealth" })
+-		modDB:NewMod("SoulEaterMax", "BASE", 45, "Base")
++		modDB:NewMod("SoulEaterMax", "BASE", 50, "Base")
+ 		modDB:NewMod("Multiplier:IntensityLimit", "BASE", 3, "Base")
+ 		modDB:NewMod("Multiplier:DemonFlameMaximum", "BASE", 10, "Base")
+ 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Attack, { type = "Multiplier", var = "SoulEater"})
+ 		modDB:NewMod("Speed", "INC", 1, "Base", ModFlag.Cast, { type = "Multiplier", var = "SoulEater" })
+ 		modDB:NewMod("WarcrySpeed", "INC", 1, "Base", 0, KeywordFlag.Warcry, { type = "Multiplier", var = "SoulEater" })
++		modDB:NewMod("TotemPlacementSpeed", "INC", 1, "Base", { type = "Multiplier", var = "SoulEater" })
+ 		modDB:NewMod("ActiveTrapLimit", "BASE", data.gameConstants["TrapBaseLimit"], "Base")
+ 		modDB:NewMod("ActiveMineLimit", "BASE", data.characterConstants["base_number_of_remote_mines_allowed"] or 0, "Base")
+ 		modDB:NewMod("MineThrowCount", "BASE", 1, "Base")
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 01e66c465..3dd786808 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1307,7 +1307,7 @@ Huge sets the radius to 11.
+ 	{ var = "multiplierKillstreak", type = "count", label = "Killstreak:", ifMult = "Killstreak", tooltip = "Killstreak grants the following:\n\t25: 15% more Evasion Rating and ^x88FFFFEnergy Shield\n\t150: 30% increased Damage\n\t200: Enemies in your Presence are Haunted\n\t250: 8% increased Skill Speed\n\t450: 10% increased Movement Speed\nThe other milestones are not calculated.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:Killstreak", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+-	{ var = "multiplierSoulEater", type = "count", label = "# of Soul Eater Stacks:", ifFlag = "Condition:CanHaveSoulEater", tooltip = "Soul Eater grants the following, up to a base of 45 stacks:\n\t5% increased Attack Speed\n\t5% increased Cast Speed\n\t1% increased character size per stack.", apply = function(val, modList, enemyModList)
++	{ var = "multiplierSoulEater", type = "count", label = "# of Soul Eater Stacks:", ifFlag = "Condition:CanHaveSoulEater", tooltip = "Each eaten Soul grants 1% increased Skill Speed, up to a base of 50 Souls.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:SoulEaterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+ 	{ var = "conditionFocused", type = "check", label = "Are you Focused?", ifCond = "Focused", apply = function(val, modList, enemyModList)
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index e7dde3c42..ef291c731 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5367,6 +5367,8 @@ local specialModList = {
+ 	["counterattacks have a (%d+)%% chance to debilitate on hit for (%d+) seconds?"] = function (num) return { mod("DebilitateChance", "BASE", num) } end,
+ 	["retaliation skills debilitate enemies for (%d+) seconds on hit"] = function (duration) return { mod("DebilitateChance", "BASE", 100) } end,
+ 	["eat a soul when you hit a unique enemy, no more than once every second"] = { flag("Condition:CanHaveSoulEater") },
++	["eat a soul when you hit a unique enemy, no more than once every [%d%.]+ seconds"] = { flag("Condition:CanHaveSoulEater") },
++	["eat a soul when you hit an enemy with an open weakness"] = { flag("Condition:CanHaveSoulEater") },
+ 	["eat a soul when you hit a rare or unique enemy, no more than once every [%d%.]+ seconds"] = { flag("Condition:CanHaveSoulEater") },
+ 	["(%d+)%% chance to gain soul eater for (%d+) seconds on killing blow against rare and unique enemies with double strike or dual strike"] = { flag("Condition:CanHaveSoulEater") },
+ 	["maximum (%d+) eaten souls"] = function(num) return { mod("SoulEaterMax", "OVERRIDE", num) } end,
+-- 
+2.56.1.windows.1
+
