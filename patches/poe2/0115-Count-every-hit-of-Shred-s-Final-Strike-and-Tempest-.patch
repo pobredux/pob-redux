@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 21:21:09 -0800
+Subject: [PATCH] Count every hit of Shred's Final Strike and Tempest Flurry's
+ Third Strike
+
+Their skill text says the final Shred attack Strikes twice, and the third Tempest Flurry use Strikes three times.
+---
+ src/Data/Skills/act_int.lua | 3 +++
+ src/Data/Skills/other.lua   | 3 +++
+ 2 files changed, 6 insertions(+)
+
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index 9a9011824..62a751f28 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -22282,6 +22282,9 @@ skills["TempestFlurryPlayer"] = {
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
++			baseMods = {
++				skill("dpsMultiplier", 3),
++			},
+ 			constantStats = {
+ 				{ "statset_index_for_third_animation_combo_index", 1 },
+ 				{ "statset_index_for_final_animation_combo_index", 2 },
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index f68ebe8dc..1e7e73f27 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -16474,6 +16474,9 @@ skills["WolfShredPlayer"] = {
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
++			baseMods = {
++				skill("dpsMultiplier", 2),
++			},
+ 			constantStats = {
+ 				{ "statset_index_for_third_animation_combo_index", 1 },
+ 				{ "statset_index_for_fourth_animation_combo_index", 1 },
+-- 
+2.56.1.windows.1
+
