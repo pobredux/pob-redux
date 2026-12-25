@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 18:51:50 -0800
+Date: Thu, 24 Dec 2026 19:29:53 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2158 +++++++++++++++++++++--------------------
- 1 file changed, 1124 insertions(+), 1034 deletions(-)
+ src/Data/ModCache.lua | 2164 +++++++++++++++++++++--------------------
+ 1 file changed, 1127 insertions(+), 1037 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..a9c8cd18e 100644
+index aca8ed6bf..c2880e44d 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -4055,11 +4055,13 @@ index aca8ed6bf..a9c8cd18e 100644
  c["Every 5 Rage also grants 5% of Damage taken Recouped as Life"]={{[1]={[1]={div=5,type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=5}},nil}
  c["Every 5 seconds, gain a Verisium Infusion"]={nil,"Every 5 seconds, gain a Verisium Infusion "}
  c["Every 5 seconds, gain a Verisium Infusion 130% increased Armour and Energy Shield"]={nil,"Every 5 seconds, gain a Verisium Infusion 130% increased Armour and Energy Shield "}
-@@ -8770,12 +8886,12 @@ c["Every Rage also grants 2% increased Spell Damage"]={{[1]={[1]={type="Multipli
+@@ -8769,13 +8885,13 @@ c["Every Rage also grants 1% increased physical Damage Taken"]={{[1]={[1]={type=
+ c["Every Rage also grants 2% increased Spell Damage"]={{[1]={[1]={type="Multiplier",var="RageEffect"},flags=2,keywordFlags=0,name="Damage",type="INC",value=2}},nil}
  c["Every Rage also grants 2% increased Stun Threshold"]={{[1]={[1]={type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=2}},nil}
  c["Every Rage also grants you 1% increased Minion Damage"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="player",type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="Damage",type="INC",value=1}}}},nil}
- c["Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area"]={nil,"Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area "}
+-c["Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area"]={nil,"Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area "}
 -c["Every five Rage also grants you 2% increased Minion Attack Speed"]={nil,"Every five Rage also grants you 2% increased Minion Attack Speed "}
++c["Every Third Slam skill that doesn't create Fissures which you use yourself causes 3 additional Aftershocks ahead and to each side of the initial area"]={{[1]={[1]={skillType=93,type="SkillType"},[2]={neg=true,skillType=164,type="SkillType"},[3]={limit=3,type="Multiplier",var="MountainSplitterAftershocks"},flags=0,keywordFlags=0,name="AftershockChance",type="BASE",value=33.333333333333},[2]={flags=0,keywordFlags=0,name="HasMountainSplitter",type="FLAG",value=true}},nil}
 +c["Every five Rage also grants you 2% increased Minion Attack Speed"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="player",div=5,type="Multiplier",var="RageEffect"},flags=1,keywordFlags=0,name="Speed",type="INC",value=2}}}},nil}
  c["Every five Rage also grants you 2% increased Minion Attack Speed Every Rage also grants you 1% increased Minion Damage"]={nil,"Every five Rage also grants you 2% increased Minion Attack Speed Every Rage also grants you 1% increased Minion Damage "}
 -c["Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted"]={nil,"Every second Slam Skill you use while Shapeshifted is Ancestrally Boosted "}
@@ -6265,7 +6267,7 @@ index aca8ed6bf..a9c8cd18e 100644
  c["Your Hits can Penetrate Elemental Resistances down to a minimum of -50%"]={{[1]={flags=0,keywordFlags=262144,name="ElementalPenetrationMinimum",type="BASE",value=-50}},nil}
  c["Your Hits can only Kill Frozen Enemies"]={nil,"Your Hits can only Kill Frozen Enemies "}
  c["Your Hits cannot Stun enemies"]={nil,"Your Hits cannot Stun enemies "}
-@@ -12373,8 +12473,8 @@ c["Your Melee Totems can be Overgrown"]={nil,"Your Melee Totems can be Overgrown
+@@ -12373,33 +12473,32 @@ c["Your Melee Totems can be Overgrown"]={nil,"Your Melee Totems can be Overgrown
  c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have:"]={nil,"Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: "}
  c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time"]={nil,"Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time "}
  c["Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage"]={nil,"Your Melee Totems can be Overgrown nSkills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage "}
@@ -6276,7 +6278,9 @@ index aca8ed6bf..a9c8cd18e 100644
  c["Your Minions Gain Unholy Might for 10 seconds when they Revive All Damage dealt by Minions Contributes to Freeze Buildup"]={nil,"Your Minions Gain Unholy Might for 10 seconds when they Revive All Damage dealt by Minions Contributes to Freeze Buildup "}
  c["Your Minions are Gigantic"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Gigantic",type="FLAG",value=true}}}},nil}
  c["Your Minions are Gigantic if they have Revived Recently"]={nil,"Your Minions are Gigantic if they have Revived Recently "}
-@@ -12383,22 +12483,21 @@ c["Your Offerings affect you instead of your Minions"]={{[1]={[1]={skillNameList
+-c["Your Molten Fissures Aftershock every 4 seconds"]={nil,"Your Molten Fissures Aftershock every 4 seconds "}
++c["Your Molten Fissures Aftershock every 4 seconds"]={{[1]={flags=0,keywordFlags=0,name="FissureAftershockRate",type="BASE",value=0.25}},nil}
+ c["Your Offerings affect you instead of your Minions"]={{[1]={[1]={skillNameList={[1]="Bone Offering",[2]="Pain Offering",[3]="Soul Offering"},type="SkillName"},flags=0,keywordFlags=0,name="ExtraSkillMod",type="LIST",value={mod={flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="buffNotPlayer",value=false}}}},[2]={[1]={skillNameList={[1]="Bone Offering",[2]="Pain Offering",[3]="Soul Offering"},type="SkillName"},flags=0,keywordFlags=0,name="ExtraSkillMod",type="LIST",value={mod={flags=0,keywordFlags=0,name="SkillData",type="LIST",value={key="buffMinions",value=false}}}}},nil}
  c["Your Offerings can target Enemies in Culling range"]={nil,"Your Offerings can target Enemies in Culling range "}
  c["Your Offerings can target Enemies in Culling range Your Offerings affect you instead of your Minions"]={nil,"Your Offerings can target Enemies in Culling range Your Offerings affect you instead of your Minions "}
  c["Your Offerings can target Enemies in Culling range Your Offerings affect you instead of your Minions Offerings created by Culling Enemies have 1% increased Effect per Power of Culled Enemy"]={nil,"Your Offerings can target Enemies in Culling range Your Offerings affect you instead of your Minions Offerings created by Culling Enemies have 1% increased Effect per Power of Culled Enemy "}
@@ -6302,10 +6306,12 @@ index aca8ed6bf..a9c8cd18e 100644
 +c["Your Totems apply Ravenous on Hit for 8 seconds"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="LifeLeechAmount",type="MORE",value=100}},nil}
  c["Your Totems cannot die if they have been Summoned Recently"]={nil,"Your Totems cannot die if they have been Summoned Recently "}
 -c["Your Totems grant Onslaught to allies in their Presence if they have been Summoned for 4 seconds"]={nil,"Your Totems grant Onslaught to allies in their Presence if they have been Summoned for 4 seconds "}
+-c["Your Warcries cause your Molten Fissures to Aftershock"]={nil,"Your Warcries cause your Molten Fissures to Aftershock "}
 +c["Your Totems grant Onslaught to allies in their Presence if they have been Summoned for 4 seconds"]={{[1]={[1]={type="Condition",var="HaveTotem"},flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},nil}
- c["Your Warcries cause your Molten Fissures to Aftershock"]={nil,"Your Warcries cause your Molten Fissures to Aftershock "}
++c["Your Warcries cause your Molten Fissures to Aftershock"]={{[1]={[1]={div=0.01,type="Multiplier",var="WarcriesOnFissures"},flags=0,keywordFlags=0,name="FissureAftershockRate",type="BASE",value=0.01},[2]={flags=0,keywordFlags=0,name="WarcriesAftershockFissures",type="FLAG",value=true}},nil}
  c["Your base Energy Shield Recharge Delay is 10 seconds"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldRechargeBase",type="OVERRIDE",value=10}},nil}
  c["Your maximum Energy Shield is equal to 250% of your Strength"]={{[1]={[1]={percent=250,stat="Str",type="PercentStat"},flags=0,keywordFlags=0,name="EnergyShield",type="OVERRIDE",value=1}},nil}
+ c["Your maximum Energy Shield is equal to 300% of your Strength"]={{[1]={[1]={percent=300,stat="Str",type="PercentStat"},flags=0,keywordFlags=0,name="EnergyShield",type="OVERRIDE",value=1}},nil}
 @@ -12411,15 +12510,13 @@ c["Your other Modifiers to Rarity of Items found do not apply 85% increased Rari
  c["Your other Modifiers to Rarity of Items found do not apply Wind Skills which can be boosted by Elemental Ground Surfaces count"]={nil,"Your other Modifiers to Rarity of Items found do not apply Wind Skills which can be boosted by Elemental Ground Surfaces count "}
  c["Your speed is unaffected by Slows"]={{[1]={flags=0,keywordFlags=0,name="UnaffectedBySlows",type="FLAG",value=true}},nil}
