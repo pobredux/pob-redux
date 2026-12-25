@@ -1,0 +1,123 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 18:14:44 -0800
+Subject: [PATCH] Let Life Overflow count for Effective Hit Pool
+
+Config sets how full Life is, up to 150%, for builds whose Leech, Flasks or Regeneration can Overflow Life. Above 100% you are on Full Life, and Leech that can Overflow keeps running. Life gained when hit does not Overflow. Also reads the Frenzy Charge line of Bait and Switch.
+---
+ src/Modules/BuildDisplayStats.lua |  1 +
+ src/Modules/CalcDefence.lua       | 14 ++++++++++++--
+ src/Modules/CalcSections.lua      |  1 +
+ src/Modules/ConfigOptions.lua     |  3 +++
+ src/Modules/ModParser.lua         |  4 ++++
+ 5 files changed, 21 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
+index 17d450fd5..0af2ea27a 100644
+--- a/src/Modules/BuildDisplayStats.lua
++++ b/src/Modules/BuildDisplayStats.lua
+@@ -155,6 +155,7 @@ local displayStats = {
+ 	{ stat = "Spec:LifeInc", label = "%Inc Life", fmt = "d%%", color = colorCodes.LIFE, condFunc = function(v,o) return v > 0 and o.Life > 1 end },
+ 	{ stat = "LifeUnreserved", label = "Unreserved Life", fmt = "d", color = colorCodes.LIFE, condFunc = function(v,o) return v < o.Life end, compPercent = true, warnFunc = function(v) return v <= 0 and "Your unreserved Life is below 1" end, breakdown = "LifeReserved", modNames = { "" } },
+ 	{ stat = "LifeRecoverable", label = "Life Recoverable", fmt = "d", color = colorCodes.LIFE, condFunc = function(v,o) return v < o.LifeUnreserved end, },
++	{ stat = "LifeRecoverable", label = "Life with Overflow", fmt = "d", color = colorCodes.LIFE, condFunc = function(v,o) return (o.LifeOverflow or 0) > 0 end, },
+ 	{ stat = "LifeUnreservedPercent", label = "Unreserved Life", fmt = "d%%", color = colorCodes.LIFE, condFunc = function(v,o) return v < 100 end, breakdown = "LifeReserved", modNames = { "" } },
+ 	{ stat = "LifeRegenRecovery", label = "Life Regen", fmt = ".1f", color = colorCodes.LIFE, condFunc = function(v, o) return o.LifeRecovery <= 0 and o.LifeRegenRecovery ~= 0 end, breakdown = "LifeRegenRecovery" },
+ 	{ stat = "LifeRegenRecovery", label = "Life Recovery", fmt = ".1f", color = colorCodes.LIFE, condFunc = function(v, o) return o.LifeRecovery > 0 and o.LifeRegenRecovery ~= 0 end, breakdown = "LifeRegenRecovery" },
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index fc146f6b3..187db7b0d 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -2271,6 +2271,8 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		VaalArcticArmourHitsLeft = 0
+ 	end
+ 
++	-- Life gained when hit cannot Overflow
++	local lifeGainCap = (output.LifeRecoverable or 0) - (output.LifeOverflow or 0)
+ 	local iterationMultiplier = 1
+ 	local damageTotal = 0
+ 	local maxDamage = data.misc.ehpCalcMaxDamage
+@@ -2295,7 +2297,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		end
+ 		if DamageIn.GainWhenHit and (iterationMultiplier > 1 or DamageIn["cycles"] > 1) then
+ 			local gainMult = iterationMultiplier * DamageIn["cycles"]
+-			poolTable.Life = m_min(poolTable.Life + DamageIn.LifeWhenHit * (gainMult - 1), gainMult * (output.LifeRecoverable or 0))
++			poolTable.Life = m_max(m_min(poolTable.Life + DamageIn.LifeWhenHit * (gainMult - 1), gainMult * lifeGainCap), output.LifeOverflow and poolTable.Life or 0)
+ 			poolTable.Mana = m_min(poolTable.Mana + DamageIn.ManaWhenHit * (gainMult - 1), gainMult * (output.ManaUnreserved or 0))
+ 			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit * (gainMult - 1), gainMult * output.EnergyShieldRecoveryCap)
+ 			poolTable.Ward = m_min(poolTable.Ward + DamageIn.WardWhenHit * (gainMult - 1), gainMult * (output.Ward or 0))
+@@ -2310,7 +2312,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 			return m_huge
+ 		end
+ 		if DamageIn.GainWhenHit and poolTable.Life > 0 then
+-			poolTable.Life = m_min(poolTable.Life + DamageIn.LifeWhenHit, output.LifeRecoverable or 0)
++			poolTable.Life = m_max(m_min(poolTable.Life + DamageIn.LifeWhenHit, lifeGainCap), output.LifeOverflow and poolTable.Life or 0)
+ 			poolTable.Mana = m_min(poolTable.Mana + DamageIn.ManaWhenHit, output.ManaUnreserved or 0)
+ 			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit, output.EnergyShieldRecoveryCap)
+ 			poolTable.Ward = m_min(poolTable.Ward + (DamageIn.WardWhenHit or 0), output.Ward or 0)
+@@ -3104,6 +3106,14 @@ function calcs.buildDefenceEstimations(env, actor)
+ 			output.CappingLife = true
+ 		end
+ 	end
++	output.LifeOverflow = nil
++	if modDB:Flag(nil, "LifeCanOverflow") and not env.configInput["conditionLowLife"] and not modDB:Flag(nil, "DamageInsteadReservesLife") then
++		local overflowPercent = modDB:Sum("BASE", nil, "Multiplier:LifeOverflowPercent")
++		if overflowPercent > 0 then
++			output.LifeOverflow = m_floor(output.LifeUnreserved * overflowPercent / 100)
++			output.LifeRecoverable = output.LifeUnreserved + output.LifeOverflow
++		end
++	end
+ 
+ 	-- Dissolution of the flesh life pool change
+ 	if modDB:Flag(nil, "DamageInsteadReservesLife") then
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 5626548c9..c341c93d6 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1777,6 +1777,7 @@ return {
+ 	{ label = "Total", { format = "{0:output:Life}", { breakdown = "Life" }, }, },
+ 	{ label = "Reserved", { format = "{0:output:LifeReserved} ({0:output:LifeReservedPercent}%)", { breakdown = "LifeReserved" }, { modName = "ExtraLifeReserved" }, }, },
+ 	{ label = "Unreserved", { format = "{0:output:LifeUnreserved} ({0:output:LifeUnreservedPercent}%)" }, },
++	{ label = "With Overflow", haveOutput = "LifeOverflow", { format = "{0:output:LifeRecoverable}" }, },
+ 	{ label = "Total Recoverable", haveOutput = "CappingLife", { format = "{0:output:LifeRecoverable}", { breakdown = "LifeUnreserved" }, }, },
+ 	{ label = "Recharge Rate", haveOutput = "EnergyShieldRechargeAppliesToLife", { format = "{1:output:LifeRecharge}",
+ 		{ breakdown = "LifeRecharge" },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 628d7e319..3371dd4c6 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -905,6 +905,9 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 	{ var = "lifeHeldPercent", type = "countAllowZero", label = "Unreserved ^xE05030Life^7 % you have:", ifMult = "MissingUnreservedLifePercent", defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Life you are missing. Defaults to all of your unreserved Life.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:MissingUnreservedLifePercent", "BASE", 100 - m_max(m_min(val, 100), 0), "Config")
+ 	end },
++	{ var = "lifeOverflowPercent", type = "count", label = "Unreserved ^xE05030Life^7 % with Overflow:", ifFlag = "LifeCanOverflow", defaultPlaceholderState = 100, tooltip = "Recovery that can Overflow fills your ^xE05030Life^7 up to 150%.\nAbove 100% you are on Full ^xE05030Life^7, and the extra ^xE05030Life^7 counts for Effective Hit Pool and Maximum Hit Taken.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:LifeOverflowPercent", "BASE", m_max(m_min(val, 150) - 100, 0), "Config")
++	end },
+ 	{ var = "energyShieldHeldPercent", type = "countAllowZero", label = "^x88FFFFEnergy Shield^7 % you have:", ifFlag = "HasBonusFromMissingEnergyShield", defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Energy Shield you are missing. Defaults to full Energy Shield.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("EnergyShieldHeldPercent", "OVERRIDE", m_max(m_min(val, 100), 0), "Config")
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 044fcf0f1..fc479b69d 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -3806,6 +3806,9 @@ local specialModList = {
+ 	-- Slayer
+ 	["cannot be stunned while leeching"] = { flag("StunImmune", { type = "Condition", var = "Leeching" }), },
+ 	["you are immune to bleeding while leeching"] = { flag("BleedImmune", { type = "Condition", var = "Leeching" }), },
++	["life leech can overflow maximum life"] = { flag("LifeCanOverflow"), flag("Condition:FullLife", { type = "MultiplierThreshold", var = "LifeOverflowPercent", threshold = 1 }), flag("CanLeechLifeOnFullLife", { type = "Condition", var = "FullLife" }) },
++	["life recovery from flasks can overflow maximum life"] = { flag("LifeCanOverflow"), flag("Condition:FullLife", { type = "MultiplierThreshold", var = "LifeOverflowPercent", threshold = 1 }) },
++	["life regeneration can overflow maximum life"] = { flag("LifeCanOverflow"), flag("Condition:FullLife", { type = "MultiplierThreshold", var = "LifeOverflowPercent", threshold = 1 }) },
+ 	["life leech effects are not removed at full life"] = { flag("CanLeechLifeOnFullLife") },
+ 	["life leech effects are not removed when unreserved life is filled"] = { flag("CanLeechLifeOnFullLife") },
+ 	["energy shield leech effects from attacks are not removed at full energy shield"] = { flag("CanLeechEnergyShieldOnFullEnergyShield") },
+@@ -4824,6 +4827,7 @@ local specialModList = {
+ 	},
+ 	["you have divine strikes while on low energy shield"] = { mod("DamageGainAsLightning", "BASE", 15, { type = "SkillType", skillType = SkillType.Strike }, { type = "Condition", var = "LowEnergyShield" }) },
+ 	["gain (%d+) magic barriers? when you inflict parried"] = { flag("CanGainMagicBarrier"), flag("AlwaysDeflect", { type = "Condition", var = "HaveMagicBarrier" }) },
++	["deflecting grants a frenzy charge if you haven't deflected recently"] = { flag("CanGainFrenzyCharges") },
+ 	["deflect hits you take if you haven't deflected recently"] = { flag("AlwaysDeflect", { type = "Condition", var = "DeflectedRecently", neg = true }) },
+ 	["deflected hits cannot inflict bleeding on you"] = { flag("DeflectedHitsCannotBleed") },
+ 	["deflected hits cannot inflict maim on you"] = { flag("DeflectedHitsCannotMaim") },
+-- 
+2.56.1.windows.1
+

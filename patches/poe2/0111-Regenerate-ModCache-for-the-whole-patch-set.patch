@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 18:00:58 -0800
+Date: Thu, 24 Dec 2026 18:14:44 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2142 +++++++++++++++++++++--------------------
- 1 file changed, 1116 insertions(+), 1026 deletions(-)
+ src/Data/ModCache.lua | 2150 +++++++++++++++++++++--------------------
+ 1 file changed, 1120 insertions(+), 1030 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..bbfd2d288 100644
+index aca8ed6bf..caf242822 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -3870,8 +3870,9 @@ index aca8ed6bf..bbfd2d288 100644
  c["Deflected Hits cannot inflict Maim on you Deflected Hits cannot inflict Bleeding on you"]={nil,"Deflected Hits cannot inflict Maim on you Deflected Hits cannot inflict Bleeding on you "}
  c["Deflected Hits do not break Stealth"]={nil,"Deflected Hits do not break Stealth "}
  c["Deflected Hits do not break Stealth Grants Skill: Into The Shadows"]={nil,"Deflected Hits do not break Stealth Grants Skill: Into The Shadows "}
+-c["Deflecting grants a Frenzy Charge if you haven't Deflected Recently"]={nil,"Deflecting grants a Frenzy Charge if you haven't Deflected Recently "}
 +c["Deflected no Hits Recently"]={nil,"Deflected no Hits Recently "}
- c["Deflecting grants a Frenzy Charge if you haven't Deflected Recently"]={nil,"Deflecting grants a Frenzy Charge if you haven't Deflected Recently "}
++c["Deflecting grants a Frenzy Charge if you haven't Deflected Recently"]={{[1]={flags=0,keywordFlags=0,name="CanGainFrenzyCharges",type="FLAG",value=true}},nil}
  c["Demonflame has no maximum"]={{[1]={flags=0,keywordFlags=0,name="Multiplier:DemonFlameMaximum",type="BASE",value=999}},nil}
  c["Denoted service of 4250 dekhara in the akhara of Balbala Passives in radius are Conquered by the Maraketh"]={nil,"Denoted service of 4250 dekhara in the akhara of Balbala Passives in radius are Conquered by the Maraketh "}
  c["Desecration makes this item unstable"]={nil,"Desecration makes this item unstable "}
@@ -5047,6 +5048,32 @@ index aca8ed6bf..bbfd2d288 100644
  c["Leeches 9% of Physical Damage as Mana"]={{[1]={flags=1,keywordFlags=0,name="PhysicalDamageManaLeech",type="BASE",value=9}},nil}
  c["Leeching Life from your Hits causes Allies in your Presence to"]={nil,"Leeching Life from your Hits causes to "}
  c["Leeching Life from your Hits causes Allies in your Presence to also Leech the same amount of Life"]={nil,"Leeching Life from your Hits causes to also Leech the same amount of Life "}
+@@ -10388,7 +10510,7 @@ c["Life Flasks gain 1 charges per Second"]={{[1]={flags=0,keywordFlags=0,name="L
+ c["Life Flasks gain 1.5 charges per Second"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskChargesGenerated",type="BASE",value=1.5}},nil}
+ c["Life Flasks gain 2 charges per Second"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskChargesGenerated",type="BASE",value=2}},nil}
+ c["Life Flasks used while on Low Life apply Recovery Instantly"]={{[1]={[1]={type="Condition",var="LowLife"},flags=0,keywordFlags=0,name="LifeFlaskInstantRecovery",type="BASE",value=100}},nil}
+-c["Life Leech can Overflow maximum Life"]={nil,"Life Leech can Overflow maximum Life "}
++c["Life Leech can Overflow maximum Life"]={{[1]={flags=0,keywordFlags=0,name="LifeCanOverflow",type="FLAG",value=true},[2]={[1]={threshold=1,type="MultiplierThreshold",var="LifeOverflowPercent"},flags=0,keywordFlags=0,name="Condition:FullLife",type="FLAG",value=true},[3]={[1]={type="Condition",var="FullLife"},flags=0,keywordFlags=0,name="CanLeechLifeOnFullLife",type="FLAG",value=true}},nil}
+ c["Life Leech can Overflow maximum Life 80% less amount of Life Leeched while on Full Life"]={nil,"Life Leech can Overflow maximum Life 80% less amount of Life Leeched while on Full Life "}
+ c["Life Leech effects Recover Energy Shield instead while on Full Life"]={{[1]={[1]={type="Condition",var="FullLife"},[2]={type="Condition",var="LeechingLife"},flags=0,keywordFlags=0,name="ImmortalAmbition",type="FLAG",value=true}},nil}
+ c["Life Leech effects are not removed when Unreserved Life is Filled"]={{[1]={flags=0,keywordFlags=0,name="CanLeechLifeOnFullLife",type="FLAG",value=true}},nil}
+@@ -10403,14 +10525,14 @@ c["Life Recharges"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldRechargeAppl
+ c["Life Recharges instead of Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldRechargeAppliesToLife",type="FLAG",value=true},[2]={flags=0,keywordFlags=0,name="NoEnergyShieldRecharge",type="FLAG",value=true}},nil}
+ c["Life Recovery from Flasks also applies to Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskAppliesToEnergyShield",type="FLAG",value=true}},nil}
+ c["Life Recovery from Flasks also applies to Energy Shield during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="LifeFlaskAppliesToEnergyShield",type="FLAG",value=true}},nil}
+-c["Life Recovery from Flasks can Overflow Maximum Life"]={nil,"Life Recovery from Flasks can Overflow Maximum Life "}
++c["Life Recovery from Flasks can Overflow Maximum Life"]={{[1]={flags=0,keywordFlags=0,name="LifeCanOverflow",type="FLAG",value=true},[2]={[1]={threshold=1,type="MultiplierThreshold",var="LifeOverflowPercent"},flags=0,keywordFlags=0,name="Condition:FullLife",type="FLAG",value=true}},nil}
+ c["Life Recovery from Flasks can Overflow Maximum Life Life Recovery from Flasks is instant"]={nil,"Life Recovery from Flasks can Overflow Maximum Life Life Recovery from Flasks is instant "}
+ c["Life Recovery from Flasks is instant"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskInstantRecovery",type="BASE",value=100}},nil}
+ c["Life Recovery from Regeneration is not applied"]={{[1]={flags=0,keywordFlags=0,name="UnaffectedByLifeRegen",type="FLAG",value=true}},nil}
+ c["Life Recovery from your Flasks also applies to your Companions"]={nil,"Life Recovery from your Flasks also applies to your Companions "}
+ c["Life Recovery other than Flasks cannot Recover Life to above Low Life"]={nil,"Life Recovery other than Flasks cannot Recover Life to above Low Life "}
+ c["Life Recovery other than Flasks cannot Recover Life to above Low Life Gain Physical Thorns damage equal to 8% - 12% of maximum Life"]={{[1]={[1]={percent=8,stat="Life",type="PercentStat"},flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=1},[2]={[1]={percent=12,stat="Life",type="PercentStat"},flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=1}}," Recovery other than Flasks cannot Recover Life to above Low Life  "}
+-c["Life Regeneration can Overflow Maximum Life"]={nil,"Life Regeneration can Overflow Maximum Life "}
++c["Life Regeneration can Overflow Maximum Life"]={{[1]={flags=0,keywordFlags=0,name="LifeCanOverflow",type="FLAG",value=true},[2]={[1]={threshold=1,type="MultiplierThreshold",var="LifeOverflowPercent"},flags=0,keywordFlags=0,name="Condition:FullLife",type="FLAG",value=true}},nil}
+ c["Life Regeneration can Overflow Maximum Life 50% less Life Regeneration Rate"]={nil,"Life Regeneration can Overflow Maximum Life 50% less Life Regeneration Rate "}
+ c["Life Regeneration is applied to Energy Shield instead"]={{[1]={flags=0,keywordFlags=0,name="ZealotsOath",type="FLAG",value=true}},nil}
+ c["Life and Mana Flasks can be equipped in either slot"]={{[1]={flags=0,keywordFlags=0,name="LifeManaFlaskAnySlot",type="FLAG",value=true}},nil}
 @@ -10423,14 +10545,11 @@ c["Lightning Damage from Hits also Contributes to Flammability and Ignite Magnit
  c["Lightning Damage from Hits also Contributes to Poison Magntiude"]={nil,"Lightning Damage from Hits also Contributes to Poison Magntiude "}
  c["Lightning Damage is Lucky against Electrocuted targets"]={nil,"Lightning Damage is Lucky against Electrocuted targets "}
