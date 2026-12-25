@@ -1,0 +1,78 @@
+From b34646faf10fbb2398ee9de370bb01cb4207d0bc Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 15:22:46 -0800
+Subject: [PATCH 103/104] Count the Exposure that Frost Bomb adds per pulse
+
+---
+ src/Data/SkillStatMap.lua     |  6 ++++++
+ src/Modules/CalcPerform.lua   | 14 ++++++++++++++
+ src/Modules/ConfigOptions.lua |  4 ++++
+ 3 files changed, 24 insertions(+)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index d54871a3a..04f16e41e 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2096,6 +2096,12 @@ return function(mod, flag, skill)
+ 	mod("ColdExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
+ 	mod("LightningExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
+ },
++["active_skill_all_elemental_exposure_compounding_magnitude"] = {
++	mod("CompoundingExposure", "BASE", nil, 0, 0, { type = "Multiplier", var = "ExposurePulse" }, { type = "GlobalEffect", effectType = "Debuff" }),
++},
++["active_skill_all_elemental_exposure_compounding_magnitude_cap"] = {
++	mod("CompoundingExposureCap", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
++},
+ ['active_skill_all_elemental_exposure_magnitude'] = {
+ 	mod("FireExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
+ 	mod("ColdExposure", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff" }),
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 814e06b50..d4cbbc531 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -4049,6 +4049,16 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		return effect
+ 	end
+ 
++	local function sumFromSource(name, source)
++		local total = 0
++		for _, entry in ipairs(enemyDB:Tabulate("BASE", nil, name)) do
++			if entry.mod.source == source then
++				total = total + entry.value
++			end
++		end
++		return total
++	end
++
+ 	for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
+ 		if not modDB:Flag(nil, "ElementalEquilibrium") -- if Elemental Equilibrium isn't active we just process Exposure normally
+ 			or element == "Fire" and not enemyDB:Flag(nil, "Condition:HitByFireDamage")
+@@ -4063,6 +4073,10 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 				local skillExposureEffect = getSkillExposureEffect(mod.mod.source, element)
+ 				-- Resolve each exposure source independently so skill-specific effect only scales the exposure from that skill.
+ 				local value = mod.value
++				local compounding = sumFromSource("CompoundingExposure", mod.mod.source)
++				if compounding > 0 then
++					value = m_max(value, m_min(value + compounding, sumFromSource("CompoundingExposureCap", mod.mod.source)))
++				end
+ 				value = m_floor((value + extraExposure) * ((globalExposureEffect + skillExposureEffect) / 100 + 1) * exposureEffectOnSelf)
+ 				if value > magnitude then
+ 					magnitude = value
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 8858e7953..20d5a26d6 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -212,6 +212,10 @@ local configSettings = {
+ 	{ var = "emergencyReloadActive", type = "check", label = "Are your bolts Empowered?", ifSkill = "Emergency Reload", tooltip = "Emergency Reload Empowers loaded bolts to deal more Damage.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:EmergencyReloadActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Frost Bomb:", ifSkill = "Frost Bomb" },
++	{ var = "frostBombPulses", type = "count", label = "# of Exposure pulses:", ifSkill = "Frost Bomb", tooltip = "The first pulse applies 30% Elemental Exposure. Each pulse you count here adds 2%, up to the skill's maximum.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Multiplier:ExposurePulse", "BASE", val, "Config", { type = "Condition", var = "Effective" })
++	end },
+ 	{ label = "Overpowering Fury:", ifSkill = "Overpowering Fury" },
+ 	{ var = "overpoweringFuryActive", type = "check", label = "Is the Overpowering Fury Buff active?", ifSkill = "Overpowering Fury", tooltip = "Heavy Stunning an enemy with Supported Skills grants Damage Gained as Physical Damage for 5 seconds.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:OverpoweringFuryActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+-- 
+2.56.1.windows.1
+

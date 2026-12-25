@@ -1,0 +1,250 @@
+From 3bad363255f9191ebe4ebc78e0791c5938af9ac0 Mon Sep 17 00:00:00 2001
+From: PJacek <PJacek@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 15:07:48 -0800
+Subject: [PATCH 097/104] Count Stolen Sight and other Infiltrator modifiers
+ (upstream PR #3087)
+
+---
+ src/Classes/ModStore.lua        | 11 +++++++++++
+ src/Data/SkillStatMap.lua       |  4 ----
+ src/Modules/CalcActiveSkill.lua |  1 +
+ src/Modules/CalcDefence.lua     | 27 ++++++++++++++-------------
+ src/Modules/CalcPerform.lua     | 10 ++++++++++
+ src/Modules/CalcSetup.lua       | 10 ++++++++++
+ src/Modules/Calcs.lua           |  3 +++
+ src/Modules/ModParser.lua       | 20 +++++++++++---------
+ src/Modules/ModTools.lua        |  2 +-
+ 9 files changed, 61 insertions(+), 27 deletions(-)
+
+diff --git a/src/Classes/ModStore.lua b/src/Classes/ModStore.lua
+index 305b4cb74..66041eeff 100644
+--- a/src/Classes/ModStore.lua
++++ b/src/Classes/ModStore.lua
+@@ -928,6 +928,17 @@ function ModStoreClass:EvalMod(mod, cfg, globalLimits)
+ 			if not cfg or not cfg.skillGrantedEffect or cfg.skillGrantedEffect.id ~= tag.skillId then
+ 				return
+ 			end
++		elseif tag.type == "FromNode" then
++			if not cfg then
++				return
++			end
++			local match = cfg.skillSource == tag.nodeId
++			if tag.neg then
++				match = not match
++			end
++			if not match then
++				return
++			end
+ 		elseif tag.type == "SkillPart" then
+ 			if not cfg then
+ 				return
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 02fad9b35..05149c0cf 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2853,10 +2853,6 @@ return function(mod, flag, skill)
+ ["mine_throwing_speed_+%_per_frenzy_charge"] = {
+ 	mod("MineLayingSpeed", "INC", nil, 0, 0, { type = "Multiplier", var = "FrenzyCharge" }),
+ },
+-["remote_mined_by_support"] = {
+-	flag("ManaCostGainAsReservation"),
+-	flag("LifeCostGainAsReservation"),
+-},
+ ["mine_critical_strike_chance_+%_per_power_charge"] = {
+ 	mod("CritChance", "INC", nil, 0, KeywordFlag.Mine, { type = "Multiplier", var = "PowerCharge" }),
+ },
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index 8615eb61a..76798b20d 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -776,6 +776,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+ 		skillCond = { ["UsedByMinion"] = activeSkill.actor ~= env.player or nil },
+ 		skillDist = env.mode_effective and effectiveRange,
+ 		slotName = activeSkill.slotName,
++		skillSource = activeSkill.socketGroup?.source,
+ 	}
+ 	if skillFlags.weapon1Attack then
+ 		activeSkill.weapon1Cfg = copyTable(activeSkill.skillCfg, true)
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 90cf5375d..2e4459258 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -217,7 +217,11 @@ function calcs.doActorLifeManaSpiritReservation(actor)
+ 			local skillModList = activeSkill.skillModList
+ 			local skillCfg = activeSkill.skillCfg
+ 			local mult = floor(skillModList:More(skillCfg, "ReservationMultiplier"), 4)
+-			local pool = { ["Mana"] = { }, ["Life"] = { }, ["Spirit"] = { } }
++			local pool = {
++				["Mana"] = { baseFlat = 0, basePercent = 0 },
++				["Life"] = { baseFlat = 0, basePercent = 0 },
++				["Spirit"] = { baseFlat = 0, basePercent = 0 },
++			}
+ 			if activeSkill.skillCfg.skillName:match("^Companion:") and activeSkill.activeEffect.srcInstance.displayEffect and activeSkill.minion then
+ 				activeSkill.skillData.spiritReservationPercent = activeSkill.minion.minionData.companionReservation
+ 				activeSkill.activeEffect.srcInstance.displayEffect.grantedEffect.name = "Companion: "..activeSkill.minion.minionData.name -- for breakdown
+@@ -230,19 +234,15 @@ function calcs.doActorLifeManaSpiritReservation(actor)
+ 				activeSkill.activeEffect.srcInstance.nameSpec = "Spectre: "..activeSkill.minion.minionData.name -- for socket group
+ 				activeSkill.activeEffect.srcInstance.displayEffect.nameSpec = "Spectre: "..activeSkill.minion.minionData.name-- for tooltip
+ 			end
+-			pool.Mana.baseFlat = activeSkill.skillData.manaReservationFlat or activeSkill.activeEffect.grantedEffectLevel.manaReservationFlat or 0
+-			pool.Spirit.baseFlat = activeSkill.skillData.spiritReservationFlat or activeSkill.activeEffect.grantedEffectLevel.spiritReservationFlat or 0
+-			pool.Spirit.baseFlat = pool.Spirit.baseFlat + skillModList:Sum("BASE", skillCfg, "ExtraSpirit")
+-			if skillModList:Flag(skillCfg, "ManaCostGainAsReservation") and activeSkill.activeEffect.grantedEffectLevel.cost then
+-				pool.Spirit.baseFlat = skillModList:Sum("BASE", skillCfg, "ManaCostBase") + (activeSkill.activeEffect.grantedEffectLevel.cost.Mana or 0)
+-			end
+-			pool.Spirit.basePercent = activeSkill.skillData.spiritReservationPercent or activeSkill.activeEffect.grantedEffectLevel.spiritReservationPercent or 0
+-			pool.Mana.basePercent = activeSkill.skillData.manaReservationPercent or activeSkill.activeEffect.grantedEffectLevel.manaReservationPercent or 0
+-			pool.Life.baseFlat = activeSkill.skillData.lifeReservationFlat or activeSkill.activeEffect.grantedEffectLevel.lifeReservationFlat or 0
+-			if skillModList:Flag(skillCfg, "LifeCostGainAsReservation") and activeSkill.activeEffect.grantedEffectLevel.cost then
+-				pool.Life.baseFlat = skillModList:Sum("BASE", skillCfg, "LifeCostBase") + (activeSkill.activeEffect.grantedEffectLevel.cost.Life or 0)
++			if not skillModList:Flag(skillCfg, "NoBaseReservation") then
++				pool.Mana.baseFlat = activeSkill.skillData.manaReservationFlat or activeSkill.activeEffect.grantedEffectLevel.manaReservationFlat or 0
++				pool.Mana.basePercent = activeSkill.skillData.manaReservationPercent or activeSkill.activeEffect.grantedEffectLevel.manaReservationPercent or 0
++				pool.Life.baseFlat = activeSkill.skillData.lifeReservationFlat or activeSkill.activeEffect.grantedEffectLevel.lifeReservationFlat or 0
++				pool.Life.basePercent = activeSkill.skillData.lifeReservationPercent or activeSkill.activeEffect.grantedEffectLevel.lifeReservationPercent or 0
++				pool.Spirit.baseFlat = activeSkill.skillData.spiritReservationFlat or activeSkill.activeEffect.grantedEffectLevel.spiritReservationFlat or 0
++				pool.Spirit.basePercent = activeSkill.skillData.spiritReservationPercent or activeSkill.activeEffect.grantedEffectLevel.spiritReservationPercent or 0
+ 			end
+-			pool.Life.basePercent = activeSkill.skillData.lifeReservationPercent or activeSkill.activeEffect.grantedEffectLevel.lifeReservationPercent or 0
++			pool.Spirit.baseFlat += skillModList:Sum("BASE", skillCfg, "ExtraSpirit")
+ 			if activeSkill.skillTypes[SkillType.IsBlasphemy] and activeSkill.activeEffect.srcInstance.supportEffect and activeSkill.activeEffect.srcInstance.supportEffect.isSupporting then
+ 				-- Sadly no better way to get key/val table element count in lua.
+ 				local instances = 0
+@@ -900,6 +900,7 @@ function calcs.defence(env, actor)
+ 				end
+ 				output["EvasionOn"..slot] = evasionBase
+ 			end
++			output["ArmourAndEvasionOn"..slot] = armourBase + evasionBase
+ 			output["LowestOfArmourAndEvasionOn"..slot] = m_min(armourBase, evasionBase)
+ 		end
+ 	end
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index e2458a462..ce9ae3b13 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1066,6 +1066,16 @@ local function doActorMisc(env, actor)
+ 				modDB:NewMod("Evasion", "MORE", m_floor(baseBlind * effect), "Blind")
+ 			end
+ 		end
++		if modDB:Flag(nil, "StolenSight") then
++			local effect = 1 + enemyDB:Sum("INC", nil, "BlindEffect") / 100
++			const override = enemyDB:Override(nil, "BlindEffect")
++			if override then
++				effect = m_min(override / 100, effect)
++			end
++			modDB:NewMod("Accuracy", "MORE", m_floor(20 * effect), "Stolen Sight")
++			modDB:NewMod("Evasion", "MORE", m_floor(20 * effect), "Stolen Sight")
++			modDB:NewMod("CritChance", "INC", m_floor(30 * effect), "Stolen Sight")
++		end
+ 		-- The enemy's Chill is applied with the other non-damaging ailments
+ 		if modDB:Flag(nil, "Chill") and actor ~= env.enemy then
+ 			local ailmentData = data.nonDamagingAilment
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index f2786349a..5db845190 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -407,6 +407,16 @@ function calcs.buildModListForNode(env, node, reuse, incSmallPassiveSkill, inclu
+ 		modList = scaledList
+ 	end
+ 
++	for _, mod in ipairs(modList) do
++		for _, tag in ipairs(mod) do
++			for k, v in pairs(tag) do
++				if type(v) == "string" then
++					tag[k] = v:gsub("{Node}", "Tree:"..node.id)
++				end
++			end
++		end
++	end
++
+ 	return modList
+ end
+ 
+diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
+index 0b527a5dd..c8243687f 100644
+--- a/src/Modules/Calcs.lua
++++ b/src/Modules/Calcs.lua
+@@ -862,6 +862,9 @@ function calcs.buildOutput(build, mode)
+ 		if env.modDB:Flag(nil, "Elusive") then
+ 			t_insert(combatList, "Elusive")
+ 		end
++		if env.modDB:Flag(nil, "StolenSight") then
++			t_insert(combatList, "Stolen Sight")
++		end
+ 		table.sort(buffList)
+ 		env.player.breakdown.SkillBuffs = { modList = { } }
+ 		for _, name in ipairs(buffList) do
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index ae3996704..1e87e642b 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -1421,6 +1421,7 @@ local preFlagList = {
+ 	["^non%-channelling skills [hd][ae][va][el] "] = { tag = { type = "SkillType", skillType = SkillType.Channel, neg = true } },
+ 	["^non%-channelling spells "] = { keywordFlags = KeywordFlag.Spell, tag = { type = "SkillType", skillType = SkillType.Channel, neg = true } },
+ 	["^non%-channelling spells [hd][ae][va][el] "] = { flags = ModFlag.Spell, tag = { type = "SkillType", skillType = SkillType.Channel, neg = true } },
++	["^non%-instant skills with cooldowns have "] = { tagList = { { type = "SkillType", skillType = SkillType.Instant, neg = true }, { type = "SkillType", skillType = SkillType.Cooldown } } },
+ 	["^non%-vaal skills deal "] = { tag = { type = "SkillType", skillType = SkillType.Vaal, neg = true } },
+ 	["^bolts fired by crossbow attacks [hd][ae][va][el] "] = { flags = ModFlag.Crossbow, tag = { type = "SkillType", skillType = SkillType.CrossbowSkill }  },
+ 	["^skills [hgdf][aei][vari][eln] "] = { },
+@@ -1735,11 +1736,13 @@ local modTagList = {
+ 	["per (%d+) (i?t?e?m? ?)evasion r?a?t?i?n?g? ?on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EvasionOnBody Armour", div = num } } end,
+ 	["for every (%d+) (i?t?e?m? ?)evasion rating on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EvasionOnBody Armour", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)evasion rating on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "EvasionOnAllArmourItems", div = num } } end,
++	["per (%d+) (i?t?e?m? ?)armour and evasion r?a?t?i?n?g? ?on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "ArmourAndEvasionOnBody Armour", div = num } } end,
+ 	["per (%d+) t?o?t?a?l? ?(i?t?e?m? ?)armour on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnAllArmourItems", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)energy shield on equipped armour items"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnAllArmourItems", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour and evasion on equipped body armour"] = function(num) return { tag = { type = "PerStat", statList = { "ArmourOnBody Armour", "EvasionOnBody Armour" }, div = num } } end,
+ 	["for every (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
++	["per (%d+) (i?t?e?m? ?)energy shield on equipped body armour"] = function(num) return { tag = { type = "PerStat", stat = "EnergyShieldOnBody Armour", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour on equipped shield"] = function(num) return { tagList = { { type = "PerStat", stat = "ArmourOnWeapon 2", div = num }, { type = "Condition", var = "UsingShield" } } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour [ao][nr]d? evasion r?a?t?i?n?g? ?on shield"] = function(num) return { tagList = { { type = "PerStat", statList = { "ArmourOnWeapon 2", "EvasionOnWeapon 2" }, div = num }, { type = "Condition", var = "UsingShield" } } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour [ao][nr]d? evasion r?a?t?i?n?g? ?on equipped shield"] = function(num) return { tagList = { { type = "PerStat", statList = { "ArmourOnWeapon 2", "EvasionOnWeapon 2" }, div = num }, { type = "Condition", var = "UsingShield" } } } end,
+@@ -3677,16 +3680,12 @@ local specialModList = {
+ 		mod("EnemyModifier", "LIST", { mod = mod("ColdExposure", "BASE", 30) }, { type = "Condition", var = "Phasing" }),
+ 		mod("EnemyModifier", "LIST", { mod = mod("LightningExposure", "BASE", 30) }, { type = "Condition", var = "Phasing" }),
+ 	},
+-	-- Saboteur
+-	["hits have (%d+)%% chance to deal (%d+)%% more area damage"] = function (num, _, more) return {
+-		mod("Damage", "MORE", (num*more/100), nil, bor(ModFlag.Area, ModFlag.Hit))
++	-- Infiltrator
++	["you have stolen sight while a blinded enemy is in your presence"] = { flag("StolenSight", { type = "ActorCondition", actor = "enemy", var = "Blinded" }, { type = "MultiplierThreshold", var = "EnemyPresenceSeconds", actor = "enemy", threshold = 1 }) },
++	["chosen skill has (%d+)%% increased runic ward cost efficiency and no base reservation"] = function (num) return {
++		mod("WardCostEfficiency", "INC", num, { type = "FromNode", nodeId = "{Node}"} ),
++		flag("NoBaseReservation", { type = "FromNode", nodeId = "{Node}"}),
+ 	} end,
+-	["immun[ei]t?y? to ignite and shock"] = {
+-		flag("IgniteImmune"),
+-		flag("ShockImmune"),
+-	},
+-	["you gain (%d+)%% increased damage for each trap"] = function(num) return { mod("Damage", "INC", num, { type = "PerStat", stat = "ActiveTrapLimit" }) } end,
+-	["you gain (%d+)%% increased area of effect for each mine"] = function(num) return { mod("AreaOfEffect", "INC", num, { type = "PerStat", stat = "ActiveMineLimit" }) } end,
+ 	-- Slayer
+ 	["cannot be stunned while leeching"] = { flag("StunImmune", { type = "Condition", var = "Leeching" }), },
+ 	["you are immune to bleeding while leeching"] = { flag("BleedImmune", { type = "Condition", var = "Leeching" }), },
+@@ -6969,6 +6968,9 @@ local specialModList = {
+ 	["catalysts can be applied to this item"] = { },
+ 	["all sockets are white"] = { },
+ 	["[%+%-](%d+) to any attribute"] = { },
++	["you discovered maligaro's workshop and stole the black venom, granting:"] = { },
++	["you secretly entered the lord's labyrinth, taking its defences for your own:"] = { },
++	["you infiltrated the forges of kalguur, and returned with the secrets of runeforging:"] = { },
+ 	["every (%d+) seconds, regenerate (%d+)%% of life over one second"] = function (num, _, percent) return {
+ 		mod("LifeRegenPercent", "BASE", tonumber(percent), { type = "Condition", var = "LifeRegenBurstFull" }),
+ 		mod("LifeRegenPercent", "BASE", tonumber(percent) / num, { type = "Condition", var = "LifeRegenBurstAvg" }),
+diff --git a/src/Modules/ModTools.lua b/src/Modules/ModTools.lua
+index 34daa03ae..247db0d1c 100644
+--- a/src/Modules/ModTools.lua
++++ b/src/Modules/ModTools.lua
+@@ -20,7 +20,7 @@ modLib = { }
+ --- "Flag" is only used with CanNotUseItem
+ ---@alias NumericModTypes "INC"|"MORE"|"BASE"|"OVERRIDE"|"MAX"|"CHANCE"|"DUMMY"|"Flag"|"MIN"
+ 
+----@alias OtherModTagType "ActorCondition"|"BaseFlag"|"DisablesItem"|"DistanceRamp"|"GemTag"|"Global"|"GlobalEffect"|"IgnoreCond"|"InSlot"|"ItemCondition"|"KeywordFlagAnd"|"Limit"|"ModFlagOr"|"MonsterTag"|"Multiplier"|"MultiplierThreshold"|"PercentStat"|"SkillId"|"SkillName"|"SkillPart"|"SkillType"|"SlotName"|"SlotNumber"|"SocketedIn"|"StatThreshold"
++---@alias OtherModTagType "ActorCondition"|"BaseFlag"|"DisablesItem"|"DistanceRamp"|"FromNode"|"GemTag"|"Global"|"GlobalEffect"|"IgnoreCond"|"InSlot"|"ItemCondition"|"KeywordFlagAnd"|"Limit"|"ModFlagOr"|"MonsterTag"|"Multiplier"|"MultiplierThreshold"|"PercentStat"|"SkillId"|"SkillName"|"SkillPart"|"SkillType"|"SlotName"|"SlotNumber"|"SocketedIn"|"StatThreshold"
+ 
+ ---@class ConditionModTag
+ ---@field type "Condition"
+-- 
+2.56.1.windows.1
+

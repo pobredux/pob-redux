@@ -1,0 +1,43 @@
+From fb73348283f1930fd1441510ebc47281f4419537 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?Michal=20=C5=A0i=C5=A1ka?= <siska.michal@proton.me>
+Date: Thu, 24 Dec 2026 15:07:48 -0800
+Subject: [PATCH 096/104] Count the Rage Regeneration of Warlord Berserker
+ (upstream PR #3073)
+
+---
+ src/Modules/ConfigOptions.lua | 3 +++
+ src/Modules/ModParser.lua     | 4 ++++
+ 2 files changed, 7 insertions(+)
+
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index fc5b883ee..b0cf341ca 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1555,6 +1555,9 @@ Huge sets the radius to 11.
+ 	{ var = "conditionGainedFrenzyChargeRecently", type = "check", label = "Gained a Frenzy Charge Recently?", ifCond = "GainedFrenzyChargeRecently", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:GainedFrenzyChargeRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "conditionGainedRageRecently", type = "check", label = "Gained ^xFF9922Rage ^7Recently?", ifCond = "GainedRageRecently", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:GainedRageRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "conditionBeenSavageHitRecently", type = "check", label = "Have you taken a Savage Hit Recently?", ifCond = "BeenSavageHitRecently", implyCond = "BeenHitRecently", tooltip = "This also implies that you have been Hit Recently.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:BeenSavageHitRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 		modList:NewMod("Condition:BeenHitRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 0f5baf88c..ae3996704 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -6565,6 +6565,10 @@ local specialModList = {
+ 		mod("RageRegen", "BASE", num),
+ 		flag("Condition:CanGainRage"),
+ 	} end,
++	["allies in your presence regenerate (%d+) rage per second if you have gained rage recently"] = function(num) return {
++		mod("ExtraAura", "LIST", { onlyAllies = true, mod = mod("RageRegen", "BASE", num) }, { type = "Condition", var = "GainedRageRecently" }),
++		mod("ExtraAura", "LIST", { onlyAllies = true, mod = flag("Condition:CanGainRage") }, { type = "Condition", var = "GainedRageRecently" }),
++	} end,
+ 	["your maximum energy shield is equal to (%d+)%% of your strength"] = function(n) return { mod("EnergyShield", "OVERRIDE", 1, { type = "PercentStat", stat = "Str", percent = n }), } end,
+ 	["maximum energy shield cannot be converted"] = { flag("EnergyShieldCannotBeConverted") },
+ 	["when you lose temporal chains you gain maximum rage"] = { flag("Condition:CanGainRage") },
+-- 
+2.56.1.windows.1
+

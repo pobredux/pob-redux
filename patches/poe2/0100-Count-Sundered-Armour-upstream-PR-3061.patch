@@ -1,0 +1,138 @@
+From d016993df35c2224724a94ab50b890b830c1a4fa Mon Sep 17 00:00:00 2001
+From: AdamZ <adamz258@gmail.com>
+Date: Thu, 24 Dec 2026 15:08:04 -0800
+Subject: [PATCH 100/104] Count Sundered Armour (upstream PR #3061)
+
+---
+ src/Data/SkillStatMap.lua     |  9 ++++++---
+ src/Modules/CalcPerform.lua   | 29 ++++++++++++++++++++++-------
+ src/Modules/ConfigOptions.lua |  7 ++++++-
+ src/Modules/ModParser.lua     |  2 ++
+ 4 files changed, 36 insertions(+), 11 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 3a837b7c0..ab99f9f96 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -1178,9 +1178,6 @@ return function(mod, flag, skill)
+ 	mod("PhysicalDamageManaLeech", "BASE", nil, ModFlag.Attack, 0, { type = "ActorCondition", actor = "enemy", var = "Marked" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mark of Siphoning" }),
+ 	div = 100,
+ },
+-["sunder_armor_break_extra_magnitude"] = {
+-	mod("PhysicalDamageTaken", "INC", nil, 0, 0, { type = "Condition", var = "ArmourFullyBroken" }, { type = "GlobalEffect", effectType = "Debuff", effectName = "Sundered Armour" }),
+-},
+ ["skill_base_ghost_dance_grants_%_evasion_as_es_regeneration_per_minute_if_have_lost_ghost_dance_shroud_recently"] = {
+ 	mod("EnergyShieldRegen", "BASE", nil, 0, 0, { type = "PerStat", stat = "Evasion" }, { type = "Condition", var = "LostGhostShroudRecently" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Ghost Dance" }),
+ 	div = 6000,
+@@ -3546,6 +3543,12 @@ return function(mod, flag, skill)
+ ["chance_to_gain_1_more_charge_%"] = {
+ 	mod("AdditionalChargeChance", "BASE", nil)
+ },
++["sunder_armor_break_extra_magnitude"] = {
++	skill("sunderedArmourMagnitude", nil),
++},
++["support_hits_inflict_sundered_armour_on_hit"] = {
++	flag("CanSunderArmour"),
++},
+ ["apply_X_armour_break_on_hit"] = {
+ 	flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }),
+ 	mod("ArmourBreakPerHit", "BASE", nil),
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index ce9ae3b13..814e06b50 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -870,6 +870,13 @@ local function inflictedIntimidate(actor)
+ 	end
+ end
+ 
++local function addArmourBreakDamageTaken(enemyDB, stat, effectMod, sundered)
++	enemyDB:NewMod(stat, "INC", 25 * effectMod, "Fully Broken Armour", ModFlag.Hit)
++	if sundered then
++		enemyDB:NewMod(stat, "INC", sundered * effectMod, "Sundered Armour", ModFlag.Hit)
++	end
++end
++
+ -- Process enemy modifiers and other buffs
+ ---@param env Env
+ ---@param actor Actor
+@@ -1037,20 +1044,22 @@ local function doActorMisc(env, actor)
+ 			local effect = 5 * (100 + modDB:Sum("INC", nil, "WitherEffectOnSelf")) / 100 * modDB:More(nil, "WitherEffectOnSelf")
+ 			modDB:NewMod("DamageTakenOverTime", "INC", effect, "Withered", { type = "Multiplier", var = "WitheredStack", limit = 10 } )
+ 		end
+-		if enemyDB:Flag(nil, "Condition:ArmourFullyBroken") then
+-			local effect = 25 * (1 + modDB:Sum("INC", nil, "FullyBrokenArmourEffect") / 100)
++		-- The player and friendly minions share one enemy modifier database.
++		if actor == env.player and enemyDB:Flag(nil, "Condition:ArmourFullyBroken") then
++			local sundered = enemyDB:Flag(nil, "Condition:SunderedArmour") and (modDB:Max(nil, "SunderedArmourMagnitude") or data.gameConstants.SunderedArmourIncreasedPhysicalDamageTaken)
++			local effectMod = 1 + modDB:Sum("INC", nil, "FullyBrokenArmourEffect") / 100
+ 			if modDB:Flag(nil, "FullyBrokenArmourIncreasesAllDamageFromHits") then
+-				enemyDB:NewMod("DamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
++				addArmourBreakDamageTaken(enemyDB, "DamageTaken", effectMod, sundered)
+ 			else
+-				enemyDB:NewMod("PhysicalDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
++				addArmourBreakDamageTaken(enemyDB, "PhysicalDamageTaken", effectMod, sundered)
+ 				if modDB:Flag(nil, "ArmourBreakColdDamageTaken") then
+-					enemyDB:NewMod("ColdDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
++					addArmourBreakDamageTaken(enemyDB, "ColdDamageTaken", effectMod, sundered)
+ 				end
+ 				if modDB:Flag(nil, "ArmourBreakFireDamageTaken") then
+-					enemyDB:NewMod("FireDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
++					addArmourBreakDamageTaken(enemyDB, "FireDamageTaken", effectMod, sundered)
+ 				end
+ 				if modDB:Flag(nil, "ArmourBreakLightningDamageTaken") then
+-					enemyDB:NewMod("LightningDamageTaken", "INC", effect, "Fully Broken Armour", ModFlag.Hit)
++					addArmourBreakDamageTaken(enemyDB, "LightningDamageTaken", effectMod, sundered)
+ 				end
+ 			end
+ 		end
+@@ -3104,6 +3113,12 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		if activeSkill.skillModList:Flag(nil, "ApplyCriticalWeakness") then
+ 			modDB:NewMod("ApplyCriticalWeakness", "FLAG", true)
+ 		end
++		if activeSkill.skillData.sunderedArmourMagnitude or activeSkill.skillModList:Flag(nil, "CanSunderArmour") then
++			modDB:NewMod("Condition:CanSunderArmour", "FLAG", true)
++			if activeSkill.skillData.sunderedArmourMagnitude then
++				modDB:NewMod("SunderedArmourMagnitude", "MAX", activeSkill.skillData.sunderedArmourMagnitude, activeSkill.activeEffect.grantedEffect.modSource)
++			end
++		end
+ 		if activeSkill.skillModList:Flag(nil, "CanParry") then
+ 			modDB:NewMod("CanParry", "FLAG", true)
+ 		end
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index b0cf341ca..17765f507 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1939,11 +1939,16 @@ Huge sets the radius to 11.
+ 	{ var = "conditionEnemyLowLife", type = "check", label = "Is the enemy on Low ^xE05030Life?", ifEnemyCond = "LowLife", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:LowLife", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+ 	end },
+-	{ var = "conditionEnemyArmourBroken", type = "check", label = "Is enemy Armour Broken?", ifFlag = "Condition:CanArmourBreak", tooltip = "Some Skills, Items, Support Gems and other effects can Break Armour, which lowers a target's Armour by a specified amount.\nIf this brings the target's Armour value to 0, their Armour is Fully Broken for 12 seconds.", apply = function(val, modList, enemyModList)
++	{ var = "conditionEnemyArmourBroken", type = "check", label = "Is enemy Armour Broken?", ifFlag = "Condition:CanArmourBreak",
++		tooltip = s_format("Armour Break lowers the enemy's Armour. If it reaches 0, their Armour is Fully Broken for %g seconds by default.\nEnemies with Fully Broken Armour take 25%% increased Physical Damage from Hits.", data.gameConstants.BaseBrokenArmourDurationMs / 1000), apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:ArmourFullyBroken", "FLAG", true, "ArmourBreak", { type = "Condition", var = "Effective" })
+ 		enemyModList:NewMod("Condition:ArmourBrokenBelowZeroMax", "FLAG", true, "ArmourBreak", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanArmourBreakBelowZero" })
+ 		enemyModList:NewMod("Armour", "OVERRIDE", 0, "ArmourBreak", { type = "Condition", var = "ArmourFullyBroken" }, { type = "GlobalEffect", effectType= "Debuff", effectName = "ArmourBreak" }, { type = "ActorCondition", actor = "enemy", var = "CanArmourBreakBelowZero", neg = true })
+ 	end },
++	{ var = "conditionEnemySunderedArmour", type = "check", label = "Does the enemy have Sundered Armour?", ifOption = "conditionEnemyArmourBroken", ifFlag = "Condition:CanSunderArmour",
++		tooltip = "Assume a previous hit has already inflicted Sundered Armour on the enemy.\nWhile Armour is Fully Broken, this adds 25% increased Physical Damage taken from Hits by default.\nLeave unchecked for the hit that inflicts it.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Condition:SunderedArmour", "FLAG", true, "Config", { type = "Condition", var = "ArmourFullyBroken" }, { type = "ActorCondition", actor = "enemy", var = "CanSunderArmour" })
++	end },
+ 	{ var = "multiplierArmourBreak", type = "count", label = "# of Broken Armour (if not maximum):", ifOption = "conditionEnemyArmourBroken", tooltip = "Use this field to set a custom Armour Break value.\nIf left empty or set to 0, Fully Broken Armour will be assumed.\nArmour cannot be broken below 0 unless stated otherwise.\nIf so, Armour can be broken up to the inverse of its original value.", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:ArmourBroken", "FLAG", val > 0, "ArmourBreak", { type = "Condition", var = "Effective" }) -- only activate if value > 0 is entered
+ 		enemyModList:ReplaceMod("Condition:ArmourFullyBroken", "FLAG", val < 1, "ArmourBreak", { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "CanArmourBreakBelowZero", neg = true }) -- disable FullyBrokenArmour if value >= 1 is entered
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index ff7601b05..87bb47432 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -6278,6 +6278,8 @@ local specialModList = {
+ 	} end,
+ 	["all mage's legacies have (%d+)%% increased effect per duplicate mage's legacy you have"] = function(num) return { mod("MagesLegacyEffect", "INC", num) } end,
+ 	-- Misc
++	["inflict sundered armour on knocking back enemies with fully broken armour"] = { flag("Condition:CanSunderArmour") },
++	["(%d+)%% chance to sunder fully broken armour on hit"] = { flag("Condition:CanSunderArmour") },
+ 	["fully broken armour effects also apply to fire damage taken from hits"] = { flag("ArmourBreakFireDamageTaken"), },
+ 	["fully broken armour you inflict also increases fire damage taken from hits"] = { flag("ArmourBreakFireDamageTaken"), },
+ 	["fully broken armour you inflict also increases cold and lightning damage taken from hits"] = {
+-- 
+2.56.1.windows.1
+

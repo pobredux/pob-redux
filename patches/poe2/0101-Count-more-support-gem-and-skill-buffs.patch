@@ -1,0 +1,255 @@
+From 528a40945e49db0c17402f36a0ee57753a9e53bc Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 15:22:29 -0800
+Subject: [PATCH 101/104] Count more support gem and skill buffs
+
+---
+ src/Data/SkillStatMap.lua     | 80 +++++++++++++++++++++++++++++++++++
+ src/Modules/CalcOffence.lua   | 34 +++++++++++++--
+ src/Modules/CalcSections.lua  |  7 +++
+ src/Modules/ConfigOptions.lua | 50 ++++++++++++++++++++++
+ 4 files changed, 168 insertions(+), 3 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index ab99f9f96..d54871a3a 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3575,6 +3575,86 @@ return function(mod, flag, skill)
+ 	flag("Condition:CanApplyUruksSmelting", { type = "GlobalEffect", effectType = "Buff", effectName = "Uruk's Smelting" }),
+ 	mod("PhysicalDamageTaken", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Uruk's Smelting" }, { type = "Multiplier", var = "UruksSmeltingStacks", limit = 20, limitTotal = true }),
+ },
++-- Support and skill buffs
++["emergency_reload_damage_+%_final"] = {
++	mod("Damage", "MORE", nil, ModFlag.Crossbow, 0, { type = "Condition", var = "EmergencyReloadActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Emergency Reload" }),
++},
++["support_meginord_damage_+%_final"] = {
++	mod("Damage", "MORE", nil),
++},
++["support_thrill_of_the_kill_buff_grant_%_added_lightning_damage"] = {
++	mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "ThrillOfTheKillActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Thrill of the Kill" }),
++},
++["support_fury_buff_grant_%_added_physical_damage"] = {
++	mod("DamageGainAsPhysical", "BASE", nil, 0, 0, { type = "Condition", var = "OverpoweringFuryActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Overpowering Fury" }),
++},
++["support_fury_hit_damage_stun_multiplier_+%_final"] = {
++	mod("EnemyHeavyStunBuildup", "MORE", nil),
++},
++["sharpened_blades_gain_%_of_damage_as_physical_on_slicing"] = {
++	mod("DamageGainAsPhysical", "BASE", nil, 0, 0, { type = "Multiplier", var = "HonedEdge", limit = 3 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Honed Edge" }),
++},
++["cultural_banner_kalguur_buff_damage_%_to_gain_as_lightning"] = {
++	mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "RunemarkActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Runemark" }),
++},
++["archon_of_chayula_physical_and_chaos_damage_+%_final"] = {
++	mod("PhysicalDamage", "MORE", nil, 0, 0, { type = "Condition", var = "ArchonOfChayulaActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Archon of Chayula" }),
++	mod("ChaosDamage", "MORE", nil, 0, 0, { type = "Condition", var = "ArchonOfChayulaActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Archon of Chayula" }),
++},
++["walking_calamity_non_skill_base_all_damage_%_to_gain_as_fire"] = {
++	mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "WalkingCalamityActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Walking Calamity" }),
++},
++["dark_whispers_cry_gain_all_damage_%_as_chaos"] = {
++	mod("WhispersExtraChaosDamage", "BASE", nil),
++	flag("UsesWarcryPower", { type = "GlobalEffect", effectType = "Warcry" }),
++},
++["skill_physical_damage_taken_+"] = {
++	mod("PhysicalDamageTakenWhenHit", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Siren's Scales" }),
++},
++["skill_cold_damage_taken_+"] = {
++	mod("ColdDamageTakenWhenHit", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Siren's Scales" }),
++},
++["support_physical_damage_taken_while_bleeding_+%"] = {
++	mod("PhysicalDamageTaken", "INC", nil, 0, 0, { type = "Condition", var = "Bleeding" }, { type = "GlobalEffect", effectType = "Debuff", effectName = "Open Wound" }),
++},
++["support_chaos_damage_+%_final_per_corpse_consumed_on_use"] = {
++	mod("ChaosDamage", "MORE", nil, 0, 0, { type = "Multiplier", var = "ProfanityCorpse", limit = 10 }),
++},
++["support_static_charge_%_damage_gained_as_lightning_per_10_charge"] = {
++	mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "VoltaicCharge", limit = 40 }),
++	div = 10,
++},
++["support_next_skill_used_from_readied_gains_area_of_effect_+%"] = {
++	mod("AreaOfEffect", "INC", nil, 0, 0, { type = "Condition", var = "SkillFromReadyStance" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Cleaving Stance" }),
++},
++["active_skill_projectile_count_+%_final_while_dual_wielding"] = {
++	mod("ProjectileCount", "MORE", nil, 0, 0, { type = "Condition", var = "DualWielding" }),
++},
++["tempest_bell_physical_damage_%_as_elemental_per_ailment"] = {
++	mod("PhysicalDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "BellIgnited" }),
++	mod("PhysicalDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "BellChilledOrFrozen" }),
++	mod("PhysicalDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "BellShockedOrElectrocuted" }),
++},
++["djinn_damage_+%_final_per_number_of_damaging_skills_my_parent_has_used_recently"] = {
++	mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "DamagingSkillsUsedRecently", actor = "parent" }) }),
++},
++["base_debuff_slow_magnitude_+%"] = {
++	mod("SlowMagnitude", "INC", nil),
++},
++["support_echoing_cry_damage_+%_final"] = {
++	mod("Damage", "MORE", nil),
++},
++["support_echoing_cry_area_of_effect_+%_final"] = {
++	mod("AreaOfEffect", "MORE", nil),
++},
++["base_warcry_echo_X_times"] = {
++	mod("DPS", "MORE", nil),
++	mult = 100,
++},
++["support_double_number_of_cooldown_uses"] = {
++	mod("CooldownUses", "MORE", nil),
++	value = 100,
++},
+ --
+ -- Spectre or Minion-specific stats
+ --
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 2642705df..69bc31ecb 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -442,7 +442,7 @@ function calcSkillCooldown(skillModList, skillCfg, skillData)
+ 	end
+ 	-- If a skill can store extra uses and has a cooldown, it doesn't round the cooldown value to server ticks
+ 	local rounded = false
+-	if (skillData.storedUses and skillData.storedUses > 1) or (skillData.VaalStoredUses and skillData.VaalStoredUses > 1) or skillModList:Sum("BASE", skillCfg, "AdditionalCooldownUses") > 0 then
++	if (skillData.storedUses and skillData.storedUses > 1) or (skillData.VaalStoredUses and skillData.VaalStoredUses > 1) or skillModList:Sum("BASE", skillCfg, "AdditionalCooldownUses") > 0 or skillModList:More(skillCfg, "CooldownUses") > 1 then
+ 		-- if the skill does not have an innate cooldown, we need to pass the added otherwise things go boom
+ 		return cooldown, rounded, skillData.cooldown and nil or addedCooldown, noCooldownChance, cooldown
+ 	else
+@@ -2388,11 +2388,17 @@ local function calcOffence(env, actor, activeSkill)
+ 	if skillData.storedUses then
+ 		local baseUses = skillData.storedUses
+ 		local additionalUses = skillModList:Sum("BASE", skillCfg, "AdditionalCooldownUses")
+-		output.StoredUses = baseUses + additionalUses
++		local moreUses = skillModList:More(skillCfg, "CooldownUses")
++		output.StoredUses = (baseUses + additionalUses) * moreUses
+ 		if breakdown then
+ 			breakdown.StoredUses = { s_format("%d ^8(skill use%s)", baseUses, baseUses == 1 and "" or "s" ) }
+ 			if additionalUses ~= 0 then
+ 				t_insert(breakdown.StoredUses, s_format("+ %d ^8(additional use%s)", additionalUses, additionalUses == 1 and "" or "s"))
++			end
++			if moreUses ~= 1 then
++				t_insert(breakdown.StoredUses, s_format("x %.2f ^8(more/less uses)", moreUses))
++			end
++			if additionalUses ~= 0 or moreUses ~= 1 then
+ 				t_insert(breakdown.StoredUses, s_format("= %d ^8(total use%s)", output.StoredUses, output.StoredUses == 1 and "" or "s"))
+ 			end
+ 		end
+@@ -4286,6 +4292,28 @@ local function calcOffence(env, actor, activeSkill)
+ 							skillModList:NewMod("DamageGainAsFire", "BASE", infernalGainAsFire * infernalUptime / 100, "Uptime Scaled Infernal Cry", ModFlag.Melee)
+ 						end
+ 						globalOutput.InfernalCryCalculated = true
++					elseif value.activeEffect.grantedEffect.name == "Whispers of the Damned" and activeSkill.skillTypes[SkillType.Attack] and not globalOutput.WhispersCalculated then
++						globalOutput.CreateWarcryOffensiveCalcSection = true
++						local warcryMods = value.skillModList
++						local baseEmpowers = m_floor(m_min(warcryPower, warcryMods:Sum("BASE", nil, "WarcryPowerCap")) / warcryMods:Sum("BASE", nil, "WarcryPowerPer"))
++						globalOutput.WhispersEmpoweredCount = baseEmpowers > 0 and (baseEmpowers + warcryMods:Sum("BASE", nil, "ExtraEmpoweredAttacks")) * warcryMods:More(nil, "ExtraEmpoweredAttacks") or 0
++						globalOutput.WhispersCooldown = calcSkillCooldown(warcryMods, value.skillCfg, value.skillData)
++						globalOutput.WhispersCastTime = calcWarcryCastTime(warcryMods, value.skillCfg, value.skillData, actor)
++						local storedUses = (value.skillData.storedUses or 1) + warcryMods:Sum("BASE", value.skillCfg, "AdditionalCooldownUses")
++						globalOutput.WhispersUptimeRatio = m_min(100, globalOutput.WhispersEmpoweredCount / globalOutput.Speed / (globalOutput.WhispersCooldown + globalOutput.WhispersCastTime) * 100 * storedUses)
++						if globalBreakdown then
++							globalBreakdown.WhispersUptimeRatio = {
++								s_format("(%.2f ^8(number of empowered)", globalOutput.WhispersEmpoweredCount),
++								s_format("/ %.2f) ^8(attacks per second)", globalOutput.Speed),
++								s_format("/ (%.2f ^8(warcry cooldown)", globalOutput.WhispersCooldown),
++								s_format("+ %.2f) ^8(warcry cast time)", globalOutput.WhispersCastTime),
++								s_format("x %d ^8(stored uses)", storedUses),
++								s_format("= %d%%", globalOutput.WhispersUptimeRatio),
++							}
++						end
++						local whispersUptime = skillModList:Flag(nil, "Condition:WarcryMaxHit") and 100 or globalOutput.WhispersUptimeRatio
++						skillModList:NewMod("DamageGainAsChaos", "BASE", warcryMods:Sum("BASE", nil, "WhispersExtraChaosDamage") * whispersUptime / 100, "Uptime Scaled Whispers of the Damned", ModFlag.Attack)
++						globalOutput.WhispersCalculated = true
+ 					elseif value.activeEffect.grantedEffect.name == "Intimidating Cry" and activeSkill.skillTypes[SkillType.Melee] and not globalOutput.IntimidatingCryCalculated then
+ 						globalOutput.CreateWarcryOffensiveCalcSection = true
+ 						globalOutput.IntimidatingCryDuration = calcSkillDuration(value.skillModList, value.skillCfg, value.skillData, env, enemyDB)
+@@ -4503,7 +4531,7 @@ local function calcOffence(env, actor, activeSkill)
+ 		-- Ancestrally Boosted attacks are also Empowered, so we need to check for the highest uptime among both lists
+ 		-- we can use these ratio flags to max the uptime for attacks/skills that guarantee Ancestrally Boosted or Empowered in specific cases like Crescendo III
+ 		local maxEmpoweredUptimeRatio = (skillModList:Flag(cfg, "MaxBoostedUptimeRatio") or skillModList:Flag(cfg, "MaxEmpoweredUptimeRatio")) and 100
+-		local warcryList = { "InfernalCryUptimeRatio", "VampiricBoostUptimeRatio", "HolyflameBoostUptimeRatio" }
++		local warcryList = { "InfernalCryUptimeRatio", "WhispersUptimeRatio", "VampiricBoostUptimeRatio", "HolyflameBoostUptimeRatio" }
+ 		local ancestralBoostList = { "AncestralEmpowermentCombinedUptimeRatio", "AncestralEmpowermentUptimeRatio", "FistOfWarUptimeRatio", "AncestralBoostUptimeRatio", "AncestralCallUptimeRatio" }
+ 		local combinedList = {}
+ 		for _, ratio in ipairs(warcryList) do
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index b67ad64c9..57d32bf93 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -458,6 +458,13 @@ return {
+ 		{ format = "{2:output:InfernalEmpoweredCount}" , { breakdown = "InfernalEmpoweringWarcryCount" },},
+ 		{ format = "" },
+ 	},
++	{ label = "Whispers", haveOutput = "WhispersUptimeRatio",
++		{ format = "" },
++		{ format = "" },
++		{ format = "{0:output:WhispersUptimeRatio}%", { breakdown = "WhispersUptimeRatio" }, },
++		{ format = "{2:output:WhispersEmpoweredCount}" },
++		{ format = "" },
++	},
+ 	{ label = "Battlemage's Cry", haveOutput = "BattlemageUpTimeRatio",
+ 		{ format = "" },
+ 		{ format = "" },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 17765f507..3fc178253 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -204,6 +204,56 @@ local configSettings = {
+ 	{ var = "rendBuff", type = "check", label = "Is the Rend Buff active?", ifSkill = "Rend", tooltip = "Rend consumes a Power Charge to grant damage Gained as Extra Lightning Damage.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:RendBuff", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Archon of Chayula:", ifSkill = "Archon of Chayula" },
++	{ var = "archonOfChayulaActive", type = "check", label = "Is Archon of Chayula active?", ifSkill = "Archon of Chayula", tooltip = "Archon of Chayula grants more Physical and Chaos Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ArchonOfChayulaActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Emergency Reload:", ifSkill = "Emergency Reload" },
++	{ var = "emergencyReloadActive", type = "check", label = "Are your bolts Empowered?", ifSkill = "Emergency Reload", tooltip = "Emergency Reload Empowers loaded bolts to deal more Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:EmergencyReloadActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Overpowering Fury:", ifSkill = "Overpowering Fury" },
++	{ var = "overpoweringFuryActive", type = "check", label = "Is the Overpowering Fury Buff active?", ifSkill = "Overpowering Fury", tooltip = "Heavy Stunning an enemy with Supported Skills grants Damage Gained as Physical Damage for 5 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:OverpoweringFuryActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Pervasive Profanity:", ifSkill = "Pervasive Profanity" },
++	{ var = "profanityCorpse", type = "count", label = "# of Corpses consumed:", ifSkill = "Pervasive Profanity", tooltip = "Supported Skills deal more Chaos Damage for each Corpse consumed on use, up to 10.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ProfanityCorpse", "BASE", m_min(val, 10), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Runemark:", ifSkill = "Runemark" },
++	{ var = "runemarkActive", type = "check", label = "Is the Runemark Buff active?", ifSkill = "Runemark", tooltip = "Runemark grants Damage Gained as Extra Lightning Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:RunemarkActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Ruzhan, the Blazing Sword:", ifSkill = "Ruzhan, the Blazing Sword" },
++	{ var = "damagingSkillsUsedRecently", type = "count", label = "# of damaging Skills used Recently:", ifSkill = "Ruzhan, the Blazing Sword", tooltip = "Ruzhan deals more Damage for each damaging Skill you have used Recently.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DamagingSkillsUsedRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Sharpened Blades:", ifSkill = "Sharpened Blades" },
++	{ var = "honedEdgeStacks", type = "count", label = "# of Honed Edge stacks:", ifSkill = "Sharpened Blades", tooltip = "Dismembering a target grants Honed Edge, which stacks up to 3 times.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:HonedEdge", "BASE", m_min(val, 3), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Tempest Bell:", ifSkill = "Tempest Bell" },
++	{ var = "bellIgnited", type = "check", label = "Is the Bell Ignited?", ifSkill = "Tempest Bell", tooltip = "The Shockwave Gains Physical Damage as Extra Fire Damage while the Bell is Ignited.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:BellIgnited", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "bellChilled", type = "check", label = "Is the Bell Chilled or Frozen?", ifSkill = "Tempest Bell", tooltip = "The Shockwave Gains Physical Damage as Extra Cold Damage while the Bell is Chilled or Frozen.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:BellChilledOrFrozen", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "bellShocked", type = "check", label = "Is the Bell Shocked or Electrocuted?", ifSkill = "Tempest Bell", tooltip = "The Shockwave Gains Physical Damage as Extra Lightning Damage while the Bell is Shocked or Electrocuted.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:BellShockedOrElectrocuted", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Thrill of the Kill:", ifSkill = { "Thrill of the Kill I", "Thrill of the Kill II" } },
++	{ var = "thrillOfTheKillActive", type = "check", label = "Is the Thrill of the Kill Buff active?", ifSkill = { "Thrill of the Kill I", "Thrill of the Kill II" }, tooltip = "Culling a Shocked or Electrocuted target with Supported Skills grants Damage Gained as Extra Lightning Damage for 8 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ThrillOfTheKillActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Volt:", ifSkill = "Volt" },
++	{ var = "voltaicCharge", type = "count", label = "Voltaic Charge consumed:", ifSkill = "Volt", tooltip = "Supported Skills Gain 1% of Damage as Extra Lightning Damage per Voltaic Charge consumed, up to 40.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:VoltaicCharge", "BASE", m_min(val, 40), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Walking Calamity:", ifSkill = "Walking Calamity" },
++	{ var = "walkingCalamityActive", type = "check", label = "Is Walking Calamity active?", ifSkill = "Walking Calamity", tooltip = "Walking Calamity grants Damage Gained as Fire Damage for its duration.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:WalkingCalamityActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Eldritch Empowerment:", ifFlag = "EldritchEmpowerment" },
+ 	{ var = "eldritchEmpowermentSacrifice", type = "check", label = "Are you Sacrificing?", tooltip = "Sacrifice 5% ^x88FFFFEnergy Shield^7 when you cast a Spell to give that Spell 30% more Damage.", ifFlag = "EldritchEmpowerment", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:EldritchEmpowermentSacrifice", "FLAG", true, "Config")
+-- 
+2.56.1.windows.1
+

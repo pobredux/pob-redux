@@ -1,0 +1,53 @@
+From c3837b2d9c2a5241e2ce62e3ef7f1cea24a1a142 Mon Sep 17 00:00:00 2001
+From: YayFeminism <99383343+YayFeminism@users.noreply.github.com>
+Date: Thu, 24 Dec 2026 15:07:49 -0800
+Subject: [PATCH 098/104] Count the Infernal Hound limit and Loyal Pack
+ (upstream PR #2757)
+
+---
+ src/Data/Minions.lua      | 1 +
+ src/Data/SkillStatMap.lua | 3 +++
+ src/Modules/ModParser.lua | 1 +
+ 3 files changed, 5 insertions(+)
+
+diff --git a/src/Data/Minions.lua b/src/Data/Minions.lua
+index b7f0cc3db..f57514d35 100644
+--- a/src/Data/Minions.lua
++++ b/src/Data/Minions.lua
+@@ -430,6 +430,7 @@ minions["SummonedHellhound"] = {
+ 	attackRange = 10,
+ 	accuracy = 1,
+ 	critChance = 5,
++	limit = "ActiveInfernalHoundLimit",
+ 	baseMovementSpeed = 37,
+ 	spectreReservation = 50,
+ 	companionReservation = 30,
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 05149c0cf..3a837b7c0 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3075,6 +3075,9 @@ return function(mod, flag, skill)
+ ["number_of_spider_minions_allowed"] = {
+ 	mod("ActiveSpiderLimit", "BASE", nil),
+ },
++["number_of_infernal_familiars_allowed"] = {
++	mod("ActiveInfernalHoundLimit", "BASE", nil),
++},
+ ["skill_hyena_cackle_size"] = {
+ 	mod("HyenaLimit", "BASE", nil),
+ },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 1e87e642b..693e59793 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5296,6 +5296,7 @@ local specialModList = {
+ 		mod("ExtraSpirit", "BASE", num, { type = "SkillType", skillType = SkillType.SummonsTotem })
+ 	} end,
+ 	-- Minions
++	["summon (%d+) additional infernal hounds?"] = function(num) return { mod("ActiveInfernalHoundLimit", "BASE", num) } end,
+ 	["minions revive (%d+)%% faster"] = function(num) return { mod("MinionRevivalSpeed", "INC", num) } end,
+ 	["minions revive (%d+)%% faster if all your minions are companions"] = function(num) return { mod("MinionRevivalSpeed", "INC", num, { type = "Condition", var = "OnlyCompanions" }) } end,
+ 	["minions revive (%d+)%% slower"] = function(num) return { mod("MinionRevivalSpeed", "INC", -num) } end,
+-- 
+2.56.1.windows.1
+

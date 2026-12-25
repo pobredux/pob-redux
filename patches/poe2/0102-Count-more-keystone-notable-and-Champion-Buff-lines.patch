@@ -1,0 +1,179 @@
+From 45363a745152b132ba203c993c9ed8890da1cdb5 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 15:22:29 -0800
+Subject: [PATCH 102/104] Count more keystone, notable and Champion Buff lines
+
+---
+ src/Modules/ConfigOptions.lua | 64 +++++++++++++++++++++++++++++++++++
+ src/Modules/ModParser.lua     | 45 ++++++++++++++++++++++++
+ 2 files changed, 109 insertions(+)
+
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 3fc178253..8858e7953 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1658,6 +1658,55 @@ Huge sets the radius to 11.
+ 		modList:NewMod("Condition:BlockedSpellRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 		modList:NewMod("Condition:BlockedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "multiplierDifferentSpellUsedPast8Seconds", type = "count", label = "# of different Spells used in the past 8s:", ifMult = "DifferentSpellUsedPast8Seconds", tooltip = "Only Non-Instant Spells count.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DifferentSpellUsedPast8Seconds", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierDifferentAttackUsedPast8Seconds", type = "count", label = "# of different Attacks used in the past 8s:", ifMult = "DifferentAttackUsedPast8Seconds", tooltip = "Only Non-Instant Attacks count.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DifferentAttackUsedPast8Seconds", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierGlorySkillUsedPast6Seconds", type = "count", label = "# of Glory Skills used in the past 6s:", ifMult = "GlorySkillUsedPast6Seconds", tooltip = "Count each use of a Skill that Requires Glory.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:GlorySkillUsedPast6Seconds", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierBlindedEnemyInPresence", type = "count", label = "# of Blinded enemies in your Presence:", ifMult = "BlindedEnemyInPresence", tooltip = "Blinded enemies within your Presence.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:BlindedEnemyInPresence", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierRageSpentRecently", type = "count", label = "^xFF9922Rage ^7spent Recently:", ifMult = "RageSpentRecently", tooltip = "Rage you have spent in the past 4 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:RageSpentRecently", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierSecondsShapeshifted", type = "count", label = "Seconds Shapeshifted before turning Human:", ifMult = "SecondsShapeshifted", tooltip = "How long you were Shapeshifted before you returned to Human form.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:SecondsShapeshifted", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierHazardArmedSeconds", type = "count", label = "Seconds Hazards are armed:", ifMult = "HazardArmedSeconds", tooltip = "How long a Hazard is armed before an enemy triggers it.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:HazardArmedSeconds", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierSatiated", type = "count", label = "Satiated stacks:", ifMult = { "Satiated" }, tooltip = "Satiated stacks up to 10 times. Each stack grants 2% of Damage Gained as Physical Damage and 1% increased maximum Life.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:Satiated", "BASE", m_min(val, 10), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionTwoDifferentOfferings", type = "check", label = "Two different Offerings active?", ifCond = "TwoDifferentOfferings", tooltip = "You have at least two different active Offerings.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:TwoDifferentOfferings", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionParriedMeleeHit", type = "check", label = "Next Projectile Attack after Parrying a Melee Hit?", ifCond = "ParriedMeleeHit", tooltip = "The bonus applies to one Projectile Attack.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ParriedMeleeHit", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionParriedProjectileHit", type = "check", label = "Next Melee Attack after Parrying a Projectile?", ifCond = "ParriedProjectileHit", tooltip = "The bonus applies to one Melee Attack.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ParriedProjectileHit", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionChampionOfSarn", type = "check", label = "Do you have Champion of Sarn?", ifCond = "ChampionOfSarn", tooltip = "Grants 10% increased Skill Speed and 30% increased Evasion Rating.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ChampionOfSarn", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionChampionOfTheopolis", type = "check", label = "Do you have Champion of Theopolis?", ifCond = "ChampionOfTheopolis", tooltip = "Bleeding you inflict deals Damage 10% faster, and you have 30% increased Armour.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ChampionOfTheopolis", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionMasterOfTheArena", type = "check", label = "Are you a Master of the Arena?", ifCond = "MasterOfTheArena", tooltip = "Requires the Master of the Arena passive. Replaces both Champion Buffs with 15% increased Skill Speed, Bleeding that deals Damage 15% faster, and 30% increased Armour and Evasion Rating.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:MasterOfTheArena", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "heartstopperState", type = "list", label = "Heartstopper:", ifCond = "HeartstopperStarted", tooltip = "Average assumes the 50% less and 50% more Damage over Time taken cancel out.", list = {{val="AVERAGE",label="Average"},{val="STARTED",label="Damage over Time started in the past second"},{val="NOT_STARTED",label="Damage over Time did not start in the past second"}}, apply = function(val, modList, enemyModList)
++		if val == "STARTED" then
++			modList:NewMod("Condition:HeartstopperStarted", "FLAG", true, "Config")
++		elseif val == "NOT_STARTED" then
++			modList:NewMod("Condition:HeartstopperNotStarted", "FLAG", true, "Config")
++		end
++	end },
+ 	{ var = "conditionParriedRecently", type = "check", label = "Have you Parried Recently?", ifCond = "ParriedRecently", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:ParriedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 		modList:NewMod("Condition:BlockedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+@@ -2084,6 +2133,21 @@ Huge sets the radius to 11.
+ 	{ var = "conditionEnemyHaunted", type = "check", label = "Is the enemy Haunted?", ifPlayerFlag = "Condition:CanInflictHaunted", tooltip = "Haunted enemies take 10% more damage from Bleeding, Ignite and Poison.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("AilmentMagnitude", "MORE", data.gameConstants["HauntedMoreDamagingAilmentEffectOnSelf"], "Haunted", 0, bit.bor(KeywordFlag.Bleed, KeywordFlag.Ignite, KeywordFlag.Poison), { type = "Condition", var = "Effective" })
+ 	end },
++	{ var = "conditionEnemyUndead", type = "check", label = "Is the enemy Undead?", ifEnemyCond = "Undead", tooltip = "Enables bonuses against Undead enemies.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Condition:Undead", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
++	end },
++	{ var = "conditionEnemyDemon", type = "check", label = "Is the enemy a Demon?", ifEnemyCond = "Demon", tooltip = "Enables bonuses against Demons.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Condition:Demon", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
++	end },
++	{ var = "conditionEnemyConstruct", type = "check", label = "Is the enemy a Construct?", ifEnemyCond = "Construct", tooltip = "Enables bonuses against Constructs.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Condition:Construct", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
++	end },
++	{ var = "conditionEnemyOnJaggedGround", type = "check", label = "Is the enemy on Jagged Ground?", ifEnemyCond = "OnJaggedGround", tooltip = "Enables bonuses against enemies on Jagged Ground.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Condition:OnJaggedGround", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
++	end },
++	{ var = "conditionEnemyOnIgnitedGround", type = "check", label = "Is the enemy on Ignited Ground?", ifEnemyCond = "OnIgnitedGround", tooltip = "Enables bonuses against enemies on Ignited Ground.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("Condition:OnIgnitedGround", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
++	end },
+ 	{ var = "conditionEnemyBlinded", type = "check", label = "Is the enemy Blinded?", tooltip = "In addition to allowing 'against Blinded Enemies' modifiers to apply,\n Blind applies the following effects.\n -20% Less Accuracy \n -20% Less ^x33FF77Evasion", apply = function(val, modList, enemyModList)
+ 		enemyModList:NewMod("Condition:Blinded", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 87bb47432..db7a7399d 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -899,6 +899,7 @@ local modNameList = {
+ 	["duration of ignite, shock and chill"] = {"EnemyShockDuration", "EnemyChillDuration", "EnemyIgniteDuration"},
+ 	-- Other ailments
+ 	["chance to inflict ailments"] = "AilmentChance",
++	["elemental ailment application"] = { "EnemyShockChance", "EnemyIgniteChance", "EnemyFreezeBuildup", "EnemyElectrocuteBuildup" },
+ 	["chance to inflict elemental ailments"] = { "EnemyIgniteChance", "EnemyShockChance" },
+ 	["to poison"] = "PoisonChance",
+ 	["to cause poison"] = "PoisonChance",
+@@ -1415,6 +1416,7 @@ local preFlagList = {
+ 	["^retaliation skills [hd][ae][va][el] "] = { tag = { type = "SkillType", skillType = SkillType.Retaliation } },
+ 	["^meta skills [hd][ae][va][el] "] = { tag = { type = "SkillType", skillType = SkillType.Meta } },
+ 	["^invocated skills [hd][ae][va][el] "] = { tag = { type = "Condition", var = "InvocationSkill" } },
++	["^invocation spells [hd][ae][va][el] "] = { keywordFlags = KeywordFlag.Spell, tag = { type = "Condition", var = "InvocationSkill" } },
+ 	["^invocated spells [hd][ae][va][el] "] = { keywordFlags = KeywordFlag.Spell, tag = { type = "Condition", var = "InvocationSkill" } },
+ 	["^slam skills [hd][ae][va][el] "] = { tag = { type = "SkillType", skillType = SkillType.Slam } },
+ 	["^warcry skills have "] = { tag = { type = "SkillType", skillType = SkillType.Warcry } },
+@@ -1638,6 +1640,11 @@ local modTagList = {
+ 	["for each poison on you up to a maximum of (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "PoisonStacks", limit = tonumber(num), limitTotal = true } } end,
+ 	["per poison on you, up to (%d+) per second"] = function(num) return { tag = { type = "Multiplier", var = "PoisonStacks", limit = tonumber(num), limitTotal = true } } end,
+ 	["for each poison you have inflicted recently"] = { tag = { type = "Multiplier", var = "PoisonAppliedRecently" } },
++	["for each different non%-instant spell you[' ]h?a?ve used in the past 8 seconds"] = { tag = { type = "Multiplier", var = "DifferentSpellUsedPast8Seconds" } },
++	["for each different non%-instant attack you[' ]h?a?ve used in the past 8 seconds"] = { tag = { type = "Multiplier", var = "DifferentAttackUsedPast8Seconds" } },
++	["for each time you[' ]h?a?ve used a skill that requires glory in the past 6 seconds"] = { tag = { type = "Multiplier", var = "GlorySkillUsedPast6Seconds" } },
++	["per blinded enemy in your presence"] = { tag = { type = "Multiplier", var = "BlindedEnemyInPresence" } },
++	["per (%d+)%% capped chaos resistance"] = function(num) return { tag = { type = "PerStat", stat = "ChaosResist", div = num } } end,
+ 	["per withered debuff on enemy"] = { tag = { type = "Multiplier", var = "WitheredStack", actor = "enemy", limit = 15 } },
+ 	["for each poison you have inflicted recently, up to a maximum of (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "PoisonAppliedRecently", globalLimit = tonumber(num), globalLimitKey = "NoxiousStrike" } } end,
+ 	["for each time you have shocked a non%-shocked enemy recently, up to a maximum of (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "ShockedNonShockedEnemyRecently", limit = tonumber(num), limitTotal = true } } end,
+@@ -2275,6 +2282,9 @@ local modTagList = {
+ 	["against hindered enemies"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Hindered" } },
+ 	["against maimed enemies"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Maimed" } },
+ 	["you inflict on maimed enemies"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Maimed" } },
++	["against undead enemies"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Undead" } },
++	["against demons"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Demon" } },
++	["against constructs"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Construct" } },
+ 	["against blinded enemies"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Blinded" } },
+ 	["from blinded enemies"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Blinded" } },
+ 	["against burning enemies"] = { tag = { type = "ActorCondition", actor = "enemy", var = "Burning" } },
+@@ -2607,6 +2617,41 @@ local specialModList = {
+ 	["damage of enemies hitting you is unlucky while you are on (%a+) life"] = function(_, state) return { mod("EnemyUnluckyDamageChance", "BASE", 100, { type = "Condition", var = firstToUpper(state) .. "Life" }) } end,
+ 	["(%a+) damage of enemies hitting you is unlucky"] = function(_, damageType) return { mod("Enemy" .. firstToUpper(damageType) .. "UnluckyDamageChance", "BASE", 100) } end,
+ 	["(%d+)%% chance for damage of enemies hitting you to be unlucky"] = function(num) return { mod("EnemyUnluckyDamageChance", "BASE", num) } end,
++	["dagger skills have (%d+)%% chance to double number of projectiles fired"] = function(num) return { mod("ProjectileCount", "MORE", num, nil, ModFlag.Dagger) } end,
++	["enemies in jagged ground you create take (%d+)%% increased damage"] = function(num) return { mod("EnemyModifier", "LIST", { mod = mod("DamageTaken", "INC", num, { type = "Condition", var = "OnJaggedGround" }) }) } end,
++	["enemies standing on (%a+) ground take (%d+)%% increased (%a+) damage"] = function(_, ground, num, damageType) return { mod("EnemyModifier", "LIST", { mod = mod(firstToUpper(damageType) .. "DamageTaken", "INC", tonumber(num), { type = "Condition", var = "On" .. firstToUpper(ground) .. "Ground" }) }) } end,
++	["withered also causes enemies to deal (%d+)%% reduced damage"] = function(num) return { mod("EnemyModifier", "LIST", { mod = mod("Damage", "INC", -num, { type = "Multiplier", var = "WitheredStack" }) }) } end,
++	["take (%d+)%% less damage over time if you've started taking damage over time in the past second"] = function(num) return { mod("DamageTakenOverTime", "MORE", -num, { type = "Condition", var = "HeartstopperStarted" }) } end,
++	["take (%d+)%% more damage over time if you haven't started taking damage over time in the past second"] = function(num) return { mod("DamageTakenOverTime", "MORE", num, { type = "Condition", var = "HeartstopperNotStarted" }) } end,
++	["regenerate (%d+) rage per second per (%d+) rage spent recently"] = function(num, _, div) return { mod("RageRegen", "BASE", num, { type = "Multiplier", var = "RageSpentRecently", div = tonumber(div) }) } end,
++	["when you shapeshift to human form, gain (%d+)%% increased spell damage per second you were shapeshifted, up to a maximum of (%d+)%%, for %d+ seconds"] = function(num, _, limit) return { mod("Damage", "INC", num, nil, ModFlag.Spell, { type = "Multiplier", var = "SecondsShapeshifted", limit = tonumber(limit), limitTotal = true }) } end,
++	["successfully parrying a melee hit grants (%d+)%% increased damage to your next projectile attack"] = function(num) return { mod("Damage", "INC", num, nil, bor(ModFlag.Attack, ModFlag.Projectile), { type = "Condition", var = "ParriedMeleeHit" }) } end,
++	["successfully parrying a projectile hit grants (%d+)%% increased damage to your next melee attack"] = function(num) return { mod("Damage", "INC", num, nil, ModFlag.Melee, { type = "Condition", var = "ParriedProjectileHit" }) } end,
++	["(%d+)%% increased minion damage while you have at least two different active offerings"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", num) }, { type = "Condition", var = "TwoDifferentOfferings" }) } end,
++	["hazards gain (%d+)%% critical damage bonus per second while armed, up to (%d+)%%"] = function(num, _, limit) return { mod("CritMultiplier", "BASE", num, { type = "SkillType", skillType = SkillType.Hazard }, { type = "Multiplier", var = "HazardArmedSeconds", limit = tonumber(limit), limitTotal = true }) } end,
++	["gain champion of sarn for %d+ seconds when you enter a sand stance"] = {
++		mod("Speed", "INC", 10, { type = "Condition", var = "ChampionOfSarn" }, { type = "Condition", var = "MasterOfTheArena", neg = true }),
++		mod("WarcrySpeed", "INC", 10, { type = "Condition", var = "ChampionOfSarn" }, { type = "Condition", var = "MasterOfTheArena", neg = true }),
++		mod("TotemPlacementSpeed", "INC", 10, { type = "Condition", var = "ChampionOfSarn" }, { type = "Condition", var = "MasterOfTheArena", neg = true }),
++		mod("Evasion", "INC", 30, { type = "Condition", var = "ChampionOfSarn" }, { type = "Condition", var = "MasterOfTheArena", neg = true }),
++	},
++	["gain champion of theopolis for %d+ seconds when you enter a blood stance"] = {
++		mod("BleedFaster", "INC", 10, { type = "Condition", var = "ChampionOfTheopolis" }, { type = "Condition", var = "MasterOfTheArena", neg = true }),
++		mod("Armour", "INC", 30, { type = "Condition", var = "ChampionOfTheopolis" }, { type = "Condition", var = "MasterOfTheArena", neg = true }),
++	},
++	["when you have both champion of sarn and champion of theopolis become a master of the arena for %d+ seconds instead"] = {
++		mod("BleedFaster", "INC", 15, { type = "Condition", var = "MasterOfTheArena" }),
++		mod("Speed", "INC", 15, { type = "Condition", var = "MasterOfTheArena" }),
++		mod("WarcrySpeed", "INC", 15, { type = "Condition", var = "MasterOfTheArena" }),
++		mod("TotemPlacementSpeed", "INC", 15, { type = "Condition", var = "MasterOfTheArena" }),
++		mod("Armour", "INC", 30, { type = "Condition", var = "MasterOfTheArena" }),
++		mod("Evasion", "INC", 30, { type = "Condition", var = "MasterOfTheArena" }),
++	},
++	["gain %d+ satiated each second while standing on blood ground"] = {
++		mod("DamageGainAsPhysical", "BASE", 2, { type = "Multiplier", var = "Satiated", limit = 10 }),
++		mod("Life", "INC", 1, { type = "Multiplier", var = "Satiated", limit = 10 }),
++	},
++	["you have onslaught while at maximum satiated"] = { flag("Condition:Onslaught", { type = "MultiplierThreshold", var = "Satiated", threshold = 10 }) },
+ 	["sword skills used from ready stance have (%d+)%% chance to be echoed"] = function(num) return { mod("ReadyStanceEchoChance", "BASE", num, nil, ModFlag.Sword, { type = "Condition", var = "SkillFromReadyStance" }) } end,
+ 	["echoed spells have (%d+)%% increased area of effect"] = function(num) return { mod("RepeatAreaOfEffect", "INC", num, nil, ModFlag.Spell) } end,
+ 	["hulking form"] = { flag("HulkingFormCoin") },
+-- 
+2.56.1.windows.1
+
