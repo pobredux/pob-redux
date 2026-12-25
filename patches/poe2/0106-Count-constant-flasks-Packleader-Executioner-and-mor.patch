@@ -1,0 +1,202 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 17:23:09 -0800
+Subject: [PATCH] Count constant flasks, Packleader, Executioner and more item
+ buffs
+
+Adds always-on flasks, Culling Strike threshold buffs, Unbound Potential, Runefather's Boast, Explosive Fervour, Finality, Ravenous, Unholy Might on revive and other item lines, with Config options for the ones that build up in combat.
+---
+ src/Classes/Item.lua          |  1 +
+ src/Modules/CalcOffence.lua   |  2 +-
+ src/Modules/CalcPerform.lua   | 12 ++++++++--
+ src/Modules/CalcSetup.lua     |  2 +-
+ src/Modules/ConfigOptions.lua | 36 ++++++++++++++++++++++++++++
+ src/Modules/ModParser.lua     | 44 +++++++++++++++++++++++++++++++++++
+ 6 files changed, 93 insertions(+), 4 deletions(-)
+
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 7cbc12cd9..2b7c77caf 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -3068,6 +3068,7 @@ function ItemClass:BuildModListForSlotNum(baseList, slotNum)
+ 				flaskData.manaGradual = flaskData.manaBase * (1 - flaskData.instantPerc / 100)
+ 				flaskData.manaTotal = flaskData.manaInstant + flaskData.manaGradual
+ 				flaskData.manaEffectNotRemoved = calcLocal(baseList, "ManaFlaskEffectNotRemoved", "FLAG", 0)
++				flaskData.constantEffect = calcLocal(baseList, "FlaskConstantlyApplies", "FLAG", 0)
+ 			end
+ 		end
+ 		flaskData.chargesMax = (self.base.flask.chargesMax + calcLocal(modList, "FlaskCharges", "BASE", 0)) * (1 + calcLocal(modList, "FlaskCharges", "INC", 0) / 100)
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index d634b84b1..98eef6beb 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -4955,7 +4955,7 @@ local function calcOffence(env, actor, activeSkill)
+ 		local incCullPercent = 1 + skillModList:Sum("INC", cfg, "CullPercent") / 100
+ 		local maxCullPercent = 0
+ 		if not skillFlags.fakeHit then
+-			maxCullPercent = m_max(criticalCull, regularCull) * incCullPercent
++			maxCullPercent = m_min(m_max(criticalCull, regularCull) * incCullPercent, 99)
+ 		end
+ 		globalOutput.CullPercent = maxCullPercent
+ 		globalOutput.CullMultiplier = 100 / (100 - globalOutput.CullPercent)
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index e6a1fe9b5..7aaa0feab 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -2058,14 +2058,15 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		local out = {}
+ 		local lType = type:lower()
+ 
+-		if not item.flaskData[lType.."EffectNotRemoved"] and not modDB:Flag(nil, type.."FlaskEffectNotRemoved") then
++		local constantLifeFlask = type == "Life" and item.rarity ~= "UNIQUE" and item.rarity ~= "RELIC" and modDB:Flag(nil, "NonUniqueLifeFlasksConstant")
++		if not constantLifeFlask and not item.flaskData[lType.."EffectNotRemoved"] and not modDB:Flag(nil, type.."FlaskEffectNotRemoved") then
+ 			return out
+ 		end
+ 
+ 		local name = item.name
+ 		local base = item.flaskData[lType.."Base"]
+ 		local dur = item.flaskData.duration
+-		local instPerc = item.flaskData.instantPerc
++		local instPerc = modDB:Flag(nil, type.."FlaskRecoveryNotInstant") and 0 or item.flaskData.instantPerc
+ 		local flaskRecInc = flaskRecoveryInc(type)
+ 		local flaskRecMore = modDB:More(nil, "Flask"..type.."Recovery")
+ 		local flaskRateInc = modDB:Sum("INC", nil, "Flask"..type.."RecoveryRate")
+@@ -2343,6 +2344,13 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 	if env.mode_combat then
+ 		-- This needs to be done in 2 steps to account for effects affecting life recovery from flasks
+ 		-- For example Sorrow of the Divine and buffs (like flask recovery watchers eye)
++		if modDB:Flag(nil, "NonUniqueLifeFlasksConstant") then
++			for item in pairs(env.itemSlotIndex or {}) do
++				if item.type == "Flask" and item.base.flask.life and item.rarity ~= "UNIQUE" and item.rarity ~= "RELIC" then
++					env.flasks[item] = true
++				end
++			end
++		end
+ 		mergeFlasks(env.flasks, false, true)
+ 		mergeCharms(env.charms)
+ 
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 7a7222edd..acdb14b80 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1594,7 +1594,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 				end
+ 			end
+ 			if item and item.type == "Flask" then
+-				if slot.active then
++				if slot.active or item.flaskData.constantEffect then
+ 					env.flasks[item] = true
+ 				end
+ 				if item.base.subType == "Life" then
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 8e01629c3..0624236d1 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -330,6 +330,42 @@ local configSettings = {
+ 	{ var = "thrillOfTheKillActive", type = "check", label = "Is the Thrill of the Kill Buff active?", ifSkill = { "Thrill of the Kill I", "Thrill of the Kill II" }, tooltip = "Culling a Shocked or Electrocuted target with Supported Skills grants Damage Gained as Extra Lightning Damage for 8 seconds.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:ThrillOfTheKillActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "fearIncarnateStacks", type = "count", label = "# of Fear Incarnate:", ifMult = "FearIncarnate", tooltip = "You gain Fear Incarnate when you Cull a target. Each grants 10% increased Culling Strike Threshold, up to 20.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:FearIncarnate", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "packleaderMeleeAttacks", type = "count", label = "Melee Attacks in the past 8 seconds:", ifFlag = "Packleader", defaultPlaceholderState = 5, tooltip = "Companions gain 6% more Damage for each Melee Attack you have used in the past 8 seconds, up to 30%.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:PackleaderMeleeAttacks", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "unboundPotentialStacks", type = "count", label = "# of Unbound Potential:", ifMult = "UnboundPotential", tooltip = "Each grants 20% increased Damage, 10% increased Armour and 10% increased Energy Shield, up to 10.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:UnboundPotential", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "runefathersBoastStacks", type = "count", label = "# of Runefather's Boast:", ifMult = "RunefathersBoast", tooltip = "Each grants +1 to Armour, Evasion Rating and Stun Threshold, up to 10,000.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:RunefathersBoast", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "explosiveFervourActive", type = "check", label = "Do you have Explosive Fervour?", ifCond = "ExplosiveFervour", tooltip = "Grants 15% increased Attack Speed per different Grenade Skill used Recently, and Grenade Skills fire an additional Projectile and do not use their Cooldown.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ExplosiveFervour", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "attackConsumesEndurance", type = "check", label = "Attack consumes an Endurance Charge?", ifCond = "AttackConsumesEnduranceCharge", tooltip = "Damaging Attacks consume an Endurance Charge, if able, to gain Damage as extra Chaos Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:AttackConsumesEnduranceCharge", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "powerOfEnemiesHit", type = "count", label = "Power of Enemies Hit in the past 20 seconds:", ifMult = "PowerOfEnemiesHit", tooltip = "Each Hit adds maximum Lightning Damage equal to the Power of the enemy. Unique enemies have 20 Power.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:PowerOfEnemiesHit", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "minionsRevivedRecently", type = "check", label = "Has a Minion Revived in the past 10 seconds?", ifCond = "MinionsRevivedRecently", tooltip = "Grants Unholy Might to you and your Minions.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:MinionsRevivedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "spellsSacrificeMinionLife", type = "check", label = "Do your Spells remove Life from a Minion?", ifCond = "SpellsSacrificeMinionLife", tooltip = "Spells remove Life from a nearby Minion to deal more Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:SpellsSacrificeMinionLife", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "manaFlaskChargesRemoved", type = "count", label = "Mana Flask Charges removed by the Spell:", ifMult = "ManaFlaskChargesRemoved", tooltip = "Casting a Spell sets Mana Flasks above half Charges to half.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ManaFlaskChargesRemoved", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "finalityActive", type = "check", label = "Do you have Finality?", ifCond = "Finality", tooltip = "Grants 100% increased Critical Hit Chance with Final Strikes.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:Finality", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "noFragmentsTriggeredRecently", type = "check", label = "No Fragments triggered Recently?", ifCond = "NoFragmentsTriggeredRecently", tooltip = "Fragment Skills fire additional Projectiles.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:NoFragmentsTriggeredRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Volt:", ifSkill = "Volt" },
+ 	{ var = "voltaicCharge", type = "count", label = "Voltaic Charge consumed:", ifSkill = "Volt", tooltip = "Supported Skills Gain 1% of Damage as Extra Lightning Damage per Voltaic Charge consumed, up to 40.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:VoltaicCharge", "BASE", m_min(val, 40), "Config", { type = "Condition", var = "Combat" })
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index f4c567969..95295f5ee 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -1657,6 +1657,7 @@ local modTagList = {
+ 	["for each different type of persistent minion in your presence"] = { tag = { type = "Multiplier", var =  "PersistentMinionTypes" } },
+ 	["for each minion in your presence, up to a maximum of (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "MinionPresenceCount", limit = tonumber(num), limitTotal = true } } end,
+ 	["for each type of ammunition fired in the past (%d+) seconds"] = { tag = { type = "Multiplier", var = "DifferentAmmoFired", limitVar = "AmmoTypes" } },
++	["if no fragments have been triggered recently"] = { tag = { type = "Condition", var = "NoFragmentsTriggeredRecently" } },
+ 	["for every different grenade fired in the past (%d+) seconds"] = { tag = { type = "Multiplier", var = "DifferentGrenadeFired", limitVar = "GrenadeTypes" } },
+ 	["for each enemy you or your minions have killed recently, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", varList = { "EnemyKilledRecently","EnemyKilledByMinionsRecently" }, limit = tonumber(num), limitTotal = true } } end,
+ 	["for each enemy you or your minions have killed recently, up to (%d+)%% per second"] = function(num) return { tag = { type = "Multiplier", varList = { "EnemyKilledRecently","EnemyKilledByMinionsRecently" }, limit = tonumber(num), limitTotal = true } } end,
+@@ -6297,6 +6298,49 @@ local specialModList = {
+ 	["flasks gain (%d+) charges? per second if you've hit a unique enemy recently"] = function(num) return {
+ 		mod("FlaskChargesGenerated", "BASE", num, { type = "Condition", var = "HitRecently" }, { type = "ActorCondition", actor = "enemy", var = "RareOrUnique" })
+ 	} end,
++	["this flask cannot be used but applies its effect constantly"] = { flag("ManaFlaskEffectNotRemoved"), flag("FlaskConstantlyApplies") },
++	["non%-unique life flasks apply their effects constantly"] = { flag("NonUniqueLifeFlasksConstant") },
++	["recovery from life flasks cannot be instant"] = { flag("LifeFlaskRecoveryNotInstant") },
++	["your totems apply ravenous on hit for %d+ seconds"] = { mod("LifeLeechAmount", "MORE", 100, { type = "Condition", var = "HaveTotem" }) },
++	["you have executioner"] = {
++		mod("CullPercent", "INC", 100),
++		mod("Damage", "INC", 100, nil, ModFlag.Hit, { type = "ActorCondition", actor = "enemy", var = "LowLife" }),
++	},
++	["gain %d+ fear incarnate when you cull a target"] = { mod("CullPercent", "INC", 10, { type = "Multiplier", var = "FearIncarnate", limit = 20 }) },
++	["packleader"] = { flag("Packleader"), mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", 6, { type = "Multiplier", var = "PackleaderMeleeAttacks", limit = 5, actor = "parent" }) }, { type = "SkillType", skillType = SkillType.CreatesCompanion }) },
++	["lose all runic bindings when you shapeshift to gain that much unbound potential"] = {
++		mod("Damage", "INC", 20, { type = "Multiplier", var = "UnboundPotential", limit = 10 }),
++		mod("Armour", "INC", 10, { type = "Multiplier", var = "UnboundPotential", limit = 10 }),
++		mod("EnergyShield", "INC", 10, { type = "Multiplier", var = "UnboundPotential", limit = 10 }),
++	},
++	["gain %d+ runefather's boast per power of targets affected by runefather's challenge you kill"] = {
++		mod("Armour", "BASE", 1, { type = "Multiplier", var = "RunefathersBoast", limit = 10000 }),
++		mod("Evasion", "BASE", 1, { type = "Multiplier", var = "RunefathersBoast", limit = 10000 }),
++		mod("StunThreshold", "BASE", 1, { type = "Multiplier", var = "RunefathersBoast", limit = 10000 }),
++	},
++	["remove all explosive rhythm on reaching 10 to gain explosive fervour for 10 seconds"] = {
++		mod("Speed", "INC", 15, nil, ModFlag.Attack, { type = "Multiplier", var = "DifferentGrenadeFired", limitVar = "GrenadeTypes" }, { type = "Condition", var = "ExplosiveFervour" }),
++		mod("ProjectileCount", "BASE", 1, { type = "SkillType", skillType = SkillType.Grenade }, { type = "Condition", var = "ExplosiveFervour" }),
++		mod("CooldownRecovery", "OVERRIDE", 0, { type = "SkillType", skillType = SkillType.Grenade }, { type = "Condition", var = "ExplosiveFervour" }),
++	},
++	["damaging attacks which do not already consume endurance charges consume an endurance charges if able to gain (%d+)%% of damage as chaos damage"] = function(num) return {
++		mod("DamageGainAsChaos", "BASE", num, nil, ModFlag.Attack, { type = "Condition", var = "AttackConsumesEnduranceCharge" })
++	} end,
++	["on hitting an enemy, gains maximum added lightning damage equal to the enemy's power for 20 seconds, up to a total of (%d+)"] = function(num) return {
++		mod("LightningMax", "BASE", 1, nil, ModFlag.Attack, { type = "Condition", var = "{Hand}Attack" }, { type = "Multiplier", var = "PowerOfEnemiesHit", limit = num })
++	} end,
++	["your totems grant onslaught to allies in their presence if they have been summoned for %d+ seconds"] = { flag("Condition:Onslaught", { type = "Condition", var = "HaveTotem" }) },
++	["gain unholy might for %d+ seconds when your minions revive"] = { flag("Condition:UnholyMight", { type = "Condition", var = "MinionsRevivedRecently" }) },
++	["your minions gain unholy might for %d+ seconds when they revive"] = { mod("MinionModifier", "LIST", { mod = flag("Condition:UnholyMight", { type = "ActorCondition", actor = "parent", var = "MinionsRevivedRecently" }) }) },
++	["spells you cast remove %d+%% of your maximum life from a nearby minion to deal (%d+)%% more damage"] = function(num) return {
++		mod("Damage", "MORE", num, nil, ModFlag.Spell, { type = "Condition", var = "SpellsSacrificeMinionLife" })
++	} end,
++	["that spell deals (%d+)%% more chaos damage over time per flask charge removed this way"] = function(num) return {
++		mod("ChaosDamage", "MORE", num, nil, ModFlag.Dot, { type = "SkillType", skillType = SkillType.Spell }, { type = "Multiplier", var = "ManaFlaskChargesRemoved" })
++	} end,
++	["gain finality for [%d%.]+ seconds per combo expended when using skills"] = { mod("CritChance", "INC", 100, { type = "Condition", var = "FinalStrike" }, { type = "Condition", var = "Finality" }) },
++	["breaks (%d+) armour on hit"] = function(num) return { mod("ArmourBreakPerHit", "BASE", num, { type = "SkillType", skillType = SkillType.Attack }) } end,
++	["(%a+) damage of enemies hitting you is unlucky during effect"] = function(_, damageType) return { mod("Enemy" .. firstToUpper(damageType) .. "UnluckyDamageChance", "BASE", 100) } end,
+ 	["effect is not removed when unreserved mana is filled"] = {
+ 		flag("ManaFlaskEffectNotRemoved")
+ 	},
+-- 
+2.56.1.windows.1
+
