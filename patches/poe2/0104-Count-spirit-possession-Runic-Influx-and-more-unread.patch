@@ -1,0 +1,264 @@
+From 23a990898ed9cb59e79f0f8c6ece7dd53b818dd3 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 16:46:01 -0800
+Subject: [PATCH 104/105] Count spirit possession, Runic Influx and more unread
+ buffs
+
+Adds charm Onslaught, Druidic Prowess, Daresso's Dance, Redblade Ferocity,
+Khatal's Rejuvenation, Perfection, Innervate, crossbow bolt counts, attack
+projectile chains and Lioneye's Glare repeats, with Config options for the
+ones that build up in combat.
+---
+ src/Data/SkillStatMap.lua     | 16 ++++++++
+ src/Data/Skills/sup_dex.lua   |  2 +-
+ src/Modules/CalcOffence.lua   |  6 +--
+ src/Modules/CalcSections.lua  |  2 +-
+ src/Modules/ConfigOptions.lua | 37 ++++++++++++++++++
+ src/Modules/ModParser.lua     | 71 +++++++++++++++++++++++++++++++++++
+ 6 files changed, 129 insertions(+), 5 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 04f16e41e..58e0fa592 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2910,6 +2910,22 @@ return function(mod, flag, skill)
+ 	mod("LifeRegenPercent", "BASE", nil, 0, KeywordFlag.Totem),
+ 	div = 60,
+ },
++["support_splinter_totem_damage_+%_final_each_splinter"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "TotemSplinteredOnce" }),
++	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "TotemSplinteredTwice" }),
++},
++["support_splinter_totem_area_of_effect_+%_final_each_splinter"] = {
++	mod("AreaOfEffect", "MORE", nil, 0, 0, { type = "Condition", var = "TotemSplinteredOnce" }),
++	mod("AreaOfEffect", "MORE", nil, 0, 0, { type = "Condition", var = "TotemSplinteredTwice" }),
++},
++["support_lineage_remnants_grant_cdr_buff_on_collection"] = {
++	mod("CooldownRecovery", "INC", nil, 0, 0, { type = "Multiplier", var = "KhatalsRejuvenation", limit = 8 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Khatal's Rejuvenation" }),
++	value = 5,
++},
++["gain_X_perfection_on_successful_perfect_timing"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "Perfection", limit = 3 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Perfection" }),
++	value = 8,
++},
+ ["totem_duration_+%"] = {
+ 	mod("TotemDuration", "INC", nil),
+ },
+diff --git a/src/Data/Skills/sup_dex.lua b/src/Data/Skills/sup_dex.lua
+index 0360af0f0..4b3917644 100644
+--- a/src/Data/Skills/sup_dex.lua
++++ b/src/Data/Skills/sup_dex.lua
+@@ -2727,7 +2727,7 @@ skills["SupportInnervatePlayer"] = {
+ 			statDescriptionScope = "gem_stat_descriptions",
+ 			statMap = {
+ 				["support_innervate_buff_grant_%_added_lightning_attack_damage"] = {
+-					mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "KilledShockedLast3Seconds" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Innervate" }),
++					mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "InnervateActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Innervate" }),
+ 				},
+ 				["support_innervate_buff_base_duration_ms"] = {
+ 					-- Display Only
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 69bc31ecb..1731262fc 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -411,7 +411,7 @@ local function calcCrossbowAmmoStats(actor, activeSkill)
+ 			end
+ 			local ammoSkillStats = {
+ 				cost = skill.activeEffect.grantedEffectLevel.cost or activeSkill.activeEffect.grantedEffectLevel.cost,
+-				boltCount = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "CrossbowBoltCount"),
++				boltCount = m_floor(activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "CrossbowBoltCount") * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "CrossbowBoltCount")),
+ 				reloadTime = calcCrossbowReloadTime(actor.weaponData1,  activeSkill)
+ 			}
+ 			return ammoSkillStats
+@@ -421,7 +421,7 @@ local function calcCrossbowAmmoStats(actor, activeSkill)
+ 	activeSkill.skillModList:ReplaceMod("CrossbowBoltCount", "BASE", 1, activeSkill.activeEffect.grantedEffect.name)
+ 	local dummySkillStats = {
+ 		cost = activeSkill.activeEffect.grantedEffectLevel.cost,
+-		boltCount = m_max(activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "CrossbowBoltCount"), 1), -- ensure minimum one bolt
++		boltCount = m_max(m_floor(activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "CrossbowBoltCount") * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "CrossbowBoltCount")), 1), -- ensure minimum one bolt
+ 		reloadTime = calcCrossbowReloadTime(actor.weaponData1, activeSkill)
+ 	}
+ 	return dummySkillStats
+@@ -1671,7 +1671,7 @@ local function calcOffence(env, actor, activeSkill)
+ 		echoChance = echoChance + m_min(skillModList:Sum("BASE", skillCfg, "SpellEchoChance"), 100)
+ 	end
+ 	if not persistent and repeatSkillTypesCheck(activeSkill.skillTypes) then
+-		repeatChance = m_min(skillModList:Sum("BASE", skillCfg, "RepeatChance"), 100)
++		repeatChance = m_min(skillModList:Sum("BASE", skillCfg, "RepeatChance"), 100) + 100 * skillModList:Sum("BASE", skillCfg, "GuaranteedRepeats")
+ 	end
+ 	if echoChance > 0 or repeatChance > 0 then
+ 		-- Skills take 5% longer to perform for each time they Repeat
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 57d32bf93..6e77da9b3 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1691,7 +1691,7 @@ return {
+ 	{ label = "Chance to Maim", { format = "{0:mod:1}%", { modName = "MaimChance", modType = "BASE", cfg = "skill" }, }, },
+ 	{ label = "Daze Magnitude", { format = "{0:mod:1}%", { modName = "DazeMagnitude", modType = "INC", cfg = "skill" }, }, },
+ 	{ label = "Slow Magnitude", haveOutput = "SlowMagnitudeMod", { format = "x {2:output:SlowMagnitudeMod}", { modName = "SlowMagnitude", cfg = "skill" }, }, },
+-	{ label = "Echo/Repeat DPS", haveOutput = "EchoRepeatDPSMore", { format = "{1:output:EchoRepeatDPSMore}% more", { modName = { "ReadyStanceEchoChance", "SpellEchoChance", "RepeatChance" }, modType = "BASE", cfg = "skill" }, }, },
++	{ label = "Echo/Repeat DPS", haveOutput = "EchoRepeatDPSMore", { format = "{1:output:EchoRepeatDPSMore}% more", { modName = { "ReadyStanceEchoChance", "SpellEchoChance", "RepeatChance", "GuaranteedRepeats" }, modType = "BASE", cfg = "skill" }, }, },
+ 	{ label = "Blind Duration", haveOutput = "BlindDuration", { format = "{2:output:BlindDuration}s", { modName = "BlindDuration", cfg = "skill" }, }, },
+ 	{ label = "Daze Duration", haveOutput = "DazeDuration", { format = "{2:output:DazeDuration}s", { modName = "DazeDuration", cfg = "skill" }, }, },
+ 	{ label = "Pin Duration", haveOutput = "PinDuration", { format = "{2:output:PinDuration}s", { modName = "PinDuration", cfg = "skill" }, }, },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 20d5a26d6..659d6b3fe 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -246,6 +246,23 @@ local configSettings = {
+ 	{ var = "bellShocked", type = "check", label = "Is the Bell Shocked or Electrocuted?", ifSkill = "Tempest Bell", tooltip = "The Shockwave Gains Physical Damage as Extra Lightning Damage while the Bell is Shocked or Electrocuted.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:BellShockedOrElectrocuted", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Innervate:", ifSkill = "Innervate" },
++	{ var = "innervateActive", type = "check", label = "Is the Innervate Buff active?", ifSkill = "Innervate", tooltip = "Shocking or Electrocuting a target with Supported Skills grants Damage Gained as Extra Lightning Damage for 5 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:InnervateActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Khatal's Rejuvenation:", ifSkill = "Khatal's Rejuvenation" },
++	{ var = "khatalsRejuvenationStacks", type = "count", label = "Khatal's Rejuvenation stacks:", ifSkill = "Khatal's Rejuvenation", tooltip = "Each stack grants 5% increased Cooldown Recovery Rate for 10 seconds, up to 8 stacks.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:KhatalsRejuvenation", "BASE", m_min(val, 8), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Perfection:", ifSkill = "Perfection" },
++	{ var = "perfectionStacks", type = "count", label = "Perfection stacks:", ifSkill = "Perfection", tooltip = "Each stack grants 8% more Damage to all your Skills for 10 seconds, up to 3 stacks.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:Perfection", "BASE", m_min(val, 3), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Splinter Totem:", ifSkill = { "Splinter Totem I", "Splinter Totem II" } },
++	{ var = "totemSplinterCount", type = "count", label = "Times the Totem has splintered:", ifSkill = { "Splinter Totem I", "Splinter Totem II" }, tooltip = "Each splinter makes the Totem deal less Damage with less Area of Effect, up to 2 times.\nThe DPS shown is for one Totem.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:TotemSplinteredOnce", "FLAG", val >= 1, "Config", { type = "Condition", var = "Combat" })
++		modList:NewMod("Condition:TotemSplinteredTwice", "FLAG", val >= 2, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Thrill of the Kill:", ifSkill = { "Thrill of the Kill I", "Thrill of the Kill II" } },
+ 	{ var = "thrillOfTheKillActive", type = "check", label = "Is the Thrill of the Kill Buff active?", ifSkill = { "Thrill of the Kill I", "Thrill of the Kill II" }, tooltip = "Culling a Shocked or Electrocuted target with Supported Skills grants Damage Gained as Extra Lightning Damage for 8 seconds.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:ThrillOfTheKillActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+@@ -793,6 +810,25 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 	{ var = "conditionDetonatedByDetonator", type = "check", label = "Skill detonated by a Detonator?", ifCond = "DetonatedByDetonator", tooltip = "Applies to Grenades and to explosions that Detonator Skills set off, such as the gas cloud of Gas Arrow.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:DetonatedByDetonator", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "conditionBowAttackSacrificedMinion", type = "check", label = "Did your Bow Attack Sacrifice a Minion?", ifCond = "BowAttackSacrificedMinion", tooltip = "Spinehail Sacrifices a random Reviving Minion when you use a Bow Attack.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:BowAttackSacrificedMinion", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierDaressosDance", type = "count", label = "Daresso's Dance:", ifMult = "DaressosDance", tooltip = "Each Daresso's Dance grants Deflection Rating equal to 10% of Evasion Rating and 2% increased Skill Speed, up to 10.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DaressosDance", "BASE", m_min(val, 10), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "multiplierDruidicProwess", type = "count", label = "Druidic Prowess stacks:", ifMult = "DruidicProwess", tooltip = "Each stack grants 10% increased Skill Speed for 10 seconds, up to 3 stacks.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DruidicProwess", "BASE", m_min(val, 3), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "conditionRedbladeFerocity", type = "check", label = "Do you have Redblade Ferocity?", ifCond = "RedbladeFerocity", tooltip = "Your Shield Skills always Critically Hit.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:RedbladeFerocity", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "runicInfluxPhase", type = "list", label = "Runic Influx:", ifCond = "RunicInflux", tooltip = "Runic Influx moves between 40% less Damage taken from Hits with 10% less Damage taken over time,\nand the reverse, every 10 seconds.", list = {{val="AVERAGE",label="Average"},{val="HITS",label="Strongest against Hits"},{val="DOT",label="Strongest against Damage over Time"}}, apply = function(val, modList, enemyModList)
++		if val == "HITS" then
++			modList:NewMod("Condition:RunicInfluxHits", "FLAG", true, "Config")
++		elseif val == "DOT" then
++			modList:NewMod("Condition:RunicInfluxOverTime", "FLAG", true, "Config")
++		end
++	end },
+ 	{ var = "shrineBuff", type = "list", label = "Shrine Buff:", ifFlag = "CanGainShrineBuff", tooltip = "Freezing, Meteoric and Tempest are damaging Shrines: The Hammer of Faith cannot grant them.", list = {{val="NONE",label="None"},{val="Acceleration",label="Acceleration"},{val="Diamond",label="Diamond"},{val="Enduring",label="Enduring"},{val="Gloom",label="Gloom"},{val="Replenishing",label="Replenishing"},{val="Resistance",label="Resistance"},{val="Freezing",label="Freezing"},{val="Meteoric",label="Meteoric"},{val="Tempest",label="Tempest"}}, apply = function(val, modList, enemyModList)
+ 		if val ~= "NONE" then
+ 			modList:NewMod("ShrineBuff"..val, "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+@@ -1367,6 +1403,7 @@ Huge sets the radius to 11.
+ 	end },
+ 	{ var = "conditionKilledShockedLast3Seconds", type = "check", label = "Killed a ^xADAA47Shocked ^7enemy in the last 3 Seconds?", ifCond = "KilledShockedLast3Seconds", implyCondList = { "KilledRecently", "KilledLast3Seconds" }, tooltip = "This also implies that you have Killed Recently.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:KilledShockedLast3Seconds", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		modList:NewMod("Condition:InnervateActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+ 	{ var = "conditionKilledTauntedEnemyRecently", type = "check", label = "Killed a taunted enemy recently?", ifCond = "KilledTauntedEnemyRecently", implyCondList = {"KilledRecently", "TauntedEnemyRecently" }, tooltip = "This also implies that you have killed and taunted recently.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:KilledTauntedEnemyRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index db7a7399d..c62ce9efc 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2489,6 +2489,31 @@ end
+ local dmgTypes
+ -- List of special modifiers
+ ---@type table<string, Mod[]|fun(...: any):Mod[]?>
++local druidicProwessMods = {
++	mod("Speed", "INC", 10, { type = "Multiplier", var = "DruidicProwess", limit = 3 }),
++	mod("WarcrySpeed", "INC", 10, { type = "Multiplier", var = "DruidicProwess", limit = 3 }),
++	mod("TotemPlacementSpeed", "INC", 10, { type = "Multiplier", var = "DruidicProwess", limit = 3 }),
++}
++-- The Possessed buffs are not affected by modifiers to Charm effect
++local possessionBuffs = {
++	bear = { { "LifeRegen", "INC", 30 }, { "StunThreshold", "INC", 60 }, { "EnemyHeavyStunBuildup", "INC", 60 }, { "DamageTaken", "INC", -8 } },
++	boar = { { "DamageGainAsPhysical", "BASE", 20 }, { "AilmentMagnitude", "INC", 50, KeywordFlag.Bleed }, { "DamageTaken", "INC", -8 } },
++	cat = { { "Evasion", "INC", 60 }, { "CritChance", "INC", 30 }, { "Speed", "INC", 10 }, { "WarcrySpeed", "INC", 10 }, { "TotemPlacementSpeed", "INC", 10 }, { "MovementSpeed", "INC", 5 } },
++	owl = { { "EnergyShieldRecharge", "INC", 25 }, { "Damage", "INC", 30 }, { "DamageGainAsCold", "BASE", 20 } },
++	ox = { { "SlowEffectOnSelf", "INC", -50 }, { "AilmentThreshold", "INC", 60 }, { "Armour", "INC", 60 }, { "DamageTaken", "INC", -8 } },
++	primate = { { "ChaosResist", "BASE", 23 }, { "ChaosResistMax", "BASE", 3 }, { "MinionModifier", "LIST", { mod = mod("Damage", "INC", 30) } } },
++	serpent = { { "DamageGainAsChaos", "BASE", 20 }, { "AilmentMagnitude", "INC", 50, KeywordFlag.Poison }, { "Damage", "INC", 30 } },
++	stag = { { "ElementalResistMax", "BASE", 3 }, { "Speed", "INC", 10 }, { "WarcrySpeed", "INC", 10 }, { "TotemPlacementSpeed", "INC", 10 }, { "MovementSpeed", "INC", 5 }, { "DamageGainAsLightning", "BASE", 20 } },
++	wolf = { { "Speed", "INC", 10 }, { "WarcrySpeed", "INC", 10 }, { "TotemPlacementSpeed", "INC", 10 }, { "MovementSpeed", "INC", 5 }, { "Condition:CanArmourBreak", "FLAG", true } },
++}
++local function possessionMods(spirit)
++	local mods = { }
++	for _, buff in ipairs(possessionBuffs[spirit] or { }) do
++		t_insert(mods, mod(buff[1], buff[2], buff[3], nil, 0, buff[4] or 0, { type = "GlobalEffect", effectType = "Global", unscalable = true }))
++	end
++	return mods
++end
++
+ local specialModList = {
+ 	-- Explode mods
+ 	["enemies you kill have a (%d+)%% chance to explode, dealing a (.+) of their maximum life as (.+) damage"] = function(chance, _, amount, type)	-- Obliteration, Unspeakable Gifts (chaos cluster), synth implicit mod, current crusader body mod, Ngamahu Warmonger tattoo
+@@ -2567,6 +2592,49 @@ local specialModList = {
+ 	end,
+ 	-- Keystones
+ 	["dodge roll cannot avoid damage"] = { },
++	["runic influx"] = {
++		flag("Condition:RunicInflux"),
++		mod("DamageTakenWhenHit", "MORE", -25, { type = "Condition", varList = { "RunicInfluxHits", "RunicInfluxOverTime" }, neg = true }),
++		mod("DamageTakenOverTime", "MORE", -25, { type = "Condition", varList = { "RunicInfluxHits", "RunicInfluxOverTime" }, neg = true }),
++		mod("DamageTakenWhenHit", "MORE", -40, { type = "Condition", var = "RunicInfluxHits" }),
++		mod("DamageTakenOverTime", "MORE", -10, { type = "Condition", var = "RunicInfluxHits" }),
++		mod("DamageTakenWhenHit", "MORE", -10, { type = "Condition", var = "RunicInfluxOverTime" }),
++		mod("DamageTakenOverTime", "MORE", -40, { type = "Condition", var = "RunicInfluxOverTime" }),
++	},
++	["gain %d+ druidic prowess for every %d+ total rage spent"] = druidicProwessMods,
++	["gain %d+ druidic prowess when you heavy stun a rare or unique enemy"] = druidicProwessMods,
++	["gain %d+ daresso's dance whenever you consume a frenzy charge"] = {
++		mod("EvasionGainAsDeflection", "BASE", 10, { type = "Multiplier", var = "DaressosDance", limit = 10 }),
++		mod("Speed", "INC", 2, { type = "Multiplier", var = "DaressosDance", limit = 10 }),
++		mod("WarcrySpeed", "INC", 2, { type = "Multiplier", var = "DaressosDance", limit = 10 }),
++		mod("TotemPlacementSpeed", "INC", 2, { type = "Multiplier", var = "DaressosDance", limit = 10 }),
++	},
++	["gain redblade ferocity for %d+ seconds when your warcry counts at least %d+ power"] = {
++		mod("CritChance", "OVERRIDE", 100, { type = "SkillType", skillType = SkillType.ShieldSkill }, { type = "Condition", var = "RedbladeFerocity" }),
++	},
++	["bow attacks sacrifice a random reviving minion to fire (%d+) additional arrows"] = function(num) return {
++		mod("ProjectileCount", "BASE", num, nil, bor(ModFlag.Bow, ModFlag.Attack), { type = "Condition", var = "BowAttackSacrificedMinion" }),
++	} end,
++	["bow attacks that sacrifice a minion gain (%d+)%% of damage as extra physical damage"] = function(num) return {
++		mod("DamageGainAsPhysical", "BASE", num, nil, bor(ModFlag.Bow, ModFlag.Attack), { type = "Condition", var = "BowAttackSacrificedMinion" }),
++	} end,
++	["convert (%d+)%% of fire damage with mace skills to cold damage"] = function(num) return { mod("FireDamageConvertToCold", "BASE", num, nil, ModFlag.Mace) } end,
++	["ammunition skills load (%d+)%% increased number of bolts"] = function(num) return { mod("CrossbowBoltCount", "INC", num, nil, ModFlag.Crossbow, { type = "SkillType", skillType = SkillType.CrossbowSkill }) } end,
++	["repeatable attacks with this bow repeat %+(%d+) times? if no enemies are in your presence"] = function(num) return {
++		mod("GuaranteedRepeats", "BASE", num, nil, bor(ModFlag.Bow, ModFlag.Attack), { type = "Condition", var = "EnemyInPresence", neg = true }),
++	} end,
++	["projectile attacks chain an additional time"] = { mod("ChainCountMax", "BASE", 1, nil, bor(ModFlag.Projectile, ModFlag.Attack)) },
++	["projectile attacks have (%d+)%% chance to chain"] = function(num) return { mod("ChainChance", "BASE", num, nil, bor(ModFlag.Projectile, ModFlag.Attack)) } end,
++	["projectiles have (%d+)%% additional chance to chain"] = function(num) return { mod("ChainChance", "BASE", num, nil, ModFlag.Projectile) } end,
++	["(%d+)%% increased mana regeneration rate per (%d+) reserved spirit"] = function(num, _, div) return { mod("ManaRegen", "INC", num, { type = "PerStat", stat = "SpiritReserved", div = tonumber(div) }) } end,
++	["(%d+)%% increased spell damage per (%d+) unreserved spirit"] = function(num, _, div) return { mod("Damage", "INC", num, nil, ModFlag.Spell, { type = "PerStat", stat = "SpiritUnreserved", div = tonumber(div) }) } end,
++	["gain %d+ rage per second while sprinting"] = { flag("Condition:CanGainRage") },
++	["gain %d+ rage when you use a life flask"] = { flag("Condition:CanGainRage") },
++	["gain %d+ rage when you summon a totem"] = { flag("Condition:CanGainRage") },
++	["gain %d+ rage when you kill a bleeding enemy"] = { flag("Condition:CanGainRage") },
++	["gain %d+ rage when critically hit by an enemy"] = { flag("Condition:CanGainRage") },
++	["gain %d+ rage when hit by an enemy during effect"] = { flag("Condition:CanGainRage") },
++	["gain %d+ rage when any life flask effect ends if you have at least (%d+) strength"] = function(num) return { flag("Condition:CanGainRage", { type = "StatThreshold", stat = "Str", threshold = num }) } end,
+ 	["(%d+)%% faster dodge roll"] = function(num) return { mod("DodgeRollSpeed", "INC", num) } end,
+ 	["take (%d+)%% less damage from hits while dodge rolling"] = function(num) return{ mod("DamageTakenWhenHit", "MORE", -num, { type = "Condition", var = "InDodgeRoll" }) } end,
+ 	["(%d+)%% more skill speed while off hand is empty and you have a one%-handed martial weapon equipped in your main hand"] = function(num) return {
+@@ -6141,6 +6209,9 @@ local specialModList = {
+ 		mod("FlaskAdditionalLifeRecovery", "BASE", num)
+ 	} end,
+ 	["grants up to your maximum rage on use"] = { flag("Condition:CanGainRage") },
++	["grants onslaught during f?l?a?s?k? ?effect"] = { flag("Condition:Onslaught") },
++	["possessed by spirit of the (%a+)"] = function(_, spirit) return possessionMods(spirit) end,
++	["possessed by spirit of the (%a+) for %d+ seconds on use"] = function(_, spirit) return possessionMods(spirit) end,
+ 	["creates a smoke cloud on use"] = { },
+ 	["creates chilled ground on use"] = { },
+ 	["creates consecrated ground on use"] = { },
+-- 
+2.56.1.windows.1
+

@@ -1,0 +1,135 @@
+From 6b10201ec28bae7cc8641d15ffdf15869564ea75 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 16:46:01 -0800
+Subject: [PATCH] Count Retaliation added damage, Crush on Full Life and
+ Spectre Arcane Surge
+
+Every fourth Retaliation Skill use always critically strikes, averaged over
+four uses.
+---
+ src/Data/ModCache.lua       |  8 ++++----
+ src/Modules/CalcOffence.lua | 11 ++++++++++-
+ src/Modules/ModParser.lua   |  4 ++++
+ 3 files changed, 18 insertions(+), 5 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 961627e15..ef230e738 100755
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -13216,7 +13216,7 @@ c["Adds 25 to 52 Physical Damage to Spells"]={{[1]={flags=0,keywordFlags=131072,
+ c["Adds 25 to 60 Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalMin",type="BASE",value=25},[2]={flags=0,keywordFlags=0,name="PhysicalMax",type="BASE",value=60}},nil}
+ c["Adds 25 to 90 Lightning Damage to Spells during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=131072,name="LightningMin",type="BASE",value=25},[2]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=131072,name="LightningMax",type="BASE",value=90}},nil}
+ c["Adds 250 to 280 Fire Damage"]={{[1]={flags=0,keywordFlags=0,name="FireMin",type="BASE",value=250},[2]={flags=0,keywordFlags=0,name="FireMax",type="BASE",value=280}},nil}
+-c["Adds 250 to 300 Cold Damage to Retaliation Skills"]={{[1]={flags=0,keywordFlags=0,name="ColdMin",type="BASE",value=250},[2]={flags=0,keywordFlags=0,name="ColdMax",type="BASE",value=300}}," to Retaliation Skills "}
++c["Adds 250 to 300 Cold Damage to Retaliation Skills"]={{[1]={[1]={skillType=121,type="SkillType"},flags=0,keywordFlags=0,name="ColdMin",type="BASE",value=250},[2]={[1]={skillType=121,type="SkillType"},flags=0,keywordFlags=0,name="ColdMax",type="BASE",value=300}},nil}
+ c["Adds 251 to 277 Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalMin",type="BASE",value=251},[2]={flags=0,keywordFlags=0,name="PhysicalMax",type="BASE",value=277}},nil}
+ c["Adds 26 to 34 Cold Damage to Spells"]={{[1]={flags=0,keywordFlags=131072,name="ColdMin",type="BASE",value=26},[2]={flags=0,keywordFlags=131072,name="ColdMax",type="BASE",value=34}},nil}
+ c["Adds 26 to 47 Fire Damage to Spells"]={{[1]={flags=0,keywordFlags=131072,name="FireMin",type="BASE",value=26},[2]={flags=0,keywordFlags=131072,name="FireMax",type="BASE",value=47}},nil}
+@@ -15198,7 +15198,7 @@ c["Critical Strikes with Spells inflict Impale"]={{[1]={[1]={type="Condition",va
+ c["Critical Strikes with this Weapon do not deal extra Damage"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=0,keywordFlags=0,name="NoCritMultiplier",type="FLAG",value=true}},nil}
+ c["Critical Strikes with this Weapon have Culling Strike"]={nil,"Critical Strikes with this Weapon have Culling Strike "}
+ c["Crucible Passive Skill Tree is removed if this Modifier is removed"]={{},nil}
+-c["Crush Enemies for 4 seconds when you Hit them while they are on Full Life"]={nil,"Crush Enemies for 4 seconds when you Hit them while they are on Full Life "}
++c["Crush Enemies for 4 seconds when you Hit them while they are on Full Life"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={type="Condition",var="FullLife"},flags=0,keywordFlags=0,name="Condition:Crushed",type="FLAG",value=true}}}},nil}
+ c["Crush Enemies for 4 seconds when you Hit them while they are on Full Life 40% increased Physical Damage"]={nil,"Crush Enemies for 4 seconds when you Hit them while they are on Full Life 40% increased Physical Damage "}
+ c["Crush Enemies on hit with Maces and Sceptres"]={{[1]={[1]={type="Condition",var="UsingMace"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:Crushed",type="FLAG",value=true}}}},nil}
+ c["Culling Strike"]={{[1]={[1]={effectType="Global",type="GlobalEffect",unscalable=true},flags=0,keywordFlags=0,name="CullPercent",type="MAX",value=10}},nil}
+@@ -15932,7 +15932,7 @@ c["Every Rage also grants 1% increased Armour"]={{[1]={[1]={type="Multiplier",va
+ c["Every Rage also grants 1% increased Attack Speed"]={{[1]={[1]={type="Multiplier",var="RageEffect"},flags=1,keywordFlags=0,name="Speed",type="INC",value=1}},nil}
+ c["Every Rage also grants 1% increased Stun Threshold"]={{[1]={[1]={type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="StunThreshold",type="INC",value=1}},nil}
+ c["Every Rage also grants 1% of Physical Damage as Extra Fire Damage"]={{[1]={[1]={type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="PhysicalDamageGainAsFire",type="BASE",value=1}},nil}
+-c["Every fourth Retaliation Skill you use always Critically Strikes"]={nil,"Every fourth Retaliation Skill you use always Critically Strikes "}
++c["Every fourth Retaliation Skill you use always Critically Strikes"]={{[1]={[1]={skillType=121,type="SkillType"},flags=0,keywordFlags=0,name="Every4UseCrit",type="FLAG",value=true}},nil}
+ c["Every fourth Retaliation Skill you use always Critically Strikes Retaliation Skills have 20% increased Speed"]={nil,"Every fourth Retaliation Skill you use always Critically Strikes Retaliation Skills have 20% increased Speed "}
+ c["Every fourth time you cast each Spell, Damage of its Hits is Lucky"]={{[1]={[1]={skillType=2,type="SkillType"},[2]={neg=true,skillTypeList={[1]=12,[2]=9,[3]=48},type="SkillType"},flags=0,keywordFlags=0,name="LuckyHitsChance",type="BASE",value=25}},nil}
+ c["Every second time you cast each Spell, gain Mana equal to its Upfront Cost"]={{[1]={[1]={skillType=2,type="SkillType"},[2]={neg=true,skillTypeList={[1]=12,[2]=9,[3]=48},type="SkillType"},flags=0,keywordFlags=0,name="Every2UseManaCostRefund",type="FLAG",value=true}},nil}
+@@ -23166,7 +23166,7 @@ c["Your Physical Damage can Freeze"]={{[1]={flags=0,keywordFlags=0,name="Physica
+ c["Your Physical Damage can Ignite during Effect"]={{[1]={flags=0,keywordFlags=0,name="PhysicalCanIgnite",type="FLAG",value=true}},nil}
+ c["Your Physical Damage can Shock"]={{[1]={flags=0,keywordFlags=0,name="PhysicalCanShock",type="FLAG",value=true}},nil}
+ c["Your Physical Damage cannot Poison"]={{[1]={flags=0,keywordFlags=0,name="PhysicalCannotPoison",type="FLAG",value=true}},nil}
+-c["Your Raised Spectres also gain Arcane Surge when you do"]={nil,"Your Raised Spectres also gain Arcane Surge when you do "}
++c["Your Raised Spectres also gain Arcane Surge when you do"]={{[1]={[1]={type="Condition",var="ArcaneSurge"},[2]={includeTransfigured=true,skillName="Raise Spectre",type="SkillName"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:ArcaneSurge",type="FLAG",value=true}}}},nil}
+ c["Your Raised Spectres also gain Arcane Surge when you do 50% increased Spell Critical Strike Chance per Raised Spectre"]={nil,"Your Raised Spectres also gain Arcane Surge when you do 50% increased Spell Critical Strike Chance per Raised Spectre "}
+ c["Your Raised Zombies count as corpses"]={nil,"Your Raised Zombies count as corpses "}
+ c["Your Skills deal you 200% of Mana Spent on Upfront Skill Mana Costs as Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="ScoldsBridleSelfDamage",type="LIST",value={damageType="physical",dmgMult=200}}},nil}
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index fa2291f1e..f58c8b22b 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -3172,6 +3172,9 @@ function calcs.offence(env, actor, activeSkill)
+ 					if skillModList:Flag(skillCfg, "Every3UseCrit") then
+ 						output.CritChance = (2 * output.CritChance + 100) / 3
+ 					end
++					if skillModList:Flag(skillCfg, "Every4UseCrit") then
++						output.CritChance = (3 * output.CritChance + 100) / 4
++					end
+ 					if skillModList:Flag(skillCfg, "Every5UseCrit") then
+ 						output.CritChance = (4 * output.CritChance + 100) / 5
+ 					end
+@@ -3220,13 +3223,16 @@ function calcs.offence(env, actor, activeSkill)
+ 						if skillModList:Flag(skillCfg, "Every3UseCrit") then
+ 							t_insert(breakdown.CritChance, s_format("+ %.2f%% ^8(crit every 3rd use)", (2 * preSkillUseCritChance + 100) / 3 - preSkillUseCritChance))
+ 						end
++						if skillModList:Flag(skillCfg, "Every4UseCrit") then
++							t_insert(breakdown.CritChance, s_format("+ %.2f%% ^8(crit every 4th use)", (3 * preSkillUseCritChance + 100) / 4 - preSkillUseCritChance))
++						end
+ 						if skillModList:Flag(skillCfg, "Every5UseCrit") then
+ 							t_insert(breakdown.CritChance, s_format("+ %.2f%% ^8(crit every 5th use)", (4 * preSkillUseCritChance + 100) / 5 - preSkillUseCritChance))
+ 						end
+ 						if skillModList:Flag(skillCfg, "Every6UseCrit") then
+ 							t_insert(breakdown.CritChance, s_format("+ %.2f%% ^8(crit every 6th use)", (5 * preSkillUseCritChance + 100) / 6 - preSkillUseCritChance))
+ 						end
+-						if skillModList:Flag(skillCfg, "Every3UseCrit") or skillModList:Flag(skillCfg, "Every5UseCrit") or skillModList:Flag(skillCfg, "Every6UseCrit") then
++						if skillModList:Flag(skillCfg, "Every3UseCrit") or skillModList:Flag(skillCfg, "Every4UseCrit") or skillModList:Flag(skillCfg, "Every5UseCrit") or skillModList:Flag(skillCfg, "Every6UseCrit") then
+ 							t_insert(breakdown.CritChance, s_format("= %.2f%%", preHitCheckCritChance))
+ 						end
+ 					end
+@@ -3272,6 +3278,9 @@ function calcs.offence(env, actor, activeSkill)
+ 					if skillModList:Flag(skillCfg, "Every3UseCrit") then
+ 						bifurcateUseChance = bifurcateUseChance * 2 / 3
+ 					end
++					if skillModList:Flag(skillCfg, "Every4UseCrit") then
++						bifurcateUseChance = bifurcateUseChance * 3 / 4
++					end
+ 					if skillModList:Flag(skillCfg, "Every5UseCrit") then
+ 						bifurcateUseChance = bifurcateUseChance * 4 / 5
+ 					end
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 09ee158ee..58c4cae0e 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -1032,6 +1032,7 @@ local modFlagList = {
+ 	["of curse auras"] = { keywordFlags = bor(KeywordFlag.Curse, KeywordFlag.Aura, KeywordFlag.MatchAll) },
+ 	["of hex skills"] = { tag = { type = "SkillType", skillType = SkillType.Hex } },
+ 	["with hex skills"] = { tag = { type = "SkillType", skillType = SkillType.Hex } },
++	["to retaliation skills"] = { tag = { type = "SkillType", skillType = SkillType.Retaliation } },
+ 	["by retaliation skills"] = { tag = { type = "SkillType", skillType = SkillType.Retaliation } },
+ 	["of retaliation skills"] = { tag = { type = "SkillType", skillType = SkillType.Retaliation } },
+ 	["of herald skills"] = { tag = { type = "SkillType", skillType = SkillType.Herald } },
+@@ -2314,6 +2315,7 @@ local specialModList = {
+ 	["your skills that throw mines reserve life instead of mana"] = { flag("BloodMagicReserved", nil, 0, KeywordFlag.Mine) },
+ 	["curse skills cost life instead of mana"] = { flag("CostLifeInsteadOfMana", nil, 0, KeywordFlag.Curse) },
+ 	["curse aura skills reserve life instead of mana"] = { flag("BloodMagicReserved", nil, 0, KeywordFlag.Curse, { type = "SkillType", skillType = SkillType.Aura }) },
++	["every fourth retaliation skill you use always critically strikes"] = { flag("Every4UseCrit", { type = "SkillType", skillType = SkillType.Retaliation }) },
+ 	["your travel skills critically strike once every 3 uses"] = { flag("Every3UseCrit", { type = "SkillType", skillType = SkillType.Travel }) },
+ 	-- ordered fate. technically there is a fourth contextual line specifying
+ 	-- the skillTypes, but these are assumed here as nothing else uses these
+@@ -4585,6 +4587,7 @@ local specialModList = {
+ 		mod("MinionModifier", "LIST", { mod = flag("Condition:Adrenaline") }, { type = "Condition", var = "SummonedSpectreInPast8Sec" }, { type = "SkillName", skillName = "Raise Spectre", includeTransfigured = true }),
+ 		mod("MinionModifier", "LIST", { mod = flag("Condition:Adrenaline") }, { type = "Condition", var = "SummonedZombieInPast8Sec" }, { type = "SkillName", skillName = "Raise Zombie", includeTransfigured = true})
+ 	},
++	["your raised spectres also gain arcane surge when you do"] = { mod("MinionModifier", "LIST", { mod = flag("Condition:ArcaneSurge") }, { type = "Condition", var = "ArcaneSurge" }, { type = "SkillName", skillName = "Raise Spectre", includeTransfigured = true }) },
+ 	["raised spectres fire (%d+) additional projectiles"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("ProjectileCount", "BASE", tonumber(num) )}, { type = "SkillName", skillName = "Raise Spectre", includeTransfigured = true })}  end,
+ 	["gain onslaught for 10 seconds when you cast socketed golem skill"] = function(num) return { flag("Condition:Onslaught", { type = "Condition", var = "SummonedGolemInPast10Sec" }) } end,
+ 	["s?u?m?m?o?n?e?d? ?raging spirits' hits always ignite"] = { mod("MinionModifier", "LIST", { mod = mod("EnemyIgniteChance", "BASE", 100) }, { type = "SkillName", skillName = "Summon Raging Spirit", includeTransfigured = true }) },
+@@ -5734,6 +5737,7 @@ local specialModList = {
+ 		-- MultiplierThreshold is on RageStacks because Rage is only set in CalcPerform if Condition:CanGainRage is true, Bear's Girdle does not flag CanGainRage
+ 		mod("EnemyModifier", "LIST", { mod = flag("Condition:Crushed") }, { type = "MultiplierThreshold", var = "RageStack", threshold = num })
+ 	} end,
++	["crush enemies for %d+ seconds when you hit them while they are on full life"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Crushed", { type = "Condition", var = "FullLife" }) }) },
+ 	["you are crushed"] = { flag("Condition:Crushed") },
+ 	["nearby enemies are crushed"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Crushed") }) },
+ 	["crush enemies on hit with maces and sceptres"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Crushed") }, { type = "Condition", var = "UsingMace" }) },
+-- 
+2.56.1.windows.1
+
