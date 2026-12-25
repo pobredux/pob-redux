@@ -1,0 +1,173 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 10:10:38 -0800
+Subject: [PATCH] Count Hexblast, Shattering Spite, Upwelling and four other
+ Support Gem bonuses
+
+---
+ src/Data/SkillStatMap.lua     |  6 ++++++
+ src/Data/Skills/act_dex.lua   | 14 ++++++++++++++
+ src/Data/Skills/act_int.lua   |  8 ++++++++
+ src/Data/Skills/sup_int.lua   | 28 ++++++++++++++++++++++++++++
+ src/Modules/ConfigOptions.lua | 17 ++++++++++++++++-
+ 5 files changed, 72 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index f9a472a75..9e9a1ffde 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3809,6 +3809,12 @@ return function(mod, flag, skill)
+ ["support_chaos_damage_+%_final_per_corpse_consumed_on_use"] = {
+ 	mod("ChaosDamage", "MORE", nil, 0, 0, { type = "Multiplier", var = "ProfanityCorpse", limit = 10 }),
+ },
++["support_static_charge_X_chains_per_40_charge"] = {
++	mod("ChainCountMax", "BASE", nil, 0, 0, { type = "Multiplier", var = "VoltaicCharge", div = 40, limit = 1 }),
++},
++["pinned_enemies_have_enemy_critical_strike_chance_+%_against_self"] = {
++	mod("SelfCritChance", "INC", nil, 0, 0, { type = "Condition", var = "Pinned" }, { type = "GlobalEffect", effectType = "Debuff", effectName = "Pin" }),
++},
+ ["support_static_charge_%_damage_gained_as_lightning_per_10_charge"] = {
+ 	mod("DamageGainAsLightning", "BASE", nil, 0, 0, { type = "Multiplier", var = "VoltaicCharge", limit = 40 }),
+ 	div = 10,
+diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
+index 0ede2dd0c..7bd3bcc86 100644
+--- a/src/Data/Skills/act_dex.lua
++++ b/src/Data/Skills/act_dex.lua
+@@ -6970,6 +6970,20 @@ skills["ShatteringSpitePlayer"] = {
+ 			label = "Shattering Spite",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "shattering_spite",
++			statMap = {
++				["damage_per_bloodstone_lance_+%_final"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "BloodstoneLance" }),
++				},
++				["shattering_spite_area_+%_per_lance_with_at_least_5_lances"] = {
++					mod("AreaOfEffect", "INC", nil, 0, 0, { type = "Multiplier", var = "BloodstoneLance" }, { type = "MultiplierThreshold", var = "BloodstoneLance", threshold = 5 }),
++				},
++				["shattering_spite_life_leech_%_with_10_lances"] = {
++					mod("PhysicalDamageLifeLeech", "BASE", nil, ModFlag.Attack, 0, { type = "MultiplierThreshold", var = "BloodstoneLance", threshold = 10 }),
++				},
++				["life_leech_also_recovers_based_on_elemental_damage_types"] = {
++					flag("LifeLeechBasedOnElementalDamage"),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index 7ee81119d..9e0181e23 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -12552,6 +12552,14 @@ skills["HexblastPlayer"] = {
+ 			incrementalEffectiveness = 0.12999999523163,
+ 			damageIncrementalEffectiveness = 0.0096000004559755,
+ 			statDescriptionScope = "hexblast",
++			statMap = {
++				["hexblast_damage_+%_final_while_curse_is_50%_expired"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "HexblastCurseHalfExpired" }),
++				},
++				["hexblast_area_of_effect_+%_final_while_curse_is_50%_expired"] = {
++					mod("AreaOfEffectSecondary", "MORE", nil, 0, 0, { type = "Condition", var = "HexblastCurseHalfExpired" }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				spell = true, -- Spell type
+diff --git a/src/Data/Skills/sup_int.lua b/src/Data/Skills/sup_int.lua
+index c69df3dec..aea605468 100644
+--- a/src/Data/Skills/sup_int.lua
++++ b/src/Data/Skills/sup_int.lua
+@@ -1108,6 +1108,14 @@ skills["SupportBrittleArmourPlayer"] = {
+ 			label = "Brittle Armour",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "gem_stat_descriptions",
++			statMap = {
++				["fully_broken_armour_and_sundered_armour_you_inflict_also_applies_to_cold_damage"] = {
++					flag("ArmourBreakColdDamageTaken", { type = "GlobalEffect", effectType = "Buff", effectName = "Brittle Armour" }),
++				},
++				["freeze_applies_%_physical_damage_taken_as_armour_break"] = {
++					flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "Brittle Armour" }, { type = "ActorCondition", actor = "enemy", var = "Frozen" }),
++				},
++			},
+ 			baseFlags = {
+ 			},
+ 			constantStats = {
+@@ -8570,6 +8578,16 @@ skills["SupportTecrodsRevengePlayer"] = {
+ 			label = "Tecrod's Revenge",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "gem_stat_descriptions",
++			statMap = {
++				["support_last_gasp_attack_and_cast_speed_+%_while_undying"] = {
++					mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", nil, ModFlag.Attack) }, 0, 0, { type = "Condition", var = "MinionsFatallyWounded" }),
++					mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", nil, ModFlag.Cast) }, 0, 0, { type = "Condition", var = "MinionsFatallyWounded" }),
++				},
++				["support_last_gasp_minion_soul_eater_while_undying"] = {
++					mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", 1, ModFlag.Attack, 0, { type = "Multiplier", var = "MinionSoulEaterStack", actor = "parent", limit = 50 }) }, 0, 0, { type = "Condition", var = "MinionsFatallyWounded" }),
++					mod("MinionModifier", "LIST", { mod = mod("Speed", "INC", 1, ModFlag.Cast, 0, { type = "Multiplier", var = "MinionSoulEaterStack", actor = "parent", limit = 50 }) }, 0, 0, { type = "Condition", var = "MinionsFatallyWounded" }),
++				},
++			},
+ 			baseFlags = {
+ 			},
+ 			constantStats = {
+@@ -8705,6 +8723,11 @@ skills["SupportUpwellingPlayer"] = {
+ 			label = "Upwelling I",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "gem_stat_descriptions",
++			statMap = {
++				["support_minion_damage_spirit_cost_minion_damage_+%_while_missing_mana"] = {
++					mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil, 0, 0, { type = "ActorCondition", actor = "parent", var = "FullMana", neg = true }) }, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Upwelling I" }),
++				},
++			},
+ 			baseFlags = {
+ 			},
+ 			constantStats = {
+@@ -8735,6 +8758,11 @@ skills["SupportUpwellingPlayerTwo"] = {
+ 			label = "Upwelling II",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "gem_stat_descriptions",
++			statMap = {
++				["support_minion_damage_spirit_cost_minion_damage_+%_while_missing_mana"] = {
++					mod("MinionModifier", "LIST", { mod = mod("Damage", "INC", nil, 0, 0, { type = "ActorCondition", actor = "parent", var = "FullMana", neg = true }) }, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Upwelling II" }),
++				},
++			},
+ 			baseFlags = {
+ 			},
+ 			constantStats = {
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index c6a3de3c6..01e66c465 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -265,6 +265,21 @@ local configSettings = {
+ 	{ var = "salvoSealsBroken", type = "count", label = "Seals broken per Attack:", ifMod = "ProjectilesPerSeal", tooltip = "Salvo gains a Seal every second, up to 6. Each Seal broken fires an additional Projectile.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:SealsBroken", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Hexblast:", ifSkill = "Hexblast" },
++	{ var = "hexblastCurseHalfExpired", type = "check", label = "Is the Curse at least 50% expired?", ifSkill = "Hexblast", tooltip = "Hexblast deals more damage in a larger area when at least half of the removed Curse's duration has expired.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:HexblastCurseHalfExpired", "FLAG", true, "Config", { type = "Condition", var = "Effective" })
++	end },
++	{ label = "Shattering Spite:", ifSkill = "Shattering Spite" },
++	{ var = "bloodstoneLances", type = "count", label = "# of Bloodstone Lances on the enemy:", ifSkill = "Shattering Spite", tooltip = "Each Bloodstone Lance adds more damage, up to 30 Lances.\nWith at least 5 Lances the explosion is larger, and with at least 10 it Leeches ^xE05030Life^7.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:BloodstoneLance", "BASE", m_min(val, 30), "Config", { type = "Condition", var = "Effective" })
++	end },
++	{ label = "Tecrod's Revenge:", ifSkill = "Tecrod's Revenge" },
++	{ var = "minionsFatallyWounded", type = "check", label = "Are your Minions fatally wounded?", ifSkill = "Tecrod's Revenge", tooltip = "Supported Minions fight on for 20 seconds after their ^xE05030Life^7 reaches 0, with increased Attack and Cast Speed and Soul Eater.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:MinionsFatallyWounded", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "minionSoulEaterStacks", type = "count", label = "# of Souls eaten by each Minion:", ifSkill = "Tecrod's Revenge", ifOption = "minionsFatallyWounded", tooltip = "Each Soul grants 1% increased Attack and Cast Speed, up to 50 Souls.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:MinionSoulEaterStack", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Shield Charge:", ifSkill = "Shield Charge" },
+ 	{ var = "shieldChargeDistance", type = "count", label = "Distance charged (% of maximum):", ifSkill = "Shield Charge", tooltip = "Shield Charge deals more Damage the further you charge.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:ShieldChargeDistance", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
+@@ -432,7 +447,7 @@ local configSettings = {
+ 		modList:NewMod("Condition:NoFragmentsTriggeredRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+ 	{ label = "Volt:", ifSkill = "Volt" },
+-	{ var = "voltaicCharge", type = "count", label = "Voltaic Charge consumed:", ifSkill = "Volt", tooltip = "Supported Skills Gain 1% of Damage as Extra Lightning Damage per Voltaic Charge consumed, up to 40.", apply = function(val, modList, enemyModList)
++	{ var = "voltaicCharge", type = "count", label = "Voltaic Charge consumed:", ifSkill = "Volt", tooltip = "Supported Skills Gain 1% of Damage as Extra Lightning Damage per Voltaic Charge consumed, up to 40.\nAt 40 they also Chain an additional time.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:VoltaicCharge", "BASE", m_min(val, 40), "Config", { type = "Condition", var = "Combat" })
+ 	end },
+ 	{ label = "Walking Calamity:", ifSkill = "Walking Calamity" },
+-- 
+2.56.1.windows.1
+
