@@ -391,10 +391,16 @@ function gemUtil.weaponSets(group)
 	if not IS_POE2 or group.mercenary then return null end
 	local tab = build.skillsTab
 	local locked = tab:IsSocketGroupWeaponSetLocked(group)
-	local sets = array({})
+	local sets, shown, usable = array({}), {}, {}
 	for set = 1, build.itemsTab:GetWeaponSetCount() do
 		local on = group["set" .. set] ~= false
-		sets[set] = { set = set, on = on, usable = locked and on or not locked and tab:IsSocketGroupWeaponSetValid(group, set) }
+		shown["set" .. set] = on
+		usable[set] = locked and on or not locked and tab:IsSocketGroupWeaponSetValid(group, set)
+	end
+	-- PoB corrects the sets of a group its Skills tab shows; opening a build or item set leaves them as stored.
+	if not locked and not group.forcedBoth then tab:ApplySocketGroupWeaponSetValidity(shown, usable) end
+	for set, ok in ipairs(usable) do
+		sets[set] = { set = set, on = shown["set" .. set], usable = ok }
 	end
 	return { sets = sets, lock = locked and "item" or group.forcedBoth and "spirit" or null }
 end
@@ -413,6 +419,11 @@ function gemUtil.setWeaponSets(group, list)
 	end
 	if not next(wanted) then error("a skill needs at least one weapon set", 0) end
 	for _, entry in ipairs(info.sets) do group["set" .. entry.set] = wanted[entry.set] == true end
+end
+
+-- SkillsTab:Draw does this for the group on show, and a headless frame draws nothing. `true` checks every group.
+function gemUtil.dropUnusableSets(group)
+	if IS_POE2 and build.skillsTab:ReconcileSocketGroupWeaponSets(build.calcsTab.mainEnv, group) then refresh() end
 end
 
 function gemUtil.isBarePunch(group)
@@ -5199,6 +5210,7 @@ M.equip_item_raw = function(p)
 	itemUtil.fillSlot(build.itemsTab.slots[slotName], item.id)
 	build.itemsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	local reqWarn = array({})
 	local req = item.requirements
 	local charLevel = build.characterLevel or 1
@@ -5241,6 +5253,7 @@ M.equip_item = function(p)
 	if IS_POE2 and id ~= 0 then itemUtil.squireRelease(id) end
 	build.itemsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	return M.list_slots()
 end
 
@@ -5272,6 +5285,7 @@ M.move_item = function(p)
 	end
 	tab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	return M.list_slots()
 end
 
@@ -5298,6 +5312,7 @@ M.delete_item = function(p)
 	build.itemsTab:DeleteItem(item)
 	build.itemsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	return M.get_items()
 end
 
@@ -6065,6 +6080,7 @@ M.set_main_skill_options = function(p)
 	end
 	build.modFlag = true
 	refresh()
+	gemUtil.dropUnusableSets(group)
 	return M.get_skills()
 end
 
@@ -6111,6 +6127,7 @@ M.move_gem = function(p)
 	build.skillsTab:ProcessSocketGroup(group)
 	build.skillsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(group)
 	return M.get_skills()
 end
 
@@ -6450,7 +6467,9 @@ M.paste_socket_group = function(p)
 	if #build.skillsTab.socketGroupList == before then
 		error("no valid socket group found in the pasted text", 0)
 	end
+	local group = build.skillsTab.socketGroupList[before + 1]
 	refresh()
+	gemUtil.dropUnusableSets(group)
 	return M.get_skills()
 end
 
@@ -6730,6 +6749,7 @@ M.set_socket_group = function(p)
 	build.skillsTab:ProcessSocketGroup(group)
 	build.skillsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(group)
 	return M.get_skills()
 end
 
@@ -6851,6 +6871,7 @@ M.add_gem = function(p)
 		refresh()
 		error("Nothing was added. " .. why, 0)
 	end
+	gemUtil.dropUnusableSets(group)
 	build.skillsTab:AddUndoState()
 	return M.get_skills()
 end
@@ -6903,6 +6924,7 @@ M.set_gem = function(p)
 		refresh()
 		error("The gem was not changed. " .. why, 0)
 	end
+	gemUtil.dropUnusableSets(group)
 	build.skillsTab:AddUndoState()
 	return M.get_skills()
 end
@@ -6915,6 +6937,7 @@ M.remove_gem = function(p)
 	build.skillsTab:ProcessSocketGroup(group)
 	build.skillsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(group)
 	return M.get_skills()
 end
 
@@ -8182,6 +8205,7 @@ M.item_edit = function(p)
 	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	return { ok = true, itemId = item.id, name = item.name }
 end
 
@@ -8464,6 +8488,7 @@ M.craft_item = function(p)
 	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	return { ok = true, itemId = item.id, name = item.name, crafted = item.crafted == true }
 end
 
@@ -9137,6 +9162,7 @@ M.craft_rare = function(p)
 	build.itemsTab:PopulateSlots()
 	build.itemsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	local reqWarn = array({})
 	local o = build.calcsTab and build.calcsTab.mainOutput or {}
 	if item.requirements then
@@ -15463,6 +15489,7 @@ M.compare_copy_item = function(p)
 	itemUtil.fillSlot(build.itemsTab.slots[slotName], item.id)
 	build.itemsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	return { ok = true, slot = slotName, itemName = item.name }
 end
 
@@ -18934,6 +18961,7 @@ M.apply_skill_swaps = function(p)
 	end
 	build.skillsTab:AddUndoState()
 	refresh()
+	gemUtil.dropUnusableSets(true)
 	return M.get_skills()
 end
 
