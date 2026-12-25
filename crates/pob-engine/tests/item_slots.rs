@@ -154,3 +154,33 @@ fn the_third_ring_slot_reaches_planner_files_and_the_optimiser() {
 
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn planner_gear_gets_its_rarity_from_the_listed_mods() {
+    let Some(root) = pob_root() else {
+        eprintln!("skipping: no PoB data (run pob-sync or set POB_ROOT)");
+        return;
+    };
+    let user_dir = std::env::temp_dir().join(format!("pob-engine-rarity-test-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: user_dir.clone(), cache_dir: None, data_dir: None }).expect("boot");
+    if engine.call("version", &Value::Null).unwrap()["game"] == "poe1" {
+        return;
+    }
+    for (mods, rarity) in [
+        ("", "MAGIC"),
+        ("\n+100 to maximum Life", "MAGIC"),
+        ("\n+100 to maximum Life\n+31% to Fire Resistance", "MAGIC"),
+        ("\n+31% to Cold Resistance\n+31% to Fire Resistance", "RARE"),
+        ("\n+100 to maximum Life\n+31% to Fire Resistance\n+26% to Lightning Resistance", "RARE"),
+        ("\n+# to maximum Life", "RARE"),
+    ] {
+        let slot = json!({ "inventory_id": "Ring1", "slot_x": 0, "slot_y": 0, "additional_text": format!("Sapphire Ring{mods}") });
+        let file = json!({ "name": "rarity", "passives": [], "skills": [], "inventory_slots": [slot] });
+        engine.call("new_build", &json!({})).unwrap();
+        engine.call("import_game_build", &json!({ "json": file.to_string() })).unwrap();
+        let got = engine.eval("local t = launch.main.modes.BUILD.itemsTab; return t.items[t.slots['Ring 1'].selItemId].rarity").unwrap();
+        assert_eq!(got, json!(rarity), "{mods}");
+    }
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}

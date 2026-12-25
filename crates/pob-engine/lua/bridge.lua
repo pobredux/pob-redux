@@ -12003,7 +12003,7 @@ function plannerUtil.apply(dat, level, problems)
 					item = makeItem("Rarity: UNIQUE\n" .. uniqueName .. "\n" .. baseName .. "\n" .. table.concat(valued, "\n"))
 				end
 			elseif baseName then
-				local ok, made = pcall(plannerUtil.rareFromHints, baseName, mods, math.max(1, build.characterLevel or 1), hintReport)
+				local ok, made = pcall(plannerUtil.itemFromHints, baseName, mods, math.max(1, build.characterLevel or 1), hintReport)
 				item = ok and made or nil
 				if not item then
 					item = makeItem("Rarity: RARE\nImported " .. baseName .. "\n" .. baseName .. "\n" .. table.concat(valued, "\n"))
@@ -12687,12 +12687,34 @@ function plannerUtil.statKey(line)
 	return s:match("^%s*(.-)%s*$")
 end
 
+-- Planner files carry no rarity. A "#" line is a wish for a rare; otherwise a magic item holds one prefix and one suffix.
+function plannerUtil.hintedRarity(item, lines)
+	if #lines > 2 then return "RARE" end
+	local sides = {}
+	for i, line in ipairs(lines) do
+		if line:find("#", 1, true) then return "RARE" end
+		local key = plannerUtil.statKey(line)
+		sides[i] = {}
+		for _, mod in pairs(item.affixes) do
+			for _, modLine in ipairs(mod) do
+				if plannerUtil.statKey(modLine) == key then sides[i][mod.type] = true end
+			end
+		end
+	end
+	local a, b = sides[1], sides[2]
+	if a and b and next(a) and next(b) and not (a.Prefix and b.Suffix or a.Suffix and b.Prefix) then return "RARE" end
+	return "MAGIC"
+end
+
 -- Planner gear lists stats as "#" placeholders; each becomes its best tier at the item level, rolled in the middle.
-function plannerUtil.rareFromHints(baseName, lines, itemLevel, report)
+function plannerUtil.itemFromHints(baseName, lines, itemLevel, report)
 	local base = data.getItemBase(baseName)
 	if not base then return nil end
 	local ok, item = pcall(itemUtil.makeCraftedItem, { name = base.name, base = base }, "RARE", "Imported " .. base.name, 0.5)
 	if not ok or not item.affixes then return nil end
+	if item.rarity == "RARE" and plannerUtil.hintedRarity(item, lines) == "MAGIC" then
+		item = itemUtil.makeCraftedItem({ name = base.name, base = base }, "MAGIC", nil, 0.5)
+	end
 	item.itemLevel = itemLevel
 	local usedFamilies, usedTags = {}, itemUtil.clusterTags(item) or {}
 	local filled = { Prefix = 0, Suffix = 0 }
@@ -12740,7 +12762,7 @@ function plannerUtil.rareFromHints(baseName, lines, itemLevel, report)
 	for _, l in ipairs(custom) do item.explicitModLines[#item.explicitModLines + 1] = l end
 	item:Craft()
 	item:BuildAndParseRaw()
-	report.items = report.items + 1
+	if item.rarity == "RARE" then report.items = report.items + 1 end
 	return item
 end
 
