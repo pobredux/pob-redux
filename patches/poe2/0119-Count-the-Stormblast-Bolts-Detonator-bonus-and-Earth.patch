@@ -1,0 +1,101 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 23:30:04 -0800
+Subject: [PATCH] Count the Stormblast Bolts Detonator bonus and Earthshatter's
+ Earthen Pillars
+
+The explosions of Stormblast Bolts use the existing Detonator option. Config sets the number of Earthen Pillars, up to the skill's Limit.
+---
+ src/Data/SkillStatMap.lua     | 12 ++++++++++++
+ src/Modules/CalcOffence.lua   |  7 +++++++
+ src/Modules/CalcSections.lua  |  1 +
+ src/Modules/ConfigOptions.lua |  6 +++++-
+ 4 files changed, 25 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index b55504c79..e304c986c 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -1088,6 +1088,15 @@ return function(mod, flag, skill)
+ ["active_skill_damage_+%_final"] = {
+ 	mod("Damage", "MORE", nil),
+ },
++["active_skill_damage_+%_final_if_detonated_by_detonator"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "DetonatedByDetonator" }),
++},
++["earthshatter_damage_+%_final_per_spike"] = {
++	skill("damagePerEarthenPillar", nil),
++},
++["spike_slam_max_spikes"] = {
++	skill("earthenPillarLimit", nil),
++},
+ ["active_skill_aftershock_damage_+%_final"] = {
+ 	mod("AftershockDamage", "MORE", nil),
+ },
+@@ -4054,6 +4063,9 @@ return function(mod, flag, skill)
+ ["quality_display_base_additional_arrows_is_gem"] = {
+ 	-- Display only
+ },
++["quality_display_earthshatter_is_gem"] = {
++	-- Display only
++},
+ ["quality_display_ember_fusilade_is_gem"] = {
+ 	-- Display only
+ },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 2d4ed55e4..6ebcc0a88 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1944,6 +1944,13 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 	end
++	if skillData.earthenPillarLimit then
++		output.EarthenPillarLimit = skillData.earthenPillarLimit + skillModList:Sum("BASE", skillCfg, "SkillLimit")
++		output.EarthenPillars = m_min(skillModList:Sum("BASE", skillCfg, "Multiplier:EarthenPillar"), output.EarthenPillarLimit)
++		if output.EarthenPillars > 0 and skillData.damagePerEarthenPillar then
++			skillModList:NewMod("Damage", "MORE", skillData.damagePerEarthenPillar * output.EarthenPillars, "Earthen Pillars", ModFlag.Hit)
++		end
++	end
+ 	if skillFlags.projectile then
+ 		if skillModList:Flag(nil, "PointBlank") then
+ 			skillModList:NewMod("Damage", "MORE", 30, "Point Blank", bor(ModFlag.Attack, ModFlag.Projectile), { type = "DistanceRamp", ramp = {{10,1},{35,0},{120,-1}} })
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 3abc1e12a..104c517d6 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -791,6 +791,7 @@ return {
+ 	{ label = "Limit", haveOutput = "ActiveEarthquakeLimit", { format = "{0:output:ActiveEarthquakeLimit}", { breakdown = "ActiveEarthquakeLimit" }, { modName = { "ActiveEarthquakeLimit", "SkillLimit" }, cfg = "skill" }, }, },
+ 	{ label = "Repeat Count", haveOutput = "RepeatCount", { format = "{output:Repeats}", { modName = { "RepeatCount" }, cfg = "skill" }, }, },
+ 	{ label = "Projectile Count", flag = "projectile", { format = "{output:ProjectileCount}", { modName = { "NoAdditionalProjectiles" , "ProjectileCount", "SurpassingProjectileChance", "TwoAdditionalProjectilesChance" }, cfg = "skill" }, }, },
++	{ label = "Earthen Pillars", haveOutput = "EarthenPillarLimit", { format = "{0:output:EarthenPillars} / {0:output:EarthenPillarLimit}", { modName = { "Multiplier:EarthenPillar", "SkillLimit" }, cfg = "skill" }, }, },
+ 	{ label = "Embers Fired", haveOutput = "EmberCount", { format = "{0:output:EmberCount}", { modName = "ProjectileCount", cfg = "skill" }, }, },
+ 	{ label = "Merged Fragments", haveOutput = "MergedFragments", { format = "{1:output:MergedFragments}", { modName = { "MergingFragmentsHitting", "ProjectileCount" }, cfg = "skill" }, }, },
+ 	{ label = "2 Add. Proj. Chance", haveOutput = "TwoAdditionalProjectiles", { format = "{output:TwoAdditionalProjectiles}%", { modName = { "TwoAdditionalProjectilesChance", "NoAdditionalProjectiles" }, cfg = "skill" }, }, },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index ce5b77e01..1d0adbd05 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -265,6 +265,10 @@ local configSettings = {
+ 	{ var = "mergingFragmentsHitting", type = "count", label = "% of fragments that hit the target:", ifSkill = { "Fragmentation Rounds", "Incendiary Shot", "Permafrost Bolts", "Shockburst Shards" }, tooltip = "Fragments that hit the same target combine into one Hit.\nThe default is a single fragment. At close range most of them can hit.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("MergingFragmentsHitting", "BASE", m_min(val, 100), "Config", { type = "SkillType", skillType = SkillType.Merging })
+ 	end },
++	{ label = "Earthshatter:", ifSkill = "Earthshatter" },
++	{ var = "earthenPillars", type = "count", label = "# of Earthen Pillars:", ifSkill = "Earthshatter", tooltip = "Quality adds more Hit Damage for each Earthen Pillar, up to the skill's Limit.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:EarthenPillar", "BASE", val, "Config", { type = "SkillName", skillName = "Earthshatter" })
++	end },
+ 	{ label = "Grim Pillars:", ifSkill = "Grim Pillars" },
+ 	{ var = "grimPillarsHitting", type = "count", label = "Pillars hitting the target:", ifSkill = "Grim Pillars", tooltip = "One use creates 5 Grim Pillars.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("DPS", "MORE", (m_max(m_min(val, 20), 1) - 1) * 100, "Config", { type = "SkillName", skillName = "Grim Pillars" })
+@@ -927,7 +931,7 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 	{ var = "conditionHaveAgility", type = "check", label = "Do you have Agility?", ifCond = "HaveAgility", tooltip = "Agility grants the benefits of Sprinting.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:HaveAgility", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+-	{ var = "conditionDetonatedByDetonator", type = "check", label = "Skill detonated by a Detonator?", ifCond = "DetonatedByDetonator", tooltip = "Applies to Grenades and to explosions that Detonator Skills set off, such as the gas cloud of Gas Arrow.", apply = function(val, modList, enemyModList)
++	{ var = "conditionDetonatedByDetonator", type = "check", label = "Skill detonated by a Detonator?", ifCond = "DetonatedByDetonator", tooltip = "Applies to Grenades and to explosions that Detonator Skills set off, such as the gas cloud of Gas Arrow or the explosion of Stormblast Bolts.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:DetonatedByDetonator", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+ 	{ var = "conditionBowAttackSacrificedMinion", type = "check", label = "Did your Bow Attack Sacrifice a Minion?", ifCond = "BowAttackSacrificedMinion", tooltip = "Spinehail Sacrifices a random Reviving Minion when you use a Bow Attack.", apply = function(val, modList, enemyModList)
+-- 
+2.56.1.windows.1
+
