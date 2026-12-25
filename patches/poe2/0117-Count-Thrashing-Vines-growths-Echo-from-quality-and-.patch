@@ -1,0 +1,91 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 22:45:29 -0800
+Subject: [PATCH] Count Thrashing Vines growths, Echo from quality and the
+ Ember Fusillade bonus
+
+Thrashing Vines grows a vine every half cast time, and each vine can face the same target. Triggered vines only count while they are active. Ember Fusillade and His Scattering Calamity use the average bonus of a full Fusillade.
+---
+ src/Data/SkillStatMap.lua    | 16 ++++++++++++++++
+ src/Modules/CalcOffence.lua  | 11 +++++++++++
+ src/Modules/CalcSections.lua |  1 +
+ 3 files changed, 28 insertions(+)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 75d653e5e..96a42046b 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -982,6 +982,19 @@ return function(mod, flag, skill)
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "PustuleGrowth" }),
+ 	div = 100,
+ },
++["awakened_forest_spawn_vines_per_X%_cast_time"] = {
++	skill("vineGrowthCastTime", nil),
++	div = 100,
++},
++["base_spell_%_chance_to_echo"] = {
++	mod("SpellEchoChance", "BASE", nil),
++},
++["blazing_cluster_maximum_number_of_projectiles_allowed"] = {
++	skill("maxEmbers", nil),
++},
++["ember_fusillade_damage_+%_final_per_ember_fired"] = {
++	skill("damagePerPreviousEmber", nil),
++},
+ ["toxic_pustule_max_additional_burst_base_radius_+"] = {
+ 	mod("AreaOfEffect", "BASE", nil, 0, 0, { type = "Multiplier", var = "PustuleGrowth" }),
+ 	div = 100,
+@@ -4029,6 +4042,9 @@ return function(mod, flag, skill)
+ ["quality_display_base_additional_arrows_is_gem"] = {
+ 	-- Display only
+ },
++["quality_display_ember_fusilade_is_gem"] = {
++	-- Display only
++},
+ ["quality_display_base_duration_is_quality"] = {
+ 	-- Display only
+ },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index c04542680..2d4ed55e4 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1959,6 +1959,11 @@ local function calcOffence(env, actor, activeSkill)
+ 			local projMore = skillModList:More(skillCfg, "ProjectileCount")
+ 			output.ProjectileCount = projBase * projMore
+ 		end
++		if skillData.maxEmbers and skillData.damagePerPreviousEmber then
++			output.EmberCount = m_max(m_floor(skillData.maxEmbers + output.ProjectileCount - 1), 1)
++			-- The first Ember has no bonus, so a full Fusillade averages half of the last Ember's bonus
++			skillModList:NewMod("Damage", "MORE", skillData.damagePerPreviousEmber * (output.EmberCount - 1) / 2, "Previous Embers")
++		end
+ 		if skillData.fragmentsMerge and activeSkill.skillTypes[SkillType.Merging] then
+ 			output.MergedFragments = m_max(output.ProjectileCount * skillModList:Sum("BASE", skillCfg, "MergingFragmentsHitting") / 100, 1)
+ 			if output.MergedFragments > 1 then
+@@ -3902,6 +3907,12 @@ local function calcOffence(env, actor, activeSkill)
+ 				}
+ 			end
+ 		end
++		if skillData.vineGrowthCastTime and output.Time then
++			-- Vines grow on the cast time even when the skill is Triggered or used by a Totem
++			local castTime = skillFlags.selfCast and output.Time or activeSkill.activeEffect.grantedEffect.castTime / calcLib.mod(skillModList, skillCfg, "Speed")
++			local uptime = skillData.triggered and m_min(output.Speed * (globalOutput.Duration or 0), 1) or 1
++			skillData.hitTimeOverride = uptime > 0 and castTime * skillData.vineGrowthCastTime / uptime or nil
++		end
+ 		if skillData.hitTimeOverride and not skillData.triggeredOnDeath or skillData.maxHitRatePerEnemy then
+ 			local boltFrequency = calcLib.mod(skillModList, skillCfg, "BoltFrequency")
+ 			if boltFrequency ~= 1 and skillData.hitTimeOverride then
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index c971eef1c..3abc1e12a 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -791,6 +791,7 @@ return {
+ 	{ label = "Limit", haveOutput = "ActiveEarthquakeLimit", { format = "{0:output:ActiveEarthquakeLimit}", { breakdown = "ActiveEarthquakeLimit" }, { modName = { "ActiveEarthquakeLimit", "SkillLimit" }, cfg = "skill" }, }, },
+ 	{ label = "Repeat Count", haveOutput = "RepeatCount", { format = "{output:Repeats}", { modName = { "RepeatCount" }, cfg = "skill" }, }, },
+ 	{ label = "Projectile Count", flag = "projectile", { format = "{output:ProjectileCount}", { modName = { "NoAdditionalProjectiles" , "ProjectileCount", "SurpassingProjectileChance", "TwoAdditionalProjectilesChance" }, cfg = "skill" }, }, },
++	{ label = "Embers Fired", haveOutput = "EmberCount", { format = "{0:output:EmberCount}", { modName = "ProjectileCount", cfg = "skill" }, }, },
+ 	{ label = "Merged Fragments", haveOutput = "MergedFragments", { format = "{1:output:MergedFragments}", { modName = { "MergingFragmentsHitting", "ProjectileCount" }, cfg = "skill" }, }, },
+ 	{ label = "2 Add. Proj. Chance", haveOutput = "TwoAdditionalProjectiles", { format = "{output:TwoAdditionalProjectiles}%", { modName = { "TwoAdditionalProjectilesChance", "NoAdditionalProjectiles" }, cfg = "skill" }, }, },
+ 	{ label = "Pierce Count", haveOutput = "PierceCount", { format = "{output:PierceCountString}", { modName = { "CannotPierce", "PierceCount", "PierceChance", "PierceAllTargets" }, cfg = "skill" }, }, },
+-- 
+2.56.1.windows.1
+
