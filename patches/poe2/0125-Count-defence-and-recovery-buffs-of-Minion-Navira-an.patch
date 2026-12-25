@@ -1,0 +1,442 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 07:45:59 -0800
+Subject: [PATCH] Count defence and recovery buffs of Minion, Navira and Sigil
+ skills
+
+Skeletal Cleric healing, Ice Armour from Skeletal Frost Mages, Navira's
+buffs, Meditate with Energy Shield Overflow, Rite of Restoration and the
+Arctic Armour burst rate. Monster skills without level requirements read
+their stats at the Minion's level instead of the first row.
+---
+ src/Data/Skills/act_int.lua       | 12 +++++++++
+ src/Data/Skills/minion.lua        | 37 ++++++++++++++++++++++++++++
+ src/Data/Skills/other.lua         | 25 +++++++++++++++++++
+ src/Modules/BuildDisplayStats.lua |  1 +
+ src/Modules/CalcActiveSkill.lua   |  1 +
+ src/Modules/CalcDefence.lua       | 21 +++++++++++-----
+ src/Modules/CalcOffence.lua       |  9 +++++++
+ src/Modules/CalcPerform.lua       | 10 ++++++--
+ src/Modules/CalcSections.lua      |  3 ++-
+ src/Modules/CalcTools.lua         | 17 +++++++++++++
+ src/Modules/Calcs.lua             |  3 +++
+ src/Modules/ConfigOptions.lua     | 41 +++++++++++++++++++++++++++++++
+ 12 files changed, 171 insertions(+), 9 deletions(-)
+
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index 0c804128b..7ee81119d 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -348,6 +348,18 @@ skills["ArcticArmourPlayer"] = {
+ 			incrementalEffectiveness = 0.17000000178814,
+ 			damageIncrementalEffectiveness = 0.010599999688566,
+ 			statDescriptionScope = "new_new_arctic_armour",
++			statMap = {
++				["maximum_number_of_arctic_armour_stationary_stacks"] = {
++					mod("Multiplier:ArcticArmourMaxStages", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "HaveArcticArmourStages", unscalable = true }),
++				},
++				["arctic_armour_armour_granted_+%_per_stage"] = {
++					mod("Armour", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "HaveArcticArmourStages" }, { type = "Multiplier", var = "ArcticArmourStage", limitVar = "ArcticArmourMaxStages" }),
++				},
++				["base_active_skill_buff_stack_gain_frequency_ms"] = {
++					skill("retaliationStageTime", nil),
++					div = 1000,
++				},
++			},
+ 			baseFlags = {
+ 				spell = true, -- Spell type
+ 			},
+diff --git a/src/Data/Skills/minion.lua b/src/Data/Skills/minion.lua
+index 5c422eafe..d4c0104f4 100644
+--- a/src/Data/Skills/minion.lua
++++ b/src/Data/Skills/minion.lua
+@@ -610,6 +610,11 @@ skills["IceArmourSkeletonMageMinion"] = {
+ 			incrementalEffectiveness = 0.25,
+ 			damageIncrementalEffectiveness = 0.034499999135733,
+ 			statDescriptionScope = "apply_rimeshield",
++			statMap = {
++				["rime_damage_taken_+%_final"] = {
++					mod("DamageTakenWhenHit", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyMinions = true }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- Area type on a non-Hit spell, curse or offering
+ 				duration = true, -- duration stat with Duration type
+@@ -688,6 +693,12 @@ skills["HealSkeletonClericMinion"] = {
+ 			label = "Heal",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "add_buff_to_target",
++			statMap = {
++				["skeletal_cleric_grants_base_life_regeneration_rate_per_minute"] = {
++					mod("LifeRegen", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Skeletal Cleric Heal", applyMinions = true }),
++					div = 60,
++				},
++			},
+ 			baseFlags = {
+ 				duration = true, -- duration stat with Duration type
+ 				spell = true, -- Spell type
+@@ -2125,6 +2136,14 @@ skills["WaterBubbleWaterDjinn"] = {
+ 			label = "Navira's Embrace",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "djinn_bubble",
++			statMap = {
++				["water_djinn_water_bubble_absorb_damage_%_enemy_outside_bubble"] = {
++					mod("FrostGlobeDamageMitigation", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyPlayer = true, unscalable = true }),
++				},
++				["water_djinn_water_bubble_health_per_100_mana_on_target"] = {
++					mod("FrostGlobeHealth", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyPlayer = true, unscalable = true }, { type = "PerStat", stat = "Mana", div = 100 }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- Area type on a non-Hit spell, curse or offering
+ 				duration = true, -- duration stat with Duration type
+@@ -2224,6 +2243,11 @@ skills["ESRechargeForceRestartWaterDjinn"] = {
+ 			label = "Navira's Well",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "djinn_force_recharge",
++			statMap = {
++				["djinn_granted_energy_shield_recharge_rate_+%"] = {
++					mod("EnergyShieldRecharge", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyPlayer = true }),
++				},
++			},
+ 			baseFlags = {
+ 				duration = true, -- duration stat with Duration type
+ 			},
+@@ -2263,6 +2287,19 @@ skills["ChilledGroundOasisConvertWaterDjinn"] = {
+ 			label = "Navira's Oasis",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "djinn_oasis",
++			statMap = {
++				["oasis_damage_recouped_as_life_%"] = {
++					mod("LifeRecoup", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyPlayer = true }),
++				},
++				["oasis_damage_recouped_as_mana_%"] = {
++					mod("ManaRecoup", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyPlayer = true }),
++				},
++				["oasis_x_charges_for_life_and_mana_flasks_per_minute"] = {
++					mod("LifeFlaskChargesGenerated", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyPlayer = true }),
++					mod("ManaFlaskChargesGenerated", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", applyPlayer = true }),
++					div = 60,
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- Area type on a non-Hit spell, curse or offering
+ 				duration = true, -- duration stat with Duration type
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index a36543236..774be879f 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -11191,6 +11191,12 @@ skills["MeditatePlayer"] = {
+ 			label = "Meditate",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "skill_stat_descriptions",
++			statMap = {
++				["meditate_energy_shield_recharge_rate_+%_final"] = {
++					mod("EnergyShieldRecharge", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "ChannellingMeditate" }),
++					flag("EnergyShieldCanOverflow", { type = "GlobalEffect", effectType = "Buff", effectName = "Meditate Overflow", effectCond = "MeditateOverflow" }),
++				},
++			},
+ 			baseFlags = {
+ 				spell = true, -- Spell type
+ 			},
+@@ -12574,6 +12580,11 @@ skills["SummonWaterDjinnPlayer"] = {
+ 			label = "Navira, the Last Mirage",
+ 			incrementalEffectiveness = 0.092720001935959,
+ 			statDescriptionScope = "summon_water_djinn",
++			statMap = {
++				["water_djinn_mana_wave_mana_regeneration_rate_+%"] = {
++					mod("ManaRegen", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Navira's Calming", effectCond = "NavirasCalmingActive" }),
++				},
++			},
+ 			baseFlags = {
+ 				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
+ 			},
+@@ -14897,6 +14908,20 @@ skills["SacredGroundPlayer"] = {
+ 			baseEffectiveness = 0.1630000025034,
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "sigil_of_life",
++			statMap = {
++				["circle_of_power_max_stages"] = {
++					mod("Multiplier:RiteOfRestorationMaxStages", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "InRiteOfRestoration", unscalable = true }),
++				},
++				["sacred_ground_life_regeneration_for_allies_per_minute_per_stage"] = {
++					mod("LifeRegen", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "InRiteOfRestoration" }, { type = "Multiplier", var = "RiteOfRestorationStage", limitVar = "RiteOfRestorationMaxStages" }),
++					div = 60,
++				},
++				["sacred_ground_armour_evasion_energy_shield_+%_final_per_stage"] = {
++					mod("Armour", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "InRiteOfRestoration" }, { type = "Multiplier", var = "RiteOfRestorationStage", limitVar = "RiteOfRestorationMaxStages" }),
++					mod("Evasion", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "InRiteOfRestoration" }, { type = "Multiplier", var = "RiteOfRestorationStage", limitVar = "RiteOfRestorationMaxStages" }),
++					mod("EnergyShield", "MORE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectCond = "InRiteOfRestoration" }, { type = "Multiplier", var = "RiteOfRestorationStage", limitVar = "RiteOfRestorationMaxStages" }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- Area type on a non-Hit spell, curse or offering
+ 				duration = true, -- duration stat with Duration type
+diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
+index ee243eb22..82d2902b7 100644
+--- a/src/Modules/BuildDisplayStats.lua
++++ b/src/Modules/BuildDisplayStats.lua
+@@ -179,6 +179,7 @@ local displayStats = {
+ 	{ },
+ 	{ stat = "EnergyShield", label = "Energy Shield", fmt = "d", color = colorCodes.ES, compPercent = true, modNames = { "EnergyShield", "Defences" }, ignoredSections = defenseIgnoredSections },
+ 	{ stat = "EnergyShieldRecoveryCap", label = "Recoverable ES", color = colorCodes.ES, fmt = "d", condFunc = function(v,o) return o.CappingES end },
++	{ stat = "EnergyShieldRecoveryCap", label = "ES with Overflow", color = colorCodes.ES, fmt = "d", condFunc = function(v,o) return (o.EnergyShieldOverflow or 0) > 0 end },
+ 	{ stat = "Spec:EnergyShieldInc", label = "%Inc ES from Tree", color = colorCodes.ES, fmt = "d%%" },
+ 	{ stat = "EnergyShieldRegenRecovery", label = "ES Regen", color = colorCodes.ES, fmt = ".1f", condFunc = function(v,o) return o.EnergyShieldRecovery <= 0 and o.EnergyShieldRegenRecovery ~= 0 end },
+ 	{ stat = "EnergyShieldRegenRecovery", label = "ES Recovery", color = colorCodes.ES, fmt = ".1f", condFunc = function(v,o) return o.EnergyShieldRecovery > 0 and o.EnergyShieldRegenRecovery ~= 0 end },
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index 1bb54d5d8..33990ac8e 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -1206,6 +1206,7 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+ 					stackLimitVar = effectTag.effectStackLimitVar,
+ 					applyNotPlayer = effectTag.applyNotPlayer,
+ 					applyMinions = effectTag.applyMinions,
++					applyPlayer = effectTag.applyPlayer,
+ 					remnant = effectTag.remnant,
+ 					remnantsAffectAllies = effectTag.remnant and skillModList:Flag(activeSkill.skillCfg, "RemnantsAffectAllies"),
+ 					modList = { },
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 660d11706..c6c1d07e8 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -753,7 +753,7 @@ end
+ local function incomingDamageBreakdown(breakdownTable, poolsRemaining, output)
+ 	--region Breakdown inserts
+ 	if output.FrostShieldLife and output.FrostShieldLife > 0 then
+-		t_insert(breakdownTable, s_format("\t%d "..colorCodes.GEM.."Frost Shield Life ^7(%d remaining)", output.FrostShieldLife - poolsRemaining.AlliesTakenBeforeYou["frostShield"].remaining, poolsRemaining.AlliesTakenBeforeYou["frostShield"].remaining))
++		t_insert(breakdownTable, s_format("\t%d "..colorCodes.GEM.."Navira's Embrace Life ^7(%d remaining)", output.FrostShieldLife - poolsRemaining.AlliesTakenBeforeYou["frostShield"].remaining, poolsRemaining.AlliesTakenBeforeYou["frostShield"].remaining))
+ 	end
+ 	if output.TotalSpectreLife and output.TotalSpectreLife > 0 then
+ 		t_insert(breakdownTable, s_format("\t%d "..colorCodes.GEM.."Total Spectre Life ^7(%d remaining)", output.TotalSpectreLife - poolsRemaining.AlliesTakenBeforeYou["spectres"].remaining, poolsRemaining.AlliesTakenBeforeYou["spectres"].remaining))
+@@ -1551,6 +1551,14 @@ function calcs.defence(env, actor)
+ 		else
+ 			output.EnergyShieldRecoveryCap = output.EnergyShield or 0
+ 		end
++		output.EnergyShieldOverflow = nil
++		if modDB:Flag(nil, "EnergyShieldCanOverflow") and not output.CappingES then
++			local overflow = m_floor(output.EnergyShieldRecoveryCap * modDB:Sum("BASE", nil, "Multiplier:EnergyShieldOverflowPercent") / 100)
++			if overflow > 0 then
++				output.EnergyShieldOverflow = overflow
++				output.EnergyShieldRecoveryCap = output.EnergyShieldRecoveryCap + overflow
++			end
++		end
+ 
+ 		local enemyAccuracy = round(calcLib.val(enemyDB, "Accuracy"))
+ 		if modDB:Flag(nil, "EnemyAccuracyDistancePenalty") then
+@@ -2282,8 +2290,9 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		VaalArcticArmourHitsLeft = 0
+ 	end
+ 
+-	-- Life and Mana gained when hit cannot Overflow
++	-- Life, Mana and Energy Shield gained when hit cannot Overflow
+ 	local lifeGainCap = (output.LifeRecoverable or 0) - (output.LifeOverflow or 0)
++	local energyShieldGainCap = output.EnergyShieldRecoveryCap - (output.EnergyShieldOverflow or 0)
+ 	local iterationMultiplier = 1
+ 	local damageTotal = 0
+ 	local maxDamage = data.misc.ehpCalcMaxDamage
+@@ -2310,7 +2319,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 			local gainMult = iterationMultiplier * DamageIn["cycles"]
+ 			poolTable.Life = m_max(m_min(poolTable.Life + DamageIn.LifeWhenHit * (gainMult - 1), gainMult * lifeGainCap), output.LifeOverflow and poolTable.Life or 0)
+ 			poolTable.Mana = m_max(m_min(poolTable.Mana + DamageIn.ManaWhenHit * (gainMult - 1), gainMult * (output.ManaUnreserved or 0)), (output.ManaOverflow or 0) > 0 and poolTable.Mana or 0)
+-			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit * (gainMult - 1), gainMult * output.EnergyShieldRecoveryCap)
++			poolTable.EnergyShield = m_max(m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit * (gainMult - 1), gainMult * energyShieldGainCap), output.EnergyShieldOverflow and poolTable.EnergyShield or 0)
+ 			poolTable.Ward = m_min(poolTable.Ward + DamageIn.WardWhenHit * (gainMult - 1), gainMult * (output.Ward or 0))
+ 		end
+ 		if missingLifeRecovery > 0 then
+@@ -2325,7 +2334,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		if DamageIn.GainWhenHit and poolTable.Life > 0 then
+ 			poolTable.Life = m_max(m_min(poolTable.Life + DamageIn.LifeWhenHit, lifeGainCap), output.LifeOverflow and poolTable.Life or 0)
+ 			poolTable.Mana = m_max(m_min(poolTable.Mana + DamageIn.ManaWhenHit, output.ManaUnreserved or 0), (output.ManaOverflow or 0) > 0 and poolTable.Mana or 0)
+-			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit, output.EnergyShieldRecoveryCap)
++			poolTable.EnergyShield = m_max(m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit, energyShieldGainCap), output.EnergyShieldOverflow and poolTable.EnergyShield or 0)
+ 			poolTable.Ward = m_min(poolTable.Ward + (DamageIn.WardWhenHit or 0), output.Ward or 0)
+ 		end
+ 		if missingLifeRecovery > 0 and poolTable.Life > 0 then
+@@ -3387,8 +3396,8 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		if breakdown then
+ 			breakdown["FrostShieldLife"] = {
+ 				s_format("Total life protected:"),
+-				s_format("%d ^8(frost shield limit)", output["FrostShieldLife"]),
+-				s_format("/ %.2f ^8(portion taken from frost shield)", output["FrostShieldDamageMitigation"] / 100),
++				s_format("%d ^8(Navira's Embrace limit)", output["FrostShieldLife"]),
++				s_format("/ %.2f ^8(portion taken from Navira's Embrace)", output["FrostShieldDamageMitigation"] / 100),
+ 				s_format("x %.2f ^8(portion taken from life and energy shield)", 1 - output["FrostShieldDamageMitigation"] / 100),
+ 				s_format("= %d", lifeProtected),
+ 			}
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 62e3d3f3a..8836e8969 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -3948,6 +3948,15 @@ local function calcOffence(env, actor, activeSkill)
+ 			local uptime = skillData.triggered and m_min(output.Speed * (globalOutput.Duration or 0), 1) or 1
+ 			skillData.hitTimeOverride = uptime > 0 and castTime * skillData.vineGrowthCastTime / uptime or nil
+ 		end
++		if skillData.retaliationStageTime then
++			local hitsTaken = modDB:Sum("BASE", nil, "Multiplier:ArcticArmourMeleeHitsTaken")
++			if hitsTaken > 0 then
++				skillData.hitTimeOverride = m_max(1 / hitsTaken, skillData.retaliationStageTime, globalOutput.Cooldown or 0)
++				skillFlags.notAverage = true
++				skillFlags.showAverage = false
++				skillData.showAverage = false
++			end
++		end
+ 		if skillData.hitTimeOverride and not skillData.triggeredOnDeath or skillData.maxHitRatePerEnemy then
+ 			local boltFrequency = calcLib.mod(skillModList, skillCfg, "BoltFrequency")
+ 			if boltFrequency ~= 1 and skillData.hitTimeOverride then
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index afc9864f9..9e9dd19ef 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -3158,7 +3158,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 						if env.mode_buffs and activeMinionSkill.skillData.enable then
+ 							local skillCfg = buff.activeSkillBuff and skillCfg
+ 							local modStore = buff.activeSkillBuff and skillModList or castingMinion.modDB
+-							if buff.applyAllies then
++							if buff.applyAllies or buff.applyPlayer then
+ 								activeMinionSkill.buffSkill = true
+ 								modDB.conditions["AffectedBy"..buff.name:gsub(" ","")] = true
+ 								local srcList = new("ModList"):ModList()
+@@ -3177,7 +3177,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 									buffExports["Aura"]["otherEffects"][buff.name] =  { effectMult = (1 + inc / 100) * more, modList = buff.modList }
+ 								end
+ 							end
+-							local envMinionCheck = (env.minion and not env.minion.modDB:Flag(nil, "HiddenMonster") and (env.minion == castingMinion or buff.applyAllies))
++							local envMinionCheck = (env.minion and not env.minion.modDB:Flag(nil, "HiddenMonster") and ((env.minion == castingMinion and not buff.applyPlayer) or buff.applyAllies))
+ 							if buff.applyMinions or envMinionCheck then
+ 								activeMinionSkill.minionBuffSkill = true
+ 								if envMinionCheck then
+@@ -3702,6 +3702,12 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 			env.minion.modDB:AddList(modList)
+ 		end
+ 	end
++	if output.LifeFlaskChargeGen then
++		-- Buffs can also generate Flask charges
++		local chargesGenerated = modDB:Sum("BASE", nil, "FlaskChargesGenerated")
++		output.LifeFlaskChargeGen = chargesGenerated + modDB:Sum("BASE", nil, "LifeFlaskChargesGenerated")
++		output.ManaFlaskChargeGen = chargesGenerated + modDB:Sum("BASE", nil, "ManaFlaskChargesGenerated")
++	end
+ 	for _, modList in pairs(debuffs) do
+ 		enemyDB:AddList(modList)
+ 	end
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 715a432b1..62b862ddb 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1896,6 +1896,7 @@ return {
+ 	{ label = "Total Increased", { format = "{0:mod:1}%", { modName = { "EnergyShield", "Defences" }, modType = "INC" }, }, },
+ 	{ label = "Total More", { format = "{0:mod:1}%", { modName = { "EnergyShield", "Defences" }, modType = "MORE" }, }, },
+ 	{ label = "Total", { format = "{0:output:EnergyShield}", { breakdown = "EnergyShield" }, }, },
++	{ label = "With Overflow", haveOutput = "EnergyShieldOverflow", { format = "{0:output:EnergyShieldRecoveryCap}" }, },
+ 	{ label = "Total Recoverable", haveOutput = "CappingES", { format = "{0:output:EnergyShieldRecoveryCap}", { breakdown = "EnergyShield" }, }, },
+ 	{ label = "Recharge Rate", haveOutput = "EnergyShieldRechargeAppliesToEnergyShield", { format = "{1:output:EnergyShieldRecharge}",
+ 		{ breakdown = "EnergyShieldRecharge" },
+@@ -2635,7 +2636,7 @@ return {
+ 			{ modName = {"ChaosAegisValue"} },
+ 		},
+ 	},
+-	{ label = "Frost Shield", haveOutput = "FrostShieldLife",
++	{ label = "Navira's Embrace", haveOutput = "FrostShieldLife",
+ 		{ format = "{0:output:FrostShieldLife}",
+ 			{ breakdown = "FrostShieldLife" },
+ 			{ modName = { "FrostGlobeHealth", "FrostGlobeDamageMitigation" } },
+diff --git a/src/Modules/CalcTools.lua b/src/Modules/CalcTools.lua
+index 355d3a2b8..bc4556deb 100644
+--- a/src/Modules/CalcTools.lua
++++ b/src/Modules/CalcTools.lua
+@@ -216,9 +216,26 @@ function calcLib.buildSkillInstanceStats(skillInstance, grantedEffect, statSet,
+ 	local statSetLevel = statSet.levels[skillInstance.level] or statSet.levels[1] or { }
+ 	local availableEffectiveness
+ 	local actorLevel = skillInstance.actorLevel or grantedEffectLevel.levelRequirement or 1
++	-- Monster skills without level requirements scale between their rows by monster level
++	local lowRow, highRow
++	if skillInstance.actorLevel and #statSet.levels > 1 and (#grantedEffect.levels == 1 or #grantedEffect.levels == 2 and grantedEffect.levels[2].levelRequirement == 0) then
++		for _, row in ipairs(statSet.levels) do
++			if not lowRow or row.actorLevel <= actorLevel then
++				lowRow = row
++			elseif not highRow then
++				highRow = row
++			end
++		end
++	end
+ 	for index, stat in ipairs(statSet.stats) do
+ 		-- Static value used as default (assumes statInterpolation == 1)
+ 		local statValue = statSetLevel[index] or 1
++		if lowRow and lowRow[index] and lowRow.statInterpolation and lowRow.statInterpolation[index] == 1 then
++			statValue = lowRow[index]
++			if highRow then
++				statValue = m_floor(statValue + (highRow[index] - statValue) * m_max(actorLevel - lowRow.actorLevel, 0) / (highRow.actorLevel - lowRow.actorLevel))
++			end
++		end
+ 		if statSetLevel.statInterpolation then
+ 			if statSetLevel.statInterpolation[index] == 3 then
+ 				-- Effectiveness interpolation
+diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
+index 209314f91..087685d74 100644
+--- a/src/Modules/Calcs.lua
++++ b/src/Modules/Calcs.lua
+@@ -699,6 +699,9 @@ function calcs.buildOutput(build, mode)
+ 		for _, activeSkill in ipairs(env.player.activeSkillList) do
+ 			for _, skillEffect in ipairs(activeSkill.effectList) do
+ 				env.skillsUsed[skillEffect.grantedEffect.name] = true
++				if skillEffect.grantedEffect.name:find("{0}", 1, true) then
++					env.skillsUsed[skillEffect.grantedEffect.id] = true
++				end
+ 			end
+ 			if activeSkill.minion and activeSkill.minion.activeSkillList then
+ 				for	_, activeSkill in ipairs(activeSkill.minion.activeSkillList) do
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 92148bd85..c6a3de3c6 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -806,6 +806,47 @@ local configSettings = {
+ 	{ var = "ShrapnelBallistaProjectileOverlap", type = "count", label = "# of Shotgunning Projectiles:", tooltip = "Maximum is limited by the number of Projectiles., default of 1, if Arrow nova then default of maximum projectiles", ifSkill = "Shrapnel Ballista", includeTransfigured = true, apply = function(val, modList, enemyModList)
+ 		modList:NewMod("SkillData", "LIST", { key = "ShrapnelBallistaProjectileOverlap", value = val }, "Config", { type = "SkillName", skillName = "Shrapnel Ballista", includeTransfigured = true })
+ 	end },
++	{ label = "Arctic Armour:", ifSkill = "Arctic Armour" },
++	{ var = "arcticArmourMeleeHitsTaken", type = "count", label = "Melee Hits taken per second:", ifSkill = "Arctic Armour", tooltip = "Each Melee Attack that Hits you removes a Stage and causes a burst.\nThe burst rate is limited by how fast Arctic Armour gains Stages.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ArcticArmourMeleeHitsTaken", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "arcticArmourStages", type = "count", label = "Arctic Armour Stages:", ifFlag = "GemlingQuality", ifSkill = "Arctic Armour", tooltip = "Quality grants increased Armour per Stage while you have Advanced Thaumaturgy.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:HaveArcticArmourStages", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		modList:NewMod("Multiplier:ArcticArmourStage", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Meditate:", ifSkill = "Meditate" },
++	{ var = "channellingMeditate", type = "check", label = "Are you Channelling Meditate?", ifSkill = "Meditate", tooltip = "Meditate grants more ^x88FFFFEnergy Shield^7 Recharge Rate while you Channel it.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ChannellingMeditate", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "energyShieldOverflowPercent", type = "count", label = "^x88FFFFEnergy Shield^7 % with Overflow:", ifSkill = "Meditate", defaultPlaceholderState = 100, tooltip = "Meditate lets Recharge fill your ^x88FFFFEnergy Shield^7 up to 150%.\nThe extra ^x88FFFFEnergy Shield^7 counts for Effective Hit Pool and Maximum Hit Taken.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:MeditateOverflow", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		modList:NewMod("Multiplier:EnergyShieldOverflowPercent", "BASE", m_max(m_min(val, 150) - 100, 0), "Config")
++	end },
++	{ label = "Navira:", ifSkill = "WaterBubbleWaterDjinn" },
++	{ var = "navirasEmbraceActive", type = "check", label = "Are you in Navira's Embrace?", ifSkill = "WaterBubbleWaterDjinn", tooltip = "The bubble absorbs part of the damage dealt by enemies outside it. Its ^xE05030Life^7 is based on your maximum ^x7070FFMana^7.", apply = function(val, modList, enemyModList)
++		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillId", skillId = "WaterBubbleWaterDjinn" })
++	end },
++	{ var = "navirasCalmingActive", type = "check", label = "Is Navira's Calming active?", ifSkill = "WaterBubbleWaterDjinn", tooltip = "Commanding Navira to use a Skill grants increased ^x7070FFMana^7 Regeneration for 4 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:NavirasCalmingActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "navirasWellActive", type = "check", label = "Is Navira's Well active?", ifSkill = "CommandWaterDjinnESRechargePlayer", tooltip = "Grants increased ^x88FFFFEnergy Shield^7 Recharge Rate for 6 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillId", skillId = "ESRechargeForceRestartWaterDjinn" })
++	end },
++	{ var = "navirasOasisActive", type = "check", label = "Are you in Navira's Oasis?", ifSkill = "CommandWaterDjinnOasisPlayer", tooltip = "Grants Damage taken Recouped as ^xE05030Life^7 and ^x7070FFMana^7, and Flask charges.", apply = function(val, modList, enemyModList)
++		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillId", skillId = "ChilledGroundOasisConvertWaterDjinn" })
++	end },
++	{ label = "Rite of Restoration:", ifSkill = "Rite of Restoration" },
++	{ var = "riteOfRestorationStages", type = "count", label = "Rite of Restoration Stages:", ifSkill = "Rite of Restoration", tooltip = "The Sigil gains a Stage, up to 4, as you spend ^x7070FFMana^7 while standing in it.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:InRiteOfRestoration", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		modList:NewMod("Multiplier:RiteOfRestorationStage", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Skeletal Minions:", ifSkill = { "HealSkeletonClericMinion", "IceArmourSkeletonMageMinion" } },
++	{ var = "skeletalClericHeal", type = "check", label = "Are your Minions healed by a Cleric?", ifSkill = "HealSkeletonClericMinion", tooltip = "Skeletal Clerics grant wounded Minions ^xE05030Life^7 Regeneration for 4 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillId", skillId = "HealSkeletonClericMinion" })
++	end },
++	{ var = "skeletalFrostMageIceArmour", type = "check", label = "Do your Minions have Ice Armour?", ifSkill = "IceArmourSkeletonMageMinion", tooltip = "A Commanded Skeletal Frost Mage grants Minions Ice Armour for 4 seconds, which reduces damage taken from Hits.", apply = function(val, modList, enemyModList)
++		modList:NewMod("SkillData", "LIST", { key = "enable", value = true }, "Config", { type = "SkillId", skillId = "IceArmourSkeletonMageMinion" })
++	end },
+ 	{ label = "Sigil of Power:", ifSkill = "Sigil of Power" },
+ 	{ var = "sigilOfPowerStages", type = "countAllowZero", label = "Stages:", ifSkill = "Sigil of Power", defaultPlaceholderState = 1, apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:SigilOfPowerStage", "BASE", val, "Config")
+-- 
+2.56.1.windows.1
+
