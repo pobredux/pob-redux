@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 23:39:34 -0800
+Date: Thu, 24 Dec 2026 23:56:33 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2170 +++++++++++++++++++++--------------------
- 1 file changed, 1130 insertions(+), 1040 deletions(-)
+ src/Data/ModCache.lua | 2184 +++++++++++++++++++++--------------------
+ 1 file changed, 1137 insertions(+), 1047 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..ced99e57f 100644
+index aca8ed6bf..df8294621 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -3265,6 +3265,18 @@ index aca8ed6bf..ced99e57f 100644
  c["Allies in your Presence deal 15 to 31 added Attack Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=65536,name="ChaosMin",type="BASE",value=15},onlyAllies=true}},[2]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=65536,name="ChaosMax",type="BASE",value=31},onlyAllies=true}}},nil}
  c["Allies in your Presence deal 16% increased Damage"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Damage",type="INC",value=16},onlyAllies=true}}},nil}
  c["Allies in your Presence deal 17 to 37 added Attack Chaos Damage"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=65536,name="ChaosMin",type="BASE",value=17},onlyAllies=true}},[2]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=65536,name="ChaosMax",type="BASE",value=37},onlyAllies=true}}},nil}
+@@ -6653,9 +6758,9 @@ c["Allies in your Presence deal 70% increased Damage"]={{[1]={flags=0,keywordFla
+ c["Allies in your Presence deal 8 to 15 added Attack Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=65536,name="PhysicalMin",type="BASE",value=8},onlyAllies=true}},[2]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=65536,name="PhysicalMax",type="BASE",value=15},onlyAllies=true}}},nil}
+ c["Allies in your Presence deal 8% increased Damage"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Damage",type="INC",value=8},onlyAllies=true}}},nil}
+ c["Allies in your Presence gain 20% of the total Armour on your equipped Armour Items Allies in your Presence gain 20% of the total Evasion on your equipped Armour Items"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Armour",type="BASE",value=20},onlyAllies=true}}}," the total  on your equipped Armour Items Allies in your Presence gain 20% of the total Evasion on your equipped Armour Items "}
+-c["Allies in your Presence gain 25% of the total Armour on your equipped Armour Items"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Armour",type="BASE",value=25},onlyAllies=true}}}," the total  on your equipped Armour Items "}
++c["Allies in your Presence gain 25% of the total Armour on your equipped Armour Items"]={{[1]={flags=0,keywordFlags=0,name="AllyGainArmourFromItems",type="BASE",value=25}},nil}
+ c["Allies in your Presence gain 25% of the total Armour on your equipped Armour Items Allies in your Presence gain 25% of the total Evasion on your equipped Armour Items"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Armour",type="BASE",value=25},onlyAllies=true}}}," the total  on your equipped Armour Items Allies in your Presence gain 25% of the total Evasion on your equipped Armour Items "}
+-c["Allies in your Presence gain 25% of the total Evasion on your equipped Armour Items"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=25},onlyAllies=true}}}," the total  on your equipped Armour Items "}
++c["Allies in your Presence gain 25% of the total Evasion on your equipped Armour Items"]={{[1]={flags=0,keywordFlags=0,name="AllyGainEvasionFromItems",type="BASE",value=25}},nil}
+ c["Allies in your Presence gain 25% of the total Evasion on your equipped Armour Items Allies in your Presence Regenerate Life equal to 4% of your maximum Life per second"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=25},onlyAllies=true}}}," the total  on your equipped Armour Items Allies in your Presence Regenerate Life equal to 4% of your maximum Life per second "}
+ c["Allies in your Presence gain added Attack Damage equal"]={nil,"added Attack Damage equal "}
+ c["Allies in your Presence gain added Attack Damage equal to 11% of your main hand Weapon's damage"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="GainMainHandDmgFromParent",type="FLAG",value=true},onlyAllies=true}},[2]={flags=0,keywordFlags=0,name="Multiplier:MainHandDamageToAllies",type="BASE",value=11}},nil}
 @@ -6669,14 +6774,18 @@ c["Allies in your Presence have +15% to all Elemental Resistances"]={{[1]={flags
  c["Allies in your Presence have +16% to all Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=16},onlyAllies=true}}},nil}
  c["Allies in your Presence have +18% to all Elemental Resistances"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=18},onlyAllies=true}}},nil}
@@ -4058,7 +4070,8 @@ index aca8ed6bf..ced99e57f 100644
  c["Every 3 seconds, Consume a nearby Corpse to Recover 10% of maximum Life"]={nil,"Every 3 seconds, Consume a nearby Corpse to Recover 10% of maximum Life "}
  c["Every 3 seconds, Consume a nearby Corpse to Recover 20% of maximum Life"]={nil,"Every 3 seconds, Consume a nearby Corpse to Recover 20% of maximum Life "}
  c["Every 3 seconds, Consume a nearby Corpse to Recover 5% of maximum Life"]={nil,"Every 3 seconds, Consume a nearby Corpse to Recover 5% of maximum Life "}
- c["Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration"]={nil,"Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration "}
+-c["Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration"]={nil,"Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration "}
++c["Every 4 seconds, Recover 4 Life for every 0.5 Life Recovery per second from Regeneration"]={{[1]={flags=0,keywordFlags=0,name="LifeRecoveryPerRegen",type="BASE",value=2}},nil}
 +c["Every 4 seconds, gain Guard equal to 20% of maximum Runic Ward for 2 seconds"]={nil,"Every 4 seconds, gain Guard equal to 20% of maximum Runic Ward for 2 seconds "}
  c["Every 5 Rage also grants 5% of Damage taken Recouped as Life"]={{[1]={[1]={div=5,type="Multiplier",var="RageEffect"},flags=0,keywordFlags=0,name="LifeRecoup",type="BASE",value=5}},nil}
  c["Every 5 seconds, gain a Verisium Infusion"]={nil,"Every 5 seconds, gain a Verisium Infusion "}
@@ -4081,7 +4094,7 @@ index aca8ed6bf..ced99e57f 100644
  c["Every second, inflicts Critical Weakness on enemies in your Presence for 1 second"]={{[1]={flags=0,keywordFlags=0,name="ApplyCriticalWeakness",type="FLAG",value=true}},nil}
  c["Every second, inflicts Critical Weakness on enemies in your Presence for 15 seconds"]={{[1]={flags=0,keywordFlags=0,name="ApplyCriticalWeakness",type="FLAG",value=true}},nil}
  c["Every second, inflicts Critical Weakness on enemies in your Presence for 18 seconds"]={{[1]={flags=0,keywordFlags=0,name="ApplyCriticalWeakness",type="FLAG",value=true}},nil}
-@@ -8796,7 +8912,7 @@ c["Extra blood"]={nil,"Extra blood "}
+@@ -8796,13 +8912,13 @@ c["Extra blood"]={nil,"Extra blood "}
  c["Extra gore"]={{},nil}
  c["Extracting Impales causes you to recover 1% of Extracted damage as life over 4 seconds"]={nil,"Extracting Impales causes you to recover 1% of Extracted damage as life over 4 seconds "}
  c["Extracting Impales causes you to recover 1% of Extracted damage as life over 4 seconds Targets you have Extracted Impale from cannot ever recover life"]={nil,"Extracting Impales causes you to recover 1% of Extracted damage as life over 4 seconds Targets you have Extracted Impale from cannot ever recover life "}
@@ -4090,6 +4103,13 @@ index aca8ed6bf..ced99e57f 100644
  c["Fangs of Agnar inflicts Bleeding"]={nil,"Fangs of Agnar inflicts Bleeding "}
  c["Fangs of Agnar inflicts Bleeding Your Sand Disks deal 35% more Damage against Frozen enemies"]={nil,"Fangs of Agnar inflicts Bleeding Your Sand Disks deal 35% more Damage against Frozen enemies "}
  c["Far Shot"]={{[1]={flags=0,keywordFlags=0,name="FarShot",type="FLAG",value=true}},nil}
+ c["Feral"]={nil,"Feral "}
+ c["Final Echo of Cascadable Spells also Cascades to either side of the targeted Area along a random axis"]={nil,"Final Echo of Cascadable Spells also Cascades to either side of the targeted Area along a random axis "}
+-c["Final Strikes can be performed twice in succession"]={nil,"Final Strikes can be performed twice in succession "}
++c["Final Strikes can be performed twice in succession"]={{[1]={flags=0,keywordFlags=0,name="FinalStrikesRepeat",type="FLAG",value=true}},nil}
+ c["Final Strikes can be performed twice in succession 120% increased Physical Damage"]={nil,"Final Strikes can be performed twice in succession 120% increased Physical Damage "}
+ c["Final Strikes can be performed twice in succession Adds 18 to 36 Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalMin",type="BASE",value=18},[2]={flags=0,keywordFlags=0,name="PhysicalMax",type="BASE",value=36}},"Final Strikes can be performed twice in succession  "}
+ c["Fire Damage also Contributes to Bleeding Magnitude"]={{[1]={flags=0,keywordFlags=0,name="FireCanBleed",type="FLAG",value=true}},nil}
 @@ -8812,31 +8928,22 @@ c["Fire Resistance is unaffected by Area Penalties"]={nil,"Fire Resistance is un
  c["Fire Skills Cover Enemies in Ash for 4 seconds on Hit"]={nil,"Fire Skills Cover Enemies in Ash for 4 seconds on Hit "}
  c["Fire Skills have 20% chance to Poison on Hit"]={{[1]={flags=0,keywordFlags=32,name="PoisonChance",type="BASE",value=20}},nil}
@@ -4571,6 +4591,20 @@ index aca8ed6bf..ced99e57f 100644
  c["Glows while in an Area containing a Unique Fish"]={nil,"Glows while in an Area containing a Unique Fish "}
  c["Golden Radiance"]={nil,"Golden Radiance "}
  c["Golem Skills have 25% increased Cooldown Recovery Rate"]={{[1]={[1]={skillType=51,type="SkillType"},flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=25}},nil}
+@@ -9405,11 +9524,11 @@ c["Grants 1% increased Elemental Damage per 2% Quality"]={{[1]={[1]={div=2,type=
+ c["Grants 10"]={{}," "}
+ c["Grants 10 Life and Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=0,keywordFlags=0,name="Life",type="BASE",value=10}},"  and Mana per Enemy Hit "}
+ c["Grants 10 Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=4,keywordFlags=0,name="ManaOnHit",type="BASE",value=10}},nil}
+-c["Grants 13% of this item's Armour to Allies in your Presence"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Armour",type="BASE",value=13},onlyAllies=true}}},"% of this item's  to "}
++c["Grants 13% of this item's Armour to Allies in your Presence"]={{[1]={flags=0,keywordFlags=0,name="AllyGainArmourFromBody",type="BASE",value=13}},nil}
+ c["Grants 14 Life and Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=0,keywordFlags=0,name="Life",type="BASE",value=14}},"  and Mana per Enemy Hit "}
+ c["Grants 14 Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=4,keywordFlags=0,name="ManaOnHit",type="BASE",value=14}},nil}
+ c["Grants 15 Life per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=4,keywordFlags=0,name="LifeOnHit",type="BASE",value=15}},nil}
+-c["Grants 15% of this item's Armour to Allies in your Presence"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Armour",type="BASE",value=15},onlyAllies=true}}},"% of this item's  to "}
++c["Grants 15% of this item's Armour to Allies in your Presence"]={{[1]={flags=0,keywordFlags=0,name="AllyGainArmourFromBody",type="BASE",value=15}},nil}
+ c["Grants 15% of this item's Armour to Allies in your Presence 400% increased Armour"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="Armour",type="BASE",value=15},onlyAllies=true}}},"% of this item's  to 400% increased Armour "}
+ c["Grants 2 Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"},flags=4,keywordFlags=0,name="ManaOnHit",type="BASE",value=2}},nil}
+ c["Grants 2 additional Skill Slots"]={{[1]={flags=0,keywordFlags=0,name="SkillSlots",type="BASE",value=2}},nil}
 @@ -9433,11 +9552,11 @@ c["Grants 8 Mana per Enemy Hit"]={{[1]={[1]={type="Condition",var="{Hand}Attack"
  c["Grants Greater Aegis Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="LightningEnergyShieldRecoup",type="BASE",value=15},[2]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="ColdEnergyShieldRecoup",type="BASE",value=15},[3]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="FireEnergyShieldRecoup",type="BASE",value=15},[4]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=100},[5]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShieldRecharge",type="INC",value=20},[6]={[1]={threshold=4,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShieldRechargeFaster",type="INC",value=16},[7]={[1]={slotName="Body Armour",type="SlotName"},[2]={threshold=6,type="MultiplierThreshold",var="AffinityItemenergy_shield"},flags=0,keywordFlags=0,name="EnergyShield",type="INC",value=70}},nil}
  c["Grants Greater Agility Affinity"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="SlowEffectOnSelf",type="INC",value=-15},[2]={[1]={threshold=2,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="SelfDebuffExpirationRate",type="BASE",value=20},[3]={[1]={threshold=3,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="MovementSpeed",type="INC",value=4},[4]={[1]={skillType=5,type="SkillType"},[2]={threshold=4,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="Duration",type="INC",value=10},[5]={[1]={threshold=5,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="Condition:IgnoreMovementPenalties",type="FLAG",value=true},[6]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="Speed",type="INC",value=6},[7]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="WarcrySpeed",type="INC",value=6},[8]={[1]={threshold=6,type="MultiplierThreshold",var="AffinityItemspeed"},flags=0,keywordFlags=0,name="TotemPlacementSpeed",type="INC",value=6}},nil}
@@ -4825,6 +4859,15 @@ index aca8ed6bf..ced99e57f 100644
  c["Herald Skills deal 30% increased Damage"]={{[1]={[1]={skillType=52,type="SkillType"},flags=0,keywordFlags=0,name="Damage",type="INC",value=30}},nil}
  c["Herald Skills deal 65% increased Damage"]={{[1]={[1]={skillType=52,type="SkillType"},flags=0,keywordFlags=0,name="Damage",type="INC",value=65}},nil}
  c["Herald Skills deal 75% increased Damage"]={{[1]={[1]={skillType=52,type="SkillType"},flags=0,keywordFlags=0,name="Damage",type="INC",value=75}},nil}
+@@ -10019,7 +10143,7 @@ c["Herald of Purity has 50% increased Buff Effect"]={nil,"Herald of Purity has 5
+ c["Herald of Thunder has 35% increased Mana Reservation Efficiency"]={{[1]={[1]={includeTransfigured=true,skillName="Herald of Thunder",type="SkillName"},flags=0,keywordFlags=0,name="ManaReservationEfficiency",type="INC",value=35}},nil}
+ c["Herald of Thunder has 50% increased Buff Effect"]={{[1]={[1]={includeTransfigured=true,skillName="Herald of Thunder",type="SkillName"},flags=0,keywordFlags=0,name="BuffEffect",type="INC",value=50}},nil}
+ c["Historic"]={{},nil}
+-c["Hit damage is taken from Mana before Life if your current Mana is higher than your current Life"]={nil,"Hit damage is taken from Mana before Life if your current Mana is higher than your current Life "}
++c["Hit damage is taken from Mana before Life if your current Mana is higher than your current Life"]={{[1]={flags=0,keywordFlags=0,name="HitsTakenFromManaWhileAboveLife",type="FLAG",value=true}},nil}
+ c["Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life"]={nil,"Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life "}
+ c["Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life 15% less maximum Mana"]={nil,"Hit damage is taken from Mana before Life if your current Mana is higher than your current Life 15% less maximum Life 15% less maximum Mana "}
+ c["Hit equal to 37% of Damage dealt"]={nil,"Hit equal to 37% of Damage dealt "}
 @@ -10031,11 +10155,11 @@ c["Hits Daze enemies that are on full life Recover 33 Mana when you Kill an Enem
  c["Hits Ignore enemy Cold Resistance"]={{[1]={flags=0,keywordFlags=0,name="IgnoreColdResistance",type="FLAG",value=true}},nil}
  c["Hits Ignore enemy Fire Resistance"]={{[1]={flags=0,keywordFlags=0,name="IgnoreFireResistance",type="FLAG",value=true}},nil}

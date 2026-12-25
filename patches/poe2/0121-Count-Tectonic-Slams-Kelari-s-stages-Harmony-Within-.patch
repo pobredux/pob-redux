@@ -1,0 +1,273 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 23:56:33 -0800
+Subject: [PATCH] Count Tectonic Slams, Kelari's stages, Harmony Within,
+ Igniferis and ally Armour
+
+Also apply Aftershock area to Earthquake's Aftershock and keep Presence at zero or above.
+---
+ src/Data/SkillStatMap.lua     | 23 +++++++++++++++++++++++
+ src/Data/Skills/act_str.lua   |  5 ++---
+ src/Modules/CalcDefence.lua   | 12 ++++++++++--
+ src/Modules/CalcOffence.lua   | 16 +++++++++++-----
+ src/Modules/CalcPerform.lua   | 18 +++++++++++++++++-
+ src/Modules/ConfigOptions.lua | 10 ++++++++++
+ src/Modules/ModParser.lua     |  4 ++++
+ 7 files changed, 77 insertions(+), 11 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 4088b2b6f..0e40b374f 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -1088,6 +1088,29 @@ return function(mod, flag, skill)
+ ["active_skill_damage_+%_final"] = {
+ 	mod("Damage", "MORE", nil),
+ },
++["number_of_dual_cascade_aftershocks"] = {
++	mod("AftershockChance", "BASE", nil, 0, 0, { type = "Multiplier", var = "TectonicSlamsAftershocks", limit = 3 }),
++	flag("HasTectonicSlams"),
++	mult = 100,
++},
++["aftershock_damage_+%_final_from_support_dual_cascade_aftershocks"] = {
++	mod("AllAftershockDamage", "MORE", nil),
++},
++["aftershock_area_of_effect_+%_final_from_support_dual_cascade_aftershocks"] = {
++	mod("AftershockArea", "MORE", nil),
++},
++["support_dual_cascade_aftershocks_attack_speed_+%_final"] = {
++	mod("Speed", "MORE", nil, ModFlag.Attack),
++},
++["djinn_damage_+%_final_per_teleport_in_sequence"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "KelariDeceptionUses", actor = "parent", limit = 300, limitTotal = true }),
++},
++["djinn_hand_slam_damage_+%_final_per_additional_stage"] = {
++	mod("Damage", "MORE", nil, ModFlag.Hit, 0, { type = "Multiplier", var = "KelariJudgementStageAfterFirst", actor = "parent" }),
++},
++["djinn_hand_slam_area_of_effect_+%_final_per_additional_stage"] = {
++	mod("AreaOfEffect", "MORE", nil, 0, 0, { type = "Multiplier", var = "KelariJudgementStageAfterFirst", actor = "parent" }),
++},
+ ["skill_main_hand_total_attack_fire_damage_permyriad_to_add_as_unscalable_damage_to_oil_ground_ignite"] = {
+ 	fakeHitAilment = "Ignite",
+ 	{ mod("EnemyIgniteChance", "BASE", nil), value = 100 },
+diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
+index 83c27e212..51139b941 100644
+--- a/src/Data/Skills/act_str.lua
++++ b/src/Data/Skills/act_str.lua
+@@ -4229,9 +4229,6 @@ skills["EarthquakePlayer"] = {
+ 				["jagged_ground_effect_+%"] = {
+ 					mod("Damage", "MORE", nil, 0, 0),
+ 				},
+-				["active_skill_base_tertiary_area_of_effect_radius"] = {
+-					skill("radius", nil),
+-				},
+ 			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+@@ -4239,6 +4236,7 @@ skills["EarthquakePlayer"] = {
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
+ 			baseMods = {
++				skill("isAftershock", true),
+ 				skill("showAverage", true),
+ 				skill("hitRateLimitedByDetonation", true),
+ 			},
+@@ -19141,6 +19139,7 @@ skills["SuperchargedSlamPlayer"] = {
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
+ 			baseMods = {
++				skill("isAftershock", true),
+ 				mod("DPS", "MORE", 100, 0, 0, { type = "Multiplier", var = "SuperchargedSlamStage" }),
+ 			},
+ 			constantStats = {
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 7f685a3f3..660d11706 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -581,6 +581,7 @@ function calcs.reducePoolsByDamage(poolTable, damageTable, actor)
+ 	local MoMPoolRemaining = m_huge
+ 	local esPoolRemaining = m_huge
+ 
++	local manaTakesHit = modDB:Flag(nil, "HitsTakenFromManaWhileAboveLife") and mana > life
+ 	local damageRemaindersBeforeES = {}
+ 	for _, damageType in ipairs(dmgTypeList) do
+ 		local damageRemainder = damageTable[damageType]
+@@ -638,7 +639,7 @@ function calcs.reducePoolsByDamage(poolTable, damageTable, actor)
+ 			local esDamageTypeMultiplier = damageType == "Chaos" and not modDB:Flag(nil, "ChaosNotDoubleESDamage") and 2 or 1
+ 			local esBypass = output[damageType.."EnergyShieldBypass"] / 100 or 0
+ 			local lifeHitPool = calcLifeHitPoolWithLossPrevention(life, output.Life, output.preventedLifeLoss, lifeLossBelowHalfPrevented)
+-			local MoMEffect = m_min(output.sharedMindOverMatter + output[damageType.."MindOverMatter"], 100) / 100
++			local MoMEffect = manaTakesHit and 1 or m_min(output.sharedMindOverMatter + output[damageType.."MindOverMatter"], 100) / 100
+ 			local MoMPool = MoMEffect < 1 and m_min(lifeHitPool / (1 - MoMEffect) - lifeHitPool, mana) or mana
+ 			if energyShield > 0 and modDB:Flag(nil, "EternalLife") then
+ 				local tempDamage = m_min(damageRemainder, energyShield / (1 - esBypass) / esDamageTypeMultiplier)
+@@ -1806,6 +1807,10 @@ function calcs.defence(env, actor)
+ 			output[resource.."Regen"] = regenRate
+ 		end
+ 		output[resource.."RegenInc"] = inc
++		local recoveredPerRegen = modDB:Sum("BASE", nil, resource.."RecoveryPerRegen")
++		if recoveredPerRegen > 0 then
++			modDB:NewMod(resource.."Recovery", "BASE", regenRate * recoveredPerRegen, "Recovery from "..resourceName.." Regeneration")
++		end
+ 		local baseDegen = modDB:Sum("BASE", nil, resource.."Degen") + pool * modDB:Sum("BASE", nil, resource.."DegenPercent") / 100
+ 		local degenRate = (baseDegen > 0) and baseDegen * calcLib.mod(modDB, nil, resource.."Degen") or 0
+ 		output[resource.."Degen"] = degenRate
+@@ -3296,6 +3301,9 @@ function calcs.buildDefenceEstimations(env, actor)
+ 			output[damageType.."ManaEffectiveLife"] = output["sharedManaEffectiveLife"]
+ 			output[damageType.."MoMHitPool"] = output["sharedMoMHitPool"]
+ 		end
++		if modDB:Flag(nil, "HitsTakenFromManaWhileAboveLife") and (output.ManaWithOverflow or 0) > output.LifeRecoverable then
++			output[damageType.."MoMHitPool"] = m_max(output[damageType.."MoMHitPool"], output.LifeHitPool + output.ManaWithOverflow)
++		end
+ 	end
+ 
+ 	-- Guard
+@@ -3630,7 +3638,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 				output["LifeLossLostOverTime"] = 0
+ 				output["LifeBelowHalfLossLostOverTime"] = 0
+ 			end
+-			DamageIn["LimitEHPSpeedup"] = DamageIn["TrackRecoupable"] or DamageIn["TrackLifeLossOverTime"] or DamageIn.GainWhenHit
++			DamageIn["LimitEHPSpeedup"] = DamageIn["TrackRecoupable"] or DamageIn["TrackLifeLossOverTime"] or DamageIn.GainWhenHit or modDB:Flag(nil, "HitsTakenFromManaWhileAboveLife")
+ 			averageAvoidChance = averageAvoidChance / 5
+ 			output["ConfiguredDamageChance"] = 100 * (blockEffect * suppressionEffect * effectiveDeflectMulti * (1 - averageAvoidChance / 100))
+ 			output["NumberOfMitigatedDamagingHits"] = (output["ConfiguredDamageChance"] ~= 100 or DamageIn["TrackRecoupable"] or DamageIn["TrackLifeLossOverTime"] or DamageIn.GainWhenHit or (DamageIn.MissingLifeBeforeEnemyHit or 0) > 0) and numberOfHitsToDie(output, actor, DamageIn) or output["NumberOfDamagingHits"]
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 6ebcc0a88..7230df721 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -971,9 +971,11 @@ local function calcOffence(env, actor, activeSkill)
+ 	local function calcAreaOfEffect(skillModList, skillCfg, skillData, skillFlags, output, breakdown)
+ 		local incArea, moreArea = calcLib.mods(skillModList, skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")
+ 		local incAftershockArea = skillModList:Sum("INC", skillCfg, "AftershockArea") / 100
+-		-- Only the stat set of an Aftershock itself has this flag
+-		if skillData.cannotCauseAftershock then
++		local moreAftershockArea = skillModList:More(skillCfg, "AftershockArea")
++		if skillData.isAftershock then
+ 			incArea = incArea + incAftershockArea
++			moreArea = moreArea * moreAftershockArea
++			incAftershockArea, moreAftershockArea = 0, 1
+ 		end
+ 		output.AreaOfEffectMod = calcAreaMod(incArea, moreArea)
+ 		local radiusMod = calcLib.mod(skillModList, skillCfg, "AreaOfEffectRadius")
+@@ -996,7 +998,7 @@ local function calcOffence(env, actor, activeSkill)
+ 			output.AreaOfEffectRadius = calcRadius(baseRadius, output.AreaOfEffectMod, radiusMod)
+ 			output.AreaOfEffectRadiusMetres = output.AreaOfEffectRadius / 10
+ 			if activeSkill.skillTypes[SkillType.Slam] and not skillData.cannotCauseAftershock and skillModList:Sum("BASE", skillCfg, "AftershockChance") > 0 then
+-				output.AftershockRadiusMetres = calcRadius(baseRadius, calcAreaMod(incArea + incAftershockArea, moreArea), radiusMod) / 10
++				output.AftershockRadiusMetres = calcRadius(baseRadius, calcAreaMod(incArea + incAftershockArea, moreArea * moreAftershockArea), radiusMod) / 10
+ 			end
+ 			if breakdown then
+ 				local incAreaBreakpoint, moreAreaBreakpoint, redAreaBreakpoint, lessAreaBreakpoint = calcRadiusBreakpoints(baseRadius, incArea, moreArea, radiusMod)
+@@ -1944,6 +1946,9 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 	end
++	if skillData.isAftershock then
++		skillModList:NewMod("Damage", "MORE", (skillModList:More(skillCfg, "AllAftershockDamage") - 1) * 100, "Aftershock")
++	end
+ 	if skillData.earthenPillarLimit then
+ 		output.EarthenPillarLimit = skillData.earthenPillarLimit + skillModList:Sum("BASE", skillCfg, "SkillLimit")
+ 		output.EarthenPillars = m_min(skillModList:Sum("BASE", skillCfg, "Multiplier:EarthenPillar"), output.EarthenPillarLimit)
+@@ -5035,11 +5040,12 @@ local function calcOffence(env, actor, activeSkill)
+ 		output.AftershockEffect = 1
+ 		if activeSkill.skillTypes[SkillType.Slam] and not skillData.cannotCauseAftershock then
+ 			output.AftershockChance = skillModList:Sum("BASE", cfg, "AftershockChance")
+-			output.AftershockEffect = 1 + output.AftershockChance / 100 * skillModList:More(cfg, "AftershockDamage")
++			local moreAftershockDamage = skillModList:More(cfg, "AftershockDamage") * (skillData.isAftershock and 1 or skillModList:More(cfg, "AllAftershockDamage"))
++			output.AftershockEffect = 1 + output.AftershockChance / 100 * moreAftershockDamage
+ 			local fissureSlams = skillData.moltenFissure and m_min(skillModList:Sum("BASE", cfg, "Multiplier:MoltenFissureSlams", "FissureAftershockRate"), 2) or 0
+ 			if fissureSlams > 0 and globalOutput.Speed > 0 then
+ 				output.FissureAftershocks = fissureSlams / globalOutput.Speed
+-				output.AftershockEffect = output.AftershockEffect + output.FissureAftershocks * skillModList:More(cfg, "AftershockDamage")
++				output.AftershockEffect = output.AftershockEffect + output.FissureAftershocks * moreAftershockDamage
+ 			end
+ 		end
+ 
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index b223af909..afc9864f9 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -471,7 +471,7 @@ local function calcBuffRadius(actor, key)
+ 	local baseArea = math.pi * (scaledRadius * scaledRadius)
+ 	local incArea  = actor.modDB:Sum("INC",  nil, areaKey)
+ 	local moreArea = actor.modDB:More(nil, areaKey)
+-	local scaledArea = actor.modDB:Override(nil, areaKey) or (baseArea * (1 + incArea / 100) * moreArea)
++	local scaledArea = actor.modDB:Override(nil, areaKey) or m_max(baseArea * (1 + incArea / 100) * moreArea, 0)
+ 	-- Convert back to final radius
+ 	local finalRadius = math.floor(math.sqrt(scaledArea / math.pi))
+ 	actor.output[radiusKey] = finalRadius
+@@ -3729,6 +3729,22 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		end
+ 	end
+ 
++	if env.minion and not modDB:Flag(nil, "SelfAurasCannotAffectAllies") then
++		for _, defence in ipairs({ "Armour", "Evasion" }) do
++			local percentAll = modDB:Sum("BASE", nil, "AllyGain"..defence.."FromItems")
++			local percentBody = modDB:Sum("BASE", nil, "AllyGain"..defence.."FromBody")
++			local gained = 0
++			for slot, item in pairs(env.player.itemList) do
++				if percentAll + percentBody > 0 and item.armourData then
++					gained = gained + item:GetArmourDataValue(defence, env.player.level) * (percentAll + (slot == "Body Armour" and percentBody or 0)) / 100
++				end
++			end
++			if gained > 0 then
++				env.minion.modDB:NewMod(defence, "BASE", m_floor(gained), "Presence")
++			end
++		end
++	end
++
+ 	-- Check for extra auras
+ 	buffExports["Aura"]["extraAura"] = { effectMult = 1, modList = new("ModList"):ModList() }
+ 	for _, value in ipairs(modDB:List(nil, "ExtraAura")) do
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 6f074bbe7..5a71a38b5 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -273,6 +273,13 @@ local configSettings = {
+ 	{ var = "grimPillarsHitting", type = "count", label = "Pillars hitting the target:", ifSkill = "Grim Pillars", tooltip = "One use creates 5 Grim Pillars.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("DPS", "MORE", (m_max(m_min(val, 20), 1) - 1) * 100, "Config", { type = "SkillName", skillName = "Grim Pillars" })
+ 	end },
++	{ label = "Kelari:", ifSkill = { "ExplosiveTeleportSandDjinn", "HandSlamSandDjinn" } },
++	{ var = "kelariDeceptionUses", type = "count", label = "Previous uses of Kelari's Deception in a row:", ifSkill = "ExplosiveTeleportSandDjinn", tooltip = "Each previous use in a row grants more Damage, up to 300% more.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:KelariDeceptionUses", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "kelariJudgementStages", type = "count", label = "Stages of Kelari's Judgement:", ifSkill = "HandSlamSandDjinn", tooltip = "Each stage after the first grants more Damage and Area of Effect, up to 4 stages.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:KelariJudgementStageAfterFirst", "BASE", m_max(m_min(val, 4) - 1, 0), "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Herald of Chayula:", ifSkill = "Herald of Chayula" },
+ 	{ var = "heraldOfChayulaDecay", type = "count", label = "Decay Consumed by the explosion:", ifSkill = "Herald of Chayula", tooltip = "The explosion deals 1 base Chaos Damage per Decay Consumed.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:DecayConsumed", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+@@ -1824,6 +1831,9 @@ Huge sets the radius to 11.
+ 	{ var = "yourBrokenArmour", type = "count", label = "Broken Armour on you (if not fully broken):", ifFlag = "ArmourCanBeBroken", tooltip = "This much of your Armour is lost and counts as Missing Armour.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:YourBrokenArmour", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "tectonicSlamsAftershocks", type = "count", label = "Tectonic Slams Aftershocks that hit:", ifFlag = "HasTectonicSlams", tooltip = "Each Slam causes 3 more Aftershocks, one ahead and one to each side of the initial area.\nEnter how many of the 3 reach your target.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:TectonicSlamsAftershocks", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "mountainSplitterAftershocks", type = "count", label = "Mountain Splitter Aftershocks that hit:", ifFlag = "HasMountainSplitter", tooltip = "Every third Slam causes 3 more Aftershocks, one ahead and one to each side of the initial area.\nEnter how many of the 3 reach your target. Slams that create Fissures do not cause them.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:MountainSplitterAftershocks", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 6d296e376..8fe3478e1 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2650,6 +2650,7 @@ local specialModList = {
+ 		flag("Condition:CanGainRage"),
+ 	} end,
+ 	["(%w+) recovery from regeneration is not applied"] = function(_, type) return { flag("UnaffectedBy" .. firstToUpper(type) .. "Regen") } end,
++	["every (%d+) seconds, recover (%d+) life for every ([%d%.]+) life recovery per second from regeneration"] = function(seconds, _, life, regen) return { mod("LifeRecoveryPerRegen", "BASE", tonumber(life) / tonumber(regen) / seconds) } end,
+ 	["(%w+) recovery from non%-instant leech is not applied"] = function(_, type) return { flag("UnaffectedByNonInstant" .. firstToUpper(type) .. "Leech") } end,
+ 	["modifiers to chance to suppress spell damage instead apply to chance to dodge spell hits at 50%% of their value"] = {
+ 		flag("ConvertSpellSuppressionToSpellDodge"),
+@@ -2785,6 +2786,9 @@ local specialModList = {
+ 		mod("FireDamageConvertToChaos", "BASE", 100),
+ 		mod("LightningDamageConvertToChaos", "BASE", 100),
+ 	},
++	["hit damage is taken from mana before life if your current mana is higher than your current life"] = { flag("HitsTakenFromManaWhileAboveLife") },
++	["allies in your presence gain (%d+)%% of the total (%a+) on your equipped armour items"] = function(num, _, defence) return { mod("AllyGain"..firstToUpper(defence).."FromItems", "BASE", num) } end,
++	["grants (%d+)%% of this item's armour to allies in your presence"] = function(num) return { mod("AllyGainArmourFromBody", "BASE", num) } end,
+ 	["all damage is taken from mana before life"] = { mod("DamageTakenFromManaBeforeLife", "BASE", 100) },
+ 	["removes all mana%. spend life instead of mana for skills"] = { mod("Mana", "OVERRIDE", 0 ), flag("CostLifeInsteadOfMana") },
+ 	["removes all mana"] = { mod("Mana", "OVERRIDE", 0 ) },
+-- 
+2.56.1.windows.1
+

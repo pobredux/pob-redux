@@ -1,0 +1,171 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 23:56:33 -0800
+Subject: [PATCH] Show the DPS of a full combo, with Final Strikes performed
+ twice
+
+---
+ src/Data/SkillStatMap.lua         |  3 ++
+ src/Modules/BuildDisplayStats.lua |  1 +
+ src/Modules/CalcSections.lua      |  1 +
+ src/Modules/Calcs.lua             | 86 +++++++++++++++++++++++++++++++
+ src/Modules/ModParser.lua         |  1 +
+ 5 files changed, 92 insertions(+)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 0e40b374f..bc6390725 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -1088,6 +1088,9 @@ return function(mod, flag, skill)
+ ["active_skill_damage_+%_final"] = {
+ 	mod("Damage", "MORE", nil),
+ },
++["repeat_last_step_of_combo_attack"] = {
++	flag("FinalStrikesRepeat"),
++},
+ ["number_of_dual_cascade_aftershocks"] = {
+ 	mod("AftershockChance", "BASE", nil, 0, 0, { type = "Multiplier", var = "TectonicSlamsAftershocks", limit = 3 }),
+ 	flag("HasTectonicSlams"),
+diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
+index 679e9d1b1..ee243eb22 100644
+--- a/src/Modules/BuildDisplayStats.lua
++++ b/src/Modules/BuildDisplayStats.lua
+@@ -71,6 +71,7 @@ local displayStats = {
+ 	{ stat = "HitChance", label = "Hit Chance", fmt = ".0f%%", condFunc = function(v,o) return o.enemyHasSpellBlock end },
+ 	{ stat = "AccuracyHitChanceUncapped", label = "Uncap. Hit Chance", fmt = ".0f%%", flag = "attack", condFunc = function(v,o) if o.AccuracyHitChanceUncapped then return o.AccuracyHitChanceUncapped > 100 end end },
+ 	{ stat = "TotalDPS", label = "Hit DPS", fmt = ".1f", compPercent = true, flag = "notAverage" },
++	{ stat = "ComboDPS", label = "Full Combo Hit DPS", fmt = ".1f", compPercent = true },
+ 	{ stat = "PvpTotalDPS", label = "PvP Hit DPS", fmt = ".1f", compPercent = true, flag = "notAveragePvP" },
+ 	{ stat = "TotalDPS", label = "Hit DPS", fmt = ".1f", compPercent = true, flag = "showAverage", condFunc = function(v,o) return (o.TriggerTime or 0) ~= 0 end },
+ 	{ stat = "TotalDot", label = "DoT DPS", fmt = ".1f", compPercent = true },
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 104c517d6..cfa6e1f93 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -411,6 +411,7 @@ return {
+ 		{ label = "PvP Multiplier", cfg = "skill", modName = "PvpDamageMultiplier" },
+ 	}, },
+ 	{ label = "Skill DPS", flag = "notAverage", notFlag = "triggered", { format = "{1:output:TotalDPS}", { breakdown = "TotalDPS" }, { label = "DPS Multiplier", modName = "DPS", cfg = "skill" }, }, },
++	{ label = "Full Combo DPS", haveOutput = "ComboDPS", { format = "{1:output:ComboDPS}", { breakdown = "ComboDPS" }, }, },
+ 	{ label = "Skill PvP DPS", flag = "notAveragePvP", { format = "{1:output:PvpTotalDPS}", { breakdown = "PvpTotalDPS" },
+ 		{ label = "Tvalue Override (ms)", modName = "MultiplierPvpTvalueOverride" },
+ 		{ label = "PvP Multiplier", cfg = "skill", modName = "PvpDamageMultiplier" },
+diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
+index cfaed66d8..209314f91 100644
+--- a/src/Modules/Calcs.lua
++++ b/src/Modules/Calcs.lua
+@@ -524,6 +524,91 @@ function calcs.buildActiveSkill(env, mode, skill, targetUUID, limitedProcessingF
+ end
+ 
+ -- Build output for display in the side bar or calcs tab
++-- Stat set of each attack in a full combo. A speed covers attacks whose own stat set is not exported.
++local comboSteps = {
++	HaemorrhagePlayer = { { set = 1 }, { set = 1 }, { set = 2 } },
++	IceStrikePlayer = { { set = 1 }, { set = 1 }, { set = 2 } },
++	PerforatePlayer = { { set = 1 }, { set = 1, speed = 2.5 }, { set = 1, speed = 2.5 }, { set = 1, speed = 0.85, burst = 2, final = true } },
++	PrimalStrikesPlayer = { { set = 1 }, { set = 1 }, { set = 3 } },
++	TempestFlurryPlayer = { { set = 1 }, { set = 1 }, { set = 2 }, { set = 3 } },
++	WolfShredPlayer = { { set = 1 }, { set = 1 }, { set = 2 }, { set = 2 }, { set = 2 }, { set = 3 } },
++}
++
++local function calcComboDPS(env, mode)
++	local skill = env.player.mainSkill
++	local effect = skill.activeEffect
++	local steps = comboSteps[effect.grantedEffect.id]
++	local gem = effect.srcInstance
++	local output = env.player.output
++	if not steps or not gem or skill.skillData.triggered or (output.Speed or 0) <= 0 then
++		return
++	end
++
++	local id = effect.grantedEffect.id
++	local uuid = cacheSkillUUID(skill, env)
++	local cache = GlobalCache.cachedData.CALCULATOR
++	local cached, savedSets, savedSet = cache[uuid], gem.statSet, gem.statSet and gem.statSet[id]
++	local outputs, skills = { }, { }
++	if mode == "MAIN" then
++		outputs[effect.statSet.index], skills[effect.statSet.index] = output, skill
++	end
++	gem.statSet = gem.statSet or { }
++	local function getOutput(index)
++		if not outputs[index] then
++			gem.statSet[id] = index
++			local setEnv = calcs.buildActiveSkill(env, "CALCULATOR", skill, uuid, nil, nil, env.impaleSource)
++			outputs[index] = setEnv and setEnv.player.output or { }
++			skills[index] = setEnv and setEnv.player.mainSkill
++		end
++		return outputs[index]
++	end
++
++	local attacks = { }
++	for _, step in ipairs(steps) do
++		local stepOutput = getOutput(step.set)
++		local speed = stepOutput.Speed or 0
++		if speed > 0 then
++			local damage = (stepOutput.TotalDPS or 0) / (stepOutput.HitSpeed or speed)
++			if step.burst then
++				damage = damage + (getOutput(step.burst).AverageBurstDamage or 0)
++			end
++			local speedMod = step.speed or 1
++			if step.final then
++				local setSkill = skills[step.set]
++				local cfg = setSkill.weapon1Cfg or setSkill.skillCfg
++				local finalCfg = setmetatable({ skillCond = setmetatable({ FinalStrike = true }, { __index = cfg.skillCond }) }, { __index = cfg })
++				speedMod = speedMod * calcLib.mod(setSkill.skillModList, finalCfg, "Speed") / calcLib.mod(setSkill.skillModList, cfg, "Speed")
++			end
++			t_insert(attacks, { damage = damage, time = 1 / (speed * speedMod) })
++		end
++	end
++	gem.statSet[id] = savedSet
++	gem.statSet = savedSets
++	cache[uuid] = cached
++	if #attacks < #steps then
++		return
++	end
++
++	if skill.skillModList:Flag(skill.skillCfg, "FinalStrikesRepeat") then
++		t_insert(attacks, attacks[#attacks])
++	end
++	local totalDamage, totalTime = 0, 0
++	local lines = { }
++	for i, attack in ipairs(attacks) do
++		totalDamage = totalDamage + attack.damage
++		totalTime = totalTime + attack.time
++		t_insert(lines, s_format("%s%s: %.1f ^8damage in^7 %.2fs", i >= #steps and "Final Strike" or "Attack ", i >= #steps and "" or i, attack.damage, attack.time))
++	end
++	output.ComboDPS = totalDamage / totalTime
++	output.ComboTime = totalTime
++	if env.player.breakdown then
++		t_insert(lines, s_format("%.1f ^8(total damage)", totalDamage))
++		t_insert(lines, s_format("/ %.2fs ^8(total time)", totalTime))
++		t_insert(lines, s_format("= %.1f", output.ComboDPS))
++		env.player.breakdown.ComboDPS = lines
++	end
++end
++
+ function calcs.buildOutput(build, mode)
+ 	-- Build output for selected main skill
+ 	local env, cachedPlayerDB, cachedEnemyDB, cachedMinionDB = calcs.initEnv(build, mode)
+@@ -541,6 +626,7 @@ function calcs.buildOutput(build, mode)
+ 		end
+ 	end
+ 	calcs.perform(env)
++	calcComboDPS(env, mode)
+ 
+ 	local output = env.player.output
+ 
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 8fe3478e1..47654bd35 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2786,6 +2786,7 @@ local specialModList = {
+ 		mod("FireDamageConvertToChaos", "BASE", 100),
+ 		mod("LightningDamageConvertToChaos", "BASE", 100),
+ 	},
++	["final strikes can be performed twice in succession"] = { flag("FinalStrikesRepeat") },
+ 	["hit damage is taken from mana before life if your current mana is higher than your current life"] = { flag("HitsTakenFromManaWhileAboveLife") },
+ 	["allies in your presence gain (%d+)%% of the total (%a+) on your equipped armour items"] = function(num, _, defence) return { mod("AllyGain"..firstToUpper(defence).."FromItems", "BASE", num) } end,
+ 	["grants (%d+)%% of this item's armour to allies in your presence"] = function(num) return { mod("AllyGainArmourFromBody", "BASE", num) } end,
+-- 
+2.56.1.windows.1
+
