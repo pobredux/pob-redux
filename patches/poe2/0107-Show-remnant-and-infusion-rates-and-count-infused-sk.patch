@@ -1,0 +1,328 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 17:35:53 -0800
+Subject: [PATCH] Show remnant and infusion rates, and count infused skill
+ parts as consuming an Infusion
+
+Reads the range and extra chance of Remnant supports, Remnant timers and gains, Infusions per use, the Fire-Infused bolt frequency of Firestorm, and the element of each Inhibitor support.
+---
+ src/Data/SkillStatMap.lua       | 87 +++++++++++++++++++++++++++++++++
+ src/Modules/CalcActiveSkill.lua | 20 ++++++++
+ src/Modules/CalcOffence.lua     | 70 +++++++++++++++++++++++++-
+ src/Modules/CalcSections.lua    | 16 ++++++
+ src/Modules/ConfigOptions.lua   |  4 +-
+ src/Modules/ModParser.lua       |  2 +
+ 6 files changed, 195 insertions(+), 4 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 9dc0661b8..abf161d6f 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3801,6 +3801,15 @@ return function(mod, flag, skill)
+ ["cannot_consume_infusions"] = {
+ 	flag("Condition:CannotConsumeInfusion"),
+ },
++["cannot_consume_fire_infusions"] = {
++	flag("Condition:CannotConsumeFireInfusion"),
++},
++["cannot_consume_cold_infusions"] = {
++	flag("Condition:CannotConsumeColdInfusion"),
++},
++["cannot_consume_lightning_infusions"] = {
++	flag("Condition:CannotConsumeLightningInfusion"),
++},
+ ["support_infusion_inhibitor_damage_+%_final_if_you_have_infusion"] = {
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", varList = { "HaveFireInfusion", "HaveColdInfusion", "HaveLightningInfusion" } }),
+ },
+@@ -3896,6 +3905,84 @@ return function(mod, flag, skill)
+ },
+ ["sanguine_revelry_rage_gain_per_pickup"] = {
+ 	flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", remnant = true }),
++	mod("RageGainPerRemnant", "BASE", nil),
++},
++["ward_remnants_gain_per_globe"] = {
++	mod("WardGainPerRemnant", "BASE", nil),
++},
++["remnant_pickup_range_+%"] = {
++	mod("RemnantPickupRange", "INC", nil),
++},
++["infusions_have_infinite_pickup_range"] = {
++	flag("RemnantInfinitePickupRange"),
++},
++["chance_%_to_create_additional_remnant"] = {
++	mod("AdditionalRemnantChance", "BASE", nil),
++},
++["chance_%_to_spawn_another_infusion_remnant"] = {
++	mod("AdditionalRemnantChance", "BASE", nil),
++},
++["base_remnant_duration_ms"] = {
++	skill("remnantDuration", nil),
++	div = 1000,
++},
++["mana_remnants_spawn_remnant_on_crit_vs_elemental_ailment_enemy_every_X_ms"] = {
++	skill("remnantInterval", nil),
++	div = 1000,
++},
++["life_remnants_spawn_remnant_on_crit_vs_enemy_every_X_ms"] = {
++	skill("remnantInterval", nil),
++	div = 1000,
++},
++["life_remnants_spawn_remnant_on_hit_vs_enemy_every_X_ms"] = {
++	skill("remnantInterval", nil),
++	div = 1000,
++},
++["create_furious_remnant_when_hitting_bleeding_enemies_once_every_x_ms"] = {
++	skill("remnantInterval", nil),
++	div = 1000,
++},
++["mana_remnants_chance_to_spawn_orb_on_killing_enemy_with_elemental_ailment_%"] = {
++	mod("RemnantOnKillChance", "BASE", nil),
++},
++["life_remnants_chance_to_spawn_orb_on_killing_enemy_%"] = {
++	mod("RemnantOnKillChance", "BASE", nil),
++},
++["ward_remnants_chance_to_spawn_orb_on_killing_enemy_%"] = {
++	mod("RemnantOnKillChance", "BASE", nil),
++},
++["sanguine_revelry_%_change_to_create_remnant_on_killing_bleeding_enemy"] = {
++	mod("RemnantOnKillChance", "BASE", nil),
++},
++["ward_remnants_chance_to_spawn_remnant_on_immobilise_%"] = {
++	mod("RemnantOnImmobiliseChance", "BASE", nil),
++},
++["infusion_remnants_%_chance_to_spawn_fire_infusion_on_igniting_an_enemy"] = {
++	mod("FireInfusionOnIgniteChance", "BASE", nil),
++},
++["infusion_remnants_%_chance_to_spawn_lightning_infusion_on_shocking_an_enemy"] = {
++	mod("LightningInfusionOnShockChance", "BASE", nil),
++},
++["infusion_remnants_%_chance_to_spawn_cold_infusion_on_freezing_an_enemy"] = {
++	mod("ColdInfusionOnFreezeChance", "BASE", nil),
++},
++["chance_to_not_consume_infusion_%"] = {
++	mod("ChanceToKeepInfusion", "BASE", nil),
++},
++["additional_infusion_gain_chance_%"] = {
++	mod("AdditionalGrantedInfusionChance", "BASE", nil),
++},
++["base_maximum_number_of_frost_bombs"] = {
++	skill("frostBombLimit", nil),
++},
++["verisium_infusion_skill_number_of_verisium_infusion_to_grant"] = {
++	skill("infusionsGranted", nil),
++},
++["verisium_infusion_duration_+%"] = {
++	mod("InfusionDuration", "INC", nil),
++},
++["firestorm_bolt_frequency_+%_if_consumed_fire_infusion"] = {
++	mod("BoltFrequency", "INC", nil, 0, 0, { type = "Condition", var = "FirestormFireInfused" }),
+ },
+ ["remnant_effect_+%"] = {
+ 	mod("RemnantEffect", "INC", nil),
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index 76798b20d..1bb54d5d8 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -66,6 +66,20 @@ local function checkForScalarMultiplier(modOrGroup, modList)
+ 	return 1 + scale / 100
+ end
+ 
++-- Skill parts that only exist after the skill consumes an Infusion of that element
++calcs.infusedParts = {
++	ArcPlayer = { condition = "ArcLightningInfused" },
++	BallLightningPlayer = { ["Fire-Infused"] = "Fire", ["Ignited Ground"] = "Fire" },
++	CometPlayer = { ["Fire-Infused"] = "Fire" },
++	EmberFusilladePlayer = { ["Beam"] = "Lightning" },
++	FireballPlayer = { ["Firebolts"] = "Fire" },
++	FirestormPlayer = { ["Ice Bolts"] = "Cold", ["Lightning Bolts"] = "Lightning", condition = "FirestormFireInfused" },
++	FrostWallPlayer = { ["Lightning-Infused"] = "Lightning" },
++	IceNovaPlayer = { ["Cold-Infused"] = "Cold" },
++	IncineratePlayer = { ["Ignited Ground"] = "Fire" },
++}
++calcs.infusionOnUse = { FrostBombPlayer = true, SnapPlayer = true, PoweredByVerisiumPlayer = true }
++
+ local function isGlobalEffect(modOrGroup)
+ 	local modList = modOrGroup.name and { modOrGroup } or modOrGroup
+ 	for _, mod in ipairs(modList) do
+@@ -894,6 +908,12 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+ 	-- Add active gem modifiers
+ 	activeEffect.actorLevel = activeSkill.actor.minionData and activeSkill.actor.level
+ 	calcs.mergeSkillInstanceMods(env, skillModList, activeEffect, activeStatSet, skillModList:List(activeSkill.skillCfg, "ExtraSkillStat"))
++	local infused = calcs.infusedParts[activeGrantedEffect.id]
++	if infused and activeStatSet and infused[activeStatSet.label] then
++		skillModList:NewMod("Condition:InfusionConsumedRecently", "FLAG", true, "Infused", { type = "Condition", var = "Combat" }, { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsume"..infused[activeStatSet.label].."Infusion" }, neg = true })
++	elseif infused and infused.condition then
++		skillModList:NewMod("Condition:InfusionConsumedRecently", "FLAG", true, "Infused", { type = "Condition", var = "Combat" }, { type = "Condition", var = infused.condition })
++	end
+ 	local grantedEffectLevel = copyTable(activeGrantedEffect.levels[activeEffect.level])
+ 	if activeStatSet and activeStatSet.levels then
+ 		for k, v in pairs(activeStatSet.levels[activeEffect.level] or { }) do
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 98eef6beb..a72ff23ff 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2207,10 +2207,12 @@ local function calcOffence(env, actor, activeSkill)
+ 		end
+ 		output.RemnantReappearTime = skillModList:Max(skillCfg, "RemnantReappearTime")
+ 		local pickupRangeMod = calcLib.mod(skillModList, skillCfg, "RemnantPickupRange")
+-		if pickupRangeMod ~= 1 then
++		output.RemnantInfinitePickupRange = skillModList:Flag(skillCfg, "RemnantInfinitePickupRange") or nil
++		if pickupRangeMod ~= 1 and not output.RemnantInfinitePickupRange then
+ 			output.RemnantPickupRangeMod = pickupRangeMod
+ 		end
+-		for _, name in ipairs({ "AdditionalRemnantChance", "RemnantDoubleEffectChance", "LifeOnRemnantCollected", "ManaOnRemnantCollected" }) do
++		output.RemnantDuration = skillData.remnantDuration
++		for _, name in ipairs({ "RemnantOnKillChance", "RemnantOnImmobiliseChance", "FireInfusionOnIgniteChance", "LightningInfusionOnShockChance", "ColdInfusionOnFreezeChance", "ExtraRemnantCollectedChance", "AdditionalRemnantChance", "RemnantDoubleEffectChance", "LifeOnRemnantCollected", "ManaOnRemnantCollected" }) do
+ 			local value = skillModList:Sum("BASE", skillCfg, name)
+ 			if value > 0 then
+ 				output[name] = value
+@@ -2238,6 +2240,42 @@ local function calcOffence(env, actor, activeSkill)
+ 				}
+ 			end
+ 		end
++		for _, name in ipairs({ "RageGainPerRemnant", "WardGainPerRemnant" }) do
++			local gain = m_floor(skillModList:Sum("BASE", skillCfg, name) * remnantEffectMod)
++			if gain > 0 then
++				output[name] = gain
++			end
++		end
++		local collectedPerRemnant = (1 + m_min(output.AdditionalRemnantChance or 0, 100) / 100) * (output.RemnantReappearTime and 2 or 1) * (1 + m_min(output.ExtraRemnantCollectedChance or 0, 100) / 100)
++		local effectsPerRemnant = 1 + m_min(output.RemnantDoubleEffectChance or 0, 100) / 100
++		output.RemnantsCollectedPerSpawn = collectedPerRemnant
++		output.RemnantEffectsPerSpawn = collectedPerRemnant * effectsPerRemnant
++		if skillData.remnantInterval then
++			output.RemnantsPerSecond = collectedPerRemnant / skillData.remnantInterval
++			if breakdown then
++				breakdown.RemnantsPerSecond = {
++					s_format("1 / %.2f ^8(one remnant every %.2f seconds while you keep hitting)", skillData.remnantInterval, skillData.remnantInterval),
++					s_format("x %.2f ^8(additional, reappearing and extra collected remnants)", collectedPerRemnant),
++					s_format("= %.2f ^8(remnants collected per second)", output.RemnantsPerSecond),
++				}
++			end
++			for _, resource in ipairs({ "Life", "Mana", "Rage" }) do
++				local perRemnant = (output[resource.."GainPerRemnant"] or 0) * effectsPerRemnant
++				local onCollect = output[resource.."OnRemnantCollected"] or 0
++				if perRemnant + onCollect > 0 then
++					local name = resource.."PerSecondFromRemnants"
++					output[name] = output.RemnantsPerSecond * (perRemnant + onCollect)
++					if breakdown then
++						breakdown[name] = {
++							s_format("(%.1f ^8(granted per remnant)", perRemnant),
++							s_format("+ %.1f) ^8(recovered on collecting a remnant)", onCollect),
++							s_format("x %.2f ^8(remnants collected per second)", output.RemnantsPerSecond),
++							s_format("= %.1f ^8(per second)", output[name]),
++						}
++					end
++				end
++			end
++		end
+ 		local baseChaosGainPerFlame = skillModList:Sum("BASE", skillCfg, "BreachFlameChaosGain")
+ 		if baseChaosGainPerFlame > 0 then
+ 			local chaosGain, flameMultiplier = calcs.purpleFlameChaosGainPerFlame(skillModList, skillCfg, baseChaosGainPerFlame, remnantEffectMod, output.RemnantsAffectAllies)
+@@ -3835,6 +3873,11 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 		if skillData.hitTimeOverride and not skillData.triggeredOnDeath or skillData.maxHitRatePerEnemy then
++			local boltFrequency = calcLib.mod(skillModList, skillCfg, "BoltFrequency")
++			if boltFrequency ~= 1 and skillData.hitTimeOverride then
++				skillData.baseBoltTime = skillData.baseBoltTime or skillData.hitTimeOverride
++				skillData.hitTimeOverride = skillData.baseBoltTime / boltFrequency
++			end
+ 			--checks if skill has a max hit rate per enemy and adjust hitTimeOverride
+ 			if skillData.maxHitRatePerEnemy and not skillData.hitTimeOverride then
+ 				skillData.hitTimeOverride = skillData.maxHitRatePerEnemy
+@@ -3980,6 +4023,29 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 	end
++	if calcs.infusionOnUse[activeSkill.activeEffect.grantedEffect.id] then
++		local perUse
++		if skillData.infusionsGranted then
++			perUse = skillData.infusionsGranted * (1 + skillModList:Sum("BASE", skillCfg, "AdditionalGrantedInfusionChance") / 100)
++		else
++			perUse = (output.RemnantEffectsPerSpawn or 1) * (1 + ((output.AdditionalInfusionChance or 0) + (output.DifferentInfusionChance or 0)) / 100)
++		end
++		output.InfusionsPerUse = perUse
++		local useRate = output.Speed or 0
++		if skillData.frostBombLimit and (output.DetonationTime or 0) > 0 then
++			useRate = m_min(useRate, m_floor(skillData.frostBombLimit) / output.DetonationTime)
++		end
++		if useRate > 0 then
++			output.InfusionsPerSecond = perUse * useRate
++			if breakdown then
++				breakdown.InfusionsPerSecond = {
++					s_format("%.2f ^8(infusions per use)", perUse),
++					s_format("x %.2f ^8(uses per second that leave an infusion)", useRate),
++					s_format("= %.2f ^8(infusions per second if you collect every one)", output.InfusionsPerSecond),
++				}
++			end
++		end
++	end
+ 	if barrageRepeats > 0 and (output.Speed or 0) > 0 then
+ 		-- Barrage empowers one attack per use, so its repeats are averaged over its cooldown
+ 		local uptime = 1
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 40ecfe0ef..6772bd9d0 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -873,6 +873,22 @@ return {
+ 	{ label = "Life per Remnant", haveOutput = "LifeGainPerRemnant", { format = "{0:output:LifeGainPerRemnant}",
+ 		{ breakdown = "LifeGainPerRemnant" },
+ 	}, },
++	{ label = "Remnant Range", haveOutput = "RemnantInfinitePickupRange", { format = "Any distance", }, },
++	{ label = "Remnant Duration", haveOutput = "RemnantDuration", { format = "{1:output:RemnantDuration}s", }, },
++	{ label = "Remnant on Kill", haveOutput = "RemnantOnKillChance", { format = "{0:output:RemnantOnKillChance}%", { modName = "RemnantOnKillChance", cfg = "skill" }, }, },
++	{ label = "Remnant on Immobilise", haveOutput = "RemnantOnImmobiliseChance", { format = "{0:output:RemnantOnImmobiliseChance}%", { modName = "RemnantOnImmobiliseChance", cfg = "skill" }, }, },
++	{ label = "Fire on Ignite", haveOutput = "FireInfusionOnIgniteChance", { format = "{0:output:FireInfusionOnIgniteChance}%", { modName = "FireInfusionOnIgniteChance", cfg = "skill" }, }, },
++	{ label = "Lightning on Shock", haveOutput = "LightningInfusionOnShockChance", { format = "{0:output:LightningInfusionOnShockChance}%", { modName = "LightningInfusionOnShockChance", cfg = "skill" }, }, },
++	{ label = "Cold on Freeze/Power", haveOutput = "ColdInfusionOnFreezeChance", { format = "{0:output:ColdInfusionOnFreezeChance}%", { modName = "ColdInfusionOnFreezeChance", cfg = "skill" }, }, },
++	{ label = "Extra Collected", haveOutput = "ExtraRemnantCollectedChance", { format = "{0:output:ExtraRemnantCollectedChance}%", { modName = "ExtraRemnantCollectedChance", cfg = "skill" }, }, },
++	{ label = "Rage per Remnant", haveOutput = "RageGainPerRemnant", { format = "{0:output:RageGainPerRemnant}", { modName = "RageGainPerRemnant", cfg = "skill" }, }, },
++	{ label = "Ward per Remnant", haveOutput = "WardGainPerRemnant", { format = "{0:output:WardGainPerRemnant}", { modName = "WardGainPerRemnant", cfg = "skill" }, }, },
++	{ label = "Remnants/s", haveOutput = "RemnantsPerSecond", { format = "{2:output:RemnantsPerSecond}", { breakdown = "RemnantsPerSecond" }, }, },
++	{ label = "Remnant Life/s", haveOutput = "LifePerSecondFromRemnants", { format = "{1:output:LifePerSecondFromRemnants}", { breakdown = "LifePerSecondFromRemnants" }, }, },
++	{ label = "Remnant Mana/s", haveOutput = "ManaPerSecondFromRemnants", { format = "{1:output:ManaPerSecondFromRemnants}", { breakdown = "ManaPerSecondFromRemnants" }, }, },
++	{ label = "Remnant Rage/s", haveOutput = "RagePerSecondFromRemnants", { format = "{1:output:RagePerSecondFromRemnants}", { breakdown = "RagePerSecondFromRemnants" }, }, },
++	{ label = "Infusions per Use", haveOutput = "InfusionsPerUse", { format = "{2:output:InfusionsPerUse}", }, },
++	{ label = "Infusions/s", haveOutput = "InfusionsPerSecond", { format = "{2:output:InfusionsPerSecond}", { breakdown = "InfusionsPerSecond" }, }, },
+ 	{ label = "Mana per Remnant", haveOutput = "ManaGainPerRemnant", { format = "{0:output:ManaGainPerRemnant}",
+ 		{ breakdown = "ManaGainPerRemnant" },
+ 	}, },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 0624236d1..24d77472b 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -190,7 +190,7 @@ local configSettings = {
+ 	end },
+ 	{ label = "Arc:", ifSkill = "Arc"},
+ 	{ var = "arcLightningInfused", type = "check", label = "Lightning Infused?", ifSkill = "Arc", apply = function(val, modList, enemyModList)
+-		modList:NewMod("Condition:ArcLightningInfused", "FLAG", true, "Config", { type = "Condition", var = "CannotConsumeInfusion", neg = true })
++		modList:NewMod("Condition:ArcLightningInfused", "FLAG", true, "Config", { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsumeLightningInfusion" }, neg = true })
+ 	end },
+ 	{ label = "Contagion:", ifSkill = "Contagion" },
+ 	{ var = "contagionSpreadCount", type = "count", label = "# of times spread:", ifSkill = "Contagion", tooltip = "Contagion deals more Damage for each time it has spread, up to a maximum.", apply = function(val, modList, enemyModList)
+@@ -198,7 +198,7 @@ local configSettings = {
+ 	end },
+ 	{ label = "Firestorm:", ifSkill = "Firestorm" },
+ 	{ var = "firestormFireInfused", type = "check", label = "Fire Infused?", ifSkill = "Firestorm", apply = function(val, modList, enemyModList)
+-		modList:NewMod("Condition:FirestormFireInfused", "FLAG", true, "Config", { type = "Condition", var = "CannotConsumeInfusion", neg = true })
++		modList:NewMod("Condition:FirestormFireInfused", "FLAG", true, "Config", { type = "Condition", varList = { "CannotConsumeInfusion", "CannotConsumeFireInfusion" }, neg = true })
+ 	end },
+ 	{ label = "Rend:", ifSkill = "Rend" },
+ 	{ var = "rendBuff", type = "check", label = "Is the Rend Buff active?", ifSkill = "Rend", tooltip = "Rend consumes a Power Charge to grant damage Gained as Extra Lightning Damage.", apply = function(val, modList, enemyModList)
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 95295f5ee..ded7db9da 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -6407,6 +6407,8 @@ local specialModList = {
+ 	["remnants have (%d+)%% increased effect"] = function(num) return { mod("RemnantEffect", "INC", num) } end,
+ 	["remnants you create have (%d+)%% increased effect"] = function(num) return { mod("RemnantEffect", "INC", num) } end,
+ 	["remnants you create have (%d+)%% increased effect per (%d+) tribute"] = function(num, _, div) return { mod("RemnantEffect", "INC", num, { type = "PerStat", stat = "Tribute", actor = "parent", div = tonumber(div) }) } end,
++	["remnants you create have (%d+)%% reduced effect"] = function(num) return { mod("RemnantEffect", "INC", -num) } end,
++	["(%d+)%% chance for remnants you pick up to count as picking up an additional remnant"] = function(num) return { mod("ExtraRemnantCollectedChance", "BASE", num) } end,
+ 	["remnants can be collected from (%d+)%% further away"] = function(num) return { mod("RemnantPickupRange", "INC", num) } end,
+ 	["remnants can be collected from (%d+)%% further away if you have at least (%d+) tribute"] = function(num, _, threshold) return { mod("RemnantPickupRange", "INC", num, { type = "StatThreshold", stat = "Tribute", threshold = tonumber(threshold) }) } end,
+ 	["(%d+)%% chance to create an additional remnant"] = function(num) return { mod("AdditionalRemnantChance", "BASE", num) } end,
+-- 
+2.56.1.windows.1
+

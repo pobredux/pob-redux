@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 17:23:10 -0800
+Date: Thu, 24 Dec 2026 17:35:53 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2100 +++++++++++++++++++++--------------------
- 1 file changed, 1095 insertions(+), 1005 deletions(-)
+ src/Data/ModCache.lua | 2102 +++++++++++++++++++++--------------------
+ 1 file changed, 1096 insertions(+), 1006 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..ba0d99f42 100644
+index aca8ed6bf..73b8144b8 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -1772,8 +1772,9 @@ index aca8ed6bf..ba0d99f42 100644
 +c["25% chance for Damage of Enemies Hitting you to be Unlucky"]={{[1]={flags=0,keywordFlags=0,name="EnemyUnluckyDamageChance",type="BASE",value=25}},nil}
  c["25% chance for Lightning Damage with Hits to be Lucky"]={{[1]={flags=0,keywordFlags=0,name="LightningLuckyHitsChance",type="BASE",value=25}},nil}
  c["25% chance for Projectiles to Pierce Enemies within 3m distance of you"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=25}}," for  to Pierce Enemies within 3m distance of you "}
- c["25% chance for Remnants you pick up to count as picking up an additional Remnant"]={{}," for Remnants you pick up to count as picking up an additional Remnant "}
+-c["25% chance for Remnants you pick up to count as picking up an additional Remnant"]={{}," for Remnants you pick up to count as picking up an additional Remnant "}
 -c["25% chance for Skills to retain 40% of Glory on use"]={{}," for Skills to retain 40% of Glory on use "}
++c["25% chance for Remnants you pick up to count as picking up an additional Remnant"]={{[1]={flags=0,keywordFlags=0,name="ExtraRemnantCollectedChance",type="BASE",value=25}},nil}
 +c["25% chance for Skills to retain 40% of Glory on use"]={{[1]={flags=0,keywordFlags=0,name="ChanceToRetainGlory",type="BASE",value=25}},nil}
  c["25% chance for Slam Skills to create Jagged Ground"]={{}," for Slam Skills to create Jagged Ground "}
 +c["25% chance for Slam Skills to create Jagged Ground 150% increased Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="PhysicalDamage",type="BASE",value=25}}," for Slam Skills to create Jagged Ground 150% increased  "}
@@ -5534,7 +5535,7 @@ index aca8ed6bf..ba0d99f42 100644
 +c["Remnants you create have 2% increased effect per 10 Tribute"]={{[1]={[1]={actor="parent",div=10,stat="Tribute",type="PerStat"},flags=0,keywordFlags=0,name="RemnantEffect",type="INC",value=2}},nil}
  c["Remnants you create have 20% increased effect"]={{[1]={flags=0,keywordFlags=0,name="RemnantEffect",type="INC",value=20}},nil}
  c["Remnants you create have 25% increased effect"]={{[1]={flags=0,keywordFlags=0,name="RemnantEffect",type="INC",value=25}},nil}
-+c["Remnants you create have 25% reduced effect"]={nil,"Remnants you create have 25% reduced effect "}
++c["Remnants you create have 25% reduced effect"]={{[1]={flags=0,keywordFlags=0,name="RemnantEffect",type="INC",value=-25}},nil}
  c["Remnants you create have 30% increased effect"]={{[1]={flags=0,keywordFlags=0,name="RemnantEffect",type="INC",value=30}},nil}
  c["Remnants you create have 45% increased effect"]={{[1]={flags=0,keywordFlags=0,name="RemnantEffect",type="INC",value=45}},nil}
  c["Remnants you create have 50% increased effect"]={{[1]={flags=0,keywordFlags=0,name="RemnantEffect",type="INC",value=50}},nil}
