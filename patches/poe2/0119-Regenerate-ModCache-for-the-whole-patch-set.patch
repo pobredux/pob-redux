@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 22:45:29 -0800
+Date: Thu, 24 Dec 2026 23:15:31 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
@@ -8,7 +8,7 @@ Subject: [PATCH] Regenerate ModCache for the whole patch set
  1 file changed, 1130 insertions(+), 1040 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..74ad7b5e2 100644
+index aca8ed6bf..ced99e57f 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -5790,7 +5790,7 @@ index aca8ed6bf..74ad7b5e2 100644
  c["Skills can store up to double their maximum Glory"]={{},"Skills can store up to  their maximum Glory "}
 -c["Skills consuming Heat Gain 15% of Damage as Extra Fire damage"]={nil,"Skills consuming Heat Gain 15% of Damage as Extra Fire damage "}
 -c["Skills consuming Heat Gain 15% of Damage as Extra Fire damage 5% increased Area of Effect for Attacks"]={nil,"Skills consuming Heat Gain 15% of Damage as Extra Fire damage 5% increased Area of Effect for Attacks "}
-+c["Skills consuming Heat Gain 15% of Damage as Extra Fire damage"]={{[1]={[1]={type="Condition",var="ConsumedHeat"},flags=0,keywordFlags=0,name="DamageGainAsFire",type="BASE",value=15}},nil}
++c["Skills consuming Heat Gain 15% of Damage as Extra Fire damage"]={{[1]={[1]={type="Condition",var="ConsumedHeat"},[2]={type="Condition",var="CanConsumeHeat"},flags=0,keywordFlags=0,name="DamageGainAsFire",type="BASE",value=15}},nil}
  c["Skills deal 10% increased Damage per Combo consumed"]={{[1]={flags=0,keywordFlags=0,name="Damage",type="INC",value=10}},"  per Combo consumed "}
  c["Skills deal 11% increased Damage per Connected Red Support Gem"]={{[1]={flags=0,keywordFlags=0,name="SkillDamageIncreasedPerRedSupport",type="FLAG",value=11}},nil}
  c["Skills deal 13% more Damage for each Warcry Empowering them"]={{[1]={flags=0,keywordFlags=4,name="Damage",type="MORE",value=13}},"  for each  Empowering them "}

@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 23:15:31 -0800
+Subject: [PATCH] Add the Heat bonuses of Crossbow skills
+
+Explosive Grenade, Cluster Grenade and Incendiary Shot use the existing option for consuming Heat. The passive bonus for consuming Heat applies only to skills that can consume it. Incendiary Shot's Ignites deal damage faster at all times.
+---
+ src/Data/SkillStatMap.lua | 12 ++++++++++++
+ src/Modules/ModParser.lua |  2 +-
+ 2 files changed, 13 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 96a42046b..b55504c79 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -1079,6 +1079,9 @@ return function(mod, flag, skill)
+ ["faster_burn_%"] = {
+ 	mod("IgniteFaster", "INC", nil)
+ },
++["active_skill_faster_burn_%_final"] = {
++	mod("IgniteFaster", "MORE", nil)
++},
+ ["faster_poison_%"] = {
+ 	mod("PoisonFaster", "INC", nil)
+ },
+@@ -1415,6 +1418,15 @@ return function(mod, flag, skill)
+ ["non_skill_base_all_damage_%_to_gain_as_cold"] = {
+ 	mod("DamageGainAsCold", "BASE", nil),
+ },
++["consume_X_heat_on_skill_use"] = {
++	flag("Condition:CanConsumeHeat"),
++},
++["active_skill_all_damage_%_as_fire_if_heat_is_consumed"] = {
++	mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "ConsumedHeat" }),
++},
++["ignite_effect_+%_final_if_heat_is_consumed"] = {
++	mod("AilmentMagnitude", "MORE", nil, 0, KeywordFlag.Ignite, { type = "Condition", var = "ConsumedHeat" }),
++},
+ ["active_skill_base_all_damage_%_to_gain_as_fire"] = {
+ 	mod("DamageGainAsFire", "BASE", nil),
+ },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index c7d4b4eb8..6d296e376 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -7056,7 +7056,7 @@ local specialModList = {
+ 	},
+ 	["lose a mountain's teaching when you are hit, or when you use or sustain an attack that benefits from mountain's teachings"] = { },
+ 	["hits ignore physical damage reduction of pinned enemy monsters"] = { flag("IgnoreEnemyPhysicalDamageReduction", { type = "ActorCondition", actor = "enemy", var = "Pinned" }) },
+-	["skills consuming heat gain (%d+)%% of damage as extra fire damage"] = function(num) return { mod("DamageGainAsFire", "BASE", num, { type = "Condition", var = "ConsumedHeat" }) } end,
++	["skills consuming heat gain (%d+)%% of damage as extra fire damage"] = function(num) return { mod("DamageGainAsFire", "BASE", num, { type = "Condition", var = "ConsumedHeat" }, { type = "Condition", var = "CanConsumeHeat" }) } end,
+ 	["(%d+)%% increased projectile damage with spears while there are no enemies within (%d+)m"] = function(num, _, dist) return { mod("Damage", "INC", num, nil, bor(ModFlag.Projectile, ModFlag.Spear), { type = "MultiplierThreshold", var = "enemyDistance", threshold = tonumber(dist) * 10 + 1 }) } end,
+ 	["(%d+)%% increased critical damage bonus for each enemy you've pinned in the past 8 seconds, up to (%d+)%%"] = function(num, _, cap) return { mod("CritMultiplier", "INC", num, { type = "Multiplier", var = "EnemiesPinnedPast8Sec", limit = tonumber(cap), limitTotal = true }) } end,
+ 	["(%d+)%% increased magnitude of bleeding for each time you have hit an enemy recently, up to (%d+)%%"] = function(num, _, cap) return { mod("AilmentMagnitude", "INC", num, nil, 0, KeywordFlag.Bleed, { type = "Multiplier", var = "HitsDealtRecently", limit = tonumber(cap), limitTotal = true }) } end,
+-- 
+2.56.1.windows.1
+
