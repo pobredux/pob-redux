@@ -1031,6 +1031,7 @@
   "pob_config_disable_slashing_horror_s_enrage": "Disable Slashing Horror's Enrage",
   "pob_config_distance_to_enemy": "Distance to enemy",
   "pob_config_divine_sentinel_auras": "Divine Sentinel Auras",
+  "pob_config_do_returning_projectiles_hit_the_enemy": "Do Returning Projectiles hit the enemy?",
   "pob_config_do_you_always_have_energy_shield": "Do you always have ^x88FFFFEnergy Shield?",
   "pob_config_do_you_have_a_charm_active": "Do you have a Charm active?",
   "pob_config_do_you_have_a_cold_infusion": "Do you have a Cold Infusion?",

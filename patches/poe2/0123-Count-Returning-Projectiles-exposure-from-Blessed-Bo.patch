@@ -1,0 +1,149 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 00:09:53 -0800
+Subject: [PATCH] Count Returning Projectiles, exposure from Blessed Bonds and
+ Pyromantic Pact costs
+
+---
+ src/Data/SkillStatMap.lua     | 10 ++++++++++
+ src/Data/Skills/other.lua     |  5 +++--
+ src/Modules/CalcOffence.lua   | 12 +++++++++++-
+ src/Modules/ConfigOptions.lua |  5 ++++-
+ src/Modules/ModParser.lua     | 13 ++++++++++++-
+ 5 files changed, 40 insertions(+), 5 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index bc6390725..bc464902a 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2360,6 +2360,16 @@ return function(mod, flag, skill)
+ ["active_skill_returning_projectile_damage_+%_final"] = {
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "ReturningProjectile" }),
+ },
++["projectiles_return"] = {
++	mod("ReturnChance", "BASE", nil, ModFlag.Projectile),
++	mult = 100,
++},
++["projectile_return_%_chance"] = {
++	mod("ReturnChance", "BASE", nil, ModFlag.Projectile),
++},
++["projectiles_cannot_return"] = {
++	flag("ProjectilesCannotReturn"),
++},
+ ["returning_projectiles_always_pierce"] = {
+ 	flag("PierceAllTargets", { type = "Condition", var = "ReturningProjectile" }),
+ },
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index 1e7e73f27..e34290c25 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -33389,8 +33389,9 @@ skills["PyromanticPactPlayer"] = {
+ 					div = 100,
+ 				},
+ 				["pyromantic_pact_all_damage_%_to_gain_as_fire_to_grant_to_non_channelling_spells_per_100_current_mana"] = {
+-					mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PerStat", stat = "Mana", div = 100 }),
+-					mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PerStat", stat = "Mana", div = 100 }, { type = "Condition", var = "HighMana" }),
++					mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PerStat", stat = "ManaCurrent", div = 100 }),
++					mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff" }, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "SkillType", skillType = SkillType.Spell }, { type = "PerStat", stat = "ManaCurrent", div = 100 }, { type = "Condition", var = "HighMana" }),
++					flag("HasBonusFromMissingMana", { type = "GlobalEffect", effectType = "Buff" }),
+ 				},
+ 			},
+ 			baseFlags = {
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 7230df721..ee83a44f7 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -5049,7 +5049,12 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 
+-		output.DpsMultiplier = ( skillData.dpsMultiplier or 1 ) * calcLib.mod(skillModList, skillCfg, "DPS") * output.AftershockEffect
++		output.ReturnEffect = 1
++		if skillFlags.projectile and skillModList:Flag(cfg, "Condition:ReturningProjectilesHit") and not skillModList:Flag(cfg, "ProjectilesCannotReturn") then
++			output.ReturnEffect = 1 + m_min(skillModList:Sum("BASE", cfg, "ReturnChance"), 100) / 100
++		end
++
++		output.DpsMultiplier = ( skillData.dpsMultiplier or 1 ) * calcLib.mod(skillModList, skillCfg, "DPS") * output.AftershockEffect * output.ReturnEffect
+ 		-- Triggered skills that keep hitting for their duration overlap instead of replacing each other
+ 		if skillData.triggerOverlapsDuration and skillData.triggerRate and globalOutput.Duration then
+ 			globalOutput.TriggerOverlaps = skillData.triggerRate * globalOutput.Duration
+@@ -5891,6 +5896,7 @@ local function calcOffence(env, actor, activeSkill)
+ 		combineStat("DpsMultiplier", "DPS")
+ 		combineStat("AftershockChance", "AVERAGE")
+ 		combineStat("AftershockEffect", "AVERAGE")
++		combineStat("ReturnEffect", "AVERAGE")
+ 		combineStat("TotalDPS", "DPS")
+ 		combineStat("ImpaleExtractAverageDamage", "DPS")
+ 		-- Divide the gain per attempt by hit chance so each hand contributes only its share of landed hits.
+@@ -6121,6 +6127,10 @@ local function calcOffence(env, actor, activeSkill)
+ 			t_insert(breakdown.TotalDPS, s_format("x %.2f ^8(%d%% Surpassing chance to cause an Aftershock)", output.AftershockEffect, output.AftershockChance))
+ 			dpsMultiplier = round(dpsMultiplier / output.AftershockEffect, 4)
+ 		end
++		if output.ReturnEffect and output.ReturnEffect ~= 1 then
++			t_insert(breakdown.TotalDPS, s_format("x %.2f ^8(Returning Projectiles hit again)", output.ReturnEffect))
++			dpsMultiplier = round(dpsMultiplier / output.ReturnEffect, 4)
++		end
+ 		if dpsMultiplier ~= 1 then
+ 			t_insert(breakdown.TotalDPS, s_format("x %g ^8(DPS multiplier for this skill)", dpsMultiplier))
+ 		end
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 5a71a38b5..3711877de 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1840,11 +1840,14 @@ Huge sets the radius to 11.
+ 	{ var = "warcriesOnFissures", type = "float", label = "Warcries near your Fissures per second:", ifFlag = "WarcriesAftershockFissures", tooltip = "Each Warcry makes your Molten Fissures cause an Aftershock.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:WarcriesOnFissures", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+-	{ var = "specialArrow", type = "list", label = "Arrow fired:", ifFlag = "SpecialArrows", tooltip = "Each Arrow is one of six types.\nCrescendo: Chains 6 additional times.\nSplinter: Splits towards 6 targets.\nReversing: Pierces all targets and Returns. The Return is not counted.\nDiamond: Critical Hit Chance is Lucky and 60% increased Critical Damage Bonus.\nBlunt: 600% increased Stun Buildup.\nCovetous Arrows only change the Rarity of dropped items.", list = {{val="NONE",label="No bonus"},{val="Crescendo",label="Crescendo"},{val="Splinter",label="Splinter"},{val="Reversing",label="Reversing"},{val="Diamond",label="Diamond"},{val="Blunt",label="Blunt"}}, apply = function(val, modList, enemyModList)
++	{ var = "specialArrow", type = "list", label = "Arrow fired:", ifFlag = "SpecialArrows", tooltip = "Each Arrow is one of six types.\nCrescendo: Chains 6 additional times.\nSplinter: Splits towards 6 targets.\nReversing: Pierces all targets and Returns.\nDiamond: Critical Hit Chance is Lucky and 60% increased Critical Damage Bonus.\nBlunt: 600% increased Stun Buildup.\nCovetous Arrows only change the Rarity of dropped items.", list = {{val="NONE",label="No bonus"},{val="Crescendo",label="Crescendo"},{val="Splinter",label="Splinter"},{val="Reversing",label="Reversing"},{val="Diamond",label="Diamond"},{val="Blunt",label="Blunt"}}, apply = function(val, modList, enemyModList)
+ 		if val ~= "NONE" then
+ 			modList:NewMod("Condition:"..val.."Arrow", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 		end
+ 	end },
++	{ var = "returningProjectilesHit", type = "check", label = "Do Returning Projectiles hit the enemy?", ifMod = "ReturnChance", tooltip = "Each Projectile that Returns hits the enemy a second time.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ReturningProjectilesHit", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "conditionBlockedRecently", type = "check", label = "Have you Blocked Recently?", ifCond = "BlockedRecently", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:BlockedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 47654bd35..e7dde3c42 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5326,7 +5326,11 @@ local specialModList = {
+ 	["enemies in your presence have double power"] = { mod("CountedWarcryPower", "MORE", 100) },
+ 	["skills which empower an attack have (%d+)%% chance to not count that attack"] = function(num) return { mod("EmpowermentNotCountedChance", "BASE", num) } end,
+ 	["companions in your presence have onslaught while you are shapeshifted"] = { mod("MinionModifier", "LIST", { mod = flag("Condition:Onslaught", { type = "ActorCondition", actor = "parent", var = "Shapeshifted" }) }, { type = "SkillType", skillType = SkillType.CreatesCompanion }) },
+-	["inflict lightning exposure on critical hit"] = { mod("LightningExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }, { type = "Condition", var = "CritRecently" }) },
++	["inflict lightning exposure on critical hit"] = { mod("LightningExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }) },
++	["inflict cold exposure on igniting an enemy"] = { mod("ColdExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }) },
++	["inflict fire exposure on shocking an enemy"] = { mod("FireExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }) },
++	["attack projectiles return if they pierced at least (%d+) times"] = function(num) return { mod("ReturnChance", "BASE", 100, nil, bor(ModFlag.Attack, ModFlag.Projectile), { type = "StatThreshold", stat = "PierceCount", threshold = num }) } end,
++	["arrows return if they have pierced a target which had fully broken armour"] = { mod("ReturnChance", "BASE", 100, nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "StatThreshold", stat = "PierceCount", threshold = 1 }, { type = "ActorCondition", actor = "enemy", var = "ArmourFullyBroken" }) },
+ 	["(%d+)%% chance for spell damage with critical hits to be lucky"] = function(num) return { mod("CritLuckyChance", "BASE", num, nil, ModFlag.Spell) } end,
+ 	["charms applied to you have (%d+)%% increased effect per empty charm slot"] = function(num) return { mod("CharmEffect", "INC", num, { type = "ActorCondition", actor = "player" }, { type = "PerStat", stat = "EmptyCharms" }) } end,
+ 	["inflicts critical weakness on hit"] = { flag("ApplyCriticalWeakness") },
+@@ -5695,6 +5699,7 @@ local specialModList = {
+ 		mod("ChainCountMax", "BASE", 6, nil, 0, KeywordFlag.Arrow, { type = "Condition", var = "CrescendoArrow" }),
+ 		mod("SplitCount", "BASE", 6, nil, 0, KeywordFlag.Arrow, { type = "Condition", var = "SplinterArrow" }),
+ 		flag("PierceAllTargets", nil, 0, KeywordFlag.Arrow, { type = "Condition", var = "ReversingArrow" }),
++		mod("ReturnChance", "BASE", 100, nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "Condition", var = "ReversingArrow" }),
+ 		flag("CritChanceLucky", nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "Condition", var = "DiamondArrow" }),
+ 		mod("CritMultiplier", "INC", 60, nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "Condition", var = "DiamondArrow" }),
+ 		mod("EnemyHeavyStunBuildup", "INC", 600, nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "Condition", var = "BluntArrow" }),
+@@ -7003,6 +7008,12 @@ local specialModList = {
+ 	["non%-channelling spells cost an additional (%d+)%% of your maximum life"] = function(num) return {
+ 		mod("LifeCostBase", "BASE", 1, nil, 0, KeywordFlag.Spell, { type = "PercentStat", percent = num, stat = "Life", floor = true }, { type = "SkillType", skillType = SkillType.Channel, neg = true })
+ 	} end,
++	["non%-channelling (%a+) cost an additional (%d+)%% of your maximum mana"] = function(_, skills, num)
++		local keyword = skills == "spells" and KeywordFlag.Spell or skills == "attacks" and KeywordFlag.Attack
++		return keyword and {
++			mod("ManaCostBase", "BASE", 1, nil, 0, keyword, { type = "PercentStat", percent = tonumber(num), stat = "Mana", floor = true }, { type = "SkillType", skillType = SkillType.Channel, neg = true })
++		}
++	end,
+ 	["attacks cost an additional (%d+)%% of your maximum mana"] = function(num) return {
+ 		mod("ManaCostBase", "BASE", 1, nil, 0, KeywordFlag.Attack, { type = "PercentStat", percent = num, stat = "Mana", floor = true })
+ 	} end,
+-- 
+2.56.1.windows.1
+
