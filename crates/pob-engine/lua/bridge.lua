@@ -391,10 +391,16 @@ function gemUtil.weaponSets(group)
 	if not IS_POE2 or group.mercenary then return null end
 	local tab = build.skillsTab
 	local locked = tab:IsSocketGroupWeaponSetLocked(group)
-	local sets = array({})
+	local sets, shown, usable = array({}), {}, {}
 	for set = 1, build.itemsTab:GetWeaponSetCount() do
 		local on = group["set" .. set] ~= false
-		sets[set] = { set = set, on = on, usable = locked and on or not locked and tab:IsSocketGroupWeaponSetValid(group, set) }
+		shown["set" .. set] = on
+		usable[set] = locked and on or not locked and tab:IsSocketGroupWeaponSetValid(group, set)
+	end
+	-- PoB corrects the sets of a group its Skills tab shows; opening a build or item set leaves them as stored.
+	if not locked and not group.forcedBoth then tab:ApplySocketGroupWeaponSetValidity(shown, usable) end
+	for set, ok in ipairs(usable) do
+		sets[set] = { set = set, on = shown["set" .. set], usable = ok }
 	end
 	return { sets = sets, lock = locked and "item" or group.forcedBoth and "spirit" or null }
 end
