@@ -1,0 +1,443 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 11:39:24 -0800
+Subject: [PATCH] Count Freezing Salvo Repeats, Critical Weakness sources,
+ Stormfire, Ancestral Cry and three other gem bonuses
+
+---
+ src/Data/SkillStatMap.lua         | 40 ++++++++++++++++++++++
+ src/Data/Skills/act_dex.lua       |  9 +++++
+ src/Data/Skills/sup_str.lua       | 10 ------
+ src/Modules/BuildDisplayStats.lua |  2 ++
+ src/Modules/CalcDefence.lua       | 11 ++++++
+ src/Modules/CalcOffence.lua       | 56 ++++++++++++++++++++++++++++++-
+ src/Modules/CalcPerform.lua       | 24 ++++++++++++-
+ src/Modules/CalcSections.lua      |  6 ++++
+ src/Modules/Calcs.lua             |  8 ++++-
+ src/Modules/ConfigOptions.lua     |  6 +++-
+ src/Modules/ModParser.lua         |  1 +
+ 11 files changed, 159 insertions(+), 14 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 9e9a1ffde..be3343d72 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3192,6 +3192,9 @@ return function(mod, flag, skill)
+ ["support_loyalty_parent_damage_takes_%_from_companion_life"] = {
+ 	skill("loyaltyRedirect", nil),
+ },
++["loyalty_%_of_redirected_damage_recouped_as_life_for_owner"] = {
++	skill("loyaltyRecoup", nil),
++},
+ ["support_elemental_armament_attack_damage_+%_final_per_elemental_ailment_on_target"] = {
+ 	mod("Damage", "MORE", nil, ModFlag.Attack, 0, { type = "Multiplier", var = "ElementalAilmentsOnEnemy" }),
+ 	{
+@@ -3790,6 +3793,43 @@ return function(mod, flag, skill)
+ 	mod("PhysicalDamage", "MORE", nil, 0, 0, { type = "Condition", var = "ArchonOfChayulaActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Archon of Chayula" }),
+ 	mod("ChaosDamage", "MORE", nil, 0, 0, { type = "Condition", var = "ArchonOfChayulaActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Archon of Chayula" }),
+ },
++["walking_calamity_base_rage_regeneration_per_minute"] = {
++	mod("RageRegen", "BASE", nil, 0, 0, { type = "Condition", var = "WalkingCalamityActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Walking Calamity" }),
++	div = 60,
++},
++["ancestral_cry_non_skill_physical_to_fire_convert_%"] = {
++	mod("PhysicalDamageConvertToFire", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Melee }, { type = "SkillType", skillTypeList = { SkillType.Strike, SkillType.Slam } }, { type = "Condition", var = "AncestralCryActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Ancestral Cry" }),
++	{
++		flag("Condition:AncestrallyBoosted", { type = "SkillType", skillType = SkillType.Melee }, { type = "SkillType", skillTypeList = { SkillType.Strike, SkillType.Slam } }, { type = "Condition", var = "AncestralCryActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Ancestral Cry" }),
++		flag("MaxBoostedUptimeRatio", { type = "SkillType", skillType = SkillType.Melee }, { type = "SkillType", skillTypeList = { SkillType.Strike, SkillType.Slam } }, { type = "Condition", var = "AncestralCryActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Ancestral Cry" }),
++		mod("AncestralBoostRate", "BASE", nil, 0, 0, { type = "SkillType", skillType = SkillType.Slam }, { type = "Condition", var = "AncestralCryActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Ancestral Cry" }),
++		value = 1000,
++	},
++},
++["gem_quality_ancestral_cry_global_fire_damage_granted_+%_final"] = {
++	mod("FireDamage", "MORE", nil, 0, 0, { type = "Condition", var = "AncestralCryActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Ancestral Cry" }),
++},
++["support_stormfire_targets_shocked_by_this_take_%_of_damage_from_ignite_as_lightning_damage"] = {
++	mod("IgniteDamageAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "Shocked" }, { type = "GlobalEffect", effectType = "Debuff", effectName = "Stormfire" }),
++},
++["support_increased_armour_break_armour_break_amount_+%_final"] = {
++	mod("ArmourBreakPerHit", "MORE", nil),
++},
++["apply_X_stacks_of_critical_weakness_on_hit"] = {
++	flag("ApplyCriticalWeakness"),
++},
++["apply_X_stacks_of_critical_weakness_on_hit_vs_enemies_on_full_life"] = {
++	flag("ApplyCriticalWeakness"),
++},
++["apply_X_critical_weakness_when_your_marks_activate"] = {
++	flag("ApplyCriticalWeakness"),
++},
++["critical_weakness_effect_+%"] = {
++	mod("CriticalWeaknessEffect", "INC", nil),
++},
++["modifiers_to_mark_effect_also_apply_to_critical_weakness"] = {
++	flag("MarkEffectAppliesToCriticalWeakness"),
++},
+ ["walking_calamity_non_skill_base_all_damage_%_to_gain_as_fire"] = {
+ 	mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "WalkingCalamityActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Walking Calamity" }),
+ },
+diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
+index 7bd3bcc86..c61e2eba2 100644
+--- a/src/Data/Skills/act_dex.lua
++++ b/src/Data/Skills/act_dex.lua
+@@ -2797,6 +2797,15 @@ skills["FreezingSalvoPlayer"] = {
+ 			label = "Freezing Salvo",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "freezing_salvo",
++			statMap = {
++				["skill_rapid_fire_repeats_per_broken_seal"] = {
++					mod("RepeatsPerSeal", "BASE", nil),
++					flag("HasSeals"),
++				},
++				["base_modifiers_to_number_of_projectiles_instead_apply_to_repeats"] = {
++					flag("ProjectilesAddRepeats"),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+diff --git a/src/Data/Skills/sup_str.lua b/src/Data/Skills/sup_str.lua
+index 4286892cf..d1785f888 100644
+--- a/src/Data/Skills/sup_str.lua
++++ b/src/Data/Skills/sup_str.lua
+@@ -303,11 +303,6 @@ skills["SupportArmourDemolisherPlayer"] = {
+ 			label = "Armour Demolisher I",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "gem_stat_descriptions",
+-			statMap = {
+-				["support_increased_armour_break_armour_break_amount_+%_final"] = {
+-					mod("ArmourBreakEffect", "MORE", nil),
+-				},
+-			},
+ 			baseFlags = {
+ 			},
+ 			constantStats = {
+@@ -338,11 +333,6 @@ skills["SupportArmourDemolisherPlayerTwo"] = {
+ 			label = "Armour Demolisher II",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "gem_stat_descriptions",
+-			statMap = {
+-				["support_increased_armour_break_armour_break_amount_+%_final"] = {
+-					mod("ArmourBreakEffect", "MORE", nil),
+-				},
+-			},
+ 			baseFlags = {
+ 			},
+ 			constantStats = {
+diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
+index 82d2902b7..9609db2b2 100644
+--- a/src/Modules/BuildDisplayStats.lua
++++ b/src/Modules/BuildDisplayStats.lua
+@@ -80,6 +80,7 @@ local displayStats = {
+ 	{ stat = "BleedDamage", label = "Total Damage per Bleed", fmt = ".1f", compPercent = true, flag = "showAverage" },
+ 	{ stat = "WithBleedDPS", label = "Total DPS inc. Bleed", fmt = ".1f", compPercent = true, flag = "notAverage", condFunc = function(v,o) return v ~= o.TotalDPS and (o.TotalDot or 0) == 0 and (o.PoisonDPS or 0) == 0 and (o.IgniteDPS or 0) == 0 end },
+ 	{ stat = "IgniteDPS", label = "Ignite DPS", fmt = ".1f", compPercent = true, warnFunc = function(v) return v >= data.misc.DotDpsCap and "Ignite DPS exceeds in game limit" end },
++	{ stat = "StormfireDPS", label = "Stormfire DPS", fmt = ".1f", compPercent = true },
+ 	{ stat = "IgniteDamage", label = "Total Damage per Ignite", fmt = ".1f", compPercent = true, flag = "showAverage" },
+ 	{ stat = "BurningGroundDPS", label = "Burning Ground DPS", fmt = ".1f", compPercent = true, warnFunc = function(v,o) return v >= data.misc.DotDpsCap and "Burning Ground DPS exceeds in game limit" end },
+ 	{ stat = "WithIgniteDPS", label = "Total DPS inc. Ignite", fmt = ".1f", compPercent = true, flag = "notAverage", condFunc = function(v,o) return v ~= o.TotalDPS and (o.TotalDot or 0) == 0 and (o.PoisonDPS or 0) == 0 and (o.BleedDPS or 0) == 0 end },
+@@ -277,6 +278,7 @@ local minionDisplayStats = {
+ 	{ stat = "BleedDPS", label = "Bleed DPS", fmt = ".1f", compPercent = true, warnFunc = function(v) return v >= data.misc.DotDpsCap and "Minion Bleed DPS exceeds in game limit" end },
+ 	{ stat = "WithBleedDPS", label = "Total DPS inc. Bleed", fmt = ".1f", compPercent = true, flag = "notAverage", condFunc = function(v,o) return v ~= o.TotalDPS and (o.TotalDot or 0) == 0 and (o.PoisonDPS or 0) == 0 and (o.IgniteDPS or 0) == 0 end },
+ 	{ stat = "IgniteDPS", label = "Ignite DPS", fmt = ".1f", compPercent = true, warnFunc = function(v) return v >= data.misc.DotDpsCap and "Minion Ignite DPS exceeds in game limit" end },
++	{ stat = "StormfireDPS", label = "Stormfire DPS", fmt = ".1f", compPercent = true },
+ 	{ stat = "WithIgniteDPS", label = "Total DPS inc. Ignite", fmt = ".1f", compPercent = true, flag = "notAverage", condFunc = function(v,o) return v ~= o.TotalDPS and (o.TotalDot or 0) == 0 and (o.PoisonDPS or 0) == 0 and (o.BleedDPS or 0) == 0 end },
+ 	{ stat = "PoisonDPS", label = "Poison DPS", fmt = ".1f", compPercent = true, warnFunc = function(v) return v >= data.misc.DotDpsCap and "Minion Poison dps exceeds in game limit" end },
+ 	{ stat = "PoisonDamage", label = "Total Damage per Poison", fmt = ".1f", compPercent = true },
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index c6c1d07e8..aa754d07d 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -1932,6 +1932,7 @@ function calcs.defence(env, actor)
+ 		local deflectedLifeRecoup = modDB:Sum("BASE", nil, "DeflectedLifeRecoup")
+ 		calcRecoup(output, breakdown, modDB, deflectedLifeRecoup, "Life", "Deflected")
+ 		calcRecoup(output, breakdown, modDB, modDB:Flag(nil, "AddLifeRecoupToEnergyShieldRecoup") and deflectedLifeRecoup or 0, "EnergyShield", "Deflected")
++		calcRecoup(output, breakdown, modDB, modDB:Sum("BASE", nil, "LoyaltyLifeRecoup"), "Life", "Loyalty")
+ 		local recoupTypeList = {"Life", "Mana", "EnergyShield"}
+ 		for _, recoupType in ipairs(recoupTypeList) do
+ 			local recoup = modDB:Sum("BASE", nil, recoupType.."Recoup")
+@@ -3777,6 +3778,11 @@ function calcs.buildDefenceEstimations(env, actor)
+ 					output["Total"..recoupType.."RecoupRecovery"] = output["Total"..recoupType.."RecoupRecovery"] + output[damageType..recoupType.."Recoup"] / 100 * output[damageType.."RecoupableDamageTaken"]
+ 				end
+ 			end
++			if recoupType == "Life" and (output.LoyaltyLifeRecoup or 0) > 0 and (output.CompanionAllyDamageMitigation or 0) < 100 then
++				local redirected = totalDamage * modDB:Sum("BASE", nil, "LoyaltyRecoupRedirect") / (100 - (output.CompanionAllyDamageMitigation or 0))
++				output.LoyaltyRedirectedDamage = m_min(redirected, output.TotalCompanionLife or 0)
++				output["TotalLifeRecoupRecovery"] = output["TotalLifeRecoupRecovery"] + output.LoyaltyLifeRecoup / 100 * output.LoyaltyRedirectedDamage
++			end
+ 			if recoupType == "Life" then
+ 				for _, damageType in ipairs(dmgTypeList) do
+ 					local prevented = m_max(output[damageType.."TakenDamage"] - output[damageType.."TakenHit"], 0) * output["NumberOfMitigatedDamagingHits"]
+@@ -3809,6 +3815,11 @@ function calcs.buildDefenceEstimations(env, actor)
+ 					t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format("* %.2f ^8(percent of deflected hit damage recouped)", deflectedRecoup / 100))
+ 					multipleTypes = multipleTypes + 1
+ 				end
++				if recoupType == "Life" and output.LoyaltyRedirectedDamage then
++					t_insert(breakdown.LifeRecoupRecoveryMax, s_format("%s%d ^8(damage taken from Companions' Life)", multipleTypes > 0 and "+ " or "", output.LoyaltyRedirectedDamage))
++					t_insert(breakdown.LifeRecoupRecoveryMax, s_format("* %.2f ^8(percent of redirected damage recouped)", output.LoyaltyLifeRecoup / 100))
++					multipleTypes = multipleTypes + 1
++				end
+ 				if (output["Elemental"..recoupType.."Recoup"] or 0) > 0 and totalElementalDamage > 0 then
+ 					if multipleTypes > 0 then
+ 						t_insert(breakdown[recoupType.."RecoupRecoveryMax"], s_format(""))
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 8836e8969..80fbc3635 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1549,7 +1549,7 @@ local function calcOffence(env, actor, activeSkill)
+ 		barrageRepeats = skillModList:Sum("BASE", skillCfg, "BarrageRepeats")
+ 		if barrageRepeats == 0 then
+ 			local additionalProjectiles = (skillModList:Sum("BASE", skillCfg, "ProjectileCount") + 2 * skillModList:Sum("BASE", skillCfg, "TwoAdditionalProjectilesChance") / 100 + skillModList:Sum("BASE", skillCfg, "SurpassingProjectileChance") / 100 - 1) * skillModList:More(skillCfg, "ProjectileCount")
+-			if additionalProjectiles > 0 then
++			if additionalProjectiles > 0 and not skillModList:Flag(nil, "ProjectilesAddRepeats") then
+ 				local barrageAttackTimePenalty = skillModList:Sum("BASE", skillCfg, "BarrageAttackTimePenalty")
+ 				if barrageAttackTimePenalty == 0 then barrageAttackTimePenalty = 100 end -- If not otherwise specified on the skill, each additional projectile adds 100% of attack time
+ 				skillModList:ReplaceMod("SkillAttackTime", "MORE", barrageAttackTimePenalty * additionalProjectiles, activeSkill.activeEffect.grantedEffect.name .. s_format(": %d%% attack time per add. projectile", barrageAttackTimePenalty) )
+@@ -1817,6 +1817,9 @@ local function calcOffence(env, actor, activeSkill)
+ 				skillData.hitTimeOverride = output.TimeMaxSeals
+ 			end
+ 		end
++		if skillModList:Sum("BASE", skillCfg, "RepeatsPerSeal") > 0 and skillModList:Flag(nil, "UseMaxUnleash") and not skillData.hitTimeOverride then
++			skillData.hitTimeOverride = output.TimeMaxSeals
++		end
+ 
+ 		if skillModList:Flag(nil, "DamageSeal") then
+ 			output.AverageBurstHits = output.SealMax
+@@ -1993,6 +1996,10 @@ local function calcOffence(env, actor, activeSkill)
+ 			local projBase = skillModList:Sum("BASE", skillCfg, "ProjectileCount") + 2 * skillModList:Sum("BASE", skillCfg, "TwoAdditionalProjectilesChance") / 100 + skillModList:Sum("BASE", skillCfg, "SurpassingProjectileChance") / 100
+ 			local projMore = skillModList:More(skillCfg, "ProjectileCount")
+ 			output.ProjectileCount = projBase * projMore
++			if skillModList:Flag(skillCfg, "ProjectilesAddRepeats") then
++				output.ProjectileRepeats = m_max(output.ProjectileCount - 1, 0)
++				output.ProjectileCount = 1
++			end
+ 		end
+ 		if skillData.maxEmbers and skillData.damagePerPreviousEmber then
+ 			output.EmberCount = m_max(m_floor(skillData.maxEmbers + output.ProjectileCount - 1), 1)
+@@ -4131,6 +4138,31 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 	end
++	local repeatsPerSeal = skillModList:Sum("BASE", skillCfg, "RepeatsPerSeal")
++	if repeatsPerSeal > 0 and (output.Speed or 0) > 0 and (output.SealCooldown or 0) > 0 and repeatSkillTypesCheck(activeSkill.skillTypes) then
++		local fromProjectiles = output.ProjectileRepeats or 0
++		local slowdown = 0
++		local seals = output.SealMax
++		if not skillModList:Flag(nil, "UseMaxUnleash") then
++			-- Skills take 5% longer to perform for each time they Repeat, which also gives more time to gain Seals
++			local sealsPerUse = 1 / output.Speed / output.SealCooldown
++			local growth = 0.05 * repeatsPerSeal * sealsPerUse
++			seals = growth < 1 and m_min(sealsPerUse * (1 + 0.05 * fromProjectiles) / (1 - growth), output.SealMax) or output.SealMax
++			slowdown = 0.05
++		end
++		output.SealsPerUse = seals
++		output.SealRepeats = seals * repeatsPerSeal + fromProjectiles
++		output.AverageBurstHits = 1 + output.SealRepeats
++		skillModList:NewMod("DPS", "MORE", ((1 + output.SealRepeats) / (1 + slowdown * output.SealRepeats) - 1) * 100, "Seal Repeats")
++		barrageRepeats = barrageRepeats / (1 + output.SealRepeats)
++		if breakdown then
++			breakdown.SealRepeats = {
++				s_format("%.2f ^8(Seals broken per use)", seals),
++				s_format("+ %.2f ^8(additional Projectiles)", fromProjectiles),
++				s_format("= %.2f ^8(Repeats per use)", output.SealRepeats),
++			}
++		end
++	end
+ 	if barrageRepeats > 0 and (output.Speed or 0) > 0 then
+ 		-- Barrage empowers one attack per use, so its repeats are averaged over its cooldown
+ 		local uptime = 1
+@@ -7833,8 +7865,30 @@ local function calcOffence(env, actor, activeSkill)
+ 		end
+ 	end
+ 
++	local igniteAsLightning = enemyDB:Sum("BASE", nil, "IgniteDamageAsLightning")
++	if igniteAsLightning > 0 and (output.IgniteDPS or 0) > 0 and (output.IgniteEffMult or 1) > 0 then
++		local dotCfg = { flags = ModFlag.Dot, keywordFlags = bor(KeywordFlag.Ignite, KeywordFlag.LightningDot), skillTypes = skillCfg.skillTypes, skillName = skillCfg.skillName }
++		local unmitigated = (output.TotalIgniteDPS or output.IgniteDPS) / (output.IgniteEffMult or 1)
++		local effMult = 1
++		if env.mode_effective then
++			local takenInc = enemyDB:Sum("INC", dotCfg, "DamageTaken", "DamageTakenOverTime", "LightningDamageTaken", "LightningDamageTakenOverTime", "ElementalDamageTaken")
++			local takenMore = enemyDB:More(dotCfg, "DamageTaken", "DamageTakenOverTime", "LightningDamageTaken", "LightningDamageTakenOverTime", "ElementalDamageTaken")
++			effMult = (1 - calcResistForType("Lightning", dotCfg) / 100) * (1 + takenInc / 100) * takenMore
++		end
++		output.StormfireDPS = m_min(unmitigated * igniteAsLightning / 100 * effMult, data.misc.DotDpsCap)
++		if breakdown then
++			breakdown.StormfireDPS = {
++				s_format("%.1f ^8(Ignite damage per second before enemy modifiers)", unmitigated),
++				s_format("x %.2f ^8(dealt as additional Lightning damage)", igniteAsLightning / 100),
++				s_format("x %.3f ^8(effective DPS modifier)", effMult),
++				s_format("= %.1f ^8per second", output.StormfireDPS),
++			}
++		end
++	end
++
+ 	local bestCull = 1
+ 	local TotalDotDPS = (output.TotalDot or 0)
++		+ (output.StormfireDPS or 0)
+ 		+ (output.TotalPoisonDPS or output.PoisonDPS or 0)
+ 		+ (output.CausticGroundDPS or 0)
+ 		+ (output.TotalIgniteDPS or output.IgniteDPS or 0)
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 9e9dd19ef..fd15d6662 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1729,7 +1729,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 
+ 	local minionTypeCount, undeadMinionTypeCount, ammoTypeCount, grenadeTypeCount = 0, 0, 0, 0
+ 	local minionCount, minionType, undeadMinionType, ammoType, grenadeType = { }, { }, { }, { }, { }
+-	local loyaltyRedirect
++	local loyaltyRedirect, loyaltyRecoup
+ 	local hasOtherMinion = false
+ 	for _, activeSkill in ipairs(env.player.activeSkillList) do
+ 		local skillFlags
+@@ -1740,6 +1740,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		end
+ 		if not loyaltyRedirect and activeSkill.skillData.loyaltyRedirect and activeSkill.minion and not skillFlags.disable then
+ 			loyaltyRedirect = activeSkill.skillData.loyaltyRedirect
++			loyaltyRecoup = activeSkill.skillData.loyaltyRecoup
+ 		end
+ 		if skillFlags.brand then
+ 			local attachLimit = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "BrandsAttachedLimit")
+@@ -3124,7 +3125,19 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 			end
+ 		end
+ 		if activeSkill.skillModList:Flag(nil, "ApplyCriticalWeakness") then
++			local inc = activeSkill.skillModList:Sum("INC", activeSkill.skillCfg, "CriticalWeaknessEffect")
++			if activeSkill.skillModList:Flag(nil, "MarkEffectAppliesToCriticalWeakness") then
++				inc = inc + activeSkill.skillModList:Sum("INC", activeSkill.skillCfg, "MarkEffect")
++			end
+ 			modDB:NewMod("ApplyCriticalWeakness", "FLAG", true)
++			modDB:NewMod("CriticalWeaknessMagnitude", "MAX", inc)
++		elseif activeSkill.minion then
++			for _, minionSkill in ipairs(activeSkill.minion.activeSkillList or { }) do
++				if minionSkill.skillModList and minionSkill.skillModList:Flag(nil, "ApplyCriticalWeakness") then
++					modDB:NewMod("ApplyCriticalWeakness", "FLAG", true)
++					break
++				end
++			end
+ 		end
+ 		if activeSkill.skillData.sunderedArmourMagnitude or activeSkill.skillModList:Flag(nil, "CanSunderArmour") then
+ 			modDB:NewMod("Condition:CanSunderArmour", "FLAG", true)
+@@ -4041,9 +4054,18 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 			end
+ 		end
+ 	end
++	local weaknessMagnitude = modDB:Max(nil, "CriticalWeaknessMagnitude") or 0
++	if weaknessMagnitude ~= 0 and enemyDB:Flag(nil, "Condition:ApplyCriticalWeakness") then
++		local stacks = m_max(m_min(env.configInput.enemyCriticalWeaknessStacks or 10, 10), 0)
++		enemyDB:NewMod("SelfCritChance", "BASE", stacks * weaknessMagnitude / 100, "Critical Weakness Magnitude")
++	end
+ 	-- Loyalty and Romira's Requital share damage across all supported companions
+ 	if loyaltyRedirect then
+ 		modDB:NewMod("TakenFromCompanionBeforeYou", "BASE", loyaltyRedirect, "Supported Companions")
++		if loyaltyRecoup then
++			modDB:NewMod("LoyaltyLifeRecoup", "BASE", loyaltyRecoup, "Romira's Requital")
++			modDB:NewMod("LoyaltyRecoupRedirect", "BASE", loyaltyRedirect, "Romira's Requital")
++		end
+ 	end
+ 
+ 	if enemyDB:Flag(env.player.mainSkill.skillCfg, "AbyssalWasted") then
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 62b862ddb..0b0fff0a1 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -974,6 +974,7 @@ return {
+ 		{ breakdown = "SealGainTime" },
+ 		{ modName = "SealGainFrequency", cfg = "skill" },
+ 	}, },
++	{ label = "Seal Repeats", haveOutput = "SealRepeats", { format = "{2:output:SealRepeats}", { breakdown = "SealRepeats" } } },
+ 	-- Parry
+ 	{ label = "Parry Effect Mod", haveOutput = "ParryDebuffMagnitudeMod", { format = "x {2:output:ParryDebuffMagnitudeMod}",
+ 		{ breakdown = "ParryDebuffMagnitudeMod" },
+@@ -1264,6 +1265,7 @@ return {
+ 		{ breakdown = "MainHand.IgniteDPS" },
+ 		{ breakdown = "OffHand.IgniteDPS" },
+ 	}, },
++	{ label = "Stormfire DPS", haveOutput = "StormfireDPS", { format = "{1:output:StormfireDPS}", { breakdown = "StormfireDPS" } } },
+ 	{ label = "Burning Ground", haveOutput = "BurningGroundFromIgnite", { format = "{0:output:BurningGroundDPS}", { breakdown = "BurningGroundDPS" } } },
+ 	{ label = "Ignite Duration", { format = "{2:output:IgniteDuration}s",
+ 		{ breakdown = "IgniteDuration" },
+@@ -1811,6 +1813,10 @@ return {
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+ 		{ label = "FasterRecoup", modName = { "RecoupSpeed", "4SecondRecoup", "4SecondLifeRecoup" } },
+ 	}, },
++	{ label = "Companion Recoup", haveOutput = "LoyaltyLifeRecoup", { format = "{1:output:LoyaltyLifeRecoup}%", { breakdown = "LoyaltyLifeRecoup" },
++		{ label = "Sources", modName = "LoyaltyLifeRecoup" },
++		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
++	}, },
+ 	{ label = "Deflected Recoup", haveOutput = "DeflectedLifeRecoup", { format = "{1:output:DeflectedLifeRecoup}%", { breakdown = "DeflectedLifeRecoup" },
+ 		{ label = "Sources", modName = "DeflectedLifeRecoup" },
+ 		{ label = "Recovery modifiers", modName = "LifeRecoveryRate" },
+diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
+index 087685d74..866ddde2c 100644
+--- a/src/Modules/Calcs.lua
++++ b/src/Modules/Calcs.lua
+@@ -150,7 +150,7 @@ end
+ 
+ -- Output fields harvested from each Full DPS calc pass; captured into plain snapshot
+ -- tables so that cached passes can be merged identically to freshly computed ones
+-local harvestFields = { "TotalDPS", "BleedDPS", "IgniteDPS", "BurningGroundDPS", "PoisonDPS", "CausticGroundDPS", "DecayDPS", "TotalDot", "CullMultiplier" }
++local harvestFields = { "TotalDPS", "BleedDPS", "IgniteDPS", "StormfireDPS", "BurningGroundDPS", "PoisonDPS", "CausticGroundDPS", "DecayDPS", "TotalDot", "CullMultiplier" }
+ local function captureFields(output)
+ 	local captured = { }
+ 	for _, field in ipairs(harvestFields) do
+@@ -167,6 +167,7 @@ end
+ local mergeStatsSpec = {
+ 	{ key = "BleedDPS", target = "bleedDPS", mode = "max" },
+ 	{ key = "IgniteDPS", target = "igniteDPS", mode = "max" },
++	{ key = "StormfireDPS", target = "stormfireDPS", mode = "max" },
+ 	{ key = "BurningGroundDPS", target = "burningGroundDPS", mode = "max" },
+ 	{ key = "PoisonDPS", target = "poisonDPS", mode = "max" },
+ 	{ key = "GasCloudPoisonDPS", target = "gasCloudPoisonDPS", mode = "max" },
+@@ -305,6 +306,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
+ 		necroticPoisonDPS = 0,
+ 		causticGroundDPS = 0,
+ 		igniteDPS = 0,
++		stormfireDPS = 0,
+ 		burningGroundDPS = 0,
+ 		bleedDPS = 0,
+ 		decayDPS = 0,
+@@ -449,6 +451,10 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
+ 		t_insert(fullDPS.skills, { name = "Best Ignite DPS", dps = fullDPS.igniteDPS, count = 1, source = sources.igniteDPS or "" })
+ 		fullDPS.TotalDotDPS = fullDPS.TotalDotDPS + fullDPS.igniteDPS
+ 	end
++	if fullDPS.stormfireDPS > 0 then
++		t_insert(fullDPS.skills, { name = "Best Stormfire DPS", dps = fullDPS.stormfireDPS, count = 1, source = sources.stormfireDPS or "" })
++		fullDPS.TotalDotDPS = fullDPS.TotalDotDPS + fullDPS.stormfireDPS
++	end
+ 	if fullDPS.burningGroundDPS > 0 then
+ 		t_insert(fullDPS.skills, { name = "Best Burning Ground DPS", dps = fullDPS.burningGroundDPS, count = 1, source = sources.burningGroundDPS or "" })
+ 		fullDPS.TotalDotDPS = fullDPS.TotalDotDPS + fullDPS.burningGroundDPS
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 3dd786808..59b491c90 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -450,8 +450,12 @@ local configSettings = {
+ 	{ var = "voltaicCharge", type = "count", label = "Voltaic Charge consumed:", ifSkill = "Volt", tooltip = "Supported Skills Gain 1% of Damage as Extra Lightning Damage per Voltaic Charge consumed, up to 40.\nAt 40 they also Chain an additional time.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:VoltaicCharge", "BASE", m_min(val, 40), "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Ancestral Cry:", ifSkill = "Ancestral Cry" },
++	{ var = "ancestralCryActive", type = "check", label = "Is Ancestral Cry active?", ifSkill = "Ancestral Cry", tooltip = "Your Melee Strikes and Slams are Ancestrally Boosted, and convert Physical Damage to Fire Damage, for its duration.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:AncestralCryActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Walking Calamity:", ifSkill = "Walking Calamity" },
+-	{ var = "walkingCalamityActive", type = "check", label = "Is Walking Calamity active?", ifSkill = "Walking Calamity", tooltip = "Walking Calamity grants Damage Gained as Fire Damage for its duration.", apply = function(val, modList, enemyModList)
++	{ var = "walkingCalamityActive", type = "check", label = "Is Walking Calamity active?", ifSkill = "Walking Calamity", tooltip = "Walking Calamity grants Damage Gained as Fire Damage and Rage Regeneration for its duration.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:WalkingCalamityActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+ 	{ label = "Eldritch Empowerment:", ifFlag = "EldritchEmpowerment" },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index ef291c731..45a295573 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -633,6 +633,7 @@ local modNameList = {
+ 	["effect of impales you inflict"] = "ImpaleEffect",
+ 	["effects of impale inflicted"] = "ImpaleEffect", -- typo / old wording change
+ 	["effect of impales inflicted"] = "ImpaleEffect",
++	["magnitude of critical weakness inflicted"] = "CriticalWeaknessEffect",
+ 	["magnitude of impales inflicted"] = "ImpaleEffect",
+ 	["magnitude of impales you inflict"] = "ImpaleEffect",
+ 	-- Projectile modifiers
+-- 
+2.56.1.windows.1
+
