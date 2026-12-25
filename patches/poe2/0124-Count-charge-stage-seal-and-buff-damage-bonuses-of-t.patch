@@ -1,0 +1,433 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 03:28:21 -0800
+Subject: [PATCH] Count charge, stage, seal and buff damage bonuses of twelve
+ gems
+
+Spell Totem charges, Unleash and Salvo repeats and projectiles, Empowered Zombies, Shield Charge and Tasalio's Charge distance, Volcano stages, Tempest Bell hits, damage after Piercing, Retaliate, Spar, Mantra of Destruction, Lunar Blessing and Arctic Howl.
+---
+ src/Data/SkillStatMap.lua     | 17 ++++++++++++
+ src/Data/Skills/act_int.lua   | 39 +++++++++++++++++++++++++++
+ src/Data/Skills/act_str.lua   | 49 +++++++++++++++++++++++++++++++++
+ src/Data/Skills/other.lua     | 10 +++++++
+ src/Modules/CalcOffence.lua   | 51 ++++++++++++++++++++++++++++++++---
+ src/Modules/CalcSections.lua  |  7 +++++
+ src/Modules/ConfigOptions.lua | 43 +++++++++++++++++++++++++++++
+ 7 files changed, 213 insertions(+), 3 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index bc464902a..f9a472a75 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2255,6 +2255,9 @@ return function(mod, flag, skill)
+ ["projectile_damage_+%_if_pierced_enemy"] = {
+ 	mod("Damage", "INC", nil, ModFlag.Projectile, 0, { type = "StatThreshold", stat = "PiercedCount", threshold = 1 }),
+ },
++["active_skill_projectile_damage_+%_final_if_pierced_enemy"] = {
++	mod("Damage", "MORE", nil, ModFlag.Projectile, 0, { type = "StatThreshold", stat = "PiercedCount", threshold = 1 }),
++},
+ ["projectile_damage_+%_final_if_pierced_enemy"] = {
+ 	mod("Damage", "MORE", nil, ModFlag.Projectile, 0, { type = "StatThreshold", stat = "PiercedCount", threshold = 1 }),
+ },
+@@ -2873,6 +2876,13 @@ return function(mod, flag, skill)
+ ["support_spell_rapid_fire_repeat_use_damage_+%_final"] = {
+ 	mod("SealRepeatPenalty", "MORE", nil),
+ },
++["base_skill_seal_gain_interval_ms"] = {
++	mod("SealGainInterval", "BASE", nil),
++	div = 1000,
++},
++["skill_additional_projectiles_per_seal_broken"] = {
++	mod("ProjectilesPerSeal", "BASE", nil),
++},
+ ["base_skill_is_sealed_skill"] = {
+ 	flag("HasSeals"),
+ },
+@@ -3748,6 +3758,13 @@ return function(mod, flag, skill)
+ 	mod("PhysicalDamageTaken", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Uruk's Smelting" }, { type = "Multiplier", var = "UruksSmeltingStacks", limit = 20, limitTotal = true }),
+ },
+ -- Support and skill buffs
++["support_max_attack_damage_+%_final_if_current_poise_is_nonzero"] = {
++	mod("Damage", "MORE", nil, ModFlag.Attack, 0, { type = "MultiplierThreshold", var = "OwnHeavyStunBuildup", threshold = 1 }),
++},
++["support_hit_damage_stun_multiplier_+%_final_from_current_poise"] = {
++	mod("EnemyHeavyStunBuildup", "MORE", nil, 0, 0, { type = "Multiplier", var = "OwnHeavyStunBuildup", limit = 100 }),
++	div = 100,
++},
+ ["emergency_reload_damage_+%_final"] = {
+ 	mod("Damage", "MORE", nil, ModFlag.Crossbow, 0, { type = "Condition", var = "EmergencyReloadActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Emergency Reload" }),
+ },
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index 62a751f28..0c804128b 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -15953,6 +15953,11 @@ skills["MantraOfDestructionPlayer"] = {
+ 			label = "Mantra of Destruction",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "mantra_of_destruction",
++			statMap = {
++				["mantra_of_destruction_grant_all_damage_%_to_gain_as_chaos_with_attacks"] = {
++					mod("DamageGainAsChaos", "BASE", nil, bit.bor(ModFlag.Attack, ModFlag.Quarterstaff), 0, { type = "Condition", var = "MantraOfDestructionEmpowered" }, { type = "SkillName", skillName = "Frozen Locus", neg = true }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mantra of Destruction" }),
++				},
++			},
+ 			baseFlags = {
+ 				duration = true, -- empowering buff with base_osm_duration
+ 				spell = true, -- Spell type
+@@ -17235,10 +17240,30 @@ skills["RaiseZombiePlayer"] = {
+ 			baseEffectiveness = 0,
+ 			incrementalEffectiveness = 0.092720001935959,
+ 			statDescriptionScope = "raise_zombie",
++			statMap = {
++				["power_charged_zombie_hit_damage_+%_final"] = {
++					mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil, 0, KeywordFlag.Hit) }, 0, 0, { type = "Condition", var = "ZombiesEmpowered" }, { type = "Multiplier", var = "ZombieEmpowerment" }),
++					div = 100,
++				},
++				["power_charged_zombie_movement_speed_+%_final"] = {
++					mod("MinionModifier", "LIST", { mod = mod("MovementSpeed", "MORE", nil) }, 0, 0, { type = "Condition", var = "ZombiesEmpowered" }, { type = "Multiplier", var = "ZombieEmpowerment" }),
++					div = 100,
++				},
++				["power_charged_zombie_damage_taken_-%_final"] = {
++					mod("MinionModifier", "LIST", { mod = mod("DamageTaken", "MORE", nil) }, 0, 0, { type = "Condition", var = "ZombiesEmpowered" }, { type = "Multiplier", var = "ZombieEmpowerment" }),
++					div = -100,
++				},
++				["raise_zombie_empowerment_effect_+%"] = {
++					mod("Multiplier:ZombieEmpowerment", "BASE", nil),
++				},
++			},
+ 			baseFlags = {
+ 				duration = true, -- duration stat on a minion summon, duration stat with Duration type
+ 				minion = true, -- has a #minionList, Minion + CreatesMinion types without hit or offering
+ 			},
++			baseMods = {
++				mod("Multiplier:ZombieEmpowerment", "BASE", 100),
++			},
+ 			constantStats = {
+ 				{ "display_minion_monster_type", 1 },
+ 				{ "zombie_decay_rate_increase_+%_final", 25 },
+@@ -22076,6 +22101,11 @@ skills["TempestBellPlayer"] = {
+ 			label = "Shockwave",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "tempest_bell_statset_2",
++			statMap = {
++				["tempest_bell_damage_+%_final_per_time_hit"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "BellHitsTaken", limit = 10 }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+@@ -22892,6 +22922,15 @@ skills["UnleashPlayer"] = {
+ 			label = "Unleash",
+ 			incrementalEffectiveness = 0.092720001935959,
+ 			statDescriptionScope = "unleash",
++			statMap = {
++				["staff_unleash_number_of_seals_for_next_skill"] = {
++					mod("UnleashRepeats", "BASE", nil),
++					flag("StaffUnleash", { type = "GlobalEffect", effectType = "Buff", effectName = "Unleash" }),
++				},
++				["staff_unleash_cooldown_%_of_cast_time"] = {
++					mod("UnleashCastTimeCooldown", "BASE", nil),
++				},
++			},
+ 			baseFlags = {
+ 				duration = true, -- empowering buff with base_osm_duration
+ 				spell = true, -- Spell type
+diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
+index 51139b941..d42f284cb 100644
+--- a/src/Data/Skills/act_str.lua
++++ b/src/Data/Skills/act_str.lua
+@@ -709,6 +709,24 @@ skills["WolfArcticHowlPlayer"] = {
+ 			incrementalEffectiveness = 0.12999999523163,
+ 			damageIncrementalEffectiveness = 0.0096000004559755,
+ 			statDescriptionScope = "arctic_howl",
++			statMap = {
++				["wolf_warcry_buff_cold_damage_min_per_5_power_up_to_cap"] = {
++					mod("ColdMin", "BASE", nil, 0, KeywordFlag.Attack, { type = "ActorCondition", actor = "parent", var = "ArcticHowlFrozenEnemy" }, { type = "GlobalEffect", effectType = "Warcry", effectName = "Arctic Howl", applyNotPlayer = true }),
++				},
++				["wolf_warcry_buff_cold_damage_max_per_5_power_up_to_cap"] = {
++					mod("ColdMax", "BASE", nil, 0, KeywordFlag.Attack, { type = "ActorCondition", actor = "parent", var = "ArcticHowlFrozenEnemy" }, { type = "GlobalEffect", effectType = "Warcry", effectName = "Arctic Howl", applyNotPlayer = true }),
++				},
++				["wolf_warcry_buff_freeze_buildup_+%"] = {
++					mod("EnemyFreezeBuildup", "INC", nil, 0, 0, { type = "ActorCondition", actor = "parent", var = "ArcticHowlFrozenEnemy" }, { type = "GlobalEffect", effectType = "Warcry", effectName = "Arctic Howl", applyNotPlayer = true }),
++				},
++				["wolf_warcry_empowered_attack_cold_damage_min_per_5_power_up_to_cap"] = {
++					mod("ArcticHowlColdMin", "BASE", nil),
++					flag("UsesWarcryPower", { type = "GlobalEffect", effectType = "Buff", effectName = "Arctic Howl" }),
++				},
++				["wolf_warcry_empowered_attack_cold_damage_max_per_5_power_up_to_cap"] = {
++					mod("ArcticHowlColdMax", "BASE", nil),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat, Area type on a warcry
+ 				duration = true, -- duration stat with Duration type
+@@ -13362,6 +13380,11 @@ skills["WolfLunarBlessingPlayer"] = {
+ 			label = "Lunar Blessing",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "wolf_lunar_blessing",
++			statMap = {
++				["wolf_lunar_blessing_all_damage_%_to_gain_as_cold_damage"] = {
++					mod("DamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "LunarBlessingActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Lunar Blessing" }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true,
+ 				duration = true, -- duration stat with Duration type
+@@ -17210,6 +17233,10 @@ skills["ShieldChargePlayer"] = {
+ 			incrementalEffectiveness = 0.27349999547005,
+ 			statDescriptionScope = "channel_shield_charge",
+ 			statMap = {
++				["base_additional_damage_from_distance_+%_final"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "ShieldChargeDistance", limit = 100 }),
++					div = 100,
++				},
+ 				["shield_charge_hit_damage_stun_multiplier_when_fully_charged_+%_final"] = {
+ 					mod("EnemyHeavyStunBuildup", "MORE", nil),
+ 				},
+@@ -17301,6 +17328,10 @@ skills["ShieldChargePlayer"] = {
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "channel_shield_charge",
+ 			statMap = {
++				["base_additional_damage_from_distance_+%_final"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "ShieldChargeDistance", limit = 100 }),
++					div = 100,
++				},
+ 				["shield_charge_hit_damage_stun_multiplier_when_fully_charged_+%_final"] = {
+ 					mod("EnemyHeavyStunBuildup", "MORE", nil),
+ 				},
+@@ -18280,11 +18311,24 @@ skills["SummonMetaTotemSpellTotemPlayer"] = {
+ 			label = "Spell Totem",
+ 			incrementalEffectiveness = 0.092720001935959,
+ 			statDescriptionScope = "summon_meta_totem_spell",
++			statMap = {
++				["spell_totem_damage_+%_final_per_power_charge_consumed"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "SpellTotemPowerCharge", limit = 3 }, { type = "SkillType", skillType = SkillType.SupportedBySpellTotem }, { type = "GlobalEffect", effectType = "Buff", effectName = "Spell Totem", unscalable = true }),
++				},
++				["spell_totem_maximum_life_+%_final_per_endurance_charge_consumed"] = {
++					mod("TotemLife", "MORE", nil, 0, 0, { type = "Multiplier", var = "SpellTotemEnduranceCharge", limit = 3 }, { type = "SkillType", skillType = SkillType.SupportedBySpellTotem }, { type = "GlobalEffect", effectType = "Buff", effectName = "Spell Totem", unscalable = true }),
++					mod("TotemLife", "MORE", nil, 0, 0, { type = "Multiplier", var = "SpellTotemEnduranceCharge", limit = 3 }),
++				},
++				["spell_totem_totem_duration_+%_final_per_endurance_charge_consumed"] = {
++					mod("TotemDuration", "MORE", nil, 0, 0, { type = "Multiplier", var = "SpellTotemEnduranceCharge", limit = 3 }),
++				},
++			},
+ 			baseFlags = {
+ 				duration = true, -- duration stat with Duration type
+ 				totem = true, -- SummonsTotem type
+ 			},
+ 			baseMods = {
++				skill("allowTotemBuff", true),
+ 				mod("CritChance", "INC", 50, nil, nil, { type = "GlobalEffect", effectType = "Aura" }, { type = "Condition", var = "StrategicEmbankments"}),
+ 			},
+ 			constantStats = {
+@@ -20383,6 +20427,11 @@ skills["VolcanoPlayer"] = {
+ 			incrementalEffectiveness = 0.12999999523163,
+ 			damageIncrementalEffectiveness = 0.008899999782443,
+ 			statDescriptionScope = "volcano_statset_0",
++			statMap = {
++				["volcano_initial_explosion_damage_+%_final_per_additional_stage"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "VolcanoStageAfterFirst", limit = 3 }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				spell = true, -- Spell type
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index e34290c25..a36543236 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -39259,6 +39259,11 @@ skills["TasaliosChargePlayer"] = {
+ 			label = "Dash",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "tasalios_charge_statset_0",
++			statMap = {
++				["base_additional_damage_from_distance_+%_final"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "DistanceRamp", ramp = {{0,0},{50,1}} }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+@@ -39322,6 +39327,11 @@ skills["TasaliosChargePlayer"] = {
+ 			label = "Implosion",
+ 			incrementalEffectiveness = 0.054999999701977,
+ 			statDescriptionScope = "tasalios_charge_statset_1",
++			statMap = {
++				["base_additional_damage_from_distance_+%_final"] = {
++					mod("Damage", "MORE", nil, 0, 0, { type = "DistanceRamp", ramp = {{0,0},{50,1}} }),
++				},
++			},
+ 			baseFlags = {
+ 				area = true, -- is_area_damage stat
+ 				attack = true, -- Attack type without Spell or NonWeaponAttack
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index ee83a44f7..62e3d3f3a 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1788,12 +1788,35 @@ local function calcOffence(env, actor, activeSkill)
+ 		end
+ 	end
+ 
++	if skillModList:Flag(nil, "Condition:UseStaffUnleash") and skillFlags.spell and activeSkill.skillTypes[SkillType.Unleashable] and not skillData.cooldown and not skillData.triggered and not skillFlags.totem and not skillModList:Flag(nil, "NoRepeatBonuses") then
++		for _, value in ipairs(env.player.activeSkillList) do
++			if value.activeEffect.grantedEffect.id == "UnleashPlayer" then
++				local mods, cfg = value.skillModList, value.skillCfg
++				local castTime = activeSkill.activeEffect.grantedEffect.castTime / calcLib.mod(skillModList, skillCfg, "Speed")
++				local unleashCastTime = value.activeEffect.grantedEffect.castTime / calcLib.mod(mods, cfg, "Speed")
++				local cooldown = calcSkillCooldown(mods, cfg, value.skillData) + castTime * mods:Sum("BASE", cfg, "UnleashCastTimeCooldown") / 100 / calcLib.mod(mods, cfg, "CooldownRecovery")
++				local repeats = mods:Sum("BASE", cfg, "UnleashRepeats")
++				skillModList:NewMod("DPS", "MORE", (repeats * castTime - unleashCastTime) / (cooldown + unleashCastTime) * 100, "Unleash")
++				break
++			end
++		end
++	end
++
+ 	if skillModList:Flag(nil, "HasSeals") and not skillModList:Flag(nil, "NoRepeatBonuses") then
+ 		-- Applies seal bonuses based on seal count
+ 		local totalCastSpeed = 1 / activeSkill.activeEffect.grantedEffect.castTime * calcLib.mod(skillModList, skillCfg, "Speed")
+-		output.SealCooldown = activeSkill.activeEffect.grantedEffect.castTime * skillModList:Sum("BASE", skillCfg, "SealGainFrequency") / calcLib.mod(skillModList, skillCfg, "SealGainFrequency") / 100
++		output.SealCooldown = (activeSkill.activeEffect.grantedEffect.castTime * skillModList:Sum("BASE", skillCfg, "SealGainFrequency") / 100 + skillModList:Sum("BASE", skillCfg, "SealGainInterval")) / calcLib.mod(skillModList, skillCfg, "SealGainFrequency")
+ 		output.SealMax = skillModList:Sum("BASE", skillCfg, "SealCount")
+ 		output.TimeMaxSeals = output.SealCooldown * output.SealMax
++		local projectilesPerSeal = skillModList:Sum("BASE", skillCfg, "ProjectilesPerSeal")
++		if projectilesPerSeal > 0 then
++			local waits = skillModList:Flag(nil, "UseMaxUnleash")
++			local seals = waits and output.SealMax or m_min(skillModList:Sum("BASE", nil, "Multiplier:SealsBroken"), output.SealMax)
++			skillModList:NewMod("ProjectileCount", "BASE", seals * projectilesPerSeal, "Salvo")
++			if waits and not skillData.hitTimeOverride then
++				skillData.hitTimeOverride = output.TimeMaxSeals
++			end
++		end
+ 
+ 		if skillModList:Flag(nil, "DamageSeal") then
+ 			output.AverageBurstHits = output.SealMax
+@@ -1822,7 +1845,7 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 		end
+ 
+-		if breakdown then
++		if breakdown and skillModList:Sum("BASE", skillCfg, "SealGainFrequency") > 0 then
+ 			breakdown.SealGainTime = { }
+ 			breakdown.multiChain(breakdown.SealGainTime, {
+ 				label = "Gain frequency:",
+@@ -4439,6 +4462,28 @@ local function calcOffence(env, actor, activeSkill)
+ 						local whispersUptime = skillModList:Flag(nil, "Condition:WarcryMaxHit") and 100 or globalOutput.WhispersUptimeRatio
+ 						skillModList:NewMod("DamageGainAsChaos", "BASE", warcryMods:Sum("BASE", nil, "WhispersExtraChaosDamage") * whispersUptime / 100, "Uptime Scaled Whispers of the Damned", ModFlag.Attack)
+ 						globalOutput.WhispersCalculated = true
++					elseif value.activeEffect.grantedEffect.name == "Arctic Howl" and activeSkill.skillTypes[SkillType.Attack] and skillModList:Flag(nil, "Condition:ArcticHowlFrozenEnemy") and not globalOutput.ArcticHowlCalculated then
++						globalOutput.CreateWarcryOffensiveCalcSection = true
++						local warcryMods = value.skillModList
++						globalOutput.ArcticHowlEmpoweredCount = env.modDB:Sum("BASE", nil, "NumArcticHowlEmpowers")
++						globalOutput.ArcticHowlCooldown = calcSkillCooldown(warcryMods, value.skillCfg, value.skillData)
++						globalOutput.ArcticHowlCastTime = calcWarcryCastTime(warcryMods, value.skillCfg, value.skillData, actor)
++						local storedUses = (value.skillData.storedUses or 1) + warcryMods:Sum("BASE", value.skillCfg, "AdditionalCooldownUses")
++						globalOutput.ArcticHowlUptimeRatio = m_min(100, globalOutput.ArcticHowlEmpoweredCount / globalOutput.Speed / (globalOutput.ArcticHowlCooldown + globalOutput.ArcticHowlCastTime) * 100 * storedUses)
++						if globalBreakdown then
++							globalBreakdown.ArcticHowlUptimeRatio = {
++								s_format("(%.2f ^8(number of empowered)", globalOutput.ArcticHowlEmpoweredCount),
++								s_format("/ %.2f) ^8(attacks per second)", globalOutput.Speed),
++								s_format("/ (%.2f ^8(warcry cooldown)", globalOutput.ArcticHowlCooldown),
++								s_format("+ %.2f) ^8(warcry cast time)", globalOutput.ArcticHowlCastTime),
++								s_format("x %d ^8(stored uses)", storedUses),
++								s_format("= %d%%", globalOutput.ArcticHowlUptimeRatio),
++							}
++						end
++						local howlUptime = skillModList:Flag(nil, "Condition:WarcryMaxHit") and 100 or globalOutput.ArcticHowlUptimeRatio
++						skillModList:NewMod("ColdMin", "BASE", warcryMods:Sum("BASE", nil, "ArcticHowlColdMin") * howlUptime / 100, "Uptime Scaled Arctic Howl", ModFlag.Attack)
++						skillModList:NewMod("ColdMax", "BASE", warcryMods:Sum("BASE", nil, "ArcticHowlColdMax") * howlUptime / 100, "Uptime Scaled Arctic Howl", ModFlag.Attack)
++						globalOutput.ArcticHowlCalculated = true
+ 					elseif value.activeEffect.grantedEffect.name == "Intimidating Cry" and activeSkill.skillTypes[SkillType.Melee] and not globalOutput.IntimidatingCryCalculated then
+ 						globalOutput.CreateWarcryOffensiveCalcSection = true
+ 						globalOutput.IntimidatingCryDuration = calcSkillDuration(value.skillModList, value.skillCfg, value.skillData, env, enemyDB)
+@@ -4656,7 +4701,7 @@ local function calcOffence(env, actor, activeSkill)
+ 		-- Ancestrally Boosted attacks are also Empowered, so we need to check for the highest uptime among both lists
+ 		-- we can use these ratio flags to max the uptime for attacks/skills that guarantee Ancestrally Boosted or Empowered in specific cases like Crescendo III
+ 		local maxEmpoweredUptimeRatio = (skillModList:Flag(cfg, "MaxBoostedUptimeRatio") or skillModList:Flag(cfg, "MaxEmpoweredUptimeRatio")) and 100
+-		local warcryList = { "InfernalCryUptimeRatio", "WhispersUptimeRatio", "VampiricBoostUptimeRatio", "HolyflameBoostUptimeRatio" }
++		local warcryList = { "InfernalCryUptimeRatio", "WhispersUptimeRatio", "ArcticHowlUptimeRatio", "VampiricBoostUptimeRatio", "HolyflameBoostUptimeRatio" }
+ 		local ancestralBoostList = { "AncestralEmpowermentCombinedUptimeRatio", "AncestralEmpowermentUptimeRatio", "FistOfWarUptimeRatio", "AncestralBoostUptimeRatio", "AncestralCallUptimeRatio" }
+ 		local combinedList = {}
+ 		for _, ratio in ipairs(warcryList) do
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index cfa6e1f93..715a432b1 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -459,6 +459,13 @@ return {
+ 		{ format = "{2:output:InfernalEmpoweredCount}" , { breakdown = "InfernalEmpoweringWarcryCount" },},
+ 		{ format = "" },
+ 	},
++	{ label = "Arctic Howl", haveOutput = "ArcticHowlUptimeRatio",
++		{ format = "" },
++		{ format = "" },
++		{ format = "{0:output:ArcticHowlUptimeRatio}%", { breakdown = "ArcticHowlUptimeRatio" }, },
++		{ format = "{2:output:ArcticHowlEmpoweredCount}" },
++		{ format = "" },
++	},
+ 	{ label = "Whispers", haveOutput = "WhispersUptimeRatio",
+ 		{ format = "" },
+ 		{ format = "" },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 3711877de..92148bd85 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -247,7 +247,46 @@ local configSettings = {
+ 	{ var = "honedEdgeStacks", type = "count", label = "# of Honed Edge stacks:", ifSkill = "Sharpened Blades", tooltip = "Dismembering a target grants Honed Edge, which stacks up to 3 times.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:HonedEdge", "BASE", m_min(val, 3), "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Arctic Howl:", ifSkill = "Arctic Howl" },
++	{ var = "arcticHowlFrozenEnemy", type = "check", label = "Does the howl Hit a Frozen enemy?", ifSkill = "Arctic Howl", tooltip = "Arctic Howl only Empowers your Attacks and grants Allies added ^x3F6DB3Cold ^7Damage when an enemy is Frozen by it or a Frozen enemy is Hit.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ArcticHowlFrozenEnemy", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Lunar Blessing:", ifSkill = "Lunar Blessing" },
++	{ var = "lunarBlessingActive", type = "check", label = "Is the Lunar Blessing Buff active?", ifSkill = "Lunar Blessing", tooltip = "Lunar Blessing grants Damage Gained as Extra ^x3F6DB3Cold ^7Damage for 5 seconds, plus 0.2 seconds per ^xFF9922Rage ^7spent.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:LunarBlessingActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Mantra of Destruction:", ifSkill = "Mantra of Destruction" },
++	{ var = "mantraOfDestructionEmpowered", type = "check", label = "Is the Attack Empowered by the Mantra?", ifSkill = "Mantra of Destruction", tooltip = "Mantra of Destruction Empowers your next Quarterstaff Attack only, so the DPS shown assumes every Attack is Empowered.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:MantraOfDestructionEmpowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "ownHeavyStunBuildup", type = "count", label = "Your Heavy Stun Buildup (%):", ifSkill = { "Retaliate I", "Retaliate II", "Spar" }, tooltip = "How full your own Heavy Stun bar is, up to 100%.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:OwnHeavyStunBuildup", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "salvoSealsBroken", type = "count", label = "Seals broken per Attack:", ifMod = "ProjectilesPerSeal", tooltip = "Salvo gains a Seal every second, up to 6. Each Seal broken fires an additional Projectile.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:SealsBroken", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Shield Charge:", ifSkill = "Shield Charge" },
++	{ var = "shieldChargeDistance", type = "count", label = "Distance charged (% of maximum):", ifSkill = "Shield Charge", tooltip = "Shield Charge deals more Damage the further you charge.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ShieldChargeDistance", "BASE", m_min(val, 100), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Spell Totem:", ifSkill = "Spell Totem" },
++	{ var = "spellTotemCharges", type = "list", label = "Charges consumed:", ifSkill = "Spell Totem", tooltip = "Each Power Charge consumed grants 20% more Damage.\nEach Endurance Charge consumed grants 20% more Totem Life and Duration.", list = {{val="NONE",label="Not counted"},{val=3,label="3 Power"},{val=2,label="2 Power, 1 Endurance"},{val=1,label="1 Power, 2 Endurance"},{val=0,label="3 Endurance"}}, apply = function(val, modList, enemyModList)
++		if val ~= "NONE" then
++			modList:NewMod("Multiplier:SpellTotemPowerCharge", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++			modList:NewMod("Multiplier:SpellTotemEnduranceCharge", "BASE", 3 - val, "Config", { type = "Condition", var = "Combat" })
++		end
++	end },
++	{ var = "useStaffUnleash", type = "check", label = "Do you use Unleash on Cooldown?", ifFlag = "StaffUnleash", tooltip = "Unleash makes your next Repeatable Spell Repeat 2 times. The DPS averages this over its Cooldown and includes the time spent using it.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:UseStaffUnleash", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Volcano:", ifSkill = "Volcano" },
++	{ var = "volcanoStages", type = "count", label = "Volcano stages:", ifSkill = "Volcano", tooltip = "Each stage after the first makes the initial Eruption deal more Damage, up to 4 stages.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:VolcanoStageAfterFirst", "BASE", m_max(m_min(val, 4) - 1, 0), "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Tempest Bell:", ifSkill = "Tempest Bell" },
++	{ var = "bellHitsTaken", type = "count", label = "Hits taken by the Bell:", ifSkill = "Tempest Bell", tooltip = "With Quality, the Shockwave deals more Damage for each Hit the Bell has taken, up to 10.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:BellHitsTaken", "BASE", m_min(val, 10), "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "bellIgnited", type = "check", label = "Is the Bell Ignited?", ifSkill = "Tempest Bell", tooltip = "The Shockwave Gains Physical Damage as Extra Fire Damage while the Bell is Ignited.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:BellIgnited", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+@@ -738,6 +777,10 @@ local configSettings = {
+ 	{ var = "raiseSpidersSpiderCount", type = "count", label = "# of Spiders:", ifSkill = "Raise Spiders", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:RaisedSpider", "BASE", m_min(val, 20), "Config")
+ 	end },
++	{ label = "Raise Zombie:", ifSkill = "Raise Zombie" },
++	{ var = "zombiesEmpowered", type = "check", label = "Are your Zombies Empowered?", ifSkill = "Raise Zombie", tooltip = "Zombies created from Power Charges are Empowered. Each Power Charge also creates two Zombies that are not.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ZombiesEmpowered", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Raise Zombie:", ifSkill = "Raise Zombie", includeTransfigured = true, ifCond = "SummonedZombieInPast8Sec" },
+ 	{ var = "conditionSummonedZombieInPast8Sec", type = "check", label = "Summoned Zombie in past 8 Seconds?", ifCond = "SummonedZombieInPast8Sec", ifSkill = "Raise Zombie", includeTransfigured = true, apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:SummonedZombieInPast8Sec", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+-- 
+2.56.1.windows.1
+
