@@ -2856,9 +2856,9 @@ mod tests {
             let poe1 = defs(Game::Poe1).into_iter().find(|t| t.name == name).unwrap();
             assert!(poe1.schema["properties"].get("weapon_set").is_none(), "PoE1 {name} should not expose weapon_set");
         }
-        assert_eq!(weapon_set_arg(json!({}).as_object().unwrap()).unwrap(), None);
+        assert_eq!(weapon_set_arg(json!({}).as_object().unwrap()).ok().expect("missing weapon_set"), None);
         for ws in 0..=3 {
-            assert_eq!(weapon_set_arg(json!({ "weapon_set": ws }).as_object().unwrap()).unwrap(), Some(ws));
+            assert_eq!(weapon_set_arg(json!({ "weapon_set": ws }).as_object().unwrap()).ok().expect("valid weapon_set"), Some(ws));
         }
         for bad in [json!(-1), json!(4), json!(1.5)] {
             assert!(weapon_set_arg(json!({ "weapon_set": bad }).as_object().unwrap()).is_err(), "{bad}");

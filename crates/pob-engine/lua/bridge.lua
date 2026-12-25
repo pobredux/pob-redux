@@ -4056,7 +4056,7 @@ M.alloc_cost = function(p)
 	local main, asc, ws = 0, 0, 0
 	for _, id in ipairs(ids) do
 		local n = build.spec.nodes[tonumber(id)]
-		if n and not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" then
+		if n and not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" and not n.isCampaignReward then
 			if n.ascendancyName then
 				asc = asc + 1
 			elseif mode > 0 then
@@ -4091,7 +4091,7 @@ M.node_path = function(p)
 	end
 	local ids = array({})
 	for i, n in ipairs(path) do ids[i] = n.id end
-	local out = { id = node.id, path = ids, cost = #ids, weaponSetPassivesMoved = moved, allocated = node.alloc == true }
+	local out = { id = node.id, path = ids, cost = node.isCampaignReward and 0 or #ids, weaponSetPassivesMoved = moved, allocated = node.alloc == true }
 	if mode > 0 then
 		out.weaponSet = mode
 		out.blocked = opt(blocked)

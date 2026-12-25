@@ -36,7 +36,7 @@ fn alloc_node_and_trace_support_weapon_set_passives() {
         &engine,
         r#"local spec = launch.main.modes.BUILD.spec
         for id, node in pairs(spec.nodes) do
-            if not node.alloc and node.path and #node.path == 1 and node.type ~= "Keystone" and node.type ~= "Socket" and not node.containJewelSocket and not node.ascendancyName and not node.isMultipleChoiceVariant then
+            if not node.alloc and node.path and #node.path == 1 and node.type ~= "Keystone" and node.type ~= "Socket" and not node.containJewelSocket and not node.ascendancyName and not node.isMultipleChoiceVariant and not node.isCampaignReward then
                 return id
             end
         end
@@ -47,7 +47,7 @@ fn alloc_node_and_trace_support_weapon_set_passives() {
         &format!(
             r#"local spec = launch.main.modes.BUILD.spec
             for id, node in pairs(spec.nodes) do
-                if id ~= {first} and not node.alloc and node.path and #node.path == 1 and node.type ~= "Keystone" and node.type ~= "Socket" and not node.containJewelSocket and not node.ascendancyName and not node.isMultipleChoiceVariant then
+                if id ~= {first} and not node.alloc and node.path and #node.path == 1 and node.type ~= "Keystone" and node.type ~= "Socket" and not node.containJewelSocket and not node.ascendancyName and not node.isMultipleChoiceVariant and not node.isCampaignReward then
                     return id
                 end
             end
