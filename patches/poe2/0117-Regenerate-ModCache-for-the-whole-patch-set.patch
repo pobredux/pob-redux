@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 21:21:09 -0800
+Date: Thu, 24 Dec 2026 21:29:59 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2168 +++++++++++++++++++++--------------------
- 1 file changed, 1129 insertions(+), 1039 deletions(-)
+ src/Data/ModCache.lua | 2170 +++++++++++++++++++++--------------------
+ 1 file changed, 1130 insertions(+), 1040 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..fe7ae44bd 100644
+index aca8ed6bf..74ad7b5e2 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -3887,7 +3887,7 @@ index aca8ed6bf..fe7ae44bd 100644
  c["Detonator skills have 10% increased Area of Effect"]={{[1]={[1]={skillType=241,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=10}},nil}
  c["Detonator skills have 40% increased Area of Effect"]={{[1]={[1]={skillType=241,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=40}},nil}
  c["Detonator skills have 8% increased Area of Effect"]={{[1]={[1]={skillType=241,type="SkillType"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=8}},nil}
-@@ -8519,8 +8633,9 @@ c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more"]={
+@@ -8519,27 +8633,26 @@ c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more"]={
  c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended"]={nil,"Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended "}
  c["Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster"]={nil,"Dodging can expend up to 2 Owl Feathers, granting Primal Bounty 100% more Empowerment effect per additional Feather expended Gain Owl Feathers 50% faster "}
  c["Double Activation Delay of Curses"]={{[1]={flags=0,keywordFlags=0,name="CurseDelay",type="MORE",value=100}},nil}
@@ -3898,7 +3898,10 @@ index aca8ed6bf..fe7ae44bd 100644
  c["Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life"]={nil,"Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life "}
  c["Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life +25% of Armour also applies to Fire Damage"]={nil,"Drop Ignited Ground while moving, which lasts 8 seconds and Ignites as though dealing Fire Damage equal to 10% of your maximum Life +25% of Armour also applies to Fire Damage "}
  c["Drop Shocked Ground while moving, lasting 8 seconds"]={nil,"Drop Shocked Ground while moving, lasting 8 seconds "}
-@@ -8530,16 +8645,14 @@ c["Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or B
+ c["During Effect, 6% reduced Damage taken of each Element for which your Uncapped Elemental Resistance is lowest"]={{[1]={[1]={stat="LightningResistTotal",thresholdStat="ColdResistTotal",type="StatThreshold",upper=true},[2]={stat="LightningResistTotal",thresholdStat="FireResistTotal",type="StatThreshold",upper=true},flags=0,keywordFlags=0,name="LightningDamageTaken",type="INC",value=-6},[2]={[1]={stat="ColdResistTotal",thresholdStat="LightningResistTotal",type="StatThreshold",upper=true},[2]={stat="ColdResistTotal",thresholdStat="FireResistTotal",type="StatThreshold",upper=true},flags=0,keywordFlags=0,name="ColdDamageTaken",type="INC",value=-6},[3]={[1]={stat="FireResistTotal",thresholdStat="LightningResistTotal",type="StatThreshold",upper=true},[2]={stat="FireResistTotal",thresholdStat="ColdResistTotal",type="StatThreshold",upper=true},flags=0,keywordFlags=0,name="FireDamageTaken",type="INC",value=-6}},nil}
+ c["During Effect, Damage Penetrates 7% Resistance of each Element for which your Uncapped Elemental Resistance is highest"]={{[1]={[1]={stat="LightningResistTotal",thresholdStat="ColdResistTotal",type="StatThreshold"},[2]={stat="LightningResistTotal",thresholdStat="FireResistTotal",type="StatThreshold"},flags=0,keywordFlags=0,name="LightningPenetration",type="BASE",value=7},[2]={[1]={stat="ColdResistTotal",thresholdStat="LightningResistTotal",type="StatThreshold"},[2]={stat="ColdResistTotal",thresholdStat="FireResistTotal",type="StatThreshold"},flags=0,keywordFlags=0,name="ColdPenetration",type="BASE",value=7},[3]={[1]={stat="FireResistTotal",thresholdStat="LightningResistTotal",type="StatThreshold"},[2]={stat="FireResistTotal",thresholdStat="ColdResistTotal",type="StatThreshold"},flags=0,keywordFlags=0,name="FirePenetration",type="BASE",value=7}},nil}
+-c["Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow"]={nil,"Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow "}
++c["Each Arrow fired is a Crescendo, Splinter, Reversing, Diamond, Covetous, or Blunt Arrow"]={{[1]={flags=0,keywordFlags=0,name="SpecialArrows",type="FLAG",value=true},[2]={[1]={type="Condition",var="CrescendoArrow"},flags=0,keywordFlags=2048,name="ChainCountMax",type="BASE",value=6},[3]={[1]={type="Condition",var="SplinterArrow"},flags=0,keywordFlags=2048,name="SplitCount",type="BASE",value=6},[4]={[1]={type="Condition",var="ReversingArrow"},flags=0,keywordFlags=2048,name="PierceAllTargets",type="FLAG",value=true},[5]={[1]={type="Condition",var="DiamondArrow"},flags=1024,keywordFlags=2048,name="CritChanceLucky",type="FLAG",value=true},[6]={[1]={type="Condition",var="DiamondArrow"},flags=1024,keywordFlags=2048,name="CritMultiplier",type="INC",value=60},[7]={[1]={type="Condition",var="BluntArrow"},flags=1024,keywordFlags=2048,name="EnemyHeavyStunBuildup",type="INC",value=600}},nil}
  c["Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds"]={nil,"Eat a Soul when you Hit a Unique Enemy, no more than once every 0.5 seconds "}
  c["Eat a Soul when you Hit an enemy with an Open Weakness"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness "}
  c["Eat a Soul when you Hit an enemy with an Open Weakness 100% of damage taken from enemies with an Open Weakness Recouped as Life"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness 100% of damage taken from enemies with an Open Weakness Recouped as Life "}

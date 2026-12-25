@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 21:29:59 -0800
+Subject: [PATCH] Add the special Arrows of Cadiro's Gambit
+
+Config picks which Arrow is fired. The effects follow the game's keyword text. The Return of Reversing Arrows is not counted.
+---
+ src/Modules/ConfigOptions.lua | 5 +++++
+ src/Modules/ModParser.lua     | 9 +++++++++
+ 2 files changed, 14 insertions(+)
+
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 06520b79a..ce5b77e01 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1826,6 +1826,11 @@ Huge sets the radius to 11.
+ 	{ var = "warcriesOnFissures", type = "float", label = "Warcries near your Fissures per second:", ifFlag = "WarcriesAftershockFissures", tooltip = "Each Warcry makes your Molten Fissures cause an Aftershock.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:WarcriesOnFissures", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "specialArrow", type = "list", label = "Arrow fired:", ifFlag = "SpecialArrows", tooltip = "Each Arrow is one of six types.\nCrescendo: Chains 6 additional times.\nSplinter: Splits towards 6 targets.\nReversing: Pierces all targets and Returns. The Return is not counted.\nDiamond: Critical Hit Chance is Lucky and 60% increased Critical Damage Bonus.\nBlunt: 600% increased Stun Buildup.\nCovetous Arrows only change the Rarity of dropped items.", list = {{val="NONE",label="No bonus"},{val="Crescendo",label="Crescendo"},{val="Splinter",label="Splinter"},{val="Reversing",label="Reversing"},{val="Diamond",label="Diamond"},{val="Blunt",label="Blunt"}}, apply = function(val, modList, enemyModList)
++		if val ~= "NONE" then
++			modList:NewMod("Condition:"..val.."Arrow", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++		end
++	end },
+ 	{ var = "conditionBlockedRecently", type = "check", label = "Have you Blocked Recently?", ifCond = "BlockedRecently", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:BlockedRecently", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 8ff2f9c29..c7d4b4eb8 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5685,6 +5685,15 @@ local specialModList = {
+ 	["arrows pierce (%d+) targets?"] = function(num) return { mod("PierceCount", "BASE", num, nil, 0, KeywordFlag.Arrow) } end,
+ 	["always pierce with arrows"] = { flag("PierceAllTargets", nil, 0, KeywordFlag.Arrow) },
+ 	["arrows always pierce"] = { flag("PierceAllTargets", nil, 0, KeywordFlag.Arrow) },
++	["each arrow fired is a crescendo, splinter, reversing, diamond, covetous, or blunt arrow"] = {
++		flag("SpecialArrows"),
++		mod("ChainCountMax", "BASE", 6, nil, 0, KeywordFlag.Arrow, { type = "Condition", var = "CrescendoArrow" }),
++		mod("SplitCount", "BASE", 6, nil, 0, KeywordFlag.Arrow, { type = "Condition", var = "SplinterArrow" }),
++		flag("PierceAllTargets", nil, 0, KeywordFlag.Arrow, { type = "Condition", var = "ReversingArrow" }),
++		flag("CritChanceLucky", nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "Condition", var = "DiamondArrow" }),
++		mod("CritMultiplier", "INC", 60, nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "Condition", var = "DiamondArrow" }),
++		mod("EnemyHeavyStunBuildup", "INC", 600, nil, ModFlag.Projectile, KeywordFlag.Arrow, { type = "Condition", var = "BluntArrow" }),
++	},
+ 	["arrows pierce all targets"] = { flag("PierceAllTargets", nil, 0, KeywordFlag.Arrow) },
+ 	["arrows that pierce cause bleeding"] = { mod("BleedChance", "BASE", 100, nil, 0, KeywordFlag.Arrow, { type = "StatThreshold", stat = "PierceCount", threshold = 1 }) },
+ 	["arrows that pierce have (%d+)%% chance to cause bleeding"] = function(num) return { mod("BleedChance", "BASE", num, nil, 0, KeywordFlag.Arrow, { type = "StatThreshold", stat = "PierceCount", threshold = 1 }) } end,
+-- 
+2.56.1.windows.1
+
