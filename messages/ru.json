@@ -3060,6 +3060,7 @@
   "import_check_unknown": "Это не код билда, не XML PoB и не ссылка.",
   "import_check_damaged": "Код повреждён или обрезан. Скопируйте его ещё раз.",
   "import_check_site": "Билды по этой ссылке не поддерживаются.",
+  "import_check_copy_code": "Ссылки Solved Exile нельзя прочитать напрямую. Откройте билд на сайте, нажмите «Copy code» и вставьте код сюда.",
   "import_check_not_build": "Это не билд Path of Building.",
   "import_check_link": "Ссылка {site}",
   "import_fetching": "Загрузка…",

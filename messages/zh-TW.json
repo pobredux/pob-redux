@@ -2406,6 +2406,7 @@
   "import_check_unknown": "這不是構築代碼、PoB XML 或連結。",
   "import_check_damaged": "代碼已損壞或不完整，請重新複製。",
   "import_check_site": "不支援此連結中的構築。",
+  "import_check_copy_code": "無法直接讀取 Solved Exile 連結。請在該網站開啟構築，使用「Copy code」複製代碼並貼到此處。",
   "import_check_not_build": "這不是 Path of Building 構築。",
   "import_check_link": "{site} 連結",
   "import_fetching": "獲取中…",

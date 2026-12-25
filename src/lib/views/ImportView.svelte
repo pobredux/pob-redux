@@ -1103,7 +1103,7 @@
   const checkProblem = $derived(
     codeCheck?.kind !== "bad"
       ? null
-      : { unknown: m.import_check_unknown, damaged: m.import_check_damaged, site: m.import_check_site, notBuild: m.import_check_not_build }[codeCheck.why](),
+      : { unknown: m.import_check_unknown, damaged: m.import_check_damaged, site: m.import_check_site, copyCode: m.import_check_copy_code, notBuild: m.import_check_not_build }[codeCheck.why](),
   );
   const fileTypes = $derived(game.isPoe2 ? ["xml", "build"] : ["xml"]);
   const fileTypesText = $derived(fileTypes.map((t) => `.${t}`).join(", "));

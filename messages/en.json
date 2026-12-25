@@ -3077,6 +3077,7 @@
   "import_check_unknown": "This is not a build code, PoB XML or link.",
   "import_check_damaged": "This code is damaged or cut off. Copy it again.",
   "import_check_site": "Builds from this link are not supported.",
+  "import_check_copy_code": "Solved Exile links cannot be read directly. Open the build there, use Copy code and paste the code here.",
   "import_check_not_build": "This is not a Path of Building build.",
   "import_check_link": "{site} link",
   "import_fetching": "Fetching…",

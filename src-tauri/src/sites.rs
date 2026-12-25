@@ -8,6 +8,14 @@ use crate::game::Game;
 
 pub const SUPPORTED: &str = "Maxroll, Mobalytics, pobb.in, pob.codes, poe.ninja, poe2db.tw, poedb.tw, Pastebin.com, PastebinP.com, Rentry.co";
 
+/// Solved Exile has no public address for a build's code.
+pub fn needs_copied_code(url: &str) -> bool {
+    let rest = url.trim();
+    let Some(rest) = rest.strip_prefix("https://").or_else(|| rest.strip_prefix("http://")) else { return false };
+    let host = rest.split(['/', '?', '#']).next().unwrap_or_default().to_ascii_lowercase();
+    matches!(host.as_str(), "solvedexile.com" | "www.solvedexile.com" | "app.solvedexile.com")
+}
+
 /// Map a share URL to (site label, raw-code download URL).
 pub fn download_url(url: &str) -> Option<(&'static str, String)> {
     let rest = url.trim();
@@ -94,7 +102,15 @@ pub fn upload_target(game: Game, site: &str) -> Option<&'static UploadTarget> {
 
 #[cfg(test)]
 mod tests {
-    use super::{download_url, upload_target, Game};
+    use super::{download_url, needs_copied_code, upload_target, Game};
+
+    #[test]
+    fn solved_exile_links_need_a_copied_code() {
+        assert!(needs_copied_code("https://app.solvedexile.com/preview#b=abc123"));
+        assert!(needs_copied_code("https://app.solvedexile.com/u/someone"));
+        assert!(!needs_copied_code("https://notsolvedexile.com/u/someone"));
+        assert!(!needs_copied_code("https://pobb.in/abc"));
+    }
 
     #[test]
     fn upload_targets_are_downloadable() {

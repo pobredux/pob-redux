@@ -1,0 +1,405 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 17:06:28 -0800
+Subject: [PATCH] Let supports for a Totem gem reach the Totem's skill, and
+ count more gem and item effects
+
+---
+ src/Data/SkillStatMap.lua     | 58 ++++++++++++++++++++++++++++++--
+ src/Data/Skills/act_str.lua   | 12 +++++++
+ src/Modules/CalcOffence.lua   | 18 ++++++++--
+ src/Modules/CalcPerform.lua   | 21 +++++-------
+ src/Modules/CalcSections.lua  |  1 +
+ src/Modules/CalcSetup.lua     |  1 +
+ src/Modules/CalcTools.lua     | 12 ++++++-
+ src/Modules/ConfigOptions.lua | 63 +++++++++++++++++++++++++++++++++++
+ src/Modules/ModParser.lua     |  9 +++++
+ 9 files changed, 177 insertions(+), 18 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 58e0fa592..9dc0661b8 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2910,6 +2910,58 @@ return function(mod, flag, skill)
+ 	mod("LifeRegenPercent", "BASE", nil, 0, KeywordFlag.Totem),
+ 	div = 60,
+ },
++["support_echoing_cry_warcry_monster_power_+%_final"] = {
++	mod("CountedWarcryPower", "MORE", nil),
++},
++["shield_wall_damage_+%_final_when_slammed"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "ShieldWallDestroyedByYou" }),
++},
++["support_thrill_of_the_kill_buff_shock_chance_+%"] = {
++	mod("EnemyShockChance", "INC", nil, 0, 0, { type = "Condition", var = "ThrillOfTheKillActive" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Thrill of the Kill" }),
++},
++["gain_X_tasalios_perfection_on_perfect_timing"] = {
++	mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "TasaliosRhythm", limit = 3 }),
++	value = 15,
++},
++["apply_attack_projectile_weakness_%_on_knockback"] = {
++	-- Display only: applied by the Punch Through option in Config
++},
++["physical_damage_taken_%_as_lightning"] = {
++	mod("PhysicalDamageFromHitsTakenAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "InStormshroud" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Stormshroud" }),
++},
++["hit_damage_electrocute_multiplier_+%_final_granted_while_within_stormshroud"] = {
++	mod("EnemyElectrocuteBuildup", "MORE", nil, 0, 0, { type = "Condition", var = "InStormshroud" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Stormshroud" }),
++},
++["arctic_tomb_armour_+%_final_per_stage"] = {
++	mod("Armour", "MORE", nil, 0, 0, { type = "Multiplier", var = "ArcticTombStages", limit = 10 }, { type = "GlobalEffect", effectType = "Buff", effectName = "Arctic Tomb" }),
++},
++["skill_leylines_all_damage_%_to_gain_as_fire"] = {
++	mod("DamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "OnOakswornPath" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Oaksworn Flame" }),
++},
++["twister_gain_%_elemental_damage_of_corresponding_type"] = {
++	mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "SquallCold" }),
++	mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "SquallFire" }),
++	mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "SquallLightning" }),
++},
++["active_skill_base_elemental_damage_to_deal_per_minute"] = {
++	skill("ColdDot", nil, { type = "Condition", var = "TornadoCold" }),
++	skill("FireDot", nil, { type = "Condition", var = "TornadoFire" }),
++	skill("LightningDot", nil, { type = "Condition", var = "TornadoLightning" }),
++	div = 60,
++},
++["skill_deal_X_chaos_damage_per_decay_consumed"] = {
++	mod("ChaosMin", "BASE", nil, 0, 0, { type = "Multiplier", var = "DecayConsumed" }),
++	mod("ChaosMax", "BASE", nil, 0, 0, { type = "Multiplier", var = "DecayConsumed" }),
++},
++["chance_for_exerted_attacks_to_not_reduce_count_%"] = {
++	mod("EmpowermentNotCountedChance", "BASE", nil),
++},
++["totem_skill_skill_speed_+%_per_second_of_totem_current_lifetime_up_to_cap"] = {
++	mod("Speed", "INC", nil, 0, KeywordFlag.Totem, { type = "Multiplier", var = "EscalatingTotemSeconds", limit = 4 }),
++},
++["totem_skill_skill_speed_+%_from_totem_current_lifetime_cap"] = {
++	-- Display only
++},
+ ["support_splinter_totem_damage_+%_final_each_splinter"] = {
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "TotemSplinteredOnce" }),
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "TotemSplinteredTwice" }),
+@@ -3441,7 +3493,8 @@ return function(mod, flag, skill)
+ -- Parry
+ ["base_skill_applies_parry"] = {
+ 	{
+-		mod("DamageTaken", "MORE", 50, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
++		mod("DamageTaken", "MORE", 50, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells", neg = true }),
++		mod("DamageTaken", "MORE", 50, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells" }),
+ 		value = 50,
+ 	},
+ 	{
+@@ -3458,7 +3511,8 @@ return function(mod, flag, skill)
+ 	},
+ },
+ ["base_parry_buff_damage_taken_+%_final_to_apply"] = {
+-	mod("DamageTaken", "MORE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
++	mod("DamageTaken", "MORE", nil, ModFlag.Attack, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells", neg = true }),
++	mod("DamageTaken", "MORE", nil, ModFlag.Spell, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }, { type = "ActorCondition", actor = "enemy", var = "ParryAffectsSpells" }),
+ 	flag("CannotEvade", { type = "GlobalEffect", effectType = "Debuff", effectName = "Parry Debuff", effectCond = "ParryActive" }, { type = "Condition", var = "Effective" }),
+ 	skill("parryDebuffBaseMagnitude", nil),
+ 	flag("CanParry", { type = "Condition", var = "CannotParry", neg = true }),
+diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
+index 20a5cf17f..83c27e212 100644
+--- a/src/Data/Skills/act_str.lua
++++ b/src/Data/Skills/act_str.lua
+@@ -6015,6 +6015,9 @@ skills["ForgeHammerPlayer"] = {
+ 				duration = true, -- duration stat with Duration type
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
++			baseMods = {
++				skill("moltenFissure", true),
++			},
+ 			constantStats = {
+ 				{ "attack_maximum_action_distance_+", 40 },
+ 				{ "forge_hammer_maximum_hammers", 1 },
+@@ -6618,6 +6621,9 @@ skills["BearFuryOfTheMountainPlayer"] = {
+ 				duration = true, -- duration stat with Duration type
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
++			baseMods = {
++				skill("moltenFissure", true),
++			},
+ 			constantStats = {
+ 				{ "base_skill_effect_duration", 12000 },
+ 				{ "active_skill_base_physical_damage_%_to_convert_to_fire", 80 },
+@@ -14148,6 +14154,9 @@ skills["MoltenCrashPlayer"] = {
+ 				duration = true, -- duration stat with Duration type
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
++			baseMods = {
++				skill("moltenFissure", true),
++			},
+ 			constantStats = {
+ 				{ "molten_crash_number_of_additional_fissures_from_rage_consumption", 1 },
+ 				{ "base_skill_effect_duration", 8000 },
+@@ -20249,6 +20258,9 @@ skills["VolcanicFissurePlayer"] = {
+ 				duration = true, -- duration stat with Duration type
+ 				melee = true, -- melee attack type or stat, and not a projectile
+ 			},
++			baseMods = {
++				skill("moltenFissure", true),
++			},
+ 			constantStats = {
+ 				{ "base_skill_effect_duration", 12000 },
+ 				{ "active_skill_base_physical_damage_%_to_convert_to_fire", 80 },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 1731262fc..d634b84b1 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2170,6 +2170,12 @@ local function calcOffence(env, actor, activeSkill)
+ 		local count = m_max(skillModList:Sum("BASE", skillCfg, "FissureCount"), 1) + skillModList:Sum("BASE", skillCfg, "AdditionalFissureCount")
+ 		output.FissuresPerUse = count + skillModList:Sum("BASE", skillCfg, "AdditionalFissureChance") / 100
+ 		output.FissureBranches = skillModList:Sum("BASE", skillCfg, "FissureBranches") + skillModList:Sum("BASE", skillCfg, "FissureBranchChance") / 100
++		if skillData.moltenFissure then
++			local hitting = skillModList:Sum("BASE", skillCfg, "Multiplier:MoltenFissuresHitting")
++			if hitting > 1 then
++				skillModList:NewMod("DPS", "MORE", (hitting - 1) * 100, "Fissures hitting the target")
++			end
++		end
+ 	end
+ 	for _, ailment in ipairs({ "Freeze", "Electrocute" }) do
+ 		local extra = skillModList:Sum("BASE", skillCfg, ailment.."Consumptions")
+@@ -4295,8 +4301,8 @@ local function calcOffence(env, actor, activeSkill)
+ 					elseif value.activeEffect.grantedEffect.name == "Whispers of the Damned" and activeSkill.skillTypes[SkillType.Attack] and not globalOutput.WhispersCalculated then
+ 						globalOutput.CreateWarcryOffensiveCalcSection = true
+ 						local warcryMods = value.skillModList
+-						local baseEmpowers = m_floor(m_min(warcryPower, warcryMods:Sum("BASE", nil, "WarcryPowerCap")) / warcryMods:Sum("BASE", nil, "WarcryPowerPer"))
+-						globalOutput.WhispersEmpoweredCount = baseEmpowers > 0 and (baseEmpowers + warcryMods:Sum("BASE", nil, "ExtraEmpoweredAttacks")) * warcryMods:More(nil, "ExtraEmpoweredAttacks") or 0
++						local baseEmpowers = m_floor(m_min(warcryPower * warcryMods:More(nil, "CountedWarcryPower"), warcryMods:Sum("BASE", nil, "WarcryPowerCap")) / warcryMods:Sum("BASE", nil, "WarcryPowerPer"))
++						globalOutput.WhispersEmpoweredCount = baseEmpowers > 0 and (baseEmpowers + warcryMods:Sum("BASE", nil, "ExtraEmpoweredAttacks")) * warcryMods:More(nil, "ExtraEmpoweredAttacks") / (1 - m_min(warcryMods:Sum("BASE", nil, "EmpowermentNotCountedChance"), 95) / 100) or 0
+ 						globalOutput.WhispersCooldown = calcSkillCooldown(warcryMods, value.skillCfg, value.skillData)
+ 						globalOutput.WhispersCastTime = calcWarcryCastTime(warcryMods, value.skillCfg, value.skillData, actor)
+ 						local storedUses = (value.skillData.storedUses or 1) + warcryMods:Sum("BASE", value.skillCfg, "AdditionalCooldownUses")
+@@ -4916,6 +4922,11 @@ local function calcOffence(env, actor, activeSkill)
+ 		if activeSkill.skillTypes[SkillType.Slam] and not skillData.cannotCauseAftershock then
+ 			output.AftershockChance = skillModList:Sum("BASE", cfg, "AftershockChance")
+ 			output.AftershockEffect = 1 + output.AftershockChance / 100 * skillModList:More(cfg, "AftershockDamage")
++			local fissureSlams = skillData.moltenFissure and m_min(skillModList:Sum("BASE", cfg, "Multiplier:MoltenFissureSlams"), 2) or 0
++			if fissureSlams > 0 and globalOutput.Speed > 0 then
++				output.FissureAftershocks = fissureSlams / globalOutput.Speed
++				output.AftershockEffect = output.AftershockEffect + output.FissureAftershocks * skillModList:More(cfg, "AftershockDamage")
++			end
+ 		end
+ 
+ 		output.DpsMultiplier = ( skillData.dpsMultiplier or 1 ) * calcLib.mod(skillModList, skillCfg, "DPS") * output.AftershockEffect
+@@ -5147,7 +5158,8 @@ local function calcOffence(env, actor, activeSkill)
+ 					or ((damageType == "Lightning" or damageType == "Cold" or damageType == "Fire") and skillModList:Flag(cfg, "ElementalLuckHits")) then
+ 						damageTypeLuckyChance = 1
+ 					else
+-						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", cfg, damageType.."LuckyHitsChance", "LuckyHitsChance"), 100) / 100
++						local critLuckyChance = pass == 1 and skillModList:Sum("BASE", cfg, "CritLuckyChance") or 0
++						damageTypeLuckyChance = m_min(skillModList:Sum("BASE", cfg, damageType.."LuckyHitsChance", "LuckyHitsChance") + critLuckyChance, 100) / 100
+ 					end
+ 					damageTypeHitAvg = averageHitRoll(damageTypeHitMin, damageTypeHitMax, damageTypeLuckyChance)
+ 
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index d4cbbc531..e6a1fe9b5 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -2253,11 +2253,15 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		end
+ 	end
+ 
+-	local effectInc = modDB:Sum("INC", {actor = "player"}, "CharmEffect")
+-	local effectIncMagic = modDB:Sum("INC", {actor = "player"}, "MagicCharmEffect")
+ 	local charmLimit = m_min(modDB:Override(nil, "CharmLimit") or modDB:Sum("BASE", nil, "CharmLimit"), 6)
+-
++	local equippedCharmCount = 0
++	for _ in pairs(env.equippedCharms or {}) do
++		equippedCharmCount = equippedCharmCount + 1
++	end
+ 	output.CharmLimit = charmLimit
++	output.EmptyCharms = m_max(0, charmLimit - equippedCharmCount)
++	local effectInc = modDB:Sum("INC", {actor = "player"}, "CharmEffect")
++	local effectIncMagic = modDB:Sum("INC", {actor = "player"}, "MagicCharmEffect")
+ 
+ 	-- charm breakdown
+ 	if breakdown then
+@@ -2315,7 +2319,6 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 			return (a.id or 0) < (b.id or 0)
+ 		end)
+ 		local cannotUseCharms = modDB:Flag(nil, "CannotUseCharms")
+-		local originalCharmLimit = charmLimit
+ 		for _, item in ipairs(orderedCharms) do
+ 			if charmLimit <= 0 then
+ 				break
+@@ -2329,13 +2332,6 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 				calcCharmMods(item, item.baseName, item.buffModList, item.modList, charmBuffs, charmBuffsPerBase)
+ 			end
+ 		end
+-		local equippedCount = 0
+-		if env.equippedCharms then
+-			for _ in pairs(env.equippedCharms) do
+-				equippedCount = equippedCount + 1
+-			end
+-		end
+-		output.EmptyCharms = m_max(0, originalCharmLimit - equippedCount)
+ 		for charmCond, status in pairs(charmConditions) do
+ 			modDB.conditions[charmCond] = status
+ 		end
+@@ -2716,6 +2712,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 					local skillCfg = skillCfg
+ 					local modStore = skillModList or modDB
+ 					local warcryPower = modDB:Override(nil, "WarcryPower") or m_max((modDB:Sum("BASE", nil, "WarcryPower") or 0) * (1 + (modDB:Sum("INC", nil, "WarcryPower") or 0)/100), (modDB:Sum("BASE", nil, "MinimumWarcryPower") or 0))
++					warcryPower = warcryPower * skillModList:More(nil, "CountedWarcryPower")
+ 					local powerCap = skillModList:Sum("BASE", nil, "WarcryPowerCap")
+ 					local powerPer = skillModList:Sum("BASE", nil, "WarcryPowerPer")
+ 					local baseEmpowers = m_floor(m_min(warcryPower, powerCap) / powerPer)
+@@ -2723,7 +2720,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 					local baseEmpowers = modStore:Sum("BASE", env.player.mainSkill.skillCfg, warcryName.."EmpoweredAttacks") + baseEmpowers
+ 					if baseEmpowers > 0 then
+ 						local extraEmpowers = modStore:Sum("BASE", nil, "ExtraEmpoweredAttacks") or 0
+-						local EmpowerMultiplier = modStore:More(nil, "ExtraEmpoweredAttacks")
++						local EmpowerMultiplier = modStore:More(nil, "ExtraEmpoweredAttacks") / (1 - m_min(modStore:Sum("BASE", nil, "EmpowermentNotCountedChance"), 95) / 100)
+ 						local totalEmpowers = (baseEmpowers + extraEmpowers) * EmpowerMultiplier
+ 						env.player.modDB:NewMod("Num"..warcryName.."Empowers", "BASE", totalEmpowers)
+ 						if not warcryList[buff.name] then
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 6e77da9b3..40ecfe0ef 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1712,6 +1712,7 @@ return {
+ 	{ label = "Valour per Use", haveOutput = "ValourPerGloryUse", { format = "{1:output:ValourPerGloryUse}", { modName = "ValourPerGlory" }, }, },
+ 	{ label = "Fissures per Use", haveOutput = "FissuresPerUse", { format = "{2:output:FissuresPerUse}", { modName = { "FissureCount", "AdditionalFissureCount", "AdditionalFissureChance" }, cfg = "skill" }, }, },
+ 	{ label = "Fissure Branches", haveOutput = "FissureBranches", { format = "{2:output:FissureBranches}", { modName = { "FissureBranches", "FissureBranchChance" }, cfg = "skill" }, }, },
++	{ label = "Fissure Aftershocks", haveOutput = "FissureAftershocks", { format = "{2:output:FissureAftershocks} per use", }, },
+ 	{ label = "Freeze Consumptions", haveOutput = "FreezeConsumptions", { format = "{2:output:FreezeConsumptions}", { modName = "FreezeConsumptions", cfg = "skill" }, }, },
+ 	{ label = "Elec. Consumptions", haveOutput = "ElectrocuteConsumptions", { format = "{2:output:ElectrocuteConsumptions}", { modName = "ElectrocuteConsumptions", cfg = "skill" }, }, },
+ 	{ label = "Chance to Rearm", haveOutput = "HazardRearmChance", { format = "{2:mod:1}%", { modName = "HazardRearmChance", modType = "BASE", cfg = "skill"}, }, },
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 5db845190..7a7222edd 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1607,6 +1607,7 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 				item = nil
+ 			elseif item and item.type == "Charm" then
+ 				env.equippedCharms[item] = true
++				env.modDB:NewMod("Multiplier:EquippedCharm", "BASE", 1, "Charm")
+ 				if slot.active then
+ 					env.charms[item] = true
+ 				end
+diff --git a/src/Modules/CalcTools.lua b/src/Modules/CalcTools.lua
+index fe7e67cd9..355d3a2b8 100644
+--- a/src/Modules/CalcTools.lua
++++ b/src/Modules/CalcTools.lua
+@@ -147,7 +147,17 @@ function calcLib.canGrantedEffectSupportActiveSkill(grantedEffect, activeSkill)
+ 	if grantedEffect.isTrigger and activeSkill.actor.enemy.player ~= activeSkill.actor then
+ 		return false
+ 	end
+-	return not grantedEffect.requireSkillTypes[1] or calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, effectiveSkillTypes, effectiveMinionTypes)
++	if not grantedEffect.requireSkillTypes[1] or calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, effectiveSkillTypes, effectiveMinionTypes) then
++		return true
++	end
++	local gemData = activeSkill.activeEffect.gemData
++	if effectiveSkillTypes[SkillType.UsedByTotem] and gemData and gemData.grantedEffect.skillTypes[SkillType.SummonsTotem] then
++		-- Supports for the Totem gem also reach the skill that the Totem uses.
++		local totemSkillTypes = copyTable(effectiveSkillTypes, true)
++		totemSkillTypes[SkillType.SummonsTotem] = true
++		return calcLib.doesTypeExpressionMatch(grantedEffect.requireSkillTypes, totemSkillTypes, effectiveMinionTypes)
++	end
++	return false
+ end
+ 
+ -- Check if given gem is of the given type ("all", "strength", "melee", etc)
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 659d6b3fe..8e01629c3 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -246,6 +246,69 @@ local configSettings = {
+ 	{ var = "bellShocked", type = "check", label = "Is the Bell Shocked or Electrocuted?", ifSkill = "Tempest Bell", tooltip = "The Shockwave Gains Physical Damage as Extra Lightning Damage while the Bell is Shocked or Electrocuted.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:BellShockedOrElectrocuted", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Arctic Tomb:", ifSkill = "Arctic Tomb" },
++	{ var = "arcticTombStages", type = "count", label = "Arctic Tomb stages:", ifSkill = "Arctic Tomb", tooltip = "Each stage grants more Armour, up to 10 stages.\nAll stages are lost when an Enemy Hits you.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ArcticTombStages", "BASE", m_min(val, 10), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Grim Pillars:", ifSkill = "Grim Pillars" },
++	{ var = "grimPillarsHitting", type = "count", label = "Pillars hitting the target:", ifSkill = "Grim Pillars", tooltip = "One use creates 5 Grim Pillars.", apply = function(val, modList, enemyModList)
++		modList:NewMod("DPS", "MORE", (m_max(m_min(val, 20), 1) - 1) * 100, "Config", { type = "SkillName", skillName = "Grim Pillars" })
++	end },
++	{ label = "Herald of Chayula:", ifSkill = "Herald of Chayula" },
++	{ var = "heraldOfChayulaDecay", type = "count", label = "Decay Consumed by the explosion:", ifSkill = "Herald of Chayula", tooltip = "The explosion deals 1 base Chaos Damage per Decay Consumed.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:DecayConsumed", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Molten Fissures:", ifSkill = { "Volcanic Fissure", "Forge Hammer", "Molten Crash", "Fury of the Mountain" } },
++	{ var = "moltenFissuresHitting", type = "count", label = "Fissures hitting the target:", ifSkill = { "Volcanic Fissure", "Forge Hammer", "Molten Crash", "Fury of the Mountain" }, tooltip = "How many Molten Fissures the target stands on.\nThe default is 1.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:MoltenFissuresHitting", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "moltenFissureSlams", type = "count", label = "Slams on your Fissures per second:", ifSkill = { "Volcanic Fissure", "Forge Hammer", "Molten Crash", "Fury of the Mountain" }, tooltip = "Hitting a Molten Fissure with a different Slam makes it cause an Aftershock, up to once every 0.5 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:MoltenFissureSlams", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Oaksworn Flame:", ifSkill = "Oaksworn Flame" },
++	{ var = "onOakswornPath", type = "check", label = "Are you on an Oaksworn Path?", ifSkill = "Oaksworn Flame", tooltip = "Standing on an Oaksworn Path grants Damage Gained as Extra Fire Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:OnOakswornPath", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Punch Through:", ifSkill = "Punch Through" },
++	{ var = "punchThroughEasyTarget", type = "check", label = "Does the enemy have Easy Target?", ifSkill = "Punch Through", tooltip = "The next Projectile Attack Hit against the enemy deals 15% increased Damage.", apply = function(val, modList, enemyModList)
++		enemyModList:NewMod("ProjectileAttackDamageTaken", "INC", 15, "Punch Through", { type = "Condition", var = "Effective" })
++	end },
++	{ label = "Shield Wall:", ifSkill = "Shield Wall" },
++	{ var = "shieldWallDestroyedByYou", type = "check", label = "Do your Skills destroy the wall?", ifSkill = "Shield Wall", defaultState = true, tooltip = "Your Slams, Warcries and Shield Charge shatter the wall at once, which makes its explosions deal more Damage.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:ShieldWallDestroyedByYou", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Squalls:", ifSkill = { "Gale", "Perfect Squall" } },
++	{ var = "squallCold", type = "check", label = "Squall gained ^x3F6DB3Cold^7 Element:", ifSkill = { "Gale", "Perfect Squall" }, tooltip = "The Squall has passed over a matching Elemental Ground Surface.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:SquallCold", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "squallFire", type = "check", label = "Squall gained ^xB97123Fire^7 Element:", ifSkill = { "Gale", "Perfect Squall" }, tooltip = "The Squall has passed over a matching Elemental Ground Surface.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:SquallFire", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "squallLightning", type = "check", label = "Squall gained ^xADAA47Lightning^7 Element:", ifSkill = { "Gale", "Perfect Squall" }, tooltip = "The Squall has passed over a matching Elemental Ground Surface.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:SquallLightning", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Stormshroud:", ifSkill = "Stormshroud" },
++	{ var = "inStormshroud", type = "check", label = "Are you in a Stormshroud?", ifSkill = "Stormshroud", tooltip = "You take 30% of Physical Damage from Hits as Lightning Damage and inflict 30% more Electrocute buildup while in the Storm.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:InStormshroud", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Tasalio's Rhythm:", ifSkill = "Tasalio's Rhythm" },
++	{ var = "tasaliosRhythmStacks", type = "count", label = "Tasalio's Rhythm stacks:", ifSkill = "Tasalio's Rhythm", tooltip = "Supported Skills deal 15% more Damage per stack, up to 3 stacks.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:TasaliosRhythm", "BASE", m_min(val, 3), "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Tornado:", ifSkill = "Tornado" },
++	{ var = "tornadoCold", type = "check", label = "Tornado absorbed ^x3F6DB3Cold^7 Ground:", ifSkill = "Tornado", tooltip = "The Tornado deals extra Damage over Time of each absorbed Element.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:TornadoCold", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "tornadoFire", type = "check", label = "Tornado absorbed ^xB97123Fire^7 Ground:", ifSkill = "Tornado", tooltip = "The Tornado deals extra Damage over Time of each absorbed Element.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:TornadoFire", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ var = "tornadoLightning", type = "check", label = "Tornado absorbed ^xADAA47Lightning^7 Ground:", ifSkill = "Tornado", tooltip = "The Tornado deals extra Damage over Time of each absorbed Element.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Condition:TornadoLightning", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
++	end },
++	{ label = "Escalating Totems:", ifSkill = "Escalating Totems" },
++	{ var = "escalatingTotemSeconds", type = "count", label = "Seconds since Totem was summoned:", ifSkill = "Escalating Totems", defaultPlaceholderState = 4, tooltip = "Totems gain 5% increased Skill Speed per second, up to 20% after 4 seconds.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:EscalatingTotemSeconds", "BASE", val, "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ label = "Innervate:", ifSkill = "Innervate" },
+ 	{ var = "innervateActive", type = "check", label = "Is the Innervate Buff active?", ifSkill = "Innervate", tooltip = "Shocking or Electrocuting a target with Supported Skills grants Damage Gained as Extra Lightning Damage for 5 seconds.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:InnervateActive", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index c62ce9efc..f4c567969 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -1765,6 +1765,7 @@ local modTagList = {
+ 	["per (%d+) (i?t?e?m? ?)armour on equipped gloves"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnGloves", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour on equipped helmet"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnHelmet", div = num } } end,
+ 	["per (%d+) (i?t?e?m? ?)armour on gloves"] = function(num) return { tag = { type = "PerStat", stat = "ArmourOnHelmet", div = num } } end,
++	["per charm"] = { tag = { type = "Multiplier", var = "EquippedCharm" } },
+ 	["for each of your empty charm slots"] = { tag = { type = "PerStat", stat = "EmptyCharms"} },
+ 	["per (%d+)%% (%a+) resistance"] = function(num, _, name) return { tag = { type = "PerStat", stat = firstToUpper(name).."Resist", div = num } } end,
+ 	["per (%d+)%% (%a+) resistance above 75%%"] = function(num, _, name) return { tag  = { type = "PerStat", stat = firstToUpper(name).."ResistOver75", div = num } } end,
+@@ -5271,6 +5272,14 @@ local specialModList = {
+ 	["enemies in your presence gain critical weakness every second"] = { flag("ApplyCriticalWeakness") },
+ 	["every second, inflicts critical weakness on enemies in your presence for %d+ seconds?"] = { flag("ApplyCriticalWeakness") },
+ 	["applies critical weakness to enemies every ([%d%.]+) seconds?"] = { flag("ApplyCriticalWeakness") },
++	["parried enemies take more spell damage instead of more attack damage"] = { flag("Condition:ParryAffectsSpells") },
++	["parrying applies %d+ stacks of critical weakness"] = { flag("ApplyCriticalWeakness") },
++	["enemies in your presence have double power"] = { mod("CountedWarcryPower", "MORE", 100) },
++	["skills which empower an attack have (%d+)%% chance to not count that attack"] = function(num) return { mod("EmpowermentNotCountedChance", "BASE", num) } end,
++	["companions in your presence have onslaught while you are shapeshifted"] = { mod("MinionModifier", "LIST", { mod = flag("Condition:Onslaught", { type = "ActorCondition", actor = "parent", var = "Shapeshifted" }) }, { type = "SkillType", skillType = SkillType.CreatesCompanion }) },
++	["inflict lightning exposure on critical hit"] = { mod("LightningExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }, { type = "Condition", var = "CritRecently" }) },
++	["(%d+)%% chance for spell damage with critical hits to be lucky"] = function(num) return { mod("CritLuckyChance", "BASE", num, nil, ModFlag.Spell) } end,
++	["charms applied to you have (%d+)%% increased effect per empty charm slot"] = function(num) return { mod("CharmEffect", "INC", num, { type = "ActorCondition", actor = "player" }, { type = "PerStat", stat = "EmptyCharms" }) } end,
+ 	["inflicts critical weakness on hit"] = { flag("ApplyCriticalWeakness") },
+ 	["apply (%d+) critical weakness to enemies when consuming a mark on them"] = { flag("ApplyCriticalWeakness") },
+ 	["critical hits with spells apply (%d+) stacks? of critical weakness"] = { flag("ApplyCriticalWeakness") },

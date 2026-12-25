@@ -3105,6 +3105,7 @@
   "import_check_unknown": "Bu bir build kodu, PoB XML veya bağlantı değil.",
   "import_check_damaged": "Kod bozuk ya da eksik. Yeniden kopyala.",
   "import_check_site": "Bu bağlantıdaki buildler desteklenmiyor.",
+  "import_check_copy_code": "Solved Exile bağlantıları doğrudan okunamaz. Build'i sitede açın, \"Copy code\" ile kodu kopyalayıp buraya yapıştırın.",
   "import_check_not_build": "Bu bir Path of Building buildi değil.",
   "import_check_link": "{site} bağlantısı",
   "import_fetching": "Alınıyor…",

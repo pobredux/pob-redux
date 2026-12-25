@@ -838,7 +838,14 @@ end
 -- A build PoB rejects leaves its emptied tree tab behind, which breaks the next build's Init.
 local function openBuild(path, name, xml)
 	-- PoB stops reading a tree at an empty URL element, which Mobalytics codes carry; the nodes attribute holds the tree.
-	if xml then xml = xml:gsub("<URL>%s*</URL>", ""):gsub("<URL%s*/>", "") end
+	if xml then
+		xml = xml:gsub("<URL>%s*</URL>", ""):gsub("<URL%s*/>", "")
+		-- Solved Exile writes tags with nested braces and rune ids, which PoB's item reader takes for mod text.
+		xml = xml:gsub("{stats:%b{}}", ""):gsub("Rune ID: ([^\r\n]*)\r?\n", function(id)
+			local rune = __rune_ids[id:match("[^/]+$")]
+			return rune and "Rune: " .. rune .. "\n" or ""
+		end)
+	end
 	local before = build and main.mode == "BUILD" and build.calcsTab and build.calcsTab.mainOutput
 		and { xml = build:SaveDB("code"), path = build.dbFileName or false, name = build.buildName, unsaved = build.unsaved }
 	local reason

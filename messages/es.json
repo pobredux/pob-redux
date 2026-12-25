@@ -2606,6 +2606,7 @@
   "import_check_unknown": "No es un código de build, un XML de PoB ni un enlace.",
   "import_check_damaged": "El código está dañado o cortado. Cópialo de nuevo.",
   "import_check_site": "No se admiten builds de este enlace.",
+  "import_check_copy_code": "Los enlaces de Solved Exile no se pueden leer directamente. Abre la build allí, usa «Copy code» y pega el código aquí.",
   "import_check_not_build": "No es una build de Path of Building.",
   "import_check_link": "Enlace de {site}",
   "import_fetching": "Obteniendo…",

@@ -2605,6 +2605,7 @@
   "import_check_unknown": "Das ist kein Build-Code, PoB-XML oder Link.",
   "import_check_damaged": "Dieser Code ist beschädigt oder abgeschnitten. Kopiere ihn erneut.",
   "import_check_site": "Builds von diesem Link werden nicht unterstützt.",
+  "import_check_copy_code": "Solved-Exile-Links können nicht direkt gelesen werden. Öffne den Build dort, nutze „Copy code“ und füge den Code hier ein.",
   "import_check_not_build": "Das ist kein Path-of-Building-Build.",
   "import_check_link": "{site}-Link",
   "import_fetching": "Wird abgerufen…",

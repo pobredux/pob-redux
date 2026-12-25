@@ -2567,6 +2567,7 @@
   "import_check_unknown": "นี่ไม่ใช่โค้ดบิลด์ XML ของ PoB หรือลิงก์",
   "import_check_damaged": "โค้ดเสียหายหรือไม่ครบ โปรดคัดลอกอีกครั้ง",
   "import_check_site": "ไม่รองรับบิลด์จากลิงก์นี้",
+  "import_check_copy_code": "ไม่สามารถอ่านลิงก์ Solved Exile ได้โดยตรง เปิดบิลด์ในเว็บไซต์ ใช้ \"Copy code\" แล้ววางโค้ดที่นี่",
   "import_check_not_build": "นี่ไม่ใช่บิลด์ของ Path of Building",
   "import_check_link": "ลิงก์ {site}",
   "import_fetching": "กำลังดึงข้อมูล…",

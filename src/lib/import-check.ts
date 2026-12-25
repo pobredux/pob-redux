@@ -3,9 +3,10 @@ import type { Game } from "$lib/state/game.svelte";
 export type ImportCheck =
   | { kind: "build"; game: Game; cls: string | null; asc: string | null; level: number | null }
   | { kind: "link"; site: string }
-  | { kind: "bad"; why: "unknown" | "damaged" | "site" | "notBuild" };
+  | { kind: "bad"; why: "unknown" | "damaged" | "site" | "copyCode" | "notBuild" };
 
 const MAX_XML = 32 * 1024 * 1024;
+const SOLVED_EXILE = /^https?:\/\/(app\.|www\.)?solvedexile\.com(\/|$)/i;
 const bad = (why: Extract<ImportCheck, { kind: "bad" }>["why"]): ImportCheck => ({ kind: "bad", why });
 
 function readXml(xml: string): ImportCheck {
@@ -36,6 +37,7 @@ export async function checkImport(input: string, siteOf: (url: string) => Promis
   const text = input.trim();
   if (!text) return null;
   if (/^https?:\/\//i.test(text)) {
+    if (SOLVED_EXILE.test(text)) return bad("copyCode");
     const site = await siteOf(text);
     return site ? { kind: "link", site } : bad("site");
   }

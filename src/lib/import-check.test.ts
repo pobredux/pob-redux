@@ -36,5 +36,8 @@ test("other text is told apart from a build", async () => {
 
 test("a link is checked by its site", async () => {
   assert.equal(await why("https://example.com/x"), "site");
+  assert.equal(await why("https://app.solvedexile.com/preview#b=abc123"), "copyCode");
+  assert.equal(await why("https://app.solvedexile.com/u/someone"), "copyCode");
+  assert.equal(await why("https://notsolvedexile.com/u/someone"), "site");
   assert.deepEqual(await checkImport("https://pobb.in/abc", async () => "pobb.in"), { kind: "link", site: "pobb.in" });
 });

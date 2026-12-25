@@ -2406,6 +2406,7 @@
   "import_check_unknown": "这不是构筑代码、PoB XML 或链接。",
   "import_check_damaged": "代码已损坏或不完整，请重新复制。",
   "import_check_site": "不支持此链接中的构筑。",
+  "import_check_copy_code": "无法直接读取 Solved Exile 链接。请在该网站打开构筑，使用“Copy code”复制代码并粘贴到此处。",
   "import_check_not_build": "这不是 Path of Building 构筑。",
   "import_check_link": "{site} 链接",
   "import_fetching": "获取中…",

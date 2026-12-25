@@ -222,7 +222,8 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   level in a code, the site of a link, or that the code is cut off or the site is not supported. **Open file…** at the bottom of the box opens an
   .xml (Save then writes to that file) or, in PoE2, a `.build` planner file; Ctrl+K has it too, and a file
   dropped on the Builds page opens the same way. Links from pobb.in, pob.codes, Maxroll, Mobalytics,
-  poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Maxroll guide with several builds asks
+  poe.ninja, poe2db, poedb, Pastebin and Rentry work. A Solved Exile link cannot be read directly: open the build there,
+  use **Copy code** and paste the code. A Maxroll guide with several builds asks
   which one. A PoE2 Maxroll planner (`maxroll.gg/poe2/planner/...`) opens with the author's gear, runes, jewels,
   gems and tree; each gem, gear or tree stage in it becomes a loadout. It also keeps the author's order:
   **Path** on the Tree tab and the numbers beside gems on the Skills tab. A Mobalytics build, from the site's build list or an

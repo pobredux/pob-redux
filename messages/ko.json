@@ -2601,6 +2601,7 @@
   "import_check_unknown": "빌드 코드, PoB XML 또는 링크가 아닙니다.",
   "import_check_damaged": "코드가 손상되었거나 잘렸습니다. 다시 복사하세요.",
   "import_check_site": "이 링크의 빌드는 지원하지 않습니다.",
+  "import_check_copy_code": "Solved Exile 링크는 직접 읽을 수 없습니다. 사이트에서 빌드를 열고 \"Copy code\"로 복사한 코드를 여기에 붙여넣으세요.",
   "import_check_not_build": "Path of Building 빌드가 아닙니다.",
   "import_check_link": "{site} 링크",
   "import_fetching": "가져오는 중…",

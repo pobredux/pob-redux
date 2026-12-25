@@ -759,6 +759,9 @@ async fn fetch_code_depth(url: &str, depth: u8) -> Result<FetchedCode, String> {
         let first = r.links.first().ok_or_else(|| format!("The Maxroll page {} has no Path of Building link", r.url))?;
         return Box::pin(fetch_code_depth(&first.url, depth + 1)).await;
     }
+    if sites::needs_copied_code(url) {
+        return Err("Solved Exile links cannot be read directly. Open the build there, copy its code and paste that instead.".into());
+    }
     let (site, download) =
         sites::download_url(url).ok_or_else(|| format!("Unrecognised build link. Supported sites: {}.", sites::SUPPORTED))?;
     let client = fetch_client()?;
