@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 19:29:53 -0800
+Date: Thu, 24 Dec 2026 20:49:45 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2164 +++++++++++++++++++++--------------------
- 1 file changed, 1127 insertions(+), 1037 deletions(-)
+ src/Data/ModCache.lua | 2168 +++++++++++++++++++++--------------------
+ 1 file changed, 1129 insertions(+), 1039 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..c2880e44d 100644
+index aca8ed6bf..fe7ae44bd 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -1392,7 +1392,7 @@ index aca8ed6bf..c2880e44d 100644
  c["16% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="Duration",type="INC",value=16}},nil}
  c["16% increased Spell Damage"]={{[1]={flags=2,keywordFlags=0,name="Damage",type="INC",value=16}},nil}
  c["16% increased Spirit Reservation Efficiency"]={{[1]={flags=0,keywordFlags=0,name="SpiritReservationEfficiency",type="INC",value=16}},nil}
-@@ -2995,9 +3053,9 @@ c["178% increased Spell Damage with Spells that cost Life"]={{[1]={[1]={statList
+@@ -2995,10 +3053,10 @@ c["178% increased Spell Damage with Spells that cost Life"]={{[1]={[1]={statList
  c["18 to 28 Added Physical Damage with Attacks while holding a Shield"]={{[1]={[1]={type="Condition",varList={[1]="UsingShield"}},flags=0,keywordFlags=65536,name="PhysicalMin",type="BASE",value=18},[2]={[1]={type="Condition",varList={[1]="UsingShield"}},flags=0,keywordFlags=65536,name="PhysicalMax",type="BASE",value=28}},nil}
  c["18 to 28 Physical Thorns damage"]={{[1]={flags=32,keywordFlags=0,name="PhysicalMin",type="BASE",value=18},[2]={flags=32,keywordFlags=0,name="PhysicalMax",type="BASE",value=28}},nil}
  c["18% chance for Spell Skills to fire 2 additional Projectiles"]={{[1]={flags=2,keywordFlags=0,name="TwoAdditionalProjectilesChance",type="BASE",value=18}},nil}
@@ -1400,10 +1400,12 @@ index aca8ed6bf..c2880e44d 100644
 +c["18% chance to Maim on Hit"]={{[1]={flags=0,keywordFlags=0,name="MaimChance",type="BASE",value=18}},nil}
  c["18% chance to Shock"]={{[1]={flags=0,keywordFlags=0,name="EnemyShockChance",type="BASE",value=18}},nil}
 -c["18% chance to Sunder Fully Broken Armour on hit"]={{[1]={[1]={includeTransfigured=true,skillName="Sunder",type="SkillName"},flags=4,keywordFlags=0,name="Armour",type="BASE",value=18}}," toFully Broken   "}
+-c["18% chance to double Projectiles of Merging Skills"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=18}}," to double  of Merging Skills "}
 +c["18% chance to Sunder Fully Broken Armour on hit"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanSunderArmour",type="FLAG",value=true}},nil}
- c["18% chance to double Projectiles of Merging Skills"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=18}}," to double  of Merging Skills "}
++c["18% chance to double Projectiles of Merging Skills"]={{[1]={[1]={skillType=333,type="SkillType"},flags=1024,keywordFlags=0,name="ProjectileCount",type="MORE",value=18}},nil}
  c["18% chance when you Reload a Crossbow to be immediate"]={{[1]={flags=0,keywordFlags=0,name="InstantReloadChance",type="BASE",value=18}},nil}
  c["18% increased Area of Effect for Attacks"]={{[1]={flags=1,keywordFlags=0,name="AreaOfEffect",type="INC",value=18}},nil}
+ c["18% increased Area of Effect if you've Killed Recently"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="AreaOfEffect",type="INC",value=18}},nil}
 @@ -3026,7 +3084,7 @@ c["18% increased Elemental Damage"]={{[1]={flags=0,keywordFlags=0,name="Elementa
  c["18% increased Evasion Rating"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="INC",value=18}},nil}
  c["18% increased Fire Damage if you've consumed an Endurance Charge in the past 8 seconds"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovableEnduranceCharge"},flags=0,keywordFlags=0,name="FireDamage",type="INC",value=18}},nil}
@@ -1463,7 +1465,7 @@ index aca8ed6bf..c2880e44d 100644
  c["20% chance for Damage with Hits to be Lucky"]={{[1]={flags=0,keywordFlags=0,name="LuckyHitsChance",type="BASE",value=20}},nil}
  c["20% chance for Energy Shield Recharge to start when you Block"]={{[1]={flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=20}}," for  Recharge to start when you Block "}
  c["20% chance for Energy Shield Recharge to start when you Kill an Enemy"]={{[1]={[1]={type="Condition",var="KilledRecently"},flags=0,keywordFlags=0,name="EnergyShield",type="BASE",value=20}}," for  Recharge to start  "}
-@@ -3181,18 +3238,18 @@ c["20% chance to Avoid Projectiles while Phasing"]={{[1]={[1]={type="Condition",
+@@ -3181,20 +3238,20 @@ c["20% chance to Avoid Projectiles while Phasing"]={{[1]={[1]={type="Condition",
  c["20% chance to Avoid being Stunned"]={{[1]={flags=0,keywordFlags=0,name="AvoidStun",type="BASE",value=20}},nil}
  c["20% chance to Blind Enemies on hit"]={{[1]={flags=0,keywordFlags=0,name="BlindChance",type="BASE",value=20}},nil}
  c["20% chance to Freeze"]={{[1]={flags=0,keywordFlags=0,name="EnemyFreezeChance",type="BASE",value=20}},nil}
@@ -1483,8 +1485,11 @@ index aca8ed6bf..c2880e44d 100644
 -c["20% chance to build an additional Combo on Hit"]={{}," to build an additional Combo  "}
 +c["20% chance to build an additional Combo on Hit"]={{},nil}
  c["20% chance to deal your Thorns Damage to Enemies you Hit with Melee Attacks"]={{[1]={flags=288,keywordFlags=0,name="Damage",type="BASE",value=20}}," to deal your  to Enemies you Hit  "}
- c["20% chance to double Projectiles of Merging Skills"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=20}}," to double  of Merging Skills "}
+-c["20% chance to double Projectiles of Merging Skills"]={{[1]={flags=0,keywordFlags=0,name="ProjectileCount",type="BASE",value=20}}," to double  of Merging Skills "}
++c["20% chance to double Projectiles of Merging Skills"]={{[1]={[1]={skillType=333,type="SkillType"},flags=1024,keywordFlags=0,name="ProjectileCount",type="MORE",value=20}},nil}
  c["20% chance to gain Onslaught for 3 seconds when you kill an"]={{[1]={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},"  when you kill an "}
+ c["20% chance to gain Onslaught for 3 seconds when you kill an  enemy affected by Abyssal Wasting"]={{[1]={flags=0,keywordFlags=0,name="Condition:Onslaught",type="FLAG",value=true}},"  when you kill an  enemy affected by Abyssal Wasting "}
+ c["20% chance to gain a Frenzy Charge on Killing an Enemy affected by at least 5 Poisons"]={nil,"a Frenzy Charge ing an Enemy affected by at least 5 Poisons "}
 @@ -3210,18 +3267,17 @@ c["20% chance to inflict Bleeding on Hit"]={{[1]={flags=0,keywordFlags=0,name="B
  c["20% chance to load a bolt into all Crossbow skills on Kill"]={{}," to load a bolt into all  skills  "}
  c["20% chance to load a bolt into all Crossbow skills on Kill Sacrifice 300 Life to not consume the last bolt when firing"]={{[1]={[1]={type="Condition",var="KilledRecently"},[2]={includeTransfigured=true,skillName="Sacrifice",type="SkillName"},flags=67108864,keywordFlags=0,name="Life",type="BASE",value=20}}," to load a bolt into all  skills 300  to not consume the last bolt when firing "}

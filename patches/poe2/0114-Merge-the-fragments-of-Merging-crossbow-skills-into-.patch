@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 20:49:45 -0800
+Subject: [PATCH] Merge the fragments of Merging crossbow skills into one Hit
+
+Config sets the share of fragments that hit the target. Esoteric and Extravagant Crossbows can double the Projectiles, and Incendiary Shot's Ignite duration counts each fragment.
+---
+ src/Data/SkillStatMap.lua     | 9 +++++++++
+ src/Modules/CalcOffence.lua   | 6 ++++++
+ src/Modules/CalcSections.lua  | 1 +
+ src/Modules/ConfigOptions.lua | 4 ++++
+ src/Modules/ModParser.lua     | 1 +
+ 5 files changed, 21 insertions(+)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 227b627cd..75d653e5e 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -2234,6 +2234,15 @@ return function(mod, flag, skill)
+ 	skill("extraBaseProjectiles", nil),
+ 	base = -1,
+ },
++["ignite_duration_+%_per_shotgun_pellet_hit"] = {
++	mod("EnemyIgniteDuration", "INC", nil, 0, 0, { type = "PerStat", stat = "MergedFragments" }),
++},
++["incendiary_shot_ignite_duration_+%_final_per_shotgun_pellet_hit"] = {
++	mod("EnemyIgniteDuration", "MORE", nil, 0, 0, { type = "PerStat", stat = "MergedFragments" }),
++},
++["projectiles_can_shotgun"] = {
++	skill("fragmentsMerge", true),
++},
+ ["number_of_additional_projectiles"] = {
+ 	mod("ProjectileCount", "BASE", nil),
+ },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 80c8270a8..c04542680 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1959,6 +1959,12 @@ local function calcOffence(env, actor, activeSkill)
+ 			local projMore = skillModList:More(skillCfg, "ProjectileCount")
+ 			output.ProjectileCount = projBase * projMore
+ 		end
++		if skillData.fragmentsMerge and activeSkill.skillTypes[SkillType.Merging] then
++			output.MergedFragments = m_max(output.ProjectileCount * skillModList:Sum("BASE", skillCfg, "MergingFragmentsHitting") / 100, 1)
++			if output.MergedFragments > 1 then
++				skillModList:NewMod("Damage", "MORE", (output.MergedFragments - 1) * 100, "Merged fragments", ModFlag.Hit)
++			end
++		end
+ 		if skillModList:Flag(skillCfg, "AdditionalProjectilesAddBouncesInstead") then
+ 			local projBase = skillModList:Sum("BASE", skillCfg, "ProjectileCount") + 2 * skillModList:Sum("BASE", skillCfg, "TwoAdditionalProjectilesChance") / 100 + skillModList:Sum("BASE", skillCfg, "SurpassingProjectileChance") / 100 + skillModList:Sum("BASE", skillCfg, "BounceCount") - 1
+ 			local projMore = skillModList:More(skillCfg, "ProjectileCount")
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 6f341b5e2..c971eef1c 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -791,6 +791,7 @@ return {
+ 	{ label = "Limit", haveOutput = "ActiveEarthquakeLimit", { format = "{0:output:ActiveEarthquakeLimit}", { breakdown = "ActiveEarthquakeLimit" }, { modName = { "ActiveEarthquakeLimit", "SkillLimit" }, cfg = "skill" }, }, },
+ 	{ label = "Repeat Count", haveOutput = "RepeatCount", { format = "{output:Repeats}", { modName = { "RepeatCount" }, cfg = "skill" }, }, },
+ 	{ label = "Projectile Count", flag = "projectile", { format = "{output:ProjectileCount}", { modName = { "NoAdditionalProjectiles" , "ProjectileCount", "SurpassingProjectileChance", "TwoAdditionalProjectilesChance" }, cfg = "skill" }, }, },
++	{ label = "Merged Fragments", haveOutput = "MergedFragments", { format = "{1:output:MergedFragments}", { modName = { "MergingFragmentsHitting", "ProjectileCount" }, cfg = "skill" }, }, },
+ 	{ label = "2 Add. Proj. Chance", haveOutput = "TwoAdditionalProjectiles", { format = "{output:TwoAdditionalProjectiles}%", { modName = { "TwoAdditionalProjectilesChance", "NoAdditionalProjectiles" }, cfg = "skill" }, }, },
+ 	{ label = "Pierce Count", haveOutput = "PierceCount", { format = "{output:PierceCountString}", { modName = { "CannotPierce", "PierceCount", "PierceChance", "PierceAllTargets" }, cfg = "skill" }, }, },
+ 	{ label = "Fork Count", haveOutput = "ForkCountMax", { format = "{output:ForkCountString}", { modName = { "CannotFork", "ForkCountMax" }, cfg = "skill" }, }, },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index b2fabc415..06520b79a 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -261,6 +261,10 @@ local configSettings = {
+ 	{ var = "arcticTombStages", type = "count", label = "Arctic Tomb stages:", ifSkill = "Arctic Tomb", tooltip = "Each stage grants more Armour, up to 10 stages.\nAll stages are lost when an Enemy Hits you.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:ArcticTombStages", "BASE", m_min(val, 10), "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ label = "Merging fragments:", ifSkill = { "Fragmentation Rounds", "Incendiary Shot", "Permafrost Bolts", "Shockburst Shards" } },
++	{ var = "mergingFragmentsHitting", type = "count", label = "% of fragments that hit the target:", ifSkill = { "Fragmentation Rounds", "Incendiary Shot", "Permafrost Bolts", "Shockburst Shards" }, tooltip = "Fragments that hit the same target combine into one Hit.\nThe default is a single fragment. At close range most of them can hit.", apply = function(val, modList, enemyModList)
++		modList:NewMod("MergingFragmentsHitting", "BASE", m_min(val, 100), "Config", { type = "SkillType", skillType = SkillType.Merging })
++	end },
+ 	{ label = "Grim Pillars:", ifSkill = "Grim Pillars" },
+ 	{ var = "grimPillarsHitting", type = "count", label = "Pillars hitting the target:", ifSkill = "Grim Pillars", tooltip = "One use creates 5 Grim Pillars.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("DPS", "MORE", (m_max(m_min(val, 20), 1) - 1) * 100, "Config", { type = "SkillName", skillName = "Grim Pillars" })
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 11818fdd3..8ff2f9c29 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5659,6 +5659,7 @@ local specialModList = {
+ 	["wand attacks fire an additional projectile"] = { mod("ProjectileCount", "BASE", 1, nil, ModFlag.Wand) },
+ 	["loads? an additional bolt"] = { mod("CrossbowBoltCount", "BASE", 1, nil, ModFlag.Crossbow, { type = "SkillType", skillType = SkillType.CrossbowSkill }) },
+ 	["loads? (%d+) additional bolts?"] = function(num) return { mod("CrossbowBoltCount", "BASE", num, nil, ModFlag.Crossbow, { type = "SkillType", skillType = SkillType.CrossbowSkill }) } end,
++	["(%d+)%% chance to double projectiles of merging skills"] = function(num) return { mod("ProjectileCount", "MORE", num, nil, ModFlag.Projectile, { type = "SkillType", skillType = SkillType.Merging }) } end,
+ 	["grenade skills fire an additional projectile"] = { mod("ProjectileCount", "BASE", 1, nil, ModFlag.Projectile, { type = "SkillType", skillType = SkillType.Grenade })},
+ 	["you can use grenade skills with any main hand martial weapon"] = { flag("GrenadesUseMainHandMartialWeapon") },
+ 	["grenades have (%d+)%% chance to activate a second time"] = function(num) return { mod("GrenadeActivateTwice", "BASE", num, { type = "SkillType", skillType = SkillType.Grenade })} end,
+-- 
+2.56.1.windows.1
+
