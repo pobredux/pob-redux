@@ -2889,6 +2889,22 @@ local function weaponSetParam(p)
 	return (mode == 1 or mode == 2 or mode == 3 and itemUtil.weaponSetCount() == 3) and mode or 0
 end
 
+local function checkedWeaponSetParam(p)
+	local raw = p and p.weaponSet
+	if raw == nil or raw == null then return 0 end
+	local mode = tonumber(raw)
+	if not mode or mode ~= math.floor(mode) or mode < 0 or mode > 3 then
+		error("params.weaponSet must be 0, 1, 2 or 3", 0)
+	end
+	if mode == 0 then return 0 end
+	if not IS_POE2 then error("weapon set passives are only supported in Path of Exile 2", 0) end
+	local count = itemUtil.weaponSetCount()
+	if mode > count then
+		error(string.format("weapon set %d is not available (this build has %d weapon sets)", mode, count), 0)
+	end
+	return mode
+end
+
 local function withAllocMode(mode, fn, ...)
 	if not IS_POE2 then return fn(...) end
 	local spec = build.spec
@@ -3093,9 +3109,17 @@ M.alloc_trace = function(p)
 
 	local target = nodes[#nodes]
 	if not target.path then error("target node cannot be reached", 0) end
-	local mode = weaponSetParam(p)
+	local mode = checkedWeaponSetParam(p)
 	local blocked = weaponSetBlock(target, mode)
 	if blocked then error(blocked, 0) end
+	if mode > 0 then
+		for i = 1, #nodes - 1 do
+			if not nodes[i].alloc then
+				local reason = weaponSetBlock(nodes[i], mode)
+				if reason then error(reason, 0) end
+			end
+		end
+	end
 	local attr = tonumber(p.attribute)
 	if attr and (attr < 1 or attr > 3) then error("params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)", 0) end
 	if attr then spec.attributeIndex = attr end
@@ -3993,40 +4017,86 @@ end
 
 M.alloc_cost = function(p)
 	ensureBuild()
+	local mode = checkedWeaponSetParam(p)
 	local ids = p and p.ids or {}
 	local blocked = null
 	if p and p.id then
 		local node = requireNode(p)
 		ids = {}
-		if not node.alloc then
-			for i, n in ipairs((nodeUtil.mainPath(node))) do ids[i] = n.id end
+		blocked = weaponSetBlock(node, mode)
+		if not blocked and not node.alloc and node.path then
+			if mode > 0 then
+				local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
+				if ok and not eff then
+					blocked = string.format("No path reaches %s in weapon set %d", node.dn or node.name or tostring(node.id), mode)
+				else
+					for i, n in ipairs((ok and eff) or node.path) do ids[i] = n.id end
+				end
+			else
+				for i, n in ipairs((nodeUtil.mainPath(node))) do ids[i] = n.id end
+			end
 		end
 		local spec = build.spec
-		if not node.alloc and node.ascendancyName and node.ascendancyName ~= spec.curAscendClassName and node.ascendancyName ~= spec.curSecondaryAscendClassName then
+		if not blocked and not node.alloc and node.ascendancyName and node.ascendancyName ~= spec.curAscendClassName and node.ascendancyName ~= spec.curSecondaryAscendClassName then
 			local cur = spec.curAscendClassName
 			blocked = string.format("%s belongs to the %s ascendancy, and the build %s", node.dn or node.id, node.ascendancyName,
 				(cur and cur ~= "None") and ("is " .. cur) or "has no ascendancy yet (select_class sets one)")
-		elseif not node.alloc and not node.path then
+		elseif not blocked and not node.alloc and not node.path then
 			blocked = string.format("%s has no path from the allocated tree", node.dn or node.id)
 		end
+	elseif mode > 0 then
+		for i, id in ipairs(ids) do
+			local n = build.spec.nodes[tonumber(id)]
+			if n and (i == #ids or not n.alloc) then
+				local reason = weaponSetBlock(n, mode)
+				if reason then blocked = reason break end
+			end
+		end
 	end
-	local main, asc = 0, 0
+	local main, asc, ws = 0, 0, 0
 	for _, id in ipairs(ids) do
 		local n = build.spec.nodes[tonumber(id)]
 		if n and not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" then
-			if n.ascendancyName then asc = asc + 1 else main = main + 1 end
+			if n.ascendancyName then
+				asc = asc + 1
+			elseif mode > 0 then
+				ws = ws + 1
+			else
+				main = main + 1
+			end
 		end
 	end
-	return { main = main, ascendancy = asc, blocked = blocked }
+	return { main = main, ascendancy = asc, weaponSet = ws, weaponSetMode = mode, blocked = blocked }
 end
 
 M.node_path = function(p)
 	ensureBuild()
 	local node = requireNode(p)
+	local mode = checkedWeaponSetParam(p)
 	local path, moved = nodeUtil.mainPath(node)
+	local blocked = weaponSetBlock(node, mode)
+	if mode > 0 then
+		moved = 0
+		if not node.alloc and node.path then
+			local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
+			if ok and not eff then
+				path = {}
+				blocked = blocked or string.format("No path reaches this node in weapon set %d", mode)
+			else
+				path = (ok and eff) or node.path or {}
+			end
+		else
+			path = {}
+		end
+	end
 	local ids = array({})
 	for i, n in ipairs(path) do ids[i] = n.id end
-	return { id = node.id, path = ids, cost = #ids, weaponSetPassivesMoved = moved, allocated = node.alloc == true }
+	local out = { id = node.id, path = ids, cost = #ids, weaponSetPassivesMoved = moved, allocated = node.alloc == true }
+	if mode > 0 then
+		out.weaponSet = mode
+		out.blocked = opt(blocked)
+	end
+	return out
 end
 
 -- Objectives for path_plan. Matched against a node's stat lines, so a route can
@@ -4263,7 +4333,10 @@ M.alloc_node = function(p)
 			error(string.format("%s needs an option: pass option as one of %s", node.dn or node.id, table.concat(names, ", ")), 0)
 		end
 	end
-	if not node.alloc and not p.promote then
+	local mode = checkedWeaponSetParam(p)
+	local blocked = weaponSetBlock(node, mode)
+	if blocked then error(blocked, 0) end
+	if not node.alloc and mode == 0 and not p.promote then
 		local path, moved = nodeUtil.mainPath(node)
 		if moved > 0 then
 			error(string.format(
@@ -4271,7 +4344,16 @@ M.alloc_node = function(p)
 				node.dn or node.name or tostring(node.id), moved, moved == 1 and "" or "s", #path, #path - moved), 0)
 		end
 	end
-	build.spec:AllocNode(node)
+	if mode > 0 and not node.alloc then
+		if not node.path then
+			error(string.format("%s has no path from the allocated tree", node.dn or node.name or tostring(node.id)), 0)
+		end
+		local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
+		if ok and not eff then
+			error(string.format("No path reaches %s in weapon set %d", node.dn or node.name or tostring(node.id), mode), 0)
+		end
+	end
+	withAllocMode(mode, build.spec.AllocNode, build.spec, node)
 	build.spec:AddUndoState()
 	refresh()
 	return M.get_tree_state()
