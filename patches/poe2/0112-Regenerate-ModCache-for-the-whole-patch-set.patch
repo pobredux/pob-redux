@@ -1,14 +1,14 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Judd <ipajudd@gmail.com>
-Date: Thu, 24 Dec 2026 18:14:44 -0800
+Date: Thu, 24 Dec 2026 18:31:48 -0800
 Subject: [PATCH] Regenerate ModCache for the whole patch set
 
 ---
- src/Data/ModCache.lua | 2150 +++++++++++++++++++++--------------------
- 1 file changed, 1120 insertions(+), 1030 deletions(-)
+ src/Data/ModCache.lua | 2156 +++++++++++++++++++++--------------------
+ 1 file changed, 1123 insertions(+), 1033 deletions(-)
 
 diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
-index aca8ed6bf..caf242822 100644
+index aca8ed6bf..7972b45e0 100644
 --- a/src/Data/ModCache.lua
 +++ b/src/Data/ModCache.lua
 @@ -1,6 +1,8 @@
@@ -4297,7 +4297,7 @@ index aca8ed6bf..caf242822 100644
 +c["Gain 2 Rage per second while Sprinting"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
  c["Gain 2 Rage per second while Sprinting Feral"]={{}," Rage per second  Feral "}
  c["Gain 2 Rage when Hit by an Enemy"]={{[1]={flags=0,keywordFlags=0,name="Condition:CanGainRage",type="FLAG",value=true}},nil}
-+c["Gain 2% of Damage as Extra Physical Damage per ten percent missing Mana"]={{[1]={flags=0,keywordFlags=0,name="DamageGainAsPhysical",type="BASE",value=2}},"   per ten percent missing Mana "}
++c["Gain 2% of Damage as Extra Physical Damage per ten percent missing Mana"]={{[1]={[1]={type="Multiplier",var="MissingManaTenths"},flags=0,keywordFlags=0,name="DamageGainAsPhysical",type="BASE",value=2},[2]={flags=0,keywordFlags=0,name="HasBonusFromMissingMana",type="FLAG",value=true}},nil}
  c["Gain 20 Energy Shield per enemy killed"]={{[1]={flags=0,keywordFlags=0,name="EnergyShieldOnKill",type="BASE",value=20}},nil}
  c["Gain 20 Life per enemy killed"]={{[1]={flags=0,keywordFlags=0,name="LifeOnKill",type="BASE",value=20}},nil}
 +c["Gain 20 Mana per enemy killed"]={{[1]={flags=0,keywordFlags=0,name="ManaOnKill",type="BASE",value=20}},nil}
@@ -5121,9 +5121,14 @@ index aca8ed6bf..caf242822 100644
  c["Maim targets you Extract Impale from for 4 seconds"]={nil,"Maim targets you Extract Impale from for 4 seconds "}
  c["Maintain Ready Stance when you Parry"]={nil,"Maintain Ready Stance when you Parry "}
  c["Mana Costs are Doubled"]={{[1]={flags=0,keywordFlags=0,name="ManaCost",type="MORE",value=100}},nil}
-@@ -10508,6 +10628,7 @@ c["Mana Leech recovers based on Lightning Damage as well as Physical Damage"]={{
- c["Mana Recovery from Flasks can Overflow maximum Mana during Effect"]={nil,"Mana Recovery from Flasks can Overflow maximum Mana during Effect "}
- c["Mana Recovery from Regeneration Overflows maximum Mana"]={nil,"Mana Recovery from Regeneration Overflows maximum Mana "}
+@@ -10505,9 +10625,10 @@ c["Mana Flasks gain 2 charges per Second"]={{[1]={flags=0,keywordFlags=0,name="M
+ c["Mana Flasks used while on Low Mana apply Recovery Instantly"]={{[1]={[1]={type="Condition",var="LowMana"},flags=0,keywordFlags=0,name="ManaFlaskInstantRecovery",type="BASE",value=100}},nil}
+ c["Mana Leech effects also Recover Energy Shield"]={{[1]={flags=0,keywordFlags=0,name="ManaLeechRecoversEnergyShield",type="FLAG",value=true}},nil}
+ c["Mana Leech recovers based on Lightning Damage as well as Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="ManaLeechBasedOnLightningDamage",type="FLAG",value=true}},nil}
+-c["Mana Recovery from Flasks can Overflow maximum Mana during Effect"]={nil,"Mana Recovery from Flasks can Overflow maximum Mana during Effect "}
+-c["Mana Recovery from Regeneration Overflows maximum Mana"]={nil,"Mana Recovery from Regeneration Overflows maximum Mana "}
++c["Mana Recovery from Flasks can Overflow maximum Mana during Effect"]={{[1]={[1]={type="Condition",var="UsingManaFlask"},flags=0,keywordFlags=0,name="ManaCanOverflow",type="FLAG",value=true},[2]={[1]={threshold=1,type="MultiplierThreshold",var="ManaOverflowPercent"},[2]={type="Condition",var="UsingManaFlask"},flags=0,keywordFlags=0,name="Condition:FullMana",type="FLAG",value=true}},nil}
++c["Mana Recovery from Regeneration Overflows maximum Mana"]={{[1]={flags=0,keywordFlags=0,name="ManaCanOverflow",type="FLAG",value=true},[2]={[1]={threshold=1,type="MultiplierThreshold",var="ManaOverflowPercent"},flags=0,keywordFlags=0,name="Condition:FullMana",type="FLAG",value=true}},nil}
  c["Mana Recovery from Regeneration Overflows maximum Mana 50% less Mana Regeneration Rate"]={nil,"Mana Recovery from Regeneration Overflows maximum Mana 50% less Mana Regeneration Rate "}
 +c["Mana Recovery from Regeneration is also applied to Runic Ward"]={{[1]={flags=0,keywordFlags=0,name="ManaRegenerationRecoversWard",type="FLAG",value=true}},nil}
  c["Mana Recovery from Regeneration is not applied"]={{[1]={flags=0,keywordFlags=0,name="UnaffectedByManaRegen",type="FLAG",value=true}},nil}
@@ -5223,7 +5228,14 @@ index aca8ed6bf..caf242822 100644
  c["Movement Speed cannot be modified to below base value"]={{[1]={flags=0,keywordFlags=0,name="MovementSpeedCannotBeBelowBase",type="FLAG",value=true}},nil}
  c["Moving while Bleeding doesn't cause you to take extra damage"]={nil,"Moving while Bleeding doesn't cause you to take extra damage "}
  c["Nearby Allies and Enemies Share Charges with you"]={nil,"Nearby Allies and Enemies Share Charges with you "}
-@@ -10815,14 +10944,12 @@ c["Non-Channelling Spells cost an additional 6% of your maximum Life"]={{[1]={[1
+@@ -10809,20 +10938,18 @@ c["Non-Channelling Skills have 1% increased Spell Critical Hit Chance per 100 ma
+ c["Non-Channelling Skills have 3% increased Spell Critical Hit Chance per 100 maximum Life"]={{[1]={[1]={neg=true,skillType=48,type="SkillType"},[2]={div=100,stat="Life",type="PerStat"},flags=2,keywordFlags=0,name="CritChance",type="INC",value=3}},nil}
+ c["Non-Channelling Skills have 3% increased Spell Critical Hit Chance per 100 maximum Mana"]={{[1]={[1]={neg=true,skillType=48,type="SkillType"},[2]={div=100,stat="Mana",type="PerStat"},flags=2,keywordFlags=0,name="CritChance",type="INC",value=3}},nil}
+ c["Non-Channelling Skills have 5% increased Spell Critical Hit Chance per 100 maximum Life"]={{[1]={[1]={neg=true,skillType=48,type="SkillType"},[2]={div=100,stat="Life",type="PerStat"},flags=2,keywordFlags=0,name="CritChance",type="INC",value=5}},nil}
+-c["Non-Channelling Spells Gain 1% of Damage as extra Fire damage for each 100 current Mana you have"]={{[1]={[1]={neg=true,skillType=48,type="SkillType"},flags=0,keywordFlags=131072,name="DamageGainAsFire",type="BASE",value=1}},"   for each 100 current Mana you have "}
++c["Non-Channelling Spells Gain 1% of Damage as extra Fire damage for each 100 current Mana you have"]={{[1]={[1]={neg=true,skillType=48,type="SkillType"},[2]={div=100,stat="ManaCurrent",type="PerStat"},flags=0,keywordFlags=131072,name="DamageGainAsFire",type="BASE",value=1},[2]={flags=0,keywordFlags=0,name="HasBonusFromMissingMana",type="FLAG",value=true}},nil}
+ c["Non-Channelling Spells cost an additional 2% of your maximum Mana"]={nil,"cost an additional 2% of your maximum Mana "}
+ c["Non-Channelling Spells cost an additional 6% of your maximum Life"]={{[1]={[1]={floor=true,percent=6,stat="Life",type="PercentStat"},[2]={neg=true,skillType=48,type="SkillType"},flags=0,keywordFlags=131072,name="LifeCostBase",type="BASE",value=1}},nil}
  c["Non-Channelling Spells have 25% chance to cost Double Mana and Critically Hit"]={{[1]={[1]={neg=true,skillType=48,type="SkillType"},flags=2,keywordFlags=0,name="Mana",type="BASE",value=25}}," to cost Double  and Critically Hit "}
  c["Non-Channelling Spells have 3% increased Magnitude of Ailments per 100 maximum Life"]={{[1]={[1]={neg=true,skillType=48,type="SkillType"},[2]={div=100,stat="Life",type="PerStat"},flags=0,keywordFlags=131072,name="AilmentMagnitude",type="INC",value=3}},nil}
  c["Non-Critical Hits deal no Damage"]={{[1]={[1]={neg=true,type="Condition",var="CriticalStrike"},flags=4,keywordFlags=0,name="Damage",type="MORE",value=-100}},nil}

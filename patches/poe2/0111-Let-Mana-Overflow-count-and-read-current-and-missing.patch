@@ -1,0 +1,168 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 18:31:48 -0800
+Subject: [PATCH] Let Mana Overflow count, and read current and missing Mana
+ bonuses
+
+Config sets how full Mana is, up to 150%, while a Flask that can Overflow it is active. The extra Mana counts for Damage taken from Mana before Life. Extra Fire damage per 100 current Mana and extra Physical damage per ten percent missing Mana count too.
+---
+ src/Modules/BuildDisplayStats.lua |  1 +
+ src/Modules/CalcDefence.lua       | 24 +++++++++++++++---------
+ src/Modules/CalcSections.lua      |  1 +
+ src/Modules/ConfigOptions.lua     |  3 +++
+ src/Modules/ModParser.lua         | 10 ++++++++++
+ 5 files changed, 30 insertions(+), 9 deletions(-)
+
+diff --git a/src/Modules/BuildDisplayStats.lua b/src/Modules/BuildDisplayStats.lua
+index 0af2ea27a..679e9d1b1 100644
+--- a/src/Modules/BuildDisplayStats.lua
++++ b/src/Modules/BuildDisplayStats.lua
+@@ -167,6 +167,7 @@ local displayStats = {
+ 	{ stat = "Mana", label = "Total Mana", fmt = "d", color = colorCodes.MANA, compPercent = true, modNames = { "Mana" }, ignoredSections = { "Base from Gear", "Inc. from Tree" } },
+ 	{ stat = "Spec:ManaInc", label = "%Inc Mana from Tree", color = colorCodes.MANA, fmt = "d%%" },
+ 	{ stat = "ManaUnreserved", label = "Unreserved Mana", fmt = "d", color = colorCodes.MANA, condFunc = function(v,o) return v < o.Mana end, compPercent = true, warnFunc = function(v) return v < 0 and "Your unreserved Mana is negative" end, breakdown = "ManaReserved" },
++	{ stat = "ManaWithOverflow", label = "Mana with Overflow", fmt = "d", color = colorCodes.MANA, condFunc = function(v,o) return (o.ManaOverflow or 0) > 0 end, },
+ 	{ stat = "ManaUnreservedPercent", label = "Unreserved Mana", fmt = "d%%", color = colorCodes.MANA, condFunc = function(v, o) return v < 100 end, breakdown = "ManaReserved" },
+ 	{ stat = "ManaRegenRecovery", label = "Mana Regen", fmt = ".1f", color = colorCodes.MANA, condFunc = function(v,o) return o.ManaRecovery <= 0 and o.ManaRegenRecovery ~= 0 end },
+ 	{ stat = "ManaRegenRecovery", label = "Mana Recovery", fmt = ".1f", color = colorCodes.MANA, condFunc = function(v,o) return o.ManaRecovery > 0 and o.ManaRegenRecovery ~= 0 end },
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index 187db7b0d..7f685a3f3 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -386,6 +386,12 @@ function calcs.doActorLifeManaSpiritReservation(actor)
+ 				condList["Low"..pool] = true
+ 			end
+ 		end
++		if pool == "Mana" then
++			local unreserved = m_max(output.ManaUnreserved, 0)
++			output.ManaOverflow = modDB:Flag(nil, "ManaCanOverflow") and m_floor(unreserved * modDB:Sum("BASE", nil, "Multiplier:ManaOverflowPercent") / 100) or 0
++			output.ManaWithOverflow = output.ManaUnreserved + output.ManaOverflow
++			output.ManaCurrent = output.ManaOverflow > 0 and output.ManaWithOverflow or m_floor(unreserved * (modDB:Override(nil, "ManaHeldPercent") or 100) / 100)
++		end
+ 		for _, value in ipairs(modDB:List(nil, "GrantReserved"..pool.."AsAura")) do
+ 			local auraMod = copyTable(value.mod)
+ 			auraMod.value = m_floor(auraMod.value * m_min(reserved, max))
+@@ -565,7 +571,7 @@ function calcs.reducePoolsByDamage(poolTable, damageTable, actor)
+ 	local wardApplies = modDB:Sum("BASE", nil, "WardBypass") == 0
+ 
+ 	local energyShield = poolTbl.EnergyShield or output.EnergyShieldRecoveryCap
+-	local mana = poolTbl.Mana or output.ManaUnreserved or 0
++	local mana = poolTbl.Mana or output.ManaWithOverflow or 0
+ 	local life = poolTbl.Life or output.LifeRecoverable or 0
+ 	local lifeLossBelowHalfPrevented = modDB:Sum("BASE", nil, "LifeLossBelowHalfPrevented")
+ 	local LifeLossLostOverTime = poolTbl.LifeLossLostOverTime or 0
+@@ -796,8 +802,8 @@ local function incomingDamageBreakdown(breakdownTable, poolsRemaining, output)
+ 	if eternalLifePrevented > 0 then
+ 		t_insert(breakdownTable, s_format("\t%d "..colorCodes.POSITIVE.."Life change prevented by Eternal Life", eternalLifePrevented))
+ 	end
+-	if output.ManaUnreserved ~= poolsRemaining.Mana and output.ManaUnreserved and output.ManaUnreserved > 0 then
+-		t_insert(breakdownTable, s_format("\t%d "..colorCodes.MANA.."Mana ^7(%d remaining)", output.ManaUnreserved - poolsRemaining.Mana, poolsRemaining.Mana))
++	if output.ManaWithOverflow ~= poolsRemaining.Mana and output.ManaWithOverflow and output.ManaWithOverflow > 0 then
++		t_insert(breakdownTable, s_format("\t%d "..colorCodes.MANA.."Mana ^7(%d remaining)", output.ManaWithOverflow - poolsRemaining.Mana, poolsRemaining.Mana))
+ 	end
+ 	if poolsRemaining.LifeLossLostOverTime + poolsRemaining.LifeBelowHalfLossLostOverTime > 0 then
+ 		t_insert(breakdownTable, s_format("\t%d "..colorCodes.LIFE.."Life ^7Loss Prevented", poolsRemaining.LifeLossLostOverTime + poolsRemaining.LifeBelowHalfLossLostOverTime))
+@@ -2252,7 +2258,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		Guard = guard,
+ 		Ward = ward,
+ 		EnergyShield = output.EnergyShieldRecoveryCap,
+-		Mana = output.ManaUnreserved or 0,
++		Mana = output.ManaWithOverflow or 0,
+ 		Life = output.LifeRecoverable or 0,
+ 		LifeLossLostOverTime = output.LifeLossLostOverTime or 0,
+ 		LifeBelowHalfLossLostOverTime = output.LifeBelowHalfLossLostOverTime or 0,
+@@ -2271,7 +2277,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		VaalArcticArmourHitsLeft = 0
+ 	end
+ 
+-	-- Life gained when hit cannot Overflow
++	-- Life and Mana gained when hit cannot Overflow
+ 	local lifeGainCap = (output.LifeRecoverable or 0) - (output.LifeOverflow or 0)
+ 	local iterationMultiplier = 1
+ 	local damageTotal = 0
+@@ -2298,7 +2304,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		if DamageIn.GainWhenHit and (iterationMultiplier > 1 or DamageIn["cycles"] > 1) then
+ 			local gainMult = iterationMultiplier * DamageIn["cycles"]
+ 			poolTable.Life = m_max(m_min(poolTable.Life + DamageIn.LifeWhenHit * (gainMult - 1), gainMult * lifeGainCap), output.LifeOverflow and poolTable.Life or 0)
+-			poolTable.Mana = m_min(poolTable.Mana + DamageIn.ManaWhenHit * (gainMult - 1), gainMult * (output.ManaUnreserved or 0))
++			poolTable.Mana = m_max(m_min(poolTable.Mana + DamageIn.ManaWhenHit * (gainMult - 1), gainMult * (output.ManaUnreserved or 0)), (output.ManaOverflow or 0) > 0 and poolTable.Mana or 0)
+ 			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit * (gainMult - 1), gainMult * output.EnergyShieldRecoveryCap)
+ 			poolTable.Ward = m_min(poolTable.Ward + DamageIn.WardWhenHit * (gainMult - 1), gainMult * (output.Ward or 0))
+ 		end
+@@ -2313,7 +2319,7 @@ local function numberOfHitsToDie(output, actor, DamageIn)
+ 		end
+ 		if DamageIn.GainWhenHit and poolTable.Life > 0 then
+ 			poolTable.Life = m_max(m_min(poolTable.Life + DamageIn.LifeWhenHit, lifeGainCap), output.LifeOverflow and poolTable.Life or 0)
+-			poolTable.Mana = m_min(poolTable.Mana + DamageIn.ManaWhenHit, output.ManaUnreserved or 0)
++			poolTable.Mana = m_max(m_min(poolTable.Mana + DamageIn.ManaWhenHit, output.ManaUnreserved or 0), (output.ManaOverflow or 0) > 0 and poolTable.Mana or 0)
+ 			poolTable.EnergyShield = m_min(poolTable.EnergyShield + DamageIn.EnergyShieldWhenHit, output.EnergyShieldRecoveryCap)
+ 			poolTable.Ward = m_min(poolTable.Ward + (DamageIn.WardWhenHit or 0), output.Ward or 0)
+ 		end
+@@ -3194,7 +3200,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 	output["sharedMindOverMatter"] = m_min(modDB:Sum("BASE", nil, "DamageTakenFromManaBeforeLife"), 100)
+ 	if output["sharedMindOverMatter"] > 0 then
+ 		output.OnlySharedMindOverMatter = true
+-		local sourcePool = m_max(output.ManaUnreserved or 0, 0)
++		local sourcePool = m_max(output.ManaWithOverflow or 0, 0)
+ 		local sourceHitPool = sourcePool
+ 		local manatext = "unreserved mana"
+ 		local esBypass = output.MinimumBypass / 100
+@@ -3246,7 +3252,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 			output.ehpSectionAnySpecificTypes = true
+ 			output.AnySpecificMindOverMatter = true
+ 			output.OnlySharedMindOverMatter = false
+-			local sourcePool = m_max(output.ManaUnreserved or 0, 0)
++			local sourcePool = m_max(output.ManaWithOverflow or 0, 0)
+ 			local sourceHitPool = sourcePool
+ 			local manatext = "unreserved mana"
+ 			if modDB:Flag(nil, "EnergyShieldProtectsMana") and output[damageType.."EnergyShieldBypass"] < 100 then
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index c341c93d6..6f341b5e2 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -1848,6 +1848,7 @@ return {
+ 	{ label = "Total", { format = "{0:output:Mana}", { breakdown = "Mana" }, }, },
+ 	{ label = "Reserved", { format = "{0:output:ManaReserved} ({0:output:ManaReservedPercent}%)", { breakdown = "ManaReserved" }, }, },
+ 	{ label = "Unreserved", { format = "{0:output:ManaUnreserved} ({0:output:ManaUnreservedPercent}%)" }, },
++	{ label = "With Overflow", haveOutput = "ManaOverflow", { format = "{0:output:ManaWithOverflow}" }, },
+ 	{ label = "Recovery", { format = "{1:output:ManaRegenRecovery} ({1:output:ManaRegenPercent}%)",
+ 		{ breakdown = "ManaRegenRecovery" },
+ 		{ label = "Sources", modName = { "ManaRegen", "ManaRegenPercent", "ManaDegen", "ManaDegenPercent", "ManaRecovery" }, modType = "BASE" },
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 3371dd4c6..f9e2fba3f 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -902,6 +902,9 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 		modList:NewMod("ManaHeldPercent", "OVERRIDE", held, "Config")
+ 		modList:NewMod("Multiplier:MissingManaTenths", "BASE", math.floor((100 - held) / 10), "Config")
+ 	end },
++	{ var = "manaOverflowPercent", type = "count", label = "Unreserved ^x7070FFMana^7 % with Overflow:", ifFlag = "ManaCanOverflow", defaultPlaceholderState = 100, tooltip = "Recovery that can Overflow fills your ^x7070FFMana^7 up to 150%.\nAbove 100% you are on Full ^x7070FFMana^7, and the extra ^x7070FFMana^7 counts for Damage taken from ^x7070FFMana^7 before ^xE05030Life^7 and for bonuses from your current ^x7070FFMana^7.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ManaOverflowPercent", "BASE", m_max(m_min(val, 150) - 100, 0), "Config")
++	end },
+ 	{ var = "lifeHeldPercent", type = "countAllowZero", label = "Unreserved ^xE05030Life^7 % you have:", ifMult = "MissingUnreservedLifePercent", defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Life you are missing. Defaults to all of your unreserved Life.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Multiplier:MissingUnreservedLifePercent", "BASE", 100 - m_max(m_min(val, 100), 0), "Config")
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index fc479b69d..76d2f46a7 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -3806,6 +3806,16 @@ local specialModList = {
+ 	-- Slayer
+ 	["cannot be stunned while leeching"] = { flag("StunImmune", { type = "Condition", var = "Leeching" }), },
+ 	["you are immune to bleeding while leeching"] = { flag("BleedImmune", { type = "Condition", var = "Leeching" }), },
++	["mana recovery from flasks can overflow maximum mana during effect"] = { flag("ManaCanOverflow", { type = "Condition", var = "UsingManaFlask" }), flag("Condition:FullMana", { type = "MultiplierThreshold", var = "ManaOverflowPercent", threshold = 1 }, { type = "Condition", var = "UsingManaFlask" }) },
++	["mana recovery from regeneration overflows maximum mana"] = { flag("ManaCanOverflow"), flag("Condition:FullMana", { type = "MultiplierThreshold", var = "ManaOverflowPercent", threshold = 1 }) },
++	["non%-channelling spells gain (%d+)%% of damage as extra fire damage for each (%d+) current mana you have"] = function(num, _, div) return {
++		mod("DamageGainAsFire", "BASE", num, nil, 0, KeywordFlag.Spell, { type = "SkillType", skillType = SkillType.Channel, neg = true }, { type = "PerStat", stat = "ManaCurrent", div = tonumber(div) }),
++		flag("HasBonusFromMissingMana"),
++	} end,
++	["gain (%d+)%% of damage as extra physical damage per ten percent missing mana"] = function(num) return {
++		mod("DamageGainAsPhysical", "BASE", num, { type = "Multiplier", var = "MissingManaTenths" }),
++		flag("HasBonusFromMissingMana"),
++	} end,
+ 	["life leech can overflow maximum life"] = { flag("LifeCanOverflow"), flag("Condition:FullLife", { type = "MultiplierThreshold", var = "LifeOverflowPercent", threshold = 1 }), flag("CanLeechLifeOnFullLife", { type = "Condition", var = "FullLife" }) },
+ 	["life recovery from flasks can overflow maximum life"] = { flag("LifeCanOverflow"), flag("Condition:FullLife", { type = "MultiplierThreshold", var = "LifeOverflowPercent", threshold = 1 }) },
+ 	["life regeneration can overflow maximum life"] = { flag("LifeCanOverflow"), flag("Condition:FullLife", { type = "MultiplierThreshold", var = "LifeOverflowPercent", threshold = 1 }) },
+-- 
+2.56.1.windows.1
+
