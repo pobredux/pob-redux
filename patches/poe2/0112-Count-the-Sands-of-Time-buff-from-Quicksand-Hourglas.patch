@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 18:51:50 -0800
+Subject: [PATCH] Count the Sands of Time buff from Quicksand Hourglass
+
+Skill Speed cycles between 60% and 1% increased while Area of Effect moves the opposite way. The default is the average of the cycle, and Config sets another point in it.
+---
+ src/Modules/CalcPerform.lua   | 8 ++++++++
+ src/Modules/ConfigOptions.lua | 3 +++
+ src/Modules/ModParser.lua     | 1 +
+ 3 files changed, 12 insertions(+)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 7aaa0feab..b223af909 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -949,6 +949,14 @@ local function doActorMisc(env, actor)
+ 			-- TODO: Skill speed effect is vague and says "and similar stats", may apply to more than this
+ 			modDB:NewMod("MovementSpeed", "INC", effect, "Onslaught")
+ 		end
++		if modDB:Flag(nil, "SandsOfTime") then
++			local effectMod = 1 + modDB:Sum("INC", nil, "BuffEffectOnSelf") / 100
++			local speed = modDB:Override(nil, "SandsOfTimeSpeed") or 30
++			for _, name in ipairs({ "Speed", "WarcrySpeed", "TotemPlacementSpeed" }) do
++				modDB:NewMod(name, "INC", m_floor(speed * effectMod), "Sands of Time")
++			end
++			modDB:NewMod("AreaOfEffect", "INC", m_floor((61 - speed) * effectMod), "Sands of Time")
++		end
+ 		if modDB:Flag(nil, "Fanaticism") and actor.mainSkill and actor.mainSkill.activeEffect.srcInstance.selfCast then
+ 			local effect = m_floor(75 * (1 + modDB:Sum("INC", nil, "BuffEffectOnSelf") / 100))
+ 			modDB:NewMod("Speed", "MORE", effect, "Fanaticism", ModFlag.Cast)
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index f9e2fba3f..7bc256e97 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1209,6 +1209,9 @@ Huge sets the radius to 11.
+ 	{ var = "buffArcaneSurge", type = "check", label = "Do you have Arcane Surge?", tooltip = "In addition to allowing any 'while you have Arcane Surge' modifiers to apply,\nthis will enable the Arcane Surge buff itself. (Grants 15% increased Cast Speed and 20% more Mana Regeneration rate)", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:ArcaneSurge", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
++	{ var = "sandsOfTimeSpeed", type = "count", label = "Sands of Time Skill Speed %:", ifFlag = "SandsOfTime", defaultPlaceholderState = 30, tooltip = "Sands of Time falls from 60% to 1% increased Skill Speed over 10 seconds, then rises back to 60%.\nIts Area of Effect moves the opposite way, from 1% to 60% increased and back.\nThe default is the average of the cycle. Enter 60 for the fastest moment, or 1 for the largest area.", apply = function(val, modList, enemyModList)
++		modList:NewMod("SandsOfTimeSpeed", "OVERRIDE", m_max(m_min(val, 60), 1), "Config")
++	end },
+ 	{ var = "buffQuicksandHourglass", type = "check", label = "Do you have Quicksand Hourglass?", ifFlag = "Condition:CanGainQuicksandHourglass", tooltip = "this will enable the Quicksand Hourglass buff itself.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:QuicksandHourglass", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 76d2f46a7..080abb7fe 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -3974,6 +3974,7 @@ local specialModList = {
+ 	["skills have (%d+)%% chance to not consume a cooldown when used"] = function(num) return {
+ 		mod("CooldownChanceNotConsume", "BASE", num / 100, { type = "SkillType", skillType = SkillType.Cooldown })
+ 	} end,
++	["grants sands of time"] = { flag("SandsOfTime") },
+ 	["every (%d+) seconds, gain (%d+)%% more cast speed for (%d+) seconds"] = function(interval, _, num, duration) return {
+ 		mod("Speed", "MORE", num, nil, ModFlag.Cast, { type = "GlobalEffect", effectType = "Buff", effectName = "Quicksand Hourglass" }, { type = "Condition", var = "QuicksandHourglass" }),
+ 		flag("Condition:CanGainQuicksandHourglass")
+-- 
+2.56.1.windows.1
+
