@@ -1,0 +1,103 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 24 Dec 2026 23:39:34 -0800
+Subject: [PATCH] Calculate Plague Burst and the Ignite of Oil Ground
+
+Plague Burst deals Physical damage equal to the most Plague the enemy can hold when a supported skill Poisons it, and stays out of Full DPS. Oil Ground Ignites from the share of the Attack's Fire damage that the skill adds.
+---
+ src/Data/SkillStatMap.lua     | 17 +++++++++++++++++
+ src/Modules/CalcTriggers.lua  | 20 ++++++++++++++++++++
+ src/Modules/Calcs.lua         |  2 +-
+ src/Modules/ConfigOptions.lua |  2 +-
+ 4 files changed, 39 insertions(+), 2 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index e304c986c..4088b2b6f 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -1088,6 +1088,23 @@ return function(mod, flag, skill)
+ ["active_skill_damage_+%_final"] = {
+ 	mod("Damage", "MORE", nil),
+ },
++["skill_main_hand_total_attack_fire_damage_permyriad_to_add_as_unscalable_damage_to_oil_ground_ignite"] = {
++	fakeHitAilment = "Ignite",
++	{ mod("EnemyIgniteChance", "BASE", nil), value = 100 },
++	{ mod("FireIgniteBuildup", "MORE", nil), div = 100, base = -100 },
++},
++["support_bursting_plague_max_value_%_of_max_life"] = {
++	skill("burstingPlagueMaxLife", nil),
++},
++["plague_burst_%_stored_value_to_deal_as_physical_damage"] = {
++	skill("plagueBurstDamage", nil),
++},
++["plague_burst_triggered_by_bursting_plague_death"] = {
++	skill("triggeredOnEnemyDeath", true),
++},
++["plague_burst_area_+%_final_maximum"] = {
++	mod("AreaOfEffect", "MORE", nil),
++},
+ ["active_skill_damage_+%_final_if_detonated_by_detonator"] = {
+ 	mod("Damage", "MORE", nil, 0, 0, { type = "Condition", var = "DetonatedByDetonator" }),
+ },
+diff --git a/src/Modules/CalcTriggers.lua b/src/Modules/CalcTriggers.lua
+index 39c7d334b..9db4a74a0 100644
+--- a/src/Modules/CalcTriggers.lua
++++ b/src/Modules/CalcTriggers.lua
+@@ -1194,8 +1194,28 @@ local function plagueBearer(env, actor)
+ 	end
+ end
+ 
++-- Assume the enemy dies with the most Plague it can hold.
++local function plagueBurst(env, actor)
++	local burst = actor.mainSkill
++	burst.skillData.showAverage = true
++	for _, skill in ipairs(env.player.activeSkillList) do
++		local maxLife = skill ~= burst and skill.socketGroup == burst.socketGroup and skill.skillData.burstingPlagueMaxLife
++		if maxLife and isHitSource(env, skill, nil, true) then
++			local cached = getSourceData(env, skill)
++			if cached and (cached.Env.player.output.PoisonDPSUnmitigated or 0) > 0 then
++				burst.skillData.explodeCorpse = true
++				burst.skillData.corpseExplosionLifeMultiplier = maxLife / 100 * burst.skillData.plagueBurstDamage / 100
++				burst.infoMessage = "Plague source: " .. calcs.getActiveSkillDisplayName(skill)
++				return
++			end
++		end
++	end
++	burst.infoMessage = "The selected part of the supported skill does not Poison"
++end
++
+ ---@type table<string, TriggerConfig>
+ local configTable = {
++	["PlagueBurstPlayer"] = { triggerHandler = plagueBurst },
+ 	["PlagueBearerNovaPlayer"] = { triggerHandler = plagueBearer },
+ 	-- Unless the wording excludes them, triggered skills can trigger these. Energy can't be gained from triggered skills
+ 	-- Invoker
+diff --git a/src/Modules/Calcs.lua b/src/Modules/Calcs.lua
+index c8243687f..cfaed66d8 100644
+--- a/src/Modules/Calcs.lua
++++ b/src/Modules/Calcs.lua
+@@ -357,7 +357,7 @@ function calcs.calcFullDPS(build, mode, override, specEnv)
+ 				for _, pass in ipairs(cachedPasses) do
+ 					mergeFullDPSPass(fullDPS, sources, pass)
+ 				end
+-			elseif enabled and (not livingLightning or calcs.canTriggerLivingBolt(skillEnv, activeSkill)) then
++			elseif enabled and not activeSkill.skillData.triggeredOnEnemyDeath and (not livingLightning or calcs.canTriggerLivingBolt(skillEnv, activeSkill)) then
+ 				local ownRef
+ 				if canCacheSkill and cacheStore and fullDPSCache.capture and activeSkill.baseSkillModList then
+ 					-- Reference the skill's pre-perform mod list for later input diffing
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 1d0adbd05..6f074bbe7 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -67,7 +67,7 @@ local configSettings = {
+ 	{ var = "fishPassivePoint", type = "check", label = "Act 5 Fish (+1 Passive)", tooltip = "Grants 1 Passive Skill Point.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("ExtraPoints", "BASE", 1, "Config")
+ 	end },
+-	{ var = "detonateDeadCorpseLife", type = "count", label = "Enemy Corpse ^xE05030Life:", ifSkillData = "explodeCorpse", tooltip = "Sets the maximum ^xE05030life ^7of the target corpse for Detonate Dead and similar skills.\nFor reference, a level 70 monster has "..data.monsterLifeTable[70].." base ^xE05030life^7, and a level 80 monster has "..data.monsterLifeTable[80]..".", apply = function(val, modList, enemyModList)
++	{ var = "detonateDeadCorpseLife", type = "count", label = "Enemy Corpse ^xE05030Life:", ifSkillData = "explodeCorpse", tooltip = "Sets the maximum ^xE05030life ^7of the target corpse for Detonate Dead, Plague Burst and similar skills.\nFor reference, a level 70 monster has "..data.monsterLifeTable[70].." base ^xE05030life^7, and a level 80 monster has "..data.monsterLifeTable[80]..".", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("SkillData", "LIST", { key = "corpseLife", value = val }, "Config")
+ 	end },
+ 	{ var = "multiplierCurrentManaPercentage", type = "count", label = "Current ^x7070FFMana^7 %:", ifSkillData = "currentManaPercentage", defaultState = 100, apply = function(val, modList, enemyModList)
+-- 
+2.56.1.windows.1
+
