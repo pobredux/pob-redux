@@ -1,3 +1,5 @@
+import { foldSearch } from "./fold";
+
 export interface PickText {
   label: string;
   detail?: string;
@@ -19,14 +21,14 @@ function spread(text: string, word: string): number | null {
 
 /** Options holding every typed word, closest first; when none do, options holding the letters in order ("aoe" finds "Area of Effect"). */
 export function pickMatches<T extends PickText>(options: T[], query: string): T[] {
-  const q = query.trim().toLowerCase();
+  const q = foldSearch(query.trim());
   if (!q) return options;
   const words = q.split(/\s+/);
   const ranked = (rank: (label: string, all: string) => number | null) =>
     options
       .map((o) => {
-        const label = o.label.toLowerCase();
-        return { o, rank: rank(label, `${label} ${o.detail ?? ""} ${o.search ?? ""}`.toLowerCase()) };
+        const label = foldSearch(o.label);
+        return { o, rank: rank(label, foldSearch(`${o.label} ${o.detail ?? ""} ${o.search ?? ""}`)) };
       })
       .filter((x): x is { o: T; rank: number } => x.rank !== null)
       .sort((a, b) => a.rank - b.rank)

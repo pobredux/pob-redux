@@ -20,6 +20,7 @@
   import { m } from "$lib/paraglide/messages";
   import { calcLabel, configLabel, slotLabel } from "$lib/pob-labels";
   import { gameLocale } from "$lib/state/game-locale.svelte";
+  import { foldSearch } from "$lib/fold";
 
   interface Entry {
     id: string;
@@ -39,6 +40,7 @@
   let configOptions = $state<ConfigOption[]>([]);
   let calcRows = $state<{ label: string; where: string; row: string }[]>([]);
   let passives = $state<{ id: number; name: string; kind: string; stats: string[] }[]>([]);
+  let nodeById = $state.raw<Map<number, { id: number; name: string; kind: string }>>(new Map());
   let input = $state<HTMLInputElement | null>(null);
 
   function close() {
@@ -87,6 +89,11 @@
         loadTree(version)
           .then((t) => {
             if (!live) return;
+            const byId = new Map<number, { id: number; name: string; kind: string }>();
+            for (const n of t.model.nodes.values()) {
+              if (!n.hidden && n.name) byId.set(n.id, { id: n.id, name: n.name, kind: n.kind });
+            }
+            nodeById = byId;
             passives = [...t.model.nodes.values()]
               .filter((n) => (n.kind === "notable" || n.kind === "keystone") && !n.hidden && n.name)
               .map((n) => ({ id: n.id, name: n.name, kind: n.kind, stats: n.stats }));
@@ -254,8 +261,8 @@
 
   /** Every word must appear; label starts and word starts rank first. */
   function score(e: Entry, words: string[]): number {
-    const label = e.label.toLowerCase();
-    const rest = `${e.detail ?? ""} ${e.keywords ?? ""}`.toLowerCase();
+    const label = foldSearch(e.label);
+    const rest = foldSearch(`${e.detail ?? ""} ${e.keywords ?? ""}`);
     let total = 0;
     for (const w of words) {
       const at = label.indexOf(w);
@@ -270,7 +277,8 @@
   }
 
   const groups = $derived.by(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const trimmed = query.trim();
+    const words = foldSearch(trimmed).split(/\s+/).filter(Boolean);
     if (!words.length) {
       return [
         { name: m.palette_group_commands(), entries: commands },
@@ -278,12 +286,22 @@
       ].filter((g) => g.entries.length);
     }
     const byGroup = new Map<string, { e: Entry; s: number }[]>();
+    const idMatch = /^(?:#|id:)?(\d+)$/i.exec(trimmed);
+    if (idMatch && build.loaded) {
+      const n = nodeById.get(Number(idMatch[1]));
+      if (n) {
+        const alloc = new Set(build.tree?.allocatedNodes ?? []);
+        const g = m.palette_group_passives();
+        const detail = [alloc.has(n.id) ? m.palette_allocated() : null, `#${n.id}`].filter(Boolean).join(" · ");
+        byGroup.set(g, [{ e: { id: `node-id-${n.id}`, group: g, label: gameLocale.passive(n.name), detail, run: () => goTo("tree", { view: "tree", node: n.id, name: n.name }) }, s: 100 }]);
+      }
+    }
     for (const e of [...commands, ...views, ...content, ...buildEntries]) {
       const s = score(e, words);
       if (s <= 0) continue;
       let list = byGroup.get(e.group);
       if (!list) byGroup.set(e.group, (list = []));
-      list.push({ e, s });
+      if (!list.some((x) => x.e.id === `node-id-${e.id.replace(/^node-/, "")}`)) list.push({ e, s });
     }
     const ranked = [...byGroup.entries()].map(([name, list]) => {
       list.sort((a, b) => b.s - a.s);

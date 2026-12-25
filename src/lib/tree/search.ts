@@ -1,3 +1,4 @@
+import { foldSearch } from "../fold";
 import type { TNode } from "./model";
 
 type Term = (text: string) => boolean;
@@ -97,9 +98,11 @@ function looseTerm(word: string, texts: string[]): Term | null {
   return a + b === 0 ? null : a >= b ? initials : short;
 }
 
+const idPrefix = /^(?:#|id:)(\d+)$/;
+
 /** PoB's tree search, where every word or "quoted phrase" must match, plus commas between alternatives; null when there is nothing to search for yet. */
 export function findNodes(query: string, nodes: Iterable<TNode>, local: (n: TNode) => string[] = () => []): Set<number> | null {
-  const q = query.trim().toLowerCase();
+  const q = foldSearch(query.trim());
   const oils = /^oil:(.*)$/.exec(q);
   const groups = (oils ? [oils[1].replaceAll(",", " ")] : alternatives(q)).map(words).filter((g) => g.length);
   if (!groups.length) return null;
@@ -107,11 +110,16 @@ export function findNodes(query: string, nodes: Iterable<TNode>, local: (n: TNod
     const texts = oils
       ? (n.recipe?.map((r) => r.replace(/Oil$/, "")) ?? [])
       : [n.name, ...n.stats, ...(n.masteryEffects?.flatMap((e) => e.stats) ?? []), ...(n.isVariant ? (n.options?.flatMap((o) => [o.name, ...o.stats]) ?? []) : []), ...local(n), n.kind];
-    return { id: n.id, texts: texts.map((t) => t.toLowerCase()) };
+    return { id: n.id, texts: texts.map(foldSearch) };
   });
   const found = new Set<number>();
   for (const group of groups) {
     const tests = group.map(({ word, quoted }) => {
+      const explicitId = !quoted ? idPrefix.exec(word) : null;
+      if (explicitId) {
+        const wanted = Number(explicitId[1]);
+        return (row: (typeof rows)[number]) => row.id === wanted;
+      }
       const exact = term(word);
       const known = (row: (typeof rows)[number]) => word === String(row.id) || row.texts.some(exact);
       const loose = quoted || rows.some(known) ? null : looseTerm(word, rows.flatMap((r) => r.texts));

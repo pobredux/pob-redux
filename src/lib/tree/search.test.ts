@@ -42,10 +42,35 @@ test("symbols that are no valid pattern match as typed", () => {
 
 test("oils, ids and other languages", () => {
   assert.deepEqual([finds("oil: amber clear", surge), finds("oil:gold", surge), finds("oil: amber", small)], [true, false, false]);
-  assert.deepEqual([finds("4321", surge), finds("432", surge)], [true, false]);
+  assert.deepEqual([finds("4321", surge), finds("#4321", surge), finds("id:4321", surge), finds("432", surge), finds("#432", surge)], [true, true, true, false, false]);
+  assert.deepEqual([finds("#7", small), finds("id:7", small)], [true, true]);
   assert.ok(findNodes("angriff notable", [surge], () => ["Angriffstempo"])!.has(4321));
   assert.equal(findNodes("a", [surge]), null);
   assert.equal(findNodes('""', [surge]), null);
+});
+
+test("accent folding matches Latin text without breaking Japanese or Korean", () => {
+  const ptNode = node({ id: 50, name: "Proteção da Fúria", stats: ["+10% de Precisão", "Regeneração do Coração"] });
+  assert.ok(findNodes("protecao", [ptNode], () => [ptNode.name, ...ptNode.stats])!.has(50));
+  assert.ok(findNodes("furia coracao", [ptNode], () => [ptNode.name, ...ptNode.stats])!.has(50));
+  assert.ok(findNodes("precisao", [ptNode], () => [ptNode.name, ...ptNode.stats])!.has(50));
+  assert.ok(findNodes('"protecao da furia"', [ptNode], () => [ptNode.name, ...ptNode.stats])!.has(50));
+
+  const idAndText = node({ id: 50, name: "Bonus", stats: ["+50 to maximum Life"] });
+  assert.equal(findNodes("#50", [idAndText, surge])!.size, 1);
+  assert.equal(findNodes("id:50", [idAndText, surge])!.has(50), true);
+  assert.equal(findNodes("#50", [node({ id: 99, stats: ["+50 to maximum Life"] })])!.size, 0);
+
+  const jpGa = node({ id: 60, name: "が" });
+  const jpKa = node({ id: 61, name: "か" });
+  assert.deepEqual([...(findNodes("が", [jpGa, jpKa]) ?? [])], [60]);
+  assert.deepEqual([...(findNodes("か", [jpGa, jpKa]) ?? [])], [61]);
+
+  const ko = node({ id: 70, name: "한글 노드" });
+  assert.deepEqual([...(findNodes("한글", [ko]) ?? [])], [70]);
+
+  const ru = node({ id: 80, name: "Лёд" });
+  assert.deepEqual([...(findNodes("лед", [ru]) ?? [])], [80]);
 });
 
 test("a comma means or", () => {
