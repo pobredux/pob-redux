@@ -598,6 +598,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "id" => set.id = v.parse().unwrap_or(1),
                                 "title" => set.title = v,
                                 "weaponSet" => set.weapon_set = v.parse().unwrap_or(1),
+                                "useSecondWeaponSet" if v == "true" => set.weapon_set = 2,
                                 _ => {}
                             }
                         }

@@ -107,6 +107,8 @@ pub struct CombatConfig {
     pub sigil_of_power_stages: Option<f64>,
     pub pride_max_effect: bool,
     pub disable_ehp_gain_on_block: bool,
+    pub enemy_chill_effect: f64,
+    pub override_fortification: Option<f64>,
 }
 
 #[derive(Clone, Debug)]
@@ -232,6 +234,7 @@ pub struct CalcedBase {
     pub gear_spirit: f64,
     pub gear_ward: f64,
     pub gear_block: f64,
+    pub main_weapon_crit: f64,
     pub movement_penalty: f64,
     pub resist_penalty: f64,
     pub chaos_resist_penalty: f64,
@@ -475,7 +478,11 @@ impl CalcedBase {
             let is_amulet = slot == "Amulet";
             let is_quiver = base_def.is_some_and(|b| b.item_class == "Quiver");
 
-            for line in item.all_mod_lines() {
+            let item_lines: Vec<_> = item.all_mod_lines().collect();
+            let mut l_idx = 0usize;
+            while l_idx < item_lines.len() {
+                let line = item_lines[l_idx];
+                l_idx += 1;
                 if line.bonded && !can_use_bonded && !item_allows_bonded {
                     continue;
                 }
@@ -543,7 +550,15 @@ impl CalcedBase {
                 if socket_mult == 0.0 {
                     continue;
                 }
-                let parsed = parser.parse_line(parse_target, 100_000 + item.id);
+                let mut parsed = parser.parse_line(parse_target, 100_000 + item.id);
+                if !parsed.recognized && socket_mult == 1.0 && l_idx < item_lines.len() {
+                    let joined = format!("{} {}", text, item_lines[l_idx].text.trim());
+                    let joined_parsed = parser.parse_line(&joined, 100_000 + item.id);
+                    if joined_parsed.recognized {
+                        parsed = joined_parsed;
+                        l_idx += 1;
+                    }
+                }
                 for mut m in parsed.mods {
                     if cat_scale > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value = (m.value * cat_scale).trunc();
@@ -987,6 +1002,7 @@ impl CalcedBase {
             gear_spirit,
             gear_ward,
             gear_block,
+            main_weapon_crit: main_weapon.map_or(0.0, |w| w.crit_chance),
             movement_penalty,
             resist_penalty,
             chaos_resist_penalty,
@@ -1152,7 +1168,7 @@ fn apply_local_armour_mod(
             acc.block_flat += v;
             true
         }
-        "#% increased block chance" if is_shield => {
+        "#% increased block chance" | "#% increased chance to block" if is_shield => {
             acc.block_inc += v * sign;
             true
         }
@@ -1356,6 +1372,27 @@ fn apply_config_map(
                 }
             }
             ("conditionStationary", ConfigValue::Bool(b)) => ctx.set_condition(c.stationary, *b),
+            ("conditionStationary", ConfigValue::Number(n)) => ctx.set_condition(c.stationary, *n > 0.0),
+            ("conditionUsedWarcryRecently", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.used_warcry_recently, *b)
+            }
+            ("buffLifetap", ConfigValue::Bool(b)) => ctx.set_condition(c.lifetap, *b),
+            ("buffElusive", ConfigValue::Bool(b)) => ctx.set_condition(c.elusive, *b),
+            ("bloodSandStance", ConfigValue::String(s)) => {
+                if s.eq_ignore_ascii_case("SAND") {
+                    ctx.set_condition(c.sand_stance, true);
+                    ctx.set_condition(c.blood_stance, false);
+                } else if s.eq_ignore_ascii_case("BLOOD") {
+                    ctx.set_condition(c.blood_stance, true);
+                    ctx.set_condition(c.sand_stance, false);
+                }
+            }
+            ("conditionEnemyChilledEffect", ConfigValue::Number(n)) => {
+                combat.enemy_chill_effect = (*n).clamp(0.0, 40.0);
+            }
+            ("overrideFortification", ConfigValue::Number(n)) => {
+                combat.override_fortification = Some((*n).max(0.0));
+            }
             ("conditionLeeching", ConfigValue::Bool(b)) => ctx.set_condition(c.leeching, *b),
             ("conditionFortified" | "buffFortification", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.fortified, *b)

@@ -995,13 +995,7 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
             }
             continue;
         }
-        if let Some(d) = extract_num_field(line, "div = ") {
-            cur_div = d;
-        } else if let Some(m) = extract_num_field(line, "mult = ") {
-            cur_mult = m;
-        } else if let Some(v) = extract_num_field(line, "value = ") {
-            cur_val = Some(v);
-        } else if let Some(inner) = line.strip_prefix("mod(") {
+        if let Some(inner) = line.strip_prefix("mod(") {
             if let Some(m) = parse_mod_call(inner) {
                 current_items.push(m);
             }
@@ -1037,6 +1031,12 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
                     div: 1.0,
                 });
             }
+        } else if let Some(d) = extract_num_field(line, "div = ") {
+            cur_div = d;
+        } else if let Some(m) = extract_num_field(line, "mult = ") {
+            cur_mult = m;
+        } else if let Some(v) = extract_num_field(line, "value = ") {
+            cur_val = Some(v);
         }
     }
     if let Some(k) = current_key.take() {
@@ -1268,7 +1268,9 @@ fn extract_global_effect(s: &str) -> Option<String> {
 }
 
 fn eval_flag_expr(expr: &str, is_kw: bool) -> u64 {
-    let mut acc = 0u64;
+    let is_and = expr.contains("bit.band(") && !expr.contains("bit.bor(");
+    let mut acc = if is_and { u64::MAX } else { 0u64 };
+    let mut found = false;
     let prefix = if is_kw { "KeywordFlag." } else { "ModFlag." };
     let mut rest = expr;
     while let Some(idx) = rest.find(prefix) {
@@ -1277,14 +1279,20 @@ fn eval_flag_expr(expr: &str, is_kw: bool) -> u64 {
             .chars()
             .take_while(|c| c.is_ascii_alphanumeric())
             .collect();
-        acc |= if is_kw {
+        let bit = if is_kw {
             kw_flag_bit(&name)
         } else {
             mod_flag_bit(&name)
         };
+        if is_and {
+            acc &= bit;
+        } else {
+            acc |= bit;
+        }
+        found = true;
         rest = after;
     }
-    acc
+    if found { acc } else { 0 }
 }
 
 fn mod_flag_bit(name: &str) -> u64 {

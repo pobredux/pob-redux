@@ -207,6 +207,7 @@ impl ModParser {
             "FireDamageTakenFromManaBeforeLife" => out.push(s.fire_taken_from_mana),
             "ColdDamageTakenFromManaBeforeLife" => out.push(s.cold_taken_from_mana),
             "LightningDamageTakenFromManaBeforeLife" => out.push(s.lightning_taken_from_mana),
+            "ChaosDamageTakenFromManaBeforeLife" => out.push(s.chaos_taken_from_mana),
             "AegisValue" => out.push(s.aegis_value),
             "ElementalAegisValue" => out.push(s.ele_aegis_value),
             "Condition:CeremonialAblution" => out.push(s.ceremonial_ablution),
@@ -394,6 +395,8 @@ impl ModParser {
             "LuckyHitsChance" => out.push(s.lucky_hits_chance),
             "CritChanceIsLucky" => out.push(s.crit_is_lucky),
             "SpellCritChanceIsLucky" => out.push(s.spell_crit_is_lucky),
+            "BifurcateCrit" => out.push(s.bifurcate_crit),
+            "MinionDamageAppliesToPlayer" => out.push(s.minion_dmg_applies_to_player),
             "ChaosInoculation" => out.push(s.chaos_inoculation),
             "BloodMagic" => out.push(s.blood_magic),
             "MindOverMatter" => out.push(s.mind_over_matter),
@@ -419,6 +422,10 @@ impl ModParser {
             "PoisonDamage" => out.push(s.poison_damage),
             "BurningDamage" => out.push(s.burning_damage),
             "BrandActivationFrequency" => out.push(s.brand_activation_freq),
+            "RuthlessBlowHitMultiplier" => out.push(s.ruthless_hit_more),
+            "RuthlessBlowAilmentMultiplier" => out.push(s.ruthless_ailment_more),
+            "BleedFaster" => out.push(s.bleed_faster),
+            "FarShot" => out.push(s.far_shot),
             "Omni" | "OmniEnabled" => out.push(s.omni_enabled),
             "Condition:Onslaught" => out.push(s.onslaught_flag),
             other => {
@@ -961,6 +968,7 @@ impl ModParser {
         );
         self.register_one("#% to maximum block chance", m(s.block_chance_max, ModType::Base, arg0));
         self.register_one("chance to block is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
+        self.register_one("block chance is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("chance to block attack damage is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("chance to block spell damage is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("recover energy shield equal to #% of armour when you block", m(s.es_on_block_armour_pct, ModType::Base, arg0));
@@ -1330,7 +1338,21 @@ impl ModParser {
             ],
         );
         self.register_one(
-            "enemy monsters within 6 metres have fire resistance against damage over time is -20% while you are stationary",
+            "nearby enemy monsters' fire resistance against damage over time is #% while you are stationary",
+            ModTemplate {
+                stat: s.ramako_fire_dot_res,
+                ty: ModType::Flag,
+                value: ValueRef::Const(1.0),
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Condition {
+                    id: self.conds.stationary,
+                    neg: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "enemy monsters within # metres have fire resistance against damage over time is #% while you are stationary",
             ModTemplate {
                 stat: s.ramako_fire_dot_res,
                 ty: ModType::Flag,
@@ -1405,12 +1427,40 @@ impl ModParser {
             m(s.chaos_es_bypass, ModType::Override, ValueRef::Const(0.0)),
         );
         self.register_one(
+            "chaos damage taken does not bypass energy shield",
+            m(s.chaos_es_bypass, ModType::Override, ValueRef::Const(0.0)),
+        );
+        self.register_one(
+            "chaos damage is taken from mana before life",
+            m(s.chaos_taken_from_mana, ModType::Base, ValueRef::Const(100.0)),
+        );
+        self.register_one(
             "your life cannot change while you have energy shield",
             m(s.eternal_life, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
             "adds physical damage equal to #% of weapon accuracy rating",
             m(s.weapon_acc_as_phys_pct, ModType::Base, arg0),
+        );
+        self.register_one(
+            "attacks using your weapons have added physical damage equal to #% of the accuracy rating on the weapon",
+            m(s.weapon_acc_as_phys_pct, ModType::Base, arg0),
+        );
+        self.register_one(
+            "projectiles deal #% increased damage with hits against enemies further than #m",
+            mf(s.damage, ModType::Inc, arg0, ModFlags::PROJECTILE),
+        );
+        self.register_one(
+            "projectiles have #% increased critical hit chance against enemies further than #m",
+            mf(s.crit_chance, ModType::Inc, arg0, ModFlags::PROJECTILE),
+        );
+        self.register_one(
+            "arrows gain critical damage bonus as they travel farther, up to #% increased critical damage bonus after # metres",
+            mf(s.crit_multiplier, ModType::Inc, arg0, ModFlags::BOW),
+        );
+        self.register_one(
+            "#% increased attack speed while not on low mana",
+            mf(s.speed, ModType::Inc, arg0, ModFlags::ATTACK),
         );
         self.register_one(
             "chance to hit with attacks can exceed 100%",
@@ -1811,10 +1861,6 @@ impl ModParser {
         self.register_one("you have arcane surge", m(s.arcane_surge_flag, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("melee hits fortify", m(s.fortify_on_melee_hit, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one(
-            "#% more spell damage",
-            mf(s.damage, ModType::More, arg0, ModFlags::SPELL),
-        );
-        self.register_one(
             "#% more maximum lightning damage",
             ModTemplate {
                 stat: s.lightning_damage,
@@ -1890,12 +1936,326 @@ impl ModParser {
             m(s.forged_in_flame, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
-            "modifiers to fire resistance also grant cold and lightning resistance at 50% of their value",
-            m(s.coal_stoker, ModType::Flag, ValueRef::Const(1.0)),
+            "modifiers to maximum fire resistance also apply to maximum cold and lightning resistances",
+            m(s.forged_in_flame, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
             "modifiers to fire resistance also grant cold and lightning resistance at #% of their value",
             m(s.coal_stoker, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "modifiers to fire resistance also apply to cold and lightning resistances at #% of their value",
+            m(s.coal_stoker, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% to maximum chance to block attack damage",
+            m(s.block_chance_max, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% to maximum chance to block spell damage",
+            m(s.spell_block_chance_max, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% chance to block spell damage for each #% overcapped chance to block attack damage",
+            m(s.versatile_combatant, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% chance to block attack damage per #% chance to block on equipped shield",
+            m(s.block_per_5_shield_block, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% chance to block spell damage per #% chance to block attack damage",
+            m(s.spell_block_per_5_block, ModType::Base, arg0),
+        );
+        self.register_one(
+            "bleeding you inflict is aggravated",
+            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "attacks have #% chance to aggravate bleeding",
+            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "bleeding you inflict deals damage #% faster",
+            m(s.bleed_faster, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "nearby enemies are covered in ash",
+            m(s.enemy_fire_taken, ModType::Inc, ValueRef::Const(20.0)),
+        );
+        self.register_one(
+            "far shot",
+            m(s.far_shot, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% more maximum life if you have at least # life masteries allocated",
+            m(s.life, ModType::More, arg0),
+        );
+        self.register_one(
+            "gain #% of cold damage as extra fire damage per #% chill effect on enemy",
+            m(s.cold_as_extra_fire_per_chill, ModType::Base, arg0),
+        );
+        self.register_one(
+            "gain #% of cold damage as extra fire damage against frozen enemies",
+            m(s.cold_as_extra_fire_vs_frozen, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased physical attack damage while holding a shield",
+            ModTemplate {
+                stat: s.phys_damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::ATTACK,
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Condition {
+                    id: self.conds.using_shield,
+                    neg: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "projectile attack skills have #% increased critical strike chance",
+            mf(s.crit_chance, ModType::Inc, arg0, ModFlags::ATTACK | ModFlags::PROJECTILE),
+        );
+        self.register_one(
+            "projectile attack skills have #% to critical strike multiplier",
+            mf(s.crit_multiplier, ModType::Base, arg0, ModFlags::ATTACK | ModFlags::PROJECTILE),
+        );
+        self.register_one(
+            "#% increased damage for each time you've warcried recently",
+            ModTemplate {
+                stat: s.damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_warcries_recently,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "#% increased damage for each of your aura or herald skills affecting you",
+            ModTemplate {
+                stat: s.damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_auras_heralds,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "critical strikes have culling strike",
+            m(s.cull_percent, ModType::Base, ValueRef::Const(10.0)),
+        );
+        self.register_one(
+            "hits with this weapon have culling strike against bleeding enemies",
+            ModTemplate {
+                stat: s.cull_percent,
+                ty: ModType::Base,
+                value: ValueRef::Const(10.0),
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Condition {
+                    id: self.conds.enemy_bleeding,
+                    neg: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "#% increased elemental damage with hits and ailments for each type of elemental ailment on enemy",
+            ModTemplate {
+                stat: s.elemental_damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_ele_ailments_on_enemy,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_many(
+            "adds # to # lightning damage for each shocked enemy youve killed recently",
+            &[
+                ModTemplate {
+                    stat: s.lightning_min,
+                    ty: ModType::Base,
+                    value: arg0,
+                    flags: ModFlags::empty(),
+                    keyword_flags: KeywordFlags::empty(),
+                    tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                        stat: s.mult_shocked_killed_recently,
+                        div: 1.0,
+                        limit: None,
+                    }]),
+                },
+                ModTemplate {
+                    stat: s.lightning_max,
+                    ty: ModType::Base,
+                    value: ValueRef::Arg(1),
+                    flags: ModFlags::empty(),
+                    keyword_flags: KeywordFlags::empty(),
+                    tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                        stat: s.mult_shocked_killed_recently,
+                        div: 1.0,
+                        limit: None,
+                    }]),
+                },
+            ],
+        );
+        self.register_one(
+            "enemies take #% increased damage for each type of ailment you have inflicted on them",
+            ModTemplate {
+                stat: s.enemy_damage_taken,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_ailments_on_enemy,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_many(
+            "#% increased armour from equipped helmet and gloves",
+            &[
+                m(s.armour_from_helmet, ModType::Inc, arg0),
+                m(s.armour_from_gloves, ModType::Inc, arg0),
+            ],
+        );
+        self.register_one(
+            "base spell critical strike chance of spells is equal to that of main hand weapon",
+            m(s.spell_crit_eq_weapon, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "spell critical strike chance bifurcates",
+            mf(s.bifurcate_crit, ModType::Flag, ValueRef::Const(1.0), ModFlags::SPELL),
+        );
+        self.register_one(
+            "critical strike chance bifurcates",
+            m(s.bifurcate_crit, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "increases and reductions to minion damage also affect you",
+            m(s.minion_dmg_applies_to_player, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one("# to level of all skill gems", m(s.gem_level_all, ModType::Base, arg0));
+        self.register_one("# to level of all fire skill gems", m(s.gem_level_fire, ModType::Base, arg0));
+        self.register_one("# to level of all cold skill gems", m(s.gem_level_cold, ModType::Base, arg0));
+        self.register_one("# to level of all lightning skill gems", m(s.gem_level_lightning, ModType::Base, arg0));
+        self.register_one("# to level of all chaos skill gems", m(s.gem_level_chaos, ModType::Base, arg0));
+        self.register_one("# to level of all physical skill gems", m(s.gem_level_phys, ModType::Base, arg0));
+        self.register_one("# to level of all minion skill gems", m(s.gem_level_minion, ModType::Base, arg0));
+        self.register_one(
+            "#% increased elemental damage with attack skills",
+            mf(s.elemental_damage, ModType::Inc, arg0, ModFlags::ATTACK),
+        );
+        self.register_one(
+            "skills supported by nightblade have #% increased effect of elusive",
+            m(s.elusive_effect, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "#% more damage while there is at most one rare or unique enemy nearby",
+            ModTemplate {
+                stat: s.damage,
+                ty: ModType::More,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Condition {
+                    id: self.conds.enemy_rare_or_unique,
+                    neg: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "with at least one nearby corpse, you and nearby allies deal #% more damage",
+            m(s.damage, ModType::More, arg0),
+        );
+        self.register_one(
+            "each mine applies #% increased damage taken to enemies near it, up to #%",
+            m(s.enemy_damage_taken, ModType::Inc, ValueRef::Arg(1)),
+        );
+        self.register_one(
+            "mines have a #% chance to be detonated an additional time",
+            mf(s.double_damage_chance, ModType::Base, arg0, ModFlags::MINE),
+        );
+        self.register_many(
+            "enemies ignited or chilled by you have #% to elemental resistances",
+            &[
+                m(s.enemy_fire_resist, ModType::Base, arg0),
+                m(s.enemy_cold_resist, ModType::Base, arg0),
+                m(s.enemy_lightning_resist, ModType::Base, arg0),
+            ],
+        );
+        self.register_one(
+            "#% increased critical strike chance for each mine detonated recently, up to #%",
+            m(s.crit_chance, ModType::Inc, ValueRef::Arg(1)),
+        );
+        self.register_one(
+            "#% to critical strike multiplier for each mine detonated recently, up to #%",
+            m(s.crit_multiplier, ModType::Base, ValueRef::Arg(1)),
+        );
+        self.register_one(
+            "enemies permanently take #% increased damage for each second they've ever been chilled by you, up to a maximum of #%",
+            ModTemplate {
+                stat: s.enemy_damage_taken,
+                ty: ModType::Inc,
+                value: ValueRef::Arg(1),
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Condition {
+                    id: self.conds.enemy_chilled,
+                    neg: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "body armour grants #% to fire resistance",
+            m(s.fire_resist, ModType::Base, arg0),
+        );
+        self.register_one(
+            "body armour grants #% increased maximum life",
+            m(s.life, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "body armour grants #% of physical damage from hits taken as fire damage",
+            m(s.phys_taken_as_fire, ModType::Base, arg0),
+        );
+        self.register_one(
+            "body armour grants #% of armour also applies to elemental damage",
+            m(s.armour_applies_to_ele_pct, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased attack damage per # item armour and evasion on equipped shield",
+            ModTemplate {
+                stat: s.damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::ATTACK,
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.armour_plus_evasion_on_shield,
+                    div: 75.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "#% of armour also applies to fire damage",
+            m(s.armour_applies_to_ele_pct, ModType::Base, arg0),
         );
         self.register_one(
             "elemental resistances are capped by your highest maximum elemental resistance instead",
@@ -1953,7 +2313,11 @@ impl ModParser {
         );
         self.register_one(
             "#% more maximum physical attack damage",
-            mf(s.phys_damage, ModType::More, arg0, ModFlags::ATTACK),
+            mf(s.max_damage, ModType::More, arg0, ModFlags::ATTACK),
+        );
+        self.register_one(
+            "#% less minimum physical attack damage",
+            mf(s.min_damage, ModType::More, ValueRef::NegArg(0), ModFlags::ATTACK),
         );
         self.register_one(
             "you have your maximum fortification",

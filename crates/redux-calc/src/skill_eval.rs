@@ -227,6 +227,7 @@ pub struct ReservationSummary {
     pub has_pride: bool,
     pub exerting_warcry_count: u32,
     pub has_intimidating_cry: bool,
+    pub aura_herald_count: u32,
     pub frost_bomb_ele_exposure: bool,
     pub frost_bomb_cold_exposure: bool,
     pub barrage_repeats: f64,
@@ -479,6 +480,9 @@ pub fn apply_global_auras_and_buffs(
                     res.has_intimidating_cry = true;
                 }
             }
+            if eff.is_aura() || eff.is_herald() {
+                res.aura_herald_count += 1;
+            }
             if eff.is_herald() {
                 ctx.set_condition(parser.conds.affected_by_herald, true);
                 let id_l = eff.id.to_ascii_lowercase();
@@ -537,7 +541,11 @@ pub fn apply_global_auras_and_buffs(
                     }
                 }
             }
-            if eff.is_minion() {
+            if eff.id == "SummonSkitterbots" {
+                ctx.set_condition(parser.conds.enemy_shocked, true);
+                ctx.set_condition(parser.conds.enemy_chilled, true);
+            }
+            if eff.is_minion() && eff.id != "SummonSkitterbots" {
                 continue;
             }
             let src_id = 300_000 + (g_idx as u32) * 100 + gem_idx as u32;
@@ -1102,6 +1110,10 @@ pub fn resolve_main_active_skill(
     for (_, sup_eff) in &implicit_supports {
         if sup_eff.id == "SupportArcaneSurge" {
             ctx.set_condition(parser.conds.arcane_surge, true);
+        } else if sup_eff.id == "SupportLifetap" {
+            ctx.set_condition(parser.conds.lifetap, true);
+        } else if sup_eff.id == "SupportCruelty" {
+            ctx.set_stat_value(parser.stats.mult_cruelty, 40.0);
         }
     }
 
@@ -1117,6 +1129,12 @@ pub fn resolve_main_active_skill(
         }
         if sup_eff.id == "SupportArcaneSurge" || sup_gem.name_spec == "Arcane Surge" {
             ctx.set_condition(parser.conds.arcane_surge, true);
+        }
+        if sup_eff.id == "SupportLifetap" || sup_gem.name_spec == "Lifetap" {
+            ctx.set_condition(parser.conds.lifetap, true);
+        }
+        if sup_eff.id == "SupportCruelty" || sup_gem.name_spec == "Cruelty" {
+            ctx.set_stat_value(parser.stats.mult_cruelty, 40.0);
         }
         if sup_eff.id == "SupportInfusedChannelling" {
             ctx.set_condition(parser.conds.infusion_active, true);
@@ -1251,6 +1269,7 @@ pub fn resolve_main_active_skill(
             .get("cyclone_max_number_of_stages")
             .or_else(|| stat_vals.get("frost_fury_max_stages"))
             .or_else(|| stat_vals.get("skill_maximum_stages"))
+            .or_else(|| stat_vals.get("static_strike_maximum_gathering_lightning_stacks"))
             .copied()
             .unwrap_or(1.0)
     } else {
@@ -1531,10 +1550,12 @@ pub fn resolve_main_active_skill(
         if is_shield_attack {
             let off_min = stat_vals
                 .get("off_hand_weapon_minimum_physical_damage")
+                .or_else(|| stat_vals.get("off_hand_local_minimum_added_physical_damage"))
                 .copied()
                 .unwrap_or(0.0);
             let off_max = stat_vals
                 .get("off_hand_weapon_maximum_physical_damage")
+                .or_else(|| stat_vals.get("off_hand_local_maximum_added_physical_damage"))
                 .copied()
                 .unwrap_or(0.0);
             sk.base_phys_min = off_min * base_mult;

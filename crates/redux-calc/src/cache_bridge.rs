@@ -268,6 +268,8 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         "InspirationCharge" => Some(s.mult_inspiration),
         "SigilOfPowerStage" => Some(s.mult_sigil_of_power_stage),
         "ElementalHitAilmentOnEnemy" => Some(s.mult_ele_hit_ailments),
+        "Cruelty" => Some(s.mult_cruelty),
+        "WarcriesRecently" => Some(s.mult_warcries_recently),
         other if other.ends_with("StageAfterFirst") => Some(s.mult_skill_stages_after_first),
         other if other.ends_with("Stage") => Some(s.mult_skill_stages),
         other => s
