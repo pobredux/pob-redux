@@ -235,10 +235,29 @@ fn option_id(options: &[Value], kinds: [&str; 2], fallback: &str) -> Value {
 fn is_allowed_mcp_call(call: &Value, allowed: &[String]) -> bool {
     let is_mcp = call["_meta"]["is_mcp_tool_call"] == true;
     let kind = call["kind"].as_str().unwrap_or("");
+    let name = call["name"].as_str().unwrap_or("");
+    // Antigravity wraps MCP calls as `call_mcp_tool` with PascalCase fields and `kind: "execute"`.
+    if name == "call_mcp_tool" {
+        if !is_mcp && !matches!(kind, "" | "execute") {
+            return false;
+        }
+        let field = |key: &str| match (
+            call["rawInput"].get(key).and_then(Value::as_str),
+            call["args"].get(key).and_then(Value::as_str),
+        ) {
+            (Some(a), Some(b)) if a == b => Some(a),
+            (Some(_), Some(_)) => None,
+            (Some(a), None) => Some(a),
+            (None, Some(b)) => Some(b),
+            (None, None) => None,
+        };
+        let server = field("ServerName").unwrap_or("").to_ascii_lowercase();
+        let tool = field("ToolName").unwrap_or("");
+        return server == SERVER && allowed.iter().any(|t| t == tool);
+    }
     if !is_mcp && matches!(kind, "execute" | "edit" | "delete" | "read" | "write" | "move" | "fetch" | "search") {
         return false;
     }
-    let name = call["name"].as_str().unwrap_or("");
     let title = call["title"].as_str().unwrap_or("");
     let server = call["rawInput"]["server"].as_str().unwrap_or("").to_ascii_lowercase();
     let title_lower = title.to_ascii_lowercase();
@@ -724,6 +743,99 @@ mod tests {
         assert_eq!(pick(json!({ "title": "Write file pobredux.txt" }), &options), "r");
         assert_eq!(pick(json!({ "title": "Write /tmp/pobredux/get_stats.txt", "kind": "edit" }), &options), "r");
         assert_eq!(pick(json!({ "title": "Write file" }), &json!([])), "reject-once");
+        // Antigravity wraps MCP tool calls with `call_mcp_tool`, PascalCase ServerName/ToolName, and `kind: "execute"`.
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "call_mcp_tool",
+                    "kind": "execute",
+                    "title": "MCP Tool get_stats",
+                    "args": { "Arguments": {}, "ServerName": "pobredux", "ToolName": "get_stats" },
+                    "rawInput": { "Arguments": {}, "ServerName": "pobredux", "ToolName": "get_stats" },
+                }),
+                &options
+            ),
+            "a"
+        );
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "call_mcp_tool",
+                    "kind": "execute",
+                    "rawInput": { "ServerName": "PoBRedux", "ToolName": "get_stats" },
+                }),
+                &options
+            ),
+            "a"
+        );
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "call_mcp_tool",
+                    "kind": "execute",
+                    "args": { "ServerName": "pobredux", "ToolName": "get_stats" },
+                }),
+                &options
+            ),
+            "a"
+        );
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "call_mcp_tool",
+                    "kind": "execute",
+                    "rawInput": { "ServerName": "other", "ToolName": "get_stats" },
+                }),
+                &options
+            ),
+            "r"
+        );
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "call_mcp_tool",
+                    "kind": "execute",
+                    "rawInput": { "ServerName": "pobredux", "ToolName": "set_config" },
+                }),
+                &options
+            ),
+            "r"
+        );
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "call_mcp_tool",
+                    "kind": "execute",
+                    "args": { "ServerName": "pobredux", "ToolName": "get_stats" },
+                    "rawInput": { "ServerName": "other", "ToolName": "get_stats" },
+                }),
+                &options
+            ),
+            "r"
+        );
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "call_mcp_tool",
+                    "kind": "edit",
+                    "rawInput": { "ServerName": "pobredux", "ToolName": "get_stats" },
+                }),
+                &options
+            ),
+            "r"
+        );
+        assert_eq!(
+            pick(
+                json!({
+                    "name": "run_command",
+                    "kind": "execute",
+                    "title": "MCP Tool get_stats",
+                    "rawInput": { "ServerName": "pobredux", "ToolName": "get_stats" },
+                }),
+                &options
+            ),
+            "r"
+        );
         assert_eq!(h("fs/read_text_file", &json!({}))["error"]["code"], -32601);
         assert_eq!(h("_x.ai/ask_user_question", &json!({}))["result"]["outcome"], "cancelled");
     }
