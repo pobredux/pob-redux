@@ -72,10 +72,31 @@
   let historyOpen = $state(false);
   let historyExpanded = $state<Set<number>>(new Set());
   let historyWrap = $state<HTMLDivElement | null>(null);
+  let historyChipEl = $state<HTMLButtonElement | null>(null);
+  let historyPopEl = $state<HTMLDivElement | null>(null);
   let prevTreeSnap: TreeSnapshot | null = null;
   let historySeq = 0;
   const WS_ROMAN = ["", "I", "II", "III"] as const;
   const latestHistory = $derived(treeHistory[0] ?? null);
+  const HISTORY_STAT_LABELS = $derived<Record<string, string>>({
+    Life: m.tree_history_stat_life(),
+    Armour: m.tree_history_stat_arm(),
+    Evasion: m.tree_history_stat_eva(),
+    FireResist: m.tree_history_stat_fire(),
+    ColdResist: m.tree_history_stat_cold(),
+    LightningResist: m.tree_history_stat_light(),
+    ChaosResist: m.tree_history_stat_chaos(),
+  });
+
+  function onHistoryMenuKey(e: KeyboardEvent) {
+    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+    const items = [...(historyPopEl?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [])];
+    if (!items.length) return;
+    e.preventDefault();
+    const cur = items.indexOf(document.activeElement as HTMLButtonElement);
+    const next = e.key === "ArrowDown" ? (cur + 1) % items.length : (cur <= 0 ? items.length - 1 : cur - 1);
+    items[next]?.focus();
+  }
 
   function historyNodeIcon(id: number): string | null {
     const n = model?.nodes.get(id);
@@ -2448,8 +2469,10 @@
       return;
     }
     const key = shortcutKey(e);
-    if (key === "Escape" && historyOpen) historyOpen = false;
-    else if (key === "Escape" && pins.length) pins = [];
+    if (key === "Escape" && historyOpen) {
+      historyOpen = false;
+      historyChipEl?.focus();
+    } else if (key === "Escape" && pins.length) pins = [];
     else if (key === "Escape" && pinnedBase != null) pinnedBase = null;
     else if (key === "Escape" && focusNode !== null) clearFocus();
     else if (key === "Escape" && pathOn) void togglePath();
@@ -2589,14 +2612,16 @@
       weaponSets: weaponSetMap(tree),
       stats: captureSidebarStats(build.sidebar?.rows),
     };
-    const res = diffTreeChange(prevTreeSnap, snap, ++historySeq, (id) => model?.nodes.get(id)?.kind);
+    const res = diffTreeChange(prevTreeSnap, snap, () => ++historySeq, (id) => model?.nodes.get(id)?.kind);
     prevTreeSnap = snap;
     if (res.reset) {
       treeHistory = [];
       historyExpanded = new Set();
       historyOpen = false;
-    } else if (res.entry) {
-      treeHistory = pushTreeHistory(treeHistory, res.entry);
+    } else if (res.entries.length > 0) {
+      let next = treeHistory;
+      for (const entry of res.entries) next = pushTreeHistory(next, entry);
+      treeHistory = next;
     }
   });
 
@@ -2977,6 +3002,7 @@
         {const hWs = $derived(latestHistory.weaponSet)}
         <div class="history-anchor" bind:this={historyWrap}>
           <button
+            bind:this={historyChipEl}
             class={["btn sm history-chip", latestHistory.kind, { on: historyOpen }]}
             aria-expanded={historyOpen}
             title={m.tree_history_last_title()}
@@ -2989,7 +3015,7 @@
             {#if latestHistory.nodes.length > 1}<span class="dim num">{latestHistory.nodes.length}</span>{/if}
           </button>
           {#if historyOpen}
-            <div class="menu history-pop" role="menu">
+            <div class="menu history-pop" role="menu" tabindex="-1" bind:this={historyPopEl} onkeydown={onHistoryMenuKey}>
               <div class="history-head">
                 <span class="dim">{m.tree_history_title()}</span>
                 <button class="btn sm ghost history-clear" onclick={clearTreeHistory}>{m.tree_history_clear()}</button>
@@ -3013,7 +3039,7 @@
                           {#if entry.deltas.length > 0}
                             <span class="history-deltas num">
                               {#each entry.deltas as d (d.key)}
-                                <span class={d.delta > 0 ? "pos" : "neg"}>{formatStatDelta(d)}</span>
+                                <span class={d.delta > 0 ? "pos" : "neg"}>{formatStatDelta(d, HISTORY_STAT_LABELS[d.key] ?? d.label)}</span>
                               {/each}
                             </span>
                           {/if}
@@ -3039,7 +3065,7 @@
                       {/if}
                     </div>
                     {#if expanded}
-                      <div class="history-sub">
+                      <div class="history-sub" role="group">
                         {#each entry.nodes as nid (nid)}
                           <button
                             class="mi history-sub-row"
