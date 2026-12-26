@@ -1674,6 +1674,7 @@ export interface GearOptResult {
   delta: GearOptStats;
   proposals: GearProposal[];
   skipped: { slot: string; reason: string }[];
+  unmatchedMods: string[];
   ms: number;
 }
 

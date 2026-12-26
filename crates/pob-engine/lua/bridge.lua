@@ -18073,11 +18073,15 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 			local g = (fam.group or ""):lower():gsub("physicaldamagereductionrating", "armour")
 			local lbl = (fam.label or ""):lower()
 			local drop = deadByConstraint(g, lbl) or (item.affixes[fam.modId].affix or ""):find("^Elevated") ~= nil
+			local preferred = false
+			for _, rk in ipairs(requireMods) do
+				if gearUtil.affixMatches(rk, fam) then preferred, cfg.matchedMods[rk] = true, true end
+			end
 			for _, u in ipairs(unwanted) do
-				if g:find(u, 1, true) and not g:find("applies", 1, true) then drop = true end
+				if not preferred and g:find(u, 1, true) and not g:find("applies", 1, true) then drop = true end
 			end
 			for _, bk in ipairs(blockMods) do
-				if bk ~= "" and (lbl:find(bk, 1, true) or g:find(bk, 1, true)) then drop = true end
+				if gearUtil.affixMatches(bk, fam) then drop, cfg.matchedMods[bk] = true, true end
 			end
 			if not drop then kept[#kept + 1] = fam end
 		end
@@ -18109,23 +18113,30 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local function take(fam)
 		M._affix.use(used, item.affixes[fam.modId], fam.modId)
 		for _, tag in ipairs(item.affixes[fam.modId].tags or {}) do tags[tag] = true end
-		local lbl = (fam.label or ""):lower()
-		local g = (fam.group or ""):lower()
 		for _, rk in ipairs(requireMods) do
-			if rk ~= "" and (lbl:find(rk, 1, true) or g:find(rk, 1, true)) then satisfiedReq[rk] = true end
+			if gearUtil.affixMatches(rk, fam) then satisfiedReq[rk] = true end
 		end
 	end
 	local function reqBonus(fam)
-		if #requireMods == 0 then return 0 end
-		local lbl = (fam.label or ""):lower()
-		local g = (fam.group or ""):lower()
 		local bonus = 0
 		for _, rk in ipairs(requireMods) do
-			if rk ~= "" and not satisfiedReq[rk] and (lbl:find(rk, 1, true) or g:find(rk, 1, true)) then
-				bonus = bonus + 0.35
-			end
+			if not satisfiedReq[rk] and gearUtil.affixMatches(rk, fam) then bonus = bonus + gearUtil.PREFERRED_MOD_SCORE end
 		end
 		return bonus
+	end
+	-- How much better the new item covers the preferred mods than the current one.
+	local function preferredGain()
+		local gain = 0
+		for _, rk in ipairs(requireMods) do
+			if satisfiedReq[rk] then gain = gain + gearUtil.PREFERRED_MOD_SCORE end
+			for _, line in ipairs(current and current.explicitModLines or {}) do
+				if gearUtil.modMatches(rk, line.line) then
+					gain = gain - gearUtil.PREFERRED_MOD_SCORE
+					break
+				end
+			end
+		end
+		return gain
 	end
 	if slotName == "Boots" and (cfg.moveSpeed or 0) > 0 then
 		for _, fam in ipairs(pools.prefixes) do
@@ -18173,7 +18184,8 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	end
 	if #chosen.prefixes + #chosen.suffixes == 0 then return nil, "no affix improved the build" end
 	-- The search starts from an empty base, so it must also beat the current item.
-	if current and bestScore <= gearUtil.optScore(evalRaw({}), base, w, cfg) + 1e-9 then
+	local gain = preferredGain()
+	if current and bestScore + gain <= gearUtil.optScore(evalRaw({}), base, w, cfg) + 1e-9 then
 		return nil, "the current item scores higher"
 	end
 	item.sockets = copyTable(baseSockets)
@@ -18217,6 +18229,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		requirements = { level = opt(item.requirements.level), str = opt(item.requirements.str), dex = opt(item.requirements.dex), int = opt(item.requirements.int) },
 		raw = item.raw,
 		evaluations = evals,
+		preferredGain = gain,
 		output = bestOutput and gearUtil.optHeadline(bestOutput) or null,
 		item = item,
 	}
@@ -18245,6 +18258,32 @@ function gearUtil.restoreGear(original, added)
 	build.itemsTab:PopulateSlots()
 	refresh()
 	itemUtil.holdCharms(false)
+end
+
+gearUtil.PREFERRED_MOD_SCORE = 0.35
+gearUtil.FILLER_WORDS = { to = true, of = true, the = true, total = true }
+
+-- Trade site wording carries "+#%" and "total", which PoB's mod lines do not.
+function gearUtil.modMatches(keyword, line, group)
+	line = line:lower()
+	if keyword == "" then return false end
+	if line:find(keyword, 1, true) or (group and group:lower():find(keyword, 1, true)) then return true end
+	local words = 0
+	for word in keyword:gmatch("%a+") do
+		if not gearUtil.FILLER_WORDS[word] then
+			words = words + 1
+			if #word > 3 then word = word:gsub("s$", "") end
+			if not line:find("%f[%a]" .. word) then return false end
+		end
+	end
+	return words > 0
+end
+
+function gearUtil.affixMatches(keyword, fam)
+	for line in (fam.label or ""):gmatch("[^/]+") do
+		if gearUtil.modMatches(keyword, line, fam.group) then return true end
+	end
+	return false
 end
 
 function gearUtil.normKeywords(list)
@@ -18283,6 +18322,7 @@ function gearUtil.runGearOpt(p)
 		capSuppression = p.capSuppression == true,
 		blockMods = gearUtil.normKeywords(p.blockMods),
 		requireMods = gearUtil.normKeywords(p.requireMods),
+		matchedMods = {},
 		bases = type(p.bases) == "table" and p.bases or nil,
 		keys = optKeys,
 		identity = identityUtil.read(optKeys),
@@ -18339,7 +18379,7 @@ function gearUtil.runGearOpt(p)
 				refresh()
 				local after = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
 				-- The slot calculator still counts skills the old item grants; equipped, they are gone.
-				if gearUtil.optScore(after, before, w, cfg) <= gearUtil.optScore(stepBefore, before, w, cfg) + 1e-9 then
+				if gearUtil.optScore(after, before, w, cfg) + prop.preferredGain <= gearUtil.optScore(stepBefore, before, w, cfg) + 1e-9 then
 					build.itemsTab.slots[slotName]:SetSelItemId(original[slotName])
 					build.itemsTab:PopulateSlots()
 					refresh()
@@ -18347,7 +18387,7 @@ function gearUtil.runGearOpt(p)
 				else
 					prop.delta = gearUtil.optDelta(stepBefore, after)
 					prop.output = after
-					prop.item = nil
+					prop.item, prop.preferredGain = nil, nil
 					proposals[#proposals + 1] = prop
 				end
 			else
@@ -18365,6 +18405,12 @@ function gearUtil.runGearOpt(p)
 	local parts = {}
 	for _, k in ipairs({ "Life", "TotalEHP", "CombinedDPS", "Armour" }) do
 		if d[k] then parts[#parts + 1] = string.format("%s %+d", k, math.floor(d[k] + 0.5)) end
+	end
+	local unmatchedMods = array({})
+	for _, list in ipairs({ cfg.requireMods, cfg.blockMods }) do
+		for _, keyword in ipairs(list) do
+			if not cfg.matchedMods[keyword] then unmatchedMods[#unmatchedMods + 1] = keyword end
+		end
 	end
 	local skippedText = {}
 	for _, sk in ipairs(skipped) do skippedText[#skippedText + 1] = sk.slot .. " (" .. sk.reason .. ")" end
@@ -18388,6 +18434,7 @@ function gearUtil.runGearOpt(p)
 		delta = gearUtil.optDelta(before, after),
 		proposals = proposals,
 		skipped = skipped,
+		unmatchedMods = unmatchedMods,
 	}
 end
 

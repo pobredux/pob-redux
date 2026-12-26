@@ -529,6 +529,9 @@
                 </div>
               </div>
             {/each}
+            {#if opt.result.unmatchedMods.length}
+              <div class="warn small pad">{m.opt_unmatched_mods({ mods: opt.result.unmatchedMods.join(", ") })}</div>
+            {/if}
             {#each opt.result.skipped as s}
               <div class="dim small pad">{slotLabel(s.slot)}: {optimiserReason(s.reason)}</div>
             {/each}
