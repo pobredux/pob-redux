@@ -15,3 +15,11 @@ test("initials and skipped letters match when nothing holds the text", () => {
 });
 test("letters spread across a long line do not match", () => assert.deepEqual(pickMatches([{ label: "Increased damage taken while standing on burning ground" }], "idg"), []));
 test("detail and search text count too", () => assert.equal(pickMatches([{ label: "Deutsch", detail: "German" }], "german").length, 1));
+
+test("accents are ignored while Japanese and Korean stay distinct", () => {
+  const opts = [{ label: "Proteção" }, { label: "Fúria" }, { label: "が" }, { label: "か" }, { label: "한글" }];
+  assert.deepEqual(pickMatches(opts, "protecao").map((o) => o.label), ["Proteção"]);
+  assert.deepEqual(pickMatches(opts, "furia").map((o) => o.label), ["Fúria"]);
+  assert.deepEqual(pickMatches(opts, "が").map((o) => o.label), ["が"]);
+  assert.deepEqual(pickMatches(opts, "한글").map((o) => o.label), ["한글"]);
+});
