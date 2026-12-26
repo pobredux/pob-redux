@@ -1,0 +1,110 @@
+From 2d0fe483fb407f77856e59a5219c57824a8ad944 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 18:36:40 -0800
+Subject: [PATCH 130/131] Count Berek's rings and The Taming's boost chances
+ for Tornado, chance to Fork and additional Projectiles when Forking
+
+---
+ src/Data/SkillStatMap.lua    |  3 +++
+ src/Modules/CalcOffence.lua  | 11 ++++++++++-
+ src/Modules/CalcSections.lua |  3 ++-
+ src/Modules/ModParser.lua    | 15 +++++++++++----
+ 4 files changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index ae95368f4..af5c9ada0 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3056,6 +3056,9 @@ return function(mod, flag, skill)
+ 	skill("ColdDot", nil, { type = "Condition", var = "TornadoCold" }),
+ 	skill("FireDot", nil, { type = "Condition", var = "TornadoFire" }),
+ 	skill("LightningDot", nil, { type = "Condition", var = "TornadoLightning" }),
++	skill("ColdDotIfGroundBoosted", nil),
++	skill("FireDotIfGroundBoosted", nil),
++	skill("LightningDotIfGroundBoosted", nil),
+ 	div = 60,
+ },
+ ["skill_deal_X_chaos_damage_per_decay_consumed"] = {
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 4dbe3db53..42be6a62a 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2049,9 +2049,18 @@ local function calcOffence(env, actor, activeSkill)
+ 			output.ForkedCount = m_min(output.ForkCountMax, skillModList:Sum("BASE", skillCfg, "ForkedCount"))
+ 			output.ForkCountString = output.ForkCountMax
+ 			output.ForkRemaining = m_max(0, output.ForkCountMax - output.ForkedCount)
++		elseif skillModList:Sum("BASE", skillCfg, "ForkChance") > 0 then
++			skillFlags.forking = true
++			output.ForkCountMax = m_min(skillModList:Sum("BASE", skillCfg, "ForkChance"), 100) / 100
++			output.ForkedCount = m_min(m_ceil(output.ForkCountMax), skillModList:Sum("BASE", skillCfg, "ForkedCount"))
++			output.ForkCountString = output.ForkCountMax
++			output.ForkRemaining = m_max(0, output.ForkCountMax - output.ForkedCount)
+ 		else
+ 			output.ForkCountString = "0"
+ 		end
++		if (output.ForkCountMax or 0) > 0 then
++			output.ProjectilesPerFork = 2 + m_min(skillModList:Sum("BASE", skillCfg, "ForkExtraProjectileChance"), 100) / 100
++		end
+ 		if skillModList:Flag(skillCfg, "CannotPierce") then
+ 			output.PierceCount = 0
+ 			output.PierceCountString = "Cannot pierce"
+@@ -7571,7 +7580,7 @@ local function calcOffence(env, actor, activeSkill)
+ 		local baseVal
+ 		local decayBonus
+ 		if canDeal[damageType] then
+-			baseVal = skillData[damageType.."Dot"] or 0
++			baseVal = skillData[damageType.."Dot"] or (skillData[damageType.."DotIfGroundBoosted"] or 0) * (output[damageType.."GroundBoostChance"] or 0) / 100
+ 			if skillData[damageType.."DotIfDecay"] then
+ 				-- Extra damage while the target has Decay; this skill removes Decay, so it lasts only as long as the Decay does
+ 				skillFlags.removesDecay = true
+diff --git a/src/Modules/CalcSections.lua b/src/Modules/CalcSections.lua
+index 0b0fff0a1..d99bf5b05 100644
+--- a/src/Modules/CalcSections.lua
++++ b/src/Modules/CalcSections.lua
+@@ -804,7 +804,8 @@ return {
+ 	{ label = "Merged Fragments", haveOutput = "MergedFragments", { format = "{1:output:MergedFragments}", { modName = { "MergingFragmentsHitting", "ProjectileCount" }, cfg = "skill" }, }, },
+ 	{ label = "2 Add. Proj. Chance", haveOutput = "TwoAdditionalProjectiles", { format = "{output:TwoAdditionalProjectiles}%", { modName = { "TwoAdditionalProjectilesChance", "NoAdditionalProjectiles" }, cfg = "skill" }, }, },
+ 	{ label = "Pierce Count", haveOutput = "PierceCount", { format = "{output:PierceCountString}", { modName = { "CannotPierce", "PierceCount", "PierceChance", "PierceAllTargets" }, cfg = "skill" }, }, },
+-	{ label = "Fork Count", haveOutput = "ForkCountMax", { format = "{output:ForkCountString}", { modName = { "CannotFork", "ForkCountMax" }, cfg = "skill" }, }, },
++	{ label = "Fork Count", haveOutput = "ForkCountMax", { format = "{output:ForkCountString}", { modName = { "CannotFork", "ForkCountMax", "ForkChance" }, cfg = "skill" }, }, },
++	{ label = "Projectiles / Fork", haveOutput = "ProjectilesPerFork", { format = "{2:output:ProjectilesPerFork}", { modName = "ForkExtraProjectileChance", cfg = "skill" }, }, },
+ 	{ label = "Max Chain Count", haveOutput = "ChainMax", { format = "{output:ChainMaxString}", { modName = { "CannotChain", "ChainCountMax", "ChainChance", "NoAdditionalChains" }, cfg = "skill" }, }, },
+ 	{ label = "Terrain Chain", haveOutput = "TerrainChain", { format = "{output:TerrainChain}%", { modName = { "TerrainChainChance", "NoAdditionalChains" }, cfg = "skill" }, }, },
+ 	{ label = "Split Count", haveOutput = "SplitCountString", { format = "{output:SplitCountString}",
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index d65e65941..d7007547e 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -985,6 +985,8 @@ local modNameList = {
+ 	["to pierce an enemy"] = "PierceChance",
+ 	["surpassing chance to pierce a target"] = "PierceChance",
+ 	["to chain an additional time"] = "ChainChance",
++	["to fork"] = "ForkChance",
++	["for an additional projectile when forking"] = "ForkExtraProjectileChance",
+ 	["penalty to accuracy rating at range"] = "AccuracyPenalty",
+ 	["when you reload a crossbow to be immediate"] = "InstantReloadChance",
+ 	["to not expend ammunition"] = "ChanceToNotConsumeAmmo",
+@@ -2969,11 +2971,16 @@ local specialModList = {
+ 	["wind skills which can be boosted by elemental ground surfaces count"] = { },
+ 	["wind skills which can be boosted by elemental ground surfaces have:"] = { },
+ 	["wind skills which can be boosted by elemental ground surfaces can be boosted by multiple elemental ground surfaces"] = { },
+-	["as being boosted by ignited, shocked,? and chilled ground"] = function()
++	["as being boosted by ([%a, ]+) ground,?"] = function(_, surfaces)
+ 		local mods = { }
+-		for _, skill in ipairs({ "Twister", "Squall", "Cyclone", "Tornado" }) do
+-			for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
+-				t_insert(mods, flag("Condition:"..skill..element, { type = "SkillType", skillType = SkillType.Wind }))
++		local elements = { ignited = "Fire", chilled = "Cold", shocked = "Lightning" }
++		for surface in surfaces:gmatch("%a+") do
++			if elements[surface] then
++				for _, skill in ipairs({ "Twister", "Squall", "Cyclone", "Tornado" }) do
++					t_insert(mods, flag("Condition:"..skill..elements[surface], { type = "SkillType", skillType = SkillType.Wind }))
++				end
++			elseif surface ~= "and" then
++				return nil
+ 			end
+ 		end
+ 		return mods
+-- 
+2.56.1.windows.1
+
