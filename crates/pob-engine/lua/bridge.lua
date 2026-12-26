@@ -2941,6 +2941,23 @@ function nodeUtil.mainPath(node)
 	return path, moved
 end
 
+--- The route PoB allocates for `mode` (0 = main tree, 1-3 = weapon set).
+function nodeUtil.weaponSetPath(node, mode)
+	if mode == 0 then
+		local path, moved = nodeUtil.mainPath(node)
+		return path, moved, nil
+	end
+	if node.alloc then return {}, 0, nil end
+	if not node.path then
+		return {}, 0, string.format("%s has no path from the allocated tree", node.dn or node.name or tostring(node.id))
+	end
+	local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
+	if ok and not eff then
+		return {}, 0, string.format("No path reaches %s in weapon set %d", node.dn or node.name or tostring(node.id), mode)
+	end
+	return (ok and eff) or node.path, 0, nil
+end
+
 function nodeUtil.openMastery(node)
 	return not IS_POE2 and node.type == "Mastery" and node.allMasteryOptions and true or false
 end
@@ -3086,15 +3103,23 @@ M.alloc_trace = function(p)
 	-- altPath unchecked, and a chain that never reaches the tree is then
 	-- dropped by BuildAllDependsAndPaths. The call reports success having
 	-- allocated nothing, so connectivity is checked here instead.
+	local mode = checkedWeaponSetParam(p)
 	local first = nodes[1]
 	if not first.alloc then
 		local rooted = false
 		for _, other in ipairs(first.linked or {}) do
-			if other.alloc then rooted = true break end
+			if other.alloc and (mode == 0 or (other.allocMode or 0) == 0 or other.allocMode == mode) then
+				rooted = true break
+			end
 		end
 		if not rooted then
+			if mode > 0 then
+				error("node " .. first.id .. " does not touch the main tree or weapon set " .. mode, 0)
+			end
 			error("node " .. first.id .. " does not touch the allocated tree, so this path has no root", 0)
 		end
+	elseif mode > 0 and (first.allocMode or 0) > 0 and first.allocMode ~= mode then
+		error(string.format("Cannot path from weapon set %d into weapon set %d", first.allocMode, mode), 0)
 	end
 	for i = 2, #nodes do
 		local prev, cur = nodes[i - 1], nodes[i]
@@ -3109,14 +3134,18 @@ M.alloc_trace = function(p)
 
 	local target = nodes[#nodes]
 	if not target.path then error("target node cannot be reached", 0) end
-	local mode = checkedWeaponSetParam(p)
 	local blocked = weaponSetBlock(target, mode)
+	if not blocked and mode > 0 and target.isCampaignReward then
+		blocked = "Campaign reward nodes stay on the main tree"
+	end
 	if blocked then error(blocked, 0) end
 	if mode > 0 then
 		for i = 1, #nodes - 1 do
 			if not nodes[i].alloc then
 				local reason = weaponSetBlock(nodes[i], mode)
 				if reason then error(reason, 0) end
+			elseif (nodes[i].allocMode or 0) > 0 and nodes[i].allocMode ~= mode then
+				error(string.format("Cannot path from weapon set %d into weapon set %d", nodes[i].allocMode, mode), 0)
 			end
 		end
 	end
@@ -4024,16 +4053,15 @@ M.alloc_cost = function(p)
 		local node = requireNode(p)
 		ids = {}
 		blocked = weaponSetBlock(node, mode)
+		if not blocked and mode > 0 and node.isCampaignReward then
+			blocked = "Campaign reward nodes stay on the main tree"
+		end
 		if not blocked and not node.alloc and node.path then
-			if mode > 0 then
-				local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
-				if ok and not eff then
-					blocked = string.format("No path reaches %s in weapon set %d", node.dn or node.name or tostring(node.id), mode)
-				else
-					for i, n in ipairs((ok and eff) or node.path) do ids[i] = n.id end
-				end
+			local path, _, pathErr = nodeUtil.weaponSetPath(node, mode)
+			if pathErr then
+				blocked = pathErr
 			else
-				for i, n in ipairs((nodeUtil.mainPath(node))) do ids[i] = n.id end
+				for i, n in ipairs(path) do ids[i] = n.id end
 			end
 		end
 		local spec = build.spec
@@ -4047,47 +4075,68 @@ M.alloc_cost = function(p)
 	elseif mode > 0 then
 		for i, id in ipairs(ids) do
 			local n = build.spec.nodes[tonumber(id)]
-			if n and (i == #ids or not n.alloc) then
-				local reason = weaponSetBlock(n, mode)
-				if reason then blocked = reason break end
+			if n then
+				if i == #ids and n.isCampaignReward then
+					blocked = "Campaign reward nodes stay on the main tree"
+					break
+				end
+				if i < #ids and n.alloc and (n.allocMode or 0) > 0 and n.allocMode ~= mode then
+					blocked = string.format("Cannot path from weapon set %d into weapon set %d", n.allocMode, mode)
+					break
+				end
+				if i == #ids or not n.alloc then
+					local reason = weaponSetBlock(n, mode)
+					if reason then blocked = reason break end
+				end
 			end
 		end
 	end
 	local main, asc, ws = 0, 0, 0
+	local prom = { 0, 0, 0 }
+	local seen = {}
 	for _, id in ipairs(ids) do
-		local n = build.spec.nodes[tonumber(id)]
-		if n and not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" and not n.isCampaignReward then
-			if n.ascendancyName then
-				asc = asc + 1
-			elseif mode > 0 then
-				ws = ws + 1
-			else
-				main = main + 1
+		local nid = tonumber(id)
+		local n = nid and build.spec.nodes[nid]
+		if n and not seen[nid] then
+			seen[nid] = true
+			if not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" and not n.isCampaignReward then
+				if n.ascendancyName then
+					asc = asc + 1
+				elseif mode > 0 then
+					ws = ws + 1
+				else
+					main = main + 1
+				end
+			elseif IS_POE2 and mode == 0 and n.alloc and (n.allocMode or 0) > 0 and not n.ascendancyName and not n.isCampaignReward then
+				local m = n.allocMode
+				if m >= 1 and m <= 3 then prom[m] = prom[m] + 1 end
 			end
 		end
 	end
-	return { main = main, ascendancy = asc, weaponSet = ws, weaponSetMode = mode, blocked = blocked }
+	local out = { main = main, ascendancy = asc, weaponSet = ws, weaponSetMode = mode, blocked = blocked }
+	if IS_POE2 and mode == 0 and p and p.promote and (prom[1] + prom[2] + prom[3]) > 0 then
+		local used, _, _, _, ws1, ws2, ws3 = countAllocNodes(build.spec)
+		local before = nodeUtil.passivePointsSpent(used, ws1, ws2, ws3)
+		local after = nodeUtil.passivePointsSpent(used + main, ws1 - prom[1], ws2 - prom[2], ws3 - prom[3])
+		out.promoteDelta = after - before
+		out.weaponSetPassivesMoved = prom[1] + prom[2] + prom[3]
+	end
+	return out
 end
 
 M.node_path = function(p)
 	ensureBuild()
 	local node = requireNode(p)
 	local mode = checkedWeaponSetParam(p)
-	local path, moved = nodeUtil.mainPath(node)
 	local blocked = weaponSetBlock(node, mode)
-	if mode > 0 then
-		moved = 0
-		if not node.alloc and node.path then
-			local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
-			if ok and not eff then
-				path = {}
-				blocked = blocked or string.format("No path reaches this node in weapon set %d", mode)
-			else
-				path = (ok and eff) or node.path or {}
-			end
-		else
-			path = {}
-		end
+	if not blocked and mode > 0 and node.isCampaignReward then
+		blocked = "Campaign reward nodes stay on the main tree"
+	end
+	local path, moved = {}, 0
+	if not (blocked and mode > 0) then
+		local pathErr
+		path, moved, pathErr = nodeUtil.weaponSetPath(node, mode)
+		if pathErr then blocked = blocked or pathErr end
 	end
 	local ids = array({})
 	for i, n in ipairs(path) do ids[i] = n.id end
@@ -4335,22 +4384,21 @@ M.alloc_node = function(p)
 	end
 	local mode = checkedWeaponSetParam(p)
 	local blocked = weaponSetBlock(node, mode)
-	if blocked then error(blocked, 0) end
-	if not node.alloc and mode == 0 and not p.promote then
-		local path, moved = nodeUtil.mainPath(node)
-		if moved > 0 then
-			error(string.format(
-				"%s is reached through %d weapon set passive%s. Allocating it in the main tree moves them into the main tree, so it costs %d main tree points, not %d. Pass promote to do that anyway.",
-				node.dn or node.name or tostring(node.id), moved, moved == 1 and "" or "s", #path, #path - moved), 0)
-		end
+	if not blocked and mode > 0 and node.isCampaignReward then
+		blocked = "Campaign reward nodes stay on the main tree"
 	end
-	if mode > 0 and not node.alloc then
-		if not node.path then
-			error(string.format("%s has no path from the allocated tree", node.dn or node.name or tostring(node.id)), 0)
-		end
-		local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
-		if ok and not eff then
-			error(string.format("No path reaches %s in weapon set %d", node.dn or node.name or tostring(node.id), mode), 0)
+	if blocked then error(blocked, 0) end
+	if not node.alloc then
+		if mode == 0 and not p.promote then
+			local path, moved = nodeUtil.weaponSetPath(node, 0)
+			if moved > 0 then
+				error(string.format(
+					"%s is reached through %d weapon set passive%s. Allocating it in the main tree moves them into the main tree, so it costs %d main tree points, not %d. Pass promote to do that anyway.",
+					node.dn or node.name or tostring(node.id), moved, moved == 1 and "" or "s", #path, #path - moved), 0)
+			end
+		elseif mode > 0 then
+			local _, _, pathErr = nodeUtil.weaponSetPath(node, mode)
+			if pathErr then error(pathErr, 0) end
 		end
 	end
 	withAllocMode(mode, build.spec.AllocNode, build.spec, node)

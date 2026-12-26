@@ -1729,7 +1729,8 @@ fn refuse_over_budget(ctx: &ToolContext, cost: &Value) -> Result<(), ToolError> 
     let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_i64).unwrap_or(0);
     let (main, asc, ws) = (n(cost, "main"), n(cost, "ascendancy"), n(cost, "weaponSet"));
     let ws_mode = n(cost, "weaponSetMode");
-    if main == 0 && asc == 0 && ws == 0 {
+    let promote_delta = cost.get("promoteDelta").and_then(Value::as_i64);
+    if main == 0 && asc == 0 && ws == 0 && promote_delta.unwrap_or(0) <= 0 {
         return Ok(());
     }
     let tree = ctx.call("get_tree_state", Value::Null)?;
@@ -1771,7 +1772,15 @@ fn refuse_over_budget(ctx: &ToolContext, cost: &Value) -> Result<(), ToolError> 
             )));
         }
     }
-    if main > 0 && spent + main > limit {
+    if let Some(delta) = promote_delta {
+        if delta > 0 && spent + delta > limit {
+            return Err(ToolError::Failed(format!(
+                "Not allocated: promoting weapon set passives into the main tree raises passivePointsSpent by {delta}, the tree already spends {spent}, and a level {} character has at most {limit}. Free {} first (tree_suggest lists the weakest allocated nodes, dealloc_node removes one), or call set_level if the build is planned for a higher level.",
+                n(&tree, "characterLevel"),
+                spent + delta - limit
+            )));
+        }
+    } else if main > 0 && spent + main > limit {
         return Err(ToolError::Failed(format!(
             "Not allocated: this needs {main} passive points, the tree already spends {spent}, and a level {} character has at most {limit}. Free {} first (tree_suggest lists the weakest allocated nodes, dealloc_node removes one), or call set_level if the build is planned for a higher level.",
             n(&tree, "characterLevel"),
@@ -2299,6 +2308,7 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             }
             if arg_bool(args, "promote") == Some(true) {
                 params["promote"] = json!(true);
+                cost_params["promote"] = json!(true);
             }
             if let Some(option) = args.get("option").filter(|v| v.is_string() || v.is_number()) {
                 params["option"] = option.clone();

@@ -96,6 +96,63 @@ fn alloc_node_and_trace_support_weapon_set_passives() {
         assert!(engine.call("node_path", &json!({ "id": first, "weaponSet": bad })).is_err(), "{bad}");
     }
 
+    // Cross-weapon-set root in alloc_trace is refused (cannot path from set 2 into set 1).
+    let next_from_second = lua_i64(
+        &engine,
+        &format!(
+            r#"local spec = launch.main.modes.BUILD.spec
+            local s2 = spec.nodes[{second}]
+            for _, other in ipairs(s2.linked or {{}}) do
+                if not other.alloc and other.pathRoot and other.pathRoot.id == {second} and other.type ~= "Keystone" and other.type ~= "Socket" and not other.containJewelSocket and not other.ascendancyName and not other.isCampaignReward then
+                    local only_s2 = true
+                    for _, adj in ipairs(other.linked or {{}}) do
+                        if adj.alloc and adj.id ~= {second} then only_s2 = false break end
+                    end
+                    if only_s2 then return other.id end
+                end
+            end
+            error("no neighbor rooted only on second node")"#
+        ),
+    );
+    assert!(engine.call("alloc_trace", &json!({ "ids": [second, next_from_second], "weaponSet": 1 })).is_err());
+    assert!(engine.call("alloc_trace", &json!({ "ids": [next_from_second], "weaponSet": 1 })).is_err());
+    assert!(call(&engine, "alloc_cost", json!({ "ids": [second, next_from_second], "weaponSet": 1 }))["blocked"].is_string());
+
+    // Promoting a weapon-set node into the main tree raises passivePointsSpent by more than 1 when the other set matches it.
+    let next_from_first = lua_i64(
+        &engine,
+        &format!(
+            r#"local spec = launch.main.modes.BUILD.spec
+            local s1 = spec.nodes[{first}]
+            for _, other in ipairs(s1.linked or {{}}) do
+                if not other.alloc and other.pathRoot and other.pathRoot.id == {first} and other.type ~= "Keystone" and other.type ~= "Socket" and not other.containJewelSocket and not other.ascendancyName and not other.isCampaignReward then
+                    return other.id
+                end
+            end
+            error("no neighbor rooted on first node")"#
+        ),
+    );
+    let prom_cost = call(&engine, "alloc_cost", json!({ "id": next_from_first, "promote": true }));
+    assert_eq!(prom_cost["main"], 1);
+    assert_eq!(prom_cost["weaponSetPassivesMoved"], 1);
+    assert_eq!(prom_cost["promoteDelta"], 2, "moving set 1 node to main keeps set 2 at 1, raising spent from 1 to 3");
+    let promoted = call(&engine, "alloc_node", json!({ "id": next_from_first, "promote": true }));
+    assert_eq!(promoted["passivePointsSpent"], 3);
+
+    // Campaign reward nodes stay on the main tree and cannot be assigned to a weapon set.
+    let reward = lua_i64(
+        &engine,
+        r#"local spec = launch.main.modes.BUILD.spec
+        for id, node in pairs(spec.nodes) do
+            if node.isCampaignReward then return id end
+        end
+        error("no campaign reward node found")"#,
+    );
+    assert!(engine.call("alloc_node", &json!({ "id": reward, "weaponSet": 1 })).is_err());
+    assert!(call(&engine, "alloc_cost", json!({ "id": reward, "weaponSet": 1 }))["blocked"].is_string());
+    assert!(call(&engine, "node_path", json!({ "id": reward, "weaponSet": 1 }))["blocked"].is_string());
+    assert_eq!(call(&engine, "node_path", json!({ "id": reward, "weaponSet": 1 }))["path"], json!([]));
+
     let _ = std::fs::remove_dir_all(user_dir);
 }
 
