@@ -17,11 +17,13 @@ path = "src/bin/reduxctl.rs"
 anyhow.workspace = true
 clap.workspace = true
 mimalloc.workspace = true
+rayon = "1.12"
 redux-calc = { path = "../redux-calc" }
 redux-core = { path = "../redux-core" }
 redux-data = { path = "../redux-data" }
 redux-mods = { path = "../redux-mods" }
 redux-opt = { path = "../redux-opt" }
+rustc-hash = "2"
 serde.workspace = true
 serde_json.workspace = true
 thiserror.workspace = true

@@ -19,6 +19,7 @@ pub enum ModType {
 pub enum ModTag {
     Condition { id: CondId, neg: bool },
     Multiplier { stat: StatId, div: f64, limit: Option<f64> },
+    PercentStat { stat: StatId, percent: f64 },
     StatThreshold { stat: StatId, threshold: f64, upper: bool },
 }
 

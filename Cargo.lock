@@ -4453,9 +4453,11 @@ name = "redux-calc"
 version = "0.9.68"
 dependencies = [
  "redux-core",
+ "redux-data",
  "redux-mods",
  "rustc-hash",
  "serde",
+ "smallvec",
 ]
 
 [[package]]
@@ -4491,11 +4493,13 @@ dependencies = [
  "anyhow",
  "clap",
  "mimalloc",
+ "rayon",
  "redux-calc",
  "redux-core",
  "redux-data",
  "redux-mods",
  "redux-opt",
+ "rustc-hash",
  "serde",
  "serde_json",
  "thiserror 2.0.21",

@@ -153,6 +153,13 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
                     }
                     scale *= mult;
                 }
+                ModTag::PercentStat { stat, percent } => {
+                    let v = ctx.stat_value(stat) * (percent / 100.0);
+                    if v <= 0.0 {
+                        return None;
+                    }
+                    scale *= v;
+                }
                 ModTag::StatThreshold {
                     stat,
                     threshold,

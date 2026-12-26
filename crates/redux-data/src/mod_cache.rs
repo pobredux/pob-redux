@@ -1,0 +1,413 @@
+use std::path::Path;
+
+use crate::Result;
+
+#[derive(Clone, Debug)]
+pub enum CachedTag {
+    Condition { var: String, neg: bool },
+    SlotName { slot: String },
+    PerStat { stat: String, div: f64 },
+    Multiplier { var: String, div: f64, limit: Option<f64> },
+    MultiplierThreshold { var: String, threshold: f64, upper: bool },
+    StatThreshold { stat: String, threshold: f64, upper: bool },
+    SkillType,
+    Unsupported,
+}
+
+#[derive(Clone, Debug)]
+pub struct CachedMod {
+    pub name: String,
+    pub ty: String,
+    pub value: f64,
+    pub flags: u64,
+    pub keyword_flags: u64,
+    pub tags: Vec<CachedTag>,
+}
+
+#[derive(Clone, Debug)]
+pub struct CachedModEntry {
+    pub text: String,
+    pub mods: Vec<CachedMod>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ModCacheIndex {
+    pub entries: Vec<CachedModEntry>,
+}
+
+impl ModCacheIndex {
+    pub fn load_from_lua_file(path: &Path) -> Result<Self> {
+        if !path.is_file() {
+            return Ok(Self::default());
+        }
+        let src = std::fs::read_to_string(path)?;
+        Ok(Self::parse_lua(&src))
+    }
+
+    pub fn parse_lua(src: &str) -> Self {
+        let mut entries = Vec::new();
+        for raw_line in src.lines() {
+            let line = raw_line.trim();
+            let Some(after_prefix) = line.strip_prefix("c[\"") else {
+                continue;
+            };
+            if !after_prefix.ends_with(",nil}") {
+                continue;
+            }
+            let mut p = LuaParser::new(after_prefix.as_bytes());
+            let Some(key) = p.read_quoted_tail() else {
+                continue;
+            };
+            if !p.consume_str("]={") {
+                continue;
+            }
+            let Some(LuaVal::Table(mods_tbl)) = p.parse_val() else {
+                continue;
+            };
+            let mut mods = Vec::new();
+            for (_, v) in mods_tbl {
+                if let LuaVal::Table(fields) = v {
+                    if let Some(cm) = extract_cached_mod(&fields) {
+                        mods.push(cm);
+                    }
+                }
+            }
+            if !mods.is_empty() {
+                entries.push(CachedModEntry { text: key, mods });
+            }
+        }
+        Self { entries }
+    }
+}
+
+fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
+    let mut name = None;
+    let mut ty = None;
+    let mut value = None;
+    let mut flags = 0u64;
+    let mut keyword_flags = 0u64;
+    let mut tags = Vec::new();
+
+    for (k, v) in fields {
+        match k.as_deref() {
+            Some("name") => {
+                if let LuaVal::Str(s) = v {
+                    name = Some(s.clone());
+                }
+            }
+            Some("type") => {
+                if let LuaVal::Str(s) = v {
+                    ty = Some(s.clone());
+                }
+            }
+            Some("value") => match v {
+                LuaVal::Num(n) => value = Some(*n),
+                LuaVal::Bool(b) => value = Some(if *b { 1.0 } else { 0.0 }),
+                LuaVal::Str(s) => {
+                    if let Ok(n) = s.parse::<f64>() {
+                        value = Some(n);
+                    }
+                }
+                _ => return None,
+            },
+            Some("flags") => {
+                if let LuaVal::Num(n) = v {
+                    flags = (*n).max(0.0) as u64;
+                }
+            }
+            Some("keywordFlags") => {
+                if let LuaVal::Num(n) = v {
+                    keyword_flags = (*n).max(0.0) as u64;
+                }
+            }
+            None => {
+                if let LuaVal::Table(tag_fields) = v {
+                    tags.push(extract_tag(tag_fields));
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let name = name?;
+    let ty = ty?;
+    let value = value?;
+    if !matches!(ty.as_str(), "BASE" | "INC" | "MORE" | "FLAG" | "OVERRIDE" | "CHANCE" | "MAX") {
+        return None;
+    }
+    Some(CachedMod {
+        name,
+        ty,
+        value,
+        flags,
+        keyword_flags,
+        tags,
+    })
+}
+
+fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
+    let mut tag_type = None;
+    let mut var = None;
+    let mut stat = None;
+    let mut slot = None;
+    let mut neg = false;
+    let mut div = 1.0;
+    let mut limit = None;
+    let mut threshold = None;
+    let mut upper = false;
+    let mut has_var_list = false;
+    let mut actor: Option<&str> = None;
+
+    for (k, v) in fields {
+        match (k.as_deref(), v) {
+            (Some("type"), LuaVal::Str(s)) => tag_type = Some(s.as_str()),
+            (Some("var"), LuaVal::Str(s)) => var = Some(s.clone()),
+            (Some("varList"), _) => has_var_list = true,
+            (Some("actor"), LuaVal::Str(s)) => actor = Some(s.as_str()),
+            (Some("stat"), LuaVal::Str(s)) => stat = Some(s.clone()),
+            (Some("slotName"), LuaVal::Str(s)) => slot = Some(s.clone()),
+            (Some("neg"), LuaVal::Bool(b)) => neg = *b,
+            (Some("div"), LuaVal::Num(n)) => div = *n,
+            (Some("limit"), LuaVal::Num(n)) => limit = Some(*n),
+            (Some("threshold"), LuaVal::Num(n)) => threshold = Some(*n),
+            (Some("upper"), LuaVal::Bool(b)) => upper = *b,
+            _ => {}
+        }
+    }
+
+    if has_var_list {
+        return CachedTag::Unsupported;
+    }
+    let is_enemy = actor == Some("enemy");
+    if actor.is_some() && actor != Some("player") && !is_enemy {
+        return CachedTag::Unsupported;
+    }
+
+    match tag_type {
+        Some("Condition") | Some("ActorCondition") => match var {
+            Some(var) => {
+                let norm_var = if is_enemy && !var.starts_with("Enemy") {
+                    format!("Enemy{var}")
+                } else {
+                    var
+                };
+                CachedTag::Condition { var: norm_var, neg }
+            }
+            None => CachedTag::Unsupported,
+        },
+        Some("SlotName") => match slot {
+            Some(slot) => CachedTag::SlotName { slot },
+            None => CachedTag::Unsupported,
+        },
+        Some("PerStat") if !is_enemy => match stat {
+            Some(stat) if div > 0.0 => CachedTag::PerStat { stat, div },
+            _ => CachedTag::Unsupported,
+        },
+        Some("Multiplier") => match var {
+            Some(var) if div > 0.0 => CachedTag::Multiplier { var, div, limit },
+            _ => CachedTag::Unsupported,
+        },
+        Some("MultiplierThreshold") => match (var, threshold) {
+            (Some(var), Some(threshold)) => CachedTag::MultiplierThreshold {
+                var,
+                threshold,
+                upper,
+            },
+            _ => CachedTag::Unsupported,
+        },
+        Some("StatThreshold") if !is_enemy => match (stat, threshold) {
+            (Some(stat), Some(threshold)) => CachedTag::StatThreshold {
+                stat,
+                threshold,
+                upper,
+            },
+            _ => CachedTag::Unsupported,
+        },
+        Some("SkillType") => CachedTag::SkillType,
+        _ => CachedTag::Unsupported,
+    }
+}
+
+enum LuaVal {
+    Table(Vec<(Option<String>, LuaVal)>),
+    Str(String),
+    Num(f64),
+    Bool(bool),
+    Nil,
+}
+
+struct LuaParser<'a> {
+    bytes: &'a [u8],
+    pos: usize,
+}
+
+impl<'a> LuaParser<'a> {
+    fn new(bytes: &'a [u8]) -> Self {
+        Self { bytes, pos: 0 }
+    }
+
+    fn peek(&self) -> Option<u8> {
+        self.bytes.get(self.pos).copied()
+    }
+
+    fn skip_ws(&mut self) {
+        while let Some(b) = self.peek() {
+            if b.is_ascii_whitespace() {
+                self.pos += 1;
+            } else {
+                break;
+            }
+        }
+    }
+
+    fn consume_str(&mut self, s: &str) -> bool {
+        if self.bytes[self.pos..].starts_with(s.as_bytes()) {
+            self.pos += s.len();
+            true
+        } else {
+            false
+        }
+    }
+
+    fn read_quoted_tail(&mut self) -> Option<String> {
+        let mut out = String::new();
+        while let Some(b) = self.peek() {
+            self.pos += 1;
+            if b == b'"' {
+                return Some(out);
+            }
+            if b == b'\\' {
+                let esc = self.peek()?;
+                self.pos += 1;
+                match esc {
+                    b'n' => out.push('\n'),
+                    b'r' => out.push('\r'),
+                    b't' => out.push('\t'),
+                    b'"' => out.push('"'),
+                    b'\\' => out.push('\\'),
+                    other => out.push(other as char),
+                }
+            } else {
+                out.push(b as char);
+            }
+        }
+        None
+    }
+
+    fn parse_val(&mut self) -> Option<LuaVal> {
+        self.skip_ws();
+        let b = self.peek()?;
+        match b {
+            b'{' => self.parse_table(),
+            b'"' => {
+                self.pos += 1;
+                self.read_quoted_tail().map(LuaVal::Str)
+            }
+            b't' if self.consume_str("true") => Some(LuaVal::Bool(true)),
+            b'f' if self.consume_str("false") => Some(LuaVal::Bool(false)),
+            b'n' if self.consume_str("nil") => Some(LuaVal::Nil),
+            b'-' | b'0'..=b'9' => {
+                let start = self.pos;
+                if b == b'-' {
+                    self.pos += 1;
+                }
+                while let Some(c) = self.peek() {
+                    if c.is_ascii_digit() || c == b'.' || c == b'e' || c == b'E' || c == b'+' || c == b'-' {
+                        if (c == b'+' || c == b'-') && self.pos > start {
+                            let prev = self.bytes[self.pos - 1];
+                            if prev != b'e' && prev != b'E' {
+                                break;
+                            }
+                        }
+                        self.pos += 1;
+                    } else {
+                        break;
+                    }
+                }
+                let s = std::str::from_utf8(&self.bytes[start..self.pos]).ok()?;
+                s.parse::<f64>().ok().map(LuaVal::Num)
+            }
+            _ => None,
+        }
+    }
+
+    fn parse_table(&mut self) -> Option<LuaVal> {
+        if self.peek()? != b'{' {
+            return None;
+        }
+        self.pos += 1;
+        let mut items = Vec::new();
+        loop {
+            self.skip_ws();
+            if self.peek()? == b'}' {
+                self.pos += 1;
+                return Some(LuaVal::Table(items));
+            }
+            let key = if self.peek()? == b'[' {
+                self.pos += 1;
+                let k_val = self.parse_val()?;
+                self.skip_ws();
+                if !self.consume_str("]=") {
+                    return None;
+                }
+                match k_val {
+                    LuaVal::Str(s) => Some(s),
+                    _ => None,
+                }
+            } else {
+                let save = self.pos;
+                while let Some(c) = self.peek() {
+                    if c.is_ascii_alphanumeric() || c == b'_' {
+                        self.pos += 1;
+                    } else {
+                        break;
+                    }
+                }
+                if self.pos > save && self.peek() == Some(b'=') {
+                    let ident = std::str::from_utf8(&self.bytes[save..self.pos])
+                        .ok()?
+                        .to_string();
+                    self.pos += 1;
+                    Some(ident)
+                } else {
+                    self.pos = save;
+                    None
+                }
+            };
+            let val = self.parse_val()?;
+            items.push((key, val));
+            self.skip_ws();
+            if self.peek() == Some(b',') {
+                self.pos += 1;
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_real_poe2_and_poe1_mod_caches_without_lua() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let poe2_cache = root.join("src-tauri/resources/pob/Data/ModCache.lua");
+        if poe2_cache.is_file() {
+            let idx = ModCacheIndex::load_from_lua_file(&poe2_cache).unwrap();
+            assert!(
+                idx.entries.len() > 7000,
+                "expected >7000 PoE2 cached mods, got {}",
+                idx.entries.len()
+            );
+        }
+        let poe1_cache = root.join("src-tauri/resources/pob1/Data/ModCache.lua");
+        if poe1_cache.is_file() {
+            let idx = ModCacheIndex::load_from_lua_file(&poe1_cache).unwrap();
+            assert!(
+                idx.entries.len() > 12000,
+                "expected >12000 PoE1 cached mods, got {}",
+                idx.entries.len()
+            );
+        }
+    }
+}

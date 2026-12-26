@@ -5,6 +5,13 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Error, NodeId, NodeIdx, PassiveTree, Result};
 
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
+pub enum AttributeChoice {
+    Str,
+    Dex,
+    Int,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct PassiveSpec {
     pub title: Option<String>,
@@ -15,6 +22,8 @@ pub struct PassiveSpec {
     pub allocated: FxHashSet<NodeId>,
     pub weapon_set_nodes: [FxHashSet<NodeId>; 2],
     pub mastery_effects: FxHashMap<NodeId, u32>,
+    pub variant_overrides: FxHashMap<NodeId, u32>,
+    pub attribute_overrides: FxHashMap<NodeId, AttributeChoice>,
     pub jewel_sockets: FxHashMap<NodeId, u32>,
 }
 
@@ -84,6 +93,78 @@ impl PassiveSpec {
                 for s in &node.stats {
                     out.push((id, s.as_str()));
                 }
+            }
+        }
+        out
+    }
+
+    pub fn resolved_stat_lines(
+        &self,
+        tree: &PassiveTree,
+        active_weapon_set: u32,
+        class_name: &str,
+        ascend_class_name: &str,
+    ) -> Vec<(NodeId, String)> {
+        let inactive_set = if active_weapon_set == 2 { 0 } else { 1 };
+        let active_set = if active_weapon_set == 2 { 1 } else { 0 };
+        let class_key = class_name.to_ascii_lowercase();
+        let asc_key = ascend_class_name.to_ascii_lowercase();
+        let mut out = Vec::new();
+        for &id in &self.allocated {
+            if self.weapon_set_nodes[inactive_set].contains(&id)
+                && !self.weapon_set_nodes[active_set].contains(&id)
+            {
+                continue;
+            }
+            let Some(node) = tree.node_by_id(id) else {
+                continue;
+            };
+            if let Some(&eff_id) = self
+                .variant_overrides
+                .get(&id)
+                .or_else(|| self.mastery_effects.get(&id))
+            {
+                if let Some(lines) = node.effect_options.get(&eff_id) {
+                    for s in lines {
+                        out.push((id, s.clone()));
+                    }
+                    continue;
+                }
+            }
+            if !node.class_options.is_empty() {
+                let class_lines = (!asc_key.is_empty())
+                    .then(|| node.class_options.get(&asc_key))
+                    .flatten()
+                    .or_else(|| node.class_options.get(&class_key));
+                if let Some(lines) = class_lines {
+                    for s in lines {
+                        out.push((id, s.clone()));
+                    }
+                    continue;
+                }
+            }
+            if let Some(choice) = self.attribute_overrides.get(&id) {
+                let repl = match choice {
+                    AttributeChoice::Str => "to Strength",
+                    AttributeChoice::Dex => "to Dexterity",
+                    AttributeChoice::Int => "to Intelligence",
+                };
+                if node.stats.is_empty() {
+                    out.push((id, format!("+5 {repl}")));
+                    continue;
+                }
+                for s in &node.stats {
+                    let lower = s.to_ascii_lowercase();
+                    if lower.contains("to any attribute") {
+                        out.push((id, replace_any_attribute(s, repl)));
+                    } else {
+                        out.push((id, s.clone()));
+                    }
+                }
+                continue;
+            }
+            for s in &node.stats {
+                out.push((id, s.clone()));
             }
         }
         out
@@ -182,6 +263,19 @@ impl PassiveSpec {
             }
         }
         Ok(spec)
+    }
+}
+
+fn replace_any_attribute(line: &str, replacement: &str) -> String {
+    let lower = line.to_ascii_lowercase();
+    if let Some(pos) = lower.find("to any attribute") {
+        let mut out = String::with_capacity(line.len() + 4);
+        out.push_str(&line[..pos]);
+        out.push_str(replacement);
+        out.push_str(&line[pos + "to any attribute".len()..]);
+        out
+    } else {
+        line.to_string()
     }
 }
 

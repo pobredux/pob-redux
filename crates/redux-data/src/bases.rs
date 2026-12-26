@@ -1,0 +1,213 @@
+use std::path::Path;
+
+use rustc_hash::FxHashMap;
+
+use crate::{ItemBaseDef, Result};
+
+#[derive(Clone, Debug, Default)]
+pub struct ItemBaseIndex {
+    by_name: FxHashMap<String, ItemBaseDef>,
+    names_desc: Vec<String>,
+}
+
+impl ItemBaseIndex {
+    pub fn load_from_bases_dir(dir: &Path) -> Result<Self> {
+        let mut by_name = FxHashMap::default();
+        if !dir.is_dir() {
+            return Ok(Self {
+                by_name,
+                names_desc: Vec::new(),
+            });
+        }
+        for entry in std::fs::read_dir(dir)? {
+            let path = entry?.path();
+            if path.extension().and_then(|s| s.to_str()) != Some("lua") {
+                continue;
+            }
+            let src = std::fs::read_to_string(&path)?;
+            for def in parse_bases_lua(&src) {
+                by_name.insert(def.name.to_ascii_lowercase(), def);
+            }
+        }
+        let mut names_desc: Vec<String> = by_name.keys().cloned().collect();
+        names_desc.sort_by_key(|k| std::cmp::Reverse(k.len()));
+        Ok(Self {
+            by_name,
+            names_desc,
+        })
+    }
+
+    pub fn get(&self, base_name: &str) -> Option<&ItemBaseDef> {
+        let lower = base_name.to_ascii_lowercase();
+        if let Some(exact) = self.by_name.get(&lower) {
+            return Some(exact);
+        }
+        // Magic items carry prefix/suffix words around the base name (e.g. "Alchemist's Quicksilver Flask of the Cheetah").
+        for cand in &self.names_desc {
+            if cand.len() >= 5 && lower.contains(cand.as_str()) {
+                return self.by_name.get(cand);
+            }
+        }
+        None
+    }
+
+    pub fn len(&self) -> usize {
+        self.by_name.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.by_name.is_empty()
+    }
+}
+
+pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
+    let mut out = Vec::new();
+    let mut current: Option<ItemBaseDef> = None;
+
+    for raw_line in src.lines() {
+        let line = raw_line.trim();
+        if let Some(after) = line.strip_prefix("itemBases[\"") {
+            if let Some(prev) = current.take() {
+                if !prev.name.is_empty() {
+                    out.push(prev);
+                }
+            }
+            if let Some((key, _)) = after.split_once("\"]") {
+                current = Some(ItemBaseDef {
+                    id: key.to_string(),
+                    name: key.to_string(),
+                    ..Default::default()
+                });
+            }
+            continue;
+        }
+        let Some(def) = current.as_mut() else {
+            continue;
+        };
+        if line == "}" {
+            if let Some(prev) = current.take() {
+                if !prev.name.is_empty() {
+                    out.push(prev);
+                }
+            }
+            continue;
+        }
+        if let Some(v) = extract_str(line, "name = \"") {
+            def.name = v;
+        } else if let Some(v) = extract_str(line, "type = \"") {
+            def.item_class = v;
+        } else if line.starts_with("armour = {") {
+            if let Some(a) = extract_num(line, "Armour = ") {
+                let u = a.round() as u32;
+                def.armour = Some((u, u));
+            } else if let (Some(lo), Some(hi)) = (
+                extract_num(line, "ArmourBaseMin = "),
+                extract_num(line, "ArmourBaseMax = "),
+            ) {
+                def.armour = Some((lo.round() as u32, hi.round() as u32));
+            }
+            if let Some(e) = extract_num(line, "Evasion = ") {
+                let u = e.round() as u32;
+                def.evasion = Some((u, u));
+            } else if let (Some(lo), Some(hi)) = (
+                extract_num(line, "EvasionBaseMin = "),
+                extract_num(line, "EvasionBaseMax = "),
+            ) {
+                def.evasion = Some((lo.round() as u32, hi.round() as u32));
+            }
+            if let Some(es) = extract_num(line, "EnergyShield = ") {
+                let u = es.round() as u32;
+                def.energy_shield = Some((u, u));
+            } else if let (Some(lo), Some(hi)) = (
+                extract_num(line, "EnergyShieldBaseMin = "),
+                extract_num(line, "EnergyShieldBaseMax = "),
+            ) {
+                def.energy_shield = Some((lo.round() as u32, hi.round() as u32));
+            }
+            if let Some(blk) = extract_num(line, "BlockChance = ") {
+                def.block = Some(blk.round() as u32);
+            }
+            if let Some(mp) = extract_num(line, "MovementPenalty = ") {
+                // PoE2 stores fractional penalty (0.05 = 5%), PoE1 stores whole percent (5 = 5%).
+                def.movement_penalty = if mp > 0.0 && mp < 1.0 { mp * 100.0 } else { mp };
+            }
+        } else if line.starts_with("weapon = {") {
+            def.phys_min = extract_num(line, "PhysicalMin = ");
+            def.phys_max = extract_num(line, "PhysicalMax = ");
+            def.crit_chance = extract_num(line, "CritChanceBase = ");
+            def.attack_rate = extract_num(line, "AttackRateBase = ");
+        } else if line.starts_with("flask = {") {
+            if let Some(buffs) = extract_str_list(line, "buff = {") {
+                def.flask_buffs = buffs;
+            }
+        } else if line.starts_with("spirit = ") {
+            def.spirit = extract_num(line, "spirit = ");
+        }
+    }
+    if let Some(prev) = current {
+        if !prev.name.is_empty() {
+            out.push(prev);
+        }
+    }
+    out
+}
+
+fn extract_str(line: &str, prefix: &str) -> Option<String> {
+    let idx = line.find(prefix)?;
+    let rest = &line[idx + prefix.len()..];
+    let end = rest.find('"')?;
+    Some(rest[..end].to_string())
+}
+
+fn extract_num(line: &str, prefix: &str) -> Option<f64> {
+    let idx = line.find(prefix)?;
+    let rest = &line[idx + prefix.len()..];
+    let tok: String = rest
+        .chars()
+        .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == '-')
+        .collect();
+    tok.parse().ok()
+}
+
+fn extract_str_list(line: &str, prefix: &str) -> Option<Vec<String>> {
+    let idx = line.find(prefix)?;
+    let rest = &line[idx + prefix.len()..];
+    let end = rest.find('}')?;
+    let mut inner = &rest[..end];
+    let mut out = Vec::new();
+    while let Some(q1) = inner.find('"') {
+        let after = &inner[q1 + 1..];
+        let Some(q2) = after.find('"') else {
+            break;
+        };
+        out.push(after[..q2].to_string());
+        inner = &after[q2 + 1..];
+    }
+    Some(out)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn loads_real_poe2_and_poe1_item_bases_without_lua() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let poe2_bases = root.join("src-tauri/resources/pob/Data/Bases");
+        if poe2_bases.is_dir() {
+            let idx = ItemBaseIndex::load_from_bases_dir(&poe2_bases).unwrap();
+            assert!(idx.len() > 1000, "expected >1000 PoE2 bases, got {}", idx.len());
+            let cuirass = idx.get("Rusted Cuirass").unwrap();
+            assert_eq!(cuirass.armour, Some((45, 45)));
+            assert!((cuirass.movement_penalty - 5.0).abs() < 1e-6);
+        }
+        let poe1_bases = root.join("src-tauri/resources/pob1/Data/Bases");
+        if poe1_bases.is_dir() {
+            let idx = ItemBaseIndex::load_from_bases_dir(&poe1_bases).unwrap();
+            assert!(idx.len() > 800, "expected >800 PoE1 bases, got {}", idx.len());
+            let vest = idx.get("Plate Vest").unwrap();
+            assert_eq!(vest.armour, Some((19, 27)));
+            assert!((vest.movement_penalty - 3.0).abs() < 1e-6);
+        }
+    }
+}

@@ -50,6 +50,10 @@ pub struct ItemBaseDef {
     pub crit_chance: Option<f64>,
     pub attack_rate: Option<f64>,
     pub block: Option<u32>,
+    pub movement_penalty: f64,
+    pub spirit: Option<f64>,
+    #[serde(default)]
+    pub flask_buffs: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]

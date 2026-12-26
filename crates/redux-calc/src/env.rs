@@ -1,39 +1,99 @@
-use redux_core::{Build, ConfigValue, Game, PassiveTree};
-use redux_mods::{EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, WellKnownStats};
+use redux_core::{Build, ConfigValue, Game, Item, PassiveTree};
+use redux_data::{ItemBaseDef, ItemBaseIndex, SkillDatabase};
+use redux_mods::{
+    normalize_numbers, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier,
+    NoopBreakdown, WellKnownStats,
+};
 
+use crate::skill_eval::{
+    apply_global_auras_and_buffs, apply_local_weapon_mod, finalize_weapon, is_weapon_slot,
+    resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats,
+};
 use crate::GameRules;
 
 #[derive(Clone, Debug)]
 pub struct EnemyConfig {
     pub level: u32,
+    pub is_boss: bool,
     pub armour: f64,
     pub evasion: f64,
     pub accuracy: f64,
     pub phys_damage: f64,
-    pub ele_damage: f64,
+    pub fire_damage: f64,
+    pub cold_damage: f64,
+    pub lightning_damage: f64,
     pub chaos_damage: f64,
+    pub crit_chance: f64,
+    pub crit_damage: f64,
     pub fire_resist: f64,
     pub cold_resist: f64,
     pub lightning_resist: f64,
     pub chaos_resist: f64,
+    pub fire_pen: f64,
+    pub cold_pen: f64,
+    pub lightning_pen: f64,
+}
+
+impl EnemyConfig {
+    pub fn for_game_and_level(rules: GameRules, level: u32) -> Self {
+        let lvl = level.clamp(1, 85);
+        let dmg = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
+        let chaos = (dmg * 0.40).round();
+        let (is_boss, ele_res, ele_pen) = match rules.game {
+            Game::Poe1 => (false, 0.0, 0.0),
+            Game::Poe2 => (true, 50.0, 3.0),
+        };
+        Self {
+            level: lvl,
+            is_boss,
+            armour: rules.monster_armour(lvl),
+            evasion: rules.monster_evasion(lvl),
+            accuracy: rules.monster_accuracy(lvl),
+            phys_damage: dmg,
+            fire_damage: dmg,
+            cold_damage: dmg,
+            lightning_damage: dmg,
+            chaos_damage: chaos,
+            crit_chance: 5.0,
+            crit_damage: 30.0,
+            fire_resist: ele_res,
+            cold_resist: ele_res,
+            lightning_resist: ele_res,
+            chaos_resist: 0.0,
+            fire_pen: ele_pen,
+            cold_pen: ele_pen,
+            lightning_pen: ele_pen,
+        }
+    }
 }
 
 impl Default for EnemyConfig {
     fn default() -> Self {
-        Self {
-            level: 82,
-            armour: 8000.0,
-            evasion: 1200.0,
-            accuracy: 900.0,
-            phys_damage: 2200.0,
-            ele_damage: 2200.0,
-            chaos_damage: 900.0,
-            fire_resist: 50.0,
-            cold_resist: 50.0,
-            lightning_resist: 50.0,
-            chaos_resist: 30.0,
-        }
+        Self::for_game_and_level(GameRules::for_game(Game::Poe2), 82)
     }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CombatConfig {
+    pub use_power_charges: bool,
+    pub use_frenzy_charges: bool,
+    pub use_endurance_charges: bool,
+    pub use_rage: bool,
+    pub override_power_charges: Option<f64>,
+    pub override_frenzy_charges: Option<f64>,
+    pub override_endurance_charges: Option<f64>,
+    pub rage_stacks: f64,
+    pub tailwind_stacks: f64,
+    pub withered_stacks: f64,
+    pub shocked_killed_recently: f64,
+    pub resonance_count: f64,
+    pub gale_force: f64,
+    pub wind_dancer_stacks: Option<f64>,
+    pub shock_val: Option<f64>,
+    pub fire_exposure: bool,
+    pub cold_exposure: bool,
+    pub lightning_exposure: bool,
+    pub dual_wielding: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -52,9 +112,19 @@ pub struct SkillInput {
     pub base_lightning_max: f64,
     pub base_chaos_min: f64,
     pub base_chaos_max: f64,
+    pub base_phys_dot: f64,
+    pub base_fire_dot: f64,
+    pub base_cold_dot: f64,
+    pub base_lightning_dot: f64,
+    pub base_chaos_dot: f64,
+    pub spell_damage_applies_to_dot: bool,
     pub damage_effectiveness: f64,
     pub base_crit_chance: f64,
     pub base_speed: f64,
+    pub dps_multiplier: f64,
+    pub hits_with_both_weapons: bool,
+    pub rf_life_mult: f64,
+    pub rf_es_mult: f64,
 }
 
 impl Default for SkillInput {
@@ -74,11 +144,28 @@ impl Default for SkillInput {
             base_lightning_max: 0.0,
             base_chaos_min: 0.0,
             base_chaos_max: 0.0,
+            base_phys_dot: 0.0,
+            base_fire_dot: 0.0,
+            base_cold_dot: 0.0,
+            base_lightning_dot: 0.0,
+            base_chaos_dot: 0.0,
+            spell_damage_applies_to_dot: false,
             damage_effectiveness: 1.0,
             base_crit_chance: 5.0,
             base_speed: 1.4,
+            dps_multiplier: 1.0,
+            hits_with_both_weapons: false,
+            rf_life_mult: 0.0,
+            rf_es_mult: 0.0,
         }
     }
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct SlotDefence {
+    pub armour: f64,
+    pub evasion: f64,
+    pub energy_shield: f64,
 }
 
 #[derive(Clone, Debug)]
@@ -89,10 +176,20 @@ pub struct CalcedBase {
     pub base_str: f64,
     pub base_dex: f64,
     pub base_int: f64,
-    pub gear_armour: f64,
-    pub gear_evasion: f64,
-    pub gear_es: f64,
+    pub body_def: SlotDefence,
+    pub helmet_def: SlotDefence,
+    pub gloves_def: SlotDefence,
+    pub boots_def: SlotDefence,
+    pub shield_def: SlotDefence,
+    pub other_def: SlotDefence,
     pub gear_spirit: f64,
+    pub gear_ward: f64,
+    pub gear_block: f64,
+    pub movement_penalty: f64,
+    pub resist_penalty: f64,
+    pub chaos_resist_penalty: f64,
+    pub onslaught_scale: f64,
+    pub combat: CombatConfig,
     pub stats: WellKnownStats,
     pub mod_db: ModDb,
     pub ctx: EvalContext,
@@ -109,54 +206,416 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
+        Self::compile_with_bases(build, tree, None, parser, stat_count, base_attrs, skill)
+    }
+
+    pub fn compile_with_bases(
+        build: &Build,
+        tree: Option<&PassiveTree>,
+        bases: Option<&ItemBaseIndex>,
+        parser: &ModParser,
+        stat_count: usize,
+        base_attrs: (u32, u32, u32),
+        skill: SkillInput,
+    ) -> Self {
+        Self::compile_full(build, tree, bases, None, parser, stat_count, base_attrs, skill)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub fn compile_full(
+        build: &Build,
+        tree: Option<&PassiveTree>,
+        bases: Option<&ItemBaseIndex>,
+        skills: Option<&SkillDatabase>,
+        parser: &ModParser,
+        stat_count: usize,
+        base_attrs: (u32, u32, u32),
+        skill: SkillInput,
+    ) -> Self {
         let rules = GameRules::for_game(build.game);
         let mut mod_db = ModDb::with_stat_capacity(stat_count);
-        let mut gear_armour = 0.0;
-        let mut gear_evasion = 0.0;
-        let mut gear_es = 0.0;
+        let mut body_def = SlotDefence::default();
+        let mut helmet_def = SlotDefence::default();
+        let mut gloves_def = SlotDefence::default();
+        let mut boots_def = SlotDefence::default();
+        let mut shield_def = SlotDefence::default();
+        let mut other_def = SlotDefence::default();
         let mut gear_spirit = 0.0;
+        let mut gear_ward = 0.0;
+        let mut gear_block = 0.0;
+        let mut movement_penalty = 0.0;
+        let mut onslaught_scale = 1.0f64;
         let mut weapon_skill = skill;
+        let mut main_weapon: Option<LocalWeaponStats> = None;
+        let mut offhand_weapon: Option<LocalWeaponStats> = None;
 
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
-            for (node_id, line) in spec.stat_lines(tree) {
-                let parsed = parser.parse_line(line, node_id);
-                mod_db.extend(parsed.mods);
+            let ws = build.active_weapon_set();
+            let resolved_nodes =
+                spec.resolved_stat_lines(tree, ws, &build.class_name, &build.ascend_class_name);
+            let mut small_effect_inc = 0.0f64;
+            for (_, line) in &resolved_nodes {
+                let parsed = parser.parse_line(line, 0);
+                for m in &parsed.mods {
+                    if m.stat == parser.stats.small_passive_effect && m.ty == ModType::Inc {
+                        small_effect_inc += m.value;
+                    }
+                }
+            }
+            let small_scale = 1.0 + small_effect_inc / 100.0;
+            for (node_id, line) in resolved_nodes {
+                let is_scalable_small = small_effect_inc > 0.0
+                    && tree.node_by_id(node_id).is_some_and(|n| {
+                        n.kind == redux_core::NodeKind::Normal
+                            && n.ascendancy.is_none()
+                            && !n.name.eq_ignore_ascii_case("Attribute")
+                    });
+                let parsed = parser.parse_line(&line, node_id);
+                for mut m in parsed.mods {
+                    if is_scalable_small
+                        && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More)
+                    {
+                        m.value = (m.value * small_scale).trunc();
+                    }
+                    mod_db.add(m);
+                }
+            }
+            apply_poe1_cluster_jewels(build, spec, tree, parser, &mut mod_db);
+        }
+
+        let can_use_bonded = mod_db
+            .overlay(&[])
+            .flag(parser.stats.can_use_bonded, &EvalContext::default());
+
+        let equipped = build.equipped_items();
+        let mut active_flasks: Vec<(&str, &Item, Option<&ItemBaseDef>)> = Vec::new();
+        let mut ring_mods: Vec<Modifier> = Vec::new();
+        let mut amulet_mods: Vec<Modifier> = Vec::new();
+        let mut quiver_mods: Vec<Modifier> = Vec::new();
+        let mut using_shield = false;
+        let mut has_weapon1 = false;
+        let mut has_weapon2_weapon = false;
+        let mut using_two_handed = false;
+        let mut using_bow = false;
+        let mut using_staff = false;
+        let mut using_wand = false;
+        let mut no_life_on_body = false;
+        let mut affinity_counts: rustc_hash::FxHashMap<redux_mods::StatId, f64> =
+            rustc_hash::FxHashMap::default();
+
+        for &(slot, item) in &equipped {
+            let base_def = bases.and_then(|idx| idx.get(&item.base_name));
+            if slot.starts_with("Flask") {
+                active_flasks.push((slot, item, base_def));
+                continue;
+            }
+            if build.game == Game::Poe2
+                && !slot.starts_with("Charm")
+                && !slot.contains("Jewel")
+                && !slot.contains("Abyssal")
+            {
+                accumulate_poe2_affinity_tags(item, &parser.stats, &mut affinity_counts);
+            }
+
+            if slot == "Body Armour" {
+                no_life_on_body = !item.all_mod_lines().any(|l| {
+                    l.tags.iter().any(|t| t == "life")
+                        || l.text.to_ascii_lowercase().contains("life")
+                });
+            }
+
+            if matches!(slot, "Weapon 1" | "Weapon 1 Swap" | "Weapon 1 Set 3") {
+                has_weapon1 = true;
+                if let Some(b) = base_def {
+                    let cls = b.item_class.as_str();
+                    if cls == "Bow" {
+                        using_bow = true;
+                        using_two_handed = true;
+                    } else if cls == "Staff" || cls == "Warstaff" || cls == "Quarterstaff" {
+                        using_staff = true;
+                        using_two_handed = true;
+                    } else if cls == "Wand" {
+                        using_wand = true;
+                    } else if cls.starts_with("Two Hand") || cls == "Crossbow" {
+                        using_two_handed = true;
+                    }
+                }
+            }
+
+            let is_armour_item = is_armour_or_shield_slot(slot, base_def, item);
+            let is_weapon_item = !is_armour_item && is_weapon_slot(slot, base_def, item);
+            let is_shield = matches!(slot, "Weapon 2" | "Weapon 2 Swap" | "Weapon 2 Set 3")
+                && (base_def.is_some_and(|b| b.block.is_some()) || item.block.is_some());
+            if is_shield {
+                using_shield = true;
+            } else if matches!(slot, "Weapon 2" | "Weapon 2 Swap" | "Weapon 2 Set 3")
+                && base_def.is_some_and(|b| b.phys_min.is_some())
+            {
+                has_weapon2_weapon = true;
+            }
+
+            let has_local_spirit = base_def.is_some_and(|b| b.spirit.is_some());
+            let item_allows_bonded = item.all_mod_lines().any(|l| {
+                l.text
+                    .to_ascii_lowercase()
+                    .contains("idols socketed in this item gain the benefits of their bonded")
+            });
+
+            let mut loc = LocalItemAccum::default();
+            let mut w_acc = LocalWeaponAccum::default();
+            let mut item_mods_added: Vec<Modifier> = Vec::new();
+            let is_ring = matches!(slot, "Ring 1" | "Ring 2" | "Ring 3");
+            let is_amulet = slot == "Amulet";
+            let is_quiver = base_def.is_some_and(|b| b.item_class == "Quiver");
+
+            for line in item.all_mod_lines() {
+                if line.bonded && !can_use_bonded && !item_allows_bonded {
+                    continue;
+                }
+                let text = line.text.trim();
+                if let Some(notable_name) = text.strip_prefix("Allocates ") {
+                    if let Some(node) = tree.and_then(|t| t.notable_by_name(notable_name)) {
+                        for nline in &node.stats {
+                            let parsed = parser.parse_line(nline, 200_000 + node.id);
+                            mod_db.extend(parsed.mods);
+                        }
+                    }
+                    continue;
+                }
+                if is_armour_item && apply_local_armour_mod(text, is_shield, &mut loc) {
+                    continue;
+                }
+                if is_weapon_item && apply_local_weapon_mod(text, &mut w_acc) {
+                    continue;
+                }
+                if has_local_spirit && apply_local_spirit_mod(text, &mut loc) {
+                    continue;
+                }
+                let cat_scale = catalyst_scale_for_line(item, &line.tags);
+                let lower_text = text.to_ascii_lowercase();
+                let (parse_target, socket_mult) = if let Some(prefix) = lower_text
+                    .strip_suffix(" per socket filled")
+                    .or_else(|| lower_text.strip_suffix(" per socket filled."))
+                {
+                    let filled = if !item.runes.is_empty() {
+                        item.runes.len()
+                    } else {
+                        item.sockets
+                            .split(|c: char| c.is_whitespace() || c == '-')
+                            .filter(|t| *t == "S")
+                            .count()
+                    };
+                    (prefix, filled as f64)
+                } else {
+                    (text, 1.0)
+                };
+                if socket_mult == 0.0 {
+                    continue;
+                }
+                let parsed = parser.parse_line(parse_target, 100_000 + item.id);
+                for mut m in parsed.mods {
+                    if cat_scale > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                        m.value = (m.value * cat_scale).trunc();
+                    }
+                    if socket_mult > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                        m.value *= socket_mult;
+                    }
+                    if is_ring || is_amulet || is_quiver {
+                        item_mods_added.push(m.clone());
+                    }
+                    mod_db.add(m);
+                }
+            }
+            if is_ring {
+                ring_mods.extend(item_mods_added);
+            } else if is_amulet {
+                amulet_mods.extend(item_mods_added);
+            } else if is_quiver {
+                quiver_mods.extend(item_mods_added);
+            }
+
+            let mut item_def = SlotDefence::default();
+            if is_armour_item {
+                if let Some(b) = base_def.filter(|b| {
+                    b.armour.is_some()
+                        || b.evasion.is_some()
+                        || b.energy_shield.is_some()
+                        || b.block.is_some()
+                }) {
+                    let qual = 1.0 + item.quality as f64 / 100.0;
+                    let base_arm = interp_base(b.armour, item.armour_percentile);
+                    let base_eva = interp_base(b.evasion, item.evasion_percentile);
+                    let base_es = interp_base(b.energy_shield, item.es_percentile);
+
+                    let arm_flat = base_arm + loc.armour_flat;
+                    if arm_flat > 0.0 {
+                        item_def.armour =
+                            (arm_flat * (1.0 + loc.armour_inc / 100.0).max(0.0) * qual).round();
+                    }
+                    let eva_flat = base_eva + loc.evasion_flat;
+                    if eva_flat > 0.0 {
+                        item_def.evasion =
+                            (eva_flat * (1.0 + loc.evasion_inc / 100.0).max(0.0) * qual).round();
+                    }
+                    let es_flat = base_es + loc.es_flat;
+                    if es_flat > 0.0 {
+                        item_def.energy_shield =
+                            (es_flat * (1.0 + loc.es_inc / 100.0).max(0.0) * qual).round();
+                    }
+                    if let Some(blk) = b.block {
+                        let b_total = ((blk as f64 + loc.block_flat)
+                            * (1.0 + loc.block_inc / 100.0).max(0.0))
+                        .floor();
+                        gear_block += b_total.max(0.0);
+                    }
+                    movement_penalty += b.movement_penalty;
+                } else {
+                    item_def.armour = item.armour.unwrap_or(0.0);
+                    item_def.evasion = item.evasion.unwrap_or(0.0);
+                    item_def.energy_shield = item.energy_shield.unwrap_or(0.0);
+                    if let Some(blk) = item.block {
+                        gear_block += blk;
+                    }
+                }
+            } else {
+                item_def.armour = item.armour.unwrap_or(0.0);
+                item_def.evasion = item.evasion.unwrap_or(0.0);
+                item_def.energy_shield = item.energy_shield.unwrap_or(0.0);
+                if let Some(blk) = item.block {
+                    gear_block += blk;
+                }
+            }
+
+            let target = match slot {
+                "Body Armour" => &mut body_def,
+                "Helmet" => &mut helmet_def,
+                "Gloves" => &mut gloves_def,
+                "Boots" => &mut boots_def,
+                "Weapon 2" | "Weapon 2 Swap" | "Weapon 2 Set 3" => &mut shield_def,
+                _ => &mut other_def,
+            };
+            target.armour += item_def.armour;
+            target.evasion += item_def.evasion;
+            target.energy_shield += item_def.energy_shield;
+
+            if let Some(w) = item.ward {
+                gear_ward += w;
+            }
+            if let Some(sp) = base_def.and_then(|b| b.spirit) {
+                let qual = 1.0 + item.quality as f64 / 100.0;
+                gear_spirit +=
+                    ((sp + loc.spirit_flat) * (1.0 + loc.spirit_inc / 100.0).max(0.0) * qual)
+                        .round();
+            } else if let Some(sp) = item.spirit {
+                gear_spirit += sp;
+            }
+
+            let mut legacy_silver = 0u32;
+            let mut legacy_quicksilver = 0u32;
+            let mut legacy_basalt = 0u32;
+            let mut legacy_dup_inc = 0.0f64;
+            if build.game == Game::Poe2 && item.name == "Mageblood" {
+                for line in item.all_mod_lines() {
+                    let t = line.text.trim();
+                    if t == "Legacy of Silver" {
+                        legacy_silver += 1;
+                    } else if t == "Legacy of Quicksilver" {
+                        legacy_quicksilver += 1;
+                    } else if t == "Legacy of Basalt" {
+                        legacy_basalt += 1;
+                    } else if t.to_ascii_lowercase().contains("duplicate") && t.to_ascii_lowercase().contains("legacy") {
+                        let (_, nums) = normalize_numbers(&t.to_ascii_lowercase());
+                        if let Some(&v) = nums.first() {
+                            legacy_dup_inc = v;
+                        }
+                    }
+                }
+                if legacy_silver > 0 {
+                    mod_db.add(Modifier::new(parser.stats.onslaught_flag, ModType::Flag, 1.0));
+                }
+                if legacy_quicksilver > 0 {
+                    let scale = 1.0 + (legacy_quicksilver.saturating_sub(1) as f64 * legacy_dup_inc) / 100.0;
+                    mod_db.add(Modifier::new(
+                        parser.stats.movement_speed,
+                        ModType::Inc,
+                        (20.0 * scale).floor(),
+                    ));
+                }
+                if legacy_basalt > 0 {
+                    let scale = 1.0 + (legacy_basalt.saturating_sub(1) as f64 * legacy_dup_inc) / 100.0;
+                    mod_db.add(Modifier::new(
+                        parser.stats.armour,
+                        ModType::Inc,
+                        (20.0 * scale).floor(),
+                    ));
+                }
+            }
+
+            if matches!(slot, "Weapon 1" | "Weapon 1 Swap" | "Weapon 1 Set 3") && is_weapon_item {
+                let w = finalize_weapon(build.game, item, base_def, &w_acc);
+                weapon_skill.base_phys_min = w.phys_min;
+                weapon_skill.base_phys_max = w.phys_max;
+                weapon_skill.base_fire_min = w.fire_min;
+                weapon_skill.base_fire_max = w.fire_max;
+                weapon_skill.base_cold_min = w.cold_min;
+                weapon_skill.base_cold_max = w.cold_max;
+                weapon_skill.base_lightning_min = w.lightning_min;
+                weapon_skill.base_lightning_max = w.lightning_max;
+                weapon_skill.base_chaos_min = w.chaos_min;
+                weapon_skill.base_chaos_max = w.chaos_max;
+                weapon_skill.base_crit_chance = w.crit_chance;
+                weapon_skill.base_speed = w.attack_rate;
+                main_weapon = Some(w);
+            } else if matches!(slot, "Weapon 2" | "Weapon 2 Swap" | "Weapon 2 Set 3")
+                && is_weapon_item
+                && !is_shield
+            {
+                offhand_weapon = Some(finalize_weapon(build.game, item, base_def, &w_acc));
             }
         }
 
-        for (slot, item) in build.equipped_items() {
-            if let Some(a) = item.armour {
-                gear_armour += a;
-            }
-            if let Some(e) = item.evasion {
-                gear_evasion += e;
-            }
-            if let Some(es) = item.energy_shield {
-                gear_es += es;
-            }
-            if let Some(sp) = item.spirit {
-                gear_spirit += sp;
-            }
-            if slot == "Weapon 1" {
-                if let (Some(lo), Some(hi)) = (item.phys_min, item.phys_max) {
-                    weapon_skill.base_phys_min = lo;
-                    weapon_skill.base_phys_max = hi;
-                }
-                if let Some(c) = item.crit_chance {
-                    weapon_skill.base_crit_chance = c;
-                }
-                if let Some(aps) = item.attack_rate {
-                    weapon_skill.base_speed = aps;
-                }
-            }
-            for line in item.all_mod_lines() {
-                let parsed = parser.parse_line(&line.text, 100_000 + item.id);
-                mod_db.extend(parsed.mods);
+        let dual_wielding = has_weapon1 && has_weapon2_weapon;
+        if let (Some(mw), Some(ow)) = (main_weapon.as_mut(), offhand_weapon) {
+            if dual_wielding {
+                mw.phys_min = (mw.phys_min + ow.phys_min) * 0.5;
+                mw.phys_max = (mw.phys_max + ow.phys_max) * 0.5;
+                mw.fire_min = (mw.fire_min + ow.fire_min) * 0.5;
+                mw.fire_max = (mw.fire_max + ow.fire_max) * 0.5;
+                mw.cold_min = (mw.cold_min + ow.cold_min) * 0.5;
+                mw.cold_max = (mw.cold_max + ow.cold_max) * 0.5;
+                mw.lightning_min = (mw.lightning_min + ow.lightning_min) * 0.5;
+                mw.lightning_max = (mw.lightning_max + ow.lightning_max) * 0.5;
+                mw.chaos_min = (mw.chaos_min + ow.chaos_min) * 0.5;
+                mw.chaos_max = (mw.chaos_max + ow.chaos_max) * 0.5;
+                mw.crit_chance = (mw.crit_chance + ow.crit_chance) * 0.5;
+                mw.attack_rate = (mw.attack_rate + ow.attack_rate) * 0.5;
             }
         }
 
         let mut ctx = EvalContext::with_flags(weapon_skill.flags, weapon_skill.keyword_flags);
-        let mut enemy = EnemyConfig::default();
+        ctx.set_condition(parser.conds.full_life, true);
+        ctx.set_condition(parser.conds.average_repeat, true);
+        ctx.set_condition(parser.conds.using_shield, using_shield);
+        ctx.set_condition(parser.conds.dual_wielding, dual_wielding);
+        ctx.set_condition(parser.conds.using_shield_or_dw, using_shield || dual_wielding);
+        ctx.set_condition(parser.conds.using_two_handed, using_two_handed);
+        ctx.set_condition(parser.conds.using_bow, using_bow);
+        ctx.set_condition(parser.conds.using_staff, using_staff);
+        ctx.set_condition(parser.conds.using_wand, using_wand);
+        ctx.set_condition(parser.conds.using_flask, !active_flasks.is_empty());
+        ctx.set_condition(parser.conds.no_life_on_body_armour, no_life_on_body);
+        for (st, count) in affinity_counts {
+            ctx.set_stat_value(st, count);
+        }
+
+        let default_enemy_lvl = build.level.clamp(1, 84);
+        let mut enemy = EnemyConfig::for_game_and_level(rules, default_enemy_lvl);
+        let mut combat = CombatConfig {
+            dual_wielding,
+            ..CombatConfig::default()
+        };
+        let mut resist_penalty = rules.default_resist_penalty;
+        let mut chaos_resist_penalty = rules.default_chaos_resist_penalty;
 
         if let Some(cs) = build.active_config_set_ref() {
             for blk in &cs.custom_mods {
@@ -168,8 +627,157 @@ impl CalcedBase {
                     mod_db.extend(parsed.mods);
                 }
             }
-            apply_config_map(&cs.placeholders, &mut ctx, &mut enemy, parser);
-            apply_config_map(&cs.inputs, &mut ctx, &mut enemy, parser);
+            let apply_enemy_placeholders = build.level >= 70
+                || cs.inputs.contains_key("enemyIsBoss")
+                || cs.inputs.contains_key("enemyLevel");
+            apply_config_map(
+                &cs.placeholders,
+                rules,
+                apply_enemy_placeholders,
+                &mut ctx,
+                &mut enemy,
+                &mut combat,
+                &mut resist_penalty,
+                &mut chaos_resist_penalty,
+                parser,
+            );
+            apply_config_map(
+                &cs.inputs,
+                rules,
+                true,
+                &mut ctx,
+                &mut enemy,
+                &mut combat,
+                &mut resist_penalty,
+                &mut chaos_resist_penalty,
+                parser,
+            );
+        }
+
+        if enemy.is_boss {
+            ctx.set_condition(parser.conds.enemy_rare_or_unique, true);
+        }
+
+        if !active_flasks.is_empty() {
+            let global_flask_inc = mod_db.overlay(&[]).sum(
+                ModType::Inc,
+                parser.stats.flask_effect,
+                &ctx,
+                &mut NoopBreakdown,
+            );
+            for (_, flask, base_def) in active_flasks {
+                let is_tincture = base_def.is_some_and(|b| b.item_class == "Tincture");
+                let mut local_effect_inc = if is_tincture { flask.quality as f64 } else { 0.0f64 };
+                let mut buff_lines: Vec<String> = Vec::new();
+                if let Some(b) = base_def {
+                    buff_lines.extend(b.flask_buffs.iter().cloned());
+                }
+                for line in flask.all_mod_lines() {
+                    let lower = line.text.trim().trim_end_matches('.').to_ascii_lowercase();
+                    let (norm, nums) = normalize_numbers(&lower);
+                    if norm == "#% increased effect" {
+                        if let Some(&v) = nums.first() {
+                            local_effect_inc += v;
+                            continue;
+                        }
+                    } else if norm == "#% reduced effect" {
+                        if let Some(&v) = nums.first() {
+                            local_effect_inc -= v;
+                            continue;
+                        }
+                    }
+                    let stripped = line
+                        .text
+                        .trim()
+                        .strip_suffix(" during Effect")
+                        .or_else(|| line.text.trim().strip_suffix(" during effect"))
+                        .unwrap_or(line.text.trim());
+                    buff_lines.push(stripped.to_string());
+                }
+                let scale = (1.0 + (local_effect_inc + global_flask_inc) / 100.0).max(0.0);
+                for bline in buff_lines {
+                    let parsed = parser.parse_line(&bline, 150_000 + flask.id);
+                    for mut m in parsed.mods {
+                        if m.stat == parser.stats.onslaught_flag {
+                            ctx.set_condition(parser.conds.onslaught, true);
+                            onslaught_scale = onslaught_scale.max(scale);
+                            continue;
+                        }
+                        if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                            m.value = (m.value * scale).trunc();
+                        }
+                        mod_db.add(m);
+                    }
+                }
+            }
+        }
+
+        let ring_eff = mod_db.overlay(&[]).sum(
+            ModType::Inc,
+            parser.stats.ring_bonus_effect,
+            &ctx,
+            &mut NoopBreakdown,
+        );
+        if ring_eff > 0.0 {
+            for mut m in ring_mods {
+                if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                    m.value = (m.value * (ring_eff / 100.0)).trunc();
+                    mod_db.add(m);
+                }
+            }
+        }
+        let amulet_eff = mod_db.overlay(&[]).sum(
+            ModType::Inc,
+            parser.stats.amulet_bonus_effect,
+            &ctx,
+            &mut NoopBreakdown,
+        );
+        if amulet_eff > 0.0 {
+            for mut m in amulet_mods {
+                if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                    m.value = (m.value * (amulet_eff / 100.0)).trunc();
+                    mod_db.add(m);
+                }
+            }
+        }
+        let quiver_eff = mod_db.overlay(&[]).sum(
+            ModType::Inc,
+            parser.stats.quiver_bonus_effect,
+            &ctx,
+            &mut NoopBreakdown,
+        );
+        if quiver_eff > 0.0 {
+            for mut m in quiver_mods {
+                if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                    m.value = (m.value * (quiver_eff / 100.0)).trunc();
+                    mod_db.add(m);
+                }
+            }
+        }
+
+        if let Some(sk_db) = skills {
+            apply_global_auras_and_buffs(
+                build,
+                sk_db,
+                parser,
+                &mut ctx,
+                enemy.is_boss,
+                combat.wind_dancer_stacks,
+                &mut mod_db,
+            );
+            if let Some(resolved) = resolve_main_active_skill(
+                build,
+                sk_db,
+                parser,
+                main_weapon,
+                &mut ctx,
+                &mut combat,
+                &mut mod_db,
+            ) {
+                ctx.flags = resolved.flags;
+                ctx.keyword_flags = resolved.keyword_flags;
+                weapon_skill = resolved;
+            }
         }
 
         if let Some(bandit) = build.bandit.as_deref() {
@@ -200,10 +808,20 @@ impl CalcedBase {
             base_str: base_attrs.0 as f64,
             base_dex: base_attrs.1 as f64,
             base_int: base_attrs.2 as f64,
-            gear_armour,
-            gear_evasion,
-            gear_es,
+            body_def,
+            helmet_def,
+            gloves_def,
+            boots_def,
+            shield_def,
+            other_def,
             gear_spirit,
+            gear_ward,
+            gear_block,
+            movement_penalty,
+            resist_penalty,
+            chaos_resist_penalty,
+            onslaught_scale,
+            combat,
             stats: parser.stats,
             mod_db,
             ctx,
@@ -213,26 +831,313 @@ impl CalcedBase {
     }
 }
 
+#[derive(Default)]
+struct LocalItemAccum {
+    armour_flat: f64,
+    evasion_flat: f64,
+    es_flat: f64,
+    armour_inc: f64,
+    evasion_inc: f64,
+    es_inc: f64,
+    block_flat: f64,
+    block_inc: f64,
+    spirit_flat: f64,
+    spirit_inc: f64,
+}
+
+fn is_armour_or_shield_slot(slot: &str, base: Option<&ItemBaseDef>, item: &Item) -> bool {
+    if matches!(slot, "Helmet" | "Body Armour" | "Gloves" | "Boots") {
+        return true;
+    }
+    if matches!(slot, "Weapon 2" | "Weapon 2 Swap" | "Weapon 2 Set 3") {
+        if let Some(b) = base {
+            return b.armour.is_some()
+                || b.evasion.is_some()
+                || b.energy_shield.is_some()
+                || b.block.is_some();
+        }
+        return item.armour.is_some()
+            || item.evasion.is_some()
+            || item.energy_shield.is_some()
+            || item.block.is_some();
+    }
+    false
+}
+
+fn interp_base(range: Option<(u32, u32)>, percentile: Option<f64>) -> f64 {
+    let Some((lo, hi)) = range else {
+        return 0.0;
+    };
+    if lo == hi {
+        return lo as f64;
+    }
+    let p = percentile.unwrap_or(1.0).clamp(0.0, 1.0);
+    (lo as f64 + (hi as f64 - lo as f64) * p).round()
+}
+
+fn apply_local_armour_mod(text: &str, is_shield: bool, acc: &mut LocalItemAccum) -> bool {
+    let lower = text.trim().trim_end_matches('.').to_ascii_lowercase();
+    if lower.contains("global") || lower.contains(" while ") || lower.contains(" per ") || lower.contains(" if ") {
+        return false;
+    }
+    let (norm, nums) = normalize_numbers(&lower);
+    let Some(&v) = nums.first() else {
+        return false;
+    };
+    let sign = if norm.contains(" reduced ") { -1.0 } else { 1.0 };
+    let key = if sign < 0.0 {
+        norm.replace(" reduced ", " increased ")
+    } else {
+        norm
+    };
+    match key.as_str() {
+        "# to armour" => {
+            acc.armour_flat += v;
+            true
+        }
+        "# to evasion rating" => {
+            acc.evasion_flat += v;
+            true
+        }
+        "# to maximum energy shield" | "# to energy shield" => {
+            acc.es_flat += v;
+            true
+        }
+        "# to armour and evasion" | "# to armour and evasion rating" => {
+            acc.armour_flat += v;
+            acc.evasion_flat += v;
+            true
+        }
+        "# to armour and energy shield" => {
+            acc.armour_flat += v;
+            acc.es_flat += v;
+            true
+        }
+        "# to evasion and energy shield" | "# to evasion rating and energy shield" => {
+            acc.evasion_flat += v;
+            acc.es_flat += v;
+            true
+        }
+        "# to armour, evasion and energy shield" | "# to armour, evasion rating and energy shield" => {
+            acc.armour_flat += v;
+            acc.evasion_flat += v;
+            acc.es_flat += v;
+            true
+        }
+        "#% increased armour" => {
+            acc.armour_inc += v * sign;
+            true
+        }
+        "#% increased evasion" | "#% increased evasion rating" => {
+            acc.evasion_inc += v * sign;
+            true
+        }
+        "#% increased energy shield" => {
+            acc.es_inc += v * sign;
+            true
+        }
+        "#% increased armour and evasion"
+        | "#% increased armour and evasion rating"
+        | "#% increased evasion rating and armour" => {
+            acc.armour_inc += v * sign;
+            acc.evasion_inc += v * sign;
+            true
+        }
+        "#% increased armour and energy shield" => {
+            acc.armour_inc += v * sign;
+            acc.es_inc += v * sign;
+            true
+        }
+        "#% increased evasion and energy shield" | "#% increased evasion rating and energy shield" => {
+            acc.evasion_inc += v * sign;
+            acc.es_inc += v * sign;
+            true
+        }
+        "#% increased armour, evasion and energy shield"
+        | "#% increased armour, evasion rating and energy shield" => {
+            acc.armour_inc += v * sign;
+            acc.evasion_inc += v * sign;
+            acc.es_inc += v * sign;
+            true
+        }
+        "#% chance to block" | "#% to block chance" if is_shield => {
+            acc.block_flat += v;
+            true
+        }
+        "#% increased block chance" if is_shield => {
+            acc.block_inc += v * sign;
+            true
+        }
+        _ => false,
+    }
+}
+
+fn apply_local_spirit_mod(text: &str, acc: &mut LocalItemAccum) -> bool {
+    let lower = text.trim().trim_end_matches('.').to_ascii_lowercase();
+    if lower.contains(" while ") || lower.contains(" per ") || lower.contains(" if ") {
+        return false;
+    }
+    let (norm, nums) = normalize_numbers(&lower);
+    let Some(&v) = nums.first() else {
+        return false;
+    };
+    match norm.as_str() {
+        "#% increased spirit" => {
+            acc.spirit_inc += v;
+            true
+        }
+        "# to spirit" | "# to maximum spirit" => {
+            acc.spirit_flat += v;
+            true
+        }
+        _ => false,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
 fn apply_config_map(
     map: &rustc_hash::FxHashMap<String, ConfigValue>,
+    rules: GameRules,
+    allow_enemy_scaling: bool,
     ctx: &mut EvalContext,
     enemy: &mut EnemyConfig,
+    combat: &mut CombatConfig,
+    resist_penalty: &mut f64,
+    chaos_resist_penalty: &mut f64,
     parser: &ModParser,
 ) {
+    let game = rules.game;
     let c = parser.conds;
+
+    if let Some(ConfigValue::String(boss)) = map.get("enemyIsBoss") {
+        match boss.as_str() {
+            "None" => {
+                enemy.is_boss = false;
+                enemy.fire_resist = 0.0;
+                enemy.cold_resist = 0.0;
+                enemy.lightning_resist = 0.0;
+                enemy.chaos_resist = 0.0;
+                enemy.fire_pen = 0.0;
+                enemy.cold_pen = 0.0;
+                enemy.lightning_pen = 0.0;
+            }
+            "Boss" => {
+                enemy.is_boss = true;
+                match game {
+                    Game::Poe1 => {
+                        enemy.fire_resist = 30.0;
+                        enemy.cold_resist = 30.0;
+                        enemy.lightning_resist = 30.0;
+                        enemy.chaos_resist = 20.0;
+                    }
+                    Game::Poe2 => {
+                        enemy.fire_resist = 30.0;
+                        enemy.cold_resist = 30.0;
+                        enemy.lightning_resist = 30.0;
+                        enemy.chaos_resist = 0.0;
+                    }
+                }
+            }
+            "Pinnacle" => {
+                enemy.is_boss = true;
+                let lvl = match game {
+                    Game::Poe1 => 84,
+                    Game::Poe2 => 82,
+                };
+                enemy.level = enemy.level.max(lvl);
+                enemy.accuracy = rules.monster_accuracy(enemy.level);
+                enemy.evasion = rules.monster_evasion(enemy.level);
+                enemy.armour = rules.monster_armour(enemy.level);
+                match game {
+                    Game::Poe1 => {
+                        enemy.fire_resist = 50.0;
+                        enemy.cold_resist = 50.0;
+                        enemy.lightning_resist = 50.0;
+                        enemy.chaos_resist = 30.0;
+                    }
+                    Game::Poe2 => {
+                        enemy.fire_resist = 50.0;
+                        enemy.cold_resist = 50.0;
+                        enemy.lightning_resist = 50.0;
+                        enemy.chaos_resist = 0.0;
+                        enemy.fire_pen = 3.0;
+                        enemy.cold_pen = 3.0;
+                        enemy.lightning_pen = 3.0;
+                    }
+                }
+            }
+            "Uber" => {
+                enemy.is_boss = true;
+                let lvl = match game {
+                    Game::Poe1 => 85,
+                    Game::Poe2 => 82,
+                };
+                enemy.level = enemy.level.max(lvl);
+                enemy.accuracy = rules.monster_accuracy(enemy.level);
+                enemy.evasion = rules.monster_evasion(enemy.level);
+                enemy.armour = rules.monster_armour(enemy.level);
+                match game {
+                    Game::Poe1 => {
+                        enemy.fire_resist = 50.0;
+                        enemy.cold_resist = 50.0;
+                        enemy.lightning_resist = 50.0;
+                        enemy.chaos_resist = 30.0;
+                    }
+                    Game::Poe2 => {
+                        enemy.fire_resist = 75.0;
+                        enemy.cold_resist = 75.0;
+                        enemy.lightning_resist = 75.0;
+                        enemy.chaos_resist = 0.0;
+                        enemy.fire_pen = 3.0;
+                        enemy.cold_pen = 3.0;
+                        enemy.lightning_pen = 3.0;
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+
+    if allow_enemy_scaling {
+        if let Some(ConfigValue::Number(n)) = map.get("enemyLevel") {
+            let lvl = (*n).clamp(1.0, 100.0) as u32;
+            enemy.level = lvl;
+            enemy.accuracy = rules.monster_accuracy(lvl);
+            enemy.evasion = rules.monster_evasion(lvl);
+            enemy.armour = rules.monster_armour(lvl);
+            let dmg = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
+            enemy.phys_damage = dmg;
+            enemy.fire_damage = dmg;
+            enemy.cold_damage = dmg;
+            enemy.lightning_damage = dmg;
+            enemy.chaos_damage = (dmg * 0.40).round();
+        }
+    }
+
     for (k, v) in map {
         match (k.as_str(), v) {
+            ("resistancePenalty", ConfigValue::Number(n)) => {
+                *resist_penalty = *n;
+                if game == Game::Poe1 {
+                    *chaos_resist_penalty = *n;
+                }
+            }
             ("conditionKilledRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.killed_recently, *b),
             ("conditionCritRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.crit_recently, *b),
             ("conditionBeenHitRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.been_hit_recently, *b),
+            ("conditionHitRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.hit_recently, *b),
+            ("conditionAttackedRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.attacked_recently, *b),
+            ("conditionCastSpellRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.cast_spell_recently, *b),
+            ("conditionUsingFlask", ConfigValue::Bool(b)) => ctx.set_condition(c.using_flask, *b),
             ("conditionFullLife", ConfigValue::Bool(b)) => ctx.set_condition(c.full_life, *b),
-            ("conditionLowLife", ConfigValue::Bool(b)) => ctx.set_condition(c.low_life, *b),
             ("conditionFullEnergyShield", ConfigValue::Bool(b)) => ctx.set_condition(c.full_es, *b),
             ("conditionLowEnergyShield", ConfigValue::Bool(b)) => ctx.set_condition(c.low_es, *b),
             ("conditionMoving", ConfigValue::Bool(b)) => ctx.set_condition(c.moving, *b),
             ("conditionStationary", ConfigValue::Bool(b)) => ctx.set_condition(c.stationary, *b),
             ("conditionLeeching", ConfigValue::Bool(b)) => ctx.set_condition(c.leeching, *b),
-            ("conditionFortified", ConfigValue::Bool(b)) => ctx.set_condition(c.fortified, *b),
+            ("conditionFortified" | "buffFortification", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.fortified, *b)
+            }
             ("conditionEnemyBleeding", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_bleeding, *b),
             ("conditionEnemyIgnited", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_ignited, *b),
             ("conditionEnemyChilled", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_chilled, *b),
@@ -241,20 +1146,338 @@ fn apply_config_map(
             ("conditionEnemyPoisoned", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_poisoned, *b),
             ("conditionEnemyLowLife", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_low_life, *b),
             ("conditionEnemyFullLife", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_full_life, *b),
-            ("buffOnslaught", ConfigValue::Bool(b)) => ctx.set_condition(c.onslaught, *b),
-            ("enemyLevel", ConfigValue::Number(n)) => enemy.level = (*n).max(1.0) as u32,
-            ("enemyArmour", ConfigValue::Number(n)) => enemy.armour = *n,
-            ("enemyEvasion", ConfigValue::Number(n)) => enemy.evasion = *n,
-            ("enemyFireResist", ConfigValue::Number(n)) => enemy.fire_resist = *n,
-            ("enemyColdResist", ConfigValue::Number(n)) => enemy.cold_resist = *n,
-            ("enemyLightningResist", ConfigValue::Number(n)) => enemy.lightning_resist = *n,
-            ("enemyChaosResist", ConfigValue::Number(n)) => enemy.chaos_resist = *n,
-            ("enemyPhysicalDamage", ConfigValue::Number(n)) => enemy.phys_damage = *n,
-            ("enemyFireDamage" | "enemyColdDamage" | "enemyLightningDamage", ConfigValue::Number(n)) => {
-                enemy.ele_damage = *n;
+            ("conditionEnemyWithered", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_withered, *b),
+            ("conditionEnemyScorched", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_scorched, *b),
+            ("conditionEnemyBrittle", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_brittle, *b),
+            ("conditionEnemySapped", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_sapped, *b),
+            ("conditionEnemyBlinded", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_blinded, *b),
+            ("conditionEnemyIntimidated" | "buffIntimidate", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.enemy_intimidated, *b)
             }
-            ("enemyChaosDamage", ConfigValue::Number(n)) => enemy.chaos_damage = *n,
+            ("conditionEnemyUnnerved" | "buffUnnerve", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.enemy_unnerved, *b)
+            }
+            ("conditionEnemyMaimed", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_maimed, *b),
+            ("buffOnslaught", ConfigValue::Bool(b)) => ctx.set_condition(c.onslaught, *b),
+            ("buffArcaneSurge", ConfigValue::Bool(b)) => ctx.set_condition(c.arcane_surge, *b),
+            ("buffAdrenaline", ConfigValue::Bool(b)) => ctx.set_condition(c.adrenaline, *b),
+            ("buffUnholyMight", ConfigValue::Bool(b)) => ctx.set_condition(c.unholy_might, *b),
+            ("buffTailwind", ConfigValue::Bool(b)) => ctx.set_condition(c.tailwind, *b),
+            ("usePowerCharges", ConfigValue::Bool(b)) => combat.use_power_charges = *b,
+            ("useFrenzyCharges", ConfigValue::Bool(b)) => combat.use_frenzy_charges = *b,
+            ("useEnduranceCharges", ConfigValue::Bool(b)) => combat.use_endurance_charges = *b,
+            ("useRage", ConfigValue::Bool(b)) => combat.use_rage = *b,
+            ("overridePowerCharges", ConfigValue::Number(n)) => combat.override_power_charges = Some(*n),
+            ("overrideFrenzyCharges", ConfigValue::Number(n)) => combat.override_frenzy_charges = Some(*n),
+            ("overrideEnduranceCharges", ConfigValue::Number(n)) => combat.override_endurance_charges = Some(*n),
+            ("multiplierRage" | "multiplierRageStack", ConfigValue::Number(n)) => combat.rage_stacks = (*n).max(0.0),
+            ("multiplierTailwind", ConfigValue::Number(n)) => {
+                combat.tailwind_stacks = (*n).clamp(0.0, 10.0);
+                if *n > 0.0 {
+                    ctx.set_condition(c.tailwind, true);
+                }
+            }
+            ("multiplierWitheredStackCount", ConfigValue::Number(n)) => {
+                combat.withered_stacks = (*n).max(0.0);
+                if *n > 0.0 {
+                    ctx.set_condition(c.enemy_withered, true);
+                }
+            }
+            ("multiplierShockedEnemyKilledRecently", ConfigValue::Number(n)) => {
+                combat.shocked_killed_recently = (*n).max(0.0);
+            }
+            ("configResonanceCount", ConfigValue::Number(n)) => {
+                combat.resonance_count = (*n).clamp(0.0, 50.0);
+            }
+            ("multiplierGaleForce", ConfigValue::Number(n)) => {
+                combat.gale_force = (*n).clamp(0.0, 10.0);
+            }
+            ("windDancerStacks", ConfigValue::Number(n)) => {
+                combat.wind_dancer_stacks = Some((*n).max(0.0));
+            }
+            (
+                "enemyConditionShockEffect" | "conditionEnemyShockEffect" | "conditionShockEffect",
+                ConfigValue::Number(n),
+            ) => {
+                combat.shock_val = Some((*n).max(0.0));
+            }
+            ("conditionEnemyFireExposure", ConfigValue::Bool(b)) => combat.fire_exposure = *b,
+            ("conditionEnemyColdExposure", ConfigValue::Bool(b)) => combat.cold_exposure = *b,
+            ("conditionEnemyLightningExposure", ConfigValue::Bool(b)) => combat.lightning_exposure = *b,
+            ("enemyArmour", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.armour = *n,
+            ("enemyEvasion", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.evasion = *n,
+            ("enemyFireResist", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.fire_resist = *n,
+            ("enemyColdResist", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.cold_resist = *n,
+            ("enemyLightningResist", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.lightning_resist = *n,
+            ("enemyChaosResist", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.chaos_resist = *n,
+            ("enemyFirePen", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.fire_pen = *n,
+            ("enemyColdPen", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.cold_pen = *n,
+            ("enemyLightningPen", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.lightning_pen = *n,
+            ("conditionEnemyRareOrUnique", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_rare_or_unique, *b),
+            ("conditionLowLife", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.low_life, *b);
+                if *b {
+                    ctx.set_condition(c.full_life, false);
+                }
+            }
+            ("enemyPhysicalDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.phys_damage = *n,
+            ("enemyFireDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.fire_damage = *n,
+            ("enemyColdDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.cold_damage = *n,
+            ("enemyLightningDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.lightning_damage = *n,
+            ("enemyChaosDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.chaos_damage = *n,
+            ("enemyCritChance", ConfigValue::Number(n)) => enemy.crit_chance = *n,
+            ("enemyCritDamage", ConfigValue::Number(n)) => enemy.crit_damage = *n,
             _ => {}
         }
+    }
+}
+
+fn catalyst_scale_for_line(item: &Item, tags: &[String]) -> f64 {
+    let q = item.catalyst_quality;
+    let Some(cat) = item.catalyst.as_deref() else {
+        return 1.0;
+    };
+    if q == 0 || tags.is_empty() {
+        return 1.0;
+    }
+    let matched = match cat.to_ascii_lowercase().as_str() {
+        "intrinsic" | "adaptive" => tags.iter().any(|t| t == "attribute"),
+        "fertile" | "flesh" => tags.iter().any(|t| t == "life" || t == "mana"),
+        "neural" => tags.iter().any(|t| t == "mana"),
+        "prismatic" | "sibilant" => tags.iter().any(|t| t == "resistance" || t == "elemental"),
+        "turbulent" => tags.iter().any(|t| t == "elemental_damage"),
+        "abrasive" | "skittering" => tags.iter().any(|t| t == "attack"),
+        "imbued" | "uul-netol's" => tags.iter().any(|t| t == "caster" || t == "physical"),
+        "tempering" | "carapace" => tags.iter().any(|t| t == "defences"),
+        "noxious" | "chayula's" => tags.iter().any(|t| t == "chaos" || t == "chaos_resistance"),
+        "accelerating" | "reaver" => tags.iter().any(|t| t == "speed" || t == "attack"),
+        "unstable" => tags.iter().any(|t| t == "critical"),
+        "xoph's" => tags.iter().any(|t| t == "fire" || t == "fire_resistance"),
+        "tul's" => tags.iter().any(|t| t == "cold" || t == "cold_resistance"),
+        "esh's" => tags.iter().any(|t| t == "lightning" || t == "lightning_resistance"),
+        _ => false,
+    };
+    if matched {
+        1.0 + q as f64 / 100.0
+    } else {
+        1.0
+    }
+}
+
+fn apply_poe1_cluster_jewels(
+    build: &Build,
+    spec: &redux_core::PassiveSpec,
+    tree: &PassiveTree,
+    parser: &ModParser,
+    mod_db: &mut ModDb,
+) {
+    if build.game != Game::Poe1 {
+        return;
+    }
+    let cluster_ids: Vec<u32> = spec
+        .allocated
+        .iter()
+        .copied()
+        .filter(|&id| id >= 0x10000)
+        .collect();
+    if cluster_ids.is_empty() {
+        return;
+    }
+
+    let mut cluster_jewels: Vec<(u32, &Item)> = Vec::new();
+    for (&socket_id, &item_id) in &spec.jewel_sockets {
+        if let Some(item) = build.items.get(&item_id) {
+            if item.base_name.contains("Cluster Jewel") {
+                cluster_jewels.push((socket_id, item));
+            }
+        }
+    }
+    if cluster_jewels.is_empty() {
+        return;
+    }
+
+    let mut remaining_fallback = cluster_ids.len();
+    for (socket_id, jewel) in cluster_jewels {
+        let size_idx: u32 = if jewel.base_name.contains("Large") {
+            2
+        } else if jewel.base_name.contains("Medium") {
+            1
+        } else {
+            0
+        };
+        let exact_alloc = cluster_subgraph_prefix(tree, socket_id, size_idx).map(|prefix| {
+            cluster_ids
+                .iter()
+                .filter(|&&id| (id & !0xF) == prefix && (id & 0xF) < 12)
+                .count()
+        });
+        let mut jewel_alloc = match exact_alloc {
+            Some(n) => n,
+            None => remaining_fallback,
+        };
+        if jewel_alloc == 0 {
+            continue;
+        }
+        let mut total_passives = 0usize;
+        let mut jewel_sockets = 0usize;
+        let mut effect_inc = 0.0f64;
+        let mut small_grants: Vec<String> = Vec::new();
+        let mut notable_names: Vec<String> = Vec::new();
+
+        for line in jewel.all_mod_lines() {
+            let text = line.text.trim();
+            let lower = text.to_ascii_lowercase();
+            if let Some(rest) = lower.strip_prefix("adds ") {
+                if let Some(n_str) = rest.split_whitespace().next() {
+                    if let Ok(n) = n_str.parse::<usize>() {
+                        if rest.contains("passive skill") {
+                            total_passives = n;
+                        }
+                    }
+                }
+            } else if lower.contains("added passive skill") && lower.contains("jewel socket") {
+                if let Some(n_str) = lower.split_whitespace().next() {
+                    if let Ok(n) = n_str.parse::<usize>() {
+                        jewel_sockets = n;
+                    }
+                }
+            } else if let Some(rest) = text
+                .strip_prefix("Added Small Passive Skills grant: ")
+                .or_else(|| text.strip_prefix("Added Small Passive Skills also grant: "))
+            {
+                small_grants.push(rest.to_string());
+            } else if let Some(rest) = text.strip_prefix("1 Added Passive Skill is ") {
+                notable_names.push(rest.trim().to_string());
+            } else if lower.starts_with("added small passive skills have ")
+                && lower.contains("% increased effect")
+            {
+                let (_, nums) = normalize_numbers(&lower);
+                if let Some(&v) = nums.first() {
+                    effect_inc += v;
+                }
+            }
+        }
+
+        if total_passives == 0 && notable_names.is_empty() {
+            continue;
+        }
+
+        for nname in &notable_names {
+            if jewel_alloc == 0 {
+                break;
+            }
+            if let Some(node) = tree.notable_by_name(nname) {
+                for s in &node.stats {
+                    let parsed = parser.parse_line(s, 250_000 + node.id);
+                    mod_db.extend(parsed.mods);
+                }
+                jewel_alloc = jewel_alloc.saturating_sub(1);
+                remaining_fallback = remaining_fallback.saturating_sub(1);
+            }
+        }
+
+        let max_small = total_passives
+            .saturating_sub(notable_names.len())
+            .saturating_sub(jewel_sockets);
+        let small_count = max_small.min(jewel_alloc);
+        remaining_fallback = remaining_fallback.saturating_sub(small_count);
+
+        let scale = 1.0 + effect_inc / 100.0;
+        for _ in 0..small_count {
+            for grant in &small_grants {
+                let parsed = parser.parse_line(grant, 260_000 + jewel.id);
+                for mut m in parsed.mods {
+                    if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                        m.value = (m.value * scale).trunc();
+                    }
+                    mod_db.add(m);
+                }
+            }
+        }
+    }
+}
+
+fn cluster_subgraph_prefix(tree: &PassiveTree, socket_id: u32, size_idx: u32) -> Option<u32> {
+    let mut cur = socket_id;
+    let mut large_idx = None;
+    let mut med_idx = 0u32;
+    for _ in 0..4 {
+        let node = tree.node_by_id(cur)?;
+        let ej = node.expansion_jewel?;
+        if ej.size == 2 {
+            large_idx = Some(ej.index as u32);
+            break;
+        }
+        if ej.size == 1 {
+            med_idx = ej.index as u32;
+        }
+        cur = ej.parent?;
+    }
+    let l = large_idx?;
+    Some(0x10000 | (l << 6) | (med_idx << 9) | (size_idx << 4))
+}
+
+fn accumulate_poe2_affinity_tags(
+    item: &Item,
+    stats: &redux_mods::WellKnownStats,
+    counts: &mut rustc_hash::FxHashMap<redux_mods::StatId, f64>,
+) {
+    let mut seen: smallvec::SmallVec<[redux_mods::StatId; 8]> = smallvec::SmallVec::new();
+    let mut mark = |tag: &str| {
+        if let Some(st) = stats.affinity_stat(tag) {
+            if !seen.contains(&st) {
+                seen.push(st);
+            }
+        }
+    };
+    let mut had_explicit_tags = false;
+    for line in item.all_mod_lines() {
+        if !line.tags.is_empty() {
+            had_explicit_tags = true;
+            for t in &line.tags {
+                mark(t);
+                if t == "elemental" {
+                    mark("fire");
+                    mark("cold");
+                    mark("lightning");
+                }
+            }
+        }
+    }
+    if !had_explicit_tags {
+        for line in item.all_mod_lines() {
+            let l = line.text.to_ascii_lowercase();
+            if l.contains("life") { mark("life"); }
+            if l.contains("mana") { mark("mana"); }
+            if l.contains("armour") { mark("armour"); }
+            if l.contains("evasion") { mark("evasion"); }
+            if l.contains("energy shield") { mark("energy_shield"); }
+            if l.contains("fire") || l.contains("elemental") { mark("fire"); }
+            if l.contains("cold") || l.contains("elemental") { mark("cold"); }
+            if l.contains("lightning") || l.contains("elemental") { mark("lightning"); }
+            if l.contains("chaos") { mark("chaos"); }
+            if l.contains("physical") { mark("physical"); }
+            if l.contains("resistance") { mark("resistance"); }
+            if l.contains("critical") { mark("critical"); }
+            if l.contains("speed") { mark("speed"); }
+            if l.contains("attack") { mark("attack"); }
+            if l.contains("spell") { mark("caster"); }
+            if l.contains("minion") { mark("minion"); }
+            if l.contains("curse") { mark("curse"); }
+            if l.contains("aura") { mark("aura"); }
+            if l.contains("ignite")
+                || l.contains("shock")
+                || l.contains("chill")
+                || l.contains("freeze")
+                || l.contains("bleed")
+                || l.contains("poison")
+                || l.contains("ailment")
+            {
+                mark("ailment");
+            }
+        }
+    }
+    for st in seen {
+        *counts.entry(st).or_insert(0.0) += 1.0;
     }
 }

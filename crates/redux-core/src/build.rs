@@ -4,7 +4,7 @@ use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::item::{parse_item_text, Item};
-use crate::spec::PassiveSpec;
+use crate::spec::{AttributeChoice, PassiveSpec};
 use crate::{Error, Game, NodeId, Result};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -37,6 +37,7 @@ pub struct Gem {
     pub variant_id: Option<String>,
     pub name_spec: String,
     pub level: u32,
+    pub corrupt_level: u32,
     pub quality: u32,
     pub count: u32,
     pub enabled: bool,
@@ -151,16 +152,148 @@ impl Build {
             .or_else(|| self.config_sets.first())
     }
 
+    pub fn active_weapon_set(&self) -> u32 {
+        self.active_item_set_ref()
+            .map(|s| s.weapon_set)
+            .unwrap_or(1)
+    }
+
+    pub fn select_loadout(
+        &mut self,
+        loadout: Option<&str>,
+        level: Option<u32>,
+        main_socket_group: Option<u32>,
+    ) {
+        if let Some(lvl) = level {
+            if lvl > 0 {
+                self.level = lvl;
+            }
+        }
+        if let Some(msg) = main_socket_group {
+            if msg > 0 {
+                self.main_socket_group = msg;
+            }
+        }
+        let Some(name) = loadout.map(str::trim).filter(|s| !s.is_empty()) else {
+            return;
+        };
+        if name.eq_ignore_ascii_case("Default") {
+            return;
+        }
+        let target_tags = extract_loadout_tags(name);
+        let bare_target = strip_loadout_tags(name);
+
+        let title_matches = |title: &str| -> bool {
+            let trimmed = title.trim();
+            if trimmed.eq_ignore_ascii_case(name) {
+                return true;
+            }
+            if !target_tags.is_empty() {
+                let tags = extract_loadout_tags(trimmed);
+                if target_tags.iter().any(|t| tags.contains(t)) {
+                    return true;
+                }
+            }
+            let bare = strip_loadout_tags(trimmed);
+            !bare.is_empty() && bare.eq_ignore_ascii_case(&bare_target)
+        };
+
+        if let Some(idx) = self
+            .specs
+            .iter()
+            .position(|s| title_matches(s.title.as_deref().unwrap_or("")))
+        {
+            self.active_spec = idx + 1;
+        }
+        if let Some(set) = self.item_sets.iter().find(|s| title_matches(&s.title)) {
+            self.active_item_set = set.id;
+        }
+        if let Some(set) = self
+            .skill_sets
+            .iter()
+            .find(|s| title_matches(s.title.as_deref().unwrap_or("")))
+        {
+            self.active_skill_set = set.id;
+        }
+        if let Some(set) = self.config_sets.iter().find(|s| title_matches(&s.title)) {
+            self.active_config_set = set.id;
+        }
+    }
+
     pub fn equipped_items(&self) -> Vec<(&str, &Item)> {
         let mut out = Vec::new();
         let Some(set) = self.active_item_set_ref() else {
             return out;
         };
+        let ws = set.weapon_set;
+        let mageblood_flasks: usize = set
+            .slots
+            .get("Belt")
+            .and_then(|id| self.items.get(id))
+            .and_then(|belt| {
+                for line in belt.all_mod_lines() {
+                    let l = line.text.to_ascii_lowercase();
+                    if l.contains("leftmost") && l.contains("magic utility flasks constantly apply") {
+                        for tok in l.split_whitespace() {
+                            if let Ok(n) = tok.parse::<usize>() {
+                                return Some(n);
+                            }
+                        }
+                        return Some(4);
+                    }
+                }
+                None
+            })
+            .unwrap_or(0);
+        let mut mageblood_used = 0usize;
+        let mut mageblood_slots: [bool; 5] = [false; 5];
+        if mageblood_flasks > 0 {
+            for (idx, active_flag) in mageblood_slots.iter_mut().enumerate() {
+                let sname = match idx {
+                    0 => "Flask 1",
+                    1 => "Flask 2",
+                    2 => "Flask 3",
+                    3 => "Flask 4",
+                    _ => "Flask 5",
+                };
+                if let Some(&fid) = set.slots.get(sname) {
+                    if let Some(flask) = self.items.get(&fid) {
+                        let bn = flask.base_name.to_ascii_lowercase();
+                        let is_utility = !bn.contains("life flask")
+                            && !bn.contains("mana flask")
+                            && !bn.contains("hybrid flask");
+                        if flask.rarity == crate::ItemRarity::Magic && is_utility {
+                            *active_flag = true;
+                            mageblood_used += 1;
+                            if mageblood_used >= mageblood_flasks {
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
         for (slot, &item_id) in &set.slots {
             if item_id == 0 {
                 continue;
             }
-            if let Some(&active) = set.active_slots.get(slot) {
+            if !slot_active_for_weapon_set(slot, ws, &set.slots) {
+                continue;
+            }
+            if slot.starts_with("Flask") || slot.starts_with("Charm") {
+                let mb_active = match slot.as_str() {
+                    "Flask 1" => mageblood_slots[0],
+                    "Flask 2" => mageblood_slots[1],
+                    "Flask 3" => mageblood_slots[2],
+                    "Flask 4" => mageblood_slots[3],
+                    "Flask 5" => mageblood_slots[4],
+                    _ => false,
+                };
+                if !mb_active && set.active_slots.get(slot) != Some(&true) {
+                    continue;
+                }
+            } else if let Some(&active) = set.active_slots.get(slot) {
                 if !active {
                     continue;
                 }
@@ -170,10 +303,9 @@ impl Build {
             }
         }
         if let Some(spec) = self.active_spec_ref() {
-            for (&node_id, &item_id) in &spec.jewel_sockets {
+            for &item_id in spec.jewel_sockets.values() {
                 if item_id != 0 {
                     if let Some(item) = self.items.get(&item_id) {
-                        let _ = node_id;
                         out.push(("Jewel", item));
                     }
                 }
@@ -181,6 +313,74 @@ impl Build {
         }
         out
     }
+}
+
+fn extract_loadout_tags(title: &str) -> Vec<String> {
+    let mut tags = Vec::new();
+    let mut rest = title;
+    while let Some(open) = rest.find('{') {
+        let after = &rest[open + 1..];
+        let Some(close) = after.find('}') else {
+            break;
+        };
+        for part in after[..close].split(',') {
+            let tok = part.trim();
+            if !tok.is_empty() {
+                tags.push(tok.to_ascii_lowercase());
+            }
+        }
+        rest = &after[close + 1..];
+    }
+    tags
+}
+
+fn strip_loadout_tags(title: &str) -> String {
+    let mut out = String::with_capacity(title.len());
+    let mut depth = 0usize;
+    let mut bracket = 0usize;
+    for ch in title.chars() {
+        match ch {
+            '{' => depth += 1,
+            '}' => depth = depth.saturating_sub(1),
+            '[' if out.trim().is_empty() => bracket += 1,
+            ']' if bracket > 0 => bracket -= 1,
+            _ if depth == 0 && bracket == 0 => out.push(ch),
+            _ => {}
+        }
+    }
+    out.trim().to_string()
+}
+
+fn slot_active_for_weapon_set(
+    slot: &str,
+    weapon_set: u32,
+    slots: &FxHashMap<String, u32>,
+) -> bool {
+    let has = |name: &str| slots.get(name).copied().unwrap_or(0) != 0;
+    let is_swap = slot.ends_with(" Swap");
+    let is_set3 = slot.ends_with(" Set 3");
+    if is_set3 {
+        return weapon_set == 3;
+    }
+    if is_swap {
+        return weapon_set == 2;
+    }
+    if weapon_set == 2 {
+        if slot == "Weapon 1" && has("Weapon 1 Swap") {
+            return false;
+        }
+        if slot == "Weapon 2" && (has("Weapon 2 Swap") || has("Weapon 1 Swap")) {
+            return false;
+        }
+    } else if weapon_set == 3 {
+        if slot == "Weapon 1" && has("Weapon 1 Set 3") {
+            return false;
+        }
+        if slot == "Weapon 2" && (has("Weapon 2 Set 3") || has("Weapon 1 Set 3")) {
+            return false;
+        }
+    }
+    true
 }
 
 pub fn parse_build_xml(xml: &str) -> Result<Build> {
@@ -287,6 +487,60 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             }
                             if let (Some(n), Some(i)) = (node, item) {
                                 spec.jewel_sockets.insert(n, i);
+                            }
+                        }
+                    }
+                    "WeaponSet1" if in_spec => {
+                        if let Some(spec) = build.specs.last_mut() {
+                            for attr in e.attributes().flatten() {
+                                if attr.key.as_ref() == "nodes" {
+                                    let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                    spec.weapon_set_nodes[0].extend(parse_u32_csv(&v));
+                                }
+                            }
+                        }
+                    }
+                    "WeaponSet2" if in_spec => {
+                        if let Some(spec) = build.specs.last_mut() {
+                            for attr in e.attributes().flatten() {
+                                if attr.key.as_ref() == "nodes" {
+                                    let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                    spec.weapon_set_nodes[1].extend(parse_u32_csv(&v));
+                                }
+                            }
+                        }
+                    }
+                    "VariantOverride" if in_spec => {
+                        if let Some(spec) = build.specs.last_mut() {
+                            let (mut node, mut eff) = (None, None);
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                match attr.key.as_ref() {
+                                    "nodeId" => node = v.parse::<u32>().ok(),
+                                    "effectId" => eff = v.parse::<u32>().ok(),
+                                    _ => {}
+                                }
+                            }
+                            if let (Some(n), Some(e_id)) = (node, eff) {
+                                spec.variant_overrides.insert(n, e_id);
+                            }
+                        }
+                    }
+                    "AttributeOverride" if in_spec => {
+                        if let Some(spec) = build.specs.last_mut() {
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                let choice = match attr.key.as_ref() {
+                                    "strNodes" => Some(AttributeChoice::Str),
+                                    "dexNodes" => Some(AttributeChoice::Dex),
+                                    "intNodes" => Some(AttributeChoice::Int),
+                                    _ => None,
+                                };
+                                if let Some(ch) = choice {
+                                    for nid in parse_u32_csv(&v) {
+                                        spec.attribute_overrides.insert(nid, ch);
+                                    }
+                                }
                             }
                         }
                     }
@@ -441,6 +695,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     "variantId" => gem.variant_id = Some(v),
                                     "nameSpec" => gem.name_spec = v,
                                     "level" => gem.level = v.parse().unwrap_or(1),
+                                    "corruptLevel" => gem.corrupt_level = v.parse().unwrap_or(0),
                                     "quality" => gem.quality = v.parse().unwrap_or(0),
                                     "count" => gem.count = v.parse().unwrap_or(1),
                                     "enabled" => gem.enabled = v != "false",
@@ -773,6 +1028,10 @@ pub fn write_build_xml(build: &Build) -> Result<String> {
 
     writer.write_event(Event::End(BytesEnd::new(root)))?;
     Ok(String::from_utf8(writer.into_inner())?)
+}
+
+fn parse_u32_csv(raw: &str) -> impl Iterator<Item = u32> + '_ {
+    raw.split(',').filter_map(|s| s.trim().parse::<u32>().ok())
 }
 
 fn parse_masteries(raw: &str) -> Vec<(NodeId, u32)> {

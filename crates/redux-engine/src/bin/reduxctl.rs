@@ -1,14 +1,18 @@
+use std::collections::BTreeMap;
 use std::path::PathBuf;
+use std::sync::Mutex;
 use std::time::Instant;
 
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use redux_calc::calculate;
-use redux_core::{EngineBackend, Game};
+use rayon::prelude::*;
+use redux_calc::{calculate, CalcedBase, SkillInput};
+use redux_core::{parse_build_xml, EngineBackend, Game};
 use redux_data::{compiler::compile_tree_into_pack, read_pack, write_pack, GameDataPack};
 use redux_engine::ReduxEngine;
-use redux_mods::NoopBreakdown;
+use redux_mods::{normalize_numbers, NoopBreakdown};
 use redux_opt::{scan_node_power, PowerStat};
+use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
 #[global_allocator]
@@ -51,7 +55,29 @@ enum Cmd {
         #[arg(long)]
         tree: PathBuf,
         #[arg(long)]
+        bases: Option<PathBuf>,
+        #[arg(long)]
         build: PathBuf,
+        #[arg(long, default_value_t = false)]
+        debug: bool,
+    },
+    ParityCorpus {
+        #[arg(long, default_value = "poe2")]
+        game: String,
+        #[arg(long)]
+        tree: PathBuf,
+        #[arg(long)]
+        bases: Option<PathBuf>,
+        #[arg(long)]
+        index: PathBuf,
+        #[arg(long)]
+        golden: PathBuf,
+        #[arg(long, default_value_t = true, action = clap::ArgAction::Set)]
+        core_only: bool,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long)]
+        diagnose: Option<String>,
     },
 }
 
@@ -135,13 +161,20 @@ fn main() -> Result<()> {
                 }))?
             );
         }
-        Cmd::Parity { game, tree, build } => {
+        Cmd::Parity {
+            game,
+            tree,
+            bases,
+            build,
+            debug,
+        } => {
             let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
-            let eng = ReduxEngine::boot_from_tree_json(game, &tree)?;
+            let eng = ReduxEngine::boot_from_tree_and_bases(game, &tree, bases.as_deref())?;
             let xml = std::fs::read_to_string(&build)?;
             eng.load_xml(&xml)?;
             let native = eng.current_output()?;
             let parsed = eng.current_build()?;
+            let base = eng.current_base()?;
             let compare = [
                 ("Str", native.str_stat),
                 ("Dex", native.dex_stat),
@@ -155,7 +188,15 @@ fn main() -> Result<()> {
                 ("ColdResist", native.cold_resist),
                 ("LightningResist", native.lightning_resist),
                 ("ChaosResist", native.chaos_resist),
+                ("PhysicalMaximumHitTaken", native.physical_max_hit),
                 ("TotalEHP", native.total_ehp),
+                ("Speed", native.speed),
+                ("CritChance", native.crit_chance),
+                ("CritMultiplier", native.crit_multiplier),
+                ("HitChance", native.hit_chance),
+                ("AverageDamage", native.average_hit),
+                ("TotalDPS", native.hit_dps),
+                ("TotalDotDPS", native.total_dot_dps),
                 ("CombinedDPS", native.combined_dps),
             ];
             let mut rows = Vec::new();
@@ -175,12 +216,314 @@ fn main() -> Result<()> {
                     "relDiff": rel_diff,
                 }));
             }
+            let debug_info = if debug {
+                let s = base.stats;
+                let st = base.mod_db.overlay(&[]);
+                let c = &base.ctx;
+                let mut miss = Vec::new();
+                if let Some(spec) = parsed.active_spec_ref() {
+                    let active_tree = eng.tree_for_build(&parsed);
+                    for (_, line) in spec.resolved_stat_lines(
+                        active_tree,
+                        parsed.active_weapon_set(),
+                        &parsed.class_name,
+                        &parsed.ascend_class_name,
+                    ) {
+                        if !eng.parser().parse_line(&line, 0).recognized {
+                            miss.push(format!("T: {line}"));
+                        }
+                    }
+                }
+                for (slot, item) in parsed.equipped_items() {
+                    for line in item.all_mod_lines() {
+                        if !eng.parser().parse_line(&line.text, 0).recognized {
+                            miss.push(format!("I[{slot}]: {}", line.text));
+                        }
+                    }
+                }
+                Some(json!({
+                    "skill": {
+                        "isAttack": base.skill.is_attack,
+                        "isSpell": base.skill.is_spell,
+                        "flags": format!("{:?}", base.skill.flags),
+                        "kw": format!("{:?}", base.skill.keyword_flags),
+                        "phys": [base.skill.base_phys_min, base.skill.base_phys_max],
+                        "fire": [base.skill.base_fire_min, base.skill.base_fire_max],
+                        "cold": [base.skill.base_cold_min, base.skill.base_cold_max],
+                        "light": [base.skill.base_lightning_min, base.skill.base_lightning_max],
+                        "chaos": [base.skill.base_chaos_min, base.skill.base_chaos_max],
+                        "dmgEff": base.skill.damage_effectiveness,
+                        "baseCrit": base.skill.base_crit_chance,
+                        "baseSpeed": base.skill.base_speed,
+                    },
+                    "mods": {
+                        "dmgInc": st.sum(redux_mods::ModType::Inc, s.damage, c, &mut NoopBreakdown),
+                        "dmgMore": st.more(s.damage, c, &mut NoopBreakdown),
+                        "eleInc": st.sum(redux_mods::ModType::Inc, s.elemental_damage, c, &mut NoopBreakdown),
+                        "eleMore": st.more(s.elemental_damage, c, &mut NoopBreakdown),
+                        "lightInc": st.sum(redux_mods::ModType::Inc, s.lightning_damage, c, &mut NoopBreakdown),
+                        "lightMore": st.more(s.lightning_damage, c, &mut NoopBreakdown),
+                        "lightAdd": [
+                            st.sum(redux_mods::ModType::Base, s.lightning_min, c, &mut NoopBreakdown),
+                            st.sum(redux_mods::ModType::Base, s.lightning_max, c, &mut NoopBreakdown),
+                        ],
+                        "physAdd": [
+                            st.sum(redux_mods::ModType::Base, s.phys_min, c, &mut NoopBreakdown),
+                            st.sum(redux_mods::ModType::Base, s.phys_max, c, &mut NoopBreakdown),
+                        ],
+                        "speedInc": st.sum(redux_mods::ModType::Inc, s.speed, c, &mut NoopBreakdown),
+                        "speedMore": st.more(s.speed, c, &mut NoopBreakdown),
+                        "enemyRes": [base.enemy.fire_resist, base.enemy.cold_resist, base.enemy.lightning_resist, base.enemy.chaos_resist],
+                        "esInc": st.sum(redux_mods::ModType::Inc, s.energy_shield, c, &mut NoopBreakdown),
+                        "evaInc": st.sum(redux_mods::ModType::Inc, s.evasion, c, &mut NoopBreakdown),
+                        "evaMore": st.more(s.evasion, c, &mut NoopBreakdown),
+                    },
+                    "unparsed": miss,
+                }))
+            } else {
+                None
+            };
             println!(
                 "{}",
                 serde_json::to_string_pretty(&json!({
                     "game": game.id(),
                     "backend": eng.call("ping", &Value::Null)?,
                     "stats": rows,
+                    "debug": debug_info,
+                }))?
+            );
+        }
+        Cmd::ParityCorpus {
+            game,
+            tree,
+            bases,
+            index,
+            golden,
+            core_only,
+            limit,
+            diagnose,
+        } => {
+            let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
+            let t0 = Instant::now();
+            let eng = ReduxEngine::boot_from_tree_and_bases(game, &tree, bases.as_deref())?;
+            let idx_val: Value = serde_json::from_str(&std::fs::read_to_string(&index)?)?;
+            let gld_val: Value = serde_json::from_str(&std::fs::read_to_string(&golden)?)?;
+            let corpus_dir = index.parent().unwrap_or_else(|| std::path::Path::new("."));
+            let golden_builds = gld_val["builds"].as_object().context("missing golden builds")?;
+            struct StageRow<'a> {
+                id: &'a str,
+                xml: &'a str,
+                loadout: Option<&'a str>,
+                level: Option<u32>,
+                main_socket_group: Option<u32>,
+            }
+            let mut stages: Vec<StageRow<'_>> = idx_val["stages"]
+                .as_array()
+                .context("missing stages")?
+                .iter()
+                .filter(|s| !core_only || s["core"].as_bool() == Some(true))
+                .filter_map(|s| {
+                    Some(StageRow {
+                        id: s["id"].as_str()?,
+                        xml: s["xml"].as_str()?,
+                        loadout: s["loadout"].as_str(),
+                        level: s["level"].as_u64().map(|v| v as u32),
+                        main_socket_group: s["mainSocketGroup"].as_u64().map(|v| v as u32),
+                    })
+                })
+                .filter(|st| golden_builds.contains_key(st.id))
+                .collect();
+            if let Some(lim) = limit {
+                stages.truncate(lim);
+            }
+
+            let stat_names = [
+                "Str",
+                "Dex",
+                "Int",
+                "Life",
+                "Mana",
+                "EnergyShield",
+                "Spirit",
+                "Armour",
+                "Evasion",
+                "FireResist",
+                "ColdResist",
+                "LightningResist",
+                "ChaosResist",
+                "MovementSpeedMod",
+                "BlockChance",
+                "SpellSuppressionChance",
+                "PhysicalMaximumHitTaken",
+                "TotalEHP",
+                "CombinedDPS",
+            ];
+
+            let unparsed: Mutex<FxHashMap<String, usize>> = Mutex::new(FxHashMap::default());
+            let diag_rows: Mutex<Vec<Value>> = Mutex::new(Vec::new());
+            let mut per_stat: BTreeMap<&str, Vec<f64>> = BTreeMap::new();
+            for &name in &stat_names {
+                per_stat.insert(name, Vec::new());
+            }
+
+            let results: Vec<Option<Vec<(&str, f64)>>> = stages
+                .par_iter()
+                .map(|st| {
+                    let id = st.id;
+                    let rel_xml = st.xml;
+                    let xml_path = corpus_dir.join(rel_xml);
+                    let xml = std::fs::read_to_string(&xml_path).ok()?;
+                    let mut build = parse_build_xml(&xml).ok()?;
+                    build.select_loadout(st.loadout, st.level, st.main_socket_group);
+                    let attrs = eng.base_attrs(&build);
+                    let active_tree = eng.tree_for_build(&build);
+                    let base = CalcedBase::compile_full(
+                        &build,
+                        Some(active_tree),
+                        if eng.bases().is_empty() { None } else { Some(eng.bases()) },
+                        if eng.skills().is_empty() { None } else { Some(eng.skills()) },
+                        eng.parser(),
+                        eng.stat_count(),
+                        attrs,
+                        SkillInput::default(),
+                    );
+                    let out = calculate(&base, &[], &mut NoopBreakdown);
+
+                    let mut local_miss: FxHashMap<String, usize> = FxHashMap::default();
+                    if let Some(spec) = build.active_spec_ref() {
+                        for (_, line) in spec.resolved_stat_lines(
+                            active_tree,
+                            build.active_weapon_set(),
+                            &build.class_name,
+                            &build.ascend_class_name,
+                        ) {
+                            if !eng.parser().parse_line(&line, 0).recognized {
+                                let (norm, _) = normalize_numbers(&line.to_ascii_lowercase());
+                                *local_miss.entry(norm).or_insert(0) += 1;
+                            }
+                        }
+                    }
+                    for (_, item) in build.equipped_items() {
+                        for line in item.all_mod_lines() {
+                            if !eng.parser().parse_line(&line.text, 0).recognized {
+                                let (norm, _) = normalize_numbers(&line.text.to_ascii_lowercase());
+                                *local_miss.entry(norm).or_insert(0) += 1;
+                            }
+                        }
+                    }
+                    if let Ok(mut g) = unparsed.lock() {
+                        for (k, c) in local_miss {
+                            *g.entry(k).or_insert(0) += c;
+                        }
+                    }
+
+                    let expected = &golden_builds[id]["stats"];
+                    let pairs = [
+                        ("Str", out.str_stat),
+                        ("Dex", out.dex_stat),
+                        ("Int", out.int_stat),
+                        ("Life", out.life),
+                        ("Mana", out.mana),
+                        ("EnergyShield", out.energy_shield),
+                        ("Spirit", out.spirit),
+                        ("Armour", out.armour),
+                        ("Evasion", out.evasion),
+                        ("FireResist", out.fire_resist),
+                        ("ColdResist", out.cold_resist),
+                        ("LightningResist", out.lightning_resist),
+                        ("ChaosResist", out.chaos_resist),
+                        ("MovementSpeedMod", out.movement_speed_mod),
+                        ("BlockChance", out.block_chance),
+                        ("SpellSuppressionChance", out.spell_suppression),
+                        ("PhysicalMaximumHitTaken", out.physical_max_hit),
+                        ("TotalEHP", out.total_ehp),
+                        ("CombinedDPS", out.combined_dps),
+                    ];
+                    let mut errs = Vec::with_capacity(pairs.len());
+                    for (name, got) in pairs {
+                        if let Some(exp) = expected.get(name).and_then(Value::as_f64) {
+                            let rel = if exp.abs() < 1e-6 {
+                                if got.abs() < 1e-6 { 0.0 } else { 1.0 }
+                            } else {
+                                ((got - exp) / exp).abs()
+                            };
+                            errs.push((name, rel));
+                            if diagnose.as_deref() == Some(name) && rel > 0.01 {
+                                if let Ok(mut d) = diag_rows.lock() {
+                                    d.push(json!({
+                                        "id": id,
+                                        "xml": rel_xml,
+                                        "level": build.level,
+                                        "class": build.class_name,
+                                        "asc": build.ascend_class_name,
+                                        "got": got,
+                                        "expected": exp,
+                                        "diff": got - exp,
+                                        "rel": (rel * 1000.0).round() / 1000.0,
+                                    }));
+                                }
+                            }
+                        }
+                    }
+                    Some(errs)
+                })
+                .collect();
+
+            let mut evaluated = 0usize;
+            for r in results.into_iter().flatten() {
+                evaluated += 1;
+                for (name, rel) in r {
+                    if let Some(v) = per_stat.get_mut(name) {
+                        v.push(rel);
+                    }
+                }
+            }
+
+            let mut stat_report = Vec::new();
+            for (name, mut errs) in per_stat {
+                if errs.is_empty() {
+                    continue;
+                }
+                errs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+                let n = errs.len();
+                let exact_1pct = errs.iter().filter(|&&e| e <= 0.01).count();
+                let within_5pct = errs.iter().filter(|&&e| e <= 0.05).count();
+                let within_15pct = errs.iter().filter(|&&e| e <= 0.15).count();
+                let median = errs[n / 2];
+                stat_report.push(json!({
+                    "stat": name,
+                    "n": n,
+                    "within1Pct": format!("{:.1}%", exact_1pct as f64 * 100.0 / n as f64),
+                    "within5Pct": format!("{:.1}%", within_5pct as f64 * 100.0 / n as f64),
+                    "within15Pct": format!("{:.1}%", within_15pct as f64 * 100.0 / n as f64),
+                    "medianRelErr": (median * 1000.0).round() / 1000.0,
+                }));
+            }
+
+            let mut top_unparsed: Vec<(String, usize)> =
+                unparsed.into_inner().unwrap_or_default().into_iter().collect();
+            top_unparsed.sort_by_key(|a| std::cmp::Reverse(a.1));
+            top_unparsed.truncate(25);
+
+            let mut diag_out = diag_rows.into_inner().unwrap_or_default();
+            diag_out.sort_by(|a, b| {
+                b["rel"]
+                    .as_f64()
+                    .unwrap_or(0.0)
+                    .partial_cmp(&a["rel"].as_f64().unwrap_or(0.0))
+                    .unwrap_or(std::cmp::Ordering::Equal)
+            });
+            diag_out.truncate(15);
+
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&json!({
+                    "game": game.id(),
+                    "evaluatedBuilds": evaluated,
+                    "elapsedMs": t0.elapsed().as_secs_f64() * 1000.0,
+                    "stats": stat_report,
+                    "topUnparsedMods": top_unparsed,
+                    "diagnose": diag_out,
                 }))?
             );
         }

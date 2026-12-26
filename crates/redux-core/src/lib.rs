@@ -18,4 +18,4 @@ pub use error::{Error, Result};
 pub use game::Game;
 pub use item::{parse_item_text, parse_mod_line, resolve_mod_ranges, Item, ItemModLine, ItemRarity, ModLineKind};
 pub use spec::PassiveSpec;
-pub use tree::{Node, NodeId, NodeIdx, NodeKind, PassiveTree};
+pub use tree::{ExpansionJewelMeta, Node, NodeId, NodeIdx, NodeKind, PassiveTree};

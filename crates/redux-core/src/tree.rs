@@ -23,6 +23,14 @@ pub enum NodeKind {
     OnlyImage,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub struct ExpansionJewelMeta {
+    pub size: u8,
+    pub index: u8,
+    pub parent: Option<NodeId>,
+    pub proxy: Option<NodeId>,
+}
+
 #[derive(Clone, Debug)]
 pub struct Node {
     pub id: NodeId,
@@ -31,7 +39,10 @@ pub struct Node {
     pub kind: NodeKind,
     pub ascendancy: Option<String>,
     pub class_start_index: Option<u32>,
+    pub expansion_jewel: Option<ExpansionJewelMeta>,
     pub stats: Vec<String>,
+    pub effect_options: FxHashMap<u32, Vec<String>>,
+    pub class_options: FxHashMap<String, Vec<String>>,
     pub neighbors: Vec<NodeIdx>,
 }
 
@@ -40,6 +51,7 @@ pub struct PassiveTree {
     nodes: Vec<Node>,
     by_id: FxHashMap<NodeId, NodeIdx>,
     by_string_id: FxHashMap<String, NodeIdx>,
+    by_notable_name: FxHashMap<String, NodeIdx>,
     class_starts: FxHashMap<u32, NodeIdx>,
     class_starts_by_name: FxHashMap<String, NodeIdx>,
 }
@@ -85,11 +97,34 @@ struct RawNode {
     #[serde(default)]
     is_only_image: bool,
     #[serde(default)]
+    options: Option<serde_json::Value>,
+    #[serde(default)]
+    mastery_effects: Vec<RawMasteryEffect>,
+    #[serde(default)]
     connections: Vec<RawConnection>,
     #[serde(default, rename = "out")]
     out_edges: Vec<String>,
     #[serde(default, rename = "in")]
     in_edges: Vec<String>,
+    #[serde(default)]
+    expansion_jewel: Option<RawExpansionJewel>,
+}
+
+#[derive(Deserialize)]
+struct RawExpansionJewel {
+    size: u8,
+    index: u8,
+    #[serde(default)]
+    parent: Option<String>,
+    #[serde(default)]
+    proxy: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct RawMasteryEffect {
+    effect: u32,
+    #[serde(default)]
+    stats: Vec<String>,
 }
 
 #[derive(Deserialize)]
@@ -129,6 +164,7 @@ impl PassiveTree {
         let mut nodes = Vec::with_capacity(entries.len());
         let mut by_id = FxHashMap::with_capacity_and_hasher(entries.len(), Default::default());
         let mut by_string_id = FxHashMap::default();
+        let mut by_notable_name = FxHashMap::default();
         let mut class_starts = FxHashMap::default();
         let mut class_starts_by_name = FxHashMap::default();
 
@@ -166,6 +202,70 @@ impl PassiveTree {
             } else {
                 NodeKind::Normal
             };
+            let mut effect_options = FxHashMap::default();
+            let mut class_options = FxHashMap::default();
+            if let Some(opts) = &raw_node.options {
+                match opts {
+                    serde_json::Value::Array(arr) => {
+                        for item in arr {
+                            let id_val = item
+                                .get("effectId")
+                                .or_else(|| item.get("id"))
+                                .and_then(serde_json::Value::as_u64);
+                            let stats_vec: Vec<String> = item
+                                .get("stats")
+                                .and_then(serde_json::Value::as_array)
+                                .map(|a| {
+                                    a.iter()
+                                        .filter_map(serde_json::Value::as_str)
+                                        .map(str::to_string)
+                                        .collect()
+                                })
+                                .unwrap_or_default();
+                            if let Some(eid) = id_val {
+                                if !stats_vec.is_empty() {
+                                    effect_options.insert(eid as u32, stats_vec);
+                                }
+                            }
+                        }
+                    }
+                    serde_json::Value::Object(map) => {
+                        for (k, v) in map {
+                            let stats_vec: Vec<String> = v
+                                .get("stats")
+                                .and_then(serde_json::Value::as_array)
+                                .map(|a| {
+                                    a.iter()
+                                        .filter_map(serde_json::Value::as_str)
+                                        .map(str::to_string)
+                                        .collect()
+                                })
+                                .unwrap_or_default();
+                            if !stats_vec.is_empty() {
+                                class_options.insert(k.to_ascii_lowercase(), stats_vec.clone());
+                                if let Some(eid) = v.get("id").and_then(serde_json::Value::as_u64) {
+                                    effect_options.insert(eid as u32, stats_vec);
+                                }
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            for eff in &raw_node.mastery_effects {
+                effect_options.insert(eff.effect, eff.stats.clone());
+            }
+            if kind == NodeKind::Notable && !raw_node.name.is_empty() && raw_node.ascendancy_name.is_none() {
+                by_notable_name
+                    .entry(raw_node.name.to_ascii_lowercase())
+                    .or_insert(idx);
+            }
+            let expansion_jewel = raw_node.expansion_jewel.as_ref().map(|ej| ExpansionJewelMeta {
+                size: ej.size,
+                index: ej.index,
+                parent: ej.parent.as_deref().and_then(|s| s.parse::<u32>().ok()),
+                proxy: ej.proxy.as_deref().and_then(|s| s.parse::<u32>().ok()),
+            });
             nodes.push(Node {
                 id: *id,
                 string_id: raw_node.string_id.clone(),
@@ -173,7 +273,10 @@ impl PassiveTree {
                 kind,
                 ascendancy: raw_node.ascendancy_name.clone(),
                 class_start_index: raw_node.class_start_index,
+                expansion_jewel,
                 stats: raw_node.stats.clone(),
+                effect_options,
+                class_options,
                 neighbors: Vec::new(),
             });
         }
@@ -213,6 +316,7 @@ impl PassiveTree {
             nodes,
             by_id,
             by_string_id,
+            by_notable_name,
             class_starts,
             class_starts_by_name,
         })
@@ -240,6 +344,12 @@ impl PassiveTree {
 
     pub fn node_by_id(&self, id: NodeId) -> Option<&Node> {
         self.idx(id).map(|i| self.node(i))
+    }
+
+    pub fn notable_by_name(&self, name: &str) -> Option<&Node> {
+        self.by_notable_name
+            .get(&name.trim().to_ascii_lowercase())
+            .map(|&idx| self.node(idx))
     }
 
     pub fn class_start(&self, class_id: u32) -> Option<NodeIdx> {

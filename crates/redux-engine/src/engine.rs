@@ -2,14 +2,15 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::Instant;
 
-use redux_calc::{calculate, CalcOutput, CalcedBase, SkillInput};
+use redux_calc::{calculate, ingest_mod_cache, CalcOutput, CalcedBase, SkillInput};
 use redux_core::{
     parse_build_xml, share_code, write_build_xml, BackendMode, Build, EngineBackend, Error, Game,
     PassiveSpec, PassiveTree, Result,
 };
-use redux_data::{ClassDef, GameDataPack};
+use redux_data::{ClassDef, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
 use redux_mods::{ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
 use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
+use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
 struct EngineState {
@@ -21,7 +22,10 @@ struct EngineState {
 pub struct ReduxEngine {
     game: Game,
     tree: PassiveTree,
+    alt_trees: FxHashMap<String, PassiveTree>,
     classes: Vec<ClassDef>,
+    bases: ItemBaseIndex,
+    skills: SkillDatabase,
     interner: StatInterner,
     parser: ModParser,
     state: Mutex<EngineState>,
@@ -31,18 +35,65 @@ pub struct ReduxEngine {
 
 impl ReduxEngine {
     pub fn boot_from_tree_json(game: Game, tree_json_path: &Path) -> Result<Self> {
+        Self::boot_from_tree_and_bases(game, tree_json_path, None)
+    }
+
+    pub fn boot_from_tree_and_bases(
+        game: Game,
+        tree_json_path: &Path,
+        bases_dir: Option<&Path>,
+    ) -> Result<Self> {
         let t0 = Instant::now();
         let tree = PassiveTree::from_json_file(tree_json_path)?;
+        let mut alt_trees = FxHashMap::default();
+        if let Some(tree_data_dir) = bases_dir
+            .and_then(|d| d.parent())
+            .and_then(|d| d.parent())
+            .map(|p| p.join("TreeData"))
+        {
+            let wanted: &[&str] = match game {
+                Game::Poe2 => &["0_5", "1_0"],
+                Game::Poe1 => &["3_28", "3_29", "3_30"],
+            };
+            for ver in wanted {
+                let p = tree_data_dir.join(ver).join("tree.json");
+                if p.is_file() {
+                    if let Ok(t) = PassiveTree::from_json_file(&p) {
+                        alt_trees.insert((*ver).to_string(), t);
+                    }
+                }
+            }
+        }
         let mut pack = GameDataPack::empty(game);
         let _ = redux_data::compiler::compile_tree_into_pack(&mut pack, "local", tree_json_path);
+        let bases = match bases_dir {
+            Some(dir) if dir.is_dir() => ItemBaseIndex::load_from_bases_dir(dir).unwrap_or_default(),
+            _ => ItemBaseIndex::default(),
+        };
+        let skills = match bases_dir.and_then(|d| d.parent()) {
+            Some(data_dir) if data_dir.is_dir() => {
+                SkillDatabase::load_from_data_dir(data_dir).unwrap_or_default()
+            }
+            _ => SkillDatabase::default(),
+        };
         let mut interner = StatInterner::new();
-        let parser = ModParser::new(&mut interner);
+        let mut parser = ModParser::new(&mut interner);
+        if let Some(cache_path) = bases_dir.and_then(|d| d.parent()).map(|p| p.join("ModCache.lua")) {
+            if cache_path.is_file() {
+                if let Ok(cache) = ModCacheIndex::load_from_lua_file(&cache_path) {
+                    ingest_mod_cache(&mut parser, game, &cache);
+                }
+            }
+        }
         let build = default_build(game, &tree);
         let boot_ms = t0.elapsed().as_millis();
         Ok(Self {
             game,
             tree,
+            alt_trees,
             classes: pack.classes,
+            bases,
+            skills,
             interner,
             parser,
             state: Mutex::new(EngineState {
@@ -66,7 +117,10 @@ impl ReduxEngine {
         Ok(Self {
             game: pack.game,
             tree,
+            alt_trees: FxHashMap::default(),
             classes: pack.classes,
+            bases: ItemBaseIndex::default(),
+            skills: SkillDatabase::default(),
             interner,
             parser,
             state: Mutex::new(EngineState {
@@ -83,8 +137,33 @@ impl ReduxEngine {
         &self.tree
     }
 
+    pub fn tree_for_build(&self, build: &Build) -> &PassiveTree {
+        if let Some(ver) = build.active_spec_ref().and_then(|s| s.tree_version.as_deref()) {
+            if let Some(t) = self.alt_trees.get(ver) {
+                return t;
+            }
+        }
+        &self.tree
+    }
+
+    pub fn bases(&self) -> &ItemBaseIndex {
+        &self.bases
+    }
+
+    pub fn skills(&self) -> &SkillDatabase {
+        &self.skills
+    }
+
     pub fn parser(&self) -> &ModParser {
         &self.parser
+    }
+
+    pub fn stat_count(&self) -> usize {
+        self.interner.len()
+    }
+
+    pub fn base_attrs(&self, build: &Build) -> (u32, u32, u32) {
+        self.base_attrs_for(build)
     }
 
     fn base_attrs_for(&self, build: &Build) -> (u32, u32, u32) {
@@ -106,9 +185,12 @@ impl ReduxEngine {
     fn ensure_calced<'a>(&self, st: &'a mut EngineState) -> (&'a CalcedBase, &'a CalcOutput) {
         if st.base.is_none() || st.output.is_none() {
             let attrs = self.base_attrs_for(&st.build);
-            let base = CalcedBase::compile(
+            let active_tree = self.tree_for_build(&st.build);
+            let base = CalcedBase::compile_full(
                 &st.build,
-                Some(&self.tree),
+                Some(active_tree),
+                if self.bases.is_empty() { None } else { Some(&self.bases) },
+                if self.skills.is_empty() { None } else { Some(&self.skills) },
                 &self.parser,
                 self.interner.len(),
                 attrs,

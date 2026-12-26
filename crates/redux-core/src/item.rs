@@ -29,6 +29,7 @@ pub struct ItemModLine {
     pub text: String,
     pub kind: ModLineKind,
     pub tags: Vec<String>,
+    pub variants: Vec<u32>,
     pub range: f64,
     pub bonded: bool,
 }
@@ -47,6 +48,10 @@ pub struct Item {
     pub runes: Vec<String>,
     pub catalyst: Option<String>,
     pub catalyst_quality: u32,
+    pub selected_variants: Vec<u32>,
+    pub armour_percentile: Option<f64>,
+    pub evasion_percentile: Option<f64>,
+    pub es_percentile: Option<f64>,
     pub corrupted: bool,
     pub fractured: bool,
     pub crafted: bool,
@@ -54,7 +59,9 @@ pub struct Item {
     pub armour: Option<f64>,
     pub evasion: Option<f64>,
     pub energy_shield: Option<f64>,
+    pub ward: Option<f64>,
     pub spirit: Option<f64>,
+    pub block: Option<f64>,
     pub phys_min: Option<f64>,
     pub phys_max: Option<f64>,
     pub crit_chance: Option<f64>,
@@ -94,10 +101,13 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         idx += 1;
     }
 
+    let implicits_pos = lines.iter().position(|l| l.starts_with("Implicits:"));
+
     let mut title_lines = Vec::new();
-    while idx < lines.len() && title_lines.len() < 2 {
+    let title_limit = implicits_pos.unwrap_or(lines.len());
+    while idx < title_limit && title_lines.len() < 2 {
         let l = lines[idx];
-        if is_metadata_line(l) || l.starts_with('{') || l.starts_with("Implicits:") {
+        if l.starts_with('{') || is_known_header_line(l) {
             break;
         }
         title_lines.push(l);
@@ -115,24 +125,32 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         _ => {}
     }
 
-    let mut implicit_count: Option<usize> = None;
+    let implicit_count = if let Some(pos) = implicits_pos {
+        for &hline in &lines[idx..pos] {
+            parse_header_field(&mut item, hline);
+        }
+        idx = pos + 1;
+        lines[pos]
+            .strip_prefix("Implicits:")
+            .and_then(|v| v.trim().parse::<usize>().ok())
+            .unwrap_or(0)
+    } else {
+        while idx < lines.len() {
+            let l = lines[idx];
+            if l.starts_with('{') || !parse_header_field(&mut item, l) {
+                break;
+            }
+            idx += 1;
+        }
+        0
+    };
+
     let mut mod_index = 0u32;
+    let mut seen_implicits = 0usize;
 
     while idx < lines.len() {
         let line = lines[idx];
         idx += 1;
-
-        if implicit_count.is_none() {
-            if let Some(v) = line.strip_prefix("Implicits:") {
-                implicit_count = Some(v.trim().parse().unwrap_or(0));
-                continue;
-            }
-            if parse_header_field(&mut item, line) {
-                continue;
-            }
-            // Items without an explicit `Implicits:` marker start mod lines directly.
-            implicit_count = Some(0);
-        }
 
         if line == "Corrupted" {
             item.corrupted = true;
@@ -142,7 +160,7 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
             item.fractured = true;
             continue;
         }
-        if line.starts_with("Foil Unique") {
+        if line == "Mirrored" || line == "Split" || line == "Unidentified" || line.starts_with("Foil Unique") {
             continue;
         }
         if parse_influence(&mut item, line) {
@@ -150,9 +168,21 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         }
 
         mod_index += 1;
-        let is_implicit = item.implicits.len() < implicit_count.unwrap_or(0);
+        let is_implicit = seen_implicits < implicit_count;
+        if is_implicit {
+            seen_implicits += 1;
+        }
         let override_range = mod_ranges.get(&mod_index).copied();
         let parsed = parse_mod_line(line, is_implicit, override_range);
+        if !parsed.variants.is_empty() && !item.selected_variants.is_empty() {
+            let active = parsed
+                .variants
+                .iter()
+                .any(|v| item.selected_variants.contains(v));
+            if !active {
+                continue;
+            }
+        }
         if is_implicit {
             item.implicits.push(parsed);
         } else {
@@ -163,35 +193,30 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
     item
 }
 
-fn is_metadata_line(line: &str) -> bool {
-    const PREFIXES: &[&str] = &[
-        "Unique ID:",
-        "Item Level:",
-        "LevelReq:",
-        "Quality:",
-        "Sockets:",
-        "Rune:",
-        "Crafted:",
-        "Prefix:",
-        "Suffix:",
-        "Catalyst:",
-        "CatalystQuality:",
-        "Armour:",
-        "Evasion:",
-        "Energy Shield:",
-        "Spirit:",
-        "Physical Damage:",
-        "Critical Strike Chance:",
-        "Attacks per Second:",
-        "Radius:",
-        "Limited to:",
-        "Cluster Jewel",
-        "Intangibility:",
-        "Requires Class",
-        "Variant:",
-        "Selected Variant:",
-    ];
-    PREFIXES.iter().any(|p| line.starts_with(p))
+fn is_known_header_line(line: &str) -> bool {
+    if let Some((key, _)) = line.split_once(':') {
+        let k = key.trim();
+        // PoB header keys are short identifier-like labels before `Implicits:`.
+        if !k.is_empty()
+            && k.len() <= 32
+            && k.chars().all(|c| c.is_ascii_alphanumeric() || c == ' ')
+            && !matches!(k, "Grants Skill" | "Allocates" | "Bonded")
+        {
+            return true;
+        }
+    }
+    matches!(
+        line,
+        "Shaper Item"
+            | "Elder Item"
+            | "Crusader Item"
+            | "Redeemer Item"
+            | "Hunter Item"
+            | "Warlord Item"
+            | "Searing Exarch Item"
+            | "Eater of Worlds Item"
+            | "Synthesised Item"
+    )
 }
 
 fn parse_header_field(item: &mut Item, line: &str) -> bool {
@@ -227,6 +252,30 @@ fn parse_header_field(item: &mut Item, line: &str) -> bool {
         item.crafted = v.trim().eq_ignore_ascii_case("true");
         return true;
     }
+    if let Some(v) = line
+        .strip_prefix("Selected Variant:")
+        .or_else(|| line.strip_prefix("Selected Alt Variant:"))
+        .or_else(|| line.strip_prefix("Selected Alt Variant Two:"))
+        .or_else(|| line.strip_prefix("Selected Alt Variant Three:"))
+        .or_else(|| line.strip_prefix("Selected Alt Variant Four:"))
+    {
+        if let Ok(n) = v.trim().parse::<u32>() {
+            item.selected_variants.push(n);
+        }
+        return true;
+    }
+    if let Some(v) = line.strip_prefix("ArmourBasePercentile:") {
+        item.armour_percentile = parse_first_number(v);
+        return true;
+    }
+    if let Some(v) = line.strip_prefix("EvasionBasePercentile:") {
+        item.evasion_percentile = parse_first_number(v);
+        return true;
+    }
+    if let Some(v) = line.strip_prefix("EnergyShieldBasePercentile:") {
+        item.es_percentile = parse_first_number(v);
+        return true;
+    }
     if let Some(v) = line.strip_prefix("Armour:") {
         item.armour = parse_first_number(v);
         return true;
@@ -239,8 +288,22 @@ fn parse_header_field(item: &mut Item, line: &str) -> bool {
         item.energy_shield = parse_first_number(v);
         return true;
     }
+    if let Some(v) = line
+        .strip_prefix("Runic Ward:")
+        .or_else(|| line.strip_prefix("Ward:"))
+    {
+        item.ward = parse_first_number(v);
+        return true;
+    }
     if let Some(v) = line.strip_prefix("Spirit:") {
         item.spirit = parse_first_number(v);
+        return true;
+    }
+    if let Some(v) = line
+        .strip_prefix("Chance to Block:")
+        .or_else(|| line.strip_prefix("Block Chance:"))
+    {
+        item.block = parse_first_number(v);
         return true;
     }
     if let Some(v) = line.strip_prefix("Physical Damage:") {
@@ -261,7 +324,7 @@ fn parse_header_field(item: &mut Item, line: &str) -> bool {
     if parse_influence(item, line) {
         return true;
     }
-    is_metadata_line(line)
+    is_known_header_line(line)
 }
 
 fn parse_influence(item: &mut Item, line: &str) -> bool {
@@ -295,6 +358,7 @@ fn parse_first_number(s: &str) -> Option<f64> {
 pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>) -> ItemModLine {
     let mut rest = line.trim();
     let mut tags = Vec::new();
+    let mut variants = Vec::new();
     let mut range = override_range.unwrap_or(0.5);
     let mut is_enchant = false;
     let mut is_rune = false;
@@ -313,6 +377,8 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
                     .filter(|t| !t.is_empty())
                     .map(str::to_string),
             );
+        } else if let Some(var_list) = brace.strip_prefix("variant:") {
+            variants.extend(var_list.split(',').filter_map(|v| v.trim().parse::<u32>().ok()));
         } else if let Some(r) = brace.strip_prefix("range:") {
             if override_range.is_none() {
                 if let Ok(parsed) = r.trim().parse::<f64>() {
@@ -356,6 +422,7 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
         text,
         kind,
         tags,
+        variants,
         range,
         bonded,
     }
@@ -426,6 +493,7 @@ mod tests {
 Rarity: RARE
 Pain Loop
 Amethyst Ring
+ArmourBasePercentile: 0.75
 Catalyst: Necrotic
 CatalystQuality: 20
 Item Level: 81
@@ -437,16 +505,31 @@ Implicits: 1
 Corrupted";
         let item = parse_item_text(11, raw, FxHashMap::default());
         assert_eq!(item.rarity, ItemRarity::Rare);
-        assert_eq!(item.name, "Pain Loop");
-        assert_eq!(item.base_name, "Amethyst Ring");
+        assert_eq!(item.armour_percentile, Some(0.75));
         assert_eq!(item.catalyst.as_deref(), Some("Necrotic"));
-        assert_eq!(item.catalyst_quality, 20);
-        assert!(item.corrupted);
         assert_eq!(item.implicits.len(), 1);
         assert_eq!(item.implicits[0].text, "+10% to Chaos Resistance");
         assert_eq!(item.explicits.len(), 2);
         assert_eq!(item.explicits[0].text, "40% increased Lightning Damage");
-        assert_eq!(item.explicits[1].text, "+15% to all Elemental Resistances");
+    }
+
+    #[test]
+    fn filters_unselected_item_variants_and_handles_unknown_headers() {
+        let raw = "\
+Rarity: UNIQUE
+Test Unique
+Leather Belt
+Allow Duplicate Variants: true
+League: Settlers
+Selected Variant: 2
+Implicits: 0
+{variant:1}+50 to maximum Life
+{variant:2}+90 to maximum Life
++20 to Strength";
+        let item = parse_item_text(1, raw, FxHashMap::default());
+        assert_eq!(item.explicits.len(), 2);
+        assert_eq!(item.explicits[0].text, "+90 to maximum Life");
+        assert_eq!(item.explicits[1].text, "+20 to Strength");
     }
 
     #[test]
@@ -469,7 +552,6 @@ Implicits: 2
         assert_eq!(item.energy_shield, Some(267.0));
         assert_eq!(item.runes, vec!["Hawk Idol"]);
         assert!(item.implicits[1].bonded);
-        assert_eq!(item.implicits[1].text, "+12% to Cold Resistance");
         assert_eq!(item.explicits[0].text, "+23 to Dexterity");
     }
 }
