@@ -55,10 +55,7 @@
   let loadSeq = 0;
 
   function friendly(e: unknown) {
-    return String(e)
-      .split("\n")[0]
-      .replace(/^EngineError: [a-z_]+: /, "")
-      .replace(/^runtime error: /, "");
+    return String(e).split("\n")[0];
   }
 
   async function loadPool(opts: { type?: string; baseName?: string; sources?: string[] }, initial = false) {

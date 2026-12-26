@@ -46,7 +46,7 @@
   const prefsKey = () => `${KEY}:${game.current}`;
 
   function friendly(e: unknown) {
-    return String(e).split("\n")[0].replace(/^EngineError: [a-z_]+: /, "").replace(/^runtime error: /, "");
+    return String(e).split("\n")[0];
   }
 
   const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));

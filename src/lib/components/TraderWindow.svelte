@@ -436,7 +436,7 @@
   };
 
   function friendly(e: unknown) {
-    const first = String(e).split("\n")[0].replace(/^EngineError: [a-z_]+: /, "").replace(/^runtime error: /, "").replace(/^Error: /, "");
+    const first = String(e).split("\n")[0].replace(/^Error: /, "");
     if (first.includes("found no mods to search for")) return m.trader_nothing_to_weigh();
     if (first.includes("not supported")) return m.trader_slot_unsupported();
     if (first.includes("No Matching Results")) return m.trader_no_listings();
