@@ -1911,6 +1911,10 @@
     }
   ],
   "opt_run_stopped": "The last run stopped because another build was opened or a character was imported, so it has no results.",
+  "opt_stop_title": "Stop the optimizer?",
+  "opt_stop_message": "The optimizer is still running. Continuing stops it, and its results are lost.",
+  "opt_stop_ok": "Stop and continue",
+  "opt_stop_cancel": "Keep running",
   "opt_result": "Result",
   "opt_result_summary": [
     {

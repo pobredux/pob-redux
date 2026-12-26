@@ -267,6 +267,7 @@ class OptimiseStore {
       blockMods: blkMods.length ? blkMods : undefined,
       slots: [...this.chosen],
     };
+    const letGo = build.trackOptimiser(() => (this.cancel = true));
     try {
       let r = await engine.gearOptStart(params);
       this.progress = r.progress;
@@ -285,12 +286,14 @@ class OptimiseStore {
         if (!this.cancel) this.result = res;
       }
       await build.sync();
+      letGo();
       if (!this.cancel && this.result && this.result.proposals.length > 0 && this.gearUseDecider && this.canUseDecider) {
         await this.reviewGear(summary);
       }
     } catch (e) {
       this.error = String(e);
     } finally {
+      letGo();
       this.running = false;
       this.progress = null;
     }
@@ -359,6 +362,7 @@ class OptimiseStore {
       passes: this.skillTwoPass ? 2 : 1,
       topK: 5,
     };
+    const letGo = build.trackOptimiser(() => (this.skillCancel = true));
     try {
       let r = await engine.skillOptStart(params);
       this.skillProgress = r.progress;
@@ -383,12 +387,14 @@ class OptimiseStore {
         }
       }
       await build.sync();
+      letGo();
       if (!this.skillCancel && this.skillResult && this.skillResult.swaps.length > 0 && this.skillUseDecider && this.canUseDecider) {
         await this.reviewSkills(summary);
       }
     } catch (e) {
       this.skillError = String(e);
     } finally {
+      letGo();
       this.skillRunning = false;
       this.skillProgress = null;
     }

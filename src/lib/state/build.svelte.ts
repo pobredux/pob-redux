@@ -20,7 +20,7 @@ import {
   type WeaponSetMode,
 } from "$lib/engine.svelte";
 import { game } from "$lib/state/game.svelte";
-import { confirm } from "$lib/state/confirm.svelte";
+import { confirm, type ConfirmRequest } from "$lib/state/confirm.svelte";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { emit } from "@tauri-apps/api/event";
 import { IS_MAIN_WINDOW, WINDOW_LABEL } from "$lib/window";
@@ -395,16 +395,51 @@ class BuildStore {
     this.lastAutosave = null;
   }
 
+  private optimiserRuns = new Set<{ stop: () => void; done: Promise<void> }>();
+
+  /** Registers a run on the open build, for `confirmLoss` to ask about and `stop`. Call the returned function once the run has let go of the build. */
+  trackOptimiser(stop: () => void): () => void {
+    let finish = () => {};
+    const run = { stop, done: new Promise<void>((resolve) => (finish = resolve)) };
+    this.optimiserRuns.add(run);
+    return () => {
+      this.optimiserRuns.delete(run);
+      finish();
+    };
+  }
+
+  /**
+   * Ask before something replaces the open build or imports into it. `unsaved` is the question about unsaved changes,
+   * or null when there are none; a running optimiser is asked about in the same dialog, and stopped on a yes.
+   */
+  async confirmLoss(unsaved: ConfirmRequest | null): Promise<boolean> {
+    if (this.optimiserRuns.size === 0) return !unsaved || confirm.ask(unsaved);
+    const ok = await confirm.ask({
+      title: m.opt_stop_title(),
+      message: unsaved ? `${unsaved.message} ${m.opt_stop_message()}` : m.opt_stop_message(),
+      ok: m.opt_stop_ok(),
+      cancel: m.opt_stop_cancel(),
+    });
+    if (!ok) return false;
+    const runs = [...this.optimiserRuns];
+    for (const run of runs) run.stop();
+    await Promise.all(runs.map((run) => run.done));
+    return true;
+  }
+
   async confirmReplace(): Promise<boolean> {
     const info = this.info;
-    if (!info?.unsaved || this.blank) return true;
-    const ok = await confirm.ask({
-      title: m.build_replace_title(),
-      message: m.build_replace_message({ build: `"${info.name}"` }),
-      ok: m.build_replace_ok(),
-      cancel: m.build_replace_cancel(),
-    });
-    return ok && this.info?.generation === info.generation;
+    const ok = await this.confirmLoss(
+      info?.unsaved && !this.blank
+        ? {
+            title: m.build_replace_title(),
+            message: m.build_replace_message({ build: `"${info.name}"` }),
+            ok: m.build_replace_ok(),
+            cancel: m.build_replace_cancel(),
+          }
+        : null,
+    );
+    return ok && this.info?.generation === info?.generation;
   }
 
   /** A build from the other game switches to it first, and switching asks about unsaved changes itself; false if the user declined. */
