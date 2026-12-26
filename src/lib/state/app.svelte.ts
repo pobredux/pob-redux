@@ -163,15 +163,17 @@ class AppStore {
   async closeBuild(): Promise<boolean> {
     const info = build.info;
     if (!info || build.blank) return false;
-    if (info.unsaved) {
-      const ok = await confirm.ask({
-        title: m.build_close_title(),
-        message: m.build_close_message({ build: `"${info.name}"` }),
-        ok: m.build_close_ok(),
-        cancel: m.build_close_cancel(),
-      });
-      if (!ok || build.info?.generation !== info.generation) return false;
-    }
+    const ok = await build.confirmLoss(
+      info.unsaved
+        ? {
+            title: m.build_close_title(),
+            message: m.build_close_message({ build: `"${info.name}"` }),
+            ok: m.build_close_ok(),
+            cancel: m.build_close_cancel(),
+          }
+        : null,
+    );
+    if (!ok || build.info?.generation !== info.generation) return false;
     if (!(await build.close())) return false;
     this.welcome = { firstRun: false, generation: build.info?.generation };
     build.view = "import";

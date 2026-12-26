@@ -1624,6 +1624,13 @@ export interface GearOptParams {
   titlePrefix?: string;
 }
 
+export interface OptStep<P> {
+  done: boolean;
+  /** Another build opened or a character was imported, so the run ended without a result. */
+  cancelled?: boolean;
+  progress: P;
+}
+
 export interface GearOptProgress {
   done: number;
   total: number;
@@ -3022,12 +3029,12 @@ export const engine = {
   sanityCheck: () => call<SanityCheck>("sanity_check"),
   ignoreFinding: (id: string, severity: SanityFinding["severity"]) => call<SanityCheck>("ignore_finding", { id, severity }),
   restoreFinding: (id: string) => call<SanityCheck>("restore_finding", { id }),
-  gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
-  gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
+  gearOptStart: (p: GearOptParams) => call<OptStep<GearOptProgress>>("gear_opt_start", p),
+  gearOptStep: (budgetMs = 150) => call<OptStep<GearOptProgress>>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),
   gearOptCancel: () => call<{ cancelled: boolean }>("gear_opt_cancel"),
-  skillOptStart: (p: SkillOptParams) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_start", p),
-  skillOptStep: (budgetMs = 150) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_step", { budgetMs }),
+  skillOptStart: (p: SkillOptParams) => call<OptStep<SkillOptProgress>>("skill_opt_start", p),
+  skillOptStep: (budgetMs = 150) => call<OptStep<SkillOptProgress>>("skill_opt_step", { budgetMs }),
   skillOptResult: () => call<SkillOptResult>("skill_opt_result"),
   skillOptCancel: () => call<{ cancelled: boolean }>("skill_opt_cancel"),
   applySkillSwaps: (swaps: SkillSwapApply[]) => call<Skills>("apply_skill_swaps", { swaps }),

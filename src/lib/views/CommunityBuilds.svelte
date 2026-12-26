@@ -394,16 +394,17 @@
   async function openSelected() {
     const b = sel;
     if (!b || build.busy > 0) return;
-    if (
-      build.info?.unsaved &&
-      !(await confirm.ask({
-        title: m.community_open_unsaved_title(),
-        message: m.community_open_unsaved_message(),
-        ok: m.community_open_unsaved_ok(),
-        cancel: m.common_cancel(),
-      }))
-    )
-      return;
+    const ok = await build.confirmLoss(
+      build.info?.unsaved
+        ? {
+            title: m.community_open_unsaved_title(),
+            message: m.community_open_unsaved_message(),
+            ok: m.community_open_unsaved_ok(),
+            cancel: m.common_cancel(),
+          }
+        : null,
+    );
+    if (!ok) return;
     await run("open", async () => {
       const code = await community.code(b.code_hash);
       if (await build.loadCode(code, b.title, false)) community.imported(b.slug);
