@@ -51,10 +51,12 @@ const WATCHED_STATS: { key: string; label: string; suffix?: string }[] = [
 export function parseStatNumber(raw: string | null | undefined): number | null {
   if (!raw) return null;
   const clean = raw.replace(/\^x[0-9a-fA-F]{6}|\^[0-9a-zA-Z]/g, "").trim();
-  const m = /^([+-]?\d[\d,]*(?:\.\d+)?)/.exec(clean);
+  const m = /^([+-]?\d[\d,]*(?:\.\d+)?)\s*([kmb])?\b/i.exec(clean);
   if (!m) return null;
-  const n = Number(m[1].replaceAll(",", ""));
-  return Number.isFinite(n) ? n : null;
+  const base = Number(m[1].replaceAll(",", ""));
+  if (!Number.isFinite(base)) return null;
+  const mult = m[2] ? ({ k: 1_000, m: 1_000_000, b: 1_000_000_000 }[m[2].toLowerCase()] ?? 1) : 1;
+  return base * mult;
 }
 
 export function captureSidebarStats(rows: { stat: string | null; rhs: string | null; actor?: string | null }[] | null | undefined): Map<string, number> {
@@ -85,11 +87,11 @@ export function diffSidebarStats(before: Map<string, number>, after: Map<string,
   return out;
 }
 
-export function formatStatDelta(d: TreeStatDelta): string {
+export function formatStatDelta(d: TreeStatDelta, label = d.label): string {
   const sign = d.delta > 0 ? "+" : "−";
   const abs = Math.abs(d.delta);
   const num = abs >= 1_000_000 ? `${(abs / 1_000_000).toFixed(1)}m` : abs >= 10_000 ? `${(abs / 1_000).toFixed(1)}k` : Math.round(abs).toString();
-  return `${sign}${num}${d.suffix} ${d.label}`;
+  return `${sign}${num}${d.suffix} ${label}`;
 }
 
 const KIND_RANK: Record<string, number> = {
@@ -121,12 +123,12 @@ export function pickPrimaryNode(ids: number[], kindOf: (id: number) => string | 
 export function diffTreeChange(
   prev: TreeSnapshot | null,
   next: TreeSnapshot,
-  seq: number,
+  nextSeq: () => number,
   kindOf: (id: number) => string | undefined,
   at = Date.now(),
-): { reset: boolean; entry: TreeHistoryEntry | null } {
+): { reset: boolean; entries: TreeHistoryEntry[] } {
   if (!prev || prev.key !== next.key) {
-    return { reset: true, entry: null };
+    return { reset: true, entries: [] };
   }
   const added: number[] = [];
   const removed: number[] = [];
@@ -144,38 +146,48 @@ export function diffTreeChange(
   }
 
   const deltas = diffSidebarStats(prev.stats, next.stats);
+  const entries: TreeHistoryEntry[] = [];
 
-  if (added.length > 0) {
-    const nodeId = pickPrimaryNode(added, kindOf);
-    return {
-      reset: false,
-      entry: { seq, nodeId, nodes: added, kind: "alloc", weaponSet: next.weaponSets.get(nodeId) ?? 0, prevWeaponSet: null, deltas, at },
-    };
-  }
   if (removed.length > 0) {
     const nodeId = pickPrimaryNode(removed, kindOf);
-    return {
-      reset: false,
-      entry: { seq, nodeId, nodes: removed, kind: "dealloc", weaponSet: prev.weaponSets.get(nodeId) ?? 0, prevWeaponSet: null, deltas, at },
-    };
+    entries.push({
+      seq: nextSeq(),
+      nodeId,
+      nodes: removed,
+      kind: "dealloc",
+      weaponSet: prev.weaponSets.get(nodeId) ?? 0,
+      prevWeaponSet: null,
+      deltas: added.length === 0 ? deltas : [],
+      at,
+    });
   }
-  if (moved.length > 0) {
+  if (added.length > 0) {
+    const nodeId = pickPrimaryNode(added, kindOf);
+    entries.push({
+      seq: nextSeq(),
+      nodeId,
+      nodes: added,
+      kind: "alloc",
+      weaponSet: next.weaponSets.get(nodeId) ?? 0,
+      prevWeaponSet: null,
+      deltas,
+      at,
+    });
+  }
+  if (entries.length === 0 && moved.length > 0) {
     const nodeId = pickPrimaryNode(moved, kindOf);
-    return {
-      reset: false,
-      entry: {
-        seq,
-        nodeId,
-        nodes: moved,
-        kind: "move",
-        weaponSet: next.weaponSets.get(nodeId) ?? 0,
-        prevWeaponSet: prev.weaponSets.get(nodeId) ?? 0,
-        deltas,
-        at,
-      },
-    };
+    entries.push({
+      seq: nextSeq(),
+      nodeId,
+      nodes: moved,
+      kind: "move",
+      weaponSet: next.weaponSets.get(nodeId) ?? 0,
+      prevWeaponSet: prev.weaponSets.get(nodeId) ?? 0,
+      deltas,
+      at,
+    });
   }
-  return { reset: false, entry: null };
+  return { reset: false, entries };
 }
 
 export function pushTreeHistory(list: TreeHistoryEntry[], entry: TreeHistoryEntry, limit = MAX_TREE_HISTORY): TreeHistoryEntry[] {
