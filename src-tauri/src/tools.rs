@@ -48,7 +48,8 @@ ones per point plus the weakest allocated ones. To reach a notable, find it with
 for a route — it takes an objective (defence, damage, speed, attributes, or a stat substring) and a max_extra \
 point budget, so \"path to X optimising for defence\" is one call — and alloc_path to take it. Most of this \
 tree is attribute nodes, so call set_attribute_choice (1 Str, 2 Dex, 3 Int) before pathing when the user \
-says which they want. Change the build with alloc_node / dealloc_node / select_class / set_level, \
+says which they want. Change the build with alloc_node / dealloc_node / select_class / set_level (in PoE2, alloc_node, \
+alloc_path and node_path_cost take `weapon_set`: 0 main tree, 1/2/3 weapon set passives; keystones and jewel sockets stay on the main tree), \
 equip_item_raw / unequip_item / set_flask_active, add_gem / set_gem / remove_gem / set_main_skill, set_config, and set_notes. For better \
 supports on an active skill, optimise_skills searches multi-pass swaps within attribute and resource budgets while preserving utility/clear supports by default. For better \
 gear, optimise_gear searches the real mod pool for every slot and scores each candidate with PoB, keeping \
@@ -126,6 +127,7 @@ const ASSISTANT_BASE_POE2: &str = "You drive the build open in PoB Redux (Path o
 Every number comes from Path of Building's calculation engine, and changes appear in the app immediately. \
 Use path_plan (objective: defence, damage, speed, attributes, or a stat substring; max_extra budget) and alloc_path to route to notables; \
 call set_attribute_choice (1 Str, 2 Dex, 3 Int) before pathing when the user wants a specific travel attribute. \
+Pass `weapon_set` (0 main tree, 1/2/3 weapon set passives) to alloc_node, alloc_path or node_path_cost. \
 For shopping with weighted_trade_link, ask for league and per-slot price cap with currency if unclear, and return one search per item. \
 Manage alternate trees, gear sets, skill sets and whole loadouts with the _spec, _item_set, _skill_set and _loadout tools.";
 
@@ -628,7 +630,7 @@ fn defs_poe2() -> Vec<ToolDef> {
         ).slow(),
         ro("list_power_stats", "Every stat tree_suggest can score.", none()),
         ro("node_info", "Name, type, stats, mods, allocation state, and path cost of one node. A node with options (the 1.0 multiple-choice ascendancy nodes such as Lessons in War or Threads of Chaos) lists them in `options`, each with the `effect` id and `name` that alloc_node's `option` takes, and the chosen one in `optionSelected`.", obj(json!({ "node_id": node_id() }), &["node_id"])),
-        ro("node_path_cost", "How many main tree points allocating a node would cost from the current tree, and the path PoB would take. `weaponSetPassivesMoved` counts weapon set passives on that path that would move into the main tree; they are in the path and the cost. Does not allocate.", obj(json!({ "node_id": node_id() }), &["node_id"])),
+        ro("node_path_cost", "How many points allocating a node would cost from the current tree, and the path PoB would take. `weaponSetPassivesMoved` counts weapon set passives on a main tree path that would move into the main tree; they are in the path and the cost. Does not allocate.", obj(json!({ "node_id": node_id(), "weapon_set": prop("integer", "0 = main tree (default), 1/2/3 = weapon set") }), &["node_id"])),
         ro(
             "path_plan",
             "Plan a route from the allocated tree to a node, preferring intermediate nodes that serve an objective. \
@@ -649,7 +651,10 @@ to alloc_path. Set the attribute choice first if the route crosses attribute nod
             "alloc_path",
             "Allocate a route from path_plan. Pass its node ids in order, destination last.",
             obj(
-                json!({ "node_ids": { "type": "array", "items": { "type": "integer" }, "description": "Ordered node ids from path_plan" } }),
+                json!({
+                    "node_ids": { "type": "array", "items": { "type": "integer" }, "description": "Ordered node ids from path_plan" },
+                    "weapon_set": prop("integer", "0 = main tree (default), 1/2/3 = weapon set")
+                }),
                 &["node_ids"],
             ),
         ),
@@ -672,6 +677,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             obj(
                 json!({
                     "node_id": node_id(),
+                    "weapon_set": prop("integer", "0 = main tree (default), 1/2/3 = weapon set"),
                     "promote": prop("boolean", "Allocate even when that moves weapon set passives into the main tree"),
                     "option": prop("string", "For a node with options: the option's name or its effect id from node_info's options")
                 }),
@@ -1284,8 +1290,14 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
             "alloc_node" => {
                 props["effect"] = prop("integer", "Mastery effect id from node_info's masteryEffects");
                 if let Some(p) = props.as_object_mut() {
+                    p.remove("weapon_set");
                     p.remove("promote");
                     p.remove("option");
+                }
+            }
+            "alloc_path" | "node_path_cost" => {
+                if let Some(p) = props.as_object_mut() {
+                    p.remove("weapon_set");
                 }
             }
             "set_gem_levels" => {
@@ -1685,21 +1697,90 @@ fn budget(state: &Value) -> Value {
     })
 }
 
+fn weapon_set_arg(args: &JsonObject) -> Result<Option<i64>, ToolError> {
+    let ws = match args.get("weapon_set") {
+        None | Some(Value::Null) => return Ok(None),
+        Some(Value::Number(n)) => {
+            if let Some(i) = n.as_i64() {
+                i
+            } else if let Some(f) = n.as_f64().filter(|f| f.is_finite() && f.fract() == 0.0) {
+                f as i64
+            } else {
+                return Err(ToolError::Invalid("weapon_set must be 0 (main tree), 1, 2, or 3".into()));
+            }
+        }
+        Some(Value::String(s)) => s
+            .trim()
+            .parse::<i64>()
+            .map_err(|_| ToolError::Invalid("weapon_set must be 0 (main tree), 1, 2, or 3".into()))?,
+        Some(_) => return Err(ToolError::Invalid("weapon_set must be 0 (main tree), 1, 2, or 3".into())),
+    };
+    if !(0..=3).contains(&ws) {
+        return Err(ToolError::Invalid("weapon_set must be 0 (main tree), 1, 2, or 3".into()));
+    }
+    Ok(Some(ws))
+}
+
 /// PoB lets a tree spend more points than the level has; a tool call must not, so `cost` is checked before allocating.
 fn refuse_over_budget(ctx: &ToolContext, cost: &Value) -> Result<(), ToolError> {
     if let Some(why) = cost.get("blocked").and_then(Value::as_str) {
         return Err(ToolError::Failed(format!("Not allocated: {why}.")));
     }
     let n = |v: &Value, k: &str| v.get(k).and_then(Value::as_i64).unwrap_or(0);
-    let (main, asc) = (n(cost, "main"), n(cost, "ascendancy"));
-    if main == 0 && asc == 0 {
+    let (main, asc, ws) = (n(cost, "main"), n(cost, "ascendancy"), n(cost, "weaponSet"));
+    let ws_mode = n(cost, "weaponSetMode");
+    let promote_delta = cost.get("promoteDelta").and_then(Value::as_i64);
+    if main == 0 && asc == 0 && ws == 0 && promote_delta.unwrap_or(0) <= 0 {
         return Ok(());
     }
     let tree = ctx.call("get_tree_state", Value::Null)?;
     // Live characters hold one point more than PoB's quest data allows, as sanity_check also accepts.
     let limit = n(&tree, "pointsAvailableMax") + 1;
     let spent = n(&tree, "passivePointsSpent");
-    if main > 0 && spent + main > limit {
+    if ws > 0 && ws_mode > 0 {
+        let (ws1, ws2, ws3) = (
+            n(&tree, "weaponSet1PointsUsed"),
+            n(&tree, "weaponSet2PointsUsed"),
+            n(&tree, "weaponSet3PointsUsed"),
+        );
+        let ws_cur = match ws_mode {
+            1 => ws1,
+            2 => ws2,
+            3 => ws3,
+            _ => 0,
+        };
+        let ws_max = n(&tree, "weaponSetPointsAvailablePerSet");
+        if ws_cur + ws > ws_max {
+            return Err(ToolError::Failed(format!(
+                "Not allocated: weapon set {ws_mode} needs {ws} more points, and {ws_cur} of {ws_max} are already used."
+            )));
+        }
+        // A passive point buys a node in every weapon set, so only the largest set grows passivePointsSpent.
+        let old_max = ws1.max(ws2).max(ws3);
+        let new_max = match ws_mode {
+            1 => (ws1 + ws).max(ws2).max(ws3),
+            2 => ws1.max(ws2 + ws).max(ws3),
+            3 => ws1.max(ws2).max(ws3 + ws),
+            _ => old_max,
+        };
+        let extra = new_max - old_max;
+        if extra > 0 && spent + extra > limit {
+            return Err(ToolError::Failed(format!(
+                "Not allocated: this raises passivePointsSpent by {extra}, the tree already spends {spent}, and a level {} character has at most {limit}. Free {} first (tree_suggest lists the weakest allocated nodes, dealloc_node removes one), or call set_level if the build is planned for a higher level.",
+                n(&tree, "characterLevel"),
+                spent + extra - limit
+            )));
+        }
+    }
+    if let Some(delta) = promote_delta {
+        if delta > 0 && spent + delta > limit {
+            return Err(ToolError::Failed(format!(
+                "Not allocated: promoting weapon set passives into the main tree raises passivePointsSpent by {delta}, the tree already spends {spent}, and a level {} character has at most {limit}. Free {} first (tree_suggest lists the weakest allocated nodes, dealloc_node removes one), or call set_level if the build is planned for a higher level.",
+                n(&tree, "characterLevel"),
+                spent + delta - limit
+            )));
+        }
+    } else if main > 0 && spent + main > limit {
         return Err(ToolError::Failed(format!(
             "Not allocated: this needs {main} passive points, the tree already spends {spent}, and a level {} character has at most {limit}. Free {} first (tree_suggest lists the weakest allocated nodes, dealloc_node removes one), or call set_level if the build is planned for a higher level.",
             n(&tree, "characterLevel"),
@@ -2179,7 +2260,13 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             read(out)
         }
         "node_info" => read(ctx.call("node_info", json!({ "id": req_i64(args, "node_id")? }))?),
-        "node_path_cost" => read(ctx.call("node_path", json!({ "id": req_i64(args, "node_id")? }))?),
+        "node_path_cost" => {
+            let mut params = json!({ "id": req_i64(args, "node_id")? });
+            if let Some(ws) = weapon_set_arg(args)? {
+                params["weaponSet"] = json!(ws);
+            }
+            read(ctx.call("node_path", params)?)
+        }
         "path_plan" => read(ctx.call(
             "path_plan",
             json!({
@@ -2193,8 +2280,14 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             if ids.is_empty() {
                 return Err(ToolError::Invalid("node_ids must be a non-empty array of node ids".into()));
             }
-            refuse_over_budget(ctx, &ctx.call("alloc_cost", json!({ "ids": ids }))?)?;
-            stats(tree_summary(ctx.call("alloc_trace", json!({ "ids": ids }))?))
+            let mut cost_params = json!({ "ids": ids });
+            let mut params = json!({ "ids": ids });
+            if let Some(ws) = weapon_set_arg(args)? {
+                cost_params["weaponSet"] = json!(ws);
+                params["weaponSet"] = json!(ws);
+            }
+            refuse_over_budget(ctx, &ctx.call("alloc_cost", cost_params)?)?;
+            stats(tree_summary(ctx.call("alloc_trace", params)?))
         }
         "set_attribute_choice" => stats(tree_summary(ctx.call(
             "set_attribute_choice",
@@ -2205,17 +2298,23 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
         )?)),
         "alloc_node" => {
             let mut params = json!({ "id": req_i64(args, "node_id")? });
+            let mut cost_params = json!({ "id": params["id"] });
+            if let Some(ws) = weapon_set_arg(args)? {
+                params["weaponSet"] = json!(ws);
+                cost_params["weaponSet"] = json!(ws);
+            }
             if let Some(effect) = arg_i64(args, "effect")? {
                 params["effect"] = json!(effect);
             }
             if arg_bool(args, "promote") == Some(true) {
                 params["promote"] = json!(true);
+                cost_params["promote"] = json!(true);
             }
             if let Some(option) = args.get("option").filter(|v| v.is_string() || v.is_number()) {
                 params["option"] = option.clone();
             }
             params["requireOption"] = json!(true);
-            refuse_over_budget(ctx, &ctx.call("alloc_cost", json!({ "id": params["id"] }))?)?;
+            refuse_over_budget(ctx, &ctx.call("alloc_cost", cost_params)?)?;
             stats(tree_summary(ctx.call("alloc_node", params)?))
         }
         "dealloc_node" => {
@@ -2755,9 +2854,26 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
 
 #[cfg(test)]
 mod tests {
-    use super::{defs, instructions, weighted_trade_params, with_credit, POE1_TEXT};
+    use super::{defs, instructions, weapon_set_arg, weighted_trade_params, with_credit, POE1_TEXT};
     use crate::game::Game;
     use serde_json::json;
+
+    #[test]
+    fn weapon_set_schema_and_validation_match_game() {
+        for name in ["alloc_node", "alloc_path", "node_path_cost"] {
+            let poe2 = defs(Game::Poe2).into_iter().find(|t| t.name == name).unwrap();
+            assert!(poe2.schema["properties"]["weapon_set"].is_object(), "PoE2 {name} missing weapon_set");
+            let poe1 = defs(Game::Poe1).into_iter().find(|t| t.name == name).unwrap();
+            assert!(poe1.schema["properties"].get("weapon_set").is_none(), "PoE1 {name} should not expose weapon_set");
+        }
+        assert_eq!(weapon_set_arg(json!({}).as_object().unwrap()).ok().expect("missing weapon_set"), None);
+        for ws in 0..=3 {
+            assert_eq!(weapon_set_arg(json!({ "weapon_set": ws }).as_object().unwrap()).ok().expect("valid weapon_set"), Some(ws));
+        }
+        for bad in [json!(-1), json!(4), json!(1.5)] {
+            assert!(weapon_set_arg(json!({ "weapon_set": bad }).as_object().unwrap()).is_err(), "{bad}");
+        }
+    }
 
     #[test]
     fn trade_params_accept_numeric_strings_and_whole_numbers() {
