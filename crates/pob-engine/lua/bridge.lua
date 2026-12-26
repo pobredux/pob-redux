@@ -846,6 +846,9 @@ end
 -- Build lifecycle
 -- ---------------------------------------------------------------------------
 
+-- Which checkpoints rollback may restore. `build` changes with every build opened; `root` stays when a tool opened it.
+M._scope = { build = 0, root = 0 }
+
 -- A build PoB rejects leaves its emptied tree tab behind, which breaks the next build's Init.
 local function openBuild(path, name, xml)
 	-- PoB stops reading a tree at an empty URL element, which Mobalytics codes carry; the nodes attribute holds the tree.
@@ -888,6 +891,7 @@ local function openBuild(path, name, xml)
 		end
 		error(message:gsub("%s*\n%s*", " "), 0)
 	end
+	M._scope = { build = main.__reduxBuildGeneration, root = main.__reduxBuildGeneration }
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
 	M._health.state()
 	M._overview.state()
@@ -1046,6 +1050,16 @@ M.load_build_file = function(p)
 	end
 	local name = p.path:match("([^/\\]+)%.xml$") or p.path:match("([^/\\]+)$")
 	return openBuild(p.path, name)
+end
+
+-- params: { method, params }; the user did not pick this build, so rollback can still return to the one it replaces.
+M.open_for_tool = function(p)
+	local root = M._scope.root
+	local ok, info = pcall(M[p.method], p.params)
+	M._scope.root = root
+	if not ok then error(info, 0) end
+	info.checkpointScope = root
+	return info
 end
 
 M.save_build_xml = function()
@@ -1212,6 +1226,7 @@ M.get_build = function()
 		treeVersion = spec.treeVersion,
 		rev = build.outputRevision,
 		generation = main.__reduxBuildGeneration,
+		checkpointScope = M._scope.root,
 		unsaved = build.unsaved == true,
 		findingsRev = M._health.rev,
 		title = __window_title,
@@ -2545,7 +2560,9 @@ M.select_class = function(p)
 		end
 	end)
 	if not ok then
+		local scope = M._scope
 		M.load_build_xml({ xml = snapshot, name = build.buildName })
+		M._scope = scope
 		error("select_class failed and was rolled back: " .. tostring(err), 0)
 	end
 	build.spec:AddUndoState()
@@ -11468,6 +11485,8 @@ M.import_character = function(p)
 	gearUtil.endOptimiserRuns()
 	main:SetMode("BUILD", false, (type(p.name) == "string" and p.name) or character.name or "Imported character")
 	frame()
+	main.__reduxBuildGeneration = main.__reduxBuildGeneration + 1
+	M._scope = { build = main.__reduxBuildGeneration, root = main.__reduxBuildGeneration }
 	build = main.modes["BUILD"]
 	ensureBuild()
 	cmpUtil.importCharacterParts(character, { deleteJewels = true }, { deleteEquipment = true, deleteSkills = true, ignoreWeaponSwap = false })
@@ -20085,6 +20104,7 @@ M.checkpoint = function(p)
 		file = build.dbFileName,
 		fileModified = build.__reduxFileModified,
 		unsaved = build.unsaved == true,
+		scope = M._scope,
 		life = o.Life or 0,
 		dps = o.CombinedDPS or o.TotalDPS or 0,
 		ehp = o.TotalEHP or 0,
@@ -20094,15 +20114,25 @@ end
 
 M.rollback = function(p)
 	ensureBuild()
-	local label = p and p.label and tostring(p.label) or checkpointOrder[#checkpointOrder]
-	local cp = label and checkpoints[label]
-	if not cp then error("no checkpoint " .. tostring(label) .. "; existing: " .. table.concat(checkpointOrder, ", "), 0) end
+	local label = p and p.label and tostring(p.label)
+	if not label then
+		for _, l in ipairs(checkpointOrder) do
+			if checkpoints[l].scope.build == M._scope.build then label = l end
+		end
+		if not label then error("the open build has no checkpoint; existing: " .. table.concat(checkpointOrder, ", "), 0) end
+	end
+	local cp = checkpoints[label]
+	if not cp then error("no checkpoint " .. label .. "; existing: " .. table.concat(checkpointOrder, ", "), 0) end
+	if cp.scope.root ~= M._scope.root then
+		error("checkpoint " .. label .. " is from another build, and restoring it would replace the open build", 0)
+	end
 	-- A save made after the checkpoint leaves the file newer than what comes back.
 	local savedSince = cp.file and build.dbFileName == cp.file and build.__reduxFileModified ~= cp.fileModified
 	local stamp = savedSince and build.__reduxFileModified or cp.fileModified
 	M.load_build_xml({ xml = cp.xml, name = cp.name, unsaved = cp.unsaved or savedSince or false })
 	build.dbFileName = cp.file
 	build.__reduxFileModified = stamp
+	M._scope = cp.scope
 	return { restored = label, life = cp.life, dps = cp.dps, ehp = cp.ehp }
 end
 

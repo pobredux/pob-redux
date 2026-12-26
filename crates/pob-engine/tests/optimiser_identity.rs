@@ -106,10 +106,13 @@ fn poe2_optimisers_respect_identity_constraints() {
     );
     let still = engine.call("get_build", &Value::Null).expect("get_build after failed new_build");
     assert_eq!(still["name"].as_str(), Some("Stormweaver Test"));
-    // Checkpoint + rollback restores the previous build after new_build replaces it.
+    // Checkpoint + rollback restores the previous build after a tool's new_build replaces it.
     engine.call("checkpoint", &json!({ "label": "before-replace" })).unwrap();
     let replaced = engine
-        .call("new_build", &json!({ "name": "Invoker Replace", "ascendancy": "Invoker", "level": 75 }))
+        .call(
+            "open_for_tool",
+            &json!({ "method": "new_build", "params": { "name": "Invoker Replace", "ascendancy": "Invoker", "level": 75 } }),
+        )
         .expect("new_build resolving class from ascendancy");
     assert_eq!(replaced["ascendClassName"].as_str(), Some("Invoker"));
     assert_eq!(replaced["level"].as_i64(), Some(75));

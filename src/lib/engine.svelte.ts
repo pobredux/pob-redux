@@ -887,6 +887,8 @@ export interface Points {
 
 export interface BuildInfo {
   generation: number;
+  /** A checkpoint made under another scope cannot be restored. */
+  checkpointScope: number;
   name: string;
   file: string | null;
   level: number;
