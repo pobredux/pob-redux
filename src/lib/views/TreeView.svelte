@@ -42,7 +42,8 @@
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
   import TreeNodeIcon from "$lib/components/TreeNodeIcon.svelte";
-  import { captureSidebarStats, diffTreeChange, formatStatDelta, pushTreeHistory, type TreeHistoryEntry, type TreeSnapshot } from "$lib/tree/history";
+  import { treeHistory } from "$lib/state/tree-history.svelte";
+  import { formatStatDelta, pickPrimaryNode, type TreeHistoryEntry } from "$lib/tree/history";
   import { isTextField, modKey, osKeys, shortcutKey } from "$lib/keys";
   import { attrKeyToken, attributeFor, type Attribute } from "$lib/tree/attr-keys";
   import { buildScope, recall, remember } from "$lib/view-memory";
@@ -68,16 +69,13 @@
   let assets: AssetStore | null = null;
   let assetsState = $state.raw<AssetStore | null>(null);
   let assetsMissing = $state(false);
-  let treeHistory = $state.raw<TreeHistoryEntry[]>([]);
   let historyOpen = $state(false);
   let historyExpanded = $state<Set<number>>(new Set());
   let historyWrap = $state<HTMLDivElement | null>(null);
   let historyChipEl = $state<HTMLButtonElement | null>(null);
   let historyPopEl = $state<HTMLDivElement | null>(null);
-  let prevTreeSnap: TreeSnapshot | null = null;
-  let historySeq = 0;
   const WS_ROMAN = ["", "I", "II", "III"] as const;
-  const latestHistory = $derived(treeHistory[0] ?? null);
+  const latestHistory = $derived(treeHistory.entries[0] ?? null);
   const HISTORY_STAT_LABELS = $derived<Record<string, string>>({
     Life: m.tree_history_stat_life(),
     Armour: m.tree_history_stat_arm(),
@@ -120,8 +118,12 @@
     historyExpanded = next;
   }
 
+  function historyPrimaryId(entry: TreeHistoryEntry): number {
+    return model ? pickPrimaryNode(entry.nodes, (id) => model?.nodes.get(id)?.kind) : entry.nodeId;
+  }
+
   function clearTreeHistory() {
-    treeHistory = [];
+    treeHistory.clear();
     historyExpanded = new Set();
     historyOpen = false;
     setHover(null);
@@ -2597,35 +2599,6 @@
   const buildKey = $derived(build.info ? build.info.name + build.info.file : "");
 
   $effect(() => {
-    const tree = build.tree;
-    if (!tree) {
-      prevTreeSnap = null;
-      treeHistory = [];
-      historyExpanded = new Set();
-      historyOpen = false;
-      return;
-    }
-    const key = `${buildKey}|${activeSpec?.index ?? 0}|${tree.treeVersion}`;
-    const snap: TreeSnapshot = {
-      key,
-      allocated: new Set(tree.allocatedNodes),
-      weaponSets: weaponSetMap(tree),
-      stats: captureSidebarStats(build.sidebar?.rows),
-    };
-    const res = diffTreeChange(prevTreeSnap, snap, () => ++historySeq, (id) => model?.nodes.get(id)?.kind);
-    prevTreeSnap = snap;
-    if (res.reset) {
-      treeHistory = [];
-      historyExpanded = new Set();
-      historyOpen = false;
-    } else if (res.entries.length > 0) {
-      let next = treeHistory;
-      for (const entry of res.entries) next = pushTreeHistory(next, entry);
-      treeHistory = next;
-    }
-  });
-
-  $effect(() => {
     if (!historyOpen) return;
     const onDown = (ev: MouseEvent) => {
       if (historyWrap && !historyWrap.contains(ev.target as Node)) historyOpen = false;
@@ -2791,10 +2764,13 @@
           };
         }
         baseModel = tree.model;
+        const kinds = new Map<number, string>();
+        for (const [id, n] of tree.model.nodes) kinds.set(id, n.kind);
+        treeHistory.registerNodeKinds(v, kinds);
         modelKey = "";
         deriveModel();
         assets = store;
-      assetsState = store;
+        assetsState = store;
         assetsMissing = !store;
         if (store) {
           warmTreeArt(tree.model, store, build.info?.className, build.info?.ascendClassName);
@@ -3000,6 +2976,7 @@
       <button class="btn sm ghost icon" onclick={() => build.redo()} title={osKeys(m.tree_redo_title())} aria-label={m.tree_redo()}><Icon name="arrow-clockwise" size={14} /></button>
       {#if latestHistory}
         {const hWs = $derived(latestHistory.weaponSet)}
+        {const hId = $derived(historyPrimaryId(latestHistory))}
         <div class="history-anchor" bind:this={historyWrap}>
           <button
             bind:this={historyChipEl}
@@ -3008,9 +2985,9 @@
             title={m.tree_history_last_title()}
             onclick={() => (historyOpen = !historyOpen)}
           >
-            <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(latestHistory.nodeId)} size={18} active={latestHistory.kind !== "dealloc"} weaponSet={hWs} />
+            <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(hId)} size={18} active={latestHistory.kind !== "dealloc"} weaponSet={hWs} />
             <span class={["history-sign", latestHistory.kind]}>{historySymbol(latestHistory.kind)}</span>
-            <span class="history-name">{historyNodeName(latestHistory.nodeId)}</span>
+            <span class="history-name">{historyNodeName(hId)}</span>
             {#if hWs > 0}<span class="history-ws" style:color={SET_TINT[hWs]}>{WS_ROMAN[hWs]}</span>{/if}
             {#if latestHistory.nodes.length > 1}<span class="dim num">{latestHistory.nodes.length}</span>{/if}
           </button>
@@ -3021,21 +2998,22 @@
                 <button class="btn sm ghost history-clear" onclick={clearTreeHistory}>{m.tree_history_clear()}</button>
               </div>
               <div class="history-list">
-                {#each treeHistory as entry (entry.seq)}
+                {#each treeHistory.entries as entry (entry.seq)}
                   {const expanded = $derived(historyExpanded.has(entry.seq))}
+                  {const eId = $derived(historyPrimaryId(entry))}
                   <div class="history-entry">
                     <div class="history-row">
                       <button
                         class="mi history-jump"
                         role="menuitem"
-                        onmouseenter={() => hoverHistoryNode(entry.nodeId)}
+                        onmouseenter={() => hoverHistoryNode(eId)}
                         onmouseleave={() => setHover(null)}
-                        onclick={() => onHistoryJump(entry.nodeId)}
+                        onclick={() => onHistoryJump(eId)}
                       >
-                        <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(entry.nodeId)} size={20} active={entry.kind !== "dealloc"} weaponSet={entry.weaponSet} />
+                        <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(eId)} size={20} active={entry.kind !== "dealloc"} weaponSet={entry.weaponSet} />
                         <span class={["history-sign", entry.kind]}>{historySymbol(entry.kind)}</span>
                         <span class="history-row-meta">
-                          <span class="history-row-name">{historyNodeName(entry.nodeId)}</span>
+                          <span class="history-row-name">{historyNodeName(eId)}</span>
                           {#if entry.deltas.length > 0}
                             <span class="history-deltas num">
                               {#each entry.deltas as d (d.key)}

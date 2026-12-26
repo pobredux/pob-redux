@@ -385,7 +385,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   `"up to" notable`, `cold|fire`, `(cold|fire).damage`, or `oil: amber` for anoint recipes; a comma means or, as in `area, stun`;
   a word found nowhere on the tree falls back to typos, initials and short forms: `atack`, `aoe`, `dmg`; matches keep their colour and get a pink ring while the rest of the tree turns grey, except the build's own nodes and paths; the x in the box clears it, as in the search boxes on the other tabs); three view icons: centre on the
   class start (h), centre on the ascendancy ring (a; greyed out until an ascendancy is chosen) and
-  **Fit** (f); **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
+  **Fit** (f); **Undo**, **Redo**; the last-change chip (shows the latest allocation, removal or weapon-set move with its node icon and opens the session history list with jump-to-node, expandable multi-node steps, stat deltas and **Clear**); the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated
   nodes menu (u cycles it): **All nodes**, **Fade unallocated** or **Hide unallocated**. It hides or fades
   the nodes, lines and group art that this tree and the compared tree do not use. Hidden nodes show no
