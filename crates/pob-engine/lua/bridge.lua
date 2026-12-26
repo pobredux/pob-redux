@@ -897,6 +897,8 @@ local function openBuild(path, name, xml)
 	local unsaved = build.unsaved
 	if itemUtil.minionOwnSet() then changed = true end
 	if M._questFlags.apply() then changed = true end
+	-- PoB sets an auto level after the calc that used the saved one.
+	if build.calcsTab.mainEnv.modDB.multipliers.Level ~= build.characterLevel then changed = true end
 	if changed then
 		refresh()
 		if not unsaved then
