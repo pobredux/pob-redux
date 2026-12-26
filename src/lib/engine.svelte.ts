@@ -928,6 +928,8 @@ export interface SidebarRow {
   /** PoB's output key for the row (`Life`, `TotalDPS`); null for spacers and PoB's own headings. */
   stat: string | null;
   actor: "player" | "minion" | null;
+  /** Raw numeric value from PoB's mainOutput (or Minion output), independent of display separators. */
+  value?: number | null;
 }
 
 export type BreakdownLink = { row: number; col: string; itemId?: number; slot?: string | null; nodeId?: number };

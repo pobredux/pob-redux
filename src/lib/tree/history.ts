@@ -48,24 +48,16 @@ const WATCHED_STATS: { key: string; label: string; suffix?: string }[] = [
   { key: "Int", label: "Int" },
 ];
 
-export function parseStatNumber(raw: string | null | undefined): number | null {
-  if (!raw) return null;
-  const clean = raw.replace(/\^x[0-9a-fA-F]{6}|\^[0-9a-zA-Z]/g, "").trim();
-  const m = /^([+-]?\d[\d,]*(?:\.\d+)?)\s*([kmb])?\b/i.exec(clean);
-  if (!m) return null;
-  const base = Number(m[1].replaceAll(",", ""));
-  if (!Number.isFinite(base)) return null;
-  const mult = m[2] ? ({ k: 1_000, m: 1_000_000, b: 1_000_000_000 }[m[2].toLowerCase()] ?? 1) : 1;
-  return base * mult;
-}
-
-export function captureSidebarStats(rows: { stat: string | null; rhs: string | null; actor?: string | null }[] | null | undefined): Map<string, number> {
+export function captureSidebarStats(
+  rows: { stat: string | null; value?: number | null; actor?: string | null }[] | null | undefined,
+): Map<string, number> {
   const map = new Map<string, number>();
   if (!rows) return map;
   for (const r of rows) {
     if (!r.stat || r.actor === "minion" || map.has(r.stat)) continue;
-    const val = parseStatNumber(r.rhs);
-    if (val !== null) map.set(r.stat, val);
+    if (typeof r.value === "number" && Number.isFinite(r.value)) {
+      map.set(r.stat, r.value);
+    }
   }
   return map;
 }

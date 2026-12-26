@@ -22,6 +22,7 @@ import {
 } from "$lib/engine.svelte";
 import { game } from "$lib/state/game.svelte";
 import { confirm } from "$lib/state/confirm.svelte";
+import { treeHistory } from "$lib/state/tree-history.svelte";
 import { save as saveDialog } from "@tauri-apps/plugin-dialog";
 import { emit } from "@tauri-apps/api/event";
 import { IS_MAIN_WINDOW, WINDOW_LABEL } from "$lib/window";
@@ -279,6 +280,7 @@ class BuildStore {
     this.skills = skills;
     this.specs = specs.specs;
     this.rev = info.rev;
+    treeHistory.observe(info, tree, sidebar, specs.specs);
     if (IS_MAIN_WINDOW) this.schedulePresync();
     if (this.classes.length === 0 || this.classesTree !== tree.treeVersion) {
       const list = await engine.listClasses();
@@ -386,6 +388,7 @@ class BuildStore {
     this.info = null;
     this.sidebar = null;
     this.tree = null;
+    treeHistory.reset();
     this.skills = null;
     this.specs = [];
     this.classes = [];
