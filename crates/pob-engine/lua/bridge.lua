@@ -13179,6 +13179,7 @@ M.export_game_build = function(p)
 		local used, _, _, _, ws1, ws2, ws3 = countAllocNodes(spec)
 		snap.points = nodeUtil.passivePointsSpent(used, ws1, ws2, ws3)
 		snap.extra = build.calcsTab.mainOutput and build.calcsTab.mainOutput.ExtraPoints or 0
+		snap.optionalExtra = build.calcsTab.mainOutput and build.calcsTab.mainOutput.OptionalExtraPoints or 0
 		if p.levels == true then
 			snap.spans = plannerUtil.pathSpans()
 			snap.from = build.skillsTab.skillSets[build.skillsTab.activeSkillSetId].reduxStageLevel
@@ -13320,7 +13321,8 @@ M.export_game_build = function(p)
 		local act, level = 0, 1
 		repeat
 			act = act + 1
-			level = math.min(math.max(s.points + 1 - build.acts[act].questPoints - s.extra, build.acts[act].level), 100)
+			local extra = s.extra + (act == build.maxActs and s.optionalExtra or 0)
+			level = math.min(math.max(s.points + 1 - build.acts[act].questPoints - extra, build.acts[act].level), 100)
 		until act == build.maxActs or level <= build.acts[act + 1].level
 		s.level = i == 1 and 1 or math.min(math.max(s.from or level, stages[i - 1].level + 1), 100)
 	end

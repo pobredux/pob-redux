@@ -599,7 +599,8 @@ enemy, charges and conditions. **Custom Modifiers** holds mod groups with **Brow
 browser and **Add mod group**.
 
 In PoE2 the General section has three checkboxes for optional passive points. **Martyr of the First Edict**
-(`martyrPassivePoint`, on by default) raises the maximum by 1 from level 65 and leaves Auto level alone.
+(`martyrPassivePoint`, on by default) counts 1 more point towards the maximum and the Auto level from level 65.
+Untick it for a character that has not claimed the point; its Auto level then goes up by 1.
 **Expedition Logbook Rune** (`logbookPassivePoint`) and **Act 5 Fish** (`fishPassivePoint`) are off by default;
 tick them for a character that has those points.
 

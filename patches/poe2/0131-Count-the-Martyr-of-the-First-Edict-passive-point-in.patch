@@ -1,0 +1,48 @@
+From 2ff3a4be809dbeb4b83c98df60cc1270024a730c Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 20:35:19 -0800
+Subject: [PATCH 131/132] Count the Martyr of the First Edict passive point in
+ the estimated level
+
+---
+ src/Modules/Build.lua         | 3 ++-
+ src/Modules/ConfigOptions.lua | 2 +-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/Build.lua b/src/Modules/Build.lua
+index 81e9fa12e..01505bfd4 100644
+--- a/src/Modules/Build.lua
++++ b/src/Modules/Build.lua
+@@ -1030,7 +1030,7 @@ function buildMode:EstimatePlayerProgress()
+ 			weaponSetPointsShared = weaponSetPointsShared + weaponSetUsed[set]
+ 		end
+ 		local extra = self.calcsTab.mainOutput and self.calcsTab.mainOutput.ExtraPoints or 0
+-		-- Raises the maximum without lowering the estimated level, since a character may not have claimed the point
++		-- Claimable once the campaign is done
+ 		local optionalExtra = self.calcsTab.mainOutput and self.calcsTab.mainOutput.OptionalExtraPoints or 0
+ 		local maxWeaponSets = self.maxWeaponSets
+ 		local extraWeaponSets = self.calcsTab.mainOutput and self.calcsTab.mainOutput.PassivePointsToWeaponSetPoints or 0
+@@ -1038,6 +1038,7 @@ function buildMode:EstimatePlayerProgress()
+ 
+ 		repeat
+ 			act = act + 1
++			if act == self.maxActs then extra = extra + optionalExtra end
+ 			level = m_min(m_max(PointsUsed + 1 -  self.acts[act].questPoints - extra - weaponSetPointsShared, self.acts[act].level), 100)
+ 		until act == self.maxActs or level <= self.acts[act + 1].level
+ 
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 822415c6d..1801e7942 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -57,7 +57,7 @@ local configSettings = {
+ 	-- Section: General options
+ 	{ section = "General", col = 1 },
+ 	{ var = "resistancePenalty", type = "list", label = "Elemental Resistance penalty:", list = {{val=0,label="Act 1 (0%)"},{val=-10,label="Act 2 (-10%)"},{val=-20,label="Act 3 (-20%)"},{val=-30,label="Act 4 (-30%)"},{val=-40,label="Act 5 (-40%)"},{val=-50,label="Act 6 (-50%)"},{val=-60,label="Endgame (-60%)"}}, defaultIndex = 7 },
+-	{ var = "martyrPassivePoint", type = "check", label = "Martyr of the First Edict (+1 Passive)", defaultState = true, tooltip = "Once a level 100 character has been sacrificed in your league, every other character can claim 1 Passive Skill Point at the Site of the Chosen.\nThis raises the maximum number of points. It does not change the level estimated from the points you have allocated.", apply = function(val, modList, enemyModList)
++	{ var = "martyrPassivePoint", type = "check", label = "Martyr of the First Edict (+1 Passive)", defaultState = true, tooltip = "Once a level 100 character has been sacrificed in your league, every other character can claim 1 Passive Skill Point at the Site of the Chosen.\nUntick this if the character has not claimed the point. From level 65, it counts towards the maximum number of points and the estimated level.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("OptionalExtraPoints", "BASE", 1, "Config")
+ 	end },
+ 	{ var = "logbookPassivePoint", type = "check", label = "Expedition Logbook Rune (+1 Passive)", tooltip = "Grants 1 Passive Skill Point, which can also be used as a Weapon Set Passive Skill Point.", apply = function(val, modList, enemyModList)
+-- 
+2.56.1.windows.1
+
