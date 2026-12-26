@@ -153,6 +153,34 @@ fn alloc_node_and_trace_support_weapon_set_passives() {
     assert!(call(&engine, "node_path", json!({ "id": reward, "weaponSet": 1 }))["blocked"].is_string());
     assert_eq!(call(&engine, "node_path", json!({ "id": reward, "weaponSet": 1 }))["path"], json!([]));
 
+    // Asking for an already-allocated node in a different weapon set must fail clearly instead of succeeding as a no-op.
+    let err_main_to_1 = engine.call("alloc_node", &json!({ "id": next_from_first, "weaponSet": 1 })).unwrap_err().to_string();
+    assert!(err_main_to_1.contains("already allocated in the main tree"), "{err_main_to_1}");
+    assert!(engine.call("alloc_trace", &json!({ "ids": [next_from_first], "weaponSet": 1 })).unwrap_err().to_string().contains("the main tree"));
+    assert!(call(&engine, "alloc_cost", json!({ "id": next_from_first, "weaponSet": 1 }))["blocked"].as_str().unwrap().contains("the main tree"));
+    assert!(call(&engine, "alloc_cost", json!({ "ids": [next_from_first], "weaponSet": 1 }))["blocked"].as_str().unwrap().contains("the main tree"));
+    assert!(call(&engine, "node_path", json!({ "id": next_from_first, "weaponSet": 1 }))["blocked"].as_str().unwrap().contains("the main tree"));
+    assert!(call(&engine, "alloc_cost", json!({ "id": next_from_first, "weaponSet": 0 }))["blocked"].is_null());
+
+    let err_2_to_1 = engine.call("alloc_node", &json!({ "id": second, "weaponSet": 1 })).unwrap_err().to_string();
+    assert!(err_2_to_1.contains("already allocated in weapon set 2"), "{err_2_to_1}");
+    assert!(engine.call("alloc_trace", &json!({ "ids": [second], "weaponSet": 1 })).unwrap_err().to_string().contains("weapon set 2"));
+    assert!(call(&engine, "alloc_cost", json!({ "id": second, "weaponSet": 1 }))["blocked"].as_str().unwrap().contains("weapon set 2"));
+    assert!(call(&engine, "node_path", json!({ "id": second, "weaponSet": 1 }))["blocked"].as_str().unwrap().contains("weapon set 2"));
+
+    let err_2_to_main = engine.call("alloc_node", &json!({ "id": second, "weaponSet": 0 })).unwrap_err().to_string();
+    assert!(err_2_to_main.contains("already allocated in weapon set 2"), "{err_2_to_main}");
+    assert!(call(&engine, "alloc_cost", json!({ "id": second, "weaponSet": 0 }))["blocked"].as_str().unwrap().contains("weapon set 2"));
+    assert!(call(&engine, "alloc_cost", json!({ "ids": [second], "weaponSet": 0 }))["blocked"].as_str().unwrap().contains("weapon set 2"));
+    assert!(call(&engine, "node_path", json!({ "id": second, "weaponSet": 0 }))["blocked"].as_str().unwrap().contains("weapon set 2"));
+    assert!(call(&engine, "alloc_cost", json!({ "id": second, "weaponSet": 2 }))["blocked"].is_null());
+    assert!(call(&engine, "node_path", json!({ "id": second, "weaponSet": 2 }))["blocked"].is_null());
+
+    let state = call(&engine, "get_tree_state", Value::Null);
+    assert!(list_contains(&state["weaponSet2Nodes"], second));
+    assert!(!list_contains(&state["weaponSet1Nodes"], second));
+    assert!(!list_contains(&state["weaponSet1Nodes"], next_from_first));
+
     let _ = std::fs::remove_dir_all(user_dir);
 }
 
