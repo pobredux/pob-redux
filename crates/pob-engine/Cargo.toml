@@ -19,6 +19,7 @@ default = ["cli"]
 cli = ["dep:clap", "dep:env_logger", "dep:mimalloc"]
 
 [dependencies]
+redux-core = { path = "../redux-core" }
 mlua = { version = "0.12", features = ["luajit", "vendored", "serde", "error-send"] }
 flate2 = "1"
 crc32fast = "1"

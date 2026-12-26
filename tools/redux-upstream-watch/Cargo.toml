@@ -1,0 +1,17 @@
+[package]
+name = "redux-upstream-watch"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Tracks upstream Path of Building (PoE1 and PoE2) commits and extracts declarative ModParser and SkillStatMap inventories without Lua."
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+redux-core = { path = "../../crates/redux-core" }
+serde.workspace = true
+serde_json.workspace = true
+toml = "1"
+
+[lints]
+workspace = true

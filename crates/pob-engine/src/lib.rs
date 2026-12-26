@@ -17,6 +17,7 @@ mod worker;
 
 pub use engine::{Engine, EngineConfig};
 pub use pool::{EnginePool, PoolStatus};
+pub use redux_core::{BackendMode, EngineBackend, Game};
 pub use worker::{EngineHandle, EngineState, EngineStatus};
 
 use thiserror::Error;

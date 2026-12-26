@@ -1,0 +1,18 @@
+[package]
+name = "redux-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Core dual-game domain model, engine backend seam, build XML codec, and passive tree graph for PoB Redux."
+
+[dependencies]
+base64 = "0.23"
+flate2 = "1"
+quick-xml = "0.42"
+rustc-hash = "2"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+
+[lints]
+workspace = true

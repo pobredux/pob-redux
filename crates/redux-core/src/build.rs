@@ -1,0 +1,859 @@
+use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
+use quick_xml::{Reader, Writer, XmlVersion};
+use rustc_hash::FxHashMap;
+use serde::{Deserialize, Serialize};
+
+use crate::item::{parse_item_text, Item};
+use crate::spec::PassiveSpec;
+use crate::{Error, Game, NodeId, Result};
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub enum ConfigValue {
+    Bool(bool),
+    Number(f64),
+    String(String),
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct CustomModBlock {
+    pub title: String,
+    pub enabled: bool,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct ConfigSet {
+    pub id: u32,
+    pub title: String,
+    pub inputs: FxHashMap<String, ConfigValue>,
+    pub placeholders: FxHashMap<String, ConfigValue>,
+    pub custom_mods: Vec<CustomModBlock>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Gem {
+    pub gem_id: String,
+    pub skill_id: String,
+    pub variant_id: Option<String>,
+    pub name_spec: String,
+    pub level: u32,
+    pub quality: u32,
+    pub count: u32,
+    pub enabled: bool,
+    pub skill_part: Option<u32>,
+    pub skill_minion: Option<String>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct SocketGroup {
+    pub id: u32,
+    pub label: String,
+    pub slot: Option<String>,
+    pub source: Option<String>,
+    pub enabled: bool,
+    pub include_in_full_dps: bool,
+    pub main_active_skill: u32,
+    pub gems: Vec<Gem>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct SkillSet {
+    pub id: u32,
+    pub title: Option<String>,
+    pub groups: Vec<SocketGroup>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct ItemSet {
+    pub id: u32,
+    pub title: String,
+    pub weapon_set: u32,
+    pub slots: FxHashMap<String, u32>,
+    pub active_slots: FxHashMap<String, bool>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Build {
+    pub game: Game,
+    pub level: u32,
+    pub class_name: String,
+    pub ascend_class_name: String,
+    pub main_socket_group: u32,
+    pub target_version: String,
+    pub bandit: Option<String>,
+    pub pantheon_major: Option<String>,
+    pub pantheon_minor: Option<String>,
+    pub active_spec: usize,
+    pub specs: Vec<PassiveSpec>,
+    pub active_skill_set: u32,
+    pub skill_sets: Vec<SkillSet>,
+    pub active_item_set: u32,
+    pub items: FxHashMap<u32, Item>,
+    pub item_sets: Vec<ItemSet>,
+    pub active_config_set: u32,
+    pub config_sets: Vec<ConfigSet>,
+    pub notes: String,
+    pub player_stats: FxHashMap<String, f64>,
+}
+
+impl Build {
+    pub fn empty(game: Game) -> Self {
+        Self {
+            game,
+            level: 1,
+            class_name: String::new(),
+            ascend_class_name: String::new(),
+            main_socket_group: 1,
+            target_version: match game {
+                Game::Poe1 => "3_0".into(),
+                Game::Poe2 => "0_1".into(),
+            },
+            bandit: None,
+            pantheon_major: None,
+            pantheon_minor: None,
+            active_spec: 1,
+            specs: Vec::new(),
+            active_skill_set: 1,
+            skill_sets: Vec::new(),
+            active_item_set: 1,
+            items: FxHashMap::default(),
+            item_sets: Vec::new(),
+            active_config_set: 1,
+            config_sets: Vec::new(),
+            notes: String::new(),
+            player_stats: FxHashMap::default(),
+        }
+    }
+
+    pub fn active_spec_ref(&self) -> Option<&PassiveSpec> {
+        let idx = self.active_spec.saturating_sub(1);
+        self.specs.get(idx).or_else(|| self.specs.first())
+    }
+
+    pub fn active_item_set_ref(&self) -> Option<&ItemSet> {
+        self.item_sets
+            .iter()
+            .find(|s| s.id == self.active_item_set)
+            .or_else(|| self.item_sets.first())
+    }
+
+    pub fn active_skill_set_ref(&self) -> Option<&SkillSet> {
+        self.skill_sets
+            .iter()
+            .find(|s| s.id == self.active_skill_set)
+            .or_else(|| self.skill_sets.first())
+    }
+
+    pub fn active_config_set_ref(&self) -> Option<&ConfigSet> {
+        self.config_sets
+            .iter()
+            .find(|s| s.id == self.active_config_set)
+            .or_else(|| self.config_sets.first())
+    }
+
+    pub fn equipped_items(&self) -> Vec<(&str, &Item)> {
+        let mut out = Vec::new();
+        let Some(set) = self.active_item_set_ref() else {
+            return out;
+        };
+        for (slot, &item_id) in &set.slots {
+            if item_id == 0 {
+                continue;
+            }
+            if let Some(&active) = set.active_slots.get(slot) {
+                if !active {
+                    continue;
+                }
+            }
+            if let Some(item) = self.items.get(&item_id) {
+                out.push((slot.as_str(), item));
+            }
+        }
+        if let Some(spec) = self.active_spec_ref() {
+            for (&node_id, &item_id) in &spec.jewel_sockets {
+                if item_id != 0 {
+                    if let Some(item) = self.items.get(&item_id) {
+                        let _ = node_id;
+                        out.push(("Jewel", item));
+                    }
+                }
+            }
+        }
+        out
+    }
+}
+
+pub fn parse_build_xml(xml: &str) -> Result<Build> {
+    let game = Game::of_build_xml(xml)
+        .ok_or_else(|| Error::InvalidData("missing PathOfBuilding root element".into()))?;
+    let mut build = Build::empty(game);
+    let mut reader = Reader::from_str(xml);
+
+    let mut in_spec = false;
+    let mut in_notes = false;
+    let mut in_custom_mod = false;
+    let mut current_item: Option<(u32, String, FxHashMap<u32, f64>)> = None;
+
+    loop {
+        match reader.read_event()? {
+            ev @ (Event::Start(_) | Event::Empty(_)) => {
+                let is_empty = matches!(ev, Event::Empty(_));
+                let e = match &ev {
+                    Event::Start(e) | Event::Empty(e) => e,
+                    _ => unreachable!(),
+                };
+                match e.name().as_ref() {
+                    "Build" => {
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            match attr.key.as_ref() {
+                                "level" => build.level = v.parse().unwrap_or(1),
+                                "className" => build.class_name = v,
+                                "ascendClassName" => build.ascend_class_name = v,
+                                "mainSocketGroup" => build.main_socket_group = v.parse().unwrap_or(1),
+                                "targetVersion" => build.target_version = v,
+                                "bandit" => build.bandit = Some(v),
+                                "pantheonMajorGod" => build.pantheon_major = Some(v),
+                                "pantheonMinorGod" => build.pantheon_minor = Some(v),
+                                _ => {}
+                            }
+                        }
+                    }
+                    "PlayerStat" => {
+                        let (mut k, mut val) = (None, None);
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                            match attr.key.as_ref() {
+                                "stat" => k = Some(v.into_owned()),
+                                "value" => val = v.parse::<f64>().ok(),
+                                _ => {}
+                            }
+                        }
+                        if let (Some(k), Some(val)) = (k, val) {
+                            build.player_stats.insert(k, val);
+                        }
+                    }
+                    "Tree" => {
+                        for attr in e.attributes().flatten() {
+                            if attr.key.as_ref() == "activeSpec" {
+                                build.active_spec = attr
+                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                    .parse()
+                                    .unwrap_or(1);
+                            }
+                        }
+                    }
+                    "Spec" => {
+                        let mut spec = PassiveSpec::default();
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            match attr.key.as_ref() {
+                                "title" => spec.title = Some(v),
+                                "treeVersion" => spec.tree_version = Some(v),
+                                "classId" => spec.class_id = v.parse().unwrap_or(0),
+                                "ascendClassId" => spec.ascend_class_id = v.parse().unwrap_or(0),
+                                "secondaryAscendClassId" => {
+                                    spec.secondary_ascend_class_id = v.parse().ok();
+                                }
+                                "nodes" => {
+                                    spec.allocated = v
+                                        .split(',')
+                                        .filter_map(|s| s.trim().parse::<NodeId>().ok())
+                                        .collect();
+                                }
+                                "masteryEffects" => {
+                                    for (n, eff) in parse_masteries(&v) {
+                                        spec.mastery_effects.insert(n, eff);
+                                    }
+                                }
+                                _ => {}
+                            }
+                        }
+                        build.specs.push(spec);
+                        if !is_empty {
+                            in_spec = true;
+                        }
+                    }
+                    "Socket" if in_spec => {
+                        if let Some(spec) = build.specs.last_mut() {
+                            let (mut node, mut item) = (None, None);
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                match attr.key.as_ref() {
+                                    "nodeId" => node = v.parse::<u32>().ok(),
+                                    "itemId" => item = v.parse::<u32>().ok(),
+                                    _ => {}
+                                }
+                            }
+                            if let (Some(n), Some(i)) = (node, item) {
+                                spec.jewel_sockets.insert(n, i);
+                            }
+                        }
+                    }
+                    "Items" => {
+                        for attr in e.attributes().flatten() {
+                            if attr.key.as_ref() == "activeItemSet" {
+                                build.active_item_set = attr
+                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                    .parse()
+                                    .unwrap_or(1);
+                            }
+                        }
+                    }
+                    "Item" => {
+                        let mut id = 0u32;
+                        for attr in e.attributes().flatten() {
+                            if attr.key.as_ref() == "id" {
+                                id = attr
+                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                    .parse()
+                                    .unwrap_or(0);
+                            }
+                        }
+                        if !is_empty {
+                            current_item = Some((id, String::new(), FxHashMap::default()));
+                        }
+                    }
+                    "ModRange" => {
+                        if let Some((_, _, ranges)) = current_item.as_mut() {
+                            let (mut mid, mut r) = (None, None);
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                match attr.key.as_ref() {
+                                    "id" => mid = v.parse::<u32>().ok(),
+                                    "range" => r = v.parse::<f64>().ok(),
+                                    _ => {}
+                                }
+                            }
+                            if let (Some(mid), Some(r)) = (mid, r) {
+                                ranges.insert(mid, r);
+                            }
+                        }
+                    }
+                    "ItemSet" => {
+                        let mut set = ItemSet {
+                            id: 1,
+                            weapon_set: 1,
+                            ..Default::default()
+                        };
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            match attr.key.as_ref() {
+                                "id" => set.id = v.parse().unwrap_or(1),
+                                "title" => set.title = v,
+                                "weaponSet" => set.weapon_set = v.parse().unwrap_or(1),
+                                _ => {}
+                            }
+                        }
+                        build.item_sets.push(set);
+                    }
+                    "Slot" => {
+                        if let Some(set) = build.item_sets.last_mut() {
+                            let (mut name, mut item_id, mut active) = (None, 0u32, None);
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                match attr.key.as_ref() {
+                                    "name" => name = Some(v.into_owned()),
+                                    "itemId" => item_id = v.parse().unwrap_or(0),
+                                    "active" => active = Some(v == "true"),
+                                    _ => {}
+                                }
+                            }
+                            if let Some(name) = name {
+                                if let Some(a) = active {
+                                    set.active_slots.insert(name.clone(), a);
+                                }
+                                set.slots.insert(name, item_id);
+                            }
+                        }
+                    }
+                    "Skills" => {
+                        for attr in e.attributes().flatten() {
+                            if attr.key.as_ref() == "activeSkillSet" {
+                                build.active_skill_set = attr
+                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                    .parse()
+                                    .unwrap_or(1);
+                            }
+                        }
+                    }
+                    "SkillSet" => {
+                        let mut set = SkillSet {
+                            id: 1,
+                            ..Default::default()
+                        };
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            match attr.key.as_ref() {
+                                "id" => set.id = v.parse().unwrap_or(1),
+                                "title" => set.title = Some(v),
+                                _ => {}
+                            }
+                        }
+                        build.skill_sets.push(set);
+                    }
+                    "Skill" => {
+                        if build.skill_sets.is_empty() {
+                            build.skill_sets.push(SkillSet {
+                                id: 1,
+                                ..Default::default()
+                            });
+                        }
+                        let mut grp = SocketGroup {
+                            enabled: true,
+                            main_active_skill: 1,
+                            ..Default::default()
+                        };
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            match attr.key.as_ref() {
+                                "id" => grp.id = v.parse().unwrap_or(0),
+                                "label" => grp.label = v,
+                                "slot" => grp.slot = Some(v),
+                                "source" => grp.source = Some(v),
+                                "enabled" => grp.enabled = v != "false",
+                                "includeInFullDPS" => grp.include_in_full_dps = v == "true",
+                                "mainActiveSkill" => grp.main_active_skill = v.parse().unwrap_or(1),
+                                _ => {}
+                            }
+                        }
+                        if let Some(set) = build.skill_sets.last_mut() {
+                            set.groups.push(grp);
+                        }
+                    }
+                    "Gem" => {
+                        if let Some(grp) = build
+                            .skill_sets
+                            .last_mut()
+                            .and_then(|s| s.groups.last_mut())
+                        {
+                            let mut gem = Gem {
+                                level: 1,
+                                count: 1,
+                                enabled: true,
+                                ..Default::default()
+                            };
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                match attr.key.as_ref() {
+                                    "gemId" => gem.gem_id = v,
+                                    "skillId" => gem.skill_id = v,
+                                    "variantId" => gem.variant_id = Some(v),
+                                    "nameSpec" => gem.name_spec = v,
+                                    "level" => gem.level = v.parse().unwrap_or(1),
+                                    "quality" => gem.quality = v.parse().unwrap_or(0),
+                                    "count" => gem.count = v.parse().unwrap_or(1),
+                                    "enabled" => gem.enabled = v != "false",
+                                    "skillPart" => gem.skill_part = v.parse().ok(),
+                                    "skillMinion" => gem.skill_minion = Some(v),
+                                    _ => {}
+                                }
+                            }
+                            grp.gems.push(gem);
+                        }
+                    }
+                    "Config" => {
+                        for attr in e.attributes().flatten() {
+                            if attr.key.as_ref() == "activeConfigSet" {
+                                build.active_config_set = attr
+                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                    .parse()
+                                    .unwrap_or(1);
+                            }
+                        }
+                    }
+                    "ConfigSet" => {
+                        let mut cs = ConfigSet {
+                            id: 1,
+                            ..Default::default()
+                        };
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            match attr.key.as_ref() {
+                                "id" => cs.id = v.parse().unwrap_or(1),
+                                "title" => cs.title = v,
+                                _ => {}
+                            }
+                        }
+                        build.config_sets.push(cs);
+                    }
+                    "Input" | "Placeholder" => {
+                        if let Some(cs) = build.config_sets.last_mut() {
+                            let (mut name, mut val) = (None, None);
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                match attr.key.as_ref() {
+                                    "name" => name = Some(v.into_owned()),
+                                    "boolean" => val = Some(ConfigValue::Bool(v == "true")),
+                                    "number" => {
+                                        if let Ok(n) = v.parse::<f64>() {
+                                            val = Some(ConfigValue::Number(n));
+                                        }
+                                    }
+                                    "string" => val = Some(ConfigValue::String(v.into_owned())),
+                                    _ => {}
+                                }
+                            }
+                            if let (Some(name), Some(val)) = (name, val) {
+                                if e.name().as_ref() == "Input" {
+                                    cs.inputs.insert(name, val);
+                                } else {
+                                    cs.placeholders.insert(name, val);
+                                }
+                            }
+                        }
+                    }
+                    "CustomModifierBlock" => {
+                        if let Some(cs) = build.config_sets.last_mut() {
+                            let mut blk = CustomModBlock {
+                                enabled: true,
+                                ..Default::default()
+                            };
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                match attr.key.as_ref() {
+                                    "title" => blk.title = v,
+                                    "enabled" => blk.enabled = v != "false",
+                                    _ => {}
+                                }
+                            }
+                            cs.custom_mods.push(blk);
+                            if !is_empty {
+                                in_custom_mod = true;
+                            }
+                        }
+                    }
+                    "Notes" if !is_empty => {
+                        in_notes = true;
+                    }
+                    _ => {}
+                }
+            }
+            Event::Text(e) => {
+                let text = e.xml_content(XmlVersion::Explicit1_0).into_owned();
+                if let Some((_, raw, _)) = current_item.as_mut() {
+                    raw.push_str(&text);
+                } else if in_notes {
+                    build.notes.push_str(&text);
+                } else if in_custom_mod {
+                    if let Some(blk) = build
+                        .config_sets
+                        .last_mut()
+                        .and_then(|cs| cs.custom_mods.last_mut())
+                    {
+                        blk.text.push_str(&text);
+                    }
+                }
+            }
+            Event::End(ref e) => match e.name().as_ref() {
+                "Spec" => in_spec = false,
+                "Notes" => in_notes = false,
+                "CustomModifierBlock" => in_custom_mod = false,
+                "Item" => {
+                    if let Some((id, raw, ranges)) = current_item.take() {
+                        build.items.insert(id, parse_item_text(id, &raw, ranges));
+                    }
+                }
+                _ => {}
+            },
+            Event::Eof => break,
+            _ => {}
+        }
+    }
+
+    Ok(build)
+}
+
+pub fn write_build_xml(build: &Build) -> Result<String> {
+    let mut writer = Writer::new_with_indent(Vec::new(), b'\t', 1);
+    writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
+    let root = build.game.xml_root();
+    writer.write_event(Event::Start(BytesStart::new(root)))?;
+
+    let mut b_tag = BytesStart::new("Build");
+    let level_s = build.level.to_string();
+    let msg_s = build.main_socket_group.to_string();
+    b_tag.push_attribute(("level", level_s.as_str()));
+    b_tag.push_attribute(("targetVersion", build.target_version.as_str()));
+    b_tag.push_attribute(("className", build.class_name.as_str()));
+    b_tag.push_attribute(("ascendClassName", build.ascend_class_name.as_str()));
+    b_tag.push_attribute(("mainSocketGroup", msg_s.as_str()));
+    if let Some(bandit) = &build.bandit {
+        b_tag.push_attribute(("bandit", bandit.as_str()));
+    }
+    if let Some(maj) = &build.pantheon_major {
+        b_tag.push_attribute(("pantheonMajorGod", maj.as_str()));
+    }
+    if let Some(min) = &build.pantheon_minor {
+        b_tag.push_attribute(("pantheonMinorGod", min.as_str()));
+    }
+    writer.write_event(Event::Empty(b_tag))?;
+
+    let mut tree_tag = BytesStart::new("Tree");
+    let active_spec_s = build.active_spec.to_string();
+    tree_tag.push_attribute(("activeSpec", active_spec_s.as_str()));
+    writer.write_event(Event::Start(tree_tag))?;
+    for spec in &build.specs {
+        let mut s_tag = BytesStart::new("Spec");
+        if let Some(t) = &spec.title {
+            s_tag.push_attribute(("title", t.as_str()));
+        }
+        if let Some(v) = &spec.tree_version {
+            s_tag.push_attribute(("treeVersion", v.as_str()));
+        }
+        let cid = spec.class_id.to_string();
+        let aid = spec.ascend_class_id.to_string();
+        s_tag.push_attribute(("classId", cid.as_str()));
+        s_tag.push_attribute(("ascendClassId", aid.as_str()));
+        let mut nodes: Vec<u32> = spec.allocated.iter().copied().collect();
+        nodes.sort_unstable();
+        let nodes_s = nodes
+            .iter()
+            .map(u32::to_string)
+            .collect::<Vec<_>>()
+            .join(",");
+        s_tag.push_attribute(("nodes", nodes_s.as_str()));
+        let mut masteries: Vec<(u32, u32)> = spec.mastery_effects.iter().map(|(&n, &e)| (n, e)).collect();
+        masteries.sort_unstable();
+        let m_s = masteries
+            .iter()
+            .map(|(n, e)| format!("{{{n},{e}}}"))
+            .collect::<Vec<_>>()
+            .join(",");
+        if !m_s.is_empty() {
+            s_tag.push_attribute(("masteryEffects", m_s.as_str()));
+        }
+        writer.write_event(Event::Start(s_tag))?;
+        if !spec.jewel_sockets.is_empty() {
+            writer.write_event(Event::Start(BytesStart::new("Sockets")))?;
+            let mut sockets: Vec<(u32, u32)> = spec.jewel_sockets.iter().map(|(&n, &i)| (n, i)).collect();
+            sockets.sort_unstable();
+            for (n, i) in sockets {
+                let mut sock = BytesStart::new("Socket");
+                let ns = n.to_string();
+                let is = i.to_string();
+                sock.push_attribute(("nodeId", ns.as_str()));
+                sock.push_attribute(("itemId", is.as_str()));
+                writer.write_event(Event::Empty(sock))?;
+            }
+            writer.write_event(Event::End(BytesEnd::new("Sockets")))?;
+        }
+        writer.write_event(Event::End(BytesEnd::new("Spec")))?;
+    }
+    writer.write_event(Event::End(BytesEnd::new("Tree")))?;
+
+    let mut items_tag = BytesStart::new("Items");
+    let ais = build.active_item_set.to_string();
+    items_tag.push_attribute(("activeItemSet", ais.as_str()));
+    writer.write_event(Event::Start(items_tag))?;
+    let mut item_ids: Vec<u32> = build.items.keys().copied().collect();
+    item_ids.sort_unstable();
+    for id in item_ids {
+        let item = &build.items[&id];
+        let mut it = BytesStart::new("Item");
+        let ids = id.to_string();
+        it.push_attribute(("id", ids.as_str()));
+        writer.write_event(Event::Start(it))?;
+        writer.write_event(Event::Text(BytesText::new(&item.raw)))?;
+        writer.write_event(Event::End(BytesEnd::new("Item")))?;
+    }
+    for set in &build.item_sets {
+        let mut iset = BytesStart::new("ItemSet");
+        let sid = set.id.to_string();
+        let ws = set.weapon_set.to_string();
+        iset.push_attribute(("id", sid.as_str()));
+        iset.push_attribute(("title", set.title.as_str()));
+        iset.push_attribute(("weaponSet", ws.as_str()));
+        writer.write_event(Event::Start(iset))?;
+        let mut slots: Vec<(&String, &u32)> = set.slots.iter().collect();
+        slots.sort_by_key(|(k, _)| *k);
+        for (name, &item_id) in slots {
+            let mut s = BytesStart::new("Slot");
+            let iid = item_id.to_string();
+            s.push_attribute(("name", name.as_str()));
+            s.push_attribute(("itemId", iid.as_str()));
+            if let Some(&active) = set.active_slots.get(name) {
+                s.push_attribute(("active", if active { "true" } else { "false" }));
+            }
+            writer.write_event(Event::Empty(s))?;
+        }
+        writer.write_event(Event::End(BytesEnd::new("ItemSet")))?;
+    }
+    writer.write_event(Event::End(BytesEnd::new("Items")))?;
+
+    let mut skills_tag = BytesStart::new("Skills");
+    let ass = build.active_skill_set.to_string();
+    skills_tag.push_attribute(("activeSkillSet", ass.as_str()));
+    writer.write_event(Event::Start(skills_tag))?;
+    for set in &build.skill_sets {
+        let mut ss = BytesStart::new("SkillSet");
+        let sid = set.id.to_string();
+        ss.push_attribute(("id", sid.as_str()));
+        if let Some(t) = &set.title {
+            ss.push_attribute(("title", t.as_str()));
+        }
+        writer.write_event(Event::Start(ss))?;
+        for grp in &set.groups {
+            let mut sg = BytesStart::new("Skill");
+            let gid = grp.id.to_string();
+            let mas = grp.main_active_skill.to_string();
+            sg.push_attribute(("id", gid.as_str()));
+            sg.push_attribute(("label", grp.label.as_str()));
+            sg.push_attribute(("enabled", if grp.enabled { "true" } else { "false" }));
+            sg.push_attribute((
+                "includeInFullDPS",
+                if grp.include_in_full_dps { "true" } else { "false" },
+            ));
+            sg.push_attribute(("mainActiveSkill", mas.as_str()));
+            if let Some(slot) = &grp.slot {
+                sg.push_attribute(("slot", slot.as_str()));
+            }
+            if let Some(src) = &grp.source {
+                sg.push_attribute(("source", src.as_str()));
+            }
+            writer.write_event(Event::Start(sg))?;
+            for gem in &grp.gems {
+                let mut g = BytesStart::new("Gem");
+                let lvl = gem.level.to_string();
+                let qual = gem.quality.to_string();
+                let cnt = gem.count.to_string();
+                g.push_attribute(("gemId", gem.gem_id.as_str()));
+                g.push_attribute(("skillId", gem.skill_id.as_str()));
+                g.push_attribute(("nameSpec", gem.name_spec.as_str()));
+                g.push_attribute(("level", lvl.as_str()));
+                g.push_attribute(("quality", qual.as_str()));
+                g.push_attribute(("count", cnt.as_str()));
+                g.push_attribute(("enabled", if gem.enabled { "true" } else { "false" }));
+                writer.write_event(Event::Empty(g))?;
+            }
+            writer.write_event(Event::End(BytesEnd::new("Skill")))?;
+        }
+        writer.write_event(Event::End(BytesEnd::new("SkillSet")))?;
+    }
+    writer.write_event(Event::End(BytesEnd::new("Skills")))?;
+
+    let mut cfg_tag = BytesStart::new("Config");
+    let acs = build.active_config_set.to_string();
+    cfg_tag.push_attribute(("activeConfigSet", acs.as_str()));
+    writer.write_event(Event::Start(cfg_tag))?;
+    for cs in &build.config_sets {
+        let mut cset = BytesStart::new("ConfigSet");
+        let cid = cs.id.to_string();
+        cset.push_attribute(("id", cid.as_str()));
+        cset.push_attribute(("title", cs.title.as_str()));
+        writer.write_event(Event::Start(cset))?;
+        let mut keys: Vec<&String> = cs.inputs.keys().collect();
+        keys.sort();
+        for k in keys {
+            let mut inp = BytesStart::new("Input");
+            inp.push_attribute(("name", k.as_str()));
+            match &cs.inputs[k] {
+                ConfigValue::Bool(b) => {
+                    inp.push_attribute(("boolean", if *b { "true" } else { "false" }));
+                }
+                ConfigValue::Number(n) => {
+                    let ns = n.to_string();
+                    inp.push_attribute(("number", ns.as_str()));
+                }
+                ConfigValue::String(s) => {
+                    inp.push_attribute(("string", s.as_str()));
+                }
+            }
+            writer.write_event(Event::Empty(inp))?;
+        }
+        writer.write_event(Event::End(BytesEnd::new("ConfigSet")))?;
+    }
+    writer.write_event(Event::End(BytesEnd::new("Config")))?;
+
+    writer.write_event(Event::Start(BytesStart::new("Notes")))?;
+    if !build.notes.is_empty() {
+        writer.write_event(Event::Text(BytesText::new(&build.notes)))?;
+    }
+    writer.write_event(Event::End(BytesEnd::new("Notes")))?;
+
+    writer.write_event(Event::End(BytesEnd::new(root)))?;
+    Ok(String::from_utf8(writer.into_inner())?)
+}
+
+fn parse_masteries(raw: &str) -> Vec<(NodeId, u32)> {
+    let mut out = Vec::new();
+    let mut rest = raw;
+    while let Some(open) = rest.find('{') {
+        rest = &rest[open + 1..];
+        let Some(close) = rest.find('}') else {
+            break;
+        };
+        if let Some((a, b)) = rest[..close].split_once(',') {
+            if let (Ok(n), Ok(e)) = (a.trim().parse::<u32>(), b.trim().parse::<u32>()) {
+                out.push((n, e));
+            }
+        }
+        rest = &rest[close + 1..];
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn round_trips_full_poe2_and_poe1_build_xml() {
+        let xml = r#"<?xml version="1.0" encoding="UTF-8"?>
+<PathOfBuilding2>
+	<Build level="98" targetVersion="0_1" className="Huntress" ascendClassName="Spirit Walker" mainSocketGroup="2"/>
+	<Tree activeSpec="1">
+		<Spec treeVersion="1_0" classId="2" ascendClassId="1" nodes="4,16,30" masteryEffects="{100,200}">
+			<Sockets>
+				<Socket nodeId="6230" itemId="1"/>
+			</Sockets>
+		</Spec>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="1">
+Rarity: RARE
+Pain Loop
+Amethyst Ring
+Implicits: 1
+{range:0.5}+(7-13)% to Chaos Resistance
+{range:1}+(35-40)% to Fire Resistance
+		</Item>
+		<ItemSet id="1" title="Default" weaponSet="1">
+			<Slot name="Ring 1" itemId="1"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1">
+			<Skill id="1" label="Main" enabled="true" includeInFullDPS="true" mainActiveSkill="1">
+				<Gem gemId="SkillGemArc" skillId="ArcPlayer" nameSpec="Arc" level="20" quality="20" count="1" enabled="true"/>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Config activeConfigSet="1">
+		<ConfigSet id="1" title="Default">
+			<Input name="conditionCritRecently" boolean="true"/>
+			<Input name="enemyLevel" number="82"/>
+		</ConfigSet>
+	</Config>
+	<Notes>Test build notes</Notes>
+</PathOfBuilding2>"#;
+
+        let parsed = parse_build_xml(xml).unwrap();
+        assert_eq!(parsed.game, Game::Poe2);
+        assert_eq!(parsed.level, 98);
+        assert_eq!(parsed.specs[0].allocated.len(), 3);
+        assert_eq!(parsed.items[&1].explicits[0].text, "+40% to Fire Resistance");
+        assert_eq!(parsed.skill_sets[0].groups[0].gems[0].name_spec, "Arc");
+        assert_eq!(parsed.notes.trim(), "Test build notes");
+
+        let written = write_build_xml(&parsed).unwrap();
+        let reparsed = parse_build_xml(&written).unwrap();
+        assert_eq!(reparsed.game, parsed.game);
+        assert_eq!(reparsed.level, parsed.level);
+        assert_eq!(reparsed.specs[0].allocated, parsed.specs[0].allocated);
+        assert_eq!(reparsed.specs[0].mastery_effects, parsed.specs[0].mastery_effects);
+        assert_eq!(reparsed.items[&1].explicits[0].text, "+40% to Fire Resistance");
+        assert_eq!(reparsed.skill_sets[0].groups[0].gems[0].level, 20);
+        assert_eq!(reparsed.notes, parsed.notes);
+    }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "redux-calc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Dual-game Path of Exile 1 and 2 calculation engine with zero-cost breakdown specialization."
+
+[dependencies]
+redux-core = { path = "../redux-core" }
+redux-mods = { path = "../redux-mods" }
+rustc-hash = "2"
+serde.workspace = true
+
+[lints]
+workspace = true

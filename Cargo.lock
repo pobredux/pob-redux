@@ -3996,6 +3996,7 @@ dependencies = [
  "log",
  "mimalloc",
  "mlua",
+ "redux-core",
  "reqwest",
  "rustls",
  "serde",
@@ -4445,6 +4446,97 @@ checksum = "60dc65c0ff1a7ae1294b0c67b9f14baf70b644404010370171787bfac1038fc0"
 dependencies = [
  "libredox",
  "thiserror 2.0.21",
+]
+
+[[package]]
+name = "redux-calc"
+version = "0.9.68"
+dependencies = [
+ "redux-core",
+ "redux-mods",
+ "rustc-hash",
+ "serde",
+]
+
+[[package]]
+name = "redux-core"
+version = "0.9.68"
+dependencies = [
+ "base64 0.23.1",
+ "flate2",
+ "quick-xml 0.42.0",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "redux-data"
+version = "0.9.68"
+dependencies = [
+ "crc32fast",
+ "redux-core",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "zstd",
+]
+
+[[package]]
+name = "redux-engine"
+version = "0.9.68"
+dependencies = [
+ "anyhow",
+ "clap",
+ "mimalloc",
+ "redux-calc",
+ "redux-core",
+ "redux-data",
+ "redux-mods",
+ "redux-opt",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "redux-mods"
+version = "0.9.68"
+dependencies = [
+ "bitflags 2.13.2",
+ "bumpalo",
+ "rayon",
+ "rustc-hash",
+ "serde",
+ "serde_json",
+ "smallvec",
+]
+
+[[package]]
+name = "redux-opt"
+version = "0.9.68"
+dependencies = [
+ "bumpalo",
+ "rayon",
+ "redux-calc",
+ "redux-core",
+ "redux-mods",
+ "rustc-hash",
+ "serde",
+]
+
+[[package]]
+name = "redux-upstream-watch"
+version = "0.9.68"
+dependencies = [
+ "anyhow",
+ "clap",
+ "redux-core",
+ "serde",
+ "serde_json",
+ "toml",
 ]
 
 [[package]]
@@ -5187,6 +5279,9 @@ name = "smallvec"
 version = "1.16.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f9395f0f0eee849a9b707b2f06bb92a6a422090e2123bb2ef8e87a0e61892a8e"
+dependencies = [
+ "serde",
+]
 
 [[package]]
 name = "smappservice-rs"

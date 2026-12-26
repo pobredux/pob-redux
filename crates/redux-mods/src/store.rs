@@ -1,0 +1,359 @@
+use crate::{CondId, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
+
+#[derive(Clone, Debug)]
+pub struct BreakdownEntry {
+    pub stat: StatId,
+    pub ty: ModType,
+    pub effective_value: f64,
+    pub source_id: u32,
+}
+
+pub trait BreakdownSink {
+    fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32);
+}
+
+#[derive(Default, Clone, Copy)]
+pub struct NoopBreakdown;
+
+impl BreakdownSink for NoopBreakdown {
+    #[inline(always)]
+    fn record(&mut self, _stat: StatId, _ty: ModType, _effective_value: f64, _source_id: u32) {}
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct RecordingBreakdown {
+    pub entries: Vec<BreakdownEntry>,
+}
+
+impl BreakdownSink for RecordingBreakdown {
+    fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32) {
+        self.entries.push(BreakdownEntry {
+            stat,
+            ty,
+            effective_value,
+            source_id,
+        });
+    }
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct EvalContext {
+    pub flags: ModFlags,
+    pub keyword_flags: KeywordFlags,
+    pub conditions: Vec<bool>,
+    pub stat_values: Vec<f64>,
+}
+
+impl EvalContext {
+    pub fn with_flags(flags: ModFlags, keyword_flags: KeywordFlags) -> Self {
+        Self {
+            flags,
+            keyword_flags,
+            conditions: Vec::new(),
+            stat_values: Vec::new(),
+        }
+    }
+
+    pub fn set_condition(&mut self, id: CondId, value: bool) {
+        let idx = id.0 as usize;
+        if idx >= self.conditions.len() {
+            self.conditions.resize(idx + 1, false);
+        }
+        self.conditions[idx] = value;
+    }
+
+    pub fn set_stat_value(&mut self, id: StatId, value: f64) {
+        let idx = id.0 as usize;
+        if idx >= self.stat_values.len() {
+            self.stat_values.resize(idx + 1, 0.0);
+        }
+        self.stat_values[idx] = value;
+    }
+
+    #[inline(always)]
+    pub fn condition(&self, id: CondId) -> bool {
+        self.conditions.get(id.0 as usize).copied().unwrap_or(false)
+    }
+
+    #[inline(always)]
+    pub fn stat_value(&self, id: StatId) -> f64 {
+        self.stat_values.get(id.0 as usize).copied().unwrap_or(0.0)
+    }
+}
+
+#[derive(Default, Clone, Debug)]
+pub struct ModDb {
+    buckets: Vec<Vec<Modifier>>,
+}
+
+impl ModDb {
+    pub fn with_stat_capacity(stats: usize) -> Self {
+        Self {
+            buckets: vec![Vec::new(); stats],
+        }
+    }
+
+    pub fn add(&mut self, modifier: Modifier) {
+        let idx = modifier.stat.0 as usize;
+        if idx >= self.buckets.len() {
+            self.buckets.resize_with(idx + 1, Vec::new);
+        }
+        self.buckets[idx].push(modifier);
+    }
+
+    pub fn extend<I: IntoIterator<Item = Modifier>>(&mut self, iter: I) {
+        for m in iter {
+            self.add(m);
+        }
+    }
+
+    #[inline(always)]
+    pub fn slice(&self, stat: StatId) -> &[Modifier] {
+        self.buckets
+            .get(stat.0 as usize)
+            .map(Vec::as_slice)
+            .unwrap_or(&[])
+    }
+
+    pub fn overlay<'base, 'ov>(&'base self, overlay: &'ov [Modifier]) -> LayeredModStore<'base, 'ov> {
+        LayeredModStore {
+            base: self,
+            overlay,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+pub struct LayeredModStore<'base, 'ov> {
+    base: &'base ModDb,
+    overlay: &'ov [Modifier],
+}
+
+impl<'base, 'ov> LayeredModStore<'base, 'ov> {
+    #[inline(always)]
+    fn eval_mod(m: &Modifier, ctx: &EvalContext) -> Option<f64> {
+        if !ctx.flags.matches(m.flags) || !ctx.keyword_flags.matches_any(m.keyword_flags) {
+            return None;
+        }
+        let mut scale = 1.0;
+        for tag in &m.tags {
+            match *tag {
+                ModTag::Condition { id, neg } => {
+                    if ctx.condition(id) == neg {
+                        return None;
+                    }
+                }
+                ModTag::Multiplier { stat, div, limit } => {
+                    let mut mult = (ctx.stat_value(stat) / div).floor();
+                    if let Some(cap) = limit {
+                        mult = mult.min(cap);
+                    }
+                    if mult <= 0.0 {
+                        return None;
+                    }
+                    scale *= mult;
+                }
+                ModTag::StatThreshold {
+                    stat,
+                    threshold,
+                    upper,
+                } => {
+                    let v = ctx.stat_value(stat);
+                    if upper {
+                        if v > threshold {
+                            return None;
+                        }
+                    } else if v < threshold {
+                        return None;
+                    }
+                }
+            }
+        }
+        Some(m.value * scale)
+    }
+
+    #[inline(always)]
+    fn for_each_matching<F>(&self, stat: StatId, ty: ModType, ctx: &EvalContext, mut f: F)
+    where
+        F: FnMut(f64, u32),
+    {
+        for m in self.base.slice(stat) {
+            if m.ty == ty {
+                if let Some(v) = Self::eval_mod(m, ctx) {
+                    f(v, m.source_id);
+                }
+            }
+        }
+        for m in self.overlay {
+            if m.stat == stat && m.ty == ty {
+                if let Some(v) = Self::eval_mod(m, ctx) {
+                    f(v, m.source_id);
+                }
+            }
+        }
+    }
+
+    pub fn sum<B: BreakdownSink>(
+        &self,
+        ty: ModType,
+        stat: StatId,
+        ctx: &EvalContext,
+        sink: &mut B,
+    ) -> f64 {
+        let mut total = 0.0;
+        self.for_each_matching(stat, ty, ctx, |v, src| {
+            total += v;
+            sink.record(stat, ty, v, src);
+        });
+        total
+    }
+
+    pub fn more<B: BreakdownSink>(
+        &self,
+        stat: StatId,
+        ctx: &EvalContext,
+        sink: &mut B,
+    ) -> f64 {
+        let mut prod = 1.0;
+        self.for_each_matching(stat, ModType::More, ctx, |v, src| {
+            prod *= (1.0 + v / 100.0).max(0.0);
+            sink.record(stat, ModType::More, v, src);
+        });
+        prod
+    }
+
+    pub fn flag(&self, stat: StatId, ctx: &EvalContext) -> bool {
+        let mut found = false;
+        self.for_each_matching(stat, ModType::Flag, ctx, |v, _| {
+            if v != 0.0 {
+                found = true;
+            }
+        });
+        found
+    }
+
+    pub fn override_val<B: BreakdownSink>(
+        &self,
+        stat: StatId,
+        ctx: &EvalContext,
+        sink: &mut B,
+    ) -> Option<f64> {
+        let mut best: Option<(f64, u32)> = None;
+        self.for_each_matching(stat, ModType::Override, ctx, |v, src| {
+            best = Some((v, src));
+        });
+        if let Some((v, src)) = best {
+            sink.record(stat, ModType::Override, v, src);
+            Some(v)
+        } else {
+            None
+        }
+    }
+
+    pub fn calc_value<B: BreakdownSink>(
+        &self,
+        stat: StatId,
+        base_add: f64,
+        ctx: &EvalContext,
+        sink: &mut B,
+    ) -> f64 {
+        if let Some(ov) = self.override_val(stat, ctx, sink) {
+            return ov;
+        }
+        let base = base_add + self.sum(ModType::Base, stat, ctx, sink);
+        let inc = self.sum(ModType::Inc, stat, ctx, sink);
+        let more = self.more(stat, ctx, sink);
+        let mut val = base * (1.0 + inc / 100.0).max(0.0) * more;
+        let mut min_bound: Option<f64> = None;
+        self.for_each_matching(stat, ModType::Min, ctx, |v, _| {
+            min_bound = Some(min_bound.map_or(v, |curr| curr.max(v)));
+        });
+        let mut max_bound: Option<f64> = None;
+        self.for_each_matching(stat, ModType::Max, ctx, |v, _| {
+            max_bound = Some(max_bound.map_or(v, |curr| curr.min(v)));
+        });
+        if let Some(lo) = min_bound {
+            val = val.max(lo);
+        }
+        if let Some(hi) = max_bound {
+            val = val.min(hi);
+        }
+        val
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::StatInterner;
+    use bumpalo::Bump;
+    use rayon::prelude::*;
+
+    #[test]
+    fn aggregates_base_inc_more_conditions_and_overlay() {
+        let mut interner = StatInterner::new();
+        let life = interner.intern("Life");
+        let str_stat = interner.intern("Str");
+        let low_life = CondId(0);
+
+        let mut db = ModDb::with_stat_capacity(interner.len());
+        db.add(Modifier::new(life, ModType::Base, 50.0).with_source(1));
+        db.add(Modifier::new(life, ModType::Inc, 100.0).with_source(2));
+        db.add(Modifier::new(life, ModType::More, 20.0).with_source(3));
+        db.add(
+            Modifier::new(life, ModType::Base, 1.0)
+                .with_source(4)
+                .with_tag(ModTag::Multiplier {
+                    stat: str_stat,
+                    div: 2.0,
+                    limit: None,
+                }),
+        );
+        db.add(
+            Modifier::new(life, ModType::Inc, 50.0)
+                .with_source(5)
+                .with_tag(ModTag::Condition {
+                    id: low_life,
+                    neg: false,
+                }),
+        );
+
+        let mut ctx = EvalContext::default();
+        ctx.set_stat_value(str_stat, 100.0);
+
+        let mut sink = RecordingBreakdown::default();
+        let base_life = db.overlay(&[]).calc_value(life, 100.0, &ctx, &mut sink);
+        assert!((base_life - 480.0).abs() < 1e-9);
+        assert_eq!(sink.entries.len(), 4);
+
+        let extra = [Modifier::new(life, ModType::Inc, 10.0).with_source(99)];
+        let with_node = db
+            .overlay(&extra)
+            .calc_value(life, 100.0, &ctx, &mut NoopBreakdown);
+        assert!((with_node - 504.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn scores_thousands_of_candidates_in_parallel_without_cloning_base() {
+        let mut interner = StatInterner::new();
+        let life = interner.intern("Life");
+        let mut db = ModDb::with_stat_capacity(interner.len());
+        db.add(Modifier::new(life, ModType::Base, 1200.0));
+        db.add(Modifier::new(life, ModType::Inc, 150.0));
+        db.add(Modifier::new(life, ModType::More, 10.0));
+
+        let ctx = EvalContext::default();
+        let scores: Vec<f64> = (0u32..5000)
+            .into_par_iter()
+            .map_init(Bump::new, |arena, i| {
+                arena.reset();
+                let cand = arena.alloc([Modifier::new(life, ModType::Inc, (i % 20) as f64)]);
+                db.overlay(cand)
+                    .calc_value(life, 100.0, &ctx, &mut NoopBreakdown)
+            })
+            .collect();
+
+        assert_eq!(scores.len(), 5000);
+        assert!((scores[10] - (1300.0 * 2.6 * 1.1)).abs() < 1e-9);
+    }
+}

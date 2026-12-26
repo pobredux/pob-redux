@@ -3,6 +3,7 @@ use std::time::Instant;
 
 use mlua::serde::{DeserializeOptions, SerializeOptions};
 use mlua::{Function, Lua, LuaOptions, LuaSerdeExt, StdLib, Table, Value as LuaValue};
+use redux_core::{BackendMode, EngineBackend, Game};
 use serde_json::Value;
 
 use crate::cache::{self, LuaCache};
@@ -33,6 +34,7 @@ pub struct EngineConfig {
 pub struct Engine {
     lua: Lua,
     methods: Table,
+    game: Game,
     started: Instant,
     pub boot_ms: u128,
 }
@@ -93,10 +95,19 @@ impl Engine {
         let rune_ids: Table = lua.load(RUNE_IDS_LUA).set_name("rune_ids.lua").eval()?;
         globals.set("__rune_ids", rune_ids)?;
         let methods: Table = lua.load(BRIDGE_LUA).set_name("bridge.lua").eval()?;
+        let is_poe2: bool = lua
+            .load(r#"return tostring(APP_NAME or ""):find("PoE2", 1, true) ~= nil or tostring(liveTargetVersion or ""):match("^0_") ~= nil"#)
+            .eval()
+            .unwrap_or(true);
+        let game = if is_poe2 { Game::Poe2 } else { Game::Poe1 };
 
         let boot_ms = t0.elapsed().as_millis();
         log::info!("pob-engine booted in {boot_ms} ms");
-        Ok(Self { lua, methods, started: t0, boot_ms })
+        Ok(Self { lua, methods, game, started: t0, boot_ms })
+    }
+
+    pub fn game(&self) -> Game {
+        self.game
     }
 
     pub fn uptime_ms(&self) -> u128 {
@@ -171,5 +182,37 @@ impl Engine {
             LuaValue::Nil => Value::Null,
             v => self.lua.from_value_with(v, de)?,
         })
+    }
+}
+
+impl EngineBackend for Engine {
+    fn game(&self) -> Game {
+        self.game
+    }
+
+    fn mode(&self) -> BackendMode {
+        BackendMode::Lua
+    }
+
+    fn uptime_ms(&self) -> u128 {
+        self.uptime_ms()
+    }
+
+    fn method_names(&self) -> redux_core::Result<Vec<String>> {
+        self.method_names()
+            .map_err(|e| redux_core::Error::Backend(e.to_string()))
+    }
+
+    fn call(&self, method: &str, params: &Value) -> redux_core::Result<Value> {
+        self.call(method, params)
+            .map_err(|e| redux_core::Error::Backend(e.to_string()))
+    }
+
+    fn hold_idle_work(&self) -> bool {
+        self.hold_idle_work()
+    }
+
+    fn idle_step(&self) -> bool {
+        self.idle_step()
     }
 }

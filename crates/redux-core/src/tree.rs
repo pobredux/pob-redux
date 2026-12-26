@@ -1,0 +1,419 @@
+use std::collections::VecDeque;
+use std::path::Path;
+
+use rustc_hash::{FxHashMap, FxHashSet};
+use serde::Deserialize;
+
+use crate::{Error, Result};
+
+pub type NodeId = u32;
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, PartialOrd, Ord)]
+pub struct NodeIdx(pub u32);
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NodeKind {
+    Normal,
+    Notable,
+    Keystone,
+    Socket,
+    Mastery,
+    ClassStart,
+    AscendancyStart,
+    OnlyImage,
+}
+
+#[derive(Clone, Debug)]
+pub struct Node {
+    pub id: NodeId,
+    pub string_id: Option<String>,
+    pub name: String,
+    pub kind: NodeKind,
+    pub ascendancy: Option<String>,
+    pub class_start_index: Option<u32>,
+    pub stats: Vec<String>,
+    pub neighbors: Vec<NodeIdx>,
+}
+
+#[derive(Clone, Debug)]
+pub struct PassiveTree {
+    nodes: Vec<Node>,
+    by_id: FxHashMap<NodeId, NodeIdx>,
+    by_string_id: FxHashMap<String, NodeIdx>,
+    class_starts: FxHashMap<u32, NodeIdx>,
+    class_starts_by_name: FxHashMap<String, NodeIdx>,
+}
+
+#[derive(Deserialize)]
+struct RawTree {
+    nodes: FxHashMap<String, RawNode>,
+    #[serde(default)]
+    classes: Vec<RawClassMeta>,
+}
+
+#[derive(Deserialize)]
+struct RawClassMeta {
+    #[serde(default)]
+    name: String,
+    #[serde(rename = "integerId")]
+    integer_id: Option<u32>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawNode {
+    skill: Option<u32>,
+    string_id: Option<String>,
+    #[serde(default)]
+    name: String,
+    #[serde(default)]
+    stats: Vec<String>,
+    ascendancy_name: Option<String>,
+    class_start_index: Option<u32>,
+    #[serde(default)]
+    classes_start: Vec<String>,
+    #[serde(default)]
+    is_notable: bool,
+    #[serde(default)]
+    is_keystone: bool,
+    #[serde(default)]
+    is_jewel_socket: bool,
+    #[serde(default)]
+    is_mastery: bool,
+    #[serde(default)]
+    is_ascendancy_start: bool,
+    #[serde(default)]
+    is_only_image: bool,
+    #[serde(default)]
+    connections: Vec<RawConnection>,
+    #[serde(default, rename = "out")]
+    out_edges: Vec<String>,
+    #[serde(default, rename = "in")]
+    in_edges: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct RawConnection {
+    id: u32,
+}
+
+impl PassiveTree {
+    pub fn from_json_file(path: &Path) -> Result<Self> {
+        let text = std::fs::read_to_string(path)?;
+        Self::from_json_str(&text)
+    }
+
+    pub fn from_json_str(json: &str) -> Result<Self> {
+        let raw: RawTree = serde_json::from_str(json)?;
+        let mut entries: Vec<(NodeId, RawNode)> = Vec::with_capacity(raw.nodes.len());
+        for (k, node) in raw.nodes {
+            if k == "root" {
+                continue;
+            }
+            let id = node
+                .skill
+                .or_else(|| k.parse::<u32>().ok())
+                .ok_or_else(|| Error::InvalidData(format!("invalid node key '{k}'")))?;
+            entries.push((id, node));
+        }
+        entries.sort_unstable_by_key(|(id, _)| *id);
+
+        let mut class_name_to_id: FxHashMap<String, u32> = FxHashMap::default();
+        for (i, cls) in raw.classes.iter().enumerate() {
+            let cid = cls.integer_id.unwrap_or(i as u32);
+            if !cls.name.is_empty() {
+                class_name_to_id.insert(cls.name.clone(), cid);
+            }
+        }
+
+        let mut nodes = Vec::with_capacity(entries.len());
+        let mut by_id = FxHashMap::with_capacity_and_hasher(entries.len(), Default::default());
+        let mut by_string_id = FxHashMap::default();
+        let mut class_starts = FxHashMap::default();
+        let mut class_starts_by_name = FxHashMap::default();
+
+        for (i, (id, raw_node)) in entries.iter().enumerate() {
+            let idx = NodeIdx(i as u32);
+            by_id.insert(*id, idx);
+            if let Some(sid) = &raw_node.string_id {
+                by_string_id.insert(sid.clone(), idx);
+            }
+            if let Some(cls) = raw_node.class_start_index {
+                class_starts.insert(cls, idx);
+            }
+            for cname in &raw_node.classes_start {
+                class_starts_by_name.insert(cname.clone(), idx);
+                if let Some(&cid) = class_name_to_id.get(cname) {
+                    class_starts.insert(cid, idx);
+                }
+            }
+            let is_class_start =
+                raw_node.class_start_index.is_some() || !raw_node.classes_start.is_empty();
+            let kind = if is_class_start {
+                NodeKind::ClassStart
+            } else if raw_node.is_ascendancy_start {
+                NodeKind::AscendancyStart
+            } else if raw_node.is_only_image {
+                NodeKind::OnlyImage
+            } else if raw_node.is_keystone {
+                NodeKind::Keystone
+            } else if raw_node.is_mastery {
+                NodeKind::Mastery
+            } else if raw_node.is_jewel_socket {
+                NodeKind::Socket
+            } else if raw_node.is_notable {
+                NodeKind::Notable
+            } else {
+                NodeKind::Normal
+            };
+            nodes.push(Node {
+                id: *id,
+                string_id: raw_node.string_id.clone(),
+                name: raw_node.name.clone(),
+                kind,
+                ascendancy: raw_node.ascendancy_name.clone(),
+                class_start_index: raw_node.class_start_index,
+                stats: raw_node.stats.clone(),
+                neighbors: Vec::new(),
+            });
+        }
+
+        // PoE2 stores directed `connections`, PoE1 stores `in`/`out`; normalize to undirected edges.
+        for (i, (_, raw_node)) in entries.iter().enumerate() {
+            let from = NodeIdx(i as u32);
+            let mut add_edge = |target_id: NodeId| {
+                let Some(&to) = by_id.get(&target_id) else {
+                    return;
+                };
+                if from == to {
+                    return;
+                }
+                if !nodes[from.0 as usize].neighbors.contains(&to) {
+                    nodes[from.0 as usize].neighbors.push(to);
+                }
+                if !nodes[to.0 as usize].neighbors.contains(&from) {
+                    nodes[to.0 as usize].neighbors.push(from);
+                }
+            };
+            for c in &raw_node.connections {
+                add_edge(c.id);
+            }
+            for s in raw_node.out_edges.iter().chain(raw_node.in_edges.iter()) {
+                if let Ok(target_id) = s.parse::<u32>() {
+                    add_edge(target_id);
+                }
+            }
+        }
+
+        for node in &mut nodes {
+            node.neighbors.sort_unstable();
+        }
+
+        Ok(Self {
+            nodes,
+            by_id,
+            by_string_id,
+            class_starts,
+            class_starts_by_name,
+        })
+    }
+
+    pub fn len(&self) -> usize {
+        self.nodes.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.nodes.is_empty()
+    }
+
+    pub fn idx(&self, id: NodeId) -> Option<NodeIdx> {
+        self.by_id.get(&id).copied()
+    }
+
+    pub fn idx_by_string_id(&self, string_id: &str) -> Option<NodeIdx> {
+        self.by_string_id.get(string_id).copied()
+    }
+
+    pub fn node(&self, idx: NodeIdx) -> &Node {
+        &self.nodes[idx.0 as usize]
+    }
+
+    pub fn node_by_id(&self, id: NodeId) -> Option<&Node> {
+        self.idx(id).map(|i| self.node(i))
+    }
+
+    pub fn class_start(&self, class_id: u32) -> Option<NodeIdx> {
+        self.class_starts.get(&class_id).copied()
+    }
+
+    pub fn class_start_by_name(&self, name: &str) -> Option<NodeIdx> {
+        self.class_starts_by_name.get(name).copied()
+    }
+
+    pub fn nodes(&self) -> &[Node] {
+        &self.nodes
+    }
+
+    pub fn shortest_path(&self, allocated: &FxHashSet<NodeIdx>, target: NodeIdx) -> Option<Vec<NodeIdx>> {
+        if allocated.contains(&target) {
+            return Some(Vec::new());
+        }
+        let mut parent = vec![None; self.nodes.len()];
+        let mut visited = vec![false; self.nodes.len()];
+        let mut queue = VecDeque::new();
+
+        for &start in allocated {
+            let s = start.0 as usize;
+            if s < self.nodes.len() {
+                visited[s] = true;
+                queue.push_back(start);
+            }
+        }
+
+        while let Some(curr) = queue.pop_front() {
+            for &next in &self.nodes[curr.0 as usize].neighbors {
+                let n = next.0 as usize;
+                if visited[n] {
+                    continue;
+                }
+                let kind = self.nodes[n].kind;
+                if matches!(kind, NodeKind::ClassStart | NodeKind::OnlyImage) {
+                    continue;
+                }
+                visited[n] = true;
+                parent[n] = Some(curr);
+                if next == target {
+                    let mut path = Vec::new();
+                    let mut cur = target;
+                    while !allocated.contains(&cur) {
+                        path.push(cur);
+                        cur = parent[cur.0 as usize]?;
+                    }
+                    path.reverse();
+                    return Some(path);
+                }
+                if !matches!(kind, NodeKind::Mastery) {
+                    queue.push_back(next);
+                }
+            }
+        }
+        None
+    }
+
+    pub fn dependents_if_removed(
+        &self,
+        root: NodeIdx,
+        allocated: &FxHashSet<NodeIdx>,
+        remove: NodeIdx,
+    ) -> Vec<NodeIdx> {
+        if remove == root || !allocated.contains(&remove) {
+            return Vec::new();
+        }
+        let mut reachable = FxHashSet::default();
+        let mut queue = VecDeque::new();
+        if allocated.contains(&root) {
+            reachable.insert(root);
+            queue.push_back(root);
+        }
+        while let Some(curr) = queue.pop_front() {
+            for &next in &self.nodes[curr.0 as usize].neighbors {
+                if next == remove || !allocated.contains(&next) || !reachable.insert(next) {
+                    continue;
+                }
+                queue.push_back(next);
+            }
+        }
+        let mut dropped: Vec<NodeIdx> = allocated
+            .iter()
+            .copied()
+            .filter(|n| !reachable.contains(n))
+            .collect();
+        dropped.sort_unstable();
+        dropped
+    }
+
+    pub fn reachable_within_depth(
+        &self,
+        allocated: &FxHashSet<NodeIdx>,
+        max_depth: u32,
+    ) -> Vec<(NodeIdx, u32)> {
+        let mut dist = vec![u32::MAX; self.nodes.len()];
+        let mut queue = VecDeque::new();
+        for &start in allocated {
+            let s = start.0 as usize;
+            if s < self.nodes.len() {
+                dist[s] = 0;
+                queue.push_back(start);
+            }
+        }
+        let mut out = Vec::new();
+        while let Some(curr) = queue.pop_front() {
+            let d = dist[curr.0 as usize];
+            if d >= max_depth {
+                continue;
+            }
+            for &next in &self.nodes[curr.0 as usize].neighbors {
+                let n = next.0 as usize;
+                if dist[n] != u32::MAX {
+                    continue;
+                }
+                let kind = self.nodes[n].kind;
+                if matches!(kind, NodeKind::ClassStart | NodeKind::OnlyImage) {
+                    continue;
+                }
+                dist[n] = d + 1;
+                out.push((next, d + 1));
+                if !matches!(kind, NodeKind::Mastery) {
+                    queue.push_back(next);
+                }
+            }
+        }
+        out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const SAMPLE_JSON: &str = r#"{
+        "nodes": {
+            "1": { "skill": 1, "name": "Start", "classStartIndex": 0, "connections": [{"id": 2}] },
+            "2": { "skill": 2, "name": "Node A", "connections": [{"id": 3}] },
+            "3": { "skill": 3, "name": "Node B", "isNotable": true, "connections": [{"id": 4}] },
+            "4": { "skill": 4, "name": "Node C", "connections": [] }
+        }
+    }"#;
+
+    #[test]
+    fn computes_shortest_path_and_dependents() {
+        let tree = PassiveTree::from_json_str(SAMPLE_JSON).unwrap();
+        let n1 = tree.idx(1).unwrap();
+        let n2 = tree.idx(2).unwrap();
+        let n3 = tree.idx(3).unwrap();
+        let n4 = tree.idx(4).unwrap();
+
+        let mut alloc = FxHashSet::default();
+        alloc.insert(n1);
+        assert_eq!(tree.shortest_path(&alloc, n4).unwrap(), vec![n2, n3, n4]);
+
+        alloc.extend([n2, n3, n4]);
+        assert_eq!(tree.dependents_if_removed(n1, &alloc, n3), vec![n3, n4]);
+    }
+
+    #[test]
+    fn loads_real_poe2_and_poe1_trees_when_present() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let poe2 = root.join("trees/poe2/1_0/tree.json");
+        if poe2.is_file() {
+            let t = PassiveTree::from_json_file(&poe2).unwrap();
+            assert!(t.len() > 5000);
+        }
+        let poe1 = root.join("src-tauri/resources/pob1/TreeData/3_30/tree.json");
+        if poe1.is_file() {
+            let t = PassiveTree::from_json_file(&poe1).unwrap();
+            assert!(t.len() > 3000);
+            assert!(t.class_start(0).is_some());
+        }
+    }
+}
