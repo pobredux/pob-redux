@@ -41,6 +41,8 @@
   import SearchClear from "$lib/components/SearchClear.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
+  import TreeNodeIcon from "$lib/components/TreeNodeIcon.svelte";
+  import { diffTreeChange, pushTreeHistory, type TreeHistoryEntry, type TreeSnapshot } from "$lib/tree/history";
   import { isTextField, modKey, osKeys, shortcutKey } from "$lib/keys";
   import { attrKeyToken, attributeFor, type Attribute } from "$lib/tree/attr-keys";
   import { buildScope, recall, remember } from "$lib/view-memory";
@@ -64,7 +66,49 @@
   let baseModel: TreeModel | null = null;
   let modelKey = "";
   let assets: AssetStore | null = null;
+  let assetsState = $state.raw<AssetStore | null>(null);
   let assetsMissing = $state(false);
+  let treeHistory = $state.raw<TreeHistoryEntry[]>([]);
+  let historyOpen = $state(false);
+  let historyExpanded = $state<Set<number>>(new Set());
+  let historyWrap = $state<HTMLDivElement | null>(null);
+  let prevTreeSnap: TreeSnapshot | null = null;
+  let historySeq = 0;
+  const WS_ROMAN = ["", "I", "II", "III"] as const;
+  const latestHistory = $derived(treeHistory[0] ?? null);
+
+  function historyNodeIcon(id: number): string | null {
+    const n = model?.nodes.get(id);
+    if (!n) return null;
+    return overrides[String(id)]?.icon ?? ((allocated.has(id) && n.activeIcon) || n.icon);
+  }
+
+  function historyNodeName(id: number): string {
+    const n = model?.nodes.get(id);
+    return n?.name ? gameLocale.passive(n.name) : `#${id}`;
+  }
+
+  function historySymbol(kind: TreeHistoryEntry["kind"]): string {
+    return kind === "alloc" ? "+" : kind === "dealloc" ? "−" : "⇄";
+  }
+
+  function toggleHistoryExpand(seq: number) {
+    const next = new Set(historyExpanded);
+    if (next.has(seq)) next.delete(seq);
+    else next.add(seq);
+    historyExpanded = next;
+  }
+
+  function clearTreeHistory() {
+    treeHistory = [];
+    historyExpanded = new Set();
+    historyOpen = false;
+  }
+
+  function onHistoryJump(id: number) {
+    historyOpen = false;
+    jumpTo(id);
+  }
   const PREVIEW_DISMISSED = "pob-redux:tree-preview-dismissed";
   let previewDismissed = $state(localStorage.getItem(PREVIEW_DISMISSED));
   const onPreview = $derived(!!build.tree && !!build.meta?.previewTreeVersions.includes(build.tree.treeVersion));
@@ -2397,7 +2441,8 @@
       return;
     }
     const key = shortcutKey(e);
-    if (key === "Escape" && pins.length) pins = [];
+    if (key === "Escape" && historyOpen) historyOpen = false;
+    else if (key === "Escape" && pins.length) pins = [];
     else if (key === "Escape" && pinnedBase != null) pinnedBase = null;
     else if (key === "Escape" && focusNode !== null) clearFocus();
     else if (key === "Escape" && pathOn) void togglePath();
@@ -2520,6 +2565,41 @@
   const pinnedSpec = $derived(pinnedBase == null ? null : (build.specs.find((s) => s.index === pinnedBase) ?? null));
   const specCount = $derived(build.specs.length);
   const buildKey = $derived(build.info ? build.info.name + build.info.file : "");
+
+  $effect(() => {
+    const tree = build.tree;
+    if (!tree) {
+      prevTreeSnap = null;
+      treeHistory = [];
+      historyExpanded = new Set();
+      historyOpen = false;
+      return;
+    }
+    const key = `${buildKey}|${activeSpec?.index ?? 0}|${tree.treeVersion}`;
+    const snap: TreeSnapshot = {
+      key,
+      allocated: new Set(tree.allocatedNodes),
+      weaponSets: weaponSetMap(tree),
+    };
+    const res = diffTreeChange(prevTreeSnap, snap, ++historySeq, (id) => model?.nodes.get(id)?.kind);
+    prevTreeSnap = snap;
+    if (res.reset) {
+      treeHistory = [];
+      historyExpanded = new Set();
+      historyOpen = false;
+    } else if (res.entry) {
+      treeHistory = pushTreeHistory(treeHistory, res.entry);
+    }
+  });
+
+  $effect(() => {
+    if (!historyOpen) return;
+    const onDown = (ev: MouseEvent) => {
+      if (historyWrap && !historyWrap.contains(ev.target as Node)) historyOpen = false;
+    };
+    window.addEventListener("mousedown", onDown);
+    return () => window.removeEventListener("mousedown", onDown);
+  });
   $effect(() => {
     specCount;
     buildKey;
@@ -2681,6 +2761,7 @@
         modelKey = "";
         deriveModel();
         assets = store;
+      assetsState = store;
         assetsMissing = !store;
         if (store) {
           warmTreeArt(tree.model, store, build.info?.className, build.info?.ascendClassName);
@@ -2884,6 +2965,74 @@
       <span class="vr"></span>
       <button class="btn sm ghost icon" onclick={() => build.undo()} title={osKeys(m.tree_undo_title())} aria-label={m.tree_undo()}><Icon name="arrow-counter-clockwise" size={14} /></button>
       <button class="btn sm ghost icon" onclick={() => build.redo()} title={osKeys(m.tree_redo_title())} aria-label={m.tree_redo()}><Icon name="arrow-clockwise" size={14} /></button>
+      {#if latestHistory}
+        {const hWs = $derived(latestHistory.weaponSet)}
+        <div class="history-anchor" bind:this={historyWrap}>
+          <button
+            class={["btn sm history-chip", latestHistory.kind, { on: historyOpen }]}
+            aria-expanded={historyOpen}
+            title={m.tree_history_last_title()}
+            onclick={() => (historyOpen = !historyOpen)}
+          >
+            <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(latestHistory.nodeId)} size={18} active={latestHistory.kind !== "dealloc"} weaponSet={hWs} />
+            <span class={["history-sign", latestHistory.kind]}>{historySymbol(latestHistory.kind)}</span>
+            <span class="history-name">{historyNodeName(latestHistory.nodeId)}</span>
+            {#if hWs > 0}<span class="history-ws" style:color={SET_TINT[hWs]}>{WS_ROMAN[hWs]}</span>{/if}
+            {#if latestHistory.nodes.length > 1}<span class="dim num">+{latestHistory.nodes.length - 1}</span>{/if}
+          </button>
+          {#if historyOpen}
+            <div class="menu history-pop" role="menu">
+              <div class="history-head">
+                <span class="dim">{m.tree_history_title()}</span>
+                <button class="btn sm ghost history-clear" onclick={clearTreeHistory}>{m.tree_history_clear()}</button>
+              </div>
+              <div class="history-list">
+                {#each treeHistory as entry (entry.seq)}
+                  {const expanded = $derived(historyExpanded.has(entry.seq))}
+                  <div class="history-entry">
+                    <div class="history-row">
+                      <button class="mi history-jump" role="menuitem" onclick={() => onHistoryJump(entry.nodeId)}>
+                        <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(entry.nodeId)} size={20} active={entry.kind !== "dealloc"} weaponSet={entry.weaponSet} />
+                        <span class={["history-sign", entry.kind]}>{historySymbol(entry.kind)}</span>
+                        <span class="history-row-name">{historyNodeName(entry.nodeId)}</span>
+                        {#if entry.weaponSet > 0}
+                          <span class="history-ws" style:color={SET_TINT[entry.weaponSet]}>
+                            {#if entry.kind === "move" && entry.prevWeaponSet !== null && entry.prevWeaponSet > 0}{WS_ROMAN[entry.prevWeaponSet]}→{/if}{WS_ROMAN[entry.weaponSet]}
+                          </span>
+                        {:else if entry.kind === "move" && entry.prevWeaponSet !== null && entry.prevWeaponSet > 0}
+                          <span class="history-ws dim">{WS_ROMAN[entry.prevWeaponSet]}→M</span>
+                        {/if}
+                      </button>
+                      {#if entry.nodes.length > 1}
+                        <button
+                          class="btn sm ghost history-more"
+                          aria-expanded={expanded}
+                          title={m.tree_history_expand()}
+                          onclick={() => toggleHistoryExpand(entry.seq)}
+                        >
+                          <span class="dim num">+{entry.nodes.length - 1}</span>
+                          <Icon name={expanded ? "caret-up" : "caret-down"} size={10} />
+                        </button>
+                      {/if}
+                    </div>
+                    {#if expanded}
+                      <div class="history-sub">
+                        {#each entry.nodes as nid (nid)}
+                          <button class="mi history-sub-row" role="menuitem" onclick={() => onHistoryJump(nid)}>
+                            <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(nid)} size={16} active={entry.kind !== "dealloc"} weaponSet={entry.weaponSet} />
+                            <span class="history-row-name">{historyNodeName(nid)}</span>
+                            <span class="dim num">#{nid}</span>
+                          </button>
+                        {/each}
+                      </div>
+                    {/if}
+                  </div>
+                {/each}
+              </div>
+            </div>
+          {/if}
+        </div>
+      {/if}
       <MoreMenu label={m.tree_link_menu()} icon="link" items={linkMenu} />
       {#if game.isPoe1}
         <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
@@ -3916,6 +4065,106 @@
   .menu.mastery {
     min-width: 280px;
     max-width: 380px;
+  }
+  .history-anchor {
+    position: relative;
+  }
+  .history-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 210px;
+    padding-left: 4px;
+    padding-right: 7px;
+  }
+  .history-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .history-sign {
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    flex-shrink: 0;
+  }
+  .history-sign.alloc {
+    color: var(--good);
+  }
+  .history-sign.dealloc {
+    color: var(--bad);
+  }
+  .history-sign.move {
+    color: var(--warn);
+  }
+  .history-ws {
+    font-weight: 600;
+    font-size: var(--fs-xs);
+    flex-shrink: 0;
+  }
+  .history-pop {
+    top: calc(100% + 4px);
+    left: 0;
+    min-width: 260px;
+    max-width: 340px;
+    z-index: 20;
+  }
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 6px 4px;
+    font-size: var(--fs-xs);
+    border-bottom: 1px solid var(--line-0);
+  }
+  .history-clear {
+    font-size: var(--fs-xs);
+    padding: 2px 6px;
+    height: auto;
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .history-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .history-jump {
+    flex: 1;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: 7px;
+  }
+  .history-row-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .history-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 6px;
+    flex-shrink: 0;
+  }
+  .history-sub {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-left: 22px;
+    margin-bottom: 2px;
+  }
+  .history-sub-row {
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 3px 6px;
+    font-size: var(--fs-xs);
   }
   .mi.effect {
     flex-direction: column;
