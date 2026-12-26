@@ -4117,7 +4117,7 @@
     flex-shrink: 0;
   }
   .history-sign.alloc {
-    color: var(--good);
+    color: var(--ok);
   }
   .history-sign.dealloc {
     color: var(--bad);
@@ -4190,7 +4190,7 @@
     line-height: 1.2;
   }
   .history-deltas .pos {
-    color: var(--good);
+    color: var(--ok);
   }
   .history-deltas .neg {
     color: var(--bad);
