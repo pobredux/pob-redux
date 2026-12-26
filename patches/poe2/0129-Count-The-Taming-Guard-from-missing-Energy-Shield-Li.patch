@@ -1,0 +1,231 @@
+From 7f2fbba4f131d2e7a0b8a33d8db15c4e678fcc86 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Fri, 25 Dec 2026 14:18:51 -0800
+Subject: [PATCH 129/130] Count The Taming, Guard from missing Energy Shield,
+ Life lost to Chaos Skills and self-Ignite, and Armour Break on Critical Hits
+
+---
+ src/Data/SkillStatMap.lua     |  3 +++
+ src/Data/Skills/act_dex.lua   |  3 +++
+ src/Data/Skills/act_str.lua   |  6 ++++++
+ src/Modules/CalcDefence.lua   | 18 ++++++++++++++++++
+ src/Modules/CalcOffence.lua   | 13 +++++++++++++
+ src/Modules/ConfigOptions.lua |  3 +++
+ src/Modules/ModParser.lua     | 33 ++++++++++++++++++++++++++++++++-
+ 7 files changed, 78 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index be3343d72..ae95368f4 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3048,6 +3048,9 @@ return function(mod, flag, skill)
+ 	mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "SquallCold" }),
+ 	mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "SquallFire" }),
+ 	mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "SquallLightning" }),
++	mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "SquallCold", neg = true }, { type = "PercentStat", stat = "ColdGroundBoostChance", percent = 1 }),
++	mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "SquallFire", neg = true }, { type = "PercentStat", stat = "FireGroundBoostChance", percent = 1 }),
++	mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "SquallLightning", neg = true }, { type = "PercentStat", stat = "LightningGroundBoostChance", percent = 1 }),
+ },
+ ["active_skill_base_elemental_damage_to_deal_per_minute"] = {
+ 	skill("ColdDot", nil, { type = "Condition", var = "TornadoCold" }),
+diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
+index c61e2eba2..e1c21c755 100644
+--- a/src/Data/Skills/act_dex.lua
++++ b/src/Data/Skills/act_dex.lua
+@@ -10202,6 +10202,9 @@ skills["TwisterPlayer"] = {
+ 					mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "TwisterCold"}),
+ 					mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "TwisterFire"}),
+ 					mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "TwisterLightning"}),
++					mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "TwisterCold", neg = true }, { type = "PercentStat", stat = "ColdGroundBoostChance", percent = 1 }),
++					mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "TwisterFire", neg = true }, { type = "PercentStat", stat = "FireGroundBoostChance", percent = 1 }),
++					mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "TwisterLightning", neg = true }, { type = "PercentStat", stat = "LightningGroundBoostChance", percent = 1 }),
+ 				},
+ 				["twister_damage_+%_final_per_whirling_slash_stage"] = {
+ 					mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", var = "WhirlwindStages" }),
+diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
+index d42f284cb..603f94fb4 100644
+--- a/src/Data/Skills/act_str.lua
++++ b/src/Data/Skills/act_str.lua
+@@ -21971,6 +21971,9 @@ skills["ArcticCyclonePlayer"] = {
+ 					mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneCold" }),
+ 					mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneFire" }),
+ 					mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneLightning" }),
++					mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneCold", neg = true }, { type = "PercentStat", stat = "ColdGroundBoostChance", percent = 1 }),
++					mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneFire", neg = true }, { type = "PercentStat", stat = "FireGroundBoostChance", percent = 1 }),
++					mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneLightning", neg = true }, { type = "PercentStat", stat = "LightningGroundBoostChance", percent = 1 }),
+ 				},
+ 			},
+ 			baseFlags = {
+@@ -23994,6 +23997,9 @@ skills["CyclonePlayer"] = {
+ 					mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneCold" }),
+ 					mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneFire" }),
+ 					mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneLightning" }),
++					mod("SkillDamageGainAsCold", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneCold", neg = true }, { type = "PercentStat", stat = "ColdGroundBoostChance", percent = 1 }),
++					mod("SkillDamageGainAsFire", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneFire", neg = true }, { type = "PercentStat", stat = "FireGroundBoostChance", percent = 1 }),
++					mod("SkillDamageGainAsLightning", "BASE", nil, 0, 0, { type = "Condition", var = "CycloneLightning", neg = true }, { type = "PercentStat", stat = "LightningGroundBoostChance", percent = 1 }),
+ 				},
+ 			},
+ 			baseFlags = {
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index aa754d07d..0f39bc3bc 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -3318,6 +3318,11 @@ function calcs.buildDefenceEstimations(env, actor)
+ 
+ 	-- Guard
+ 	output.AnyGuard = false
++	local guardFromMissingES = modDB:Sum("BASE", nil, "GuardFromMissingEnergyShield") / 100 * (output.MissingEnergyShield or 0)
++	if guardFromMissingES > 0 then
++		modDB:NewMod("GuardAbsorbRate", "BASE", 100, "Missing Energy Shield")
++		modDB:NewMod("GuardAbsorbLimit", "MAX", guardFromMissingES, "Missing Energy Shield")
++	end
+ 	output["sharedGuardAbsorbRate"] = m_min(modDB:Sum("BASE", nil, "GuardAbsorbRate"), 100)
+ 	if output["sharedGuardAbsorbRate"] > 0 then
+ 		output.OnlySharedGuard = true
+@@ -4230,6 +4235,9 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		output.TotalBuildDegen = 0
+ 		for _, damageType in ipairs(dmgTypeList) do
+ 			local baseVal = modDB:Sum("BASE", nil, damageType.."Degen")
++			if damageType == "Fire" then
++				baseVal = baseVal + modDB:Sum("BASE", nil, "SelfIgniteFromCrit") / 100 * (output.Life + output.EnergyShield) * calcLib.mod(modDB, nil, "SelfIgniteEffect")
++			end
+ 			if baseVal > 0 then
+ 				for damageConvertedType, convertPercent in pairs(actor.damageOverTimeShiftTable[damageType]) do
+ 					if convertPercent > 0 then
+@@ -4278,6 +4286,8 @@ function calcs.buildDefenceEstimations(env, actor)
+ 				end
+ 			end
+ 		end
++		local chaosSkillLoss = modDB:Sum("BASE", nil, "LifeAndEnergyShieldLostPerChaosSkill") / 100 * modDB:Sum("BASE", nil, "Multiplier:ChaosSkillUsesPerSecond")
++		output.TotalBuildDegen = output.TotalBuildDegen + chaosSkillLoss * (output.Life + output.EnergyShield)
+ 		if output.TotalBuildDegen == 0 then
+ 			output.TotalBuildDegen = nil
+ 		else
+@@ -4352,6 +4362,14 @@ function calcs.buildDefenceEstimations(env, actor)
+ 					end
+ 				end
+ 			end
++			if chaosSkillLoss > 0 then
++				totalLifeDegen = totalLifeDegen + chaosSkillLoss * output.Life
++				totalEnergyShieldDegen = totalEnergyShieldDegen + chaosSkillLoss * output.EnergyShield
++				if breakdown then
++					t_insert(breakdown.NetLifeRegen.rowList, { type = "Chaos Skill use", degen = s_format("%.2f", chaosSkillLoss * output.Life) })
++					t_insert(breakdown.NetEnergyShieldRegen.rowList, { type = "Chaos Skill use", degen = s_format("%.2f", chaosSkillLoss * output.EnergyShield) })
++				end
++			end
+ 			output.NetLifeRegen = output.NetLifeRegen - totalLifeDegen
+ 			output.NetManaRegen = output.NetManaRegen - totalManaDegen
+ 			output.NetEnergyShieldRegen = output.NetEnergyShieldRegen - totalEnergyShieldDegen
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 80fbc3635..4dbe3db53 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -960,6 +960,9 @@ local function calcOffence(env, actor, activeSkill)
+ 
+ 	-- Calculate armour break
+ 	output.ArmourBreakPerHit = calcLib.val(skillModList, "ArmourBreakPerHit", skillCfg)
++	for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
++		output[element.."GroundBoostChance"] = m_min(skillModList:Sum("BASE", skillCfg, element.."GroundBoostChance"), 100)
++	end
+ 
+ 	local function getSkillNameFromFlag(skillModList, flag)
+ 		local sourceMod = skillModList:Tabulate("FLAG", nil, flag)
+@@ -5974,6 +5977,16 @@ local function calcOffence(env, actor, activeSkill)
+ 		-- Combine crit stats, average damage and DPS
+ 		combineStat("PreEffectiveCritChance", "AVERAGE")
+ 		combineStat("CritChance", "CRIT")
++	end
++	local critBreakBase, critBreakInc = skillModList:Sum("BASE", skillCfg, "ArmourBreakPerCrit"), skillModList:Sum("INC", skillCfg, "ArmourBreakPerCrit")
++	if critBreakBase > 0 or critBreakInc > 0 then
++		local critChance = (output.CritChance or 0) / 100
++		local base = skillModList:Sum("BASE", skillCfg, "ArmourBreakPerHit")
++		local inc = skillModList:Sum("INC", skillCfg, "ArmourBreakPerHit")
++		local more = skillModList:More(skillCfg, "ArmourBreakPerHit")
++		output.ArmourBreakPerHit = (base * (1 + inc / 100) * (1 - critChance) + (base + critBreakBase) * (1 + (inc + critBreakInc) / 100) * critChance) * more
++	end
++	if isAttack then
+ 		combineStat("PreEffectiveCritMultiplier", "AVERAGE")
+ 		combineStat("CritMultiplier", "AVERAGE")
+ 		combineStat("CritBifurcates", "AVERAGE")
+diff --git a/src/Modules/ConfigOptions.lua b/src/Modules/ConfigOptions.lua
+index 59b491c90..822415c6d 100644
+--- a/src/Modules/ConfigOptions.lua
++++ b/src/Modules/ConfigOptions.lua
+@@ -1032,6 +1032,9 @@ Maximum bonuses at 100%. Leave blank or enter 0 for no bonus.]], apply = functio
+ 	{ var = "energyShieldHeldPercent", type = "countAllowZero", label = "^x88FFFFEnergy Shield^7 % you have:", ifFlag = "HasBonusFromMissingEnergyShield", defaultPlaceholderState = 100, tooltip = "Used for bonuses that depend on the Energy Shield you are missing. Defaults to full Energy Shield.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("EnergyShieldHeldPercent", "OVERRIDE", m_max(m_min(val, 100), 0), "Config")
+ 	end },
++	{ var = "chaosSkillUsesPerSecond", type = "float", label = "Chaos Skills used per second:", ifFlag = "LosesLifeOnChaosSkillUse", tooltip = "Each use costs you ^xE05030Life^7 and ^x88FFFFEnergy Shield^7. Defaults to none.", apply = function(val, modList, enemyModList)
++		modList:NewMod("Multiplier:ChaosSkillUsesPerSecond", "BASE", m_max(val, 0), "Config", { type = "Condition", var = "Combat" })
++	end },
+ 	{ var = "conditionHaveDefiler", type = "check", label = "Do you have Defiler?", ifCond = "HaveDefiler", tooltip = "Any amount of Defiler grants 10% more Physical Spell Damage.", apply = function(val, modList, enemyModList)
+ 		modList:NewMod("Condition:HaveDefiler", "FLAG", true, "Config", { type = "Condition", var = "Combat" })
+ 	end },
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 45a295573..d65e65941 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -2158,7 +2158,7 @@ local modTagList = {
+ 	["for each different non%-instant spell you[' ]h?a?ve cast recently"] = { tag = { type = "Multiplier", var = "NonInstantSpellCastRecently" } },
+ 	["for each different spell you[' ]h?a?ve cast in the last eight seconds"] = { tag = { type = "Multiplier", var = "DifferentSpellCastInPast8Sec" } },
+ 	["for each different warcry you[' ]h?a?ve used recently"] = { tag = { type = "Multiplier", var = "DifferentWarcryUsedRecently" } },
+-	["per enemy you[' ]h?a?ve ignited in the past 8 seconds, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "EnemyIgnitedInPast8Sec", limit = num, limitTotal = true } } end,
++	["per enemy you[' ]h?a?ve ignited in the [pl]ast 8 seconds, up to (%d+)%%"] = function(num) return { tag = { type = "Multiplier", var = "EnemyIgnitedInPast8Sec", limit = num, limitTotal = true } } end,
+ 	["if you[' ]h?a?ve used a warcry recently"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
+ 	["if you[' ]h?a?ve warcried recently"] = { tag = { type = "Condition", var = "UsedWarcryRecently" } },
+ 	["for each time you[' ]h?a?ve warcried recently"] = { tag = { type = "Multiplier", var = "WarcryUsedRecently" } },
+@@ -2955,6 +2955,32 @@ local specialModList = {
+ 		mod("ElementalDamageReduction", "BASE", 1, { type = "PerStat", stat = "ChaosResist", div = 2 })
+ 	},
+ 	["life recovery from flasks also applies to energy shield"] = { flag("LifeFlaskAppliesToEnergyShield") },
++	["gain guard equal to (%d+)%% of missing energy shield for %d+ seconds when you dodge roll"] = function(num) return {
++		mod("GuardFromMissingEnergyShield", "BASE", num),
++		flag("HasBonusFromMissingEnergyShield"),
++	} end,
++	["lose (%d+)%% of maximum life and energy shield when you use a chaos skill"] = function(num) return {
++		mod("LifeAndEnergyShieldLostPerChaosSkill", "BASE", num),
++		flag("LosesLifeOnChaosSkillUse"),
++	} end,
++	["become ignited when you deal a critical hit, taking (%d+)%% of your maximum life and energy shield as fire damage per second"] = function(num) return {
++		mod("SelfIgniteFromCrit", "BASE", num, { type = "Condition", var = "Ignited" }),
++	} end,
++	["wind skills which can be boosted by elemental ground surfaces count"] = { },
++	["wind skills which can be boosted by elemental ground surfaces have:"] = { },
++	["wind skills which can be boosted by elemental ground surfaces can be boosted by multiple elemental ground surfaces"] = { },
++	["as being boosted by ignited, shocked,? and chilled ground"] = function()
++		local mods = { }
++		for _, skill in ipairs({ "Twister", "Squall", "Cyclone", "Tornado" }) do
++			for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
++				t_insert(mods, flag("Condition:"..skill..element, { type = "SkillType", skillType = SkillType.Wind }))
++			end
++		end
++		return mods
++	end,
++	["(%d+)%% chance to count as being boosted by ignited ground,?"] = function(num) return { mod("FireGroundBoostChance", "BASE", num, { type = "SkillType", skillType = SkillType.Wind }) } end,
++	["(%d+)%% chance to count as being boosted by chilled ground,?"] = function(num) return { mod("ColdGroundBoostChance", "BASE", num, { type = "SkillType", skillType = SkillType.Wind }) } end,
++	["(%d+)%% chance to count as being boosted by shocked ground,?"] = function(num) return { mod("LightningGroundBoostChance", "BASE", num, { type = "SkillType", skillType = SkillType.Wind }) } end,
+ 	["maximum amount of guard is based on maximum energy shield instead"] = { flag("GuardMaximumBasedOnEnergyShield") },
+ 	["life recovery from flasks applies to energy shield instead"] = { flag("LifeFlaskAppliesToEnergyShield"), flag("LifeFlaskDoesNotApply") },
+ 	["%+(%d+)%% chance to block per undead minion"] = function(num) return { mod("BlockChance", "BASE", num, { type = "Multiplier", var = "SummonedUndeadMinion" }) } end,
+@@ -5006,6 +5032,8 @@ local specialModList = {
+ 	["elemental damage with hits is lucky while you are shocked"] = { flag("ElementalLuckHits", { type = "Condition", var = "Shocked" }) },
+ 	["break (%d+)%% of armour on heavy stunning an enemy"] = { flag("Condition:CanArmourBreak", { type = "GlobalEffect", effectType = "Buff", effectName = "ArmourBreak" }) },
+ 	["break (%d+)%% increased armour"] = function(num) return { mod("ArmourBreakPerHit", "INC", num)} end,
++	["critical hits break (%d+)%% increased armour"] = function(num) return { mod("ArmourBreakPerCrit", "INC", num) } end,
++	["critical hits break (%d+) armour"] = function(num) return { mod("ArmourBreakPerCrit", "BASE", num) } end,
+ 	["break (%d+)%% increased armour on enemies affected by ailments"] = function(num) return {
+ 		mod("ArmourBreakPerHit", "INC", num, { type = "ActorCondition", actor = "enemy", varList = { "Frozen","Chilled","Shocked","Electrocuted","Ignited","Poisoned","Bleeding" } } )
+ 	} end,
+@@ -5245,6 +5273,9 @@ local specialModList = {
+ 		mod("ColdExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }),
+ 		mod("LightningExposureChance", "BASE", 100, { type = "Condition", var = "Effective" }),
+ 	},
++	["debilitate enemies on hit while you have an? (%a+) and an? (%a+) socketed in your tree"] = function(_, first, second) return {
++		mod("DebilitateChance", "BASE", 100, { type = "Condition", var = firstToUpper(first).."SocketedInTree" }, { type = "Condition", var = firstToUpper(second).."SocketedInTree" }),
++	} end,
+ 	["inflict elemental exposure on hit while you have an? (%a+) and an? (%a+) socketed in your tree"] = function(_, first, second)
+ 		local mods = { }
+ 		for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
+-- 
+2.56.1.windows.1
+

@@ -976,6 +976,7 @@
   "pob_config_channeling_for_seconds": "Channeling for # seconds",
   "pob_config_chaos_golem_stone_golem": "# Chaos Golem = # Stone Golem",
   "pob_config_chaos_resistance": "^xD02090Chaos ^7Resistance",
+  "pob_config_chaos_skills_used_per_second": "Chaos Skills used per second",
   "pob_config_charge_distance_metres": "Charge distance (metres)",
   "pob_config_charges_consumed": "Charges consumed",
   "pob_config_charm_charges_used_per_second": "Charm Charges used per second",
