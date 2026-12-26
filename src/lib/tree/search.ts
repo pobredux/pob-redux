@@ -121,7 +121,7 @@ export function findNodes(query: string, nodes: Iterable<TNode>, local: (n: TNod
         return (row: (typeof rows)[number]) => row.id === wanted;
       }
       const exact = term(word);
-      const known = (row: (typeof rows)[number]) => word === String(row.id) || row.texts.some(exact);
+      const known = (row: (typeof rows)[number]) => (!quoted && word === String(row.id)) || row.texts.some(exact);
       const loose = quoted || rows.some(known) ? null : looseTerm(word, rows.flatMap((r) => r.texts));
       return loose ? (row: (typeof rows)[number]) => row.texts.some(loose) : known;
     });

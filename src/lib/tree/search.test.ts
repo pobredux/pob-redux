@@ -71,6 +71,12 @@ test("accent folding matches Latin text without breaking Japanese or Korean", ()
 
   const ru = node({ id: 80, name: "Лёд" });
   assert.deepEqual([...(findNodes("лед", [ru]) ?? [])], [80]);
+
+  const tr = node({ id: 85, name: "Işık" });
+  assert.deepEqual([...(findNodes("isik", [tr]) ?? [])], [85]);
+
+  // Quoted digits match text only, never node IDs.
+  assert.equal(findNodes('"4321"', [surge])!.size, 0);
 });
 
 test("a comma means or", () => {

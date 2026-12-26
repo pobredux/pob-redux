@@ -41,6 +41,7 @@
   let calcRows = $state<{ label: string; where: string; row: string }[]>([]);
   let passives = $state<{ id: number; name: string; kind: string; stats: string[] }[]>([]);
   let nodeById = $state.raw<Map<number, { id: number; name: string; kind: string }>>(new Map());
+  let nodeByIdVersion = "";
   let input = $state<HTMLInputElement | null>(null);
 
   function close() {
@@ -86,9 +87,14 @@
         .catch(() => {});
       const version = build.tree?.treeVersion;
       if (version) {
+        if (nodeByIdVersion !== version) {
+          nodeById = new Map();
+          passives = [];
+          nodeByIdVersion = version;
+        }
         loadTree(version)
           .then((t) => {
-            if (!live) return;
+            if (!live || build.tree?.treeVersion !== version) return;
             const byId = new Map<number, { id: number; name: string; kind: string }>();
             for (const n of t.model.nodes.values()) {
               if (!n.hidden && n.name) byId.set(n.id, { id: n.id, name: n.name, kind: n.kind });
@@ -301,7 +307,7 @@
       if (s <= 0) continue;
       let list = byGroup.get(e.group);
       if (!list) byGroup.set(e.group, (list = []));
-      if (!list.some((x) => x.e.id === `node-id-${e.id.replace(/^node-/, "")}`)) list.push({ e, s });
+      if (!e.id.startsWith("node-") || !list.some((x) => x.e.id === `node-id-${e.id.slice(5)}`)) list.push({ e, s });
     }
     const ranked = [...byGroup.entries()].map(([name, list]) => {
       list.sort((a, b) => b.s - a.s);
