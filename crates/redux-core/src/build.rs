@@ -711,6 +711,33 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             grp.gems.push(gem);
                         }
                     }
+                    "StatSetIndex" => {
+                        if let Some(gem) = build
+                            .skill_sets
+                            .last_mut()
+                            .and_then(|s| s.groups.last_mut())
+                            .and_then(|g| g.gems.last_mut())
+                        {
+                            let mut granted_effect = None;
+                            let mut idx = None;
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                match attr.key.as_ref() {
+                                    "grantedEffect" => granted_effect = Some(v),
+                                    "index" => idx = v.parse::<u32>().ok(),
+                                    _ => {}
+                                }
+                            }
+                            if let Some(i) = idx {
+                                let matches_main = granted_effect
+                                    .as_deref()
+                                    .is_none_or(|ge| ge == gem.skill_id || gem.stat_set_index.is_none());
+                                if matches_main {
+                                    gem.stat_set_index = Some(i);
+                                }
+                            }
+                        }
+                    }
                     "Config" => {
                         for attr in e.attributes().flatten() {
                             if attr.key.as_ref() == "activeConfigSet" {

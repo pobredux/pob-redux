@@ -136,6 +136,7 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             def.phys_max = extract_num(line, "PhysicalMax = ");
             def.crit_chance = extract_num(line, "CritChanceBase = ");
             def.attack_rate = extract_num(line, "AttackRateBase = ");
+            def.reload_time = extract_num(line, "ReloadTimeBase = ");
         } else if line.starts_with("flask = {") {
             if let Some(buffs) = extract_str_list(line, "buff = {") {
                 def.flask_buffs = buffs;

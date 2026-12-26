@@ -361,6 +361,10 @@ fn main() -> Result<()> {
 
             let unparsed: Mutex<FxHashMap<String, usize>> = Mutex::new(FxHashMap::default());
             let diag_rows: Mutex<Vec<Value>> = Mutex::new(Vec::new());
+            let skill_ratios: Mutex<FxHashMap<String, Vec<(f64, String)>>> =
+                Mutex::new(FxHashMap::default());
+            let dps_ratios: Mutex<Vec<f64>> = Mutex::new(Vec::new());
+            let ehp_ratios: Mutex<Vec<f64>> = Mutex::new(Vec::new());
             let mut per_stat: BTreeMap<&str, Vec<f64>> = BTreeMap::new();
             for &name in &stat_names {
                 per_stat.insert(name, Vec::new());
@@ -439,6 +443,33 @@ fn main() -> Result<()> {
                         ("TotalEHP", out.total_ehp),
                         ("CombinedDPS", out.combined_dps),
                     ];
+                    if let Some(exp_dps) = expected.get("CombinedDPS").and_then(Value::as_f64) {
+                        if exp_dps > 1.0 {
+                            let ratio = out.combined_dps / exp_dps;
+                            if let Ok(mut dr) = dps_ratios.lock() {
+                                dr.push(ratio);
+                            }
+                            if ((out.combined_dps - exp_dps) / exp_dps).abs() > 0.15 {
+                                let sk_key = if base.skill.skill_id.is_empty() {
+                                    "Unresolved".to_string()
+                                } else {
+                                    base.skill.skill_id.clone()
+                                };
+                                if let Ok(mut sr) = skill_ratios.lock() {
+                                    sr.entry(sk_key)
+                                        .or_default()
+                                        .push((ratio, rel_xml.to_string()));
+                                }
+                            }
+                        }
+                    }
+                    if let Some(exp_ehp) = expected.get("TotalEHP").and_then(Value::as_f64) {
+                        if exp_ehp > 1.0 {
+                            if let Ok(mut er) = ehp_ratios.lock() {
+                                er.push(out.total_ehp / exp_ehp);
+                            }
+                        }
+                    }
                     let mut errs = Vec::with_capacity(pairs.len());
                     for (name, got) in pairs {
                         if let Some(exp) = expected.get(name).and_then(Value::as_f64) {
@@ -515,6 +546,63 @@ fn main() -> Result<()> {
             });
             diag_out.truncate(15);
 
+            let bucket_counts = |vals: &[f64]| -> Value {
+                let mut z = 0usize;
+                let mut b0 = 0usize;
+                let mut b1 = 0usize;
+                let mut b2 = 0usize;
+                let mut ok = 0usize;
+                let mut hi1 = 0usize;
+                let mut hi2 = 0usize;
+                for &v in vals {
+                    if v <= 1e-6 {
+                        z += 1;
+                    } else if v < 0.25 {
+                        b0 += 1;
+                    } else if v < 0.50 {
+                        b1 += 1;
+                    } else if v < 0.85 {
+                        b2 += 1;
+                    } else if v <= 1.15 {
+                        ok += 1;
+                    } else if v <= 2.0 {
+                        hi1 += 1;
+                    } else {
+                        hi2 += 1;
+                    }
+                }
+                json!({
+                    "zero": z,
+                    "<0.25x": b0,
+                    "0.25-0.5x": b1,
+                    "0.5-0.85x": b2,
+                    "0.85-1.15x": ok,
+                    "1.15-2x": hi1,
+                    ">2x": hi2,
+                })
+            };
+            let dr_vec = dps_ratios.into_inner().unwrap_or_default();
+            let er_vec = ehp_ratios.into_inner().unwrap_or_default();
+            let mut fail_skills: Vec<(String, Vec<(f64, String)>)> =
+                skill_ratios.into_inner().unwrap_or_default().into_iter().collect();
+            fail_skills.sort_by_key(|a| std::cmp::Reverse(a.1.len()));
+            fail_skills.truncate(20);
+            let top_failing_skills: Vec<Value> = fail_skills
+                .into_iter()
+                .map(|(sk, mut rows)| {
+                    rows.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+                    let n = rows.len();
+                    let med = rows[n / 2].0;
+                    let sample = rows[n / 2].1.clone();
+                    json!({
+                        "skill": sk,
+                        "count": n,
+                        "medianRatio": (med * 1000.0).round() / 1000.0,
+                        "sampleXml": sample,
+                    })
+                })
+                .collect();
+
             println!(
                 "{}",
                 serde_json::to_string_pretty(&json!({
@@ -522,6 +610,9 @@ fn main() -> Result<()> {
                     "evaluatedBuilds": evaluated,
                     "elapsedMs": t0.elapsed().as_secs_f64() * 1000.0,
                     "stats": stat_report,
+                    "dpsRatioBuckets": bucket_counts(&dr_vec),
+                    "ehpRatioBuckets": bucket_counts(&er_vec),
+                    "topFailingSkills": top_failing_skills,
                     "topUnparsedMods": top_unparsed,
                     "diagnose": diag_out,
                 }))?

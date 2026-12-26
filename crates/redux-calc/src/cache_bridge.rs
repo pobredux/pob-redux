@@ -262,7 +262,7 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
             Some(s.mult_ele_ailments_on_enemy)
         }
         "ExcessHitChance" => Some(s.mult_excess_hit_chance),
-        "Trauma" | "TraumaStack" => Some(s.mult_trauma),
+        "Trauma" | "TraumaStack" | "TraumaStacks" => Some(s.mult_trauma),
         "Blade" | "BladeVortexBlade" => Some(s.mult_blade),
         "Intensity" => Some(s.mult_intensity),
         "InspirationCharge" => Some(s.mult_inspiration),

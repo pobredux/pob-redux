@@ -49,6 +49,8 @@ pub struct ItemBaseDef {
     pub phys_max: Option<f64>,
     pub crit_chance: Option<f64>,
     pub attack_rate: Option<f64>,
+    #[serde(default)]
+    pub reload_time: Option<f64>,
     pub block: Option<u32>,
     pub movement_penalty: f64,
     pub spirit: Option<f64>,

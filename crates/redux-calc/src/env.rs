@@ -37,11 +37,15 @@ pub struct EnemyConfig {
 impl EnemyConfig {
     pub fn for_game_and_level(rules: GameRules, level: u32) -> Self {
         let lvl = level.clamp(1, 85);
-        let dmg = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
-        let chaos = (dmg * 0.40).round();
-        let (is_boss, ele_res, ele_pen) = match rules.game {
-            Game::Poe1 => (false, 0.0, 0.0),
-            Game::Poe2 => (true, 50.0, 3.0),
+        let (is_boss, ele_res, ele_pen, phys_dmg, ele_dmg, chaos_dmg) = match rules.game {
+            Game::Poe1 => {
+                let d = (rules.monster_damage(lvl) * 1.5).round();
+                (false, 0.0, 0.0, d, 0.0, 0.0)
+            }
+            Game::Poe2 => {
+                let d = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
+                (true, 50.0, 3.0, d, d, (d * 0.40).round())
+            }
         };
         Self {
             level: lvl,
@@ -49,11 +53,11 @@ impl EnemyConfig {
             armour: rules.monster_armour(lvl),
             evasion: rules.monster_evasion(lvl),
             accuracy: rules.monster_accuracy(lvl),
-            phys_damage: dmg,
-            fire_damage: dmg,
-            cold_damage: dmg,
-            lightning_damage: dmg,
-            chaos_damage: chaos,
+            phys_damage: phys_dmg,
+            fire_damage: ele_dmg,
+            cold_damage: ele_dmg,
+            lightning_damage: ele_dmg,
+            chaos_damage: chaos_dmg,
             crit_chance: 5.0,
             crit_damage: 30.0,
             fire_resist: ele_res,
@@ -102,10 +106,12 @@ pub struct CombatConfig {
     pub blade_stacks: Option<f64>,
     pub sigil_of_power_stages: Option<f64>,
     pub pride_max_effect: bool,
+    pub disable_ehp_gain_on_block: bool,
 }
 
 #[derive(Clone, Debug)]
 pub struct SkillInput {
+    pub skill_id: String,
     pub is_attack: bool,
     pub is_spell: bool,
     pub flags: ModFlags,
@@ -143,11 +149,18 @@ pub struct SkillInput {
     pub eviscerate_strikes_per_charge: f64,
     pub rf_life_mult: f64,
     pub rf_es_mult: f64,
+    pub crossbow_reload_time: f64,
+    pub crossbow_bolt_count: f64,
+    pub min_channel_time: f64,
+    pub is_barrageable: bool,
+    pub is_brand: bool,
+    pub brand_base_freq: f64,
 }
 
 impl Default for SkillInput {
     fn default() -> Self {
         Self {
+            skill_id: String::new(),
             is_attack: true,
             is_spell: false,
             flags: ModFlags::ATTACK | ModFlags::HIT | ModFlags::MELEE,
@@ -185,6 +198,12 @@ impl Default for SkillInput {
             eviscerate_strikes_per_charge: 0.0,
             rf_life_mult: 0.0,
             rf_es_mult: 0.0,
+            crossbow_reload_time: 0.0,
+            crossbow_bolt_count: 1.0,
+            min_channel_time: 0.0,
+            is_barrageable: false,
+            is_brand: false,
+            brand_base_freq: 0.0,
         }
     }
 }
@@ -312,7 +331,9 @@ impl CalcedBase {
                 }
             }
             let small_scale = 1.0 + small_effect_inc / 100.0;
-            for (node_id, line) in resolved_nodes {
+            let mut idx_node = 0usize;
+            while idx_node < resolved_nodes.len() {
+                let (node_id, ref line) = resolved_nodes[idx_node];
                 if !timeless_sockets.is_empty()
                     && tree
                         .node_by_id(node_id)
@@ -328,6 +349,7 @@ impl CalcedBase {
                                 mod_db.extend(parsed.mods);
                             }
                         }
+                        idx_node += 1;
                         continue;
                     }
                 }
@@ -337,7 +359,18 @@ impl CalcedBase {
                             && n.ascendancy.is_none()
                             && !n.name.eq_ignore_ascii_case("Attribute")
                     });
-                let parsed = parser.parse_line(&line, node_id);
+                let mut parsed = parser.parse_line(line, node_id);
+                if !parsed.recognized
+                    && idx_node + 1 < resolved_nodes.len()
+                    && resolved_nodes[idx_node + 1].0 == node_id
+                {
+                    let joined = format!("{} {}", line.trim(), resolved_nodes[idx_node + 1].1.trim());
+                    let joined_parsed = parser.parse_line(&joined, node_id);
+                    if joined_parsed.recognized {
+                        parsed = joined_parsed;
+                        idx_node += 1;
+                    }
+                }
                 for mut m in parsed.mods {
                     if is_scalable_small
                         && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More)
@@ -346,6 +379,7 @@ impl CalcedBase {
                     }
                     mod_db.add(m);
                 }
+                idx_node += 1;
             }
             apply_poe1_cluster_jewels(build, spec, tree, parser, &mut mod_db);
         }
@@ -678,6 +712,7 @@ impl CalcedBase {
 
         let mut ctx = EvalContext::with_flags(weapon_skill.flags, weapon_skill.keyword_flags);
         ctx.set_condition(parser.conds.full_life, true);
+        ctx.set_condition(parser.conds.stationary, true);
         ctx.set_condition(parser.conds.average_repeat, true);
         ctx.set_condition(parser.conds.using_shield, using_shield);
         ctx.set_condition(parser.conds.dual_wielding, dual_wielding);
@@ -742,6 +777,7 @@ impl CalcedBase {
             ctx.set_condition(parser.conds.enemy_rare_or_unique, true);
         }
 
+        let mut max_life_flask_recovery = 0.0f64;
         if !active_flasks.is_empty() {
             let global_flask_inc = mod_db.overlay(&[]).sum(
                 ModType::Inc,
@@ -756,6 +792,37 @@ impl CalcedBase {
                 &mut NoopBreakdown,
             );
             for (_, flask, base_def) in active_flasks {
+                if base_def.is_some_and(|b| b.item_class == "Life Flask")
+                    || flask.base_name.contains("Life Flask")
+                {
+                    let mut base_rec = if flask.base_name.contains("Eternal") {
+                        2080.0
+                    } else if flask.base_name.contains("Divine") {
+                        2400.0
+                    } else if flask.base_name.contains("Sanctified") {
+                        1460.0
+                    } else if flask.base_name.contains("Hallowed") {
+                        1990.0
+                    } else {
+                        1200.0
+                    };
+                    let mut amt_inc = 0.0f64;
+                    for l in flask.all_mod_lines() {
+                        let lo = l.text.trim().to_ascii_lowercase();
+                        let (n, nums) = normalize_numbers(&lo);
+                        if n == "#% increased amount recovered" {
+                            if let Some(&v) = nums.first() {
+                                amt_inc += v;
+                            }
+                        } else if n == "#% reduced amount recovered" {
+                            if let Some(&v) = nums.first() {
+                                amt_inc -= v;
+                            }
+                        }
+                    }
+                    base_rec *= (1.0 + flask.quality as f64 / 100.0) * (1.0 + amt_inc / 100.0).max(0.1);
+                    max_life_flask_recovery = max_life_flask_recovery.max(base_rec);
+                }
                 let is_tincture = base_def.is_some_and(|b| b.item_class == "Tincture");
                 let mut local_effect_inc = 0.0f64;
                 let mut buff_lines: Vec<String> = Vec::new();
@@ -872,6 +939,7 @@ impl CalcedBase {
                 parser,
                 rules,
                 main_weapon,
+                max_life_flask_recovery,
                 &mut ctx,
                 &mut combat,
                 &mut mod_db,
@@ -1140,15 +1208,28 @@ fn apply_config_map(
                 enemy.fire_pen = 0.0;
                 enemy.cold_pen = 0.0;
                 enemy.lightning_pen = 0.0;
+                if game == Game::Poe1 {
+                    enemy.phys_damage = (rules.monster_damage(enemy.level) * 1.5).round();
+                    enemy.fire_damage = 0.0;
+                    enemy.cold_damage = 0.0;
+                    enemy.lightning_damage = 0.0;
+                    enemy.chaos_damage = 0.0;
+                }
             }
             "Boss" => {
                 enemy.is_boss = true;
                 match game {
                     Game::Poe1 => {
-                        enemy.fire_resist = 30.0;
-                        enemy.cold_resist = 30.0;
-                        enemy.lightning_resist = 30.0;
-                        enemy.chaos_resist = 20.0;
+                        enemy.fire_resist = 40.0;
+                        enemy.cold_resist = 40.0;
+                        enemy.lightning_resist = 40.0;
+                        enemy.chaos_resist = 25.0;
+                        let dmg = (rules.monster_damage(enemy.level) * 1.5 * 1.2).round();
+                        enemy.phys_damage = dmg;
+                        enemy.fire_damage = dmg;
+                        enemy.cold_damage = dmg;
+                        enemy.lightning_damage = dmg;
+                        enemy.chaos_damage = (dmg / 2.5).round();
                     }
                     Game::Poe2 => {
                         enemy.fire_resist = 30.0;
@@ -1174,6 +1255,12 @@ fn apply_config_map(
                         enemy.cold_resist = 50.0;
                         enemy.lightning_resist = 50.0;
                         enemy.chaos_resist = 30.0;
+                        let dmg = (rules.monster_damage(enemy.level) * 1.5 * 1.85).round();
+                        enemy.phys_damage = dmg;
+                        enemy.fire_damage = dmg;
+                        enemy.cold_damage = dmg;
+                        enemy.lightning_damage = dmg;
+                        enemy.chaos_damage = (dmg / 2.5).round();
                     }
                     Game::Poe2 => {
                         enemy.fire_resist = 50.0;
@@ -1202,6 +1289,12 @@ fn apply_config_map(
                         enemy.cold_resist = 50.0;
                         enemy.lightning_resist = 50.0;
                         enemy.chaos_resist = 30.0;
+                        let dmg = (rules.monster_damage(enemy.level) * 1.5 * 2.5).round();
+                        enemy.phys_damage = dmg;
+                        enemy.fire_damage = dmg;
+                        enemy.cold_damage = dmg;
+                        enemy.lightning_damage = dmg;
+                        enemy.chaos_damage = (dmg / 4.0).round();
                     }
                     Game::Poe2 => {
                         enemy.fire_resist = 75.0;
@@ -1225,12 +1318,16 @@ fn apply_config_map(
             enemy.accuracy = rules.monster_accuracy(lvl);
             enemy.evasion = rules.monster_evasion(lvl);
             enemy.armour = rules.monster_armour(lvl);
-            let dmg = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
-            enemy.phys_damage = dmg;
-            enemy.fire_damage = dmg;
-            enemy.cold_damage = dmg;
-            enemy.lightning_damage = dmg;
-            enemy.chaos_damage = (dmg * 0.40).round();
+            if game == Game::Poe1 && !enemy.is_boss {
+                enemy.phys_damage = (rules.monster_damage(lvl) * 1.5).round();
+            } else if game == Game::Poe2 {
+                let dmg = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
+                enemy.phys_damage = dmg;
+                enemy.fire_damage = dmg;
+                enemy.cold_damage = dmg;
+                enemy.lightning_damage = dmg;
+                enemy.chaos_damage = (dmg * 0.40).round();
+            }
         }
     }
 
@@ -1252,7 +1349,12 @@ fn apply_config_map(
             ("conditionFullLife", ConfigValue::Bool(b)) => ctx.set_condition(c.full_life, *b),
             ("conditionFullEnergyShield", ConfigValue::Bool(b)) => ctx.set_condition(c.full_es, *b),
             ("conditionLowEnergyShield", ConfigValue::Bool(b)) => ctx.set_condition(c.low_es, *b),
-            ("conditionMoving", ConfigValue::Bool(b)) => ctx.set_condition(c.moving, *b),
+            ("conditionMoving", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.moving, *b);
+                if *b {
+                    ctx.set_condition(c.stationary, false);
+                }
+            }
             ("conditionStationary", ConfigValue::Bool(b)) => ctx.set_condition(c.stationary, *b),
             ("conditionLeeching", ConfigValue::Bool(b)) => ctx.set_condition(c.leeching, *b),
             ("conditionFortified" | "buffFortification", ConfigValue::Bool(b)) => {
@@ -1277,6 +1379,9 @@ fn apply_config_map(
             ("conditionEnemyUnnerved" | "buffUnnerve", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.enemy_unnerved, *b)
             }
+            ("conditionBlockedRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.blocked_recently, *b),
+            ("conditionEnemyMoving", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_moving, *b),
+            ("DisableEHPGainOnBlock", ConfigValue::Bool(b)) => combat.disable_ehp_gain_on_block = *b,
             ("conditionEnemyMaimed", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_maimed, *b),
             ("buffOnslaught", ConfigValue::Bool(b)) => ctx.set_condition(c.onslaught, *b),
             ("buffArcaneSurge", ConfigValue::Bool(b)) => ctx.set_condition(c.arcane_surge, *b),
