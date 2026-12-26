@@ -269,4 +269,22 @@ impl GameRules {
             }
         }
     }
+
+    #[inline]
+    pub fn hit_chance_uncapped(&self, accuracy: f64, enemy_evasion: f64) -> f64 {
+        if accuracy <= 0.0 {
+            return 5.0;
+        }
+        if enemy_evasion <= 0.0 {
+            return 100.0;
+        }
+        match self.game {
+            Game::Poe1 => (accuracy / (accuracy + (enemy_evasion / 5.0).powf(0.9)) * 125.0)
+                .round()
+                .max(5.0),
+            Game::Poe2 => ((accuracy * 1.25) / (accuracy + enemy_evasion * 0.3) * 100.0)
+                .round()
+                .max(5.0),
+        }
+    }
 }

@@ -40,6 +40,7 @@ pub struct Node {
     pub ascendancy: Option<String>,
     pub class_start_index: Option<u32>,
     pub expansion_jewel: Option<ExpansionJewelMeta>,
+    pub pos: Option<(f64, f64)>,
     pub stats: Vec<String>,
     pub effect_options: FxHashMap<u32, Vec<String>>,
     pub class_options: FxHashMap<String, Vec<String>>,
@@ -61,6 +62,19 @@ struct RawTree {
     nodes: FxHashMap<String, RawNode>,
     #[serde(default)]
     classes: Vec<RawClassMeta>,
+    #[serde(default)]
+    groups: Option<serde_json::Value>,
+    #[serde(default)]
+    constants: Option<RawConstants>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawConstants {
+    #[serde(default)]
+    orbit_radii: Vec<f64>,
+    #[serde(default)]
+    skills_per_orbit: Vec<u32>,
 }
 
 #[derive(Deserialize)]
@@ -108,6 +122,12 @@ struct RawNode {
     in_edges: Vec<String>,
     #[serde(default)]
     expansion_jewel: Option<RawExpansionJewel>,
+    #[serde(default)]
+    group: Option<u32>,
+    #[serde(default)]
+    orbit: Option<usize>,
+    #[serde(default)]
+    orbit_index: Option<u32>,
 }
 
 #[derive(Deserialize)]
@@ -140,6 +160,46 @@ impl PassiveTree {
 
     pub fn from_json_str(json: &str) -> Result<Self> {
         let raw: RawTree = serde_json::from_str(json)?;
+        let mut group_pos: FxHashMap<u32, (f64, f64)> = FxHashMap::default();
+        if let Some(gval) = &raw.groups {
+            match gval {
+                serde_json::Value::Object(map) => {
+                    for (k, v) in map {
+                        if let (Ok(gid), Some(x), Some(y)) = (
+                            k.parse::<u32>(),
+                            v.get("x").and_then(serde_json::Value::as_f64),
+                            v.get("y").and_then(serde_json::Value::as_f64),
+                        ) {
+                            group_pos.insert(gid, (x, y));
+                        }
+                    }
+                }
+                serde_json::Value::Array(arr) => {
+                    for (idx, v) in arr.iter().enumerate() {
+                        if let (Some(x), Some(y)) = (
+                            v.get("x").and_then(serde_json::Value::as_f64),
+                            v.get("y").and_then(serde_json::Value::as_f64),
+                        ) {
+                            group_pos.insert(idx as u32, (x, y));
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        let orbit_radii = raw
+            .constants
+            .as_ref()
+            .filter(|c| !c.orbit_radii.is_empty())
+            .map(|c| c.orbit_radii.clone())
+            .unwrap_or_else(|| vec![0.0, 82.0, 162.0, 335.0, 493.0, 662.0, 846.0]);
+        let skills_per_orbit = raw
+            .constants
+            .as_ref()
+            .filter(|c| !c.skills_per_orbit.is_empty())
+            .map(|c| c.skills_per_orbit.clone())
+            .unwrap_or_else(|| vec![1, 6, 16, 16, 40, 72, 72]);
+
         let mut entries: Vec<(NodeId, RawNode)> = Vec::with_capacity(raw.nodes.len());
         for (k, node) in raw.nodes {
             if k == "root" {
@@ -266,6 +326,15 @@ impl PassiveTree {
                 parent: ej.parent.as_deref().and_then(|s| s.parse::<u32>().ok()),
                 proxy: ej.proxy.as_deref().and_then(|s| s.parse::<u32>().ok()),
             });
+            let pos = raw_node.group.and_then(|gid| {
+                let &(gx, gy) = group_pos.get(&gid)?;
+                let orb = raw_node.orbit.unwrap_or(0);
+                let oidx = raw_node.orbit_index.unwrap_or(0);
+                let rad = orbit_radii.get(orb).copied().unwrap_or(0.0);
+                let spo = skills_per_orbit.get(orb).copied().unwrap_or(1).max(1) as f64;
+                let angle = std::f64::consts::TAU * (oidx as f64) / spo;
+                Some((gx + rad * angle.sin(), gy - rad * angle.cos()))
+            });
             nodes.push(Node {
                 id: *id,
                 string_id: raw_node.string_id.clone(),
@@ -274,6 +343,7 @@ impl PassiveTree {
                 ascendancy: raw_node.ascendancy_name.clone(),
                 class_start_index: raw_node.class_start_index,
                 expansion_jewel,
+                pos,
                 stats: raw_node.stats.clone(),
                 effect_options,
                 class_options,
@@ -328,6 +398,12 @@ impl PassiveTree {
 
     pub fn is_empty(&self) -> bool {
         self.nodes.is_empty()
+    }
+
+    pub fn node_distance(&self, a: NodeId, b: NodeId) -> Option<f64> {
+        let pa = self.node_by_id(a)?.pos?;
+        let pb = self.node_by_id(b)?.pos?;
+        Some(((pa.0 - pb.0).powi(2) + (pa.1 - pb.1).powi(2)).sqrt())
     }
 
     pub fn idx(&self, id: NodeId) -> Option<NodeIdx> {

@@ -10,7 +10,7 @@ pub enum CachedTag {
     Multiplier { var: String, div: f64, limit: Option<f64> },
     MultiplierThreshold { var: String, threshold: f64, upper: bool },
     StatThreshold { stat: String, threshold: f64, upper: bool },
-    SkillType,
+    SkillType { skill_type: u32, neg: bool },
     Unsupported,
 }
 
@@ -155,6 +155,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
     let mut limit = None;
     let mut threshold = None;
     let mut upper = false;
+    let mut skill_type: Option<u32> = None;
     let mut has_var_list = false;
     let mut actor: Option<&str> = None;
 
@@ -171,6 +172,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("limit"), LuaVal::Num(n)) => limit = Some(*n),
             (Some("threshold"), LuaVal::Num(n)) => threshold = Some(*n),
             (Some("upper"), LuaVal::Bool(b)) => upper = *b,
+            (Some("skillType"), LuaVal::Num(n)) => skill_type = Some((*n).max(0.0) as u32),
             _ => {}
         }
     }
@@ -223,7 +225,10 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             },
             _ => CachedTag::Unsupported,
         },
-        Some("SkillType") => CachedTag::SkillType,
+        Some("SkillType") => CachedTag::SkillType {
+            skill_type: skill_type.unwrap_or(0),
+            neg,
+        },
         _ => CachedTag::Unsupported,
     }
 }

@@ -65,7 +65,7 @@ impl EvalContext {
     pub fn set_stat_value(&mut self, id: StatId, value: f64) {
         let idx = id.0 as usize;
         if idx >= self.stat_values.len() {
-            self.stat_values.resize(idx + 1, 0.0);
+            self.stat_values.resize(idx + 1, f64::NAN);
         }
         self.stat_values[idx] = value;
     }
@@ -77,7 +77,19 @@ impl EvalContext {
 
     #[inline(always)]
     pub fn stat_value(&self, id: StatId) -> f64 {
-        self.stat_values.get(id.0 as usize).copied().unwrap_or(0.0)
+        self.stat_values
+            .get(id.0 as usize)
+            .copied()
+            .filter(|v| !v.is_nan())
+            .unwrap_or(0.0)
+    }
+
+    #[inline(always)]
+    pub fn stat_value_opt(&self, id: StatId) -> Option<f64> {
+        self.stat_values
+            .get(id.0 as usize)
+            .copied()
+            .filter(|v| !v.is_nan())
     }
 }
 
@@ -165,7 +177,7 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
                     threshold,
                     upper,
                 } => {
-                    let v = ctx.stat_value(stat);
+                    let v = ctx.stat_value_opt(stat)?;
                     if upper {
                         if v > threshold {
                             return None;

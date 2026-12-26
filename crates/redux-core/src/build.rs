@@ -42,6 +42,8 @@ pub struct Gem {
     pub count: u32,
     pub enabled: bool,
     pub skill_part: Option<u32>,
+    pub skill_stage_count: Option<u32>,
+    pub stat_set_index: Option<u32>,
     pub skill_minion: Option<String>,
 }
 
@@ -700,6 +702,8 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     "count" => gem.count = v.parse().unwrap_or(1),
                                     "enabled" => gem.enabled = v != "false",
                                     "skillPart" => gem.skill_part = v.parse().ok(),
+                                    "skillStageCount" => gem.skill_stage_count = v.parse().ok(),
+                                    "statSetIndex" => gem.stat_set_index = v.parse().ok(),
                                     "skillMinion" => gem.skill_minion = Some(v),
                                     _ => {}
                                 }

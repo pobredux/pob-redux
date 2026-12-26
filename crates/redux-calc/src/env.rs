@@ -7,7 +7,7 @@ use redux_mods::{
 
 use crate::skill_eval::{
     apply_global_auras_and_buffs, apply_local_weapon_mod, finalize_weapon, is_weapon_slot,
-    resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats,
+    resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats, ReservationSummary,
 };
 use crate::GameRules;
 
@@ -94,6 +94,13 @@ pub struct CombatConfig {
     pub cold_exposure: bool,
     pub lightning_exposure: bool,
     pub dual_wielding: bool,
+    pub shield_wall_destroyed: Option<bool>,
+    pub skill_stage_count: Option<f64>,
+    pub intensity_stacks: Option<f64>,
+    pub inspiration_charges: Option<f64>,
+    pub trauma_stacks: Option<f64>,
+    pub blade_stacks: Option<f64>,
+    pub sigil_of_power_stages: Option<f64>,
 }
 
 #[derive(Clone, Debug)]
@@ -123,6 +130,13 @@ pub struct SkillInput {
     pub base_speed: f64,
     pub dps_multiplier: f64,
     pub hits_with_both_weapons: bool,
+    pub weapon_accuracy_flat: f64,
+    pub is_channeled: bool,
+    pub show_average: bool,
+    pub cooldown: f64,
+    pub trigger_rate: Option<f64>,
+    pub is_triggered: bool,
+    pub eviscerate_strikes_per_charge: f64,
     pub rf_life_mult: f64,
     pub rf_es_mult: f64,
 }
@@ -155,6 +169,13 @@ impl Default for SkillInput {
             base_speed: 1.4,
             dps_multiplier: 1.0,
             hits_with_both_weapons: false,
+            weapon_accuracy_flat: 0.0,
+            is_channeled: false,
+            show_average: false,
+            cooldown: 0.0,
+            trigger_rate: None,
+            is_triggered: false,
+            eviscerate_strikes_per_charge: 0.0,
             rf_life_mult: 0.0,
             rf_es_mult: 0.0,
         }
@@ -190,6 +211,7 @@ pub struct CalcedBase {
     pub chaos_resist_penalty: f64,
     pub onslaught_scale: f64,
     pub combat: CombatConfig,
+    pub reservation: ReservationSummary,
     pub stats: WellKnownStats,
     pub mod_db: ModDb,
     pub ctx: EvalContext,
@@ -253,8 +275,28 @@ impl CalcedBase {
             let ws = build.active_weapon_set();
             let resolved_nodes =
                 spec.resolved_stat_lines(tree, ws, &build.class_name, &build.ascend_class_name);
+            let timeless_sockets: Vec<(u32, &'static [&'static str])> = spec
+                .jewel_sockets
+                .iter()
+                .filter_map(|(&sid, &iid)| {
+                    let item = build.items.get(&iid)?;
+                    let repl = timeless_conqueror_keystone_stats(item)?;
+                    Some((sid, repl))
+                })
+                .collect();
+            let mut conquered_keystones: rustc_hash::FxHashSet<u32> = rustc_hash::FxHashSet::default();
             let mut small_effect_inc = 0.0f64;
-            for (_, line) in &resolved_nodes {
+            for &(node_id, ref line) in &resolved_nodes {
+                if !timeless_sockets.is_empty()
+                    && tree
+                        .node_by_id(node_id)
+                        .is_some_and(|n| n.kind == redux_core::NodeKind::Keystone)
+                    && timeless_sockets
+                        .iter()
+                        .any(|&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= 1800.0))
+                {
+                    continue;
+                }
                 let parsed = parser.parse_line(line, 0);
                 for m in &parsed.mods {
                     if m.stat == parser.stats.small_passive_effect && m.ty == ModType::Inc {
@@ -264,6 +306,24 @@ impl CalcedBase {
             }
             let small_scale = 1.0 + small_effect_inc / 100.0;
             for (node_id, line) in resolved_nodes {
+                if !timeless_sockets.is_empty()
+                    && tree
+                        .node_by_id(node_id)
+                        .is_some_and(|n| n.kind == redux_core::NodeKind::Keystone)
+                {
+                    if let Some(&(_, repl_lines)) = timeless_sockets
+                        .iter()
+                        .find(|&&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= 1800.0))
+                    {
+                        if conquered_keystones.insert(node_id) {
+                            for &rline in repl_lines {
+                                let parsed = parser.parse_line(rline, node_id);
+                                mod_db.extend(parsed.mods);
+                            }
+                        }
+                        continue;
+                    }
+                }
                 let is_scalable_small = small_effect_inc > 0.0
                     && tree.node_by_id(node_id).is_some_and(|n| {
                         n.kind == redux_core::NodeKind::Normal
@@ -290,6 +350,12 @@ impl CalcedBase {
         let equipped = build.equipped_items();
         let mut active_flasks: Vec<(&str, &Item, Option<&ItemBaseDef>)> = Vec::new();
         let mut ring_mods: Vec<Modifier> = Vec::new();
+        let mut ring1_mods: Vec<Modifier> = Vec::new();
+        let mut ring2_mods: Vec<Modifier> = Vec::new();
+        let mut reflect_ring1 = false;
+        let mut reflect_ring2 = false;
+        let mut forbidden_flame_notable: Option<String> = None;
+        let mut forbidden_flesh_notable: Option<String> = None;
         let mut amulet_mods: Vec<Modifier> = Vec::new();
         let mut quiver_mods: Vec<Modifier> = Vec::new();
         let mut using_shield = false;
@@ -373,6 +439,28 @@ impl CalcedBase {
                     continue;
                 }
                 let text = line.text.trim();
+                let lower_raw = text.to_ascii_lowercase();
+                if lower_raw == "reflects opposite ring" {
+                    if slot == "Ring 1" {
+                        reflect_ring2 = true;
+                    } else if slot == "Ring 2" {
+                        reflect_ring1 = true;
+                    }
+                    continue;
+                }
+                if let Some(rest) = lower_raw.strip_prefix("allocates ") {
+                    if let Some((notable_part, cond_part)) =
+                        rest.split_once(" if you have the matching modifier on forbidden ")
+                    {
+                        let nname = notable_part.trim().to_string();
+                        if cond_part.starts_with("flesh") {
+                            forbidden_flame_notable = Some(nname);
+                        } else if cond_part.starts_with("flame") {
+                            forbidden_flesh_notable = Some(nname);
+                        }
+                        continue;
+                    }
+                }
                 if let Some(notable_name) = text.strip_prefix("Allocates ") {
                     if let Some(node) = tree.and_then(|t| t.notable_by_name(notable_name)) {
                         for nline in &node.stats {
@@ -382,7 +470,9 @@ impl CalcedBase {
                     }
                     continue;
                 }
-                if is_armour_item && apply_local_armour_mod(text, is_shield, &mut loc) {
+                if is_armour_item
+                    && apply_local_armour_mod(text, is_shield, item.ward.is_some(), &mut loc)
+                {
                     continue;
                 }
                 if is_weapon_item && apply_local_weapon_mod(text, &mut w_acc) {
@@ -427,6 +517,11 @@ impl CalcedBase {
                 }
             }
             if is_ring {
+                if slot == "Ring 1" {
+                    ring1_mods.extend(item_mods_added.iter().cloned());
+                } else if slot == "Ring 2" {
+                    ring2_mods.extend(item_mods_added.iter().cloned());
+                }
                 ring_mods.extend(item_mods_added);
             } else if is_amulet {
                 amulet_mods.extend(item_mods_added);
@@ -510,45 +605,8 @@ impl CalcedBase {
                 gear_spirit += sp;
             }
 
-            let mut legacy_silver = 0u32;
-            let mut legacy_quicksilver = 0u32;
-            let mut legacy_basalt = 0u32;
-            let mut legacy_dup_inc = 0.0f64;
             if build.game == Game::Poe2 && item.name == "Mageblood" {
-                for line in item.all_mod_lines() {
-                    let t = line.text.trim();
-                    if t == "Legacy of Silver" {
-                        legacy_silver += 1;
-                    } else if t == "Legacy of Quicksilver" {
-                        legacy_quicksilver += 1;
-                    } else if t == "Legacy of Basalt" {
-                        legacy_basalt += 1;
-                    } else if t.to_ascii_lowercase().contains("duplicate") && t.to_ascii_lowercase().contains("legacy") {
-                        let (_, nums) = normalize_numbers(&t.to_ascii_lowercase());
-                        if let Some(&v) = nums.first() {
-                            legacy_dup_inc = v;
-                        }
-                    }
-                }
-                if legacy_silver > 0 {
-                    mod_db.add(Modifier::new(parser.stats.onslaught_flag, ModType::Flag, 1.0));
-                }
-                if legacy_quicksilver > 0 {
-                    let scale = 1.0 + (legacy_quicksilver.saturating_sub(1) as f64 * legacy_dup_inc) / 100.0;
-                    mod_db.add(Modifier::new(
-                        parser.stats.movement_speed,
-                        ModType::Inc,
-                        (20.0 * scale).floor(),
-                    ));
-                }
-                if legacy_basalt > 0 {
-                    let scale = 1.0 + (legacy_basalt.saturating_sub(1) as f64 * legacy_dup_inc) / 100.0;
-                    mod_db.add(Modifier::new(
-                        parser.stats.armour,
-                        ModType::Inc,
-                        (20.0 * scale).floor(),
-                    ));
-                }
+                apply_poe2_mageblood_legacies(item, parser, &mut mod_db);
             }
 
             if matches!(slot, "Weapon 1" | "Weapon 1 Swap" | "Weapon 1 Set 3") && is_weapon_item {
@@ -571,6 +629,25 @@ impl CalcedBase {
                 && !is_shield
             {
                 offhand_weapon = Some(finalize_weapon(build.game, item, base_def, &w_acc));
+            }
+        }
+
+        if reflect_ring1 {
+            ring_mods.extend(ring1_mods.iter().cloned());
+            mod_db.extend(ring1_mods);
+        }
+        if reflect_ring2 {
+            ring_mods.extend(ring2_mods.iter().cloned());
+            mod_db.extend(ring2_mods);
+        }
+        if let (Some(fl), Some(fs)) = (forbidden_flame_notable, forbidden_flesh_notable) {
+            if fl.eq_ignore_ascii_case(&fs) {
+                if let Some(node) = tree.and_then(|t| t.notable_by_name(&fl)) {
+                    for nline in &node.stats {
+                        let parsed = parser.parse_line(nline, 210_000 + node.id);
+                        mod_db.extend(parsed.mods);
+                    }
+                }
             }
         }
 
@@ -665,9 +742,15 @@ impl CalcedBase {
                 &ctx,
                 &mut NoopBreakdown,
             );
+            let global_tincture_inc = mod_db.overlay(&[]).sum(
+                ModType::Inc,
+                parser.stats.tincture_effect,
+                &ctx,
+                &mut NoopBreakdown,
+            );
             for (_, flask, base_def) in active_flasks {
                 let is_tincture = base_def.is_some_and(|b| b.item_class == "Tincture");
-                let mut local_effect_inc = if is_tincture { flask.quality as f64 } else { 0.0f64 };
+                let mut local_effect_inc = 0.0f64;
                 let mut buff_lines: Vec<String> = Vec::new();
                 if let Some(b) = base_def {
                     buff_lines.extend(b.flask_buffs.iter().cloned());
@@ -694,7 +777,15 @@ impl CalcedBase {
                         .unwrap_or(line.text.trim());
                     buff_lines.push(stripped.to_string());
                 }
-                let scale = (1.0 + (local_effect_inc + global_flask_inc) / 100.0).max(0.0);
+                let scale = if is_tincture {
+                    (((1.0 + (local_effect_inc + global_tincture_inc) / 100.0).max(0.0)
+                        * (1.0 + flask.quality as f64 / 100.0))
+                        * 100.0)
+                        .floor()
+                        / 100.0
+                } else {
+                    (1.0 + (local_effect_inc + global_flask_inc) / 100.0).max(0.0)
+                };
                 for bline in buff_lines {
                     let parsed = parser.parse_line(&bline, 150_000 + flask.id);
                     for mut m in parsed.mods {
@@ -755,8 +846,9 @@ impl CalcedBase {
             }
         }
 
+        let mut reservation = ReservationSummary::default();
         if let Some(sk_db) = skills {
-            apply_global_auras_and_buffs(
+            reservation = apply_global_auras_and_buffs(
                 build,
                 sk_db,
                 parser,
@@ -822,6 +914,7 @@ impl CalcedBase {
             chaos_resist_penalty,
             onslaught_scale,
             combat,
+            reservation,
             stats: parser.stats,
             mod_db,
             ctx,
@@ -875,7 +968,12 @@ fn interp_base(range: Option<(u32, u32)>, percentile: Option<f64>) -> f64 {
     (lo as f64 + (hi as f64 - lo as f64) * p).round()
 }
 
-fn apply_local_armour_mod(text: &str, is_shield: bool, acc: &mut LocalItemAccum) -> bool {
+fn apply_local_armour_mod(
+    text: &str,
+    is_shield: bool,
+    has_ward: bool,
+    acc: &mut LocalItemAccum,
+) -> bool {
     let lower = text.trim().trim_end_matches('.').to_ascii_lowercase();
     if lower.contains("global") || lower.contains(" while ") || lower.contains(" per ") || lower.contains(" if ") {
         return false;
@@ -890,6 +988,18 @@ fn apply_local_armour_mod(text: &str, is_shield: bool, acc: &mut LocalItemAccum)
     } else {
         norm
     };
+    if has_ward
+        && matches!(
+            key.as_str(),
+            "#% increased runic ward"
+                | "#% increased ward"
+                | "# to runic ward"
+                | "# to ward"
+                | "# to maximum runic ward"
+        )
+    {
+        return true;
+    }
     match key.as_str() {
         "# to armour" => {
             acc.armour_flat += v;
@@ -1195,6 +1305,52 @@ fn apply_config_map(
             ("windDancerStacks", ConfigValue::Number(n)) => {
                 combat.wind_dancer_stacks = Some((*n).max(0.0));
             }
+            ("shieldWallDestroyedByYou", ConfigValue::Bool(b)) => {
+                combat.shield_wall_destroyed = Some(*b);
+                ctx.set_condition(c.shield_wall_destroyed_by_you, *b);
+            }
+            ("sigilOfPowerStages", ConfigValue::Number(n)) => {
+                combat.sigil_of_power_stages = Some((*n).clamp(1.0, 4.0));
+            }
+            ("conditionEnemyDecayed", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.enemy_decayed, *b);
+            }
+            ("conditionEnemyHasOpenWeakness", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.enemy_has_open_weakness, *b);
+            }
+            ("conditionOpenWeaknessEnemyPresence", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.open_weakness_enemy_presence, *b);
+            }
+            ("skillStageCount", ConfigValue::Number(n)) => {
+                combat.skill_stage_count = Some((*n).max(1.0));
+            }
+            ("conditionEnemyInPresence", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.enemy_in_presence, *b);
+            }
+            ("conditionBloodStance", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.blood_stance, *b);
+            }
+            ("conditionSandStance", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.sand_stance, *b);
+                if *b {
+                    ctx.set_condition(c.blood_stance, false);
+                }
+            }
+            ("conditionConvergence" | "buffConvergence", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.convergence, *b);
+            }
+            ("multiplierIntensity" | "configIntensity", ConfigValue::Number(n)) => {
+                combat.intensity_stacks = Some((*n).max(0.0));
+            }
+            ("multiplierInspirationCharges" | "configInspirationCharges", ConfigValue::Number(n)) => {
+                combat.inspiration_charges = Some((*n).max(0.0));
+            }
+            ("multiplierTrauma" | "traumaStacks", ConfigValue::Number(n)) => {
+                combat.trauma_stacks = Some((*n).max(0.0));
+            }
+            ("multiplierBlade" | "bladeVortexBladeCount" | "configBladeCount", ConfigValue::Number(n)) => {
+                combat.blade_stacks = Some((*n).max(0.0));
+            }
             (
                 "enemyConditionShockEffect" | "conditionEnemyShockEffect" | "conditionShockEffect",
                 ConfigValue::Number(n),
@@ -1479,5 +1635,123 @@ fn accumulate_poe2_affinity_tags(
     }
     for st in seen {
         *counts.entry(st).or_insert(0.0) += 1.0;
+    }
+}
+
+fn timeless_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {
+    let mut is_timeless = item.base_name.eq_ignore_ascii_case("Timeless Jewel")
+        || matches!(
+            item.name.as_str(),
+            "Militant Faith"
+                | "Glorious Vanity"
+                | "Lethal Pride"
+                | "Brutal Restraint"
+                | "Elegant Hubris"
+        );
+    let mut conqueror: Option<&'static [&'static str]> = None;
+    for line in item.all_mod_lines() {
+        let t = line.text.trim();
+        if t.eq_ignore_ascii_case("Historic") || t.contains("Passives in radius are Conquered by") {
+            is_timeless = true;
+        }
+        if t.contains("Dominus") {
+            conqueror = Some(&["3% more Spell Damage per Power Charge"]);
+        } else if t.contains("Maxarius") {
+            conqueror = Some(&[
+                "Armour applies to Fire, Cold and Lightning Damage taken from Hits instead of Physical Damage",
+                "-15% to all maximum Elemental Resistances",
+            ]);
+        } else if t.contains("Avarius") {
+            conqueror = Some(&["80% of Maximum Mana is Converted to twice that amount of Armour"]);
+        } else if t.contains("Xibaqua") {
+            conqueror = Some(&[
+                "All Damage taken bypasses Energy Shield",
+                "50% of Elemental Damage taken as Chaos Damage",
+                "+5% to maximum Chaos Resistance",
+            ]);
+        } else if t.contains("Doryani") {
+            conqueror = Some(&[
+                "50% of Non-Chaos Damage taken bypasses Energy Shield",
+                "Gain 15% of Maximum Life as Extra Maximum Energy Shield",
+            ]);
+        } else if t.contains("Ahuana") {
+            conqueror = Some(&[]);
+        } else if t.contains("Rakiata") {
+            conqueror = Some(&[
+                "50% of Cold and Lightning Damage taken as Fire Damage",
+                "50% less Cold Resistance",
+                "50% less Lightning Resistance",
+            ]);
+        } else if t.contains("Kaom") || t.contains("Akoya") || t.contains("Balbala") || t.contains("Cadiro") || t.contains("Victario") {
+            conqueror = Some(&[]);
+        } else if t.contains("Nasima") {
+            conqueror = Some(&["25% more Melee Critical Strike Chance"]);
+        } else if t.contains("Asenath") {
+            conqueror = Some(&["Your Critical Strike Chance is Lucky"]);
+        } else if t.contains("Caspiro") {
+            conqueror = Some(&["Gain no inherent bonuses from Attributes"]);
+        }
+    }
+    if is_timeless {
+        conqueror
+    } else {
+        None
+    }
+}
+
+fn apply_poe2_mageblood_legacies(item: &Item, parser: &ModParser, mod_db: &mut ModDb) {
+    let mut counts: rustc_hash::FxHashMap<&str, u32> = rustc_hash::FxHashMap::default();
+    let mut dup_inc = 0.0f64;
+    for line in item.all_mod_lines() {
+        let t = line.text.trim();
+        if let Some(kind) = t.strip_prefix("Legacy of ") {
+            *counts.entry(kind).or_insert(0) += 1;
+        } else {
+            let l = t.to_ascii_lowercase();
+            if l.contains("duplicate") && l.contains("legacy") {
+                let (_, nums) = normalize_numbers(&l);
+                if let Some(&v) = nums.first() {
+                    dup_inc = v;
+                }
+            }
+        }
+    }
+    if counts.is_empty() {
+        return;
+    }
+    let total_dups: u32 = counts.values().map(|&c| c.saturating_sub(1)).sum();
+    let scale = 1.0 + (total_dups as f64 * dup_inc) / 100.0;
+    let s = parser.stats;
+    for (kind, _) in counts {
+        match kind {
+            "Amethyst" => mod_db.add(Modifier::new(s.chaos_resist, ModType::Base, (45.0 * scale).floor())),
+            "Basalt" => mod_db.add(Modifier::new(s.armour, ModType::Inc, (150.0 * scale).floor())),
+            "Bismuth" => {
+                let v = (45.0 * scale).floor();
+                mod_db.add(Modifier::new(s.fire_resist, ModType::Base, v));
+                mod_db.add(Modifier::new(s.cold_resist, ModType::Base, v));
+                mod_db.add(Modifier::new(s.lightning_resist, ModType::Base, v));
+            }
+            "Diamond" => mod_db.add(Modifier::new(s.crit_chance, ModType::Inc, (75.0 * scale).floor())),
+            "Granite" => mod_db.add(Modifier::new(s.armour, ModType::Base, (2000.0 * scale).floor())),
+            "Jade" => mod_db.add(Modifier::new(s.evasion, ModType::Base, (2000.0 * scale).floor())),
+            "Quicksilver" => mod_db.add(Modifier::new(s.movement_speed, ModType::Inc, (30.0 * scale).floor())),
+            "Ruby" => {
+                mod_db.add(Modifier::new(s.fire_resist, ModType::Base, (60.0 * scale).floor()));
+                mod_db.add(Modifier::new(s.fire_resist_max, ModType::Base, (5.0 * scale).floor()));
+            }
+            "Sapphire" => {
+                mod_db.add(Modifier::new(s.cold_resist, ModType::Base, (60.0 * scale).floor()));
+                mod_db.add(Modifier::new(s.cold_resist_max, ModType::Base, (5.0 * scale).floor()));
+            }
+            "Topaz" => {
+                mod_db.add(Modifier::new(s.lightning_resist, ModType::Base, (60.0 * scale).floor()));
+                mod_db.add(Modifier::new(s.lightning_resist_max, ModType::Base, (5.0 * scale).floor()));
+            }
+            "Silver" => mod_db.add(Modifier::new(s.speed, ModType::Inc, (30.0 * scale).floor())),
+            "Stibnite" => mod_db.add(Modifier::new(s.evasion, ModType::Inc, (150.0 * scale).floor())),
+            "Sulphur" => mod_db.add(Modifier::new(s.damage, ModType::Inc, (60.0 * scale).floor())),
+            _ => {}
+        }
     }
 }

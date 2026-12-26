@@ -42,6 +42,8 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
         for cm in &entry.mods {
             let mut slot_name: Option<&str> = None;
             let mut tags: SmallVec<[ModTag; 2]> = SmallVec::new();
+            let mut extra_flags = ModFlags::empty();
+            let mut extra_kw = KeywordFlags::empty();
             let mut skip_mod = false;
 
             for tag in &cm.tags {
@@ -127,10 +129,45 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                             break;
                         }
                     }
-                    CachedTag::SkillType => {
-                        if !matches!(
+                    CachedTag::SkillType { skill_type, neg } => {
+                        let is_channel_st = matches!(
+                            (game, *skill_type),
+                            (Game::Poe2, 48) | (Game::Poe1, 47)
+                        );
+                        if is_channel_st {
+                            tags.push(ModTag::Condition {
+                                id: parser.conds.is_channeled,
+                                neg: *neg,
+                            });
+                        } else if *neg {
+                            skip_mod = true;
+                            break;
+                        } else if let Some((sf, skw)) = map_skill_type(game, *skill_type) {
+                            extra_flags |= sf;
+                            extra_kw |= skw;
+                        } else if !matches!(
                             cm.name.as_str(),
-                            "AuraEffect" | "AuraEffectOnSelf" | "CurseEffect" | "RepeatCount"
+                            "AuraEffect"
+                                | "AuraEffectOnSelf"
+                                | "CurseEffect"
+                                | "RepeatCount"
+                                | "SpellEchoChance"
+                                | "RepeatChance"
+                                | "GuaranteedRepeats"
+                                | "ExertIncrease"
+                                | "ExertAttackIncrease"
+                                | "OverexertionExertAverageIncrease"
+                                | "EchoesExertAverageIncrease"
+                                | "TinctureEffect"
+                                | "CullPercent"
+                                | "ImpaleEffect"
+                                | "AilmentMagnitude"
+                                | "AilmentDuration"
+                                | "PoisonStacksMax"
+                                | "WitherEffect"
+                                | "PoisonChance"
+                                | "IgniteChance"
+                                | "BleedChance"
                         ) {
                             skip_mod = true;
                             break;
@@ -160,8 +197,8 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                 "OVERRIDE" | "MAX" => (ModType::Override, cm.value),
                 _ => continue,
             };
-            let flags = remap_pob_mod_flags(game, cm.flags);
-            let kw = KeywordFlags::from_bits_truncate(cm.keyword_flags);
+            let flags = remap_pob_mod_flags(game, cm.flags) | extra_flags;
+            let kw = KeywordFlags::from_bits_truncate(cm.keyword_flags) | extra_kw;
 
             let vref = if ty == ModType::Flag {
                 ValueRef::Const(val_scaled)
@@ -224,8 +261,37 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         "ElementalAilmentsOnEnemy" | "FreezeShockIgniteOnEnemy" => {
             Some(s.mult_ele_ailments_on_enemy)
         }
+        "ExcessHitChance" => Some(s.mult_excess_hit_chance),
+        "Trauma" | "TraumaStack" => Some(s.mult_trauma),
+        "Blade" | "BladeVortexBlade" => Some(s.mult_blade),
+        "Intensity" => Some(s.mult_intensity),
+        "InspirationCharge" => Some(s.mult_inspiration),
+        "SigilOfPowerStage" => Some(s.mult_sigil_of_power_stage),
+        "ElementalHitAilmentOnEnemy" => Some(s.mult_ele_hit_ailments),
+        other if other.ends_with("StageAfterFirst") => Some(s.mult_skill_stages_after_first),
+        other if other.ends_with("Stage") => Some(s.mult_skill_stages),
         other => s
             .affinity_stat(other)
             .or_else(|| parser.resolve_pob_stat(other, None).first().copied()),
+    }
+}
+
+fn map_skill_type(game: Game, skill_type: u32) -> Option<(ModFlags, KeywordFlags)> {
+    match (game, skill_type) {
+        (_, 1) => Some((ModFlags::ATTACK, KeywordFlags::empty())),
+        (_, 2) => Some((ModFlags::SPELL, KeywordFlags::empty())),
+        (_, 3) => Some((ModFlags::PROJECTILE, KeywordFlags::empty())),
+        (_, 8) => Some((ModFlags::AREA, KeywordFlags::empty())),
+        (_, 20) => Some((ModFlags::MELEE, KeywordFlags::empty())),
+        (_, 22) => Some((ModFlags::SPELL, KeywordFlags::empty())),
+        (Game::Poe1, 24) => Some((ModFlags::ATTACK | ModFlags::MELEE, KeywordFlags::empty())),
+        (Game::Poe2, 56) => Some((ModFlags::SPELL, KeywordFlags::empty())),
+        (Game::Poe2, 27) | (Game::Poe1, 28) => Some((ModFlags::empty(), KeywordFlags::PHYSICAL)),
+        (Game::Poe2, 28) | (Game::Poe1, 29) => Some((ModFlags::empty(), KeywordFlags::FIRE)),
+        (Game::Poe2, 29) | (Game::Poe1, 30) => Some((ModFlags::empty(), KeywordFlags::COLD)),
+        (Game::Poe2, 30) | (Game::Poe1, 31) => Some((ModFlags::empty(), KeywordFlags::LIGHTNING)),
+        (Game::Poe2, 31) | (Game::Poe1, 32) => Some((ModFlags::empty(), KeywordFlags::CHAOS)),
+        (Game::Poe1, 39) => Some((ModFlags::empty(), KeywordFlags::AURA)),
+        _ => None,
     }
 }

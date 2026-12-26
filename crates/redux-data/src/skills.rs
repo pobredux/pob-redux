@@ -12,6 +12,7 @@ pub struct GemInfo {
     pub variant_id: Option<String>,
     pub granted_effect_id: String,
     pub secondary_granted_effect_id: Option<String>,
+    pub additional_granted_effect_id: Option<String>,
     pub is_support: bool,
     pub is_vaal: bool,
 }
@@ -62,6 +63,25 @@ pub struct SkillLevelDef {
     pub base_multiplier: Option<f64>,
     pub attack_speed_multiplier: Option<f64>,
     pub attack_time: Option<f64>,
+    pub cooldown: Option<f64>,
+    pub mana_reservation_percent: Option<f64>,
+    pub mana_reservation_flat: Option<f64>,
+    pub life_reservation_percent: Option<f64>,
+    pub life_reservation_flat: Option<f64>,
+    pub mana_multiplier: Option<f64>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct StatSetDef {
+    pub label: String,
+    pub base_effectiveness: f64,
+    pub incremental_effectiveness: f64,
+    pub damage_incremental_effectiveness: f64,
+    pub base_flags: Vec<String>,
+    pub stats: Vec<String>,
+    pub constant_stats: Vec<(String, f64)>,
+    pub levels: FxHashMap<u32, SkillLevelDef>,
+    pub local_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -72,6 +92,7 @@ pub struct GrantedEffectDef {
     pub cast_time: f64,
     pub skill_types: Vec<String>,
     pub base_flags: Vec<String>,
+    pub add_flags: Vec<String>,
     pub base_effectiveness: f64,
     pub incremental_effectiveness: f64,
     pub damage_incremental_effectiveness: f64,
@@ -81,8 +102,11 @@ pub struct GrantedEffectDef {
     pub levels: FxHashMap<u32, SkillLevelDef>,
     pub stat_set_levels: FxHashMap<u32, SkillLevelDef>,
     pub local_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
+    pub extra_stat_sets: Vec<StatSetDef>,
     pub first_part_area: Option<bool>,
     pub first_part_dps_mult: f64,
+    pub parts_area: Vec<Option<bool>>,
+    pub parts_dps_mult: Vec<f64>,
     pub base_mod_flags: Vec<String>,
 }
 
@@ -108,7 +132,10 @@ impl GrantedEffectDef {
     }
 
     pub fn is_curse(&self) -> bool {
-        self.has_skill_type("Curse") || self.has_skill_type("Hex") || self.has_base_flag("curse")
+        self.has_skill_type("Curse")
+            || self.has_skill_type("Hex")
+            || self.has_skill_type("AppliesCurse")
+            || self.has_base_flag("curse")
     }
 
     pub fn is_mark(&self) -> bool {
@@ -295,6 +322,12 @@ impl SkillDatabase {
                 base_multiplier: s.base_multiplier.or(g.base_multiplier),
                 attack_speed_multiplier: s.attack_speed_multiplier.or(g.attack_speed_multiplier),
                 attack_time: s.attack_time.or(g.attack_time),
+                cooldown: s.cooldown.or(g.cooldown),
+                mana_reservation_percent: s.mana_reservation_percent.or(g.mana_reservation_percent),
+                mana_reservation_flat: s.mana_reservation_flat.or(g.mana_reservation_flat),
+                life_reservation_percent: s.life_reservation_percent.or(g.life_reservation_percent),
+                life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
+                mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
             }),
             (Some(g), None) => Some(g.clone()),
             (None, Some(s)) => Some(s.clone()),
@@ -336,6 +369,96 @@ impl SkillDatabase {
             *out.entry(stat_name.clone()).or_insert(0.0) += val;
         }
 
+        (out, merged)
+    }
+
+    pub fn eval_stat_set_stats(
+        &self,
+        game: Game,
+        eff: &GrantedEffectDef,
+        stat_set_index: u32,
+        level: u32,
+        quality: u32,
+        char_level: u32,
+    ) -> (FxHashMap<String, f64>, Option<SkillLevelDef>) {
+        if stat_set_index <= 1 {
+            return self.eval_skill_stats(game, eff, level, quality, char_level);
+        }
+        let Some(ss) = eff.extra_stat_sets.get((stat_set_index - 2) as usize) else {
+            return self.eval_skill_stats(game, eff, level, quality, char_level);
+        };
+        let mut out: FxHashMap<String, f64> = FxHashMap::default();
+        if quality > 0 {
+            for (k, per_q) in &eff.quality_stats {
+                let v = (per_q * quality as f64).trunc();
+                if v != 0.0 {
+                    *out.entry(k.clone()).or_insert(0.0) += v;
+                }
+            }
+        }
+        for (k, v) in &ss.constant_stats {
+            *out.entry(k.clone()).or_insert(0.0) += *v;
+        }
+        let ge_lvl = closest_level(&eff.levels, level);
+        let ss_lvl = closest_level(&ss.levels, level).or(ge_lvl);
+        let merged = match (ge_lvl, ss_lvl) {
+            (Some(g), Some(s)) => Some(SkillLevelDef {
+                values: if !s.values.is_empty() { s.values.clone() } else { g.values.clone() },
+                stat_interpolation: if !s.stat_interpolation.is_empty() {
+                    s.stat_interpolation.clone()
+                } else {
+                    g.stat_interpolation.clone()
+                },
+                level_requirement: if g.level_requirement > 0 { g.level_requirement } else { s.level_requirement },
+                actor_level: s.actor_level.or(g.actor_level),
+                crit_chance: s.crit_chance.or(g.crit_chance),
+                damage_effectiveness: s.damage_effectiveness.or(g.damage_effectiveness),
+                base_multiplier: s.base_multiplier.or(g.base_multiplier),
+                attack_speed_multiplier: s.attack_speed_multiplier.or(g.attack_speed_multiplier),
+                attack_time: s.attack_time.or(g.attack_time),
+                cooldown: s.cooldown.or(g.cooldown),
+                mana_reservation_percent: s.mana_reservation_percent.or(g.mana_reservation_percent),
+                mana_reservation_flat: s.mana_reservation_flat.or(g.mana_reservation_flat),
+                life_reservation_percent: s.life_reservation_percent.or(g.life_reservation_percent),
+                life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
+                mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
+            }),
+            (Some(g), None) => Some(g.clone()),
+            (None, Some(s)) => Some(s.clone()),
+            (None, None) => None,
+        };
+        let Some(lvl_row) = ss_lvl else {
+            return (out, merged);
+        };
+        let actor_level = lvl_row
+            .actor_level
+            .filter(|&l| l > 0.0)
+            .or_else(|| ge_lvl.map(|g| g.level_requirement as f64).filter(|&l| l > 0.0))
+            .unwrap_or(char_level.max(1) as f64);
+        let mut avail_eff: Option<f64> = None;
+        for (idx, stat_name) in ss.stats.iter().enumerate() {
+            let raw = lvl_row.values.get(idx).copied().unwrap_or(1.0);
+            let interp = lvl_row.stat_interpolation.get(idx).copied().unwrap_or(1);
+            let val = if interp == 3 {
+                let e = *avail_eff.get_or_insert_with(|| match game {
+                    Game::Poe1 => {
+                        let base = 3.885209 + 0.360246 * (actor_level - 1.0);
+                        base * ss.base_effectiveness
+                            * (1.0 + ss.incremental_effectiveness).powf(actor_level - 1.0)
+                    }
+                    Game::Poe2 => {
+                        3.885209
+                            * ss.base_effectiveness
+                            * (1.0 + ss.incremental_effectiveness * (actor_level - 1.0))
+                            * (1.0 + ss.damage_incremental_effectiveness).powf(actor_level - 1.0)
+                    }
+                });
+                (e * raw).round()
+            } else {
+                raw
+            };
+            *out.entry(stat_name.clone()).or_insert(0.0) += val;
+        }
         (out, merged)
     }
 }
@@ -388,6 +511,8 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
             g.granted_effect_id = v;
         } else if let Some(v) = extract_str_field(line, "secondaryGrantedEffectId = \"") {
             g.secondary_granted_effect_id = Some(v);
+        } else if let Some(v) = extract_str_field(line, "additionalGrantedEffectId1 = \"") {
+            g.additional_granted_effect_id = Some(v);
         } else if line.starts_with("vaalGem = true") {
             g.is_vaal = true;
         } else if line.starts_with("support = true") {
@@ -442,12 +567,15 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
     };
 
     let mut in_stat_sets = false;
-    let mut in_stat_set_1 = false;
-    let mut stat_set_1_done = false;
+    let mut stat_sets_depth = 0i32;
+    let mut cur_stat_set_idx: u32 = 0;
+    let mut cur_stat_set_depth = 0i32;
+    let mut cur_extra_ss: Option<StatSetDef> = None;
     let mut in_stats = false;
     let mut in_const_stats = false;
     let mut in_qual_stats = false;
     let mut in_base_flags = false;
+    let mut in_add_flags = false;
     let mut in_levels = false;
     let mut in_parts = false;
     let mut parts_seen = 0u32;
@@ -456,7 +584,6 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
     let mut in_stat_map = false;
     let mut stat_map_buf = String::new();
     let mut brace_depth = 0i32;
-    let mut stat_set_1_depth = 0i32;
     let mut stat_map_depth = 0i32;
 
     for raw in chunk.lines() {
@@ -472,33 +599,52 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             if brace_depth <= stat_map_depth {
                 in_stat_map = false;
                 let parsed = parse_stat_map_block(&stat_map_buf);
-                for (k, v) in parsed {
-                    eff.local_stat_map.entry(k).or_insert(v);
+                if let Some(ss) = cur_extra_ss.as_mut() {
+                    for (k, v) in parsed {
+                        ss.local_stat_map.entry(k).or_insert(v);
+                    }
+                } else {
+                    for (k, v) in parsed {
+                        eff.local_stat_map.entry(k).or_insert(v);
+                    }
                 }
                 stat_map_buf.clear();
             }
             continue;
         }
 
-        if in_stat_sets && in_stat_set_1 && brace_depth <= stat_set_1_depth {
-            in_stat_set_1 = false;
-            stat_set_1_done = true;
+        if in_stat_sets && cur_stat_set_idx > 0 && brace_depth <= cur_stat_set_depth {
+            if let Some(ss) = cur_extra_ss.take() {
+                eff.extra_stat_sets.push(ss);
+            }
+            cur_stat_set_idx = 0;
             in_stats = false;
             in_const_stats = false;
+            in_base_flags = false;
             in_levels = false;
         }
-        if stat_set_1_done && in_stat_sets {
+        if in_stat_sets && brace_depth <= stat_sets_depth {
+            in_stat_sets = false;
             continue;
         }
 
         if line == "statSets = {" {
             in_stat_sets = true;
+            stat_sets_depth = prev_depth;
             continue;
         }
-        if in_stat_sets && !in_stat_set_1 && !stat_set_1_done && line == "[1] = {" {
-            in_stat_set_1 = true;
-            stat_set_1_depth = prev_depth;
-            continue;
+        if in_stat_sets && cur_stat_set_idx == 0 && line.starts_with('[') && line.ends_with("] = {") {
+            if let Ok(idx) = line[1..line.len() - 5].trim().parse::<u32>() {
+                cur_stat_set_idx = idx;
+                cur_stat_set_depth = prev_depth;
+                if idx >= 2 {
+                    cur_extra_ss = Some(StatSetDef {
+                        base_effectiveness: 1.0,
+                        ..Default::default()
+                    });
+                }
+                continue;
+            }
         }
 
         if line == "statMap = {" {
@@ -523,20 +669,36 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_base_flags = true;
             continue;
         }
+        if line == "addFlags = {" {
+            in_add_flags = true;
+            continue;
+        }
         if line == "levels = {" {
             in_levels = true;
             continue;
         }
         if in_base_mods {
             if let Some(rest) = line.strip_prefix("skill(\"dpsMultiplier\",") {
-                let is_part1 = !rest.contains("skillPart = ")
-                    || rest.contains("skillPart = 1 ")
-                    || rest.contains("skillPart = 1}")
-                    || rest.contains("skillPart = 1,");
-                if is_part1 {
-                    let tok = rest.trim().split(',').next().unwrap_or("").trim().trim_end_matches(')');
-                    if let Ok(v) = tok.parse::<f64>() {
-                        if v > 0.0 {
+                let tok = rest.trim().split(',').next().unwrap_or("").trim().trim_end_matches(')');
+                if let Ok(v) = tok.parse::<f64>() {
+                    if v > 0.0 {
+                        if let Some(sp_idx) = rest.find("skillPart = ") {
+                            let num_s: String = rest[sp_idx + 12..]
+                                .chars()
+                                .take_while(|c| c.is_ascii_digit())
+                                .collect();
+                            if let Ok(part_no) = num_s.parse::<usize>() {
+                                if part_no >= 1 {
+                                    if eff.parts_dps_mult.len() < part_no {
+                                        eff.parts_dps_mult.resize(part_no, 1.0);
+                                    }
+                                    eff.parts_dps_mult[part_no - 1] = v;
+                                    if part_no == 1 {
+                                        eff.first_part_dps_mult = v;
+                                    }
+                                }
+                            }
+                        } else {
                             eff.first_part_dps_mult = v;
                         }
                     }
@@ -566,11 +728,22 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
         if in_parts {
             if line == "{" {
                 parts_seen += 1;
-            } else if parts_seen == 1 {
+                eff.parts_area.push(None);
+            } else if parts_seen >= 1 {
                 if line.starts_with("area = false") {
-                    eff.first_part_area = Some(false);
+                    if let Some(slot) = eff.parts_area.last_mut() {
+                        *slot = Some(false);
+                    }
+                    if parts_seen == 1 {
+                        eff.first_part_area = Some(false);
+                    }
                 } else if line.starts_with("area = true") {
-                    eff.first_part_area = Some(true);
+                    if let Some(slot) = eff.parts_area.last_mut() {
+                        *slot = Some(true);
+                    }
+                    if parts_seen == 1 {
+                        eff.first_part_area = Some(true);
+                    }
                 }
             }
             if brace_depth <= 1 {
@@ -583,19 +756,28 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_const_stats = false;
             in_qual_stats = false;
             in_base_flags = false;
+            in_add_flags = false;
             in_levels = false;
             continue;
         }
 
         if in_stats {
             if let Some(s) = extract_between(line, "\"", "\"") {
-                eff.stats.push(s.to_string());
+                if let Some(ss) = cur_extra_ss.as_mut() {
+                    ss.stats.push(s.to_string());
+                } else {
+                    eff.stats.push(s.to_string());
+                }
             }
             continue;
         }
         if in_const_stats {
             if let Some((k, v)) = parse_stat_pair_line(line) {
-                eff.constant_stats.push((k, v));
+                if let Some(ss) = cur_extra_ss.as_mut() {
+                    ss.constant_stats.push((k, v));
+                } else {
+                    eff.constant_stats.push((k, v));
+                }
             }
             continue;
         }
@@ -607,17 +789,42 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
         }
         if in_base_flags {
             if let Some((k, _)) = line.split_once(" = true") {
-                eff.base_flags.push(k.trim().to_string());
+                if let Some(ss) = cur_extra_ss.as_mut() {
+                    ss.base_flags.push(k.trim().to_string());
+                } else {
+                    eff.base_flags.push(k.trim().to_string());
+                }
+            }
+            continue;
+        }
+        if in_add_flags {
+            if let Some((k, _)) = line.split_once(" = true") {
+                eff.add_flags.push(k.trim().to_string());
             }
             continue;
         }
         if in_levels {
             if let Some((lvl, row)) = parse_level_line(line) {
-                if in_stat_set_1 {
+                if let Some(ss) = cur_extra_ss.as_mut() {
+                    ss.levels.insert(lvl, row);
+                } else if cur_stat_set_idx == 1 {
                     eff.stat_set_levels.insert(lvl, row);
                 } else {
                     eff.levels.insert(lvl, row);
                 }
+            }
+            continue;
+        }
+
+        if let Some(ss) = cur_extra_ss.as_mut() {
+            if let Some(v) = extract_str_field(line, "label = \"") {
+                ss.label = v;
+            } else if let Some(v) = extract_num_field(line, "baseEffectiveness = ") {
+                ss.base_effectiveness = v;
+            } else if let Some(v) = extract_num_field(line, "incrementalEffectiveness = ") {
+                ss.incremental_effectiveness = v;
+            } else if let Some(v) = extract_num_field(line, "damageIncrementalEffectiveness = ") {
+                ss.damage_incremental_effectiveness = v;
             }
             continue;
         }
@@ -704,6 +911,12 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     row.base_multiplier = extract_num_field(body, "baseMultiplier = ");
     row.attack_speed_multiplier = extract_num_field(body, "attackSpeedMultiplier = ");
     row.attack_time = extract_num_field(body, "attackTime = ");
+    row.cooldown = extract_num_field(body, "cooldown = ");
+    row.mana_reservation_percent = extract_num_field(body, "manaReservationPercent = ");
+    row.mana_reservation_flat = extract_num_field(body, "manaReservationFlat = ");
+    row.life_reservation_percent = extract_num_field(body, "lifeReservationPercent = ");
+    row.life_reservation_flat = extract_num_field(body, "lifeReservationFlat = ");
+    row.mana_multiplier = extract_num_field(body, "manaMultiplier = ");
 
     if let Some(si_idx) = body.find("statInterpolation = {") {
         let after = &body[si_idx + 21..];
@@ -724,17 +937,19 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
     let mut current_items: Vec<SkillModMapping> = Vec::new();
     let mut cur_div = 1.0f64;
     let mut cur_mult = 1.0f64;
+    let mut cur_val: Option<f64> = None;
 
     for raw in src.lines() {
         let line = raw.trim();
         if line.starts_with("[\"") && line.contains("\"] = {") {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult);
+                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val);
             }
             current_key = extract_between(line, "[\"", "\"]").map(str::to_string);
             current_items.clear();
             cur_div = 1.0;
             cur_mult = 1.0;
+            cur_val = None;
             continue;
         }
         if current_key.is_none() {
@@ -742,7 +957,7 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
         }
         if line == "}," || line == "}" {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult);
+                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val);
             }
             continue;
         }
@@ -750,6 +965,8 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
             cur_div = d;
         } else if let Some(m) = extract_num_field(line, "mult = ") {
             cur_mult = m;
+        } else if let Some(v) = extract_num_field(line, "value = ") {
+            cur_val = Some(v);
         } else if let Some(inner) = line.strip_prefix("mod(") {
             if let Some(m) = parse_mod_call(inner) {
                 current_items.push(m);
@@ -789,7 +1006,7 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
         }
     }
     if let Some(k) = current_key.take() {
-        finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult);
+        finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val);
     }
     map
 }
@@ -800,6 +1017,7 @@ fn finish_stat_map_entry(
     items: &mut Vec<SkillModMapping>,
     div: f64,
     mult: f64,
+    override_val: Option<f64>,
 ) {
     if items.is_empty() {
         return;
@@ -807,13 +1025,22 @@ fn finish_stat_map_entry(
     for item in items.iter_mut() {
         match item {
             SkillModMapping::Mod {
-                div: d, mult: m, ..
+                value,
+                div: d,
+                mult: m,
+                ..
             } => {
                 *d = div;
                 *m = mult;
+                if value.is_none() && override_val.is_some() {
+                    *value = override_val;
+                }
             }
-            SkillModMapping::SkillData { div: d, .. } => {
+            SkillModMapping::SkillData { value, div: d, .. } => {
                 *d = div;
+                if value.is_none() && override_val.is_some() {
+                    *value = override_val;
+                }
             }
             SkillModMapping::Flag { .. } => {}
         }
@@ -932,7 +1159,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
             }
             "DistanceRamp" => {
                 tags.push(SkillModTag::DistanceRamp {
-                    scale: eval_distance_ramp(arg, 20.0),
+                    scale: eval_distance_ramp(arg, 10.0),
                 });
             }
             _ => return None,
