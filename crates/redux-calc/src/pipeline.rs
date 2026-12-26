@@ -92,7 +92,16 @@ pub fn calculate<B: BreakdownSink>(
     } else {
         0.0
     };
-    let fortification = if ctx.condition(conds.fortified) { 20.0 } else { 0.0 };
+    let max_fortification = (20.0 + store.sum(ModType::Base, s.max_fortification, &ctx, sink)).max(0.0);
+    let fortification = if store.flag(s.always_max_fortification, &ctx)
+        || ctx.condition(conds.fortified)
+        || (base.skill.flags.contains(ModFlags::MELEE) && store.flag(s.fortify_on_melee_hit, &ctx))
+    {
+        max_fortification
+    } else {
+        0.0
+    };
+    let fort_above_20 = (fortification - 20.0).max(0.0);
     let withered_cap = match base.game {
         Game::Poe1 => 15.0,
         Game::Poe2 => 10.0,
@@ -424,12 +433,23 @@ pub fn calculate<B: BreakdownSink>(
         } else {
             (dex_val * r.evasion_inc_per_dex).floor()
         };
-    let eva_more = store.more(s.evasion, &ctx, sink);
+    let fort_arm_eva_more =
+        1.0 + (fort_above_20 * store.sum(ModType::Base, s.armour_eva_more_per_fort_above_20, &ctx, sink)) / 100.0;
+    let eva_more = store.more(s.evasion, &ctx, sink) * fort_arm_eva_more;
     let arm_inc_global = store.sum(ModType::Inc, s.armour, &ctx, sink);
-    let arm_more = store.more(s.armour, &ctx, sink);
+    let arm_more = store.more(s.armour, &ctx, sink) * fort_arm_eva_more;
     let eva_flat_global =
         r.base_evasion + base.other_def.evasion + store.sum(ModType::Base, s.evasion, &ctx, sink);
-    let arm_flat_global = base.other_def.armour + store.sum(ModType::Base, s.armour, &ctx, sink);
+    let impale_armour = if base.game == Game::Poe1
+        && store.sum(ModType::Base, s.impale_chance, &ctx, sink) > 0.0
+    {
+        store.sum(ModType::Base, s.armour_if_impaled_recently, &ctx, sink)
+    } else {
+        0.0
+    };
+    let arm_flat_global = base.other_def.armour
+        + store.sum(ModType::Base, s.armour, &ctx, sink)
+        + impale_armour;
 
     let mana_gain_arm_pct = store.sum(ModType::Base, s.mana_gain_as_armour, &ctx, sink).max(0.0);
     let arm_from_mana = if mana_gain_arm_pct > 0.0 && !blood_magic {
@@ -654,13 +674,7 @@ pub fn calculate<B: BreakdownSink>(
         (c_tot.min(c_cap), (c_tot - c_cap).max(0.0))
     };
 
-    let eff_fortification = if fortification > 0.0 {
-        fortification
-    } else if base.skill.flags.contains(ModFlags::MELEE) && store.flag(s.fortify_on_melee_hit, &ctx) {
-        20.0
-    } else {
-        0.0
-    };
+    let eff_fortification = fortification;
     let fortify_mult = if eff_fortification > 0.0 {
         (1.0 - eff_fortification / 100.0).max(0.0)
     } else {
@@ -1068,9 +1082,29 @@ pub fn calculate<B: BreakdownSink>(
     } else {
         0.0
     };
+    let pride_impale_extra = if base.reservation.has_pride {
+        store.sum(ModType::Base, s.pride_impale_stacks, &ctx, sink)
+    } else {
+        0.0
+    };
+    let impale_stacks_for_mom = (5.0
+        + store.sum(ModType::Base, s.impale_stacks_max, &ctx, sink)
+        + pride_impale_extra)
+        .max(0.0);
+    let (mom_phys_min, mom_phys_max) = if base.game == Game::Poe1
+        && base.skill.is_attack
+        && store.sum(ModType::Base, s.impale_chance, &ctx, sink) > 0.0
+    {
+        (
+            store.sum(ModType::Base, s.phys_min_per_impale, &ctx, sink) * impale_stacks_for_mom * eff,
+            store.sum(ModType::Base, s.phys_max_per_impale, &ctx, sink) * impale_stacks_for_mom * eff,
+        )
+    } else {
+        (0.0, 0.0)
+    };
     let (raw_phys, raw_fire, raw_cold, raw_light, raw_chaos) = if use_energy_blade {
         (
-            add_avg(s.phys_min, s.phys_max, 0.0, 0.0, sink),
+            add_avg(s.phys_min, s.phys_max, mom_phys_min, mom_phys_max, sink),
             add_avg(s.fire_min, s.fire_max, 0.0, 0.0, sink),
             add_avg(s.cold_min, s.cold_max, 0.0, 0.0, sink),
             add_avg(s.lightning_min, s.lightning_max, eb_min * eb_mult, eb_max * eb_mult, sink),
@@ -1081,8 +1115,8 @@ pub fn calculate<B: BreakdownSink>(
             add_avg(
                 s.phys_min,
                 s.phys_max,
-                base.skill.base_phys_min + weapon_acc_phys,
-                base.skill.base_phys_max + weapon_acc_phys,
+                base.skill.base_phys_min + weapon_acc_phys + mom_phys_min,
+                base.skill.base_phys_max + weapon_acc_phys + mom_phys_max,
                 sink,
             ),
             add_avg(s.fire_min, s.fire_max, base.skill.base_fire_min, base.skill.base_fire_max, sink),
@@ -1304,12 +1338,23 @@ pub fn calculate<B: BreakdownSink>(
         1.0
     };
 
+    let minion_dmg_inc = if base.skill.is_minion {
+        store.sum(ModType::Inc, s.minion_damage, &ctx, sink)
+    } else {
+        0.0
+    };
+    let minion_dmg_more = if base.skill.is_minion {
+        store.more(s.minion_damage, &ctx, sink) * (1.0 - base.skill.minion_damage_fixup).max(0.1)
+    } else {
+        1.0
+    };
     let gen_inc = store.sum(ModType::Inc, s.damage, &ctx, sink)
         + spell_to_atk_inc
         + proj_speed_to_bow_inc
         + transfig_inc
         + adr_dmg_inc
-        + exert_inc;
+        + exert_inc
+        + minion_dmg_inc;
     let point_blank_more = if base.skill.is_attack
         && base.skill.flags.contains(ModFlags::PROJECTILE)
         && store.flag(s.point_blank, &ctx)
@@ -1341,7 +1386,8 @@ pub fn calculate<B: BreakdownSink>(
         * point_blank_more
         * exert_more
         * fist_of_war_more
-        * eviscerate_dmg_more;
+        * eviscerate_dmg_more
+        * minion_dmg_more;
     let eo_ele_more = if elemental_overload && ctx.condition(conds.crit_recently) {
         1.40
     } else {
@@ -1430,9 +1476,23 @@ pub fn calculate<B: BreakdownSink>(
     let raw_crit_chance = if resolute_technique {
         0.0
     } else {
-        let sk_crit = if use_energy_blade { 7.0 } else { base.skill.base_crit_chance };
+        let sk_crit = if use_energy_blade {
+            7.0
+        } else if base.skill.is_spell {
+            store
+                .override_val(s.spell_base_crit_override, &ctx, sink)
+                .unwrap_or(base.skill.base_crit_chance)
+        } else {
+            base.skill.base_crit_chance
+        };
         let base_c = sk_crit + store.sum(ModType::Base, s.crit_chance, &ctx, sink);
-        let inc_c = store.sum(ModType::Inc, s.crit_chance, &ctx, sink) + power_crit_inc;
+        let inc_c = store.sum(ModType::Inc, s.crit_chance, &ctx, sink)
+            + power_crit_inc
+            + if base.skill.is_minion {
+                store.sum(ModType::Inc, s.minion_crit_chance, &ctx, sink)
+            } else {
+                0.0
+            };
         let more_c = store.more(s.crit_chance, &ctx, sink);
         (base_c * (1.0 + inc_c / 100.0).max(0.0) * more_c + enemy_extra_crit).clamp(0.0, 100.0)
     };
@@ -1505,7 +1565,13 @@ pub fn calculate<B: BreakdownSink>(
         }
     };
 
-    let phys_inc = melee_str_phys_inc + store.sum(ModType::Inc, s.phys_damage, &ctx, sink);
+    let pride_phys_extra_inc = if base.reservation.has_pride {
+        store.sum(ModType::Inc, s.pride_phys_inc, &ctx, sink)
+    } else {
+        0.0
+    };
+    let phys_inc =
+        melee_str_phys_inc + pride_phys_extra_inc + store.sum(ModType::Inc, s.phys_damage, &ctx, sink);
     let phys_more = store.more(s.phys_damage, &ctx, sink);
     let fire_inc = store.sum(ModType::Inc, s.fire_damage, &ctx, sink);
     let fire_more = store.more(s.fire_damage, &ctx, sink);
@@ -1679,8 +1745,25 @@ pub fn calculate<B: BreakdownSink>(
         .clamp(0.0, 100.0);
     let base_hit = base_hit_pre_dd * (1.0 + dd_chance / 100.0);
 
+    let fort_atk_spd_inc = if base.skill.is_attack {
+        fort_above_20 * store.sum(ModType::Base, s.atk_speed_per_fort_above_20, &ctx, sink)
+    } else {
+        0.0
+    };
+    let minion_spd_inc = if base.skill.is_minion {
+        store.sum(ModType::Inc, s.minion_speed, &ctx, sink)
+    } else {
+        0.0
+    };
+    let minion_spd_more = if base.skill.is_minion {
+        store.more(s.minion_speed, &ctx, sink) * (1.0 + base.skill.minion_damage_fixup)
+    } else {
+        1.0
+    };
     let mut speed_inc = store.sum(ModType::Inc, s.speed, &ctx, sink)
         + store.sum(ModType::Inc, s.hit_rate, &ctx, sink)
+        + fort_atk_spd_inc
+        + minion_spd_inc
         + if has_onslaught {
             (20.0 * base.onslaught_scale).floor()
         } else {
@@ -1690,7 +1773,8 @@ pub fn calculate<B: BreakdownSink>(
         + tailwind_stacks * 3.0;
     let mut speed_more = store.more(s.speed, &ctx, sink)
         * store.more(s.hit_rate, &ctx, sink)
-        * action_speed_mult;
+        * action_speed_mult
+        * minion_spd_more;
     if base.game == Game::Poe1 && frenzy_charges > 0.0 {
         speed_inc += frenzy_charges * 4.0;
     }
@@ -1758,7 +1842,10 @@ pub fn calculate<B: BreakdownSink>(
         let imp_chance = store.sum(ModType::Base, s.impale_chance, &ctx, sink).clamp(0.0, 100.0) / 100.0;
         if imp_chance > 0.0 {
             let imp_eff = (1.0 + store.sum(ModType::Inc, s.impale_effect, &ctx, sink) / 100.0).max(0.0);
-            let imp_stacks = (5.0 + store.sum(ModType::Base, s.impale_stacks_max, &ctx, sink)).max(0.0);
+            let imp_stacks = (5.0
+                + store.sum(ModType::Base, s.impale_stacks_max, &ctx, sink)
+                + pride_impale_extra)
+                .max(0.0);
             phys_hit_pre_mit
                 * crit_effect
                 * hit_chance
@@ -1777,7 +1864,13 @@ pub fn calculate<B: BreakdownSink>(
         0.0
     };
     let average_hit = base_hit * crit_effect * hit_chance * dual_hit_mult;
-    let hit_dps = average_hit * speed * base.skill.dps_multiplier * totem_mult * echo_repeat_mult + impale_dps;
+    let minion_mult = if base.skill.is_minion {
+        base.skill.minion_count.max(1.0)
+    } else {
+        1.0
+    };
+    let hit_dps = average_hit * speed * base.skill.dps_multiplier * totem_mult * echo_repeat_mult * minion_mult
+        + impale_dps;
 
     let mut ailment_ctx = ctx.clone();
     ailment_ctx.flags = (ailment_ctx.flags & !ModFlags::HIT) | ModFlags::AILMENT | ModFlags::DOT;
@@ -1939,11 +2032,17 @@ pub fn calculate<B: BreakdownSink>(
         .unwrap_or_else(|| store.sum(ModType::Base, s.cull_percent, &ctx, sink))
         .clamp(0.0, 50.0);
     let cull_mult = 1.0 / (1.0 - cull_pct / 100.0);
-    let combined_dps = if base.skill.show_average && hit_dps > 0.0 {
+    let raw_combined = if base.skill.show_average && hit_dps > 0.0 {
         average_hit * cull_mult
     } else {
         (hit_dps + total_dot_dps) * cull_mult
     };
+    let (combined_dps, minion_combined_dps, out_hit_dps, out_dot_dps, out_avg_hit) =
+        if base.skill.is_minion {
+            (0.0, raw_combined, 0.0, 0.0, 0.0)
+        } else {
+            (raw_combined, 0.0, hit_dps, total_dot_dps, average_hit)
+        };
 
     CalcOutput {
         str_stat: str_val,
@@ -1985,13 +2084,14 @@ pub fn calculate<B: BreakdownSink>(
         crit_chance,
         crit_multiplier,
         speed,
-        average_hit,
-        hit_dps,
+        average_hit: out_avg_hit,
+        hit_dps: out_hit_dps,
         ignite_dps,
         bleed_dps,
         poison_dps,
-        total_dot_dps,
+        total_dot_dps: out_dot_dps,
         combined_dps,
+        minion_combined_dps,
     }
 }
 

@@ -85,12 +85,25 @@ pub struct StatSetDef {
 }
 
 #[derive(Clone, Debug, Default)]
+pub struct MinionDef {
+    pub id: String,
+    pub name: String,
+    pub damage: f64,
+    pub damage_spread: f64,
+    pub attack_time: f64,
+    pub crit_chance: f64,
+    pub damage_fixup: f64,
+    pub limit: Option<String>,
+}
+
+#[derive(Clone, Debug, Default)]
 pub struct GrantedEffectDef {
     pub id: String,
     pub name: String,
     pub support: bool,
     pub cast_time: f64,
     pub skill_types: Vec<String>,
+    pub minion_list: Vec<String>,
     pub base_flags: Vec<String>,
     pub add_flags: Vec<String>,
     pub base_effectiveness: f64,
@@ -157,6 +170,7 @@ pub struct SkillDatabase {
     pub gems_by_name: FxHashMap<String, String>,
     pub effects: FxHashMap<String, GrantedEffectDef>,
     pub global_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
+    pub minions: FxHashMap<String, MinionDef>,
 }
 
 impl SkillDatabase {
@@ -182,6 +196,14 @@ impl SkillDatabase {
         if stat_map_path.is_file() {
             let src = std::fs::read_to_string(&stat_map_path)?;
             db.global_stat_map = parse_stat_map_block(&src);
+        }
+
+        let minions_path = data_dir.join("Minions.lua");
+        if minions_path.is_file() {
+            let src = std::fs::read_to_string(&minions_path)?;
+            for m in parse_minions_lua(&src) {
+                db.minions.insert(m.id.clone(), m);
+            }
         }
 
         let skills_dir = data_dir.join("Skills");
@@ -576,6 +598,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
     let mut in_qual_stats = false;
     let mut in_base_flags = false;
     let mut in_add_flags = false;
+    let mut in_minion_list = false;
     let mut in_levels = false;
     let mut in_parts = false;
     let mut parts_seen = 0u32;
@@ -673,6 +696,10 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_add_flags = true;
             continue;
         }
+        if line == "minionList = {" {
+            in_minion_list = true;
+            continue;
+        }
         if line == "levels = {" {
             in_levels = true;
             continue;
@@ -757,6 +784,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_qual_stats = false;
             in_base_flags = false;
             in_add_flags = false;
+            in_minion_list = false;
             in_levels = false;
             continue;
         }
@@ -800,6 +828,12 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
         if in_add_flags {
             if let Some((k, _)) = line.split_once(" = true") {
                 eff.add_flags.push(k.trim().to_string());
+            }
+            continue;
+        }
+        if in_minion_list {
+            if let Some(m) = extract_between(line, "\"", "\"") {
+                eff.minion_list.push(m.to_string());
             }
             continue;
         }
@@ -1162,6 +1196,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                     scale: eval_distance_ramp(arg, 10.0),
                 });
             }
+            "MeleeProximity" => {}
             _ => return None,
         }
     }
@@ -1374,6 +1409,56 @@ fn extract_num_field(line: &str, prefix: &str) -> Option<f64> {
         .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == '-' || *c == 'e' || *c == 'E')
         .collect();
     tok.parse().ok()
+}
+
+fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
+    let mut out = Vec::new();
+    let mut cur: Option<MinionDef> = None;
+    for raw in src.lines() {
+        let line = raw.trim();
+        if let Some(after) = line.strip_prefix("minions[\"") {
+            if let Some(prev) = cur.take() {
+                if !prev.id.is_empty() {
+                    out.push(prev);
+                }
+            }
+            if let Some((id, _)) = after.split_once("\"]") {
+                cur = Some(MinionDef {
+                    id: id.to_string(),
+                    damage: 1.0,
+                    damage_spread: 0.2,
+                    attack_time: 1.0,
+                    crit_chance: 5.0,
+                    ..Default::default()
+                });
+            }
+            continue;
+        }
+        let Some(m) = cur.as_mut() else {
+            continue;
+        };
+        if let Some(v) = extract_str_field(line, "name = \"") {
+            m.name = v;
+        } else if let Some(v) = extract_num_field(line, "damage = ") {
+            m.damage = v;
+        } else if let Some(v) = extract_num_field(line, "damageSpread = ") {
+            m.damage_spread = v;
+        } else if let Some(v) = extract_num_field(line, "attackTime = ") {
+            m.attack_time = v;
+        } else if let Some(v) = extract_num_field(line, "critChance = ") {
+            m.crit_chance = v;
+        } else if let Some(v) = extract_num_field(line, "damageFixup = ") {
+            m.damage_fixup = v;
+        } else if let Some(v) = extract_str_field(line, "limit = \"") {
+            m.limit = Some(v);
+        }
+    }
+    if let Some(prev) = cur {
+        if !prev.id.is_empty() {
+            out.push(prev);
+        }
+    }
+    out
 }
 
 #[cfg(test)]

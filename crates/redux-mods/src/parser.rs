@@ -1801,6 +1801,81 @@ impl ModParser {
                 m(s.evasion, ModType::More, ValueRef::NegArg(0)),
             ],
         );
+        self.register_many(
+            "#% additional elemental resistances",
+            &[
+                m(s.fire_resist, ModType::Base, arg0),
+                m(s.cold_resist, ModType::Base, arg0),
+                m(s.lightning_resist, ModType::Base, arg0),
+            ],
+        );
+        self.register_one(
+            "#% more melee physical damage",
+            mf(s.phys_damage, ModType::More, arg0, ModFlags::MELEE),
+        );
+        self.register_one(
+            "#% more maximum physical attack damage",
+            mf(s.phys_damage, ModType::More, arg0, ModFlags::ATTACK),
+        );
+        self.register_one(
+            "you have your maximum fortification",
+            m(s.always_max_fortification, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "# to maximum fortification",
+            m(s.max_fortification, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% more armour and evasion rating per fortification above 20",
+            m(s.armour_eva_more_per_fort_above_20, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased attack speed per fortification above 20",
+            m(s.atk_speed_per_fort_above_20, ModType::Base, arg0),
+        );
+        self.register_many(
+            "you and nearby allies deal # to # added physical damage for each impale on enemy",
+            &[
+                m(s.phys_min_per_impale, ModType::Base, arg0),
+                m(s.phys_max_per_impale, ModType::Base, ValueRef::Arg(1)),
+            ],
+        );
+        self.register_one(
+            "if you've impaled an enemy recently, you and nearby allies have # to armour",
+            m(s.armour_if_impaled_recently, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased effect of non-curse auras from your skills on enemies",
+            m(s.aura_effect_on_enemies, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "pride has #% increased aura effect",
+            m(s.pride_aura_effect, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "impales you inflict last # additional hits while using pride",
+            m(s.pride_impale_stacks, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased physical damage while using pride",
+            m(s.pride_phys_inc, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "base critical hit chance for spells is #%",
+            m(s.spell_base_crit_override, ModType::Override, arg0),
+        );
+        self.register_one(
+            "meta skills gain #% increased energy",
+            m(s.meta_energy_gain, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "minions have #% increased cast speed",
+            m(s.minion_speed, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "minions have #% increased attack and cast speed",
+            m(s.minion_speed, ModType::Inc, arg0),
+        );
         self.register_one(
             "lightning damage with non-critical strikes is lucky",
             m(s.lucky_lightning_chance, ModType::Base, ValueRef::Const(100.0)),

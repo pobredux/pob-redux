@@ -101,6 +101,7 @@ pub struct CombatConfig {
     pub trauma_stacks: Option<f64>,
     pub blade_stacks: Option<f64>,
     pub sigil_of_power_stages: Option<f64>,
+    pub pride_max_effect: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -136,6 +137,9 @@ pub struct SkillInput {
     pub cooldown: f64,
     pub trigger_rate: Option<f64>,
     pub is_triggered: bool,
+    pub is_minion: bool,
+    pub minion_count: f64,
+    pub minion_damage_fixup: f64,
     pub eviscerate_strikes_per_charge: f64,
     pub rf_life_mult: f64,
     pub rf_es_mult: f64,
@@ -175,6 +179,9 @@ impl Default for SkillInput {
             cooldown: 0.0,
             trigger_rate: None,
             is_triggered: false,
+            is_minion: false,
+            minion_count: 1.0,
+            minion_damage_fixup: 0.0,
             eviscerate_strikes_per_charge: 0.0,
             rf_life_mult: 0.0,
             rf_es_mult: 0.0,
@@ -846,6 +853,7 @@ impl CalcedBase {
             }
         }
 
+        ctx.set_condition(parser.conds.average_repeat, true);
         let mut reservation = ReservationSummary::default();
         if let Some(sk_db) = skills {
             reservation = apply_global_auras_and_buffs(
@@ -855,12 +863,14 @@ impl CalcedBase {
                 &mut ctx,
                 enemy.is_boss,
                 combat.wind_dancer_stacks,
+                combat.pride_max_effect,
                 &mut mod_db,
             );
             if let Some(resolved) = resolve_main_active_skill(
                 build,
                 sk_db,
                 parser,
+                rules,
                 main_weapon,
                 &mut ctx,
                 &mut combat,
@@ -1311,6 +1321,9 @@ fn apply_config_map(
             }
             ("sigilOfPowerStages", ConfigValue::Number(n)) => {
                 combat.sigil_of_power_stages = Some((*n).clamp(1.0, 4.0));
+            }
+            ("prideEffect", ConfigValue::String(s)) => {
+                combat.pride_max_effect = s.eq_ignore_ascii_case("MAX");
             }
             ("conditionEnemyDecayed", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.enemy_decayed, *b);

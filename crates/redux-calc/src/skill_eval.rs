@@ -222,12 +222,14 @@ pub struct ReservationSummary {
     pub mana_reserved_pct: f64,
     pub mana_reserved_flat: f64,
     pub has_petrified_blood: bool,
+    pub has_pride: bool,
     pub exerting_warcry_count: u32,
     pub has_intimidating_cry: bool,
     pub frost_bomb_ele_exposure: bool,
     pub frost_bomb_cold_exposure: bool,
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn apply_global_auras_and_buffs(
     build: &Build,
     skills: &SkillDatabase,
@@ -235,6 +237,7 @@ pub fn apply_global_auras_and_buffs(
     ctx: &mut EvalContext,
     enemy_is_boss: bool,
     wind_dancer_stacks: Option<f64>,
+    pride_max_effect: bool,
     mod_db: &mut ModDb,
 ) -> ReservationSummary {
     let mut res = ReservationSummary::default();
@@ -246,7 +249,11 @@ pub fn apply_global_auras_and_buffs(
     aura_ctx.keyword_flags |= KeywordFlags::AURA;
     let store0 = mod_db.overlay(&[]);
     let aura_eff_inc = store0.sum(ModType::Inc, s.aura_effect, &aura_ctx, &mut NoopBreakdown);
+    let aura_eff_enemy_inc =
+        store0.sum(ModType::Inc, s.aura_effect_on_enemies, &aura_ctx, &mut NoopBreakdown);
+    let pride_eff_inc = store0.sum(ModType::Inc, s.pride_aura_effect, &aura_ctx, &mut NoopBreakdown);
     let aura_scale = (1.0 + aura_eff_inc / 100.0).max(0.0);
+    let aura_debuff_scale = (1.0 + (aura_eff_inc + aura_eff_enemy_inc) / 100.0).max(0.0);
     let global_bm = store0.flag(s.blood_magic, ctx);
     let global_mana_res_eff = store0.sum(ModType::Inc, s.reservation_efficiency, ctx, &mut NoopBreakdown)
         + store0.sum(ModType::Inc, s.generic_reservation_efficiency, ctx, &mut NoopBreakdown);
@@ -396,6 +403,9 @@ pub fn apply_global_auras_and_buffs(
             }
             if eff.id == "PetrifiedBlood" {
                 res.has_petrified_blood = true;
+            }
+            if eff.id == "Pride" {
+                res.has_pride = true;
             }
             if eff.id == "FrostBombPlayer" {
                 res.frost_bomb_ele_exposure = true;
@@ -719,6 +729,21 @@ pub fn apply_global_auras_and_buffs(
                 );
             }
 
+            if eff.id == "Pride" {
+                let key = if pride_max_effect {
+                    "physical_damage_aura_nearby_enemies_physical_damage_taken_+%_max"
+                } else {
+                    "physical_damage_aura_nearby_enemies_physical_damage_taken_+%"
+                };
+                if let Some(&v) = stat_vals.get(key) {
+                    let p_scale = (1.0 + (aura_eff_inc + aura_eff_enemy_inc + pride_eff_inc) / 100.0).max(0.0);
+                    mod_db.add(
+                        Modifier::new(parser.stats.enemy_phys_taken, ModType::More, (v * p_scale).trunc())
+                            .with_source(src_id),
+                    );
+                }
+                continue;
+            }
             for (stat_name, val) in stat_vals {
                 let Some(mappings) = skills.stat_mappings(eff, &stat_name) else {
                     continue;
@@ -739,7 +764,7 @@ pub fn apply_global_auras_and_buffs(
                             let base_v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
                             if ge_type == "AuraDebuff" || ge_type == "Debuff" {
                                 let scaled = if ge_type == "AuraDebuff" {
-                                    (base_v * aura_scale).trunc()
+                                    (base_v * aura_debuff_scale).trunc()
                                 } else {
                                     base_v
                                 };
@@ -875,10 +900,12 @@ fn socketed_item_reservation_mods(build: &Build, slot: Option<&str>) -> (bool, f
     (bm, res_eff, res_mult)
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn resolve_main_active_skill(
     build: &Build,
     skills: &SkillDatabase,
     parser: &ModParser,
+    rules: crate::GameRules,
     weapon: Option<LocalWeaponStats>,
     ctx: &mut EvalContext,
     combat: &mut crate::env::CombatConfig,
@@ -962,9 +989,27 @@ pub fn resolve_main_active_skill(
     }
 
     let active_idx = grp.main_active_skill.saturating_sub(1) as usize;
+    let has_meta_trigger = active_gems.iter().any(|c| c.eff.has_skill_type("Meta"));
     let chosen = active_gems.get(active_idx).or_else(|| active_gems.first())?;
-    let (main_gem, main_eff, trigger_rate, is_triggered) =
-        (chosen.gem, chosen.eff, chosen.trigger_rate, chosen.is_triggered);
+    let (main_gem, main_eff) = (chosen.gem, chosen.eff);
+    let is_meta_triggered = has_meta_trigger && !main_eff.has_skill_type("Meta");
+    let is_triggered = chosen.is_triggered || is_meta_triggered;
+    let mut trigger_rate = chosen.trigger_rate;
+    if is_meta_triggered && trigger_rate.is_none() {
+        let store_m = mod_db.overlay(&[]);
+        let energy_inc = store_m.sum(ModType::Inc, parser.stats.meta_energy_gain, ctx, &mut NoopBreakdown)
+            + support_gems
+                .iter()
+                .map(|(_, se)| match se.id.as_str() {
+                    "SupportBoundlessEnergyPlayer" | "SupportBoundlessEnergyPlayerOne" => 25.0,
+                    "SupportBoundlessEnergyPlayerTwo" => 45.0,
+                    "SupportEnergyRetentionPlayer" => 35.0,
+                    _ => 0.0,
+                })
+                .sum::<f64>();
+        let base_rate = 0.65 / main_eff.cast_time.max(0.35);
+        trigger_rate = Some((base_rate * (1.0 + energy_inc / 100.0).max(0.1)).clamp(0.1, 6.0));
+    }
 
     let mut implicit_supports: Vec<(u32, &GrantedEffectDef)> =
         socketed_item_supported_by_gems(build, grp.slot.as_deref(), skills);
@@ -1084,8 +1129,19 @@ pub fn resolve_main_active_skill(
     if main_eff.id == "ShieldWallPlayer" && combat.shield_wall_destroyed != Some(false) {
         ctx.set_condition(parser.conds.shield_wall_destroyed_by_you, true);
     }
-    let show_average = stat_vals.contains_key("base_skill_show_average_damage_instead_of_dps")
-        || (main_eff.has_skill_type("Cooldown") && main_eff.has_skill_type("Travel"));
+    let bypasses_cooldown = main_eff.has_skill_type("ConsumesCharges")
+        || matches!(
+            main_eff.id.as_str(),
+            "FlickerStrike"
+                | "FlickerStrikeAltX"
+                | "ColdSnap"
+                | "ColdSnapAltX"
+                | "VigilantStrike"
+                | "ConsecratedPath"
+                | "Discharge"
+        );
+    let show_average =
+        stat_vals.contains_key("base_skill_show_average_damage_instead_of_dps") && !bypasses_cooldown;
     let default_stages = if !show_average {
         stat_vals
             .get("cyclone_max_number_of_stages")
@@ -1202,12 +1258,21 @@ pub fn resolve_main_active_skill(
     let has_hourglass = support_gems
         .iter()
         .any(|(_, se)| se.id == "SupportHourglassPlayer");
-    let mut cooldown = lvl_row.as_ref().and_then(|l| l.cooldown).unwrap_or(0.0);
+    let mut cooldown = if bypasses_cooldown {
+        0.0
+    } else {
+        lvl_row.as_ref().and_then(|l| l.cooldown).unwrap_or(0.0)
+    };
     if has_hourglass {
         cooldown += 10.0;
     }
     if is_triggered || main_eff.has_skill_type("Triggered") {
         kw |= KeywordFlags::TRIGGERED;
+    }
+    let is_minion = main_eff.is_minion();
+    if is_minion {
+        kw |= KeywordFlags::MINION;
+        flags |= ModFlags::MINION;
     }
     let eviscerate_strikes_per_charge = if main_eff.id == "EvisceratePlayer" {
         stat_vals
@@ -1257,10 +1322,46 @@ pub fn resolve_main_active_skill(
         cooldown,
         trigger_rate,
         is_triggered: is_triggered || main_eff.has_skill_type("Triggered"),
+        is_minion,
+        minion_count: 1.0,
+        minion_damage_fixup: 0.0,
         eviscerate_strikes_per_charge,
         rf_life_mult: 0.0,
         rf_es_mult: 0.0,
     };
+
+    if is_minion {
+        let minion_key = main_gem
+            .skill_minion
+            .as_deref()
+            .filter(|k| skills.minions.contains_key(*k))
+            .or_else(|| main_eff.minion_list.first().map(String::as_str));
+        if let Some(mdef) = minion_key.and_then(|k| skills.minions.get(k)) {
+            let mlvl = lvl_row
+                .as_ref()
+                .and_then(|l| l.actor_level.map(|a| a.round() as u32))
+                .or_else(|| lvl_row.as_ref().map(|l| l.level_requirement).filter(|&r| r > 0))
+                .unwrap_or(build.level)
+                .clamp(1, 85);
+            let base_dmg = rules.monster_damage(mlvl) * mdef.damage;
+            sk.base_phys_min = (base_dmg * (1.0 - mdef.damage_spread)).round();
+            sk.base_phys_max = (base_dmg * (1.0 + mdef.damage_spread)).round();
+            sk.base_speed = 1.0 / mdef.attack_time.max(0.25);
+            sk.base_crit_chance = mdef.crit_chance.max(5.0);
+            sk.minion_damage_fixup = mdef.damage_fixup;
+            sk.minion_count = if main_gem.count > 1 {
+                main_gem.count as f64
+            } else {
+                match mdef.limit.as_deref() {
+                    Some("ActiveRagingSpiritLimit") => 20.0,
+                    Some("ActiveSkeletonLimit") => 8.0,
+                    Some("ActiveZombieLimit") => 6.0,
+                    Some("ActiveSpectreLimit") => 3.0,
+                    _ => 1.0,
+                }
+            };
+        }
+    }
 
     let is_shield_attack = main_eff.has_base_flag("shieldAttack");
     if is_shield_attack {
