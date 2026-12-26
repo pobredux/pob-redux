@@ -1561,8 +1561,18 @@ end
 -- Rows with `hasBreakdown` accept `sidebar_breakdown { rowIndex }`.
 M.get_sidebar = function()
 	ensureBuild()
+	local mainOut = build.calcsTab and build.calcsTab.mainOutput or {}
+	local minionOut = mainOut.Minion or {}
 	local rows = array({})
 	for _, row in ipairs(build.controls.statBox.list) do
+		local rawValue = nil
+		if row.stat then
+			local src = row.actor == "minion" and minionOut or mainOut
+			local v = src[row.stat]
+			if type(v) == "number" and v == v and v ~= math.huge and v ~= -math.huge then
+				rawValue = v
+			end
+		end
 		rows[#rows + 1] = {
 			h = row.height or 16,
 			lhs = opt(row[1]),
@@ -1572,6 +1582,7 @@ M.get_sidebar = function()
 			align = opt(row.align),
 			stat = opt(row.stat),
 			actor = opt(row.actor),
+			value = opt(rawValue),
 		}
 	end
 	local warnings = strArray(build.controls.warnings and build.controls.warnings.lines or {})
