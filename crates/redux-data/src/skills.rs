@@ -63,6 +63,7 @@ pub struct SkillLevelDef {
     pub base_multiplier: Option<f64>,
     pub attack_speed_multiplier: Option<f64>,
     pub attack_time: Option<f64>,
+    pub additional_attack_time: Option<f64>,
     pub cooldown: Option<f64>,
     pub mana_reservation_percent: Option<f64>,
     pub mana_reservation_flat: Option<f64>,
@@ -195,7 +196,7 @@ impl SkillDatabase {
         let stat_map_path = data_dir.join("SkillStatMap.lua");
         if stat_map_path.is_file() {
             let src = std::fs::read_to_string(&stat_map_path)?;
-            db.global_stat_map = parse_stat_map_block(&src);
+            db.global_stat_map = parse_stat_map_block(&src, false);
         }
 
         let minions_path = data_dir.join("Minions.lua");
@@ -344,6 +345,7 @@ impl SkillDatabase {
                 base_multiplier: s.base_multiplier.or(g.base_multiplier),
                 attack_speed_multiplier: s.attack_speed_multiplier.or(g.attack_speed_multiplier),
                 attack_time: s.attack_time.or(g.attack_time),
+                additional_attack_time: s.additional_attack_time.or(g.additional_attack_time),
                 cooldown: s.cooldown.or(g.cooldown),
                 mana_reservation_percent: s.mana_reservation_percent.or(g.mana_reservation_percent),
                 mana_reservation_flat: s.mana_reservation_flat.or(g.mana_reservation_flat),
@@ -438,6 +440,7 @@ impl SkillDatabase {
                 base_multiplier: s.base_multiplier.or(g.base_multiplier),
                 attack_speed_multiplier: s.attack_speed_multiplier.or(g.attack_speed_multiplier),
                 attack_time: s.attack_time.or(g.attack_time),
+                additional_attack_time: s.additional_attack_time.or(g.additional_attack_time),
                 cooldown: s.cooldown.or(g.cooldown),
                 mana_reservation_percent: s.mana_reservation_percent.or(g.mana_reservation_percent),
                 mana_reservation_flat: s.mana_reservation_flat.or(g.mana_reservation_flat),
@@ -621,7 +624,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             stat_map_buf.push('\n');
             if brace_depth <= stat_map_depth {
                 in_stat_map = false;
-                let parsed = parse_stat_map_block(&stat_map_buf);
+                let parsed = parse_stat_map_block(&stat_map_buf, true);
                 if let Some(ss) = cur_extra_ss.as_mut() {
                     for (k, v) in parsed {
                         ss.local_stat_map.entry(k).or_insert(v);
@@ -945,6 +948,7 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     row.base_multiplier = extract_num_field(body, "baseMultiplier = ");
     row.attack_speed_multiplier = extract_num_field(body, "attackSpeedMultiplier = ");
     row.attack_time = extract_num_field(body, "attackTime = ");
+    row.additional_attack_time = extract_num_field(body, "additionalAttackTime = ");
     row.cooldown = extract_num_field(body, "cooldown = ");
     row.mana_reservation_percent = extract_num_field(body, "manaReservationPercent = ");
     row.mana_reservation_flat = extract_num_field(body, "manaReservationFlat = ");
@@ -965,7 +969,7 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     Some((lvl, row))
 }
 
-fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
+fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<SkillModMapping>> {
     let mut map: FxHashMap<String, Vec<SkillModMapping>> = FxHashMap::default();
     let mut current_key: Option<String> = None;
     let mut current_items: Vec<SkillModMapping> = Vec::new();
@@ -977,7 +981,7 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
         let line = raw.trim();
         if line.starts_with("[\"") && line.contains("\"] = {") {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val);
+                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val, keep_empty);
             }
             current_key = extract_between(line, "[\"", "\"]").map(str::to_string);
             current_items.clear();
@@ -991,7 +995,7 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
         }
         if line == "}," || line == "}" {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val);
+                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val, keep_empty);
             }
             continue;
         }
@@ -1040,7 +1044,7 @@ fn parse_stat_map_block(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
         }
     }
     if let Some(k) = current_key.take() {
-        finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val);
+        finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val, keep_empty);
     }
     map
 }
@@ -1052,8 +1056,12 @@ fn finish_stat_map_entry(
     div: f64,
     mult: f64,
     override_val: Option<f64>,
+    keep_empty: bool,
 ) {
     if items.is_empty() {
+        if keep_empty {
+            map.insert(key, Vec::new());
+        }
         return;
     }
     for item in items.iter_mut() {

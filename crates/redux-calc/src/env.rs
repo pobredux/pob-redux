@@ -157,6 +157,8 @@ pub struct SkillInput {
     pub is_barrageable: bool,
     pub is_brand: bool,
     pub brand_base_freq: f64,
+    pub is_shield_skill: bool,
+    pub is_grenade: bool,
 }
 
 impl Default for SkillInput {
@@ -206,6 +208,8 @@ impl Default for SkillInput {
             is_barrageable: false,
             is_brand: false,
             brand_base_freq: 0.0,
+            is_shield_skill: false,
+            is_grenade: false,
         }
     }
 }
@@ -515,6 +519,13 @@ impl CalcedBase {
                             let parsed = parser.parse_line(nline, 200_000 + node.id);
                             mod_db.extend(parsed.mods);
                         }
+                    }
+                    continue;
+                }
+                if let Some(ks) = tree.and_then(|t| t.keystone_by_name(text)) {
+                    for kline in &ks.stats {
+                        let parsed = parser.parse_line(kline, 205_000 + ks.id);
+                        mod_db.extend(parsed.mods);
                     }
                     continue;
                 }
@@ -954,6 +965,7 @@ impl CalcedBase {
                 parser,
                 rules,
                 main_weapon,
+                offhand_weapon,
                 max_life_flask_recovery,
                 &mut ctx,
                 &mut combat,
@@ -1709,6 +1721,9 @@ fn apply_poe1_cluster_jewels(
 }
 
 fn cluster_subgraph_prefix(tree: &PassiveTree, socket_id: u32, size_idx: u32) -> Option<u32> {
+    if socket_id >= 0x10000 {
+        return Some((socket_id & !0x3F) | (size_idx << 4));
+    }
     let mut cur = socket_id;
     let mut large_idx = None;
     let mut med_idx = 0u32;

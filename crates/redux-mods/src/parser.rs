@@ -405,6 +405,8 @@ impl ModParser {
             "ResoluteTechnique" => out.push(s.resolute_technique),
             "ElementalOverload" => out.push(s.elemental_overload),
             "GlancingBlows" => out.push(s.glancing_blows),
+            "OneHandWeaponDamageAppliesToSpells" => out.push(s.spellblade_pct),
+            "DamageGainAsPhysical" => out.push(s.all_as_extra_phys),
             "Acrobatics" => out.push(s.acrobatics),
             "CanUseBonded" => out.push(s.can_use_bonded),
             "NoStrBonusToLife" => out.push(s.no_str_bonus_to_life),
@@ -2237,6 +2239,226 @@ impl ModParser {
         self.register_one(
             "body armour grants #% of armour also applies to elemental damage",
             m(s.armour_applies_to_ele_pct, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased attack damage per # armour or evasion rating on shield",
+            ModTemplate {
+                stat: s.damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::ATTACK,
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.armour_plus_evasion_on_shield,
+                    div: 75.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "you take #% of damage from blocked hits",
+            m(s.block_effect_taken, ModType::Base, arg0),
+        );
+        self.register_one(
+            "gain #% of missing unreserved life before being hit by an enemy",
+            m(s.missing_life_before_hit, ModType::Base, arg0),
+        );
+        self.register_one(
+            "you can have an additional brand attached to an enemy",
+            m(s.brands_attached_max, ModType::Base, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% increased brand damage",
+            m(s.brand_damage, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "#% increased damage with shield skills",
+            m(s.shield_skill_damage, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "#% increased damage with shield skills per #% chance to block attack damage",
+            m(s.shield_skill_dmg_per_2_block, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased grenade damage",
+            m(s.grenade_damage, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "#% increased cooldown recovery rate for grenade skills",
+            m(s.grenade_cdr, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "never deal critical hits",
+            m(s.never_crit, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "accuracy rating is doubled",
+            m(s.accuracy, ModType::More, ValueRef::Const(100.0)),
+        );
+        self.register_one(
+            "chaos resistance is doubled",
+            m(s.chaos_res_doubled, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% increased elemental damage per #% fire, cold, or lightning resistance above #%",
+            m(s.ele_dmg_per_res_above_75, ModType::Base, arg0),
+        );
+        self.register_one(
+            "damage penetrates #% fire resistance per #% overcapped fire resistance",
+            m(s.fire_pen_per_overcap_fire_res, ModType::Base, arg0),
+        );
+        self.register_many(
+            "# to # added attack chaos damage per # maximum mana",
+            &[
+                m(s.atk_chaos_min_per_100_mana, ModType::Base, arg0),
+                m(s.atk_chaos_max_per_100_mana, ModType::Base, ValueRef::Arg(1)),
+            ],
+        );
+        self.register_one(
+            "#% increased effect of herald buffs on you",
+            m(s.herald_buff_effect, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "#% increased damage for each herald affecting you",
+            ModTemplate {
+                stat: s.damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_heralds,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "projectiles deal #% more hit damage to targets in the first # metres of their movement, scaling down with distance travelled to reach #% after # metres",
+            mf(s.damage, ModType::More, arg0, ModFlags::PROJECTILE | ModFlags::HIT),
+        );
+        self.register_one(
+            "enemies frozen by you have #% to cold resistance",
+            ModTemplate {
+                stat: s.enemy_cold_resist,
+                ty: ModType::Base,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Condition {
+                    id: self.conds.enemy_frozen,
+                    neg: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "#% more skill speed while off hand is empty and you have a one-handed martial weapon equipped in your main hand",
+            m(s.speed, ModType::More, arg0),
+        );
+        self.register_one(
+            "enemies within # metres are intimidated while you have rage",
+            m(s.intimidate_while_rage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "with at least one corpse within # metres, you and allies within # metres deal #% more damage",
+            m(s.damage, ModType::More, ValueRef::Arg(2)),
+        );
+        self.register_one(
+            "#% increased damage with skills that cost life",
+            m(s.damage, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "gain # rage on melee hit",
+            m(s.can_gain_rage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "gain # rage on attack hit",
+            m(s.can_gain_rage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "gain # rage on hit",
+            m(s.can_gain_rage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "gain # rage on hit with axes",
+            m(s.can_gain_rage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "gain # rage on melee axe hit",
+            m(s.can_gain_rage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "gain # rage when hit by an enemy",
+            m(s.can_gain_rage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "attacks with this weapon have added maximum lightning damage equal to #% of player's maximum energy shield",
+            m(s.weapon_max_light_pct_of_es, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% increased elemental damage with hits and ailments for each type of elemental ailment on enemy",
+            ModTemplate {
+                stat: s.elemental_damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_ele_ailments_on_enemy,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "gain #% of damage as fire damage per #% chance to block",
+            m(s.all_as_extra_fire_per_block, ModType::Base, arg0),
+        );
+        self.register_one(
+            "gain #% of damage as extra physical damage",
+            m(s.all_as_extra_phys, ModType::Base, arg0),
+        );
+        self.register_one(
+            "repeatable attacks with this bow repeat # times if no enemies are in your presence",
+            m(s.guaranteed_repeats, ModType::Base, arg0),
+        );
+        self.register_one(
+            "recover #% of missing life before being hit by an enemy",
+            m(s.missing_life_before_hit, ModType::Base, arg0),
+        );
+        self.register_one(
+            "inherent bonuses from dual wielding are doubled",
+            m(s.dual_wield_doubled, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "attacks with this weapon have #% chance to deal triple damage",
+            mf(s.triple_damage_chance, ModType::Base, arg0, ModFlags::ATTACK),
+        );
+        self.register_one(
+            "#% chance to deal triple damage",
+            m(s.triple_damage_chance, ModType::Base, arg0),
+        );
+        self.register_one(
+            "drops brittle ground while moving, lasting # seconds",
+            m(s.brittle_ground, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "enemies ignited by you during effect take #% increased damage",
+            ModTemplate {
+                stat: s.enemy_damage_taken,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Condition {
+                    id: self.conds.enemy_ignited,
+                    neg: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "strength's damage bonus applies to all spell damage as well",
+            m(s.iron_will, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
             "#% increased attack damage per # item armour and evasion on equipped shield",

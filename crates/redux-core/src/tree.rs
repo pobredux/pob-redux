@@ -53,6 +53,7 @@ pub struct PassiveTree {
     by_id: FxHashMap<NodeId, NodeIdx>,
     by_string_id: FxHashMap<String, NodeIdx>,
     by_notable_name: FxHashMap<String, NodeIdx>,
+    by_keystone_name: FxHashMap<String, NodeIdx>,
     class_starts: FxHashMap<u32, NodeIdx>,
     class_starts_by_name: FxHashMap<String, NodeIdx>,
 }
@@ -225,6 +226,7 @@ impl PassiveTree {
         let mut by_id = FxHashMap::with_capacity_and_hasher(entries.len(), Default::default());
         let mut by_string_id = FxHashMap::default();
         let mut by_notable_name = FxHashMap::default();
+        let mut by_keystone_name = FxHashMap::default();
         let mut class_starts = FxHashMap::default();
         let mut class_starts_by_name = FxHashMap::default();
 
@@ -278,6 +280,7 @@ impl PassiveTree {
                                 .map(|a| {
                                     a.iter()
                                         .filter_map(serde_json::Value::as_str)
+                                        .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
                                         .map(str::to_string)
                                         .collect()
                                 })
@@ -297,6 +300,7 @@ impl PassiveTree {
                                 .map(|a| {
                                     a.iter()
                                         .filter_map(serde_json::Value::as_str)
+                                        .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
                                         .map(str::to_string)
                                         .collect()
                                 })
@@ -313,10 +317,20 @@ impl PassiveTree {
                 }
             }
             for eff in &raw_node.mastery_effects {
-                effect_options.insert(eff.effect, eff.stats.clone());
+                let split: Vec<String> = eff
+                    .stats
+                    .iter()
+                    .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
+                    .map(str::to_string)
+                    .collect();
+                effect_options.insert(eff.effect, split);
             }
             if kind == NodeKind::Notable && !raw_node.name.is_empty() && raw_node.ascendancy_name.is_none() {
                 by_notable_name
+                    .entry(raw_node.name.to_ascii_lowercase())
+                    .or_insert(idx);
+            } else if kind == NodeKind::Keystone && !raw_node.name.is_empty() {
+                by_keystone_name
                     .entry(raw_node.name.to_ascii_lowercase())
                     .or_insert(idx);
             }
@@ -344,7 +358,12 @@ impl PassiveTree {
                 class_start_index: raw_node.class_start_index,
                 expansion_jewel,
                 pos,
-                stats: raw_node.stats.clone(),
+                stats: raw_node
+                    .stats
+                    .iter()
+                    .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
+                    .map(str::to_string)
+                    .collect(),
                 effect_options,
                 class_options,
                 neighbors: Vec::new(),
@@ -387,6 +406,7 @@ impl PassiveTree {
             by_id,
             by_string_id,
             by_notable_name,
+            by_keystone_name,
             class_starts,
             class_starts_by_name,
         })
@@ -424,6 +444,12 @@ impl PassiveTree {
 
     pub fn notable_by_name(&self, name: &str) -> Option<&Node> {
         self.by_notable_name
+            .get(&name.trim().to_ascii_lowercase())
+            .map(|&idx| self.node(idx))
+    }
+
+    pub fn keystone_by_name(&self, name: &str) -> Option<&Node> {
+        self.by_keystone_name
             .get(&name.trim().to_ascii_lowercase())
             .map(|&idx| self.node(idx))
     }

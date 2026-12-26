@@ -832,6 +832,35 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     }
                 }
             }
+            Event::GeneralRef(e) => {
+                let resolved: Option<String> = match e.as_ref() {
+                    "apos" => Some("'".to_string()),
+                    "quot" => Some("\"".to_string()),
+                    "amp" => Some("&".to_string()),
+                    "lt" => Some("<".to_string()),
+                    "gt" => Some(">".to_string()),
+                    _ => e
+                        .resolve_char_ref()
+                        .ok()
+                        .flatten()
+                        .map(|ch| ch.to_string()),
+                };
+                if let Some(s) = resolved {
+                    if let Some((_, raw, _)) = current_item.as_mut() {
+                        raw.push_str(&s);
+                    } else if in_notes {
+                        build.notes.push_str(&s);
+                    } else if in_custom_mod {
+                        if let Some(blk) = build
+                            .config_sets
+                            .last_mut()
+                            .and_then(|cs| cs.custom_mods.last_mut())
+                        {
+                            blk.text.push_str(&s);
+                        }
+                    }
+                }
+            }
             Event::End(ref e) => match e.name().as_ref() {
                 "Spec" => in_spec = false,
                 "Notes" => in_notes = false,
