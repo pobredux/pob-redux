@@ -42,7 +42,7 @@
   import Icon from "$lib/components/Icon.svelte";
   import MoreMenu, { type MenuItem } from "$lib/components/MoreMenu.svelte";
   import TreeNodeIcon from "$lib/components/TreeNodeIcon.svelte";
-  import { diffTreeChange, pushTreeHistory, type TreeHistoryEntry, type TreeSnapshot } from "$lib/tree/history";
+  import { captureSidebarStats, diffTreeChange, formatStatDelta, pushTreeHistory, type TreeHistoryEntry, type TreeSnapshot } from "$lib/tree/history";
   import { isTextField, modKey, osKeys, shortcutKey } from "$lib/keys";
   import { attrKeyToken, attributeFor, type Attribute } from "$lib/tree/attr-keys";
   import { buildScope, recall, remember } from "$lib/view-memory";
@@ -2587,6 +2587,7 @@
       key,
       allocated: new Set(tree.allocatedNodes),
       weaponSets: weaponSetMap(tree),
+      stats: captureSidebarStats(build.sidebar?.rows),
     };
     const res = diffTreeChange(prevTreeSnap, snap, ++historySeq, (id) => model?.nodes.get(id)?.kind);
     prevTreeSnap = snap;
@@ -3007,7 +3008,16 @@
                       >
                         <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(entry.nodeId)} size={20} active={entry.kind !== "dealloc"} weaponSet={entry.weaponSet} />
                         <span class={["history-sign", entry.kind]}>{historySymbol(entry.kind)}</span>
-                        <span class="history-row-name">{historyNodeName(entry.nodeId)}</span>
+                        <span class="history-row-meta">
+                          <span class="history-row-name">{historyNodeName(entry.nodeId)}</span>
+                          {#if entry.deltas.length > 0}
+                            <span class="history-deltas num">
+                              {#each entry.deltas as d (d.key)}
+                                <span class={d.delta > 0 ? "pos" : "neg"}>{formatStatDelta(d)}</span>
+                              {/each}
+                            </span>
+                          {/if}
+                        </span>
                         {#if entry.weaponSet > 0}
                           <span class="history-ws" style:color={SET_TINT[entry.weaponSet]}>
                             {#if entry.kind === "move" && entry.prevWeaponSet !== null && entry.prevWeaponSet > 0}{WS_ROMAN[entry.prevWeaponSet]}→{/if}{WS_ROMAN[entry.weaponSet]}
@@ -4164,6 +4174,26 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .history-row-meta {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .history-deltas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 10px;
+    line-height: 1.2;
+  }
+  .history-deltas .pos {
+    color: var(--good);
+  }
+  .history-deltas .neg {
+    color: var(--bad);
   }
   .history-more {
     display: inline-flex;
