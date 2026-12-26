@@ -103,11 +103,18 @@
     treeHistory = [];
     historyExpanded = new Set();
     historyOpen = false;
+    setHover(null);
   }
 
   function onHistoryJump(id: number) {
     historyOpen = false;
+    setHover(null);
     jumpTo(id);
+  }
+
+  function hoverHistoryNode(id: number) {
+    const n = model?.nodes.get(id);
+    if (n) setHover(n);
   }
   const PREVIEW_DISMISSED = "pob-redux:tree-preview-dismissed";
   let previewDismissed = $state(localStorage.getItem(PREVIEW_DISMISSED));
@@ -2978,7 +2985,7 @@
             <span class={["history-sign", latestHistory.kind]}>{historySymbol(latestHistory.kind)}</span>
             <span class="history-name">{historyNodeName(latestHistory.nodeId)}</span>
             {#if hWs > 0}<span class="history-ws" style:color={SET_TINT[hWs]}>{WS_ROMAN[hWs]}</span>{/if}
-            {#if latestHistory.nodes.length > 1}<span class="dim num">+{latestHistory.nodes.length - 1}</span>{/if}
+            {#if latestHistory.nodes.length > 1}<span class="dim num">{latestHistory.nodes.length}</span>{/if}
           </button>
           {#if historyOpen}
             <div class="menu history-pop" role="menu">
@@ -2991,7 +2998,13 @@
                   {const expanded = $derived(historyExpanded.has(entry.seq))}
                   <div class="history-entry">
                     <div class="history-row">
-                      <button class="mi history-jump" role="menuitem" onclick={() => onHistoryJump(entry.nodeId)}>
+                      <button
+                        class="mi history-jump"
+                        role="menuitem"
+                        onmouseenter={() => hoverHistoryNode(entry.nodeId)}
+                        onmouseleave={() => setHover(null)}
+                        onclick={() => onHistoryJump(entry.nodeId)}
+                      >
                         <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(entry.nodeId)} size={20} active={entry.kind !== "dealloc"} weaponSet={entry.weaponSet} />
                         <span class={["history-sign", entry.kind]}>{historySymbol(entry.kind)}</span>
                         <span class="history-row-name">{historyNodeName(entry.nodeId)}</span>
@@ -3010,7 +3023,7 @@
                           title={m.tree_history_expand()}
                           onclick={() => toggleHistoryExpand(entry.seq)}
                         >
-                          <span class="dim num">+{entry.nodes.length - 1}</span>
+                          <span class="dim num">{entry.nodes.length}</span>
                           <Icon name={expanded ? "caret-up" : "caret-down"} size={10} />
                         </button>
                       {/if}
@@ -3018,7 +3031,13 @@
                     {#if expanded}
                       <div class="history-sub">
                         {#each entry.nodes as nid (nid)}
-                          <button class="mi history-sub-row" role="menuitem" onclick={() => onHistoryJump(nid)}>
+                          <button
+                            class="mi history-sub-row"
+                            role="menuitem"
+                            onmouseenter={() => hoverHistoryNode(nid)}
+                            onmouseleave={() => setHover(null)}
+                            onclick={() => onHistoryJump(nid)}
+                          >
                             <TreeNodeIcon assets={assetsState} icon={historyNodeIcon(nid)} size={16} active={entry.kind !== "dealloc"} weaponSet={entry.weaponSet} />
                             <span class="history-row-name">{historyNodeName(nid)}</span>
                             <span class="dim num">#{nid}</span>
@@ -4159,6 +4178,8 @@
     gap: 1px;
     padding-left: 22px;
     margin-bottom: 2px;
+    max-height: 180px;
+    overflow-y: auto;
   }
   .history-sub-row {
     justify-content: flex-start;
