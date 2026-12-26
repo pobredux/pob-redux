@@ -9,6 +9,8 @@ use pobredux_plugin_api::{BOTH_GAMES, Dir, Game, Host, Plugin, ToolError, ToolOu
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
+mod glyphs;
+
 pub struct Stash;
 
 pub static PLUGIN: Stash = Stash;
@@ -258,6 +260,34 @@ fn save_inv(host: &dyn Host, game: Game, inv: &StashInventory) -> Result<Value, 
     Ok(val)
 }
 
+#[derive(Debug, Deserialize)]
+struct ScanSlotInput {
+    name: String,
+    width: usize,
+    height: usize,
+    slot_w: f32,
+    slot_h: f32,
+    rgba_b64: String,
+}
+
+#[derive(Debug, Serialize)]
+struct ScanSlotResult {
+    name: String,
+    old_qty: u32,
+    detected_qty: u32,
+    confidence: f32,
+}
+
+#[derive(Debug, Deserialize)]
+struct ApplyEntry {
+    name: String,
+    qty: u32,
+}
+
+fn learned_glyphs_file(host: &dyn Host, game: Game) -> Result<PathBuf, String> {
+    Ok(host.dir(Dir::Data)?.join(game_dir(game)).join("learned_glyphs.json"))
+}
+
 impl Plugin for Stash {
     fn id(&self) -> &'static str {
         "stash"
@@ -353,6 +383,51 @@ impl Plugin for Stash {
                 let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
                 let mut inv = load_inv(host, game)?;
                 inv.reset_active_profile(now_epoch());
+                save_inv(host, game, &inv)
+            }
+            "scan_slots" => {
+                let slots_val = args.get("slots").cloned().ok_or("missing slots")?;
+                let slots: Vec<ScanSlotInput> =
+                    serde_json::from_value(slots_val).map_err(|e| e.to_string())?;
+                let inv = {
+                    let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+                    load_inv(host, game)?
+                };
+                let learned = learned_glyphs_file(host, game)
+                    .map(|p| glyphs::load_learned_glyphs(&p))
+                    .unwrap_or_default();
+                let mut results = Vec::with_capacity(slots.len());
+                for slot in slots {
+                    let rgba = glyphs::decode_base64(&slot.rgba_b64)?;
+                    let old_qty = inv.items.get(&slot.name).copied().unwrap_or(0);
+                    let (detected_qty, confidence) = glyphs::read_crop_count(
+                        &rgba,
+                        slot.width,
+                        slot.height,
+                        slot.slot_w,
+                        slot.slot_h,
+                        &learned,
+                    )
+                    .unwrap_or((0, 0.0));
+                    results.push(ScanSlotResult {
+                        name: slot.name,
+                        old_qty,
+                        detected_qty,
+                        confidence,
+                    });
+                }
+                serde_json::to_value(results).map_err(|e| e.to_string())
+            }
+            "apply_scan" => {
+                let entries_val = args.get("entries").cloned().ok_or("missing entries")?;
+                let entries: Vec<ApplyEntry> =
+                    serde_json::from_value(entries_val).map_err(|e| e.to_string())?;
+                let _guard = STASH_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+                let mut inv = load_inv(host, game)?;
+                let epoch = now_epoch();
+                for entry in entries {
+                    inv.set_item(&entry.name, entry.qty, epoch);
+                }
                 save_inv(host, game, &inv)
             }
             _ => Err(format!("stash has no command {name}")),
