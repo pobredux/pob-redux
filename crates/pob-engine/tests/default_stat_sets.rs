@@ -48,11 +48,11 @@ fn a_skill_starts_on_a_part_that_deals_damage() {
     assert_ne!(damage(), first);
 
     call("set_main_skill", json!({ "index": 1 }));
-    let measured = call("stat_set_damage", json!({ "groupIndex": index }));
+    let measured = call("skill_choice_damage", json!({ "groupIndex": index }));
     assert_eq!(call("get_build", json!({}))["mainSocketGroup"], 1);
     call("set_main_skill", json!({ "index": index }));
     assert_eq!(shown(&index), "Conductive Runes");
-    let sets = measured["sets"].as_array().unwrap();
+    let sets = measured["statSets"].as_array().unwrap();
     assert!(sets.len() > 1);
     for set in sets {
         call("set_main_skill_options", json!({ "groupIndex": index, "statSet": set["index"] }));

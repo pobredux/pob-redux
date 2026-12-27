@@ -6860,38 +6860,47 @@ M.gem_tooltip = function(p)
 	return out
 end
 
--- What a group's skill deals on each of its stat sets; the build keeps its own choice.
-M.stat_set_damage = function(p)
+-- What a group's skill deals on each of its stat sets and parts; the build keeps its own choices.
+M.skill_choice_damage = function(p)
 	ensureBuild()
 	local groupIndex = tonumber(p and p.groupIndex)
 	local group = requireGroup(groupIndex)
 	local activeSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
 	local ae = activeSkill and activeSkill.activeEffect
 	local ge, src = ae and ae.grantedEffect, ae and ae.srcInstance
-	local sets = array({})
-	if not (src and ge.statSets and #ge.statSets > 1) then return { sets = sets, rev = M._revision.now() } end
+	local result = { statSets = array({}), parts = array({}), rev = M._revision.now() }
+	local statSets, parts = src and ge.statSets or {}, src and ge.parts or {}
+	if #statSets < 2 and #parts < 2 then return result end
 	local calcFunc = build.calcsTab:GetMiscCalculator(build)
-	local mainGroup, picked, cache = build.mainSocketGroup, src.statSet, GlobalCache.cachedData.CALCULATOR
+	local mainGroup, cache, pickedSet, pickedPart = build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR, src.statSet, src.skillPart
+	local function measure(index)
+		-- PoB's cache key leaves out the choice, so each one needs an empty cache.
+		GlobalCache.cachedData.CALCULATOR = {}
+		-- No fast options: they keep the main skill's weapon set, which this group may not use.
+		local output = withoutFullDPS(calcFunc, nil, false, nil, true)
+		local skill = itemUtil.calculatedSkill(output)
+		local shown = output.Minion and skill and skill.minion and skill.minion.mainSkill or skill
+		return {
+			index = index,
+			damage = num(gemUtil.dpsOf(output, "CombinedDPS")) or 0,
+			perHit = shown and shown.skillData and shown.skillData.showAverage and true or false,
+		}
+	end
 	build.mainSocketGroup = groupIndex
 	local ok, err = pcall(function()
-		for index in ipairs(ge.statSets) do
-			-- PoB's cache key leaves out the stat set, so each one needs an empty cache.
-			GlobalCache.cachedData.CALCULATOR = {}
-			src.statSet = setmetatable({ [ge.id] = index }, { __index = picked })
-			-- No fast options: they keep the main skill's weapon set, which this group may not use.
-			local output = withoutFullDPS(calcFunc, nil, false, nil, true)
-			local skill = itemUtil.calculatedSkill(output)
-			local shown = output.Minion and skill and skill.minion and skill.minion.mainSkill or skill
-			sets[index] = {
-				index = index,
-				damage = num(gemUtil.dpsOf(output, "CombinedDPS")) or 0,
-				perHit = shown and shown.skillData and shown.skillData.showAverage and true or false,
-			}
+		for index = 1, #statSets > 1 and #statSets or 0 do
+			src.statSet = setmetatable({ [ge.id] = index }, { __index = pickedSet })
+			result.statSets[index] = measure(index)
+		end
+		src.statSet = pickedSet
+		for index = 1, #parts > 1 and #parts or 0 do
+			src.skillPart = index
+			result.parts[index] = measure(index)
 		end
 	end)
-	src.statSet, build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR = picked, mainGroup, cache
+	build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR, src.statSet, src.skillPart = mainGroup, cache, pickedSet, pickedPart
 	if not ok then error(err, 0) end
-	return { sets = sets, rev = M._revision.now() }
+	return result
 end
 
 -- Each socketed gem's worth in the picker's sort stat: the change from switching it, signed so a gem that helps is positive.

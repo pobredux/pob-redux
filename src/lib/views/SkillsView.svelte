@@ -4,7 +4,7 @@
   import { buildScope, keepScroll, recall, remember } from "$lib/view-memory";
   import { onDestroy, untrack } from "svelte";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, gemDpsParallel, type GemInfo, type GemSearchRow, type GrantSource, type SkillEntry, type SkillsOptions, type SocketGroup, type StatSetDamage, type Tooltip, type TooltipLine } from "$lib/engine.svelte";
+  import { engine, gemDpsParallel, type GemInfo, type GemSearchRow, type GrantSource, type SkillEntry, type SkillsOptions, type SocketGroup, type SkillChoiceDamage, type Tooltip, type TooltipLine } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { moduleScope } from "$lib/state/module-scope.svelte";
   import DialogPortal from "$lib/components/DialogPortal.svelte";
@@ -17,7 +17,7 @@
   import type { MenuItem } from "$lib/components/MoreMenu.svelte";
   import SetPicker from "$lib/components/SetPicker.svelte";
   import { setName } from "$lib/set-names";
-  import { statSetDamageText } from "$lib/stat-sets";
+  import { skillChoiceText } from "$lib/skill-choices";
   import GemOrder from "$lib/components/GemOrder.svelte";
   import MinionLibrary from "$lib/components/MinionLibrary.svelte";
   import { parsePobText, stripPobText } from "$lib/pobtext";
@@ -120,17 +120,17 @@
     return () => (live = false);
   });
 
-  const statSetKey = $derived(sel && selSkill?.statSets?.length ? `${sel.index}:${selSkill.name}` : null);
-  let measured = $state.raw<{ key: string; sets: StatSetDamage[] } | null>(null);
+  const choiceKey = $derived(sel && (selSkill?.statSets?.length || selSkill?.parts?.length) ? `${sel.index}:${selSkill.name}` : null);
+  let measured = $state.raw<{ key: string; statSets: SkillChoiceDamage[]; parts: SkillChoiceDamage[] } | null>(null);
   $effect(() => {
-    const key = statSetKey;
+    const key = choiceKey;
     const g = sel?.index;
     build.rev;
     if (key == null || g == null) return;
     let live = true;
     engine
-      .statSetDamage(g)
-      .then((r) => live && (measured = { key, sets: r.sets }))
+      .skillChoiceDamage(g)
+      .then((r) => live && (measured = { key, statSets: r.statSets, parts: r.parts }))
       .catch(() => {});
     return () => {
       live = false;
@@ -726,7 +726,7 @@
                 <span class="label">{m.skills_stat_set()}</span>
                 <select class="select sm" value={selSkill.statSet ?? 1} onchange={(e) => patchSkill({ statSet: Number((e.target as HTMLSelectElement).value) })}>
                   {#each selSkill.statSets as label, i}
-                    {const damage = $derived(statSetDamageText(measured?.key === statSetKey ? measured?.sets[i] : undefined))}
+                    {const damage = $derived(skillChoiceText(measured?.key === choiceKey ? measured?.statSets[i] : undefined))}
                     <option value={i + 1}>{damage ? `${label} (${damage})` : label}</option>
                   {/each}
                 </select>
@@ -752,7 +752,8 @@
                 <span class="label">{m.skills_part()}</span>
                 <select class="select sm" value={selSkill.part ?? 1} onchange={(e) => patchSkill({ part: Number((e.target as HTMLSelectElement).value) })}>
                   {#each selSkill.parts as part, i}
-                    <option value={i + 1}>{part.name}</option>
+                    {const damage = $derived(skillChoiceText(measured?.key === choiceKey ? measured?.parts[i] : undefined))}
+                    <option value={i + 1}>{damage ? `${part.name} (${damage})` : part.name}</option>
                   {/each}
                 </select>
               </label>
