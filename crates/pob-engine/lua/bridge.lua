@@ -5973,6 +5973,35 @@ function gemUtil.metaHolds(supports, ge)
 	return false
 end
 
+-- The 1.0 patch notes remove these, but the game tables still give them a tier or the Lineage flag.
+gemUtil.removedSupports = {
+	SupportAlignmentPlayer = true,
+	SupportAlignmentPlayerTwo = true,
+	["Brutus' Brain"] = true,
+	["Catha's Brilliance"] = true,
+}
+-- Kalguuran supports have no tier because gemcutting does not make them.
+gemUtil.untieredSupports = {
+	["Concussive Runes"] = true,
+	["Fist Of Kalguur"] = true,
+	["Healing Runes"] = true,
+	["Runeforged Blades"] = true,
+	["Runic Extraction"] = true,
+	["Runic Infusion"] = true,
+	["Scouring Flame"] = true,
+}
+
+function gemUtil.markLegacySupports()
+	for _, gemData in pairs(data.gems) do
+		local ge = gemData.grantedEffect
+		if ge and ge.support then
+			local untiered = gemData.Tier == 0 and not ge.isLineage and not gemUtil.untieredSupports[gemData.name]
+			if untiered or gemUtil.removedSupports[gemData.grantedEffectId] or gemUtil.removedSupports[gemData.name] then ge.legacy = true end
+		end
+	end
+end
+if IS_POE2 then gemUtil.markLegacySupports() end
+
 -- GemSelectControl:FilterSupport: the Skills tab's legacy and support type options.
 function gemUtil.passesTypeFilter(gemData, tab, legacyOnly)
 	local ge = gemData.grantedEffect
@@ -7679,8 +7708,8 @@ M.list_gems = function(p)
 			include = (gemData.name and gemData.name:lower():find(query, 1, true)) ~= nil
 				or gemId:lower():find(query, 1, true) ~= nil
 		end
-		-- PoE1's gem picker hides legacy gems unless the Skills tab asks for them.
-		if include and not IS_POE2 and gemData.grantedEffect and gemData.grantedEffect.legacy
+		-- PoB's gem picker hides legacy gems unless the Skills tab asks for them.
+		if include and gemData.grantedEffect and gemData.grantedEffect.legacy
 			and not (build and build.skillsTab and build.skillsTab.showLegacyGems) then
 			include = false
 		end
@@ -7803,7 +7832,7 @@ M.list_valid_supports = function(p)
 	end
 	local limit = tonumber(p.limit) or 0
 	for gemId, gemData in pairs(data.gems) do
-		local hidden = not IS_POE2 and gemData.grantedEffect and gemData.grantedEffect.legacy and not build.skillsTab.showLegacyGems
+		local hidden = gemData.grantedEffect and gemData.grantedEffect.legacy and not build.skillsTab.showLegacyGems
 			or (gemData.mercenary == true) ~= (group.mercenary == true)
 			or group.mercenary and not isValueInArray(activeSkill.activeEffect.grantedEffect.mercenarySupports or {}, gemData.grantedEffectId)
 		if gemData.grantedEffect and gemData.grantedEffect.support and not hidden and (not imbued or gemUtil.imbuable(gemData)) then
