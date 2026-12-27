@@ -284,6 +284,14 @@ function gemUtil.gemReqLevel(tier, gemData)
 	return tier and gemUtil.GEM_TIER_LEVEL[tier] or nil
 end
 
+-- PoB drops the game's spirit gem flag; skill gems are cut at odd levels and spirit gems at even ones.
+function gemUtil.uncutGem(gemData)
+	local tier = IS_POE2 and gemData and gemData.Tier or 0
+	if tier < 1 then return nil end
+	local kind = gemData.grantedEffect.support and "Support" or tier % 2 == 0 and "Spirit" or "Skill"
+	return string.format("Uncut %s Gem (Level %d)", kind, tier)
+end
+
 function gemUtil.effectiveGemReqLevel(gem)
 	local gd = gem and gem.gemData
 	local ge = gd and gd.grantedEffect
@@ -6635,6 +6643,7 @@ M.gem_search = function(p)
 	local metaSupports = gemUtil.metaSupports(group)
 	local holdsSkills = #metaSupports > 0
 	local out = array({})
+	local needed = {}
 	local total = 0
 	for gemId, gemData in pairs(data.gems) do
 		local ge = gemData.grantedEffect
@@ -6668,8 +6677,11 @@ M.gem_search = function(p)
 					gemType = opt(gemData.gemType),
 					maxLevel = gemData.naturalMaxLevel or 20,
 					tier = opt(gemData.Tier),
+					uncut = opt(gemUtil.uncutGem(gemData)),
+					lineage = gemUtil.isLineageSupport(gemData),
 					legacy = ge.legacy and true or false,
 				}
+				if p.sortByUncut and row.uncut ~= null then needed[row] = gemUtil.gemReqLevel(gemData.Tier, gemData) end
 				if dpsCache and dpsCache.dps[gemId] then
 					row.dps = dpsCache.dps[gemId]
 					row.dpsDiff = dpsCache.dps[gemId] - dpsCache.base
@@ -6691,6 +6703,8 @@ M.gem_search = function(p)
 			if (da ~= nil) ~= (db ~= nil) then return da ~= nil end
 			if da and db and da ~= db then return da > db end
 		end
+		local na, nb = needed[a] or math.huge, needed[b] or math.huge
+		if na ~= nb then return na < nb end
 		return a.name < b.name
 	end)
 	while #out > limit do table.remove(out) end
@@ -6847,8 +6861,25 @@ M.gem_tooltip = function(p)
 	-- A minion build puts the "Minion:" caption in the compare header line itself.
 	local NL = string.char(10)
 	local lines = array({})
+	local uncut = gemUtil.uncutGem(gem.gemData)
 	for _, l in ipairs(out.lines) do
-		if tostring(l.text):find(NL, 1, true) then
+		if uncut and tostring(l.text):find("Tier: ", 1, true) then
+			local function add(label, value)
+				lines[#lines + 1] = { size = l.size, text = colorCodes.GEMINFO .. "   " .. label .. ": ^7" .. value, center = l.center, sep = l.sep, font = l.font }
+			end
+			add("Cut from", uncut)
+			if gem.gemData.grantedEffect.support then
+				add("Drops from", "Level " .. gemUtil.gemReqLevel(gem.gemData.Tier, gem.gemData))
+			else
+				local req = gemUtil.gemRequirements(gem.gemData, gem.gemData.Tier)
+				local parts = req.level > 1 and { "Level " .. req.level } or {}
+				for _, attr in ipairs({ "Str", "Dex", "Int" }) do
+					local value = req[attr:lower()]
+					if value > 0 then parts[#parts + 1] = value .. " " .. attr end
+				end
+				if #parts > 0 then add("Minimum to use", table.concat(parts, ", ")) end
+			end
+		elseif tostring(l.text):find(NL, 1, true) then
 			for piece in tostring(l.text):gmatch("[^" .. NL .. "]+") do
 				lines[#lines + 1] = { size = l.size, text = piece, center = l.center, sep = l.sep, font = l.font }
 			end

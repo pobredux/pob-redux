@@ -1238,6 +1238,7 @@
   "skills_add_gem": "添加技能石…（名称，或如 'projectile' 的标签）",
   "skills_valid_only": "仅可用",
   "skills_valid_only_title": "隐藏无法辅助该组主动技能的辅助",
+  "skills_rank_uncut": "按未切割宝石等级",
   "skills_scoring": "正在为该组评估技能石…",
   "skills_cannot_support": "无法辅助该组的主动技能",
   "skills_kind_support": "辅助",

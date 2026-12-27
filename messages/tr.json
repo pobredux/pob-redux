@@ -1718,6 +1718,7 @@
   "skills_rank_label": "Taşları sırala",
   "skills_rank_title": "Listeyi ada göre sıralayın veya her taşı bir istatistiğe katkısına göre puanlayın (ilk puanlama biraz sürer)",
   "skills_rank_name": "Ada göre",
+  "skills_rank_uncut": "İşlenmemiş taş seviyesine göre",
   "skills_rank_by": "Ölçüt: {stat}",
   "skills_cannot_support": "Bu grubun etkin yeteneği desteklenemiyor",
   "skills_kind_support": "destek",

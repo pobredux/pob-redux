@@ -1360,6 +1360,7 @@
   "skills_add_gem": "젬 추가… (이름 또는 'projectile' 같은 태그)",
   "skills_valid_only": "유효한 것만",
   "skills_valid_only_title": "이 그룹의 액티브 스킬을 보조할 수 없는 보조 젬 숨기기",
+  "skills_rank_uncut": "미가공 젬 레벨순",
   "skills_scoring": "이 그룹에 대한 젬 효과 계산 중…",
   "skills_cannot_support": "이 그룹의 액티브 스킬을 보조할 수 없음",
   "skills_kind_support": "보조",

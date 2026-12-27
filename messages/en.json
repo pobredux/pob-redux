@@ -1736,6 +1736,7 @@
   "skills_rank_label": "Order gems",
   "skills_rank_title": "Order the list by name, or score each gem by the change it makes to a stat (the first scoring takes a moment)",
   "skills_rank_name": "By name",
+  "skills_rank_uncut": "By uncut gem level",
   "skills_rank_by": "By {stat}",
   "skills_cannot_support": "Cannot support this group's active skill",
   "skills_kind_support": "support",

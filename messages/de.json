@@ -1364,6 +1364,7 @@
   "skills_add_gem": "Gemme hinzufügen… (Name oder Tag wie 'projectile')",
   "skills_valid_only": "Nur gültige",
   "skills_valid_only_title": "Unterstützungen ausblenden, die die aktive Fertigkeit dieser Gruppe nicht unterstützen können",
+  "skills_rank_uncut": "Nach Stufe der ungeschnittenen Gemme",
   "skills_scoring": "Gemmen werden für diese Gruppe bewertet…",
   "skills_cannot_support": "Kann die aktive Fertigkeit dieser Gruppe nicht unterstützen",
   "skills_kind_support": "Unterstützung",

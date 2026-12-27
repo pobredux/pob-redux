@@ -1360,6 +1360,7 @@
   "skills_add_gem": "ジェムを追加…（名前、または 'projectile' などのタグ）",
   "skills_valid_only": "有効のみ",
   "skills_valid_only_title": "このグループのアクティブスキルをサポートできないサポートジェムを隠す",
+  "skills_rank_uncut": "原石のレベル順",
   "skills_scoring": "このグループに対するジェムを評価中…",
   "skills_cannot_support": "このグループのアクティブスキルをサポートできません",
   "skills_kind_support": "サポート",

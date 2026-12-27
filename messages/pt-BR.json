@@ -1365,6 +1365,7 @@
   "skills_add_gem": "Adicionar uma gema… (nome ou tag como 'projectile')",
   "skills_valid_only": "Só válidos",
   "skills_valid_only_title": "Ocultar suportes que não podem dar suporte à habilidade ativa deste grupo",
+  "skills_rank_uncut": "Por nível da gema bruta",
   "skills_scoring": "Pontuando gemas para este grupo…",
   "skills_cannot_support": "Não pode dar suporte à habilidade ativa deste grupo",
   "skills_kind_support": "suporte",

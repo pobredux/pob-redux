@@ -1360,6 +1360,7 @@
   "skills_add_gem": "เพิ่มหิน… (ชื่อ หรือแท็กอย่าง 'projectile')",
   "skills_valid_only": "เฉพาะที่ใช้ได้",
   "skills_valid_only_title": "ซ่อนหินเสริมที่ซัพพอร์ตสกิลที่ใช้งานของกลุ่มนี้ไม่ได้",
+  "skills_rank_uncut": "ตามเลเวลหินหยาบ",
   "skills_scoring": "กำลังคำนวณคะแนนหินสำหรับกลุ่มนี้…",
   "skills_cannot_support": "ไม่สามารถซัพพอร์ตสกิลที่ใช้งานของกลุ่มนี้ได้",
   "skills_kind_support": "ซัพพอร์ต",

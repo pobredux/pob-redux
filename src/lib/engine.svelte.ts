@@ -1440,6 +1440,9 @@ export interface GemSearchRow {
   gemType: string | null;
   maxLevel: number;
   tier: number | null;
+  /** The item that cuts this gem, by its English name; null when nothing does, and always in PoE1. */
+  uncut: string | null;
+  lineage: boolean;
   legacy: boolean;
   dps?: number;
   dpsDiff?: number;
@@ -2810,7 +2813,7 @@ export const engine = {
   removeGem: (groupIndex: number, gemIndex: number) => call<Skills>("remove_gem", { groupIndex, gemIndex }),
   setGemOrder: (order: { group: number; gem: number }[]) => call<Skills>("set_gem_order", { order }),
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
-  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; validOnly?: boolean; limit?: number; sortByDps?: boolean; imbued?: boolean }) =>
+  gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; validOnly?: boolean; limit?: number; sortByDps?: boolean; sortByUncut?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),
   getSkillsOptions: () => call<SkillsOptions>("get_skills_options"),
   setSkillsOptions: (patch: Partial<SkillsOptions>) => call<SkillsOptions>("set_skills_options", patch),

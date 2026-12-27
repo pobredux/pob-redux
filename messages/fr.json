@@ -1365,6 +1365,7 @@
   "skills_add_gem": "Ajouter une gemme… (nom ou étiquette comme « projectile »)",
   "skills_valid_only": "Valides uniquement",
   "skills_valid_only_title": "Masquer les gemmes de soutien qui ne peuvent pas soutenir la compétence active de ce groupe",
+  "skills_rank_uncut": "Par niveau de gemme brute",
   "skills_scoring": "Évaluation des gemmes pour ce groupe…",
   "skills_cannot_support": "Ne peut pas soutenir la compétence active de ce groupe",
   "skills_kind_support": "soutien",
