@@ -453,6 +453,7 @@
               <button class="btn sm primary" onclick={() => opt.run(summary)} disabled={!build.loaded || opt.chosen.size === 0} title={m.opt_run_title()}>{m.opt_run({ count: opt.chosen.size })}</button>
             {/if}
           </div>
+          {#if opt.gearStopped}<div class="dim small" role="status">{m.opt_run_stopped()}</div>{/if}
           {#if opt.error}<div class="err small">{opt.error}</div>{/if}
           {#if opt.gearReviewError}<div class="err small">{opt.gearReviewError}</div>{/if}
         </div>
@@ -528,6 +529,9 @@
                 </div>
               </div>
             {/each}
+            {#if opt.result.unmatchedMods.length}
+              <div class="warn small pad">{m.opt_unmatched_mods({ mods: opt.result.unmatchedMods.join(", ") })}</div>
+            {/if}
             {#each opt.result.skipped as s}
               <div class="dim small pad">{slotLabel(s.slot)}: {optimiserReason(s.reason)}</div>
             {/each}
@@ -655,6 +659,7 @@
               </button>
             {/if}
           </div>
+          {#if opt.skillStopped}<div class="dim small" role="status">{m.opt_run_stopped()}</div>{/if}
           {#if opt.skillError}<div class="err small">{opt.skillError}</div>{/if}
           {#if opt.skillReviewError}<div class="err small">{opt.skillReviewError}</div>{/if}
         </div>

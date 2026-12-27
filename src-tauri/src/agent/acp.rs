@@ -36,6 +36,8 @@ pub(crate) struct Spec {
     check: Check,
     /// A vendor request that lists models when `session/new` does not.
     list_models: Option<&'static str>,
+    /// Copilot ends the turn on a refusal but carries on after an error.
+    refuse_with_error: bool,
 }
 
 pub(crate) static CURSOR: Spec = Spec {
@@ -47,6 +49,7 @@ pub(crate) static CURSOR: Spec = Spec {
     login: Some("cursor-agent login"),
     check: Check::CursorAbout,
     list_models: Some("cursor/list_available_models"),
+    refuse_with_error: false,
 };
 
 pub(crate) static GROK: Spec = Spec {
@@ -58,6 +61,7 @@ pub(crate) static GROK: Spec = Spec {
     login: Some("grok login"),
     check: Check::GrokModels,
     list_models: None,
+    refuse_with_error: false,
 };
 
 /// OpenCode allows its own tools unless told otherwise; this leaves only ours.
@@ -70,17 +74,19 @@ pub(crate) static OPENCODE: Spec = Spec {
     login: Some("opencode auth login"),
     check: Check::OpenCodeAuth,
     list_models: None,
+    refuse_with_error: false,
 };
 
 pub(crate) static COPILOT: Spec = Spec {
     name: "Copilot",
-    args: &["--acp", "--disable-builtin-mcps", "--no-ask-user"],
+    args: &["--acp", "--disable-builtin-mcps", "--no-ask-user", "--allow-tool=pobredux"],
     auth: None,
     key: None,
     env: &[],
     login: Some("copilot login"),
     check: Check::Session,
     list_models: None,
+    refuse_with_error: true,
 };
 
 pub(crate) static KIMI: Spec = Spec {
@@ -92,6 +98,7 @@ pub(crate) static KIMI: Spec = Spec {
     login: Some("kimi login"),
     check: Check::Session,
     list_models: None,
+    refuse_with_error: false,
 };
 
 /// Google's CLI only offers HTTP MCP servers with a worker process per session.
@@ -104,6 +111,7 @@ pub(crate) static ANTIGRAVITY: Spec = Spec {
     login: Some("agy acp --login"),
     check: Check::Session,
     list_models: None,
+    refuse_with_error: false,
 };
 
 /// The standalone server older releases downloaded, run with a private profile by `antigravity.rs`.
@@ -116,6 +124,7 @@ pub(crate) static ANTIGRAVITY_LEGACY: Spec = Spec {
     login: None,
     check: Check::Unknown,
     list_models: None,
+    refuse_with_error: false,
 };
 
 fn title_case(s: &str) -> String {
@@ -282,12 +291,15 @@ fn is_allowed_mcp_call(call: &Value, allowed: &[String]) -> bool {
     })
 }
 
-fn handler(allowed: Vec<String>) -> Handler {
+fn handler(allowed: Vec<String>, refuse_with_error: bool) -> Handler {
     Box::new(move |method, params| {
         let method = method.trim_start_matches('_');
         match method {
             "session/request_permission" => {
                 let ours = is_allowed_mcp_call(&params["toolCall"], &allowed);
+                if !ours && refuse_with_error {
+                    return json!({ "error": { "code": -32000, "message": "Only the PoB Redux tools are available here." } });
+                }
                 let options = params["options"].as_array().cloned().unwrap_or_default();
                 let id = if ours {
                     option_id(&options, ["allow_once", "allow_always"], "allow-once")
@@ -319,7 +331,7 @@ async fn open(spec: &Spec, launch: &Launch, cwd: &std::path::Path, mcp: Value, a
     for (k, v) in spec.env {
         cmd.env(k, v);
     }
-    let conn = Conn::spawn(cmd, spec.name, true, handler(allowed))?;
+    let conn = Conn::spawn(cmd, spec.name, true, handler(allowed, spec.refuse_with_error))?;
     let init = conn
         .rpc
         .request_for(
@@ -724,7 +736,7 @@ mod tests {
 
     #[test]
     fn permission_is_granted_only_for_our_tools() {
-        let h = super::handler(vec!["get_stats".into()]);
+        let h = super::handler(vec!["get_stats".into()], false);
         let options = json!([
             { "optionId": "a", "kind": "allow_once" },
             { "optionId": "r", "kind": "reject_once" },
@@ -838,6 +850,16 @@ mod tests {
         );
         assert_eq!(h("fs/read_text_file", &json!({}))["error"]["code"], -32601);
         assert_eq!(h("_x.ai/ask_user_question", &json!({}))["result"]["outcome"], "cancelled");
+    }
+
+    #[test]
+    fn copilot_refusal_keeps_the_turn_going() {
+        let h = super::handler(vec!["get_stats".into()], super::COPILOT.refuse_with_error);
+        let options = json!([{ "optionId": "a", "kind": "allow_once" }, { "optionId": "r", "kind": "reject_once" }]);
+        let ask = |call: serde_json::Value| h("session/request_permission", &json!({ "toolCall": call, "options": options }));
+        let refused = ask(json!({ "title": "List files", "kind": "execute" }));
+        assert!(refused["error"].is_object() && refused["result"].is_null());
+        assert_eq!(ask(json!({ "title": "get_stats (pobredux MCP Server)" }))["result"]["outcome"]["optionId"], "a");
     }
 
     #[test]

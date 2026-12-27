@@ -776,6 +776,12 @@ end
 
 local M = {}
 
+-- PoB counts outputRevision from 1 in every build. Callers cache by `rev`, so theirs carries on from the last build's.
+M._revision = { base = 0 }
+function M._revision.now()
+	return M._revision.base + (build and build.outputRevision or 0)
+end
+
 -- ---------------------------------------------------------------------------
 -- Meta
 -- ---------------------------------------------------------------------------
@@ -834,17 +840,19 @@ end
 M.refresh = function()
 	ensureBuild()
 	refresh()
-	return { rev = build.outputRevision }
+	return { rev = M._revision.now() }
 end
 
--- The build object's address changes when another build loads, where outputRevision starts over.
 M.build_rev = function()
-	return { rev = build and build.outputRevision or 0, build = build and tostring(build) or null, game = GAME }
+	return { rev = M._revision.now(), build = build and tostring(build) or null, game = GAME }
 end
 
 -- ---------------------------------------------------------------------------
 -- Build lifecycle
 -- ---------------------------------------------------------------------------
+
+-- Which checkpoints rollback may restore. `build` changes with every build opened; `root` stays when a tool opened it.
+M._scope = { build = 0, root = 0 }
 
 -- A build PoB rejects leaves its emptied tree tab behind, which breaks the next build's Init.
 local function openBuild(path, name, xml)
@@ -857,12 +865,14 @@ local function openBuild(path, name, xml)
 			return rune and "Rune: " .. rune .. "\n" or ""
 		end)
 	end
+	gearUtil.endOptimiserRuns()
 	local before = build and main.mode == "BUILD" and build.calcsTab and build.calcsTab.mainOutput
 		and { xml = build:SaveDB("code"), path = build.dbFileName or false, name = build.buildName, unsaved = build.unsaved }
 	local reason
 	local showMessage = main.OpenMessagePopup
 	main.OpenMessagePopup = function(_, title, msg) reason = msg or title end
 	launch.promptMsg = nil
+	M._revision.base = M._revision.now()
 	main:SetMode("BUILD", path, name, xml)
 	local ok, err = pcall(frame)
 	main.OpenMessagePopup = showMessage
@@ -887,6 +897,7 @@ local function openBuild(path, name, xml)
 		end
 		error(message:gsub("%s*\n%s*", " "), 0)
 	end
+	M._scope = { build = main.__reduxBuildGeneration, root = main.__reduxBuildGeneration }
 	build.__reduxFileModified = path and native.file_modified_ms(path) or nil
 	M._health.state()
 	M._overview.state()
@@ -897,6 +908,8 @@ local function openBuild(path, name, xml)
 	local unsaved = build.unsaved
 	if itemUtil.minionOwnSet() then changed = true end
 	if M._questFlags.apply() then changed = true end
+	-- PoB sets an auto level after the calc that used the saved one.
+	if build.calcsTab.mainEnv.modDB.multipliers.Level ~= build.characterLevel then changed = true end
 	if changed then
 		refresh()
 		if not unsaved then
@@ -1047,6 +1060,16 @@ M.load_build_file = function(p)
 	return openBuild(p.path, name)
 end
 
+-- params: { method, params }; the user did not pick this build, so rollback can still return to the one it replaces.
+M.open_for_tool = function(p)
+	local root = M._scope.root
+	local ok, info = pcall(M[p.method], p.params)
+	M._scope.root = root
+	if not ok then error(info, 0) end
+	info.checkpointScope = root
+	return info
+end
+
 M.save_build_xml = function()
 	ensureBuild()
 	return { xml = build:SaveDB("code"), fileModified = build.__reduxFileModified or null, unsaved = build.unsaved == true }
@@ -1070,7 +1093,7 @@ M.sync_tree = function(p)
 	end
 	build.treeTab:PostLoad()
 	refresh()
-	return { rev = build.outputRevision }
+	return { rev = M._revision.now() }
 end
 
 M.save_build_code = function()
@@ -1122,7 +1145,7 @@ M.save_build_file = function(p)
 	if p and p.snapshot == true then
 		result.snapshot = { xml = xml, fileModified = build.__reduxFileModified or null, unsaved = result.unsaved }
 		result.generation = main.__reduxBuildGeneration
-		result.rev = build.outputRevision
+		result.rev = M._revision.now()
 	end
 	return result
 end
@@ -1209,8 +1232,9 @@ M.get_build = function()
 		secondaryAscendClassName = opt(spec.curSecondaryAscendClassName),
 		mainSocketGroup = build.mainSocketGroup,
 		treeVersion = spec.treeVersion,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 		generation = main.__reduxBuildGeneration,
+		checkpointScope = M._scope.root,
 		unsaved = build.unsaved == true,
 		findingsRev = M._health.rev,
 		title = __window_title,
@@ -1268,7 +1292,7 @@ M.get_stats = function(p)
 		if #unknown > 0 then
 			return {
 				stats = stats,
-				rev = build.outputRevision,
+				rev = M._revision.now(),
 				unknown = strArray(unknown),
 				hint = "these keys do not exist; call list_stat_keys for the real names (Life, FireResist, ColdResist, LightningResist, ChaosResist, TotalEHP, CombinedDPS, Str, Dex, Int)",
 			}
@@ -1280,7 +1304,7 @@ M.get_stats = function(p)
 			end
 		end
 	end
-	return { stats = stats, rev = build.outputRevision }
+	return { stats = stats, rev = M._revision.now() }
 end
 
 M.list_stat_keys = function()
@@ -1575,7 +1599,7 @@ M.get_sidebar = function()
 		}
 	end
 	local warnings = strArray(build.controls.warnings and build.controls.warnings.lines or {})
-	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(), rev = build.outputRevision }
+	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(), rev = M._revision.now() }
 end
 
 M.build_warnings = function()
@@ -2047,14 +2071,14 @@ end
 -- (GetSidebarBreakdown → CalcBreakdownControl against mainEnv).
 local function lineBreakdown(line)
 	if not line or (not line.breakdown and not line.modNames) then
-		return { sections = array({}), rev = build.outputRevision }
+		return { sections = array({}), rev = M._revision.now() }
 	end
 	local displayData = build:GetSidebarBreakdown(line.breakdown, line.modNames, line.ignoredSections, line.actorName)
 	local ctl = build.controls.breakdown
 	ctl:SetBreakdownData(displayData, false, line.actorName == "minion" and "minion" or nil)
 	local sections = breakdownSections(ctl)
 	ctl:SetBreakdownData()
-	return { sections = sections, rev = build.outputRevision }
+	return { sections = sections, rev = M._revision.now() }
 end
 
 M.sidebar_breakdown = function(p)
@@ -2295,7 +2319,7 @@ M.calc_effects = function(p)
 	addList(output.CurseList, "debuff")
 	local rage = tonumber(output.Rage)
 	if rage and rage > 0 then add("Rage", "buff", math.floor(rage)) end
-	return { effects = effects, rev = build.outputRevision }
+	return { effects = effects, rev = M._revision.now() }
 end
 
 M.calc_sections = function(p)
@@ -2357,7 +2381,7 @@ M.calc_sections = function(p)
 			out[#out + 1] = secOut
 		end
 	end
-	return { sections = out, rev = build.outputRevision }
+	return { sections = out, rev = M._revision.now() }
 end
 
 -- A Calcs-grid cell uses the same breakdown entries as PoB's click control.
@@ -2375,7 +2399,7 @@ M.calc_cell_breakdown = function(p)
 	end)
 	ctl:SetBreakdownData()
 	if not ok then error(sections, 0) end
-	return { sections = sections, rev = build.outputRevision }
+	return { sections = sections, rev = M._revision.now() }
 end
 
 M.calc_report = function(p)
@@ -2451,7 +2475,7 @@ M.config_visibility = function()
 		vis[var] = (ok and shown) and true or false
 	end
 	local sources = setUtil.impaleSources()
-	return { visibility = vis, lists = { impaleSource = sources or null }, rev = build.outputRevision }
+	return { visibility = vis, lists = { impaleSource = sources or null }, rev = M._revision.now() }
 end
 
 M.set_level = function(p)
@@ -2544,7 +2568,9 @@ M.select_class = function(p)
 		end
 	end)
 	if not ok then
+		local scope = M._scope
 		M.load_build_xml({ xml = snapshot, name = build.buildName })
+		M._scope = scope
 		error("select_class failed and was rolled back: " .. tostring(err), 0)
 	end
 	build.spec:AddUndoState()
@@ -2861,7 +2887,7 @@ M.get_tree_state = function()
 		coins = coins,
 		dynamicNodes = dynamic,
 		dynamicGroups = dynamicGroups,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 	}
 end
 
@@ -2887,6 +2913,22 @@ end
 local function weaponSetParam(p)
 	local mode = IS_POE2 and tonumber(p and p.weaponSet) or 0
 	return (mode == 1 or mode == 2 or mode == 3 and itemUtil.weaponSetCount() == 3) and mode or 0
+end
+
+local function checkedWeaponSetParam(p)
+	local raw = p and p.weaponSet
+	if raw == nil or raw == null then return 0 end
+	local mode = tonumber(raw)
+	if not mode or mode ~= math.floor(mode) or mode < 0 or mode > 3 then
+		error("params.weaponSet must be 0, 1, 2 or 3", 0)
+	end
+	if mode == 0 then return 0 end
+	if not IS_POE2 then error("weapon set passives are only supported in Path of Exile 2", 0) end
+	local count = itemUtil.weaponSetCount()
+	if mode > count then
+		error(string.format("weapon set %d is not available (this build has %d weapon sets)", mode, count), 0)
+	end
+	return mode
 end
 
 local function withAllocMode(mode, fn, ...)
@@ -2923,6 +2965,23 @@ function nodeUtil.mainPath(node)
 		if n.alloc and (n.allocMode or 0) > 0 then moved = moved + 1 end
 	end
 	return path, moved
+end
+
+--- The route PoB allocates for `mode` (0 = main tree, 1-3 = weapon set).
+function nodeUtil.weaponSetPath(node, mode)
+	if mode == 0 then
+		local path, moved = nodeUtil.mainPath(node)
+		return path, moved, nil
+	end
+	if node.alloc then return {}, 0, nil end
+	if not node.path then
+		return {}, 0, string.format("%s has no path from the allocated tree", node.dn or node.name or tostring(node.id))
+	end
+	local ok, eff = pcall(withAllocMode, mode, build.spec.GetEffectiveAllocationPath, build.spec, node)
+	if ok and not eff then
+		return {}, 0, string.format("No path reaches %s in weapon set %d", node.dn or node.name or tostring(node.id), mode)
+	end
+	return (ok and eff) or node.path, 0, nil
 end
 
 function nodeUtil.openMastery(node)
@@ -3054,6 +3113,16 @@ local function weaponSetBlock(node, mode)
 	return nil
 end
 
+local function wrongWeaponSetAlloc(node, mode)
+	if not IS_POE2 or not node.alloc then return nil end
+	local cur = node.allocMode or 0
+	if cur == mode then return nil end
+	local label = node.dn or node.name or tostring(node.id)
+	local from = cur == 0 and "the main tree" or ("weapon set " .. cur)
+	local to = mode == 0 and "the main tree" or ("weapon set " .. mode)
+	return string.format("%s is already allocated in %s (deallocate it first to move it to %s)", label, from, to)
+end
+
 -- Allocate a traced path (shift-hover in the tree). `ids` must run from the
 -- tree side to the target; PoB's AllocNode takes it as the alternate path.
 M.alloc_trace = function(p)
@@ -3070,15 +3139,23 @@ M.alloc_trace = function(p)
 	-- altPath unchecked, and a chain that never reaches the tree is then
 	-- dropped by BuildAllDependsAndPaths. The call reports success having
 	-- allocated nothing, so connectivity is checked here instead.
+	local mode = checkedWeaponSetParam(p)
 	local first = nodes[1]
 	if not first.alloc then
 		local rooted = false
 		for _, other in ipairs(first.linked or {}) do
-			if other.alloc then rooted = true break end
+			if other.alloc and (mode == 0 or (other.allocMode or 0) == 0 or other.allocMode == mode) then
+				rooted = true break
+			end
 		end
 		if not rooted then
+			if mode > 0 then
+				error("node " .. first.id .. " does not touch the main tree or weapon set " .. mode, 0)
+			end
 			error("node " .. first.id .. " does not touch the allocated tree, so this path has no root", 0)
 		end
+	elseif mode > 0 and (first.allocMode or 0) > 0 and first.allocMode ~= mode then
+		error(string.format("Cannot path from weapon set %d into weapon set %d", first.allocMode, mode), 0)
 	end
 	for i = 2, #nodes do
 		local prev, cur = nodes[i - 1], nodes[i]
@@ -3092,10 +3169,25 @@ M.alloc_trace = function(p)
 	end
 
 	local target = nodes[#nodes]
-	if not target.path then error("target node cannot be reached", 0) end
-	local mode = weaponSetParam(p)
 	local blocked = weaponSetBlock(target, mode)
+	if not blocked and mode > 0 and target.isCampaignReward then
+		blocked = "Campaign reward nodes stay on the main tree"
+	end
+	if not blocked then
+		blocked = wrongWeaponSetAlloc(target, mode)
+	end
 	if blocked then error(blocked, 0) end
+	if not target.path then error("target node cannot be reached", 0) end
+	if mode > 0 then
+		for i = 1, #nodes - 1 do
+			if not nodes[i].alloc then
+				local reason = weaponSetBlock(nodes[i], mode)
+				if reason then error(reason, 0) end
+			elseif (nodes[i].allocMode or 0) > 0 and nodes[i].allocMode ~= mode then
+				error(string.format("Cannot path from weapon set %d into weapon set %d", nodes[i].allocMode, mode), 0)
+			end
+		end
+	end
 	local attr = tonumber(p.attribute)
 	if attr and (attr < 1 or attr > 3) then error("params.attribute must be 1 (Strength), 2 (Dexterity) or 3 (Intelligence)", 0) end
 	if attr then spec.attributeIndex = attr end
@@ -3251,7 +3343,7 @@ M.node_compare = function(p)
 		pathCount = #path,
 		changes = count,
 		lines = lines,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 	}
 end
 
@@ -3668,7 +3760,7 @@ local function powerResult()
 		},
 		report = report,
 		ms = GetTime() - powerStarted,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 	}
 end
 
@@ -3772,7 +3864,7 @@ M.tree_power_partition = function(p)
 			paths[i] = pathIds
 		end
 	end
-	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = build.outputRevision }
+	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = M._revision.now() }
 end
 
 -- Worker side: PowerBuilder's per-node evaluation for a subset of nodes.
@@ -3993,40 +4085,124 @@ end
 
 M.alloc_cost = function(p)
 	ensureBuild()
+	local mode = checkedWeaponSetParam(p)
 	local ids = p and p.ids or {}
 	local blocked = null
 	if p and p.id then
 		local node = requireNode(p)
 		ids = {}
-		if not node.alloc then
-			for i, n in ipairs((nodeUtil.mainPath(node))) do ids[i] = n.id end
+		blocked = weaponSetBlock(node, mode)
+		if not blocked and mode > 0 and node.isCampaignReward then
+			blocked = "Campaign reward nodes stay on the main tree"
+		end
+		if not blocked then
+			blocked = wrongWeaponSetAlloc(node, mode)
+		end
+		if not blocked and not node.alloc and node.path then
+			local path, _, pathErr = nodeUtil.weaponSetPath(node, mode)
+			if pathErr then
+				blocked = pathErr
+			else
+				for i, n in ipairs(path) do ids[i] = n.id end
+			end
 		end
 		local spec = build.spec
-		if not node.alloc and node.ascendancyName and node.ascendancyName ~= spec.curAscendClassName and node.ascendancyName ~= spec.curSecondaryAscendClassName then
+		if not blocked and not node.alloc and node.ascendancyName and node.ascendancyName ~= spec.curAscendClassName and node.ascendancyName ~= spec.curSecondaryAscendClassName then
 			local cur = spec.curAscendClassName
 			blocked = string.format("%s belongs to the %s ascendancy, and the build %s", node.dn or node.id, node.ascendancyName,
 				(cur and cur ~= "None") and ("is " .. cur) or "has no ascendancy yet (select_class sets one)")
-		elseif not node.alloc and not node.path then
+		elseif not blocked and not node.alloc and not node.path then
 			blocked = string.format("%s has no path from the allocated tree", node.dn or node.id)
 		end
-	end
-	local main, asc = 0, 0
-	for _, id in ipairs(ids) do
-		local n = build.spec.nodes[tonumber(id)]
-		if n and not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" then
-			if n.ascendancyName then asc = asc + 1 else main = main + 1 end
+	elseif mode > 0 then
+		for i, id in ipairs(ids) do
+			local n = build.spec.nodes[tonumber(id)]
+			if n then
+				if i == #ids and n.isCampaignReward then
+					blocked = "Campaign reward nodes stay on the main tree"
+					break
+				end
+				if i == #ids then
+					local reason = wrongWeaponSetAlloc(n, mode)
+					if reason then blocked = reason break end
+				end
+				if i < #ids and n.alloc and (n.allocMode or 0) > 0 and n.allocMode ~= mode then
+					blocked = string.format("Cannot path from weapon set %d into weapon set %d", n.allocMode, mode)
+					break
+				end
+				if i == #ids or not n.alloc then
+					local reason = weaponSetBlock(n, mode)
+					if reason then blocked = reason break end
+				end
+			end
+		end
+	elseif IS_POE2 and #ids > 0 then
+		local last = build.spec.nodes[tonumber(ids[#ids])]
+		if last then
+			local reason = wrongWeaponSetAlloc(last, 0)
+			if reason then blocked = reason end
 		end
 	end
-	return { main = main, ascendancy = asc, blocked = blocked }
+	local main, asc, ws = 0, 0, 0
+	local prom = { 0, 0, 0 }
+	local seen = {}
+	for _, id in ipairs(ids) do
+		local nid = tonumber(id)
+		local n = nid and build.spec.nodes[nid]
+		if n and not seen[nid] then
+			seen[nid] = true
+			if not n.alloc and n.type ~= "ClassStart" and n.type ~= "AscendClassStart" and not n.isCampaignReward then
+				if n.ascendancyName then
+					asc = asc + 1
+				elseif mode > 0 then
+					ws = ws + 1
+				else
+					main = main + 1
+				end
+			elseif IS_POE2 and mode == 0 and n.alloc and (n.allocMode or 0) > 0 and not n.ascendancyName and not n.isCampaignReward then
+				local m = n.allocMode
+				if m >= 1 and m <= 3 then prom[m] = prom[m] + 1 end
+			end
+		end
+	end
+	local out = { main = main, ascendancy = asc, weaponSet = ws, weaponSetMode = mode, blocked = blocked == nil and null or blocked }
+	if IS_POE2 and mode == 0 and p and p.promote and (prom[1] + prom[2] + prom[3]) > 0 then
+		local used, _, _, _, ws1, ws2, ws3 = countAllocNodes(build.spec)
+		local before = nodeUtil.passivePointsSpent(used, ws1, ws2, ws3)
+		local after = nodeUtil.passivePointsSpent(used + main, ws1 - prom[1], ws2 - prom[2], ws3 - prom[3])
+		out.promoteDelta = after - before
+		out.weaponSetPassivesMoved = prom[1] + prom[2] + prom[3]
+	end
+	return out
 end
 
 M.node_path = function(p)
 	ensureBuild()
 	local node = requireNode(p)
-	local path, moved = nodeUtil.mainPath(node)
+	local mode = checkedWeaponSetParam(p)
+	local blocked = weaponSetBlock(node, mode)
+	if not blocked and mode > 0 and node.isCampaignReward then
+		blocked = "Campaign reward nodes stay on the main tree"
+	end
+	if not blocked then
+		blocked = wrongWeaponSetAlloc(node, mode)
+	end
+	local path, moved = {}, 0
+	if not (blocked and mode > 0) then
+		local pathErr
+		path, moved, pathErr = nodeUtil.weaponSetPath(node, mode)
+		if pathErr then blocked = blocked or pathErr end
+	end
 	local ids = array({})
 	for i, n in ipairs(path) do ids[i] = n.id end
-	return { id = node.id, path = ids, cost = #ids, weaponSetPassivesMoved = moved, allocated = node.alloc == true }
+	local out = { id = node.id, path = ids, cost = node.isCampaignReward and 0 or #ids, weaponSetPassivesMoved = moved, allocated = node.alloc == true }
+	if mode > 0 then
+		out.weaponSet = mode
+		out.blocked = opt(blocked)
+	elseif blocked then
+		out.blocked = blocked
+	end
+	return out
 end
 
 -- Objectives for path_plan. Matched against a node's stat lines, so a route can
@@ -4263,15 +4439,29 @@ M.alloc_node = function(p)
 			error(string.format("%s needs an option: pass option as one of %s", node.dn or node.id, table.concat(names, ", ")), 0)
 		end
 	end
-	if not node.alloc and not p.promote then
-		local path, moved = nodeUtil.mainPath(node)
-		if moved > 0 then
-			error(string.format(
-				"%s is reached through %d weapon set passive%s. Allocating it in the main tree moves them into the main tree, so it costs %d main tree points, not %d. Pass promote to do that anyway.",
-				node.dn or node.name or tostring(node.id), moved, moved == 1 and "" or "s", #path, #path - moved), 0)
+	local mode = checkedWeaponSetParam(p)
+	local blocked = weaponSetBlock(node, mode)
+	if not blocked and mode > 0 and node.isCampaignReward then
+		blocked = "Campaign reward nodes stay on the main tree"
+	end
+	if not blocked then
+		blocked = wrongWeaponSetAlloc(node, mode)
+	end
+	if blocked then error(blocked, 0) end
+	if not node.alloc then
+		if mode == 0 and not p.promote then
+			local path, moved = nodeUtil.weaponSetPath(node, 0)
+			if moved > 0 then
+				error(string.format(
+					"%s is reached through %d weapon set passive%s. Allocating it in the main tree moves them into the main tree, so it costs %d main tree points, not %d. Pass promote to do that anyway.",
+					node.dn or node.name or tostring(node.id), moved, moved == 1 and "" or "s", #path, #path - moved), 0)
+			end
+		elseif mode > 0 then
+			local _, _, pathErr = nodeUtil.weaponSetPath(node, mode)
+			if pathErr then error(pathErr, 0) end
 		end
 	end
-	build.spec:AllocNode(node)
+	withAllocMode(mode, build.spec.AllocNode, build.spec, node)
 	build.spec:AddUndoState()
 	refresh()
 	return M.get_tree_state()
@@ -4329,17 +4519,13 @@ M.list_specs = function()
 	ensureBuild()
 	local specs = array({})
 	for index, spec in ipairs(build.treeTab.specList) do
-		local count = 0
-		for _, node in pairs(spec.nodes) do
-			if node.alloc then count = count + 1 end
-		end
 		local asc = spec.curAscendClassName
 		specs[#specs + 1] = {
 			index = index,
 			title = spec.title or "Default",
 			className = spec.curClassName,
 			ascendClassName = (asc and asc ~= "None") and asc or null,
-			allocatedNodeCount = count,
+			pointsUsed = (countAllocNodes(spec)),
 			treeVersion = spec.treeVersion,
 			active = (index == build.treeTab.activeSpec),
 		}
@@ -4366,7 +4552,7 @@ M.spec_compare = function(p)
 	end
 	local NL = string.char(10)
 	local used, _, _, sockets = treeTab.specList[index]:CountAllocNodes()
-	local out = { index = index, active = index == treeTab.activeSpec, points = used, sockets = sockets, gold = null, refund = 0, refundAscendancy = 0, lines = array({}), rev = build.outputRevision }
+	local out = { index = index, active = index == treeTab.activeSpec, points = used, sockets = sockets, gold = null, refund = 0, refundAscendancy = 0, lines = array({}), rev = M._revision.now() }
 	local inCompare = false
 	for _, l in ipairs(tooltipPayload(tt).lines) do
 		local plain = tostring(l.text):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
@@ -5783,6 +5969,35 @@ function gemUtil.metaHolds(supports, ge)
 	return false
 end
 
+-- The 1.0 patch notes remove these, but the game tables still give them a tier or the Lineage flag.
+gemUtil.removedSupports = {
+	SupportAlignmentPlayer = true,
+	SupportAlignmentPlayerTwo = true,
+	["Brutus' Brain"] = true,
+	["Catha's Brilliance"] = true,
+}
+-- Kalguuran supports have no tier because gemcutting does not make them.
+gemUtil.untieredSupports = {
+	["Concussive Runes"] = true,
+	["Fist Of Kalguur"] = true,
+	["Healing Runes"] = true,
+	["Runeforged Blades"] = true,
+	["Runic Extraction"] = true,
+	["Runic Infusion"] = true,
+	["Scouring Flame"] = true,
+}
+
+function gemUtil.markLegacySupports()
+	for _, gemData in pairs(data.gems) do
+		local ge = gemData.grantedEffect
+		if ge and ge.support then
+			local untiered = gemData.Tier == 0 and not ge.isLineage and not gemUtil.untieredSupports[gemData.name]
+			if untiered or gemUtil.removedSupports[gemData.grantedEffectId] or gemUtil.removedSupports[gemData.name] then ge.legacy = true end
+		end
+	end
+end
+if IS_POE2 then gemUtil.markLegacySupports() end
+
 -- GemSelectControl:FilterSupport: the Skills tab's legacy and support type options.
 function gemUtil.passesTypeFilter(gemData, tab, legacyOnly)
 	local ge = gemData.grantedEffect
@@ -6284,7 +6499,7 @@ function gemUtil.scoreGems(group, gemIds, dpsField)
 end
 
 function gemUtil.gemDpsKey(groupIndex, dpsField)
-	return string.format("%d:%d:%s", build.outputRevision, groupIndex, dpsField)
+	return string.format("%d:%d:%s", M._revision.now(), groupIndex, dpsField)
 end
 
 -- Cached per (revision, group, field): ~0.7s cold single-threaded, free
@@ -6605,7 +6820,7 @@ M.gem_toggle_dps = function(p)
 			end
 		end
 	end
-	return { field = dpsField, base = base, gems = gems, rev = build.outputRevision }
+	return { field = dpsField, base = base, gems = gems, rev = M._revision.now() }
 end
 
 -- Every gem name with what kind of thing it is, for highlighting names in
@@ -7489,8 +7704,8 @@ M.list_gems = function(p)
 			include = (gemData.name and gemData.name:lower():find(query, 1, true)) ~= nil
 				or gemId:lower():find(query, 1, true) ~= nil
 		end
-		-- PoE1's gem picker hides legacy gems unless the Skills tab asks for them.
-		if include and not IS_POE2 and gemData.grantedEffect and gemData.grantedEffect.legacy
+		-- PoB's gem picker hides legacy gems unless the Skills tab asks for them.
+		if include and gemData.grantedEffect and gemData.grantedEffect.legacy
 			and not (build and build.skillsTab and build.skillsTab.showLegacyGems) then
 			include = false
 		end
@@ -7613,7 +7828,7 @@ M.list_valid_supports = function(p)
 	end
 	local limit = tonumber(p.limit) or 0
 	for gemId, gemData in pairs(data.gems) do
-		local hidden = not IS_POE2 and gemData.grantedEffect and gemData.grantedEffect.legacy and not build.skillsTab.showLegacyGems
+		local hidden = gemData.grantedEffect and gemData.grantedEffect.legacy and not build.skillsTab.showLegacyGems
 			or (gemData.mercenary == true) ~= (group.mercenary == true)
 			or group.mercenary and not isValueInArray(activeSkill.activeEffect.grantedEffect.mercenarySupports or {}, gemData.grantedEffectId)
 		if gemData.grantedEffect and gemData.grantedEffect.support and not hidden and (not imbued or gemUtil.imbuable(gemData)) then
@@ -8136,7 +8351,7 @@ M.item_preview = function(p)
 		end
 	end
 	return { tooltip = M.item_tooltip({ raw = p.raw, slotName = false, dbMode = false }), slots = slots,
-		generation = main.__reduxBuildGeneration, rev = build.outputRevision }
+		generation = main.__reduxBuildGeneration, rev = M._revision.now() }
 end
 
 -- PoB's Ctrl+D: whether item tooltips carry the "removing this item" lines.
@@ -11300,8 +11515,12 @@ end
 
 M.import_character = function(p)
 	local character = cmpUtil.characterData(p)
+	gearUtil.endOptimiserRuns()
+	M._revision.base = M._revision.now()
 	main:SetMode("BUILD", false, (type(p.name) == "string" and p.name) or character.name or "Imported character")
 	frame()
+	main.__reduxBuildGeneration = main.__reduxBuildGeneration + 1
+	M._scope = { build = main.__reduxBuildGeneration, root = main.__reduxBuildGeneration }
 	build = main.modes["BUILD"]
 	ensureBuild()
 	cmpUtil.importCharacterParts(character, { deleteJewels = true }, { deleteEquipment = true, deleteSkills = true, ignoreWeaponSwap = false })
@@ -11314,6 +11533,7 @@ M.import_character_into = function(p)
 	ensureBuild()
 	local character = cmpUtil.characterData(p)
 	if not p.tree and not p.gear then error("choose the passive tree, the items and skills, or both", 0) end
+	gearUtil.endOptimiserRuns()
 	cmpUtil.importCharacterParts(character,
 		p.tree and { deleteJewels = p.deleteJewels == true } or nil,
 		p.gear and { deleteEquipment = p.deleteEquipment == true, deleteSkills = p.deleteSkills == true, ignoreWeaponSwap = p.ignoreWeaponSwap == true } or nil)
@@ -11322,6 +11542,14 @@ M.import_character_into = function(p)
 	build.modFlag = true
 	refresh()
 	return M.get_build()
+end
+
+M.character_hashes = function(p)
+	local hashes = {}
+	for _, name in ipairs(p and type(p.names) == "table" and p.names or {}) do
+		if type(name) == "string" then hashes[name] = common.sha1(name) end
+	end
+	return { hashes = hashes }
 end
 
 M.linked_character = function(p)
@@ -15379,11 +15607,7 @@ end
 function cmpUtil.loadoutSide(b)
 	local specs = array({})
 	for i, spec in ipairs(b.treeTab.specList or {}) do
-		local count = 0
-		for _, node in pairs(spec.nodes) do
-			if node.alloc then count = count + 1 end
-		end
-		specs[#specs + 1] = { index = i, title = spec.title or "Default", nodes = count, active = i == b.treeTab.activeSpec }
+		specs[#specs + 1] = { index = i, title = spec.title or "Default", pointsUsed = (countAllocNodes(spec)), active = i == b.treeTab.activeSpec }
 	end
 	local itemSets = array({})
 	for _, id in ipairs(b.itemsTab.itemSetOrderList or {}) do
@@ -17887,11 +18111,15 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 			local g = (fam.group or ""):lower():gsub("physicaldamagereductionrating", "armour")
 			local lbl = (fam.label or ""):lower()
 			local drop = deadByConstraint(g, lbl) or (item.affixes[fam.modId].affix or ""):find("^Elevated") ~= nil
+			local preferred = false
+			for _, rk in ipairs(requireMods) do
+				if gearUtil.affixMatches(rk, fam) then preferred, cfg.matchedMods[rk] = true, true end
+			end
 			for _, u in ipairs(unwanted) do
-				if g:find(u, 1, true) and not g:find("applies", 1, true) then drop = true end
+				if not preferred and g:find(u, 1, true) and not g:find("applies", 1, true) then drop = true end
 			end
 			for _, bk in ipairs(blockMods) do
-				if bk ~= "" and (lbl:find(bk, 1, true) or g:find(bk, 1, true)) then drop = true end
+				if gearUtil.affixMatches(bk, fam) then drop, cfg.matchedMods[bk] = true, true end
 			end
 			if not drop then kept[#kept + 1] = fam end
 		end
@@ -17923,23 +18151,30 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local function take(fam)
 		M._affix.use(used, item.affixes[fam.modId], fam.modId)
 		for _, tag in ipairs(item.affixes[fam.modId].tags or {}) do tags[tag] = true end
-		local lbl = (fam.label or ""):lower()
-		local g = (fam.group or ""):lower()
 		for _, rk in ipairs(requireMods) do
-			if rk ~= "" and (lbl:find(rk, 1, true) or g:find(rk, 1, true)) then satisfiedReq[rk] = true end
+			if gearUtil.affixMatches(rk, fam) then satisfiedReq[rk] = true end
 		end
 	end
 	local function reqBonus(fam)
-		if #requireMods == 0 then return 0 end
-		local lbl = (fam.label or ""):lower()
-		local g = (fam.group or ""):lower()
 		local bonus = 0
 		for _, rk in ipairs(requireMods) do
-			if rk ~= "" and not satisfiedReq[rk] and (lbl:find(rk, 1, true) or g:find(rk, 1, true)) then
-				bonus = bonus + 0.35
-			end
+			if not satisfiedReq[rk] and gearUtil.affixMatches(rk, fam) then bonus = bonus + gearUtil.PREFERRED_MOD_SCORE end
 		end
 		return bonus
+	end
+	-- How much better the new item covers the preferred mods than the current one.
+	local function preferredGain()
+		local gain = 0
+		for _, rk in ipairs(requireMods) do
+			if satisfiedReq[rk] then gain = gain + gearUtil.PREFERRED_MOD_SCORE end
+			for _, line in ipairs(current and current.explicitModLines or {}) do
+				if gearUtil.modMatches(rk, line.line) then
+					gain = gain - gearUtil.PREFERRED_MOD_SCORE
+					break
+				end
+			end
+		end
+		return gain
 	end
 	if slotName == "Boots" and (cfg.moveSpeed or 0) > 0 then
 		for _, fam in ipairs(pools.prefixes) do
@@ -17987,7 +18222,8 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	end
 	if #chosen.prefixes + #chosen.suffixes == 0 then return nil, "no affix improved the build" end
 	-- The search starts from an empty base, so it must also beat the current item.
-	if current and bestScore <= gearUtil.optScore(evalRaw({}), base, w, cfg) + 1e-9 then
+	local gain = preferredGain()
+	if current and bestScore + gain <= gearUtil.optScore(evalRaw({}), base, w, cfg) + 1e-9 then
 		return nil, "the current item scores higher"
 	end
 	item.sockets = copyTable(baseSockets)
@@ -18031,6 +18267,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		requirements = { level = opt(item.requirements.level), str = opt(item.requirements.str), dex = opt(item.requirements.dex), int = opt(item.requirements.int) },
 		raw = item.raw,
 		evaluations = evals,
+		preferredGain = gain,
 		output = bestOutput and gearUtil.optHeadline(bestOutput) or null,
 		item = item,
 	}
@@ -18059,6 +18296,32 @@ function gearUtil.restoreGear(original, added)
 	build.itemsTab:PopulateSlots()
 	refresh()
 	itemUtil.holdCharms(false)
+end
+
+gearUtil.PREFERRED_MOD_SCORE = 0.35
+gearUtil.FILLER_WORDS = { to = true, of = true, the = true, total = true }
+
+-- Trade site wording carries "+#%" and "total", which PoB's mod lines do not.
+function gearUtil.modMatches(keyword, line, group)
+	line = line:lower()
+	if keyword == "" then return false end
+	if line:find(keyword, 1, true) or (group and group:lower():find(keyword, 1, true)) then return true end
+	local words = 0
+	for word in keyword:gmatch("%a+") do
+		if not gearUtil.FILLER_WORDS[word] then
+			words = words + 1
+			if #word > 3 then word = word:gsub("s$", "") end
+			if not line:find("%f[%a]" .. word) then return false end
+		end
+	end
+	return words > 0
+end
+
+function gearUtil.affixMatches(keyword, fam)
+	for line in (fam.label or ""):gmatch("[^/]+") do
+		if gearUtil.modMatches(keyword, line, fam.group) then return true end
+	end
+	return false
 end
 
 function gearUtil.normKeywords(list)
@@ -18097,6 +18360,7 @@ function gearUtil.runGearOpt(p)
 		capSuppression = p.capSuppression == true,
 		blockMods = gearUtil.normKeywords(p.blockMods),
 		requireMods = gearUtil.normKeywords(p.requireMods),
+		matchedMods = {},
 		bases = type(p.bases) == "table" and p.bases or nil,
 		keys = optKeys,
 		identity = identityUtil.read(optKeys),
@@ -18153,7 +18417,7 @@ function gearUtil.runGearOpt(p)
 				refresh()
 				local after = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
 				-- The slot calculator still counts skills the old item grants; equipped, they are gone.
-				if gearUtil.optScore(after, before, w, cfg) <= gearUtil.optScore(stepBefore, before, w, cfg) + 1e-9 then
+				if gearUtil.optScore(after, before, w, cfg) + prop.preferredGain <= gearUtil.optScore(stepBefore, before, w, cfg) + 1e-9 then
 					build.itemsTab.slots[slotName]:SetSelItemId(original[slotName])
 					build.itemsTab:PopulateSlots()
 					refresh()
@@ -18161,7 +18425,7 @@ function gearUtil.runGearOpt(p)
 				else
 					prop.delta = gearUtil.optDelta(stepBefore, after)
 					prop.output = after
-					prop.item = nil
+					prop.item, prop.preferredGain = nil, nil
 					proposals[#proposals + 1] = prop
 				end
 			else
@@ -18179,6 +18443,12 @@ function gearUtil.runGearOpt(p)
 	local parts = {}
 	for _, k in ipairs({ "Life", "TotalEHP", "CombinedDPS", "Armour" }) do
 		if d[k] then parts[#parts + 1] = string.format("%s %+d", k, math.floor(d[k] + 0.5)) end
+	end
+	local unmatchedMods = array({})
+	for _, list in ipairs({ cfg.requireMods, cfg.blockMods }) do
+		for _, keyword in ipairs(list) do
+			if not cfg.matchedMods[keyword] then unmatchedMods[#unmatchedMods + 1] = keyword end
+		end
 	end
 	local skippedText = {}
 	for _, sk in ipairs(skipped) do skippedText[#skippedText + 1] = sk.slot .. " (" .. sk.reason .. ")" end
@@ -18202,6 +18472,7 @@ function gearUtil.runGearOpt(p)
 		delta = gearUtil.optDelta(before, after),
 		proposals = proposals,
 		skipped = skipped,
+		unmatchedMods = unmatchedMods,
 	}
 end
 
@@ -18267,7 +18538,9 @@ end
 
 M.gear_opt_step = function(p)
 	ensureBuild()
-	if not gearUtil.gearOpt or not gearUtil.gearOpt.co then error("no gear optimization is running", 0) end
+	local run = gearUtil.gearOpt
+	if run and run.cancelled then return { done = true, cancelled = true, progress = run.progress } end
+	if not run or not run.co then error("no gear optimization is running", 0) end
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
 	while gearUtil.gearOpt.co and coroutine.status(gearUtil.gearOpt.co) ~= "dead" and GetTime() - t0 < budget do
@@ -18290,6 +18563,7 @@ M.gear_opt_cancel = function()
 	local run = gearUtil.gearOpt
 	if run and run.co then
 		run.co = nil
+		run.cancelled = true
 		-- A build loaded since then has its own items.
 		if run.restore and build and build.itemsTab == run.restore.itemsTab then
 			gearUtil.restoreGear(run.restore.original, run.restore.added)
@@ -18297,6 +18571,12 @@ M.gear_opt_cancel = function()
 		run.restore = nil
 	end
 	return { cancelled = true }
+end
+
+-- A run works on the open build and puts its old gear and gems back at the end, over anything imported meanwhile.
+function gearUtil.endOptimiserRuns()
+	M.gear_opt_cancel()
+	M.skill_opt_cancel()
 end
 
 M.gear_opt_result = function()
@@ -18896,7 +19176,9 @@ M.skill_opt_start = function(p)
 end
 
 M.skill_opt_step = function(p)
-	if not gemUtil.skillOpt or not gemUtil.skillOpt.co then error("no skill optimization is running", 0) end
+	local run = gemUtil.skillOpt
+	if run and run.cancelled then return { done = true, cancelled = true, progress = run.progress } end
+	if not run or not run.co then error("no skill optimization is running", 0) end
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
 	while gemUtil.skillOpt.co and coroutine.status(gemUtil.skillOpt.co) ~= "dead" and GetTime() - t0 < budget do
@@ -18918,6 +19200,7 @@ M.skill_opt_cancel = function()
 	local run = gemUtil.skillOpt
 	if run and run.co then
 		run.co = nil
+		run.cancelled = true
 		gemUtil.restoreSkills(run.restore)
 		run.restore = nil
 	end
@@ -19906,6 +20189,7 @@ M.checkpoint = function(p)
 		file = build.dbFileName,
 		fileModified = build.__reduxFileModified,
 		unsaved = build.unsaved == true,
+		scope = M._scope,
 		life = o.Life or 0,
 		dps = o.CombinedDPS or o.TotalDPS or 0,
 		ehp = o.TotalEHP or 0,
@@ -19915,15 +20199,25 @@ end
 
 M.rollback = function(p)
 	ensureBuild()
-	local label = p and p.label and tostring(p.label) or checkpointOrder[#checkpointOrder]
-	local cp = label and checkpoints[label]
-	if not cp then error("no checkpoint " .. tostring(label) .. "; existing: " .. table.concat(checkpointOrder, ", "), 0) end
+	local label = p and p.label and tostring(p.label)
+	if not label then
+		for _, l in ipairs(checkpointOrder) do
+			if checkpoints[l].scope.build == M._scope.build then label = l end
+		end
+		if not label then error("the open build has no checkpoint; existing: " .. table.concat(checkpointOrder, ", "), 0) end
+	end
+	local cp = checkpoints[label]
+	if not cp then error("no checkpoint " .. label .. "; existing: " .. table.concat(checkpointOrder, ", "), 0) end
+	if cp.scope.root ~= M._scope.root then
+		error("checkpoint " .. label .. " is from another build, and restoring it would replace the open build", 0)
+	end
 	-- A save made after the checkpoint leaves the file newer than what comes back.
 	local savedSince = cp.file and build.dbFileName == cp.file and build.__reduxFileModified ~= cp.fileModified
 	local stamp = savedSince and build.__reduxFileModified or cp.fileModified
 	M.load_build_xml({ xml = cp.xml, name = cp.name, unsaved = cp.unsaved or savedSince or false })
 	build.dbFileName = cp.file
 	build.__reduxFileModified = stamp
+	M._scope = cp.scope
 	return { restored = label, life = cp.life, dps = cp.dps, ehp = cp.ehp }
 end
 

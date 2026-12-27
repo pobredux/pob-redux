@@ -790,10 +790,11 @@
   }
 
   let indexRun = 0;
+  let indexing: Promise<unknown> = Promise.resolve();
   async function refresh() {
     builds = await listBuilds().catch(() => []);
     const run = ++indexRun;
-    indexBuilds()
+    indexing = indexBuilds()
       .then((d) => run === indexRun && (details = d))
       .catch(() => {});
     folders = await listBuildFolders().catch(() => []);
@@ -1244,6 +1245,31 @@
     return () => (live = false);
   });
 
+  let characterHashes = $state.raw<Record<string, string>>({});
+  $effect(() => {
+    const names = shownList?.rows.map((c) => c.name) ?? [];
+    if (names.length === 0) return;
+    let live = true;
+    engine.characterHashes(names).then(
+      (r) => live && (characterHashes = r.hashes),
+      () => {},
+    );
+    return () => (live = false);
+  });
+
+  /** The newest saved build that came from this character. */
+  function savedBuild(c: CharRow): BuildEntry | undefined {
+    const hash = characterHashes[c.name];
+    if (!hash) return undefined;
+    let newest: BuildEntry | undefined;
+    for (const b of builds) {
+      const d = details[b.path];
+      if (d?.character !== hash || (!game.isPoe2 && d.realm?.toLowerCase() !== charRealm)) continue;
+      if (!newest || b.modified > newest.modified) newest = b;
+    }
+    return newest;
+  }
+
   // The saved list shows without a request; only a missing list is fetched on open.
   let charFetched = "";
   $effect(() => {
@@ -1303,9 +1329,11 @@
     linkCheck++;
   }
 
-  function takeCharacter(c: CharRow) {
-    if (c.name === openCharacter) void reimportCharacter(c);
-    else void importCharacter(c);
+  async function takeCharacter(c: CharRow) {
+    if (c.name === openCharacter) return reimportCharacter(c);
+    await indexing;
+    const saved = savedBuild(c);
+    return saved ? openBuild(saved) : importCharacter(c);
   }
 
   // A Maxroll page with more than one build: the user picks which to load.
@@ -1664,11 +1692,12 @@
   {const w = $derived(charWho(c))}
   {const id = $derived(`char:${c.key}`)}
   {const open = $derived(c.name === openCharacter)}
+  {const saved = $derived(savedBuild(c))}
   <div class={["row", { sel: selected === id }]}>
     <button
       class="name"
       aria-pressed={selected === id}
-      title={open ? m.builds_char_hint_open() : m.builds_char_hint()}
+      title={open ? m.builds_char_hint_open() : saved ? m.builds_char_hint_saved() : m.builds_char_hint()}
       onclick={() => select(id)}
       ondblclick={() => takeCharacter(c)}
       onkeydown={(e) => {
@@ -1682,7 +1711,7 @@
       <span class="ntext">
         <span class="nname"
           ><span class="ntrunc">{c.name}</span>{#if charBusy === c.key}<span class="openmark">{m.import_importing()}</span
-            >{:else if open}<span class="openmark">{m.builds_open_mark()}</span>{/if}</span
+            >{:else if open}<span class="openmark">{m.builds_open_mark()}</span>{:else if saved}<span class="openmark">{m.builds_saved_mark()}</span>{/if}</span
         >
         {@render whoLine(w, c.level)}
       </span>
@@ -2268,8 +2297,9 @@
         {const c = $derived(selCharacter)}
         {const w = $derived(charWho(c))}
         {const open = $derived(c.name === openCharacter)}
+        {const saved = $derived(savedBuild(c))}
         {#snippet importNew()}
-          <button class={["btn wide", { primary: !open }]} onclick={() => importCharacter(c)} disabled={charBusy !== null || characterSync.busy || build.busy > 0}>
+          <button class={["btn wide", { primary: !open && !saved }]} onclick={() => importCharacter(c)} disabled={charBusy !== null || characterSync.busy || build.busy > 0}>
             {charBusy === c.key ? m.builds_char_importing() : m.builds_char_import()}
           </button>
         {/snippet}
@@ -2281,6 +2311,10 @@
             <span class="dpath">{c.league}</span>
           </div>
         </div>
+        {#if saved && build.info?.file !== saved.path}
+          <button class={["btn wide", { primary: !open }]} onclick={() => openBuild(saved)} disabled={build.busy > 0}>{m.builds_char_open_saved()}</button>
+          <span class="dim small">{m.builds_char_saved({ name: saved.name })}</span>
+        {/if}
         {#if !open}{@render importNew()}{/if}
         {#if build.info}
           <div class="dedit">

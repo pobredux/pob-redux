@@ -100,6 +100,8 @@ export interface Experiment {
   editsAt: number;
   /** This reply already put a new build in place of the open one. */
   replaced?: boolean;
+  /** `checkpointScope` of the build when the checkpoint was taken. */
+  scope: number | undefined;
 }
 
 /** One conversation in the thread list. The conversation itself is saved beside it (`threads.rs`). */
@@ -406,8 +408,17 @@ class ChatStore {
   allowedTools = $state<string[]>([]);
   /** Hold each change for approval instead of applying it at once. */
   askFirst = $state(false);
-  /** The last reply's changes, until the user keeps or undoes them. */
-  experiment = $state<Experiment | null>(null);
+  private tracked = $state<Experiment | null>(null);
+
+  /** The last reply's changes, until the user keeps or undoes them or opens another build. */
+  get experiment(): Experiment | null {
+    return this.tracked && this.tracked.scope === build.info?.checkpointScope ? this.tracked : null;
+  }
+
+  set experiment(e: Experiment | null) {
+    this.tracked = e;
+  }
+
   /** Set when Undo would also discard something the user did by hand. */
   undoWarning = $state<string | null>(null);
   /** Tool names, for the `/` menu. */
@@ -1062,6 +1073,7 @@ class ChatStore {
   private async startExperiment() {
     if (!build.loaded || this.experiment) return;
     const label = `try-${Date.now().toString(36)}`;
+    const scope = build.info?.checkpointScope;
     try {
       await callTool("checkpoint", { label });
     } catch (e) {
@@ -1069,7 +1081,7 @@ class ChatStore {
       return;
     }
     const before = await this.readStats();
-    this.experiment = { label, before, now: { ...before }, editsAt: build.userEdits };
+    this.experiment = { label, before, now: { ...before }, editsAt: build.userEdits, scope };
     this.undoWarning = null;
   }
 

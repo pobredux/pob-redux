@@ -2509,7 +2509,7 @@
   }
 
   const specNames = $derived(setNames(build.specs.map((s) => s.title)));
-  const specOptions = $derived(build.specs.map((s, i) => ({ value: String(s.index), label: `${specNames[i]} (${s.allocatedNodeCount})` })));
+  const specOptions = $derived(build.specs.map((s, i) => ({ value: String(s.index), label: `${specNames[i]} (${s.pointsUsed})` })));
   async function onSpecChange(index: number) {
     const before = currentClass;
     await build.selectSpec(index);
@@ -3547,7 +3547,8 @@
     justify-content: center;
   }
   .pin-hint {
-    margin-top: 4px;
+    flex: none;
+    margin-top: auto;
     padding: 4px 6px 2px;
     border-top: 1px solid var(--line-0);
     color: var(--fg-2);

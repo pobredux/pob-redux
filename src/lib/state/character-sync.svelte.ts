@@ -1,6 +1,5 @@
 import { engine, gggLinkedCharacter, type CharacterSource, type ReimportOptions } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
-import { confirm } from "$lib/state/confirm.svelte";
 import { ggg } from "$lib/state/ggg.svelte";
 import { m } from "$lib/paraglide/messages";
 
@@ -29,15 +28,17 @@ class CharacterSync {
     if (!(from ? build.info : this.available) || this.busy || build.busy > 0) return;
     if (!this.options.tree && !this.options.gear) return;
     const untouched = this.done !== null && build.userEdits === this.done.edits;
-    if (build.info?.unsaved && !untouched) {
-      const ok = await confirm.ask({
-        title: m.import_sync_unsaved_title(),
-        message: m.import_sync_unsaved_message(),
-        ok: m.import_sync_unsaved_ok(),
-        cancel: m.import_sync_unsaved_cancel(),
-      });
-      if (!ok) return;
-    }
+    const ok = await build.confirmLoss(
+      build.info?.unsaved && !untouched
+        ? {
+            title: m.import_sync_unsaved_title(),
+            message: m.import_sync_unsaved_message(),
+            ok: m.import_sync_unsaved_ok(),
+            cancel: m.import_sync_unsaved_cancel(),
+          }
+        : null,
+    );
+    if (!ok) return;
     this.busy = true;
     try {
       const { name, data, realm, account }: Source = await (from ?? gggLinkedCharacter)();
@@ -58,15 +59,17 @@ class CharacterSync {
   async undo() {
     const l = this.done;
     if (!l || build.busy > 0) return;
-    if (build.userEdits > l.edits) {
-      const ok = await confirm.ask({
-        title: m.import_sync_undo_title(),
-        message: m.import_sync_undo_message(),
-        ok: m.import_sync_undo(),
-        cancel: m.import_sync_undo_cancel(),
-      });
-      if (!ok) return;
-    }
+    const ok = await build.confirmLoss(
+      build.userEdits > l.edits
+        ? {
+            title: m.import_sync_undo_title(),
+            message: m.import_sync_undo_message(),
+            ok: m.import_sync_undo(),
+            cancel: m.import_sync_undo_cancel(),
+          }
+        : null,
+    );
+    if (!ok) return;
     if (await build.run(() => engine.rollback(CHECKPOINT))) {
       this.last = null;
       build.say(m.import_sync_undone({ name: l.name }));

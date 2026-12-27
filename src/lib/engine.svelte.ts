@@ -108,6 +108,9 @@ export interface BuildDetail {
   skills: string[];
   uniques: string[];
   notables: string[];
+  /** PoB's hash of the account character the build came from. */
+  character?: string;
+  realm?: string;
 }
 
 export function indexBuilds(): Promise<Record<string, BuildDetail>> {
@@ -887,6 +890,8 @@ export interface Points {
 
 export interface BuildInfo {
   generation: number;
+  /** A checkpoint made under another scope cannot be restored. */
+  checkpointScope: number;
   name: string;
   file: string | null;
   level: number;
@@ -1217,7 +1222,7 @@ export interface SpecInfo {
   title: string;
   className: string;
   ascendClassName: string | null;
-  allocatedNodeCount: number;
+  pointsUsed: number;
   treeVersion: string;
   active: boolean;
 }
@@ -1624,6 +1629,13 @@ export interface GearOptParams {
   titlePrefix?: string;
 }
 
+export interface OptStep<P> {
+  done: boolean;
+  /** Another build opened or a character was imported, so the run ended without a result. */
+  cancelled?: boolean;
+  progress: P;
+}
+
 export interface GearOptProgress {
   done: number;
   total: number;
@@ -1665,6 +1677,7 @@ export interface GearOptResult {
   delta: GearOptStats;
   proposals: GearProposal[];
   skipped: { slot: string; reason: string }[];
+  unmatchedMods: string[];
   ms: number;
 }
 
@@ -2486,7 +2499,7 @@ export interface CompareSummary {
 }
 
 export interface CompareLoadout {
-  specs: { index: number; title: string; nodes: number; active: boolean }[];
+  specs: { index: number; title: string; pointsUsed: number; active: boolean }[];
   itemSets: { id: number; title: string; active: boolean }[];
   skillSets: { id: number; title: string; active: boolean }[];
   socketGroups: { index: number; label: string; active: boolean }[];
@@ -2941,6 +2954,7 @@ export const engine = {
   importGameBuild: (json: string, name?: string) => call<GameBuildImportResult>("import_game_build", { json, name }),
   importCharacter: (p: { data: string; name?: string } & CharacterSource) => call<BuildInfo>("import_character", p),
   importCharacterInto: (p: { data: string } & ReimportOptions & CharacterSource) => call<BuildInfo>("import_character_into", p),
+  characterHashes: (names: string[]) => call<{ hashes: Record<string, string> }>("character_hashes", { names }),
   linkedCharacter: (p: { names: string[] }) =>
     call<{ linked: boolean; realm: string | null; league: string | null; name: string | null }>("linked_character", p),
   checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),
@@ -3022,12 +3036,12 @@ export const engine = {
   sanityCheck: () => call<SanityCheck>("sanity_check"),
   ignoreFinding: (id: string, severity: SanityFinding["severity"]) => call<SanityCheck>("ignore_finding", { id, severity }),
   restoreFinding: (id: string) => call<SanityCheck>("restore_finding", { id }),
-  gearOptStart: (p: GearOptParams) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_start", p),
-  gearOptStep: (budgetMs = 150) => call<{ done: boolean; progress: GearOptProgress }>("gear_opt_step", { budgetMs }),
+  gearOptStart: (p: GearOptParams) => call<OptStep<GearOptProgress>>("gear_opt_start", p),
+  gearOptStep: (budgetMs = 150) => call<OptStep<GearOptProgress>>("gear_opt_step", { budgetMs }),
   gearOptResult: () => call<GearOptResult>("gear_opt_result"),
   gearOptCancel: () => call<{ cancelled: boolean }>("gear_opt_cancel"),
-  skillOptStart: (p: SkillOptParams) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_start", p),
-  skillOptStep: (budgetMs = 150) => call<{ done: boolean; progress: SkillOptProgress }>("skill_opt_step", { budgetMs }),
+  skillOptStart: (p: SkillOptParams) => call<OptStep<SkillOptProgress>>("skill_opt_start", p),
+  skillOptStep: (budgetMs = 150) => call<OptStep<SkillOptProgress>>("skill_opt_step", { budgetMs }),
   skillOptResult: () => call<SkillOptResult>("skill_opt_result"),
   skillOptCancel: () => call<{ cancelled: boolean }>("skill_opt_cancel"),
   applySkillSwaps: (swaps: SkillSwapApply[]) => call<Skills>("apply_skill_swaps", { swaps }),

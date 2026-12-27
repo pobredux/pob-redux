@@ -15,6 +15,10 @@ pub(crate) struct BuildDetail {
     pub(crate) skills: Vec<String>,
     pub(crate) uniques: Vec<String>,
     pub(crate) notables: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) character: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) realm: Option<String>,
 }
 
 pub(crate) enum Event<'a> {
@@ -218,9 +222,16 @@ pub(crate) fn parse(xml: &str, node_names: impl FnOnce(&str) -> Option<Arc<NodeN
     let mut loose_slots: Vec<u32> = Vec::new();
     let mut socketed: Vec<u32> = Vec::new();
 
+    let mut detail = BuildDetail::default();
+
     for event in events(xml) {
         match event {
             Event::Open { name, attrs, empty } => match name {
+                "Import" => {
+                    let text = |name| attr(attrs, name).map(Cow::into_owned).filter(|v| !v.is_empty());
+                    detail.character = text("lastCharacterHash");
+                    detail.realm = text("lastRealm");
+                }
                 "Build" => main_group = number(attrs, "mainSocketGroup").unwrap_or(1),
                 "Skills" => active_skill_set = number(attrs, "activeSkillSet").unwrap_or(1),
                 "SkillSet" if !empty => skill_set = Some(number(attrs, "id").unwrap_or(1)),
@@ -275,8 +286,6 @@ pub(crate) fn parse(xml: &str, node_names: impl FnOnce(&str) -> Option<Arc<NodeN
             }
         }
     }
-
-    let mut detail = BuildDetail::default();
 
     if let Some(group) = groups.get(main_group.clamp(1, groups.len().max(1)) - 1) {
         let list = group.actives();
@@ -506,6 +515,14 @@ Leather Belt</Item><Slot name="Belt" itemId="5"/></Items></PathOfBuilding>"#;
         assert_eq!(d.skills, ["Vaal Reap", "Reap", "Vortex"]);
         assert_eq!(d.uniques, ["Headhunter"]);
         assert!(d.notables.is_empty());
+    }
+
+    #[test]
+    fn reads_the_character_a_build_came_from() {
+        let d = parse(r#"<PathOfBuilding2><Import lastRealm="PoE2" lastCharacterHash="ab12" exportParty="false"/></PathOfBuilding2>"#, |_| None);
+        assert_eq!((d.character.as_deref(), d.realm.as_deref()), (Some("ab12"), Some("PoE2")));
+        let d = parse(r#"<PathOfBuilding2><Import lastCharacterHash="" exportParty="false"/></PathOfBuilding2>"#, |_| None);
+        assert_eq!((d.character, d.realm), (None, None));
     }
 
     #[test]

@@ -50,6 +50,8 @@ class GameStore {
       if (this.firstRun) this.apply(await invoke<GameStatus>("set_game", { game: g }));
       return true;
     }
+    // Asked before the snapshot below, which would hold a running optimiser's trial gear.
+    if (!(await build.confirmLoss(null))) return false;
     // Each game keeps its own snapshot, which reopens on switching back; on the first run nothing the user did is at stake.
     if (build.info?.unsaved && !this.firstRun && !(await build.flushAutosave())) {
       const ok = await confirm.ask({

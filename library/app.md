@@ -285,10 +285,12 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   anoint when the file has an amulet. Bind Spectre opens as PoB's spectre gem, and a gem tier PoB
   has no data for yet as the tier below; the import warnings say so.
   A league under "Characters" lists its characters (class art, name, ascendancy, level); click
-  one to see it on the right, double-click or Enter imports it as a new build. The character the
+  one to see it on the right, double-click or Enter imports it as a new build. A character with a saved
+  build is marked "Saved", and double-click or Enter opens the newest one instead. The character the
   open build came from is marked "Current", and for it double-click or Enter updates the open build
   instead, which keeps its config, notes and other settings.
-- Right: a selected character shows **Import as a new build** and, when a build is open, "Update
+- Right: a selected character shows **Open saved build** with the file's name when there is one, **Import as a
+  new build**, which starts from the live character without the saved build's loadouts and choices, and, when a build is open, "Update
   the open build" with checkboxes for the passive tree and jewels and for items and skills, then
   **Update**, followed by **Undo**. For the "Current" character, **Update** is the main button and
   **Import as a new build** comes after it. A new build starts with default config.
@@ -373,7 +375,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   and the stats stay those of the whole build. Esc closes it. Levels are worked out from passive points and campaign
   rewards. The path is saved in
   the build file and in PoB codes; Path of Building ignores it and drops it when it saves the build.
-- Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
+- Toolbar: the tree dropdown, with the passive points each tree uses in brackets, and New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
   previous tree and keeps the zoom; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
   the respec refunds; Alt+click a tree, or Alt+Enter, to switch to it and pin the comparison in a panel on the tree, which then compares
   each tree you switch to with the one you were on; Esc or the panel's close button unpins it); **Compare** to overlay another
@@ -759,7 +761,7 @@ regex** panel.
 - **Review**: findings ranked high, medium and low, each with a suggested fix, plus key facts. **Ignore**
   works here as in Overview's Build health, and the counts leave ignored findings out.
 - The right pane is split into **Gear**, **Skills** and **Tree** tabs.
-- **Gear**: pick Aim (Balanced, Defence, Damage, or custom DPS / Pool / EHP weights), DPS stat (Combined, Full DPS, Avg hit, DoT), Item level, Rolls, resistance and chaos targets, defence bias, rules (keep move speed, protect EHP, keep attributes, Keep Spirit in PoE2, Cap suppression in PoE1, replace uniques), optional mod filters, and the slots (including empty slots), then **Optimize {n} slots**. Each proposed item has **Apply** and **Trade** (Buy similar); **Apply all** applies every proposal.
+- **Gear**: pick Aim (Balanced, Defence, Damage, or custom DPS / Pool / EHP weights), DPS stat (Combined, Full DPS, Avg hit, DoT), Item level, Rolls, resistance and chaos targets, defence bias, rules (keep move speed, protect EHP, keep attributes, Keep Spirit in PoE2, Cap suppression in PoE1, replace uniques), optional mod filters, and the slots (including empty slots), then **Optimize {n} slots**. **Mod filters** takes mod names separated by commas, in plain words or as written on the trade site ("cast speed", "+#% total to Cold Resistance"): **Prefer mods** favours them and can accept a slightly weaker item to get them, **Block mods** leaves them out, and the result names any filter that matched no mod. Each proposed item has **Apply** and **Trade** (Buy similar), which searches for the mods on that item; **Apply all** applies every proposal.
 - **Skills**: choose active skill groups, click any support to lock it, pick Target, Supports pool (All, Normal, Lineage in PoE2 / Exceptional in PoE1), Levels, gain/cost limits and rules, then **Optimize {n} skills**. Each swap shows PoB's top alternatives to switch between, exact stat and cost deltas, **Apply**, and **Apply all**.
 - When the Decision Model is enabled and ready in Settings, both **Gear** and **Skills** offer an opt-in **Review picks with Decision Model** pass that flags practical caveats and trade-offs on PoB's verified candidates.
 - **Tree**: pick a stat, **Scan** for the best nodes to add and the weakest allocated ones, or **Plan** a number of points and **Allocate all**. In PoE1, **Cluster jewels** sits below the passive tree (**Find cluster jewels**, then **Apply**).

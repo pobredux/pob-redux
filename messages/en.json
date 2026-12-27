@@ -1815,9 +1815,10 @@
   "opt_replace_uniques": "Replace uniques",
   "opt_more_filters": "Mod filters",
   "opt_require_mods": "Prefer mods",
-  "opt_require_mods_placeholder": "e.g. rarity, spirit, crit",
+  "opt_require_mods_placeholder": "e.g. cast speed, cold resistance",
   "opt_block_mods": "Block mods",
   "opt_block_mods_placeholder": "e.g. accuracy, mana",
+  "opt_unmatched_mods": "No mod on the chosen slots matches: {mods}",
   "opt_slots_rares": "Rares",
   "opt_slots_all": "All",
   "opt_slots_clear": "Clear",
@@ -1910,6 +1911,11 @@
       "match": { "countPlural=one": "Optimize {count} slot", "countPlural=*": "Optimize {count} slots" }
     }
   ],
+  "opt_run_stopped": "The last run stopped because another build was opened or a character was imported, so it has no results.",
+  "opt_stop_title": "Stop the optimizer?",
+  "opt_stop_message": "The optimizer is still running. Continuing stops it, and its results are lost.",
+  "opt_stop_ok": "Stop and continue",
+  "opt_stop_cancel": "Keep running",
   "opt_result": "Result",
   "opt_result_summary": [
     {
@@ -3019,6 +3025,10 @@
   "builds_no_match_characters": "No characters match these filters.",
   "builds_char_hint": "Click to see the details. Double-click or press Enter to import it as a new build.",
   "builds_char_hint_open": "The open build came from this character. Double-click or press Enter to update it and keep its config.",
+  "builds_char_open_saved": "Open saved build",
+  "builds_char_saved": "Your newest saved build of this character: {name}",
+  "builds_char_hint_saved": "You have a saved build of this character. Double-click or press Enter to open it.",
+  "builds_saved_mark": "Saved",
   "builds_char_import": "Import as a new build",
   "builds_char_importing": "Importing…",
   "builds_char_update": "Update the open build",

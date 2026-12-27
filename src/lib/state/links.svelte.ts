@@ -3,7 +3,6 @@ import { listen } from "@tauri-apps/api/event";
 import { fetchBuildCode } from "$lib/engine.svelte";
 import { creditFor } from "$lib/build-source";
 import { build } from "$lib/state/build.svelte";
-import { confirm } from "$lib/state/confirm.svelte";
 import { game } from "$lib/state/game.svelte";
 import { m } from "$lib/paraglide/messages";
 
@@ -32,14 +31,18 @@ class LinkStore {
   }
 
   private async open(link: Link): Promise<boolean> {
-    // switching game asks about unsaved changes on its own
-    if (build.info?.unsaved && link.game === game.current) {
-      const ok = await confirm.ask({
-        title: m.link_open_title(),
-        message: m.link_open_message(),
-        ok: m.link_open_ok(),
-        cancel: m.link_open_cancel(),
-      });
+    // switching game asks on its own
+    if (link.game === game.current) {
+      const ok = await build.confirmLoss(
+        build.info?.unsaved
+          ? {
+              title: m.link_open_title(),
+              message: m.link_open_message(),
+              ok: m.link_open_ok(),
+              cancel: m.link_open_cancel(),
+            }
+          : null,
+      );
       if (!ok) return false;
     }
     try {
