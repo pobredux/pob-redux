@@ -5942,6 +5942,20 @@ function gemUtil.imbuable(gemData)
 	return not gemData.secondaryGrantedEffect or gemData.secondaryGrantedEffect.support == true
 end
 
+-- A Squire's supports act on the skills socketed in it, as in PoB's GemSelectControl.
+function gemUtil.canSupport(ge, activeSkill, imbued)
+	local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, imbued)
+	if ok and fits then return true end
+	if not (activeSkill.minionSkillGroup and activeSkill.minion) then return false end
+	for _, skill in ipairs(activeSkill.minion.activeSkillList or {}) do
+		if skill.socketGroup then
+			ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, skill, imbued)
+			if ok and fits then return true end
+		end
+	end
+	return false
+end
+
 -- A meta skill holds the other skills of its group through the hidden support it adds (CalcSetup's additionalGrantedEffects).
 function gemUtil.metaSupports(group)
 	local out = {}
@@ -6433,8 +6447,7 @@ function gemUtil.unsupported(group, gem)
 	if not (ge and ge.support) then return nil end
 	local names = {}
 	for _, activeSkill in ipairs(group.displaySkillList or {}) do
-		local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
-		if ok and fits then return nil end
+		if gemUtil.canSupport(ge, activeSkill) then return nil end
 		local active = activeSkill.activeEffect and activeSkill.activeEffect.grantedEffect
 		names[#names + 1] = active and active.name or "?"
 	end
@@ -6491,8 +6504,7 @@ function gemUtil.gemDpsCandidates(group)
 			local score = false
 			if ge.support then
 				for _, activeSkill in ipairs(displaySkills) do
-					local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
-					if ok and s then score = true break end
+					if gemUtil.canSupport(ge, activeSkill) then score = true break end
 				end
 			elseif ge.hasGlobalEffect then
 				score = true
@@ -6638,8 +6650,7 @@ M.gem_search = function(p)
 			local support = ge.support == true
 			local valid = true
 			if match and support and activeSkill then
-				local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, p.imbued == true)
-				valid = (ok and s) and true or false
+				valid = gemUtil.canSupport(ge, activeSkill, p.imbued == true)
 			elseif match and not support and holdsSkills then
 				valid = gemUtil.metaHolds(metaSupports, ge)
 			end
@@ -7888,8 +7899,7 @@ M.list_valid_supports = function(p)
 			or (gemData.mercenary == true) ~= (group.mercenary == true)
 			or group.mercenary and not isValueInArray(activeSkill.activeEffect.grantedEffect.mercenarySupports or {}, gemData.grantedEffectId)
 		if gemData.grantedEffect and gemData.grantedEffect.support and not hidden and (not imbued or gemUtil.imbuable(gemData)) then
-			local ok, supports = pcall(calcLib.canGrantedEffectSupportActiveSkill, gemData.grantedEffect, activeSkill, imbued)
-			if ok and supports then
+			if gemUtil.canSupport(gemData.grantedEffect, activeSkill, imbued) then
 				local tier = gemData.Tier and gemData.Tier > 0 and gemData.Tier or nil
 				local reqLevel = gemUtil.gemReqLevel(tier, gemData)
 				if not (reqLevel and reqLevel > level) then
@@ -18785,8 +18795,7 @@ function gemUtil.optSupportsFor(activeSkill, cfg, keys)
 					local tier = gemData.Tier and gemData.Tier > 0 and gemData.Tier or nil
 					local reqLevel = gemUtil.gemReqLevel(tier, gemData)
 					if not (reqLevel and reqLevel > level) then
-						local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
-						if ok and fits then out[#out + 1] = gemId end
+						if gemUtil.canSupport(ge, activeSkill) then out[#out + 1] = gemId end
 					end
 				end
 			end
