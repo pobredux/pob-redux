@@ -1337,6 +1337,8 @@
   "skills_delete_group_blocked": "Este grupo vem de um item ou de uma mecânica e não pode ser excluído; troque o item em vez disso",
   "skills_skill": "Habilidade",
   "skills_stat_set": "Conjunto de atributos",
+  "skills_stat_set_dps": "{value} DPS",
+  "skills_stat_set_damage": "{value} de dano",
   "skills_part": "Parte",
   "skills_stages": "Estágios",
   "skills_mines": "Minas",

@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { engine, type SocketGroup } from "$lib/engine.svelte";
+  import { engine, type SocketGroup, type StatSetDamage } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
   import { groupArtNames, skillArtUrls } from "$lib/item-art";
   import { stripPobText } from "$lib/pobtext";
   import { setName } from "$lib/set-names";
+  import { statSetDamageText } from "$lib/stat-sets";
   import Switcher, { type SwitcherSection } from "./Switcher.svelte";
   import MinionLibrary from "./MinionLibrary.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -40,6 +41,15 @@
     if (mainGroup) build.run(() => engine.setMainSkillOptions(mainGroup.index, options));
   }
 
+  let measured = $state.raw<{ rev: number; sets: StatSetDamage[] } | null>(null);
+  function measure() {
+    const rev = build.rev;
+    if (!mainGroup || !mainSkill?.statSets?.length || measured?.rev === rev) return;
+    engine
+      .statSetDamage(mainGroup.index)
+      .then((r) => (measured = { rev, sets: r.sets }))
+      .catch(() => {});
+  }
   const statSet = $derived(mainSkill?.statSets?.[(mainSkill.statSet ?? 1) - 1]);
   const part = $derived(mainSkill?.parts?.[(mainSkill.part ?? 1) - 1]?.name);
   const groupDisplayLabel = (g: SocketGroup) => {
@@ -114,6 +124,7 @@
           label,
           number: i + 1,
           checked: i + 1 === (skill.statSet ?? 1),
+          hint: statSetDamageText(measured?.rev === build.rev ? measured.sets[i] : undefined),
           onpick: () => patch({ statSet: i + 1 }),
         })),
       });
@@ -242,6 +253,7 @@
     label={m.sidebar_switch_title()}
     sections={skillSections}
     disabled={groups.length === 0}
+    onopen={measure}
   />
   {#if hasMinion}
     <Switcher

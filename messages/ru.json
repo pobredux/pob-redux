@@ -1701,6 +1701,8 @@
   "skills_delete_group_blocked": "Эта группа даётся предметом или механикой и не может быть удалена; измените сам предмет",
   "skills_skill": "Умение",
   "skills_stat_set": "Набор характеристик",
+  "skills_stat_set_dps": "{value} DPS",
+  "skills_stat_set_damage": "{value} урона",
   "skills_part": "Часть",
   "skills_triggered_by": "Запускается через",
   "skills_trigger_auto": "Автоматический",

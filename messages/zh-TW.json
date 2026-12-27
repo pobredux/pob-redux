@@ -1210,6 +1210,8 @@
   "skills_delete_group_blocked": "此組隨物品或機制提供，無法刪除；請改為更換該物品",
   "skills_skill": "技能",
   "skills_stat_set": "屬性集",
+  "skills_stat_set_dps": "{value} DPS",
+  "skills_stat_set_damage": "{value} 傷害",
   "skills_part": "部分",
   "skills_stages": "階段",
   "skills_mines": "地雷",

@@ -6860,6 +6860,40 @@ M.gem_tooltip = function(p)
 	return out
 end
 
+-- What a group's skill deals on each of its stat sets; the build keeps its own choice.
+M.stat_set_damage = function(p)
+	ensureBuild()
+	local groupIndex = tonumber(p and p.groupIndex)
+	local group = requireGroup(groupIndex)
+	local activeSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
+	local ae = activeSkill and activeSkill.activeEffect
+	local ge, src = ae and ae.grantedEffect, ae and ae.srcInstance
+	local sets = array({})
+	if not (src and ge.statSets and #ge.statSets > 1) then return { sets = sets, rev = M._revision.now() } end
+	local calcFunc = build.calcsTab:GetMiscCalculator(build)
+	local mainGroup, picked, cache = build.mainSocketGroup, src.statSet, GlobalCache.cachedData.CALCULATOR
+	build.mainSocketGroup = groupIndex
+	local ok, err = pcall(function()
+		for index in ipairs(ge.statSets) do
+			-- PoB's cache key leaves out the stat set, so each one needs an empty cache.
+			GlobalCache.cachedData.CALCULATOR = {}
+			src.statSet = setmetatable({ [ge.id] = index }, { __index = picked })
+			-- No fast options: they keep the main skill's weapon set, which this group may not use.
+			local output = withoutFullDPS(calcFunc, nil, false, nil, true)
+			local skill = itemUtil.calculatedSkill(output)
+			local shown = output.Minion and skill and skill.minion and skill.minion.mainSkill or skill
+			sets[index] = {
+				index = index,
+				damage = num(gemUtil.dpsOf(output, "CombinedDPS")) or 0,
+				perHit = shown and shown.skillData and shown.skillData.showAverage and true or false,
+			}
+		end
+	end)
+	src.statSet, build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR = picked, mainGroup, cache
+	if not ok then error(err, 0) end
+	return { sets = sets, rev = M._revision.now() }
+end
+
 -- Each socketed gem's worth in the picker's sort stat: the change from switching it, signed so a gem that helps is positive.
 M.gem_toggle_dps = function(p)
 	ensureBuild()
@@ -8188,7 +8222,7 @@ end
 -- The misc calculator returns only its output; PoB's cache still holds the skill it came from.
 function itemUtil.calculatedSkill(output)
 	for _, entry in pairs(GlobalCache.cachedData.CALCULATOR) do
-		if entry.Env.player.output == output then return entry.ActiveSkill end
+		if entry.Env and entry.Env.player.output == output then return entry.ActiveSkill end
 	end
 end
 

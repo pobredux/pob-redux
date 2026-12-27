@@ -1332,6 +1332,8 @@
   "skills_delete_group_blocked": "กลุ่มนี้มาพร้อมกับไอเทมหรือกลไกในเกมจึงลบไม่ได้ ให้เปลี่ยนที่ตัวไอเทมแทน",
   "skills_skill": "สกิล",
   "skills_stat_set": "ชุดค่าสถานะ",
+  "skills_stat_set_dps": "{value} DPS",
+  "skills_stat_set_damage": "{value} ความเสียหาย",
   "skills_part": "ส่วนของสกิล",
   "skills_stages": "ระยะ (Stage)",
   "skills_mines": "ทุ่นระเบิด",

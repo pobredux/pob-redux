@@ -1373,6 +1373,13 @@ export interface SkillEntry {
   triggerSource?: string | null;
 }
 
+export interface StatSetDamage {
+  index: number;
+  damage: number;
+  /** True when PoB shows this stat set's average damage because it has no DPS. */
+  perHit: boolean;
+}
+
 export interface SocketGroup {
   index: number;
   label: string | null;
@@ -2812,6 +2819,7 @@ export const engine = {
   pasteSocketGroup: (text: string) => call<Skills>("paste_socket_group", { text }),
   gemTooltip: (groupIndex: number, gemIndex: number, compare = false) => call<Tooltip>("gem_tooltip", { groupIndex, gemIndex, compare }),
   /** Each socketed gem's worth in the picker's sort stat; positive when the gem helps. */
+  statSetDamage: (groupIndex: number) => call<{ sets: StatSetDamage[]; rev: number }>("stat_set_damage", { groupIndex }),
   gemToggleDps: (groupIndex: number) => call<{ field: string; base: number; gems: { index: number; worth: number }[]; rev: number }>("gem_toggle_dps", { groupIndex }),
   /** The same tooltip for any gem, socketed or not, at the build's default gem level. */
   gemTooltipById: (gemId: string, groupIndex?: number) =>
