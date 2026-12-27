@@ -588,6 +588,7 @@ impl CalcedBase {
         let mut no_life_on_body = false;
         let mut affinity_counts: rustc_hash::FxHashMap<redux_mods::StatId, f64> =
             rustc_hash::FxHashMap::default();
+        let mut flask_buffs: Vec<(String, Vec<Modifier>)> = Vec::new();
 
         for (equipped_idx, &(slot, item)) in equipped.iter().enumerate() {
             if slot.starts_with("Ring 3") && !has_third_ring {
@@ -1124,6 +1125,7 @@ impl CalcedBase {
                 if let Some(b) = base_def {
                     buff_lines.extend(b.flask_buffs.iter().cloned());
                 }
+                let base_lines = buff_lines.len();
                 for line in flask.all_mod_lines() {
                     let lower = line.text.trim().trim_end_matches('.').to_ascii_lowercase();
                     let (norm, nums) = normalize_numbers(&lower);
@@ -1163,8 +1165,10 @@ impl CalcedBase {
                     let magic_inc = if magic { magic_flask_inc } else { 0.0 };
                     (1.0 + (local_effect_inc + global_flask_inc + magic_inc) / 100.0).max(0.0)
                 };
-                for bline in buff_lines {
-                    let mut parsed = parser.parse_line(&bline, 150_000 + flask.id);
+                let mut flask_mods: Vec<Modifier> = Vec::new();
+                let mut base_mods = 0;
+                for (line_no, bline) in buff_lines.iter().enumerate() {
+                    let mut parsed = parser.parse_line(bline, 150_000 + flask.id);
                     if parsed.mods.is_empty() {
                         parsed = parser.parse_line(&format!("{bline} during Effect"), 150_000 + flask.id);
                     }
@@ -1180,12 +1184,27 @@ impl CalcedBase {
                         if is_tincture && tinctures_reach_ranged && m.flags.contains(ModFlags::WEAPON_MELEE) {
                             let mut ranged = m.clone();
                             ranged.flags = (ranged.flags - ModFlags::WEAPON_MELEE) | ModFlags::WEAPON_RANGED;
-                            mod_db.add(ranged);
+                            flask_mods.push(ranged);
                         }
-                        mod_db.add(m);
+                        flask_mods.push(m);
+                    }
+                    if line_no < base_lines {
+                        base_mods = flask_mods.len();
                     }
                 }
+                let own_mods = flask_mods.split_off(base_mods);
+                let own_key = if flask.rarity == redux_core::ItemRarity::Unique {
+                    flask.name.clone()
+                } else {
+                    own_mods.iter().map(|m| format!("{:?}{:?}{:?}{:?}{:?}&", m.stat, m.ty, m.flags, m.keyword_flags, m.tags)).collect()
+                };
+                merge_strongest(&mut flask_buffs, flask.base_name.clone(), flask_mods);
+                merge_strongest(&mut flask_buffs, own_key, own_mods);
             }
+        }
+
+        for (_, mods) in flask_buffs {
+            mod_db.extend(mods);
         }
 
         if build.game == Game::Poe2 {
@@ -2997,6 +3016,28 @@ fn apply_poe2_mageblood_legacies(item: &Item, parser: &ModParser, mod_db: &mut M
             "Stibnite" => mod_db.add(Modifier::new(s.evasion, ModType::Inc, (150.0 * scale).floor())),
             "Sulphur" => mod_db.add(Modifier::new(s.damage, ModType::Inc, (60.0 * scale).floor())),
             _ => {}
+        }
+    }
+}
+
+fn merge_strongest(groups: &mut Vec<(String, Vec<Modifier>)>, key: String, mods: Vec<Modifier>) {
+    let index = groups.iter().position(|(k, _)| *k == key).unwrap_or_else(|| {
+        groups.push((key, Vec::new()));
+        groups.len() - 1
+    });
+    let merged = &mut groups[index].1;
+    for m in mods {
+        let same = merged.iter_mut().find(|o| {
+            o.stat == m.stat
+                && o.ty == m.ty
+                && o.flags == m.flags
+                && o.keyword_flags == m.keyword_flags
+                && o.tags == m.tags
+        });
+        match same {
+            Some(o) if m.value > o.value => *o = m,
+            Some(_) => {}
+            None => merged.push(m),
         }
     }
 }

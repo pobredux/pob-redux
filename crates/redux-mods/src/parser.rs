@@ -435,6 +435,7 @@ impl ModParser {
             "AllAftershockDamage" => out.push(s.all_aftershock_damage),
             "EmpoweredIncrease" => out.push(s.empowered_increase),
             "WarcrySpeed" => out.push(s.warcry_speed),
+            "FortificationStacksOver20" => out.push(s.fortification_above_20),
             "MinimumActionSpeed" => out.push(s.minimum_action_speed),
             "SpellSuppressionAppliesToAilmentAvoidance" => out.push(s.suppression_avoids_ailments),
             "SkitterbotsCannotChill" => out.push(s.skitterbots_cannot_chill),

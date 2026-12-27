@@ -263,6 +263,7 @@ fn calculate_hand<B: BreakdownSink>(
     ctx.set_stat_value(s.mult_rage, rage_stacks);
     ctx.set_stat_value(s.mult_rage_effect, rage_effect_stacks);
     ctx.set_stat_value(s.mult_fortification, fortification);
+    ctx.set_stat_value(s.fortification_above_20, fort_above_20);
     ctx.set_stat_value(s.mult_withered, withered_stacks);
     ctx.set_stat_value(s.mult_tailwind, tailwind_stacks);
     ctx.set_stat_value(s.mult_shocked_killed_recently, base.combat.shocked_killed_recently);
