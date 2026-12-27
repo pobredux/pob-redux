@@ -380,6 +380,7 @@ pub struct CalcedBase {
     pub doubled_dual_wield_block: Option<CondId>,
     pub condition_flags: Vec<(redux_mods::StatId, CondId)>,
     pub boosted: Option<CondId>,
+    pub leeching_energy_shield: Option<CondId>,
 }
 
 impl CalcedBase {
@@ -441,7 +442,7 @@ impl CalcedBase {
                 spec.resolved_stat_lines(tree, ws, &build.class_name, &build.ascend_class_name);
             let conquest = Conquest::find(build, spec, tree, bases);
             conquest.rewrite(&mut resolved_nodes);
-            apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
+            let granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
             let conversions = if build.game == Game::Poe1 { radius_conversions(build, parser) } else { Vec::new() };
             let timeless_sockets: Vec<(u32, &'static [&'static str])> = build
                 .active_jewels()
@@ -547,7 +548,7 @@ impl CalcedBase {
                 idx_node += 1;
             }
             apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut mod_db);
-            apply_radius_jewels(build, spec, tree, &conquest, parser, &mut mod_db);
+            apply_radius_jewels(build, spec, tree, &conquest, &granting, parser, &mut mod_db);
             if !conquest.nodes.is_empty() {
                 let devotion = parser.stats.devotion;
                 let total = mod_db.overlay(&[]).sum(ModType::Base, devotion, &EvalContext::default(), &mut NoopBreakdown);
@@ -562,6 +563,7 @@ impl CalcedBase {
         let equipped = build.equipped_items();
         let jewels = build.active_jewels();
         let first_jewel = equipped.len() - jewels.len();
+        let has_third_ring = mod_db.overlay(&[]).flag(parser.stats.additional_ring_slot, &EvalContext::default());
         let mut active_flasks: Vec<(&str, &Item, Option<&ItemBaseDef>)> = Vec::new();
         let mut ring_mods: Vec<Modifier> = Vec::new();
         let mut ring1_mods: Vec<Modifier> = Vec::new();
@@ -572,6 +574,8 @@ impl CalcedBase {
         let mut forbidden_flesh_notable: Option<String> = None;
         let mut amulet_mods: Vec<Modifier> = Vec::new();
         let mut quiver_mods: Vec<Modifier> = Vec::new();
+        let mut glove_mods: Vec<Modifier> = Vec::new();
+        let mut boot_mods: Vec<Modifier> = Vec::new();
         let mut using_shield = false;
         let mut has_weapon1 = false;
         let mut has_weapon2_weapon = false;
@@ -584,6 +588,9 @@ impl CalcedBase {
             rustc_hash::FxHashMap::default();
 
         for (equipped_idx, &(slot, item)) in equipped.iter().enumerate() {
+            if slot.starts_with("Ring 3") && !has_third_ring {
+                continue;
+            }
             let effect_scale = match equipped_idx.checked_sub(first_jewel) {
                 Some(j) => jewel_effect_scale(build, tree, bases, &jewels, jewels[j].0, item),
                 None => socketed_abyss_scale(&equipped, slot),
@@ -801,6 +808,9 @@ impl CalcedBase {
                     if let Some(id) = slot_hand.filter(|_| m.stat == parser.stats.weapon_max_light_pct_of_es) {
                         m.tags.push(ModTag::Condition { id, neg: false });
                     }
+                    if let Some(id) = slot_hand.filter(|_| is_weapon_item && is_hand_local(&m, parser, build.game)) {
+                        m.tags.push(ModTag::Condition { id, neg: false });
+                    }
                     if cat_scale > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value = (m.value * cat_scale).trunc();
                     }
@@ -810,7 +820,7 @@ impl CalcedBase {
                     if effect_scale != 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value = scale_buff_value("", m.value, effect_scale);
                     }
-                    if is_ring || is_amulet || is_quiver {
+                    if is_ring || is_amulet || is_quiver || matches!(slot, "Gloves" | "Boots") {
                         item_mods_added.push(m.clone());
                     }
                     mod_db.add(m);
@@ -827,6 +837,10 @@ impl CalcedBase {
                 amulet_mods.extend(item_mods_added);
             } else if is_quiver {
                 quiver_mods.extend(item_mods_added);
+            } else if slot == "Gloves" {
+                glove_mods = item_mods_added;
+            } else if slot == "Boots" {
+                boot_mods = item_mods_added;
             }
 
             let mut item_def = SlotDefence::default();
@@ -1031,6 +1045,7 @@ impl CalcedBase {
             }
         }
         apply_config_targets(build, parser, &mut ctx);
+        ctx.set_condition(parser.conds.blood_stance, !ctx.condition(parser.conds.sand_stance));
 
         if enemy.is_boss {
             ctx.set_condition(parser.conds.enemy_rare_or_unique, true);
@@ -1173,44 +1188,20 @@ impl CalcedBase {
             apply_charm_buffs(&equipped, bases, parser, &ctx, &mut mod_db);
         }
 
-        let ring_eff = mod_db.overlay(&[]).sum(
-            ModType::Inc,
-            parser.stats.ring_bonus_effect,
-            &ctx,
-            &mut NoopBreakdown,
-        );
-        if ring_eff > 0.0 {
-            for mut m in ring_mods {
-                if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                    m.value = (m.value * (ring_eff / 100.0)).trunc();
-                    mod_db.add(m);
-                }
+        for (stat, mods) in [
+            (parser.stats.ring_bonus_effect, ring_mods),
+            (parser.stats.amulet_bonus_effect, amulet_mods),
+            (parser.stats.quiver_bonus_effect, quiver_mods),
+            (parser.stats.glove_bonus_effect, glove_mods),
+            (parser.stats.boot_bonus_effect, boot_mods),
+        ] {
+            let effect = mod_db.overlay(&[]).sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown);
+            if effect == 0.0 {
+                continue;
             }
-        }
-        let amulet_eff = mod_db.overlay(&[]).sum(
-            ModType::Inc,
-            parser.stats.amulet_bonus_effect,
-            &ctx,
-            &mut NoopBreakdown,
-        );
-        if amulet_eff > 0.0 {
-            for mut m in amulet_mods {
+            for mut m in mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                    m.value = (m.value * (amulet_eff / 100.0)).trunc();
-                    mod_db.add(m);
-                }
-            }
-        }
-        let quiver_eff = mod_db.overlay(&[]).sum(
-            ModType::Inc,
-            parser.stats.quiver_bonus_effect,
-            &ctx,
-            &mut NoopBreakdown,
-        );
-        if quiver_eff > 0.0 {
-            for mut m in quiver_mods {
-                if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                    m.value = (m.value * (quiver_eff / 100.0)).trunc();
+                    m.value = scale_buff_value("", m.value, effect / 100.0);
                     mod_db.add(m);
                 }
             }
@@ -1263,13 +1254,19 @@ impl CalcedBase {
             combat.self_chill = combat.self_chill.or(reservation.self_chill);
             combat.enemy_chill_effect = combat.enemy_chill_effect.max(reservation.enemy_chill.min(30.0));
             combat.enemy_level = enemy.level;
+            let weapon_crit =
+                mod_db.overlay(&[]).override_val(parser.stats.weapon_base_crit, &ctx, &mut NoopBreakdown);
+            let with_crit = |weapon: LocalWeaponStats| LocalWeaponStats {
+                crit_chance: weapon_crit.unwrap_or(weapon.crit_chance),
+                ..weapon
+            };
             if let Some(resolved) = resolve_main_active_skill(
                 build,
                 sk_db,
                 parser,
                 rules,
-                main_weapon,
-                offhand_weapon,
+                main_weapon.map(with_crit),
+                offhand_weapon.map(|(weapon, slot)| (with_crit(weapon), slot)),
                 max_life_flask_recovery,
                 &remote_support_lines(build, tree),
                 &mut ctx,
@@ -1304,6 +1301,18 @@ impl CalcedBase {
         }
         if let (Game::Poe2, Some(db), Some(set)) = (build.game, skills, build.active_skill_set_ref()) {
             set_mote_counts(set, db, parser, &mut ctx);
+        }
+        if let Some(id) = parser.cond_id("OnConsecratedGround") {
+            let sum = |stat| mod_db.overlay(&[]).sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown);
+            let effect = 1.0 + sum(parser.stats.consecrated_effect) / 100.0;
+            let accuracy = (sum(parser.stats.consecrated_accuracy) * effect).floor();
+            for (stat, ty, value) in
+                [(parser.stats.life_regen_pct, ModType::Base, 5.0 * effect), (parser.stats.accuracy, ModType::Inc, accuracy)]
+            {
+                let mut ground = Modifier::new(stat, ty, value);
+                ground.tags.push(ModTag::Condition { id, neg: false });
+                mod_db.add(ground);
+            }
         }
         for (stat, count) in mastery_counts {
             ctx.set_stat_value(stat, count);
@@ -1380,6 +1389,7 @@ impl CalcedBase {
             doubled_dual_wield_block: parser.cond_id("DoubledInherentDualWieldingBlock"),
             condition_flags: parser.condition_flags(),
             boosted: parser.cond_id("Boosted"),
+            leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),
         }
     }
 }
@@ -1396,6 +1406,21 @@ struct LocalItemAccum {
     block_inc: f64,
     spirit_flat: f64,
     spirit_inc: f64,
+}
+
+fn is_hand_local(m: &Modifier, parser: &ModParser, game: Game) -> bool {
+    let s = parser.stats;
+    let any_skill = m.flags.is_empty();
+    let attack_keyword = m.keyword_flags.is_empty() || m.keyword_flags == KeywordFlags::ATTACK;
+    let only_on_crit =
+        matches!(m.tags.as_slice(), [ModTag::Condition { id, neg: false }] if Some(*id) == parser.cond_id("CriticalStrike"));
+    if m.stat == s.poison_chance || m.stat == s.bleed_chance {
+        return m.flags != ModFlags::SPELL && (m.tags.is_empty() || only_on_crit);
+    }
+    let becomes_local = m.stat == s.accuracy && any_skill
+        || m.stat == s.crit_multiplier && any_skill && game == Game::Poe2
+        || m.stat == s.impale_chance && m.flags != ModFlags::SPELL;
+    becomes_local && attack_keyword && m.tags.is_empty()
 }
 
 fn cached_wording(text: &str) -> Option<String> {
@@ -2090,7 +2115,8 @@ fn apply_unnatural_instinct(
     tree: &PassiveTree,
     conquest: &Conquest,
     lines: &mut Vec<(u32, String)>,
-) {
+) -> rustc_hash::FxHashSet<u32> {
+    let mut granting = spec.allocated.iter().copied().collect::<rustc_hash::FxHashSet<u32>>();
     const SMALL_RADIUS: f64 = 960.0;
     for (socket, jewel) in build.active_jewels() {
         if build.game != Game::Poe1
@@ -2104,7 +2130,9 @@ fn apply_unnatural_instinct(
                 && tree.node_distance(node.id, socket).is_some_and(|d| d <= SMALL_RADIUS)
         };
         lines.retain(|(id, _)| conquest.nodes.contains_key(id) || !tree.node_by_id(*id).is_some_and(affected));
+        granting.retain(|id| conquest.nodes.contains_key(id) || !tree.node_by_id(*id).is_some_and(affected));
         for node in tree.nodes().iter().filter(|n| affected(n) && !spec.allocated.contains(&n.id)) {
+            granting.insert(node.id);
             let stats = node.stats.iter().flat_map(|stat| stat.lines());
             let mut granted: Vec<(u32, String)> = stats.map(|line| (node.id, line.to_string())).collect();
             conquest.rewrite(&mut granted);
@@ -2114,6 +2142,7 @@ fn apply_unnatural_instinct(
             lines.extend(granted);
         }
     }
+    granting
 }
 
 fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
@@ -2687,6 +2716,7 @@ fn apply_radius_jewels(
     spec: &redux_core::PassiveSpec,
     tree: &PassiveTree,
     conquest: &Conquest,
+    granting: &rustc_hash::FxHashSet<u32>,
     parser: &ModParser,
     mod_db: &mut ModDb,
 ) {
@@ -2731,12 +2761,10 @@ fn apply_radius_jewels(
             } else {
                 continue;
             };
-            let count = spec
-                .allocated
+            let count = granting
                 .iter()
                 .filter(|&&nid| {
                     nid != socket_id
-                        && !conquest.nodes.contains_key(&nid)
                         && tree.node_distance(nid, socket_id).is_some_and(|d| d <= radius)
                         && tree.node_by_id(nid).is_some_and(|n| match kind_filter {
                             1 => n.kind == redux_core::NodeKind::Notable,

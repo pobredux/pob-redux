@@ -29,9 +29,11 @@ fn remap_pob_mod_flags(game: Game, raw: u64) -> ModFlags {
     }
 }
 
-const RENAMED_PHRASES: [(&str, &str); 2] = [
+const RENAMED_PHRASES: [(&str, &str); 4] = [
     ("in the past 8 seconds", "recently"),
     ("enemies within 6 metres", "nearby enemies"),
+    ("allies within 6 metres", "nearby allies"),
+    ("corpse within 6 metres", "nearby corpse"),
 ];
 
 pub fn ally_redirect_share(name: &str) -> Option<f64> {
@@ -80,6 +82,7 @@ fn register_named_multipliers(
 
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
+    parser.ensure_cond("LeechingEnergyShield");
     for attribute in ["Strength", "Dexterity", "Intelligence"] {
         parser.ensure_multiplier(&format!("{attribute}MoteSkillCount"), interner);
     }
@@ -461,20 +464,26 @@ pub fn ingest_mod_cache(
         }
 
         if !exact_mods.is_empty() {
+            let mut reworded = lower.clone();
             for (new, old) in RENAMED_PHRASES {
-                if lower.contains(new) {
-                    parser.register_exact(&lower.replace(new, old), exact_mods.clone());
+                if reworded.contains(new) {
+                    reworded = reworded.replace(new, old);
+                    parser.register_exact(&reworded, exact_mods.clone());
                 }
             }
             parser.register_exact(&lower, exact_mods);
             let all_bound = (0..nums.len()).all(|idx| bound_numbers.contains(&idx));
             if percent_of.is_none() && can_generalize && (!has_fixed_tag || all_bound) && !tmpls.is_empty() {
                 parser.register_template_if_absent(&norm, tmpls);
-            } else if percent_of.is_none()
-                && nums.len() > 1
-                && tmpls.iter().all(|t| matches!(t.value, ValueRef::Arg(0) | ValueRef::NegArg(0)))
-            {
-                parser.register_leading(&lower, tmpls);
+            } else if percent_of.is_none() {
+                let leading = bound_numbers.iter().max().map_or(0, |last| last + 1);
+                if leading < nums.len()
+                    && (0..leading).all(|idx| bound_numbers.contains(&idx))
+                    && !tmpls.is_empty()
+                    && tmpls.iter().all(|t| !matches!(t.value, ValueRef::Const(_)))
+                {
+                    parser.register_leading(&lower, leading, tmpls);
+                }
             }
             added += 1;
         }

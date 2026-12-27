@@ -207,7 +207,7 @@ impl GameRules {
                 acc_per_level: 6.0,
                 life_per_str: 2.0,
                 melee_phys_inc_per_str: 0.0,
-                acc_per_dex: 5.0,
+                acc_per_dex: 6.0,
                 evasion_inc_per_dex: 0.0,
                 mana_per_int: 2.0,
                 es_inc_per_int: 0.0,

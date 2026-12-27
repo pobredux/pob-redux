@@ -70,6 +70,10 @@ pub fn apply_local_weapon_mod(text: &str, acc: &mut LocalWeaponAccum) -> bool {
     {
         return false;
     }
+    if lower == "no physical damage" {
+        acc.no_phys = true;
+        return true;
+    }
     let (norm, nums) = normalize_numbers(&lower);
     let Some(&v0) = nums.first() else {
         return false;
@@ -132,6 +136,7 @@ pub fn apply_local_weapon_mod(text: &str, acc: &mut LocalWeaponAccum) -> bool {
 
 #[derive(Default)]
 pub struct LocalWeaponAccum {
+    pub no_phys: bool,
     pub phys_min: f64,
     pub phys_max: f64,
     pub phys_inc: f64,
@@ -161,7 +166,9 @@ pub fn finalize_weapon(
     let base_aps = base.and_then(|b| b.attack_rate).or(item.attack_rate).unwrap_or(1.2);
 
     let qual = item.quality as f64;
-    let (phys_min, phys_max) = if base.and_then(|b| b.phys_min).is_some() {
+    let (phys_min, phys_max) = if acc.no_phys {
+        (0.0, 0.0)
+    } else if base.and_then(|b| b.phys_min).is_some() {
         let lo = base_phys_min + acc.phys_min;
         let hi = base_phys_max + acc.phys_max;
         let _ = game;
@@ -478,11 +485,6 @@ pub fn apply_global_auras_and_buffs(
                 }
                 _ => {}
             }
-            if matches!(eff.id.as_str(), "BloodAndSand" | "FleshAndStone")
-                && !ctx.condition(parser.conds.sand_stance)
-            {
-                ctx.set_condition(parser.conds.blood_stance, true);
-            }
             if build.game == Game::Poe1
                 && matches!(
                     eff.id.as_str(),
@@ -686,10 +688,82 @@ pub fn apply_global_auras_and_buffs(
                     );
                 }
             }
+            let src_id = 300_000 + (g_idx as u32) * 100 + gem_idx as u32;
+            let extra_scopes: Vec<SkillScope> = skills
+                .granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id)
+                .filter(|extra| build.game == Game::Poe1 && extra.id != eff.id && !extra.support && !eff.has_skill_type("Vaal"))
+                .map(|extra| {
+                    SkillScope::new(&ranker, gem, extra, ranker.supported_rank(gem, extra, ctx, mod_db), ctx, mod_db)
+                })
+                .collect();
+            let supports = std::iter::once(&scope).chain(&extra_scopes).flat_map(|scope| &scope.supports);
+            for (idx, sup) in supports.enumerate() {
+                if !applied_skills.insert(sup.eff.id.as_str()) {
+                    continue;
+                }
+                let (sup_stats, _) = skills.eval_skill_stats(
+                    build.game,
+                    sup.eff,
+                    sup.rank.level,
+                    sup.rank.quality,
+                    build.level,
+                );
+                for (stat_name, val) in sup_stats {
+                    if stat_name == "support_loyalty_parent_damage_takes_%_from_companion_life" {
+                        mod_db.add(Modifier::new(s.damage_taken, ModType::More, -val).with_source(src_id));
+                    }
+                    for m in skills.stat_mappings(sup.eff, &stat_name).unwrap_or(&[]) {
+                        let SkillModMapping::Mod {
+                            name,
+                            ty,
+                            value,
+                            flags,
+                            keyword_flags,
+                            global_effect: Some(ge_type),
+                            div,
+                            mult,
+                            tags,
+                        } = m
+                        else {
+                            continue;
+                        };
+                        if ge_type == "Debuff" && build.game == Game::Poe1 {
+                            let enemy_ready = tags.iter().all(|tag| match tag {
+                                SkillModTag::Condition { var, neg } => parser
+                                    .cond_id(&format!("Enemy{var}"))
+                                    .is_some_and(|cond| ctx.condition(cond) != *neg),
+                                _ => false,
+                            });
+                            if enemy_ready {
+                                let value = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                                let target = format!("Enemy:{name}");
+                                push_skill_mod(parser, mod_db, &target, ty, value, *flags, *keyword_flags, &[], 350_000);
+                            }
+                            continue;
+                        }
+                        if ge_type != "Buff" {
+                            continue;
+                        }
+                        let base_v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                        let scale = mod_db_effect(mod_db, ctx, &[s.buff_effect_on_self, s.buff_effect]);
+                        let scaled = scale_buff_value(name, base_v, scale);
+                        push_skill_mod(
+                            parser,
+                            mod_db,
+                            name,
+                            ty,
+                            scaled,
+                            *flags,
+                            *keyword_flags,
+                            tags,
+                            350_000 + (g_idx as u32) * 100 + idx as u32,
+                        );
+                    }
+                }
+            }
             if !applied_skills.insert(eff.id.as_str()) {
                 continue;
             }
-            let src_id = 300_000 + (g_idx as u32) * 100 + gem_idx as u32;
 
             if eff.is_curse() || eff.is_mark() {
                 let is_mark = eff.is_mark();
@@ -1062,70 +1136,6 @@ pub fn apply_global_auras_and_buffs(
                     }
                 }
             }
-            for (idx, sup) in scope.supports.iter().enumerate() {
-                if !applied_skills.insert(sup.eff.id.as_str()) {
-                    continue;
-                }
-                let (sup_stats, _) = skills.eval_skill_stats(
-                    build.game,
-                    sup.eff,
-                    sup.rank.level,
-                    sup.rank.quality,
-                    build.level,
-                );
-                for (stat_name, val) in sup_stats {
-                    if stat_name == "support_loyalty_parent_damage_takes_%_from_companion_life" {
-                        mod_db.add(Modifier::new(s.damage_taken, ModType::More, -val).with_source(src_id));
-                    }
-                    for m in skills.stat_mappings(sup.eff, &stat_name).unwrap_or(&[]) {
-                        let SkillModMapping::Mod {
-                            name,
-                            ty,
-                            value,
-                            flags,
-                            keyword_flags,
-                            global_effect: Some(ge_type),
-                            div,
-                            mult,
-                            tags,
-                        } = m
-                        else {
-                            continue;
-                        };
-                        if ge_type == "Debuff" && build.game == Game::Poe1 {
-                            let enemy_ready = tags.iter().all(|tag| match tag {
-                                SkillModTag::Condition { var, neg } => parser
-                                    .cond_id(&format!("Enemy{var}"))
-                                    .is_some_and(|cond| ctx.condition(cond) != *neg),
-                                _ => false,
-                            });
-                            if enemy_ready {
-                                let value = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
-                                let target = format!("Enemy:{name}");
-                                push_skill_mod(parser, mod_db, &target, ty, value, *flags, *keyword_flags, &[], 350_000);
-                            }
-                            continue;
-                        }
-                        if ge_type != "Buff" {
-                            continue;
-                        }
-                        let base_v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
-                        let scale = mod_db_effect(mod_db, ctx, &[s.buff_effect_on_self, s.buff_effect]);
-                        let scaled = scale_buff_value(name, base_v, scale);
-                        push_skill_mod(
-                            parser,
-                            mod_db,
-                            name,
-                            ty,
-                            scaled,
-                            *flags,
-                            *keyword_flags,
-                            tags,
-                            350_000 + (g_idx as u32) * 100 + idx as u32,
-                        );
-                    }
-                }
-            }
             let paired_add_id = skills
                 .gems_by_id
                 .get(&gem.gem_id)
@@ -1150,6 +1160,15 @@ pub fn apply_global_auras_and_buffs(
                             rank.quality,
                             build.level,
                         );
+                        let add_scope = SkillScope::new(&ranker, gem, add_eff, rank, ctx, mod_db);
+                        let add_magnitude = add_scope.magnitude(mod_db, parser);
+                        let buff_scale =
+                            add_magnitude * add_scope.effect(mod_db, &[s.buff_effect, s.buff_effect_on_self]);
+                        let aura_scale = add_magnitude
+                            * add_scope.effect(
+                                mod_db,
+                                &[s.aura_effect, s.aura_effect_on_self, s.buff_effect, s.buff_effect_on_self],
+                            );
                         for (stat_name, val) in add_stats {
                             let Some(mappings) = skills.stat_mappings(add_eff, &stat_name) else {
                                 continue;
@@ -1361,8 +1380,7 @@ fn exerting_warcry(
         .any(|sup| sup.eff.id == "SupportAutoexertion");
     let extra_uses = scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses);
     let stored_uses = level.and_then(|l| l.stored_uses).unwrap_or(1.0) + extra_uses;
-    let mut cooldown =
-        level.and_then(|l| l.cooldown).unwrap_or(8.0) / scope.effect(mod_db, &[s.cooldown_recovery]).max(0.05);
+    let mut cooldown = scope.cooldown(mod_db, level.and_then(|l| l.cooldown).unwrap_or(8.0), s.cooldown_recovery);
     if stored_uses <= 1.0 {
         cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
     }
@@ -1402,8 +1420,7 @@ fn warcry_scale(
     });
     let duration = stats.get("base_skill_effect_duration").copied().unwrap_or(0.0) / 1000.0
         * scope.effect(mod_db, &[s.duration]);
-    let cooldown = level.and_then(|l| l.cooldown).unwrap_or(0.0)
-        / scope.effect(mod_db, &[s.cooldown_recovery]).max(0.05);
+    let cooldown = scope.cooldown(mod_db, level.and_then(|l| l.cooldown).unwrap_or(0.0), s.cooldown_recovery);
     let uptime = if cooldown > 0.0 && duration > 0.0 {
         (duration / cooldown).min(1.0)
     } else {
@@ -1575,12 +1592,32 @@ fn socketed_item_reservation_mods(build: &Build, slot: Option<&str>) -> (bool, f
 
 const DOEDRE_FROG_RATE: f64 = 8.0;
 
+fn slots_supporting<'a>(build: &'a Build, target: &str) -> Vec<&'a str> {
+    let linked_to = |line: &str| match line.trim().to_ascii_lowercase().as_str() {
+        "socketed support gems can also support skills from your main hand" => Some("Weapon 1"),
+        "socketed support gems can also support skills from equipped body armour" => Some("Body Armour"),
+        _ => None,
+    };
+    build
+        .equipped_items()
+        .into_iter()
+        .filter(|(_, item)| item.all_mod_lines().any(|line| linked_to(&line.text) == Some(target)))
+        .map(|(slot, _)| slot)
+        .collect()
+}
+
 fn with_slot_supports(
+    build: &Build,
     skills: &SkillDatabase,
     groups: &[redux_core::SocketGroup],
     group: &redux_core::SocketGroup,
 ) -> Option<redux_core::SocketGroup> {
-    if group.source.is_none() || group.slot.is_none() {
+    let slot = group.slot.as_deref()?;
+    let mut support_slots = slots_supporting(build, slot);
+    if group.source.is_some() {
+        support_slots.push(slot);
+    }
+    if support_slots.is_empty() {
         return None;
     }
     let is_support = |gem: &redux_core::Gem| {
@@ -1591,7 +1628,8 @@ fn with_slot_supports(
     let mut linked = group.clone();
     for gem in groups
         .iter()
-        .filter(|g| g.enabled && g.slot == group.slot && !std::ptr::eq(*g, group))
+        .filter(|g| g.enabled && !std::ptr::eq(*g, group))
+        .filter(|g| g.slot.as_deref().is_some_and(|s| support_slots.contains(&s)))
         .flat_map(|g| &g.gems)
         .filter(|gem| gem.enabled && is_support(gem))
     {
@@ -1666,7 +1704,7 @@ pub fn resolve_main_active_skill(
         .groups
         .get(grp_idx)
         .or_else(|| skill_set.groups.iter().find(|g| g.enabled))?;
-    let linked = with_slot_supports(skills, &skill_set.groups, grp);
+    let linked = with_slot_supports(build, skills, &skill_set.groups, grp);
     let grp = linked.as_ref().unwrap_or(grp);
 
     let ranker = GemRanker {
@@ -1841,7 +1879,6 @@ pub fn resolve_main_active_skill(
         }
     }
 
-    let mut support_dps_mult = 1.0f64;
     let mut sup_adds_mine = false;
     let mut sup_adds_trap = false;
     let mut sup_adds_totem = false;
@@ -1880,9 +1917,6 @@ pub fn resolve_main_active_skill(
         }
         if is_totem_support(sup_eff) {
             sup_adds_totem = true;
-        }
-        if sup_eff.id == "SupportSacredWisps" {
-            support_dps_mult *= 1.5;
         }
         for fname in &sup_eff.base_mod_flags {
             push_skill_mod(parser, mod_db, fname, "FLAG", 1.0, 0, 0, &[], 410_000);
@@ -2051,7 +2085,6 @@ pub fn resolve_main_active_skill(
     if let Some(ss) = main_eff.extra_stat_set(chosen_ss) {
         part_dps_mult = ss.dps_mult.unwrap_or(1.0);
     }
-    part_dps_mult *= support_dps_mult;
     if main_eff.id == "StormRain" && part_idx == 2 {
         part_dps_mult *= config_number(build, "stormRainBeamOverlap").unwrap_or(1.0);
     }
@@ -2883,7 +2916,7 @@ fn apply_socketed_item_local_skill_mods(
     let s = parser.stats;
     for line in item.all_mod_lines() {
         let lower = line.text.trim().trim_end_matches('.').to_ascii_lowercase();
-        let (norm, nums) = normalize_numbers(&lower);
+        let (norm, nums) = normalize_numbers(&lower.replace("socketed skills deal ", "socketed gems deal "));
         let Some(&v) = nums.first() else {
             continue;
         };

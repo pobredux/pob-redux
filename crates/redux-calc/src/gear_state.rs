@@ -221,10 +221,13 @@ impl GearState<'_> {
         self.count(format!("{}AbyssJewels", rarity_key(item.rarity)), 1.0);
     }
 
-    fn flask(&mut self, base: Option<&ItemBaseDef>, item: &Item) {
+    fn flask(&mut self, game: Game, base: Option<&ItemBaseDef>, item: &Item) {
+        self.set(&format!("Have{}", item.base_name.replace(' ', "")));
+        if game == Game::Poe1 && recovers_instantly(item) {
+            return;
+        }
         self.set("UsingFlask");
         self.set(&format!("Using{}", item.base_name.replace(' ', "")));
-        self.set(&format!("Have{}", item.base_name.replace(' ', "")));
         for kind in ["Life", "Mana"] {
             if base.is_some_and(|b| b.item_class == format!("{kind} Flask"))
                 || item.base_name.contains(&format!("{kind} Flask"))
@@ -258,7 +261,7 @@ pub fn apply_gear_state(
             if base.is_some_and(|b| b.item_class == "Tincture") {
                 state.set("UsingTincture");
             } else {
-                state.flask(base, item);
+                state.flask(build.game, base, item);
             }
             continue;
         }
@@ -343,6 +346,20 @@ pub fn apply_gear_state(
             ctx.set_stat_value(stat, n);
         }
     }
+}
+
+fn recovers_instantly(flask: &Item) -> bool {
+    let instant: f64 = flask
+        .all_mod_lines()
+        .map(|line| match line.text.trim().to_ascii_lowercase().as_str() {
+            "instant recovery" => 100.0,
+            text => text
+                .strip_suffix("% of recovery applied instantly")
+                .and_then(|pct| pct.parse().ok())
+                .unwrap_or(0.0),
+        })
+        .sum();
+    instant >= 100.0
 }
 
 fn item_matches(item: &Item, kind: &redux_mods::ItemTestKind) -> bool {

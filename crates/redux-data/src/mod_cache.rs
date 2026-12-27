@@ -177,7 +177,7 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                 if let LuaVal::Table(tag_fields) = v {
                     let tag = extract_tag(tag_fields);
                     let doubles = matches!(&tag, CachedTag::Multiplier { var, .. } if var.ends_with("Doubled"));
-                    if !doubles && !is_global_effect(tag_fields) {
+                    if !doubles && !is_global_effect(tag_fields) && !only_requires_player(tag_fields) {
                         tags.push(tag);
                     }
                     tags.extend(total_limit(tag_fields).map(CachedTag::TotalLimit));
@@ -445,6 +445,13 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
         },
         _ => CachedTag::Unsupported,
     }
+}
+
+fn only_requires_player(fields: &[(Option<String>, LuaVal)]) -> bool {
+    let is = |key: &str, text: &str| {
+        fields.iter().any(|(k, v)| k.as_deref() == Some(key) && matches!(v, LuaVal::Str(s) if s == text))
+    };
+    fields.len() == 2 && is("type", "ActorCondition") && is("actor", "player")
 }
 
 fn is_global_effect(fields: &[(Option<String>, LuaVal)]) -> bool {

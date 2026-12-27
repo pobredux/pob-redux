@@ -124,6 +124,13 @@ impl<'a> SkillScope<'a> {
         (1.0 + inc / 100.0).max(0.0) * more
     }
 
+    pub fn cooldown(&self, mod_db: &ModDb, base: f64, stat: StatId) -> f64 {
+        mod_db
+            .overlay(&self.local)
+            .override_val(stat, &self.ctx, &mut NoopBreakdown)
+            .unwrap_or_else(|| (base + self.sum(mod_db, ModType::Base, stat)) / self.effect(mod_db, &[stat]).max(0.05))
+    }
+
     pub fn magnitude(&self, mod_db: &ModDb, parser: &ModParser) -> f64 {
         self.effect(mod_db, &[parser.stats.skill_magnitude])
     }

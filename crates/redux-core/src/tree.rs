@@ -111,6 +111,8 @@ struct RawNode {
     #[serde(default)]
     is_ascendancy_start: bool,
     #[serde(default)]
+    is_multiple_choice_option: bool,
+    #[serde(default)]
     is_only_image: bool,
     #[serde(default)]
     options: Option<serde_json::Value>,
@@ -331,7 +333,7 @@ impl PassiveTree {
                 by_notable_name
                     .entry(raw_node.name.to_ascii_lowercase())
                     .or_insert(idx);
-            } else if kind == NodeKind::Notable && !raw_node.name.is_empty() {
+            } else if (kind == NodeKind::Notable || raw_node.is_multiple_choice_option) && !raw_node.name.is_empty() {
                 by_ascendancy_notable_name
                     .entry(raw_node.name.to_ascii_lowercase())
                     .or_insert(idx);

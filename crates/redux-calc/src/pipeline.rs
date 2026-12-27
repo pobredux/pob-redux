@@ -270,6 +270,15 @@ fn calculate_hand<B: BreakdownSink>(
         ctx.set_condition(conds.enemy_in_presence, radius >= distance);
     }
     for _ in 0..2 {
+        if store.flag(s.leech_life_on_full, &ctx) && !store.flag(s.ghost_reaver, &ctx) {
+            ctx.set_condition(conds.leeching, true);
+        }
+        if store.flag(s.leech_es_on_full, &ctx) {
+            ctx.set_condition(conds.leeching, true);
+            if let Some(cond) = base.leeching_energy_shield {
+                ctx.set_condition(cond, true);
+            }
+        }
         for &(flag, cond) in &base.condition_flags {
             if !ctx.condition(cond) && store.flag(flag, &ctx) {
                 ctx.set_condition(cond, true);
@@ -823,7 +832,9 @@ fn calculate_hand<B: BreakdownSink>(
 
     ctx.set_stat_value(s.armour, armour);
     ctx.set_stat_value(s.evasion, evasion);
-    let acc_base = (dex_val * r.acc_per_dex) + ((lvl - 1.0) * r.acc_per_level);
+    let accuracy_per_dex = store.override_val(s.dex_accuracy_bonus, &ctx, sink).unwrap_or(r.acc_per_dex);
+    let dex_accuracy = if no_attr_bonuses { 0.0 } else { dex_val * accuracy_per_dex };
+    let acc_base = dex_accuracy + ((lvl - 1.0) * r.acc_per_level);
     let accuracy = store.calc_value(s.accuracy, acc_base, &ctx, sink).round();
     ctx.set_stat_value(s.accuracy, accuracy);
     if let Some(cond) = base.accuracy_over_life {
@@ -1737,8 +1748,24 @@ fn calculate_hand<B: BreakdownSink>(
         }
     };
     let whole_ticks = |t: SkillTicks| (t.duration * skill_duration_mod / t.period + 0.001).floor();
+    let summoned_copies = {
+        let base_sum = |stat, sink: &mut B| store.sum(ModType::Base, stat, &ctx, sink);
+        let follows_attack_speed = !matches!(skill.cadence, Some(HitCadence::Fixed(_) | HitCadence::Scaled(_)));
+        let archer_rate =
+            if follows_attack_speed { 1.0 + base_sum(s.mirage_archer_less_speed, sink) / 100.0 } else { 1.0 };
+        let archers = base_sum(s.mirage_archer_count, sink) * archer_rate;
+        let archer_damage = base_sum(s.mirage_archer_less_damage, sink);
+        let wisp_damage = base_sum(s.sacred_wisps_less_damage, sink);
+        let wisp_attack_chance = if base.enemy.is_boss { 0.5 } else { 0.25 };
+        let wisps = (2.0 + base_sum(s.sacred_wisps_count, sink)) * wisp_attack_chance;
+        [(archer_damage, archers), (wisp_damage, wisps)]
+            .into_iter()
+            .filter(|(less, _)| *less != 0.0)
+            .map(|(less, copies)| copies * (1.0 + less / 100.0).max(0.0))
+            .sum::<f64>()
+    };
     let skill_dps_mult =
-        skill.dps_multiplier * skill.mirage_count * chain_hits * projectile_hits * skill.ticks.map_or(1.0, |t| 1.0 + whole_ticks(t));
+        (1.0 + summoned_copies) * skill.dps_multiplier * skill.mirage_count * chain_hits * projectile_hits * skill.ticks.map_or(1.0, |t| 1.0 + whole_ticks(t));
     let ember_more = skill.embers.map_or(1.0, |(count, per_previous)| {
         1.0 + per_previous * ((count + projectiles - 1.0).floor().max(1.0) - 1.0) / 200.0
     });
@@ -1915,8 +1942,8 @@ fn calculate_hand<B: BreakdownSink>(
         (mana_inc * 0.30).floor()
     } else {
         0.0
-    }) + (if skill.is_spell && store.flag(s.transfig_soul, &ctx) {
-        (es_inc_global * 0.30).floor()
+    }) + (if (skill.is_spell || spell_to_atk.is_some()) && store.flag(s.transfig_soul, &ctx) {
+        (es_inc_global * 0.30).floor() * spell_to_atk.unwrap_or(1.0)
     } else {
         0.0
     });

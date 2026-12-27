@@ -196,8 +196,8 @@ impl ModParser {
         self.exact.entry(key).or_insert(mods);
     }
 
-    pub fn register_leading(&mut self, text: &str, tmpls: SmallVec<[ModTemplate; 3]>) {
-        if let Some((key, _)) = split_leading_number(text) {
+    pub fn register_leading(&mut self, text: &str, count: usize, tmpls: SmallVec<[ModTemplate; 3]>) {
+        if let Some((key, _)) = split_leading_numbers(text, count) {
             self.leading.entry(key).or_insert(tmpls);
         }
     }
@@ -435,6 +435,20 @@ impl ModParser {
             "AllAftershockDamage" => out.push(s.all_aftershock_damage),
             "EmpoweredIncrease" => out.push(s.empowered_increase),
             "WarcrySpeed" => out.push(s.warcry_speed),
+            "WeaponBaseCritChance" => out.push(s.weapon_base_crit),
+            "ConsecratedGroundAlsoAccuracy" => out.push(s.consecrated_accuracy),
+            "DexAccBonusOverride" => out.push(s.dex_accuracy_bonus),
+            "SacredWispsMaxCount" => out.push(s.sacred_wisps_count),
+            "SacredWispsLessDamage" => out.push(s.sacred_wisps_less_damage),
+            "MirageArcherMaxCount" => out.push(s.mirage_archer_count),
+            "MirageArcherLessAttackSpeed" => out.push(s.mirage_archer_less_speed),
+            "MirageArcherLessDamage" => out.push(s.mirage_archer_less_damage),
+            "AdditionalRingSlot" => out.push(s.additional_ring_slot),
+            "EffectOfBonusesFromBoots" => out.push(s.boot_bonus_effect),
+            "EffectOfBonusesFromGloves" => out.push(s.glove_bonus_effect),
+            "GhostReaver" => out.push(s.ghost_reaver),
+            "CanLeechEnergyShieldOnFullEnergyShield" => out.push(s.leech_es_on_full),
+            "CanLeechLifeOnFullLife" => out.push(s.leech_life_on_full),
             "WeaponPhysAppliesToSpellsPercent" => out.push(s.weapon_phys_to_spells_pct),
             "PhysicalDamageGainAsColdOrLightning" => out.push(s.phys_as_cold_or_lightning),
             "MagicUtilityFlaskEffect" => out.push(s.flask_effect_magic_utility),
@@ -812,6 +826,7 @@ impl ModParser {
             "EldritchBattery" | "EnergyShieldProtectsMana" => out.push(s.eldritch_battery),
             "IronReflexes" => out.push(s.iron_reflexes),
             "ResoluteTechnique" => out.push(s.resolute_technique),
+            "NeverCrit" => out.push(s.never_crit),
             "ElementalOverload" => out.push(s.elemental_overload),
             "GlancingBlows" => out.push(s.glancing_blows),
             "OneHandWeaponDamageAppliesToSpells" => out.push(s.spellblade_pct),
@@ -915,13 +930,19 @@ impl ModParser {
             };
         }
 
-        if let Some((tmpls, value)) =
-            split_leading_number(&lower).and_then(|(key, value)| Some((self.leading.get(&key)?, value)))
-        {
+        let leading = (1..=MAX_LEADING_NUMBERS).find_map(|count| {
+            let (key, values) = split_leading_numbers(&lower, count)?;
+            Some((self.leading.get(&key)?, values))
+        });
+        if let Some((tmpls, values)) = leading {
             let mods = tmpls
                 .iter()
                 .map(|t| {
-                    let value = if matches!(t.value, ValueRef::NegArg(_)) { -value } else { value };
+                    let value = match t.value {
+                        ValueRef::Arg(i) => values[i],
+                        ValueRef::NegArg(i) => -values[i],
+                        ValueRef::Const(v) => v,
+                    };
                     let mut m = Modifier::new(t.stat, t.ty, value)
                         .with_flags(t.flags, t.keyword_flags)
                         .with_source(source_id);
@@ -2599,10 +2620,6 @@ impl ModParser {
                 }]),
             },
         );
-        self.register_one(
-            "with at least one nearby corpse, you and nearby allies deal #% more damage",
-            m(s.damage, ModType::More, arg0),
-        );
         self.register_many(
             "enemies ignited or chilled by you have #% to elemental resistances",
             &[
@@ -2772,10 +2789,6 @@ impl ModParser {
         self.register_one(
             "enemies within # metres are intimidated while you have rage",
             m(s.intimidate_while_rage, ModType::Flag, ValueRef::Const(1.0)),
-        );
-        self.register_one(
-            "with at least one corpse within # metres, you and allies within # metres deal #% more damage",
-            m(s.damage, ModType::More, ValueRef::Arg(2)),
         );
         self.register_one(
             "#% increased damage with skills that cost life",
@@ -3242,7 +3255,24 @@ fn parse_per_stat(tail: &str, stats: &WellKnownStats) -> Option<ModTag> {
     })
 }
 
-fn split_leading_number(text: &str) -> Option<(String, f64)> {
+const MAX_LEADING_NUMBERS: usize = 2;
+
+fn split_leading_numbers(text: &str, count: usize) -> Option<(String, SmallVec<[f64; 4]>)> {
+    let mut key = String::with_capacity(text.len());
+    let mut values = SmallVec::new();
+    let mut rest = text;
+    for _ in 0..count {
+        let (head, value, tail) = split_leading_number(rest)?;
+        key.push_str(head);
+        key.push('#');
+        values.push(value);
+        rest = tail;
+    }
+    key.push_str(rest);
+    Some((key, values))
+}
+
+fn split_leading_number(text: &str) -> Option<(&str, f64, &str)> {
     let bytes = text.as_bytes();
     let digit = bytes.iter().position(u8::is_ascii_digit)?;
     let start = if digit > 0 && matches!(bytes[digit - 1], b'+' | b'-') { digit - 1 } else { digit };
@@ -3251,7 +3281,7 @@ fn split_leading_number(text: &str) -> Option<(String, f64)> {
         .position(|b| !b.is_ascii_digit() && *b != b'.')
         .unwrap_or(bytes.len() - digit);
     let value = text[start..digit + len].parse().ok()?;
-    Some((format!("{}#{}", &text[..start], &text[digit + len..]), value))
+    Some((&text[..start], value, &text[digit + len..]))
 }
 
 pub fn normalize_numbers(text: &str) -> (String, SmallVec<[f64; 4]>) {
