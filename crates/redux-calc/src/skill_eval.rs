@@ -10,7 +10,7 @@ use redux_mods::{
 };
 use smallvec::SmallVec;
 
-use crate::skill_scope::{scale_buff_value, set_skill_identity, SkillScope};
+use crate::skill_scope::{accepted_supports, scale_buff_value, set_skill_identity, SkillScope};
 use crate::env::{HitCadence, OffHandWeapon, ProjectileRule, SkillTicks};
 use crate::SkillInput;
 
@@ -345,6 +345,7 @@ pub fn apply_global_auras_and_buffs(
         + store0.sum(ModType::Inc, s.generic_reservation_efficiency, ctx, &mut NoopBreakdown);
     let global_life_res_eff = store0.sum(ModType::Inc, s.life_reservation_efficiency, ctx, &mut NoopBreakdown)
         + store0.sum(ModType::Inc, s.generic_reservation_efficiency, ctx, &mut NoopBreakdown);
+    let mut combustion_applied = false;
     let boss_curse_mult = if enemy_is_boss {
         match build.game {
             Game::Poe1 => 1.0,
@@ -706,6 +707,12 @@ pub fn apply_global_auras_and_buffs(
                     res.enemy_chill = res.enemy_chill.max(10.0 * (1.0 + inc / 100.0));
                     ctx.set_condition(parser.conds.enemy_chilled, true);
                 }
+                if scope.supports.iter().any(|sup| sup.eff.id == "SupportCombustion")
+                    && ctx.condition(parser.conds.enemy_ignited)
+                    && !std::mem::replace(&mut combustion_applied, true)
+                {
+                    mod_db.add(Modifier::new(s.enemy_fire_resist, ModType::Base, -10.0).with_source(390_004));
+                }
                 let configured = config_number(build, "conditionEnemyChilledEffect").unwrap_or(0.0) > 0.0;
                 if (guaranteed_chill || configured) && scope.supports.iter().any(|sup| sup.eff.id == "SupportBonechill") {
                     mod_db.add(Modifier::new(s.chill_cold_taken, ModType::Flag, 1.0).with_source(390_003));
@@ -741,6 +748,12 @@ pub fn apply_global_auras_and_buffs(
 
             if eff.is_curse() || eff.is_mark() {
                 let is_mark = eff.is_mark();
+                if let Some(cond) = parser.cond_id(&format!("SelfCast{}", eff.name.replace(' ', ""))) {
+                    let passive = ["Triggered", "Aura"]
+                        .iter()
+                        .any(|t| eff.has_skill_type(t) || scope.supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|a| a == t)));
+                    ctx.set_condition(cond, !passive);
+                }
                 if !is_mark && curses_applied >= curse_limit {
                     continue;
                 }
@@ -1233,6 +1246,14 @@ pub fn apply_global_auras_and_buffs(
     if summons_relics {
         apply_relic_auras(build, skills, parser, ctx, &applied_skills, mod_db);
     }
+    let configured_ash = build.active_config_set_ref().is_some_and(|c| {
+        matches!(c.inputs.get("conditionEnemyCoveredInAsh"), Some(redux_core::ConfigValue::Bool(true)))
+    });
+    let ash = mod_db.overlay(&[]).sum(ModType::Base, s.covered_in_ash, ctx, &mut NoopBreakdown)
+        + if configured_ash { 20.0 } else { 0.0 };
+    if ash > 0.0 {
+        mod_db.add(Modifier::new(s.enemy_fire_taken, ModType::Inc, ash.min(20.0)).with_source(390_005));
+    }
     res
 }
 
@@ -1699,6 +1720,7 @@ pub fn resolve_main_active_skill(
     weapon: Option<LocalWeaponStats>,
     offhand_weapon: Option<(LocalWeaponStats, &str)>,
     life_flask_recovery: f64,
+    remote_support_lines: &[String],
     ctx: &mut EvalContext,
     combat: &mut crate::env::CombatConfig,
     mod_db: &mut ModDb,
@@ -1859,7 +1881,21 @@ pub fn resolve_main_active_skill(
 
     let mut implicit_supports: Vec<(u32, &GrantedEffectDef)> =
         socketed_item_supported_by_gems(build, grp.slot.as_deref(), skills);
+    implicit_supports.extend(supports_granted_elsewhere(
+        remote_support_lines,
+        grp.slot.as_deref(),
+        grp.source.as_deref(),
+        skills,
+    ));
     apply_socketed_item_local_skill_mods(build, grp.slot.as_deref(), parser, mod_db);
+    let candidates: Vec<&GrantedEffectDef> = support_gems
+        .iter()
+        .map(|(_, sup)| *sup)
+        .chain(implicit_supports.iter().map(|(_, sup)| *sup))
+        .collect();
+    let mut accepted = accepted_supports(build.game, main_eff, &candidates).into_iter();
+    support_gems.retain(|_| accepted.next().unwrap_or(false));
+    implicit_supports.retain(|_| accepted.next().unwrap_or(false));
     for (_, sup_eff) in &implicit_supports {
         if sup_eff.id == "SupportArcaneSurge" {
             ctx.set_condition(parser.conds.arcane_surge, true);
@@ -1912,18 +1948,6 @@ pub fn resolve_main_active_skill(
         }
         if sup_eff.id == "SupportSacredWisps" {
             support_dps_mult *= 1.5;
-        }
-        if matches!(sup_eff.id.as_str(), "SupportFistOfWar" | "SupportFistofWar") {
-            let (f_stats, _) =
-                skills.eval_skill_stats(build.game, sup_eff, sup_gem.level, sup_gem.quality, build.level);
-            let more_pct = f_stats
-                .get("support_ancestral_slam_damage_+%_final")
-                .copied()
-                .unwrap_or(98.0);
-            mod_db.add(
-                Modifier::new(parser.stats.fist_of_war_more, ModType::Base, more_pct)
-                    .with_source(410_000),
-            );
         }
         for fname in &sup_eff.base_mod_flags {
             push_skill_mod(parser, mod_db, fname, "FLAG", 1.0, 0, 0, &[], 410_000);
@@ -2315,7 +2339,7 @@ pub fn resolve_main_active_skill(
     let mut sk = SkillInput {
         skill_id: main_eff.id.clone(),
         gem_level: eff_level,
-        gem_quality: eff_quality,
+        gem_quality: eff_quality.percent,
         is_attack,
         is_spell,
         flags,
@@ -2384,7 +2408,7 @@ pub fn resolve_main_active_skill(
         no_hit_damage,
         hit_interval: 0.0,
         min_hit_interval: 0.0,
-        is_slam: build.game == Game::Poe2 && main_eff.has_skill_type("Slam"),
+        is_slam: main_eff.has_skill_type("Slam") && !main_eff.has_skill_type("Vaal"),
         is_strike: main_eff.has_skill_type("Strike"),
         ..SkillInput::default()
     };
@@ -2578,6 +2602,9 @@ pub fn resolve_main_active_skill(
                         "hitTimeOverride" if build.game == Game::Poe2 => sk.hit_interval = v,
                         "maxHitRatePerEnemy" if build.game == Game::Poe2 => sk.min_hit_interval = v,
                         "cannotCauseAftershock" => sk.is_slam = false,
+                        "cannotBeEvaded" => mod_db.add(
+                            Modifier::new(parser.stats.cannot_be_evaded, ModType::Flag, 1.0).with_source(400_000),
+                        ),
                         "dotIsArea" => sk.dot_is_area = v > 0.0,
                         _ => {}
                     }
@@ -2850,38 +2877,51 @@ pub(crate) fn socketed_item_supported_by_gems<'a>(
         let Some(rest) = lower.strip_prefix("socketed gems are supported by level ") else {
             continue;
         };
-        let mut parts = rest.splitn(2, ' ');
-        let Some(lvl_str) = parts.next() else {
-            continue;
-        };
-        let Some(name_str) = parts.next() else {
-            continue;
-        };
-        let Ok(lvl) = lvl_str.parse::<u32>() else {
-            continue;
-        };
-        let raw_name = name_str.trim();
-        let clean_name = raw_name.strip_suffix(" support").unwrap_or(raw_name).trim();
-        let eff = skills
-            .resolve_effect("", "", None, clean_name)
-            .or_else(|| {
-                let compact = clean_name
-                    .split_whitespace()
-                    .map(|w| {
-                        let mut c = w.chars();
-                        match c.next() {
-                            Some(f) => f.to_ascii_uppercase().to_string() + c.as_str(),
-                            None => String::new(),
-                        }
-                    })
-                    .collect::<String>();
-                skills.effects.get(&format!("Support{compact}"))
-            });
-        if let Some(eff) = eff.filter(|e| e.support) {
-            out.push((lvl, eff));
-        }
+        out.extend(support_from_text(rest, skills));
     }
     out
+}
+
+fn supports_granted_elsewhere<'a>(
+    lines: &[String],
+    slot: Option<&str>,
+    source: Option<&str>,
+    skills: &'a SkillDatabase,
+) -> Vec<(u32, &'a GrantedEffectDef)> {
+    let slot = slot.unwrap_or_default().to_ascii_lowercase();
+    let from_tree = source.is_some_and(|s| s.starts_with("Tree:"));
+    lines
+        .iter()
+        .filter_map(|line| {
+            let (target, rest) = line.split_once(" are supported by level ")?;
+            let applies = match target {
+                "skills granted by your passive tree" => from_tree,
+                "skills from equipped main hand weapon" => slot == "weapon 1",
+                _ => target
+                    .strip_prefix("skills socketed in your ")
+                    .or_else(|| target.strip_prefix("skills from equipped "))
+                    .is_some_and(|wanted| wanted == slot),
+            };
+            applies.then(|| support_from_text(rest, skills)).flatten()
+        })
+        .collect()
+}
+
+fn support_from_text<'a>(text: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
+    let (level, name) = text.split_once(' ')?;
+    let level = level.parse().ok()?;
+    let name = name.trim();
+    let name = name.strip_suffix(" support").unwrap_or(name).trim();
+    let eff = skills.resolve_effect("", "", None, name).or_else(|| {
+        let compact: String = name.split_whitespace().map(title_word).collect();
+        skills.effects.get(&format!("Support{compact}"))
+    });
+    eff.filter(|e| e.support).map(|e| (level, e))
+}
+
+fn title_word(word: &str) -> String {
+    let mut chars = word.chars();
+    chars.next().map_or_else(String::new, |first| first.to_ascii_uppercase().to_string() + chars.as_str())
 }
 
 fn apply_socketed_item_local_skill_mods(

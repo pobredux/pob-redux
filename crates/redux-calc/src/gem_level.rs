@@ -1,5 +1,5 @@
 use redux_core::{Build, Game, Gem, Item, SocketGroup};
-use redux_data::{GemInfo, GemPropertyGate, GrantedEffectDef, SkillDatabase, SkillModMapping};
+use redux_data::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{normalize_numbers, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
 const MATCHING_SOCKET_QUALITY: f64 = 10.0;
@@ -7,7 +7,7 @@ const MATCHING_SOCKET_QUALITY: f64 = 10.0;
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct GemRank {
     pub level: u32,
-    pub quality: u32,
+    pub quality: GemQuality,
 }
 
 pub(crate) struct GemRanker<'a> {
@@ -132,7 +132,10 @@ impl<'a> GemRanker<'a> {
         }
         GemRank {
             level: level.clamp(1.0, 40.0).round() as u32,
-            quality: quality.max(0.0) as u32,
+            quality: GemQuality {
+                percent: quality.max(0.0) as u32,
+                extra_effect: store.flag(self.parser.stats.extra_quality_effect, ctx),
+            },
         }
     }
 
@@ -193,7 +196,7 @@ impl<'a> GemRanker<'a> {
             }
         }
         rank.level = (rank.level as f64 + level).clamp(1.0, 40.0).round() as u32;
-        rank.quality = (rank.quality as f64 + quality).max(0.0) as u32;
+        rank.quality.percent = (f64::from(rank.quality.percent) + quality).max(0.0) as u32;
         rank
     }
 }

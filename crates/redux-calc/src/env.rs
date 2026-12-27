@@ -1034,6 +1034,10 @@ impl CalcedBase {
             let utility_disabled = mod_db
                 .overlay(&[])
                 .flag(parser.stats.utility_flasks_disabled, &EvalContext::default());
+            let gear = mod_db.overlay(&[]);
+            let magic_tincture_inc = gear.sum(ModType::Inc, parser.stats.tincture_effect_magic, &ctx, &mut NoopBreakdown);
+            let mut tinctures_left = 1.0 + gear.sum(ModType::Base, parser.stats.tincture_limit, &ctx, &mut NoopBreakdown);
+            let tinctures_reach_ranged = gear.flag(parser.stats.tincture_ranged_weapons, &ctx);
             for (_, flask, base_def) in active_flasks {
                 let recovers = ["Life Flask", "Mana Flask", "Hybrid Flask"].iter().any(|k| flask.base_name.contains(k));
                 if utility_disabled && !recovers && base_def.is_none_or(|b| b.item_class != "Tincture") {
@@ -1071,6 +1075,12 @@ impl CalcedBase {
                     max_life_flask_recovery = max_life_flask_recovery.max(base_rec);
                 }
                 let is_tincture = base_def.is_some_and(|b| b.item_class == "Tincture");
+                if is_tincture {
+                    if tinctures_left <= 0.0 {
+                        continue;
+                    }
+                    tinctures_left -= 1.0;
+                }
                 let mut local_effect_inc = 0.0f64;
                 let mut buff_lines: Vec<String> = Vec::new();
                 if let Some(b) = base_def {
@@ -1102,7 +1112,8 @@ impl CalcedBase {
                     buff_lines.push(stripped.to_string());
                 }
                 let scale = if is_tincture {
-                    (((1.0 + (local_effect_inc + global_tincture_inc) / 100.0).max(0.0)
+                    let magic_inc = if flask.rarity == redux_core::ItemRarity::Magic { magic_tincture_inc } else { 0.0 };
+                    (((1.0 + (local_effect_inc + global_tincture_inc + magic_inc) / 100.0).max(0.0)
                         * (1.0 + flask.quality as f64 / 100.0))
                         * 100.0)
                         .floor()
@@ -1123,6 +1134,11 @@ impl CalcedBase {
                         }
                         if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                             m.value = (m.value * scale).trunc();
+                        }
+                        if is_tincture && tinctures_reach_ranged && m.flags.contains(ModFlags::WEAPON_MELEE) {
+                            let mut ranged = m.clone();
+                            ranged.flags = (ranged.flags - ModFlags::WEAPON_MELEE) | ModFlags::WEAPON_RANGED;
+                            mod_db.add(ranged);
                         }
                         mod_db.add(m);
                     }
@@ -1232,6 +1248,7 @@ impl CalcedBase {
                 main_weapon,
                 offhand_weapon,
                 max_life_flask_recovery,
+                &remote_support_lines(build, tree),
                 &mut ctx,
                 &mut combat,
                 &mut mod_db,
@@ -2415,6 +2432,23 @@ fn cluster_links(
         }
     }
     links
+}
+
+fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
+    let nodes = tree.zip(build.active_spec_ref()).map(|(tree, spec)| {
+        spec.allocated
+            .iter()
+            .filter_map(|&id| tree.node_by_id(id))
+            .flat_map(|node| node.stats.iter().map(String::as_str))
+    });
+    let items = build.equipped_items();
+    nodes
+        .into_iter()
+        .flatten()
+        .chain(items.iter().flat_map(|(_, item)| item.all_mod_lines().map(|line| line.text.as_str())))
+        .map(|line| line.trim().trim_end_matches('.').to_ascii_lowercase())
+        .filter(|line| line.starts_with("skills ") && line.contains(" are supported by level "))
+        .collect()
 }
 
 fn add_node_stats(node: &redux_core::Node, parser: &ModParser, mod_db: &mut ModDb) {

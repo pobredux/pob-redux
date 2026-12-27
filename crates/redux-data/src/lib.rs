@@ -18,4 +18,4 @@ pub use schema::{
     SkillDef, UniqueDef,
 };
 pub use timeless::{ConqueredKind, ConqueredNode, TimelessData, TimelessJewel};
-pub use skills::{GemInfo, GemPropertyGate, GrantedEffectDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};
+pub use skills::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};

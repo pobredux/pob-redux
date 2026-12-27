@@ -72,6 +72,7 @@ pub struct ModParser {
     condition_flags: FxHashMap<String, (StatId, CondId)>,
     inert: FxHashSet<String>,
     exact: FxHashMap<String, SmallVec<[Modifier; 3]>>,
+    leading: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
     templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
 }
 
@@ -92,6 +93,7 @@ impl ModParser {
             condition_flags: FxHashMap::default(),
             inert: FxHashSet::default(),
             exact: FxHashMap::default(),
+            leading: FxHashMap::default(),
             templates: FxHashMap::default(),
         };
         p.register_builtin_rules();
@@ -188,6 +190,12 @@ impl ModParser {
     pub fn register_exact(&mut self, text: &str, mods: SmallVec<[Modifier; 3]>) {
         let key = text.trim().trim_end_matches('.').to_ascii_lowercase();
         self.exact.entry(key).or_insert(mods);
+    }
+
+    pub fn register_leading(&mut self, text: &str, tmpls: SmallVec<[ModTemplate; 3]>) {
+        if let Some((key, _)) = split_leading_number(text) {
+            self.leading.entry(key).or_insert(tmpls);
+        }
     }
 
     pub fn register_one(&mut self, pattern: &str, tmpl: ModTemplate) {
@@ -450,6 +458,16 @@ impl ModParser {
             "AllAftershockDamage" => out.push(s.all_aftershock_damage),
             "EmpoweredIncrease" => out.push(s.empowered_increase),
             "WarcrySpeed" => out.push(s.warcry_speed),
+            "MagicTinctureEffect" => out.push(s.tincture_effect_magic),
+            "TinctureLimit" => out.push(s.tincture_limit),
+            "TinctureRangedWeapons" => out.push(s.tincture_ranged_weapons),
+            "GemlingQuality" => out.push(s.extra_quality_effect),
+            "EnemyLightningResistEqualToYours" => out.push(s.enemy_lightning_resist_equals_yours),
+            "EnemyColdResistEqualToYours" => out.push(s.enemy_cold_resist_equals_yours),
+            "EnemyFireResistEqualToYours" => out.push(s.enemy_fire_resist_equals_yours),
+            "ImprovedMinionDamageAppliesToPlayer" => out.push(s.improved_minion_damage_applies_to_player),
+            "CoveredInAshEffect" => out.push(s.covered_in_ash),
+            "EnduranceChargesConvertToBrutalCharges" => out.push(s.endurance_to_brutal),
             "UtilityFlasksDoNotApplyToPlayer" => out.push(s.utility_flasks_disabled),
             "ActiveGolemLimit" => out.push(s.active_golem_limit),
             "ActiveBallistaLimit" => out.push(s.active_ballista_limit),
@@ -914,6 +932,23 @@ impl ModParser {
                 mods,
                 recognized: true,
             };
+        }
+
+        if let Some((tmpls, value)) =
+            split_leading_number(&lower).and_then(|(key, value)| Some((self.leading.get(&key)?, value)))
+        {
+            let mods = tmpls
+                .iter()
+                .map(|t| {
+                    let value = if matches!(t.value, ValueRef::NegArg(_)) { -value } else { value };
+                    let mut m = Modifier::new(t.stat, t.ty, value)
+                        .with_flags(t.flags, t.keyword_flags)
+                        .with_source(source_id);
+                    m.tags = t.tags.clone();
+                    m
+                })
+                .collect();
+            return ParseResult { mods, recognized: true };
         }
 
         // Try direct normalized template lookup before clause peeling (handles full ModCache templates).
@@ -2279,7 +2314,6 @@ impl ModParser {
             m(s.exposure_min, ModType::Override, arg0),
         );
         self.register_one("#% increased exposure effect", m(s.exposure_effect, ModType::Inc, arg0));
-        self.register_one("#% increased cooldown recovery rate", m(s.cooldown_recovery, ModType::Inc, arg0));
         self.register_one("you can apply an additional curse", m(s.curse_limit, ModType::Base, ValueRef::Const(1.0)));
         self.register_one("you can apply # additional curses", m(s.curse_limit, ModType::Base, arg0));
         self.register_one("you have arcane surge", m(s.arcane_surge_flag, ModType::Flag, ValueRef::Const(1.0)));
@@ -2372,14 +2406,6 @@ impl ModParser {
             m(s.coal_stoker, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
-            "#% to maximum chance to block attack damage",
-            m(s.block_chance_max, ModType::Base, arg0),
-        );
-        self.register_one(
-            "#% to maximum chance to block spell damage",
-            m(s.spell_block_chance_max, ModType::Base, arg0),
-        );
-        self.register_one(
             "#% chance to block spell damage for each #% overcapped chance to block attack damage",
             m(s.versatile_combatant, ModType::Base, arg0),
         );
@@ -2397,8 +2423,11 @@ impl ModParser {
         );
         self.register_one(
             "nearby enemies are covered in ash",
-            m(s.enemy_fire_taken, ModType::Inc, ValueRef::Const(20.0)),
+            m(s.covered_in_ash, ModType::Base, ValueRef::Const(20.0)),
         );
+        let mut ash_on_ignite = m(s.covered_in_ash, ModType::Base, ValueRef::Const(20.0));
+        ash_on_ignite.tags.push(ModTag::Condition { id: self.conds.enemy_ignited, neg: false });
+        self.register_one("cover enemies in ash for # seconds when you ignite them", ash_on_ignite);
         self.register_one(
             "far shot",
             m(s.far_shot, ModType::Flag, ValueRef::Const(1.0)),
@@ -2800,21 +2829,6 @@ impl ModParser {
             m(s.weapon_max_light_pct_of_es, ModType::Base, arg0),
         );
         self.register_one(
-            "#% increased elemental damage with hits and ailments for each type of elemental ailment on enemy",
-            ModTemplate {
-                stat: s.elemental_damage,
-                ty: ModType::Inc,
-                value: arg0,
-                flags: ModFlags::empty(),
-                keyword_flags: KeywordFlags::empty(),
-                tags: SmallVec::from_slice(&[ModTag::Multiplier {
-                    stat: s.mult_ele_ailments_on_enemy,
-                    div: 1.0,
-                    limit: None,
-                }]),
-            },
-        );
-        self.register_one(
             "gain #% of damage as fire damage per #% chance to block",
             m(s.all_as_extra_fire_per_block, ModType::Base, arg0),
         );
@@ -3201,10 +3215,6 @@ impl ModParser {
             mf(s.minion_speed, ModType::Inc, arg0, ModFlags::CAST),
         );
         self.register_one(
-            "minions have #% increased attack and cast speed",
-            m(s.minion_speed, ModType::Inc, arg0),
-        );
-        self.register_one(
             "lightning damage with non-critical strikes is lucky",
             m(s.lucky_lightning_chance, ModType::Base, ValueRef::Const(100.0)),
         );
@@ -3249,6 +3259,18 @@ fn parse_per_stat(tail: &str, stats: &WellKnownStats) -> Option<ModTag> {
         div,
         limit: None,
     })
+}
+
+fn split_leading_number(text: &str) -> Option<(String, f64)> {
+    let bytes = text.as_bytes();
+    let digit = bytes.iter().position(u8::is_ascii_digit)?;
+    let start = if digit > 0 && matches!(bytes[digit - 1], b'+' | b'-') { digit - 1 } else { digit };
+    let len = bytes[digit..]
+        .iter()
+        .position(|b| !b.is_ascii_digit() && *b != b'.')
+        .unwrap_or(bytes.len() - digit);
+    let value = text[start..digit + len].parse().ok()?;
+    Some((format!("{}#{}", &text[..start], &text[digit + len..]), value))
 }
 
 pub fn normalize_numbers(text: &str) -> (String, SmallVec<[f64; 4]>) {

@@ -154,6 +154,14 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         e_min
     };
+    let converts_to_brutal = store.flag(s.endurance_to_brutal, &ctx);
+    let uses_brutal = converts_to_brutal && base.combat.use_endurance_charges;
+    let brutal_charges = if uses_brutal { endurance_charges } else { 0.0 };
+    let endurance_charges = if converts_to_brutal && !uses_brutal && !store.flag(s.count_max_endurance_charges, &ctx) {
+        0.0
+    } else {
+        endurance_charges
+    };
     let max_rage = (30.0 + store.sum(ModType::Base, s.rage_max, &ctx, sink)).max(0.0);
     let rage_stacks = if base.combat.rage_stacks > 0.0 {
         base.combat.rage_stacks.min(max_rage)
@@ -1987,20 +1995,19 @@ fn calculate_hand<B: BreakdownSink>(
         .find(|w| w.rallying_pct_per_ally > 0.0)
         .map_or(1.0, |w| 1.0 + base.combat.nearby_allies.min(5.0) * w.rallying_pct_per_ally / 100.0 * exert_uptime(w));
     let fist_of_war_pct = store.sum(ModType::Base, s.fist_of_war_more, &ctx, sink);
-    let fist_of_war_more = if base.game == Game::Poe1
-        && skill.is_attack
-        && skill.flags.contains(ModFlags::MELEE)
-        && fist_of_war_pct > 0.0
-    {
-        1.0 + (fist_of_war_pct / 100.0) * 0.35
+    let fist_of_war_cooldown = store.sum(ModType::Base, s.fist_of_war_cooldown, &ctx, sink);
+    let fist_of_war_more = if base.game == Game::Poe1 && skill.is_slam && fist_of_war_cooldown > 0.0 {
+        let uptime = if skill.warcry_max { 1.0 } else { (1.0 / speed.max(0.05) / fist_of_war_cooldown).min(1.0) };
+        1.0 + fist_of_war_pct / 100.0 * uptime
     } else {
         1.0
     };
 
-    let minion_dmg_inc = if skill.is_minion
-        || store.flag(s.minion_dmg_applies_to_player, &ctx)
-    {
+    let minion_dmg_inc = if skill.is_minion {
         store.sum(ModType::Inc, s.minion_damage, &ctx, sink)
+    } else if store.flag(s.minion_dmg_applies_to_player, &ctx) {
+        let improved = store.highest(s.improved_minion_damage_applies_to_player, &ctx);
+        store.sum(ModType::Inc, s.minion_damage, &ctx, sink) * if improved > 0.0 { improved / 100.0 } else { 1.0 }
     } else {
         0.0
     };
@@ -2264,9 +2271,13 @@ fn calculate_hand<B: BreakdownSink>(
         store.override_val(stat, rctx, sink).unwrap_or(summed * scale.max(0.0)).max(ENEMY_RESIST_FLOOR)
     };
     let summed_enemy_fire_res = eff_enemy_fire_res;
+    let own_or = |flag: redux_mods::StatId, own: f64, enemy: f64| if store.flag(flag, &ctx) { own } else { enemy };
     let eff_enemy_fire_res = resist_or_override(s.enemy_fire_resist, &ctx, eff_enemy_fire_res, sink);
+    let eff_enemy_fire_res = own_or(s.enemy_fire_resist_equals_yours, fire_resist, eff_enemy_fire_res);
     let eff_enemy_cold_res = resist_or_override(s.enemy_cold_resist, &ctx, eff_enemy_cold_res, sink);
+    let eff_enemy_cold_res = own_or(s.enemy_cold_resist_equals_yours, cold_resist, eff_enemy_cold_res);
     let eff_enemy_light_res = resist_or_override(s.enemy_lightning_resist, &ctx, eff_enemy_light_res, sink);
+    let eff_enemy_light_res = own_or(s.enemy_lightning_resist_equals_yours, lightning_resist, eff_enemy_light_res);
     let eff_enemy_chaos_res = resist_or_override(s.enemy_chaos_resist, &ctx, eff_enemy_chaos_res, sink);
 
     let enemy_proj_inc = if skill.flags.contains(ModFlags::PROJECTILE) {
@@ -2333,7 +2344,7 @@ fn calculate_hand<B: BreakdownSink>(
             Game::Poe2 => 5.0,
         };
         let eff_mult = (1.0 + store.sum(ModType::Inc, s.wither_effect, &ctx, sink) / 100.0).max(0.0);
-        (withered_stacks * per * eff_mult).floor()
+        if base.game == Game::Poe1 { withered_stacks * (per * eff_mult).floor() } else { (withered_stacks * per * eff_mult).floor() }
     } else {
         0.0
     };
@@ -2722,7 +2733,7 @@ fn calculate_hand<B: BreakdownSink>(
     let dd_on_crit = store.sum(ModType::Base, s.double_damage_on_crit, &ctx, sink) * crit_chance / 100.0;
     let td_on_crit = store.sum(ModType::Base, s.triple_damage_on_crit, &ctx, sink) * crit_chance / 100.0;
     let td_chance =
-        (store.sum(ModType::Base, s.triple_damage_chance, &ctx, sink) + td_on_crit).clamp(0.0, 100.0);
+        (store.sum(ModType::Base, s.triple_damage_chance, &ctx, sink) + td_on_crit + 3.0 * brutal_charges).clamp(0.0, 100.0);
     let dd_chance = (store.sum(ModType::Base, s.double_damage_chance, &ctx, sink) + dd_on_crit + intimidating_dd)
         .clamp(0.0, 100.0)
         * (1.0 - td_chance / 100.0);

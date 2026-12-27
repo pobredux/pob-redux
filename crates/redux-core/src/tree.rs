@@ -282,7 +282,7 @@ impl PassiveTree {
                                 .map(|a| {
                                     a.iter()
                                         .filter_map(serde_json::Value::as_str)
-                                        .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
+                                        .map(|s| s.trim()).filter(|s| !s.is_empty())
                                         .map(str::to_string)
                                         .collect()
                                 })
@@ -302,7 +302,7 @@ impl PassiveTree {
                                 .map(|a| {
                                     a.iter()
                                         .filter_map(serde_json::Value::as_str)
-                                        .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
+                                        .map(|s| s.trim()).filter(|s| !s.is_empty())
                                         .map(str::to_string)
                                         .collect()
                                 })
@@ -322,7 +322,7 @@ impl PassiveTree {
                 let split: Vec<String> = eff
                     .stats
                     .iter()
-                    .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
+                    .map(|s| s.trim()).filter(|s| !s.is_empty())
                     .map(str::to_string)
                     .collect();
                 effect_options.insert(eff.effect, split);
@@ -367,7 +367,7 @@ impl PassiveTree {
                 stats: raw_node
                     .stats
                     .iter()
-                    .flat_map(|s| s.lines().map(str::trim).filter(|l| !l.is_empty()))
+                    .map(|s| s.trim()).filter(|s| !s.is_empty())
                     .map(str::to_string)
                     .collect(),
                 effect_options,

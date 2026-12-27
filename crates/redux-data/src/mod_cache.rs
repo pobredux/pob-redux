@@ -449,7 +449,10 @@ fn total_limit(fields: &[(Option<String>, LuaVal)]) -> Option<f64> {
     let field = |name: &str| fields.iter().find(|(k, _)| k.as_deref() == Some(name)).map(|(_, v)| v);
     match (field("limitTotal"), field("limit")) {
         (Some(LuaVal::Bool(true)), Some(LuaVal::Num(limit))) => Some(*limit),
-        _ => None,
+        _ => match (field("type"), field("globalLimit")) {
+            (Some(LuaVal::Str(ty)), Some(LuaVal::Num(limit))) if ty == "PerStat" || ty == "Multiplier" => Some(*limit),
+            _ => None,
+        },
     }
 }
 

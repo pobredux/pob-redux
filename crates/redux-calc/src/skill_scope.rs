@@ -1,4 +1,4 @@
-use redux_core::{Gem, SocketGroup};
+use redux_core::{Game, Gem, SocketGroup};
 use redux_data::{GrantedEffectDef, SkillDatabase};
 use redux_mods::{
     EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId,
@@ -60,15 +60,15 @@ impl<'a> SkillScope<'a> {
         let mut local = ModDb::default();
         let (own, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
         apply_support_stat_vals(skills, parser, eff, own, LOCAL_SOURCE, &mut local);
-        let mut supports: Vec<SupportGem<'a>> = compatible_supports(skills, group, gem, eff)
+        let mut supports: Vec<SupportGem<'a>> = compatible_supports(build.game, skills, group, gem, eff)
             .map(|(g, e)| SupportGem {
                 eff: e,
                 rank: ranker.rank(g, e, &ctx, mod_db),
             })
             .collect();
         for (level, sup) in crate::skill_eval::socketed_item_supported_by_gems(build, group.slot.as_deref(), skills) {
-            if sup.can_support(eff) && !supports.iter().any(|own| own.eff.id == sup.id) {
-                supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0 } });
+            if sup.can_support(build.game, eff) && !supports.iter().any(|own| own.eff.id == sup.id) {
+                supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0.into() } });
             }
         }
         for sup in &supports {
@@ -127,13 +127,13 @@ pub(crate) fn set_skill_identity(
 }
 
 fn compatible_supports<'a>(
+    game: Game,
     skills: &'a SkillDatabase,
     group: &'a SocketGroup,
     gem: &Gem,
     eff: &GrantedEffectDef,
 ) -> impl Iterator<Item = (&'a Gem, &'a GrantedEffectDef)> {
     let own = std::ptr::from_ref(gem);
-    let mut active = eff.clone();
     let candidates: Vec<(&Gem, &GrantedEffectDef)> = group
         .gems
         .iter()
@@ -148,28 +148,32 @@ fn compatible_supports<'a>(
                 .map(move |e| (g, e))
         })
         .collect();
-    let mut accepted = vec![false; candidates.len()];
-    loop {
-        let mut changed = false;
-        for (i, (_, sup)) in candidates.iter().enumerate() {
-            if !accepted[i] && sup.can_support(&active) {
-                accepted[i] = true;
-                for ty in &sup.add_skill_types {
-                    if !active.has_skill_type(ty) {
-                        active.skill_types.push(ty.clone());
-                        changed = true;
-                    }
-                }
-            }
-        }
-        if !changed {
-            break;
-        }
-    }
+    let accepted = accepted_supports(game, eff, &candidates.iter().map(|(_, sup)| *sup).collect::<Vec<_>>());
     candidates
         .into_iter()
         .zip(accepted)
         .filter_map(|(c, ok)| ok.then_some(c))
+}
+
+pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: &[&GrantedEffectDef]) -> Vec<bool> {
+    let mut active = eff.clone();
+    loop {
+        let known = active.skill_types.len();
+        for sup in candidates {
+            if sup.can_support(game, &active) {
+                for ty in &sup.add_skill_types {
+                    if !active.has_skill_type(ty) {
+                        active.skill_types.push(ty.clone());
+                    }
+                }
+            }
+        }
+        // PoB's PoE1 code only ever makes one pass, so gem order matters there.
+        if game == Game::Poe1 || active.skill_types.len() == known {
+            break;
+        }
+    }
+    candidates.iter().map(|sup| sup.can_support(game, &active)).collect()
 }
 
 pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {

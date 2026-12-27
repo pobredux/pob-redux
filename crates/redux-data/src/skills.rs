@@ -156,6 +156,8 @@ pub struct GrantedEffectDef {
     pub support: bool,
     pub cast_time: f64,
     pub skill_types: Vec<String>,
+    pub minion_skill_types: Vec<String>,
+    pub ignore_minion_types: bool,
     pub minion_list: Vec<String>,
     pub base_flags: Vec<String>,
     pub add_flags: Vec<String>,
@@ -171,6 +173,7 @@ pub struct GrantedEffectDef {
     pub stats: Vec<String>,
     pub constant_stats: Vec<(String, f64)>,
     pub quality_stats: Vec<(String, f64)>,
+    pub extra_quality_stats: Vec<(String, f64)>,
     pub levels: FxHashMap<u32, SkillLevelDef>,
     pub stat_set_levels: FxHashMap<u32, SkillLevelDef>,
     pub local_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
@@ -183,7 +186,29 @@ pub struct GrantedEffectDef {
     pub base_mods: Vec<SkillModMapping>,
 }
 
-fn type_expression_matches(expression: &[String], active: &GrantedEffectDef) -> bool {
+#[derive(Clone, Copy, Debug, Default)]
+pub struct GemQuality {
+    pub percent: u32,
+    pub extra_effect: bool,
+}
+
+impl From<u32> for GemQuality {
+    fn from(percent: u32) -> Self {
+        Self { percent, extra_effect: false }
+    }
+}
+
+fn add_quality_stats(out: &mut FxHashMap<String, f64>, eff: &GrantedEffectDef, quality: GemQuality) {
+    let extra = quality.extra_effect.then_some(&eff.extra_quality_stats);
+    for (key, per_percent) in eff.quality_stats.iter().chain(extra.into_iter().flatten()) {
+        let v = (per_percent * f64::from(quality.percent)).trunc();
+        if v != 0.0 {
+            *out.entry(key.clone()).or_insert(0.0) += v;
+        }
+    }
+}
+
+fn type_expression_matches(expression: &[String], active: &GrantedEffectDef, with_minion_types: bool) -> bool {
     let mut stack: Vec<bool> = Vec::new();
     for token in expression {
         match token.as_str() {
@@ -199,7 +224,10 @@ fn type_expression_matches(expression: &[String], active: &GrantedEffectDef) -> 
                 };
                 stack.push(!a);
             }
-            _ => stack.push(active.has_skill_type(token)),
+            _ => stack.push(
+                active.has_skill_type(token)
+                    || with_minion_types && active.minion_skill_types.iter().any(|t| t == token),
+            ),
         }
     }
     stack.contains(&true)
@@ -226,11 +254,18 @@ impl GrantedEffectDef {
             })
     }
 
-    pub fn can_support(&self, active: &GrantedEffectDef) -> bool {
+    pub fn can_support(&self, game: Game, active: &GrantedEffectDef) -> bool {
         !active.cannot_be_supported
-            && !type_expression_matches(&self.exclude_skill_types, active)
+            && !type_expression_matches(&self.exclude_skill_types, active, false)
+            && (game == Game::Poe2 || self.shares_weapon_type(active))
             && (self.require_skill_types.is_empty()
-                || type_expression_matches(&self.require_skill_types, active))
+                || type_expression_matches(&self.require_skill_types, active, !self.ignore_minion_types))
+    }
+
+    fn shares_weapon_type(&self, active: &GrantedEffectDef) -> bool {
+        self.weapon_types.is_empty()
+            || active.weapon_types.is_empty() && active.has_skill_type("SkillGrantedBySupport")
+            || self.weapon_types.iter().any(|ty| active.weapon_types.contains(ty))
     }
 
     pub fn is_attack(&self) -> bool {
@@ -490,18 +525,11 @@ impl SkillDatabase {
         game: Game,
         eff: &GrantedEffectDef,
         level: u32,
-        quality: u32,
+        quality: impl Into<GemQuality>,
         char_level: u32,
     ) -> (FxHashMap<String, f64>, Option<SkillLevelDef>) {
         let mut out: FxHashMap<String, f64> = FxHashMap::default();
-        if quality > 0 {
-            for (k, per_q) in &eff.quality_stats {
-                let v = (per_q * quality as f64).trunc();
-                if v != 0.0 {
-                    *out.entry(k.clone()).or_insert(0.0) += v;
-                }
-            }
-        }
+        add_quality_stats(&mut out, eff, quality.into());
         for (k, v) in &eff.constant_stats {
             *out.entry(k.clone()).or_insert(0.0) += *v;
         }
@@ -588,7 +616,7 @@ impl SkillDatabase {
         eff: &GrantedEffectDef,
         stat_set_index: u32,
         level: u32,
-        quality: u32,
+        quality: impl Into<GemQuality>,
         char_level: u32,
     ) -> (FxHashMap<String, f64>, Option<SkillLevelDef>) {
         if stat_set_index <= 1 {
@@ -598,14 +626,7 @@ impl SkillDatabase {
             return self.eval_skill_stats(game, eff, level, quality, char_level);
         };
         let mut out: FxHashMap<String, f64> = FxHashMap::default();
-        if quality > 0 {
-            for (k, per_q) in &eff.quality_stats {
-                let v = (per_q * quality as f64).trunc();
-                if v != 0.0 {
-                    *out.entry(k.clone()).or_insert(0.0) += v;
-                }
-            }
-        }
+        add_quality_stats(&mut out, eff, quality.into());
         for (k, v) in &ss.constant_stats {
             *out.entry(k.clone()).or_insert(0.0) += *v;
         }
@@ -803,6 +824,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
     let mut in_stats = false;
     let mut in_const_stats = false;
     let mut in_qual_stats = false;
+    let mut in_extra_qual_stats = false;
     let mut in_base_flags = false;
     let mut in_add_flags = false;
     let mut in_weapon_types = false;
@@ -892,8 +914,9 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_const_stats = true;
             continue;
         }
-        if line == "qualityStats = {" {
+        if line == "qualityStats = {" || line == "altQualityStats = {" {
             in_qual_stats = true;
+            in_extra_qual_stats = line.starts_with("alt");
             continue;
         }
         if line == "baseFlags = {" {
@@ -1043,7 +1066,11 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
         }
         if in_qual_stats {
             if let Some((k, v)) = parse_stat_pair_line(line) {
-                eff.quality_stats.push((k, v));
+                if in_extra_qual_stats {
+                    eff.extra_quality_stats.push((k, v));
+                } else {
+                    eff.quality_stats.push((k, v));
+                }
             }
             continue;
         }
@@ -1108,6 +1135,10 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.cannot_be_supported = true;
             } else if line.starts_with("skillTypes = {") {
                 eff.skill_types = skill_type_names(line);
+            } else if line.starts_with("minionSkillTypes = {") {
+                eff.minion_skill_types = skill_type_names(line);
+            } else if line == "ignoreMinionTypes = true," {
+                eff.ignore_minion_types = true;
             } else if line.starts_with("addSkillTypes = {") {
                 eff.add_skill_types = skill_type_names(line);
             } else if line.starts_with("requireSkillTypes = {") {

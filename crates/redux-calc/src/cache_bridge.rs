@@ -478,6 +478,11 @@ pub fn ingest_mod_cache(
             let all_bound = (0..nums.len()).all(|idx| bound_numbers.contains(&idx));
             if percent_of.is_none() && can_generalize && (!has_fixed_tag || all_bound) && !tmpls.is_empty() {
                 parser.register_template_if_absent(&norm, tmpls);
+            } else if percent_of.is_none()
+                && nums.len() > 1
+                && tmpls.iter().all(|t| matches!(t.value, ValueRef::Arg(0) | ValueRef::NegArg(0)))
+            {
+                parser.register_leading(&lower, tmpls);
             }
             added += 1;
         }
