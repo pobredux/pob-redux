@@ -776,6 +776,12 @@ end
 
 local M = {}
 
+-- PoB counts outputRevision from 1 in every build. Callers cache by `rev`, so theirs carries on from the last build's.
+M._revision = { base = 0 }
+function M._revision.now()
+	return M._revision.base + (build and build.outputRevision or 0)
+end
+
 -- ---------------------------------------------------------------------------
 -- Meta
 -- ---------------------------------------------------------------------------
@@ -834,12 +840,11 @@ end
 M.refresh = function()
 	ensureBuild()
 	refresh()
-	return { rev = build.outputRevision }
+	return { rev = M._revision.now() }
 end
 
--- The build object's address changes when another build loads, where outputRevision starts over.
 M.build_rev = function()
-	return { rev = build and build.outputRevision or 0, build = build and tostring(build) or null, game = GAME }
+	return { rev = M._revision.now(), build = build and tostring(build) or null, game = GAME }
 end
 
 -- ---------------------------------------------------------------------------
@@ -867,6 +872,7 @@ local function openBuild(path, name, xml)
 	local showMessage = main.OpenMessagePopup
 	main.OpenMessagePopup = function(_, title, msg) reason = msg or title end
 	launch.promptMsg = nil
+	M._revision.base = M._revision.now()
 	main:SetMode("BUILD", path, name, xml)
 	local ok, err = pcall(frame)
 	main.OpenMessagePopup = showMessage
@@ -1085,7 +1091,7 @@ M.sync_tree = function(p)
 	end
 	build.treeTab:PostLoad()
 	refresh()
-	return { rev = build.outputRevision }
+	return { rev = M._revision.now() }
 end
 
 M.save_build_code = function()
@@ -1137,7 +1143,7 @@ M.save_build_file = function(p)
 	if p and p.snapshot == true then
 		result.snapshot = { xml = xml, fileModified = build.__reduxFileModified or null, unsaved = result.unsaved }
 		result.generation = main.__reduxBuildGeneration
-		result.rev = build.outputRevision
+		result.rev = M._revision.now()
 	end
 	return result
 end
@@ -1224,7 +1230,7 @@ M.get_build = function()
 		secondaryAscendClassName = opt(spec.curSecondaryAscendClassName),
 		mainSocketGroup = build.mainSocketGroup,
 		treeVersion = spec.treeVersion,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 		generation = main.__reduxBuildGeneration,
 		checkpointScope = M._scope.root,
 		unsaved = build.unsaved == true,
@@ -1284,7 +1290,7 @@ M.get_stats = function(p)
 		if #unknown > 0 then
 			return {
 				stats = stats,
-				rev = build.outputRevision,
+				rev = M._revision.now(),
 				unknown = strArray(unknown),
 				hint = "these keys do not exist; call list_stat_keys for the real names (Life, FireResist, ColdResist, LightningResist, ChaosResist, TotalEHP, CombinedDPS, Str, Dex, Int)",
 			}
@@ -1296,7 +1302,7 @@ M.get_stats = function(p)
 			end
 		end
 	end
-	return { stats = stats, rev = build.outputRevision }
+	return { stats = stats, rev = M._revision.now() }
 end
 
 M.list_stat_keys = function()
@@ -1591,7 +1597,7 @@ M.get_sidebar = function()
 		}
 	end
 	local warnings = strArray(build.controls.warnings and build.controls.warnings.lines or {})
-	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(), rev = build.outputRevision }
+	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(), rev = M._revision.now() }
 end
 
 M.build_warnings = function()
@@ -2063,14 +2069,14 @@ end
 -- (GetSidebarBreakdown → CalcBreakdownControl against mainEnv).
 local function lineBreakdown(line)
 	if not line or (not line.breakdown and not line.modNames) then
-		return { sections = array({}), rev = build.outputRevision }
+		return { sections = array({}), rev = M._revision.now() }
 	end
 	local displayData = build:GetSidebarBreakdown(line.breakdown, line.modNames, line.ignoredSections, line.actorName)
 	local ctl = build.controls.breakdown
 	ctl:SetBreakdownData(displayData, false, line.actorName == "minion" and "minion" or nil)
 	local sections = breakdownSections(ctl)
 	ctl:SetBreakdownData()
-	return { sections = sections, rev = build.outputRevision }
+	return { sections = sections, rev = M._revision.now() }
 end
 
 M.sidebar_breakdown = function(p)
@@ -2311,7 +2317,7 @@ M.calc_effects = function(p)
 	addList(output.CurseList, "debuff")
 	local rage = tonumber(output.Rage)
 	if rage and rage > 0 then add("Rage", "buff", math.floor(rage)) end
-	return { effects = effects, rev = build.outputRevision }
+	return { effects = effects, rev = M._revision.now() }
 end
 
 M.calc_sections = function(p)
@@ -2373,7 +2379,7 @@ M.calc_sections = function(p)
 			out[#out + 1] = secOut
 		end
 	end
-	return { sections = out, rev = build.outputRevision }
+	return { sections = out, rev = M._revision.now() }
 end
 
 -- A Calcs-grid cell uses the same breakdown entries as PoB's click control.
@@ -2391,7 +2397,7 @@ M.calc_cell_breakdown = function(p)
 	end)
 	ctl:SetBreakdownData()
 	if not ok then error(sections, 0) end
-	return { sections = sections, rev = build.outputRevision }
+	return { sections = sections, rev = M._revision.now() }
 end
 
 M.calc_report = function(p)
@@ -2467,7 +2473,7 @@ M.config_visibility = function()
 		vis[var] = (ok and shown) and true or false
 	end
 	local sources = setUtil.impaleSources()
-	return { visibility = vis, lists = { impaleSource = sources or null }, rev = build.outputRevision }
+	return { visibility = vis, lists = { impaleSource = sources or null }, rev = M._revision.now() }
 end
 
 M.set_level = function(p)
@@ -2879,7 +2885,7 @@ M.get_tree_state = function()
 		coins = coins,
 		dynamicNodes = dynamic,
 		dynamicGroups = dynamicGroups,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 	}
 end
 
@@ -3335,7 +3341,7 @@ M.node_compare = function(p)
 		pathCount = #path,
 		changes = count,
 		lines = lines,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 	}
 end
 
@@ -3752,7 +3758,7 @@ local function powerResult()
 		},
 		report = report,
 		ms = GetTime() - powerStarted,
-		rev = build.outputRevision,
+		rev = M._revision.now(),
 	}
 end
 
@@ -3856,7 +3862,7 @@ M.tree_power_partition = function(p)
 			paths[i] = pathIds
 		end
 	end
-	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = build.outputRevision }
+	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = M._revision.now() }
 end
 
 -- Worker side: PowerBuilder's per-node evaluation for a subset of nodes.
@@ -4548,7 +4554,7 @@ M.spec_compare = function(p)
 	end
 	local NL = string.char(10)
 	local used, _, _, sockets = treeTab.specList[index]:CountAllocNodes()
-	local out = { index = index, active = index == treeTab.activeSpec, points = used, sockets = sockets, gold = null, refund = 0, refundAscendancy = 0, lines = array({}), rev = build.outputRevision }
+	local out = { index = index, active = index == treeTab.activeSpec, points = used, sockets = sockets, gold = null, refund = 0, refundAscendancy = 0, lines = array({}), rev = M._revision.now() }
 	local inCompare = false
 	for _, l in ipairs(tooltipPayload(tt).lines) do
 		local plain = tostring(l.text):gsub("%^x%x%x%x%x%x%x", ""):gsub("%^%d", "")
@@ -6466,7 +6472,7 @@ function gemUtil.scoreGems(group, gemIds, dpsField)
 end
 
 function gemUtil.gemDpsKey(groupIndex, dpsField)
-	return string.format("%d:%d:%s", build.outputRevision, groupIndex, dpsField)
+	return string.format("%d:%d:%s", M._revision.now(), groupIndex, dpsField)
 end
 
 -- Cached per (revision, group, field): ~0.7s cold single-threaded, free
@@ -6787,7 +6793,7 @@ M.gem_toggle_dps = function(p)
 			end
 		end
 	end
-	return { field = dpsField, base = base, gems = gems, rev = build.outputRevision }
+	return { field = dpsField, base = base, gems = gems, rev = M._revision.now() }
 end
 
 -- Every gem name with what kind of thing it is, for highlighting names in
@@ -8318,7 +8324,7 @@ M.item_preview = function(p)
 		end
 	end
 	return { tooltip = M.item_tooltip({ raw = p.raw, slotName = false, dbMode = false }), slots = slots,
-		generation = main.__reduxBuildGeneration, rev = build.outputRevision }
+		generation = main.__reduxBuildGeneration, rev = M._revision.now() }
 end
 
 -- PoB's Ctrl+D: whether item tooltips carry the "removing this item" lines.
@@ -11483,6 +11489,7 @@ end
 M.import_character = function(p)
 	local character = cmpUtil.characterData(p)
 	gearUtil.endOptimiserRuns()
+	M._revision.base = M._revision.now()
 	main:SetMode("BUILD", false, (type(p.name) == "string" and p.name) or character.name or "Imported character")
 	frame()
 	main.__reduxBuildGeneration = main.__reduxBuildGeneration + 1
