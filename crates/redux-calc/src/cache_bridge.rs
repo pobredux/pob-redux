@@ -338,10 +338,10 @@ pub fn ingest_mod_cache(
                                 id: parser.conds.is_channeled,
                                 neg: *neg,
                             });
-                        } else if *neg {
+                        } else if *neg || matches!(*skill_type, 1..=3) {
                             tags.push(ModTag::Condition {
                                 id: parser.ensure_cond(&skill_type_cond(*skill_type)),
-                                neg: true,
+                                neg: *neg,
                             });
                         } else if let Some((sf, skw)) = map_skill_type(game, *skill_type) {
                             extra_flags |= sf;

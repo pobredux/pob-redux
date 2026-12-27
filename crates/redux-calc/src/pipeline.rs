@@ -2521,13 +2521,8 @@ fn calculate_hand<B: BreakdownSink>(
         }
     };
 
-    let pride_phys_extra_inc = if base.reservation.has_pride {
-        store.sum(ModType::Inc, s.pride_phys_inc, &ctx, sink)
-    } else {
-        0.0
-    };
     let phys_inc =
-        melee_str_phys_inc + pride_phys_extra_inc + store.sum(ModType::Inc, s.phys_damage, &ctx, sink);
+        melee_str_phys_inc + store.sum(ModType::Inc, s.phys_damage, &ctx, sink);
     let phys_more = store.more(s.phys_damage, &ctx, sink);
     let fire_inc = store.sum(ModType::Inc, s.fire_damage, &ctx, sink);
     let fire_more = store.more(s.fire_damage, &ctx, sink);
@@ -2876,7 +2871,7 @@ fn calculate_hand<B: BreakdownSink>(
                 poison_stacks_configured: conds.poison_stacks_configured,
                 sources,
                 extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + trap_mine_inc + exert_inc,
-                extra_more: pulse_more * frenzy_more * exert_more * skill_rule_more,
+                extra_more: pulse_more * frenzy_more * exert_more * skill_rule_more * repeat_avg_more,
                 extra_ele_inc: nebulis_ele_inc,
                 extra_ele_more: eo_ele_more,
                 effect: (1.0 + ruthless / 300.0) * fist_of_war_more,
@@ -3389,7 +3384,7 @@ impl Poe1Ailments<'_> {
         let crit_multi = if store.flag(s.ailments_never_from_crit, self.ctx) {
             dot_multi(&ctx, sink)
         } else if store.flag(s.dot_multi_is_crit_multi, self.ctx) {
-            1.0 + (store.sum(ModType::Base, s.crit_multiplier, self.ctx, sink)
+            1.5 + (store.sum(ModType::Base, s.crit_multiplier, self.ctx, sink)
                 + store.sum(ModType::Base, s.enemy_crit_multi_taken, self.ctx, sink))
                 / 100.0
         } else {

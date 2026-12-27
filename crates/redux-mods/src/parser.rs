@@ -1206,6 +1206,7 @@ impl ModParser {
             (" while affected by malevolence", self.conds.affected_by_malevolence, false),
             (" while affected by precision", self.conds.affected_by_precision, false),
             (" while affected by pride", self.conds.affected_by_pride, false),
+            (" while using pride", self.conds.affected_by_pride, false),
             (" while affected by vitality", self.conds.affected_by_vitality, false),
             (" while affected by clarity", self.conds.affected_by_clarity, false),
             (" if there are no life modifiers on equipped body armour", self.conds.no_life_on_body_armour, false),
@@ -2089,10 +2090,6 @@ impl ModParser {
         self.register_one("#% more magnitude of poison you inflict", m(s.ailment_magnitude, ModType::More, arg0));
         self.register_one("#% more magnitude of damaging ailments", m(s.ailment_magnitude, ModType::More, arg0));
         self.register_one("#% increased duration of damaging ailments on enemies", m(s.ailment_duration, ModType::Inc, arg0));
-        self.register_one("#% increased damage with poison", mf(s.chaos_damage, ModType::Inc, arg0, ModFlags::AILMENT));
-        self.register_one("#% more damage with poison", mf(s.chaos_damage, ModType::More, arg0, ModFlags::AILMENT));
-        self.register_one("#% increased damage with bleeding", mf(s.phys_damage, ModType::Inc, arg0, ModFlags::AILMENT));
-        self.register_one("#% more damage with bleeding", mf(s.phys_damage, ModType::More, arg0, ModFlags::AILMENT));
         self.register_one("#% increased damage with ignite", mf(s.fire_damage, ModType::Inc, arg0, ModFlags::AILMENT));
         self.register_one("#% more damage with ignite", mf(s.fire_damage, ModType::More, arg0, ModFlags::AILMENT));
         self.register_one("#% increased chance to shock", m(s.shock_chance, ModType::Inc, arg0));
@@ -3252,10 +3249,6 @@ impl ModParser {
         self.register_one(
             "impales you inflict last # additional hits while using pride",
             m(s.pride_impale_stacks, ModType::Base, arg0),
-        );
-        self.register_one(
-            "#% increased physical damage while using pride",
-            m(s.pride_phys_inc, ModType::Inc, arg0),
         );
         self.register_one(
             "base critical hit chance for spells is #%",

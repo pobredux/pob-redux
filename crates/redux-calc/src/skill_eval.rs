@@ -361,7 +361,11 @@ pub fn apply_global_auras_and_buffs(
         for line in item.all_mod_lines() {
             let l = line.text.trim().to_ascii_lowercase();
             if l.contains("curse limit is equal to your maximum power charges") {
-                curse_limit = curse_limit.max(4);
+                let max_charges = 3.0 + store0.sum(ModType::Base, s.power_charges_max, ctx, &mut NoopBreakdown);
+                curse_limit = match build.game {
+                    Game::Poe1 => max_charges.max(0.0) as usize,
+                    Game::Poe2 => curse_limit.max(4),
+                };
             } else if l.contains("additional curse") && !l.contains("you can apply") {
                 curse_limit += 1;
             }
@@ -391,6 +395,10 @@ pub fn apply_global_auras_and_buffs(
         .iter()
         .map(|grp| with_slot_supports(build, skills, &skill_set.groups, grp).filter(|_| build.game == Game::Poe1))
         .collect();
+    let curse_slots = match build.game {
+        Game::Poe1 => curses_within_limit(build, skills, &skill_set.groups, &linked_groups, curse_limit),
+        Game::Poe2 => FxHashMap::default(),
+    };
     for (g_idx, grp) in skill_set.groups.iter().enumerate() {
         if !grp.enabled {
             continue;
@@ -402,11 +410,7 @@ pub fn apply_global_auras_and_buffs(
             parser,
             group: grp,
         };
-        let inactive_swap = grp.slot.as_deref().is_some_and(|slot| match active_ws {
-            2 => matches!(slot, "Weapon 1" | "Weapon 2" | "Weapon 1 Set 3" | "Weapon 2 Set 3"),
-            3 => matches!(slot, "Weapon 1" | "Weapon 2" | "Weapon 1 Swap" | "Weapon 2 Swap"),
-            _ => matches!(slot, "Weapon 1 Swap" | "Weapon 2 Swap" | "Weapon 1 Set 3" | "Weapon 2 Set 3"),
-        });
+        let inactive_swap = grp.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, active_ws));
         if inactive_swap {
             if build.game == Game::Poe2 {
                 let has_swap_buff = grp.gems.iter().any(|g| {
@@ -785,6 +789,10 @@ pub fn apply_global_auras_and_buffs(
                     }
                 }
             }
+            let curse_slot = curse_slots.get(eff.id.as_str());
+            if curse_slot.is_some_and(|&socket| socket != (g_idx, gem_idx)) {
+                continue;
+            }
             if !applied_skills.insert(eff.id.as_str()) {
                 continue;
             }
@@ -797,7 +805,11 @@ pub fn apply_global_auras_and_buffs(
                         .any(|t| eff.has_skill_type(t) || scope.supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|a| a == t)));
                     ctx.set_condition(cond, !passive);
                 }
-                if !is_mark && curses_applied >= curse_limit {
+                let over_limit = match build.game {
+                    Game::Poe1 => curse_slot.is_none(),
+                    Game::Poe2 => !is_mark && curses_applied >= curse_limit,
+                };
+                if over_limit {
                     continue;
                 }
                 let mut applied_any = false;
@@ -875,6 +887,7 @@ pub fn apply_global_auras_and_buffs(
                                     let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
                                     Some((s.enemy_chaos_taken, mty))
                                 }
+                                "BuffExpireFaster" => Some((s.enemy_buff_expire, ModType::More)),
                                 "SelfExtraCritChance" | "SelfCritChance" => Some((s.enemy_crit_chance_taken, ModType::Base)),
                                 "SelfCritMultiplier" => Some((s.enemy_crit_multi_taken, ModType::Base)),
                                 "SelfBleedChance" => Some((s.enemy_self_bleed_chance, ModType::Base)),
@@ -1176,7 +1189,11 @@ pub fn apply_global_auras_and_buffs(
                                 let s = parser.stats;
                                 let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
                                 match name.as_str() {
-                                    "PhysicalDamageTaken" => mod_db.add(Modifier::new(s.enemy_phys_taken, mty, scaled).with_source(src_id)),
+                                    "PhysicalDamageTaken" => mod_db.add(
+                                        Modifier::new(s.enemy_phys_taken, mty, scaled)
+                                            .with_flags(ModFlags::from_bits_truncate(*flags) & ModFlags::HIT, KeywordFlags::empty())
+                                            .with_source(src_id),
+                                    ),
                                     "Damage" => mod_db.add(Modifier::new(s.enemy_damage, mty, scaled).with_source(src_id)),
                                     "DamageTaken" => mod_db.add(Modifier::new(s.enemy_damage_taken, mty, scaled).with_source(src_id)),
                                     "ProjectileDamageTaken" => mod_db.add(Modifier::new(s.enemy_proj_taken, mty, scaled).with_source(src_id)),
@@ -1760,10 +1777,14 @@ fn socketed_item_reservation_mods(build: &Build, slot: Option<&str>) -> (bool, f
 const DOEDRE_FROG_RATE: f64 = 8.0;
 
 fn slots_supporting<'a>(build: &'a Build, target: &str) -> Vec<&'a str> {
-    let linked_to = |line: &str| match line.trim().to_ascii_lowercase().as_str() {
-        "socketed support gems can also support skills from your main hand" => Some("Weapon 1"),
-        "socketed support gems can also support skills from equipped body armour" => Some("Body Armour"),
-        _ => None,
+    let linked_to = |line: &str| {
+        let line = line.trim().to_ascii_lowercase();
+        let source = line.strip_prefix("socketed support gems can also support skills from ")?;
+        match source.trim_start_matches("your ").trim_start_matches("equipped ") {
+            "main hand" => Some("Weapon 1"),
+            "body armour" => Some("Body Armour"),
+            _ => None,
+        }
     };
     build
         .equipped_items()
@@ -1771,6 +1792,130 @@ fn slots_supporting<'a>(build: &'a Build, target: &str) -> Vec<&'a str> {
         .filter(|(_, item)| item.all_mod_lines().any(|line| linked_to(&line.text) == Some(target)))
         .map(|(slot, _)| slot)
         .collect()
+}
+
+fn is_swapped_out(slot: &str, active_weapon_set: u32) -> bool {
+    match active_weapon_set {
+        2 => matches!(slot, "Weapon 1" | "Weapon 2" | "Weapon 1 Set 3" | "Weapon 2 Set 3"),
+        3 => matches!(slot, "Weapon 1" | "Weapon 2" | "Weapon 1 Swap" | "Weapon 2 Swap"),
+        _ => matches!(slot, "Weapon 1 Swap" | "Weapon 2 Swap" | "Weapon 1 Set 3" | "Weapon 2 Set 3"),
+    }
+}
+
+fn curse_priority(name: &str, group: &redux_core::SocketGroup, gem_idx: usize, is_aura: bool) -> usize {
+    const NAMES: [&str; 13] = [
+        "Temporal Chains",
+        "Enfeeble",
+        "Vulnerability",
+        "Elemental Weakness",
+        "Flammability",
+        "Frostbite",
+        "Conductivity",
+        "Despair",
+        "Punishment",
+        "Warlord's Mark",
+        "Assassin's Mark",
+        "Sniper's Mark",
+        "Poacher's Mark",
+    ];
+    const SLOTS: [&str; 10] = [
+        "Weapon 1",
+        "Amulet",
+        "Helmet",
+        "Weapon 2",
+        "Body Armour",
+        "Gloves",
+        "Boots",
+        "Ring 1",
+        "Ring 2",
+        "Ring 3",
+    ];
+    let rank = |list: &[&str], wanted: &str| list.iter().position(|entry| *entry == wanted).map_or(0, |at| at + 1);
+    let from_item = group.source.is_some();
+    let slot = group.slot.as_deref().unwrap_or_default().trim_end_matches(" Swap");
+    let slot = if from_item && slot.starts_with("Ring") { "Ring 1" } else { slot };
+    let socket = if from_item { 1 } else { (gem_idx + 1).min(8) };
+    let source = match (is_aura, from_item) {
+        (true, _) => 20_000,
+        (false, true) => 11_000,
+        (false, false) => 0,
+    };
+    rank(&NAMES, name) + socket * 100 + rank(&SLOTS, slot) * 1000 + source
+}
+
+fn grants_curse(skills: &SkillDatabase, eff: &GrantedEffectDef) -> bool {
+    eff.stats
+        .iter()
+        .chain(eff.constant_stats.iter().map(|(name, _)| name))
+        .flat_map(|name| skills.stat_mappings(eff, name).unwrap_or(&[]))
+        .any(|m| match m {
+            SkillModMapping::Mod { global_effect, .. } | SkillModMapping::Flag { global_effect, .. } => {
+                global_effect.as_deref() == Some("Curse")
+            }
+            _ => false,
+        })
+}
+
+struct SlottedCurse<'a> {
+    id: &'a str,
+    priority: usize,
+    is_mark: bool,
+    socket: (usize, usize),
+}
+
+fn curses_within_limit<'a>(
+    build: &Build,
+    skills: &'a SkillDatabase,
+    groups: &[redux_core::SocketGroup],
+    linked_groups: &[Option<redux_core::SocketGroup>],
+    limit: usize,
+) -> FxHashMap<&'a str, (usize, usize)> {
+    let active_set = build.active_weapon_set();
+    let mut slotted: Vec<SlottedCurse<'a>> = Vec::new();
+    for (g_idx, group) in groups.iter().enumerate() {
+        if !group.enabled || group.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, active_set)) {
+            continue;
+        }
+        let supports: Vec<&GrantedEffectDef> = linked_groups[g_idx]
+            .as_ref()
+            .unwrap_or(group)
+            .gems
+            .iter()
+            .filter(|gem| gem.enabled)
+            .filter_map(|gem| skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec))
+            .filter(|eff| eff.support)
+            .collect();
+        for (gem_idx, gem) in group.gems.iter().enumerate().filter(|(_, gem)| gem.enabled) {
+            for eff in buff_effects(build.game, skills, gem) {
+                let is_mark = eff.is_mark();
+                if eff.support || !(eff.is_curse() || is_mark) || !grants_curse(skills, eff) {
+                    continue;
+                }
+                let is_aura = eff.has_skill_type("Aura")
+                    || supports
+                        .iter()
+                        .any(|sup| sup.add_skill_types.iter().any(|ty| ty == "Aura") && sup.can_support(build.game, eff));
+                let curse = SlottedCurse {
+                    id: &eff.id,
+                    priority: curse_priority(&eff.name, group, gem_idx, is_aura),
+                    is_mark,
+                    socket: (g_idx, gem_idx),
+                };
+                if let Some(same) = slotted.iter_mut().find(|other| other.id == curse.id) {
+                    if same.priority < curse.priority {
+                        *same = curse;
+                    }
+                } else if is_mark && slotted.iter().any(|other| other.is_mark) {
+                    continue;
+                } else if slotted.len() < limit {
+                    slotted.push(curse);
+                } else if let Some(weaker) = slotted.iter_mut().rev().find(|other| other.priority < curse.priority) {
+                    *weaker = curse;
+                }
+            }
+        }
+    }
+    slotted.into_iter().map(|curse| (curse.id, curse.socket)).collect()
 }
 
 fn with_slot_supports(

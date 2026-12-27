@@ -441,12 +441,13 @@ impl CalcedBase {
         let mut main_weapon: Option<LocalWeaponStats> = None;
         let mut offhand_weapon: Option<(LocalWeaponStats, &str)> = None;
         let mut mastery_counts: Vec<(redux_mods::StatId, f64)> = Vec::new();
+        let mut conquest = Conquest::default();
 
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
             let ws = build.active_weapon_set();
             let mut resolved_nodes =
                 spec.resolved_stat_lines(tree, ws, &build.class_name, &build.ascend_class_name);
-            let conquest = Conquest::find(build, spec, tree, bases);
+            conquest = Conquest::find(build, spec, tree, bases);
             conquest.rewrite(&mut resolved_nodes);
             let granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
             let conversions = if build.game == Game::Poe1 { radius_conversions(build, parser) } else { Vec::new() };
@@ -722,8 +723,8 @@ impl CalcedBase {
                 }
                 if let Some(notable_name) = text.strip_prefix("Allocates ") {
                     if let Some(node) = tree.and_then(|t| t.notable_by_name(notable_name)) {
-                        for nline in &node.stats {
-                            let parsed = parser.parse_line(nline, 200_000 + node.id);
+                        for nline in conquest.granted_by(node) {
+                            let parsed = parser.parse_line(&nline, 200_000 + node.id);
                             mod_db.extend(parsed.mods);
                         }
                     }
@@ -807,6 +808,7 @@ impl CalcedBase {
                     }
                 }
                 for mut m in parsed.mods {
+                    count_own_sockets(&mut m, parser, item);
                     if let (Some(generic), Some(hand)) = (generic_hand, slot_hand) {
                         for tag in &mut m.tags {
                             if let ModTag::Condition { id, .. } = tag {
@@ -981,6 +983,9 @@ impl CalcedBase {
 
         let dual_wielding = has_weapon1 && has_weapon2_weapon;
         let mut ctx = EvalContext::with_flags(weapon_skill.flags, weapon_skill.keyword_flags);
+        for (stat, count) in mastery_counts {
+            ctx.set_stat_value(stat, count);
+        }
         crate::gear_state::apply_gear_state(build, bases, parser, &mut ctx);
         ctx.set_condition(parser.conds.average_repeat, true);
         ctx.set_condition(parser.conds.using_shield, using_shield);
@@ -1364,9 +1369,6 @@ impl CalcedBase {
                 ground.tags.push(ModTag::Condition { id, neg: false });
                 mod_db.add(ground);
             }
-        }
-        for (stat, count) in mastery_counts {
-            ctx.set_stat_value(stat, count);
         }
         apply_shrines(build, parser, &ctx, &mut mod_db);
         apply_pantheon(build, parser, &mut mod_db);
@@ -2209,6 +2211,17 @@ fn shares_only_with_allies(line: &str) -> bool {
     ["allies within ", "nearby allies ", "nearby allies' "].iter().any(|prefix| line.starts_with(prefix))
 }
 
+fn count_own_sockets(modifier: &mut Modifier, parser: &ModParser, item: &Item) {
+    for (letter, colour) in [('R', "Red"), ('G', "Green"), ('B', "Blue"), ('W', "White")] {
+        let own = crate::cache_bridge::resolve_multiplier_stat(parser, &format!("{colour}SocketIn{{SlotName}}"));
+        let is_own = |tag: &ModTag| matches!(tag, ModTag::Multiplier { stat, .. } if Some(*stat) == own);
+        if modifier.tags.iter().any(is_own) {
+            modifier.tags.retain(|tag| !is_own(tag));
+            modifier.value *= item.sockets.matches(letter).count() as f64;
+        }
+    }
+}
+
 fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
     const SLOTS: [&str; 6] = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots"];
     if build.game != Game::Poe1 {
@@ -2259,6 +2272,7 @@ fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mo
                 parsed = parser.parse_line(&spoken, source).mods;
             }
             for mut m in parsed {
+                count_own_sockets(&mut m, parser, item);
                 if m.stat == s.scorch_base {
                     m.stat = s.scorch_override;
                     m.value *= 1.0 + scorch_inc / 100.0;
@@ -2654,6 +2668,15 @@ impl Conquest {
     fn added(&self, node: u32) -> Vec<(u32, String)> {
         let lines = self.nodes.get(&node).map(|change| change.lines.as_slice()).unwrap_or_default();
         lines.iter().map(|line| (node, line.clone())).collect()
+    }
+
+    fn granted_by(&self, node: &redux_core::Node) -> Vec<String> {
+        let mut lines: Vec<(u32, String)> = node.stats.iter().map(|line| (node.id, line.clone())).collect();
+        self.rewrite(&mut lines);
+        if lines.is_empty() {
+            lines = self.added(node.id);
+        }
+        lines.into_iter().map(|(_, line)| line).collect()
     }
 
     fn rewrite(&self, lines: &mut Vec<(u32, String)>) {

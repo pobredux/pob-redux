@@ -4450,7 +4450,7 @@ dependencies = [
 
 [[package]]
 name = "redux-calc"
-version = "0.9.68"
+version = "0.9.70"
 dependencies = [
  "redux-core",
  "redux-data",
@@ -4462,7 +4462,7 @@ dependencies = [
 
 [[package]]
 name = "redux-core"
-version = "0.9.68"
+version = "0.9.70"
 dependencies = [
  "base64 0.23.1",
  "flate2",
@@ -4475,7 +4475,7 @@ dependencies = [
 
 [[package]]
 name = "redux-data"
-version = "0.9.68"
+version = "0.9.70"
 dependencies = [
  "crc32fast",
  "flate2",
@@ -4489,7 +4489,7 @@ dependencies = [
 
 [[package]]
 name = "redux-engine"
-version = "0.9.68"
+version = "0.9.70"
 dependencies = [
  "anyhow",
  "clap",
@@ -4508,7 +4508,7 @@ dependencies = [
 
 [[package]]
 name = "redux-mods"
-version = "0.9.68"
+version = "0.9.70"
 dependencies = [
  "bitflags 2.13.2",
  "bumpalo",
@@ -4521,7 +4521,7 @@ dependencies = [
 
 [[package]]
 name = "redux-opt"
-version = "0.9.68"
+version = "0.9.70"
 dependencies = [
  "bumpalo",
  "rayon",
@@ -4534,7 +4534,7 @@ dependencies = [
 
 [[package]]
 name = "redux-upstream-watch"
-version = "0.9.68"
+version = "0.9.70"
 dependencies = [
  "anyhow",
  "clap",
