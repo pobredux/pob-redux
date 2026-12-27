@@ -46,6 +46,16 @@ export async function loadToolDefs(): Promise<ToolDef[]> {
 }
 
 /**
+ * Why a call must not run, or null if it may. A model can call a tool it was
+ * never offered, and `ai_call_tool` runs anything in the registry. `defs` is
+ * every tool the panel may use, so one that is not loaded yet still runs.
+ */
+export function refuseCall(defs: ToolDef[], name: string): string | null {
+  if (name === FIND_TOOLS || defs.some((d) => d.name === name)) return null;
+  return `${name} is not available in the assistant.`;
+}
+
+/**
  * AI SDK tools with no `execute`. The loop runs them itself so a write can be
  * held for approval first — an `execute` callback would fire before the user
  * could decline.

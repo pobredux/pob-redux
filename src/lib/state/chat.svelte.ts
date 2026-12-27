@@ -33,6 +33,7 @@ import {
   FIND_TOOLS,
   FIND_TOOLS_DEF,
   loadToolDefs,
+  refuseCall,
   toToolSet,
   type ToolDef,
 } from "$lib/ai/tools";
@@ -2039,6 +2040,17 @@ class ChatStore {
             lookup: lookups.has(call.toolName),
             status: "running",
           };
+          const refusal = refuseCall(this.defs, call.toolName);
+          if (refusal) {
+            this.turns = [...this.turns, { ...turn, status: "error", error: refusal }];
+            outputs.push({
+              type: "tool-result",
+              toolName: call.toolName,
+              toolCallId: call.toolCallId,
+              output: { type: "text", value: `Error: ${refusal}` },
+            });
+            continue;
+          }
           if (this.asks(turn)) turn.status = "awaiting";
           this.turns = [...this.turns, turn];
 
