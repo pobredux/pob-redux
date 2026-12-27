@@ -53,6 +53,10 @@ pub struct Item {
     pub evasion_percentile: Option<f64>,
     pub es_percentile: Option<f64>,
     pub corrupted: bool,
+    #[serde(default)]
+    pub limit: Option<u32>,
+    #[serde(default)]
+    pub radius: Option<String>,
     pub fractured: bool,
     pub crafted: bool,
     pub influences: Vec<String>,
@@ -156,6 +160,14 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
             item.corrupted = true;
             continue;
         }
+        if let Some(radius) = line.strip_prefix("Radius: ") {
+            item.radius = Some(radius.trim().to_string());
+            continue;
+        }
+        if let Some(limit) = line.strip_prefix("Limited to: ") {
+            item.limit = limit.split_whitespace().next().and_then(|n| n.parse().ok());
+            continue;
+        }
         if line == "Fractured Item" {
             item.fractured = true;
             continue;
@@ -170,9 +182,7 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         let mut line_owned = line.to_string();
         while idx < lines.len() {
             let next = lines[idx];
-            if next.starts_with(|c: char| c.is_ascii_lowercase())
-                && !next.starts_with('{')
-            {
+            if continues_previous_line(next) {
                 line_owned.push(' ');
                 line_owned.push_str(next);
                 idx += 1;
@@ -495,6 +505,13 @@ impl Item {
     pub fn all_mod_lines(&self) -> impl Iterator<Item = &ItemModLine> {
         self.implicits.iter().chain(self.explicits.iter())
     }
+}
+
+fn continues_previous_line(line: &str) -> bool {
+    let own_line = line.starts_with("nearby Enemies ")
+        || line.starts_with("nearby Allies ")
+        || (line.contains('_') && !line.contains(' '));
+    line.starts_with(|c: char| c.is_ascii_lowercase()) && !own_line
 }
 
 #[cfg(test)]

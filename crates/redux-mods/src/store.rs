@@ -9,6 +9,8 @@ pub struct BreakdownEntry {
 }
 
 pub trait BreakdownSink {
+    #[inline(always)]
+    fn begin(&mut self, _stat: StatId, _ty: ModType) {}
     fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32);
 }
 
@@ -119,6 +121,10 @@ impl ModDb {
         }
     }
 
+    pub fn into_modifiers(self) -> Vec<Modifier> {
+        self.buckets.into_iter().flatten().collect()
+    }
+
     #[inline(always)]
     pub fn slice(&self, stat: StatId) -> &[Modifier] {
         self.buckets
@@ -165,6 +171,7 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
                     }
                     scale *= mult;
                 }
+                ModTag::TotalLimit(limit) => scale = scale.min(limit / m.value.abs().max(1e-9)),
                 ModTag::PercentStat { stat, percent } => {
                     let v = ctx.stat_value(stat) * (percent / 100.0);
                     if v <= 0.0 {
@@ -185,6 +192,18 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
                     } else if v < threshold {
                         return None;
                     }
+                }
+                ModTag::Ramp { stat, from, to } => {
+                    let v = ctx.stat_value_opt(stat)?;
+                    let (x0, y0) = (f64::from(from.0), f64::from(from.1));
+                    let (x1, y1) = (f64::from(to.0), f64::from(to.1));
+                    scale *= if v <= x0 {
+                        y0
+                    } else if v >= x1 {
+                        y1
+                    } else {
+                        y0 + (y1 - y0) * (v - x0) / (x1 - x0)
+                    };
                 }
             }
         }
@@ -220,6 +239,7 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         sink: &mut B,
     ) -> f64 {
         let mut total = 0.0;
+        sink.begin(stat, ty);
         self.for_each_matching(stat, ty, ctx, |v, src| {
             total += v;
             sink.record(stat, ty, v, src);
@@ -234,6 +254,7 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         sink: &mut B,
     ) -> f64 {
         let mut prod = 1.0;
+        sink.begin(stat, ModType::More);
         self.for_each_matching(stat, ModType::More, ctx, |v, src| {
             prod *= (1.0 + v / 100.0).max(0.0);
             sink.record(stat, ModType::More, v, src);
@@ -267,6 +288,18 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         } else {
             None
         }
+    }
+
+    pub fn highest(&self, stat: StatId, ctx: &EvalContext) -> f64 {
+        let mut best = 0.0f64;
+        self.for_each_matching(stat, ModType::Override, ctx, |v, _| best = best.max(v));
+        best
+    }
+
+    pub fn largest_base(&self, stat: StatId, ctx: &EvalContext) -> f64 {
+        let mut best = 0.0f64;
+        self.for_each_matching(stat, ModType::Base, ctx, |v, _| best = best.max(v.abs()));
+        best
     }
 
     pub fn calc_value<B: BreakdownSink>(

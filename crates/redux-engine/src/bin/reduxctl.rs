@@ -10,7 +10,7 @@ use redux_calc::{calculate, CalcedBase, SkillInput};
 use redux_core::{parse_build_xml, EngineBackend, Game};
 use redux_data::{compiler::compile_tree_into_pack, read_pack, write_pack, GameDataPack};
 use redux_engine::ReduxEngine;
-use redux_mods::{normalize_numbers, NoopBreakdown};
+use redux_mods::{normalize_numbers, BreakdownSink, ModType, NoopBreakdown, StatId};
 use redux_opt::{scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
@@ -78,7 +78,25 @@ enum Cmd {
         limit: Option<usize>,
         #[arg(long)]
         diagnose: Option<String>,
+        #[arg(long)]
+        dump: Option<PathBuf>,
     },
+}
+
+#[derive(Default)]
+struct QuerySink {
+    query: usize,
+    entries: Vec<(usize, StatId, ModType, f64, u32)>,
+}
+
+impl BreakdownSink for QuerySink {
+    fn begin(&mut self, _stat: StatId, _ty: ModType) {
+        self.query += 1;
+    }
+
+    fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32) {
+        self.entries.push((self.query, stat, ty, effective_value, source_id));
+    }
 }
 
 fn main() -> Result<()> {
@@ -302,6 +320,7 @@ fn main() -> Result<()> {
             core_only,
             limit,
             diagnose,
+            dump,
         } => {
             let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
             let t0 = Instant::now();
@@ -360,6 +379,7 @@ fn main() -> Result<()> {
             ];
 
             let unparsed: Mutex<FxHashMap<String, usize>> = Mutex::new(FxHashMap::default());
+            let dump_rows: Mutex<Vec<String>> = Mutex::new(Vec::new());
             let diag_rows: Mutex<Vec<Value>> = Mutex::new(Vec::new());
             let skill_ratios: Mutex<FxHashMap<String, Vec<(f64, String)>>> =
                 Mutex::new(FxHashMap::default());
@@ -391,7 +411,31 @@ fn main() -> Result<()> {
                         attrs,
                         SkillInput::default(),
                     );
-                    let out = calculate(&base, &[], &mut NoopBreakdown);
+                    let out = if dump.is_some() {
+                        let mut sink = QuerySink::default();
+                        let out = calculate(&base, &[], &mut sink);
+                        let mods: Vec<Value> = sink
+                            .entries
+                            .iter()
+                            .map(|&(query, stat, ty, value, source)| {
+                                json!([eng.stat_name(stat), format!("{ty:?}"), value, source, query])
+                            })
+                            .collect();
+                        let row = json!({
+                            "id": id,
+                            "xml": rel_xml,
+                            "skill": base.skill,
+                            "enemy": base.enemy,
+                            "out": out,
+                            "mods": mods,
+                        });
+                        if let Ok(mut d) = dump_rows.lock() {
+                            d.push(row.to_string());
+                        }
+                        out
+                    } else {
+                        calculate(&base, &[], &mut NoopBreakdown)
+                    };
 
                     let mut local_miss: FxHashMap<String, usize> = FxHashMap::default();
                     if let Some(spec) = build.active_spec_ref() {
@@ -499,6 +543,10 @@ fn main() -> Result<()> {
                     Some(errs)
                 })
                 .collect();
+
+            if let Some(path) = &dump {
+                std::fs::write(path, dump_rows.into_inner().unwrap_or_default().join("\n"))?;
+            }
 
             let mut evaluated = 0usize;
             for r in results.into_iter().flatten() {

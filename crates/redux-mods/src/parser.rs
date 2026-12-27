@@ -1,8 +1,8 @@
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 use smallvec::SmallVec;
 
 use crate::{
-    KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId, StatInterner, WellKnownConds,
+    CondId, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId, StatInterner, WellKnownConds,
     WellKnownStats,
 };
 
@@ -29,9 +29,48 @@ pub struct ParseResult {
     pub recognized: bool,
 }
 
+#[derive(Clone, Copy, Debug)]
+pub enum ConfigTarget {
+    Condition(CondId, Option<(f64, f64)>),
+    Fixed(StatId, f64),
+    Input(StatId, f64),
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub enum ItemTestKind {
+    Text(String),
+    Rarity(String),
+    Name(String),
+}
+
+#[derive(Clone, Debug)]
+pub struct ItemTest {
+    pub slot: String,
+    pub both_slots: bool,
+    pub neg: bool,
+    pub kind: ItemTestKind,
+    pub cond: CondId,
+}
+
+#[derive(Clone, Debug)]
+pub struct GemProperty {
+    pub key: String,
+    pub keywords: Vec<String>,
+    pub stat: StatId,
+}
+
 pub struct ModParser {
     pub stats: WellKnownStats,
     pub conds: WellKnownConds,
+    pub config_targets: FxHashMap<String, Vec<ConfigTarget>>,
+    pub config_default_on: Vec<String>,
+    pub item_tests: Vec<ItemTest>,
+    pub gem_properties: Vec<GemProperty>,
+    pub skill_type_conds: FxHashMap<String, CondId>,
+    named_conds: FxHashMap<String, CondId>,
+    named_multipliers: FxHashMap<String, StatId>,
+    condition_flags: FxHashMap<String, (StatId, CondId)>,
+    inert: FxHashSet<String>,
     exact: FxHashMap<String, SmallVec<[Modifier; 3]>>,
     templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
 }
@@ -43,11 +82,107 @@ impl ModParser {
         let mut p = Self {
             stats,
             conds,
+            config_targets: FxHashMap::default(),
+            config_default_on: Vec::new(),
+            item_tests: Vec::new(),
+            gem_properties: Vec::new(),
+            skill_type_conds: FxHashMap::default(),
+            named_conds: FxHashMap::default(),
+            named_multipliers: FxHashMap::default(),
+            condition_flags: FxHashMap::default(),
+            inert: FxHashSet::default(),
             exact: FxHashMap::default(),
             templates: FxHashMap::default(),
         };
         p.register_builtin_rules();
         p
+    }
+
+    pub fn cond_id(&self, var: &str) -> Option<CondId> {
+        self.conds
+            .by_pob_var(var)
+            .or_else(|| self.named_conds.get(var).copied())
+    }
+
+    pub fn ensure_cond(&mut self, var: &str) -> CondId {
+        if let Some(id) = self.cond_id(var) {
+            return id;
+        }
+        let id = CondId(self.conds.unknown_false.0 + 1 + self.named_conds.len() as u32);
+        self.named_conds.insert(var.to_string(), id);
+        id
+    }
+
+    pub fn ensure_item_test(
+        &mut self,
+        slot: &str,
+        both_slots: bool,
+        neg: bool,
+        kind: ItemTestKind,
+    ) -> CondId {
+        let name = format!("Item:{slot}:{both_slots}:{neg}:{kind:?}");
+        if let Some(id) = self.cond_id(&name) {
+            return id;
+        }
+        let cond = self.ensure_cond(&name);
+        self.item_tests.push(ItemTest {
+            slot: slot.to_string(),
+            both_slots,
+            neg,
+            kind,
+            cond,
+        });
+        cond
+    }
+
+    pub fn named_multiplier(&self, var: &str) -> Option<StatId> {
+        self.named_multipliers.get(var).copied()
+    }
+
+    pub fn ensure_condition_flag(&mut self, name: &str, interner: &mut StatInterner) {
+        let var = match (name.strip_prefix("Enemy:Condition:"), name.strip_prefix("Condition:")) {
+            (Some(var), _) if !var.starts_with("Enemy") => format!("Enemy{var}"),
+            (Some(var), _) | (_, Some(var)) => var.to_string(),
+            _ => return,
+        };
+        if self.condition_flags.contains_key(name) || !self.resolve_pob_stat(name, None).is_empty() {
+            return;
+        }
+        let entry = (interner.intern(name), self.ensure_cond(&var));
+        self.condition_flags.insert(name.to_string(), entry);
+    }
+
+    pub fn condition_flags(&self) -> Vec<(StatId, CondId)> {
+        let mut flags: Vec<_> = self.condition_flags.values().copied().collect();
+        flags.sort_unstable();
+        flags
+    }
+
+    pub fn ensure_multiplier(&mut self, var: &str, interner: &mut StatInterner) -> StatId {
+        let id = interner.intern(&format!("Multiplier:{var}"));
+        self.named_multipliers.insert(var.to_string(), id);
+        id
+    }
+
+    pub fn ensure_gem_property(&mut self, name: &str, interner: &mut StatInterner) -> Option<StatId> {
+        let (key, keywords) = name.strip_prefix("GemProperty:")?.split_once(':')?;
+        let stat = interner.intern(name);
+        if !self.gem_properties.iter().any(|p| p.stat == stat) {
+            self.gem_properties.push(GemProperty {
+                key: key.to_string(),
+                keywords: keywords.split('|').map(str::to_string).collect(),
+                stat,
+            });
+        }
+        Some(stat)
+    }
+
+    pub fn register_inert(&mut self, text: &str) {
+        let key = text.trim().trim_end_matches('.').to_ascii_lowercase();
+        let (norm, _) = normalize_numbers(&key);
+        if !self.templates.contains_key(&norm) && !self.exact.contains_key(&key) {
+            self.inert.insert(norm);
+        }
     }
 
     pub fn register_exact(&mut self, text: &str, mods: SmallVec<[Modifier; 3]>) {
@@ -75,6 +210,14 @@ impl ModParser {
     pub fn register_template_if_absent(&mut self, pattern: &str, tmpls: SmallVec<[ModTemplate; 3]>) {
         let key = pattern.to_ascii_lowercase();
         self.templates.entry(key).or_insert(tmpls);
+    }
+
+    pub fn has_template(&self, pattern: &str) -> bool {
+        self.templates.contains_key(pattern)
+    }
+
+    pub fn condition_flag(&self, name: &str) -> Option<StatId> {
+        self.condition_flags.get(name).map(|&(stat, _)| stat)
     }
 
     pub fn template_count(&self) -> usize {
@@ -162,7 +305,8 @@ impl ModParser {
             "ArmourAndEvasion" => out.extend([s.armour, s.evasion]),
             "ArmourAndEnergyShield" => out.extend([s.armour, s.energy_shield]),
             "EvasionAndEnergyShield" => out.extend([s.evasion, s.energy_shield]),
-            "Defences" => out.extend([s.armour, s.evasion, s.energy_shield]),
+            "Body ArmourESAndArmour" => out.extend([s.armour_from_body, s.es_from_body]),
+            "Defences" => out.extend([s.armour, s.evasion, s.energy_shield, s.ward]),
             "DeflectionRating" => out.push(s.deflection),
             "EvasionGainAsDeflection" => out.push(s.deflection_from_evasion_pct),
             "DeflectEffect" => out.push(s.deflect_effect),
@@ -250,10 +394,10 @@ impl ModParser {
             "PhysicalDamageGainAsCold" => out.push(s.phys_as_extra_cold),
             "PhysicalDamageGainAsLightning" => out.push(s.phys_as_extra_lightning),
             "PhysicalDamageGainAsChaos" => out.push(s.phys_as_extra_chaos),
-            "DamageGainAsFire" => out.push(s.all_as_extra_fire),
-            "DamageGainAsCold" => out.push(s.all_as_extra_cold),
-            "DamageGainAsLightning" => out.push(s.all_as_extra_lightning),
-            "DamageGainAsChaos" => out.push(s.all_as_extra_chaos),
+            "DamageGainAsFire" | "SkillDamageGainAsFire" => out.push(s.all_as_extra_fire),
+            "DamageGainAsCold" | "SkillDamageGainAsCold" => out.push(s.all_as_extra_cold),
+            "DamageGainAsLightning" | "SkillDamageGainAsLightning" => out.push(s.all_as_extra_lightning),
+            "DamageGainAsChaos" | "SkillDamageGainAsChaos" => out.push(s.all_as_extra_chaos),
             "ElementalDamageGainAsFire" => out.push(s.ele_as_extra_fire),
             "ElementalDamageGainAsCold" => out.push(s.ele_as_extra_cold),
             "ElementalDamageGainAsLightning" => out.push(s.ele_as_extra_lightning),
@@ -276,9 +420,9 @@ impl ModParser {
             "ChaosPenetration" => out.push(s.chaos_penetration),
             "ElementalPenetration" => out.push(s.elemental_penetration),
             "HitsInvertEleResChance" | "InvertEleResChance" => out.push(s.invert_ele_res_chance),
-            "IgnoreFireResistance" => out.push(s.ignore_fire_res),
-            "IgnoreColdResistance" => out.push(s.ignore_cold_res),
-            "IgnoreLightningResistance" => out.push(s.ignore_lightning_res),
+            "IgnoreFireResistance" | "Enemy:SelfIgnoreFireResistance" => out.push(s.ignore_fire_res),
+            "IgnoreColdResistance" | "Enemy:SelfIgnoreColdResistance" => out.push(s.ignore_cold_res),
+            "IgnoreLightningResistance" | "Enemy:SelfIgnoreLightningResistance" => out.push(s.ignore_lightning_res),
             "IgnoreElementalResistances" => out.push(s.ignore_ele_res),
             "TransfigurationOfBody" => out.push(s.transfig_body),
             "TransfigurationOfMind" => out.push(s.transfig_mind),
@@ -300,6 +444,236 @@ impl ModParser {
             "AreaOfEffect" => out.push(s.area_of_effect),
             "Duration" => out.push(s.duration),
             "CooldownRecovery" => out.push(s.cooldown_recovery),
+            "DPS" => out.push(s.dps),
+            "AftershockChance" => out.push(s.aftershock_chance),
+            "AftershockDamage" => out.push(s.aftershock_damage),
+            "AllAftershockDamage" => out.push(s.all_aftershock_damage),
+            "EmpoweredIncrease" => out.push(s.empowered_increase),
+            "WarcrySpeed" => out.push(s.warcry_speed),
+            "ProjectileSpeed" => out.push(s.projectile_speed),
+            "TotemsSummoned" => out.push(s.totems_summoned),
+            "Unexciting" => out.push(s.unexciting),
+            "ExtremeLuck" => out.push(s.extreme_luck),
+            "PhysicalLuckyHitsChance" => out.push(s.lucky_phys_chance),
+            "ColdLuckyHits" => out.push(s.lucky_cold_hits),
+            "FireLuckyHits" => out.push(s.lucky_fire_hits),
+            "ChaosLuckyHits" => out.push(s.lucky_chaos_hits),
+            "LightningLuckHits" => out.push(s.lucky_lightning_hits),
+            "ElementalLuckHits" => out.push(s.lucky_ele_hits),
+            "LightningNoCritLucky" => out.push(s.lucky_lightning_non_crits),
+            "CritLucky" => out.push(s.lucky_crits),
+            "UnluckyHits" => out.push(s.unlucky_hits),
+            "LuckyHits" => out.push(s.lucky_hits),
+            "EvasionRatingIncreasedByOvercappedColdRes" => out.push(s.evasion_by_overcapped_cold),
+            "ArmourIncreasedByOvercappedFireRes" => out.push(s.armour_by_overcapped_fire),
+            "EnemyPhysicalDamageReduction" => out.push(s.enemy_phys_reduction),
+            "ChanceToIgnoreEnemyPhysicalDamageReduction" => out.push(s.ignore_phys_reduction_chance),
+            "ChillEffectIncDamageTaken" => out.push(s.chill_all_taken),
+            "LifeCost" => out.push(s.life_cost),
+            "HybridManaAndLifeCost_Life" | "BaseManaCostAsLifeCost" => out.push(s.hybrid_life_cost),
+            "IronGrip" => out.push(s.iron_grip),
+            "DexIntToMeleeBonus" => out.push(s.dex_int_to_melee),
+            "StrDmgBonusRatioOverride" => out.push(s.str_bonus_ratio),
+            "ConsecratedGroundEffect" => out.push(s.consecrated_effect),
+            "Enemy:DamageTakenConsecratedGround" => out.push(s.enemy_consecrated_taken),
+            "Devotion" => out.push(s.devotion),
+            "Enemy:SelfIgniteDuration" | "Enemy:SelfElementalAilmentDuration" => out.push(s.enemy_self_ignite_duration),
+            "ExtraLightningExposure" => out.push(s.extra_lightning_exposure),
+            "Enemy:LightningExposure" => out.push(s.enemy_lightning_exposure),
+            "ExtraColdExposure" => out.push(s.extra_cold_exposure),
+            "Enemy:ColdExposure" => out.push(s.enemy_cold_exposure),
+            "ExtraFireExposure" => out.push(s.extra_fire_exposure),
+            "Enemy:FireExposure" => out.push(s.enemy_fire_exposure),
+            "PresenceArea" => out.push(s.presence_aoe),
+            "ChillEffectIncColdDamageTaken" => out.push(s.chill_cold_taken),
+            "EnemyChillEffect" | "EnemyChillMagnitude" => out.push(s.enemy_chill_effect),
+            "SandsOfTime" => out.push(s.sands_of_time),
+            "SkitterbotAffectPlayer" => out.push(s.skitterbots_affect_player),
+            "ChillMax" => out.push(s.chill_max),
+            "SelfChillEffectIsReversed" => out.push(s.self_chill_reversed),
+            "SelfChillEffect" => out.push(s.self_chill_effect),
+            "AccuracyVsEnemy" => out.push(s.accuracy_vs_enemy),
+            "Multiplier:RemovableTotalCharges" => out.push(s.mult_removable_total),
+            "Multiplier:RemovableEnduranceCharge" => out.push(s.mult_removable_endurance),
+            "Multiplier:RemovableFrenzyCharge" => out.push(s.mult_removable_frenzy),
+            "Multiplier:RemovablePowerCharge" => out.push(s.mult_removable_power),
+            "ChanceToNotConsumeAmmo" => out.push(s.ammo_not_consumed_chance),
+            "InstantReloadChance" => out.push(s.instant_reload_chance),
+            "NoCritMultiplier" => out.push(s.no_crit_extra_damage),
+            "TailwindEffectOnSelf" => out.push(s.tailwind_effect_on_self),
+            "NightbladeSupportedElusiveEffect" => out.push(s.nightblade_elusive_effect),
+            "ChainCountMax" => out.push(s.chain_count_max),
+            "MineThrowCount" => out.push(s.mine_throw_count),
+            "TrapThrowCount" => out.push(s.trap_throw_count),
+            "LightningDotMultiplier" => out.push(s.lightning_dot_multiplier),
+            "HitChance" => out.push(s.hit_chance_mod),
+            "CannotBeEvaded" | "Enemy:CannotEvade" => out.push(s.cannot_be_evaded),
+            "ColdResistOverCap" => out.push(s.cold_resist_overcap),
+            "FireResistOverCap" => out.push(s.fire_resist_overcap),
+            "ManaReservedPercent" => out.push(s.mana_reserved_pct),
+            "LifeReservedPercent" => out.push(s.life_reserved_pct),
+            "BlockChanceOverCap" => out.push(s.block_overcap),
+            "ProjectileBlockChance" => out.push(s.projectile_block),
+            "CannotEvade" => out.push(s.cannot_evade),
+            "EvadeChance" => out.push(s.evade_chance),
+            "Enemy:BlindEffect" => out.push(s.enemy_blind_effect),
+            "Enemy:Evasion" => out.push(s.enemy_evasion_mod),
+            "Enemy:Accuracy" => out.push(s.enemy_accuracy_mod),
+            "MagicCharmEffect" => out.push(s.magic_charm_effect),
+            "CharmEffect" => out.push(s.charm_effect),
+            "ManaReserved" => out.push(s.mana_reserved),
+            "LifeReserved" => out.push(s.life_reserved),
+            "SpellBlockChanceMaxIsBlockChanceMax" => out.push(s.spell_block_max_is_block_max),
+            "SpellBlockChanceIsBlockChance" => out.push(s.spell_block_is_block),
+            "PhysicalLifeRecoup" | "FireLifeRecoup" | "ColdLifeRecoup" | "LightningLifeRecoup" | "ChaosLifeRecoup" | "ElementalLifeRecoup" | "LifeRecoup" | "PhysicalManaRecoup" | "FireManaRecoup" | "ColdManaRecoup" | "LightningManaRecoup" | "ChaosManaRecoup" | "ElementalManaRecoup" | "ManaRecoup" | "PhysicalEnergyShieldRecoup" | "FireEnergyShieldRecoup" | "ColdEnergyShieldRecoup" | "LightningEnergyShieldRecoup" | "ChaosEnergyShieldRecoup" | "ElementalEnergyShieldRecoup" | "EnergyShieldRecoup" => out.push(s.any_recoup),
+            "EnergyShieldAppliesToChaosDamageTaken" => out.push(s.es_applies_chaos),
+            "EvasionAppliesToChaosDamageTaken" => out.push(s.evasion_applies_chaos),
+            "EnergyShieldAppliesToLightningDamageTaken" => out.push(s.es_applies_lightning),
+            "EvasionAppliesToLightningDamageTaken" => out.push(s.evasion_applies_lightning),
+            "EnergyShieldAppliesToColdDamageTaken" => out.push(s.es_applies_cold),
+            "EvasionAppliesToColdDamageTaken" => out.push(s.evasion_applies_cold),
+            "EnergyShieldAppliesToFireDamageTaken" => out.push(s.es_applies_fire),
+            "EvasionAppliesToFireDamageTaken" => out.push(s.evasion_applies_fire),
+            "EnergyShieldAppliesToPhysicalDamageTaken" => out.push(s.es_applies_physical),
+            "EvasionAppliesToPhysicalDamageTaken" => out.push(s.evasion_applies_physical),
+            "PhysicalDamageTakenFromProjectileAttacks" => out.push(s.flat_taken_projectiles),
+            "DamageTakenFromSpells" => out.push(s.flat_taken_spells),
+            "CannotRecoverLifeOutsideLeech" => out.push(s.no_life_outside_leech),
+            "EnemyUnluckyDamageChance" => out.push(s.enemy_unlucky_damage),
+            "ArmourAppliesToChaosDamageTaken" => out.push(s.armour_applies_to_chaos_pct),
+            "HitsTakenFromManaWhileAboveLife" => out.push(s.mana_before_life),
+            "ArmourDefenseAgainstCrits" => out.push(s.armour_defence_crits),
+            "ArmourDefense" => out.push(s.armour_defence),
+            "PhysicalDamageReductionWhenHit" => out.push(s.phys_reduction_when_hit),
+            "DamageReductionMax" => out.push(s.damage_reduction_max),
+            "EnemyCritChance" => out.push(s.enemy_crit_inc),
+            "MissingManaBeforeEnemyHit" => out.push(s.missing_mana_before_hit),
+            "WardAvoidBreakChance" => out.push(s.ward_keep),
+            "WardBypass" => out.push(s.ward_bypass),
+            "ManaOnBlock" => out.push(s.mana_on_block),
+            "LifeOnSuppress" => out.push(s.life_on_suppress),
+            "EnergyShieldOnSuppress" => out.push(s.es_on_suppress),
+            "EnergyShieldOnSpellBlock" => out.push(s.es_on_spell_block),
+            "AvoidProjectilesChance" => out.push(s.avoid_projectiles),
+            "AvoidChaosDamageChance" => out.push(s.avoid_chaos),
+            "AvoidLightningDamageChance" => out.push(s.avoid_lightning),
+            "AvoidColdDamageChance" => out.push(s.avoid_cold),
+            "AvoidFireDamageChance" => out.push(s.avoid_fire),
+            "AvoidPhysicalDamageChance" => out.push(s.avoid_phys),
+            "ReduceCritExtraDamage" => out.push(s.reduce_crit_damage),
+            "AttackDamageTaken" => out.push(s.attack_damage_taken),
+            "SpellDamageTaken" => out.push(s.spell_damage_taken),
+            "ColdDamageTakenAsFire" | "ColdDamageFromHitsTakenAsFire" => out.push(s.cold_taken_as_fire),
+            "LightningDamageTakenAsFire" | "LightningDamageFromHitsTakenAsFire" => out.push(s.light_taken_as_fire),
+            "ElementalDamageTakenAsChaos" | "ElementalDamageFromHitsTakenAsChaos" => out.push(s.ele_taken_as_chaos),
+            "ElementalDamageFromHitsTakenAsPhysical" | "ElementalDamageTakenAsPhysical" => {
+                out.extend([s.fire_taken_as_phys, s.cold_taken_as_phys, s.lightning_taken_as_phys]);
+            }
+            "ChaosDamageTakenAsLightning" | "ChaosDamageFromHitsTakenAsLightning" => out.push(s.chaos_taken_as_lightning),
+            "ChaosDamageTakenAsCold" | "ChaosDamageFromHitsTakenAsCold" => out.push(s.chaos_taken_as_cold),
+            "ChaosDamageTakenAsFire" | "ChaosDamageFromHitsTakenAsFire" => out.push(s.chaos_taken_as_fire),
+            "ChaosDamageTakenAsPhysical" | "ChaosDamageFromHitsTakenAsPhysical" => out.push(s.chaos_taken_as_phys),
+            "LightningDamageTakenAsChaos" | "LightningDamageFromHitsTakenAsChaos" => out.push(s.lightning_taken_as_chaos),
+            "LightningDamageTakenAsCold" | "LightningDamageFromHitsTakenAsCold" => out.push(s.lightning_taken_as_cold),
+            "LightningDamageTakenAsPhysical" | "LightningDamageFromHitsTakenAsPhysical" => out.push(s.lightning_taken_as_phys),
+            "ColdDamageTakenAsChaos" | "ColdDamageFromHitsTakenAsChaos" => out.push(s.cold_taken_as_chaos),
+            "ColdDamageTakenAsLightning" | "ColdDamageFromHitsTakenAsLightning" => out.push(s.cold_taken_as_lightning),
+            "ColdDamageTakenAsPhysical" | "ColdDamageFromHitsTakenAsPhysical" => out.push(s.cold_taken_as_phys),
+            "FireDamageTakenAsChaos" | "FireDamageFromHitsTakenAsChaos" => out.push(s.fire_taken_as_chaos),
+            "FireDamageTakenAsLightning" | "FireDamageFromHitsTakenAsLightning" => out.push(s.fire_taken_as_lightning),
+            "FireDamageTakenAsCold" | "FireDamageFromHitsTakenAsCold" => out.push(s.fire_taken_as_cold),
+            "FireDamageTakenAsPhysical" | "FireDamageFromHitsTakenAsPhysical" => out.push(s.fire_taken_as_phys),
+            "CannotGainWarcryBuffs" => out.push(s.cannot_gain_warcry_buffs),
+            "NoDexBonusToEvasion" => out.push(s.no_dex_evasion),
+            "TakenFromCompanionBeforeYouFromDeflected" => out.push(s.companion_taken_deflected),
+            "PhysicalDamageTakenFromAttacks" => out.push(s.flat_taken_attacks),
+            "ShrineBuffEffect" => out.push(s.shrine_buff_effect),
+            "Enemy:ElementalDamage" => out.push(s.enemy_ele_damage),
+            "Enemy:PhysicalDamage" => out.push(s.enemy_phys_damage),
+            "Enemy:Damage" => out.push(s.enemy_damage),
+            "Condition:NoInherentBlock" => out.push(s.no_inherent_block),
+            "CannotBlockSpells" => out.push(s.cannot_block_spells),
+            "CannotBlockAttacks" => out.push(s.cannot_block_attacks),
+            "SkitterbotAilmentEffect" => out.push(s.skitterbot_ailment_effect),
+            "ScorchCanStack" => out.push(s.scorch_can_stack),
+            "ScorchingSkitterbot" => out.push(s.scorching_skitterbot),
+            "EnemyScorchEffect" => out.push(s.enemy_scorch_effect),
+            "ScorchOverride" => out.push(s.scorch_override),
+            "ScorchBase" => out.push(s.scorch_base),
+            "PowerCharges" => out.push(s.mult_power_charge),
+            "FrenzyCharges" => out.push(s.mult_frenzy_charge),
+            "EnduranceCharges" => out.push(s.mult_endurance_charge),
+            "ElementalDamageUsesLowestResistance" => out.push(s.ele_uses_lowest_res),
+            "PhysicalDamageConvertToRandom" => out.push(s.phys_to_random),
+            "PhysicalDamageGainAsRandom" => out.push(s.phys_as_random),
+            "DamageGainAsRandom" => out.push(s.all_as_random),
+            "ProjectileSpeedAppliesToProjectileDamage" => out.push(s.proj_speed_applies_to_proj_dmg),
+            "CritChanceCap" => out.push(s.crit_chance_cap),
+            "RepeatPerRepeatDamage" => out.push(s.repeat_per_dmg),
+            "RepeatFinalDamage" => out.push(s.repeat_final_dmg),
+            "BloodChargesMax" => out.push(s.blood_charges_max),
+            "MomentumStacksExtra" => out.push(s.momentum_extra),
+            "MomentumStacksMax" => out.push(s.momentum_max),
+            "DealNoChaos" => out.push(s.deal_no_chaos),
+            "DealNoFire" => out.push(s.deal_no_fire),
+            "DealNoCold" => out.push(s.deal_no_cold),
+            "DealNoLightning" => out.push(s.deal_no_light),
+            "DealNoPhysical" => out.push(s.deal_no_phys),
+            "MaxLightningDamage" => out.push(s.max_light_damage),
+            "MinLightningDamage" => out.push(s.min_light_damage),
+            "StaticStrikeFrequency" | "StormRainBeamFrequency" | "VoidSphereFrequency" => out.push(s.skill_cadence),
+            "SingleProjectile" | "NoAdditionalProjectiles" => out.push(s.single_projectile),
+            "ProjectileCount" => out.push(s.projectile_count),
+            "AdditionalPoisonStacks" => out.push(s.additional_poison_stacks),
+            "ChaosPoisonChance" => out.push(s.chaos_poison_chance),
+            "Enemy:BuffExpireFaster" => out.push(s.enemy_buff_expire),
+            "Enemy:DamageTakenOverTime" => out.push(s.enemy_dot_taken),
+            "Enemy:SelfPoisonChance" => out.push(s.enemy_self_poison_chance),
+            "Enemy:SelfIgniteChance" => out.push(s.enemy_self_ignite_chance),
+            "Enemy:SelfBleedChance" => out.push(s.enemy_self_bleed_chance),
+            "DotMultiplierIsCritMultiplier" => out.push(s.dot_multi_is_crit_multi),
+            "CannotBleed" => out.push(s.cannot_bleed),
+            "CannotPoison" => out.push(s.cannot_poison),
+            "CannotIgnite" => out.push(s.cannot_ignite),
+            "CritsDontAlwaysIgnite" => out.push(s.crits_dont_always_ignite),
+            "AilmentsOnlyFromCrit" => out.push(s.ailments_only_from_crit),
+            "AilmentsAreNeverFromCrit" => out.push(s.ailments_never_from_crit),
+            "LightningCanPoison" => out.push(s.lightning_can_poison),
+            "ColdCanPoison" => out.push(s.cold_can_poison),
+            "FireCanPoison" => out.push(s.fire_can_poison),
+            "ChaosCanIgnite" => out.push(s.chaos_can_ignite),
+            "LightningCanIgnite" => out.push(s.lightning_can_ignite),
+            "ColdCanIgnite" => out.push(s.cold_can_ignite),
+            "PhysicalCanIgnite" => out.push(s.phys_can_ignite),
+            "IgniteStacks" => out.push(s.ignite_stacks),
+            "IgniteCanStack" => out.push(s.ignite_can_stack),
+            "BleedStacksMax" => out.push(s.bleed_stacks_max),
+            "EnemyElementalAilmentDuration" => out.push(s.ele_ailment_duration),
+            "BleedDuration" | "EnemyBleedDuration" => out.push(s.bleed_duration),
+            "IgniteDuration" | "EnemyIgniteDuration" => out.push(s.ignite_duration),
+            "PoisonDuration" | "EnemyPoisonDuration" => out.push(s.poison_duration),
+            "IgniteBurnFaster" | "IgniteFaster" => out.push(s.ignite_faster),
+            "AuraEffectOnSelf" => out.push(s.aura_effect_on_self),
+            "ShockMax" => out.push(s.shock_max),
+            "ShockOverride" => out.push(s.shock_override),
+            "ShockBase" => out.push(s.shock_base),
+            "EnemyShockEffect" => out.push(s.enemy_shock_effect),
+            "Enemy:HasMalediction" => out.push(s.enemy_malediction),
+            "MaxBoostedUptimeRatio" => out.push(s.max_boosted_uptime),
+            "Multiplier:AncestralBoostEffect" => out.push(s.ancestral_boost_effect),
+            "AncestralBoostDamage" => out.push(s.ancestral_boost_damage),
+            "AncestralEmpowerment" => out.push(s.ancestral_empowerment),
+            "AncestralBoostRate" => out.push(s.ancestral_boost_rate),
+            "FistOfWarCooldown" => out.push(s.fist_of_war_cooldown),
+            "MinPhysicalDamage" => out.push(s.min_phys_damage),
+            "MaxPhysicalDamage" => out.push(s.max_phys_damage),
+            "TripleDamageChance" => out.push(s.triple_damage_chance),
+            "TripleDamageChanceOnCrit" => out.push(s.triple_damage_on_crit),
+            "DoubleDamageChanceOnCrit" => out.push(s.double_damage_on_crit),
+            "MaximumValour" => out.push(s.maximum_valour),
+            "AdditionalCooldownUses" => out.push(s.additional_cooldown_uses),
+            "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
+            "ExtraEmpoweredAttacks" => out.push(s.extra_empowered_attacks),
             "ManaReservationEfficiency" => out.push(s.reservation_efficiency),
             "LifeReservationEfficiency" => out.push(s.life_reservation_efficiency),
             "ReservationEfficiency" => out.push(s.generic_reservation_efficiency),
@@ -326,8 +700,25 @@ impl ModParser {
             "FlaskLifeRecovery" => out.push(s.flask_life_recovery),
             "FlaskManaRecovery" => out.push(s.flask_mana_recovery),
             "FlaskChargesGained" => out.push(s.flask_charges_gained),
-            "AuraEffect" | "AuraEffectOnSelf" => out.push(s.aura_effect),
-            "CurseEffect" => out.push(s.curse_effect),
+            "AuraEffect" | "SkillAuraEffectOnSelf" => out.push(s.aura_effect),
+            "BuffEffect" => out.push(s.buff_effect),
+            "BuffEffectOnSelf" | "BuffEffectOnPlayer" => out.push(s.buff_effect_on_self),
+            "Magnitude" => out.push(s.skill_magnitude),
+            "DebuffEffect" => out.push(s.debuff_effect),
+            "InevitableCriticalHits" => out.push(s.inevitable_crits),
+            "LowLifePercentage" => out.push(s.low_life_percentage),
+            "SurroundedMinimum" => out.push(s.surrounded_minimum),
+            "EvasionOnAllArmourItems" => out.push(s.evasion_on_all),
+            "ArmourOnAllArmourItems" => out.push(s.armour_on_all),
+            "EnergyShieldOnAllArmourItems" => out.push(s.es_on_all),
+            "LifeReservePercentPerSpirit" => out.push(s.life_reserve_per_spirit),
+            "ExtraExposure" => out.push(s.extra_exposure),
+            "FireExposureEffect" => out.push(s.fire_exposure_effect),
+            "ColdExposureEffect" => out.push(s.cold_exposure_effect),
+            "LightningExposureEffect" => out.push(s.lightning_exposure_effect),
+            "WarcryPower" => out.push(s.warcry_power),
+            "BreachFlameEffectDoubled" => out.push(s.breach_effect_doubled),
+            "CurseEffect" | "Enemy:CurseEffectOnSelf" => out.push(s.curse_effect),
             "ExposureEffect" => out.push(s.exposure_effect),
             "EnemyCurseLimit" => out.push(s.curse_limit),
             "ManaCost" => out.push(s.mana_cost),
@@ -362,10 +753,10 @@ impl ModParser {
             "EchoesExertAverageIncrease" => out.push(s.echoes_exert_more),
             "FistOfWarDamageMultiplier" => out.push(s.fist_of_war_more),
             "AilmentMagnitude" | "AilmentEffect" => out.push(s.ailment_magnitude),
-            "AilmentDuration" | "PoisonDuration" | "IgniteDuration" | "BleedDuration"
-            | "EnemyAilmentDuration" | "EnemyPoisonDuration" | "EnemyIgniteDuration"
-            | "EnemyBleedDuration" => out.push(s.ailment_duration),
-            "PoisonStacks" | "PoisonStacksMax" | "AdditionalPoisonStacks" | "MaximumPoisons" => {
+            "AilmentDuration" | "EnemyAilmentDuration" | "DamagingAilmentDuration" => {
+                out.push(s.ailment_duration)
+            }
+            "PoisonStacks" | "PoisonStacksMax" | "MaximumPoisons" => {
                 out.push(s.poison_stacks_max)
             }
             "WitherEffect" | "WitheredEffect" => out.push(s.wither_effect),
@@ -404,7 +795,7 @@ impl ModParser {
             "EnergyShieldOnShield" | "EnergyShieldOnWeapon 2" => out.push(s.es_on_shield),
             "LightningLuckyHitsChance" => out.push(s.lucky_lightning_chance),
             "LuckyHitsChance" => out.push(s.lucky_hits_chance),
-            "CritChanceIsLucky" => out.push(s.crit_is_lucky),
+            "CritChanceIsLucky" | "CritChanceLucky" => out.push(s.crit_is_lucky),
             "SpellCritChanceIsLucky" => out.push(s.spell_crit_is_lucky),
             "BifurcateCrit" => out.push(s.bifurcate_crit),
             "MinionDamageAppliesToPlayer" => out.push(s.minion_dmg_applies_to_player),
@@ -443,9 +834,28 @@ impl ModParser {
             "FarShot" => out.push(s.far_shot),
             "Omni" | "OmniEnabled" => out.push(s.omni_enabled),
             "Condition:Onslaught" => out.push(s.onslaught_flag),
+            "Enemy:DamageTaken" => out.push(s.enemy_damage_taken),
+            "Enemy:PhysicalDamageTaken" => out.push(s.enemy_phys_taken),
+            "Enemy:FireDamageTaken" => out.push(s.enemy_fire_taken),
+            "Enemy:ColdDamageTaken" => out.push(s.enemy_cold_taken),
+            "Enemy:LightningDamageTaken" => out.push(s.enemy_lightning_taken),
+            "Enemy:ChaosDamageTaken" => out.push(s.enemy_chaos_taken),
+            "Enemy:ElementalDamageTaken" => {
+                out.extend([s.enemy_fire_taken, s.enemy_cold_taken, s.enemy_lightning_taken]);
+            }
+            "Enemy:ProjectileDamageTaken" => out.push(s.enemy_proj_taken),
+            "Enemy:FireResist" => out.push(s.enemy_fire_resist),
+            "Enemy:ColdResist" => out.push(s.enemy_cold_resist),
+            "Enemy:LightningResist" => out.push(s.enemy_lightning_resist),
+            "Enemy:ChaosResist" => out.push(s.enemy_chaos_resist),
+            "Enemy:ElementalResist" => {
+                out.extend([s.enemy_fire_resist, s.enemy_cold_resist, s.enemy_lightning_resist]);
+            }
             other => {
                 if let Some(aff) = s.affinity_stat(other) {
                     out.push(aff);
+                } else if let Some(&(flag, _)) = self.condition_flags.get(other) {
+                    out.push(flag);
                 }
             }
         }
@@ -528,6 +938,20 @@ impl ModParser {
                     recognized: true,
                 };
             }
+        }
+
+        if let Some(rest) = shared_aura_effect(&lower) {
+            let shared = self.parse_single_line(&rest, source_id);
+            if shared.recognized {
+                return shared;
+            }
+        }
+
+        if self.inert.contains(&raw_norm) {
+            return ParseResult {
+                mods: SmallVec::new(),
+                recognized: false,
+            };
         }
 
         let (body, extra_flags, extra_kw, extra_tags) = self.peel_clauses(&lower);
@@ -656,6 +1080,8 @@ impl ModParser {
             (" if you haven't been hit recently", self.conds.been_hit_recently, true),
             (" while on full life", self.conds.full_life, false),
             (" while on low life", self.conds.low_life, false),
+            (" when on low life", self.conds.low_life, false),
+            (" when on full life", self.conds.full_life, false),
             (" while on full energy shield", self.conds.full_es, false),
             (" while on low energy shield", self.conds.low_es, false),
             (" while moving", self.conds.moving, false),
@@ -1118,8 +1544,8 @@ impl ModParser {
         self.register_one("#% increased magnitude of poison you inflict", m(s.ailment_magnitude, ModType::Inc, arg0));
         self.register_one("#% increased magnitude of shock you inflict", m(s.ailment_magnitude, ModType::Inc, arg0));
         self.register_one("#% increased chance to inflict ailments", m(s.ailment_chance, ModType::Inc, arg0));
-        self.register_one("#% increased bleeding duration", m(s.ailment_duration, ModType::Inc, arg0));
-        self.register_one("#% increased poison duration", m(s.ailment_duration, ModType::Inc, arg0));
+        self.register_one("#% increased bleeding duration", m(s.bleed_duration, ModType::Inc, arg0));
+        self.register_one("#% increased poison duration", m(s.poison_duration, ModType::Inc, arg0));
         self.register_one("#% increased elemental ailment threshold", m(s.ailment_threshold, ModType::Inc, arg0));
         self.register_one("break #% increased armour", m(s.armour_break, ModType::Inc, arg0));
         self.register_one("#% chance to cause bleeding", m(s.bleed_chance, ModType::Base, arg0));
@@ -1195,33 +1621,6 @@ impl ModParser {
         self.register_one("#% to chaos damage over time multiplier", m(s.chaos_dot_multiplier, ModType::Base, arg0));
         self.register_one("#% to physical damage over time multiplier", m(s.phys_dot_multiplier, ModType::Base, arg0));
 
-        self.register_one("# to level of all skills", m(s.gem_level_all, ModType::Base, arg0));
-        self.register_one("# to level of all skill gems", m(s.gem_level_all, ModType::Base, arg0));
-        self.register_one("# to level of all spell skills", m(s.gem_level_spell, ModType::Base, arg0));
-        self.register_one("# to level of all spell skill gems", m(s.gem_level_spell, ModType::Base, arg0));
-        self.register_one("# to level of all attack skills", m(s.gem_level_attack, ModType::Base, arg0));
-        self.register_one("# to level of all attack skill gems", m(s.gem_level_attack, ModType::Base, arg0));
-        self.register_one("# to level of all melee skills", m(s.gem_level_melee, ModType::Base, arg0));
-        self.register_one("# to level of all melee skill gems", m(s.gem_level_melee, ModType::Base, arg0));
-        self.register_one("# to level of all projectile skills", m(s.gem_level_projectile, ModType::Base, arg0));
-        self.register_one("# to level of all projectile skill gems", m(s.gem_level_projectile, ModType::Base, arg0));
-        self.register_one("# to level of all fire skills", m(s.gem_level_fire, ModType::Base, arg0));
-        self.register_one("# to level of all fire spell skills", m(s.gem_level_fire, ModType::Base, arg0));
-        self.register_one("# to level of all fire spell skill gems", m(s.gem_level_fire, ModType::Base, arg0));
-        self.register_one("# to level of all cold skills", m(s.gem_level_cold, ModType::Base, arg0));
-        self.register_one("# to level of all cold spell skills", m(s.gem_level_cold, ModType::Base, arg0));
-        self.register_one("# to level of all cold spell skill gems", m(s.gem_level_cold, ModType::Base, arg0));
-        self.register_one("# to level of all lightning skills", m(s.gem_level_lightning, ModType::Base, arg0));
-        self.register_one("# to level of all lightning spell skills", m(s.gem_level_lightning, ModType::Base, arg0));
-        self.register_one("# to level of all lightning spell skill gems", m(s.gem_level_lightning, ModType::Base, arg0));
-        self.register_one("# to level of all chaos skills", m(s.gem_level_chaos, ModType::Base, arg0));
-        self.register_one("# to level of all chaos spell skills", m(s.gem_level_chaos, ModType::Base, arg0));
-        self.register_one("# to level of all chaos spell skill gems", m(s.gem_level_chaos, ModType::Base, arg0));
-        self.register_one("# to level of all physical skills", m(s.gem_level_phys, ModType::Base, arg0));
-        self.register_one("# to level of all physical spell skills", m(s.gem_level_phys, ModType::Base, arg0));
-        self.register_one("# to level of all physical spell skill gems", m(s.gem_level_phys, ModType::Base, arg0));
-        self.register_one("# to level of all minion skills", m(s.gem_level_minion, ModType::Base, arg0));
-        self.register_one("# to level of all minion skill gems", m(s.gem_level_minion, ModType::Base, arg0));
 
         self.register_one("#% increased effect of small passive skills", m(s.small_passive_effect, ModType::Inc, arg0));
         self.register_one("#% increased bonuses gained from equipped rings", m(s.ring_bonus_effect, ModType::Inc, arg0));
@@ -1335,6 +1734,8 @@ impl ModParser {
             mf(s.crit_multiplier, ModType::Base, arg0, ModFlags::SPELL),
         );
         self.register_one("#% increased critical damage bonus", m(s.crit_multiplier, ModType::Inc, arg0));
+        self.register_one("#% more critical damage bonus", m(s.crit_multiplier, ModType::More, arg0));
+        self.register_one("#% less critical damage bonus", m(s.crit_multiplier, ModType::More, ValueRef::NegArg(0)));
         self.register_one("#% increased critical damage bonus for attack damage", mf(s.crit_multiplier, ModType::Inc, arg0, ModFlags::ATTACK));
         self.register_one("#% of cold damage taken as fire damage", m(s.cold_taken_as_fire, ModType::Base, arg0));
         self.register_one("#% of lightning damage taken as fire damage", m(s.light_taken_as_fire, ModType::Base, arg0));
@@ -1382,15 +1783,15 @@ impl ModParser {
         );
         self.register_one(
             "inflict fire exposure on hit, applying #% to fire resistance",
-            m(s.enemy_fire_resist, ModType::Base, arg0),
+            m(s.enemy_fire_exposure, ModType::Base, arg0),
         );
         self.register_one(
             "inflict cold exposure on hit, applying #% to cold resistance",
-            m(s.enemy_cold_resist, ModType::Base, arg0),
+            m(s.enemy_cold_exposure, ModType::Base, arg0),
         );
         self.register_one(
             "inflict lightning exposure on hit, applying #% to lightning resistance",
-            m(s.enemy_lightning_resist, ModType::Base, arg0),
+            m(s.enemy_lightning_exposure, ModType::Base, arg0),
         );
         self.register_one(
             "consecrated ground you create applies #% increased damage taken to enemies",
@@ -1614,7 +2015,7 @@ impl ModParser {
         self.register_one("minions deal #% increased damage", m(s.minion_damage, ModType::Inc, arg0));
         self.register_one("minions have #% increased maximum life", m(s.minion_life, ModType::Inc, arg0));
         self.register_one("minions have #% increased attack and cast speed", m(s.minion_speed, ModType::Inc, arg0));
-        self.register_one("minions have #% increased attack speed", m(s.minion_speed, ModType::Inc, arg0));
+        self.register_one("minions have #% increased attack speed", mf(s.minion_speed, ModType::Inc, arg0, ModFlags::ATTACK));
         self.register_one("minions have #% increased critical hit chance", m(s.minion_crit_chance, ModType::Inc, arg0));
         self.register_one("minions have #% increased critical strike chance", m(s.minion_crit_chance, ModType::Inc, arg0));
         self.register_one("minions have #% increased critical damage bonus", m(s.minion_crit_multiplier, ModType::Base, arg0));
@@ -1878,7 +2279,7 @@ impl ModParser {
         self.register_one(
             "#% more maximum lightning damage",
             ModTemplate {
-                stat: s.lightning_damage,
+                stat: s.max_light_damage,
                 ty: ModType::More,
                 value: arg0,
                 flags: ModFlags::empty(),
@@ -1981,14 +2382,6 @@ impl ModParser {
         self.register_one(
             "#% chance to block spell damage per #% chance to block attack damage",
             m(s.spell_block_per_5_block, ModType::Base, arg0),
-        );
-        self.register_one(
-            "bleeding you inflict is aggravated",
-            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
-        );
-        self.register_one(
-            "attacks have #% chance to aggravate bleeding",
-            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
             "bleeding you inflict deals damage #% faster",
@@ -2166,20 +2559,13 @@ impl ModParser {
             "increases and reductions to minion damage also affect you",
             m(s.minion_dmg_applies_to_player, ModType::Flag, ValueRef::Const(1.0)),
         );
-        self.register_one("# to level of all skill gems", m(s.gem_level_all, ModType::Base, arg0));
-        self.register_one("# to level of all fire skill gems", m(s.gem_level_fire, ModType::Base, arg0));
-        self.register_one("# to level of all cold skill gems", m(s.gem_level_cold, ModType::Base, arg0));
-        self.register_one("# to level of all lightning skill gems", m(s.gem_level_lightning, ModType::Base, arg0));
-        self.register_one("# to level of all chaos skill gems", m(s.gem_level_chaos, ModType::Base, arg0));
-        self.register_one("# to level of all physical skill gems", m(s.gem_level_phys, ModType::Base, arg0));
-        self.register_one("# to level of all minion skill gems", m(s.gem_level_minion, ModType::Base, arg0));
         self.register_one(
             "#% increased elemental damage with attack skills",
             mf(s.elemental_damage, ModType::Inc, arg0, ModFlags::ATTACK),
         );
         self.register_one(
             "skills supported by nightblade have #% increased effect of elusive",
-            m(s.elusive_effect, ModType::Inc, arg0),
+            m(s.nightblade_elusive_effect, ModType::Inc, arg0),
         );
         self.register_one(
             "#% more damage while there is at most one rare or unique enemy nearby",
@@ -2198,14 +2584,6 @@ impl ModParser {
         self.register_one(
             "with at least one nearby corpse, you and nearby allies deal #% more damage",
             m(s.damage, ModType::More, arg0),
-        );
-        self.register_one(
-            "each mine applies #% increased damage taken to enemies near it, up to #%",
-            m(s.enemy_damage_taken, ModType::Inc, ValueRef::Arg(1)),
-        );
-        self.register_one(
-            "mines have a #% chance to be detonated an additional time",
-            mf(s.double_damage_chance, ModType::Base, arg0, ModFlags::MINE),
         );
         self.register_many(
             "enemies ignited or chilled by you have #% to elemental resistances",
@@ -2281,8 +2659,8 @@ impl ModParser {
             m(s.brands_attached_max, ModType::Base, ValueRef::Const(1.0)),
         );
         self.register_one(
-            "#% increased brand damage",
-            m(s.brand_damage, ModType::Inc, arg0),
+            "nearby enemies have #% increased effect of curses on them",
+            m(s.curse_effect, ModType::Inc, arg0),
         );
         self.register_one(
             "#% increased damage with shield skills",
@@ -2364,9 +2742,14 @@ impl ModParser {
                 }]),
             },
         );
+        let mut one_hand_speed = m(s.speed, ModType::More, arg0);
+        for var in ["UsingOneHandedWeapon", "OffHandIsEmpty"] {
+            let id = self.ensure_cond(var);
+            one_hand_speed.tags.push(ModTag::Condition { id, neg: false });
+        }
         self.register_one(
             "#% more skill speed while off hand is empty and you have a one-handed martial weapon equipped in your main hand",
-            m(s.speed, ModType::More, arg0),
+            one_hand_speed,
         );
         self.register_one(
             "enemies within # metres are intimidated while you have rage",
@@ -2438,10 +2821,6 @@ impl ModParser {
         self.register_one(
             "recover #% of missing life before being hit by an enemy",
             m(s.missing_life_before_hit, ModType::Base, arg0),
-        );
-        self.register_one(
-            "inherent bonuses from dual wielding are doubled",
-            m(s.dual_wield_doubled, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
             "attacks with this weapon have #% chance to deal triple damage",
@@ -2525,14 +2904,6 @@ impl ModParser {
         self.register_one("# to maximum frenzy charge", m(s.frenzy_charges_max, ModType::Base, arg0));
         self.register_one("# to maximum power charge", m(s.power_charges_max, ModType::Base, arg0));
         self.register_one(
-            "#% chance to aggravate bleeding on targets you hit with attacks",
-            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
-        );
-        self.register_one(
-            "#% chance to aggravate bleeding on targets you hit with exerted attacks",
-            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
-        );
-        self.register_one(
             "you count as on low life",
             m(s.count_as_low_life, ModType::Flag, ValueRef::Const(1.0)),
         );
@@ -2574,10 +2945,6 @@ impl ModParser {
         self.register_one(
             "gain #% base chance to block from equipped shield instead of the shield's value",
             m(s.shield_base_block_override, ModType::Override, arg0),
-        );
-        self.register_one(
-            "#% more damage per summoned totem",
-            m(s.dmg_more_per_totem, ModType::Base, arg0),
         );
         self.register_one(
             "hits have #% chance to treat enemy monster lightning resistance values as inverted",
@@ -2764,11 +3131,11 @@ impl ModParser {
         );
         self.register_one(
             "#% more maximum physical attack damage",
-            mf(s.max_damage, ModType::More, arg0, ModFlags::ATTACK),
+            mf(s.max_phys_damage, ModType::More, arg0, ModFlags::ATTACK),
         );
         self.register_one(
             "#% less minimum physical attack damage",
-            mf(s.min_damage, ModType::More, ValueRef::NegArg(0), ModFlags::ATTACK),
+            mf(s.min_phys_damage, ModType::More, ValueRef::NegArg(0), ModFlags::ATTACK),
         );
         self.register_one(
             "you have your maximum fortification",
@@ -2823,7 +3190,7 @@ impl ModParser {
         );
         self.register_one(
             "minions have #% increased cast speed",
-            m(s.minion_speed, ModType::Inc, arg0),
+            mf(s.minion_speed, ModType::Inc, arg0, ModFlags::CAST),
         );
         self.register_one(
             "minions have #% increased attack and cast speed",
@@ -2918,6 +3285,19 @@ pub fn normalize_numbers(text: &str) -> (String, SmallVec<[f64; 4]>) {
         }
     }
     (out, nums)
+}
+
+fn shared_aura_effect(lower: &str) -> Option<String> {
+    let rest = lower.strip_prefix("you and ")?;
+    let rest = match rest.strip_prefix("nearby allies ") {
+        Some(rest) => rest,
+        None => rest.strip_prefix("allies within ")?.split_once(" metres ")?.1,
+    };
+    let effect = ["have ", "gain ", "deal ", "grant "].iter().find_map(|verb| rest.strip_prefix(verb))?;
+    Some(match effect.split_once(" additional ") {
+        Some((range, kind)) if kind.ends_with(" damage") => format!("adds {range} {kind}"),
+        _ => effect.to_string(),
+    })
 }
 
 #[cfg(test)]

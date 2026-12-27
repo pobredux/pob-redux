@@ -1,0 +1,183 @@
+use redux_core::{Gem, SocketGroup};
+use redux_data::{GrantedEffectDef, SkillDatabase};
+use redux_mods::{
+    EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId,
+};
+
+use crate::cache_bridge::skill_name_cond;
+use crate::gem_level::{GemRank, GemRanker};
+use crate::skill_eval::apply_support_stat_vals;
+
+const LOCAL_SOURCE: u32 = 430_000;
+
+pub(crate) struct SupportGem<'a> {
+    pub eff: &'a GrantedEffectDef,
+    pub rank: GemRank,
+}
+
+pub(crate) struct SkillScope<'a> {
+    pub ctx: EvalContext,
+    pub local: Vec<Modifier>,
+    pub supports: Vec<SupportGem<'a>>,
+}
+
+impl<'a> SkillScope<'a> {
+    pub fn new(
+        ranker: &GemRanker<'a>,
+        gem: &Gem,
+        eff: &GrantedEffectDef,
+        rank: GemRank,
+        ctx: &EvalContext,
+        mod_db: &ModDb,
+    ) -> Self {
+        let GemRanker {
+            build,
+            skills,
+            parser,
+            group,
+        } = *ranker;
+        let mut ctx = ctx.clone();
+        set_skill_identity(&mut ctx, parser, skills, eff);
+        for (ty, kw) in [
+            ("Aura", KeywordFlags::AURA),
+            ("AppliesCurse", KeywordFlags::CURSE),
+            ("Warcry", KeywordFlags::WARCRY),
+            ("Herald", KeywordFlags::HERALD),
+            ("Fire", KeywordFlags::FIRE),
+            ("Cold", KeywordFlags::COLD),
+            ("Lightning", KeywordFlags::LIGHTNING),
+            ("Chaos", KeywordFlags::CHAOS),
+            ("Physical", KeywordFlags::PHYSICAL),
+        ] {
+            if eff.has_skill_type(ty) {
+                ctx.keyword_flags |= kw;
+            }
+        }
+        if eff.is_spell() {
+            ctx.flags |= ModFlags::SPELL;
+        }
+
+        let mut local = ModDb::default();
+        let (own, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
+        apply_support_stat_vals(skills, parser, eff, own, LOCAL_SOURCE, &mut local);
+        let supports: Vec<SupportGem<'a>> = compatible_supports(skills, group, gem, eff)
+            .map(|(g, e)| SupportGem {
+                eff: e,
+                rank: ranker.rank(g, e, &ctx, mod_db),
+            })
+            .collect();
+        for sup in &supports {
+            let (stats, _) =
+                skills.eval_skill_stats(build.game, sup.eff, sup.rank.level, sup.rank.quality, build.level);
+            apply_support_stat_vals(skills, parser, sup.eff, stats, LOCAL_SOURCE, &mut local);
+        }
+        Self {
+            ctx,
+            local: local.into_modifiers(),
+            supports,
+        }
+    }
+
+    pub fn sum(&self, mod_db: &ModDb, ty: ModType, stat: StatId) -> f64 {
+        mod_db
+            .overlay(&self.local)
+            .sum(ty, stat, &self.ctx, &mut NoopBreakdown)
+    }
+
+    pub fn more(&self, mod_db: &ModDb, stat: StatId) -> f64 {
+        mod_db.overlay(&self.local).more(stat, &self.ctx, &mut NoopBreakdown)
+    }
+
+    pub fn effect(&self, mod_db: &ModDb, stats: &[StatId]) -> f64 {
+        let inc: f64 = stats.iter().map(|&s| self.sum(mod_db, ModType::Inc, s)).sum();
+        let more: f64 = stats.iter().map(|&s| self.more(mod_db, s)).product();
+        (1.0 + inc / 100.0).max(0.0) * more
+    }
+
+    pub fn magnitude(&self, mod_db: &ModDb, parser: &ModParser) -> f64 {
+        self.effect(mod_db, &[parser.stats.skill_magnitude])
+    }
+}
+
+pub(crate) fn set_skill_identity(
+    ctx: &mut EvalContext,
+    parser: &ModParser,
+    skills: &SkillDatabase,
+    eff: &GrantedEffectDef,
+) {
+    for ty in &eff.skill_types {
+        if let Some(&id) = parser.skill_type_conds.get(ty) {
+            ctx.set_condition(id, true);
+        }
+    }
+    let base = ["AltX", "AltY"]
+        .iter()
+        .find_map(|suffix| eff.id.strip_suffix(suffix))
+        .and_then(|id| skills.effects.get(id));
+    for name in std::iter::once(&eff.name).chain(base.map(|b| &b.name)) {
+        if let Some(id) = parser.cond_id(&skill_name_cond(&name.to_ascii_lowercase())) {
+            ctx.set_condition(id, true);
+        }
+    }
+}
+
+fn compatible_supports<'a>(
+    skills: &'a SkillDatabase,
+    group: &'a SocketGroup,
+    gem: &Gem,
+    eff: &GrantedEffectDef,
+) -> impl Iterator<Item = (&'a Gem, &'a GrantedEffectDef)> {
+    let own = std::ptr::from_ref(gem);
+    let mut active = eff.clone();
+    let candidates: Vec<(&Gem, &GrantedEffectDef)> = group
+        .gems
+        .iter()
+        .filter(|g| g.enabled && !std::ptr::eq(*g, own))
+        .flat_map(|g| {
+            let own = skills.resolve_effect(&g.skill_id, &g.gem_id, g.variant_id.as_deref(), &g.name_spec);
+            let own_id = own.map_or("", |e| e.id.as_str());
+            let paired = skills.granted_effects(&g.gem_id, g.variant_id.as_deref(), own_id).filter(move |e| e.id != own_id);
+            own.into_iter()
+                .chain(paired)
+                .filter(|e| e.support)
+                .map(move |e| (g, e))
+        })
+        .collect();
+    let mut accepted = vec![false; candidates.len()];
+    loop {
+        let mut changed = false;
+        for (i, (_, sup)) in candidates.iter().enumerate() {
+            if !accepted[i] && sup.can_support(&active) {
+                accepted[i] = true;
+                for ty in &sup.add_skill_types {
+                    if !active.has_skill_type(ty) {
+                        active.skill_types.push(ty.clone());
+                        changed = true;
+                    }
+                }
+            }
+        }
+        if !changed {
+            break;
+        }
+    }
+    candidates
+        .into_iter()
+        .zip(accepted)
+        .filter_map(|(c, ok)| ok.then_some(c))
+}
+
+pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {
+    if (scale - 1.0).abs() < 1e-9 {
+        return value;
+    }
+    let precision = match name {
+        "CritChance" | "SelfCritChance" => 2,
+        _ if name.contains("Percent") && (name.contains("Regen") || name.contains("Degen")) => 2,
+        _ if name.ends_with("Regen") || name.ends_with("Degen") => 1,
+        _ if value.fract() != 0.0 => 1,
+        _ => return ((value * scale * 100.0).round() / 100.0).trunc(),
+    };
+    let power = 10f64.powi(precision);
+    (value * scale * power + 1e-9).floor() / power
+}

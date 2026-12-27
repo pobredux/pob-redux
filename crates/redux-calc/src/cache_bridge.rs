@@ -1,8 +1,10 @@
 use redux_core::Game;
-use redux_data::{CachedTag, ModCacheIndex};
+use redux_data::{
+    CachedTag, ConfigEffect, ConfigOptionIndex, ConfigValueExpr, ModCacheIndex, SkillDatabase, SkillModTag,
+};
 use redux_mods::{
-    normalize_numbers, KeywordFlags, ModFlags, ModParser, ModTag, ModTemplate, ModType, Modifier,
-    ValueRef,
+    normalize_numbers, CondId, ConfigTarget, ItemTestKind, KeywordFlags, ModFlags, ModParser, ModTag, ModTemplate,
+    ModType, Modifier, StatInterner, ValueRef,
 };
 use smallvec::SmallVec;
 
@@ -27,7 +29,157 @@ fn remap_pob_mod_flags(game: Game, raw: u64) -> ModFlags {
     }
 }
 
-pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheIndex) -> usize {
+const RENAMED_PHRASES: [(&str, &str); 2] = [
+    ("in the past 8 seconds", "recently"),
+    ("enemies within 6 metres", "nearby enemies"),
+];
+
+pub fn ally_redirect_share(name: &str) -> Option<f64> {
+    match name {
+        "takenFromTotemsBeforeYou" | "takenFromMinionBeforeYou" | "takenFromRadianceSentinelBeforeYou"
+        | "TakenFromCompanionBeforeYou" | "TakenFromTotemsBeforeYou" => Some(1.0),
+        // Only melee hits reach the golem, and PoB's default "Average" hit counts as a quarter melee.
+        "takenFromStoneGolemBeforeYou" => Some(0.25),
+        _ => None,
+    }
+}
+
+fn register_named_multipliers(
+    parser: &mut ModParser,
+    interner: &mut StatInterner,
+    cache: &ModCacheIndex,
+) {
+    for tag in cache
+        .entries
+        .iter()
+        .flat_map(|e| &e.mods)
+        .flat_map(|m| &m.tags)
+    {
+        if let CachedTag::Multiplier { var, .. } | CachedTag::MultiplierThreshold { var, .. } = tag {
+            if resolve_multiplier_stat(parser, var).is_none() {
+                parser.ensure_multiplier(var, interner);
+            }
+        }
+    }
+    for slot in ["Helmet", "Gloves", "Boots"] {
+        parser.ensure_multiplier(&format!("StrRequirementsOn{slot}"), interner);
+    }
+    for var in ["SummonedMinion", "NonVaalSummonedMinion"] {
+        parser.ensure_multiplier(var, interner);
+    }
+    for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| is_minion_limit(&m.name)) {
+        parser.ensure_multiplier(&m.name, interner);
+    }
+    for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| m.ty == "FLAG") {
+        parser.ensure_condition_flag(&m.name, interner);
+    }
+}
+
+fn is_minion_limit(name: &str) -> bool {
+    name.starts_with("Active") && name.ends_with("Limit")
+}
+
+pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
+    parser.ensure_cond("MainHandAttack");
+    for attribute in ["Strength", "Dexterity", "Intelligence"] {
+        parser.ensure_multiplier(&format!("{attribute}MoteSkillCount"), interner);
+    }
+    for (name, id) in &skills.skill_type_ids {
+        let cond = parser.ensure_cond(&skill_type_cond(*id));
+        parser.skill_type_conds.insert(name.clone(), cond);
+    }
+    for gem in skills.gems_by_id.values() {
+        let name = gem.name.to_ascii_lowercase();
+        for (pattern, key) in [
+            (format!("# to level of all {name} skills"), "level"),
+            (format!("# to level of all {name} gems"), "level"),
+            (format!("#% to quality of all {name} skills"), "quality"),
+            (format!("#% to quality of all {name} gems"), "quality"),
+        ] {
+            let Some(stat) = parser.ensure_gem_property(&format!("GemProperty:{key}:{name}"), interner) else {
+                continue;
+            };
+            parser.register_template_if_absent(
+                &pattern,
+                smallvec::smallvec![ModTemplate {
+                    stat,
+                    ty: ModType::Base,
+                    value: ValueRef::Arg(0),
+                    flags: ModFlags::empty(),
+                    keyword_flags: KeywordFlags::empty(),
+                    tags: SmallVec::new(),
+                }],
+            );
+        }
+    }
+    for tag in skills.mod_tags() {
+        match tag {
+            SkillModTag::Condition { var, .. } => {
+                parser.ensure_cond(var);
+            }
+            SkillModTag::Multiplier { var, .. }
+            | SkillModTag::InverseMultiplier { var }
+            | SkillModTag::MultiplierThreshold { var, .. }
+                if resolve_multiplier_stat(parser, var).is_none() =>
+            {
+                parser.ensure_multiplier(var, interner);
+            }
+            _ => {}
+        }
+    }
+}
+
+pub fn ingest_config_options(parser: &mut ModParser, options: &ConfigOptionIndex) {
+    for (option, effects) in &options.effects {
+        let mut targets = Vec::new();
+        for effect in effects {
+            match effect {
+                ConfigEffect::Condition { var, range } => {
+                    targets.push(ConfigTarget::Condition(parser.ensure_cond(var), *range));
+                }
+                ConfigEffect::Multiplier { var, value } => {
+                    let Some(stat) = parser.named_multiplier(var) else {
+                        continue;
+                    };
+                    targets.push(match *value {
+                        ConfigValueExpr::Fixed(v) => ConfigTarget::Fixed(stat, v),
+                        ConfigValueExpr::Input { max } => {
+                            ConfigTarget::Input(stat, max.unwrap_or(f64::INFINITY))
+                        }
+                    });
+                }
+            }
+        }
+        parser.config_targets.insert(option.clone(), targets);
+    }
+    parser.config_default_on = options.default_on.clone();
+}
+
+fn first_true_tags(ids: &[CondId], neg: bool) -> Vec<SmallVec<[ModTag; 2]>> {
+    if neg {
+        return vec![ids
+            .iter()
+            .map(|&id| ModTag::Condition { id, neg: true })
+            .collect()];
+    }
+    (0..ids.len())
+        .map(|i| {
+            ids[..i]
+                .iter()
+                .map(|&id| ModTag::Condition { id, neg: true })
+                .chain(std::iter::once(ModTag::Condition { id: ids[i], neg: false }))
+                .collect()
+        })
+        .collect()
+}
+
+pub fn ingest_mod_cache(
+    parser: &mut ModParser,
+    interner: &mut StatInterner,
+    game: Game,
+    cache: &ModCacheIndex,
+) -> usize {
+    register_named_multipliers(parser, interner, cache);
     let mut added = 0usize;
     for entry in &cache.entries {
         let lower = entry.text.trim().trim_end_matches('.').to_ascii_lowercase();
@@ -38,6 +190,9 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
         let mut exact_mods: SmallVec<[Modifier; 3]> = SmallVec::new();
         let mut tmpls: SmallVec<[ModTemplate; 3]> = SmallVec::new();
         let mut can_generalize = true;
+        let mut percent_of: Option<f64> = None;
+        let mut has_fixed_tag = false;
+        let mut bound_numbers: SmallVec<[usize; 3]> = SmallVec::new();
 
         for cm in &entry.mods {
             let mut slot_name: Option<&str> = None;
@@ -45,6 +200,7 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
             let mut extra_flags = ModFlags::empty();
             let mut extra_kw = KeywordFlags::empty();
             let mut skip_mod = false;
+            let mut alternatives: Vec<SmallVec<[ModTag; 2]>> = vec![SmallVec::new()];
 
             for tag in &cm.tags {
                 match tag {
@@ -52,20 +208,44 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                         slot_name = Some(slot.as_str());
                     }
                     CachedTag::Condition { var, neg } => {
-                        if let Some(cid) = parser.conds.by_pob_var(var) {
-                            tags.push(ModTag::Condition { id: cid, neg: *neg });
-                        } else if !neg {
-                            tags.push(ModTag::Condition {
-                                id: parser.conds.unknown_false,
-                                neg: false,
-                            });
-                        } else {
+                        let id = parser.ensure_cond(var);
+                        tags.push(ModTag::Condition { id, neg: *neg });
+                    }
+                    CachedTag::AnyCondition { vars, neg } => {
+                        let mut ids: Vec<CondId> = Vec::new();
+                        for var in vars {
+                            let id = parser.ensure_cond(var);
+                            if !ids.contains(&id) {
+                                ids.push(id);
+                            }
+                        }
+                        if ids.is_empty() || alternatives.len() > 1 {
                             skip_mod = true;
                             break;
                         }
+                        alternatives = first_true_tags(&ids, *neg);
                     }
-                    CachedTag::PerStat { stat, div } => {
-                        if (*div - 1.0).abs() > 1e-6 {
+                    CachedTag::Item(test) => {
+                        let kind = match (&test.search, &test.rarity, &test.name) {
+                            (Some(s), None, None) => ItemTestKind::Text(s.clone()),
+                            (None, Some(r), None) => ItemTestKind::Rarity(r.clone()),
+                            (None, None, Some(n)) => ItemTestKind::Name(n.clone()),
+                            _ => {
+                                skip_mod = true;
+                                break;
+                            }
+                        };
+                        tags.push(ModTag::Condition {
+                            id: parser.ensure_item_test(&test.slot, test.both_slots, test.neg, kind),
+                            neg: false,
+                        });
+                    }
+                    CachedTag::TotalLimit(limit) => {
+                        can_generalize = false;
+                        tags.push(ModTag::TotalLimit(*limit));
+                    }
+                    CachedTag::PerStat { stat, div, limit } => {
+                        if (*div - 1.0).abs() > 1e-6 || limit.is_some() {
                             can_generalize = false;
                         }
                         let resolved = parser.resolve_pob_stat(stat, None);
@@ -73,16 +253,29 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                             tags.push(ModTag::Multiplier {
                                 stat: sid,
                                 div: *div,
-                                limit: None,
+                                limit: *limit,
                             });
                         } else {
                             skip_mod = true;
                             break;
                         }
                     }
+                    CachedTag::PercentStat { stat, percent } => {
+                        let found = parser.resolve_pob_stat(stat, None).first().copied().or_else(|| parser.named_multiplier(stat));
+                        match found {
+                            Some(stat) if cm.ty == "BASE" && !parser.has_template(&norm) => {
+                                percent_of = Some(*percent);
+                                tags.push(ModTag::PercentStat { stat, percent: *percent });
+                            }
+                            _ => {
+                                skip_mod = true;
+                                break;
+                            }
+                        }
+                    }
                     CachedTag::Multiplier { var, div, limit } => {
                         if (*div - 1.0).abs() > 1e-6 || limit.is_some() {
-                            can_generalize = false;
+                            has_fixed_tag = true;
                         }
                         if let Some(stat) = resolve_multiplier_stat(parser, var) {
                             tags.push(ModTag::Multiplier {
@@ -100,7 +293,7 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                         threshold,
                         upper,
                     } => {
-                        can_generalize = false;
+                        has_fixed_tag = true;
                         if let Some(stat) = resolve_multiplier_stat(parser, var) {
                             tags.push(ModTag::StatThreshold {
                                 stat,
@@ -117,7 +310,7 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                         threshold,
                         upper,
                     } => {
-                        can_generalize = false;
+                        has_fixed_tag = true;
                         if let Some(&sid) = parser.resolve_pob_stat(stat, None).first() {
                             tags.push(ModTag::StatThreshold {
                                 stat: sid,
@@ -140,17 +333,16 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                                 neg: *neg,
                             });
                         } else if *neg {
-                            skip_mod = true;
-                            break;
+                            tags.push(ModTag::Condition {
+                                id: parser.ensure_cond(&skill_type_cond(*skill_type)),
+                                neg: true,
+                            });
                         } else if let Some((sf, skw)) = map_skill_type(game, *skill_type) {
                             extra_flags |= sf;
                             extra_kw |= skw;
                         } else if !matches!(
                             cm.name.as_str(),
-                            "AuraEffect"
-                                | "AuraEffectOnSelf"
-                                | "CurseEffect"
-                                | "RepeatCount"
+                            "RepeatCount"
                                 | "SpellEchoChance"
                                 | "RepeatChance"
                                 | "GuaranteedRepeats"
@@ -174,9 +366,20 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                                 | "IgniteChance"
                                 | "BleedChance"
                         ) {
+                            tags.push(ModTag::Condition {
+                                id: parser.ensure_cond(&skill_type_cond(*skill_type)),
+                                neg: false,
+                            });
+                        }
+                    }
+                    CachedTag::SkillName { names, neg } => {
+                        let ids: Vec<CondId> =
+                            names.iter().map(|n| parser.ensure_cond(&skill_name_cond(n))).collect();
+                        if alternatives.len() > 1 {
                             skip_mod = true;
                             break;
                         }
+                        alternatives = first_true_tags(&ids, *neg);
                     }
                     CachedTag::Unsupported => {
                         skip_mod = true;
@@ -189,7 +392,21 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                 continue;
             }
 
-            let stats = parser.resolve_pob_stat(&cm.name, slot_name);
+            if let Some(share) = ally_redirect_share(&cm.name) {
+                if let Some(idx) = nums.iter().position(|n| (n - cm.value).abs() < 1e-6) {
+                    bound_numbers.push(idx);
+                }
+                can_generalize = false;
+                let mut soaked = Modifier::new(parser.stats.damage_taken, ModType::More, -cm.value * share);
+                soaked.tags.extend(tags);
+                exact_mods.push(soaked);
+                continue;
+            }
+            let stats = match parser.ensure_gem_property(&cm.name, interner) {
+                Some(stat) => smallvec::smallvec![stat],
+                None if is_minion_limit(&cm.name) => parser.named_multiplier(&cm.name).into_iter().collect(),
+                None => parser.resolve_pob_stat(&cm.name, slot_name),
+            };
             if stats.is_empty() {
                 continue;
             }
@@ -208,8 +425,10 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
             let vref = if ty == ModType::Flag {
                 ValueRef::Const(val_scaled)
             } else if let Some(idx) = nums.iter().position(|&n| (n - val_scaled).abs() < 1e-6) {
+                bound_numbers.push(idx);
                 ValueRef::Arg(idx)
             } else if let Some(idx) = nums.iter().position(|&n| (n + val_scaled).abs() < 1e-6) {
+                bound_numbers.push(idx);
                 ValueRef::NegArg(idx)
             } else if nums.is_empty() {
                 ValueRef::Const(val_scaled)
@@ -218,11 +437,13 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                 ValueRef::Const(val_scaled)
             };
 
-            for stat in stats {
+            for (stat, alt) in stats
+                .iter()
+                .flat_map(|&stat| alternatives.iter().map(move |alt| (stat, alt)))
+            {
+                let tags: SmallVec<[ModTag; 2]> = tags.iter().chain(alt).copied().collect();
                 let mut m = Modifier::new(stat, ty, val_scaled).with_flags(flags, kw);
-                for &t in &tags {
-                    m = m.with_tag(t);
-                }
+                m.tags = tags.clone();
                 exact_mods.push(m);
 
                 tmpls.push(ModTemplate {
@@ -231,26 +452,51 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                     value: vref,
                     flags,
                     keyword_flags: kw,
-                    tags: tags.clone(),
+                    tags,
                 });
             }
         }
 
         if !exact_mods.is_empty() {
+            for (new, old) in RENAMED_PHRASES {
+                if lower.contains(new) {
+                    parser.register_exact(&lower.replace(new, old), exact_mods.clone());
+                }
+            }
             parser.register_exact(&lower, exact_mods);
-            if can_generalize && !tmpls.is_empty() {
+            let all_bound = (0..nums.len()).all(|idx| bound_numbers.contains(&idx));
+            if percent_of.is_none() && can_generalize && (!has_fixed_tag || all_bound) && !tmpls.is_empty() {
                 parser.register_template_if_absent(&norm, tmpls);
             }
             added += 1;
         }
     }
+    for line in cache
+        .inert_lines
+        .iter()
+        .chain(cache.entries.iter().map(|e| &e.text))
+    {
+        parser.register_inert(line);
+    }
     added
+}
+
+pub fn skill_name_cond(name: &str) -> String {
+    format!("SkillName:{name}")
+}
+
+pub fn skill_type_cond(skill_type: u32) -> String {
+    format!("SkillType:{skill_type}")
 }
 
 pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<redux_mods::StatId> {
     let s = parser.stats;
     match var {
         "PowerCharge" => Some(s.mult_power_charge),
+        "RemovablePowerCharge" => Some(s.mult_removable_power),
+        "RemovableFrenzyCharge" => Some(s.mult_removable_frenzy),
+        "RemovableEnduranceCharge" => Some(s.mult_removable_endurance),
+        "RemovableTotalCharges" => Some(s.mult_removable_total),
         "FrenzyCharge" => Some(s.mult_frenzy_charge),
         "EnduranceCharge" => Some(s.mult_endurance_charge),
         "Rage" => Some(s.mult_rage),
@@ -280,7 +526,8 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         other if other.ends_with("Stage") => Some(s.mult_skill_stages),
         other => s
             .affinity_stat(other)
-            .or_else(|| parser.resolve_pob_stat(other, None).first().copied()),
+            .or_else(|| parser.resolve_pob_stat(other, None).first().copied())
+            .or_else(|| parser.named_multiplier(other)),
     }
 }
 

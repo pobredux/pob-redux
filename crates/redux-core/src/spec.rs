@@ -13,6 +13,12 @@ pub enum AttributeChoice {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct NodeOverride {
+    pub name: String,
+    pub text: String,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct PassiveSpec {
     pub title: Option<String>,
     pub tree_version: Option<String>,
@@ -20,14 +26,47 @@ pub struct PassiveSpec {
     pub ascend_class_id: u32,
     pub secondary_ascend_class_id: Option<u32>,
     pub allocated: FxHashSet<NodeId>,
-    pub weapon_set_nodes: [FxHashSet<NodeId>; 2],
+    pub weapon_set_nodes: [FxHashSet<NodeId>; 3],
     pub mastery_effects: FxHashMap<NodeId, u32>,
     pub variant_overrides: FxHashMap<NodeId, u32>,
     pub attribute_overrides: FxHashMap<NodeId, AttributeChoice>,
+    #[serde(default)]
+    pub node_overrides: FxHashMap<NodeId, NodeOverride>,
     pub jewel_sockets: FxHashMap<NodeId, u32>,
 }
 
 impl PassiveSpec {
+    pub fn distance_to_class_start(
+        &self,
+        tree: &PassiveTree,
+        socket: NodeId,
+        cluster_links: &FxHashMap<NodeId, Vec<NodeId>>,
+    ) -> u32 {
+        let Some(target) = tree.class_start(self.class_id).map(|start| tree.node(start).id) else {
+            return 0;
+        };
+        let mut seen: FxHashSet<NodeId> = FxHashSet::from_iter([socket]);
+        let mut queue = std::collections::VecDeque::from([(socket, 0u32)]);
+        while let Some((id, dist)) = queue.pop_front() {
+            let node = tree.node_by_id(id);
+            let on_tree = node.iter().flat_map(|n| &n.neighbors).map(|&next| tree.node(next).id);
+            for next in on_tree.chain(cluster_links.get(&id).into_iter().flatten().copied()) {
+                if next == target {
+                    return dist;
+                }
+                let is_start = tree.node_by_id(next).is_some_and(|n| n.class_start_index.is_some());
+                if node.is_none_or(|n| n.kind != crate::NodeKind::Mastery)
+                    && !is_start
+                    && self.allocated.contains(&next)
+                    && seen.insert(next)
+                {
+                    queue.push_back((next, dist + 1));
+                }
+            }
+        }
+        0
+    }
+
     pub fn from_node_ids(
         class_id: u32,
         ascend_class_id: u32,
@@ -80,8 +119,9 @@ impl PassiveSpec {
         let dropped: Vec<NodeId> = dropped_idx.iter().map(|&idx| tree.node(idx).id).collect();
         for &id in &dropped {
             self.allocated.remove(&id);
-            self.weapon_set_nodes[0].remove(&id);
-            self.weapon_set_nodes[1].remove(&id);
+            for nodes in &mut self.weapon_set_nodes {
+                nodes.remove(&id);
+            }
         }
         dropped
     }
@@ -105,15 +145,19 @@ impl PassiveSpec {
         class_name: &str,
         ascend_class_name: &str,
     ) -> Vec<(NodeId, String)> {
-        let inactive_set = if active_weapon_set == 2 { 0 } else { 1 };
-        let active_set = if active_weapon_set == 2 { 1 } else { 0 };
+        let active_set = active_weapon_set.clamp(1, 3) as usize - 1;
         let class_key = class_name.to_ascii_lowercase();
         let asc_key = ascend_class_name.to_ascii_lowercase();
         let mut out = Vec::new();
         for &id in &self.allocated {
-            if self.weapon_set_nodes[inactive_set].contains(&id)
+            if self.weapon_set_nodes.iter().any(|nodes| nodes.contains(&id))
                 && !self.weapon_set_nodes[active_set].contains(&id)
             {
+                continue;
+            }
+            if let Some(over) = self.node_overrides.get(&id) {
+                let lines = over.text.lines().map(str::trim).filter(|l| !l.is_empty());
+                out.extend(lines.map(|l| (id, l.to_string())));
                 continue;
             }
             let Some(node) = tree.node_by_id(id) else {

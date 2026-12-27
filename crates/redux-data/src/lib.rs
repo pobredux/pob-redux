@@ -1,17 +1,21 @@
 pub mod bases;
 pub mod compiler;
+pub mod config_options;
 pub mod error;
 pub mod mod_cache;
 pub mod pack;
 pub mod schema;
 pub mod skills;
+pub mod timeless;
 
 pub use bases::ItemBaseIndex;
+pub use config_options::{load_skill_type_ids, ConfigEffect, ConfigOptionIndex, ConfigValueExpr};
 pub use error::{Error, Result};
-pub use mod_cache::{CachedMod, CachedModEntry, CachedTag, ModCacheIndex};
+pub use mod_cache::{CachedItemTest, CachedMod, CachedModEntry, CachedTag, ModCacheIndex, ALLY_LINE};
 pub use pack::{read_pack, read_pack_bytes, write_pack, write_pack_bytes, PACK_VERSION};
 pub use schema::{
     AscendancyDef, BossDef, ClassDef, CompactNode, GameDataPack, GemDef, ItemBaseDef, ModPoolEntry,
     SkillDef, UniqueDef,
 };
-pub use skills::{GemInfo, GrantedEffectDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};
+pub use timeless::{ConqueredKind, ConqueredNode, TimelessData, TimelessJewel};
+pub use skills::{GemInfo, GemPropertyGate, GrantedEffectDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};

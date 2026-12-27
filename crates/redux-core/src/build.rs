@@ -4,7 +4,7 @@ use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::item::{parse_item_text, Item};
-use crate::spec::{AttributeChoice, PassiveSpec};
+use crate::spec::{AttributeChoice, NodeOverride, PassiveSpec};
 use crate::{Error, Game, NodeId, Result};
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -41,10 +41,13 @@ pub struct Gem {
     pub quality: u32,
     pub count: u32,
     pub enabled: bool,
+    pub enable_global: [bool; 2],
     pub skill_part: Option<u32>,
     pub skill_stage_count: Option<u32>,
     pub stat_set_index: Option<u32>,
     pub skill_minion: Option<String>,
+    pub skill_minion_item_set: Option<u32>,
+    pub imbued: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -56,7 +59,24 @@ pub struct SocketGroup {
     pub enabled: bool,
     pub include_in_full_dps: bool,
     pub main_active_skill: u32,
+    pub excluded_weapon_sets: [bool; 3],
     pub gems: Vec<Gem>,
+}
+
+impl SocketGroup {
+    pub fn weapon_set(&self, active: u32) -> u32 {
+        let allowed = |set: u32| {
+            !self
+                .excluded_weapon_sets
+                .get(set.saturating_sub(1) as usize)
+                .copied()
+                .unwrap_or(false)
+        };
+        if allowed(active) {
+            return active;
+        }
+        (1..=3).find(|&set| allowed(set)).unwrap_or(active)
+    }
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -97,6 +117,7 @@ pub struct Build {
     pub config_sets: Vec<ConfigSet>,
     pub notes: String,
     pub player_stats: FxHashMap<String, f64>,
+    pub party_auras: String,
 }
 
 impl Build {
@@ -125,6 +146,7 @@ impl Build {
             config_sets: Vec::new(),
             notes: String::new(),
             player_stats: FxHashMap::default(),
+            party_auras: String::new(),
         }
     }
 
@@ -154,10 +176,16 @@ impl Build {
             .or_else(|| self.config_sets.first())
     }
 
+    pub fn main_group_ref(&self) -> Option<&SocketGroup> {
+        self.active_skill_set_ref()?
+            .groups
+            .get(self.main_socket_group.saturating_sub(1) as usize)
+    }
+
     pub fn active_weapon_set(&self) -> u32 {
-        self.active_item_set_ref()
-            .map(|s| s.weapon_set)
-            .unwrap_or(1)
+        let active = self.active_item_set_ref().map(|s| s.weapon_set).unwrap_or(1);
+        self.main_group_ref()
+            .map_or(active, |g| g.weapon_set(active))
     }
 
     pub fn select_loadout(
@@ -227,7 +255,7 @@ impl Build {
         let Some(set) = self.active_item_set_ref() else {
             return out;
         };
-        let ws = set.weapon_set;
+        let ws = self.active_weapon_set();
         let mageblood_flasks: usize = set
             .slots
             .get("Belt")
@@ -280,7 +308,7 @@ impl Build {
             if item_id == 0 {
                 continue;
             }
-            if !slot_active_for_weapon_set(slot, ws, &set.slots) {
+            if !slot_active_for_weapon_set(slot, ws) {
                 continue;
             }
             if slot.starts_with("Flask") || slot.starts_with("Charm") {
@@ -304,18 +332,44 @@ impl Build {
                 out.push((slot.as_str(), item));
             }
         }
-        if let Some(spec) = self.active_spec_ref() {
-            for &item_id in spec.jewel_sockets.values() {
-                if item_id != 0 {
-                    if let Some(item) = self.items.get(&item_id) {
-                        out.push(("Jewel", item));
-                    }
-                }
-            }
-        }
+        out.extend(self.active_jewels().into_iter().map(|(_, item)| ("Jewel", item)));
         out
     }
+
+    pub fn active_jewels(&self) -> Vec<(NodeId, &Item)> {
+        let Some(spec) = self.active_spec_ref() else {
+            return Vec::new();
+        };
+        let mut sockets: Vec<(NodeId, u32)> = spec
+            .jewel_sockets
+            .iter()
+            .filter(|(node, _)| {
+                self.game == Game::Poe2 && ITEM_GRANTED_SOCKETS.contains(node)
+                    || spec.allocated.contains(node)
+                    || spec.weapon_set_nodes.iter().any(|set| set.contains(node))
+            })
+            .map(|(&node, &item)| (node, item))
+            .collect();
+        sockets.sort_unstable();
+        let mut used: FxHashMap<&str, u32> = FxHashMap::default();
+        sockets
+            .into_iter()
+            .filter_map(|(node, id)| Some((node, self.items.get(&id)?)))
+            .filter(|(_, item)| {
+                let Some(limit) = item.limit else {
+                    return true;
+                };
+                let key = if item.base_name.contains("Timeless") { "Historic" } else { item.name.as_str() };
+                let count = used.entry(key).or_insert(0);
+                *count += 1;
+                *count <= limit
+            })
+            .collect()
+    }
 }
+
+// Sinister sockets come from items, so the spec never lists them as allocated.
+const ITEM_GRANTED_SOCKETS: [NodeId; 6] = [3367, 11184, 23960, 26178, 39087, 62152];
 
 fn extract_loadout_tags(title: &str) -> Vec<String> {
     let mut tags = Vec::new();
@@ -353,36 +407,17 @@ fn strip_loadout_tags(title: &str) -> String {
     out.trim().to_string()
 }
 
-fn slot_active_for_weapon_set(
-    slot: &str,
-    weapon_set: u32,
-    slots: &FxHashMap<String, u32>,
-) -> bool {
-    let has = |name: &str| slots.get(name).copied().unwrap_or(0) != 0;
-    let is_swap = slot.ends_with(" Swap");
-    let is_set3 = slot.ends_with(" Set 3");
-    if is_set3 {
-        return weapon_set == 3;
-    }
-    if is_swap {
-        return weapon_set == 2;
-    }
-    if weapon_set == 2 {
-        if slot == "Weapon 1" && has("Weapon 1 Swap") {
-            return false;
-        }
-        if slot == "Weapon 2" && (has("Weapon 2 Swap") || has("Weapon 1 Swap")) {
-            return false;
-        }
-    } else if weapon_set == 3 {
-        if slot == "Weapon 1" && has("Weapon 1 Set 3") {
-            return false;
-        }
-        if slot == "Weapon 2" && (has("Weapon 2 Set 3") || has("Weapon 1 Set 3")) {
-            return false;
-        }
-    }
-    true
+fn slot_active_for_weapon_set(slot: &str, weapon_set: u32) -> bool {
+    let slot_set = if slot.ends_with(" Set 3") {
+        3
+    } else if slot.ends_with(" Swap") {
+        2
+    } else if slot.starts_with("Weapon ") {
+        1
+    } else {
+        return true;
+    };
+    slot_set == weapon_set
 }
 
 pub fn parse_build_xml(xml: &str) -> Result<Build> {
@@ -394,7 +429,9 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
     let mut in_spec = false;
     let mut in_notes = false;
     let mut in_custom_mod = false;
+    let mut in_party_auras = false;
     let mut current_item: Option<(u32, String, FxHashMap<u32, f64>)> = None;
+    let mut current_override: Option<(u32, NodeOverride)> = None;
 
     loop {
         match reader.read_event()? {
@@ -511,6 +548,29 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 }
                             }
                         }
+                    }
+                    "WeaponSet3" if in_spec => {
+                        if let Some(spec) = build.specs.last_mut() {
+                            for attr in e.attributes().flatten() {
+                                if attr.key.as_ref() == "nodes" {
+                                    let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                    spec.weapon_set_nodes[2].extend(parse_u32_csv(&v));
+                                }
+                            }
+                        }
+                    }
+                    "Override" if in_spec => {
+                        let mut node = None;
+                        let mut over = NodeOverride::default();
+                        for attr in e.attributes().flatten() {
+                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                            match attr.key.as_ref() {
+                                "nodeId" => node = v.parse::<u32>().ok(),
+                                "dn" => over.name = v.into_owned(),
+                                _ => {}
+                            }
+                        }
+                        current_override = node.map(|n| (n, over));
                     }
                     "VariantOverride" if in_spec => {
                         if let Some(spec) = build.specs.last_mut() {
@@ -670,7 +730,19 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "source" => grp.source = Some(v),
                                 "enabled" => grp.enabled = v != "false",
                                 "includeInFullDPS" => grp.include_in_full_dps = v == "true",
+                                "set1" => grp.excluded_weapon_sets[0] = v == "false",
+                                "set2" => grp.excluded_weapon_sets[1] = v == "false",
+                                "set3" => grp.excluded_weapon_sets[2] = v == "false",
                                 "mainActiveSkill" => grp.main_active_skill = v.parse().unwrap_or(1),
+                                "imbuedSupport" if !v.is_empty() => grp.gems.push(Gem {
+                                    name_spec: v,
+                                    level: 1,
+                                    count: 1,
+                                    enabled: true,
+                                    enable_global: [true, false],
+                                    imbued: true,
+                                    ..Default::default()
+                                }),
                                 _ => {}
                             }
                         }
@@ -688,6 +760,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 level: 1,
                                 count: 1,
                                 enabled: true,
+                                enable_global: [true, false],
                                 ..Default::default()
                             };
                             for attr in e.attributes().flatten() {
@@ -702,10 +775,13 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     "quality" => gem.quality = v.parse().unwrap_or(0),
                                     "count" => gem.count = v.parse().unwrap_or(1),
                                     "enabled" => gem.enabled = v != "false",
+                                    "enableGlobal1" => gem.enable_global[0] = v == "true",
+                                    "enableGlobal2" => gem.enable_global[1] = v == "true",
                                     "skillPart" => gem.skill_part = v.parse().ok(),
                                     "skillStageCount" => gem.skill_stage_count = v.parse().ok(),
                                     "statSetIndex" => gem.stat_set_index = v.parse().ok(),
                                     "skillMinion" => gem.skill_minion = Some(v),
+                                    "skillMinionItemSet" => gem.skill_minion_item_set = v.parse().ok(),
                                     _ => {}
                                 }
                             }
@@ -810,6 +886,12 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             }
                         }
                     }
+                    "ImportedBuffs" if !is_empty => {
+                        in_party_auras = e
+                            .attributes()
+                            .flatten()
+                            .any(|a| a.key.as_ref() == "name" && a.value.as_ref() == "Aura");
+                    }
                     "Notes" if !is_empty => {
                         in_notes = true;
                     }
@@ -820,6 +902,10 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                 let text = e.xml_content(XmlVersion::Explicit1_0).into_owned();
                 if let Some((_, raw, _)) = current_item.as_mut() {
                     raw.push_str(&text);
+                } else if let Some((_, over)) = current_override.as_mut() {
+                    over.text.push_str(&text);
+                } else if in_party_auras {
+                    build.party_auras.push_str(&text);
                 } else if in_notes {
                     build.notes.push_str(&text);
                 } else if in_custom_mod {
@@ -848,6 +934,10 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                 if let Some(s) = resolved {
                     if let Some((_, raw, _)) = current_item.as_mut() {
                         raw.push_str(&s);
+                    } else if let Some((_, over)) = current_override.as_mut() {
+                        over.text.push_str(&s);
+                    } else if in_party_auras {
+                        build.party_auras.push_str(&s);
                     } else if in_notes {
                         build.notes.push_str(&s);
                     } else if in_custom_mod {
@@ -863,7 +953,13 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
             }
             Event::End(ref e) => match e.name().as_ref() {
                 "Spec" => in_spec = false,
+                "Override" => {
+                    if let (Some((node, over)), Some(spec)) = (current_override.take(), build.specs.last_mut()) {
+                        spec.node_overrides.insert(node, over);
+                    }
+                }
                 "Notes" => in_notes = false,
+                "ImportedBuffs" => in_party_auras = false,
                 "CustomModifierBlock" => in_custom_mod = false,
                 "Item" => {
                     if let Some((id, raw, ranges)) = current_item.take() {
@@ -954,6 +1050,20 @@ pub fn write_build_xml(build: &Build) -> Result<String> {
             }
             writer.write_event(Event::End(BytesEnd::new("Sockets")))?;
         }
+        if !spec.node_overrides.is_empty() {
+            writer.write_event(Event::Start(BytesStart::new("Overrides")))?;
+            let mut overrides: Vec<_> = spec.node_overrides.iter().collect();
+            overrides.sort_unstable_by_key(|(id, _)| **id);
+            for (id, over) in overrides {
+                let mut tag = BytesStart::new("Override");
+                tag.push_attribute(("nodeId", id.to_string().as_str()));
+                tag.push_attribute(("dn", over.name.as_str()));
+                writer.write_event(Event::Start(tag))?;
+                writer.write_event(Event::Text(BytesText::new(&over.text)))?;
+                writer.write_event(Event::End(BytesEnd::new("Override")))?;
+            }
+            writer.write_event(Event::End(BytesEnd::new("Overrides")))?;
+        }
         writer.write_event(Event::End(BytesEnd::new("Spec")))?;
     }
     writer.write_event(Event::End(BytesEnd::new("Tree")))?;
@@ -1021,14 +1131,22 @@ pub fn write_build_xml(build: &Build) -> Result<String> {
                 if grp.include_in_full_dps { "true" } else { "false" },
             ));
             sg.push_attribute(("mainActiveSkill", mas.as_str()));
+            for (name, excluded) in ["set1", "set2", "set3"].into_iter().zip(grp.excluded_weapon_sets) {
+                if excluded {
+                    sg.push_attribute((name, "false"));
+                }
+            }
             if let Some(slot) = &grp.slot {
                 sg.push_attribute(("slot", slot.as_str()));
             }
             if let Some(src) = &grp.source {
                 sg.push_attribute(("source", src.as_str()));
             }
+            if let Some(gem) = grp.gems.iter().find(|g| g.imbued) {
+                sg.push_attribute(("imbuedSupport", gem.name_spec.as_str()));
+            }
             writer.write_event(Event::Start(sg))?;
-            for gem in &grp.gems {
+            for gem in grp.gems.iter().filter(|g| !g.imbued) {
                 let mut g = BytesStart::new("Gem");
                 let lvl = gem.level.to_string();
                 let qual = gem.quality.to_string();
@@ -1080,6 +1198,16 @@ pub fn write_build_xml(build: &Build) -> Result<String> {
         writer.write_event(Event::End(BytesEnd::new("ConfigSet")))?;
     }
     writer.write_event(Event::End(BytesEnd::new("Config")))?;
+
+    if !build.party_auras.is_empty() {
+        writer.write_event(Event::Start(BytesStart::new("Party")))?;
+        let mut auras = BytesStart::new("ImportedBuffs");
+        auras.push_attribute(("name", "Aura"));
+        writer.write_event(Event::Start(auras))?;
+        writer.write_event(Event::Text(BytesText::new(&build.party_auras)))?;
+        writer.write_event(Event::End(BytesEnd::new("ImportedBuffs")))?;
+        writer.write_event(Event::End(BytesEnd::new("Party")))?;
+    }
 
     writer.write_event(Event::Start(BytesStart::new("Notes")))?;
     if !build.notes.is_empty() {

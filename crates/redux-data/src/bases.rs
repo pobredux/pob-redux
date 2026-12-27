@@ -2,12 +2,14 @@ use std::path::Path;
 
 use rustc_hash::FxHashMap;
 
-use crate::{ItemBaseDef, Result};
+use crate::{ItemBaseDef, Result, TimelessData};
 
 #[derive(Clone, Debug, Default)]
 pub struct ItemBaseIndex {
     by_name: FxHashMap<String, ItemBaseDef>,
     names_desc: Vec<String>,
+    cluster_notable_order: FxHashMap<String, u32>,
+    pub timeless: std::sync::Arc<TimelessData>,
 }
 
 impl ItemBaseIndex {
@@ -16,7 +18,7 @@ impl ItemBaseIndex {
         if !dir.is_dir() {
             return Ok(Self {
                 by_name,
-                names_desc: Vec::new(),
+                ..Self::default()
             });
         }
         for entry in std::fs::read_dir(dir)? {
@@ -31,10 +33,21 @@ impl ItemBaseIndex {
         }
         let mut names_desc: Vec<String> = by_name.keys().cloned().collect();
         names_desc.sort_by_key(|k| std::cmp::Reverse(k.len()));
+        let cluster_notable_order = dir
+            .parent()
+            .and_then(|data| std::fs::read_to_string(data.join("ClusterJewels.lua")).ok())
+            .map(|src| parse_cluster_notable_order(&src))
+            .unwrap_or_default();
         Ok(Self {
             by_name,
             names_desc,
+            cluster_notable_order,
+            timeless: dir.parent().map(|data| TimelessData::load(data).into()).unwrap_or_default(),
         })
+    }
+
+    pub fn cluster_notable_order(&self, notable: &str) -> Option<u32> {
+        self.cluster_notable_order.get(&notable.to_ascii_lowercase()).copied()
     }
 
     pub fn get(&self, base_name: &str) -> Option<&ItemBaseDef> {
@@ -96,6 +109,8 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             def.name = v;
         } else if let Some(v) = extract_str(line, "type = \"") {
             def.item_class = v;
+        } else if line.starts_with("req = {") {
+            def.req_str = extract_num(line, " str = ").map_or(0, |v| v as u32);
         } else if line.starts_with("armour = {") {
             if let Some(a) = extract_num(line, "Armour = ") {
                 let u = a.round() as u32;
@@ -141,6 +156,10 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             if let Some(buffs) = extract_str_list(line, "buff = {") {
                 def.flask_buffs = buffs;
             }
+        } else if line.starts_with("charm = {") {
+            if let Some(buffs) = extract_str_list(line, "buff = {") {
+                def.charm_buffs = buffs;
+            }
         } else if line.starts_with("spirit = ") {
             def.spirit = extract_num(line, "spirit = ");
         }
@@ -185,6 +204,18 @@ fn extract_str_list(line: &str, prefix: &str) -> Option<Vec<String>> {
         inner = &after[q2 + 1..];
     }
     Some(out)
+}
+
+fn parse_cluster_notable_order(src: &str) -> FxHashMap<String, u32> {
+    src.lines()
+        .skip_while(|l| l.trim() != "notableSortOrder = {")
+        .skip(1)
+        .take_while(|l| l.trim() != "},")
+        .filter_map(|l| {
+            let (name, order) = l.trim().strip_prefix("[\"")?.split_once("\"] = ")?;
+            Some((name.to_ascii_lowercase(), order.trim_end_matches(',').parse().ok()?))
+        })
+        .collect()
 }
 
 #[cfg(test)]

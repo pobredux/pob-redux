@@ -1,7 +1,7 @@
 use std::path::Path;
 
 use redux_core::Game;
-use rustc_hash::FxHashMap;
+use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::Result;
 
@@ -15,17 +15,50 @@ pub struct GemInfo {
     pub additional_granted_effect_id: Option<String>,
     pub is_support: bool,
     pub is_vaal: bool,
+    pub attributes: [bool; 3],
+    pub tags: FxHashSet<String>,
+}
+
+impl GemInfo {
+    pub fn is_type(&self, kind: &str) -> bool {
+        let tag = |t: &str| self.tags.contains(t);
+        let name = self.name.to_ascii_lowercase();
+        match kind {
+            "all" => true,
+            "elemental" => tag("fire") || tag("cold") || tag("lightning"),
+            "aoe" => tag("area"),
+            "trap or mine" => tag("trap") || tag("mine"),
+            "active skill" | "grants_active_skill" | "skill" => {
+                tag("grants_active_skill") && !tag("support")
+            }
+            "non-vaal" => !tag("vaal"),
+            "non-exceptional" => !tag("exceptional"),
+            _ => {
+                let base = name.strip_prefix("vaal ").unwrap_or(&name);
+                kind == name
+                    || kind == base
+                    || base.strip_prefix(kind).is_some_and(|rest| rest.starts_with(" of "))
+                    || tag(kind)
+            }
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
 pub enum SkillModTag {
     Condition { var: String, neg: bool },
+    AnyCondition { vars: Vec<String>, neg: bool },
     Multiplier { var: String, div: f64, limit: Option<f64> },
     PerStat { stat: String, div: f64 },
+    TotalLimit(f64),
+    InverseMultiplier { var: String },
     PercentStat { stat: String, percent: f64 },
     MultiplierThreshold { var: String, threshold: f64, upper: bool },
     StatThreshold { stat: String, threshold: f64, upper: bool },
-    DistanceRamp { scale: f64 },
+    DistanceRamp { from: (f32, f32), to: (f32, f32) },
+    SkillType { name: String, neg: bool },
+    WarcryPower { div: f64, limit: Option<f64> },
+    SkillPart { parts: Vec<u32>, neg: bool },
 }
 
 #[derive(Clone, Debug)]
@@ -44,12 +77,26 @@ pub enum SkillModMapping {
     Flag {
         name: String,
         global_effect: Option<String>,
+        tags: Vec<SkillModTag>,
     },
     SkillData {
         key: String,
         value: Option<f64>,
         div: f64,
+        tags: Vec<SkillModTag>,
     },
+    GemProperty {
+        quality: bool,
+        gate: GemPropertyGate,
+    },
+}
+
+#[derive(Clone, Debug)]
+pub enum GemPropertyGate {
+    Always,
+    AnyGemTag(Vec<String>),
+    AnySkillType(Vec<String>),
+    SupportCount { count: usize, exact: bool },
 }
 
 #[derive(Clone, Debug, Default)]
@@ -65,8 +112,11 @@ pub struct SkillLevelDef {
     pub attack_time: Option<f64>,
     pub additional_attack_time: Option<f64>,
     pub cooldown: Option<f64>,
+    pub stored_uses: Option<f64>,
     pub mana_reservation_percent: Option<f64>,
     pub mana_reservation_flat: Option<f64>,
+    pub spirit_reservation_flat: Option<f64>,
+    pub reservation_multiplier: Option<f64>,
     pub life_reservation_percent: Option<f64>,
     pub life_reservation_flat: Option<f64>,
     pub mana_multiplier: Option<f64>,
@@ -83,6 +133,8 @@ pub struct StatSetDef {
     pub constant_stats: Vec<(String, f64)>,
     pub levels: FxHashMap<u32, SkillLevelDef>,
     pub local_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
+    pub base_mods: Vec<SkillModMapping>,
+    pub dps_mult: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -107,6 +159,12 @@ pub struct GrantedEffectDef {
     pub minion_list: Vec<String>,
     pub base_flags: Vec<String>,
     pub add_flags: Vec<String>,
+    pub add_skill_types: Vec<String>,
+    pub require_skill_types: Vec<String>,
+    pub exclude_skill_types: Vec<String>,
+    pub weapon_types: Vec<String>,
+    pub cannot_be_supported: bool,
+    pub color: u8,
     pub base_effectiveness: f64,
     pub incremental_effectiveness: f64,
     pub damage_incremental_effectiveness: f64,
@@ -122,6 +180,29 @@ pub struct GrantedEffectDef {
     pub parts_area: Vec<Option<bool>>,
     pub parts_dps_mult: Vec<f64>,
     pub base_mod_flags: Vec<String>,
+    pub base_mods: Vec<SkillModMapping>,
+}
+
+fn type_expression_matches(expression: &[String], active: &GrantedEffectDef) -> bool {
+    let mut stack: Vec<bool> = Vec::new();
+    for token in expression {
+        match token.as_str() {
+            "OR" | "AND" => {
+                let (Some(b), Some(a)) = (stack.pop(), stack.pop()) else {
+                    return false;
+                };
+                stack.push(if token == "OR" { a || b } else { a && b });
+            }
+            "NOT" => {
+                let Some(a) = stack.pop() else {
+                    return false;
+                };
+                stack.push(!a);
+            }
+            _ => stack.push(active.has_skill_type(token)),
+        }
+    }
+    stack.contains(&true)
 }
 
 impl GrantedEffectDef {
@@ -131,6 +212,25 @@ impl GrantedEffectDef {
 
     pub fn has_base_flag(&self, f: &str) -> bool {
         self.base_flags.iter().any(|t| t == f)
+    }
+
+    pub fn has_global_effect(&self) -> bool {
+        std::iter::once(&self.local_stat_map)
+            .chain(self.extra_stat_sets.iter().map(|set| &set.local_stat_map))
+            .flat_map(|map| map.values().flatten())
+            .any(|m| {
+                matches!(
+                    m,
+                    SkillModMapping::Mod { global_effect: Some(_), .. } | SkillModMapping::Flag { global_effect: Some(_), .. }
+                )
+            })
+    }
+
+    pub fn can_support(&self, active: &GrantedEffectDef) -> bool {
+        !active.cannot_be_supported
+            && !type_expression_matches(&self.exclude_skill_types, active)
+            && (self.require_skill_types.is_empty()
+                || type_expression_matches(&self.require_skill_types, active))
     }
 
     pub fn is_attack(&self) -> bool {
@@ -163,6 +263,22 @@ impl GrantedEffectDef {
     pub fn is_minion(&self) -> bool {
         self.has_skill_type("Minion") || self.has_base_flag("minion")
     }
+
+    pub fn extra_stat_set(&self, index: u32) -> Option<&StatSetDef> {
+        self.extra_stat_sets.get(index.checked_sub(2)? as usize)
+    }
+
+    pub fn base_mods_of(&self, stat_set: u32) -> impl Iterator<Item = &SkillModMapping> {
+        let extra = self.extra_stat_set(stat_set);
+        let own = extra.map_or(&self.base_mods, |ss| &ss.base_mods);
+        let shared = extra.map_or(&[][..], |_| &self.base_mods[..]);
+        own.iter()
+            .chain(shared.iter().filter(|m| matches!(m, SkillModMapping::Mod { global_effect: Some(_), .. })))
+    }
+
+    pub fn hits_for_player(&self) -> bool {
+        ["attack", "area", "melee", "projectile", "hit"].iter().any(|f| self.has_base_flag(f))
+    }
 }
 
 #[derive(Clone, Debug, Default)]
@@ -172,11 +288,17 @@ pub struct SkillDatabase {
     pub effects: FxHashMap<String, GrantedEffectDef>,
     pub global_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
     pub minions: FxHashMap<String, MinionDef>,
+    pub skill_type_ids: FxHashMap<String, u32>,
+    gem_by_effect: FxHashMap<String, String>,
+    gem_by_variant: FxHashMap<String, String>,
 }
 
 impl SkillDatabase {
     pub fn load_from_data_dir(data_dir: &Path) -> Result<Self> {
-        let mut db = Self::default();
+        let mut db = Self {
+            skill_type_ids: crate::config_options::load_skill_type_ids(&data_dir.join("Global.lua"))?,
+            ..Self::default()
+        };
         let gems_path = data_dir.join("Gems.lua");
         if gems_path.is_file() {
             let src = std::fs::read_to_string(&gems_path)?;
@@ -185,9 +307,18 @@ impl SkillDatabase {
                     .entry(g.name.to_ascii_lowercase())
                     .or_insert_with(|| g.granted_effect_id.clone());
                 if let Some(vid) = &g.variant_id {
+                    db.gem_by_variant.entry(vid.clone()).or_insert_with(|| g.id.clone());
                     db.gems_by_name
                         .entry(vid.to_ascii_lowercase())
                         .or_insert_with(|| g.granted_effect_id.clone());
+                }
+                for effect in std::iter::once(&g.granted_effect_id)
+                    .chain(&g.secondary_granted_effect_id)
+                    .chain(&g.additional_granted_effect_id)
+                {
+                    db.gem_by_effect
+                        .entry(effect.clone())
+                        .or_insert_with(|| g.id.clone());
                 }
                 db.gems_by_id.insert(g.id.clone(), g);
             }
@@ -291,6 +422,58 @@ impl SkillDatabase {
         self.resolve_effect(skill_id, gem_id, variant_id, name_spec)
     }
 
+    pub fn gem_for_effect(&self, gem_id: &str, effect_id: &str) -> Option<&GemInfo> {
+        let grants = |g: &GemInfo| {
+            g.granted_effect_id == effect_id
+                || g.secondary_granted_effect_id.as_deref() == Some(effect_id)
+                || g.additional_granted_effect_id.as_deref() == Some(effect_id)
+        };
+        let by_id = self.gems_by_id.get(gem_id);
+        by_id
+            .filter(|g| grants(g))
+            .or_else(|| self.gems_by_id.get(self.gem_by_effect.get(effect_id)?))
+            .or(by_id)
+    }
+
+    pub fn granted_effects<'a>(
+        &'a self,
+        gem_id: &str,
+        variant_id: Option<&'a str>,
+        effect_id: &str,
+    ) -> impl Iterator<Item = &'a GrantedEffectDef> + use<'a> {
+        variant_id
+            .and_then(|v| self.gems_by_id.get(self.gem_by_variant.get(v)?))
+            .filter(|g| g.granted_effect_id == effect_id)
+            .or_else(|| self.gem_for_effect(gem_id, effect_id))
+            .into_iter()
+            .flat_map(|g| {
+                std::iter::once(&g.granted_effect_id)
+                    .chain(&g.secondary_granted_effect_id)
+                    .chain(&g.additional_granted_effect_id)
+            })
+            .filter_map(move |id| {
+                variant_id
+                    .and_then(|v| v.strip_prefix("Vaal"))
+                    .filter(|v| v.strip_prefix(id.as_str()).is_some_and(|alt| alt.starts_with("Alt")))
+                    .and_then(|v| self.effects.get(v))
+                    .or_else(|| self.effects.get(id))
+            })
+    }
+
+    pub fn mod_tags(&self) -> impl Iterator<Item = &SkillModTag> {
+        let local = self.effects.values().flat_map(|e| {
+            std::iter::once(&e.local_stat_map).chain(e.extra_stat_sets.iter().map(|ss| &ss.local_stat_map))
+        });
+        std::iter::once(&self.global_stat_map)
+            .chain(local)
+            .flat_map(|map| map.values().flatten())
+            .filter_map(|m| match m {
+                SkillModMapping::Mod { tags, .. } => Some(tags),
+                _ => None,
+            })
+            .flatten()
+    }
+
     pub fn stat_mappings<'a>(
         &'a self,
         eff: &'a GrantedEffectDef,
@@ -347,8 +530,11 @@ impl SkillDatabase {
                 attack_time: s.attack_time.or(g.attack_time),
                 additional_attack_time: s.additional_attack_time.or(g.additional_attack_time),
                 cooldown: s.cooldown.or(g.cooldown),
+                stored_uses: s.stored_uses.or(g.stored_uses),
                 mana_reservation_percent: s.mana_reservation_percent.or(g.mana_reservation_percent),
                 mana_reservation_flat: s.mana_reservation_flat.or(g.mana_reservation_flat),
+                spirit_reservation_flat: s.spirit_reservation_flat.or(g.spirit_reservation_flat),
+                reservation_multiplier: s.reservation_multiplier.or(g.reservation_multiplier),
                 life_reservation_percent: s.life_reservation_percent.or(g.life_reservation_percent),
                 life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
                 mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
@@ -442,8 +628,11 @@ impl SkillDatabase {
                 attack_time: s.attack_time.or(g.attack_time),
                 additional_attack_time: s.additional_attack_time.or(g.additional_attack_time),
                 cooldown: s.cooldown.or(g.cooldown),
+                stored_uses: s.stored_uses.or(g.stored_uses),
                 mana_reservation_percent: s.mana_reservation_percent.or(g.mana_reservation_percent),
                 mana_reservation_flat: s.mana_reservation_flat.or(g.mana_reservation_flat),
+                spirit_reservation_flat: s.spirit_reservation_flat.or(g.spirit_reservation_flat),
+                reservation_multiplier: s.reservation_multiplier.or(g.reservation_multiplier),
                 life_reservation_percent: s.life_reservation_percent.or(g.life_reservation_percent),
                 life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
                 mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
@@ -508,6 +697,7 @@ fn closest_level(map: &FxHashMap<u32, SkillLevelDef>, level: u32) -> Option<&Ski
 fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
     let mut out = Vec::new();
     let mut cur: Option<GemInfo> = None;
+    let mut in_tags = false;
 
     for raw in src.lines() {
         let line = raw.trim();
@@ -538,6 +728,20 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
             g.secondary_granted_effect_id = Some(v);
         } else if let Some(v) = extract_str_field(line, "additionalGrantedEffectId1 = \"") {
             g.additional_granted_effect_id = Some(v);
+        } else if let Some(v) = extract_num_field(line, "reqStr = ") {
+            g.attributes[0] = v > 0.0;
+        } else if let Some(v) = extract_num_field(line, "reqDex = ") {
+            g.attributes[1] = v > 0.0;
+        } else if let Some(v) = extract_num_field(line, "reqInt = ") {
+            g.attributes[2] = v > 0.0;
+        } else if line.starts_with("tags = {") {
+            in_tags = true;
+        } else if in_tags {
+            if line.starts_with('}') {
+                in_tags = false;
+            } else if let Some(tag) = line.strip_suffix(" = true,") {
+                g.tags.insert(tag.trim_matches(['[', ']', '"']).to_string());
+            }
         } else if line.starts_with("vaalGem = true") {
             g.is_vaal = true;
         } else if line.starts_with("support = true") {
@@ -601,6 +805,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
     let mut in_qual_stats = false;
     let mut in_base_flags = false;
     let mut in_add_flags = false;
+    let mut in_weapon_types = false;
     let mut in_minion_list = false;
     let mut in_levels = false;
     let mut in_parts = false;
@@ -695,6 +900,18 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_base_flags = true;
             continue;
         }
+        if line == "weaponTypes = {" {
+            in_weapon_types = true;
+            continue;
+        }
+        if in_weapon_types {
+            if line.starts_with('}') {
+                in_weapon_types = false;
+            } else if let Some(ty) = extract_between(line, "[\"", "\"]") {
+                eff.weapon_types.push(ty.to_string());
+            }
+            continue;
+        }
         if line == "addFlags = {" {
             in_add_flags = true;
             continue;
@@ -708,7 +925,15 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             continue;
         }
         if in_base_mods {
-            if let Some(rest) = line.strip_prefix("skill(\"dpsMultiplier\",") {
+            if let Some(ss) = cur_extra_ss.as_mut() {
+                if let Some(rest) = line.strip_prefix("skill(\"dpsMultiplier\",") {
+                    ss.dps_mult = rest.trim().trim_end_matches([')', ',']).parse().ok();
+                } else if let Some(inner) = line.strip_prefix("mod(") {
+                    ss.base_mods.extend(parse_mod_call(inner));
+                } else if let Some(inner) = line.strip_prefix("skill(") {
+                    ss.base_mods.extend(parse_skill_data_call(inner));
+                }
+            } else if let Some(rest) = line.strip_prefix("skill(\"dpsMultiplier\",") {
                 let tok = rest.trim().split(',').next().unwrap_or("").trim().trim_end_matches(')');
                 if let Ok(v) = tok.parse::<f64>() {
                     if v > 0.0 {
@@ -739,6 +964,10 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                         eff.base_mod_flags.push(fname.to_string());
                     }
                 }
+            } else if let Some(inner) = line.strip_prefix("mod(") {
+                eff.base_mods.extend(parse_mod_call(inner));
+            } else if let Some(inner) = line.strip_prefix("skill(") {
+                eff.base_mods.extend(parse_skill_data_call(inner));
             }
             if brace_depth <= base_mods_depth {
                 in_base_mods = false;
@@ -871,21 +1100,20 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.name = v;
             } else if line == "support = true," {
                 eff.support = true;
+            } else if let Some(v) = extract_num_field(line, "color = ") {
+                eff.color = v as u8;
             } else if let Some(v) = extract_num_field(line, "castTime = ") {
                 eff.cast_time = v;
+            } else if line == "cannotBeSupported = true," {
+                eff.cannot_be_supported = true;
             } else if line.starts_with("skillTypes = {") {
-                let mut rest = line;
-                while let Some(idx) = rest.find("SkillType.") {
-                    let after = &rest[idx + 10..];
-                    let name: String = after
-                        .chars()
-                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
-                        .collect();
-                    if !name.is_empty() {
-                        eff.skill_types.push(name);
-                    }
-                    rest = after;
-                }
+                eff.skill_types = skill_type_names(line);
+            } else if line.starts_with("addSkillTypes = {") {
+                eff.add_skill_types = skill_type_names(line);
+            } else if line.starts_with("requireSkillTypes = {") {
+                eff.require_skill_types = skill_type_names(line);
+            } else if line.starts_with("excludeSkillTypes = {") {
+                eff.exclude_skill_types = skill_type_names(line);
             }
         }
         if let Some(v) = extract_num_field(line, "baseEffectiveness = ") {
@@ -910,6 +1138,18 @@ fn parse_stat_pair_line(line: &str) -> Option<(String, f64)> {
         .collect();
     let val = num_tok.parse::<f64>().ok()?;
     Some((key, val))
+}
+
+fn skill_type_names(line: &str) -> Vec<String> {
+    line.split("SkillType.")
+        .skip(1)
+        .map(|s| {
+            s.chars()
+                .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                .collect::<String>()
+        })
+        .filter(|s| !s.is_empty())
+        .collect()
 }
 
 fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
@@ -950,8 +1190,11 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     row.attack_time = extract_num_field(body, "attackTime = ");
     row.additional_attack_time = extract_num_field(body, "additionalAttackTime = ");
     row.cooldown = extract_num_field(body, "cooldown = ");
+    row.stored_uses = extract_num_field(body, "storedUses = ");
     row.mana_reservation_percent = extract_num_field(body, "manaReservationPercent = ");
     row.mana_reservation_flat = extract_num_field(body, "manaReservationFlat = ");
+    row.reservation_multiplier = extract_num_field(body, "reservationMultiplier = ");
+    row.spirit_reservation_flat = extract_num_field(body, "spiritReservationFlat = ");
     row.life_reservation_percent = extract_num_field(body, "lifeReservationPercent = ");
     row.life_reservation_flat = extract_num_field(body, "lifeReservationFlat = ");
     row.mana_multiplier = extract_num_field(body, "manaMultiplier = ");
@@ -979,6 +1222,20 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
 
     for raw in src.lines() {
         let line = raw.trim();
+        if line.starts_with("[\"") && line.ends_with("\"] = hitTimeOverride,") {
+            if let Some(key) = extract_between(line, "[\"", "\"]") {
+                map.insert(
+                    key.to_string(),
+                    vec![SkillModMapping::SkillData {
+                        key: "hitTimeOverride".to_string(),
+                        value: None,
+                        div: 1000.0,
+                        tags: Vec::new(),
+                    }],
+                );
+            }
+            continue;
+        }
         if line.starts_with("[\"") && line.contains("\"] = {") {
             if let Some(k) = current_key.take() {
                 finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val, keep_empty);
@@ -1010,31 +1267,12 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
                     current_items.push(SkillModMapping::Flag {
                         name: name.to_string(),
                         global_effect: ge,
+                        tags: part_and_condition_tags(inner),
                     });
                 }
             }
         } else if let Some(inner) = line.strip_prefix("skill(") {
-            if let Some(key) = extract_between(inner, "\"", "\"") {
-                let after = inner
-                    .split_once(&format!("\"{key}\""))
-                    .map(|(_, r)| r)
-                    .unwrap_or("");
-                let val = after
-                    .split_once(',')
-                    .and_then(|(_, r)| {
-                        let tok = r.trim().trim_end_matches("),").trim_end_matches(')');
-                        if tok == "nil" {
-                            None
-                        } else {
-                            tok.parse::<f64>().ok()
-                        }
-                    });
-                current_items.push(SkillModMapping::SkillData {
-                    key: key.to_string(),
-                    value: val,
-                    div: 1.0,
-                });
-            }
+            current_items.extend(parse_skill_data_call(inner));
         } else if let Some(d) = extract_num_field(line, "div = ") {
             cur_div = d;
         } else if let Some(m) = extract_num_field(line, "mult = ") {
@@ -1084,13 +1322,116 @@ fn finish_stat_map_entry(
                     *value = override_val;
                 }
             }
-            SkillModMapping::Flag { .. } => {}
+            SkillModMapping::Flag { .. } | SkillModMapping::GemProperty { .. } => {}
         }
     }
     map.insert(key, std::mem::take(items));
 }
 
+fn parse_gem_property(inner: &str) -> Option<SkillModMapping> {
+    let words = |marker: &str| -> Vec<String> {
+        inner
+            .match_indices(marker)
+            .map(|(at, _)| {
+                inner[at + marker.len()..]
+                    .chars()
+                    .take_while(|c| c.is_ascii_alphanumeric())
+                    .collect()
+            })
+            .collect()
+    };
+    let gate = if let Some((_, list)) = inner.split_once("gemTagList = {") {
+        let list = list.split('}').next().unwrap_or("");
+        GemPropertyGate::AnyGemTag(
+            list.split(',')
+                .map(|t| t.trim().trim_matches('"').to_ascii_lowercase())
+                .collect(),
+        )
+    } else if let Some(tag) = extract_str_field(inner, "gemTag = \"") {
+        GemPropertyGate::AnyGemTag(vec![tag.to_ascii_lowercase()])
+    } else if inner.contains("var = \"SupportCount\"") {
+        GemPropertyGate::SupportCount {
+            count: extract_num_field(inner, "threshold = ")? as usize,
+            exact: inner.contains("equals = true"),
+        }
+    } else if inner.contains("SkillType.") {
+        GemPropertyGate::AnySkillType(words("SkillType."))
+    } else if inner.contains("KeywordFlag.Curse") {
+        GemPropertyGate::AnySkillType(vec!["AppliesCurse".to_string()])
+    } else if inner.contains("KeywordFlag.") {
+        GemPropertyGate::AnySkillType(words("KeywordFlag."))
+    } else {
+        GemPropertyGate::Always
+    };
+    Some(SkillModMapping::GemProperty {
+        quality: inner.contains("key = \"quality\""),
+        gate,
+    })
+}
+
+fn parse_skill_data_call(inner: &str) -> Option<SkillModMapping> {
+    let args = split_top_level_args(inner);
+    let key = extract_between(args.first()?, "\"", "\"")?.to_string();
+    let token = args.get(1)?.trim().trim_end_matches([')', ',', ' ']);
+    let value = match token {
+        "nil" => None,
+        "true" => Some(1.0),
+        "false" => Some(0.0),
+        number => number.parse().ok(),
+    };
+    Some(SkillModMapping::SkillData {
+        key,
+        value,
+        div: 1.0,
+        tags: part_and_condition_tags(inner),
+    })
+}
+
+fn part_and_condition_tags(inner: &str) -> Vec<SkillModTag> {
+    split_top_level_args(inner)
+        .iter()
+        .map(|arg| arg.trim())
+        .filter(|arg| arg.starts_with('{'))
+        .filter_map(|arg| match extract_str_field(arg, "type = \"")?.as_str() {
+            "SkillPart" => parse_skill_part(arg),
+            "Condition" if !arg.contains("AffectedByVaal") => Some(SkillModTag::Condition {
+                var: extract_str_field(arg, "var = \"")?,
+                neg: arg.contains("neg = true"),
+            }),
+            "SkillType" => {
+                let name = arg.split_once("SkillType.")?.1;
+                Some(SkillModTag::SkillType {
+                    name: name
+                        .chars()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                        .collect(),
+                    neg: arg.contains("neg = true"),
+                })
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn parse_skill_part(arg: &str) -> Option<SkillModTag> {
+    let list = match arg.split_once("skillPartList = {") {
+        Some((_, rest)) => rest.split('}').next()?,
+        None => arg.split_once("skillPart = ")?.1,
+    };
+    let parts: Vec<u32> = list
+        .split(|c: char| !c.is_ascii_digit())
+        .filter_map(|n| n.parse().ok())
+        .collect();
+    (!parts.is_empty()).then(|| SkillModTag::SkillPart {
+        parts,
+        neg: arg.contains("neg = true"),
+    })
+}
+
 fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
+    if inner.starts_with("\"SupportedGemProperty\"") {
+        return parse_gem_property(inner);
+    }
     if inner.contains("effectType = \"Guard\"")
         || inner.contains("type = \"SkillName\"")
         || inner.contains("type = \"SkillId\"")
@@ -1126,12 +1467,40 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
             continue;
         };
         match tag_ty.as_str() {
-            "GlobalEffect" | "SkillType" | "ModFlagOr" => {}
+            "GlobalEffect" => {
+                if let Some(var) = extract_str_field(arg, "effectCond = \"") {
+                    tags.push(SkillModTag::Condition { var, neg: false });
+                }
+                if let Some(var) = extract_str_field(arg, "effectStackVar = \"") {
+                    let limit = extract_num_field(arg, "effectStackLimit = ");
+                    tags.push(SkillModTag::Multiplier { var, div: 1.0, limit });
+                }
+                if global_effect.as_deref() == Some("Warcry") {
+                    if let Some(div) = extract_num_field(arg, "div = ").filter(|d| *d > 0.0) {
+                        let limit = extract_num_field(arg, "limit = ");
+                        tags.push(SkillModTag::WarcryPower { div, limit });
+                    }
+                }
+            }
+            "ModFlagOr" => {}
+            "SkillType" => {
+                let name = arg.split_once("SkillType.")?.1;
+                tags.push(SkillModTag::SkillType {
+                    name: name
+                        .chars()
+                        .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                        .collect(),
+                    neg: arg.contains("neg = true"),
+                });
+            }
             "Condition" | "ActorCondition" => {
                 if arg.contains("AffectedByVaal") {
                     continue;
                 }
                 if arg.contains("varList") {
+                    if arg.contains("\"UsingBow\", \"UsingWand\"") {
+                        continue;
+                    }
                     if arg.contains("averageRepeat") {
                         tags.push(SkillModTag::Condition {
                             var: "averageRepeat".to_string(),
@@ -1139,7 +1508,15 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                         });
                         continue;
                     }
-                    return None;
+                    let prefix = match extract_str_field(arg, "actor = \"").as_deref() {
+                        None | Some("player") => "",
+                        Some("enemy") => "Enemy",
+                        Some(_) => return None,
+                    };
+                    let list = extract_between(arg.split_once("varList")?.1, "{", "}")?;
+                    let vars = list.split('"').skip(1).step_by(2).map(|v| format!("{prefix}{v}")).collect();
+                    tags.push(SkillModTag::AnyCondition { vars, neg: arg.contains("neg = true") });
+                    continue;
                 }
                 let var = extract_str_field(arg, "var = \"")?;
                 let actor = extract_str_field(arg, "actor = \"");
@@ -1155,11 +1532,17 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 };
                 tags.push(SkillModTag::Condition { var: norm_var, neg });
             }
+            "Multiplier" if arg.contains("invert = true") => {
+                let var = extract_str_field(arg, "var = \"")?;
+                tags.push(SkillModTag::InverseMultiplier { var });
+            }
             "Multiplier" => {
                 let var = extract_str_field(arg, "var = \"")?;
                 let div = extract_num_field(arg, "div = ").unwrap_or(1.0).max(1e-9);
                 let limit = extract_num_field(arg, "limit = ");
-                tags.push(SkillModTag::Multiplier { var, div, limit });
+                let per_modifier = arg.contains("limitTotal = true");
+                tags.push(SkillModTag::Multiplier { var, div, limit: limit.filter(|_| !per_modifier) });
+                tags.extend(limit.filter(|_| per_modifier).map(SkillModTag::TotalLimit));
             }
             "PerStat" => {
                 let div = extract_num_field(arg, "div = ").unwrap_or(1.0).max(1e-9);
@@ -1200,11 +1583,14 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 });
             }
             "DistanceRamp" => {
+                let points = parse_ramp(arg);
                 tags.push(SkillModTag::DistanceRamp {
-                    scale: eval_distance_ramp(arg, 10.0),
+                    from: *points.first()?,
+                    to: *points.last()?,
                 });
             }
             "MeleeProximity" => {}
+            "SkillPart" => tags.push(parse_skill_part(arg)?),
             _ => return None,
         }
     }
@@ -1222,38 +1608,14 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
     })
 }
 
-fn eval_distance_ramp(arg: &str, dist: f64) -> f64 {
-    let Some(idx) = arg.find("ramp = {") else {
-        return 1.0;
+fn parse_ramp(arg: &str) -> Vec<(f32, f32)> {
+    let Some((_, ramp)) = arg.split_once("ramp = {") else {
+        return Vec::new();
     };
-    let mut pts: Vec<(f64, f64)> = Vec::new();
-    let mut rest = &arg[idx + 8..];
-    while let Some(o) = rest.find('{') {
-        let after = &rest[o + 1..];
-        let Some(c) = after.find('}') else {
-            break;
-        };
-        let mut it = after[..c].split(',');
-        if let (Some(a), Some(b)) = (it.next(), it.next()) {
-            if let (Ok(x), Ok(y)) = (a.trim().parse::<f64>(), b.trim().parse::<f64>()) {
-                pts.push((x, y));
-            }
-        }
-        rest = &after[c + 1..];
-    }
-    if pts.len() < 2 {
-        return 1.0;
-    }
-    if dist <= pts[0].0 {
-        return pts[0].1;
-    }
-    for w in pts.windows(2) {
-        if dist <= w[1].0 {
-            let t = (dist - w[0].0) / (w[1].0 - w[0].0).max(1e-9);
-            return w[0].1 + t * (w[1].1 - w[0].1);
-        }
-    }
-    pts.last().map(|p| p.1).unwrap_or(1.0)
+    ramp.split('{')
+        .filter_map(|p| p.split('}').next()?.split_once(','))
+        .filter_map(|(x, y)| Some((x.trim().parse().ok()?, y.trim().parse().ok()?)))
+        .collect()
 }
 
 fn has_unhandled_skill_tag(s: &str) -> bool {
@@ -1271,6 +1633,9 @@ fn has_unhandled_skill_tag(s: &str) -> bool {
 fn extract_global_effect(s: &str) -> Option<String> {
     if !s.contains("GlobalEffect") {
         return None;
+    }
+    if s.contains("applyNotPlayer = true") {
+        return Some("NotPlayer".to_string());
     }
     extract_str_field(s, "effectType = \"")
 }
@@ -1516,6 +1881,10 @@ mod tests {
             assert!(la.is_attack());
             let (_, lvl) = db.eval_skill_stats(Game::Poe2, la, 20, 0, 90);
             assert!((lvl.and_then(|l| l.base_multiplier).unwrap_or(0.0) - 2.5).abs() < 1e-6);
+
+            let shred = db.effects.get("WolfShredPlayer").unwrap();
+            assert_eq!(shred.first_part_dps_mult, 1.0);
+            assert!(shred.extra_stat_sets.iter().any(|set| set.dps_mult == Some(2.0)));
         }
     }
 }

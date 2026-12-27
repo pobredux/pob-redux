@@ -1,4 +1,5 @@
 use redux_core::Game;
+use redux_mods::ModType;
 
 #[derive(Clone, Copy, Debug)]
 pub struct GameRules {
@@ -26,6 +27,29 @@ pub struct GameRules {
     pub default_deflect_effect: f64,
     pub deflect_chance_cap: f64,
 }
+
+const HOLLOW_PALM_DAMAGE: [(f64, f64); 40] = [
+    (11.0, 17.0), (18.0, 27.0), (27.0, 41.0), (37.0, 55.0), (47.0, 70.0),
+    (57.0, 86.0), (67.0, 100.0), (78.0, 117.0), (88.0, 132.0), (99.0, 148.0),
+    (109.0, 164.0), (114.0, 171.0), (118.0, 177.0), (128.0, 192.0), (138.0, 207.0),
+    (146.0, 219.0), (155.0, 233.0), (164.0, 245.0), (172.0, 258.0), (180.0, 270.0),
+    (187.0, 281.0), (194.0, 291.0), (200.0, 300.0), (207.0, 310.0), (213.0, 320.0),
+    (219.0, 329.0), (226.0, 339.0), (232.0, 348.0), (239.0, 358.0), (245.0, 367.0),
+    (251.0, 377.0), (258.0, 387.0), (264.0, 396.0), (270.0, 405.0), (276.0, 415.0),
+    (283.0, 424.0), (289.0, 434.0), (295.0, 443.0), (302.0, 452.0), (308.0, 462.0),
+];
+
+const POE2_AILMENT_THRESHOLD: [f64; 100] = [
+    15.0, 20.0, 24.0, 28.0, 34.0, 39.0, 46.0, 52.0, 60.0, 70.0, 81.0, 95.0, 110.0, 126.0, 144.0,
+    171.0, 193.0, 218.0, 245.0, 275.0, 306.0, 340.0, 376.0, 413.0, 455.0, 497.0, 543.0, 590.0,
+    641.0, 695.0, 752.0, 812.0, 874.0, 950.0, 1033.0, 1123.0, 1220.0, 1326.0, 1442.0, 1568.0,
+    1705.0, 1854.0, 2015.0, 2192.0, 2384.0, 2564.0, 2757.0, 2966.0, 3188.0, 3426.0, 3681.0,
+    3955.0, 4247.0, 4560.0, 4895.0, 5254.0, 5638.0, 6049.0, 6489.0, 6959.0, 7462.0, 8001.0,
+    8576.0, 9193.0, 9649.0, 10228.0, 10841.0, 11492.0, 12181.0, 18272.0, 19369.0, 20531.0,
+    21763.0, 23068.0, 34602.0, 36679.0, 38879.0, 41212.0, 43685.0, 65527.0, 68415.0, 71303.0,
+    74191.0, 77079.0, 79967.0, 82855.0, 85743.0, 88631.0, 91519.0, 94407.0, 97295.0, 100183.0,
+    103071.0, 105959.0, 108847.0, 111735.0, 114623.0, 117511.0, 120399.0, 123287.0,
+];
 
 const POE1_MONSTER_ACCURACY: [f64; 100] = [
     14.0, 15.0, 15.0, 16.0, 17.0, 18.0, 19.0, 20.0, 21.0, 23.0, 24.0, 25.0, 26.0, 28.0, 29.0,
@@ -60,6 +84,30 @@ const POE1_MONSTER_ARMOUR: [f64; 100] = [
     17747.0, 19178.0, 20722.0, 22387.0, 24182.0, 26117.0, 28203.0, 30451.0, 32873.0, 35483.0,
     38296.0, 41326.0, 44591.0, 48107.0, 51894.0, 55973.0, 60365.0, 65095.0, 70188.0, 75670.0,
     81573.0, 87926.0, 94765.0, 102125.0, 110047.0, 118571.0, 127744.0, 137613.0,
+];
+
+const POE1_MONSTER_LIFE: [f64; 100] = [
+    22.0, 26.0, 31.0, 36.0, 42.0, 48.0, 55.0, 62.0, 70.0, 78.0, 87.0, 97.0, 107.0, 119.0, 131.0,
+    144.0, 158.0, 173.0, 190.0, 207.0, 226.0, 246.0, 267.0, 290.0, 315.0, 341.0, 370.0, 400.0,
+    432.0, 467.0, 504.0, 543.0, 585.0, 630.0, 678.0, 730.0, 785.0, 843.0, 905.0, 972.0, 1042.0,
+    1118.0, 1198.0, 1284.0, 1375.0, 1472.0, 1575.0, 1685.0, 1802.0, 1927.0, 2059.0, 2200.0,
+    2350.0, 2509.0, 2678.0, 2858.0, 3050.0, 3253.0, 3469.0, 3698.0, 3942.0, 4201.0, 4476.0,
+    4768.0, 5078.0, 5407.0, 5756.0, 6127.0, 6520.0, 6937.0, 7380.0, 7850.0, 8348.0, 8876.0,
+    9436.0, 10030.0, 10660.0, 11328.0, 12036.0, 12787.0, 13582.0, 14425.0, 15319.0, 16265.0,
+    17268.0, 18331.0, 19457.0, 20649.0, 21913.0, 23250.0, 24667.0, 26168.0, 27756.0, 29438.0,
+    31220.0, 33105.0, 35101.0, 37214.0, 39450.0, 41817.0,
+];
+
+const POE2_MONSTER_LIFE: [f64; 100] = [
+    15.0, 20.0, 24.0, 28.0, 33.0, 38.0, 45.0, 50.0, 58.0, 67.0, 78.0, 89.0, 103.0, 118.0, 134.0,
+    158.0, 178.0, 200.0, 224.0, 249.0, 276.0, 305.0, 335.0, 366.0, 400.0, 434.0, 472.0, 510.0,
+    551.0, 593.0, 637.0, 683.0, 731.0, 790.0, 853.0, 921.0, 995.0, 1074.0, 1160.0, 1253.0,
+    1353.0, 1462.0, 1578.0, 1705.0, 1841.0, 1967.0, 2101.0, 2244.0, 2395.0, 2556.0, 2726.0,
+    2909.0, 3102.0, 3307.0, 3525.0, 3756.0, 4002.0, 4264.0, 4540.0, 4834.0, 5147.0, 5478.0,
+    5829.0, 6203.0, 6555.0, 7079.0, 7646.0, 8257.0, 8918.0, 11148.0, 11984.0, 12882.0, 13849.0,
+    14887.0, 18609.0, 20005.0, 21505.0, 23118.0, 24852.0, 31065.0, 31997.0, 32956.0, 33945.0,
+    34963.0, 36012.0, 37093.0, 38206.0, 39352.0, 40532.0, 41748.0, 43001.0, 44291.0, 45619.0,
+    46988.0, 48398.0, 49850.0, 51345.0, 52885.0, 54472.0, 56106.0,
 ];
 
 const POE1_MONSTER_DAMAGE: [f64; 100] = [
@@ -200,6 +248,22 @@ impl GameRules {
         }
     }
 
+    pub fn hollow_palm_damage(&self, gem_level: u32) -> (f64, f64) {
+        HOLLOW_PALM_DAMAGE[(gem_level.clamp(1, 40) - 1) as usize]
+    }
+
+    pub fn ailment_threshold(&self, level: u32) -> f64 {
+        POE2_AILMENT_THRESHOLD[(level.clamp(1, 100) - 1) as usize]
+    }
+
+    pub fn monster_life(&self, level: u32) -> f64 {
+        let idx = (level.clamp(1, 100) - 1) as usize;
+        match self.game {
+            Game::Poe1 => POE1_MONSTER_LIFE[idx],
+            Game::Poe2 => POE2_MONSTER_LIFE[idx],
+        }
+    }
+
     pub fn monster_damage(&self, level: u32) -> f64 {
         let idx = (level.clamp(1, 100) - 1) as usize;
         match self.game {
@@ -286,5 +350,194 @@ impl GameRules {
                 .round()
                 .max(5.0),
         }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub enum PantheonGate {
+    Always,
+    When { cond: &'static str, neg: bool },
+    Per { count: &'static str, limit: f64 },
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct PantheonBonus {
+    pub god: &'static str,
+    pub stat: &'static str,
+    pub ty: ModType,
+    pub value: f64,
+    pub gate: PantheonGate,
+}
+
+pub struct ShrineBuff {
+    pub option: &'static str,
+    pub mods: &'static [(&'static str, ModType, f64)],
+}
+
+pub const MAX_CRITICAL_WEAKNESS: f64 = 10.0;
+
+pub const SHRINE_BUFFS: &[ShrineBuff] = &[
+    ShrineBuff { option: "buffMassiveShrine", mods: &[("Life", ModType::Inc, 40.0)] },
+    ShrineBuff { option: "buffLesserMassiveShrine", mods: &[("Life", ModType::Inc, 20.0)] },
+    ShrineBuff { option: "buffImpenetrableShrine", mods: &[("Defences", ModType::Inc, 100.0)] },
+    ShrineBuff { option: "buffLesserImpenetrableShrine", mods: &[("Defences", ModType::Inc, 50.0)] },
+    ShrineBuff { option: "buffBrutalShrine", mods: &[("Damage", ModType::Inc, 50.0)] },
+    ShrineBuff { option: "buffLesserBrutalShrine", mods: &[("Damage", ModType::Inc, 20.0)] },
+    ShrineBuff {
+        option: "buffResistanceShrine",
+        mods: &[
+            ("ElementalResist", ModType::Base, 50.0),
+            ("ElementalResistMax", ModType::Base, 10.0),
+            ("ChaosResistMax", ModType::Base, 10.0),
+        ],
+    },
+    ShrineBuff {
+        option: "buffLesserResistanceShrine",
+        mods: &[
+            ("ElementalResist", ModType::Base, 25.0),
+            ("ElementalResistMax", ModType::Base, 2.0),
+            ("ChaosResistMax", ModType::Base, 2.0),
+        ],
+    },
+    ShrineBuff {
+        option: "buffResonatingShrine",
+        mods: &[
+            ("PowerChargesMax", ModType::Base, 1.0),
+            ("FrenzyChargesMax", ModType::Base, 1.0),
+            ("EnduranceChargesMax", ModType::Base, 1.0),
+        ],
+    },
+    ShrineBuff { option: "buffGreaterFreezingShrine", mods: &[("PhysicalDamageGainAsCold", ModType::Base, 30.0)] },
+    ShrineBuff { option: "buffGreaterShockingShrine", mods: &[("PhysicalDamageGainAsLightning", ModType::Base, 30.0)] },
+    ShrineBuff { option: "buffGreaterSkeletalShrine", mods: &[("PhysicalDamageGainAsChaos", ModType::Base, 30.0)] },
+];
+
+const fn pantheon(
+    god: &'static str,
+    stat: &'static str,
+    ty: ModType,
+    value: f64,
+    gate: PantheonGate,
+) -> PantheonBonus {
+    PantheonBonus { god, stat, ty, value, gate }
+}
+
+const fn when(cond: &'static str, neg: bool) -> PantheonGate {
+    PantheonGate::When { cond, neg }
+}
+
+const fn per(count: &'static str, limit: f64) -> PantheonGate {
+    PantheonGate::Per { count, limit }
+}
+
+pub const PANTHEON_BONUSES: &[PantheonBonus] = &[
+    pantheon("Lunaris", "MovementSpeed", ModType::Inc, 1.0, per("NearbyEnemies", 8.0)),
+    pantheon("Lunaris", "PhysicalDamageReduction", ModType::Base, 1.0, per("NearbyEnemies", 8.0)),
+    pantheon("Lunaris", "AvoidProjectilesChance", ModType::Base, 10.0, PantheonGate::Always),
+    pantheon("Lunaris", "ElementalDamageTaken", ModType::Inc, -6.0, when("BeenHitRecently", false)),
+    pantheon("Solaris", "PhysicalDamageReduction", ModType::Base, 6.0, when("OnlyOneNearbyEnemy", false)),
+    pantheon("Solaris", "ElementalDamageTaken", ModType::Inc, -8.0, when("BeenHitRecently", true)),
+    pantheon("Arakaali", "DamageTakenOverTime", ModType::Inc, -10.0, PantheonGate::Always),
+    pantheon("Shakari", "ChaosDamageTaken", ModType::Inc, -5.0, PantheonGate::Always),
+    pantheon("Gruthkul", "PhysicalDamageReduction", ModType::Base, 1.0, per("BeenHitRecently", 5.0)),
+    pantheon("Tukohama", "PhysicalDamageReduction", ModType::Base, 3.0, per("StationarySeconds", 3.0)),
+    pantheon("Tukohama", "LifeRegenPercent", ModType::Base, 2.0, when("Stationary", false)),
+    pantheon("Abberath", "MovementSpeed", ModType::Inc, 10.0, when("OnBurningGround", false)),
+];
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ClusterSize {
+    Small,
+    Medium,
+    Large,
+}
+
+impl ClusterSize {
+    pub fn of_base(base_name: &str) -> Self {
+        if base_name.contains("Large") {
+            Self::Large
+        } else if base_name.contains("Medium") {
+            Self::Medium
+        } else {
+            Self::Small
+        }
+    }
+
+    pub fn index(self) -> u32 {
+        self as u32
+    }
+
+    fn max_nodes(self) -> usize {
+        match self {
+            Self::Small => 3,
+            Self::Medium => 6,
+            Self::Large => 12,
+        }
+    }
+
+    pub fn clamp_nodes(self, count: usize) -> usize {
+        let min = match self {
+            Self::Small => 2,
+            Self::Medium => 4,
+            Self::Large => 8,
+        };
+        count.clamp(min, self.max_nodes())
+    }
+
+    pub fn socket_slots(self, sockets: usize) -> Vec<(u32, u8)> {
+        let slots: &[u8] = if sockets == 1 && self == Self::Large { &[1] } else { &[0, 2, 1] };
+        self.socket_positions(sockets).into_iter().zip(slots.iter().copied()).collect()
+    }
+
+    fn socket_positions(self, sockets: usize) -> Vec<u32> {
+        let all: &[u32] = match self {
+            Self::Small => &[4],
+            Self::Medium => &[6],
+            Self::Large if sockets == 1 => &[6],
+            Self::Large => &[4, 8, 6],
+        };
+        all.iter().copied().take(sockets).collect()
+    }
+
+    pub fn notable_positions(self, nodes: usize, sockets: usize, notables: usize) -> Vec<u32> {
+        let taken = self.socket_positions(sockets);
+        let all: &[u32] = match self {
+            Self::Small => &[4],
+            Self::Medium => &[6, 10, 2, 0],
+            Self::Large => &[6, 4, 8, 10, 2],
+        };
+        let mut positions: Vec<u32> = all
+            .iter()
+            .map(|&p| match (self, p) {
+                (Self::Medium, 6) if sockets == 0 && notables == 2 => 4,
+                (Self::Medium, 10) if sockets == 0 && notables == 2 => 8,
+                (Self::Medium, _) if sockets == 0 && notables == 2 => p,
+                (Self::Medium, 10) if nodes == 4 => 9,
+                (Self::Medium, 2) if nodes == 4 => 3,
+                _ => p,
+            })
+            .filter(|p| !taken.contains(p))
+            .take(notables)
+            .collect();
+        positions.sort_unstable();
+        positions
+    }
+
+    pub fn small_positions(self, nodes: usize, sockets: usize, notables: &[u32]) -> Vec<u32> {
+        let taken = self.socket_positions(sockets);
+        let all: &[u32] = match self {
+            Self::Small => &[0, 4, 2],
+            Self::Medium => &[0, 6, 8, 4, 10, 2],
+            Self::Large => &[0, 4, 6, 8, 10, 2, 7, 5, 9, 3, 11, 1],
+        };
+        all.iter()
+            .map(|&p| match (self, nodes, p) {
+                (Self::Medium, 5, 4) | (Self::Medium, 4, 4) => 3,
+                (Self::Medium, 4, 8) => 9,
+                _ => p,
+            })
+            .filter(|p| !taken.contains(p) && !notables.contains(p))
+            .take(nodes.saturating_sub(sockets + notables.len()))
+            .collect()
     }
 }

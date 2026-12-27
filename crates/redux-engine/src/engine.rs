@@ -2,12 +2,14 @@ use std::path::Path;
 use std::sync::Mutex;
 use std::time::Instant;
 
-use redux_calc::{calculate, ingest_mod_cache, CalcOutput, CalcedBase, SkillInput};
+use redux_calc::{
+    calculate, ingest_config_options, ingest_mod_cache, register_skill_vars, CalcOutput, CalcedBase, SkillInput,
+};
 use redux_core::{
     parse_build_xml, share_code, write_build_xml, BackendMode, Build, EngineBackend, Error, Game,
     PassiveSpec, PassiveTree, Result,
 };
-use redux_data::{ClassDef, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
+use redux_data::{ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
 use redux_mods::{ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
 use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
@@ -81,8 +83,18 @@ impl ReduxEngine {
         if let Some(cache_path) = bases_dir.and_then(|d| d.parent()).map(|p| p.join("ModCache.lua")) {
             if cache_path.is_file() {
                 if let Ok(cache) = ModCacheIndex::load_from_lua_file(&cache_path) {
-                    ingest_mod_cache(&mut parser, game, &cache);
+                    ingest_mod_cache(&mut parser, &mut interner, game, &cache);
                 }
+            }
+        }
+        register_skill_vars(&mut parser, &mut interner, &skills);
+        if let Some(options_path) = bases_dir
+            .and_then(|d| d.parent())
+            .and_then(|d| d.parent())
+            .map(|p| p.join("Modules/ConfigOptions.lua"))
+        {
+            if let Ok(options) = ConfigOptionIndex::load_from_lua_file(&options_path) {
+                ingest_config_options(&mut parser, &options);
             }
         }
         let build = default_build(game, &tree);
@@ -156,6 +168,10 @@ impl ReduxEngine {
 
     pub fn parser(&self) -> &ModParser {
         &self.parser
+    }
+
+    pub fn stat_name(&self, id: redux_mods::StatId) -> &str {
+        self.interner.name(id).unwrap_or_default()
     }
 
     pub fn stat_count(&self) -> usize {

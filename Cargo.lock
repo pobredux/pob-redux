@@ -4478,6 +4478,7 @@ name = "redux-data"
 version = "0.9.68"
 dependencies = [
  "crc32fast",
+ "flate2",
  "redux-core",
  "rustc-hash",
  "serde",

@@ -54,6 +54,7 @@ pub struct PassiveTree {
     by_string_id: FxHashMap<String, NodeIdx>,
     by_notable_name: FxHashMap<String, NodeIdx>,
     by_keystone_name: FxHashMap<String, NodeIdx>,
+    by_ascendancy_notable_name: FxHashMap<String, NodeIdx>,
     class_starts: FxHashMap<u32, NodeIdx>,
     class_starts_by_name: FxHashMap<String, NodeIdx>,
 }
@@ -227,6 +228,7 @@ impl PassiveTree {
         let mut by_string_id = FxHashMap::default();
         let mut by_notable_name = FxHashMap::default();
         let mut by_keystone_name = FxHashMap::default();
+        let mut by_ascendancy_notable_name = FxHashMap::default();
         let mut class_starts = FxHashMap::default();
         let mut class_starts_by_name = FxHashMap::default();
 
@@ -329,6 +331,10 @@ impl PassiveTree {
                 by_notable_name
                     .entry(raw_node.name.to_ascii_lowercase())
                     .or_insert(idx);
+            } else if kind == NodeKind::Notable && !raw_node.name.is_empty() {
+                by_ascendancy_notable_name
+                    .entry(raw_node.name.to_ascii_lowercase())
+                    .or_insert(idx);
             } else if kind == NodeKind::Keystone && !raw_node.name.is_empty() {
                 by_keystone_name
                     .entry(raw_node.name.to_ascii_lowercase())
@@ -407,6 +413,7 @@ impl PassiveTree {
             by_string_id,
             by_notable_name,
             by_keystone_name,
+            by_ascendancy_notable_name,
             class_starts,
             class_starts_by_name,
         })
@@ -444,6 +451,12 @@ impl PassiveTree {
 
     pub fn notable_by_name(&self, name: &str) -> Option<&Node> {
         self.by_notable_name
+            .get(&name.trim().to_ascii_lowercase())
+            .map(|&idx| self.node(idx))
+    }
+
+    pub fn ascendancy_notable_by_name(&self, name: &str) -> Option<&Node> {
+        self.by_ascendancy_notable_name
             .get(&name.trim().to_ascii_lowercase())
             .map(|&idx| self.node(idx))
     }
