@@ -3,6 +3,7 @@ mod conversion;
 pub mod env;
 pub mod gear_state;
 mod gem_level;
+mod item_scaling;
 pub mod output;
 pub mod pipeline;
 pub mod rules;

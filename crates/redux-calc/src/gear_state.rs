@@ -296,6 +296,10 @@ pub fn apply_gear_state(
         }
         if !item.runes.is_empty() {
             state.count(format!("RunesSocketedIn{slot}"), item.runes.len() as f64);
+            let augments = item.runes.iter().filter(|rune| *rune != "None");
+            let (idols, others): (Vec<&String>, Vec<&String>) = augments.partition(|rune| is_idol(rune));
+            state.count("IdolsInEquipment".to_string(), idols.len() as f64);
+            state.count("NonIdolAugmentsInEquipment".to_string(), others.len() as f64);
         }
     }
     if !slots.contains_key("Weapon 2") {
@@ -380,4 +384,9 @@ fn item_matches(item: &Item, kind: &redux_mods::ItemTestKind) -> bool {
                 .any(|l| l.contains(needle) && !l.contains(&modifier_ref))
         }
     }
+}
+
+fn is_idol(augment: &str) -> bool {
+    const CARVED_IDOLS: [&str; 4] = ["Carved Majesty", "Carved Tenacity", "Carved Mischief", "Carved Cunning"];
+    augment.contains("Idol") || CARVED_IDOLS.contains(&augment)
 }

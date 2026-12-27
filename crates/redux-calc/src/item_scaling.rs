@@ -1,0 +1,180 @@
+use redux_core::{Build, Game, Item, ItemModLine, ModLineKind};
+use redux_mods::ModParser;
+use std::borrow::Cow;
+
+struct Magnitude {
+    kind: Option<ModLineKind>,
+    tags: Vec<String>,
+    any_of: &'static [&'static str],
+    change: f64,
+    doubled: bool,
+}
+
+pub(crate) fn with_scaled_items<'a>(build: &'a Build, parser: &ModParser) -> Cow<'a, Build> {
+    let mut scaled = Cow::Borrowed(build);
+    for (id, item) in &build.items {
+        for (index, text) in scaled_lines(build.game, item, parser) {
+            let Some(item) = scaled.to_mut().items.get_mut(id) else {
+                continue;
+            };
+            let implicits = item.implicits.len();
+            let line = match index.checked_sub(implicits) {
+                Some(explicit) => &mut item.explicits[explicit],
+                None => &mut item.implicits[index],
+            };
+            line.text = text;
+        }
+    }
+    scaled
+}
+
+fn scaled_lines(game: Game, item: &Item, parser: &ModParser) -> Vec<(usize, String)> {
+    let magnitudes: Vec<Magnitude> = match item.crafted {
+        true => item.all_mod_lines().filter_map(|line| magnitude(&line.text)).collect(),
+        false => Vec::new(),
+    };
+    if magnitudes.is_empty() && item.catalyst.is_none() {
+        return Vec::new();
+    }
+    item.all_mod_lines()
+        .enumerate()
+        .filter_map(|(index, line)| {
+            if line.text.ends_with(" Unscalable Value") {
+                return None;
+            }
+            let section = match line.kind {
+                ModLineKind::Rune => ModLineKind::Rune,
+                _ if index >= item.implicits.len() => ModLineKind::Explicit,
+                ModLineKind::Enchant | ModLineKind::Crafted => ModLineKind::Enchant,
+                _ => ModLineKind::Implicit,
+            };
+            let mut scale = catalyst_scale(item, line);
+            for magnitude in magnitudes.iter().filter(|m| m.applies_to(game, section, line)) {
+                if magnitude.doubled {
+                    scale *= 2.0;
+                } else {
+                    scale += magnitude.change / 100.0;
+                }
+            }
+            (scale != 1.0).then(|| (index, parser.line_scaler.scale(&line.text, scale)))
+        })
+        .collect()
+}
+
+impl Magnitude {
+    fn applies_to(&self, game: Game, section: ModLineKind, line: &ItemModLine) -> bool {
+        let text = line.text.to_ascii_lowercase();
+        let grants_skill = text.starts_with("grants skill:") || text.starts_with("grants level ");
+        let special = if game == Game::Poe1 { "unveiled" } else { "desecrated" };
+        let has = |tag: &str| {
+            line.tags.iter().any(|t| t == tag)
+                || ([special, "prefix", "suffix"].contains(&tag) && has_marker(line, tag))
+        };
+        section != ModLineKind::Rune
+            && self.kind.is_none_or(|kind| kind == section)
+            && !grants_skill
+            && self.tags.iter().all(|tag| has(tag))
+            && (self.any_of.is_empty() || self.any_of.iter().any(|tag| has(tag)))
+    }
+}
+
+fn magnitude(text: &str) -> Option<Magnitude> {
+    let lower = text.to_ascii_lowercase();
+    if let Some(words) = lower.strip_suffix(" modifier magnitudes are doubled") {
+        return Some(Magnitude { doubled: true, ..magnitude_of(words, 100.0) });
+    }
+    let (percent, rest) = lower.split_once("% ")?;
+    let percent: f64 = percent.parse().ok()?;
+    let (direction, rest) = rest.split_once(' ')?;
+    let change = match direction {
+        "increased" => percent,
+        "reduced" => -percent,
+        _ => return None,
+    };
+    match rest {
+        "effect of prefixes" => Some(magnitude_of("prefix", change)),
+        "effect of suffixes" => Some(magnitude_of("suffix", change)),
+        _ => Some(magnitude_of(rest.strip_suffix("modifier magnitudes")?, change)),
+    }
+}
+
+fn magnitude_of(words: &str, change: f64) -> Magnitude {
+    if words.trim() == "explicit physical and chaos damage" {
+        return Magnitude {
+            kind: Some(ModLineKind::Explicit),
+            tags: vec!["damage".to_string()],
+            any_of: &["physical", "chaos"],
+            change,
+            doubled: false,
+        };
+    }
+    let mut kind = None;
+    let mut tags = Vec::new();
+    for word in words.split_whitespace() {
+        match word {
+            "implicit" => kind = Some(ModLineKind::Implicit),
+            "explicit" => kind = Some(ModLineKind::Explicit),
+            "enchant" | "enchantment" => kind = Some(ModLineKind::Enchant),
+            "defence" => tags.push("defences".to_string()),
+            _ => tags.push(word.to_string()),
+        }
+    }
+    Magnitude { kind, tags, any_of: &[], change, doubled: false }
+}
+
+fn has_marker(line: &ItemModLine, marker: &str) -> bool {
+    line.raw.contains(&format!("{{{marker}}}"))
+}
+
+fn catalyst_scale(item: &Item, line: &ItemModLine) -> f64 {
+    if line.tags.is_empty() {
+        return 1.0;
+    }
+    let boosted: &[&str] = match item.catalyst.as_deref().unwrap_or_default() {
+        "Abrasive" | "Reaver" => &["attack"],
+        "Accelerating" | "Skittering" => &["speed"],
+        "Dextral" => &["suffix"],
+        "Fertile" => &["life", "mana", "resource"],
+        "Imbued" | "Sibilant" => &["caster"],
+        "Intrinsic" => &["jewellery_attribute", "attribute"],
+        "Noxious" => &["physical_damage", "chaos_damage"],
+        "Prismatic" => &["jewellery_resistance", "resistance"],
+        "Sinistral" => &["prefix"],
+        "Tempering" => &["jewellery_defense", "defences", "armour", "evasion", "energyshield"],
+        "Turbulent" => &["jewellery_elemental", "elemental_damage"],
+        "Unstable" => &["critical"],
+        "Flesh" => &["life"],
+        "Neural" => &["mana"],
+        "Carapace" => &["defences", "armour", "evasion", "energy_shield"],
+        "Uul-Netol's" => &["physical"],
+        "Xoph's" => &["fire"],
+        "Tul's" => &["cold"],
+        "Esh's" => &["lightning"],
+        "Chayula's" => &["chaos"],
+        "Adaptive" => &["attribute"],
+        "Necrotic" => &["minion"],
+        _ => return 1.0,
+    };
+    let affix = ["prefix", "suffix"].into_iter().filter(|kind| has_marker(line, kind));
+    if line.tags.iter().map(String::as_str).chain(affix).any(|tag| boosted.contains(&tag)) {
+        f64::from(100 + item.catalyst_quality) / 100.0
+    } else {
+        1.0
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::magnitude;
+    use redux_core::ModLineKind;
+
+    #[test]
+    fn reads_magnitude_lines() {
+        let m = magnitude("25% increased Explicit Defence Modifier magnitudes").unwrap();
+        assert_eq!((m.kind, m.tags, m.change), (Some(ModLineKind::Explicit), vec!["defences".to_string()], 25.0));
+        let m = magnitude("20% reduced Suffix Modifier magnitudes").unwrap();
+        assert_eq!((m.kind, m.tags, m.change), (None, vec!["suffix".to_string()], -20.0));
+        assert!(magnitude("Implicit Modifier magnitudes are doubled").unwrap().doubled);
+        assert!(magnitude("20% increased Fire Damage").is_none());
+    }
+}

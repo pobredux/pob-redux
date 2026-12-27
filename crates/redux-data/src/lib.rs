@@ -11,7 +11,7 @@ pub mod timeless;
 pub use bases::ItemBaseIndex;
 pub use config_options::{load_skill_type_ids, ConfigEffect, ConfigOptionIndex, ConfigValueExpr};
 pub use error::{Error, Result};
-pub use mod_cache::{CachedItemTest, CachedMod, CachedModEntry, CachedTag, ModCacheIndex, ALLY_LINE};
+pub use mod_cache::{CachedItemTest, CachedMod, CachedModEntry, CachedTag, ModCacheIndex, ALLY_LINE, HIDDEN_MINION};
 pub use pack::{read_pack, read_pack_bytes, write_pack, write_pack_bytes, PACK_VERSION};
 pub use schema::{
     AscendancyDef, BossDef, ClassDef, CompactNode, GameDataPack, GemDef, ItemBaseDef, ModPoolEntry,

@@ -266,6 +266,7 @@ fn parse_header_field(item: &mut Item, line: &str) -> bool {
     }
     if let Some(v) = line.strip_prefix("Catalyst:") {
         item.catalyst = Some(v.trim().to_string());
+        item.catalyst_quality = 20;
         return true;
     }
     if let Some(v) = line.strip_prefix("CatalystQuality:") {

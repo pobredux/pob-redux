@@ -10,7 +10,7 @@ use redux_core::{
     PassiveSpec, PassiveTree, Result,
 };
 use redux_data::{ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
-use redux_mods::{ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
+use redux_mods::{LineScaler, ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
 use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
@@ -86,6 +86,12 @@ impl ReduxEngine {
                     ingest_mod_cache(&mut parser, &mut interner, game, &cache);
                 }
             }
+        }
+        if let Some(source) = bases_dir
+            .and_then(|d| d.parent())
+            .and_then(|d| std::fs::read_to_string(d.join("ModScalability.lua")).ok())
+        {
+            parser.line_scaler = LineScaler::from_lua(&source);
         }
         register_skill_vars(&mut parser, &mut interner, &skills);
         if let Some(options_path) = bases_dir

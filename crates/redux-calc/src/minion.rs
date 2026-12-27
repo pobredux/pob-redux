@@ -1,6 +1,6 @@
 use redux_core::{Build, Game, Gem, ItemSet, SocketGroup};
-use redux_data::{GrantedEffectDef, ItemBaseIndex, MinionDef, SkillDatabase, SkillModMapping, SkillModTag};
-use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, StatId};
+use redux_data::{HIDDEN_MINION, GrantedEffectDef, ItemBaseIndex, MinionDef, SkillDatabase, SkillModMapping, SkillModTag};
+use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId};
 use rustc_hash::FxHashMap;
 
 use crate::env::{CalcedBase, SlotDefence};
@@ -36,7 +36,7 @@ const CONFIG_MODS: [(&str, &str, &str, f64); 4] = [
 pub struct MinionSummon {
     pub kind: String,
     pub level: u32,
-    pub spectre: bool,
+    pub monster: bool,
     pub skill_index: usize,
     pub supports: Vec<Gem>,
     pub damage_effectiveness: f64,
@@ -64,9 +64,19 @@ pub(crate) struct Summoning<'a> {
     pub gem: &'a Gem,
     pub eff: &'a GrantedEffectDef,
     pub level_requirement: u32,
+    pub gem_level: u32,
     pub enemy_level: u32,
     pub stats: &'a FxHashMap<String, f64>,
     pub data: &'a FxHashMap<&'a str, f64>,
+}
+
+fn chosen_monsters<'a>(build: &'a Build, eff: &GrantedEffectDef) -> Option<&'a Vec<String>> {
+    match build.game {
+        Game::Poe1 => (eff.minion_list.is_empty() && eff.id.starts_with("RaiseSpectre")).then_some(&build.spectres),
+        Game::Poe2 if eff.name.starts_with("Spectre") => Some(&build.spectres),
+        Game::Poe2 if eff.name.starts_with("Companion") => Some(&build.beasts),
+        Game::Poe2 => None,
+    }
 }
 
 pub(crate) fn raised_spectre<'a>(
@@ -89,8 +99,8 @@ pub(crate) fn add_chaotic_might(parser: &ModParser, mod_db: &mut ModDb) {
 
 impl Summoning<'_> {
     pub fn summon(&self, supports: Vec<Gem>, added: Vec<(String, u32)>) -> Option<MinionSummon> {
-        let spectre = self.eff.minion_list.is_empty() && self.eff.id.starts_with("RaiseSpectre");
-        let own = if spectre { &self.build.spectres } else { &self.eff.minion_list };
+        let monsters = chosen_monsters(self.build, self.eff);
+        let own = monsters.unwrap_or(&self.eff.minion_list);
         let kinds: Vec<&String> = own.iter().chain(added.iter().map(|(kind, _)| kind)).collect();
         let kind = kinds
             .iter()
@@ -104,13 +114,16 @@ impl Summoning<'_> {
             self.build.level.min(cap as u32)
         } else if let Some(&(_, level)) = added.iter().find(|(added, _)| *added == kind) {
             level
+        } else if self.build.game == Game::Poe2 {
+            let by_gem = if self.gem_level <= 40 { 2 * self.gem_level } else { 1 };
+            self.data.get("minionLevel").map_or(by_gem, |&level| level as u32)
         } else {
             self.data.get("minionLevel").map_or(self.level_requirement, |&level| level as u32)
         };
         Some(MinionSummon {
             kind,
             level: level.clamp(1, 100),
-            spectre,
+            monster: monsters.is_some(),
             skill_index: self.gem.skill_minion_skill.unwrap_or(1).max(1) as usize - 1,
             supports,
             damage_effectiveness: 1.0 + self.data.get("minionDamageEffectiveness").copied().unwrap_or(0.0) / 100.0,
@@ -183,16 +196,25 @@ fn wear(gear: &ItemSet, build: &Build, parser: &ModParser, bases: Option<&ItemBa
     CalcedBase::compile_with_bases(&bare, None, bases, parser, 0, (0, 0, 0), SkillInput::default())
 }
 
-fn natural_weapon(def: &MinionDef, skills: &SkillDatabase, summon: &MinionSummon) -> LocalWeaponStats {
-    let table = if summon.spectre || def.hostile { &skills.monster_damage } else { &skills.ally_damage };
-    let mut damage = table.get(summon.level as usize - 1).copied().unwrap_or(0.0) * def.damage;
+fn hidden_level_scaling(skills: &SkillDatabase, level: u32) -> f64 {
+    const SPECTRE_BEAST_DAMAGE: f64 = 1.25;
+    let at = |table: &[f64]| table.get(level as usize - 1).copied().unwrap_or(1.0);
+    let ratio = at(&skills.ally_damage) / at(&skills.monster_damage) * SPECTRE_BEAST_DAMAGE;
+    (ratio * 100.0).round() - 100.0
+}
+
+fn natural_weapon(game: Game, def: &MinionDef, skills: &SkillDatabase, summon: &MinionSummon) -> LocalWeaponStats {
+    let table = if summon.monster || def.hostile { &skills.monster_damage } else { &skills.ally_damage };
+    let whole = |value: f64| if game == Game::Poe2 { value.floor() } else { value.round() };
+    let level_damage = table.get(summon.level as usize - 1).copied().unwrap_or(0.0);
+    let mut damage = def.damage * if game == Game::Poe2 { level_damage.floor() } else { level_damage };
     if !def.damage_ignores_attack_speed {
         damage *= def.attack_time;
     }
     LocalWeaponStats {
-        phys_min: (damage * (1.0 - def.damage_spread)).round(),
-        phys_max: (damage * (1.0 + def.damage_spread)).round(),
-        crit_chance: 5.0,
+        phys_min: whole(damage * (1.0 - def.damage_spread)),
+        phys_max: whole(damage * (1.0 + def.damage_spread)),
+        crit_chance: if game == Game::Poe2 { def.crit_chance } else { 5.0 },
         attack_rate: 1.0 / def.attack_time.max(0.05),
         mod_flags: def.weapon_type.as_deref().map_or(ModFlags::UNARMED, |class| ModFlags::WEAPON | weapon_class_flags(class)),
         ..Default::default()
@@ -244,6 +266,13 @@ pub(crate) fn minion_base(
     if let Some(kind) = parser.cond_id(&format!("MinionType:{}", summon.kind)) {
         ctx.set_condition(kind, true);
     }
+    if let Some(hidden) = parser.cond_id(HIDDEN_MINION).filter(|_| def.hidden) {
+        ctx.set_condition(hidden, true);
+    }
+    if summon.supports.iter().any(|gem| gem.skill_id == "SupportKurgalsLeashPlayer") {
+        ctx.set_condition(parser.conds.unholy_might, true);
+    }
+    ctx.set_condition(parser.conds.banner_planted, player.ctx.condition(parser.conds.banner_planted));
     let enemy_conds = parser.enemy_conds();
     for &id in &enemy_conds {
         ctx.set_condition(id, player.ctx.condition(id));
@@ -271,6 +300,10 @@ pub(crate) fn minion_base(
     }
     mod_db.add(Modifier::new(s.cannot_be_evaded, ModType::Flag, 1.0).with_source(BASE_SOURCE));
     add_chaotic_might(parser, &mut mod_db);
+    if build.game == Game::Poe2 && summon.monster {
+        let scaling = hidden_level_scaling(skills, summon.level);
+        push_skill_mod(parser, &mut mod_db, "Damage", "MORE", scaling, 0, 0, &[], BASE_SOURCE);
+    }
     for m in &def.mods {
         if let SkillModMapping::Mod { name, value: Some(value), .. } = m {
             if let Some(id) = name.strip_prefix("Condition:").and_then(|var| parser.cond_id(var)) {
@@ -305,7 +338,7 @@ pub(crate) fn minion_base(
         skills,
         parser,
         player.rules,
-        Some(worn.as_ref().and_then(|worn| worn.main_weapon).unwrap_or_else(|| natural_weapon(def, skills, summon))),
+        Some(worn.as_ref().and_then(|worn| worn.main_weapon).unwrap_or_else(|| natural_weapon(build.game, def, skills, summon))),
         worn.as_ref().and_then(|worn| worn.off_weapon.as_ref()).map(|(weapon, class)| (*weapon, class.as_str())),
         0.0,
         &[],
@@ -314,7 +347,11 @@ pub(crate) fn minion_base(
         &mut mod_db,
         &mut link,
     )?;
-    if skill.damage_effectiveness == 1.0 {
+    if build.game == Game::Poe2 {
+        if skill.is_attack && !summon.monster {
+            skill.damage_effectiveness *= def.damage;
+        }
+    } else if skill.damage_effectiveness == 1.0 {
         skill.damage_effectiveness = summon.damage_effectiveness;
     }
     skill.is_minion = false;
@@ -366,6 +403,38 @@ pub(crate) fn minion_base(
     Some(MinionBase { base, enemy_conds, shared_counts, guardian: summon.summoner.starts_with("AnimateGuardian") })
 }
 
+impl CalcedBase {
+    fn gain_from_summoner(&mut self, summoner: &CalcedBase, summoner_ctx: &EvalContext) {
+        let s = self.stats;
+        let store = self.mod_db.overlay(&[]);
+        let gigantic = store.flag(s.gigantic, &self.ctx);
+        let gains_weapon = self.skill.is_attack && store.flag(s.gains_parent_weapon, &self.ctx);
+        if gigantic {
+            self.mod_db.add(Modifier::new(s.damage, ModType::More, 20.0).with_source(BASE_SOURCE));
+        }
+        let Some(weapon) = summoner.main_weapon.filter(|_| gains_weapon) else {
+            return;
+        };
+        let share = summoner.mod_db.overlay(&[]).sum(ModType::Base, s.parent_weapon_share, summoner_ctx, &mut NoopBreakdown);
+        let added = [
+            (s.phys_min, weapon.phys_min),
+            (s.phys_max, weapon.phys_max),
+            (s.fire_min, weapon.fire_min),
+            (s.fire_max, weapon.fire_max),
+            (s.cold_min, weapon.cold_min),
+            (s.cold_max, weapon.cold_max),
+            (s.lightning_min, weapon.lightning_min),
+            (s.lightning_max, weapon.lightning_max),
+            (s.chaos_min, weapon.chaos_min),
+            (s.chaos_max, weapon.chaos_max),
+        ];
+        let added = added.into_iter().filter(|(_, damage)| *damage > 0.0);
+        self.mod_db.extend(added.map(|(stat, damage)| {
+            Modifier::new(stat, ModType::Base, (damage * share / 100.0).ceil()).with_source(BASE_SOURCE)
+        }));
+    }
+}
+
 impl MinionBase {
     pub(crate) fn calculate<B: BreakdownSink>(
         &self,
@@ -395,6 +464,7 @@ impl MinionBase {
             }
         }
         minion.mod_db.extend(settled);
+        minion.gain_from_summoner(summoner, ctx);
         crate::pipeline::calculate(&minion, &[], sink)
     }
 }

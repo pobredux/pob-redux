@@ -43,6 +43,7 @@ pub struct CachedMod {
 }
 
 pub const ALLY_LINE: &str = "ally: ";
+pub const HIDDEN_MINION: &str = "HiddenMonster";
 
 #[derive(Clone, Debug)]
 pub struct CachedModEntry {
@@ -88,11 +89,24 @@ impl ModCacheIndex {
                 continue;
             };
             let mut mods = Vec::new();
+            let in_presence = key.to_ascii_lowercase().contains("in your presence");
             for (_, v) in mods_tbl {
                 if let LuaVal::Table(fields) = v {
                     if let Some(cm) = extract_cached_mod(&fields) {
                         mods.extend(player_copy(&cm));
-                        mods.extend(ally_copy(&fields));
+                        let shared = ally_copy(&fields);
+                        if in_presence {
+                            mods.extend(shared.map(|mut m| {
+                                m.tags.push(CachedTag::Condition { var: HIDDEN_MINION.into(), neg: true });
+                                m.only_allies = false;
+                                m
+                            }));
+                            if cm.only_allies {
+                                continue;
+                            }
+                        } else {
+                            mods.extend(shared);
+                        }
                         mods.extend(minion_skill_copy(&fields));
                         mods.push(cm);
                     }

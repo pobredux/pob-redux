@@ -60,6 +60,7 @@ pub struct GemProperty {
 }
 
 pub struct ModParser {
+    pub line_scaler: crate::scaling::LineScaler,
     pub stats: WellKnownStats,
     pub conds: WellKnownConds,
     pub config_targets: FxHashMap<String, Vec<ConfigTarget>>,
@@ -85,6 +86,7 @@ impl ModParser {
         let stats = WellKnownStats::intern(interner);
         let conds = WellKnownConds::new();
         let mut p = Self {
+            line_scaler: Default::default(),
             stats,
             conds,
             config_targets: FxHashMap::default(),
@@ -419,9 +421,12 @@ impl ModParser {
             "ChaosPenetration" => out.push(s.chaos_penetration),
             "ElementalPenetration" => out.push(s.elemental_penetration),
             "HitsInvertEleResChance" | "InvertEleResChance" => out.push(s.invert_ele_res_chance),
-            "IgnoreFireResistance" | "Enemy:SelfIgnoreFireResistance" => out.push(s.ignore_fire_res),
-            "IgnoreColdResistance" | "Enemy:SelfIgnoreColdResistance" => out.push(s.ignore_cold_res),
-            "IgnoreLightningResistance" | "Enemy:SelfIgnoreLightningResistance" => out.push(s.ignore_lightning_res),
+            "IgnoreFireResistance" => out.push(s.ignore_fire_res),
+            "IgnoreColdResistance" => out.push(s.ignore_cold_res),
+            "Enemy:SelfIgnoreFireResistance" => out.push(s.enemy_ignored_fire_res),
+            "Enemy:SelfIgnoreColdResistance" => out.push(s.enemy_ignored_cold_res),
+            "Enemy:SelfIgnoreLightningResistance" => out.push(s.enemy_ignored_lightning_res),
+            "IgnoreLightningResistance" => out.push(s.ignore_lightning_res),
             "IgnoreElementalResistances" => out.push(s.ignore_ele_res),
             "TransfigurationOfBody" => out.push(s.transfig_body),
             "TransfigurationOfMind" => out.push(s.transfig_mind),
@@ -651,6 +656,11 @@ impl ModParser {
             "EnemyScorchEffect" => out.push(s.enemy_scorch_effect),
             "ScorchOverride" => out.push(s.scorch_override),
             "ScorchBase" => out.push(s.scorch_base),
+            "BrittleBase" => out.push(s.brittle_base),
+            "Gigantic" => out.push(s.gigantic),
+            "Multiplier:UnholyMightMagnitude" => out.push(s.unholy_might_magnitude),
+            "GainMainHandDmgFromParent" => out.push(s.gains_parent_weapon),
+            "Multiplier:MainHandDamageToAllies" => out.push(s.parent_weapon_share),
             "PowerCharges" => out.push(s.mult_power_charge),
             "FrenzyCharges" => out.push(s.mult_frenzy_charge),
             "EnduranceCharges" => out.push(s.mult_endurance_charge),
@@ -884,6 +894,9 @@ impl ModParser {
             "FarShot" => out.push(s.far_shot),
             "Omni" | "OmniEnabled" => out.push(s.omni_enabled),
             "Condition:Onslaught" => out.push(s.onslaught_flag),
+            "Condition:CanWither" => out.push(s.can_wither),
+            "WitheredAddsChaosHitDamageTaken" => out.push(s.withered_adds_chaos_hit_taken),
+            "WitheredAddsFireHitDamageTaken" => out.push(s.withered_adds_fire_hit_taken),
             "Enemy:DamageTaken" => out.push(s.enemy_damage_taken),
             "Enemy:PhysicalDamageTaken" => out.push(s.enemy_phys_taken),
             "Enemy:FireDamageTaken" => out.push(s.enemy_fire_taken),
@@ -2895,10 +2908,6 @@ impl ModParser {
         self.register_one(
             "#% chance to deal triple damage",
             m(s.triple_damage_chance, ModType::Base, arg0),
-        );
-        self.register_one(
-            "drops brittle ground while moving, lasting # seconds",
-            m(s.brittle_ground, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
             "enemies ignited by you during effect take #% increased damage",

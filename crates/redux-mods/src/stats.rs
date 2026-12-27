@@ -160,6 +160,13 @@ pub struct WellKnownStats {
     pub invert_ele_res_chance: StatId,
     pub ignore_fire_res: StatId,
     pub ignore_cold_res: StatId,
+    pub gigantic: StatId,
+    pub unholy_might_magnitude: StatId,
+    pub gains_parent_weapon: StatId,
+    pub parent_weapon_share: StatId,
+    pub enemy_ignored_fire_res: StatId,
+    pub enemy_ignored_cold_res: StatId,
+    pub enemy_ignored_lightning_res: StatId,
     pub ignore_lightning_res: StatId,
     pub ignore_ele_res: StatId,
     pub exposure_min: StatId,
@@ -680,7 +687,7 @@ pub struct WellKnownStats {
     pub all_as_extra_fire_per_block: StatId,
     pub all_as_extra_phys: StatId,
     pub triple_damage_chance: StatId,
-    pub brittle_ground: StatId,
+    pub brittle_base: StatId,
     pub spellblade_pct: StatId,
     pub iron_will: StatId,
     pub lightning_to_chaos: StatId,
@@ -711,6 +718,9 @@ pub struct WellKnownStats {
     pub omni_enabled: StatId,
     pub omni: StatId,
     pub onslaught_flag: StatId,
+    pub can_wither: StatId,
+    pub withered_adds_chaos_hit_taken: StatId,
+    pub withered_adds_fire_hit_taken: StatId,
     pub armour_from_body: StatId,
     pub evasion_from_body: StatId,
     pub es_from_body: StatId,
@@ -1094,7 +1104,7 @@ impl Default for WellKnownConds {
 }
 
 impl WellKnownStats {
-    pub fn enemy_side(&self) -> [StatId; 43] {
+    pub fn enemy_side(&self) -> [StatId; 46] {
         [
             self.scorch_override,
             self.shock_override,
@@ -1107,7 +1117,10 @@ impl WellKnownStats {
             self.extra_lightning_exposure,
             self.wither_effect,
             self.consecrated_effect,
-            self.brittle_ground,
+            self.brittle_base,
+            self.enemy_ignored_fire_res,
+            self.enemy_ignored_cold_res,
+            self.enemy_ignored_lightning_res,
             self.enemy_trap_mine_taken,
             self.enemy_consecrated_taken,
             self.enemy_self_ignite_duration,
@@ -1293,6 +1306,13 @@ impl WellKnownStats {
             invert_ele_res_chance: i.intern("HitsInvertEleResChance"),
             ignore_fire_res: i.intern("IgnoreFireResistance"),
             ignore_cold_res: i.intern("IgnoreColdResistance"),
+            gigantic: i.intern("Gigantic"),
+            unholy_might_magnitude: i.intern("Multiplier:UnholyMightMagnitude"),
+            gains_parent_weapon: i.intern("GainMainHandDmgFromParent"),
+            parent_weapon_share: i.intern("Multiplier:MainHandDamageToAllies"),
+            enemy_ignored_fire_res: i.intern("Enemy:SelfIgnoreFireResistance"),
+            enemy_ignored_cold_res: i.intern("Enemy:SelfIgnoreColdResistance"),
+            enemy_ignored_lightning_res: i.intern("Enemy:SelfIgnoreLightningResistance"),
             ignore_lightning_res: i.intern("IgnoreLightningResistance"),
             ignore_ele_res: i.intern("IgnoreElementalResistances"),
             exposure_min: i.intern("ExposureMin"),
@@ -1813,7 +1833,7 @@ impl WellKnownStats {
             all_as_extra_fire_per_block: i.intern("AllAsExtraFirePerBlock"),
             all_as_extra_phys: i.intern("DamageGainAsPhysical"),
             triple_damage_chance: i.intern("TripleDamageChance"),
-            brittle_ground: i.intern("BrittleGround"),
+            brittle_base: i.intern("BrittleBase"),
             spellblade_pct: i.intern("OneHandWeaponDamageAppliesToSpells"),
             iron_will: i.intern("IronWill"),
             lightning_to_chaos: i.intern("LightningDamageConvertToChaos"),
@@ -1844,6 +1864,9 @@ impl WellKnownStats {
             omni_enabled: i.intern("OmniEnabled"),
             omni: i.intern("Omni"),
             onslaught_flag: i.intern("Condition:Onslaught"),
+            can_wither: i.intern("Condition:CanWither"),
+            withered_adds_chaos_hit_taken: i.intern("WitheredAddsChaosHitDamageTaken"),
+            withered_adds_fire_hit_taken: i.intern("WitheredAddsFireHitDamageTaken"),
             armour_from_body: i.intern("SlotArmour:BodyArmour"),
             evasion_from_body: i.intern("SlotEvasion:BodyArmour"),
             es_from_body: i.intern("SlotEnergyShield:BodyArmour"),
@@ -1904,7 +1927,7 @@ impl WellKnownStats {
             (Some(rest), false) => (&self.skill_damage_gain, rest, "DamageGainAs"),
             (None, false) => (&self.damage_gain, name, "DamageGainAs"),
         };
-        let (from, to) = rest.split_once(verb)?;
+        let (from, to) = rest.split_once(verb).or_else(|| name.split_once("DamageAs"))?;
         let from = DAMAGE_SOURCES.iter().position(|source| *source == from)?;
         let to = DAMAGE_TYPES.iter().position(|kind| *kind == to)?;
         Some(table[from][to])

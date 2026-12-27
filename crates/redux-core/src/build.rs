@@ -121,6 +121,7 @@ pub struct Build {
     pub player_stats: FxHashMap<String, f64>,
     pub party_auras: String,
     pub spectres: Vec<String>,
+    pub beasts: Vec<String>,
 }
 
 impl Build {
@@ -151,6 +152,7 @@ impl Build {
             player_stats: FxHashMap::default(),
             party_auras: String::new(),
             spectres: Vec::new(),
+            beasts: Vec::new(),
         }
     }
 
@@ -473,9 +475,10 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             }
                         }
                     }
-                    "Spectre" => {
+                    kind @ ("Spectre" | "BeastCompanion") => {
+                        let list = if kind == "Spectre" { &mut build.spectres } else { &mut build.beasts };
                         for attr in e.attributes().flatten().filter(|a| a.key.as_ref() == "id") {
-                            build.spectres.push(attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned());
+                            list.push(attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned());
                         }
                     }
                     "PlayerStat" => {
@@ -1021,14 +1024,16 @@ pub fn write_build_xml(build: &Build) -> Result<String> {
     if let Some(min) = &build.pantheon_minor {
         b_tag.push_attribute(("pantheonMinorGod", min.as_str()));
     }
-    if build.spectres.is_empty() {
+    if build.spectres.is_empty() && build.beasts.is_empty() {
         writer.write_event(Event::Empty(b_tag))?;
     } else {
         writer.write_event(Event::Start(b_tag))?;
-        for id in &build.spectres {
-            let mut spectre = BytesStart::new("Spectre");
-            spectre.push_attribute(("id", id.as_str()));
-            writer.write_event(Event::Empty(spectre))?;
+        for (kind, ids) in [("Spectre", &build.spectres), ("BeastCompanion", &build.beasts)] {
+            for id in ids {
+                let mut summon = BytesStart::new(kind);
+                summon.push_attribute(("id", id.as_str()));
+                writer.write_event(Event::Empty(summon))?;
+            }
         }
         writer.write_event(Event::End(BytesEnd::new("Build")))?;
     }

@@ -33,6 +33,17 @@ pub struct LocalWeaponStats {
     pub mod_flags: ModFlags,
 }
 
+fn inflicts_withered(build: &Build, skills: &SkillDatabase, group: &redux_core::SocketGroup) -> bool {
+    group.gems.iter().filter(|gem| gem.enabled).any(|gem| {
+        buff_effects(build.game, skills, gem).any(|eff| {
+            let (stats, _) = skills.eval_skill_stats(build.game, eff, gem.level, gem.quality, build.level);
+            let mut mapped = stats.keys().filter_map(|stat| skills.stat_mappings(eff, stat)).flatten();
+            eff.base_mod_flags.iter().any(|name| name == "Condition:CanWither")
+                || mapped.any(|mapping| matches!(mapping, SkillModMapping::Flag { name, .. } if name == "Condition:CanWither"))
+        })
+    })
+}
+
 fn buff_effects<'a>(
     game: Game,
     skills: &'a SkillDatabase,
@@ -433,6 +444,9 @@ pub fn apply_global_auras_and_buffs(
             } else {
                 continue;
             }
+        }
+        if inflicts_withered(build, skills, grp) {
+            mod_db.add(Modifier::new(s.can_wither, ModType::Flag, 1.0).with_source(300_000 + (g_idx as u32) * 100));
         }
         let mut group_bm = global_bm;
         let mut group_res_mult = 1.0f64;
@@ -924,7 +938,11 @@ pub fn apply_global_auras_and_buffs(
                         }
                     }
                 }
-                if applied_any && !is_mark {
+                let counts = match build.game {
+                    Game::Poe1 => true,
+                    Game::Poe2 => applied_any && !is_mark,
+                };
+                if counts {
                     curses_applied += 1;
                     if let Some(cursed) = parser.cond_id("EnemyCursed") {
                         ctx.set_condition(cursed, true);
@@ -1238,6 +1256,9 @@ pub fn apply_global_auras_and_buffs(
                             ..
                         } if (ge_type == "Aura" && aura_on_self) || ge_type == "Buff" => {
                             push_skill_mod(parser, mod_db, name, "FLAG", 1.0, 0, 0, &[], src_id);
+                        }
+                        SkillModMapping::Flag { name, global_effect: Some(ge_type), .. } if ge_type == "AuraDebuff" => {
+                            push_skill_mod(parser, mod_db, &format!("Enemy:{name}"), "FLAG", 1.0, 0, 0, &[], src_id);
                         }
                         _ => {}
                     }
@@ -2851,6 +2872,7 @@ pub fn resolve_main_active_skill(
                         "cannotBeEvaded" => mod_db.add(
                             Modifier::new(parser.stats.cannot_be_evaded, ModType::Flag, 1.0).with_source(400_000),
                         ),
+                        "dpsMultiplier" if build.game == Game::Poe2 => sk.dps_multiplier *= v,
                         "dotIsArea" => sk.dot_is_area = v > 0.0,
                         _ => {}
                     }
@@ -2991,6 +3013,7 @@ pub fn resolve_main_active_skill(
             gem: main_gem,
             eff: main_eff,
             level_requirement: lvl_row.as_ref().map_or(1, |row| row.level_requirement),
+            gem_level: eff_level,
             enemy_level: combat.enemy_level,
             stats: &stat_vals,
             data: &skill_data,
@@ -3232,6 +3255,10 @@ fn apply_socketed_item_local_skill_mods(
         return;
     };
     let s = parser.stats;
+    let mut add = |modifier: Modifier| {
+        mod_db.add(Modifier { stat: modifier.stat.on_minion(), ..modifier.clone() });
+        mod_db.add(modifier);
+    };
     for line in item.all_mod_lines() {
         let lower = line.text.trim().trim_end_matches('.').to_ascii_lowercase();
         let (norm, nums) = normalize_numbers(&lower.replace("socketed skills deal ", "socketed gems deal "));
@@ -3240,41 +3267,41 @@ fn apply_socketed_item_local_skill_mods(
         };
         match norm.as_str() {
             "socketed gems deal #% more elemental damage" => {
-                mod_db.add(Modifier::new(s.elemental_damage, ModType::More, v).with_source(425_000));
+                add(Modifier::new(s.elemental_damage, ModType::More, v).with_source(425_000));
             }
             "socketed gems deal #% more damage over time" => {
-                mod_db.add(
+                add(
                     Modifier::new(s.damage, ModType::More, v)
                         .with_flags(ModFlags::DOT, KeywordFlags::empty())
                         .with_source(425_000),
                 );
             }
             "socketed gems deal #% more spell damage" => {
-                mod_db.add(
+                add(
                     Modifier::new(s.damage, ModType::More, v)
                         .with_flags(ModFlags::SPELL, KeywordFlags::empty())
                         .with_source(425_000),
                 );
             }
             "socketed gems deal #% more attack damage" => {
-                mod_db.add(
+                add(
                     Modifier::new(s.damage, ModType::More, v)
                         .with_flags(ModFlags::ATTACK, KeywordFlags::empty())
                         .with_source(425_000),
                 );
             }
             "socketed gems deal #% more physical damage" => {
-                mod_db.add(Modifier::new(s.phys_damage, ModType::More, v).with_source(425_000));
+                add(Modifier::new(s.phys_damage, ModType::More, v).with_source(425_000));
             }
             "socketed gems have #% more attack and cast speed"
             | "socketed gems deal #% more attack and cast speed" => {
-                mod_db.add(Modifier::new(s.speed, ModType::More, v).with_source(425_000));
+                add(Modifier::new(s.speed, ModType::More, v).with_source(425_000));
             }
             "socketed gems have #% to critical strike chance" => {
-                mod_db.add(Modifier::new(s.crit_chance, ModType::Base, v).with_source(425_000));
+                add(Modifier::new(s.crit_chance, ModType::Base, v).with_source(425_000));
             }
             "socketed gems have #% to critical strike multiplier" => {
-                mod_db.add(Modifier::new(s.crit_multiplier, ModType::Base, v).with_source(425_000));
+                add(Modifier::new(s.crit_multiplier, ModType::Base, v).with_source(425_000));
             }
             _ => {}
         }

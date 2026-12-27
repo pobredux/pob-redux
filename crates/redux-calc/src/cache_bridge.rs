@@ -62,6 +62,11 @@ fn register_named_multipliers(
                 parser.ensure_multiplier(var, interner);
             }
         }
+        if let CachedTag::PerStat { stat, .. } = tag {
+            if redux_mods::parser::is_minion_limit(stat) {
+                parser.ensure_multiplier(stat, interner);
+            }
+        }
     }
     for slot in ["Helmet", "Gloves", "Boots"] {
         parser.ensure_multiplier(&format!("StrRequirementsOn{slot}"), interner);
@@ -82,6 +87,7 @@ fn register_named_multipliers(
 
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
+    parser.ensure_condition_flag("Condition:CommandableSkill", interner);
     parser.ensure_cond("LeechingEnergyShield");
     parser.ensure_cond("EnemyPinnacleBoss");
     for limit in skills.minions.values().filter_map(|m| m.limit.as_deref()) {
@@ -94,8 +100,8 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
         let cond = parser.ensure_cond(&skill_type_cond(*id));
         parser.skill_type_conds.insert(name.clone(), cond);
     }
-    for gem in skills.gems_by_id.values() {
-        let name = gem.name.to_ascii_lowercase();
+    let gem_names = skills.gems_by_id.values().map(|gem| gem.name.to_ascii_lowercase());
+    for name in gem_names.chain(["companion".to_string()]) {
         for (pattern, key) in [
             (format!("# to level of all {name} skills"), "level"),
             (format!("# to level of all {name} gems"), "level"),
@@ -207,6 +213,7 @@ pub fn ingest_mod_cache(
             let mut extra_kw = KeywordFlags::empty();
             let mut skip_mod = false;
             let mut alternatives: Vec<SmallVec<[ModTag; 2]>> = vec![SmallVec::new()];
+            let mut alternatives_at = 0;
 
             for tag in &cm.tags {
                 match tag {
@@ -230,6 +237,7 @@ pub fn ingest_mod_cache(
                             break;
                         }
                         alternatives = first_true_tags(&ids, *neg);
+                        alternatives_at = tags.len();
                     }
                     CachedTag::Item(test) => {
                         let kind = match (&test.search, &test.rarity, &test.name) {
@@ -386,6 +394,7 @@ pub fn ingest_mod_cache(
                             break;
                         }
                         alternatives = first_true_tags(&ids, *neg);
+                        alternatives_at = tags.len();
                     }
                     CachedTag::Ramp { from, to } => tags.push(ModTag::Ramp {
                         stat: parser.stats.enemy_distance,
@@ -455,7 +464,8 @@ pub fn ingest_mod_cache(
                 .iter()
                 .flat_map(|&stat| alternatives.iter().map(move |alt| (stat, alt)))
             {
-                let tags: SmallVec<[ModTag; 2]> = tags.iter().chain(alt).copied().collect();
+                let (before, after) = tags.split_at(alternatives_at);
+                let tags: SmallVec<[ModTag; 2]> = before.iter().chain(alt).chain(after).copied().collect();
                 let mut m = Modifier::new(stat, ty, val_scaled).with_flags(flags, kw);
                 m.tags = tags.clone();
                 exact_mods.push(m);

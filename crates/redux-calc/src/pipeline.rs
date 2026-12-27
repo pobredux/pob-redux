@@ -1820,7 +1820,9 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     };
     let unholy_poe2_chaos = if has_unholy_might && base.game == Game::Poe2 {
-        0.30
+        let magnitude = 100.0 + store.sum(ModType::Base, s.unholy_might_magnitude, &ctx, sink);
+        let effect = 1.0 + store.sum(ModType::Inc, s.buff_effect_on_self, &ctx, sink) / 100.0;
+        0.30 * effect * magnitude / 100.0
     } else {
         0.0
     };
@@ -2174,8 +2176,8 @@ fn calculate_hand<B: BreakdownSink>(
 
     let guaranteed_shock = if base.game == Game::Poe1 {
         let effect = 1.0 + store.sum(ModType::Inc, s.enemy_shock_effect, &ctx, sink) / 100.0;
-        let from_hits = store.sum(ModType::Base, s.shock_base, &ctx, sink).min(15.0) * effect;
-        from_hits.max(store.sum(ModType::Base, s.shock_override, &ctx, sink))
+        let from_hits = store.largest_base(s.shock_base, &ctx) * effect;
+        from_hits.max(store.largest_base(s.shock_override, &ctx))
     } else {
         0.0
     };
@@ -2193,11 +2195,11 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let scorch = if base.game == Game::Poe1 {
         let effect = 1.0 + store.sum(ModType::Inc, s.enemy_scorch_effect, &ctx, sink) / 100.0;
-        let from_hits = store.sum(ModType::Base, s.scorch_base, &ctx, sink).min(10.0) * effect;
+        let from_hits = store.largest_base(s.scorch_base, &ctx) * effect;
         let configured = if ctx.condition(conds.enemy_scorched) { base.combat.scorch_val } else { 0.0 };
         let stacks = if store.flag(s.scorch_can_stack, &ctx) { base.combat.scorch_stacks.clamp(1.0, 2.0) } else { 1.0 };
         from_hits
-            .max(store.sum(ModType::Base, s.scorch_override, &ctx, sink))
+            .max(store.largest_base(s.scorch_override, &ctx))
             .max(configured)
             .min(30.0)
             .floor()
@@ -2337,15 +2339,24 @@ fn calculate_hand<B: BreakdownSink>(
         1.0
     };
     let enemy_taken_more_all = store.more(s.enemy_damage_taken, &ctx, sink) * open_weakness_more;
-    let wither_chaos_inc = if withered_stacks > 0.0 {
+    let can_wither = has_unholy_might || store.flag(s.can_wither, &ctx);
+    let withered_inc = if withered_stacks > 0.0 && can_wither {
         let per = match base.game {
             Game::Poe1 => 6.0,
             Game::Poe2 => 5.0,
         };
         let eff_mult = (1.0 + store.sum(ModType::Inc, s.wither_effect, &ctx, sink) / 100.0).max(0.0);
-        if base.game == Game::Poe1 { withered_stacks * (per * eff_mult).floor() } else { (withered_stacks * per * eff_mult).floor() }
+        withered_stacks * (per * eff_mult).floor()
     } else {
         0.0
+    };
+    let (wither_hit_inc, wither_fire_hit_inc, wither_dot_inc) = match base.game {
+        Game::Poe1 => (withered_inc, 0.0, 0.0),
+        Game::Poe2 => (
+            if store.flag(s.withered_adds_chaos_hit_taken, &ctx) { withered_inc } else { 0.0 },
+            if store.flag(s.withered_adds_fire_hit_taken, &ctx) { withered_inc } else { 0.0 },
+            withered_inc,
+        ),
     };
     let enemy_taken = |st: redux_mods::StatId, extra_inc: f64, sink: &mut B| -> f64 {
         let inc = enemy_taken_inc_all + extra_inc + store.sum(ModType::Inc, st, &ctx, sink);
@@ -2374,10 +2385,8 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let brittle_base_crit = if ctx.condition(conds.enemy_brittle) {
         6.0
-    } else if store.flag(s.brittle_ground, &ctx) {
-        2.0
     } else {
-        0.0
+        store.largest_base(s.brittle_base, &ctx)
     };
     let enemy_extra_crit = store.sum(ModType::Base, s.enemy_crit_chance_taken, &ctx, sink);
     let never_crit = resolute_technique || store.flag(s.never_crit, &ctx);
@@ -2499,9 +2508,9 @@ fn calculate_hand<B: BreakdownSink>(
     let mut crit_ctx = ctx.clone();
     crit_ctx.set_condition(conds.crit_cond, true);
     let ignore_ele_on_crit = !ignore_ele_all && store.flag(s.ignore_ele_res, &crit_ctx);
-    let ignore_fire = ignore_ele_all || store.flag(s.ignore_fire_res, &ctx);
-    let ignore_cold = ignore_ele_all || store.flag(s.ignore_cold_res, &ctx);
-    let ignore_light = ignore_ele_all || store.flag(s.ignore_lightning_res, &ctx);
+    let ignore_fire = ignore_ele_all || store.flag(s.ignore_fire_res, &ctx) || store.flag(s.enemy_ignored_fire_res, &ctx);
+    let ignore_cold = ignore_ele_all || store.flag(s.ignore_cold_res, &ctx) || store.flag(s.enemy_ignored_cold_res, &ctx);
+    let ignore_light = ignore_ele_all || store.flag(s.ignore_lightning_res, &ctx) || store.flag(s.enemy_ignored_lightning_res, &ctx);
     let ele_res_hit_mult = |res: f64, pen: f64, ignored: bool| -> f64 {
         if ignored {
             return 1.0;
@@ -2685,7 +2694,7 @@ fn calculate_hand<B: BreakdownSink>(
     let [(hit_fire_res, fire_pen), (hit_cold_res, cold_pen), (hit_light_res, light_pen)] = ele_defence;
     let fire_hit = fire_hit_pre_mit
         * ele_res_hit_mult(hit_fire_res, fire_pen, ignore_fire)
-        * enemy_taken(s.enemy_fire_taken, 0.0, sink);
+        * enemy_taken(s.enemy_fire_taken, wither_fire_hit_inc, sink);
     let cold_hit = cold_hit_pre_mit
         * ele_res_hit_mult(hit_cold_res, cold_pen, ignore_cold)
         * enemy_taken(s.enemy_cold_taken, chill_cold_inc, sink);
@@ -2695,7 +2704,7 @@ fn calculate_hand<B: BreakdownSink>(
     let chaos_pen = store.sum(ModType::Base, s.chaos_penetration, &ctx, sink);
     let chaos_hit = chaos_hit_pre_mit
         * (1.0 - (eff_enemy_chaos_res - chaos_pen) / 100.0)
-        * enemy_taken(s.enemy_chaos_taken, wither_chaos_inc, sink);
+        * enemy_taken(s.enemy_chaos_taken, wither_hit_inc, sink);
 
     let base_hit_pre_dd = if avatar_of_fire {
         fire_hit.max(0.0)
@@ -2890,7 +2899,7 @@ fn calculate_hand<B: BreakdownSink>(
                 &Poe1AilmentRules {
                     fire_resist: fire_dot_enemy_res,
                     chaos_resist: eff_enemy_chaos_res,
-                    wither_inc: wither_chaos_inc,
+                    wither_inc: withered_inc,
                     all_can_ignite,
                     always_ignite,
                     is_attack: skill.is_attack,
@@ -2946,7 +2955,7 @@ fn calculate_hand<B: BreakdownSink>(
         }) * 0.20
             * calc_ailment_mag(&ignite_ctx, sink)
             * (1.0 - fire_dot_enemy_res / 100.0)
-            * enemy_taken(s.enemy_fire_taken, 0.0, sink)
+            * enemy_taken(s.enemy_fire_taken, wither_dot_inc, sink)
     } else {
         0.0
     };
@@ -2962,7 +2971,7 @@ fn calculate_hand<B: BreakdownSink>(
             max_stacks: 1.0,
         }) * 0.30
             * calc_ailment_mag(&bleed_ctx, sink)
-            * enemy_taken(s.enemy_phys_taken, 0.0, sink)
+            * enemy_taken(s.enemy_phys_taken, wither_dot_inc, sink)
     } else {
         0.0
     };
@@ -2983,7 +2992,7 @@ fn calculate_hand<B: BreakdownSink>(
             * faster
             * calc_ailment_mag(&poison_ctx, sink)
             * (1.0 - eff_enemy_chaos_res / 100.0)
-            * enemy_taken(s.enemy_chaos_taken, wither_chaos_inc, sink)
+            * enemy_taken(s.enemy_chaos_taken, wither_dot_inc, sink)
     } else {
         0.0
     };
@@ -3056,7 +3065,7 @@ fn calculate_hand<B: BreakdownSink>(
             elemental: false,
             resist: eff_enemy_chaos_res,
             taken: s.enemy_chaos_taken,
-            taken_inc: wither_chaos_inc,
+            taken_inc: if base.game == Game::Poe1 { withered_inc } else { 0.0 },
             dps_mult: skill_dps_mult,
         },
     ];
@@ -3085,7 +3094,7 @@ fn calculate_hand<B: BreakdownSink>(
         } else {
             1.0
         };
-        let taken_inc = dot.taken_inc + store.sum(ModType::Inc, s.enemy_dot_taken, &dot_ctx, sink);
+        let taken_inc = dot.taken_inc + wither_dot_inc + store.sum(ModType::Inc, s.enemy_dot_taken, &dot_ctx, sink);
         skill_dot_dps += dot.base
             * (1.0 + inc / 100.0).max(0.0)
             * more

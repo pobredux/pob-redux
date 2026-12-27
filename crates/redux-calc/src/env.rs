@@ -424,6 +424,8 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
+        let scaled = crate::item_scaling::with_scaled_items(build, parser);
+        let build = scaled.as_ref();
         let rules = GameRules::for_game(build.game);
         let mut mod_db = ModDb::with_stat_capacity(stat_count);
         let mut body_def = SlotDefence::default();
@@ -762,7 +764,6 @@ impl CalcedBase {
                     }
                     continue;
                 }
-                let cat_scale = catalyst_scale_for_line(item, &line.tags);
                 let generic_hand = parser.cond_id("{Hand}Attack");
                 let slot_hand = if slot.starts_with("Weapon 1") {
                     parser.cond_id("MainHandAttack")
@@ -823,9 +824,6 @@ impl CalcedBase {
                     }
                     if let Some(id) = slot_hand.filter(|_| is_weapon_item && is_hand_local(&m, parser, build.game)) {
                         m.tags.push(ModTag::Condition { id, neg: false });
-                    }
-                    if cat_scale > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                        m.value = (m.value * cat_scale).trunc();
                     }
                     if socket_mult > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value *= socket_mult;
@@ -1030,10 +1028,11 @@ impl CalcedBase {
                     mod_db.extend(parsed.mods.into_iter().filter(|m| !only_allies || m.stat.minion_stat().is_some()));
                 }
             }
+            let fixed_level = matches!(cs.inputs.get("enemyIsBoss"), Some(ConfigValue::String(boss)) if boss == "None" || boss == "Boss");
             apply_config_map(
                 &cs.placeholders,
                 rules,
-                true,
+                !fixed_level,
                 false,
                 &mut ctx,
                 &mut enemy,
@@ -1339,6 +1338,22 @@ impl CalcedBase {
                 ctx.set_stat_value(stat, combat.enemy_chill_effect.max(15.0));
             }
         }
+        if let (Some(db), Some(set)) = (skills, build.active_skill_set_ref()) {
+            let gems = set.groups.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).filter(|gem| gem.enabled);
+            let persistent: Vec<_> = gems
+                .filter_map(|gem| db.effects.get(&gem.skill_id))
+                .filter(|eff| eff.has_skill_type("Minion") && eff.has_skill_type("Persistent"))
+                .map(|eff| (eff.id.as_str(), eff.has_skill_type("CreatesUndeadMinion")))
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .collect();
+            let undead = persistent.iter().filter(|(_, undead)| *undead).count();
+            for (name, count) in [("PersistentMinionTypes", persistent.len()), ("PersistentUndeadMinionTypes", undead)] {
+                if let Some(stat) = parser.named_multiplier(name) {
+                    ctx.set_stat_value(stat, count as f64);
+                }
+            }
+        }
         if let Some(stat) = parser.named_multiplier("GrandSpectrum") {
             let count = jewels.iter().filter(|(_, j)| j.name.contains("Grand Spectrum")).count();
             ctx.set_stat_value(stat, count as f64);
@@ -1370,6 +1385,7 @@ impl CalcedBase {
                 mod_db.add(ground);
             }
         }
+        apply_critical_weakness(build, parser, &mut mod_db);
         apply_shrines(build, parser, &ctx, &mut mod_db);
         apply_pantheon(build, parser, &mut mod_db);
         apply_party_effects(build, parser, &ctx, &mut mod_db);
@@ -2091,6 +2107,20 @@ fn recovers(flask: &Item) -> bool {
     ["Life Flask", "Mana Flask", "Hybrid Flask"].iter().any(|kind| flask.base_name.contains(kind))
 }
 
+fn apply_critical_weakness(build: &Build, parser: &ModParser, mod_db: &mut ModDb) {
+    let Some(config) = build.active_config_set_ref() else {
+        return;
+    };
+    if !matches!(config.inputs.get("conditionEnemyCriticalWeakness"), Some(ConfigValue::Bool(true))) {
+        return;
+    }
+    let stacks = match config.inputs.get("enemyCriticalWeaknessStacks") {
+        Some(ConfigValue::Number(n)) => n.clamp(0.0, MAX_CRITICAL_WEAKNESS),
+        _ => MAX_CRITICAL_WEAKNESS,
+    };
+    mod_db.add(Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Base, stacks).with_source(900_000));
+}
+
 fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
     let Some(config) = build.active_config_set_ref().filter(|_| build.game == Game::Poe1) else {
         return;
@@ -2104,13 +2134,6 @@ fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &
             .map(|stat| store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown))
             .sum::<f64>()
             / 100.0;
-    if matches!(config.inputs.get("conditionEnemyCriticalWeakness"), Some(ConfigValue::Bool(true))) {
-        let stacks = match config.inputs.get("enemyCriticalWeaknessStacks") {
-            Some(ConfigValue::Number(n)) => n.clamp(0.0, MAX_CRITICAL_WEAKNESS),
-            _ => MAX_CRITICAL_WEAKNESS,
-        };
-        shrines.push(Modifier::new(s.enemy_crit_chance_taken, ModType::Base, stacks).with_source(900_000));
-    }
     for shrine in SHRINE_BUFFS {
         let configured = matches!(config.inputs.get(shrine.option), Some(ConfigValue::Bool(true)));
         let granted = shrine
@@ -2368,38 +2391,6 @@ fn apply_config_targets(build: &Build, parser: &ModParser, ctx: &mut EvalContext
     }
     for (stat, count) in counts {
         ctx.set_stat_value(stat, count);
-    }
-}
-
-fn catalyst_scale_for_line(item: &Item, tags: &[String]) -> f64 {
-    let q = item.catalyst_quality;
-    let Some(cat) = item.catalyst.as_deref() else {
-        return 1.0;
-    };
-    if q == 0 || tags.is_empty() {
-        return 1.0;
-    }
-    let matched = match cat.to_ascii_lowercase().as_str() {
-        "intrinsic" | "adaptive" => tags.iter().any(|t| t == "attribute"),
-        "fertile" | "flesh" => tags.iter().any(|t| t == "life" || t == "mana"),
-        "neural" => tags.iter().any(|t| t == "mana"),
-        "prismatic" | "sibilant" => tags.iter().any(|t| t == "resistance" || t == "elemental"),
-        "turbulent" => tags.iter().any(|t| t == "elemental_damage"),
-        "abrasive" | "skittering" => tags.iter().any(|t| t == "attack"),
-        "imbued" | "uul-netol's" => tags.iter().any(|t| t == "caster" || t == "physical"),
-        "tempering" | "carapace" => tags.iter().any(|t| t == "defences"),
-        "noxious" | "chayula's" => tags.iter().any(|t| t == "chaos" || t == "chaos_resistance"),
-        "accelerating" | "reaver" => tags.iter().any(|t| t == "speed" || t == "attack"),
-        "unstable" => tags.iter().any(|t| t == "critical"),
-        "xoph's" => tags.iter().any(|t| t == "fire" || t == "fire_resistance"),
-        "tul's" => tags.iter().any(|t| t == "cold" || t == "cold_resistance"),
-        "esh's" => tags.iter().any(|t| t == "lightning" || t == "lightning_resistance"),
-        _ => false,
-    };
-    if matched {
-        1.0 + q as f64 / 100.0
-    } else {
-        1.0
     }
 }
 

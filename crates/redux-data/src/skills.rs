@@ -33,6 +33,7 @@ impl GemInfo {
             }
             "non-vaal" => !tag("vaal"),
             "non-exceptional" => !tag("exceptional"),
+            "tamed companion" => name == "companion: {0}",
             _ => {
                 let base = name.strip_prefix("vaal ").unwrap_or(&name);
                 kind == name
@@ -151,6 +152,7 @@ pub struct MinionDef {
     pub weapon_type: Option<String>,
     pub damage_ignores_attack_speed: bool,
     pub hostile: bool,
+    pub hidden: bool,
     pub skills: Vec<String>,
     pub mods: Vec<SkillModMapping>,
     pub player_buffs: Vec<SkillModMapping>,
@@ -223,9 +225,9 @@ impl ActorLevel {
         Self { level, minion: true }
     }
 
-    fn resolve(self, row: &SkillLevelDef, granted: Option<&SkillLevelDef>) -> f64 {
+    fn resolve(self, game: Game, rows: usize, row: &SkillLevelDef, granted: Option<&SkillLevelDef>) -> f64 {
         let own = self.level.max(1) as f64;
-        if self.minion {
+        if self.minion && (game == Game::Poe1 || rows < 5) {
             return own;
         }
         row.actor_level
@@ -238,6 +240,48 @@ impl ActorLevel {
 impl From<u32> for ActorLevel {
     fn from(level: u32) -> Self {
         Self { level, minion: false }
+    }
+}
+
+struct MonsterRows<'a> {
+    low: &'a SkillLevelDef,
+    high: Option<&'a SkillLevelDef>,
+    level: f64,
+}
+
+impl<'a> MonsterRows<'a> {
+    fn find(
+        game: Game,
+        eff: &GrantedEffectDef,
+        rows: &'a FxHashMap<u32, SkillLevelDef>,
+        actor: ActorLevel,
+    ) -> Option<Self> {
+        let unlevelled = eff.levels.len() == 1
+            || eff.levels.len() == 2 && eff.levels.get(&2).is_some_and(|row| row.level_requirement == 0);
+        if game != Game::Poe2 || !actor.minion || rows.len() <= 1 || !unlevelled {
+            return None;
+        }
+        let level = f64::from(actor.level);
+        let mut ordered: Vec<_> = rows.iter().collect();
+        ordered.sort_by_key(|(index, _)| **index);
+        let above = |row: &SkillLevelDef| row.actor_level.unwrap_or(0.0) > level;
+        let first = ordered.first()?.1;
+        let low = ordered.iter().map(|(_, row)| *row).rfind(|row| !above(row)).unwrap_or(first);
+        let high = ordered.iter().skip(1).map(|(_, row)| *row).find(|row| above(row));
+        Some(Self { low, high, level })
+    }
+
+    fn value(&self, index: usize) -> Option<f64> {
+        let low = *self.low.values.get(index)?;
+        if self.low.stat_interpolation.get(index) != Some(&1) {
+            return None;
+        }
+        let Some(high) = self.high else {
+            return Some(low);
+        };
+        let from = self.low.actor_level.unwrap_or(0.0);
+        let share = (self.level - from).max(0.0) / (high.actor_level.unwrap_or(0.0) - from);
+        Some((low + (high.values.get(index).copied().unwrap_or(low) - low) * share).floor())
     }
 }
 
@@ -625,7 +669,9 @@ impl SkillDatabase {
         };
 
         let actor: ActorLevel = actor.into();
-        let actor_level = actor.resolve(lvl_row, ge_lvl);
+        let rows = if eff.stat_set_levels.is_empty() { &eff.levels } else { &eff.stat_set_levels };
+        let actor_level = actor.resolve(game, rows.len(), lvl_row, ge_lvl);
+        let monster_rows = MonsterRows::find(game, eff, rows, actor);
 
         let mut avail_eff: Option<f64> = None;
         for (idx, stat_name) in eff.stats.iter().enumerate() {
@@ -647,7 +693,7 @@ impl SkillDatabase {
                 });
                 (e * raw).round()
             } else {
-                raw
+                monster_rows.as_ref().and_then(|rows| rows.value(idx)).unwrap_or(raw)
             };
             *out.entry(stat_name.clone()).or_insert(0.0) += val;
         }
@@ -712,7 +758,8 @@ impl SkillDatabase {
             return (out, merged);
         };
         let actor: ActorLevel = actor.into();
-        let actor_level = actor.resolve(lvl_row, ge_lvl);
+        let actor_level = actor.resolve(game, ss.levels.len(), lvl_row, ge_lvl);
+        let monster_rows = MonsterRows::find(game, eff, &ss.levels, actor);
         let mut avail_eff: Option<f64> = None;
         for (idx, stat_name) in ss.stats.iter().enumerate() {
             let raw = lvl_row.values.get(idx).copied().unwrap_or(1.0);
@@ -733,7 +780,7 @@ impl SkillDatabase {
                 });
                 (e * raw).round()
             } else {
-                raw
+                monster_rows.as_ref().and_then(|rows| rows.value(idx)).unwrap_or(raw)
             };
             *out.entry(stat_name.clone()).or_insert(0.0) += val;
         }
@@ -2009,7 +2056,9 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
         let Some(m) = cur.as_mut() else {
             continue;
         };
-        if line == "skillList = {" {
+        if line.contains("\"HiddenMonster\"") {
+            m.hidden = true;
+        } else if line == "skillList = {" {
             in_skills = true;
         } else if line.starts_with('}') {
             in_skills = false;
