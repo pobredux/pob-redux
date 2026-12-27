@@ -24,13 +24,15 @@
   } = $props();
 
   const ASIDE_WIDTH = 260;
+  const BODY_HEIGHT = 320;
+  const CHROME_HEIGHT = 48;
 
   let open = $state(false);
   let query = $state("");
   let active = $state(0);
   let trigger = $state<HTMLButtonElement | null>(null);
   let pop = $state<HTMLDivElement | null>(null);
-  let place = $state({ left: 0, top: 0, width: 0, up: false });
+  let place = $state({ left: 0, top: 0, width: 0, height: 0, up: false });
   const listId = `ss-${Math.random().toString(36).slice(2, 9)}`;
 
   const current = $derived(options.find((o) => o.value === value));
@@ -41,7 +43,8 @@
     const r = trigger.getBoundingClientRect();
     const up = r.bottom + 320 > window.innerHeight && r.top > window.innerHeight - r.bottom;
     const width = Math.max(r.width, 320) + (aside ? ASIDE_WIDTH : 0);
-    place = { left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), top: up ? r.top : r.bottom, width, up };
+    const height = Math.min(BODY_HEIGHT, (up ? r.top : window.innerHeight - r.bottom) - CHROME_HEIGHT);
+    place = { left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)), top: up ? r.top : r.bottom, width, height, up };
     query = initial;
     active = initial ? 0 : Math.max(0, options.findIndex((o) => o.value === value));
     open = true;
@@ -169,7 +172,7 @@
       onkeydown={onKey}
       oninput={() => (active = 0)}
     />
-    <div class="body">
+    <div class="body" style:height={aside ? `${place.height}px` : undefined}>
       <div class="list scroll-hint" {@attach scrollHint} id={listId} role="listbox" aria-label={label}>
         {#each shown as o, i (o)}
           <button
@@ -282,6 +285,9 @@
   }
   .aside {
     flex: none;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
     border-left: 1px solid var(--line-1);
     padding-left: 4px;
   }

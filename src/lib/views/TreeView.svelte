@@ -3547,7 +3547,8 @@
     justify-content: center;
   }
   .pin-hint {
-    margin-top: 4px;
+    flex: none;
+    margin-top: auto;
     padding: 4px 6px 2px;
     border-top: 1px solid var(--line-0);
     color: var(--fg-2);
