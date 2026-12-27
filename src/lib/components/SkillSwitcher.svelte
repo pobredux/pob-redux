@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { engine, type SocketGroup } from "$lib/engine.svelte";
+  import { engine, type SocketGroup, type SkillChoiceDamage } from "$lib/engine.svelte";
   import { build } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
   import { groupArtNames, skillArtUrls } from "$lib/item-art";
   import { stripPobText } from "$lib/pobtext";
   import { setName } from "$lib/set-names";
+  import { skillChoiceText } from "$lib/skill-choices";
   import Switcher, { type SwitcherSection } from "./Switcher.svelte";
   import MinionLibrary from "./MinionLibrary.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -40,6 +41,15 @@
     if (mainGroup) build.run(() => engine.setMainSkillOptions(mainGroup.index, options));
   }
 
+  let measured = $state.raw<{ rev: number; statSets: SkillChoiceDamage[]; parts: SkillChoiceDamage[] } | null>(null);
+  function measure() {
+    const rev = build.rev;
+    if (!mainGroup || !(mainSkill?.statSets?.length || mainSkill?.parts?.length) || measured?.rev === rev) return;
+    engine
+      .skillChoiceDamage(mainGroup.index)
+      .then((r) => (measured = { rev, statSets: r.statSets, parts: r.parts }))
+      .catch(() => {});
+  }
   const statSet = $derived(mainSkill?.statSets?.[(mainSkill.statSet ?? 1) - 1]);
   const part = $derived(mainSkill?.parts?.[(mainSkill.part ?? 1) - 1]?.name);
   const groupDisplayLabel = (g: SocketGroup) => {
@@ -114,6 +124,7 @@
           label,
           number: i + 1,
           checked: i + 1 === (skill.statSet ?? 1),
+          hint: skillChoiceText(measured?.rev === build.rev ? measured.statSets[i] : undefined),
           onpick: () => patch({ statSet: i + 1 }),
         })),
       });
@@ -127,6 +138,7 @@
           label: p.name,
           number: i + 1,
           checked: i + 1 === (skill.part ?? 1),
+          hint: skillChoiceText(measured?.rev === build.rev ? measured.parts[i] : undefined),
           onpick: () => patch({ part: i + 1 }),
         })),
       });
@@ -242,6 +254,7 @@
     label={m.sidebar_switch_title()}
     sections={skillSections}
     disabled={groups.length === 0}
+    onopen={measure}
   />
   {#if hasMinion}
     <Switcher

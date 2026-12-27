@@ -1337,6 +1337,8 @@
   "skills_delete_group_blocked": "Este grupo proviene de un objeto o de una mecánica y no se puede eliminar; cambia el objeto en su lugar",
   "skills_skill": "Habilidad",
   "skills_stat_set": "Conjunto de estadísticas",
+  "skills_choice_dps": "{value} DPS",
+  "skills_choice_damage": "{value} de daño",
   "skills_part": "Parte",
   "skills_stages": "Etapas",
   "skills_mines": "Minas",

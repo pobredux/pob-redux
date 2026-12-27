@@ -1683,6 +1683,8 @@
   "skills_delete_group_blocked": "Bu grup bir eşya veya mekanikle birlikte gelir ve silinemez; bunun yerine eşyayı değiştirin",
   "skills_skill": "Yetenek",
   "skills_stat_set": "İstatistik seti",
+  "skills_choice_dps": "{value} DPS",
+  "skills_choice_damage": "{value} hasar",
   "skills_part": "Bölüm",
   "skills_triggered_by": "Tetikleyen",
   "skills_trigger_auto": "Otomatik",

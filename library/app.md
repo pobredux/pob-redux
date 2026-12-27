@@ -487,7 +487,9 @@ switches to it. The choice is saved in the build file and in PoB codes; Path of 
 greyed out, with the reason on hover. The right side edits the selected group: label, in PoE2
 **Weapon set** I and II (III with an additional weapon set), Full DPS and Enabled checkboxes, the
 skill's options (skill part, stages, minion, minion skill, and
-**Triggered by** for the main skill when it is triggered), and
+**Triggered by** for the main skill when it is triggered; a PoE2 skill with several stat sets starts on one that deals
+damage, such as the Second Slam of Rolling Slam, where Path of Building starts on the first, and each stat set or
+skill part shows its DPS, or its average damage when it has no DPS, here and in the sidebar's main skill menu), and
 the gem table, with each gem's icon. In a group an item or a passive grants, the skill's own level and quality
 boxes are locked: the source sets them, and an item passes its quality to the skill it grants. PoE2 lowers an
 item's skill to the highest level the character level and attributes allow; the level then shows in the warning

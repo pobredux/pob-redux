@@ -35,7 +35,8 @@
     sections,
     disabled = false,
     onactivate,
-  }: { title: string; detail: string; art?: string; label: string; sections: SwitcherSection[]; disabled?: boolean; onactivate?: () => void } = $props();
+    onopen,
+  }: { title: string; detail: string; art?: string; label: string; sections: SwitcherSection[]; disabled?: boolean; onactivate?: () => void; onopen?: () => void } = $props();
 
   const initials = (name: string) =>
     name
@@ -58,6 +59,7 @@
     const edge = trigger.closest("aside")?.getBoundingClientRect().right ?? r.right;
     pos = { left: edge + 6, top: r.top, maxHeight: window.innerHeight - r.top - 12 };
     open = true;
+    onopen?.();
     await tick();
     (menu?.querySelector<HTMLElement>('[aria-checked="true"]') ?? menu?.querySelector<HTMLElement>("[role^=menuitem]"))?.focus();
   }

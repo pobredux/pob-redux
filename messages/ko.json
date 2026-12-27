@@ -1332,6 +1332,8 @@
   "skills_delete_group_blocked": "이 그룹은 아이템이나 메커니즘에 의해 생성되었으므로 삭제할 수 없습니다. 대신 아이템을 변경하세요.",
   "skills_skill": "스킬",
   "skills_stat_set": "스탯 세트",
+  "skills_choice_dps": "{value} DPS",
+  "skills_choice_damage": "{value} 피해",
   "skills_part": "파트",
   "skills_stages": "단계",
   "skills_mines": "지뢰",

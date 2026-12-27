@@ -1337,6 +1337,8 @@
   "skills_delete_group_blocked": "Ce groupe provient d'un objet ou d'une mécanique et ne peut pas être supprimé ; modifiez plutôt l'objet",
   "skills_skill": "Compétence",
   "skills_stat_set": "Jeu de statistiques",
+  "skills_choice_dps": "{value} DPS",
+  "skills_choice_damage": "{value} dégâts",
   "skills_part": "Partie",
   "skills_stages": "Phases",
   "skills_mines": "Mines",

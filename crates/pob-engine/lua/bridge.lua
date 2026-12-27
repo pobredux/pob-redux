@@ -5813,7 +5813,7 @@ local function groupSkills(group)
 				local sets = array({})
 				for _, s in ipairs(ge.statSets) do sets[#sets + 1] = tostring(s.label) end
 				entry.statSets = sets
-				entry.statSet = src.statSet and src.statSet[ge.id] or 1
+				entry.statSet = src.statSet and src.statSet[ge.id] or gemUtil.defaultStatSet(ge)
 			end
 			local flags = ae.statSet and ae.statSet.skillFlags or {}
 			local partStages = ge.parts and #ge.parts > 1 and ge.parts[src.skillPart or 1] and ge.parts[src.skillPart or 1].stages
@@ -5942,6 +5942,20 @@ function gemUtil.imbuable(gemData)
 	return not gemData.secondaryGrantedEffect or gemData.secondaryGrantedEffect.support == true
 end
 
+-- A Squire's supports act on the skills socketed in it, as in PoB's GemSelectControl.
+function gemUtil.canSupport(ge, activeSkill, imbued)
+	local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, imbued)
+	if ok and fits then return true end
+	if not (activeSkill.minionSkillGroup and activeSkill.minion) then return false end
+	for _, skill in ipairs(activeSkill.minion.activeSkillList or {}) do
+		if skill.socketGroup then
+			ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, skill, imbued)
+			if ok and fits then return true end
+		end
+	end
+	return false
+end
+
 -- A meta skill holds the other skills of its group through the hidden support it adds (CalcSetup's additionalGrantedEffects).
 function gemUtil.metaSupports(group)
 	local out = {}
@@ -5997,6 +6011,62 @@ function gemUtil.markLegacySupports()
 	end
 end
 if IS_POE2 then gemUtil.markLegacySupports() end
+
+-- The skill's main hit is its last part, and the data names no part to display.
+gemUtil.mainStatSets = { RollingSlamPlayer = 3 }
+gemUtil.damageStats = {
+	"_minimum_.*damage",
+	"damage_to_deal_per_minute",
+	"^corpse_explosion_monster_life",
+	"of_current_life_consumed$",
+}
+
+function gemUtil.statSetDealsDamage(statSet)
+	local deals = statSet.baseFlags and statSet.baseFlags.attack or false
+	local function read(stat)
+		if stat == "base_deal_no_damage" then return false end
+		for _, pattern in ipairs(gemUtil.damageStats) do
+			if stat:find(pattern) then deals = true end
+		end
+		return true
+	end
+	for _, stat in ipairs(statSet.stats or {}) do
+		if not read(type(stat) == "table" and stat[1] or stat) then return false end
+	end
+	for _, stat in ipairs(statSet.constantStats or {}) do
+		if not read(stat[1]) then return false end
+	end
+	return deals
+end
+
+gemUtil.defaultStatSets = setmetatable({}, { __mode = "k" })
+
+function gemUtil.defaultStatSet(grantedEffect)
+	local known = gemUtil.defaultStatSets[grantedEffect]
+	if known then return known end
+	local sets, index = grantedEffect.statSets or {}, 1
+	if #sets > 1 and not gemUtil.statSetDealsDamage(sets[1]) then
+		index = gemUtil.mainStatSets[grantedEffect.id]
+		for _, stat in ipairs(not index and sets[1].constantStats or {}) do
+			local shown = stat[1] == "dps_display_statset_index" and sets[stat[2]]
+			if shown and gemUtil.statSetDealsDamage(shown) then index = stat[2] end
+		end
+		for i = 2, index and 0 or #sets do
+			if gemUtil.statSetDealsDamage(sets[i]) then index = i break end
+		end
+	end
+	gemUtil.defaultStatSets[grantedEffect] = index or 1
+	return index or 1
+end
+
+if IS_POE2 then
+	local calcs = require("Modules.CalcBase")
+	local resolve = calcs.resolveStatSetIndex
+	calcs.resolveStatSetIndex = function(grantedEffect, selections, key)
+		if selections and selections[key] then return resolve(grantedEffect, selections, key) end
+		return gemUtil.defaultStatSet(grantedEffect)
+	end
+end
 
 -- GemSelectControl:FilterSupport: the Skills tab's legacy and support type options.
 function gemUtil.passesTypeFilter(gemData, tab, legacyOnly)
@@ -6377,8 +6447,7 @@ function gemUtil.unsupported(group, gem)
 	if not (ge and ge.support) then return nil end
 	local names = {}
 	for _, activeSkill in ipairs(group.displaySkillList or {}) do
-		local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
-		if ok and fits then return nil end
+		if gemUtil.canSupport(ge, activeSkill) then return nil end
 		local active = activeSkill.activeEffect and activeSkill.activeEffect.grantedEffect
 		names[#names + 1] = active and active.name or "?"
 	end
@@ -6435,8 +6504,7 @@ function gemUtil.gemDpsCandidates(group)
 			local score = false
 			if ge.support then
 				for _, activeSkill in ipairs(displaySkills) do
-					local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
-					if ok and s then score = true break end
+					if gemUtil.canSupport(ge, activeSkill) then score = true break end
 				end
 			elseif ge.hasGlobalEffect then
 				score = true
@@ -6582,8 +6650,7 @@ M.gem_search = function(p)
 			local support = ge.support == true
 			local valid = true
 			if match and support and activeSkill then
-				local ok, s = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill, p.imbued == true)
-				valid = (ok and s) and true or false
+				valid = gemUtil.canSupport(ge, activeSkill, p.imbued == true)
 			elseif match and not support and holdsSkills then
 				valid = gemUtil.metaHolds(metaSupports, ge)
 			end
@@ -6791,6 +6858,49 @@ M.gem_tooltip = function(p)
 	end
 	out.lines = lines
 	return out
+end
+
+-- What a group's skill deals on each of its stat sets and parts; the build keeps its own choices.
+M.skill_choice_damage = function(p)
+	ensureBuild()
+	local groupIndex = tonumber(p and p.groupIndex)
+	local group = requireGroup(groupIndex)
+	local activeSkill = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
+	local ae = activeSkill and activeSkill.activeEffect
+	local ge, src = ae and ae.grantedEffect, ae and ae.srcInstance
+	local result = { statSets = array({}), parts = array({}), rev = M._revision.now() }
+	local statSets, parts = src and ge.statSets or {}, src and ge.parts or {}
+	if #statSets < 2 and #parts < 2 then return result end
+	local calcFunc = build.calcsTab:GetMiscCalculator(build)
+	local mainGroup, cache, pickedSet, pickedPart = build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR, src.statSet, src.skillPart
+	local function measure(index)
+		-- PoB's cache key leaves out the choice, so each one needs an empty cache.
+		GlobalCache.cachedData.CALCULATOR = {}
+		-- No fast options: they keep the main skill's weapon set, which this group may not use.
+		local output = withoutFullDPS(calcFunc, nil, false, nil, true)
+		local skill = itemUtil.calculatedSkill(output)
+		local shown = output.Minion and skill and skill.minion and skill.minion.mainSkill or skill
+		return {
+			index = index,
+			damage = num(gemUtil.dpsOf(output, "CombinedDPS")) or 0,
+			perHit = shown and shown.skillData and shown.skillData.showAverage and true or false,
+		}
+	end
+	build.mainSocketGroup = groupIndex
+	local ok, err = pcall(function()
+		for index = 1, #statSets > 1 and #statSets or 0 do
+			src.statSet = setmetatable({ [ge.id] = index }, { __index = pickedSet })
+			result.statSets[index] = measure(index)
+		end
+		src.statSet = pickedSet
+		for index = 1, #parts > 1 and #parts or 0 do
+			src.skillPart = index
+			result.parts[index] = measure(index)
+		end
+	end)
+	build.mainSocketGroup, GlobalCache.cachedData.CALCULATOR, src.statSet, src.skillPart = mainGroup, cache, pickedSet, pickedPart
+	if not ok then error(err, 0) end
+	return result
 end
 
 -- Each socketed gem's worth in the picker's sort stat: the change from switching it, signed so a gem that helps is positive.
@@ -7832,8 +7942,7 @@ M.list_valid_supports = function(p)
 			or (gemData.mercenary == true) ~= (group.mercenary == true)
 			or group.mercenary and not isValueInArray(activeSkill.activeEffect.grantedEffect.mercenarySupports or {}, gemData.grantedEffectId)
 		if gemData.grantedEffect and gemData.grantedEffect.support and not hidden and (not imbued or gemUtil.imbuable(gemData)) then
-			local ok, supports = pcall(calcLib.canGrantedEffectSupportActiveSkill, gemData.grantedEffect, activeSkill, imbued)
-			if ok and supports then
+			if gemUtil.canSupport(gemData.grantedEffect, activeSkill, imbued) then
 				local tier = gemData.Tier and gemData.Tier > 0 and gemData.Tier or nil
 				local reqLevel = gemUtil.gemReqLevel(tier, gemData)
 				if not (reqLevel and reqLevel > level) then
@@ -8122,7 +8231,7 @@ end
 -- The misc calculator returns only its output; PoB's cache still holds the skill it came from.
 function itemUtil.calculatedSkill(output)
 	for _, entry in pairs(GlobalCache.cachedData.CALCULATOR) do
-		if entry.Env.player.output == output then return entry.ActiveSkill end
+		if entry.Env and entry.Env.player.output == output then return entry.ActiveSkill end
 	end
 end
 
@@ -18729,8 +18838,7 @@ function gemUtil.optSupportsFor(activeSkill, cfg, keys)
 					local tier = gemData.Tier and gemData.Tier > 0 and gemData.Tier or nil
 					local reqLevel = gemUtil.gemReqLevel(tier, gemData)
 					if not (reqLevel and reqLevel > level) then
-						local ok, fits = pcall(calcLib.canGrantedEffectSupportActiveSkill, ge, activeSkill)
-						if ok and fits then out[#out + 1] = gemId end
+						if gemUtil.canSupport(ge, activeSkill) then out[#out + 1] = gemId end
 					end
 				end
 			end
