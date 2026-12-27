@@ -375,7 +375,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   and the stats stay those of the whole build. Esc closes it. Levels are worked out from passive points and campaign
   rewards. The path is saved in
   the build file and in PoB codes; Path of Building ignores it and drops it when it saves the build.
-- Toolbar: the tree dropdown with New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
+- Toolbar: the tree dropdown, with the passive points each tree uses in brackets, and New, Copy, Rename and Delete tree (the mouse wheel over it switches to the next or
   previous tree and keeps the zoom; open it and point at a tree, or move to it with the arrow keys, to see the stats switching to it changes, and for the same class the gold and points
   the respec refunds; Alt+click a tree, or Alt+Enter, to switch to it and pin the comparison in a panel on the tree, which then compares
   each tree you switch to with the one you were on; Esc or the panel's close button unpins it); **Compare** to overlay another

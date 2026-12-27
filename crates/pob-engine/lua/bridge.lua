@@ -4519,17 +4519,13 @@ M.list_specs = function()
 	ensureBuild()
 	local specs = array({})
 	for index, spec in ipairs(build.treeTab.specList) do
-		local count = 0
-		for _, node in pairs(spec.nodes) do
-			if node.alloc then count = count + 1 end
-		end
 		local asc = spec.curAscendClassName
 		specs[#specs + 1] = {
 			index = index,
 			title = spec.title or "Default",
 			className = spec.curClassName,
 			ascendClassName = (asc and asc ~= "None") and asc or null,
-			allocatedNodeCount = count,
+			pointsUsed = (countAllocNodes(spec)),
 			treeVersion = spec.treeVersion,
 			active = (index == build.treeTab.activeSpec),
 		}
@@ -15611,11 +15607,7 @@ end
 function cmpUtil.loadoutSide(b)
 	local specs = array({})
 	for i, spec in ipairs(b.treeTab.specList or {}) do
-		local count = 0
-		for _, node in pairs(spec.nodes) do
-			if node.alloc then count = count + 1 end
-		end
-		specs[#specs + 1] = { index = i, title = spec.title or "Default", nodes = count, active = i == b.treeTab.activeSpec }
+		specs[#specs + 1] = { index = i, title = spec.title or "Default", pointsUsed = (countAllocNodes(spec)), active = i == b.treeTab.activeSpec }
 	end
 	local itemSets = array({})
 	for _, id in ipairs(b.itemsTab.itemSetOrderList or {}) do

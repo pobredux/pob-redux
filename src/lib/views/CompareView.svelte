@@ -304,7 +304,7 @@
         <span class="olabel">{m.compare_their_loadout()}</span>
         <select class="select sm" value={loadouts.theirs.specs.find((s) => s.active)?.index ?? 1} onchange={(e) => setLoadout({ spec: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>
           {#each loadouts.theirs.specs as s (s.index)}
-            <option value={s.index}>{setName(s.title)} ({s.nodes})</option>
+            <option value={s.index}>{setName(s.title)} ({s.pointsUsed})</option>
           {/each}
         </select>
         <select class="select sm" value={loadouts.theirs.itemSets.find((s) => s.active)?.id ?? 0} onchange={(e) => setLoadout({ itemSet: Number((e.target as HTMLSelectElement).value) })} disabled={busy}>

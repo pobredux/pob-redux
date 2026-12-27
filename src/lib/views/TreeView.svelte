@@ -2509,7 +2509,7 @@
   }
 
   const specNames = $derived(setNames(build.specs.map((s) => s.title)));
-  const specOptions = $derived(build.specs.map((s, i) => ({ value: String(s.index), label: `${specNames[i]} (${s.allocatedNodeCount})` })));
+  const specOptions = $derived(build.specs.map((s, i) => ({ value: String(s.index), label: `${specNames[i]} (${s.pointsUsed})` })));
   async function onSpecChange(index: number) {
     const before = currentClass;
     await build.selectSpec(index);

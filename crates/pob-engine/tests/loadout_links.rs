@@ -95,3 +95,24 @@ fn links_survive_a_save_and_a_rejected_change() {
         assert_eq!(uses(engine, "skills"), pairs(&[("Default", 1), ("Boss", 2)]));
     });
 }
+
+#[test]
+fn the_tree_list_counts_only_the_points_a_tree_uses() {
+    each_game(|engine| {
+        call(engine, "select_class", json!({ "classId": 1, "ascendClassId": 1 }));
+        let found = call(engine, "search_tree", json!({ "type": "Notable", "ascendancyName": false, "limit": 5000 }));
+        let reachable = found["nodes"].as_array().unwrap().iter().find(|n| n["pathCost"].as_i64().is_some_and(|cost| cost < 20));
+        call(engine, "alloc_node", json!({ "id": reachable.expect("a notable near the start")["id"] }));
+        call(engine, "create_spec", json!({ "title": "Empty" }));
+        call(engine, "select_spec", json!({ "index": 1 }));
+
+        let tree = call(engine, "get_tree_state", json!({}));
+        let specs = call(engine, "list_specs", json!({}))["specs"].clone();
+        assert!(tree["pointsUsed"].as_i64().unwrap() > 0);
+        assert!(tree["allocatedNodeCount"].as_i64() > tree["pointsUsed"].as_i64());
+        assert_eq!(specs[0]["pointsUsed"], tree["pointsUsed"]);
+        for index in [1, 2] {
+            assert_eq!(specs[index - 1]["pointsUsed"], call(engine, "spec_compare", json!({ "index": index }))["points"]);
+        }
+    });
+}

@@ -1222,7 +1222,7 @@ export interface SpecInfo {
   title: string;
   className: string;
   ascendClassName: string | null;
-  allocatedNodeCount: number;
+  pointsUsed: number;
   treeVersion: string;
   active: boolean;
 }
@@ -2499,7 +2499,7 @@ export interface CompareSummary {
 }
 
 export interface CompareLoadout {
-  specs: { index: number; title: string; nodes: number; active: boolean }[];
+  specs: { index: number; title: string; pointsUsed: number; active: boolean }[];
   itemSets: { id: number; title: string; active: boolean }[];
   skillSets: { id: number; title: string; active: boolean }[];
   socketGroups: { index: number; label: string; active: boolean }[];
