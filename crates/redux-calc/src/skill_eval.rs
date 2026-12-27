@@ -790,6 +790,33 @@ pub fn apply_global_auras_and_buffs(
                 );
             }
 
+            if eff.id == "ArchonOfChayulaPlayer" {
+                let more_v = 20.0 + (0.25 * gem.quality as f64).trunc();
+                mod_db.add(Modifier::new(parser.stats.phys_damage, ModType::More, more_v).with_source(src_id));
+                mod_db.add(Modifier::new(parser.stats.chaos_damage, ModType::More, more_v).with_source(src_id));
+                continue;
+            }
+            if eff.id == "IntoTheBreachPlayer" {
+                let gem_rem = stat_vals.get("remnant_effect_+%").copied().unwrap_or(0.0);
+                let db_rem = mod_db.overlay(&[]).sum(
+                    ModType::Inc,
+                    parser.stats.remnant_effect,
+                    ctx,
+                    &mut NoopBreakdown,
+                );
+                let base_gain = stat_vals.get("breach_flame_chaos_addition_%").copied().unwrap_or(7.0);
+                let purple_only = mod_db.overlay(&[]).flag(parser.stats.purple_flames_only, ctx);
+                let stacks = if purple_only { 10.0 } else { 5.0 };
+                let rem_mult = (1.0 + (gem_rem + db_rem) / 100.0).max(0.0);
+                let total_gain = (base_gain * rem_mult * stacks).floor();
+                if total_gain > 0.0 {
+                    mod_db.add(
+                        Modifier::new(parser.stats.all_as_extra_chaos, ModType::Base, total_gain)
+                            .with_source(src_id),
+                    );
+                }
+                continue;
+            }
             if eff.id == "Pride" {
                 let key = if pride_max_effect {
                     "physical_damage_aura_nearby_enemies_physical_damage_taken_+%_max"
@@ -865,11 +892,17 @@ pub fn apply_global_auras_and_buffs(
                     }
                 }
             }
-            if let Some(add_id) = skills
+            let paired_add_id = skills
                 .gems_by_id
                 .get(&gem.gem_id)
                 .and_then(|g| g.additional_granted_effect_id.as_deref())
-            {
+                .or(match eff.id.as_str() {
+                    "WarBannerReservationPlayer" => Some("WarBannerPlayer"),
+                    "DreadBannerReservationPlayer" => Some("DreadBannerPlayer"),
+                    "DefianceBannerReservationPlayer" => Some("DefianceBannerPlayer"),
+                    _ => None,
+                });
+            if let Some(add_id) = paired_add_id {
                 if let Some(add_eff) = skills.effects.get(add_id) {
                     if !add_eff.support
                         && (add_eff.is_aura()
@@ -1115,7 +1148,10 @@ pub fn resolve_main_active_skill(
     }
 
     let active_idx = grp.main_active_skill.saturating_sub(1) as usize;
-    let has_meta_trigger = active_gems.iter().any(|c| c.eff.has_skill_type("Meta"));
+    let has_meta_trigger = active_gems.iter().any(|c| c.eff.has_skill_type("Meta"))
+        || support_gems.iter().any(|(_, se)| {
+            se.id.starts_with("SupportMeta") || se.id == "SupportSpellslingerPlayer"
+        });
     let chosen = active_gems.get(active_idx).or_else(|| active_gems.first())?;
     let (main_gem, mut main_eff) = (chosen.gem, chosen.eff);
     let mut crossbow_bolt_count = 1.0f64;
@@ -1753,13 +1789,32 @@ pub fn resolve_main_active_skill(
             }
         }
     } else if is_spell {
-        let sb_pct = mod_db
-            .overlay(&[])
+        let store_sp = mod_db.overlay(&[]);
+        let sb_pct = store_sp
             .override_val(parser.stats.spellblade_pct, ctx, &mut NoopBreakdown)
             .unwrap_or(0.0);
         if sb_pct > 0.0 {
-            if let Some(w) = weapon.filter(|w| w.mod_flags.contains(ModFlags::ONE_HAND)) {
-                let scale = (sb_pct / 100.0) * sk.damage_effectiveness;
+            let scale = (sb_pct / 100.0) * sk.damage_effectiveness;
+            for w in [weapon, offhand_weapon]
+                .into_iter()
+                .flatten()
+                .filter(|w| w.mod_flags.contains(ModFlags::ONE_HAND))
+            {
+                sk.base_phys_min += w.phys_min * scale;
+                sk.base_phys_max += w.phys_max * scale;
+                sk.base_fire_min += w.fire_min * scale;
+                sk.base_fire_max += w.fire_max * scale;
+                sk.base_cold_min += w.cold_min * scale;
+                sk.base_cold_max += w.cold_max * scale;
+                sk.base_lightning_min += w.lightning_min * scale;
+                sk.base_lightning_max += w.lightning_max * scale;
+                sk.base_chaos_min += w.chaos_min * scale;
+                sk.base_chaos_max += w.chaos_max * scale;
+            }
+        }
+        if store_sp.flag(parser.stats.battlemage, ctx) {
+            if let Some(w) = weapon {
+                let scale = sk.damage_effectiveness;
                 sk.base_phys_min += w.phys_min * scale;
                 sk.base_phys_max += w.phys_max * scale;
                 sk.base_fire_min += w.fire_min * scale;

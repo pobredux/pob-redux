@@ -211,6 +211,12 @@ impl ModParser {
             "ChaosDamageTakenFromManaBeforeLife" => out.push(s.chaos_taken_from_mana),
             "AegisValue" => out.push(s.aegis_value),
             "ElementalAegisValue" => out.push(s.ele_aegis_value),
+            "ArmourAppliesToFireDamage" => out.push(s.armour_applies_to_fire_pct),
+            "ArmourAppliesToColdDamage" => out.push(s.armour_applies_to_cold_pct),
+            "ArmourAppliesToLightningDamage" => out.push(s.armour_applies_to_light_pct),
+            "RemnantEffect" => out.push(s.remnant_effect),
+            "ArmourBreakEffect" | "FullyBrokenArmourEffect" => out.push(s.fully_broken_armour_effect),
+            "Battlemage" => out.push(s.battlemage),
             "Condition:CeremonialAblution" => out.push(s.ceremonial_ablution),
             "MovementSpeed" => out.push(s.movement_speed),
             "ActionSpeed" => out.push(s.action_speed),
@@ -2608,6 +2614,46 @@ impl ModParser {
         self.register_one(
             "storm and plant spells: deal #% more damage",
             m(s.storm_plant_more, ModType::More, arg0),
+        );
+        self.register_one(
+            "remnants you create have #% increased effect",
+            m(s.remnant_effect, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "all flames of chayula that you manifest are purple",
+            m(s.purple_flames_only, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% increased effect of fully broken armour",
+            m(s.fully_broken_armour_effect, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "fully broken armour you inflict increases all damage taken from hits instead",
+            m(s.fully_broken_armour_all_hits, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% of armour also applies to fire damage",
+            m(s.armour_applies_to_fire_pct, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% of armour also applies to cold damage",
+            m(s.armour_applies_to_cold_pct, ModType::Base, arg0),
+        );
+        self.register_one(
+            "#% of armour also applies to lightning damage",
+            m(s.armour_applies_to_light_pct, ModType::Base, arg0),
+        );
+        self.register_one(
+            "battlemage",
+            m(s.battlemage, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "enemies chilled by your hits have cold damage taken increased by chill effect",
+            m(s.chill_cold_taken, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "auras from your skills have #% increased effect on you",
+            m(s.aura_effect, ModType::Inc, arg0),
         );
         self.register_one(
             "chance to suppress spell damage is lucky",

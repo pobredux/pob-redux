@@ -807,6 +807,7 @@ impl CalcedBase {
                 &cs.placeholders,
                 rules,
                 apply_enemy_placeholders,
+                false,
                 &mut ctx,
                 &mut enemy,
                 &mut combat,
@@ -817,6 +818,7 @@ impl CalcedBase {
             apply_config_map(
                 &cs.inputs,
                 rules,
+                true,
                 true,
                 &mut ctx,
                 &mut enemy,
@@ -1243,6 +1245,7 @@ fn apply_config_map(
     map: &rustc_hash::FxHashMap<String, ConfigValue>,
     rules: GameRules,
     allow_enemy_scaling: bool,
+    is_explicit_inputs: bool,
     ctx: &mut EvalContext,
     enemy: &mut EnemyConfig,
     combat: &mut CombatConfig,
@@ -1472,7 +1475,18 @@ fn apply_config_map(
             ("overridePowerCharges", ConfigValue::Number(n)) => combat.override_power_charges = Some(*n),
             ("overrideFrenzyCharges", ConfigValue::Number(n)) => combat.override_frenzy_charges = Some(*n),
             ("overrideEnduranceCharges", ConfigValue::Number(n)) => combat.override_endurance_charges = Some(*n),
-            ("multiplierRage" | "multiplierRageStack", ConfigValue::Number(n)) => combat.rage_stacks = (*n).max(0.0),
+            ("multiplierRage" | "multiplierRageStack", ConfigValue::Number(n)) => {
+                combat.rage_stacks = (*n).max(0.0);
+                if *n > 0.0 && is_explicit_inputs && game == Game::Poe2 {
+                    combat.use_rage = true;
+                }
+            }
+            ("bannerPlanted", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.banner_planted, *b);
+            }
+            ("conditionEnemyArmourBroken" | "conditionFullyBrokenArmour", ConfigValue::Bool(b)) => {
+                ctx.set_condition(c.enemy_armour_broken, *b);
+            }
             ("multiplierTailwind", ConfigValue::Number(n)) => {
                 combat.tailwind_stacks = (*n).clamp(0.0, 10.0);
                 if *n > 0.0 {

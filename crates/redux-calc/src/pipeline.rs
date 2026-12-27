@@ -935,6 +935,15 @@ pub fn calculate<B: BreakdownSink>(
     } else {
         store.sum(ModType::Base, s.armour_applies_to_ele_pct, &ctx, sink) / 100.0
     };
+    let armour_fire_pct = (armour_ele_pct
+        + store.sum(ModType::Base, s.armour_applies_to_fire_pct, &ctx, sink) / 100.0)
+        .max(0.0);
+    let armour_cold_pct = (armour_ele_pct
+        + store.sum(ModType::Base, s.armour_applies_to_cold_pct, &ctx, sink) / 100.0)
+        .max(0.0);
+    let armour_light_pct = (armour_ele_pct
+        + store.sum(ModType::Base, s.armour_applies_to_light_pct, &ctx, sink) / 100.0)
+        .max(0.0);
     let fire_res_mult =
         (1.0 - (fire_resist - base.enemy.fire_pen) / 100.0).max(0.01) * fire_taken_mult;
     let cold_res_mult =
@@ -974,16 +983,16 @@ pub fn calculate<B: BreakdownSink>(
             + shift_chaos * chaos_res_mult,
     );
 
-    let ele_max_hit = |pool_e: f64, mult: f64| -> f64 {
-        if armour_ele_pct > 0.0 {
-            solve_armour_max_hit(pool_e / mult, armour * armour_ele_pct, r.armour_hit_factor, 0.0)
+    let ele_max_hit = |pool_e: f64, mult: f64, arm_pct: f64| -> f64 {
+        if arm_pct > 0.0 {
+            solve_armour_max_hit(pool_e / mult, armour * arm_pct, r.armour_hit_factor, 0.0)
         } else {
             (pool_e / mult).round()
         }
     };
-    let fire_max_hit = ele_max_hit(pool_fire, eff_fire_mult.max(0.001));
-    let cold_max_hit = ele_max_hit(pool_cold, eff_cold_mult.max(0.001));
-    let lightning_max_hit = ele_max_hit(pool_light, eff_light_mult.max(0.001));
+    let fire_max_hit = ele_max_hit(pool_fire, eff_fire_mult.max(0.001), armour_fire_pct);
+    let cold_max_hit = ele_max_hit(pool_cold, eff_cold_mult.max(0.001), armour_cold_pct);
+    let lightning_max_hit = ele_max_hit(pool_light, eff_light_mult.max(0.001), armour_light_pct);
     let chaos_max_hit = if ci {
         f64::INFINITY
     } else {
@@ -1010,9 +1019,9 @@ pub fn calculate<B: BreakdownSink>(
     let pdr_frac = (r.armour_mitigation(armour_for_phys, shifted_phys_raw.max(1.0)) + flat_pdr).clamp(0.0, 0.90);
     let phys_taken_hit = shifted_phys_raw * (1.0 - pdr_frac) * phys_taken_mult;
 
-    let ele_arm_mit = |raw_dmg: f64| -> f64 {
-        if armour_ele_pct > 0.0 {
-            r.armour_mitigation(armour * armour_ele_pct, raw_dmg.max(1.0))
+    let ele_arm_mit = |raw_dmg: f64, arm_pct: f64| -> f64 {
+        if arm_pct > 0.0 {
+            r.armour_mitigation(armour * arm_pct, raw_dmg.max(1.0))
         } else {
             0.0
         }
@@ -1025,9 +1034,9 @@ pub fn calculate<B: BreakdownSink>(
     let light_raw = e_light * (1.0 - ele_to_chaos - light_to_fire).max(0.0) + e_phys * shift_light;
     let chaos_raw = e_chaos + (e_fire + e_cold + e_light) * ele_to_chaos + e_phys * shift_chaos;
 
-    let fire_taken_hit = fire_raw * (1.0 - ele_arm_mit(fire_raw)) * fire_res_mult;
-    let cold_taken_hit = cold_raw * (1.0 - ele_arm_mit(cold_raw)) * cold_res_mult;
-    let light_taken_hit = light_raw * (1.0 - ele_arm_mit(light_raw)) * light_res_mult;
+    let fire_taken_hit = fire_raw * (1.0 - ele_arm_mit(fire_raw, armour_fire_pct)) * fire_res_mult;
+    let cold_taken_hit = cold_raw * (1.0 - ele_arm_mit(cold_raw, armour_cold_pct)) * cold_res_mult;
+    let light_taken_hit = light_raw * (1.0 - ele_arm_mit(light_raw, armour_light_pct)) * light_res_mult;
     let chaos_taken_hit = chaos_raw * chaos_res_mult;
 
     let block_taken_base = store.sum(ModType::Base, s.block_effect_taken, &ctx, sink);
@@ -1698,8 +1707,34 @@ pub fn calculate<B: BreakdownSink>(
     } else {
         0.0
     };
-    let enemy_taken_inc_all =
-        store.sum(ModType::Inc, s.enemy_damage_taken, &ctx, sink) + enemy_proj_inc + shock_inc;
+    let unnerve_inc = if base.skill.is_spell && ctx.condition(conds.enemy_unnerved) {
+        10.0
+    } else {
+        0.0
+    };
+    let intimidate_inc = if base.skill.is_attack && ctx.condition(conds.enemy_intimidated) {
+        10.0
+    } else {
+        0.0
+    };
+    let fba_inc = if base.game == Game::Poe2 && ctx.condition(conds.enemy_armour_broken) {
+        let eff = (1.0 + store.sum(ModType::Inc, s.fully_broken_armour_effect, &ctx, sink) / 100.0).max(0.0);
+        (20.0 * eff).floor()
+    } else {
+        0.0
+    };
+    let fba_all_hits = fba_inc > 0.0 && store.flag(s.fully_broken_armour_all_hits, &ctx);
+    let chill_cold_inc = if ctx.condition(conds.enemy_chilled) && store.flag(s.chill_cold_taken, &ctx) {
+        base.combat.enemy_chill_effect.max(15.0)
+    } else {
+        0.0
+    };
+    let enemy_taken_inc_all = store.sum(ModType::Inc, s.enemy_damage_taken, &ctx, sink)
+        + enemy_proj_inc
+        + shock_inc
+        + unnerve_inc
+        + intimidate_inc
+        + if fba_all_hits { fba_inc } else { 0.0 };
     let open_weakness_more = if ctx.condition(conds.enemy_has_open_weakness) {
         1.20
     } else {
@@ -2009,7 +2044,7 @@ pub fn calculate<B: BreakdownSink>(
 
     let phys_hit = phys_hit_pre_mit
         * (1.0 - r.armour_mitigation(base.enemy.armour, phys_hit_pre_mit.max(1.0)))
-        * enemy_taken(s.enemy_phys_taken, 0.0, sink);
+        * enemy_taken(s.enemy_phys_taken, if fba_all_hits { 0.0 } else { fba_inc }, sink);
     let fire_pen_overcap_cap = store.override_val(s.fire_pen_overcap, &ctx, sink).unwrap_or(0.0);
     let fire_pen_overcap_rate = store.sum(ModType::Base, s.fire_pen_per_overcap_fire_res, &ctx, sink);
     let fire_pen_from_overcap = if fire_pen_overcap_cap > 0.0 {
@@ -2027,7 +2062,7 @@ pub fn calculate<B: BreakdownSink>(
     let cold_pen = ele_pen + store.sum(ModType::Base, s.cold_penetration, &ctx, sink);
     let cold_hit = cold_hit_pre_mit
         * ele_res_hit_mult(eff_enemy_cold_res, cold_pen, ignore_cold)
-        * enemy_taken(s.enemy_cold_taken, 0.0, sink);
+        * enemy_taken(s.enemy_cold_taken, chill_cold_inc, sink);
     let light_pen = ele_pen + store.sum(ModType::Base, s.lightning_penetration, &ctx, sink);
     let light_hit = light_hit_pre_mit
         * ele_res_hit_mult(eff_enemy_light_res, light_pen, ignore_light)
@@ -2182,7 +2217,8 @@ pub fn calculate<B: BreakdownSink>(
     } else {
         1.0
     };
-    let echo_repeat_mult = if base.game == Game::Poe2 && !base.skill.is_channeled {
+    let echo_repeat_mult =
+        if base.game == Game::Poe2 && !base.skill.is_channeled && !base.skill.is_triggered {
         let echo_chance = store.sum(ModType::Base, s.spell_echo_chance, &ctx, sink).clamp(0.0, 100.0)
             + store.sum(ModType::Base, s.ready_stance_echo_chance, &ctx, sink).clamp(0.0, 100.0) * 0.5;
         let rep_chance = store.sum(ModType::Base, s.repeat_chance, &ctx, sink).clamp(0.0, 100.0)

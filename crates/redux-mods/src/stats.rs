@@ -418,6 +418,15 @@ pub struct WellKnownStats {
     pub dmg_more_per_totem: StatId,
     pub count_as_low_life: StatId,
     pub storm_plant_more: StatId,
+    pub remnant_effect: StatId,
+    pub purple_flames_only: StatId,
+    pub fully_broken_armour_effect: StatId,
+    pub fully_broken_armour_all_hits: StatId,
+    pub armour_applies_to_fire_pct: StatId,
+    pub armour_applies_to_cold_pct: StatId,
+    pub armour_applies_to_light_pct: StatId,
+    pub battlemage: StatId,
+    pub chill_cold_taken: StatId,
     pub acrobatics: StatId,
     pub can_use_bonded: StatId,
     pub no_str_bonus_to_life: StatId,
@@ -567,6 +576,8 @@ pub struct WellKnownConds {
     pub lifetap: CondId,
     pub elusive: CondId,
     pub used_warcry_recently: CondId,
+    pub banner_planted: CondId,
+    pub enemy_armour_broken: CondId,
     pub unknown_false: CondId,
 }
 
@@ -660,7 +671,9 @@ impl WellKnownConds {
             lifetap: CondId(84),
             elusive: CondId(85),
             used_warcry_recently: CondId(86),
-            unknown_false: CondId(87),
+            banner_planted: CondId(87),
+            enemy_armour_broken: CondId(88),
+            unknown_false: CondId(89),
         }
     }
 
@@ -752,6 +765,10 @@ impl WellKnownConds {
             "Lifetap" => Some(self.lifetap),
             "Elusive" => Some(self.elusive),
             "UsedWarcryRecently" => Some(self.used_warcry_recently),
+            "BannerPlanted" => Some(self.banner_planted),
+            "EnemyArmourBroken" | "ArmourBroken" | "EnemyFullyBrokenArmour" => {
+                Some(self.enemy_armour_broken)
+            }
             _ => None,
         }
     }
@@ -1182,6 +1199,15 @@ impl WellKnownStats {
             dmg_more_per_totem: i.intern("DamageMorePerTotem"),
             count_as_low_life: i.intern("CountAsLowLife"),
             storm_plant_more: i.intern("StormPlantSpellMoreDamage"),
+            remnant_effect: i.intern("RemnantEffect"),
+            purple_flames_only: i.intern("PurpleFlamesOnly"),
+            fully_broken_armour_effect: i.intern("FullyBrokenArmourEffect"),
+            fully_broken_armour_all_hits: i.intern("FullyBrokenArmourAllHits"),
+            armour_applies_to_fire_pct: i.intern("ArmourAppliesToFireDamage"),
+            armour_applies_to_cold_pct: i.intern("ArmourAppliesToColdDamage"),
+            armour_applies_to_light_pct: i.intern("ArmourAppliesToLightningDamage"),
+            battlemage: i.intern("Battlemage"),
+            chill_cold_taken: i.intern("ChillColdDamageTaken"),
             acrobatics: i.intern("Acrobatics"),
             can_use_bonded: i.intern("CanUseBonded"),
             no_str_bonus_to_life: i.intern("NoStrBonusToLife"),
