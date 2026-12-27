@@ -199,6 +199,7 @@ pub struct SkillInput {
     pub projectile_rule: ProjectileRule,
     pub ticks: Option<SkillTicks>,
     pub ramping_jumps: Option<(SkillTicks, f64)>,
+    pub crit_pulse: Option<(f64, f64)>,
     pub embers: Option<(f64, f64)>,
     pub pact: Option<crate::skill_eval::PactKind>,
     pub poison_is_skill_effect: bool,
@@ -297,6 +298,7 @@ impl Default for SkillInput {
             projectile_rule: ProjectileRule::None,
             ticks: None,
             ramping_jumps: None,
+            crit_pulse: None,
             embers: None,
             pact: None,
             poison_is_skill_effect: false,
@@ -1029,7 +1031,14 @@ impl CalcedBase {
                 &ctx,
                 &mut NoopBreakdown,
             );
+            let utility_disabled = mod_db
+                .overlay(&[])
+                .flag(parser.stats.utility_flasks_disabled, &EvalContext::default());
             for (_, flask, base_def) in active_flasks {
+                let recovers = ["Life Flask", "Mana Flask", "Hybrid Flask"].iter().any(|k| flask.base_name.contains(k));
+                if utility_disabled && !recovers && base_def.is_none_or(|b| b.item_class != "Tincture") {
+                    continue;
+                }
                 if base_def.is_some_and(|b| b.item_class == "Life Flask")
                     || flask.base_name.contains("Life Flask")
                 {
@@ -1213,6 +1222,7 @@ impl CalcedBase {
                 &mut mod_db,
             );
             combat.self_chill = combat.self_chill.or(reservation.self_chill);
+            combat.enemy_chill_effect = combat.enemy_chill_effect.max(reservation.enemy_chill.min(30.0));
             combat.enemy_level = enemy.level;
             if let Some(resolved) = resolve_main_active_skill(
                 build,
@@ -1252,6 +1262,16 @@ impl CalcedBase {
         }
         for (stat, count) in mastery_counts {
             ctx.set_stat_value(stat, count);
+        }
+        let has_golem = build
+            .active_skill_set_ref()
+            .is_some_and(|set| set.groups.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).any(|g| {
+                g.enabled && g.name_spec.contains("Golem")
+            }));
+        if build.game == Game::Poe1 && has_golem {
+            let limit = parser.stats.active_golem_limit;
+            let extra = mod_db.overlay(&[]).sum(ModType::Base, limit, &EvalContext::default(), &mut NoopBreakdown);
+            ctx.set_stat_value(limit, 1.0 + extra);
         }
         apply_shrines(build, parser, &ctx, &mut mod_db);
         apply_pantheon(build, parser, &mut mod_db);

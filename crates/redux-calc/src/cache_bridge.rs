@@ -381,6 +381,11 @@ pub fn ingest_mod_cache(
                         }
                         alternatives = first_true_tags(&ids, *neg);
                     }
+                    CachedTag::Ramp { from, to } => tags.push(ModTag::Ramp {
+                        stat: parser.stats.enemy_distance,
+                        from: *from,
+                        to: *to,
+                    }),
                     CachedTag::Unsupported => {
                         skip_mod = true;
                         break;
@@ -404,8 +409,14 @@ pub fn ingest_mod_cache(
             }
             let stats = match parser.ensure_gem_property(&cm.name, interner) {
                 Some(stat) => smallvec::smallvec![stat],
-                None if is_minion_limit(&cm.name) => parser.named_multiplier(&cm.name).into_iter().collect(),
-                None => parser.resolve_pob_stat(&cm.name, slot_name),
+                None => {
+                    let known = parser.resolve_pob_stat(&cm.name, slot_name);
+                    if known.is_empty() && is_minion_limit(&cm.name) {
+                        parser.named_multiplier(&cm.name).into_iter().collect()
+                    } else {
+                        known
+                    }
+                }
             };
             if stats.is_empty() {
                 continue;

@@ -60,12 +60,17 @@ impl<'a> SkillScope<'a> {
         let mut local = ModDb::default();
         let (own, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
         apply_support_stat_vals(skills, parser, eff, own, LOCAL_SOURCE, &mut local);
-        let supports: Vec<SupportGem<'a>> = compatible_supports(skills, group, gem, eff)
+        let mut supports: Vec<SupportGem<'a>> = compatible_supports(skills, group, gem, eff)
             .map(|(g, e)| SupportGem {
                 eff: e,
                 rank: ranker.rank(g, e, &ctx, mod_db),
             })
             .collect();
+        for (level, sup) in crate::skill_eval::socketed_item_supported_by_gems(build, group.slot.as_deref(), skills) {
+            if sup.can_support(eff) && !supports.iter().any(|own| own.eff.id == sup.id) {
+                supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0 } });
+            }
+        }
         for sup in &supports {
             let (stats, _) =
                 skills.eval_skill_stats(build.game, sup.eff, sup.rank.level, sup.rank.quality, build.level);

@@ -20,6 +20,7 @@ pub enum CachedTag {
     PerStat { stat: String, div: f64, limit: Option<f64> },
     PercentStat { stat: String, percent: f64 },
     TotalLimit(f64),
+    Ramp { from: (f32, f32), to: (f32, f32) },
     Multiplier { var: String, div: f64, limit: Option<f64> },
     MultiplierThreshold { var: String, threshold: f64, upper: bool },
     StatThreshold { stat: String, threshold: f64, upper: bool },
@@ -281,6 +282,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
     let mut neg = false;
     let mut div = 1.0;
     let mut percent = None;
+    let mut ramp: Vec<(f32, f32)> = Vec::new();
     let mut limit = None;
     let mut threshold = None;
     let mut upper = false;
@@ -333,6 +335,13 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("div"), LuaVal::Num(n)) => div = *n,
             (Some("percent"), LuaVal::Num(n)) => percent = Some(*n),
             (Some("limit"), LuaVal::Num(n)) => limit = Some(*n),
+            (Some("ramp"), LuaVal::Table(points)) => ramp.extend(points.iter().filter_map(|(_, p)| match p {
+                LuaVal::Table(xy) => match (&xy.first()?.1, &xy.get(1)?.1) {
+                    (LuaVal::Num(x), LuaVal::Num(y)) => Some((*x as f32, *y as f32)),
+                    _ => None,
+                },
+                _ => None,
+            })),
             (Some("threshold"), LuaVal::Num(n)) => threshold = Some(*n),
             (Some("upper"), LuaVal::Bool(b)) => upper = *b,
             (Some("skillTypeList"), LuaVal::Table(items)) => {
@@ -348,7 +357,8 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
 
     let limit = limit.filter(|_| total_limit(fields).is_none());
     let is_enemy = actor == Some("enemy");
-    if actor.is_some() && actor != Some("player") && !is_enemy {
+    let own_devotion = actor == Some("parent") && stat.as_deref() == Some("Devotion");
+    if actor.is_some() && actor != Some("player") && !is_enemy && !own_devotion {
         return CachedTag::Unsupported;
     }
     if let Some(list) = var_list {
@@ -375,6 +385,10 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
                 CachedTag::Condition { var: norm_var, neg }
             }
             None => CachedTag::Unsupported,
+        },
+        Some("DistanceRamp") => match ramp.as_slice() {
+            [from, to] => CachedTag::Ramp { from: *from, to: *to },
+            _ => CachedTag::Unsupported,
         },
         Some("SlotName") => match slot {
             Some(slot) => CachedTag::SlotName { slot },

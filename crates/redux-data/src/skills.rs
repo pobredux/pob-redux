@@ -1456,6 +1456,9 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
     let flags = args.get(3).map(|s| eval_flag_expr(s, false)).unwrap_or(0);
     let keyword_flags = args.get(4).map(|s| eval_flag_expr(s, true)).unwrap_or(0);
     let global_effect = extract_global_effect(inner);
+    if global_effect.as_deref() == Some("Buff") && inner.contains("actor = \"parent\"") {
+        return None;
+    }
 
     let mut tags = Vec::new();
     for raw_arg in args.iter().skip(5) {

@@ -316,6 +316,7 @@ pub struct ReservationSummary {
     pub exposures: Vec<ExposureSource>,
     pub config_exposure_effect: [f64; 3],
     pub self_chill: Option<f64>,
+    pub enemy_chill: f64,
     pub barrage_repeats: f64,
     pub barrage_repeat_dmg_mult: f64,
     pub barrage_cooldown: f64,
@@ -588,6 +589,10 @@ pub fn apply_global_auras_and_buffs(
                 res.exerting_warcries
                     .extend(exerting_warcry(skills, &scope, mod_db, parser, eff, &stat_vals, lvl_row.as_ref()));
             }
+            let aura_on_self = !scope
+                .supports
+                .iter()
+                .any(|sup| matches!(sup.eff.id.as_str(), "SupportGenerosity" | "SupportAwakenedGenerosity"));
             let shares_warcry_buffs = !scope.supports.iter().any(|sup| sup.eff.id == "SupportAutoexertion")
                 && !mod_db.overlay(&[]).flag(s.cannot_gain_warcry_buffs, ctx);
             if build.game == Game::Poe1 {
@@ -689,6 +694,21 @@ pub fn apply_global_auras_and_buffs(
                         res.life_reserved_flat +=
                             (base_f / (1.0 + l_eff / 100.0)).round().max(0.0);
                     }
+                }
+            }
+            if build.game == Game::Poe1 {
+                let bots = eff.id == "SummonSkitterbots";
+                let guaranteed_chill = bots || eff.has_skill_type("ChillingArea") || eff.has_skill_type("NonHitChill");
+                if guaranteed_chill {
+                    let bot_effect = if bots { scope.sum(mod_db, ModType::Inc, s.skitterbot_ailment_effect) } else { 0.0 };
+                    let shared = if bots { &ModDb::default() } else { &*mod_db };
+                    let inc = bot_effect + scope.sum(shared, ModType::Inc, s.enemy_chill_effect);
+                    res.enemy_chill = res.enemy_chill.max(10.0 * (1.0 + inc / 100.0));
+                    ctx.set_condition(parser.conds.enemy_chilled, true);
+                }
+                let configured = config_number(build, "conditionEnemyChilledEffect").unwrap_or(0.0) > 0.0;
+                if (guaranteed_chill || configured) && scope.supports.iter().any(|sup| sup.eff.id == "SupportBonechill") {
+                    mod_db.add(Modifier::new(s.chill_cold_taken, ModType::Flag, 1.0).with_source(390_003));
                 }
             }
             if eff.id == "SummonSkitterbots" {
@@ -1022,7 +1042,7 @@ pub fn apply_global_auras_and_buffs(
                         } if matches!(ge_type.as_str(), "Aura" | "Buff" | "AuraDebuff" | "Debuff" | "Warcry")
                             || (ge_type == "Guard" && name.ends_with("DamageTaken")) =>
                         {
-                            if ge_type == "Warcry" && !shares_warcry_buffs {
+                            if (ge_type == "Warcry" && !shares_warcry_buffs) || (ge_type == "Aura" && !aura_on_self) {
                                 continue;
                             }
                             let base_v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
@@ -1039,6 +1059,7 @@ pub fn apply_global_auras_and_buffs(
                                     "Damage" => mod_db.add(Modifier::new(s.enemy_damage, mty, scaled).with_source(src_id)),
                                     "DamageTaken" => mod_db.add(Modifier::new(s.enemy_damage_taken, mty, scaled).with_source(src_id)),
                                     "ProjectileDamageTaken" => mod_db.add(Modifier::new(s.enemy_proj_taken, mty, scaled).with_source(src_id)),
+                                    "TrapMineDamageTaken" => mod_db.add(Modifier::new(s.enemy_trap_mine_taken, mty, scaled).with_source(src_id)),
                                     "BlindEffect" => mod_db.add(Modifier::new(s.enemy_blind_effect, mty, scaled).with_source(src_id)),
                                     "Accuracy" => mod_db.add(Modifier::new(s.enemy_accuracy_mod, mty, scaled).with_source(src_id)),
                                     "FireResist" => mod_db.add(Modifier::new(s.enemy_fire_resist, ModType::Base, scaled).with_source(src_id)),
@@ -1067,7 +1088,7 @@ pub fn apply_global_auras_and_buffs(
                             name,
                             global_effect: Some(ge_type),
                             ..
-                        } if ge_type == "Aura" || ge_type == "Buff" => {
+                        } if (ge_type == "Aura" && aura_on_self) || ge_type == "Buff" => {
                             push_skill_mod(parser, mod_db, name, "FLAG", 1.0, 0, 0, &[], src_id);
                         }
                         _ => {}
@@ -2216,7 +2237,9 @@ pub fn resolve_main_active_skill(
         let SkillModMapping::Mod { name, value: Some(v), tags, .. } = m else {
             continue;
         };
-        let stat = name.strip_prefix("Multiplier:").and_then(|var| parser.named_multiplier(var));
+        let stat = name
+            .strip_prefix("Multiplier:")
+            .and_then(|var| crate::cache_bridge::resolve_multiplier_stat(parser, var));
         if let Some(stat) = stat.filter(|_| scope_allows(parser, ctx, tags)) {
             ctx.set_stat_value(stat, ctx.stat_value(stat) + v);
         }
@@ -2734,6 +2757,7 @@ fn apply_skill_timing(
         ("BladeBlastAltX", 2) => sk.cadence = Some(HitCadence::Fixed(1.0)),
         ("ScourgeArrow", _) => sk.cadence = Some(HitCadence::Casts((stages - 0.5).max(0.5))),
         ("StormBurst", 2) => sk.ticks = ticks(get("repeatFrequency")),
+        ("LightningTendrilsAltX", 1) => sk.crit_pulse = get("pulseInterval").zip(get("pulseDamage")),
         ("SparkAltX", 2) => sk.ticks = ticks(Some(0.66)),
         ("StormBurst", 3) | ("StormBurstAltX", 2) => {
             sk.ramping_jumps = ticks(get("repeatFrequency")).zip(get("remainingDurationDamage"));
@@ -2805,7 +2829,7 @@ pub(crate) fn apply_support_stat_vals(
     }
 }
 
-fn socketed_item_supported_by_gems<'a>(
+pub(crate) fn socketed_item_supported_by_gems<'a>(
     build: &Build,
     slot: Option<&str>,
     skills: &'a SkillDatabase,

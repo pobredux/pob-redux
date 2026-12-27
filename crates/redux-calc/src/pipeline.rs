@@ -88,6 +88,7 @@ fn calculate_hand<B: BreakdownSink>(
     }
     let lvl = base.level as f64;
     ctx.set_stat_value(s.mult_level, lvl);
+    ctx.set_stat_value(s.light_radius_inc, store.sum(ModType::Inc, s.light_radius, &ctx, sink).max(0.0));
     ctx.set_stat_value(s.armour_on_body, base.body_def.armour);
     ctx.set_stat_value(s.evasion_on_body, base.body_def.evasion);
     ctx.set_stat_value(s.es_on_body, base.body_def.energy_shield);
@@ -1656,7 +1657,9 @@ fn calculate_hand<B: BreakdownSink>(
     };
     ctx.set_condition(conds.long_attack_time, base.game == Game::Poe1 && skill.is_attack && speed < 1.0);
     if skill.flags.contains(ModFlags::TOTEM) {
-        let limit = store.sum(ModType::Base, s.active_totem_limit, &ctx, sink) + 1.0;
+        let limit = store.sum(ModType::Base, s.active_totem_limit, &ctx, sink)
+            + store.sum(ModType::Base, s.active_ballista_limit, &ctx, sink)
+            + 1.0;
         ctx.set_stat_value(s.totems_summoned, store.override_val(s.totems_summoned, &ctx, sink).unwrap_or(limit));
     }
     let hit_interval = skill.hit_interval.max(skill.min_hit_interval);
@@ -1694,6 +1697,15 @@ fn calculate_hand<B: BreakdownSink>(
         .floor()
         .max(1.0)
     };
+    if base.game == Game::Poe1 {
+        let beam_chains = if skill.flags.contains(ModFlags::PROJECTILE) {
+            0.0
+        } else {
+            store.sum(ModType::Base, s.beam_chain_count_max, &ctx, sink)
+        };
+        let chains = store.sum(ModType::Base, s.chain_count_max, &ctx, sink) + beam_chains + extra_projectiles;
+        ctx.set_stat_value(s.chain_remaining, (chains * store.more(s.chain_count_max, &ctx, sink)).max(0.0));
+    }
     let chain_hits = if skill.dps_per_chain {
         let chains = store.sum(ModType::Base, s.chain_count_max, &ctx, sink) + extra_projectiles;
         1.0 + chains * store.more(s.chain_count_max, &ctx, sink)
@@ -2118,7 +2130,16 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         1.0
     };
+    let freezing_pulse_more = if base.game == Game::Poe1 && skill.skill_id == "FreezingPulse" {
+        let speed_mod = (1.0 + store.sum(ModType::Inc, s.projectile_speed, &ctx, sink) / 100.0)
+            * store.more(s.projectile_speed, &ctx, sink);
+        let distance = ctx.stat_value_opt(s.enemy_distance).unwrap_or(40.0);
+        1.0 - 0.5 * (distance / (60.0 * speed_mod.max(0.01))).min(1.0)
+    } else {
+        1.0
+    };
     let gen_more = store.more(s.damage, &ctx, sink)
+        * freezing_pulse_more
         * frenzy_more
         * rage_more
         * arcane_surge_more
@@ -2253,6 +2274,11 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
+    let enemy_trap_mine_inc = if skill.flags.intersects(ModFlags::TRAP | ModFlags::MINE) {
+        store.sum(ModType::Inc, s.enemy_trap_mine_taken, &ctx, sink)
+    } else {
+        0.0
+    };
     let unnerve_inc = if skill.is_spell && ctx.condition(conds.enemy_unnerved) {
         10.0
     } else {
@@ -2276,8 +2302,10 @@ fn calculate_hand<B: BreakdownSink>(
         let magnitude = (1.0 + store.sum(ModType::Inc, s.enemy_chill_effect, &ctx, sink) / 100.0)
             * store.more(s.enemy_chill_effect, &ctx, sink);
         (30.0 * magnitude).max(base.combat.enemy_chill_effect).clamp(0.0, 50.0).floor()
+    } else if base.combat.enemy_chill_effect > 0.0 {
+        base.combat.enemy_chill_effect.floor()
     } else {
-        base.combat.enemy_chill_effect.max(15.0)
+        15.0
     };
     let chill_cold_inc = if store.flag(s.chill_cold_taken, &ctx) { chill_taken } else { 0.0 };
     let consecrated_inc = (store.sum(ModType::Inc, s.enemy_consecrated_taken, &ctx, sink)
@@ -2287,6 +2315,7 @@ fn calculate_hand<B: BreakdownSink>(
         + consecrated_inc
         + if store.flag(s.chill_all_taken, &ctx) { chill_taken } else { 0.0 }
         + enemy_proj_inc
+        + enemy_trap_mine_inc
         + shock_inc
         + malediction_inc
         + unnerve_inc
@@ -2391,6 +2420,11 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         pre_bif_crit
     };
+    let base_crit_share = rolled_crit / 100.0;
+    let rolled_crit = match skill.crit_pulse {
+        Some((interval, _)) if !never_crit => ((interval - 1.0) * rolled_crit + 100.0) / interval,
+        _ => rolled_crit,
+    };
     let inevitable_crit =
         base.game == Game::Poe2 && rolled_crit > 0.0 && store.flag(s.inevitable_crits, &ctx);
     let crit_chance = if inevitable_crit {
@@ -2445,6 +2479,10 @@ fn calculate_hand<B: BreakdownSink>(
         }
     };
     let crit_effect = 1.0 + (crit_chance / 100.0) * (crit_multiplier - 1.0);
+    let pulse_more = skill.crit_pulse.map_or(1.0, |(interval, more)| {
+        let normal = (interval - 1.0) * (1.0 + base_crit_share * (crit_multiplier - 1.0));
+        (normal + (1.0 + more / 100.0) * crit_multiplier) / (interval * crit_effect)
+    });
 
     let invert_ele_chance =
         (store.sum(ModType::Base, s.invert_ele_res_chance, &ctx, sink) / 100.0).clamp(0.0, 1.0);
@@ -2694,7 +2732,7 @@ fn calculate_hand<B: BreakdownSink>(
         let ignored = store.sum(ModType::Base, s.ignore_phys_reduction_chance, &ctx, sink).clamp(0.0, 100.0) / 100.0;
         let flat = store.sum(ModType::Base, s.enemy_phys_reduction, &ctx, sink) / 100.0;
         let taken = |h: f64| {
-            1.0 - (r.armour_mitigation(base.enemy.armour, h) + flat).clamp(0.0, 0.9) * (1.0 - ignored)
+            1.0 - (r.armour_mitigation(base.enemy.armour, h) + flat).clamp(0.0, ENEMY_PHYS_REDUCTION_CAP) * (1.0 - ignored)
         };
         let crit = crit_chance / 100.0;
         ((1.0 - crit) * taken(hit) + crit * crit_multiplier * taken(hit * crit_multiplier)) / crit_effect
@@ -2806,7 +2844,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let average_hit = base_hit * crit_effect * hit_chance;
+    let average_hit = base_hit * crit_effect * hit_chance * pulse_more;
     let dps_mod = (1.0 + store.sum(ModType::Inc, s.dps, &ctx, sink) / 100.0).max(0.0)
         * store.more(s.dps, &ctx, sink);
     let aftershock_mult = if skill.is_slam {
@@ -2916,7 +2954,7 @@ fn calculate_hand<B: BreakdownSink>(
                 crit_cond: conds.crit_cond,
                 sources,
                 extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + trap_mine_inc + exert_inc,
-                extra_more: frenzy_more * exert_more * minion_dmg_more * skill_rule_more,
+                extra_more: pulse_more * frenzy_more * exert_more * minion_dmg_more * skill_rule_more,
                 extra_ele_inc: nebulis_ele_inc,
                 effect: (1.0 + ruthless / 300.0) * fist_of_war_more,
                 taken_inc,
@@ -3260,6 +3298,7 @@ fn relative_spread((low, high): (f64, f64)) -> f64 {
     }
 }
 
+const ENEMY_PHYS_REDUCTION_CAP: f64 = 0.75;
 const ENEMY_RESIST_FLOOR: f64 = -200.0;
 
 const ALL_DOT_KEYWORDS: redux_mods::KeywordFlags = redux_mods::KeywordFlags::PHYSICAL_DOT
