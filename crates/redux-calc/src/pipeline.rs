@@ -248,6 +248,7 @@ fn calculate_hand<B: BreakdownSink>(
     };
 
     ctx.set_stat_value(s.mult_power_charge, power_charges);
+    ctx.set_stat_value(s.mult_power_charge_max, p_max);
     if base.game == Game::Poe2 {
         ctx.set_stat_value(s.mult_removable_power, (power_charges - p_min).max(0.0));
         ctx.set_stat_value(s.mult_removable_frenzy, (frenzy_charges - f_min).max(0.0));
@@ -1590,14 +1591,8 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let minion_spd_inc = if skill.is_minion
-        || (skill.is_attack && store.flag(s.minion_speed_applies_to_player, &ctx))
-    {
-        let mut speed_ctx = ctx.clone();
-        if skill.is_minion {
-            speed_ctx.flags |= ModFlags::ATTACK | ModFlags::CAST;
-        }
-        store.sum(ModType::Inc, s.minion_speed, &speed_ctx, sink)
+    let minion_spd_inc = if skill.is_attack && store.flag(s.minion_speed_applies_to_player, &ctx) {
+        store.sum(ModType::Inc, s.minion_speed, &ctx, sink)
     } else {
         0.0
     };
@@ -1606,11 +1601,6 @@ fn calculate_hand<B: BreakdownSink>(
         (base.combat.sands_of_time_speed * effect).floor()
     } else {
         0.0
-    };
-    let minion_spd_more = if skill.is_minion {
-        store.more(s.minion_speed, &ctx, sink) * (1.0 + skill.minion_damage_fixup)
-    } else {
-        1.0
     };
     let mut speed_inc = store.sum(ModType::Inc, s.speed, &ctx, sink)
         + store.sum(ModType::Inc, s.hit_rate, &ctx, sink)
@@ -1626,8 +1616,7 @@ fn calculate_hand<B: BreakdownSink>(
         + tailwind_stacks * 3.0;
     let mut speed_more = store.more(s.speed, &ctx, sink)
         * store.more(s.hit_rate, &ctx, sink)
-        * action_speed_mult
-        * minion_spd_more;
+        * action_speed_mult;
     if base.game == Game::Poe1 && frenzy_charges > 0.0 {
         speed_inc += frenzy_charges * 4.0;
     }
@@ -2020,18 +2009,11 @@ fn calculate_hand<B: BreakdownSink>(
         1.0
     };
 
-    let minion_dmg_inc = if skill.is_minion {
-        store.sum(ModType::Inc, s.minion_damage, &ctx, sink)
-    } else if store.flag(s.minion_dmg_applies_to_player, &ctx) {
+    let minion_dmg_inc = if store.flag(s.minion_dmg_applies_to_player, &ctx) {
         let improved = store.highest(s.improved_minion_damage_applies_to_player, &ctx);
         store.sum(ModType::Inc, s.minion_damage, &ctx, sink) * if improved > 0.0 { improved / 100.0 } else { 1.0 }
     } else {
         0.0
-    };
-    let minion_dmg_more = if skill.is_minion {
-        store.more(s.minion_damage, &ctx, sink) * (1.0 - skill.minion_damage_fixup).max(0.1)
-    } else {
-        1.0
     };
     let brand_dmg_inc = if skill.is_brand {
         store.sum(ModType::Inc, s.brand_damage, &ctx, sink)
@@ -2176,7 +2158,6 @@ fn calculate_hand<B: BreakdownSink>(
         * fist_of_war_more
         * ancestral_boost_more
         * eviscerate_dmg_more
-        * minion_dmg_more
         * storm_plant_more
         * skill_rule_more;
     let eo_ele_more = if elemental_overload && !resolute_technique && skill.base_crit_chance > 0.0 {
@@ -2289,10 +2270,13 @@ fn calculate_hand<B: BreakdownSink>(
     let own_or = |flag: redux_mods::StatId, own: f64, enemy: f64| if store.flag(flag, &ctx) { own } else { enemy };
     let eff_enemy_fire_res = resist_or_override(s.enemy_fire_resist, &ctx, eff_enemy_fire_res, sink);
     let eff_enemy_fire_res = own_or(s.enemy_fire_resist_equals_yours, fire_resist, eff_enemy_fire_res);
+    let eff_enemy_fire_res = base.combat.enemy_resists[0].unwrap_or(eff_enemy_fire_res);
     let eff_enemy_cold_res = resist_or_override(s.enemy_cold_resist, &ctx, eff_enemy_cold_res, sink);
     let eff_enemy_cold_res = own_or(s.enemy_cold_resist_equals_yours, cold_resist, eff_enemy_cold_res);
+    let eff_enemy_cold_res = base.combat.enemy_resists[1].unwrap_or(eff_enemy_cold_res);
     let eff_enemy_light_res = resist_or_override(s.enemy_lightning_resist, &ctx, eff_enemy_light_res, sink);
     let eff_enemy_light_res = own_or(s.enemy_lightning_resist_equals_yours, lightning_resist, eff_enemy_light_res);
+    let eff_enemy_light_res = base.combat.enemy_resists[2].unwrap_or(eff_enemy_light_res);
     let eff_enemy_chaos_res = resist_or_override(s.enemy_chaos_resist, &ctx, eff_enemy_chaos_res, sink);
 
     let enemy_proj_inc = if skill.flags.contains(ModFlags::PROJECTILE) {
@@ -2420,11 +2404,7 @@ fn calculate_hand<B: BreakdownSink>(
         let base_c = sk_crit + store.sum(ModType::Base, s.crit_chance, &ctx, sink) + brittle_base_crit;
         let inc_c = store.sum(ModType::Inc, s.crit_chance, &ctx, sink)
             + power_crit_inc
-            + if skill.is_minion {
-                store.sum(ModType::Inc, s.minion_crit_chance, &ctx, sink)
-            } else {
-                0.0
-            };
+            + store.sum(ModType::Inc, s.enemy_crit_chance_taken, &ctx, sink);
         let more_c = store.more(s.crit_chance, &ctx, sink);
         let (added, taken) = match base.game {
             Game::Poe1 => (enemy_extra_crit, 0.0),
@@ -2800,11 +2780,6 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         1.0
     };
-    let minion_mult = if skill.is_minion {
-        skill.minion_count.max(1.0)
-    } else {
-        1.0
-    };
     let hit_dps = average_hit
         * hit_rate_for_dps
         * skill_dps_mult
@@ -2813,7 +2788,6 @@ fn calculate_hand<B: BreakdownSink>(
         * brand_attached_mult
         * echo_repeat_mult
         * barrage_dps_mult
-        * minion_mult
         + impale_dps;
 
     let mut ailment_ctx = ctx.clone();
@@ -2897,11 +2871,12 @@ fn calculate_hand<B: BreakdownSink>(
                 crit_ctx: &crit_ctx,
                 dot_ctx: hit,
                 crit_cond: conds.crit_cond,
+                crit_dot_multi: r.crit_ailment_dot_multi,
                 non_poisoned_only: conds.non_poisoned_only,
                 poison_stacks_configured: conds.poison_stacks_configured,
                 sources,
                 extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + trap_mine_inc + exert_inc,
-                extra_more: pulse_more * frenzy_more * exert_more * minion_dmg_more * skill_rule_more,
+                extra_more: pulse_more * frenzy_more * exert_more * skill_rule_more,
                 extra_ele_inc: nebulis_ele_inc,
                 extra_ele_more: eo_ele_more,
                 effect: (1.0 + ruthless / 300.0) * fist_of_war_more,
@@ -3144,12 +3119,22 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         (eff_hit_dps + total_dot_dps) * cull_mult
     };
-    let (combined_dps, minion_combined_dps, out_hit_dps, out_dot_dps, out_avg_hit) =
-        if skill.is_minion {
-            (0.0, raw_combined, 0.0, 0.0, 0.0)
-        } else {
-            (raw_combined, 0.0, eff_hit_dps, total_dot_dps, eff_avg_hit)
-        };
+    let (combined_dps, out_hit_dps, out_dot_dps, out_avg_hit) = if skill.is_minion {
+        (0.0, 0.0, 0.0, 0.0)
+    } else {
+        (raw_combined, eff_hit_dps, total_dot_dps, eff_avg_hit)
+    };
+    let resists_like_yours = [
+        (s.enemy_fire_resist_equals_yours, fire_resist),
+        (s.enemy_cold_resist_equals_yours, cold_resist),
+        (s.enemy_lightning_resist_equals_yours, lightning_resist),
+    ]
+    .map(|(flag, own)| store.flag(flag, &ctx).then_some(own));
+    let minion = base.minion.as_ref().filter(|_| !is_off_hand).map(|minion| match sink.minion_sink() {
+        Some(own) => minion.calculate(base, &ctx, resists_like_yours, overlay, own),
+        None => minion.calculate(base, &ctx, resists_like_yours, overlay, &mut NoopBreakdown),
+    });
+    let minion_combined_dps = minion.map_or(0.0, |out| out.combined_dps);
 
     CalcOutput {
         str_stat: str_val,
@@ -3280,7 +3265,6 @@ const FIRE_TAG: usize = 8;
 const CHAOS_TAG: usize = 16;
 const DOT_DPS_CAP: f64 = 35_791_394.0;
 
-const CRIT_AILMENT_DOT_MULTI: f64 = 0.5;
 
 struct Poe1AilmentRules {
     fire_resist: f64,
@@ -3312,6 +3296,7 @@ struct Poe1Ailments<'a> {
     crit_ctx: &'a redux_mods::EvalContext,
     dot_ctx: redux_mods::EvalContext,
     crit_cond: redux_mods::CondId,
+    crit_dot_multi: f64,
     non_poisoned_only: redux_mods::CondId,
     poison_stacks_configured: redux_mods::CondId,
     sources: &'a [[f64; 32]; 5],
@@ -3408,7 +3393,7 @@ impl Poe1Ailments<'_> {
                 + store.sum(ModType::Base, s.enemy_crit_multi_taken, self.ctx, sink))
                 / 100.0
         } else {
-            CRIT_AILMENT_DOT_MULTI + dot_multi(&crit, sink)
+            self.crit_dot_multi + dot_multi(&crit, sink)
         };
         let on_crit = source(&crit, sink) * crit_multi;
         let rate = ((1.0 + store.sum(ModType::Inc, kind.faster, self.ctx, sink) / 100.0)

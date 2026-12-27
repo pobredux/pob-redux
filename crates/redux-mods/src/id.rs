@@ -4,6 +4,36 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct StatId(pub u32);
 
+const MINION_BIT: u32 = 1 << 31;
+const AURA_GRANT_BIT: u32 = 1 << 30;
+const CONDITION_BIT: u32 = 1 << 29;
+
+impl StatId {
+    pub fn on_minion(self) -> Self {
+        Self(self.0 | MINION_BIT)
+    }
+
+    pub fn minion_stat(self) -> Option<Self> {
+        (self.0 & MINION_BIT != 0).then_some(Self(self.0 & !MINION_BIT))
+    }
+
+    pub fn grants_condition(id: CondId) -> Self {
+        Self(id.0 | CONDITION_BIT)
+    }
+
+    pub fn granted_condition(self) -> Option<CondId> {
+        (self.0 & CONDITION_BIT != 0).then_some(CondId(self.0 & !CONDITION_BIT))
+    }
+
+    pub fn granted_by_auras(self) -> Self {
+        Self(self.0 | AURA_GRANT_BIT)
+    }
+
+    pub fn aura_grant_stat(self) -> Option<Self> {
+        (self.0 & AURA_GRANT_BIT != 0).then_some(Self(self.0 & !AURA_GRANT_BIT))
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, PartialOrd, Ord, Serialize, Deserialize)]
 pub struct CondId(pub u32);
 

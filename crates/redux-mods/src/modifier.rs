@@ -23,6 +23,8 @@ pub enum ModTag {
     TotalLimit(f64),
     StatThreshold { stat: StatId, threshold: f64, upper: bool },
     Ramp { stat: StatId, from: (f32, f32), to: (f32, f32) },
+    // Tags before this one are about the player, tags after it are about the minion.
+    MinionSide,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

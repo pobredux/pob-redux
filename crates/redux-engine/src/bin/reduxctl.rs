@@ -87,6 +87,7 @@ enum Cmd {
 struct QuerySink {
     query: usize,
     entries: Vec<(usize, StatId, ModType, f64, u32)>,
+    minion: Option<Box<QuerySink>>,
 }
 
 impl BreakdownSink for QuerySink {
@@ -96,6 +97,10 @@ impl BreakdownSink for QuerySink {
 
     fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32) {
         self.entries.push((self.query, stat, ty, effective_value, source_id));
+    }
+
+    fn minion_sink(&mut self) -> Option<&mut Self> {
+        Some(self.minion.get_or_insert_default())
     }
 }
 
@@ -347,7 +352,7 @@ fn main() -> Result<()> {
                         xml: s["xml"].as_str()?,
                         loadout: s["loadout"].as_str(),
                         level: s["level"].as_u64().map(|v| v as u32),
-                        main_socket_group: s["mainSocketGroup"].as_u64().map(|v| v as u32),
+                        main_socket_group: s["mainSocketGroup"].as_u64().filter(|_| s["mainSkillFixed"] == true).map(|v| v as u32),
                     })
                 })
                 .filter(|st| golden_builds.contains_key(st.id))
@@ -416,13 +421,18 @@ fn main() -> Result<()> {
                     let out = if dump.is_some() {
                         let mut sink = QuerySink::default();
                         let out = calculate(&base, &[], &mut sink);
-                        let mods: Vec<Value> = sink
-                            .entries
-                            .iter()
-                            .map(|&(query, stat, ty, value, source)| {
-                                json!([eng.stat_name(stat), format!("{ty:?}"), value, source, query])
-                            })
-                            .collect();
+                        let rows = |sink: &QuerySink| -> Vec<Value> {
+                            sink.entries
+                                .iter()
+                                .map(|&(query, stat, ty, value, source)| {
+                                    json!([eng.stat_name(stat), format!("{ty:?}"), value, source, query])
+                                })
+                                .collect()
+                        };
+                        let mods = rows(&sink);
+                        let minion = base.minion_skill().map(|(level, skill)| {
+                            json!({ "level": level, "skill": skill, "mods": sink.minion.as_deref().map(rows) })
+                        });
                         let row = json!({
                             "id": id,
                             "xml": rel_xml,
@@ -430,6 +440,7 @@ fn main() -> Result<()> {
                             "enemy": base.enemy,
                             "out": out,
                             "mods": mods,
+                            "minion": minion,
                         });
                         if let Ok(mut d) = dump_rows.lock() {
                             d.push(row.to_string());

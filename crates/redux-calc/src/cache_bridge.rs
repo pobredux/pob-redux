@@ -83,6 +83,7 @@ fn register_named_multipliers(
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
     parser.ensure_cond("LeechingEnergyShield");
+    parser.ensure_cond("EnemyPinnacleBoss");
     for limit in skills.minions.values().filter_map(|m| m.limit.as_deref()) {
         parser.ensure_multiplier(limit, interner);
     }
@@ -391,6 +392,7 @@ pub fn ingest_mod_cache(
                         from: *from,
                         to: *to,
                     }),
+                    CachedTag::MinionSide => tags.push(ModTag::MinionSide),
                     CachedTag::Unsupported => {
                         skip_mod = true;
                         break;
@@ -411,6 +413,9 @@ pub fn ingest_mod_cache(
                 soaked.tags.extend(tags);
                 exact_mods.push(soaked);
                 continue;
+            }
+            if let Some(var) = cm.name.strip_prefix("Minion:Condition:") {
+                parser.ensure_cond(var);
             }
             let stats = match parser.ensure_gem_property(&cm.name, interner) {
                 Some(stat) => smallvec::smallvec![stat],
@@ -523,6 +528,7 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
     match var {
         "PowerCharge" => Some(s.mult_power_charge),
         "RemovablePowerCharge" => Some(s.mult_removable_power),
+        "PowerChargeMax" => Some(s.mult_power_charge_max),
         "RemovableFrenzyCharge" => Some(s.mult_removable_frenzy),
         "RemovableEnduranceCharge" => Some(s.mult_removable_endurance),
         "RemovableTotalCharges" => Some(s.mult_removable_total),

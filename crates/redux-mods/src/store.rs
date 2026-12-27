@@ -12,6 +12,9 @@ pub trait BreakdownSink {
     #[inline(always)]
     fn begin(&mut self, _stat: StatId, _ty: ModType) {}
     fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32);
+    fn minion_sink(&mut self) -> Option<&mut Self> {
+        None
+    }
 }
 
 #[derive(Default, Clone, Copy)]
@@ -98,16 +101,36 @@ impl EvalContext {
 #[derive(Default, Clone, Debug)]
 pub struct ModDb {
     buckets: Vec<Vec<Modifier>>,
+    minion: Vec<Modifier>,
+    aura_grants: Vec<Modifier>,
 }
 
 impl ModDb {
     pub fn with_stat_capacity(stats: usize) -> Self {
         Self {
             buckets: vec![Vec::new(); stats],
+            minion: Vec::new(),
+            aura_grants: Vec::new(),
         }
     }
 
+    pub fn minion_mods(&self) -> &[Modifier] {
+        &self.minion
+    }
+
+    pub fn aura_grants(&self) -> &[Modifier] {
+        &self.aura_grants
+    }
+
     pub fn add(&mut self, modifier: Modifier) {
+        if modifier.stat.minion_stat().is_some() {
+            self.minion.push(modifier);
+            return;
+        }
+        if modifier.stat.aura_grant_stat().is_some() {
+            self.aura_grants.push(modifier);
+            return;
+        }
         let idx = modifier.stat.0 as usize;
         if idx >= self.buckets.len() {
             self.buckets.resize_with(idx + 1, Vec::new);
@@ -141,6 +164,92 @@ impl ModDb {
     }
 }
 
+#[inline(always)]
+fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
+    let mut scale = 1.0;
+    for tag in tags {
+        match *tag {
+            ModTag::Condition { id, neg } => {
+                if ctx.condition(id) == neg {
+                    return None;
+                }
+            }
+            ModTag::Multiplier { stat, div, limit } => {
+                let mut mult = (ctx.stat_value(stat) / div).floor();
+                if let Some(cap) = limit {
+                    mult = mult.min(cap);
+                }
+                if mult <= 0.0 {
+                    return None;
+                }
+                scale *= mult;
+            }
+            ModTag::TotalLimit(limit) => scale = scale.min(limit / value.abs().max(1e-9)),
+            ModTag::PercentStat { stat, percent } => {
+                let v = ctx.stat_value(stat) * (percent / 100.0);
+                if v <= 0.0 {
+                    return None;
+                }
+                scale *= v;
+            }
+            ModTag::StatThreshold {
+                stat,
+                threshold,
+                upper,
+            } => {
+                let v = ctx.stat_value_opt(stat)?;
+                if upper {
+                    if v > threshold {
+                        return None;
+                    }
+                } else if v < threshold {
+                    return None;
+                }
+            }
+            ModTag::MinionSide => {}
+            ModTag::Ramp { stat, from, to } => {
+                let v = ctx.stat_value_opt(stat)?;
+                let (x0, y0) = (f64::from(from.0), f64::from(from.1));
+                let (x1, y1) = (f64::from(to.0), f64::from(to.1));
+                scale *= if v <= x0 {
+                    y0
+                } else if v >= x1 {
+                    y1
+                } else {
+                    y0 + (y1 - y0) * (v - x0) / (x1 - x0)
+                };
+            }
+        }
+    }
+    Some(scale)
+}
+
+impl Modifier {
+    pub fn on_minion(mut self) -> Self {
+        self.stat = self.stat.on_minion();
+        self.tags.insert(0, ModTag::MinionSide);
+        self
+    }
+
+    pub fn applies(&self, ctx: &EvalContext) -> bool {
+        tag_scale(&self.tags, self.value, ctx).is_some_and(|scale| scale != 0.0)
+    }
+
+    pub fn settle(&self, player: &EvalContext) -> Option<Self> {
+        let side = self.tags.iter().position(|t| matches!(t, ModTag::MinionSide));
+        let (outer, inner) = match side {
+            Some(at) => (&self.tags[..at], &self.tags[at + 1..]),
+            None => (&self.tags[..], &[][..]),
+        };
+        Some(Self {
+            stat: self.stat.minion_stat().or(self.stat.aura_grant_stat()).unwrap_or(self.stat),
+            value: self.value * tag_scale(outer, self.value, player)?,
+            tags: inner.iter().copied().collect(),
+            ..self.clone()
+        })
+    }
+}
+
 #[derive(Clone, Copy)]
 pub struct LayeredModStore<'base, 'ov> {
     base: &'base ModDb,
@@ -153,61 +262,7 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         if !ctx.flags.matches(m.flags) || !ctx.keyword_flags.matches_any(m.keyword_flags) {
             return None;
         }
-        let mut scale = 1.0;
-        for tag in &m.tags {
-            match *tag {
-                ModTag::Condition { id, neg } => {
-                    if ctx.condition(id) == neg {
-                        return None;
-                    }
-                }
-                ModTag::Multiplier { stat, div, limit } => {
-                    let mut mult = (ctx.stat_value(stat) / div).floor();
-                    if let Some(cap) = limit {
-                        mult = mult.min(cap);
-                    }
-                    if mult <= 0.0 {
-                        return None;
-                    }
-                    scale *= mult;
-                }
-                ModTag::TotalLimit(limit) => scale = scale.min(limit / m.value.abs().max(1e-9)),
-                ModTag::PercentStat { stat, percent } => {
-                    let v = ctx.stat_value(stat) * (percent / 100.0);
-                    if v <= 0.0 {
-                        return None;
-                    }
-                    scale *= v;
-                }
-                ModTag::StatThreshold {
-                    stat,
-                    threshold,
-                    upper,
-                } => {
-                    let v = ctx.stat_value_opt(stat)?;
-                    if upper {
-                        if v > threshold {
-                            return None;
-                        }
-                    } else if v < threshold {
-                        return None;
-                    }
-                }
-                ModTag::Ramp { stat, from, to } => {
-                    let v = ctx.stat_value_opt(stat)?;
-                    let (x0, y0) = (f64::from(from.0), f64::from(from.1));
-                    let (x1, y1) = (f64::from(to.0), f64::from(to.1));
-                    scale *= if v <= x0 {
-                        y0
-                    } else if v >= x1 {
-                        y1
-                    } else {
-                        y0 + (y1 - y0) * (v - x0) / (x1 - x0)
-                    };
-                }
-            }
-        }
-        Some(m.value * scale)
+        Some(m.value * tag_scale(&m.tags, m.value, ctx)?)
     }
 
     #[inline(always)]

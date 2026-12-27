@@ -119,6 +119,11 @@ impl ModParser {
         id
     }
 
+    pub fn enemy_conds(&self) -> Vec<CondId> {
+        let named = self.named_conds.iter().filter(|(name, _)| name.starts_with("Enemy")).map(|(_, &id)| id);
+        self.conds.enemy_side().into_iter().chain(named).collect()
+    }
+
     pub fn ensure_item_test(
         &mut self,
         slot: &str,
@@ -241,6 +246,15 @@ impl ModParser {
     }
 
     pub fn resolve_pob_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
+        if let Some(inner) = name.strip_prefix("Minion:") {
+            if let Some(id) = inner.strip_prefix("Condition:").and_then(|var| self.cond_id(var)) {
+                return smallvec::smallvec![StatId::grants_condition(id).on_minion()];
+            }
+            return self.resolve_pob_stat(inner, None).into_iter().map(StatId::on_minion).collect();
+        }
+        if let Some(inner) = name.strip_prefix("AuraGrant:") {
+            return self.resolve_pob_stat(inner, None).into_iter().map(StatId::granted_by_auras).collect();
+        }
         let s = self.stats;
         let mut out = SmallVec::new();
         if let Some(slot_name) = slot {
@@ -445,6 +459,7 @@ impl ModParser {
             "Condition:CanGainConvergence" => out.push(s.can_gain_convergence),
             "CriticalCullPercent" => out.push(s.critical_cull_percent),
             "MinionDamage" => out.push(s.minion_damage),
+            "MinionSpeed" => out.push(s.minion_speed),
             "CannotMultiplePoison" => out.push(s.cannot_multiple_poison),
             "PoisonStackLimit" => out.push(s.poison_stack_limit),
             "Condition:NonPoisonedOnly" => out.push(s.non_poisoned_flag),
@@ -689,7 +704,7 @@ impl ModParser {
             "IgniteDuration" | "EnemyIgniteDuration" => out.push(s.ignite_duration),
             "PoisonDuration" | "EnemyPoisonDuration" => out.push(s.poison_duration),
             "IgniteBurnFaster" | "IgniteFaster" => out.push(s.ignite_faster),
-            "AuraEffectOnSelf" => out.push(s.aura_effect_on_self),
+            "AuraEffectOnSelf" | "SkillAuraEffectOnSelf" => out.push(s.aura_effect_on_self),
             "ShockMax" => out.push(s.shock_max),
             "ShockOverride" => out.push(s.shock_override),
             "ShockBase" => out.push(s.shock_base),
@@ -736,7 +751,7 @@ impl ModParser {
             "FlaskLifeRecovery" => out.push(s.flask_life_recovery),
             "FlaskManaRecovery" => out.push(s.flask_mana_recovery),
             "FlaskChargesGained" => out.push(s.flask_charges_gained),
-            "AuraEffect" | "SkillAuraEffectOnSelf" => out.push(s.aura_effect),
+            "AuraEffect" => out.push(s.aura_effect),
             "BuffEffect" => out.push(s.buff_effect),
             "BuffEffectOnSelf" | "BuffEffectOnPlayer" => out.push(s.buff_effect_on_self),
             "Magnitude" => out.push(s.skill_magnitude),
@@ -966,6 +981,20 @@ impl ModParser {
                 })
                 .collect();
             return ParseResult { mods, recognized: true };
+        }
+
+        for (prefix, enemy) in ENEMY_PRESENCE {
+            let Some(rest) = lower.strip_prefix(prefix) else {
+                continue;
+            };
+            let id = self.cond_id(enemy).unwrap_or(self.conds.enemy_rare_or_unique);
+            let mut inner = self.parse_single_line(rest, source_id);
+            if inner.recognized {
+                for m in &mut inner.mods {
+                    m.tags.insert(0, ModTag::Condition { id, neg: false });
+                }
+                return inner;
+            }
         }
 
         // Try direct normalized template lookup before clause peeling (handles full ModCache templates).
@@ -2081,12 +2110,17 @@ impl ModParser {
         self.register_one("# to maximum frenzy charges", m(s.frenzy_charges_max, ModType::Base, arg0));
         self.register_one("# to maximum endurance charges", m(s.endurance_charges_max, ModType::Base, arg0));
         self.register_one("minions deal #% increased damage", m(s.minion_damage, ModType::Inc, arg0));
+        self.register_one("minions deal #% increased damage", m(s.damage.on_minion(), ModType::Inc, arg0));
         self.register_one("minions have #% increased maximum life", m(s.minion_life, ModType::Inc, arg0));
-        self.register_one("minions have #% increased attack and cast speed", m(s.minion_speed, ModType::Inc, arg0));
-        self.register_one("minions have #% increased attack speed", mf(s.minion_speed, ModType::Inc, arg0, ModFlags::ATTACK));
-        self.register_one("minions have #% increased critical hit chance", m(s.minion_crit_chance, ModType::Inc, arg0));
-        self.register_one("minions have #% increased critical strike chance", m(s.minion_crit_chance, ModType::Inc, arg0));
-        self.register_one("minions have #% increased critical damage bonus", m(s.minion_crit_multiplier, ModType::Base, arg0));
+        for stat in [s.minion_speed, s.speed.on_minion()] {
+            self.register_one("minions have #% increased attack and cast speed", m(stat, ModType::Inc, arg0));
+            self.register_one("minions have #% increased attack speed", mf(stat, ModType::Inc, arg0, ModFlags::ATTACK));
+            self.register_one("minions have #% increased cast speed", mf(stat, ModType::Inc, arg0, ModFlags::CAST));
+        }
+        for chance in ["hit", "strike"] {
+            self.register_one(&format!("minions have #% increased critical {chance} chance"), m(s.crit_chance.on_minion(), ModType::Inc, arg0));
+        }
+        self.register_one("minions have #% increased critical damage bonus", m(s.crit_multiplier.on_minion(), ModType::Inc, arg0));
 
         self.register_one("maximum life becomes 1, immune to chaos damage", m(s.chaos_inoculation, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("maximum life is 1", m(s.chaos_inoculation, ModType::Flag, ValueRef::Const(1.0)));
@@ -2273,6 +2307,10 @@ impl ModParser {
                     neg: false,
                 }]),
             },
+        );
+        self.register_one(
+            "ally: nearby allies' damage with hits is lucky",
+            m(s.lucky_hits.on_minion(), ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
             "your hits always ignite",
@@ -2993,6 +3031,14 @@ impl ModParser {
             "#% of damage from hits is taken from your sentinel of radiance's life before you",
             m(s.damage_taken, ModType::More, ValueRef::NegArg(0)),
         );
+        for line in ["your offering skills also affect you", "offering skills triggered this way also affect you"] {
+            self.register_one(line, m(s.offerings_affect_player, ModType::Flag, ValueRef::Const(1.0)));
+        }
+        self.register_one("your offerings have #% increased effect on you", m(s.offering_effect_on_player, ModType::Inc, arg0));
+        self.register_one(
+            "your offerings have #% reduced effect on you",
+            m(s.offering_effect_on_player, ModType::Inc, ValueRef::NegArg(0)),
+        );
         self.register_one(
             "increases and reductions to minion attack speed also affect you",
             m(s.minion_speed_applies_to_player, ModType::Flag, ValueRef::Const(1.0)),
@@ -3220,10 +3266,6 @@ impl ModParser {
             m(s.meta_energy_gain, ModType::Inc, arg0),
         );
         self.register_one(
-            "minions have #% increased cast speed",
-            mf(s.minion_speed, ModType::Inc, arg0, ModFlags::CAST),
-        );
-        self.register_one(
             "lightning damage with non-critical strikes is lucky",
             m(s.lucky_lightning_chance, ModType::Base, ValueRef::Const(100.0)),
         );
@@ -3270,6 +3312,10 @@ fn parse_per_stat(tail: &str, stats: &WellKnownStats) -> Option<ModTag> {
     })
 }
 
+const ENEMY_PRESENCE: [(&str, &str); 2] = [
+    ("while a unique enemy is in your presence, ", "EnemyRareOrUnique"),
+    ("while a pinnacle atlas boss is in your presence, ", "EnemyPinnacleBoss"),
+];
 const MAX_LEADING_NUMBERS: usize = 2;
 
 fn split_leading_numbers(text: &str, count: usize) -> Option<(String, SmallVec<[f64; 4]>)> {

@@ -286,6 +286,7 @@ pub struct WellKnownStats {
     pub mult_removable_endurance: StatId,
     pub mult_removable_frenzy: StatId,
     pub mult_removable_power: StatId,
+    pub mult_power_charge_max: StatId,
     pub ammo_not_consumed_chance: StatId,
     pub instant_reload_chance: StatId,
     pub tailwind_effect_on_self: StatId,
@@ -688,6 +689,8 @@ pub struct WellKnownStats {
     pub additional_poison_chance: StatId,
     pub temporal_chains_on_hit: StatId,
     pub minion_speed_applies_to_player: StatId,
+    pub offerings_affect_player: StatId,
+    pub offering_effect_on_player: StatId,
     pub eva_as_extra_armour: StatId,
     pub shield_base_block_override: StatId,
     pub count_as_low_life: StatId,
@@ -859,6 +862,35 @@ pub struct WellKnownConds {
 }
 
 impl WellKnownConds {
+    pub fn enemy_side(&self) -> [CondId; 24] {
+        [
+            self.enemy_bleeding,
+            self.enemy_ignited,
+            self.enemy_chilled,
+            self.enemy_frozen,
+            self.enemy_shocked,
+            self.enemy_poisoned,
+            self.enemy_low_life,
+            self.enemy_full_life,
+            self.enemy_withered,
+            self.enemy_scorched,
+            self.enemy_brittle,
+            self.enemy_sapped,
+            self.enemy_blinded,
+            self.enemy_intimidated,
+            self.enemy_unnerved,
+            self.enemy_maimed,
+            self.enemy_rare_or_unique,
+            self.enemy_has_ailment,
+            self.enemy_marked,
+            self.enemy_has_open_weakness,
+            self.enemy_decayed,
+            self.enemy_in_presence,
+            self.enemy_moving,
+            self.enemy_armour_broken,
+        ]
+    }
+
     pub const fn new() -> Self {
         Self {
             killed_recently: CondId(0),
@@ -1063,6 +1095,54 @@ impl Default for WellKnownConds {
 }
 
 impl WellKnownStats {
+    pub fn enemy_side(&self) -> [StatId; 43] {
+        [
+            self.scorch_override,
+            self.shock_override,
+            self.chill_cold_taken,
+            self.exposure_min,
+            self.exposure_effect,
+            self.extra_exposure,
+            self.extra_fire_exposure,
+            self.extra_cold_exposure,
+            self.extra_lightning_exposure,
+            self.wither_effect,
+            self.consecrated_effect,
+            self.brittle_ground,
+            self.enemy_trap_mine_taken,
+            self.enemy_consecrated_taken,
+            self.enemy_self_ignite_duration,
+            self.enemy_lightning_exposure,
+            self.enemy_cold_exposure,
+            self.enemy_fire_exposure,
+            self.enemy_blind_effect,
+            self.enemy_evasion_mod,
+            self.enemy_accuracy_mod,
+            self.enemy_ele_damage,
+            self.enemy_phys_damage,
+            self.enemy_damage,
+            self.enemy_buff_expire,
+            self.enemy_dot_taken,
+            self.enemy_self_poison_chance,
+            self.enemy_self_ignite_chance,
+            self.enemy_self_bleed_chance,
+            self.enemy_malediction,
+            self.enemy_fire_resist,
+            self.enemy_cold_resist,
+            self.enemy_lightning_resist,
+            self.enemy_chaos_resist,
+            self.enemy_damage_taken,
+            self.enemy_phys_taken,
+            self.enemy_fire_taken,
+            self.enemy_cold_taken,
+            self.enemy_lightning_taken,
+            self.enemy_chaos_taken,
+            self.enemy_crit_chance_taken,
+            self.enemy_crit_multi_taken,
+            self.enemy_proj_taken,
+        ]
+    }
+
     pub fn intern(i: &mut StatInterner) -> Self {
         Self {
             str_stat: i.intern("Str"),
@@ -1340,6 +1420,7 @@ impl WellKnownStats {
             mult_removable_endurance: i.intern("Multiplier:RemovableEnduranceCharge"),
             mult_removable_frenzy: i.intern("Multiplier:RemovableFrenzyCharge"),
             mult_removable_power: i.intern("Multiplier:RemovablePowerCharge"),
+            mult_power_charge_max: i.intern("Multiplier:PowerChargeMax"),
             ammo_not_consumed_chance: i.intern("ChanceToNotConsumeAmmo"),
             instant_reload_chance: i.intern("InstantReloadChance"),
             tailwind_effect_on_self: i.intern("TailwindEffectOnSelf"),
@@ -1742,6 +1823,8 @@ impl WellKnownStats {
             additional_poison_chance: i.intern("AdditionalPoisonChance"),
             temporal_chains_on_hit: i.intern("TemporalChainsOnHit"),
             minion_speed_applies_to_player: i.intern("MinionAttackSpeedAppliesToPlayer"),
+            offerings_affect_player: i.intern("OfferingsAffectPlayer"),
+            offering_effect_on_player: i.intern("OfferingEffectOnPlayer"),
             eva_as_extra_armour: i.intern("EvasionAsExtraArmour"),
             shield_base_block_override: i.intern("ShieldBaseBlockOverride"),
             count_as_low_life: i.intern("CountAsLowLife"),

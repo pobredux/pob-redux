@@ -47,6 +47,8 @@ pub struct Gem {
     pub stat_set_index: Option<u32>,
     pub skill_minion: Option<String>,
     pub skill_minion_item_set: Option<u32>,
+    pub skill_minion_skill: Option<u32>,
+    pub skill_mine_count: Option<u32>,
     pub imbued: bool,
 }
 
@@ -331,11 +333,22 @@ impl Build {
                 }
             }
             if let Some(item) = self.items.get(&item_id) {
-                out.push((slot.as_str(), item));
+                out.push((slot.as_str(), self.reflected_ring(set, slot, item)));
             }
         }
         out.extend(self.active_jewels().into_iter().map(|(_, item)| ("Jewel", item)));
         out
+    }
+
+    fn reflected_ring<'a>(&'a self, set: &ItemSet, slot: &str, item: &'a Item) -> &'a Item {
+        let reflects = |item: &Item| item.name.contains("Kalandra's Touch");
+        let opposite = match slot {
+            "Ring 1" => "Ring 2",
+            "Ring 2" => "Ring 1",
+            _ => return item,
+        };
+        let other = set.slots.get(opposite).and_then(|id| self.items.get(id));
+        other.filter(|other| reflects(item) && !reflects(other)).unwrap_or(item)
     }
 
     pub fn active_jewels(&self) -> Vec<(NodeId, &Item)> {
@@ -788,6 +801,8 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     "skillStageCount" => gem.skill_stage_count = v.parse().ok(),
                                     "statSetIndex" => gem.stat_set_index = v.parse().ok(),
                                     "skillMinion" => gem.skill_minion = Some(v),
+                                    "skillMinionSkill" => gem.skill_minion_skill = v.parse().ok(),
+                                    "skillMineCount" => gem.skill_mine_count = v.parse().ok(),
                                     "skillMinionItemSet" => gem.skill_minion_item_set = v.parse().ok(),
                                     _ => {}
                                 }

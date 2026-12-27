@@ -27,6 +27,7 @@ pub enum CachedTag {
     SkillType { skill_type: u32, neg: bool },
     SkillName { names: Vec<String>, neg: bool },
     Item(CachedItemTest),
+    MinionSide,
     Unsupported,
 }
 
@@ -90,6 +91,9 @@ impl ModCacheIndex {
             for (_, v) in mods_tbl {
                 if let LuaVal::Table(fields) = v {
                     if let Some(cm) = extract_cached_mod(&fields) {
+                        mods.extend(player_copy(&cm));
+                        mods.extend(ally_copy(&fields));
+                        mods.extend(minion_skill_copy(&fields));
                         mods.push(cm);
                     }
                 }
@@ -154,7 +158,11 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                     let field = |name: &str| t.iter().find(|(k, _)| k.as_deref() == Some(name)).map(|(_, v)| v);
                     match field("mod") {
                         Some(LuaVal::Table(inner)) => {
-                            let mut inner = extract_cached_mod(inner)?;
+                            let mut inner = if fields.iter().any(|(_, v)| matches!(v, LuaVal::Str(s) if s == "MinionModifier")) {
+                                minion_side(inner, field("type"))?
+                            } else {
+                                extract_cached_mod(inner)?
+                            };
                             inner.only_allies |= field("onlyAllies").is_some();
                             wrapped = Some(inner);
                         }
@@ -191,13 +199,19 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
     if let Some(mut inner) = wrapped {
         return match name.as_str() {
             "EnemyModifier" => Some(enemy_side(inner, tags, flags, keyword_flags)),
-            "MinionModifier" if inner.name == "Damage" => {
-                inner.name = "MinionDamage".into();
-                inner.tags.extend(tags);
+            "MinionModifier" => {
+                inner.tags.splice(0..0, tags);
                 Some(inner)
             }
             "ExtraAura" => {
                 inner.tags.extend(tags);
+                Some(inner)
+            }
+            "ExtraSkillMod" if tags.is_empty() => Some(inner),
+            "ExtraAuraEffect" => {
+                inner.name = format!("AuraGrant:{}", inner.name);
+                tags.push(CachedTag::MinionSide);
+                inner.tags.splice(0..0, tags);
                 Some(inner)
             }
             "GrantReservedLifeAsAura" | "GrantReservedManaAsAura" => {
@@ -231,6 +245,68 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
         tags,
         only_allies: false,
     })
+}
+
+const MINION_KIND: &str = "MinionType:";
+
+// Tags that name the player inside a minion modifier describe the summoner.
+fn minion_side(fields: &[(Option<String>, LuaVal)], kind: Option<&LuaVal>) -> Option<CachedMod> {
+    let actor = |v: &LuaVal| match v {
+        LuaVal::Table(tag) => tag.iter().any(|(k, v)| {
+            k.as_deref() == Some("actor") && matches!(v, LuaVal::Str(s) if s == "parent" || s == "player")
+        }),
+        _ => false,
+    };
+    let (summoner, own): (Vec<_>, Vec<_>) = fields.iter().cloned().partition(|(k, v)| k.is_none() && actor(v));
+    let mut inner = extract_cached_mod(&own)?;
+    let mut tags: Vec<CachedTag> = Vec::new();
+    for (_, tag) in summoner {
+        if let LuaVal::Table(mut tag) = tag {
+            tag.retain(|(k, _)| k.as_deref() != Some("actor"));
+            tags.push(extract_tag(&tag));
+            tags.extend(total_limit(&tag).map(CachedTag::TotalLimit));
+        }
+    }
+    tags.push(CachedTag::MinionSide);
+    if let Some(LuaVal::Str(kind)) = kind {
+        tags.push(CachedTag::Condition { var: format!("{MINION_KIND}{kind}"), neg: false });
+    }
+    tags.append(&mut inner.tags);
+    Some(CachedMod { name: format!("Minion:{}", inner.name), tags, ..inner })
+}
+
+fn player_copy(m: &CachedMod) -> Option<CachedMod> {
+    let name = match m.name.as_str() {
+        "Minion:Damage" => "MinionDamage",
+        "Minion:Speed" => "MinionSpeed",
+        _ => return None,
+    };
+    let tags = m.tags.iter().filter(|t| !matches!(t, CachedTag::MinionSide)).cloned().collect();
+    Some(CachedMod { name: name.into(), tags, ..m.clone() })
+}
+
+fn ally_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
+    is_named(fields, "ExtraAura").then(|| as_minion_modifier(fields))?
+}
+
+fn minion_skill_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
+    let tagged = fields.iter().any(|(k, v)| k.is_none() && matches!(v, LuaVal::Table(_)));
+    (!tagged && is_named(fields, "ExtraSkillMod")).then(|| as_minion_modifier(fields))?
+}
+
+fn is_named(fields: &[(Option<String>, LuaVal)], name: &str) -> bool {
+    fields.iter().any(|(k, v)| k.as_deref() == Some("name") && matches!(v, LuaVal::Str(s) if s == name))
+}
+
+fn as_minion_modifier(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
+    let shared: Vec<_> = fields
+        .iter()
+        .map(|(k, v)| match k.as_deref() {
+            Some("name") => (k.clone(), LuaVal::Str("MinionModifier".into())),
+            _ => (k.clone(), v.clone()),
+        })
+        .collect();
+    extract_cached_mod(&shared)
 }
 
 const PLAYER_CONDITION: &str = "Player:";
@@ -485,6 +561,7 @@ fn title_case(s: &str) -> String {
         .join(" ")
 }
 
+#[derive(Clone)]
 pub(crate) enum LuaVal {
     Table(Vec<(Option<String>, LuaVal)>),
     Str(String),

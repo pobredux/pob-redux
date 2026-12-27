@@ -2,7 +2,7 @@ use crate::gem_level::{highest_level_at, GemRank, GemRanker};
 use rustc_hash::FxHashMap;
 use redux_core::{Build, Game, Item};
 use redux_data::{
-    GrantedEffectDef, ItemBaseDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag,
+    ActorLevel, GrantedEffectDef, ItemBaseDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag,
 };
 use redux_mods::{
     normalize_numbers, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModTag, ModType,
@@ -159,6 +159,28 @@ pub struct LocalWeaponAccum {
     pub accuracy_flat: f64,
 }
 
+pub(crate) fn weapon_class_flags(class: &str) -> ModFlags {
+    match class {
+        "Bow" => ModFlags::BOW | ModFlags::TWO_HAND | ModFlags::WEAPON_RANGED,
+        "Crossbow" => ModFlags::CROSSBOW | ModFlags::TWO_HAND | ModFlags::WEAPON_RANGED,
+        "Wand" => ModFlags::WAND | ModFlags::ONE_HAND | ModFlags::WEAPON_RANGED,
+        "Staff" | "Warstaff" => ModFlags::STAFF | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
+        "Quarterstaff" => ModFlags::QUARTERSTAFF | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
+        "Claw" => ModFlags::CLAW | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
+        "Dagger" | "Rune Dagger" => ModFlags::DAGGER | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
+        "One Handed Sword" | "One Hand Sword" | "Thrusting One Handed Sword" => ModFlags::SWORD | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
+        "Two Handed Sword" | "Two Hand Sword" => ModFlags::SWORD | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
+        "One Handed Axe" | "One Hand Axe" => ModFlags::AXE | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
+        "Two Handed Axe" | "Two Hand Axe" => ModFlags::AXE | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
+        "One Handed Mace" | "One Hand Mace" | "Sceptre" => ModFlags::MACE | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
+        "Two Handed Mace" | "Two Hand Mace" => ModFlags::MACE | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
+        "Spear" => ModFlags::SPEAR | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
+        "Flail" => ModFlags::FLAIL | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
+        "Talisman" => ModFlags::TALISMAN | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
+        _ => ModFlags::empty(),
+    }
+}
+
 pub fn finalize_weapon(
     game: Game,
     item: &Item,
@@ -197,37 +219,7 @@ pub fn finalize_weapon(
 
     let mut wf = ModFlags::WEAPON;
     if let Some(b) = base {
-        match b.item_class.as_str() {
-            "Bow" => wf |= ModFlags::BOW | ModFlags::TWO_HAND | ModFlags::WEAPON_RANGED,
-            "Crossbow" => wf |= ModFlags::CROSSBOW | ModFlags::TWO_HAND | ModFlags::WEAPON_RANGED,
-            "Wand" => wf |= ModFlags::WAND | ModFlags::ONE_HAND | ModFlags::WEAPON_RANGED,
-            "Staff" | "Warstaff" => wf |= ModFlags::STAFF | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
-            "Quarterstaff" => wf |= ModFlags::QUARTERSTAFF | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
-            "Claw" => wf |= ModFlags::CLAW | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
-            "Dagger" | "Rune Dagger" => wf |= ModFlags::DAGGER | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
-            "One Handed Sword" | "One Hand Sword" | "Thrusting One Handed Sword" => {
-                wf |= ModFlags::SWORD | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE
-            }
-            "Two Handed Sword" | "Two Hand Sword" => {
-                wf |= ModFlags::SWORD | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE
-            }
-            "One Handed Axe" | "One Hand Axe" => {
-                wf |= ModFlags::AXE | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE
-            }
-            "Two Handed Axe" | "Two Hand Axe" => {
-                wf |= ModFlags::AXE | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE
-            }
-            "One Handed Mace" | "One Hand Mace" | "Sceptre" => {
-                wf |= ModFlags::MACE | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE
-            }
-            "Two Handed Mace" | "Two Hand Mace" => {
-                wf |= ModFlags::MACE | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE
-            }
-            "Spear" => wf |= ModFlags::SPEAR | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
-            "Flail" => wf |= ModFlags::FLAIL | ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE,
-            "Talisman" => wf |= ModFlags::TALISMAN | ModFlags::TWO_HAND | ModFlags::WEAPON_MELEE,
-            _ => {}
-        }
+        wf |= weapon_class_flags(&b.item_class);
     }
 
     LocalWeaponStats {
@@ -386,10 +378,24 @@ pub fn apply_global_auras_and_buffs(
     });
 
     let active_ws = build.active_weapon_set();
+    let vaal_smite = skill_set
+        .groups
+        .iter()
+        .filter(|g| g.enabled)
+        .flat_map(|g| &g.gems)
+        .filter(|gem| gem.enabled)
+        .flat_map(|gem| buff_effects(build.game, skills, gem))
+        .any(|eff| eff.id == "VaalSmite");
+    let linked_groups: Vec<_> = skill_set
+        .groups
+        .iter()
+        .map(|grp| with_slot_supports(build, skills, &skill_set.groups, grp).filter(|_| build.game == Game::Poe1))
+        .collect();
     for (g_idx, grp) in skill_set.groups.iter().enumerate() {
         if !grp.enabled {
             continue;
         }
+        let grp = linked_groups[g_idx].as_ref().unwrap_or(grp);
         let ranker = GemRanker {
             build,
             skills,
@@ -551,6 +557,13 @@ pub fn apply_global_auras_and_buffs(
                 && !mod_db.overlay(&[]).flag(s.cannot_gain_warcry_buffs, ctx);
             if build.game == Game::Poe1 {
                 count_minions(build, skills, &scope, mod_db, parser, eff, &mut minion_counts);
+                if let Some(def) = crate::minion::raised_spectre(build, skills, gem, eff) {
+                    for buff in def.player_buffs.iter().chain(&def.minion_buffs) {
+                        if let SkillModMapping::Mod { name, ty, value: Some(v), flags, keyword_flags, tags, .. } = buff {
+                            push_skill_mod(parser, mod_db, name, ty, *v, *flags, *keyword_flags, tags, 390_006);
+                        }
+                    }
+                }
                 for (var, vaal_included) in [("SummonedMinion", true), ("NonVaalSummonedMinion", false)] {
                     if let Some(stat) = parser.named_multiplier(var) {
                         let counted = minion_counts.values().map(|c| if vaal_included { c.0 } else { c.1 });
@@ -1072,6 +1085,35 @@ pub fn apply_global_auras_and_buffs(
                 }
                 continue;
             }
+            let has_data = |wanted: &str| has_skill_data(eff, wanted);
+            let buffs_minions = has_data("buffMinions") || has_data("buffAllies");
+            let offering = eff.has_skill_type("Offering");
+            let buffs_player = !has_data("buffNotPlayer")
+                || (offering && mod_db.overlay(&[]).flag(s.offerings_affect_player, ctx));
+            let buff_scale = if offering {
+                magnitude * scope.effect(mod_db, &[s.buff_effect, s.buff_effect_on_self, s.offering_effect_on_player])
+            } else {
+                buff_scale
+            };
+            let minion_on_self = |stats: &[StatId]| -> f64 {
+                mod_db
+                    .minion_mods()
+                    .iter()
+                    .filter_map(|m| m.settle(ctx))
+                    .filter(|m| m.ty == ModType::Inc && stats.contains(&m.stat) && m.applies(&scope.ctx))
+                    .map(|m| m.value / 100.0)
+                    .sum()
+            };
+            let on_minion = |inc: f64, stats: &[StatId]| {
+                let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
+                magnitude * (scope.effect(mod_db, stats) / more + inc) * more
+            };
+            let minion_buff_scale = on_minion(minion_on_self(&[s.buff_effect_on_self]), &[s.buff_effect]);
+            let minion_aura_scale = on_minion(
+                minion_on_self(&[s.buff_effect_on_self, s.aura_effect_on_self]),
+                &[s.aura_effect, s.buff_effect],
+            );
+            let mut is_buff_aura = false;
             for (stat_name, &val) in &stat_vals {
                 let Some(mappings) = skills.stat_mappings(eff, stat_name) else {
                     continue;
@@ -1091,16 +1133,46 @@ pub fn apply_global_auras_and_buffs(
                         } if matches!(ge_type.as_str(), "Aura" | "Buff" | "AuraDebuff" | "Debuff" | "Warcry")
                             || (ge_type == "Guard" && name.ends_with("DamageTaken")) =>
                         {
-                            if (ge_type == "Warcry" && !shares_warcry_buffs) || (ge_type == "Aura" && !aura_on_self) {
+                            is_buff_aura |= ge_type == "Aura";
+                            let base_v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                            let minion_scale = match ge_type.as_str() {
+                                "Aura" if eff.id == "Smite" && vaal_smite => continue,
+                                "Aura" => Some(minion_aura_scale),
+                                "Buff" if buffs_minions => Some(minion_buff_scale),
+                                "Warcry" => Some(
+                                    minion_buff_scale
+                                        * warcry_scale(&scope, mod_db, parser, tags, warcry_power, &stat_vals, lvl_row.as_ref()),
+                                ),
+                                _ => None,
+                            };
+                            if let Some(scale) = minion_scale {
+                                let scaled = scale_buff_value(if ty == "BASE" { name } else { "" }, base_v, scale);
+                                let mut shared = ModDb::default();
+                                push_skill_mod(parser, &mut shared, name, ty, scaled, *flags, *keyword_flags, tags, src_id);
+                                mod_db.extend(shared.into_modifiers().into_iter().map(Modifier::on_minion));
+                            }
+                            if (ge_type == "Warcry" && !shares_warcry_buffs)
+                                || (ge_type == "Aura" && !aura_on_self)
+                                || (ge_type == "Buff" && !buffs_player)
+                            {
                                 continue;
                             }
-                            let base_v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
                             if ge_type == "AuraDebuff" || ge_type == "Debuff" {
                                 if !scope_allows(parser, &scope.ctx, tags) {
                                     continue;
                                 }
                                 let scale = if ge_type == "AuraDebuff" { aura_debuff_scale } else { debuff_scale };
-                                let scaled = scale_buff_value(name, base_v, scale);
+                                let per_mine =
+                                    tags.iter().any(|t| matches!(t, SkillModTag::Multiplier { var, .. } if var == "ActiveMineCount"));
+                                let stacks = if per_mine { gem.skill_mine_count.unwrap_or(0) as f64 } else { 1.0 };
+                                if stacks == 0.0 {
+                                    continue;
+                                }
+                                let cap = tags.iter().find_map(|t| match t {
+                                    SkillModTag::TotalLimit(limit) => Some(*limit),
+                                    _ => None,
+                                });
+                                let scaled = scale_buff_value(name, base_v, scale * stacks).min(cap.unwrap_or(f64::INFINITY));
                                 let s = parser.stats;
                                 let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
                                 match name.as_str() {
@@ -1120,6 +1192,7 @@ pub fn apply_global_auras_and_buffs(
                                     }
                                     "BlindEffect" => mod_db.add(Modifier::new(s.enemy_blind_effect, mty, scaled).with_source(src_id)),
                                     "Accuracy" => mod_db.add(Modifier::new(s.enemy_accuracy_mod, mty, scaled).with_source(src_id)),
+                                    "SelfCritChance" => mod_db.add(Modifier::new(s.enemy_crit_chance_taken, mty, scaled).with_source(src_id)),
                                     "FireResist" => mod_db.add(Modifier::new(s.enemy_fire_resist, ModType::Base, scaled).with_source(src_id)),
                                     "ColdResist" => mod_db.add(Modifier::new(s.enemy_cold_resist, ModType::Base, scaled).with_source(src_id)),
                                     "LightningResist" => mod_db.add(Modifier::new(s.enemy_lightning_resist, ModType::Base, scaled).with_source(src_id)),
@@ -1150,6 +1223,17 @@ pub fn apply_global_auras_and_buffs(
                             push_skill_mod(parser, mod_db, name, "FLAG", 1.0, 0, 0, &[], src_id);
                         }
                         _ => {}
+                    }
+                }
+            }
+            if is_buff_aura {
+                let granted: Vec<Modifier> =
+                    mod_db.aura_grants().iter().filter_map(|m| m.settle(&scope.ctx)).collect();
+                for m in granted {
+                    let scaled = |scale: f64| Modifier { value: scale_buff_value("", m.value, scale), ..m.clone() };
+                    mod_db.add(scaled(minion_aura_scale).on_minion());
+                    if aura_on_self {
+                        mod_db.add(scaled(aura_scale));
                     }
                 }
             }
@@ -1236,6 +1320,10 @@ pub fn apply_global_auras_and_buffs(
     if summons_relics {
         apply_relic_auras(build, skills, parser, ctx, &applied_skills, mod_db);
     }
+    if build.game == Game::Poe1 {
+        let names = applied_skills.iter().filter_map(|id| skills.effects.get(*id)).map(|eff| eff.name.as_str()).collect();
+        apply_minion_auras(build, skills, parser, ctx, names, mod_db);
+    }
     let configured_ash = build.active_config_set_ref().is_some_and(|c| {
         matches!(c.inputs.get("conditionEnemyCoveredInAsh"), Some(redux_core::ConfigValue::Bool(true)))
     });
@@ -1255,7 +1343,7 @@ fn apply_relic_auras(
     applied_skills: &rustc_hash::FxHashSet<&str>,
     mod_db: &mut ModDb,
 ) {
-    const MAX_RELIC_LEVEL: u32 = 86;
+    const MAX_RELIC_LEVEL: u32 = 85;
     let s = parser.stats;
     let conds = parser.conds;
     let scale = mod_db_effect(mod_db, ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]);
@@ -1271,29 +1359,91 @@ fn apply_relic_auras(
             continue;
         };
         ctx.set_condition(cond, true);
-        let level = highest_level_at(eff, build.level.min(MAX_RELIC_LEVEL));
-        let (stats, _) = skills.eval_skill_stats(build.game, eff, level, 0, build.level);
-        for (stat, val) in stats {
-            for m in skills.stat_mappings(eff, &stat).unwrap_or(&[]) {
-                if let SkillModMapping::Mod {
-                    name,
-                    ty,
-                    value,
-                    flags,
-                    keyword_flags,
-                    global_effect: Some(kind),
-                    div,
-                    mult,
-                    tags,
-                } = m
-                {
-                    if kind == "Aura" {
-                        let v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
-                        let v = scale_buff_value(name, v, scale);
-                        push_skill_mod(parser, mod_db, name, ty, v, *flags, *keyword_flags, tags, 390_000);
-                    }
+        share_minion_buffs(build, skills, parser, mod_db, eff, build.level.min(MAX_RELIC_LEVEL), scale);
+    }
+}
+
+fn has_skill_data(eff: &GrantedEffectDef, wanted: &str) -> bool {
+    eff.base_mods.iter().any(|m| matches!(m, SkillModMapping::SkillData { key, .. } if key == wanted))
+}
+
+fn share_minion_buffs(
+    build: &Build,
+    skills: &SkillDatabase,
+    parser: &ModParser,
+    mod_db: &mut ModDb,
+    eff: &GrantedEffectDef,
+    actor_level: u32,
+    player_scale: f64,
+) {
+    let level = highest_level_at(eff, actor_level);
+    let (stats, _) = skills.eval_skill_stats(build.game, eff, level, 0, ActorLevel::minion(actor_level));
+    for (stat, val) in stats {
+        for m in skills.stat_mappings(eff, &stat).unwrap_or(&[]) {
+            let SkillModMapping::Mod { name, ty, value, flags, keyword_flags, global_effect: Some(kind), div, mult, tags } = m
+            else {
+                continue;
+            };
+            let (reaches_player, reaches_minions) = match kind.as_str() {
+                "Aura" => (true, true),
+                "Buff" => {
+                    let allies = has_skill_data(eff, "buffAllies");
+                    (allies, allies || has_skill_data(eff, "buffMinions"))
                 }
+                _ => continue,
+            };
+            let base = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+            if reaches_player {
+                let scaled = scale_buff_value(name, base, player_scale);
+                push_skill_mod(parser, mod_db, name, ty, scaled, *flags, *keyword_flags, tags, 390_000);
             }
+            if reaches_minions {
+                let mut shared = ModDb::default();
+                push_skill_mod(parser, &mut shared, name, ty, base, *flags, *keyword_flags, tags, 390_000);
+                mod_db.extend(shared.into_modifiers().into_iter().map(Modifier::on_minion));
+            }
+        }
+    }
+}
+
+fn apply_minion_auras<'a>(
+    build: &'a Build,
+    skills: &'a SkillDatabase,
+    parser: &ModParser,
+    ctx: &mut EvalContext,
+    mut applied: rustc_hash::FxHashSet<&'a str>,
+    mod_db: &mut ModDb,
+) {
+    let s = parser.stats;
+    let scale = mod_db_effect(mod_db, ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]);
+    let groups = build.active_skill_set_ref().into_iter().flat_map(|set| &set.groups).filter(|g| g.enabled);
+    for (group, gem) in groups.flat_map(|group| group.gems.iter().filter(|gem| gem.enabled).map(move |gem| (group, gem))) {
+        let Some(eff) = skills.effects.get(&gem.skill_id).filter(|eff| !eff.support) else {
+            continue;
+        };
+        let minion = match crate::minion::raised_spectre(build, skills, gem, eff) {
+            Some(_) if config_unchecked(build, "raiseSpectreEnableBuffs") => continue,
+            Some(spectre) => spectre,
+            None => match eff.minion_list.first().and_then(|kind| skills.minions.get(kind)) {
+                Some(golem) if golem.skills.iter().any(|id| id == "LightningGolemWrath") && config_checked(build, "summonLightningGolemEnableWrath") => golem,
+                _ => continue,
+            },
+        };
+        let level = GemRanker { build, skills, parser, group }.supported_rank(gem, eff, ctx, mod_db).level;
+        let (stats, row) = skills.eval_skill_stats(build.game, eff, level, 0, build.level);
+        let minion_level = match stats.get("display_minion_monster_level") {
+            Some(&level) => level as u32,
+            None => row.map_or(build.level, |row| row.level_requirement),
+        };
+        for own in minion.skills.iter().filter_map(|id| skills.effects.get(id)) {
+            let shares = own.has_skill_type("Buff") || own.id == "LightningGolemWrath";
+            if !shares || !applied.insert(own.name.as_str()) {
+                continue;
+            }
+            if let Some(id) = parser.cond_id(&format!("AffectedBy{}", own.name.replace(' ', ""))) {
+                ctx.set_condition(id, true);
+            }
+            share_minion_buffs(build, skills, parser, mod_db, own, minion_level, scale);
         }
     }
 }
@@ -1640,7 +1790,7 @@ fn with_slot_supports(
     let is_support = |gem: &redux_core::Gem| {
         skills
             .resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
-            .is_some_and(|eff| eff.support)
+            .is_some_and(|eff| eff.support && !(group.source.is_some() && eff.support_gems_only))
     };
     let mut linked = group.clone();
     for gem in groups
@@ -1714,6 +1864,7 @@ pub fn resolve_main_active_skill(
     ctx: &mut EvalContext,
     combat: &mut crate::env::CombatConfig,
     mod_db: &mut ModDb,
+    link: &mut crate::minion::MinionLink<'_>,
 ) -> Option<SkillInput> {
     let skill_set = build.active_skill_set_ref()?;
     let grp_idx = build.main_socket_group.saturating_sub(1) as usize;
@@ -1883,7 +2034,7 @@ pub fn resolve_main_active_skill(
         .map(|(_, sup)| *sup)
         .chain(implicit_supports.iter().map(|(_, sup)| *sup))
         .collect();
-    let mut accepted = accepted_supports(build.game, main_eff, &candidates).into_iter();
+    let mut accepted = accepted_supports(build.game, link.summoner.unwrap_or(main_eff), &candidates).into_iter();
     support_gems.retain(|_| accepted.next().unwrap_or(false));
     implicit_supports.retain(|_| accepted.next().unwrap_or(false));
     for (_, sup_eff) in &implicit_supports {
@@ -1912,7 +2063,7 @@ pub fn resolve_main_active_skill(
         if sup_eff.id == "SupportInfusedChannelling" {
             ctx.set_condition(parser.conds.infusion_active, true);
         }
-        if sup_eff.id == "SupportTrinity" && combat.resonance_count <= 0.0 {
+        if sup_eff.id == "SupportTrinity" && link.summoner.is_none() && combat.resonance_count <= 0.0 {
             combat.resonance_count = 50.0;
         }
         if matches!(sup_eff.id.as_str(), "SupportIntensify" | "SupportPinpoint")
@@ -1923,7 +2074,7 @@ pub fn resolve_main_active_skill(
         if sup_eff.id == "SupportOverloadedIntensity" && combat.overloaded_intensity.is_none() {
             combat.overloaded_intensity = Some(3.0);
         }
-        if sup_eff.id == "SupportInspiration" && combat.inspiration_charges.is_none() {
+        if sup_eff.id == "SupportInspiration" && link.summoner.is_none() && combat.inspiration_charges.is_none() {
             combat.inspiration_charges = Some(5.0);
         }
         if sup_eff.add_flags.iter().any(|f| f == "mine") {
@@ -1950,13 +2101,14 @@ pub fn resolve_main_active_skill(
         quality: eff_quality,
     } = ranker.supported_rank(main_gem, chosen.inherits_level_of.unwrap_or(main_eff), ctx, mod_db);
     let mut chosen_ss = main_gem.stat_set_index.unwrap_or(1);
+    let actor = if link.summoner.is_some() { ActorLevel::minion(build.level) } else { build.level.into() };
     let (mut stat_vals, mut lvl_row) = skills.eval_stat_set_stats(
         build.game,
         main_eff,
         chosen_ss,
         eff_level,
         eff_quality,
-        build.level,
+        actor,
     );
     if main_gem.stat_set_index.is_none()
         && !main_eff.extra_stat_sets.is_empty()
@@ -1970,7 +2122,7 @@ pub fn resolve_main_active_skill(
                 alt_idx,
                 eff_level,
                 eff_quality,
-                build.level,
+                actor,
             );
             if stat_vals_have_damage(&alt_stats) {
                 chosen_ss = alt_idx;
@@ -2350,7 +2502,7 @@ pub fn resolve_main_active_skill(
             && !main_eff.has_skill_type("RemoteMined")
             && !main_eff.has_skill_type("Banner"),
         damage_effectiveness: lvl_row.as_ref().and_then(|l| l.damage_effectiveness).unwrap_or(1.0),
-        base_crit_chance: lvl_row.as_ref().and_then(|l| l.crit_chance).unwrap_or(5.0),
+        base_crit_chance: lvl_row.as_ref().and_then(|l| l.crit_chance).unwrap_or(if build.game == Game::Poe1 { 0.0 } else { 5.0 }),
         base_speed: if flags.contains(ModFlags::MINE) {
             1.0 / 0.30
         } else if flags.contains(ModFlags::TRAP) {
@@ -2372,8 +2524,6 @@ pub fn resolve_main_active_skill(
         trigger_rate,
         is_triggered: is_triggered || main_eff.has_skill_type("Triggered"),
         is_minion,
-        minion_count: 1.0,
-        minion_damage_fixup: 0.0,
         eviscerate_strikes_per_charge,
         rf_life_mult: 0.0,
         rf_es_mult: 0.0,
@@ -2396,39 +2546,6 @@ pub fn resolve_main_active_skill(
         is_strike: main_eff.has_skill_type("Strike"),
         ..SkillInput::default()
     };
-
-    if is_minion {
-        let minion_key = main_gem
-            .skill_minion
-            .as_deref()
-            .filter(|k| skills.minions.contains_key(*k))
-            .or_else(|| main_eff.minion_list.first().map(String::as_str));
-        if let Some(mdef) = minion_key.and_then(|k| skills.minions.get(k)) {
-            let mlvl = lvl_row
-                .as_ref()
-                .and_then(|l| l.actor_level.map(|a| a.round() as u32))
-                .or_else(|| lvl_row.as_ref().map(|l| l.level_requirement).filter(|&r| r > 0))
-                .unwrap_or(build.level)
-                .clamp(1, 85);
-            let base_dmg = rules.monster_damage(mlvl) * mdef.damage;
-            sk.base_phys_min = (base_dmg * (1.0 - mdef.damage_spread)).round();
-            sk.base_phys_max = (base_dmg * (1.0 + mdef.damage_spread)).round();
-            sk.base_speed = 1.0 / mdef.attack_time.max(0.25);
-            sk.base_crit_chance = mdef.crit_chance.max(5.0);
-            sk.minion_damage_fixup = mdef.damage_fixup;
-            sk.minion_count = if main_gem.count > 1 {
-                main_gem.count as f64
-            } else {
-                match mdef.limit.as_deref() {
-                    Some("ActiveRagingSpiritLimit") => 20.0,
-                    Some("ActiveSkeletonLimit") => 8.0,
-                    Some("ActiveZombieLimit") => 6.0,
-                    Some("ActiveSpectreLimit") => 3.0,
-                    _ => 1.0,
-                }
-            };
-        }
-    }
 
     if is_attack {
         let base_mult = lvl_row.as_ref().and_then(|l| l.base_multiplier).unwrap_or(1.0);
@@ -2541,7 +2658,7 @@ pub fn resolve_main_active_skill(
                 global_effect: None,
                 tags,
                 ..
-            } if in_part(tags, part_no) => {
+            } if name != "MovementSpeed" && in_part(tags, part_no) => {
                 push_skill_mod(parser, mod_db, name, ty, *v, *flags, *keyword_flags, &without_part_tags(tags), 400_000);
             }
             _ => {}
@@ -2604,7 +2721,7 @@ pub fn resolve_main_active_skill(
                     mult,
                     tags,
                 } => {
-                    if !in_part(tags, part_no) {
+                    if name == "MovementSpeed" || !in_part(tags, part_no) {
                         continue;
                     }
                     let v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
@@ -2684,8 +2801,16 @@ pub fn resolve_main_active_skill(
         sk.base_chaos_dot = chaos_dot_if_decay;
     }
 
+    let mut shared_supports: Vec<redux_core::Gem> = Vec::new();
+    let mut added_minions: Vec<(String, u32)> = Vec::new();
     for (s_idx, (sup_gem, sup_eff)) in support_gems.into_iter().enumerate() {
         let rank = ranker.rank(sup_gem, sup_eff, ctx, mod_db);
+        let row = skills.eval_skill_stats(build.game, sup_eff, rank.level, rank.quality, build.level).1;
+        let requirement = row.map_or(0, |row| row.level_requirement);
+        added_minions.extend(sup_eff.added_minions.iter().map(|kind| (kind.clone(), requirement)));
+        if !shared_supports.iter().any(|gem| gem.gem_id == sup_gem.gem_id && gem.skill_id == sup_gem.skill_id) {
+            shared_supports.push(redux_core::Gem { level: rank.level, corrupt_level: 0, quality: rank.quality.percent, ..sup_gem.clone() });
+        }
         let (s_stats, _) =
             skills.eval_skill_stats(build.game, sup_eff, rank.level, rank.quality, build.level);
         if let Some(ms) = s_stats.get("support_trauma_base_duration_ms") {
@@ -2695,6 +2820,14 @@ pub fn resolve_main_active_skill(
         apply_support_stat_vals(skills, parser, sup_eff, s_stats, src_id, mod_db);
     }
     for (s_idx, (sup_lvl, sup_eff)) in implicit_supports.drain(..).enumerate() {
+        shared_supports.push(redux_core::Gem {
+            skill_id: sup_eff.id.clone(),
+            level: sup_lvl,
+            count: 1,
+            enabled: true,
+            enable_global: [true, false],
+            ..Default::default()
+        });
         let (s_stats, _) = skills.eval_skill_stats(build.game, sup_eff, sup_lvl, 0, build.level);
         if let Some(ms) = s_stats.get("support_trauma_base_duration_ms") {
             sk.trauma_duration = ms / 1000.0;
@@ -2706,6 +2839,19 @@ pub fn resolve_main_active_skill(
         apply_weapon_damage_to_spell(&mut sk, weapon, offhand_weapon.map(|(w, _)| w), parser, ctx, mod_db);
     }
     apply_stack_counts(build, parser, ctx, mod_db);
+    if link.summoner.is_none() {
+        link.summon = crate::minion::Summoning {
+            build,
+            skills,
+            gem: main_gem,
+            eff: main_eff,
+            level_requirement: lvl_row.as_ref().map_or(1, |row| row.level_requirement),
+            enemy_level: combat.enemy_level,
+            stats: &stat_vals,
+            data: &skill_data,
+        }
+        .summon(shared_supports, added_minions);
+    }
 
     Some(sk)
 }
@@ -2740,6 +2886,16 @@ fn config_choice<'a>(build: &'a Build, option: &str) -> Option<&'a str> {
         redux_core::ConfigValue::String(choice) => Some(choice),
         _ => None,
     }
+}
+
+fn config_unchecked(build: &Build, option: &str) -> bool {
+    let config = build.active_config_set_ref();
+    config.is_some_and(|c| matches!(c.inputs.get(option), Some(redux_core::ConfigValue::Bool(false))))
+}
+
+pub(crate) fn config_checked(build: &Build, option: &str) -> bool {
+    let config = build.active_config_set_ref();
+    config.is_some_and(|c| matches!(c.inputs.get(option), Some(redux_core::ConfigValue::Bool(true))))
 }
 
 pub(crate) fn config_number(build: &Build, option: &str) -> Option<f64> {
@@ -2981,7 +3137,7 @@ fn apply_socketed_item_local_skill_mods(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn push_skill_mod(
+pub(crate) fn push_skill_mod(
     parser: &ModParser,
     mod_db: &mut ModDb,
     name: &str,
@@ -3105,6 +3261,7 @@ fn push_skill_mod(
                 }
             }
             SkillModTag::WarcryPower { .. } => {}
+            SkillModTag::MinionSide => mod_tags.push(ModTag::MinionSide),
             SkillModTag::SkillPart { .. } => return,
             SkillModTag::DistanceRamp { from, to } => mod_tags.push(ModTag::Ramp {
                 stat: parser.stats.enemy_distance,

@@ -119,6 +119,7 @@ pub struct CombatConfig {
     pub disable_ehp_gain_on_block: bool,
     pub enemy_chill_effect: f64,
     pub override_fortification: Option<f64>,
+    pub enemy_resists: [Option<f64>; 3],
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -178,8 +179,6 @@ pub struct SkillInput {
     pub trigger_rate: Option<f64>,
     pub is_triggered: bool,
     pub is_minion: bool,
-    pub minion_count: f64,
-    pub minion_damage_fixup: f64,
     pub eviscerate_strikes_per_charge: f64,
     pub rf_life_mult: f64,
     pub rf_es_mult: f64,
@@ -281,8 +280,6 @@ impl Default for SkillInput {
             trigger_rate: None,
             is_triggered: false,
             is_minion: false,
-            minion_count: 1.0,
-            minion_damage_fixup: 0.0,
             eviscerate_strikes_per_charge: 0.0,
             rf_life_mult: 0.0,
             rf_es_mult: 0.0,
@@ -364,6 +361,8 @@ pub struct CalcedBase {
     pub gear_block: f64,
     pub main_weapon_crit: f64,
     pub main_weapon_phys: (f64, f64),
+    pub main_weapon: Option<LocalWeaponStats>,
+    pub off_weapon: Option<(LocalWeaponStats, String)>,
     pub movement_penalty: f64,
     pub resist_penalty: f64,
     pub chaos_resist_penalty: f64,
@@ -383,9 +382,14 @@ pub struct CalcedBase {
     pub condition_flags: Vec<(redux_mods::StatId, CondId)>,
     pub boosted: Option<CondId>,
     pub leeching_energy_shield: Option<CondId>,
+    pub minion: Option<Box<crate::minion::MinionBase>>,
 }
 
 impl CalcedBase {
+    pub fn minion_skill(&self) -> Option<(u32, &SkillInput)> {
+        self.minion.as_ref().map(|minion| (minion.base.level, &minion.base.skill))
+    }
+
     pub fn compile(
         build: &Build,
         tree: Option<&PassiveTree>,
@@ -787,8 +791,10 @@ impl CalcedBase {
                     continue;
                 }
                 if build.game == Game::Poe1
-                    && (lower_text.starts_with("allies within ") || lower_text.starts_with("nearby allies "))
+                    && shares_only_with_allies(&lower_text)
                 {
+                    let shared = parser.parse_line(&format!("{ALLY_LINE}{lower_text}"), 100_000 + item.id).mods;
+                    mod_db.extend(shared.into_iter().filter(|m| m.stat.minion_stat().is_some()));
                     continue;
                 }
                 let mut parsed = parser.parse_line(parse_target, 100_000 + item.id);
@@ -1007,8 +1013,16 @@ impl CalcedBase {
                     continue;
                 }
                 for line in blk.text.lines() {
-                    let parsed = parser.parse_line(line, 900_000);
-                    mod_db.extend(parsed.mods);
+                    let mut parsed = parser.parse_line(line, 900_000);
+                    let lower = line.trim().to_ascii_lowercase();
+                    let only_allies = shares_only_with_allies(&lower) && build.game == Game::Poe1;
+                    if only_allies {
+                        parsed = parser.parse_line(&format!("{ALLY_LINE}{lower}"), 900_000);
+                        if !parsed.recognized {
+                            parsed = parser.parse_line(&format!("you and {lower}"), 900_000);
+                        }
+                    }
+                    mod_db.extend(parsed.mods.into_iter().filter(|m| !only_allies || m.stat.minion_stat().is_some()));
                 }
             }
             apply_config_map(
@@ -1054,6 +1068,11 @@ impl CalcedBase {
 
         if enemy.is_boss {
             ctx.set_condition(parser.conds.enemy_rare_or_unique, true);
+        }
+        if let Some(id) = parser.cond_id("EnemyPinnacleBoss") {
+            let chosen = build.active_config_set_ref().and_then(|cs| cs.inputs.get("enemyIsBoss"));
+            let lesser = matches!(chosen, Some(ConfigValue::String(kind)) if kind == "Boss" || kind == "None");
+            ctx.set_condition(id, enemy.is_boss && !lesser);
         }
 
         let mut max_life_flask_recovery = 0.0f64;
@@ -1259,12 +1278,14 @@ impl CalcedBase {
             }
         }
         let mut reservation = ReservationSummary::default();
+        let mut link = crate::minion::MinionLink::default();
         if let Some(sk_db) = skills {
             combat.sands_of_time_speed = crate::skill_eval::config_number(build, "sandsOfTimeSpeed").unwrap_or(30.0).clamp(1.0, 60.0);
             let chilled = build.active_config_set_ref().and_then(|set| set.inputs.get("conditionChilled"));
             if matches!(chilled, Some(ConfigValue::Bool(true))) {
                 combat.self_chill = Some(crate::skill_eval::config_number(build, "conditionChilledEffect").unwrap_or(10.0));
             }
+            crate::minion::add_worn_curse_effect(build, sk_db, parser, &mut mod_db);
             reservation = apply_global_auras_and_buffs(
                 build,
                 sk_db,
@@ -1295,6 +1316,7 @@ impl CalcedBase {
                 &mut ctx,
                 &mut combat,
                 &mut mod_db,
+                &mut link,
             ) {
                 ctx.flags = resolved.flags;
                 ctx.keyword_flags = resolved.keyword_flags;
@@ -1349,6 +1371,10 @@ impl CalcedBase {
         apply_shrines(build, parser, &ctx, &mut mod_db);
         apply_pantheon(build, parser, &mut mod_db);
         apply_party_effects(build, parser, &ctx, &mut mod_db);
+        crate::minion::add_chaotic_might(parser, &mut mod_db);
+        if build.game == Game::Poe1 && crate::skill_eval::config_checked(build, "conditionEnemyOnProfaneGround") {
+            mod_db.add(Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Inc, 100.0).with_source(900_000));
+        }
         apply_guardian_items(build, parser, &ctx, &mut mod_db);
 
         if let Some(bandit) = build.bandit.as_deref() {
@@ -1372,7 +1398,7 @@ impl CalcedBase {
             }
         }
 
-        Self {
+        let mut base = Self {
             game: build.game,
             rules,
             level: build.level.max(1),
@@ -1390,6 +1416,8 @@ impl CalcedBase {
             gear_block,
             main_weapon_crit: main_weapon.map_or(0.0, |w| w.crit_chance),
             main_weapon_phys: main_weapon.map_or((0.0, 0.0), |w| (w.phys_min, w.phys_max)),
+            main_weapon,
+            off_weapon: offhand_weapon.map(|(w, class)| (w, class.to_string())),
             movement_penalty,
             resist_penalty,
             chaos_resist_penalty,
@@ -1409,7 +1437,12 @@ impl CalcedBase {
             condition_flags: parser.condition_flags(),
             boosted: parser.cond_id("Boosted"),
             leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),
+            minion: None,
+        };
+        if let (Some(db), Some(summon)) = (skills, &link.summon) {
+            base.minion = crate::minion::minion_base(&mut base, build, db, parser, bases, summon).map(Box::new);
         }
+        base
     }
 }
 
@@ -2172,6 +2205,10 @@ fn apply_unnatural_instinct(
     granting
 }
 
+fn shares_only_with_allies(line: &str) -> bool {
+    ["allies within ", "nearby allies ", "nearby allies' "].iter().any(|prefix| line.starts_with(prefix))
+}
+
 fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
     const SLOTS: [&str; 6] = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots"];
     if build.game != Game::Poe1 {
@@ -2257,13 +2294,16 @@ fn apply_party_effects(build: &Build, parser: &ModParser, ctx: &EvalContext, mod
             "INC" => ModType::Inc,
             "MORE" => ModType::More,
             "FLAG" => ModType::Flag,
+            "MAX" => ModType::Override,
             _ => continue,
         };
         let value = if value == "true" { 1.0 } else { value.parse().unwrap_or(0.0) };
         let unscalable = ty == ModType::Flag || line.contains("unscalable=true");
         let scale = if unscalable { 1.0 } else { (effect.parse().unwrap_or(100.0) + inc) / 100.0 * more };
         for stat in parser.resolve_pob_stat(name, None) {
-            mod_db.add(Modifier::new(stat, ty, scale_buff_value(name, value, scale)).with_source(710_000));
+            let shared = Modifier::new(stat, ty, scale_buff_value(name, value, scale)).with_source(710_000);
+            mod_db.add(shared.clone().on_minion());
+            mod_db.add(shared);
         }
     }
 }

@@ -58,6 +58,7 @@ pub enum SkillModTag {
     DistanceRamp { from: (f32, f32), to: (f32, f32) },
     SkillType { name: String, neg: bool },
     WarcryPower { div: f64, limit: Option<f64> },
+    MinionSide,
     SkillPart { parts: Vec<u32>, neg: bool },
 }
 
@@ -146,8 +147,14 @@ pub struct MinionDef {
     pub damage_spread: f64,
     pub attack_time: f64,
     pub crit_chance: f64,
-    pub damage_fixup: f64,
     pub limit: Option<String>,
+    pub weapon_type: Option<String>,
+    pub damage_ignores_attack_speed: bool,
+    pub hostile: bool,
+    pub skills: Vec<String>,
+    pub mods: Vec<SkillModMapping>,
+    pub player_buffs: Vec<SkillModMapping>,
+    pub minion_buffs: Vec<SkillModMapping>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -159,8 +166,11 @@ pub struct GrantedEffectDef {
     pub skill_types: Vec<String>,
     pub minion_skill_types: Vec<String>,
     pub ignore_minion_types: bool,
+    pub support_gems_only: bool,
     pub minion_list: Vec<String>,
     pub added_minions: Vec<String>,
+    pub minion_uses: Vec<String>,
+    pub minion_has_item_set: bool,
     pub base_flags: Vec<String>,
     pub add_flags: Vec<String>,
     pub add_skill_types: Vec<String>,
@@ -199,6 +209,35 @@ pub struct GemQuality {
 impl From<u32> for GemQuality {
     fn from(percent: u32) -> Self {
         Self { percent, extra_effect: false }
+    }
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ActorLevel {
+    level: u32,
+    minion: bool,
+}
+
+impl ActorLevel {
+    pub fn minion(level: u32) -> Self {
+        Self { level, minion: true }
+    }
+
+    fn resolve(self, row: &SkillLevelDef, granted: Option<&SkillLevelDef>) -> f64 {
+        let own = self.level.max(1) as f64;
+        if self.minion {
+            return own;
+        }
+        row.actor_level
+            .filter(|&l| l > 0.0)
+            .or_else(|| granted.map(|g| g.level_requirement as f64).filter(|&l| l > 0.0))
+            .unwrap_or(own)
+    }
+}
+
+impl From<u32> for ActorLevel {
+    fn from(level: u32) -> Self {
+        Self { level, minion: false }
     }
 }
 
@@ -327,6 +366,8 @@ pub struct SkillDatabase {
     pub effects: FxHashMap<String, GrantedEffectDef>,
     pub global_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
     pub minions: FxHashMap<String, MinionDef>,
+    pub monster_damage: Vec<f64>,
+    pub ally_damage: Vec<f64>,
     pub skill_type_ids: FxHashMap<String, u32>,
     gem_by_effect: FxHashMap<String, String>,
     gem_by_variant: FxHashMap<String, String>,
@@ -369,12 +410,21 @@ impl SkillDatabase {
             db.global_stat_map = parse_stat_map_block(&src, false);
         }
 
-        let minions_path = data_dir.join("Minions.lua");
-        if minions_path.is_file() {
-            let src = std::fs::read_to_string(&minions_path)?;
-            for m in parse_minions_lua(&src) {
+        for (file, limit) in [("Minions.lua", None), ("Spectres.lua", Some("ActiveSpectreLimit"))] {
+            let path = data_dir.join(file);
+            if !path.is_file() {
+                continue;
+            }
+            for mut m in parse_minions_lua(&std::fs::read_to_string(&path)?) {
+                m.limit = limit.map(str::to_string).or(m.limit);
                 db.minions.insert(m.id.clone(), m);
             }
+        }
+        let misc_path = data_dir.join("Misc.lua");
+        if misc_path.is_file() {
+            let src = std::fs::read_to_string(&misc_path)?;
+            db.monster_damage = number_table(&src, "data.monsterDamageTable = {");
+            db.ally_damage = number_table(&src, "data.monsterAllyDamageTable = {");
         }
 
         let skills_dir = data_dir.join("Skills");
@@ -382,10 +432,6 @@ impl SkillDatabase {
             for entry in std::fs::read_dir(&skills_dir)? {
                 let path = entry?.path();
                 if path.extension().and_then(|s| s.to_str()) != Some("lua") {
-                    continue;
-                }
-                let fname = path.file_name().and_then(|s| s.to_str()).unwrap_or("");
-                if fname.starts_with("spectre") || fname.starts_with("minion") {
                     continue;
                 }
                 let src = std::fs::read_to_string(&path)?;
@@ -527,7 +573,7 @@ impl SkillDatabase {
         eff: &GrantedEffectDef,
         level: u32,
         quality: impl Into<GemQuality>,
-        char_level: u32,
+        actor: impl Into<ActorLevel>,
     ) -> (FxHashMap<String, f64>, Option<SkillLevelDef>) {
         let mut out: FxHashMap<String, f64> = FxHashMap::default();
         add_quality_stats(&mut out, eff, quality.into());
@@ -578,11 +624,8 @@ impl SkillDatabase {
             return (out, merged);
         };
 
-        let actor_level = lvl_row
-            .actor_level
-            .filter(|&l| l > 0.0)
-            .or_else(|| ge_lvl.map(|g| g.level_requirement as f64).filter(|&l| l > 0.0))
-            .unwrap_or(char_level.max(1) as f64);
+        let actor: ActorLevel = actor.into();
+        let actor_level = actor.resolve(lvl_row, ge_lvl);
 
         let mut avail_eff: Option<f64> = None;
         for (idx, stat_name) in eff.stats.iter().enumerate() {
@@ -619,13 +662,13 @@ impl SkillDatabase {
         stat_set_index: u32,
         level: u32,
         quality: impl Into<GemQuality>,
-        char_level: u32,
+        actor: impl Into<ActorLevel>,
     ) -> (FxHashMap<String, f64>, Option<SkillLevelDef>) {
         if stat_set_index <= 1 {
-            return self.eval_skill_stats(game, eff, level, quality, char_level);
+            return self.eval_skill_stats(game, eff, level, quality, actor);
         }
         let Some(ss) = eff.extra_stat_sets.get((stat_set_index - 2) as usize) else {
-            return self.eval_skill_stats(game, eff, level, quality, char_level);
+            return self.eval_skill_stats(game, eff, level, quality, actor);
         };
         let mut out: FxHashMap<String, f64> = FxHashMap::default();
         add_quality_stats(&mut out, eff, quality.into());
@@ -668,11 +711,8 @@ impl SkillDatabase {
         let Some(lvl_row) = ss_lvl else {
             return (out, merged);
         };
-        let actor_level = lvl_row
-            .actor_level
-            .filter(|&l| l > 0.0)
-            .or_else(|| ge_lvl.map(|g| g.level_requirement as f64).filter(|&l| l > 0.0))
-            .unwrap_or(char_level.max(1) as f64);
+        let actor: ActorLevel = actor.into();
+        let actor_level = actor.resolve(lvl_row, ge_lvl);
         let mut avail_eff: Option<f64> = None;
         for (idx, stat_name) in ss.stats.iter().enumerate() {
             let raw = lvl_row.values.get(idx).copied().unwrap_or(1.0);
@@ -833,6 +873,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
     let mut in_weapon_types = false;
     let mut in_minion_list = false;
     let mut in_added_minions = false;
+    let mut in_minion_uses = false;
     let mut in_levels = false;
     let mut in_parts = false;
     let mut parts_seen = 0u32;
@@ -947,6 +988,14 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_minion_list = true;
             continue;
         }
+        if line == "minionUses = {" {
+            in_minion_uses = true;
+            continue;
+        }
+        if line == "minionHasItemSet = true," {
+            eff.minion_has_item_set = true;
+            continue;
+        }
         if line == "addMinionList = {" {
             in_added_minions = true;
             continue;
@@ -1056,6 +1105,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_add_flags = false;
             in_minion_list = false;
             in_added_minions = false;
+            in_minion_uses = false;
             in_levels = false;
             continue;
         }
@@ -1106,9 +1156,15 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             }
             continue;
         }
-        if in_minion_list || in_added_minions {
+        if in_minion_list || in_added_minions || in_minion_uses {
             if let Some(m) = extract_between(line, "\"", "\"") {
-                let list = if in_minion_list { &mut eff.minion_list } else { &mut eff.added_minions };
+                let list = if in_minion_list {
+                    &mut eff.minion_list
+                } else if in_added_minions {
+                    &mut eff.added_minions
+                } else {
+                    &mut eff.minion_uses
+                };
                 list.push(m.to_string());
             }
             continue;
@@ -1156,6 +1212,8 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.minion_skill_types = skill_type_names(line);
             } else if line == "ignoreMinionTypes = true," {
                 eff.ignore_minion_types = true;
+            } else if line == "supportGemsOnly = true," {
+                eff.support_gems_only = true;
             } else if line.starts_with("addSkillTypes = {") {
                 eff.add_skill_types = skill_type_names(line);
             } else if line.starts_with("requireSkillTypes = {") {
@@ -1477,7 +1535,86 @@ fn parse_skill_part(arg: &str) -> Option<SkillModTag> {
     })
 }
 
+fn number_table(src: &str, start: &str) -> Vec<f64> {
+    extract_between(src, start, "}")
+        .map(|list| list.split(',').filter_map(|n| n.trim().parse().ok()).collect())
+        .unwrap_or_default()
+}
+
+fn call_arguments(text: &str) -> Option<&str> {
+    let mut depth = 1;
+    let end = text.find(|c| {
+        depth += match c {
+            '(' => 1,
+            ')' => -1,
+            _ => 0,
+        };
+        depth == 0
+    })?;
+    Some(&text[..end])
+}
+
+fn parse_minion_modifier(inner: &str) -> Option<SkillModMapping> {
+    let args = split_top_level_args(inner);
+    let table = args.get(2)?.trim();
+    let (head, call, is_flag) = match table.split_once("mod = mod(") {
+        Some((head, call)) => (head, call, false),
+        None => table.split_once("mod = flag(").map(|(head, call)| (head, call, true))?,
+    };
+    let own = split_top_level_args(call_arguments(call)?);
+    let (summoner, own): (Vec<&str>, Vec<&str>) =
+        own.iter().map(|arg| arg.trim()).partition(|arg| arg.starts_with('{') && arg.contains("actor = \"parent\""));
+    let own = match (is_flag, own.as_slice()) {
+        (true, [name, tags @ ..]) => [&[*name, "\"FLAG\"", "true", "0", "0"], tags].concat(),
+        _ => own,
+    };
+    let SkillModMapping::Mod { name, ty, value, flags, keyword_flags, tags: own_tags, .. } =
+        parse_mod_call(&format!("{})", own.join(", ")))?
+    else {
+        return None;
+    };
+    let outer: Vec<String> = ["\"MinionModifier\"", "\"FLAG\"", "true", "0", "0"]
+        .into_iter()
+        .map(str::to_string)
+        .chain(args.iter().skip(3).map(|arg| arg.trim()).filter(|arg| arg.starts_with('{')).map(str::to_string))
+        .chain(summoner.iter().map(|tag| tag.replace("actor = \"parent\", ", "").replace("ActorCondition", "Condition")))
+        .collect();
+    let SkillModMapping::Mod { mut tags, global_effect, .. } = parse_mod_call(&format!("{})", outer.join(", ")))? else {
+        return None;
+    };
+    tags.push(SkillModTag::MinionSide);
+    if let Some(kind) = extract_str_field(head, "type = \"") {
+        tags.push(SkillModTag::Condition { var: format!("MinionType:{kind}"), neg: false });
+    }
+    tags.extend(own_tags);
+    Some(SkillModMapping::Mod {
+        name: format!("Minion:{name}"),
+        ty,
+        value,
+        flags,
+        keyword_flags,
+        global_effect,
+        div: 1.0,
+        mult: 1.0,
+        tags,
+    })
+}
+
+fn own_side(shared: &SkillModMapping) -> Option<SkillModMapping> {
+    let mut own = shared.clone();
+    let SkillModMapping::Mod { name, tags, .. } = &mut own else {
+        return None;
+    };
+    *name = name.strip_prefix("Minion:")?.to_string();
+    let side = tags.iter().position(|tag| matches!(tag, SkillModTag::MinionSide))?;
+    tags.drain(..=side);
+    Some(own)
+}
+
 fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
+    if inner.starts_with("\"MinionModifier\", \"LIST\"") {
+        return parse_minion_modifier(inner);
+    }
     if inner.starts_with("\"SupportedGemProperty\"") {
         return parse_gem_property(inner);
     }
@@ -1642,6 +1779,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 });
             }
             "MeleeProximity" => {}
+            "Limit" => tags.push(SkillModTag::TotalLimit(extract_num_field(arg, "limit = ")?)),
             "SkillPart" => tags.push(parse_skill_part(arg)?),
             _ => return None,
         }
@@ -1847,6 +1985,7 @@ fn extract_num_field(line: &str, prefix: &str) -> Option<f64> {
 fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
     let mut out = Vec::new();
     let mut cur: Option<MinionDef> = None;
+    let mut in_skills = false;
     for raw in src.lines() {
         let line = raw.trim();
         if let Some(after) = line.strip_prefix("minions[\"") {
@@ -1870,7 +2009,34 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
         let Some(m) = cur.as_mut() else {
             continue;
         };
-        if let Some(v) = extract_str_field(line, "name = \"") {
+        if line == "skillList = {" {
+            in_skills = true;
+        } else if line.starts_with('}') {
+            in_skills = false;
+        } else if in_skills {
+            m.skills.extend(extract_between(line, "\"", "\"").map(str::to_string));
+        } else if let Some(inner) = line.strip_prefix("mod(").filter(|call| call.contains("Modifier\", \"LIST\"")) {
+            if inner.contains("MonsterTag") {
+                continue;
+            }
+            let Some(shared) = parse_minion_modifier(inner) else {
+                continue;
+            };
+            if !inner.starts_with("\"MinionModifier\"") {
+                m.player_buffs.extend(own_side(&shared));
+            }
+            if !inner.starts_with("\"PlayerModifier\"") {
+                m.minion_buffs.push(shared);
+            }
+        } else if let Some(inner) = line.strip_prefix("mod(") {
+            m.mods.extend(call_arguments(inner).and_then(|args| parse_mod_call(&format!("{args})"))));
+        } else if let Some(v) = extract_str_field(line, "weaponType1 = \"") {
+            m.weapon_type = Some(v);
+        } else if line == "baseDamageIgnoresAttackSpeed = true," {
+            m.damage_ignores_attack_speed = true;
+        } else if line == "hostile = true," {
+            m.hostile = true;
+        } else if let Some(v) = extract_str_field(line, "name = \"") {
             m.name = v;
         } else if let Some(v) = extract_num_field(line, "damage = ") {
             m.damage = v;
@@ -1880,8 +2046,6 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             m.attack_time = v;
         } else if let Some(v) = extract_num_field(line, "critChance = ") {
             m.crit_chance = v;
-        } else if let Some(v) = extract_num_field(line, "damageFixup = ") {
-            m.damage_fixup = v;
         } else if let Some(v) = extract_str_field(line, "limit = \"") {
             m.limit = Some(v);
         }
