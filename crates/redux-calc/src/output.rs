@@ -1,5 +1,19 @@
 use serde::{Deserialize, Serialize};
 
+#[derive(Clone, Copy, Debug, Default)]
+pub struct HitSource {
+    pub uses_per_second: f64,
+    pub combined_damage: f64,
+    pub crit_damage: f64,
+    pub ailment_threshold: f64,
+    pub shock_chance: f64,
+    pub ignite_chance: f64,
+    pub ignite_damage: f64,
+    pub freeze_buildup: f64,
+    pub freeze_duration_mult: f64,
+    pub energy_more: f64,
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct CalcOutput {
     pub str_stat: f64,
@@ -56,4 +70,8 @@ pub struct CalcOutput {
     pub total_dot_dps: f64,
     pub combined_dps: f64,
     pub minion_combined_dps: f64,
+    #[serde(skip)]
+    pub minion_life: f64,
+    #[serde(skip)]
+    pub hit_source: HitSource,
 }

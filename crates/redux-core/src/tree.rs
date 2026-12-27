@@ -44,6 +44,8 @@ pub struct Node {
     pub stats: Vec<String>,
     pub effect_options: FxHashMap<u32, Vec<String>>,
     pub class_options: FxHashMap<String, Vec<String>>,
+    pub is_free_allocate: bool,
+    pub apply_to_armour: bool,
     pub neighbors: Vec<NodeIdx>,
 }
 
@@ -57,6 +59,25 @@ pub struct PassiveTree {
     by_ascendancy_notable_name: FxHashMap<String, NodeIdx>,
     class_starts: FxHashMap<u32, NodeIdx>,
     class_starts_by_name: FxHashMap<String, NodeIdx>,
+}
+
+fn orbit_angle(nodes_in_orbit: u32, index: usize) -> f64 {
+    const SIXTEEN: [f64; 16] =
+        [0.0, 30.0, 45.0, 60.0, 90.0, 120.0, 135.0, 150.0, 180.0, 210.0, 225.0, 240.0, 270.0, 300.0, 315.0, 330.0];
+    let degrees = match nodes_in_orbit {
+        16 => SIXTEEN[index % 16],
+        40 => {
+            let (quarter, step) = (index % 40 / 10, index % 10);
+            let within = match step {
+                0..=4 => step as f64 * 10.0,
+                5 => 45.0,
+                _ => (step - 1) as f64 * 10.0,
+            };
+            quarter as f64 * 90.0 + within
+        }
+        count => 360.0 * index as f64 / f64::from(count.max(1)),
+    };
+    degrees.to_radians()
 }
 
 #[derive(Deserialize)]
@@ -110,6 +131,10 @@ struct RawNode {
     is_mastery: bool,
     #[serde(default)]
     is_ascendancy_start: bool,
+    #[serde(default)]
+    is_free_allocate: bool,
+    #[serde(default)]
+    apply_to_armour: bool,
     #[serde(default)]
     is_multiple_choice_option: bool,
     #[serde(default)]
@@ -184,7 +209,7 @@ impl PassiveTree {
                             v.get("x").and_then(serde_json::Value::as_f64),
                             v.get("y").and_then(serde_json::Value::as_f64),
                         ) {
-                            group_pos.insert(idx as u32, (x, y));
+                            group_pos.insert(idx as u32 + 1, (x, y));
                         }
                     }
                 }
@@ -353,8 +378,7 @@ impl PassiveTree {
                 let orb = raw_node.orbit.unwrap_or(0);
                 let oidx = raw_node.orbit_index.unwrap_or(0);
                 let rad = orbit_radii.get(orb).copied().unwrap_or(0.0);
-                let spo = skills_per_orbit.get(orb).copied().unwrap_or(1).max(1) as f64;
-                let angle = std::f64::consts::TAU * (oidx as f64) / spo;
+                let angle = orbit_angle(skills_per_orbit.get(orb).copied().unwrap_or(1), oidx as usize);
                 Some((gx + rad * angle.sin(), gy - rad * angle.cos()))
             });
             nodes.push(Node {
@@ -374,6 +398,8 @@ impl PassiveTree {
                     .collect(),
                 effect_options,
                 class_options,
+                is_free_allocate: raw_node.is_free_allocate,
+                apply_to_armour: raw_node.apply_to_armour,
                 neighbors: Vec::new(),
             });
         }

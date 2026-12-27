@@ -1,3 +1,4 @@
+mod ally;
 pub mod flags;
 pub mod id;
 pub mod modifier;
@@ -6,6 +7,7 @@ pub mod scaling;
 pub mod stats;
 pub mod store;
 
+pub use ally::{Ally, ALLIES};
 pub use flags::{KeywordFlags, ModFlags};
 pub use id::{CondId, StatId, StatInterner};
 pub use modifier::{ModTag, ModType, Modifier};

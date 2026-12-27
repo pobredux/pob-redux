@@ -1,4 +1,5 @@
 use redux_core::Game;
+use redux_mods::ALLIES;
 
 pub const DAMAGE_TYPES: usize = 5;
 pub const PHYSICAL: usize = 0;
@@ -29,6 +30,12 @@ pub struct IncomingType {
     pub taken_mult: f64,
     pub mana_share: f64,
     pub es_bypass: f64,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct AllyPool {
+    pub life: f64,
+    pub share: f64,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -72,6 +79,7 @@ pub struct Survival {
     pub guard: f64,
     pub guard_rate: f64,
     pub recoups: bool,
+    pub allies: [AllyPool; ALLIES.len()],
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -84,6 +92,7 @@ struct Pools {
     shared_aegis: f64,
     elemental_aegis: f64,
     guard: f64,
+    allies: [f64; ALLIES.len()],
     overkill: f64,
     remaining: f64,
 }
@@ -125,6 +134,7 @@ impl Survival {
             shared_aegis: self.shared_aegis,
             elemental_aegis: self.elemental_aegis,
             guard: self.guard,
+            allies: self.allies.map(|ally| ally.life),
             overkill: 0.0,
             remaining: 0.0,
         }
@@ -169,6 +179,11 @@ impl Survival {
     }
 
     fn drain_guards(&self, pools: &mut Pools, kind: usize, mut damage: f64) -> f64 {
+        for (left, ally) in pools.allies.iter_mut().zip(&self.allies).filter(|(left, _)| **left > 0.0) {
+            let used = (damage * ally.share).min(*left);
+            *left = self.floor(*left - used);
+            damage -= used;
+        }
         if is_elemental(kind) {
             let used = damage.min(pools.elemental_aegis);
             pools.elemental_aegis -= used;
@@ -514,6 +529,14 @@ impl Survival {
         } else if self.guard_rate > 0.0 {
             let protected = self.guard / self.guard_rate * (1.0 - self.guard_rate);
             pool = (pool - protected).max(0.0) + pool.min(protected) / (1.0 - self.guard_rate);
+        }
+        for ally in self.allies.iter().filter(|ally| ally.life > 0.0 && ally.share > 0.0) {
+            if ally.share >= 1.0 {
+                pool += ally.life;
+            } else {
+                let protected = ally.life / ally.share * (1.0 - ally.share);
+                pool = (pool - protected).max(0.0) + pool.min(protected) / (1.0 - ally.share);
+            }
         }
         pool
     }

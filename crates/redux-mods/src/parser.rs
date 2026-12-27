@@ -258,6 +258,9 @@ impl ModParser {
             return self.resolve_pob_stat(inner, None).into_iter().map(StatId::granted_by_auras).collect();
         }
         let s = self.stats;
+        if let Some(gate) = s.ailment_gate(name) {
+            return smallvec::smallvec![gate];
+        }
         let mut out = SmallVec::new();
         if let Some(slot_name) = slot {
             match (slot_name, name) {
@@ -373,6 +376,8 @@ impl ModParser {
             "PhysicalDamageTakenAsChaos" | "PhysicalDamageFromHitsTakenAsChaos" => out.push(s.phys_taken_as_chaos),
             "ManaGainAsEnergyShield" => out.push(s.mana_gain_as_es),
             "LifeGainAsEnergyShield" => out.push(s.life_gain_as_es),
+            "HalvesLifeFromStrength" => out.push(s.halves_life_from_strength),
+            "DoubledInherentAttributeBonuses" => out.push(s.doubled_attribute_bonuses),
             "LifeConvertToEnergyShield" => out.push(s.life_convert_to_es),
             "ManaGainAsArmour" => out.push(s.mana_gain_as_armour),
             "LifeGainAsArmour" => out.push(s.life_gain_as_armour),
@@ -653,6 +658,15 @@ impl ModParser {
             "CannotGainWarcryBuffs" => out.push(s.cannot_gain_warcry_buffs),
             "NoDexBonusToEvasion" => out.push(s.no_dex_evasion),
             "TakenFromCompanionBeforeYouFromDeflected" => out.push(s.companion_taken_deflected),
+            _ if crate::Ally::from_redirect(name).is_some() => {
+                out.extend(crate::Ally::from_redirect(name).map(|ally| s.ally_redirects[ally as usize]));
+            }
+            "EnergyShieldTotal" => out.push(s.energy_shield_total),
+            "GuardMaximumBasedOnEnergyShield" => out.push(s.guard_max_from_es),
+            "GuardFromLifeFlaskRecovery" => out.push(s.guard_from_life_flask),
+            "GuardFromManaFlaskRecovery" => out.push(s.guard_from_mana_flask),
+            "ManaRegenAppliesToFlaskMana" => out.push(s.mana_regen_to_flask_mana),
+            "CharmLimit" => out.push(s.charm_limit),
             "PhysicalDamageTakenFromAttacks" => out.push(s.flat_taken_attacks),
             "ShrineBuffEffect" => out.push(s.shrine_buff_effect),
             "Enemy:ElementalDamage" => out.push(s.enemy_ele_damage),
@@ -669,6 +683,11 @@ impl ModParser {
             "ScorchBase" => out.push(s.scorch_base),
             "BrittleBase" => out.push(s.brittle_base),
             "Gigantic" => out.push(s.gigantic),
+            "StrengthAddedToMinions" => out.push(s.str_to_minions),
+            "HalfStrengthAddedToMinions" => out.push(s.half_str_to_minions),
+            "StrengthAddedToCompanions" => out.push(s.str_to_companions),
+            "DexterityAddedToMinions" => out.push(s.dex_to_minions),
+            "DexterityAddedToCompanions" => out.push(s.dex_to_companions),
             "Multiplier:UnholyMightMagnitude" => out.push(s.unholy_might_magnitude),
             "GainMainHandDmgFromParent" => out.push(s.gains_parent_weapon),
             "Multiplier:MainHandDamageToAllies" => out.push(s.parent_weapon_share),
@@ -731,6 +750,9 @@ impl ModParser {
             "ShockBase" => out.push(s.shock_base),
             "EnemyShockEffect" => out.push(s.enemy_shock_effect),
             "Enemy:HasMalediction" => out.push(s.enemy_malediction),
+            "Enemy:HasMaddeningPresence" => out.push(s.enemy_maddening_presence),
+            "ChillEffectLessDamageDealt" => out.push(s.chill_less_damage_dealt),
+            "MinimumFortification" => out.push(s.min_fortification),
             "MaxBoostedUptimeRatio" => out.push(s.max_boosted_uptime),
             "Multiplier:AncestralBoostEffect" => out.push(s.ancestral_boost_effect),
             "AncestralBoostDamage" => out.push(s.ancestral_boost_damage),
@@ -803,7 +825,17 @@ impl ModParser {
             "Condition:ArcaneSurge" => out.push(s.arcane_surge_flag),
             "EnemyIgniteChance" | "IgniteChance" => out.push(s.ignite_chance),
             "EnemyShockChance" | "ShockChance" => out.push(s.shock_chance),
-            "EnemyFreezeChance" | "FreezeChance" => out.push(s.freeze_chance),
+            "EnemyFreezeBuildup" | "EnemyImmobilisationBuildup" => out.push(s.freeze_buildup),
+            "EnergyGenerated" => out.push(s.energy_generated),
+            "EnergyGeneratedFromSkill" => out.push(s.energy_generated_from_skill),
+            "EnergyRefundChance" => out.push(s.energy_refund_chance),
+            "EnergyConsumeHalfChance" => out.push(s.energy_consume_half_chance),
+            "MaximumEnergy" => out.push(s.maximum_energy),
+            "TotalCastTime" => out.push(s.total_cast_time),
+            "EnemyFreezeDuration" => out.push(s.freeze_duration),
+            "CannotFreeze" => out.push(s.cannot_freeze),
+            "CannotShock" => out.push(s.cannot_shock),
+            "AllDamageContributesToElementalAilments" => out.push(s.all_damage_elemental_ailments),
             "BleedChance" => out.push(s.bleed_chance),
             "PoisonChance" => out.push(s.poison_chance),
             "DoubleDamageChance" => out.push(s.double_damage_chance),
@@ -858,6 +890,7 @@ impl ModParser {
             "EnduranceChargesMin" => out.push(s.endurance_charges_min),
             "ArmourOnBody Armour" | "ArmourOnBodyArmour" => out.push(s.armour_on_body),
             "EvasionOnBody Armour" | "EvasionOnBodyArmour" => out.push(s.evasion_on_body),
+            "ArmourAndEvasionOnBody Armour" => out.push(s.armour_and_evasion_on_body),
             "EnergyShieldOnBody Armour" | "EnergyShieldOnBodyArmour" => out.push(s.es_on_body),
             "ArmourOnHelmet" => out.push(s.armour_on_helmet),
             "EvasionOnHelmet" => out.push(s.evasion_on_helmet),
@@ -1367,6 +1400,13 @@ impl ModParser {
         self.register_one("# to dexterity", m(s.dex_stat, ModType::Base, arg0));
         self.register_one("# to intelligence", m(s.int_stat, ModType::Base, arg0));
         self.register_many(
+            "also grants # guard",
+            &[
+                m(s.guard_absorb_rate, ModType::Base, ValueRef::Const(100.0)),
+                m(s.guard_absorb_limit, ModType::Override, arg0),
+            ],
+        );
+        self.register_many(
             "# to strength and dexterity",
             &[m(s.str_stat, ModType::Base, arg0), m(s.dex_stat, ModType::Base, arg0)],
         );
@@ -1674,8 +1714,6 @@ impl ModParser {
         self.register_one("#% reduced slowing potency of debuffs on you", m(s.slow_potency_reduced, ModType::Base, arg0));
         self.register_one("#% increased cost efficiency", m(s.cost_efficiency, ModType::Inc, arg0));
         self.register_one("#% increased mana cost efficiency", m(s.mana_cost_efficiency, ModType::Inc, arg0));
-        self.register_one("companions deal #% increased damage", m(s.minion_damage, ModType::Inc, arg0));
-        self.register_one("companions have #% increased maximum life", m(s.minion_life, ModType::Inc, arg0));
         self.register_one("#% increased physical damage", m(s.phys_damage, ModType::Inc, arg0));
         self.register_one("#% more physical damage", m(s.phys_damage, ModType::More, arg0));
         self.register_one("#% increased fire damage", m(s.fire_damage, ModType::Inc, arg0));
@@ -1961,7 +1999,6 @@ impl ModParser {
             "#% of life loss from damage taken occurs over 4 seconds instead",
             m(s.life_loss_prevented, ModType::Base, arg0),
         );
-        self.register_one("#% of damage taken bypasses energy shield", m(s.es_bypass, ModType::Base, arg0));
         self.register_one(
             "#% of chaos damage does not bypass energy shield",
             m(s.chaos_es_bypass, ModType::Base, ValueRef::NegArg(0)),
@@ -2127,7 +2164,7 @@ impl ModParser {
         self.register_one("#% chance to ignite", m(s.ignite_chance, ModType::Base, arg0));
         self.register_one("#% chance to bleed", m(s.bleed_chance, ModType::Base, arg0));
         self.register_one("#% chance to poison on hit", m(s.poison_chance, ModType::Base, arg0));
-        self.register_one("#% increased freeze buildup", m(s.freeze_chance, ModType::Inc, arg0));
+        self.register_one("#% increased freeze buildup", m(s.freeze_buildup, ModType::Inc, arg0));
         self.register_one("#% increased stun buildup", m(s.stun_buildup, ModType::Inc, arg0));
         self.register_one("#% increased stun threshold", m(s.stun_threshold, ModType::Inc, arg0));
         self.register_one("# to stun threshold", m(s.stun_threshold, ModType::Base, arg0));
@@ -2137,8 +2174,9 @@ impl ModParser {
         self.register_one("# to maximum frenzy charges", m(s.frenzy_charges_max, ModType::Base, arg0));
         self.register_one("# to maximum endurance charges", m(s.endurance_charges_max, ModType::Base, arg0));
         self.register_one("minions deal #% increased damage", m(s.minion_damage, ModType::Inc, arg0));
+        self.register_one("nearby enemies deal #% less damage", m(s.enemy_damage, ModType::More, ValueRef::NegArg(0)));
+        self.register_one("chaos resistance is doubled", m(s.chaos_resist, ModType::More, ValueRef::Const(100.0)));
         self.register_one("minions deal #% increased damage", m(s.damage.on_minion(), ModType::Inc, arg0));
-        self.register_one("minions have #% increased maximum life", m(s.minion_life, ModType::Inc, arg0));
         for stat in [s.minion_speed, s.speed.on_minion()] {
             self.register_one("minions have #% increased attack and cast speed", m(stat, ModType::Inc, arg0));
             self.register_one("minions have #% increased attack speed", mf(stat, ModType::Inc, arg0, ModFlags::ATTACK));
@@ -3168,10 +3206,6 @@ impl ModParser {
             },
         );
         self.register_one(
-            "#% of armour also applies to fire damage",
-            m(s.armour_applies_to_ele_pct, ModType::Base, arg0),
-        );
-        self.register_one(
             "elemental resistances are capped by your highest maximum elemental resistance instead",
             m(s.melding_of_the_flesh, ModType::Flag, ValueRef::Const(1.0)),
         );
@@ -3189,10 +3223,6 @@ impl ModParser {
                 m(s.cold_taken_as_fire, ModType::Base, arg0),
                 m(s.light_taken_as_fire, ModType::Base, arg0),
             ],
-        );
-        self.register_one(
-            "all damage taken bypasses energy shield",
-            m(s.es_bypass, ModType::Override, ValueRef::Const(100.0)),
         );
         self.register_one(
             "armour applies to fire, cold and lightning damage taken from hits instead of physical damage",
@@ -3278,7 +3308,7 @@ impl ModParser {
         );
         self.register_one(
             "meta skills gain #% increased energy",
-            m(s.meta_energy_gain, ModType::Inc, arg0),
+            m(s.energy_generated, ModType::Inc, arg0),
         );
         self.register_one(
             "lightning damage with non-critical strikes is lucky",

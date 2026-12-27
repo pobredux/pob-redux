@@ -57,6 +57,10 @@ pub struct ItemBaseDef {
     #[serde(default)]
     pub flask_buffs: Vec<String>,
     pub charm_buffs: Vec<String>,
+    #[serde(default)]
+    pub flask_life: f64,
+    #[serde(default)]
+    pub flask_mana: f64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]

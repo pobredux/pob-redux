@@ -160,12 +160,7 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
             item.corrupted = true;
             continue;
         }
-        if let Some(radius) = line.strip_prefix("Radius: ") {
-            item.radius = Some(radius.trim().to_string());
-            continue;
-        }
-        if let Some(limit) = line.strip_prefix("Limited to: ") {
-            item.limit = limit.split_whitespace().next().and_then(|n| n.parse().ok());
+        if parse_jewel_field(&mut item, line) {
             continue;
         }
         if line == "Fractured Item" {
@@ -243,7 +238,22 @@ fn is_known_header_line(line: &str) -> bool {
     )
 }
 
+fn parse_jewel_field(item: &mut Item, line: &str) -> bool {
+    if let Some(radius) = line.strip_prefix("Radius: ") {
+        item.radius = Some(radius.trim().to_string());
+        return true;
+    }
+    if let Some(limit) = line.strip_prefix("Limited to: ") {
+        item.limit = limit.split_whitespace().next().and_then(|n| n.parse().ok());
+        return true;
+    }
+    false
+}
+
 fn parse_header_field(item: &mut Item, line: &str) -> bool {
+    if parse_jewel_field(item, line) {
+        return true;
+    }
     if let Some(v) = line.strip_prefix("Item Level:") {
         item.item_level = v.trim().parse().unwrap_or(0);
         return true;

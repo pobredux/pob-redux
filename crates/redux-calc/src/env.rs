@@ -1,4 +1,5 @@
 use redux_core::{Build, ConfigValue, Game, Item, ItemRarity, PassiveTree};
+use crate::passive_radius::PassiveEffects;
 use redux_data::{ConqueredKind, ConqueredNode, ItemBaseDef, ItemBaseIndex, SkillDatabase, TimelessJewel, ALLY_LINE};
 use crate::gear_state::{attribute_conditions, AttributeOrder};
 use redux_mods::{
@@ -36,6 +37,7 @@ pub struct EnemyConfig {
     pub fire_pen: f64,
     pub cold_pen: f64,
     pub lightning_pen: f64,
+    pub poise_threshold_more: f64,
 }
 
 impl EnemyConfig {
@@ -71,6 +73,7 @@ impl EnemyConfig {
             fire_pen: ele_pen,
             cold_pen: ele_pen,
             lightning_pen: ele_pen,
+            poise_threshold_more: 6.0 * 9.38,
         }
     }
 }
@@ -119,6 +122,8 @@ pub struct CombatConfig {
     pub pride_max_effect: bool,
     pub disable_ehp_gain_on_block: bool,
     pub enemy_chill_effect: f64,
+    pub enemy_sap_effect: f64,
+    pub enemy_debilitated: bool,
     pub override_fortification: Option<f64>,
     pub enemy_resists: [Option<f64>; 3],
 }
@@ -178,6 +183,8 @@ pub struct SkillInput {
     pub cooldown: f64,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
+    #[serde(skip)]
+    pub meta_trigger: Option<Box<crate::meta_trigger::MetaTrigger>>,
     pub is_triggered: bool,
     pub is_minion: bool,
     pub eviscerate_strikes_per_charge: f64,
@@ -283,6 +290,7 @@ impl Default for SkillInput {
             cooldown: 0.0,
             stored_uses: 1.0,
             trigger_rate: None,
+            meta_trigger: None,
             is_triggered: false,
             is_minion: false,
             eviscerate_strikes_per_charge: 0.0,
@@ -392,6 +400,7 @@ pub struct CalcedBase {
     pub boosted: Option<CondId>,
     pub leeching_energy_shield: Option<CondId>,
     pub minion: Option<Box<crate::minion::MinionBase>>,
+    pub ally_lives: crate::ally_life::AllyLives,
 }
 
 impl CalcedBase {
@@ -433,6 +442,8 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
+        let connected = crate::passive_radius::without_orphans(build, tree);
+        let build = connected.as_ref();
         let mut other_sets: Vec<WeaponSetContext> = Vec::new();
         if skills.is_some() {
             for swapped in other_weapon_set_builds(build) {
@@ -445,8 +456,19 @@ impl CalcedBase {
                 }
             }
         }
-        Self::compile_stage(build, tree, bases, skills, parser, stat_count, base_attrs, skill, Some(&other_sets))
-            .unwrap_or_else(|_| unreachable!("only a swapped weapon set stops before buffs"))
+        let stage = |build: &Build| {
+            Self::compile_stage(build, tree, bases, skills, parser, stat_count, base_attrs, skill.clone(), Some(&other_sets))
+        };
+        let mut base =
+            stage(build).unwrap_or_else(|_| unreachable!("only a swapped weapon set stops before buffs"));
+        if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
+            base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
+        }
+        if let Some(skills) = skills {
+            base.ally_lives =
+                crate::ally_life::AllyLives::resolve(&base, build, skills, parser, |summoner| stage(summoner).ok());
+        }
+        base
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -481,6 +503,8 @@ impl CalcedBase {
         let mut offhand_weapon: Option<(LocalWeaponStats, &str)> = None;
         let mut mastery_counts: Vec<(redux_mods::StatId, f64)> = Vec::new();
         let mut conquest = Conquest::default();
+        let mut passive_effects = PassiveEffects::default();
+        let mut granted_passives = rustc_hash::FxHashSet::default();
 
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
             let ws = build.active_weapon_set();
@@ -511,6 +535,13 @@ impl CalcedBase {
             mastery_counts.extend(
                 parser.named_multiplier("AllocatedMastery").map(|stat| (stat, masteries.values().sum::<f64>())),
             );
+            let connected = spec
+                .allocated
+                .iter()
+                .filter_map(|&id| tree.node_by_id(id))
+                .filter(|n| n.apply_to_armour && n.kind == redux_core::NodeKind::Notable)
+                .count() as f64;
+            mastery_counts.extend(parser.named_multiplier("AllocatedConnectedNotable").map(|stat| (stat, connected)));
             mastery_counts.extend(masteries.iter().filter_map(|(name, count)| {
                 let var = format!("Allocated{}", name.replace(' ', ""));
                 Some((parser.named_multiplier(&var)?, *count))
@@ -535,7 +566,9 @@ impl CalcedBase {
                     }
                 }
             }
-            let small_scale = 1.0 + small_effect_inc / 100.0;
+            passive_effects = PassiveEffects::new(build, tree, parser, small_effect_inc);
+            granted_passives.extend(spec.allocated.iter().copied());
+            let mut node_mods: Vec<Modifier> = Vec::new();
             let mut idx_node = 0usize;
             while idx_node < resolved_nodes.len() {
                 let (node_id, ref line) = resolved_nodes[idx_node];
@@ -558,12 +591,6 @@ impl CalcedBase {
                         continue;
                     }
                 }
-                let is_scalable_small = small_effect_inc > 0.0
-                    && tree.node_by_id(node_id).is_some_and(|n| {
-                        n.kind == redux_core::NodeKind::Normal
-                            && n.ascendancy.is_none()
-                            && !n.name.eq_ignore_ascii_case("Attribute")
-                    });
                 let mut parsed = parser.parse_line(line, node_id);
                 if !parsed.recognized {
                     let mut joined = line.trim().to_string();
@@ -585,13 +612,12 @@ impl CalcedBase {
                 for conversion in conversions {
                     conversion.apply(&mut parsed.mods, spec.node_overrides.contains_key(&node_id));
                 }
-                for mut m in parsed.mods {
-                    if is_scalable_small
-                        && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More)
-                    {
-                        m.value = (m.value * small_scale).trunc();
+                node_mods.extend(parsed.mods);
+                if resolved_nodes.get(idx_node + 1).is_none_or(|(next, _)| *next != node_id) {
+                    if let Some(node) = tree.node_by_id(node_id) {
+                        passive_effects.apply(node, tree, &mut node_mods);
                     }
-                    mod_db.add(m);
+                    mod_db.extend(node_mods.drain(..));
                 }
                 idx_node += 1;
             }
@@ -649,8 +675,10 @@ impl CalcedBase {
                 active_flasks.push((slot, item, base_def));
                 continue;
             }
+            if slot.starts_with("Charm") {
+                continue;
+            }
             if build.game == Game::Poe2
-                && !slot.starts_with("Charm")
                 && !slot.contains("Jewel")
                 && !slot.contains("Abyssal")
             {
@@ -659,8 +687,10 @@ impl CalcedBase {
 
             if slot == "Body Armour" {
                 no_life_on_body = !item.all_mod_lines().any(|l| {
-                    l.tags.iter().any(|t| t == "life")
-                        || l.text.to_ascii_lowercase().contains("life")
+                    let text = l.text.to_ascii_lowercase();
+                    text.contains("life")
+                        && !text.contains("life modifier")
+                        && !NOT_BODY_LIFE_LINES.iter().any(|part| text.contains(part))
                 });
             }
 
@@ -763,10 +793,13 @@ impl CalcedBase {
                     }
                 }
                 if let Some(notable_name) = text.strip_prefix("Allocates ") {
-                    if let Some(node) = tree.and_then(|t| t.notable_by_name(notable_name)) {
-                        for nline in conquest.granted_by(node) {
-                            let parsed = parser.parse_line(&nline, 200_000 + node.id);
-                            mod_db.extend(parsed.mods);
+                    if let Some((tree, node)) = tree.and_then(|t| Some((t, t.notable_by_name(notable_name)?))) {
+                        if granted_passives.insert(node.id) {
+                            let lines = conquest.granted_by(node);
+                            let mut mods: Vec<Modifier> =
+                                lines.iter().flat_map(|l| parser.parse_line(l, 200_000 + node.id).mods).collect();
+                            passive_effects.apply(node, tree, &mut mods);
+                            mod_db.extend(mods);
                         }
                     }
                     continue;
@@ -900,6 +933,7 @@ impl CalcedBase {
                         || b.evasion.is_some()
                         || b.energy_shield.is_some()
                         || b.block.is_some()
+                        || loc.evasion_per_level + loc.es_per_level > 0.0
                 }) {
                     let qual = if loc.no_quality_defences { 1.0 } else { 1.0 + item.quality as f64 / 100.0 };
                     let base_arm = interp_base(b.armour, item.armour_percentile);
@@ -911,12 +945,12 @@ impl CalcedBase {
                         item_def.armour =
                             (arm_flat * (1.0 + loc.armour_inc / 100.0).max(0.0) * qual).round();
                     }
-                    let eva_flat = base_eva + loc.evasion_flat;
+                    let eva_flat = base_eva + loc.evasion_flat + (loc.evasion_per_level * build.level as f64).floor();
                     if eva_flat > 0.0 {
                         item_def.evasion =
                             (eva_flat * (1.0 + loc.evasion_inc / 100.0).max(0.0) * qual).round();
                     }
-                    let es_flat = base_es + loc.es_flat;
+                    let es_flat = base_es + loc.es_flat + (loc.es_per_level * build.level as f64).floor();
                     if es_flat > 0.0 {
                         item_def.energy_shield =
                             (es_flat * (1.0 + loc.es_inc / 100.0).max(0.0) * qual).round();
@@ -960,6 +994,7 @@ impl CalcedBase {
             if let Some(w) = item.ward {
                 gear_ward += w;
             }
+            gear_ward += ((loc.ward_per_level * build.level as f64).floor() * (1.0 + item.quality as f64 / 100.0)).round();
             if let Some(sp) = base_def.and_then(|b| b.spirit) {
                 let qual = 1.0 + item.quality as f64 / 100.0;
                 gear_spirit +=
@@ -1140,6 +1175,11 @@ impl CalcedBase {
             let magic_tincture_inc = gear.sum(ModType::Inc, parser.stats.tincture_effect_magic, &ctx, &mut NoopBreakdown);
             let mut tinctures_left = 1.0 + gear.sum(ModType::Base, parser.stats.tincture_limit, &ctx, &mut NoopBreakdown);
             let tinctures_reach_ranged = gear.flag(parser.stats.tincture_ranged_weapons, &ctx);
+            if build.game == Game::Poe2 {
+                let guards = active_flasks.iter().filter_map(|(_, flask, def)| flask_guard(flask, (*def)?, &gear, &parser.stats, &ctx));
+                let guards: Vec<Modifier> = guards.flatten().collect();
+                mod_db.extend(guards);
+            }
             for (_, flask, base_def) in active_flasks {
                 if utility_disabled && !recovers(flask) && base_def.is_none_or(|b| b.item_class != "Tincture") {
                     continue;
@@ -1258,7 +1298,7 @@ impl CalcedBase {
                 let own_key = if flask.rarity == redux_core::ItemRarity::Unique {
                     flask.name.clone()
                 } else {
-                    own_mods.iter().map(|m| format!("{:?}{:?}{:?}{:?}{:?}&", m.stat, m.ty, m.flags, m.keyword_flags, m.tags)).collect()
+                    effect_key(&own_mods)
                 };
                 merge_strongest(&mut flask_buffs, flask.base_name.clone(), flask_mods);
                 merge_strongest(&mut flask_buffs, own_key, own_mods);
@@ -1270,7 +1310,7 @@ impl CalcedBase {
         }
 
         if build.game == Game::Poe2 {
-            apply_charm_buffs(&equipped, bases, parser, &ctx, &mut mod_db);
+            apply_charm_buffs(&equipped, bases, parser, &mut ctx, &mut mod_db);
         }
 
         for (stat, mods) in [
@@ -1431,6 +1471,18 @@ impl CalcedBase {
                 mod_db.add(ground);
             }
         }
+        if let Some(id) = parser.cond_id("BearSkill") {
+            for (stat, value) in [
+                (parser.stats.armour, 10.0 * build.level as f64 + 10.0),
+                (parser.stats.armour_applies_to_fire_pct, 30.0),
+                (parser.stats.armour_applies_to_cold_pct, 30.0),
+                (parser.stats.armour_applies_to_light_pct, 30.0),
+            ] {
+                let mut bear = Modifier::new(stat, ModType::Base, value);
+                bear.tags.push(ModTag::Condition { id, neg: false });
+                mod_db.add(bear);
+            }
+        }
         apply_critical_weakness(build, parser, &mut mod_db);
         apply_shrines(build, parser, &ctx, &mut mod_db);
         apply_pantheon(build, parser, &mut mod_db);
@@ -1441,7 +1493,11 @@ impl CalcedBase {
         }
         apply_guardian_items(build, parser, &ctx, &mut mod_db);
 
-        if let Some(bandit) = build.bandit.as_deref() {
+        let bandit = build.active_config_set_ref().and_then(|c| match c.inputs.get("bandit") {
+            Some(ConfigValue::String(choice)) => Some(choice.as_str()),
+            _ => None,
+        });
+        if let Some(bandit) = bandit.or(build.bandit.as_deref()) {
             match bandit {
                 "Alira" => {
                     for stat in [
@@ -1502,6 +1558,7 @@ impl CalcedBase {
             boosted: parser.cond_id("Boosted"),
             leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),
             minion: None,
+            ally_lives: Default::default(),
         };
         if let (Some(db), Some(summon)) = (skills, &link.summon) {
             base.minion = crate::minion::minion_base(&mut base, build, db, parser, bases, summon).map(Box::new);
@@ -1528,8 +1585,23 @@ fn other_weapon_set_builds(build: &Build) -> Vec<Build> {
         .collect()
 }
 
+const NOT_BODY_LIFE_LINES: [&str; 9] = [
+    "life as physical damage",
+    "life as extra maximum energy shield",
+    "maximum life as fire damage",
+    "while on full life",
+    "while you are on full life",
+    "when on full life",
+    "when on low life",
+    "socketed gems are supported by level",
+    "void spawns' life",
+];
+
 #[derive(Default)]
 struct LocalItemAccum {
+    evasion_per_level: f64,
+    es_per_level: f64,
+    ward_per_level: f64,
     no_quality_defences: bool,
     armour_flat: f64,
     evasion_flat: f64,
@@ -1612,6 +1684,21 @@ fn apply_local_armour_mod(
     acc: &mut LocalItemAccum,
 ) -> bool {
     let lower = text.trim().trim_end_matches('.').to_ascii_lowercase();
+    if let Some(rest) = lower.strip_suffix(" per player level").and_then(|l| l.strip_prefix("has +")) {
+        let Some((value, name)) = rest.split_once(" to ") else {
+            return false;
+        };
+        let Ok(value) = value.parse::<f64>() else {
+            return false;
+        };
+        match name {
+            "evasion rating" => acc.evasion_per_level += value,
+            "maximum energy shield" => acc.es_per_level += value,
+            "maximum runic ward" => acc.ward_per_level += value,
+            _ => return false,
+        }
+        return true;
+    }
     if lower.contains("global") || lower.contains(" while ") || lower.contains(" per ") || lower.contains(" if ") {
         return false;
     }
@@ -1765,6 +1852,7 @@ fn apply_config_map(
         match boss.as_str() {
             "None" => {
                 enemy.is_boss = false;
+                enemy.poise_threshold_more = 1.0;
                 enemy.fire_resist = 0.0;
                 enemy.cold_resist = 0.0;
                 enemy.lightning_resist = 0.0;
@@ -1782,6 +1870,7 @@ fn apply_config_map(
             }
             "Boss" => {
                 enemy.is_boss = true;
+                enemy.poise_threshold_more = 6.0 * 3.13;
                 match game {
                     Game::Poe1 => {
                         enemy.fire_resist = 40.0;
@@ -1941,6 +2030,10 @@ fn apply_config_map(
             ("overrideFortification", ConfigValue::Number(n)) => {
                 combat.override_fortification = Some((*n).max(0.0));
             }
+            ("conditionSapEffect", ConfigValue::Number(n)) => {
+                combat.enemy_sap_effect = n.clamp(0.0, 20.0).floor();
+            }
+            ("conditionEnemyDebilitated", ConfigValue::Bool(b)) => combat.enemy_debilitated = *b,
             ("conditionLeeching", ConfigValue::Bool(b)) => ctx.set_condition(c.leeching, *b),
             ("conditionFortified" | "buffFortification", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.fortified, *b)
@@ -2114,45 +2207,85 @@ fn apply_config_map(
     }
 }
 
+const POSSESSED: &str = "possessed by spirit of the ";
+
 fn apply_charm_buffs(
     equipped: &[(&str, &Item)],
     bases: Option<&ItemBaseIndex>,
     parser: &ModParser,
-    ctx: &EvalContext,
+    ctx: &mut EvalContext,
     mod_db: &mut ModDb,
 ) {
-    let mut buffs: Vec<Modifier> = Vec::new();
-    let mut used_bases: Vec<&str> = Vec::new();
+    let mut buffs: Vec<(String, Vec<Modifier>)> = Vec::new();
     let store = mod_db.overlay(&[]);
     let effect = store.sum(ModType::Inc, parser.stats.charm_effect, ctx, &mut NoopBreakdown);
     let magic_effect = store.sum(ModType::Inc, parser.stats.magic_charm_effect, ctx, &mut NoopBreakdown);
-    for &(_, item) in equipped.iter().filter(|(slot, _)| slot.starts_with("Charm")) {
+    let slots = store
+        .override_val(parser.stats.charm_limit, ctx, &mut NoopBreakdown)
+        .unwrap_or_else(|| store.sum(ModType::Base, parser.stats.charm_limit, ctx, &mut NoopBreakdown))
+        .clamp(0.0, 6.0) as usize;
+    let mut charms: Vec<&(&str, &Item)> = equipped.iter().filter(|(slot, _)| slot.starts_with("Charm")).collect();
+    charms.sort_by_key(|(slot, _)| *slot);
+    for &&(_, item) in charms.iter().take(slots) {
         let Some(base) = bases.and_then(|idx| idx.get(&item.base_name)) else { continue };
-        if used_bases.contains(&item.base_name.as_str()) {
-            continue;
-        }
-        used_bases.push(&item.base_name);
+        let own_lines: Vec<String> = item
+            .all_mod_lines()
+            .map(|line| line.text.trim())
+            .map(|text| cached_wording(text).as_deref().unwrap_or(text).to_ascii_lowercase())
+            .collect();
+        let own_effect: f64 = own_lines
+            .iter()
+            .filter_map(|line| line.strip_suffix("% increased effect").and_then(|n| n.parse::<f64>().ok()))
+            .sum();
         let magic = if item.rarity == ItemRarity::Magic { magic_effect } else { 0.0 };
-        let scale = 1.0 + (effect + magic) / 100.0;
-        for line in &base.charm_buffs {
-            for mut m in parser.parse_line(line, 100_000 + item.id).mods {
-                if matches!(m.ty, ModType::Base | ModType::Inc) {
+        let scale = 1.0 + (effect + magic + own_effect) / 100.0;
+        let mut scaled = |line: &str| -> Vec<Modifier> {
+            if let Some((spirit, _)) = line.strip_prefix(POSSESSED).and_then(|rest| rest.split_once(' ')) {
+                return parser.parse_line(&format!("{POSSESSED}{spirit} for 20 seconds on use"), 100_000 + item.id).mods.into_vec();
+            }
+            let mut mods = parser.parse_line(line, 100_000 + item.id).mods.into_vec();
+            mods.retain_mut(|m| {
+                if m.stat == parser.stats.onslaught_flag {
+                    ctx.set_condition(parser.conds.onslaught, true);
+                    return false;
+                }
+                if m.ty != ModType::Flag {
                     m.value = (m.value * scale).trunc();
                 }
-                buffs.push(m);
-            }
-        }
+                true
+            });
+            mods
+        };
+        let granted = base.charm_buffs.iter().flat_map(|line| scaled(line)).collect();
+        merge_strongest(&mut buffs, item.base_name.clone(), granted);
+        let own: Vec<Modifier> = own_lines
+            .iter()
+            .filter(|line| !line.ends_with("% increased duration") && !line.ends_with("% reduced duration"))
+            .flat_map(|line| {
+                let whole = scaled(line);
+                if whole.is_empty() { scaled(line.trim_end_matches(" during effect")) } else { whole }
+            })
+            .collect();
+        let own_key = if item.rarity == ItemRarity::Unique { item.name.clone() } else { effect_key(&own) };
+        merge_strongest(&mut buffs, own_key, own);
     }
-    buffs.into_iter().for_each(|m| mod_db.add(m));
+    buffs.into_iter().for_each(|(_, mods)| mod_db.extend(mods));
 }
 
 fn set_mote_counts(set: &redux_core::SkillSet, db: &SkillDatabase, parser: &ModParser, ctx: &mut EvalContext) {
     let mut counts = [3.0; 3];
     let socketed = set.groups.iter().filter(|g| g.enabled && g.source.is_none());
     for gem in socketed.flat_map(|g| &g.gems).filter(|g| g.enabled) {
-        let Some(info) = db.gems_by_id.get(&gem.gem_id).filter(|info| !info.is_support) else {
+        let variant = gem.variant_id.as_deref();
+        let Some(effect) = db.resolve_effect(&gem.skill_id, &gem.gem_id, variant, &gem.name_spec) else {
             continue;
         };
+        let Some(info) = db.gem_for_effect(&gem.gem_id, &effect.id) else {
+            continue;
+        };
+        if db.granted_effects(&gem.gem_id, variant, &effect.id).all(|granted| granted.support) {
+            continue;
+        }
         let amount = if info.attributes.iter().filter(|&&a| a).count() > 1 { 1.0 } else { 2.0 };
         for (count, needs) in counts.iter_mut().zip(info.attributes) {
             if needs {
@@ -2165,6 +2298,44 @@ fn set_mote_counts(set: &redux_core::SkillSet, db: &SkillDatabase, parser: &ModP
             ctx.set_stat_value(stat, count);
         }
     }
+}
+
+fn flask_guard(flask: &Item, base: &ItemBaseDef, store: &redux_mods::LayeredModStore, s: &WellKnownStats, ctx: &EvalContext) -> Option<[Modifier; 2]> {
+    let sink = &mut NoopBreakdown;
+    let mut local = (0.0, 1.0);
+    for line in flask.all_mod_lines() {
+        let (norm, nums) = normalize_numbers(&line.text.trim().to_ascii_lowercase());
+        let Some(wording) = norm.strip_suffix(" amount recovered").or_else(|| norm.strip_suffix(" life recovered")).or_else(|| norm.strip_suffix(" mana recovered")) else {
+            continue;
+        };
+        let amount = nums.first().copied().unwrap_or(0.0);
+        match wording {
+            "#% increased" => local.0 += amount,
+            "#% reduced" => local.0 -= amount,
+            "#% more" => local.1 *= 1.0 + amount / 100.0,
+            "#% less" => local.1 *= 1.0 - amount / 100.0,
+            _ => {}
+        }
+    }
+    let total = (1.0 + f64::from(flask.quality) / 100.0) * (1.0 + local.0 / 100.0) * local.1;
+    let duration = 1.0 + store.sum(ModType::Inc, s.flask_duration, ctx, sink) / 100.0;
+    let from_regen =
+        if store.flag(s.mana_regen_to_flask_mana, ctx) { store.sum(ModType::Inc, s.mana_regen, ctx, sink) } else { 0.0 };
+    let limit = [
+        (base.flask_life, s.flask_life_recovery, s.guard_from_life_flask, 0.0),
+        (base.flask_mana, s.flask_mana_recovery, s.guard_from_mana_flask, from_regen),
+    ]
+    .into_iter()
+    .map(|(amount, recovery, guard, extra)| {
+        let increased = 1.0 + (store.sum(ModType::Inc, recovery, ctx, sink) + extra) / 100.0;
+        let share = store.sum(ModType::Base, guard, ctx, sink) / 100.0;
+        amount * total * increased * store.more(recovery, ctx, sink) * duration * share
+    })
+    .fold(0.0, f64::max);
+    (limit > 0.0).then(|| {
+        [(s.guard_absorb_rate, ModType::Base, 100.0), (s.guard_absorb_limit, ModType::Override, limit)]
+            .map(|(stat, ty, value)| Modifier::new(stat, ty, value).with_source(150_000 + flask.id))
+    })
 }
 
 fn recovers(flask: &Item) -> bool {
@@ -2478,6 +2649,10 @@ fn jewel_effect_scale(
         _ => "",
     };
     let mut scale = 1.0;
+    if let Some(node) = tree.and_then(|tree| tree.node_by_id(socket)) {
+        const SOCKETED: &str = "% increased effect of bonuses gained from socketed jewel";
+        scale += node.stats.iter().filter_map(|line| line.to_ascii_lowercase().strip_suffix(SOCKETED)?.parse::<f64>().ok()).sum::<f64>() / 100.0;
+    }
     if !corrupted_effect.is_empty() {
         scale += jewels.iter().map(|(_, j)| percent_before(j, corrupted_effect)).sum::<f64>() / 100.0;
     }
@@ -2913,14 +3088,9 @@ fn apply_radius_jewels(
                 mod_db.add(Modifier::new(stat, ty, granted).with_source(270_000 + jewel.id));
             }
         }
-        let is_very_large = jewel
-            .all_mod_lines()
-            .any(|l| l.text.to_ascii_lowercase().contains("upgrades radius to very large"));
-        let radius = if build.game == Game::Poe1 || is_very_large {
-            1800.0
-        } else {
-            1500.0
-        };
+        if build.game == Game::Poe2 {
+            continue;
+        }
         for line in jewel.all_mod_lines() {
             let text = line.text.trim();
             let (kind_filter, grant_text) = if let Some(rest) = text
@@ -2939,7 +3109,7 @@ fn apply_radius_jewels(
                 .iter()
                 .filter(|&&nid| {
                     nid != socket_id
-                        && tree.node_distance(nid, socket_id).is_some_and(|d| d <= radius)
+                        && tree.node_distance(nid, socket_id).is_some_and(|d| d <= LARGE_RADIUS)
                         && tree.node_by_id(nid).is_some_and(|n| match kind_filter {
                             1 => n.kind == redux_core::NodeKind::Notable,
                             2 => n.kind == redux_core::NodeKind::Normal,
@@ -3165,6 +3335,10 @@ fn apply_poe2_mageblood_legacies(item: &Item, parser: &ModParser, mod_db: &mut M
             _ => {}
         }
     }
+}
+
+fn effect_key(mods: &[Modifier]) -> String {
+    mods.iter().map(|m| format!("{:?}{:?}{:?}{:?}{:?}&", m.stat, m.ty, m.flags, m.keyword_flags, m.tags)).collect()
 }
 
 fn merge_strongest(groups: &mut Vec<(String, Vec<Modifier>)>, key: String, mods: Vec<Modifier>) {

@@ -1,13 +1,15 @@
 use redux_core::Game;
 use redux_mods::{
+    Ally, ALLIES,
     BreakdownSink, EvalContext, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, WellKnownConds,
 };
 
 use crate::conversion::{ConversionExtras, DamageConversion, CHAOS, COLD, FIRE, LIGHT, PHYS};
 use crate::env::{HitCadence, ProjectileRule, SkillInput, SkillTicks};
+use crate::output::HitSource;
 use crate::{survival, CalcOutput, CalcedBase};
 
-const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
+pub(crate) const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
 
 fn thrown_per_use(store: &LayeredModStore, stat: StatId, cooldown: f64, ctx: &EvalContext) -> f64 {
     if cooldown > 0.0 {
@@ -138,6 +140,13 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         hit_chance: (main.hit_chance + off.hit_chance) / 2.0,
         crit_chance: (main.crit_chance + off.crit_chance) / 2.0,
         crit_multiplier: (main.crit_multiplier + off.crit_multiplier) / 2.0,
+        hit_source: HitSource {
+            combined_damage: (main.hit_source.combined_damage + off.hit_source.combined_damage) * share,
+            crit_damage: (main.hit_source.crit_damage + off.hit_source.crit_damage) * share,
+            shock_chance: (main.hit_source.shock_chance + off.hit_source.shock_chance) / 2.0,
+            uses_per_second: main.hit_source.uses_per_second * speed / main.speed.max(1e-9),
+            ..main.hit_source
+        },
         ..main
     }
 }
@@ -170,6 +179,7 @@ fn calculate_hand<B: BreakdownSink>(
     ctx.set_stat_value(s.light_radius_inc, store.sum(ModType::Inc, s.light_radius, &ctx, sink).max(0.0));
     ctx.set_stat_value(s.armour_on_body, base.body_def.armour);
     ctx.set_stat_value(s.evasion_on_body, base.body_def.evasion);
+    ctx.set_stat_value(s.armour_and_evasion_on_body, base.body_def.armour + base.body_def.evasion);
     ctx.set_stat_value(s.es_on_body, base.body_def.energy_shield);
     ctx.set_stat_value(s.armour_on_helmet, base.helmet_def.armour);
     ctx.set_stat_value(s.evasion_on_helmet, base.helmet_def.evasion);
@@ -271,8 +281,11 @@ fn calculate_hand<B: BreakdownSink>(
     {
         max_fortification
     } else {
-        0.0
+        store.sum(ModType::Base, s.min_fortification, &ctx, sink).clamp(0.0, max_fortification)
     };
+    if fortification > 0.0 {
+        ctx.set_condition(conds.fortified, true);
+    }
     let fort_above_20 = (fortification - 20.0).max(0.0);
     let withered_cap = match base.game {
         Game::Poe1 => 15.0,
@@ -409,10 +422,12 @@ fn calculate_hand<B: BreakdownSink>(
     let has_unholy_might = ctx.condition(conds.unholy_might);
     let has_poe1_tailwind = base.game == Game::Poe1 && ctx.condition(conds.tailwind);
 
+    let attribute_bonus_mult = if store.flag(s.doubled_attribute_bonuses, &ctx) { 2.0 } else { 1.0 };
     let str_life_bonus = if no_str_life {
         0.0
     } else {
-        (str_val * r.life_per_str).floor()
+        let halved = if store.flag(s.halves_life_from_strength, &ctx) { 0.5 } else { 1.0 };
+        (str_val * r.life_per_str * halved * attribute_bonus_mult).floor()
     };
     let life_conv_es_pct = store
         .sum(ModType::Base, s.life_convert_to_es, &ctx, sink)
@@ -472,13 +487,14 @@ fn calculate_hand<B: BreakdownSink>(
     let int_mana_bonus = if no_int_mana {
         0.0
     } else {
-        (int_val * r.mana_per_int).floor()
+        (int_val * r.mana_per_int * attribute_bonus_mult).floor()
     };
     let eb_mana_base = if eldritch_battery && base.game == Game::Poe2 {
         gear_es_raw
     } else {
         0.0
     };
+    ctx.set_stat_value(s.life, life);
     let mana_base_raw = r.mana_base
         + r.mana_per_level * lvl
         + int_mana_bonus
@@ -541,7 +557,8 @@ fn calculate_hand<B: BreakdownSink>(
         + es_slot_total(base.shield_def.energy_shield, Some(s.es_from_shield), sink)
         + es_slot_total(es_flat_global, None, sink)
         + es_from_mana
-        + es_from_life)
+        + es_from_life
+        + store.sum(ModType::Base, s.energy_shield_total, &ctx, sink))
     .round();
 
     let es_equal_life_pct = store.sum(ModType::Base, s.es_equal_to_life_pct, &ctx, sink);
@@ -897,7 +914,7 @@ fn calculate_hand<B: BreakdownSink>(
     ctx.set_stat_value(s.armour, armour);
     ctx.set_stat_value(s.evasion, evasion);
     let accuracy_per_dex = store.override_val(s.dex_accuracy_bonus, &ctx, sink).unwrap_or(r.acc_per_dex);
-    let dex_accuracy = if no_attr_bonuses { 0.0 } else { dex_val * accuracy_per_dex };
+    let dex_accuracy = if no_attr_bonuses { 0.0 } else { dex_val * accuracy_per_dex * attribute_bonus_mult };
     let acc_base = dex_accuracy + ((lvl - 1.0) * r.acc_per_level);
     let accuracy = store.calc_value(s.accuracy, acc_base, &ctx, sink).round();
     ctx.set_stat_value(s.accuracy, accuracy);
@@ -1057,8 +1074,15 @@ fn calculate_hand<B: BreakdownSink>(
         1.0
     };
     let taken_inc_all = store.sum(ModType::Inc, s.damage_taken, &ctx, sink);
-    let companion_deflect = store.sum(ModType::Base, s.companion_taken_deflected, &ctx, sink) * deflect_chance / 10_000.0;
-    let taken_more_all = store.more(s.damage_taken, &ctx, sink) * fortify_mult * (1.0 - companion_deflect.clamp(0.0, 1.0));
+    let taken_more_all = store.more(s.damage_taken, &ctx, sink) * fortify_mult;
+    let allies = ALLIES.map(|ally| {
+        let mut redirected = store.sum(ModType::Base, s.ally_redirects[ally as usize], &ctx, sink);
+        if ally == Ally::Companion {
+            redirected += store.sum(ModType::Base, s.companion_taken_deflected, &ctx, sink) * deflect_chance / 100.0;
+        }
+        let life = base.ally_lives.life(ally, redirected);
+        survival::AllyPool { life, share: (redirected * ally.hit_share() / 100.0).clamp(0.0, 1.0) }
+    });
     let attack_taken = (
         store.sum(ModType::Inc, s.attack_damage_taken, &ctx, sink),
         store.more(s.attack_damage_taken, &ctx, sink),
@@ -1114,7 +1138,7 @@ fn calculate_hand<B: BreakdownSink>(
             / 100.0,
         Game::Poe2 => store
             .override_val(s.chaos_es_bypass, &ctx, sink)
-            .unwrap_or_else(|| es_bypass * 100.0 + store.sum(ModType::Base, s.chaos_es_bypass, &ctx, sink))
+            .unwrap_or_else(|| store.sum(ModType::Base, s.chaos_es_bypass, &ctx, sink))
             .clamp(0.0, 100.0)
             / 100.0,
     };
@@ -1129,14 +1153,22 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let shared_aegis = store
         .sum(ModType::Base, s.aegis_value, &ctx, sink)
+        .max(store.highest(s.aegis_value, &ctx))
         .max(if ceremonial { sorcery_ward } else { 0.0 });
     let ele_aegis = store
         .sum(ModType::Base, s.ele_aegis_value, &ctx, sink)
+        .max(store.highest(s.ele_aegis_value, &ctx))
         .max(if !ceremonial { sorcery_ward } else { 0.0 });
-    let guard_limit = store.sum(ModType::Base, s.guard_absorb_limit, &ctx, sink).max(0.0);
+    let guard_limit = match base.game {
+        Game::Poe1 => store.sum(ModType::Base, s.guard_absorb_limit, &ctx, sink).max(0.0),
+        Game::Poe2 => {
+            let cap = 2.0 * if store.flag(s.guard_max_from_es, &ctx) { energy_shield } else { life };
+            store.highest(s.guard_absorb_limit, &ctx).min(cap)
+        }
+    };
     let guard_rate = store
         .override_val(s.guard_absorb_rate, &ctx, sink)
-        .unwrap_or(0.0)
+        .unwrap_or_else(|| store.sum(ModType::Base, s.guard_absorb_rate, &ctx, sink))
         .clamp(0.0, 100.0)
         / 100.0;
     let fire_mom_extra = store.sum(ModType::Base, s.fire_taken_from_mana, &ctx, sink);
@@ -1160,9 +1192,17 @@ fn calculate_hand<B: BreakdownSink>(
         + store.sum(ModType::Base, s.armour_applies_to_light_pct, &ctx, sink) / 100.0)
         .max(0.0);
     let malediction_less = if store.flag(s.enemy_malediction, &ctx) { 10.0 } else { 0.0 };
+    let maddening_less = if store.flag(s.enemy_maddening_presence, &ctx) { 10.0 } else { 0.0 };
+    let sap = if ctx.condition(conds.enemy_sapped) { base.combat.enemy_sap_effect } else { 0.0 };
+    let mut ailment_damage_mult = (1.0 - sap / 100.0) * if base.combat.enemy_debilitated { 0.9 } else { 1.0 };
+    if ctx.condition(conds.enemy_chilled) && store.flag(s.chill_less_damage_dealt, &ctx) {
+        let chill = if base.combat.enemy_chill_effect > 0.0 { base.combat.enemy_chill_effect } else { 15.0 };
+        ailment_damage_mult *= 1.0 - chill.floor() / 200.0;
+    }
+    let intimidated_less = if base.game == Game::Poe2 && ctx.condition(conds.enemy_intimidated) { 10.0 } else { 0.0 };
     let mut enemy_damage_mult = |stats: &[redux_mods::StatId]| -> f64 {
-        let mut inc = -malediction_less;
-        let mut more = 1.0;
+        let mut inc = -malediction_less - maddening_less - intimidated_less;
+        let mut more = ailment_damage_mult;
         for &stat in stats {
             inc += store.sum(ModType::Inc, stat, &ctx, sink);
             more *= store.more(stat, &ctx, sink);
@@ -1346,6 +1386,7 @@ fn calculate_hand<B: BreakdownSink>(
         guard: guard_limit,
         guard_rate: if guard_limit > 0.0 { guard_rate } else { 0.0 },
         recoups: store.sum(ModType::Base, s.any_recoup, &ctx, sink) + store.sum(ModType::Base, s.life_recoup, &ctx, sink) > 0.0,
+        allies,
     };
     let phys_max_hit = pools.max_hit(survival::PHYSICAL);
     let fire_max_hit = pools.max_hit(survival::FIRE);
@@ -1703,7 +1744,6 @@ fn calculate_hand<B: BreakdownSink>(
         (sk_speed * (1.0 + speed_inc / 100.0).max(0.0) * speed_more * eviscerate_speed_more).max(0.05)
     };
     let base_eff_speed = if skill.cooldown > 0.0
-        && skill.trigger_rate.is_none()
         && !skill.show_average
     {
         let cdr_inc = store.sum(ModType::Inc, s.cooldown_recovery, &ctx, sink)
@@ -1976,7 +2016,12 @@ fn calculate_hand<B: BreakdownSink>(
     .into_iter()
     .any(|(flag, stat)| skill.flags.contains(flag) && store.flag(stat, &ctx));
     let proj_speed_to_bow_inc = if proj_speed_adds_damage {
-        store.sum(ModType::Inc, s.projectile_speed, &ctx, sink)
+        let unflagged = redux_mods::EvalContext {
+            flags: ModFlags::empty(),
+            keyword_flags: redux_mods::KeywordFlags::empty(),
+            ..ctx.clone()
+        };
+        store.sum(ModType::Inc, s.projectile_speed, &unflagged, sink)
     } else {
         0.0
     };
@@ -2338,7 +2383,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let intimidate_inc = if skill.is_attack && ctx.condition(conds.enemy_intimidated) {
+    let intimidate_inc = if (skill.is_attack || base.game == Game::Poe2) && ctx.condition(conds.enemy_intimidated) {
         10.0
     } else {
         0.0
@@ -2975,12 +3020,27 @@ fn calculate_hand<B: BreakdownSink>(
         let inc = store.sum(ModType::Inc, own, &ctx, sink) + store.sum(ModType::Inc, taken, &ctx, sink);
         ((1.0 + inc / 100.0) * store.more(own, &ctx, sink)).max(0.1)
     };
-    let ignite_poe2 = if base.game == Game::Poe2 && !skill.no_hit_damage {
-        let source = if all_can_ignite {
-            phys_hit_pre_mit + fire_hit_pre_mit + cold_hit_pre_mit + light_hit_pre_mit + chaos_hit_pre_mit
-        } else {
-            fire_hit_pre_mit
+    let hits_pre_mit = [phys_hit_pre_mit, light_hit_pre_mit, cold_hit_pre_mit, fire_hit_pre_mit, chaos_hit_pre_mit];
+    let all_elemental_ailments = store.flag(s.all_damage_elemental_ailments, &ctx);
+    let contributing = |hits: [f64; 5], own: usize, can: [redux_mods::StatId; 5], cannot: [redux_mods::StatId; 5]| {
+        let counts = |kind: usize| {
+            if kind == own || all_elemental_ailments {
+                !store.flag(cannot[kind], &ctx)
+            } else {
+                store.flag(can[kind], &ctx)
+            }
         };
+        (0..5).filter(|&kind| counts(kind)).map(|kind| hits[kind]).sum::<f64>()
+    };
+    let can_ignite =
+        [s.phys_can_ignite, s.lightning_can_ignite, s.cold_can_ignite, s.all_damage_can_ignite, s.chaos_can_ignite];
+    let ignite_source = if all_can_ignite {
+        hits_pre_mit.iter().sum::<f64>()
+    } else {
+        contributing(hits_pre_mit, 3, can_ignite, s.type_cannot_ignite)
+    };
+    let ignite_poe2 = if base.game == Game::Poe2 && !skill.no_hit_damage && !store.flag(s.cannot_ignite, &ctx) {
+        let source = ignite_source;
         let flat = store.sum(ModType::Base, s.ignite_chance, &ctx, sink);
         let scale = (1.0 + store.sum(ModType::Inc, s.ignite_chance, &ctx, sink) / 100.0).max(0.0)
             * store.more(s.ignite_chance, &ctx, sink);
@@ -3011,6 +3071,75 @@ fn calculate_hand<B: BreakdownSink>(
             * enemy_taken(s.enemy_fire_taken, wither_dot_inc, sink)
     } else {
         0.0
+    };
+    let hit_source = if base.game == Game::Poe2 {
+        let crit = crit_chance / 100.0;
+        let hits_post_mit = [phys_hit, light_hit, cold_hit, fire_hit, chaos_hit];
+        let combined = hits_pre_mit.iter().sum::<f64>() * scaled_damage_mult;
+        let threshold_mods = (1.0 + store.sum(ModType::Inc, s.enemy_ailment_threshold, &ctx, sink) / 100.0)
+            * store.more(s.enemy_ailment_threshold, &ctx, sink);
+        let ailment_threshold = r.ailment_threshold(base.enemy.level) * threshold_mods;
+        let scaled = |stat, sink: &mut B| {
+            (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.0) * store.more(stat, &ctx, sink)
+        };
+        let weighted = |on_hit: f64, on_crit: f64| on_hit.min(1.0) * (1.0 - crit) + on_crit.min(1.0) * crit;
+        let shock_chance = if store.flag(s.cannot_shock, &ctx) {
+            0.0
+        } else {
+            let flat = store.sum(ModType::Base, s.shock_chance, &ctx, sink);
+            let scale = scaled(s.shock_chance, sink) / 100.0;
+            let from = |hit: f64| (hit / ailment_threshold * 25.0 + flat) * scale;
+            let source = contributing(hits_post_mit, 1, s.can_shock, s.type_cannot_shock) * scaled_damage_mult;
+            weighted(from(source), from(source * crit_multiplier))
+        };
+        let (ignite_chance, ignite_damage) = {
+            let source = ignite_source * scaled_damage_mult;
+            let flat = store.sum(ModType::Base, s.ignite_chance, &ctx, sink);
+            let scale = scaled(s.ignite_chance, sink) / 100.0;
+            let from = |hit: f64| (hit / ailment_threshold * 20.0 + flat) * scale;
+            let (on_hit, on_crit) = (from(source), from(source * crit_multiplier));
+            let average = on_hit * (1.0 - crit) + on_crit * crit;
+            let others = average * (hits_per_second * 8.0 - 1.0).max(0.0);
+            let forced = if store.flag(s.always_ignite, &ctx) { 1.0 } else { 0.0 };
+            let (on_hit, on_crit) = ((on_hit + others).clamp(forced, 1.0), (on_crit + others).clamp(forced, 1.0));
+            let chance = weighted(on_hit, on_crit);
+            let average = source * (on_hit * (1.0 - crit) + on_crit * crit * crit_multiplier) / chance.max(1e-9);
+            let duration = 5.0
+                * calc_ailment_dur(&ignite_ctx, &[s.ailment_duration, s.ignite_duration, s.ele_ailment_duration], sink);
+            if store.flag(s.cannot_ignite, &ctx) {
+                (0.0, 0.0)
+            } else {
+                (chance, average * 0.20 * duration * calc_ailment_mag(&ignite_ctx, sink))
+            }
+        };
+        let freeze_buildup = if store.flag(s.cannot_freeze, &ctx) {
+            0.0
+        } else {
+            contributing(hits_post_mit, 2, s.can_freeze, s.type_cannot_freeze) * scaled_damage_mult * crit_effect
+                / (r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * threshold_mods).floor()
+                * 210.0
+                * scaled(s.freeze_buildup, sink)
+        };
+        let freeze_duration_mult = 1.0
+            + [s.freeze_duration, s.ailment_duration, s.ele_ailment_duration]
+                .iter()
+                .map(|&stat| store.sum(ModType::Inc, stat, &ctx, sink))
+                .sum::<f64>()
+                / 100.0;
+        HitSource {
+            uses_per_second: hits_per_second / hit_chance.max(1e-9),
+            combined_damage: if skill.no_hit_damage { 0.0 } else { combined * crit_effect },
+            crit_damage: combined * crit_multiplier,
+            ailment_threshold,
+            shock_chance,
+            ignite_chance,
+            ignite_damage,
+            freeze_buildup,
+            freeze_duration_mult,
+            energy_more: store.more(s.energy_generated_from_skill, &ctx, sink),
+        }
+    } else {
+        HitSource::default()
     };
     let ignite_dps = if base.game == Game::Poe2 { ignite_poe2 } else { poe1_ailments.ignite };
     let bleed_dps = if base.game == Game::Poe1 {
@@ -3193,7 +3322,7 @@ fn calculate_hand<B: BreakdownSink>(
         Some(own) => minion.calculate(base, &ctx, resists_like_yours, overlay, own),
         None => minion.calculate(base, &ctx, resists_like_yours, overlay, &mut NoopBreakdown),
     });
-    let minion_combined_dps = minion.map_or(0.0, |out| out.combined_dps);
+    let (minion_combined_dps, minion_life) = minion.map_or((0.0, 0.0), |out| (out.combined_dps, out.life));
 
     CalcOutput {
         str_stat: str_val,
@@ -3250,6 +3379,8 @@ fn calculate_hand<B: BreakdownSink>(
         total_dot_dps: out_dot_dps,
         combined_dps,
         minion_combined_dps,
+        minion_life,
+        hit_source,
     }
 }
 

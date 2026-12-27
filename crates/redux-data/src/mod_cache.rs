@@ -18,7 +18,7 @@ pub struct CachedItemTest {
 pub enum CachedTag {
     Condition { var: String, neg: bool },
     AnyCondition { vars: Vec<String>, neg: bool },
-    SlotName { slot: String },
+    SlotName { slots: Vec<String> },
     PerStat { stat: String, div: f64, limit: Option<f64> },
     PercentStat { stat: String, percent: f64 },
     TotalLimit(f64),
@@ -443,7 +443,18 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
                     _ => None,
                 });
             }
-            (Some("slotName"), LuaVal::Str(s)) => slot = Some(s.clone()),
+            (Some("slotName"), LuaVal::Str(s)) => slot = Some(vec![s.clone()]),
+            (Some("slotNameList"), LuaVal::Table(items)) => {
+                slot = Some(
+                    items
+                        .iter()
+                        .filter_map(|(_, v)| match v {
+                            LuaVal::Str(s) => Some(s.clone()),
+                            _ => None,
+                        })
+                        .collect(),
+                )
+            }
             (Some("neg"), LuaVal::Bool(b)) => neg = *b,
             (Some("itemSlot"), LuaVal::Str(s)) => item.slot = title_case(s),
             (Some("searchCond"), LuaVal::Str(s)) => item.search = Some(s.to_ascii_lowercase()),
@@ -508,7 +519,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             _ => CachedTag::Unsupported,
         },
         Some("SlotName") => match slot {
-            Some(slot) => CachedTag::SlotName { slot },
+            Some(slots) => CachedTag::SlotName { slots },
             None => CachedTag::Unsupported,
         },
         Some("PerStat") if !is_enemy => match stat {
@@ -566,7 +577,7 @@ fn only_requires_player(fields: &[(Option<String>, LuaVal)]) -> bool {
 fn is_global_effect(fields: &[(Option<String>, LuaVal)]) -> bool {
     fields
         .iter()
-        .any(|(k, v)| k.as_deref() == Some("effectType") && matches!(v, LuaVal::Str(s) if s == "Global"))
+        .any(|(k, v)| matches!(k.as_deref(), Some("effectType" | "type")) && matches!(v, LuaVal::Str(s) if s == "Global"))
 }
 
 fn total_limit(fields: &[(Option<String>, LuaVal)]) -> Option<f64> {

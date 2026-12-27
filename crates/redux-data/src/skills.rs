@@ -150,6 +150,10 @@ pub struct StatSetDef {
 pub struct MinionDef {
     pub id: String,
     pub name: String,
+    pub life: f64,
+    pub life_per_level: Option<f64>,
+    pub life_scaling: Option<String>,
+    pub energy_shield: f64,
     pub damage: f64,
     pub damage_spread: f64,
     pub attack_time: f64,
@@ -419,6 +423,8 @@ pub struct SkillDatabase {
     pub minions: FxHashMap<String, MinionDef>,
     pub monster_damage: Vec<f64>,
     pub ally_damage: Vec<f64>,
+    pub monster_life: [Vec<f64>; 3],
+    pub ally_life: Vec<f64>,
     pub skill_type_ids: FxHashMap<String, u32>,
     gem_by_effect: FxHashMap<String, String>,
     gem_by_variant: FxHashMap<String, String>,
@@ -476,6 +482,8 @@ impl SkillDatabase {
             let src = std::fs::read_to_string(&misc_path)?;
             db.monster_damage = number_table(&src, "data.monsterDamageTable = {");
             db.ally_damage = number_table(&src, "data.monsterAllyDamageTable = {");
+            db.monster_life = ["", "2", "3"].map(|table| number_table(&src, &format!("data.monsterLifeTable{table} = {{")));
+            db.ally_life = number_table(&src, "data.monsterAllyLifeTable = {");
         }
 
         let skills_dir = data_dir.join("Skills");
@@ -1439,16 +1447,14 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
             if let Some(m) = parse_mod_call(inner) {
                 current_items.push(m);
             }
-        } else if let Some(inner) = line.strip_prefix("flag(") {
-            if let Some(name) = extract_between(inner, "\"", "\"") {
-                let ge = extract_global_effect(inner);
-                if !has_unhandled_skill_tag(inner) {
-                    current_items.push(SkillModMapping::Flag {
-                        name: name.to_string(),
-                        global_effect: ge,
-                        tags: part_and_condition_tags(inner),
-                    });
-                }
+        } else if line.starts_with("flag(") {
+            for inner in line.split("flag(").skip(1) {
+                let name = extract_between(inner, "\"", "\"").filter(|_| !has_unhandled_skill_tag(inner));
+                current_items.extend(name.map(|name| SkillModMapping::Flag {
+                    name: name.to_string(),
+                    global_effect: extract_global_effect(inner),
+                    tags: part_and_condition_tags(inner),
+                }));
             }
         } else if let Some(inner) = line.strip_prefix("skill(") {
             current_items.extend(parse_skill_data_call(inner));
@@ -1690,7 +1696,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
     if inner.starts_with("\"SupportedGemProperty\"") {
         return parse_gem_property(inner);
     }
-    if inner.contains("effectType = \"Guard\"")
+    if (inner.contains("effectType = \"Guard\"") && !inner.contains("DamageTaken\""))
         || inner.contains("type = \"SkillName\"")
         || inner.contains("type = \"SkillId\"")
         || inner.contains("SkillType.RequiresShield")
@@ -2114,6 +2120,14 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             m.hostile = true;
         } else if let Some(v) = extract_str_field(line, "name = \"") {
             m.name = v;
+        } else if let Some(v) = extract_num_field(line, "life = ") {
+            m.life = v;
+        } else if let Some(v) = extract_num_field(line, "lifePerLevel = ") {
+            m.life_per_level = Some(v);
+        } else if let Some(v) = extract_str_field(line, "lifeScaling = \"") {
+            m.life_scaling = Some(v);
+        } else if let Some(v) = extract_num_field(line, "energyShield = ") {
+            m.energy_shield = v;
         } else if let Some(v) = extract_num_field(line, "damage = ") {
             m.damage = v;
         } else if let Some(v) = extract_num_field(line, "damageSpread = ") {

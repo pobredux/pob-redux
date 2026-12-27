@@ -56,6 +56,7 @@ pub struct MinionBase {
     pub enemy_conds: Vec<CondId>,
     pub shared_counts: Vec<StatId>,
     pub guardian: bool,
+    pub companion: bool,
 }
 
 pub(crate) struct Summoning<'a> {
@@ -203,6 +204,20 @@ fn hidden_level_scaling(skills: &SkillDatabase, level: u32) -> f64 {
     (ratio * 100.0).round() - 100.0
 }
 
+fn base_life(game: Game, def: &MinionDef, skills: &SkillDatabase, summon: &MinionSummon) -> f64 {
+    if let Some(per_level) = def.life_per_level {
+        return (per_level * f64::from(summon.level)).floor();
+    }
+    let table = match def.life_scaling.as_deref() {
+        _ if def.hostile => &skills.monster_life[0],
+        Some("AltLife1") => &skills.monster_life[1],
+        Some("AltLife2") => &skills.monster_life[2],
+        _ if summon.monster && game == Game::Poe1 => &skills.monster_life[0],
+        _ => &skills.ally_life,
+    };
+    (table.get(summon.level as usize - 1).copied().unwrap_or(0.0) * def.life).floor()
+}
+
 fn natural_weapon(game: Game, def: &MinionDef, skills: &SkillDatabase, summon: &MinionSummon) -> LocalWeaponStats {
     let table = if summon.monster || def.hostile { &skills.monster_damage } else { &skills.ally_damage };
     let whole = |value: f64| if game == Game::Poe2 { value.floor() } else { value.round() };
@@ -231,7 +246,8 @@ pub(crate) fn minion_base(
 ) -> Option<MinionBase> {
     let def = skills.minions.get(&summon.kind)?;
     let known: Vec<&String> = def.skills.iter().filter(|id| skills.effects.contains_key(*id)).collect();
-    let skill_id = known.get(summon.skill_index.min(known.len().saturating_sub(1))).map_or("Melee", |id| id.as_str());
+    let fallback = if build.game == Game::Poe2 { "MeleeAtAnimationSpeed" } else { "Melee" };
+    let skill_id = known.get(summon.skill_index.min(known.len().saturating_sub(1))).map_or(fallback, |id| id.as_str());
     let eff = skills.effects.get(skill_id)?;
     let skill_level = if eff.levels.len() > 1 { highest_level_at(eff, summon.level) } else { 1 };
 
@@ -304,6 +320,10 @@ pub(crate) fn minion_base(
         let scaling = hidden_level_scaling(skills, summon.level);
         push_skill_mod(parser, &mut mod_db, "Damage", "MORE", scaling, 0, 0, &[], BASE_SOURCE);
     }
+    if build.game == Game::Poe2 {
+        let converted = def.energy_shield * 100.0;
+        push_skill_mod(parser, &mut mod_db, "LifeConvertToEnergyShield", "BASE", converted, 0, 0, &[], BASE_SOURCE);
+    }
     for m in &def.mods {
         if let SkillModMapping::Mod { name, value: Some(value), .. } = m {
             if let Some(id) = name.strip_prefix("Condition:").and_then(|var| parser.cond_id(var)) {
@@ -361,6 +381,8 @@ pub(crate) fn minion_base(
     ctx.keyword_flags = skill.keyword_flags;
 
     let mut rules = player.rules;
+    rules.life_base = base_life(build.game, def, skills, summon);
+    rules.life_per_level = 0.0;
     if build.game == Game::Poe1 {
         rules.base_crit_multiplier_pct = 130.0;
         rules.crit_ailment_dot_multi = 0.3;
@@ -400,22 +422,40 @@ pub(crate) fn minion_base(
     };
     player.mod_db = player_db;
     let shared_counts = parser.named_multiplier("GrandSpectrum").into_iter().collect();
-    Some(MinionBase { base, enemy_conds, shared_counts, guardian: summon.summoner.starts_with("AnimateGuardian") })
+    let guardian = summon.summoner.starts_with("AnimateGuardian");
+    let companion = skills.effects.get(&summon.summoner).is_some_and(|eff| eff.has_skill_type("Companion"));
+    Some(MinionBase { base, enemy_conds, shared_counts, guardian, companion })
 }
 
 impl CalcedBase {
-    fn gain_from_summoner(&mut self, summoner: &CalcedBase, summoner_ctx: &EvalContext) {
+    fn gain_from_summoner(&mut self, summoner: &CalcedBase, summoner_ctx: &EvalContext, companion: bool) {
         let s = self.stats;
         let store = self.mod_db.overlay(&[]);
         let gigantic = store.flag(s.gigantic, &self.ctx);
         let gains_weapon = self.skill.is_attack && store.flag(s.gains_parent_weapon, &self.ctx);
         if gigantic {
             self.mod_db.add(Modifier::new(s.damage, ModType::More, 20.0).with_source(BASE_SOURCE));
+            self.mod_db.add(Modifier::new(s.life, ModType::More, 20.0).with_source(BASE_SOURCE));
+        }
+        let granted = summoner.mod_db.overlay(&[]);
+        let share = |stat| match summoner.game {
+            Game::Poe1 => granted.sum(ModType::Base, stat, summoner_ctx, &mut NoopBreakdown) / 100.0,
+            Game::Poe2 => f64::from(u8::from(granted.flag(stat, summoner_ctx))),
+        };
+        let strength = share(s.str_to_minions)
+            + 0.5 * share(s.half_str_to_minions)
+            + if companion { share(s.str_to_companions) } else { 0.0 };
+        let dexterity = share(s.dex_to_minions) + if companion { share(s.dex_to_companions) } else { 0.0 };
+        for (stat, share) in [(s.str_stat, strength), (s.dex_stat, dexterity)] {
+            let gained = (summoner_ctx.stat_value(stat) * share).round();
+            if gained != 0.0 {
+                self.mod_db.add(Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE));
+            }
         }
         let Some(weapon) = summoner.main_weapon.filter(|_| gains_weapon) else {
             return;
         };
-        let share = summoner.mod_db.overlay(&[]).sum(ModType::Base, s.parent_weapon_share, summoner_ctx, &mut NoopBreakdown);
+        let share = granted.sum(ModType::Base, s.parent_weapon_share, summoner_ctx, &mut NoopBreakdown);
         let added = [
             (s.phys_min, weapon.phys_min),
             (s.phys_max, weapon.phys_max),
@@ -464,7 +504,7 @@ impl MinionBase {
             }
         }
         minion.mod_db.extend(settled);
-        minion.gain_from_summoner(summoner, ctx);
+        minion.gain_from_summoner(summoner, ctx, self.companion);
         crate::pipeline::calculate(&minion, &[], sink)
     }
 }

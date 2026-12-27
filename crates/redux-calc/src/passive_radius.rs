@@ -1,0 +1,279 @@
+use redux_core::{Build, Game, Item, ItemRarity, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
+use redux_mods::{ModParser, ModType, Modifier, StatId};
+use rustc_hash::FxHashSet;
+use std::borrow::Cow;
+
+const DISTANCE_SCALE: f64 = 0.84;
+const ANY_RADIUS_PREFIXES: [&str; 2] =
+    ["Passive Skills in Radius also grant ", "Allocated Passive Skills in Radius also grant "];
+
+fn radius_of(label: &str) -> Option<f64> {
+    let units = match label.to_ascii_lowercase().as_str() {
+        "small" => 1000.0,
+        "medium" => 1150.0,
+        "large" => 1300.0,
+        "very large" => 1500.0,
+        _ => return None,
+    };
+    Some(units * DISTANCE_SCALE)
+}
+
+fn ring_of(text: &str) -> Option<(f64, f64)> {
+    let (inner, outer) = match between(text, "ffects Passives in ", " Ring")?.to_ascii_lowercase().as_str() {
+        "very small" => (650.0, 950.0),
+        "small" => (800.0, 1100.0),
+        "medium-small" => (950.0, 1250.0),
+        "medium" => (1100.0, 1400.0),
+        "medium-large" => (1250.0, 1550.0),
+        "large" => (1400.0, 1700.0),
+        "very large" => (1650.0, 1950.0),
+        "massive" => (1800.0, 2100.0),
+        _ => return None,
+    };
+    Some((inner * DISTANCE_SCALE, outer * DISTANCE_SCALE))
+}
+
+fn joined_text(item: &Item) -> String {
+    item.all_mod_lines().map(|line| line.text.trim()).collect::<Vec<_>>().join(" ")
+}
+
+fn between<'a>(text: &'a str, start: &str, end: &str) -> Option<&'a str> {
+    let from = text.find(start)? + start.len();
+    let len = text[from..].find(end)?;
+    Some(&text[from..from + len])
+}
+
+fn alternate_start(text: &str) -> Option<&str> {
+    between(text, "llocate Passive Skills from the ", "'s starting point")
+        .or_else(|| between(text, "llocate Passives from the ", "'s starting point"))
+}
+
+pub(crate) fn without_orphans<'a>(build: &'a Build, tree: Option<&PassiveTree>) -> Cow<'a, Build> {
+    let mut pruned = Cow::Borrowed(build);
+    let (Some(tree), Some(spec), Game::Poe2) = (tree, build.active_spec_ref(), build.game) else {
+        return pruned;
+    };
+    let kept = supported_nodes(build, spec, tree);
+    if spec.allocated.iter().all(|id| kept.contains(id) || tree.node_by_id(*id).is_none()) {
+        return pruned;
+    }
+    let index = build.active_spec.saturating_sub(1);
+    let index = if index < build.specs.len() { index } else { 0 };
+    let spec = &mut pruned.to_mut().specs[index];
+    let stays = |id: &NodeId| kept.contains(id) || tree.node_by_id(*id).is_none();
+    spec.allocated.retain(stays);
+    spec.weapon_set_nodes.iter_mut().for_each(|set| set.retain(stays));
+    pruned
+}
+
+fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxHashSet<NodeId> {
+    let allocated = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id));
+    let is_start = |node: &&Node| matches!(node.kind, NodeKind::ClassStart | NodeKind::AscendancyStart);
+    let mut starts: Vec<&Node> = allocated().filter(is_start).collect();
+    if starts.is_empty() {
+        starts = tree.nodes().iter().filter(is_start).collect();
+    }
+    let mut zones: Vec<(NodeId, (f64, f64))> = Vec::new();
+    let mut alternate_starts = Vec::new();
+    for (socket, jewel) in build.active_jewels() {
+        let text = joined_text(jewel);
+        alternate_starts.extend(alternate_start(&text).and_then(|class| tree.class_start_by_name(class)));
+        let circle = || jewel.radius.as_deref().and_then(radius_of).map(|radius| (0.0, radius));
+        let Some(radius) = ring_of(&text).or_else(circle) else {
+            continue;
+        };
+        if let Some(name) = between(&text, "Passives in Radius of ", " can be Allocated") {
+            let is_named = |n: &&Node| n.kind == NodeKind::Keystone && n.name.eq_ignore_ascii_case(name);
+            zones.extend(tree.nodes().iter().filter(is_named).map(|n| (n.id, radius)));
+        } else if text.contains("Passives in Radius can be Allocated without") {
+            zones.push((socket, radius));
+        }
+    }
+    for line in allocated().flat_map(|node| &node.stats) {
+        alternate_starts.extend(alternate_start(line).and_then(|class| tree.class_start_by_name(class)));
+        let label = between(line, "Non-Keystone Passive Skills in ", " Radius of allocated Keystone");
+        if let Some(radius) = label.and_then(radius_of) {
+            zones.extend(allocated().filter(|n| n.kind == NodeKind::Keystone).map(|n| (n.id, (0.0, radius))));
+        }
+    }
+    starts.extend(alternate_starts.into_iter().map(|index| tree.node(index)));
+
+    let mut kept: FxHashSet<NodeId> = allocated()
+        .filter(|node| {
+            let in_zone = |&(centre, (inner, outer)): &(NodeId, (f64, f64))| {
+                tree.node_distance(node.id, centre).is_some_and(|d| (inner..=outer).contains(&d))
+            };
+            node.is_free_allocate || node.ascendancy.is_none() && zones.iter().any(in_zone)
+        })
+        .map(|node| node.id)
+        .collect();
+    for set in &spec.weapon_set_nodes {
+        let is_other_set =
+            |id: &NodeId| !set.contains(id) && spec.weapon_set_nodes.iter().any(|other| other.contains(id));
+        let mut reached: FxHashSet<NodeId> = starts.iter().map(|node| node.id).collect();
+        let mut queue = starts.clone();
+        while let Some(node) = queue.pop() {
+            for next in node.neighbors.iter().map(|&index| tree.node(index)) {
+                if spec.allocated.contains(&next.id) && !is_other_set(&next.id) && reached.insert(next.id) {
+                    queue.push(next);
+                }
+            }
+        }
+        kept.extend(reached);
+    }
+    kept
+}
+
+struct TimeLostJewel {
+    socket: NodeId,
+    radius: f64,
+    small_effect: f64,
+    notable_effect: f64,
+    small: Vec<Modifier>,
+    notable: Vec<Modifier>,
+    attribute: Vec<Modifier>,
+}
+
+#[derive(Default)]
+pub(crate) struct PassiveEffects {
+    small_effect: f64,
+    jewels: Vec<TimeLostJewel>,
+    fine_bases: Vec<(StatId, i32)>,
+}
+
+impl PassiveEffects {
+    pub(crate) fn new(build: &Build, tree: &PassiveTree, parser: &ModParser, small_effect: f64) -> Self {
+        let mut effects = Self { small_effect, jewels: Vec::new(), fine_bases: fine_bases(parser) };
+        let (Some(spec), Game::Poe2) = (build.active_spec_ref(), build.game) else {
+            return effects;
+        };
+        let widened: f64 = spec
+            .allocated
+            .iter()
+            .filter_map(|&id| tree.node_by_id(id))
+            .flat_map(|node| &node.stats)
+            .filter_map(|line| between(line, "Non-Unique Time-Lost Jewels have ", "% increased radius")?.parse::<f64>().ok())
+            .sum();
+        for (socket, jewel) in build.active_jewels() {
+            if !jewel.base_name.contains("Time-Lost") {
+                continue;
+            }
+            let upgraded = jewel.all_mod_lines().find_map(|line| line.text.trim().strip_prefix("Upgrades Radius to "));
+            let label = upgraded.or(jewel.radius.as_deref());
+            let Some(mut radius) = label.and_then(radius_of) else {
+                continue;
+            };
+            if jewel.rarity != ItemRarity::Unique && widened >= 40.0 {
+                radius *= 1.4;
+            }
+            let mut read = TimeLostJewel {
+                socket,
+                radius,
+                small_effect: 0.0,
+                notable_effect: 0.0,
+                small: Vec::new(),
+                notable: Vec::new(),
+                attribute: Vec::new(),
+            };
+            for line in jewel.all_mod_lines().map(|line| line.text.trim()) {
+                read.add_line(line, parser, 270_000 + jewel.id);
+            }
+            effects.jewels.push(read);
+        }
+        effects
+    }
+
+    pub(crate) fn apply(&self, node: &Node, tree: &PassiveTree, mods: &mut Vec<Modifier>) {
+        let is_attribute = node.name.eq_ignore_ascii_case("Attribute");
+        let jewel = self.jewels.iter().find(|jewel| {
+            jewel.socket != node.id
+                && tree.node_distance(node.id, jewel.socket).is_some_and(|distance| distance <= jewel.radius)
+        });
+        let (granted, mut effect) = match (node.kind, jewel) {
+            (NodeKind::Normal, Some(jewel)) if is_attribute => (jewel.attribute.as_slice(), 0.0),
+            (NodeKind::Normal, _) if is_attribute => (&[][..], 0.0),
+            (NodeKind::Normal, Some(jewel)) => (jewel.small.as_slice(), self.small_effect + jewel.small_effect),
+            (NodeKind::Normal, None) => (&[][..], self.small_effect),
+            (NodeKind::Notable, Some(jewel)) => (jewel.notable.as_slice(), jewel.notable_effect),
+            _ => return,
+        };
+        mods.extend(granted.iter().cloned());
+        if node.ascendancy.is_some() || node.is_free_allocate {
+            effect = 0.0;
+        }
+        if effect != 0.0 {
+            let numeric = |m: &&mut Modifier| matches!(m.ty, ModType::Base | ModType::Inc | ModType::More);
+            mods.iter_mut().filter(numeric).for_each(|m| {
+                let fine = self.fine_bases.iter().find(|(stat, _)| m.ty == ModType::Base && *stat == m.stat);
+                m.value = scaled(m.value, 1.0 + effect / 100.0, fine.map(|(_, digits)| *digits));
+            });
+        }
+    }
+}
+
+impl TimeLostJewel {
+    fn add_line(&mut self, line: &str, parser: &ModParser, source: u32) {
+        let effect = |suffix: &str| {
+            let (value, direction) = line.strip_suffix(suffix)?.split_once("% ")?;
+            let value: f64 = value.parse().ok()?;
+            Some(if direction == "reduced" { -value } else { value })
+        };
+        if let Some(value) = effect(" Effect of Small Passive Skills in Radius") {
+            self.small_effect += value;
+        } else if let Some(value) = effect(" Effect of Notable Passive Skills in Radius") {
+            self.notable_effect += value;
+        } else if let Some(rest) = line.strip_prefix("Notable Passive Skills in Radius also grant ") {
+            self.notable.extend(parser.parse_line(rest, source).mods);
+        } else if let Some(rest) = line.strip_prefix("Small Passive Skills in Radius also grant ") {
+            self.small.extend(parser.parse_line(rest, source).mods);
+        } else if let Some(rest) = line.strip_prefix("Attribute Passive Skills in Radius also grant ") {
+            self.attribute.extend(parser.parse_line(rest, source).mods);
+        } else if let Some(rest) = ANY_RADIUS_PREFIXES.iter().find_map(|prefix| line.strip_prefix(prefix)) {
+            let mods = parser.parse_line(rest, source).mods;
+            self.small.extend(mods.iter().cloned());
+            self.notable.extend(mods);
+        }
+    }
+}
+
+fn fine_bases(parser: &ModParser) -> Vec<(StatId, i32)> {
+    let s = parser.stats;
+    let hundredths = [s.crit_chance, s.life_regen_pct, s.mana_regen_pct, s.es_regen_pct, s.life_leech, s.mana_leech];
+    let tenths = [s.life_regen, s.mana_regen, s.es_regen];
+    hundredths.map(|stat| (stat, 2)).into_iter().chain(tenths.map(|stat| (stat, 1))).collect()
+}
+
+fn scaled(value: f64, scale: f64, digits: Option<i32>) -> f64 {
+    match digits.or((value.fract() != 0.0).then_some(1)) {
+        Some(digits) => {
+            let power = 10f64.powi(digits);
+            (value * scale * power).floor() / power
+        }
+        None => ((value * scale * 100.0).round() / 100.0).trunc(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn effect_scaling_follows_pob_precision() {
+        assert_eq!(scaled(8.0, 1.25, None), 10.0);
+        assert_eq!(scaled(15.0, 1.25, None), 18.0);
+        assert_eq!(scaled(-10.0, 1.25, None), -12.0);
+        assert_eq!(scaled(1.5, 1.25, None), 1.8);
+    }
+
+    #[test]
+    fn radius_labels_use_the_tree_distance_scale() {
+        assert_eq!(radius_of("Very Large"), Some(1260.0));
+        assert_eq!(radius_of("Variable"), None);
+    }
+
+    #[test]
+    fn alternate_starts_are_read_from_either_wording() {
+        assert_eq!(alternate_start("Can Allocate Passives from the Warrior's starting point"), Some("Warrior"));
+        assert_eq!(alternate_start("Can Allocate Passive Skills from the Shadow's starting point"), Some("Shadow"));
+    }
+}

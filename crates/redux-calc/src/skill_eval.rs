@@ -319,6 +319,7 @@ pub struct ExposureSource {
 
 #[derive(Clone, Debug, Default)]
 pub struct ReservationSummary {
+    pub guard_skill_used: bool,
     pub life_reserved_pct: f64,
     pub life_reserved_flat: f64,
     pub mana_reserved_pct: f64,
@@ -748,7 +749,8 @@ pub(crate) fn apply_global_auras_and_buffs(
                 );
                 for (stat_name, val) in sup_stats {
                     if stat_name == "support_loyalty_parent_damage_takes_%_from_companion_life" {
-                        mod_db.add(Modifier::new(s.damage_taken, ModType::More, -val).with_source(src_id));
+                        let redirect = s.ally_redirects[redux_mods::Ally::Companion as usize];
+                        mod_db.add(Modifier::new(redirect, ModType::Base, val).with_source(src_id));
                     }
                     for m in skills.stat_mappings(sup.eff, &stat_name).unwrap_or(&[]) {
                         let SkillModMapping::Mod {
@@ -987,6 +989,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                         .with_source(src_id),
                 );
             }
+            if GUARD_SKILLS.contains(&eff.id.as_str()) && !eff.has_skill_type("Vaal") && std::mem::replace(&mut res.guard_skill_used, true) {
+                continue;
+            }
             if eff.id == "ArcaneCloak" {
                 let consume_pct = stat_vals
                     .get("arcane_cloak_consume_%_of_mana")
@@ -1028,7 +1033,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                         .with_source(src_id),
                 );
             }
-            if eff.id == "MoltenShell" {
+            if matches!(eff.id.as_str(), "MoltenShell" | "VaalMoltenShell") {
                 if let Some(&arm) = stat_vals.get("base_physical_damage_reduction_rating") {
                     mod_db.add(
                         Modifier::new(parser.stats.armour, ModType::Base, arm).with_source(src_id),
@@ -1055,13 +1060,15 @@ pub(crate) fn apply_global_auras_and_buffs(
                         .with_source(src_id),
                 );
             }
-            if eff.id == "Steelskin" {
+            if matches!(eff.id.as_str(), "Steelskin" | "QuickGuard") {
                 let lim = stat_vals
                     .get("steelskin_damage_absorb_limit")
+                    .or_else(|| stat_vals.get("quick_guard_damage_absorb_limit"))
                     .copied()
                     .unwrap_or(2209.0);
                 let rate = stat_vals
                     .get("steelskin_damage_absorbed_%")
+                    .or_else(|| stat_vals.get("quick_guard_damage_absorbed_%"))
                     .copied()
                     .unwrap_or(70.0);
                 mod_db.add(
@@ -2066,47 +2073,22 @@ fn hex_cast(ranker: GemRanker<'_>, ctx: &EvalContext, mod_db: &ModDb) -> Option<
         .max_by(|a, b| a.rate().total_cmp(&b.rate()))
 }
 
-#[allow(clippy::too_many_arguments)]
-pub fn resolve_main_active_skill(
+pub(crate) struct ActiveCandidate<'a> {
+    pub gem: &'a redux_core::Gem,
+    pub eff: &'a GrantedEffectDef,
+    trigger_rate: Option<f64>,
+    pub is_triggered: bool,
+    inherits_level_of: Option<&'a GrantedEffectDef>,
+}
+type SupportGems<'a> = Vec<(&'a redux_core::Gem, &'a GrantedEffectDef)>;
+
+pub(crate) fn active_candidates<'a>(
     build: &Build,
-    skills: &SkillDatabase,
-    parser: &ModParser,
-    rules: crate::GameRules,
-    weapon: Option<LocalWeaponStats>,
-    offhand_weapon: Option<(LocalWeaponStats, &str)>,
-    life_flask_recovery: f64,
-    remote_support_lines: &[String],
-    ctx: &mut EvalContext,
-    combat: &mut crate::env::CombatConfig,
-    mod_db: &mut ModDb,
-    link: &mut crate::minion::MinionLink<'_>,
-) -> Option<SkillInput> {
-    let skill_set = build.active_skill_set_ref()?;
-    let grp_idx = build.main_socket_group.saturating_sub(1) as usize;
-    let grp = skill_set
-        .groups
-        .get(grp_idx)
-        .or_else(|| skill_set.groups.iter().find(|g| g.enabled))?;
-    let linked = with_slot_supports(build, skills, &skill_set.groups, grp);
-    let grp = linked.as_ref().unwrap_or(grp);
-
-    let ranker = GemRanker {
-        build,
-        skills,
-        parser,
-        group: grp,
-        home: None,
-    };
-
-    struct ActiveCandidate<'a> {
-        gem: &'a redux_core::Gem,
-        eff: &'a GrantedEffectDef,
-        trigger_rate: Option<f64>,
-        is_triggered: bool,
-        inherits_level_of: Option<&'a GrantedEffectDef>,
-    }
-    let mut active_gems: Vec<ActiveCandidate<'_>> = Vec::new();
-    let mut support_gems: Vec<(&redux_core::Gem, &GrantedEffectDef)> = Vec::new();
+    skills: &'a SkillDatabase,
+    grp: &'a redux_core::SocketGroup,
+) -> (Vec<ActiveCandidate<'a>>, SupportGems<'a>) {
+    let mut active_gems: Vec<ActiveCandidate<'a>> = Vec::new();
+    let mut support_gems: SupportGems<'a> = Vec::new();
     let mut first_active: Option<(&redux_core::Gem, &GrantedEffectDef)> = None;
 
     for gem in &grp.gems {
@@ -2162,6 +2144,42 @@ pub fn resolve_main_active_skill(
         }
     }
 
+    (active_gems, support_gems)
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_main_active_skill(
+    build: &Build,
+    skills: &SkillDatabase,
+    parser: &ModParser,
+    rules: crate::GameRules,
+    weapon: Option<LocalWeaponStats>,
+    offhand_weapon: Option<(LocalWeaponStats, &str)>,
+    life_flask_recovery: f64,
+    remote_support_lines: &[String],
+    ctx: &mut EvalContext,
+    combat: &mut crate::env::CombatConfig,
+    mod_db: &mut ModDb,
+    link: &mut crate::minion::MinionLink<'_>,
+) -> Option<SkillInput> {
+    let skill_set = build.active_skill_set_ref()?;
+    let grp_idx = build.main_socket_group.saturating_sub(1) as usize;
+    let grp = skill_set
+        .groups
+        .get(grp_idx)
+        .or_else(|| skill_set.groups.iter().find(|g| g.enabled))?;
+    let linked = with_slot_supports(build, skills, &skill_set.groups, grp);
+    let grp = linked.as_ref().unwrap_or(grp);
+
+    let ranker = GemRanker {
+        build,
+        skills,
+        parser,
+        group: grp,
+        home: None,
+    };
+
+    let (active_gems, mut support_gems) = active_candidates(build, skills, grp);
     let active_idx = grp.main_active_skill.saturating_sub(1) as usize;
     let has_meta_trigger = active_gems
         .iter()
@@ -2219,22 +2237,12 @@ pub fn resolve_main_active_skill(
     }
     let is_meta_triggered = has_meta_trigger && !main_eff.has_skill_type("Meta");
     let is_triggered = chosen.is_triggered || is_meta_triggered;
-    let mut trigger_rate = chosen.trigger_rate;
-    if is_meta_triggered && trigger_rate.is_none() {
-        let store_m = mod_db.overlay(&[]);
-        let energy_inc = store_m.sum(ModType::Inc, parser.stats.meta_energy_gain, ctx, &mut NoopBreakdown)
-            + support_gems
-                .iter()
-                .map(|(_, se)| match se.id.as_str() {
-                    "SupportBoundlessEnergyPlayer" | "SupportBoundlessEnergyPlayerOne" => 25.0,
-                    "SupportBoundlessEnergyPlayerTwo" => 45.0,
-                    "SupportEnergyRetentionPlayer" => 35.0,
-                    _ => 0.0,
-                })
-                .sum::<f64>();
-        let base_rate = 0.65 / main_eff.cast_time.max(0.35);
-        trigger_rate = Some((base_rate * (1.0 + energy_inc / 100.0).max(0.1)).clamp(0.1, 6.0));
-    }
+    let trigger_rate = chosen.trigger_rate;
+    let meta_trigger = if is_meta_triggered && trigger_rate.is_none() {
+        crate::meta_trigger::MetaTrigger::resolve(&ranker, ctx, mod_db).map(Box::new)
+    } else {
+        None
+    };
 
     let mut implicit_supports: Vec<(u32, &GrantedEffectDef)> =
         socketed_item_supported_by_gems(build, grp.slot.as_deref(), skills);
@@ -2738,6 +2746,7 @@ pub fn resolve_main_active_skill(
         cooldown,
         stored_uses: lvl_row.as_ref().and_then(|l| l.stored_uses).unwrap_or(1.0),
         trigger_rate,
+        meta_trigger,
         is_triggered: is_triggered || main_eff.has_skill_type("Triggered"),
         is_minion,
         eviscerate_strikes_per_charge,
@@ -3179,7 +3188,9 @@ fn apply_skill_timing(
     }
 }
 
-fn is_totem_support(eff: &GrantedEffectDef) -> bool {
+const GUARD_SKILLS: [&str; 5] = ["ArcaneCloak", "ImmortalCall", "MoltenShell", "QuickGuard", "Steelskin"];
+
+pub(crate) fn is_totem_support(eff: &GrantedEffectDef) -> bool {
     eff.add_flags.iter().any(|f| f == "totem")
 }
 
@@ -3410,10 +3421,6 @@ pub(crate) fn push_skill_mod(
         _ => return,
     };
     let name = if name == "TriggeredDamage" { "Damage" } else { name };
-    let (name, mty, val) = match crate::cache_bridge::ally_redirect_share(name) {
-        Some(share) => ("DamageTaken", ModType::More, -val * share),
-        None => (name, mty, val),
-    };
     let mut mod_tags: SmallVec<[ModTag; 2]> = SmallVec::new();
     for t in skill_tags {
         match t {
@@ -3602,6 +3609,9 @@ fn recent_use_conditions(
         if eff.has_skill_type(ty) {
             out.extend(["Shapeshifted", name]);
         }
+    }
+    if eff.has_skill_type("Bear") {
+        out.push("BearSkill");
     }
     if hits && !totem && !mine && !trap {
         out.push("HitRecently");

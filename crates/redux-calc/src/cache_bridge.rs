@@ -36,16 +36,6 @@ const RENAMED_PHRASES: [(&str, &str); 4] = [
     ("corpse within 6 metres", "nearby corpse"),
 ];
 
-pub fn ally_redirect_share(name: &str) -> Option<f64> {
-    match name {
-        "takenFromTotemsBeforeYou" | "takenFromMinionBeforeYou" | "takenFromRadianceSentinelBeforeYou"
-        | "TakenFromCompanionBeforeYou" | "TakenFromTotemsBeforeYou" => Some(1.0),
-        // Only melee hits reach the golem, and PoB's default "Average" hit counts as a quarter melee.
-        "takenFromStoneGolemBeforeYou" => Some(0.25),
-        _ => None,
-    }
-}
-
 fn register_named_multipliers(
     parser: &mut ModParser,
     interner: &mut StatInterner,
@@ -90,6 +80,8 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
     parser.ensure_condition_flag("Condition:CommandableSkill", interner);
     parser.ensure_cond("LeechingEnergyShield");
     parser.ensure_cond("EnemyPinnacleBoss");
+    parser.ensure_cond("BearSkill");
+    parser.ensure_multiplier("AllocatedConnectedNotable", interner);
     for limit in skills.minions.values().filter_map(|m| m.limit.as_deref()) {
         parser.ensure_multiplier(limit, interner);
     }
@@ -207,7 +199,7 @@ pub fn ingest_mod_cache(
         let mut bound_numbers: SmallVec<[usize; 3]> = SmallVec::new();
 
         for cm in &entry.mods {
-            let mut slot_name: Option<&str> = None;
+            let mut slot_names: &[String] = &[];
             let mut tags: SmallVec<[ModTag; 2]> = SmallVec::new();
             let mut extra_flags = ModFlags::empty();
             let mut extra_kw = KeywordFlags::empty();
@@ -217,8 +209,8 @@ pub fn ingest_mod_cache(
 
             for tag in &cm.tags {
                 match tag {
-                    CachedTag::SlotName { slot } => {
-                        slot_name = Some(slot.as_str());
+                    CachedTag::SlotName { slots } => {
+                        slot_names = slots;
                     }
                     CachedTag::Condition { var, neg } => {
                         let id = parser.ensure_cond(var);
@@ -413,22 +405,23 @@ pub fn ingest_mod_cache(
                 continue;
             }
 
-            if let Some(share) = ally_redirect_share(&cm.name) {
-                if let Some(idx) = nums.iter().position(|n| (n - cm.value).abs() < 1e-6) {
-                    bound_numbers.push(idx);
-                }
-                can_generalize = false;
-                let mut soaked = Modifier::new(parser.stats.damage_taken, ModType::More, -cm.value * share);
-                soaked.tags.extend(tags);
-                exact_mods.push(soaked);
-                continue;
-            }
             if let Some(var) = cm.name.strip_prefix("Minion:Condition:") {
                 parser.ensure_cond(var);
             }
             let stats = match parser.ensure_gem_property(&cm.name, interner) {
                 Some(stat) => smallvec::smallvec![stat],
-                None => parser.resolve_pob_stat(&cm.name, slot_name),
+                None if slot_names.is_empty() => parser.resolve_pob_stat(&cm.name, None),
+                None => {
+                    let mut stats = smallvec::SmallVec::new();
+                    for slot in slot_names {
+                        for stat in parser.resolve_pob_stat(&cm.name, Some(slot)) {
+                            if !stats.contains(&stat) {
+                                stats.push(stat);
+                            }
+                        }
+                    }
+                    stats
+                }
             };
             if stats.is_empty() {
                 continue;

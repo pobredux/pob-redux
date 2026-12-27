@@ -39,6 +39,7 @@ function nodeLines(value: unknown, out: Set<string>): void {
       if (stat.trim().endsWith(":")) break;
       for (const line of [stat, ...stat.split("\n")]) out.add(line);
     }
+    for (let i = 1; i < child.length; i++) out.add(`${child[i - 1]} ${child[i]}`);
   }
 }
 
