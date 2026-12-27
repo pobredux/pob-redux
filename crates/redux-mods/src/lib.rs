@@ -9,7 +9,7 @@ pub use flags::{KeywordFlags, ModFlags};
 pub use id::{CondId, StatId, StatInterner};
 pub use modifier::{ModTag, ModType, Modifier};
 pub use parser::{normalize_numbers, ConfigTarget, ItemTest, GemProperty, ItemTestKind, ModParser, ModTemplate, ParseResult, ValueRef};
-pub use stats::{WellKnownConds, WellKnownStats};
+pub use stats::{DamageStatTable, WellKnownConds, WellKnownStats};
 pub use store::{
     BreakdownEntry, BreakdownSink, EvalContext, LayeredModStore, ModDb, NoopBreakdown,
     RecordingBreakdown,

@@ -99,6 +99,7 @@ struct LegionStat {
 #[derive(Clone, Debug, Default)]
 struct LegionPassive {
     id: String,
+    name: String,
     lines: Vec<String>,
     stats: Vec<LegionStat>,
 }
@@ -174,6 +175,13 @@ impl TimelessData {
             self.vaal_offsets.push(offset);
             offset += size;
         }
+    }
+
+    pub fn keystone_lines(&self, name: &str) -> Option<&[String]> {
+        self.nodes
+            .iter()
+            .find(|n| n.id.contains("_keystone_") && n.name.eq_ignore_ascii_case(name.trim()))
+            .map(|n| n.lines.as_slice())
     }
 
     pub fn is_empty(&self) -> bool {
@@ -337,6 +345,7 @@ fn passives_in(section: LuaVal) -> Vec<LegionPassive> {
             for (key, value) in fields {
                 match (key.as_deref(), value) {
                     (Some("id"), LuaVal::Str(id)) => passive.id = id,
+                    (Some("dn"), LuaVal::Str(name)) => passive.name = name,
                     (Some("sd"), LuaVal::Table(lines)) => {
                         passive.lines = lines
                             .into_iter()

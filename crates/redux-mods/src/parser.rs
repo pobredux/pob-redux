@@ -76,6 +76,10 @@ pub struct ModParser {
     templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
 }
 
+pub fn is_minion_limit(name: &str) -> bool {
+    name.starts_with("Active") && name.ends_with("Limit")
+}
+
 impl ModParser {
     pub fn new(interner: &mut StatInterner) -> Self {
         let stats = WellKnownStats::intern(interner);
@@ -390,33 +394,6 @@ impl ModParser {
             "LightningMax" => out.push(s.lightning_max),
             "ChaosMin" => out.push(s.chaos_min),
             "ChaosMax" => out.push(s.chaos_max),
-            "PhysicalDamageConvertToFire" => out.push(s.phys_to_fire),
-            "PhysicalDamageConvertToCold" => out.push(s.phys_to_cold),
-            "PhysicalDamageConvertToLightning" => out.push(s.phys_to_lightning),
-            "PhysicalDamageConvertToChaos" => out.push(s.phys_to_chaos),
-            "SkillPhysicalDamageConvertToFire" => out.push(s.skill_phys_to_fire),
-            "SkillPhysicalDamageConvertToCold" => out.push(s.skill_phys_to_cold),
-            "SkillPhysicalDamageConvertToLightning" => out.push(s.skill_phys_to_lightning),
-            "SkillPhysicalDamageConvertToChaos" => out.push(s.skill_phys_to_chaos),
-            "PhysicalDamageGainAsFire" => out.push(s.phys_as_extra_fire),
-            "PhysicalDamageGainAsCold" => out.push(s.phys_as_extra_cold),
-            "PhysicalDamageGainAsLightning" => out.push(s.phys_as_extra_lightning),
-            "PhysicalDamageGainAsChaos" => out.push(s.phys_as_extra_chaos),
-            "DamageGainAsFire" | "SkillDamageGainAsFire" => out.push(s.all_as_extra_fire),
-            "DamageGainAsCold" | "SkillDamageGainAsCold" => out.push(s.all_as_extra_cold),
-            "DamageGainAsLightning" | "SkillDamageGainAsLightning" => out.push(s.all_as_extra_lightning),
-            "DamageGainAsChaos" | "SkillDamageGainAsChaos" => out.push(s.all_as_extra_chaos),
-            "ElementalDamageGainAsFire" => out.push(s.ele_as_extra_fire),
-            "ElementalDamageGainAsCold" => out.push(s.ele_as_extra_cold),
-            "ElementalDamageGainAsLightning" => out.push(s.ele_as_extra_lightning),
-            "ElementalDamageGainAsChaos" => out.push(s.ele_as_extra_chaos),
-            "NonChaosDamageGainAsChaos" => out.push(s.non_chaos_as_extra_chaos),
-            "FireDamageGainAsChaos" => out.push(s.fire_as_extra_chaos),
-            "ColdDamageGainAsChaos" => out.push(s.cold_as_extra_chaos),
-            "LightningDamageGainAsChaos" => out.push(s.lightning_as_extra_chaos),
-            "LightningDamageConvertToCold" | "SkillLightningDamageConvertToCold" => out.push(s.lightning_to_cold),
-            "ColdDamageConvertToFire" | "SkillColdDamageConvertToFire" => out.push(s.cold_to_fire),
-            "FireDamageConvertToChaos" | "SkillFireDamageConvertToChaos" => out.push(s.fire_to_chaos),
             "SpellDamageAppliesToAttacks" => out.push(s.spell_damage_applies_to_attacks),
             "ImprovedSpellDamageAppliesToAttacks" => out.push(s.improved_spell_damage_applies_to_attacks),
             "Speed" => out.push(s.speed),
@@ -458,6 +435,10 @@ impl ModParser {
             "AllAftershockDamage" => out.push(s.all_aftershock_damage),
             "EmpoweredIncrease" => out.push(s.empowered_increase),
             "WarcrySpeed" => out.push(s.warcry_speed),
+            "WeaponPhysAppliesToSpellsPercent" => out.push(s.weapon_phys_to_spells_pct),
+            "PhysicalDamageGainAsColdOrLightning" => out.push(s.phys_as_cold_or_lightning),
+            "MagicUtilityFlaskEffect" => out.push(s.flask_effect_magic_utility),
+            "ExtraTrauma" => out.push(s.extra_trauma),
             "MagicTinctureEffect" => out.push(s.tincture_effect_magic),
             "TinctureLimit" => out.push(s.tincture_limit),
             "TinctureRangedWeapons" => out.push(s.tincture_ranged_weapons),
@@ -834,9 +815,7 @@ impl ModParser {
             "ElementalOverload" => out.push(s.elemental_overload),
             "GlancingBlows" => out.push(s.glancing_blows),
             "OneHandWeaponDamageAppliesToSpells" => out.push(s.spellblade_pct),
-            "DamageGainAsPhysical" => out.push(s.all_as_extra_phys),
             "PoisonFaster" | "DamagingAilmentsDealDamageFaster" => out.push(s.poison_faster),
-            "LightningDamageConvertToChaos" => out.push(s.lightning_to_chaos),
             "Acrobatics" => out.push(s.acrobatics),
             "CanUseBonded" => out.push(s.can_use_bonded),
             "NoStrBonusToLife" => out.push(s.no_str_bonus_to_life),
@@ -878,10 +857,12 @@ impl ModParser {
                 out.extend([s.enemy_fire_resist, s.enemy_cold_resist, s.enemy_lightning_resist]);
             }
             other => {
-                if let Some(aff) = s.affinity_stat(other) {
+                if let Some(aff) = s.affinity_stat(other).or_else(|| s.damage_shift_stat(other)) {
                     out.push(aff);
                 } else if let Some(&(flag, _)) = self.condition_flags.get(other) {
                     out.push(flag);
+                } else if is_minion_limit(other) {
+                    out.extend(self.named_multiplier(other));
                 }
             }
         }
@@ -1114,6 +1095,7 @@ impl ModParser {
         let mut tags = SmallVec::new();
 
         let cond_suffixes: &[(&str, crate::CondId, bool)] = &[
+            (" while affected by no flasks", self.conds.using_flask, true),
             (" if you've killed recently", self.conds.killed_recently, false),
             (" if you have killed recently", self.conds.killed_recently, false),
             (" if you've dealt a critical strike recently", self.conds.crit_recently, false),
@@ -1696,10 +1678,17 @@ impl ModParser {
         self.register_one("arcane surge grants #% more spell damage", m(s.arcane_surge_damage, ModType::Base, arg0));
         self.register_one("attacks with this weapon deal double damage", m(s.double_damage_chance, ModType::Base, ValueRef::Const(100.0)));
         self.register_one("attacks with this weapon penetrate #% elemental resistances", m(s.elemental_penetration, ModType::Base, arg0));
-        self.register_one(
-            "50% of physical, cold and lightning damage converted to fire damage deal no non-fire damage",
+        for tmpl in [
             m(s.avatar_of_fire, ModType::Flag, ValueRef::Const(1.0)),
-        );
+            m(s.phys_to_fire, ModType::Base, ValueRef::Const(50.0)),
+            m(s.lightning_to_fire, ModType::Base, ValueRef::Const(50.0)),
+            m(s.cold_to_fire, ModType::Base, ValueRef::Const(50.0)),
+        ] {
+            self.register_one(
+                "50% of physical, cold and lightning damage converted to fire damage deal no non-fire damage",
+                tmpl,
+            );
+        }
         self.register_one(
             "#% chance to block attack damage while dual wielding or holding a shield",
             ModTemplate {
@@ -2435,14 +2424,6 @@ impl ModParser {
         self.register_one(
             "#% more maximum life if you have at least # life masteries allocated",
             m(s.life, ModType::More, arg0),
-        );
-        self.register_one(
-            "gain #% of cold damage as extra fire damage per #% chill effect on enemy",
-            m(s.cold_as_extra_fire_per_chill, ModType::Base, arg0),
-        );
-        self.register_one(
-            "gain #% of cold damage as extra fire damage against frozen enemies",
-            m(s.cold_as_extra_fire_vs_frozen, ModType::Base, arg0),
         );
         self.register_one(
             "#% increased physical attack damage while holding a shield",

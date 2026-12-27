@@ -118,6 +118,7 @@ pub struct Build {
     pub notes: String,
     pub player_stats: FxHashMap<String, f64>,
     pub party_auras: String,
+    pub spectres: Vec<String>,
 }
 
 impl Build {
@@ -147,6 +148,7 @@ impl Build {
             notes: String::new(),
             player_stats: FxHashMap::default(),
             party_auras: String::new(),
+            spectres: Vec::new(),
         }
     }
 
@@ -456,6 +458,11 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "pantheonMinorGod" => build.pantheon_minor = Some(v),
                                 _ => {}
                             }
+                        }
+                    }
+                    "Spectre" => {
+                        for attr in e.attributes().flatten().filter(|a| a.key.as_ref() == "id") {
+                            build.spectres.push(attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned());
                         }
                     }
                     "PlayerStat" => {
@@ -999,7 +1006,17 @@ pub fn write_build_xml(build: &Build) -> Result<String> {
     if let Some(min) = &build.pantheon_minor {
         b_tag.push_attribute(("pantheonMinorGod", min.as_str()));
     }
-    writer.write_event(Event::Empty(b_tag))?;
+    if build.spectres.is_empty() {
+        writer.write_event(Event::Empty(b_tag))?;
+    } else {
+        writer.write_event(Event::Start(b_tag))?;
+        for id in &build.spectres {
+            let mut spectre = BytesStart::new("Spectre");
+            spectre.push_attribute(("id", id.as_str()));
+            writer.write_event(Event::Empty(spectre))?;
+        }
+        writer.write_event(Event::End(BytesEnd::new("Build")))?;
+    }
 
     let mut tree_tag = BytesStart::new("Tree");
     let active_spec_s = build.active_spec.to_string();

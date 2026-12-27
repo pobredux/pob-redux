@@ -67,16 +67,15 @@ fn register_named_multipliers(
     for var in ["SummonedMinion", "NonVaalSummonedMinion"] {
         parser.ensure_multiplier(var, interner);
     }
-    for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| is_minion_limit(&m.name)) {
+    for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| redux_mods::parser::is_minion_limit(&m.name)) {
         parser.ensure_multiplier(&m.name, interner);
+    }
+    for limit in ["ActiveMinionLimit", "ActivePhantasmLimit", "ActiveSentinelOfPurityLimit"] {
+        parser.ensure_multiplier(limit, interner);
     }
     for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| m.ty == "FLAG") {
         parser.ensure_condition_flag(&m.name, interner);
     }
-}
-
-fn is_minion_limit(name: &str) -> bool {
-    name.starts_with("Active") && name.ends_with("Limit")
 }
 
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
@@ -409,14 +408,7 @@ pub fn ingest_mod_cache(
             }
             let stats = match parser.ensure_gem_property(&cm.name, interner) {
                 Some(stat) => smallvec::smallvec![stat],
-                None => {
-                    let known = parser.resolve_pob_stat(&cm.name, slot_name);
-                    if known.is_empty() && is_minion_limit(&cm.name) {
-                        parser.named_multiplier(&cm.name).into_iter().collect()
-                    } else {
-                        known
-                    }
-                }
+                None => parser.resolve_pob_stat(&cm.name, slot_name),
             };
             if stats.is_empty() {
                 continue;
@@ -435,10 +427,10 @@ pub fn ingest_mod_cache(
 
             let vref = if ty == ModType::Flag {
                 ValueRef::Const(val_scaled)
-            } else if let Some(idx) = nums.iter().position(|&n| (n - val_scaled).abs() < 1e-6) {
+            } else if let Some(idx) = matching_number(&nums, val_scaled, &bound_numbers) {
                 bound_numbers.push(idx);
                 ValueRef::Arg(idx)
-            } else if let Some(idx) = nums.iter().position(|&n| (n + val_scaled).abs() < 1e-6) {
+            } else if let Some(idx) = matching_number(&nums, -val_scaled, &bound_numbers) {
                 bound_numbers.push(idx);
                 ValueRef::NegArg(idx)
             } else if nums.is_empty() {
@@ -495,6 +487,15 @@ pub fn ingest_mod_cache(
         parser.register_inert(line);
     }
     added
+}
+
+fn matching_number(nums: &[f64], value: f64, bound: &[usize]) -> Option<usize> {
+    let mut matches = (0..nums.len()).filter(|&i| (nums[i] - value).abs() < 1e-6);
+    let first = matches.next()?;
+    if !bound.contains(&first) {
+        return Some(first);
+    }
+    matches.find(|i| !bound.contains(i)).or(Some(first))
 }
 
 pub fn skill_name_cond(name: &str) -> String {

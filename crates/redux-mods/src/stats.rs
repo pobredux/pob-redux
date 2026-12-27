@@ -1,5 +1,14 @@
 use crate::{CondId, StatId, StatInterner};
 
+pub type DamageStatTable = [[StatId; 5]; 8];
+
+const DAMAGE_TYPES: [&str; 5] = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
+const DAMAGE_SOURCES: [&str; 8] = ["Physical", "Lightning", "Cold", "Fire", "Chaos", "Elemental", "NonChaos", ""];
+
+fn damage_table(i: &mut StatInterner, prefix: &str, verb: &str) -> DamageStatTable {
+    DAMAGE_SOURCES.map(|from| DAMAGE_TYPES.map(|to| i.intern(&format!("{prefix}{from}Damage{verb}{to}"))))
+}
+
 #[derive(Clone, Copy, Debug)]
 pub struct WellKnownStats {
     pub str_stat: StatId,
@@ -54,8 +63,6 @@ pub struct WellKnownStats {
     pub mult_warcries_recently: StatId,
     pub mult_auras_heralds: StatId,
     pub far_shot: StatId,
-    pub cold_as_extra_fire_per_chill: StatId,
-    pub cold_as_extra_fire_vs_frozen: StatId,
     pub spell_crit_eq_weapon: StatId,
     pub bifurcate_crit: StatId,
     pub minion_dmg_applies_to_player: StatId,
@@ -124,10 +131,6 @@ pub struct WellKnownStats {
     pub phys_to_cold: StatId,
     pub phys_to_lightning: StatId,
     pub phys_to_chaos: StatId,
-    pub skill_phys_to_fire: StatId,
-    pub skill_phys_to_cold: StatId,
-    pub skill_phys_to_lightning: StatId,
-    pub skill_phys_to_chaos: StatId,
     pub phys_as_extra_fire: StatId,
     pub phys_as_extra_cold: StatId,
     pub phys_as_extra_lightning: StatId,
@@ -140,12 +143,9 @@ pub struct WellKnownStats {
     pub ele_as_extra_cold: StatId,
     pub ele_as_extra_lightning: StatId,
     pub ele_as_extra_chaos: StatId,
-    pub non_chaos_as_extra_chaos: StatId,
-    pub fire_as_extra_chaos: StatId,
-    pub cold_as_extra_chaos: StatId,
-    pub lightning_as_extra_chaos: StatId,
     pub lightning_to_cold: StatId,
     pub cold_to_fire: StatId,
+    pub lightning_to_fire: StatId,
     pub fire_to_chaos: StatId,
     pub spell_damage_applies_to_attacks: StatId,
     pub improved_spell_damage_applies_to_attacks: StatId,
@@ -188,6 +188,14 @@ pub struct WellKnownStats {
     pub aftershock_damage: StatId,
     pub all_aftershock_damage: StatId,
     pub warcry_speed: StatId,
+    pub weapon_phys_to_spells_pct: StatId,
+    pub damage_convert: DamageStatTable,
+    pub skill_damage_convert: DamageStatTable,
+    pub damage_gain: DamageStatTable,
+    pub skill_damage_gain: DamageStatTable,
+    pub phys_as_cold_or_lightning: StatId,
+    pub flask_effect_magic_utility: StatId,
+    pub extra_trauma: StatId,
     pub tincture_effect_magic: StatId,
     pub tincture_limit: StatId,
     pub tincture_ranged_weapons: StatId,
@@ -1077,8 +1085,6 @@ impl WellKnownStats {
             mult_warcries_recently: i.intern("Multiplier:WarcriesRecently"),
             mult_auras_heralds: i.intern("Multiplier:AurasHeralds"),
             far_shot: i.intern("FarShot"),
-            cold_as_extra_fire_per_chill: i.intern("ColdAsExtraFirePerChill"),
-            cold_as_extra_fire_vs_frozen: i.intern("ColdAsExtraFireVsFrozen"),
             spell_crit_eq_weapon: i.intern("SpellCritEqWeapon"),
             bifurcate_crit: i.intern("BifurcateCrit"),
             minion_dmg_applies_to_player: i.intern("MinionDamageAppliesToPlayer"),
@@ -1147,10 +1153,6 @@ impl WellKnownStats {
             phys_to_cold: i.intern("PhysicalDamageConvertToCold"),
             phys_to_lightning: i.intern("PhysicalDamageConvertToLightning"),
             phys_to_chaos: i.intern("PhysicalDamageConvertToChaos"),
-            skill_phys_to_fire: i.intern("SkillPhysicalDamageConvertToFire"),
-            skill_phys_to_cold: i.intern("SkillPhysicalDamageConvertToCold"),
-            skill_phys_to_lightning: i.intern("SkillPhysicalDamageConvertToLightning"),
-            skill_phys_to_chaos: i.intern("SkillPhysicalDamageConvertToChaos"),
             phys_as_extra_fire: i.intern("PhysicalDamageGainAsFire"),
             phys_as_extra_cold: i.intern("PhysicalDamageGainAsCold"),
             phys_as_extra_lightning: i.intern("PhysicalDamageGainAsLightning"),
@@ -1163,12 +1165,9 @@ impl WellKnownStats {
             ele_as_extra_cold: i.intern("ElementalDamageGainAsCold"),
             ele_as_extra_lightning: i.intern("ElementalDamageGainAsLightning"),
             ele_as_extra_chaos: i.intern("ElementalDamageGainAsChaos"),
-            non_chaos_as_extra_chaos: i.intern("NonChaosDamageGainAsChaos"),
-            fire_as_extra_chaos: i.intern("FireDamageGainAsChaos"),
-            cold_as_extra_chaos: i.intern("ColdDamageGainAsChaos"),
-            lightning_as_extra_chaos: i.intern("LightningDamageGainAsChaos"),
             lightning_to_cold: i.intern("LightningDamageConvertToCold"),
             cold_to_fire: i.intern("ColdDamageConvertToFire"),
+            lightning_to_fire: i.intern("LightningDamageConvertToFire"),
             fire_to_chaos: i.intern("FireDamageConvertToChaos"),
             spell_damage_applies_to_attacks: i.intern("SpellDamageAppliesToAttacks"),
             improved_spell_damage_applies_to_attacks: i.intern("ImprovedSpellDamageAppliesToAttacks"),
@@ -1211,6 +1210,14 @@ impl WellKnownStats {
             aftershock_damage: i.intern("AftershockDamage"),
             all_aftershock_damage: i.intern("AllAftershockDamage"),
             warcry_speed: i.intern("WarcrySpeed"),
+            weapon_phys_to_spells_pct: i.intern("WeaponPhysAppliesToSpellsPercent"),
+            damage_convert: damage_table(i, "", "ConvertTo"),
+            skill_damage_convert: damage_table(i, "Skill", "ConvertTo"),
+            damage_gain: damage_table(i, "", "GainAs"),
+            skill_damage_gain: damage_table(i, "Skill", "GainAs"),
+            phys_as_cold_or_lightning: i.intern("PhysicalDamageGainAsColdOrLightning"),
+            flask_effect_magic_utility: i.intern("MagicUtilityFlaskEffect"),
+            extra_trauma: i.intern("ExtraTrauma"),
             tincture_effect_magic: i.intern("MagicTinctureEffect"),
             tincture_limit: i.intern("TinctureLimit"),
             tincture_ranged_weapons: i.intern("TinctureRangedWeapons"),
@@ -1748,6 +1755,19 @@ impl WellKnownStats {
             affinity_resistance: i.intern("AffinityItemresistance"),
             affinity_speed: i.intern("AffinityItemspeed"),
         }
+    }
+
+    pub fn damage_shift_stat(&self, name: &str) -> Option<StatId> {
+        let (table, rest, verb) = match (name.strip_prefix("Skill"), name.contains("DamageConvertTo")) {
+            (Some(rest), true) => (&self.skill_damage_convert, rest, "DamageConvertTo"),
+            (None, true) => (&self.damage_convert, name, "DamageConvertTo"),
+            (Some(rest), false) => (&self.skill_damage_gain, rest, "DamageGainAs"),
+            (None, false) => (&self.damage_gain, name, "DamageGainAs"),
+        };
+        let (from, to) = rest.split_once(verb)?;
+        let from = DAMAGE_SOURCES.iter().position(|source| *source == from)?;
+        let to = DAMAGE_TYPES.iter().position(|kind| *kind == to)?;
+        Some(table[from][to])
     }
 
     pub fn affinity_stat(&self, tag: &str) -> Option<StatId> {

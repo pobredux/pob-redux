@@ -19,6 +19,8 @@ pub(crate) struct SkillScope<'a> {
     pub ctx: EvalContext,
     pub local: Vec<Modifier>,
     pub supports: Vec<SupportGem<'a>>,
+    pub mana_multiplier: f64,
+    pub support_mana_reservation: Option<f64>,
 }
 
 impl<'a> SkillScope<'a> {
@@ -71,16 +73,39 @@ impl<'a> SkillScope<'a> {
                 supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0.into() } });
             }
         }
+        let mut mana_multiplier = 1.0f64;
+        let mut support_mana_reservation = None;
         for sup in &supports {
-            let (stats, _) =
+            let (stats, row) =
                 skills.eval_skill_stats(build.game, sup.eff, sup.rank.level, sup.rank.quality, build.level);
             apply_support_stat_vals(skills, parser, sup.eff, stats, LOCAL_SOURCE, &mut local);
+            let pct = row.as_ref().and_then(|r| r.mana_multiplier).unwrap_or(0.0);
+            mana_multiplier *= (1.0 + pct / 100.0).max(0.0);
+            support_mana_reservation = row.and_then(|r| r.mana_reservation_percent).or(support_mana_reservation);
+        }
+        for (ty, kw) in [
+            ("RemoteMined", KeywordFlags::MINE),
+            ("Trapped", KeywordFlags::TRAP),
+            ("SummonsTotem", KeywordFlags::TOTEM),
+        ] {
+            if eff.has_skill_type(ty) || supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|added| added == ty)) {
+                ctx.keyword_flags |= kw;
+            }
+        }
+        if let Some(cond) = parser.cond_id("SupportedBySpellslinger") {
+            ctx.set_condition(cond, supports.iter().any(|sup| sup.eff.name == "Spellslinger"));
         }
         Self {
             ctx,
             local: local.into_modifiers(),
             supports,
+            mana_multiplier,
+            support_mana_reservation,
         }
+    }
+
+    pub fn has_skill_type(&self, eff: &GrantedEffectDef, ty: &str) -> bool {
+        eff.has_skill_type(ty) || self.supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|added| added == ty))
     }
 
     pub fn sum(&self, mod_db: &ModDb, ty: ModType, stat: StatId) -> f64 {

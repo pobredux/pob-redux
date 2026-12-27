@@ -340,11 +340,7 @@ pub fn apply_global_auras_and_buffs(
     };
     let s = parser.stats;
     let store0 = mod_db.overlay(&[]);
-    let global_bm = store0.flag(s.blood_magic, ctx);
-    let global_mana_res_eff = store0.sum(ModType::Inc, s.reservation_efficiency, ctx, &mut NoopBreakdown)
-        + store0.sum(ModType::Inc, s.generic_reservation_efficiency, ctx, &mut NoopBreakdown);
-    let global_life_res_eff = store0.sum(ModType::Inc, s.life_reservation_efficiency, ctx, &mut NoopBreakdown)
-        + store0.sum(ModType::Inc, s.generic_reservation_efficiency, ctx, &mut NoopBreakdown);
+    let global_bm = store0.flag(s.blood_magic, ctx) || store0.flag(s.blood_magic_reserved, ctx);
     let mut combustion_applied = false;
     let boss_curse_mult = if enemy_is_boss {
         match build.game {
@@ -416,7 +412,6 @@ pub fn apply_global_auras_and_buffs(
             }
         }
         let mut group_bm = global_bm;
-        let mut group_blessing = false;
         let mut group_res_mult = 1.0f64;
         let mut slot_res_eff = 0.0f64;
         if build.game == Game::Poe1 {
@@ -424,46 +419,6 @@ pub fn apply_global_auras_and_buffs(
             group_bm |= item_bm;
             slot_res_eff += item_eff;
             group_res_mult *= item_mult;
-            let implicit_sups = socketed_item_supported_by_gems(build, grp.slot.as_deref(), skills);
-            for (slvl, seff) in implicit_sups {
-                apply_support_reservation_effect(
-                    skills,
-                    build.game,
-                    seff,
-                    slvl,
-                    0,
-                    build.level,
-                    &mut group_bm,
-                    &mut group_blessing,
-                    &mut group_res_mult,
-                );
-            }
-            for gem in &grp.gems {
-                if !gem.enabled {
-                    continue;
-                }
-                let Some(seff) = skills.resolve_non_vaal_effect(
-                    &gem.skill_id,
-                    &gem.gem_id,
-                    gem.variant_id.as_deref(),
-                    &gem.name_spec,
-                ) else {
-                    continue;
-                };
-                if seff.support {
-                    apply_support_reservation_effect(
-                        skills,
-                        build.game,
-                        seff,
-                        gem.level + gem.corrupt_level,
-                        gem.quality,
-                        build.level,
-                        &mut group_bm,
-                        &mut group_blessing,
-                        &mut group_res_mult,
-                    );
-                }
-            }
         }
         let applied_effects = grp
             .gems
@@ -475,21 +430,6 @@ pub fn apply_global_auras_and_buffs(
             if eff.support {
                 continue;
             }
-            let is_permanent_reserver = eff.is_aura()
-                || eff.is_herald()
-                || eff.has_skill_type("Buff")
-                || eff.has_skill_type("Stance")
-                || matches!(
-                    eff.id.as_str(),
-                    "SummonSkitterbots"
-                        | "ArcticArmour"
-                        | "TempestShield"
-                        | "PetrifiedBlood"
-                        | "BloodAndSand"
-                        | "FleshAndStone"
-                        | "Autoexertion"
-                        | "Spellslinger"
-                );
             if eff.id == "PetrifiedBlood" {
                 res.has_petrified_blood = true;
             }
@@ -580,10 +520,15 @@ pub fn apply_global_auras_and_buffs(
             let (stat_vals, lvl_row) =
                 skills.eval_skill_stats(build.game, eff, eff_level, rank.quality, build.level);
             let mut scope = SkillScope::new(&ranker, gem, eff, rank, ctx, mod_db);
+            let reserves_life = group_bm
+                || scope
+                    .supports
+                    .iter()
+                    .any(|sup| matches!(sup.eff.id.as_str(), "SupportArrogance" | "SupportBloodMagic"));
+            let reservation = ReservationCost::new(&scope, mod_db, &s, slot_res_eff, group_res_mult);
             if build.game == Game::Poe1 && eff.is_herald() {
-                let reserved = lvl_row.as_ref().and_then(|l| l.mana_reservation_percent).unwrap_or(0.0);
-                let efficiency = 1.0 + (global_mana_res_eff + slot_res_eff).max(-99.0) / 100.0;
-                let reserved = if group_bm { 0.0 } else { reserved * group_res_mult / efficiency };
+                let base = lvl_row.as_ref().and_then(|l| l.mana_reservation_percent).unwrap_or(0.0);
+                let reserved = if reserves_life { 0.0 } else { reservation.mana(base * 100.0) / 100.0 };
                 scope.ctx.set_stat_value(s.mana_reserved_pct, reserved.floor());
             }
             if build.game == Game::Poe1 && eff.has_skill_type("Warcry") {
@@ -597,11 +542,17 @@ pub fn apply_global_auras_and_buffs(
             let shares_warcry_buffs = !scope.supports.iter().any(|sup| sup.eff.id == "SupportAutoexertion")
                 && !mod_db.overlay(&[]).flag(s.cannot_gain_warcry_buffs, ctx);
             if build.game == Game::Poe1 {
-                count_minions(skills, &scope, mod_db, parser, eff, &stat_vals, &mut minion_counts);
+                count_minions(build, skills, &scope, mod_db, parser, eff, &mut minion_counts);
                 for (var, vaal_included) in [("SummonedMinion", true), ("NonVaalSummonedMinion", false)] {
                     if let Some(stat) = parser.named_multiplier(var) {
                         let counted = minion_counts.values().map(|c| if vaal_included { c.0 } else { c.1 });
-                        ctx.set_stat_value(stat, counted.sum());
+                        let summoned = config_number(build, &format!("multiplier{var}"));
+                        ctx.set_stat_value(stat, summoned.unwrap_or_else(|| counted.sum()));
+                    }
+                }
+                for (limit, (count, _)) in &minion_counts {
+                    if let Some(stat) = parser.named_multiplier(limit) {
+                        ctx.set_stat_value(stat, *count);
                     }
                 }
             }
@@ -657,44 +608,38 @@ pub fn apply_global_auras_and_buffs(
                 };
             }
             if build.game == Game::Poe1
-                && is_permanent_reserver
-                && eff.has_skill_type("HasReservation")
-                && !eff.has_skill_type("ReservationBecomesCost")
-                && !group_blessing
+                && scope.has_skill_type(eff, "HasReservation")
+                && !scope.has_skill_type(eff, "ReservationBecomesCost")
+                && !scope.supports.iter().any(|sup| {
+                    matches!(sup.eff.id.as_str(), "SupportEternalBlessing" | "SupportGuardiansBlessing") && eff.is_aura()
+                })
             {
                 if let Some(row) = lvl_row.as_ref() {
-                    let mut m_pct = row.mana_reservation_percent.unwrap_or(0.0);
-                    let mut m_flat = row.mana_reservation_flat.unwrap_or(0.0);
+                    let forced_pct =
+                        stat_vals.get("active_skill_always_reserves_unmodifiable_X%_of_mana").copied().unwrap_or(0.0);
+                    let mut m_pct = if forced_pct > 0.0 {
+                        0.0
+                    } else {
+                        scope.support_mana_reservation.or(row.mana_reservation_percent).unwrap_or(0.0)
+                    };
+                    let mut m_flat = if scope.has_skill_type(eff, "RemoteMined") {
+                        row.mana_cost.unwrap_or(0.0)
+                    } else {
+                        row.mana_reservation_flat.unwrap_or(0.0)
+                    };
+                    res.mana_reserved_pct += forced_pct;
                     let mut l_pct = row.life_reservation_percent.unwrap_or(0.0);
                     let mut l_flat = row.life_reservation_flat.unwrap_or(0.0);
-                    if group_bm {
+                    if reserves_life {
                         l_pct += m_pct;
                         l_flat += m_flat;
                         m_pct = 0.0;
                         m_flat = 0.0;
                     }
-                    let m_eff = (global_mana_res_eff + slot_res_eff).max(-99.0);
-                    let l_eff = (global_life_res_eff + slot_res_eff).max(-99.0);
-                    if m_pct > 0.0 {
-                        let base_bp = (m_pct * 100.0 * group_res_mult).trunc();
-                        res.mana_reserved_pct +=
-                            (base_bp / (1.0 + m_eff / 100.0)).round().max(0.0) / 100.0;
-                    }
-                    if m_flat > 0.0 {
-                        let base_f = (m_flat * group_res_mult).trunc();
-                        res.mana_reserved_flat +=
-                            (base_f / (1.0 + m_eff / 100.0)).round().max(0.0);
-                    }
-                    if l_pct > 0.0 {
-                        let base_bp = (l_pct * 100.0 * group_res_mult).trunc();
-                        res.life_reserved_pct +=
-                            (base_bp / (1.0 + l_eff / 100.0)).round().max(0.0) / 100.0;
-                    }
-                    if l_flat > 0.0 {
-                        let base_f = (l_flat * group_res_mult).trunc();
-                        res.life_reserved_flat +=
-                            (base_f / (1.0 + l_eff / 100.0)).round().max(0.0);
-                    }
+                    res.mana_reserved_pct += reservation.mana(m_pct * 100.0) / 100.0;
+                    res.mana_reserved_flat += reservation.mana(m_flat);
+                    res.life_reserved_pct += reservation.life(l_pct * 100.0) / 100.0;
+                    res.life_reserved_flat += reservation.life(l_flat);
                 }
             }
             if build.game == Game::Poe1 {
@@ -1073,6 +1018,15 @@ pub fn apply_global_auras_and_buffs(
                                     "DamageTaken" => mod_db.add(Modifier::new(s.enemy_damage_taken, mty, scaled).with_source(src_id)),
                                     "ProjectileDamageTaken" => mod_db.add(Modifier::new(s.enemy_proj_taken, mty, scaled).with_source(src_id)),
                                     "TrapMineDamageTaken" => mod_db.add(Modifier::new(s.enemy_trap_mine_taken, mty, scaled).with_source(src_id)),
+                                    "ProjectileAttackDamageTaken"
+                                        if config_number(build, "multiplierEnsnaredStackCount").is_some_and(|n| n > 0.0) =>
+                                    {
+                                        mod_db.add(
+                                            Modifier::new(s.enemy_proj_taken, mty, scaled)
+                                                .with_flags(ModFlags::ATTACK, KeywordFlags::empty())
+                                                .with_source(src_id),
+                                        );
+                                    }
                                     "BlindEffect" => mod_db.add(Modifier::new(s.enemy_blind_effect, mty, scaled).with_source(src_id)),
                                     "Accuracy" => mod_db.add(Modifier::new(s.enemy_accuracy_mod, mty, scaled).with_source(src_id)),
                                     "FireResist" => mod_db.add(Modifier::new(s.enemy_fire_resist, ModType::Base, scaled).with_source(src_id)),
@@ -1545,56 +1499,37 @@ fn life_reserved_for_spirit(
     (pct * 100.0).round() / 100.0
 }
 
-#[allow(clippy::too_many_arguments)]
-fn apply_support_reservation_effect(
-    skills: &SkillDatabase,
-    game: Game,
-    seff: &GrantedEffectDef,
-    level: u32,
-    quality: u32,
-    char_level: u32,
-    group_bm: &mut bool,
-    group_blessing: &mut bool,
-    group_res_mult: &mut f64,
-) {
-    match seff.id.as_str() {
-        "SupportArrogance" | "SupportBloodMagic" => {
-            *group_bm = true;
+struct ReservationCost {
+    multiplier: f64,
+    mana: (f64, f64),
+    life: (f64, f64),
+}
+
+impl ReservationCost {
+    fn new(scope: &SkillScope, mod_db: &ModDb, s: &redux_mods::WellKnownStats, slot_efficiency: f64, slot_multiplier: f64) -> Self {
+        let pool = |stat| {
+            let stats = [stat, s.generic_reservation_efficiency];
+            let inc: f64 = stats.iter().map(|&stat| scope.sum(mod_db, ModType::Inc, stat)).sum();
+            let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
+            ((1.0 + (inc + slot_efficiency).max(-99.0) / 100.0), more)
+        };
+        Self {
+            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0).floor() / 10_000.0,
+            mana: pool(s.reservation_efficiency),
+            life: pool(s.life_reservation_efficiency),
         }
-        "SupportDivineBlessing"
-        | "SupportEternalBlessing"
-        | "SupportGuardianBlessing"
-        | "SupportGuardiansBlessing" => {
-            *group_blessing = true;
-            return;
-        }
-        _ => {}
     }
-    if matches!(
-        seff.id.as_str(),
-        "SupportEnlighten"
-            | "SupportAwakenedEnlighten"
-            | "SupportArrogance"
-            | "SupportBloodMagic"
-            | "SupportEmpower"
-            | "SupportAwakenedEmpower"
-            | "SupportEnhance"
-            | "SupportAwakenedEnhance"
-            | "SupportGenerosity"
-            | "SupportAwakenedGenerosity"
-            | "SupportLifetap"
-            | "SupportMoreDuration"
-            | "SupportIncreasedAreaOfEffect"
-            | "SupportInspiration"
-            | "SupportSwiftAffliction"
-            | "SupportEfficacy"
-            | "SupportBlasphemy"
-            | "SupportAwakenedBlasphemy"
-    ) {
-        let (_, srow) = skills.eval_skill_stats(game, seff, level, quality, char_level);
-        if let Some(mm) = srow.and_then(|r| r.mana_multiplier) {
-            *group_res_mult *= (1.0 + mm / 100.0).max(0.0);
-        }
+
+    fn mana(&self, base: f64) -> f64 {
+        self.reserved(base, self.mana)
+    }
+
+    fn life(&self, base: f64) -> f64 {
+        self.reserved(base, self.life)
+    }
+
+    fn reserved(&self, base: f64, (efficiency, more): (f64, f64)) -> f64 {
+        ((base * self.multiplier).trunc() / efficiency / more).round().max(0.0)
     }
 }
 
@@ -2097,15 +2032,6 @@ pub fn resolve_main_active_skill(
     if let Some(insp) = combat.inspiration_charges {
         ctx.set_stat_value(parser.stats.mult_inspiration, insp);
     }
-    if let Some(tr) = combat.trauma_stacks {
-        ctx.set_stat_value(parser.stats.mult_trauma, tr);
-    } else if main_eff.id == "BoneshatterAltX" {
-        let max_tr = stat_vals
-            .get("lose_all_trauma_at_X_trauma")
-            .copied()
-            .unwrap_or(10.0);
-        ctx.set_stat_value(parser.stats.mult_trauma, max_tr);
-    }
     if let Some(bl) = combat.blade_stacks {
         ctx.set_stat_value(parser.stats.mult_blade, bl);
     }
@@ -2196,9 +2122,14 @@ pub fn resolve_main_active_skill(
             || support_gems.iter().any(|(_, se)| se.add_flags.iter().any(|b| b == f))
     };
     let ranged_weapon = weapon.is_some_and(|w| w.mod_flags.intersects(ModFlags::WEAPON_RANGED));
-    if has_flag("melee") && !(is_attack && ranged_weapon && has_flag("projectile")) {
+    let part_flag = |parts: &[Option<bool>], base: &str| {
+        parts.get(part_idx - 1).copied().flatten().unwrap_or_else(|| has_flag(base))
+    };
+    let is_melee = part_flag(&main_eff.parts_melee, "melee");
+    let is_projectile = part_flag(&main_eff.parts_projectile, "projectile");
+    if is_melee && !(is_attack && ranged_weapon && is_projectile) {
         flags |= ModFlags::MELEE | ModFlags::MELEE_HIT;
-    } else if has_flag("projectile") {
+    } else if is_projectile {
         flags |= ModFlags::PROJECTILE;
     }
     if has_flag("area") && part_area != Some(false) {
@@ -2337,6 +2268,9 @@ pub fn resolve_main_active_skill(
         0.0
     };
     let mut sk = SkillInput {
+        trauma_duration: stat_vals.get("boneshatter_trauma_base_duration_ms").map_or(0.0, |ms| ms / 1000.0),
+        trauma_limit: stat_vals.get("lose_all_trauma_at_X_trauma").copied().unwrap_or(f64::INFINITY),
+        trauma_stacks: combat.trauma_stacks.filter(|&stacks| stacks > 0.0),
         skill_id: main_eff.id.clone(),
         gem_level: eff_level,
         gem_quality: eff_quality.percent,
@@ -2704,11 +2638,17 @@ pub fn resolve_main_active_skill(
         let rank = ranker.rank(sup_gem, sup_eff, ctx, mod_db);
         let (s_stats, _) =
             skills.eval_skill_stats(build.game, sup_eff, rank.level, rank.quality, build.level);
+        if let Some(ms) = s_stats.get("support_trauma_base_duration_ms") {
+            sk.trauma_duration = ms / 1000.0;
+        }
         let src_id = 410_000 + s_idx as u32;
         apply_support_stat_vals(skills, parser, sup_eff, s_stats, src_id, mod_db);
     }
     for (s_idx, (sup_lvl, sup_eff)) in implicit_supports.drain(..).enumerate() {
         let (s_stats, _) = skills.eval_skill_stats(build.game, sup_eff, sup_lvl, 0, build.level);
+        if let Some(ms) = s_stats.get("support_trauma_base_duration_ms") {
+            sk.trauma_duration = ms / 1000.0;
+        }
         let src_id = 420_000 + s_idx as u32;
         apply_support_stat_vals(skills, parser, sup_eff, s_stats, src_id, mod_db);
     }
@@ -3143,32 +3083,35 @@ fn push_skill_mod(
 }
 
 fn count_minions(
+    build: &Build,
     skills: &SkillDatabase,
     scope: &SkillScope,
     mod_db: &ModDb,
     parser: &ModParser,
     eff: &GrantedEffectDef,
-    stat_vals: &FxHashMap<String, f64>,
     counts: &mut FxHashMap<String, (f64, f64)>,
 ) {
-    for kind in &eff.minion_list {
-        let Some(def) = skills.minions.get(kind) else { continue };
-        let (key, count) = match def.limit.as_deref() {
+    let raises_spectres = eff.is_minion() && eff.minion_list.is_empty() && eff.id.starts_with("RaiseSpectre");
+    let own_kinds = if raises_spectres { &build.spectres } else { &eff.minion_list };
+    let added_kinds = scope.supports.iter().flat_map(|sup| &sup.eff.added_minions).map(|kind| (kind, false));
+    for (kind, raises_spectres) in own_kinds.iter().map(|kind| (kind, raises_spectres)).chain(added_kinds) {
+        let limit = if raises_spectres {
+            Some("ActiveSpectreLimit")
+        } else {
+            let Some(def) = skills.minions.get(kind) else { continue };
+            def.limit.as_deref()
+        };
+        let (key, count) = match limit {
             Some(limit) => {
-                let granted: f64 = stat_vals
-                    .iter()
-                    .flat_map(|(stat, val)| skills.stat_mappings(eff, stat).into_iter().flatten().map(move |m| (m, val)))
-                    .filter_map(|(mapping, val)| match mapping {
-                        SkillModMapping::Mod { name, ty, value, div, mult, .. } if name == limit && ty == "BASE" => {
-                            Some(value.unwrap_or(*val) * mult / div.max(1e-9))
-                        }
-                        _ => None,
-                    })
-                    .sum();
-                let added = parser
+                let base = parser
                     .named_multiplier(limit)
                     .map_or(0.0, |stat| scope.sum(mod_db, ModType::Base, stat));
-                (limit.to_string(), (granted + added).floor())
+                let more = [limit, "ActiveMinionLimit"]
+                    .iter()
+                    .filter_map(|name| parser.named_multiplier(name))
+                    .map(|stat| scope.more(mod_db, stat))
+                    .product::<f64>();
+                (limit.to_string(), (base * more).floor())
             }
             None => (format!("{}:{kind}", eff.id), 1.0),
         };

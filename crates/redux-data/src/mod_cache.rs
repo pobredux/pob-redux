@@ -175,8 +175,10 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
             }
             None => {
                 if let LuaVal::Table(tag_fields) = v {
-                    if !is_global_effect(tag_fields) {
-                        tags.push(extract_tag(tag_fields));
+                    let tag = extract_tag(tag_fields);
+                    let doubles = matches!(&tag, CachedTag::Multiplier { var, .. } if var.ends_with("Doubled"));
+                    if !doubles && !is_global_effect(tag_fields) {
+                        tags.push(tag);
                     }
                     tags.extend(total_limit(tag_fields).map(CachedTag::TotalLimit));
                 }
@@ -190,6 +192,12 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
         return match name.as_str() {
             "EnemyModifier" => Some(enemy_side(inner, tags, flags, keyword_flags)),
             "ExtraAura" => {
+                inner.tags.extend(tags);
+                Some(inner)
+            }
+            "GrantReservedLifeAsAura" | "GrantReservedManaAsAura" => {
+                let stat = if name.contains("Life") { "LifeReserved" } else { "ManaReserved" };
+                inner.tags.push(CachedTag::PerStat { stat: stat.into(), div: 1.0, limit: None });
                 inner.tags.extend(tags);
                 Some(inner)
             }

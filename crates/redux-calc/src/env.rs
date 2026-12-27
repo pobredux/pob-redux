@@ -132,6 +132,9 @@ pub struct OffHandWeapon {
 
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct SkillInput {
+    pub trauma_duration: f64,
+    pub trauma_limit: f64,
+    pub trauma_stacks: Option<f64>,
     pub skill_id: String,
     pub gem_level: u32,
     pub gem_quality: u32,
@@ -232,6 +235,9 @@ pub struct SkillTicks {
 impl Default for SkillInput {
     fn default() -> Self {
         Self {
+            trauma_duration: 0.0,
+            trauma_limit: f64::INFINITY,
+            trauma_stacks: None,
             skill_id: String::new(),
             gem_level: 0,
             gem_quality: 0,
@@ -355,6 +361,7 @@ pub struct CalcedBase {
     pub gear_ward: f64,
     pub gear_block: f64,
     pub main_weapon_crit: f64,
+    pub main_weapon_phys: (f64, f64),
     pub movement_penalty: f64,
     pub resist_penalty: f64,
     pub chaos_resist_penalty: f64,
@@ -517,7 +524,7 @@ impl CalcedBase {
                 {
                     let joined = format!("{} {}", line.trim(), resolved_nodes[idx_node + 1].1.trim());
                     let joined_parsed = parser.parse_line(&joined, node_id);
-                    if joined_parsed.recognized {
+                    if joined_parsed.recognized && !joined_parsed.mods.is_empty() {
                         parsed = joined_parsed;
                         idx_node += 1;
                     }
@@ -653,7 +660,8 @@ impl CalcedBase {
                 if line.bonded && !can_use_bonded && !item_allows_bonded {
                     continue;
                 }
-                let text = line.text.trim();
+                let reworded = cached_wording(line.text.trim());
+                let text = reworded.as_deref().unwrap_or(line.text.trim());
                 let lower_raw = text.to_ascii_lowercase();
                 let text = if let Some(rest) = text.strip_prefix("Left ring slot: ") {
                     if slot == "Ring 1" {
@@ -709,6 +717,12 @@ impl CalcedBase {
                     for kline in &ks.stats {
                         let parsed = parser.parse_line(kline, 205_000 + ks.id);
                         mod_db.extend(parsed.mods);
+                    }
+                    continue;
+                }
+                if let Some(lines) = bases.and_then(|b| b.timeless.keystone_lines(text)) {
+                    for line in lines {
+                        mod_db.extend(parser.parse_line(line, 100_000 + item.id).mods);
                     }
                     continue;
                 }
@@ -769,7 +783,7 @@ impl CalcedBase {
                 if !parsed.recognized && socket_mult == 1.0 && l_idx < item_lines.len() {
                     let joined = format!("{} {}", text, item_lines[l_idx].text.trim());
                     let joined_parsed = parser.parse_line(&joined, 100_000 + item.id);
-                    if joined_parsed.recognized {
+                    if joined_parsed.recognized && !joined_parsed.mods.is_empty() {
                         parsed = joined_parsed;
                         l_idx += 1;
                     }
@@ -783,6 +797,9 @@ impl CalcedBase {
                                 }
                             }
                         }
+                    }
+                    if let Some(id) = slot_hand.filter(|_| m.stat == parser.stats.weapon_max_light_pct_of_es) {
+                        m.tags.push(ModTag::Condition { id, neg: false });
                     }
                     if cat_scale > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value = (m.value * cat_scale).trunc();
@@ -948,7 +965,9 @@ impl CalcedBase {
         ctx.set_condition(parser.conds.using_bow, using_bow);
         ctx.set_condition(parser.conds.using_staff, using_staff);
         ctx.set_condition(parser.conds.using_wand, using_wand);
-        ctx.set_condition(parser.conds.using_flask, !active_flasks.is_empty());
+        if build.game == Game::Poe2 {
+            ctx.set_condition(parser.conds.using_flask, !active_flasks.is_empty());
+        }
         ctx.set_condition(parser.conds.no_life_on_body_armour, no_life_on_body);
         for (st, count) in affinity_counts {
             ctx.set_stat_value(st, count);
@@ -1025,22 +1044,22 @@ impl CalcedBase {
                 &ctx,
                 &mut NoopBreakdown,
             );
-            let global_tincture_inc = mod_db.overlay(&[]).sum(
-                ModType::Inc,
-                parser.stats.tincture_effect,
-                &ctx,
-                &mut NoopBreakdown,
-            );
             let utility_disabled = mod_db
                 .overlay(&[])
                 .flag(parser.stats.utility_flasks_disabled, &EvalContext::default());
+            if utility_disabled {
+                let recovery_flask = active_flasks.iter().any(|(_, f, _)| recovers(f));
+                ctx.set_condition(parser.conds.using_flask, recovery_flask);
+            }
             let gear = mod_db.overlay(&[]);
+            let global_tincture_inc = gear.sum(ModType::Inc, parser.stats.tincture_effect, &ctx, &mut NoopBreakdown);
+            let magic_flask_inc =
+                gear.sum(ModType::Inc, parser.stats.flask_effect_magic_utility, &ctx, &mut NoopBreakdown);
             let magic_tincture_inc = gear.sum(ModType::Inc, parser.stats.tincture_effect_magic, &ctx, &mut NoopBreakdown);
             let mut tinctures_left = 1.0 + gear.sum(ModType::Base, parser.stats.tincture_limit, &ctx, &mut NoopBreakdown);
             let tinctures_reach_ranged = gear.flag(parser.stats.tincture_ranged_weapons, &ctx);
             for (_, flask, base_def) in active_flasks {
-                let recovers = ["Life Flask", "Mana Flask", "Hybrid Flask"].iter().any(|k| flask.base_name.contains(k));
-                if utility_disabled && !recovers && base_def.is_none_or(|b| b.item_class != "Tincture") {
+                if utility_disabled && !recovers(flask) && base_def.is_none_or(|b| b.item_class != "Tincture") {
                     continue;
                 }
                 if base_def.is_some_and(|b| b.item_class == "Life Flask")
@@ -1089,7 +1108,7 @@ impl CalcedBase {
                 for line in flask.all_mod_lines() {
                     let lower = line.text.trim().trim_end_matches('.').to_ascii_lowercase();
                     let (norm, nums) = normalize_numbers(&lower);
-                    if norm.ends_with("% increased duration") || norm.ends_with("% reduced duration") {
+                    if ["increased", "reduced", "more", "less"].iter().any(|kind| norm == format!("#% {kind} duration")) {
                         continue;
                     }
                     if norm == "#% increased effect" {
@@ -1119,7 +1138,11 @@ impl CalcedBase {
                         .floor()
                         / 100.0
                 } else {
-                    (1.0 + (local_effect_inc + global_flask_inc) / 100.0).max(0.0)
+                    let magic = build.game == Game::Poe1
+                        && flask.rarity == redux_core::ItemRarity::Magic
+                        && !recovers(flask);
+                    let magic_inc = if magic { magic_flask_inc } else { 0.0 };
+                    (1.0 + (local_effect_inc + global_flask_inc + magic_inc) / 100.0).max(0.0)
                 };
                 for bline in buff_lines {
                     let mut parsed = parser.parse_line(&bline, 150_000 + flask.id);
@@ -1264,6 +1287,11 @@ impl CalcedBase {
                 ctx.set_stat_value(stat, f64::from(reservation.exerting_warcry_count));
             }
         }
+        if let Some(stat) = parser.named_multiplier("ChillEffect").filter(|_| build.game == Game::Poe1) {
+            if ctx.condition(parser.conds.enemy_chilled) {
+                ctx.set_stat_value(stat, combat.enemy_chill_effect.max(15.0));
+            }
+        }
         if let Some(stat) = parser.named_multiplier("GrandSpectrum") {
             let count = jewels.iter().filter(|(_, j)| j.name.contains("Grand Spectrum")).count();
             ctx.set_stat_value(stat, count as f64);
@@ -1333,6 +1361,7 @@ impl CalcedBase {
             gear_ward,
             gear_block,
             main_weapon_crit: main_weapon.map_or(0.0, |w| w.crit_chance),
+            main_weapon_phys: main_weapon.map_or((0.0, 0.0), |w| (w.phys_min, w.phys_max)),
             movement_penalty,
             resist_penalty,
             chaos_resist_penalty,
@@ -1367,6 +1396,23 @@ struct LocalItemAccum {
     block_inc: f64,
     spirit_flat: f64,
     spirit_inc: f64,
+}
+
+fn cached_wording(text: &str) -> Option<String> {
+    if let Some(buff) = text
+        .strip_prefix("You have ")
+        .filter(|buff| buff.ends_with("Shrine Buff while affected by no Flasks"))
+    {
+        return Some(format!("Players have {buff}"));
+    }
+    if let Some((amount, scale)) = text.split_once(" Critical Strike Chance for Spells per ") {
+        return Some(format!("{amount} Spell Critical Strike Chance per {scale}"));
+    }
+    let (range, damage) = text
+        .strip_prefix("Adds ")?
+        .strip_suffix(" Damage to Bow Attacks")?
+        .rsplit_once(' ')?;
+    Some(format!("{range} Added {damage} Damage with Bow Attacks"))
 }
 
 fn is_armour_or_shield_slot(slot: &str, base: Option<&ItemBaseDef>, item: &Item) -> bool {
@@ -1952,6 +1998,10 @@ fn set_mote_counts(set: &redux_core::SkillSet, db: &SkillDatabase, parser: &ModP
             ctx.set_stat_value(stat, count);
         }
     }
+}
+
+fn recovers(flask: &Item) -> bool {
+    ["Life Flask", "Mana Flask", "Hybrid Flask"].iter().any(|kind| flask.base_name.contains(kind))
 }
 
 fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {

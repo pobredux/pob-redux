@@ -7,6 +7,8 @@ pub struct CalcOutput {
     pub int_stat: f64,
     pub life: f64,
     pub mana: f64,
+    pub life_unreserved: f64,
+    pub mana_unreserved: f64,
     pub energy_shield: f64,
     pub spirit: f64,
     pub ward: f64,

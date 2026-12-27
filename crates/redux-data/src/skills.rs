@@ -120,6 +120,7 @@ pub struct SkillLevelDef {
     pub life_reservation_percent: Option<f64>,
     pub life_reservation_flat: Option<f64>,
     pub mana_multiplier: Option<f64>,
+    pub mana_cost: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -159,6 +160,7 @@ pub struct GrantedEffectDef {
     pub minion_skill_types: Vec<String>,
     pub ignore_minion_types: bool,
     pub minion_list: Vec<String>,
+    pub added_minions: Vec<String>,
     pub base_flags: Vec<String>,
     pub add_flags: Vec<String>,
     pub add_skill_types: Vec<String>,
@@ -181,6 +183,8 @@ pub struct GrantedEffectDef {
     pub first_part_area: Option<bool>,
     pub first_part_dps_mult: f64,
     pub parts_area: Vec<Option<bool>>,
+    pub parts_melee: Vec<Option<bool>>,
+    pub parts_projectile: Vec<Option<bool>>,
     pub parts_dps_mult: Vec<f64>,
     pub base_mod_flags: Vec<String>,
     pub base_mods: Vec<SkillModMapping>,
@@ -443,18 +447,15 @@ impl SkillDatabase {
         variant_id: Option<&str>,
         name_spec: &str,
     ) -> Option<&GrantedEffectDef> {
-        if !gem_id.is_empty() {
-            if let Some(g) = self.gems_by_id.get(gem_id) {
-                if g.is_vaal {
-                    if let Some(sec) = &g.secondary_granted_effect_id {
-                        if let Some(eff) = self.effects.get(sec) {
-                            return Some(eff);
-                        }
-                    }
-                }
-            }
-        }
-        self.resolve_effect(skill_id, gem_id, variant_id, name_spec)
+        let by_effect = |id: &str| {
+            let gem = self.gems_by_id.get(self.gem_by_effect.get(id)?)?;
+            (gem.granted_effect_id == id).then_some(gem)
+        };
+        by_effect(variant_id.unwrap_or(skill_id))
+            .or_else(|| self.gems_by_id.get(gem_id))
+            .filter(|gem| gem.is_vaal)
+            .and_then(|gem| self.effects.get(gem.secondary_granted_effect_id.as_ref()?))
+            .or_else(|| self.resolve_effect(skill_id, gem_id, variant_id, name_spec))
     }
 
     pub fn gem_for_effect(&self, gem_id: &str, effect_id: &str) -> Option<&GemInfo> {
@@ -566,6 +567,7 @@ impl SkillDatabase {
                 life_reservation_percent: s.life_reservation_percent.or(g.life_reservation_percent),
                 life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
                 mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
+                mana_cost: s.mana_cost.or(g.mana_cost),
             }),
             (Some(g), None) => Some(g.clone()),
             (None, Some(s)) => Some(s.clone()),
@@ -657,6 +659,7 @@ impl SkillDatabase {
                 life_reservation_percent: s.life_reservation_percent.or(g.life_reservation_percent),
                 life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
                 mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
+                mana_cost: s.mana_cost.or(g.mana_cost),
             }),
             (Some(g), None) => Some(g.clone()),
             (None, Some(s)) => Some(s.clone()),
@@ -829,6 +832,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
     let mut in_add_flags = false;
     let mut in_weapon_types = false;
     let mut in_minion_list = false;
+    let mut in_added_minions = false;
     let mut in_levels = false;
     let mut in_parts = false;
     let mut parts_seen = 0u32;
@@ -943,6 +947,10 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_minion_list = true;
             continue;
         }
+        if line == "addMinionList = {" {
+            in_added_minions = true;
+            continue;
+        }
         if line == "levels = {" {
             in_levels = true;
             continue;
@@ -1011,7 +1019,14 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             if line == "{" {
                 parts_seen += 1;
                 eff.parts_area.push(None);
+                eff.parts_melee.push(None);
+                eff.parts_projectile.push(None);
             } else if parts_seen >= 1 {
+                for (key, parts) in [("melee = ", &mut eff.parts_melee), ("projectile = ", &mut eff.parts_projectile)] {
+                    if let (Some(value), Some(part)) = (line.strip_prefix(key), parts.last_mut()) {
+                        *part = Some(value.starts_with("true"));
+                    }
+                }
                 if line.starts_with("area = false") {
                     if let Some(slot) = eff.parts_area.last_mut() {
                         *slot = Some(false);
@@ -1040,6 +1055,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_base_flags = false;
             in_add_flags = false;
             in_minion_list = false;
+            in_added_minions = false;
             in_levels = false;
             continue;
         }
@@ -1090,9 +1106,10 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             }
             continue;
         }
-        if in_minion_list {
+        if in_minion_list || in_added_minions {
             if let Some(m) = extract_between(line, "\"", "\"") {
-                eff.minion_list.push(m.to_string());
+                let list = if in_minion_list { &mut eff.minion_list } else { &mut eff.added_minions };
+                list.push(m.to_string());
             }
             continue;
         }
@@ -1229,6 +1246,7 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     row.life_reservation_percent = extract_num_field(body, "lifeReservationPercent = ");
     row.life_reservation_flat = extract_num_field(body, "lifeReservationFlat = ");
     row.mana_multiplier = extract_num_field(body, "manaMultiplier = ");
+    row.mana_cost = extract_num_field(body, "cost = { Mana = ");
 
     if let Some(si_idx) = body.find("statInterpolation = {") {
         let after = &body[si_idx + 21..];
