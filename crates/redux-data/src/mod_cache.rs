@@ -1,5 +1,7 @@
 use std::path::Path;
 
+use redux_core::Game;
+
 use crate::Result;
 
 #[derive(Clone, Debug, Default)]
@@ -64,6 +66,16 @@ impl ModCacheIndex {
         }
         let src = std::fs::read_to_string(path)?;
         Ok(Self::parse_lua(&src))
+    }
+
+    // PoB's cache only holds lines from the current game data and parses older ones live.
+    pub fn with_older_lines(mut self, game: Game) -> Self {
+        let older = Self::parse_lua(match game {
+            Game::Poe1 => include_str!("../data/mod_cache_poe1.lua"),
+            Game::Poe2 => include_str!("../data/mod_cache_poe2.lua"),
+        });
+        self.entries.extend(older.entries);
+        self
     }
 
     pub fn parse_lua(src: &str) -> Self {
@@ -367,6 +379,9 @@ fn extract_gem_property(fields: &[(Option<String>, LuaVal)]) -> Option<(String, 
                 }));
             }
             (Some("value"), LuaVal::Num(n)) => value = Some(*n),
+            (Some("gemRequirements"), LuaVal::Table(reqs)) => {
+                keywords.extend(reqs.iter().filter_map(|(k, _)| k.as_deref()));
+            }
             (Some("keyOfScaledMod"), _) => {}
             _ => return None,
         }
@@ -424,7 +439,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("stat"), LuaVal::Str(s)) => stat = Some(s.clone()),
             (Some("statList"), LuaVal::Table(items)) => {
                 stat = items.iter().find_map(|(_, v)| match v {
-                    LuaVal::Str(s) if s == "LifeCost" => Some(s.clone()),
+                    LuaVal::Str(s) if s == "LifeCost" => Some("LifeCostOrPerSecond".to_string()),
                     _ => None,
                 });
             }
@@ -715,8 +730,10 @@ impl<'a> LuaParser<'a> {
                         break;
                     }
                 }
-                if self.pos > save && self.peek() == Some(b'=') {
-                    let ident = std::str::from_utf8(&self.bytes[save..self.pos])
+                let end = self.pos;
+                self.skip_ws();
+                if end > save && self.peek() == Some(b'=') {
+                    let ident = std::str::from_utf8(&self.bytes[save..end])
                         .ok()?
                         .to_string();
                     self.pos += 1;

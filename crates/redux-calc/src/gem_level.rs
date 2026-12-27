@@ -10,11 +10,18 @@ pub(crate) struct GemRank {
     pub quality: GemQuality,
 }
 
+pub(crate) struct WeaponSetContext {
+    pub weapon_set: u32,
+    pub mod_db: ModDb,
+    pub ctx: EvalContext,
+}
+
 pub(crate) struct GemRanker<'a> {
     pub build: &'a Build,
     pub skills: &'a SkillDatabase,
     pub parser: &'a ModParser,
     pub group: &'a SocketGroup,
+    pub home: Option<&'a WeaponSetContext>,
 }
 
 pub(crate) fn highest_level_at(eff: &GrantedEffectDef, actor_level: u32) -> u32 {
@@ -81,6 +88,7 @@ impl<'a> GemRanker<'a> {
     }
 
     pub fn rank(&self, gem: &Gem, eff: &GrantedEffectDef, ctx: &EvalContext, mod_db: &ModDb) -> GemRank {
+        let (ctx, mod_db) = self.home.map_or((ctx, mod_db), |home| (&home.ctx, &home.mod_db));
         let info = self.skills.gem_for_effect(&gem.gem_id, &eff.id);
         let store = mod_db.overlay(&[]);
         let mut level = (gem.level + gem.corrupt_level) as f64;

@@ -6,6 +6,7 @@ use redux_mods::{
     Modifier, NoopBreakdown, WellKnownStats,
 };
 
+use crate::gem_level::WeaponSetContext;
 use crate::skill_eval::{
     apply_global_auras_and_buffs, apply_local_weapon_mod, finalize_weapon, is_weapon_slot,
     resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats, ReservationSummary,
@@ -180,6 +181,11 @@ pub struct SkillInput {
     pub is_triggered: bool,
     pub is_minion: bool,
     pub eviscerate_strikes_per_charge: f64,
+    pub has_cost: bool,
+    pub base_mana_cost: f64,
+    pub base_life_cost: f64,
+    pub costs_mana_per_second: bool,
+    pub cost_multiplier: f64,
     pub rf_life_mult: f64,
     pub rf_es_mult: f64,
     pub crossbow_reload_time: f64,
@@ -191,7 +197,6 @@ pub struct SkillInput {
     pub brand_base_freq: f64,
     pub is_shield_skill: bool,
     pub is_grenade: bool,
-    pub is_storm_or_plant: bool,
     pub base_poison_duration: f64,
     pub no_hit_damage: bool,
     pub hit_interval: f64,
@@ -281,6 +286,11 @@ impl Default for SkillInput {
             is_triggered: false,
             is_minion: false,
             eviscerate_strikes_per_charge: 0.0,
+            has_cost: false,
+            base_mana_cost: 0.0,
+            base_life_cost: 0.0,
+            costs_mana_per_second: false,
+            cost_multiplier: 1.0,
             rf_life_mult: 0.0,
             rf_es_mult: 0.0,
             crossbow_reload_time: 0.0,
@@ -292,7 +302,6 @@ impl Default for SkillInput {
             brand_base_freq: 0.0,
             is_shield_skill: false,
             is_grenade: false,
-            is_storm_or_plant: false,
             base_poison_duration: 2.0,
             no_hit_damage: false,
             hit_interval: 0.0,
@@ -424,7 +433,35 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
-        let scaled = crate::item_scaling::with_scaled_items(build, parser);
+        let mut other_sets: Vec<WeaponSetContext> = Vec::new();
+        if skills.is_some() {
+            for swapped in other_weapon_set_builds(build) {
+                let weapon_set = swapped.active_weapon_set();
+                let stage =
+                    Self::compile_stage(&swapped, tree, bases, skills, parser, stat_count, base_attrs, skill.clone(), None);
+                if let Err(before_buffs) = stage {
+                    let (mod_db, ctx) = *before_buffs;
+                    other_sets.push(WeaponSetContext { weapon_set, mod_db, ctx });
+                }
+            }
+        }
+        Self::compile_stage(build, tree, bases, skills, parser, stat_count, base_attrs, skill, Some(&other_sets))
+            .unwrap_or_else(|_| unreachable!("only a swapped weapon set stops before buffs"))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn compile_stage(
+        build: &Build,
+        tree: Option<&PassiveTree>,
+        bases: Option<&ItemBaseIndex>,
+        skills: Option<&SkillDatabase>,
+        parser: &ModParser,
+        stat_count: usize,
+        base_attrs: (u32, u32, u32),
+        skill: SkillInput,
+        other_sets: Option<&[WeaponSetContext]>,
+    ) -> Result<Self, Box<(ModDb, EvalContext)>> {
+        let scaled = crate::item_scaling::with_scaled_items(build, parser, bases);
         let build = scaled.as_ref();
         let rules = GameRules::for_game(build.game);
         let mut mod_db = ModDb::with_stat_capacity(stat_count);
@@ -528,15 +565,17 @@ impl CalcedBase {
                             && !n.name.eq_ignore_ascii_case("Attribute")
                     });
                 let mut parsed = parser.parse_line(line, node_id);
-                if !parsed.recognized
-                    && idx_node + 1 < resolved_nodes.len()
-                    && resolved_nodes[idx_node + 1].0 == node_id
-                {
-                    let joined = format!("{} {}", line.trim(), resolved_nodes[idx_node + 1].1.trim());
-                    let joined_parsed = parser.parse_line(&joined, node_id);
-                    if joined_parsed.recognized && !joined_parsed.mods.is_empty() {
-                        parsed = joined_parsed;
-                        idx_node += 1;
+                if !parsed.recognized {
+                    let mut joined = line.trim().to_string();
+                    let following = resolved_nodes[idx_node + 1..].iter().take_while(|(id, _)| *id == node_id);
+                    for (offset, (_, next)) in following.enumerate() {
+                        joined = format!("{joined} {}", next.trim());
+                        let joined_parsed = parser.parse_line(&joined, node_id);
+                        if joined_parsed.recognized && !joined_parsed.mods.is_empty() {
+                            parsed = joined_parsed;
+                            idx_node += offset + 1;
+                            break;
+                        }
                     }
                 }
                 let conversions = conversions.iter().filter(|c| {
@@ -1281,6 +1320,9 @@ impl CalcedBase {
                 }
             }
         }
+        let Some(other_sets) = other_sets else {
+            return Err(Box::new((mod_db, ctx)));
+        };
         let mut reservation = ReservationSummary::default();
         let mut link = crate::minion::MinionLink::default();
         if let Some(sk_db) = skills {
@@ -1297,6 +1339,7 @@ impl CalcedBase {
                 &mut ctx,
                 enemy.is_boss,
                 combat.pride_max_effect,
+                other_sets,
                 &mut mod_db,
             );
             combat.self_chill = combat.self_chill.or(reservation.self_chill);
@@ -1347,6 +1390,9 @@ impl CalcedBase {
                 .collect::<std::collections::BTreeSet<_>>()
                 .into_iter()
                 .collect();
+            if build.game == Game::Poe2 {
+                set_support_colour_counts(set, db, parser, &mut ctx);
+            }
             let undead = persistent.iter().filter(|(_, undead)| *undead).count();
             for (name, count) in [("PersistentMinionTypes", persistent.len()), ("PersistentUndeadMinionTypes", undead)] {
                 if let Some(stat) = parser.named_multiplier(name) {
@@ -1460,8 +1506,26 @@ impl CalcedBase {
         if let (Some(db), Some(summon)) = (skills, &link.summon) {
             base.minion = crate::minion::minion_base(&mut base, build, db, parser, bases, summon).map(Box::new);
         }
-        base
+        Ok(base)
     }
+}
+
+fn other_weapon_set_builds(build: &Build) -> Vec<Build> {
+    let active = build.active_weapon_set();
+    let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+    if build.game == Game::Poe1 {
+        return Vec::new();
+    }
+    (1..=2)
+        .filter(|&set| set != active)
+        .filter_map(|set| {
+            groups.iter().position(|g| {
+                let bare_attack = g.source.as_deref() == Some("Default Attack") && g.gems.len() <= 1;
+                g.enabled && build.group_weapon_set(Some(g)) == set && (!bare_attack || g.include_in_full_dps)
+            })
+        })
+        .map(|index| Build { main_socket_group: index as u32 + 1, ..build.clone() })
+        .collect()
 }
 
 #[derive(Default)]
@@ -2600,6 +2664,35 @@ fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String
         .map(|line| line.trim().trim_end_matches('.').to_ascii_lowercase())
         .filter(|line| line.starts_with("skills ") && line.contains(" are supported by level "))
         .collect()
+}
+
+fn set_support_colour_counts(
+    set: &redux_core::SkillSet,
+    skills: &SkillDatabase,
+    parser: &ModParser,
+    ctx: &mut EvalContext,
+) {
+    let mut counts = [0u32; 3];
+    for gem in set.groups.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).filter(|gem| gem.enabled) {
+        let support = skills
+            .resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
+            .filter(|eff| eff.support && !eff.hidden);
+        if let Some(count) = support.and_then(|eff| counts.get_mut(usize::from(eff.color).wrapping_sub(1))) {
+            *count += 1;
+        }
+    }
+    let most = counts.into_iter().max().unwrap_or(0);
+    for (colour, count) in ["Red", "Green", "Blue"].into_iter().zip(counts) {
+        if let Some(stat) = parser.named_multiplier(&format!("{colour}SupportGems")) {
+            ctx.set_stat_value(stat, f64::from(count));
+        }
+        let majority = count == most && counts.iter().filter(|c| **c == most).count() == 1;
+        for (kind, holds) in [("MostNumerous", most > 0 && count == most), ("Majority", majority)] {
+            if let Some(cond) = parser.cond_id(&format!("{kind}{colour}SocketedSupports")) {
+                ctx.set_condition(cond, holds);
+            }
+        }
+    }
 }
 
 fn add_node_stats(node: &redux_core::Node, parser: &ModParser, mod_db: &mut ModDb) {

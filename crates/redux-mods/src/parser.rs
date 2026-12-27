@@ -526,7 +526,14 @@ impl ModParser {
             "ChanceToIgnoreEnemyPhysicalDamageReduction" => out.push(s.ignore_phys_reduction_chance),
             "ChillEffectIncDamageTaken" => out.push(s.chill_all_taken),
             "LifeCost" => out.push(s.life_cost),
-            "HybridManaAndLifeCost_Life" | "BaseManaCostAsLifeCost" => out.push(s.hybrid_life_cost),
+            "LifeCostOrPerSecond" => out.push(s.any_life_cost),
+            "HybridManaAndLifeCost_Life" => out.push(s.hybrid_life_cost),
+            "BaseManaCostAsLifeCost" => out.push(s.mana_cost_as_extra_life),
+            "Cost" => out.push(s.cost),
+            "ManaCostBase" => out.push(s.mana_cost_base),
+            "CostEfficiency" => out.push(s.cost_efficiency),
+            "ManaCostEfficiency" => out.push(s.mana_cost_efficiency),
+            "LifeCostEfficiency" => out.push(s.life_cost_efficiency),
             "IronGrip" => out.push(s.iron_grip),
             "DexIntToMeleeBonus" => out.push(s.dex_int_to_melee),
             "StrDmgBonusRatioOverride" => out.push(s.str_bonus_ratio),
@@ -573,6 +580,10 @@ impl ModParser {
             "CannotEvade" => out.push(s.cannot_evade),
             "EvadeChance" => out.push(s.evade_chance),
             "Enemy:BlindEffect" => out.push(s.enemy_blind_effect),
+            "Enemy:EnemyAilmentThreshold" => out.push(s.enemy_ailment_threshold),
+            "Enemy:SelfBleedFaster" => out.push(s.enemy_self_bleed_faster),
+            "Enemy:SelfPoisonFaster" => out.push(s.enemy_self_poison_faster),
+            "Enemy:SelfIgniteFaster" => out.push(s.enemy_self_ignite_faster),
             "Enemy:Evasion" => out.push(s.enemy_evasion_mod),
             "Enemy:Accuracy" => out.push(s.enemy_accuracy_mod),
             "MagicCharmEffect" => out.push(s.magic_charm_effect),
@@ -734,7 +745,13 @@ impl ModParser {
             "MaximumValour" => out.push(s.maximum_valour),
             "AdditionalCooldownUses" => out.push(s.additional_cooldown_uses),
             "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
+            "Multiplier:ConsumedFrenzyChargeEffect" => out.push(s.consumed_frenzy_charge_effect),
+            "ElementalPenetrationMinimum" => out.push(s.elemental_penetration_minimum),
             "ExtraEmpoweredAttacks" => out.push(s.extra_empowered_attacks),
+            "CountedWarcryPower" => out.push(s.counted_warcry_power),
+            "MinimumWarcryPower" => out.push(s.minimum_warcry_power),
+            "EmpowermentNotCountedChance" => out.push(s.empowerment_not_counted),
+            "InstantWarcry" => out.push(s.instant_warcry),
             "ManaReservationEfficiency" => out.push(s.reservation_efficiency),
             "LifeReservationEfficiency" => out.push(s.life_reservation_efficiency),
             "ReservationEfficiency" => out.push(s.generic_reservation_efficiency),
@@ -1656,7 +1673,7 @@ impl ModParser {
         self.register_one("#% chance to impale enemies on hit", m(s.impale_chance, ModType::Base, arg0));
         self.register_one("#% reduced slowing potency of debuffs on you", m(s.slow_potency_reduced, ModType::Base, arg0));
         self.register_one("#% increased cost efficiency", m(s.cost_efficiency, ModType::Inc, arg0));
-        self.register_one("#% increased mana cost efficiency", m(s.cost_efficiency, ModType::Inc, arg0));
+        self.register_one("#% increased mana cost efficiency", m(s.mana_cost_efficiency, ModType::Inc, arg0));
         self.register_one("companions deal #% increased damage", m(s.minion_damage, ModType::Inc, arg0));
         self.register_one("companions have #% increased maximum life", m(s.minion_life, ModType::Inc, arg0));
         self.register_one("#% increased physical damage", m(s.phys_damage, ModType::Inc, arg0));
@@ -3060,10 +3077,6 @@ impl ModParser {
         self.register_one(
             "projectiles deal #% increased damage with hits and ailments for each time they have chained",
             mf(s.damage, ModType::Inc, arg0, ModFlags::PROJECTILE),
-        );
-        self.register_one(
-            "storm and plant spells: deal #% more damage",
-            m(s.storm_plant_more, ModType::More, arg0),
         );
         self.register_one(
             "remnants you create have #% increased effect",

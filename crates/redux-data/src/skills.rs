@@ -34,6 +34,9 @@ impl GemInfo {
             "non-vaal" => !tag("vaal"),
             "non-exceptional" => !tag("exceptional"),
             "tamed companion" => name == "companion: {0}",
+            "reqStr" => self.attributes[0],
+            "reqDex" => self.attributes[1],
+            "reqInt" => self.attributes[2],
             _ => {
                 let base = name.strip_prefix("vaal ").unwrap_or(&name);
                 kind == name
@@ -123,6 +126,9 @@ pub struct SkillLevelDef {
     pub life_reservation_flat: Option<f64>,
     pub mana_multiplier: Option<f64>,
     pub mana_cost: Option<f64>,
+    pub life_cost: Option<f64>,
+    pub mana_cost_per_minute: Option<f64>,
+    pub has_cost: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -181,6 +187,7 @@ pub struct GrantedEffectDef {
     pub weapon_types: Vec<String>,
     pub cannot_be_supported: bool,
     pub color: u8,
+    pub hidden: bool,
     pub base_effectiveness: f64,
     pub incremental_effectiveness: f64,
     pub damage_incremental_effectiveness: f64,
@@ -658,6 +665,9 @@ impl SkillDatabase {
                 life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
                 mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
                 mana_cost: s.mana_cost.or(g.mana_cost),
+                life_cost: s.life_cost.or(g.life_cost),
+                mana_cost_per_minute: s.mana_cost_per_minute.or(g.mana_cost_per_minute),
+                has_cost: s.has_cost || g.has_cost,
             }),
             (Some(g), None) => Some(g.clone()),
             (None, Some(s)) => Some(s.clone()),
@@ -749,6 +759,9 @@ impl SkillDatabase {
                 life_reservation_flat: s.life_reservation_flat.or(g.life_reservation_flat),
                 mana_multiplier: s.mana_multiplier.or(g.mana_multiplier),
                 mana_cost: s.mana_cost.or(g.mana_cost),
+                life_cost: s.life_cost.or(g.life_cost),
+                mana_cost_per_minute: s.mana_cost_per_minute.or(g.mana_cost_per_minute),
+                has_cost: s.has_cost || g.has_cost,
             }),
             (Some(g), None) => Some(g.clone()),
             (None, Some(s)) => Some(s.clone()),
@@ -1247,6 +1260,8 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.name = v;
             } else if line == "support = true," {
                 eff.support = true;
+            } else if line == "hidden = true," {
+                eff.hidden = true;
             } else if let Some(v) = extract_num_field(line, "color = ") {
                 eff.color = v as u8;
             } else if let Some(v) = extract_num_field(line, "castTime = ") {
@@ -1352,6 +1367,9 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     row.life_reservation_flat = extract_num_field(body, "lifeReservationFlat = ");
     row.mana_multiplier = extract_num_field(body, "manaMultiplier = ");
     row.mana_cost = extract_num_field(body, "cost = { Mana = ");
+    row.life_cost = extract_num_field(body, "cost = { Life = ");
+    row.mana_cost_per_minute = extract_num_field(body, "ManaPerMinute = ");
+    row.has_cost = body.contains("cost = { ");
 
     if let Some(si_idx) = body.find("statInterpolation = {") {
         let after = &body[si_idx + 21..];
@@ -1375,7 +1393,14 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
     let mut cur_val: Option<f64> = None;
 
     for raw in src.lines() {
-        let line = raw.trim();
+        let requoted;
+        let line = match raw.trim().strip_prefix("['").and_then(|rest| rest.split_once("']")) {
+            Some((key, rest)) => {
+                requoted = format!("[\"{key}\"]{rest}");
+                requoted.as_str()
+            }
+            None => raw.trim(),
+        };
         if line.starts_with("[\"") && line.ends_with("\"] = hitTimeOverride,") {
             if let Some(key) = extract_between(line, "[\"", "\"]") {
                 map.insert(
@@ -1784,6 +1809,8 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 let div = extract_num_field(arg, "div = ").unwrap_or(1.0).max(1e-9);
                 if let Some(stat) = extract_str_field(arg, "stat = \"") {
                     tags.push(SkillModTag::PerStat { stat, div });
+                    let limit = extract_num_field(arg, "limit = ").filter(|_| arg.contains("limitTotal = true"));
+                    tags.extend(limit.map(SkillModTag::TotalLimit));
                 } else if arg.contains("ArmourOnWeapon 2") && arg.contains("EvasionOnWeapon 2") {
                     tags.push(SkillModTag::PerStat {
                         stat: "ArmourPlusEvasionOnShield".to_string(),

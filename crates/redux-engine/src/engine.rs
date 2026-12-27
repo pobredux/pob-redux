@@ -83,7 +83,7 @@ impl ReduxEngine {
         if let Some(cache_path) = bases_dir.and_then(|d| d.parent()).map(|p| p.join("ModCache.lua")) {
             if cache_path.is_file() {
                 if let Ok(cache) = ModCacheIndex::load_from_lua_file(&cache_path) {
-                    ingest_mod_cache(&mut parser, &mut interner, game, &cache);
+                    ingest_mod_cache(&mut parser, &mut interner, game, &cache.with_older_lines(game));
                 }
             }
         }

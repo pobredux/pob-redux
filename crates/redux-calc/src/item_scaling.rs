@@ -1,4 +1,5 @@
 use redux_core::{Build, Game, Item, ItemModLine, ModLineKind};
+use redux_data::ItemBaseIndex;
 use redux_mods::ModParser;
 use std::borrow::Cow;
 
@@ -10,9 +11,18 @@ struct Magnitude {
     doubled: bool,
 }
 
-pub(crate) fn with_scaled_items<'a>(build: &'a Build, parser: &ModParser) -> Cow<'a, Build> {
+pub(crate) fn with_scaled_items<'a>(
+    build: &'a Build,
+    parser: &ModParser,
+    bases: Option<&ItemBaseIndex>,
+) -> Cow<'a, Build> {
     let mut scaled = Cow::Borrowed(build);
     for (id, item) in &build.items {
+        let rebuilt = bases.and_then(|bases| crate::socketed_augments::rebuild(item, bases, parser));
+        if let Some(rebuilt) = &rebuilt {
+            scaled.to_mut().items.insert(*id, rebuilt.clone());
+        }
+        let item = rebuilt.as_ref().unwrap_or(item);
         for (index, text) in scaled_lines(build.game, item, parser) {
             let Some(item) = scaled.to_mut().items.get_mut(id) else {
                 continue;

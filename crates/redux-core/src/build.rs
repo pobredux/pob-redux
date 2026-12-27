@@ -189,9 +189,12 @@ impl Build {
     }
 
     pub fn active_weapon_set(&self) -> u32 {
-        let active = self.active_item_set_ref().map(|s| s.weapon_set).unwrap_or(1);
-        self.main_group_ref()
-            .map_or(active, |g| g.weapon_set(active))
+        self.group_weapon_set(self.main_group_ref())
+    }
+
+    pub fn group_weapon_set(&self, group: Option<&SocketGroup>) -> u32 {
+        let selected = self.active_item_set_ref().map_or(1, |set| set.weapon_set);
+        group.map_or(selected, |g| g.weapon_set(selected))
     }
 
     pub fn select_loadout(

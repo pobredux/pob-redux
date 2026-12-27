@@ -2,7 +2,7 @@ use std::path::Path;
 
 use rustc_hash::FxHashMap;
 
-use crate::{ItemBaseDef, Result, TimelessData};
+use crate::{ItemBaseDef, Result, RuneIndex, TimelessData};
 
 #[derive(Clone, Debug, Default)]
 pub struct ItemBaseIndex {
@@ -10,6 +10,7 @@ pub struct ItemBaseIndex {
     names_desc: Vec<String>,
     cluster_notable_order: FxHashMap<String, u32>,
     pub timeless: std::sync::Arc<TimelessData>,
+    pub runes: std::sync::Arc<RuneIndex>,
 }
 
 impl ItemBaseIndex {
@@ -43,6 +44,7 @@ impl ItemBaseIndex {
             names_desc,
             cluster_notable_order,
             timeless: dir.parent().map(|data| TimelessData::load(data).into()).unwrap_or_default(),
+            runes: dir.parent().map(|data| RuneIndex::load(data).into()).unwrap_or_default(),
         })
     }
 

@@ -1,4 +1,4 @@
-use crate::gem_level::{highest_level_at, GemRank, GemRanker};
+use crate::gem_level::{highest_level_at, GemRank, GemRanker, WeaponSetContext};
 use rustc_hash::FxHashMap;
 use redux_core::{Build, Game, Item};
 use redux_data::{
@@ -253,10 +253,12 @@ pub fn finalize_weapon(
 }
 
 #[derive(Clone, Copy, Debug, Default)]
-pub struct InfernalCry {
-    pub gain_as_fire: f64,
+pub struct EmpoweringWarcry {
+    pub gain: f64,
     pub empowers: f64,
     pub cooldown: f64,
+    pub cast_time: f64,
+    pub stored_uses: f64,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -325,7 +327,8 @@ pub struct ReservationSummary {
     pub has_pride: bool,
     pub exerting_warcry_count: u32,
     pub exerting_warcries: Vec<ExertingWarcry>,
-    pub infernal_cry: InfernalCry,
+    pub infernal_cry: EmpoweringWarcry,
+    pub whispers_of_the_damned: EmpoweringWarcry,
     pub pacts: Vec<Pact>,
     pub aura_herald_count: u32,
     pub herald_count: u32,
@@ -333,21 +336,18 @@ pub struct ReservationSummary {
     pub config_exposure_effect: [f64; 3],
     pub self_chill: Option<f64>,
     pub enemy_chill: f64,
-    pub barrage_repeats: f64,
-    pub barrage_repeat_dmg_mult: f64,
-    pub barrage_cooldown: f64,
-    pub barrage_cd_pct_of_atk: f64,
-    pub barrage_cdr_mult: f64,
+    pub barrage: Option<Barrage>,
 }
 
 #[allow(clippy::too_many_arguments)]
-pub fn apply_global_auras_and_buffs(
+pub(crate) fn apply_global_auras_and_buffs(
     build: &Build,
     skills: &SkillDatabase,
     parser: &ModParser,
     ctx: &mut EvalContext,
     enemy_is_boss: bool,
     pride_max_effect: bool,
+    other_sets: &[WeaponSetContext],
     mod_db: &mut ModDb,
 ) -> ReservationSummary {
     let mut res = ReservationSummary::default();
@@ -420,6 +420,7 @@ pub fn apply_global_auras_and_buffs(
             skills,
             parser,
             group: grp,
+            home: other_sets.iter().find(|other| other.weapon_set == build.group_weapon_set(Some(grp))),
         };
         let inactive_swap = grp.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, active_ws));
         if inactive_swap {
@@ -490,29 +491,6 @@ pub fn apply_global_auras_and_buffs(
                 "AccuracyAndCritsAura" | "Precision" => ctx.set_condition(parser.conds.affected_by_precision, true),
                 "Vitality" => ctx.set_condition(parser.conds.affected_by_vitality, true),
                 "Clarity" => ctx.set_condition(parser.conds.affected_by_clarity, true),
-                "BarragePlayer" => {
-                    let grp_cdr: f64 = grp
-                        .gems
-                        .iter()
-                        .filter(|g| g.enabled)
-                        .map(|g| match g.skill_id.as_str() {
-                            "SupportCooldownRecoveryPlayer" | "SupportCooldownRecoveryPlayerOne" => 25.0,
-                            "SupportCooldownRecoveryPlayerTwo" => 35.0,
-                            _ => 0.0,
-                        })
-                        .sum();
-                    let b_lvl = ranker.supported_rank(gem, eff, ctx, mod_db).level;
-                    let cd_pct = if b_lvl <= 30 {
-                        (600.0 - 10.0 * (b_lvl - 1) as f64).max(310.0)
-                    } else {
-                        (310.0 - 5.0 * (b_lvl - 30) as f64).max(200.0)
-                    };
-                    res.barrage_repeats = 2.0;
-                    res.barrage_repeat_dmg_mult = (0.50 + 0.0025 * gem.quality as f64).clamp(0.1, 1.0);
-                    res.barrage_cooldown = 2.0;
-                    res.barrage_cd_pct_of_atk = cd_pct;
-                    res.barrage_cdr_mult = (1.0 + grp_cdr / 100.0).max(0.1);
-                }
                 _ => {}
             }
             if build.game == Game::Poe1
@@ -617,10 +595,10 @@ pub fn apply_global_auras_and_buffs(
                     scope.effect(mod_db, &[s.buff_effect, s.buff_effect_on_self])
                 };
             if build.game == Game::Poe2 {
-                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, mod_db, parser);
+                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, parser);
                 res.life_reserved_pct += life_reserved_for_spirit(&scope, mod_db, parser, eff, lvl_row.as_ref());
             } else {
-                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, mod_db, parser);
+                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, parser);
             }
             if let Some(kind) = PactKind::of(eff).filter(|k| res.pacts.iter().all(|p| p.kind != *k)) {
                 let find = |part: &str| stat_vals.iter().find(|(k, _)| k.starts_with(part)).map_or(0.0, |(_, v)| *v);
@@ -638,16 +616,34 @@ pub fn apply_global_auras_and_buffs(
                         + scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses),
                 });
             }
-            if eff.id == "InfernalCryPlayer" && res.infernal_cry.gain_as_fire <= 0.0 {
-                let stat = |name: &str, default: f64| stat_vals.get(name).copied().unwrap_or(default);
-                let power = config_number(build, "multiplierWarcryPower")
-                    .unwrap_or(if enemy_is_boss { 20.0 } else { 0.0 })
-                    .min(stat("warcry_empowers_per_X_monster_power_mp_cap", 50.0));
-                res.infernal_cry = InfernalCry {
-                    gain_as_fire: stat("infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%", 0.0),
-                    empowers: (power / stat("warcry_empowers_per_X_monster_power", 10.0)).floor(),
-                    cooldown: lvl_row.as_ref().and_then(|l| l.cooldown).unwrap_or(8.0),
-                };
+            if eff.id == "BarragePlayer" && res.barrage.is_none() {
+                let stat = |name: &str| stat_vals.get(name).copied().unwrap_or(0.0);
+                res.barrage = Some(Barrage {
+                    repeats: stat("empower_barrage_base_number_of_barrage_repeats"),
+                    repeats_per_charge: stat("empower_barrage_number_of_barrage_repeats_per_frenzy_charge"),
+                    repeat_damage: 1.0 - stat("empower_barrage_damage_-%_final_with_repeated_projectiles") / 100.0,
+                    cooldown: lvl_row.as_ref().and_then(|l| l.cooldown).unwrap_or(0.0),
+                    cooldown_per_attack_time: stat("empower_barrage_cooldown_%_of_attack_time") / 100.0,
+                    max_cooldown: stat("empowered_barrage_maximum_cooldown_ms") / 1000.0,
+                    recovery: scope.effect(mod_db, &[s.cooldown_recovery]).max(0.05),
+                });
+            }
+            let empowering = match eff.id.as_str() {
+                "InfernalCryPlayer" => {
+                    Some((&mut res.infernal_cry, "infernal_cry_exerted_attack_all_damage_%_to_gain_as_fire_%"))
+                }
+                "WhispersOfTheDamnedPlayer" => {
+                    Some((&mut res.whispers_of_the_damned, "dark_whispers_cry_gain_all_damage_%_as_chaos"))
+                }
+                _ => None,
+            };
+            if let Some((warcry, gain_stat)) = empowering.filter(|(warcry, _)| warcry.gain <= 0.0) {
+                let power = config_number(build, "multiplierWarcryPower").unwrap_or_else(|| {
+                    let base = if enemy_is_boss { 20.0 } else { 0.0 };
+                    let counted: f64 = base * (1.0 + scope.sum(mod_db, ModType::Inc, s.warcry_power) / 100.0);
+                    counted.max(scope.sum(mod_db, ModType::Base, s.minimum_warcry_power))
+                });
+                *warcry = empowering_warcry(&scope, mod_db, &s, &stat_vals, lvl_row.as_ref(), gain_stat, power);
             }
             if build.game == Game::Poe1
                 && scope.has_skill_type(eff, "HasReservation")
@@ -781,6 +777,13 @@ pub fn apply_global_auras_and_buffs(
                                 let target = format!("Enemy:{name}");
                                 push_skill_mod(parser, mod_db, &target, ty, value, *flags, *keyword_flags, &[], 350_000);
                             }
+                            continue;
+                        }
+                        if ge_type == "AuraDebuff" && build.game == Game::Poe2 {
+                            let scale = scope.effect(mod_db, &[s.aura_effect, s.buff_effect, s.debuff_effect]);
+                            let value = scale_buff_value(name, value.unwrap_or(val) * (*mult) / (*div).max(1e-9), scale);
+                            let target = format!("Enemy:{name}");
+                            push_skill_mod(parser, mod_db, &target, ty, value, *flags, *keyword_flags, tags, 350_000);
                             continue;
                         }
                         if ge_type != "Buff" {
@@ -1225,6 +1228,9 @@ pub fn apply_global_auras_and_buffs(
                                                 .with_source(src_id),
                                         );
                                     }
+                                    "EnemyAilmentThreshold" => {
+                                        mod_db.add(Modifier::new(s.enemy_ailment_threshold, mty, scaled.max(-90.0)).with_source(src_id));
+                                    }
                                     "BlindEffect" => mod_db.add(Modifier::new(s.enemy_blind_effect, mty, scaled).with_source(src_id)),
                                     "Accuracy" => mod_db.add(Modifier::new(s.enemy_accuracy_mod, mty, scaled).with_source(src_id)),
                                     "SelfCritChance" => mod_db.add(Modifier::new(s.enemy_crit_chance_taken, mty, scaled).with_source(src_id)),
@@ -1467,7 +1473,7 @@ fn apply_minion_auras<'a>(
                 _ => continue,
             },
         };
-        let level = GemRanker { build, skills, parser, group }.supported_rank(gem, eff, ctx, mod_db).level;
+        let level = GemRanker { build, skills, parser, group, home: None }.supported_rank(gem, eff, ctx, mod_db).level;
         let (stats, row) = skills.eval_skill_stats(build.game, eff, level, 0, build.level);
         let minion_level = match stats.get("display_minion_monster_level") {
             Some(&level) => level as u32,
@@ -1556,6 +1562,54 @@ fn scope_allows(parser: &ModParser, ctx: &EvalContext, tags: &[SkillModTag]) -> 
 
 const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
 
+#[derive(Clone, Copy, Debug)]
+pub struct Barrage {
+    pub repeats: f64,
+    pub repeats_per_charge: f64,
+    pub repeat_damage: f64,
+    pub cooldown: f64,
+    pub cooldown_per_attack_time: f64,
+    pub max_cooldown: f64,
+    pub recovery: f64,
+}
+
+fn empowering_warcry(
+    scope: &SkillScope<'_>,
+    mod_db: &ModDb,
+    s: &redux_mods::WellKnownStats,
+    stats: &rustc_hash::FxHashMap<String, f64>,
+    level: Option<&SkillLevelDef>,
+    gain_stat: &str,
+    power: f64,
+) -> EmpoweringWarcry {
+    let stat = |name: &str, default: f64| stats.get(name).copied().unwrap_or(default);
+    let counted = (power * scope.more(mod_db, s.counted_warcry_power))
+        .min(stat("warcry_empowers_per_X_monster_power_mp_cap", 50.0));
+    let base = (counted / stat("warcry_empowers_per_X_monster_power", 10.0)).floor();
+    let not_counted = scope.sum(mod_db, ModType::Base, s.empowerment_not_counted).min(95.0);
+    let empowers = if base > 0.0 {
+        (base + scope.sum(mod_db, ModType::Base, s.extra_empowered_attacks))
+            * scope.more(mod_db, s.extra_empowered_attacks)
+            / (1.0 - not_counted / 100.0)
+    } else {
+        0.0
+    };
+    let extra_uses = scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses);
+    let level_uses = level.and_then(|l| l.stored_uses);
+    let mut cooldown = scope.cooldown(mod_db, level.and_then(|l| l.cooldown).unwrap_or(0.0), s.cooldown_recovery);
+    if level_uses.unwrap_or(0.0) <= 1.0 && extra_uses <= 0.0 {
+        cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
+    }
+    let instant = scope.flag(mod_db, s.instant_warcry);
+    EmpoweringWarcry {
+        gain: stat(gain_stat, 0.0),
+        empowers,
+        cooldown,
+        cast_time: if instant { 0.0 } else { 0.8 / scope.effect(mod_db, &[s.warcry_speed]).max(0.05) },
+        stored_uses: level_uses.unwrap_or(1.0),
+    }
+}
+
 fn exerting_warcry(
     skills: &SkillDatabase,
     scope: &SkillScope<'_>,
@@ -1642,7 +1696,6 @@ fn collect_exposure(
     scope: &SkillScope<'_>,
     eff: &GrantedEffectDef,
     stat_vals: &rustc_hash::FxHashMap<String, f64>,
-    mod_db: &ModDb,
     parser: &ModParser,
 ) {
     let mut magnitude = [0.0f64; 3];
@@ -1674,12 +1727,8 @@ fn collect_exposure(
         }
     }
     let s = parser.stats;
-    let effect_inc = [s.fire_exposure_effect, s.cold_exposure_effect, s.lightning_exposure_effect].map(|stat| {
-        scope.sum(mod_db, ModType::Inc, stat)
-            - mod_db
-                .overlay(&[])
-                .sum(ModType::Inc, stat, &scope.ctx, &mut NoopBreakdown)
-    });
+    let effect_inc = [s.fire_exposure_effect, s.cold_exposure_effect, s.lightning_exposure_effect]
+        .map(|stat| scope.gem_sum(ModType::Inc, stat));
     if magnitude.iter().any(|m| *m > 0.0) {
         res.exposures.push(ExposureSource { magnitude, effect_inc });
         inflicts = true;
@@ -2046,6 +2095,7 @@ pub fn resolve_main_active_skill(
         skills,
         parser,
         group: grp,
+        home: None,
     };
 
     struct ActiveCandidate<'a> {
@@ -2691,6 +2741,11 @@ pub fn resolve_main_active_skill(
         is_triggered: is_triggered || main_eff.has_skill_type("Triggered"),
         is_minion,
         eviscerate_strikes_per_charge,
+        has_cost: lvl_row.as_ref().is_some_and(|l| l.has_cost),
+        base_mana_cost: lvl_row.as_ref().and_then(|l| l.mana_cost).unwrap_or(0.0),
+        base_life_cost: lvl_row.as_ref().and_then(|l| l.life_cost).unwrap_or(0.0),
+        costs_mana_per_second: lvl_row.as_ref().is_some_and(|l| l.mana_cost_per_minute.is_some()),
+        cost_multiplier: 1.0,
         rf_life_mult: 0.0,
         rf_es_mult: 0.0,
         crossbow_reload_time,
@@ -2703,7 +2758,6 @@ pub fn resolve_main_active_skill(
         is_shield_skill: main_eff.has_skill_type("ShieldSkill")
             || main_eff.has_base_flag("shieldAttack"),
         is_grenade: main_eff.has_skill_type("Grenade"),
-        is_storm_or_plant: main_eff.has_skill_type("Plant") || main_eff.has_skill_type("Storm"),
         base_poison_duration,
         no_hit_damage,
         hit_interval: 0.0,
@@ -2758,6 +2812,12 @@ pub fn resolve_main_active_skill(
                     ..Default::default()
                 },
             });
+            let replaced_attack_ms = stat_vals
+                .get("main_hand_base_weapon_attack_duration_ms")
+                .filter(|&&ms| ms > 0.0 && stat_vals.contains_key("replace_main_hand_unarmed_attack_stats_with_nothing_type"));
+            if let Some(ms) = replaced_attack_ms.filter(|_| weapon.is_none()) {
+                w = LocalWeaponStats { crit_chance: w.crit_chance, attack_rate: 1000.0 / ms, ..Default::default() };
+            }
             let hollow_palm = parser.cond_id("HollowPalm").is_some_and(|c| ctx.condition(c));
             if hollow_palm && main_eff.weapon_types.iter().any(|t| t == "Quarterstaff") {
                 let (min, max) = rules.hollow_palm_damage(eff_level);
@@ -2945,6 +3005,8 @@ pub fn resolve_main_active_skill(
 
     if build.game == Game::Poe1 {
         apply_skill_timing(&mut sk, &main_eff.id, part_no, stages, &skill_data);
+    } else if main_eff.id == "EmberFusilladePlayer" {
+        sk.embers = skill_data.get("maxEmbers").copied().zip(skill_data.get("damagePerPreviousEmber").copied());
     }
 
     if matches!(main_eff.id.as_str(), "PoisonousConcoction" | "PoisonousConcoctionAltX") {
@@ -2972,14 +3034,14 @@ pub fn resolve_main_active_skill(
     let mut added_minions: Vec<(String, u32)> = Vec::new();
     for (s_idx, (sup_gem, sup_eff)) in support_gems.into_iter().enumerate() {
         let rank = ranker.rank(sup_gem, sup_eff, ctx, mod_db);
-        let row = skills.eval_skill_stats(build.game, sup_eff, rank.level, rank.quality, build.level).1;
-        let requirement = row.map_or(0, |row| row.level_requirement);
+        let (s_stats, row) =
+            skills.eval_skill_stats(build.game, sup_eff, rank.level, rank.quality, build.level);
+        let requirement = row.as_ref().map_or(0, |row| row.level_requirement);
+        sk.cost_multiplier *= 1.0 + row.and_then(|row| row.mana_multiplier).unwrap_or(0.0) / 100.0;
         added_minions.extend(sup_eff.added_minions.iter().map(|kind| (kind.clone(), requirement)));
         if !shared_supports.iter().any(|gem| gem.gem_id == sup_gem.gem_id && gem.skill_id == sup_gem.skill_id) {
             shared_supports.push(redux_core::Gem { level: rank.level, corrupt_level: 0, quality: rank.quality.percent, ..sup_gem.clone() });
         }
-        let (s_stats, _) =
-            skills.eval_skill_stats(build.game, sup_eff, rank.level, rank.quality, build.level);
         if let Some(ms) = s_stats.get("support_trauma_base_duration_ms") {
             sk.trauma_duration = ms / 1000.0;
         }
@@ -2995,7 +3057,8 @@ pub fn resolve_main_active_skill(
             enable_global: [true, false],
             ..Default::default()
         });
-        let (s_stats, _) = skills.eval_skill_stats(build.game, sup_eff, sup_lvl, 0, build.level);
+        let (s_stats, row) = skills.eval_skill_stats(build.game, sup_eff, sup_lvl, 0, build.level);
+        sk.cost_multiplier *= 1.0 + row.and_then(|row| row.mana_multiplier).unwrap_or(0.0) / 100.0;
         if let Some(ms) = s_stats.get("support_trauma_base_duration_ms") {
             sk.trauma_duration = ms / 1000.0;
         }
@@ -3110,7 +3173,6 @@ fn apply_skill_timing(
                 hover: get("duration").unwrap_or(0.0),
             };
         }
-        ("EmberFusilladePlayer", _) => sk.embers = get("maxEmbers").zip(get("damagePerPreviousEmber")),
         ("LancingSteelAltX", 2) => sk.projectile_rule = ProjectileRule::AllHit,
         ("ForbiddenRite", 2) => sk.projectile_rule = ProjectileRule::AllHitPlusOne,
         _ => {}

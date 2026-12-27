@@ -1,11 +1,11 @@
 use redux_core::{Game, Gem, SocketGroup};
 use redux_data::{GrantedEffectDef, SkillDatabase};
 use redux_mods::{
-    EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId,
+    EvalContext, KeywordFlags, LayeredModStore, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId,
 };
 
 use crate::cache_bridge::skill_name_cond;
-use crate::gem_level::{GemRank, GemRanker};
+use crate::gem_level::{GemRank, GemRanker, WeaponSetContext};
 use crate::skill_eval::apply_support_stat_vals;
 
 const LOCAL_SOURCE: u32 = 430_000;
@@ -21,6 +21,7 @@ pub(crate) struct SkillScope<'a> {
     pub supports: Vec<SupportGem<'a>>,
     pub mana_multiplier: f64,
     pub support_mana_reservation: Option<f64>,
+    home: Option<&'a WeaponSetContext>,
 }
 
 impl<'a> SkillScope<'a> {
@@ -37,8 +38,9 @@ impl<'a> SkillScope<'a> {
             skills,
             parser,
             group,
+            home,
         } = *ranker;
-        let mut ctx = ctx.clone();
+        let mut ctx = home.map_or(ctx, |home| &home.ctx).clone();
         set_skill_identity(&mut ctx, parser, skills, eff);
         for (ty, kw) in [
             ("Aura", KeywordFlags::AURA),
@@ -101,7 +103,16 @@ impl<'a> SkillScope<'a> {
             supports,
             mana_multiplier,
             support_mana_reservation,
+            home,
         }
+    }
+
+    fn store<'s>(&'s self, mod_db: &'s ModDb) -> LayeredModStore<'s, 's> {
+        self.home.map_or(mod_db, |home| &home.mod_db).overlay(&self.local)
+    }
+
+    pub fn flag(&self, mod_db: &ModDb, stat: StatId) -> bool {
+        self.store(mod_db).flag(stat, &self.ctx)
     }
 
     pub fn has_skill_type(&self, eff: &GrantedEffectDef, ty: &str) -> bool {
@@ -109,13 +120,16 @@ impl<'a> SkillScope<'a> {
     }
 
     pub fn sum(&self, mod_db: &ModDb, ty: ModType, stat: StatId) -> f64 {
-        mod_db
-            .overlay(&self.local)
+        self.store(mod_db)
             .sum(ty, stat, &self.ctx, &mut NoopBreakdown)
     }
 
+    pub fn gem_sum(&self, ty: ModType, stat: StatId) -> f64 {
+        ModDb::default().overlay(&self.local).sum(ty, stat, &self.ctx, &mut NoopBreakdown)
+    }
+
     pub fn more(&self, mod_db: &ModDb, stat: StatId) -> f64 {
-        mod_db.overlay(&self.local).more(stat, &self.ctx, &mut NoopBreakdown)
+        self.store(mod_db).more(stat, &self.ctx, &mut NoopBreakdown)
     }
 
     pub fn effect(&self, mod_db: &ModDb, stats: &[StatId]) -> f64 {
@@ -125,8 +139,7 @@ impl<'a> SkillScope<'a> {
     }
 
     pub fn cooldown(&self, mod_db: &ModDb, base: f64, stat: StatId) -> f64 {
-        mod_db
-            .overlay(&self.local)
+        self.store(mod_db)
             .override_val(stat, &self.ctx, &mut NoopBreakdown)
             .unwrap_or_else(|| (base + self.sum(mod_db, ModType::Base, stat)) / self.effect(mod_db, &[stat]).max(0.05))
     }
