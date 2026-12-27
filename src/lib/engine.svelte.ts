@@ -108,6 +108,9 @@ export interface BuildDetail {
   skills: string[];
   uniques: string[];
   notables: string[];
+  /** PoB's hash of the account character the build came from. */
+  character?: string;
+  realm?: string;
 }
 
 export function indexBuilds(): Promise<Record<string, BuildDetail>> {
@@ -2951,6 +2954,7 @@ export const engine = {
   importGameBuild: (json: string, name?: string) => call<GameBuildImportResult>("import_game_build", { json, name }),
   importCharacter: (p: { data: string; name?: string } & CharacterSource) => call<BuildInfo>("import_character", p),
   importCharacterInto: (p: { data: string } & ReimportOptions & CharacterSource) => call<BuildInfo>("import_character_into", p),
+  characterHashes: (names: string[]) => call<{ hashes: Record<string, string> }>("character_hashes", { names }),
   linkedCharacter: (p: { names: string[] }) =>
     call<{ linked: boolean; realm: string | null; league: string | null; name: string | null }>("linked_character", p),
   checkpoint: (label: string) => call<{ label: string; checkpoints: string[] }>("checkpoint", { label }),

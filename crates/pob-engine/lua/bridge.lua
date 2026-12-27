@@ -11548,6 +11548,14 @@ M.import_character_into = function(p)
 	return M.get_build()
 end
 
+M.character_hashes = function(p)
+	local hashes = {}
+	for _, name in ipairs(p and type(p.names) == "table" and p.names or {}) do
+		if type(name) == "string" then hashes[name] = common.sha1(name) end
+	end
+	return { hashes = hashes }
+end
+
 M.linked_character = function(p)
 	ensureBuild()
 	local importTab = build.importTab

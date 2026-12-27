@@ -285,10 +285,12 @@ changes a page. The sidebar stays on its side unless the page holds the whole si
   anoint when the file has an amulet. Bind Spectre opens as PoB's spectre gem, and a gem tier PoB
   has no data for yet as the tier below; the import warnings say so.
   A league under "Characters" lists its characters (class art, name, ascendancy, level); click
-  one to see it on the right, double-click or Enter imports it as a new build. The character the
+  one to see it on the right, double-click or Enter imports it as a new build. A character with a saved
+  build is marked "Saved", and double-click or Enter opens the newest one instead. The character the
   open build came from is marked "Current", and for it double-click or Enter updates the open build
   instead, which keeps its config, notes and other settings.
-- Right: a selected character shows **Import as a new build** and, when a build is open, "Update
+- Right: a selected character shows **Open saved build** with the file's name when there is one, **Import as a
+  new build**, which starts from the live character without the saved build's loadouts and choices, and, when a build is open, "Update
   the open build" with checkboxes for the passive tree and jewels and for items and skills, then
   **Update**, followed by **Undo**. For the "Current" character, **Update** is the main button and
   **Import as a new build** comes after it. A new build starts with default config.
