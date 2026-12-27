@@ -5813,7 +5813,7 @@ local function groupSkills(group)
 				local sets = array({})
 				for _, s in ipairs(ge.statSets) do sets[#sets + 1] = tostring(s.label) end
 				entry.statSets = sets
-				entry.statSet = src.statSet and src.statSet[ge.id] or 1
+				entry.statSet = src.statSet and src.statSet[ge.id] or gemUtil.defaultStatSet(ge)
 			end
 			local flags = ae.statSet and ae.statSet.skillFlags or {}
 			local partStages = ge.parts and #ge.parts > 1 and ge.parts[src.skillPart or 1] and ge.parts[src.skillPart or 1].stages
@@ -5997,6 +5997,62 @@ function gemUtil.markLegacySupports()
 	end
 end
 if IS_POE2 then gemUtil.markLegacySupports() end
+
+-- The skill's main hit is its last part, and the data names no part to display.
+gemUtil.mainStatSets = { RollingSlamPlayer = 3 }
+gemUtil.damageStats = {
+	"_minimum_.*damage",
+	"damage_to_deal_per_minute",
+	"^corpse_explosion_monster_life",
+	"of_current_life_consumed$",
+}
+
+function gemUtil.statSetDealsDamage(statSet)
+	local deals = statSet.baseFlags and statSet.baseFlags.attack or false
+	local function read(stat)
+		if stat == "base_deal_no_damage" then return false end
+		for _, pattern in ipairs(gemUtil.damageStats) do
+			if stat:find(pattern) then deals = true end
+		end
+		return true
+	end
+	for _, stat in ipairs(statSet.stats or {}) do
+		if not read(type(stat) == "table" and stat[1] or stat) then return false end
+	end
+	for _, stat in ipairs(statSet.constantStats or {}) do
+		if not read(stat[1]) then return false end
+	end
+	return deals
+end
+
+gemUtil.defaultStatSets = setmetatable({}, { __mode = "k" })
+
+function gemUtil.defaultStatSet(grantedEffect)
+	local known = gemUtil.defaultStatSets[grantedEffect]
+	if known then return known end
+	local sets, index = grantedEffect.statSets or {}, 1
+	if #sets > 1 and not gemUtil.statSetDealsDamage(sets[1]) then
+		index = gemUtil.mainStatSets[grantedEffect.id]
+		for _, stat in ipairs(not index and sets[1].constantStats or {}) do
+			local shown = stat[1] == "dps_display_statset_index" and sets[stat[2]]
+			if shown and gemUtil.statSetDealsDamage(shown) then index = stat[2] end
+		end
+		for i = 2, index and 0 or #sets do
+			if gemUtil.statSetDealsDamage(sets[i]) then index = i break end
+		end
+	end
+	gemUtil.defaultStatSets[grantedEffect] = index or 1
+	return index or 1
+end
+
+if IS_POE2 then
+	local calcs = require("Modules.CalcBase")
+	local resolve = calcs.resolveStatSetIndex
+	calcs.resolveStatSetIndex = function(grantedEffect, selections, key)
+		if selections and selections[key] then return resolve(grantedEffect, selections, key) end
+		return gemUtil.defaultStatSet(grantedEffect)
+	end
+end
 
 -- GemSelectControl:FilterSupport: the Skills tab's legacy and support type options.
 function gemUtil.passesTypeFilter(gemData, tab, legacyOnly)
