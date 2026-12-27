@@ -383,6 +383,7 @@ class BuildStore {
     clearTimeout(this.presyncTimer);
     clearTimeout(this.trimTimer);
     this.info = null;
+    this.rev = 0;
     this.sidebar = null;
     this.tree = null;
     this.skills = null;
