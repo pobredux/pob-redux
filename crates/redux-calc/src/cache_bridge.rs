@@ -163,6 +163,11 @@ pub fn ingest_mod_cache(parser: &mut ModParser, game: Game, cache: &ModCacheInde
                                 | "ImpaleEffect"
                                 | "AilmentMagnitude"
                                 | "AilmentDuration"
+                                | "EnemyAilmentDuration"
+                                | "EnemyPoisonDuration"
+                                | "EnemyBleedDuration"
+                                | "EnemyIgniteDuration"
+                                | "PoisonStacks"
                                 | "PoisonStacksMax"
                                 | "WitherEffect"
                                 | "PoisonChance"
@@ -265,6 +270,7 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         "Trauma" | "TraumaStack" | "TraumaStacks" => Some(s.mult_trauma),
         "Blade" | "BladeVortexBlade" => Some(s.mult_blade),
         "Intensity" => Some(s.mult_intensity),
+        "OverloadedIntensity" => Some(s.mult_overloaded_intensity),
         "InspirationCharge" => Some(s.mult_inspiration),
         "SigilOfPowerStage" => Some(s.mult_sigil_of_power_stage),
         "ElementalHitAilmentOnEnemy" => Some(s.mult_ele_hit_ailments),

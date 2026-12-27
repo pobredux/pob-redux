@@ -1220,8 +1220,13 @@ pub fn resolve_main_active_skill(
         if sup_eff.id == "SupportTrinity" && combat.resonance_count <= 0.0 {
             combat.resonance_count = 50.0;
         }
-        if sup_eff.id == "SupportIntensify" && combat.intensity_stacks.is_none() {
+        if matches!(sup_eff.id.as_str(), "SupportIntensify" | "SupportPinpoint")
+            && combat.intensity_stacks.is_none()
+        {
             combat.intensity_stacks = Some(3.0);
+        }
+        if sup_eff.id == "SupportOverloadedIntensity" && combat.overloaded_intensity.is_none() {
+            combat.overloaded_intensity = Some(4.0);
         }
         if sup_eff.id == "SupportInspiration" && combat.inspiration_charges.is_none() {
             combat.inspiration_charges = Some(5.0);
@@ -1274,17 +1279,21 @@ pub fn resolve_main_active_skill(
     }
 
     let slot_gem_bonus = socketed_item_gem_level_bonus(build, grp.slot.as_deref(), main_eff);
+    let named_skill_bonus = named_skill_level_bonus(build, main_eff);
+    let global_quality_bonus = global_gem_quality_bonus(build);
     let eff_level = (effective_gem_level(main_gem, main_eff, parser, ctx, mod_db)
         + empower_bonus
-        + slot_gem_bonus)
+        + slot_gem_bonus
+        + named_skill_bonus)
         .min(40);
+    let eff_quality = main_gem.quality.saturating_add(global_quality_bonus);
     let mut chosen_ss = main_gem.stat_set_index.unwrap_or(1);
     let (mut stat_vals, mut lvl_row) = skills.eval_stat_set_stats(
         build.game,
         main_eff,
         chosen_ss,
         eff_level,
-        main_gem.quality,
+        eff_quality,
         build.level,
     );
     if main_gem.stat_set_index.is_none()
@@ -1298,7 +1307,7 @@ pub fn resolve_main_active_skill(
                 main_eff,
                 alt_idx,
                 eff_level,
-                main_gem.quality,
+                eff_quality,
                 build.level,
             );
             if stat_vals_have_damage(&alt_stats) {
@@ -1340,11 +1349,11 @@ pub fn resolve_main_active_skill(
         && !bypasses_cooldown
         && !sup_adds_mine
         && !sup_adds_trap
-        && !sup_adds_totem
+        && (build.game == Game::Poe2 || !sup_adds_totem)
         && !is_triggered
         && !main_eff.has_skill_type("Mine")
         && !main_eff.has_skill_type("Trap")
-        && !main_eff.has_skill_type("Totem")
+        && (build.game == Game::Poe2 || !main_eff.has_skill_type("Totem"))
         && !main_eff.has_skill_type("CrossbowSkill")
         && !main_eff.has_base_flag("mine")
         && !main_eff.has_base_flag("trap")
@@ -1375,6 +1384,9 @@ pub fn resolve_main_active_skill(
     );
     if let Some(i) = combat.intensity_stacks {
         ctx.set_stat_value(parser.stats.mult_intensity, i);
+    }
+    if let Some(oi) = combat.overloaded_intensity {
+        ctx.set_stat_value(parser.stats.mult_overloaded_intensity, oi);
     }
     if let Some(insp) = combat.inspiration_charges {
         ctx.set_stat_value(parser.stats.mult_inspiration, insp);
@@ -1410,7 +1422,32 @@ pub fn resolve_main_active_skill(
         part_dps_mult *= 20.0;
     } else if matches!(main_eff.id.as_str(), "BladeBlast" | "BladeBlastAltX") && stages > 1.0 {
         part_dps_mult *= stages;
+    } else if matches!(main_eff.id.as_str(), "StormBurst" | "StormBurstAltX") && part_idx == 2 {
+        part_dps_mult *= 3.5;
+    } else if main_eff.id == "ThrashingVinesPlayer" {
+        part_dps_mult *= 2.0;
     }
+    if stat_vals.contains_key("display_skill_poisons_without_hit")
+        || main_eff.id == "PoisonBurstArrowPlayer"
+    {
+        mod_db.add(
+            Modifier::new(parser.stats.poison_chance, ModType::Base, 100.0).with_source(405_000),
+        );
+    }
+    let base_poison_duration = if stat_vals.contains_key("poison_duration_is_skill_duration")
+        || main_eff.id == "PoisonBurstArrowPlayer"
+    {
+        (stat_vals
+            .get("base_skill_effect_duration")
+            .copied()
+            .unwrap_or(4000.0)
+            / 1000.0)
+            .max(2.0)
+    } else {
+        2.0
+    };
+    let no_hit_damage = stat_vals.contains_key("display_statset_no_hit_damage")
+        || main_eff.id == "PoisonBurstArrowPlayer";
 
     let is_shield_attack = main_eff.has_base_flag("shieldAttack");
     if is_shield_attack {
@@ -1595,6 +1632,9 @@ pub fn resolve_main_active_skill(
         is_shield_skill: main_eff.has_skill_type("ShieldSkill")
             || main_eff.has_base_flag("shieldAttack"),
         is_grenade: main_eff.has_skill_type("Grenade"),
+        is_storm_or_plant: main_eff.has_skill_type("Plant") || main_eff.has_skill_type("Storm"),
+        base_poison_duration,
+        no_hit_damage,
     };
 
     if is_minion {
@@ -1947,6 +1987,57 @@ fn socketed_item_supported_by_gems<'a>(
         }
     }
     out
+}
+
+fn named_skill_level_bonus(build: &Build, main_eff: &GrantedEffectDef) -> u32 {
+    let target = main_eff.name.to_ascii_lowercase();
+    if target.is_empty() {
+        return 0;
+    }
+    let needle = format!(" to level of all {target} skills");
+    let mut bonus = 0u32;
+    let mut check_item = |item: &redux_core::Item| {
+        for line in item.all_mod_lines() {
+            let lower = line.text.trim().to_ascii_lowercase();
+            if let Some(prefix) = lower.strip_suffix(&needle) {
+                if let Ok(v) = prefix.trim().trim_start_matches('+').parse::<u32>() {
+                    bonus = bonus.saturating_add(v);
+                }
+            }
+        }
+    };
+    for (_, item) in build.equipped_items() {
+        check_item(item);
+    }
+    if let Some(spec) = build.active_spec_ref() {
+        for &item_id in spec.jewel_sockets.values() {
+            if let Some(item) = build.items.get(&item_id) {
+                check_item(item);
+            }
+        }
+    }
+    bonus
+}
+
+fn global_gem_quality_bonus(build: &Build) -> u32 {
+    let mut bonus = 0u32;
+    for (_, item) in build.equipped_items() {
+        for line in item.all_mod_lines() {
+            let lower = line.text.trim().to_ascii_lowercase();
+            let (norm, nums) = normalize_numbers(&lower);
+            if matches!(
+                norm.as_str(),
+                "#% to quality of all skill gems" | "#% to quality of all gems"
+            ) {
+                if let Some(&v) = nums.first() {
+                    if v > 0.0 {
+                        bonus = bonus.saturating_add(v.round() as u32);
+                    }
+                }
+            }
+        }
+    }
+    bonus
 }
 
 fn apply_socketed_item_local_skill_mods(

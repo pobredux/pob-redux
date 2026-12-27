@@ -101,6 +101,7 @@ pub struct CombatConfig {
     pub shield_wall_destroyed: Option<bool>,
     pub skill_stage_count: Option<f64>,
     pub intensity_stacks: Option<f64>,
+    pub overloaded_intensity: Option<f64>,
     pub inspiration_charges: Option<f64>,
     pub trauma_stacks: Option<f64>,
     pub blade_stacks: Option<f64>,
@@ -159,6 +160,9 @@ pub struct SkillInput {
     pub brand_base_freq: f64,
     pub is_shield_skill: bool,
     pub is_grenade: bool,
+    pub is_storm_or_plant: bool,
+    pub base_poison_duration: f64,
+    pub no_hit_damage: bool,
 }
 
 impl Default for SkillInput {
@@ -210,6 +214,9 @@ impl Default for SkillInput {
             brand_base_freq: 0.0,
             is_shield_skill: false,
             is_grenade: false,
+            is_storm_or_plant: false,
+            base_poison_duration: 2.0,
+            no_hit_damage: false,
         }
     }
 }
@@ -389,6 +396,7 @@ impl CalcedBase {
                 idx_node += 1;
             }
             apply_poe1_cluster_jewels(build, spec, tree, parser, &mut mod_db);
+            apply_radius_jewels(build, spec, tree, parser, &mut mod_db);
         }
 
         let can_use_bonded = mod_db
@@ -492,6 +500,26 @@ impl CalcedBase {
                 }
                 let text = line.text.trim();
                 let lower_raw = text.to_ascii_lowercase();
+                let text = if let Some(rest) = text.strip_prefix("Left ring slot: ") {
+                    if slot == "Ring 1" {
+                        rest
+                    } else {
+                        continue;
+                    }
+                } else if let Some(rest) = text.strip_prefix("Right ring slot: ") {
+                    if slot == "Ring 2" {
+                        rest
+                    } else {
+                        continue;
+                    }
+                } else {
+                    text
+                };
+                let lower_raw = if text.len() != lower_raw.len() {
+                    text.to_ascii_lowercase()
+                } else {
+                    lower_raw
+                };
                 if lower_raw == "reflects opposite ring" {
                     if slot == "Ring 1" {
                         reflect_ring2 = true;
@@ -1509,10 +1537,16 @@ fn apply_config_map(
             ("multiplierIntensity" | "configIntensity", ConfigValue::Number(n)) => {
                 combat.intensity_stacks = Some((*n).max(0.0));
             }
+            (
+                "multiplierOverloadedIntensity" | "configOverloadedIntensity",
+                ConfigValue::Number(n),
+            ) => {
+                combat.overloaded_intensity = Some((*n).max(0.0));
+            }
             ("multiplierInspirationCharges" | "configInspirationCharges", ConfigValue::Number(n)) => {
                 combat.inspiration_charges = Some((*n).max(0.0));
             }
-            ("multiplierTrauma" | "traumaStacks", ConfigValue::Number(n)) => {
+            ("multiplierTrauma" | "multiplierTraumaStacks" | "traumaStacks", ConfigValue::Number(n)) => {
                 combat.trauma_stacks = Some((*n).max(0.0));
             }
             ("multiplierBlade" | "bladeVortexBladeCount" | "configBladeCount", ConfigValue::Number(n)) => {
@@ -1715,6 +1749,66 @@ fn apply_poe1_cluster_jewels(
                     }
                     mod_db.add(m);
                 }
+            }
+        }
+    }
+}
+
+fn apply_radius_jewels(
+    build: &Build,
+    spec: &redux_core::PassiveSpec,
+    tree: &PassiveTree,
+    parser: &ModParser,
+    mod_db: &mut ModDb,
+) {
+    for (&socket_id, &item_id) in &spec.jewel_sockets {
+        let Some(jewel) = build.items.get(&item_id) else {
+            continue;
+        };
+        let is_very_large = jewel
+            .all_mod_lines()
+            .any(|l| l.text.to_ascii_lowercase().contains("upgrades radius to very large"));
+        let radius = if build.game == Game::Poe1 || is_very_large {
+            1800.0
+        } else {
+            1500.0
+        };
+        for line in jewel.all_mod_lines() {
+            let text = line.text.trim();
+            let (kind_filter, grant_text) = if let Some(rest) = text
+                .strip_prefix("Passive Skills in Radius also grant ")
+                .or_else(|| text.strip_prefix("Allocated Passive Skills in Radius also grant "))
+            {
+                (0u8, rest)
+            } else if let Some(rest) = text.strip_prefix("Notable Passive Skills in Radius also grant ") {
+                (1u8, rest)
+            } else if let Some(rest) = text.strip_prefix("Small Passive Skills in Radius also grant ") {
+                (2u8, rest)
+            } else {
+                continue;
+            };
+            let count = spec
+                .allocated
+                .iter()
+                .filter(|&&nid| {
+                    nid != socket_id
+                        && tree.node_distance(nid, socket_id).is_some_and(|d| d <= radius)
+                        && tree.node_by_id(nid).is_some_and(|n| match kind_filter {
+                            1 => n.kind == redux_core::NodeKind::Notable,
+                            2 => n.kind == redux_core::NodeKind::Normal,
+                            _ => matches!(n.kind, redux_core::NodeKind::Normal | redux_core::NodeKind::Notable),
+                        })
+                })
+                .count() as f64;
+            if count <= 0.0 {
+                continue;
+            }
+            let parsed = parser.parse_line(grant_text, 270_000 + jewel.id);
+            for mut m in parsed.mods {
+                if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                    m.value *= count;
+                }
+                mod_db.add(m);
             }
         }
     }

@@ -167,13 +167,27 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
             continue;
         }
 
+        let mut line_owned = line.to_string();
+        while idx < lines.len() {
+            let next = lines[idx];
+            if next.starts_with(|c: char| c.is_ascii_lowercase())
+                && !next.starts_with('{')
+            {
+                line_owned.push(' ');
+                line_owned.push_str(next);
+                idx += 1;
+            } else {
+                break;
+            }
+        }
+
         mod_index += 1;
         let is_implicit = seen_implicits < implicit_count;
         if is_implicit {
             seen_implicits += 1;
         }
         let override_range = mod_ranges.get(&mod_index).copied();
-        let parsed = parse_mod_line(line, is_implicit, override_range);
+        let parsed = parse_mod_line(&line_owned, is_implicit, override_range);
         if !parsed.variants.is_empty() && !item.selected_variants.is_empty() {
             let active = parsed
                 .variants

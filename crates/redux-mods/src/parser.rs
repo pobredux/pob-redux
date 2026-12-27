@@ -170,6 +170,7 @@ impl ModParser {
             "SpellBlockChance" => out.push(s.spell_block_chance),
             "SpellSuppressionChance" => out.push(s.spell_suppression),
             "SpellSuppressionEffect" => out.push(s.spell_suppression_effect),
+            "SpellSuppressionChanceIsLucky" => out.push(s.spell_suppression_lucky),
             "AttackDodgeChance" => out.push(s.attack_dodge),
             "SpellDodgeChance" => out.push(s.spell_dodge),
             "AvoidAllDamageFromHitsChance" => out.push(s.avoid_all_damage),
@@ -355,8 +356,12 @@ impl ModParser {
             "EchoesExertAverageIncrease" => out.push(s.echoes_exert_more),
             "FistOfWarDamageMultiplier" => out.push(s.fist_of_war_more),
             "AilmentMagnitude" | "AilmentEffect" => out.push(s.ailment_magnitude),
-            "AilmentDuration" | "PoisonDuration" | "IgniteDuration" | "BleedDuration" => out.push(s.ailment_duration),
-            "PoisonStacksMax" | "AdditionalPoisonStacks" | "MaximumPoisons" => out.push(s.poison_stacks_max),
+            "AilmentDuration" | "PoisonDuration" | "IgniteDuration" | "BleedDuration"
+            | "EnemyAilmentDuration" | "EnemyPoisonDuration" | "EnemyIgniteDuration"
+            | "EnemyBleedDuration" => out.push(s.ailment_duration),
+            "PoisonStacks" | "PoisonStacksMax" | "AdditionalPoisonStacks" | "MaximumPoisons" => {
+                out.push(s.poison_stacks_max)
+            }
             "WitherEffect" | "WitheredEffect" => out.push(s.wither_effect),
             "CountAsMaxPowerCharges" => out.push(s.count_max_power_charges),
             "CountAsMaxFrenzyCharges" => out.push(s.count_max_frenzy_charges),
@@ -407,6 +412,8 @@ impl ModParser {
             "GlancingBlows" => out.push(s.glancing_blows),
             "OneHandWeaponDamageAppliesToSpells" => out.push(s.spellblade_pct),
             "DamageGainAsPhysical" => out.push(s.all_as_extra_phys),
+            "PoisonFaster" | "DamagingAilmentsDealDamageFaster" => out.push(s.poison_faster),
+            "LightningDamageConvertToChaos" => out.push(s.lightning_to_chaos),
             "Acrobatics" => out.push(s.acrobatics),
             "CanUseBonded" => out.push(s.can_use_bonded),
             "NoStrBonusToLife" => out.push(s.no_str_bonus_to_life),
@@ -2459,6 +2466,182 @@ impl ModParser {
         self.register_one(
             "strength's damage bonus applies to all spell damage as well",
             m(s.iron_will, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% of lightning damage converted to chaos damage",
+            m(s.lightning_to_chaos, ModType::Base, arg0),
+        );
+        self.register_one(
+            "poisons you inflict deal damage #% faster",
+            m(s.poison_faster, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "#% chance to inflict an additional poison on the same target when you inflict poison",
+            m(s.additional_poison_chance, ModType::Base, arg0),
+        );
+        self.register_one(
+            "curse enemies with temporal chains on hit",
+            m(s.temporal_chains_on_hit, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% increased damage with poison if you have at least # dexterity",
+            ModTemplate {
+                stat: s.poison_damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::StatThreshold {
+                    stat: s.dex_stat,
+                    threshold: 300.0,
+                    upper: false,
+                }]),
+            },
+        );
+        self.register_one(
+            "#% increased poison duration if you have at least # intelligence",
+            ModTemplate {
+                stat: s.duration,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::AILMENT,
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::StatThreshold {
+                    stat: s.int_stat,
+                    threshold: 150.0,
+                    upper: false,
+                }]),
+            },
+        );
+        self.register_one("#% increased mine damage", m(s.mine_damage, ModType::Inc, arg0));
+        self.register_one("#% increased trap damage", m(s.trap_damage, ModType::Inc, arg0));
+        self.register_one("# to maximum endurance charge", m(s.endurance_charges_max, ModType::Base, arg0));
+        self.register_one("# to maximum frenzy charge", m(s.frenzy_charges_max, ModType::Base, arg0));
+        self.register_one("# to maximum power charge", m(s.power_charges_max, ModType::Base, arg0));
+        self.register_one(
+            "#% chance to aggravate bleeding on targets you hit with attacks",
+            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% chance to aggravate bleeding on targets you hit with exerted attacks",
+            m(s.aggravated_bleed, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "you count as on low life",
+            m(s.count_as_low_life, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "culling strike",
+            m(s.cull_percent, ModType::Base, ValueRef::Const(10.0)),
+        );
+        self.register_one(
+            "deal up to #% more damage to enemies based on their missing concentration",
+            m(s.damage, ModType::More, arg0),
+        );
+        self.register_one(
+            "#% increased damage per # of your lowest attribute",
+            ModTemplate {
+                stat: s.damage,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.lowest_attr,
+                    div: 5.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "projectiles deal #% increased damage with hits against enemies within #m",
+            mf(s.damage, ModType::Inc, arg0, ModFlags::PROJECTILE | ModFlags::HIT),
+        );
+        self.register_one(
+            "projectiles have #% increased critical damage bonus against enemies within #m",
+            mf(s.crit_multiplier, ModType::Inc, arg0, ModFlags::PROJECTILE),
+        );
+        self.register_one(
+            "gain #% of evasion rating as extra armour",
+            m(s.eva_as_extra_armour, ModType::Base, arg0),
+        );
+        self.register_one(
+            "gain #% base chance to block from equipped shield instead of the shield's value",
+            m(s.shield_base_block_override, ModType::Override, arg0),
+        );
+        self.register_one(
+            "#% more damage per summoned totem",
+            m(s.dmg_more_per_totem, ModType::Base, arg0),
+        );
+        self.register_one(
+            "hits have #% chance to treat enemy monster lightning resistance values as inverted",
+            m(s.invert_ele_res_chance, ModType::Base, arg0),
+        );
+        self.register_one(
+            "if you've attacked recently, you and allies within # metres have #% chance to block attack damage",
+            m(s.block_chance, ModType::Base, ValueRef::Arg(1)),
+        );
+        self.register_one(
+            "if you've cast a spell recently, you and allies within # metres have #% chance to block spell damage",
+            m(s.spell_block_chance, ModType::Base, ValueRef::Arg(1)),
+        );
+        self.register_one(
+            "#% of damage from hits is taken from your sentinel of radiance's life before you",
+            m(s.damage_taken, ModType::More, ValueRef::NegArg(0)),
+        );
+        self.register_one(
+            "increases and reductions to minion attack speed also affect you",
+            m(s.minion_speed_applies_to_player, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "#% more accuracy rating at close range",
+            m(s.accuracy, ModType::More, arg0),
+        );
+        self.register_one(
+            "#% increased accuracy rating while you have an ally within # metres",
+            m(s.accuracy, ModType::Inc, arg0),
+        );
+        self.register_one(
+            "projectiles deal #% increased damage with hits and ailments for each time they have chained",
+            mf(s.damage, ModType::Inc, arg0, ModFlags::PROJECTILE),
+        );
+        self.register_one(
+            "storm and plant spells: deal #% more damage",
+            m(s.storm_plant_more, ModType::More, arg0),
+        );
+        self.register_one(
+            "chance to suppress spell damage is lucky",
+            m(s.spell_suppression_lucky, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
+            "enemies take #% increased damage for each elemental ailment type among your ailments on them",
+            ModTemplate {
+                stat: s.enemy_damage_taken,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_ele_hit_ailments,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
+        );
+        self.register_one(
+            "enemies take #% increased damage for each type of ailment you have inflicted on them",
+            ModTemplate {
+                stat: s.enemy_damage_taken,
+                ty: ModType::Inc,
+                value: arg0,
+                flags: ModFlags::empty(),
+                keyword_flags: KeywordFlags::empty(),
+                tags: SmallVec::from_slice(&[ModTag::Multiplier {
+                    stat: s.mult_ele_hit_ailments,
+                    div: 1.0,
+                    limit: None,
+                }]),
+            },
         );
         self.register_one(
             "#% increased attack damage per # item armour and evasion on equipped shield",
