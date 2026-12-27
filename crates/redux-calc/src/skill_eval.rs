@@ -801,6 +801,9 @@ pub fn apply_global_auras_and_buffs(
                                 }
                                 "SelfExtraCritChance" | "SelfCritChance" => Some((s.enemy_crit_chance_taken, ModType::Base)),
                                 "SelfCritMultiplier" => Some((s.enemy_crit_multi_taken, ModType::Base)),
+                                "SelfBleedChance" => Some((s.enemy_self_bleed_chance, ModType::Base)),
+                                "SelfPoisonChance" => Some((s.enemy_self_poison_chance, ModType::Base)),
+                                "SelfIgniteChance" => Some((s.enemy_self_ignite_chance, ModType::Base)),
                                 _ => {
                                     if is_mark && name.starts_with("DamageGainAs") {
                                         push_skill_mod(
@@ -1593,6 +1596,79 @@ fn socketed_item_reservation_mods(build: &Build, slot: Option<&str>) -> (bool, f
     (bm, res_eff, res_mult)
 }
 
+const DOEDRE_FROG_RATE: f64 = 8.0;
+
+fn with_slot_supports(
+    skills: &SkillDatabase,
+    groups: &[redux_core::SocketGroup],
+    group: &redux_core::SocketGroup,
+) -> Option<redux_core::SocketGroup> {
+    if group.source.is_none() || group.slot.is_none() {
+        return None;
+    }
+    let is_support = |gem: &redux_core::Gem| {
+        skills
+            .resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
+            .is_some_and(|eff| eff.support)
+    };
+    let mut linked = group.clone();
+    for gem in groups
+        .iter()
+        .filter(|g| g.enabled && g.slot == group.slot && !std::ptr::eq(*g, group))
+        .flat_map(|g| &g.gems)
+        .filter(|gem| gem.enabled && is_support(gem))
+    {
+        match linked.gems.iter_mut().find(|own| own.skill_id == gem.skill_id) {
+            Some(own) if own.level < gem.level => *own = gem.clone(),
+            Some(_) => {}
+            None => linked.gems.push(gem.clone()),
+        }
+    }
+    Some(linked)
+}
+
+struct HexCast {
+    cast_time: f64,
+    extra_inc: f64,
+    extra_more: f64,
+}
+
+impl HexCast {
+    fn rate(&self) -> f64 {
+        (1.0 + self.extra_inc / 100.0) * self.extra_more / self.cast_time
+    }
+}
+
+fn hex_cast(ranker: GemRanker<'_>, ctx: &EvalContext, mod_db: &ModDb) -> Option<HexCast> {
+    let speed = ranker.parser.stats.speed;
+    let mut shared_ctx = ctx.clone();
+    shared_ctx.flags |= ModFlags::SPELL | ModFlags::CAST;
+    let shared = mod_db.overlay(&[]);
+    let shared_inc = shared.sum(ModType::Inc, speed, &shared_ctx, &mut NoopBreakdown);
+    let shared_more = shared.more(speed, &shared_ctx, &mut NoopBreakdown).max(0.01);
+    ranker
+        .group
+        .gems
+        .iter()
+        .filter(|gem| gem.enabled)
+        .filter_map(|gem| {
+            let eff =
+                ranker.skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)?;
+            if eff.support || !eff.has_skill_type("Hex") {
+                return None;
+            }
+            let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+            let mut scope = SkillScope::new(&ranker, gem, eff, rank, ctx, mod_db);
+            scope.ctx.flags |= ModFlags::CAST;
+            Some(HexCast {
+                cast_time: eff.cast_time.max(0.05),
+                extra_inc: scope.sum(mod_db, ModType::Inc, speed) - shared_inc,
+                extra_more: scope.more(mod_db, speed) / shared_more,
+            })
+        })
+        .max_by(|a, b| a.rate().total_cmp(&b.rate()))
+}
+
 #[allow(clippy::too_many_arguments)]
 pub fn resolve_main_active_skill(
     build: &Build,
@@ -1612,6 +1688,8 @@ pub fn resolve_main_active_skill(
         .groups
         .get(grp_idx)
         .or_else(|| skill_set.groups.iter().find(|g| g.enabled))?;
+    let linked = with_slot_supports(skills, &skill_set.groups, grp);
+    let grp = linked.as_ref().unwrap_or(grp);
 
     let ranker = GemRanker {
         build,
@@ -1625,10 +1703,11 @@ pub fn resolve_main_active_skill(
         eff: &'a GrantedEffectDef,
         trigger_rate: Option<f64>,
         is_triggered: bool,
+        inherits_level_of: Option<&'a GrantedEffectDef>,
     }
     let mut active_gems: Vec<ActiveCandidate<'_>> = Vec::new();
     let mut support_gems: Vec<(&redux_core::Gem, &GrantedEffectDef)> = Vec::new();
-    let mut first_active_gem: Option<&redux_core::Gem> = None;
+    let mut first_active: Option<(&redux_core::Gem, &GrantedEffectDef)> = None;
 
     for gem in &grp.gems {
         if !gem.enabled {
@@ -1651,29 +1730,33 @@ pub fn resolve_main_active_skill(
             if granted_eff.has_global_effect() && !gem.enable_global.get(idx).copied().unwrap_or(false) {
                 continue;
             }
-            first_active_gem.get_or_insert(gem);
+            let supported = first_active.filter(|_| eff.support && build.game == Game::Poe2);
+            if !eff.support {
+                first_active.get_or_insert((gem, granted_eff));
+            }
             active_gems.push(ActiveCandidate {
-                gem,
+                gem: supported.map_or(gem, |(g, _)| g),
                 eff: granted_eff,
-                trigger_rate: None,
+                trigger_rate: (granted_eff.id == "ChaosFrogExplosionPlayer").then_some(DOEDRE_FROG_RATE),
                 is_triggered: idx > 0 && granted_eff.has_skill_type("Triggered"),
+                inherits_level_of: supported.map(|(_, e)| e),
             });
         }
     }
     for &(sup_gem, sup_eff) in &support_gems {
-        let granted: Option<(&str, Option<f64>)> = match sup_eff.id.as_str() {
-            "SupportDoedresUndoingPlayer" => Some(("ChaosFrogExplosionPlayer", Some(8.0))),
-            "SupportImpendingDoomPlayer" => Some(("DoomBlastPlayer", None)),
-            "SupportImpendingDoomTwoPlayer" => Some(("DoomBlastPlayerTwo", None)),
+        let granted = match sup_eff.id.as_str() {
+            "SupportImpendingDoomPlayer" => Some("DoomBlastPlayer"),
+            "SupportImpendingDoomTwoPlayer" => Some("DoomBlastPlayerTwo"),
             _ => None,
         };
-        if let Some((gid, tr)) = granted {
+        if let Some(gid) = granted {
             if let Some(geff) = skills.effects.get(gid) {
                 active_gems.push(ActiveCandidate {
-                    gem: first_active_gem.unwrap_or(sup_gem),
+                    gem: first_active.map_or(sup_gem, |(gem, _)| gem),
                     eff: geff,
-                    trigger_rate: tr,
+                    trigger_rate: None,
                     is_triggered: true,
+                    inherits_level_of: None,
                 });
             }
         }
@@ -1834,7 +1917,7 @@ pub fn resolve_main_active_skill(
     let GemRank {
         level: eff_level,
         quality: eff_quality,
-    } = ranker.supported_rank(main_gem, main_eff, ctx, mod_db);
+    } = ranker.supported_rank(main_gem, chosen.inherits_level_of.unwrap_or(main_eff), ctx, mod_db);
     let mut chosen_ss = main_gem.stat_set_index.unwrap_or(1);
     let (mut stat_vals, mut lvl_row) = skills.eval_stat_set_stats(
         build.game,
@@ -2521,9 +2604,24 @@ pub fn resolve_main_active_skill(
         *min += added;
         *max += added;
     }
+    if main_eff.id == "DoomBlast" {
+        let hex = skill_set
+            .groups
+            .iter()
+            .filter(|g| g.enabled && g.slot == grp.slot)
+            .filter_map(|group| hex_cast(GemRanker { group, ..ranker }, ctx, mod_db))
+            .max_by(|a, b| a.rate().total_cmp(&b.rate()));
+        if let Some(hex) = hex {
+            sk.base_speed = 1.0 / hex.cast_time;
+            for (ty, value) in [(ModType::Inc, hex.extra_inc), (ModType::More, (hex.extra_more - 1.0) * 100.0)] {
+                mod_db.add(Modifier::new(parser.stats.speed, ty, value).with_source(440_000));
+            }
+        }
+    }
     if let Some(count) = mirage_warriors {
         let cdr = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.cooldown_recovery, ctx, &mut NoopBreakdown);
-        sk.dps_multiplier *= count * (1.0 + cdr / 100.0).max(0.05) / 3.0;
+        sk.mirage_count = count;
+        sk.dps_multiplier *= (1.0 + cdr / 100.0).max(0.05) / 3.0;
         sk.cadence = Some(HitCadence::Fixed(1.0));
     }
 

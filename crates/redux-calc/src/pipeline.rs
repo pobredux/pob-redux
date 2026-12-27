@@ -1716,7 +1716,7 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let whole_ticks = |t: SkillTicks| (t.duration * skill_duration_mod / t.period + 0.001).floor();
     let skill_dps_mult =
-        skill.dps_multiplier * chain_hits * projectile_hits * skill.ticks.map_or(1.0, |t| 1.0 + whole_ticks(t));
+        skill.dps_multiplier * skill.mirage_count * chain_hits * projectile_hits * skill.ticks.map_or(1.0, |t| 1.0 + whole_ticks(t));
     let ember_more = skill.embers.map_or(1.0, |(count, per_previous)| {
         1.0 + per_previous * ((count + projectiles - 1.0).floor().max(1.0) - 1.0) / 200.0
     });
@@ -2915,8 +2915,8 @@ fn calculate_hand<B: BreakdownSink>(
                 dot_ctx: hit,
                 crit_cond: conds.crit_cond,
                 sources,
-                extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + trap_mine_inc,
-                extra_more: frenzy_more * minion_dmg_more * skill_rule_more,
+                extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + trap_mine_inc + exert_inc,
+                extra_more: frenzy_more * exert_more * minion_dmg_more * skill_rule_more,
                 extra_ele_inc: nebulis_ele_inc,
                 effect: (1.0 + ruthless / 300.0) * fist_of_war_more,
                 taken_inc,
@@ -2926,7 +2926,7 @@ fn calculate_hand<B: BreakdownSink>(
                 crit_chance: crit_chance / 100.0,
                 hit_chance,
                 hit_rate: hit_rate_for_dps,
-                dps_mult: skill_dps_mult * dps_mod * brand_attached_mult,
+                dps_mult: skill_dps_mult / skill.mirage_count * dps_mod * brand_attached_mult,
                 totems: totem_count,
                 duration_mult: 1.0 / expiry.max(0.25),
             }
