@@ -66,8 +66,17 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
     let bleed_dps = main.bleed_dps.max(off.bleed_dps);
     let ignite_dps = main.ignite_dps.max(off.ignite_dps);
     let average_hit = (main.average_hit + off.average_hit) * share;
-    let skill_dot = main.total_dot_dps - main.bleed_dps - main.ignite_dps - main.poison_dps;
-    let total_dot_dps = skill_dot + bleed_dps + ignite_dps + poison_dps;
+    let ground_dps = |o: &CalcOutput| o.burning_ground_dps + o.caustic_ground_dps;
+    let burning_ground_dps =
+        if off.burning_ground_dps > 0.0 { off.burning_ground_dps } else { main.burning_ground_dps };
+    let poison_weights = [&main, &off].map(|o| o.poison_chance * o.hit_chance / 100.0);
+    let weight_total = if both_hit { 1.0 } else { poison_weights[0] + poison_weights[1] };
+    let caustic_ground_dps = (main.caustic_ground_dps * poison_weights[0]
+        + off.caustic_ground_dps * poison_weights[1])
+        / weight_total.max(1e-9);
+    let skill_dot = main.total_dot_dps - main.bleed_dps - main.ignite_dps - main.poison_dps - ground_dps(&main);
+    let total_dot_dps =
+        skill_dot + bleed_dps + ignite_dps + poison_dps + burning_ground_dps + caustic_ground_dps;
     let shown = main.hit_dps + main.total_dot_dps;
     let combined_dps = if shown > 0.0 && (main.combined_dps - main.average_hit).abs() < main.average_hit * 1e-9 {
         average_hit
@@ -81,6 +90,8 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         average_hit,
         hit_dps,
         poison_dps,
+        burning_ground_dps,
+        caustic_ground_dps,
         bleed_dps,
         ignite_dps,
         total_dot_dps,
@@ -1376,7 +1387,11 @@ fn calculate_hand<B: BreakdownSink>(
     let total_num_hits = num_mitigated_hits / hit_through_prob;
     let total_ehp = (total_num_hits * total_enemy_dmg_in).round();
 
-    let chill_action_speed = base.combat.self_chill.map_or(0.0, |chill| {
+    let avoid_chill = store.sum(ModType::Base, s.avoid_chill, &ctx, sink)
+        + store.sum(ModType::Base, s.avoid_elemental_ailments, &ctx, sink)
+        + if store.flag(s.suppression_avoids_ailments, &ctx) { spell_suppression / 2.0 } else { 0.0 };
+    let chill_avoided = base.game == Game::Poe1 && (avoid_chill >= 100.0 || store.flag(s.chill_immune, &ctx));
+    let chill_action_speed = base.combat.self_chill.filter(|_| !chill_avoided).map_or(0.0, |chill| {
         let effect = (1.0 + store.sum(ModType::Inc, s.self_chill_effect, &ctx, sink) / 100.0).max(0.0)
             * store.more(s.self_chill_effect, &ctx, sink);
         let max = store.override_val(s.chill_max, &ctx, sink).unwrap_or(30.0);
@@ -1392,7 +1407,8 @@ fn calculate_hand<B: BreakdownSink>(
         } else {
             0.0
         };
-    let action_speed_mult = (1.0 + action_speed_inc / 100.0).max(0.25);
+    let minimum_action_speed = store.highest(s.minimum_action_speed, &ctx) / 100.0;
+    let action_speed_mult = (1.0 + action_speed_inc / 100.0).max(0.25).max(minimum_action_speed);
 
     let onslaught_ms = if has_onslaught {
         let base_ms = match base.game {
@@ -1655,8 +1671,13 @@ fn calculate_hand<B: BreakdownSink>(
             } else {
                 0.0
             };
-        let eff_cd = skill.cooldown / (1.0 + cdr_inc / 100.0).max(0.05);
-        raw_speed.min(1.0 / eff_cd.max(0.033))
+        let recovery = (1.0 + cdr_inc / 100.0) * store.more(s.cooldown_recovery, &ctx, sink);
+        let mut cooldown = skill.cooldown / recovery.max(0.05);
+        if skill.stored_uses + store.sum(ModType::Base, s.additional_cooldown_uses, &ctx, sink) <= 1.0 {
+            cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
+        }
+        let repeats = 1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0);
+        raw_speed.min(repeats / cooldown.max(0.033))
     } else {
         raw_speed
     };
@@ -2166,9 +2187,7 @@ fn calculate_hand<B: BreakdownSink>(
         (fire_resist - 75.0).max(0.0) + (cold_resist - 75.0).max(0.0) + (lightning_resist - 75.0).max(0.0);
     let nebulis_ele_inc = res_above_75 * store.sum(ModType::Base, s.ele_dmg_per_res_above_75, &ctx, sink);
     let ele_inc = store.sum(ModType::Inc, s.elemental_damage, &ctx, sink) + nebulis_ele_inc;
-    let has_convergence = ctx.condition(conds.convergence) && store.flag(s.can_gain_convergence, &ctx);
-    let convergence_more = if has_convergence { 1.3 } else { 1.0 };
-    let ele_more = store.more(s.elemental_damage, &ctx, sink) * eo_ele_more * convergence_more;
+    let ele_more = store.more(s.elemental_damage, &ctx, sink) * eo_ele_more;
     let ele_pen = store.sum(ModType::Base, s.elemental_penetration, &ctx, sink);
 
     let guaranteed_shock = if base.game == Game::Poe1 {
@@ -2877,10 +2896,13 @@ fn calculate_hand<B: BreakdownSink>(
                 crit_ctx: &crit_ctx,
                 dot_ctx: hit,
                 crit_cond: conds.crit_cond,
+                non_poisoned_only: conds.non_poisoned_only,
+                poison_stacks_configured: conds.poison_stacks_configured,
                 sources,
                 extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + trap_mine_inc + exert_inc,
                 extra_more: pulse_more * frenzy_more * exert_more * minion_dmg_more * skill_rule_more,
                 extra_ele_inc: nebulis_ele_inc,
+                extra_ele_more: eo_ele_more,
                 effect: (1.0 + ruthless / 300.0) * fist_of_war_more,
                 taken_inc,
                 taken_more,
@@ -2909,7 +2931,7 @@ fn calculate_hand<B: BreakdownSink>(
                 sink,
             )
         }
-        _ => [0.0; 3],
+        _ => Poe1AilmentDps::default(),
     };
     let bleed_chance = store.sum(ModType::Base, s.bleed_chance, &ctx, sink).clamp(0.0, 100.0) / 100.0;
     let poison_chance = store.sum(ModType::Base, s.poison_chance, &ctx, sink).clamp(0.0, 100.0) / 100.0;
@@ -2957,9 +2979,9 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let ignite_dps = if base.game == Game::Poe2 { ignite_poe2 } else { poe1_ailments[0] };
+    let ignite_dps = if base.game == Game::Poe2 { ignite_poe2 } else { poe1_ailments.ignite };
     let bleed_dps = if base.game == Game::Poe1 {
-        poe1_ailments[1]
+        poe1_ailments.bleed
     } else if bleed_chance > 0.0 {
         stacking.dps(&AilmentInput {
             average: phys_hit_pre_mit,
@@ -2974,7 +2996,7 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     };
     let poison_dps = if base.game == Game::Poe1 {
-        poe1_ailments[2]
+        poe1_ailments.poison
     } else if poison_chance > 0.0 {
         let faster = (1.0 + store.sum(ModType::Inc, s.poison_faster, &poison_ctx, sink) / 100.0).max(0.1);
         let duration = skill.base_poison_duration
@@ -3104,11 +3126,15 @@ fn calculate_hand<B: BreakdownSink>(
             * dot.dps_mult;
     }
 
-    let total_dot_dps = ignite_dps + bleed_dps + poison_dps + skill_dot_dps;
+    let ground_dps = poe1_ailments.burning_ground + poe1_ailments.caustic_ground;
+    let total_dot_dps = ignite_dps + bleed_dps + poison_dps + ground_dps + skill_dot_dps;
     let cull_pct = store
         .override_val(s.cull_percent, &ctx, sink)
         .unwrap_or_else(|| store.sum(ModType::Base, s.cull_percent, &ctx, sink))
         .clamp(0.0, 50.0);
+    let critical_cull = store.override_val(s.critical_cull_percent, &ctx, sink).unwrap_or(0.0);
+    let critical_cull = critical_cull * (1.0 - (1.0 - crit_chance / 100.0).clamp(0.0, 1.0).powf(hits_per_second));
+    let cull_pct = cull_pct.max(critical_cull);
     let cull_mult = 1.0 / (1.0 - cull_pct / 100.0);
     let eff_hit_dps = if skill.no_hit_damage { 0.0 } else { hit_dps };
     let eff_avg_hit = if skill.no_hit_damage { 0.0 } else { average_hit };
@@ -3171,6 +3197,9 @@ fn calculate_hand<B: BreakdownSink>(
         ignite_dps,
         bleed_dps,
         poison_dps,
+        poison_chance: poe1_ailments.poison_chance,
+        burning_ground_dps: poe1_ailments.burning_ground,
+        caustic_ground_dps: poe1_ailments.caustic_ground,
         total_dot_dps: out_dot_dps,
         combined_dps,
         minion_combined_dps,
@@ -3265,6 +3294,16 @@ struct Poe1AilmentRules {
     enemy_moving: bool,
 }
 
+#[derive(Default)]
+struct Poe1AilmentDps {
+    ignite: f64,
+    bleed: f64,
+    poison: f64,
+    poison_chance: f64,
+    burning_ground: f64,
+    caustic_ground: f64,
+}
+
 struct Poe1Ailments<'a> {
     store: &'a redux_mods::LayeredModStore<'a, 'a>,
     s: redux_mods::WellKnownStats,
@@ -3272,10 +3311,13 @@ struct Poe1Ailments<'a> {
     crit_ctx: &'a redux_mods::EvalContext,
     dot_ctx: redux_mods::EvalContext,
     crit_cond: redux_mods::CondId,
+    non_poisoned_only: redux_mods::CondId,
+    poison_stacks_configured: redux_mods::CondId,
     sources: &'a [[f64; 32]; 5],
     extra_inc: f64,
     extra_more: f64,
     extra_ele_inc: f64,
+    extra_ele_more: f64,
     effect: f64,
     taken_inc: f64,
     taken_more: f64,
@@ -3328,6 +3370,7 @@ impl Poe1Ailments<'_> {
         }
         let mut ele = pair(s.elemental_damage);
         ele.0 += self.extra_ele_inc;
+        ele.1 *= self.extra_ele_more;
         DamageScaling {
             gen,
             ele,
@@ -3335,9 +3378,10 @@ impl Poe1Ailments<'_> {
         }
     }
 
-    fn profile<B: BreakdownSink>(&self, kind: &AilmentKind, sink: &mut B) -> AilmentProfile {
+    fn profile<B: BreakdownSink>(&self, kind: &AilmentKind, non_poisoned: bool, sink: &mut B) -> AilmentProfile {
         let (s, store) = (self.s, self.store);
         let mut ctx = self.dot_ctx.clone();
+        ctx.set_condition(self.non_poisoned_only, non_poisoned);
         ctx.keyword_flags |= kind.keywords;
         let mut crit = ctx.clone();
         crit.set_condition(self.crit_cond, true);
@@ -3410,10 +3454,10 @@ impl Poe1Ailments<'_> {
         }
     }
 
-    fn strongest(&self, p: &AilmentProfile, chances: (f64, f64), max_stacks: f64, totems: f64, spread: f64) -> f64 {
+    fn strongest(&self, p: &AilmentProfile, chances: (f64, f64), max_stacks: f64, totems: f64, spread: f64) -> (f64, f64) {
         let chance = chances.0 * (1.0 - self.crit_chance) + chances.1 * self.crit_chance;
         if chance <= 0.0 {
-            return 0.0;
+            return (0.0, 0.0);
         }
         let mut stacks = self.hit_chance * chance * self.dps_mult * totems;
         if self.hit_rate > 0.0 {
@@ -3426,7 +3470,8 @@ impl Poe1Ailments<'_> {
             0.5
         };
         let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf(potential.max(1.0));
-        self.weighted(p, chances, any_crit) * (1.0 + spread * (2.0 * roll - 1.0)) * stacks.min(max_stacks)
+        let single = self.weighted(p, chances, any_crit) * (1.0 + spread * (2.0 * roll - 1.0));
+        (single, stacks.min(max_stacks))
     }
 
     fn weighted(&self, p: &AilmentProfile, chances: (f64, f64), crit: f64) -> f64 {
@@ -3438,7 +3483,7 @@ impl Poe1Ailments<'_> {
         (p.on_hit * from_hit + p.on_crit * from_crit) / (from_hit + from_crit)
     }
 
-    fn evaluate<B: BreakdownSink>(&self, rules: &Poe1AilmentRules, sink: &mut B) -> [f64; 3] {
+    fn evaluate<B: BreakdownSink>(&self, rules: &Poe1AilmentRules, sink: &mut B) -> Poe1AilmentDps {
         use redux_mods::KeywordFlags as Kw;
         let (s, store, ctx, crit_ctx) = (self.s, self.store, self.ctx, self.crit_ctx);
         let chance = |stat, enemy, ctx: &redux_mods::EvalContext, sink: &mut B| -> f64 {
@@ -3446,8 +3491,10 @@ impl Poe1Ailments<'_> {
                 .clamp(0.0, 1.0)
         };
 
-        let ignite = if store.flag(s.cannot_ignite, ctx) {
-            0.0
+        let ground_share = |stat, sink: &mut B| store.override_val(stat, ctx, sink).unwrap_or(0.0) / 100.0;
+
+        let (ignite, burning_ground) = if store.flag(s.cannot_ignite, ctx) {
+            (0.0, 0.0)
         } else {
             let on_hit = if rules.always_ignite {
                 1.0
@@ -3472,6 +3519,7 @@ impl Poe1Ailments<'_> {
                         all || store.flag(s.chaos_can_ignite, ctx),
                     ],
                 },
+                false,
                 sink,
             );
             let enemy_duration = (1.0 + store.sum(ModType::Inc, s.enemy_self_ignite_duration, ctx, sink) / 100.0).max(0.0)
@@ -3485,11 +3533,14 @@ impl Poe1Ailments<'_> {
             } else {
                 1.0
             };
-            self.strongest(&p, self.crit_rules(on_hit, on_crit), max_stacks, 1.0, self.spread)
+            let (source, active) =
+                self.strongest(&p, self.crit_rules(on_hit, on_crit), max_stacks, 1.0, self.spread);
+            let single = source
                 * 0.90
                 * self.magnitude(&p, sink)
                 * (1.0 - rules.fire_resist / 100.0)
-                * self.taken(&p.ctx, s.enemy_fire_taken, 0.0, sink)
+                * self.taken(&p.ctx, s.enemy_fire_taken, 0.0, sink);
+            (single * active, single * ground_share(s.ignite_as_ground, sink))
         };
 
         let bleed = if !rules.is_attack || store.flag(s.cannot_bleed, ctx) {
@@ -3510,6 +3561,7 @@ impl Poe1Ailments<'_> {
                     extra_tag: 0,
                     from: [true, false, false, false, false],
                 },
+                false,
                 sink,
             );
             let p = AilmentProfile { duration: p.duration * 5.0, ..p };
@@ -3518,14 +3570,16 @@ impl Poe1Ailments<'_> {
                 .unwrap_or(1.0 + store.sum(ModType::Base, s.bleed_stacks_max, ctx, sink))
                 .max(1.0);
             let base = if rules.enemy_moving { 2.10 } else { 0.70 };
-            self.strongest(&p, chances, max_stacks, self.totems, self.phys_spread)
+            let (source, active) = self.strongest(&p, chances, max_stacks, self.totems, self.phys_spread);
+            source
+                * active
                 * base
                 * self.magnitude(&p, sink)
                 * self.taken(&p.ctx, s.enemy_phys_taken, 0.0, sink)
         };
 
-        let poison = if store.flag(s.cannot_poison, ctx) {
-            0.0
+        let (poison, caustic_ground, poison_chance) = if store.flag(s.cannot_poison, ctx) {
+            (0.0, 0.0, 0.0)
         } else {
             let chaos_chance = if self.sources[4].iter().any(|v| *v > 0.0) {
                 store.sum(ModType::Base, s.chaos_poison_chance, ctx, sink) / 100.0
@@ -3538,42 +3592,64 @@ impl Poe1Ailments<'_> {
             );
             let chances = ((chances.0 + chaos_chance).min(1.0), (chances.1 + chaos_chance).min(1.0));
             let durations = [s.ailment_duration, s.poison_duration, s.duration];
-            let p = self.profile(
-                &AilmentKind {
-                    keywords: Kw::POISON | Kw::CHAOS_DOT,
-                    damage: &[s.poison_damage],
-                    dot_multi: s.chaos_dot_multiplier,
-                    durations: &durations[..if rules.poison_is_skill_effect { 3 } else { 2 }],
-                    faster: s.poison_faster,
-                    extra_tag: CHAOS_TAG,
-                    from: [
-                        true,
-                        store.flag(s.lightning_can_poison, ctx),
-                        store.flag(s.cold_can_poison, ctx),
-                        store.flag(s.fire_can_poison, ctx),
-                        true,
-                    ],
-                },
-                sink,
-            );
-            let duration = p.duration * rules.base_poison_duration;
+            let kind = AilmentKind {
+                keywords: Kw::POISON | Kw::CHAOS_DOT,
+                damage: &[s.poison_damage],
+                dot_multi: s.chaos_dot_multiplier,
+                durations: &durations[..if rules.poison_is_skill_effect { 3 } else { 2 }],
+                faster: s.poison_faster,
+                extra_tag: CHAOS_TAG,
+                from: [
+                    true,
+                    store.flag(s.lightning_can_poison, ctx),
+                    store.flag(s.cold_can_poison, ctx),
+                    store.flag(s.fire_can_poison, ctx),
+                    true,
+                ],
+            };
+            let mut non_poisoned = ctx.condition(self.non_poisoned_only) || store.flag(s.non_poisoned_flag, ctx);
+            let mut stack_ctx = ctx.clone();
+            stack_ctx.set_condition(self.non_poisoned_only, non_poisoned);
+            let applied = if store.flag(s.cannot_multiple_poison, ctx) {
+                1.0
+            } else {
+                1.0 + (store.sum(ModType::Base, s.additional_poison_chance, &stack_ctx, sink) / 100.0).clamp(0.0, 1.0)
+                    + store.sum(ModType::Base, s.additional_poison_stacks, &stack_ctx, sink)
+            };
             let chance = chances.0 * (1.0 - self.crit_chance) + chances.1 * self.crit_chance;
-            let applied = 1.0
-                + (store.sum(ModType::Base, s.additional_poison_chance, ctx, sink) / 100.0).clamp(0.0, 1.0)
-                + store.sum(ModType::Base, s.additional_poison_stacks, ctx, sink);
             let mut stacks = self.hit_chance * chance * applied * self.dps_mult;
             if self.hit_rate > 0.0 {
+                let duration = self.profile(&kind, non_poisoned, sink).duration * rules.base_poison_duration;
                 stacks *= duration * self.hit_rate;
+                if let Some(limit) = store.override_val(s.poison_stack_limit, ctx, sink).filter(|l| *l > 0.0) {
+                    if stacks > limit {
+                        stacks = stacks.min((limit / applied).ceil() * applied);
+                    }
+                }
             }
+            if stacks < applied && !ctx.condition(self.poison_stacks_configured) {
+                non_poisoned = true;
+            }
+            if non_poisoned {
+                stacks = stacks.min(applied);
+            }
+            let p = self.profile(&kind, non_poisoned, sink);
             let single = self.weighted(&p, chances, self.crit_chance)
                 * 0.30
                 * self.magnitude(&p, sink)
                 * (1.0 - rules.chaos_resist / 100.0)
                 * self.taken(&p.ctx, s.enemy_chaos_taken, rules.wither_inc, sink);
-            single.min(DOT_DPS_CAP) * stacks
+            (single.min(DOT_DPS_CAP) * stacks, single * ground_share(s.poison_as_ground, sink), chance)
         };
 
-        [ignite, bleed, poison].map(|dps| dps.min(DOT_DPS_CAP))
+        Poe1AilmentDps {
+            ignite: ignite.min(DOT_DPS_CAP),
+            bleed: bleed.min(DOT_DPS_CAP),
+            poison: poison.min(DOT_DPS_CAP),
+            poison_chance,
+            burning_ground: burning_ground.min(DOT_DPS_CAP),
+            caustic_ground: caustic_ground.min(DOT_DPS_CAP),
+        }
     }
 }
 

@@ -83,6 +83,9 @@ fn register_named_multipliers(
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
     parser.ensure_cond("LeechingEnergyShield");
+    for limit in skills.minions.values().filter_map(|m| m.limit.as_deref()) {
+        parser.ensure_multiplier(limit, interner);
+    }
     for attribute in ["Strength", "Dexterity", "Intelligence"] {
         parser.ensure_multiplier(&format!("{attribute}MoteSkillCount"), interner);
     }
@@ -422,7 +425,7 @@ pub fn ingest_mod_cache(
                 "INC" => (ModType::Inc, cm.value),
                 "MORE" => (ModType::More, cm.value),
                 "FLAG" => (ModType::Flag, cm.value),
-                "OVERRIDE" | "MAX" => (ModType::Override, cm.value),
+                "OVERRIDE" | "MAX" | "MIN" => (ModType::Override, cm.value),
                 _ => continue,
             };
             let flags = remap_pob_mod_flags(game, cm.flags) | extra_flags;

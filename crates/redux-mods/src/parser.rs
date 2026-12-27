@@ -435,6 +435,20 @@ impl ModParser {
             "AllAftershockDamage" => out.push(s.all_aftershock_damage),
             "EmpoweredIncrease" => out.push(s.empowered_increase),
             "WarcrySpeed" => out.push(s.warcry_speed),
+            "MinimumActionSpeed" => out.push(s.minimum_action_speed),
+            "SpellSuppressionAppliesToAilmentAvoidance" => out.push(s.suppression_avoids_ailments),
+            "SkitterbotsCannotChill" => out.push(s.skitterbots_cannot_chill),
+            "ChillImmune" | "ElementalAilmentImmune" => out.push(s.chill_immune),
+            "AvoidAilments" | "AvoidElementalAilments" => out.push(s.avoid_elemental_ailments),
+            "AvoidChill" => out.push(s.avoid_chill),
+            "Condition:CanGainConvergence" => out.push(s.can_gain_convergence),
+            "CriticalCullPercent" => out.push(s.critical_cull_percent),
+            "MinionDamage" => out.push(s.minion_damage),
+            "CannotMultiplePoison" => out.push(s.cannot_multiple_poison),
+            "PoisonStackLimit" => out.push(s.poison_stack_limit),
+            "Condition:NonPoisonedOnly" => out.push(s.non_poisoned_flag),
+            "PoisonDpsAsCausticGround" => out.push(s.poison_as_ground),
+            "IgniteDpsAsBurningGround" => out.push(s.ignite_as_ground),
             "WeaponBaseCritChance" => out.push(s.weapon_base_crit),
             "ConsecratedGroundAlsoAccuracy" => out.push(s.consecrated_accuracy),
             "DexAccBonusOverride" => out.push(s.dex_accuracy_bonus),
@@ -2500,7 +2514,7 @@ impl ModParser {
         );
         self.register_one(
             "critical strikes have culling strike",
-            m(s.cull_percent, ModType::Base, ValueRef::Const(10.0)),
+            m(s.critical_cull_percent, ModType::Override, ValueRef::Const(10.0)),
         );
         self.register_one(
             "hits with this weapon have culling strike against bleeding enemies",

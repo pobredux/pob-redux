@@ -174,6 +174,7 @@ pub struct SkillInput {
     pub warcry_max: bool,
     pub mirage_count: f64,
     pub cooldown: f64,
+    pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
     pub is_triggered: bool,
     pub is_minion: bool,
@@ -276,6 +277,7 @@ impl Default for SkillInput {
             warcry_max: false,
             mirage_count: 1.0,
             cooldown: 0.0,
+            stored_uses: 1.0,
             trigger_rate: None,
             is_triggered: false,
             is_minion: false,
@@ -670,13 +672,13 @@ impl CalcedBase {
                 let reworded = cached_wording(line.text.trim());
                 let text = reworded.as_deref().unwrap_or(line.text.trim());
                 let lower_raw = text.to_ascii_lowercase();
-                let text = if let Some(rest) = text.strip_prefix("Left ring slot: ") {
+                let text = if let Some(rest) = strip_slot_prefix(text, "left ring slot: ") {
                     if slot == "Ring 1" {
                         rest
                     } else {
                         continue;
                     }
-                } else if let Some(rest) = text.strip_prefix("Right ring slot: ") {
+                } else if let Some(rest) = strip_slot_prefix(text, "right ring slot: ") {
                     if slot == "Ring 2" {
                         rest
                     } else {
@@ -685,7 +687,9 @@ impl CalcedBase {
                 } else {
                     text
                 };
-                let lower_raw = if text.len() != lower_raw.len() {
+                let quality_line = (build.game == Game::Poe1).then(|| per_quality_line(text, item.quality)).flatten();
+                let text = quality_line.as_deref().unwrap_or(text);
+                let lower_raw = if quality_line.is_some() || text.len() != lower_raw.len() {
                     text.to_ascii_lowercase()
                 } else {
                     lower_raw
@@ -851,7 +855,7 @@ impl CalcedBase {
                         || b.energy_shield.is_some()
                         || b.block.is_some()
                 }) {
-                    let qual = 1.0 + item.quality as f64 / 100.0;
+                    let qual = if loc.no_quality_defences { 1.0 } else { 1.0 + item.quality as f64 / 100.0 };
                     let base_arm = interp_base(b.armour, item.armour_percentile);
                     let base_eva = interp_base(b.evasion, item.evasion_percentile);
                     let base_es = interp_base(b.energy_shield, item.es_percentile);
@@ -1302,6 +1306,12 @@ impl CalcedBase {
         if let (Game::Poe2, Some(db), Some(set)) = (build.game, skills, build.active_skill_set_ref()) {
             set_mote_counts(set, db, parser, &mut ctx);
         }
+        if ctx.condition(parser.conds.convergence) && mod_db.overlay(&[]).flag(parser.stats.can_gain_convergence, &ctx) {
+            let buff_effect =
+                mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, &ctx, &mut NoopBreakdown);
+            let more = (30.0 * (1.0 + buff_effect / 100.0)).floor();
+            mod_db.add(Modifier::new(parser.stats.elemental_damage, ModType::More, more));
+        }
         if let Some(id) = parser.cond_id("OnConsecratedGround") {
             let sum = |stat| mod_db.overlay(&[]).sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown);
             let effect = 1.0 + sum(parser.stats.consecrated_effect) / 100.0;
@@ -1316,16 +1326,6 @@ impl CalcedBase {
         }
         for (stat, count) in mastery_counts {
             ctx.set_stat_value(stat, count);
-        }
-        let has_golem = build
-            .active_skill_set_ref()
-            .is_some_and(|set| set.groups.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).any(|g| {
-                g.enabled && g.name_spec.contains("Golem")
-            }));
-        if build.game == Game::Poe1 && has_golem {
-            let limit = parser.stats.active_golem_limit;
-            let extra = mod_db.overlay(&[]).sum(ModType::Base, limit, &EvalContext::default(), &mut NoopBreakdown);
-            ctx.set_stat_value(limit, 1.0 + extra);
         }
         apply_shrines(build, parser, &ctx, &mut mod_db);
         apply_pantheon(build, parser, &mut mod_db);
@@ -1396,6 +1396,7 @@ impl CalcedBase {
 
 #[derive(Default)]
 struct LocalItemAccum {
+    no_quality_defences: bool,
     armour_flat: f64,
     evasion_flat: f64,
     es_flat: f64,
@@ -1479,6 +1480,10 @@ fn apply_local_armour_mod(
     let lower = text.trim().trim_end_matches('.').to_ascii_lowercase();
     if lower.contains("global") || lower.contains(" while ") || lower.contains(" per ") || lower.contains(" if ") {
         return false;
+    }
+    if lower == "quality does not increase defences" {
+        acc.no_quality_defences = true;
+        return true;
     }
     let (norm, nums) = normalize_numbers(&lower);
     let Some(&v) = nums.first() else {
@@ -1886,6 +1891,9 @@ fn apply_config_map(
             }
             ("conditionEnemyDecayed", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.enemy_decayed, *b);
+            }
+            ("multiplierPoisonOnEnemy", ConfigValue::Number(n)) => {
+                ctx.set_condition(c.poison_stacks_configured, *n > 0.0);
             }
             ("conditionEnemyHasOpenWeakness", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.enemy_has_open_weakness, *b);
@@ -2992,3 +3000,24 @@ fn apply_poe2_mageblood_legacies(item: &Item, parser: &ModParser, mod_db: &mut M
         }
     }
 }
+
+fn per_quality_line(text: &str, quality: u32) -> Option<String> {
+    let lower = text.to_ascii_lowercase();
+    let (granted, step) = lower.strip_suffix("% quality")?.rsplit_once(" per ")?;
+    let step: f64 = step.parse().ok().filter(|n| *n > 0.0)?;
+    let granted = granted.strip_prefix("grants ").unwrap_or(granted);
+    let start = granted.find(|c: char| c.is_ascii_digit())?;
+    let end = granted[start..].find(|c: char| !c.is_ascii_digit())? + start;
+    if granted[end..].starts_with('.') {
+        return None;
+    }
+    let value: f64 = granted[start..end].parse().ok()?;
+    let steps = (f64::from(quality) / step).floor();
+    Some(format!("{}{}{}", &granted[..start], value * steps, &granted[end..]))
+}
+
+fn strip_slot_prefix<'a>(line: &'a str, prefix: &str) -> Option<&'a str> {
+    let head = line.get(..prefix.len())?;
+    head.eq_ignore_ascii_case(prefix).then(|| &line[prefix.len()..])
+}
+

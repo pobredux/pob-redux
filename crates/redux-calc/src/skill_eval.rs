@@ -74,6 +74,10 @@ pub fn apply_local_weapon_mod(text: &str, acc: &mut LocalWeaponAccum) -> bool {
         acc.no_phys = true;
         return true;
     }
+    if lower == "quality does not increase physical damage" {
+        acc.no_quality_phys = true;
+        return true;
+    }
     let (norm, nums) = normalize_numbers(&lower);
     let Some(&v0) = nums.first() else {
         return false;
@@ -137,6 +141,7 @@ pub fn apply_local_weapon_mod(text: &str, acc: &mut LocalWeaponAccum) -> bool {
 #[derive(Default)]
 pub struct LocalWeaponAccum {
     pub no_phys: bool,
+    pub no_quality_phys: bool,
     pub phys_min: f64,
     pub phys_max: f64,
     pub phys_inc: f64,
@@ -172,7 +177,8 @@ pub fn finalize_weapon(
         let lo = base_phys_min + acc.phys_min;
         let hi = base_phys_max + acc.phys_max;
         let _ = game;
-        let mult = (1.0 + acc.phys_inc / 100.0).max(0.0) * (1.0 + qual / 100.0);
+        let phys_qual = if acc.no_quality_phys { 0.0 } else { qual };
+        let mult = (1.0 + acc.phys_inc / 100.0).max(0.0) * (1.0 + phys_qual / 100.0);
         ((lo * mult).round(), (hi * mult).round())
     } else {
         (base_phys_min, base_phys_max)
@@ -553,6 +559,9 @@ pub fn apply_global_auras_and_buffs(
                     }
                 }
                 for (limit, (count, _)) in &minion_counts {
+                    if limit == "ActiveGolemLimit" {
+                        ctx.set_stat_value(s.active_golem_limit, *count);
+                    }
                     if let Some(stat) = parser.named_multiplier(limit) {
                         ctx.set_stat_value(stat, *count);
                     }
@@ -672,7 +681,9 @@ pub fn apply_global_auras_and_buffs(
                     let scope = SkillScope::new(&ranker, gem, eff, ranker.supported_rank(gem, eff, ctx, mod_db), ctx, mod_db);
                     let bot_effect = scope.sum(mod_db, ModType::Inc, s.skitterbot_ailment_effect);
                     let inc = bot_effect + scope.sum(&ModDb::default(), ModType::Inc, s.enemy_shock_effect);
-                    if mod_db.overlay(&[]).flag(s.skitterbots_affect_player, ctx) {
+                    if mod_db.overlay(&[]).flag(s.skitterbots_affect_player, ctx)
+                        && !mod_db.overlay(&[]).flag(s.skitterbots_cannot_chill, ctx)
+                    {
                         let inc = bot_effect + scope.sum(&ModDb::default(), ModType::Inc, s.enemy_chill_effect);
                         res.self_chill = Some(10.0 * (1.0 + inc / 100.0));
                     }
@@ -856,6 +867,12 @@ pub fn apply_global_auras_and_buffs(
                                 "SelfBleedChance" => Some((s.enemy_self_bleed_chance, ModType::Base)),
                                 "SelfPoisonChance" => Some((s.enemy_self_poison_chance, ModType::Base)),
                                 "SelfIgniteChance" => Some((s.enemy_self_ignite_chance, ModType::Base)),
+                                "SelfIgniteDuration" | "SelfElementalAilmentDuration" => {
+                                    let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
+                                    Some((s.enemy_self_ignite_duration, mty))
+                                }
+                                "IgniteDpsAsBurningGround" => Some((s.ignite_as_ground, ModType::Override)),
+                                "PoisonDpsAsCausticGround" => Some((s.poison_as_ground, ModType::Override)),
                                 _ => {
                                     if is_mark && name.starts_with("DamageGainAs") {
                                         push_skill_mod(
@@ -1971,7 +1988,6 @@ pub fn resolve_main_active_skill(
             main_eff.id.as_str(),
             "FlickerStrike"
                 | "FlickerStrikeAltX"
-                | "ColdSnap"
                 | "ColdSnapAltX"
                 | "VigilantStrike"
                 | "ConsecratedPath"
@@ -2352,6 +2368,7 @@ pub fn resolve_main_active_skill(
         show_average,
         warcry_max,
         cooldown,
+        stored_uses: lvl_row.as_ref().and_then(|l| l.stored_uses).unwrap_or(1.0),
         trigger_rate,
         is_triggered: is_triggered || main_eff.has_skill_type("Triggered"),
         is_minion,
@@ -2999,7 +3016,7 @@ fn push_skill_mod(
         "INC" => (ModType::Inc, val),
         "MORE" => (ModType::More, val),
         "FLAG" => (ModType::Flag, val),
-        "OVERRIDE" | "MAX" => (ModType::Override, val),
+        "OVERRIDE" | "MAX" | "MIN" => (ModType::Override, val),
         _ => return,
     };
     let name = if name == "TriggeredDamage" { "Damage" } else { name };
@@ -3136,12 +3153,15 @@ fn count_minions(
         };
         let (key, count) = match limit {
             Some(limit) => {
-                let base = parser
-                    .named_multiplier(limit)
-                    .map_or(0.0, |stat| scope.sum(mod_db, ModType::Base, stat));
-                let more = [limit, "ActiveMinionLimit"]
-                    .iter()
-                    .filter_map(|name| parser.named_multiplier(name))
+                let limit_stat = if limit == "ActiveGolemLimit" {
+                    Some(parser.stats.active_golem_limit)
+                } else {
+                    parser.named_multiplier(limit)
+                };
+                let base = limit_stat.map_or(0.0, |stat| scope.sum(mod_db, ModType::Base, stat));
+                let more = limit_stat
+                    .into_iter()
+                    .chain(parser.named_multiplier("ActiveMinionLimit"))
                     .map(|stat| scope.more(mod_db, stat))
                     .product::<f64>();
                 (limit.to_string(), (base * more).floor())

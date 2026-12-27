@@ -191,6 +191,11 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
     if let Some(mut inner) = wrapped {
         return match name.as_str() {
             "EnemyModifier" => Some(enemy_side(inner, tags, flags, keyword_flags)),
+            "MinionModifier" if inner.name == "Damage" => {
+                inner.name = "MinionDamage".into();
+                inner.tags.extend(tags);
+                Some(inner)
+            }
             "ExtraAura" => {
                 inner.tags.extend(tags);
                 Some(inner)
@@ -214,7 +219,7 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
         value = Some(v);
     }
     let value = value?;
-    if !matches!(ty.as_str(), "BASE" | "INC" | "MORE" | "FLAG" | "OVERRIDE" | "CHANCE" | "MAX") {
+    if !matches!(ty.as_str(), "BASE" | "INC" | "MORE" | "FLAG" | "OVERRIDE" | "CHANCE" | "MAX" | "MIN") {
         return None;
     }
     Some(CachedMod {
@@ -365,8 +370,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
 
     let limit = limit.filter(|_| total_limit(fields).is_none());
     let is_enemy = actor == Some("enemy");
-    let own_devotion = actor == Some("parent") && stat.as_deref() == Some("Devotion");
-    if actor.is_some() && actor != Some("player") && !is_enemy && !own_devotion {
+    if actor.is_some_and(|a| !matches!(a, "player" | "parent" | "enemy")) {
         return CachedTag::Unsupported;
     }
     if let Some(list) = var_list {

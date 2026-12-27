@@ -440,6 +440,7 @@ pub const PANTHEON_BONUSES: &[PantheonBonus] = &[
     pantheon("Lunaris", "ElementalDamageTaken", ModType::Inc, -6.0, when("BeenHitRecently", false)),
     pantheon("Solaris", "PhysicalDamageReduction", ModType::Base, 6.0, when("OnlyOneNearbyEnemy", false)),
     pantheon("Solaris", "ElementalDamageTaken", ModType::Inc, -8.0, when("BeenHitRecently", true)),
+    pantheon("TheBrineKing", "SelfChillEffect", ModType::Inc, -50.0, PantheonGate::Always),
     pantheon("Arakaali", "DamageTakenOverTime", ModType::Inc, -10.0, PantheonGate::Always),
     pantheon("Shakari", "ChaosDamageTaken", ModType::Inc, -5.0, PantheonGate::Always),
     pantheon("Gruthkul", "PhysicalDamageReduction", ModType::Base, 1.0, per("BeenHitRecently", 5.0)),

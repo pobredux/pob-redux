@@ -1491,7 +1491,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
     let args = split_top_level_args(inner.trim_end_matches("),").trim_end_matches(')'));
     let name = args.first()?.trim().trim_matches('"').to_string();
     let ty = args.get(1)?.trim().trim_matches('"').to_string();
-    if !matches!(ty.as_str(), "BASE" | "INC" | "MORE" | "FLAG" | "OVERRIDE" | "MAX" | "CHANCE") {
+    if !matches!(ty.as_str(), "BASE" | "INC" | "MORE" | "FLAG" | "OVERRIDE" | "MAX" | "MIN" | "CHANCE") {
         return None;
     }
     let val_tok = args.get(2).map(|s| s.trim()).unwrap_or("nil");
