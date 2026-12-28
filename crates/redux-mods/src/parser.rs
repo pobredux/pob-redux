@@ -450,6 +450,9 @@ impl ModParser {
             "SupportedByNightblade" => out.push(s.supported_by_nightblade),
             "NightbladeElusiveCritMultiplier" => out.push(s.nightblade_elusive_crit_mult),
             "ElusiveEffect" => out.push(s.elusive_effect),
+            "ElusiveEffectMinThreshold" => out.push(s.elusive_effect_min),
+            "ElusiveEffectIncreaseDuration" => out.push(s.elusive_rise_time),
+            "ElusiveEffectLossSlower" => out.push(s.elusive_loss_slower),
             "PointBlank" => out.push(s.point_blank),
             "ArmourPlusEvasionOnShield" => out.push(s.armour_plus_evasion_on_shield),
             "AreaOfEffect" => out.push(s.area_of_effect),
@@ -2194,8 +2197,6 @@ impl ModParser {
         self.register_one("#% more magnitude of poison you inflict", m(s.ailment_magnitude, ModType::More, arg0));
         self.register_one("#% more magnitude of damaging ailments", m(s.ailment_magnitude, ModType::More, arg0));
         self.register_one("#% increased duration of damaging ailments on enemies", m(s.ailment_duration, ModType::Inc, arg0));
-        self.register_one("#% increased damage with ignite", mf(s.fire_damage, ModType::Inc, arg0, ModFlags::AILMENT));
-        self.register_one("#% more damage with ignite", mf(s.fire_damage, ModType::More, arg0, ModFlags::AILMENT));
         self.register_one("#% increased chance to shock", m(s.shock_chance, ModType::Inc, arg0));
         self.register_one("#% chance to shock", m(s.shock_chance, ModType::Base, arg0));
         self.register_one("#% chance to ignite", m(s.ignite_chance, ModType::Base, arg0));
@@ -3065,8 +3066,6 @@ impl ModParser {
                 }]),
             },
         );
-        self.register_one("#% increased mine damage", m(s.mine_damage, ModType::Inc, arg0));
-        self.register_one("#% increased trap damage", m(s.trap_damage, ModType::Inc, arg0));
         self.register_one("# to maximum endurance charge", m(s.endurance_charges_max, ModType::Base, arg0));
         self.register_one("# to maximum frenzy charge", m(s.frenzy_charges_max, ModType::Base, arg0));
         self.register_one("# to maximum power charge", m(s.power_charges_max, ModType::Base, arg0));
@@ -3199,21 +3198,6 @@ impl ModParser {
         );
         self.register_one(
             "enemies take #% increased damage for each elemental ailment type among your ailments on them",
-            ModTemplate {
-                stat: s.enemy_damage_taken,
-                ty: ModType::Inc,
-                value: arg0,
-                flags: ModFlags::empty(),
-                keyword_flags: KeywordFlags::empty(),
-                tags: SmallVec::from_slice(&[ModTag::Multiplier {
-                    stat: s.mult_ele_hit_ailments,
-                    div: 1.0,
-                    limit: None,
-                }]),
-            },
-        );
-        self.register_one(
-            "enemies take #% increased damage for each type of ailment you have inflicted on them",
             ModTemplate {
                 stat: s.enemy_damage_taken,
                 ty: ModType::Inc,

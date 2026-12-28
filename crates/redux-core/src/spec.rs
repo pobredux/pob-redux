@@ -42,29 +42,40 @@ impl PassiveSpec {
         socket: NodeId,
         cluster_links: &FxHashMap<NodeId, Vec<NodeId>>,
     ) -> u32 {
+        (self.path_to_class_start(tree, socket, cluster_links).len() as u32).saturating_sub(1)
+    }
+
+    pub fn path_to_class_start(
+        &self,
+        tree: &PassiveTree,
+        socket: NodeId,
+        cluster_links: &FxHashMap<NodeId, Vec<NodeId>>,
+    ) -> Vec<NodeId> {
         let Some(target) = tree.class_start(self.class_id).map(|start| tree.node(start).id) else {
-            return 0;
+            return Vec::new();
         };
-        let mut seen: FxHashSet<NodeId> = FxHashSet::from_iter([socket]);
-        let mut queue = std::collections::VecDeque::from([(socket, 0u32)]);
-        while let Some((id, dist)) = queue.pop_front() {
+        let mut reached_from: FxHashMap<NodeId, NodeId> = FxHashMap::from_iter([(socket, socket)]);
+        let mut queue = std::collections::VecDeque::from([socket]);
+        while let Some(id) = queue.pop_front() {
             let node = tree.node_by_id(id);
             let on_tree = node.iter().flat_map(|n| &n.neighbors).map(|&next| tree.node(next).id);
             for next in on_tree.chain(cluster_links.get(&id).into_iter().flatten().copied()) {
                 if next == target {
-                    return dist;
+                    let previous = |&at: &NodeId| (at != socket).then(|| reached_from[&at]);
+                    return std::iter::successors(Some(id), previous).collect();
                 }
                 let is_start = tree.node_by_id(next).is_some_and(|n| n.class_start_index.is_some());
                 if node.is_none_or(|n| n.kind != crate::NodeKind::Mastery)
                     && !is_start
                     && self.allocated.contains(&next)
-                    && seen.insert(next)
+                    && !reached_from.contains_key(&next)
                 {
-                    queue.push_back((next, dist + 1));
+                    reached_from.insert(next, id);
+                    queue.push_back(next);
                 }
             }
         }
-        0
+        Vec::new()
     }
 
     pub fn from_node_ids(

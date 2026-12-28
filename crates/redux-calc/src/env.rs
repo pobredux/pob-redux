@@ -1,6 +1,6 @@
 use redux_core::{Build, ConfigValue, Game, Item, ItemRarity, PassiveTree};
 use crate::passive_radius::PassiveEffects;
-use redux_data::{ConqueredKind, ConqueredNode, ItemBaseDef, ItemBaseIndex, SkillDatabase, TimelessJewel, ALLY_LINE};
+use redux_data::{AbyssJewel, ConqueredKind, ConqueredNode, ItemBaseDef, ItemBaseIndex, SkillDatabase, TimelessJewel, ALLY_LINE};
 use crate::gear_state::{attribute_conditions, AttributeOrder};
 use redux_mods::{
     normalize_numbers, CondId, ConfigTarget, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModTag, ModType,
@@ -2971,6 +2971,22 @@ impl Conquest {
         let Some(data) = bases.map(|b| &b.timeless).filter(|d| build.game == Game::Poe1 && !d.is_empty()) else {
             return found;
         };
+        for (socket, item) in build.active_jewels() {
+            let Some(jewel) = item.all_mod_lines().find_map(|l| AbyssJewel::from_line(&l.text)) else {
+                continue;
+            };
+            let is_base_socket = tree
+                .node_by_id(socket)
+                .is_some_and(|n| n.expansion_jewel.as_ref().is_none_or(|meta| meta.parent.is_none()));
+            if !is_base_socket {
+                continue;
+            }
+            let path = if jewel.follows_path() { spec.path_to_class_start(tree, socket, &Default::default()) } else { Vec::new() };
+            let changes = data.abyss_changes(jewel, socket, &path).into_iter();
+            found.nodes.extend(changes.filter(|(id, _)| {
+                tree.node_by_id(*id).is_some_and(|n| n.kind != redux_core::NodeKind::Mastery)
+            }));
+        }
         for (socket, item) in build.active_jewels() {
             if !item.all_mod_lines().any(|l| l.text.starts_with("Passives in radius are Conquered by")) {
                 continue;

@@ -600,7 +600,8 @@ fn calculate_hand<B: BreakdownSink>(
             let hybrid = store.sum(ModType::Base, s.hybrid_life_cost, &ctx, sink)
                 + store.sum(ModType::Base, s.mana_cost_as_extra_life, &ctx, sink);
             let costs_life = blood_magic || hybrid > 0.0 || skill.base_life_cost > 0.0;
-            (if blood_magic { 0.0 } else { 20.0 }, if costs_life { 20.0 } else { 0.0 })
+            let cost = if skill.has_cost { 20.0 } else { 0.0 };
+            (if blood_magic { 0.0 } else { cost }, if costs_life { cost } else { 0.0 })
         }
     };
     ctx.set_stat_value(s.mana_cost, mana_cost);
@@ -1469,7 +1470,19 @@ fn calculate_hand<B: BreakdownSink>(
         if store.flag(s.supported_by_nightblade, &ctx) {
             inc += store.sum(ModType::Inc, s.nightblade_elusive_effect, &ctx, sink);
         }
-        (1.0 + inc / 100.0).max(0.0) * store.more(s.elusive_effect, &ctx, sink) / 2.0
+        let start = (1.0 + inc / 100.0).max(0.0)
+            * store.more(s.elusive_effect, &ctx, sink)
+            * store.more(s.buff_effect_on_self, &ctx, sink);
+        let lowest = store.override_val(s.elusive_effect_min, &ctx, sink).unwrap_or(0.0) / 100.0;
+        let rise_time = store.sum(ModType::Base, s.elusive_rise_time, &ctx, sink);
+        if rise_time > 0.0 {
+            let rate = 0.2 / (1.0 + store.sum(ModType::Inc, s.elusive_loss_slower, &ctx, sink) / 100.0);
+            let peak = start + rate * rise_time;
+            let fall_time = (peak - lowest) / rate;
+            ((start + peak) / 2.0 * rise_time + (peak + lowest) / 2.0 * fall_time) / (rise_time + fall_time)
+        } else {
+            (start + lowest) / 2.0
+        }
     };
     let elusive = base.game == Game::Poe1 && ctx.condition(conds.elusive);
     let elusive_avoid = if elusive {
@@ -2208,13 +2221,6 @@ fn calculate_hand<B: BreakdownSink>(
         _ if has_iron_will && skill.is_spell => str_bonus,
         _ => 0.0,
     };
-    let trap_mine_inc = if skill.flags.contains(ModFlags::MINE) {
-        store.sum(ModType::Inc, s.mine_damage, &ctx, sink)
-    } else if skill.flags.contains(ModFlags::TRAP) {
-        store.sum(ModType::Inc, s.trap_damage, &ctx, sink)
-    } else {
-        0.0
-    };
     let boost_uptime = if base.game == Game::Poe2 && !skill.is_strike {
         let rate = store.sum(ModType::Base, s.ancestral_boost_rate, &ctx, sink).max(0.0)
             + if skill.is_slam {
@@ -2263,8 +2269,7 @@ fn calculate_hand<B: BreakdownSink>(
         + brand_dmg_inc
         + shield_skill_inc
         + grenade_dmg_inc
-        + iron_will_inc
-        + trap_mine_inc;
+        + iron_will_inc;
     let point_blank_more = if skill.is_attack
         && skill.flags.contains(ModFlags::PROJECTILE)
         && store.flag(s.point_blank, &ctx)
@@ -3064,7 +3069,7 @@ fn calculate_hand<B: BreakdownSink>(
                 non_poisoned_only: conds.non_poisoned_only,
                 poison_stacks_configured: conds.poison_stacks_configured,
                 sources,
-                extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + trap_mine_inc + exert_inc,
+                extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + exert_inc,
                 extra_more: pulse_more * frenzy_more * exert_more * skill_rule_more * repeat_avg_more,
                 extra_ele_inc: nebulis_ele_inc,
                 extra_ele_more: eo_ele_more,
@@ -3358,8 +3363,7 @@ fn calculate_hand<B: BreakdownSink>(
             + store.sum(ModType::Inc, dot.damage, &dot_ctx, sink)
             + adr_dmg_inc
             + minion_dmg_inc
-            + brand_dmg_inc
-            + trap_mine_inc;
+            + brand_dmg_inc;
         let mut more = store.more(s.damage, &dot_ctx, sink) * store.more(dot.damage, &dot_ctx, sink) * frenzy_more;
         if dot.elemental {
             inc += store.sum(ModType::Inc, s.elemental_damage, &dot_ctx, sink) + nebulis_ele_inc;

@@ -14,6 +14,14 @@ const JEWEL_FILES: [(&str, u32, u32); 6] = [
     ("ElegantHubris", 100, 8000),
     ("HeroicTragedy", 100, 8000),
 ];
+const ABYSS_LORDS: [(&str, &str); 5] = [
+    ("tecrod", "AbyssTecrod"),
+    ("ulaman", "AbyssUlaman"),
+    ("kurgal", "AbyssKurgal"),
+    ("amanamu", "AbyssAmanamu"),
+    ("zorath", "AbyssZorath"),
+];
+const FIRST_ABYSS_TYPE: usize = 7;
 const ADDITION_COUNT: usize = 337;
 const MIGHT_OF_THE_VAAL: usize = 76;
 const LEGACY_OF_THE_VAAL: usize = 77;
@@ -74,6 +82,26 @@ impl TimelessJewel {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct AbyssJewel {
+    lord: usize,
+    seed: u32,
+}
+
+impl AbyssJewel {
+    pub fn from_line(line: &str) -> Option<Self> {
+        let line = line.trim().to_ascii_lowercase();
+        let name = line.rsplit(' ').next()?;
+        let lord = ABYSS_LORDS.iter().position(|(n, _)| *n == name)?;
+        let seed = line.split_whitespace().find_map(|w| w.parse().ok())?;
+        Some(Self { lord, seed })
+    }
+
+    pub fn follows_path(self) -> bool {
+        ABYSS_LORDS[self.lord].0 == "zorath"
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ConqueredKind {
     Attribute,
     Small,
@@ -114,6 +142,72 @@ pub struct TimelessData {
     notable_count: usize,
     global_ids: FxHashMap<(usize, usize), usize>,
     seeds: [OnceLock<Vec<u8>>; 6],
+    abyss: [OnceLock<Option<AbyssTable>>; 5],
+}
+
+#[derive(Debug)]
+struct AbyssTable {
+    bytes: Vec<u8>,
+    seeds: std::ops::RangeInclusive<usize>,
+    seed_step: usize,
+    blocks: FxHashMap<u32, usize>,
+    ascendancies: Vec<usize>,
+}
+
+type SkipRecord = fn(&[u8], usize) -> Option<usize>;
+
+fn read_u16(bytes: &[u8], at: usize) -> Option<usize> {
+    Some(usize::from(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?)))
+}
+
+fn skip_modification(bytes: &[u8], at: usize) -> Option<usize> {
+    (0..*bytes.get(at)?).try_fold(at + 1, |at, _| Some(at + 3 + usize::from(*bytes.get(at + 2)?) * 2))
+}
+
+fn skip_socket_record(bytes: &[u8], at: usize) -> Option<usize> {
+    (0..*bytes.get(at)?).try_fold(at + 1, |at, _| skip_modification(bytes, at + 2))
+}
+
+fn skip_ascendancy_record(bytes: &[u8], at: usize) -> Option<usize> {
+    Some(at + 1 + usize::from(*bytes.get(at)?) * 2)
+}
+
+impl AbyssTable {
+    fn parse(bytes: Vec<u8>) -> Option<Self> {
+        let u16_at = |at: usize| read_u16(&bytes, at);
+        let (first, last, seed_step) = (u16_at(6)?, u16_at(8)?, u16_at(10)?);
+        let seed_count = last.checked_sub(first)?.checked_div(seed_step)? + 1;
+        let skip_seeds = |at: usize, skip: SkipRecord| (0..seed_count).try_fold(at, |at, _| skip(&bytes, at));
+        let by_node = bytes.starts_with(b"ABYN");
+        let (key_count, mut at) =
+            if by_node { (u16_at(12)?, 14) } else { (usize::from(*bytes.get(12)?), 14) };
+        let keys: Vec<usize> = (0..key_count).map(|n| u16_at(at + n * 2)).collect::<Option<_>>()?;
+        at += key_count * 2;
+        let mut blocks = FxHashMap::default();
+        for key in keys {
+            blocks.insert(key as u32, at);
+            at = skip_seeds(at, if by_node { skip_modification } else { skip_socket_record })?;
+        }
+        let mut ascendancies = Vec::new();
+        if by_node {
+            let count = u16_at(at + 4)?;
+            at += 6;
+            for _ in 0..count {
+                at += 1 + usize::from(*bytes.get(at)?);
+                ascendancies.push(at);
+                at = skip_seeds(at, skip_ascendancy_record)?;
+            }
+        }
+        Some(Self { seeds: first..=last, seed_step, blocks, ascendancies, bytes })
+    }
+
+    fn record(&self, block: usize, seed: u32, skip: SkipRecord) -> Option<usize> {
+        let seed = seed as usize;
+        let offset = self.seeds.contains(&seed).then(|| seed - self.seeds.start())?;
+        (offset % self.seed_step == 0)
+            .then(|| (0..offset / self.seed_step).try_fold(block, |at, _| skip(&self.bytes, at)))
+            .flatten()
+    }
 }
 
 impl TimelessData {
@@ -189,21 +283,22 @@ impl TimelessData {
     }
 
     fn seed_table(&self, jewel: usize) -> &[u8] {
-        self.seeds[jewel].get_or_init(|| {
-            let name = JEWEL_FILES[jewel].0;
-            for dir in &self.dirs {
-                let mut packed = std::fs::read(dir.join(format!("{name}.zip"))).unwrap_or_default();
-                if packed.is_empty() {
-                    let parts = (0..).map_while(|n| std::fs::read(dir.join(format!("{name}.zip.part{n}"))).ok());
-                    packed = parts.flatten().collect();
-                }
-                let mut table = Vec::new();
-                if !packed.is_empty() && flate2::read::ZlibDecoder::new(&packed[..]).read_to_end(&mut table).is_ok() {
-                    return table;
-                }
+        self.seeds[jewel].get_or_init(|| self.unpack(JEWEL_FILES[jewel].0))
+    }
+
+    fn unpack(&self, name: &str) -> Vec<u8> {
+        for dir in &self.dirs {
+            let mut packed = std::fs::read(dir.join(format!("{name}.zip"))).unwrap_or_default();
+            if packed.is_empty() {
+                let parts = (0..).map_while(|n| std::fs::read(dir.join(format!("{name}.zip.part{n}"))).ok());
+                packed = parts.flatten().collect();
             }
-            Vec::new()
-        })
+            let mut table = Vec::new();
+            if !packed.is_empty() && flate2::read::ZlibDecoder::new(&packed[..]).read_to_end(&mut table).is_ok() {
+                return table;
+            }
+        }
+        Vec::new()
     }
 
     fn seed_bytes(&self, jewel: TimelessJewel, node: u32) -> Option<Vec<usize>> {
@@ -238,6 +333,69 @@ impl TimelessData {
             *id = global(*id);
         }
         Some(row)
+    }
+
+    fn abyss_table(&self, lord: usize) -> Option<&AbyssTable> {
+        self.abyss[lord].get_or_init(|| AbyssTable::parse(self.unpack(ABYSS_LORDS[lord].1))).as_ref()
+    }
+
+    fn abyss_change(&self, lord: usize, bytes: &[u8], mut at: usize) -> Option<ConqueredNode> {
+        let mut change = ConqueredNode::default();
+        let parts = *bytes.get(at)?;
+        at += 1;
+        for _ in 0..parts {
+            let (is_replacement, local) = (*bytes.get(at)? == 1, usize::from(*bytes.get(at + 1)?));
+            let count = usize::from(*bytes.get(at + 2)?);
+            let rolls: Vec<f64> = (0..count)
+                .map(|n| Some(f64::from(read_u16(bytes, at + 3 + n * 2)? as u16 as i16)))
+                .collect::<Option<_>>()?;
+            at += 3 + count * 2;
+            let id = self.global_ids.get(&(FIRST_ABYSS_TYPE + lord, local)).copied().unwrap_or(local);
+            let passive = if is_replacement { self.replacement(id)? } else { self.additions.get(id)? };
+            if is_replacement {
+                change = ConqueredNode { replaces: true, lines: Vec::new() };
+            }
+            change.lines.extend(passive.with_rolls(|stat| rolls.get(stat.index.checked_sub(1)?).copied()));
+        }
+        Some(change)
+    }
+
+    pub fn abyss_changes(&self, jewel: AbyssJewel, socket: u32, path: &[u32]) -> Vec<(u32, ConqueredNode)> {
+        let Some(table) = self.abyss_table(jewel.lord) else {
+            return Vec::new();
+        };
+        let bytes = table.bytes.as_slice();
+        let mut changes = Vec::new();
+        if !jewel.follows_path() {
+            let record = table.blocks.get(&socket).and_then(|&b| table.record(b, jewel.seed, skip_socket_record));
+            let Some(mut at) = record else {
+                return changes;
+            };
+            let count = bytes[at];
+            at += 1;
+            for _ in 0..count {
+                let (Some(node), Some(next)) = (read_u16(bytes, at), skip_modification(bytes, at + 2)) else {
+                    break;
+                };
+                changes.extend(self.abyss_change(jewel.lord, bytes, at + 2).map(|change| (node as u32, change)));
+                at = next;
+            }
+            return changes;
+        }
+        let mut nodes = path.to_vec();
+        for &block in &table.ascendancies {
+            let Some(at) = table.record(block, jewel.seed, skip_ascendancy_record) else {
+                continue;
+            };
+            let count = usize::from(bytes[at]);
+            nodes.extend((0..count).filter_map(|n| read_u16(bytes, at + 1 + n * 2)).map(|node| node as u32));
+        }
+        for node in nodes {
+            let record = table.blocks.get(&node).and_then(|&b| table.record(b, jewel.seed, skip_modification));
+            let change = record.and_then(|at| self.abyss_change(jewel.lord, bytes, at));
+            changes.extend(change.filter(|c| c.replaces || !c.lines.is_empty()).map(|change| (node, change)));
+        }
+        changes
     }
 
     fn replacement(&self, global_id: usize) -> Option<&LegionPassive> {
@@ -393,6 +551,21 @@ mod tests {
             TimelessJewel { conqueror: Conqueror::Karui, keystone: "karui_keystone_2", seed: 14500 }
         );
         assert_eq!(TimelessJewel::from_line("Passives in radius are Conquered by the Karui"), None);
+    }
+
+    #[test]
+    fn abyss_tables_find_the_record_for_a_seed() {
+        let mut bytes = b"ABYS\x01\x07".to_vec();
+        for word in [100u16, 101, 1] {
+            bytes.extend(word.to_le_bytes());
+        }
+        bytes.extend([1, 0, 9, 0]);
+        bytes.push(0);
+        bytes.extend([1, 5, 0, 1, 2, 3, 1, 254, 255]);
+        let table = AbyssTable::parse(bytes).unwrap();
+        let at = table.record(table.blocks[&9], 101, skip_socket_record).unwrap();
+        assert_eq!(table.bytes[at..at + 3], [1, 5, 0]);
+        assert_eq!(table.record(table.blocks[&9], 102, skip_socket_record), None);
     }
 
     #[test]
