@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 12:29:11 -0800
+Subject: [PATCH] Do not count Heralds that cannot be used
+
+A Herald that the weapon does not allow gives no buff, but it still
+counted for modifiers per Herald and while affected by a Herald.
+---
+ src/Modules/CalcPerform.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 9d456c9a5..cbe401311 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -2361,7 +2361,7 @@ function calcs.perform(env, skipEHP)
+ 		local heraldList = { }
+ 		local auraList = { }
+ 		for _, activeSkill in ipairs(env.player.activeSkillList) do
+-			if activeSkill.skillTypes[SkillType.Herald] and not heraldList[activeSkill.skillCfg.skillName] then
++			if activeSkill.skillTypes[SkillType.Herald] and not activeSkill.skillFlags.disable and not heraldList[activeSkill.skillCfg.skillName] then
+ 				heraldList[activeSkill.skillCfg.skillName] = true
+ 				modDB.multipliers["Herald"] = (modDB.multipliers["Herald"] or 0) + 1
+ 				modDB.conditions["AffectedByHerald"] = true

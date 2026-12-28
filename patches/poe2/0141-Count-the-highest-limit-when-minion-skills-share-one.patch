@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 12:42:32 -0800
+Subject: [PATCH] Count the highest limit when minion skills share one
+
+Only the first skill with a limit was counted. Wolf Pack has no wolf limit
+of its own, so it hid the wolves that Pounce summons.
+---
+ src/Modules/CalcPerform.lua | 15 +++++++++------
+ 1 file changed, 9 insertions(+), 6 deletions(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 1cc189f60..3a4e55ba4 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1808,14 +1808,17 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		if activeSkill.minion and activeSkill.minion.minionData and activeSkill.minion.minionData.limit then
+ 			local limit = m_floor(modDB:Override(nil, activeSkill.minion.minionData.limit) or (calcLib.val(activeSkill.skillModList, activeSkill.minion.minionData.limit) * activeSkill.skillModList:More(activeSkill.skillCfg, "ActiveMinionLimit")))
+ 			output[activeSkill.minion.minionData.limit] = m_max(limit, output[activeSkill.minion.minionData.limit] or 0)
+-			if not minionCount[activeSkill.minion.minionData.limit] then
+-				env.player.modDB:NewMod("Multiplier:SummonedMinion", "BASE", output[activeSkill.minion.minionData.limit], "Config", { type = "Condition", var = "Combat" })
+-				env.player.modDB:NewMod("Multiplier:MinionPresenceCount", "BASE", output[activeSkill.minion.minionData.limit], "Config", { type = "Condition", var = "Combat" })
++			local uncounted = output[activeSkill.minion.minionData.limit] - (minionCount[activeSkill.minion.minionData.limit] or 0)
++			if uncounted > 0 or not minionCount[activeSkill.minion.minionData.limit] then
++				env.player.modDB:NewMod("Multiplier:SummonedMinion", "BASE", uncounted, "Config", { type = "Condition", var = "Combat" })
++				env.player.modDB:NewMod("Multiplier:MinionPresenceCount", "BASE", uncounted, "Config", { type = "Condition", var = "Combat" })
+ 				if activeSkill.skillTypes[SkillType.CreatesUndeadMinion] then
+-					env.player.modDB:NewMod("Multiplier:SummonedUndeadMinion", "BASE", output[activeSkill.minion.minionData.limit], "Config", { type = "Condition", var = "Combat" })
++					env.player.modDB:NewMod("Multiplier:SummonedUndeadMinion", "BASE", uncounted, "Config", { type = "Condition", var = "Combat" })
+ 				end
+-				minionCount[activeSkill.minion.minionData.limit] = true
+-				t_insert(minionCount, activeSkill.minion.minionData.limit)
++				if not minionCount[activeSkill.minion.minionData.limit] then
++					t_insert(minionCount, activeSkill.minion.minionData.limit)
++				end
++				minionCount[activeSkill.minion.minionData.limit] = output[activeSkill.minion.minionData.limit]
+ 			end
+ 			if modDB:Flag(nil, "UmbralWell") then --todo get buffs from file
+ 				local variantId = activeSkill.activeEffect.gemData.variantId

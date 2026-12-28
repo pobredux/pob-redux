@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 12:29:11 -0800
+Subject: [PATCH] Read the totem limit from the totem skill
+
+The limit came from the main skill, so totems counted as 0 when the main
+skill was not a totem.
+---
+ src/Modules/CalcPerform.lua | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index fd15d6662..b33f351e9 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1753,8 +1753,8 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 			enemyDB.multipliers["BrandsAttached"] = m_max(actual, enemyDB.multipliers["BrandsAttached"] or 0)
+ 		end
+ 		if skillFlags.totem then
+-			local override = env.player.mainSkill.skillModList:Override(env.player.mainSkill.skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit" )
+-			local limit = override or (env.player.mainSkill.skillModList:Sum("BASE", env.player.mainSkill.skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit" ) * calcLib.mod(env.player.mainSkill.skillModList, env.player.mainSkill.skillCfg, "ActiveTotemLimit"))
++			local override = activeSkill.skillModList:Override(activeSkill.skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit" )
++			local limit = override or (activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit" ) * calcLib.mod(activeSkill.skillModList, activeSkill.skillCfg, "ActiveTotemLimit"))
+ 			output.ActiveTotemLimit = m_max(limit, output.ActiveTotemLimit or 0)
+ 			output.TotemsSummoned = modDB:Override(nil, "TotemsSummoned") or output.ActiveTotemLimit
+ 			enemyDB.multipliers["TotemsSummoned"] = m_max(output.TotemsSummoned or 0, enemyDB.multipliers["TotemsSummoned"] or 0)

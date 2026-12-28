@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 12:29:11 -0800
+Subject: [PATCH] Count the wolves that Pounce summons
+
+The wolf used WolfLimit while its skill grants ActiveWolfLimit, so the
+limit was always 0 and Predator's Mark ignored the wolves.
+---
+ src/Data/Minions.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Data/Minions.lua b/src/Data/Minions.lua
+index f57514d35..4605d1233 100644
+--- a/src/Data/Minions.lua
++++ b/src/Data/Minions.lua
+@@ -1290,7 +1290,7 @@ minions["WolfMinion"] = {
+ 	attackRange = 12,
+ 	accuracy = 1,
+ 	critChance = 5,
+-	limit = "WolfLimit",
++	limit = "ActiveWolfLimit",
+ 	baseMovementSpeed = 42,
+ 	spectreReservation = 50,
+ 	companionReservation = 30,

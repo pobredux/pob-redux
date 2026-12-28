@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 12:29:11 -0800
+Subject: [PATCH] Do not reload for crossbow skills without ammunition
+
+Requiem was given a reload with 0 bolts, which set its speed to 0.
+---
+ src/Data/SkillStatMap.lua   | 3 +++
+ src/Modules/CalcOffence.lua | 2 +-
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index d67aef058..1619a34a3 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3255,6 +3255,9 @@ return function(mod, flag, skill)
+ ["base_number_of_spectres_allowed"] = {
+ 	mod("ActiveSpectreLimit", "BASE", nil),
+ },
++["crossbow_skill_has_no_ammo"] = {
++	skill("noAmmo", true),
++},
+ ["number_of_wolves_allowed"] = {
+ 	mod("ActiveWolfLimit", "BASE", nil),
+ },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 42be6a62a..503fe6dc6 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1759,7 +1759,7 @@ local function calcOffence(env, actor, activeSkill)
+ 			activeSkill.activeEffect.grantedEffectLevel.cost = ammoStats.cost -- inherit base mana cost
+ 		end
+ 		skillData.boltCount = ammoStats.boltCount
+-		skillData.reloadTime = ammoStats.reloadTime
++		skillData.reloadTime = not skillData.noAmmo and ammoStats.reloadTime or nil
+ 	end
+ 
+ 	if activeSkill.skillTypes[SkillType.Grenade] then

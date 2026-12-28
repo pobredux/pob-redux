@@ -2438,8 +2438,7 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
         } else if let Some(v) = extract_num_field(line, "critChance = ") {
             m.crit_chance = v;
         } else if let Some(v) = extract_str_field(line, "limit = \"") {
-            // PoE2's Minions.lua says WolfLimit, but the wolf skills grant ActiveWolfLimit.
-            m.limit = Some(if v == "WolfLimit" { "ActiveWolfLimit".to_string() } else { v });
+            m.limit = Some(v);
         }
     }
     if let Some(prev) = cur {

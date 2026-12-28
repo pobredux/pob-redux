@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 12:29:11 -0800
+Subject: [PATCH] Use a skill's own attack time in the main hand
+
+Supercharged Slam, Worldcutter and Liberator's Chariot have their own
+attack time, which only replaced the weapon's rate in the off hand.
+Supercharged Slam and Perfect Draw also ignore attack speed modifiers.
+---
+ src/Data/SkillStatMap.lua   | 3 +++
+ src/Modules/CalcOffence.lua | 6 +++++-
+ 2 files changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/SkillStatMap.lua b/src/Data/SkillStatMap.lua
+index 1619a34a3..0cab84aec 100644
+--- a/src/Data/SkillStatMap.lua
++++ b/src/Data/SkillStatMap.lua
+@@ -3255,6 +3255,9 @@ return function(mod, flag, skill)
+ ["base_number_of_spectres_allowed"] = {
+ 	mod("ActiveSpectreLimit", "BASE", nil),
+ },
++["attack_speed_cannot_be_modified"] = {
++	skill("fixedAttackSpeed", true),
++},
+ ["crossbow_skill_has_no_ammo"] = {
+ 	skill("noAmmo", true),
+ },
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 503fe6dc6..d441fd3bf 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -3330,6 +3330,9 @@ local function calcOffence(env, actor, activeSkill)
+ 			else
+ 				source = copyTable(actor.weaponData1)
+ 			end
++			if skillData.attackTime then
++				source.AttackRate = 1000 / skillData.attackTime
++			end
+ 			if source.FacebreakerItemDamage and activeSkill.activeEffect.grantedEffect.weaponTypes and activeSkill.activeEffect.grantedEffect.weaponTypes["One Hand Mace"] then
+ 				for _, damageType in ipairs(dmgTypeList) do
+ 					source[damageType.."Min"] = source["Facebreaker"..damageType.."Min"] or 0
+@@ -3790,7 +3793,8 @@ local function calcOffence(env, actor, activeSkill)
+ 			if skillFlags.warcry then
+ 				output.Speed = 1 / output.WarcryCastTime
+ 			else
+-				local speedMod = round((1 + inc/100) * more, 2)
++				local fixedSpeed = skillData.fixedAttackSpeed and not skillData.footstepTime
++				local speedMod = fixedSpeed and 1 or round((1 + inc/100) * more, 2)
+ 				local attackTime = skillModList:Sum("BASE", cfg, "TotalAttackTime")
+ 				local castTime = skillModList:Sum("BASE", cfg, "TotalCastTime")
+ 				output.Speed = 1 / (baseTime / speedMod + attackTime + castTime)
