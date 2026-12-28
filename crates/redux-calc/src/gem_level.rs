@@ -24,6 +24,7 @@ pub(crate) struct GemRanker<'a> {
     pub parser: &'a ModParser,
     pub group: &'a SocketGroup,
     pub home: Option<&'a WeaponSetContext>,
+    pub remote_supports: &'a [String],
 }
 
 pub(crate) fn highest_level_at(eff: &GrantedEffectDef, actor_level: u32) -> u32 {
@@ -55,7 +56,8 @@ impl<'a> GemRanker<'a> {
         if self.build.game == Game::Poe1 || !self.group.gems.first().is_some_and(|first| std::ptr::eq(first, gem)) {
             return None;
         }
-        if EQUIPMENT_DEFAULT_SKILLS.contains(&eff.id.as_str()) || eff.id.starts_with("Parry") {
+        let given_by_weapon = gem.gem_id.contains("SkillGemPlayerDefault");
+        if given_by_weapon || EQUIPMENT_DEFAULT_SKILLS.contains(&eff.id.as_str()) || eff.id.starts_with("Parry") {
             return Some((highest_level_at(eff, self.build.level).min(NATURAL_MAX_LEVEL), 0));
         }
         let source = self.group.source.as_deref()?;
@@ -63,24 +65,46 @@ impl<'a> GemRanker<'a> {
         Some((gem.level, self.build.items.get(&id)?.quality))
     }
 
-    fn item(&self) -> Option<&'a Item> {
-        let slot = self.group.slot.as_deref().filter(|s| !s.is_empty())?;
-        self.build
-            .equipped_items()
-            .into_iter()
-            .find(|(s, _)| s.eq_ignore_ascii_case(slot))
-            .map(|(_, item)| item)
+    fn item(&self, gem: &Gem) -> Option<&'a Item> {
+        let home = gem.borrowed_from.as_ref().map(|from| from.slot.as_str());
+        let slot = home.or(self.group.slot.as_deref()).filter(|s| !s.is_empty())?;
+        let equipped = self.build.equipped_items();
+        let find = |slot: &str| equipped.iter().find(|(s, _)| s.eq_ignore_ascii_case(slot)).map(|(_, item)| *item);
+        find(slot).or_else(|| find(slot.strip_suffix(" Swap").filter(|_| self.build.game == Game::Poe1)?))
     }
 
     fn gem_info(&self, gem: &Gem, eff: &GrantedEffectDef) -> Option<&'a GemInfo> {
         let granted_by_item = self.build.game == Game::Poe1 && self.group.source.as_deref().is_some_and(|s| !s.is_empty());
-        if granted_by_item { None } else { self.skills.gem_for_effect(&gem.gem_id, &eff.id) }
+        if granted_by_item {
+            return None;
+        }
+        self.skills
+            .gem_for_variant(gem.variant_id.as_deref(), &eff.id)
+            .or_else(|| self.skills.gem_for_effect(&gem.gem_id, &eff.id))
     }
 
     fn matches(&self, info: Option<&GemInfo>, eff: &GrantedEffectDef, keyword: &str) -> bool {
         match info {
             Some(info) => info.is_type(keyword),
             None => self.build.game == Game::Poe2 && effect_is_type(eff, keyword),
+        }
+    }
+
+    fn socket_colour_bonus(&self, gem: &Gem, item: &Item) -> (f64, f64) {
+        let own_place = || self.group.gems.iter().position(|g| std::ptr::eq(g, gem));
+        let index = gem.borrowed_from.as_ref().map(|from| from.place_in_group).or_else(own_place);
+        let Some(colour) = index.and_then(|i| item.sockets.chars().filter(char::is_ascii_alphabetic).nth(i)) else {
+            return (0.0, 0.0);
+        };
+        let total = |prefix: &str, suffix: &str| -> f64 {
+            item.all_mod_lines()
+                .filter_map(|l| l.text.trim().strip_prefix(prefix)?.strip_suffix(suffix)?.parse::<f64>().ok())
+                .sum()
+        };
+        match colour {
+            'R' => (total("Gems Socketed in Red Sockets have +", " to Level"), 0.0),
+            'G' => (0.0, total("Gems Socketed in Green Sockets have +", "% to Quality")),
+            _ => (0.0, 0.0),
         }
     }
 
@@ -107,11 +131,15 @@ impl<'a> GemRanker<'a> {
             .flat_map(|g| &g.gems)
             .filter(|g| !g.imbued)
             .collect();
-        let index = socketed.iter().position(|g| std::ptr::eq(*g, gem)).or_else(|| {
-            socketed.iter().position(|g| {
-                (&g.skill_id, &g.name_spec, g.level, g.quality) == (&gem.skill_id, &gem.name_spec, gem.level, gem.quality)
+        let own_place = || {
+            socketed.iter().position(|g| std::ptr::eq(*g, gem)).or_else(|| {
+                socketed.iter().position(|g| {
+                    (&g.skill_id, &g.name_spec, g.level, g.quality)
+                        == (&gem.skill_id, &gem.name_spec, gem.level, gem.quality)
+                })
             })
-        });
+        };
+        let index = gem.borrowed_from.as_ref().map(|from| from.place_in_slot).or_else(own_place);
         let socket = index.and_then(|i| item.sockets.chars().filter(char::is_ascii_alphabetic).nth(i));
         if socket == Some(colour) {
             MATCHING_SOCKET_QUALITY
@@ -124,6 +152,15 @@ impl<'a> GemRanker<'a> {
         let (ctx, mod_db) = self.home.map_or((ctx, mod_db), |home| (&home.ctx, &home.mod_db));
         let info = self.gem_info(gem, eff);
         let store = mod_db.overlay(&[]);
+        if gem.imbued {
+            return GemRank {
+                level: gem.level,
+                quality: GemQuality {
+                    percent: 0,
+                    extra_effect: store.flag(self.parser.stats.extra_quality_effect, ctx),
+                },
+            };
+        }
         let (level, quality) = self.granted_rank(gem, eff).unwrap_or((gem.level, gem.quality));
         let mut level = f64::from(level) + f64::from(gem.corrupt_level);
         let mut quality = f64::from(quality);
@@ -138,7 +175,7 @@ impl<'a> GemRanker<'a> {
                 _ => {}
             }
         }
-        if let Some(item) = self.item() {
+        if let Some(item) = self.item(gem) {
             for line in item.all_mod_lines() {
                 let lower = line.text.trim().to_ascii_lowercase();
                 if !lower.contains(" of socketed ") {
@@ -169,7 +206,9 @@ impl<'a> GemRanker<'a> {
                 }
             }
             if self.build.game == Game::Poe1 {
-                quality += self.socket_quality(gem, eff, item);
+                let (levels, qualities) = self.socket_colour_bonus(gem, item);
+                level += levels;
+                quality += qualities + self.socket_quality(gem, eff, item);
             }
         }
         GemRank {

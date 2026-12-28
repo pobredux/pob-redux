@@ -1,4 +1,4 @@
-use redux_core::{Build, Game};
+use redux_core::{Build, Game, PassiveTree};
 use redux_data::{GrantedEffectDef, SkillDatabase};
 use redux_mods::{ALLIES, Ally, ModParser, ModType, NoopBreakdown};
 
@@ -28,6 +28,7 @@ impl AllyLives {
     pub(crate) fn resolve(
         base: &CalcedBase,
         build: &Build,
+        tree: Option<&PassiveTree>,
         skills: &SkillDatabase,
         parser: &ModParser,
         compile: impl Fn(&Build) -> Option<CalcedBase>,
@@ -56,14 +57,22 @@ impl AllyLives {
                 };
                 let totem = candidate.eff.has_base_flag("totem") || supported(&is_totem_support);
                 let companionship = supported(&|sup| sup.id == "SupportCompanionship");
-                let ally = if totem { Some(Ally::Totems) } else { ally_of(build.game, candidate.eff, companionship) };
+                let ally = if totem && candidate.eff.id == "VaalRejuvenationTotem" {
+                    Some(Ally::VaalRejuvenationTotem)
+                } else if totem {
+                    Some(Ally::Totems)
+                } else { ally_of(build.game, candidate.eff, companionship) };
                 let Some(ally) = ally else {
                     continue;
                 };
                 let slot = ally as usize;
-                if ally == Ally::Totems {
-                    // Totem life is not modelled, so the share applies without running out.
-                    lives.life[slot] = if build.game == Game::Poe1 { f64::INFINITY } else { 0.0 };
+                if totem {
+                    let wanted = redirects[Ally::Totems as usize] || redirects[Ally::VaalRejuvenationTotem as usize];
+                    if build.game == Game::Poe1 && wanted {
+                        let chosen = with_main_skill(build, index, active, group.weapon_set(weapon_set));
+                        let life = compile(&chosen).map_or(0.0, |own| totem_life(&own, candidate.eff, skills, parser));
+                        lives.life[slot] = lives.life[slot].max(life);
+                    }
                     continue;
                 }
                 let only_one = ally != Ally::Companion && lives.life[slot] > 0.0;
@@ -88,11 +97,46 @@ impl AllyLives {
                 }
             }
         }
-        lives.life[Ally::Mercenary as usize] = f64::INFINITY;
+        let [nearest, rejuvenation] = [Ally::Totems, Ally::VaalRejuvenationTotem].map(|ally| ally as usize);
+        lives.life[nearest] = lives.life[nearest].max(lives.life[rejuvenation]);
+        lives.life[Ally::Mercenary as usize] = mercenary_life(build, tree, skills);
         for (life, chosen) in lives.life.iter_mut().zip(configured) {
             *life = chosen.unwrap_or(*life);
         }
         lives
+    }
+}
+
+fn mercenary_life(build: &Build, tree: Option<&PassiveTree>, skills: &SkillDatabase) -> f64 {
+    const MAX_LEVEL: u32 = 84;
+    let per_level = skills.minions.get("Mercenary").and_then(|def| def.life_per_level).unwrap_or(0.0);
+    let base = (per_level * f64::from(build.level.clamp(1, MAX_LEVEL))).floor();
+    let increased: f64 = tree
+        .zip(build.active_spec_ref())
+        .into_iter()
+        .flat_map(|(tree, spec)| spec.allocated.iter().filter_map(|id| tree.node_by_id(*id)))
+        .flat_map(|node| &node.stats)
+        .filter_map(|line| line.strip_prefix("Your Mercenary and their Minions have ")?.strip_suffix("% increased maximum Life")?.parse::<f64>().ok())
+        .sum();
+    (base * (1.0 + increased / 100.0)).round()
+}
+
+fn totem_life(own: &CalcedBase, eff: &GrantedEffectDef, skills: &SkillDatabase, parser: &ModParser) -> f64 {
+    let level = eff.levels.get(&own.skill.gem_level).map_or(1, |row| row.level_requirement.max(1));
+    let base = skills.ally_life.get(level as usize - 1).copied().unwrap_or(0.0);
+    let store = own.mod_db.overlay(&[]);
+    let stat = parser.stats.totem_life;
+    let scale = (1.0 + store.sum(ModType::Inc, stat, &own.ctx, &mut NoopBreakdown) / 100.0)
+        * store.more(stat, &own.ctx, &mut NoopBreakdown);
+    ((base * totem_life_factor(eff.totem_id)).floor() * scale).round()
+}
+
+fn totem_life_factor(totem_id: u32) -> f64 {
+    match totem_id {
+        16 => 7.44,
+        23 => 2.4,
+        4 | 6 | 7 | 8 | 13 | 15 | 17 | 20 | 21 => 1.2,
+        _ => 1.0,
     }
 }
 

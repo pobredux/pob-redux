@@ -39,6 +39,7 @@ impl<'a> SkillScope<'a> {
             parser,
             group,
             home,
+            remote_supports,
         } = *ranker;
         let mut ctx = home.map_or(ctx, |home| &home.ctx).clone();
         set_skill_identity(&mut ctx, parser, skills, eff);
@@ -46,6 +47,8 @@ impl<'a> SkillScope<'a> {
             ("Aura", KeywordFlags::AURA),
             ("AppliesCurse", KeywordFlags::CURSE),
             ("Warcry", KeywordFlags::WARCRY),
+            ("Movement", KeywordFlags::MOVEMENT),
+            ("Vaal", KeywordFlags::VAAL),
             ("Herald", KeywordFlags::HERALD),
             ("Fire", KeywordFlags::FIRE),
             ("Cold", KeywordFlags::COLD),
@@ -58,7 +61,7 @@ impl<'a> SkillScope<'a> {
             }
         }
         if eff.is_spell() {
-            ctx.flags |= ModFlags::SPELL | ModFlags::CAST;
+            ctx.flags = ModFlags::SPELL | ModFlags::CAST;
         }
 
         let mut local = ModDb::default();
@@ -75,11 +78,15 @@ impl<'a> SkillScope<'a> {
                 rank: ranker.rank(g, e, &ctx, mod_db),
             })
             .collect();
-        for (level, sup) in crate::skill_eval::socketed_item_supported_by_gems(build, group.slot.as_deref(), skills) {
+        let slot = group.slot.as_deref();
+        let mut granted = crate::skill_eval::socketed_item_supported_by_gems(build, slot, skills);
+        granted.extend(crate::skill_eval::supports_granted_elsewhere(remote_supports, slot, group.source.as_deref(), skills));
+        for (level, sup) in granted {
             if sup.can_support(build.game, eff) && !supports.iter().any(|own| own.eff.id == sup.id) {
                 supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0.into() } });
             }
         }
+        local.extend(crate::skill_eval::mods_of_socketed_gem(build, slot, skills.gem_for_effect(&gem.gem_id, &eff.id), parser));
         let mut mana_multiplier = 1.0f64;
         let mut support_mana_reservation = None;
         for sup in &supports {
@@ -152,6 +159,10 @@ impl<'a> SkillScope<'a> {
         let inc: f64 = stats.iter().map(|&s| self.sum(mod_db, ModType::Inc, s)).sum();
         let more: f64 = stats.iter().map(|&s| self.more(mod_db, s)).product();
         (1.0 + inc / 100.0).max(0.0) * more
+    }
+
+    pub fn fixed(&self, mod_db: &ModDb, stat: StatId) -> Option<f64> {
+        self.store(mod_db).override_val(stat, &self.ctx, &mut NoopBreakdown)
     }
 
     pub fn cooldown(&self, mod_db: &ModDb, base: f64, stat: StatId) -> f64 {

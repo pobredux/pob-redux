@@ -90,14 +90,16 @@ impl DamageConversion {
     }
 
     // PoE1 keeps every damage type tag a bucket passed through along Physical, Lightning, Cold, Fire, Chaos.
-    pub fn tagged_buckets(&self, raw: [f64; TYPES]) -> [[f64; 32]; TYPES] {
+    // `more` scales damage that arrives at a type from another one; `raw` already includes it.
+    pub fn tagged_buckets(&self, raw: [f64; TYPES], more: [f64; TYPES]) -> [[f64; 32]; TYPES] {
         let mut buckets = [[0.0; 32]; TYPES];
         for (i, &amount) in raw.iter().enumerate() {
             buckets[i][1 << i] = amount;
         }
         for from in 0..TYPES {
             for tags in 1..32 {
-                let amount = buckets[from][tags];
+                let arrived = if tags == 1 << from { 1.0 } else { more[from] };
+                let amount = buckets[from][tags] * arrived;
                 if amount <= 0.0 {
                     continue;
                 }
@@ -201,7 +203,7 @@ mod tests {
         conversion.convert[PHYS][COLD] = 1.0;
         conversion.keep[PHYS] = 0.0;
         conversion.gain[COLD][FIRE] = 0.5;
-        let buckets = conversion.tagged_buckets([100.0, 0.0, 0.0, 0.0, 0.0]);
+        let buckets = conversion.tagged_buckets([100.0, 0.0, 0.0, 0.0, 0.0], [1.0; 5]);
         assert!(close(buckets[COLD][0b00101], 100.0));
         assert!(close(buckets[FIRE][0b01101], 50.0));
         assert!(close(buckets[PHYS][1], 0.0));

@@ -2,6 +2,49 @@ use redux_core::Game;
 use redux_mods::ALLIES;
 
 pub const DAMAGE_TYPES: usize = 5;
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IncomingHits {
+    pub melee: f64,
+    pub projectile: f64,
+    pub spell: f64,
+    pub spell_projectile: f64,
+}
+
+impl Default for IncomingHits {
+    fn default() -> Self {
+        Self { melee: 0.25, projectile: 0.25, spell: 0.25, spell_projectile: 0.25 }
+    }
+}
+
+impl IncomingHits {
+    pub fn from_option(kind: &str) -> Self {
+        let only = Self { melee: 0.0, projectile: 0.0, spell: 0.0, spell_projectile: 0.0 };
+        match kind {
+            "Melee" => Self { melee: 1.0, ..only },
+            "Projectile" => Self { projectile: 1.0, ..only },
+            "Spell" => Self { spell: 1.0, ..only },
+            "SpellProjectile" => Self { spell_projectile: 1.0, ..only },
+            _ => Self::default(),
+        }
+    }
+
+    pub fn attacks(self) -> f64 {
+        self.melee + self.projectile
+    }
+
+    pub fn spells(self) -> f64 {
+        self.spell + self.spell_projectile
+    }
+
+    pub fn projectiles(self) -> f64 {
+        self.projectile + self.spell_projectile
+    }
+
+    pub fn blend(self, [melee, projectile, spell, spell_projectile]: [f64; 4]) -> f64 {
+        self.melee * melee + self.projectile * projectile + self.spell * spell + self.spell_projectile * spell_projectile
+    }
+}
+
 pub const PHYSICAL: usize = 0;
 pub const LIGHTNING: usize = 1;
 pub const COLD: usize = 2;
@@ -25,6 +68,7 @@ pub struct IncomingType {
     pub resist_mult: f64,
     pub reduction: f64,
     pub reduction_max: f64,
+    pub overwhelm: f64,
     pub armour: f64,
     pub flat: f64,
     pub taken_mult: f64,
@@ -75,6 +119,7 @@ pub struct Survival {
     pub mana_before_life: bool,
     pub chaos_doubles_es: bool,
     pub shared_aegis: f64,
+    pub typed_aegis: PerType,
     pub elemental_aegis: f64,
     pub guard: f64,
     pub guard_rate: f64,
@@ -90,6 +135,7 @@ struct Pools {
     ward: f64,
     ward_active: f64,
     shared_aegis: f64,
+    typed_aegis: PerType,
     elemental_aegis: f64,
     guard: f64,
     allies: [f64; ALLIES.len()],
@@ -132,6 +178,7 @@ impl Survival {
             ward: self.ward.max(0.0),
             ward_active: if self.ward > 0.0 { 1.0 } else { 0.0 },
             shared_aegis: self.shared_aegis,
+            typed_aegis: self.typed_aegis,
             elemental_aegis: self.elemental_aegis,
             guard: self.guard,
             allies: self.allies.map(|ally| ally.life),
@@ -152,7 +199,7 @@ impl Survival {
         let hit = if self.game == Game::Poe1 { raw * kind.resist_mult } else { raw };
         let armour = self.armour_reduction(kind.armour, hit);
         let armour = if rounded { (armour * 100.0).round() / 100.0 } else { armour };
-        (armour.min(kind.reduction_max) + kind.reduction).clamp(0.0, kind.reduction_max)
+        ((armour.min(kind.reduction_max) + kind.reduction).min(kind.reduction_max) - kind.overwhelm).max(0.0)
     }
 
     fn configured_raw(&self) -> PerType {
@@ -184,6 +231,9 @@ impl Survival {
             *left = self.floor(*left - used);
             damage -= used;
         }
+        let used = damage.min(pools.typed_aegis[kind]);
+        pools.typed_aegis[kind] -= used;
+        damage -= used;
         if is_elemental(kind) {
             let used = damage.min(pools.elemental_aegis);
             pools.elemental_aegis -= used;
@@ -378,7 +428,7 @@ impl Survival {
     }
 
     fn total_left(pools: &Pools) -> f64 {
-        pools.life + pools.mana + pools.energy_shield + pools.ward + pools.shared_aegis + pools.elemental_aegis + pools.guard
+        pools.life + pools.mana + pools.energy_shield + pools.ward + pools.shared_aegis + pools.typed_aegis.iter().sum::<f64>() + pools.elemental_aegis + pools.guard
     }
 
     pub fn hits_to_die(&self, damage: &PerType, gain: Option<GainWhenHit>) -> f64 {
@@ -523,7 +573,8 @@ impl Survival {
             let protected = self.ward / (1.0 - self.ward_bypass) * self.ward_bypass;
             pool = (pool - protected).max(0.0) + pool.min(protected) / self.ward_bypass;
         }
-        pool += self.shared_aegis.max(if is_elemental(i) { self.elemental_aegis } else { 0.0 });
+        let typed = self.typed_aegis[i];
+        pool += self.shared_aegis.max(typed + if is_elemental(i) { self.elemental_aegis } else { 0.0 });
         if self.guard_rate >= 1.0 {
             pool += self.guard;
         } else if self.guard_rate > 0.0 {
@@ -549,8 +600,9 @@ impl Survival {
         if kind.taken_mult <= 0.0 || kind.resist_mult <= 0.0 {
             return f64::INFINITY;
         }
-        let kept = 1.0 - kind.reduction;
+        let kept = 1.0 - kind.reduction + kind.overwhelm;
         if kind.armour <= 0.0 && share >= 1.0 {
+            let kept = 1.0 - (kind.reduction - kind.overwhelm).max(0.0);
             return (pool / (kind.resist_mult * kept) - kind.flat).max(0.0) / kind.taken_mult;
         }
         let scale = share * kind.resist_mult;
@@ -560,7 +612,7 @@ impl Survival {
         let b = kind.armour * (kept - 1.0) - reachable * ratio;
         let c = -reachable * kind.armour;
         let raw = ((b * b - 4.0 * a * c).max(0.0).sqrt() - b) / (2.0 * a);
-        raw.min(reachable / (1.0 - kind.reduction_max)).max(reachable).floor()
+        raw.min(reachable / (1.0 - kind.reduction_max + kind.overwhelm)).max(reachable).floor()
     }
 
     fn taken_from(&self, source: usize, raw: f64) -> PerType {
@@ -603,7 +655,7 @@ impl Survival {
             let overkill = left.overkill - left.remaining;
             let mut ratio = 0.0f64;
             for (i, pool) in hit_pools.iter().enumerate() {
-                let present = damage[i] > 0.0 || self.types[source].taken_as[i] > 0.0;
+                let present = damage[i] > 0.0 || (self.game == Game::Poe2 && self.types[source].taken_as[i] > 0.0);
                 if present && *pool > 0.0 {
                     ratio = ratio.max((overkill + pool) / pool);
                 }

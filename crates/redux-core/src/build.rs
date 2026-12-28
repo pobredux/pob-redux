@@ -51,6 +51,15 @@ pub struct Gem {
     pub skill_minion_skill: Option<u32>,
     pub skill_mine_count: Option<u32>,
     pub imbued: bool,
+    #[serde(default)]
+    pub borrowed_from: Option<BorrowedSocket>,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct BorrowedSocket {
+    pub slot: String,
+    pub place_in_slot: usize,
+    pub place_in_group: usize,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -96,6 +105,7 @@ pub struct ItemSet {
     pub weapon_set: u32,
     pub slots: FxHashMap<String, u32>,
     pub active_slots: FxHashMap<String, bool>,
+    pub body_runes: Vec<(String, String)>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -183,10 +193,13 @@ impl Build {
             .or_else(|| self.config_sets.first())
     }
 
+    pub fn main_group_index(&self) -> usize {
+        let groups = self.active_skill_set_ref().map_or(0, |set| set.groups.len());
+        (self.main_socket_group as usize).min(groups).saturating_sub(1)
+    }
+
     pub fn main_group_ref(&self) -> Option<&SocketGroup> {
-        self.active_skill_set_ref()?
-            .groups
-            .get(self.main_socket_group.saturating_sub(1) as usize)
+        self.active_skill_set_ref()?.groups.get(self.main_group_index())
     }
 
     pub fn active_weapon_set(&self) -> u32 {
@@ -316,7 +329,7 @@ impl Build {
             if item_id == 0 {
                 continue;
             }
-            if !slot_active_for_weapon_set(slot, ws) {
+            if !slot_active_for_weapon_set(slot, ws) || self.lacks_abyssal_socket(set, slot) {
                 continue;
             }
             if slot.starts_with("Flask") || slot.starts_with("Charm") {
@@ -347,6 +360,22 @@ impl Build {
         }
         out.extend(self.active_jewels().into_iter().map(|(_, item)| ("Jewel", item)));
         out
+    }
+
+    fn lacks_abyssal_socket(&self, set: &ItemSet, slot: &str) -> bool {
+        let Some((parent, number)) = slot.split_once(" Abyssal Socket ") else {
+            return false;
+        };
+        let sockets = |item: &Item| -> usize {
+            item.all_mod_lines()
+                .filter_map(|line| {
+                    let lower = line.text.trim().to_ascii_lowercase();
+                    lower.strip_prefix("has ")?.split_once(" abyssal socket")?.0.parse::<usize>().ok()
+                })
+                .sum()
+        };
+        let parent = set.slots.get(parent).and_then(|id| self.items.get(id));
+        parent.map_or(0, sockets) < number.trim().parse().unwrap_or(1)
     }
 
     fn reflected_ring<'a>(&'a self, set: &ItemSet, slot: &str, item: &'a Item) -> &'a Item {
@@ -393,7 +422,7 @@ impl Build {
 }
 
 // Sinister sockets come from items, so the spec never lists them as allocated.
-const ITEM_GRANTED_SOCKETS: [NodeId; 6] = [3367, 11184, 23960, 26178, 39087, 62152];
+pub const ITEM_GRANTED_SOCKETS: [NodeId; 6] = [3367, 11184, 23960, 26178, 39087, 62152];
 
 fn extract_loadout_tags(title: &str) -> Vec<String> {
     let mut tags = Vec::new();
@@ -453,6 +482,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
     let mut in_spec = false;
     let mut in_notes = false;
     let mut in_custom_mod = false;
+    let mut legacy_custom_mods: FxHashMap<u32, String> = FxHashMap::default();
     let mut in_party_auras = false;
     let mut current_item: Option<(u32, String, FxHashMap<u32, f64>)> = None;
     let mut current_override: Option<(u32, NodeOverride)> = None;
@@ -714,6 +744,20 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             }
                         }
                     }
+                    "RuneSlot" => {
+                        if let Some(set) = build.item_sets.last_mut() {
+                            let (mut slot, mut rune) = (String::new(), String::new());
+                            for attr in e.attributes().flatten() {
+                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                match attr.key.as_ref() {
+                                    "slotName" => slot = v,
+                                    "runeName" => rune = v,
+                                    _ => {}
+                                }
+                            }
+                            set.body_runes.push((slot, rune));
+                        }
+                    }
                     "Skills" => {
                         for attr in e.attributes().flatten() {
                             if attr.key.as_ref() == "activeSkillSet" {
@@ -810,7 +854,6 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     "enableGlobal2" => gem.enable_global[1] = v == "true",
                                     "skillPart" => gem.skill_part = v.parse().ok(),
                                     "skillStageCount" => gem.skill_stage_count = v.parse().ok(),
-                                    "statSetIndex" => gem.stat_set_index = v.parse().ok(),
                                     "skillMinion" => gem.skill_minion = Some(v),
                                     "skillMinionSkill" => gem.skill_minion_skill = v.parse().ok(),
                                     "skillMineCount" => gem.skill_mine_count = v.parse().ok(),
@@ -876,6 +919,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     "Input" | "Placeholder" => {
                         if let Some(cs) = build.config_sets.last_mut() {
                             let (mut name, mut val) = (None, None);
+                            let mut raw_text = String::new();
                             for attr in e.attributes().flatten() {
                                 let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
                                 match attr.key.as_ref() {
@@ -886,11 +930,16 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                             val = Some(ConfigValue::Number(n));
                                         }
                                     }
-                                    "string" => val = Some(ConfigValue::String(v.into_owned())),
+                                    "string" => {
+                                        val = Some(ConfigValue::String(v.into_owned()));
+                                        raw_text = attr.value.to_string();
+                                    }
                                     _ => {}
                                 }
                             }
-                            if let (Some(name), Some(val)) = (name, val) {
+                            if name.as_deref() == Some("customMods") {
+                                legacy_custom_mods.insert(cs.id, quick_xml::escape::unescape(&raw_text).map_or(raw_text.clone(), |text| text.into_owned()));
+                            } else if let (Some(name), Some(val)) = (name, val) {
                                 if e.name().as_ref() == "Input" {
                                     cs.inputs.insert(name, val);
                                 } else {
@@ -1006,6 +1055,13 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
         }
     }
 
+    for cs in &mut build.config_sets {
+        if let Some(text) = legacy_custom_mods.remove(&cs.id) {
+            if cs.custom_mods.iter().all(|blk| blk.text.trim().is_empty()) {
+                cs.custom_mods = vec![CustomModBlock { title: "Default".to_string(), enabled: true, text }];
+            }
+        }
+    }
     Ok(build)
 }
 

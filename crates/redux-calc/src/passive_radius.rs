@@ -48,6 +48,28 @@ fn alternate_start(text: &str) -> Option<&str> {
         .or_else(|| between(text, "llocate Passives from the ", "'s starting point"))
 }
 
+pub(crate) fn drop_groups_of_unworn_items(build: &mut Cow<Build>) {
+    let (Some(set), Some(skill_set)) = (build.active_item_set_ref(), build.active_skill_set_ref()) else {
+        return;
+    };
+    let socketed = build.active_spec_ref().map(|spec| &spec.jewel_sockets);
+    let unworn = |group: &redux_core::SocketGroup| {
+        let from_item = group.source.as_deref().and_then(|source| source.strip_prefix("Item:"));
+        let id = from_item.and_then(|item| item.split(':').next()?.parse::<u32>().ok());
+        id.is_some_and(|id| {
+            !set.slots.values().any(|worn| *worn == id) && !socketed.is_some_and(|sockets| sockets.values().any(|own| *own == id))
+        })
+    };
+    let kept: Vec<_> = skill_set.groups.iter().filter(|group| !unworn(group)).cloned().collect();
+    if kept.len() == skill_set.groups.len() {
+        return;
+    }
+    let id = skill_set.id;
+    if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+        set.groups = kept;
+    }
+}
+
 pub(crate) fn without_orphans<'a>(build: &'a Build, tree: Option<&PassiveTree>) -> Cow<'a, Build> {
     let mut pruned = Cow::Borrowed(build);
     let (Some(tree), Some(spec), Game::Poe2) = (tree, build.active_spec_ref(), build.game) else {
@@ -93,7 +115,8 @@ fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxH
         alternate_starts.extend(alternate_start(line).and_then(|class| tree.class_start_by_name(class)));
         let label = between(line, "Non-Keystone Passive Skills in ", " Radius of allocated Keystone");
         if let Some(radius) = label.and_then(radius_of) {
-            zones.extend(allocated().filter(|n| n.kind == NodeKind::Keystone).map(|n| (n.id, (0.0, radius))));
+            // PoB keeps passives near any keystone, taken or not.
+            zones.extend(tree.nodes().iter().filter(|n| n.kind == NodeKind::Keystone).map(|n| (n.id, (0.0, radius))));
         }
     }
     starts.extend(alternate_starts.into_iter().map(|index| tree.node(index)));
@@ -154,7 +177,8 @@ impl PassiveEffects {
             .flat_map(|node| &node.stats)
             .filter_map(|line| between(line, "Non-Unique Time-Lost Jewels have ", "% increased radius")?.parse::<f64>().ok())
             .sum();
-        for (socket, jewel) in build.active_jewels() {
+        let active_jewels = build.active_jewels();
+        for &(socket, jewel) in &active_jewels {
             if !jewel.base_name.contains("Time-Lost") {
                 continue;
             }
@@ -177,6 +201,13 @@ impl PassiveEffects {
             };
             for line in jewel.all_mod_lines().map(|line| line.text.trim()) {
                 read.add_line(line, parser, 270_000 + jewel.id);
+            }
+            let scale = 1.0 + crate::env::corrupted_jewel_effect(build, Some(tree), &active_jewels, socket, jewel);
+            if scale != 1.0 {
+                for granted in [&mut read.small, &mut read.notable, &mut read.attribute].into_iter().flatten() {
+                    let digits = effects.fine_bases.iter().find(|(stat, _)| *stat == granted.stat).map(|&(_, digits)| digits);
+                    granted.value = scaled(granted.value, scale, digits);
+                }
             }
             effects.jewels.push(read);
         }

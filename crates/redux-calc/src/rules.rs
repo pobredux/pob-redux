@@ -294,10 +294,10 @@ impl GameRules {
 
     #[inline]
     pub fn armour_mitigation(&self, armour: f64, hit_damage: f64) -> f64 {
-        if armour <= 0.0 || hit_damage <= 0.0 {
+        if armour == 0.0 || hit_damage <= 0.0 {
             return 0.0;
         }
-        (armour / (armour + self.armour_hit_factor * hit_damage)).clamp(0.0, 0.90)
+        armour / (armour.abs() + self.armour_hit_factor * hit_damage)
     }
 
     #[inline]
@@ -397,10 +397,16 @@ pub struct ShrineBuff {
 pub const MAX_CRITICAL_WEAKNESS: f64 = 10.0;
 
 pub const SHRINE_BUFFS: &[ShrineBuff] = &[
-    ShrineBuff { option: "buffMassiveShrine", mods: &[("Life", ModType::Inc, 40.0)] },
-    ShrineBuff { option: "buffLesserMassiveShrine", mods: &[("Life", ModType::Inc, 20.0)] },
-    ShrineBuff { option: "buffImpenetrableShrine", mods: &[("Defences", ModType::Inc, 100.0)] },
-    ShrineBuff { option: "buffLesserImpenetrableShrine", mods: &[("Defences", ModType::Inc, 50.0)] },
+    ShrineBuff {
+        option: "buffMassiveShrine",
+        mods: &[("Life", ModType::Inc, 40.0), ("AreaOfEffect", ModType::Inc, 40.0)],
+    },
+    ShrineBuff {
+        option: "buffLesserMassiveShrine",
+        mods: &[("Life", ModType::Inc, 20.0), ("AreaOfEffect", ModType::Inc, 20.0)],
+    },
+    ShrineBuff { option: "buffImpenetrableShrine", mods: &[("Armour", ModType::Inc, 100.0), ("Evasion", ModType::Inc, 100.0), ("EnergyShield", ModType::Inc, 100.0)] },
+    ShrineBuff { option: "buffLesserImpenetrableShrine", mods: &[("Armour", ModType::Inc, 50.0), ("Evasion", ModType::Inc, 50.0), ("EnergyShield", ModType::Inc, 50.0)] },
     ShrineBuff { option: "buffBrutalShrine", mods: &[("Damage", ModType::Inc, 50.0)] },
     ShrineBuff { option: "buffLesserBrutalShrine", mods: &[("Damage", ModType::Inc, 20.0)] },
     ShrineBuff {
@@ -428,7 +434,34 @@ pub const SHRINE_BUFFS: &[ShrineBuff] = &[
         ],
     },
     ShrineBuff { option: "buffDiamondShrine", mods: &[("CritChance", ModType::Override, 100.0)] },
-    ShrineBuff { option: "buffAccelerationShrine", mods: &[("ActionSpeed", ModType::Inc, 50.0)] },
+    ShrineBuff {
+        option: "buffAccelerationShrine",
+        mods: &[("ActionSpeed", ModType::Inc, 50.0), ("ProjectileSpeed", ModType::Inc, 80.0)],
+    },
+    ShrineBuff {
+        option: "buffLesserAccelerationShrine",
+        mods: &[("ActionSpeed", ModType::Inc, 10.0), ("ProjectileSpeed", ModType::Inc, 30.0)],
+    },
+    ShrineBuff { option: "buffDivineShrine", mods: &[("DamageTaken", ModType::More, -100.0)] },
+    ShrineBuff { option: "buffEchoingShrine", mods: &[("Speed", ModType::More, 100.0), ("RepeatCount", ModType::Base, 1.0)] },
+    ShrineBuff {
+        option: "buffReplenishingShrine",
+        mods: &[("ManaRegen", ModType::Inc, 200.0), ("LifeRegenPercent", ModType::Base, 6.7)],
+    },
+    ShrineBuff {
+        option: "buffLesserReplenishingShrine",
+        mods: &[("ManaRegen", ModType::Inc, 100.0), ("LifeRegenPercent", ModType::Base, 3.3)],
+    },
+    ShrineBuff { option: "buffBloodShrineOfRats", mods: &[("ElementalDamageGainAsChaos", ModType::Base, 30.0)] },
+    ShrineBuff { option: "buffBloodShrineOfLocusts", mods: &[("DotMultiplier", ModType::Base, 30.0)] },
+    ShrineBuff {
+        option: "buffBloodShrineOfCrows",
+        mods: &[
+            ("ChaosResist", ModType::Base, 50.0),
+            ("ElementalDamageFromHitsTakenAsChaos", ModType::Base, 10.0),
+            ("PhysicalDamageFromHitsTakenAsChaos", ModType::Base, 10.0),
+        ],
+    },
     ShrineBuff { option: "buffGloomShrine", mods: &[("NonChaosDamageGainAsChaos", ModType::Base, 10.0)] },
     ShrineBuff { option: "buffGreaterFreezingShrine", mods: &[("PhysicalDamageGainAsCold", ModType::Base, 30.0)] },
     ShrineBuff { option: "buffGreaterShockingShrine", mods: &[("PhysicalDamageGainAsLightning", ModType::Base, 30.0)] },

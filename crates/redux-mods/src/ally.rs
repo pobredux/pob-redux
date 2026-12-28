@@ -5,18 +5,20 @@ pub enum Ally {
     RadianceSentinel,
     Spectres,
     Totems,
+    VaalRejuvenationTotem,
     VoidSpawn,
     StoneGolem,
     Companion,
 }
 
 // PoB drains the pools in this order.
-pub const ALLIES: [Ally; 8] = [
+pub const ALLIES: [Ally; 9] = [
     Ally::Minion,
     Ally::Mercenary,
     Ally::RadianceSentinel,
     Ally::Spectres,
     Ally::Totems,
+    Ally::VaalRejuvenationTotem,
     Ally::VoidSpawn,
     Ally::StoneGolem,
     Ally::Companion,
@@ -30,6 +32,7 @@ impl Ally {
             Self::RadianceSentinel => "takenFromRadianceSentinelBeforeYou",
             Self::Spectres => "takenFromSpectresBeforeYou",
             Self::Totems => "takenFromTotemsBeforeYou",
+            Self::VaalRejuvenationTotem => "takenFromVaalRejuvenationTotemsBeforeYou",
             Self::VoidSpawn => "takenFromVoidSpawnBeforeYou",
             Self::StoneGolem => "takenFromStoneGolemBeforeYou",
             Self::Companion => "takenFromCompanionBeforeYou",
@@ -43,6 +46,7 @@ impl Ally {
             Self::RadianceSentinel => "TotalRadianceSentinelLife",
             Self::Spectres => "TotalSpectreLife",
             Self::Totems => "TotalTotemLife",
+            Self::VaalRejuvenationTotem => "TotalVaalRejuvenationTotemLife",
             Self::VoidSpawn => "TotalVoidSpawnLife",
             Self::StoneGolem => "TotalStoneGolemLife",
             Self::Companion => "TotalCompanionLife",

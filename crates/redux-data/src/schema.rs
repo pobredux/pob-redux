@@ -45,6 +45,7 @@ pub struct ItemBaseDef {
     pub armour: Option<(u32, u32)>,
     pub evasion: Option<(u32, u32)>,
     pub energy_shield: Option<(u32, u32)>,
+    pub ward: Option<f64>,
     pub phys_min: Option<f64>,
     pub phys_max: Option<f64>,
     #[serde(default)]

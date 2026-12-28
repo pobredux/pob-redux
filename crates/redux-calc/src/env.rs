@@ -40,47 +40,102 @@ pub struct EnemyConfig {
     pub poise_threshold_more: f64,
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum BossKind {
+    None,
+    Boss,
+    Pinnacle,
+    Uber,
+}
+
+impl BossKind {
+    fn chosen(build: &Build) -> Self {
+        match build.active_config_set_ref().and_then(|cs| cs.inputs.get("enemyIsBoss")) {
+            Some(ConfigValue::String(kind)) => match kind.as_str() {
+                "None" => Self::None,
+                "Boss" => Self::Boss,
+                "Uber" => Self::Uber,
+                _ => Self::Pinnacle,
+            },
+            _ => Self::Pinnacle,
+        }
+    }
+}
+
+const MAX_ENEMY_LEVEL: u32 = 85;
+pub(crate) const POE1_CLASSES: [&str; 7] = ["Scion", "Marauder", "Ranger", "Witch", "Duelist", "Templar", "Shadow"];
+
 impl EnemyConfig {
-    pub fn for_game_and_level(rules: GameRules, level: u32) -> Self {
-        let lvl = level.clamp(1, 85);
-        let (is_boss, ele_res, ele_pen, phys_dmg, ele_dmg, chaos_dmg) = match rules.game {
-            Game::Poe1 => {
-                let d = (rules.monster_damage(lvl) * 1.5).round();
-                (false, 0.0, 0.0, d, 0.0, 0.0)
-            }
-            Game::Poe2 => {
-                let d = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
-                (true, 50.0, 3.0, d, d, (d * 0.40).round())
-            }
+    fn for_boss(rules: GameRules, kind: BossKind, level_input: Option<u32>, character_level: u32) -> Self {
+        let poe1 = rules.game == Game::Poe1;
+        let floor = match (kind, poe1) {
+            (BossKind::None | BossKind::Boss, _) => None,
+            (BossKind::Pinnacle, true) => Some(84),
+            (BossKind::Uber, true) => Some(85),
+            (_, false) => Some(82),
+        };
+        let level = level_input.or(floor).unwrap_or(character_level).clamp(1, MAX_ENEMY_LEVEL);
+        let scaled_level = level.max(floor.unwrap_or(1));
+        let damage_share = match kind {
+            BossKind::None if poe1 => 1.0,
+            BossKind::None => 1.0 / 4.40,
+            BossKind::Boss => 4.0 / 4.40,
+            BossKind::Pinnacle => 8.0 / 4.40,
+            BossKind::Uber => 10.0 / 4.25,
+        };
+        let damage = (rules.monster_damage(scaled_level) * 1.5 * damage_share).round();
+        let physical_only = poe1 && kind == BossKind::None;
+        let elemental_damage = if physical_only { 0.0 } else { damage };
+        let chaos_damage = (elemental_damage / if kind == BossKind::Uber { 4.0 } else { 2.5 }).round();
+        let (elemental_resist, chaos_resist) = match (kind, poe1) {
+            (BossKind::None, _) => (0.0, 0.0),
+            (BossKind::Boss, true) => (40.0, 25.0),
+            (BossKind::Boss, false) => (30.0, 0.0),
+            (_, true) => (50.0, 30.0),
+            (_, false) => (50.0, 0.0),
+        };
+        let penetration = match kind {
+            BossKind::None | BossKind::Boss => 0.0,
+            BossKind::Pinnacle => 3.0,
+            BossKind::Uber => 8.0,
+        };
+        let (armour_scale, evasion_scale) = match kind {
+            BossKind::None | BossKind::Boss => (1.0, 1.0),
+            BossKind::Pinnacle => (1.5, 1374.0 / 1100.0),
+            BossKind::Uber => (1.25, 816.0 / 700.0),
         };
         Self {
-            level: lvl,
-            is_boss,
-            armour: rules.monster_armour(lvl),
-            evasion: rules.monster_evasion(lvl),
-            accuracy: rules.monster_accuracy(lvl),
-            phys_damage: phys_dmg,
-            fire_damage: ele_dmg,
-            cold_damage: ele_dmg,
-            lightning_damage: ele_dmg,
-            chaos_damage: chaos_dmg,
+            level,
+            is_boss: kind != BossKind::None,
+            armour: (rules.monster_armour(scaled_level) * armour_scale).round(),
+            evasion: (rules.monster_evasion(scaled_level) * evasion_scale).round(),
+            accuracy: rules.monster_accuracy(level),
+            phys_damage: damage,
+            fire_damage: elemental_damage,
+            cold_damage: elemental_damage,
+            lightning_damage: elemental_damage,
+            chaos_damage,
             crit_chance: 5.0,
             crit_damage: 30.0,
-            fire_resist: ele_res,
-            cold_resist: ele_res,
-            lightning_resist: ele_res,
-            chaos_resist: 0.0,
-            fire_pen: ele_pen,
-            cold_pen: ele_pen,
-            lightning_pen: ele_pen,
-            poise_threshold_more: 6.0 * 9.38,
+            fire_resist: elemental_resist,
+            cold_resist: elemental_resist,
+            lightning_resist: elemental_resist,
+            chaos_resist,
+            fire_pen: penetration,
+            cold_pen: penetration,
+            lightning_pen: penetration,
+            poise_threshold_more: match kind {
+                BossKind::None => 1.0,
+                BossKind::Boss => 6.0 * 3.13,
+                BossKind::Pinnacle | BossKind::Uber => 6.0 * 9.38,
+            },
         }
     }
 }
 
 impl Default for EnemyConfig {
     fn default() -> Self {
-        Self::for_game_and_level(GameRules::for_game(Game::Poe2), 82)
+        Self::for_boss(GameRules::for_game(Game::Poe2), BossKind::Pinnacle, None, 82)
     }
 }
 
@@ -96,6 +151,13 @@ pub struct CombatConfig {
     pub rage_stacks: f64,
     pub tailwind_stacks: f64,
     pub self_chill: Option<f64>,
+    pub self_frozen: bool,
+    pub enemy_block_chance: f64,
+    pub enemy_brittle_effect: f64,
+    pub enemy_phys_overwhelm: f64,
+    pub broken_armour: f64,
+    pub ignites_on_enemy: f64,
+    pub bleeds_on_enemy: f64,
     pub sands_of_time_speed: f64,
     pub configured_low_life: bool,
     pub withered_stacks: f64,
@@ -113,6 +175,7 @@ pub struct CombatConfig {
     pub intensity_stacks: Option<f64>,
     pub overloaded_intensity: Option<f64>,
     pub inspiration_charges: Option<f64>,
+    pub feeding_frenzy: bool,
     pub trauma_stacks: Option<f64>,
     pub attached_brands: f64,
     pub scorch_val: f64,
@@ -125,6 +188,8 @@ pub struct CombatConfig {
     pub enemy_chill_effect: f64,
     pub enemy_sap_effect: f64,
     pub enemy_debilitated: bool,
+    pub enemy_malignant_madness: bool,
+    pub incoming_hits: crate::survival::IncomingHits,
     pub override_fortification: Option<f64>,
     pub override_totems_summoned: Option<f64>,
     pub enemy_resists: [Option<f64>; 3],
@@ -146,8 +211,18 @@ pub struct RepeatStrikes {
     pub more_speed: f64,
 }
 
+#[derive(Clone, Copy, Debug, serde::Serialize)]
+pub struct ChargeDamage {
+    pub kind: usize,
+    pub is_max: bool,
+    pub per_charge: f64,
+    pub charges: redux_mods::StatId,
+}
+
 #[derive(Clone, Debug, serde::Serialize)]
 pub struct SkillInput {
+    pub charge_damage: Vec<ChargeDamage>,
+    pub sacrificed_life_as_chaos: f64,
     pub trauma_duration: f64,
     pub trauma_limit: f64,
     pub trauma_stacks: Option<f64>,
@@ -186,6 +261,8 @@ pub struct SkillInput {
     pub base_speed: f64,
     pub dps_multiplier: f64,
     pub hits_with_both_weapons: bool,
+    pub ailment_speed: Option<f64>,
+    pub explode_chance: Option<f64>,
     #[serde(skip)]
     pub off_hand: Option<OffHandWeapon>,
     pub weapon_accuracy_flat: f64,
@@ -201,6 +278,8 @@ pub struct SkillInput {
     pub trigger_rate: Option<f64>,
     #[serde(skip)]
     pub meta_trigger: Option<Box<crate::meta_trigger::MetaTrigger>>,
+    #[serde(skip)]
+    pub link_trigger: Option<Box<crate::link_trigger::LinkTrigger>>,
     pub is_triggered: bool,
     pub is_minion: bool,
     pub eviscerate_strikes_per_charge: f64,
@@ -211,7 +290,10 @@ pub struct SkillInput {
     pub costs_mana_per_second: bool,
     pub cost_multiplier: f64,
     pub rf_life_mult: f64,
+    pub rf_mana_mult: f64,
     pub rf_es_mult: f64,
+    pub life_as_base_chaos: f64,
+    pub es_as_base_chaos: f64,
     pub crossbow_reload_time: f64,
     pub crossbow_bolt_count: f64,
     pub min_channel_time: f64,
@@ -227,22 +309,31 @@ pub struct SkillInput {
     pub aggravates_bleeding: bool,
     pub triggered_by_trap: bool,
     pub base_poison_duration: f64,
+    pub base_bleed_duration: f64,
     pub no_hit_damage: bool,
+    pub deals_no_damage: bool,
+    pub unusable: bool,
+    pub no_use_time: bool,
+    pub crit_recently: Option<CondId>,
     pub heavy_stun_boost_rate: f64,
     pub fake_hit_ailment: Option<FakeHitAilment>,
     pub poison_pile: PoisonPile,
     pub hit_interval: f64,
     pub min_hit_interval: f64,
     pub is_slam: bool,
+    pub never_exertable: bool,
+    pub no_aftershocks: bool,
     pub is_strike: bool,
     pub ancestors_copy: bool,
     pub cadence: Option<HitCadence>,
     pub projectile_rule: ProjectileRule,
+    pub rule: Option<Box<crate::skill_rules::SkillRule>>,
     pub ticks: Option<SkillTicks>,
     pub ramping_jumps: Option<(SkillTicks, f64)>,
     pub crit_pulse: Option<(f64, f64)>,
     pub embers: Option<(f64, f64)>,
-    pub pact: Option<crate::skill_eval::PactKind>,
+    pub pacts: Vec<crate::skill_eval::PactKind>,
+    pub is_beam_chain: bool,
     pub poison_is_skill_effect: bool,
     pub bleed_is_skill_effect: bool,
 }
@@ -266,9 +357,11 @@ pub enum PoisonPile {
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
 pub enum HitCadence {
     Fixed(f64),
+    FasterPer100Mana(f64, f64),
     HitRate(f64),
     Scaled(f64),
     Casts(f64),
+    CastSpeed(f64),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
@@ -338,6 +431,8 @@ impl Default for SkillInput {
             base_speed: 1.4,
             dps_multiplier: 1.0,
             hits_with_both_weapons: false,
+            ailment_speed: None,
+            explode_chance: None,
             off_hand: None,
             weapon_accuracy_flat: 0.0,
             is_channeled: false,
@@ -351,6 +446,7 @@ impl Default for SkillInput {
             stored_uses: 1.0,
             trigger_rate: None,
             meta_trigger: None,
+            link_trigger: None,
             is_triggered: false,
             is_minion: false,
             eviscerate_strikes_per_charge: 0.0,
@@ -361,7 +457,12 @@ impl Default for SkillInput {
             costs_mana_per_second: false,
             cost_multiplier: 1.0,
             rf_life_mult: 0.0,
+            rf_mana_mult: 0.0,
             rf_es_mult: 0.0,
+            life_as_base_chaos: 0.0,
+            charge_damage: Vec::new(),
+            sacrificed_life_as_chaos: 0.0,
+            es_as_base_chaos: 0.0,
             crossbow_reload_time: 0.0,
             crossbow_bolt_count: 1.0,
             min_channel_time: 0.0,
@@ -377,22 +478,31 @@ impl Default for SkillInput {
             aggravates_bleeding: false,
             triggered_by_trap: false,
             base_poison_duration: 2.0,
+            base_bleed_duration: 5.0,
             no_hit_damage: false,
+            deals_no_damage: false,
+            unusable: false,
+            no_use_time: false,
+            crit_recently: None,
             heavy_stun_boost_rate: 0.0,
             fake_hit_ailment: None,
             poison_pile: PoisonPile::default(),
             hit_interval: 0.0,
             min_hit_interval: 0.0,
             is_slam: false,
+            never_exertable: false,
+            no_aftershocks: false,
             is_strike: false,
             ancestors_copy: false,
             cadence: None,
             projectile_rule: ProjectileRule::None,
+            rule: None,
             ticks: None,
             ramping_jumps: None,
             crit_pulse: None,
             embers: None,
-            pact: None,
+            pacts: Vec::new(),
+            is_beam_chain: false,
             poison_is_skill_effect: false,
             bleed_is_skill_effect: false,
         }
@@ -445,6 +555,7 @@ pub struct CalcedBase {
     pub other_def: SlotDefence,
     pub gear_spirit: f64,
     pub gear_ward: f64,
+    pub shield_ward: f64,
     pub gear_block: f64,
     pub main_weapon_crit: f64,
     pub main_weapon_phys: (f64, f64),
@@ -471,9 +582,17 @@ pub struct CalcedBase {
     pub boosted: Option<CondId>,
     pub empowered: Option<CondId>,
     pub leeching_energy_shield: Option<CondId>,
+    pub leeching_life: Option<CondId>,
+    pub has_max_fortification: Option<redux_mods::StatId>,
+    pub fortified_flag: Option<redux_mods::StatId>,
+    pub enemy_debilitated: Option<CondId>,
     pub bleed_aggravated: Option<CondId>,
     pub enemy_slowed: Option<CondId>,
     pub maximum_rage: Option<CondId>,
+    pub can_apply_exposure: [Option<CondId>; 3],
+    pub exposed: [Option<CondId>; 3],
+    pub exposure_applied: Option<CondId>,
+    pub chill_multiplier: Option<redux_mods::StatId>,
     pub mana_burn_possible: Option<CondId>,
     pub minion: Option<Box<crate::minion::MinionBase>>,
     pub ally_lives: crate::ally_life::AllyLives,
@@ -518,7 +637,11 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
-        let connected = crate::passive_radius::without_orphans(build, tree);
+        let mut connected = crate::passive_radius::without_orphans(build, tree);
+        crate::passive_radius::drop_groups_of_unworn_items(&mut connected);
+        if let Some(skills) = skills {
+            crate::gear_state::move_to_usable_sets(&mut connected, tree, bases, skills);
+        }
         let build = connected.as_ref();
         let mut other_sets: Vec<WeaponSetContext> = Vec::new();
         if skills.is_some() {
@@ -540,9 +663,20 @@ impl CalcedBase {
         if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
             base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
         }
+        if let (Some(link), Some(skills)) = (base.skill.link_trigger.take(), skills) {
+            if let Some(rate) = link.rate(&base, build, skills, |source| stage(source).ok()) {
+                base.skill.trigger_rate = Some(rate);
+                base.skill.no_use_time = false;
+                base.skill.show_average = false;
+                base.skill.cooldown = 0.0;
+            }
+        }
+        if let Some(id) = parser.cond_id("MercenaryLifeHigherThanYours") {
+            base.ctx.set_condition(id, true);
+        }
         if let Some(skills) = skills {
             base.ally_lives =
-                crate::ally_life::AllyLives::resolve(&base, build, skills, parser, |summoner| stage(summoner).ok());
+                crate::ally_life::AllyLives::resolve(&base, build, tree, skills, parser, |summoner| stage(summoner).ok());
         }
         base
     }
@@ -571,9 +705,10 @@ impl CalcedBase {
         let mut other_def = SlotDefence::default();
         let mut gear_spirit = 0.0;
         let mut gear_ward = 0.0;
+        let mut shield_ward = 0.0;
         let mut gear_block = 0.0;
         let mut movement_penalty = 0.0;
-        let mut onslaught_scale = 1.0f64;
+        let mut flask_onslaught_scale: Option<f64> = None;
         let mut weapon_skill = skill;
         let mut main_weapon: Option<LocalWeaponStats> = None;
         let mut offhand_weapon: Option<(LocalWeaponStats, &str)> = None;
@@ -589,7 +724,12 @@ impl CalcedBase {
                 spec.resolved_stat_lines(tree, ws, &build.class_name, &build.ascend_class_name);
             conquest = Conquest::find(build, spec, tree, bases);
             conquest.rewrite(&mut resolved_nodes);
-            let granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
+            let mut granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
+            if build.game == Game::Poe1 {
+                let worn_lines = build.equipped_items().into_iter().flat_map(|(_, item)| item.all_mod_lines());
+                let anointed = worn_lines.filter_map(|line| tree.notable_by_name(line.text.trim().strip_prefix("Allocates ")?));
+                granting.extend(anointed.map(|node| node.id));
+            }
             let mut jewel_rule_lines = resolved_nodes.clone();
             if let Some(node) = forbidden_notable(build, tree) {
                 jewel_rule_lines.extend(node.stats.iter().map(|line| (node.id, line.clone())));
@@ -600,19 +740,25 @@ impl CalcedBase {
                 RadiusRules::default()
             };
             let mut node_attributes: rustc_hash::FxHashMap<u32, [f64; 3]> = rustc_hash::FxHashMap::default();
+            let conquest_radius = if build.game == Game::Poe1 { 1800.0 } else { 1260.0 };
             let timeless_sockets: Vec<(u32, &'static [&'static str])> = build
                 .active_jewels()
                 .into_iter()
                 .filter(|_| conquest.nodes.is_empty())
                 .filter_map(|(sid, item)| {
-                    let repl = timeless_conqueror_keystone_stats(item)?;
+                    let repl = match build.game {
+                        Game::Poe1 => timeless_conqueror_keystone_stats(item)?,
+                        Game::Poe2 => poe2_conqueror_keystone_stats(item)?,
+                    };
                     Some((sid, repl))
                 })
                 .collect();
             let mut masteries: std::collections::BTreeMap<&str, f64> = std::collections::BTreeMap::new();
             for node in spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)) {
                 if node.kind == redux_core::NodeKind::Mastery {
-                    *masteries.entry(node.name.as_str()).or_default() += 1.0;
+                    let replaced = spec.node_overrides.contains_key(&node.id);
+                    let name = if replaced { "Runegraft Mastery" } else { node.name.as_str() };
+                    *masteries.entry(name).or_default() += 1.0;
                 }
             }
             mastery_counts.extend(
@@ -621,6 +767,14 @@ impl CalcedBase {
             mastery_counts.extend(
                 parser.named_multiplier("AllocatedMastery").map(|stat| (stat, masteries.values().sum::<f64>())),
             );
+            let notables = resolved_nodes
+                .iter()
+                .map(|(id, _)| *id)
+                .collect::<std::collections::BTreeSet<_>>()
+                .into_iter()
+                .filter(|&id| tree.node_by_id(id).is_some_and(|n| n.kind == redux_core::NodeKind::Notable))
+                .count() as f64;
+            mastery_counts.extend(parser.named_multiplier("AllocatedNotable").map(|stat| (stat, notables)));
             let connected = spec
                 .allocated
                 .iter()
@@ -642,7 +796,7 @@ impl CalcedBase {
                         .is_some_and(|n| n.kind == redux_core::NodeKind::Keystone)
                     && timeless_sockets
                         .iter()
-                        .any(|&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= 1800.0))
+                        .any(|&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= conquest_radius))
                 {
                     continue;
                 }
@@ -666,7 +820,7 @@ impl CalcedBase {
                 {
                     if let Some(&(_, repl_lines)) = timeless_sockets
                         .iter()
-                        .find(|&&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= 1800.0))
+                        .find(|&&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= conquest_radius))
                     {
                         if conquered_keystones.insert(node_id) {
                             for &rline in repl_lines {
@@ -679,7 +833,7 @@ impl CalcedBase {
                     }
                 }
                 let mut parsed = parser.parse_line(line, node_id);
-                if !parsed.recognized {
+                if parsed.mods.is_empty() {
                     let mut joined = line.trim().to_string();
                     let following = resolved_nodes[idx_node + 1..].iter().take_while(|(id, _)| *id == node_id);
                     for (offset, (_, next)) in following.enumerate() {
@@ -692,8 +846,10 @@ impl CalcedBase {
                         }
                     }
                 }
+                let is_mastery = tree.node_by_id(node_id).is_some_and(|n| n.kind == redux_core::NodeKind::Mastery);
                 let conversions = conversions.iter().filter(|c| {
-                    !conquest.nodes.contains_key(&node_id)
+                    !is_mastery
+                        && !conquest.nodes.contains_key(&node_id)
                         && tree.node_distance(node_id, c.socket).is_some_and(|d| d <= c.radius)
                 });
                 for conversion in conversions {
@@ -712,8 +868,12 @@ impl CalcedBase {
                 }
                 idx_node += 1;
             }
-            apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut mod_db);
-            apply_radius_jewels(build, spec, tree, &conquest, &granting, parser, &mut mod_db);
+            let cluster_notables = apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut mod_db);
+            let notable_stat = parser.named_multiplier("AllocatedNotable");
+            for (_, count) in mastery_counts.iter_mut().filter(|(stat, _)| Some(*stat) == notable_stat) {
+                *count += cluster_notables as f64;
+            }
+            apply_radius_jewels(build, spec, tree, &conquest, &granting, &scales, parser, &mut mod_db);
             if build.game == Game::Poe1 {
                 apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &node_attributes, parser, &mut mod_db);
                 apply_plain_jewel_grants(build, tree, &conquest, &granting, &jewel_rule_lines, parser, &mut mod_db);
@@ -728,6 +888,23 @@ impl CalcedBase {
         let can_use_bonded = mod_db
             .overlay(&[])
             .flag(parser.stats.can_use_bonded, &EvalContext::default());
+
+        if let (Some(spec), Some(set), Some(bases)) = (build.active_spec_ref(), build.active_item_set_ref(), bases) {
+            let takes_runes = |id: &u32| {
+                tree.and_then(|t| t.node_by_id(*id))
+                    .is_some_and(|node| node.stats.iter().any(|line| line.contains("tattoo Runes onto your body")))
+            };
+            if spec.allocated.iter().any(takes_runes) {
+                for (slot, name) in &set.body_runes {
+                    let place = slot.split(" Rune #").next().unwrap_or(slot).to_ascii_lowercase();
+                    let fits = |m: &&redux_data::runes::AugmentMods| m.fits_body && (m.slot == place || m.slot == "armour");
+                    let rune = bases.runes.get(name).and_then(|mods| mods.iter().find(fits));
+                    for (_, line) in rune.into_iter().flat_map(|m| &m.lines) {
+                        mod_db.extend(parser.parse_line(line, 220_000).mods);
+                    }
+                }
+            }
+        }
 
         let equipped = build.equipped_items();
         let jewels = build.active_jewels();
@@ -745,6 +922,10 @@ impl CalcedBase {
         let mut quiver_mods: Vec<Modifier> = Vec::new();
         let mut glove_mods: Vec<Modifier> = Vec::new();
         let mut boot_mods: Vec<Modifier> = Vec::new();
+        let mut wand_mods: Vec<Modifier> = Vec::new();
+        let mut legacy_lines: Vec<String> = Vec::new();
+        let energy_blade = build.game == Game::Poe1
+            && skills.is_some_and(|skills| crate::skill_eval::energy_blade_active(build, skills));
         let mut using_shield = false;
         let mut has_weapon1 = false;
         let mut has_weapon2_weapon = false;
@@ -834,7 +1015,12 @@ impl CalcedBase {
                 _ => None,
             };
             let mut held_mods: Vec<Modifier> = Vec::new();
-            let item_lines: Vec<_> = item.all_mod_lines().collect();
+            let replaced_by_energy_blade = energy_blade
+                && is_weapon_item
+                && matches!(slot, "Weapon 1" | "Weapon 1 Swap" | "Weapon 2" | "Weapon 2 Swap")
+                && base_def.is_some_and(|b| b.item_class != "Bow");
+            w_acc.no_phys = replaced_by_energy_blade;
+            let item_lines: Vec<_> = item.all_mod_lines().filter(|_| !replaced_by_energy_blade).collect();
             let mut l_idx = 0usize;
             while l_idx < item_lines.len() {
                 let line = item_lines[l_idx];
@@ -894,8 +1080,7 @@ impl CalcedBase {
                     if let Some((tree, node)) = tree.and_then(|t| Some((t, t.notable_by_name(notable_name)?))) {
                         if granted_passives.insert(node.id) {
                             let lines = conquest.granted_by(node);
-                            let mut mods: Vec<Modifier> =
-                                lines.iter().flat_map(|l| parser.parse_line(l, 200_000 + node.id).mods).collect();
+                            let mut mods = parse_wrapped_lines(parser, &lines, 200_000 + node.id);
                             passive_effects.apply(node, tree, &mut mods);
                             mod_db.extend(mods);
                         }
@@ -916,8 +1101,17 @@ impl CalcedBase {
                     continue;
                 }
                 if is_armour_item
-                    && apply_local_armour_mod(text, is_shield, item.ward.is_some(), &mut loc)
+                    && apply_local_armour_mod(text, is_shield, item.ward.is_some() || base_def.is_some_and(|b| b.ward.is_some()), &mut loc)
                 {
+                    continue;
+                }
+                let hand_line = [(" Damage in Main Hand", "Weapon 1"), (" Damage in Off Hand", "Weapon 2")]
+                    .into_iter()
+                    .find_map(|(suffix, hand)| Some((text.strip_suffix(suffix)?, slot.starts_with(hand))));
+                if let Some((added, in_this_hand)) = hand_line {
+                    if in_this_hand {
+                        apply_local_weapon_mod(&format!("{added} Damage"), &mut w_acc);
+                    }
                     continue;
                 }
                 if is_weapon_item && apply_local_weapon_mod(text, &mut w_acc) {
@@ -991,6 +1185,9 @@ impl CalcedBase {
                 }
                 for mut m in parsed.mods {
                     count_own_sockets(&mut m, parser, item);
+                    if !count_own_jewels(&mut m, parser, &equipped, slot) {
+                        continue;
+                    }
                     if let (Some(generic), Some(hand)) = (generic_hand, slot_hand) {
                         for tag in &mut m.tags {
                             if let ModTag::Condition { id, .. } = tag {
@@ -1003,7 +1200,8 @@ impl CalcedBase {
                     if let Some(id) = slot_hand.filter(|_| m.stat == parser.stats.weapon_max_light_pct_of_es) {
                         m.tags.push(ModTag::Condition { id, neg: false });
                     }
-                    if let Some(id) = slot_hand.filter(|_| is_weapon_item && is_hand_local(&m, parser, build.game)) {
+                    if let Some(id) = slot_hand
+                        .filter(|_| is_weapon_item && !lower_text.contains("global") && is_hand_local(&m, parser, build.game)) {
                         m.tags.push(ModTag::Condition { id, neg: false });
                     }
                     if socket_mult > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
@@ -1047,6 +1245,8 @@ impl CalcedBase {
                 glove_mods = item_mods_added;
             } else if slot == "Boots" {
                 boot_mods = item_mods_added;
+            } else if is_weapon_item && base_def.is_some_and(|b| b.item_class == "Wand") {
+                wand_mods.extend(item_mods_added);
             }
 
             let mut item_def = SlotDefence::default();
@@ -1061,7 +1261,11 @@ impl CalcedBase {
                     let qual = if loc.no_quality_defences { 1.0 } else { 1.0 + item.quality as f64 / 100.0 };
                     let base_arm = interp_base(b.armour, item.armour_percentile);
                     let base_eva = interp_base(b.evasion, item.evasion_percentile);
-                    let base_es = interp_base(b.energy_shield, item.es_percentile);
+                    let base_es = if build.game == Game::Poe1 && WITHOUT_ENERGY_SHIELD.contains(&item.name.as_str()) {
+                        0.0
+                    } else {
+                        interp_base(b.energy_shield, item.es_percentile)
+                    };
 
                     let arm_flat = base_arm + loc.armour_flat;
                     if arm_flat > 0.0 {
@@ -1082,7 +1286,8 @@ impl CalcedBase {
                         let b_total = ((blk as f64 + loc.block_flat)
                             * (1.0 + loc.block_inc / 100.0).max(0.0))
                         .floor();
-                        gear_block += b_total.max(0.0);
+                        let no_block = item.all_mod_lines().any(|line| line.text.trim() == "No Chance to Block");
+                        gear_block += if no_block { 0.0 } else { b_total.max(0.0) };
                     }
                     movement_penalty += b.movement_penalty;
                 } else {
@@ -1114,21 +1319,30 @@ impl CalcedBase {
             target.evasion += item_def.evasion;
             target.energy_shield += item_def.energy_shield;
 
-            if let Some(w) = item.ward {
-                gear_ward += w;
+            match base_def.filter(|_| build.game == Game::Poe2 && is_armour_item) {
+                Some(base) => {
+                    let flat = base.ward.unwrap_or(0.0) + loc.ward_flat + (loc.ward_per_level * build.level as f64).floor();
+                    let quality = if loc.no_quality_defences { 1.0 } else { 1.0 + item.quality as f64 / 100.0 };
+                    gear_ward += (flat * (1.0 + loc.ward_inc / 100.0) * quality).round();
+                }
+                None => {
+                    let ward = item.ward.unwrap_or(0.0);
+                    gear_ward += ward;
+                    if slot.starts_with("Weapon 2") {
+                        shield_ward += ward;
+                    }
+                }
             }
-            gear_ward += ((loc.ward_per_level * build.level as f64).floor() * (1.0 + item.quality as f64 / 100.0)).round();
             if let Some(sp) = base_def.and_then(|b| b.spirit) {
-                let qual = 1.0 + item.quality as f64 / 100.0;
-                gear_spirit +=
-                    ((sp + loc.spirit_flat) * (1.0 + loc.spirit_inc / 100.0).max(0.0) * qual)
-                        .round();
+                if !item.all_mod_lines().any(|line| line.text.eq_ignore_ascii_case("Has no Spirit")) {
+                    gear_spirit += ((sp + loc.spirit_flat) * (1.0 + loc.spirit_inc / 100.0).max(0.0)).round();
+                }
             } else if let Some(sp) = item.spirit {
                 gear_spirit += sp;
             }
 
-            if build.game == Game::Poe2 && item.name == "Mageblood" {
-                apply_poe2_mageblood_legacies(item, parser, &mut mod_db);
+            if build.game == Game::Poe2 && item.all_mod_lines().any(|line| line.text.trim().starts_with("Legacy of ")) {
+                legacy_lines.extend(item.all_mod_lines().map(|line| line.text.trim().to_string()));
             }
 
             if matches!(slot, "Weapon 1" | "Weapon 1 Swap" | "Weapon 1 Set 3") && is_weapon_item {
@@ -1195,6 +1409,16 @@ impl CalcedBase {
         ctx.set_condition(parser.conds.using_wand, using_wand);
         if build.game == Game::Poe2 {
             ctx.set_condition(parser.conds.using_flask, !active_flasks.is_empty());
+            let holds = |amount: fn(&ItemBaseDef) -> f64| {
+                active_flasks.iter().any(|(_, _, base)| base.is_some_and(|base| amount(base) > 0.0))
+            };
+            let kinds =
+                [("UsingLifeFlask", holds(|base| base.flask_life)), ("UsingManaFlask", holds(|base| base.flask_mana))];
+            for (name, used) in kinds {
+                if let Some(cond) = parser.cond_id(name).filter(|_| used) {
+                    ctx.set_condition(cond, true);
+                }
+            }
             if let Some(cond) = parser.cond_id(&format!("WeaponSet{}", build.active_weapon_set())) {
                 ctx.set_condition(cond, true);
             }
@@ -1204,8 +1428,9 @@ impl CalcedBase {
             ctx.set_stat_value(st, count);
         }
 
-        let default_enemy_lvl = build.level.clamp(1, 84);
-        let mut enemy = EnemyConfig::for_game_and_level(rules, default_enemy_lvl);
+        let boss_kind = BossKind::chosen(build);
+        let enemy_level = crate::skill_eval::config_number(build, "enemyLevel").filter(|&level| level > 0.0);
+        let mut enemy = EnemyConfig::for_boss(rules, boss_kind, enemy_level.map(|level| level as u32), build.level);
         let mut combat = CombatConfig {
             dual_wielding,
             ..CombatConfig::default()
@@ -1219,8 +1444,34 @@ impl CalcedBase {
                     continue;
                 }
                 for line in blk.text.lines() {
+                    let text = line.trim();
+                    let granted = text.strip_prefix("Allocates ").and_then(|name| Some((tree?, tree?.notable_by_name(name)?)));
+                    if let Some((tree, node)) = granted {
+                        if granted_passives.insert(node.id) {
+                            let lines = conquest.granted_by(node);
+                            let mut mods = parse_wrapped_lines(parser, &lines, 200_000 + node.id);
+                            passive_effects.apply(node, tree, &mut mods);
+                            mod_db.extend(mods);
+                        }
+                        continue;
+                    }
+                    if let Some(keystone) = tree.and_then(|t| t.keystone_by_name(text)) {
+                        for line in &keystone.stats {
+                            mod_db.extend(parser.parse_line(line, 205_000 + keystone.id).mods);
+                        }
+                        continue;
+                    }
+                    if let Some(lines) = bases.and_then(|b| b.timeless.keystone_lines(text)) {
+                        for line in lines {
+                            mod_db.extend(parser.parse_line(line, 205_000).mods);
+                        }
+                        continue;
+                    }
+                    if build.game == Game::Poe2 && text.starts_with("Legacy of ") {
+                        legacy_lines.push(text.to_string());
+                    }
                     let mut parsed = parser.parse_line(line, 900_000);
-                    let lower = line.trim().to_ascii_lowercase();
+                    let lower = text.to_ascii_lowercase();
                     let only_allies = shares_only_with_allies(&lower) && build.game == Game::Poe1;
                     if only_allies {
                         parsed = parser.parse_line(&format!("{ALLY_LINE}{lower}"), 900_000);
@@ -1231,11 +1482,11 @@ impl CalcedBase {
                     mod_db.extend(parsed.mods.into_iter().filter(|m| !only_allies || m.stat.minion_stat().is_some()));
                 }
             }
-            let fixed_level = matches!(cs.inputs.get("enemyIsBoss"), Some(ConfigValue::String(boss)) if boss == "None" || boss == "Boss");
+            let boss_skill = matches!(cs.inputs.get("presetBossSkills"), Some(ConfigValue::String(skill)) if skill != "None");
             apply_config_map(
                 &cs.placeholders,
                 rules,
-                !fixed_level,
+                boss_skill,
                 false,
                 &mut ctx,
                 &mut enemy,
@@ -1256,13 +1507,22 @@ impl CalcedBase {
                 &mut chaos_resist_penalty,
                 parser,
             );
-        }
-
-        let boss_chosen = build
-            .active_config_set_ref()
-            .is_some_and(|cs| cs.inputs.contains_key("enemyIsBoss"));
-        if build.game == Game::Poe1 && !boss_chosen {
-            enemy.is_boss = true;
+            if boss_skill {
+                for (option, value) in [
+                    ("enemyPhysicalDamage", &mut enemy.phys_damage),
+                    ("enemyLightningDamage", &mut enemy.lightning_damage),
+                    ("enemyColdDamage", &mut enemy.cold_damage),
+                    ("enemyFireDamage", &mut enemy.fire_damage),
+                    ("enemyChaosDamage", &mut enemy.chaos_damage),
+                    ("enemyLightningPen", &mut enemy.lightning_pen),
+                    ("enemyColdPen", &mut enemy.cold_pen),
+                    ("enemyFirePen", &mut enemy.fire_pen),
+                ] {
+                    if !cs.placeholders.contains_key(option) && !cs.inputs.contains_key(option) {
+                        *value = 0.0;
+                    }
+                }
+            }
         }
 
         if let Some(stat) = parser.named_multiplier("MergedFragments") {
@@ -1286,9 +1546,7 @@ impl CalcedBase {
             ctx.set_condition(parser.conds.enemy_rare_or_unique, true);
         }
         if let Some(id) = parser.cond_id("EnemyPinnacleBoss") {
-            let chosen = build.active_config_set_ref().and_then(|cs| cs.inputs.get("enemyIsBoss"));
-            let lesser = matches!(chosen, Some(ConfigValue::String(kind)) if kind == "Boss" || kind == "None");
-            ctx.set_condition(id, enemy.is_boss && !lesser);
+            ctx.set_condition(id, matches!(boss_kind, BossKind::Pinnacle | BossKind::Uber));
         }
 
         if let Some(stat) = parser.named_multiplier("LifeFlaskRecovery") {
@@ -1308,10 +1566,14 @@ impl CalcedBase {
         }
         let mut max_life_flask_recovery = 0.0f64;
         apply_embraced_madness(build, parser, &ctx, &mut mod_db);
+        apply_damage_to_aura_effect(parser, &ctx, &mut mod_db);
         if crate::skill_eval::config_checked(build, "buffAlchemistsGenius") {
             let on_self = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, &ctx, &mut NoopBreakdown);
             let bonus = (10.0 * (1.0 + on_self / 100.0)).floor();
             mod_db.add(Modifier::new(parser.stats.flask_effect, ModType::Inc, bonus).with_source(390_008));
+        }
+        if crate::skill_eval::config_checked(build, "buffLifetap") {
+            mod_db.add(Modifier::new(parser.stats.flask_life_recovery, ModType::Inc, 20.0).with_source(900_000));
         }
         if !active_flasks.is_empty() {
             let global_flask_inc = mod_db.overlay(&[]).sum(
@@ -1394,6 +1656,9 @@ impl CalcedBase {
                     if ["increased", "reduced", "more", "less"].iter().any(|kind| norm == format!("#% {kind} duration")) {
                         continue;
                     }
+                    if is_tincture && norm == "#% increased cooldown recovery rate" {
+                        continue;
+                    }
                     if norm == "#% increased effect" {
                         if let Some(&v) = nums.first() {
                             local_effect_inc += v;
@@ -1411,7 +1676,14 @@ impl CalcedBase {
                         .strip_suffix(" during Effect")
                         .or_else(|| line.text.trim().strip_suffix(" during effect"))
                         .unwrap_or(line.text.trim());
-                    buff_lines.push(stripped.to_string());
+                    match tree.and_then(|t| t.keystone_by_name(stripped)) {
+                        Some(keystone) => {
+                            for stat in &keystone.stats {
+                                mod_db.extend(parser.parse_line(stat, 150_000 + flask.id).mods);
+                            }
+                        }
+                        None => buff_lines.push(stripped.to_string()),
+                    }
                 }
                 let scale = if is_tincture {
                     let magic_inc = if flask.rarity == redux_core::ItemRarity::Magic { magic_tincture_inc } else { 0.0 };
@@ -1437,7 +1709,7 @@ impl CalcedBase {
                     for mut m in parsed.mods {
                         if m.stat == parser.stats.onslaught_flag {
                             ctx.set_condition(parser.conds.onslaught, true);
-                            onslaught_scale = onslaught_scale.max(scale);
+                            flask_onslaught_scale = Some(flask_onslaught_scale.map_or(scale, |other| other.max(scale)));
                             continue;
                         }
                         if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
@@ -1461,7 +1733,8 @@ impl CalcedBase {
                 let own_key = if flask.rarity == redux_core::ItemRarity::Unique {
                     flask.name.clone()
                 } else {
-                    effect_key(&own_mods)
+                    let gains_charges = flask.all_mod_lines().any(|line| line.text.contains("chance to gain a Flask Charge when you deal"));
+                    format!("{}{gains_charges}", effect_key(&own_mods))
                 };
                 let base_key = base_def.map_or(&flask.base_name, |b| &b.name);
                 merge_strongest(&mut flask_buffs, base_key.clone(), flask_mods);
@@ -1473,6 +1746,7 @@ impl CalcedBase {
             mod_db.extend(mods);
         }
 
+        apply_poe2_mageblood_legacies(&legacy_lines, parser, &mut mod_db);
         if build.game == Game::Poe2 {
             apply_charm_buffs(&equipped, bases, parser, &mut ctx, &mut mod_db);
         }
@@ -1490,17 +1764,31 @@ impl CalcedBase {
         ] {
             pools.push((bonus(stat), mods));
         }
+        let wand_effect = (1.0 + bonus(parser.stats.wand_bonus_effect) / 100.0)
+            * gear.more(parser.stats.wand_bonus_effect, &ctx, &mut NoopBreakdown);
+        pools.push(((wand_effect - 1.0) * 100.0, wand_mods));
+        if gear.flag(parser.stats.hulking_form, &ctx) {
+            for (name, ty, value, flags) in [
+                ("Life", ModType::Inc, 7.0, ModFlags::empty()),
+                ("DamageGainAsPhysical", ModType::Base, 10.0, ModFlags::empty()),
+                ("AreaOfEffect", ModType::Inc, 10.0, ModFlags::ATTACK),
+            ] {
+                for stat in parser.resolve_pob_stat(name, None) {
+                    mod_db.add(Modifier::new(stat, ty, value).with_flags(flags, KeywordFlags::empty()));
+                }
+            }
+        }
         for (effect, mods) in pools {
             if effect == 0.0 {
                 continue;
             }
             for mut m in sum_alike(mods) {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                    let scaled = scale_buff_value("", m.value, 1.0 + effect / 100.0);
                     m.value = if m.ty == ModType::More {
+                        let scaled = scale_buff_value("", m.value, 1.0 + effect / 100.0);
                         ((100.0 + scaled) / (100.0 + m.value) - 1.0) * 100.0
                     } else {
-                        scaled - m.value
+                        scale_buff_value("", m.value, effect / 100.0)
                     };
                     mod_db.add(m);
                 }
@@ -1561,15 +1849,35 @@ impl CalcedBase {
         }
         let mut reservation = ReservationSummary::default();
         let mut link = crate::minion::MinionLink::default();
+        let main_group = build.main_group_ref();
+        let main_weapon_set = build.group_weapon_set(main_group);
         if let Some(sk_db) = skills {
             combat.sands_of_time_speed = crate::skill_eval::config_number(build, "sandsOfTimeSpeed").unwrap_or(30.0).clamp(1.0, 60.0);
             let chilled = build.active_config_set_ref().and_then(|set| set.inputs.get("conditionChilled"));
             if matches!(chilled, Some(ConfigValue::Bool(true))) {
-                combat.self_chill = Some(crate::skill_eval::config_number(build, "conditionChilledEffect").unwrap_or(10.0));
+                let unset = if build.game == Game::Poe1 { 0.0 } else { 30.0 };
+                combat.self_chill = Some(crate::skill_eval::config_number(build, "conditionChilledEffect").unwrap_or(unset));
+            } else if build.game == Game::Poe2 && crate::skill_eval::config_checked(build, "conditionOnChilledGround") {
+                combat.self_chill = Some(30.0);
             }
+            combat.self_frozen = crate::skill_eval::config_checked(build, "conditionFrozen");
+            combat.enemy_block_chance = crate::skill_eval::config_number(build, "enemyBlockChance").unwrap_or(0.0).clamp(0.0, 100.0);
+            if crate::skill_eval::config_checked(build, "conditionEnemyBrittle") {
+                combat.enemy_brittle_effect =
+                    crate::skill_eval::config_number(build, "conditionBrittleEffect").unwrap_or(0.0).clamp(0.0, 6.0);
+            }
+            combat.enemy_phys_overwhelm = crate::skill_eval::config_number(build, "enemyPhysicalOverwhelm").unwrap_or(0.0);
+            combat.broken_armour = crate::skill_eval::config_number(build, "multiplierArmourBreak").unwrap_or(0.0).max(0.0);
+            combat.ignites_on_enemy = crate::skill_eval::config_number(build, "multiplierIgniteOnEnemy").unwrap_or(0.0);
+            combat.bleeds_on_enemy = crate::skill_eval::config_number(build, "multiplierBleedsOnEnemy").unwrap_or(0.0);
             crate::minion::add_worn_curse_effect(build, sk_db, parser, &mut mod_db);
             crate::pipeline::count_charges(&mod_db.overlay(&[]), &parser.stats, &combat, &ctx, &mut NoopBreakdown)
                 .compare_stats(&parser.stats, &mut ctx);
+            for (flag, cond) in parser.condition_flags() {
+                if parser.cond_id("StarsAreAligned") == Some(cond) && mod_db.overlay(&[]).flag(flag, &ctx) {
+                    ctx.set_condition(cond, true);
+                }
+            }
             reservation = apply_global_auras_and_buffs(
                 build,
                 sk_db,
@@ -1578,9 +1886,23 @@ impl CalcedBase {
                 enemy.is_boss,
                 combat.pride_max_effect,
                 other_sets,
+                &[1, 2, 3].map(|set| crate::gear_state::Hands::of_set(build, tree, bases, set)),
+                &remote_support_lines(build, tree),
                 &mut mod_db,
             );
             combat.self_chill = combat.self_chill.or(reservation.self_chill);
+            apply_pantheon(build, parser, &mut mod_db);
+            crate::pipeline::set_worn_defences(
+                &mut ctx,
+                &parser.stats,
+                [body_def, helmet_def, gloves_def, boots_def, shield_def],
+            );
+            suffer_skitterbot_ailments(&reservation, combat.self_chill, &parser.stats, &ctx, &mut mod_db);
+            if let Some(barriers) = parser.named_multiplier("CrabBarrier") {
+                let most = mod_db.overlay(&[]).sum(ModType::Base, parser.stats.crab_barriers_max, &ctx, &mut NoopBreakdown);
+                let held = crate::skill_eval::config_number(build, "overrideCrabBarriers").map_or(most, |n| n.min(most));
+                ctx.set_stat_value(barriers, held.max(0.0));
+            }
             for (stat, option) in
                 [(parser.stats.chained_count, "skillChainCount"), (parser.stats.pierced_count, "skillPierceCount")]
             {
@@ -1602,7 +1924,7 @@ impl CalcedBase {
                 crit_chance: weapon_crit.unwrap_or(weapon.crit_chance),
                 ..weapon
             };
-            if let Some(resolved) = resolve_main_active_skill(
+            let mut resolve = |build: &Build| resolve_main_active_skill(
                 build,
                 sk_db,
                 parser,
@@ -1611,11 +1933,17 @@ impl CalcedBase {
                 offhand_weapon.map(|(weapon, slot)| (with_crit(weapon), slot)),
                 max_life_flask_recovery,
                 &remote_support_lines(build, tree),
+                Some(&crate::gear_state::Hands::of_set(build, tree, bases, main_weapon_set)),
                 &mut ctx,
                 &mut combat,
                 &mut mod_db,
                 &mut link,
-            ) {
+            );
+            let mut resolved = resolve(build);
+            if resolved.is_none() && build.game == Game::Poe1 {
+                resolved = resolve(&attacking_by_default(build));
+            }
+            if let Some(resolved) = resolved {
                 ctx.flags = resolved.flags;
                 ctx.keyword_flags = resolved.keyword_flags;
                 weapon_skill = resolved;
@@ -1624,7 +1952,9 @@ impl CalcedBase {
 
         if let Some(stat) = parser.named_multiplier("ExertingWarcryCount") {
             if weapon_skill.is_attack {
-                ctx.set_stat_value(stat, f64::from(reservation.exerting_warcry_count));
+                let applies = |warcry: &&crate::skill_eval::ExertingWarcry| warcry.gate.is_none_or(|gate| ctx.condition(gate));
+                let exerting = reservation.exerting_warcries.iter().filter(applies).count();
+                ctx.set_stat_value(stat, exerting as f64);
             }
         }
         if let Some(stat) = parser.named_multiplier("ChillEffect").filter(|_| build.game == Game::Poe1) {
@@ -1649,6 +1979,24 @@ impl CalcedBase {
                 if let Some(stat) = parser.named_multiplier(name) {
                     ctx.set_stat_value(stat, count as f64);
                 }
+            }
+        }
+        if let (Game::Poe1, Some(tree), Some(spec)) = (build.game, tree, build.active_spec_ref()) {
+            for (index, class) in POE1_CLASSES.iter().enumerate() {
+                let start = tree.class_start(index as u32).map(|start| tree.node(start));
+                let connected = start.is_some_and(|start| {
+                    start.neighbors.iter().map(|&near| tree.node(near)).any(|near| {
+                        near.kind == redux_core::NodeKind::Normal && spec.allocated.contains(&near.id)
+                    })
+                });
+                if let Some(cond) = parser.cond_id(&format!("ConnectedTo{class}Start")).filter(|_| connected) {
+                    ctx.set_condition(cond, true);
+                }
+            }
+        }
+        for (_, jewel) in &jewels {
+            if let Some(cond) = parser.cond_id(&format!("{}SocketedInTree", jewel.base_name)) {
+                ctx.set_condition(cond, true);
             }
         }
         if let Some(stat) = parser.named_multiplier("GrandSpectrum") {
@@ -1695,19 +2043,56 @@ impl CalcedBase {
                 mod_db.add(bear);
             }
         }
+        for (form, stat, value) in [
+            ("WolfSkill", parser.stats.movement_speed, 30.0),
+            ("WyvernSkill", parser.stats.es_recharge_faster, 50.0),
+            ("WyvernSkill", parser.stats.stun_threshold, 50.0),
+            ("WyvernSkill", parser.stats.ailment_threshold, 50.0),
+        ] {
+            if let Some(id) = parser.cond_id(form) {
+                mod_db.add(Modifier::new(stat, ModType::Inc, value).with_tag(ModTag::Condition { id, neg: false }));
+            }
+        }
+        apply_conditional_keystones(parser, tree, &mut mod_db);
+        for tattoo in ["JourneyTattooBody", "JourneyTattooMind", "JourneyTattooSoul"] {
+            if let Some(stat) = parser.named_multiplier(tattoo) {
+                let allocated = mod_db.overlay(&[]).sum(ModType::Base, stat, &ctx, &mut NoopBreakdown);
+                ctx.set_stat_value(stat, allocated);
+            }
+        }
         apply_critical_weakness(build, parser, &mut mod_db);
         apply_shrines(build, parser, &ctx, &mut mod_db);
-        apply_pantheon(build, parser, &mut mod_db);
+        apply_config_buffs(build, parser, tree, &mut mod_db);
+        if let Some(can_be_elusive) = parser.condition_flag("Condition:CanBeElusive") {
+            let from_gem = skills.is_some_and(|skills| crate::skill_eval::gem_grants_elusive(build, skills));
+            if !from_gem && !mod_db.overlay(&[]).flag(can_be_elusive, &ctx) {
+                ctx.set_condition(parser.conds.elusive, false);
+            }
+        }
         apply_party_effects(build, parser, &ctx, &mut mod_db);
         crate::minion::add_chaotic_might(parser, &mut mod_db);
         if build.game == Game::Poe1 && crate::skill_eval::config_checked(build, "conditionEnemyOnProfaneGround") {
             mod_db.add(Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Inc, 100.0).with_source(900_000));
+            if let Some(id) = parser.cond_id("EnemyOnProfaneGround") {
+                ctx.set_condition(id, true);
+            }
+        }
+        for (condition, stat, ty, value) in [
+            ("Debilitated", parser.stats.damage, ModType::More, -10.0),
+            ("Debilitated", parser.stats.movement_speed, ModType::More, -20.0),
+            ("Crushed", parser.stats.phys_damage_reduction, ModType::Base, -15.0),
+        ] {
+            if let Some(id) = parser.cond_id(condition) {
+                let tag = ModTag::Condition { id, neg: false };
+                mod_db.add(Modifier::new(stat, ty, value).with_source(900_000).with_tag(tag));
+            }
         }
         if crate::skill_eval::config_checked(build, "conditionEnemyCrushed") {
             mod_db.add(Modifier::new(parser.stats.enemy_crushed, ModType::Flag, 1.0).with_source(900_000));
         }
         apply_guardian_items(build, parser, &ctx, &mut mod_db);
         apply_abyssal_wasting(parser, &ctx, &mut mod_db);
+        apply_own_blindness(parser, &ctx, &mut mod_db);
         if let Some(ConfigValue::String(element)) =
             build.active_config_set_ref().and_then(|c| c.inputs.get("elementalArmyExposureType"))
         {
@@ -1720,7 +2105,7 @@ impl CalcedBase {
             Some(ConfigValue::String(choice)) => Some(choice.as_str()),
             _ => None,
         });
-        if let Some(bandit) = bandit.or(build.bandit.as_deref()) {
+        if let Some(bandit) = bandit.or(build.bandit.as_deref().filter(|_| build.config_sets.len() < 2)) {
             match bandit {
                 "Alira" => {
                     for stat in [
@@ -1747,6 +2132,20 @@ impl CalcedBase {
                 mod_db.add(Modifier::new(parser.stats.life, ModType::Base, life));
             }
         }
+        {
+            let store = mod_db.overlay(&[]);
+            if store.flag(parser.stats.no_body_armour_rating, &ctx) {
+                body_def.armour = 0.0;
+            }
+            if store.flag(parser.stats.body_defences_to_ward, &ctx) {
+                let percent =
+                    store.sum(ModType::Base, parser.stats.body_defences_to_ward_percent, &ctx, &mut NoopBreakdown);
+                let share = (percent / 100.0).min(1.0);
+                gear_ward += (body_def.armour + body_def.evasion) * share;
+                body_def.armour *= 1.0 - share;
+                body_def.evasion *= 1.0 - share;
+            }
+        }
         let mut base = Self {
             game: build.game,
             rules,
@@ -1762,6 +2161,7 @@ impl CalcedBase {
             other_def,
             gear_spirit,
             gear_ward,
+            shield_ward,
             gear_block,
             main_weapon_crit: main_weapon.map_or(0.0, |w| w.crit_chance),
             main_weapon_phys: main_weapon.map_or((0.0, 0.0), |w| (w.phys_min, w.phys_max)),
@@ -1771,7 +2171,7 @@ impl CalcedBase {
             ignores_movement_penalty: parser.cond_id("IgnoreMovementPenalties"),
             resist_penalty,
             chaos_resist_penalty,
-            onslaught_scale,
+            onslaught_scale: flask_onslaught_scale.unwrap_or(1.0),
             combat,
             reservation,
             stats: parser.stats,
@@ -1789,9 +2189,18 @@ impl CalcedBase {
             boosted: parser.cond_id("Boosted"),
             empowered: parser.cond_id("Empowered"),
             leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),
+            leeching_life: parser.cond_id("LeechingLife"),
+            has_max_fortification: parser.condition_flag("Condition:HaveMaxFortification"),
+            fortified_flag: parser.condition_flag("Condition:Fortified"),
+            enemy_debilitated: parser.cond_id("EnemyDebilitated"),
             bleed_aggravated: parser.cond_id("EnemyBleedAggravated"),
             enemy_slowed: parser.cond_id("EnemySlowed"),
             maximum_rage: parser.cond_id("HaveMaximumRage"),
+            exposed: ["EnemyHasFireExposure", "EnemyHasColdExposure", "EnemyHasLightningExposure"].map(|name| parser.cond_id(name)),
+            exposure_applied: parser.cond_id("AppliedExposureRecently"),
+            can_apply_exposure: ["CanApplyFireExposure", "CanApplyColdExposure", "CanApplyLightningExposure"]
+                .map(|name| parser.cond_id(name)),
+            chill_multiplier: parser.named_multiplier("ChillEffect").filter(|_| build.game == Game::Poe2),
             mana_burn_possible: parser.cond_id("ManaBurnPossible"),
             minion: None,
             ally_lives: Default::default(),
@@ -1826,6 +2235,8 @@ struct LocalItemAccum {
     evasion_per_level: f64,
     es_per_level: f64,
     ward_per_level: f64,
+    ward_flat: f64,
+    ward_inc: f64,
     no_quality_defences: bool,
     armour_flat: f64,
     evasion_flat: f64,
@@ -1908,13 +2319,18 @@ fn apply_local_armour_mod(
     acc: &mut LocalItemAccum,
 ) -> bool {
     let lower = text.trim().trim_end_matches('.').to_ascii_lowercase();
-    if let Some(rest) = lower.strip_suffix(" per player level").and_then(|l| l.strip_prefix("has +")) {
+    if let Some((rest, levels)) = lower
+        .strip_prefix("has +")
+        .and_then(|l| l.strip_suffix(" player level").or_else(|| l.strip_suffix(" player levels")))
+        .and_then(|l| l.split_once(" per ").or_else(|| Some((l.strip_suffix(" per")?, "1"))))
+    {
         let Some((value, name)) = rest.split_once(" to ") else {
             return false;
         };
-        let Ok(value) = value.parse::<f64>() else {
+        let (Ok(value), Ok(levels)) = (value.parse::<f64>(), levels.parse::<f64>()) else {
             return false;
         };
+        let value = value / levels.max(1.0);
         match name {
             "evasion rating" => acc.evasion_per_level += value,
             "maximum energy shield" => acc.es_per_level += value,
@@ -1940,17 +2356,18 @@ fn apply_local_armour_mod(
     } else {
         norm
     };
-    if has_ward
-        && matches!(
-            key.as_str(),
-            "#% increased runic ward"
-                | "#% increased ward"
-                | "# to runic ward"
-                | "# to ward"
-                | "# to maximum runic ward"
-        )
-    {
-        return true;
+    if has_ward {
+        match key.as_str() {
+            "#% increased runic ward" | "#% increased ward" => {
+                acc.ward_inc += v * sign;
+                return true;
+            }
+            "# to runic ward" | "# to ward" | "# to maximum runic ward" => {
+                acc.ward_flat += v;
+                return true;
+            }
+            _ => {}
+        }
     }
     match key.as_str() {
         "# to armour" => {
@@ -2034,6 +2451,28 @@ fn apply_local_armour_mod(
     }
 }
 
+fn apply_own_blindness(parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
+    let s = &parser.stats;
+    let (Some(blinded), Some(immune)) = (parser.cond_id("Blinded"), parser.cond_id("CannotBeBlinded")) else {
+        return;
+    };
+    let store = mod_db.overlay(&[]);
+    if store.flag(s.ignore_blind_hit_chance, ctx) || store.flag(s.unaffected_by_blind, ctx) {
+        return;
+    }
+    let base = if store.flag(s.blind_effect_reversed, ctx) { 20.0 } else { -20.0 };
+    let inc = |stat| store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown);
+    let more = (base * (1.0 + (inc(s.blind_effect) + inc(s.buff_effect_on_self)) / 100.0)).floor();
+    for stat in [s.accuracy, s.evasion] {
+        mod_db.add(
+            Modifier::new(stat, ModType::More, more)
+                .with_source(900_000)
+                .with_tag(ModTag::Condition { id: blinded, neg: false })
+                .with_tag(ModTag::Condition { id: immune, neg: true }),
+        );
+    }
+}
+
 fn apply_abyssal_wasting(parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
     let s = &parser.stats;
     let inc = mod_db.overlay(&[]).sum(ModType::Inc, s.abyssal_wasting_effect, ctx, &mut NoopBreakdown);
@@ -2093,142 +2532,6 @@ fn apply_config_map(
     let game = rules.game;
     let c = parser.conds;
 
-    if let Some(ConfigValue::String(boss)) = map.get("enemyIsBoss") {
-        match boss.as_str() {
-            "None" => {
-                enemy.is_boss = false;
-                enemy.poise_threshold_more = 1.0;
-                enemy.fire_resist = 0.0;
-                enemy.cold_resist = 0.0;
-                enemy.lightning_resist = 0.0;
-                enemy.chaos_resist = 0.0;
-                enemy.fire_pen = 0.0;
-                enemy.cold_pen = 0.0;
-                enemy.lightning_pen = 0.0;
-                if game == Game::Poe1 {
-                    enemy.phys_damage = (rules.monster_damage(enemy.level) * 1.5).round();
-                    enemy.fire_damage = 0.0;
-                    enemy.cold_damage = 0.0;
-                    enemy.lightning_damage = 0.0;
-                    enemy.chaos_damage = 0.0;
-                }
-            }
-            "Boss" => {
-                enemy.is_boss = true;
-                enemy.poise_threshold_more = 6.0 * 3.13;
-                match game {
-                    Game::Poe1 => {
-                        enemy.fire_resist = 40.0;
-                        enemy.cold_resist = 40.0;
-                        enemy.lightning_resist = 40.0;
-                        enemy.chaos_resist = 25.0;
-                        let dmg = (rules.monster_damage(enemy.level) * 1.5 * 1.2).round();
-                        enemy.phys_damage = dmg;
-                        enemy.fire_damage = dmg;
-                        enemy.cold_damage = dmg;
-                        enemy.lightning_damage = dmg;
-                        enemy.chaos_damage = (dmg / 2.5).round();
-                    }
-                    Game::Poe2 => {
-                        enemy.fire_resist = 30.0;
-                        enemy.cold_resist = 30.0;
-                        enemy.lightning_resist = 30.0;
-                        enemy.chaos_resist = 0.0;
-                    }
-                }
-            }
-            "Pinnacle" => {
-                enemy.is_boss = true;
-                let lvl = match game {
-                    Game::Poe1 => 84,
-                    Game::Poe2 => 82,
-                };
-                enemy.level = enemy.level.max(lvl);
-                enemy.accuracy = rules.monster_accuracy(enemy.level);
-                enemy.evasion = rules.monster_evasion(enemy.level);
-                enemy.armour = rules.monster_armour(enemy.level);
-                match game {
-                    Game::Poe1 => {
-                        enemy.fire_resist = 50.0;
-                        enemy.cold_resist = 50.0;
-                        enemy.lightning_resist = 50.0;
-                        enemy.chaos_resist = 30.0;
-                        let dmg = (rules.monster_damage(enemy.level) * 1.5 * 1.85).round();
-                        enemy.phys_damage = dmg;
-                        enemy.fire_damage = dmg;
-                        enemy.cold_damage = dmg;
-                        enemy.lightning_damage = dmg;
-                        enemy.chaos_damage = (dmg / 2.5).round();
-                    }
-                    Game::Poe2 => {
-                        enemy.fire_resist = 50.0;
-                        enemy.cold_resist = 50.0;
-                        enemy.lightning_resist = 50.0;
-                        enemy.chaos_resist = 0.0;
-                        enemy.fire_pen = 3.0;
-                        enemy.cold_pen = 3.0;
-                        enemy.lightning_pen = 3.0;
-                    }
-                }
-            }
-            "Uber" => {
-                enemy.is_boss = true;
-                let lvl = match game {
-                    Game::Poe1 => 85,
-                    Game::Poe2 => 82,
-                };
-                enemy.level = enemy.level.max(lvl);
-                enemy.accuracy = rules.monster_accuracy(enemy.level);
-                enemy.evasion = rules.monster_evasion(enemy.level);
-                enemy.armour = rules.monster_armour(enemy.level);
-                match game {
-                    Game::Poe1 => {
-                        enemy.fire_resist = 50.0;
-                        enemy.cold_resist = 50.0;
-                        enemy.lightning_resist = 50.0;
-                        enemy.chaos_resist = 30.0;
-                        let dmg = (rules.monster_damage(enemy.level) * 1.5 * 2.5).round();
-                        enemy.phys_damage = dmg;
-                        enemy.fire_damage = dmg;
-                        enemy.cold_damage = dmg;
-                        enemy.lightning_damage = dmg;
-                        enemy.chaos_damage = (dmg / 4.0).round();
-                    }
-                    Game::Poe2 => {
-                        enemy.fire_resist = 75.0;
-                        enemy.cold_resist = 75.0;
-                        enemy.lightning_resist = 75.0;
-                        enemy.chaos_resist = 0.0;
-                        enemy.fire_pen = 3.0;
-                        enemy.cold_pen = 3.0;
-                        enemy.lightning_pen = 3.0;
-                    }
-                }
-            }
-            _ => {}
-        }
-    }
-
-    if allow_enemy_scaling {
-        if let Some(ConfigValue::Number(n)) = map.get("enemyLevel") {
-            let lvl = (*n).clamp(1.0, 100.0) as u32;
-            enemy.level = lvl;
-            enemy.accuracy = rules.monster_accuracy(lvl);
-            enemy.evasion = rules.monster_evasion(lvl);
-            enemy.armour = rules.monster_armour(lvl);
-            if game == Game::Poe1 && !enemy.is_boss {
-                enemy.phys_damage = (rules.monster_damage(lvl) * 1.5).round();
-            } else if game == Game::Poe2 {
-                let dmg = (rules.monster_damage(lvl) * 1.5 * (4.0 / 4.40)).round();
-                enemy.phys_damage = dmg;
-                enemy.fire_damage = dmg;
-                enemy.cold_damage = dmg;
-                enemy.lightning_damage = dmg;
-                enemy.chaos_damage = (dmg * 0.40).round();
-            }
-        }
-    }
-
     for (k, v) in map {
         match (k.as_str(), v) {
             ("resistancePenalty", ConfigValue::Number(n)) => {
@@ -2259,7 +2562,6 @@ fn apply_config_map(
                 ctx.set_condition(c.used_warcry_recently, *b)
             }
             ("buffLifetap", ConfigValue::Bool(b)) => ctx.set_condition(c.lifetap, *b),
-            ("buffElusive", ConfigValue::Bool(b)) => ctx.set_condition(c.elusive, *b),
             ("bloodSandStance", ConfigValue::String(s)) => {
                 if s.eq_ignore_ascii_case("SAND") {
                     ctx.set_condition(c.sand_stance, true);
@@ -2279,8 +2581,19 @@ fn apply_config_map(
             ("conditionSapEffect", ConfigValue::Number(n)) => {
                 combat.enemy_sap_effect = n.clamp(0.0, 20.0).floor();
             }
+            ("enemyDamageType", ConfigValue::String(kind)) => {
+                combat.incoming_hits = crate::survival::IncomingHits::from_option(kind);
+            }
             ("conditionEnemyDebilitated", ConfigValue::Bool(b)) => combat.enemy_debilitated = *b,
-            ("conditionLeeching", ConfigValue::Bool(b)) => ctx.set_condition(c.leeching, *b),
+            ("infusedChannellingInfusion", ConfigValue::Bool(b)) => ctx.set_condition(c.infusion_active, *b),
+            ("conditionEnemyMalignantMadness", ConfigValue::Bool(b)) => combat.enemy_malignant_madness = *b,
+            ("conditionLeeching", ConfigValue::Bool(true)) => ctx.set_condition(c.leeching, true),
+            ("conditionLeechingLife" | "conditionLeechingMana", ConfigValue::Bool(true)) => {
+                ctx.set_condition(c.leeching, true);
+                if let Some(cond) = parser.cond_id(k.trim_start_matches("condition")) {
+                    ctx.set_condition(cond, true);
+                }
+            }
             ("conditionFortified" | "buffFortification", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.fortified, *b)
             }
@@ -2402,7 +2715,8 @@ fn apply_config_map(
             ) => {
                 combat.overloaded_intensity = Some((*n).max(0.0));
             }
-            ("multiplierInspirationCharges" | "configInspirationCharges", ConfigValue::Number(n)) => {
+            ("feedingFrenzyFeedingFrenzyActive", ConfigValue::Bool(b)) => combat.feeding_frenzy = *b,
+            ("overrideInspirationCharges" | "multiplierInspirationCharges" | "configInspirationCharges", ConfigValue::Number(n)) => {
                 combat.inspiration_charges = Some((*n).max(0.0));
             }
             ("multiplierConfigBrandsAttachedToEnemy" | "BrandsAttachedToEnemy", ConfigValue::Number(n)) => {
@@ -2531,8 +2845,6 @@ fn apply_charm_buffs(
     add_wildwood_empowerments(equipped, bases, parser, mod_db);
     let mut buffs: Vec<(String, Vec<Modifier>)> = Vec::new();
     let store = mod_db.overlay(&[]);
-    let effect = store.sum(ModType::Inc, parser.stats.charm_effect, ctx, &mut NoopBreakdown);
-    let magic_effect = store.sum(ModType::Inc, parser.stats.magic_charm_effect, ctx, &mut NoopBreakdown);
     let slots = store
         .override_val(parser.stats.charm_limit, ctx, &mut NoopBreakdown)
         .unwrap_or_else(|| store.sum(ModType::Base, parser.stats.charm_limit, ctx, &mut NoopBreakdown))
@@ -2541,6 +2853,8 @@ fn apply_charm_buffs(
     let mut charms: Vec<&(&str, &Item)> = equipped.iter().filter(|(slot, _)| slot.starts_with("Charm")).collect();
     charms.sort_by_key(|(slot, _)| *slot);
     ctx.set_stat_value(parser.stats.empty_charms, slots.saturating_sub(charms.len()) as f64);
+    let effect = store.sum(ModType::Inc, parser.stats.charm_effect, ctx, &mut NoopBreakdown);
+    let magic_effect = store.sum(ModType::Inc, parser.stats.magic_charm_effect, ctx, &mut NoopBreakdown);
     if unusable {
         if let Some(using) = parser.cond_id("UsingCharm") {
             ctx.set_condition(using, false);
@@ -2665,6 +2979,20 @@ fn max_flask_charges(flask: &Item, base: &ItemBaseDef) -> f64 {
     (base.flask_charges + flat) * (1.0 + increased / 100.0)
 }
 
+fn parse_wrapped_lines(parser: &ModParser, lines: &[String], source: u32) -> Vec<Modifier> {
+    let mut mods = Vec::new();
+    let mut start = 0;
+    while start < lines.len() {
+        let whole = (start + 1..=lines.len())
+            .map(|end| (end, parser.parse_line(&lines[start..end].join(" "), source).mods))
+            .find(|(_, parsed)| !parsed.is_empty());
+        let (end, parsed) = whole.unwrap_or_else(|| (start + 1, Default::default()));
+        mods.extend(parsed);
+        start = end;
+    }
+    mods
+}
+
 fn flask_guard(flask: &Item, base: &ItemBaseDef, store: &redux_mods::LayeredModStore, s: &WellKnownStats, ctx: &EvalContext) -> Option<[Modifier; 2]> {
     let sink = &mut NoopBreakdown;
     let total = local_recovery(flask);
@@ -2692,6 +3020,23 @@ fn recovers(flask: &Item) -> bool {
     ["Life Flask", "Mana Flask", "Hybrid Flask"].iter().any(|kind| flask.base_name.contains(kind))
 }
 
+fn apply_conditional_keystones(parser: &ModParser, tree: Option<&PassiveTree>, mod_db: &mut ModDb) {
+    let mut granted: Vec<Modifier> = Vec::new();
+    for (name, flag) in parser.keystone_flags() {
+        let Some(keystone) = tree.and_then(|t| t.keystone_by_name(name.trim_start_matches(redux_data::mod_cache::KEYSTONE))) else {
+            continue;
+        };
+        for grant in mod_db.slice(flag) {
+            for mut m in keystone.stats.iter().flat_map(|line| parser.parse_line(line, 205_000 + keystone.id).mods) {
+                m.tags.extend(grant.tags.iter().cloned());
+                granted.push(m);
+            }
+        }
+    }
+    granted.sort_by_key(|m| (m.source_id, m.stat));
+    mod_db.extend(granted);
+}
+
 fn apply_critical_weakness(build: &Build, parser: &ModParser, mod_db: &mut ModDb) {
     let Some(config) = build.active_config_set_ref() else {
         return;
@@ -2704,6 +3049,85 @@ fn apply_critical_weakness(build: &Build, parser: &ModParser, mod_db: &mut ModDb
         _ => MAX_CRITICAL_WEAKNESS,
     };
     mod_db.add(Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Base, stacks).with_source(900_000));
+}
+
+fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTree>, mod_db: &mut ModDb) {
+    use crate::skill_eval::{config_checked, config_number};
+    let checked = |option: &str| config_checked(build, option);
+    let count = |option: &str| config_number(build, option).unwrap_or(0.0).max(0.0);
+    let mut mods: Vec<(&str, ModType, f64)> = Vec::new();
+    match build.game {
+        Game::Poe1 => {
+            if checked("conditionOnBrineGround") {
+                mods.push(("PhysicalDamageGainAsCold", ModType::Base, 10.0));
+                mods.push(("PhysicalDamageGainAsLightning", ModType::Base, 10.0));
+            }
+            if checked("conditionEnemyOnBrineGround") {
+                mods.push(("Enemy:Evasion", ModType::Inc, -25.0));
+                mods.push(("Enemy:SelfShockEffect", ModType::Inc, 30.0));
+            }
+            mods.push(("Enemy:PhysicalDamageConvertToCold", ModType::Base, 5.0 * count("multiplierBarnacleStacks").min(10.0)));
+            let rampage = (count("multiplierRampage") / 20.0).floor().min(50.0);
+            mods.push(("Damage", ModType::Inc, 2.0 * rampage));
+            mods.push(("MovementSpeed", ModType::Inc, rampage));
+        }
+        Game::Poe2 => {
+            if checked("conditionShocked") {
+                mods.push(("DamageTaken", ModType::Inc, 15.0));
+            }
+            if checked("conditionEnemyOnProfaneGround") {
+                let chance = Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Inc, 100.0);
+                mod_db.add(chance.with_source(900_000));
+            }
+            if checked("conditionEnemyMaimed") {
+                mods.push(("Enemy:Evasion", ModType::Inc, -15.0));
+            }
+            if checked("conditionEnemyPinned") {
+                mods.push(("Enemy:CannotEvade", ModType::Flag, 1.0));
+            }
+            if checked("conditionSprinting") {
+                mods.push(("MovementSpeedFromEvasion", ModType::Inc, 50.0));
+            }
+            if count("guardAmount") > 0.0 {
+                mods.push(("GuardAbsorbRate", ModType::Base, 100.0));
+                mods.push(("GuardAbsorbLimit", ModType::Override, count("guardAmount")));
+            }
+            mods.push(("Shadowcloak", ModType::Base, count("multiplierShadowcloak")));
+            if let Some(id) = parser.cond_id("HaveGamblesprint") {
+                let rolled = config_number(build, "GamblesprintMovementSpeed").unwrap_or(20.0);
+                mod_db.add(
+                    Modifier::new(parser.stats.movement_speed, ModType::Inc, rolled)
+                        .with_source(900_000)
+                        .with_tag(ModTag::Condition { id, neg: false }),
+                );
+            }
+            mods.push(("DamageGainAsRandom", ModType::Base, 2.0 * count("multiplierFaerieFireStackCount").min(10.0)));
+            mods.push(("Enemy:PhysicalDamageReduction", ModType::Base, config_number(build, "enemyPhysicalReduction").unwrap_or(0.0)));
+        }
+    }
+    for (name, ty, value) in mods.into_iter().filter(|m| m.2 != 0.0) {
+        for stat in parser.resolve_pob_stat(name, None) {
+            mod_db.add(Modifier::new(stat, ty, value).with_source(900_000));
+        }
+    }
+    if build.game == Game::Poe2 && checked("conditionEnemyHaunted") {
+        let damaging = KeywordFlags::BLEED | KeywordFlags::IGNITE | KeywordFlags::POISON;
+        mod_db.add(
+            Modifier::new(parser.stats.ailment_magnitude, ModType::More, 10.0)
+                .with_flags(ModFlags::empty(), damaging)
+                .with_source(900_000),
+        );
+    }
+    for (option, keystone) in [("conditionHaveArborix", "Iron Reflexes"), ("conditionHaveVulconus", "Avatar of Fire")] {
+        if !checked(option) {
+            continue;
+        }
+        if let Some(keystone) = tree.and_then(|t| t.keystone_by_name(keystone)) {
+            for line in &keystone.stats {
+                mod_db.extend(parser.parse_line(line, 205_000 + keystone.id).mods);
+            }
+        }
+    }
 }
 
 fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
@@ -2719,24 +3143,78 @@ fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &
             .map(|stat| store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown))
             .sum::<f64>()
             / 100.0;
-    for shrine in SHRINE_BUFFS {
-        let configured = matches!(config.inputs.get(shrine.option), Some(ConfigValue::Bool(true)));
-        let granted = shrine
-            .option
+    let active = |option: &str| {
+        let granted = option
             .strip_prefix("buff")
             .and_then(|name| parser.condition_flag(&format!("Condition:{name}")))
             .is_some_and(|flag| store.flag(flag, ctx));
-        if !configured && !granted {
+        granted || matches!(config.inputs.get(option), Some(ConfigValue::Bool(true)))
+    };
+    for shrine in SHRINE_BUFFS {
+        if !active(shrine.option)
+            || shrine.option == "buffLesserAccelerationShrine" && active("buffAccelerationShrine")
+        {
             continue;
         }
         for (nth, &(name, ty, value)) in (0..).zip(shrine.mods) {
+            let scaled = if name.contains("Regen") { value * effect } else { (value * effect).floor() };
             for stat in parser.resolve_pob_stat(name, None) {
-                shrines.push(Modifier::new(stat, ty, (value * effect).floor()).with_source(730_000 + nth));
+                shrines.push(Modifier::new(stat, ty, scaled).with_source(730_000 + nth));
             }
         }
     }
     for m in shrines {
         mod_db.add(m);
+    }
+}
+
+fn suffer_skitterbot_ailments(
+    bots: &ReservationSummary,
+    chill: Option<f64>,
+    s: &redux_mods::WellKnownStats,
+    ctx: &EvalContext,
+    mod_db: &mut ModDb,
+) {
+    let (shock, scorch, bonechill) = {
+        let store = mod_db.overlay(&[]);
+        let sum = |stat| store.sum(ModType::Base, stat, ctx, &mut NoopBreakdown);
+        let shared = sum(s.avoid_elemental_ailments)
+            + if store.flag(s.suppression_avoids_ailments, ctx) { sum(s.spell_suppression) / 2.0 } else { 0.0 };
+        let shock_shared = if store.flag(s.shock_avoid_is_shared, ctx) { sum(s.avoid_shock) } else { 0.0 };
+        let immune = |stat| store.flag(stat, ctx) || store.flag(s.elemental_ailment_immune, ctx);
+        let suffered = |value: f64, effect, avoid: f64, immune: bool, max: f64| {
+            let scale = (1.0 + store.sum(ModType::Inc, effect, ctx, &mut NoopBreakdown) / 100.0)
+                * store.more(effect, ctx, &mut NoopBreakdown);
+            if immune || avoid >= 100.0 { 0.0 } else { (value * scale).floor().clamp(0.0, max) }
+        };
+        (
+            suffered(bots.self_shock, s.self_shock_effect, shared + sum(s.avoid_shock), immune(s.shock_immune), 50.0),
+            suffered(
+                bots.self_scorch,
+                s.self_scorch_effect,
+                shared + sum(s.avoid_scorch) + shock_shared,
+                immune(s.scorch_immune),
+                30.0,
+            ),
+            suffered(
+                chill.filter(|_| bots.self_bonechill).unwrap_or(0.0),
+                s.self_chill_effect,
+                shared + sum(s.avoid_chill) + shock_shared,
+                immune(s.chill_immune),
+                store.override_val(s.chill_max, ctx, &mut NoopBreakdown).unwrap_or(30.0),
+            ) * if store.flag(s.self_chill_reversed, ctx) { -1.0 } else { 1.0 },
+        )
+    };
+    if bonechill != 0.0 {
+        mod_db.add(Modifier::new(s.cold_damage_taken, ModType::Inc, bonechill).with_source(390_003));
+    }
+    if shock > 0.0 {
+        mod_db.add(Modifier::new(s.damage_taken, ModType::Inc, shock).with_source(390_001));
+    }
+    if scorch > 0.0 {
+        for stat in [s.fire_resist, s.cold_resist, s.lightning_resist] {
+            mod_db.add(Modifier::new(stat, ModType::Base, -scorch).with_source(390_002));
+        }
     }
 }
 
@@ -2747,7 +3225,7 @@ fn apply_pantheon(build: &Build, parser: &ModParser, mod_db: &mut ModDb) {
     let config = build.active_config_set_ref();
     let god = |option: &str, saved: &Option<String>| match config.and_then(|cs| cs.inputs.get(option)) {
         Some(ConfigValue::String(name)) => Some(name.clone()),
-        _ => saved.clone(),
+        _ => saved.clone().filter(|_| build.config_sets.len() < 2),
     };
     let gods = [
         god("pantheonMajorGod", &build.pantheon_major),
@@ -2791,26 +3269,32 @@ fn apply_unnatural_instinct(
         if build.game != Game::Poe1 {
             continue;
         }
-        let swapped = jewel.all_mod_lines().find_map(|line| match line.text.trim() {
-            "Allocated Small Passive Skills in Radius grant nothing" => Some(redux_core::NodeKind::Normal),
-            "Allocated Notable Passive Skills in Radius grant nothing" => Some(redux_core::NodeKind::Notable),
-            _ => None,
-        });
-        let Some(swapped) = swapped else {
-            continue;
+        let has_line = |wanted: &str| jewel.all_mod_lines().any(|line| line.text.trim() == wanted);
+        let kinds = [("Small", redux_core::NodeKind::Normal), ("Notable", redux_core::NodeKind::Notable)];
+        let named = |start: &str, end: &str| {
+            kinds.iter().find(|(name, _)| has_line(&format!("{start} {name} {end}"))).map(|&(_, kind)| kind)
         };
+        let silenced = named("Allocated", "Passive Skills in Radius grant nothing");
+        let granted_kind = named("Grants all bonuses of Unallocated", "Passive Skills in Radius");
+        if silenced.is_none() && granted_kind.is_none() {
+            continue;
+        }
         let radius = poe1_radius(jewel.radius.as_deref().or(Some("Small")));
-        let affected = |node: &redux_core::Node| {
-            node.kind == swapped
+        let affected = |node: &redux_core::Node, kind: Option<redux_core::NodeKind>| {
+            Some(node.kind) == kind
                 && node.ascendancy.is_none()
                 && tree.node_distance(node.id, socket).is_some_and(|d| d <= radius)
         };
-        lines.retain(|(id, _)| conquest.nodes.contains_key(id) || !tree.node_by_id(*id).is_some_and(affected));
-        granting.retain(|id| conquest.nodes.contains_key(id) || !tree.node_by_id(*id).is_some_and(affected));
-        for node in tree.nodes().iter().filter(|n| affected(n) && !spec.allocated.contains(&n.id)) {
+        let keeps = |id: &u32| {
+            conquest.nodes.contains_key(id) || !tree.node_by_id(*id).is_some_and(|node| affected(node, silenced))
+        };
+        lines.retain(|(id, _)| keeps(id));
+        granting.retain(keeps);
+        for node in tree.nodes().iter().filter(|n| affected(n, granted_kind) && !spec.allocated.contains(&n.id)) {
             granting.insert(node.id);
-            let stats = node.stats.iter().flat_map(|stat| stat.lines());
-            let mut granted: Vec<(u32, String)> = stats.map(|line| (node.id, line.to_string())).collect();
+            let stats = conquest.own_lines(node);
+            let mut granted: Vec<(u32, String)> =
+                stats.iter().flat_map(|(id, stat)| stat.lines().map(|line| (*id, line.to_string()))).collect();
             conquest.rewrite(&mut granted);
             if granted.is_empty() {
                 granted = conquest.added(node.id);
@@ -2834,6 +3318,32 @@ fn count_own_sockets(modifier: &mut Modifier, parser: &ModParser, item: &Item) {
             modifier.value *= item.sockets.matches(letter).count() as f64;
         }
     }
+}
+
+fn count_own_jewels(modifier: &mut Modifier, parser: &ModParser, equipped: &[(&str, &Item)], slot: &str) -> bool {
+    for kind in ["Ghastly", "Hypnotic", "Murderous", "Searching"] {
+        let socketed = || {
+            let own = equipped.iter().filter(|(s, _)| s.split_once(" Abyssal Socket").is_some_and(|(parent, _)| parent == slot));
+            own.filter(|(_, jewel)| jewel.base_name.starts_with(kind)).count() as f64
+        };
+        if let Some(own) = crate::cache_bridge::resolve_multiplier_stat(parser, &format!("{kind}EyeJewelIn{{SlotName}}")) {
+            let is_own = |tag: &ModTag| matches!(tag, ModTag::Multiplier { stat, .. } if *stat == own);
+            if modifier.tags.iter().any(is_own) {
+                modifier.tags.retain(|tag| !is_own(tag));
+                modifier.value *= socketed();
+            }
+        }
+        if let Some(own) = parser.cond_id(&format!("Have{kind}EyeJewelIn{{SlotName}}")) {
+            let is_own = |tag: &ModTag| matches!(tag, ModTag::Condition { id, .. } if *id == own);
+            if modifier.tags.iter().any(is_own) {
+                modifier.tags.retain(|tag| !is_own(tag));
+                if socketed() == 0.0 {
+                    return false;
+                }
+            }
+        }
+    }
+    true
 }
 
 fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
@@ -2872,7 +3382,7 @@ fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mo
             let shared = ["allies within ", "you and allies within ", "nearby allies ", "you and nearby allies "]
                 .iter()
                 .any(|prefix| text.starts_with(prefix));
-            let debuff = text.starts_with("enemies within ") || text.starts_with("nearby enemies ");
+            let debuff = text.starts_with("enemies ") || text.starts_with("nearby enemies ") || text.starts_with("nearby enemy monsters ");
             if !shared && !debuff {
                 continue;
             }
@@ -2900,11 +3410,41 @@ fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mo
     }
 }
 
+fn apply_damage_to_aura_effect(parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
+    use redux_mods::KeywordFlags as Kw;
+    let s = parser.stats;
+    let damage = [s.phys_damage, s.lightning_damage, s.cold_damage, s.fire_damage, s.chaos_damage];
+    let keywords = [Kw::PHYSICAL, Kw::LIGHTNING, Kw::COLD, Kw::FIRE, Kw::CHAOS];
+    for i in 0..5 {
+        let store = mod_db.overlay(&[]);
+        if !store.flag(s.damage_scales_aura[i], ctx) {
+            continue;
+        }
+        let share = store.sum(ModType::Base, s.damage_scales_aura_share[i], ctx, &mut NoopBreakdown) / 100.0;
+        let mut left = Some(store.highest(s.damage_scales_aura_limit[i], ctx)).filter(|limit| *limit > 0.0).unwrap_or(f64::INFINITY);
+        let mut converted = Vec::new();
+        store.for_each_matching(damage[i], ModType::Inc, ctx, |value, source| {
+            let effect = (value * share).floor().min(left);
+            left -= effect.max(0.0);
+            converted.push((effect, source));
+        });
+        for (effect, source) in converted {
+            mod_db.add(Modifier::new(s.aura_effect, ModType::Inc, effect).with_source(source).with_flags(ModFlags::empty(), keywords[i]));
+        }
+    }
+}
+
 fn apply_embraced_madness(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
     if !parser.cond_id("AffectedByGloriousMadness").is_some_and(|id| ctx.condition(id)) {
         return;
     }
     let stacks = crate::skill_eval::config_number(build, "touchedDebuffsCount").unwrap_or(10.0).min(10.0);
+    if parser.cond_id("CanInflictMania").is_some_and(|id| ctx.condition(id))
+        || parser.condition_flag("Condition:CanInflictMania").is_some_and(|stat| mod_db.overlay(&[]).flag(stat, ctx))
+    {
+        let mania = crate::skill_eval::config_number(build, "maniaDebuffsCount").unwrap_or(15.0).min(15.0);
+        mod_db.add(Modifier::new(parser.stats.enemy_damage_taken, ModType::Inc, 4.0 * mania).with_source(390_009));
+    }
     for (name, per_stack) in [
         ("DamageTaken", 6.0),
         ("ActionSpeed", -6.0),
@@ -2954,6 +3494,25 @@ fn apply_party_effects(build: &Build, parser: &ModParser, ctx: &EvalContext, mod
     }
 }
 
+fn attacking_by_default(build: &Build) -> Build {
+    let gem = redux_core::Gem {
+        skill_id: "Melee".to_string(),
+        level: 1,
+        count: 1,
+        enabled: true,
+        enable_global: [true, true],
+        ..Default::default()
+    };
+    let group = redux_core::SocketGroup { enabled: true, main_active_skill: 1, gems: vec![gem], ..Default::default() };
+    let mut own = build.clone();
+    let active = own.active_skill_set_ref().map_or(0, |set| set.id);
+    if let Some(set) = own.skill_sets.iter_mut().find(|set| set.id == active) {
+        set.groups.push(group);
+        own.main_socket_group = set.groups.len() as u32;
+    }
+    own
+}
+
 fn apply_config_targets(build: &Build, parser: &ModParser, ctx: &mut EvalContext) {
     ctx.set_stat_value(
         parser.stats.enemy_distance,
@@ -2983,10 +3542,24 @@ fn apply_config_targets(build: &Build, parser: &ModParser, ctx: &mut EvalContext
                 ConfigTarget::Condition(..) => {}
                 ConfigTarget::Fixed(stat, value) => *counts.entry(stat).or_default() += value,
                 ConfigTarget::Input(stat, max) => *counts.entry(stat).or_default() += input.min(max),
+                ConfigTarget::Offset { stat, min, max, sign, offset } => {
+                    *counts.entry(stat).or_default() += input.min(max).max(min) * sign + offset;
+                }
             }
         }
     };
+    let stunned_or_warcry_gated = |option: &str| {
+        let needs_recent = match option {
+            "multiplierWarcryUsedRecently" => "conditionUsedWarcryRecently",
+            "multiplierStunnedRecently" => "conditionStunnedRecently",
+            _ => return false,
+        };
+        build.game == Game::Poe2 && !matches!(chosen(needs_recent), Some(ConfigValue::Bool(true)))
+    };
     for option in parser.config_targets.keys() {
+        if stunned_or_warcry_gated(option) {
+            continue;
+        }
         match chosen(option) {
             Some(ConfigValue::Bool(true)) => apply(option, 1.0),
             Some(ConfigValue::Number(n)) => apply(option, *n),
@@ -2996,6 +3569,11 @@ fn apply_config_targets(build: &Build, parser: &ModParser, ctx: &mut EvalContext
     for option in &parser.config_default_on {
         if chosen(option).is_none() {
             apply(option, 1.0);
+        }
+    }
+    for (option, value) in &parser.config_default_values {
+        if chosen(option).is_none() && !stunned_or_warcry_gated(option) {
+            apply(option, *value);
         }
     }
     for (stat, count) in counts {
@@ -3009,6 +3587,27 @@ fn percent_before(item: &Item, suffix: &str) -> f64 {
         .sum()
 }
 
+pub(crate) fn corrupted_jewel_effect(
+    build: &Build,
+    tree: Option<&PassiveTree>,
+    jewels: &[(u32, &Item)],
+    socket: u32,
+    item: &Item,
+) -> f64 {
+    let sinister = build.game == Game::Poe2 && redux_core::build::ITEM_GRANTED_SOCKETS.contains(&socket);
+    let holds_jewel_itself = build.game == Game::Poe2
+        && tree.and_then(|tree| tree.node_by_id(socket)).is_some_and(|node| node.kind != redux_core::NodeKind::Socket);
+    let suffix = match item.rarity {
+        ItemRarity::Magic => "% increased effect of jewel socket passive skills containing corrupted magic jewels",
+        ItemRarity::Rare => "% increased effect of jewel socket passive skills containing corrupted rare jewels",
+        _ => return 0.0,
+    };
+    if !item.corrupted || sinister || holds_jewel_itself {
+        return 0.0;
+    }
+    jewels.iter().map(|(_, jewel)| percent_before(jewel, suffix)).sum::<f64>() / 100.0
+}
+
 fn jewel_effect_scale(
     build: &Build,
     tree: Option<&PassiveTree>,
@@ -3017,18 +3616,11 @@ fn jewel_effect_scale(
     socket: u32,
     item: &Item,
 ) -> f64 {
-    let corrupted_effect = match (item.corrupted, item.rarity) {
-        (true, ItemRarity::Magic) => "% increased effect of jewel socket passive skills containing corrupted magic jewels",
-        (true, ItemRarity::Rare) => "% increased effect of jewel socket passive skills containing corrupted rare jewels",
-        _ => "",
-    };
-    let mut scale = 1.0;
+    let sinister = build.game == Game::Poe2 && redux_core::build::ITEM_GRANTED_SOCKETS.contains(&socket);
+    let mut scale = 1.0 + corrupted_jewel_effect(build, tree, jewels, socket, item);
     if let Some(node) = tree.and_then(|tree| tree.node_by_id(socket)) {
         const SOCKETED: &str = "% increased effect of bonuses gained from socketed jewel";
         scale += node.stats.iter().filter_map(|line| line.to_ascii_lowercase().strip_suffix(SOCKETED)?.parse::<f64>().ok()).sum::<f64>() / 100.0;
-    }
-    if !corrupted_effect.is_empty() {
-        scale += jewels.iter().map(|(_, j)| percent_before(j, corrupted_effect)).sum::<f64>() / 100.0;
     }
     let per_node: f64 = item
         .all_mod_lines()
@@ -3038,7 +3630,7 @@ fn jewel_effect_scale(
             rest.split_once("% increased effect per allocated passive skill between")?.0.parse::<f64>().ok()
         })
         .sum();
-    if per_node > 0.0 {
+    if per_node > 0.0 && !sinister {
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
             scale += f64::from(spec.distance_to_class_start(tree, socket, &cluster_links(build, tree, bases))) * per_node / 100.0;
         }
@@ -3063,9 +3655,10 @@ fn apply_poe1_cluster_jewels(
     bases: Option<&ItemBaseIndex>,
     parser: &ModParser,
     mod_db: &mut ModDb,
-) {
+) -> usize {
+    let mut notable_count = 0;
     if build.game != Game::Poe1 {
-        return;
+        return notable_count;
     }
     for (socket_id, jewel) in build.active_jewels() {
         if !jewel.base_name.contains("Cluster Jewel") {
@@ -3086,6 +3679,7 @@ fn apply_poe1_cluster_jewels(
 
         for (node, &position) in cluster.notables.iter().zip(&cluster.notable_positions) {
             if allocated(position) {
+                notable_count += 1;
                 add_node_stats(node, parser, mod_db);
             }
         }
@@ -3102,6 +3696,7 @@ fn apply_poe1_cluster_jewels(
             }
         }
     }
+    notable_count
 }
 
 struct ClusterLayout<'a> {
@@ -3255,6 +3850,7 @@ const LARGE_RADIUS: f64 = 1800.0;
 #[derive(Default)]
 struct Conquest {
     nodes: rustc_hash::FxHashMap<u32, ConqueredNode>,
+    tattoos: rustc_hash::FxHashMap<u32, String>,
 }
 
 impl Conquest {
@@ -3264,7 +3860,8 @@ impl Conquest {
         tree: &PassiveTree,
         bases: Option<&ItemBaseIndex>,
     ) -> Self {
-        let mut found = Self::default();
+        let tattoos = spec.node_overrides.iter().map(|(id, over)| (*id, over.text.clone())).collect();
+        let mut found = Self { tattoos, ..Self::default() };
         let Some(data) = bases.map(|b| &b.timeless).filter(|d| build.game == Game::Poe1 && !d.is_empty()) else {
             return found;
         };
@@ -3319,8 +3916,18 @@ impl Conquest {
         lines.iter().map(|line| (node, line.clone())).collect()
     }
 
+    fn own_lines(&self, node: &redux_core::Node) -> Vec<(u32, String)> {
+        match self.tattoos.get(&node.id) {
+            Some(text) => {
+                let lines = text.lines().map(str::trim).filter(|line| !line.is_empty());
+                lines.map(|line| (node.id, line.to_string())).collect()
+            }
+            None => node.stats.iter().map(|stat| (node.id, stat.clone())).collect(),
+        }
+    }
+
     fn granted_by(&self, node: &redux_core::Node) -> Vec<String> {
-        let mut lines: Vec<(u32, String)> = node.stats.iter().map(|line| (node.id, line.clone())).collect();
+        let mut lines = self.own_lines(node);
         self.rewrite(&mut lines);
         if lines.is_empty() {
             lines = self.added(node.id);
@@ -3342,6 +3949,8 @@ impl Conquest {
         }
     }
 }
+
+const WITHOUT_ENERGY_SHIELD: [&str; 4] = ["Tabula Rasa", "Skin of the Loyal", "Skin of the Lords", "The Apostate"];
 
 struct RadiusConversion {
     socket: u32,
@@ -3417,6 +4026,14 @@ struct RadiusScale {
 }
 
 impl RadiusScale {
+    fn effect_on(scales: &[Self], node: &redux_core::Node, tree: &PassiveTree) -> Option<f64> {
+        let near = || scales.iter().filter(|r| tree.node_distance(node.id, r.socket).is_some_and(|d| d <= r.radius));
+        if node.kind == redux_core::NodeKind::Notable && near().any(|r| r.silences_notables) {
+            return None;
+        }
+        Some(1.0 + near().map(|r| r.increased).sum::<f64>() / 100.0)
+    }
+
     fn apply_all(scales: &[Self], node: &redux_core::Node, tree: &PassiveTree, mods: &mut Vec<Modifier>) {
         use redux_core::NodeKind;
         if scales.is_empty() || matches!(node.kind, NodeKind::Keystone | NodeKind::Mastery) || node.ascendancy.is_some() {
@@ -3513,6 +4130,31 @@ fn apply_plain_jewel_grants(
     }
 }
 
+fn granted_at_threshold<'t>(tree: &PassiveTree, socket: u32, radius: f64, line: &'t str) -> Option<&'t str> {
+    let (condition, granted) = line.strip_prefix("With ")?.split_once(" in Radius, ")?;
+    let condition = condition.strip_prefix("at least ").unwrap_or(condition);
+    let (needed, attributes) = condition.split_once(' ')?;
+    let needed: f64 = needed.parse().ok()?;
+    let attributes: Vec<&str> = attributes.strip_prefix("total ").unwrap_or(attributes).split(" and ").collect();
+    let near = |node: &&redux_core::Node| {
+        node.kind != redux_core::NodeKind::Mastery
+            && node.ascendancy.is_none()
+            && tree.node_distance(node.id, socket).is_some_and(|distance| distance <= radius)
+    };
+    let total: f64 = tree
+        .nodes()
+        .iter()
+        .filter(near)
+        .flat_map(|node| &node.stats)
+        .filter_map(|stat| {
+            let (amount, given) = stat.strip_prefix('+')?.split_once(" to ")?;
+            let matching = attributes.iter().filter(|&&wanted| given.eq_ignore_ascii_case("all Attributes") || given.contains(wanted));
+            Some(amount.parse::<f64>().ok()? * matching.count() as f64)
+        })
+        .sum();
+    (total >= needed).then_some(granted)
+}
+
 #[allow(clippy::too_many_arguments)]
 fn apply_attribute_jewels(
     build: &Build,
@@ -3527,6 +4169,16 @@ fn apply_attribute_jewels(
     for (socket, jewel) in build.active_jewels() {
         let radius = poe1_radius(jewel.radius.as_deref());
         for line in jewel.all_mod_lines() {
+            if let Some(granted) = granted_at_threshold(tree, socket, radius, line.text.trim()) {
+                let prismatic = granted.strip_prefix("Prismatic Skills deal ");
+                let mut mods = parser.parse_line(prismatic.unwrap_or(granted), 270_000 + jewel.id).mods;
+                if prismatic.is_some() {
+                    let Some(&id) = parser.skill_type_conds.get("RandomElement") else { continue };
+                    mods.iter_mut().for_each(|m| m.tags.push(ModTag::Condition { id, neg: false }));
+                }
+                mod_db.extend(mods);
+                continue;
+            }
             let Some((granted, rest)) = line.text.trim().split_once(" per ") else {
                 continue;
             };
@@ -3648,20 +4300,23 @@ fn resistance_grants(jewel: &Item) -> Vec<(&'static str, &'static str, ModType, 
 }
 
 fn resistance_line_value(line: &str, element: &str) -> Option<f64> {
-    let (value, rest) = line.trim().strip_prefix('+')?.split_once("% to ")?;
-    let applies = rest == "all Elemental Resistances"
+    let line = line.trim().trim_end_matches(" while holding a Shield");
+    let (value, rest) = line.strip_prefix('+')?.split_once("% to ").or_else(|| line.strip_prefix('+')?.split_once("% "))?;
+    let applies = matches!(rest, "all Elemental Resistances" | "Elemental Resistances")
         || rest.strip_suffix(" Resistance").or_else(|| rest.strip_suffix(" Resistances")).is_some_and(|names| {
             names.split(" and ").any(|n| n == element)
         });
     applies.then(|| value.parse().ok()).flatten()
 }
 
+#[allow(clippy::too_many_arguments)]
 fn apply_radius_jewels(
     build: &Build,
     spec: &redux_core::PassiveSpec,
     tree: &PassiveTree,
     conquest: &Conquest,
     granting: &rustc_hash::FxHashSet<u32>,
+    scales: &[RadiusScale],
     parser: &ModParser,
     mod_db: &mut ModDb,
 ) {
@@ -3701,10 +4356,11 @@ fn apply_radius_jewels(
             } else {
                 continue;
             };
-            let count = granting
+            let reached = granting
                 .iter()
                 .filter(|&&nid| {
                     nid != socket_id
+                        && !conquest.nodes.contains_key(&nid)
                         && tree.node_distance(nid, socket_id).is_some_and(|d| d <= LARGE_RADIUS)
                         && tree.node_by_id(nid).is_some_and(|n| match kind_filter {
                             1 => n.kind == redux_core::NodeKind::Notable,
@@ -3712,14 +4368,22 @@ fn apply_radius_jewels(
                             _ => matches!(n.kind, redux_core::NodeKind::Normal | redux_core::NodeKind::Notable),
                         })
                 })
-                .count() as f64;
-            if count <= 0.0 {
+                .filter_map(|&nid| RadiusScale::effect_on(scales, tree.node_by_id(nid)?, tree));
+            let mut counts: Vec<(f64, f64)> = Vec::new();
+            for scale in reached {
+                match counts.iter_mut().find(|(known, _)| *known == scale) {
+                    Some((_, count)) => *count += 1.0,
+                    None => counts.push((scale, 1.0)),
+                }
+            }
+            if counts.is_empty() {
                 continue;
             }
             let parsed = parser.parse_line(grant_text, 270_000 + jewel.id);
             for mut m in parsed.mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                    m.value *= count;
+                    let scaled = |scale| if scale == 1.0 { m.value } else { crate::passive_radius::scaled(m.value, scale, None) };
+                    m.value = counts.iter().map(|&(scale, count)| scaled(scale) * count).sum();
                 }
                 mod_db.add(m);
             }
@@ -3768,6 +4432,33 @@ fn accumulate_poe2_affinity_tags(
     for stat in seen {
         *counts.entry(stat).or_insert(0.0) += 1.0;
     }
+}
+
+fn poe2_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {
+    item.all_mod_lines().any(|line| line.text.contains("Passives in radius are Conquered by")).then_some(())?;
+    item.all_mod_lines().find_map(|line| {
+        let name = line.text.split_whitespace().next_back()?.to_ascii_lowercase();
+        let stats: &[&str] = match name.as_str() {
+            "vorana" => &["Gain no inherent bonus from Strength", "1% increased Energy Shield per 2 Strength"],
+            "medved" => &["Gain no inherent bonus from Dexterity", "1% increased Armour per 2 Dexterity"],
+            "olroth" => &["Gain no inherent bonus from Intelligence", "1% increased Evasion Rating per 2 Intelligence"],
+            "amanamu" => &[
+                "When taking damage from Hits, 20% of Life Loss is prevented, then 150% of Life Loss prevented this way is Lost over 4 seconds",
+            ],
+            "kulemak" => &[
+                "You deal 1% more Damage per 2 total Power of your Undead Minions",
+                "Undead Minions have 25% less maximum Life",
+            ],
+            "kurgal" => &["Mana Recovery from Regeneration Overflows maximum Mana", "50% less Mana Regeneration Rate"],
+            "tecrod" => &[
+                "Regenerate 1 Life per second per 16 Life spent in the past 4 seconds",
+                "20% more Life Cost of Skills",
+            ],
+            "ulaman" => &[],
+            _ => return None,
+        };
+        Some(stats)
+    })
 }
 
 fn timeless_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {
@@ -3831,11 +4522,11 @@ fn timeless_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static s
     }
 }
 
-fn apply_poe2_mageblood_legacies(item: &Item, parser: &ModParser, mod_db: &mut ModDb) {
+fn apply_poe2_mageblood_legacies(lines: &[String], parser: &ModParser, mod_db: &mut ModDb) {
     let mut counts: rustc_hash::FxHashMap<&str, u32> = rustc_hash::FxHashMap::default();
     let mut dup_inc = 0.0f64;
-    for line in item.all_mod_lines() {
-        let t = line.text.trim();
+    for line in lines {
+        let t = line.as_str();
         if let Some(kind) = t.strip_prefix("Legacy of ") {
             *counts.entry(kind).or_insert(0) += 1;
         } else {
@@ -3926,7 +4617,8 @@ fn per_quality_line(text: &str, quality: u32) -> Option<String> {
     }
     let value: f64 = granted[start..end].parse().ok()?;
     let steps = (f64::from(quality) / step).floor();
-    Some(format!("{}{}{}", &granted[..start], value * steps, &granted[end..]))
+    let kind = granted[end..].replace("increased accuracy", "increased global accuracy rating");
+    Some(format!("{}{}{kind}", &granted[..start], value * steps))
 }
 
 fn strip_slot_prefix<'a>(line: &'a str, prefix: &str) -> Option<&'a str> {

@@ -1,4 +1,5 @@
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 use std::sync::Mutex;
 use std::time::Instant;
 
@@ -21,10 +22,22 @@ struct EngineState {
     output: Option<CalcOutput>,
 }
 
+#[derive(Debug)]
+struct VersionedTree {
+    path: PathBuf,
+    tree: OnceLock<Option<PassiveTree>>,
+}
+
+impl VersionedTree {
+    fn get(&self) -> Option<&PassiveTree> {
+        self.tree.get_or_init(|| PassiveTree::from_json_file(&self.path).ok()).as_ref()
+    }
+}
+
 pub struct ReduxEngine {
     game: Game,
     tree: PassiveTree,
-    alt_trees: FxHashMap<String, PassiveTree>,
+    alt_trees: FxHashMap<String, VersionedTree>,
     classes: Vec<ClassDef>,
     bases: ItemBaseIndex,
     skills: SkillDatabase,
@@ -53,16 +66,11 @@ impl ReduxEngine {
             .and_then(|d| d.parent())
             .map(|p| p.join("TreeData"))
         {
-            let wanted: &[&str] = match game {
-                Game::Poe2 => &["0_5", "1_0"],
-                Game::Poe1 => &["3_28", "3_29", "3_30"],
-            };
-            for ver in wanted {
-                let p = tree_data_dir.join(ver).join("tree.json");
-                if p.is_file() {
-                    if let Ok(t) = PassiveTree::from_json_file(&p) {
-                        alt_trees.insert((*ver).to_string(), t);
-                    }
+            for entry in std::fs::read_dir(tree_data_dir).into_iter().flatten().flatten() {
+                let path = entry.path().join("tree.json");
+                if path.is_file() {
+                    let version = entry.file_name().to_string_lossy().into_owned();
+                    alt_trees.insert(version, VersionedTree { path, tree: OnceLock::new() });
                 }
             }
         }
@@ -157,11 +165,28 @@ impl ReduxEngine {
 
     pub fn tree_for_build(&self, build: &Build) -> &PassiveTree {
         if let Some(ver) = build.active_spec_ref().and_then(|s| s.tree_version.as_deref()) {
-            if let Some(t) = self.alt_trees.get(ver) {
+            if let Some(t) = self.alt_trees.get(ver).and_then(VersionedTree::get) {
                 return t;
             }
         }
         &self.tree
+    }
+
+    pub fn group_with_skill(&self, build: &Build, name: &str) -> Option<u32> {
+        let groups = &build.active_skill_set_ref()?.groups;
+        let named = |gem: &redux_core::Gem| {
+            let effect = self.skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)?;
+            let info = self.skills.gem_for_effect(&gem.gem_id, &effect.id)?;
+            Some((effect.support, info.name.eq_ignore_ascii_case(name)))
+        };
+        let first_active = |group: &redux_core::SocketGroup| {
+            group.gems.iter().filter_map(named).find(|&(support, _)| !support).is_some_and(|(_, matches)| matches)
+        };
+        groups
+            .iter()
+            .position(first_active)
+            .or_else(|| groups.iter().position(|group| group.gems.iter().filter_map(named).any(|(_, matches)| matches)))
+            .map(|index| index as u32 + 1)
     }
 
     pub fn bases(&self) -> &ItemBaseIndex {

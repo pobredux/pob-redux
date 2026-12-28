@@ -149,6 +149,17 @@ impl PassiveSpec {
         out
     }
 
+    fn per_journey_tattoo(&self, line: &str) -> Option<String> {
+        let (grant, _) = line.split_once(" per Allocated Journey Tattoo of the ")?;
+        let (value, stat) = grant.strip_prefix('+')?.split_once(' ')?;
+        let allocated = self
+            .node_overrides
+            .iter()
+            .filter(|(id, over)| self.allocated.contains(id) && over.text.lines().any(|other| other.trim() == line))
+            .count();
+        Some(format!("+{} {stat}", value.parse::<usize>().ok()? * allocated))
+    }
+
     pub fn resolved_stat_lines(
         &self,
         tree: &PassiveTree,
@@ -168,7 +179,7 @@ impl PassiveSpec {
             }
             if let Some(over) = self.node_overrides.get(&id) {
                 let lines = over.text.lines().map(str::trim).filter(|l| !l.is_empty());
-                out.extend(lines.map(|l| (id, l.to_string())));
+                out.extend(lines.map(|l| (id, self.per_journey_tattoo(l).unwrap_or_else(|| l.to_string()))));
                 continue;
             }
             let Some(node) = tree.node_by_id(id) else {

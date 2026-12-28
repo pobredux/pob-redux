@@ -165,6 +165,7 @@ impl ModDb {
 }
 
 pub const SKILL_SOURCES: std::ops::Range<u32> = 400_000..450_000;
+pub const TRIGGER_BONUS_SOURCE: u32 = 440_000;
 
 fn nearest_percent(multiplier: f64) -> f64 {
     (multiplier * 100.0 + 0.5).floor() / 100.0
@@ -190,8 +191,15 @@ fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
                 }
                 scale *= mult;
             }
-            ModTag::TotalLimit(limit) => scale = scale.min(limit / value.abs().max(1e-9)),
+            ModTag::TotalLimit(limit) | ModTag::SharedLimit(limit) => scale = scale.min(limit / value.abs().max(1e-9)),
             ModTag::PercentStat { stat, percent } => {
+                let v = ctx.stat_value(stat) * (percent / 100.0);
+                if v <= 0.0 {
+                    return None;
+                }
+                scale = (value * scale * v).ceil() / value;
+            }
+            ModTag::UnroundedPercentStat { stat, percent } => {
                 let v = ctx.stat_value(stat) * (percent / 100.0);
                 if v <= 0.0 {
                     return None;
@@ -284,21 +292,33 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
     }
 
     #[inline(always)]
-    fn for_each_matching<F>(&self, stat: StatId, ty: ModType, ctx: &EvalContext, mut f: F)
+    pub fn for_each_matching<F>(&self, stat: StatId, ty: ModType, ctx: &EvalContext, mut f: F)
     where
         F: FnMut(f64, u32),
     {
+        let mut shared_total = 0.0;
+        let mut within_shared_limit = |m: &Modifier, v: f64| {
+            let limit = m.tags.iter().find_map(|tag| match tag {
+                ModTag::SharedLimit(limit) => Some(*limit),
+                _ => None,
+            });
+            limit.map_or(v, |limit| {
+                let left = v.min((limit - shared_total).max(0.0));
+                shared_total += left;
+                left
+            })
+        };
         for m in self.base.slice(stat) {
             if m.ty == ty {
                 if let Some(v) = Self::eval_mod(m, ctx) {
-                    f(v, m.source_id);
+                    f(within_shared_limit(m, v), m.source_id);
                 }
             }
         }
         for m in self.overlay {
             if m.stat == stat && m.ty == ty {
                 if let Some(v) = Self::eval_mod(m, ctx) {
-                    f(v, m.source_id);
+                    f(within_shared_limit(m, v), m.source_id);
                 }
             }
         }
@@ -329,18 +349,50 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         self.more_with(stat, ctx, 1.0, 1.0, sink)
     }
 
+    /// `stat` lists every multiplier in `shared` too, but the two names round separately.
+    pub fn more_beside(&self, stat: StatId, shared: StatId, ctx: &EvalContext) -> f64 {
+        let mut shared_mods: Vec<(f64, u32)> = Vec::new();
+        self.for_each_matching(shared, ModType::More, ctx, |v, src| shared_mods.push((v, src)));
+        let product = |mods: &[(f64, u32)]| mods.iter().map(|(v, _)| (1.0 + v / 100.0).max(0.0)).product::<f64>();
+        let shared_more = nearest_percent(product(&shared_mods));
+        let mut own: Vec<(f64, u32)> = Vec::new();
+        self.for_each_matching(stat, ModType::More, ctx, |v, src| {
+            match shared_mods.iter().position(|&found| found == (v, src)) {
+                Some(index) => {
+                    shared_mods.swap_remove(index);
+                }
+                None => own.push((v, src)),
+            }
+        });
+        nearest_percent(product(&own)) * shared_more
+    }
+
+    pub fn skill_more_with(&self, stat: StatId, ctx: &EvalContext, extra: f64) -> f64 {
+        let mut skill = 1.0;
+        self.for_each_matching(stat, ModType::More, ctx, |v, src| {
+            if SKILL_SOURCES.contains(&src) {
+                skill *= (1.0 + v / 100.0).max(0.0);
+            }
+        });
+        nearest_percent(skill * extra) / nearest_percent(skill).max(0.01)
+    }
+
     pub fn more_with<B: BreakdownSink>(
         &self,
         stat: StatId,
         ctx: &EvalContext,
-        during_calc: f64,
+        mut during_calc: f64,
         mut character: f64,
         sink: &mut B,
     ) -> f64 {
         let mut skill = 1.0;
         sink.begin(stat, ModType::More);
         self.for_each_matching(stat, ModType::More, ctx, |v, src| {
-            let side = if SKILL_SOURCES.contains(&src) { &mut skill } else { &mut character };
+            let side = match src {
+                TRIGGER_BONUS_SOURCE => &mut during_calc,
+                _ if SKILL_SOURCES.contains(&src) => &mut skill,
+                _ => &mut character,
+            };
             *side *= (1.0 + v / 100.0).max(0.0);
             sink.record(stat, ModType::More, v, src);
         });

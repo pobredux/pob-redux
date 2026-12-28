@@ -1,7 +1,9 @@
-use redux_core::{Build, Game, Item, ItemRarity};
+use redux_core::{Build, Game, Item, ItemRarity, PassiveTree};
+use redux_data::skills::{GrantedEffectDef, SkillDatabase};
 use redux_data::{ItemBaseDef, ItemBaseIndex};
 use redux_mods::{CondId, EvalContext, ModParser};
 use rustc_hash::FxHashMap;
+use std::borrow::Cow;
 
 #[derive(Clone, Copy, Debug)]
 pub enum AttributeOrder {
@@ -111,6 +113,150 @@ pub(crate) fn has_influence(item: &Item, names: &[&str]) -> bool {
         .any(|i| names.iter().any(|n| i.to_ascii_lowercase().contains(n)))
 }
 
+pub(crate) struct Hands {
+    main: String,
+    off: String,
+    any_one_handed: bool,
+    fights_as: Option<&'static str>,
+}
+
+impl Hands {
+    pub(crate) fn of_set(build: &Build, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>, weapon_set: u32) -> Self {
+        let suffix = match weapon_set {
+            2 => " Swap",
+            3 => " Set 3",
+            _ => "",
+        };
+        let worn = |hand: &str| {
+            let id = build.active_item_set_ref()?.slots.get(&format!("{hand}{suffix}"))?;
+            build.items.get(id)
+        };
+        let base = |hand: &str| bases?.for_item(worn(hand)?);
+        let class = |hand: &str| base(hand).map(|b| b.item_class.clone()).unwrap_or_default();
+        let main = Some(class("Weapon 1")).filter(|c| !c.is_empty()).unwrap_or_else(|| "None".to_string());
+        let counts_as_all = |item: &Item| {
+            item.all_mod_lines()
+                .any(|line| line.text.to_ascii_lowercase().contains("counts as all one handed melee weapon types"))
+        };
+        let off = class("Weapon 2");
+        let off = if main == "Bow" && off == "Wand" { String::new() } else { off };
+        let fights_as = (main == "None" && off.is_empty()).then(|| unarmed_style(build, tree)).flatten();
+        Self { main, off, any_one_handed: worn("Weapon 1").is_some_and(counts_as_all), fights_as }
+    }
+
+    pub(crate) fn can_use<'a>(
+        &self,
+        game: Game,
+        eff: &'a GrantedEffectDef,
+        supports: impl Iterator<Item = &'a GrantedEffectDef>,
+    ) -> bool {
+        let needs_shield = ["RequiresShield", "ShieldSkill"].iter().any(|ty| eff.has_skill_type(ty)) || eff.has_base_flag("shieldAttack");
+        if needs_shield && !SHIELDS.contains(&self.off.as_str()) {
+            return false;
+        }
+        let own = std::iter::once(eff).filter(|_| !needs_shield);
+        let limits: Vec<&[String]> =
+            own.chain(supports).map(|e| e.weapon_types.as_slice()).filter(|types| !types.is_empty()).collect();
+        let fits = |class: &str| limits.iter().all(|types| types.iter().any(|t| t == class));
+        let main_fits = fits(&self.main)
+            || self.any_one_handed && ONE_HANDED_MELEE.into_iter().any(fits)
+            || self.fights_as.is_some_and(fits);
+        let off_is_weapon = weapon_type(game, &self.off).is_some();
+        main_fits
+            && (eff.has_skill_type("MainHandOnly")
+                || (!off_is_weapon || fits(&self.off)) && (off_is_weapon || !eff.has_skill_type("DualWieldOnly")))
+    }
+}
+
+const ONE_HANDED_MELEE: [&str; 9] = [
+    "Claw",
+    "Dagger",
+    "Spear",
+    "One Hand Axe",
+    "One Hand Mace",
+    "One Hand Sword",
+    "One Handed Axe",
+    "One Handed Mace",
+    "One Handed Sword",
+];
+
+const SHIELDS: [&str; 5] = ["Shield", "Targe", "Buckler", "Crest Shield", "Tower Shield"];
+
+fn unarmed_style(build: &Build, tree: Option<&PassiveTree>) -> Option<&'static str> {
+    let allocated = build.active_spec_ref().into_iter().flat_map(|spec| &spec.allocated);
+    let nodes = allocated.filter_map(|id| tree?.node_by_id(*id));
+    let items = build.equipped_items();
+    let lines = || items.iter().flat_map(|(_, item)| item.all_mod_lines()).map(|line| line.text.to_ascii_lowercase());
+    if nodes.into_iter().any(|node| node.name == "Hollow Palm Technique") || lines().any(|l| l.contains("hollow palm technique")) {
+        return Some("Quarterstaff");
+    }
+    lines().any(|l| l.contains("as though using a one hand")).then_some("One Hand Mace")
+}
+
+pub(crate) fn move_to_usable_sets(
+    build: &mut Cow<'_, Build>,
+    tree: Option<&PassiveTree>,
+    bases: Option<&ItemBaseIndex>,
+    skills: &SkillDatabase,
+) {
+    let (Game::Poe2, Some(skill_set), Some(item_set)) =
+        (build.game, build.active_skill_set_ref(), build.active_item_set_ref())
+    else {
+        return;
+    };
+    let current = build.active_weapon_set();
+    let has_third = item_set.weapon_set == 3 || item_set.slots.get("Weapon 1 Set 3").is_some_and(|id| *id != 0);
+    let hands: Vec<Hands> =
+        (1..=if has_third { 3 } else { 2 }).map(|set| Hands::of_set(build, tree, bases, set)).collect();
+    let mut moves = Vec::new();
+    for (index, group) in skill_set.groups.iter().enumerate() {
+        let from_gear = group.source.as_deref().is_some_and(|s| s == "Default Attack" || s.starts_with("Item:"));
+        let locked = from_gear && group.slot.as_deref().is_some_and(|slot| slot.starts_with("Weapon"));
+        if !group.enabled || locked || build.group_weapon_set(Some(group)) != current {
+            continue;
+        }
+        let active = group.gems.iter().filter(|gem| gem.enabled).flat_map(|gem| {
+            let effect = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
+            effect
+                .into_iter()
+                .flat_map(|eff| skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id))
+                .filter(|eff| !eff.support)
+                .map(move |eff| (gem, eff))
+        });
+        let Some((gem, eff)) = active.into_iter().nth(group.main_active_skill.saturating_sub(1) as usize) else {
+            continue;
+        };
+        let usable = |hands: &Hands| {
+            let supports = crate::skill_scope::compatible_supports(build.game, skills, group, gem, eff);
+            hands.can_use(build.game, eff, supports.map(|(_, sup)| sup))
+        };
+        if hands.get(current as usize - 1).is_none_or(usable) {
+            continue;
+        }
+        let valid: Vec<bool> = hands.iter().map(usable).collect();
+        let excluded = group.excluded_weapon_sets;
+        let any_valid = valid.contains(&true);
+        let any_allowed = valid.iter().zip(excluded).any(|(ok, out)| *ok && !out);
+        let mut next = excluded;
+        for (out, ok) in next.iter_mut().zip(&valid) {
+            *out = any_valid && !(*ok && (!*out || !any_allowed));
+        }
+        if next != excluded {
+            moves.push((index, next));
+        }
+    }
+    if moves.is_empty() {
+        return;
+    }
+    let id = skill_set.id;
+    let owned = build.to_mut();
+    if let Some(set) = owned.skill_sets.iter_mut().find(|set| set.id == id) {
+        for (index, next) in moves {
+            set.groups[index].excluded_weapon_sets = next;
+        }
+    }
+}
+
 struct GearState<'a> {
     parser: &'a ModParser,
     ctx: &'a mut EvalContext,
@@ -140,7 +286,9 @@ impl GearState<'_> {
         } else {
             "UsingTwoHandedWeapon"
         });
-        self.set("UsingMartialWeapon");
+        if game == Game::Poe1 || base?.phys_max.is_some() {
+            self.set("UsingMartialWeapon");
+        }
         Some((info.one_hand, class.replace("Thrusting ", "")))
     }
 
@@ -200,6 +348,8 @@ impl GearState<'_> {
             let count = item.sockets.chars().filter(|&c| c == letter).count();
             self.count(format!("{colour}SocketIn{slot}"), count as f64);
         }
+        let unlinked = item.sockets.split_whitespace().filter(|link| matches!(*link, "R" | "G" | "B" | "W" | "A")).count();
+        self.count(format!("UnlinkedSocketIn{slot}"), unlinked as f64);
         self.count(format!("SocketedGemsIn{slot}"), sockets.min(gems) as f64);
         self.count(format!("EmptySocketIn{slot}"), sockets.saturating_sub(gems) as f64);
     }
@@ -216,12 +366,13 @@ impl GearState<'_> {
     }
 
     fn flask(&mut self, game: Game, base: Option<&ItemBaseDef>, item: &Item) {
-        self.set(&format!("Have{}", item.base_name.replace(' ', "")));
+        let name = base.map_or(&item.base_name, |b| &b.name).replace(' ', "");
+        self.set(&format!("Have{name}"));
         if game == Game::Poe1 && recovers_instantly(item) {
             return;
         }
         self.set("UsingFlask");
-        self.set(&format!("Using{}", item.base_name.replace(' ', "")));
+        self.set(&format!("Using{name}"));
         for kind in ["Life", "Mana"] {
             if base.is_some_and(|b| b.item_class == format!("{kind} Flask"))
                 || item.base_name.contains(&format!("{kind} Flask"))
@@ -248,6 +399,8 @@ pub fn apply_gear_state(
     let mut main: Option<(bool, String)> = None;
     let mut off: Option<(bool, String)> = None;
     let mut slots: FxHashMap<&str, &Item> = FxHashMap::default();
+    let primordial = equipped.iter().filter(|(_, item)| item.explicits.iter().any(|line| line.text == "Primordial"));
+    state.count("PrimordialItem".to_string(), primordial.count() as f64);
     for &(raw_slot, item) in &equipped {
         let base = bases.and_then(|b| b.for_item(item));
         let slot = canonical_slot(raw_slot);

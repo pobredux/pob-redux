@@ -355,10 +355,13 @@ impl PassiveTree {
                 effect_options.insert(eff.effect, split);
             }
             if kind == NodeKind::Notable && !raw_node.name.is_empty() && raw_node.ascendancy_name.is_none() {
-                by_notable_name
-                    .entry(raw_node.name.to_ascii_lowercase())
-                    .or_insert(idx);
-            } else if (kind == NodeKind::Notable || raw_node.is_multiple_choice_option) && !raw_node.name.is_empty() {
+                // PoB keeps the later node when two notables share a name.
+                by_notable_name.insert(raw_node.name.to_ascii_lowercase(), idx);
+            } else if (kind == NodeKind::Notable
+                || raw_node.is_multiple_choice_option
+                || (raw_node.ascendancy_name.as_deref() == Some("Ascendant") && kind == NodeKind::Normal))
+                && !raw_node.name.is_empty()
+            {
                 by_ascendancy_notable_name
                     .entry(raw_node.name.to_ascii_lowercase())
                     .or_insert(idx);
@@ -456,8 +459,10 @@ impl PassiveTree {
     }
 
     pub fn node_distance(&self, a: NodeId, b: NodeId) -> Option<f64> {
-        let pa = self.node_by_id(a)?.pos?;
-        let pb = self.node_by_id(b)?.pos?;
+        // Sockets that belong to a cluster jewel sit away from the main tree and reach nothing on it.
+        let on_tree = |id| self.node_by_id(id).filter(|n| n.expansion_jewel.is_none_or(|e| e.size == 2));
+        let pa = on_tree(a)?.pos?;
+        let pb = on_tree(b)?.pos?;
         Some(((pa.0 - pb.0).powi(2) + (pa.1 - pb.1).powi(2)).sqrt())
     }
 

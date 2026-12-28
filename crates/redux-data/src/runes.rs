@@ -18,6 +18,7 @@ pub struct AugmentMods {
     pub kind: AugmentKind,
     pub lines: Vec<(u32, String)>,
     pub bonded: Vec<(u32, String)>,
+    pub fits_body: bool,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -69,11 +70,13 @@ fn augment_mods((slot, mods): (Option<String>, LuaVal)) -> Option<AugmentMods> {
         Some(LuaVal::Str(s)) if s == "Idol" => AugmentKind::Idol,
         _ => AugmentKind::Other,
     };
+    let flag = |name: &str| matches!(field(name), Some(LuaVal::Bool(true)));
+    let fits_body = flag("canSocketInChakraSlots") && !flag("isSocketBound");
     let bonded = match field("bonded") {
         Some(LuaVal::Table(bonded)) => ordered_lines(bonded),
         _ => Vec::new(),
     };
-    Some(AugmentMods { slot: slot?, kind, lines: ordered_lines(&fields), bonded })
+    Some(AugmentMods { slot: slot?, kind, lines: ordered_lines(&fields), bonded, fits_body })
 }
 
 fn ordered_lines(fields: &[(Option<String>, LuaVal)]) -> Vec<(u32, String)> {
@@ -86,7 +89,7 @@ fn ordered_lines(fields: &[(Option<String>, LuaVal)]) -> Vec<(u32, String)> {
         .into_iter()
         .flatten()
         .filter_map(|(_, v)| match v {
-            LuaVal::Num(n) => Some(*n as u32),
+            LuaVal::Num(n) => Some((n * 1000.0).round() as u32),
             _ => None,
         })
         .collect();

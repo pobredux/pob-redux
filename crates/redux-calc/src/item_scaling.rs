@@ -39,7 +39,8 @@ pub(crate) fn with_scaled_items<'a>(
 }
 
 fn scaled_lines(game: Game, item: &Item, parser: &ModParser) -> Vec<(usize, String)> {
-    let magnitudes: Vec<Magnitude> = match item.crafted {
+    let shows_rolls = item.all_mod_lines().any(|line| line.raw.contains("{range:") || has_roll_range(&line.raw));
+    let magnitudes: Vec<Magnitude> = match item.crafted || shows_rolls {
         true => item.all_mod_lines().filter_map(|line| magnitude(&line.text)).collect(),
         false => Vec::new(),
     };
@@ -130,6 +131,14 @@ fn magnitude_of(words: &str, change: f64) -> Magnitude {
         }
     }
     Magnitude { kind, tags, any_of: &[], change, doubled: false }
+}
+
+fn has_roll_range(text: &str) -> bool {
+    text.split('(').skip(1).any(|part| {
+        part.split_once(')')
+            .and_then(|(range, _)| range.get(1..)?.split_once('-').map(|(low, high)| (format!("{}{low}", &range[..1]), high)))
+            .is_some_and(|(low, high)| low.parse::<f64>().is_ok() && high.parse::<f64>().is_ok())
+    })
 }
 
 fn has_marker(line: &ItemModLine, marker: &str) -> bool {

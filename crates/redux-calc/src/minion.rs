@@ -362,6 +362,7 @@ pub(crate) fn minion_base(
         worn.as_ref().and_then(|worn| worn.off_weapon.as_ref()).map(|(weapon, class)| (*weapon, class.as_str())),
         0.0,
         &[],
+        None,
         &mut ctx,
         &mut combat,
         &mut mod_db,

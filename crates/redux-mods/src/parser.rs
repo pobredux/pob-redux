@@ -10,7 +10,19 @@ use crate::{
 pub enum ValueRef {
     Arg(usize),
     NegArg(usize),
+    PercentOf(usize, usize),
     Const(f64),
+}
+
+impl ValueRef {
+    pub fn read(self, numbers: &[f64]) -> Option<f64> {
+        match self {
+            ValueRef::Arg(i) => numbers.get(i).copied(),
+            ValueRef::NegArg(i) => numbers.get(i).map(|v| -v),
+            ValueRef::PercentOf(i, j) => Some(numbers.get(i)? * numbers.get(j)? / 100.0),
+            ValueRef::Const(v) => Some(v),
+        }
+    }
 }
 
 #[derive(Clone, Debug)]
@@ -34,6 +46,7 @@ pub enum ConfigTarget {
     Condition(CondId, Option<(f64, f64)>),
     Fixed(StatId, f64),
     Input(StatId, f64),
+    Offset { stat: StatId, min: f64, max: f64, sign: f64, offset: f64 },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -65,11 +78,13 @@ pub struct ModParser {
     pub conds: WellKnownConds,
     pub config_targets: FxHashMap<String, Vec<ConfigTarget>>,
     pub config_default_on: Vec<String>,
+    pub config_default_values: Vec<(String, f64)>,
     pub item_tests: Vec<ItemTest>,
     pub gem_properties: Vec<GemProperty>,
     pub skill_type_conds: FxHashMap<String, CondId>,
     named_conds: FxHashMap<String, CondId>,
     named_multipliers: FxHashMap<String, StatId>,
+    keystone_flags: FxHashMap<String, StatId>,
     condition_flags: FxHashMap<String, (StatId, CondId)>,
     inert: FxHashSet<String>,
     exact: FxHashMap<String, SmallVec<[Modifier; 3]>>,
@@ -91,11 +106,13 @@ impl ModParser {
             conds,
             config_targets: FxHashMap::default(),
             config_default_on: Vec::new(),
+            config_default_values: Vec::new(),
             item_tests: Vec::new(),
             gem_properties: Vec::new(),
             skill_type_conds: FxHashMap::default(),
             named_conds: FxHashMap::default(),
             named_multipliers: FxHashMap::default(),
+            keystone_flags: FxHashMap::default(),
             condition_flags: FxHashMap::default(),
             inert: FxHashSet::default(),
             exact: FxHashMap::default(),
@@ -110,6 +127,10 @@ impl ModParser {
         self.conds
             .by_pob_var(var)
             .or_else(|| self.named_conds.get(var).copied())
+    }
+
+    pub fn conditions_starting_with<'a>(&'a self, prefix: &'a str) -> impl Iterator<Item = (&'a str, CondId)> {
+        self.named_conds.iter().filter_map(move |(name, id)| Some((name.strip_prefix(prefix)?, *id)))
     }
 
     pub fn ensure_cond(&mut self, var: &str) -> CondId {
@@ -163,6 +184,14 @@ impl ModParser {
         }
         let entry = (interner.intern(name), self.ensure_cond(&var));
         self.condition_flags.insert(name.to_string(), entry);
+    }
+
+    pub fn ensure_keystone_flag(&mut self, name: &str, interner: &mut StatInterner) {
+        self.keystone_flags.entry(name.to_string()).or_insert_with(|| interner.intern(name));
+    }
+
+    pub fn keystone_flags(&self) -> impl Iterator<Item = (&str, StatId)> {
+        self.keystone_flags.iter().map(|(name, &stat)| (name.as_str(), stat))
     }
 
     pub fn condition_flags(&self) -> Vec<(StatId, CondId)> {
@@ -226,6 +255,10 @@ impl ModParser {
         }
     }
 
+    pub fn register_template(&mut self, pattern: &str, tmpls: SmallVec<[ModTemplate; 3]>) {
+        self.templates.insert(pattern.to_ascii_lowercase(), tmpls);
+    }
+
     pub fn register_template_if_absent(&mut self, pattern: &str, tmpls: SmallVec<[ModTemplate; 3]>) {
         let key = pattern.to_ascii_lowercase();
         self.templates.entry(key).or_insert(tmpls);
@@ -258,7 +291,7 @@ impl ModParser {
             return self.resolve_pob_stat(inner, None).into_iter().map(StatId::granted_by_auras).collect();
         }
         let s = self.stats;
-        if let Some(gate) = s.ailment_gate(name) {
+        if let Some(gate) = s.typed_stat(name) {
             return smallvec::smallvec![gate];
         }
         let mut out = SmallVec::new();
@@ -271,6 +304,10 @@ impl ModParser {
                     out.extend([s.armour_from_body, s.evasion_from_body]);
                     return out;
                 }
+                ("Body Armour" | "Helmet" | "Gloves" | "Boots", "Ward") => {
+                    out.push(s.ward_from_armour_items);
+                    return out;
+                }
                 ("Body Armour", "Defences") => {
                     out.extend([s.armour_from_body, s.evasion_from_body, s.es_from_body]);
                     return out;
@@ -278,6 +315,10 @@ impl ModParser {
                 ("Helmet", "Armour") => { out.push(s.armour_from_helmet); return out; }
                 ("Helmet", "Evasion") => { out.push(s.evasion_from_helmet); return out; }
                 ("Helmet", "EnergyShield") => { out.push(s.es_from_helmet); return out; }
+                ("Helmet", "ArmourAndEvasion") => {
+                    out.extend([s.armour_from_helmet, s.evasion_from_helmet]);
+                    return out;
+                }
                 ("Helmet", "Defences") => {
                     out.extend([s.armour_from_helmet, s.evasion_from_helmet, s.es_from_helmet]);
                     return out;
@@ -285,6 +326,10 @@ impl ModParser {
                 ("Gloves", "Armour") => { out.push(s.armour_from_gloves); return out; }
                 ("Gloves", "Evasion") => { out.push(s.evasion_from_gloves); return out; }
                 ("Gloves", "EnergyShield") => { out.push(s.es_from_gloves); return out; }
+                ("Gloves", "ArmourAndEvasion") => {
+                    out.extend([s.armour_from_gloves, s.evasion_from_gloves]);
+                    return out;
+                }
                 ("Gloves", "Defences") => {
                     out.extend([s.armour_from_gloves, s.evasion_from_gloves, s.es_from_gloves]);
                     return out;
@@ -292,6 +337,10 @@ impl ModParser {
                 ("Boots", "Armour") => { out.push(s.armour_from_boots); return out; }
                 ("Boots", "Evasion") => { out.push(s.evasion_from_boots); return out; }
                 ("Boots", "EnergyShield") => { out.push(s.es_from_boots); return out; }
+                ("Boots", "ArmourAndEvasion") => {
+                    out.extend([s.armour_from_boots, s.evasion_from_boots]);
+                    return out;
+                }
                 ("Boots", "Defences") => {
                     out.extend([s.armour_from_boots, s.evasion_from_boots, s.es_from_boots]);
                     return out;
@@ -299,12 +348,13 @@ impl ModParser {
                 ("Weapon 2" | "Shield" | "Focus", "Armour") => { out.push(s.armour_from_shield); return out; }
                 ("Weapon 2" | "Shield" | "Focus", "Evasion") => { out.push(s.evasion_from_shield); return out; }
                 ("Weapon 2" | "Shield" | "Focus", "EnergyShield") => { out.push(s.es_from_shield); return out; }
+                ("Weapon 2" | "Shield", "Ward") => { out.push(s.ward_from_shield); return out; }
                 ("Weapon 2" | "Shield" | "Focus", "ArmourAndEvasion") => {
                     out.extend([s.armour_from_shield, s.evasion_from_shield]);
                     return out;
                 }
                 ("Weapon 2" | "Shield" | "Focus", "Defences") => {
-                    out.extend([s.armour_from_shield, s.evasion_from_shield, s.es_from_shield]);
+                    out.extend([s.armour_from_shield, s.evasion_from_shield, s.es_from_shield, s.ward_from_shield]);
                     return out;
                 }
                 ("Weapon 2" | "Shield", "BlockChance") => { out.push(s.block_from_shield); return out; }
@@ -341,11 +391,13 @@ impl ModParser {
             "EnergyShieldRechargeFaster" => out.push(s.es_recharge_faster),
             "Armour" => out.push(s.armour),
             "Evasion" => out.push(s.evasion),
-            "ArmourAndEvasion" => out.extend([s.armour, s.evasion]),
+            "ArmourAndEvasion" => out.extend([s.armour, s.evasion, s.armour_with_evasion]),
             "ArmourAndEnergyShield" => out.extend([s.armour, s.energy_shield]),
             "EvasionAndEnergyShield" => out.extend([s.evasion, s.energy_shield]),
             "Body ArmourESAndArmour" => out.extend([s.armour_from_body, s.es_from_body]),
-            "Defences" => out.extend([s.armour, s.evasion, s.energy_shield, s.ward, s.global_defences]),
+            "Defences" => {
+                out.extend([s.armour, s.evasion, s.energy_shield, s.ward, s.global_defences, s.armour_with_evasion]);
+            }
             "DeflectionRating" => out.push(s.deflection),
             "EvasionGainAsDeflection" => out.push(s.deflection_from_evasion_pct),
             "DeflectEffect" => out.push(s.deflect_effect),
@@ -361,7 +413,9 @@ impl ModParser {
             "ColdResist" => out.push(s.cold_resist),
             "LightningResist" => out.push(s.lightning_resist),
             "ChaosResist" => out.push(s.chaos_resist),
-            "ElementalResist" => out.extend([s.fire_resist, s.cold_resist, s.lightning_resist]),
+            "ElementalResist" => {
+                out.extend([s.fire_resist, s.cold_resist, s.lightning_resist, s.shared_elemental_resist]);
+            }
             "FireResistMax" => out.push(s.fire_resist_max),
             "ColdResistMax" => out.push(s.cold_resist_max),
             "LightningResistMax" => out.push(s.lightning_resist_max),
@@ -389,16 +443,19 @@ impl ModParser {
             "LifeConvertToEnergyShield" => out.push(s.life_convert_to_es),
             "ManaGainAsArmour" => out.push(s.mana_gain_as_armour),
             "LifeGainAsArmour" => out.push(s.life_gain_as_armour),
+            "LifeGainAsWard" => out.push(s.life_gain_as_ward),
+            "EvasionGainAsArmour" => out.push(s.eva_as_extra_armour),
             "DamageTakenFromManaBeforeLife" => out.push(s.damage_taken_from_mana),
             "FireDamageTakenFromManaBeforeLife" => out.push(s.fire_taken_from_mana),
             "ColdDamageTakenFromManaBeforeLife" => out.push(s.cold_taken_from_mana),
             "LightningDamageTakenFromManaBeforeLife" => out.push(s.lightning_taken_from_mana),
             "ChaosDamageTakenFromManaBeforeLife" => out.push(s.chaos_taken_from_mana),
+            "TotemLife" => out.push(s.totem_life),
             "AegisValue" => out.push(s.aegis_value),
             "ElementalAegisValue" => out.push(s.ele_aegis_value),
-            "ArmourAppliesToFireDamage" => out.push(s.armour_applies_to_fire_pct),
-            "ArmourAppliesToColdDamage" => out.push(s.armour_applies_to_cold_pct),
-            "ArmourAppliesToLightningDamage" => out.push(s.armour_applies_to_light_pct),
+            "ArmourAppliesToFireDamage" | "ArmourAppliesToFireDamageTaken" => out.push(s.armour_applies_to_fire_pct),
+            "ArmourAppliesToColdDamage" | "ArmourAppliesToColdDamageTaken" => out.push(s.armour_applies_to_cold_pct),
+            "ArmourAppliesToLightningDamage" | "ArmourAppliesToLightningDamageTaken" => out.push(s.armour_applies_to_light_pct),
             "RemnantEffect" => out.push(s.remnant_effect),
             "ArmourBreakEffect" | "FullyBrokenArmourEffect" => out.push(s.fully_broken_armour_effect),
             "Battlemage" => out.push(s.battlemage),
@@ -476,7 +533,7 @@ impl ModParser {
             "MinimumActionSpeed" => out.push(s.minimum_action_speed),
             "SpellSuppressionAppliesToAilmentAvoidance" => out.push(s.suppression_avoids_ailments),
             "SkitterbotsCannotChill" => out.push(s.skitterbots_cannot_chill),
-            "ChillImmune" | "ElementalAilmentImmune" => out.push(s.chill_immune),
+            "ChillImmune" => out.push(s.chill_immune),
             "AvoidAilments" | "AvoidElementalAilments" => out.push(s.avoid_elemental_ailments),
             "AvoidChill" => out.push(s.avoid_chill),
             "Condition:CanGainConvergence" => out.push(s.can_gain_convergence),
@@ -529,6 +586,7 @@ impl ModParser {
             "Enemy:TrapMineDamageTaken" => out.push(s.enemy_trap_mine_taken),
             "ProjectileSpeed" => out.push(s.projectile_speed),
             "TotemsSummoned" => out.push(s.totems_summoned),
+            "ReplaceShieldBlock" => out.push(s.shield_base_block_override),
             "Unexciting" => out.push(s.unexciting),
             "ExtremeLuck" => out.push(s.extreme_luck),
             "PhysicalLuckyHitsChance" => out.push(s.lucky_phys_chance),
@@ -564,7 +622,7 @@ impl ModParser {
             "LifeCostOrPerSecond" => out.push(s.any_life_cost),
             "CostLifeInsteadOfMana" => out.push(s.cost_life_instead_of_mana),
             "HybridManaAndLifeCost_Life" => out.push(s.hybrid_life_cost),
-            "BaseManaCostAsLifeCost" => out.push(s.mana_cost_as_extra_life),
+            "BaseManaCostAsLifeCost" | "ManaCostAsLifeCost" => out.push(s.mana_cost_as_extra_life),
             "Cost" => out.push(s.cost),
             "ManaCostBase" => out.push(s.mana_cost_base),
             "CostEfficiency" => out.push(s.cost_efficiency),
@@ -656,7 +714,7 @@ impl ModParser {
             "ArmourDefense" => out.push(s.armour_defence),
             "PhysicalDamageReductionWhenHit" => out.push(s.phys_reduction_when_hit),
             "DamageReductionMax" => out.push(s.damage_reduction_max),
-            "EnemyCritChance" => out.push(s.enemy_crit_inc),
+            "EnemyCritChance" | "Enemy:CritChance" => out.push(s.enemy_crit_inc),
             "MissingManaBeforeEnemyHit" => out.push(s.missing_mana_before_hit),
             "WardAvoidBreakChance" => out.push(s.ward_keep),
             "WardBypass" => out.push(s.ward_bypass),
@@ -750,7 +808,8 @@ impl ModParser {
             "DealNoPhysical" => out.push(s.deal_no_phys),
             "MaxLightningDamage" => out.push(s.max_light_damage),
             "MinLightningDamage" => out.push(s.min_light_damage),
-            "StaticStrikeFrequency" | "StormRainBeamFrequency" | "VoidSphereFrequency" => out.push(s.skill_cadence),
+            "StaticStrikeFrequency" | "StormRainBeamFrequency" | "VoidSphereFrequency" | "HeraldStormFrequency"
+            | "HydroSphereFrequency" | "SeismicPulseFrequency" => out.push(s.skill_cadence),
             "SingleProjectile" | "NoAdditionalProjectiles" => out.push(s.single_projectile),
             "ProjectileCount" => out.push(s.projectile_count),
             "AdditionalPoisonStacks" => out.push(s.additional_poison_stacks),
@@ -814,6 +873,166 @@ impl ModParser {
             "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
             "Multiplier:ConsumedFrenzyChargeEffect" => out.push(s.consumed_frenzy_charge_effect),
             "Multiplier:ConsumedPowerChargeEffect" => out.push(s.consumed_power_charge_effect),
+            "RemnantsAffectAllies" => out.push(s.remnants_only_allies),
+            "BreachFlameOnlyBlue" => out.push(s.breach_effect_blue),
+            "BreachFlameOnlyRed" => out.push(s.breach_effect_red),
+            "CannotGainSpiritFromEquipment" => out.push(s.no_gear_spirit),
+            "AllAddedDamageAsCold" => out.push(s.added_damage_as_cold),
+            "AllAddedDamageAsLightning" => out.push(s.added_damage_as_lightning),
+            "MinimumRage" => out.push(s.minimum_rage),
+            "ManaAppliesToShockEffect" => out.push(s.mana_applies_to_shock),
+            "ImprovedManaAppliesToShockEffect" => out.push(s.mana_shock_share),
+            "ChecksHighestDamage" => out.push(s.checks_highest_damage),
+            "CastSpeedAppliesToTrapThrowingSpeed" => out.push(s.cast_speed_applies_to_traps),
+            "SkillMineThrowingTime" => out.push(s.mine_throwing_time),
+            "SkillTrapThrowingTime" => out.push(s.trap_throwing_time),
+            "HaveTriggerBots" => out.push(s.have_trigger_bots),
+            "SpellCastTimeAddedToCooldownIfTriggered" => out.push(s.cast_time_adds_cooldown),
+            "IgnoreEnemyImpalePhysicalDamageReduction" => out.push(s.ignore_impale_reduction),
+            "StrDex" | "StrInt" | "DexInt" => out.push(s.attribute_overlap),
+            "All" => out.extend([s.attribute_overlap; 2]),
+            "AdditionalProjectilesAddChainsInstead" => out.push(s.projectiles_become_chains),
+            "CritChanceIncreasedByOvercappedLightningRes" => out.push(s.crit_by_overcapped_lightning),
+            "Multiplier:GainedIntensity" => out.push(s.mult_gained_intensity),
+            "SkillDecay" => out.push(s.skill_decay),
+            "ChaosNotBypassEnergyShield" => out.push(s.chaos_not_bypass),
+            "DealNoDamage" => out.push(s.deal_no_damage),
+            "NoIntBonusToES" => out.push(s.no_int_bonus_to_es),
+            "NoStrengthAttributeBonuses" => out.push(s.no_str_bonuses),
+            "NoDexterityAttributeBonuses" => out.push(s.no_dex_bonuses),
+            "NoIntelligenceAttributeBonuses" => out.push(s.no_int_bonuses),
+            "AlwaysEvade" => out.push(s.always_evade),
+            "ManaConvertToArmour" => out.push(s.mana_convert_to_armour),
+            "PhysicalDamageTakenFromManaBeforeLife" => out.push(s.phys_taken_from_mana),
+            "PowerChargesConvertToAbsorptionCharges" => out.push(s.power_to_absorption),
+            "IgniteDurationBase" => out.push(s.ignite_duration_base),
+            "HitsInvertFireResChance" => out.push(s.invert_fire_res_chance),
+            "HitsInvertColdResChance" => out.push(s.invert_cold_res_chance),
+            "HitsInvertLightningResChance" => out.push(s.invert_lightning_res_chance),
+            "IgnoreEnemyPhysicalDamageReduction" => out.push(s.ignore_phys_reduction),
+            "IgniteBurnSlower" => out.push(s.ignite_burn_slower),
+            "Enemy:AlwaysCrit" => out.push(s.enemy_always_crit),
+            "DisableSkill" => out.push(s.disable_skill),
+            "EnableSkill" => out.push(s.enable_skill),
+            "MovementSpeedFromEvasion" => out.push(s.speed_from_evasion),
+            "EnergyShieldIncreasedByUncappedColdRes" => out.push(s.es_by_uncapped_cold),
+            "EnergyShieldIncreasedByOvercappedColdRes" => out.push(s.es_by_overcapped_cold),
+            "EnergyShieldIncreasedByChaosResistance" => out.push(s.es_by_chaos),
+            "ArmourIncreasedByUncappedFireRes" => out.push(s.armour_by_uncapped_fire),
+            "EvasionRatingIncreasedByUncappedColdRes" => out.push(s.evasion_by_uncapped_cold),
+            "EvasionRatingIncreasedByUncappedLightningRes" => out.push(s.evasion_by_uncapped_lightning),
+            "EvasionRatingIncreasedByOvercappedLightningRes" => out.push(s.evasion_by_overcapped_lightning),
+            "CannotHaveES" => out.push(s.no_es),
+            "OnlySprintingModifiesMovementSpeed" => out.push(s.only_sprint_speed),
+            "DealNoDamageOverTime" => out.push(s.deal_no_dot),
+            "CritLuckyChance" => out.push(s.crit_lucky_chance),
+            "EffectOfBonusesFromWand" => out.push(s.wand_bonus_effect),
+            "HulkingFormCoin" => out.push(s.hulking_form),
+            "EnemyPhysicalUnluckyDamageChance" => out.push(s.enemy_unlucky_phys),
+            "EnemyLightningUnluckyDamageChance" => out.push(s.enemy_unlucky_lightning),
+            "EnemyColdUnluckyDamageChance" => out.push(s.enemy_unlucky_cold),
+            "EnemyFireUnluckyDamageChance" => out.push(s.enemy_unlucky_fire),
+            "EnemyChaosUnluckyDamageChance" => out.push(s.enemy_unlucky_chaos),
+            "ZealotsOath" => out.push(s.zealots_oath),
+            "LifeRecoveryRate" => out.push(s.life_recovery_rate),
+            "LifeDegen" => out.push(s.life_degen),
+            "LifeDegenPercent" => out.push(s.life_degen_pct),
+            "LifeDegenPercentTincture" => out.push(s.life_degen_pct_tincture),
+            "LifeRecovery" => out.push(s.life_recovery),
+            "NoLifeRegen" => out.push(s.no_life_regen),
+            "CannotGainLife" => out.push(s.cannot_gain_life),
+            "UnaffectedByLifeRegen" => out.push(s.unaffected_by_life_regen),
+            "LifeRecoveryPerRegen" => out.push(s.life_recovery_per_regen),
+            "LifeRegenToEnergyShieldRegen" => out.push(s.life_regen_to_es_regen),
+            "ManaRegenToLifeRegen" => out.push(s.mana_regen_to_life_regen),
+            "OverflowLifeRecovery" => out.push(s.overflow_life_recovery),
+            "ChaosDamageUsesHighestResistance" => out.push(s.chaos_uses_highest_res),
+            "ChaosDamageUsesLowestResistance" => out.push(s.chaos_uses_lowest_res),
+            "Multiplier:RageSacrificed" => out.push(s.rage_sacrificed),
+            "ManaCostNoMult" => out.push(s.mana_cost_no_mult),
+            "LifeCostNoMult" => out.push(s.life_cost_no_mult),
+            "HasNoCost" => out.push(s.has_no_cost),
+            "CostESInsteadOfManaOrLife" => out.push(s.cost_es_instead),
+            "AccuracyPenalty" => out.push(s.accuracy_penalty),
+            "NoAccuracyDistancePenalty" => out.push(s.no_accuracy_distance_penalty),
+            "Shadowcloak" => out.push(s.shadowcloak),
+            "Condition:CanArmourBreakBelowZero" => out.push(s.arm_break_below_zero),
+            "Condition:NoInherentManaRegen" => out.push(s.no_inherent_mana_regen),
+            "ArmourWithEvasion" => out.push(s.armour_with_evasion),
+            "EnergyShieldToWard" => out.push(s.es_to_ward),
+            "ConvertBodyArmourArmourEvasionToWard" => out.push(s.body_defences_to_ward),
+            "BodyArmourArmourEvasionToWardPercent" => out.push(s.body_defences_to_ward_percent),
+            "GainNoArmourFromBody Armour" => out.push(s.no_body_armour_rating),
+            "SpellSuppressionAppliesToAilmentAvoidancePercent" => out.push(s.suppression_avoid_share),
+            "SpellSuppressionAppliesToChanceToDefendWithArmour" => out.push(s.suppression_defends),
+            "SpellSuppressionAppliesToChanceToDefendWithArmourPercent" => out.push(s.suppression_defends_share),
+            "SpellSuppressionAppliesToChanceToDefendWithArmourPercentArmour" => out.push(s.suppression_defends_armour),
+            "ArmourDoesNotApplyToPhysicalDamageTaken" => out.push(s.armour_skips_phys),
+            "ConvertSpellSuppressionToSpellDodge" => out.push(s.suppression_to_dodge),
+            "EnemyCannotPenFireResistance" => out.push(s.no_fire_pen),
+            "EnemyCannotPenColdResistance" => out.push(s.no_cold_pen),
+            "EnemyCannotPenLightningResistance" => out.push(s.no_lightning_pen),
+            "SelfIgnoreLightningResistance" => out.push(s.lightning_res_ignored),
+            "PhysicalAegisValue" => out.push(s.phys_aegis_value),
+            "FireAegisValue" => out.push(s.fire_aegis_value),
+            "ColdAegisValue" => out.push(s.cold_aegis_value),
+            "LightningAegisValue" => out.push(s.lightning_aegis_value),
+            "ArmourESRecoveryCap" => out.push(s.armour_caps_es),
+            "EvasionESRecoveryCap" => out.push(s.evasion_caps_es),
+            "UnblockedDamageDoesBypassES" => out.push(s.unblocked_bypasses_es),
+            "SelfAurasOnlyAffectYou" => out.push(s.self_auras_only_you),
+            "SelfAurasCannotAffectAllies" => out.push(s.self_auras_not_allies),
+            "SelfAurasAffectYouAndLinkedTarget" => out.push(s.self_auras_linked_only),
+            "Enemy:NeverCrit" => out.push(s.enemy_never_crit),
+            "CrabBarriersMax" => out.push(s.crab_barriers_max),
+            "AurasAffectEnemies" => out.push(s.auras_affect_enemies),
+            "WardFromShield" => out.push(s.ward_from_shield),
+            "AvoidShock" => out.push(s.avoid_shock),
+            "AvoidScorch" => out.push(s.avoid_scorch),
+            "ShockImmune" => out.push(s.shock_immune),
+            "ScorchImmune" => out.push(s.scorch_immune),
+            "ElementalAilmentImmune" => out.push(s.elemental_ailment_immune),
+            "SelfShockEffect" => out.push(s.self_shock_effect),
+            "SelfScorchEffect" => out.push(s.self_scorch_effect),
+            "ShockAvoidAppliesToElementalAilments" => out.push(s.shock_avoid_is_shared),
+            "BlockChanceIsUnlucky" => out.push(s.block_unlucky),
+            "SpellBlockChanceIsLucky" => out.push(s.spell_block_lucky),
+            "SpellBlockChanceIsUnlucky" => out.push(s.spell_block_unlucky),
+            "MaxSpellBlockIfNotBlockedRecently" => out.push(s.max_spell_block_if_not_blocked),
+            "Enemy:PhysicalDamageConvertToLightning" => out.push(s.enemy_phys_convert_to_lightning),
+            "Enemy:PhysicalDamageConvertToCold" => out.push(s.enemy_phys_convert_to_cold),
+            "Enemy:PhysicalDamageConvertToFire" => out.push(s.enemy_phys_convert_to_fire),
+            "Enemy:PhysicalDamageConvertToChaos" => out.push(s.enemy_phys_convert_to_chaos),
+            "EvadeChanceMax" => out.push(s.evade_chance_cap),
+            "PhysicalDamageReductionMax" => out.push(s.phys_reduction_cap),
+            "Enemy:DamageGainAsLightning" => out.push(s.enemy_gain_as_lightning),
+            "Enemy:DamageGainAsCold" => out.push(s.enemy_gain_as_cold),
+            "Enemy:DamageGainAsFire" => out.push(s.enemy_gain_as_fire),
+            "Enemy:DamageGainAsChaos" => out.push(s.enemy_gain_as_chaos),
+            "Enemy:PhysicalDamageGainAsLightning" => out.push(s.enemy_phys_gain_as_lightning),
+            "Enemy:PhysicalDamageGainAsCold" => out.push(s.enemy_phys_gain_as_cold),
+            "Enemy:PhysicalDamageGainAsFire" => out.push(s.enemy_phys_gain_as_fire),
+            "Enemy:PhysicalDamageGainAsChaos" => out.push(s.enemy_phys_gain_as_chaos),
+            "Enemy:PhysicalMin" => out.push(s.enemy_added_phys_min),
+            "Enemy:PhysicalMax" => out.push(s.enemy_added_phys_max),
+            "EnemyUnluckyCrit" => out.push(s.enemy_crit_unlucky),
+            "Enemy:CritMultiplier" => out.push(s.enemy_crit_bonus),
+            "DeflectIsLucky" => out.push(s.deflect_lucky),
+            "AlwaysDeflect" => out.push(s.always_deflect),
+            "DeflectEffectAgainstCrits" => out.push(s.deflect_effect_vs_crits),
+            "UnluckyEvade" => out.push(s.evade_unlucky),
+            "ArmourGainAsDeflection" => out.push(s.deflection_from_armour_pct),
+            "SharedElementalResist" => out.push(s.shared_elemental_resist),
+            "ArmourConvertToEvasion" => out.push(s.armour_convert_to_evasion),
+            "EvasionConvertToArmour" => out.push(s.evasion_convert_to_armour),
+            "LifeConvertToArmour" => out.push(s.life_convert_to_armour),
+            "VampiricBoostRate" => out.push(s.vampiric_boost_rate),
+            "HolyflameBoostRate" => out.push(s.holyflame_boost_rate),
+            "Multiplier:ExtraConsumablePowerCharges" => out.push(s.extra_consumable_power_charges),
+            "BlindEffectReversed" => out.push(s.blind_effect_reversed),
+            "IgnoreBlindHitChance" => out.push(s.ignore_blind_hit_chance),
+            "UnaffectedByBlind" => out.push(s.unaffected_by_blind),
+            "BlindEffect" => out.push(s.blind_effect),
             "IgniteToChaos" => out.push(s.ignite_to_chaos),
             "BleedToFire" => out.push(s.bleed_to_fire),
             "AbyssalWastingEffect" => out.push(s.abyssal_wasting_effect),
@@ -1070,7 +1289,8 @@ impl ModParser {
             "RuthlessBlowAilmentMultiplier" => out.push(s.ruthless_ailment_more),
             "BleedFaster" => out.push(s.bleed_faster),
             "FarShot" => out.push(s.far_shot),
-            "Omni" | "OmniEnabled" => out.push(s.omni_enabled),
+            "Omni" => out.push(s.omni),
+            "Omniscience" => out.push(s.omni_enabled),
             "Condition:Onslaught" => out.push(s.onslaught_flag),
             "Condition:CanWither" => out.push(s.can_wither),
             "WitheredAddsChaosHitDamageTaken" => out.push(s.withered_adds_chaos_hit_taken),
@@ -1097,6 +1317,10 @@ impl ModParser {
                     out.push(aff);
                 } else if let Some(&(flag, _)) = self.condition_flags.get(other) {
                     out.push(flag);
+                } else if let Some(&flag) = self.keystone_flags.get(other) {
+                    out.push(flag);
+                } else if let Some(tattoo) = other.strip_prefix("Multiplier:").filter(|var| var.starts_with("JourneyTattoo")) {
+                    out.extend(self.named_multiplier(tattoo));
                 } else if other.ends_with("Limit") {
                     out.extend(self.named_multiplier(other));
                 }
@@ -1130,7 +1354,19 @@ impl ModParser {
         if whole.recognized {
             return whole;
         }
-        self.parse_skill_line(raw, source_id).unwrap_or(whole)
+        self.parse_skill_line(raw, source_id)
+            .or_else(|| self.parse_without_to(raw, source_id))
+            .unwrap_or(whole)
+    }
+
+    fn parse_without_to(&self, raw: &str, source_id: u32) -> Option<ParseResult> {
+        let (amount, rest) = raw.trim().split_once(' ')?;
+        let flat = amount.starts_with(['+', '-']) && amount[1..].trim_end_matches('%').parse::<f64>().is_ok();
+        if !flat || rest.to_ascii_lowercase().starts_with("to ") {
+            return None;
+        }
+        let spelled = self.parse_single_line(&format!("{amount} to {rest}"), source_id);
+        spelled.recognized.then_some(spelled)
     }
 
     fn parse_skill_line(&self, raw: &str, source_id: u32) -> Option<ParseResult> {
@@ -1176,11 +1412,7 @@ impl ModParser {
             let mods = tmpls
                 .iter()
                 .map(|t| {
-                    let value = match t.value {
-                        ValueRef::Arg(i) => values[i],
-                        ValueRef::NegArg(i) => -values[i],
-                        ValueRef::Const(v) => v,
-                    };
+                    let value = t.value.read(&values).unwrap_or(0.0);
                     let mut m = Modifier::new(t.stat, t.ty, value)
                         .with_flags(t.flags, t.keyword_flags)
                         .with_source(source_id);
@@ -1210,16 +1442,8 @@ impl ModParser {
         if let Some(tmpls) = self.templates.get(&raw_norm) {
             let mut mods = SmallVec::new();
             for t in tmpls {
-                let val = match t.value {
-                    ValueRef::Arg(i) => match raw_nums.get(i).copied() {
-                        Some(v) => v,
-                        None => continue,
-                    },
-                    ValueRef::NegArg(i) => match raw_nums.get(i).copied() {
-                        Some(v) => -v,
-                        None => continue,
-                    },
-                    ValueRef::Const(v) => v,
+                let Some(val) = t.value.read(&raw_nums) else {
+                    continue;
                 };
                 let mut m = Modifier::new(t.stat, t.ty, val)
                     .with_flags(t.flags, t.keyword_flags)
@@ -1257,16 +1481,8 @@ impl ModParser {
         if let Some(tmpls) = self.templates.get(&norm) {
             let mut mods = SmallVec::new();
             for t in tmpls {
-                let val = match t.value {
-                    ValueRef::Arg(i) => match nums.get(i).copied() {
-                        Some(v) => v,
-                        None => continue,
-                    },
-                    ValueRef::NegArg(i) => match nums.get(i).copied() {
-                        Some(v) => -v,
-                        None => continue,
-                    },
-                    ValueRef::Const(v) => v,
+                let Some(val) = t.value.read(&nums) else {
+                    continue;
                 };
                 let mut m = Modifier::new(t.stat, t.ty, val)
                     .with_flags(t.flags | extra_flags, t.keyword_flags | extra_kw)
@@ -1293,16 +1509,8 @@ impl ModParser {
             if let Some(tmpls) = self.templates.get(&flipped) {
                 let mut mods = SmallVec::new();
                 for t in tmpls {
-                    let val = match t.value {
-                        ValueRef::Arg(i) => match nums.get(i).copied() {
-                            Some(v) => -v,
-                            None => continue,
-                        },
-                        ValueRef::NegArg(i) => match nums.get(i).copied() {
-                            Some(v) => v,
-                            None => continue,
-                        },
-                        ValueRef::Const(v) => -v,
+                    let Some(val) = t.value.read(&nums).map(|v| -v) else {
+                        continue;
                     };
                     let mut m = Modifier::new(t.stat, t.ty, val)
                         .with_flags(t.flags | extra_flags, t.keyword_flags | extra_kw)
@@ -1325,16 +1533,8 @@ impl ModParser {
             if let Some(tmpls) = self.templates.get(&flipped) {
                 let mut mods = SmallVec::new();
                 for t in tmpls {
-                    let val = match t.value {
-                        ValueRef::Arg(i) => match nums.get(i).copied() {
-                            Some(v) => -v,
-                            None => continue,
-                        },
-                        ValueRef::NegArg(i) => match nums.get(i).copied() {
-                            Some(v) => v,
-                            None => continue,
-                        },
-                        ValueRef::Const(v) => -v,
+                    let Some(val) = t.value.read(&nums).map(|v| -v) else {
+                        continue;
                     };
                     let mut m = Modifier::new(t.stat, t.ty, val)
                         .with_flags(t.flags | extra_flags, t.keyword_flags | extra_kw)
@@ -1442,11 +1642,11 @@ impl ModParser {
             (" of attacks", ModFlags::ATTACK, KeywordFlags::empty()),
             (" to attacks", ModFlags::ATTACK, KeywordFlags::empty()),
             (" for attacks", ModFlags::ATTACK, KeywordFlags::empty()),
-            (" with attack skills", ModFlags::ATTACK, KeywordFlags::empty()),
+            (" with attack skills", ModFlags::empty(), KeywordFlags::ATTACK),
             (" with spells", ModFlags::SPELL, KeywordFlags::empty()),
             (" to spells", ModFlags::SPELL, KeywordFlags::empty()),
             (" for spells", ModFlags::SPELL, KeywordFlags::empty()),
-            (" with spell skills", ModFlags::SPELL, KeywordFlags::empty()),
+            (" with spell skills", ModFlags::empty(), KeywordFlags::SPELL),
             (" of aura skills", ModFlags::empty(), KeywordFlags::AURA),
             (" with hits", ModFlags::HIT, KeywordFlags::empty()),
             (" with hits and ailments", ModFlags::empty(), KeywordFlags::HIT | KeywordFlags::AILMENT),
@@ -1552,15 +1752,27 @@ impl ModParser {
         );
         self.register_many(
             "# to strength and dexterity",
-            &[m(s.str_stat, ModType::Base, arg0), m(s.dex_stat, ModType::Base, arg0)],
+            &[
+                m(s.str_stat, ModType::Base, arg0),
+                m(s.dex_stat, ModType::Base, arg0),
+                m(s.attribute_overlap, ModType::Base, arg0),
+            ],
         );
         self.register_many(
             "# to strength and intelligence",
-            &[m(s.str_stat, ModType::Base, arg0), m(s.int_stat, ModType::Base, arg0)],
+            &[
+                m(s.str_stat, ModType::Base, arg0),
+                m(s.int_stat, ModType::Base, arg0),
+                m(s.attribute_overlap, ModType::Base, arg0),
+            ],
         );
         self.register_many(
             "# to dexterity and intelligence",
-            &[m(s.dex_stat, ModType::Base, arg0), m(s.int_stat, ModType::Base, arg0)],
+            &[
+                m(s.dex_stat, ModType::Base, arg0),
+                m(s.int_stat, ModType::Base, arg0),
+                m(s.attribute_overlap, ModType::Base, arg0),
+            ],
         );
         self.register_many(
             "# to all attributes",
@@ -1568,6 +1780,8 @@ impl ModParser {
                 m(s.str_stat, ModType::Base, arg0),
                 m(s.dex_stat, ModType::Base, arg0),
                 m(s.int_stat, ModType::Base, arg0),
+                m(s.attribute_overlap, ModType::Base, arg0),
+                m(s.attribute_overlap, ModType::Base, arg0),
             ],
         );
         self.register_one("#% increased strength", m(s.str_stat, ModType::Inc, arg0));
@@ -1579,6 +1793,8 @@ impl ModParser {
                 m(s.str_stat, ModType::Inc, arg0),
                 m(s.dex_stat, ModType::Inc, arg0),
                 m(s.int_stat, ModType::Inc, arg0),
+                m(s.attribute_overlap, ModType::Inc, arg0),
+                m(s.attribute_overlap, ModType::Inc, arg0),
             ],
         );
         self.register_many(
@@ -1587,6 +1803,8 @@ impl ModParser {
                 m(s.str_stat, ModType::Inc, arg0),
                 m(s.dex_stat, ModType::Inc, arg0),
                 m(s.int_stat, ModType::Inc, arg0),
+                m(s.attribute_overlap, ModType::Inc, arg0),
+                m(s.attribute_overlap, ModType::Inc, arg0),
             ],
         );
 
@@ -1627,15 +1845,15 @@ impl ModParser {
         self.register_one("#% more evasion rating", m(s.evasion, ModType::More, arg0));
         self.register_many(
             "#% increased armour and evasion rating",
-            &[m(s.armour, ModType::Inc, arg0), m(s.evasion, ModType::Inc, arg0)],
+            &[m(s.armour, ModType::Inc, arg0), m(s.evasion, ModType::Inc, arg0), m(s.armour_with_evasion, ModType::Inc, arg0)],
         );
         self.register_many(
             "#% increased armour and evasion",
-            &[m(s.armour, ModType::Inc, arg0), m(s.evasion, ModType::Inc, arg0)],
+            &[m(s.armour, ModType::Inc, arg0), m(s.evasion, ModType::Inc, arg0), m(s.armour_with_evasion, ModType::Inc, arg0)],
         );
         self.register_many(
             "#% increased evasion rating and armour",
-            &[m(s.evasion, ModType::Inc, arg0), m(s.armour, ModType::Inc, arg0)],
+            &[m(s.evasion, ModType::Inc, arg0), m(s.armour, ModType::Inc, arg0), m(s.armour_with_evasion, ModType::Inc, arg0)],
         );
         self.register_many(
             "#% increased armour and energy shield",
@@ -1655,6 +1873,7 @@ impl ModParser {
                 m(s.armour, ModType::Inc, arg0),
                 m(s.evasion, ModType::Inc, arg0),
                 m(s.energy_shield, ModType::Inc, arg0),
+                m(s.armour_with_evasion, ModType::Inc, arg0),
             ],
         );
         self.register_many(
@@ -1663,6 +1882,7 @@ impl ModParser {
                 m(s.armour, ModType::Inc, arg0),
                 m(s.evasion, ModType::Inc, arg0),
                 m(s.energy_shield, ModType::Inc, arg0),
+                m(s.armour_with_evasion, ModType::Inc, arg0),
             ],
         );
         self.register_many(
@@ -1671,6 +1891,7 @@ impl ModParser {
                 m(s.armour, ModType::Inc, arg0),
                 m(s.evasion, ModType::Inc, arg0),
                 m(s.energy_shield, ModType::Inc, arg0),
+                m(s.armour_with_evasion, ModType::Inc, arg0),
             ],
         );
         self.register_many(
@@ -1680,6 +1901,8 @@ impl ModParser {
                 m(s.armour, ModType::Inc, arg0),
                 m(s.evasion, ModType::Inc, arg0),
                 m(s.energy_shield, ModType::Inc, arg0),
+                m(s.ward, ModType::Inc, arg0),
+                m(s.armour_with_evasion, ModType::Inc, arg0),
             ],
         );
         self.register_one("#% increased global evasion rating", m(s.evasion, ModType::Inc, arg0));
@@ -1714,10 +1937,11 @@ impl ModParser {
             ],
         );
         self.register_one("#% to maximum block chance", m(s.block_chance_max, ModType::Base, arg0));
+        self.register_one("#% more block chance", m(s.block_chance, ModType::More, arg0));
         self.register_one("chance to block is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("block chance is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("chance to block attack damage is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
-        self.register_one("chance to block spell damage is lucky", m(s.block_is_lucky, ModType::Flag, ValueRef::Const(1.0)));
+        self.register_one("chance to block spell damage is lucky", m(s.spell_block_lucky, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one("recover energy shield equal to #% of armour when you block", m(s.es_on_block_armour_pct, ModType::Base, arg0));
         self.register_one("recover #% of energy shield when you block", m(s.es_on_block_pct, ModType::Base, arg0));
         self.register_one("recover #% of life when you block", m(s.life_on_block_pct, ModType::Base, arg0));
@@ -1750,8 +1974,20 @@ impl ModParser {
         self.register_one("#% more damage with ignite", m(s.ignite_damage, ModType::More, arg0));
         self.register_one("#% increased damage with ailments", mf(s.damage, ModType::Inc, arg0, ModFlags::AILMENT));
         self.register_one("#% more damage with ailments", mf(s.damage, ModType::More, arg0, ModFlags::AILMENT));
-        self.register_one("#% increased damage with ailments from attack skills", mf(s.damage, ModType::Inc, arg0, ModFlags::ATTACK | ModFlags::AILMENT));
-        self.register_one("#% more damage with ailments from attack skills", mf(s.damage, ModType::More, arg0, ModFlags::ATTACK | ModFlags::AILMENT));
+        self.register_one(
+            "#% increased damage with ailments from attack skills",
+            ModTemplate {
+                keyword_flags: KeywordFlags::ATTACK,
+                ..mf(s.damage, ModType::Inc, arg0, ModFlags::AILMENT)
+            },
+        );
+        self.register_one(
+            "#% more damage with ailments from attack skills",
+            ModTemplate {
+                keyword_flags: KeywordFlags::ATTACK,
+                ..mf(s.damage, ModType::More, arg0, ModFlags::AILMENT)
+            },
+        );
         self.register_one("#% increased brand activation frequency", m(s.brand_activation_freq, ModType::Inc, arg0));
         self.register_one("#% more brand activation frequency", m(s.brand_activation_freq, ModType::More, arg0));
         self.register_one("#% chance to suppress spell damage", m(s.spell_suppression, ModType::Base, arg0));
@@ -1789,6 +2025,7 @@ impl ModParser {
         self.register_many(
             "#% to all elemental resistances",
             &[
+                m(s.shared_elemental_resist, ModType::Base, arg0),
                 m(s.fire_resist, ModType::Base, arg0),
                 m(s.cold_resist, ModType::Base, arg0),
                 m(s.lightning_resist, ModType::Base, arg0),
@@ -2202,7 +2439,7 @@ impl ModParser {
                 value: arg0,
                 flags: ModFlags::ATTACK,
                 keyword_flags: KeywordFlags::empty(),
-                tags: SmallVec::from_slice(&[ModTag::PercentStat {
+                tags: SmallVec::from_slice(&[ModTag::UnroundedPercentStat {
                     stat: s.mult_excess_hit_chance,
                     percent: 1.0,
                 }]),
@@ -2578,7 +2815,6 @@ impl ModParser {
         self.register_one("you can apply an additional curse", m(s.curse_limit, ModType::Base, ValueRef::Const(1.0)));
         self.register_one("you can apply # additional curses", m(s.curse_limit, ModType::Base, arg0));
         self.register_one("you have arcane surge", m(s.arcane_surge_flag, ModType::Flag, ValueRef::Const(1.0)));
-        self.register_one("melee hits fortify", m(s.fortify_on_melee_hit, ModType::Flag, ValueRef::Const(1.0)));
         self.register_one(
             "#% more maximum lightning damage",
             ModTemplate {
@@ -2830,10 +3066,6 @@ impl ModParser {
         self.register_one(
             "increases and reductions to minion damage also affect you",
             m(s.minion_dmg_applies_to_player, ModType::Flag, ValueRef::Const(1.0)),
-        );
-        self.register_one(
-            "#% increased elemental damage with attack skills",
-            mf(s.elemental_damage, ModType::Inc, arg0, ModFlags::ATTACK),
         );
         self.register_one(
             "skills supported by nightblade have #% increased effect of elusive",
@@ -3182,10 +3414,6 @@ impl ModParser {
             m(s.shield_base_block_override, ModType::Override, arg0),
         );
         self.register_one(
-            "hits have #% chance to treat enemy monster lightning resistance values as inverted",
-            m(s.invert_ele_res_chance, ModType::Base, arg0),
-        );
-        self.register_one(
             "if you've attacked recently, you and allies within # metres have #% chance to block attack damage",
             m(s.block_chance, ModType::Base, ValueRef::Arg(1)),
         );
@@ -3332,6 +3560,7 @@ impl ModParser {
         self.register_many(
             "#% additional elemental resistances",
             &[
+                m(s.shared_elemental_resist, ModType::Base, arg0),
                 m(s.fire_resist, ModType::Base, arg0),
                 m(s.cold_resist, ModType::Base, arg0),
                 m(s.lightning_resist, ModType::Base, arg0),
@@ -3372,10 +3601,6 @@ impl ModParser {
         self.register_one(
             "if you've impaled an enemy recently, you and nearby allies have # to armour",
             m(s.armour_if_impaled_recently, ModType::Base, arg0),
-        );
-        self.register_one(
-            "#% increased effect of non-curse auras from your skills on enemies",
-            m(s.aura_effect_on_enemies, ModType::Inc, arg0),
         );
         self.register_one(
             "pride has #% increased aura effect",

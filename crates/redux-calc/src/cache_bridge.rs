@@ -6,6 +6,7 @@ use redux_mods::{
     normalize_numbers, CondId, ConfigTarget, ItemTestKind, KeywordFlags, ModFlags, ModParser, ModTag, ModTemplate,
     ModType, Modifier, StatInterner, ValueRef,
 };
+use rustc_hash::FxHashSet;
 use smallvec::SmallVec;
 
 fn remap_pob_mod_flags(game: Game, raw: u64) -> ModFlags {
@@ -61,7 +62,7 @@ fn register_named_multipliers(
     for slot in ["Helmet", "Gloves", "Boots"] {
         parser.ensure_multiplier(&format!("StrRequirementsOn{slot}"), interner);
     }
-    for var in ["SummonedMinion", "NonVaalSummonedMinion", "SecondsSinceInevitableCrit", "MergedFragments", "LifeFlaskRecovery"] {
+    for var in ["SummonedMinion", "SummonedUndeadMinion", "NonVaalSummonedMinion", "PermanentMinion", "SecondsSinceInevitableCrit", "MergedFragments", "LifeFlaskRecovery"] {
         parser.ensure_multiplier(var, interner);
     }
     for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| redux_mods::parser::is_minion_limit(&m.name)) {
@@ -78,11 +79,24 @@ fn register_named_multipliers(
     }
     for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| m.ty == "FLAG") {
         parser.ensure_condition_flag(&m.name, interner);
+        if m.name.starts_with(redux_data::mod_cache::KEYSTONE) {
+            parser.ensure_keystone_flag(&m.name, interner);
+        }
     }
 }
 
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
+    parser.ensure_cond("AtMaximumStages");
+    parser.ensure_condition_flag("Condition:Blinded", interner);
+    parser.ensure_condition_flag("Condition:Chilled", interner);
+    for class in crate::env::POE1_CLASSES {
+        parser.ensure_cond(&format!("ConnectedTo{class}Start"));
+    }
+    for colour in ["Ruby", "Emerald", "Sapphire"] {
+        parser.ensure_cond(&format!("{colour}SocketedInTree"));
+    }
+    parser.ensure_condition_flag("Condition:CannotBeBlinded", interner);
     parser.ensure_cond("OnlyMinion");
     for element in ["Fire", "Cold", "Lightning"] {
         parser.ensure_cond(&format!("WaveOfConviction{element}ExposureActive"));
@@ -111,13 +125,19 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
         }],
     );
     parser.ensure_condition_flag("Condition:Adrenaline", interner);
-    parser.ensure_cond("LeechingEnergyShield");
+    for cond in ["LeechingEnergyShield", "LeechingLife", "LeechingMana"] {
+        parser.ensure_cond(cond);
+    }
     parser.ensure_cond("EnemySlowed");
     parser.ensure_cond("HaveMaximumRage");
     parser.ensure_cond("EnemyPinnacleBoss");
-    parser.ensure_cond("BearSkill");
+    for form in ["BearSkill", "WolfSkill", "WyvernSkill"] {
+        parser.ensure_cond(form);
+    }
     parser.ensure_cond("Empowered");
-    parser.ensure_multiplier("AllocatedConnectedNotable", interner);
+    for var in ["AllocatedConnectedNotable", "AllocatedNotable", "CrabBarrier", "SunscaldStack"] {
+        parser.ensure_multiplier(var, interner);
+    }
     for limit in skills.minions.values().filter_map(|m| m.limit.as_deref()) {
         parser.ensure_multiplier(limit, interner);
     }
@@ -185,6 +205,9 @@ pub fn ingest_config_options(parser: &mut ModParser, options: &ConfigOptionIndex
                     };
                     targets.push(match *value {
                         ConfigValueExpr::Fixed(v) => ConfigTarget::Fixed(stat, v),
+                        ConfigValueExpr::Offset { min, max, sign, offset } => {
+                            ConfigTarget::Offset { stat, min, max, sign, offset }
+                        }
                         ConfigValueExpr::Input { max } => {
                             ConfigTarget::Input(stat, max.unwrap_or(f64::INFINITY))
                         }
@@ -195,6 +218,7 @@ pub fn ingest_config_options(parser: &mut ModParser, options: &ConfigOptionIndex
         parser.config_targets.insert(option.clone(), targets);
     }
     parser.config_default_on = options.default_on.clone();
+    parser.config_default_values = options.default_values.clone();
 }
 
 fn first_true_tags(ids: &[CondId], neg: bool) -> Vec<SmallVec<[ModTag; 2]>> {
@@ -223,6 +247,7 @@ pub fn ingest_mod_cache(
 ) -> usize {
     register_named_multipliers(parser, interner, cache);
     let mut added = 0usize;
+    let mut taught = FxHashSet::default();
     for entry in &cache.entries {
         let lower = entry.text.trim().trim_end_matches('.').to_ascii_lowercase();
         if lower.is_empty() {
@@ -233,6 +258,7 @@ pub fn ingest_mod_cache(
         let mut tmpls: SmallVec<[ModTemplate; 3]> = SmallVec::new();
         let mut can_generalize = true;
         let mut percent_of: Option<f64> = None;
+        let mut converted = 0;
         let mut has_fixed_tag = false;
         let mut bound_numbers: SmallVec<[usize; 3]> = SmallVec::new();
 
@@ -284,6 +310,10 @@ pub fn ingest_mod_cache(
                             neg: false,
                         });
                     }
+                    CachedTag::SharedLimit(limit) => {
+                        can_generalize = false;
+                        tags.push(ModTag::SharedLimit(*limit));
+                    }
                     CachedTag::TotalLimit(limit) => {
                         can_generalize = false;
                         tags.push(ModTag::TotalLimit(*limit));
@@ -307,7 +337,7 @@ pub fn ingest_mod_cache(
                     CachedTag::PercentStat { stat, percent } => {
                         let found = parser.resolve_pob_stat(stat, None).first().copied().or_else(|| parser.named_multiplier(stat));
                         match found {
-                            Some(stat) if cm.ty == "BASE" && !parser.has_template(&norm) => {
+                            Some(stat) if matches!(cm.ty.as_str(), "BASE" | "OVERRIDE") && !parser.has_template(&norm) => {
                                 percent_of = Some(*percent);
                                 tags.push(ModTag::PercentStat { stat, percent: *percent });
                             }
@@ -379,7 +409,7 @@ pub fn ingest_mod_cache(
                     CachedTag::SkillType { skill_type, neg } => {
                         let is_channel_st = matches!(
                             (game, *skill_type),
-                            (Game::Poe2, 48) | (Game::Poe1, 47)
+                            (Game::Poe2 | Game::Poe1, 48)
                         );
                         if is_channel_st {
                             tags.push(ModTag::Condition {
@@ -387,7 +417,7 @@ pub fn ingest_mod_cache(
                                 neg: *neg,
                             });
                         } else if *neg
-                            || matches!(*skill_type, 1..=3)
+                            || matches!(*skill_type, 1..=3 | 8)
                             || (cm.keyword_flags != 0 && map_skill_type(game, *skill_type).is_some_and(|(_, kw)| !kw.is_empty()))
                         {
                             tags.push(ModTag::Condition {
@@ -397,32 +427,7 @@ pub fn ingest_mod_cache(
                         } else if let Some((sf, skw)) = map_skill_type(game, *skill_type) {
                             extra_flags |= sf;
                             extra_kw |= skw;
-                        } else if !matches!(
-                            cm.name.as_str(),
-                            "RepeatCount"
-                                | "SpellEchoChance"
-                                | "RepeatChance"
-                                | "GuaranteedRepeats"
-                                | "ExertIncrease"
-                                | "ExertAttackIncrease"
-                                | "OverexertionExertAverageIncrease"
-                                | "EchoesExertAverageIncrease"
-                                | "TinctureEffect"
-                                | "CullPercent"
-                                | "ImpaleEffect"
-                                | "AilmentMagnitude"
-                                | "AilmentDuration"
-                                | "EnemyAilmentDuration"
-                                | "EnemyPoisonDuration"
-                                | "EnemyBleedDuration"
-                                | "EnemyIgniteDuration"
-                                | "PoisonStacks"
-                                | "PoisonStacksMax"
-                                | "WitherEffect"
-                                | "PoisonChance"
-                                | "IgniteChance"
-                                | "BleedChance"
-                        ) {
+                        } else {
                             tags.push(ModTag::Condition {
                                 id: parser.ensure_cond(&skill_type_cond(*skill_type)),
                                 neg: false,
@@ -486,6 +491,7 @@ pub fn ingest_mod_cache(
                 "OVERRIDE" | "MAX" | "MIN" => (ModType::Override, cm.value),
                 _ => continue,
             };
+            converted += 1;
             let flags = remap_pob_mod_flags(game, cm.flags) | extra_flags;
             let kw = KeywordFlags::from_bits_truncate(cm.keyword_flags) | extra_kw;
 
@@ -493,12 +499,16 @@ pub fn ingest_mod_cache(
                 ValueRef::Const(val_scaled)
             } else if let Some(idx) = matching_number(&nums, val_scaled, &bound_numbers) {
                 bound_numbers.push(idx);
-                ValueRef::Arg(idx)
+                // PoB writes "0% reduced" as -0.
+                if val_scaled == 0.0 && val_scaled.is_sign_negative() { ValueRef::NegArg(idx) } else { ValueRef::Arg(idx) }
             } else if let Some(idx) = matching_number(&nums, -val_scaled, &bound_numbers) {
                 bound_numbers.push(idx);
                 ValueRef::NegArg(idx)
             } else if nums.is_empty() {
                 ValueRef::Const(val_scaled)
+            } else if let Some(i) = (1..nums.len()).find(|&i| (nums[0] * nums[i] / 100.0 - val_scaled).abs() < 1e-6) {
+                bound_numbers.extend([0, i]);
+                ValueRef::PercentOf(0, i)
             } else {
                 can_generalize = false;
                 ValueRef::Const(val_scaled)
@@ -534,10 +544,32 @@ pub fn ingest_mod_cache(
                 }
             }
             parser.register_exact(&lower, exact_mods);
+            if let (Some(percent), [written]) = (percent_of, nums.as_slice()) {
+                let varies = |t: &ModTemplate| {
+                    matches!(t.value, ValueRef::Const(v) if v == 1.0)
+                        && matches!(t.tags.as_slice(), [ModTag::PercentStat { .. }])
+                };
+                if *written == percent && tmpls.iter().all(varies) {
+                    let per_point = tmpls.iter().cloned().map(|mut t| {
+                        t.value = ValueRef::Arg(0);
+                        if let Some(ModTag::PercentStat { percent, .. }) = t.tags.first_mut() {
+                            *percent = 1.0;
+                        }
+                        t
+                    });
+                    parser.register_template_if_absent(&norm, per_point.collect());
+                }
+            }
             let all_bound = (0..nums.len()).all(|idx| bound_numbers.contains(&idx));
-            if percent_of.is_none() && can_generalize && (!has_fixed_tag || all_bound) && !tmpls.is_empty() {
-                parser.register_template_if_absent(&norm, tmpls);
-            } else if percent_of.is_none() {
+            // At 100% the minimum mode equals the written chance; at lower chances it is zero.
+            let certain_defence = lower.starts_with("100% chance to defend with");
+            if percent_of.is_none() && can_generalize && !certain_defence && (!has_fixed_tag || all_bound) && !tmpls.is_empty() {
+                if converted == entry.mods.len() && taught.insert(norm.clone()) {
+                    parser.register_template(&norm, tmpls);
+                } else {
+                    parser.register_template_if_absent(&norm, tmpls);
+                }
+            } else if percent_of.is_none() && !certain_defence {
                 let leading = bound_numbers.iter().max().map_or(0, |last| last + 1);
                 if leading < nums.len()
                     && (0..leading).all(|idx| bound_numbers.contains(&idx))
@@ -581,6 +613,8 @@ fn compared_stat(parser: &ModParser, name: &str) -> Option<redux_mods::StatId> {
     let s = parser.stats;
     Some(match name {
         "FireResistTotal" => s.fire_resist_total,
+        "LifeUnreserved" => s.life_unreserved,
+        "LifeCost" => s.life_cost,
         "ColdResistTotal" => s.cold_resist_total,
         "LightningResistTotal" => s.lightning_resist_total,
         "PowerCharges" => s.mult_power_charge,
@@ -625,7 +659,8 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         "ExcessHitChance" => Some(s.mult_excess_hit_chance),
         "Trauma" | "TraumaStack" | "TraumaStacks" => Some(s.mult_trauma),
         "Blade" | "BladeVortexBlade" => Some(s.mult_blade),
-        "Intensity" => Some(s.mult_intensity),
+        "Intensity" => Some(s.mult_gained_intensity),
+        "CappedIntensity" => Some(s.mult_intensity),
         "OverloadedIntensity" => Some(s.mult_overloaded_intensity),
         "InspirationCharge" => Some(s.mult_inspiration),
         "SigilOfPowerStage" => Some(s.mult_sigil_of_power_stage),
@@ -649,9 +684,6 @@ fn map_skill_type(game: Game, skill_type: u32) -> Option<(ModFlags, KeywordFlags
         (_, 3) => Some((ModFlags::PROJECTILE, KeywordFlags::empty())),
         (_, 8) => Some((ModFlags::AREA, KeywordFlags::empty())),
         (_, 20) => Some((ModFlags::MELEE, KeywordFlags::empty())),
-        (_, 22) => Some((ModFlags::SPELL, KeywordFlags::empty())),
-        (Game::Poe1, 24) => Some((ModFlags::ATTACK | ModFlags::MELEE, KeywordFlags::empty())),
-        (Game::Poe2, 56) => Some((ModFlags::SPELL, KeywordFlags::empty())),
         (Game::Poe2, 27) | (Game::Poe1, 28) => Some((ModFlags::empty(), KeywordFlags::PHYSICAL)),
         (Game::Poe2, 28) | (Game::Poe1, 29) => Some((ModFlags::empty(), KeywordFlags::FIRE)),
         (Game::Poe2, 29) | (Game::Poe1, 30) => Some((ModFlags::empty(), KeywordFlags::COLD)),

@@ -8,6 +8,7 @@ use crate::Result;
 pub enum ConfigValueExpr {
     Fixed(f64),
     Input { max: Option<f64> },
+    Offset { min: f64, max: f64, sign: f64, offset: f64 },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -20,6 +21,7 @@ pub enum ConfigEffect {
 pub struct ConfigOptionIndex {
     pub effects: FxHashMap<String, Vec<ConfigEffect>>,
     pub default_on: Vec<String>,
+    pub default_values: Vec<(String, f64)>,
 }
 
 impl ConfigOptionIndex {
@@ -63,6 +65,11 @@ impl ConfigOptionIndex {
             if header.contains("defaultState = true") {
                 out.default_on.push(var.to_string());
             }
+            if let Some(value) = header.split_once("defaultPlaceholderState = ").and_then(|(_, n)| leading_number(n)) {
+                if header.contains("type = \"count") {
+                    out.default_values.push((var.to_string(), value));
+                }
+            }
             out.effects.insert(var.to_string(), effects);
         }
         out
@@ -98,7 +105,9 @@ fn parse_effect(line: &str) -> Option<ConfigEffect> {
     }
     let mult = name.strip_prefix("Multiplier:")?;
     let expr = rest.strip_prefix(", \"BASE\", ")?;
-    let value = if let Some(capped) = expr.strip_prefix("m_min(val, ") {
+    let value = if let Some(offset) = parse_offset(expr) {
+        offset
+    } else if let Some(capped) = expr.strip_prefix("m_min(val, ") {
         ConfigValueExpr::Input {
             max: Some(leading_number(capped)?),
         }
@@ -115,6 +124,21 @@ fn parse_effect(line: &str) -> Option<ConfigEffect> {
         var: mult.to_string(),
         value,
     })
+}
+
+fn parse_offset(expr: &str) -> Option<ConfigValueExpr> {
+    if let Some((offset, rest)) = expr.split_once(" - m_max(m_min(val, ") {
+        let (max, rest) = rest.split_once("), ")?;
+        return Some(ConfigValueExpr::Offset {
+            min: leading_number(rest)?,
+            max: leading_number(max)?,
+            sign: -1.0,
+            offset: offset.parse().ok()?,
+        });
+    }
+    let (max, rest) = expr.strip_prefix("m_max(m_min(val, ")?.split_once(") - ")?;
+    let offset = leading_number(rest)?;
+    Some(ConfigValueExpr::Offset { min: offset, max: leading_number(max)?, sign: 1.0, offset: -offset })
 }
 
 fn leading_number(s: &str) -> Option<f64> {

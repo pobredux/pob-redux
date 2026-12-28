@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const GAMES = {
-  poe1: { root: "src-tauri/resources/pob1", trees: ["3_28", "3_29"] },
+  poe1: { root: "src-tauri/resources/pob1", trees: ["3_27", "3_28", "3_29"] },
   poe2: { root: "src-tauri/resources/pob", trees: ["0_5"] },
 };
 const POBCTL = resolve("target/release/pobctl.exe");
@@ -52,7 +52,7 @@ function itemLines(game: string): Map<string, number> {
     const seen = new Set<string>();
     for (const [, item] of xml.matchAll(/<Item [^>]*>(.*?)<\/Item>/gs)) {
       for (const raw of item.split("\n").slice(3)) {
-        const line = raw.replace(/^\s*(\{[^}]*\})+/, "").trim();
+        const line = raw.replace(/^\s*(\{[^}]*\})+/, "").trim().replace(/^Bonded: /, "");
         const isField = line.slice(0, 22).includes(": ");
         if (isField || line.length < 8 || line.includes("<") || /\(\d.*?-.*?\d\)/.test(line) || !/[a-z]/.test(line)) continue;
         seen.add(unescapeXml(line));
@@ -61,6 +61,19 @@ function itemLines(game: string): Map<string, number> {
     for (const line of seen) counts.set(line, (counts.get(line) ?? 0) + 1);
   }
   return counts;
+}
+
+function customLines(game: string): Set<string> {
+  const found = new Set<string>();
+  for (const stage of readJson(`corpus/${game}/index.json`).stages) {
+    const xml = readFileSync(`corpus/${game}/${stage.xml}`, "utf8");
+    const blocks = [
+      ...xml.matchAll(/<CustomModifierBlock[^>]*>(.*?)<\/CustomModifierBlock>/gs),
+      ...xml.matchAll(/<Input name="customMods" string="([^"]*)"/gs),
+    ];
+    for (const [, text] of blocks) for (const line of text.split("\n")) if (/[a-z]/i.test(line)) found.add(unescapeXml(line).trim());
+  }
+  return found;
 }
 
 function clusterGrants(root: string, used: Iterable<string>): string[] {
@@ -77,6 +90,7 @@ async function generate(game: keyof typeof GAMES): Promise<string> {
   const wanted = new Set([...fromTrees].filter((line) => !known.has(wording(line))));
   const worn = itemLines(game);
   for (const line of clusterGrants(root, worn.keys())) if (!known.has(wording(line))) wanted.add(line);
+  for (const line of customLines(game)) if (!known.has(wording(line))) wanted.add(line);
   const examples = new Map<string, number>();
   const byUse = [...worn].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   for (const [line] of byUse) {

@@ -340,6 +340,7 @@ fn main() -> Result<()> {
                 loadout: Option<&'a str>,
                 level: Option<u32>,
                 main_socket_group: Option<u32>,
+                main_skill: Option<&'a str>,
             }
             let mut stages: Vec<StageRow<'_>> = idx_val["stages"]
                 .as_array()
@@ -353,6 +354,7 @@ fn main() -> Result<()> {
                         loadout: s["loadout"].as_str(),
                         level: s["level"].as_u64().map(|v| v as u32),
                         main_socket_group: s["mainSocketGroup"].as_u64().filter(|_| s["mainSkillFixed"] == true).map(|v| v as u32),
+                        main_skill: s["mainSkill"].as_str().filter(|_| s["mainSkillFixed"] == true),
                     })
                 })
                 .filter(|st| golden_builds.contains_key(st.id))
@@ -406,6 +408,9 @@ fn main() -> Result<()> {
                     let xml = std::fs::read_to_string(&xml_path).ok()?;
                     let mut build = parse_build_xml(&xml).ok()?;
                     build.select_loadout(st.loadout, st.level, st.main_socket_group);
+                    if let Some(group) = st.main_skill.and_then(|name| eng.group_with_skill(&build, name)) {
+                        build.main_socket_group = group;
+                    }
                     let attrs = eng.base_attrs(&build);
                     let active_tree = eng.tree_for_build(&build);
                     let base = CalcedBase::compile_full(

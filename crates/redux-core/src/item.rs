@@ -415,10 +415,8 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
         } else if let Some(var_list) = brace.strip_prefix("variant:") {
             variants.extend(var_list.split(',').filter_map(|v| v.trim().parse::<u32>().ok()));
         } else if let Some(r) = brace.strip_prefix("range:") {
-            if override_range.is_none() {
-                if let Ok(parsed) = r.trim().parse::<f64>() {
-                    range = parsed.clamp(0.0, 1.0);
-                }
+            if let Ok(parsed) = r.trim().parse::<f64>() {
+                range = parsed.clamp(0.0, 1.0);
             }
         } else {
             match brace {

@@ -4,6 +4,9 @@ use rustc_hash::FxHashMap;
 
 use crate::{ItemBaseDef, Result, RuneIndex, TimelessData};
 
+// PoE 2 1.0 renamed these bases and kept their ids; older builds still name them the old way.
+const RENAMED_BASES: &str = include_str!("../data/renamed_bases_poe2.txt");
+
 #[derive(Clone, Debug, Default)]
 pub struct ItemBaseIndex {
     by_name: FxHashMap<String, Vec<ItemBaseDef>>,
@@ -51,6 +54,15 @@ impl ItemBaseIndex {
         }
         for same_name in by_name.values_mut() {
             same_name.sort_by(|a, b| (a.hidden, a.req_level, &a.id).cmp(&(b.hidden, b.req_level, &b.id)));
+        }
+        for (old_name, id) in RENAMED_BASES.lines().filter_map(|line| line.split_once('\t')) {
+            let old_name = old_name.to_ascii_lowercase();
+            if by_name.contains_key(&old_name) {
+                continue;
+            }
+            if let Some(base) = by_name.values().flatten().find(|base| base.id == id).cloned() {
+                by_name.insert(old_name, vec![base]);
+            }
         }
         let mut names_desc: Vec<String> = by_name.keys().cloned().collect();
         names_desc.sort_by_key(|k| std::cmp::Reverse(k.len()));
@@ -199,6 +211,7 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             ) {
                 def.energy_shield = Some((lo.round() as u32, hi.round() as u32));
             }
+            def.ward = extract_num(line, "Ward = ");
             if let Some(blk) = extract_num(line, "BlockChance = ") {
                 def.block = Some(blk.round() as u32);
             }

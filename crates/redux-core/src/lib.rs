@@ -10,7 +10,7 @@ pub mod tree;
 
 pub use backend::{BackendMode, EngineBackend, HybridRouter, NativeHandler};
 pub use build::{
-    parse_build_xml, write_build_xml, Build, ConfigSet, ConfigValue, CustomModBlock, Gem, ItemSet,
+    parse_build_xml, write_build_xml, BorrowedSocket, Build, ConfigSet, ConfigValue, CustomModBlock, Gem, ItemSet,
     SkillSet, SocketGroup,
 };
 pub use build_xml::{BuildSummary, SpecSummary};

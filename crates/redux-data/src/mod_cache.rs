@@ -22,6 +22,7 @@ pub enum CachedTag {
     PerStat { stat: String, div: f64, limit: Option<f64> },
     PercentStat { stat: String, percent: f64 },
     TotalLimit(f64),
+    SharedLimit(f64),
     Ramp { from: (f32, f32), to: (f32, f32) },
     Multiplier { var: String, div: f64, limit: Option<f64> },
     MultiplierThreshold { var: String, threshold: f64, upper: bool },
@@ -107,6 +108,7 @@ impl ModCacheIndex {
             let in_presence = key.to_ascii_lowercase().contains("in your presence");
             for (_, v) in mods_tbl {
                 if let LuaVal::Table(fields) = v {
+                    mods.extend(unpack_table_mod(&fields));
                     if let Some(cm) = extract_cached_mod(&fields) {
                         mods.extend(player_copy(&cm));
                         let shared = ally_copy(&fields);
@@ -138,7 +140,15 @@ impl ModCacheIndex {
             if mods.is_empty() {
                 inert_lines.push(key);
             } else {
-                let key = if mods.iter().any(|m| m.only_allies) { format!("{ALLY_LINE}{key}") } else { key };
+                let mut key = key;
+                if mods.iter().any(|m| m.only_allies) {
+                    let own: Vec<CachedMod> =
+                        mods.iter().filter(|m| !m.only_allies && !m.name.starts_with("Minion:")).cloned().collect();
+                    if !own.is_empty() {
+                        entries.push(CachedModEntry { text: key.clone(), mods: own });
+                    }
+                    key.insert_str(0, ALLY_LINE);
+                }
                 if let Some(text) = nearby_wording(&key) {
                     entries.push(CachedModEntry { text, mods: mods.clone() });
                 }
@@ -160,6 +170,67 @@ fn nearby_wording(line: &str) -> Option<String> {
     let start = before.rfind(' ').map_or(0, |i| i + 1);
     Some(format!("{}nearby {}{rest}", &before[..start], &before[start..]))
 }
+
+fn unpack_table_mod(fields: &[(Option<String>, LuaVal)]) -> Vec<CachedMod> {
+    let text = |name: &str| {
+        fields.iter().find_map(|(k, v)| match v {
+            LuaVal::Str(s) if k.as_deref() == Some(name) => Some(s.as_str()),
+            _ => None,
+        })
+    };
+    let value = fields.iter().find(|(k, _)| k.as_deref() == Some("value")).map(|(_, v)| v);
+    let rewritten = |name: String, ty: &str, number: f64| {
+        let own = fields.iter().map(|(k, v)| match k.as_deref() {
+            Some("name") => (k.clone(), LuaVal::Str(name.clone())),
+            Some("type") => (k.clone(), LuaVal::Str(ty.to_string())),
+            Some("value") => (k.clone(), LuaVal::Num(number)),
+            _ => (k.clone(), v.clone()),
+        });
+        extract_cached_mod(&own.collect::<Vec<_>>())
+    };
+    let number = |table: &[(Option<String>, LuaVal)], name: &str| {
+        table.iter().find_map(|(k, v)| match v {
+            LuaVal::Num(n) if k.as_deref() == Some(name) => Some(*n),
+            _ => None,
+        })
+    };
+    match (text("name"), value) {
+        (Some("Keystone"), Some(LuaVal::Str(keystone))) => {
+            let granted = rewritten(format!("{KEYSTONE}{keystone}"), "FLAG", 1.0);
+            granted.filter(|m| !m.tags.is_empty()).into_iter().collect()
+        }
+        (Some("MovementSpeedFromEvasion"), Some(LuaVal::Table(table))) => {
+            let (Some(base), Some(div), Some(limit)) = (number(table, "base"), number(table, "div"), number(table, "limit")) else {
+                return Vec::new();
+            };
+            let stat = "MovementSpeedFromEvasion".to_string();
+            let scaling = rewritten(stat.clone(), "INC", 1.0).map(|mut m| {
+                m.tags.push(CachedTag::PerStat { stat: "Evasion".to_string(), div, limit: Some(limit - base) });
+                m
+            });
+            rewritten(stat, "INC", base).into_iter().chain(scaling).collect()
+        }
+        (Some("ExplodeMod"), Some(LuaVal::Table(table))) => {
+            let kind = table.iter().find_map(|(k, v)| match v {
+                LuaVal::Str(s) if k.as_deref() == Some("type") => Some(s.as_str()),
+                _ => None,
+            });
+            let (Some(kind), Some(amount), Some(chance)) = (kind, number(table, "amount"), number(table, "chance")) else {
+                return Vec::new();
+            };
+            let amount = rewritten(format!("Explode{kind}"), "BASE", amount);
+            amount.into_iter().chain(rewritten(format!("Explode{kind}Chance"), "BASE", chance * 100.0)).collect()
+        }
+        (Some("SkillData"), Some(LuaVal::Table(table)))
+            if table.iter().any(|(_, v)| matches!(v, LuaVal::Str(s) if s == "decay")) =>
+        {
+            number(table, "value").and_then(|dps| rewritten("SkillDecay".to_string(), "BASE", dps)).into_iter().collect()
+        }
+        _ => Vec::new(),
+    }
+}
+
+pub const KEYSTONE: &str = "Keystone:";
 
 fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
     let mut name = None;
@@ -244,12 +315,21 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
             }
             None => {
                 if let LuaVal::Table(tag_fields) = v {
+                    if is_named_type(tag_fields, "SocketedIn") && is_named(fields, "ExtraSkillMod") {
+                        let keyword = tag_fields.iter().find_map(|(k, v)| match (k.as_deref(), v) {
+                            (Some("keyword"), LuaVal::Str(word)) => Some(word.as_str()),
+                            _ => None,
+                        });
+                        let var = format!("{SOCKETED_GEM}{}", keyword.unwrap_or_default());
+                        tags.push(CachedTag::Condition { var, neg: false });
+                        continue;
+                    }
                     let tag = extract_tag(tag_fields);
                     let doubles = matches!(&tag, CachedTag::Multiplier { var, .. } if var.ends_with("Doubled"));
                     if !doubles && !is_named_type(tag_fields, "ModFlagOr") && !is_named_type(tag_fields, "SlotNumber") && !is_global_effect(tag_fields) && !only_requires_player(tag_fields) {
                         tags.push(tag);
                     }
-                    tags.extend(total_limit(tag_fields).map(CachedTag::TotalLimit));
+                    tags.extend(total_limit(tag_fields));
                 }
             }
             _ => {}
@@ -272,7 +352,12 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                 inner.tags.extend(tags);
                 Some(inner)
             }
+            "ExtraSkillMod" if grants_global_effect(fields) => None,
             "ExtraSkillMod" if tags.is_empty() => Some(inner),
+            "ExtraSkillMod" if matches!(&tags[0], CachedTag::Condition { var, .. } if var.starts_with(SOCKETED_GEM)) => {
+                inner.tags.splice(0..0, tags);
+                Some(inner)
+            }
             ABYSSAL_GRANT | ABYSSAL_CONDITION => {
                 inner.tags.push(CachedTag::Condition { var: "EnemyAbyssalWasted".to_string(), neg: false });
                 inner.tags.extend(tags);
@@ -317,6 +402,7 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
     })
 }
 
+pub const SOCKETED_GEM: &str = "SocketedGem:";
 const ABYSSAL_GRANT: &str = "AbyssalWastingAlsoGrants";
 const ABYSSAL_CONDITION: &str = "AbyssalWastingImpliesCondition";
 const CREATES_COMPANION: u32 = 219;
@@ -337,7 +423,7 @@ fn minion_side(fields: &[(Option<String>, LuaVal)], kind: Option<&LuaVal>) -> Op
         if let LuaVal::Table(mut tag) = tag {
             tag.retain(|(k, _)| k.as_deref() != Some("actor"));
             tags.push(extract_tag(&tag));
-            tags.extend(total_limit(&tag).map(CachedTag::TotalLimit));
+            tags.extend(total_limit(&tag));
         }
     }
     tags.push(CachedTag::MinionSide);
@@ -370,6 +456,17 @@ fn ally_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
 fn minion_skill_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
     let tagged = fields.iter().any(|(k, v)| k.is_none() && matches!(v, LuaVal::Table(_)));
     (!tagged && is_named(fields, "ExtraSkillMod")).then(|| as_minion_modifier(fields))?
+}
+
+fn spaced_skill_name(id: &str) -> String {
+    let mut name = String::new();
+    for c in id.trim_end_matches("Player").chars() {
+        if c.is_ascii_uppercase() && !name.is_empty() {
+            name.push(' ');
+        }
+        name.push(c.to_ascii_lowercase());
+    }
+    name
 }
 
 fn is_named_type(fields: &[(Option<String>, LuaVal)], ty: &str) -> bool {
@@ -471,6 +568,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
     let mut neg = false;
     let mut div = 1.0;
     let mut percent = None;
+    let mut floor = false;
     let mut ramp: Vec<(f32, f32)> = Vec::new();
     let mut limit = None;
     let mut threshold = None;
@@ -500,6 +598,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
                 );
             }
             (Some("skillName"), LuaVal::Str(s)) => skill_names.push(s.to_ascii_lowercase()),
+            (Some("skillId"), LuaVal::Str(s)) => skill_names.push(spaced_skill_name(s)),
             (Some("skillNameList"), LuaVal::Table(items)) => {
                 skill_names.extend(items.iter().filter_map(|(_, v)| match v {
                     LuaVal::Str(s) => Some(s.to_ascii_lowercase()),
@@ -536,6 +635,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("bothSlots"), LuaVal::Bool(b)) => item.both_slots = *b,
             (Some("div"), LuaVal::Num(n)) => div = *n,
             (Some("div"), LuaVal::Str(s)) => div = s.parse().unwrap_or(div),
+            (Some("floor"), LuaVal::Bool(b)) => floor = *b,
             (Some("percent"), LuaVal::Num(n)) => percent = Some(*n),
             (Some("percent"), LuaVal::Str(n)) => percent = n.parse().ok(),
             (Some("limit"), LuaVal::Num(n)) => limit = Some(*n),
@@ -603,6 +703,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             _ => CachedTag::Unsupported,
         },
         Some("PercentStat") if !is_enemy && limit.is_none() => match (stat, percent) {
+            (Some(stat), Some(percent)) if floor => CachedTag::PerStat { stat, div: 100.0 / percent, limit: None },
             (Some(stat), Some(percent)) => CachedTag::PercentStat { stat, percent },
             _ => CachedTag::Unsupported,
         },
@@ -631,7 +732,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             item.neg = neg;
             CachedTag::Item(item)
         }
-        Some("SkillName") if !summon_skill && !skill_names.is_empty() => CachedTag::SkillName {
+        Some("SkillName" | "SkillId") if !summon_skill && !skill_names.is_empty() => CachedTag::SkillName {
             names: skill_names,
             neg,
         },
@@ -654,15 +755,31 @@ fn only_requires_player(fields: &[(Option<String>, LuaVal)]) -> bool {
 fn is_global_effect(fields: &[(Option<String>, LuaVal)]) -> bool {
     fields
         .iter()
-        .any(|(k, v)| matches!(k.as_deref(), Some("effectType" | "type")) && matches!(v, LuaVal::Str(s) if s == "Global"))
+        .any(|(k, v)| matches!(k.as_deref(), Some("type")) && matches!(v, LuaVal::Str(s) if s == "Global" || s == "GlobalEffect"))
 }
 
-fn total_limit(fields: &[(Option<String>, LuaVal)]) -> Option<f64> {
+fn grants_global_effect(fields: &[(Option<String>, LuaVal)]) -> bool {
+    let table = |v: &LuaVal| match v {
+        LuaVal::Table(inner) => Some(inner.clone()),
+        _ => None,
+    };
+    let named = |fields: &[(Option<String>, LuaVal)], name: &str| {
+        fields.iter().find(|(k, _)| k.as_deref() == Some(name)).and_then(|(_, v)| table(v))
+    };
+    let Some(granted) = named(fields, "value").and_then(|value| named(&value, "mod")) else {
+        return false;
+    };
+    granted.iter().filter(|(k, _)| k.is_none()).filter_map(|(_, v)| table(v)).any(|tag| {
+        tag.iter().any(|(k, v)| k.as_deref() == Some("effectType") && matches!(v, LuaVal::Str(s) if s == "Global"))
+    })
+}
+
+fn total_limit(fields: &[(Option<String>, LuaVal)]) -> Option<CachedTag> {
     let field = |name: &str| fields.iter().find(|(k, _)| k.as_deref() == Some(name)).map(|(_, v)| v);
     match (field("limitTotal"), field("limit")) {
-        (Some(LuaVal::Bool(true)), Some(LuaVal::Num(limit))) => Some(*limit),
+        (Some(LuaVal::Bool(true)), Some(LuaVal::Num(limit))) => Some(CachedTag::TotalLimit(*limit)),
         _ => match (field("type"), field("globalLimit")) {
-            (Some(LuaVal::Str(ty)), Some(LuaVal::Num(limit))) if ty == "PerStat" || ty == "Multiplier" => Some(*limit),
+            (Some(LuaVal::Str(ty)), Some(LuaVal::Num(limit))) if ty == "PerStat" || ty == "Multiplier" => Some(CachedTag::SharedLimit(*limit)),
             _ => None,
         },
     }
