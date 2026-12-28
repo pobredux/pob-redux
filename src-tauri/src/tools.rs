@@ -574,10 +574,10 @@ fn defs_poe2() -> Vec<ToolDef> {
         ),
         ro(
             "read_local_file",
-            "Read text lines from a file inside a user-allowed local folder (read-only). Pass `offset` and `limit` to page, or `find` to return matching lines.",
+            "Read text lines from a file inside a user-allowed local folder, or one the user attached to a message (read-only). Pass `offset` and `limit` to page, or `find` to return matching lines.",
             obj(
                 json!({
-                    "path": prop("string", "File path inside an allowed folder"),
+                    "path": prop("string", "File path inside an allowed folder, or an attached file's path"),
                     "offset": prop("integer", "1-based starting line number (default 1)"),
                     "limit": prop("integer", "Maximum lines to return (default 100, max 200)"),
                     "find": prop("string", "Case-insensitive substring to filter matching lines")

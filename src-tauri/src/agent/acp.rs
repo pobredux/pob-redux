@@ -10,6 +10,7 @@ use super::rpc::{Conn, Handler};
 use super::which::Launch;
 use super::{AgentEvent, AgentStatus, Outcome, Session};
 use crate::ai::ModelInfo;
+use crate::threads::Image;
 
 const SERVER: &str = "pobredux";
 const OPENCODE_FREE: &str = "OpenCode's free models only work inside OpenCode itself. Pick a model from a provider you signed in to.";
@@ -183,8 +184,8 @@ pub(crate) async fn auth(spec: &Spec, launch: &Launch, status: &mut AgentStatus)
                 }
             };
             match opened {
-                Ok((conn, session)) => {
-                    let cached = models_from_session(spec, &session);
+                Ok((conn, session, images)) => {
+                    let cached = models_from_session(spec, &session, images);
                     if let Some(id) = session["sessionId"].as_str() {
                         let _ = conn.rpc.request_for("session/close", json!({ "sessionId": id }), Some(Duration::from_secs(2))).await;
                     }
@@ -325,7 +326,7 @@ pub(crate) fn signed_out(spec: &Spec) -> String {
 
 /// Start the agent and open a session; the reply also lists its models. Listing
 /// models skips `authenticate`, which for some agents opens a browser sign-in.
-async fn open(spec: &Spec, launch: &Launch, cwd: &std::path::Path, mcp: Value, allowed: Vec<String>, sign_in: bool) -> Result<(Conn, Value), String> {
+async fn open(spec: &Spec, launch: &Launch, cwd: &std::path::Path, mcp: Value, allowed: Vec<String>, sign_in: bool) -> Result<(Conn, Value, bool), String> {
     let mut cmd = launch.command();
     cmd.current_dir(cwd).args(spec.args);
     for (k, v) in spec.env {
@@ -367,7 +368,7 @@ async fn open(spec: &Spec, launch: &Launch, cwd: &std::path::Path, mcp: Value, a
         .request_for("session/new", json!({ "cwd": cwd.to_string_lossy(), "mcpServers": mcp }), Some(Duration::from_secs(120)))
         .await
         .map_err(|e| if auth_error(&e) { signed_out(spec) } else { conn.explain(e) })?;
-    Ok((conn, session))
+    Ok((conn, session, init["agentCapabilities"]["promptCapabilities"]["image"].as_bool().unwrap_or(false)))
 }
 
 struct Choice {
@@ -469,7 +470,7 @@ fn is_opencode_free(spec: &Spec, id: &str) -> bool {
     spec.name == "OpenCode" && id.starts_with("opencode/") && (id.ends_with("-free") || id == "opencode/big-pickle")
 }
 
-fn models_from_choices(spec: &Spec, session: &Value, choices: Vec<Choice>) -> Vec<ModelInfo> {
+fn models_from_choices(spec: &Spec, session: &Value, choices: Vec<Choice>, images: bool) -> Vec<ModelInfo> {
     let current = current_model(session).filter(|m| !is_opencode_free(spec, m));
     let fallback_rec = if current.is_none() {
         choices.iter().find(|c| !is_opencode_free(spec, &c.id)).map(|c| c.id.clone())
@@ -492,6 +493,7 @@ fn models_from_choices(spec: &Spec, session: &Value, choices: Vec<Choice>) -> Ve
                 fast: fast && !unavailable,
                 note: unavailable.then(|| OPENCODE_FREE.to_string()),
                 unavailable,
+                images: Some(images),
                 id: c.id,
                 label: c.label,
                 efforts: c.efforts,
@@ -500,13 +502,13 @@ fn models_from_choices(spec: &Spec, session: &Value, choices: Vec<Choice>) -> Ve
         .collect()
 }
 
-fn models_from_session(spec: &Spec, session: &Value) -> Vec<ModelInfo> {
+fn models_from_session(spec: &Spec, session: &Value, images: bool) -> Vec<ModelInfo> {
     let (choices, _) = model_choices(session);
-    models_from_choices(spec, session, choices)
+    models_from_choices(spec, session, choices, images)
 }
 
 pub(crate) async fn models(spec: &Spec, launch: &Launch) -> Result<Vec<ModelInfo>, String> {
-    let (conn, session) = open(spec, launch, &std::env::temp_dir(), json!([]), Vec::new(), false).await?;
+    let (conn, session, images) = open(spec, launch, &std::env::temp_dir(), json!([]), Vec::new(), false).await?;
     let (mut choices, _) = model_choices(&session);
     if choices.is_empty() {
         if let Some(method) = spec.list_models {
@@ -526,7 +528,7 @@ pub(crate) async fn models(spec: &Spec, launch: &Launch) -> Result<Vec<ModelInfo
     if let Some(id) = session["sessionId"].as_str() {
         let _ = conn.rpc.request_for("session/close", json!({ "sessionId": id }), Some(Duration::from_secs(2))).await;
     }
-    Ok(models_from_choices(spec, &session, choices))
+    Ok(models_from_choices(spec, &session, choices, images))
 }
 
 pub(crate) struct Proc {
@@ -537,6 +539,8 @@ pub(crate) struct Proc {
     effort: Option<String>,
     fast: Option<bool>,
     primed: bool,
+    name: &'static str,
+    images: bool,
 }
 
 impl Proc {
@@ -547,10 +551,10 @@ impl Proc {
             "url": s.mcp_url,
             "headers": [{ "name": "Authorization", "value": format!("Bearer {}", s.mcp_token) }],
         }]);
-        let (conn, session) = open(spec, launch, &s.dir, mcp, allowed, true).await?;
+        let (conn, session, images) = open(spec, launch, &s.dir, mcp, allowed, true).await?;
         let id = session["sessionId"].as_str().ok_or_else(|| format!("{} did not open a session", spec.name))?.to_string();
         let current = current_model(&session);
-        Ok(Self { conn, session: id, choices: session, model: current, effort: None, fast: None, primed: false })
+        Ok(Self { conn, session: id, choices: session, model: current, effort: None, fast: None, primed: false, name: spec.name, images })
     }
 
     /// Apply the chosen model and effort where the agent offers them.
@@ -636,7 +640,10 @@ impl Proc {
         }
     }
 
-    pub async fn turn(&mut self, s: &Session, text: &str, mut stop: watch::Receiver<u64>) -> Result<Outcome, String> {
+    pub async fn turn(&mut self, s: &Session, text: &str, images: &[Image], mut stop: watch::Receiver<u64>) -> Result<Outcome, String> {
+        if !images.is_empty() && !self.images {
+            return Err(format!("This version of {} cannot read images.", self.name));
+        }
         self.configure(s).await;
         // ACP has no system prompt, so the instructions lead the first message.
         let text = if self.primed { text.to_string() } else { format!("{}\n\n---\n\n{text}", s.config().instructions) };
@@ -644,7 +651,9 @@ impl Proc {
         stop.borrow_and_update();
 
         let rpc = self.conn.rpc.clone();
-        let params = json!({ "sessionId": self.session, "prompt": [{ "type": "text", "text": text }] });
+        let mut prompt: Vec<Value> = images.iter().map(|i| json!({ "type": "image", "mimeType": i.mime, "data": i.data })).collect();
+        prompt.push(json!({ "type": "text", "text": text }));
+        let params = json!({ "sessionId": self.session, "prompt": prompt });
         let mut prompt = Box::pin(async move { rpc.request_for("session/prompt", params, None).await });
         let mut in_text = false;
         let mut message: Option<String> = None;
@@ -961,7 +970,7 @@ mod tests {
                 ] }
             ]
         });
-        let models = super::models_from_session(&super::OPENCODE, &session);
+        let models = super::models_from_session(&super::OPENCODE, &session, true);
         assert!(models[0].unavailable && !models[0].recommended && models[0].note.is_some());
         assert!(models[1].unavailable && !models[1].recommended);
         assert!(!models[2].unavailable && models[2].recommended && models[2].note.is_none());

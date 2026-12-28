@@ -5,6 +5,7 @@
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { keepScroll } from "$lib/view-memory";
   import { onMount, untrack } from "svelte";
+  import { overAssistant } from "$lib/ai/attachments";
   import { getCurrentWebview } from "@tauri-apps/api/webview";
   import { readText, writeText } from "@tauri-apps/plugin-clipboard-manager";
   import { open, save } from "@tauri-apps/plugin-dialog";
@@ -1505,12 +1506,16 @@
     return paths.length === 1 && fileTypes.some((t) => paths[0].toLowerCase().endsWith(`.${t}`)) ? paths[0] : null;
   }
   $effect(() => {
+    let held: { name: string | null } | null = null;
     const off = getCurrentWebview().onDragDropEvent(({ payload }) => {
       if (payload.type === "enter") {
-        dropping = payload.paths.length ? { name: droppedBuild(payload.paths)?.replace(/^.*[\\/]/, "") ?? null } : null;
-      } else if (payload.type !== "over") {
+        held = payload.paths.length ? { name: droppedBuild(payload.paths)?.replace(/^.*[\\/]/, "") ?? null } : null;
+      }
+      if (payload.type === "enter" || payload.type === "over") {
+        dropping = overAssistant(payload.position) ? null : held;
+      } else {
         dropping = null;
-        const path = payload.type === "drop" ? droppedBuild(payload.paths) : null;
+        const path = payload.type === "drop" && !overAssistant(payload.position) ? droppedBuild(payload.paths) : null;
         if (path && build.busy === 0) {
           importOpen = false;
           void openPath(path);

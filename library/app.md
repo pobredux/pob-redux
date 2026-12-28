@@ -935,7 +935,13 @@ for changes; Supervised asks before each change. Every web lookup asks first. Af
 changed the build, a bar shows the stat changes with **Keep** and **Undo**. The assistant can start a new
 build with a class and ascendancy while another is open; it asks first only if that build has unsaved
 changes, and Undo brings it back. Enter sends,
-Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphone button records;
+Shift+Enter adds a line, "/" lists the tools. Typing "@" and part of a name lists matching uniques, skill and support
+gems, keystones and notables; picking one tags it in the message ("@Kaom's Heart"). The paperclip button attaches
+images and text files (build files, loot filters, notes), up to 8 per message; pasting a screenshot or dropping files on
+the panel does the same. Attached files go to the chosen provider with the message, stay with the thread and are deleted
+with it; if the model cannot read images, the composer says so. A message written while a reply is running waits as
+**Next** above the box and is sent when the reply ends; click it to edit it. If the reply is stopped or fails, waiting
+messages go back into the box. With voice input on, the microphone button records;
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
 "Hey Redux" and a question sends it hands-free, even with the game focused (when it wakes on other
 speech, nothing is sent; a non-empty transcript with no wake token anywhere is learned as not the

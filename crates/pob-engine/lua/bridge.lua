@@ -4426,6 +4426,32 @@ M.search_tree = function(p)
 	return { nodes = results, truncated = (#matched > limit) }
 end
 
+M.mention_names = function()
+	ensureBuild()
+	itemUtil.ensureItemDb()
+	local out, seen = array({}), {}
+	local function add(kind, name, detail, node)
+		if not name or name == "" or seen[kind .. name] then return end
+		seen[kind .. name] = true
+		out[#out + 1] = { kind = kind, name = name, detail = opt(detail), node = opt(node) }
+	end
+	for _, item in pairs(main.uniqueDB.list) do
+		add("unique", item.title, item.baseName)
+	end
+	for _, gem in pairs(data.gems) do
+		local ge = gem.grantedEffect
+		if ge and not ge.hidden and not ge.legacy and not gem.mercenary and not ge.fromItem and not ge.fromTree then
+			add(ge.support and "support" or "skill", gem.name)
+		end
+	end
+	for id, node in pairs(build.spec.nodes) do
+		if node.type == "Keystone" or node.type == "Notable" then
+			add(node.type:lower(), node.dn, table.concat(node.sd or {}, " / "), id)
+		end
+	end
+	return { names = out }
+end
+
 M.alloc_node = function(p)
 	ensureBuild()
 	local node = requireNode(p)

@@ -103,7 +103,7 @@ pub(crate) fn assistant_folders_remove(app: AppHandle, path: String) -> Result<V
     Ok(roots.iter().map(|p| display_path(p)).collect())
 }
 
-fn is_secret_file(path: &Path) -> bool {
+pub(crate) fn is_secret_file(path: &Path) -> bool {
     let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("").to_ascii_lowercase();
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase();
     name == ".env"
@@ -165,6 +165,9 @@ pub(crate) fn is_allowed_build_file(app: &AppHandle, path: &Path) -> Result<(), 
     let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
     if !ext.eq_ignore_ascii_case("xml") && !ext.eq_ignore_ascii_case("build") {
         return Err("only .xml and .build files can be opened".into());
+    }
+    if crate::threads::is_attached(app, path) {
+        return Ok(());
     }
     let roots = load_roots(app);
     let canon = resolve_in_roots(&roots, &path.to_string_lossy())?;
@@ -295,7 +298,10 @@ fn list_files_in(roots: &[PathBuf], path: Option<&str>, query: Option<&str>, lim
 }
 
 pub(crate) fn read_file(app: &AppHandle, path: &str, offset: usize, limit: usize, find: Option<&str>) -> Result<Value, String> {
-    let roots = load_roots(app);
+    let mut roots = load_roots(app);
+    if crate::threads::is_attached(app, Path::new(path)) {
+        roots.extend(Path::new(path).parent().map(Path::to_path_buf));
+    }
     read_file_in(&roots, path, offset, limit, find)
 }
 

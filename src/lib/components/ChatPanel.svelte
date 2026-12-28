@@ -5,6 +5,11 @@
   import { chat, DEFAULT_WIDTH, experimentDelta, lookupSite, MAX_WIDTH, MIN_WIDTH, type ToolTurn } from "$lib/state/chat.svelte";
   import { POB_CODE_SITE } from "$lib/ai/lookup";
   import Icon from "$lib/components/Icon.svelte";
+  import AttachmentChip from "$lib/components/AttachmentChip.svelte";
+  import { overAssistant } from "$lib/ai/attachments";
+  import { mentionQuery, searchMentions, splitMentions, type Mention, type MentionKind } from "$lib/ai/mentions";
+  import { getCurrentWebview } from "@tauri-apps/api/webview";
+  import { open as openDialog } from "@tauri-apps/plugin-dialog";
   import ModelPicker from "$lib/components/ModelPicker.svelte";
   import TraitsPicker from "$lib/components/TraitsPicker.svelte";
   import ChangesPicker from "$lib/components/ChangesPicker.svelte";
@@ -14,6 +19,7 @@
   import ThreadSidebar from "$lib/components/ThreadSidebar.svelte";
   import ProviderIcon from "$lib/components/ProviderIcon.svelte";
   import { game } from "$lib/state/game.svelte";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
   import { build } from "$lib/state/build.svelte";
   import { HISTORY, voice } from "$lib/state/voice.svelte";
   import { handsfree } from "$lib/state/handsfree.svelte";
@@ -87,6 +93,73 @@
       : chat.toolNames.filter((t) => t.name.includes(slashQuery.replace(/\s+/g, "_"))).slice(0, 8),
   );
 
+  let caret = $state(0);
+  let atIndex = $state(0);
+  let atClosed = $state(-1);
+  const atQuery = $derived(slashQuery === null ? mentionQuery(chat.input, caret) : null);
+  const atHits = $derived(atQuery && atQuery.start !== atClosed ? searchMentions(chat.mentions, atQuery.query) : []);
+  const KIND: Record<MentionKind, () => string> = {
+    unique: m.chat_mention_unique,
+    keystone: m.chat_mention_keystone,
+    notable: m.chat_mention_notable,
+    skill: m.chat_mention_skill,
+    support: m.chat_mention_support,
+  };
+
+  $effect(() => {
+    void atHits;
+    atIndex = 0;
+  });
+
+  function trackCaret() {
+    caret = box?.selectionStart ?? 0;
+    if (chat.input.includes("@")) void chat.loadMentions();
+    if (atClosed >= 0 && chat.input[atClosed] !== "@") atClosed = -1;
+  }
+
+  async function pickMention(hit: Mention) {
+    if (!atQuery) return;
+    const head = `${chat.input.slice(0, atQuery.start)}@${hit.label} `;
+    chat.input = head + chat.input.slice(caret).replace(/^ /, "");
+    await tick();
+    box?.focus();
+    box?.setSelectionRange(head.length, head.length);
+    caret = head.length;
+  }
+
+  $effect(() => {
+    if (chat.files.some((f) => f.kind === "image")) void chat.probeImages();
+  });
+  $effect(() => {
+    if (chat.turns.some((t) => t.kind === "user" && t.text.includes("@"))) void chat.loadMentions();
+  });
+
+  async function pickFiles() {
+    const picked = await openDialog({ multiple: true, directory: false, title: m.chat_attach() }).catch(() => null);
+    if (picked) await chat.addFiles(picked);
+    box?.focus();
+  }
+
+  function onPaste(e: ClipboardEvent) {
+    const files = [...(e.clipboardData?.files ?? [])];
+    if (!files.length || e.clipboardData?.types.includes("text/plain")) return;
+    e.preventDefault();
+    void chat.addFiles(files);
+  }
+
+  let dropping = $state(false);
+  $effect(() => {
+    const off = getCurrentWebview().onDragDropEvent(({ payload }) => {
+      const here = payload.type !== "leave" && chat.ready && overAssistant(payload.position);
+      if (payload.type === "drop") {
+        dropping = false;
+        if (here && payload.paths.length) void chat.addFiles(payload.paths);
+      } else if (payload.type === "enter") dropping = here && payload.paths.length > 0;
+      else dropping = here;
+    });
+    return () => void off.then((f) => f());
+  });
+
   /** Follow new output only while the reader is already at the bottom. */
   let stuck = $state(true);
   $effect(() => {
@@ -125,6 +198,24 @@
   }
 
   function onKeydown(e: KeyboardEvent) {
+    if (e.isComposing) return;
+    if (atHits.length) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        atIndex = (atIndex + (e.key === "ArrowDown" ? 1 : -1) + atHits.length) % atHits.length;
+        return;
+      }
+      if (e.key === "Tab" || (e.key === "Enter" && !e.shiftKey)) {
+        e.preventDefault();
+        void pickMention(atHits[atIndex]);
+        return;
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        atClosed = atQuery?.start ?? -1;
+        return;
+      }
+    }
     if (slashHits.length) {
       if (e.key === "ArrowDown") {
         e.preventDefault();
@@ -340,7 +431,7 @@
 <svelte:window onkeydown={onWindowKey} onpointerdown={closePeek} />
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<aside class={["chat", { windowed, onleft: onLeft }]} bind:this={panelEl} bind:clientWidth={panelWidth} style:width={windowed ? null : `${chat.width}px`} onkeydown={onPanelKey}>
+<aside data-assistant class={["chat", { windowed, onleft: onLeft }]} bind:this={panelEl} bind:clientWidth={panelWidth} style:width={windowed ? null : `${chat.width}px`} onkeydown={onPanelKey}>
   {#if !windowed}<div
     class={["grip", { dragging }]}
     role="slider"
@@ -436,7 +527,7 @@
               onclick={() => chat.rewindTo(i)}
               disabled={chat.busy}
               title={m.chat_edit_resend()}
-            >{#if turn.spoken}<span class="spoken" title={m.chat_spoken()}><Icon name="microphone" size={11} /></span>{/if}{turn.text}</button>
+            >{#if turn.spoken}<span class="spoken" title={m.chat_spoken()}><Icon name="microphone" size={11} /></span>{/if}{#each splitMentions(turn.text, chat.mentions) as part, p (p)}{#if part.mention}<span class={["at", part.mention.kind]}>{part.text}</span>{:else}{part.text}{/if}{/each}{#if turn.files?.length}<span class="files">{#each turn.files as file (file.file)}<AttachmentChip {file} thread={chat.thread} />{/each}</span>{/if}</button>
           {:else if turn.kind === "assistant"}
             <div class="botwrap">
               <div class="turn bot">
@@ -586,6 +677,35 @@
             {/each}
           </div>
         {/if}
+        {#if atHits.length}
+          <div class="slash scroll-hint" role="listbox" aria-label={m.chat_mention_list()} {@attach scrollHint}>
+            {#each atHits as hit, i (hit.kind + hit.name)}
+              <button class={["srow", { sel: i === atIndex }]} role="option" aria-selected={i === atIndex} onmousedown={(e) => e.preventDefault()} onclick={() => pickMention(hit)}>
+                <span class={["at", hit.kind]}>{hit.label}</span>
+                <span class="skind ro">{KIND[hit.kind]()}</span>
+                {#if hit.detail}<span class="sdesc">{hit.kind === "unique" ? gameLocale.base(hit.detail) : hit.detail.split(" / ").map((l) => gameLocale.statLine(l)).join(" / ")}</span>{/if}
+              </button>
+            {/each}
+          </div>
+        {/if}
+        {#if chat.queue.length}
+          <div class="queue">
+            {#each chat.queue as item (item.id)}
+              <div class="qrow">
+                <span class="qnext">{m.chat_queue_next()}</span>
+                <button class="qtext" onclick={() => { chat.editQueued(item.id); box?.focus(); }} title={m.chat_queue_edit()}>{item.text || item.files.map((f) => f.name).join(", ")}</button>
+                {#if item.text && item.files.length}<span class="qfiles"><Icon name="paperclip" size={11} />{item.files.length}</span>{/if}
+                <button class="icon" onclick={() => chat.dropQueued(item.id)} title={m.chat_queue_remove()} aria-label={m.chat_queue_remove()}><Icon name="x" size={11} /></button>
+              </div>
+            {/each}
+          </div>
+        {/if}
+        {#if chat.files.length || chat.attaching}
+          <div class="files draft">
+            {#each chat.files as file (file.file)}<AttachmentChip {file} thread={chat.thread} onremove={() => chat.removeFile(file.file)} />{/each}
+            {#if chat.attaching}<span class="dim small">{m.chat_attaching()}</span>{/if}
+          </div>
+        {/if}
         {#if voice.phase !== "idle"}
           <div class={["listen", { working: voice.phase === "transcribing" }]}>
             <span class="wave" aria-hidden="true" bind:clientWidth={waveWidth}>
@@ -604,11 +724,14 @@
           class="ta"
           rows="2"
           hidden={voice.phase !== "idle"}
-          placeholder={m.chat_placeholder()}
+          placeholder={chat.busy ? m.chat_placeholder_busy() : m.chat_placeholder()}
           bind:value={chat.input}
           onkeydown={onKeydown}
+          oninput={trackCaret}
+          onkeyup={trackCaret}
+          onclick={trackCaret}
+          onpaste={onPaste}
           onfocus={() => chat.touch()}
-          disabled={chat.busy}
         ></textarea>
         <div class="bar">
           <div class="left">
@@ -627,6 +750,7 @@
               </span>
             {/if}
             <ContextMeter />
+            <button class="mic" onclick={pickFiles} title={m.chat_attach_title()} aria-label={m.chat_attach()}><Icon name="paperclip" size={14} /></button>
             {#if voice.ready && !chat.busy}
               <button
                 class={["mic", { rec: voice.phase === "recording", wait: voice.phase === "transcribing" }]}
@@ -644,18 +768,22 @@
               <button class="send stop" onclick={() => chat.stop()} title={m.chat_stop()} aria-label={m.chat_stop()}>
                 <Icon name="stop" size={12} />
               </button>
-            {:else}
-              <button class="send" onclick={() => chat.send()} disabled={!chat.input.trim() || chat.warm === "loading" || chat.warm === "priming"} title={chat.warm === "loading" || chat.warm === "priming" ? m.chat_waiting_model() : m.chat_send()} aria-label={m.chat_send()}>
+            {/if}
+            {#if !chat.busy || chat.canSend}
+              <button class="send" onclick={() => chat.send()} disabled={!chat.canSend || chat.warm === "loading" || chat.warm === "priming"} title={chat.warm === "loading" || chat.warm === "priming" ? m.chat_waiting_model() : chat.busy ? m.chat_send_after() : m.chat_send()} aria-label={chat.busy ? m.chat_send_after() : m.chat_send()}>
                 <Icon name="arrow-up" size={13} />
               </button>
             {/if}
           </div>
         </div>
+        {#if chat.imagesBlocked}<div class="terr small">{m.chat_images_blocked()}</div>{/if}
+        {#if chat.attachError}<div class="terr small">{chat.attachError}</div>{/if}
         {#if chat.modelsError}<div class="terr small">{chat.modelsError}</div>{/if}
         {#if voice.error}<div class="terr small">{voice.error}</div>{/if}
       </div>
     {/if}
   </div>
+  {#if dropping}<div class="drop">{m.chat_drop()}</div>{/if}
 </aside>
 
 <style>
@@ -1183,6 +1311,81 @@
     max-height: 200px;
   }
   .ta::placeholder {
+    color: var(--fg-3);
+  }
+  .drop {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    border: 2px dashed var(--focus);
+    border-radius: inherit;
+    background: color-mix(in oklab, var(--bg-1) 88%, transparent);
+    color: var(--fg-0);
+    font-size: var(--fs-md);
+    pointer-events: none;
+  }
+  .files {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .user .files:not(:first-child) {
+    margin-top: 6px;
+  }
+  .composer > .terr {
+    padding: 0 10px 8px;
+  }
+  .files.draft {
+    padding: 8px 10px 0;
+  }
+  .at {
+    color: var(--fg-0);
+    font-weight: 600;
+  }
+  .at.unique {
+    color: var(--c-unique);
+  }
+  .queue {
+    display: flex;
+    flex-direction: column;
+    padding: 4px 6px 4px 10px;
+    border-bottom: 1px solid var(--line-1);
+    font-size: var(--fs-xs);
+  }
+  .qrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .qnext {
+    flex: none;
+    color: var(--fg-3);
+  }
+  .qtext {
+    flex: 1;
+    min-width: 0;
+    padding: 3px 0;
+    overflow: hidden;
+    border: 0;
+    background: none;
+    color: var(--fg-1);
+    font: inherit;
+    text-align: left;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .qtext:hover {
+    color: var(--fg-0);
+  }
+  .qfiles {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
     color: var(--fg-3);
   }
   .bar {

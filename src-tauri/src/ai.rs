@@ -426,6 +426,9 @@ pub struct ModelInfo {
     /// True when the provider blocks this model through this integration.
     #[serde(default)]
     pub(crate) unavailable: bool,
+    /// Whether the model reads images; None when the provider does not say.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) images: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -442,6 +445,14 @@ struct RawModel {
     created: Option<i64>,
     #[serde(default)]
     supported_parameters: Vec<String>,
+    #[serde(default)]
+    architecture: Option<Architecture>,
+}
+
+#[derive(Deserialize)]
+struct Architecture {
+    #[serde(default)]
+    input_modalities: Vec<String>,
 }
 
 /// Endpoints that are not chat models, such as embeddings.
@@ -513,6 +524,7 @@ fn parse_http_models(provider_id: &str, text: &str) -> Result<Vec<ModelInfo>, St
                 fast: false,
                 note,
                 unavailable: false,
+                images: m.architecture.as_ref().filter(|a| !a.input_modalities.is_empty()).map(|a| supports_param(&a.input_modalities, "image")),
                 label: m.name.filter(|s| !s.trim().is_empty()).unwrap_or_else(|| m.id.clone()),
                 id: m.id,
             }
@@ -532,6 +544,19 @@ pub async fn ai_warm_model(app: AppHandle, provider: String, model: String) -> R
 #[tauri::command]
 pub async fn ai_unload_model(app: AppHandle, provider: String, model: String) -> Result<(), String> {
     ollama_keep(&app, &provider, &model, serde_json::json!(0)).await.map(|_| ())
+}
+
+/// Whether an Ollama model reads images; its model list does not say.
+#[tauri::command]
+pub async fn ai_model_images(app: AppHandle, provider: String, model: String) -> Option<bool> {
+    let p = find(&provider).ok().filter(|p| p.id == "ollama-local")?;
+    let base = require_base(&app, p).ok()?;
+    let root = base.trim_end_matches('/').trim_end_matches("/v1").to_string();
+    let client = reqwest::Client::builder().timeout(Duration::from_secs(10)).build().ok()?;
+    let req = client.post(format!("{root}/api/show")).header("content-type", "application/json").body(serde_json::json!({ "model": model }).to_string());
+    let text = with_key(&app, p, req).send().await.ok()?.text().await.ok()?;
+    let show: serde_json::Value = serde_json::from_str(&text).ok()?;
+    show["capabilities"].as_array().map(|c| c.iter().any(|x| x == "vision"))
 }
 
 /// Ollama's `/api/generate` with no prompt loads `model` for `keep_alive`; 0 unloads it.

@@ -1,3 +1,4 @@
+import type { MentionName } from "$lib/ai/mentions";
 import { Channel, invoke } from "@tauri-apps/api/core";
 import { untrack } from "svelte";
 import { EngineError } from "$lib/engine-error";
@@ -2815,6 +2816,7 @@ export const engine = {
   moveGem: (groupIndex: number, from: number, to: number) => call<Skills>("move_gem", { groupIndex, from, to }),
   gemSearch: (opts: { groupIndex?: number; query?: string; onlySupports?: boolean; validOnly?: boolean; limit?: number; sortByDps?: boolean; sortByUncut?: boolean; imbued?: boolean }) =>
     call<{ gems: GemSearchRow[]; total: number; truncated: boolean; baseDps: number | null }>("gem_search", opts),
+  mentionNames: () => call<{ names: MentionName[] }>("mention_names"),
   getSkillsOptions: () => call<SkillsOptions>("get_skills_options"),
   setSkillsOptions: (patch: Partial<SkillsOptions>) => call<SkillsOptions>("set_skills_options", patch),
   calcMode: (mode?: string) => call<CalcMode>("calc_mode", mode ? { mode } : {}),
