@@ -434,6 +434,7 @@ impl ArmourScaling {
 pub struct ReservationSummary {
     pub guard_skill_used: bool,
     pub has_totem: bool,
+    pub totem_limit: f64,
     pub cloak_mana_spent: Option<(StatId, f64)>,
     pub life_reserved_pct: f64,
     pub life_reserved_flat: f64,
@@ -619,10 +620,10 @@ pub(crate) fn apply_global_auras_and_buffs(
                 }
                 continue;
             }
-            if eff.support && build.game == Game::Poe2 {
+            if build.game == Game::Poe2 && !eff.is_mark() {
                 let summons = skills
                     .granted_effects(&gem.gem_id, None, &eff.id)
-                    .filter(|granted| !granted.support && !granted.minion_list.is_empty());
+                    .filter(|granted| granted.id != eff.id && !granted.support && !granted.minion_list.is_empty());
                 for granted in summons {
                     let rank = ranker.supported_rank(gem, granted, ctx, mod_db);
                     let scope = SkillScope::new(&ranker, gem, granted, rank, ctx, mod_db);
@@ -636,10 +637,6 @@ pub(crate) fn apply_global_auras_and_buffs(
             let hands = &hands[(build.group_weapon_set(Some(grp)).clamp(1, 3) - 1) as usize];
             let supports = crate::skill_scope::compatible_supports(build.game, skills, grp, gem, eff).map(|(_, sup)| sup);
             if !hands.can_use(build.game, eff, supports) {
-                if eff.is_herald() {
-                    res.herald_count += u32::from(counted_buffs.insert(eff.name.clone()));
-                    ctx.set_condition(parser.conds.affected_by_herald, true);
-                }
                 continue;
             }
             let only_for_allies = crate::skill_scope::compatible_supports(build.game, skills, grp, gem, eff)
@@ -830,6 +827,11 @@ pub(crate) fn apply_global_auras_and_buffs(
                 || eff.has_base_flag("totem")
                 || scope.supports.iter().any(|sup| is_totem_support(sup.eff));
             res.has_totem |= cast_by_totem;
+            if cast_by_totem && build.game == Game::Poe2 {
+                let allowed = scope.sum(mod_db, ModType::Base, s.active_totem_limit)
+                    + scope.sum(mod_db, ModType::Base, s.active_ballista_limit);
+                res.totem_limit = res.totem_limit.max(allowed * scope.more(mod_db, s.active_totem_limit));
+            }
             if build.game == Game::Poe2 {
                 collect_exposure(&mut res, skills, &scope, mod_db, eff, &stat_vals, parser, gem);
                 collect_support_exposure(&mut res, build, skills, &scope, parser, aura_debuff_scale);
@@ -3750,8 +3752,9 @@ pub(crate) fn resolve_main_active_skill(
         charge_damage: Vec::new(),
         sacrificed_life_as_chaos: 0.0,
         es_as_base_chaos: 0.0,
-        crossbow_reload_time,
+        crossbow_reload_time: if stat_vals.contains_key("crossbow_skill_has_no_ammo") { 0.0 } else { crossbow_reload_time },
         crossbow_bolt_count,
+        fixed_attack_speed: stat_vals.contains_key("attack_speed_cannot_be_modified"),
         min_channel_time,
         is_barrageable,
         is_unleashable,
@@ -3891,7 +3894,9 @@ pub(crate) fn resolve_main_active_skill(
             }
             let add_atk_time = lvl_row.as_ref().and_then(|l| l.additional_attack_time).unwrap_or(0.0);
             let windup = stat_vals.get("additional_weapon_base_attack_time_ms").map_or(0.0, |ms| ms / 1000.0);
-            let attack_speed = |rate: f64| {
+            let own_rate = lvl_row.as_ref().and_then(|l| l.attack_time).filter(|&t| t > 0.0).map(|t| 1000.0 / t);
+            let attack_speed = |weapon_rate: f64| {
+                let rate = own_rate.unwrap_or(weapon_rate);
                 if windup > 0.0 && build.game == Game::Poe1 {
                     1.0 / (1.0 / (rate * as_mult).max(0.05) + windup)
                 } else if add_atk_time > 0.0 {

@@ -300,6 +300,7 @@ pub struct SkillInput {
     pub es_as_base_chaos: f64,
     pub crossbow_reload_time: f64,
     pub crossbow_bolt_count: f64,
+    pub fixed_attack_speed: bool,
     pub min_channel_time: f64,
     pub is_barrageable: bool,
     pub is_unleashable: bool,
@@ -473,6 +474,7 @@ impl Default for SkillInput {
             es_as_base_chaos: 0.0,
             crossbow_reload_time: 0.0,
             crossbow_bolt_count: 1.0,
+            fixed_attack_speed: false,
             min_channel_time: 0.0,
             is_barrageable: false,
             is_unleashable: false,
@@ -1155,7 +1157,6 @@ impl CalcedBase {
                     continue;
                 }
                 if is_armour_item
-                    && !redux_mods::is_unsigned_flat_line(text)
                     && apply_local_armour_mod(text, is_shield, item.ward.is_some() || base_def.is_some_and(|b| b.ward.is_some()), &mut loc)
                 {
                     continue;
@@ -2048,8 +2049,11 @@ impl CalcedBase {
                 .into_iter()
                 .collect();
             if build.game == Game::Poe2 {
-                let dual_wielding = build.equipped_items().iter().any(|(slot, _)| *slot == "Weapon 2");
-                set_support_colour_counts(set, dual_wielding, db, parser, &mut ctx);
+                let weapon_slots = ["Weapon 2", "Weapon 1 Swap", "Weapon 2 Swap", "Weapon 1 Set 3", "Weapon 2 Set 3"];
+                let single_weapon = build.active_item_set_ref().is_none_or(|items| {
+                    !weapon_slots.iter().any(|slot| items.slots.get(*slot).is_some_and(|id| build.items.contains_key(id)))
+                });
+                set_support_colour_counts(set, single_weapon, db, parser, &mut ctx);
             }
             let undead = persistent.iter().filter(|(_, undead)| *undead).count();
             for (name, count) in [("PersistentMinionTypes", persistent.len()), ("PersistentUndeadMinionTypes", undead)] {
@@ -3931,7 +3935,7 @@ fn local_defence(game: Game, flat: f64, increased: f64, quality: f64) -> f64 {
     .round()
 }
 
-fn repeats_default_attack(groups: &[&redux_core::SocketGroup], index: usize) -> bool {
+fn repeats_basic_attack(groups: &[&redux_core::SocketGroup], index: usize) -> bool {
     let gem_ids = |group: &redux_core::SocketGroup| group.gems.iter().map(|gem| gem.gem_id.clone()).collect::<Vec<_>>();
     let own = gem_ids(groups[index]);
     own.first().is_some_and(|id| id.contains("SkillGemPlayerDefault"))
@@ -3940,14 +3944,14 @@ fn repeats_default_attack(groups: &[&redux_core::SocketGroup], index: usize) -> 
 
 fn set_support_colour_counts(
     set: &redux_core::SkillSet,
-    dual_wielding: bool,
+    single_weapon: bool,
     skills: &SkillDatabase,
     parser: &ModParser,
     ctx: &mut EvalContext,
 ) {
     let mut counts = [0u32; 3];
     let groups: Vec<_> = set.groups.iter().filter(|g| g.enabled).collect();
-    let counted = (0..groups.len()).filter(|&index| dual_wielding || !repeats_default_attack(&groups, index));
+    let counted = (0..groups.len()).filter(|&index| !single_weapon || !repeats_basic_attack(&groups, index));
     for gem in counted.flat_map(|index| &groups[index].gems).filter(|gem| gem.enabled) {
         let support = skills
             .resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)

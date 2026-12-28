@@ -46,7 +46,10 @@ impl<'a> SkillScope<'a> {
         } = *ranker;
         let mut ctx = home.map_or(ctx, |home| &home.ctx).clone();
         set_skill_identity(&mut ctx, parser, skills, eff);
+        ctx.keyword_flags = KeywordFlags::empty();
         for (ty, kw) in [
+            ("Attack", KeywordFlags::ATTACK),
+            ("Spell", KeywordFlags::SPELL),
             ("Aura", KeywordFlags::AURA),
             ("AppliesCurse", KeywordFlags::CURSE),
             ("Warcry", KeywordFlags::WARCRY),

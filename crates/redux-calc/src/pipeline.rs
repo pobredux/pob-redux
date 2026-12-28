@@ -706,7 +706,7 @@ fn calculate_hand<B: BreakdownSink>(
             Game::Poe1 => limit + 1.0,
             Game::Poe2 => store
                 .override_val(s.active_totem_limit, &ctx, sink)
-                .unwrap_or_else(|| limit * store.more(s.active_totem_limit, &ctx, sink)),
+                .unwrap_or_else(|| (limit * store.more(s.active_totem_limit, &ctx, sink)).max(base.reservation.totem_limit)),
         };
         let configured = base.combat.override_totems_summoned.filter(|_| base.game == Game::Poe1);
         ctx.set_stat_value(
@@ -2658,7 +2658,11 @@ fn calculate_hand<B: BreakdownSink>(
         } else {
             skill.base_speed
         };
-        let speed_mult = (1.0 + speed_inc / 100.0).max(0.0) * speed_more * whole_percent(eviscerate_speed_more * repeat_speed_more);
+        let speed_mult = if skill.fixed_attack_speed {
+            1.0
+        } else {
+            (1.0 + speed_inc / 100.0).max(0.0) * speed_more * whole_percent(eviscerate_speed_more * repeat_speed_more)
+        };
         let added_time = store.sum(ModType::Base, s.total_attack_time, &ctx, sink)
             + store.sum(ModType::Base, s.total_cast_time, &ctx, sink);
         let use_time = 1.0 / (sk_speed * whole_percent(speed_mult)).max(1e-9) + added_time;

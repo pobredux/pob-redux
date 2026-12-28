@@ -98,16 +98,6 @@ pub fn is_minion_limit(name: &str) -> bool {
     name.starts_with("Active") && name.ends_with("Limit")
 }
 
-pub fn is_unsigned_flat_line(raw: &str) -> bool {
-    let Some((number, rest)) = raw.trim().split_once(" to ") else {
-        return false;
-    };
-    let number = number.strip_suffix('%').unwrap_or(number);
-    number.starts_with(|c: char| c.is_ascii_digit())
-        && number.parse::<f64>().is_ok()
-        && !rest.starts_with(|c: char| c.is_ascii_digit())
-}
-
 impl ModParser {
     pub fn new(interner: &mut StatInterner) -> Self {
         let stats = WellKnownStats::intern(interner);
@@ -1411,9 +1401,6 @@ impl ModParser {
                 mods: combined,
                 recognized: any,
             };
-        }
-        if is_unsigned_flat_line(raw) {
-            return ParseResult { mods: SmallVec::new(), recognized: false };
         }
         let whole = self.parse_single_line(raw, source_id);
         if whole.recognized {
@@ -3424,7 +3411,11 @@ impl ModParser {
             "your movement speed is #% of its base value",
             m(s.movement_speed, ModType::Override, ValueRef::Fraction(0)),
         );
-        for wording in ["nearby enemy monsters have at least #% of life reserved", "reserves #% of nearby enemy monsters' life"] {
+        for wording in [
+            "nearby enemy monsters have at least #% of life reserved",
+            "enemy monsters within 3 metres have at least #% of life reserved",
+            "reserves #% of nearby enemy monsters' life",
+        ] {
             self.register_one(wording, m(s.enemy_life_reserved, ModType::Base, arg0));
         }
         self.register_one(
