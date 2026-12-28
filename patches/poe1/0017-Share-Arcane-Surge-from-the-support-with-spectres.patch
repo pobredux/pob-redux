@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 14:18:09 -0800
+Subject: [PATCH] Share Arcane Surge from the support with spectres
+
+The support sets AffectedByArcaneSurge only after minion modifiers are
+handed over, so spectres must check their summoner's condition later.
+---
+ src/Data/ModCache.lua     | 2 +-
+ src/Modules/ModParser.lua | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 6f1bedd6c..0abc789c7 100755
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -23166,7 +23166,7 @@ c["Your Physical Damage can Freeze"]={{[1]={flags=0,keywordFlags=0,name="Physica
+ c["Your Physical Damage can Ignite during Effect"]={{[1]={flags=0,keywordFlags=0,name="PhysicalCanIgnite",type="FLAG",value=true}},nil}
+ c["Your Physical Damage can Shock"]={{[1]={flags=0,keywordFlags=0,name="PhysicalCanShock",type="FLAG",value=true}},nil}
+ c["Your Physical Damage cannot Poison"]={{[1]={flags=0,keywordFlags=0,name="PhysicalCannotPoison",type="FLAG",value=true}},nil}
+-c["Your Raised Spectres also gain Arcane Surge when you do"]={{[1]={[1]={type="Condition",var="ArcaneSurge"},[2]={includeTransfigured=true,skillName="Raise Spectre",type="SkillName"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:ArcaneSurge",type="FLAG",value=true}}}},nil}
++c["Your Raised Spectres also gain Arcane Surge when you do"]={{[1]={[1]={includeTransfigured=true,skillName="Raise Spectre",type="SkillName"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="AffectedByArcaneSurge"},flags=0,keywordFlags=0,name="Condition:ArcaneSurge",type="FLAG",value=true}}}},nil}
+ c["Your Raised Spectres also gain Arcane Surge when you do 50% increased Spell Critical Strike Chance per Raised Spectre"]={nil,"Your Raised Spectres also gain Arcane Surge when you do 50% increased Spell Critical Strike Chance per Raised Spectre "}
+ c["Your Raised Zombies count as corpses"]={nil,"Your Raised Zombies count as corpses "}
+ c["Your Skills deal you 200% of Mana Spent on Upfront Skill Mana Costs as Physical Damage"]={{[1]={flags=0,keywordFlags=0,name="ScoldsBridleSelfDamage",type="LIST",value={damageType="physical",dmgMult=200}}},nil}
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 6da111e7b..9226dbbbe 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -4588,7 +4588,7 @@ local specialModList = {
+ 		mod("MinionModifier", "LIST", { mod = flag("Condition:Adrenaline") }, { type = "Condition", var = "SummonedSpectreInPast8Sec" }, { type = "SkillName", skillName = "Raise Spectre", includeTransfigured = true }),
+ 		mod("MinionModifier", "LIST", { mod = flag("Condition:Adrenaline") }, { type = "Condition", var = "SummonedZombieInPast8Sec" }, { type = "SkillName", skillName = "Raise Zombie", includeTransfigured = true})
+ 	},
+-	["your raised spectres also gain arcane surge when you do"] = { mod("MinionModifier", "LIST", { mod = flag("Condition:ArcaneSurge") }, { type = "Condition", var = "ArcaneSurge" }, { type = "SkillName", skillName = "Raise Spectre", includeTransfigured = true }) },
++	["your raised spectres also gain arcane surge when you do"] = { mod("MinionModifier", "LIST", { mod = flag("Condition:ArcaneSurge", { type = "ActorCondition", actor = "parent", var = "AffectedByArcaneSurge" }) }, { type = "SkillName", skillName = "Raise Spectre", includeTransfigured = true }) },
+ 	["raised spectres fire (%d+) additional projectiles"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("ProjectileCount", "BASE", tonumber(num) )}, { type = "SkillName", skillName = "Raise Spectre", includeTransfigured = true })}  end,
+ 	["gain onslaught for 10 seconds when you cast socketed golem skill"] = function(num) return { flag("Condition:Onslaught", { type = "Condition", var = "SummonedGolemInPast10Sec" }) } end,
+ 	["s?u?m?m?o?n?e?d? ?raging spirits' hits always ignite"] = { mod("MinionModifier", "LIST", { mod = mod("EnemyIgniteChance", "BASE", 100) }, { type = "SkillName", skillName = "Summon Raging Spirit", includeTransfigured = true }) },

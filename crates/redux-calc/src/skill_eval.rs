@@ -995,6 +995,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 }
                 if scope.supports.iter().any(|sup| sup.eff.id == "SupportCombustion")
                     && ctx.condition(parser.conds.enemy_ignited)
+                    && deals_damage(build, skills, gem, eff)
                     && !std::mem::replace(&mut combustion_applied, true)
                 {
                     mod_db.add(Modifier::new(s.enemy_fire_resist, ModType::Base, -10.0).with_source(390_004));
@@ -2122,6 +2123,13 @@ fn apply_minion_auras<'a>(
             share_minion_buffs(build, skills, parser, mod_db, own, minion_level, [scale, minion_scale]);
         }
     }
+}
+
+fn deals_damage(build: &Build, skills: &SkillDatabase, gem: &redux_core::Gem, eff: &GrantedEffectDef) -> bool {
+    let summons = !eff.minion_list.is_empty() || crate::minion::raised_spectre(build, skills, gem, eff).is_some();
+    ["Damage", "Attack"].iter().any(|kind| {
+        eff.has_skill_type(kind) || summons && eff.minion_skill_types.iter().any(|own| own == kind)
+    })
 }
 
 fn weakens_enemies(skills: &SkillDatabase, eff: &GrantedEffectDef) -> bool {

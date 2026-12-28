@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 14:18:09 -0800
+Subject: [PATCH] Apply Combustion when it supports a minion skill
+
+Only the summoner's own skill types were checked, so Combustion on Raise
+Spectre gave no Fire Resistance penalty.
+---
+ src/Modules/CalcPerform.lua | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index cbe401311..59065b193 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -2968,7 +2968,9 @@ function calcs.perform(env, skipEHP)
+ 			modDB:NewMod("WitherEffectStack", "MAX", effect)
+ 		end
+ 		--Handle combustion
+-		if enemyDB:Flag(nil, "Condition:Ignited") and (activeSkill.skillTypes[SkillType.Damage] or activeSkill.skillTypes[SkillType.Attack]) and not appliedCombustion then
++		local minionTypes = activeSkill.minion and activeSkill.minionSkillTypes or { }
++		local canIgnite = activeSkill.skillTypes[SkillType.Damage] or activeSkill.skillTypes[SkillType.Attack] or minionTypes[SkillType.Damage] or minionTypes[SkillType.Attack]
++		if enemyDB:Flag(nil, "Condition:Ignited") and canIgnite and not appliedCombustion then
+ 			for _, support in ipairs(activeSkill.supportList) do
+ 				if support.grantedEffect.name == "Combustion" then
+ 					if not activeSkill.skillModList:Flag(activeSkill.skillCfg, "CannotIgnite") then
