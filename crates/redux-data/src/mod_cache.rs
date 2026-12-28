@@ -359,6 +359,10 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                 inner.tags.splice(0..0, tags);
                 Some(inner)
             }
+            "ArchonGrant" => {
+                inner.name.insert_str(0, "ArchonGrant:");
+                Some(inner)
+            }
             "ExtraAura" => {
                 inner.tags.extend(tags);
                 Some(inner)

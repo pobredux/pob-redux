@@ -1711,7 +1711,7 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
         } else if line.starts_with("flag(") {
             for inner in line.split("flag(").skip(1) {
                 let name = extract_between(inner, "\"", "\"")
-                    .filter(|&name| matches!(name, "InflictExposure" | "LuckyHits") || !has_unhandled_skill_tag(inner));
+                    .filter(|&name| matches!(name, "InflictExposure" | "LuckyHits") || is_conditional_buff(inner) || !has_unhandled_skill_tag(inner));
                 current_items.extend(name.map(|name| SkillModMapping::Flag {
                     name: name.to_string(),
                     global_effect: extract_global_effect(inner),
@@ -1856,6 +1856,11 @@ fn part_and_condition_tags(inner: &str) -> Vec<SkillModTag> {
                 var: extract_str_field(arg, "var = \"")?,
                 neg: arg.contains("neg = true"),
             }),
+            "SkillType" if arg.contains("skillTypeList") && !arg.contains("neg = true") => {
+                let names = arg.split("SkillType.").skip(1);
+                let ident = |name: &str| name.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                Some(SkillModTag::AnySkillType(names.map(ident).collect()))
+            }
             "SkillType" => {
                 let name = arg.split_once("SkillType.")?.1;
                 Some(SkillModTag::SkillType {
@@ -2201,6 +2206,12 @@ fn parse_ramp(arg: &str) -> Vec<(f32, f32)> {
         .filter_map(|p| p.split('}').next()?.split_once(','))
         .filter_map(|(x, y)| Some((x.trim().parse().ok()?, y.trim().parse().ok()?)))
         .collect()
+}
+
+fn is_conditional_buff(s: &str) -> bool {
+    let handled = ["Condition", "SkillType", "GlobalEffect"];
+    extract_global_effect(s).as_deref() == Some("Buff")
+        && s.split("type = \"").skip(1).all(|tag| handled.iter().any(|kind| tag.starts_with(&format!("{kind}\""))))
 }
 
 fn has_unhandled_skill_tag(s: &str) -> bool {

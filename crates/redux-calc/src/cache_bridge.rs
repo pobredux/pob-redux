@@ -65,7 +65,7 @@ fn register_named_multipliers(
     for slot in ["Helmet", "Gloves", "Boots"] {
         parser.ensure_multiplier(&format!("StrRequirementsOn{slot}"), interner);
     }
-    for var in ["SummonedMinion", "SummonedUndeadMinion", "NonVaalSummonedMinion", "PermanentMinion", "SecondsSinceInevitableCrit", "MergedFragments", "LifeFlaskRecovery"] {
+    for var in ["SummonedMinion", "SummonedUndeadMinion", "NonVaalSummonedMinion", "PermanentMinion", "SecondsSinceInevitableCrit", "MergedFragments", "LifeFlaskRecovery", "KhatalsRejuvenation"] {
         parser.ensure_multiplier(var, interner);
     }
     for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| redux_mods::parser::is_minion_limit(&m.name)) {
@@ -614,10 +614,38 @@ pub fn ingest_mod_cache(
 const MAX_RANGE_PERCENT: u32 = 20;
 
 fn other_percentages(text: &str, nums: &[f64], mods: &SmallVec<[Modifier; 3]>) -> Vec<(String, SmallVec<[Modifier; 3]>)> {
+    if let [chance, _] = *nums {
+        let written = format!("{chance}% chance to defend with ");
+        if chance < 100.0 && text.starts_with(&written) {
+            return (1..100)
+                .map(|percent| {
+                    let mut defending = mods.clone();
+                    for m in defending.iter_mut().filter(|m| m.value == chance) {
+                        m.value = f64::from(percent);
+                    }
+                    (text.replacen(&format!("{chance}%"), &format!("{percent}%"), 1), defending)
+                })
+                .collect();
+        }
+    }
     if let [low, high] = *nums {
         return other_percent_ranges(text, low, high, mods);
     }
     let [written] = nums else { return Vec::new() };
+    const RETURN_AFTER_PIERCING: &str = "attack projectiles return if they pierced at least ";
+    if text.starts_with(RETURN_AFTER_PIERCING) {
+        return (1..=10)
+            .map(|pierced| {
+                let mut returning = mods.clone();
+                for tag in returning.iter_mut().flat_map(|m| m.tags.iter_mut()) {
+                    if let ModTag::StatThreshold { threshold, .. } = tag {
+                        *threshold = f64::from(pierced);
+                    }
+                }
+                (format!("{RETURN_AFTER_PIERCING}{pierced} times"), returning)
+            })
+            .collect();
+    }
     let whole_percent = |m: &Modifier| {
         m.value == 1.0 && matches!(m.tags.as_slice(), [ModTag::Multiplier { div, limit: None, .. }] if *div != 1.0 && (div * written - 100.0).abs() < 1e-6)
     };
@@ -744,7 +772,7 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         "ElementalHitAilmentOnEnemy" => Some(s.mult_ele_hit_ailments),
         "Cruelty" => Some(s.mult_cruelty),
         "WarcriesRecently" => Some(s.mult_warcries_recently),
-        "FrostShieldStage" => parser.named_multiplier(var),
+        "ArcticArmourStage" | "FrostShieldStage" | "RiteOfRestorationStage" => parser.named_multiplier(var),
         other if other.ends_with("StageAfterFirst") => Some(s.mult_skill_stages_after_first),
         other if other.ends_with("Stage") => Some(s.mult_skill_stages),
         other => s

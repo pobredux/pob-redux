@@ -205,15 +205,76 @@ pub struct CombatOptions {
     pub elusive_effect: Option<f64>,
     pub pierced: f64,
     pub pierce_count: Option<redux_mods::StatId>,
+    pub forks: Option<ForkStats>,
+    pub missing_energy_shield: Option<MissingEnergyShield>,
+    pub always_low_energy_shield: bool,
+    pub pierces_all: Option<(redux_mods::StatId, redux_mods::StatId)>,
+    pub returning: Option<(redux_mods::StatId, redux_mods::StatId)>,
+    pub bolt_frequency: Option<redux_mods::StatId>,
+    pub projectiles_per_seal: Option<redux_mods::StatId>,
+    pub spells_cost_energy_shield: Option<redux_mods::StatId>,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct ForkStats {
+    pub chosen: f64,
+    pub cannot: redux_mods::StatId,
+    pub once: redux_mods::StatId,
+    pub twice: redux_mods::StatId,
+    pub most: redux_mods::StatId,
+    pub chance: redux_mods::StatId,
+    pub forked: redux_mods::StatId,
+    pub remaining: redux_mods::StatId,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct MissingEnergyShield {
+    pub held_percent: f64,
+    pub amount: redux_mods::StatId,
+    pub guard_percent: redux_mods::StatId,
 }
 
 impl CombatOptions {
     fn configured(build: &Build, parser: &ModParser) -> Self {
         use crate::skill_eval::{config_checked, config_choice, config_number};
         if build.game == Game::Poe2 {
-            return Self::default();
+            return Self {
+                forks: Some(ForkStats {
+                    chosen: config_number(build, "skillForkCount").unwrap_or(0.0),
+                    cannot: parser.extra_stat("CannotFork"),
+                    once: parser.extra_stat("ForkOnce"),
+                    twice: parser.extra_stat("ForkTwice"),
+                    most: parser.extra_stat("ForkCountMax"),
+                    chance: parser.extra_stat("ForkChance"),
+                    forked: parser.extra_stat("ForkedCount"),
+                    remaining: parser.extra_stat("ForkRemaining"),
+                }),
+                missing_energy_shield: Some(MissingEnergyShield {
+                    held_percent: config_number(build, "energyShieldHeldPercent").unwrap_or(100.0).clamp(0.0, 100.0),
+                    amount: parser.extra_stat("MissingEnergyShield"),
+                    guard_percent: parser.extra_stat("GuardFromMissingEnergyShield"),
+                }),
+                always_low_energy_shield: config_checked(build, "conditionLowEnergyShield"),
+                pierced: config_number(build, "skillPierceCount").unwrap_or(0.0),
+                pierce_count: Some(parser.extra_stat("PierceCount")),
+                pierces_all: Some((parser.extra_stat("PierceAllTargets"), parser.extra_stat("PierceChance"))),
+                returning: config_checked(build, "returningProjectilesHit")
+                    .then(|| (parser.extra_stat("ReturnChance"), parser.extra_stat("ProjectilesCannotReturn"))),
+                bolt_frequency: Some(parser.extra_stat("BoltFrequency")),
+                projectiles_per_seal: Some(parser.extra_stat("ProjectilesPerSeal")),
+                spells_cost_energy_shield: Some(parser.extra_stat("SpellCostESInsteadOfMana")),
+                ..Self::default()
+            };
         }
         Self {
+            forks: None,
+            missing_energy_shield: None,
+            always_low_energy_shield: false,
+            pierces_all: None,
+            returning: None,
+            bolt_frequency: None,
+            projectiles_per_seal: None,
+            spells_cost_energy_shield: None,
             repeats: match config_choice(build, "repeatMode") {
                 Some("NONE") => RepeatMode::None,
                 Some("FINAL") => RepeatMode::Final,
@@ -2093,6 +2154,12 @@ impl CalcedBase {
                     mod_db.add(Modifier::new(parser.stats.curse_effect, ModType::Inc, effect).with_source(900_000));
                 }
             }
+            if build.game == Game::Poe2 {
+                let extra = parser.extra_stat("ImpaleMaximumStacks");
+                let most = 20.0 + mod_db.overlay(&[]).sum(ModType::Base, extra, &ctx, &mut NoopBreakdown);
+                let impales = crate::skill_eval::config_number(build, "multiplierImpalesOnEnemy").unwrap_or(0.0);
+                ctx.set_stat_value(parser.stats.impale_stacks_on_enemy, impales.floor().clamp(0.0, most.max(0.0)));
+            }
             reservation = apply_global_auras_and_buffs(
                 build,
                 sk_db,
@@ -2165,7 +2232,8 @@ impl CalcedBase {
             }
         }
         for (var, stat) in parser.multiplier_caps() {
-            let cap = mod_db.overlay(&[]).sum(ModType::Base, stat, &ctx, &mut NoopBreakdown);
+            let base_cap = if var == "DemonFlameMaximum" { 10.0 } else { 0.0 };
+            let cap = base_cap + mod_db.overlay(&[]).sum(ModType::Base, stat, &ctx, &mut NoopBreakdown);
             if cap > 0.0 {
                 ctx.set_stat_value(stat, cap);
             } else if let (true, Some(set), Some(db)) = (var.ends_with("Types"), build.active_skill_set_ref(), skills) {
@@ -2296,6 +2364,9 @@ impl CalcedBase {
         apply_config_buffs(build, parser, tree, &mut mod_db);
         if build.game == Game::Poe1 {
             apply_poe1_buffs(build, parser, &mut ctx, &mut mod_db);
+        } else {
+            apply_poe2_buffs(build, parser, &mut ctx, &mut mod_db);
+            spend_darkness(build, parser, &mut ctx, &mut mod_db);
         }
         if let Some(can_be_elusive) = parser.condition_flag("Condition:CanBeElusive") {
             let from_gem = skills.is_some_and(|skills| crate::skill_eval::gem_grants_elusive(build, skills));
@@ -2777,6 +2848,13 @@ fn apply_config_map(
                 *resist_penalty = *n;
                 if game == Game::Poe1 {
                     *chaos_resist_penalty = *n;
+                }
+            }
+            ("armourCalculationMode", ConfigValue::String(mode)) => {
+                for (choice, var) in [("MAX", "ArmourMax"), ("AVERAGE", "ArmourAvg")] {
+                    if let Some(id) = parser.cond_id(var) {
+                        ctx.set_condition(id, mode == choice);
+                    }
                 }
             }
             ("conditionKilledRecently", ConfigValue::Bool(b)) => ctx.set_condition(c.killed_recently, *b),
@@ -3397,6 +3475,133 @@ fn apply_poe1_buffs(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mo
     mod_db.extend(mods.into_iter().map(|m| m.with_source(900_000)));
 }
 
+fn spend_darkness(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_db: &mut ModDb) {
+    use crate::skill_eval::config_checked;
+    let is = |name: &str, ctx: &EvalContext| parser.skill_type_conds.get(name).is_some_and(|&id| ctx.condition(id));
+    let from_stealth = ["conditionInStealth", "conditionEclipseActive"].iter().any(|option| config_checked(build, option));
+    let keeps_stealth = ["Triggered", "ThrowsTrap", "DoesNotBreakStealth"].iter().any(|name| is(name, ctx));
+    if !(from_stealth && is("Attack", ctx) && !keeps_stealth) {
+        return;
+    }
+    if let Some(ambushing) = parser.cond_id("Ambushing") {
+        ctx.set_condition(ambushing, true);
+    }
+    let store = mod_db.overlay(&[]);
+    let scaled = |stat: redux_mods::StatId, ctx: &EvalContext| {
+        (1.0 + store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown) / 100.0) * store.more(stat, ctx, &mut NoopBreakdown)
+    };
+    let capacity = parser.extra_stat("MaximumDarkness");
+    let maximum = ((30.0 + store.sum(ModType::Base, capacity, ctx, &mut NoopBreakdown)) * scaled(capacity, ctx)).floor();
+    let gains = parser.condition_flag("Condition:CanGainDarkness").is_some_and(|flag| store.flag(flag, ctx));
+    let engulfs = build.active_skill_set_ref().is_some_and(|set| {
+        let gems = set.groups.iter().filter(|group| group.enabled).flat_map(|group| &group.gems);
+        gems.filter(|gem| gem.enabled).any(|gem| gem.skill_id.starts_with("EngulfedInDarkness"))
+    });
+    if !(gains || engulfs || maximum > 30.0) {
+        return;
+    }
+    let held = crate::skill_eval::config_number(build, "multiplierDarkness").filter(|_| !config_checked(build, "conditionEclipseActive"));
+    let spent = (held.unwrap_or(maximum).clamp(0.0, maximum) * scaled(parser.extra_stat("DarknessEffect"), ctx)).round();
+    for stat in ["DarknessExpended", "DarknessConsumedByAmbush"].iter().filter_map(|var| parser.named_multiplier(var)) {
+        ctx.set_stat_value(stat, spent);
+    }
+    let bonus = Modifier::new(parser.stats.damage, ModType::More, 2.0 * spent);
+    mod_db.add(bonus.with_flags(ModFlags::ATTACK, KeywordFlags::empty()).with_source(900_002));
+}
+
+fn archon_buff(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &ModDb) -> Vec<Modifier> {
+    let store = mod_db.overlay(&[]);
+    let chosen = crate::skill_eval::config_choice(build, "buffArchon").unwrap_or("NONE");
+    if !matches!(chosen, "Elemental" | "Nature" | "Undead") || !store.flag(parser.extra_stat(&format!("CanGain{chosen}Archon")), ctx) {
+        return Vec::new();
+    }
+    let s = parser.stats;
+    let effects = [parser.extra_stat("ArchonEffect"), s.buff_effect_on_self];
+    let inc: f64 = effects.iter().map(|&stat| store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown)).sum();
+    let more: f64 = effects.iter().map(|&stat| store.more(stat, ctx, &mut NoopBreakdown)).product();
+    let effect = (1.0 + inc / 100.0) * more;
+    let damage = (25.0 * effect).floor();
+    let mut mods = Vec::new();
+    let mut grant = |name: &str, ty: ModType, value: f64, flags: ModFlags| {
+        let stats = parser.resolve_pob_stat(name, None);
+        mods.extend(stats.into_iter().map(|stat| Modifier::new(stat, ty, value).with_flags(flags, KeywordFlags::empty())));
+    };
+    for (name, ty) in [
+        ("CritChance", ModType::Inc),
+        ("CritMultiplier", ModType::Inc),
+        ("ElementalResist", ModType::Base),
+        ("MovementSpeed", ModType::Inc),
+    ] {
+        let granted = store.sum(ty, parser.extra_stat(&format!("ArchonGrant:{name}")), ctx, &mut NoopBreakdown);
+        grant(name, ty, (granted * effect).trunc(), ModFlags::empty());
+    }
+    let of_type = |name: &str| parser.skill_type_conds.get(name).map(|&id| ModTag::Condition { id, neg: false });
+    match chosen {
+        "Elemental" => {
+            grant("ElementalDamage", ModType::More, damage, ModFlags::SPELL);
+            grant("DealNoPhysical", ModType::Flag, 1.0, ModFlags::SPELL);
+            grant("DealNoChaos", ModType::Flag, 1.0, ModFlags::SPELL);
+            for name in ["EnemyFreezeBuildup", "EnemyIgniteChance", "EnemyShockChance"] {
+                grant(name, ModType::More, (100.0 * effect).floor(), ModFlags::SPELL);
+            }
+        }
+        "Nature" => {
+            for (stat, value) in [(s.damage, damage), (s.duration, (200.0 * effect).floor())] {
+                mods.extend(of_type("Plant").map(|plant| Modifier::new(stat, ModType::More, value).with_tag(plant)));
+            }
+        }
+        _ => mods.extend(
+            of_type("CreatesUndeadMinion").map(|undead| Modifier::new(s.damage, ModType::More, damage).with_tag(undead).on_minion()),
+        ),
+    }
+    mods
+}
+
+fn apply_poe2_buffs(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_db: &mut ModDb) {
+    use crate::skill_eval::config_number;
+    let s = parser.stats;
+    let mana_held = config_number(build, "manaHeldPercent").unwrap_or(100.0).clamp(0.0, 100.0);
+    let mut mods = vec![Modifier::new(s.mana_held_percent, ModType::Override, mana_held)];
+    if let Some(stat) = parser.named_multiplier("MissingManaTenths") {
+        ctx.set_stat_value(stat, ((100.0 - mana_held) / 10.0).floor());
+    }
+    let store = mod_db.overlay(&[]);
+    if store.flag(parser.extra_stat("DefilerBuff"), ctx) {
+        mods.push(Modifier::new(s.phys_damage, ModType::More, 10.0).with_flags(ModFlags::SPELL, KeywordFlags::empty()));
+    }
+    if store.flag(parser.extra_stat("CanGainValour"), ctx) {
+        let most = 40.0 + store.sum(ModType::Base, s.maximum_valour, ctx, &mut NoopBreakdown);
+        let valour = config_number(build, "multiplierValour").unwrap_or(0.0).min(most);
+        let boosted = parser.resolve_pob_stat("ArmourAndEvasion", None);
+        mods.extend(boosted.into_iter().map(|stat| Modifier::new(stat, ModType::More, valour)));
+    }
+    let wounds = config_number(build, "multiplierFesteringWounds").unwrap_or(0.0).min(20.0);
+    mods.push(Modifier::new(s.ailment_magnitude, ModType::More, 2.0 * wounds).with_flags(ModFlags::empty(), KeywordFlags::POISON));
+    mods.extend(archon_buff(build, parser, ctx, mod_db));
+    if store.flag(parser.extra_stat("Mysticism"), ctx) {
+        let effects = [s.buff_effect_on_self, parser.extra_stat("MysticismEffect")];
+        let inc: f64 = effects.iter().map(|&stat| store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown)).sum();
+        let more = (15.0 * (1.0 + inc / 100.0)).floor();
+        mods.push(Modifier::new(s.damage, ModType::More, more).with_flags(ModFlags::SPELL, KeywordFlags::empty()));
+        mods.push(Modifier::new(parser.extra_stat("SpellCostESInsteadOfMana"), ModType::Flag, 1.0));
+    }
+    let doubled = store.flag(parser.extra_stat("DoubleAdaptationEffect"), ctx);
+    for stat in ["Fire", "Cold", "Lightning"].iter().filter_map(|element| parser.named_multiplier(&format!("{element}Adaptation"))) {
+        if doubled {
+            ctx.set_stat_value(stat, 2.0 * ctx.stat_value(stat));
+        }
+    }
+    for (stat, option) in [
+        (s.bolts_past_four_seconds, "multiplierBoltsReloadedPer4Seconds"),
+        (s.bolts_past_eight_seconds, "multiplierBoltsReloadedPer8Seconds"),
+    ] {
+        if let Some(bolts) = config_number(build, option) {
+            ctx.set_stat_value(stat, bolts);
+        }
+    }
+    mod_db.extend(mods.into_iter().map(|m| m.with_source(900_000)));
+}
+
 fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTree>, mod_db: &mut ModDb) {
     use crate::skill_eval::{config_checked, config_number};
     let checked = |option: &str| config_checked(build, option);
@@ -3448,6 +3653,13 @@ fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTr
             }
             if checked("conditionEnemyMaimed") {
                 mods.push(("Enemy:Evasion", ModType::Inc, -15.0));
+            }
+            if checked("waitForMaxSeals") {
+                mods.push(("UseMaxUnleash", ModType::Flag, 1.0));
+            }
+            if checked("punchThroughEasyTarget") {
+                let taken = Modifier::new(parser.stats.enemy_proj_taken, ModType::Inc, 15.0);
+                mod_db.add(taken.with_flags(ModFlags::ATTACK, KeywordFlags::empty()).with_source(900_000));
             }
             if checked("conditionEnemyPinned") {
                 mods.push(("Enemy:CannotEvade", ModType::Flag, 1.0));

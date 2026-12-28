@@ -393,6 +393,8 @@ impl PactKind {
 pub struct Unleash {
     pub repeats: f64,
     pub cast_time: f64,
+    pub speed_inc: f64,
+    pub speed_more: f64,
     pub cooldown: f64,
     pub cooldown_per_cast_time: f64,
 }
@@ -892,7 +894,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                 let cooldown = lvl_row.as_ref().and_then(|l| l.cooldown).unwrap_or(0.0) / recovery;
                 res.unleash = Some(Unleash {
                     repeats: scope.sum(mod_db, ModType::Base, s.unleash_repeats),
-                    cast_time: eff.cast_time / scope.effect(mod_db, &[s.speed]).max(0.05),
+                    cast_time: eff.cast_time,
+                    speed_inc: scope.sum(mod_db, ModType::Inc, s.speed),
+                    speed_more: scope.more(mod_db, s.speed),
                     cooldown: (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE,
                     cooldown_per_cast_time: scope.sum(mod_db, ModType::Base, s.unleash_cast_time_cooldown)
                         / 100.0
@@ -1106,14 +1110,24 @@ pub(crate) fn apply_global_auras_and_buffs(
                             continue;
                         }
                         if ge_type == "Debuff" {
+                            let mut stacks = 1.0;
+                            let mut most = f64::INFINITY;
                             let enemy_ready = tags.iter().all(|tag| match tag {
+                                SkillModTag::Multiplier { var, .. } => {
+                                    stacks = parser.named_multiplier(var).map_or(0.0, |stat| ctx.stat_value(stat));
+                                    stacks > 0.0
+                                }
+                                SkillModTag::TotalLimit(limit) => {
+                                    most = *limit;
+                                    true
+                                }
                                 SkillModTag::Condition { var, neg } => parser
                                     .cond_id(&format!("Enemy{var}"))
                                     .is_some_and(|cond| ctx.condition(cond) != *neg),
                                 _ => false,
                             });
                             if enemy_ready {
-                                let value = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                                let value = (value.unwrap_or(val) * (*mult) / (*div).max(1e-9) * stacks).min(most);
                                 let target = format!("Enemy:{name}");
                                 push_skill_mod(parser, mod_db, &target, ty, value, *flags, *keyword_flags, &[], 350_000);
                             }
@@ -1651,6 +1665,15 @@ pub(crate) fn apply_global_auras_and_buffs(
                                             .with_source(src_id),
                                     ),
                                     "Damage" => mod_db.add(Modifier::new(s.enemy_damage, mty, scaled).with_source(src_id)),
+                                    "DamageTaken" if tags.iter().any(|t| matches!(t, SkillModTag::Condition { var, .. } if var == "ParryActive")) => {
+                                        let magnitude = scope.effect(mod_db, &[parser.extra_stat("ParryDebuffMagnitude")]);
+                                        mod_db.add(
+                                            Modifier::new(s.enemy_damage_taken, mty, (scaled * magnitude).trunc())
+                                                .with_flags(ModFlags::ATTACK, KeywordFlags::empty())
+                                                .with_source(src_id),
+                                        );
+                                        mod_db.add(Modifier::new(s.cannot_be_evaded, ModType::Flag, 1.0).with_source(src_id));
+                                    }
                                     "DamageTaken" => mod_db.add(Modifier::new(s.enemy_damage_taken, mty, scaled).with_source(src_id)),
                                     "ProjectileDamageTaken" => mod_db.add(Modifier::new(s.enemy_proj_taken, mty, scaled).with_source(src_id)),
                                     "ChaosDamageTaken" | "ElementalDamageTaken" | "FireDamageTaken" | "ColdDamageTaken"
@@ -1709,9 +1732,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                         SkillModMapping::Flag {
                             name,
                             global_effect: Some(ge_type),
-                            ..
+                            tags,
                         } if (ge_type == "Aura" && aura_on_self) || ge_type == "Buff" => {
-                            push_skill_mod(parser, mod_db, name, "FLAG", 1.0, 0, 0, &[], src_id);
+                            push_skill_mod(parser, mod_db, name, "FLAG", 1.0, 0, 0, tags, src_id);
                         }
                         SkillModMapping::Flag { name, global_effect: Some(ge_type), .. } if ge_type == "AuraDebuff" => {
                             push_skill_mod(parser, mod_db, &format!("Enemy:{name}"), "FLAG", 1.0, 0, 0, &[], src_id);
@@ -2032,6 +2055,31 @@ fn apply_relic_auras(
         crate::skill_scope::set_skill_identity(&mut aura_ctx, parser, skills, eff);
         let minion_scale = 1.0 + minion_on_self(mod_db, &aura_ctx, &on_self);
         share_minion_buffs(build, skills, parser, mod_db, eff, build.level.min(MAX_RELIC_LEVEL), [scale, minion_scale]);
+    }
+}
+
+fn note_consumed_infusion(build: &Build, parser: &ModParser, eff: &GrantedEffectDef, stat_set: u32, ctx: &mut EvalContext) {
+    let label = match stat_set {
+        0 | 1 => "",
+        _ => eff.extra_stat_sets.get(stat_set as usize - 2).map_or("", |set| set.label.as_str()),
+    };
+    let element = match (eff.id.as_str(), label) {
+        ("ArcPlayer", _) if config_checked(build, "arcLightningInfused") => "Lightning",
+        ("BallLightningPlayer", "Fire-Infused" | "Ignited Ground")
+        | ("CometPlayer", "Fire-Infused")
+        | ("FireballPlayer", "Firebolts")
+        | ("IncineratePlayer", "Ignited Ground") => "Fire",
+        ("EmberFusilladePlayer", "Beam") | ("FrostWallPlayer", "Lightning-Infused") | ("FirestormPlayer", "Lightning Bolts") => "Lightning",
+        ("FirestormPlayer", "Ice Bolts") | ("IceNovaPlayer", "Cold-Infused") => "Cold",
+        ("FirestormPlayer", _) if config_checked(build, "firestormFireInfused") => "Fire",
+        _ => return,
+    };
+    let banned = ["CannotConsumeInfusion".to_string(), format!("CannotConsume{element}Infusion")];
+    if banned.iter().any(|name| parser.cond_id(name).is_some_and(|id| ctx.condition(id))) {
+        return;
+    }
+    if let Some(consumed) = parser.cond_id("InfusionConsumedRecently") {
+        ctx.set_condition(consumed, true);
     }
 }
 
@@ -2406,6 +2454,7 @@ fn collect_exposure(
         eff.id == "ScorchingRay" && gem.skill_part.unwrap_or(1) == 1 && gem.skill_stage_count.unwrap_or(8) >= 8;
     let s = parser.stats;
     let mut magnitude = [0.0f64; 3];
+    let pulses = parser.named_multiplier("ExposurePulse").map_or(0.0, |stat| scope.ctx.stat_value(stat));
     for (stat_name, val) in stat_vals {
         for m in skills.stat_mappings(eff, stat_name).unwrap_or(&[]) {
             let SkillModMapping::Mod { name, value, div, mult, global_effect: Some(kind), tags, .. } = m else {
@@ -2423,6 +2472,13 @@ fn collect_exposure(
                 };
                 magnitude[i] = magnitude[i].max(scale_buff_value(name, base, effect).abs());
             }
+        }
+    }
+    if let Some(per_pulse) = stat_vals.get("active_skill_all_elemental_exposure_compounding_magnitude").filter(|_| pulses > 0.0) {
+        let effect = scope.effect(mod_db, &[s.debuff_effect]);
+        let cap = stat_vals.get("active_skill_all_elemental_exposure_compounding_magnitude_cap").copied().unwrap_or(0.0);
+        for value in &mut magnitude {
+            *value = value.max((*value + per_pulse.abs() * effect * pulses).min(cap.abs() * effect));
         }
     }
     if eff.id == "AspectOfSolaris" {
@@ -3378,7 +3434,15 @@ pub(crate) fn resolve_main_active_skill(
     let configured_stages = main_gem
         .skill_stage_count
         .map(|v| v as f64)
-        .or(combat.skill_stage_count);
+        .or(combat.skill_stage_count)
+        .or(config_number(build, "volcanoStages").filter(|n| main_eff.id == "VolcanoPlayer" && *n > 0.0).map(|n| n.min(4.0)));
+    note_consumed_infusion(build, parser, main_eff, chosen_ss, ctx);
+    let spends_heat = |stat: &str| stat == "consume_X_heat_on_skill_use";
+    if main_eff.stats.iter().any(|stat| spends_heat(stat)) || main_eff.constant_stats.iter().any(|(stat, _)| spends_heat(stat)) {
+        if let Some(can_spend) = parser.cond_id("CanConsumeHeat") {
+            ctx.set_condition(can_spend, true);
+        }
+    }
     let sustains_all_stages = matches!(main_eff.id.as_str(), "ScorchingRay" | "ScorchingRayAltX") && part_no == 2;
     let stages = if sustains_all_stages {
         8.0
@@ -4229,6 +4293,13 @@ pub(crate) fn resolve_main_active_skill(
         };
         *min += added;
         *max += added;
+    }
+    if let (Some(per_pillar), Some(limit)) =
+        (stat_vals.get("earthshatter_damage_+%_final_per_spike"), stat_vals.get("spike_slam_max_spikes"))
+    {
+        let most = limit + mod_db.overlay(&[]).sum(ModType::Base, parser.extra_stat("SkillLimit"), ctx, &mut NoopBreakdown);
+        let pillars = config_number(build, "earthenPillars").unwrap_or(0.0).min(most);
+        push_skill_mod(parser, mod_db, "Damage", "MORE", per_pillar * pillars, ModFlags::HIT.bits(), 0, &[], 400_000);
     }
     if build.game == Game::Poe1 {
         sk.impale_stacks = config_number(build, "multiplierImpalesOnEnemy");

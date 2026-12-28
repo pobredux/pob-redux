@@ -187,6 +187,9 @@ fn parse_effect(line: &str) -> Option<ConfigEffect> {
 }
 
 fn parse_offset(expr: &str) -> Option<ConfigValueExpr> {
+    if let Some((min, rest)) = expr.strip_prefix("m_min(m_max(val, ").and_then(|rest| rest.split_once("), ")) {
+        return Some(ConfigValueExpr::Offset { min: leading_number(min)?, max: leading_number(rest)?, sign: 1.0, offset: 0.0 });
+    }
     if let Some((offset, rest)) = expr.split_once(" - m_max(m_min(val, ") {
         let (max, rest) = rest.split_once("), ")?;
         return Some(ConfigValueExpr::Offset {

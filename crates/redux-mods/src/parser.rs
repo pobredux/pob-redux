@@ -98,11 +98,45 @@ pub struct ModParser {
 }
 
 const EXTRA_STATS: &[&str] = &[
+    "ArchonEffect",
+    "ArchonGrant:CritChance",
+    "ArchonGrant:CritMultiplier",
+    "ArchonGrant:ElementalResist",
+    "ArchonGrant:MovementSpeed",
+    "BoltFrequency",
     "BrineChargesMax",
     "CanGainBrineCharges",
+    "CanGainElementalArchon",
+    "CanGainNatureArchon",
+    "CanGainUndeadArchon",
+    "CanGainValour",
+    "CannotFork",
+    "DarknessEffect",
+    "DefilerBuff",
+    "DoubleAdaptationEffect",
+    "ForkChance",
+    "ForkCountMax",
+    "ForkOnce",
+    "ForkRemaining",
+    "ForkTwice",
+    "ForkedCount",
+    "GuardFromMissingEnergyShield",
     "HallowingFlameMagnitude",
+    "ImpaleMaximumStacks",
+    "MaximumDarkness",
+    "MissingEnergyShield",
+    "Mysticism",
+    "MysticismEffect",
     "Multiplier:BrineCharge",
+    "ParryDebuffMagnitude",
+    "PierceAllTargets",
+    "PierceChance",
     "PierceCount",
+    "ProjectilesCannotReturn",
+    "ProjectilesPerSeal",
+    "ReturnChance",
+    "SkillLimit",
+    "SpellCostESInsteadOfMana",
     "SoulEaterMax",
     "SpiritChargesMax",
     "WildSavagery",
@@ -756,6 +790,7 @@ impl ModParser {
             "HitsTakenFromManaWhileAboveLife" => out.push(s.mana_before_life),
             "ArmourDefenseAgainstCrits" => out.push(s.armour_defence_crits),
             "ArmourDefense" => out.push(s.armour_defence),
+            "SlowEffectOnSelf" => out.push(s.slow_effect_on_self),
             "PhysicalDamageReductionWhenHit" => out.push(s.phys_reduction_when_hit),
             "DamageReductionMax" => out.push(s.damage_reduction_max),
             "EnemyCritChance" | "Enemy:CritChance" => out.push(s.enemy_crit_inc),
@@ -2183,7 +2218,6 @@ impl ModParser {
         self.register_one("break #% increased armour", m(s.armour_break, ModType::Inc, arg0));
         self.register_one("#% chance to cause bleeding", m(s.bleed_chance, ModType::Base, arg0));
         self.register_one("#% chance to impale enemies on hit", m(s.impale_chance, ModType::Base, arg0));
-        self.register_one("#% reduced slowing potency of debuffs on you", m(s.slow_potency_reduced, ModType::Base, arg0));
         self.register_one("#% increased cost efficiency", m(s.cost_efficiency, ModType::Inc, arg0));
         self.register_one("#% increased mana cost efficiency", m(s.mana_cost_efficiency, ModType::Inc, arg0));
         self.register_one("#% increased physical damage", m(s.phys_damage, ModType::Inc, arg0));

@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 14:55:14 -0800
+Subject: [PATCH] Keep calculating when the enemy deals only damage over time
+
+The value for defending with extra Armour was never set for that damage type,
+so choosing it raised an error and stopped the calculation.
+---
+ src/Modules/CalcDefence.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcDefence.lua b/src/Modules/CalcDefence.lua
+index bceeeaadd..70ac4a199 100644
+--- a/src/Modules/CalcDefence.lua
++++ b/src/Modules/CalcDefence.lua
+@@ -2768,7 +2768,7 @@ function calcs.buildDefenceEstimations(env, actor)
+ 		if isElemental[damageType] and not modDB:Flag(nil, "ArmourDoesNotApplyToElementalDamageTaken") then
+ 			percentOfArmourApplies = percentOfArmourApplies + modDB:Sum("BASE", nil, "ArmourAppliesToElementalDamageTaken")
+ 		end
+-		local effectiveAppliedArmour = (output.Armour * percentOfArmourApplies / 100) * (1 + output.ArmourDefenseAgainstHits)
++		local effectiveAppliedArmour = (output.Armour * percentOfArmourApplies / 100) * (1 + (output.ArmourDefenseAgainstHits or 0))
+ 		local effectiveArmourFromArmour = effectiveAppliedArmour;
+ 		local effectiveArmourFromOther = { }
+ 		local percentOfEvasionApplies = (not modDB:Flag(nil, "EvasionDoesNotApplyTo"..damageType.."DamageTaken") and modDB:Sum("BASE", nil, "EvasionAppliesTo"..damageType.."DamageTaken") or 0)

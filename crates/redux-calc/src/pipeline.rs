@@ -713,8 +713,27 @@ fn calculate_hand<B: BreakdownSink>(
     ctx.set_stat_value(s.mult_resonance, base.combat.resonance_count);
     ctx.set_stat_value(s.mult_gale_force, base.combat.gale_force);
     if let Some(stat) = base.combat.options.pierce_count {
-        let most = store.sum(ModType::Base, stat, &ctx, sink);
+        let most = store.sum(ModType::Base, stat, &ctx, sink)
+            + match base.combat.options.pierces_all {
+                Some((all, _)) if store.flag(all, &ctx) => 100.0,
+                Some((_, chance)) => store.sum(ModType::Base, chance, &ctx, sink) / 100.0,
+                None => 0.0,
+            };
         ctx.set_stat_value(s.pierced_count, base.combat.options.pierced.min(most));
+        ctx.set_stat_value(stat, most);
+    }
+    if let Some(forks) = base.combat.options.forks {
+        let most = if store.flag(forks.cannot, &ctx) {
+            0.0
+        } else if store.flag(forks.once, &ctx) {
+            let limit = if store.flag(forks.twice, &ctx) { 2.0 } else { 1.0 };
+            store.sum(ModType::Base, forks.most, &ctx, sink).min(limit)
+        } else {
+            store.sum(ModType::Base, forks.chance, &ctx, sink).clamp(0.0, 100.0) / 100.0
+        };
+        let forked = forks.chosen.min(most.ceil());
+        ctx.set_stat_value(forks.forked, forked);
+        ctx.set_stat_value(forks.remaining, (most - forked).max(0.0));
     }
     if let Some((stat, chosen)) = base.combat.options.brine_charges {
         ctx.set_stat_value(stat, chosen.unwrap_or(e_max.max(0.0)));
@@ -1173,6 +1192,9 @@ fn calculate_hand<B: BreakdownSink>(
     ctx.set_stat_value(s.life, life);
     ctx.set_stat_value(s.mana, mana);
     ctx.set_stat_value(s.energy_shield, energy_shield);
+    if let Some(missing) = base.combat.options.missing_energy_shield {
+        ctx.set_stat_value(missing.amount, energy_shield * (1.0 - missing.held_percent / 100.0));
+    }
 
     ctx.set_stat_value(s.life_unreserved, life_unreserved);
     if life > 0.0 {
@@ -1182,7 +1204,8 @@ fn calculate_hand<B: BreakdownSink>(
         ctx.set_stat_value(s.mana_reserved_pct, mana_reserved / mana * 100.0);
     }
     ctx.set_stat_value(s.mana_unreserved, mana_unreserved);
-    ctx.set_stat_value(s.mana_current, mana_unreserved.max(0.0));
+    let mana_held = store.override_val(s.mana_held_percent, &ctx, sink).unwrap_or(100.0);
+    ctx.set_stat_value(s.mana_current, (mana_unreserved.max(0.0) * mana_held / 100.0).floor());
     if let Some((stat, percent)) = base.reservation.cloak_mana_spent {
         ctx.set_stat_value(stat, ctx.stat_value(stat) + (mana_unreserved * percent / 100.0).floor());
     }
@@ -1218,6 +1241,9 @@ fn calculate_hand<B: BreakdownSink>(
     }
     let (mana_cost, life_cost) =
         if pass.mirage_share().is_some() { (0.0, 0.0) } else { skill_cost(base, &store, &ctx) };
+    let spends_shield =
+        base.combat.options.spells_cost_energy_shield.is_some_and(|stat| skill.is_spell && store.flag(stat, &ctx));
+    let mana_cost = if spends_shield { 0.0 } else { mana_cost };
     ctx.set_stat_value(s.mana_cost, mana_cost);
     ctx.set_stat_value(s.life_cost, life_cost);
     let drains_life = skill.costs_mana_per_second
@@ -1651,7 +1677,6 @@ fn calculate_hand<B: BreakdownSink>(
     }
     if base.enemy.is_boss && store.flag(s.reveals_weaknesses, &ctx) {
         ctx.set_condition(conds.enemy_has_open_weakness, true);
-        ctx.set_condition(conds.open_weakness_enemy_presence, true);
     }
     let blind_mult = if ctx.condition(conds.enemy_blinded) {
         let effect = 1.0 + store.sum(ModType::Inc, s.enemy_blind_effect, &ctx, sink) / 100.0;
@@ -1859,6 +1884,8 @@ fn calculate_hand<B: BreakdownSink>(
         .fold(energy_shield, |cap, (_, defence)| cap.min(defence));
     let recoverable_es = if base.game == Game::Poe1 && ctx.condition(conds.low_es) {
         recoverable_es.min(energy_shield * 0.5)
+    } else if base.combat.options.always_low_energy_shield {
+        recoverable_es.min(energy_shield * 0.35)
     } else {
         recoverable_es
     };
@@ -1879,16 +1906,20 @@ fn calculate_hand<B: BreakdownSink>(
         .sum(ModType::Base, s.ele_aegis_value, &ctx, sink)
         .max(store.highest(s.ele_aegis_value, &ctx))
         .max(if !ceremonial { sorcery_ward } else { 0.0 });
+    let guard_from_missing = base.combat.options.missing_energy_shield.map_or(0.0, |missing| {
+        store.sum(ModType::Base, missing.guard_percent, &ctx, sink) / 100.0 * ctx.stat_value(missing.amount)
+    });
     let guard_limit = match base.game {
         Game::Poe1 => store.sum(ModType::Base, s.guard_absorb_limit, &ctx, sink).max(0.0),
         Game::Poe2 => {
             let cap = 2.0 * if store.flag(s.guard_max_from_es, &ctx) { energy_shield } else { life };
-            store.highest(s.guard_absorb_limit, &ctx).min(cap)
+            store.highest(s.guard_absorb_limit, &ctx).max(guard_from_missing).min(cap)
         }
     };
     let guard_rate = store
         .override_val(s.guard_absorb_rate, &ctx, sink)
         .unwrap_or_else(|| store.sum(ModType::Base, s.guard_absorb_rate, &ctx, sink))
+        .max(if guard_from_missing > 0.0 { 100.0 } else { 0.0 })
         .clamp(0.0, 100.0)
         / 100.0;
     let phys_mom_extra = store.sum(ModType::Base, s.phys_taken_from_mana, &ctx, sink);
@@ -2396,7 +2427,9 @@ fn calculate_hand<B: BreakdownSink>(
             * store.more(s.self_chill_effect, &ctx, sink);
         let max = store.override_val(s.chill_max, &ctx, sink).unwrap_or(30.0);
         let slow = (chill * effect).floor().min(max);
-        if store.flag(s.self_chill_reversed, &ctx) { slow } else { -slow }
+        let potency = (1.0 + store.sum(ModType::Inc, s.slow_effect_on_self, &ctx, sink) / 100.0).max(0.0)
+            * store.more(s.slow_effect_on_self, &ctx, sink);
+        if store.flag(s.self_chill_reversed, &ctx) { slow } else { -slow * potency }
     });
     let freeze_action_speed = if base.combat.self_frozen {
         let effect = (1.0 + store.sum(ModType::Inc, s.self_chill_effect, &ctx, sink) / 100.0)
@@ -2789,7 +2822,11 @@ fn calculate_hand<B: BreakdownSink>(
             cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
         }
         let repeats = 1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0);
-        raw_speed.min(repeats / cooldown.max(0.033))
+        if store.override_val(s.cooldown_recovery, &ctx, sink) == Some(0.0) {
+            raw_speed
+        } else {
+            raw_speed.min(repeats / cooldown.max(0.033))
+        }
     } else {
         raw_speed
     };
@@ -2825,7 +2862,10 @@ fn calculate_hand<B: BreakdownSink>(
         base_eff_speed
     };
     ctx.set_condition(conds.long_attack_time, base.game == Game::Poe1 && skill.is_attack && speed < 1.0);
-    let hit_interval = skill.hit_interval.max(skill.min_hit_interval);
+    let bolt_rate = base.combat.options.bolt_frequency.map_or(1.0, |stat| {
+        (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.05) * store.more(stat, &ctx, sink)
+    });
+    let hit_interval = (skill.hit_interval / bolt_rate).max(skill.min_hit_interval);
     let accuracy_hit_chance = if !skill.is_attack || skill.no_hit_damage && !skill.deals_no_damage || resolute_technique || store.flag(s.cannot_be_evaded, &ctx) {
         1.0
     } else {
@@ -2983,7 +3023,16 @@ fn calculate_hand<B: BreakdownSink>(
         || fuse_explosion_time.is_some()
         || rule.as_ref().is_some_and(|rule| rule.hit_time.is_some());
     let seals = seals.filter(|_| base.game == Game::Poe2 || !paced_apart_from_casts);
-    let hit_rate_for_dps = if let Some((_, Some(time))) = seals {
+    let salvo_wait = base.combat.options.projectiles_per_seal.filter(|&per_seal| {
+        store.flag(s.use_max_unleash, &ctx) && store.sum(ModType::Base, per_seal, &ctx, sink) > 0.0
+    });
+    let hit_rate_for_dps = if salvo_wait.is_some() && hit_interval <= 0.0 {
+        let own = store.sum(ModType::Base, s.seal_gain_frequency, &ctx, sink) / 100.0 / skill.base_speed.max(1e-9)
+            + store.sum(ModType::Base, s.seal_gain_interval, &ctx, sink);
+        let gain = (1.0 + store.sum(ModType::Inc, s.seal_gain_frequency, &ctx, sink) / 100.0)
+            * store.more(s.seal_gain_frequency, &ctx, sink);
+        gain.max(0.05) / (own * store.sum(ModType::Base, s.seal_count, &ctx, sink)).max(1e-9)
+    } else if let Some((_, Some(time))) = seals {
         1.0 / time
     } else if let Some(time) = fuse_explosion_time {
         1.0 / time.max(1e-9)
@@ -3766,6 +3815,11 @@ fn calculate_hand<B: BreakdownSink>(
     let attack_taken = if base.game == Game::Poe1 { intimidate_inc } else { 0.0 };
     let hit_only_taken = enemy_proj_inc + enemy_trap_mine_inc + unnerve_inc + attack_taken;
     let enemy_taken_more_all = store.more(s.enemy_damage_taken, &ctx, sink) * open_weakness_more;
+    let dot_taken_more = {
+        let mut over_time = ctx.clone();
+        over_time.flags &= !(ModFlags::ATTACK | ModFlags::SPELL | ModFlags::HIT);
+        store.more(s.enemy_damage_taken, &over_time, sink) / store.more(s.enemy_damage_taken, &ctx, sink).max(1e-9)
+    };
     let own_wither = has_unholy_might || store.flag(s.can_wither, &ctx);
     let minion_withers = !own_wither && base.minion.as_ref().is_some_and(|minion| minion.can_wither(base));
     let can_wither = own_wither || minion_withers;
@@ -4354,12 +4408,15 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let unleash_mult = match base.reservation.unleash.filter(|_| skill.is_unleashable && !skill.flags.contains(ModFlags::TOTEM)) {
+    let unleash_mult = match base.reservation.unleash.filter(|_| skill.is_unleashable && !skill.is_triggered && !skill.flags.contains(ModFlags::TOTEM)) {
         Some(unleash) => {
             let cast_speed = (1.0 + speed_inc / 100.0) * speed_more;
             let cast_time = 1.0 / (skill.base_speed * cast_speed).max(1e-9);
             let cooldown = unleash.cooldown + cast_time * unleash.cooldown_per_cast_time;
-            1.0 + (unleash.repeats * cast_time - unleash.cast_time) / (cooldown + unleash.cast_time)
+            let shared_inc = sands_of_time_inc + buffed_cast_speed + if has_arcane_surge { arcane_surge_cast_speed } else { 0.0 };
+            let own_speed = (1.0 + (unleash.speed_inc + shared_inc) / 100.0).max(0.05) * unleash.speed_more;
+            let unleash_time = unleash.cast_time / own_speed;
+            1.0 + (unleash.repeats * cast_time - unleash_time) / (cooldown + unleash_time)
         }
         None => 1.0,
     };
@@ -4383,6 +4440,13 @@ fn calculate_hand<B: BreakdownSink>(
         1.0
     };
     let impale_share = impale_dps * dps_mod * brand_attached_mult;
+    let return_mult = match base.combat.options.returning {
+        Some((chance, cannot)) if skill.flags.contains(ModFlags::PROJECTILE) && !store.flag(cannot, &ctx) => {
+            1.0 + store.sum(ModType::Base, chance, &ctx, sink).min(100.0) / 100.0
+        }
+        _ => 1.0,
+    };
+    let hit_rate_for_dps = hit_rate_for_dps * return_mult;
     let hit_dps = (average_hit + copied_damage)
         * hit_rate_for_dps
         * skill_dps_mult
@@ -4630,9 +4694,9 @@ fn calculate_hand<B: BreakdownSink>(
             * faster
             * calc_ailment_mag(&ignite_ctx, sink)
             * if store.flag(s.ignite_to_chaos, &ctx) {
-                (1.0 - eff_enemy_chaos_res / 100.0) * enemy_taken(s.enemy_chaos_taken, wither_dot_inc - hit_only_taken, sink)
+                (1.0 - eff_enemy_chaos_res / 100.0) * dot_taken_more * enemy_taken(s.enemy_chaos_taken, wither_dot_inc - hit_only_taken, sink)
             } else {
-                (1.0 - fire_dot_enemy_res / 100.0) * enemy_taken(s.enemy_fire_taken, wither_dot_inc - hit_only_taken, sink)
+                (1.0 - fire_dot_enemy_res / 100.0) * dot_taken_more * enemy_taken(s.enemy_fire_taken, wither_dot_inc - hit_only_taken, sink)
             }
     } else {
         0.0
@@ -4786,9 +4850,9 @@ fn calculate_hand<B: BreakdownSink>(
                 1.0
             }
             * if store.flag(s.bleed_to_fire, &ctx) {
-                (1.0 - fire_dot_enemy_res / 100.0) * enemy_taken(s.enemy_fire_taken, wither_dot_inc, sink)
+                (1.0 - fire_dot_enemy_res / 100.0) * dot_taken_more * enemy_taken(s.enemy_fire_taken, wither_dot_inc, sink)
             } else {
-                enemy_taken(s.enemy_phys_taken, wither_dot_inc, sink)
+                dot_taken_more * enemy_taken(s.enemy_phys_taken, wither_dot_inc, sink)
             }
     } else {
         0.0
@@ -4829,6 +4893,7 @@ fn calculate_hand<B: BreakdownSink>(
             * faster
             * calc_ailment_mag(&poison_ctx, sink)
             * (1.0 - eff_enemy_chaos_res / 100.0)
+            * dot_taken_more
             * enemy_taken(s.enemy_chaos_taken, wither_dot_inc, sink)
     } else {
         0.0
@@ -4975,6 +5040,7 @@ fn calculate_hand<B: BreakdownSink>(
             * (1.0 + multiplier / 100.0)
             * aura
             * (1.0 - dot.resist / 100.0)
+            * dot_taken_more
             * enemy_taken(dot.taken, taken_inc, sink)
             * store.more(s.enemy_dot_taken, &dot_ctx, sink)
             * dot.dps_mult;
