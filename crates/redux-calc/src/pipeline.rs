@@ -3652,7 +3652,8 @@ fn calculate_hand<B: BreakdownSink>(
     let hit_only_taken = enemy_proj_inc + enemy_trap_mine_inc + unnerve_inc + attack_taken;
     let enemy_taken_more_all = store.more(s.enemy_damage_taken, &ctx, sink) * open_weakness_more;
     let own_wither = has_unholy_might || store.flag(s.can_wither, &ctx);
-    let can_wither = own_wither || (base.game == Game::Poe1 && base.minion.as_ref().is_some_and(|minion| minion.can_wither(base)));
+    let minion_withers = !own_wither && base.minion.as_ref().is_some_and(|minion| minion.can_wither(base));
+    let can_wither = own_wither || minion_withers;
     let withered_inc = if withered_stacks > 0.0 && can_wither {
         let per = match base.game {
             Game::Poe1 => 6.0,
@@ -3666,6 +3667,8 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let (wither_hit_inc, wither_fire_hit_inc, wither_dot_inc) = match base.game {
         Game::Poe1 => (withered_inc, 0.0, 0.0),
+        Game::Poe2 if base.combat.withered_by_summoner.is_some() => base.combat.withered_by_summoner.unwrap_or_default(),
+        Game::Poe2 if minion_withers => (0.0, 0.0, withered_inc),
         Game::Poe2 => (
             if store.flag(s.withered_adds_chaos_hit_taken, &ctx) { withered_inc } else { 0.0 },
             if store.flag(s.withered_adds_fire_hit_taken, &ctx) { withered_inc } else { 0.0 },
@@ -4911,9 +4914,10 @@ fn calculate_hand<B: BreakdownSink>(
         (s.enemy_lightning_resist_equals_yours, lightning_resist),
     ]
     .map(|(flag, own)| store.flag(flag, &ctx).then_some(own));
+    let withered = (wither_hit_inc, wither_fire_hit_inc, wither_dot_inc);
     let minion = base.minion.as_ref().filter(|_| !is_off_hand).map(|minion| match sink.minion_sink() {
-        Some(own) => minion.calculate(base, &ctx, resists_like_yours, overlay, own),
-        None => minion.calculate(base, &ctx, resists_like_yours, overlay, &mut NoopBreakdown),
+        Some(own) => minion.calculate(base, &ctx, resists_like_yours, withered, overlay, own),
+        None => minion.calculate(base, &ctx, resists_like_yours, withered, overlay, &mut NoopBreakdown),
     });
     let (minion_combined_dps, minion_life) = minion.map_or((0.0, 0.0), |out| (out.combined_dps, out.life));
 

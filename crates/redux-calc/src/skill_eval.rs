@@ -2,7 +2,7 @@ use crate::gem_level::{highest_level_at, GemRank, GemRanker, WeaponSetContext};
 use rustc_hash::FxHashMap;
 use redux_core::{Build, Game, Item};
 use redux_data::{
-    mapped_value, mod_cache::SOCKETED_GEM, ActorLevel, GemInfo, GrantedEffectDef, ItemBaseDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag,
+    mapped_value, mod_cache::SOCKETED_GEM, HIDDEN_MINION, ActorLevel, GemInfo, GrantedEffectDef, ItemBaseDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag,
 };
 use redux_mods::{
     normalize_numbers, CondId, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModTag, ModType,
@@ -1169,7 +1169,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     let passive = ["Triggered", "Aura"]
                         .iter()
                         .any(|t| eff.has_skill_type(t) || scope.supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|a| a == t)));
-                    ctx.set_condition(cond, !passive);
+                    ctx.set_condition(cond, !passive && gem_idx < own_skills);
                 }
                 if curse_slot.is_none() && (build.game == Game::Poe1 || !is_mark) {
                     continue;
@@ -1189,7 +1189,13 @@ pub(crate) fn apply_global_auras_and_buffs(
                     && !scope.has_skill_type(eff, "RemoteMined");
                 let aura_inc = if as_aura { scope.sum(mod_db, ModType::Inc, s.aura_effect) } else { 0.0 };
                 let profaned = build.game == Game::Poe1 && config_checked(build, "conditionEnemyOnProfaneGround");
-                let curse_inc = scope.sum(mod_db, ModType::Inc, s.curse_effect) + aura_inc + if profaned { 10.0 } else { 0.0 };
+                let by_minion = gem_idx >= own_skills;
+                let own_inc = if by_minion {
+                    scope.gem_sum(ModType::Inc, s.curse_effect)
+                } else {
+                    scope.sum(mod_db, ModType::Inc, s.curse_effect)
+                };
+                let curse_inc = own_inc + aura_inc + if profaned { 10.0 } else { 0.0 };
                 let scale = magnitude
                     * (1.0 + curse_inc / 100.0).max(0.0)
                     * scope.more(mod_db, s.curse_effect)
@@ -1491,13 +1497,18 @@ pub(crate) fn apply_global_auras_and_buffs(
             if eff.id == "IntoTheBreachPlayer" {
                 let base_gain = stat_vals.get("breach_flame_chaos_addition_%").copied().unwrap_or(7.0);
                 let flames = mod_db.overlay(&[]);
-                if flames.flag(s.breach_effect_red, ctx) || flames.flag(s.breach_effect_blue, ctx) || scope.flag(mod_db, s.remnants_only_allies)
-                {
+                if flames.flag(s.breach_effect_red, ctx) || flames.flag(s.breach_effect_blue, ctx) {
                     continue;
                 }
                 let doubled = if flames.flag(s.breach_effect_doubled, ctx) { 2.0 } else { 1.0 };
                 let stacks = config_number(build, "purpleFlameStacks").unwrap_or(10.0).min(10.0);
                 let rem_mult = scope.effect(mod_db, &[s.remnant_effect]).max(0.0);
+                let ally_gain = (base_gain * rem_mult).floor() * stacks;
+                if scope.flag(mod_db, s.remnants_only_allies) {
+                    let shared = Modifier::new(s.all_as_extra_chaos, ModType::Base, ally_gain).with_source(src_id);
+                    mod_db.add(beyond_hidden_minions(parser, shared));
+                    continue;
+                }
                 let total_gain = (base_gain * rem_mult * doubled).floor() * stacks;
                 if total_gain > 0.0 {
                     mod_db.add(
@@ -1535,22 +1546,13 @@ pub(crate) fn apply_global_auras_and_buffs(
             } else {
                 buff_scale
             };
-            let minion_on_self = |stats: &[StatId]| -> f64 {
-                mod_db
-                    .minion_mods()
-                    .iter()
-                    .filter_map(|m| m.settle(ctx))
-                    .filter(|m| m.ty == ModType::Inc && stats.contains(&m.stat) && m.applies(&scope.ctx))
-                    .map(|m| m.value / 100.0)
-                    .sum()
-            };
             let on_minion = |inc: f64, stats: &[StatId]| {
                 let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
                 magnitude * (scope.effect(mod_db, stats) / more + inc) * more
             };
-            let minion_buff_scale = on_minion(minion_on_self(&[s.buff_effect_on_self]), &[s.buff_effect]);
+            let minion_buff_scale = on_minion(minion_on_self(mod_db, &scope.ctx, &[s.buff_effect_on_self]), &[s.buff_effect]);
             let minion_aura_scale = on_minion(
-                minion_on_self(&[s.buff_effect_on_self, s.aura_effect_on_self]),
+                minion_on_self(mod_db, &scope.ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]),
                 &[s.aura_effect, s.buff_effect],
             );
             let mut is_buff_aura = false;
@@ -1598,7 +1600,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                                 let scaled = scale_buff_value(fine_name(name, ty), base_v, scale);
                                 let mut shared = ModDb::default();
                                 push_skill_mod(parser, &mut shared, name, ty, scaled, *flags, *keyword_flags, tags, src_id);
-                                mod_db.extend(shared.into_modifiers().into_iter().map(Modifier::on_minion));
+                                let everyone = ge_type == "Buff" || build.game == Game::Poe1;
+                                let on_minion = |m| if everyone { Modifier::on_minion(m) } else { beyond_hidden_minions(parser, m) };
+                                mod_db.extend(shared.into_modifiers().into_iter().map(on_minion));
                             }
                             if (ge_type == "Warcry" && !shares_warcry_buffs)
                                 || (ge_type == "Aura" && !aura_on_self)
@@ -1753,6 +1757,10 @@ pub(crate) fn apply_global_auras_and_buffs(
                                     s.buff_effect_on_self,
                                 ],
                             );
+                        let on_self = minion_on_self(mod_db, &add_scope.ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]);
+                        let shared_effects = [s.aura_effect, s.buff_effect];
+                        let more: f64 = shared_effects.iter().map(|&stat| add_scope.more(mod_db, stat)).product();
+                        let banner_minion_scale = add_magnitude * (add_scope.effect(mod_db, &shared_effects) / more + on_self) * more;
                         let mut grants_aura = false;
                         for (stat_name, val) in add_stats {
                             let Some(mappings) = skills.stat_mappings(add_eff, &stat_name) else {
@@ -1788,6 +1796,12 @@ pub(crate) fn apply_global_auras_and_buffs(
                                             tags,
                                             src_id + 50,
                                         );
+                                        if ge_type == "Aura" {
+                                            let scaled = scale_buff_value(fine_name(name, ty), base_v, banner_minion_scale);
+                                            let mut shared = ModDb::default();
+                                            push_skill_mod(parser, &mut shared, name, ty, scaled, *flags, *keyword_flags, tags, src_id + 50);
+                                            mod_db.extend(shared.into_modifiers().into_iter().map(|m| beyond_hidden_minions(parser, m)));
+                                        }
                                     }
                                 }
                             }
@@ -2085,6 +2099,21 @@ fn apply_minion_auras<'a>(
             share_minion_buffs(build, skills, parser, mod_db, own, minion_level, scale);
         }
     }
+}
+
+fn beyond_hidden_minions(parser: &ModParser, mut m: Modifier) -> Modifier {
+    m.tags.extend(parser.cond_id(HIDDEN_MINION).map(|id| ModTag::Condition { id, neg: true }));
+    m.on_minion()
+}
+
+fn minion_on_self(mod_db: &ModDb, ctx: &EvalContext, stats: &[StatId]) -> f64 {
+    mod_db
+        .minion_mods()
+        .iter()
+        .filter_map(|m| m.settle(ctx))
+        .filter(|m| m.ty == ModType::Inc && stats.contains(&m.stat) && m.applies(ctx))
+        .map(|m| m.value / 100.0)
+        .sum()
 }
 
 fn mod_db_effect(mod_db: &ModDb, ctx: &EvalContext, stats: &[StatId]) -> f64 {
@@ -2784,6 +2813,7 @@ fn curses_within_limit<'a>(
     let active_set = build.active_weapon_set();
     let mut slotted: Vec<SlottedCurse<'a>> = Vec::new();
     let mut unlimited: Vec<SlottedCurse<'a>> = Vec::new();
+    let mut by_minions: Vec<SlottedCurse<'a>> = Vec::new();
     for (g_idx, group) in groups.iter().enumerate() {
         let in_use = build.game == Game::Poe2
             || !group.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, active_set))
@@ -2804,7 +2834,8 @@ fn curses_within_limit<'a>(
             })
             .filter(|eff| eff.support)
             .collect();
-        for (gem_idx, gem) in group.gems.iter().enumerate().take(own_skill_gems(skills, group)).filter(|(_, gem)| gem.enabled) {
+        let own_skills = own_skill_gems(skills, group);
+        for (gem_idx, gem) in group.gems.iter().enumerate().filter(|(_, gem)| gem.enabled) {
             for eff in buff_effects(build.game, skills, gem) {
                 let is_mark = eff.is_mark();
                 if eff.support || !(eff.is_curse() || is_mark) || !grants_curse(skills, eff) {
@@ -2825,6 +2856,10 @@ fn curses_within_limit<'a>(
                     is_mark,
                     socket: (g_idx, gem_idx),
                 };
+                if gem_idx >= own_skills {
+                    by_minions.push(curse);
+                    continue;
+                }
                 let ignores_limit = |sup: &&GrantedEffectDef| {
                     sup.stats.iter().any(|stat| stat == "curse_ignores_curse_limit") && sup.can_support(build.game, eff)
                 };
@@ -2839,6 +2874,9 @@ fn curses_within_limit<'a>(
     for (eff, _) in item_curses {
         let priority = curse_name_rank(&eff.name) + 100;
         slot_curse(&mut slotted, SlottedCurse { id: &eff.id, priority, is_mark: eff.is_mark(), socket: ITEM_CURSE }, limit);
+    }
+    for curse in by_minions {
+        slot_curse(&mut slotted, curse, limit);
     }
     for curse in unlimited {
         match slotted.iter_mut().find(|other| other.id == curse.id) {

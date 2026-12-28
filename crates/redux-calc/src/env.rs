@@ -193,6 +193,7 @@ pub struct CombatConfig {
     pub override_fortification: Option<f64>,
     pub override_totems_summoned: Option<f64>,
     pub enemy_resists: [Option<f64>; 3],
+    pub withered_by_summoner: Option<(f64, f64, f64)>,
 }
 
 #[derive(Clone, Copy, Debug)]

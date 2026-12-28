@@ -73,6 +73,7 @@ impl GemInfo {
             "non-vaal" => !tag("vaal"),
             "non-exceptional" => !tag("exceptional"),
             "tamed companion" => name == "companion: {0}",
+            "summon spectre" => name == "spectre: {0}",
             "reqStr" => self.attributes[0],
             "reqDex" => self.attributes[1],
             "reqInt" => self.attributes[2],

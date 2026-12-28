@@ -1511,15 +1511,19 @@ impl WellKnownStats {
         Some(gates[kind])
     }
 
-    pub fn enemy_side(&self) -> [StatId; 56] {
+    pub fn enemy_side(&self) -> [StatId; 60] {
         [
             self.enemy_never_crit,
+            self.enemy_crushed,
             self.enemy_own_phys_reduction,
             self.scorch_override,
             self.shock_override,
             self.chill_cold_taken,
             self.exposure_min,
             self.exposure_effect,
+            self.fire_exposure_effect,
+            self.cold_exposure_effect,
+            self.lightning_exposure_effect,
             self.extra_exposure,
             self.extra_fire_exposure,
             self.extra_cold_exposure,

@@ -60,6 +60,7 @@ pub struct MinionBase {
     pub shared_counts: Vec<StatId>,
     pub guardian: bool,
     pub companion: bool,
+    pub hidden: Option<CondId>,
     pub life_adds_toughness: bool,
 }
 
@@ -465,6 +466,7 @@ pub(crate) fn minion_base(
             has_pride: player.reservation.has_pride,
             exposures: player.reservation.exposures.clone(),
             config_exposure_effect: player.reservation.config_exposure_effect,
+            can_expose: player.reservation.can_expose,
             enemy_chill: player.reservation.enemy_chill,
             ..Default::default()
         },
@@ -478,7 +480,7 @@ pub(crate) fn minion_base(
     let shared_counts = parser.named_multiplier("GrandSpectrum").into_iter().collect();
     let guardian = summon.summoner.starts_with("AnimateGuardian");
     let companion = skills.effects.get(&summon.summoner).is_some_and(|eff| eff.has_skill_type("Companion"));
-    Some(MinionBase { base, enemy_conds, shared_counts, guardian, companion, life_adds_toughness: summon.life_adds_toughness })
+    Some(MinionBase { base, enemy_conds, shared_counts, guardian, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness })
 }
 
 impl CalcedBase {
@@ -486,7 +488,13 @@ impl CalcedBase {
         let s = self.stats;
         let store = self.mod_db.overlay(&[]);
         let gigantic = store.flag(s.gigantic, &self.ctx);
-        let gains_weapon = self.skill.is_attack && store.flag(s.gains_parent_weapon, &self.ctx);
+        let weapon_sources: Vec<u32> = self
+            .mod_db
+            .slice(s.gains_parent_weapon)
+            .iter()
+            .filter(|m| self.skill.is_attack && m.applies(&self.ctx))
+            .map(|m| m.source_id)
+            .collect();
         if gigantic {
             self.mod_db.add(Modifier::new(s.damage, ModType::More, 20.0).with_source(BASE_SOURCE));
             self.mod_db.add(Modifier::new(s.life, ModType::More, 20.0).with_source(BASE_SOURCE));
@@ -506,10 +514,16 @@ impl CalcedBase {
                 self.mod_db.add(Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE));
             }
         }
-        let Some(weapon) = summoner.main_weapon.filter(|_| gains_weapon) else {
+        let Some(weapon) = summoner.main_weapon.filter(|_| !weapon_sources.is_empty()) else {
             return;
         };
-        let share = granted.sum(ModType::Base, s.parent_weapon_share, summoner_ctx, &mut NoopBreakdown);
+        let share: f64 = summoner
+            .mod_db
+            .slice(s.parent_weapon_share)
+            .iter()
+            .filter(|m| m.applies(summoner_ctx) && weapon_sources.contains(&m.source_id))
+            .map(|m| m.value)
+            .sum();
         let added = [
             (s.phys_min, weapon.phys_min),
             (s.phys_max, weapon.phys_max),
@@ -534,6 +548,7 @@ impl MinionBase {
         let might = StatId::grants_condition(redux_mods::WellKnownConds::new().unholy_might);
         let grants = |stat: StatId| stat == might || stat == self.base.stats.unholy_might_flag || stat == self.base.stats.can_wither;
         summoner.mod_db.minion_mods().iter().any(|m| m.stat.minion_stat().is_some_and(grants) && m.applies(&summoner.ctx))
+            || self.base.game == Game::Poe2 && self.base.mod_db.overlay(&[]).flag(self.base.stats.can_wither, &self.base.ctx)
     }
 
     pub(crate) fn calculate<B: BreakdownSink>(
@@ -541,12 +556,23 @@ impl MinionBase {
         summoner: &CalcedBase,
         ctx: &EvalContext,
         enemy_resists: [Option<f64>; 3],
+        withered: (f64, f64, f64),
         overlay: &[Modifier],
         sink: &mut B,
     ) -> CalcOutput {
         let mut minion = self.base.clone();
         minion.combat.enemy_resists = enemy_resists;
+        minion.combat.withered_by_summoner = Some(withered);
         let own_auras = if self.guardian { GUARDIAN_SOURCE..GUARDIAN_SOURCE + 10_000 } else { 0..0 };
+        if summoner.mod_db.overlay(&[]).flag(summoner.stats.self_auras_not_allies, ctx) {
+            if let Some(id) = self.hidden {
+                minion.ctx.set_condition(id, true);
+            }
+        }
+        for (i, can) in minion.reservation.can_expose.iter_mut().enumerate() {
+            *can |= summoner.can_apply_exposure[i].is_some_and(|cond| ctx.condition(cond))
+                || !summoner.mod_db.slice(summoner.stats.exposure_chances[i]).is_empty();
+        }
         for &id in &self.enemy_conds {
             minion.ctx.set_condition(id, ctx.condition(id));
         }
