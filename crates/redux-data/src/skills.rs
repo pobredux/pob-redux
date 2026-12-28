@@ -362,6 +362,18 @@ impl<'a> MonsterRows<'a> {
     }
 }
 
+fn between_rows(rows: &FxHashMap<u32, SkillLevelDef>, own: &SkillLevelDef, index: usize, actor_level: f64) -> Option<f64> {
+    let mut ordered: Vec<_> = rows.iter().collect();
+    ordered.sort_by_key(|(level, _)| **level);
+    let at = ordered.iter().position(|(_, row)| std::ptr::eq(*row, own))?;
+    let next = (at + 1).min(ordered.len() - 1);
+    let (low, high) = (ordered[next.checked_sub(1)?].1, ordered[next].1);
+    let (from, to) = (*low.values.get(index)?, *high.values.get(index)?);
+    let span = f64::from(high.level_requirement) - f64::from(low.level_requirement);
+    let share = (actor_level - f64::from(low.level_requirement)) / span;
+    share.is_finite().then(|| (from + (to - from) * share).round())
+}
+
 fn add_quality_stats(out: &mut FxHashMap<String, f64>, eff: &GrantedEffectDef, quality: GemQuality) {
     let extra = quality.extra_effect.then_some(&eff.extra_quality_stats);
     for (key, per_percent) in eff.quality_stats.iter().chain(extra.into_iter().flatten()) {
@@ -853,6 +865,8 @@ impl SkillDatabase {
                     }
                 });
                 (e * raw).round()
+            } else if interp == 2 && game == Game::Poe1 {
+                between_rows(rows, lvl_row, idx, actor_level).unwrap_or(raw)
             } else {
                 monster_rows.as_ref().and_then(|rows| rows.value(idx)).unwrap_or(raw)
             };

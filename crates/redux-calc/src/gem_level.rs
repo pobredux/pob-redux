@@ -89,7 +89,7 @@ impl<'a> GemRanker<'a> {
 
     fn gem_info(&self, gem: &Gem, eff: &GrantedEffectDef) -> Option<&'a GemInfo> {
         let granted_by_item = self.build.game == Game::Poe1 && self.group.source.as_deref().is_some_and(|s| !s.is_empty());
-        if granted_by_item {
+        if granted_by_item && gem.borrowed_from.is_none() {
             return None;
         }
         self.skills

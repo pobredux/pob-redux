@@ -3551,6 +3551,7 @@ fn calculate_hand<B: BreakdownSink>(
         let stacks = if store.flag(s.scorch_can_stack, &ctx) { base.combat.scorch_stacks.clamp(1.0, 2.0) } else { 1.0 };
         from_hits
             .max(store.largest_base(s.scorch_override, &ctx))
+            .max(base.combat.scorched_by_summoner)
             .max(configured)
             .min(30.0)
             .floor()
@@ -4915,9 +4916,10 @@ fn calculate_hand<B: BreakdownSink>(
     ]
     .map(|(flag, own)| store.flag(flag, &ctx).then_some(own));
     let withered = (wither_hit_inc, wither_fire_hit_inc, wither_dot_inc);
+    let enemy = crate::minion::SharedEnemy { resists: resists_like_yours, withered, scorch };
     let minion = base.minion.as_ref().filter(|_| !is_off_hand).map(|minion| match sink.minion_sink() {
-        Some(own) => minion.calculate(base, &ctx, resists_like_yours, withered, overlay, own),
-        None => minion.calculate(base, &ctx, resists_like_yours, withered, overlay, &mut NoopBreakdown),
+        Some(own) => minion.calculate(base, &ctx, &enemy, overlay, own),
+        None => minion.calculate(base, &ctx, &enemy, overlay, &mut NoopBreakdown),
     });
     let (minion_combined_dps, minion_life) = minion.map_or((0.0, 0.0), |out| (out.combined_dps, out.life));
 

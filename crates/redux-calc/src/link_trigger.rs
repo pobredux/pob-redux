@@ -154,6 +154,24 @@ fn rotation_rate(cooldowns: &[f64], position: usize, source_rate: f64, chance: f
 }
 
 impl LinkTrigger {
+    pub(crate) fn by_attack_hits(group: usize, cooldown: f64, recovery: f64) -> Self {
+        Self {
+            kind: LinkKind::AttackHit,
+            support: None,
+            slot: None,
+            group,
+            trigger_cooldown: 0.0,
+            own_cooldown: cooldown,
+            recovery,
+            fixed_cooldown: None,
+            ignores_ticks: false,
+            rotation: vec![cooldown / recovery],
+            position: 0,
+            rate_mult: 1.0,
+            curse_cooldown: None,
+        }
+    }
+
     pub(crate) fn resolve<'a>(
         ranker: &GemRanker<'a>,
         gem: &Gem,

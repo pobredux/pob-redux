@@ -194,6 +194,7 @@ pub struct CombatConfig {
     pub override_totems_summoned: Option<f64>,
     pub enemy_resists: [Option<f64>; 3],
     pub withered_by_summoner: Option<(f64, f64, f64)>,
+    pub scorched_by_summoner: f64,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -682,6 +683,17 @@ impl CalcedBase {
                 base.skill.no_use_time = false;
                 base.skill.show_average = false;
                 base.skill.cooldown = 0.0;
+            }
+        }
+        let nova = base.minion.as_ref().and_then(|minion| minion.triggered_by_attacks(&base, build.main_group_index()));
+        if let (Some(nova), Some(skills)) = (nova, skills) {
+            let rate = nova.rate(&base, build, skills, |source| stage(source).ok());
+            if let (Some(rate), Some(minion)) = (rate, base.minion.as_mut()) {
+                let skill = &mut minion.base.skill;
+                skill.trigger_rate = Some(rate);
+                skill.no_use_time = false;
+                skill.show_average = false;
+                skill.cooldown = 0.0;
             }
         }
         if let Some(skills) = skills {
@@ -1243,6 +1255,9 @@ impl CalcedBase {
                 }
                 for mut m in parsed.mods {
                     count_own_sockets(&mut m, parser, item);
+                    if build.game == Game::Poe1 {
+                        count_own_gems(&mut m, parser, build, skills, item, slot);
+                    }
                     if !count_own_jewels(&mut m, parser, &equipped, slot) {
                         continue;
                     }
@@ -2292,7 +2307,7 @@ impl CalcedBase {
             ally_lives: Default::default(),
         };
         if let (Some(db), Some(summon)) = (skills, &link.summon) {
-            base.minion = crate::minion::minion_base(&mut base, build, db, parser, bases, summon).map(Box::new);
+            base.minion = crate::minion::minion_base(&mut base, build, db, parser, (bases, tree), summon).map(Box::new);
         }
         Ok(base)
     }
@@ -3116,7 +3131,7 @@ fn recovers(flask: &Item) -> bool {
     ["Life Flask", "Mana Flask", "Hybrid Flask"].iter().any(|kind| flask.base_name.contains(kind))
 }
 
-fn apply_conditional_keystones(parser: &ModParser, tree: Option<&PassiveTree>, mod_db: &mut ModDb) {
+pub(crate) fn apply_conditional_keystones(parser: &ModParser, tree: Option<&PassiveTree>, mod_db: &mut ModDb) {
     let mut granted: Vec<Modifier> = Vec::new();
     for (name, flag) in parser.keystone_flags() {
         let Some(keystone) = tree.and_then(|t| t.keystone_by_name(name.trim_start_matches(redux_data::mod_cache::KEYSTONE))) else {
@@ -3252,9 +3267,10 @@ fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTr
 }
 
 fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
-    let Some(config) = build.active_config_set_ref().filter(|_| build.game == Game::Poe1) else {
+    if build.game != Game::Poe1 {
         return;
-    };
+    }
+    let config = build.active_config_set_ref();
     let s = parser.stats;
     let mut shrines: Vec<Modifier> = Vec::new();
     let store = mod_db.overlay(&[]);
@@ -3269,7 +3285,7 @@ fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &
             .strip_prefix("buff")
             .and_then(|name| parser.condition_flag(&format!("Condition:{name}")))
             .is_some_and(|flag| store.flag(flag, ctx));
-        granted || matches!(config.inputs.get(option), Some(ConfigValue::Bool(true)))
+        granted || matches!(config.and_then(|config| config.inputs.get(option)), Some(ConfigValue::Bool(true)))
     };
     for shrine in SHRINE_BUFFS {
         if !active(shrine.option)
@@ -3280,7 +3296,7 @@ fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &
         for (nth, &(name, ty, value)) in (0..).zip(shrine.mods) {
             let scaled = if name.contains("Regen") { value * effect } else { (value * effect).floor() };
             for stat in parser.resolve_pob_stat(name, None) {
-                shrines.push(Modifier::new(stat, ty, scaled).with_source(730_000 + nth));
+                shrines.push(Modifier::new(stat, ty, scaled).with_source(crate::minion::SHRINE_SOURCE + nth));
             }
         }
     }
@@ -3438,6 +3454,39 @@ fn count_own_sockets(modifier: &mut Modifier, parser: &ModParser, item: &Item) {
             modifier.tags.retain(|tag| !is_own(tag));
             modifier.value *= item.sockets.matches(letter).count() as f64;
         }
+    }
+}
+
+fn count_own_gems(
+    modifier: &mut Modifier,
+    parser: &ModParser,
+    build: &Build,
+    skills: Option<&SkillDatabase>,
+    item: &Item,
+    slot: &str,
+) {
+    let (Some(skills), false) = (skills, modifier.tags.is_empty()) else {
+        return;
+    };
+    for (place, colour) in ["Red", "Green", "Blue"].into_iter().enumerate() {
+        let own = parser.named_multiplier(&format!("Socketed{colour}GemsIn{{SlotName}}"));
+        let is_own = |tag: &ModTag| matches!(tag, ModTag::Multiplier { stat, .. } if Some(*stat) == own);
+        if !modifier.tags.iter().any(is_own) {
+            continue;
+        }
+        let sockets = item.sockets.chars().filter(|c| "RGBW".contains(*c)).count();
+        let groups = build.active_skill_set_ref().into_iter().flat_map(|set| &set.groups);
+        let socketed = groups
+            .filter(|group| group.enabled && group.source.is_none() && group.slot.as_deref() == Some(slot))
+            .flat_map(|group| group.gems.iter().filter(|gem| gem.enabled));
+        let colours = socketed.take(sockets).filter(|gem| {
+            let info = skills
+                .gem_for_variant(gem.variant_id.as_deref(), &gem.skill_id)
+                .or_else(|| skills.gem_for_effect(&gem.gem_id, &gem.skill_id));
+            info.is_some_and(|info| info.tags.contains(["strength", "dexterity", "intelligence"][place]))
+        });
+        modifier.value *= colours.count() as f64;
+        modifier.tags.retain(|tag| !is_own(tag));
     }
 }
 

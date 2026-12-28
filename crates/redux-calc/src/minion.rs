@@ -1,10 +1,11 @@
-use redux_core::{Build, Game, Gem, ItemSet, SocketGroup};
+use redux_core::{Build, Game, Gem, ItemSet, PassiveTree, SocketGroup};
 use redux_data::{HIDDEN_MINION, GrantedEffectDef, ItemBaseIndex, MinionDef, SkillDatabase, SkillModMapping, SkillModTag};
 use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId};
 use rustc_hash::FxHashMap;
 
 use crate::env::{CalcedBase, SlotDefence};
 use crate::gem_level::highest_level_at;
+use crate::link_trigger::LinkTrigger;
 use crate::skill_eval::{config_checked, config_number, push_skill_mod, resolve_main_active_skill, weapon_class_flags, LocalWeaponStats, ReservationSummary};
 use crate::{CalcOutput, SkillInput};
 
@@ -12,6 +13,9 @@ const LIFE_TO_TOUGHNESS: &str = "combined_life_+%_instead_applies_%_to_monster_d
 const BASE_SOURCE: u32 = 800_000;
 const GUARDIAN_SOURCE: u32 = 720_000;
 const ITEM_SOURCES: std::ops::Range<u32> = 100_000..150_000;
+const KEYSTONE_SOURCES: std::ops::Range<u32> = 205_000..271_000;
+pub(crate) const SHRINE_SOURCE: u32 = 730_000;
+const SHRINE_SOURCES: std::ops::Range<u32> = SHRINE_SOURCE..SHRINE_SOURCE + 100;
 
 const CONFIG_CONDITIONS: [(&str, &str); 10] = [
     ("minionsConditionFullLife", "FullLife"),
@@ -233,7 +237,13 @@ pub(crate) fn add_worn_curse_effect(build: &Build, skills: &SkillDatabase, parse
     }
 }
 
-fn wear(gear: &ItemSet, build: &Build, parser: &ModParser, bases: Option<&ItemBaseIndex>) -> CalcedBase {
+fn wear(
+    gear: &ItemSet,
+    build: &Build,
+    parser: &ModParser,
+    bases: Option<&ItemBaseIndex>,
+    tree: Option<&PassiveTree>,
+) -> CalcedBase {
     let mut bare = build.clone();
     bare.specs.clear();
     bare.config_sets.clear();
@@ -243,7 +253,9 @@ fn wear(gear: &ItemSet, build: &Build, parser: &ModParser, bases: Option<&ItemBa
     bare.pantheon_minor = None;
     bare.active_item_set = gear.id;
     bare.item_sets = vec![gear.clone()];
-    CalcedBase::compile_with_bases(&bare, None, bases, parser, 0, (0, 0, 0), SkillInput::default())
+    let mut worn = CalcedBase::compile_with_bases(&bare, None, bases, parser, 0, (0, 0, 0), SkillInput::default());
+    crate::env::apply_conditional_keystones(parser, tree, &mut worn.mod_db);
+    worn
 }
 
 fn hidden_level_scaling(skills: &SkillDatabase, level: u32) -> f64 {
@@ -290,7 +302,7 @@ pub(crate) fn minion_base(
     build: &Build,
     skills: &SkillDatabase,
     parser: &ModParser,
-    bases: Option<&ItemBaseIndex>,
+    (bases, tree): (Option<&ItemBaseIndex>, Option<&PassiveTree>),
     summon: &MinionSummon,
 ) -> Option<MinionBase> {
     let def = skills.minions.get(&summon.kind)?;
@@ -325,7 +337,7 @@ pub(crate) fn minion_base(
     own.skill_sets = vec![set];
 
     let s = parser.stats;
-    let worn = summon.gear.as_ref().map(|gear| wear(gear, build, parser, bases));
+    let worn = summon.gear.as_ref().map(|gear| wear(gear, build, parser, bases, tree));
     let mut ctx = worn.as_ref().map(|worn| worn.ctx.clone()).unwrap_or_default();
     ctx.set_condition(parser.conds.average_repeat, true);
     if let Some(kind) = parser.cond_id(&format!("MinionType:{}", summon.kind)) {
@@ -354,7 +366,7 @@ pub(crate) fn minion_base(
     if let Some(worn) = &worn {
         let shared_debuffs = if summon.summoner.starts_with("AnimateGuardian") { s.enemy_side().to_vec() } else { Vec::new() };
         let own_mods = worn.mod_db.clone().into_modifiers().into_iter().filter(|m| {
-            ITEM_SOURCES.contains(&m.source_id) && m.stat.minion_stat().is_none() && !shared_debuffs.contains(&m.stat)
+            [ITEM_SOURCES, KEYSTONE_SOURCES, SHRINE_SOURCES].iter().any(|own| own.contains(&m.source_id)) && m.stat.minion_stat().is_none() && !shared_debuffs.contains(&m.stat)
         });
         mod_db.extend(own_mods);
     }
@@ -488,6 +500,10 @@ impl CalcedBase {
         let s = self.stats;
         let store = self.mod_db.overlay(&[]);
         let gigantic = store.flag(s.gigantic, &self.ctx);
+        let shares_crit = self.skill.is_attack && store.flag(s.attack_crit_from_summoner, &self.ctx);
+        if shares_crit && summoner.main_weapon.is_some() {
+            self.skill.base_crit_chance = summoner.main_weapon_crit;
+        }
         let weapon_sources: Vec<u32> = self
             .mod_db
             .slice(s.gains_parent_weapon)
@@ -543,7 +559,30 @@ impl CalcedBase {
     }
 }
 
+pub(crate) struct SharedEnemy {
+    pub resists: [Option<f64>; 3],
+    pub withered: (f64, f64, f64),
+    pub scorch: f64,
+}
+
 impl MinionBase {
+    pub(crate) fn triggered_by_attacks(&self, summoner: &CalcedBase, group: usize) -> Option<LinkTrigger> {
+        if self.base.skill.skill_id != "RelicTriggeredNova" {
+            return None;
+        }
+        let recovery = self.base.stats.cooldown_recovery;
+        let shared: f64 = summoner
+            .mod_db
+            .minion_mods()
+            .iter()
+            .filter_map(|m| m.settle(&summoner.ctx))
+            .filter(|m| m.stat == recovery && m.ty == ModType::Inc && m.applies(&self.base.ctx))
+            .map(|m| m.value)
+            .sum();
+        let own = self.base.mod_db.overlay(&[]).sum(ModType::Inc, recovery, &self.base.ctx, &mut NoopBreakdown);
+        Some(LinkTrigger::by_attack_hits(group, self.base.skill.cooldown, (1.0 + (shared + own) / 100.0).max(0.05)))
+    }
+
     pub(crate) fn can_wither(&self, summoner: &CalcedBase) -> bool {
         let might = StatId::grants_condition(redux_mods::WellKnownConds::new().unholy_might);
         let grants = |stat: StatId| stat == might || stat == self.base.stats.unholy_might_flag || stat == self.base.stats.can_wither;
@@ -555,14 +594,14 @@ impl MinionBase {
         &self,
         summoner: &CalcedBase,
         ctx: &EvalContext,
-        enemy_resists: [Option<f64>; 3],
-        withered: (f64, f64, f64),
+        enemy: &SharedEnemy,
         overlay: &[Modifier],
         sink: &mut B,
     ) -> CalcOutput {
         let mut minion = self.base.clone();
-        minion.combat.enemy_resists = enemy_resists;
-        minion.combat.withered_by_summoner = Some(withered);
+        minion.combat.enemy_resists = enemy.resists;
+        minion.combat.withered_by_summoner = Some(enemy.withered);
+        minion.combat.scorched_by_summoner = enemy.scorch;
         let own_auras = if self.guardian { GUARDIAN_SOURCE..GUARDIAN_SOURCE + 10_000 } else { 0..0 };
         if summoner.mod_db.overlay(&[]).flag(summoner.stats.self_auras_not_allies, ctx) {
             if let Some(id) = self.hidden {

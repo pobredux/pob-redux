@@ -109,6 +109,7 @@ impl ModCacheIndex {
             for (_, v) in mods_tbl {
                 if let LuaVal::Table(fields) = v {
                     mods.extend(unpack_table_mod(&fields));
+                    mods.extend(minion_skill_copy(&fields));
                     if let Some(cm) = extract_cached_mod(&fields) {
                         mods.extend(player_copy(&cm));
                         let shared = ally_copy(&fields);
@@ -124,7 +125,6 @@ impl ModCacheIndex {
                         } else {
                             mods.extend(shared);
                         }
-                        mods.extend(minion_skill_copy(&fields));
                         match either_flag(&fields) {
                             0 => mods.push(cm),
                             either => mods.extend(
@@ -461,7 +461,7 @@ fn ally_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
 
 fn minion_skill_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
     let tagged = fields.iter().any(|(k, v)| k.is_none() && matches!(v, LuaVal::Table(_)));
-    (!tagged && is_named(fields, "ExtraSkillMod")).then(|| as_minion_modifier(fields))?
+    (is_named(fields, "ExtraSkillMod") && (!tagged || grants_global_effect(fields))).then(|| as_minion_modifier(fields))?
 }
 
 fn spaced_skill_name(id: &str) -> String {

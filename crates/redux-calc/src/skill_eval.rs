@@ -568,7 +568,7 @@ pub(crate) fn apply_global_auras_and_buffs(
         .filter(|(_, group)| build.game == Game::Poe2 || !group.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, active_ws)))
         .map(|(idx, group)| (idx, linked_groups[idx].as_ref().unwrap_or(group)))
         .collect();
-    let aura_slots = strongest_auras(build, skills, parser, &linked, remote_support_lines, mod_db, ctx);
+    let [aura_slots, ally_auras] = strongest_auras(build, skills, parser, &linked, remote_support_lines, mod_db, ctx);
     for (g_idx, grp) in skill_set.groups.iter().enumerate() {
         let is_main = build.game == Game::Poe1 && g_idx == build.main_group_index();
         if !grp.enabled && !is_main {
@@ -1156,11 +1156,15 @@ pub(crate) fn apply_global_auras_and_buffs(
             if curse_slot.is_some_and(|&socket| socket != (g_idx, gem_idx)) {
                 continue;
             }
-            if aura_slots.get(eff.id.as_str()).is_some_and(|&socket| socket != (g_idx, gem_idx)) {
-                continue;
-            }
-            if !applied_skills.insert(eff.id.as_str()) {
-                continue;
+            let ally_aura = ally_auras.get(eff.id.as_str());
+            let outshone = ally_aura.is_some_and(|&socket| socket != (g_idx, gem_idx));
+            if ally_aura.is_none() || outshone {
+                if aura_slots.get(eff.id.as_str()).is_some_and(|&socket| socket != (g_idx, gem_idx)) {
+                    continue;
+                }
+                if !applied_skills.insert(eff.id.as_str()) {
+                    continue;
+                }
             }
 
             if eff.is_curse() || eff.is_mark() {
@@ -1588,6 +1592,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                             }
                             let minion_scale = match ge_type.as_str() {
                                 "Aura" if eff.id == "Smite" && vaal_smite => continue,
+                                "Aura" if outshone => None,
                                 "Aura" => Some(minion_aura_scale),
                                 "Buff" if buffs_minions => Some(minion_buff_scale),
                                 "Warcry" => Some(
@@ -1716,7 +1721,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 }
             }
             if is_buff_aura {
-                extend_aura(mod_db, &scope.ctx, minion_aura_scale, aura_on_self.then_some(aura_scale));
+                extend_aura(mod_db, &scope.ctx, (!outshone).then_some(minion_aura_scale), aura_on_self.then_some(aura_scale));
             }
             let paired_add_id = skills
                 .gems_by_id
@@ -1807,7 +1812,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                             }
                         }
                         if grants_aura {
-                            extend_aura(mod_db, &add_scope.ctx, minion_aura_scale, Some(aura_scale));
+                            extend_aura(mod_db, &add_scope.ctx, Some(minion_aura_scale), Some(aura_scale));
                         }
                     }
                 }
@@ -1999,7 +2004,8 @@ fn apply_relic_auras(
     const MAX_RELIC_LEVEL: u32 = 85;
     let s = parser.stats;
     let conds = parser.conds;
-    let scale = mod_db_effect(mod_db, ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]);
+    let on_self = [s.buff_effect_on_self, s.aura_effect_on_self];
+    let scale = mod_db_effect(mod_db, ctx, &on_self);
     for (id, cond) in [
         ("Anger", conds.affected_by_anger),
         ("Hatred", conds.affected_by_hatred),
@@ -2012,7 +2018,10 @@ fn apply_relic_auras(
             continue;
         };
         ctx.set_condition(cond, true);
-        share_minion_buffs(build, skills, parser, mod_db, eff, build.level.min(MAX_RELIC_LEVEL), scale);
+        let mut aura_ctx = ctx.clone();
+        crate::skill_scope::set_skill_identity(&mut aura_ctx, parser, skills, eff);
+        let minion_scale = 1.0 + minion_on_self(mod_db, &aura_ctx, &on_self);
+        share_minion_buffs(build, skills, parser, mod_db, eff, build.level.min(MAX_RELIC_LEVEL), [scale, minion_scale]);
     }
 }
 
@@ -2027,7 +2036,7 @@ fn share_minion_buffs(
     mod_db: &mut ModDb,
     eff: &GrantedEffectDef,
     actor_level: u32,
-    player_scale: f64,
+    [player_scale, minion_scale]: [f64; 2],
 ) {
     let level = highest_level_at(eff, actor_level);
     let (stats, _) = skills.eval_skill_stats(build.game, eff, level, 0, ActorLevel::minion(actor_level));
@@ -2043,6 +2052,11 @@ fn share_minion_buffs(
                     let allies = has_skill_data(eff, "buffAllies");
                     (allies, allies || has_skill_data(eff, "buffMinions"))
                 }
+                "Debuff" if name.ends_with("DamageTaken") => {
+                    let value = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                    push_skill_mod(parser, mod_db, &format!("Enemy:{name}"), ty, value, *flags, *keyword_flags, tags, 390_000);
+                    continue;
+                }
                 _ => continue,
             };
             let base = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
@@ -2052,7 +2066,8 @@ fn share_minion_buffs(
             }
             if reaches_minions {
                 let mut shared = ModDb::default();
-                push_skill_mod(parser, &mut shared, name, ty, base, *flags, *keyword_flags, tags, 390_000);
+                let scaled = scale_buff_value(fine_name(name, ty), base, minion_scale);
+                push_skill_mod(parser, &mut shared, name, ty, scaled, *flags, *keyword_flags, tags, 390_000);
                 mod_db.extend(shared.into_modifiers().into_iter().map(Modifier::on_minion));
             }
         }
@@ -2068,14 +2083,19 @@ fn apply_minion_auras<'a>(
     mod_db: &mut ModDb,
 ) {
     let s = parser.stats;
-    let scale = mod_db_effect(mod_db, ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]);
+    let on_self = [s.buff_effect_on_self, s.aura_effect_on_self];
+    let scale = mod_db_effect(mod_db, ctx, &on_self);
     let groups = build.active_skill_set_ref().into_iter().flat_map(|set| &set.groups).filter(|g| g.enabled);
     for (group, gem) in groups.flat_map(|group| group.gems.iter().filter(|gem| gem.enabled).map(move |gem| (group, gem))) {
         let Some(eff) = skills.effects.get(&gem.skill_id).filter(|eff| !eff.support) else {
             continue;
         };
+        let mut buffs_enabled = true;
         let minion = match crate::minion::raised_spectre(build, skills, gem, eff) {
-            Some(_) if config_unchecked(build, "raiseSpectreEnableBuffs") => continue,
+            Some(spectre) if config_unchecked(build, "raiseSpectreEnableBuffs") => {
+                buffs_enabled = false;
+                spectre
+            }
             Some(spectre) => spectre,
             None => match eff.minion_list.first().and_then(|kind| skills.minions.get(kind)) {
                 Some(golem) if golem.skills.iter().any(|id| id == "LightningGolemWrath") && config_checked(build, "summonLightningGolemEnableWrath") => golem,
@@ -2089,16 +2109,25 @@ fn apply_minion_auras<'a>(
             None => row.map_or(build.level, |row| row.level_requirement),
         };
         for own in minion.skills.iter().filter_map(|id| skills.effects.get(id)) {
-            let shares = own.has_skill_type("Buff") || own.id == "LightningGolemWrath";
-            if !shares || !applied.insert(own.name.as_str()) {
+            let shares = buffs_enabled && (own.has_skill_type("Buff") || own.id == "LightningGolemWrath");
+            if !(shares || weakens_enemies(skills, own)) || !applied.insert(own.name.as_str()) {
                 continue;
             }
             if let Some(id) = parser.cond_id(&format!("AffectedBy{}", own.name.replace(' ', ""))) {
                 ctx.set_condition(id, true);
             }
-            share_minion_buffs(build, skills, parser, mod_db, own, minion_level, scale);
+            let mut aura_ctx = ctx.clone();
+            crate::skill_scope::set_skill_identity(&mut aura_ctx, parser, skills, own);
+            let minion_scale = 1.0 + minion_on_self(mod_db, &aura_ctx, &on_self);
+            share_minion_buffs(build, skills, parser, mod_db, own, minion_level, [scale, minion_scale]);
         }
     }
+}
+
+fn weakens_enemies(skills: &SkillDatabase, eff: &GrantedEffectDef) -> bool {
+    eff.stats.iter().filter_map(|stat| skills.stat_mappings(eff, stat)).flatten().any(|m| {
+        matches!(m, SkillModMapping::Mod { name, global_effect: Some(kind), .. } if kind == "Debuff" && name.ends_with("DamageTaken"))
+    })
 }
 
 fn beyond_hidden_minions(parser: &ModParser, mut m: Modifier) -> Modifier {
@@ -2713,9 +2742,10 @@ fn strongest_auras<'a>(
     remote_supports: &[String],
     mod_db: &ModDb,
     ctx: &EvalContext,
-) -> FxHashMap<&'a str, (usize, usize)> {
+) -> [FxHashMap<&'a str, (usize, usize)>; 2] {
     type Best = ((u64, u32, u32), (usize, usize));
     let mut best: FxHashMap<&str, Best> = FxHashMap::default();
+    let mut only_shared: FxHashMap<&str, Best> = FxHashMap::default();
     let grants = |eff: &GrantedEffectDef, name: &str, wanted: &str| {
         skills.stat_mappings(eff, name).is_some_and(|mapped| {
             mapped.iter().any(|m| matches!(m, SkillModMapping::Mod { global_effect: Some(kind), .. } if kind == wanted))
@@ -2744,10 +2774,14 @@ fn strongest_auras<'a>(
                     .supports
                     .iter()
                     .any(|sup| matches!(sup.eff.id.as_str(), "SupportGenerosity" | "SupportAwakenedGenerosity"));
-                let strength = match only_for_allies {
-                    true => (0, 0, 0),
-                    false => ((granted * effect * 1e3) as u64, rank.level, rank.quality.percent),
-                };
+                let power = ((granted * effect * 1e3) as u64, rank.level, rank.quality.percent);
+                let strength = if only_for_allies { (0, 0, 0) } else { power };
+                if only_for_allies && build.game == Game::Poe1 {
+                    let held = only_shared.entry(eff.id.as_str()).or_insert((power, (g_idx, gem_idx)));
+                    if held.0 < power {
+                        *held = (power, (g_idx, gem_idx));
+                    }
+                }
                 let held = best.entry(eff.id.as_str()).or_insert((strength, (g_idx, gem_idx)));
                 if held.0 < strength {
                     *held = (strength, (g_idx, gem_idx));
@@ -2755,7 +2789,8 @@ fn strongest_auras<'a>(
             }
         }
     }
-    best.into_iter().map(|(id, (_, socket))| (id, socket)).collect()
+    only_shared.retain(|id, shared| best.get(id).is_some_and(|own| own.0 > (0, 0, 0) && own.0 < shared.0));
+    [best, only_shared].map(|auras| auras.into_iter().map(|(id, (_, socket))| (id, socket)).collect())
 }
 
 struct SlottedCurse<'a> {
@@ -3605,6 +3640,9 @@ pub(crate) fn resolve_main_active_skill(
     }
     let is_channeled = main_eff.has_skill_type("Channel");
     for name in recent_use_conditions(main_eff, flags, is_attack, is_spell, is_triggered && build.game == Game::Poe2, fake_hit_ailment.is_some()) {
+        if name == "UsedMinionSkillRecently" && is_triggered {
+            continue;
+        }
         if let Some(id) = parser.cond_id(name) {
             ctx.set_condition(id, true);
         }
@@ -4781,7 +4819,7 @@ fn apply_socketed_item_local_skill_mods(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn extend_aura(mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: f64, self_scale: Option<f64>) {
+fn extend_aura(mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: Option<f64>, self_scale: Option<f64>) {
     let mut granted: Vec<Modifier> = Vec::new();
     for m in mod_db.aura_grants().iter().filter_map(|m| m.settle(ctx)) {
         let same = |g: &&mut Modifier| {
@@ -4794,7 +4832,9 @@ fn extend_aura(mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: f64, self_sc
     }
     for m in granted {
         let scaled = |scale: f64| Modifier { value: scale_buff_value("", m.value, scale), ..m.clone() };
-        mod_db.add(scaled(minion_scale).on_minion());
+        if let Some(scale) = minion_scale {
+            mod_db.add(scaled(scale).on_minion());
+        }
         if let Some(scale) = self_scale {
             mod_db.add(scaled(scale));
         }
