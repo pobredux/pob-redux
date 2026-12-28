@@ -30,6 +30,7 @@ pub struct ItemModLine {
     pub kind: ModLineKind,
     pub tags: Vec<String>,
     pub variants: Vec<u32>,
+    pub variant_groups: Vec<u32>,
     pub range: f64,
     pub bonded: bool,
 }
@@ -49,6 +50,7 @@ pub struct Item {
     pub catalyst: Option<String>,
     pub catalyst_quality: u32,
     pub selected_variants: Vec<u32>,
+    pub selected_group_variants: Vec<(u32, u32)>,
     pub armour_percentile: Option<f64>,
     pub evasion_percentile: Option<f64>,
     pub es_percentile: Option<f64>,
@@ -193,7 +195,14 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         }
         let override_range = mod_ranges.get(&mod_index).copied();
         let parsed = parse_mod_line(&line_owned, is_implicit, override_range);
-        if !parsed.variants.is_empty() && !item.selected_variants.is_empty() {
+        if !item.selected_group_variants.is_empty() && !parsed.variants.is_empty() {
+            let chosen = |(group, variant): &(u32, u32)| {
+                parsed.variant_groups.contains(group) && parsed.variants.contains(variant)
+            };
+            if !item.selected_group_variants.iter().any(chosen) {
+                continue;
+            }
+        } else if !parsed.variants.is_empty() && !item.selected_variants.is_empty() {
             let active = parsed
                 .variants
                 .iter()
@@ -285,6 +294,12 @@ fn parse_header_field(item: &mut Item, line: &str) -> bool {
     }
     if let Some(v) = line.strip_prefix("Crafted:") {
         item.crafted = v.trim().eq_ignore_ascii_case("true");
+        return true;
+    }
+    if let Some((group, variant)) = line.strip_prefix("Selected Variant Group:").and_then(|v| v.split_once('=')) {
+        if let (Ok(group), Ok(variant)) = (group.trim().parse(), variant.trim().parse()) {
+            item.selected_group_variants.push((group, variant));
+        }
         return true;
     }
     if let Some(v) = line
@@ -394,6 +409,7 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
     let mut rest = line.trim();
     let mut tags = Vec::new();
     let mut variants = Vec::new();
+    let mut variant_groups = Vec::new();
     let mut range = override_range.unwrap_or(0.5);
     let mut is_enchant = false;
     let mut is_rune = false;
@@ -414,6 +430,8 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
             );
         } else if let Some(var_list) = brace.strip_prefix("variant:") {
             variants.extend(var_list.split(',').filter_map(|v| v.trim().parse::<u32>().ok()));
+        } else if let Some(groups) = brace.strip_prefix("group:") {
+            variant_groups.extend(groups.split(',').filter_map(|v| v.trim().parse::<u32>().ok()));
         } else if let Some(r) = brace.strip_prefix("range:") {
             if let Ok(parsed) = r.trim().parse::<f64>() {
                 range = parsed.clamp(0.0, 1.0);
@@ -456,6 +474,7 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
         kind,
         tags,
         variants,
+        variant_groups,
         range,
         bonded,
     }

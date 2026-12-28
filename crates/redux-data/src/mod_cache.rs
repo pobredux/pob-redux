@@ -226,6 +226,12 @@ fn unpack_table_mod(fields: &[(Option<String>, LuaVal)]) -> Vec<CachedMod> {
         {
             number(table, "value").and_then(|dps| rewritten("SkillDecay".to_string(), "BASE", dps)).into_iter().collect()
         }
+        (Some("SkillData"), Some(LuaVal::Table(table)))
+            if table.iter().any(|(_, v)| matches!(v, LuaVal::Str(s) if s == "ManaReservationPercentForced")) =>
+        {
+            let forced = number(table, "value");
+            forced.and_then(|pct| rewritten("ManaReservationPercentForced".to_string(), "BASE", pct)).into_iter().collect()
+        }
         _ => Vec::new(),
     }
 }
@@ -613,6 +619,11 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("actor"), LuaVal::Str(s)) => actor = Some(s.as_str()),
             (Some("stat"), LuaVal::Str(s)) => stat = Some(s.clone()),
             (Some("statList"), LuaVal::Table(items)) => {
+                let lists = |name: &str| items.iter().any(|(_, v)| matches!(v, LuaVal::Str(s) if s == name));
+                if ["Str", "Dex", "Int"].into_iter().all(lists) {
+                    stat = Some("TotalAttr".to_string());
+                    continue;
+                }
                 stat = items.iter().find_map(|(_, v)| match v {
                     LuaVal::Str(s) if s == "LifeCost" => Some("LifeCostOrPerSecond".to_string()),
                     LuaVal::Str(s) if s == "MissingFireResist" => Some("MissingElementalResist".to_string()),

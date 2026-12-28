@@ -1885,6 +1885,7 @@ impl CalcedBase {
                 }
             }
         }
+        let mut all_attributes = 0.0;
         for (held, stat, flat) in [
             (parser.stats.granted_req_str, parser.stats.str_stat, base_attrs.0),
             (parser.stats.granted_req_dex, parser.stats.dex_stat, base_attrs.1),
@@ -1892,7 +1893,9 @@ impl CalcedBase {
         ] {
             let total = mod_db.overlay(&[]).calc_value(stat, f64::from(flat), &ctx, &mut NoopBreakdown);
             ctx.set_stat_value(held, total.round().max(0.0));
+            all_attributes += total.round().max(0.0);
         }
+        ctx.set_stat_value(parser.stats.total_attr, all_attributes);
         let Some(other_sets) = other_sets else {
             return Err(Box::new((mod_db, ctx)));
         };

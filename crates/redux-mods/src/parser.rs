@@ -882,6 +882,8 @@ impl ModParser {
             "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
             "Multiplier:ConsumedFrenzyChargeEffect" => out.push(s.consumed_frenzy_charge_effect),
             "Multiplier:ConsumedPowerChargeEffect" => out.push(s.consumed_power_charge_effect),
+            "TotalAttr" => out.push(s.total_attr),
+            "ManaReservationPercentForced" => out.push(s.mana_reservation_forced),
             "Enemy:LightningMin" => out.push(s.enemy_added_lightning_min),
             "Enemy:LightningMax" => out.push(s.enemy_added_lightning_max),
             "WardBypassBelowPercent" => out.push(s.ward_bypass_below),

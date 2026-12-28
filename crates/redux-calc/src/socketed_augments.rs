@@ -188,6 +188,7 @@ fn rune_line(text: String, bonded: Option<Bonded>) -> ItemModLine {
         kind: ModLineKind::Rune,
         tags: if bonded == Some(Bonded::OpenToIdolUnlock) { vec![OPEN_TO_IDOL_UNLOCK.to_string()] } else { Vec::new() },
         variants: Vec::new(),
+        variant_groups: Vec::new(),
         range: 0.5,
         bonded: bonded.is_some(),
     }

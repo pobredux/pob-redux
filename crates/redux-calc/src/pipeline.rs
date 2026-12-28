@@ -772,6 +772,7 @@ fn calculate_hand<B: BreakdownSink>(
     ctx.set_stat_value(s.str_stat, str_val);
     ctx.set_stat_value(s.dex_stat, dex_val);
     ctx.set_stat_value(s.int_stat, int_val);
+    ctx.set_stat_value(s.total_attr, str_val + dex_val + int_val);
     ctx.set_stat_value(s.lowest_attr, str_val.min(dex_val).min(int_val));
     for &(order, cond) in &base.attribute_conds {
         ctx.set_condition(cond, order.holds([str_val, dex_val, int_val]));
@@ -851,14 +852,14 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     } else {
         let total_pct = base.reservation.life_reserved_pct + extra_life_res_pct;
-        (base.reservation.life_reserved_flat + (life * total_pct / 100.0).ceil()).clamp(0.0, life)
+        (base.reservation.life_reserved_flat + (life * total_pct / 100.0).ceil()).max(0.0)
     };
     let life_unreserved = if ci {
         1.0
     } else {
-        (life - life_reserved).max(0.0)
+        life - life_reserved
     };
-    ctx.set_stat_value(s.life_reserved, life_reserved);
+    ctx.set_stat_value(s.life_reserved, life_reserved.min(life));
 
     let gear_es_raw = base.body_def.energy_shield
         + base.helmet_def.energy_shield
@@ -1129,7 +1130,7 @@ fn calculate_hand<B: BreakdownSink>(
 
     ctx.set_stat_value(s.life_unreserved, life_unreserved);
     if life > 0.0 {
-        ctx.set_stat_value(s.life_reserved_pct, life_reserved / life * 100.0);
+        ctx.set_stat_value(s.life_reserved_pct, (life_reserved / life * 100.0).min(100.0));
     }
     if mana > 0.0 {
         ctx.set_stat_value(s.mana_reserved_pct, mana_reserved / mana * 100.0);

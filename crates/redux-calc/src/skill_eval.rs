@@ -717,6 +717,7 @@ pub(crate) fn apply_global_auras_and_buffs(
             }
             let mut scope = SkillScope::new(&ranker, gem, eff, rank, ctx, mod_db);
             let reserves_life = group_bm
+                || scope.flag(mod_db, s.blood_magic_reserved)
                 || scope
                     .supports
                     .iter()
@@ -938,8 +939,10 @@ pub(crate) fn apply_global_auras_and_buffs(
                 })
             {
                 if let Some(row) = lvl_row.as_ref() {
-                    let forced_pct =
-                        stat_vals.get("active_skill_always_reserves_unmodifiable_X%_of_mana").copied().unwrap_or(0.0);
+                    let forced_pct = stat_vals
+                        .get("active_skill_always_reserves_unmodifiable_X%_of_mana")
+                        .copied()
+                        .unwrap_or_else(|| scope.sum(mod_db, ModType::Base, s.mana_reservation_forced));
                     let mut m_pct = if forced_pct > 0.0 {
                         0.0
                     } else {
