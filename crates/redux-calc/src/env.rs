@@ -213,6 +213,7 @@ pub struct CombatOptions {
     pub bolt_frequency: Option<redux_mods::StatId>,
     pub projectiles_per_seal: Option<redux_mods::StatId>,
     pub spells_cost_energy_shield: Option<redux_mods::StatId>,
+    pub equilibrium: Option<(redux_mods::StatId, [bool; 3])>,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -270,7 +271,11 @@ impl CombatOptions {
             forks: None,
             missing_energy_shield: None,
             always_low_energy_shield: false,
-            pierces_all: None,
+            pierces_all: Some((parser.extra_stat("PierceAllTargets"), parser.extra_stat("PierceChance"))),
+            equilibrium: Some((
+                parser.extra_stat("ElementalEquilibrium"),
+                ["Fire", "Cold", "Lightning"].map(|kind| config_checked(build, &format!("enemyConditionHitBy{kind}Damage"))),
+            )),
             returning: None,
             bolt_frequency: None,
             projectiles_per_seal: None,
@@ -2160,6 +2165,7 @@ impl CalcedBase {
                 let impales = crate::skill_eval::config_number(build, "multiplierImpalesOnEnemy").unwrap_or(0.0);
                 ctx.set_stat_value(parser.stats.impale_stacks_on_enemy, impales.floor().clamp(0.0, most.max(0.0)));
             }
+            apply_pantheon(build, parser, &mut mod_db);
             reservation = apply_global_auras_and_buffs(
                 build,
                 sk_db,
@@ -2173,7 +2179,6 @@ impl CalcedBase {
                 &mut mod_db,
             );
             combat.self_chill = combat.self_chill.into_iter().chain(reservation.self_chill).reduce(f64::max);
-            apply_pantheon(build, parser, &mut mod_db);
             crate::pipeline::set_worn_defences(
                 &mut ctx,
                 &parser.stats,
@@ -2996,6 +3001,9 @@ fn apply_config_map(
             ("multiplierPoisonOnEnemy", ConfigValue::Number(n)) => {
                 ctx.set_condition(c.poison_stacks_configured, *n > 0.0);
                 ctx.set_stat_value(parser.stats.enemy_poison_stacks, *n);
+                if *n >= 1.0 {
+                    ctx.set_condition(c.enemy_poisoned, true);
+                }
             }
             ("conditionEnemyHasOpenWeakness", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.enemy_has_open_weakness, *b);

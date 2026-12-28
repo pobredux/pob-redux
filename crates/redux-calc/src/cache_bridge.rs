@@ -419,16 +419,7 @@ pub fn ingest_mod_cache(
                         }
                     }
                     CachedTag::SkillType { skill_type, neg } => {
-                        let is_channel_st = matches!(
-                            (game, *skill_type),
-                            (Game::Poe2 | Game::Poe1, 48)
-                        );
-                        if is_channel_st {
-                            tags.push(ModTag::Condition {
-                                id: parser.conds.is_channeled,
-                                neg: *neg,
-                            });
-                        } else if *neg
+                        if *neg
                             || matches!(*skill_type, 1..=3 | 8)
                             || (cm.keyword_flags != 0 && map_skill_type(game, *skill_type).is_some_and(|(_, kw)| !kw.is_empty()))
                         {

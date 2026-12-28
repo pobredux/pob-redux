@@ -194,6 +194,8 @@ pub(crate) fn count_charges<B: BreakdownSink>(
 }
 
 pub fn calculate<B: BreakdownSink>(base: &CalcedBase, overlay: &[Modifier], sink: &mut B) -> CalcOutput {
+    let boosted = heavy_stun_boost(base, overlay);
+    let base = boosted.as_ref().unwrap_or(base);
     let normal = calculate_hands(base, overlay, sink);
     let Some(uptime) = &base.heavy_stun_uptime else {
         return normal;
@@ -229,8 +231,6 @@ pub fn calculate<B: BreakdownSink>(base: &CalcedBase, overlay: &[Modifier], sink
 }
 
 fn calculate_hands<B: BreakdownSink>(base: &CalcedBase, overlay: &[Modifier], sink: &mut B) -> CalcOutput {
-    let boosted = heavy_stun_boost(base, overlay);
-    let base = boosted.as_ref().unwrap_or(base);
     let sustained = sustained_trauma(base, &base.skill, false, overlay);
     let main_skill = sustained.as_ref().unwrap_or(&base.skill);
     let Some(hand) = &base.skill.off_hand else {
@@ -2892,6 +2892,9 @@ fn calculate_hand<B: BreakdownSink>(
             (s.enemy_lightning_exposure, s.extra_lightning_exposure),
         ][i];
         let extra_exposure = extra_exposure + store.sum(ModType::Base, extra, &ctx, sink).abs();
+        if base.combat.options.equilibrium.is_some_and(|(flag, hit)| hit[i] && store.flag(flag, &ctx)) {
+            return 0.0;
+        }
         let inflicted = (store.largest_base(inflicted, &ctx), 0.0);
         let global_inc = generic_exposure_inc
             + match base.game {
@@ -3213,6 +3216,8 @@ fn calculate_hand<B: BreakdownSink>(
     let whispers = &base.reservation.whispers_of_the_damned;
     let infernal_uptime = warcry_uptime(infernal, ModFlags::MELEE);
     let whispers_uptime = warcry_uptime(whispers, ModFlags::ATTACK);
+    let howl = &base.reservation.arctic_howl;
+    let howl_uptime = warcry_uptime(howl, ModFlags::ATTACK);
     let mut strike_boost_uptime = |rate: StatId| {
         let counts = base.game == Game::Poe2 && skill.is_strike && !skill.is_triggered && !pass.is_ancestor();
         if !counts {
@@ -3322,7 +3327,9 @@ fn calculate_hand<B: BreakdownSink>(
         conversion.keep[PHYS] -= burned;
         conversion
     };
-    let raw = [raw_phys, raw_light, raw_cold, raw_fire, raw_chaos];
+    let howl_cold = [howl.gain, howl.gain_max].map(|amount| amount * howl_uptime * eff);
+    spreads[COLD] += (howl_cold[1] - howl_cold[0]) * 0.5;
+    let raw = [raw_phys, raw_light, raw_cold + (howl_cold[0] + howl_cold[1]) * 0.5, raw_fire, raw_chaos];
 
     let frenzy_more = if base.game == Game::Poe1 && frenzy_charges > 0.0 {
         1.0 + 0.04 * frenzy_charges
@@ -3364,7 +3371,7 @@ fn calculate_hand<B: BreakdownSink>(
         let listed = match n {
             1 => (1.0 + r1) / 2.0,
             2 => (1.0 + r1 + r2) / 3.0,
-            _ => (1.0 + r1 + r2 + r3) / 4.0,
+            _ => (f64::from(n) - 2.0 + r1 + r2 + r3) / (f64::from(n) + 1.0),
         };
         let total = f64::from(n) + 1.0;
         let last = store.more(s.repeat_final_dmg, &ctx, sink);
@@ -4082,13 +4089,17 @@ fn calculate_hand<B: BreakdownSink>(
                     (chaos_inc, chaos_more),
                 ],
             };
-            let whole = |i: usize, average: &_| {
+            let mut whole = |i: usize, average: &_| {
                 let keep = conversion.keep[i];
                 if keep <= 0.0 {
                     return 0.0;
                 }
                 let (average, spread) = (scaling.apply(average, 0), scaling.apply(&spread_buckets[i], 0));
-                (((average - spread) / keep).round() + ((average + spread) / keep).round()) * 0.5 * keep
+                let (low, high) = (((average - spread) / keep).round(), ((average + spread) / keep).round());
+                if low + high > 0.0 {
+                    spread_shares[i] = (high - low) / (high + low);
+                }
+                (low + high) * 0.5 * keep
             };
             let hits = (whole(0, &pb), whole(3, &fb), whole(2, &cb), whole(1, &lb), whole(4, &chb));
             poe1_sources = Some(([pb, lb, cb, fb, chb], spread_buckets));
@@ -5558,7 +5569,11 @@ impl Poe1Ailments<'_> {
                 false,
                 sink,
             );
-            let p = AilmentProfile { duration: p.duration * rules.base_bleed_duration, ..p };
+            let expiry = store.more(s.enemy_bleed_expire_rate, &p.ctx, sink);
+            let p = AilmentProfile { duration: p.duration * rules.base_bleed_duration / expiry, ..p };
+            let mut other_dots = p.ctx.clone();
+            other_dots.keyword_flags -= Kw::BLEED;
+            let taken_as_bleed = store.more(s.enemy_damage_taken, &p.ctx, sink) / store.more(s.enemy_damage_taken, &other_dots, sink).max(1e-9);
             let max_stacks = store
                 .override_val(s.bleed_stacks_max, ctx, sink)
                 .unwrap_or(1.0 + store.sum(ModType::Base, s.bleed_stacks_max, ctx, sink))
@@ -5568,6 +5583,7 @@ impl Poe1Ailments<'_> {
             source
                 * active
                 * base
+                * taken_as_bleed
                 * self.magnitude(&p, sink)
                 * self.taken(&p.ctx, s.enemy_phys_taken, 0.0, sink)
         };

@@ -334,6 +334,7 @@ pub fn finalize_weapon(
 #[derive(Clone, Copy, Debug, Default)]
 pub struct EmpoweringWarcry {
     pub gain: f64,
+    pub gain_max: f64,
     pub empowers: f64,
     pub cooldown: f64,
     pub cast_time: f64,
@@ -448,6 +449,7 @@ pub struct ReservationSummary {
     pub exerting_warcries: Vec<ExertingWarcry>,
     pub infernal_cry: EmpoweringWarcry,
     pub whispers_of_the_damned: EmpoweringWarcry,
+    pub arctic_howl: EmpoweringWarcry,
     pub pacts: Vec<Pact>,
     pub aura_herald_count: u32,
     pub herald_count: u32,
@@ -571,6 +573,12 @@ pub(crate) fn apply_global_auras_and_buffs(
         .map(|(idx, group)| (idx, linked_groups[idx].as_ref().unwrap_or(group)))
         .collect();
     let [aura_slots, ally_auras] = strongest_auras(build, skills, parser, &linked, remote_support_lines, mod_db, ctx);
+    let rejuvenation = config_number(build, "khatalsRejuvenationStacks").unwrap_or(0.0).min(8.0);
+    let khatal = |gem: &redux_core::Gem| gem.enabled && gem.skill_id == "SupportKhatalsRejuvenationPlayer";
+    if rejuvenation > 0.0 && skill_set.groups.iter().any(|group| group.enabled && group.gems.iter().any(khatal)) {
+        let scale = mod_db_effect(mod_db, ctx, &[s.buff_effect_on_self, s.buff_effect]);
+        mod_db.add(Modifier::new(s.cooldown_recovery, ModType::Inc, (5.0 * rejuvenation * scale).trunc()).with_source(390_015));
+    }
     for (g_idx, grp) in skill_set.groups.iter().enumerate() {
         let is_main = build.game == Game::Poe1 && g_idx == build.main_group_index();
         if !grp.enabled && !is_main {
@@ -924,6 +932,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                 "WhispersOfTheDamnedPlayer" => {
                     Some((&mut res.whispers_of_the_damned, "dark_whispers_cry_gain_all_damage_%_as_chaos"))
                 }
+                "WolfArcticHowlPlayer" if config_checked(build, "arcticHowlFrozenEnemy") => {
+                    Some((&mut res.arctic_howl, "wolf_warcry_empowered_attack_cold_damage_min_per_5_power_up_to_cap"))
+                }
                 _ => None,
             };
             if let Some((warcry, gain_stat)) = empowering.filter(|(warcry, _)| warcry.gain <= 0.0) {
@@ -1007,6 +1018,51 @@ pub(crate) fn apply_global_auras_and_buffs(
                 let configured = config_number(build, "conditionEnemyChilledEffect").unwrap_or(0.0) > 0.0;
                 if (guaranteed_chill || configured) && scope.supports.iter().any(|sup| sup.eff.id == "SupportBonechill") {
                     mod_db.add(Modifier::new(s.chill_cold_taken, ModType::Flag, 1.0).with_source(390_003));
+                }
+            }
+            if matches!(eff.id.as_str(), "VaalLightningTrap" | "TriggeredShockedGround") && config_checked(build, "conditionEnemyOnShockedGround") {
+                let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+                let scope = SkillScope::new(&ranker, gem, eff, rank, ctx, mod_db);
+                let effect = 1.0 + scope.sum(mod_db, ModType::Inc, s.enemy_shock_effect) / 100.0;
+                let (own_stats, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
+                let ground = own_stats.get("shocked_ground_base_magnitude_override").copied().unwrap_or(15.0);
+                mod_db.add(Modifier::new(s.shock_override, ModType::Base, ground * effect).with_source(390_001));
+            }
+            let fleshrend = config_number(build, "fleshrendStacks").unwrap_or(0.0).min(3.0);
+            if eff.id == "PactOfGhorr" && fleshrend > 0.0 {
+                let taken = skills.effects.get("TriggeredBloodrend").map_or(0.0, |own| {
+                    let (own_stats, _) = skills.eval_skill_stats(build.game, own, 1, 0, build.level);
+                    own_stats.get("bloodrend_debuff_damage_over_time_taken_+%_per_stack").copied().unwrap_or(0.0)
+                });
+                push_skill_mod(parser, mod_db, "Enemy:DamageTakenOverTime", "INC", taken * fleshrend, 0, 0, &[], 390_012);
+            }
+            if eff.id == "MantraOfDestructionPlayer" && config_checked(build, "mantraOfDestructionEmpowered") {
+                let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+                let (own_stats, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
+                let gain = own_stats.get("mantra_of_destruction_grant_all_damage_%_to_gain_as_chaos_with_attacks").copied().unwrap_or(0.0);
+                let mut chaos = Modifier::new(s.all_as_extra_chaos, ModType::Base, gain)
+                    .with_flags(ModFlags::ATTACK | ModFlags::QUARTERSTAFF, KeywordFlags::empty())
+                    .with_source(390_013);
+                let locus = parser.cond_id(&crate::cache_bridge::skill_name_cond("frozen locus"));
+                chaos.tags.extend(locus.map(|id| ModTag::Condition { id, neg: true }));
+                mod_db.add(chaos);
+            }
+            if eff.minion_list.iter().any(|kind| kind == "WaterDjinn") && config_checked(build, "navirasEmbraceActive") {
+                let bubble = skills.effects.get("WaterBubbleWaterDjinn").filter(|_| mod_db.slice(s.frost_shield_life).is_empty());
+                if let Some(bubble) = bubble {
+                    let (own_stats, _) = skills.eval_skill_stats(build.game, bubble, 1, 0, build.level);
+                    let stat = |name: &str| own_stats.get(name).copied().unwrap_or(0.0);
+                    let absorbed = stat("water_djinn_water_bubble_absorb_damage_%_enemy_outside_bubble");
+                    let health = stat("water_djinn_water_bubble_health_per_100_mana_on_target");
+                    let per_mana = [SkillModTag::PerStat { stat: "Mana".to_string(), div: 100.0 }];
+                    push_skill_mod(parser, mod_db, "FrostGlobeDamageMitigation", "BASE", absorbed, 0, 0, &[], 390_014);
+                    push_skill_mod(parser, mod_db, "FrostGlobeHealth", "BASE", health, 0, 0, &per_mana, 390_014);
+                }
+            }
+            if eff.id == "VaalArc" && config_checked(build, "buffVaalArcLuckyHits") {
+                if let Some(id) = parser.cond_id(&crate::cache_bridge::skill_name_cond("arc")) {
+                    let lucky = Modifier::new(s.lucky_hits, ModType::Flag, 1.0).with_source(900_000);
+                    mod_db.add(lucky.with_tag(ModTag::Condition { id, neg: false }));
                 }
             }
             if eff.id == "SummonSkitterbots" {
@@ -1113,8 +1169,12 @@ pub(crate) fn apply_global_auras_and_buffs(
                             let mut stacks = 1.0;
                             let mut most = f64::INFINITY;
                             let enemy_ready = tags.iter().all(|tag| match tag {
-                                SkillModTag::Multiplier { var, .. } => {
-                                    stacks = parser.named_multiplier(var).map_or(0.0, |stat| ctx.stat_value(stat));
+                                SkillModTag::Multiplier { var, limit, .. } => {
+                                    let held = match var.as_str() {
+                                        "RuptureStack" => config_number(build, "multiplierRuptureStacks").unwrap_or(0.0),
+                                        _ => parser.named_multiplier(var).map_or(0.0, |stat| ctx.stat_value(stat)),
+                                    };
+                                    stacks = held.min(limit.unwrap_or(f64::INFINITY));
                                     stacks > 0.0
                                 }
                                 SkillModTag::TotalLimit(limit) => {
@@ -1579,6 +1639,8 @@ pub(crate) fn apply_global_auras_and_buffs(
                 &[s.aura_effect, s.buff_effect],
             );
             let mut is_buff_aura = false;
+            let sigil_stages = config_number(build, "sigilOfPowerStages").unwrap_or(0.0);
+            let sigil_at_maximum = stat_vals.get("circle_of_power_max_stages").is_some_and(|&most| sigil_stages >= most);
             for (stat_name, &val) in &stat_vals {
                 if stat_name.ends_with("while_accumulating_poison") && infecting {
                     continue;
@@ -1648,7 +1710,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                                 } else {
                                     1.0
                                 };
-                                if stacks == 0.0 {
+                                if stacks == 0.0 || (stat_name.starts_with("circle_of_power_enemy_damage") && !sigil_at_maximum) {
                                     continue;
                                 }
                                 let cap = tags.iter().find_map(|t| match t {
@@ -2005,10 +2067,13 @@ fn apply_curses_on_player(
                     else {
                         continue;
                     };
-                    let unmet = tags.iter().any(|t| matches!(t, SkillModTag::Condition { neg: false, .. }));
-                    if kind != "Curse" || unmet {
+                    let versus_rare = |t: &SkillModTag, negated: bool| {
+                        matches!(t, SkillModTag::Condition { var, neg } if var == "RareOrUnique" && *neg == negated)
+                    };
+                    if kind != "Curse" || tags.iter().any(|t| versus_rare(t, false)) {
                         continue;
                     }
+                    let tags: Vec<SkillModTag> = tags.iter().filter(|t| !versus_rare(t, true)).cloned().collect();
                     let base = value.unwrap_or(*val) * mult / div.max(1e-9);
                     let name = if name == "TemporalChainsActionSpeed" { "ActionSpeed" } else { name };
                     let scaled = if build.game == Game::Poe2 && base.fract() == 0.0 {
@@ -2016,7 +2081,7 @@ fn apply_curses_on_player(
                     } else {
                         scale_buff_value(fine_name(name, ty), base, scale)
                     };
-                    push_skill_mod(parser, mod_db, name, ty, scaled, *flags, *keyword_flags, &[], 390_010);
+                    push_skill_mod(parser, mod_db, name, ty, scaled, *flags, *keyword_flags, &tags, 390_010);
                 }
             }
         }
@@ -2344,6 +2409,7 @@ fn empowering_warcry(
     let instant = scope.flag(mod_db, s.instant_warcry);
     EmpoweringWarcry {
         gain: stat(gain_stat, 0.0),
+        gain_max: stat(&gain_stat.replace("_min_", "_max_"), 0.0),
         empowers,
         cooldown,
         cast_time: if instant { 0.0 } else { 0.8 },
@@ -3412,6 +3478,7 @@ pub(crate) fn resolve_main_active_skill(
         && main_eff.id != "CometPlayer"
         || warcry_max
             && !is_triggered
+            && (!main_eff.has_skill_type("CrossbowSkill") || main_eff.has_skill_type("Grenade"))
             && !["NeverExertable", "Triggered", "OtherThingUsesSkill", "Retaliation"].iter().any(|ty| main_eff.has_skill_type(ty));
     let default_stages = if main_eff.id == "PenanceBrandAltX" {
         20.0
@@ -3725,7 +3792,8 @@ pub(crate) fn resolve_main_active_skill(
             ctx.set_condition(id, true);
         }
     }
-    ctx.set_condition(parser.conds.is_channeled, is_channeled);
+    let set_to_channel = config_checked(build, "conditionChannelling") || config_number(build, "multiplierChannelling").is_some_and(|n| n > 0.0);
+    ctx.set_condition(parser.conds.is_channeled, is_channeled || set_to_channel);
     let cooldown = if bypasses_cooldown {
         0.0
     } else {

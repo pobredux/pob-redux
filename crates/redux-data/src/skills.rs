@@ -2143,6 +2143,9 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 if arg.contains("RefractionMinimumValour") {
                     continue;
                 }
+                if var == "SigilOfPowerStage" {
+                    continue;
+                }
                 if var.ends_with("Stage") && arg.contains("MaxStages\"") {
                     tags.push(SkillModTag::Condition { var: "AtMaximumStages".to_string(), neg: false });
                     continue;

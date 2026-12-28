@@ -1,5 +1,5 @@
 use redux_core::Game;
-use redux_mods::ALLIES;
+use redux_mods::{Ally, ALLIES};
 
 pub const DAMAGE_TYPES: usize = 5;
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -607,7 +607,14 @@ impl Survival {
             let protected = self.guard / self.guard_rate * (1.0 - self.guard_rate);
             pool = (pool - protected).max(0.0) + pool.min(protected) / (1.0 - self.guard_rate);
         }
-        for ally in self.allies.iter().filter(|ally| ally.life > 0.0 && ally.share > 0.0) {
+        let shield = Ally::FrostShield as usize;
+        let mut order: [usize; ALLIES.len()] = std::array::from_fn(|at| at);
+        if self.game == Game::Poe1 {
+            order.reverse();
+        } else {
+            order[..=shield].rotate_right(1);
+        }
+        for ally in order.iter().map(|&at| &self.allies[at]).filter(|ally| ally.life > 0.0 && ally.share > 0.0) {
             if ally.share >= 1.0 {
                 pool += ally.life;
             } else {
