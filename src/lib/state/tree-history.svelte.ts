@@ -2,10 +2,7 @@ import type { BuildInfo, Sidebar, SpecInfo, TreeState } from "$lib/engine.svelte
 import { weaponSetMap } from "$lib/tree/art";
 import { captureSidebarStats, diffTreeChange, pushTreeHistory, type TreeHistoryEntry, type TreeSnapshot } from "$lib/tree/history";
 
-/**
- * Session passive-tree change history, kept outside TreeView so tab switches
- * do not wipe it and edits made by the assistant on other tabs are recorded.
- */
+/** Lives outside TreeView so tab switches keep it and edits made on other tabs are recorded. */
 class TreeHistoryStore {
   entries = $state.raw<TreeHistoryEntry[]>([]);
   private prevSnap: TreeSnapshot | null = null;

@@ -108,10 +108,7 @@ export function pickPrimaryNode(ids: number[], kindOf: (id: number) => string | 
   return best;
 }
 
-/**
- * Diff two consecutive tree snapshots from the same build/spec.
- * Returns `{ reset: true }` when the snapshot key changed (build, spec, or tree version).
- */
+/** `reset` means the build, spec or tree version changed, so the snapshots cannot be compared. */
 export function diffTreeChange(
   prev: TreeSnapshot | null,
   next: TreeSnapshot,

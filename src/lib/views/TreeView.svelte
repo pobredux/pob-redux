@@ -2997,7 +2997,7 @@
                 <span class="dim">{m.tree_history_title()}</span>
                 <button class="btn sm ghost history-clear" onclick={clearTreeHistory}>{m.tree_history_clear()}</button>
               </div>
-              <div class="history-list">
+              <div class="history-list scroll-hint" {@attach scrollHint}>
                 {#each treeHistory.entries as entry (entry.seq)}
                   {const expanded = $derived(historyExpanded.has(entry.seq))}
                   {const eId = $derived(historyPrimaryId(entry))}
@@ -4191,7 +4191,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    font-size: 10px;
+    font-size: var(--fs-2xs);
     line-height: 1.2;
   }
   .history-deltas .pos {
