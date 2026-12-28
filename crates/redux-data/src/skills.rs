@@ -563,9 +563,13 @@ impl SkillDatabase {
                         .entry(effect.clone())
                         .or_insert_with(|| g.id.clone());
                 }
-                db.gems_by_game_id.entry(g.game_id.clone()).or_default().push(g.id.clone());
                 db.gems_by_id.insert(g.id.clone(), g);
             }
+            // Gems.lua repeats some ids under another game id, and Lua keeps the last entry.
+            for g in db.gems_by_id.values() {
+                db.gems_by_game_id.entry(g.game_id.clone()).or_default().push(g.id.clone());
+            }
+            db.gems_by_game_id.values_mut().for_each(|ids| ids.sort());
         }
 
         let stat_map_path = data_dir.join("SkillStatMap.lua");
@@ -627,7 +631,7 @@ impl SkillDatabase {
             return Some(eff);
         }
         if !skill_id.is_empty() {
-            let renamed = !same_game_id.is_empty() && !self.gem_by_effect.contains_key(skill_id);
+            let renamed = !gem_id.is_empty() && !self.gem_by_effect.contains_key(skill_id);
             if let Some(eff) = self.effects.get(skill_id).filter(|_| !renamed) {
                 return Some(eff);
             }

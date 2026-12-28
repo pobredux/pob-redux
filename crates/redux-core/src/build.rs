@@ -511,6 +511,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
     let mut reader = Reader::from_str(xml);
 
     let mut in_spec = false;
+    let mut in_removed_group = false;
     let mut in_notes = false;
     let mut in_custom_mod = false;
     let mut legacy_custom_mods: FxHashMap<u32, String> = FxHashMap::default();
@@ -821,6 +822,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 ..Default::default()
                             });
                         }
+                        in_removed_group = false;
                         let mut grp = SocketGroup {
                             enabled: true,
                             main_active_skill: 1,
@@ -838,6 +840,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "set1" => grp.excluded_weapon_sets[0] = v == "false",
                                 "set2" => grp.excluded_weapon_sets[1] = v == "false",
                                 "set3" => grp.excluded_weapon_sets[2] = v == "false",
+                                "removed" => in_removed_group = v == "true",
                                 "mainActiveSkill" => grp.main_active_skill = v.parse().unwrap_or(1),
                                 "imbuedSupport" if !v.is_empty() => grp.gems.push(Gem {
                                     name_spec: v,
@@ -851,7 +854,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 _ => {}
                             }
                         }
-                        if let Some(set) = build.skill_sets.last_mut() {
+                        if let Some(set) = build.skill_sets.last_mut().filter(|_| !in_removed_group) {
                             set.groups.push(grp);
                         }
                     }
@@ -859,6 +862,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         if let Some(grp) = build
                             .skill_sets
                             .last_mut()
+                            .filter(|_| !in_removed_group)
                             .and_then(|s| s.groups.last_mut())
                         {
                             let mut gem = Gem {

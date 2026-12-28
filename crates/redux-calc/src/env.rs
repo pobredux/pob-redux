@@ -1155,6 +1155,7 @@ impl CalcedBase {
                     continue;
                 }
                 if is_armour_item
+                    && !redux_mods::is_unsigned_flat_line(text)
                     && apply_local_armour_mod(text, is_shield, item.ward.is_some() || base_def.is_some_and(|b| b.ward.is_some()), &mut loc)
                 {
                     continue;
@@ -1330,12 +1331,12 @@ impl CalcedBase {
                     let eva_flat = base_eva + loc.evasion_flat + (loc.evasion_per_level * build.level as f64).floor();
                     if eva_flat > 0.0 {
                         item_def.evasion =
-                            (eva_flat * (1.0 + loc.evasion_inc / 100.0).max(0.0) * qual).round();
+                            local_defence(build.game, eva_flat, loc.evasion_inc, qual);
                     }
                     let es_flat = base_es + loc.es_flat + (loc.es_per_level * build.level as f64).floor();
                     if es_flat > 0.0 {
                         item_def.energy_shield =
-                            (es_flat * (1.0 + loc.es_inc / 100.0).max(0.0) * qual).round();
+                            local_defence(build.game, es_flat, loc.es_inc, qual);
                     }
                     if let Some(blk) = b.block {
                         let b_total = ((blk as f64 + loc.block_flat)
@@ -2047,7 +2048,8 @@ impl CalcedBase {
                 .into_iter()
                 .collect();
             if build.game == Game::Poe2 {
-                set_support_colour_counts(set, db, parser, &mut ctx);
+                let dual_wielding = build.equipped_items().iter().any(|(slot, _)| *slot == "Weapon 2");
+                set_support_colour_counts(set, dual_wielding, db, parser, &mut ctx);
             }
             let undead = persistent.iter().filter(|(_, undead)| *undead).count();
             for (name, count) in [("PersistentMinionTypes", persistent.len()), ("PersistentUndeadMinionTypes", undead)] {
@@ -3919,14 +3921,34 @@ fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String
         .collect()
 }
 
+// PoB multiplies the two scales together first in PoE2, which decides how an exact half rounds.
+fn local_defence(game: Game, flat: f64, increased: f64, quality: f64) -> f64 {
+    let scale = (1.0 + increased / 100.0).max(0.0);
+    match game {
+        Game::Poe1 => flat * scale * quality,
+        Game::Poe2 => flat * (scale * quality),
+    }
+    .round()
+}
+
+fn repeats_default_attack(groups: &[&redux_core::SocketGroup], index: usize) -> bool {
+    let gem_ids = |group: &redux_core::SocketGroup| group.gems.iter().map(|gem| gem.gem_id.clone()).collect::<Vec<_>>();
+    let own = gem_ids(groups[index]);
+    own.first().is_some_and(|id| id.contains("SkillGemPlayerDefault"))
+        && groups[..index].iter().any(|group| group.slot == groups[index].slot && gem_ids(group) == own)
+}
+
 fn set_support_colour_counts(
     set: &redux_core::SkillSet,
+    dual_wielding: bool,
     skills: &SkillDatabase,
     parser: &ModParser,
     ctx: &mut EvalContext,
 ) {
     let mut counts = [0u32; 3];
-    for gem in set.groups.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).filter(|gem| gem.enabled) {
+    let groups: Vec<_> = set.groups.iter().filter(|g| g.enabled).collect();
+    let counted = (0..groups.len()).filter(|&index| dual_wielding || !repeats_default_attack(&groups, index));
+    for gem in counted.flat_map(|index| &groups[index].gems).filter(|gem| gem.enabled) {
         let support = skills
             .resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
             .filter(|eff| eff.support && !eff.hidden);

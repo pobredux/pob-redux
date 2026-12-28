@@ -853,17 +853,9 @@ fn calculate_hand<B: BreakdownSink>(
     };
 
     let extra_life_res_pct = store.sum(ModType::Base, s.extra_life_reserved, &ctx, sink).max(0.0);
-    let life_reserved = if ci {
-        0.0
-    } else {
-        let total_pct = base.reservation.life_reserved_pct + extra_life_res_pct;
-        (base.reservation.life_reserved_flat + (life * total_pct / 100.0).ceil()).max(0.0)
-    };
-    let life_unreserved = if ci {
-        1.0
-    } else {
-        life - life_reserved
-    };
+    let life_reserved_total = base.reservation.life_reserved_pct + extra_life_res_pct;
+    let life_reserved = (base.reservation.life_reserved_flat + (life * life_reserved_total / 100.0).ceil()).max(0.0);
+    let life_unreserved = life - life_reserved;
     ctx.set_stat_value(s.life_reserved, life_reserved.min(life));
 
     let gear_es_raw = base.body_def.energy_shield
