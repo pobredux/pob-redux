@@ -96,10 +96,6 @@ fn canonical_slot(slot: &str) -> &str {
     }
 }
 
-fn is_abyss_jewel(item: &Item) -> bool {
-    item.base_name.ends_with("Eye Jewel")
-}
-
 fn rarity_key(rarity: ItemRarity) -> &'static str {
     match rarity {
         ItemRarity::Unique | ItemRarity::Relic => "Unique",
@@ -152,10 +148,8 @@ impl GearState<'_> {
         let rarity = format!("{}Item", rarity_key(item.rarity));
         self.set(&format!("{rarity}In{slot}"));
         self.count(rarity, 1.0);
-        self.count(
-            if item.corrupted { "CorruptedItem" } else { "NonCorruptedItem" }.to_string(),
-            1.0,
-        );
+        self.count("CorruptedItem".to_string(), f64::from(u8::from(item.corrupted)));
+        self.count("NonCorruptedItem".to_string(), f64::from(u8::from(!item.corrupted)));
         if let Some(b) = base {
             let class = b.item_class.replace(' ', "");
             let class = class.rsplit("Handed").next().unwrap_or(&class);
@@ -210,8 +204,8 @@ impl GearState<'_> {
         self.count(format!("EmptySocketIn{slot}"), sockets.saturating_sub(gems) as f64);
     }
 
-    fn abyss_jewel(&mut self, item: &Item) {
-        let name = item.base_name.replace(' ', "");
+    fn abyss_jewel(&mut self, item: &Item, base_name: &str) {
+        let name = base_name.replace(' ', "");
         self.set(&format!("Have{name}"));
         if !self.counts.contains_key(&name) {
             self.count("AbyssJewelType".to_string(), 1.0);
@@ -270,8 +264,9 @@ pub fn apply_gear_state(
             continue;
         }
         if slot.contains("Jewel") || slot.contains("Abyssal") || item.base_name.ends_with("Jewel") {
-            if is_abyss_jewel(item) {
-                state.abyss_jewel(item);
+            let base_name = base.map_or(&item.base_name, |b| &b.name);
+            if base_name.ends_with("Eye Jewel") {
+                state.abyss_jewel(item, base_name);
             } else if slot == "Jewel" {
                 state.set(&format!("{}SocketedInTree", item.base_name));
             }
@@ -340,7 +335,7 @@ pub fn apply_gear_state(
         let holds = if items.is_empty() {
             test.neg
         } else {
-            items.iter().all(|i| item_matches(i, &test.kind) != test.neg)
+            items.iter().all(|i| item_matches(i, &test.slot, &test.kind) != test.neg)
         };
         state.ctx.set_condition(test.cond, holds);
     }
@@ -366,11 +361,81 @@ fn recovers_instantly(flask: &Item) -> bool {
     instant >= 100.0
 }
 
-fn item_matches(item: &Item, kind: &redux_mods::ItemTestKind) -> bool {
+const LIFE_LINE_EXCEPTIONS: [(&str, &[&str]); 9] = [
+    ("Amulet", &["lower life on hit", "spectres' life"]),
+    (
+        "Body Armour",
+        &[
+            "life as physical damage",
+            "life as extra maximum energy shield",
+            "maximum life as fire damage",
+            "while on full life",
+            "while you are on full life",
+            "void spawns' life",
+            "^socketed gems are supported by level",
+        ],
+    ),
+    ("Boots", &["enemy's life", "^enemies cannot leech life", "their life as chaos damage"]),
+    (
+        "Belt",
+        &["life as extra maximum energy shield", "life recovery from flasks is applied to nearby allies", "life flasks gain"],
+    ),
+    ("Gloves", &["maximum life as physical damage", "traps cost life"]),
+    (
+        "Helmet",
+        &[
+            "recouped as life",
+            "life when you suppress",
+            "leech when on low life",
+            "while no life is reserved",
+            "^socketed gems are supported by level",
+        ],
+    ),
+    ("Ring", &["energy shield instead of life", "increased damage while leeching life"]),
+    (
+        "Weapon 1",
+        &[
+            "^socketed gems are supported by level",
+            "maximum life as chaos damage",
+            "total maximum life and energy shield as fire damage",
+            "life as physical damage",
+            "maximum life as fire damage",
+        ],
+    ),
+    (
+        "Weapon 2",
+        &[
+            "maximum life as chaos damage",
+            "^socketed gems cost and reserve life",
+            "increased damage while leeching life",
+            "life as physical damage",
+            "maximum life as fire damage",
+        ],
+    ),
+];
+const BODY_LIFE_KEYSTONES: [&str; 7] =
+    ["blood magic", "eternal youth", "ghost reaver", "mind over matter", "the agnostic", "vaal pact", "zealot's oath"];
+
+fn counts_as_life_line(slot: &str, line: &str) -> bool {
+    let has = |part: &str| part.strip_prefix('^').map_or_else(|| line.contains(part), |start| line.starts_with(start));
+    let excluded = ["when on full life", "when on low life", "^allocates"].into_iter().any(has)
+        || LIFE_LINE_EXCEPTIONS
+            .iter()
+            .any(|(name, parts)| slot.starts_with(name) && parts.iter().any(|part| has(part)));
+    (line.contains("life") && !line.contains("life modifier") && !excluded)
+        || (slot == "Body Armour" && (line == "cannot leech" || BODY_LIFE_KEYSTONES.into_iter().any(has)))
+}
+
+pub(crate) fn has_life_line(slot: &str, item: &Item) -> bool {
+    item.all_mod_lines().any(|l| counts_as_life_line(slot, &l.text.to_ascii_lowercase()))
+}
+
+fn item_matches(item: &Item, slot: &str, kind: &redux_mods::ItemTestKind) -> bool {
     use redux_mods::ItemTestKind::{Name, Rarity, Text};
     match kind {
         Rarity(r) => rarity_key(item.rarity).eq_ignore_ascii_case(r),
         Name(n) => format!("{}, {}", item.name, item.base_name).eq_ignore_ascii_case(n),
+        Text(search) if search == "life" => has_life_line(slot, item),
         Text(search) => {
             let (needle, explicit_only) = match search.strip_prefix("explicit ") {
                 Some(rest) => (rest, true),

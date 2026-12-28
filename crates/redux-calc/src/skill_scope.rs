@@ -1,12 +1,12 @@
 use redux_core::{Game, Gem, SocketGroup};
-use redux_data::{GrantedEffectDef, SkillDatabase};
+use redux_data::{GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{
     EvalContext, KeywordFlags, LayeredModStore, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId,
 };
 
 use crate::cache_bridge::skill_name_cond;
 use crate::gem_level::{GemRank, GemRanker, WeaponSetContext};
-use crate::skill_eval::apply_support_stat_vals;
+use crate::skill_eval::{apply_support_stat_vals, push_skill_mod};
 
 const LOCAL_SOURCE: u32 = 430_000;
 
@@ -64,6 +64,11 @@ impl<'a> SkillScope<'a> {
         let mut local = ModDb::default();
         let (own, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
         apply_support_stat_vals(skills, parser, eff, own, LOCAL_SOURCE, &mut local);
+        for m in &eff.base_mods {
+            if let SkillModMapping::Mod { name, ty, value: Some(v), flags, keyword_flags, global_effect: None, tags, .. } = m {
+                push_skill_mod(parser, &mut local, name, ty, *v, *flags, *keyword_flags, tags, LOCAL_SOURCE);
+            }
+        }
         let mut supports: Vec<SupportGem<'a>> = compatible_supports(build.game, skills, group, gem, eff)
             .map(|(g, e)| SupportGem {
                 eff: e,
@@ -92,6 +97,11 @@ impl<'a> SkillScope<'a> {
         ] {
             if eff.has_skill_type(ty) || supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|added| added == ty)) {
                 ctx.keyword_flags |= kw;
+            }
+        }
+        for ty in supports.iter().flat_map(|sup| &sup.eff.add_skill_types) {
+            if let Some(&id) = parser.skill_type_conds.get(ty) {
+                ctx.set_condition(id, true);
             }
         }
         if let Some(cond) = parser.cond_id("SupportedBySpellslinger") {

@@ -43,6 +43,11 @@ impl<'a> GemRanker<'a> {
             .map(|(_, item)| item)
     }
 
+    fn gem_info(&self, gem: &Gem, eff: &GrantedEffectDef) -> Option<&'a GemInfo> {
+        let granted_by_item = self.build.game == Game::Poe1 && self.group.source.as_deref().is_some_and(|s| !s.is_empty());
+        if granted_by_item { None } else { self.skills.gem_for_effect(&gem.gem_id, &eff.id) }
+    }
+
     fn matches(&self, info: Option<&GemInfo>, eff: &GrantedEffectDef, keyword: &str) -> bool {
         match info {
             Some(info) => info.is_type(keyword),
@@ -89,7 +94,7 @@ impl<'a> GemRanker<'a> {
 
     pub fn rank(&self, gem: &Gem, eff: &GrantedEffectDef, ctx: &EvalContext, mod_db: &ModDb) -> GemRank {
         let (ctx, mod_db) = self.home.map_or((ctx, mod_db), |home| (&home.ctx, &home.mod_db));
-        let info = self.skills.gem_for_effect(&gem.gem_id, &eff.id);
+        let info = self.gem_info(gem, eff);
         let store = mod_db.overlay(&[]);
         let mut level = (gem.level + gem.corrupt_level) as f64;
         let mut quality = gem.quality as f64;
@@ -155,7 +160,7 @@ impl<'a> GemRanker<'a> {
         mod_db: &ModDb,
     ) -> GemRank {
         let mut rank = self.rank(gem, eff, ctx, mod_db);
-        let info = self.skills.gem_for_effect(&gem.gem_id, &eff.id);
+        let info = self.gem_info(gem, eff);
         if !self.matches(info, eff, "grants_active_skill") {
             return rank;
         }

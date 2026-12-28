@@ -164,6 +164,12 @@ impl ModDb {
     }
 }
 
+const SKILL_SOURCES: std::ops::Range<u32> = 400_000..450_000;
+
+fn nearest_percent(multiplier: f64) -> f64 {
+    (multiplier * 100.0 + 0.5).floor() / 100.0
+}
+
 #[inline(always)]
 fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
     let mut scale = 1.0;
@@ -203,6 +209,12 @@ fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
                         return None;
                     }
                 } else if v < threshold {
+                    return None;
+                }
+            }
+            ModTag::StatCompare { stat, other, upper } => {
+                let (v, limit) = (ctx.stat_value_opt(stat)?, ctx.stat_value_opt(other)?);
+                if (upper && v > limit) || (!upper && v < limit) {
                     return None;
                 }
             }
@@ -257,6 +269,12 @@ pub struct LayeredModStore<'base, 'ov> {
 }
 
 impl<'base, 'ov> LayeredModStore<'base, 'ov> {
+    pub fn depends_on(&self, cond: CondId) -> bool {
+        self.base.buckets.iter().flatten().chain(self.overlay).any(|m| {
+            m.tags.iter().any(|&tag| matches!(tag, ModTag::Condition { id, .. } if id == cond))
+        })
+    }
+
     #[inline(always)]
     fn eval_mod(m: &Modifier, ctx: &EvalContext) -> Option<f64> {
         if !ctx.flags.matches(m.flags) || !ctx.keyword_flags.matches_any(m.keyword_flags) {
@@ -308,13 +326,37 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         ctx: &EvalContext,
         sink: &mut B,
     ) -> f64 {
-        let mut prod = 1.0;
+        self.more_with(stat, ctx, 1.0, 1.0, sink)
+    }
+
+    pub fn more_with<B: BreakdownSink>(
+        &self,
+        stat: StatId,
+        ctx: &EvalContext,
+        mut skill: f64,
+        mut character: f64,
+        sink: &mut B,
+    ) -> f64 {
         sink.begin(stat, ModType::More);
         self.for_each_matching(stat, ModType::More, ctx, |v, src| {
-            prod *= (1.0 + v / 100.0).max(0.0);
+            let side = if SKILL_SOURCES.contains(&src) { &mut skill } else { &mut character };
+            *side *= (1.0 + v / 100.0).max(0.0);
             sink.record(stat, ModType::More, v, src);
         });
-        prod
+        nearest_percent(skill) * nearest_percent(character)
+    }
+
+    pub fn shared_values(&self, ty: ModType, a: StatId, b: StatId, ctx: &EvalContext) -> Vec<f64> {
+        let mut from_a = Vec::new();
+        self.for_each_matching(a, ty, ctx, |v, src| from_a.push((v, src)));
+        let mut shared = Vec::new();
+        self.for_each_matching(b, ty, ctx, |v, src| {
+            if let Some(at) = from_a.iter().position(|own| *own == (v, src)) {
+                from_a.swap_remove(at);
+                shared.push(v);
+            }
+        });
+        shared
     }
 
     pub fn flag(&self, stat: StatId, ctx: &EvalContext) -> bool {

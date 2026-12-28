@@ -26,6 +26,7 @@ pub enum CachedTag {
     Multiplier { var: String, div: f64, limit: Option<f64> },
     MultiplierThreshold { var: String, threshold: f64, upper: bool },
     StatThreshold { stat: String, threshold: f64, upper: bool },
+    StatCompare { stat: String, other: String, upper: bool },
     SkillType { skill_type: u32, neg: bool },
     SkillName { names: Vec<String>, neg: bool },
     Item(CachedItemTest),
@@ -120,7 +121,15 @@ impl ModCacheIndex {
                             mods.extend(shared);
                         }
                         mods.extend(minion_skill_copy(&fields));
-                        mods.push(cm);
+                        match either_flag(&fields) {
+                            0 => mods.push(cm),
+                            either => mods.extend(
+                                (0..u64::BITS)
+                                    .map(|bit| 1u64 << bit)
+                                    .filter(|bit| either & bit != 0)
+                                    .map(|bit| CachedMod { flags: cm.flags | bit, ..cm.clone() }),
+                            ),
+                        }
                     }
                 }
             }
@@ -211,7 +220,7 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                 if let LuaVal::Table(tag_fields) = v {
                     let tag = extract_tag(tag_fields);
                     let doubles = matches!(&tag, CachedTag::Multiplier { var, .. } if var.ends_with("Doubled"));
-                    if !doubles && !is_global_effect(tag_fields) && !only_requires_player(tag_fields) {
+                    if !doubles && !is_named_type(tag_fields, "ModFlagOr") && !is_named_type(tag_fields, "SlotNumber") && !is_global_effect(tag_fields) && !only_requires_player(tag_fields) {
                         tags.push(tag);
                     }
                     tags.extend(total_limit(tag_fields).map(CachedTag::TotalLimit));
@@ -320,6 +329,25 @@ fn minion_skill_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
     (!tagged && is_named(fields, "ExtraSkillMod")).then(|| as_minion_modifier(fields))?
 }
 
+fn is_named_type(fields: &[(Option<String>, LuaVal)], ty: &str) -> bool {
+    fields.iter().any(|(k, v)| k.as_deref() == Some("type") && matches!(v, LuaVal::Str(s) if s == ty))
+}
+
+fn either_flag(fields: &[(Option<String>, LuaVal)]) -> u64 {
+    fields
+        .iter()
+        .filter_map(|(k, v)| match (k, v) {
+            (None, LuaVal::Table(tag)) if is_named_type(tag, "ModFlagOr") => Some(tag),
+            _ => None,
+        })
+        .flatten()
+        .find_map(|(k, v)| match (k.as_deref(), v) {
+            (Some("modFlags"), LuaVal::Num(n)) => Some(n.max(0.0) as u64),
+            _ => None,
+        })
+        .unwrap_or(0)
+}
+
 fn is_named(fields: &[(Option<String>, LuaVal)], name: &str) -> bool {
     fields.iter().any(|(k, v)| k.as_deref() == Some("name") && matches!(v, LuaVal::Str(s) if s == name))
 }
@@ -403,6 +431,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
     let mut ramp: Vec<(f32, f32)> = Vec::new();
     let mut limit = None;
     let mut threshold = None;
+    let mut threshold_stat = None;
     let mut upper = false;
     let mut skill_type: Option<u32> = None;
     let mut skill_types: Vec<String> = Vec::new();
@@ -473,6 +502,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
                 _ => None,
             })),
             (Some("threshold"), LuaVal::Num(n)) => threshold = Some(*n),
+            (Some("thresholdStat"), LuaVal::Str(s)) => threshold_stat = Some(s.clone()),
             (Some("upper"), LuaVal::Bool(b)) => upper = *b,
             (Some("skillTypeList"), LuaVal::Table(items)) => {
                 skill_types.extend(items.iter().filter_map(|(_, v)| match v {
@@ -543,12 +573,13 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             },
             _ => CachedTag::Unsupported,
         },
-        Some("StatThreshold") if !is_enemy => match (stat, threshold) {
-            (Some(stat), Some(threshold)) => CachedTag::StatThreshold {
+        Some("StatThreshold") if !is_enemy => match (stat, threshold, threshold_stat) {
+            (Some(stat), Some(threshold), _) => CachedTag::StatThreshold {
                 stat,
                 threshold,
                 upper,
             },
+            (Some(stat), None, Some(other)) => CachedTag::StatCompare { stat, other, upper },
             _ => CachedTag::Unsupported,
         },
         Some("ItemCondition") if !item.slot.is_empty() => {

@@ -388,6 +388,11 @@ pub(crate) fn minion_base(
         rules.crit_ailment_dot_multi = 0.3;
     }
     let player_db = std::mem::take(&mut player.mod_db);
+    for chance in parser.stats.exposure_chances {
+        if player_db.overlay(&[]).sum(ModType::Base, chance, &player.ctx, &mut NoopBreakdown) > 0.0 {
+            mod_db.add(Modifier::new(chance, ModType::Base, 100.0).with_source(BASE_SOURCE));
+        }
+    }
     let none = SlotDefence::default();
     let slot = |pick: fn(&CalcedBase) -> SlotDefence| worn.as_ref().map_or(none, pick);
     let base = CalcedBase {

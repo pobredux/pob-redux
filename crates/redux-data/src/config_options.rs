@@ -106,7 +106,7 @@ fn parse_effect(line: &str) -> Option<ConfigEffect> {
         ConfigValueExpr::Input {
             max: Some(leading_number(capped)?),
         }
-    } else if expr.starts_with("val,") || expr.contains("type = \"Multiplier\", var = \"") {
+    } else if expr.starts_with("val,") || expr.starts_with("sanitizedValue,") || expr.contains("type = \"Multiplier\", var = \"") {
         ConfigValueExpr::Input { max: None }
     } else {
         ConfigValueExpr::Fixed(leading_number(expr)?)

@@ -97,6 +97,7 @@ pub struct CombatConfig {
     pub tailwind_stacks: f64,
     pub self_chill: Option<f64>,
     pub sands_of_time_speed: f64,
+    pub configured_low_life: bool,
     pub withered_stacks: f64,
     pub shocked_killed_recently: f64,
     pub resonance_count: f64,
@@ -409,6 +410,7 @@ pub struct CalcedBase {
     pub main_weapon: Option<LocalWeaponStats>,
     pub off_weapon: Option<(LocalWeaponStats, String)>,
     pub movement_penalty: f64,
+    pub ignores_movement_penalty: Option<CondId>,
     pub resist_penalty: f64,
     pub chaos_resist_penalty: f64,
     pub onslaught_scale: f64,
@@ -420,7 +422,7 @@ pub struct CalcedBase {
     pub enemy: EnemyConfig,
     pub skill: SkillInput,
     pub attribute_conds: Vec<(AttributeOrder, CondId)>,
-    pub accuracy_over_life: Option<CondId>,
+    pub accuracy_over_life: [Option<CondId>; 2],
     pub main_hand_attack: Option<CondId>,
     pub doubled_dual_wield_speed: Option<CondId>,
     pub doubled_dual_wield_block: Option<CondId>,
@@ -732,12 +734,7 @@ impl CalcedBase {
             }
 
             if slot == "Body Armour" {
-                no_life_on_body = !item.all_mod_lines().any(|l| {
-                    let text = l.text.to_ascii_lowercase();
-                    text.contains("life")
-                        && !text.contains("life modifier")
-                        && !NOT_BODY_LIFE_LINES.iter().any(|part| text.contains(part))
-                });
+                no_life_on_body = !crate::gear_state::has_life_line(slot, item);
             }
 
             if matches!(slot, "Weapon 1" | "Weapon 1 Swap" | "Weapon 1 Set 3") {
@@ -891,6 +888,11 @@ impl CalcedBase {
                     None
                 };
                 let lower_text = text.to_ascii_lowercase();
+                if (lower_text.ends_with(" when in main hand") && !slot.starts_with("Weapon 1"))
+                    || (lower_text.ends_with(" when in off hand") && !slot.starts_with("Weapon 2"))
+                {
+                    continue;
+                }
                 let (parse_target, socket_mult) = if let Some(prefix) = lower_text
                     .strip_suffix(" per socket filled")
                     .or_else(|| lower_text.strip_suffix(" per socket filled."))
@@ -1187,7 +1189,13 @@ impl CalcedBase {
                 ctx.set_condition(id, true);
             }
         }
+        if ctx.condition(parser.conds.enemy_ignited) {
+            ctx.set_condition(parser.conds.enemy_burning, true);
+        }
         apply_config_targets(build, parser, &mut ctx);
+        if let Some(doubled) = parser.named_multiplier("ArmourDoubled") {
+            ctx.set_stat_value(doubled, 1.0);
+        }
         ctx.set_condition(parser.conds.blood_stance, !ctx.condition(parser.conds.sand_stance));
 
         if enemy.is_boss {
@@ -1200,6 +1208,12 @@ impl CalcedBase {
         }
 
         let mut max_life_flask_recovery = 0.0f64;
+        apply_embraced_madness(build, parser, &ctx, &mut mod_db);
+        if crate::skill_eval::config_checked(build, "buffAlchemistsGenius") {
+            let on_self = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, &ctx, &mut NoopBreakdown);
+            let bonus = (10.0 * (1.0 + on_self / 100.0)).floor();
+            mod_db.add(Modifier::new(parser.stats.flask_effect, ModType::Inc, bonus).with_source(390_008));
+        }
         if !active_flasks.is_empty() {
             let global_flask_inc = mod_db.overlay(&[]).sum(
                 ModType::Inc,
@@ -1350,7 +1364,8 @@ impl CalcedBase {
                 } else {
                     effect_key(&own_mods)
                 };
-                merge_strongest(&mut flask_buffs, flask.base_name.clone(), flask_mods);
+                let base_key = base_def.map_or(&flask.base_name, |b| &b.name);
+                merge_strongest(&mut flask_buffs, base_key.clone(), flask_mods);
                 merge_strongest(&mut flask_buffs, own_key, own_mods);
             }
         }
@@ -1432,6 +1447,13 @@ impl CalcedBase {
         let Some(other_sets) = other_sets else {
             return Err(Box::new((mod_db, ctx)));
         };
+        if let Some(ConfigValue::String(element)) =
+            build.active_config_set_ref().and_then(|c| c.inputs.get("waveOfConvictionExposureType"))
+        {
+            if let Some(id) = parser.cond_id(&format!("WaveOfConviction{element}ExposureActive")) {
+                ctx.set_condition(id, true);
+            }
+        }
         let mut reservation = ReservationSummary::default();
         let mut link = crate::minion::MinionLink::default();
         if let Some(sk_db) = skills {
@@ -1441,6 +1463,8 @@ impl CalcedBase {
                 combat.self_chill = Some(crate::skill_eval::config_number(build, "conditionChilledEffect").unwrap_or(10.0));
             }
             crate::minion::add_worn_curse_effect(build, sk_db, parser, &mut mod_db);
+            crate::pipeline::count_charges(&mod_db.overlay(&[]), &parser.stats, &combat, &ctx, &mut NoopBreakdown)
+                .compare_stats(&parser.stats, &mut ctx);
             reservation = apply_global_auras_and_buffs(
                 build,
                 sk_db,
@@ -1452,7 +1476,20 @@ impl CalcedBase {
                 &mut mod_db,
             );
             combat.self_chill = combat.self_chill.or(reservation.self_chill);
-            combat.enemy_chill_effect = combat.enemy_chill_effect.max(reservation.enemy_chill.min(30.0));
+            for (stat, option) in
+                [(parser.stats.chained_count, "skillChainCount"), (parser.stats.pierced_count, "skillPierceCount")]
+            {
+                ctx.set_stat_value(stat, crate::skill_eval::config_number(build, option).unwrap_or(0.0));
+            }
+            let max_chill = {
+                let store = mod_db.overlay(&[]);
+                let raised = 30.0 + store.sum(ModType::Base, parser.stats.chill_max, &ctx, &mut NoopBreakdown);
+                store.override_val(parser.stats.chill_max, &ctx, &mut NoopBreakdown).unwrap_or(raised)
+            };
+            combat.enemy_chill_effect = combat.enemy_chill_effect.max(reservation.enemy_chill);
+            if build.game == Game::Poe1 {
+                combat.enemy_chill_effect = combat.enemy_chill_effect.min(max_chill).floor();
+            }
             combat.enemy_level = enemy.level;
             let weapon_crit =
                 mod_db.overlay(&[]).override_val(parser.stats.weapon_base_crit, &ctx, &mut NoopBreakdown);
@@ -1487,7 +1524,7 @@ impl CalcedBase {
         }
         if let Some(stat) = parser.named_multiplier("ChillEffect").filter(|_| build.game == Game::Poe1) {
             if ctx.condition(parser.conds.enemy_chilled) {
-                ctx.set_stat_value(stat, combat.enemy_chill_effect.max(15.0));
+                ctx.set_stat_value(stat, combat.enemy_chill_effect);
             }
         }
         if let (Some(db), Some(set)) = (skills, build.active_skill_set_ref()) {
@@ -1560,7 +1597,17 @@ impl CalcedBase {
         if build.game == Game::Poe1 && crate::skill_eval::config_checked(build, "conditionEnemyOnProfaneGround") {
             mod_db.add(Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Inc, 100.0).with_source(900_000));
         }
+        if crate::skill_eval::config_checked(build, "conditionEnemyCrushed") {
+            mod_db.add(Modifier::new(parser.stats.enemy_own_phys_reduction, ModType::Base, -15.0).with_source(900_000));
+        }
         apply_guardian_items(build, parser, &ctx, &mut mod_db);
+        if let Some(ConfigValue::String(element)) =
+            build.active_config_set_ref().and_then(|c| c.inputs.get("elementalArmyExposureType"))
+        {
+            if let Some(i) = ["Fire", "Cold", "Lightning"].iter().position(|e| e == element) {
+                mod_db.add(Modifier::new(parser.stats.exposure_chances[i], ModType::Base, 100.0).with_source(900_000));
+            }
+        }
 
         let bandit = build.active_config_set_ref().and_then(|c| match c.inputs.get("bandit") {
             Some(ConfigValue::String(choice)) => Some(choice.as_str()),
@@ -1587,6 +1634,12 @@ impl CalcedBase {
             }
         }
 
+        if mod_db.overlay(&[]).flag(parser.stats.armour_es_to_life, &ctx) {
+            for worn in [&mut body_def, &mut helmet_def, &mut gloves_def, &mut boots_def, &mut shield_def] {
+                let life = std::mem::take(&mut worn.energy_shield);
+                mod_db.add(Modifier::new(parser.stats.life, ModType::Base, life));
+            }
+        }
         let mut base = Self {
             game: build.game,
             rules,
@@ -1608,6 +1661,7 @@ impl CalcedBase {
             main_weapon,
             off_weapon: offhand_weapon.map(|(w, class)| (w, class.to_string())),
             movement_penalty,
+            ignores_movement_penalty: parser.cond_id("IgnoreMovementPenalties"),
             resist_penalty,
             chaos_resist_penalty,
             onslaught_scale,
@@ -1619,7 +1673,8 @@ impl CalcedBase {
             enemy,
             skill: weapon_skill,
             attribute_conds: attribute_conditions(parser),
-            accuracy_over_life: parser.cond_id("MainHandAccRatingHigherThanMaxLife"),
+            accuracy_over_life: ["Main", "Off"]
+                .map(|hand| parser.cond_id(&format!("{hand}HandAccRatingHigherThanMaxLife"))),
             main_hand_attack: parser.cond_id("MainHandAttack"),
             doubled_dual_wield_speed: parser.cond_id("DoubledInherentDualWieldingSpeed"),
             doubled_dual_wield_block: parser.cond_id("DoubledInherentDualWieldingBlock"),
@@ -1654,18 +1709,6 @@ fn other_weapon_set_builds(build: &Build) -> Vec<Build> {
         .map(|index| Build { main_socket_group: index as u32 + 1, ..build.clone() })
         .collect()
 }
-
-const NOT_BODY_LIFE_LINES: [&str; 9] = [
-    "life as physical damage",
-    "life as extra maximum energy shield",
-    "maximum life as fire damage",
-    "while on full life",
-    "while you are on full life",
-    "when on full life",
-    "when on low life",
-    "socketed gems are supported by level",
-    "void spawns' life",
-];
 
 #[derive(Default)]
 struct LocalItemAccum {
@@ -2095,7 +2138,7 @@ fn apply_config_map(
                 }
             }
             ("conditionEnemyChilledEffect", ConfigValue::Number(n)) => {
-                combat.enemy_chill_effect = (*n).clamp(0.0, 40.0);
+                combat.enemy_chill_effect = (*n).max(0.0);
             }
             ("overrideFortification", ConfigValue::Number(n)) => {
                 combat.override_fortification = Some((*n).max(0.0));
@@ -2262,6 +2305,7 @@ fn apply_config_map(
             ("conditionEnemyRareOrUnique", ConfigValue::Bool(b)) => ctx.set_condition(c.enemy_rare_or_unique, *b),
             ("conditionLowLife", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.low_life, *b);
+                combat.configured_low_life = *b;
                 if *b {
                     ctx.set_condition(c.full_life, false);
                 }
@@ -2450,9 +2494,9 @@ fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &
         if !configured && !granted {
             continue;
         }
-        for &(name, ty, value) in shrine.mods {
+        for (nth, &(name, ty, value)) in (0..).zip(shrine.mods) {
             for stat in parser.resolve_pob_stat(name, None) {
-                shrines.push(Modifier::new(stat, ty, (value * effect).floor()).with_source(730_000));
+                shrines.push(Modifier::new(stat, ty, (value * effect).floor()).with_source(730_000 + nth));
             }
         }
     }
@@ -2617,6 +2661,24 @@ fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mo
                 }
                 mod_db.add(m);
             }
+        }
+    }
+}
+
+fn apply_embraced_madness(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
+    if !parser.cond_id("AffectedByGloriousMadness").is_some_and(|id| ctx.condition(id)) {
+        return;
+    }
+    let stacks = crate::skill_eval::config_number(build, "touchedDebuffsCount").unwrap_or(10.0).min(10.0);
+    for (name, per_stack) in [
+        ("DamageTaken", 6.0),
+        ("ActionSpeed", -6.0),
+        ("FlaskEffect", -9.0),
+        ("LifeRecoveryRate", -9.0),
+        ("EnergyShieldRecoveryRate", -9.0),
+    ] {
+        for stat in parser.resolve_pob_stat(name, None) {
+            mod_db.add(Modifier::new(stat, ModType::Inc, per_stack * stacks).with_source(390_009));
         }
     }
 }

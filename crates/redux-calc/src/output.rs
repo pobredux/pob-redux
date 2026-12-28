@@ -58,6 +58,7 @@ pub struct CalcOutput {
     pub crit_multiplier: f64,
     pub speed: f64,
     pub average_hit: f64,
+    pub hit_by_type: [f64; 5],
     pub mana_cost: f64,
     pub life_cost: f64,
     pub hit_dps: f64,

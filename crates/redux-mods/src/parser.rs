@@ -337,7 +337,7 @@ impl ModParser {
             "ArmourAndEnergyShield" => out.extend([s.armour, s.energy_shield]),
             "EvasionAndEnergyShield" => out.extend([s.evasion, s.energy_shield]),
             "Body ArmourESAndArmour" => out.extend([s.armour_from_body, s.es_from_body]),
-            "Defences" => out.extend([s.armour, s.evasion, s.energy_shield, s.ward]),
+            "Defences" => out.extend([s.armour, s.evasion, s.energy_shield, s.ward, s.global_defences]),
             "DeflectionRating" => out.push(s.deflection),
             "EvasionGainAsDeflection" => out.push(s.deflection_from_evasion_pct),
             "DeflectEffect" => out.push(s.deflect_effect),
@@ -535,6 +535,7 @@ impl ModParser {
             "LuckyHits" => out.push(s.lucky_hits),
             "EvasionRatingIncreasedByOvercappedColdRes" => out.push(s.evasion_by_overcapped_cold),
             "ArmourIncreasedByOvercappedFireRes" => out.push(s.armour_by_overcapped_fire),
+            "Enemy:PhysicalDamageReduction" => out.push(s.enemy_own_phys_reduction),
             "EnemyPhysicalDamageReduction" => out.push(s.enemy_phys_reduction),
             "ChanceToIgnoreEnemyPhysicalDamageReduction" => out.push(s.ignore_phys_reduction_chance),
             "ChanceToIgnoreFireResistance" => out.push(s.ignore_fire_res_chance),
@@ -551,7 +552,9 @@ impl ModParser {
             "ExertDoubleDamageChance" => out.push(s.exert_double_damage),
             "ChillEffectIncDamageTaken" => out.push(s.chill_all_taken),
             "LifeCost" => out.push(s.life_cost),
+            "ConvertArmourESToLife" => out.push(s.armour_es_to_life),
             "LifeCostOrPerSecond" => out.push(s.any_life_cost),
+            "CostLifeInsteadOfMana" => out.push(s.cost_life_instead_of_mana),
             "HybridManaAndLifeCost_Life" => out.push(s.hybrid_life_cost),
             "BaseManaCostAsLifeCost" => out.push(s.mana_cost_as_extra_life),
             "Cost" => out.push(s.cost),
@@ -581,6 +584,13 @@ impl ModParser {
             "SelfChillEffectIsReversed" => out.push(s.self_chill_reversed),
             "SelfChillEffect" => out.push(s.self_chill_effect),
             "AccuracyVsEnemy" => out.push(s.accuracy_vs_enemy),
+            "Chain" => out.push(s.chained_count),
+            "ImpaleStacks" => out.push(s.impale_stacks_on_enemy),
+            "PiercedCount" => out.push(s.pierced_count),
+            "TotalCharges" => out.push(s.mult_total_charges),
+            "FortificationStacks" => out.push(s.mult_fortification),
+            "LowestOfArmourAndEvasion" => out.push(s.lowest_armour_evasion),
+            "LowestOfMaximumLifeAndMaximumMana" => out.push(s.lowest_life_mana),
             "Multiplier:RemovableTotalCharges" => out.push(s.mult_removable_total),
             "Multiplier:RemovableEnduranceCharge" => out.push(s.mult_removable_endurance),
             "Multiplier:RemovableFrenzyCharge" => out.push(s.mult_removable_frenzy),
@@ -764,7 +774,13 @@ impl ModParser {
             "IgniteDuration" | "EnemyIgniteDuration" => out.push(s.ignite_duration),
             "PoisonDuration" | "EnemyPoisonDuration" => out.push(s.poison_duration),
             "IgniteBurnFaster" | "IgniteFaster" => out.push(s.ignite_faster),
-            "AuraEffectOnSelf" | "SkillAuraEffectOnSelf" => out.push(s.aura_effect_on_self),
+            "AuraEffectOnSelf" => out.push(s.aura_effect_on_self),
+            "MaximumFortification" => out.push(s.max_fortification),
+            "OnslaughtEffect" => out.push(s.onslaught_effect),
+            "WarcryInfinitePower" => out.push(s.warcry_infinite_power),
+            "SapBase" => out.push(s.sap_base),
+            "EnemySapEffect" => out.push(s.enemy_sap_effect),
+            "SkillAuraEffectOnSelf" => out.push(s.own_aura_effect_on_self),
             "ShockMax" => out.push(s.shock_max),
             "ShockOverride" => out.push(s.shock_override),
             "ShockBase" => out.push(s.shock_base),
@@ -835,6 +851,9 @@ impl ModParser {
             "LifeReservePercentPerSpirit" => out.push(s.life_reserve_per_spirit),
             "ExtraExposure" => out.push(s.extra_exposure),
             "FireExposureEffect" => out.push(s.fire_exposure_effect),
+            "FireExposureChance" => out.push(s.exposure_chances[0]),
+            "ColdExposureChance" => out.push(s.exposure_chances[1]),
+            "LightningExposureChance" => out.push(s.exposure_chances[2]),
             "ColdExposureEffect" => out.push(s.cold_exposure_effect),
             "LightningExposureEffect" => out.push(s.lightning_exposure_effect),
             "WarcryPower" => out.push(s.warcry_power),
@@ -902,6 +921,13 @@ impl ModParser {
             "RageEffect" => out.push(s.rage_effect),
             "ArcaneSurgeEffect" => out.push(s.arcane_surge_effect),
             "ArcaneSurgeDamage" => out.push(s.arcane_surge_damage),
+            "ArcaneSurgeCastSpeed" => out.push(s.arcane_surge_cast_speed),
+            "ArcaneSurgeManaRegen" => out.push(s.arcane_surge_mana_regen),
+            "ArcaneSurgeCastSpeedToMovementSpeed" => out.push(s.arcane_surge_moves),
+            "FlaskEffectToArcaneSurgeEffect" => out.push(s.flask_effect_to_arcane_surge),
+            "CurseEffectOnSelf" => out.push(s.curse_effect_on_self),
+            "AvoidCurse" => out.push(s.avoid_curse),
+            "CurseImmune" => out.push(s.curse_immune),
             "EnergyBladeMinLightning" => out.push(s.energy_blade_min),
             "EnergyBladeMaxLightning" => out.push(s.energy_blade_max),
             "EnergyBladeDamage" => out.push(s.energy_blade_damage),
@@ -1572,6 +1598,7 @@ impl ModParser {
         self.register_many(
             "#% increased global defences",
             &[
+                m(s.global_defences, ModType::Inc, arg0),
                 m(s.armour, ModType::Inc, arg0),
                 m(s.evasion, ModType::Inc, arg0),
                 m(s.energy_shield, ModType::Inc, arg0),
@@ -2679,7 +2706,7 @@ impl ModParser {
                 ty: ModType::Inc,
                 value: arg0,
                 flags: ModFlags::empty(),
-                keyword_flags: KeywordFlags::empty(),
+                keyword_flags: KeywordFlags::HIT | KeywordFlags::AILMENT,
                 tags: SmallVec::from_slice(&[ModTag::Multiplier {
                     stat: s.mult_ele_ailments_on_enemy,
                     div: 1.0,
@@ -2947,10 +2974,6 @@ impl ModParser {
             m(s.intimidate_while_rage, ModType::Flag, ValueRef::Const(1.0)),
         );
         self.register_one(
-            "#% increased damage with skills that cost life",
-            m(s.damage, ModType::Inc, arg0),
-        );
-        self.register_one(
             "gain # rage on melee hit",
             m(s.can_gain_rage, ModType::Flag, ValueRef::Const(1.0)),
         );
@@ -3149,10 +3172,6 @@ impl ModParser {
             m(s.accuracy, ModType::Inc, arg0),
         );
         self.register_one(
-            "projectiles deal #% increased damage with hits and ailments for each time they have chained",
-            mf(s.damage, ModType::Inc, arg0, ModFlags::PROJECTILE),
-        );
-        self.register_one(
             "remnants you create have #% increased effect",
             m(s.remnant_effect, ModType::Inc, arg0),
         );
@@ -3190,7 +3209,7 @@ impl ModParser {
         );
         self.register_one(
             "auras from your skills have #% increased effect on you",
-            m(s.aura_effect, ModType::Inc, arg0),
+            m(s.own_aura_effect_on_self, ModType::Inc, arg0),
         );
         self.register_one(
             "chance to suppress spell damage is lucky",
@@ -3285,6 +3304,10 @@ impl ModParser {
             mf(s.min_phys_damage, ModType::More, ValueRef::NegArg(0), ModFlags::ATTACK),
         );
         self.register_one(
+            "life that would be lost by taking damage is instead reserved until you take no damage to life for # seconds",
+            m(s.damage_reserves_life, ModType::Flag, ValueRef::Const(1.0)),
+        );
+        self.register_one(
             "you have your maximum fortification",
             m(s.always_max_fortification, ModType::Flag, ValueRef::Const(1.0)),
         );
@@ -3299,13 +3322,6 @@ impl ModParser {
         self.register_one(
             "#% increased attack speed per fortification above 20",
             m(s.atk_speed_per_fort_above_20, ModType::Base, arg0),
-        );
-        self.register_many(
-            "you and nearby allies deal # to # added physical damage for each impale on enemy",
-            &[
-                m(s.phys_min_per_impale, ModType::Base, arg0),
-                m(s.phys_max_per_impale, ModType::Base, ValueRef::Arg(1)),
-            ],
         );
         self.register_one(
             "if you've impaled an enemy recently, you and nearby allies have # to armour",

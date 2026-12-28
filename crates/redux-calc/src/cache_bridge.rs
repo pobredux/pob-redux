@@ -77,10 +77,17 @@ fn register_named_multipliers(
 
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
+    parser.ensure_cond("OnlyMinion");
+    for element in ["Fire", "Cold", "Lightning"] {
+        parser.ensure_cond(&format!("WaveOfConviction{element}ExposureActive"));
+    }
     parser.ensure_condition_flag("Condition:CommandableSkill", interner);
     parser.ensure_condition_flag("Condition:CanGainFanaticism", interner);
     parser.ensure_cond("AffectedByApproachingFlames");
     parser.ensure_cond("ManaBurnPossible");
+    parser.ensure_cond("Cursed");
+    parser.ensure_cond("AffectedByVulnerability");
+    parser.ensure_multiplier("CurseOnSelf", interner);
     let overload = parser.ensure_cond("HaveElementalOverload");
     parser.register_template_if_absent(
         "you have resolute technique while you do not have elemental overload",
@@ -345,6 +352,16 @@ pub fn ingest_mod_cache(
                             break;
                         }
                     }
+                    CachedTag::StatCompare { stat, other, upper } => {
+                        has_fixed_tag = true;
+                        match (compared_stat(parser, stat), compared_stat(parser, other)) {
+                            (Some(stat), Some(other)) => tags.push(ModTag::StatCompare { stat, other, upper: *upper }),
+                            _ => {
+                                skip_mod = true;
+                                break;
+                            }
+                        }
+                    }
                     CachedTag::SkillType { skill_type, neg } => {
                         let is_channel_st = matches!(
                             (game, *skill_type),
@@ -355,7 +372,10 @@ pub fn ingest_mod_cache(
                                 id: parser.conds.is_channeled,
                                 neg: *neg,
                             });
-                        } else if *neg || matches!(*skill_type, 1..=3) {
+                        } else if *neg
+                            || matches!(*skill_type, 1..=3)
+                            || (cm.keyword_flags != 0 && map_skill_type(game, *skill_type).is_some_and(|(_, kw)| !kw.is_empty()))
+                        {
                             tags.push(ModTag::Condition {
                                 id: parser.ensure_cond(&skill_type_cond(*skill_type)),
                                 neg: *neg,
@@ -541,6 +561,25 @@ pub fn skill_name_cond(name: &str) -> String {
 
 pub fn skill_type_cond(skill_type: u32) -> String {
     format!("SkillType:{skill_type}")
+}
+
+fn compared_stat(parser: &ModParser, name: &str) -> Option<redux_mods::StatId> {
+    let s = parser.stats;
+    Some(match name {
+        "FireResistTotal" => s.fire_resist_total,
+        "ColdResistTotal" => s.cold_resist_total,
+        "LightningResistTotal" => s.lightning_resist_total,
+        "PowerCharges" => s.mult_power_charge,
+        "PowerChargesMax" => s.power_charges_max,
+        "PowerChargesMin" => s.power_charges_min,
+        "FrenzyCharges" => s.mult_frenzy_charge,
+        "FrenzyChargesMax" => s.frenzy_charges_max,
+        "FrenzyChargesMin" => s.frenzy_charges_min,
+        "EnduranceCharges" => s.mult_endurance_charge,
+        "EnduranceChargesMax" => s.endurance_charges_max,
+        "EnduranceChargesMin" => s.endurance_charges_min,
+        _ => return None,
+    })
 }
 
 pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<redux_mods::StatId> {
