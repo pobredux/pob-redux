@@ -542,8 +542,12 @@ impl CalcedBase {
             conquest = Conquest::find(build, spec, tree, bases);
             conquest.rewrite(&mut resolved_nodes);
             let granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
+            let mut jewel_rule_lines = resolved_nodes.clone();
+            if let Some(node) = forbidden_notable(build, tree) {
+                jewel_rule_lines.extend(node.stats.iter().map(|line| (node.id, line.clone())));
+            }
             let RadiusRules { conversions, scales } = if build.game == Game::Poe1 {
-                RadiusRules::read(build, parser, &resolved_nodes)
+                RadiusRules::read(build, parser, &jewel_rule_lines)
             } else {
                 RadiusRules::default()
             };
@@ -663,7 +667,7 @@ impl CalcedBase {
             apply_radius_jewels(build, spec, tree, &conquest, &granting, parser, &mut mod_db);
             if build.game == Game::Poe1 {
                 apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &node_attributes, parser, &mut mod_db);
-                apply_plain_jewel_grants(build, tree, &conquest, &granting, &resolved_nodes, parser, &mut mod_db);
+                apply_plain_jewel_grants(build, tree, &conquest, &granting, &jewel_rule_lines, parser, &mut mod_db);
             }
             if !conquest.nodes.is_empty() {
                 let devotion = parser.stats.devotion;
@@ -3058,6 +3062,23 @@ fn poe1_radius(label: Option<&str>) -> f64 {
 
 fn is_plain_jewel(jewel: &Item) -> bool {
     !matches!(jewel.rarity, redux_core::ItemRarity::Unique | redux_core::ItemRarity::Relic)
+}
+
+fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
+    let granted_by = |side: &str| {
+        build.active_jewels().into_iter().find_map(|(_, jewel)| {
+            jewel.all_mod_lines().find_map(|line| {
+                let (name, other) = line
+                    .text
+                    .trim()
+                    .strip_prefix("Allocates ")?
+                    .split_once(" if you have the matching modifier on Forbidden ")?;
+                (other == side).then(|| name.to_string())
+            })
+        })
+    };
+    let name = granted_by("Flesh")?;
+    (granted_by("Flame")? == name).then(|| tree.ascendancy_notable_by_name(&name)).flatten()
 }
 
 fn plain_jewel_line(lines: &[(u32, String)], wanted: &str) -> Option<(f64, String)> {
