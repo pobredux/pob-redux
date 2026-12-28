@@ -899,7 +899,8 @@ nothing until it closes.
   Each provider has an on/off switch; the app never starts a provider that is off and shows it as Off.
   Ollama, llama.cpp, OpenRouter and OpenAI-compatible have an Address and an API key (required for
   OpenRouter, optional for the others); OpenAI-compatible needs an Address
-  (the base URL, usually ending in /v1) before it lists models. Claude Code or Codex signed in with an
+  (the base URL, usually ending in /v1) before it lists models. An http:// address only works for this
+  computer or the local network; any other server needs https://, here and in Experimental. Claude Code or Codex signed in with an
   API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
   ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
   Code uses an `ANTHROPIC_API_KEY` in its environment even after a plan sign-in, so then the warning says

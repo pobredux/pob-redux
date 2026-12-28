@@ -118,7 +118,38 @@ fn base_url(app: &AppHandle, p: &Provider) -> Option<String> {
 }
 
 fn require_base(app: &AppHandle, p: &Provider) -> Result<String, String> {
-    base_url(app, p).ok_or_else(|| format!("{} has no address yet. Set it in Settings > Assistant.", p.label))
+    let base = base_url(app, p).ok_or_else(|| format!("{} has no address yet. Set it in Settings > Assistant.", p.label))?;
+    check_address(&base)?;
+    Ok(base)
+}
+
+/// Keys and builds may only cross the internet encrypted, so plain http is for this computer and the local network.
+pub(crate) fn check_address(address: &str) -> Result<(), String> {
+    let url = tauri::Url::parse(address).map_err(|_| "The address must start with http:// or https://.".to_string())?;
+    match url.scheme() {
+        "https" => Ok(()),
+        "http" if is_local(&url) => Ok(()),
+        "http" => Err("Use https:// for this address. http:// only works for this computer and your local network.".into()),
+        _ => Err("The address must start with http:// or https://.".into()),
+    }
+}
+
+fn is_local(url: &tauri::Url) -> bool {
+    use std::net::{IpAddr, Ipv4Addr};
+    let v4 = |ip: Ipv4Addr| {
+        let [a, b, ..] = ip.octets();
+        // 100.64.0.0/10 is what Tailscale and similar private networks hand out.
+        ip.is_loopback() || ip.is_private() || ip.is_link_local() || (a == 100 && (64..128).contains(&b))
+    };
+    let host = url.host_str().unwrap_or_default().trim_end_matches('.').to_ascii_lowercase();
+    match host.trim_matches(['[', ']']).parse::<IpAddr>() {
+        Ok(IpAddr::V4(ip)) => v4(ip),
+        Ok(IpAddr::V6(ip)) => match ip.to_ipv4_mapped() {
+            Some(ip) => v4(ip),
+            None => ip.is_loopback() || ip.is_unique_local() || ip.is_unicast_link_local(),
+        },
+        Err(_) => !host.is_empty() && (!host.contains('.') || [".localhost", ".local", ".lan", ".internal", ".home.arpa"].iter().any(|s| host.ends_with(s))),
+    }
 }
 
 fn with_key(app: &AppHandle, p: &Provider, req: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
@@ -394,8 +425,8 @@ pub(crate) fn clear_secret(app: &AppHandle, id: &str) -> Result<(), String> {
 pub fn ai_base_set(app: AppHandle, provider: String, base_url: String) -> Result<(), String> {
     let p = find(&provider)?;
     let url = base_url.trim().trim_end_matches('/').to_string();
-    if !url.is_empty() && !url.starts_with("http://") && !url.starts_with("https://") {
-        return Err("base URL must start with http:// or https://".into());
+    if !url.is_empty() {
+        check_address(&url)?;
     }
     let state = app.state::<AiState>();
     let snapshot = {
@@ -726,7 +757,7 @@ pub async fn ai_chat_stream(
 
 #[cfg(test)]
 mod tests {
-    use super::{effort_capable, find, PROVIDERS};
+    use super::{check_address, effort_capable, find, PROVIDERS};
 
     #[test]
     fn only_known_providers_resolve() {
@@ -740,10 +771,43 @@ mod tests {
     }
 
     #[test]
+    fn plain_http_stays_on_the_local_network() {
+        for ok in [
+            "https://api.example.com/v1",
+            "http://localhost:11434/v1",
+            "http://127.0.0.1:8080",
+            "http://[::1]:8080",
+            "http://192.168.1.20:4000/v1",
+            "http://10.0.0.2",
+            "http://100.100.4.2:8000",
+            "http://[fd00::2]:8000",
+            "http://gpu-box:8009",
+            "http://nas.local/v1",
+        ] {
+            assert!(check_address(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "http://api.example.com/v1",
+            "http://8.8.8.8",
+            "http://100.128.0.1",
+            "http://localhost.example.com",
+            "http://localhost@example.com/v1",
+            "http://127.0.0.1.example.com",
+            "http://[2001:db8::1]",
+            "http://[::ffff:8.8.8.8]",
+            "ftp://localhost",
+            "localhost:8080",
+            "",
+        ] {
+            assert!(check_address(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn every_default_base_is_absolute() {
         for p in PROVIDERS {
             let Some(base) = p.default_base else { continue };
-            assert!(base.starts_with("http://") || base.starts_with("https://"), "{} has a relative base", p.id);
+            assert!(check_address(base).is_ok(), "{}", p.id);
             assert!(!base.ends_with('/'), "{} base has a trailing slash", p.id);
         }
     }
