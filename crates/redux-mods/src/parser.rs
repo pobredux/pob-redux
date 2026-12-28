@@ -814,6 +814,31 @@ impl ModParser {
             "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
             "Multiplier:ConsumedFrenzyChargeEffect" => out.push(s.consumed_frenzy_charge_effect),
             "Multiplier:ConsumedPowerChargeEffect" => out.push(s.consumed_power_charge_effect),
+            "IgniteToChaos" => out.push(s.ignite_to_chaos),
+            "BleedToFire" => out.push(s.bleed_to_fire),
+            "AbyssalWastingEffect" => out.push(s.abyssal_wasting_effect),
+            "AbyssalScaled:Enemy:FireResist" => out.push(s.abyssal_fire_resist),
+            "AbyssalScaled:Enemy:ColdResist" => out.push(s.abyssal_cold_resist),
+            "AbyssalScaled:Enemy:LightningResist" => out.push(s.abyssal_lightning_resist),
+            "BleedDurationBase" => out.push(s.bleed_duration_base),
+            "CanPoison" => out.push(s.can_poison),
+            "CanBleed" => out.push(s.can_bleed),
+            "LightningCanBleed" => out.push(s.lightning_can_bleed),
+            "ColdCanBleed" => out.push(s.cold_can_bleed),
+            "FireCanBleed" => out.push(s.fire_can_bleed),
+            "ChaosCanBleed" => out.push(s.chaos_can_bleed),
+            "HazardRearmChance" => out.push(s.hazard_rearm_chance),
+            "CanCreateHazards" => out.push(s.can_create_hazards),
+            "BlockChancePerTenPercentMana" => out.push(s.block_per_ten_pct_mana),
+            "ManaHeldPercent" => out.push(s.mana_held_percent),
+            "MaxBlockIfNotBlockedRecently" => out.push(s.max_block_if_not_blocked),
+            "Enemy:Condition:Crushed" => out.push(s.enemy_crushed),
+            "Condition:RageSpellDamage" => out.push(s.rage_spell_damage),
+            "UseFacebreakerItemDamage" => out.push(s.use_facebreaker_damage),
+            "FacebreakerPhysicalMin" => out.push(s.facebreaker_phys_min),
+            "FacebreakerPhysicalMax" => out.push(s.facebreaker_phys_max),
+            "FacebreakerFireMin" => out.push(s.facebreaker_fire_min),
+            "FacebreakerFireMax" => out.push(s.facebreaker_fire_max),
             "Enemy:LifeReservationPercent" => out.push(s.enemy_life_reserved),
             "CannotUseCharms" => out.push(s.cannot_use_charms),
             "Enemy:IgnoreArmour" => out.push(s.enemy_ignored_armour),
@@ -952,6 +977,7 @@ impl ModParser {
             "OverexertionExertAverageIncrease" => out.push(s.overexertion_more),
             "EchoesExertAverageIncrease" => out.push(s.echoes_exert_more),
             "FistOfWarDamageMultiplier" => out.push(s.fist_of_war_more),
+            "AilmentChance" => out.extend([s.bleed_chance, s.poison_chance, s.ignite_chance, s.shock_chance]),
             "AilmentMagnitude" | "AilmentEffect" => out.push(s.ailment_magnitude),
             "AilmentDuration" | "EnemyAilmentDuration" | "DamagingAilmentDuration" => {
                 out.push(s.ailment_duration)
@@ -1795,7 +1821,10 @@ impl ModParser {
         self.register_one("#% to damage over time multiplier", m(s.dot_multiplier, ModType::Base, arg0));
         self.register_one("#% increased totem damage", mf(s.damage, ModType::Inc, arg0, ModFlags::TOTEM));
         self.register_one("#% increased totem life", m(s.totem_life, ModType::Inc, arg0));
-        self.register_one("#% increased trap damage", mf(s.damage, ModType::Inc, arg0, ModFlags::TRAP));
+        self.register_one("#% increased trap damage", ModTemplate {
+            keyword_flags: KeywordFlags::TRAP,
+            ..m(s.damage, ModType::Inc, arg0)
+        });
         self.register_one("#% increased mine damage", mf(s.damage, ModType::Inc, arg0, ModFlags::MINE));
         self.register_one("#% increased trap throwing speed", m(s.trap_throwing_speed, ModType::Inc, arg0));
         self.register_one("#% increased mine laying speed", m(s.mine_laying_speed, ModType::Inc, arg0));
@@ -1819,7 +1848,6 @@ impl ModParser {
         self.register_one("#% of damage taken recouped as life", m(s.life_recoup, ModType::Base, arg0));
         self.register_one("#% increased amount of life leeched", m(s.life_leech, ModType::Inc, arg0));
         self.register_one("#% of attack damage leeched as life", mf(s.life_leech, ModType::Base, arg0, ModFlags::ATTACK));
-        self.register_one("#% increased chance to inflict ailments", m(s.ailment_chance, ModType::Inc, arg0));
         self.register_one("#% increased bleeding duration", m(s.bleed_duration, ModType::Inc, arg0));
         self.register_one("#% increased poison duration", m(s.poison_duration, ModType::Inc, arg0));
         self.register_one("#% increased elemental ailment threshold", m(s.ailment_threshold, ModType::Inc, arg0));

@@ -6,7 +6,7 @@ use crate::{ItemBaseDef, Result, RuneIndex, TimelessData};
 
 #[derive(Clone, Debug, Default)]
 pub struct ItemBaseIndex {
-    by_name: FxHashMap<String, ItemBaseDef>,
+    by_name: FxHashMap<String, Vec<ItemBaseDef>>,
     names_desc: Vec<String>,
     cluster_notable_order: FxHashMap<String, u32>,
     pub timeless: std::sync::Arc<TimelessData>,
@@ -32,7 +32,7 @@ fn load_charm_empowerments(bases_dir: &Path) -> FxHashMap<String, Vec<String>> {
 
 impl ItemBaseIndex {
     pub fn load_from_bases_dir(dir: &Path) -> Result<Self> {
-        let mut by_name = FxHashMap::default();
+        let mut by_name: FxHashMap<String, Vec<ItemBaseDef>> = FxHashMap::default();
         if !dir.is_dir() {
             return Ok(Self {
                 by_name,
@@ -46,8 +46,11 @@ impl ItemBaseIndex {
             }
             let src = std::fs::read_to_string(&path)?;
             for def in parse_bases_lua(&src) {
-                by_name.insert(def.name.to_ascii_lowercase(), def);
+                by_name.entry(def.name.to_ascii_lowercase()).or_default().push(def);
             }
+        }
+        for same_name in by_name.values_mut() {
+            same_name.sort_by(|a, b| (a.hidden, a.req_level, &a.id).cmp(&(b.hidden, b.req_level, &b.id)));
         }
         let mut names_desc: Vec<String> = by_name.keys().cloned().collect();
         names_desc.sort_by_key(|k| std::cmp::Reverse(k.len()));
@@ -72,14 +75,45 @@ impl ItemBaseIndex {
     }
 
     pub fn get(&self, base_name: &str) -> Option<&ItemBaseDef> {
+        self.same_name(base_name)?.first()
+    }
+
+    pub fn for_item(&self, item: &redux_core::Item) -> Option<&ItemBaseDef> {
+        let candidates = self.same_name(&item.base_name)?;
+        if candidates.len() < 2 {
+            return candidates.first();
+        }
+        let saved_id = item.raw.lines().find_map(|line| line.trim().strip_prefix("Base Type Id: "));
+        if let Some(saved) = candidates.iter().find(|base| Some(base.id.as_str()) == saved_id) {
+            return Some(saved);
+        }
+        let lines: Vec<String> = item.raw.lines().map(implicit_match_key).collect();
+        let score = |base: &ItemBaseDef| {
+            let implicits: i32 = base
+                .implicits
+                .iter()
+                .map(|line| if lines.contains(&implicit_match_key(line)) { 1 } else { -1 })
+                .sum();
+            let level = match item.level_req.cmp(&base.req_level.max(1)) {
+                _ if item.level_req == 0 => 0,
+                std::cmp::Ordering::Equal => 1,
+                std::cmp::Ordering::Less => -1,
+                std::cmp::Ordering::Greater => 0,
+            };
+            implicits + level
+        };
+        candidates.iter().rev().max_by_key(|base| score(base))
+    }
+
+    fn same_name(&self, base_name: &str) -> Option<&[ItemBaseDef]> {
         let lower = base_name.to_ascii_lowercase();
         if let Some(exact) = self.by_name.get(&lower) {
-            return Some(exact);
+            return Some(exact.as_slice());
         }
         // Magic items carry prefix/suffix words around the base name (e.g. "Alchemist's Quicksilver Flask of the Cheetah").
         for cand in &self.names_desc {
             if cand.len() >= 5 && lower.contains(cand.as_str()) {
-                return self.by_name.get(cand);
+                return self.by_name.get(cand).map(Vec::as_slice);
             }
         }
         None
@@ -132,6 +166,11 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             def.item_class = v;
         } else if line.starts_with("req = {") {
             def.req_str = extract_num(line, " str = ").map_or(0, |v| v as u32);
+            def.req_level = extract_num(line, " level = ").map_or(0, |v| v as u32);
+        } else if line == "hidden = true," {
+            def.hidden = true;
+        } else if let Some(implicit) = line.strip_prefix("implicit = \"").and_then(|rest| rest.strip_suffix("\",")) {
+            def.implicits = implicit.split("\\n").map(str::to_string).collect();
         } else if line.starts_with("armour = {") {
             if let Some(a) = extract_num(line, "Armour = ") {
                 let u = a.round() as u32;
@@ -178,6 +217,7 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
         } else if line.starts_with("flask = {") {
             def.flask_life = extract_num(line, " life = ").unwrap_or(0.0);
             def.flask_mana = extract_num(line, " mana = ").unwrap_or(0.0);
+            def.flask_charges = extract_num(line, "chargesMax = ").unwrap_or(0.0);
             if let Some(buffs) = extract_str_list(line, "buff = {") {
                 def.flask_buffs = buffs;
             }
@@ -195,6 +235,22 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
         }
     }
     out
+}
+
+fn implicit_match_key(line: &str) -> String {
+    let mut out = String::with_capacity(line.len());
+    let mut depth = 0;
+    for c in line.trim().chars() {
+        match c {
+            '{' => depth += 1,
+            '}' => depth -= 1,
+            _ if depth > 0 => {}
+            '0'..='9' | '.' if out.ends_with('#') => {}
+            '0'..='9' => out.push('#'),
+            _ => out.push(c.to_ascii_lowercase()),
+        }
+    }
+    out.replace("(#-#)", "#")
 }
 
 fn extract_str(line: &str, prefix: &str) -> Option<String> {

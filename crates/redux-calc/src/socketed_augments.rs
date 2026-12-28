@@ -97,12 +97,12 @@ impl AugmentEffect {
 }
 
 fn augment_lines(item: &Item, bases: &ItemBaseIndex) -> Option<Vec<AugmentLine>> {
-    let base = bases.get(&item.base_name)?;
+    let base = bases.for_item(item)?;
     let class = base.item_class.to_ascii_lowercase();
     let is_shield = base.tags.iter().any(|t| t == "shield");
     let mut broad = match class.as_str() {
         "wand" | "staff" | "sceptre" => Some("caster"),
-        _ if base.phys_min.is_some() => Some("weapon"),
+        _ if base.attack_rate.is_some() => Some("weapon"),
         _ if ARMOUR_CLASSES.contains(&class.as_str()) => Some("armour"),
         _ => None,
     };

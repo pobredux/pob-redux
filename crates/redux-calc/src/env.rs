@@ -224,6 +224,8 @@ pub struct SkillInput {
     pub brand_base_freq: f64,
     pub is_shield_skill: bool,
     pub is_grenade: bool,
+    pub aggravates_bleeding: bool,
+    pub triggered_by_trap: bool,
     pub base_poison_duration: f64,
     pub no_hit_damage: bool,
     pub heavy_stun_boost_rate: f64,
@@ -372,6 +374,8 @@ impl Default for SkillInput {
             brand_base_freq: 0.0,
             is_shield_skill: false,
             is_grenade: false,
+            aggravates_bleeding: false,
+            triggered_by_trap: false,
             base_poison_duration: 2.0,
             no_hit_damage: false,
             heavy_stun_boost_rate: 0.0,
@@ -467,6 +471,9 @@ pub struct CalcedBase {
     pub boosted: Option<CondId>,
     pub empowered: Option<CondId>,
     pub leeching_energy_shield: Option<CondId>,
+    pub bleed_aggravated: Option<CondId>,
+    pub enemy_slowed: Option<CondId>,
+    pub maximum_rage: Option<CondId>,
     pub mana_burn_possible: Option<CondId>,
     pub minion: Option<Box<crate::minion::MinionBase>>,
     pub ally_lives: crate::ally_life::AllyLives,
@@ -758,7 +765,7 @@ impl CalcedBase {
                 Some(j) => jewel_effect_scale(build, tree, bases, &jewels, jewels[j].0, item),
                 None => socketed_abyss_scale(&equipped, slot),
             };
-            let base_def = bases.and_then(|idx| idx.get(&item.base_name));
+            let base_def = bases.and_then(|idx| idx.for_item(item));
             if slot.starts_with("Flask") {
                 active_flasks.push((slot, item, base_def));
                 continue;
@@ -803,7 +810,7 @@ impl CalcedBase {
             if is_shield {
                 using_shield = true;
             } else if matches!(slot, "Weapon 2" | "Weapon 2 Swap" | "Weapon 2 Set 3")
-                && base_def.is_some_and(|b| b.phys_min.is_some())
+                && base_def.is_some_and(|b| b.attack_rate.is_some())
             {
                 has_weapon2_weapon = true;
             }
@@ -984,7 +991,6 @@ impl CalcedBase {
                 }
                 for mut m in parsed.mods {
                     count_own_sockets(&mut m, parser, item);
-                    let held_scaled = held_scale.is_some();
                     if let (Some(generic), Some(hand)) = (generic_hand, slot_hand) {
                         for tag in &mut m.tags {
                             if let ModTag::Condition { id, .. } = tag {
@@ -1009,7 +1015,7 @@ impl CalcedBase {
                     if is_ring || is_amulet || is_quiver || matches!(slot, "Gloves" | "Boots") {
                         item_mods_added.push(m.clone());
                     }
-                    if held_scaled {
+                    if held_scale.is_some() {
                         held_mods.push(m);
                     } else {
                         mod_db.add(m);
@@ -1017,16 +1023,12 @@ impl CalcedBase {
                 }
             }
             if let Some(change) = held_scale {
-                for m in sum_alike(held_mods) {
+                for mut m in sum_alike(held_mods) {
                     if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                        let share = Modifier { value: scale_buff_value("", m.value, change), ..m.clone() };
-                        if is_focus {
-                            mod_db.add(m);
-                        }
-                        mod_db.add(share);
-                    } else {
-                        mod_db.add(m);
+                        let share = scale_buff_value("", m.value, change);
+                        m.value = if is_focus { m.value + share } else { share };
                     }
+                    mod_db.add(m);
                 }
             }
             if is_ring {
@@ -1263,6 +1265,9 @@ impl CalcedBase {
             enemy.is_boss = true;
         }
 
+        if let Some(stat) = parser.named_multiplier("MergedFragments") {
+            ctx.set_stat_value(stat, 1.0);
+        }
         for name in ["Effective", "Combat", "Buffed"] {
             if let Some(id) = parser.cond_id(name) {
                 ctx.set_condition(id, true);
@@ -1286,6 +1291,21 @@ impl CalcedBase {
             ctx.set_condition(id, enemy.is_boss && !lesser);
         }
 
+        if let Some(stat) = parser.named_multiplier("LifeFlaskRecovery") {
+            let life = |(_, flask, base): &(&str, &Item, Option<&ItemBaseDef>)| {
+                base.map_or(0.0, |base| base.flask_life * local_recovery(flask))
+            };
+            ctx.set_stat_value(stat, active_flasks.iter().map(life).fold(0.0, f64::max));
+        }
+        for &(slot, flask, base) in &active_flasks {
+            let Some(base) = base else { continue };
+            for (kind, amount) in [("Life", base.flask_life), ("Mana", base.flask_mana)] {
+                let var = format!("{kind}{}MaxCharges", slot.replace(' ', ""));
+                if let Some(stat) = parser.named_multiplier(&var).filter(|_| amount > 0.0) {
+                    ctx.set_stat_value(stat, max_flask_charges(flask, base));
+                }
+            }
+        }
         let mut max_life_flask_recovery = 0.0f64;
         apply_embraced_madness(build, parser, &ctx, &mut mod_db);
         if crate::skill_eval::config_checked(build, "buffAlchemistsGenius") {
@@ -1684,9 +1704,10 @@ impl CalcedBase {
             mod_db.add(Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Inc, 100.0).with_source(900_000));
         }
         if crate::skill_eval::config_checked(build, "conditionEnemyCrushed") {
-            mod_db.add(Modifier::new(parser.stats.enemy_own_phys_reduction, ModType::Base, -15.0).with_source(900_000));
+            mod_db.add(Modifier::new(parser.stats.enemy_crushed, ModType::Flag, 1.0).with_source(900_000));
         }
         apply_guardian_items(build, parser, &ctx, &mut mod_db);
+        apply_abyssal_wasting(parser, &ctx, &mut mod_db);
         if let Some(ConfigValue::String(element)) =
             build.active_config_set_ref().and_then(|c| c.inputs.get("elementalArmyExposureType"))
         {
@@ -1768,6 +1789,9 @@ impl CalcedBase {
             boosted: parser.cond_id("Boosted"),
             empowered: parser.cond_id("Empowered"),
             leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),
+            bleed_aggravated: parser.cond_id("EnemyBleedAggravated"),
+            enemy_slowed: parser.cond_id("EnemySlowed"),
+            maximum_rage: parser.cond_id("HaveMaximumRage"),
             mana_burn_possible: parser.cond_id("ManaBurnPossible"),
             minion: None,
             ally_lives: Default::default(),
@@ -2007,6 +2031,23 @@ fn apply_local_armour_mod(
             true
         }
         _ => false,
+    }
+}
+
+fn apply_abyssal_wasting(parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
+    let s = &parser.stats;
+    let inc = mod_db.overlay(&[]).sum(ModType::Inc, s.abyssal_wasting_effect, ctx, &mut NoopBreakdown);
+    for (granted, stat) in [
+        (s.abyssal_fire_resist, s.enemy_fire_resist),
+        (s.abyssal_cold_resist, s.enemy_cold_resist),
+        (s.abyssal_lightning_resist, s.enemy_lightning_resist),
+    ] {
+        for mut grant in mod_db.slice(granted).to_vec() {
+            grant.stat = stat;
+            let scaled = (grant.value * (100.0 + inc)).round() / 100.0;
+            grant.value = scaled.trunc();
+            mod_db.add(grant);
+        }
     }
 }
 
@@ -2444,7 +2485,7 @@ fn sum_alike(mods: Vec<Modifier>) -> Vec<Modifier> {
     for m in mods {
         let key = format!("{:?}", (m.stat, m.ty, m.flags, m.keyword_flags, &m.tags));
         match out.iter_mut().find(|(k, _)| *k == key) {
-            Some((_, same)) if matches!(m.ty, ModType::Base | ModType::Inc) => same.value += m.value,
+            Some((_, same)) if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) => same.value += m.value,
             _ => out.push((key, m)),
         }
     }
@@ -2507,7 +2548,7 @@ fn apply_charm_buffs(
         return;
     }
     for &&(_, item) in charms.iter().take(slots) {
-        let Some(base) = bases.and_then(|idx| idx.get(&item.base_name)) else { continue };
+        let Some(base) = bases.and_then(|idx| idx.for_item(item)) else { continue };
         let own_lines: Vec<String> = item
             .all_mod_lines()
             .map(|line| line.text.trim())
@@ -2590,8 +2631,7 @@ fn set_mote_counts(set: &redux_core::SkillSet, db: &SkillDatabase, parser: &ModP
     }
 }
 
-fn flask_guard(flask: &Item, base: &ItemBaseDef, store: &redux_mods::LayeredModStore, s: &WellKnownStats, ctx: &EvalContext) -> Option<[Modifier; 2]> {
-    let sink = &mut NoopBreakdown;
+fn local_recovery(flask: &Item) -> f64 {
     let mut local = (0.0, 1.0);
     for line in flask.all_mod_lines() {
         let (norm, nums) = normalize_numbers(&line.text.trim().to_ascii_lowercase());
@@ -2607,7 +2647,27 @@ fn flask_guard(flask: &Item, base: &ItemBaseDef, store: &redux_mods::LayeredModS
             _ => {}
         }
     }
-    let total = (1.0 + f64::from(flask.quality) / 100.0) * (1.0 + local.0 / 100.0) * local.1;
+    (1.0 + f64::from(flask.quality) / 100.0) * (1.0 + local.0 / 100.0) * local.1
+}
+
+fn max_flask_charges(flask: &Item, base: &ItemBaseDef) -> f64 {
+    let (mut flat, mut increased) = (0.0, 0.0);
+    for line in flask.all_mod_lines() {
+        let (norm, nums) = normalize_numbers(&line.text.trim().to_ascii_lowercase());
+        let amount = nums.first().copied().unwrap_or(0.0);
+        match norm.as_str() {
+            "#% increased charges" | "#% increased maximum charges" => increased += amount,
+            "#% reduced charges" => increased -= amount,
+            "# to maximum charges" => flat += amount,
+            _ => {}
+        }
+    }
+    (base.flask_charges + flat) * (1.0 + increased / 100.0)
+}
+
+fn flask_guard(flask: &Item, base: &ItemBaseDef, store: &redux_mods::LayeredModStore, s: &WellKnownStats, ctx: &EvalContext) -> Option<[Modifier; 2]> {
+    let sink = &mut NoopBreakdown;
+    let total = local_recovery(flask);
     let duration = 1.0 + store.sum(ModType::Inc, s.flask_duration, ctx, sink) / 100.0;
     let from_regen =
         if store.flag(s.mana_regen_to_flask_mana, ctx) { store.sum(ModType::Inc, s.mana_regen, ctx, sink) } else { 0.0 };

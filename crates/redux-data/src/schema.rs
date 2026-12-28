@@ -63,6 +63,10 @@ pub struct ItemBaseDef {
     pub flask_life: f64,
     #[serde(default)]
     pub flask_mana: f64,
+    #[serde(default)]
+    pub flask_charges: f64,
+    #[serde(default)]
+    pub hidden: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]

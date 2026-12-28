@@ -164,7 +164,7 @@ impl ModDb {
     }
 }
 
-const SKILL_SOURCES: std::ops::Range<u32> = 400_000..450_000;
+pub const SKILL_SOURCES: std::ops::Range<u32> = 400_000..450_000;
 
 fn nearest_percent(multiplier: f64) -> f64 {
     (multiplier * 100.0 + 0.5).floor() / 100.0

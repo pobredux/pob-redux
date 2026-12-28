@@ -249,7 +249,7 @@ pub fn apply_gear_state(
     let mut off: Option<(bool, String)> = None;
     let mut slots: FxHashMap<&str, &Item> = FxHashMap::default();
     for &(raw_slot, item) in &equipped {
-        let base = bases.and_then(|b| b.get(&item.base_name));
+        let base = bases.and_then(|b| b.for_item(item));
         let slot = canonical_slot(raw_slot);
         if slot.starts_with("Flask") {
             if base.is_some_and(|b| b.item_class == "Tincture") {

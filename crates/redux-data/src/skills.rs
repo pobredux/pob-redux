@@ -14,10 +14,29 @@ pub struct GemInfo {
     pub secondary_granted_effect_id: Option<String>,
     pub additional_granted_effect_id: Option<String>,
     pub further_granted_effect_ids: Vec<String>,
+    pub granted_effect_display_order: Vec<usize>,
     pub is_support: bool,
     pub is_vaal: bool,
     pub attributes: [bool; 3],
     pub tags: FxHashSet<String>,
+}
+
+impl GemInfo {
+    fn displayed_effect_ids(&self) -> Vec<&String> {
+        let mut rest: Vec<Option<&String>> = std::iter::once(&self.granted_effect_id)
+            .chain(&self.secondary_granted_effect_id)
+            .chain(&self.additional_granted_effect_id)
+            .chain(&self.further_granted_effect_ids)
+            .map(Some)
+            .collect();
+        let mut shown = Vec::with_capacity(rest.len());
+        for (slot, &index) in self.granted_effect_display_order.iter().enumerate() {
+            let picked = if rest.get(index).is_some_and(Option::is_some) { index } else { slot };
+            shown.extend(rest.get_mut(picked).and_then(Option::take));
+        }
+        shown.extend(rest.into_iter().flatten());
+        shown
+    }
 }
 
 impl GemInfo {
@@ -53,6 +72,7 @@ impl GemInfo {
 pub enum SkillModTag {
     Condition { var: String, neg: bool },
     AnyCondition { vars: Vec<String>, neg: bool },
+    AnySkillType(Vec<String>),
     Multiplier { var: String, div: f64, limit: Option<f64> },
     PerStat { stat: String, div: f64 },
     TotalLimit(f64),
@@ -204,6 +224,7 @@ pub struct GrantedEffectDef {
     pub add_skill_types: Vec<String>,
     pub require_skill_types: Vec<String>,
     pub exclude_skill_types: Vec<String>,
+    pub gem_families: Vec<String>,
     pub weapon_types: Vec<String>,
     pub cannot_be_supported: bool,
     pub color: u8,
@@ -644,12 +665,7 @@ impl SkillDatabase {
             .filter(|g| g.granted_effect_id == effect_id)
             .or_else(|| self.gem_for_effect(gem_id, effect_id))
             .into_iter()
-            .flat_map(|g| {
-                std::iter::once(&g.granted_effect_id)
-                    .chain(&g.secondary_granted_effect_id)
-                    .chain(&g.additional_granted_effect_id)
-                    .chain(&g.further_granted_effect_ids)
-            })
+            .flat_map(GemInfo::displayed_effect_ids)
             .filter_map(move |id| {
                 variant_id
                     .and_then(|v| v.strip_prefix("Vaal"))
@@ -945,6 +961,9 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
             .find_map(|n| extract_str_field(line, &format!("additionalGrantedEffectId{n} = \"")))
         {
             g.further_granted_effect_ids.push(v);
+        } else if let Some(order) = line.strip_prefix("grantedEffectDisplayOrder = {") {
+            g.granted_effect_display_order =
+                order.split(['}', ',']).filter_map(|index| index.trim().parse().ok()).collect();
         } else if let Some(v) = extract_num_field(line, "reqStr = ") {
             g.attributes[0] = v > 0.0;
         } else if let Some(v) = extract_num_field(line, "reqDex = ") {
@@ -1197,7 +1216,13 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                     }
                 }
             } else if let Some(inner) = line.strip_prefix("flag(") {
-                if !inner.contains("GlobalEffect") && !has_unhandled_skill_tag(inner) {
+                if extract_global_effect(inner).as_deref() == Some("Buff") {
+                    eff.base_mods.extend(extract_between(inner, "\"", "\"").map(|name| SkillModMapping::Flag {
+                        name: name.to_string(),
+                        global_effect: Some("Buff".to_string()),
+                        tags: part_and_condition_tags(inner),
+                    }));
+                } else if !inner.contains("GlobalEffect") && !has_unhandled_skill_tag(inner) {
                     if let Some(fname) = extract_between(inner, "\"", "\"") {
                         eff.base_mod_flags.push(fname.to_string());
                     }
@@ -1382,6 +1407,8 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.require_skill_types = skill_type_names(line);
             } else if line.starts_with("excludeSkillTypes = {") {
                 eff.exclude_skill_types = skill_type_names(line);
+            } else if line.starts_with("gemFamily = {") {
+                eff.gem_families = line.split('"').skip(1).step_by(2).map(str::to_string).collect();
             }
         }
         if let Some(v) = extract_num_field(line, "baseEffectiveness = ") {
@@ -1492,6 +1519,8 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
     let mut cur_mult = 1.0f64;
     let mut cur_added = 0.0f64;
     let mut cur_val: Option<f64> = None;
+    let mut group_start = 0;
+    let mut in_group = false;
 
     let mut lines = src.lines();
     while let Some(first) = lines.next() {
@@ -1501,7 +1530,10 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
             raw.push(' ');
             raw.push_str(next.trim());
         }
-        let raw = raw.replace("limitVar = \"StoicismCap\"", "limit = 30");
+        let raw = raw
+            .replace("limitVar = \"StoicismCap\"", "limit = 30")
+            .replace(", limitVar = \"InevitableCritCap\", limitTotal = true", "")
+            .replace(", limitVar = \"InevitableCritMultCap\", limitNegTotal = true", "");
         let requoted;
         let line = match raw.trim().strip_prefix("['").and_then(|rest| rest.split_once("']")) {
             Some((key, rest)) => {
@@ -1526,8 +1558,11 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
         }
         if line.starts_with("[\"") && line.contains("\"] = {") {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, [cur_div, cur_mult, cur_added], cur_val, keep_empty);
+                apply_stat_scale(&mut current_items[group_start..], [cur_div, cur_mult, cur_added], cur_val);
+                finish_stat_map_entry(&mut map, k, &mut current_items, keep_empty);
             }
+            group_start = 0;
+            in_group = false;
             current_key = extract_between(line, "[\"", "\"]").map(str::to_string);
             current_items.clear();
             cur_div = 1.0;
@@ -1539,9 +1574,26 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
         if current_key.is_none() {
             continue;
         }
+        if line == "{" {
+            apply_stat_scale(&mut current_items[group_start..], [cur_div, cur_mult, cur_added], cur_val);
+            group_start = current_items.len();
+            in_group = true;
+            [cur_div, cur_mult, cur_added] = [1.0, 1.0, 0.0];
+            cur_val = None;
+            continue;
+        }
+        if in_group && (line == "}," || line == "}") {
+            apply_stat_scale(&mut current_items[group_start..], [cur_div, cur_mult, cur_added], cur_val);
+            group_start = current_items.len();
+            in_group = false;
+            [cur_div, cur_mult, cur_added] = [1.0, 1.0, 0.0];
+            cur_val = None;
+            continue;
+        }
         if line == "}," || line == "}" {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, [cur_div, cur_mult, cur_added], cur_val, keep_empty);
+                apply_stat_scale(&mut current_items[group_start..], [cur_div, cur_mult, cur_added], cur_val);
+                finish_stat_map_entry(&mut map, k, &mut current_items, keep_empty);
             }
             continue;
         }
@@ -1572,7 +1624,8 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
         }
     }
     if let Some(k) = current_key.take() {
-        finish_stat_map_entry(&mut map, k, &mut current_items, [cur_div, cur_mult, cur_added], cur_val, keep_empty);
+        apply_stat_scale(&mut current_items[group_start..], [cur_div, cur_mult, cur_added], cur_val);
+        finish_stat_map_entry(&mut map, k, &mut current_items, keep_empty);
     }
     map
 }
@@ -1581,16 +1634,14 @@ fn finish_stat_map_entry(
     map: &mut FxHashMap<String, Vec<SkillModMapping>>,
     key: String,
     items: &mut Vec<SkillModMapping>,
-    [div, mult, added]: [f64; 3],
-    override_val: Option<f64>,
     keep_empty: bool,
 ) {
-    if items.is_empty() {
-        if keep_empty {
-            map.insert(key, Vec::new());
-        }
-        return;
+    if keep_empty || !items.is_empty() {
+        map.insert(key, std::mem::take(items));
     }
+}
+
+fn apply_stat_scale(items: &mut [SkillModMapping], [div, mult, added]: [f64; 3], override_val: Option<f64>) {
     for item in items.iter_mut() {
         match item {
             SkillModMapping::Mod {
@@ -1616,7 +1667,6 @@ fn finish_stat_map_entry(
             SkillModMapping::Flag { .. } | SkillModMapping::GemProperty { .. } => {}
         }
     }
-    map.insert(key, std::mem::take(items));
 }
 
 fn parse_gem_property(inner: &str) -> Option<SkillModMapping> {
@@ -1857,6 +1907,11 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 }
             }
             "ModFlagOr" => {}
+            "SkillType" if arg.contains("skillTypeList") && !arg.contains("neg = true") => {
+                let names = arg.split("SkillType.").skip(1);
+                let ident = |name: &str| name.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                tags.push(SkillModTag::AnySkillType(names.map(ident).collect()));
+            }
             "SkillType" => {
                 let name = arg.split_once("SkillType.")?.1;
                 tags.push(SkillModTag::SkillType {

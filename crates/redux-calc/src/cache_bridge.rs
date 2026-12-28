@@ -61,11 +61,17 @@ fn register_named_multipliers(
     for slot in ["Helmet", "Gloves", "Boots"] {
         parser.ensure_multiplier(&format!("StrRequirementsOn{slot}"), interner);
     }
-    for var in ["SummonedMinion", "NonVaalSummonedMinion"] {
+    for var in ["SummonedMinion", "NonVaalSummonedMinion", "SecondsSinceInevitableCrit", "MergedFragments", "LifeFlaskRecovery"] {
         parser.ensure_multiplier(var, interner);
     }
     for m in cache.entries.iter().flat_map(|e| &e.mods).filter(|m| redux_mods::parser::is_minion_limit(&m.name)) {
         parser.ensure_multiplier(&m.name, interner);
+    }
+    for kind in ["Life", "Mana"] {
+        for slot in 1..=2 {
+            parser.ensure_multiplier(&format!("{kind}Flask{slot}MaxCharges"), interner);
+        }
+        parser.ensure_multiplier(&format!("{kind}FlaskChargeConsumed"), interner);
     }
     for limit in ["ActiveMinionLimit", "ActivePhantasmLimit", "ActiveSentinelOfPurityLimit"] {
         parser.ensure_multiplier(limit, interner);
@@ -82,6 +88,7 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
         parser.ensure_cond(&format!("WaveOfConviction{element}ExposureActive"));
     }
     parser.ensure_condition_flag("Condition:CommandableSkill", interner);
+    parser.ensure_condition_flag("Condition:Shapeshifted", interner);
     parser.ensure_condition_flag("Condition:CanGainFanaticism", interner);
     parser.ensure_cond("AffectedByApproachingFlames");
     for buff in ["Haste", "HeraldofAgony", "HeraldofPurity", "HeraldofPlague", "HeraldofBlood"] {
@@ -105,6 +112,8 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
     );
     parser.ensure_condition_flag("Condition:Adrenaline", interner);
     parser.ensure_cond("LeechingEnergyShield");
+    parser.ensure_cond("EnemySlowed");
+    parser.ensure_cond("HaveMaximumRage");
     parser.ensure_cond("EnemyPinnacleBoss");
     parser.ensure_cond("BearSkill");
     parser.ensure_cond("Empowered");
@@ -125,6 +134,7 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
         for (pattern, key) in [
             (format!("# to level of all {name} skills"), "level"),
             (format!("# to level of all {name} gems"), "level"),
+            (format!("# to level of {name} skills"), "level"),
             (format!("#% to quality of all {name} skills"), "quality"),
             (format!("#% to quality of all {name} gems"), "quality"),
         ] {

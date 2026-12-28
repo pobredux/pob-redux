@@ -201,7 +201,31 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                                 extract_cached_mod(inner)?
                             };
                             inner.only_allies |= field("onlyAllies").is_some();
+                            if name.as_deref() == Some(ABYSSAL_GRANT) {
+                                if field("applyToEnemy").is_some() {
+                                    inner = enemy_side(inner, Vec::new(), 0, 0);
+                                }
+                                if field("unscalable").is_none() {
+                                    inner.name = format!("AbyssalScaled:{}", inner.name);
+                                }
+                            }
                             wrapped = Some(inner);
+                        }
+                        _ if name.as_deref() == Some(ABYSSAL_CONDITION) => {
+                            let Some(LuaVal::Str(condition)) = field("condition") else {
+                                return None;
+                            };
+                            let var = condition.trim_start_matches("Condition:");
+                            let side = if field("applyToEnemy").is_some() { "Enemy:" } else { "" };
+                            wrapped = Some(CachedMod {
+                                name: format!("{side}Condition:{var}"),
+                                ty: "FLAG".to_string(),
+                                value: 1.0,
+                                flags: 0,
+                                keyword_flags: 0,
+                                tags: Vec::new(),
+                                only_allies: false,
+                            });
                         }
                         _ => gem_property = Some(extract_gem_property(t)?),
                     }
@@ -234,6 +258,10 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
 
     let mut name = name?;
     if let Some(mut inner) = wrapped {
+        if inner.name == "AbyssalWasted" {
+            inner.name.insert_str(0, "Condition:");
+            inner.tags.clear();
+        }
         return match name.as_str() {
             "EnemyModifier" => Some(enemy_side(inner, tags, flags, keyword_flags)),
             "MinionModifier" => {
@@ -245,6 +273,11 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                 Some(inner)
             }
             "ExtraSkillMod" if tags.is_empty() => Some(inner),
+            ABYSSAL_GRANT | ABYSSAL_CONDITION => {
+                inner.tags.push(CachedTag::Condition { var: "EnemyAbyssalWasted".to_string(), neg: false });
+                inner.tags.extend(tags);
+                Some(inner)
+            }
             "ExtraAuraEffect" => {
                 inner.name = format!("AuraGrant:{}", inner.name);
                 tags.push(CachedTag::MinionSide);
@@ -284,6 +317,8 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
     })
 }
 
+const ABYSSAL_GRANT: &str = "AbyssalWastingAlsoGrants";
+const ABYSSAL_CONDITION: &str = "AbyssalWastingImpliesCondition";
 const CREATES_COMPANION: u32 = 219;
 const MINION_KIND: &str = "MinionType:";
 
@@ -502,6 +537,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("div"), LuaVal::Num(n)) => div = *n,
             (Some("div"), LuaVal::Str(s)) => div = s.parse().unwrap_or(div),
             (Some("percent"), LuaVal::Num(n)) => percent = Some(*n),
+            (Some("percent"), LuaVal::Str(n)) => percent = n.parse().ok(),
             (Some("limit"), LuaVal::Num(n)) => limit = Some(*n),
             (Some("ramp"), LuaVal::Table(points)) => ramp.extend(points.iter().filter_map(|(_, p)| match p {
                 LuaVal::Table(xy) => match (&xy.first()?.1, &xy.get(1)?.1) {

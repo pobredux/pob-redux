@@ -93,6 +93,8 @@ impl<'a> SkillScope<'a> {
         for (ty, kw) in [
             ("RemoteMined", KeywordFlags::MINE),
             ("Trapped", KeywordFlags::TRAP),
+            ("ThrowsTrap", KeywordFlags::TRAP),
+            ("TriggeredByTrap", KeywordFlags::TRAP),
             ("SummonsTotem", KeywordFlags::TOTEM),
         ] {
             if eff.has_skill_type(ty) || supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|added| added == ty)) {
@@ -232,7 +234,18 @@ pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: 
             break;
         }
     }
-    candidates.iter().map(|sup| sup.can_support(game, &active)).collect()
+    let replaced = |index: usize| {
+        game == Game::Poe2
+            && candidates[index + 1..].iter().any(|later| {
+                later.id != candidates[index].id
+                    && later.gem_families.iter().any(|family| candidates[index].gem_families.contains(family))
+            })
+    };
+    candidates
+        .iter()
+        .enumerate()
+        .map(|(index, sup)| !replaced(index) && sup.can_support(game, &active))
+        .collect()
 }
 
 pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {
