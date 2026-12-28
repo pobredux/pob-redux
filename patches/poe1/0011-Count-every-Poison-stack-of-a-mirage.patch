@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 08:08:12 -0800
+Subject: [PATCH] Count every Poison stack of a mirage
+
+Only one Poison per mirage was added.
+---
+ src/Modules/CalcOffence.lua | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index f58c8b22b..89ffc4bda 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -6294,9 +6294,10 @@ function calcs.offence(env, actor, activeSkill)
+ 			output.BleedDPS = 0
+ 		end
+ 
+-		if activeSkill.mirage.output.PoisonDPS then
+-			output.MirageDPS = output.MirageDPS + activeSkill.mirage.output.PoisonDPS * mirageCount
+-			output.CombinedDPS = output.CombinedDPS + activeSkill.mirage.output.PoisonDPS * mirageCount
++		local miragePoisonDPS = activeSkill.mirage.output.TotalPoisonDPS or activeSkill.mirage.output.PoisonDPS
++		if miragePoisonDPS then
++			output.MirageDPS = output.MirageDPS + miragePoisonDPS * mirageCount
++			output.CombinedDPS = output.CombinedDPS + miragePoisonDPS * mirageCount
+ 		end
+ 		if activeSkill.mirage.output.ImpaleDPS then
+ 			output.MirageDPS = output.MirageDPS + activeSkill.mirage.output.ImpaleDPS * mirageCount
+-- 
+2.56.1.windows.2
+

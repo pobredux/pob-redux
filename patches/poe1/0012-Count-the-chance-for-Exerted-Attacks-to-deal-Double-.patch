@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 08:08:12 -0800
+Subject: [PATCH] Count the chance for Exerted Attacks to deal Double Damage
+
+It was only used to rate Intimidating Cry.
+---
+ src/Modules/CalcOffence.lua | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 89ffc4bda..d71177071 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2915,6 +2915,8 @@ function calcs.offence(env, actor, activeSkill)
+ 							s_format("= %.2f", globalOutput.ExertedAttackHitEffect),
+ 						}
+ 					end
++					local exertedUptime = activeSkill.skillModList:Flag(nil, "Condition:WarcryMaxHit") and 1 or globalOutput.ExertedAttackUptimeRatio / 100
++					skillModList:NewMod("DoubleDamageChance", "BASE", exertedDoubleDamage * exertedUptime, "Uptime Scaled Exerted Attacks", ModFlag.Attack)
+ 					globalOutput.ExertedAttackUptimeRatioCalculated = true
+ 				end
+ 			end
+-- 
+2.56.1.windows.2
+

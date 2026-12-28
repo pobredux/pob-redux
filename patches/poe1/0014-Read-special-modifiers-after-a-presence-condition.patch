@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 08:08:34 -0800
+Subject: [PATCH] Read special modifiers after a presence condition
+
+Lines such as "While a Unique Enemy is in your Presence, Exerted Attacks
+deal 40% increased Damage" were not read.
+---
+ src/Modules/ModParser.lua | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 58c4cae0e..a1c49def2 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -6818,6 +6818,25 @@ local function parseMod(line, order)
+ 		end
+ 	end
+ 
++	-- Check for a special modifier behind a presence condition
++	local presence, presenceLine = lineLower:match("^while a (%l+ ?%l* ?%l*) is in your presence, (.+)$")
++	local presenceVar = presence == "unique enemy" and "RareOrUnique" or presence == "pinnacle atlas boss" and "PinnacleBoss"
++	if presenceVar then
++		specialMod, specialLine, cap = scan(presenceLine, specialModList)
++		if specialMod and #specialLine == 0 then
++			local modList, extra
++			if type(specialMod) == "function" then
++				modList, extra = specialMod(tonumber(cap[1]), unpack(cap))
++			else
++				modList = copyTable(specialMod)
++			end
++			for _, specialMod in ipairs(modList or { }) do
++				t_insert(specialMod, { type = "ActorCondition", actor = "enemy", var = presenceVar })
++			end
++			return modList, extra
++		end
++	end
++
+ 	-- Check for add-to-cluster-jewel special
+ 	local addToCluster = line:match("^Added Small Passive Skills also grant: (.+)$")
+ 	if addToCluster then
+-- 
+2.56.1.windows.2
+

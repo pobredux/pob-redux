@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 08:08:34 -0800
+Subject: [PATCH] Do not scale the lines of an unknown rune twice
+
+The lines saved on the item already include the item's bonus to Socketed
+Augments.
+---
+ src/Classes/Item.lua | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 2b7c77caf..6d8cbcb64 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -1502,9 +1502,11 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
+ 		if self.base.weapon or self.base.armour or self.base.tags.wand or self.base.tags.staff or self.base.tags.sceptre or self.itemSocketCount > 0 then
+ 			local shouldFixRunesOnItem = #self.runes == 0
+ 			local canRebuildRunes = #self.runes > 0
++			local hasUnknownRune = false
+ 			for _, rune in ipairs(self.runes) do
+ 				if rune ~= "None" and not data.itemMods.Runes[rune] then
+ 					canRebuildRunes = false
++					hasUnknownRune = true
+ 					break
+ 				end
+ 			end
+@@ -1731,6 +1733,14 @@ function ItemClass:ParseRaw(raw, rarity, highQuality, forcedBaseId)
+ 					end
+ 				end
+ 			end
++			if hasUnknownRune then
++				-- The item text already includes the effect of Socketed Augments
++				for _, modLine in ipairs(self.runeModLines) do
++					if not modLine.augmentType then
++						modLine.socketedRuneEffectAlreadyApplied = true
++					end
++				end
++			end
+ 			if shouldFixRunesOnItem and #self.runes > 0 then
+ 				-- Advanced item text omits the Rune fields. Once its regular lines identify the
+ 				-- socketed augments, rebuild every line from the exported normal/bonded data.
+-- 
+2.56.1.windows.2
+

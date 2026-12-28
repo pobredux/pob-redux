@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 08:08:34 -0800
+Subject: [PATCH] Let a mirage use its own projectile count
+
+Barrage Support's attack time read the projectile count of the old
+environment, so a Mirage Archer or Sacred Wisp attacked too fast.
+---
+ src/Modules/CalcActiveSkill.lua | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index 67afac589..bfaa5bccf 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -192,9 +192,11 @@ function calcs.copyActiveSkill(env, mode, skill)
+ 		activeEffect.gemData = skill.activeEffect.srcInstance.gemData
+ 	end
+ 
+-	local newSkill = calcs.createActiveSkill(activeEffect, skill.supportList, skill.actor, skill.socketGroup, skill.summonSkill)
+-	newSkill.slotName = skill.slotName
+ 	local newEnv, _, _, _ = calcs.initEnv(env.build, mode, env.override)
++	-- Stats of the actor, such as the projectile count, have to come from the new environment
++	local actor = skill.actor == env.player and newEnv.player or skill.actor
++	local newSkill = calcs.createActiveSkill(activeEffect, skill.supportList, actor, skill.socketGroup, skill.summonSkill)
++	newSkill.slotName = skill.slotName
+ 	calcs.buildActiveSkillModList(newEnv, newSkill)
+ 	newSkill.skillModList = new("ModList"):ModList(newSkill.baseSkillModList)
+ 	if newSkill.minion then
+-- 
+2.56.1.windows.2
+

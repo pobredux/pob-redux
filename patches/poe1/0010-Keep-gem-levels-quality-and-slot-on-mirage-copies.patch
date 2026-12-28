@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 08:08:12 -0800
+Subject: [PATCH] Keep gem levels, quality and slot on mirage copies
+
+The copy used the bare gem, so bonuses to its level and quality and
+"Socketed Gems" modifiers were lost.
+---
+ src/Modules/CalcActiveSkill.lua | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index d4044d1ac..67afac589 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -179,20 +179,21 @@ end
+ 
+ -- Copy an Active Skill
+ function calcs.copyActiveSkill(env, mode, skill)
++    -- buildActiveSkillModList adds the bonuses from supports again
+     local activeEffect = {
+         grantedEffect = skill.activeEffect.grantedEffect,
+-		level = skill.activeEffect.level,
+-		quality = skill.activeEffect.quality
++		level = skill.activeEffect.level - (skill.activeEffect.supportLevel or 0),
++		quality = skill.activeEffect.quality - (skill.activeEffect.supportQuality or 0),
++		gemCfg = skill.activeEffect.gemCfg
+ 	}
+ 
+ 	if skill.activeEffect.srcInstance then
+-		activeEffect.level = skill.activeEffect.srcInstance.level
+-		activeEffect.quality = skill.activeEffect.srcInstance.quality
+ 		activeEffect.srcInstance = skill.activeEffect.srcInstance
+ 		activeEffect.gemData = skill.activeEffect.srcInstance.gemData
+ 	end
+ 
+ 	local newSkill = calcs.createActiveSkill(activeEffect, skill.supportList, skill.actor, skill.socketGroup, skill.summonSkill)
++	newSkill.slotName = skill.slotName
+ 	local newEnv, _, _, _ = calcs.initEnv(env.build, mode, env.override)
+ 	calcs.buildActiveSkillModList(newEnv, newSkill)
+ 	newSkill.skillModList = new("ModList"):ModList(newSkill.baseSkillModList)
+-- 
+2.56.1.windows.2
+
