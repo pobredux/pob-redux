@@ -8,6 +8,7 @@ use crate::mod_cache::{LuaParser, LuaVal};
 pub enum AugmentKind {
     Rune,
     SoulCore,
+    Idol,
     Other,
 }
 
@@ -65,6 +66,7 @@ fn augment_mods((slot, mods): (Option<String>, LuaVal)) -> Option<AugmentMods> {
     let kind = match field("type") {
         Some(LuaVal::Str(s)) if s == "Rune" => AugmentKind::Rune,
         Some(LuaVal::Str(s)) if s == "SoulCore" => AugmentKind::SoulCore,
+        Some(LuaVal::Str(s)) if s == "Idol" => AugmentKind::Idol,
         _ => AugmentKind::Other,
     };
     let bonded = match field("bonded") {

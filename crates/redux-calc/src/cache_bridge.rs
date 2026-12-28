@@ -84,6 +84,9 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
     parser.ensure_condition_flag("Condition:CommandableSkill", interner);
     parser.ensure_condition_flag("Condition:CanGainFanaticism", interner);
     parser.ensure_cond("AffectedByApproachingFlames");
+    for buff in ["Haste", "HeraldofAgony", "HeraldofPurity", "HeraldofPlague", "HeraldofBlood"] {
+        parser.ensure_cond(&format!("AffectedBy{buff}"));
+    }
     parser.ensure_cond("ManaBurnPossible");
     parser.ensure_cond("Cursed");
     parser.ensure_cond("AffectedByVulnerability");
@@ -104,6 +107,7 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
     parser.ensure_cond("LeechingEnergyShield");
     parser.ensure_cond("EnemyPinnacleBoss");
     parser.ensure_cond("BearSkill");
+    parser.ensure_cond("Empowered");
     parser.ensure_multiplier("AllocatedConnectedNotable", interner);
     for limit in skills.minions.values().filter_map(|m| m.limit.as_deref()) {
         parser.ensure_multiplier(limit, interner);
@@ -587,6 +591,8 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
     match var {
         "PowerCharge" => Some(s.mult_power_charge),
         "RemovablePowerCharge" => Some(s.mult_removable_power),
+        "BoltsReloadedPastFourSeconds" => Some(s.bolts_past_four_seconds),
+        "BoltsReloadedPastEightSeconds" => Some(s.bolts_past_eight_seconds),
         "PowerChargeMax" => Some(s.mult_power_charge_max),
         "RemovableFrenzyCharge" => Some(s.mult_removable_frenzy),
         "RemovableEnduranceCharge" => Some(s.mult_removable_endurance),

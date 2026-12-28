@@ -47,6 +47,8 @@ pub struct ItemBaseDef {
     pub energy_shield: Option<(u32, u32)>,
     pub phys_min: Option<f64>,
     pub phys_max: Option<f64>,
+    #[serde(default)]
+    pub innate_damage: [[f64; 2]; 4],
     pub crit_chance: Option<f64>,
     pub attack_rate: Option<f64>,
     #[serde(default)]

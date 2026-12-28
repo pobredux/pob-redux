@@ -9,6 +9,8 @@ const GAMES = {
 const POBCTL = resolve("target/release/pobctl.exe");
 const EXAMPLES_PER_WORDING = 2;
 
+const CLUSTER_PREFIX = "Added Small Passive Skills also grant: ";
+
 const wording = (line: string) => line.trim().toLowerCase().replace(/\.+$/, "").replace(/[+-]?\d+(?:\.\d+)?/g, "#");
 const readJson = (path: string) => JSON.parse(readFileSync(path, "utf8"));
 const unescapeXml = (text: string) =>
@@ -61,14 +63,22 @@ function itemLines(game: string): Map<string, number> {
   return counts;
 }
 
+function clusterGrants(root: string, used: Iterable<string>): string[] {
+  const cached = readFileSync(`${root}/Data/ModCache.lua`, "utf8").matchAll(/name="AddToClusterJewelNode",type="LIST",value="(.*?)"/g);
+  const worn = [...used].filter((line) => line.startsWith(CLUSTER_PREFIX)).map((line) => line.slice(CLUSTER_PREFIX.length));
+  return [...[...cached].map(([, line]) => line), ...worn];
+}
+
 async function generate(game: keyof typeof GAMES): Promise<string> {
   const { root, trees } = GAMES[game];
   const known = cachedWordings(root);
   const fromTrees = new Set<string>();
   for (const tree of trees) nodeLines(readJson(`${root}/TreeData/${tree}/tree.json`), fromTrees);
   const wanted = new Set([...fromTrees].filter((line) => !known.has(wording(line))));
+  const worn = itemLines(game);
+  for (const line of clusterGrants(root, worn.keys())) if (!known.has(wording(line))) wanted.add(line);
   const examples = new Map<string, number>();
-  const byUse = [...itemLines(game)].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
+  const byUse = [...worn].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));
   for (const [line] of byUse) {
     const key = wording(line);
     const used = examples.get(key) ?? 0;

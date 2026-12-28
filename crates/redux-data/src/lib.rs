@@ -5,6 +5,7 @@ pub mod error;
 pub mod mod_cache;
 pub mod pack;
 pub mod runes;
+mod affix_tags;
 pub mod schema;
 pub mod skills;
 pub mod timeless;
@@ -18,6 +19,7 @@ pub use schema::{
     AscendancyDef, BossDef, ClassDef, CompactNode, GameDataPack, GemDef, ItemBaseDef, ModPoolEntry,
     SkillDef, UniqueDef,
 };
+pub use affix_tags::AffixTags;
 pub use runes::{AugmentKind, AugmentMods, RuneIndex};
 pub use timeless::{AbyssJewel, ConqueredKind, ConqueredNode, TimelessData, TimelessJewel};
 pub use skills::{mapped_value, ActorLevel, GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, MinionDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};

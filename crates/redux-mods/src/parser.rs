@@ -313,6 +313,14 @@ impl ModParser {
         }
         match name {
             "Str" => out.push(s.str_stat),
+            "Condition:CanGainRage" => out.push(s.can_gain_rage),
+            "RageRegen" => out.push(s.rage_regen),
+            "Multiplier:IntensityLimit" => out.push(s.intensity_limit),
+            "EvasionAppliesToSpellDamage" => out.push(s.evasion_applies_to_spell_damage),
+            "MissingElementalResist" => out.push(s.missing_ele_resist),
+            "MissingFireResist" => out.push(s.missing_fire_resist),
+            "MissingColdResist" => out.push(s.missing_cold_resist),
+            "MissingLightningResist" => out.push(s.missing_lightning_resist),
             "Dex" => out.push(s.dex_stat),
             "Int" => out.push(s.int_stat),
             "Life" => out.push(s.life),
@@ -785,7 +793,7 @@ impl ModParser {
             "ShockOverride" => out.push(s.shock_override),
             "ShockBase" => out.push(s.shock_base),
             "ShockMinimum" => out.push(s.shock_minimum),
-            "EnemyShockEffect" => out.push(s.enemy_shock_effect),
+            "EnemyShockEffect" | "EnemyShockMagnitude" => out.push(s.enemy_shock_effect),
             "Enemy:HasMalediction" => out.push(s.enemy_malediction),
             "Enemy:HasMaddeningPresence" => out.push(s.enemy_maddening_presence),
             "ChillEffectLessDamageDealt" => out.push(s.chill_less_damage_dealt),
@@ -805,6 +813,41 @@ impl ModParser {
             "AdditionalCooldownUses" => out.push(s.additional_cooldown_uses),
             "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
             "Multiplier:ConsumedFrenzyChargeEffect" => out.push(s.consumed_frenzy_charge_effect),
+            "Multiplier:ConsumedPowerChargeEffect" => out.push(s.consumed_power_charge_effect),
+            "Enemy:LifeReservationPercent" => out.push(s.enemy_life_reserved),
+            "CannotUseCharms" => out.push(s.cannot_use_charms),
+            "Enemy:IgnoreArmour" => out.push(s.enemy_ignored_armour),
+            "PartialIgnoreEnemyPhysicalDamageReduction" => out.push(s.partial_ignore_phys_reduction),
+            "ChanceToIgnoreEnemyArmour" => out.push(s.ignore_armour_chance),
+            "AncestralCallCooldown" => out.push(s.ancestral_call_cooldown),
+            "EverySecondStrikeBoosted" => out.push(s.every_second_strike_boosted),
+            "PhysicalHeavyStunBuildup" => out.push(s.physical_stun_buildup),
+            "EnemyImmobilisationBuildup" => out.push(s.immobilisation_buildup),
+            "EnemyStunDuration" => out.push(s.enemy_stun_duration),
+            "DoubleEnemyStunDurationChance" => out.push(s.double_enemy_stun_duration),
+            "CrushingBlows" => out.push(s.crushing_blows),
+            "AncestralBoostOnHeavyStun" => out.push(s.boost_on_heavy_stun),
+            "Enemy:EnemyStunThreshold" => out.push(s.enemy_stun_threshold),
+            "CannotHeavyStun" => out.push(s.cannot_heavy_stun),
+            "CanCull" => out.push(s.can_cull),
+            "CritCanCull" => out.push(s.crit_can_cull),
+            "EnemyPoisonStacks" => out.push(s.enemy_poison_stacks),
+            "Multiplier:BoltsReloadedPastFourSeconds" => out.push(s.bolts_past_four_seconds),
+            "Multiplier:BoltsReloadedPastEightSeconds" => out.push(s.bolts_past_eight_seconds),
+            "Condition:UnholyMight" => out.push(s.unholy_might_flag),
+            "TotalAttackTime" => out.push(s.total_attack_time),
+            "HasSeals" => out.push(s.has_seals),
+            "DamageSeal" => out.push(s.damage_seal),
+            "SealCount" => out.push(s.seal_count),
+            "SealGainFrequency" => out.push(s.seal_gain_frequency),
+            "SealGainInterval" => out.push(s.seal_gain_interval),
+            "SealRepeatPenalty" => out.push(s.seal_repeat_penalty),
+            "UseMaxUnleash" => out.push(s.use_max_unleash),
+            "IgnoreNonNegativeEleRes" => out.push(s.ignore_non_negative_ele_res),
+            "CannotElePenIgnore" => out.push(s.cannot_ele_pen_ignore),
+            "GrenadeActivateTwice" => out.push(s.grenade_activate_twice),
+            "UnleashRepeats" => out.push(s.unleash_repeats),
+            "UnleashCastTimeCooldown" => out.push(s.unleash_cast_time_cooldown),
             "ElementalPenetrationMinimum" => out.push(s.elemental_penetration_minimum),
             "ExtraEmpoweredAttacks" => out.push(s.extra_empowered_attacks),
             "CountedWarcryPower" => out.push(s.counted_warcry_power),
@@ -830,6 +873,10 @@ impl ModParser {
             "ChaosDotMultiplier" => out.push(s.chaos_dot_multiplier),
             "PhysicalDotMultiplier" => out.push(s.phys_dot_multiplier),
             "EffectOfBonusesFromRings" => out.push(s.ring_bonus_effect),
+            "EffectOfBonusesFromRing 1" => out.push(s.each_ring_bonus_effect[0]),
+            "EffectOfBonusesFromRing 2" => out.push(s.each_ring_bonus_effect[1]),
+            "EffectOfBonusesFromRing 3" => out.push(s.each_ring_bonus_effect[2]),
+            "EmptyCharms" => out.push(s.empty_charms),
             "EffectOfBonusesFromAmulet" => out.push(s.amulet_bonus_effect),
             "EffectOfBonusesFromQuiver" => out.push(s.quiver_bonus_effect),
             "FlaskEffect" => out.push(s.flask_effect),
@@ -865,7 +912,8 @@ impl ModParser {
             "Condition:ArcaneSurge" => out.push(s.arcane_surge_flag),
             "EnemyIgniteChance" | "IgniteChance" => out.push(s.ignite_chance),
             "EnemyShockChance" | "ShockChance" => out.push(s.shock_chance),
-            "EnemyFreezeBuildup" | "EnemyImmobilisationBuildup" => out.push(s.freeze_buildup),
+            "EnemyFreezeBuildup" => out.push(s.freeze_buildup),
+            "EnemyHeavyStunBuildup" => out.push(s.stun_buildup),
             "EnergyGenerated" => out.push(s.energy_generated),
             "EnergyGeneratedFromSkill" => out.push(s.energy_generated_from_skill),
             "EnergyRefundChance" => out.push(s.energy_refund_chance),
@@ -958,6 +1006,11 @@ impl ModParser {
             "CritChanceIsLucky" | "CritChanceLucky" => out.push(s.crit_is_lucky),
             "SpellCritChanceIsLucky" => out.push(s.spell_crit_is_lucky),
             "BifurcateCrit" => out.push(s.bifurcate_crit),
+            "CompanionDamage" => out.push(s.companion_damage),
+            "CompanionDamageAppliesToPlayer" => out.push(s.companion_damage_applies_to_player),
+            "UmbralWell" => out.push(s.umbral_well),
+            "UmbralWellBuffValue" => out.push(s.umbral_well_buff),
+            "ManaCurrent" => out.push(s.mana_current),
             "MinionDamageAppliesToPlayer" => out.push(s.minion_dmg_applies_to_player),
             "ChaosInoculation" => out.push(s.chaos_inoculation),
             "BloodMagic" => out.push(s.blood_magic),
@@ -1018,7 +1071,7 @@ impl ModParser {
                     out.push(aff);
                 } else if let Some(&(flag, _)) = self.condition_flags.get(other) {
                     out.push(flag);
-                } else if is_minion_limit(other) {
+                } else if other.ends_with("Limit") {
                     out.extend(self.named_multiplier(other));
                 }
             }
@@ -1354,7 +1407,6 @@ impl ModParser {
             ("dagger attacks deal ", ModFlags::ATTACK | ModFlags::DAGGER, KeywordFlags::empty()),
             ("staff attacks deal ", ModFlags::ATTACK | ModFlags::STAFF, KeywordFlags::empty()),
             ("bow attacks deal ", ModFlags::ATTACK | ModFlags::BOW, KeywordFlags::empty()),
-            ("empowered attacks deal ", ModFlags::ATTACK, KeywordFlags::empty()),
             ("attacks have ", ModFlags::ATTACK, KeywordFlags::empty()),
             ("spells have ", ModFlags::SPELL, KeywordFlags::empty()),
         ];
@@ -1767,10 +1819,6 @@ impl ModParser {
         self.register_one("#% of damage taken recouped as life", m(s.life_recoup, ModType::Base, arg0));
         self.register_one("#% increased amount of life leeched", m(s.life_leech, ModType::Inc, arg0));
         self.register_one("#% of attack damage leeched as life", mf(s.life_leech, ModType::Base, arg0, ModFlags::ATTACK));
-        self.register_one("#% increased flammability magnitude", m(s.ailment_magnitude, ModType::Inc, arg0));
-        self.register_one("#% increased ignite magnitude", m(s.ailment_magnitude, ModType::Inc, arg0));
-        self.register_one("#% increased magnitude of poison you inflict", m(s.ailment_magnitude, ModType::Inc, arg0));
-        self.register_one("#% increased magnitude of shock you inflict", m(s.ailment_magnitude, ModType::Inc, arg0));
         self.register_one("#% increased chance to inflict ailments", m(s.ailment_chance, ModType::Inc, arg0));
         self.register_one("#% increased bleeding duration", m(s.bleed_duration, ModType::Inc, arg0));
         self.register_one("#% increased poison duration", m(s.poison_duration, ModType::Inc, arg0));
@@ -2138,10 +2186,6 @@ impl ModParser {
         self.register_one("impales you inflict last # additional hit", m(s.impale_stacks_max, ModType::Base, arg0));
         self.register_one("impales you inflict last # additional hits", m(s.impale_stacks_max, ModType::Base, arg0));
         self.register_one(
-            "kill enemies that have #% or lower life when hit by your skills",
-            m(s.cull_percent, ModType::Base, arg0),
-        );
-        self.register_one(
             "critical strikes ignore enemy monster elemental resistances",
             ModTemplate {
                 stat: s.ignore_ele_res,
@@ -2219,10 +2263,6 @@ impl ModParser {
             "can inflict # additional poisons on an enemy",
             m(s.poison_stacks_max, ModType::Base, arg0),
         );
-        self.register_one("#% increased magnitude of ailments you inflict", m(s.ailment_magnitude, ModType::Inc, arg0));
-        self.register_one("#% increased magnitude of damaging ailments", m(s.ailment_magnitude, ModType::Inc, arg0));
-        self.register_one("#% more magnitude of poison you inflict", m(s.ailment_magnitude, ModType::More, arg0));
-        self.register_one("#% more magnitude of damaging ailments", m(s.ailment_magnitude, ModType::More, arg0));
         self.register_one("#% increased duration of damaging ailments on enemies", m(s.ailment_duration, ModType::Inc, arg0));
         self.register_one("#% increased chance to shock", m(s.shock_chance, ModType::Inc, arg0));
         self.register_one("#% chance to shock", m(s.shock_chance, ModType::Base, arg0));
@@ -2682,24 +2722,6 @@ impl ModParser {
             },
         );
         self.register_one(
-            "critical strikes have culling strike",
-            m(s.critical_cull_percent, ModType::Override, ValueRef::Const(10.0)),
-        );
-        self.register_one(
-            "hits with this weapon have culling strike against bleeding enemies",
-            ModTemplate {
-                stat: s.cull_percent,
-                ty: ModType::Base,
-                value: ValueRef::Const(10.0),
-                flags: ModFlags::empty(),
-                keyword_flags: KeywordFlags::empty(),
-                tags: SmallVec::from_slice(&[ModTag::Condition {
-                    id: self.conds.enemy_bleeding,
-                    neg: false,
-                }]),
-            },
-        );
-        self.register_one(
             "#% increased elemental damage with hits and ailments for each type of elemental ailment on enemy",
             ModTemplate {
                 stat: s.elemental_damage,
@@ -3095,10 +3117,6 @@ impl ModParser {
         self.register_one(
             "you count as on low life",
             m(s.count_as_low_life, ModType::Flag, ValueRef::Const(1.0)),
-        );
-        self.register_one(
-            "culling strike",
-            m(s.cull_percent, ModType::Base, ValueRef::Const(10.0)),
         );
         self.register_one(
             "deal up to #% more damage to enemies based on their missing concentration",

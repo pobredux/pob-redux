@@ -13,6 +13,7 @@ pub struct GemInfo {
     pub granted_effect_id: String,
     pub secondary_granted_effect_id: Option<String>,
     pub additional_granted_effect_id: Option<String>,
+    pub further_granted_effect_ids: Vec<String>,
     pub is_support: bool,
     pub is_vaal: bool,
     pub attributes: [bool; 3],
@@ -62,6 +63,7 @@ pub enum SkillModTag {
     DistanceRamp { from: (f32, f32), to: (f32, f32) },
     SkillType { name: String, neg: bool },
     WarcryPower { div: f64, limit: Option<f64> },
+    ConsumedCharge { power: bool },
     MinionSide,
     SkillPart { parts: Vec<u32>, neg: bool },
 }
@@ -95,6 +97,14 @@ pub enum SkillModMapping {
         quality: bool,
         gate: GemPropertyGate,
     },
+}
+
+fn consumed_charge_scalar(tag: &str) -> Option<SkillModTag> {
+    match extract_str_field(tag, "scalar = \"")?.as_str() {
+        "ConsumedPowerChargeEffect" => Some(SkillModTag::ConsumedCharge { power: true }),
+        "ConsumedFrenzyChargeEffect" => Some(SkillModTag::ConsumedCharge { power: false }),
+        _ => None,
+    }
 }
 
 pub fn mapped_value(value: Option<f64>, stat: f64, mult: f64, div: f64, added: f64) -> f64 {
@@ -188,6 +198,7 @@ pub struct GrantedEffectDef {
     pub added_minions: Vec<String>,
     pub minion_uses: Vec<String>,
     pub minion_has_item_set: bool,
+    pub minion_uses_socketed_skills: bool,
     pub base_flags: Vec<String>,
     pub add_flags: Vec<String>,
     pub add_skill_types: Vec<String>,
@@ -350,6 +361,12 @@ fn deals_damage(base_flags: &[String], stats: &[String], constant_stats: &[(Stri
         })
 }
 
+impl SkillModMapping {
+    fn is_global(&self) -> bool {
+        matches!(self, Self::Mod { global_effect: Some(_), .. } | Self::Flag { global_effect: Some(_), .. })
+    }
+}
+
 impl GrantedEffectDef {
     pub fn has_skill_type(&self, ty: &str) -> bool {
         self.skill_types.iter().any(|t| t == ty)
@@ -490,6 +507,7 @@ impl SkillDatabase {
                 for effect in std::iter::once(&g.granted_effect_id)
                     .chain(&g.secondary_granted_effect_id)
                     .chain(&g.additional_granted_effect_id)
+                    .chain(&g.further_granted_effect_ids)
                 {
                     db.gem_by_effect
                         .entry(effect.clone())
@@ -606,6 +624,7 @@ impl SkillDatabase {
             g.granted_effect_id == effect_id
                 || g.secondary_granted_effect_id.as_deref() == Some(effect_id)
                 || g.additional_granted_effect_id.as_deref() == Some(effect_id)
+                || g.further_granted_effect_ids.iter().any(|id| id == effect_id)
         };
         let by_id = self.gems_by_id.get(gem_id);
         by_id
@@ -629,6 +648,7 @@ impl SkillDatabase {
                 std::iter::once(&g.granted_effect_id)
                     .chain(&g.secondary_granted_effect_id)
                     .chain(&g.additional_granted_effect_id)
+                    .chain(&g.further_granted_effect_ids)
             })
             .filter_map(move |id| {
                 variant_id
@@ -661,7 +681,29 @@ impl SkillDatabase {
         eff.local_stat_map
             .get(stat)
             .or_else(|| self.global_stat_map.get(stat))
+            .or_else(|| {
+                let maps = eff.extra_stat_sets.iter().filter_map(|set| set.local_stat_map.get(stat));
+                maps.into_iter().find(|mappings| mappings.iter().any(SkillModMapping::is_global))
+            })
             .map(Vec::as_slice)
+    }
+
+    pub fn add_global_stats(
+        &self,
+        game: Game,
+        eff: &GrantedEffectDef,
+        level: u32,
+        actor: ActorLevel,
+        stats: &mut FxHashMap<String, f64>,
+    ) {
+        for index in 2..=eff.extra_stat_sets.len() as u32 + 1 {
+            let (extra, _) = self.eval_stat_set_stats(game, eff, index, level, 0u32, actor);
+            for (stat, value) in extra {
+                if self.stat_mappings(eff, &stat).unwrap_or(&[]).iter().any(SkillModMapping::is_global) {
+                    stats.entry(stat).or_insert(value);
+                }
+            }
+        }
     }
 
     pub fn eval_skill_stats(
@@ -898,6 +940,11 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
             g.secondary_granted_effect_id = Some(v);
         } else if let Some(v) = extract_str_field(line, "additionalGrantedEffectId1 = \"") {
             g.additional_granted_effect_id = Some(v);
+        } else if let Some(v) = ["2", "3", "4"]
+            .iter()
+            .find_map(|n| extract_str_field(line, &format!("additionalGrantedEffectId{n} = \"")))
+        {
+            g.further_granted_effect_ids.push(v);
         } else if let Some(v) = extract_num_field(line, "reqStr = ") {
             g.attributes[0] = v > 0.0;
         } else if let Some(v) = extract_num_field(line, "reqDex = ") {
@@ -1099,6 +1146,10 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             in_minion_uses = true;
             continue;
         }
+        if line.starts_with("minionSkillSupport = ") {
+            eff.minion_uses_socketed_skills = true;
+            continue;
+        }
         if line == "minionHasItemSet = true," {
             eff.minion_has_item_set = true;
             continue;
@@ -1248,7 +1299,9 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             continue;
         }
         if in_base_flags {
-            if let Some((k, _)) = line.split_once(" = true") {
+            if line.starts_with("hit = false") {
+                cur_extra_ss.as_mut().map_or(&mut eff.base_flags, |ss| &mut ss.base_flags).push("noHit".to_string());
+            } else if let Some((k, _)) = line.split_once(" = true") {
                 if let Some(ss) = cur_extra_ss.as_mut() {
                     ss.base_flags.push(k.trim().to_string());
                 } else {
@@ -1440,7 +1493,15 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
     let mut cur_added = 0.0f64;
     let mut cur_val: Option<f64> = None;
 
-    for raw in src.lines() {
+    let mut lines = src.lines();
+    while let Some(first) = lines.next() {
+        let mut raw = first.to_string();
+        while raw.trim_start().starts_with("mod(") && raw.matches('(').count() > raw.matches(')').count() {
+            let Some(next) = lines.next() else { break };
+            raw.push(' ');
+            raw.push_str(next.trim());
+        }
+        let raw = raw.replace("limitVar = \"StoicismCap\"", "limit = 30");
         let requoted;
         let line = match raw.trim().strip_prefix("['").and_then(|rest| rest.split_once("']")) {
             Some((key, rest)) => {
@@ -1490,7 +1551,8 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
             }
         } else if line.starts_with("flag(") {
             for inner in line.split("flag(").skip(1) {
-                let name = extract_between(inner, "\"", "\"").filter(|_| !has_unhandled_skill_tag(inner));
+                let name = extract_between(inner, "\"", "\"")
+                    .filter(|&name| matches!(name, "InflictExposure" | "LuckyHits") || !has_unhandled_skill_tag(inner));
                 current_items.extend(name.map(|name| SkillModMapping::Flag {
                     name: name.to_string(),
                     global_effect: extract_global_effect(inner),
@@ -1855,6 +1917,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 let per_modifier = arg.contains("limitTotal = true");
                 tags.push(SkillModTag::Multiplier { var, div, limit: limit.filter(|_| !per_modifier) });
                 tags.extend(limit.filter(|_| per_modifier).map(SkillModTag::TotalLimit));
+                tags.extend(consumed_charge_scalar(arg));
             }
             "PerStat" => {
                 let div = extract_num_field(arg, "div = ").unwrap_or(1.0).max(1e-9);
@@ -1885,6 +1948,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                     threshold,
                     upper,
                 });
+                tags.extend(consumed_charge_scalar(arg));
             }
             "StatThreshold" => {
                 let stat = extract_str_field(arg, "stat = \"")?;

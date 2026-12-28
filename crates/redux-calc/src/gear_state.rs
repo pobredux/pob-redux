@@ -105,7 +105,7 @@ fn rarity_key(rarity: ItemRarity) -> &'static str {
     }
 }
 
-fn has_influence(item: &Item, names: &[&str]) -> bool {
+pub(crate) fn has_influence(item: &Item, names: &[&str]) -> bool {
     item.influences
         .iter()
         .any(|i| names.iter().any(|n| i.to_ascii_lowercase().contains(n)))

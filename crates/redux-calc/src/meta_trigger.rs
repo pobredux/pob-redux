@@ -205,7 +205,7 @@ impl MetaTrigger {
             }
             let (actives, _) = active_candidates(build, skills, group);
             for (active, candidate) in actives.iter().enumerate() {
-                if candidate.is_triggered || !self.accepts(candidate.eff) {
+                if candidate.is_triggered || candidate.eff.cast_time == 0.0 || !self.accepts(candidate.eff) {
                     continue;
                 }
                 let Some(source) = compile(&with_main_skill(build, index, active, weapon_set)) else {

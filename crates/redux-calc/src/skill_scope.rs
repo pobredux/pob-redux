@@ -6,7 +6,7 @@ use redux_mods::{
 
 use crate::cache_bridge::skill_name_cond;
 use crate::gem_level::{GemRank, GemRanker, WeaponSetContext};
-use crate::skill_eval::{apply_support_stat_vals, push_skill_mod};
+use crate::skill_eval::{apply_support_stat_vals, push_skill_mod, set_consumed_charge_effects};
 
 const LOCAL_SOURCE: u32 = 430_000;
 
@@ -58,7 +58,7 @@ impl<'a> SkillScope<'a> {
             }
         }
         if eff.is_spell() {
-            ctx.flags |= ModFlags::SPELL;
+            ctx.flags |= ModFlags::SPELL | ModFlags::CAST;
         }
 
         let mut local = ModDb::default();
@@ -107,14 +107,18 @@ impl<'a> SkillScope<'a> {
         if let Some(cond) = parser.cond_id("SupportedBySpellslinger") {
             ctx.set_condition(cond, supports.iter().any(|sup| sup.eff.name == "Spellslinger"));
         }
-        Self {
+        let mut scope = Self {
             ctx,
             local: local.into_modifiers(),
             supports,
             mana_multiplier,
             support_mana_reservation,
             home,
-        }
+        };
+        let mut ctx = scope.ctx.clone();
+        set_consumed_charge_effects(parser, &mut ctx, &scope.store(mod_db));
+        scope.ctx = ctx;
+        scope
     }
 
     fn store<'s>(&'s self, mod_db: &'s ModDb) -> LayeredModStore<'s, 's> {
@@ -181,7 +185,7 @@ pub(crate) fn set_skill_identity(
     }
 }
 
-fn compatible_supports<'a>(
+pub(crate) fn compatible_supports<'a>(
     game: Game,
     skills: &'a SkillDatabase,
     group: &'a SocketGroup,

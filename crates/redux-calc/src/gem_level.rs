@@ -2,6 +2,8 @@ use redux_core::{Build, Game, Gem, Item, SocketGroup};
 use redux_data::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{normalize_numbers, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
+use crate::skill_scope::compatible_supports;
+
 const MATCHING_SOCKET_QUALITY: f64 = 10.0;
 
 #[derive(Clone, Copy, Debug)]
@@ -33,7 +35,34 @@ pub(crate) fn highest_level_at(eff: &GrantedEffectDef, actor_level: u32) -> u32 
         .unwrap_or(1)
 }
 
+const NATURAL_MAX_LEVEL: u32 = 20;
+const EQUIPMENT_DEFAULT_SKILLS: [&str; 2] = ["ShieldBlockPlayer", "SpearThrowPlayer"];
+
+fn level_in_range(eff: &GrantedEffectDef, level: u32) -> u32 {
+    let known = |level: u32| eff.levels.contains_key(&level);
+    if eff.levels.is_empty() || known(level) {
+        return level;
+    }
+    match (1..=level).take_while(|&l| known(l)).last() {
+        Some(highest) => highest,
+        None if known(NATURAL_MAX_LEVEL) => NATURAL_MAX_LEVEL,
+        None => eff.levels.keys().copied().min().unwrap_or(level),
+    }
+}
+
 impl<'a> GemRanker<'a> {
+    fn granted_rank(&self, gem: &Gem, eff: &GrantedEffectDef) -> Option<(u32, u32)> {
+        if self.build.game == Game::Poe1 || !self.group.gems.first().is_some_and(|first| std::ptr::eq(first, gem)) {
+            return None;
+        }
+        if EQUIPMENT_DEFAULT_SKILLS.contains(&eff.id.as_str()) || eff.id.starts_with("Parry") {
+            return Some((highest_level_at(eff, self.build.level).min(NATURAL_MAX_LEVEL), 0));
+        }
+        let source = self.group.source.as_deref()?;
+        let id = source.strip_prefix("Item:")?.split(':').next()?.parse::<u32>().ok()?;
+        Some((gem.level, self.build.items.get(&id)?.quality))
+    }
+
     fn item(&self) -> Option<&'a Item> {
         let slot = self.group.slot.as_deref().filter(|s| !s.is_empty())?;
         self.build
@@ -71,20 +100,19 @@ impl<'a> GemRanker<'a> {
         let Some(set) = self.build.active_skill_set_ref() else {
             return 0.0;
         };
-        let earlier: usize = set
+        let socketed: Vec<&Gem> = set
             .groups
             .iter()
-            .take_while(|g| !std::ptr::eq(*g, self.group))
             .filter(|g| g.slot == self.group.slot)
-            .map(|g| g.gems.iter().filter(|g| !g.imbued).count())
-            .sum();
-        let index = self.group.gems.iter().filter(|g| !g.imbued).position(|g| std::ptr::eq(g, gem));
-        let socket = index.and_then(|i| {
-            item.sockets
-                .chars()
-                .filter(char::is_ascii_alphabetic)
-                .nth(earlier + i)
+            .flat_map(|g| &g.gems)
+            .filter(|g| !g.imbued)
+            .collect();
+        let index = socketed.iter().position(|g| std::ptr::eq(*g, gem)).or_else(|| {
+            socketed.iter().position(|g| {
+                (&g.skill_id, &g.name_spec, g.level, g.quality) == (&gem.skill_id, &gem.name_spec, gem.level, gem.quality)
+            })
         });
+        let socket = index.and_then(|i| item.sockets.chars().filter(char::is_ascii_alphabetic).nth(i));
         if socket == Some(colour) {
             MATCHING_SOCKET_QUALITY
         } else {
@@ -96,10 +124,11 @@ impl<'a> GemRanker<'a> {
         let (ctx, mod_db) = self.home.map_or((ctx, mod_db), |home| (&home.ctx, &home.mod_db));
         let info = self.gem_info(gem, eff);
         let store = mod_db.overlay(&[]);
-        let mut level = (gem.level + gem.corrupt_level) as f64;
-        let mut quality = gem.quality as f64;
+        let (level, quality) = self.granted_rank(gem, eff).unwrap_or((gem.level, gem.quality));
+        let mut level = f64::from(level) + f64::from(gem.corrupt_level);
+        let mut quality = f64::from(quality);
         for property in &self.parser.gem_properties {
-            if !property.keywords.iter().all(|k| self.matches(info, eff, k)) {
+            if !property.keywords.iter().all(|k| (k == "corrupted" && gem.corrupted) || self.matches(info, eff, k)) {
                 continue;
             }
             let v = store.sum(ModType::Base, property.stat, ctx, &mut NoopBreakdown);
@@ -144,7 +173,7 @@ impl<'a> GemRanker<'a> {
             }
         }
         GemRank {
-            level: level.clamp(1.0, 40.0).round() as u32,
+            level: level_in_range(eff, level.clamp(1.0, 40.0).round() as u32),
             quality: GemQuality {
                 percent: quality.max(0.0) as u32,
                 extra_effect: store.flag(self.parser.stats.extra_quality_effect, ctx),
@@ -164,18 +193,9 @@ impl<'a> GemRanker<'a> {
         if !self.matches(info, eff, "grants_active_skill") {
             return rank;
         }
-        let supports: Vec<(&Gem, &GrantedEffectDef)> = self
-            .group
-            .gems
-            .iter()
-            .filter(|g| g.enabled)
-            .filter_map(|g| {
-                self.skills
-                    .resolve_effect(&g.skill_id, &g.gem_id, g.variant_id.as_deref(), &g.name_spec)
-                    .filter(|e| e.support)
-                    .map(|e| (g, e))
-            })
-            .collect();
+        let supports: Vec<(&Gem, &GrantedEffectDef)> =
+            compatible_supports(self.build.game, self.skills, self.group, gem, eff).collect();
+        let visible = supports.iter().filter(|(_, sup)| !sup.hidden).count();
         let (mut level, mut quality) = (0.0, 0.0);
         for &(sup_gem, sup_eff) in &supports {
             let sup = self.rank(sup_gem, sup_eff, ctx, mod_db);
@@ -197,7 +217,7 @@ impl<'a> GemRanker<'a> {
                         }
                         GemPropertyGate::AnySkillType(types) => types.iter().any(|t| eff.has_skill_type(t)),
                         GemPropertyGate::SupportCount { count, exact } => {
-                            supports.len() == *count || (!exact && supports.len() > *count)
+                            visible == *count || (!exact && visible > *count)
                         }
                     };
                     if open && *is_quality {
@@ -208,7 +228,7 @@ impl<'a> GemRanker<'a> {
                 }
             }
         }
-        rank.level = (rank.level as f64 + level).clamp(1.0, 40.0).round() as u32;
+        rank.level = level_in_range(eff, (rank.level as f64 + level).clamp(1.0, 40.0).round() as u32);
         rank.quality.percent = (f64::from(rank.quality.percent) + quality).max(0.0) as u32;
         rank
     }

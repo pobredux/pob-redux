@@ -75,6 +75,8 @@ impl ModCacheIndex {
             Game::Poe1 => include_str!("../data/mod_cache_poe1.lua"),
             Game::Poe2 => include_str!("../data/mod_cache_poe2.lua"),
         });
+        let known: rustc_hash::FxHashSet<&str> = older.entries.iter().map(|e| e.text.as_str()).collect();
+        self.entries.retain(|e| !known.contains(e.text.as_str()));
         self.entries.extend(older.entries);
         self
     }
@@ -282,6 +284,7 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
     })
 }
 
+const CREATES_COMPANION: u32 = 219;
 const MINION_KIND: &str = "MinionType:";
 
 // Tags that name the player inside a minion modifier describe the summoner.
@@ -311,6 +314,11 @@ fn minion_side(fields: &[(Option<String>, LuaVal)], kind: Option<&LuaVal>) -> Op
 }
 
 fn player_copy(m: &CachedMod) -> Option<CachedMod> {
+    let companion = |t: &CachedTag| matches!(t, CachedTag::SkillType { skill_type: CREATES_COMPANION, neg: false });
+    if m.name == "Minion:Damage" && m.tags.iter().any(companion) {
+        let tags = m.tags.iter().filter(|t| !companion(t) && !matches!(t, CachedTag::MinionSide)).cloned().collect();
+        return Some(CachedMod { name: "CompanionDamage".into(), tags, ..m.clone() });
+    }
     let name = match m.name.as_str() {
         "Minion:Damage" => "MinionDamage",
         "Minion:Speed" => "MinionSpeed",
@@ -469,6 +477,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("statList"), LuaVal::Table(items)) => {
                 stat = items.iter().find_map(|(_, v)| match v {
                     LuaVal::Str(s) if s == "LifeCost" => Some("LifeCostOrPerSecond".to_string()),
+                    LuaVal::Str(s) if s == "MissingFireResist" => Some("MissingElementalResist".to_string()),
                     _ => None,
                 });
             }

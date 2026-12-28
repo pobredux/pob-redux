@@ -8,22 +8,49 @@ c["+10% to Global Critical Strike Multiplier while wielding a Staff"]={{[1]={[1]
 c["+10% to all Elemental Resistances for each Empty White Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyWhiteSocketsInAnySlot"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=10}},nil}
 c["+100 to Accuracy Rating per Green Socket on Equipped Bow"]={{[1]={[1]={type="Multiplier",var="GreenSocketInWeapon 1"},[2]={type="Condition",var="UsingBow"},flags=0,keywordFlags=0,name="Accuracy",type="BASE",value=100}},nil}
 c["+100% to Critical Strike Multiplier while you have no Frenzy Charges"]={{[1]={[1]={stat="FrenzyCharges",threshold=0,type="StatThreshold",upper=true},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=100}},nil}
+c["+11 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=11}},nil}
+c["+12 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=12}},nil}
 c["+12% to all Elemental Resistances for each Empty White Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyWhiteSocketsInAnySlot"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=12}},nil}
+c["+13 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=13}},nil}
+c["+14 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=14}},nil}
+c["+15 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=15}},nil}
 c["+152% critical strike multiplier"]={{[1]={flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=152}},nil}
+c["+16 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=16}},nil}
+c["+17 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=17}},nil}
+c["+18 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=18}},nil}
+c["+19 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=19}},nil}
 c["+2 to Level of all Aura Skill Gems"]={{[1]={flags=0,keywordFlags=0,name="GemProperty",type="LIST",value={key="level",keyOfScaledMod="value",keywordList={[1]="aura",[2]="skill"},value=2}}},nil}
+c["+21 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=21}},nil}
+c["+22 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=22}},nil}
 c["+225 to Accuracy Rating for each Empty Green Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyGreenSocketsInAnySlot"},flags=0,keywordFlags=0,name="Accuracy",type="BASE",value=225}},nil}
 c["+23% to Critical Strike Multiplier if you've Shattered an Enemy Recently"]={{[1]={[1]={type="Condition",var="ShatteredEnemyRecently"},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=23}},nil}
+c["+24 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=24}},nil}
 c["+250 to Accuracy Rating for each Empty Green Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyGreenSocketsInAnySlot"},flags=0,keywordFlags=0,name="Accuracy",type="BASE",value=250}},nil}
+c["+26 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=26}},nil}
+c["+27 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=27}},nil}
 c["+27% to Critical Strike Multiplier if you've Shattered an Enemy Recently"]={{[1]={[1]={type="Condition",var="ShatteredEnemyRecently"},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=27}},nil}
+c["+28 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=28}},nil}
+c["+29 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=29}},nil}
+c["+30 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=30}},nil}
 c["+30% to Global Critical Strike Multiplier while wielding a Staff"]={{[1]={[1]={type="Global"},[2]={type="Condition",var="UsingStaff"},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=30}},nil}
+c["+33 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=33}},nil}
+c["+36 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=36}},nil}
+c["+38 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=38}},nil}
+c["+39 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=39}},nil}
 c["+4% action speed"]={{[1]={flags=0,keywordFlags=0,name="ActionSpeed",type="BASE",value=4}},nil}
+c["+40 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=40}},nil}
 c["+43 to maximum Life for each Empty Red Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyRedSocketsInAnySlot"},flags=0,keywordFlags=0,name="Life",type="BASE",value=43}},nil}
 c["+43% Critical Strike Multiplier while a Rare or Unique Enemy is Nearby"]={{[1]={[1]={actor="enemy",type="ActorCondition",varList={[1]="NearbyRareOrUniqueEnemy",[2]="RareOrUnique"}},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=43}},nil}
 c["+45% Critical Strike Multiplier while a Rare or Unique Enemy is Nearby"]={{[1]={[1]={actor="enemy",type="ActorCondition",varList={[1]="NearbyRareOrUniqueEnemy",[2]="RareOrUnique"}},flags=0,keywordFlags=0,name="CritMultiplier",type="BASE",value=45}},nil}
+c["+47 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=47}},nil}
 c["+48 to maximum Life for each Empty Red Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyRedSocketsInAnySlot"},flags=0,keywordFlags=0,name="Life",type="BASE",value=48}},nil}
 c["+48 to maximum Mana for each Empty Blue Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyBlueSocketsInAnySlot"},flags=0,keywordFlags=0,name="Mana",type="BASE",value=48}},nil}
+c["+49 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=49}},nil}
+c["+50 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=50}},nil}
 c["+50% to all Elemental Resistances if you have an Equipped Helmet with no Socketed Gems"]={{[1]={[1]={threshold=0,type="MultiplierThreshold",upper=true,var="SocketedGemsInHelmet"},[2]={type="Condition",var="UsingHelmet"},flags=0,keywordFlags=0,name="ElementalResist",type="BASE",value=50}},nil}
+c["+51 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=51}},nil}
 c["+56 to maximum Mana for each Empty Blue Socket on any Equipped Item"]={{[1]={[1]={type="Multiplier",var="EmptyBlueSocketsInAnySlot"},flags=0,keywordFlags=0,name="Mana",type="BASE",value=56}},nil}
+c["+60 to Evasion"]={{[1]={flags=0,keywordFlags=0,name="Evasion",type="BASE",value=60}},nil}
 c["1 added passive skill is Force of Darkness"]={{[1]={flags=0,keywordFlags=0,name="BlightcoreNotable",type="LIST",value="force of darkness"}},nil}
 c["1 added passive skill is Frenetic"]={{[1]={flags=0,keywordFlags=0,name="BlightcoreNotable",type="LIST",value="frenetic"}},nil}
 c["1 added passive skill is High Explosives"]={{[1]={flags=0,keywordFlags=0,name="BlightcoreNotable",type="LIST",value="high explosives"}},nil}
@@ -32,6 +59,13 @@ c["1 added passive skill is Sione's Ambition"]={{[1]={flags=0,keywordFlags=0,nam
 c["1 added passive skill is Snowforged"]={{[1]={flags=0,keywordFlags=0,name="BlightcoreNotable",type="LIST",value="snowforged"}},nil}
 c["1 added passive skill is Titanic Impacts"]={{[1]={flags=0,keywordFlags=0,name="BlightcoreNotable",type="LIST",value="titanic impacts"}},nil}
 c["1 added passive skill is Unnatural Calm"]={{[1]={flags=0,keywordFlags=0,name="BlightcoreNotable",type="LIST",value="unnatural calm"}},nil}
+c["1% increased Attack and Cast Speed while affected by a Herald"]={{[1]={[1]={type="Condition",var="AffectedByHerald"},flags=0,keywordFlags=0,name="Speed",type="INC",value=1}},nil}
+c["1% increased Attack and Cast Speed with Chaos Skills"]={{[1]={flags=0,keywordFlags=256,name="Speed",type="INC",value=1}},nil}
+c["1% increased Attack and Cast Speed with Cold Skills"]={{[1]={flags=0,keywordFlags=64,name="Speed",type="INC",value=1}},nil}
+c["1% increased Attack and Cast Speed with Elemental Skills"]={{[1]={flags=0,keywordFlags=224,name="Speed",type="INC",value=1}},nil}
+c["1% increased Attack and Cast Speed with Fire Skills"]={{[1]={flags=0,keywordFlags=32,name="Speed",type="INC",value=1}},nil}
+c["1% increased Attack and Cast Speed with Lightning Skills"]={{[1]={flags=0,keywordFlags=128,name="Speed",type="INC",value=1}},nil}
+c["1% increased Attack and Cast Speed with Physical Skills"]={{[1]={flags=0,keywordFlags=16,name="Speed",type="INC",value=1}},nil}
 c["1% increased Rarity of Items found per 15 Rampage Kills"]={{[1]={[1]={div=15,limit=66.666666666667,limitTotal=true,type="Multiplier",var="Rampage"},flags=0,keywordFlags=0,name="LootRarity",type="INC",value=1}},nil}
 c["1% of Damage Leeched as Life against Frozen Enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Frozen"},flags=0,keywordFlags=0,name="DamageLifeLeech",type="BASE",value=1}},nil}
 c["1% of Damage Leeched as Mana against Shocked Enemies"]={{[1]={[1]={actor="enemy",type="ActorCondition",var="Shocked"},flags=0,keywordFlags=0,name="DamageManaLeech",type="BASE",value=1}},nil}
@@ -59,6 +93,13 @@ c["15% chance to deal Double Damage while Focused"]={{[1]={[1]={type="Condition"
 c["15% increased Area of Effect for Attacks while you have at least 1 nearby Ally"]={{[1]={[1]={threshold=1,type="MultiplierThreshold",var="NearbyAlly"},flags=1,keywordFlags=0,name="AreaOfEffect",type="INC",value=15}},nil}
 c["15% increased Rarity of Items found"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=15}},nil}
 c["168% Increased elemental damage with attacks"]={{[1]={flags=0,keywordFlags=65536,name="ElementalDamage",type="INC",value=168}},nil}
+c["2% increased Attack and Cast Speed while affected by a Herald"]={{[1]={[1]={type="Condition",var="AffectedByHerald"},flags=0,keywordFlags=0,name="Speed",type="INC",value=2}},nil}
+c["2% increased Attack and Cast Speed with Chaos Skills"]={{[1]={flags=0,keywordFlags=256,name="Speed",type="INC",value=2}},nil}
+c["2% increased Attack and Cast Speed with Cold Skills"]={{[1]={flags=0,keywordFlags=64,name="Speed",type="INC",value=2}},nil}
+c["2% increased Attack and Cast Speed with Elemental Skills"]={{[1]={flags=0,keywordFlags=224,name="Speed",type="INC",value=2}},nil}
+c["2% increased Attack and Cast Speed with Fire Skills"]={{[1]={flags=0,keywordFlags=32,name="Speed",type="INC",value=2}},nil}
+c["2% increased Attack and Cast Speed with Lightning Skills"]={{[1]={flags=0,keywordFlags=128,name="Speed",type="INC",value=2}},nil}
+c["2% increased Attack and Cast Speed with Physical Skills"]={{[1]={flags=0,keywordFlags=16,name="Speed",type="INC",value=2}},nil}
 c["2% increased Critical Strike Chance for Spells per 100 Player Maximum Life"]={{[1]={[1]={actor="player",div=100,stat="Life",type="PerStat"},flags=2,keywordFlags=0,name="CritChance",type="INC",value=2}},nil}
 c["20% chance to deal Double Damage while Focused"]={{[1]={[1]={type="Condition",var="Focused"},flags=0,keywordFlags=0,name="DoubleDamageChance",type="BASE",value=20}},nil}
 c["20% increased Damage with Hits and Ailments per Freeze, Shock and Ignite on Enemy"]={{[1]={[1]={type="Multiplier",var="FreezeShockIgniteOnEnemy"},flags=0,keywordFlags=786432,name="Damage",type="INC",value=20}},nil}
@@ -74,6 +115,13 @@ c["25% increased Maximum Life if you have Equipped Gloves with no Socketed Gems"
 c["25% more Damage while there is at most one Rare or Unique Enemy nearby"]={{[1]={[1]={type="Condition",var="AtMostOneNearbyRareOrUniqueEnemy"},flags=0,keywordFlags=0,name="Damage",type="MORE",value=25}},nil}
 c["27% reduced Rarity of Items found"]={{[1]={flags=0,keywordFlags=0,name="LootRarity",type="INC",value=-27}},nil}
 c["29% increased Rarity of Items found during Effect"]={{[1]={[1]={type="Condition",var="UsingFlask"},flags=0,keywordFlags=0,name="LootRarity",type="INC",value=29}},nil}
+c["3% increased Attack and Cast Speed while affected by a Herald"]={{[1]={[1]={type="Condition",var="AffectedByHerald"},flags=0,keywordFlags=0,name="Speed",type="INC",value=3}},nil}
+c["3% increased Attack and Cast Speed with Chaos Skills"]={{[1]={flags=0,keywordFlags=256,name="Speed",type="INC",value=3}},nil}
+c["3% increased Attack and Cast Speed with Cold Skills"]={{[1]={flags=0,keywordFlags=64,name="Speed",type="INC",value=3}},nil}
+c["3% increased Attack and Cast Speed with Elemental Skills"]={{[1]={flags=0,keywordFlags=224,name="Speed",type="INC",value=3}},nil}
+c["3% increased Attack and Cast Speed with Fire Skills"]={{[1]={flags=0,keywordFlags=32,name="Speed",type="INC",value=3}},nil}
+c["3% increased Attack and Cast Speed with Lightning Skills"]={{[1]={flags=0,keywordFlags=128,name="Speed",type="INC",value=3}},nil}
+c["3% increased Attack and Cast Speed with Physical Skills"]={{[1]={flags=0,keywordFlags=16,name="Speed",type="INC",value=3}},nil}
 c["3% increased Critical Strike Chance for Spells per 100 Player Maximum Life"]={{[1]={[1]={actor="player",div=100,stat="Life",type="PerStat"},flags=2,keywordFlags=0,name="CritChance",type="INC",value=3}},nil}
 c["3% increased maximum Life per Red Socket on equipped Staff"]={{[1]={[1]={type="Multiplier",var="RedSocketInWeapon 1"},[2]={type="Condition",var="UsingStaff"},flags=0,keywordFlags=0,name="Life",type="INC",value=3}},nil}
 c["3% reduced Cost of Skills"]={{[1]={flags=0,keywordFlags=0,name="Cost",type="INC",value=-3}},nil}
@@ -138,7 +186,7 @@ c["Added Small Passive Skills grant: 12% increased Totem Damage"]={{[1]={flags=0
 c["Added Small Passive Skills grant: 15% increased Armour"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_armour"}}},nil}
 c["Added Small Passive Skills grant: 15% increased Critical Strike Chance"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_critical_chance"}}},nil}
 c["Added Small Passive Skills grant: 2% Chance to Block Spell Damage"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_chance_to_block_spell_damage"}}},nil}
-c["Added Small Passive Skills grant: 2% increased Effect of your Curses"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_curse_effect"}}},nil}
+c["Added Small Passive Skills grant: 2% increased Effect of your Curses"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_curse_effect_small"}}},nil}
 c["Added Small Passive Skills grant: 4% increased maximum Life"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_maximum_life"}}},nil}
 c["Added Small Passive Skills grant: 6% increased Flask Effect Duration"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_flask_duration"}}},nil}
 c["Added Small Passive Skills grant: 6% increased Mana Reservation Efficiency of Skills"]={{[1]={flags=0,keywordFlags=0,name="JewelData",type="LIST",value={key="clusterJewelSkill",value="affliction_reservation_efficiency_small"}}},nil}
@@ -244,8 +292,11 @@ c["Marked Enemy cannot Evade Attacks"]={{[1]={flags=0,keywordFlags=0,name="Enemy
 c["Minimum Endurance Charges equal to Maximum while stationary"]={{[1]={[1]={type="Condition",var="Stationary"},flags=0,keywordFlags=0,name="MinimumEnduranceChargesIsMaximumEnduranceCharges",type="FLAG",value=true}},nil}
 c["Minimum Frenzy Charges equal to Maximum while stationary"]={{[1]={[1]={type="Condition",var="Stationary"},flags=0,keywordFlags=0,name="MinimumFrenzyChargesIsMaximumFrenzyCharges",type="FLAG",value=true}},nil}
 c["Minimum Power Charges equal to Maximum while stationary"]={{[1]={[1]={type="Condition",var="Stationary"},flags=0,keywordFlags=0,name="MinimumPowerChargesIsMaximumPowerCharges",type="FLAG",value=true}},nil}
+c["Minions have 1% increased Attack and Cast Speed while you are affected by a Herald"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="AffectedByHerald"},flags=0,keywordFlags=0,name="Speed",type="INC",value=1}}}},nil}
 c["Minions have 11% chance to poison on hit"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="PoisonChance",type="BASE",value=11}}}},nil}
 c["Minions have 15% chance to poison on hit"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="PoisonChance",type="BASE",value=15}}}},nil}
+c["Minions have 2% increased Attack and Cast Speed while you are affected by a Herald"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="AffectedByHerald"},flags=0,keywordFlags=0,name="Speed",type="INC",value=2}}}},nil}
+c["Minions have 3% increased Attack and Cast Speed while you are affected by a Herald"]={{[1]={flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={[1]={actor="parent",type="ActorCondition",var="AffectedByHerald"},flags=0,keywordFlags=0,name="Speed",type="INC",value=3}}}},nil}
 c["Nearby Allies count as having Fortification equal to yours"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={[1]={effectType="Global",type="GlobalEffect",unscalable=true},flags=0,keywordFlags=0,name="YourFortifyEqualToParent",type="FLAG",value=true},onlyAllies=true}}},nil}
 c["Nearby Allies gain 1% of Life Regenerated per second"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="LifeRegenPercent",type="BASE",value=1},onlyAllies=true}}},nil}
 c["Nearby Allies gain 2% of Life Regenerated per second"]={{[1]={flags=0,keywordFlags=0,name="ExtraAura",type="LIST",value={mod={flags=0,keywordFlags=0,name="LifeRegenPercent",type="BASE",value=2},onlyAllies=true}}},nil}

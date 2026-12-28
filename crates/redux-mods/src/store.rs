@@ -333,17 +333,18 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         &self,
         stat: StatId,
         ctx: &EvalContext,
-        mut skill: f64,
+        during_calc: f64,
         mut character: f64,
         sink: &mut B,
     ) -> f64 {
+        let mut skill = 1.0;
         sink.begin(stat, ModType::More);
         self.for_each_matching(stat, ModType::More, ctx, |v, src| {
             let side = if SKILL_SOURCES.contains(&src) { &mut skill } else { &mut character };
             *side *= (1.0 + v / 100.0).max(0.0);
             sink.record(stat, ModType::More, v, src);
         });
-        nearest_percent(skill) * nearest_percent(character)
+        nearest_percent(skill) * nearest_percent(during_calc) * nearest_percent(character)
     }
 
     pub fn shared_values(&self, ty: ModType, a: StatId, b: StatId, ctx: &EvalContext) -> Vec<f64> {

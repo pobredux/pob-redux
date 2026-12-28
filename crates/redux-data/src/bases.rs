@@ -11,6 +11,23 @@ pub struct ItemBaseIndex {
     cluster_notable_order: FxHashMap<String, u32>,
     pub timeless: std::sync::Arc<TimelessData>,
     pub runes: std::sync::Arc<RuneIndex>,
+    pub affix_tags: std::sync::Arc<crate::AffixTags>,
+    pub charm_empowerments: std::sync::Arc<FxHashMap<String, Vec<String>>>,
+}
+
+fn load_charm_empowerments(bases_dir: &Path) -> FxHashMap<String, Vec<String>> {
+    let file = bases_dir.parent().map(|data| data.join("CharmEmpowerments.lua"));
+    let source = file.and_then(|path| std::fs::read_to_string(path).ok()).unwrap_or_default();
+    let mut out: FxHashMap<String, Vec<String>> = FxHashMap::default();
+    let mut charm = String::new();
+    for line in source.lines().map(str::trim) {
+        if let Some(name) = line.strip_prefix("[\"").and_then(|rest| rest.strip_suffix("\"] = {")) {
+            charm = name.to_string();
+        } else if let Some(bonus) = line.strip_prefix('"').and_then(|rest| rest.strip_suffix("\",")) {
+            out.entry(charm.clone()).or_default().push(bonus.to_string());
+        }
+    }
+    out
 }
 
 impl ItemBaseIndex {
@@ -45,6 +62,8 @@ impl ItemBaseIndex {
             cluster_notable_order,
             timeless: dir.parent().map(|data| TimelessData::load(data).into()).unwrap_or_default(),
             runes: dir.parent().map(|data| RuneIndex::load(data).into()).unwrap_or_default(),
+            affix_tags: dir.parent().map(|data| crate::AffixTags::new(data).into()).unwrap_or_default(),
+            charm_empowerments: load_charm_empowerments(dir).into(),
         })
     }
 
@@ -151,6 +170,8 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
         } else if line.starts_with("weapon = {") {
             def.phys_min = extract_num(line, "PhysicalMin = ");
             def.phys_max = extract_num(line, "PhysicalMax = ");
+            def.innate_damage = ["Fire", "Cold", "Lightning", "Chaos"]
+                .map(|ty| ["Min", "Max"].map(|end| extract_num(line, &format!("{ty}{end} = ")).unwrap_or(0.0)));
             def.crit_chance = extract_num(line, "CritChanceBase = ");
             def.attack_rate = extract_num(line, "AttackRateBase = ");
             def.reload_time = extract_num(line, "ReloadTimeBase = ");

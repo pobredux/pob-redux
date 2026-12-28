@@ -21,11 +21,20 @@ struct AugmentEffect {
     soul_core: f64,
 }
 
+pub(crate) const IDOL_UNLOCK: &str = "idols socketed in this item gain the benefits of their bonded";
+pub(crate) const OPEN_TO_IDOL_UNLOCK: &str = "open_to_idol_unlock";
+
 struct AugmentLine {
     order: u32,
     kind: AugmentKind,
     text: String,
-    bonded: bool,
+    bonded: Option<Bonded>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Bonded {
+    Locked,
+    OpenToIdolUnlock,
 }
 
 // PoB ignores the saved augment lines of an item whose augments it knows and builds them from its data.
@@ -41,7 +50,7 @@ pub(crate) fn rebuild(item: &Item, bases: &ItemBaseIndex, parser: &ModParser) ->
         let extra: Vec<ItemModLine> = item
             .all_mod_lines()
             .filter(|l| l.kind == ModLineKind::Rune)
-            .filter_map(|l| scaled(parser, &l.text, l.bonded, total))
+            .filter_map(|l| scaled(parser, &l.text, l.bonded.then_some(Bonded::Locked), total))
             .collect();
         rebuilt.implicits.extend(extra);
         return (total != 0.0).then_some(rebuilt);
@@ -57,7 +66,7 @@ pub(crate) fn rebuild(item: &Item, bases: &ItemBaseIndex, parser: &ModParser) ->
             + match line.kind {
                 AugmentKind::Rune => effect.rune,
                 AugmentKind::SoulCore => effect.soul_core,
-                AugmentKind::Other => 0.0,
+                AugmentKind::Idol | AugmentKind::Other => 0.0,
             };
         rebuilt.implicits.push(rune_line(line.text.clone(), line.bonded));
         rebuilt.implicits.extend(scaled(parser, &line.text, line.bonded, scale));
@@ -126,8 +135,13 @@ fn augment_lines(item: &Item, bases: &ItemBaseIndex) -> Option<Vec<AugmentLine>>
                 && m.slot != specific
         });
         for m in own.chain(borrowed) {
+            let unlocks_other_idols = m.lines.iter().any(|(_, text)| text.to_ascii_lowercase().contains(IDOL_UNLOCK));
+            let state = match m.kind {
+                AugmentKind::Idol if !unlocks_other_idols => Bonded::OpenToIdolUnlock,
+                _ => Bonded::Locked,
+            };
             for (bonded, (order, text)) in
-                m.lines.iter().map(|l| (false, l)).chain(m.bonded.iter().map(|l| (true, l)))
+                m.lines.iter().map(|l| (None, l)).chain(m.bonded.iter().map(|l| (Some(state), l)))
             {
                 match lines.iter_mut().find(|l| l.order == *order && l.kind == m.kind && l.bonded == bonded) {
                     Some(line) => line.text = add_numbers(&line.text, text),
@@ -159,7 +173,7 @@ fn add_numbers(text: &str, other: &str) -> String {
     out
 }
 
-fn scaled(parser: &ModParser, text: &str, bonded: bool, scale: f64) -> Option<ItemModLine> {
+fn scaled(parser: &ModParser, text: &str, bonded: Option<Bonded>, scale: f64) -> Option<ItemModLine> {
     if scale == 0.0 || !text.contains(|c: char| c.is_ascii_digit()) {
         return None;
     }
@@ -167,15 +181,15 @@ fn scaled(parser: &ModParser, text: &str, bonded: bool, scale: f64) -> Option<It
     (line != text || scale == 1.0).then(|| rune_line(line, bonded))
 }
 
-fn rune_line(text: String, bonded: bool) -> ItemModLine {
+fn rune_line(text: String, bonded: Option<Bonded>) -> ItemModLine {
     ItemModLine {
         raw: text.clone(),
         text,
         kind: ModLineKind::Rune,
-        tags: Vec::new(),
+        tags: if bonded == Some(Bonded::OpenToIdolUnlock) { vec![OPEN_TO_IDOL_UNLOCK.to_string()] } else { Vec::new() },
         variants: Vec::new(),
         range: 0.5,
-        bonded,
+        bonded: bonded.is_some(),
     }
 }
 

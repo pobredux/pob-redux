@@ -37,7 +37,8 @@ pub struct Gem {
     pub variant_id: Option<String>,
     pub name_spec: String,
     pub level: u32,
-    pub corrupt_level: u32,
+    pub corrupt_level: i32,
+    pub corrupted: bool,
     pub quality: u32,
     pub count: u32,
     pub enabled: bool,
@@ -327,7 +328,12 @@ impl Build {
                     "Flask 5" => mageblood_slots[4],
                     _ => false,
                 };
-                if !mb_active && set.active_slots.get(slot) != Some(&true) {
+                let constant = || {
+                    self.items.get(&item_id).is_some_and(|item| {
+                        item.all_mod_lines().any(|l| l.text.to_ascii_lowercase().contains("applies its effect constantly"))
+                    })
+                };
+                if !mb_active && set.active_slots.get(slot) != Some(&true) && !constant() {
                     continue;
                 }
             } else if let Some(&active) = set.active_slots.get(slot) {
@@ -796,6 +802,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     "nameSpec" => gem.name_spec = v,
                                     "level" => gem.level = v.parse().unwrap_or(1),
                                     "corruptLevel" => gem.corrupt_level = v.parse().unwrap_or(0),
+                                    "corrupted" => gem.corrupted = v == "true",
                                     "quality" => gem.quality = v.parse().unwrap_or(0),
                                     "count" => gem.count = v.parse().unwrap_or(1),
                                     "enabled" => gem.enabled = v != "false",

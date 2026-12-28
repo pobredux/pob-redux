@@ -1,0 +1,165 @@
+use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
+
+use rustc_hash::{FxHashMap, FxHashSet};
+
+use crate::mod_cache::{LuaParser, LuaVal};
+
+const EQUIPMENT_FILE: &str = "ModItem.lua";
+const OTHER_FILES: [&str; 9] = [
+    "ModFlask.lua",
+    "ModCharm.lua",
+    "ModAssassinCoin.lua",
+    "ModIncursionLimb.lua",
+    "ModJewel.lua",
+    "ModCorrupted.lua",
+    "ModItemExclusive.lua",
+    "ModVeiled.lua",
+    "ModBloodmarked.lua",
+];
+
+type TagsByForm = FxHashMap<String, FxHashSet<String>>;
+
+#[derive(Debug, Default)]
+struct Forms {
+    equipment: TagsByForm,
+    all: TagsByForm,
+}
+
+#[derive(Debug, Default)]
+pub struct AffixTags {
+    data_dir: PathBuf,
+    forms: OnceLock<Forms>,
+}
+
+impl AffixTags {
+    pub fn new(data_dir: &Path) -> Self {
+        Self { data_dir: data_dir.to_path_buf(), forms: OnceLock::new() }
+    }
+
+    pub fn shared_by_wording(&self, line: &str) -> impl Iterator<Item = &str> {
+        let forms = self.forms.get_or_init(|| Forms::load(&self.data_dir));
+        let form = line_form(line);
+        let tags = forms.equipment.get(&form).or_else(|| forms.all.get(&form));
+        tags.into_iter().flatten().map(String::as_str)
+    }
+}
+
+impl Forms {
+    fn load(data_dir: &Path) -> Self {
+        let read = |file: &str| std::fs::read_to_string(data_dir.join(file)).unwrap_or_default();
+        let mut equipment = TagsByForm::default();
+        add_forms(&mut equipment, &read(EQUIPMENT_FILE));
+        let mut all = equipment.clone();
+        for file in OTHER_FILES {
+            add_forms(&mut all, &read(file));
+        }
+        Self { equipment, all }
+    }
+}
+
+fn add_forms(forms: &mut TagsByForm, src: &str) {
+    let table = src
+        .split_once("return ")
+        .and_then(|(_, body)| LuaParser::new(body.as_bytes()).parse_val());
+    let Some(LuaVal::Table(mods)) = table else {
+        return;
+    };
+    for (_, affix) in mods {
+        let LuaVal::Table(fields) = affix else {
+            continue;
+        };
+        let tags: FxHashSet<String> = fields
+            .iter()
+            .find_map(|(key, value)| match value {
+                LuaVal::Table(tags) if key.as_deref() == Some("modTags") => Some(tags),
+                _ => None,
+            })
+            .into_iter()
+            .flatten()
+            .filter_map(|(_, tag)| match tag {
+                LuaVal::Str(tag) => Some(tag.clone()),
+                _ => None,
+            })
+            .collect();
+        if tags.is_empty() {
+            continue;
+        }
+        let lines = fields.iter().filter_map(|(key, value)| match value {
+            LuaVal::Str(text) if key.is_none() => Some(text),
+            _ => None,
+        });
+        for line in lines.flat_map(|text| text.lines()).filter(|line| !line.is_empty()) {
+            forms
+                .entry(line_form(line))
+                .and_modify(|shared| shared.retain(|tag| tags.contains(tag)))
+                .or_insert_with(|| tags.clone());
+        }
+    }
+}
+
+fn number_len(text: &str) -> usize {
+    let digits = |s: &str| s.bytes().take_while(u8::is_ascii_digit).count();
+    let whole = digits(text);
+    if whole == 0 {
+        return 0;
+    }
+    match text[whole..].strip_prefix('.') {
+        Some(fraction) => whole + 1 + digits(fraction),
+        None => whole,
+    }
+}
+
+fn range_len(text: &str) -> Option<usize> {
+    let signed = |s: &str| {
+        let sign = usize::from(s.starts_with('-'));
+        Some(sign + number_len(&s[sign..])).filter(|&len| len > sign)
+    };
+    let rest = text.strip_prefix('(')?;
+    let low = signed(rest)?;
+    let rest = rest[low..].strip_prefix('-')?;
+    let high = signed(rest)?;
+    rest[high..].starts_with(')').then_some(low + high + 3)
+}
+
+fn line_form(line: &str) -> String {
+    let mut form = String::with_capacity(line.len());
+    let mut rest = line;
+    while let Some(next) = rest.chars().next() {
+        let len = range_len(rest).unwrap_or_else(|| number_len(rest));
+        if len > 0 {
+            if form.ends_with(['+', '-']) {
+                form.pop();
+            }
+            form.push('#');
+            rest = &rest[len..];
+        } else {
+            form.extend(next.to_lowercase());
+            rest = &rest[next.len_utf8()..];
+        }
+    }
+    form
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{add_forms, line_form, TagsByForm};
+
+    #[test]
+    fn rolled_and_ranged_lines_share_a_form() {
+        assert_eq!(line_form("+(30-50) to Accuracy Rating"), "# to accuracy rating");
+        assert_eq!(line_form("+42 to Accuracy Rating"), "# to accuracy rating");
+        assert_eq!(line_form("(-5--2.5)% to Fire Resistance"), "#% to fire resistance");
+    }
+
+    #[test]
+    fn a_form_keeps_only_tags_common_to_its_affixes() {
+        let mut forms = TagsByForm::default();
+        add_forms(
+            &mut forms,
+            r#"return { ["A"] = { "+(1-2) to Life", modTags = { "life", "attack" }, }, ["B"] = { "+5 to Life", modTags = { "life" }, }, }"#,
+        );
+        let tags: Vec<_> = forms["# to life"].iter().map(String::as_str).collect();
+        assert_eq!(tags, ["life"]);
+    }
+}
