@@ -77,6 +77,7 @@ pub enum SkillModMapping {
         global_effect: Option<String>,
         div: f64,
         mult: f64,
+        added: f64,
         tags: Vec<SkillModTag>,
     },
     Flag {
@@ -94,6 +95,10 @@ pub enum SkillModMapping {
         quality: bool,
         gate: GemPropertyGate,
     },
+}
+
+pub fn mapped_value(value: Option<f64>, stat: f64, mult: f64, div: f64, added: f64) -> f64 {
+    value.unwrap_or(stat * mult / div.max(1e-9) + added)
 }
 
 #[derive(Clone, Debug)]
@@ -331,6 +336,20 @@ fn type_expression_matches(expression: &[String], active: &GrantedEffectDef, wit
     stack.contains(&true)
 }
 
+fn deals_damage(base_flags: &[String], stats: &[String], constant_stats: &[(String, f64)]) -> bool {
+    let mut names = stats.iter().chain(constant_stats.iter().map(|(name, _)| name));
+    if names.clone().any(|name| name == "base_deal_no_damage") {
+        return false;
+    }
+    base_flags.iter().any(|flag| flag == "attack")
+        || names.any(|name| {
+            name.split_once("_minimum_").is_some_and(|(_, rest)| rest.contains("damage"))
+                || name.contains("damage_to_deal_per_minute")
+                || name.starts_with("corpse_explosion_monster_life")
+                || name.ends_with("of_current_life_consumed")
+        })
+}
+
 impl GrantedEffectDef {
     pub fn has_skill_type(&self, ty: &str) -> bool {
         self.skill_types.iter().any(|t| t == ty)
@@ -395,6 +414,25 @@ impl GrantedEffectDef {
 
     pub fn is_minion(&self) -> bool {
         self.has_skill_type("Minion") || self.has_base_flag("minion")
+    }
+
+    pub fn default_stat_set(&self) -> u32 {
+        if self.extra_stat_sets.is_empty() || deals_damage(&self.base_flags, &self.stats, &self.constant_stats) {
+            return 1;
+        }
+        if self.id == "RollingSlamPlayer" {
+            return 3;
+        }
+        let set_deals = |index: u32| {
+            self.extra_stat_set(index).is_some_and(|set| deals_damage(&set.base_flags, &set.stats, &set.constant_stats))
+        };
+        self.constant_stats
+            .iter()
+            .filter(|(stat, _)| stat == "dps_display_statset_index")
+            .map(|&(_, index)| index as u32)
+            .rfind(|&index| set_deals(index))
+            .or_else(|| (2..=self.extra_stat_sets.len() as u32 + 1).find(|&index| set_deals(index)))
+            .unwrap_or(1)
     }
 
     pub fn extra_stat_set(&self, index: u32) -> Option<&StatSetDef> {
@@ -889,6 +927,7 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
 }
 
 fn parse_skills_lua(src: &str) -> Vec<GrantedEffectDef> {
+    let src = &src.replace("type= \"", "type = \"");
     let mut out = Vec::new();
     let bytes = src.as_bytes();
     let mut starts: Vec<(usize, String)> = Vec::new();
@@ -1398,6 +1437,7 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
     let mut current_items: Vec<SkillModMapping> = Vec::new();
     let mut cur_div = 1.0f64;
     let mut cur_mult = 1.0f64;
+    let mut cur_added = 0.0f64;
     let mut cur_val: Option<f64> = None;
 
     for raw in src.lines() {
@@ -1425,12 +1465,13 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
         }
         if line.starts_with("[\"") && line.contains("\"] = {") {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val, keep_empty);
+                finish_stat_map_entry(&mut map, k, &mut current_items, [cur_div, cur_mult, cur_added], cur_val, keep_empty);
             }
             current_key = extract_between(line, "[\"", "\"]").map(str::to_string);
             current_items.clear();
             cur_div = 1.0;
             cur_mult = 1.0;
+            cur_added = 0.0;
             cur_val = None;
             continue;
         }
@@ -1439,7 +1480,7 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
         }
         if line == "}," || line == "}" {
             if let Some(k) = current_key.take() {
-                finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val, keep_empty);
+                finish_stat_map_entry(&mut map, k, &mut current_items, [cur_div, cur_mult, cur_added], cur_val, keep_empty);
             }
             continue;
         }
@@ -1462,12 +1503,14 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
             cur_div = d;
         } else if let Some(m) = extract_num_field(line, "mult = ") {
             cur_mult = m;
+        } else if let Some(added) = extract_num_field(line, "base = ") {
+            cur_added = added;
         } else if let Some(v) = extract_num_field(line, "value = ") {
             cur_val = Some(v);
         }
     }
     if let Some(k) = current_key.take() {
-        finish_stat_map_entry(&mut map, k, &mut current_items, cur_div, cur_mult, cur_val, keep_empty);
+        finish_stat_map_entry(&mut map, k, &mut current_items, [cur_div, cur_mult, cur_added], cur_val, keep_empty);
     }
     map
 }
@@ -1476,8 +1519,7 @@ fn finish_stat_map_entry(
     map: &mut FxHashMap<String, Vec<SkillModMapping>>,
     key: String,
     items: &mut Vec<SkillModMapping>,
-    div: f64,
-    mult: f64,
+    [div, mult, added]: [f64; 3],
     override_val: Option<f64>,
     keep_empty: bool,
 ) {
@@ -1493,10 +1535,12 @@ fn finish_stat_map_entry(
                 value,
                 div: d,
                 mult: m,
+                added: a,
                 ..
             } => {
                 *d = div;
                 *m = mult;
+                *a = added;
                 if value.is_none() && override_val.is_some() {
                     *value = override_val;
                 }
@@ -1674,6 +1718,7 @@ fn parse_minion_modifier(inner: &str) -> Option<SkillModMapping> {
         global_effect,
         div: 1.0,
         mult: 1.0,
+        added: 0.0,
         tags,
     })
 }
@@ -1874,6 +1919,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
         global_effect,
         div: 1.0,
         mult: 1.0,
+        added: 0.0,
         tags,
     })
 }
@@ -2055,11 +2101,20 @@ fn extract_str_field(line: &str, prefix: &str) -> Option<String> {
 fn extract_num_field(line: &str, prefix: &str) -> Option<f64> {
     let idx = line.find(prefix)?;
     let rest = &line[idx + prefix.len()..];
-    let tok: String = rest
-        .chars()
-        .take_while(|c| c.is_ascii_digit() || *c == '.' || *c == '-' || *c == 'e' || *c == 'E')
-        .collect();
-    tok.parse().ok()
+    let number = |text: &str| -> Option<(f64, usize)> {
+        let len = text
+            .find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | 'e' | 'E')))
+            .unwrap_or(text.len());
+        text[..len].parse().ok().map(|n| (n, len))
+    };
+    let (first, len) = number(rest)?;
+    let tail = rest[len..].trim_start();
+    let second = |tail: &str| number(tail[1..].trim_start()).map(|(n, _)| n);
+    Some(match tail.chars().next() {
+        Some('/') => first / second(tail).filter(|&n| n != 0.0).unwrap_or(1.0),
+        Some('*') => first * second(tail).unwrap_or(1.0),
+        _ => first,
+    })
 }
 
 fn parse_minions_lua(src: &str) -> Vec<MinionDef> {

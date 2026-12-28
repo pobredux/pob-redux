@@ -20,4 +20,4 @@ pub use schema::{
 };
 pub use runes::{AugmentKind, AugmentMods, RuneIndex};
 pub use timeless::{ConqueredKind, ConqueredNode, TimelessData, TimelessJewel};
-pub use skills::{ActorLevel, GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, MinionDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};
+pub use skills::{mapped_value, ActorLevel, GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, MinionDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};

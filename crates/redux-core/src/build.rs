@@ -237,25 +237,23 @@ impl Build {
             !bare.is_empty() && bare.eq_ignore_ascii_case(&bare_target)
         };
 
-        if let Some(idx) = self
-            .specs
-            .iter()
-            .position(|s| title_matches(s.title.as_deref().unwrap_or("")))
-        {
+        // PoB resolves a shared {tag} to the last set that carries it, and a plain title to the first.
+        let pick = |titles: Vec<&str>| -> Option<usize> {
+            let tagged = |title: &&str| extract_loadout_tags(title).iter().any(|t| target_tags.contains(t));
+            titles.iter().rposition(tagged).or_else(|| titles.iter().position(|t| title_matches(t)))
+        };
+
+        if let Some(idx) = pick(self.specs.iter().map(|s| s.title.as_deref().unwrap_or("")).collect()) {
             self.active_spec = idx + 1;
         }
-        if let Some(set) = self.item_sets.iter().find(|s| title_matches(&s.title)) {
-            self.active_item_set = set.id;
+        if let Some(idx) = pick(self.item_sets.iter().map(|s| s.title.as_str()).collect()) {
+            self.active_item_set = self.item_sets[idx].id;
         }
-        if let Some(set) = self
-            .skill_sets
-            .iter()
-            .find(|s| title_matches(s.title.as_deref().unwrap_or("")))
-        {
-            self.active_skill_set = set.id;
+        if let Some(idx) = pick(self.skill_sets.iter().map(|s| s.title.as_deref().unwrap_or("")).collect()) {
+            self.active_skill_set = self.skill_sets[idx].id;
         }
-        if let Some(set) = self.config_sets.iter().find(|s| title_matches(&s.title)) {
-            self.active_config_set = set.id;
+        if let Some(idx) = pick(self.config_sets.iter().map(|s| s.title.as_str()).collect()) {
+            self.active_config_set = self.config_sets[idx].id;
         }
     }
 

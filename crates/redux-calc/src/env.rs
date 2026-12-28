@@ -125,6 +125,7 @@ pub struct CombatConfig {
     pub enemy_sap_effect: f64,
     pub enemy_debilitated: bool,
     pub override_fortification: Option<f64>,
+    pub override_totems_summoned: Option<f64>,
     pub enemy_resists: [Option<f64>; 3],
 }
 
@@ -166,6 +167,10 @@ pub struct SkillInput {
     pub base_chaos_dot: f64,
     pub spell_damage_applies_to_dot: bool,
     pub dot_is_area: bool,
+    pub dot_is_projectile: bool,
+    pub dot_rule: DotRule,
+    pub base_duration: f64,
+    pub fuse_limit: Option<f64>,
     pub dps_per_chain: bool,
     pub dot_scales_with_aura: bool,
     pub damage_effectiveness: f64,
@@ -180,6 +185,9 @@ pub struct SkillInput {
     pub show_average: bool,
     pub warcry_max: bool,
     pub mirage_count: f64,
+    pub mirage_cooldown: Option<f64>,
+    pub sequential_time_per_projectile: Option<f64>,
+    pub impale_stacks: Option<f64>,
     pub cooldown: f64,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
@@ -201,6 +209,7 @@ pub struct SkillInput {
     pub is_barrageable: bool,
     pub is_brand: bool,
     pub energy_blade_share: f64,
+    pub energy_blade_speed: f64,
     pub brand_base_freq: f64,
     pub is_shield_skill: bool,
     pub is_grenade: bool,
@@ -235,7 +244,18 @@ pub enum ProjectileRule {
     None,
     AllHit,
     AllHitPlusOne,
+    Overlapping(f64),
     Fusillade { more_per_previous: f64, delay: f64, hover: f64 },
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
+pub enum DotRule {
+    #[default]
+    Single,
+    PerUse,
+    Sustained { max: f64 },
+    BurningGround,
+    CausticGround,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
@@ -274,6 +294,10 @@ impl Default for SkillInput {
             base_chaos_dot: 0.0,
             spell_damage_applies_to_dot: false,
             dot_is_area: false,
+            dot_is_projectile: false,
+            dot_rule: DotRule::Single,
+            base_duration: 0.0,
+            fuse_limit: None,
             dps_per_chain: false,
             dot_scales_with_aura: false,
             damage_effectiveness: 1.0,
@@ -287,6 +311,9 @@ impl Default for SkillInput {
             show_average: false,
             warcry_max: false,
             mirage_count: 1.0,
+            mirage_cooldown: None,
+            sequential_time_per_projectile: None,
+            impale_stacks: None,
             cooldown: 0.0,
             stored_uses: 1.0,
             trigger_rate: None,
@@ -307,6 +334,7 @@ impl Default for SkillInput {
             is_barrageable: false,
             is_brand: false,
             energy_blade_share: 0.0,
+            energy_blade_speed: 1.6,
             brand_base_freq: 0.0,
             is_shield_skill: false,
             is_grenade: false,
@@ -399,6 +427,7 @@ pub struct CalcedBase {
     pub condition_flags: Vec<(redux_mods::StatId, CondId)>,
     pub boosted: Option<CondId>,
     pub leeching_energy_shield: Option<CondId>,
+    pub mana_burn_possible: Option<CondId>,
     pub minion: Option<Box<crate::minion::MinionBase>>,
     pub ally_lives: crate::ally_life::AllyLives,
 }
@@ -513,7 +542,12 @@ impl CalcedBase {
             conquest = Conquest::find(build, spec, tree, bases);
             conquest.rewrite(&mut resolved_nodes);
             let granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
-            let conversions = if build.game == Game::Poe1 { radius_conversions(build, parser) } else { Vec::new() };
+            let RadiusRules { conversions, scales } = if build.game == Game::Poe1 {
+                RadiusRules::read(build, parser, &resolved_nodes)
+            } else {
+                RadiusRules::default()
+            };
+            let mut node_attributes: rustc_hash::FxHashMap<u32, [f64; 3]> = rustc_hash::FxHashMap::default();
             let timeless_sockets: Vec<(u32, &'static [&'static str])> = build
                 .active_jewels()
                 .into_iter()
@@ -616,6 +650,10 @@ impl CalcedBase {
                 if resolved_nodes.get(idx_node + 1).is_none_or(|(next, _)| *next != node_id) {
                     if let Some(node) = tree.node_by_id(node_id) {
                         passive_effects.apply(node, tree, &mut node_mods);
+                        RadiusScale::apply_all(&scales, node, tree, &mut node_mods);
+                    }
+                    if build.game == Game::Poe1 {
+                        node_attributes.insert(node_id, attribute_totals(&node_mods, parser));
                     }
                     mod_db.extend(node_mods.drain(..));
                 }
@@ -623,6 +661,10 @@ impl CalcedBase {
             }
             apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut mod_db);
             apply_radius_jewels(build, spec, tree, &conquest, &granting, parser, &mut mod_db);
+            if build.game == Game::Poe1 {
+                apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &node_attributes, parser, &mut mod_db);
+                apply_plain_jewel_grants(build, tree, &conquest, &granting, &resolved_nodes, parser, &mut mod_db);
+            }
             if !conquest.nodes.is_empty() {
                 let devotion = parser.stats.devotion;
                 let total = mod_db.overlay(&[]).sum(ModType::Base, devotion, &EvalContext::default(), &mut NoopBreakdown);
@@ -1174,6 +1216,7 @@ impl CalcedBase {
                 gear.sum(ModType::Inc, parser.stats.flask_effect_magic_utility, &ctx, &mut NoopBreakdown);
             let magic_tincture_inc = gear.sum(ModType::Inc, parser.stats.tincture_effect_magic, &ctx, &mut NoopBreakdown);
             let mut tinctures_left = 1.0 + gear.sum(ModType::Base, parser.stats.tincture_limit, &ctx, &mut NoopBreakdown);
+            let mana_burn_possible = parser.cond_id("ManaBurnPossible");
             let tinctures_reach_ranged = gear.flag(parser.stats.tincture_ranged_weapons, &ctx);
             if build.game == Game::Poe2 {
                 let guards = active_flasks.iter().filter_map(|(_, flask, def)| flask_guard(flask, (*def)?, &gear, &parser.stats, &ctx));
@@ -1283,6 +1326,9 @@ impl CalcedBase {
                         if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                             m.value = (m.value * scale).trunc();
                         }
+                        if let Some(id) = mana_burn_possible.filter(|_| is_tincture) {
+                            m = m.with_tag(redux_mods::ModTag::Condition { id, neg: false });
+                        }
                         if is_tincture && tinctures_reach_ranged && m.flags.contains(ModFlags::WEAPON_MELEE) {
                             let mut ranged = m.clone();
                             ranged.flags = (ranged.flags - ModFlags::WEAPON_MELEE) | ModFlags::WEAPON_RANGED;
@@ -1326,12 +1372,31 @@ impl CalcedBase {
             }
             for mut m in mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                    m.value = scale_buff_value("", m.value, effect / 100.0);
+                    let scaled = scale_buff_value("", m.value, 1.0 + effect / 100.0);
+                    m.value = if m.ty == ModType::More {
+                        ((100.0 + scaled) / (100.0 + m.value) - 1.0) * 100.0
+                    } else {
+                        scaled - m.value
+                    };
                     mod_db.add(m);
                 }
             }
         }
 
+        let s = parser.stats;
+        for (flag, target, share) in
+            [(s.light_radius_applies_to_damage, s.damage, 1.0), (s.light_radius_applies_to_area, s.area_of_effect, 0.5)]
+        {
+            if mod_db.overlay(&[]).flag(flag, &ctx) {
+                let converted: Vec<Modifier> = mod_db
+                    .slice(s.light_radius)
+                    .iter()
+                    .filter(|m| m.ty == ModType::Inc)
+                    .map(|m| Modifier { stat: target, value: (m.value * share).floor(), ..m.clone() })
+                    .collect();
+                mod_db.extend(converted);
+            }
+        }
         ctx.set_condition(parser.conds.average_repeat, true);
         if build.game == Game::Poe2 {
             let minimum = 5.0
@@ -1557,6 +1622,7 @@ impl CalcedBase {
             condition_flags: parser.condition_flags(),
             boosted: parser.cond_id("Boosted"),
             leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),
+            mana_burn_possible: parser.cond_id("ManaBurnPossible"),
             minion: None,
             ally_lives: Default::default(),
         };
@@ -2030,6 +2096,7 @@ fn apply_config_map(
             ("overrideFortification", ConfigValue::Number(n)) => {
                 combat.override_fortification = Some((*n).max(0.0));
             }
+            ("TotemsSummoned", ConfigValue::Number(n)) => combat.override_totems_summoned = Some(*n),
             ("conditionSapEffect", ConfigValue::Number(n)) => {
                 combat.enemy_sap_effect = n.clamp(0.0, 20.0).floor();
             }
@@ -2437,17 +2504,23 @@ fn apply_unnatural_instinct(
     lines: &mut Vec<(u32, String)>,
 ) -> rustc_hash::FxHashSet<u32> {
     let mut granting = spec.allocated.iter().copied().collect::<rustc_hash::FxHashSet<u32>>();
-    const SMALL_RADIUS: f64 = 960.0;
     for (socket, jewel) in build.active_jewels() {
-        if build.game != Game::Poe1
-            || !jewel.all_mod_lines().any(|l| l.text.starts_with("Allocated Small Passive Skills in Radius grant nothing"))
-        {
+        if build.game != Game::Poe1 {
             continue;
         }
+        let swapped = jewel.all_mod_lines().find_map(|line| match line.text.trim() {
+            "Allocated Small Passive Skills in Radius grant nothing" => Some(redux_core::NodeKind::Normal),
+            "Allocated Notable Passive Skills in Radius grant nothing" => Some(redux_core::NodeKind::Notable),
+            _ => None,
+        });
+        let Some(swapped) = swapped else {
+            continue;
+        };
+        let radius = poe1_radius(jewel.radius.as_deref().or(Some("Small")));
         let affected = |node: &redux_core::Node| {
-            node.kind == redux_core::NodeKind::Normal
+            node.kind == swapped
                 && node.ascendancy.is_none()
-                && tree.node_distance(node.id, socket).is_some_and(|d| d <= SMALL_RADIUS)
+                && tree.node_distance(node.id, socket).is_some_and(|d| d <= radius)
         };
         lines.retain(|(id, _)| conquest.nodes.contains_key(id) || !tree.node_by_id(*id).is_some_and(affected));
         granting.retain(|id| conquest.nodes.contains_key(id) || !tree.node_by_id(*id).is_some_and(affected));
@@ -2975,15 +3048,204 @@ impl RadiusConversion {
     }
 }
 
+fn poe1_radius(label: Option<&str>) -> f64 {
+    match label {
+        Some("Small") => 960.0,
+        Some("Medium") => 1440.0,
+        _ => LARGE_RADIUS,
+    }
+}
+
+fn is_plain_jewel(jewel: &Item) -> bool {
+    !matches!(jewel.rarity, redux_core::ItemRarity::Unique | redux_core::ItemRarity::Relic)
+}
+
+fn plain_jewel_line(lines: &[(u32, String)], wanted: &str) -> Option<(f64, String)> {
+    lines.iter().enumerate().find_map(|(at, (node, line))| {
+        let rest = line.trim().strip_prefix("Non-Unique Jewels cause ")?.strip_prefix(wanted)?;
+        let next = lines.get(at + 1).filter(|(id, _)| id == node).map_or("", |(_, next)| next.trim());
+        let (label, effect) = rest.trim().split_once(" Radius to")?;
+        Some((poe1_radius(Some(label)), format!("{} {next}", effect.trim()).trim().replace('\n', " ")))
+    })
+}
+
+fn attribute_totals(mods: &[Modifier], parser: &ModParser) -> [f64; 3] {
+    let s = parser.stats;
+    [s.str_stat, s.dex_stat, s.int_stat]
+        .map(|stat| mods.iter().filter(|m| m.stat == stat && m.ty == ModType::Base).map(|m| m.value).sum())
+}
+
+struct RadiusScale {
+    socket: u32,
+    radius: f64,
+    increased: f64,
+    silences_notables: bool,
+}
+
+impl RadiusScale {
+    fn apply_all(scales: &[Self], node: &redux_core::Node, tree: &PassiveTree, mods: &mut Vec<Modifier>) {
+        use redux_core::NodeKind;
+        if scales.is_empty() || matches!(node.kind, NodeKind::Keystone | NodeKind::Mastery) || node.ascendancy.is_some() {
+            return;
+        }
+        let near = || scales.iter().filter(|r| tree.node_distance(node.id, r.socket).is_some_and(|d| d <= r.radius));
+        if node.kind == NodeKind::Notable && near().any(|r| r.silences_notables) {
+            mods.clear();
+        }
+        let increased: f64 = near().map(|r| r.increased).sum();
+        if increased != 0.0 {
+            for m in mods.iter_mut().filter(|m| matches!(m.ty, ModType::Base | ModType::Inc | ModType::More)) {
+                m.value = crate::passive_radius::scaled(m.value, 1.0 + increased / 100.0, None);
+            }
+        }
+    }
+}
+
+#[derive(Default)]
+struct RadiusRules {
+    conversions: Vec<RadiusConversion>,
+    scales: Vec<RadiusScale>,
+}
+
+impl RadiusRules {
+    fn read(build: &Build, parser: &ModParser, lines: &[(u32, String)]) -> Self {
+        let s = parser.stats;
+        let mut conversions = radius_conversions(build, parser);
+        let transformed = plain_jewel_line(lines, "Increases and Reductions to other Damage Types in a ");
+        if let Some((radius, _)) = transformed.filter(|(_, effect)| effect.ends_with("apply to Fire Damage")) {
+            let from = [s.phys_damage, s.cold_damage, s.lightning_damage, s.chaos_damage, s.elemental_damage];
+            conversions.extend(build.active_jewels().into_iter().filter(|(_, jewel)| is_plain_jewel(jewel)).map(
+                |(socket, _)| RadiusConversion {
+                    socket,
+                    radius,
+                    from: from.to_vec(),
+                    to: s.fire_damage,
+                    ty: ModType::Inc,
+                    factor: 1.0,
+                    of_attribute: false,
+                },
+            ));
+        }
+        let mut scales = Vec::new();
+        for (socket, jewel) in build.active_jewels() {
+            let increased = jewel
+                .all_mod_lines()
+                .filter_map(|line| {
+                    let text = line.text.trim();
+                    text.strip_suffix("% increased Effect of non-Keystone Passive Skills in Radius")?.parse::<f64>().ok()
+                })
+                .sum();
+            let silences_notables = jewel
+                .all_mod_lines()
+                .any(|line| line.text.trim() == "Notable Passive Skills in Radius grant nothing");
+            if increased != 0.0 || silences_notables {
+                let radius = poe1_radius(jewel.radius.as_deref());
+                scales.push(RadiusScale { socket, radius, increased, silences_notables });
+            }
+        }
+        Self { conversions, scales }
+    }
+}
+
+fn apply_plain_jewel_grants(
+    build: &Build,
+    tree: &PassiveTree,
+    conquest: &Conquest,
+    granting: &rustc_hash::FxHashSet<u32>,
+    lines: &[(u32, String)],
+    parser: &ModParser,
+    mod_db: &mut ModDb,
+) {
+    let Some((radius, effect)) = plain_jewel_line(lines, "Small and Notable Passive Skills in a ") else {
+        return;
+    };
+    let Some(granted) = effect.strip_prefix("also grant ") else {
+        return;
+    };
+    for (socket, jewel) in build.active_jewels().into_iter().filter(|(_, jewel)| is_plain_jewel(jewel)) {
+        let grants = |id: &&u32| {
+            !conquest.nodes.contains_key(*id)
+                && tree.node_by_id(**id).is_some_and(|node| {
+                    matches!(node.kind, redux_core::NodeKind::Normal | redux_core::NodeKind::Notable)
+                        && node.ascendancy.is_none()
+                })
+                && tree.node_distance(**id, socket).is_some_and(|d| d <= radius)
+        };
+        let count = granting.iter().filter(grants).count() as f64;
+        mod_db.extend(parser.parse_line(granted, 270_000 + jewel.id).mods.into_iter().map(|mut m| {
+            m.value *= count;
+            m
+        }));
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn apply_attribute_jewels(
+    build: &Build,
+    spec: &redux_core::PassiveSpec,
+    tree: &PassiveTree,
+    conquest: &Conquest,
+    conversions: &[RadiusConversion],
+    allocated: &rustc_hash::FxHashMap<u32, [f64; 3]>,
+    parser: &ModParser,
+    mod_db: &mut ModDb,
+) {
+    for (socket, jewel) in build.active_jewels() {
+        let radius = poe1_radius(jewel.radius.as_deref());
+        for line in jewel.all_mod_lines() {
+            let Some((granted, rest)) = line.text.trim().split_once(" per ") else {
+                continue;
+            };
+            let Some(((per, attribute), place)) = rest
+                .strip_suffix("llocated Passives in Radius")
+                .and_then(|rest| rest.split_once(" on "))
+                .and_then(|(amount, place)| Some((amount.split_once(' ')?, place)))
+            else {
+                continue;
+            };
+            let Some(index) = ["Strength", "Dexterity", "Intelligence"].iter().position(|name| *name == attribute) else {
+                continue;
+            };
+            let Ok(per) = per.parse::<f64>() else {
+                continue;
+            };
+            let near = |id: u32| tree.node_distance(id, socket).is_some_and(|d| d <= radius);
+            let total: f64 = if place == "A" {
+                allocated.iter().filter(|(id, _)| near(**id)).map(|(_, totals)| totals[index]).sum()
+            } else {
+                tree.nodes()
+                    .iter()
+                    .filter(|n| n.ascendancy.is_none() && n.kind != redux_core::NodeKind::Mastery)
+                    .filter(|n| !spec.allocated.contains(&n.id) && near(n.id))
+                    .map(|node| {
+                        let mut mods: Vec<Modifier> =
+                            conquest.granted_by(node).iter().flat_map(|text| parser.parse_line(text, node.id).mods).collect();
+                        let reaches = |c: &&RadiusConversion| {
+                            !conquest.nodes.contains_key(&node.id)
+                                && tree.node_distance(node.id, c.socket).is_some_and(|d| d <= c.radius)
+                        };
+                        conversions.iter().filter(reaches).for_each(|c| c.apply(&mut mods, false));
+                        attribute_totals(&mods, parser)[index]
+                    })
+                    .sum()
+            };
+            let granted = match granted.split_once(' ') {
+                Some((value, name)) if name == attribute => format!("{value} to {name}"),
+                _ => granted.to_string(),
+            };
+            mod_db.extend(parser.parse_line(&granted, 270_000 + jewel.id).mods.into_iter().map(|mut m| {
+                m.value = (m.value * total / per).floor();
+                m
+            }));
+        }
+    }
+}
+
 fn radius_conversions(build: &Build, parser: &ModParser) -> Vec<RadiusConversion> {
     let s = parser.stats;
     let mut out = Vec::new();
     for (socket, jewel) in build.active_jewels() {
-        let radius = match jewel.radius.as_deref() {
-            Some("Small") => 960.0,
-            Some("Medium") => 1440.0,
-            _ => LARGE_RADIUS,
-        };
+        let radius = poe1_radius(jewel.radius.as_deref());
         let text = jewel.all_mod_lines().map(|l| l.text.trim()).collect::<Vec<_>>().join(" ");
         let mut add = |from: &[redux_mods::StatId], to, ty, factor, of_attribute| {
             out.push(RadiusConversion { socket, radius, from: from.to_vec(), to, ty, factor, of_attribute });

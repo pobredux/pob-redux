@@ -243,7 +243,7 @@ fn fine_bases(parser: &ModParser) -> Vec<(StatId, i32)> {
     hundredths.map(|stat| (stat, 2)).into_iter().chain(tenths.map(|stat| (stat, 1))).collect()
 }
 
-fn scaled(value: f64, scale: f64, digits: Option<i32>) -> f64 {
+pub(crate) fn scaled(value: f64, scale: f64, digits: Option<i32>) -> f64 {
     match digits.or((value.fract() != 0.0).then_some(1)) {
         Some(digits) => {
             let power = 10f64.powi(digits);

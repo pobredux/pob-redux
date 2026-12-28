@@ -416,6 +416,8 @@ impl ModParser {
             "ChaosMin" => out.push(s.chaos_min),
             "ChaosMax" => out.push(s.chaos_max),
             "SpellDamageAppliesToAttacks" => out.push(s.spell_damage_applies_to_attacks),
+            "CastSpeedAppliesToAttacks" => out.push(s.cast_speed_applies_to_attacks),
+            "ImprovedCastSpeedAppliesToAttacks" => out.push(s.improved_cast_speed_applies_to_attacks),
             "ImprovedSpellDamageAppliesToAttacks" => out.push(s.improved_spell_damage_applies_to_attacks),
             "Speed" => out.push(s.speed),
             "CritChance" => out.push(s.crit_chance),
@@ -503,6 +505,7 @@ impl ModParser {
             "ImprovedMinionDamageAppliesToPlayer" => out.push(s.improved_minion_damage_applies_to_player),
             "CoveredInAshEffect" => out.push(s.covered_in_ash),
             "EnduranceChargesConvertToBrutalCharges" => out.push(s.endurance_to_brutal),
+            "FrenzyChargesConvertToAfflictionCharges" => out.push(s.frenzy_to_affliction),
             "UtilityFlasksDoNotApplyToPlayer" => out.push(s.utility_flasks_disabled),
             "ActiveGolemLimit" => out.push(s.active_golem_limit),
             "ActiveBallistaLimit" => out.push(s.active_ballista_limit),
@@ -510,6 +513,8 @@ impl ModParser {
             "ChainRemaining" => out.push(s.chain_remaining),
             "LightRadiusInc" => out.push(s.light_radius_inc),
             "LightRadius" => out.push(s.light_radius),
+            "LightRadiusAppliesToDamage" => out.push(s.light_radius_applies_to_damage),
+            "LightRadiusAppliesToAreaOfEffect" => out.push(s.light_radius_applies_to_area),
             "Enemy:TrapMineDamageTaken" => out.push(s.enemy_trap_mine_taken),
             "ProjectileSpeed" => out.push(s.projectile_speed),
             "TotemsSummoned" => out.push(s.totems_summoned),
@@ -529,6 +534,18 @@ impl ModParser {
             "ArmourIncreasedByOvercappedFireRes" => out.push(s.armour_by_overcapped_fire),
             "EnemyPhysicalDamageReduction" => out.push(s.enemy_phys_reduction),
             "ChanceToIgnoreEnemyPhysicalDamageReduction" => out.push(s.ignore_phys_reduction_chance),
+            "ChanceToIgnoreFireResistance" => out.push(s.ignore_fire_res_chance),
+            "ChanceToIgnoreColdResistance" => out.push(s.ignore_cold_res_chance),
+            "ChanceToIgnoreLightningResistance" => out.push(s.ignore_lightning_res_chance),
+            "ChanceToIgnoreChaosResistance" => out.push(s.ignore_chaos_res_chance),
+            "ChanceToIgnoreElementalResistances" => out.push(s.ignore_ele_res_chance),
+            "Every3UseCrit" => out.push(s.every_3_use_crit),
+            "Every4UseCrit" => out.push(s.every_4_use_crit),
+            "Every5UseCrit" => out.push(s.every_5_use_crit),
+            "Every6UseCrit" => out.push(s.every_6_use_crit),
+            "TincturesNotInflictManaBurn" => out.push(s.tinctures_no_mana_burn),
+            "Condition:WeepingWoundsInsteadOfManaBurn" => out.push(s.weeping_wounds_tinctures),
+            "ExertDoubleDamageChance" => out.push(s.exert_double_damage),
             "ChillEffectIncDamageTaken" => out.push(s.chill_all_taken),
             "LifeCost" => out.push(s.life_cost),
             "LifeCostOrPerSecond" => out.push(s.any_life_cost),
@@ -748,6 +765,7 @@ impl ModParser {
             "ShockMax" => out.push(s.shock_max),
             "ShockOverride" => out.push(s.shock_override),
             "ShockBase" => out.push(s.shock_base),
+            "ShockMinimum" => out.push(s.shock_minimum),
             "EnemyShockEffect" => out.push(s.enemy_shock_effect),
             "Enemy:HasMalediction" => out.push(s.enemy_malediction),
             "Enemy:HasMaddeningPresence" => out.push(s.enemy_maddening_presence),
@@ -855,6 +873,8 @@ impl ModParser {
             "ImpaleChance" => out.push(s.impale_chance),
             "ImpaleEffect" => out.push(s.impale_effect),
             "ImpaleStacksMax" => out.push(s.impale_stacks_max),
+            "ImpaleAdditionalDurationChance" => out.push(s.impale_extra_duration_chance),
+            "EnemyImpalePhysicalDamageReduction" => out.push(s.enemy_impale_phys_reduction),
             "CullPercent" => out.push(s.cull_percent),
             "TinctureEffect" => out.push(s.tincture_effect),
             "ExertIncrease" => out.push(s.exert_increase),
@@ -998,7 +1018,24 @@ impl ModParser {
                 recognized: any,
             };
         }
-        self.parse_single_line(raw, source_id)
+        let whole = self.parse_single_line(raw, source_id);
+        if whole.recognized {
+            return whole;
+        }
+        self.parse_skill_line(raw, source_id).unwrap_or(whole)
+    }
+
+    fn parse_skill_line(&self, raw: &str, source_id: u32) -> Option<ParseResult> {
+        let lower = raw.trim().to_ascii_lowercase();
+        let (skill, rest) = lower.split_once(" deals ").or_else(|| lower.split_once(" has "))?;
+        let id = self.cond_id(&format!("SkillName:{skill}"))?;
+        let mut inner = self.parse_single_line(rest, source_id);
+        if !inner.recognized {
+            inner = self.parse_single_line(rest.strip_suffix(" with hits")?, source_id);
+            inner.mods.iter_mut().for_each(|m| m.flags |= ModFlags::HIT);
+        }
+        inner.mods.iter_mut().for_each(|m| m.tags.insert(0, ModTag::Condition { id, neg: false }));
+        inner.recognized.then_some(inner)
     }
 
     fn parse_single_line(&self, raw: &str, source_id: u32) -> ParseResult {

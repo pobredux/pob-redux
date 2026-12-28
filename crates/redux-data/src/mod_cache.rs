@@ -462,6 +462,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("nameCond"), LuaVal::Str(s)) => item.name = Some(s.clone()),
             (Some("bothSlots"), LuaVal::Bool(b)) => item.both_slots = *b,
             (Some("div"), LuaVal::Num(n)) => div = *n,
+            (Some("div"), LuaVal::Str(s)) => div = s.parse().unwrap_or(div),
             (Some("percent"), LuaVal::Num(n)) => percent = Some(*n),
             (Some("limit"), LuaVal::Num(n)) => limit = Some(*n),
             (Some("ramp"), LuaVal::Table(points)) => ramp.extend(points.iter().filter_map(|(_, p)| match p {

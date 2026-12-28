@@ -160,7 +160,7 @@ pub(crate) fn set_skill_identity(
             ctx.set_condition(id, true);
         }
     }
-    let base = ["AltX", "AltY"]
+    let base = ["AltX", "AltY", "AltZ"]
         .iter()
         .find_map(|suffix| eff.id.strip_suffix(suffix))
         .and_then(|id| skills.effects.get(id));

@@ -78,6 +78,22 @@ fn register_named_multipliers(
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
     parser.ensure_condition_flag("Condition:CommandableSkill", interner);
+    parser.ensure_condition_flag("Condition:CanGainFanaticism", interner);
+    parser.ensure_cond("AffectedByApproachingFlames");
+    parser.ensure_cond("ManaBurnPossible");
+    let overload = parser.ensure_cond("HaveElementalOverload");
+    parser.register_template_if_absent(
+        "you have resolute technique while you do not have elemental overload",
+        smallvec::smallvec![ModTemplate {
+            stat: parser.stats.resolute_technique,
+            ty: ModType::Flag,
+            value: ValueRef::Const(1.0),
+            flags: ModFlags::empty(),
+            keyword_flags: KeywordFlags::empty(),
+            tags: smallvec::smallvec![ModTag::Condition { id: overload, neg: true }],
+        }],
+    );
+    parser.ensure_condition_flag("Condition:Adrenaline", interner);
     parser.ensure_cond("LeechingEnergyShield");
     parser.ensure_cond("EnemyPinnacleBoss");
     parser.ensure_cond("BearSkill");
@@ -94,6 +110,7 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
     }
     let gem_names = skills.gems_by_id.values().map(|gem| gem.name.to_ascii_lowercase());
     for name in gem_names.chain(["companion".to_string()]) {
+        parser.ensure_cond(&skill_name_cond(&name));
         for (pattern, key) in [
             (format!("# to level of all {name} skills"), "level"),
             (format!("# to level of all {name} gems"), "level"),
@@ -560,6 +577,7 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         "ElementalHitAilmentOnEnemy" => Some(s.mult_ele_hit_ailments),
         "Cruelty" => Some(s.mult_cruelty),
         "WarcriesRecently" => Some(s.mult_warcries_recently),
+        "FrostShieldStage" => parser.named_multiplier(var),
         other if other.ends_with("StageAfterFirst") => Some(s.mult_skill_stages_after_first),
         other if other.ends_with("Stage") => Some(s.mult_skill_stages),
         other => s

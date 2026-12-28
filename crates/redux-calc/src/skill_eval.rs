@@ -2,7 +2,7 @@ use crate::gem_level::{highest_level_at, GemRank, GemRanker, WeaponSetContext};
 use rustc_hash::FxHashMap;
 use redux_core::{Build, Game, Item};
 use redux_data::{
-    ActorLevel, GrantedEffectDef, ItemBaseDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag,
+    mapped_value, ActorLevel, GrantedEffectDef, ItemBaseDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag,
 };
 use redux_mods::{
     normalize_numbers, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModTag, ModType,
@@ -11,7 +11,7 @@ use redux_mods::{
 use smallvec::SmallVec;
 
 use crate::skill_scope::{accepted_supports, scale_buff_value, set_skill_identity, SkillScope};
-use crate::env::{HitCadence, OffHandWeapon, ProjectileRule, SkillTicks};
+use crate::env::{DotRule, HitCadence, OffHandWeapon, ProjectileRule, SkillTicks};
 use crate::SkillInput;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -472,6 +472,9 @@ pub(crate) fn apply_global_auras_and_buffs(
             if eff.id == "PetrifiedBlood" {
                 res.has_petrified_blood = true;
             }
+            if let Some(id) = parser.cond_id("AffectedByApproachingFlames").filter(|_| eff.id == "ApproachingFlames") {
+                ctx.set_condition(id, true);
+            }
             if eff.id == "Pride" {
                 res.has_pride = true;
                 ctx.set_condition(parser.conds.affected_by_pride, true);
@@ -596,10 +599,10 @@ pub(crate) fn apply_global_auras_and_buffs(
                     scope.effect(mod_db, &[s.buff_effect, s.buff_effect_on_self])
                 };
             if build.game == Game::Poe2 {
-                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, parser);
+                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, parser, gem);
                 res.life_reserved_pct += life_reserved_for_spirit(&scope, mod_db, parser, eff, lvl_row.as_ref());
             } else {
-                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, parser);
+                collect_exposure(&mut res, skills, &scope, eff, &stat_vals, parser, gem);
             }
             if let Some(kind) = PactKind::of(eff).filter(|k| res.pacts.iter().all(|p| p.kind != *k)) {
                 let find = |part: &str| stat_vals.iter().find(|(k, _)| k.starts_with(part)).map_or(0.0, |(_, v)| *v);
@@ -763,6 +766,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                             div,
                             mult,
                             tags,
+                            ..
                         } = m
                         else {
                             continue;
@@ -906,6 +910,12 @@ pub(crate) fn apply_global_auras_and_buffs(
                                     let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
                                     Some((s.enemy_chaos_taken, mty))
                                 }
+                                "SelfPhysicalMin" | "SelfPhysicalMax" if build.game == Game::Poe1 => {
+                                    let own = name.trim_start_matches("Self");
+                                    push_skill_mod(parser, mod_db, own, ty, scaled, 0, 0, &[], src_id);
+                                    applied_any = true;
+                                    None
+                                }
                                 "BuffExpireFaster" => Some((s.enemy_buff_expire, ModType::More)),
                                 "SelfExtraCritChance" | "SelfCritChance" => Some((s.enemy_crit_chance_taken, ModType::Base)),
                                 "SelfCritMultiplier" => Some((s.enemy_crit_multi_taken, ModType::Base)),
@@ -949,6 +959,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                 };
                 if counts {
                     curses_applied += 1;
+                    if let Some(stat) = parser.named_multiplier("CurseOnEnemy") {
+                        ctx.set_stat_value(stat, curses_applied as f64);
+                    }
                     if let Some(cursed) = parser.cond_id("EnemyCursed") {
                         ctx.set_condition(cursed, true);
                     }
@@ -1171,6 +1184,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                             div,
                             mult,
                             tags,
+                            ..
                         } if matches!(ge_type.as_str(), "Aura" | "Buff" | "AuraDebuff" | "Debuff" | "Warcry")
                             || (ge_type == "Guard" && name.ends_with("DamageTaken")) =>
                         {
@@ -1225,6 +1239,10 @@ pub(crate) fn apply_global_auras_and_buffs(
                                     "Damage" => mod_db.add(Modifier::new(s.enemy_damage, mty, scaled).with_source(src_id)),
                                     "DamageTaken" => mod_db.add(Modifier::new(s.enemy_damage_taken, mty, scaled).with_source(src_id)),
                                     "ProjectileDamageTaken" => mod_db.add(Modifier::new(s.enemy_proj_taken, mty, scaled).with_source(src_id)),
+                                    "ChaosDamageTaken" | "ElementalDamageTaken" | "FireDamageTaken" | "ColdDamageTaken"
+                                    | "LightningDamageTaken" => {
+                                        push_skill_mod(parser, mod_db, &format!("Enemy:{name}"), ty, scaled, 0, 0, &[], src_id);
+                                    }
                                     "TrapMineDamageTaken" => mod_db.add(Modifier::new(s.enemy_trap_mine_taken, mty, scaled).with_source(src_id)),
                                     "ProjectileAttackDamageTaken"
                                         if config_number(build, "multiplierEnsnaredStackCount").is_some_and(|n| n > 0.0) =>
@@ -1336,6 +1354,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                                     div,
                                     mult,
                                     tags,
+                                    ..
                                 } = m
                                 {
                                     if ge_type == "Aura" || ge_type == "Buff" {
@@ -1431,7 +1450,7 @@ fn share_minion_buffs(
     let (stats, _) = skills.eval_skill_stats(build.game, eff, level, 0, ActorLevel::minion(actor_level));
     for (stat, val) in stats {
         for m in skills.stat_mappings(eff, &stat).unwrap_or(&[]) {
-            let SkillModMapping::Mod { name, ty, value, flags, keyword_flags, global_effect: Some(kind), div, mult, tags } = m
+            let SkillModMapping::Mod { name, ty, value, flags, keyword_flags, global_effect: Some(kind), div, mult, tags, .. } = m
             else {
                 continue;
             };
@@ -1704,7 +1723,10 @@ fn collect_exposure(
     eff: &GrantedEffectDef,
     stat_vals: &rustc_hash::FxHashMap<String, f64>,
     parser: &ModParser,
+    gem: &redux_core::Gem,
 ) {
+    let beam_at_full_stages =
+        eff.id == "ScorchingRay" && gem.skill_part.unwrap_or(1) == 1 && gem.skill_stage_count.unwrap_or(8) >= 8;
     let mut magnitude = [0.0f64; 3];
     let mut inflicts = false;
     let sources = std::iter::once(eff).chain(scope.supports.iter().map(|sup| sup.eff));
@@ -1728,7 +1750,7 @@ fn collect_exposure(
             let Some(i) = ELEMENTS.iter().position(|e| name.strip_suffix("Exposure") == Some(e)) else {
                 continue;
             };
-            if scope_allows(parser, &scope.ctx, tags) {
+            if beam_at_full_stages || scope_allows(parser, &scope.ctx, tags) {
                 magnitude[i] = magnitude[i].max((value.unwrap_or(*val) * mult / div.max(1e-9)).abs());
             }
         }
@@ -2295,9 +2317,6 @@ pub fn resolve_main_active_skill(
         {
             combat.intensity_stacks = Some(3.0);
         }
-        if sup_eff.id == "SupportOverloadedIntensity" && combat.overloaded_intensity.is_none() {
-            combat.overloaded_intensity = Some(3.0);
-        }
         if sup_eff.id == "SupportInspiration" && link.summoner.is_none() && combat.inspiration_charges.is_none() {
             combat.inspiration_charges = Some(5.0);
         }
@@ -2324,9 +2343,9 @@ pub fn resolve_main_active_skill(
         level: eff_level,
         quality: eff_quality,
     } = ranker.supported_rank(main_gem, chosen.inherits_level_of.unwrap_or(main_eff), ctx, mod_db);
-    let mut chosen_ss = main_gem.stat_set_index.unwrap_or(1);
+    let chosen_ss = main_gem.stat_set_index.unwrap_or_else(|| main_eff.default_stat_set());
     let actor = if link.summoner.is_some() { ActorLevel::minion(build.level) } else { build.level.into() };
-    let (mut stat_vals, mut lvl_row) = skills.eval_stat_set_stats(
+    let (stat_vals, lvl_row) = skills.eval_stat_set_stats(
         build.game,
         main_eff,
         chosen_ss,
@@ -2334,28 +2353,6 @@ pub fn resolve_main_active_skill(
         eff_quality,
         actor,
     );
-    if main_gem.stat_set_index.is_none()
-        && !main_eff.extra_stat_sets.is_empty()
-        && !main_eff.is_attack()
-        && !stat_vals_have_damage(&stat_vals)
-    {
-        for alt_idx in 2..=(main_eff.extra_stat_sets.len() as u32 + 1) {
-            let (alt_stats, alt_row) = skills.eval_stat_set_stats(
-                build.game,
-                main_eff,
-                alt_idx,
-                eff_level,
-                eff_quality,
-                actor,
-            );
-            if stat_vals_have_damage(&alt_stats) {
-                chosen_ss = alt_idx;
-                stat_vals = alt_stats;
-                lvl_row = alt_row;
-                break;
-            }
-        }
-    }
     if main_eff.id == "ShieldWallPlayer" && combat.shield_wall_destroyed != Some(false) {
         ctx.set_condition(parser.conds.shield_wall_destroyed_by_you, true);
     }
@@ -2404,14 +2401,14 @@ pub fn resolve_main_active_skill(
                     .any(|m| matches!(m, SkillModMapping::SkillData { key: k, .. } if k == key))
             })
         });
-    let self_cast_cooldown = has_cooldown && !is_thrown && !is_totem;
+    let is_instant = build.game == Game::Poe1 && main_eff.cast_time == 0.0;
+    let self_cast_cooldown = has_cooldown && !is_thrown && !is_totem && !is_instant;
     let warcry_max = config_choice(build, "warcryMode") == Some("MAX");
     let show_average = (show_average_mapped || show_average_from_data)
         && !self_cast_cooldown
         && !bypasses_cooldown
         && !timed_hits
         && (!is_thrown || has_cooldown)
-        && (build.game == Game::Poe2 || !is_totem)
         && !is_triggered
         && !main_eff.has_skill_type("CrossbowSkill")
         && main_eff.id != "CometPlayer"
@@ -2438,7 +2435,10 @@ pub fn resolve_main_active_skill(
         .skill_stage_count
         .map(|v| v as f64)
         .or(combat.skill_stage_count);
-    let stages = if max_stages > 0.0 {
+    let sustains_all_stages = matches!(main_eff.id.as_str(), "ScorchingRay" | "ScorchingRayAltX") && part_no == 2;
+    let stages = if sustains_all_stages {
+        8.0
+    } else if max_stages > 0.0 {
         configured_stages.unwrap_or(max_stages).min(max_stages)
     } else {
         configured_stages.unwrap_or(default_stages)
@@ -2480,9 +2480,7 @@ pub fn resolve_main_active_skill(
     if main_eff.id == "StormRain" && part_idx == 2 {
         part_dps_mult *= config_number(build, "stormRainBeamOverlap").unwrap_or(1.0);
     }
-    if matches!(main_eff.id.as_str(), "Blight" | "BlightAltX") && part_idx == 2 {
-        part_dps_mult *= stat_vals.get("display_max_blight_stacks").copied().unwrap_or(20.0);
-    } else if main_eff.id == "TornadoAltY"
+    if main_eff.id == "TornadoAltY"
         || (matches!(main_eff.id.as_str(), "BladeBlast" | "BladeBlastAltX") && stages > 1.0)
     {
         part_dps_mult *= stages;
@@ -2586,7 +2584,18 @@ pub fn resolve_main_active_skill(
     if main_eff.has_skill_type("Physical") {
         kw |= KeywordFlags::PHYSICAL;
     }
-    if main_eff.has_skill_type("Bow") {
+    for (ty, keyword) in [
+        ("Aura", KeywordFlags::AURA),
+        ("AppliesCurse", KeywordFlags::CURSE),
+        ("Warcry", KeywordFlags::WARCRY),
+        ("Movement", KeywordFlags::MOVEMENT),
+        ("Vaal", KeywordFlags::VAAL),
+    ] {
+        if main_eff.has_skill_type(ty) {
+            kw |= keyword;
+        }
+    }
+    if is_attack && flags.contains(ModFlags::BOW) {
         kw |= KeywordFlags::BOW;
     }
     if main_eff.has_skill_type("Totem") || main_eff.has_base_flag("totem") || sup_adds_totem {
@@ -2612,6 +2621,18 @@ pub fn resolve_main_active_skill(
         if let Some(&id) = parser.skill_type_conds.get(ty) {
             ctx.set_condition(id, true);
         }
+    }
+    if let Some(stat) = parser.named_multiplier("CurseApplied").filter(|_| matches!(main_eff.id.as_str(), "Bane" | "BaneAltX")) {
+        let hexes = grp
+            .gems
+            .iter()
+            .filter(|gem| gem.enabled)
+            .filter_map(|gem| skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec))
+            .filter(|eff| !eff.support && eff.has_skill_type("AppliesCurse") && eff.has_skill_type("Hex"))
+            .filter(|eff| !eff.has_skill_type("AuraAffectsEnemies") && !eff.has_skill_type("InbuiltTrigger"))
+            .count() as f64;
+        let limit = 1.0 + mod_db.overlay(&[]).sum(ModType::Base, parser.stats.curse_limit, ctx, &mut NoopBreakdown);
+        ctx.set_stat_value(stat, hexes.min(limit));
     }
     for m in main_eff.base_mods_of(chosen_ss) {
         let SkillModMapping::Mod { name, value: Some(v), tags, .. } = m else {
@@ -2721,6 +2742,10 @@ pub fn resolve_main_active_skill(
         spell_damage_applies_to_dot: stat_vals.contains_key("spell_damage_modifiers_apply_to_skill_dot")
             || main_eff.has_skill_type("DegenOnlySpellDamage"),
         dot_is_area: false,
+        dot_is_projectile: false,
+        dot_rule: DotRule::Single,
+        base_duration: 0.0,
+        fuse_limit: None,
         dps_per_chain: main_eff.id == "PoisonousConcoctionAltX",
         dot_scales_with_aura: main_eff.has_skill_type("Aura")
             && !main_eff.has_skill_type("RemoteMined")
@@ -2834,8 +2859,11 @@ pub fn resolve_main_active_skill(
                 w.phys_max += max;
             }
             let add_atk_time = lvl_row.as_ref().and_then(|l| l.additional_attack_time).unwrap_or(0.0);
+            let windup = stat_vals.get("additional_weapon_base_attack_time_ms").map_or(0.0, |ms| ms / 1000.0);
             let attack_speed = |rate: f64| {
-                if add_atk_time > 0.0 {
+                if windup > 0.0 && build.game == Game::Poe1 {
+                    1.0 / (1.0 / (rate * as_mult).max(0.05) + windup)
+                } else if add_atk_time > 0.0 {
                     1.0 / (1.0 / rate.max(0.05) + add_atk_time / as_mult.max(0.1)).max(0.05)
                 } else {
                     (rate * as_mult).max(0.05)
@@ -2854,6 +2882,8 @@ pub fn resolve_main_active_skill(
             sk.damage_effectiveness = base_mult;
             sk.base_crit_chance = w.crit_chance;
             sk.base_speed = attack_speed(w.attack_rate);
+            let one_handed = !flags.contains(ModFlags::TWO_HAND);
+            sk.energy_blade_speed = attack_speed(if one_handed { 1.7 } else { 1.6 });
             sk.off_hand = weapon.and(offhand_weapon).filter(|_| !is_minion).and_then(|(off, class)| {
                 let usable = main_eff.weapon_types.is_empty() || main_eff.weapon_types.iter().any(|t| t == class);
                 usable.then(|| OffHandWeapon {
@@ -2942,7 +2972,6 @@ pub fn resolve_main_active_skill(
                             Modifier::new(parser.stats.cannot_be_evaded, ModType::Flag, 1.0).with_source(400_000),
                         ),
                         "dpsMultiplier" if build.game == Game::Poe2 => sk.dps_multiplier *= v,
-                        "dotIsArea" => sk.dot_is_area = v > 0.0,
                         _ => {}
                     }
                 }
@@ -2955,12 +2984,13 @@ pub fn resolve_main_active_skill(
                     global_effect: None,
                     div,
                     mult,
+                    added,
                     tags,
                 } => {
                     if name == "MovementSpeed" || !in_part(tags, part_no) {
                         continue;
                     }
-                    let v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                    let v = mapped_value(*value, val, *mult, *div, *added);
                     push_skill_mod(parser, mod_db, name, ty, v, *flags, *keyword_flags, &without_part_tags(tags), 400_000);
                 }
                 SkillModMapping::Flag {
@@ -2972,6 +3002,35 @@ pub fn resolve_main_active_skill(
                 }
                 _ => {}
             }
+        }
+    }
+
+    let data_flag = |key: &str| skill_data.get(key).is_some_and(|v| *v > 0.0);
+    sk.dot_is_area = data_flag("dotIsArea");
+    sk.dot_is_projectile = data_flag("dotIsProjectile");
+    if build.game == Game::Poe1 {
+        let has_flag = |name: &str| main_eff.base_mod_flags.iter().any(|flag| flag == name);
+        sk.base_duration = skill_data.get("duration").copied().unwrap_or(0.0);
+        sk.dot_rule = if has_flag("DotCanStack") {
+            DotRule::PerUse
+        } else if has_flag("dotIsBurningGround") {
+            DotRule::BurningGround
+        } else if has_flag("dotIsCausticGround") {
+            DotRule::CausticGround
+        } else if main_eff.id.starts_with("Blight") && part_no == 2 {
+            DotRule::Sustained { max: stat_vals.get("display_max_blight_stacks").copied().unwrap_or(1.0) }
+        } else {
+            DotRule::Single
+        };
+        if main_eff.id == "ExplosiveArrow" && part_no <= 2 {
+            sk.fuse_limit = stat_vals.get("explosive_arrow_stack_limit").copied();
+            if part_no == 2 {
+                ctx.set_stat_value(parser.stats.mult_skill_stages, 0.0);
+            }
+        }
+        if has_flag("DotCanStack") {
+            let overlap = config_number(build, "toxicRainPodOverlap").unwrap_or(1.0);
+            sk.projectile_rule = ProjectileRule::Overlapping(overlap);
         }
     }
 
@@ -2991,6 +3050,36 @@ pub fn resolve_main_active_skill(
         *min += added;
         *max += added;
     }
+    if build.game == Game::Poe1 {
+        sk.impale_stacks = config_number(build, "multiplierImpalesOnEnemy");
+        if config_choice(build, "conditionHaveAugyre") == Some("EleOverload") {
+            mod_db.add(Modifier::new(parser.stats.elemental_overload, ModType::Flag, 1.0).with_source(205_000));
+            if let Some(cond) = parser.cond_id("HaveElementalOverload") {
+                ctx.set_condition(cond, true);
+            }
+        }
+        let sequential = support_gems.iter().find(|(_, sup)| sup.id == "SupportBarrage");
+        let shoots = sk.flags.intersects(ModFlags::BOW | ModFlags::WAND);
+        sk.sequential_time_per_projectile = sequential.filter(|_| is_attack && shoots).map(|_| 10.0);
+        let is_self_cast = !is_thrown && !is_totem && !is_triggered;
+        let has_fanaticism = config_checked(build, "buffFanaticism")
+            && parser
+                .condition_flag("Condition:CanGainFanaticism")
+                .is_some_and(|flag| mod_db.overlay(&[]).flag(flag, ctx));
+        if is_self_cast && has_fanaticism {
+            let on_self =
+                mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, ctx, &mut NoopBreakdown);
+            let effect = (75.0 * (1.0 + on_self / 100.0)).floor();
+            for (name, ty, value) in
+                [("Speed", ModType::More, effect), ("Cost", ModType::More, -effect), ("AreaOfEffect", ModType::Inc, effect)]
+            {
+                for stat in parser.resolve_pob_stat(name, None) {
+                    let buff = Modifier::new(stat, ty, value).with_flags(ModFlags::CAST, KeywordFlags::empty());
+                    mod_db.add(buff.with_source(390_007));
+                }
+            }
+        }
+    }
     if main_eff.id == "DoomBlast" {
         let hex = skill_set
             .groups
@@ -3006,9 +3095,22 @@ pub fn resolve_main_active_skill(
         }
     }
     if let Some(count) = mirage_warriors {
-        let cdr = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.cooldown_recovery, ctx, &mut NoopBreakdown);
+        let cry = skill_set.groups.iter().filter(|g| g.enabled && g.slot == grp.slot).find_map(|group| {
+            let (actives, _) = active_candidates(build, skills, group);
+            let cry = actives.into_iter().find(|c| c.eff.id == "GeneralsCry")?;
+            Some((GemRanker { group, ..ranker }, cry.gem, cry.eff))
+        });
         sk.mirage_count = count;
-        sk.dps_multiplier *= (1.0 + cdr / 100.0).max(0.05) / 3.0;
+        sk.mirage_cooldown = cry.map(|(ranker, gem, eff)| {
+            let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+            let scope = SkillScope::new(&ranker, gem, eff, rank, ctx, mod_db);
+            let cooldown = scope.cooldown(mod_db, 3.0, parser.stats.cooldown_recovery);
+            if scope.sum(mod_db, ModType::Base, parser.stats.additional_cooldown_uses) > 0.0 {
+                cooldown
+            } else {
+                (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE
+            }
+        });
         sk.cadence = Some(HitCadence::Fixed(1.0));
     }
 
@@ -3194,14 +3296,6 @@ pub(crate) fn is_totem_support(eff: &GrantedEffectDef) -> bool {
     eff.add_flags.iter().any(|f| f == "totem")
 }
 
-fn stat_vals_have_damage(stats: &rustc_hash::FxHashMap<String, f64>) -> bool {
-    stats.keys().any(|k| {
-        k.contains("minimum_base_")
-            || k.contains("damage_to_deal_per_minute")
-            || k.contains("damage_to_deal_per_second")
-    })
-}
-
 pub(crate) fn apply_support_stat_vals(
     skills: &SkillDatabase,
     parser: &ModParser,
@@ -3225,9 +3319,10 @@ pub(crate) fn apply_support_stat_vals(
                     global_effect: None,
                     div,
                     mult,
+                    added,
                     tags,
                 } => {
-                    let v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                    let v = mapped_value(*value, val, *mult, *div, *added);
                     push_skill_mod(parser, mod_db, name, ty, v, *flags, *keyword_flags, tags, src_id);
                 }
                 SkillModMapping::Flag {
@@ -3339,6 +3434,14 @@ fn apply_socketed_item_local_skill_mods(
             continue;
         };
         match norm.as_str() {
+            "socketed spells have #% to critical strike chance" => {
+                let spell = Modifier::new(s.crit_chance, ModType::Base, v).with_flags(ModFlags::SPELL, KeywordFlags::empty());
+                add(spell.with_source(425_000));
+            }
+            "socketed spells have #% to critical strike multiplier" => {
+                let spell = Modifier::new(s.crit_multiplier, ModType::Base, v).with_flags(ModFlags::SPELL, KeywordFlags::empty());
+                add(spell.with_source(425_000));
+            }
             "socketed gems deal #% more elemental damage" => {
                 add(Modifier::new(s.elemental_damage, ModType::More, v).with_source(425_000));
             }
