@@ -4683,9 +4683,9 @@ fn apply_poe2_mageblood_legacies(lines: &[String], parser: &ModParser, mod_db: &
             "Basalt" => mod_db.add(Modifier::new(s.armour, ModType::Inc, (150.0 * scale).floor())),
             "Bismuth" => {
                 let v = (45.0 * scale).floor();
-                mod_db.add(Modifier::new(s.fire_resist, ModType::Base, v));
-                mod_db.add(Modifier::new(s.cold_resist, ModType::Base, v));
-                mod_db.add(Modifier::new(s.lightning_resist, ModType::Base, v));
+                for stat in [s.fire_resist, s.cold_resist, s.lightning_resist, s.shared_elemental_resist] {
+                    mod_db.add(Modifier::new(stat, ModType::Base, v));
+                }
             }
             "Diamond" => mod_db.add(Modifier::new(s.crit_chance, ModType::Inc, (75.0 * scale).floor())),
             "Granite" => mod_db.add(Modifier::new(s.armour, ModType::Base, (2000.0 * scale).floor())),
