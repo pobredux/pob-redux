@@ -619,7 +619,7 @@ impl Survival {
             return f64::INFINITY;
         }
         let kept = 1.0 - kind.reduction + kind.overwhelm;
-        if kind.armour <= 0.0 && share >= 1.0 {
+        if kind.armour <= 0.0 && share == 1.0 {
             let kept = 1.0 - (kind.reduction - kind.overwhelm).max(0.0);
             return (pool / (kind.resist_mult * kept) - kind.flat).max(0.0) / kind.taken_mult;
         }
@@ -653,7 +653,7 @@ impl Survival {
         let mut smooth = false;
         for i in (0..DAMAGE_TYPES).filter(|&i| taken_as[i] > 0.0 || self.types[i].flat != 0.0) {
             lowest = lowest.min(self.part_max_hit(i, taken_as[i], pools[i]));
-            smooth |= taken_as[i] > 0.0 && taken_as[i] < 1.0;
+            smooth |= taken_as[i] > 0.0 && taken_as[i] != 1.0;
         }
         let enemy_mult = self.types[source].enemy_mult;
         if lowest.is_infinite() || enemy_mult <= 0.0 {

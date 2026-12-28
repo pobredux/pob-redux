@@ -1060,9 +1060,12 @@ impl CalcedBase {
             let is_quiver = base_def.is_some_and(|b| b.item_class == "Quiver");
 
             let is_focus = base_def.is_some_and(|b| b.item_class == "Focus");
+            let merges_first = build.game == Game::Poe2
+                && equipped_idx.checked_sub(first_jewel).is_some_and(|j| corrupted_jewel_effect(build, tree, &jewels, jewels[j].0, item) != 0.0);
             let held_scale = match base_def.map(|b| b.item_class.as_str()) {
                 Some("Focus") if held_effect.focus != 0.0 => Some(held_effect.focus / 100.0),
                 Some("Wand") if held_effect.wand_more != 1.0 => Some(held_effect.wand_more),
+                _ if merges_first => Some(effect_scale),
                 _ => None,
             };
             let mut held_mods: Vec<Modifier> = Vec::new();
@@ -1259,7 +1262,7 @@ impl CalcedBase {
                     if socket_mult > 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value *= socket_mult;
                     }
-                    if effect_scale != 1.0 && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
+                    if effect_scale != 1.0 && !merges_first && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value = scale_buff_value("", m.value, effect_scale);
                     }
                     if is_ring || is_amulet || is_quiver || matches!(slot, "Gloves" | "Boots") {
@@ -1795,6 +1798,7 @@ impl CalcedBase {
         let bonus = |stat| gear.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown);
         let both_rings = bonus(parser.stats.ring_bonus_effect);
         let rings = parser.stats.each_ring_bonus_effect.map(|stat| both_rings + bonus(stat));
+        let separate_pools = if build.game == Game::Poe2 { 3..5 } else { 0..0 };
         let mut pools: Vec<(f64, Vec<Modifier>)> = rings.into_iter().zip(ring_mods).collect();
         for (stat, mods) in [
             (parser.stats.amulet_bonus_effect, amulet_mods),
@@ -1818,11 +1822,16 @@ impl CalcedBase {
                 }
             }
         }
-        for (effect, mods) in pools {
+        for (index, (effect, mods)) in pools.into_iter().enumerate() {
             if effect == 0.0 {
                 continue;
             }
-            for mut m in sum_alike(mods, parser.stats.shared_elemental_resist) {
+            let mods = if separate_pools.contains(&index) {
+                mods
+            } else {
+                sum_alike(mods, parser.stats.shared_elemental_resist)
+            };
+            for mut m in mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                     m.value = if m.ty == ModType::More {
                         let scaled = scale_buff_value("", m.value, 1.0 + effect / 100.0);

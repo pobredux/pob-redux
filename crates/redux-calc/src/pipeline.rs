@@ -442,7 +442,7 @@ fn chaos_resistance<B: BreakdownSink>(
     let flat = base.chaos_resist_penalty + store.sum(ModType::Base, s.chaos_resist, ctx, sink);
     let doubled = if store.flag(s.chaos_res_doubled, ctx) { 2.0 } else { 1.0 };
     let scale = (1.0 + store.sum(ModType::Inc, s.chaos_resist, ctx, sink) / 100.0) * store.more(s.chaos_resist, ctx, sink);
-    let total = store.override_val(s.chaos_resist, ctx, sink).unwrap_or(flat * scale.max(0.0) * doubled);
+    let total = store.override_val(s.chaos_resist, ctx, sink).unwrap_or(flat * scale.max(0.0) * doubled).trunc();
     (total.clamp(RESIST_FLOOR, cap), (total - cap).max(0.0))
 }
 
@@ -772,6 +772,11 @@ fn calculate_hand<B: BreakdownSink>(
     ctx.set_stat_value(s.str_stat, str_val);
     ctx.set_stat_value(s.dex_stat, dex_val);
     ctx.set_stat_value(s.int_stat, int_val);
+    if base.game == Game::Poe1 {
+        const BASE_LEECH_RATE: f64 = 20.0;
+        let leech_rate = store.calc_value(s.max_life_leech_rate, BASE_LEECH_RATE, &ctx, sink);
+        ctx.set_stat_value(s.max_life_leech_rate_pct, leech_rate);
+    }
     ctx.set_stat_value(s.total_attr, str_val + dex_val + int_val);
     ctx.set_stat_value(s.lowest_attr, str_val.min(dex_val).min(int_val));
     for &(order, cond) in &base.attribute_conds {
@@ -1803,7 +1808,7 @@ fn calculate_hand<B: BreakdownSink>(
         .unwrap_or_else(|| store.sum(ModType::Base, s.sorcery_ward_pct, &ctx, sink));
     let ceremonial = store.flag(s.ceremonial_ablution, &ctx);
     let sorcery_ward = if sw_pct > 0.0 {
-        ((armour + evasion) * sw_pct / 100.0).floor()
+        ((armour + evasion) * sw_pct / 100.0).ceil()
     } else {
         0.0
     };
@@ -1887,7 +1892,7 @@ fn calculate_hand<B: BreakdownSink>(
             inc += store.sum(ModType::Inc, stat, &ctx, sink);
             more *= store.more(stat, &ctx, sink);
         }
-        ((1.0 + inc / 100.0) * more).max(0.0)
+        ((1.0 + inc / 100.0) * (more * 100.0).round() / 100.0).max(0.0)
     };
     let enemy_phys_mult = enemy_damage_mult(&[s.enemy_damage, s.enemy_phys_damage]);
     let enemy_ele_mult = enemy_damage_mult(&[s.enemy_damage, s.enemy_ele_damage]);

@@ -1957,7 +1957,12 @@ fn apply_curses_on_player(
                     }
                     let base = value.unwrap_or(*val) * mult / div.max(1e-9);
                     let name = if name == "TemporalChainsActionSpeed" { "ActionSpeed" } else { name };
-                    push_skill_mod(parser, mod_db, name, ty, scale_buff_value(fine_name(name, ty), base, scale), *flags, *keyword_flags, &[], 390_010);
+                    let scaled = if build.game == Game::Poe2 && base.fract() == 0.0 {
+                        (base * scale).round()
+                    } else {
+                        scale_buff_value(fine_name(name, ty), base, scale)
+                    };
+                    push_skill_mod(parser, mod_db, name, ty, scaled, *flags, *keyword_flags, &[], 390_010);
                 }
             }
         }
