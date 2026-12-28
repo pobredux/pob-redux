@@ -6,6 +6,7 @@ pub mod gear_state;
 mod gem_level;
 mod socketed_augments;
 mod item_scaling;
+mod event_trigger;
 mod link_trigger;
 mod meta_trigger;
 pub mod output;
@@ -15,6 +16,7 @@ pub mod rules;
 pub mod skill_eval;
 mod skill_rules;
 mod skill_scope;
+mod stonefist;
 mod survival;
 
 pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_skill_vars};

@@ -22,7 +22,10 @@ pub(crate) struct SkillScope<'a> {
     pub mana_multiplier: f64,
     pub support_mana_reservation: Option<f64>,
     home: Option<&'a WeaponSetContext>,
+    temporalis: StatId,
 }
+
+pub(crate) const TEMPORALIS_FLOOR: f64 = 0.1;
 
 impl<'a> SkillScope<'a> {
     pub fn new(
@@ -72,17 +75,16 @@ impl<'a> SkillScope<'a> {
                 push_skill_mod(parser, &mut local, name, ty, *v, *flags, *keyword_flags, tags, LOCAL_SOURCE);
             }
         }
-        let mut supports: Vec<SupportGem<'a>> = compatible_supports(build.game, skills, group, gem, eff)
-            .map(|(g, e)| SupportGem {
-                eff: e,
-                rank: ranker.rank(g, e, &ctx, mod_db),
-            })
-            .collect();
+        let mut supports = best_of_each(compatible_supports(build.game, skills, group, gem, eff).map(|(g, e)| {
+            SupportGem { eff: e, rank: ranker.rank(g, e, &ctx, mod_db) }
+        }));
         let slot = group.slot.as_deref();
         let mut granted = crate::skill_eval::socketed_item_supported_by_gems(build, slot, skills);
         granted.extend(crate::skill_eval::supports_granted_elsewhere(remote_supports, slot, group.source.as_deref(), skills));
-        for (level, sup) in granted {
-            if sup.can_support(build.game, eff) && !supports.iter().any(|own| own.eff.id == sup.id) {
+        let linked: Vec<&GrantedEffectDef> = supports.iter().map(|own| own.eff).chain(granted.iter().map(|(_, sup)| *sup)).collect();
+        let accepted = accepted_supports(build.game, eff, &linked).split_off(supports.len());
+        for ((level, sup), accepted) in granted.into_iter().zip(accepted) {
+            if accepted && !supports.iter().any(|own| own.eff.id == sup.id) {
                 supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0.into() } });
             }
         }
@@ -123,6 +125,7 @@ impl<'a> SkillScope<'a> {
             mana_multiplier,
             support_mana_reservation,
             home,
+            temporalis: parser.stats.cooldown_from_temporalis,
         };
         let mut ctx = scope.ctx.clone();
         set_consumed_charge_effects(parser, &mut ctx, &scope.store(mod_db));
@@ -147,6 +150,10 @@ impl<'a> SkillScope<'a> {
             .sum(ty, stat, &self.ctx, &mut NoopBreakdown)
     }
 
+    pub fn is_away(&self) -> bool {
+        self.home.is_some()
+    }
+
     pub fn gem_sum(&self, ty: ModType, stat: StatId) -> f64 {
         ModDb::default().overlay(&self.local).sum(ty, stat, &self.ctx, &mut NoopBreakdown)
     }
@@ -168,7 +175,12 @@ impl<'a> SkillScope<'a> {
     pub fn cooldown(&self, mod_db: &ModDb, base: f64, stat: StatId) -> f64 {
         self.store(mod_db)
             .override_val(stat, &self.ctx, &mut NoopBreakdown)
-            .unwrap_or_else(|| (base + self.sum(mod_db, ModType::Base, stat)) / self.effect(mod_db, &[stat]).max(0.05))
+            .unwrap_or_else(|| {
+                let taken_off = if base > 0.0 { self.sum(mod_db, ModType::Base, self.temporalis) } else { 0.0 };
+                let cooldown =
+                    (base + self.sum(mod_db, ModType::Base, stat) + taken_off) / self.effect(mod_db, &[stat]).max(0.05);
+                if taken_off != 0.0 { cooldown.max(TEMPORALIS_FLOOR) } else { cooldown }
+            })
     }
 
     pub fn magnitude(&self, mod_db: &ModDb, parser: &ModParser) -> f64 {
@@ -227,6 +239,19 @@ pub(crate) fn compatible_supports<'a>(
         .filter_map(|(c, ok)| ok.then_some(c))
 }
 
+pub(crate) fn best_of_each<'a>(supports: impl Iterator<Item = SupportGem<'a>>) -> Vec<SupportGem<'a>> {
+    let mut best: Vec<SupportGem> = Vec::new();
+    for sup in supports {
+        let power = |sup: &SupportGem| (sup.rank.level, sup.rank.quality.percent);
+        match best.iter_mut().find(|kept| kept.eff.id == sup.eff.id) {
+            Some(kept) if power(&sup) > power(kept) => *kept = sup,
+            Some(_) => {}
+            None => best.push(sup),
+        }
+    }
+    best
+}
+
 pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: &[&GrantedEffectDef]) -> Vec<bool> {
     let mut active = eff.clone();
     loop {
@@ -259,12 +284,17 @@ pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: 
         .collect()
 }
 
+pub(crate) fn fine_name<'a>(name: &'a str, ty: &str) -> &'a str {
+    if ty == "BASE" { name } else { "" }
+}
+
 pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {
     if (scale - 1.0).abs() < 1e-9 {
         return value;
     }
     let precision = match name {
         "CritChance" | "SelfCritChance" => 2,
+        _ if name.contains("Damage") && name.ends_with("Leech") => 2,
         _ if name.contains("Percent") && (name.contains("Regen") || name.contains("Degen")) => 2,
         _ if name.ends_with("Regen") || name.ends_with("Degen") => 1,
         _ if value.fract() != 0.0 => 1,

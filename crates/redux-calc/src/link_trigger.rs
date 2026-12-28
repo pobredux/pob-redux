@@ -6,7 +6,7 @@ use crate::env::CalcedBase;
 use crate::gem_level::GemRanker;
 use crate::meta_trigger::with_main_skill;
 use crate::pipeline::{calculate, SERVER_TICK_RATE};
-use crate::skill_eval::{active_candidates, config_choice, is_swapped_out, ActiveCandidate};
+use crate::skill_eval::{active_candidates, config_choice, config_number, is_swapped_out, ActiveCandidate};
 use crate::skill_scope::{SkillScope, SupportGem};
 
 const SERVER_TICK: f64 = 0.033;
@@ -25,7 +25,76 @@ enum LinkKind {
     AnyHit,
     Hex { overlaps: Option<f64> },
     Brand,
+    Snipe,
     CooldownOnly,
+}
+
+const SNIPE_SUPPORT: &str = "ChannelledSnipeSupport";
+
+pub(crate) struct SnipeUse {
+    pub stages: f64,
+    pub hit_more: f64,
+    pub ailment_more: f64,
+    pub is_snipe: bool,
+    pub only_triggers: bool,
+}
+
+impl SnipeUse {
+    pub(crate) fn resolve<'a>(
+        ranker: &GemRanker<'a>,
+        gem: &Gem,
+        eff: &GrantedEffectDef,
+        ctx: &EvalContext,
+        mod_db: &ModDb,
+    ) -> Option<Self> {
+        let GemRanker { build, skills, group, .. } = *ranker;
+        if build.game != Game::Poe1 {
+            return None;
+        }
+        let snipe_support = |ranker: &GemRanker<'a>, gem: &Gem, eff: &GrantedEffectDef| {
+            let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+            let scope = SkillScope::new(ranker, gem, eff, rank, ctx, mod_db);
+            scope.supports.iter().find(|sup| sup.eff.id == SNIPE_SUPPORT).map(|sup| {
+                skills.eval_skill_stats(build.game, sup.eff, sup.rank.level, sup.rank.quality, build.level).0
+            })
+        };
+        let is_snipe = eff.name == "Snipe";
+        let stats = match is_snipe {
+            true => {
+                let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+                skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level).0
+            }
+            false => snipe_support(ranker, gem, eff)?,
+        };
+        let groups = &build.active_skill_set_ref()?.groups;
+        let (mut most, mut triggered) = (0.0f64, Vec::new());
+        for group_near in groups.iter().filter(|other| other.enabled) {
+            let near = GemRanker { group: group_near, ..*ranker };
+            for candidate in &active_candidates(build, skills, group_near).0 {
+                if candidate.eff.name == "Snipe" {
+                    let rank = near.supported_rank(candidate.gem, candidate.eff, ctx, mod_db);
+                    let (stats, _) = skills.eval_skill_stats(build.game, candidate.eff, rank.level, rank.quality, build.level);
+                    most = most.max(stats.get("snipe_max_stacks").copied().unwrap_or(0.0));
+                } else if group_near.slot == group.slot && snipe_support(&near, candidate.gem, candidate.eff).is_some() {
+                    triggered.push(candidate.eff.id.as_str());
+                }
+            }
+        }
+        let stages = config_number(build, "configSnipeStages").unwrap_or(0.0).min(most);
+        let position = triggered.iter().position(|id| *id == eff.id);
+        if !is_snipe && position.is_none_or(|at| at as f64 >= stages) {
+            return None;
+        }
+        let only_triggers = is_snipe && !triggered.is_empty();
+        let more = |name: &str| if only_triggers { 0.0 } else { stats.get(name).copied().unwrap_or(0.0) * stages };
+        Some(Self {
+            stages,
+            hit_more: more("snipe_triggered_skill_hit_damage_+%_final_per_stage"),
+            ailment_more: more("snipe_triggered_skill_ailment_damage_+%_final_per_stage"),
+            is_snipe,
+            only_triggers,
+        })
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -164,6 +233,7 @@ impl LinkTrigger {
                 LinkKind::CooldownOnly
             }
             _ if is("SupportBrandSupport") => LinkKind::Brand,
+            _ if is(SNIPE_SUPPORT) && SnipeUse::resolve(ranker, gem, eff, ctx, mod_db).is_some() => LinkKind::Snipe,
             _ => return None,
         };
         let added_cast_time = |scope: &SkillScope<'_>, eff: &GrantedEffectDef| {
@@ -305,7 +375,7 @@ impl LinkTrigger {
         let groups = &build.active_skill_set_ref()?.groups;
         let mut best: Option<TriggerSource> = None;
         for (index, group) in groups.iter().enumerate().filter(|(_, group)| group.enabled) {
-            let linked = matches!(self.kind, LinkKind::AttackCrit { .. } | LinkKind::LinkedMelee | LinkKind::Hex { .. } | LinkKind::Brand
+            let linked = matches!(self.kind, LinkKind::AttackCrit { .. } | LinkKind::LinkedMelee | LinkKind::Hex { .. } | LinkKind::Brand | LinkKind::Snipe
             );
             let swapped_out = group.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, weapon_set));
             if swapped_out || (linked && group.slot != self.slot) {
@@ -385,6 +455,7 @@ impl LinkTrigger {
             LinkKind::AnyHit => is("Damage") || is("Attack"),
             LinkKind::Hex { .. } => is("Hex"),
             LinkKind::Brand => eff.name == "Arcanist Brand",
+            LinkKind::Snipe => eff.name == "Snipe",
             LinkKind::Channelling { .. } | LinkKind::CooldownOnly => false,
         }
     }

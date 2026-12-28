@@ -506,8 +506,12 @@ fn as_minion_modifier(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
 const PLAYER_CONDITION: &str = "Player:";
 
 fn enemy_side(inner: CachedMod, outer_tags: Vec<CachedTag>, flags: u64, keyword_flags: u64) -> CachedMod {
+    let crit = matches!(inner.name.as_str(), "CritChance" | "CritMultiplier");
     let enemy_var = |var: String| {
-        if let Some(own) = var.strip_prefix(PLAYER_CONDITION) {
+        // PoB checks "while you are Chilled" and "while you have a Totem" on the enemy.
+        if crit && matches!(var.as_str(), "Chilled" | "HaveTotem") {
+            var
+        } else if let Some(own) = var.strip_prefix(PLAYER_CONDITION) {
             own.to_string()
         } else if var.starts_with("Enemy") {
             var
@@ -872,6 +876,7 @@ impl<'a> LuaParser<'a> {
                 self.read_quoted_tail().map(LuaVal::Str)
             }
             b't' if self.consume_str("true") => Some(LuaVal::Bool(true)),
+            b'm' if self.consume_str("math.huge") => Some(LuaVal::Num(f64::INFINITY)),
             b'f' if self.consume_str("false") => Some(LuaVal::Bool(false)),
             b'n' if self.consume_str("nil") => Some(LuaVal::Nil),
             b'-' | b'0'..=b'9' => {

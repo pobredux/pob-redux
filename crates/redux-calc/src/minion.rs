@@ -8,6 +8,7 @@ use crate::gem_level::highest_level_at;
 use crate::skill_eval::{config_checked, config_number, push_skill_mod, resolve_main_active_skill, weapon_class_flags, LocalWeaponStats, ReservationSummary};
 use crate::{CalcOutput, SkillInput};
 
+const LIFE_TO_TOUGHNESS: &str = "combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%";
 const BASE_SOURCE: u32 = 800_000;
 const GUARDIAN_SOURCE: u32 = 720_000;
 const ITEM_SOURCES: std::ops::Range<u32> = 100_000..150_000;
@@ -42,6 +43,8 @@ pub struct MinionSummon {
     pub damage_effectiveness: f64,
     pub summoner: String,
     pub gear: Option<ItemSet>,
+    pub attributes: [f64; 3],
+    pub life_adds_toughness: bool,
 }
 
 #[derive(Default)]
@@ -57,6 +60,7 @@ pub struct MinionBase {
     pub shared_counts: Vec<StatId>,
     pub guardian: bool,
     pub companion: bool,
+    pub life_adds_toughness: bool,
 }
 
 pub(crate) struct Summoning<'a> {
@@ -69,6 +73,10 @@ pub(crate) struct Summoning<'a> {
     pub enemy_level: u32,
     pub stats: &'a FxHashMap<String, f64>,
     pub data: &'a FxHashMap<&'a str, f64>,
+}
+
+pub(crate) fn summons_minion(build: &Build, eff: &GrantedEffectDef) -> bool {
+    chosen_monsters(build, eff).map_or(!eff.minion_list.is_empty(), |kinds| !kinds.is_empty())
 }
 
 fn chosen_monsters<'a>(build: &'a Build, eff: &GrantedEffectDef) -> Option<&'a Vec<String>> {
@@ -109,7 +117,9 @@ impl Summoning<'_> {
             .or(kinds.first())?
             .to_string();
         self.skills.minions.get(&kind)?;
-        let level = if self.data.contains_key("minionLevelIsEnemyLevel") {
+        let level = if let Some(&offset) = self.data.get("minionPlayerLevelOffset") {
+            (f64::from(self.build.level) + offset).max(1.0) as u32
+        } else if self.data.contains_key("minionLevelIsEnemyLevel") {
             self.enemy_level
         } else if let Some(&cap) = self.stats.get("minion_actor_level_is_user_level_up_to_maximum") {
             self.build.level.min(cap as u32)
@@ -130,7 +140,29 @@ impl Summoning<'_> {
             damage_effectiveness: 1.0 + self.data.get("minionDamageEffectiveness").copied().unwrap_or(0.0) / 100.0,
             summoner: self.eff.id.clone(),
             gear: self.gear(),
+            attributes: self.attributes(),
+            life_adds_toughness: self.stats.contains_key(LIFE_TO_TOUGHNESS),
         })
+    }
+
+    fn attributes(&self) -> [f64; 3] {
+        let Some(per_gem) = self.data.get("squireAttributesPerGem") else {
+            return [0.0; 3];
+        };
+        let base = self.data.get("squireAttributes").copied().unwrap_or(0.0);
+        let usable = self.skills.effects.get("SquireCompanionSupport");
+        let gems = self.build.main_group_ref().map_or(&[][..], |group| &group.gems);
+        let mut counts = [0.0; 3];
+        for gem in gems.iter().skip(1).filter(|gem| gem.enabled) {
+            let effect = self.skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
+            let Some(effect) = effect.filter(|eff| eff.support || usable.is_some_and(|sup| sup.can_support(self.build.game, eff))) else {
+                continue;
+            };
+            if let Some(info) = self.skills.gem_for_effect(&gem.gem_id, &effect.id) {
+                crate::env::count_gem_attributes(&mut counts, info.attributes);
+            }
+        }
+        counts.map(|count| base + count * per_gem)
     }
 
     fn gear(&self) -> Option<ItemSet> {
@@ -159,13 +191,29 @@ impl Summoning<'_> {
     }
 }
 
-pub(crate) fn add_worn_curse_effect(build: &Build, skills: &SkillDatabase, parser: &ModParser, mod_db: &mut ModDb) {
+pub(crate) fn guardian_item_set(build: &Build) -> Option<&ItemSet> {
+    let gem = guardian_gem(build)?;
+    let chosen = build.item_sets.iter().find(|set| Some(set.id) == gem.skill_minion_item_set);
+    chosen.or(build.item_sets.first())
+}
+
+fn guardian_gem(build: &Build) -> Option<&Gem> {
     let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
-    let guardian = groups
+    let in_use = |(index, group): &(usize, &SocketGroup)| {
+        let away = group.slot.as_deref().is_some_and(|slot| crate::skill_eval::is_swapped_out(slot, build.active_weapon_set()));
+        group.enabled && (!away || *index == build.main_group_index())
+    };
+    groups
         .iter()
-        .filter(|group| group.enabled)
-        .flat_map(|group| &group.gems)
-        .find(|gem| gem.enabled && gem.skill_id.starts_with("AnimateGuardian"));
+        .enumerate()
+        .filter(in_use)
+        .flat_map(|(_, group)| &group.gems)
+        .filter(|gem| gem.enabled && gem.skill_id.starts_with("AnimateGuardian"))
+        .find(|gem| gem.skill_minion.as_deref().is_none_or(|kind| kind == "AnimatedArmour"))
+}
+
+pub(crate) fn add_worn_curse_effect(build: &Build, skills: &SkillDatabase, parser: &ModParser, mod_db: &mut ModDb) {
+    let guardian = guardian_gem(build);
     let weapon = build
         .main_group_ref()
         .and_then(|group| group.gems.iter().find(|gem| gem.enabled && gem.skill_id.starts_with("AnimateWeapon")));
@@ -399,9 +447,9 @@ pub(crate) fn minion_base(
     let base = CalcedBase {
         rules,
         level: summon.level,
-        base_str: 0.0,
-        base_dex: 0.0,
-        base_int: 0.0,
+        base_str: summon.attributes[0],
+        base_dex: summon.attributes[1],
+        base_int: summon.attributes[2],
         body_def: slot(|worn| worn.body_def),
         helmet_def: slot(|worn| worn.helmet_def),
         gloves_def: slot(|worn| worn.gloves_def),
@@ -430,7 +478,7 @@ pub(crate) fn minion_base(
     let shared_counts = parser.named_multiplier("GrandSpectrum").into_iter().collect();
     let guardian = summon.summoner.starts_with("AnimateGuardian");
     let companion = skills.effects.get(&summon.summoner).is_some_and(|eff| eff.has_skill_type("Companion"));
-    Some(MinionBase { base, enemy_conds, shared_counts, guardian, companion })
+    Some(MinionBase { base, enemy_conds, shared_counts, guardian, companion, life_adds_toughness: summon.life_adds_toughness })
 }
 
 impl CalcedBase {
@@ -482,6 +530,12 @@ impl CalcedBase {
 }
 
 impl MinionBase {
+    pub(crate) fn can_wither(&self, summoner: &CalcedBase) -> bool {
+        let might = StatId::grants_condition(redux_mods::WellKnownConds::new().unholy_might);
+        let grants = |stat: StatId| stat == might || stat == self.base.stats.unholy_might_flag || stat == self.base.stats.can_wither;
+        summoner.mod_db.minion_mods().iter().any(|m| m.stat.minion_stat().is_some_and(grants) && m.applies(&summoner.ctx))
+    }
+
     pub(crate) fn calculate<B: BreakdownSink>(
         &self,
         summoner: &CalcedBase,
@@ -510,6 +564,11 @@ impl MinionBase {
             }
         }
         minion.mod_db.extend(settled);
+        if self.life_adds_toughness {
+            let life = summoner.stats.life;
+            let mods = std::mem::take(&mut minion.mod_db).into_modifiers();
+            minion.mod_db.extend(mods.into_iter().filter(|m| m.stat != life || m.ty != ModType::Inc));
+        }
         minion.gain_from_summoner(summoner, ctx, self.companion);
         crate::pipeline::calculate(&minion, &[], sink)
     }

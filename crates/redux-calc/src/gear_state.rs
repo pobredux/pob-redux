@@ -1,7 +1,7 @@
-use redux_core::{Build, Game, Item, ItemRarity, PassiveTree};
+use redux_core::{Build, Game, Item, ItemRarity, ModLineKind, PassiveTree};
 use redux_data::skills::{GrantedEffectDef, SkillDatabase};
 use redux_data::{ItemBaseDef, ItemBaseIndex};
-use redux_mods::{CondId, EvalContext, ModParser};
+use redux_mods::{CondId, EvalContext, ModParser, ModType, Modifier};
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 
@@ -187,10 +187,164 @@ fn unarmed_style(build: &Build, tree: Option<&PassiveTree>) -> Option<&'static s
     let nodes = allocated.filter_map(|id| tree?.node_by_id(*id));
     let items = build.equipped_items();
     let lines = || items.iter().flat_map(|(_, item)| item.all_mod_lines()).map(|line| line.text.to_ascii_lowercase());
-    if nodes.into_iter().any(|node| node.name == "Hollow Palm Technique") || lines().any(|l| l.contains("hollow palm technique")) {
+    if nodes.into_iter().any(|node| node.name == "Hollow Palm Technique") || lines().any(|l| l.contains("hollow palm technique") && !l.contains("in radius of")) {
         return Some("Quarterstaff");
     }
     lines().any(|l| l.contains("as though using a one hand")).then_some("One Hand Mace")
+}
+
+fn claimed_by_weapons(
+    build: &Build,
+    skill_set: &redux_core::SkillSet,
+    hands: &[Hands],
+    skills: &SkillDatabase,
+) -> Vec<(usize, [bool; 3])> {
+    let basic_attacks: Vec<(usize, &redux_core::SocketGroup, &GrantedEffectDef)> = skill_set
+        .groups
+        .iter()
+        .enumerate()
+        .filter_map(|(index, group)| {
+            let gem = group.gems.first()?;
+            let eff = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)?;
+            (eff.id.starts_with("Melee") || eff.id == "SpearThrowPlayer").then_some((index, group, eff))
+        })
+        .collect();
+    let mut claims: Vec<(usize, [bool; 3])> = Vec::new();
+    for (set, hands) in (1u32..).zip(hands) {
+        let mut offered: Vec<&str> = basic_attacks
+            .iter()
+            .filter(|(index, group, eff)| {
+                let old_grant = group.source.as_deref().is_some_and(|s| s.starts_with("Item:"));
+                let saved_before = |(other, saved, same): &(usize, &redux_core::SocketGroup, &GrantedEffectDef)| {
+                    other < index && saved.source.is_none() && same.id == eff.id
+                };
+                group.source.is_some()
+                    && group.weapon_set(set) == set
+                    && !(old_grant && basic_attacks.iter().any(saved_before))
+            })
+            .map(|(.., eff)| eff.id.as_str())
+            .collect();
+        for &(index, group, eff) in &basic_attacks {
+            let free = group.source.is_none() && !claims.iter().any(|(claimed, _)| *claimed == index);
+            let in_all = group.excluded_weapon_sets == [false; 3];
+            let reachable = in_all || build.group_weapon_set(Some(group)) == set;
+            if free && reachable && !offered.contains(&eff.id.as_str()) && hands.can_use(build.game, eff, std::iter::empty()) {
+                offered.push(&eff.id);
+                claims.push((index, [1, 2, 3].map(|other| other != set)));
+            }
+        }
+    }
+    claims
+}
+
+fn link_granted_groups(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
+    let Some(skill_set) = build.active_skill_set_ref().filter(|_| build.game == Game::Poe2) else {
+        return;
+    };
+    let granted = |group: &redux_core::SocketGroup| group.source.as_deref().is_some_and(|s| s.starts_with("Item:"));
+    let mut links: Vec<(usize, usize)> = Vec::new();
+    for (own, group) in skill_set.groups.iter().enumerate().filter(|(_, group)| granted(group)) {
+        let Some(gem) = group.gems.first() else { continue };
+        let from_item = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec).is_some_and(|e| e.from_item);
+        let saved = skill_set.groups.iter().enumerate().find(|(index, other)| {
+            let same = |first: &redux_core::Gem| first.skill_id == gem.skill_id && first.level == gem.level;
+            other.source.is_none() && other.gems.first().is_some_and(same) && links.iter().all(|(taken, _)| taken != index)
+        });
+        if let Some((index, _)) = saved.filter(|_| from_item) {
+            links.push((index, own));
+        }
+    }
+    if links.is_empty() {
+        return;
+    }
+    let id = skill_set.id;
+    let main = build.main_group_index();
+    let owned = build.to_mut();
+    if let Some((saved, _)) = links.iter().find(|(_, own)| *own == main) {
+        owned.main_socket_group = *saved as u32 + 1;
+    }
+    let Some(set) = owned.skill_sets.iter_mut().find(|set| set.id == id) else { return };
+    for (saved, own) in links {
+        let merged = std::mem::take(&mut set.groups[own].gems);
+        set.groups[own].enabled = false;
+        let (source, slot) = (set.groups[own].source.clone(), set.groups[own].slot.clone());
+        let group = &mut set.groups[saved];
+        (group.source, group.slot) = (source, slot);
+        for gem in merged.into_iter().skip(1) {
+            if group.gems.iter().all(|known| known.skill_id != gem.skill_id) {
+                group.gems.push(gem);
+            }
+        }
+    }
+}
+
+// Saves from before the staff had its own Lightning Bolt name the unique item's triggered skill.
+fn rename_staff_lightning_bolt(build: &mut Cow<'_, Build>) {
+    let Some(skill_set) = build.active_skill_set_ref().filter(|_| build.game == Game::Poe2) else {
+        return;
+    };
+    let grants_by_level = |source: &str| {
+        let id = source.strip_prefix("Item:").and_then(|rest| rest.split(':').next()).and_then(|id| id.parse::<u32>().ok());
+        id.and_then(|id| build.items.get(&id)).is_some_and(|item| {
+            let has = |wanted: &str| item.all_mod_lines().any(|line| line.text.ends_with(wanted));
+            has(" Lightning Bolt") && !has("Trigger Lightning Bolt Skill on Critical Hit")
+        })
+    };
+    let stale: Vec<usize> = skill_set
+        .groups
+        .iter()
+        .enumerate()
+        .filter(|(_, group)| {
+            group.gems.first().is_some_and(|gem| gem.skill_id == "UniqueBreachLightningBoltPlayer")
+                && group.source.as_deref().is_some_and(grants_by_level)
+        })
+        .map(|(index, _)| index)
+        .collect();
+    if stale.is_empty() {
+        return;
+    }
+    let id = skill_set.id;
+    if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+        for index in stale {
+            let gem = &mut set.groups[index].gems[0];
+            gem.skill_id = "LightningBoltPlayer".to_string();
+            gem.gem_id = String::new();
+            gem.variant_id = None;
+        }
+    }
+}
+
+fn lock_weapon_grants(build: &mut Cow<'_, Build>) {
+    let Some(skill_set) = build.active_skill_set_ref().filter(|_| build.game == Game::Poe2) else {
+        return;
+    };
+    let locks: Vec<(usize, [bool; 3])> = skill_set
+        .groups
+        .iter()
+        .enumerate()
+        .filter(|(_, group)| group.source.as_deref().is_some_and(|source| source.starts_with("Item:")))
+        .filter_map(|(index, group)| {
+            let slot = group.slot.as_deref().filter(|slot| slot.starts_with("Weapon "))?;
+            let set = if slot.ends_with(" Set 3") {
+                3
+            } else if slot.ends_with(" Swap") {
+                2
+            } else {
+                1
+            };
+            let excluded = [1, 2, 3].map(|other| other != set);
+            (group.excluded_weapon_sets != excluded).then_some((index, excluded))
+        })
+        .collect();
+    if locks.is_empty() {
+        return;
+    }
+    let id = skill_set.id;
+    if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+        for (index, excluded) in locks {
+            set.groups[index].excluded_weapon_sets = excluded;
+        }
+    }
 }
 
 pub(crate) fn move_to_usable_sets(
@@ -199,6 +353,9 @@ pub(crate) fn move_to_usable_sets(
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
 ) {
+    rename_staff_lightning_bolt(build);
+    link_granted_groups(build, skills);
+    lock_weapon_grants(build);
     let (Game::Poe2, Some(skill_set), Some(item_set)) =
         (build.game, build.active_skill_set_ref(), build.active_item_set_ref())
     else {
@@ -208,11 +365,12 @@ pub(crate) fn move_to_usable_sets(
     let has_third = item_set.weapon_set == 3 || item_set.slots.get("Weapon 1 Set 3").is_some_and(|id| *id != 0);
     let hands: Vec<Hands> =
         (1..=if has_third { 3 } else { 2 }).map(|set| Hands::of_set(build, tree, bases, set)).collect();
-    let mut moves = Vec::new();
+    let mut moves = claimed_by_weapons(build, skill_set, &hands, skills);
+    let claimed: Vec<usize> = moves.iter().map(|(index, _)| *index).collect();
     for (index, group) in skill_set.groups.iter().enumerate() {
         let from_gear = group.source.as_deref().is_some_and(|s| s == "Default Attack" || s.starts_with("Item:"));
         let locked = from_gear && group.slot.as_deref().is_some_and(|slot| slot.starts_with("Weapon"));
-        if !group.enabled || locked || build.group_weapon_set(Some(group)) != current {
+        if !group.enabled || locked || claimed.contains(&index) || build.group_weapon_set(Some(group)) != current {
             continue;
         }
         let active = group.gems.iter().filter(|gem| gem.enabled).flat_map(|gem| {
@@ -292,12 +450,13 @@ impl GearState<'_> {
         Some((info.one_hand, class.replace("Thrusting ", "")))
     }
 
-    fn item_counts(&mut self, game: Game, slot: &str, item: &Item, base: Option<&ItemBaseDef>) {
-        let rarity = format!("{}Item", rarity_key(item.rarity));
+    fn item_counts(&mut self, game: Game, slot: &str, item: &Item, worn: &Item, base: Option<&ItemBaseDef>) {
+        let rarity = format!("{}Item", rarity_key(worn.rarity));
         self.set(&format!("{rarity}In{slot}"));
         self.count(rarity, 1.0);
-        self.count("CorruptedItem".to_string(), f64::from(u8::from(item.corrupted)));
-        self.count("NonCorruptedItem".to_string(), f64::from(u8::from(!item.corrupted)));
+        let corrupted = if game == Game::Poe1 { item.corrupted } else { worn.corrupted };
+        self.count("CorruptedItem".to_string(), f64::from(u8::from(corrupted)));
+        self.count("NonCorruptedItem".to_string(), f64::from(u8::from(!corrupted)));
         if let Some(b) = base {
             let class = b.item_class.replace(' ', "");
             let class = class.rsplit("Handed").next().unwrap_or(&class);
@@ -307,6 +466,7 @@ impl GearState<'_> {
             }
         }
         if game != Game::Poe1 {
+            self.resist_items(item);
             return;
         }
         for (name, aliases) in [
@@ -327,6 +487,21 @@ impl GearState<'_> {
             || item.name.starts_with("Foulborn ")
         {
             self.count("FoulbornUniqueItem".to_string(), 1.0);
+        }
+    }
+
+    fn resist_items(&mut self, item: &Item) {
+        let s = self.parser.stats;
+        let own = item.all_mod_lines().filter(|line| !matches!(line.kind, ModLineKind::Rune | ModLineKind::Enchant));
+        let mods: Vec<Modifier> = own.flat_map(|line| self.parser.parse_line(&line.text, 0).mods).collect();
+        for (element, stat) in [
+            ("Fire", s.fire_resist),
+            ("Cold", s.cold_resist),
+            ("Lightning", s.lightning_resist),
+            ("Chaos", s.chaos_resist),
+        ] {
+            let resists = mods.iter().any(|m| m.stat == stat && m.ty == ModType::Base);
+            self.count(format!("{element}ResistModItem"), f64::from(u8::from(resists)));
         }
     }
 
@@ -426,8 +601,9 @@ pub fn apply_gear_state(
             continue;
         }
         slots.insert(slot, item);
-        state.count(format!("StrRequirementsOn{slot}"), base.map_or(0.0, |b| f64::from(b.req_str)));
-        state.item_counts(build.game, slot, item, base);
+        state.count(format!("StrRequirementsOn{slot}"), base.map_or(0.0, |b| strength_needed(item, b)));
+        let worn = build.active_item_set_ref().and_then(|set| build.items.get(set.slots.get(raw_slot)?)).unwrap_or(item);
+        state.item_counts(build.game, slot, item, worn, base);
         match slot {
             "Weapon 1" => main = state.weapon(build.game, base),
             "Weapon 2" => {
@@ -443,8 +619,8 @@ pub fn apply_gear_state(
             state.socketed_gems(build, slot, item);
         }
         if !item.runes.is_empty() {
-            state.count(format!("RunesSocketedIn{slot}"), item.runes.len() as f64);
             let augments = item.runes.iter().filter(|rune| *rune != "None");
+            state.count(format!("RunesSocketedIn{slot}"), augments.clone().count() as f64);
             let (idols, others): (Vec<&String>, Vec<&String>) = augments.partition(|rune| is_idol(rune));
             state.count("IdolsInEquipment".to_string(), idols.len() as f64);
             state.count("NonIdolAugmentsInEquipment".to_string(), others.len() as f64);
@@ -500,7 +676,26 @@ pub fn apply_gear_state(
     }
 }
 
-fn recovers_instantly(flask: &Item) -> bool {
+fn strength_needed(item: &Item, base: &ItemBaseDef) -> f64 {
+    let (mut added, mut increased) = (0.0, 0.0);
+    for line in item.all_mod_lines() {
+        let text = line.text.trim().to_ascii_lowercase();
+        if text == "no attribute requirements" || text == "has no attribute requirements" {
+            return 0.0;
+        }
+        let Some((amount, rest)) = text.split_once(' ') else { continue };
+        let number = |s: &str| s.trim_start_matches('+').trim_end_matches('%').parse::<f64>().unwrap_or(0.0);
+        match rest {
+            "increased attribute requirements" | "increased strength requirement" => increased += number(amount),
+            "reduced attribute requirements" | "reduced strength requirement" => increased -= number(amount),
+            "strength requirement" => added += number(amount),
+            _ => {}
+        }
+    }
+    ((f64::from(base.req_str) + added) * (1.0 + increased / 100.0)).floor()
+}
+
+pub(crate) fn recovers_instantly(flask: &Item) -> bool {
     let instant: f64 = flask
         .all_mod_lines()
         .map(|line| match line.text.trim().to_ascii_lowercase().as_str() {

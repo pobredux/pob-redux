@@ -19,7 +19,7 @@ pub use schema::{
     AscendancyDef, BossDef, ClassDef, CompactNode, GameDataPack, GemDef, ItemBaseDef, ModPoolEntry,
     SkillDef, UniqueDef,
 };
-pub use affix_tags::AffixTags;
+pub use affix_tags::{AffixLines, AffixTags};
 pub use runes::{AugmentKind, AugmentMods, RuneIndex};
 pub use timeless::{AbyssJewel, ConqueredKind, ConqueredNode, TimelessData, TimelessJewel};
 pub use skills::{mapped_value, ActorLevel, GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, MinionDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};

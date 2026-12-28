@@ -12,7 +12,6 @@ use crate::skill_eval::active_candidates;
 use crate::skill_scope::SkillScope;
 
 const UNIQUE_MONSTER_POWER: f64 = 20.0;
-const ENEMY_SKILL_TIME: f64 = 0.7;
 const FREEZE_SECONDS: f64 = 4.0;
 const FREEZE_PENALTY: f64 = 5.0;
 const FREEZE_PENALTY_SECONDS: f64 = 14.0;
@@ -132,9 +131,7 @@ impl MetaTrigger {
         let (energy, events_per_second) = match self.event {
             EnergyEvent::Block(energy) => {
                 let out = calculate(base, &[], &mut NoopBreakdown);
-                let attacks = (1.0 - out.evade_chance / 100.0) * out.block_chance / 100.0;
-                let blocked = (attacks + out.spell_block_chance / 100.0) / 2.0;
-                (self.gained(energy, 1.0), blocked / ENEMY_SKILL_TIME)
+                (self.gained(energy, 1.0), out.blocks_per_second)
             }
             _ => self.best_source(build, skills, compile)?,
         };
@@ -200,7 +197,7 @@ impl MetaTrigger {
         let groups = &build.active_skill_set_ref()?.groups;
         let mut best: Option<(f64, (f64, f64))> = None;
         for (index, group) in groups.iter().enumerate() {
-            if !group.enabled || group.weapon_set(weapon_set) != weapon_set {
+            if !group.enabled || build.group_weapon_set(Some(group)) != weapon_set {
                 continue;
             }
             let (actives, _) = active_candidates(build, skills, group);
@@ -208,7 +205,7 @@ impl MetaTrigger {
                 if candidate.is_triggered || candidate.eff.cast_time == 0.0 || !self.accepts(candidate.eff) {
                     continue;
                 }
-                let Some(source) = compile(&with_main_skill(build, index, active, weapon_set)) else {
+                let Some(source) = compile(&with_main_skill(build, index, active, build.group_weapon_set(None))) else {
                     continue;
                 };
                 let Some(found) = self.source_energy(&source) else {

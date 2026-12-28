@@ -2,7 +2,7 @@ use redux_core::{Build, Game, Gem, Item, SocketGroup};
 use redux_data::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{normalize_numbers, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
-use crate::skill_scope::compatible_supports;
+use crate::skill_scope::{SupportGem, best_of_each, compatible_supports};
 
 const MATCHING_SOCKET_QUALITY: f64 = 10.0;
 
@@ -52,7 +52,7 @@ fn level_in_range(eff: &GrantedEffectDef, level: u32) -> u32 {
 }
 
 impl<'a> GemRanker<'a> {
-    fn granted_rank(&self, gem: &Gem, eff: &GrantedEffectDef) -> Option<(u32, u32)> {
+    fn granted_rank(&self, gem: &Gem, eff: &GrantedEffectDef, ctx: &EvalContext) -> Option<(u32, u32)> {
         if self.build.game == Game::Poe1 || !self.group.gems.first().is_some_and(|first| std::ptr::eq(first, gem)) {
             return None;
         }
@@ -62,7 +62,21 @@ impl<'a> GemRanker<'a> {
         }
         let source = self.group.source.as_deref()?;
         let id = source.strip_prefix("Item:")?.split(':').next()?.parse::<u32>().ok()?;
-        Some((gem.level, self.build.items.get(&id)?.quality))
+        let level = self.usable_level(gem, eff, ctx).unwrap_or(gem.level);
+        Some((level, self.build.items.get(&id)?.quality))
+    }
+
+    fn usable_level(&self, gem: &Gem, eff: &GrantedEffectDef, ctx: &EvalContext) -> Option<u32> {
+        let info = self.gem_info(gem, eff)?;
+        let s = &self.parser.stats;
+        let held = [s.granted_req_str, s.granted_req_dex, s.granted_req_int].map(|stat| ctx.stat_value_opt(stat));
+        let usable = |level: &u32| {
+            eff.levels.get(level).is_some_and(|row| {
+                row.level_requirement <= self.build.level
+                    && (0..3).all(|i| held[i].is_none_or(|h| info.attribute_requirement(i, row.level_requirement) <= h))
+            })
+        };
+        (1..=gem.level).rev().find(usable).or_else(|| eff.levels.keys().copied().min())
     }
 
     fn item(&self, gem: &Gem) -> Option<&'a Item> {
@@ -161,7 +175,7 @@ impl<'a> GemRanker<'a> {
                 },
             };
         }
-        let (level, quality) = self.granted_rank(gem, eff).unwrap_or((gem.level, gem.quality));
+        let (level, quality) = self.granted_rank(gem, eff, ctx).unwrap_or((gem.level, gem.quality));
         let mut level = f64::from(level) + f64::from(gem.corrupt_level);
         let mut quality = f64::from(quality);
         for property in &self.parser.gem_properties {
@@ -220,6 +234,23 @@ impl<'a> GemRanker<'a> {
         }
     }
 
+    fn supports_of_gem(&self, gem: &Gem, eff: &GrantedEffectDef) -> Vec<(&'a Gem, &'a GrantedEffectDef)> {
+        let own = compatible_supports(self.build.game, self.skills, self.group, gem, eff);
+        let mut found: Vec<(&Gem, &GrantedEffectDef)> = own.collect();
+        if self.build.game == Game::Poe1 {
+            return found;
+        }
+        let others = self.skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id);
+        for other in others.filter(|other| !other.support && other.id != eff.id) {
+            for (host, sup) in compatible_supports(self.build.game, self.skills, self.group, gem, other) {
+                if !found.iter().any(|(g, e)| std::ptr::eq(*g, host) && e.id == sup.id) {
+                    found.push((host, sup));
+                }
+            }
+        }
+        found
+    }
+
     pub fn supported_rank(
         &self,
         gem: &Gem,
@@ -232,12 +263,14 @@ impl<'a> GemRanker<'a> {
         if !self.matches(info, eff, "grants_active_skill") {
             return rank;
         }
-        let supports: Vec<(&Gem, &GrantedEffectDef)> =
-            compatible_supports(self.build.game, self.skills, self.group, gem, eff).collect();
-        let visible = supports.iter().filter(|(_, sup)| !sup.hidden).count();
+        let supports = best_of_each(
+            self.supports_of_gem(gem, eff)
+                .into_iter()
+                .map(|(sup_gem, eff)| SupportGem { eff, rank: self.rank(sup_gem, eff, ctx, mod_db) }),
+        );
+        let visible = supports.iter().filter(|sup| !sup.eff.hidden).count();
         let (mut level, mut quality) = (0.0, 0.0);
-        for &(sup_gem, sup_eff) in &supports {
-            let sup = self.rank(sup_gem, sup_eff, ctx, mod_db);
+        for &SupportGem { eff: sup_eff, rank: sup } in &supports {
             let (stats, _) =
                 self.skills
                     .eval_skill_stats(self.build.game, sup_eff, sup.level, sup.quality, self.build.level);

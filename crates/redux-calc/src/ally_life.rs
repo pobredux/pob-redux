@@ -5,7 +5,7 @@ use redux_mods::{ALLIES, Ally, ModParser, ModType, NoopBreakdown};
 use crate::env::CalcedBase;
 use crate::meta_trigger::with_main_skill;
 use crate::pipeline::calculate;
-use crate::skill_eval::{active_candidates, config_number, is_totem_support};
+use crate::skill_eval::{active_candidates, config_number, is_totem_support, socketed_item_supported_by_gems};
 
 const LOYALTY_STAT: &str = "support_loyalty_parent_damage_takes_%_from_companion_life";
 
@@ -51,9 +51,14 @@ impl AllyLives {
         let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
         for (index, group) in groups.iter().enumerate().filter(|(_, group)| group.enabled) {
             let (actives, supports) = active_candidates(build, skills, group);
+            let from_item = socketed_item_supported_by_gems(build, group.slot.as_deref(), skills);
             for (active, candidate) in actives.iter().enumerate() {
                 let supported = |wanted: &dyn Fn(&GrantedEffectDef) -> bool| {
-                    supports.iter().any(|(_, sup)| wanted(sup) && sup.can_support(build.game, candidate.eff))
+                    supports
+                        .iter()
+                        .map(|(_, sup)| *sup)
+                        .chain(from_item.iter().map(|(_, sup)| *sup))
+                        .any(|sup| wanted(sup) && sup.can_support(build.game, candidate.eff))
                 };
                 let totem = candidate.eff.has_base_flag("totem") || supported(&is_totem_support);
                 let companionship = supported(&|sup| sup.id == "SupportCompanionship");
@@ -75,7 +80,7 @@ impl AllyLives {
                     }
                     continue;
                 }
-                let only_one = ally != Ally::Companion && lives.life[slot] > 0.0;
+                let only_one = build.game == Game::Poe1 && ally != Ally::Companion && lives.life[slot] > 0.0;
                 if !redirects[slot] || configured[slot].is_some() || only_one {
                     continue;
                 }
@@ -83,7 +88,7 @@ impl AllyLives {
                 let Some(summoner) = compile(&chosen) else {
                     continue;
                 };
-                let count = ally.limit().map_or(1.0, |limit| {
+                let count = ally.limit().filter(|_| build.game == Game::Poe1).map_or(1.0, |limit| {
                     parser.named_multiplier(limit).and_then(|stat| summoner.ctx.stat_value_opt(stat)).unwrap_or(0.0)
                 });
                 let life = calculate(&summoner, &[], &mut NoopBreakdown).minion_life * count;
@@ -145,7 +150,8 @@ fn ally_of(game: Game, eff: &GrantedEffectDef, companionship: bool) -> Option<Al
         return None;
     }
     if game == Game::Poe2 {
-        return eff.has_skill_type("Companion").then_some(Ally::Companion);
+        let spectre = eff.has_base_flag("spectre").then_some(Ally::Spectres);
+        return eff.has_skill_type("Companion").then_some(Ally::Companion).or(spectre);
     }
     match eff.name.as_str() {
         "Summon Sentinel of Radiance" => Some(Ally::RadianceSentinel),

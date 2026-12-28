@@ -45,7 +45,8 @@ pub struct Gem {
     pub enable_global: [bool; 2],
     pub skill_part: Option<u32>,
     pub skill_stage_count: Option<u32>,
-    pub stat_set_index: Option<u32>,
+    #[serde(default)]
+    pub stat_sets: Vec<(String, u32)>,
     pub skill_minion: Option<String>,
     pub skill_minion_item_set: Option<u32>,
     pub skill_minion_skill: Option<u32>,
@@ -389,15 +390,43 @@ impl Build {
         other.filter(|other| reflects(item) && !reflects(other)).unwrap_or(item)
     }
 
+    fn item_granted_sockets(&self, spec: &PassiveSpec) -> Vec<NodeId> {
+        if self.game != Game::Poe2 || !spec.jewel_sockets.keys().any(|node| ITEM_GRANTED_SOCKETS.contains(node)) {
+            return Vec::new();
+        }
+        let open = |node: &NodeId| {
+            spec.allocated.contains(node) || spec.weapon_set_nodes.iter().any(|set| set.contains(node))
+        };
+        let jewels = spec.jewel_sockets.iter().filter(|(node, _)| open(node)).filter_map(|(_, id)| self.items.get(id));
+        let equipped = self.active_item_set_ref().into_iter().flat_map(|set| {
+            let weapon_set = self.active_weapon_set();
+            let in_use = move |slot: &str| slot_active_for_weapon_set(slot, weapon_set);
+            set.slots.iter().filter(move |(slot, _)| in_use(slot)).filter_map(|(_, id)| self.items.get(id))
+        });
+        let mut out = Vec::new();
+        for line in equipped.chain(jewels).flat_map(Item::all_mod_lines) {
+            let Some(grant) = line.text.strip_prefix("Allocates ") else { continue };
+            if grant == "Zarokh's Gift" {
+                out.push(ZAROKHS_GIFT);
+            } else if let Some((count, rest)) = grant.split_once(' ') {
+                if rest.to_ascii_lowercase().starts_with("sinister jewel socket") {
+                    out.extend(VOICES_SOCKETS.iter().take(count.parse().unwrap_or(0)));
+                }
+            }
+        }
+        out
+    }
+
     pub fn active_jewels(&self) -> Vec<(NodeId, &Item)> {
         let Some(spec) = self.active_spec_ref() else {
             return Vec::new();
         };
+        let granted = self.item_granted_sockets(spec);
         let mut sockets: Vec<(NodeId, u32)> = spec
             .jewel_sockets
             .iter()
             .filter(|(node, _)| {
-                self.game == Game::Poe2 && ITEM_GRANTED_SOCKETS.contains(node)
+                granted.contains(node)
                     || spec.allocated.contains(node)
                     || spec.weapon_set_nodes.iter().any(|set| set.contains(node))
             })
@@ -422,6 +451,8 @@ impl Build {
 }
 
 // Sinister sockets come from items, so the spec never lists them as allocated.
+const ZAROKHS_GIFT: NodeId = 11184;
+const VOICES_SOCKETS: [NodeId; 5] = [62152, 26178, 23960, 39087, 3367];
 pub const ITEM_GRANTED_SOCKETS: [NodeId; 6] = [3367, 11184, 23960, 26178, 39087, 62152];
 
 fn extract_loadout_tags(title: &str) -> Vec<String> {
@@ -881,14 +912,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     _ => {}
                                 }
                             }
-                            if let Some(i) = idx {
-                                let matches_main = granted_effect
-                                    .as_deref()
-                                    .is_none_or(|ge| ge == gem.skill_id || gem.stat_set_index.is_none());
-                                if matches_main {
-                                    gem.stat_set_index = Some(i);
-                                }
-                            }
+                            gem.stat_sets.extend(granted_effect.zip(idx));
                         }
                     }
                     "Config" => {

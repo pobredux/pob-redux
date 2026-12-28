@@ -18,6 +18,7 @@ const OTHER_FILES: [&str; 9] = [
     "ModBloodmarked.lua",
 ];
 
+pub type AffixLines = FxHashMap<String, Vec<String>>;
 type TagsByForm = FxHashMap<String, FxHashSet<String>>;
 
 #[derive(Debug, Default)]
@@ -30,11 +31,19 @@ struct Forms {
 pub struct AffixTags {
     data_dir: PathBuf,
     forms: OnceLock<Forms>,
+    equipment_lines: OnceLock<AffixLines>,
 }
 
 impl AffixTags {
     pub fn new(data_dir: &Path) -> Self {
-        Self { data_dir: data_dir.to_path_buf(), forms: OnceLock::new() }
+        Self { data_dir: data_dir.to_path_buf(), ..Self::default() }
+    }
+
+    pub fn equipment_lines(&self) -> &AffixLines {
+        self.equipment_lines.get_or_init(|| {
+            let src = std::fs::read_to_string(self.data_dir.join(EQUIPMENT_FILE)).unwrap_or_default();
+            affix_entries(&src).filter_map(|(id, fields)| Some((id?, stat_lines(&fields).map(str::to_string).collect()))).collect()
+        })
     }
 
     pub fn shared_by_wording(&self, line: &str) -> impl Iterator<Item = &str> {
@@ -58,17 +67,32 @@ impl Forms {
     }
 }
 
-fn add_forms(forms: &mut TagsByForm, src: &str) {
+type LuaFields = Vec<(Option<String>, LuaVal)>;
+
+fn affix_entries(src: &str) -> impl Iterator<Item = (Option<String>, LuaFields)> {
     let table = src
         .split_once("return ")
         .and_then(|(_, body)| LuaParser::new(body.as_bytes()).parse_val());
-    let Some(LuaVal::Table(mods)) = table else {
-        return;
+    let mods = match table {
+        Some(LuaVal::Table(mods)) => mods,
+        _ => Vec::new(),
     };
-    for (_, affix) in mods {
-        let LuaVal::Table(fields) = affix else {
-            continue;
-        };
+    mods.into_iter().filter_map(|(id, affix)| match affix {
+        LuaVal::Table(fields) => Some((id, fields)),
+        _ => None,
+    })
+}
+
+fn stat_lines(fields: &LuaFields) -> impl Iterator<Item = &str> {
+    let lines = fields.iter().filter_map(|(key, value)| match value {
+        LuaVal::Str(text) if key.is_none() => Some(text),
+        _ => None,
+    });
+    lines.flat_map(|text| text.lines()).filter(|line| !line.is_empty())
+}
+
+fn add_forms(forms: &mut TagsByForm, src: &str) {
+    for (_, fields) in affix_entries(src) {
         let tags: FxHashSet<String> = fields
             .iter()
             .find_map(|(key, value)| match value {
@@ -85,11 +109,7 @@ fn add_forms(forms: &mut TagsByForm, src: &str) {
         if tags.is_empty() {
             continue;
         }
-        let lines = fields.iter().filter_map(|(key, value)| match value {
-            LuaVal::Str(text) if key.is_none() => Some(text),
-            _ => None,
-        });
-        for line in lines.flat_map(|text| text.lines()).filter(|line| !line.is_empty()) {
+        for line in stat_lines(&fields) {
             forms
                 .entry(line_form(line))
                 .and_modify(|shared| shared.retain(|tag| tags.contains(tag)))

@@ -19,10 +19,21 @@ pub struct GemInfo {
     pub is_support: bool,
     pub is_vaal: bool,
     pub attributes: [bool; 3],
+    pub attribute_shares: [f64; 3],
     pub tags: FxHashSet<String>,
 }
 
 impl GemInfo {
+    pub fn attribute_requirement(&self, attribute: usize, level_requirement: u32) -> f64 {
+        let share = self.attribute_shares[attribute];
+        if share == 0.0 || self.is_support {
+            return 0.0;
+        }
+        let base = 5.0 + (f64::from(level_requirement) - 3.0) * 1.7;
+        let needed = (base * (share / 100.0).powf(0.9) + 0.5).floor() + 4.0;
+        if needed < 8.0 { 0.0 } else { needed }
+    }
+
     fn grants(&self, effect_id: &str) -> bool {
         self.granted_effect_id == effect_id
             || self.secondary_granted_effect_id.as_deref() == Some(effect_id)
@@ -110,6 +121,7 @@ pub enum SkillModMapping {
         flags: u64,
         keyword_flags: u64,
         global_effect: Option<String>,
+        buff_name: Option<String>,
         div: f64,
         mult: f64,
         added: f64,
@@ -242,6 +254,7 @@ pub struct GrantedEffectDef {
     pub cannot_be_supported: bool,
     pub color: u8,
     pub hidden: bool,
+    pub from_item: bool,
     pub totem_id: u32,
     pub base_effectiveness: f64,
     pub incremental_effectiveness: f64,
@@ -614,7 +627,8 @@ impl SkillDatabase {
             return Some(eff);
         }
         if !skill_id.is_empty() {
-            if let Some(eff) = self.effects.get(skill_id) {
+            let renamed = !same_game_id.is_empty() && !self.gem_by_effect.contains_key(skill_id);
+            if let Some(eff) = self.effects.get(skill_id).filter(|_| !renamed) {
                 return Some(eff);
             }
         }
@@ -1000,10 +1014,13 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
                 order.split(['}', ',']).filter_map(|index| index.trim().parse().ok()).collect();
         } else if let Some(v) = extract_num_field(line, "reqStr = ") {
             g.attributes[0] = v > 0.0;
+            g.attribute_shares[0] = v;
         } else if let Some(v) = extract_num_field(line, "reqDex = ") {
             g.attributes[1] = v > 0.0;
+            g.attribute_shares[1] = v;
         } else if let Some(v) = extract_num_field(line, "reqInt = ") {
             g.attributes[2] = v > 0.0;
+            g.attribute_shares[2] = v;
         } else if line.starts_with("tags = {") {
             in_tags = true;
         } else if in_tags {
@@ -1440,6 +1457,8 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.name = v;
             } else if line == "support = true," {
                 eff.support = true;
+            } else if line == "fromItem = true," {
+                eff.from_item = true;
             } else if line == "hidden = true," {
                 eff.hidden = true;
             } else if let Some(v) = extract_num_field(line, "color = ") {
@@ -1899,7 +1918,7 @@ fn parse_minion_modifier(inner: &str) -> Option<SkillModMapping> {
         .chain(args.iter().skip(3).map(|arg| arg.trim()).filter(|arg| arg.starts_with('{')).map(str::to_string))
         .chain(summoner.iter().map(|tag| tag.replace("actor = \"parent\", ", "").replace("ActorCondition", "Condition")))
         .collect();
-    let SkillModMapping::Mod { mut tags, global_effect, .. } = parse_mod_call(&format!("{})", outer.join(", ")))? else {
+    let SkillModMapping::Mod { mut tags, global_effect, buff_name, .. } = parse_mod_call(&format!("{})", outer.join(", ")))? else {
         return None;
     };
     tags.push(SkillModTag::MinionSide);
@@ -1914,6 +1933,7 @@ fn parse_minion_modifier(inner: &str) -> Option<SkillModMapping> {
         flags,
         keyword_flags,
         global_effect,
+        buff_name,
         div: 1.0,
         mult: 1.0,
         added: 0.0,
@@ -2084,7 +2104,13 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
             }
             "PercentStat" => {
                 let stat = extract_str_field(arg, "stat = \"")?;
-                let percent = extract_num_field(arg, "percent = ")?;
+                let current = match extract_str_field(arg, "percentVar = \"").as_deref() {
+                    Some("CurrentLifePercentage") => Some("CurrentLifeShare"),
+                    Some("CurrentManaPercentage") => Some("CurrentManaShare"),
+                    _ => None,
+                };
+                tags.extend(current.map(|var| SkillModTag::InverseMultiplier { var: var.to_string() }));
+                let percent = extract_num_field(arg, "percent = ").or(current.map(|_| 100.0))?;
                 tags.push(SkillModTag::PercentStat { stat, percent });
             }
             "MultiplierThreshold" => {
@@ -2136,6 +2162,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
         flags,
         keyword_flags,
         global_effect,
+        buff_name: extract_str_field(inner, "effectName = \""),
         div: 1.0,
         mult: 1.0,
         added: 0.0,

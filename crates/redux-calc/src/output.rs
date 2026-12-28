@@ -13,6 +13,8 @@ pub struct HitSource {
     pub freeze_buildup: f64,
     pub freeze_duration_mult: f64,
     pub energy_more: f64,
+    pub stack_limits: [f64; 3],
+    pub cull_multiplier: f64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -37,6 +39,7 @@ pub struct CalcOutput {
     pub evade_chance: f64,
     pub block_chance: f64,
     pub spell_block_chance: f64,
+    pub blocks_per_second: f64,
     pub spell_suppression: f64,
     pub fire_resist: f64,
     pub cold_resist: f64,

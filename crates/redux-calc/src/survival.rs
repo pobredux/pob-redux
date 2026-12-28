@@ -52,6 +52,7 @@ pub const FIRE: usize = 3;
 pub const CHAOS: usize = 4;
 
 const SPEED_UP: f64 = 8.0;
+const ROUNDING_RESIDUE: f64 = 1e-9;
 const LIMITED_SPEED_UP: f64 = 4.0;
 const MAX_DAMAGE: f64 = 100_000_000.0;
 const MAX_ITERATIONS: u32 = 50;
@@ -107,13 +108,14 @@ pub struct Survival {
     pub life: f64,
     pub life_unreserved: f64,
     pub life_recoverable: f64,
-    pub loss_prevented: f64,
-    pub loss_prevented_below_half: f64,
+    pub loss_prevented_pct: f64,
+    pub loss_prevented_below_half_pct: f64,
     pub mana: f64,
     pub energy_shield: f64,
     pub ward: f64,
     pub ward_bypass: f64,
     pub ward_keep_chance: f64,
+    pub ward_ignored_below: f64,
     pub es_protects_mana: bool,
     pub eternal_life: bool,
     pub mana_before_life: bool,
@@ -162,12 +164,12 @@ impl Survival {
     fn life_hit_pool(&self, life: f64) -> f64 {
         let half = self.life * 0.5;
         let above = (life - half).max(0.0);
-        let kept = 1.0 - self.loss_prevented;
-        above / kept + life.min(half) / (1.0 - self.loss_prevented_below_half) / kept
+        let kept = 1.0 - self.loss_prevented_pct / 100.0;
+        above / kept + life.min(half) / (1.0 - self.loss_prevented_below_half_pct / 100.0) / kept
     }
 
     fn prevents_loss(&self) -> bool {
-        self.loss_prevented > 0.0 || self.loss_prevented_below_half > 0.0
+        self.loss_prevented_pct > 0.0 || self.loss_prevented_below_half_pct > 0.0
     }
 
     fn fresh(&self) -> Pools {
@@ -220,7 +222,7 @@ impl Survival {
         let raw = self.configured_raw();
         std::array::from_fn(|i| {
             let kind = &self.types[i];
-            let mitigated = raw[i] * kind.resist_mult * (1.0 - self.total_reduction(kind, raw[i], true));
+            let mitigated = raw[i] * (kind.resist_mult * (1.0 - self.total_reduction(kind, raw[i], true)));
             (mitigated + kind.flat).max(0.0) * kind.taken_mult
         })
     }
@@ -254,8 +256,10 @@ impl Survival {
         if !self.prevents_loss() {
             return damage;
         }
-        let kept = 1.0 - self.loss_prevented;
-        let below_kept = 1.0 - self.loss_prevented_below_half;
+        let prevented = self.loss_prevented_pct / 100.0;
+        let below_prevented = self.loss_prevented_below_half_pct / 100.0;
+        let kept = 1.0 - prevented;
+        let below_kept = 1.0 - below_prevented;
         let half = self.life * 0.5;
         let above_pool = (pools.life - half).max(0.0) / kept;
         let capacity = above_pool + pools.life.min(half).max(0.0) / below_kept / kept;
@@ -263,20 +267,23 @@ impl Survival {
             pools.overkill += damage - capacity;
             damage = capacity;
         }
-        if self.loss_prevented_below_half <= 0.0 {
-            return damage * kept;
+        // Survival depends on the last bit of leftover life, so the rounding order has to match PoB's.
+        if self.loss_prevented_below_half_pct <= 0.0 {
+            return damage - damage * self.loss_prevented_pct / 100.0;
         }
         let split = damage.min(above_pool);
         pools.life -= split * kept;
         damage -= split;
         if pools.life <= half {
-            damage *= kept * below_kept;
+            damage -= damage * prevented;
+            damage -= damage * below_prevented;
         }
         damage
     }
 
     fn reduce_poe1(&self, mut pools: Pools, damage: &PerType) -> Pools {
         let ward_before = pools.ward;
+        let total: f64 = damage.iter().sum();
         let hit_pool = self.life_hit_pool(pools.life);
         let mut mana_left = [f64::INFINITY; DAMAGE_TYPES];
         let mut es_left = [f64::INFINITY; DAMAGE_TYPES];
@@ -304,7 +311,7 @@ impl Survival {
         for i in (0..DAMAGE_TYPES).filter(|&i| damage[i] > 0.0) {
             let (share, bypass) = (self.types[i].mana_share, self.types[i].es_bypass);
             let mut left = self.drain_guards(&mut pools, i, damage[i].ceil());
-            if pools.ward > 0.0 {
+            if pools.ward > 0.0 && total >= ward_before * self.ward_ignored_below {
                 let used = (left * (1.0 - self.ward_bypass)).min(pools.ward);
                 pools.ward -= used;
                 left -= used * pools.ward_active;
@@ -395,7 +402,14 @@ impl Survival {
             } else {
                 mana_left = 0.0;
             }
+            let overkill = pools.overkill;
             damage = self.prevent_loss(&mut pools, damage);
+            let excess = pools.overkill - overkill;
+            if self.ward_bypass <= 0.0 && pools.life > 0.0 && pools.ward > 0.0 && excess > 0.0 {
+                let to_ward = (damage - (pools.life - 1.0)).max(0.0) + excess;
+                damage = pools.life - 1.0 + to_ward;
+                pools.overkill = overkill;
+            }
             if pools.life > 0.0 {
                 let used = damage.min(pools.life - 1.0);
                 pools.life -= used;
@@ -421,10 +435,14 @@ impl Survival {
 
     fn reduce(&self, mut pools: Pools, damage: &PerType) -> Pools {
         pools.overkill = 0.0;
-        match self.game {
+        let mut after = match self.game {
             Game::Poe1 => self.reduce_poe1(pools, damage),
             Game::Poe2 => self.reduce_poe2(pools, damage),
+        };
+        if after.life.abs() < ROUNDING_RESIDUE {
+            after.life = 0.0;
         }
+        after
     }
 
     fn total_left(pools: &Pools) -> f64 {
@@ -506,7 +524,7 @@ impl Survival {
                 previous = left;
             }
             multiplier = 1.0;
-            let ward_active = poe1 && self.ward_keep_chance < 1.0 && pools.ward_active > 0.01 && self.ward_keep_chance > 0.0;
+            let ward_active = poe1 && self.ward_keep_chance < 1.0 && pools.ward_active > 0.01;
             if !unbatched && !batch.ran && !ward_active && pools.life > 0.0 && batch.iterations < max_iterations {
                 let repeated = gain.map(|g| GainWhenHit { missing_life: 0.0, missing_mana: 0.0, ..g });
                 let mut inner = Batch {

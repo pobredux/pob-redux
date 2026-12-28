@@ -130,9 +130,10 @@ fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxH
         })
         .map(|node| node.id)
         .collect();
-    for set in &spec.weapon_set_nodes {
-        let is_other_set =
-            |id: &NodeId| !set.contains(id) && spec.weapon_set_nodes.iter().any(|other| other.contains(id));
+    let set_only = |id: &NodeId| spec.weapon_set_nodes.iter().any(|set| set.contains(id));
+    for set in std::iter::once(None).chain(spec.weapon_set_nodes.iter().map(Some)) {
+        let in_set = |id: &NodeId| set.is_some_and(|set| set.contains(id));
+        let is_other_set = |id: &NodeId| !in_set(id) && set_only(id);
         let mut reached: FxHashSet<NodeId> = starts.iter().map(|node| node.id).collect();
         let mut queue = starts.clone();
         while let Some(node) = queue.pop() {
@@ -142,7 +143,7 @@ fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxH
                 }
             }
         }
-        kept.extend(reached);
+        kept.extend(reached.into_iter().filter(|id| set.is_none() || in_set(id)));
     }
     kept
 }
@@ -205,7 +206,7 @@ impl PassiveEffects {
             let scale = 1.0 + crate::env::corrupted_jewel_effect(build, Some(tree), &active_jewels, socket, jewel);
             if scale != 1.0 {
                 for granted in [&mut read.small, &mut read.notable, &mut read.attribute].into_iter().flatten() {
-                    let digits = effects.fine_bases.iter().find(|(stat, _)| *stat == granted.stat).map(|&(_, digits)| digits);
+                    let digits = effects.fine_bases.iter().find(|(stat, _)| granted.ty == ModType::Base && *stat == granted.stat).map(|&(_, digits)| digits);
                     granted.value = scaled(granted.value, scale, digits);
                 }
             }
@@ -267,7 +268,7 @@ impl TimeLostJewel {
     }
 }
 
-fn fine_bases(parser: &ModParser) -> Vec<(StatId, i32)> {
+pub(crate) fn fine_bases(parser: &ModParser) -> Vec<(StatId, i32)> {
     let s = parser.stats;
     let hundredths = [s.crit_chance, s.life_regen_pct, s.mana_regen_pct, s.es_regen_pct, s.life_leech, s.mana_leech];
     let tenths = [s.life_regen, s.mana_regen, s.es_regen];

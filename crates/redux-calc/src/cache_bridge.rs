@@ -102,8 +102,11 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
         parser.ensure_cond(&format!("WaveOfConviction{element}ExposureActive"));
     }
     parser.ensure_condition_flag("Condition:CommandableSkill", interner);
+    parser.ensure_condition_flag("Condition:BallistaSkill", interner);
+    parser.ensure_condition_flag("Condition:InvocationSkill", interner);
     parser.ensure_condition_flag("Condition:Shapeshifted", interner);
     parser.ensure_condition_flag("Condition:CanGainFanaticism", interner);
+    parser.ensure_condition_flag("Condition:MalignantMadness", interner);
     parser.ensure_cond("AffectedByApproachingFlames");
     for buff in ["Haste", "HeraldofAgony", "HeraldofPurity", "HeraldofPlague", "HeraldofBlood"] {
         parser.ensure_cond(&format!("AffectedBy{buff}"));
@@ -135,8 +138,12 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
         parser.ensure_cond(form);
     }
     parser.ensure_cond("Empowered");
+    parser.ensure_condition_flag("Condition:CanGainDarkWhispers", interner);
     for var in ["AllocatedConnectedNotable", "AllocatedNotable", "CrabBarrier", "SunscaldStack"] {
         parser.ensure_multiplier(var, interner);
+    }
+    for element in ["Fire", "Cold", "Lightning", "Chaos"] {
+        parser.ensure_multiplier(&format!("{element}ResistModItem"), interner);
     }
     for limit in skills.minions.values().filter_map(|m| m.limit.as_deref()) {
         parser.ensure_multiplier(limit, interner);
@@ -543,15 +550,22 @@ pub fn ingest_mod_cache(
                     parser.register_exact(&reworded, exact_mods.clone());
                 }
             }
+            for (text, mods) in other_percentages(&lower, &nums, &exact_mods) {
+                parser.register_exact(&text, mods);
+            }
             parser.register_exact(&lower, exact_mods);
-            if let (Some(percent), [written]) = (percent_of, nums.as_slice()) {
+            let written = percent_of.and_then(|percent| {
+                let mut places = (0..nums.len()).filter(|&at| nums[at] == percent);
+                places.next().filter(|_| places.next().is_none())
+            });
+            if let Some(written) = written {
                 let varies = |t: &ModTemplate| {
                     matches!(t.value, ValueRef::Const(v) if v == 1.0)
                         && matches!(t.tags.as_slice(), [ModTag::PercentStat { .. }])
                 };
-                if *written == percent && tmpls.iter().all(varies) {
+                if tmpls.iter().all(varies) {
                     let per_point = tmpls.iter().cloned().map(|mut t| {
-                        t.value = ValueRef::Arg(0);
+                        t.value = ValueRef::Arg(written);
                         if let Some(ModTag::PercentStat { percent, .. }) = t.tags.first_mut() {
                             *percent = 1.0;
                         }
@@ -590,6 +604,64 @@ pub fn ingest_mod_cache(
         parser.register_inert(line);
     }
     added
+}
+
+const MAX_RANGE_PERCENT: u32 = 20;
+
+fn other_percentages(text: &str, nums: &[f64], mods: &SmallVec<[Modifier; 3]>) -> Vec<(String, SmallVec<[Modifier; 3]>)> {
+    if let [low, high] = *nums {
+        return other_percent_ranges(text, low, high, mods);
+    }
+    let [written] = nums else { return Vec::new() };
+    let whole_percent = |m: &Modifier| {
+        m.value == 1.0 && matches!(m.tags.as_slice(), [ModTag::Multiplier { div, limit: None, .. }] if *div != 1.0 && (div * written - 100.0).abs() < 1e-6)
+    };
+    if !mods.iter().all(whole_percent) {
+        return Vec::new();
+    }
+    (1..=100)
+        .map(|percent| {
+            let mut scaled = mods.clone();
+            for tag in scaled.iter_mut().flat_map(|m| m.tags.iter_mut()) {
+                if let ModTag::Multiplier { div, .. } = tag {
+                    *div = 100.0 / f64::from(percent);
+                }
+            }
+            (text.replacen(&format!("{written}%"), &format!("{percent}%"), 1), scaled)
+        })
+        .collect()
+}
+
+fn other_percent_ranges(
+    text: &str,
+    low: f64,
+    high: f64,
+    mods: &SmallVec<[Modifier; 3]>,
+) -> Vec<(String, SmallVec<[Modifier; 3]>)> {
+    let written = format!("{low}% to {high}%");
+    let is_share = |m: &Modifier, share: f64| {
+        m.value == 1.0 && m.tags.iter().any(|tag| matches!(tag, ModTag::PercentStat { percent, .. } if *percent == share))
+    };
+    let [min, max] = mods.as_slice() else { return Vec::new() };
+    if !is_share(min, low) || !is_share(max, high) || !text.contains(&written) {
+        return Vec::new();
+    }
+    let with_share = |m: &Modifier, share: u32| {
+        let mut m = m.clone();
+        for tag in m.tags.iter_mut() {
+            if let ModTag::PercentStat { percent, .. } = tag {
+                *percent = f64::from(share);
+            }
+        }
+        m
+    };
+    (1..=MAX_RANGE_PERCENT)
+        .flat_map(|low| (low..=MAX_RANGE_PERCENT).map(move |high| (low, high)))
+        .map(|(low, high)| {
+            let line = text.replacen(&written, &format!("{low}% to {high}%"), 1);
+            (line, smallvec::smallvec![with_share(min, low), with_share(max, high)])
+        })
+        .collect()
 }
 
 fn matching_number(nums: &[f64], value: f64, bound: &[usize]) -> Option<usize> {

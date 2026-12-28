@@ -1,0 +1,293 @@
+use redux_core::{Build, Game, Gem};
+use redux_data::{GrantedEffectDef, SkillDatabase};
+use redux_mods::{EvalContext, ModDb, ModFlags, ModType, NoopBreakdown};
+
+use crate::env::CalcedBase;
+use crate::gem_level::GemRanker;
+use crate::meta_trigger::with_main_skill;
+use crate::output::CalcOutput;
+use crate::pipeline::{calculate, SERVER_TICK_RATE};
+use crate::skill_eval::{active_candidates, config_choice};
+use crate::skill_scope::SkillScope;
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum BestBy {
+    #[default]
+    Speed,
+    Crits,
+    ElementalCrits,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+enum SourceKind {
+    #[default]
+    Any,
+    Spell,
+    Attack,
+    MeleeAttack,
+    ProjectileAttack,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct Rule {
+    best_by: BestBy,
+    source: SourceKind,
+    on_use: bool,
+    from_support: bool,
+    by_triggered: bool,
+    chance_from_mods: bool,
+    on_curse_end: bool,
+}
+
+const ELEMENTAL_EXPRESSION: &str = "ElementalExpressionTriggeredPlayer";
+
+fn rule_for(id: &str) -> Option<Rule> {
+    let any = Rule { by_triggered: true, ..Rule::default() };
+    let crits = Rule { best_by: BestBy::Crits, ..any };
+    let supported = Rule { from_support: true, ..any };
+    let supported_use = Rule { on_use: true, ..supported };
+    let supported_chance = Rule { chance_from_mods: true, ..supported };
+    Some(match id {
+        ELEMENTAL_EXPRESSION => Rule { source: SourceKind::MeleeAttack, ..crits },
+        "ElementalStormPlayer" => Rule { best_by: BestBy::ElementalCrits, source: SourceKind::Spell, ..any },
+        "HollowResonancePlayer" | "UniqueBreachLightningBoltPlayer" => crits,
+        "RainOfBladesTriggeredPlayer" => Rule { source: SourceKind::ProjectileAttack, ..any },
+        "UniqueDuskVigilTriggeredBlazingClusterPlayer" => Rule { source: SourceKind::Spell, on_use: true, ..any },
+        "UniqueEarthboundTriggeredSparkPlayer" => Rule { chance_from_mods: true, ..any },
+        "TriggeredManaFlarePlayer" => {
+            Rule { best_by: BestBy::Crits, source: SourceKind::Spell, by_triggered: false, ..supported }
+        }
+        "TriggeredManaFlareAttackPlayer" => {
+            Rule { best_by: BestBy::Crits, source: SourceKind::Attack, by_triggered: false, ..supported }
+        }
+        "TriggeredBloodNovaPlayer" => Rule { source: SourceKind::Attack, ..supported },
+        "DoomBlastPlayer" => Rule { by_triggered: false, ..supported_use },
+        "DoomBlastPlayerTwo" => Rule { by_triggered: false, on_curse_end: true, ..supported_use },
+        "TriggeredDecayingHexPlayer"
+        | "TriggeredCorruptingCryPlayer"
+        | "TriggeredCorruptingCryTwoPlayer"
+        | "TriggeredCorruptingCryThreePlayer"
+        | "TriggeredBrambleslamPlayer"
+        | "TriggeredCraterPlayer" => supported_use,
+        "TriggeredFieryDeathPlayer"
+        | "TriggeredLightningDetonateDeadPlayer"
+        | "TriggeredSupportFrozenSpiteIceFragmentPlayer"
+        | "TriggeredBoneShrapnelPlayer" => supported_chance,
+        "TriggeredVolcanicEruptionPlayer" => Rule { by_triggered: false, ..supported_chance },
+        "TriggeredFanTheFlamesPlayer" | "TriggeredFanTheFlamesPlayerTwo" => {
+            Rule { source: SourceKind::Attack, ..supported_chance }
+        }
+        "TriggeredFanTheFlamesSpellPlayer" | "TriggeredFanTheFlamesSpellPlayerTwo" => {
+            Rule { source: SourceKind::Spell, ..supported_chance }
+        }
+        _ => return None,
+    })
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct EventTrigger {
+    rule: Rule,
+    granting_support: Option<(String, String)>,
+    cooldown: f64,
+    ignores_ticks: bool,
+    chance: Option<f64>,
+    attribute: Option<usize>,
+    curse_end: Option<String>,
+    curse_overlaps: f64,
+}
+
+struct Source {
+    score: f64,
+    out: CalcOutput,
+    chance: f64,
+    curse_duration: f64,
+}
+
+impl EventTrigger {
+    pub(crate) fn resolve(
+        ranker: &GemRanker<'_>,
+        gem: &Gem,
+        eff: &GrantedEffectDef,
+        ctx: &EvalContext,
+        mod_db: &ModDb,
+    ) -> Option<Self> {
+        let GemRanker { build, skills, parser, group, .. } = *ranker;
+        let rule = rule_for(&eff.id).filter(|_| build.game == Game::Poe2)?;
+        let s = parser.stats;
+        let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+        let (_, row) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
+        let scope = SkillScope::new(ranker, gem, eff, rank, ctx, mod_db);
+        let exact = scope.cooldown(mod_db, row.as_ref().and_then(|row| row.cooldown).unwrap_or(0.0), s.cooldown_recovery);
+        let ignores_ticks = row.and_then(|row| row.stored_uses).unwrap_or(0.0) > 1.0
+            || scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses) > 0.0;
+        let grants = |support: &GrantedEffectDef, gem: &Gem| {
+            matches!(
+                (support.id.as_str(), eff.id.as_str()),
+                ("SupportImpendingDoomPlayer", "DoomBlastPlayer") | ("SupportImpendingDoomTwoPlayer", "DoomBlastPlayerTwo")
+            ) || skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &support.id).any(|own| own.id == eff.id)
+        };
+        let (_, supports) = active_candidates(build, skills, group);
+        let granting_support = supports
+            .into_iter()
+            .find(|(gem, support)| rule.from_support && grants(support, gem))
+            .map(|(gem, support)| (gem.gem_id.clone(), support.id.clone()));
+        Some(Self {
+            rule,
+            granting_support,
+            cooldown: if ignores_ticks { exact } else { (exact * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE },
+            ignores_ticks,
+            chance: rule.chance_from_mods.then(|| scope.sum(mod_db, ModType::Base, s.trigger_chance)),
+            attribute: (eff.id == ELEMENTAL_EXPRESSION)
+                .then(|| gem.stat_sets.iter().find(|(set_of, _)| *set_of == eff.id).map_or(1, |(_, index)| *index as usize)),
+            curse_end: rule.on_curse_end.then(|| config_choice(build, "doomBlastSource").unwrap_or("expiration").to_string()),
+            curse_overlaps: parser.named_multiplier("CurseOverlaps").map_or(1.0, |stat| ctx.stat_value(stat)).max(1.0),
+        })
+    }
+
+    // None means PoB finds no source and treats the skill as cast by hand.
+    pub(crate) fn rate(
+        &self,
+        base: &CalcedBase,
+        build: &Build,
+        skills: &SkillDatabase,
+        waiting: &[(usize, usize)],
+        compile: impl Fn(&Build) -> Option<CalcedBase>,
+    ) -> Option<f64> {
+        let source = self.best_source(build, skills, waiting, compile)?;
+        let events = if self.rule.on_use { source.out.speed } else { source.out.hit_source.hit_speed };
+        let events = self.curse_ends(events, source.curse_duration);
+        let chance = source.chance * self.chance.unwrap_or(100.0) / 100.0;
+        if events <= 0.0 || chance <= 0.0 {
+            return Some(0.0);
+        }
+        let rate = if self.ignores_ticks {
+            let cap = if self.cooldown > 0.0 { 1.0 / self.cooldown } else { f64::INFINITY };
+            cap.min(events * chance / 100.0)
+        } else {
+            let interval = 1.0 / events;
+            let events_per_cooldown = (self.cooldown / interval - 1e-9).ceil().max(1.0);
+            1.0 / ((events_per_cooldown - 1.0) * interval + interval / chance * 100.0)
+        };
+        Some(rate * self.attribute.map_or(1.0, |part| attribute_share(base, part)))
+    }
+
+    fn curse_ends(&self, casts: f64, duration: f64) -> f64 {
+        match self.curse_end.as_deref() {
+            Some("expiration") if duration > 0.0 && 1.0 / duration < casts => 1.0 / duration,
+            Some("expiration" | "replacement") => casts * self.curse_overlaps,
+            _ => casts,
+        }
+    }
+
+    fn best_source(
+        &self,
+        build: &Build,
+        skills: &SkillDatabase,
+        waiting: &[(usize, usize)],
+        compile: impl Fn(&Build) -> Option<CalcedBase>,
+    ) -> Option<Source> {
+        let weapon_set = build.active_weapon_set();
+        let groups = &build.active_skill_set_ref()?.groups;
+        let mut best: Option<Source> = None;
+        for (index, group) in groups.iter().enumerate() {
+            if !group.enabled
+                || build.group_weapon_set(Some(group)) != weapon_set
+                || (self.rule.from_support && index != build.main_group_index())
+            {
+                continue;
+            }
+            let (actives, _) = active_candidates(build, skills, group);
+            for (active, candidate) in actives.iter().enumerate() {
+                if waiting.contains(&(index, active))
+                    || (candidate.is_triggered && !self.rule.by_triggered)
+                    || !self.accepts(candidate.eff)
+                    || !self.supports(build.game, skills, candidate.gem, candidate.eff)
+                {
+                    continue;
+                }
+                let Some(compiled) = compile(&with_main_skill(build, index, active, build.group_weapon_set(None))) else {
+                    continue;
+                };
+                let Some(found) = self.measure(&compiled, candidate.eff.cast_time) else { continue };
+                if best.as_ref().is_none_or(|top| found.score > top.score) {
+                    best = Some(found);
+                }
+            }
+        }
+        best
+    }
+
+    fn supports(&self, game: Game, skills: &SkillDatabase, gem: &Gem, eff: &GrantedEffectDef) -> bool {
+        if !self.rule.from_support {
+            return true;
+        }
+        self.granting_support.as_ref().is_some_and(|(gem_id, support)| {
+            gem.gem_id != *gem_id && skills.effects.get(support).is_some_and(|support| support.can_support(game, eff))
+        })
+    }
+
+    fn accepts(&self, eff: &GrantedEffectDef) -> bool {
+        let is = |ty: &str| eff.has_skill_type(ty);
+        if is("OtherThingUsesSkill") || is("UsedByProxy") {
+            return false;
+        }
+        if !self.rule.by_triggered && (is("Triggered") || is("InbuiltTrigger")) {
+            return false;
+        }
+        match self.rule.source {
+            SourceKind::Any => true,
+            SourceKind::Spell => is("Spell"),
+            SourceKind::Attack => is("Attack"),
+            SourceKind::MeleeAttack => is("Melee") && is("Attack"),
+            SourceKind::ProjectileAttack => is("Projectile") && is("Attack"),
+        }
+    }
+
+    fn measure(&self, source: &CalcedBase, cast_time: f64) -> Option<Source> {
+        let skill = &source.skill;
+        let by_hand = !skill.flags.intersects(ModFlags::TOTEM | ModFlags::TRAP | ModFlags::MINE);
+        if !by_hand || skill.is_minion || skill.unusable || (skill.is_triggered && !self.rule.by_triggered) {
+            return None;
+        }
+        if !self.rule.on_use && skill.no_hit_damage {
+            return None;
+        }
+        let mut out = calculate(source, &[], &mut NoopBreakdown);
+        if cast_time == 0.0 && skill.trigger_rate.is_none() {
+            out.speed = 0.0;
+            out.hit_source.hit_speed = if skill.hit_interval > 0.0 { out.hit_source.hit_speed } else { 0.0 };
+        }
+        let hit_speed = out.hit_source.hit_speed;
+        let elemental: f64 = out.hit_by_type[1..4].iter().sum();
+        let score = match self.rule.best_by {
+            BestBy::Speed => hit_speed,
+            BestBy::ElementalCrits if elemental <= 0.0 => return None,
+            BestBy::Crits | BestBy::ElementalCrits => hit_speed * out.crit_chance,
+        };
+        let on_crit = self.rule.best_by != BestBy::Speed;
+        let chance = if self.rule.on_use || !(on_crit || skill.is_attack) {
+            100.0
+        } else {
+            let one = if on_crit { out.crit_chance } else { out.hit_chance };
+            let both = skill.hits_with_both_weapons && skill.off_hand.is_some();
+            if both { 100.0 - (100.0 - one).powi(2) / 100.0 } else { one }
+        };
+        let store = source.mod_db.overlay(&[]);
+        let curse_duration = skill.base_duration
+            * (1.0 + store.sum(ModType::Inc, source.stats.duration, &source.ctx, &mut NoopBreakdown) / 100.0).max(0.0)
+            * store.more(source.stats.duration, &source.ctx, &mut NoopBreakdown);
+        Some(Source { score, out, chance, curse_duration })
+    }
+}
+
+fn attribute_share(base: &CalcedBase, part: usize) -> f64 {
+    let out = calculate(base, &[], &mut NoopBreakdown);
+    let own = match part {
+        2 => out.str_stat,
+        3 => out.int_stat,
+        4 => out.dex_stat,
+        _ => return 1.0,
+    };
+    let total = out.str_stat + out.dex_stat + out.int_stat;
+    if total > 0.0 { own / total } else { 1.0 / 3.0 }
+}

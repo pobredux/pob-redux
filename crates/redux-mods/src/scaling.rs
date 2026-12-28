@@ -29,6 +29,20 @@ impl LineScaler {
     }
 
     pub fn scale(&self, line: &str, scalar: f64) -> String {
+        if let Some(scaled) = self.listed(line, |scale, value| scale.scalable.then(|| scale.apply(value, scalar))) {
+            return scaled;
+        }
+        let precision = if line.contains('.') { 10.0 } else { 1.0 };
+        rewrite(line, &number_spans(line), |i, value| {
+            (i == 0).then(|| ((value * scalar * precision + 0.001).floor() / precision).to_string())
+        })
+    }
+
+    pub fn round_roll(&self, line: &str) -> Option<String> {
+        self.listed(line, |scale, value| Some(scale.apply(value, 1.0)))
+    }
+
+    fn listed(&self, line: &str, new_value: impl Fn(&ValueScale, f64) -> Option<String>) -> Option<String> {
         let numbers = number_spans(line);
         let count = numbers.len().min(6);
         let mut masks: Vec<u32> = (0..1u32 << count).collect();
@@ -40,15 +54,9 @@ impl LineScaler {
                 continue;
             };
             let mut scales = scales.iter();
-            return rewrite(line, &numbers, |i, value| {
-                let scale = scales.next_if_open(open(i))?;
-                scale.scalable.then(|| scale.apply(value, scalar))
-            });
+            return Some(rewrite(line, &numbers, |i, value| new_value(scales.next_if_open(open(i))?, value)));
         }
-        let precision = if line.contains('.') { 10.0 } else { 1.0 };
-        rewrite(line, &numbers, |i, value| {
-            (i == 0).then(|| ((value * scalar * precision + 0.001).floor() / precision).to_string())
-        })
+        None
     }
 }
 

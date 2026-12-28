@@ -156,7 +156,7 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         let line = lines[idx];
         idx += 1;
 
-        if line == "Corrupted" {
+        if line == "Corrupted" || line == "Twice Corrupted" {
             item.corrupted = true;
             continue;
         }
@@ -462,6 +462,16 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
 }
 
 pub fn resolve_mod_ranges(text: &str, range: f64) -> String {
+    resolve_ranges(text, range, |value, has_decimal| {
+        if has_decimal {
+            format!("{value:.2}").trim_end_matches('0').trim_end_matches('.').to_string()
+        } else {
+            (value.round() as i64).to_string()
+        }
+    })
+}
+
+fn resolve_ranges(text: &str, range: f64, shown: impl Fn(f64, bool) -> String) -> String {
     let mut out = String::with_capacity(text.len());
     let mut rest = text;
     while let Some(open) = rest.find('(') {
@@ -476,13 +486,7 @@ pub fn resolve_mod_ranges(text: &str, range: f64) -> String {
         if let Some((lo_s, hi_s)) = split_numeric_range(inner) {
             if let (Ok(lo), Ok(hi)) = (lo_s.parse::<f64>(), hi_s.parse::<f64>()) {
                 let interp = lo + (hi - lo) * range;
-                let has_decimal = lo_s.contains('.') || hi_s.contains('.');
-                if has_decimal {
-                    let formatted = format!("{interp:.2}");
-                    out.push_str(formatted.trim_end_matches('0').trim_end_matches('.'));
-                } else {
-                    out.push_str(&(interp.round() as i64).to_string());
-                }
+                out.push_str(&shown(interp, lo_s.contains('.') || hi_s.contains('.')));
                 rest = &after_open[close + 1..];
                 continue;
             }
@@ -510,6 +514,18 @@ fn split_numeric_range(inner: &str) -> Option<(&str, &str)> {
     None
 }
 
+impl ItemModLine {
+    pub fn unrounded_roll(&self) -> Option<String> {
+        let mut body = self.raw.trim();
+        while let Some((_, rest)) = body.strip_prefix('{').and_then(|tag| tag.split_once('}')) {
+            body = rest;
+        }
+        let body = body.strip_prefix("Bonded:").unwrap_or(body).trim();
+        let rolled = resolve_ranges(body, self.range, |value, _| value.to_string());
+        (rolled != body).then_some(rolled)
+    }
+}
+
 impl Item {
     pub fn all_mod_lines(&self) -> impl Iterator<Item = &ItemModLine> {
         self.implicits.iter().chain(self.explicits.iter())
@@ -518,6 +534,7 @@ impl Item {
 
 fn continues_previous_line(line: &str) -> bool {
     let own_line = line.starts_with("nearby Enemies ")
+        || line.starts_with("nearby Enemy Monsters ")
         || line.starts_with("nearby Allies ")
         || (line.contains('_') && !line.contains(' '));
     line.starts_with(|c: char| c.is_ascii_lowercase()) && !own_line

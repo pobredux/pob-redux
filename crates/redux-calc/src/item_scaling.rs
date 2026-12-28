@@ -23,19 +23,39 @@ pub(crate) fn with_scaled_items<'a>(
             scaled.to_mut().items.insert(*id, rebuilt.clone());
         }
         let item = rebuilt.as_ref().unwrap_or(item);
-        for (index, text) in scaled_lines(build.game, item, parser) {
-            let Some(item) = scaled.to_mut().items.get_mut(id) else {
-                continue;
-            };
-            let implicits = item.implicits.len();
-            let line = match index.checked_sub(implicits) {
-                Some(explicit) => &mut item.explicits[explicit],
-                None => &mut item.implicits[index],
-            };
-            line.text = text;
+        let rolled: Vec<(usize, String)> = item
+            .all_mod_lines()
+            .enumerate()
+            .filter_map(|(index, line)| Some((index, parser.line_scaler.round_roll(&line.unrounded_roll()?)?)))
+            .collect();
+        let differs = |(index, text): &(usize, String)| {
+            item.all_mod_lines().nth(*index).is_some_and(|line| line.text != *text)
+        };
+        let rounded = rolled.iter().any(differs).then(|| {
+            set_lines(scaled.to_mut().items.get_mut(id), rolled);
+            scaled.items[id].clone()
+        });
+        let item = rounded.as_ref().unwrap_or(item);
+        let lines = scaled_lines(build.game, item, parser);
+        if !lines.is_empty() {
+            set_lines(scaled.to_mut().items.get_mut(id), lines);
         }
     }
     scaled
+}
+
+fn set_lines(item: Option<&mut Item>, lines: Vec<(usize, String)>) {
+    let Some(item) = item else {
+        return;
+    };
+    let implicits = item.implicits.len();
+    for (index, text) in lines {
+        let line = match index.checked_sub(implicits) {
+            Some(explicit) => &mut item.explicits[explicit],
+            None => &mut item.implicits[index],
+        };
+        line.text = text;
+    }
 }
 
 fn scaled_lines(game: Game, item: &Item, parser: &ModParser) -> Vec<(usize, String)> {
