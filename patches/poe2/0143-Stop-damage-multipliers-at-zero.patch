@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:10:42 -0800
+Subject: [PATCH] Stop damage multipliers at zero
+
+Pierce III gives 20% less damage for each target pierced. A high number of
+pierced targets in the Configuration tab made the multiplier negative, so
+hit damage and DPS went below zero.
+---
+ src/Modules/CalcOffence.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index d441fd3bf..a853f7193 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -222,7 +222,7 @@ local function calcDamage(activeSkill, output, cfg, breakdown, damageType, typeF
+ 	-- Combine modifiers
+ 	local modNames = damageStatsForTypes[typeFlags]
+ 	local inc = 1 + skillModList:Sum("INC", cfg, unpack(modNames)) / 100
+-	local more = skillModList:More(cfg, unpack(modNames))
++	local more = m_max(skillModList:More(cfg, unpack(modNames)), 0)
+ 	local moreMinDamage = skillModList:More(cfg, "Min"..damageType.."Damage")
+ 	local moreMaxDamage = skillModList:More(cfg, "Max"..damageType.."Damage")
+ 
