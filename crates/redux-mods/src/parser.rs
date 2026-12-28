@@ -79,6 +79,7 @@ pub struct ModParser {
     pub stats: WellKnownStats,
     pub conds: WellKnownConds,
     pub config_targets: FxHashMap<String, Vec<ConfigTarget>>,
+    pub config_choices: FxHashMap<String, Vec<(String, ConfigTarget)>>,
     pub config_default_on: Vec<String>,
     pub config_default_values: Vec<(String, f64)>,
     pub item_tests: Vec<ItemTest>,
@@ -86,6 +87,8 @@ pub struct ModParser {
     pub skill_type_conds: FxHashMap<String, CondId>,
     named_conds: FxHashMap<String, CondId>,
     named_multipliers: FxHashMap<String, StatId>,
+    multiplier_caps: FxHashMap<String, StatId>,
+    extra_stats: FxHashMap<&'static str, StatId>,
     keystone_flags: FxHashMap<String, StatId>,
     condition_flags: FxHashMap<String, (StatId, CondId)>,
     inert: FxHashSet<String>,
@@ -93,6 +96,17 @@ pub struct ModParser {
     leading: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
     templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
 }
+
+const EXTRA_STATS: &[&str] = &[
+    "BrineChargesMax",
+    "CanGainBrineCharges",
+    "HallowingFlameMagnitude",
+    "Multiplier:BrineCharge",
+    "PierceCount",
+    "SoulEaterMax",
+    "SpiritChargesMax",
+    "WildSavagery",
+];
 
 pub fn is_minion_limit(name: &str) -> bool {
     name.starts_with("Active") && name.ends_with("Limit")
@@ -107,6 +121,7 @@ impl ModParser {
             stats,
             conds,
             config_targets: FxHashMap::default(),
+            config_choices: FxHashMap::default(),
             config_default_on: Vec::new(),
             config_default_values: Vec::new(),
             item_tests: Vec::new(),
@@ -114,6 +129,8 @@ impl ModParser {
             skill_type_conds: FxHashMap::default(),
             named_conds: FxHashMap::default(),
             named_multipliers: FxHashMap::default(),
+            multiplier_caps: FxHashMap::default(),
+            extra_stats: EXTRA_STATS.iter().map(|&name| (name, interner.intern(name))).collect(),
             keystone_flags: FxHashMap::default(),
             condition_flags: FxHashMap::default(),
             inert: FxHashSet::default(),
@@ -208,6 +225,15 @@ impl ModParser {
         id
     }
 
+    pub fn ensure_multiplier_cap(&mut self, var: &str, interner: &mut StatInterner) {
+        let id = self.ensure_multiplier(var, interner);
+        self.multiplier_caps.insert(var.to_string(), id);
+    }
+
+    pub fn multiplier_caps(&self) -> impl Iterator<Item = (&str, StatId)> {
+        self.multiplier_caps.iter().map(|(var, &stat)| (var.as_str(), stat))
+    }
+
     pub fn ensure_gem_property(&mut self, name: &str, interner: &mut StatInterner) -> Option<StatId> {
         let (key, keywords) = name.strip_prefix("GemProperty:")?.split_once(':')?;
         let stat = interner.intern(name);
@@ -270,6 +296,10 @@ impl ModParser {
         self.templates.contains_key(pattern)
     }
 
+    pub fn extra_stat(&self, name: &str) -> StatId {
+        self.extra_stats[name]
+    }
+
     pub fn condition_flag(&self, name: &str) -> Option<StatId> {
         self.condition_flags.get(name).map(|&(stat, _)| stat)
     }
@@ -291,6 +321,9 @@ impl ModParser {
         }
         if let Some(inner) = name.strip_prefix("AuraGrant:") {
             return self.resolve_pob_stat(inner, None).into_iter().map(StatId::granted_by_auras).collect();
+        }
+        if let Some(&stat) = self.extra_stats.get(name) {
+            return smallvec::smallvec![stat];
         }
         let s = self.stats;
         if let Some(gate) = s.typed_stat(name) {
@@ -579,6 +612,8 @@ impl ModParser {
             "EnemyFireResistEqualToYours" => out.push(s.enemy_fire_resist_equals_yours),
             "ImprovedMinionDamageAppliesToPlayer" => out.push(s.improved_minion_damage_applies_to_player),
             "CoveredInAshEffect" => out.push(s.covered_in_ash),
+            "CoveredInFrostEffect" => out.push(s.covered_in_frost),
+            "FrostGlobeHealth" => out.push(s.frost_shield_life),
             "EnduranceChargesConvertToBrutalCharges" => out.push(s.endurance_to_brutal),
             "FrenzyChargesConvertToAfflictionCharges" => out.push(s.frenzy_to_affliction),
             "UtilityFlasksDoNotApplyToPlayer" => out.push(s.utility_flasks_disabled),
@@ -1374,6 +1409,8 @@ impl ModParser {
                     out.push(flag);
                 } else if let Some(tattoo) = other.strip_prefix("Multiplier:").filter(|var| var.starts_with("JourneyTattoo")) {
                     out.extend(self.named_multiplier(tattoo));
+                } else if let Some(cap) = other.strip_prefix("Multiplier:").and_then(|var| self.multiplier_caps.get(var)) {
+                    out.push(*cap);
                 } else if other.ends_with("Limit") {
                     out.extend(self.named_multiplier(other));
                 }

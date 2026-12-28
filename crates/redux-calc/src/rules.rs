@@ -468,6 +468,37 @@ pub const SHRINE_BUFFS: &[ShrineBuff] = &[
     ShrineBuff { option: "buffGreaterSkeletalShrine", mods: &[("PhysicalDamageGainAsChaos", ModType::Base, 30.0)] },
 ];
 
+pub const POE2_SHRINE_BUFFS: &[ShrineBuff] = &[
+    ShrineBuff {
+        option: "Acceleration",
+        mods: &[("Speed", ModType::Inc, 60.0), ("WarcrySpeed", ModType::Inc, 60.0), ("MovementSpeed", ModType::Inc, 40.0)],
+    },
+    ShrineBuff { option: "Diamond", mods: &[("CritChance", ModType::Override, 100.0)] },
+    ShrineBuff {
+        option: "Enduring",
+        mods: &[
+            ("Armour", ModType::Inc, 100.0),
+            ("Evasion", ModType::Inc, 100.0),
+            ("EnergyShield", ModType::Inc, 100.0),
+            ("Ward", ModType::Inc, 100.0),
+            ("Life", ModType::Inc, 50.0),
+        ],
+    },
+    ShrineBuff { option: "Gloom", mods: &[("DamageGainAsChaos", ModType::Base, 25.0)] },
+    ShrineBuff { option: "Replenishing", mods: &[("LifeRegenPercent", ModType::Base, 10.0)] },
+    ShrineBuff {
+        option: "Resistance",
+        mods: &[
+            ("ElementalResist", ModType::Base, 50.0),
+            ("ElementalResistMax", ModType::Base, 10.0),
+            ("ChaosResistMax", ModType::Base, 10.0),
+        ],
+    },
+    ShrineBuff { option: "Freezing", mods: &[("DamageGainAsCold", ModType::Base, 50.0)] },
+    ShrineBuff { option: "Meteoric", mods: &[("DamageGainAsFire", ModType::Base, 50.0)] },
+    ShrineBuff { option: "Tempest", mods: &[("DamageGainAsLightning", ModType::Base, 50.0)] },
+];
+
 const fn pantheon(
     god: &'static str,
     stat: &'static str,

@@ -41,7 +41,7 @@ impl GemInfo {
             || self.further_granted_effect_ids.iter().any(|id| id == effect_id)
     }
 
-    fn displayed_effect_ids(&self) -> Vec<&String> {
+    pub fn displayed_effect_ids(&self) -> Vec<&String> {
         let mut rest: Vec<Option<&String>> = std::iter::once(&self.granted_effect_id)
             .chain(&self.secondary_granted_effect_id)
             .chain(&self.additional_granted_effect_id)
@@ -101,6 +101,7 @@ pub enum SkillModTag {
     Multiplier { var: String, div: f64, limit: Option<f64> },
     PerStat { stat: String, div: f64 },
     TotalLimit(f64),
+    LimitVar { var: String, total: bool },
     InverseMultiplier { var: String },
     PercentStat { stat: String, percent: f64 },
     MultiplierThreshold { var: String, threshold: f64, upper: bool },
@@ -542,6 +543,7 @@ pub struct SkillDatabase {
     pub ally_damage: Vec<f64>,
     pub monster_life: [Vec<f64>; 3],
     pub ally_life: Vec<f64>,
+    pub mercenary_builds: FxHashMap<String, crate::MercenaryStats>,
     pub skill_type_ids: FxHashMap<String, u32>,
     gem_by_effect: FxHashMap<String, String>,
     gem_by_variant: FxHashMap<String, String>,
@@ -552,6 +554,7 @@ impl SkillDatabase {
     pub fn load_from_data_dir(data_dir: &Path) -> Result<Self> {
         let mut db = Self {
             skill_type_ids: crate::config_options::load_skill_type_ids(&data_dir.join("Global.lua"))?,
+            mercenary_builds: crate::mercenary_builds::load_mercenary_builds(data_dir),
             ..Self::default()
         };
         let gems_path = data_dir.join("Gems.lua");
@@ -2100,6 +2103,8 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 let per_modifier = arg.contains("limitTotal = true");
                 tags.push(SkillModTag::Multiplier { var, div, limit: limit.filter(|_| !per_modifier) });
                 tags.extend(limit.filter(|_| per_modifier).map(SkillModTag::TotalLimit));
+                let cap = extract_str_field(arg, "limitVar = \"").filter(|_| !arg.contains("CappedIntensity") && !arg.contains("limitNegTotal"));
+                tags.extend(cap.map(|var| SkillModTag::LimitVar { var, total: per_modifier }));
                 tags.extend(consumed_charge_scalar(arg));
             }
             "PerStat" => {
@@ -2163,7 +2168,10 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                     to: *points.last()?,
                 });
             }
-            "MeleeProximity" => {}
+            "MeleeProximity" => {
+                let closest = extract_num_field(arg, "ramp = {")? as f32;
+                tags.push(SkillModTag::DistanceRamp { from: (15.0, closest), to: (40.0, 0.0) });
+            }
             "Limit" => tags.push(SkillModTag::TotalLimit(extract_num_field(arg, "limit = ")?)),
             "SkillPart" => tags.push(parse_skill_part(arg)?),
             _ => return None,

@@ -1176,6 +1176,10 @@ pub(crate) fn apply_global_auras_and_buffs(
                         .any(|t| eff.has_skill_type(t) || scope.supports.iter().any(|sup| sup.eff.add_skill_types.iter().any(|a| a == t)));
                     ctx.set_condition(cond, !passive && gem_idx < own_skills);
                 }
+                let self_only = format!("balanceOfTerrorSelfCast{}", eff.name.replace(' ', ""));
+                if build.game == Game::Poe1 && !is_mark && config_checked(build, &self_only) {
+                    continue;
+                }
                 if curse_slot.is_none() && (build.game == Game::Poe1 || !is_mark) {
                     continue;
                 }
@@ -1873,6 +1877,11 @@ pub(crate) fn apply_global_auras_and_buffs(
     });
     let ash = mod_db.overlay(&[]).sum(ModType::Base, s.covered_in_ash, ctx, &mut NoopBreakdown)
         + if configured_ash { 20.0 } else { 0.0 };
+    let configured_frost = if config_checked(build, "conditionEnemyCoveredInFrost") { 20.0 } else { 0.0 };
+    let frost = mod_db.overlay(&[]).sum(ModType::Base, s.covered_in_frost, ctx, &mut NoopBreakdown) + configured_frost;
+    if frost > 0.0 {
+        mod_db.add(Modifier::new(s.enemy_cold_taken, ModType::Inc, frost.min(20.0)).with_source(390_006));
+    }
     if ash > 0.0 {
         mod_db.add(Modifier::new(s.enemy_fire_taken, ModType::Inc, ash.min(20.0)).with_source(390_005));
     }
@@ -3212,8 +3221,6 @@ pub(crate) fn resolve_main_active_skill(
     for (_, sup_eff) in &implicit_supports {
         if sup_eff.id == "SupportArcaneSurge" {
             ctx.set_condition(parser.conds.arcane_surge, true);
-        } else if sup_eff.id == "SupportLifetap" {
-            ctx.set_condition(parser.conds.lifetap, true);
         }
     }
 
@@ -3223,9 +3230,6 @@ pub(crate) fn resolve_main_active_skill(
     for &(sup_gem, sup_eff) in &support_gems {
         if sup_eff.id == "SupportArcaneSurge" || sup_gem.name_spec == "Arcane Surge" {
             ctx.set_condition(parser.conds.arcane_surge, true);
-        }
-        if sup_eff.id == "SupportLifetap" || sup_gem.name_spec == "Lifetap" {
-            ctx.set_condition(parser.conds.lifetap, true);
         }
         if sup_eff.id == "SupportTrinity" && link.summoner.is_none() && combat.resonance_count <= 0.0 {
             combat.resonance_count = 50.0;
@@ -3350,7 +3354,9 @@ pub(crate) fn resolve_main_active_skill(
         && !(is_triggered && (trigger_rate.is_some() || meta_trigger.is_some()))
         && !main_eff.has_skill_type("CrossbowSkill")
         && main_eff.id != "CometPlayer"
-        || warcry_max && main_eff.is_attack();
+        || warcry_max
+            && !is_triggered
+            && !["NeverExertable", "Triggered", "OtherThingUsesSkill", "Retaliation"].iter().any(|ty| main_eff.has_skill_type(ty));
     let default_stages = if main_eff.id == "PenanceBrandAltX" {
         20.0
     } else if !show_average {
@@ -4938,6 +4944,10 @@ pub(crate) fn push_skill_mod(
                 mod_tags.push(ModTag::UnroundedPercentStat { stat, percent: 100.0 });
             }
             SkillModTag::TotalLimit(limit) => mod_tags.push(ModTag::TotalLimit(*limit)),
+            SkillModTag::LimitVar { var, total } => {
+                let tag = if *total { ModTag::TotalLimitStat } else { ModTag::CountLimit };
+                mod_tags.extend(parser.named_multiplier(var).map(tag));
+            }
             SkillModTag::PerStat { stat, div } => {
                 let sid = parser.resolve_pob_stat(stat, None).first().copied();
                 if let Some(sid) = sid.or_else(|| crate::cache_bridge::resolve_multiplier_stat(parser, stat)) {

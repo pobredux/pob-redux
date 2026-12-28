@@ -199,10 +199,7 @@ impl LinkTrigger {
         let same_slot = |other: &SocketGroup| other.enabled && other.slot == group.slot;
         let kind = match eff.id.as_str() {
             "DoomBlast" => LinkKind::Hex {
-                overlaps: parser
-                    .named_multiplier("CurseOverlaps")
-                    .map(|stat| ctx.stat_value(stat))
-                    .filter(|overlaps| *overlaps > 0.0),
+                overlaps: config_number(build, "curseOverlaps").filter(|overlaps| *overlaps > 0.0),
             },
             "TempestShield" => LinkKind::CooldownOnly,
             "SupportBluntWeaponShockwave" | "TriggeredSupportVoidShockwave" => LinkKind::LinkedMelee,

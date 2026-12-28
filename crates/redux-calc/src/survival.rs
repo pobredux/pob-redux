@@ -8,22 +8,26 @@ pub struct IncomingHits {
     pub projectile: f64,
     pub spell: f64,
     pub spell_projectile: f64,
+    pub untyped: f64,
+    pub over_time: bool,
 }
 
 impl Default for IncomingHits {
     fn default() -> Self {
-        Self { melee: 0.25, projectile: 0.25, spell: 0.25, spell_projectile: 0.25 }
+        Self { melee: 0.25, projectile: 0.25, spell: 0.25, spell_projectile: 0.25, untyped: 0.0, over_time: false }
     }
 }
 
 impl IncomingHits {
     pub fn from_option(kind: &str) -> Self {
-        let only = Self { melee: 0.0, projectile: 0.0, spell: 0.0, spell_projectile: 0.0 };
+        let only = Self { melee: 0.0, projectile: 0.0, spell: 0.0, spell_projectile: 0.0, untyped: 0.0, over_time: false };
         match kind {
             "Melee" => Self { melee: 1.0, ..only },
             "Projectile" => Self { projectile: 1.0, ..only },
             "Spell" => Self { spell: 1.0, ..only },
             "SpellProjectile" => Self { spell_projectile: 1.0, ..only },
+            "Untyped" => Self { untyped: 1.0, ..only },
+            "DamageOverTime" => Self { untyped: 1.0, over_time: true, ..only },
             _ => Self::default(),
         }
     }
@@ -40,8 +44,12 @@ impl IncomingHits {
         self.projectile + self.spell_projectile
     }
 
-    pub fn blend(self, [melee, projectile, spell, spell_projectile]: [f64; 4]) -> f64 {
-        self.melee * melee + self.projectile * projectile + self.spell * spell + self.spell_projectile * spell_projectile
+    pub fn blend(self, [melee, projectile, spell, spell_projectile, untyped]: [f64; 5]) -> f64 {
+        self.melee * melee
+            + self.projectile * projectile
+            + self.spell * spell
+            + self.spell_projectile * spell_projectile
+            + self.untyped * untyped
     }
 }
 

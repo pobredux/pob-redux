@@ -339,7 +339,7 @@ pub(crate) fn minion_base(
     let s = parser.stats;
     let worn = summon.gear.as_ref().map(|gear| wear(gear, build, parser, bases, tree));
     let mut ctx = worn.as_ref().map(|worn| worn.ctx.clone()).unwrap_or_default();
-    ctx.set_condition(parser.conds.average_repeat, true);
+    crate::env::set_repeat_condition(build, parser, &mut ctx);
     if let Some(kind) = parser.cond_id(&format!("MinionType:{}", summon.kind)) {
         ctx.set_condition(kind, true);
     }

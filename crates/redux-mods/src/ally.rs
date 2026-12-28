@@ -9,10 +9,11 @@ pub enum Ally {
     VoidSpawn,
     StoneGolem,
     Companion,
+    FrostShield,
 }
 
 // PoB drains the pools in this order.
-pub const ALLIES: [Ally; 9] = [
+pub const ALLIES: [Ally; 10] = [
     Ally::Minion,
     Ally::Mercenary,
     Ally::RadianceSentinel,
@@ -22,6 +23,7 @@ pub const ALLIES: [Ally; 9] = [
     Ally::VoidSpawn,
     Ally::StoneGolem,
     Ally::Companion,
+    Ally::FrostShield,
 ];
 
 impl Ally {
@@ -36,6 +38,7 @@ impl Ally {
             Self::VoidSpawn => "takenFromVoidSpawnBeforeYou",
             Self::StoneGolem => "takenFromStoneGolemBeforeYou",
             Self::Companion => "takenFromCompanionBeforeYou",
+            Self::FrostShield => "FrostGlobeDamageMitigation",
         }
     }
 
@@ -50,6 +53,7 @@ impl Ally {
             Self::VoidSpawn => "TotalVoidSpawnLife",
             Self::StoneGolem => "TotalStoneGolemLife",
             Self::Companion => "TotalCompanionLife",
+            Self::FrostShield => "FrostGlobeHealth",
         }
     }
 

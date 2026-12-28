@@ -16,6 +16,7 @@ pub struct ItemBaseIndex {
     pub runes: std::sync::Arc<RuneIndex>,
     pub affix_tags: std::sync::Arc<crate::AffixTags>,
     pub charm_empowerments: std::sync::Arc<FxHashMap<String, Vec<String>>>,
+    pub boss_skills: std::sync::Arc<FxHashMap<String, crate::BossSkill>>,
 }
 
 fn load_charm_empowerments(bases_dir: &Path) -> FxHashMap<String, Vec<String>> {
@@ -76,6 +77,7 @@ impl ItemBaseIndex {
             names_desc,
             cluster_notable_order,
             timeless: dir.parent().map(|data| TimelessData::load(data).into()).unwrap_or_default(),
+            boss_skills: dir.parent().map(|data| crate::boss_skills::load_boss_skills(data).into()).unwrap_or_default(),
             runes: dir.parent().map(|data| RuneIndex::load(data).into()).unwrap_or_default(),
             affix_tags: dir.parent().map(|data| crate::AffixTags::new(data).into()).unwrap_or_default(),
             charm_empowerments: load_charm_empowerments(dir).into(),

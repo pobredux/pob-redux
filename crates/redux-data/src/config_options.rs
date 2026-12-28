@@ -20,6 +20,7 @@ pub enum ConfigEffect {
 #[derive(Clone, Debug, Default)]
 pub struct ConfigOptionIndex {
     pub effects: FxHashMap<String, Vec<ConfigEffect>>,
+    pub choices: FxHashMap<String, Vec<(String, ConfigEffect)>>,
     pub default_on: Vec<String>,
     pub default_values: Vec<(String, f64)>,
 }
@@ -40,7 +41,14 @@ impl ConfigOptionIndex {
                 continue;
             };
             let header = rest.lines().next().unwrap_or_default();
-            if header.contains("type = \"list\"") || header.contains("type = \"text\"") {
+            if header.contains("type = \"list\"") {
+                let choices = list_effects(rest);
+                if !choices.is_empty() {
+                    out.choices.insert(var.to_string(), choices);
+                }
+                continue;
+            }
+            if header.contains("type = \"text\"") {
                 continue;
             }
             let mut effects = Vec::new();
@@ -73,6 +81,58 @@ impl ConfigOptionIndex {
             out.effects.insert(var.to_string(), effects);
         }
         out
+    }
+}
+
+fn list_effects(block: &str) -> Vec<(String, ConfigEffect)> {
+    let Some((list, body)) = block.split_once("apply = function(") else {
+        return Vec::new();
+    };
+    let values: Vec<String> = list.split("{val=").skip(1).filter_map(first_value).collect();
+    let mut out = Vec::new();
+    let mut chosen: Vec<String> = Vec::new();
+    let mut depth = 0usize;
+    for line in body.lines().map(str::trim) {
+        let test = line.strip_prefix("if ").or_else(|| line.strip_prefix("elseif "));
+        if let Some(test) = test.filter(|_| line.ends_with(" then")) {
+            depth += usize::from(line.starts_with("if "));
+            if depth == 1 {
+                chosen = tested_values(test, &values);
+            }
+        } else if line == "else" && depth == 1 {
+            chosen.clear();
+        } else if line == "end" {
+            depth = depth.saturating_sub(1);
+        } else if depth == 1 {
+            out.extend(chosen.iter().filter_map(|value| Some((value.clone(), parse_effect(&with_value(line, value))?))));
+        }
+    }
+    out
+}
+
+fn first_value(text: &str) -> Option<String> {
+    match text.strip_prefix('"') {
+        Some(quoted) => quoted.split_once('"').map(|(value, _)| value.to_string()),
+        None => leading_number(text).map(|n| n.to_string()),
+    }
+}
+
+fn tested_values(test: &str, values: &[String]) -> Vec<String> {
+    let test = test.trim_end_matches(" then");
+    if test.contains(" and ") {
+        return Vec::new();
+    }
+    if let Some(excluded) = test.strip_prefix("val ~= ").and_then(first_value) {
+        return values.iter().filter(|value| **value != excluded).cloned().collect();
+    }
+    test.split(" or ").filter_map(|part| part.strip_prefix("val == ").and_then(first_value)).collect()
+}
+
+fn with_value(line: &str, value: &str) -> String {
+    let line = line.replace("\"..val..\"", value).replace("\"..val,", &format!("{value}\","));
+    match value.parse::<f64>() {
+        Ok(n) => line.replace(" 3 - val,", &format!(" {},", 3.0 - n)).replace(" val,", &format!(" {value},")),
+        Err(_) => line,
     }
 }
 
@@ -175,6 +235,17 @@ pub fn load_skill_type_ids(path: &Path) -> Result<FxHashMap<String, u32>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_the_effects_of_each_list_choice() {
+        let src = "configSettings = {\n\t{ var = \"totem\", type = \"list\", list = {{val=\"NONE\"},{val=2},{val=\"Big\"}}, apply = function(val, modList, enemyModList)\n\t\tif val ~= \"NONE\" then\n\t\t\tmodList:NewMod(\"Condition:Is\"..val..\"Totem\", \"FLAG\", true, \"Config\")\n\t\tend\n\t\tif val == 2 then\n\t\t\tmodList:NewMod(\"Multiplier:Left\", \"BASE\", 3 - val, \"Config\")\n\t\tend\n\tend },\n}";
+        let condition = |var: &str| ConfigEffect::Condition { var: var.into(), range: None };
+        let left = ConfigEffect::Multiplier { var: "Left".into(), value: ConfigValueExpr::Fixed(1.0) };
+        assert_eq!(
+            ConfigOptionIndex::parse_lua(src).choices["totem"],
+            [("2".into(), condition("Is2Totem")), ("Big".into(), condition("IsBigTotem")), ("2".into(), left)]
+        );
+    }
 
     #[test]
     fn reads_conditions_multipliers_and_defaults() {

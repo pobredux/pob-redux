@@ -23,6 +23,7 @@ pub enum CachedTag {
     PercentStat { stat: String, percent: f64 },
     TotalLimit(f64),
     SharedLimit(f64),
+    LimitVar(String),
     Ramp { from: (f32, f32), to: (f32, f32) },
     Multiplier { var: String, div: f64, limit: Option<f64> },
     MultiplierThreshold { var: String, threshold: f64, upper: bool },
@@ -336,6 +337,10 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                         tags.push(tag);
                     }
                     tags.extend(total_limit(tag_fields));
+                    tags.extend(tag_fields.iter().find_map(|(key, value)| match (key.as_deref(), value) {
+                        (Some("limitVar"), LuaVal::Str(var)) => Some(CachedTag::LimitVar(var.clone())),
+                        _ => None,
+                    }));
                 }
             }
             _ => {}
@@ -580,6 +585,7 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
     let mut percent = None;
     let mut floor = false;
     let mut ramp: Vec<(f32, f32)> = Vec::new();
+    let mut closest: Option<f32> = None;
     let mut limit = None;
     let mut threshold = None;
     let mut threshold_stat = None;
@@ -654,6 +660,10 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
             (Some("percent"), LuaVal::Num(n)) => percent = Some(*n),
             (Some("percent"), LuaVal::Str(n)) => percent = n.parse().ok(),
             (Some("limit"), LuaVal::Num(n)) => limit = Some(*n),
+            (Some("limit"), LuaVal::Str(n)) => limit = n.parse().ok(),
+            (Some("ramp"), LuaVal::Table(points)) if matches!(points.first(), Some((_, LuaVal::Num(_)))) => {
+                closest = points.iter().find_map(|(_, p)| if let LuaVal::Num(share) = p { Some(*share as f32) } else { None });
+            }
             (Some("ramp"), LuaVal::Table(points)) => ramp.extend(points.iter().filter_map(|(_, p)| match p {
                 LuaVal::Table(xy) => match (&xy.first()?.1, &xy.get(1)?.1) {
                     (LuaVal::Num(x), LuaVal::Num(y)) => Some((*x as f32, *y as f32)),
@@ -703,6 +713,10 @@ fn extract_tag(fields: &[(Option<String>, LuaVal)]) -> CachedTag {
                 };
                 CachedTag::Condition { var: norm_var, neg }
             }
+            None => CachedTag::Unsupported,
+        },
+        Some("MeleeProximity") => match closest {
+            Some(share) => CachedTag::Ramp { from: (15.0, share), to: (40.0, 0.0) },
             None => CachedTag::Unsupported,
         },
         Some("DistanceRamp") => match ramp.as_slice() {
@@ -793,6 +807,7 @@ fn total_limit(fields: &[(Option<String>, LuaVal)]) -> Option<CachedTag> {
     let field = |name: &str| fields.iter().find(|(k, _)| k.as_deref() == Some(name)).map(|(_, v)| v);
     match (field("limitTotal"), field("limit")) {
         (Some(LuaVal::Bool(true)), Some(LuaVal::Num(limit))) => Some(CachedTag::TotalLimit(*limit)),
+        (Some(LuaVal::Bool(true)), Some(LuaVal::Str(limit))) => limit.parse().ok().map(CachedTag::TotalLimit),
         _ => match (field("type"), field("globalLimit")) {
             (Some(LuaVal::Str(ty)), Some(LuaVal::Num(limit))) if ty == "PerStat" || ty == "Multiplier" => Some(CachedTag::SharedLimit(*limit)),
             _ => None,

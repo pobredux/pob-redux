@@ -12,7 +12,7 @@ use crate::skill_eval::{
     apply_global_auras_and_buffs, apply_local_weapon_mod, finalize_weapon, is_weapon_slot,
     resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats, ReservationSummary,
 };
-use crate::rules::{ClusterSize, MAX_CRITICAL_WEAKNESS, PantheonGate, PANTHEON_BONUSES, SHRINE_BUFFS};
+use crate::rules::{ClusterSize, MAX_CRITICAL_WEAKNESS, PantheonGate, PANTHEON_BONUSES, POE2_SHRINE_BUFFS, SHRINE_BUFFS};
 use crate::skill_scope::scale_buff_value;
 use crate::GameRules;
 
@@ -38,6 +38,12 @@ pub struct EnemyConfig {
     pub cold_pen: f64,
     pub lightning_pen: f64,
     pub poise_threshold_more: f64,
+    pub skill_time: f64,
+    pub skill_converts: [f64; 5],
+    pub unblockable: bool,
+    pub undodgeable: bool,
+    pub unevadable: bool,
+    pub unsuppressable: bool,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -63,6 +69,7 @@ impl BossKind {
 }
 
 const MAX_ENEMY_LEVEL: u32 = 85;
+const BOSS_SOURCE: u32 = 390_020;
 pub(crate) const POE1_CLASSES: [&str; 7] = ["Scion", "Marauder", "Ranger", "Witch", "Duelist", "Templar", "Shadow"];
 
 impl EnemyConfig {
@@ -129,13 +136,113 @@ impl EnemyConfig {
                 BossKind::Boss => 6.0 * 3.13,
                 BossKind::Pinnacle | BossKind::Uber => 6.0 * 9.38,
             },
+            skill_time: 0.7,
+            skill_converts: [0.0; 5],
+            unblockable: false,
+            undodgeable: false,
+            unevadable: false,
+            unsuppressable: false,
         }
+    }
+
+    fn use_boss_skill(&mut self, skill: &redux_data::BossSkill, uber: bool, roll: f64, monster_damage: f64) {
+        let uber_scale = if uber { skill.number("UberDamageMultiplier").unwrap_or(1.0) } else { 1.0 };
+        for (kind, damage) in [
+            ("Physical", &mut self.phys_damage),
+            ("Lightning", &mut self.lightning_damage),
+            ("Cold", &mut self.cold_damage),
+            ("Fire", &mut self.fire_damage),
+            ("Chaos", &mut self.chaos_damage),
+        ] {
+            let scale = skill.pair(&format!("DamageMultipliers.{kind}")).map_or(0.0, |(low, per_roll)| low + roll * per_roll);
+            *damage = (monster_damage * scale * uber_scale).round();
+        }
+        for (kind, pen) in [
+            ("LightningPen", &mut self.lightning_pen),
+            ("ColdPen", &mut self.cold_pen),
+            ("FirePen", &mut self.fire_pen),
+        ] {
+            let uber_pen = skill.number(&format!("UberDamagePenetrations.{kind}")).filter(|_| uber);
+            *pen = uber_pen.or_else(|| skill.number(&format!("DamagePenetrations.{kind}"))).unwrap_or(0.0);
+        }
+        let milliseconds = skill.number("UberSpeed").filter(|_| uber).or_else(|| skill.number("speed"));
+        self.skill_time = milliseconds.map_or(self.skill_time, |ms| ms / 1000.0);
+        self.crit_chance = skill.number("critChance").unwrap_or(self.crit_chance);
+        let tier = if uber && skill.has_group("additionalStats.uber") { "uber" } else { "base" };
+        let extra = |stat: &str| format!("additionalStats.{tier}.{stat}");
+        self.skill_converts = ["", "Lightning", "Cold", "Fire", "Chaos"]
+            .map(|kind| skill.number(&extra(&format!("PhysicalDamageSkillConvertTo{kind}"))).unwrap_or(0.0));
+        let flag = |stat: &str| skill.text(&extra(stat)).is_some();
+        self.unblockable = flag("CannotBeBlocked");
+        self.undodgeable = flag("CannotBeDodged");
+        self.unevadable = flag("CannotBeEvaded");
+        self.unsuppressable = flag("CannotBeSuppressed");
     }
 }
 
 impl Default for EnemyConfig {
     fn default() -> Self {
         Self::for_boss(GameRules::for_game(Game::Poe2), BossKind::Pinnacle, None, 82)
+    }
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub enum RepeatMode {
+    None,
+    #[default]
+    Average,
+    Final,
+    FinalForAll,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CombatOptions {
+    pub repeats: RepeatMode,
+    pub ruthless_max: bool,
+    pub ignores_reduction: Option<bool>,
+    pub excommunicated: Option<CondId>,
+    pub brine_charges: Option<(redux_mods::StatId, Option<f64>)>,
+    pub elusive_effect: Option<f64>,
+    pub pierced: f64,
+    pub pierce_count: Option<redux_mods::StatId>,
+}
+
+impl CombatOptions {
+    fn configured(build: &Build, parser: &ModParser) -> Self {
+        use crate::skill_eval::{config_checked, config_choice, config_number};
+        if build.game == Game::Poe2 {
+            return Self::default();
+        }
+        Self {
+            repeats: match config_choice(build, "repeatMode") {
+                Some("NONE") => RepeatMode::None,
+                Some("FINAL") => RepeatMode::Final,
+                Some("FINAL_DPS") => RepeatMode::FinalForAll,
+                _ => RepeatMode::Average,
+            },
+            ruthless_max: config_choice(build, "ruthlessSupportMode") == Some("MAX"),
+            ignores_reduction: match config_choice(build, "ChanceToIgnoreEnemyPhysicalDamageReductionMode") {
+                Some("MAX") => Some(true),
+                Some("MIN") => Some(false),
+                _ => None,
+            },
+            excommunicated: parser.cond_id("CanExcommunicate").filter(|_| config_checked(build, "conditionEnemyExcommunicated")),
+            brine_charges: config_checked(build, "useBrineCharges").then(|| {
+                let chosen = config_number(build, "overrideBrineCharges").filter(|charges| *charges > 0.0);
+                (parser.extra_stat("Multiplier:BrineCharge"), chosen)
+            }),
+            elusive_effect: config_number(build, "overrideBuffElusive").filter(|effect| *effect > 0.0),
+            pierced: config_number(build, "skillPierceCount").unwrap_or(0.0),
+            pierce_count: Some(parser.extra_stat("PierceCount")),
+        }
+    }
+}
+
+pub(crate) fn set_repeat_condition(build: &Build, parser: &ModParser, ctx: &mut EvalContext) {
+    let repeats = CombatOptions::configured(build, parser).repeats;
+    ctx.set_condition(parser.conds.average_repeat, repeats == RepeatMode::Average);
+    if let Some(always_final) = parser.cond_id("alwaysFinalRepeat") {
+        ctx.set_condition(always_final, matches!(repeats, RepeatMode::Final | RepeatMode::FinalForAll));
     }
 }
 
@@ -164,6 +271,7 @@ pub struct CombatConfig {
     pub shocked_killed_recently: f64,
     pub resonance_count: f64,
     pub gale_force: f64,
+    pub options: CombatOptions,
     pub shock_val: Option<f64>,
     pub fire_exposure: bool,
     pub cold_exposure: bool,
@@ -185,6 +293,7 @@ pub struct CombatConfig {
     pub sigil_of_power_stages: Option<f64>,
     pub pride_max_effect: bool,
     pub disable_ehp_gain_on_block: bool,
+    pub ehp_worst_of: f64,
     pub enemy_chill_effect: f64,
     pub enemy_sap_effect: f64,
     pub enemy_debilitated: bool,
@@ -554,6 +663,7 @@ impl SkillInput {
 
 #[derive(Clone, Debug)]
 pub struct CalcedBase {
+    pub heavy_stun_uptime: Option<HeavyStunUptime>,
     pub game: Game,
     pub rules: GameRules,
     pub level: u32,
@@ -1472,7 +1582,7 @@ impl CalcedBase {
         for stat in [parser.stats.consumed_power_charge_effect, parser.stats.consumed_frenzy_charge_effect] {
             ctx.set_stat_value(stat, 100.0);
         }
-        ctx.set_condition(parser.conds.average_repeat, true);
+        set_repeat_condition(build, parser, &mut ctx);
         ctx.set_condition(parser.conds.using_shield, using_shield);
         ctx.set_condition(parser.conds.dual_wielding, dual_wielding);
         ctx.set_condition(parser.conds.using_shield_or_dw, using_shield || dual_wielding);
@@ -1502,10 +1612,14 @@ impl CalcedBase {
         }
 
         let boss_kind = BossKind::chosen(build);
-        let enemy_level = crate::skill_eval::config_number(build, "enemyLevel").filter(|&level| level > 0.0);
-        let mut enemy = EnemyConfig::for_boss(rules, boss_kind, enemy_level.map(|level| level as u32), build.level);
+        let set_level = build.active_config_set_ref().and_then(|cs| match cs.inputs.get("enemyLevel") {
+            Some(ConfigValue::Number(level)) if *level > 0.0 => Some(*level),
+            _ => None,
+        });
+        let mut enemy = EnemyConfig::for_boss(rules, boss_kind, set_level.map(|level| level as u32), build.level);
         let mut combat = CombatConfig {
             dual_wielding,
+            options: CombatOptions::configured(build, parser),
             ..CombatConfig::default()
         };
         let mut resist_penalty = rules.default_resist_penalty;
@@ -1555,11 +1669,32 @@ impl CalcedBase {
                     mod_db.extend(parsed.mods.into_iter().filter(|m| !only_allies || m.stat.minion_stat().is_some()));
                 }
             }
-            let boss_skill = matches!(cs.inputs.get("presetBossSkills"), Some(ConfigValue::String(skill)) if skill != "None");
+            let boss_skill = match cs.inputs.get("presetBossSkills") {
+                Some(ConfigValue::String(name)) => bases.and_then(|bases| bases.boss_skills.get(name)),
+                _ => None,
+            };
+            if let Some(skill) = boss_skill {
+                let uber = boss_kind == BossKind::Uber || boss_kind == BossKind::Pinnacle && skill.text("earlierUber").is_some();
+                let roll = match cs.inputs.get("enemyDamageRollRange") {
+                    Some(ConfigValue::Number(roll)) => roll.clamp(0.0, 100.0),
+                    _ => 70.0,
+                };
+                enemy.use_boss_skill(skill, uber, roll, rules.monster_damage(enemy.level));
+                if uber && matches!(cs.inputs.get("presetBossSkills"), Some(ConfigValue::String(name)) if name == "Atziri Flameblast") {
+                    mod_db.add(Modifier::new(parser.stats.enemy_damage, ModType::Inc, 60.0).with_source(BOSS_SOURCE));
+                }
+            }
+            if boss_kind == BossKind::Uber {
+                mod_db.add(Modifier::new(parser.stats.enemy_damage_taken, ModType::More, -70.0).with_source(BOSS_SOURCE));
+            }
+            if let Some(percent) = crate::skill_eval::config_choice(build, "deliriousPercentage").and_then(|p| p.strip_suffix("Percent")?.parse::<f64>().ok()) {
+                mod_db.add(Modifier::new(parser.stats.enemy_damage_taken, ModType::More, -0.8 * percent).with_source(BOSS_SOURCE + 1));
+                mod_db.add(Modifier::new(parser.stats.enemy_damage, ModType::Inc, 0.3 * percent).with_source(BOSS_SOURCE + 1));
+            }
             apply_config_map(
                 &cs.placeholders,
                 rules,
-                boss_skill,
+                false,
                 false,
                 &mut ctx,
                 &mut enemy,
@@ -1580,21 +1715,8 @@ impl CalcedBase {
                 &mut chaos_resist_penalty,
                 parser,
             );
-            if boss_skill {
-                for (option, value) in [
-                    ("enemyPhysicalDamage", &mut enemy.phys_damage),
-                    ("enemyLightningDamage", &mut enemy.lightning_damage),
-                    ("enemyColdDamage", &mut enemy.cold_damage),
-                    ("enemyFireDamage", &mut enemy.fire_damage),
-                    ("enemyChaosDamage", &mut enemy.chaos_damage),
-                    ("enemyLightningPen", &mut enemy.lightning_pen),
-                    ("enemyColdPen", &mut enemy.cold_pen),
-                    ("enemyFirePen", &mut enemy.fire_pen),
-                ] {
-                    if !cs.placeholders.contains_key(option) && !cs.inputs.contains_key(option) {
-                        *value = 0.0;
-                    }
-                }
+            if let Some(kind) = boss_skill.and_then(|skill| skill.text("DamageType")) {
+                combat.incoming_hits = crate::survival::IncomingHits::from_option(kind);
             }
         }
 
@@ -1884,7 +2006,7 @@ impl CalcedBase {
                 mod_db.extend(converted);
             }
         }
-        ctx.set_condition(parser.conds.average_repeat, true);
+        set_repeat_condition(build, parser, &mut ctx);
         if build.game == Game::Poe2 {
             let minimum = 5.0
                 + mod_db.overlay(&[]).sum(
@@ -1983,7 +2105,7 @@ impl CalcedBase {
                 &remote_support_lines(build, tree),
                 &mut mod_db,
             );
-            combat.self_chill = combat.self_chill.or(reservation.self_chill);
+            combat.self_chill = combat.self_chill.into_iter().chain(reservation.self_chill).reduce(f64::max);
             apply_pantheon(build, parser, &mut mod_db);
             crate::pipeline::set_worn_defences(
                 &mut ctx,
@@ -2040,6 +2162,14 @@ impl CalcedBase {
                 ctx.flags = resolved.flags;
                 ctx.keyword_flags = resolved.keyword_flags;
                 weapon_skill = resolved;
+            }
+        }
+        for (var, stat) in parser.multiplier_caps() {
+            let cap = mod_db.overlay(&[]).sum(ModType::Base, stat, &ctx, &mut NoopBreakdown);
+            if cap > 0.0 {
+                ctx.set_stat_value(stat, cap);
+            } else if let (true, Some(set), Some(db)) = (var.ends_with("Types"), build.active_skill_set_ref(), skills) {
+                ctx.set_stat_value(stat, used_skill_types(set, db, if var == "AmmoTypes" { "CrossbowAmmoSkill" } else { "Grenade" }));
             }
         }
 
@@ -2104,7 +2234,11 @@ impl CalcedBase {
             let has_barkskin = build
                 .active_skill_set_ref()
                 .is_some_and(|set| set.groups.iter().flat_map(|g| &g.gems).any(|g| g.enabled && g.name_spec == "Barkskin"));
-            ctx.set_stat_value(stat, if has_barkskin { 10.0 } else { 0.0 });
+            let stacks = crate::skill_eval::config_number(build, "barkskinStacks").unwrap_or(0.0).clamp(0.0, 10.0);
+            ctx.set_stat_value(stat, if has_barkskin { 10.0 - stacks } else { 0.0 });
+            if let Some(grown) = parser.named_multiplier("BarkskinStacks").filter(|_| has_barkskin) {
+                ctx.set_stat_value(grown, stacks);
+            }
         }
         if let (Game::Poe2, Some(db), Some(set)) = (build.game, skills, build.active_skill_set_ref()) {
             set_mote_counts(set, db, parser, &mut ctx);
@@ -2160,6 +2294,9 @@ impl CalcedBase {
         apply_critical_weakness(build, parser, &mut mod_db);
         apply_shrines(build, parser, &ctx, &mut mod_db);
         apply_config_buffs(build, parser, tree, &mut mod_db);
+        if build.game == Game::Poe1 {
+            apply_poe1_buffs(build, parser, &mut ctx, &mut mod_db);
+        }
         if let Some(can_be_elusive) = parser.condition_flag("Condition:CanBeElusive") {
             let from_gem = skills.is_some_and(|skills| crate::skill_eval::gem_grants_elusive(build, skills));
             if !from_gem && !mod_db.overlay(&[]).flag(can_be_elusive, &ctx) {
@@ -2280,6 +2417,7 @@ impl CalcedBase {
             enemy,
             skill: weapon_skill,
             attribute_conds: attribute_conditions(parser),
+            heavy_stun_uptime: HeavyStunUptime::configured(build, parser),
             accuracy_over_life: ["Main", "Off"]
                 .map(|hand| parser.cond_id(&format!("{hand}HandAccRatingHigherThanMaxLife"))),
             main_hand_attack: parser.cond_id("MainHandAttack"),
@@ -2653,9 +2791,6 @@ fn apply_config_map(
             ("conditionLowEnergyShield", ConfigValue::Bool(b)) => ctx.set_condition(c.low_es, *b),
             ("conditionMoving", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.moving, *b);
-                if *b {
-                    ctx.set_condition(c.stationary, false);
-                }
             }
             ("conditionStationary", ConfigValue::Bool(b)) => ctx.set_condition(c.stationary, *b),
             ("conditionStationary", ConfigValue::Number(n)) => ctx.set_condition(c.stationary, *n > 0.0),
@@ -2663,6 +2798,7 @@ fn apply_config_map(
                 ctx.set_condition(c.used_warcry_recently, *b)
             }
             ("buffLifetap", ConfigValue::Bool(b)) => ctx.set_condition(c.lifetap, *b),
+            ("conditionEnemyOnShockedGround", ConfigValue::Bool(true)) => ctx.set_condition(c.enemy_shocked, true),
             ("bloodSandStance", ConfigValue::String(s)) => {
                 if s.eq_ignore_ascii_case("SAND") {
                     ctx.set_condition(c.sand_stance, true);
@@ -2764,14 +2900,14 @@ fn apply_config_map(
                 combat.resonance_count = (*n).clamp(0.0, if rules.game == Game::Poe1 { 50.0 } else { 300.0 });
             }
             ("multiplierGaleForce", ConfigValue::Number(n)) => {
-                combat.gale_force = (*n).clamp(0.0, 10.0);
+                combat.gale_force = (*n).max(0.0);
             }
             ("shieldWallDestroyedByYou", ConfigValue::Bool(b)) => {
                 combat.shield_wall_destroyed = Some(*b);
                 ctx.set_condition(c.shield_wall_destroyed_by_you, *b);
             }
             ("sigilOfPowerStages", ConfigValue::Number(n)) => {
-                combat.sigil_of_power_stages = Some((*n).clamp(1.0, 4.0));
+                combat.sigil_of_power_stages = Some((*n).max(0.0));
             }
             ("prideEffect", ConfigValue::String(s)) => {
                 combat.pride_max_effect = s.eq_ignore_ascii_case("MAX");
@@ -2814,7 +2950,7 @@ fn apply_config_map(
                 "OverloadedIntensity" | "multiplierOverloadedIntensity" | "configOverloadedIntensity",
                 ConfigValue::Number(n),
             ) => {
-                combat.overloaded_intensity = Some((*n).max(0.0));
+                combat.overloaded_intensity = Some((*n).clamp(0.0, 3.0));
             }
             ("feedingFrenzyFeedingFrenzyActive", ConfigValue::Bool(b)) => combat.feeding_frenzy = *b,
             ("overrideInspirationCharges" | "multiplierInspirationCharges" | "configInspirationCharges", ConfigValue::Number(n)) => {
@@ -2863,8 +2999,10 @@ fn apply_config_map(
             ("enemyColdDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.cold_damage = *n,
             ("enemyLightningDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.lightning_damage = *n,
             ("enemyChaosDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.chaos_damage = *n,
-            ("enemyCritChance", ConfigValue::Number(n)) => enemy.crit_chance = *n,
-            ("enemyCritDamage", ConfigValue::Number(n)) => enemy.crit_damage = *n,
+            ("enemyCritChance", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.crit_chance = *n,
+            ("enemyCritDamage", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.crit_damage = *n,
+            ("enemySpeed", ConfigValue::Number(n)) if allow_enemy_scaling => enemy.skill_time = *n / 1000.0,
+            ("EHPUnluckyWorstOf", ConfigValue::Number(n)) => combat.ehp_worst_of = *n,
             _ => {}
         }
     }
@@ -3033,6 +3171,40 @@ pub(crate) fn count_gem_attributes(counts: &mut [f64; 3], attributes: [bool; 3])
     }
 }
 
+#[derive(Clone, Debug)]
+pub struct HeavyStunUptime {
+    pub conds: Vec<CondId>,
+    pub chosen: Option<f64>,
+}
+
+impl HeavyStunUptime {
+    fn configured(build: &Build, parser: &ModParser) -> Option<Self> {
+        if build.game == Game::Poe1 {
+            return None;
+        }
+        let chosen = match crate::skill_eval::config_choice(build, "enemyHeavyStunUptime")? {
+            "CALCULATED" => None,
+            percent => Some(percent.parse::<f64>().ok().filter(|p| *p > 0.0 && *p < 100.0)? / 100.0),
+        };
+        let conds = ["EnemyHeavyStunned", "EnemyStunned", "EnemyImmobilised"].iter().filter_map(|name| parser.cond_id(name)).collect();
+        Some(Self { conds, chosen })
+    }
+}
+
+fn used_skill_types(set: &redux_core::SkillSet, db: &SkillDatabase, skill_type: &str) -> f64 {
+    let gems = set.groups.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).filter(|gem| gem.enabled);
+    let used: std::collections::BTreeSet<&str> = gems
+        .filter_map(|gem| {
+            let own = db.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)?;
+            Some(db.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &own.id))
+        })
+        .flatten()
+        .filter(|eff| !eff.support && eff.has_skill_type(skill_type))
+        .map(|eff| eff.id.as_str())
+        .collect();
+    used.len() as f64
+}
+
 fn set_mote_counts(set: &redux_core::SkillSet, db: &SkillDatabase, parser: &ModParser, ctx: &mut EvalContext) {
     let mut counts = [3.0; 3];
     let socketed = set.groups.iter().filter(|g| g.enabled).flat_map(|g| g.gems.iter().skip(usize::from(g.source.is_some())));
@@ -3178,6 +3350,53 @@ fn apply_critical_weakness(build: &Build, parser: &ModParser, mod_db: &mut ModDb
     mod_db.add(Modifier::new(parser.stats.enemy_crit_chance_taken, ModType::Base, stacks).with_source(900_000));
 }
 
+fn apply_poe1_buffs(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_db: &mut ModDb) {
+    use crate::skill_eval::{config_checked, config_number};
+    let s = parser.stats;
+    let mut mods: Vec<Modifier> = Vec::new();
+    let store = mod_db.overlay(&[]);
+    let base = |name: &str| store.sum(ModType::Base, parser.extra_stat(name), ctx, &mut NoopBreakdown);
+    if let (Some(id), Some(stacks)) = (parser.cond_id("CanHaveSoulEater"), config_number(build, "multiplierSoulEater")) {
+        let most = store.override_val(parser.extra_stat("SoulEaterMax"), ctx, &mut NoopBreakdown);
+        let speed = 5.0 * stacks.clamp(0.0, most.unwrap_or(45.0 + base("SoulEaterMax")));
+        mods.extend([ModFlags::ATTACK, ModFlags::CAST].map(|flags| {
+            Modifier::new(s.speed, ModType::Inc, speed)
+                .with_flags(flags, KeywordFlags::empty())
+                .with_tag(ModTag::Condition { id, neg: false })
+        }));
+    }
+    if config_checked(build, "buffWildSavagery") && store.flag(parser.extra_stat("WildSavagery"), ctx) {
+        mods.push(Modifier::new(s.phys_damage, ModType::Inc, 100.0));
+        mods.push(Modifier::new(s.action_speed, ModType::Inc, 10.0));
+        mods.push(Modifier::new(s.ignore_phys_reduction, ModType::Flag, 1.0));
+    }
+    if let Some(id) = parser.cond_id("CanInflictHallowingFlame").filter(|_| config_checked(build, "conditionEnemyHallowingFlame")) {
+        let increased = config_number(build, "conditionHallowingFlameMagnitude")
+            .unwrap_or_else(|| store.sum(ModType::Inc, parser.extra_stat("HallowingFlameMagnitude"), ctx, &mut NoopBreakdown));
+        let flames = config_number(build, "multiplierEnemyHallowingFlame").unwrap_or(1.0);
+        let gain = (25.0 * (1.0 + increased / 100.0)).floor() * flames;
+        mods.push(Modifier::new(s.phys_as_extra_fire, ModType::Base, gain).with_tag(ModTag::Condition { id, neg: false }));
+    }
+    if config_checked(build, "useBrineCharges") && store.flag(parser.extra_stat("CanGainBrineCharges"), ctx) {
+        let tag = ModTag::Multiplier { stat: parser.extra_stat("Multiplier:BrineCharge"), div: 1.0, limit: None };
+        for stat in ["PhysicalDamageGainAsCold", "PhysicalDamageGainAsLightning"].iter().flat_map(|name| parser.resolve_pob_stat(name, None)) {
+            mods.push(Modifier::new(stat, ModType::Base, 4.0).with_tag(tag));
+        }
+    }
+    let harbinger = || {
+        let mut lines = build.equipped_items().into_iter().flat_map(|(_, item)| item.all_mod_lines());
+        lines.any(|line| line.text.contains("Greater Harbinger of Time"))
+    };
+    if config_checked(build, "greaterHarbingerOfTimeSlipstream") && harbinger() {
+        mods.push(Modifier::new(s.action_speed, ModType::Inc, 10.0));
+    }
+    let spirit = config_number(build, "overrideSpiritCharges").map(|charges| charges.min(base("SpiritChargesMax").max(0.0)));
+    if let (Some(stat), Some(charges)) = (parser.named_multiplier("SpiritCharge"), spirit) {
+        ctx.set_stat_value(stat, charges);
+    }
+    mod_db.extend(mods.into_iter().map(|m| m.with_source(900_000)));
+}
+
 fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTree>, mod_db: &mut ModDb) {
     use crate::skill_eval::{config_checked, config_number};
     let checked = |option: &str| config_checked(build, option);
@@ -3203,6 +3422,18 @@ fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTr
                             .with_tag(ModTag::Condition { id, neg: false }),
                     );
                 }
+            }
+            for (option, name) in [
+                ("trapsPerThrow", "TrapThrowCount"),
+                ("minesPerThrow", "MineThrowCount"),
+            ] {
+                mods.push((name, ModType::Override, count(option)));
+            }
+            if checked("waitForMaxSeals") {
+                mods.push(("UseMaxUnleash", ModType::Flag, 1.0));
+            }
+            if crate::skill_eval::config_choice(build, "ailmentMode") == Some("CRIT") {
+                mods.push(("AilmentsOnlyFromCrit", ModType::Flag, 1.0));
             }
             mods.push(("Damage", ModType::Inc, 2.0 * rampage));
             mods.push(("MovementSpeed", ModType::Inc, rampage));
@@ -3241,6 +3472,7 @@ fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTr
             mods.push(("Enemy:PhysicalDamageReduction", ModType::Base, config_number(build, "enemyPhysicalReduction").unwrap_or(0.0)));
         }
     }
+    mods.push(("Enemy:BlindEffect", ModType::Override, count("overrideBuffBlinded")));
     for (name, ty, value) in mods.into_iter().filter(|m| m.2 != 0.0) {
         for stat in parser.resolve_pob_stat(name, None) {
             mod_db.add(Modifier::new(stat, ty, value).with_source(900_000));
@@ -3266,9 +3498,30 @@ fn apply_config_buffs(build: &Build, parser: &ModParser, tree: Option<&PassiveTr
     }
 }
 
+fn apply_poe2_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
+    let s = parser.stats;
+    let chosen = ["shrineBuff", "shrineBuffSecond"].map(|option| crate::skill_eval::config_choice(build, option));
+    let shrines = POE2_SHRINE_BUFFS.iter().filter(|shrine| chosen.contains(&Some(shrine.option)));
+    let inc = |stat| mod_db.overlay(&[]).sum(ModType::Inc, stat, ctx, &mut NoopBreakdown);
+    let effect = 1.0 + (inc(s.buff_effect_on_self) + inc(s.shrine_buff_effect)) / 100.0;
+    let mut mods = Vec::new();
+    for shrine in shrines {
+        for (nth, &(name, ty, value)) in (0..).zip(shrine.mods) {
+            let value = if ty == ModType::Override { value } else { (value * effect).floor() };
+            let source = crate::minion::SHRINE_SOURCE + nth;
+            mods.extend(parser.resolve_pob_stat(name, None).into_iter().map(|stat| Modifier::new(stat, ty, value).with_source(source)));
+        }
+        if shrine.option == "Replenishing" {
+            let share = ModTag::PercentStat { stat: s.mana, percent: 10.0 * effect };
+            mods.push(Modifier::new(s.mana_regen, ModType::Base, 1.0).with_source(crate::minion::SHRINE_SOURCE).with_tag(share));
+        }
+    }
+    mod_db.extend(mods);
+}
+
 fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &mut ModDb) {
     if build.game != Game::Poe1 {
-        return;
+        return apply_poe2_shrines(build, parser, ctx, mod_db);
     }
     let config = build.active_config_set_ref();
     let s = parser.stats;
@@ -3289,7 +3542,7 @@ fn apply_shrines(build: &Build, parser: &ModParser, ctx: &EvalContext, mod_db: &
     };
     for shrine in SHRINE_BUFFS {
         if !active(shrine.option)
-            || shrine.option == "buffLesserAccelerationShrine" && active("buffAccelerationShrine")
+            || shrine.option.strip_prefix("buffLesser").is_some_and(|full| active(&format!("buff{full}")))
         {
             continue;
         }
@@ -3697,20 +3950,38 @@ fn apply_config_targets(build: &Build, parser: &ModParser, ctx: &mut EvalContext
         config.and_then(|cs| cs.inputs.get(option).or_else(|| cs.placeholders.get(option)))
     };
     let mut counts: rustc_hash::FxHashMap<redux_mods::StatId, f64> = rustc_hash::FxHashMap::default();
-    let mut apply = |option: &str, input: f64| {
-        for target in parser.config_targets.get(option).into_iter().flatten() {
-            match *target {
-                ConfigTarget::Condition(id, None) if input != 0.0 => ctx.set_condition(id, true),
-                ConfigTarget::Condition(id, Some((min, max))) if (min..=max).contains(&input) => {
-                    ctx.set_condition(id, true);
-                }
-                ConfigTarget::Condition(..) => {}
-                ConfigTarget::Fixed(stat, value) => *counts.entry(stat).or_default() += value,
-                ConfigTarget::Input(stat, max) => *counts.entry(stat).or_default() += input.min(max),
-                ConfigTarget::Offset { stat, min, max, sign, offset } => {
-                    *counts.entry(stat).or_default() += input.min(max).max(min) * sign + offset;
-                }
+    let mut apply_target = |target: &ConfigTarget, input: f64| {
+        match *target {
+            ConfigTarget::Condition(id, None) if input != 0.0 => ctx.set_condition(id, true),
+            ConfigTarget::Condition(id, Some((min, max))) if (min..=max).contains(&input) => {
+                ctx.set_condition(id, true);
             }
+            ConfigTarget::Condition(..) => {}
+            ConfigTarget::Fixed(stat, value) => *counts.entry(stat).or_default() += value,
+            ConfigTarget::Input(stat, max) => *counts.entry(stat).or_default() += input.min(max),
+            ConfigTarget::Offset { stat, min, max, sign, offset } => {
+                *counts.entry(stat).or_default() += input.min(max).max(min) * sign + offset;
+            }
+        }
+    };
+    for (option, targets) in &parser.config_choices {
+        let choice = match chosen(option) {
+            Some(ConfigValue::String(choice)) => choice.clone(),
+            Some(ConfigValue::Number(n)) => n.to_string(),
+            _ => continue,
+        };
+        for (_, target) in targets.iter().filter(|(value, _)| *value == choice) {
+            apply_target(target, 1.0);
+        }
+    }
+    let mut apply = |option: &str, input: f64| {
+        let input = match option {
+            "configSpectralTigerCount" => input.min(5.0),
+            "configSpectralWolfCount" => input.min(10.0),
+            _ => input,
+        };
+        for target in parser.config_targets.get(option).into_iter().flatten() {
+            apply_target(target, input);
         }
     };
     let stunned_or_warcry_gated = |option: &str| {

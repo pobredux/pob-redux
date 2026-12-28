@@ -53,6 +53,9 @@ fn register_named_multipliers(
                 parser.ensure_multiplier(var, interner);
             }
         }
+        if let CachedTag::LimitVar(var) = tag {
+            parser.ensure_multiplier_cap(var, interner);
+        }
         if let CachedTag::PerStat { stat, .. } = tag {
             if redux_mods::parser::is_minion_limit(stat) {
                 parser.ensure_multiplier(stat, interner);
@@ -186,6 +189,7 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
             SkillModTag::Condition { var, .. } => {
                 parser.ensure_cond(var);
             }
+            SkillModTag::LimitVar { var, .. } => parser.ensure_multiplier_cap(var, interner),
             SkillModTag::Multiplier { var, .. }
             | SkillModTag::InverseMultiplier { var }
             | SkillModTag::MultiplierThreshold { var, .. }
@@ -198,31 +202,28 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
     }
 }
 
-pub fn ingest_config_options(parser: &mut ModParser, options: &ConfigOptionIndex) {
-    for (option, effects) in &options.effects {
-        let mut targets = Vec::new();
-        for effect in effects {
-            match effect {
-                ConfigEffect::Condition { var, range } => {
-                    targets.push(ConfigTarget::Condition(parser.ensure_cond(var), *range));
-                }
-                ConfigEffect::Multiplier { var, value } => {
-                    let Some(stat) = parser.named_multiplier(var) else {
-                        continue;
-                    };
-                    targets.push(match *value {
-                        ConfigValueExpr::Fixed(v) => ConfigTarget::Fixed(stat, v),
-                        ConfigValueExpr::Offset { min, max, sign, offset } => {
-                            ConfigTarget::Offset { stat, min, max, sign, offset }
-                        }
-                        ConfigValueExpr::Input { max } => {
-                            ConfigTarget::Input(stat, max.unwrap_or(f64::INFINITY))
-                        }
-                    });
-                }
+fn config_target(parser: &mut ModParser, effect: &ConfigEffect) -> Option<ConfigTarget> {
+    Some(match effect {
+        ConfigEffect::Condition { var, range } => ConfigTarget::Condition(parser.ensure_cond(var), *range),
+        ConfigEffect::Multiplier { var, value } => {
+            let stat = parser.named_multiplier(var)?;
+            match *value {
+                ConfigValueExpr::Fixed(v) => ConfigTarget::Fixed(stat, v),
+                ConfigValueExpr::Offset { min, max, sign, offset } => ConfigTarget::Offset { stat, min, max, sign, offset },
+                ConfigValueExpr::Input { max } => ConfigTarget::Input(stat, max.unwrap_or(f64::INFINITY)),
             }
         }
+    })
+}
+
+pub fn ingest_config_options(parser: &mut ModParser, options: &ConfigOptionIndex) {
+    for (option, effects) in &options.effects {
+        let targets = effects.iter().filter_map(|effect| config_target(parser, effect)).collect();
         parser.config_targets.insert(option.clone(), targets);
+    }
+    for (option, choices) in &options.choices {
+        let targets = choices.iter().filter_map(|(value, effect)| Some((value.clone(), config_target(parser, effect)?))).collect();
+        parser.config_choices.insert(option.clone(), targets);
     }
     parser.config_default_on = options.default_on.clone();
     parser.config_default_values = options.default_values.clone();
@@ -320,6 +321,10 @@ pub fn ingest_mod_cache(
                     CachedTag::SharedLimit(limit) => {
                         can_generalize = false;
                         tags.push(ModTag::SharedLimit(*limit));
+                    }
+                    CachedTag::LimitVar(var) => {
+                        can_generalize = false;
+                        tags.extend(parser.named_multiplier(var).map(ModTag::CountLimit));
                     }
                     CachedTag::TotalLimit(limit) => {
                         can_generalize = false;

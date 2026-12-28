@@ -174,6 +174,7 @@ fn nearest_percent(multiplier: f64) -> f64 {
 #[inline(always)]
 fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
     let mut scale = 1.0;
+    let mut uncounted = 1.0;
     for tag in tags {
         match *tag {
             ModTag::Condition { id, neg } => {
@@ -189,7 +190,18 @@ fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
                 if mult <= 0.0 {
                     return None;
                 }
+                uncounted = scale;
                 scale *= mult;
+            }
+            ModTag::CountLimit(stat) => {
+                if let Some(cap) = ctx.stat_value_opt(stat) {
+                    scale = scale.min(uncounted * cap);
+                }
+            }
+            ModTag::TotalLimitStat(stat) => {
+                if let Some(cap) = ctx.stat_value_opt(stat) {
+                    scale = scale.min(cap / value.abs().max(1e-9));
+                }
             }
             ModTag::TotalLimit(limit) | ModTag::SharedLimit(limit) => scale = scale.min(limit / value.abs().max(1e-9)),
             ModTag::PercentStat { stat, percent } => {

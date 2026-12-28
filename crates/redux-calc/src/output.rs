@@ -64,6 +64,7 @@ pub struct CalcOutput {
     pub average_hit: f64,
     pub hit_by_type: [f64; 5],
     pub heavy_stun_cycle: f64,
+    pub heavy_stun_duration: f64,
     pub copied_damage: f64,
     pub impale_dps: f64,
     pub mana_cost: f64,
