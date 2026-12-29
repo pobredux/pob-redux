@@ -245,6 +245,7 @@ pub struct GrantedEffectDef {
     pub skill_types: Vec<String>,
     pub minion_skill_types: Vec<String>,
     pub ignore_minion_types: bool,
+    pub is_trigger: bool,
     pub support_gems_only: bool,
     pub minion_list: Vec<String>,
     pub added_minions: Vec<String>,
@@ -1030,7 +1031,7 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
             continue;
         };
         if let Some(v) = extract_str_field(line, "name = \"") {
-            g.name = v;
+            g.name = plain_letters(&v);
         } else if let Some(v) = extract_str_field(line, "gameId = \"") {
             g.game_id = v;
         } else if let Some(v) = extract_str_field(line, "variantId = \"") {
@@ -1124,6 +1125,10 @@ fn parse_skills_lua(src: &str) -> Vec<GrantedEffectDef> {
         out.push(parse_single_skill(id, chunk));
     }
     out
+}
+
+fn plain_letters(name: &str) -> String {
+    name.replace('ä', "a").replace('ö', "o")
 }
 
 fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
@@ -1503,7 +1508,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
 
         if !in_stat_sets {
             if let Some(v) = extract_str_field(line, "name = \"") {
-                eff.name = v;
+                eff.name = plain_letters(&v);
             } else if line == "support = true," {
                 eff.support = true;
             } else if line.starts_with("fromItem = true,") {
@@ -1522,6 +1527,8 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.skill_types = skill_type_names(line);
             } else if line.starts_with("minionSkillTypes = {") {
                 eff.minion_skill_types = skill_type_names(line);
+            } else if line == "isTrigger = true," {
+                eff.is_trigger = true;
             } else if line == "ignoreMinionTypes = true," {
                 eff.ignore_minion_types = true;
             } else if line == "supportGemsOnly = true," {
@@ -2284,6 +2291,9 @@ fn extract_global_effect(s: &str) -> Option<String> {
 }
 
 fn eval_flag_expr(expr: &str, is_kw: bool) -> u64 {
+    if let Ok(bits) = expr.trim().parse() {
+        return bits;
+    }
     let is_and = expr.contains("bit.band(") && !expr.contains("bit.bor(");
     let mut acc = if is_and { u64::MAX } else { 0u64 };
     let mut found = false;

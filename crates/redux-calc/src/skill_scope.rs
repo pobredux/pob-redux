@@ -42,7 +42,7 @@ impl<'a> SkillScope<'a> {
             parser,
             group,
             home,
-            remote_supports,
+            ..
         } = *ranker;
         let mut ctx = home.map_or(ctx, |home| &home.ctx).clone();
         set_skill_identity(&mut ctx, parser, skills, eff);
@@ -82,15 +82,7 @@ impl<'a> SkillScope<'a> {
             SupportGem { eff: e, rank: ranker.rank(g, e, &ctx, mod_db) }
         }));
         let slot = group.slot.as_deref();
-        let mut granted = crate::skill_eval::socketed_item_supported_by_gems(build, slot, skills);
-        granted.extend(crate::skill_eval::supports_granted_elsewhere(remote_supports, slot, group.source.as_deref(), skills));
-        let linked: Vec<&GrantedEffectDef> = supports.iter().map(|own| own.eff).chain(granted.iter().map(|(_, sup)| *sup)).collect();
-        let accepted = accepted_supports(build.game, eff, &linked).split_off(supports.len());
-        for ((level, sup), accepted) in granted.into_iter().zip(accepted) {
-            if accepted && !supports.iter().any(|own| own.eff.id == sup.id) {
-                supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0.into() } });
-            }
-        }
+        ranker.add_granted_supports(eff, &mut supports);
         local.extend(crate::skill_eval::mods_of_socketed_gem(build, slot, skills.gem_for_effect(&gem.gem_id, &eff.id), parser));
         let mut mana_multiplier = 1.0f64;
         let mut support_mana_reservation = None;
@@ -302,6 +294,12 @@ pub(crate) fn scale_mod_value(parser: &ModParser, m: &Modifier, scale: f64) -> f
         None => "",
     };
     scale_buff_value(name, m.value, scale)
+}
+
+impl SkillScope<'_> {
+    pub(crate) fn shares_warcry_buffs(&self) -> bool {
+        !self.supports.iter().any(|sup| sup.eff.id == "SupportAutoexertion")
+    }
 }
 
 pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {

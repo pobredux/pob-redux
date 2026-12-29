@@ -373,6 +373,7 @@ pub struct CombatConfig {
     pub enemy_resists: [Option<f64>; 3],
     pub withered_by_summoner: Option<(f64, f64, f64)>,
     pub scorched_by_summoner: f64,
+    pub shocked_by_summoner: f64,
     pub sapped_by_summoner: f64,
 }
 
@@ -479,6 +480,7 @@ pub struct SkillInput {
     pub rf_mana_mult: f64,
     pub rf_es_mult: f64,
     pub life_as_base_chaos: f64,
+    pub mana_as_base_lightning: f64,
     pub es_as_base_chaos: f64,
     pub crossbow_reload_time: f64,
     pub crossbow_bolt_count: f64,
@@ -495,6 +497,7 @@ pub struct SkillInput {
     pub energy_blade_speed: f64,
     pub brand_base_freq: f64,
     pub is_shield_skill: bool,
+    pub never_repeats: bool,
     pub is_grenade: bool,
     pub uses_mortar_limit: bool,
     pub aggravates_bleeding: bool,
@@ -559,6 +562,7 @@ pub enum HitCadence {
     Scaled(f64),
     Casts(f64),
     CastSpeed(f64),
+    OwnCooldown,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, serde::Serialize)]
@@ -577,8 +581,10 @@ pub enum DotRule {
     Single,
     PerUse,
     Sustained { max: f64 },
+    RisingBrand { period: f64, max_stages: f64, per_stage: f64, end_duration: f64 },
     BurningGround,
     CausticGround,
+    CorruptingBlood,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize)]
@@ -660,6 +666,7 @@ impl Default for SkillInput {
             rf_mana_mult: 0.0,
             rf_es_mult: 0.0,
             life_as_base_chaos: 0.0,
+            mana_as_base_lightning: 0.0,
             charge_damage: Vec::new(),
             sacrificed_life_as_chaos: 0.0,
             es_as_base_chaos: 0.0,
@@ -678,6 +685,7 @@ impl Default for SkillInput {
             energy_blade_speed: 1.6,
             brand_base_freq: 0.0,
             is_shield_skill: false,
+            never_repeats: false,
             is_grenade: false,
             uses_mortar_limit: false,
             aggravates_bleeding: false,
@@ -790,6 +798,7 @@ pub struct CalcedBase {
     pub attribute_conds: Vec<(AttributeOrder, CondId)>,
     pub accuracy_over_life: [Option<CondId>; 2],
     pub main_hand_attack: Option<CondId>,
+    pub shock_multiplier: Option<redux_mods::StatId>,
     pub doubled_dual_wield_speed: Option<CondId>,
     pub doubled_dual_wield_block: Option<CondId>,
     pub condition_flags: Vec<(redux_mods::StatId, CondId)>,
@@ -811,6 +820,18 @@ pub struct CalcedBase {
     pub minion: Option<Box<crate::minion::MinionBase>>,
     pub ally_lives: crate::ally_life::AllyLives,
     pub recovery_flasks: Vec<RecoveryFlask>,
+}
+
+impl SkillInput {
+    pub(crate) fn can_be_exerted(&self, game: Game) -> bool {
+        game == Game::Poe1
+            && self.is_attack
+            && self.flags.contains(ModFlags::MELEE)
+            && !self.is_channeled
+            && !self.is_triggered
+            && !self.never_exertable
+            && !self.flags.contains(ModFlags::TOTEM)
+    }
 }
 
 impl CalcedBase {
@@ -2260,7 +2281,17 @@ impl CalcedBase {
             };
             combat.enemy_chill_effect = combat.enemy_chill_effect.max(reservation.enemy_chill);
             if build.game == Game::Poe1 {
-                combat.enemy_chill_effect = combat.enemy_chill_effect.min(max_chill).floor();
+                let store = mod_db.overlay(&[]);
+                let mut inc = 0.0;
+                store.for_each_matching(parser.stats.enemy_chill_effect, ModType::Inc, &ctx, |value, source| {
+                    if !redux_mods::store::SKILL_SOURCES.contains(&source) {
+                        inc += value;
+                    }
+                });
+                let always = store.largest_base(parser.extra_stat("ChillBase"), &ctx) * (1.0 + inc / 100.0);
+                let always = always.max(store.largest_base(parser.extra_stat("ChillOverride"), &ctx));
+                let held = if ctx.condition(parser.conds.enemy_chilled) { combat.enemy_chill_effect } else { 0.0 };
+                combat.enemy_chill_effect = held.max(always).min(max_chill).floor();
             }
             combat.enemy_level = enemy.level;
             let weapon_crit =
@@ -2312,9 +2343,7 @@ impl CalcedBase {
             }
         }
         if let Some(stat) = parser.named_multiplier("ChillEffect").filter(|_| build.game == Game::Poe1) {
-            if ctx.condition(parser.conds.enemy_chilled) {
-                ctx.set_stat_value(stat, combat.enemy_chill_effect);
-            }
+            ctx.set_stat_value(stat, combat.enemy_chill_effect);
         }
         if let (Some(db), Some(set)) = (skills, build.active_skill_set_ref()) {
             let gems = set.groups.iter().filter(|g| g.enabled).flat_map(|g| &g.gems).filter(|gem| gem.enabled);
@@ -2573,6 +2602,7 @@ impl CalcedBase {
             exposure_applied: parser.cond_id("AppliedExposureRecently"),
             can_apply_exposure: ["CanApplyFireExposure", "CanApplyColdExposure", "CanApplyLightningExposure"]
                 .map(|name| parser.cond_id(name)),
+            shock_multiplier: parser.named_multiplier("ShockEffect").filter(|_| build.game == Game::Poe1),
             chill_multiplier: parser.named_multiplier("ChillEffect").filter(|_| build.game == Game::Poe2),
             mana_burn_possible: parser.cond_id("ManaBurnPossible"),
             minion: None,
@@ -4092,10 +4122,10 @@ fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mo
                 .iter()
                 .any(|prefix| text.starts_with(prefix));
             let debuff = text.starts_with("enemies ") || text.starts_with("nearby enemies ") || text.starts_with("nearby enemy monsters ");
+            let source = 720_000 + item.id;
             if !shared && !debuff {
                 continue;
             }
-            let source = 720_000 + item.id;
             let mut parsed = parser.parse_line(&format!("{ALLY_LINE}{text}"), source).mods;
             if parsed.is_empty() {
                 let spoken = match text.starts_with("allies ") || text.starts_with("nearby allies ") {

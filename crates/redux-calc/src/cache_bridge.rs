@@ -6,7 +6,7 @@ use redux_mods::{
     normalize_numbers, CondId, ConfigTarget, ItemTestKind, KeywordFlags, ModFlags, ModParser, ModTag, ModTemplate,
     ModType, Modifier, StatInterner, ValueRef,
 };
-use rustc_hash::FxHashSet;
+use rustc_hash::{FxHashMap, FxHashSet};
 use smallvec::SmallVec;
 
 fn remap_pob_mod_flags(game: Game, raw: u64) -> ModFlags {
@@ -270,12 +270,14 @@ pub fn ingest_mod_cache(
     register_named_multipliers(parser, interner, cache);
     let mut added = 0usize;
     let mut taught = FxHashSet::default();
+    let fixed_values = lines_with_fixed_value(cache);
     for entry in &cache.entries {
         let lower = entry.text.trim().trim_end_matches('.').to_ascii_lowercase();
         if lower.is_empty() {
             continue;
         }
         let (norm, nums) = normalize_numbers(&lower);
+        let value_is_fixed = fixed_values.contains(&norm);
         let mut exact_mods: SmallVec<[Modifier; 3]> = SmallVec::new();
         let mut tmpls: SmallVec<[ModTemplate; 3]> = SmallVec::new();
         let mut can_generalize = true;
@@ -513,7 +515,8 @@ pub fn ingest_mod_cache(
             let kw = KeywordFlags::from_bits_truncate(cm.keyword_flags) | extra_kw;
 
             let is_plain_flag = ty == ModType::Flag && val_scaled == 1.0;
-            let vref = if is_plain_flag {
+            let amount_in_words = cm.name.starts_with("Explode") && !cm.name.ends_with("Chance") && lower.contains("dealing a ");
+            let vref = if is_plain_flag || value_is_fixed || amount_in_words {
                 ValueRef::Const(val_scaled)
             } else if let Some(idx) = matching_number(&nums, val_scaled, &bound_numbers) {
                 bound_numbers.push(idx);
@@ -708,6 +711,20 @@ fn other_percent_ranges(
             (line, smallvec::smallvec![with_share(min, low), with_share(max, high)])
         })
         .collect()
+}
+
+fn lines_with_fixed_value(cache: &ModCacheIndex) -> FxHashSet<String> {
+    let mut seen: FxHashMap<String, (f64, bool, bool, bool)> = FxHashMap::default();
+    for entry in &cache.entries {
+        let (norm, nums) = normalize_numbers(&entry.text.trim().trim_end_matches('.').to_ascii_lowercase());
+        let [own] = entry.mods.as_slice() else { continue };
+        let written = nums.iter().any(|n| (n - own.value.abs()).abs() < 1e-6);
+        let known = seen.entry(norm).or_insert((own.value, true, false, false));
+        known.1 &= own.value == known.0;
+        known.2 |= written;
+        known.3 |= !written;
+    }
+    seen.into_iter().filter(|(_, (_, same, written, unwritten))| *same && *written && *unwritten).map(|(norm, _)| norm).collect()
 }
 
 fn matching_number(nums: &[f64], value: f64, bound: &[usize]) -> Option<usize> {

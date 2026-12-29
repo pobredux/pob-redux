@@ -51,12 +51,14 @@ struct Tally {
     ignite: Strongest,
     burning_ground: Strongest,
     caustic_ground: Strongest,
+    corrupting_blood: Strongest,
     poison: f64,
     best_poison: Strongest,
     gas_cloud: Strongest,
     necrotic_poison: f64,
     impale: f64,
     skill_dot: f64,
+    decay: f64,
     cull: f64,
 }
 
@@ -71,7 +73,8 @@ impl Tally {
         self.add_hits(name, out.hit_dps, count);
         self.bleed.offer(out.bleed_dps, name);
         self.ignite.offer(out.ignite_dps, name);
-        self.skill_dot += out.skill_dot_dps * dot_count;
+        self.skill_dot += (out.skill_dot_dps - out.decay_dps) * dot_count;
+        self.decay += out.decay_dps;
         self.cull = self.cull.max(out.hit_source.own_cull_multiplier);
     }
 
@@ -89,6 +92,7 @@ impl Tally {
         let poison = self.poison.min(DOT_DPS_CAP);
         let dots = [
             ("Best Bleed DPS", self.bleed.dps, Some(self.bleed.source)),
+            ("Corrupting Blood DPS", self.corrupting_blood.dps, Some(self.corrupting_blood.source)),
             ("Best Ignite DPS", self.ignite.dps, Some(self.ignite.source)),
             ("Best Burning Ground DPS", self.burning_ground.dps, Some(self.burning_ground.source)),
             ("Full Poison DPS", poison, None),
@@ -96,6 +100,7 @@ impl Tally {
             ("Best Gas Cloud DPS", self.gas_cloud.dps, Some(self.gas_cloud.source)),
             ("Necrotic Poison DPS", self.necrotic_poison, None),
             ("Best Caustic Ground DPS", self.caustic_ground.dps, Some(self.caustic_ground.source)),
+            ("Full Decay DPS", self.decay, None),
             ("Full DoT DPS", self.skill_dot, None),
         ];
         let dot = dots.iter().map(|(_, dps, _)| dps).sum::<f64>().min(DOT_DPS_CAP);
@@ -257,7 +262,16 @@ pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) 
                 }
             }
             let stacks = matches!(base.skill.dot_rule, DotRule::PerUse);
-            tally.add(name, &out, own_count, if stacks { own_count } else { 1.0 });
+            let is_corrupting_blood = matches!(base.skill.dot_rule, DotRule::CorruptingBlood);
+            let dot_count = match (is_corrupting_blood, stacks) {
+                (true, _) => 0.0,
+                (false, true) => own_count,
+                (false, false) => 1.0,
+            };
+            tally.add(name, &out, own_count, dot_count);
+            if is_corrupting_blood {
+                tally.corrupting_blood.offer(out.skill_dot_dps, name);
+            }
             tally.add_poison(build.game, base.skill.poison_pile, name, out.poison_dps, own_count);
             if build.game == Game::Poe1 {
                 tally.impale += out.impale_dps * own_count;

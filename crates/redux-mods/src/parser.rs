@@ -102,6 +102,12 @@ pub struct ModParser {
 }
 
 const EXTRA_STATS: &[&str] = &[
+    "ChillBase",
+    "ChillOverride",
+    "ClawCritChanceAppliesToMinions",
+    "ClawCritMultiplierAppliesToMinions",
+    "FocusCooldownRecovery",
+    "GeneralsCryDoubleMaxCount",
     "ArchonEffect",
     "ArchonGrant:CritChance",
     "ArchonGrant:CritMultiplier",
@@ -950,6 +956,7 @@ impl ModParser {
             "ShockOverride" => out.push(s.shock_override),
             "ShockBase" => out.push(s.shock_base),
             "ShockMinimum" => out.push(s.shock_minimum),
+            "IronWill" => out.push(s.iron_will),
             "EnemyShockEffect" | "EnemyShockMagnitude" => out.push(s.enemy_shock_effect),
             "Enemy:HasMalediction" => out.push(s.enemy_malediction),
             "Enemy:HasMaddeningPresence" => out.push(s.enemy_maddening_presence),
@@ -1483,7 +1490,7 @@ impl ModParser {
             "FarShot" => out.push(s.far_shot),
             "Omni" => out.push(s.omni),
             "Omniscience" => out.push(s.omni_enabled),
-            "Condition:Onslaught" => out.push(s.onslaught_flag),
+            "Onslaught" | "Condition:Onslaught" => out.push(s.onslaught_flag),
             "Condition:CanWither" => out.push(s.can_wither),
             "WitheredAddsChaosHitDamageTaken" => out.push(s.withered_adds_chaos_hit_taken),
             "WitheredAddsFireHitDamageTaken" => out.push(s.withered_adds_fire_hit_taken),

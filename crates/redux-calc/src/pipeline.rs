@@ -321,13 +321,13 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
     let mirage_impale_dps = per_hit(|o| o.mirage_impale_dps);
     let strongest = |ailment: usize, f: fn(&CalcOutput) -> f64| {
         let (high, low) = (f(&main).max(f(&off)), f(&main).min(f(&off)));
-        let top_share = if low <= 0.0 { 1.0 } else { (1.0 / off.hit_source.stack_limits[ailment].max(1.0)).min(1.0) };
+        let top_share = if low <= 0.0 { 1.0 } else { off.hit_source.strongest_share[ailment] };
         high * top_share + low * (1.0 - top_share)
     };
     let [bleed_dps, ignite_dps, poison_dps] = if game == Game::Poe1 {
         [
-            main.bleed_dps.max(off.bleed_dps),
-            main.ignite_dps.max(off.ignite_dps),
+            strongest(0, |o| o.bleed_dps),
+            strongest(1, |o| o.ignite_dps),
             (main.poison_dps + off.poison_dps) * share,
         ]
     } else {
@@ -345,7 +345,7 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         / weight_total.max(1e-9);
     let skill_dot = main.total_dot_dps - main.bleed_dps - main.ignite_dps - main.poison_dps - ground_dps(&main);
     let every_stack = |ailment: usize, f: fn(&CalcOutput) -> f64, shown: f64| {
-        let stacks = game == Game::Poe2 && off.hit_source.stack_limits[ailment] > 1.0;
+        let stacks = game == Game::Poe2 && off.hit_source.strongest_share[ailment] < 1.0;
         if stacks { (f(&main) + f(&off)) / 2.0 } else { shown }
     };
     let all_ignites = every_stack(1, |o| o.ignite_dps, ignite_dps);
@@ -1228,7 +1228,11 @@ fn calculate_hand<B: BreakdownSink>(
 
     ctx.set_stat_value(s.life_unreserved, life_unreserved);
     if life > 0.0 {
-        ctx.set_stat_value(s.life_reserved_pct, (life_reserved / life * 100.0).min(100.0));
+        let shown = match base.reservation.main_skill_life {
+            Some((pct, flat)) => (pct + flat / life * 100.0).floor(),
+            None => life_reserved / life * 100.0,
+        };
+        ctx.set_stat_value(s.life_reserved_pct, shown.min(100.0));
     }
     if mana > 0.0 {
         ctx.set_stat_value(s.mana_reserved_pct, mana_reserved / mana * 100.0);
@@ -1653,7 +1657,7 @@ fn calculate_hand<B: BreakdownSink>(
     let acc_base = dex_accuracy + ((lvl - 1.0) * r.acc_per_level);
     let accuracy = store.calc_value(s.accuracy, acc_base, &ctx, sink).round();
     ctx.set_stat_value(s.accuracy, accuracy);
-    if let Some(cond) = base.accuracy_over_life[usize::from(is_off_hand)] {
+    if let Some(cond) = base.accuracy_over_life[usize::from(ctx.condition(conds.off_hand_attack))] {
         ctx.set_condition(cond, accuracy > life);
     }
     if base.enemy.is_boss && store.flag(s.reveals_weaknesses, &ctx) {
@@ -2484,7 +2488,8 @@ fn calculate_hand<B: BreakdownSink>(
     let eff = skill.damage_effectiveness;
     let eb_min = store.sum(ModType::Base, s.energy_blade_min, &ctx, sink);
     let eb_max = store.sum(ModType::Base, s.energy_blade_max, &ctx, sink);
-    let use_energy_blade = skill.is_attack && eb_max > 0.0;
+    let uses_shield = !is_off_hand && ctx.condition(conds.off_hand_attack);
+    let use_energy_blade = skill.is_attack && eb_max > 0.0 && !uses_shield;
     let eb_mult = if use_energy_blade {
         store.more(s.energy_blade_damage, &ctx, sink) * eff
     } else {
@@ -2588,6 +2593,7 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let mut pool_damage = [0.0; 5];
     pool_damage[CHAOS] = life * skill.life_as_base_chaos + energy_shield * skill.es_as_base_chaos;
+    pool_damage[LIGHT] = (mana * skill.mana_as_base_lightning).ceil();
     pool_damage[CHAOS] += (life_unreserved * skill.sacrificed_life_as_chaos).floor() * eff;
     if let Some(rule) = &skill.rule {
         let (kind, amount) = rule.added_base(&skill.skill_id, life, mana_unreserved);
@@ -2853,6 +2859,9 @@ fn calculate_hand<B: BreakdownSink>(
         1.0 / skill.use_time_override
     } else if skill.min_channel_time > 0.0 && skill.is_channeled && !skill.has_own_channel_time {
         speed.min(1.0 / skill.min_channel_time)
+    } else if base.game == Game::Poe1 && !skill.is_channeled {
+        let repeats = if skill.never_repeats { 0.0 } else { store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0) };
+        speed.min(SERVER_TICK_RATE * (1.0 + repeats))
     } else {
         speed
     };
@@ -3061,11 +3070,13 @@ fn calculate_hand<B: BreakdownSink>(
                 1.0 / (casts / speed.max(1e-9)).max(skill.min_channel_time)
             }
             HitCadence::Casts(casts) => speed / casts,
+            HitCadence::OwnCooldown if use_interval > 0.0 => 1.0 / use_interval,
+            HitCadence::OwnCooldown => speed,
             HitCadence::CastSpeed(time) => (1.0 + speed_inc / 100.0).max(0.0) * speed_more / time,
         }
     } else if hit_interval > 0.0 {
         1.0 / hit_interval
-    } else if skill.is_brand && skill.brand_base_freq > 0.0 && !(base.game == Game::Poe1 && skill.trigger_rate.is_some()) {
+    } else if skill.is_brand && skill.brand_base_freq > 0.0 {
         let b_inc = speed_inc + store.sum(ModType::Inc, s.brand_activation_freq, &ctx, sink);
         let b_more = store.more(s.brand_activation_freq, &ctx, sink);
         ((1.0 / skill.brand_base_freq) * (1.0 + b_inc / 100.0).max(0.05) * b_more).max(0.05)
@@ -3171,6 +3182,9 @@ fn calculate_hand<B: BreakdownSink>(
         }
     });
     let pact_uptime = |p: &crate::skill_eval::Pact| {
+        if skill.no_use_time {
+            return 1.0;
+        }
         let cast_rate = p.base_cast_rate
             * (1.0 + (p.cast_speed_inc + buffed_cast_speed) / 100.0).max(0.0)
             * p.cast_speed_more
@@ -3304,6 +3318,60 @@ fn calculate_hand<B: BreakdownSink>(
 
     let block_extra_fire =
         block_chance * store.sum(ModType::Base, s.all_as_extra_fire_per_block, &ctx, sink) / 100.0;
+    // PoB takes shock and scorch from the player only, whatever the minion inflicts.
+    let is_poe1_minion = base.game == Game::Poe1 && base.combat.withered_by_summoner.is_some();
+    let poe1_shock_effect = {
+        let own_hit_shocks = !store.flag(s.cannot_shock, &ctx) && store.flag(s.checks_highest_damage, &ctx);
+        let mut inc = 0.0;
+        store.for_each_matching(s.enemy_shock_effect, ModType::Inc, &unscoped, |value, source| {
+            if own_hit_shocks || !SKILL_SOURCES.contains(&source) {
+                inc += value;
+            }
+        });
+        if store.flag(s.mana_applies_to_shock, &ctx) {
+            let improved = store.highest(s.mana_shock_share, &ctx);
+            let share = if improved > 0.0 { improved / 100.0 } else { 1.0 };
+            store.for_each_matching(s.mana, ModType::Inc, &unscoped, |value, source| {
+                if !SKILL_SOURCES.contains(&source) {
+                    inc += (value * share).floor();
+                }
+            });
+        }
+        1.0 + inc / 100.0
+    };
+    let guaranteed_shock = if is_poe1_minion {
+        base.combat.shocked_by_summoner
+    } else if base.game == Game::Poe1 {
+        let from_hits = store.largest_base(s.shock_base, &ctx) * poe1_shock_effect;
+        from_hits.max(store.largest_base(s.shock_override, &ctx))
+    } else {
+        let inflicted = if ctx.condition(conds.enemy_shocked) { 20.0 } else { 0.0 };
+        let magnitude = ailment_magnitude_mod(base, &store, s.enemy_shock_effect, &without_crit(&ctx), sink);
+        (inflicted * magnitude).max(store.largest_base(s.shock_override, &ctx))
+    };
+    let minimum_shock = if ctx.condition(conds.enemy_shocked) {
+        let effect = match base.game {
+            Game::Poe1 => poe1_shock_effect,
+            Game::Poe2 => ailment_magnitude_mod(base, &store, s.enemy_shock_effect, &without_crit(&ctx), sink),
+        };
+        store.sum(ModType::Base, s.shock_minimum, &ctx, sink) * effect
+    } else {
+        0.0
+    };
+    let guaranteed_shock = guaranteed_shock.max(minimum_shock);
+    let shock_inc = if guaranteed_shock > 0.0 {
+        let max = store.override_val(s.shock_max, &ctx, sink).unwrap_or(if base.game == Game::Poe1 { 50.0 } else { 100.0 });
+        let max = max + store.sum(ModType::Base, s.shock_max, &ctx, sink);
+        guaranteed_shock.max(base.combat.shock_val.unwrap_or(0.0)).min(max).floor()
+    } else if ctx.condition(conds.enemy_shocked) {
+        let max = store.override_val(s.shock_max, &ctx, sink).unwrap_or(f64::MAX);
+        base.combat.shock_val.unwrap_or(0.0).min(max)
+    } else {
+        0.0
+    };
+    if let Some(stat) = base.shock_multiplier {
+        ctx.set_stat_value(stat, shock_inc);
+    }
     let ailment_ctx = ctx.clone();
     if pass.only_crits() {
         ctx.set_condition(conds.crit_cond, true);
@@ -3351,6 +3419,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         1.0
     };
+    let rage_flag = if store.flag(s.rage_spell_damage, &ctx) { ModFlags::SPELL } else { ModFlags::ATTACK };
     let rage_affects_skill = if store.flag(s.rage_spell_damage, &ctx) { skill.is_spell } else { skill.flags.contains(ModFlags::ATTACK) };
     let rage_more = if rage_effect_stacks > 0.0 && rage_affects_skill {
         1.0 + rage_effect_stacks / 100.0
@@ -3480,13 +3549,7 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     });
 
-    let can_exert = base.game == Game::Poe1
-        && skill.is_attack
-        && skill.flags.contains(ModFlags::MELEE)
-        && !skill.is_channeled
-        && !skill.is_triggered
-        && !skill.never_exertable
-        && !skill.flags.contains(ModFlags::TOTEM);
+    let can_exert = skill.can_be_exerted(base.game);
     let exert_uptime = |w: &crate::skill_eval::ExertingWarcry| {
         if !can_exert || w.gate.is_some_and(|gate| !ctx.condition(gate)) {
             return 0.0;
@@ -3684,54 +3747,9 @@ fn calculate_hand<B: BreakdownSink>(
     let ele_more = store.more_with(s.elemental_damage, &ctx, 1.0, eo_ele_more, sink);
     let ele_pen = store.sum(ModType::Base, s.elemental_penetration, &ctx, sink);
 
-    let poe1_shock_effect = {
-        let own_hit_shocks = !store.flag(s.cannot_shock, &ctx) && store.flag(s.checks_highest_damage, &ctx);
-        let mut inc = 0.0;
-        store.for_each_matching(s.enemy_shock_effect, ModType::Inc, &unscoped, |value, source| {
-            if own_hit_shocks || !SKILL_SOURCES.contains(&source) {
-                inc += value;
-            }
-        });
-        if store.flag(s.mana_applies_to_shock, &ctx) {
-            let improved = store.highest(s.mana_shock_share, &ctx);
-            let share = if improved > 0.0 { improved / 100.0 } else { 1.0 };
-            store.for_each_matching(s.mana, ModType::Inc, &unscoped, |value, source| {
-                if !SKILL_SOURCES.contains(&source) {
-                    inc += (value * share).floor();
-                }
-            });
-        }
-        1.0 + inc / 100.0
-    };
-    let guaranteed_shock = if base.game == Game::Poe1 {
-        let from_hits = store.largest_base(s.shock_base, &ctx) * poe1_shock_effect;
-        from_hits.max(store.largest_base(s.shock_override, &ctx))
-    } else {
-        let inflicted = if ctx.condition(conds.enemy_shocked) { 20.0 } else { 0.0 };
-        let magnitude = ailment_magnitude_mod(base, &store, s.enemy_shock_effect, &without_crit(&ctx), sink);
-        (inflicted * magnitude).max(store.largest_base(s.shock_override, &ctx))
-    };
-    let minimum_shock = if ctx.condition(conds.enemy_shocked) {
-        let effect = match base.game {
-            Game::Poe1 => poe1_shock_effect,
-            Game::Poe2 => ailment_magnitude_mod(base, &store, s.enemy_shock_effect, &without_crit(&ctx), sink),
-        };
-        store.sum(ModType::Base, s.shock_minimum, &ctx, sink) * effect
-    } else {
-        0.0
-    };
-    let guaranteed_shock = guaranteed_shock.max(minimum_shock);
-    let shock_inc = if guaranteed_shock > 0.0 {
-        let max = store.override_val(s.shock_max, &ctx, sink).unwrap_or(if base.game == Game::Poe1 { 50.0 } else { 100.0 });
-        let max = max + store.sum(ModType::Base, s.shock_max, &ctx, sink);
-        guaranteed_shock.max(base.combat.shock_val.unwrap_or(0.0)).min(max).floor()
-    } else if ctx.condition(conds.enemy_shocked) {
-        let max = store.override_val(s.shock_max, &ctx, sink).unwrap_or(f64::MAX);
-        base.combat.shock_val.unwrap_or(0.0).min(max)
-    } else {
-        0.0
-    };
-    let scorch = if base.game == Game::Poe1 {
+    let scorch = if is_poe1_minion {
+        base.combat.scorched_by_summoner
+    } else if base.game == Game::Poe1 {
         let mut inc = 0.0;
         store.for_each_matching(s.enemy_scorch_effect, ModType::Inc, &ailment_ctx, |value, source| {
             if !SKILL_SOURCES.contains(&source) {
@@ -3744,7 +3762,6 @@ fn calculate_hand<B: BreakdownSink>(
         let stacks = if store.flag(s.scorch_can_stack, &ctx) { base.combat.scorch_stacks.clamp(1.0, 2.0) } else { 1.0 };
         from_hits
             .max(store.largest_base(s.scorch_override, &ctx))
-            .max(base.combat.scorched_by_summoner)
             .max(configured)
             .min(30.0)
             .floor()
@@ -3865,7 +3882,7 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     };
     let (wither_hit_inc, wither_fire_hit_inc, wither_dot_inc) = match base.game {
-        Game::Poe1 => (withered_inc, 0.0, 0.0),
+        Game::Poe1 => (withered_inc.max(base.combat.withered_by_summoner.unwrap_or_default().0), 0.0, 0.0),
         Game::Poe2 if base.combat.withered_by_summoner.is_some() => base.combat.withered_by_summoner.unwrap_or_default(),
         Game::Poe2 if minion_withers => (0.0, 0.0, withered_inc),
         Game::Poe2 => (
@@ -4541,7 +4558,7 @@ fn calculate_hand<B: BreakdownSink>(
     let fire_dot_enemy_res = if store.flag(s.ramako_fire_dot_res, &ctx) {
         -20.0
     } else {
-        resist_or_override(s.enemy_fire_resist, &ailment_ctx, summed_enemy_fire_res, sink)
+        capped_resist(base.enemy.fire_resist, resist_or_override(s.enemy_fire_resist, &ailment_ctx, summed_enemy_fire_res, sink))
     };
     let totem_count = if skill.flags.contains(ModFlags::TOTEM) {
         match base.game {
@@ -4578,11 +4595,6 @@ fn calculate_hand<B: BreakdownSink>(
                 * store.more(s.enemy_dot_taken, &hit, sink)
                 * open_weakness_more;
             let expiry = store.more(s.enemy_buff_expire, &ctx, sink);
-            let expiry = if expiry >= 1.0 && store.flag(s.temporal_chains_on_hit, &ctx) {
-                0.60
-            } else {
-                expiry
-            };
             let ruthless = store.sum(ModType::Base, s.ruthless_ailment_more, &ctx, sink).max(0.0);
             Poe1Ailments {
                 store: &store,
@@ -4615,6 +4627,7 @@ fn calculate_hand<B: BreakdownSink>(
                     None => hit_rate_for_dps,
                 },
                 dps_mult: own_dps_mult / skill.mirage_count * dps_mod * brand_attached_mult,
+                copies: skill.mirage_count,
                 totems: totem_count,
                 duration_mult: 1.0 / expiry.max(0.25),
             }
@@ -4880,7 +4893,7 @@ fn calculate_hand<B: BreakdownSink>(
             freeze_buildup,
             freeze_duration_mult,
             energy_more: store.more(s.energy_generated_from_skill, &ctx, sink),
-            stack_limits: [1.0; 3],
+            strongest_share: [1.0; 3],
             cull_multiplier: 1.0,
             own_cull_multiplier: 1.0,
             poison_unmitigated: 0.0,
@@ -5062,11 +5075,13 @@ fn calculate_hand<B: BreakdownSink>(
         DotRule::Sustained { max } => (speed * skill_duration).floor().min(max).max(1.0),
         _ => 1.0,
     };
+    let dot_rage_more = if dot_ctx.flags.contains(rage_flag) { 1.0 + rage_effect_stacks / 100.0 } else { 1.0 };
     let dot_arcane_surge_more =
         if base.game == Game::Poe1 && skill.spell_damage_applies_to_dot { arcane_surge_more } else { 1.0 };
     dot_ctx.set_stat_value(s.duration, skill_duration);
     let mut skill_dot_dps = 0.0;
-    for dot in dot_types.iter().filter(|d| deals_dot && d.base > 0.0) {
+    let mut decay_dps = 0.0;
+    for (kind, dot) in dot_types.iter().enumerate().filter(|(_, d)| deals_dot && d.base > 0.0) {
         let element = [s.phys_damage, s.lightning_damage, s.cold_damage, s.fire_damage, s.chaos_damage].iter().position(|&d| d == dot.damage);
         if element.is_some_and(|i| deals[i] == 0.0) {
             continue;
@@ -5080,7 +5095,7 @@ fn calculate_hand<B: BreakdownSink>(
             + brand_dmg_inc
             + transfig_mind_inc
             + if dot_ctx.flags.contains(ModFlags::SPELL) { transfig_soul_inc + evasion_to_spell_inc } else { 0.0 };
-        let mut more = store.more_with(s.damage, &dot_ctx, dot_pact_more, frenzy_more * dot_arcane_surge_more, sink)
+        let mut more = store.more_with(s.damage, &dot_ctx, dot_pact_more, frenzy_more * dot_arcane_surge_more * dot_rage_more, sink)
             * store.skill_more_with(s.damage, &dot_ctx, dot_stages)
             * store.more(dot.damage, &dot_ctx, sink);
         if dot.elemental {
@@ -5106,7 +5121,7 @@ fn calculate_hand<B: BreakdownSink>(
         }
         let taken_inc =
             dot.taken_inc + wither_dot_inc - hit_only_taken + store.sum(ModType::Inc, s.enemy_dot_taken, &dot_ctx, sink);
-        skill_dot_dps += dot.base
+        let dps = dot.base
             * (1.0 + inc / 100.0).max(0.0)
             * more
             * (1.0 + multiplier / 100.0)
@@ -5116,12 +5131,32 @@ fn calculate_hand<B: BreakdownSink>(
             * enemy_taken(dot.taken, taken_inc, sink)
             * store.more(s.enemy_dot_taken, &dot_ctx, sink)
             * dot.dps_mult;
+        skill_dot_dps += dps;
+        if kind + 1 == dot_types.len() {
+            decay_dps = dps;
+        }
     }
 
+    if base.game == Game::Poe1 {
+        skill_dot_dps *= match skill.dot_rule {
+            DotRule::RisingBrand { period, max_stages, per_stage, end_duration } if period > 0.0 && skill_duration > 0.0 => {
+                let slowed = 1.0 / store.more(s.enemy_buff_expire, &ctx, sink).max(0.25);
+                let freq_inc = speed_inc + store.sum(ModType::Inc, s.brand_activation_freq, &ctx, sink);
+                let step = period / (1.0 + freq_inc / 100.0).max(0.05) / store.more(s.brand_activation_freq, &ctx, sink).max(0.05);
+                let attached = skill_duration * slowed;
+                let stages = (attached / step).floor().min(max_stages);
+                let at_max = (attached - stages * step).max(0.0);
+                let average = (stages * (stages - 1.0) / 2.0 * step + stages * at_max) / attached;
+                let lingers = (end_duration * skill_duration_mod * slowed * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
+                brand_attached_mult * (1.0 + average * per_stage) + (lingers / attached).min(1.0) * (1.0 + stages * per_stage)
+            }
+            _ => brand_attached_mult,
+        };
+    }
     let mut skill_ground = [0.0, 0.0];
     let mut mirage_dot_dps = 0.0;
     match skill.dot_rule {
-        DotRule::Single | DotRule::Sustained { .. } => {}
+        DotRule::Single | DotRule::Sustained { .. } | DotRule::RisingBrand { .. } | DotRule::CorruptingBlood => {}
         DotRule::PerUse => {
             skill_dot_dps *= speed * skill_duration * own_dps_mult;
             mirage_dot_dps = (skill_dot_dps * summoned_copies).min(DOT_DPS_CAP);
@@ -5189,6 +5224,7 @@ fn calculate_hand<B: BreakdownSink>(
         resists: resists_like_yours,
         withered,
         scorch,
+        shock: if base.game == Game::Poe1 { shock_inc } else { 0.0 },
         sap,
         granted_resists: {
             let share = store.sum(ModType::Base, s.resists_to_minions, &ctx, sink) / 100.0;
@@ -5202,6 +5238,7 @@ fn calculate_hand<B: BreakdownSink>(
     let minion_combined_dps = minion.as_ref().map_or(0.0, |out| out.combined_dps);
 
     CalcOutput {
+        buffed_cast_speed,
         str_stat: str_val,
         dex_stat: dex_val,
         int_stat: int_val,
@@ -5271,11 +5308,15 @@ fn calculate_hand<B: BreakdownSink>(
         mirage_dot_dps: if deals_nothing { 0.0 } else { mirage_dot_dps },
         mirage_skill_dot_dps: if deals_nothing { 0.0 } else { mirage_skill_dot_dps },
         skill_dot_dps: if deals_nothing { 0.0 } else { skill_dot_dps },
+        decay_dps: if deals_nothing { 0.0 } else { decay_dps },
         combined_dps,
         minion_combined_dps,
         minion: minion.map(Box::new),
         hit_source: HitSource {
-            stack_limits: [1.0, ignite_stacks_max, poison_stacks_max],
+            strongest_share: match base.game {
+                Game::Poe1 => [poe1_ailments.bleed_share, poe1_ailments.ignite_share, 1.0],
+                Game::Poe2 => [1.0, 1.0 / ignite_stacks_max.max(1.0), 1.0 / poison_stacks_max.max(1.0)],
+            },
             poison_unmitigated,
             cull_multiplier: cull_mult,
             own_cull_multiplier: 1.0 / (1.0 - cull_pct / 100.0),
@@ -5373,7 +5414,9 @@ struct Poe1AilmentRules {
 #[derive(Default)]
 struct Poe1AilmentDps {
     ignite: f64,
+    ignite_share: f64,
     bleed: f64,
+    bleed_share: f64,
     poison: f64,
     poison_chance: f64,
     burning_ground: f64,
@@ -5406,6 +5449,7 @@ struct Poe1Ailments<'a> {
     crit_chance: f64,
     hit_chance: f64,
     hit_rate: f64,
+    copies: f64,
     dps_mult: f64,
     totems: f64,
     duration_mult: f64,
@@ -5584,8 +5628,8 @@ impl Poe1Ailments<'_> {
 
         let ground_share = |stat, sink: &mut B| store.override_val(stat, ctx, sink).unwrap_or(0.0) / 100.0;
 
-        let (ignite, burning_ground) = if store.flag(s.cannot_ignite, ctx) {
-            (0.0, 0.0)
+        let (ignite, ignite_share, burning_ground) = if store.flag(s.cannot_ignite, ctx) {
+            (0.0, 1.0, 0.0)
         } else {
             let on_hit = if rules.always_ignite {
                 1.0
@@ -5641,11 +5685,11 @@ impl Poe1Ailments<'_> {
                 } else {
                     (1.0 - rules.fire_resist / 100.0) * self.taken(&p.ctx, s.enemy_fire_taken, 0.0, sink)
                 };
-            (single * active, single * ground_share(s.ignite_as_ground, sink))
+            (single * active, active / max_stacks, single * ground_share(s.ignite_as_ground, sink))
         };
 
-        let bleed = if !rules.is_attack || store.flag(s.cannot_bleed, ctx) {
-            0.0
+        let (bleed, bleed_share) = if !rules.is_attack || store.flag(s.cannot_bleed, ctx) {
+            (0.0, 1.0)
         } else {
             let chances = self.crit_rules(
                 chance(s.bleed_chance, s.enemy_self_bleed_chance, ctx, sink),
@@ -5676,12 +5720,13 @@ impl Poe1Ailments<'_> {
                 .max(1.0);
             let base = if rules.enemy_moving { 2.10 } else { 0.70 };
             let (source, active) = self.strongest(&p, chances, max_stacks, self.totems);
-            source
+            let dps = source
                 * active
                 * base
                 * taken_as_bleed
                 * self.magnitude(&p, sink)
-                * self.taken(&p.ctx, s.enemy_phys_taken, 0.0, sink)
+                * self.taken(&p.ctx, s.enemy_phys_taken, 0.0, sink);
+            (dps, active / max_stacks)
         };
 
         let (poison, caustic_ground, poison_chance) = if store.flag(s.cannot_poison, ctx) {
@@ -5723,7 +5768,7 @@ impl Poe1Ailments<'_> {
                     + store.sum(ModType::Base, s.additional_poison_stacks, &stack_ctx, sink)
             };
             let chance = chances.0 * (1.0 - self.crit_chance) + chances.1 * self.crit_chance;
-            let mut stacks = self.hit_chance * chance * applied * self.dps_mult;
+            let mut stacks = self.hit_chance * chance * applied * self.dps_mult * self.copies;
             if self.hit_rate > 0.0 {
                 let duration = self.profile(&kind, non_poisoned, sink).duration * rules.base_poison_duration;
                 stacks *= duration * self.hit_rate;
@@ -5751,7 +5796,9 @@ impl Poe1Ailments<'_> {
 
         Poe1AilmentDps {
             ignite: ignite.min(DOT_DPS_CAP),
+            ignite_share,
             bleed: bleed.min(DOT_DPS_CAP),
+            bleed_share,
             poison: poison.min(DOT_DPS_CAP),
             poison_chance,
             burning_ground: burning_ground.min(DOT_DPS_CAP),

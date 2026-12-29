@@ -2,7 +2,7 @@ use redux_core::{Build, Game, Gem, Item, SocketGroup};
 use redux_data::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{normalize_numbers, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
-use crate::skill_scope::{SupportGem, best_of_each, compatible_supports};
+use crate::skill_scope::{accepted_supports, SupportGem, best_of_each, compatible_supports};
 
 const MATCHING_SOCKET_QUALITY: f64 = 10.0;
 
@@ -100,6 +100,10 @@ impl<'a> GemRanker<'a> {
         }
         self.skills
             .gem_for_variant(gem.variant_id.as_deref(), &eff.id)
+            .or_else(|| {
+                let alternate = gem.variant_id.as_deref()?.strip_prefix("Vaal")? == eff.id;
+                self.skills.gems_by_id.get(&gem.gem_id).filter(|_| alternate)
+            })
             .or_else(|| self.skills.gem_for_effect(&gem.gem_id, &eff.id))
     }
 
@@ -240,6 +244,20 @@ impl<'a> GemRanker<'a> {
         }
     }
 
+    pub(crate) fn add_granted_supports(&self, eff: &GrantedEffectDef, supports: &mut Vec<SupportGem<'a>>) {
+        let slot = self.group.slot.as_deref();
+        let mut granted = crate::skill_eval::socketed_item_supported_by_gems(self.build, slot, self.skills);
+        let source = self.group.source.as_deref();
+        granted.extend(crate::skill_eval::supports_granted_elsewhere(self.remote_supports, slot, source, self.skills));
+        let linked: Vec<&GrantedEffectDef> = supports.iter().map(|own| own.eff).chain(granted.iter().map(|(_, sup)| *sup)).collect();
+        let accepted = accepted_supports(self.build.game, eff, &linked).split_off(supports.len());
+        for ((level, sup), accepted) in granted.into_iter().zip(accepted) {
+            if accepted && !supports.iter().any(|own| own.eff.id == sup.id) {
+                supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0.into() } });
+            }
+        }
+    }
+
     fn supports_of_gem(&self, gem: &Gem, eff: &GrantedEffectDef) -> Vec<(&'a Gem, &'a GrantedEffectDef)> {
         let own = compatible_supports(self.build.game, self.skills, self.group, gem, eff);
         let mut found: Vec<(&Gem, &GrantedEffectDef)> = own.collect();
@@ -269,11 +287,12 @@ impl<'a> GemRanker<'a> {
         if !self.matches(info, eff, "grants_active_skill") {
             return rank;
         }
-        let supports = best_of_each(
+        let mut supports = best_of_each(
             self.supports_of_gem(gem, eff)
                 .into_iter()
                 .map(|(sup_gem, eff)| SupportGem { eff, rank: self.rank(sup_gem, eff, ctx, mod_db) }),
         );
+        self.add_granted_supports(eff, &mut supports);
         let visible = supports.iter().filter(|sup| !sup.eff.hidden).count();
         let (mut level, mut quality) = (0.0, 0.0);
         for &SupportGem { eff: sup_eff, rank: sup } in &supports {

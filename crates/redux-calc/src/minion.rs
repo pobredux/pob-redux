@@ -9,6 +9,7 @@ use crate::gear_state::{squire_can_hold, Hands};
 use crate::gem_level::{highest_level_at, GemRanker};
 use crate::link_trigger::LinkTrigger;
 use crate::skill_eval::{config_checked, config_number, push_skill_mod, resolve_main_active_skill, weapon_class_flags, LocalWeaponStats, ReservationSummary};
+use crate::skill_scope::scale_buff_value;
 use crate::{CalcOutput, SkillInput};
 
 const LIFE_TO_TOUGHNESS: &str = "combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%";
@@ -75,9 +76,11 @@ pub struct MinionBase {
     pub enemy_conds: Vec<CondId>,
     pub shared_counts: Vec<StatId>,
     pub guardian: bool,
+    pub spectre: Option<u32>,
     pub companion: bool,
     pub hidden: Option<CondId>,
     pub life_adds_toughness: bool,
+    pub claw_crit: [(StatId, StatId, ModType); 2],
 }
 
 pub(crate) struct Summoning<'a> {
@@ -481,7 +484,8 @@ pub(crate) fn minion_base(
 
     let mut mod_db = ModDb::default();
     if let Some(worn) = &worn {
-        let shared_debuffs = if summon.summoner.starts_with("AnimateGuardian") { s.enemy_side().to_vec() } else { Vec::new() };
+        let mut shared_debuffs = if summon.summoner.starts_with("AnimateGuardian") { s.enemy_side().to_vec() } else { Vec::new() };
+        shared_debuffs.retain(|stat| ![s.enemy_fire_exposure, s.enemy_cold_exposure, s.enemy_lightning_exposure].contains(stat));
         let own_mods = worn.mod_db.clone().into_modifiers().into_iter().filter(|m| {
             [ITEM_SOURCES, KEYSTONE_SOURCES, SHRINE_SOURCES].iter().any(|own| own.contains(&m.source_id)) && m.stat.minion_stat().is_none() && !shared_debuffs.contains(&m.stat)
         });
@@ -651,7 +655,11 @@ pub(crate) fn minion_base(
     player.mod_db = player_db;
     let shared_counts = parser.named_multiplier("GrandSpectrum").into_iter().collect();
     let guardian = summon.summoner.starts_with("AnimateGuardian");
-    Some(MinionBase { base, enemy_conds, shared_counts, guardian, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness })
+    let spectre = summon.summoner.starts_with("RaiseSpectre").then(|| crate::skill_eval::NOT_ON_CASTER + build.main_socket_group);
+    Some(MinionBase { base, enemy_conds, shared_counts, guardian, spectre, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness, claw_crit: [
+        (parser.extra_stat("ClawCritChanceAppliesToMinions"), parser.stats.crit_chance, ModType::Inc),
+        (parser.extra_stat("ClawCritMultiplierAppliesToMinions"), parser.stats.crit_multiplier, ModType::Base),
+    ] })
 }
 
 impl CalcedBase {
@@ -707,7 +715,8 @@ impl CalcedBase {
                 self.mod_db.add(Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE));
             }
         }
-        let Some(weapon) = summoner.main_weapon.filter(|_| !weapon_sources.is_empty()) else {
+        let rallied = summoner.reservation.rallied_minions;
+        let Some(weapon) = summoner.main_weapon.filter(|_| !weapon_sources.is_empty() || rallied.is_some()) else {
             return;
         };
         let mut shares: Vec<(u32, f64)> = Vec::new();
@@ -733,6 +742,14 @@ impl CalcedBase {
             (s.chaos_max, weapon.chaos_max),
         ];
         let added = added.into_iter().filter(|(_, damage)| *damage > 0.0);
+        if let Some(rally) = rallied {
+            self.mod_db.extend(added.clone().map(|(stat, damage)| {
+                let gained = scale_buff_value("Damage", damage * rally.weapon_damage_pct / 100.0, rally.effect);
+                Modifier::new(stat, ModType::Base, gained)
+                    .with_flags(ModFlags::empty(), KeywordFlags::ATTACK)
+                    .with_source(350_000)
+            }));
+        }
         self.mod_db.extend(added.map(|(stat, damage)| {
             let gained = shares.iter().map(|(_, share)| (damage * share / 100.0).ceil()).sum();
             Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE)
@@ -744,6 +761,7 @@ pub(crate) struct SharedEnemy {
     pub resists: [Option<f64>; 3],
     pub withered: (f64, f64, f64),
     pub scorch: f64,
+    pub shock: f64,
     pub sap: f64,
     pub granted_resists: [f64; 4],
 }
@@ -763,7 +781,7 @@ impl MinionBase {
             .map(|m| m.value)
             .sum();
         let own = self.base.mod_db.overlay(&[]).sum(ModType::Inc, recovery, &self.base.ctx, &mut NoopBreakdown);
-        Some(LinkTrigger::by_attack_hits(group, self.base.skill.cooldown, (1.0 + (shared + own) / 100.0).max(0.05)))
+        Some(LinkTrigger::by_attack_hits(group, self.base.skill.cooldown, (1.0 + (shared + own) / 100.0).max(0.05), summoner.stats.repeat_count))
     }
 
     pub(crate) fn can_wither(&self, summoner: &CalcedBase) -> bool {
@@ -785,8 +803,13 @@ impl MinionBase {
         minion.combat.enemy_resists = enemy.resists;
         minion.combat.withered_by_summoner = Some(enemy.withered);
         minion.combat.scorched_by_summoner = enemy.scorch;
+        minion.combat.shocked_by_summoner = enemy.shock;
         minion.combat.sapped_by_summoner = enemy.sap;
-        let own_auras = if self.guardian { GUARDIAN_SOURCE..GUARDIAN_SOURCE + 10_000 } else { 0..0 };
+        let own_auras = match (self.guardian, self.spectre) {
+            (true, _) => GUARDIAN_SOURCE..GUARDIAN_SOURCE + 10_000,
+            (_, Some(own)) => own..own + 1,
+            _ => 0..0,
+        };
         if summoner.mod_db.overlay(&[]).flag(summoner.stats.self_auras_not_allies, ctx) {
             if let Some(id) = self.hidden {
                 minion.ctx.set_condition(id, true);
@@ -814,6 +837,15 @@ impl MinionBase {
             }
         }
         settled.sort_by_key(|m| !SKILL_SOURCES.contains(&m.source_id));
+        for (flag, stat, ty) in self.claw_crit {
+            if summoner.mod_db.overlay(&[]).flag(flag, ctx) {
+                let on_claws = summoner.mod_db.slice(stat).iter().filter(|m| m.ty == ty && m.flags.contains(ModFlags::CLAW));
+                settled.extend(on_claws.filter_map(|m| m.settle(ctx)).map(|mut m| {
+                    m.flags = ModFlags::empty();
+                    m
+                }));
+            }
+        }
         minion.mod_db.extend(settled.into_iter().map(|mut m| {
             if SKILL_SOURCES.contains(&m.source_id) && !shared.contains(&m.stat) {
                 m.source_id += FROM_SUMMONER_SKILL;
