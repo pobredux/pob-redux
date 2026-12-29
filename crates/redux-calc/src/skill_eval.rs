@@ -3655,13 +3655,8 @@ pub(crate) fn resolve_main_active_skill(
     if main_eff.id == "ShieldWallPlayer" && combat.shield_wall_destroyed != Some(false) {
         ctx.set_condition(parser.conds.shield_wall_destroyed_by_you, true);
     }
-    let bypasses_cooldown = match main_eff.id.as_str() {
-        "ColdSnap" | "ColdSnapAltX" => config_checked(build, "ColdSnapBypassCD"),
-        "ConsecratedPathAltX" => !config_unchecked(build, "ConcPathBypassCD"),
-        "FlickerStrike" | "FlickerStrikeAltX" => !config_unchecked(build, "FlickerStrikeBypassCD"),
-        "VigilantStrike" => !config_unchecked(build, "VigilantStrikeBypassCD"),
-        _ => main_eff.base_mod_flags.iter().any(|flag| flag == "CooldownDoesNotLimitSkillSpeed"),
-    };
+    let bypasses_cooldown = setting_skips_cooldown(build, &main_eff.id)
+        .unwrap_or_else(|| main_eff.base_mod_flags.iter().any(|flag| flag == "CooldownDoesNotLimitSkillSpeed"));
     let active_ss_map = if chosen_ss >= 2 {
         main_eff
             .extra_stat_sets
@@ -4971,6 +4966,16 @@ pub(crate) fn config_choice<'a>(build: &'a Build, option: &str) -> Option<&'a st
 fn config_unchecked(build: &Build, option: &str) -> bool {
     let config = build.active_config_set_ref();
     config.is_some_and(|c| matches!(c.inputs.get(option), Some(redux_core::ConfigValue::Bool(false))))
+}
+
+pub(crate) fn setting_skips_cooldown(build: &Build, skill_id: &str) -> Option<bool> {
+    Some(match skill_id {
+        "ColdSnap" | "ColdSnapAltX" => config_checked(build, "ColdSnapBypassCD"),
+        "ConsecratedPathAltX" => !config_unchecked(build, "ConcPathBypassCD"),
+        "FlickerStrike" | "FlickerStrikeAltX" => !config_unchecked(build, "FlickerStrikeBypassCD"),
+        "VigilantStrike" => !config_unchecked(build, "VigilantStrikeBypassCD"),
+        _ => return None,
+    })
 }
 
 pub(crate) fn config_checked(build: &Build, option: &str) -> bool {

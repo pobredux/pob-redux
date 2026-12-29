@@ -73,6 +73,7 @@ pub struct CalcOutput {
     pub copied_damage: f64,
     pub impale_dps: f64,
     pub mana_cost: f64,
+    pub unrounded_mana_cost: f64,
     pub life_cost: f64,
     pub hit_dps: f64,
     pub ignite_dps: f64,

@@ -7,7 +7,8 @@ use crate::gem_level::GemRanker;
 use crate::meta_trigger::with_main_skill;
 use crate::pipeline::{calculate, SERVER_TICK_RATE};
 use crate::skill_eval::{
-    active_candidates, config_choice, config_number, is_swapped_out, ActiveCandidate, CryTrigger, ExertingWarcry,
+    active_candidates, config_choice, config_number, is_swapped_out, setting_skips_cooldown, ActiveCandidate, CryTrigger,
+    ExertingWarcry,
 };
 use crate::skill_scope::{SkillScope, SupportGem};
 
@@ -360,7 +361,8 @@ impl LinkTrigger {
         let groups = &build.active_skill_set_ref()?.groups;
         let same_slot = |other: &SocketGroup| other.enabled && other.slot == group.slot;
         let killed_recently = ctx.condition(parser.conds.killed_recently);
-        let item_event = event_of_item(group, build, eff);
+        let from_tree = || (eff.id == "TriggeredMoltenStrike").then_some((LinkKind::Event(EventRule::any(&["Melee", "Attack"])), None));
+        let item_event = event_of_item(group, build, eff).or_else(from_tree);
         let kind = match eff.id.as_str() {
             "DoomBlast" => LinkKind::Hex {
                 overlaps: config_number(build, "curseOverlaps").filter(|overlaps| *overlaps > 0.0),
@@ -441,7 +443,10 @@ impl LinkTrigger {
         let recovery = scope.effect(mod_db, &[s.cooldown_recovery]).max(0.05);
         let row_cooldown = row.as_ref().and_then(|row| row.cooldown).unwrap_or(0.0);
         let row_cooldown = item_event.filter(|(event, _)| *event == kind).and_then(|(_, own)| own).unwrap_or(row_cooldown);
-        let fixed = |scope: &SkillScope<'_>| scope.fixed(mod_db, s.cooldown_recovery);
+        let fixed = |scope: &SkillScope<'_>, eff: &GrantedEffectDef| {
+            let skipped = setting_skips_cooldown(build, &eff.id).unwrap_or(false);
+            scope.fixed(mod_db, s.cooldown_recovery).or(skipped.then_some(0.0))
+        };
         let active_part = [("SupportAutomation", "Automation"), ("SupportAutoexertion", "Autoexertion")];
         let trigger_base = if let Some((_, active)) = active_part.iter().find(|(id, _)| is(id)) {
             skills.effects.get(*active).and_then(|own| own.levels.get(&1)?.cooldown)
@@ -456,7 +461,7 @@ impl LinkTrigger {
             let recovery = scope.effect(mod_db, &[s.cooldown_recovery]).max(0.05);
             let added = scope.sum(mod_db, ModType::Base, s.cooldown_recovery);
             let trigger = (shared + added_cast_time(scope, eff)) / recovery;
-            fixed(scope).unwrap_or((own + added) / recovery).max(trigger)
+            fixed(scope, eff).unwrap_or((own + added) / recovery).max(trigger)
         };
         let rotates = match kind {
             LinkKind::Channelling { .. } | LinkKind::AttackCrit { .. } | LinkKind::Movement | LinkKind::Brand => true,
@@ -507,7 +512,7 @@ impl LinkTrigger {
             added_cast: added_cast(&scope, eff),
             own_cooldown: row_cooldown + scope.sum(mod_db, ModType::Base, s.cooldown_recovery),
             recovery,
-            fixed_cooldown: fixed(&scope),
+            fixed_cooldown: fixed(&scope, eff),
             ignores_ticks: matches!(kind, LinkKind::Hex { .. }) || stored > 1.0 || is("SupportAutoexertion"),
             rotation,
             position,
@@ -562,12 +567,12 @@ impl LinkTrigger {
             rate = (rate * cry.duration).min(cry.exerts) / (cry.cast_time / source.action_speed + wait);
         }
         if let LinkKind::BowAttackMana { cost_multiple } = self.kind {
-            let cost = calculate(base, &[], &mut NoopBreakdown).mana_cost;
+            let cost = calculate(base, &[], &mut NoopBreakdown).unrounded_mana_cost;
             if cost > 0.0 {
-                if source.mana_cost <= 0.0 {
+                if source.unrounded_mana_cost <= 0.0 {
                     return Some(0.0);
                 }
-                rate /= (cost * cost_multiple / source.mana_cost).ceil();
+                rate /= (cost * cost_multiple / source.unrounded_mana_cost).ceil();
             }
         }
         if source.is_attack && self.counts_hits() {
@@ -674,7 +679,7 @@ impl LinkTrigger {
                         rate: speed / if halved { 2.0 } else { 1.0 },
                         halved,
                         is_attack: skill.is_attack,
-                        mana_cost: out.mana_cost,
+                        unrounded_mana_cost: out.unrounded_mana_cost,
                         hit_chance: out.hit_chance,
                         crit_chance: out.crit_chance,
                         action_speed: out.action_speed_mod,
@@ -748,7 +753,7 @@ struct TriggerSource {
     rate: f64,
     halved: bool,
     is_attack: bool,
-    mana_cost: f64,
+    unrounded_mana_cost: f64,
     hit_chance: f64,
     crit_chance: f64,
     action_speed: f64,

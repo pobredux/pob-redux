@@ -63,26 +63,31 @@ fn without_crit(ctx: &EvalContext) -> EvalContext {
     ctx
 }
 
-fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> (f64, f64) {
+#[derive(Default)]
+struct SkillCost {
+    mana: f64,
+    life: f64,
+    unrounded_mana: f64,
+}
+
+fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> SkillCost {
     let s = &base.stats;
     let skill = &base.skill;
-    if !skill.has_cost {
-        return (0.0, 0.0);
-    }
-    if store.flag(s.has_no_cost, ctx) {
-        return (0.0, 0.0);
+    if !skill.has_cost || store.flag(s.has_no_cost, ctx) {
+        return SkillCost::default();
     }
     let sum = |ty, stat| store.sum(ty, stat, ctx, &mut NoopBreakdown);
     if base.combat.options.skills_cost_energy_shield.is_some_and(|stat| store.flag(stat, ctx)) {
         let any_resource = sum(ModType::Base, s.cost).max(0.0);
-        return (any_resource, any_resource);
+        return SkillCost { mana: any_resource, life: any_resource, unrounded_mana: 0.0 };
     }
     let more = |stat| store.more(stat, ctx, &mut NoopBreakdown);
     let multiplier = (skill.cost_multiplier * 10_000.0).floor() / 10_000.0;
     let from_life = (sum(ModType::Base, s.hybrid_life_cost) / 100.0).min(1.0);
     let extra_life = sum(ModType::Base, s.mana_cost_as_extra_life) / 100.0;
     let base_mana = skill.base_mana_cost + sum(ModType::Base, s.mana_cost_base);
-    let mana = (base_mana * multiplier).floor() + sum(ModType::Base, s.mana_cost_no_mult);
+    let flat_base_mana = sum(ModType::Base, s.mana_cost_no_mult);
+    let mana = (base_mana * multiplier).floor() + flat_base_mana;
     let own_life = (skill.base_life_cost + sum(ModType::Base, s.life_cost_base)) * multiplier;
     let pays_life = base.game == Game::Poe1 && store.flag(s.cost_life_instead_of_mana, ctx);
     let life = if pays_life {
@@ -98,24 +103,34 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
         let scaled = cost * factor;
         (if factor < 1.0 { scaled.ceil() } else { scaled.floor() }).max(0.0)
     };
-    let finish = |cost: f64, stat, efficiency| {
-        let increased = 1.0 + (sum(ModType::Inc, stat) + sum(ModType::Inc, s.cost)) / 100.0;
-        let efficiency = (1.0 + (sum(ModType::Inc, efficiency) + sum(ModType::Inc, s.cost_efficiency)) / 100.0)
+    let increased = |stat| 1.0 + (sum(ModType::Inc, stat) + sum(ModType::Inc, s.cost)) / 100.0;
+    let divisor = |efficiency| {
+        (1.0 + (sum(ModType::Inc, efficiency) + sum(ModType::Inc, s.cost_efficiency)) / 100.0)
             * more(efficiency)
-            * more(s.cost_efficiency);
+            * more(s.cost_efficiency)
+    };
+    let finish = |cost: f64, stat, efficiency| {
+        let (increased, efficiency) = (increased(stat), divisor(efficiency));
         let cost = [increased, more(stat), more(s.cost)].into_iter().fold(cost, toward_zero_change);
         (cost / efficiency).max(0.0).round()
     };
     if pays_life {
         let flat = sum(ModType::Base, s.life_cost) + sum(ModType::Base, s.cost) + sum(ModType::Base, s.mana_cost).max(0.0);
-        return (0.0, (finish(life, s.life_cost, s.life_cost_efficiency) + flat).max(0.0));
+        let life = (finish(life, s.life_cost, s.life_cost_efficiency) + flat).max(0.0);
+        return SkillCost { life, ..SkillCost::default() };
     }
     let flat_mana = sum(ModType::Base, s.mana_cost) + sum(ModType::Base, s.cost);
     let flat_life = sum(ModType::Base, s.life_cost) + sum(ModType::Base, s.cost);
+    let unrounded = (base_mana * multiplier + flat_base_mana) * increased(s.mana_cost) * more(s.mana_cost) * more(s.cost)
+        / divisor(s.mana_cost_efficiency);
     let mana = (finish(mana, s.mana_cost, s.mana_cost_efficiency) + flat_mana).max(0.0);
     let converted = (flat_mana.max(0.0) * from_life).round();
     let life = (finish(life, s.life_cost, s.life_cost_efficiency) + flat_life + converted).max(0.0);
-    ((mana * (1.0 - from_life)).floor(), life)
+    SkillCost {
+        mana: (mana * (1.0 - from_life)).floor(),
+        life,
+        unrounded_mana: (unrounded.max(0.0) + flat_mana).max(0.0) * (1.0 - from_life),
+    }
 }
 
 pub(crate) struct ChargeCounts {
@@ -1273,8 +1288,8 @@ fn calculate_hand<B: BreakdownSink>(
         ctx.set_condition(conds.low_life, true);
         ctx.set_condition(conds.full_life, false);
     }
-    let (mana_cost, life_cost) =
-        if pass.mirage_share().is_some() { (0.0, 0.0) } else { skill_cost(base, &store, &ctx) };
+    let SkillCost { mana: mana_cost, life: life_cost, unrounded_mana: unrounded_mana_cost } =
+        if pass.mirage_share().is_some() { SkillCost::default() } else { skill_cost(base, &store, &ctx) };
     let spends_shield =
         base.combat.options.spells_cost_energy_shield.is_some_and(|stat| skill.is_spell && store.flag(stat, &ctx));
     let mana_cost = if spends_shield { 0.0 } else { mana_cost };
@@ -5297,6 +5312,7 @@ fn calculate_hand<B: BreakdownSink>(
         mirage_hit_dps: out_hit_dps * mirage_share,
         mirage_impale_dps: out_impale_dps * mirage_share,
         mana_cost,
+        unrounded_mana_cost,
         life_cost,
         hit_dps: out_hit_dps,
         ignite_dps,
