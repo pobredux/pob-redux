@@ -1148,6 +1148,11 @@ impl CalcedBase {
         let jewels = build.active_jewels();
         let first_jewel = equipped.len() - jewels.len();
         let has_third_ring = mod_db.overlay(&[]).flag(parser.stats.additional_ring_slot, &EvalContext::default());
+        let can_equip_coins = build.active_spec_ref().is_some_and(|spec| {
+            spec.allocated.iter().filter_map(|&id| tree?.node_by_id(id)).any(|node| {
+                node.stats.iter().any(|line| line.contains("Prospero's Coins") && line.starts_with("You can equip"))
+            })
+        });
         let mut active_flasks: Vec<(&str, &Item, Option<&ItemBaseDef>)> = Vec::new();
         let mut ring_mods: [Vec<Modifier>; 3] = Default::default();
         let mut ring1_mods: Vec<Modifier> = Vec::new();
@@ -1181,7 +1186,7 @@ impl CalcedBase {
             .any(|line| line.text.eq_ignore_ascii_case("Flasks do not apply to you"));
 
         for (equipped_idx, &(slot, item)) in equipped.iter().enumerate() {
-            if slot.starts_with("Ring 3") && !has_third_ring {
+            if slot.starts_with("Ring 3") && !has_third_ring || slot.starts_with("Prospero's Coin") && !can_equip_coins {
                 continue;
             }
             let effect_scale = match equipped_idx.checked_sub(first_jewel) {

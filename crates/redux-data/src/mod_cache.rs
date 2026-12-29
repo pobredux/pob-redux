@@ -523,9 +523,10 @@ const PLAYER_CONDITION: &str = "Player:";
 fn enemy_side(inner: CachedMod, outer_tags: Vec<CachedTag>, flags: u64, keyword_flags: u64) -> CachedMod {
     let crit = matches!(inner.name.as_str(), "CritChance" | "CritMultiplier");
     let enemy_var = |var: String| {
-        // PoB checks "while you are Chilled" and "while you have a Totem" on the enemy.
-        if crit && matches!(var.as_str(), "Chilled" | "HaveTotem") {
-            var
+        // "While you are Chilled" and "while you have a Totem" ask about the player; the enemy holds the modifier.
+        let own = var.strip_prefix("Enemy").unwrap_or(&var);
+        if crit && matches!(own, "Chilled" | "HaveTotem") {
+            own.to_string()
         } else if let Some(own) = var.strip_prefix(PLAYER_CONDITION) {
             own.to_string()
         } else if var.starts_with("Enemy") {

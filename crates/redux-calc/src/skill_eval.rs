@@ -1099,9 +1099,15 @@ pub(crate) fn apply_global_auras_and_buffs(
                 }
             }
             let src_id = 300_000 + (g_idx as u32) * 100 + gem_idx as u32;
+            let granted_by_supports = active_candidates(build, skills, grp)
+                .0
+                .into_iter()
+                .filter(|c| build.game == Game::Poe2 && std::ptr::eq(c.gem, gem) && c.inherits_level_of.is_some_and(|e| e.id == eff.id))
+                .map(|c| c.eff);
             let extra_scopes: Vec<SkillScope> = skills
                 .granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id)
                 .filter(|extra| extra.id != eff.id && !extra.support && !eff.has_skill_type("Vaal"))
+                .chain(granted_by_supports)
                 .map(|extra| {
                     SkillScope::new(&ranker, gem, extra, ranker.supported_rank(gem, extra, ctx, mod_db), ctx, mod_db)
                 })

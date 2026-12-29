@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 16:26:20 -0800
+Subject: [PATCH] Fill in the item slot inside enemy modifiers
+
+---
+ src/Classes/Item.lua | 22 +++++++++++++++-------
+ 1 file changed, 15 insertions(+), 7 deletions(-)
+
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 6d8cbcb64..4d6cbb975 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -2895,9 +2895,23 @@ function ItemClass:BuildModListForSlotNum(baseList, slotNum)
+ 		slotName = slotName:gsub("1", "2")
+ 	end
+ 	local modList = new("ModList"):ModList()
++	local function fillPlaceholders(tag)
++		for k, v in pairs(tag) do
++			if type(v) == "string" then
++				tag[k] = v:gsub("{SlotName}", slotName)
++						  :gsub("{Hand}", (slotNum == 1) and "MainHand" or "OffHand")
++						  :gsub("{OtherSlotNum}", slotNum == 1 and "2" or "1")
++			end
++		end
++	end
+ 	for _, baseMod in ipairs(baseList) do
+ 		local mod = copyTable(baseMod)
+ 		local add = true
++		if mod.name == "EnemyModifier" and mod.value.mod then
++			for _, tag in ipairs(mod.value.mod) do
++				fillPlaceholders(tag)
++			end
++		end
+ 		for _, tag in ipairs(mod) do
+ 			if tag.type == "SlotNumber" or tag.type == "InSlot" then
+ 				if tag.num ~= slotNum then
+@@ -2905,13 +2919,7 @@ function ItemClass:BuildModListForSlotNum(baseList, slotNum)
+ 					break
+ 				end
+ 			end
+-			for k, v in pairs(tag) do
+-				if type(v) == "string" then
+-					tag[k] = v:gsub("{SlotName}", slotName)
+-							  :gsub("{Hand}", (slotNum == 1) and "MainHand" or "OffHand")
+-							  :gsub("{OtherSlotNum}", slotNum == 1 and "2" or "1")
+-				end
+-			end
++			fillPlaceholders(tag)
+ 		end
+ 		if add then
+ 			mod.sourceSlot = slotName
