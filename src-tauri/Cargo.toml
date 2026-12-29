@@ -71,7 +71,7 @@ libc = "0.2"
 [target."cfg(target_os = \"linux\")".dependencies]
 open = "5"
 wl-clipboard-rs = "0.9.4"
-x11rb = { version = "0.13", features = ["xfixes"] }
+x11rb = { version = "0.14", features = ["xfixes"] }
 
 [target."cfg(target_os = \"macos\")".dependencies]
 objc2 = "0.6"
