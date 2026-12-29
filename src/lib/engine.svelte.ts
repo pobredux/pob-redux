@@ -2402,6 +2402,14 @@ export interface TimelessSocket {
   keystone: string;
   label: string;
   allocated: boolean;
+  jewel: { jewelType: number; seed: number; conqueror: number; extra: string[] } | null;
+}
+
+export interface TimelessExtra {
+  line: string;
+  name: string;
+  stats: string[];
+  notable: boolean;
 }
 
 export interface TimelessNode {
@@ -2429,6 +2437,7 @@ export interface TimelessInfo {
   radius: TimelessRadiusNode[];
   radiusSize: number;
   devotion: { id: number; label: string }[];
+  extra: TimelessExtra[];
 }
 
 export interface TimelessWant {
@@ -2436,6 +2445,46 @@ export interface TimelessWant {
   weight?: number;
   weight2?: number;
   minWeight?: number;
+  minCount?: number;
+}
+
+export interface TimelessJewelRequest {
+  jewelType: number;
+  socket: number;
+  conqueror: number;
+  extra: string[];
+}
+
+export interface TimelessMeasure {
+  done: boolean;
+  checked: number;
+  total: number;
+  /** Percent gained per unit of the effect; `per` is its highest roll. */
+  effects: { id: string; second: boolean; per: number; dps: number; ehp: number }[];
+  loss: { id: number; dps: number; ehp: number }[];
+}
+
+export interface TimelessGain {
+  seed: number;
+  dps: number;
+  ehp: number;
+  tribute: number;
+}
+
+export interface TimelessSeed {
+  seed: number;
+  jewelType: number;
+  socket: number;
+  nodes: {
+    id: number;
+    name: string;
+    keystone: boolean;
+    allocated: boolean;
+    becomes: string;
+    replaced: boolean;
+    stats: string[];
+    desecrated: boolean;
+  }[];
 }
 
 export interface TimelessSearch {
@@ -2446,6 +2495,8 @@ export interface TimelessSearch {
   socketFilter?: boolean;
   socketFilterDistance?: number;
   totalMinWeight?: number;
+  loss?: { id: number; weight: number }[];
+  extra?: string[];
 }
 
 export interface TimelessProgress {
@@ -2459,6 +2510,8 @@ export interface TimelessProgress {
 export interface TimelessResult {
   results: {
     seed: number;
+    seeds: number[];
+    count: number;
     weight: number;
     nodes: { id: string; name: string; weight: number; targets: string[] }[];
   }[];
@@ -3013,12 +3066,16 @@ export const engine = {
   timelessSearchStart: (p: TimelessSearch) => call<TimelessProgress>("timeless_search_start", p),
   timelessSearchStep: (budgetMs?: number) => call<TimelessProgress>("timeless_search_step", { budgetMs }),
   timelessSearchResult: (limit?: number) => call<TimelessResult>("timeless_search_result", { limit }),
+  timelessMeasureStart: (p: TimelessJewelRequest) => call<TimelessMeasure>("timeless_measure_start", p),
+  timelessMeasureStep: (budgetMs?: number) => call<TimelessMeasure>("timeless_measure_step", { budgetMs }),
+  timelessMeasureSeeds: (p: TimelessJewelRequest & { seeds: number[] }) => call<{ results: TimelessGain[] }>("timeless_measure_seeds", p),
+  timelessSeed: (p: TimelessJewelRequest & { seed: number }) => call<TimelessSeed>("timeless_seed", p),
   timelessTradeUrl: (p: { jewelType: number; seeds: number[]; conqueror?: number; devotion?: number[]; league?: string; realm?: string; status?: string }) =>
     call<{ url: string; seeds: number; jewelType: number }>("timeless_trade_url", p),
   timelessSetup: () => call<TimelessSetup>("timeless_setup"),
   timelessSetupSave: (p: Omit<TimelessSetup, "jewelType" | "conqueror" | "socket"> & { jewelType: number; conqueror: number; socket: number }) =>
     call<{ changed: boolean }>("timeless_setup_save", p),
-  timelessAddSeed: (p: { jewelType: number; conqueror: number; seed: number; weight: number; socket: number; equip: boolean; itemId?: number }) =>
+  timelessAddSeed: (p: { jewelType: number; conqueror: number; seed: number; weight: number; socket: number; equip: boolean; itemId?: number; extra?: string[] }) =>
     call<{ itemId: number; name: string; added: boolean; socketed: boolean; allocated: boolean }>("timeless_add_seed", p),
   nodeTattoos: (node: number, legacy?: boolean) => call<NodeTattoos>("node_tattoos", { node, legacy }),
   setNodeTattoo: (node: number, p: { tattoo?: string; remove?: boolean; legacy?: boolean }) => call<NodeTattoos>("set_node_tattoo", { node, ...p }),

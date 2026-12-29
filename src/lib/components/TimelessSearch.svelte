@@ -1,21 +1,30 @@
 <script lang="ts">
   import { untrack } from "svelte";
-  import { scrollHint } from "$lib/scroll-hint";
-  import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, type TimelessInfo, type TimelessNode } from "$lib/engine.svelte";
+  import { engine, type TimelessNode, type TimelessWant } from "$lib/engine.svelte";
+  import { scrollHint } from "$lib/scroll-hint";
   import { build } from "$lib/state/build.svelte";
-  import { timeless } from "$lib/state/timeless.svelte";
-  import { m } from "$lib/paraglide/messages";
+  import { timeless, type TimelessGoal, type TimelessOutcome } from "$lib/state/timeless.svelte";
+  import { tradeWindow } from "$lib/state/trade.svelte";
   import { gameLocale } from "$lib/state/game-locale.svelte";
-  import { timelessName, timelessOption, timelessSocketLabel, timelessStat } from "$lib/engine-text";
+  import { m } from "$lib/paraglide/messages";
   import { formatNumber } from "$lib/i18n/format";
+  import { timelessName, timelessOption, timelessSocketLabel, timelessStat } from "$lib/engine-text";
+  import Icon from "./Icon.svelte";
   import SearchSelect from "./SearchSelect.svelte";
   import SocketPreview from "./SocketPreview.svelte";
+  import TimelessMap from "./TimelessMap.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
 
   const LEAGUE_KEY = "pob-redux:trade-league";
+  const GOALS: { id: TimelessGoal; label: () => string }[] = [
+    { id: "dps", label: m.timeless_goal_dps },
+    { id: "ehp", label: m.timeless_goal_ehp },
+    { id: "both", label: m.timeless_goal_both },
+    { id: "weights", label: m.timeless_goal_weights },
+  ];
+  const PHASES = { measure: m.timeless_phase_measure, search: m.timeless_phase_search, exact: m.timeless_phase_exact };
 
   function savedLeague() {
     try {
@@ -25,31 +34,13 @@
     }
   }
 
-  let info = $state<TimelessInfo | null>(null);
   let league = $state(savedLeague());
-  let leagues = $state<{ id: string; text: string }[] | null>(null);
-
-  const jewel = $derived(info?.jewels.find((j) => j.id === timeless.jewelType) ?? null);
-  const socketNode = $derived(info?.sockets.find((s) => s.id === timeless.socket) ?? null);
-  const socketOptions = $derived((info?.sockets ?? []).map((s) => ({ value: String(s.id), label: `${s.allocated ? "● " : ""}${timelessSocketLabel(s.label)}` })));
-  const nodeNames = $derived(new Map((info?.nodes ?? []).map((n) => [n.id, n.name])));
+  let leagues = $state.raw<{ id: string; text: string }[] | null>(null);
+  let query = $state("");
 
   $effect(() => {
     void build.info?.generation;
-    untrack(() => timeless.open());
-  });
-
-  $effect(() => {
-    if (!timeless.ready) return;
-    const t = timeless.jewelType;
-    const s = timeless.socket;
-    engine
-      .timelessInfo(t, s || undefined)
-      .then((r) => {
-        info = r;
-        if (r.sockets.length && !r.sockets.some((x) => x.id === s)) timeless.adoptSocket((r.sockets.find((x) => x.allocated) ?? r.sockets[0]).id);
-      })
-      .catch((e) => (build.error = String(e)));
+    untrack(() => void timeless.open());
   });
 
   $effect(() => {
@@ -61,79 +52,79 @@
       .tradeLeagues()
       .then((r) => {
         leagues = r.leagues;
-        if (!r.leagues.some((l) => l.id === league) && r.leagues.length) league = r.leagues[0].id;
+        if (!r.leagues.some((l) => l.id === untrack(() => league)) && r.leagues.length) league = r.leagues[0].id;
       })
       .catch(() => {
         leagues = null;
-        if (!league) league = "Standard";
+        if (!untrack(() => league)) league = "Standard";
       });
   });
 
-  const wantedIds = $derived(new Set(timeless.wanted.map((w) => w.id)));
-  const options = $derived.by(() => {
-    const q = timeless.search.trim().toLowerCase();
-    const loc = gameLocale.active;
-    return (info?.nodes ?? []).filter(
-      (n) =>
-        !wantedIds.has(n.id) &&
-        (!q ||
-          n.name.toLowerCase().includes(q) ||
-          n.stats.some((s) => s.toLowerCase().includes(q)) ||
-          (loc && (loc.passive(n.name).toLowerCase().includes(q) || n.stats.some((s) => loc.statLine(s).toLowerCase().includes(q))))),
-    );
-  });
-  const radiusNotables = $derived((info?.radius ?? []).filter((n) => n.notable || n.keystone));
+  const info = $derived(timeless.info);
+  const jewel = $derived(timeless.jewel);
+  const vaal = $derived(jewel?.name === "vaal");
+  const weighing = $derived(timeless.goal === "weights");
+  const socketLabel = $derived(timeless.socketNode ? timelessSocketLabel(timeless.socketNode.label) : "");
+  const socketOptions = $derived(
+    [...(info?.sockets ?? [])]
+      .sort((a, b) => Number(b.allocated) - Number(a.allocated))
+      .map((s) => ({ value: String(s.id), label: `${s.allocated ? "● " : ""}${timelessSocketLabel(s.label)}` })),
+  );
+  const extraOptions = $derived([
+    { value: "", label: m.timeless_extra_none() },
+    ...(info?.extra ?? []).map((x) => ({
+      value: x.line,
+      label: x.notable ? gameLocale.passive(x.name) : gameLocale.statLine(x.line),
+      detail: x.stats.map((s) => gameLocale.statLine(s)).join("\n"),
+      search: `${x.name} ${x.stats.join(" ")}`,
+    })),
+  ]);
+  const radiusNotables = $derived((info?.radius ?? []).filter((n) => n.notable));
+  const wants = $derived(new Map(timeless.wanted.map((w) => [w.id, w])));
 
-  function add(n: TimelessNode) {
-    timeless.wanted = [...timeless.wanted, { id: n.id, weight: 1 }];
+  const nodeName = (n: { name: string }) => (timelessName(n.name) !== n.name ? timelessName(n.name) : gameLocale.passive(n.name));
+  const statText = (s: string) => (timelessStat(s) !== s ? timelessStat(s) : gameLocale.statLine(s));
+
+  const effects = $derived.by(() => {
+    const q = query.trim().toLowerCase();
+    const found = (info?.nodes ?? []).filter(
+      (n) => !q || `${n.name} ${nodeName(n)} ${n.stats.join(" ")} ${n.stats.map(statText).join(" ")}`.toLowerCase().includes(q),
+    );
+    const rank = (n: TimelessNode) => (weighing ? (wants.has(n.id) ? 1 : 0) : timeless.need[n.id] ? 1e6 : timeless.worth(n.id));
+    return found.map((n) => ({ n, r: rank(n) })).sort((a, b) => b.r - a.r).map((x) => x.n);
+  });
+
+  const taken = $derived((timeless.shown?.nodes ?? []).filter((n) => n.allocated));
+
+  function percent(v: number) {
+    const rounded = Math.round(v * 10) / 10;
+    return `${formatNumber(rounded, { signDisplay: "exceptZero", minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
   }
-  function drop(id: string) {
-    timeless.wanted = timeless.wanted.filter((w) => w.id !== id);
+  const tone = (v: number) => (Math.abs(v) < 0.05 ? "flat" : v > 0 ? "up" : "down");
+
+  function toggle(n: TimelessNode) {
+    if (weighing) timeless.wanted = wants.has(n.id) ? timeless.wanted.filter((w) => w.id !== n.id) : [...timeless.wanted, { id: n.id, weight: 1 }];
+    else timeless.setNeed(n.id, timeless.need[n.id] ? 0 : 1);
   }
+
   function setWeight(id: string, field: "weight" | "weight2" | "minWeight", value: string) {
     const n = value.trim() === "" ? undefined : Number(value);
-    timeless.wanted = timeless.wanted.map((w) => (w.id === id ? { ...w, [field]: Number.isFinite(n as number) ? n : undefined } : w));
+    timeless.wanted = timeless.wanted.map((w) => (w.id === id ? { ...w, [field]: Number.isFinite(n) ? n : undefined } : w));
   }
 
-  const order = $derived((timeless.result?.results ?? []).map((r) => r.seed));
-  let anchor: number | null = null;
-  let resultsEl = $state<HTMLDivElement>();
+  const matters = (id: string) => {
+    const e = timeless.effects.get(id);
+    return weighing || !!timeless.need[id] || (!!e && Math.max(Math.abs(e.dps), Math.abs(e.ehp)) >= 0.05);
+  };
 
-  function pick(seed: number, e: MouseEvent) {
-    const selected = timeless.selected;
-    const keep = e.ctrlKey || e.metaKey;
-    const from = anchor === null ? -1 : order.indexOf(anchor);
-    if (e.shiftKey && from >= 0) {
-      const to = order.indexOf(seed);
-      const run = order.slice(Math.min(from, to), Math.max(from, to) + 1);
-      timeless.selected = keep ? Array.from(new Set([...selected, ...run])) : run;
-      return;
-    }
-    anchor = seed;
-    if (keep) timeless.selected = selected.includes(seed) ? selected.filter((s) => s !== seed) : [...selected, seed];
-    else timeless.selected = [seed];
+  function made(o: TimelessOutcome) {
+    const useful = o.nodes.filter((n) => matters(n.id));
+    return [...(useful.length ? useful : o.nodes)]
+      .sort((a, b) => timeless.worth(b.id) - timeless.worth(a.id));
   }
-
-  function clearPicks() {
-    timeless.selected = [];
-    anchor = null;
-  }
-
-  const picked = $derived(timeless.selected.length ? timeless.selected : order.slice(0, 10));
-
-  const nextBatch = $derived.by(() => {
-    const last = timeless.traded;
-    const selected = timeless.selected;
-    if (!last.length || last.length !== selected.length || !last.every((s) => selected.includes(s))) return null;
-    const end = Math.max(...last.map((s) => order.indexOf(s)));
-    const seeds = order.slice(end + 1, end + 1 + last.length);
-    return seeds.length ? seeds : null;
-  });
-
-  const tradeSeeds = $derived(nextBatch ?? picked);
 
   async function trade() {
-    const seeds = tradeSeeds;
+    const seeds = timeless.tradeSeeds;
     if (!seeds.length) return;
     try {
       localStorage.setItem(LEAGUE_KEY, league);
@@ -141,228 +132,285 @@
     try {
       const r = await engine.timelessTradeUrl({ jewelType: timeless.jewelType, seeds, conqueror: timeless.conqueror, league });
       await tradeWindow.open(r.url);
-      timeless.selected = seeds;
-      timeless.traded = seeds;
-      anchor = seeds[0];
+      timeless.traded += seeds.length;
       timeless.note = m.timeless_trade_opened({ count: r.seeds });
-      resultsEl?.querySelector(`[data-seed="${seeds[0]}"]`)?.scrollIntoView({ block: "nearest" });
     } catch (e) {
       build.error = String(e);
     }
   }
 
   async function copySeeds() {
-    if (!picked.length) return;
+    const seeds = timeless.tradeSeeds;
     try {
-      await writeText(picked.join("\n"));
-      timeless.note = m.timeless_seeds_copied({ count: picked.length });
+      await writeText(seeds.join("\n"));
+      timeless.note = m.timeless_seeds_copied({ count: seeds.length });
     } catch (e) {
       build.error = String(e);
     }
   }
+
+  function escape(e: KeyboardEvent) {
+    if (e.key === "Escape" && !e.defaultPrevented) onclose();
+  }
 </script>
 
-<div class="modal">
-  <div class="panel dialog tldlg">
-    <div class="head">
-      <span class="label">{m.timeless_title()}</span>
-      {#if socketNode}
-        <span class="dim small">{m.timeless_in_range({ count: info?.radius.length ?? 0, socket: timelessSocketLabel(socketNode.label) })}</span>
-      {/if}
-    </div>
+<svelte:window onkeydown={escape} />
 
-    <div class="filters">
-      <select class="select sm" value={timeless.jewelType} onchange={(e) => timeless.setJewel(Number(e.currentTarget.value))} disabled={timeless.running} title={m.timeless_jewel_title()}>
-        {#each info?.jewels ?? [] as j}
-          <option value={j.id}>{j.label}</option>
-        {/each}
-      </select>
-      <select class="select sm" bind:value={timeless.conqueror} disabled={timeless.running} title={m.timeless_conqueror_title()}>
-        {#each jewel?.conquerors ?? [] as c}
-          <option value={c.id}>{timelessOption(c.label)}</option>
-        {/each}
-      </select>
-      <div class="grow">
-        <SearchSelect value={String(timeless.socket)} options={socketOptions} label={m.timeless_socket_title()} disabled={timeless.running} onchange={(v) => (timeless.socket = Number(v))}>
+{#snippet gainPair(gain: { dps: number; ehp: number })}
+  <span class="gain num {tone(gain.dps)}">{percent(gain.dps)}</span>
+  <span class="gain num {tone(gain.ehp)}">{percent(gain.ehp)}</span>
+{/snippet}
+
+{#snippet weightInput(w: TimelessWant, field: "weight" | "weight2" | "minWeight", title: string, placeholder: string)}
+  <input
+    class="input num wt"
+    type="number"
+    step="0.1"
+    value={field === "weight" ? (w.weight ?? 1) : (w[field] ?? "")}
+    {placeholder}
+    {title}
+    aria-label={title}
+    disabled={timeless.running}
+    oninput={(e) => setWeight(w.id, field, e.currentTarget.value)}
+  />
+{/snippet}
+
+<div class="modal">
+  <div class="panel dialog tl" role="dialog" aria-modal="true" aria-label={m.timeless_title()}>
+    <header>
+      {#if (info?.jewels.length ?? 0) <= 3}
+        <div class="seg" role="radiogroup" aria-label={m.timeless_jewel_title()}>
+          {#each info?.jewels ?? [] as j (j.id)}
+            <button role="radio" aria-checked={j.id === timeless.jewelType} disabled={timeless.running} onclick={() => timeless.setJewel(j.id)}>{j.label}</button>
+          {/each}
+        </div>
+      {:else}
+        <select class="select" value={timeless.jewelType} onchange={(e) => timeless.setJewel(Number(e.currentTarget.value))} disabled={timeless.running} title={m.timeless_jewel_title()}>
+          {#each info?.jewels ?? [] as j (j.id)}
+            <option value={j.id}>{j.label}</option>
+          {/each}
+        </select>
+      {/if}
+      <div class="socket">
+        <SearchSelect value={String(timeless.socket)} options={socketOptions} label={m.timeless_socket_title()} disabled={timeless.running} onchange={(v) => timeless.setSocket(Number(v))}>
           {#snippet aside(v)}
-            <SocketPreview socket={Number(v)} radius={info?.radiusSize ?? 1800} label={info?.sockets.find((s) => String(s.id) === v)?.label ?? ""} />
+            <SocketPreview socket={Number(v)} radius={info?.radiusSize ?? 1800} label={timelessSocketLabel(info?.sockets.find((s) => String(s.id) === v)?.label ?? "")} />
           {/snippet}
         </SearchSelect>
       </div>
-      <label class="chk small" title={m.timeless_taken_only_title()}>
-        <input type="checkbox" bind:checked={timeless.allocatedOnly} disabled={timeless.running} />
-        {m.timeless_taken_only()}
-      </label>
-      {#if timeless.allocatedOnly}
-        <input class="input num sm" type="number" min="0" max="20" bind:value={timeless.reach} disabled={timeless.running} title={m.timeless_reach_title()} />
-      {/if}
-    </div>
+      <select class="select" value={timeless.conqueror} onchange={(e) => timeless.setConqueror(Number(e.currentTarget.value))} disabled={timeless.running} title={m.timeless_conqueror_title()}>
+        {#each jewel?.conquerors ?? [] as c (c.id)}
+          <option value={c.id}>{timelessOption(c.label)}</option>
+        {/each}
+      </select>
+      <span class="sp"></span>
+      <button class="btn ghost close" onclick={onclose} aria-label={m.common_close()} title={m.common_close()}><Icon name="x" size={14} /></button>
+    </header>
 
-    <div class="cols">
-      <section class="side">
-        <div class="shead">
-          {m.timeless_wanted_source()}
-          <span class="dim num">{options.length}</span>
-        </div>
-        <input class="input sm srch" placeholder={m.timeless_search_placeholder()} bind:value={timeless.search} />
-        <div class="scroll scroll-hint" {@attach scrollHint}>
-          {#each options as n (n.id)}
-            <button class="row" onclick={() => add(n)} title={n.stats.map((s) => (timelessStat(s) !== s ? timelessStat(s) : gameLocale.statLine(s))).join("\n")}>
-              <span class="nm">{timelessName(n.name) !== n.name ? timelessName(n.name) : gameLocale.passive(n.name)}</span>
-              {#if n.total}<span class="tag">{m.timeless_pooled()}</span>{/if}
-            </button>
-          {:else}
-            <div class="dim small pad">{m.common_nothing_matches()}</div>
+    <div class="body">
+      <section class="goals">
+        <div class="seg wide" role="radiogroup" aria-label={m.timeless_goal_title()}>
+          {#each GOALS as g (g.id)}
+            <button
+              role="radio"
+              aria-checked={g.id === timeless.goal}
+              disabled={timeless.running || (g.id !== "weights" && !timeless.measurable)}
+              title={g.id !== "weights" && !timeless.measurable ? m.timeless_goal_locked() : undefined}
+              onclick={() => timeless.setGoal(g.id)}>{g.label()}</button
+            >
           {/each}
         </div>
-      </section>
-
-      <section class="side">
-        <div class="shead">
-          {m.timeless_wanted()}
-          <span class="dim num">{timeless.wanted.length}</span>
-          {#if timeless.wanted.length}
-            <span class={["dim small cols3", { three: timeless.jewelType === 1 }]}>
-              <span>{m.timeless_col_weight()}</span>{#if timeless.jewelType === 1}<span>{m.timeless_col_second()}</span>{/if}<span>{m.timeless_col_minimum()}</span>
-            </span>
-          {/if}
-        </div>
+        {#if !timeless.measurable && timeless.ready}<p class="hint">{m.timeless_goal_locked()}</p>{/if}
+        <input class="input find" placeholder={m.timeless_search_placeholder()} aria-label={m.timeless_search_placeholder()} bind:value={query} />
+        {#if !weighing && timeless.measured}
+          <div class="cols slim">
+            <span class="ttl">{m.timeless_effects()}</span>
+            <span class="gain">{m.timeless_goal_dps()}</span>
+            <span class="gain">{m.timeless_goal_ehp()}</span>
+          </div>
+        {/if}
         <div class="scroll scroll-hint" {@attach scrollHint}>
-          {#each timeless.wanted as w (w.id)}
-            <div class="want">
-              <span class="nm" title={w.id}>{gameLocale.passive(nodeNames.get(w.id) ?? w.id)}</span>
-              <input
-                class="input num xs"
-                type="number"
-                step="0.1"
-                value={w.weight ?? 1}
-                oninput={(e) => setWeight(w.id, "weight", (e.target as HTMLInputElement).value)}
-                title={m.timeless_weight_title()}
-              />
-              {#if timeless.jewelType === 1}
-                <input
-                  class="input num xs"
-                  type="number"
-                  step="0.1"
-                  value={w.weight2 ?? ""}
-                  placeholder={m.timeless_col_second()}
-                  oninput={(e) => setWeight(w.id, "weight2", (e.target as HTMLInputElement).value)}
-                  title={m.timeless_weight2_title()}
-                />
+          {#each effects as n (n.id)}
+            {const want = $derived(wants.get(n.id))}
+            {const need = $derived(timeless.need[n.id] ?? 0)}
+            {const worth = $derived(timeless.effects.get(n.id))}
+            <div class={["eff", { on: weighing ? want : need }]}>
+              <button class="pick" aria-pressed={weighing ? !!want : need > 0} disabled={timeless.running} onclick={() => toggle(n)} title={n.stats.map(statText).join("\n")}>
+                <span class="nm">{nodeName(n)}</span>
+                {#if !weighing && worth}{@render gainPair(worth)}{/if}
+              </button>
+              {#if weighing && want}
+                <div class="tune">
+                  {@render weightInput(want, "weight", m.timeless_weight_title(), "")}
+                  {#if vaal}{@render weightInput(want, "weight2", m.timeless_weight2_title(), m.timeless_col_second())}{/if}
+                  {@render weightInput(want, "minWeight", m.timeless_min_title(), m.timeless_min_placeholder())}
+                </div>
+              {:else if !weighing && need}
+                <div class="tune" title={m.timeless_need_title()}>
+                  <button class="btn sm step" disabled={timeless.running} aria-label={m.timeless_need_less()} onclick={() => timeless.setNeed(n.id, need - 1)}>−</button>
+                  <span class="num">{m.timeless_need_count({ count: need })}</span>
+                  <button class="btn sm step" disabled={timeless.running || need >= 9} aria-label={m.timeless_need_more()} onclick={() => timeless.setNeed(n.id, need + 1)}>+</button>
+                </div>
               {/if}
-              <input
-                class="input num xs"
-                type="number"
-                step="0.1"
-                value={w.minWeight ?? ""}
-                placeholder={m.timeless_min_placeholder()}
-                oninput={(e) => setWeight(w.id, "minWeight", (e.target as HTMLInputElement).value)}
-                title={m.timeless_min_title()}
-              />
-              <button class="x" onclick={() => drop(w.id)} title={m.common_remove()}>✕</button>
             </div>
           {:else}
-            <div class="dim small pad">{m.timeless_wanted_empty()}</div>
+            <p class="hint">{m.common_nothing_matches()}</p>
           {/each}
         </div>
-        {#if timeless.jewelType === 4 && radiusNotables.length}
-          <div class="shead">{m.timeless_keep()}</div>
-          <div class="scroll short scroll-hint" {@attach scrollHint}>
-            {#each radiusNotables as n (n.id)}
-              <label class="chk small keeprow">
-                <input
-                  type="checkbox"
-                  checked={timeless.keep.includes(n.name)}
-                  onchange={(e) =>
-                    (timeless.keep = (e.target as HTMLInputElement).checked
-                      ? [...timeless.keep, n.name]
-                      : timeless.keep.filter((k) => k !== n.name))}
-                />
-                {gameLocale.passive(n.name)}
-                {#if n.keystone}<span class="tag">{m.timeless_keystone()}</span>{/if}
-              </label>
+        {#if weighing && timeless.measurable}
+          <div class="line">
+            <label class="chk" title={m.timeless_taken_only_title()}>
+              <input type="checkbox" bind:checked={timeless.allocatedOnly} disabled={timeless.running} />
+              {m.timeless_taken_only()}
+            </label>
+            {#if timeless.allocatedOnly}
+              <input class="input num wt" type="number" min="0" max="20" bind:value={timeless.reach} disabled={timeless.running} title={m.timeless_reach_title()} aria-label={m.timeless_reach_title()} />
+            {/if}
+          </div>
+        {/if}
+        {#if info?.extra.length}
+          <div class="extra">
+            {#each [0, 1] as i (i)}
+              <SearchSelect
+                value={timeless.extra[i] ?? ""}
+                options={extraOptions.filter((o) => !o.value || o.value !== timeless.extra[1 - i])}
+                label={m.timeless_extra_title()}
+                disabled={timeless.running || (i === 1 && !timeless.extra[0])}
+                small
+                onchange={(v) => timeless.setExtra(i, v)}
+              />
             {/each}
           </div>
         {/if}
-      </section>
-    </div>
-
-    <div class="runbar">
-      <button class="btn primary" onclick={() => timeless.run()} disabled={timeless.running || !timeless.wanted.length || !timeless.socket}>
-        {timeless.running ? m.timeless_searching() : m.timeless_search()}
-      </button>
-      {#if timeless.running}
-        <button class="btn ghost sm" onclick={() => timeless.stop()}>{m.common_stop()}</button>
-        <div class="prog"><span style:width={`${Math.round(timeless.progress * 100)}%`}></span></div>
-        <span class="dim num small">{formatNumber(timeless.checked)} / {formatNumber(timeless.total)}</span>
-      {:else if timeless.note}
-        <span class="dim small">{timeless.note}</span>
-      {:else if jewel}
-        <span class="dim num small">{m.timeless_seed_range({ min: formatNumber(jewel.seedMin), max: formatNumber(jewel.seedMax) })}</span>
-      {/if}
-    </div>
-
-    {#if timeless.result}
-      <div class="side results">
-        <div class="shead">
-          {m.timeless_best_seeds()}
-          <span class="dim num">{timeless.result.results.length}</span>
-          {#if timeless.selected.length}
-            <button class="clear" onclick={clearPicks}>{m.timeless_clear_picks()}</button>
-          {/if}
-          <span class="dim small">{m.timeless_pick_hint()}</span>
-          <label class="chk small equip" title={m.timeless_equip_title()}>
-            <input type="checkbox" bind:checked={timeless.equip} />
-            {m.timeless_equip()}
-          </label>
-        </div>
-        <div class="scroll scroll-hint" {@attach scrollHint} bind:this={resultsEl}>
-          {#each timeless.result.results as r (r.seed)}
-            {const added = $derived(timeless.added[r.seed] !== undefined)}
-            <div class={["res", { on: timeless.selected.includes(r.seed), added }]} data-seed={r.seed}>
-              <button class="pick" onclick={(e) => pick(r.seed, e)} ondblclick={() => timeless.add(r.seed)}>
-                <span class="seed num">{formatNumber(r.seed)}</span>
-                <span class="score num">{r.weight.toFixed(1)}</span>
-                <span class="hits">
-                  {#each r.nodes as n}
-                    <span class="hit" title={n.targets.map((t) => gameLocale.passive(t)).join(", ")}>{gameLocale.passive(n.name)} <span class="dim num">×{n.targets.length}</span></span>
-                  {/each}
-                </span>
-              </button>
-              <button
-                class="btn sm ghost add"
-                onclick={() => timeless.add(r.seed)}
-                disabled={added && !timeless.equip}
-                title={added ? m.timeless_equip_title() : m.timeless_add_title()}
-              >
-                {added ? (timeless.equip ? m.timeless_socket_again() : m.timeless_added_tag()) : m.timeless_add()}
-              </button>
+        {#if jewel?.name === "templar" && radiusNotables.length}
+          <details class="keep">
+            <summary>{m.timeless_keep()} {#if timeless.keep.length}<span class="num">{timeless.keep.length}</span>{/if}</summary>
+            <div class="scroll short scroll-hint" {@attach scrollHint}>
+              {#each radiusNotables as n (n.id)}
+                <label class="chk">
+                  <input
+                    type="checkbox"
+                    checked={timeless.keep.includes(n.name)}
+                    onchange={(e) => (timeless.keep = e.currentTarget.checked ? [...timeless.keep, n.name] : timeless.keep.filter((k) => k !== n.name))}
+                  />
+                  {gameLocale.passive(n.name)}
+                </label>
+              {/each}
             </div>
+          </details>
+        {/if}
+        <div class="go">
+          {#if timeless.phase}
+            <div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(timeless.progress * 100)} aria-label={PHASES[timeless.phase]()}>
+              <span style:width="{Math.min(timeless.progress, 1) * 100}%"></span>
+              <em>{PHASES[timeless.phase]()}</em>
+            </div>
+            <button class="btn" onclick={() => timeless.stop()}>{m.common_stop()}</button>
           {:else}
-            <div class="dim small pad">{m.timeless_no_results()}</div>
+            <button class="btn primary" onclick={() => timeless.run()} disabled={!timeless.ready || !timeless.socket || (weighing && !timeless.wanted.length)}>{m.timeless_find()}</button>
+          {/if}
+        </div>
+      </section>
+
+      <section class="view">
+        <TimelessMap socket={timeless.socket} radius={info?.radiusSize ?? 1800} seed={timeless.shown} label={socketLabel} />
+        <div class="line seedline">
+          <label class="seed">
+            {m.timeless_seed_label()}
+            <input
+              class="input num"
+              type="number"
+              min={jewel?.seedMin}
+              max={jewel?.seedMax}
+              step={jewel?.step}
+              value={timeless.seed ?? ""}
+              placeholder={jewel ? `${jewel.seedMin}–${jewel.seedMax}` : ""}
+              aria-invalid={!!timeless.seedError}
+              onchange={(e) => e.currentTarget.value && timeless.check(e.currentTarget.valueAsNumber)}
+            />
+          </label>
+          {#if timeless.gain}
+            <span class="stat">{m.timeless_goal_dps()} <b class="num {tone(timeless.gain.dps)}">{percent(timeless.gain.dps)}</b></span>
+            <span class="stat">{m.timeless_goal_ehp()} <b class="num {tone(timeless.gain.ehp)}">{percent(timeless.gain.ehp)}</b></span>
+            {#if timeless.gain.tribute}<span class="stat">{m.timeless_tribute()} <b class="num">{formatNumber(timeless.gain.tribute)}</b></span>{/if}
+          {/if}
+          <span class="sp"></span>
+          {#if timeless.shown}
+            {const added = $derived(timeless.added[timeless.shown.seed] !== undefined)}
+            <label class="chk" title={m.timeless_equip_title()}>
+              <input type="checkbox" bind:checked={timeless.equip} />
+              {m.timeless_equip()}
+            </label>
+            <button class="btn" disabled={timeless.running || (added && !timeless.equip)} onclick={() => timeless.add()}>
+              {added ? (timeless.equip ? m.timeless_socket_again() : m.timeless_added_tag()) : m.timeless_add()}
+            </button>
+          {/if}
+        </div>
+        <div class="scroll changes scroll-hint" {@attach scrollHint}>
+          {#if timeless.seedError}
+            <p class="hint bad">{timeless.seedError}</p>
+          {:else if timeless.shown}
+            {#each taken as n (n.id)}
+              <div class="chg">
+                <div>
+                  <span class="nm">{gameLocale.passive(n.replaced ? n.becomes : n.name)}</span>
+                  {#if n.replaced}<span class="dim">{m.timeless_replaces({ name: gameLocale.passive(n.name) })}</span>{/if}
+                  {#if n.desecrated}<span class="tag">{m.timeless_desecrated()}</span>{/if}
+                  {#if n.keystone}<span class="tag">{m.timeless_keystone()}</span>{/if}
+                </div>
+                {#each n.stats as line, i (i)}<div class="st">{gameLocale.statLine(line)}</div>{/each}
+              </div>
+            {:else}
+              <p class="hint">{m.timeless_none_taken()}</p>
+            {/each}
+          {/if}
+        </div>
+      </section>
+
+      <section class="found">
+        <div class="cols">
+          <span class="ttl">{m.timeless_best_seeds()}</span>
+          {#if timeless.outcomes?.length && timeless.measurable}
+            <span class="gain">{m.timeless_goal_dps()}</span>
+            <span class="gain">{m.timeless_goal_ehp()}</span>
+          {/if}
+        </div>
+        <div class="scroll scroll-hint" {@attach scrollHint}>
+          {#each timeless.outcomes ?? [] as o (o.seed)}
+            <button class={["res", { on: timeless.selected.includes(o.seed) }]} aria-pressed={timeless.selected.includes(o.seed)} onclick={(e) => timeless.select(o, e.ctrlKey || e.metaKey)}>
+              <span class="top">
+                <span class="num sd">{o.count > 1 ? m.timeless_same_seeds({ count: o.count }) : o.seed}</span>
+                {#if o.gain}{@render gainPair(o.gain)}{:else if !timeless.measurable}<span class="gain num">{formatNumber(o.weight, { maximumFractionDigits: 1 })}</span>{/if}
+              </span>
+              <span class="hits">
+                {#each made(o) as n (n.id)}
+                  <span title={n.targets.map((t) => gameLocale.passive(t)).join(", ")}>{nodeName(n)}{#if n.targets.length > 1}<span class="num dim"> ×{n.targets.length}</span>{/if}</span>
+                {/each}
+              </span>
+            </button>
+          {:else}
+            {#if timeless.outcomes}<p class="hint">{m.timeless_no_results()}</p>{/if}
           {/each}
         </div>
-      </div>
-    {/if}
-
-    <div class="acts">
-      {#if timeless.result && timeless.result.results.length}
-        {#if leagues}
-          <select class="select sm lg" bind:value={league} title={m.timeless_league_title()}>
-            {#each leagues as l (l.id)}
-              <option value={l.id}>{l.text}</option>
-            {/each}
-          </select>
-        {:else}
-          <input class="input sm lg" bind:value={league} title={m.timeless_league_title()} />
+        {#if timeless.outcomes?.length}
+          <div class="trade">
+            {#if leagues}
+              <select class="select" bind:value={league} title={m.timeless_league_title()}>
+                {#each leagues as l (l.id)}
+                  <option value={l.id}>{l.text}</option>
+                {/each}
+              </select>
+            {:else}
+              <input class="input" bind:value={league} title={m.timeless_league_title()} aria-label={m.timeless_league_title()} />
+            {/if}
+            <button class="btn ghost" onclick={copySeeds} disabled={!timeless.tradeSeeds.length}>{m.timeless_copy_seeds()}</button>
+            <button class="btn" onclick={trade} disabled={!timeless.tradeSeeds.length} title={m.timeless_trade_title()}>
+              {timeless.traded ? m.timeless_trade_next({ count: timeless.tradeSeeds.length }) : m.timeless_trade({ count: timeless.tradeSeeds.length })}
+            </button>
+          </div>
         {/if}
-        <button class="btn sm ghost" onclick={copySeeds}>{m.timeless_copy_seeds()}</button>
-        <button class="btn sm" onclick={trade} title={m.timeless_trade_title()}>
-          {nextBatch ? m.timeless_trade_next({ count: tradeSeeds.length }) : m.timeless_trade({ count: tradeSeeds.length })}
-        </button>
-        <span class="sp"></span>
-      {/if}
-      <button class="btn ghost" onclick={onclose}>{m.common_close()}</button>
+        <p class="note" aria-live="polite">{timeless.note}</p>
+      </section>
     </div>
   </div>
 </div>
@@ -372,253 +420,363 @@
     position: absolute;
     inset: 0;
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     background: var(--backdrop);
     z-index: 6;
   }
-  .tldlg {
-    width: 900px;
-    max-height: 88vh;
-    padding: 16px 18px;
+  .tl {
+    width: 1240px;
+    height: min(820px, 92vh);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    overflow: hidden;
   }
-  .head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
-  }
-  .filters {
+  header {
     display: flex;
     align-items: center;
     gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line-0);
   }
-  .filters .grow {
-    flex: 1;
+  .socket {
+    width: 260px;
     min-width: 0;
   }
-  .cols {
-    display: grid;
-    grid-template-columns: 1fr 1.25fr;
-    gap: 10px;
-    min-height: 0;
+  .sp {
+    flex: 1;
   }
-  .side {
+  .close {
+    padding: 0 6px;
+  }
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(250px, 310px) minmax(320px, 1fr) minmax(260px, 340px);
+  }
+  section {
+    min-width: 0;
+    min-height: 0;
     display: flex;
     flex-direction: column;
-    min-height: 0;
-    border: 1px solid var(--line-1);
-    border-radius: var(--r-2);
   }
-  .shead {
-    display: flex;
-    align-items: baseline;
+  .goals,
+  .view {
+    border-right: 1px solid var(--line-0);
+  }
+  .goals {
     gap: 8px;
-    padding: 6px 10px;
-    font-size: var(--fs-sm);
+    padding: 10px 0;
+  }
+  .goals > :not(.scroll) {
+    margin-inline: 12px;
+  }
+  .seg {
+    display: inline-flex;
+    height: 26px;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
+    overflow: hidden;
+  }
+  .seg.wide {
+    display: flex;
+    flex: none;
+  }
+  .seg.wide button {
+    flex: 1 1 auto;
+  }
+  .seg button {
+    padding: 0 10px;
+    border: 0;
+    border-left: 1px solid var(--line-1);
+    background: transparent;
     color: var(--fg-2);
-    border-bottom: 1px solid var(--line-0);
-    font-weight: 600;
+    font: inherit;
+    font-size: var(--fs-sm);
+    white-space: nowrap;
+    cursor: var(--cursor-pointer, pointer);
   }
-  .shead .small {
-    margin-left: auto;
-    text-transform: none;
-    letter-spacing: 0;
+  .seg button:first-child {
+    border-left: 0;
   }
-  .cols3 {
-    display: grid;
-    grid-template-columns: repeat(2, 60px);
-    padding-right: 16px;
-    text-align: right;
+  .seg button:hover:not(:disabled) {
+    color: var(--fg-0);
   }
-  .cols3.three {
-    grid-template-columns: repeat(3, 60px);
+  .seg button[aria-checked="true"] {
+    background: var(--bg-active);
+    color: var(--fg-0);
   }
-  .srch {
-    margin: 6px 6px 0;
+  .seg button:disabled:not([aria-checked="true"]) {
+    opacity: var(--fade-off);
+  }
+  button:focus-visible {
+    outline: 1px solid var(--focus);
+    outline-offset: -1px;
   }
   .scroll {
+    flex: 1;
+    min-height: 0;
     overflow: auto;
-    height: 30vh;
   }
   .scroll.short {
-    height: 12vh;
+    max-height: 130px;
   }
-  .row {
+  .hint {
+    margin: 0;
+    padding: 6px 12px;
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+  }
+  .goals > .hint {
+    padding: 0;
+  }
+  .hint.bad {
+    color: var(--bad);
+  }
+  .eff:hover,
+  .res:hover {
+    background: var(--bg-hover);
+  }
+  .eff.on,
+  .res.on {
+    background: var(--bg-active);
+  }
+  .pick {
     display: flex;
     align-items: baseline;
     gap: 8px;
     width: 100%;
-    padding: 4px 10px;
-    background: none;
+    padding: 4px 12px;
     border: 0;
+    background: none;
     color: var(--fg-1);
     font: inherit;
+    font-size: var(--fs-sm);
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
   }
-  .row:hover {
-    background: var(--bg-hover);
+  .eff.on .nm,
+  .chg .nm {
     color: var(--fg-0);
+    font-weight: 600;
   }
-  .nm {
+  .pick .nm {
     flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .tag {
-    color: var(--c-spirit);
-    font-size: var(--fs-xs);
-  }
-  .want {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
-  }
-  .want:hover {
-    background: var(--bg-hover);
-  }
-  .want .x {
-    background: none;
-    border: 0;
-    color: var(--fg-3);
-    cursor: var(--cursor-pointer, pointer);
-    font: inherit;
-  }
-  .want .x:hover {
-    color: var(--bad);
-  }
-  .keeprow {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 2px 10px;
-  }
-  .num.xs {
+  .gain {
+    flex: none;
     width: 54px;
     text-align: right;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
   }
-  .num.sm {
-    width: 64px;
+  .gain.up,
+  b.up {
+    color: var(--ok);
+  }
+  .gain.down,
+  b.down {
+    color: var(--bad);
+  }
+  .gain.flat {
+    color: var(--fg-3);
+  }
+  .tune {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 12px 6px;
+    font-size: var(--fs-xs);
+    color: var(--fg-1);
+  }
+  .step {
+    width: 22px;
+    justify-content: center;
+    padding: 0;
+  }
+  .wt {
+    width: 62px;
+    height: 22px;
     text-align: right;
+    font-size: var(--fs-xs);
   }
-  .pad {
-    padding: 8px 10px;
-  }
-  .runbar {
+  .line {
     display: flex;
     align-items: center;
     gap: 10px;
   }
-  .prog {
+  .chk {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-1);
+    font-size: var(--fs-sm);
+  }
+  .extra {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .keep summary {
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+    cursor: var(--cursor-pointer, pointer);
+  }
+  .go {
+    display: flex;
+    gap: 8px;
+  }
+  .go .primary {
     flex: 1;
-    height: 4px;
-    background: var(--bg-2);
-    border-radius: 2px;
+    justify-content: center;
+  }
+  .prog {
+    position: relative;
+    flex: 1;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-1);
+    border-radius: var(--r-1);
     overflow: hidden;
   }
   .prog span {
-    display: block;
-    height: 100%;
-    background: var(--accent);
-    transition: width 80ms linear;
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: var(--bg-active);
   }
-  .results .scroll {
-    height: 26vh;
-  }
-  .shead .clear {
-    appearance: none;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--fg-2);
-    font: inherit;
-    font-size: var(--fs-xs);
-    font-weight: 400;
-    cursor: var(--cursor-pointer, pointer);
-  }
-  .shead .clear:hover {
-    color: var(--fg-0);
-    text-decoration: underline;
-  }
-  .shead .equip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-left: 12px;
-    font-weight: 400;
-  }
-  .res {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding-right: 6px;
+  .prog em {
+    position: relative;
+    font-style: normal;
+    font-size: var(--fs-sm);
     color: var(--fg-1);
   }
-  .res:hover {
-    background: var(--bg-hover);
+  .view {
+    display: grid;
+    grid-template-rows: minmax(200px, 1.7fr) auto minmax(90px, 1fr);
+    background: var(--bg-0);
   }
-  .res.on {
-    background: var(--bg-active);
+  .seedline {
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    border-block: 1px solid var(--line-0);
+    background: var(--bg-1);
+  }
+  .seed {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+  }
+  .seed input {
+    width: 96px;
+  }
+  .seed input[aria-invalid="true"] {
+    border-color: var(--bad);
+  }
+  .stat {
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+  }
+  .stat b {
     color: var(--fg-0);
+    font-weight: 600;
   }
-  .res.added .seed {
-    color: var(--fg-3);
+  .stat b.up {
+    color: var(--ok);
   }
-  .pick {
-    flex: 1;
-    min-width: 0;
+  .stat b.down {
+    color: var(--bad);
+  }
+  .changes {
+    background: var(--bg-1);
+    padding-block: 6px;
+  }
+  .chg {
+    padding: 4px 12px;
+    font-size: var(--fs-sm);
+  }
+  .st {
+    color: var(--fg-1);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+  }
+  .tag {
+    margin-left: 6px;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+  }
+  .cols {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    padding: 3px 0 3px 10px;
-    background: none;
+    gap: 8px;
+    padding: 12px 12px 6px;
+    color: var(--fg-2);
+    font-size: var(--fs-sm);
+  }
+  .cols.slim {
+    padding: 0;
+  }
+  .ttl {
+    flex: 1;
+  }
+  .res {
+    display: block;
+    width: 100%;
+    padding: 6px 12px;
     border: 0;
-    color: inherit;
+    border-top: 1px solid var(--line-0);
+    background: none;
+    color: var(--fg-1);
     font: inherit;
     text-align: left;
     cursor: var(--cursor-pointer, pointer);
   }
-  .res .add {
-    opacity: 0;
-  }
-  .res:hover .add,
-  .res:focus-within .add,
-  .res.added .add {
-    opacity: 1;
-  }
-  .res .seed {
-    width: 72px;
-    text-align: right;
-  }
-  .res .score {
-    width: 56px;
-    text-align: right;
-    color: var(--fg-2);
-  }
-  .hits {
-    flex: 1;
-    min-width: 0;
+  .top {
     display: flex;
-    flex-wrap: wrap;
-    gap: 4px 10px;
-    font-size: var(--fs-xs);
-  }
-  .acts {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
+    align-items: baseline;
     gap: 8px;
   }
-  .acts .lg {
-    width: 150px;
-  }
-  .acts .sp {
+  .sd {
     flex: 1;
+    color: var(--fg-0);
+    font-size: var(--fs-sm);
+  }
+  .res .gain {
+    font-size: var(--fs-sm);
+  }
+  .hits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 10px;
+    margin-top: 2px;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
+    line-height: 1.5;
+  }
+  .trade {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px 0;
+    border-top: 1px solid var(--line-0);
+  }
+  .trade .select,
+  .trade .input {
+    flex: 1;
+    width: 0;
+  }
+  .note {
+    margin: 0;
+    min-height: 1.5em;
+    padding: 6px 12px 8px;
+    color: var(--fg-2);
+    font-size: var(--fs-xs);
   }
 </style>

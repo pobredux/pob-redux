@@ -400,15 +400,17 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   Offence/Defence, a third click goes back to both together, and **per point** / **node** picks which value the columns
   show. More rows load as you scroll. **Anointable**
   lists only notables that can be anointed.
-- PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
-  passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
-  the results stay until another build opens. Click a result row to pick it, Ctrl-click to pick
-  more, Shift-click for a run; **Clear selection** drops the picks. **Trade** searches the picked
-  seeds, or the top 10 when none are picked, and picks them; pressed again it reads **Trade next**
-  and searches the same number of seeds that follow. **Add** on a result row, or a double-click on it, adds
-  that seed's jewel to the items; with **Socket the jewel** ticked it also goes into the searched
-  socket if that socket is allocated. On a seed already added, the button reads **Socket** and puts
-  that jewel back in the socket, so you can switch between seeds on the tree.
+- **Timeless** opens the timeless jewel search in both games. Pick the jewel, the socket and the
+  conqueror. **Damage**, **Survival** and **Both** measure what each effect of the jewel gives this
+  build, then rank every seed by it; they need the socket allocated. **My weights** ranks seeds by
+  the passives you pick and the weights you set, and works in any socket. Click an effect on the left
+  to require it, with **at least** a number of times. **Find seeds** starts the search. The best seeds show the
+  exact change in DPS and effective HP against the jewel in that socket; seeds that do the same thing share one row.
+- In the timeless search, the map shows what the chosen seed changes, and hovering a Notable shows its new
+  stats. Type a number in **Seed** to check a jewel you already have. **Add** puts that seed's jewel in the items;
+  with **Socket the jewel** ticked it also goes into the socket. **Trade** searches the best seeds
+  in batches (Ctrl-click rows to choose them), and **Copy seeds** copies them. For Undying Hate you can also
+  set up to two desecrated modifiers. The setup is saved with the build.
 - Tree versions: a tree on an older version shows a banner with **Convert this tree** (and **Convert all** when the
   build has several trees); converting keeps the old tree as a separate entry in the tree dropdown. In
   PoE2, when the next patch's tree is out as a preview, a tree on the current version shows a banner with

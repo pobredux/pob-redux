@@ -1157,7 +1157,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         slow: false,
         assistant: false,
     });
-    let timeless_jewel = || json!({ "type": "string", "enum": ["Glorious Vanity", "Lethal Pride", "Brutal Restraint", "Militant Faith", "Elegant Hubris", "Heroic Tragedy"], "description": "Timeless jewel" });
+    let timeless_jewel = || json!({ "type": "string", "enum": ["Glorious Vanity", "Lethal Pride", "Brutal Restraint", "Militant Faith", "Elegant Hubris", "Heroic Tragedy", "Undying Hate"], "description": "Timeless jewel. PoE2 has only Heroic Tragedy and Undying Hate; PoE1 has the rest and Heroic Tragedy" });
     defs.push(ToolDef {
         name: "list_timeless_options",
         description: "What the timeless jewel search can be asked for: each jewel with its seed range and conquerors, and every jewel socket on the tree (`label` names the nearest keystone, `allocated` marks taken ones). With `jewel`, `nodes` lists the nodes and stats that jewel can make, by the names search_timeless_seeds takes. With `socket`, `radius` lists the notables and keystones in its radius, each with `cost`, the points to allocate it from the current tree (0 when allocated). Changes nothing.".into(),

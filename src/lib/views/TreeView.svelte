@@ -3067,9 +3067,7 @@
         </div>
       {/if}
       <MoreMenu label={m.tree_link_menu()} icon="link" items={linkMenu} />
-      {#if game.isPoe1}
-        <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
-      {/if}
+      <button class="btn sm ghost" onclick={() => (timelessOpen = true)} title={m.tree_timeless_title()}>{m.tree_timeless()}</button>
       <span class="vr"></span>
       <button class={["btn sm", { on: ui.treeStatDiff }]} aria-pressed={ui.treeStatDiff} onclick={() => ui.setTreeStatDiff(!ui.treeStatDiff)} title={osKeys(m.tree_stat_diff_title())}>
         {m.tree_stat_diff()}
