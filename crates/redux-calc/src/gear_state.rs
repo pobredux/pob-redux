@@ -603,7 +603,9 @@ pub fn apply_gear_state(
         slots.insert(slot, item);
         state.count(format!("StrRequirementsOn{slot}"), base.map_or(0.0, |b| strength_needed(item, b)));
         let worn = build.active_item_set_ref().and_then(|set| build.items.get(set.slots.get(raw_slot)?)).unwrap_or(item);
-        state.item_counts(build.game, slot, item, worn, base);
+        if base.is_none_or(|b| b.item_class != "Viscera") {
+            state.item_counts(build.game, slot, item, worn, base);
+        }
         match slot {
             "Weapon 1" => main = state.weapon(build.game, base),
             "Weapon 2" => {

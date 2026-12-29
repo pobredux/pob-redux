@@ -1,4 +1,5 @@
 use redux_core::{Build, ConfigValue, Game, Item, ItemRarity, PassiveTree};
+use crate::flask_recovery::RecoveryFlask;
 use crate::passive_radius::PassiveEffects;
 use redux_data::{AbyssJewel, ConqueredKind, ConqueredNode, ItemBaseDef, ItemBaseIndex, SkillDatabase, TimelessJewel, ALLY_LINE};
 use crate::gear_state::{attribute_conditions, AttributeOrder};
@@ -213,6 +214,7 @@ pub struct CombatOptions {
     pub bolt_frequency: Option<redux_mods::StatId>,
     pub projectiles_per_seal: Option<redux_mods::StatId>,
     pub spells_cost_energy_shield: Option<redux_mods::StatId>,
+    pub skills_cost_energy_shield: Option<redux_mods::StatId>,
     pub equilibrium: Option<(redux_mods::StatId, [bool; 3])>,
 }
 
@@ -280,6 +282,7 @@ impl CombatOptions {
             bolt_frequency: None,
             projectiles_per_seal: None,
             spells_cost_energy_shield: None,
+            skills_cost_energy_shield: Some(parser.extra_stat("CostESInsteadOfManaOrLife")),
             repeats: match config_choice(build, "repeatMode") {
                 Some("NONE") => RepeatMode::None,
                 Some("FINAL") => RepeatMode::Final,
@@ -788,6 +791,7 @@ pub struct CalcedBase {
     pub mana_burn_possible: Option<CondId>,
     pub minion: Option<Box<crate::minion::MinionBase>>,
     pub ally_lives: crate::ally_life::AllyLives,
+    pub recovery_flasks: Vec<RecoveryFlask>,
 }
 
 impl CalcedBase {
@@ -1439,6 +1443,9 @@ impl CalcedBase {
                     continue;
                 }
                 let mut parsed = parser.parse_line(parse_target, 100_000 + item.id);
+                if !parsed.recognized && lower_raw != line.text.trim().to_ascii_lowercase() {
+                    parsed = parser.parse_line(line.text.trim(), 100_000 + item.id);
+                }
                 if !parsed.recognized && socket_mult == 1.0 && l_idx < item_lines.len() {
                     let joined = format!("{} {}", text, item_lines[l_idx].text.trim());
                     let joined_parsed = parser.parse_line(&joined, 100_000 + item.id);
@@ -1844,6 +1851,7 @@ impl CalcedBase {
             }
         }
         let mut max_life_flask_recovery = 0.0f64;
+        let mut recovery_flasks: Vec<RecoveryFlask> = Vec::new();
         apply_embraced_madness(build, parser, &ctx, &mut mod_db);
         apply_damage_to_aura_effect(parser, &ctx, &mut mod_db);
         if crate::skill_eval::config_checked(build, "buffAlchemistsGenius") {
@@ -1911,6 +1919,9 @@ impl CalcedBase {
                     if ["increased", "reduced", "more", "less"].iter().any(|kind| norm == format!("#% {kind} duration")) {
                         continue;
                     }
+                    if recovers(flask) && crate::flask_recovery::is_local(&lower) {
+                        continue;
+                    }
                     if is_tincture && norm == "#% increased cooldown recovery rate" {
                         continue;
                     }
@@ -1954,6 +1965,8 @@ impl CalcedBase {
                     let magic_inc = if magic { magic_flask_inc } else { 0.0 };
                     (1.0 + (local_effect_inc + global_flask_inc + magic_inc) / 100.0).max(0.0)
                 };
+                let amount = local_recovery(flask);
+                recovery_flasks.extend(base_def.and_then(|base| RecoveryFlask::new(flask, base, amount, scale, global_flask_inc)));
                 let mut flask_mods: Vec<Modifier> = Vec::new();
                 let mut base_mods = 0;
                 for (line_no, bline) in buff_lines.iter().enumerate() {
@@ -2538,6 +2551,7 @@ impl CalcedBase {
             mana_burn_possible: parser.cond_id("ManaBurnPossible"),
             minion: None,
             ally_lives: Default::default(),
+            recovery_flasks,
         };
         if let (Some(db), Some(summon)) = (skills, &link.summon) {
             base.minion = crate::minion::minion_base(&mut base, build, db, parser, (bases, tree), summon).map(Box::new);
@@ -3348,6 +3362,9 @@ fn local_recovery(flask: &Item) -> f64 {
             "#% less" => local.1 *= 1.0 - amount / 100.0,
             _ => {}
         }
+    }
+    if flask.all_mod_lines().any(|line| line.text.eq_ignore_ascii_case("No Mana Recovery")) {
+        return 0.0;
     }
     (1.0 + f64::from(flask.quality) / 100.0) * (1.0 + local.0 / 100.0) * local.1
 }

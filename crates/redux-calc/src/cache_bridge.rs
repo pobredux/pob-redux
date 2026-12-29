@@ -149,6 +149,7 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
         parser.ensure_cond(form);
     }
     parser.ensure_cond("Empowered");
+    parser.ensure_cond("GemCorrupted");
     parser.ensure_condition_flag("Condition:CanGainDarkWhispers", interner);
     for var in ["AllocatedConnectedNotable", "AllocatedNotable", "CrabBarrier", "SunscaldStack"] {
         parser.ensure_multiplier(var, interner);
@@ -645,8 +646,15 @@ fn other_percentages(text: &str, nums: &[f64], mods: &SmallVec<[Modifier; 3]>) -
             })
             .collect();
     }
+    let is_share = |div: f64| div != 1.0 && (div * written - 100.0).abs() < 1e-6;
     let whole_percent = |m: &Modifier| {
-        m.value == 1.0 && matches!(m.tags.as_slice(), [ModTag::Multiplier { div, limit: None, .. }] if *div != 1.0 && (div * written - 100.0).abs() < 1e-6)
+        m.value == 1.0
+            && match m.tags.as_slice() {
+                [ModTag::Multiplier { div, limit: None, .. }, rest @ ..] => {
+                    is_share(*div) && rest.iter().all(|tag| matches!(tag, ModTag::Condition { .. }))
+                }
+                _ => false,
+            }
     };
     if !mods.iter().all(whole_percent) {
         return Vec::new();

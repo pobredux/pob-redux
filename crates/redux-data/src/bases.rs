@@ -233,6 +233,7 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             def.flask_life = extract_num(line, " life = ").unwrap_or(0.0);
             def.flask_mana = extract_num(line, " mana = ").unwrap_or(0.0);
             def.flask_charges = extract_num(line, "chargesMax = ").unwrap_or(0.0);
+            def.flask_duration = extract_num(line, "duration = ").unwrap_or(0.0);
             if let Some(buffs) = extract_str_list(line, "buff = {") {
                 def.flask_buffs = buffs;
             }

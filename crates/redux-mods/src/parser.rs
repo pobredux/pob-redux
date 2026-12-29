@@ -12,6 +12,7 @@ pub enum ValueRef {
     NegArg(usize),
     PercentOf(usize, usize),
     Fraction(usize),
+    PerSecondFromEach { amount: usize, each: usize, seconds: usize },
     Const(f64),
 }
 
@@ -22,6 +23,9 @@ impl ValueRef {
             ValueRef::NegArg(i) => numbers.get(i).map(|v| -v),
             ValueRef::PercentOf(i, j) => Some(numbers.get(i)? * numbers.get(j)? / 100.0),
             ValueRef::Fraction(i) => numbers.get(i).map(|v| v / 100.0),
+            ValueRef::PerSecondFromEach { amount, each, seconds } => {
+                Some(numbers.get(amount)? / numbers.get(each)? / numbers.get(seconds)?)
+            }
             ValueRef::Const(v) => Some(v),
         }
     }
@@ -113,6 +117,7 @@ const EXTRA_STATS: &[&str] = &[
     "CannotFork",
     "DarknessEffect",
     "DefilerBuff",
+    "CostESInsteadOfManaOrLife",
     "DoubleAdaptationEffect",
     "ForkChance",
     "ForkCountMax",
@@ -757,6 +762,9 @@ impl ModParser {
             "HitChance" => out.push(s.hit_chance_mod),
             "CannotBeEvaded" | "Enemy:CannotEvade" => out.push(s.cannot_be_evaded),
             "ColdResistOverCap" => out.push(s.cold_resist_overcap),
+            "FireResistTotal" => out.push(s.fire_resist_total),
+            "ColdResistTotal" => out.push(s.cold_resist_total),
+            "LightningResistTotal" => out.push(s.lightning_resist_total),
             "FireResistOverCap" => out.push(s.fire_resist_overcap),
             "ManaReservedPercent" => out.push(s.mana_reserved_pct),
             "LifeReservedPercent" => out.push(s.life_reserved_pct),
@@ -1065,6 +1073,47 @@ impl ModParser {
             "EnemyFireUnluckyDamageChance" => out.push(s.enemy_unlucky_fire),
             "EnemyChaosUnluckyDamageChance" => out.push(s.enemy_unlucky_chaos),
             "ZealotsOath" => out.push(s.zealots_oath),
+            "ArcaneSurgeAlsoLifeRegen" => out.push(s.arcane_surge_also_life_regen),
+            "FlaskRecoveryRate" => out.push(s.flask_recovery_rate),
+            "FlaskLifeRecoveryRate" => out.push(s.flask_life_recovery_rate),
+            "FlaskManaRecoveryRate" => out.push(s.flask_mana_recovery_rate),
+            "FlaskLifeRecoveryLowLife" => out.push(s.flask_life_recovery_low_life),
+            "LifeFlaskEffectNotRemoved" => out.push(s.life_flask_not_removed),
+            "ManaFlaskEffectNotRemoved" => out.push(s.mana_flask_not_removed),
+            "LifeFlaskRecoveryNotInstant" => out.push(s.life_flask_not_instant),
+            "LifeFlaskInstantRecovery" => out.push(s.life_flask_instant),
+            "ManaFlaskInstantRecovery" => out.push(s.mana_flask_instant),
+            "NonUniqueLifeFlasksConstant" => out.push(s.life_flasks_constant),
+            "LifeFlaskAppliesToEnergyShield" => out.push(s.life_flask_to_es),
+            "LifeFlaskDoesNotApply" => out.push(s.life_flask_not_life),
+            "ManaFlaskAppliesToLife" => out.push(s.mana_flask_to_life),
+            "LifeFlaskRecoveryAppliesToMana" => out.push(s.life_flask_pct_to_mana),
+            "ManaFlaskRecoveryAppliesToLife" => out.push(s.mana_flask_pct_to_life),
+            "NoManaRegen" => out.push(s.no_mana_regen),
+            "NoEnergyShieldRegen" => out.push(s.no_es_regen),
+            "CannotGainMana" => out.push(s.cannot_gain_mana),
+            "CannotGainEnergyShield" => out.push(s.cannot_gain_es),
+            "UnaffectedByManaRegen" => out.push(s.unaffected_by_mana_regen),
+            "UnaffectedByEnergyShieldRegen" => out.push(s.unaffected_by_es_regen),
+            "ManaRecoveryRate" => out.push(s.mana_recovery_rate),
+            "EnergyShieldRecoveryRate" => out.push(s.es_recovery_rate),
+            "ManaDegen" => out.push(s.mana_degen),
+            "ManaDegenPercent" => out.push(s.mana_degen_pct),
+            "ManaDegenPercentTincture" => out.push(s.mana_degen_pct_tincture),
+            "EnergyShieldDegen" => out.push(s.es_degen),
+            "EnergyShieldDegenPercent" => out.push(s.es_degen_pct),
+            "ManaRecovery" => out.push(s.mana_recovery),
+            "EnergyShieldRecovery" => out.push(s.es_recovery),
+            "ManaRecoveryPerRegen" => out.push(s.mana_recovery_per_regen),
+            "EnergyShieldRecoveryPerRegen" => out.push(s.es_recovery_per_regen),
+            "OverflowManaRecovery" => out.push(s.overflow_mana_recovery),
+            "OverflowEnergyShieldRecovery" => out.push(s.overflow_es_recovery),
+            "ManaRegenToEnergyShieldRegen" => out.push(s.mana_regen_to_es_regen),
+            "ManaRegenerationRecoversLife" => out.push(s.mana_regen_recovers_life),
+            "ManaRegenerationRecoversEnergyShield" => out.push(s.mana_regen_recovers_es),
+            "LifeRegenerationRecoversEnergyShield" => out.push(s.life_regen_recovers_es),
+            "LifeRegenAppliesToEnergyShield" => out.push(s.life_regen_applies_to_es),
+            "ArcaneSurgeLifeRegen" => out.push(s.arcane_surge_life_regen),
             "LifeRecoveryRate" => out.push(s.life_recovery_rate),
             "LifeDegen" => out.push(s.life_degen),
             "LifeDegenPercent" => out.push(s.life_degen_pct),
@@ -2219,6 +2268,10 @@ impl ModParser {
         self.register_one("#% increased mana recovery from flasks", m(s.flask_mana_recovery, ModType::Inc, arg0));
         self.register_one("#% increased flask charges gained", m(s.flask_charges_gained, ModType::Inc, arg0));
         self.register_one("#% increased life flask charges gained", m(s.flask_charges_gained, ModType::Inc, arg0));
+        self.register_one(
+            "every # seconds, recover # life for every # life recovery per second from regeneration",
+            m(s.life_recovery_per_regen, ModType::Base, ValueRef::PerSecondFromEach { amount: 1, each: 2, seconds: 0 }),
+        );
         self.register_one("#% increased flask effect duration", m(s.flask_duration, ModType::Inc, arg0));
         self.register_one("flasks applied to you have #% increased effect", m(s.flask_effect, ModType::Inc, arg0));
         self.register_one("#% increased effect of non-curse auras from your skills", m(s.aura_effect, ModType::Inc, arg0));

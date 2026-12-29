@@ -1484,7 +1484,7 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.name = v;
             } else if line == "support = true," {
                 eff.support = true;
-            } else if line == "fromItem = true," {
+            } else if line.starts_with("fromItem = true,") {
                 eff.from_item = true;
             } else if line == "hidden = true," {
                 eff.hidden = true;

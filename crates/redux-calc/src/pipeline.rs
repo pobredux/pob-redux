@@ -5,6 +5,7 @@ use redux_mods::{
     BreakdownSink, EvalContext, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, WellKnownConds,
 };
 
+use crate::regen::{net_recovery, Pools, RegenBonus};
 use crate::conversion::{ConversionExtras, DamageConversion, CHAOS, COLD, FIRE, LIGHT, PHYS};
 use crate::env::{RepeatMode, DotRule, FakeHitAilment, HitCadence, PoisonPile, ProjectileRule, SkillInput, SkillTicks, SlotDefence};
 use crate::output::HitSource;
@@ -72,6 +73,10 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
         return (0.0, 0.0);
     }
     let sum = |ty, stat| store.sum(ty, stat, ctx, &mut NoopBreakdown);
+    if base.combat.options.skills_cost_energy_shield.is_some_and(|stat| store.flag(stat, ctx)) {
+        let any_resource = sum(ModType::Base, s.cost).max(0.0);
+        return (any_resource, any_resource);
+    }
     let more = |stat| store.more(stat, ctx, &mut NoopBreakdown);
     let multiplier = (skill.cost_multiplier * 10_000.0).floor() / 10_000.0;
     let from_life = (sum(ModType::Base, s.hybrid_life_cost) / 100.0).min(1.0);
@@ -1323,56 +1328,6 @@ fn calculate_hand<B: BreakdownSink>(
 
     ctx.set_stat_value(s.ward, ward);
 
-    let life_regen_flat = store.sum(ModType::Base, s.life_regen, &ctx, sink);
-    let regen_ctx = EvalContext { flags: ModFlags::empty(), keyword_flags: redux_mods::KeywordFlags::empty(), ..ctx.clone() };
-    let life_regen_pct = store.sum(ModType::Base, s.life_regen_pct, &regen_ctx, sink);
-    let mut life_regen_inc = store.sum(ModType::Inc, s.life_regen, &ctx, sink);
-    if store.flag(s.mana_regen_to_life_regen, &ctx) {
-        life_regen_inc += store.sum(ModType::Inc, s.mana_regen, &ctx, sink);
-    }
-    let mut life_regen_more = store.more(s.life_regen, &ctx, sink);
-    let life_recovery_inc = store.sum(ModType::Inc, s.life_recovery_rate, &ctx, sink);
-    let life_recovery_more = store.more(s.life_recovery_rate, &ctx, sink);
-    let life_recovery_mod = if store.flag(s.no_life_outside_leech, &ctx) {
-        1.0
-    } else {
-        (1.0 + life_recovery_inc / 100.0) * life_recovery_more
-    };
-    let regen_recovery_mod = if base.game == Game::Poe2 {
-        life_regen_inc += life_recovery_inc;
-        life_regen_more *= life_recovery_more;
-        1.0
-    } else {
-        life_recovery_mod
-    };
-    if store.flag(s.life_regen_to_es_regen, &ctx) {
-        life_regen_inc = 0.0;
-    }
-    let zealots_oath = store.flag(s.zealots_oath, &ctx);
-    let no_life_regen = store.flag(s.no_life_regen, &ctx)
-        || store.flag(s.cannot_gain_life, &ctx)
-        || (zealots_oath && base.game == Game::Poe1);
-    let regenerated = if no_life_regen {
-        0.0
-    } else {
-        let regen = (life_regen_flat + life * life_regen_pct / 100.0) * (1.0 + life_regen_inc / 100.0) * life_regen_more;
-        (regen * regen_recovery_mod * 10.0).round() / 10.0
-    };
-    let tincture_degen = store.sum(ModType::Base, s.life_degen_pct_tincture, &ctx, sink);
-    let life_degen = store.sum(ModType::Base, s.life_degen, &ctx, sink)
-        + life * store.sum(ModType::Base, s.life_degen_pct, &ctx, sink) / 100.0
-        + (life * tincture_degen / 100.0).max(tincture_degen);
-    let life_degen = life_degen.max(0.0)
-        * (1.0 + store.sum(ModType::Inc, s.life_degen, &ctx, sink) / 100.0)
-        * store.more(s.life_degen, &ctx, sink);
-    let life_recovered = store.sum(ModType::Base, s.life_recovery, &ctx, sink)
-        + regenerated * store.sum(ModType::Base, s.life_recovery_per_regen, &ctx, sink);
-    let kept_regen = if store.flag(s.unaffected_by_life_regen, &ctx) { 0.0 } else { regenerated };
-    let life_regen = kept_regen - life_degen
-        + life_recovered * life_recovery_mod
-        + store.sum(ModType::Base, s.overflow_life_recovery, &ctx, sink);
-    let life_regen = if zealots_oath && base.game == Game::Poe2 { life_regen.min(0.0) } else { life_regen };
-
     let arcane_surge_effect_mult = {
         let mut sum = |ty, stat| store.sum(ty, stat, &ctx, sink);
         let mut effect =
@@ -1391,28 +1346,29 @@ fn calculate_hand<B: BreakdownSink>(
             let granted = store.highest(stat, &ctx);
             arcane_surge_effect_mult * if granted > 0.0 { granted } else { default }
         });
-    let mana_regen_flat = store.sum(ModType::Base, s.mana_regen, &ctx, sink);
-    let inherent_mana_regen = match base.game {
-        Game::Poe1 => 1.75,
-        Game::Poe2 if store.flag(s.no_inherent_mana_regen, &ctx) => 0.0,
-        Game::Poe2 => 4.0,
+    let mut regen_bonus = RegenBonus {
+        mana_pct: match base.game {
+            Game::Poe1 => 1.75,
+            Game::Poe2 if store.flag(s.no_inherent_mana_regen, &ctx) => 0.0,
+            Game::Poe2 => 4.0,
+        },
+        mana_inc: 0.0,
+        mana_more: 1.0,
+        life_inc: 0.0,
+        life_more: 1.0,
     };
-    let mana_regen_pct = inherent_mana_regen + store.sum(ModType::Base, s.mana_regen_pct, &ctx, sink);
-    let mut mana_regen_inc = store.sum(ModType::Inc, s.mana_regen, &ctx, sink);
-    let mut mana_regen_more = 1.0;
     if has_arcane_surge {
+        let surge_more = whole_percent(1.0 + arcane_surge_regen / 100.0);
         match base.game {
-            Game::Poe1 => mana_regen_inc += arcane_surge_regen,
-            Game::Poe2 => mana_regen_more *= whole_percent(1.0 + arcane_surge_regen / 100.0),
+            Game::Poe1 => {
+                regen_bonus.mana_inc = arcane_surge_regen;
+                regen_bonus.life_inc =
+                    store.sum(ModType::Inc, s.arcane_surge_also_life_regen, &ctx, sink) * arcane_surge_effect_mult;
+            }
+            Game::Poe2 if store.flag(s.arcane_surge_life_regen, &ctx) => regen_bonus.life_more = surge_more,
+            Game::Poe2 => regen_bonus.mana_more = surge_more,
         }
     }
-    let mana_regen = (mana_regen_flat + mana * mana_regen_pct / 100.0)
-        * (1.0 + mana_regen_inc / 100.0).max(0.0)
-        * mana_regen_more;
-
-    let es_regen_pct = store.sum(ModType::Base, s.es_regen_pct, &ctx, sink);
-    let es_regen = energy_shield * es_regen_pct / 100.0;
-
     let forged_in_flame = store.flag(s.forged_in_flame, &ctx);
     let coal_stoker = store.flag(s.coal_stoker, &ctx);
     let melding = store.flag(s.melding_of_the_flesh, &ctx);
@@ -2964,6 +2920,11 @@ fn calculate_hand<B: BreakdownSink>(
     if let Some(cond) = base.exposure_applied.filter(|_| any_exposure != 0.0) {
         ctx.set_condition(cond, true);
     }
+    let regen_ctx = EvalContext { flags: ModFlags::empty(), keyword_flags: redux_mods::KeywordFlags::empty(), ..ctx.clone() };
+    let low_life = ctx.condition(conds.low_life);
+    let from_flasks = crate::flask_recovery::from_flasks(&base.recovery_flasks, &store, &s, base.game, &regen_ctx, low_life);
+    let recoverable = [Pools { mana, life, energy_shield }, from_flasks];
+    let recovery = net_recovery(&store, &s, base.game, &regen_ctx, recoverable, regen_bonus, sink);
     let can_be_blocked = !skill.no_hit_damage || skill.deals_no_damage;
     if let Some(cond) = crit_recently {
         ctx.set_condition(cond, true);
@@ -5171,9 +5132,9 @@ fn calculate_hand<B: BreakdownSink>(
         energy_shield,
         spirit,
         ward,
-        life_regen,
-        mana_regen,
-        es_regen,
+        life_regen: recovery.life,
+        mana_regen: recovery.mana,
+        es_regen: recovery.energy_shield,
         armour,
         evasion,
         deflection,
@@ -5198,6 +5159,10 @@ fn calculate_hand<B: BreakdownSink>(
         chaos_max_hit,
         total_ehp,
         movement_speed_mod,
+        effective_movement_speed_mod: match base.game {
+            Game::Poe1 => movement_speed_mod * action_speed_mult,
+            Game::Poe2 => (movement_speed_mod * action_speed_mult * 1000.0).round() / 1000.0,
+        },
         accuracy,
         hit_chance: if disabled { 0.0 } else { hit_chance * 100.0 },
         crit_chance: if disabled { 0.0 } else { crit_chance },

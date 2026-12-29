@@ -56,6 +56,7 @@ pub struct CalcOutput {
     pub chaos_max_hit: f64,
     pub total_ehp: f64,
     pub movement_speed_mod: f64,
+    pub effective_movement_speed_mod: f64,
     pub accuracy: f64,
     pub hit_chance: f64,
     pub crit_chance: f64,

@@ -67,6 +67,8 @@ pub struct ItemBaseDef {
     #[serde(default)]
     pub flask_charges: f64,
     #[serde(default)]
+    pub flask_duration: f64,
+    #[serde(default)]
     pub hidden: bool,
 }
 

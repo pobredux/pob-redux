@@ -520,6 +520,7 @@ pub(crate) fn minion_base(
         ctx,
         skill,
         minion: None,
+        recovery_flasks: Vec::new(),
         ..player.clone()
     };
     player.mod_db = player_db;

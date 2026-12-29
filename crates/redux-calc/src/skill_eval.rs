@@ -3780,6 +3780,9 @@ pub(crate) fn resolve_main_active_skill(
     }
 
     set_skill_identity(ctx, parser, skills, main_eff);
+    if let Some(id) = parser.cond_id("GemCorrupted").filter(|_| main_gem.corrupted && grp.source.is_none() && !main_eff.from_item) {
+        ctx.set_condition(id, true);
+    }
     let granted_types = support_gems
         .iter()
         .map(|(_, se)| *se)
