@@ -45,11 +45,13 @@
     },
   } as const;
 
-  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onitemhover, ongemhover, onleave, ondragitem, legend = true, framed = false, weaponSet = 1, weaponSetCount = 2, weaponSetDisabled = false, onweaponset }:
+  let { slots, items, game, groups = [], areas, selectedItem, targetSlot = null, onselect, onempty, onslotmenu, onactive, onweaponlock, weaponLockDisabled = false, onitemhover, ongemhover, onleave, ondragitem, legend = true, framed = false, weaponSet = 1, weaponSetCount = 2, weaponSetDisabled = false, onweaponset }:
     { slots: SlotInfo[]; items: ItemInfo[]; game: "poe1" | "poe2"; groups?: SocketGroup[]; areas?: Record<string, string>; selectedItem: number | null; targetSlot?: string | null;
       onselect: (id: number) => void; onempty?: (slot: string) => void; onslotmenu?: (event: MouseEvent, slot: string) => void;
       ondragitem?: (event: PointerEvent, slot: string, itemId: number) => void;
       onactive?: (slot: string, active: boolean) => void;
+      onweaponlock?: (slot: string, locked: boolean) => void;
+      weaponLockDisabled?: boolean;
       onitemhover: (event: MouseEvent | FocusEvent, itemId: number) => void;
       ongemhover: (event: MouseEvent | FocusEvent, group: number, gem: number) => void; onleave: () => void;
       legend?: boolean; framed?: boolean; weaponSet?: WeaponSet; weaponSetCount?: WeaponSetCount; weaponSetDisabled?: boolean; onweaponset?: (set: WeaponSet) => void } = $props();
@@ -149,6 +151,15 @@
       {const tip = $derived((slot.active ? m.items_slot_on : m.items_slot_off)({ slot: slotLabel(slot.label ?? slot.slot) }))}
       <button class={["act", { on: slot.active }]} aria-pressed={slot.active} aria-label={tip} title={tip}
         onclick={() => onactive(slot.slot, !slot.active)}><Icon name="power" size={12} /></button>
+    {/if}
+    {#if game === "poe2" && onweaponlock && /^(Weapon [12])( Swap| Set 3)?$/.test(slot.slot) && (item || slot.lockedToAllSets)}
+      {const locked = $derived(!!slot.lockedToAllSets)}
+      {const tip = $derived(locked ? m.items_weapon_unlock() : m.items_weapon_lock())}
+      <button class={["wlock", { on: locked }]} type="button" aria-pressed={locked} aria-label={tip} title={locked ? `${tip} (${m.items_weapon_locked_badge()})` : tip}
+        disabled={weaponLockDisabled}
+        onclick={(event) => { event.stopPropagation(); onweaponlock(slot.slot, !locked); }}>
+        <Icon name={locked ? "lock-simple" : "lock-simple-open"} size={12} />
+      </button>
     {/if}
     {#if item}
       {#if game === "poe1" && sockets.length}
@@ -339,6 +350,13 @@
   .act:hover { border-color: var(--fg-2); background: var(--bg-2); color: var(--fg-0); }
   @media (hover: none) { .act.on { opacity: 1; } }
   .act:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
+  .wlock { position: absolute; right: 2px; top: 2px; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-0) 85%, transparent); color: var(--fg-2); cursor: var(--cursor-pointer, pointer); opacity: 0; transition: opacity 120ms; }
+  .wlock.on { opacity: 1; border-color: var(--focus); color: var(--focus); }
+  .cell:hover .wlock, .cell.keyboard .wlock, .wlock:focus-visible { opacity: 1; }
+  .wlock:hover:enabled { border-color: var(--fg-2); background: var(--bg-2); color: var(--fg-0); }
+  .wlock:disabled { cursor: var(--cursor-arrow, default); opacity: 0.5; }
+  .wlock:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
+  @media (hover: none) { .wlock { opacity: 1; } }
   .socket-overlay { visibility: hidden; pointer-events: none; }
   .cell:hover .socket-overlay, .cell.keyboard .socket-overlay { visibility: visible; }
   .sockets { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(64px, calc(100% - 6px)); width: min(calc(100cqw - 6px), calc((100cqh - 6px) * 48 / var(--h))); aspect-ratio: 48 / var(--h); filter: drop-shadow(0 1px 2px #000); }

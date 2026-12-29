@@ -2474,6 +2474,9 @@
 
   "items_set_title": "Item set",
   "items_weapon_set": "Weapon set",
+  "items_weapon_lock": "Lock to all weapon sets",
+  "items_weapon_unlock": "Unlock from other weapon sets",
+  "items_weapon_locked_badge": "Shared across weapon sets",
   "items_craft": "Craft item…",
   "items_new_from_text": "New item from text",
   "items_paste": "Paste item",

@@ -92,6 +92,7 @@ export const ALLOWED = new Set([
   "set_gem_levels",
   "unequip_item",
   "set_flask_active",
+  "set_weapon_set_lock",
   "apply_cluster_jewel",
   "set_mercenary",
   "equip_mercenary_item",

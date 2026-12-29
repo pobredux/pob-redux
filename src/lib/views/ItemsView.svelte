@@ -754,6 +754,11 @@
     build.run(() => engine.setSlotActive(slot, active));
   }
 
+  function toggleWeaponSetLock(slot: string, locked: boolean) {
+    if (itemBusy) return;
+    build.run(() => engine.setWeaponSetLock(slot, locked));
+  }
+
   function selectItem(id: number | null) {
     if (id != null && itemWindow.open) {
       hideTip();
@@ -1084,6 +1089,8 @@
       onslotmenu={openSlotMenu}
       ondragitem={(event, slot, id) => dragItem(event, id, slot)}
       onactive={setSlotActive}
+      onweaponlock={game.current === "poe2" ? toggleWeaponSetLock : undefined}
+      weaponLockDisabled={build.busy > 0}
       onitemhover={(event, id) => showTip(event, `i${id}`, () => engine.itemTooltip({ itemId: id }))}
       ongemhover={(event, group, gem) => showTip(event, `g${group}:${gem}`, () => engine.gemTooltip(group, gem))}
       onleave={hideTip} />

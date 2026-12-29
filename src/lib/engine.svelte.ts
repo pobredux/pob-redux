@@ -1836,6 +1836,7 @@ export interface SlotInfo {
   inactive: boolean;
   /** Flask and charm slots only: PoB applies the item's effect only while this is true. */
   active: boolean | null;
+  lockedToAllSets?: boolean;
 }
 
 export interface SquireSlot extends SlotInfo {
@@ -2869,6 +2870,7 @@ export const engine = {
   moveItem: (itemId: number, to: string, from: string | null, copy: boolean) =>
     call<SlotsResponse>("move_item", { itemId, to, from: from ?? undefined, copy }),
   setSlotActive: (slot: string, active: boolean) => call<SlotsResponse>("set_slot_active", { slot, active }),
+  setWeaponSetLock: (slot: string, locked: boolean) => call<SlotsResponse>("set_weapon_set_lock", { slot, locked }),
   deleteItem: (itemId: number) => call<{ items: ItemInfo[] }>("delete_item", { itemId }),
   itemDbList: (opts: { db: ItemDbName; query?: string; type?: string; slot?: string; limit?: number; offset?: number }) =>
     call<{ items: ItemDbRow[]; total: number; offset: number; types: { type: string; count: number }[] }>("item_db_list", opts),
