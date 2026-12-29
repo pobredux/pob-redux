@@ -2031,6 +2031,8 @@
   "items_weapon_lock": "Travar em todos os conjuntos de armas",
   "items_weapon_unlock": "Destravar dos outros conjuntos de armas",
   "items_weapon_locked_badge": "Compartilhado entre conjuntos de armas",
+  "items_weapon_lock_cleared": "Item incompatível removido de {slots}",
+  "items_weapon_unlock_cleared": "Destravado — removido de {slots}",
   "items_craft": "Criar item…",
   "items_new_from_text": "Novo item a partir de texto",
   "items_paste": "Colar item",

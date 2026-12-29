@@ -785,6 +785,10 @@
     const res = await build.run(async () => {
       const r = await engine.setWeaponSetLock(slot, locked);
       slotsResp = r;
+      if (r.cleared?.length) {
+        const names = r.cleared.map((c) => slotLabel(c)).join(", ");
+        ui.notify(locked ? m.items_weapon_lock_cleared({ slots: names }) : m.items_weapon_unlock_cleared({ slots: names }));
+      }
       return r;
     });
     if (!res && prev) slotsResp = prev;
@@ -1011,15 +1015,32 @@
         onhover={(id, anchor) => (anchor && Number(id) ? slotTip(anchor, s.slot, Number(id)) : hideTip())}
       />
     </span>
-    <button
-      class="btn sm ghost find"
-      disabled={s.itemId === 0}
-      onclick={() => (buySimilarFor = s.itemId)}
-      title={m.items_buy_similar_title()}
-      aria-label={m.items_buy_similar()}
-    >
-      <Icon name="magnifying-glass" size={14} />
-    </button>
+    <span class="sactions">
+      {#if game.current === "poe2" && /^(Weapon [12])( Swap| Set 3)?$/.test(s.slot) && (s.itemId !== 0 || s.lockedToAllSets)}
+        {const locked = $derived(!!s.lockedToAllSets)}
+        {const tip = $derived(locked ? m.items_weapon_unlock() : m.items_weapon_lock())}
+        <button
+          class={["btn sm ghost wlock-row", { on: locked }]}
+          type="button"
+          disabled={build.busy > 0}
+          aria-pressed={locked}
+          aria-label={tip}
+          title={locked ? `${tip} (${m.items_weapon_locked_badge()})` : tip}
+          onclick={() => toggleWeaponSetLock(s.slot, !locked)}
+        >
+          <Icon name={locked ? "lock-simple" : "lock-simple-open"} size={13} />
+        </button>
+      {/if}
+      <button
+        class="btn sm ghost find"
+        disabled={s.itemId === 0}
+        onclick={() => (buySimilarFor = s.itemId)}
+        title={m.items_buy_similar_title()}
+        aria-label={m.items_buy_similar()}
+      >
+        <Icon name="magnifying-glass" size={14} />
+      </button>
+    </span>
   </div>
 {/snippet}
 
@@ -1614,6 +1635,25 @@
   }
   .pick.off :global(.trigger) {
     opacity: 0.5;
+  }
+  .sactions {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px;
+  }
+  .wlock-row {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    justify-content: center;
+    color: var(--fg-3);
+  }
+  .wlock-row.on {
+    color: var(--fg-0);
+  }
+  .wlock-row:disabled {
+    opacity: 0.45;
   }
   .find {
     width: 24px;

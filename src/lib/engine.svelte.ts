@@ -1922,6 +1922,7 @@ export interface SlotsResponse {
   activeItemSet: number;
   weaponSet: WeaponSet;
   weaponSetCount: WeaponSetCount;
+  cleared?: string[];
 }
 
 export interface ItemInfo {
