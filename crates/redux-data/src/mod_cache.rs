@@ -200,6 +200,7 @@ fn unpack_table_mod(fields: &[(Option<String>, LuaVal)]) -> Vec<CachedMod> {
             let granted = rewritten(format!("{KEYSTONE}{keystone}"), "FLAG", 1.0);
             granted.filter(|m| !m.tags.is_empty()).into_iter().collect()
         }
+        (Some("ExtraSkillMod"), Some(LuaVal::Table(table))) => crit_triggered_skill(fields, table).into_iter().collect(),
         (Some("MovementSpeedFromEvasion"), Some(LuaVal::Table(table))) => {
             let (Some(base), Some(div), Some(limit)) = (number(table, "base"), number(table, "div"), number(table, "limit")) else {
                 return Vec::new();
@@ -238,6 +239,33 @@ fn unpack_table_mod(fields: &[(Option<String>, LuaVal)]) -> Vec<CachedMod> {
 }
 
 pub const KEYSTONE: &str = "Keystone:";
+
+fn crit_triggered_skill(fields: &[(Option<String>, LuaVal)], granted: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
+    let table = |fields: &[(Option<String>, LuaVal)], name: &str| {
+        fields.iter().find_map(|(k, v)| match v {
+            LuaVal::Table(inner) if k.as_deref() == Some(name) => Some(inner.clone()),
+            _ => None,
+        })
+    };
+    let data = table(&table(granted, "mod")?, "value")?;
+    let on_crit = data.iter().any(|(k, v)| k.as_deref() == Some("key") && matches!(v, LuaVal::Str(key) if key == "triggerOnCrit"));
+    let skill = fields.iter().find_map(|(k, tag)| match (k, tag) {
+        (None, LuaVal::Table(tag)) => tag.iter().find_map(|(k, v)| match v {
+            LuaVal::Str(id) if k.as_deref() == Some("skillId") => Some(id.clone()),
+            _ => None,
+        }),
+        _ => None,
+    });
+    skill.filter(|_| on_crit).map(|id| CachedMod {
+        name: format!("TriggerOnCrit:{id}"),
+        ty: "FLAG".to_string(),
+        value: 1.0,
+        flags: 0,
+        keyword_flags: 0,
+        tags: Vec::new(),
+        only_allies: false,
+    })
+}
 
 fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
     let mut name = None;

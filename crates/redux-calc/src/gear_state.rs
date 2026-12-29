@@ -133,6 +133,7 @@ pub(crate) struct Hands {
     main: String,
     off: String,
     any_one_handed: bool,
+    takes_no_ammunition: bool,
     fights_as: Option<&'static str>,
 }
 
@@ -150,10 +151,18 @@ impl Hands {
             item.all_mod_lines()
                 .any(|line| line.text.to_ascii_lowercase().contains("counts as all one handed melee weapon types"))
         };
+        let refuses_ammunition =
+            |item: &Item| item.all_mod_lines().any(|line| line.text.eq_ignore_ascii_case("cannot load or fire ammunition"));
         let off = class("Weapon 2");
         let off = if main == "Bow" && off == "Wand" { String::new() } else { off };
         let fights_as = (main == "None" && off.is_empty()).then(|| unarmed_style(build, tree)).flatten();
-        Self { main, off, any_one_handed: worn("Weapon 1").is_some_and(counts_as_all), fights_as }
+        Self {
+            main,
+            off,
+            any_one_handed: worn("Weapon 1").is_some_and(counts_as_all),
+            takes_no_ammunition: worn("Weapon 1").is_some_and(refuses_ammunition),
+            fights_as,
+        }
     }
 
     fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
@@ -212,6 +221,9 @@ impl Hands {
     ) -> bool {
         let needs_shield = ["RequiresShield", "ShieldSkill"].iter().any(|ty| eff.has_skill_type(ty)) || eff.has_base_flag("shieldAttack");
         if needs_shield && !SHIELDS.contains(&self.off.as_str()) {
+            return false;
+        }
+        if self.takes_no_ammunition && ["CrossbowSkill", "CrossbowAmmoSkill"].iter().any(|ty| eff.has_skill_type(ty)) {
             return false;
         }
         let own = std::iter::once(eff).filter(|_| !needs_shield);

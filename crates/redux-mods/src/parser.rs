@@ -140,6 +140,8 @@ const EXTRA_STATS: &[&str] = &[
     "PierceCount",
     "ProjectilesCannotReturn",
     "ProjectilesPerSeal",
+    "TriggerOnCrit:ElementalExpressionTriggeredPlayer",
+    "TriggerOnCrit:ElementalStormPlayer",
     "ReturnChance",
     "SkillLimit",
     "SpellCostESInsteadOfMana",

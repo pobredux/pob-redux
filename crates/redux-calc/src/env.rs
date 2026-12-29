@@ -382,6 +382,7 @@ pub struct OffHandWeapon {
     pub main: LocalWeaponStats,
     pub damage_mult: f64,
     pub speed: f64,
+    pub own_crit: bool,
     pub sets_attack_time: bool,
 }
 
@@ -738,7 +739,9 @@ impl SkillInput {
         skill.base_lightning_max += (off.lightning_max - main.lightning_max) * mult;
         skill.base_chaos_min += (off.chaos_min - main.chaos_min) * mult;
         skill.base_chaos_max += (off.chaos_max - main.chaos_max) * mult;
-        skill.base_crit_chance += off.crit_chance - main.crit_chance;
+        if !hand.own_crit {
+            skill.base_crit_chance += off.crit_chance - main.crit_chance;
+        }
         skill.base_speed = hand.speed;
         skill.weapon_accuracy_flat = off.accuracy_flat;
         skill

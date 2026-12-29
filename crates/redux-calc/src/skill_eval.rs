@@ -1120,11 +1120,17 @@ pub(crate) fn apply_global_auras_and_buffs(
                 }
             }
             let src_id = BUFF_SOURCES.start + (g_idx as u32) * 100 + gem_idx as u32;
-            let granted_by_supports = active_candidates(build, skills, grp)
+            let granted_by_supports: Vec<&GrantedEffectDef> = active_candidates(build, skills, grp)
                 .0
                 .into_iter()
                 .filter(|c| build.game == Game::Poe2 && std::ptr::eq(c.gem, gem) && c.inherits_level_of.is_some_and(|e| e.id == eff.id))
-                .map(|c| c.eff);
+                .map(|c| c.eff)
+                .collect();
+            for &granted in &granted_by_supports {
+                if applied_skills.insert(granted.id.as_str()) {
+                    apply_own_buffs(&ranker, gem, [eff, granted], ctx, mod_db, src_id);
+                }
+            }
             let extra_scopes: Vec<SkillScope> = skills
                 .granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id)
                 .filter(|extra| extra.id != eff.id && !extra.support && !eff.has_skill_type("Vaal"))
@@ -2010,6 +2016,32 @@ pub(crate) fn apply_global_auras_and_buffs(
     res
 }
 
+fn apply_own_buffs(
+    ranker: &GemRanker<'_>,
+    gem: &redux_core::Gem,
+    [parent, eff]: [&GrantedEffectDef; 2],
+    ctx: &EvalContext,
+    mod_db: &mut ModDb,
+    src_id: u32,
+) {
+    let GemRanker { build, skills, parser, .. } = *ranker;
+    let mut rank = ranker.supported_rank(gem, parent, ctx, mod_db);
+    rank.level = inherited_level(gem, rank.level);
+    let (stats, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
+    let scope = SkillScope::new(ranker, gem, eff, rank, ctx, mod_db);
+    let scale = scope.magnitude(mod_db, parser) * scope.effect(mod_db, &[parser.stats.buff_effect, parser.stats.buff_effect_on_self]);
+    for (stat, val) in stats {
+        for m in skills.stat_mappings(eff, &stat).unwrap_or(&[]) {
+            if let SkillModMapping::Mod { name, ty, value, flags, keyword_flags, global_effect: Some(kind), div, mult, tags, .. } = m {
+                if kind == "Buff" {
+                    let granted = scale_buff_value(fine_name(name, ty), value.unwrap_or(val) * mult / div.max(1e-9), scale);
+                    push_skill_mod(parser, mod_db, name, ty, granted, *flags, *keyword_flags, tags, src_id);
+                }
+            }
+        }
+    }
+}
+
 fn unlevelled_curse_stat(id: &str) -> Option<(&'static str, f64)> {
     Some(match id {
         "DespairPlayer" => ("base_skill_buff_chaos_damage_resistance_%_to_apply", -30.0),
@@ -2470,7 +2502,8 @@ fn empowering_warcry(
         },
         in_other_weapon_set: scope.is_away(),
         speed_more: scope.more(mod_db, s.warcry_speed),
-        stored_uses: level_uses.unwrap_or(1.0),
+        // PoB leaves extra uses out for Infernal Cry only.
+        stored_uses: level_uses.unwrap_or(1.0) + if gain_stat.starts_with("infernal_cry") { 0.0 } else { extra_uses },
     }
 }
 
@@ -3284,6 +3317,10 @@ pub(crate) fn active_candidates<'a>(
     (active_gems, support_gems)
 }
 
+fn inherited_level(gem: &redux_core::Gem, level: u32) -> u32 {
+    i64::from(level).saturating_sub(i64::from(gem.corrupt_level)).max(1) as u32
+}
+
 pub(crate) fn is_living_bolt(eff: &GrantedEffectDef) -> bool {
     eff.id.contains("LivingLightningZap")
 }
@@ -3527,7 +3564,7 @@ pub(crate) fn resolve_main_active_skill(
         quality: eff_quality,
     } = ranker.supported_rank(main_gem, chosen.inherits_level_of.unwrap_or(main_eff), ctx, mod_db);
     let eff_level = match chosen.inherits_level_of {
-        Some(_) => i64::from(eff_level).saturating_sub(i64::from(main_gem.corrupt_level)).max(1) as u32,
+        Some(_) => inherited_level(main_gem, eff_level),
         None => eff_level,
     };
     let picked_ss = main_gem.stat_sets.iter().find(|(effect, _)| *effect == main_eff.id).map(|(_, index)| *index);
@@ -4320,6 +4357,7 @@ pub(crate) fn resolve_main_active_skill(
                     main: w,
                     damage_mult: base_mult,
                     speed: attack_speed(off.attack_rate),
+                    own_crit: own_crit.is_some(),
                     sets_attack_time: stat_vals.contains_key("dual_strike_off_hand_weapon_determines_attack_time"),
                 })
             });

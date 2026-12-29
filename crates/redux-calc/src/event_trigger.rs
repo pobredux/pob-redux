@@ -42,6 +42,7 @@ struct Rule {
 
 const PLAGUE_BEARER: &str = "PlagueBearerNovaPlayer";
 const ELEMENTAL_EXPRESSION: &str = "ElementalExpressionTriggeredPlayer";
+const ELEMENTAL_STORM: &str = "ElementalStormPlayer";
 
 fn rule_for(id: &str) -> Option<Rule> {
     let any = Rule { by_triggered: true, ..Rule::default() };
@@ -51,8 +52,8 @@ fn rule_for(id: &str) -> Option<Rule> {
     let supported_chance = Rule { chance_from_mods: true, ..supported };
     Some(match id {
         ELEMENTAL_EXPRESSION => Rule { source: SourceKind::MeleeAttack, ..crits },
-        "ElementalStormPlayer" => Rule { best_by: BestBy::ElementalCrits, source: SourceKind::Spell, ..any },
-        PLAGUE_BEARER => Rule { best_by: BestBy::Poison, ..any },
+        ELEMENTAL_STORM => Rule { best_by: BestBy::ElementalCrits, source: SourceKind::Spell, ..any },
+        PLAGUE_BEARER => Rule { best_by: BestBy::Poison, by_triggered: false, ..any },
         "HollowResonancePlayer" | "UniqueBreachLightningBoltPlayer" => crits,
         "RainOfBladesTriggeredPlayer" => Rule { source: SourceKind::ProjectileAttack, ..any },
         "UniqueDuskVigilTriggeredBlazingClusterPlayer" => Rule { source: SourceKind::Spell, on_use: true, ..any },
@@ -95,6 +96,7 @@ pub struct EventTrigger {
     cooldown: f64,
     ignores_ticks: bool,
     chance: Option<f64>,
+    needs_crit: bool,
     attribute: Option<usize>,
     curse_end: Option<String>,
     curse_overlaps: f64,
@@ -159,6 +161,10 @@ impl EventTrigger {
             cooldown: if ignores_ticks { exact } else { (exact * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE },
             ignores_ticks,
             chance: rule.chance_from_mods.then(|| scope.sum(mod_db, ModType::Base, s.trigger_chance) + granted_chance),
+            needs_crit: match eff.id.as_str() {
+                ELEMENTAL_EXPRESSION | ELEMENTAL_STORM => scope.flag(mod_db, parser.extra_stat(&format!("TriggerOnCrit:{}", eff.id))),
+                _ => rule.best_by != BestBy::Speed,
+            },
             attribute: (eff.id == ELEMENTAL_EXPRESSION)
                 .then(|| gem.stat_sets.iter().find(|(set_of, _)| *set_of == eff.id).map_or(eff.default_stat_set() as usize, |(_, index)| *index as usize)),
             curse_end: rule.on_curse_end.then(|| config_choice(build, "doomBlastSource").unwrap_or("expiration").to_string()),
@@ -304,11 +310,10 @@ impl EventTrigger {
             BestBy::Poison => out.hit_source.poison_unmitigated,
             BestBy::Crits | BestBy::ElementalCrits => hit_speed * out.crit_chance,
         };
-        let on_crit = self.rule.best_by != BestBy::Speed;
-        let chance = if self.rule.on_use || !(on_crit || skill.is_attack) {
+        let chance = if self.rule.on_use || !(self.needs_crit || skill.is_attack) {
             100.0
         } else {
-            let one = if on_crit { out.crit_chance } else { out.hit_chance };
+            let one = if self.needs_crit { out.crit_chance } else { out.hit_chance };
             let both = skill.hits_with_both_weapons && skill.off_hand.is_some();
             if both { 100.0 - (100.0 - one).powi(2) / 100.0 } else { one }
         };

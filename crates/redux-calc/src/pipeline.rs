@@ -4598,7 +4598,7 @@ fn calculate_hand<B: BreakdownSink>(
                 sources,
                 spreads,
                 keep: conversion.keep,
-                extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + ailment_exert_inc + transfig_mind_inc,
+                extra_inc: adr_dmg_inc + minion_dmg_inc + companion_dmg_inc + brand_dmg_inc + ailment_exert_inc + transfig_mind_inc,
                 character_more: frenzy_more * affliction_more,
                 skill_more: freezing_pulse_more * skill_rule_more * ghorr_more * exert_more / exert_attack_more * repeat_avg_more,
                 extra_more: pulse_more,
@@ -5074,6 +5074,7 @@ fn calculate_hand<B: BreakdownSink>(
             + store.sum(ModType::Inc, dot.damage, &dot_ctx, sink)
             + adr_dmg_inc
             + minion_dmg_inc
+            + companion_dmg_inc
             + brand_dmg_inc
             + transfig_mind_inc
             + if dot_ctx.flags.contains(ModFlags::SPELL) { transfig_soul_inc + evasion_to_spell_inc } else { 0.0 };
