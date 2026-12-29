@@ -214,6 +214,11 @@ impl<'a> GemRanker<'a> {
                     Some(("#% to quality", kind)) => (false, kind),
                     _ => continue,
                 };
+                let (kind, times) = match kind.strip_suffix(" per # player levels") {
+                    Some(kind) => (kind, (f64::from(self.build.level) / nums.get(1).copied().unwrap_or(1.0)).floor()),
+                    None => (kind, 1.0),
+                };
+                let v = v * times;
                 let keyword = match kind {
                     "gems" => "all",
                     _ => match kind.strip_suffix(" gems") {

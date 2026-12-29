@@ -2733,7 +2733,7 @@ fn calculate_hand<B: BreakdownSink>(
         }
         speed_inc += cast_only * share;
     }
-    if base.game == Game::Poe1 && base.combat.dual_wielding && skill.is_attack {
+    if base.game == Game::Poe1 && base.combat.dual_wielding && skill.is_attack && !skill.flags.contains(ModFlags::MINION) {
         let doubled = base.doubled_dual_wield_speed.is_some_and(|c| ctx.condition(c));
         speed_more *= if doubled { 1.20 } else { 1.10 };
     }
@@ -3862,11 +3862,9 @@ fn calculate_hand<B: BreakdownSink>(
     let attack_taken = if base.game == Game::Poe1 { intimidate_inc } else { 0.0 };
     let hit_only_taken = enemy_proj_inc + enemy_trap_mine_inc + unnerve_inc + attack_taken;
     let enemy_taken_more_all = store.more(s.enemy_damage_taken, &ctx, sink) * open_weakness_more;
-    let dot_taken_more = {
-        let mut over_time = ctx.clone();
-        over_time.flags &= !(ModFlags::ATTACK | ModFlags::SPELL | ModFlags::HIT);
-        store.more(s.enemy_damage_taken, &over_time, sink) / store.more(s.enemy_damage_taken, &ctx, sink).max(1e-9)
-    };
+    let mut over_time = ctx.clone();
+    over_time.flags &= !(ModFlags::ATTACK | ModFlags::SPELL | ModFlags::HIT);
+    let dot_taken_more = store.more(s.enemy_damage_taken, &over_time, sink) / store.more(s.enemy_damage_taken, &ctx, sink).max(1e-9);
     let own_wither = has_unholy_might || store.flag(s.can_wither, &ctx);
     let minion_withers = !own_wither && base.minion.as_ref().is_some_and(|minion| minion.can_wither(base));
     let can_wither = own_wither || minion_withers;
@@ -3895,6 +3893,10 @@ fn calculate_hand<B: BreakdownSink>(
         let inc = enemy_taken_inc_all + extra_inc + store.sum(ModType::Inc, st, &ctx, sink);
         let more = enemy_taken_more_all * store.more(st, &ctx, sink);
         (1.0 + inc / 100.0).max(0.0) * more
+    };
+    let enemy_taken_over_time = |st: redux_mods::StatId, extra_inc: f64, sink: &mut B| -> f64 {
+        let own_more = store.more(st, &over_time, sink) / store.more(st, &ctx, sink).max(1e-9);
+        dot_taken_more * own_more * enemy_taken(st, extra_inc, sink)
     };
 
     let power_crit_inc = if base.game == Game::Poe1 {
@@ -4635,7 +4637,7 @@ fn calculate_hand<B: BreakdownSink>(
                 &Poe1AilmentRules {
                     fire_resist: fire_dot_enemy_res,
                     chaos_resist: eff_enemy_chaos_res,
-                    wither_inc: withered_inc,
+                    wither_inc: wither_hit_inc,
                     all_can_ignite,
                     always_ignite,
                     is_attack: skill.is_attack,
@@ -4768,9 +4770,9 @@ fn calculate_hand<B: BreakdownSink>(
             * faster
             * calc_ailment_mag(&ignite_ctx, sink)
             * if store.flag(s.ignite_to_chaos, &ctx) {
-                (1.0 - eff_enemy_chaos_res / 100.0) * dot_taken_more * enemy_taken(s.enemy_chaos_taken, wither_dot_inc - hit_only_taken, sink)
+                (1.0 - eff_enemy_chaos_res / 100.0) * enemy_taken_over_time(s.enemy_chaos_taken, wither_dot_inc - hit_only_taken, sink)
             } else {
-                (1.0 - fire_dot_enemy_res / 100.0) * dot_taken_more * enemy_taken(s.enemy_fire_taken, wither_dot_inc - hit_only_taken, sink)
+                (1.0 - fire_dot_enemy_res / 100.0) * enemy_taken_over_time(s.enemy_fire_taken, wither_dot_inc - hit_only_taken, sink)
             }
     } else {
         0.0
@@ -4927,9 +4929,9 @@ fn calculate_hand<B: BreakdownSink>(
                 1.0
             }
             * if store.flag(s.bleed_to_fire, &ctx) {
-                (1.0 - fire_dot_enemy_res / 100.0) * dot_taken_more * enemy_taken(s.enemy_fire_taken, wither_dot_inc, sink)
+                (1.0 - fire_dot_enemy_res / 100.0) * enemy_taken_over_time(s.enemy_fire_taken, wither_dot_inc, sink)
             } else {
-                dot_taken_more * enemy_taken(s.enemy_phys_taken, wither_dot_inc, sink)
+                enemy_taken_over_time(s.enemy_phys_taken, wither_dot_inc, sink)
             }
     } else {
         0.0
@@ -5127,8 +5129,7 @@ fn calculate_hand<B: BreakdownSink>(
             * (1.0 + multiplier / 100.0)
             * aura
             * (1.0 - dot.resist / 100.0)
-            * dot_taken_more
-            * enemy_taken(dot.taken, taken_inc, sink)
+            * enemy_taken_over_time(dot.taken, taken_inc, sink)
             * store.more(s.enemy_dot_taken, &dot_ctx, sink)
             * dot.dps_mult;
         skill_dot_dps += dps;

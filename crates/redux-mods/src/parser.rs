@@ -108,6 +108,7 @@ const EXTRA_STATS: &[&str] = &[
     "ClawCritMultiplierAppliesToMinions",
     "FocusCooldownRecovery",
     "GeneralsCryDoubleMaxCount",
+    "NonSpectreMinionsUseParentMainHandAttackTime",
     "ArchonEffect",
     "ArchonGrant:CritChance",
     "ArchonGrant:CritMultiplier",

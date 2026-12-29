@@ -76,6 +76,7 @@ pub struct MinionBase {
     pub enemy_conds: Vec<CondId>,
     pub shared_counts: Vec<StatId>,
     pub guardian: bool,
+    pub hostile: bool,
     pub spectre: Option<u32>,
     pub companion: bool,
     pub hidden: Option<CondId>,
@@ -548,12 +549,16 @@ pub(crate) fn minion_base(
         }
     }
     let mut link = MinionLink { summoner, summon: None, socketed: own_gem.is_some() };
+    let mut weapon = worn.as_ref().and_then(|worn| worn.main_weapon).or(unarmed).unwrap_or_else(|| natural_weapon(build.game, def, skills, summon));
+    if !summon.monster && player.mod_db.overlay(&[]).flag(parser.extra_stat("NonSpectreMinionsUseParentMainHandAttackTime"), &player.ctx) {
+        weapon.attack_rate = player.main_weapon.map(|own| own.attack_rate).filter(|&rate| rate > 0.0).unwrap_or(weapon.attack_rate);
+    }
     let mut skill = resolve_main_active_skill(
         &own,
         skills,
         parser,
         player.rules,
-        Some(worn.as_ref().and_then(|worn| worn.main_weapon).or(unarmed).unwrap_or_else(|| natural_weapon(build.game, def, skills, summon))),
+        Some(weapon),
         worn.as_ref().and_then(|worn| worn.off_weapon.as_ref()).map(|(weapon, class)| (*weapon, class.as_str())),
         0.0,
         &[],
@@ -654,9 +659,9 @@ pub(crate) fn minion_base(
     };
     player.mod_db = player_db;
     let shared_counts = parser.named_multiplier("GrandSpectrum").into_iter().collect();
-    let guardian = summon.summoner.starts_with("AnimateGuardian");
+    let guardian = summon.summoner.starts_with("AnimateGuardian") && summon.summoner != "AnimateGuardiansWeapon";
     let spectre = summon.summoner.starts_with("RaiseSpectre").then(|| crate::skill_eval::NOT_ON_CASTER + build.main_socket_group);
-    Some(MinionBase { base, enemy_conds, shared_counts, guardian, spectre, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness, claw_crit: [
+    Some(MinionBase { base, enemy_conds, shared_counts, guardian, hostile: def.hostile, spectre, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness, claw_crit: [
         (parser.extra_stat("ClawCritChanceAppliesToMinions"), parser.stats.crit_chance, ModType::Inc),
         (parser.extra_stat("ClawCritMultiplierAppliesToMinions"), parser.stats.crit_multiplier, ModType::Base),
     ] })

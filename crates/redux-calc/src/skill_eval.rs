@@ -1716,6 +1716,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 minion_on_self(mod_db, &scope.ctx, &[s.buff_effect_on_self, s.aura_effect_on_self]),
                 &[s.aura_effect, s.buff_effect],
             );
+            let through_flame_wall = ["FlameWallAddedDamage", "FlameWallInfused"].map(|var| parser.cond_id(var));
             let mut is_buff_aura = false;
             let sigil_stages = config_number(build, "sigilOfPowerStages").unwrap_or(0.0);
             let sigil_at_maximum = stat_vals.get("circle_of_power_max_stages").is_some_and(|&most| sigil_stages >= most);
@@ -1774,7 +1775,11 @@ pub(crate) fn apply_global_auras_and_buffs(
                                 let mut shared = ModDb::default();
                                 push_skill_mod(parser, &mut shared, name, ty, scaled, *flags, *keyword_flags, tags, src_id);
                                 let everyone = ge_type == "Buff" || build.game == Game::Poe1;
-                                let on_minion = |m| if everyone { Modifier::on_minion(m) } else { beyond_hidden_minions(parser, m) };
+                                let on_minion = |m| {
+                                    let mut m = if everyone { Modifier::on_minion(m) } else { beyond_hidden_minions(parser, m) };
+                                    m.tags.sort_by_key(|tag| !matches!(tag, ModTag::Condition { id, .. } if through_flame_wall.contains(&Some(*id))));
+                                    m
+                                };
                                 mod_db.extend(shared.into_modifiers().into_iter().map(on_minion));
                             }
                             if (ge_type == "Warcry" && !shares_warcry_buffs)
@@ -4832,6 +4837,10 @@ pub(crate) fn resolve_main_active_skill(
                 let seconds = config_number(build, "SecondsSinceInevitableCrit").unwrap_or(10.0);
                 ctx.set_stat_value(stat, seconds.min(cap / per_second));
             }
+        }
+        if sup_eff.id == "SupportFrigidBond" {
+            sk.base_cold_dot += s_stats.get("base_cold_damage_to_deal_per_minute").map_or(0.0, |per_minute| per_minute / 60.0);
+            sk.spell_damage_applies_to_dot = true;
         }
         for (stat, multiplied_by, stages) in CORRUPTED_BLOOD_SUPPORTS {
             let Some(per_minute) = s_stats.get(stat) else { continue };

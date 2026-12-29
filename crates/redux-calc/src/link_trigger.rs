@@ -33,6 +33,7 @@ enum LinkKind {
     Brand,
     Snipe,
     CooldownOnly,
+    Allied { rate: f64 },
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -426,6 +427,7 @@ impl LinkTrigger {
                 LinkKind::CooldownOnly
             }
             _ if is("SupportAutomation") || is("SupportAutoexertion") => LinkKind::CooldownOnly,
+            _ if is("SupportIntuitiveLink") => LinkKind::Allied { rate: config_number(build, "linkedSourceRate").unwrap_or(0.0) },
             _ if is("SupportBrandSupport") => LinkKind::Brand,
             _ if is(SNIPE_SUPPORT) && SnipeUse::resolve(ranker, gem, eff, ctx, mod_db).is_some() => LinkKind::Snipe,
             _ => item_event?.0,
@@ -458,7 +460,7 @@ impl LinkTrigger {
         };
         let rotates = match kind {
             LinkKind::Channelling { .. } | LinkKind::AttackCrit { .. } | LinkKind::Movement | LinkKind::Brand => true,
-            LinkKind::OnBlock | LinkKind::Exerted(CryTrigger::SupportedSpell) => true,
+            LinkKind::OnBlock | LinkKind::Allied { .. } | LinkKind::Exerted(CryTrigger::SupportedSpell) => true,
             LinkKind::Event(rule) => rule.rotates,
             _ => false,
         };
@@ -546,6 +548,7 @@ impl LinkTrigger {
             LinkKind::CooldownOnly => return cap.is_finite().then_some(cap),
             LinkKind::OnBlock => return cap.is_finite().then(|| simulate(cap, 100.0)),
             LinkKind::Focus { every } => return Some(1.0 / every),
+            LinkKind::Allied { rate } => return Some(if rate > 0.0 { simulate(rate, 100.0) } else { 0.0 }),
             LinkKind::Channelling { interval } => return Some(simulate(1.0 / interval, 100.0)),
             _ => {}
         }
@@ -721,7 +724,7 @@ impl LinkTrigger {
             LinkKind::Hex { .. } => is("Hex"),
             LinkKind::Brand => eff.name == "Arcanist Brand",
             LinkKind::Snipe => eff.name == "Snipe",
-            LinkKind::Channelling { .. } | LinkKind::CooldownOnly | LinkKind::OnBlock | LinkKind::Focus { .. } => false,
+            LinkKind::Channelling { .. } | LinkKind::CooldownOnly | LinkKind::OnBlock | LinkKind::Focus { .. } | LinkKind::Allied { .. } => false,
         }
     }
 }

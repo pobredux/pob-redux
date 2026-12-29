@@ -246,7 +246,8 @@ pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) 
             }
             let name = &shown_name(skills, candidate.gem, candidate.eff);
             let mut own_count = count;
-            if let Some(minion) = &out.minion {
+            let fights_you = base.minion.as_ref().is_some_and(|minion| minion.hostile);
+            if let Some(minion) = out.minion.as_ref().filter(|_| !fights_you) {
                 tally.add(name, minion, count, 1.0);
                 if build.game == Game::Poe2 {
                     tally.burning_ground.offer(minion.burning_ground_dps, name);
