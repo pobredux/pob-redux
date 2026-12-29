@@ -759,8 +759,8 @@
     const prev = slotsResp;
     if (prev) {
       const canon = slot.replace(/ (Swap|Set 3)$/, "");
-      const srcItemId = prev.slots.find((s) => s.slot === slot)?.itemId ?? 0;
-      const syncId = locked && srcItemId !== 0 ? srcItemId : null;
+      const clicked = prev.slots.find((s) => s.slot === slot);
+      const source = (clicked && clicked.itemId !== 0 ? clicked : prev.slots.find((s) => s.slot.replace(/ (Swap|Set 3)$/, "") === canon && s.itemId !== 0)) ?? null;
       slotsResp = {
         ...prev,
         slots: prev.slots.map((s) => {
@@ -768,7 +768,7 @@
           return {
             ...s,
             lockedToAllSets: locked,
-            ...(syncId !== null ? { itemId: syncId } : {}),
+            ...(locked && source ? { itemId: source.itemId, itemName: source.itemName, itemRarity: source.itemRarity } : {}),
           };
         }),
       };

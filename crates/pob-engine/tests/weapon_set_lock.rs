@@ -106,7 +106,56 @@ fn weapon_set_lock_shares_propagates_unlocks_and_persists_in_poe2() {
     let cleared_res = call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
     assert_eq!(find_slot(&cleared_res, "Weapon 2 Swap")["itemId"], 0, "expected incompatible offhand cleared");
 
+    // Regression: dragging a locked Weapon 1 onto Weapon 1 Swap must NOT unequip both sets.
+    let drag_bow = call(
+        &engine,
+        "equip_item_raw",
+        json!({ "slot": "Weapon 1", "text": "Rarity: Rare\nDrag Bow\nCrude Bow\nImplicits: 0\nAdds 12 to 20 Physical Damage" }),
+    );
+    let drag_id = drag_bow["itemId"].as_i64().unwrap();
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
+    let after_drag = call(&engine, "move_item", json!({ "itemId": drag_id, "from": "Weapon 1", "to": "Weapon 1 Swap", "copy": false }));
+    assert_eq!(find_slot(&after_drag, "Weapon 1")["itemId"], drag_id);
+    assert_eq!(find_slot(&after_drag, "Weapon 1 Swap")["itemId"], drag_id);
+    assert_eq!(find_slot(&after_drag, "Weapon 1")["lockedToAllSets"], true);
+
+    // Regression: copy-dragging (Ctrl+drag) within a locked family must NOT duplicate the item or replace both sets.
+    let items_before = call(&engine, "get_items", Value::Null)["items"].as_array().unwrap().len();
+    let after_copy_drag = call(&engine, "move_item", json!({ "itemId": drag_id, "from": "Weapon 1", "to": "Weapon 1 Swap", "copy": true }));
+    let items_after = call(&engine, "get_items", Value::Null)["items"].as_array().unwrap().len();
+    assert_eq!(items_after, items_before, "copy-drag inside locked family must not duplicate item");
+    assert_eq!(find_slot(&after_copy_drag, "Weapon 1")["itemId"], drag_id);
+    assert_eq!(find_slot(&after_copy_drag, "Weapon 1 Swap")["itemId"], drag_id);
+
+    // Regression: optimise_gear skips locked Weapon 1 Swap even when both Weapon 1 and Weapon 1 Swap are passed.
+    let opt = call(&engine, "optimise_gear", json!({ "slots": ["Weapon 1", "Weapon 1 Swap"], "aim": "damage", "range": 0.5 }));
+    let skipped = opt["skipped"].as_array().unwrap();
+    assert!(
+        skipped.iter().any(|s| s["slot"] == "Weapon 1 Swap" && s["reason"].as_str().unwrap_or("").contains("locked")),
+        "expected optimise_gear to skip locked swap slot: {opt}"
+    );
+
+    // Regression: copying an item set preserves explicit unlock state (both active and non-active copy).
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": false }));
+
+    // Regression: failed load_build_xml rollback must preserve explicit unlock state.
+    assert!(engine.call("load_build_xml", &json!({ "xml": "<PathOfBuilding2><BROKEN" })).is_err());
+    let after_bad_xml = call(&engine, "list_slots", Value::Null);
+    assert_eq!(
+        find_slot(&after_bad_xml, "Weapon 1")["lockedToAllSets"],
+        false,
+        "failed XML load rollback must preserve unlockedWeapons"
+    );
+
+    let copy_info = call(&engine, "copy_item_set", json!({ "title": "Copy Unlocked" }));
+    let copy_id = copy_info["activeItemSet"].as_i64().unwrap();
+    let copied_slots = call(&engine, "list_slots", Value::Null);
+    assert_eq!(find_slot(&copied_slots, "Weapon 1")["lockedToAllSets"], false, "copy must preserve unlocked state");
+    call(&engine, "select_item_set", json!({ "id": 1 }));
+    call(&engine, "delete_item_set", json!({ "id": copy_id }));
+
     // Unequipping a locked slot clears both Weapon 1 and Weapon 1 Swap.
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
     call(&engine, "unequip_item", json!({ "slot": "Weapon 1" }));
     let after_unequip = call(&engine, "list_slots", Value::Null);
     assert_eq!(find_slot(&after_unequip, "Weapon 1")["itemId"], 0);
