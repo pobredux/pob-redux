@@ -85,6 +85,7 @@ pub struct SocketGroup {
     pub source: Option<String>,
     pub enabled: bool,
     pub include_in_full_dps: bool,
+    pub group_count: Option<u32>,
     pub main_active_skill: u32,
     pub excluded_weapon_sets: [bool; 3],
     pub gems: Vec<Gem>,
@@ -949,6 +950,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "source" => grp.source = Some(v),
                                 "enabled" => grp.enabled = v != "false",
                                 "includeInFullDPS" => grp.include_in_full_dps = v == "true",
+                                "groupCount" => grp.group_count = v.parse().ok(),
                                 "set1" => grp.excluded_weapon_sets[0] = v == "false",
                                 "set2" => grp.excluded_weapon_sets[1] = v == "false",
                                 "set3" => third_set = Some(v == "true"),
@@ -1441,6 +1443,7 @@ fn write_group(w: &mut XmlOut, group: &SocketGroup, removed: bool) {
     w.attr("label", &group.label);
     w.attr("enabled", group.enabled);
     w.attr("includeInFullDPS", group.include_in_full_dps);
+    w.some("groupCount", group.group_count);
     w.attr("mainActiveSkill", group.main_active_skill);
     for (name, excluded) in ["set1", "set2", "set3"].into_iter().zip(group.excluded_weapon_sets) {
         w.some(name, group.excluded_weapon_sets.contains(&true).then_some(!excluded));

@@ -654,6 +654,13 @@ pub(crate) fn apply_global_auras_and_buffs(
             }
             let only_for_allies = crate::skill_scope::compatible_supports(build.game, skills, grp, gem, eff)
                 .any(|(_, sup)| matches!(sup.id.as_str(), "SupportGenerosity" | "SupportAwakenedGenerosity"));
+            for m in &eff.base_mods {
+                let SkillModMapping::Flag { name, .. } = m else { continue };
+                let summoned = name.strip_prefix("Condition:").filter(|var| var.starts_with("Have"));
+                if let Some(id) = summoned.and_then(|var| parser.cond_id(var)) {
+                    ctx.set_condition(id, true);
+                }
+            }
             if eff.id == "PetrifiedBlood" {
                 res.has_petrified_blood = true;
             }
@@ -3711,7 +3718,8 @@ pub(crate) fn resolve_main_active_skill(
     };
     let is_melee = part_flag(&main_eff.parts_melee, "melee");
     let is_projectile = part_flag(&main_eff.parts_projectile, "projectile");
-    if is_melee && !(is_attack && ranged_weapon && is_projectile) {
+    let strikes = is_melee && !(is_attack && ranged_weapon && is_projectile);
+    if strikes {
         flags |= ModFlags::MELEE | ModFlags::MELEE_HIT;
     } else if is_projectile {
         flags |= ModFlags::PROJECTILE;
@@ -3720,7 +3728,7 @@ pub(crate) fn resolve_main_active_skill(
         flags |= ModFlags::AREA;
     }
     if build.game == Game::Poe1 {
-        let option = if has_flag("melee") { ("meleeDistance", 15.0) } else { ("projectileDistance", 40.0) };
+        let option = if strikes { ("meleeDistance", 15.0) } else { ("projectileDistance", 40.0) };
         ctx.set_stat_value(
             parser.stats.enemy_distance,
             config_number(build, option.0).unwrap_or(option.1),
@@ -4458,7 +4466,9 @@ pub(crate) fn resolve_main_active_skill(
                 (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE
             }
         });
-        sk.cadence = Some(HitCadence::Fixed(1.0));
+        if !main_eff.has_skill_type("Channel") {
+            sk.cadence = Some(HitCadence::Fixed(1.0));
+        }
     }
 
     if build.game == Game::Poe1 {

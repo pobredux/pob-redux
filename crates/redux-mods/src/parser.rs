@@ -354,7 +354,7 @@ impl ModParser {
 
     pub fn resolve_pob_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
         if let Some(inner) = name.strip_prefix("Minion:") {
-            if let Some(id) = inner.strip_prefix("Condition:").and_then(|var| self.cond_id(var)) {
+            if let Some(id) = inner.strip_prefix("Condition:").filter(|&var| var != "CanWither").and_then(|var| self.cond_id(var)) {
                 return smallvec::smallvec![StatId::grants_condition(id).on_minion()];
             }
             return self.resolve_pob_stat(inner, None).into_iter().map(StatId::on_minion).collect();

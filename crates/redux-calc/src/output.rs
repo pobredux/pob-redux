@@ -15,6 +15,7 @@ pub struct HitSource {
     pub energy_more: f64,
     pub stack_limits: [f64; 3],
     pub cull_multiplier: f64,
+    pub own_cull_multiplier: f64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -81,6 +82,8 @@ pub struct CalcOutput {
     pub mirage_hit_dps: f64,
     pub mirage_impale_dps: f64,
     pub mirage_dot_dps: f64,
+    pub mirage_skill_dot_dps: f64,
+    pub skill_dot_dps: f64,
     pub combined_dps: f64,
     pub minion_combined_dps: f64,
     pub minion: Option<Box<CalcOutput>>,

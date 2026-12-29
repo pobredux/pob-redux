@@ -261,6 +261,19 @@ fn wear(
     worn
 }
 
+const INFERNAL_LEGION: &str = "InfernalLegion";
+
+fn infernal_legion_burn(build: &Build, skills: &SkillDatabase, summon: &MinionSummon) -> Option<f64> {
+    if build.game != Game::Poe1 {
+        return None;
+    }
+    summon.supports.iter().find_map(|gem| {
+        let eff = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)?;
+        let (stats, _) = skills.eval_skill_stats(build.game, eff, gem.level, gem.quality, build.level);
+        stats.get("support_minion_instability_minion_base_fire_area_damage_per_minute").map(|per_minute| per_minute / 60.0)
+    })
+}
+
 fn hidden_level_scaling(skills: &SkillDatabase, level: u32) -> f64 {
     const SPECTRE_BEAST_DAMAGE: f64 = 1.25;
     let at = |table: &[f64]| table.get(level as usize - 1).copied().unwrap_or(1.0);
@@ -319,9 +332,11 @@ pub(crate) fn minion_base(
     summon: &MinionSummon,
 ) -> Option<MinionBase> {
     let def = skills.minions.get(&summon.kind)?;
-    let known: Vec<&String> = def.skills.iter().filter(|id| skills.effects.contains_key(*id)).collect();
+    let burn = infernal_legion_burn(build, skills, summon);
+    let extra = burn.map(|_| INFERNAL_LEGION);
+    let known: Vec<&str> = def.skills.iter().map(String::as_str).chain(extra).filter(|id| skills.effects.contains_key(*id)).collect();
     let fallback = if build.game == Game::Poe2 { "MeleeAtAnimationSpeed" } else { "Melee" };
-    let skill_id = known.get(summon.skill_index.min(known.len().saturating_sub(1))).map_or(fallback, |id| id.as_str());
+    let skill_id = known.get(summon.skill_index.min(known.len().saturating_sub(1))).copied().unwrap_or(fallback);
     let eff = skills.effects.get(skill_id)?;
     let skill_level = if eff.levels.len() > 1 { highest_level_at(eff, summon.level) } else { 1 };
 
@@ -446,6 +461,10 @@ pub(crate) fn minion_base(
         &mut mod_db,
         &mut link,
     )?;
+    if let Some(burn) = burn.filter(|_| skill_id == INFERNAL_LEGION) {
+        skill.base_fire_dot = burn;
+        skill.dot_is_area = true;
+    }
     if build.game == Game::Poe2 {
         if skill.is_attack && !summon.monster {
             skill.damage_effectiveness *= def.damage;

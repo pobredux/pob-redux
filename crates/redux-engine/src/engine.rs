@@ -230,20 +230,29 @@ impl ReduxEngine {
         (20, 20, 20)
     }
 
+    fn compile(&self, build: &Build, tree: &PassiveTree, attrs: (u32, u32, u32)) -> CalcedBase {
+        CalcedBase::compile_full(
+            build,
+            Some(tree),
+            if self.bases.is_empty() { None } else { Some(&self.bases) },
+            if self.skills.is_empty() { None } else { Some(&self.skills) },
+            &self.parser,
+            self.interner.len(),
+            attrs,
+            SkillInput::default(),
+        )
+    }
+
+    pub fn full_dps(&self, build: &Build) -> Option<redux_calc::FullDps> {
+        let (tree, attrs) = (self.tree_for_build(build), self.base_attrs_for(build));
+        redux_calc::full_dps(build, &self.skills, |chosen| self.compile(chosen, tree, attrs))
+    }
+
     fn ensure_calced<'a>(&self, st: &'a mut EngineState) -> (&'a CalcedBase, &'a CalcOutput) {
         if st.base.is_none() || st.output.is_none() {
             let attrs = self.base_attrs_for(&st.build);
             let active_tree = self.tree_for_build(&st.build);
-            let base = CalcedBase::compile_full(
-                &st.build,
-                Some(active_tree),
-                if self.bases.is_empty() { None } else { Some(&self.bases) },
-                if self.skills.is_empty() { None } else { Some(&self.skills) },
-                &self.parser,
-                self.interner.len(),
-                attrs,
-                SkillInput::default(),
-            );
+            let base = self.compile(&st.build, active_tree, attrs);
             let out = calculate(&base, &[], &mut NoopBreakdown);
             st.base = Some(base);
             st.output = Some(out);

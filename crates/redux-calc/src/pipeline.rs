@@ -4838,6 +4838,7 @@ fn calculate_hand<B: BreakdownSink>(
             energy_more: store.more(s.energy_generated_from_skill, &ctx, sink),
             stack_limits: [1.0; 3],
             cull_multiplier: 1.0,
+            own_cull_multiplier: 1.0,
         }
     } else {
         HitSource { hit_speed: hit_rate_for_dps, ..HitSource::default() }
@@ -5003,7 +5004,8 @@ fn calculate_hand<B: BreakdownSink>(
             dps_mult: if base.game == Game::Poe1 { skill_more } else { 1.0 },
         },
     ];
-    let deals_dot = !store.flag(s.deal_no_dot, &ctx) && !store.flag(s.deal_no_damage, &ctx);
+    let disabled = skill.unusable || store.flag(s.disable_skill, &ctx) && !store.flag(s.enable_skill, &ctx);
+    let deals_dot = !disabled && !store.flag(s.deal_no_dot, &ctx) && !store.flag(s.deal_no_damage, &ctx);
     let skill_duration =
         (skill.base_duration * skill_duration_mod * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
     let dot_stages = match skill.dot_rule {
@@ -5075,6 +5077,7 @@ fn calculate_hand<B: BreakdownSink>(
         DotRule::BurningGround => skill_ground[0] = std::mem::take(&mut skill_dot_dps),
         DotRule::CausticGround => skill_ground[1] = std::mem::take(&mut skill_dot_dps),
     }
+    let mirage_skill_dot_dps = mirage_dot_dps;
     let burning_ground_dps = poe1_ailments.burning_ground.max(skill_ground[0]);
     let caustic_ground_dps = poe1_ailments.caustic_ground.max(skill_ground[1]);
     let [ignite_dps, bleed_dps, poison_dps, burning_ground_dps, caustic_ground_dps] =
@@ -5115,8 +5118,8 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         (eff_hit_dps + total_dot_dps + mirage_dot_dps) * cull_mult
     };
-    let disabled = store.flag(s.disable_skill, &ctx) && !store.flag(s.enable_skill, &ctx);
-    let (combined_dps, out_hit_dps, out_dot_dps, out_avg_hit) = if skill.is_minion || skill.unusable || disabled {
+    let deals_nothing = skill.is_minion || disabled;
+    let (combined_dps, out_hit_dps, out_dot_dps, out_avg_hit) = if deals_nothing {
         (0.0, 0.0, 0.0, 0.0)
     } else {
         (raw_combined, eff_hit_dps - if skill.no_hit_damage { 0.0 } else { impale_share }, total_dot_dps, eff_avg_hit)
@@ -5211,13 +5214,16 @@ fn calculate_hand<B: BreakdownSink>(
         burning_ground_dps,
         caustic_ground_dps,
         total_dot_dps: out_dot_dps,
-        mirage_dot_dps: if skill.is_minion || skill.unusable || disabled { 0.0 } else { mirage_dot_dps },
+        mirage_dot_dps: if deals_nothing { 0.0 } else { mirage_dot_dps },
+        mirage_skill_dot_dps: if deals_nothing { 0.0 } else { mirage_skill_dot_dps },
+        skill_dot_dps: if deals_nothing { 0.0 } else { skill_dot_dps },
         combined_dps,
         minion_combined_dps,
         minion: minion.map(Box::new),
         hit_source: HitSource {
             stack_limits: [1.0, ignite_stacks_max, poison_stacks_max],
             cull_multiplier: cull_mult,
+            own_cull_multiplier: 1.0 / (1.0 - cull_pct / 100.0),
             ..hit_source
         },
     }
@@ -5291,7 +5297,7 @@ const FIRE_TAG: usize = 8;
 const CHAOS_TAG: usize = 16;
 const HEAVY_STUN_DAMAGE_SCALE: f64 = 0.58;
 const HEAVY_STUN_SECONDS: f64 = 2.0;
-const DOT_DPS_CAP: f64 = 35_791_394.0;
+pub(crate) const DOT_DPS_CAP: f64 = 35_791_394.0;
 
 
 struct Poe1AilmentRules {

@@ -444,6 +444,7 @@ fn main() -> Result<()> {
                             "skill": base.skill,
                             "enemy": base.enemy,
                             "out": out,
+                            "fullDps": eng.full_dps(&build),
                             "mods": mods,
                             "minion": minion,
                         });
