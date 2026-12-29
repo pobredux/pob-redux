@@ -572,7 +572,7 @@ pub(crate) fn apply_global_auras_and_buffs(
         .filter(|(_, group)| build.game == Game::Poe2 || !group.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, active_ws)))
         .map(|(idx, group)| (idx, linked_groups[idx].as_ref().unwrap_or(group)))
         .collect();
-    let [aura_slots, ally_auras] = strongest_auras(build, skills, parser, &linked, remote_support_lines, mod_db, ctx);
+    let [aura_slots, ally_auras] = strongest_auras(build, skills, parser, &linked, other_sets, remote_support_lines, mod_db, ctx);
     let rejuvenation = config_number(build, "khatalsRejuvenationStacks").unwrap_or(0.0).min(8.0);
     let khatal = |gem: &redux_core::Gem| gem.enabled && gem.skill_id == "SupportKhatalsRejuvenationPlayer";
     if rejuvenation > 0.0 && skill_set.groups.iter().any(|group| group.enabled && group.gems.iter().any(khatal)) {
@@ -2879,11 +2879,13 @@ fn strongest_mark(build: &Build, skills: &SkillDatabase, groups: &[redux_core::S
     best.map(|(_, socket)| socket)
 }
 
+#[allow(clippy::too_many_arguments)]
 fn strongest_auras<'a>(
     build: &Build,
     skills: &'a SkillDatabase,
     parser: &ModParser,
     groups: &[(usize, &redux_core::SocketGroup)],
+    other_sets: &[WeaponSetContext],
     remote_supports: &[String],
     mod_db: &ModDb,
     ctx: &EvalContext,
@@ -2897,7 +2899,8 @@ fn strongest_auras<'a>(
         })
     };
     for &(g_idx, group) in groups {
-        let ranker = GemRanker { build, skills, parser, group, home: None, remote_supports };
+        let home = other_sets.iter().find(|other| other.weapon_set == build.group_weapon_set(Some(group)));
+        let ranker = GemRanker { build, skills, parser, group, home, remote_supports };
         for (gem_idx, gem) in group.gems.iter().enumerate().take(own_skill_gems(skills, group)).filter(|(_, gem)| gem.enabled) {
             for eff in buff_effects(build.game, skills, gem).filter(|eff| (eff.is_aura() || eff.id.contains("Banner") || build.game == Game::Poe2) && !eff.support && !eff.is_curse()) {
                 let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
@@ -3356,7 +3359,7 @@ pub(crate) fn resolve_main_active_skill(
     let mut sup_adds_trap = false;
     let mut sup_adds_totem = false;
     for &(sup_gem, sup_eff) in &support_gems {
-        if sup_eff.id == "SupportArcaneSurge" || sup_gem.name_spec == "Arcane Surge" {
+        if build.game == Game::Poe1 && (sup_eff.id == "SupportArcaneSurge" || sup_gem.name_spec == "Arcane Surge") {
             ctx.set_condition(parser.conds.arcane_surge, true);
         }
         if sup_eff.id == "SupportTrinity" && link.summoner.is_none() && combat.resonance_count <= 0.0 {

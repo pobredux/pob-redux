@@ -2803,9 +2803,7 @@ fn calculate_hand<B: BreakdownSink>(
         use_timing = Some((sk_speed, speed_mult, added_time));
         (own_action_speed / use_time.max(1e-9) / sequential_time).max(0.05)
     };
-    let base_eff_speed = if skill.cooldown > 0.0
-        && !skill.show_average
-    {
+    let base_eff_speed = if skill.cooldown > 0.0 {
         let cdr_inc = store.sum(ModType::Inc, s.cooldown_recovery, &ctx, sink)
             + if skill.is_grenade {
                 store.sum(ModType::Inc, s.grenade_cdr, &ctx, sink)
@@ -4121,11 +4119,11 @@ fn calculate_hand<B: BreakdownSink>(
             let highs = conversion.summed(std::array::from_fn(|i| raw[i] + spreads[i]));
             let hits: [f64; 5] = std::array::from_fn(|i| {
                 let (inc, more, (min_more, max_more)) = types[i];
-                let scale = (1.0 + inc / 100.0).max(0.0) * gen_more * more;
+                let scale = (1.0 + inc / 100.0).max(0.0) * gen_more * more / ancestral_boost_more;
                 let low = (lows[i] * scale * min_more * min_dmg_more).round();
                 let high = (highs[i] * scale * max_more * max_dmg_more).round();
-                let average = (low + high) * 0.5;
-                spread_shares[i] = if average > 0.0 { (high - low) * 0.5 / average } else { 0.0 };
+                let average = (low + high) * 0.5 * ancestral_boost_more;
+                spread_shares[i] = if average > 0.0 { (high - low) / (high + low) } else { 0.0 };
                 average
             });
             (hits[0], hits[3], hits[2], hits[1], hits[4])
