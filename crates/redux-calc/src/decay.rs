@@ -21,7 +21,10 @@ pub(crate) fn decay_uptime(ranker: &GemRanker<'_>, ctx: &EvalContext, mod_db: &M
         let ranker = GemRanker { group, ..*ranker };
         for candidate in &candidates {
             let eff = candidate.eff;
-            let rank = ranker.supported_rank(candidate.gem, candidate.inherits_level_of.unwrap_or(eff), ctx, mod_db);
+            let mut rank = ranker.supported_rank(candidate.gem, candidate.inherits_level_of.unwrap_or(eff), ctx, mod_db);
+            if candidate.inherits_level_of.is_some() {
+                rank.level = rank.level.saturating_sub(candidate.gem.corrupt_level as u32).max(1);
+            }
             let found = (1..=eff.extra_stat_sets.len() as u32 + 1).find_map(|set| {
                 let (stats, _) = skills.eval_stat_set_stats(build.game, eff, set, rank.level, rank.quality, build.level);
                 let mut amounts = [0.0; 2];

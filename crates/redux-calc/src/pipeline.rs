@@ -268,6 +268,7 @@ fn heavy_stun_boost(base: &CalcedBase, overlay: &[Modifier]) -> Option<CalcedBas
     if base.game == Game::Poe1
         || skill.is_minion
         || skill.trigger_rate.is_some()
+        || skill.used_by_something_else
         || skill.flags.contains(ModFlags::TOTEM)
         || !base.mod_db.overlay(overlay).flag(base.stats.boost_on_heavy_stun, &base.ctx)
     {
@@ -5061,6 +5062,7 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let dot_arcane_surge_more =
         if base.game == Game::Poe1 && skill.spell_damage_applies_to_dot { arcane_surge_more } else { 1.0 };
+    dot_ctx.set_stat_value(s.duration, skill_duration);
     let mut skill_dot_dps = 0.0;
     for dot in dot_types.iter().filter(|d| deals_dot && d.base > 0.0) {
         let element = [s.phys_damage, s.lightning_damage, s.cold_damage, s.fire_damage, s.chaos_damage].iter().position(|&d| d == dot.damage);

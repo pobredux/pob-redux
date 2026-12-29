@@ -4102,6 +4102,7 @@ pub(crate) fn resolve_main_active_skill(
         event_trigger,
         triggers_overlap: main_eff.id == "ElementalStormPlayer",
         is_triggered: is_triggered || main_eff.has_skill_type("Triggered"),
+        used_by_something_else: ["Triggered", "UsedByProxy", "OtherThingUsesSkill"].iter().any(|ty| main_eff.has_skill_type(ty)),
         is_minion,
         eviscerate_strikes_per_charge,
         repeat_strikes,
