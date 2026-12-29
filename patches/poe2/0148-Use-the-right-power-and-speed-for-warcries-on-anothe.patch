@@ -1,0 +1,90 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Use the right power and speed for warcries on another weapon
+ set
+
+---
+ src/Modules/CalcOffence.lua | 21 ++++++++++++++++++---
+ src/Modules/CalcPerform.lua |  9 ++++++++-
+ 2 files changed, 26 insertions(+), 4 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index e2422dbf7..d029fe276 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -455,7 +455,23 @@ end
+ 
+ local function calcWarcryCastTime(skillModList, skillCfg, skillData, actor)
+ 	local baseSpeed = 1 / skillModList:Sum("BASE", skillCfg, "WarcryCastTime")
+-	local warcryCastTime = baseSpeed * calcLib.mod(skillModList, skillCfg, "WarcrySpeed") * calcs.actionSpeedMod(actor)
++	local inc = skillModList:Sum("INC", skillCfg, "WarcrySpeed")
++	local rootMods = skillModList
++	while rootMods.parent do
++		rootMods = rootMods.parent
++	end
++	if rootMods ~= actor.modDB then
++		-- A warcry on another weapon set does not see buffs that were added to the player after setup, such as Onslaught
++		local lateMods = new("ModDB"):ModDB()
++		lateMods.actor = actor
++		for index, mod in ipairs(actor.modDB.mods["WarcrySpeed"] or { }) do
++			if index > (actor.setupWarcrySpeedMods or 0) then
++				lateMods:AddMod(mod)
++			end
++		end
++		inc = inc + lateMods:Sum("INC", skillCfg, "WarcrySpeed")
++	end
++	local warcryCastTime = baseSpeed * (1 + inc / 100) * skillModList:More(skillCfg, "WarcrySpeed") * calcs.actionSpeedMod(actor)
+ 	warcryCastTime = m_min(warcryCastTime, data.misc.ServerTickRate)
+ 	warcryCastTime = 1 / warcryCastTime
+ 	if skillModList:Flag(skillCfg, "InstantWarcry") or skillData.SupportedByAutoexertion then
+@@ -4434,7 +4450,6 @@ local function calcOffence(env, actor, activeSkill)
+ 		-- Exerted Attack members
+ 		local exertedDoubleDamage = env.modDB:Sum("BASE", cfg, "ExertDoubleDamageChance")
+ 		local exertingWarcryCount = env.modDB:Sum("BASE", nil, "Multiplier:EmpoweringWarcryCount")
+-		local warcryPower = modDB:Override(nil, "WarcryPower") or m_max((modDB:Sum("BASE", nil, "WarcryPower") or 0) * (1 + (modDB:Sum("INC", nil, "WarcryPower") or 0) / 100), (modDB:Sum("BASE", nil, "MinimumWarcryPower") or 0))
+ 		globalOutput.OffensiveWarcryEffect = 1
+ 		globalOutput.MaxOffensiveWarcryEffect = 1
+ 		globalOutput.TheoreticalOffensiveWarcryEffect = 1
+@@ -4500,7 +4515,7 @@ local function calcOffence(env, actor, activeSkill)
+ 					elseif value.activeEffect.grantedEffect.name == "Whispers of the Damned" and activeSkill.skillTypes[SkillType.Attack] and not globalOutput.WhispersCalculated then
+ 						globalOutput.CreateWarcryOffensiveCalcSection = true
+ 						local warcryMods = value.skillModList
+-						local baseEmpowers = m_floor(m_min(warcryPower * warcryMods:More(nil, "CountedWarcryPower"), warcryMods:Sum("BASE", nil, "WarcryPowerCap")) / warcryMods:Sum("BASE", nil, "WarcryPowerPer"))
++						local baseEmpowers = m_floor(m_min(calcs.warcryPower(modDB, warcryMods) * warcryMods:More(nil, "CountedWarcryPower"), warcryMods:Sum("BASE", nil, "WarcryPowerCap")) / warcryMods:Sum("BASE", nil, "WarcryPowerPer"))
+ 						globalOutput.WhispersEmpoweredCount = baseEmpowers > 0 and (baseEmpowers + warcryMods:Sum("BASE", nil, "ExtraEmpoweredAttacks")) * warcryMods:More(nil, "ExtraEmpoweredAttacks") / (1 - m_min(warcryMods:Sum("BASE", nil, "EmpowermentNotCountedChance"), 95) / 100) or 0
+ 						globalOutput.WhispersCooldown = calcSkillCooldown(warcryMods, value.skillCfg, value.skillData)
+ 						globalOutput.WhispersCastTime = calcWarcryCastTime(warcryMods, value.skillCfg, value.skillData, actor)
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 3a4e55ba4..87a464f89 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1633,12 +1633,19 @@ end
+ ---@param env Env
+ ---@param skipEHP? boolean
+ ---@param cachedImpaleSource? table
++-- A warcry on another weapon set has its own passives, so its power comes from its own modifiers
++function calcs.warcryPower(modDB, warcryMods)
++	return modDB:Override(nil, "WarcryPower") or m_max(warcryMods:Sum("BASE", nil, "WarcryPower") * (1 + warcryMods:Sum("INC", nil, "WarcryPower") / 100), warcryMods:Sum("BASE", nil, "MinimumWarcryPower"))
++end
++
+ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 	---@type ModDB
+ 	local modDB = env.modDB
+ 	---@type ModDB
+ 	local enemyDB = env.enemyDB
+ 
++	env.player.setupWarcrySpeedMods = modDB.mods["WarcrySpeed"] and #modDB.mods["WarcrySpeed"] or 0
++
+ 	-- Merge keystone modifiers
+ 	env.keystonesAdded = { }
+ 	mergeKeystones(env)
+@@ -2732,7 +2739,7 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 				if env.mode_buffs then
+ 					local skillCfg = skillCfg
+ 					local modStore = skillModList or modDB
+-					local warcryPower = modDB:Override(nil, "WarcryPower") or m_max((modDB:Sum("BASE", nil, "WarcryPower") or 0) * (1 + (modDB:Sum("INC", nil, "WarcryPower") or 0)/100), (modDB:Sum("BASE", nil, "MinimumWarcryPower") or 0))
++					local warcryPower = calcs.warcryPower(modDB, skillModList)
+ 					warcryPower = warcryPower * skillModList:More(nil, "CountedWarcryPower")
+ 					local powerCap = skillModList:Sum("BASE", nil, "WarcryPowerCap")
+ 					local powerPer = skillModList:Sum("BASE", nil, "WarcryPowerPer")

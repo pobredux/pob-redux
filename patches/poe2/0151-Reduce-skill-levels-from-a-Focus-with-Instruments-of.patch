@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Reduce skill levels from a Focus with Instruments of Power
+
+---
+ src/Classes/ModStore.lua  | 2 +-
+ src/Modules/CalcSetup.lua | 6 +++++-
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/src/Classes/ModStore.lua b/src/Classes/ModStore.lua
+index 66041eeff..83c6e7aef 100644
+--- a/src/Classes/ModStore.lua
++++ b/src/Classes/ModStore.lua
+@@ -97,7 +97,7 @@ function ModStoreClass:ScaleAddMod(mod, scale, roundToNearest)
+ 				subMod = scaledMod.value.mod
+ 			elseif scaledMod.value.keyOfScaledMod then
+ 				if scaledMod.value.key == "level" then -- +Levels can't get scaled with decimals
+-					scaledMod.value[scaledMod.value.keyOfScaledMod] = m_floor(scaledMod.value[scaledMod.value.keyOfScaledMod] * scale)
++					scaledMod.value[scaledMod.value.keyOfScaledMod] = m_modf(scaledMod.value[scaledMod.value.keyOfScaledMod] * scale)
+ 				else
+ 					scaledMod.value[scaledMod.value.keyOfScaledMod] = round(scaledMod.value[scaledMod.value.keyOfScaledMod] * scale, 2)
+ 				end
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index c39ce2ca0..78cdff027 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -1841,7 +1841,11 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 					local scaledList = new("ModList"):ModList()
+ 					scaledList:ScaleAddList(combinedList, scale)
+ 					for _, mod in ipairs(scaledList) do
+-						combinedList:MergeMod(mod, true)
++						if mod.type == "LIST" and type(mod.value) == "table" and mod.value.key == "level" then
++							combinedList:AddMod(mod)
++						else
++							combinedList:MergeMod(mod, true)
++						end
+ 					end
+ 					env.itemModDB:AddList(combinedList)
+ 				elseif item.name:match("Kalandra's Touch") then

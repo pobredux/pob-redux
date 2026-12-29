@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Let crossbow reload speed scale with Accuracy
+
+---
+ src/Modules/CalcOffence.lua | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 64047ef90..3f469ecae 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -385,13 +385,13 @@ end
+ ---@param actor table @actor using the skill
+ ---@param boltSkill table @skill that uses the ammo to shoot bolts
+ ---@return number
+-local function calcCrossbowReloadTime(weaponData, boltSkill)
++local function calcCrossbowReloadTime(weaponData, boltSkill, cfg)
+ 	local baseReloadTime = weaponData.ReloadTime
+ 	if not baseReloadTime then
+ 		return
+ 	end
+ 
+-	local reloadTimeMulti = calcLib.mod(boltSkill.skillModList, boltSkill.skillCfg, "ReloadSpeed", "Speed" )
++	local reloadTimeMulti = calcLib.mod(boltSkill.skillModList, cfg or boltSkill.skillCfg, "ReloadSpeed", "Speed" )
+ 	return baseReloadTime / reloadTimeMulti
+ end
+ -- Calculate stats from parent Ammo skill that are not available on children, such as mana cost and reload speed
+@@ -3861,6 +3861,9 @@ local function calcOffence(env, actor, activeSkill)
+ 			end
+ 			-- Crossbows: Adjust attack speed values for Crossbow skills that need to reload
+ 			if skillData.reloadTime and skillData.reloadTime > 0 then
++				-- Accuracy is known only now, and some reload speed modifiers depend on it
++				local reloadCfg = setmetatable({ skillStats = output }, { __index = skillCfg })
++				skillData.reloadTime = calcCrossbowReloadTime(actor.weaponData1, activeSkill, reloadCfg)
+ 				output.FiringRate = output.Speed
+ 				output.BoltCount = skillData.boltCount
+ 				output.EffectiveBoltCount = output.BoltCount

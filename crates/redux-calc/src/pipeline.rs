@@ -2861,6 +2861,11 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         base_eff_speed
     };
+    let speed = if skill.min_channel_time > 0.0 && skill.is_channeled && !skill.has_own_channel_time {
+        speed.min(1.0 / skill.min_channel_time)
+    } else {
+        speed
+    };
     ctx.set_condition(conds.long_attack_time, base.game == Game::Poe1 && skill.is_attack && speed < 1.0);
     let bolt_rate = base.combat.options.bolt_frequency.map_or(1.0, |stat| {
         (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.05) * store.more(stat, &ctx, sink)

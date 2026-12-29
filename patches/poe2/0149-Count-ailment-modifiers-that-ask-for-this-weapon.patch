@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Count ailment modifiers that ask for this weapon
+
+---
+ src/Modules/CalcOffence.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index d029fe276..7f2fa1883 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -6737,7 +6737,7 @@ local function calcOffence(env, actor, activeSkill)
+ 				skillTypes = skillCfg.skillTypes,
+ 				summonSkillName = skillCfg.summonSkillName,
+ 				slotName = skillCfg.slotName,
+-				flags = bor(ModFlag.Dot, ModFlag.Ailment, band(cfg.flags, ModFlag.WeaponMask), band(cfg.flags, ModFlag.Melee) ~= 0 and ModFlag.MeleeHit or 0),
++				flags = bor(ModFlag.Dot, ModFlag.Ailment, band(cfg.flags, bor(ModFlag.WeaponMask, ModFlag.Weapon)), band(cfg.flags, ModFlag.Melee) ~= 0 and ModFlag.MeleeHit or 0),
+ 				keywordFlags = bor(band(cfg.keywordFlags, bnot(KeywordFlag.Hit)), KeywordFlag[ailment], KeywordFlag.Ailment, KeywordFlag[ailmentDamageType .. "Dot"]),
+ 				skillCond = setmetatable({ ["CriticalStrike"] = true },critMetatable ),
+ 				skillDist = skillCfg.skillDist,

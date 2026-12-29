@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:40 -0800
+Subject: [PATCH] Use the summoned totem limit for grenades and ailments
+
+---
+ src/Modules/CalcOffence.lua | 16 +++++++++++++---
+ 1 file changed, 13 insertions(+), 3 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 6f2e4ac7e..de7caa3ab 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -2630,7 +2630,18 @@ local function calcOffence(env, actor, activeSkill)
+ 				total = s_format("= %.2f ^8per second", output.TotemPlacementSpeed),
+ 			})
+ 		end
+-		output.ActiveTotemLimit = skillModList:Override(skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit") or (skillModList:Sum("BASE", skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit") * calcLib.mod(skillModList, skillCfg, "ActiveTotemLimit"))
++		-- The limit belongs to the Mortar Cannon, which is a ballista, and not to the grenade it uses
++		local totemSkill = activeSkill
++		if activeSkill.skillTypes[SkillType.SupportedByMortarTotem] then
++			for _, skill in ipairs(actor.activeSkillList) do
++				if skill.socketGroup == activeSkill.socketGroup and skill.skillTypes[SkillType.TotemsAreBallistae] and skill.skillTypes[SkillType.Meta] then
++					totemSkill = skill
++					break
++				end
++			end
++		end
++		local totemMods, totemCfg = totemSkill.skillModList, totemSkill.skillCfg
++		output.ActiveTotemLimit = totemMods:Override(totemCfg, "ActiveTotemLimit", "ActiveBallistaLimit") or (totemMods:Sum("BASE", totemCfg, "ActiveTotemLimit", "ActiveBallistaLimit") * calcLib.mod(totemMods, totemCfg, "ActiveTotemLimit"))
+ 		output.TotemsSummoned = env.modDB:Override(nil, "TotemsSummoned") or output.ActiveTotemLimit
+ 		if breakdown then
+ 			breakdown.ActiveTotemLimit = {
+@@ -6815,9 +6826,8 @@ local function calcOffence(env, actor, activeSkill)
+ 					ailmentStacks = ailmentStacks * globalOutput[ailment .. "Duration"] / m_max(output.Cooldown, (output.HitTime or output.Time))
+ 				end
+ 
+-				local activeTotems = env.modDB:Override(nil, "TotemsSummoned") or (skillModList:Sum("BASE", skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit") * calcLib.mod(skillModList, skillCfg, "ActiveTotemLimit"))
+ 				if skillFlags.totem then
+-					ailmentStacks = ailmentStacks * activeTotems
++					ailmentStacks = ailmentStacks * globalOutput.TotemsSummoned
+ 				end
+ 				if configStacks > 0 then
+ 					ailmentStacks = configStacks

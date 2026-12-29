@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Count ailment stacks from the real hit rate
+
+---
+ src/Modules/CalcOffence.lua | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index a853f7193..f8ba8d7df 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -6782,11 +6782,11 @@ local function calcOffence(env, actor, activeSkill)
+ 				-- Assume one active poison while the target is inside the cloud.
+ 				ailmentStacks = 1
+ 			elseif not skillData.triggeredOnDeath then
+-				if output.Cooldown then
+-					ailmentStacks = ailmentStacks * globalOutput[ailment .. "Duration"] / m_max(output.Cooldown, (output.HitTime or output.Time))
+-				elseif (globalOutput.HitSpeed or globalOutput.Speed) > 0 then
++				if (globalOutput.HitSpeed or globalOutput.Speed) > 0 then
+ 					-- assume skills with no cast, attack, or cooldown time are single cast
+ 					ailmentStacks = ailmentStacks * globalOutput[ailment .. "Duration"] * (globalOutput.HitSpeed or globalOutput.Speed)
++				elseif output.Cooldown then
++					ailmentStacks = ailmentStacks * globalOutput[ailment .. "Duration"] / m_max(output.Cooldown, (output.HitTime or output.Time))
+ 				end
+ 
+ 				local activeTotems = env.modDB:Override(nil, "TotemsSummoned") or (skillModList:Sum("BASE", skillCfg, "ActiveTotemLimit", "ActiveBallistaLimit") * calcLib.mod(skillModList, skillCfg, "ActiveTotemLimit"))

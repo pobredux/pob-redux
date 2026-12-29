@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Keep old penetration supports in saved builds
+
+---
+ src/Modules/Data.lua | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/src/Modules/Data.lua b/src/Modules/Data.lua
+index 310a1a327..1c37dc0d4 100644
+--- a/src/Modules/Data.lua
++++ b/src/Modules/Data.lua
+@@ -1175,6 +1175,12 @@ for id, gem in pairs(toAddGems) do
+     data.gems[id] = gem
+ end
+ 
++-- These supports became Elemental Penetration, and saved builds still name their old gems
++for _, element in ipairs({ "Fire", "Cold", "Lightning" }) do
++	local gameId = "Metadata/Items/Gems/SupportGem"..element.."Penetration"
++	data.gemsByGameId[gameId] = data.gemsByGameId[gameId] or data.gemsByGameId["Metadata/Items/Gems/SupportGemElementalPenetration"]
++end
++
+ -- Resolve exported default-attack gem IDs once. Keep missing entries as false so
+ -- later entries are still processed when a skill is not implemented yet.
+ local function gemByGameId(gameId)

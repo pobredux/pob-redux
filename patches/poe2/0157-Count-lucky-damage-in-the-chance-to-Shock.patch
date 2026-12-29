@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:40 -0800
+Subject: [PATCH] Count lucky damage in the chance to Shock
+
+---
+ src/Modules/CalcOffence.lua | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 6a3a09846..6f2e4ac7e 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -6577,6 +6577,7 @@ local function calcOffence(env, actor, activeSkill)
+ 			local canCrit = not skillModList:Flag(cfg, "AilmentsAreNeverFromCrit")
+ 			local hitMin, hitMax = 0, 0
+ 			local critMin, critMax = 0, 0
++			local hitAvg, critAvg = 0, 0
+ 			for _, damageType in ipairs(dmgTypeList) do
+ 				if canDoAilment(ailment, damageType, defaultDamageTypes) then
+ 					local override = skillModList:Override(cfg, ailment .. damageType .. "HitDamage")
+@@ -6585,16 +6586,18 @@ local function calcOffence(env, actor, activeSkill)
+ 					local ailmentHitMax = override or output[damageType.."StoredHitMax"] or 0
+ 					hitMin = hitMin + ailmentHitMin * more
+ 					hitMax = hitMax + ailmentHitMax * more
++					hitAvg = hitAvg + (override or output[damageType.."StoredHitAvg"] or 0) * more
+ 					output[ailment .. damageType .. "Min"] = ailmentHitMin * more
+ 					output[ailment .. damageType .. "Max"] = ailmentHitMax * more
+ 					if canCrit then
+ 						override = skillModList:Override(cfg, ailment .. damageType .. "CritDamage")
+ 						critMin = critMin + (override or output[damageType.."StoredCritMin"] or 0) * more
+ 						critMax = critMax + (override or output[damageType.."StoredCritMax"] or 0) * more
++						critAvg = critAvg + (override or output[damageType.."StoredCritAvg"] or 0) * more
+ 					end
+ 				end
+ 			end
+-			return hitMin, hitMax, critMin, critMax
++			return hitMin, hitMax, critMin, critMax, hitAvg, critAvg
+ 		end
+ 
+ 		---Calculates damage to be used in poise related ailment calculations
+@@ -7176,10 +7179,14 @@ local function calcOffence(env, actor, activeSkill)
+ 		-- Calculate scaling threshold ailment chance
+ 		for _, ailment in ipairs({"Ignite", "Shock"}) do
+ 			-- Flammability uses damage before mitigation, but shock chance uses damage after it
+-			local hitMin, hitMax, critMin, critMax = calcMinMaxUnmitigatedAilmentSourceDamage(ailment, data.defaultAilmentDamageTypes[ailment]["ScalesFrom"], ailment == "Shock")
++			local hitMin, hitMax, critMin, critMax, rolledHitAvg, rolledCritAvg = calcMinMaxUnmitigatedAilmentSourceDamage(ailment, data.defaultAilmentDamageTypes[ailment]["ScalesFrom"], ailment == "Shock")
+ 			-- TODO: average for now, can do more complicated calculation later
+ 			local hitAvg = hitMin + (hitMax - hitMin) / 2
+ 			local critAvg = critMin + (critMax - critMin) / 2
++			if ailment == "Shock" then
++				-- Includes lucky damage rolls
++				hitAvg, critAvg = rolledHitAvg, rolledCritAvg
++			end
+ 			local base = skillModList:Sum("BASE", cfg, "Enemy"..ailment.."Chance", "AilmentChance") + enemyDB:Sum("BASE", nil, "Self"..ailment.."Chance")
+ 			local inc = skillModList:Sum("INC", cfg, "Enemy"..ailment.."Chance", "AilmentChance") + enemyDB:Sum("INC", nil, "Self"..ailment.."Chance")
+ 			local more = skillModList:More(cfg, "Enemy"..ailment.."Chance", "AilmentChance") * enemyDB:More(nil, "Self"..ailment.."Chance")

@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Count exposure effect from skills that minions use
+
+---
+ src/Modules/CalcPerform.lua | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 87a464f89..4cd9b3675 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -4098,7 +4098,14 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 	calcs.defence(env, env.player)
+ 	local function getSkillExposureEffect(source, element)
+ 		local effect = 0
++		local skills = { }
+ 		for _, activeSkill in ipairs(env.player.activeSkillList) do
++			t_insert(skills, activeSkill)
++			for _, minionSkill in ipairs(activeSkill.minion and activeSkill.minion.activeSkillList or { }) do
++				t_insert(skills, minionSkill)
++			end
++		end
++		for _, activeSkill in ipairs(skills) do
+ 			if source == "Config" then
+ 				-- Config exposure is a generic 30% exposure, so use any active skill that can apply this exposure as the source for skill-specific exposure effect.
+ 				if activeSkill.skillModList:HasMod("BASE", activeSkill.skillCfg, element.."ExposureChance") or activeSkill.skillModList:HasMod("FLAG", activeSkill.skillCfg, "InflictExposure") then

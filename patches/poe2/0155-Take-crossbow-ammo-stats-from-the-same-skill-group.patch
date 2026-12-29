@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Take crossbow ammo stats from the same skill group
+
+---
+ src/Modules/CalcOffence.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 3f469ecae..6a3a09846 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -401,7 +401,7 @@ end
+ local function calcCrossbowAmmoStats(actor, activeSkill)
+ 	-- Iterate over all skills in activeSkillList. If one is an ammo skill from the same base gem as current skill, take those stats
+ 	for _, skill in ipairs(actor.activeSkillList) do
+-		if skill.skillTypes[SkillType.CrossbowAmmoSkill] and (skill.skillCfg.skillGem == activeSkill.skillCfg.skillGem) then
++		if skill.skillTypes[SkillType.CrossbowAmmoSkill] and (skill.skillCfg.skillGem == activeSkill.skillCfg.skillGem) and skill.socketGroup == activeSkill.socketGroup then
+ 			-- assign values
+ 			-- transfer the actual mods modifying base crossbow bolt count and reload speed from ammo skill to active skill
+ 			for _, mod in ipairs(skill.baseSkillModList) do

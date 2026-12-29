@@ -1,0 +1,43 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Keep separate default attack groups for one weapon
+
+---
+ src/Modules/CalcSetup.lua | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 6ee9c4c20..c39ce2ca0 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -859,6 +859,17 @@ local function socketGroupHasGem(socketGroup, gemInstance)
+ 	return false
+ end
+ 
++-- With otherGroup, only supports that otherGroup does not have count
++local function socketGroupHasSupport(socketGroup, otherGroup)
++	for _, gemInstance in ipairs(socketGroup.gemList) do
++		local grantedEffect = gemInstance.grantedEffect or gemInstance.gemData and gemInstance.gemData.grantedEffect
++		if grantedEffect and grantedEffect.support and not (otherGroup and socketGroupHasGem(otherGroup, gemInstance)) then
++			return true
++		end
++	end
++	return false
++end
++
+ local function migrateLegacySlotSupports(socketGroup, legacyGroups, migratedGroups)
+ 	for _, legacyGroup in ipairs(legacyGroups) do
+ 		for _, gemInstance in ipairs(legacyGroup.gemList) do
+@@ -2154,6 +2165,11 @@ function calcs.initEnv(build, mode, override, specEnv)
+ 						end
+ 					end
+ 				end
++				if group and legacyGroup and not legacyGroup.source and grantedSkill.source == "Default Attack"
++					and socketGroupHasSupport(legacyGroup) and socketGroupHasSupport(group, legacyGroup) then
++					-- Two groups with different supports stay separate, or one attack would get the supports of both
++					legacyGroup = nil
++				end
+ 				if group and legacyGroup then
+ 					-- Older dual-wield builds could contain both the item grant and the paired default.
+ 					if legacyGroup.source and isGrantedSkillGroupCustomized(build, group) then

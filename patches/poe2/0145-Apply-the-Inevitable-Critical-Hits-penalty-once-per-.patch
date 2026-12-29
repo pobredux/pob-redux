@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Apply the Inevitable Critical Hits penalty once per hand
+
+---
+ src/Modules/CalcOffence.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index f8ba8d7df..e2422dbf7 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -4998,7 +4998,7 @@ local function calcOffence(env, actor, activeSkill)
+ 
+ 					-- This gets rounded when used in damage logic, so round it ahead of time to make the breakdown accurate (and less ugly)
+ 					local lessCritBonus = round((1 - critBonusMultiplier) * -100.0, 0)
+-					skillModList:NewMod("CritMultiplier", "MORE", lessCritBonus, "Tree:55135")
++					skillModList:ReplaceMod("CritMultiplier", "MORE", lessCritBonus, "Tree:55135")
+ 
+ 					-- For the sake of any logic that depends on it, every hit is considered a crit
+ 					output.CritChance = 100

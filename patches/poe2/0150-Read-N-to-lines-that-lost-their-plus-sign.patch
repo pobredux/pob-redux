@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Read "+N to" lines that lost their plus sign
+
+---
+ src/Modules/ModParser.lua | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index d7007547e..63a371ed5 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -8396,6 +8396,13 @@ return function(line, isComb)
+ 		if modList and extra then
+ 			modList, extra = parseMod(line, 2)
+ 		end
++		if (not modList or extra) and line:match("^%d+%%? to ") then
++			-- Some guide exports drop the plus sign
++			local signedList, signedExtra = parseMod("+"..line, 1)
++			if signedList and not signedExtra then
++				modList, extra = signedList, signedExtra
++			end
++		end
+ 		cache[line] = { modList, extra }
+ 		if foo and not isComb and not cache[line][1] then
+ 			local form = line:gsub("[%+%-]?%d+%.?%d*","{num}")

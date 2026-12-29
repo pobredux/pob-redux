@@ -3978,6 +3978,15 @@ pub(crate) fn resolve_main_active_skill(
         crossbow_bolt_count,
         fixed_attack_speed: stat_vals.contains_key("attack_speed_cannot_be_modified"),
         min_channel_time,
+        has_own_channel_time: matches!(
+            main_eff.id.as_str(),
+            "BonestormPlayer"
+                | "FlameblastPlayer"
+                | "IncineratePlayer"
+                | "ShieldChargePlayer"
+                | "SnipePlayer"
+                | "SuperchargedSlamPlayer"
+        ),
         is_barrageable,
         is_unleashable,
         can_rapid_fire,

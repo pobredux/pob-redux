@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Respect the minimum channel time of released skills
+
+---
+ src/Modules/CalcOffence.lua | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 7f2fa1883..64047ef90 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -3824,6 +3824,11 @@ local function calcOffence(env, actor, activeSkill)
+ 				output.Speed = output.Speed * globalOutput.ActionSpeedMod
+ 				output.CastRate = output.Speed
+ 			end
++			if activeSkill.skillTypes[SkillType.Channel] and skillFlags.channelRelease and skillData.minChannelTime
++				and not skillData.channelTimeMultiplier and not skillData.hitTimeMultiplier then
++				output.Speed = m_min(output.Speed, 1 / skillData.minChannelTime)
++				output.CastRate = output.Speed
++			end
+ 			if skillData.channelTimeMultiplier then
+ 				local minTime = skillData.minChannelTime or 0
+ 				local channelTime = output.Speed

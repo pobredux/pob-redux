@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 15:59:39 -0800
+Subject: [PATCH] Give a corrupted gem's support part its extra level
+
+---
+ src/Modules/CalcSetup.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+index 78cdff027..f91b95a48 100644
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -702,7 +702,7 @@ local function processGrantedEffect(grantedEffect, gemInstance, env, groupCfg, g
+ 	end
+ 	local supportEffect = {
+ 		grantedEffect = grantedEffect,
+-		level = gemInstance.level,
++		level = m_max(gemInstance.level + (gemInstance.corruptLevel or 0), 1),
+ 		quality = gemInstance.quality,
+ 		srcInstance = gemInstance,
+ 		gemData = gemInstance.gemData,
