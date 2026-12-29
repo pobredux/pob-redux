@@ -2704,8 +2704,9 @@ fn calculate_hand<B: BreakdownSink>(
             Game::Poe1 => frenzy_charges * 4.0 + if has_arcane_surge { arcane_surge_cast_speed } else { 0.0 },
             Game::Poe2 => 0.0,
         };
-    let follows_own_action_speed = !skill.flags.contains(ModFlags::TOTEM);
-    let own_action_speed = match follows_own_action_speed {
+    let is_totem = skill.flags.contains(ModFlags::TOTEM);
+    let own_action_speed = match !is_totem {
+        true if skill.is_triggered => 1.0,
         true => action_speed_mult,
         false if has_poe1_tailwind => 1.08,
         false => 1.0,
@@ -2714,11 +2715,8 @@ fn calculate_hand<B: BreakdownSink>(
     if base.game == Game::Poe1 && frenzy_charges > 0.0 {
         speed_inc += frenzy_charges * 4.0;
     }
-    if has_arcane_surge && skill.is_spell {
-        match base.game {
-            Game::Poe1 => speed_inc += arcane_surge_cast_speed,
-            Game::Poe2 => speed_inc += arcane_surge_cast_speed,
-        }
+    if has_arcane_surge && (skill.is_spell || ctx.flags.contains(ModFlags::CAST)) {
+        speed_inc += arcane_surge_cast_speed;
     }
     if skill.is_attack && store.flag(s.cast_speed_applies_to_attacks, &ctx) {
         let improved = store.highest(s.improved_cast_speed_applies_to_attacks, &ctx);
@@ -2817,7 +2815,9 @@ fn calculate_hand<B: BreakdownSink>(
         if taken_off != 0.0 {
             cooldown = cooldown.max(crate::skill_scope::TEMPORALIS_FLOOR);
         }
-        if skill.stored_uses + store.sum(ModType::Base, s.additional_cooldown_uses, &ctx, sink) <= 1.0 {
+        let stores_uses =
+            skill.stored_uses > 1.0 || store.sum(ModType::Base, s.additional_cooldown_uses, &ctx, sink) > 0.0;
+        if !stores_uses || throws_traps && base.game == Game::Poe1 {
             cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
         }
         use_interval = cooldown;

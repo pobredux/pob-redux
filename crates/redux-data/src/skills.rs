@@ -2041,6 +2041,9 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                     }
                 }
             }
+            "ModFlagOr" if name == "RepeatCount" => {
+                tags.push(SkillModTag::SkillType { name: "Attack".to_string(), neg: false });
+            }
             "ModFlagOr" => {}
             "SkillType" if arg.contains("skillTypeList") && !arg.contains("neg = true") => {
                 let names = arg.split("SkillType.").skip(1);

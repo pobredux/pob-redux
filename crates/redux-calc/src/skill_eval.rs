@@ -4499,6 +4499,9 @@ pub(crate) fn resolve_main_active_skill(
         let (s_stats, row) =
             skills.eval_skill_stats(build.game, sup_eff, rank.level, rank.quality, build.level);
         let requirement = row.as_ref().map_or(0, |row| row.level_requirement);
+        if s_stats.contains_key("support_double_number_of_cooldown_uses") {
+            sk.stored_uses *= 2.0;
+        }
         sk.aggravates_bleeding |= s_stats.get(AGGRAVATES_BLEEDING).is_some_and(|&chance| chance >= 100.0);
         if let Some(added) = row.as_ref().and_then(|row| row.cooldown).filter(|_| build.game == Game::Poe2) {
             sk.cooldown += added;

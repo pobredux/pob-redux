@@ -498,7 +498,8 @@ pub fn ingest_mod_cache(
             let flags = remap_pob_mod_flags(game, cm.flags) | extra_flags;
             let kw = KeywordFlags::from_bits_truncate(cm.keyword_flags) | extra_kw;
 
-            let vref = if ty == ModType::Flag {
+            let is_plain_flag = ty == ModType::Flag && val_scaled == 1.0;
+            let vref = if is_plain_flag {
                 ValueRef::Const(val_scaled)
             } else if let Some(idx) = matching_number(&nums, val_scaled, &bound_numbers) {
                 bound_numbers.push(idx);
