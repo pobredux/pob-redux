@@ -3800,6 +3800,8 @@ pub(crate) fn resolve_main_active_skill(
         if !is_shield_attack {
             flags |= weapon.map_or(ModFlags::UNARMED, |w| w.mod_flags);
         }
+    } else if set_has("thorns") {
+        flags |= ModFlags::THORNS;
     } else if !ignores_weapon {
         flags |= ModFlags::CAST;
         if is_spell {

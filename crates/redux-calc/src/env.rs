@@ -1462,7 +1462,8 @@ impl CalcedBase {
                 if !parsed.recognized && socket_mult == 1.0 && l_idx < item_lines.len() {
                     let joined = format!("{} {}", text, item_lines[l_idx].text.trim());
                     let joined_parsed = parser.parse_line(&joined, 100_000 + item.id);
-                    if joined_parsed.recognized && !joined_parsed.mods.is_empty() {
+                    let stands_alone = || parser.parse_line(item_lines[l_idx].text.trim(), 0).recognized;
+                    if joined_parsed.recognized && !joined_parsed.mods.is_empty() && !stands_alone() {
                         parsed = joined_parsed;
                         l_idx += 1;
                     }

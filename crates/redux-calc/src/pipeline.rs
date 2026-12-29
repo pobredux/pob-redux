@@ -2668,16 +2668,17 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
+    let acts = !ctx.flags.contains(ModFlags::THORNS);
     let mut speed_inc = store.sum(ModType::Inc, s.speed, &ctx, sink)
         + fort_atk_spd_inc
         + sands_of_time_inc
         + minion_spd_inc
-        + if has_onslaught {
+        + if has_onslaught && acts {
             (20.0 * onslaught_scale).floor()
         } else {
             0.0
         }
-        + if has_adrenaline { 25.0 } else { 0.0 }
+        + if has_adrenaline && acts { 25.0 } else { 0.0 }
         + tailwind_stacks * 2.0;
     let buffed_cast_speed = if has_onslaught { (20.0 * onslaught_scale).floor() } else { 0.0 }
         + if has_adrenaline { 25.0 } else { 0.0 }

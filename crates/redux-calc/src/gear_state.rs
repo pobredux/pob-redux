@@ -197,6 +197,13 @@ impl Hands {
         main.into_iter().map(|gem| ("Weapon 1", gem)).chain(off_hand.map(|gem| ("Weapon 2", gem))).collect()
     }
 
+    fn grants(&self, weapon_set: u32, effect_id: &str, skills: &SkillDatabase) -> bool {
+        self.default_attacks(weapon_set).iter().any(|(_, gem_id)| {
+            let effect = skills.resolve_effect("", &format!("Metadata/Items/Gems/SkillGem{gem_id}"), None, "");
+            effect.is_some_and(|effect| effect.id == effect_id)
+        })
+    }
+
     pub(crate) fn can_use<'a>(
         &self,
         game: Game,
@@ -281,7 +288,7 @@ fn claimed_by_weapons(
             let free = group.source.is_none() && !claims.iter().any(|(claimed, _)| *claimed == index);
             let in_all = group.excluded_weapon_sets == [false; 3];
             let reachable = in_all || build.group_weapon_set(Some(group)) == set;
-            if free && reachable && !offered.contains(&eff.id.as_str()) && hands.can_use(build.game, eff, std::iter::empty()) {
+            if free && reachable && !offered.contains(&eff.id.as_str()) && hands.grants(set, &eff.id, skills) {
                 offered.push(&eff.id);
                 claims.push((index, [1, 2, 3].map(|other| other != set)));
             }
@@ -540,10 +547,7 @@ fn grant_default_attacks(build: &mut Cow<'_, Build>, hands: &[Hands], skills: &S
     let grants = |group: &redux_core::SocketGroup, own: &str| {
         (1u32..).zip(hands).any(|(set, hands)| {
             (every_set(group) || group.weapon_set(set) == set)
-                && hands.default_attacks(set).iter().any(|(_, gem_id)| {
-                    let effect = skills.resolve_effect("", &format!("Metadata/Items/Gems/SkillGem{gem_id}"), None, "");
-                    effect.is_some_and(|effect| effect.id == own)
-                })
+                && hands.grants(set, own, skills)
         })
     };
     let ungranted: Vec<usize> = owned

@@ -799,6 +799,7 @@ impl MinionBase {
         for &id in &self.enemy_conds {
             minion.ctx.set_condition(id, ctx.condition(id));
         }
+        minion.ctx.set_condition(redux_mods::WellKnownConds::new().enemy_has_open_weakness, false);
         for &id in &self.shared_counts {
             minion.ctx.set_stat_value(id, ctx.stat_value(id));
         }
