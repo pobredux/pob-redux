@@ -436,6 +436,7 @@ impl ArmourScaling {
 #[derive(Clone, Debug, Default)]
 pub struct ReservationSummary {
     pub guard_skill_used: bool,
+    pub needs_mana: bool,
     pub has_totem: bool,
     pub totem_limit: f64,
     pub cloak_mana_spent: Option<(StatId, f64)>,
@@ -476,6 +477,7 @@ pub(crate) fn apply_global_auras_and_buffs(
     other_sets: &[WeaponSetContext],
     hands: &[crate::gear_state::Hands; 3],
     remote_support_lines: &[String],
+    known_mana: Option<f64>,
     mod_db: &mut ModDb,
 ) -> ReservationSummary {
     let mut res = ReservationSummary::default();
@@ -733,7 +735,14 @@ pub(crate) fn apply_global_auras_and_buffs(
             if build.game == Game::Poe1 && eff.is_herald() {
                 let base = lvl_row.as_ref().and_then(|l| l.mana_reservation_percent).unwrap_or(0.0);
                 let reserved = if reserves_life { 0.0 } else { reservation.mana(base * 100.0) / 100.0 };
-                scope.ctx.set_stat_value(s.mana_reserved_pct, reserved.floor());
+                let mana = known_mana.unwrap_or(0.0);
+                let shown = if mana > 0.0 { (mana * reserved / 100.0).ceil() / mana * 100.0 } else { reserved };
+                scope.ctx.set_stat_value(s.mana_reserved_pct, reserved.floor() + 1.0);
+                let rounded_up = scope.more(mod_db, s.buff_effect);
+                scope.ctx.set_stat_value(s.mana_reserved_pct, shown.floor().min(100.0));
+                res.needs_mana |= known_mana.is_none()
+                    && reserved.fract() > 0.0
+                    && rounded_up != scope.more(mod_db, s.buff_effect);
             }
             if build.game == Game::Poe1 && eff.has_skill_type("Warcry") {
                 res.exerting_warcries

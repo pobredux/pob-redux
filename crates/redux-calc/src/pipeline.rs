@@ -325,8 +325,14 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         + off.caustic_ground_dps * poison_weights[1])
         / weight_total.max(1e-9);
     let skill_dot = main.total_dot_dps - main.bleed_dps - main.ignite_dps - main.poison_dps - ground_dps(&main);
+    let every_stack = |ailment: usize, f: fn(&CalcOutput) -> f64, shown: f64| {
+        let stacks = game == Game::Poe2 && off.hit_source.stack_limits[ailment] > 1.0;
+        if stacks { (f(&main) + f(&off)) / 2.0 } else { shown }
+    };
+    let all_ignites = every_stack(1, |o| o.ignite_dps, ignite_dps);
+    let all_poisons = every_stack(2, |o| o.poison_dps, poison_dps);
     let total_dot_dps =
-        (skill_dot + bleed_dps + ignite_dps + poison_dps + burning_ground_dps + caustic_ground_dps).min(DOT_DPS_CAP);
+        (skill_dot + bleed_dps + all_ignites + all_poisons + burning_ground_dps + caustic_ground_dps).min(DOT_DPS_CAP);
     let shown = main.hit_dps + main.impale_dps + main.total_dot_dps;
     let main_uncut = main.combined_dps / main.hit_source.cull_multiplier.max(1.0);
     let cull = off.hit_source.cull_multiplier.max(1.0);
@@ -4560,6 +4566,7 @@ fn calculate_hand<B: BreakdownSink>(
                 poison_stacks_configured: conds.poison_stacks_configured,
                 sources,
                 spreads,
+                keep: conversion.keep,
                 extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + ailment_exert_inc + transfig_mind_inc,
                 character_more: frenzy_more * affliction_more,
                 skill_more: freezing_pulse_more * skill_rule_more * ghorr_more * exert_more / exert_attack_more * repeat_avg_more,
@@ -4593,6 +4600,7 @@ fn calculate_hand<B: BreakdownSink>(
                     base_poison_duration: skill.base_poison_duration,
                     base_bleed_duration: skill.base_bleed_duration,
                     enemy_moving: ctx.condition(conds.enemy_moving),
+                    single_poison: skill.show_average,
                 },
                 sink,
             )
@@ -5067,9 +5075,13 @@ fn calculate_hand<B: BreakdownSink>(
     }
 
     let mut skill_ground = [0.0, 0.0];
+    let mut mirage_dot_dps = 0.0;
     match skill.dot_rule {
         DotRule::Single | DotRule::Sustained { .. } => {}
-        DotRule::PerUse => skill_dot_dps *= speed * skill_duration * skill_dps_mult,
+        DotRule::PerUse => {
+            skill_dot_dps *= speed * skill_duration * own_dps_mult;
+            mirage_dot_dps = (skill_dot_dps * summoned_copies).min(DOT_DPS_CAP);
+        }
         DotRule::BurningGround => skill_ground[0] = std::mem::take(&mut skill_dot_dps),
         DotRule::CausticGround => skill_ground[1] = std::mem::take(&mut skill_dot_dps),
     }
@@ -5077,6 +5089,9 @@ fn calculate_hand<B: BreakdownSink>(
     let caustic_ground_dps = poe1_ailments.caustic_ground.max(skill_ground[1]);
     let [ignite_dps, bleed_dps, poison_dps, burning_ground_dps, caustic_ground_dps] =
         [ignite_dps, bleed_dps, poison_dps, burning_ground_dps, caustic_ground_dps].map(|dps| if deals_dot { dps } else { 0.0 });
+    if base.game == Game::Poe1 {
+        mirage_dot_dps += poison_dps * summoned_copies;
+    }
     let ground_dps = burning_ground_dps + caustic_ground_dps;
     let total_dot_dps = (ignite_dps + bleed_dps + poison_dps + ground_dps + skill_dot_dps).min(DOT_DPS_CAP);
     let culling_strike = if base.game == Game::Poe1 {
@@ -5108,7 +5123,7 @@ fn calculate_hand<B: BreakdownSink>(
     let raw_combined = if skill.show_average && (eff_hit_dps > 0.0 || skill.no_use_time) {
         (eff_avg_hit + copied_damage + eff_hit_dps * summoned_copies / (1.0 + summoned_copies)) * cull_mult
     } else {
-        (eff_hit_dps + total_dot_dps) * cull_mult
+        (eff_hit_dps + total_dot_dps + mirage_dot_dps) * cull_mult
     };
     let disabled = store.flag(s.disable_skill, &ctx) && !store.flag(s.enable_skill, &ctx);
     let (combined_dps, out_hit_dps, out_dot_dps, out_avg_hit) = if skill.is_minion || skill.unusable || disabled {
@@ -5189,6 +5204,7 @@ fn calculate_hand<B: BreakdownSink>(
         burning_ground_dps,
         caustic_ground_dps,
         total_dot_dps: out_dot_dps,
+        mirage_dot_dps: if skill.is_minion || skill.unusable || disabled { 0.0 } else { mirage_dot_dps },
         combined_dps,
         minion_combined_dps,
         minion_life,
@@ -5283,6 +5299,7 @@ struct Poe1AilmentRules {
     base_poison_duration: f64,
     base_bleed_duration: f64,
     enemy_moving: bool,
+    single_poison: bool,
 }
 
 #[derive(Default)]
@@ -5308,6 +5325,7 @@ struct Poe1Ailments<'a> {
     poison_stacks_configured: redux_mods::CondId,
     sources: &'a [[f64; 32]; 5],
     spreads: &'a [[f64; 32]; 5],
+    keep: [f64; 5],
     extra_inc: f64,
     character_more: f64,
     skill_more: f64,
@@ -5383,11 +5401,12 @@ impl Poe1Ailments<'_> {
         let source_range = |ctx: &redux_mods::EvalContext, sink: &mut B| -> (f64, f64) {
             let scaling = self.scaling(ctx, kind.damage, sink);
             let (mut low, mut high) = (0.0, 0.0);
-            for element in (0..5).filter(|&element| kind.from[element]) {
+            for element in (0..5).filter(|&element| kind.from[element] && self.keep[element] > 0.0) {
+                let keep = self.keep[element];
                 let average = scaling.apply(&self.sources[element], kind.extra_tag);
                 let half_range = scaling.apply(&self.spreads[element], kind.extra_tag);
-                low += (average - half_range).round();
-                high += (average + half_range).round();
+                low += ((average - half_range) / keep).round() * keep;
+                high += ((average + half_range) / keep).round() * keep;
             }
             ((low + high) / 2.0, (high - low) / 2.0)
         };
@@ -5658,7 +5677,8 @@ impl Poe1Ailments<'_> {
                 * self.magnitude(&p, sink)
                 * (1.0 - rules.chaos_resist / 100.0)
                 * self.taken(&p.ctx, s.enemy_chaos_taken, rules.wither_inc, sink);
-            (single.min(DOT_DPS_CAP) * stacks, single * ground_share(s.poison_as_ground, sink), chance)
+            let shown_stacks = if rules.single_poison { 1.0 } else { stacks };
+            (single.min(DOT_DPS_CAP) * shown_stacks, single * ground_share(s.poison_as_ground, sink), chance)
         };
 
         Poe1AilmentDps {

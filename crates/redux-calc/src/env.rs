@@ -840,7 +840,7 @@ impl CalcedBase {
             for swapped in other_weapon_set_builds(build) {
                 let weapon_set = swapped.active_weapon_set();
                 let stage =
-                    Self::compile_stage(&swapped, tree, bases, skills, parser, stat_count, base_attrs, skill.clone(), None);
+                    Self::compile_stage(&swapped, tree, bases, skills, parser, stat_count, base_attrs, skill.clone(), None, None);
                 if let Err(before_buffs) = stage {
                     let (mod_db, ctx) = *before_buffs;
                     other_sets.push(WeaponSetContext { weapon_set, mod_db, ctx });
@@ -848,7 +848,13 @@ impl CalcedBase {
             }
         }
         let stage = |build: &Build| {
-            Self::compile_stage(build, tree, bases, skills, parser, stat_count, base_attrs, skill.clone(), Some(&other_sets))
+            let sets = Some(other_sets.as_slice());
+            let compile = |mana| Self::compile_stage(build, tree, bases, skills, parser, stat_count, base_attrs, skill.clone(), sets, mana);
+            let first = compile(None)?;
+            if !first.reservation.needs_mana {
+                return Ok(first);
+            }
+            compile(Some(crate::pipeline::calculate(&first, &[], &mut NoopBreakdown).mana))
         };
         let mut base =
             stage(build).unwrap_or_else(|_| unreachable!("only a swapped weapon set stops before buffs"));
@@ -927,6 +933,7 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
         other_sets: Option<&[WeaponSetContext]>,
+        known_mana: Option<f64>,
     ) -> Result<Self, Box<(ModDb, EvalContext)>> {
         let scaled = crate::item_scaling::with_scaled_items(build, parser, bases);
         let build = scaled.as_ref();
@@ -2183,6 +2190,7 @@ impl CalcedBase {
                 other_sets,
                 &[1, 2, 3].map(|set| crate::gear_state::Hands::of_set(build, tree, bases, set)),
                 &remote_support_lines(build, tree),
+                known_mana,
                 &mut mod_db,
             );
             combat.self_chill = combat.self_chill.into_iter().chain(reservation.self_chill).reduce(f64::max);
