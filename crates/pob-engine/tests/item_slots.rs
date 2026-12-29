@@ -184,3 +184,57 @@ fn planner_gear_gets_its_rarity_from_the_listed_mods() {
 
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+fn boot(game: &str) -> Option<(Engine, PathBuf)> {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources").join(game);
+    if !root.join("Launch.lua").is_file() {
+        eprintln!("skipping {game}: no PoB data (run pob-sync)");
+        return None;
+    }
+    let user_dir = std::env::temp_dir().join(format!("pob-engine-item-{game}-{}-{:?}", std::process::id(), std::thread::current().id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: user_dir.clone(), cache_dir: None, data_dir: None }).expect("boot");
+    engine.call("new_build", &json!({})).unwrap();
+    Some((engine, user_dir))
+}
+
+fn a_ring_is_compared_with_both_worn_rings(game: &str) {
+    let Some((engine, user_dir)) = boot(game) else { return };
+    let ring = |name: &str, life: u32| format!("Rarity: RARE\n{name}\nIron Ring\nImplicits: 0\n+{life} to maximum Life");
+    engine.call("equip_item_raw", &json!({ "slot": "Ring 1", "text": ring("First", 10) })).unwrap();
+    engine.call("equip_item_raw", &json!({ "slot": "Ring 2", "text": ring("Second", 20) })).unwrap();
+    let headers = |params: Value| {
+        let tooltip = engine.call("item_tooltip", &params).unwrap();
+        let text: Vec<&str> = tooltip["lines"].as_array().unwrap().iter().filter_map(|l| l["text"].as_str()).collect();
+        let text = text.join("\n");
+        [text.contains("item in Ring 1 will"), text.contains("item in Ring 2 will")]
+    };
+    let raw = ring("Third", 90);
+    assert_eq!(headers(json!({ "raw": raw })), [true, true], "{game}");
+    assert_eq!(headers(json!({ "raw": raw, "slotName": "Ring 2" })), [false, true], "{game}");
+    assert_eq!(headers(json!({ "raw": raw, "slotName": false, "statDifferences": false })), [false, false], "{game}");
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn a_ring_is_compared_with_both_worn_rings_in_poe2() {
+    a_ring_is_compared_with_both_worn_rings("pob");
+}
+
+#[test]
+fn a_ring_is_compared_with_both_worn_rings_in_poe1() {
+    a_ring_is_compared_with_both_worn_rings("pob1");
+}
+
+#[test]
+fn the_crafting_bench_lists_suffixes_after_a_long_run_of_prefixes() {
+    let Some((engine, user_dir)) = boot("pob1") else { return };
+    let raw = "Rarity: RARE\nTest\nVaal Axe\nCrafted: true\nItem Level: 86";
+    let options = engine.call("item_modifier_options", &json!({ "raw": raw, "source": "MASTER" })).unwrap();
+    let list = options["options"].as_array().unwrap();
+    assert_eq!(options["total"], list.len());
+    let suffix = list.iter().rev().find(|o| o["label"].as_str().unwrap().contains("(Suffix)")).expect("a bench suffix");
+    let edit = json!({ "raw": raw, "operation": "add_modifier", "source": "MASTER", "modId": suffix["id"], "label": suffix["label"] });
+    let crafted = engine.call("item_customize", &edit).unwrap();
+    assert!(crafted["raw"].as_str().unwrap().contains("{crafted}"));
+    let _ = std::fs::remove_dir_all(user_dir);
+}

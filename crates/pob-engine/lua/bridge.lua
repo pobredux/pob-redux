@@ -8467,16 +8467,13 @@ function itemUtil.resolveItem(p)
 end
 
 -- PoB's full item tooltip, including the "Equipping this item in X will give
--- you" comparison sections when a slot is given (or the item's primary slot).
+-- you" comparison sections for the given slot, or for every slot the item fits.
 M.item_tooltip = function(p)
 	ensureBuild()
 	p = p or {}
 	local item, dbMode = itemUtil.resolveItem(p)
 	local slot
-	if p.slotName ~= false then
-		local slotName = p.slotName or item:GetPrimarySlot()
-		slot = slotName and build.itemsTab.slots[slotName] or nil
-	end
+	if p.slotName then slot = build.itemsTab.slots[p.slotName] end
 	local tt = new("Tooltip"):Tooltip()
 	local prevDiff = build.itemsTab.showStatDifferences
 	if p.statDifferences ~= nil then
@@ -10370,9 +10367,7 @@ do
 				end
 				if match then result[#result + 1] = { id = tostring(i), label = label, level = opt(entry.mod and entry.mod.level) } end
 			end
-			local total = #result
-			while #result > 100 do table.remove(result) end
-			return { options = result, total = total }
+			return { options = result, total = #result }
 		end, p.implicit == true)
 	end
 

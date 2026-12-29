@@ -35,7 +35,7 @@
   onweaponset={(set) => data.swapWeaponSet(set)}
   onselect={(id) => goTo("items", { view: "items", item: id })}
   onslotmenu={openMenu}
-  onitemhover={(e, id) => ui.showTip(e, () => engine.itemTooltip({ itemId: id }))}
+  onitemhover={(e, id, slot) => ui.showTip(e, () => engine.itemTooltip({ itemId: id, slotName: slot }))}
   ongemhover={(e, g, i) => ui.showTip(e, () => engine.gemTooltip(g, i))}
   onleave={() => ui.hideTip()}
 />

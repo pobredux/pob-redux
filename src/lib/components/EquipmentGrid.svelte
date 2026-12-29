@@ -50,7 +50,7 @@
       onselect: (id: number) => void; onempty?: (slot: string) => void; onslotmenu?: (event: MouseEvent, slot: string) => void;
       ondragitem?: (event: PointerEvent, slot: string, itemId: number) => void;
       onactive?: (slot: string, active: boolean) => void;
-      onitemhover: (event: MouseEvent | FocusEvent, itemId: number) => void;
+      onitemhover: (event: MouseEvent | FocusEvent, itemId: number, slot: string) => void;
       ongemhover: (event: MouseEvent | FocusEvent, group: number, gem: number) => void; onleave: () => void;
       legend?: boolean; framed?: boolean; weaponSet?: WeaponSet; weaponSetCount?: WeaponSetCount; weaponSetDisabled?: boolean; onweaponset?: (set: WeaponSet) => void } = $props();
   let keyboardSlot = $state<string | null>(null);
@@ -122,8 +122,8 @@
     <button class="gear" disabled={!item && !onempty} aria-label={`${slotLabel(slot.label ?? slot.slot)}: ${item?.name ?? m.items_empty_slot()}`}
       title={item || !onempty ? undefined : m.items_slot_add({ slot: slotLabel(slot.label ?? slot.slot) })}
       aria-pressed={item ? selectedItem === item.id : undefined}
-      onmouseenter={(event) => item && onitemhover(event, item.id)} onmouseleave={onleave}
-      onfocus={(event) => item && onitemhover(event, item.id)} onblur={onleave}
+      onmouseenter={(event) => item && onitemhover(event, item.id, slot.slot)} onmouseleave={onleave}
+      onfocus={(event) => item && onitemhover(event, item.id, slot.slot)} onblur={onleave}
       onpointerdown={(event) => item && ondragitem?.(event, slot.slot, item.id)}
       onclick={() => (item ? onselect(item.id) : onempty?.(slot.slot))}
       oncontextmenu={(event) => {
