@@ -105,13 +105,13 @@
   const rarity: Record<string, string> = { UNIQUE: "var(--c-unique)", RELIC: "var(--c-gem)", RARE: "var(--c-rare)", MAGIC: "var(--c-magic)" };
 </script>
 
-{#snippet cell(slot: SlotInfo, rect?: PanelRect, within: { width: number; height: number } = panel, ghosted = !rect)}
+{#snippet cell(slot: SlotInfo, rect?: PanelRect, within: { width: number; height: number } = panel, ghosted = !rect, mini = false)}
   {const item = $derived(byId.get(slot.itemId))}
   {const sockets = $derived(item?.sockets ?? [])}
   {const gems = $derived(game === "poe1" ? socketedGems(slot.slot, sockets, groups) : [])}
   {const drag = $derived(ondragitem ? itemDrag.current : null)}
   {const fits = $derived(!!drag && canDrop(drag, slot.slot))}
-  <div class={["cell", { occupied: !!item, off: !!item && slot.active === false, selected: !!item && selectedItem === item.id, targeted: !item && targetSlot === slot.slot, keyboard: keyboardSlot === slot.slot, placed: !!rect, square: !rect && isSquare(slot), "drop-ok": fits, "drop-over": fits && drag?.over === slot.slot, "drop-no": !!drag && !fits && drag.from !== slot.slot, "drag-src": !!drag && !drag.copy && drag.from === slot.slot }]}
+  <div class={["cell", { occupied: !!item, off: !!item && slot.active === false, selected: !!item && selectedItem === item.id, targeted: !item && targetSlot === slot.slot, keyboard: keyboardSlot === slot.slot, placed: !!rect, mini, square: !rect && isSquare(slot), "drop-ok": fits, "drop-over": fits && drag?.over === slot.slot, "drop-no": !!drag && !fits && drag.from !== slot.slot, "drag-src": !!drag && !drag.copy && drag.from === slot.slot }]}
     data-drop-slot={ondragitem ? slot.slot : undefined}
     onfocusin={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) keyboardSlot = slot.slot; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardSlot = null; }}
@@ -227,7 +227,7 @@
       {/if}
       {#each minis as mini (mini.slot.slot)}
         <img class="overlay" src={panelArt.weaponMini} alt="" decoding="sync" draggable="false" style={rectStyle(mini.frame)} />
-        {@render cell(mini.slot, mini.rect, panel, game === "poe2")}
+        {@render cell(mini.slot, mini.rect, panel, game === "poe2", true)}
       {/each}
       {#if panelArt.charmBlocker}
         {#each blockedCharms as name (name)}
@@ -355,6 +355,10 @@
   .act.wlock.on { opacity: 1; color: var(--fg-0); }
   .cell:hover .act.wlock, .cell.keyboard .act.wlock, .act.wlock:focus-visible { opacity: 1; }
   .act.wlock:disabled { cursor: var(--cursor-arrow, default); opacity: 0.45; }
+  .cell.mini .act.wlock { left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); z-index: 1; }
+  @container (max-width: 40px) {
+    .act.wlock { left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); z-index: 1; }
+  }
   .socket-overlay { visibility: hidden; pointer-events: none; }
   .cell:hover .socket-overlay, .cell.keyboard .socket-overlay { visibility: visible; }
   .sockets { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(64px, calc(100% - 6px)); width: min(calc(100cqw - 6px), calc((100cqh - 6px) * 48 / var(--h))); aspect-ratio: 48 / var(--h); filter: drop-shadow(0 1px 2px #000); }
