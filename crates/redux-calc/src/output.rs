@@ -16,6 +16,7 @@ pub struct HitSource {
     pub stack_limits: [f64; 3],
     pub cull_multiplier: f64,
     pub own_cull_multiplier: f64,
+    pub poison_unmitigated: f64,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -65,6 +66,7 @@ pub struct CalcOutput {
     pub speed: f64,
     pub average_hit: f64,
     pub hit_by_type: [f64; 5],
+    pub off_hand_hit_by_type: [f64; 5],
     pub heavy_stun_cycle: f64,
     pub heavy_stun_duration: f64,
     pub copied_damage: f64,

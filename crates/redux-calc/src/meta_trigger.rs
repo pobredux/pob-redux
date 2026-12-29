@@ -275,6 +275,7 @@ impl MetaTrigger {
 
 pub(crate) fn with_main_skill(build: &Build, group: usize, active: usize, weapon_set: u32) -> Build {
     let mut out = build.clone();
+    out.weapon_sets_settled = true;
     out.main_socket_group = group as u32 + 1;
     let (skill_set, item_set) = (build.active_skill_set, build.active_item_set);
     let skills = out.skill_sets.iter().position(|s| s.id == skill_set).unwrap_or(0);

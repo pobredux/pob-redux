@@ -16,6 +16,7 @@ enum BestBy {
     Speed,
     Crits,
     ElementalCrits,
+    Poison,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -39,6 +40,7 @@ struct Rule {
     on_curse_end: bool,
 }
 
+const PLAGUE_BEARER: &str = "PlagueBearerNovaPlayer";
 const ELEMENTAL_EXPRESSION: &str = "ElementalExpressionTriggeredPlayer";
 
 fn rule_for(id: &str) -> Option<Rule> {
@@ -50,6 +52,7 @@ fn rule_for(id: &str) -> Option<Rule> {
     Some(match id {
         ELEMENTAL_EXPRESSION => Rule { source: SourceKind::MeleeAttack, ..crits },
         "ElementalStormPlayer" => Rule { best_by: BestBy::ElementalCrits, source: SourceKind::Spell, ..any },
+        PLAGUE_BEARER => Rule { best_by: BestBy::Poison, ..any },
         "HollowResonancePlayer" | "UniqueBreachLightningBoltPlayer" => crits,
         "RainOfBladesTriggeredPlayer" => Rule { source: SourceKind::ProjectileAttack, ..any },
         "UniqueDuskVigilTriggeredBlazingClusterPlayer" => Rule { source: SourceKind::Spell, on_use: true, ..any },
@@ -88,12 +91,21 @@ fn rule_for(id: &str) -> Option<Rule> {
 pub struct EventTrigger {
     rule: Rule,
     granting_support: Option<(String, String)>,
+    ground_curse: bool,
     cooldown: f64,
     ignores_ticks: bool,
     chance: Option<f64>,
     attribute: Option<usize>,
     curse_end: Option<String>,
     curse_overlaps: f64,
+}
+
+fn ignited_trigger_chance(support: &GrantedEffectDef) -> f64 {
+    if support.stats.iter().any(|stat| stat == "support_fan_the_flames_trigger_explosion_on_hit_vs_ignited_enemies") {
+        return 100.0;
+    }
+    let fiery_death = support.constant_stats.iter().find(|(stat, _)| stat == "chance_to_trigger_fiery_death_on_ignited_enemy_death_%");
+    fiery_death.map_or(0.0, |(_, chance)| *chance)
 }
 
 struct Source {
@@ -127,6 +139,15 @@ impl EventTrigger {
             ) || skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &support.id).any(|own| own.id == eff.id)
         };
         let (_, supports) = active_candidates(build, skills, group);
+        let ignited = ctx.condition(parser.conds.enemy_ignited);
+        let granted_chance = supports
+            .iter()
+            .filter(|(gem, support)| ignited && rule.from_support && grants(support, gem))
+            .map(|(_, support)| ignited_trigger_chance(support))
+            .sum::<f64>();
+        let ground_curse = supports
+            .iter()
+            .any(|(_, support)| support.stats.iter().any(|stat| stat == "curse_apply_as_curse_zone"));
         let granting_support = supports
             .into_iter()
             .find(|(gem, support)| rule.from_support && grants(support, gem))
@@ -134,11 +155,12 @@ impl EventTrigger {
         Some(Self {
             rule,
             granting_support,
+            ground_curse,
             cooldown: if ignores_ticks { exact } else { (exact * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE },
             ignores_ticks,
-            chance: rule.chance_from_mods.then(|| scope.sum(mod_db, ModType::Base, s.trigger_chance)),
+            chance: rule.chance_from_mods.then(|| scope.sum(mod_db, ModType::Base, s.trigger_chance) + granted_chance),
             attribute: (eff.id == ELEMENTAL_EXPRESSION)
-                .then(|| gem.stat_sets.iter().find(|(set_of, _)| *set_of == eff.id).map_or(1, |(_, index)| *index as usize)),
+                .then(|| gem.stat_sets.iter().find(|(set_of, _)| *set_of == eff.id).map_or(eff.default_stat_set() as usize, |(_, index)| *index as usize)),
             curse_end: rule.on_curse_end.then(|| config_choice(build, "doomBlastSource").unwrap_or("expiration").to_string()),
             curse_overlaps: parser.named_multiplier("CurseOverlaps").map_or(1.0, |stat| ctx.stat_value(stat)).max(1.0),
         })
@@ -153,9 +175,17 @@ impl EventTrigger {
         waiting: &[(usize, usize)],
         compile: impl Fn(&Build) -> Option<CalcedBase>,
     ) -> Option<f64> {
-        let source = self.best_source(build, skills, waiting, compile)?;
+        let source = self.best_source(build, skills, waiting, compile);
+        if self.releases_stored_poison() {
+            let store = base.mod_db.overlay(&[]);
+            let kept = store.sum(ModType::Base, base.stats.plague_bearer_storage_rate, &base.ctx, &mut NoopBreakdown) / 100.0;
+            let stored = source.map_or(0.0, |source| source.score * kept);
+            let uses = calculate(base, &[], &mut NoopBreakdown).speed;
+            return Some(uses.min(stored / self.poison_capacity(base).max(1.0)));
+        }
+        let source = source?;
         let events = if self.rule.on_use { source.out.speed } else { source.out.hit_source.hit_speed };
-        let events = self.curse_ends(events, source.curse_duration);
+        let events = if self.ground_curse { events } else { self.curse_ends(events, source.curse_duration) };
         let chance = source.chance * self.chance.unwrap_or(100.0) / 100.0;
         if events <= 0.0 || chance <= 0.0 {
             return Some(0.0);
@@ -169,6 +199,14 @@ impl EventTrigger {
             1.0 / ((events_per_cooldown - 1.0) * interval + interval / chance * 100.0)
         };
         Some(rate * self.attribute.map_or(1.0, |part| attribute_share(base, part)))
+    }
+
+    pub(crate) fn releases_stored_poison(&self) -> bool {
+        self.rule.best_by == BestBy::Poison
+    }
+
+    pub(crate) fn poison_capacity(&self, base: &CalcedBase) -> f64 {
+        base.mod_db.overlay(&[]).sum(ModType::Base, base.stats.plague_bearer_capacity, &base.ctx, &mut NoopBreakdown)
     }
 
     fn curse_ends(&self, casts: f64, duration: f64) -> f64 {
@@ -208,7 +246,7 @@ impl EventTrigger {
                 let Some(compiled) = compile(&with_main_skill(build, index, active, build.group_weapon_set(None))) else {
                     continue;
                 };
-                let Some(found) = self.measure(&compiled, candidate.eff.cast_time) else { continue };
+                let Some(found) = self.measure(&compiled, candidate.eff) else { continue };
                 if best.as_ref().is_none_or(|top| found.score > top.score) {
                     best = Some(found);
                 }
@@ -243,17 +281,18 @@ impl EventTrigger {
         }
     }
 
-    fn measure(&self, source: &CalcedBase, cast_time: f64) -> Option<Source> {
+    fn measure(&self, source: &CalcedBase, eff: &GrantedEffectDef) -> Option<Source> {
         let skill = &source.skill;
         let by_hand = !skill.flags.intersects(ModFlags::TOTEM | ModFlags::TRAP | ModFlags::MINE);
         if !by_hand || skill.is_minion || skill.unusable || (skill.is_triggered && !self.rule.by_triggered) {
             return None;
         }
-        if !self.rule.on_use && skill.no_hit_damage {
+        let poisons_without_hit = self.releases_stored_poison() && !skill.deals_no_damage;
+        if !self.rule.on_use && skill.no_hit_damage && !skill.hits_for_nothing && !poisons_without_hit {
             return None;
         }
         let mut out = calculate(source, &[], &mut NoopBreakdown);
-        if cast_time == 0.0 && skill.trigger_rate.is_none() {
+        if eff.cast_time == 0.0 && skill.trigger_rate.is_none() {
             out.speed = 0.0;
             out.hit_source.hit_speed = if skill.hit_interval > 0.0 { out.hit_source.hit_speed } else { 0.0 };
         }
@@ -262,6 +301,7 @@ impl EventTrigger {
         let score = match self.rule.best_by {
             BestBy::Speed => hit_speed,
             BestBy::ElementalCrits if elemental <= 0.0 => return None,
+            BestBy::Poison => out.hit_source.poison_unmitigated,
             BestBy::Crits | BestBy::ElementalCrits => hit_speed * out.crit_chance,
         };
         let on_crit = self.rule.best_by != BestBy::Speed;

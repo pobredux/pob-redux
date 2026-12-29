@@ -99,6 +99,12 @@ pub fn register_multiplier_caps(parser: &mut ModParser, interner: &mut StatInter
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
     parser.ensure_cond("AtMaximumStages");
+    parser.ensure_cond("EnemyUnique");
+    for ailment in ["Ignite", "Freeze", "Shock"] {
+        parser.ensure_cond(&format!("{ailment}Consumed"));
+    }
+    parser.ensure_condition_flag("Condition:SandDisk", interner);
+    parser.ensure_condition_flag("Condition:FinalStrike", interner);
     parser.ensure_condition_flag("Condition:Blinded", interner);
     parser.ensure_condition_flag("Condition:Chilled", interner);
     for class in crate::env::POE1_CLASSES {
@@ -774,6 +780,7 @@ pub(crate) fn resolve_multiplier_stat(parser: &ModParser, var: &str) -> Option<r
         "Intensity" => Some(s.mult_gained_intensity),
         "CappedIntensity" => Some(s.mult_intensity),
         "OverloadedIntensity" => Some(s.mult_overloaded_intensity),
+        "TotemsSummoned" => Some(s.totems_near_enemy),
         "InspirationCharge" => Some(s.mult_inspiration),
         "SigilOfPowerStage" => Some(s.mult_sigil_of_power_stage),
         "ElementalHitAilmentOnEnemy" => Some(s.mult_ele_hit_ailments),

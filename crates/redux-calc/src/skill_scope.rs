@@ -98,6 +98,7 @@ impl<'a> SkillScope<'a> {
             let (stats, row) =
                 skills.eval_skill_stats(build.game, sup.eff, sup.rank.level, sup.rank.quality, build.level);
             apply_support_stat_vals(skills, parser, sup.eff, stats, LOCAL_SOURCE, &mut local);
+            crate::skill_eval::apply_support_base_mods(parser, sup.eff, LOCAL_SOURCE, &mut local);
             let pct = row.as_ref().and_then(|r| r.mana_multiplier).unwrap_or(0.0);
             mana_multiplier *= (1.0 + pct / 100.0).max(0.0);
             support_mana_reservation = row.and_then(|r| r.mana_reservation_percent).or(support_mana_reservation);
@@ -255,6 +256,10 @@ pub(crate) fn best_of_each<'a>(supports: impl Iterator<Item = SupportGem<'a>>) -
     best
 }
 
+pub(crate) fn replaced_by_later<'a>(support: &GrantedEffectDef, mut later: impl Iterator<Item = &'a GrantedEffectDef>) -> bool {
+    later.any(|later| later.id != support.id && later.gem_families.iter().any(|family| support.gem_families.contains(family)))
+}
+
 pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: &[&GrantedEffectDef]) -> Vec<bool> {
     let mut active = eff.clone();
     loop {
@@ -275,10 +280,7 @@ pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: 
     }
     let replaced = |index: usize| {
         game == Game::Poe2
-            && candidates[index + 1..].iter().any(|later| {
-                later.id != candidates[index].id
-                    && later.gem_families.iter().any(|family| candidates[index].gem_families.contains(family))
-            })
+            && replaced_by_later(candidates[index], candidates[index + 1..].iter().copied())
     };
     candidates
         .iter()

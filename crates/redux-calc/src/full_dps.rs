@@ -1,4 +1,5 @@
 use crate::env::{DotRule, PoisonPile};
+use crate::gem_level::{highest_level_at, is_default_attack, NATURAL_MAX_LEVEL};
 use crate::output::CalcOutput;
 use crate::pipeline::{calculate, DOT_DPS_CAP};
 use crate::skill_eval::{active_candidates, config_checked};
@@ -140,11 +141,33 @@ fn never_counts(skills: &SkillDatabase, eff: &GrantedEffectDef) -> bool {
     pays_ammo || triggers_bolts || eff.stats.iter().any(on_death) || eff.constant_stats.iter().any(|(stat, _)| on_death(stat))
 }
 
+// Imported builds list a granted skill twice: once as the grant and once as a gem the player added.
+fn repeats_own_gem(build: &Build, skills: &SkillDatabase, groups: &[SocketGroup], index: usize) -> bool {
+    let Some((granted, first)) = groups.get(index).and_then(|group| group.source.as_ref().and(group.gems.first()).map(|gem| (group, gem))) else {
+        return false;
+    };
+    let Some(eff) = skills.effects.get(&first.skill_id).filter(|_| build.game == Game::Poe2) else {
+        return false;
+    };
+    let source = granted.source.as_deref().unwrap_or_default();
+    let weapon_attack = is_default_attack(eff);
+    let merges = weapon_attack || source.starts_with("Item:") && eff.from_item || source.starts_with("Tree:") && eff.from_tree;
+    if !merges {
+        return false;
+    }
+    let level = if source.starts_with("Tree:") { highest_level_at(eff, build.level).min(NATURAL_MAX_LEVEL) } else { first.level };
+    let same_skill = |group: &SocketGroup| {
+        group.gems.first().is_some_and(|gem| gem.skill_id == first.skill_id && (weapon_attack || group.source.is_some() || gem.level == level))
+    };
+    let earlier = groups[..index].iter().filter(|group| group.source.is_some() && group.slot == granted.slot && same_skill(group)).count();
+    groups.iter().filter(|group| group.source.is_none() && same_skill(group)).count() > earlier
+}
+
 fn shown_name(skills: &SkillDatabase, gem: &Gem, eff: &GrantedEffectDef) -> String {
     let monster = gem.skill_minion.as_ref().and_then(|kind| skills.minions.get(kind));
     match (eff.name.split_once(": {0}"), monster) {
         (Some((kind, _)), Some(monster)) => format!("{kind}: {}", monster.name),
-        _ => eff.name.clone(),
+        _ => eff.name.replace("(<<support_context_attack>>)", "(Attack)").replace("(<<support_context_spell>>)", "(Spell)"),
     }
 }
 
@@ -160,26 +183,51 @@ fn slot_in_use(build: &Build, group: &SocketGroup) -> bool {
 pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) -> CalcedBase) -> Option<FullDps> {
     let set = build.active_skill_set_ref()?;
     let main = build.main_group_index();
+    let evaluate = |group: usize, active: usize| {
+        let mut chosen = build.clone();
+        chosen.main_socket_group = group as u32 + 1;
+        if let Some(own) = chosen.skill_sets.iter_mut().find(|own| own.id == set.id).and_then(|own| own.groups.get_mut(group)) {
+            own.main_active_skill = active as u32 + 1;
+        }
+        let base = compile(&chosen);
+        let out = calculate(&base, &[], &mut NoopBreakdown);
+        (base, out)
+    };
     let mut tally = Tally::default();
     let mut any = false;
     for (index, group) in set.groups.iter().enumerate() {
-        if !group.include_in_full_dps || !(index == main || group.enabled && slot_in_use(build, group)) {
+        let in_use = index == main || group.enabled && slot_in_use(build, group);
+        if !group.include_in_full_dps || !in_use || repeats_own_gem(build, skills, &set.groups, index) {
             continue;
         }
         any = true;
-        let (candidates, _) = active_candidates(build, skills, group);
+        let (candidates, supports) = active_candidates(build, skills, group);
         for (active, candidate) in candidates.iter().enumerate() {
             if build.game == Game::Poe2 && never_counts(skills, candidate.eff) {
                 continue;
             }
             let Some(count) = use_count(skills, group, candidate.eff) else { continue };
-            let mut chosen = build.clone();
-            chosen.main_socket_group = index as u32 + 1;
-            if let Some(own) = chosen.skill_sets.iter_mut().find(|own| own.id == set.id).and_then(|own| own.groups.get_mut(index)) {
-                own.main_active_skill = active as u32 + 1;
+            let is_bolt = |eff: &GrantedEffectDef| eff.id.contains("LivingLightning");
+            if is_bolt(candidate.eff) {
+                let summons = |source: &GrantedEffectDef| {
+                    let matches = if source.is_spell() { "Spell" } else { "Attack" };
+                    let summoner = supports.iter().find(|(_, sup)| is_bolt(sup));
+                    !is_bolt(source)
+                        && candidate.eff.has_skill_type(matches)
+                        && summoner.is_some_and(|(_, sup)| sup.can_support(build.game, source))
+                };
+                let deals_lightning = |source: usize| {
+                    let (base, out) = evaluate(index, source);
+                    out.hit_by_type[1].max(out.off_hand_hit_by_type[1]) > 0.0 && base.skill.trigger_rate != Some(0.0)
+                };
+                if !candidates.iter().enumerate().any(|(source, other)| summons(other.eff) && deals_lightning(source)) {
+                    continue;
+                }
             }
-            let base = compile(&chosen);
-            let out = calculate(&base, &[], &mut NoopBreakdown);
+            let (base, out) = evaluate(index, active);
+            if base.skill.unusable {
+                continue;
+            }
             let name = &shown_name(skills, candidate.gem, candidate.eff);
             let mut own_count = count;
             if let Some(minion) = &out.minion {

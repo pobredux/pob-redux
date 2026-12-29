@@ -245,7 +245,9 @@ impl ReduxEngine {
 
     pub fn full_dps(&self, build: &Build) -> Option<redux_calc::FullDps> {
         let (tree, attrs) = (self.tree_for_build(build), self.base_attrs_for(build));
-        redux_calc::full_dps(build, &self.skills, |chosen| self.compile(chosen, tree, attrs))
+        let bases = (!self.bases.is_empty()).then_some(&self.bases);
+        let settled = redux_calc::gear_state::with_settled_weapon_sets(build, Some(tree), bases, &self.skills);
+        redux_calc::full_dps(&settled, &self.skills, |chosen| self.compile(chosen, tree, attrs))
     }
 
     fn ensure_calced<'a>(&self, st: &'a mut EngineState) -> (&'a CalcedBase, &'a CalcOutput) {

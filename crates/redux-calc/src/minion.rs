@@ -5,7 +5,8 @@ use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModTag
 use rustc_hash::FxHashMap;
 
 use crate::env::{CalcedBase, SlotDefence};
-use crate::gem_level::highest_level_at;
+use crate::gear_state::{squire_can_hold, Hands};
+use crate::gem_level::{highest_level_at, GemRanker};
 use crate::link_trigger::LinkTrigger;
 use crate::skill_eval::{config_checked, config_number, push_skill_mod, resolve_main_active_skill, weapon_class_flags, LocalWeaponStats, ReservationSummary};
 use crate::{CalcOutput, SkillInput};
@@ -52,12 +53,20 @@ pub struct MinionSummon {
     pub gear: Option<ItemSet>,
     pub attributes: [f64; 3],
     pub life_adds_toughness: bool,
+    pub socketed: Option<SocketedSkills>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct SocketedSkills {
+    pub skills: Vec<Gem>,
+    pub distinct: u32,
 }
 
 #[derive(Default)]
 pub struct MinionLink<'a> {
     pub summoner: Option<&'a GrantedEffectDef>,
     pub summon: Option<MinionSummon>,
+    pub socketed: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -83,6 +92,45 @@ pub(crate) struct Summoning<'a> {
     pub data: &'a FxHashMap<&'a str, f64>,
 }
 
+pub(crate) fn socketed_skills(
+    ranker: &GemRanker<'_>,
+    source: &Gem,
+    summoner: &GrantedEffectDef,
+    ctx: &EvalContext,
+    mod_db: &ModDb,
+) -> Option<SocketedSkills> {
+    let (game, skills) = (ranker.build.game, ranker.skills);
+    let support = skills.effects.get(summoner.minion_skill_support.as_ref()?)?;
+    let accepts = |eff: &GrantedEffectDef| {
+        support.accepts_socketed(eff) && (!summoner.minion_hollow_palm || eff.weapon_types.iter().any(|ty| ty == "Quarterstaff"))
+    };
+    let mut found = SocketedSkills::default();
+    for gem in ranker.group.gems.iter().filter(|gem| gem.enabled && !std::ptr::eq(*gem, source)) {
+        let Some(own) = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec) else {
+            continue;
+        };
+        if own.support || !accepts(own) {
+            continue;
+        }
+        if !found.skills.iter().any(|known| known.skill_id == own.id) {
+            found.distinct += 1;
+        }
+        let paired = skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &own.id).filter(|eff| eff.id != own.id);
+        for eff in std::iter::once(own).chain(paired.filter(|eff| !eff.support && game == Game::Poe2 && accepts(eff))) {
+            let rank = ranker.rank(gem, eff, ctx, mod_db);
+            found.skills.push(Gem {
+                skill_id: eff.id.clone(),
+                level: rank.level,
+                corrupt_level: 0,
+                quality: rank.quality.percent,
+                enable_global: [true, true],
+                ..gem.clone()
+            });
+        }
+    }
+    Some(found)
+}
+
 pub(crate) fn summons_minion(build: &Build, eff: &GrantedEffectDef) -> bool {
     chosen_monsters(build, eff).map_or(!eff.minion_list.is_empty(), |kinds| !kinds.is_empty())
 }
@@ -102,7 +150,11 @@ pub(crate) fn raised_spectre<'a>(
     gem: &Gem,
     eff: &GrantedEffectDef,
 ) -> Option<&'a MinionDef> {
-    if !eff.id.starts_with("RaiseSpectre") {
+    let raises = match build.game {
+        Game::Poe1 => eff.id.starts_with("RaiseSpectre"),
+        Game::Poe2 => eff.name.starts_with("Spectre"),
+    };
+    if !raises {
         return None;
     }
     let chosen = build.spectres.iter().find(|kind| Some(kind.as_str()) == gem.skill_minion.as_deref());
@@ -150,6 +202,7 @@ impl Summoning<'_> {
             gear: self.gear(),
             attributes: self.attributes(),
             life_adds_toughness: self.stats.contains_key(LIFE_TO_TOUGHNESS),
+            socketed: None,
         })
     }
 
@@ -323,6 +376,21 @@ fn natural_weapon(game: Game, def: &MinionDef, skills: &SkillDatabase, summon: &
     }
 }
 
+fn unarmed_weapon(class: &str) -> LocalWeaponStats {
+    LocalWeaponStats {
+        phys_min: 2.0,
+        phys_max: match class {
+            "Warrior" => 8.0,
+            "Scion" | "Duelist" | "Mercenary" | "Druid" => 6.0,
+            _ => 5.0,
+        },
+        crit_chance: 5.0,
+        attack_rate: 1.65,
+        mod_flags: ModFlags::UNARMED,
+        ..Default::default()
+    }
+}
+
 pub(crate) fn minion_base(
     player: &mut CalcedBase,
     build: &Build,
@@ -334,10 +402,16 @@ pub(crate) fn minion_base(
     let def = skills.minions.get(&summon.kind)?;
     let burn = infernal_legion_burn(build, skills, summon);
     let extra = burn.map(|_| INFERNAL_LEGION);
+    let socketed = summon.socketed.as_ref().map_or(&[][..], |own| &own.skills);
     let known: Vec<&str> = def.skills.iter().map(String::as_str).chain(extra).filter(|id| skills.effects.contains_key(*id)).collect();
     let fallback = if build.game == Game::Poe2 { "MeleeAtAnimationSpeed" } else { "Melee" };
-    let skill_id = known.get(summon.skill_index.min(known.len().saturating_sub(1))).copied().unwrap_or(fallback);
+    let skill_index = summon.skill_index.min((socketed.len() + known.len()).saturating_sub(1));
+    let own_gem = socketed.get(skill_index);
+    let natural = skill_index.checked_sub(socketed.len()).and_then(|index| known.get(index)).copied();
+    let skill_id = own_gem.map(|gem| gem.skill_id.as_str()).or(natural).unwrap_or(fallback);
+    let idle = summon.socketed.is_some() && own_gem.is_none() && natural.is_none();
     let eff = skills.effects.get(skill_id)?;
+    let summoner = skills.effects.get(&summon.summoner);
     let skill_level = if eff.levels.len() > 1 { highest_level_at(eff, summon.level) } else { 1 };
 
     let mut own = build.clone();
@@ -345,14 +419,14 @@ pub(crate) fn minion_base(
     own.items.clear();
     own.item_sets.clear();
     own.main_socket_group = 1;
-    let gem = Gem {
+    let gem = own_gem.cloned().unwrap_or_else(|| Gem {
         skill_id: skill_id.to_string(),
         level: skill_level,
         count: 1,
         enabled: true,
         enable_global: [true, true],
         ..Default::default()
-    };
+    });
     let group = SocketGroup {
         enabled: true,
         main_active_skill: 1,
@@ -365,7 +439,22 @@ pub(crate) fn minion_base(
     own.skill_sets = vec![set];
 
     let s = parser.stats;
-    let worn = summon.gear.as_ref().map(|gear| wear(gear, build, parser, bases, tree));
+    let checks_weapons = summoner.is_some_and(|eff| eff.minion_checks_weapons);
+    let gear = summon.gear.clone().map(|mut gear| {
+        let class = |id: &u32| build.items.get(id).and_then(|item| bases?.for_item(item)).map(|base| base.item_class.as_str());
+        gear.slots.retain(|slot, id| {
+            !checks_weapons || !slot.starts_with("Weapon") || class(id).is_some_and(|class| squire_can_hold(build.game, class))
+        });
+        gear
+    });
+    let hands = checks_weapons.then(|| {
+        let mut wearer = build.clone();
+        wearer.specs.clear();
+        wearer.item_sets = gear.iter().cloned().collect();
+        wearer.active_item_set = 1;
+        Hands::of_set(&wearer, None, bases, 1)
+    });
+    let worn = gear.as_ref().map(|gear| wear(gear, build, parser, bases, tree));
     let mut ctx = worn.as_ref().map(|worn| worn.ctx.clone()).unwrap_or_default();
     crate::env::set_repeat_condition(build, parser, &mut ctx);
     if let Some(kind) = parser.cond_id(&format!("MinionType:{}", summon.kind)) {
@@ -445,17 +534,26 @@ pub(crate) fn minion_base(
     combat.dual_wielding = worn.as_ref().is_some_and(|worn| worn.combat.dual_wielding);
     combat.override_fortification = None;
 
-    let mut link = MinionLink { summoner: skills.effects.get(&summon.summoner), summon: None };
+    if let Some(id) = parser.cond_id("HollowPalm").filter(|_| summoner.is_some_and(|eff| eff.minion_hollow_palm)) {
+        ctx.set_condition(id, true);
+    }
+    let unarmed = summoner.and_then(|eff| eff.minion_unarmed_class.as_deref()).map(unarmed_weapon);
+    if let Some(distinct) = summon.socketed.as_ref().map(|own| own.distinct) {
+        if let Some(stat) = parser.named_multiplier("SocketedMinionSkills") {
+            ctx.set_stat_value(stat, f64::from(distinct));
+        }
+    }
+    let mut link = MinionLink { summoner, summon: None, socketed: own_gem.is_some() };
     let mut skill = resolve_main_active_skill(
         &own,
         skills,
         parser,
         player.rules,
-        Some(worn.as_ref().and_then(|worn| worn.main_weapon).unwrap_or_else(|| natural_weapon(build.game, def, skills, summon))),
+        Some(worn.as_ref().and_then(|worn| worn.main_weapon).or(unarmed).unwrap_or_else(|| natural_weapon(build.game, def, skills, summon))),
         worn.as_ref().and_then(|worn| worn.off_weapon.as_ref()).map(|(weapon, class)| (*weapon, class.as_str())),
         0.0,
         &[],
-        None,
+        hands.as_ref(),
         &mut ctx,
         &mut combat,
         &mut mod_db,
@@ -466,11 +564,19 @@ pub(crate) fn minion_base(
         skill.dot_is_area = true;
     }
     if build.game == Game::Poe2 {
-        if skill.is_attack && !summon.monster {
+        if skill.is_attack && !summon.monster && unarmed.is_none() && !summoner.is_some_and(|eff| eff.name.contains("Companion")) {
             skill.damage_effectiveness *= def.damage;
         }
     } else if skill.damage_effectiveness == 1.0 {
         skill.damage_effectiveness = summon.damage_effectiveness;
+    }
+    skill.unusable |= idle;
+    let summoner_db = player.mod_db.overlay(&[]);
+    if def.limit.is_some()
+        && summoner_db.flag(parser.stats.umbral_well, &player.ctx)
+        && summoner_db.sum(ModType::Base, parser.stats.umbral_well_buff, &player.ctx, &mut NoopBreakdown) > 0.0
+    {
+        mod_db.add(Modifier::new(parser.stats.deal_no_damage, ModType::Flag, 1.0).with_source(350_000));
     }
     skill.is_minion = false;
     skill.flags |= ModFlags::MINION;

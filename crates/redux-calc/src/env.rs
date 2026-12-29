@@ -482,9 +482,11 @@ pub struct SkillInput {
     pub crossbow_reload_time: f64,
     pub crossbow_bolt_count: f64,
     pub fixed_attack_speed: bool,
+    pub use_time_override: f64,
     pub min_channel_time: f64,
     pub has_own_channel_time: bool,
     pub is_barrageable: bool,
+    pub keeps_charges: bool,
     pub is_unleashable: bool,
     pub can_rapid_fire: bool,
     pub is_brand: bool,
@@ -493,12 +495,15 @@ pub struct SkillInput {
     pub brand_base_freq: f64,
     pub is_shield_skill: bool,
     pub is_grenade: bool,
+    pub uses_mortar_limit: bool,
     pub aggravates_bleeding: bool,
     pub triggered_by_trap: bool,
     pub base_poison_duration: f64,
     pub base_bleed_duration: f64,
     pub no_hit_damage: bool,
+    pub hits_for_nothing: bool,
     pub deals_no_damage: bool,
+    pub unscalable_phys: f64,
     pub unusable: bool,
     pub no_use_time: bool,
     pub crit_recently: Option<CondId>,
@@ -657,9 +662,11 @@ impl Default for SkillInput {
             crossbow_reload_time: 0.0,
             crossbow_bolt_count: 1.0,
             fixed_attack_speed: false,
+            use_time_override: 0.0,
             min_channel_time: 0.0,
             has_own_channel_time: false,
             is_barrageable: false,
+            keeps_charges: false,
             is_unleashable: false,
             can_rapid_fire: false,
             is_brand: false,
@@ -668,12 +675,15 @@ impl Default for SkillInput {
             brand_base_freq: 0.0,
             is_shield_skill: false,
             is_grenade: false,
+            uses_mortar_limit: false,
             aggravates_bleeding: false,
             triggered_by_trap: false,
             base_poison_duration: 2.0,
             base_bleed_duration: 5.0,
             no_hit_damage: false,
+            hits_for_nothing: false,
             deals_no_damage: false,
+            unscalable_phys: 0.0,
             unusable: false,
             no_use_time: false,
             crit_recently: None,
@@ -924,6 +934,9 @@ impl CalcedBase {
             self.skill.no_use_time = false;
             self.skill.show_average = false;
             self.skill.cooldown = 0.0;
+            if event.releases_stored_poison() && rate > 0.0 {
+                self.skill.unscalable_phys = event.poison_capacity(self);
+            }
         }
     }
 
@@ -1830,6 +1843,9 @@ impl CalcedBase {
 
         if enemy.is_boss {
             ctx.set_condition(parser.conds.enemy_rare_or_unique, true);
+        }
+        if let Some(id) = parser.cond_id("EnemyUnique") {
+            ctx.set_condition(id, enemy.is_boss);
         }
         if let Some(id) = parser.cond_id("EnemyPinnacleBoss") {
             ctx.set_condition(id, matches!(boss_kind, BossKind::Pinnacle | BossKind::Uber));
@@ -3028,8 +3044,10 @@ fn apply_config_map(
             ("prideEffect", ConfigValue::String(s)) => {
                 combat.pride_max_effect = s.eq_ignore_ascii_case("MAX");
             }
-            ("conditionEnemyDecayed", ConfigValue::Bool(b)) => {
-                ctx.set_condition(c.enemy_decayed, *b);
+            (consumed @ ("conditionIgniteConsumed" | "conditionFreezeConsumed" | "conditionShockConsumed"), ConfigValue::Bool(b)) => {
+                if let Some(consumed) = parser.cond_id(consumed.trim_start_matches("condition")) {
+                    ctx.set_condition(consumed, *b);
+                }
             }
             ("multiplierPoisonOnEnemy", ConfigValue::Number(n)) => {
                 ctx.set_condition(c.poison_stacks_configured, *n > 0.0);

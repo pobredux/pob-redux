@@ -11,7 +11,7 @@ use redux_mods::{
 };
 use smallvec::SmallVec;
 
-use crate::skill_scope::{accepted_supports, fine_name, scale_buff_value, scale_mod_value, set_skill_identity, SkillScope};
+use crate::skill_scope::{compatible_supports, replaced_by_later, accepted_supports, fine_name, scale_buff_value, scale_mod_value, set_skill_identity, SkillScope};
 use crate::env::{ChargeDamage, DotRule, FakeHitAilment, HitCadence, OffHandWeapon, PoisonPile, ProjectileRule, RepeatStrikes, SkillTicks};
 use crate::SkillInput;
 
@@ -76,7 +76,7 @@ fn own_skill_gems(skills: &SkillDatabase, group: &redux_core::SocketGroup) -> us
         .gems
         .first()
         .and_then(|gem| skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec))
-        .is_some_and(|eff| eff.minion_uses_socketed_skills);
+        .is_some_and(|eff| eff.minion_skill_support.is_some());
     if minion_uses_the_rest { 1 } else { group.gems.len() }
 }
 
@@ -767,13 +767,14 @@ pub(crate) fn apply_global_auras_and_buffs(
             }
             let shares_warcry_buffs = !scope.supports.iter().any(|sup| sup.eff.id == "SupportAutoexertion")
                 && !mod_db.overlay(&[]).flag(s.cannot_gain_warcry_buffs, ctx);
+            let spectre = crate::minion::raised_spectre(build, skills, gem, eff);
+            for own in spectre.iter().flat_map(|def| &def.skills).filter_map(|id| skills.effects.get(id)) {
+                let (own_stats, _) = skills.eval_skill_stats(build.game, own, 1, 0, build.level);
+                collect_exposure(&mut res, skills, &scope, mod_db, own, &own_stats, parser, gem);
+            }
             if build.game == Game::Poe1 {
                 count_minions(build, skills, &scope, mod_db, parser, eff, &mut minion_counts);
-                if let Some(def) = crate::minion::raised_spectre(build, skills, gem, eff) {
-                    for own in def.skills.iter().filter_map(|id| skills.effects.get(id)) {
-                        let (own_stats, _) = skills.eval_skill_stats(build.game, own, 1, 0, build.level);
-                        collect_exposure(&mut res, skills, &scope, mod_db, own, &own_stats, parser, gem);
-                    }
+                if let Some(def) = spectre {
                     for buff in def.player_buffs.iter().chain(&def.minion_buffs) {
                         if let SkillModMapping::Mod { name, ty, value: Some(v), flags, keyword_flags, tags, .. } = buff {
                             push_skill_mod(parser, mod_db, name, ty, *v, *flags, *keyword_flags, tags, 390_006);
@@ -857,7 +858,10 @@ pub(crate) fn apply_global_auras_and_buffs(
             if cast_by_totem && build.game == Game::Poe2 {
                 let allowed = scope.sum(mod_db, ModType::Base, s.active_totem_limit)
                     + scope.sum(mod_db, ModType::Base, s.active_ballista_limit);
-                res.totem_limit = res.totem_limit.max(allowed * scope.more(mod_db, s.active_totem_limit));
+                let allowed = scope
+                    .fixed(mod_db, s.active_totem_limit)
+                    .unwrap_or_else(|| allowed * scope.more(mod_db, s.active_totem_limit));
+                res.totem_limit = res.totem_limit.max(allowed);
             }
             if build.game == Game::Poe2 {
                 collect_exposure(&mut res, skills, &scope, mod_db, eff, &stat_vals, parser, gem);
@@ -2824,6 +2828,27 @@ fn slots_supporting<'a>(build: &'a Build, target: &str) -> Vec<&'a str> {
         .collect()
 }
 
+fn chaos_debuffs(build: &Build, skills: &SkillDatabase, poisoned: bool) -> f64 {
+    let adds_debuff = |mapping: &SkillModMapping| match mapping {
+        SkillModMapping::Mod { name, tags, .. } if name == "Multiplier:ChaosDebuff" => {
+            poisoned || !tags.iter().any(|tag| matches!(tag, SkillModTag::Condition { var, .. } if var == "Poisoned"))
+        }
+        _ => false,
+    };
+    let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+    let mut found: Vec<&str> = Vec::new();
+    for group in groups.iter().filter(|group| group.enabled) {
+        let (actives, _) = active_candidates(build, skills, group);
+        for ActiveCandidate { eff, .. } in actives {
+            let adds = eff.base_mods.iter().chain(eff.extra_stat_sets.iter().flat_map(|set| &set.base_mods)).any(adds_debuff);
+            if adds && !found.contains(&eff.id.as_str()) {
+                found.push(&eff.id);
+            }
+        }
+    }
+    found.len() as f64
+}
+
 pub(crate) fn is_swapped_out(slot: &str, active_weapon_set: u32) -> bool {
     match active_weapon_set {
         2 => matches!(slot, "Weapon 1" | "Weapon 2" | "Weapon 1 Set 3" | "Weapon 2 Set 3"),
@@ -3150,7 +3175,8 @@ pub(crate) struct ActiveCandidate<'a> {
     pub eff: &'a GrantedEffectDef,
     trigger_rate: Option<f64>,
     pub is_triggered: bool,
-    inherits_level_of: Option<&'a GrantedEffectDef>,
+    pub inherits_level_of: Option<&'a GrantedEffectDef>,
+    granted_by: Option<&'a redux_core::Gem>,
 }
 type SupportGems<'a> = Vec<(&'a redux_core::Gem, &'a GrantedEffectDef)>;
 
@@ -3188,16 +3214,16 @@ pub(crate) fn active_candidates<'a>(
             if granted_eff.has_global_effect() && !gem.enable_global.get(idx).copied().unwrap_or(false) {
                 continue;
             }
-            let supported = first_active.filter(|_| eff.support && build.game == Game::Poe2);
             if !eff.support {
                 first_active.get_or_insert((gem, granted_eff));
             }
             active_gems.push(ActiveCandidate {
-                gem: supported.map_or(gem, |(g, _)| g),
+                gem,
                 eff: granted_eff,
                 trigger_rate: None,
                 is_triggered: idx > 0 && granted_eff.has_skill_type("Triggered"),
-                inherits_level_of: supported.map(|(_, e)| e),
+                inherits_level_of: None,
+                granted_by: (eff.support && build.game == Game::Poe2).then_some(gem),
             });
         }
     }
@@ -3208,13 +3234,14 @@ pub(crate) fn active_candidates<'a>(
             _ => None,
         };
         if let Some(gid) = granted {
-            if let Some(geff) = skills.effects.get(gid) {
+            if let Some(geff) = skills.effects.get(gid).filter(|_| !active_gems.iter().any(|known| known.eff.id == gid)) {
                 active_gems.push(ActiveCandidate {
                     gem: first_active.map_or(sup_gem, |(gem, _)| gem),
                     eff: geff,
                     trigger_rate: None,
                     is_triggered: true,
                     inherits_level_of: first_active.map(|(_, eff)| eff),
+                    granted_by: None,
                 });
             }
         }
@@ -3229,7 +3256,48 @@ pub(crate) fn active_candidates<'a>(
     for frog in active_gems.iter_mut().filter(|c| c.eff.id == "ChaosFrogExplosionPlayer") {
         frog.trigger_rate = Some(DOEDRE_FROGS_PER_ZONE * (DOEDRE_CURSE_ZONES + extra_zones));
     }
+    drop_unmatched_contexts(build.game, &mut active_gems, &support_gems);
+    let own: Vec<_> = active_gems.iter().filter(|c| c.granted_by.is_none()).map(|c| (c.gem, c.eff)).collect();
+    for granted in &mut active_gems {
+        let Some(support) = granted.granted_by else { continue };
+        let supported = own.iter().find(|(gem, eff)| {
+            compatible_supports(build.game, skills, grp, gem, eff).any(|(source, _)| std::ptr::eq(source, support))
+        });
+        if let Some(&(gem, eff)) = supported {
+            granted.gem = gem;
+            granted.inherits_level_of = Some(eff);
+        }
+    }
     (active_gems, support_gems)
+}
+
+pub(crate) fn is_living_bolt(eff: &GrantedEffectDef) -> bool {
+    eff.id.contains("LivingLightningZap")
+}
+
+fn support_context(eff: &GrantedEffectDef) -> Option<&'static str> {
+    ["Attack", "Spell"].into_iter().find(|kind| eff.name.ends_with(&format!("(<<support_context_{}>>)", kind.to_ascii_lowercase())))
+}
+
+fn drop_unmatched_contexts(game: Game, candidates: &mut Vec<ActiveCandidate<'_>>, supports: &SupportGems<'_>) {
+    let mut seen: Vec<*const redux_core::Gem> = Vec::new();
+    let mut keep = Vec::with_capacity(candidates.len());
+    for candidate in candidates.iter() {
+        let (Some(gem), Some(own)) = (candidate.granted_by, support_context(candidate.eff)) else {
+            keep.push(true);
+            continue;
+        };
+        let supported = |kind: &str| {
+            candidates.iter().filter(|other| support_context(other.eff).is_none() && other.eff.has_skill_type(kind)).any(|other| {
+                supports.iter().any(|(source, support)| std::ptr::eq(*source, gem) && support.can_support(game, other.eff))
+            })
+        };
+        let any = supported("Attack") || supported("Spell");
+        keep.push(if any { supported(own) } else { !seen.contains(&std::ptr::from_ref(gem)) });
+        seen.push(gem);
+    }
+    let mut keep = keep.into_iter();
+    candidates.retain(|_| keep.next().unwrap_or(true));
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -3270,7 +3338,7 @@ pub(crate) fn resolve_main_active_skill(
     let active_idx = grp.main_active_skill.saturating_sub(1) as usize;
     let has_meta_trigger = active_gems
         .iter()
-        .any(|c| c.eff.has_skill_type("Meta") && !c.eff.has_base_flag("totem"))
+        .any(|c| c.eff.has_skill_type("Meta") && !c.eff.has_base_flag("totem") && !c.eff.id.starts_with("MetaMirage"))
         || support_gems.iter().any(|(_, se)| {
             (se.id.starts_with("SupportMeta") && !is_totem_support(se))
                 || se.id == "SupportSpellslingerPlayer"
@@ -3320,7 +3388,7 @@ pub(crate) fn resolve_main_active_skill(
             }
         }
     }
-    let is_meta_triggered = has_meta_trigger && !main_eff.has_skill_type("Meta");
+    let is_meta_triggered = has_meta_trigger && !main_eff.has_skill_type("Meta") && !is_living_bolt(main_eff);
     let is_triggered = chosen.is_triggered || is_meta_triggered;
     let trigger_rate = chosen.trigger_rate;
     let meta_trigger = if is_meta_triggered && trigger_rate.is_none() {
@@ -3333,6 +3401,7 @@ pub(crate) fn resolve_main_active_skill(
     let event_trigger =
         crate::event_trigger::EventTrigger::resolve(&ranker, main_gem, main_eff, ctx, mod_db).map(Box::new);
     let is_triggered = is_triggered || link_trigger.is_some();
+    let waits_for_trigger = is_triggered && (build.game == Game::Poe1 || meta_trigger.is_some());
     let snipe = crate::link_trigger::SnipeUse::resolve(&ranker, main_gem, main_eff, ctx, mod_db);
     if let Some(snipe) = &snipe {
         for (flags, more) in [(ModFlags::HIT, snipe.hit_more), (ModFlags::AILMENT, snipe.ailment_more)] {
@@ -3356,11 +3425,28 @@ pub(crate) fn resolve_main_active_skill(
         .map(|(_, sup)| *sup)
         .chain(implicit_supports.iter().map(|(_, sup)| *sup))
         .collect();
-    let mut accepted = accepted_supports(build.game, link.summoner.unwrap_or(main_eff), &candidates).into_iter();
+    let supported = link.summoner.filter(|_| !link.socketed).unwrap_or(main_eff);
+    let blocked = |sup: &GrantedEffectDef| {
+        link.socketed
+            && sup.ignore_minion_types
+            && link.summoner.is_some_and(|summoner| summoner.minion_skill_support.as_ref() != Some(&sup.id))
+    };
+    let allowed: Vec<&GrantedEffectDef> = candidates.iter().copied().filter(|sup| !blocked(sup)).collect();
+    let mut fitting = accepted_supports(build.game, supported, &allowed).into_iter();
+    let mut accepted = candidates.iter().map(|sup| !blocked(sup) && fitting.next().unwrap_or(false)).collect::<Vec<_>>().into_iter();
+    let every_support = support_gems.clone();
     support_gems.retain(|_| accepted.next().unwrap_or(false));
     implicit_supports.retain(|_| accepted.next().unwrap_or(false));
     let linked_supports: Vec<&GrantedEffectDef> =
         support_gems.iter().map(|&(_, sup)| sup).chain(implicit_supports.iter().map(|&(_, sup)| sup)).collect();
+    let connected_supports: Vec<&GrantedEffectDef> = every_support
+        .iter()
+        .map(|&(_, sup)| sup)
+        .enumerate()
+        .filter(|(index, sup)| !replaced_by_later(sup, every_support[index + 1..].iter().map(|&(_, later)| later)))
+        .map(|(_, sup)| sup)
+        .chain(implicit_supports.iter().map(|&(_, sup)| sup))
+        .collect();
     for (per_support, colour, raised) in [
         (parser.stats.damage_per_red_support, 1, &["Damage"][..]),
         (parser.stats.speed_per_green_support, 2, &["Speed", "WarcrySpeed", "TotemPlacementSpeed"][..]),
@@ -3371,7 +3457,7 @@ pub(crate) fn resolve_main_active_skill(
             granted.get_or_insert((value, source));
         });
         let Some((value, source)) = granted else { continue };
-        let connected = linked_supports.iter().filter(|sup| sup.color == colour).count() as f64;
+        let connected = connected_supports.iter().filter(|sup| sup.color == colour).count() as f64;
         for stat in raised.iter().flat_map(|name| parser.resolve_pob_stat(name, None)) {
             mod_db.add(Modifier::new(stat, ModType::Inc, value * connected).with_source(source));
         }
@@ -3613,6 +3699,8 @@ pub(crate) fn resolve_main_active_skill(
         part_dps_mult *= stages;
     } else if main_eff.id == "ThrashingVinesPlayer" {
         part_dps_mult *= 2.0;
+    } else if main_eff.id == "DarkEffigyProjectilePlayer" {
+        part_dps_mult *= 1.0 + chaos_debuffs(build, skills, ctx.condition(parser.conds.enemy_poisoned));
     }
     if stat_vals.contains_key("display_skill_poisons_without_hit")
         || main_eff.id == "PoisonBurstArrowPlayer"
@@ -3672,7 +3760,7 @@ pub(crate) fn resolve_main_active_skill(
     let no_hit_damage = fake_hit_ailment.is_some()
         || deals_no_damage
         || stat_vals.contains_key("display_statset_no_hit_damage")
-        || main_eff.id == "PoisonBurstArrowPlayer"
+        || main_eff.id == "PoisonBurstArrowPlayer" && chosen_ss == 2
         || set_has("noHit")
         || !set_has("hit")
             && !["Attack", "Hit", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty));
@@ -4021,13 +4109,18 @@ pub(crate) fn resolve_main_active_skill(
         has_own_channel_time: matches!(
             main_eff.id.as_str(),
             "BonestormPlayer"
+                | "DetonatingArrowPlayer"
                 | "FlameblastPlayer"
+                | "GatheringStormPlayer"
                 | "IncineratePlayer"
+                | "PlasmaBlastPlayer"
                 | "ShieldChargePlayer"
                 | "SnipePlayer"
                 | "SuperchargedSlamPlayer"
         ),
         is_barrageable,
+        keeps_charges: typed_any(&["CannotConsumeCharges"])
+            || linked_supports.iter().any(|sup| sup.stats.iter().any(|stat| stat == "cannot_consume_power_frenzy_endurance_charges")),
         is_unleashable,
         can_rapid_fire,
         is_brand,
@@ -4036,16 +4129,21 @@ pub(crate) fn resolve_main_active_skill(
         is_shield_skill: main_eff.has_skill_type("ShieldSkill")
             || main_eff.has_base_flag("shieldAttack"),
         is_grenade: main_eff.has_skill_type("Grenade"),
+        uses_mortar_limit: typed_any(&["SupportedByMortarTotem"]),
         aggravates_bleeding: config_checked(build, "conditionBleedAggravated")
             || stat_vals.get(AGGRAVATES_BLEEDING).is_some_and(|&chance| chance >= 100.0),
         triggered_by_trap: main_eff.has_skill_type("TriggeredByTrap"),
         base_poison_duration,
         base_bleed_duration,
         no_hit_damage,
+        hits_for_nothing: deals_no_damage
+            && (set_has("hit") || ["Attack", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)))
+            && !set_has("noHit") && fake_hit_ailment.is_none(),
         deals_no_damage,
+        unscalable_phys: 0.0,
         crit_recently,
-        no_use_time: main_eff.cast_time == 0.0 && !is_triggered && trigger_rate.is_none(),
-        unusable: !main_eff.is_minion()
+        no_use_time: main_eff.cast_time == 0.0 && !waits_for_trigger && trigger_rate.is_none(),
+        unusable: (build.game == Game::Poe2 || !main_eff.is_minion())
             && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied())),
         fake_hit_ailment,
         poison_pile,
@@ -4106,8 +4204,8 @@ pub(crate) fn resolve_main_active_skill(
             sk.base_phys_min = off_min * base_mult;
             sk.base_phys_max = off_max * base_mult;
             let own_base = |stat: &str| stat_vals.get(stat).copied().unwrap_or(0.0) * base_mult;
-            sk.base_fire_min = own_base("off_hand_local_minimum_added_fire_damage");
-            sk.base_fire_max = own_base("off_hand_local_maximum_added_fire_damage");
+            sk.base_fire_min = own_base("off_hand_local_minimum_added_fire_damage") + own_base("off_hand_weapon_minimum_fire_damage");
+            sk.base_fire_max = own_base("off_hand_local_maximum_added_fire_damage") + own_base("off_hand_weapon_maximum_fire_damage");
             sk.base_cold_min = own_base("off_hand_local_minimum_added_cold_damage");
             sk.base_cold_max = own_base("off_hand_local_maximum_added_cold_damage");
             sk.damage_effectiveness = attack_effectiveness;
@@ -4133,7 +4231,11 @@ pub(crate) fn resolve_main_active_skill(
                 },
                 Game::Poe2 => LocalWeaponStats {
                     phys_min: 2.0,
-                    phys_max: 5.0,
+                    phys_max: match build.active_spec_ref().map_or(0, |spec| spec.class_id) {
+                        6 => 8.0,
+                        0 | 3 | 9 | 11 => 6.0,
+                        _ => 5.0,
+                    },
                     crit_chance: 5.0,
                     attack_rate: 1.65,
                     ..Default::default()
@@ -4171,6 +4273,7 @@ pub(crate) fn resolve_main_active_skill(
                 if windup > 0.0 && build.game == Game::Poe1 {
                     1.0 / (1.0 / (rate * as_mult).max(0.05) + windup)
                 } else if add_atk_time > 0.0 {
+                    let rate = if build.game == Game::Poe2 { rate * as_mult } else { rate };
                     1.0 / (1.0 / rate.max(0.05) + add_atk_time / as_mult.max(0.1)).max(0.05)
                 } else {
                     (rate * as_mult).max(0.05)
@@ -4340,6 +4443,9 @@ pub(crate) fn resolve_main_active_skill(
         }
     }
 
+    if build.game == Game::Poe2 && sk.hit_interval <= 0.0 {
+        sk.hit_interval = skill_data.get("hitTimeOverride").copied().unwrap_or(0.0);
+    }
     let data_flag = |key: &str| skill_data.get(key).is_some_and(|v| *v > 0.0);
     sk.dot_is_area = data_flag("dotIsArea");
     sk.dot_is_projectile = data_flag("dotIsProjectile");
@@ -4485,11 +4591,14 @@ pub(crate) fn resolve_main_active_skill(
         }
     } else {
         match main_eff.id.as_str() {
-            "PerfectStrikePlayer" => {
+            "PerfectStrikePlayer" | "SnipePlayer" | "GatheringStormPlayer" => {
                 sk.cadence = skill_data.get("channelPercentOfAttackTime").copied().map(HitCadence::Casts);
             }
-            "FlameblastPlayer" => sk.cadence = Some(HitCadence::Casts(stages)),
+            "FlameblastPlayer" | "SuperchargedSlamPlayer" => sk.cadence = Some(HitCadence::Casts(stages)),
             _ => {}
+        }
+        if let Some(&seconds) = skill_data.get("timeOverride") {
+            sk.use_time_override = seconds;
         }
         sk.embers = skill_data.get("maxEmbers").copied().zip(skill_data.get("damagePerPreviousEmber").copied());
     }
@@ -4521,8 +4630,8 @@ pub(crate) fn resolve_main_active_skill(
             *dot = boosted * chance.min(100.0) / 100.0;
         }
     }
-    if chaos_dot_if_decay > 0.0 && ctx.condition(parser.conds.enemy_decayed) {
-        sk.base_chaos_dot = chaos_dot_if_decay;
+    if chaos_dot_if_decay > 0.0 {
+        sk.base_chaos_dot += chaos_dot_if_decay * crate::decay::decay_uptime(&ranker, ctx, mod_db);
     }
 
     let mut shared_supports: Vec<redux_core::Gem> = Vec::new();
@@ -4612,6 +4721,17 @@ pub(crate) fn resolve_main_active_skill(
     apply_stack_counts(build, parser, ctx, mod_db);
     set_consumed_charge_effects(parser, ctx, &mod_db.overlay(&[]));
     if link.summoner.is_none() {
+        let socketed = crate::minion::socketed_skills(&ranker, main_gem, main_eff, ctx, mod_db);
+        if socketed.is_some() {
+            shared_supports = every_support
+                .iter()
+                .map(|&(sup_gem, sup_eff)| {
+                    let rank = ranker.rank(sup_gem, sup_eff, ctx, mod_db);
+                    redux_core::Gem { level: rank.level, corrupt_level: 0, quality: rank.quality.percent, ..sup_gem.clone() }
+                })
+                .collect();
+            shared_supports.dedup_by(|a, b| a.gem_id == b.gem_id && a.skill_id == b.skill_id);
+        }
         link.summon = crate::minion::Summoning {
             build,
             skills,
@@ -4623,7 +4743,8 @@ pub(crate) fn resolve_main_active_skill(
             stats: &stat_vals,
             data: &skill_data,
         }
-        .summon(shared_supports, added_minions);
+        .summon(shared_supports, added_minions)
+        .map(|summon| crate::minion::MinionSummon { socketed, ..summon });
     }
 
     Some(sk)
@@ -5248,7 +5369,7 @@ fn apply_umbral_well(parser: &ModParser, mod_db: &mut ModDb, scope: &SkillScope,
     }
 }
 
-fn apply_support_base_mods(parser: &ModParser, support: &GrantedEffectDef, src_id: u32, mod_db: &mut ModDb) {
+pub(crate) fn apply_support_base_mods(parser: &ModParser, support: &GrantedEffectDef, src_id: u32, mod_db: &mut ModDb) {
     for m in &support.base_mods {
         if let SkillModMapping::Mod { name, ty, value: Some(value), flags, keyword_flags, global_effect: None, tags, .. } = m {
             push_skill_mod(parser, mod_db, name, ty, *value, *flags, *keyword_flags, tags, src_id);

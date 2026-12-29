@@ -36,8 +36,13 @@ pub(crate) fn highest_level_at(eff: &GrantedEffectDef, actor_level: u32) -> u32 
         .unwrap_or(1)
 }
 
-const NATURAL_MAX_LEVEL: u32 = 20;
+pub(crate) const NATURAL_MAX_LEVEL: u32 = 20;
 const EQUIPMENT_DEFAULT_SKILLS: [&str; 2] = ["ShieldBlockPlayer", "SpearThrowPlayer"];
+
+pub(crate) fn is_default_attack(eff: &GrantedEffectDef) -> bool {
+    let id = eff.id.as_str();
+    id.starts_with("Melee") || id.starts_with("Parry") || EQUIPMENT_DEFAULT_SKILLS.contains(&id)
+}
 
 fn level_in_range(eff: &GrantedEffectDef, level: u32) -> u32 {
     let known = |level: u32| eff.levels.contains_key(&level);
@@ -57,7 +62,8 @@ impl<'a> GemRanker<'a> {
             return None;
         }
         let given_by_weapon = gem.gem_id.contains("SkillGemPlayerDefault");
-        if given_by_weapon || EQUIPMENT_DEFAULT_SKILLS.contains(&eff.id.as_str()) || eff.id.starts_with("Parry") {
+        let from_equipment = is_default_attack(eff) && !eff.id.starts_with("Melee");
+        if given_by_weapon || from_equipment && !self.group.keeps_own_level {
             return Some((highest_level_at(eff, self.build.level).min(NATURAL_MAX_LEVEL), 0));
         }
         let source = self.group.source.as_deref()?;

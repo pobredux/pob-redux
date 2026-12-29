@@ -88,6 +88,7 @@ pub struct SocketGroup {
     pub group_count: Option<u32>,
     pub main_active_skill: u32,
     pub excluded_weapon_sets: [bool; 3],
+    pub keeps_own_level: bool,
     pub gems: Vec<Gem>,
     #[serde(default)]
     pub unread: Unread,
@@ -159,6 +160,8 @@ pub struct Build {
     pub party_auras: String,
     pub spectres: Vec<String>,
     pub beasts: Vec<String>,
+    #[serde(skip)]
+    pub weapon_sets_settled: bool,
     #[serde(default)]
     pub item_order: Vec<u32>,
     #[serde(default)]
@@ -213,6 +216,7 @@ impl Build {
             party_auras: String::new(),
             spectres: Vec::new(),
             beasts: Vec::new(),
+            weapon_sets_settled: false,
             item_order: Vec::new(),
             unread: BTreeMap::new(),
         }

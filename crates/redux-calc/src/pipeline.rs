@@ -333,6 +333,7 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         [strongest(0, |o| o.bleed_dps), strongest(1, |o| o.ignite_dps), strongest(2, |o| o.poison_dps)]
     };
     let average_hit = (main.average_hit + off.average_hit) * average_share;
+    let at_shared_speed = |own: f64, other: f64| if own == other { own } else { own * speed / main.speed.max(1e-9) };
     let ground_dps = |o: &CalcOutput| o.burning_ground_dps + o.caustic_ground_dps;
     let burning_ground_dps =
         if off.burning_ground_dps > 0.0 { off.burning_ground_dps } else { main.burning_ground_dps };
@@ -381,10 +382,12 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
             combined_damage: (main.hit_source.combined_damage + off.hit_source.combined_damage) * share,
             crit_damage: (main.hit_source.crit_damage + off.hit_source.crit_damage) * share,
             shock_chance: (main.hit_source.shock_chance + off.hit_source.shock_chance) / 2.0,
-            uses_per_second: main.hit_source.uses_per_second * speed / main.speed.max(1e-9),
-            hit_speed: main.hit_source.hit_speed * speed / main.speed.max(1e-9),
+            poison_unmitigated: strongest(2, |o| o.hit_source.poison_unmitigated),
+            uses_per_second: at_shared_speed(main.hit_source.uses_per_second, off.hit_source.uses_per_second),
+            hit_speed: at_shared_speed(main.hit_source.hit_speed, off.hit_source.hit_speed),
             ..main.hit_source
         },
+        off_hand_hit_by_type: off.hit_by_type,
         ..main
     }
 }
@@ -802,13 +805,14 @@ fn calculate_hand<B: BreakdownSink>(
             Game::Poe1 => limit + 1.0,
             Game::Poe2 => store
                 .override_val(s.active_totem_limit, &ctx, sink)
-                .unwrap_or_else(|| (limit * store.more(s.active_totem_limit, &ctx, sink)).max(base.reservation.totem_limit)),
+                .unwrap_or_else(|| limit * store.more(s.active_totem_limit, &ctx, sink)),
         };
         let configured = base.combat.override_totems_summoned.filter(|_| base.game == Game::Poe1);
-        ctx.set_stat_value(
-            s.totems_summoned,
-            configured.or_else(|| store.override_val(s.totems_summoned, &ctx, sink)).unwrap_or(limit),
-        );
+        let configured = configured.or_else(|| store.override_val(s.totems_summoned, &ctx, sink));
+        let highest = configured.unwrap_or(limit.max(base.reservation.totem_limit));
+        let uses_totems = skill.flags.contains(ModFlags::TOTEM) && !skill.uses_mortar_limit;
+        ctx.set_stat_value(s.totems_near_enemy, highest);
+        ctx.set_stat_value(s.totems_summoned, if uses_totems { configured.unwrap_or(limit) } else { highest });
     }
     ctx.set_stat_value(s.mult_auras_heralds, base.reservation.aura_herald_count as f64);
     ctx.set_stat_value(s.mult_heralds, base.reservation.herald_count as f64);
@@ -2545,7 +2549,7 @@ fn calculate_hand<B: BreakdownSink>(
         }
         ((lo + hi) * 0.5).max(0.0)
     };
-    let weapon_acc_phys = if skill.is_attack && skill.weapon_accuracy_flat > 0.0 {
+    let weapon_acc_phys = if skill.is_attack && !skill.is_shield_skill && skill.weapon_accuracy_flat > 0.0 {
         let pct = store.sum(ModType::Base, s.weapon_acc_as_phys_pct, &ctx, sink);
         if pct > 0.0 {
             (skill.weapon_accuracy_flat * pct / 100.0).floor() * eff
@@ -2695,6 +2699,11 @@ fn calculate_hand<B: BreakdownSink>(
     if has_arcane_surge && (skill.is_spell || ctx.flags.contains(ModFlags::CAST)) {
         speed_inc += arcane_surge_cast_speed;
     }
+    if ctx.keyword_flags.contains(redux_mods::KeywordFlags::WARCRY) {
+        let shared = sands_of_time_inc + if has_onslaught { (20.0 * onslaught_scale).floor() } else { 0.0 };
+        speed_inc = store.sum(ModType::Inc, s.warcry_speed, &ctx, sink) + shared;
+        speed_more = store.more(s.warcry_speed, &ctx, sink);
+    }
     if skill.is_attack && store.flag(s.cast_speed_applies_to_attacks, &ctx) {
         let improved = store.highest(s.improved_cast_speed_applies_to_attacks, &ctx);
         let share = if improved > 0.0 { improved / 100.0 } else { 1.0 };
@@ -2838,7 +2847,9 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         base_eff_speed
     };
-    let speed = if skill.min_channel_time > 0.0 && skill.is_channeled && !skill.has_own_channel_time {
+    let speed = if skill.use_time_override > 0.0 {
+        1.0 / skill.use_time_override
+    } else if skill.min_channel_time > 0.0 && skill.is_channeled && !skill.has_own_channel_time {
         speed.min(1.0 / skill.min_channel_time)
     } else {
         speed
@@ -3040,7 +3051,8 @@ fn calculate_hand<B: BreakdownSink>(
                 (1.0 + store.sum(ModType::Inc, s.skill_cadence, &ctx, sink) / 100.0).max(0.0) / time
             }
             HitCadence::Casts(casts) if skill.min_channel_time > 0.0 => {
-                1.0 / (casts / speed.max(1e-9)).max(skill.min_channel_time)
+                let wait = if skill.is_attack && !skill.is_triggered { use_interval } else { 0.0 };
+                1.0 / ((casts / speed.max(1e-9)).max(skill.min_channel_time) + wait)
             }
             HitCadence::Casts(casts) => speed / casts,
             HitCadence::CastSpeed(time) => (1.0 + speed_inc / 100.0).max(0.0) * speed_more / time,
@@ -3137,10 +3149,12 @@ fn calculate_hand<B: BreakdownSink>(
     let mirage_rate = skill
         .mirage_cooldown
         .map_or(1.0, |cooldown| whole_percent(1.0 / cooldown.max(1.0 / speed.max(0.05))));
-    let ember_more = skill.embers.map_or(1.0, |(count, per_previous)| {
+    let added_projectiles = |ctx: &EvalContext, sink: &mut B| -> f64 {
         let chances = [(s.projectile_count, 1.0), (s.two_projectiles_chance, 0.02), (s.surpassing_projectile_chance, 0.01)];
-        let extra: f64 = chances.map(|(stat, each)| store.sum(ModType::Base, stat, &ctx, sink) * each).iter().sum();
-        let fired = if store.flag(s.single_projectile, &ctx) { 1.0 } else { (1.0 + extra) * store.more(s.projectile_count, &ctx, sink) };
+        chances.map(|(stat, each)| store.sum(ModType::Base, stat, ctx, sink) * each).iter().sum()
+    };
+    let ember_more = skill.embers.map_or(1.0, |(count, per_previous)| {
+        let fired = if store.flag(s.single_projectile, &ctx) { 1.0 } else { (1.0 + added_projectiles(&ctx, sink)) * store.more(s.projectile_count, &ctx, sink) };
         1.0 + per_previous * ((count + fired - 1.0 + 1e-9).floor().max(1.0) - 1.0) / 200.0
     });
     let casts = speed / (1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0));
@@ -3385,16 +3399,17 @@ fn calculate_hand<B: BreakdownSink>(
         let improved = store.highest(s.improved_spell_damage_applies_to_attacks, &ctx);
         if improved > 0.0 { improved / 100.0 } else { 1.0 }
     });
-    let spell_to_atk_inc = if let Some(share) = spell_to_atk {
-        let mut spell_only_ctx = ctx.clone();
-        spell_only_ctx.flags = ModFlags::SPELL;
-        spell_only_ctx.keyword_flags = redux_mods::KeywordFlags::empty();
-        let with_spell = store.sum(ModType::Inc, s.damage, &spell_only_ctx, sink);
-        let mut generic_ctx = ctx.clone();
-        generic_ctx.flags = ModFlags::empty();
-        generic_ctx.keyword_flags = redux_mods::KeywordFlags::empty();
-        let without_spell = store.sum(ModType::Inc, s.damage, &generic_ctx, sink);
-        (with_spell - without_spell).max(0.0) * share
+    let mut damage_inc_only_for = |flag: ModFlags| {
+        let mut flagged = ctx.clone();
+        flagged.flags = flag;
+        flagged.keyword_flags = redux_mods::KeywordFlags::empty();
+        let with_flag = store.sum(ModType::Inc, s.damage, &flagged, sink);
+        flagged.flags = ModFlags::empty();
+        with_flag - store.sum(ModType::Inc, s.damage, &flagged, sink)
+    };
+    let spell_to_atk_inc = spell_to_atk.map_or(0.0, |share| damage_inc_only_for(ModFlags::SPELL).max(0.0) * share);
+    let thorns_to_atk_inc = if skill.is_attack && store.flag(s.thorns_damage_applies_to_attacks, &ctx) {
+        damage_inc_only_for(ModFlags::THORNS)
     } else {
         0.0
     };
@@ -3578,6 +3593,7 @@ fn calculate_hand<B: BreakdownSink>(
         + boosted_inc
         + companion_dmg_inc
         + spell_to_atk_inc
+        + thorns_to_atk_inc
         + proj_speed_to_bow_inc
         + evasion_to_spell_inc
         + transfig_inc
@@ -4124,7 +4140,11 @@ fn calculate_hand<B: BreakdownSink>(
                 spread_shares[i] = if average > 0.0 { (high - low) / (high + low) } else { 0.0 };
                 average
             });
-            (hits[0], hits[3], hits[2], hits[1], hits[4])
+            if skill.unscalable_phys > 0.0 {
+                (skill.unscalable_phys, 0.0, 0.0, 0.0, 0.0)
+            } else {
+                (hits[0], hits[3], hits[2], hits[1], hits[4])
+            }
         };
     let deals = [s.deal_no_phys, s.deal_no_light, s.deal_no_cold, s.deal_no_fire, s.deal_no_chaos]
         .map(|disabled| if store.flag(disabled, &ctx) || store.flag(s.deal_no_damage, &ctx) { 0.0 } else { 1.0 });
@@ -4191,7 +4211,11 @@ fn calculate_hand<B: BreakdownSink>(
     let dd_chance = (store.sum(ModType::Base, s.double_damage_chance, &ctx, sink) + dd_on_crit + intimidating_dd + exert_dd)
         .clamp(0.0, 100.0)
         * (1.0 - td_chance / 100.0);
-    let scaled_damage_mult = (1.0 + dd_chance / 100.0 + 2.0 * td_chance / 100.0) * hit_blow_more;
+    let scaled_damage_mult = if skill.unscalable_phys > 0.0 {
+        1.0
+    } else {
+        (1.0 + dd_chance / 100.0 + 2.0 * td_chance / 100.0) * hit_blow_more
+    };
     let crushed = if store.flag(s.enemy_crushed, &ctx) { -15.0 } else { 0.0 };
     let armour_mult = {
         let size = if pass.is_ancestor() { 0.5 } else { 1.0 };
@@ -4283,9 +4307,11 @@ fn calculate_hand<B: BreakdownSink>(
     if pass.only_crits() {
         return CalcOutput { hit_by_type: own_hits, ..CalcOutput::default() };
     }
+    let mut crit_hits = own_hits;
     let [phys_hit, light_hit, cold_hit, fire_hit, chaos_hit] = if splits_crits {
         let crits = calculate_hand(base, skill, is_off_hand, overlay, pass.crit_half(), &mut NoopBreakdown).hit_by_type;
         let share = crit_chance / 100.0;
+        crit_hits = crits;
         std::array::from_fn(|i| {
             (own_hits[i] * (1.0 - share) + crits[i] * share * crit_multiplier) / crit_effect
         })
@@ -4319,7 +4345,7 @@ fn calculate_hand<B: BreakdownSink>(
         .max(0.05);
     let seal_repeats = if repeats_per_seal > 0.0 && speed > 0.0 && seal_cooldown > 0.0 && !skill.is_channeled && !skill.is_triggered {
         let from_projectiles = if store.flag(s.projectiles_add_repeats, &ctx) {
-            let count = 1.0 + store.sum(ModType::Base, s.projectile_count, &ctx, sink);
+            let count = 1.0 + added_projectiles(&ctx, sink);
             (count * store.more(s.projectile_count, &ctx, sink) - 1.0).max(0.0)
         } else {
             0.0
@@ -4341,10 +4367,16 @@ fn calculate_hand<B: BreakdownSink>(
     let seal_repeat_mult = seal_repeats.map_or(1.0, |(repeats, slowdown)| hits_per_use / (1.0 + slowdown * repeats));
     let barrage_dps_mult = match base.reservation.barrage.filter(|_| skill.is_barrageable && speed > 0.0) {
         Some(barrage) => {
-            let spent = (frenzy_charges - store.sum(ModType::Base, s.frenzy_charges_min, &ctx, sink)).max(0.0);
+            let kept = store.sum(ModType::Base, s.frenzy_charges_min, &ctx, sink);
+            let spent = if skill.keeps_charges { 0.0 } else { (frenzy_charges - kept).max(0.0) };
             let repeats = barrage.repeats + barrage.repeats_per_charge * spent;
-            let use_time = 1.0 / speed;
-            let cooldown = (barrage.cooldown + use_time * barrage.cooldown_per_attack_time)
+            let channel_time = skill.has_own_channel_time.then(|| {
+                let casts = if let Some(HitCadence::Casts(casts)) = skill.cadence { casts } else { 1.0 };
+                (casts / speed).max(skill.min_channel_time)
+            });
+            let use_time = channel_time.unwrap_or(1.0 / speed);
+            let attack_time = channel_time.unwrap_or(1.0 / raw_speed);
+            let cooldown = (barrage.cooldown + attack_time * barrage.cooldown_per_attack_time)
                 .min(barrage.max_cooldown)
                 / barrage.recovery;
             1.0 + repeats / hits_per_use * barrage.repeat_damage * (use_time / cooldown).min(1.0)
@@ -4775,8 +4807,9 @@ fn calculate_hand<B: BreakdownSink>(
             let flat = store.sum(ModType::Base, s.shock_chance, &ctx, sink);
             let scale = scaled(s.shock_chance, sink) / 100.0;
             let from = |hit: f64| (hit / ailment_threshold * 25.0 + flat) * scale;
-            let source = contributing(hits_post_mit, 1, s.can_shock, s.type_cannot_shock) * scaled_damage_mult;
-            weighted(from(source), from(source * crit_multiplier))
+            let [hit, crit] = [own_hits, crit_hits]
+                .map(|hits| contributing(hits, 1, s.can_shock, s.type_cannot_shock) * scaled_damage_mult);
+            weighted(from(hit), from(crit * crit_multiplier))
         };
         let (ignite_chance, ignite_damage) = {
             let source = ignite_source * scaled_damage_mult;
@@ -4839,6 +4872,7 @@ fn calculate_hand<B: BreakdownSink>(
             stack_limits: [1.0; 3],
             cull_multiplier: 1.0,
             own_cull_multiplier: 1.0,
+            poison_unmitigated: 0.0,
         }
     } else {
         HitSource { hit_speed: hit_rate_for_dps, ..HitSource::default() }
@@ -4876,7 +4910,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let poison_dps = deals[4] * if base.game == Game::Poe1 {
+    let poison_unmitigated = deals[4] * if base.game == Game::Poe1 {
         poe1_ailments.poison
     } else if poison_chance.0 + poison_chance.1 > 0.0 {
         let faster = ailment_rate(s.poison_faster, s.enemy_self_poison_faster, sink);
@@ -4911,11 +4945,16 @@ fn calculate_hand<B: BreakdownSink>(
         }) * 0.20
             * faster
             * calc_ailment_mag(&poison_ctx, sink)
+    } else {
+        0.0
+    };
+    let poison_dps = if base.game == Game::Poe1 {
+        poison_unmitigated
+    } else {
+        poison_unmitigated
             * (1.0 - eff_enemy_chaos_res / 100.0)
             * dot_taken_more
             * enemy_taken(s.enemy_chaos_taken, wither_dot_inc, sink)
-    } else {
-        0.0
     };
 
     let mut dot_ctx = ctx.clone();
@@ -5198,6 +5237,7 @@ fn calculate_hand<B: BreakdownSink>(
         speed: if skill.no_use_time || disabled { 0.0 } else { speed },
         average_hit: out_avg_hit,
         hit_by_type,
+        off_hand_hit_by_type: [0.0; 5],
         heavy_stun_cycle,
         heavy_stun_duration,
         copied_damage,
@@ -5222,6 +5262,7 @@ fn calculate_hand<B: BreakdownSink>(
         minion: minion.map(Box::new),
         hit_source: HitSource {
             stack_limits: [1.0, ignite_stacks_max, poison_stacks_max],
+            poison_unmitigated,
             cull_multiplier: cull_mult,
             own_cull_multiplier: 1.0 / (1.0 - cull_pct / 100.0),
             ..hit_source

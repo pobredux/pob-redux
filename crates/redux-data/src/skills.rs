@@ -250,7 +250,10 @@ pub struct GrantedEffectDef {
     pub added_minions: Vec<String>,
     pub minion_uses: Vec<String>,
     pub minion_has_item_set: bool,
-    pub minion_uses_socketed_skills: bool,
+    pub minion_skill_support: Option<String>,
+    pub minion_unarmed_class: Option<String>,
+    pub minion_checks_weapons: bool,
+    pub minion_hollow_palm: bool,
     pub base_flags: Vec<String>,
     pub add_flags: Vec<String>,
     pub add_skill_types: Vec<String>,
@@ -262,6 +265,7 @@ pub struct GrantedEffectDef {
     pub color: u8,
     pub hidden: bool,
     pub from_item: bool,
+    pub from_tree: bool,
     pub totem_id: u32,
     pub base_effectiveness: f64,
     pub incremental_effectiveness: f64,
@@ -454,6 +458,12 @@ impl GrantedEffectDef {
                     SkillModMapping::Mod { global_effect: Some(_), .. } | SkillModMapping::Flag { global_effect: Some(_), .. }
                 )
             })
+    }
+
+    pub fn accepts_socketed(&self, active: &GrantedEffectDef) -> bool {
+        !active.from_item
+            && type_expression_matches(&self.require_skill_types, active, false)
+            && !type_expression_matches(&self.exclude_skill_types, active, false)
     }
 
     pub fn can_support(&self, game: Game, active: &GrantedEffectDef) -> bool {
@@ -1260,7 +1270,19 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
             continue;
         }
         if line.starts_with("minionSkillSupport = ") {
-            eff.minion_uses_socketed_skills = true;
+            eff.minion_skill_support = extract_between(line, "\"", "\"").map(str::to_string);
+            continue;
+        }
+        if line.starts_with("minionUnarmedClass = ") {
+            eff.minion_unarmed_class = extract_between(line, "\"", "\"").map(str::to_string);
+            continue;
+        }
+        if line == "minionChecksWeapons = true," {
+            eff.minion_checks_weapons = true;
+            continue;
+        }
+        if line == "minionHollowPalm = true," {
+            eff.minion_hollow_palm = true;
             continue;
         }
         if line == "minionHasItemSet = true," {
@@ -1486,6 +1508,8 @@ fn parse_single_skill(id: &str, chunk: &str) -> GrantedEffectDef {
                 eff.support = true;
             } else if line.starts_with("fromItem = true,") {
                 eff.from_item = true;
+            } else if line.starts_with("fromTree = true,") {
+                eff.from_tree = true;
             } else if line == "hidden = true," {
                 eff.hidden = true;
             } else if let Some(v) = extract_num_field(line, "color = ") {
@@ -1720,7 +1744,7 @@ fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<Sk
         } else if line.starts_with("flag(") {
             for inner in line.split("flag(").skip(1) {
                 let name = extract_between(inner, "\"", "\"")
-                    .filter(|&name| matches!(name, "InflictExposure" | "LuckyHits") || is_conditional_buff(inner) || !has_unhandled_skill_tag(inner));
+                    .filter(|&name| matches!(name, "InflictExposure" | "LuckyHits" | "MaxBoostedUptimeRatio") || name.starts_with("DealNo") || is_conditional_buff(inner) || !has_unhandled_skill_tag(inner));
                 current_items.extend(name.map(|name| SkillModMapping::Flag {
                     name: name.to_string(),
                     global_effect: extract_global_effect(inner),
@@ -2152,7 +2176,8 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
                 tags.push(SkillModTag::PercentStat { stat, percent });
             }
             "MultiplierThreshold" => {
-                let var = extract_str_field(arg, "var = \"")?;
+                let any_charge = arg.contains("varList = { \"FrenzyCharge\", \"PowerCharge\", \"EnduranceCharge\" }");
+                let var = if any_charge { "TotalCharges".to_string() } else { extract_str_field(arg, "var = \"")? };
                 if arg.contains("RefractionMinimumValour") {
                     continue;
                 }

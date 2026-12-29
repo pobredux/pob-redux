@@ -5,6 +5,8 @@ use redux_mods::{CondId, EvalContext, ModParser, ModType, Modifier};
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 
+use crate::gem_level::{highest_level_at, is_default_attack, NATURAL_MAX_LEVEL};
+
 #[derive(Clone, Copy, Debug)]
 pub enum AttributeOrder {
     TwoHighestEqual,
@@ -113,6 +115,20 @@ pub(crate) fn has_influence(item: &Item, names: &[&str]) -> bool {
         .any(|i| names.iter().any(|n| i.to_ascii_lowercase().contains(n)))
 }
 
+pub(crate) fn squire_can_hold(game: Game, class: &str) -> bool {
+    SHIELDS.contains(&class) || class != "Talisman" && weapon_type(game, class).is_some_and(|kind| kind.melee)
+}
+
+fn slot_suffix(weapon_set: u32) -> &'static str {
+    match weapon_set {
+        2 => " Swap",
+        3 => " Set 3",
+        _ => "",
+    }
+}
+
+const SHAPESHIFT_ATTACKS: [&str; 3] = ["BearMaulPlayer", "WolfShredPlayer", "WyvernRendPlayer"];
+
 pub(crate) struct Hands {
     main: String,
     off: String,
@@ -122,11 +138,7 @@ pub(crate) struct Hands {
 
 impl Hands {
     pub(crate) fn of_set(build: &Build, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>, weapon_set: u32) -> Self {
-        let suffix = match weapon_set {
-            2 => " Swap",
-            3 => " Set 3",
-            _ => "",
-        };
+        let suffix = slot_suffix(weapon_set);
         let worn = |hand: &str| {
             let id = build.active_item_set_ref()?.slots.get(&format!("{hand}{suffix}"))?;
             build.items.get(id)
@@ -142,6 +154,47 @@ impl Hands {
         let off = if main == "Bow" && off == "Wand" { String::new() } else { off };
         let fights_as = (main == "None" && off.is_empty()).then(|| unarmed_style(build, tree)).flatten();
         Self { main, off, any_one_handed: worn("Weapon 1").is_some_and(counts_as_all), fights_as }
+    }
+
+    fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
+        let kind = |class: &str| weapon_type(Game::Poe2, class).map(|class| class.flag);
+        let (main_kind, off_kind) = (kind(&self.main), kind(&self.off));
+        let paired = main_kind.is_some() && main_kind == off_kind;
+        let off_in_use = off_kind.is_some() || SHIELDS.contains(&self.off.as_str());
+        let two_handed = self.main.starts_with("Two Hand");
+        let main = match main_kind.or(off_kind.filter(|_| self.main == "None")) {
+            None if self.main != "None" || weapon_set > 1 && self.off.is_empty() => vec![],
+            Some("Axe") if paired => vec!["PlayerDefaultAxeAxe"],
+            Some("Axe") if two_handed => vec!["PlayerDefault2HAxe"],
+            Some("Axe") => vec!["PlayerDefault1HAxe"],
+            Some("Bow") => vec!["PlayerDefaultBow"],
+            Some("Claw") if paired => vec!["PlayerDefaultClawClaw"],
+            Some("Claw") => vec!["PlayerDefaultClaw"],
+            Some("Crossbow") => vec!["PlayerDefaultCrossbow"],
+            Some("Dagger") if paired => vec!["PlayerDefaultDaggerDagger"],
+            Some("Dagger") => vec!["PlayerDefaultDagger"],
+            Some("Flail") if main_kind.is_some() => vec!["PlayerDefaultFlail"],
+            Some("Mace") if paired => vec!["PlayerDefaultMaceMace"],
+            Some("Mace") if two_handed => vec!["PlayerDefault2HMace"],
+            Some("Mace") => vec!["PlayerDefault1HMace"],
+            Some("Quarterstaff") => vec!["PlayerDefaultQuarterstaff"],
+            Some("Spear") if main_kind.is_some() && off_in_use => vec!["PlayerDefaultSpearOffHand", "PlayerDefaultSpearThrow"],
+            Some("Spear") if main_kind.is_some() => vec!["PlayerDefaultSpear", "PlayerDefaultSpearThrow"],
+            Some("Sword") if paired && self.off == "One Hand Sword" => vec!["PlayerDefaultSwordSword", "ParrySword"],
+            Some("Sword") if paired => vec!["PlayerDefaultSwordSword"],
+            Some("Sword") if two_handed => vec!["PlayerDefault2HSword"],
+            Some("Sword") if main_kind.is_some() && off_in_use => vec!["PlayerDefaultSwordShield"],
+            Some("Sword") => vec!["PlayerDefault1HSword"],
+            Some("Talisman") => vec!["WolfShred"],
+            _ if self.main == "None" => vec!["PlayerDefaultUnarmed"],
+            _ => vec![],
+        };
+        let off_hand = match self.off.as_str() {
+            "Buckler" | "Targe" => Some("Parry"),
+            "Crest Shield" | "Tower Shield" => Some("ShieldBlock"),
+            _ => None,
+        };
+        main.into_iter().map(|gem| ("Weapon 1", gem)).chain(off_hand.map(|gem| ("Weapon 2", gem))).collect()
     }
 
     pub(crate) fn can_use<'a>(
@@ -235,6 +288,32 @@ fn claimed_by_weapons(
         }
     }
     claims
+}
+
+fn relevel_tree_grants(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
+    let Some(skill_set) = build.active_skill_set_ref().filter(|_| build.game == Game::Poe2) else {
+        return;
+    };
+    let levels: Vec<(usize, u32)> = skill_set
+        .groups
+        .iter()
+        .enumerate()
+        .filter(|(_, group)| group.source.as_deref().is_some_and(|source| source.starts_with("Tree:")))
+        .filter_map(|(index, group)| {
+            let gem = group.gems.first()?;
+            let level = highest_level_at(skills.effects.get(&gem.skill_id)?, build.level).min(NATURAL_MAX_LEVEL);
+            (gem.level != level).then_some((index, level))
+        })
+        .collect();
+    if levels.is_empty() {
+        return;
+    }
+    let id = skill_set.id;
+    if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+        for (index, level) in levels {
+            set.groups[index].gems[0].level = level;
+        }
+    }
 }
 
 fn link_granted_groups(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
@@ -353,7 +432,11 @@ pub(crate) fn move_to_usable_sets(
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
 ) {
+    if build.weapon_sets_settled {
+        return;
+    }
     rename_staff_lightning_bolt(build);
+    relevel_tree_grants(build, skills);
     link_granted_groups(build, skills);
     lock_weapon_grants(build);
     let (Game::Poe2, Some(skill_set), Some(item_set)) =
@@ -403,16 +486,98 @@ pub(crate) fn move_to_usable_sets(
             moves.push((index, next));
         }
     }
-    if moves.is_empty() {
+    if !moves.is_empty() {
+        let id = skill_set.id;
+        if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+            for (index, next) in moves {
+                set.groups[index].excluded_weapon_sets = next;
+            }
+        }
+    }
+    grant_default_attacks(build, &hands, skills);
+}
+
+fn grant_default_attacks(build: &mut Cow<'_, Build>, hands: &[Hands], skills: &SkillDatabase) {
+    let Some(skill_set) = build.active_skill_set_ref() else { return };
+    let first_effect = |group: &redux_core::SocketGroup| {
+        let gem = group.gems.first()?;
+        let effect = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)?;
+        Some(effect.id.clone())
+    };
+    let owned: Vec<(Option<String>, &redux_core::SocketGroup)> =
+        skill_set.groups.iter().map(|group| (first_effect(group), group)).collect();
+    let mut granted = Vec::new();
+    for (set, hands) in (1u32..).zip(hands) {
+        let has = |id: &str| owned.iter().any(|(own, group)| own.as_deref() == Some(id) && group.weapon_set(set) == set);
+        for (hand, gem_id) in hands.default_attacks(set) {
+            let Some(effect) = skills.resolve_effect("", &format!("Metadata/Items/Gems/SkillGem{gem_id}"), None, "") else {
+                continue;
+            };
+            let chosen_form = hands.main == "Talisman" && hand == "Weapon 1" && SHAPESHIFT_ATTACKS.iter().any(|id| has(id));
+            if chosen_form || has(&effect.id) {
+                continue;
+            }
+            granted.push(redux_core::SocketGroup {
+                source: Some("Default Attack".to_string()),
+                slot: Some(format!("{hand}{}", slot_suffix(set))),
+                enabled: true,
+                main_active_skill: 1,
+                excluded_weapon_sets: [1, 2, 3].map(|other| other != set),
+                gems: vec![redux_core::Gem {
+                    skill_id: effect.id.clone(),
+                    name_spec: effect.name.clone(),
+                    level: highest_level_at(effect, build.level).min(NATURAL_MAX_LEVEL),
+                    count: 1,
+                    enabled: true,
+                    enable_global: [true, true],
+                    ..Default::default()
+                }],
+                ..Default::default()
+            });
+        }
+    }
+    let every_set = |group: &redux_core::SocketGroup| group.excluded_weapon_sets == [false; 3];
+    let grants = |group: &redux_core::SocketGroup, own: &str| {
+        (1u32..).zip(hands).any(|(set, hands)| {
+            (every_set(group) || group.weapon_set(set) == set)
+                && hands.default_attacks(set).iter().any(|(_, gem_id)| {
+                    let effect = skills.resolve_effect("", &format!("Metadata/Items/Gems/SkillGem{gem_id}"), None, "");
+                    effect.is_some_and(|effect| effect.id == own)
+                })
+        })
+    };
+    let ungranted: Vec<usize> = owned
+        .iter()
+        .enumerate()
+        .filter(|(_, (own, group))| {
+            group.source.is_none()
+                && own.as_deref().is_some_and(|own| skills.effects.get(own).is_some_and(is_default_attack) && !grants(group, own))
+        })
+        .map(|(index, _)| index)
+        .collect();
+    if granted.is_empty() && ungranted.is_empty() {
         return;
     }
     let id = skill_set.id;
-    let owned = build.to_mut();
-    if let Some(set) = owned.skill_sets.iter_mut().find(|set| set.id == id) {
-        for (index, next) in moves {
-            set.groups[index].excluded_weapon_sets = next;
+    if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+        for index in ungranted {
+            set.groups[index].keeps_own_level = true;
         }
+        set.groups.extend(granted);
     }
+}
+
+pub fn with_settled_weapon_sets(
+    build: &Build,
+    tree: Option<&PassiveTree>,
+    bases: Option<&ItemBaseIndex>,
+    skills: &SkillDatabase,
+) -> Build {
+    let mut settled = Cow::Borrowed(build);
+    move_to_usable_sets(&mut settled, tree, bases, skills);
+    let mut settled = settled.into_owned();
+    settled.weapon_sets_settled = true;
+    settled
 }
 
 struct GearState<'a> {
