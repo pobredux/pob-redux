@@ -66,8 +66,9 @@ fn weapon_set_lock_shares_propagates_unlocks_and_persists_in_poe2() {
     assert_eq!(find_slot(&after_replace, "Weapon 1 Swap")["itemId"], bow2_id);
     assert_eq!(find_slot(&after_replace, "Weapon 1")["lockedToAllSets"], true);
 
-    // XML round-trip keeps the shared itemId and infers lockedToAllSets automatically.
+    // XML round-trip keeps the shared itemId, infers lockedToAllSets automatically, and writes no custom tags.
     let xml = call(&engine, "save_build_xml", Value::Null)["xml"].as_str().unwrap().to_string();
+    assert!(!xml.contains("lockedToAllSets") && !xml.contains("unlockedWeapons"), "XML must remain pure PoB2 format");
     call(&engine, "load_build_xml", json!({ "xml": xml, "name": "Reloaded" }));
     let reloaded = call(&engine, "list_slots", Value::Null);
     assert_eq!(find_slot(&reloaded, "Weapon 1")["itemId"], find_slot(&reloaded, "Weapon 1 Swap")["itemId"]);
@@ -178,6 +179,80 @@ fn weapon_set_lock_shares_propagates_unlocks_and_persists_in_poe2() {
     let after_unequip = call(&engine, "list_slots", Value::Null);
     assert_eq!(find_slot(&after_unequip, "Weapon 1")["itemId"], 0);
     assert_eq!(find_slot(&after_unequip, "Weapon 1 Swap")["itemId"], 0);
+
+    // R1: Locking an incompatible offhand (shield) onto a bow swap errors cleanly and preserves state.
+    let mace_a = call(&engine, "equip_item_raw", json!({
+        "slot": "Weapon 1",
+        "text": "Rarity: Rare\nMace A\nWooden Club\nImplicits: 0\nAdds 6 to 10 Physical Damage"
+    }))["itemId"].as_i64().unwrap();
+    let shield_a = call(&engine, "equip_item_raw", json!({
+        "slot": "Weapon 2",
+        "text": "Rarity: Rare\nShield A\nSplintered Tower Shield\nImplicits: 0\n+20 to maximum Life"
+    }))["itemId"].as_i64().unwrap();
+    let swap_bow = call(&engine, "equip_item_raw", json!({
+        "slot": "Weapon 1 Swap",
+        "text": "Rarity: Rare\nSwap Bow\nCrude Bow\nImplicits: 0\nAdds 8 to 14 Physical Damage"
+    }))["itemId"].as_i64().unwrap();
+    assert!(engine.call("set_weapon_set_lock", &json!({ "slot": "Weapon 2", "locked": true })).is_err());
+    let after_r1 = call(&engine, "list_slots", Value::Null);
+    assert_eq!(find_slot(&after_r1, "Weapon 1")["itemId"], mace_a);
+    assert_eq!(find_slot(&after_r1, "Weapon 1 Swap")["itemId"], swap_bow);
+    assert_eq!(find_slot(&after_r1, "Weapon 2")["itemId"], shield_a);
+    assert_eq!(find_slot(&after_r1, "Weapon 2")["lockedToAllSets"], false);
+
+    // R6: Deleting a locked item clears both Weapon 1 and Weapon 1 Swap.
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
+    let locked_mace_res = call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
+    assert_eq!(find_slot(&locked_mace_res, "Weapon 1")["itemId"], mace_a, "re-locking must be idempotent");
+    assert_eq!(find_slot(&locked_mace_res, "Weapon 1 Swap")["itemId"], mace_a);
+    call(&engine, "delete_item", json!({ "itemId": mace_a }));
+    let after_del = call(&engine, "list_slots", Value::Null);
+    assert_eq!(find_slot(&after_del, "Weapon 1")["itemId"], 0);
+    assert_eq!(find_slot(&after_del, "Weapon 1 Swap")["itemId"], 0);
+    assert_eq!(find_slot(&after_del, "Weapon 1")["lockedToAllSets"], false);
+
+    // R8: Switching active weapon set 1 -> 2 -> 1 preserves lock state and item IDs.
+    let keep_bow = call(&engine, "equip_item_raw", json!({
+        "slot": "Weapon 1",
+        "text": "Rarity: Rare\nKeep Bow\nCrude Bow\nImplicits: 0\nAdds 10 to 16 Physical Damage"
+    }))["itemId"].as_i64().unwrap();
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
+    call(&engine, "set_weapon_set", json!({ "set": 2 }));
+    let on_set2 = call(&engine, "list_slots", Value::Null);
+    assert_eq!(find_slot(&on_set2, "Weapon 1")["itemId"], keep_bow);
+    assert_eq!(find_slot(&on_set2, "Weapon 1 Swap")["itemId"], keep_bow);
+    assert_eq!(find_slot(&on_set2, "Weapon 1")["lockedToAllSets"], true);
+    call(&engine, "set_weapon_set", json!({ "set": 1 }));
+
+    // R13/R14: Copying a non-active unlocked item set preserves unlock state; deleting cleans up.
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": false }));
+    let set2_id = call(&engine, "create_item_set", json!({ "title": "Set Two Locked" }))["activeItemSet"].as_i64().unwrap();
+    call(&engine, "equip_item", json!({ "slot": "Weapon 1", "itemId": keep_bow }));
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
+    let copy_from_1 = call(&engine, "copy_item_set", json!({ "id": 1, "title": "Copy Non-Active" }));
+    let copy_non_active_id = copy_from_1["activeItemSet"].as_i64().unwrap();
+    let copied_non_active = call(&engine, "list_slots", Value::Null);
+    assert_eq!(find_slot(&copied_non_active, "Weapon 1")["lockedToAllSets"], false);
+    call(&engine, "select_item_set", json!({ "id": set2_id }));
+    call(&engine, "delete_item_set", json!({ "id": copy_non_active_id }));
+
+    // R16: Dual-wield locked swap on Set 2 updates both sets cleanly.
+    let dw_a = call(&engine, "equip_item_raw", json!({
+        "slot": "Weapon 1",
+        "text": "Rarity: Rare\nDW Mace A\nWooden Club\nImplicits: 0\nAdds 7 to 11 Physical Damage"
+    }))["itemId"].as_i64().unwrap();
+    let dw_b = call(&engine, "equip_item_raw", json!({
+        "slot": "Weapon 2",
+        "text": "Rarity: Rare\nDW Mace B\nWooden Club\nImplicits: 0\nAdds 9 to 13 Physical Damage"
+    }))["itemId"].as_i64().unwrap();
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 2", "locked": true }));
+    call(&engine, "set_weapon_set", json!({ "set": 2 }));
+    let after_dw = call(&engine, "move_item", json!({ "itemId": dw_a, "from": "Weapon 1 Swap", "to": "Weapon 2 Swap", "copy": false }));
+    assert_eq!(find_slot(&after_dw, "Weapon 1")["itemId"], dw_b);
+    assert_eq!(find_slot(&after_dw, "Weapon 1 Swap")["itemId"], dw_b);
+    assert_eq!(find_slot(&after_dw, "Weapon 2")["itemId"], dw_a);
+    assert_eq!(find_slot(&after_dw, "Weapon 2 Swap")["itemId"], dw_a);
 
     let _ = std::fs::remove_dir_all(user_dir);
 }

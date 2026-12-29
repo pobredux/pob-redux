@@ -42,6 +42,7 @@
   import MercenaryPanel from "$lib/components/MercenaryPanel.svelte";
   import ContextMenu from "$lib/components/ContextMenu.svelte";
   import { isWickermanSlot, WICKERMAN_AREAS } from "$lib/equipment";
+  import { applyOptimisticWeaponLock, isWeaponSetSlot } from "$lib/weapon-lock";
   import { baseOption, statLabel, itemTypeLabel, slotLabel } from "$lib/pob-labels";
   import ItemCustomizationControls from "$lib/components/ItemCustomizationControls.svelte";
   import CardColumns from "$lib/components/CardColumns.svelte";
@@ -757,31 +758,7 @@
   async function toggleWeaponSetLock(slot: string, locked: boolean) {
     if (itemBusy) return;
     const prev = slotsResp;
-    if (prev) {
-      const canon = slot.replace(/ (Swap|Set 3)$/, "");
-      const clicked = prev.slots.find((s) => s.slot === slot);
-      const source = (clicked && clicked.itemId !== 0 ? clicked : prev.slots.find((s) => s.slot.replace(/ (Swap|Set 3)$/, "") === canon && s.itemId !== 0)) ?? null;
-      const keptId = clicked?.itemId ?? 0;
-      slotsResp = {
-        ...prev,
-        slots: prev.slots.map((s) => {
-          if (s.slot.replace(/ (Swap|Set 3)$/, "") !== canon) return s;
-          if (locked) {
-            return {
-              ...s,
-              lockedToAllSets: true,
-              ...(source ? { itemId: source.itemId, itemName: source.itemName, itemRarity: source.itemRarity } : {}),
-            };
-          }
-          const clearPeer = keptId !== 0 && s.slot !== slot && s.itemId === keptId;
-          return {
-            ...s,
-            lockedToAllSets: false,
-            ...(clearPeer ? { itemId: 0, itemName: null, itemRarity: null } : {}),
-          };
-        }),
-      };
-    }
+    if (prev) slotsResp = applyOptimisticWeaponLock(prev, slot, locked);
     const res = await build.run(async () => {
       const r = await engine.setWeaponSetLock(slot, locked);
       slotsResp = r;
@@ -1016,7 +993,7 @@
       />
     </span>
     <span class="sactions">
-      {#if game.current === "poe2" && /^(Weapon [12])( Swap| Set 3)?$/.test(s.slot) && (s.itemId !== 0 || s.lockedToAllSets)}
+      {#if game.current === "poe2" && isWeaponSetSlot(s.slot) && (s.itemId !== 0 || s.lockedToAllSets)}
         {const locked = $derived(!!s.lockedToAllSets)}
         {const tip = $derived(locked ? m.items_weapon_unlock() : m.items_weapon_lock())}
         <button

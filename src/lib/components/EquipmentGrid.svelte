@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { ItemInfo, SlotInfo, SocketGroup, WeaponSet, WeaponSetCount } from "$lib/engine.svelte";
   import { socketedGems, equipmentArea, PANEL_LAYOUT, panelRect, slotArtBase, socketPosition, trayLayout, visibleEquipment, weaponMinis, weaponSwapRect, type PanelRect } from "$lib/equipment";
+  import { isWeaponSetSlot } from "$lib/weapon-lock";
   import { m } from "$lib/paraglide/messages";
   import { slotLabel } from "$lib/pob-labels";
   import { socketArtUrls } from "$lib/item-art";
@@ -152,7 +153,7 @@
       <button class={["act", { on: slot.active }]} aria-pressed={slot.active} aria-label={tip} title={tip}
         onclick={() => onactive(slot.slot, !slot.active)}><Icon name="power" size={12} /></button>
     {/if}
-    {#if game === "poe2" && onweaponlock && /^(Weapon [12])( Swap| Set 3)?$/.test(slot.slot) && (item || slot.lockedToAllSets)}
+    {#if game === "poe2" && onweaponlock && isWeaponSetSlot(slot.slot) && (item || slot.lockedToAllSets)}
       {const locked = $derived(!!slot.lockedToAllSets)}
       {const tip = $derived(locked ? m.items_weapon_unlock() : m.items_weapon_lock())}
       <button class={["act wlock", { on: locked }]} type="button" aria-pressed={locked} aria-label={tip}
