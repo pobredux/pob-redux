@@ -200,6 +200,15 @@ pub(crate) fn count_charges<B: BreakdownSink>(
 }
 
 pub fn calculate<B: BreakdownSink>(base: &CalcedBase, overlay: &[Modifier], sink: &mut B) -> CalcOutput {
+    let together = calculate_with_mirages(base, overlay, sink);
+    CalcOutput {
+        hit_dps: together.hit_dps - together.mirage_hit_dps,
+        impale_dps: together.impale_dps - together.mirage_impale_dps,
+        ..together
+    }
+}
+
+fn calculate_with_mirages<B: BreakdownSink>(base: &CalcedBase, overlay: &[Modifier], sink: &mut B) -> CalcOutput {
     let boosted = heavy_stun_boost(base, overlay);
     let base = boosted.as_ref().unwrap_or(base);
     let normal = calculate_hands(base, overlay, sink);
@@ -307,6 +316,8 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
     };
     let hit_dps = per_hit(|o| o.hit_dps);
     let impale_dps = per_hit(|o| o.impale_dps);
+    let mirage_hit_dps = per_hit(|o| o.mirage_hit_dps);
+    let mirage_impale_dps = per_hit(|o| o.mirage_impale_dps);
     let strongest = |ailment: usize, f: fn(&CalcOutput) -> f64| {
         let (high, low) = (f(&main).max(f(&off)), f(&main).min(f(&off)));
         let top_share = if low <= 0.0 { 1.0 } else { (1.0 / off.hit_source.stack_limits[ailment].max(1.0)).min(1.0) };
@@ -354,6 +365,8 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         average_hit,
         hit_dps,
         impale_dps,
+        mirage_hit_dps,
+        mirage_impale_dps,
         poison_dps,
         burning_ground_dps,
         caustic_ground_dps,
@@ -2936,7 +2949,7 @@ fn calculate_hand<B: BreakdownSink>(
             * (1.0 + store.sum(ModType::Inc, s.duration, &ctx, sink) / 100.0).max(0.0)
             * store.more(s.duration, &ctx, sink);
         let totems = if skill.flags.contains(ModFlags::TOTEM) { ctx.stat_value(s.totems_summoned) } else { 1.0 };
-        let rate = hit_chance * speed * totems;
+        let rate = hit_chance * speed * totems * sequential_shots.unwrap_or(1.0);
         let configured = ctx.stat_value(s.mult_skill_stages);
         let fuses = if configured > 0.0 { configured } else { ((rate * duration).floor() + 1.0).min(limit) };
         ctx.set_stat_value(s.mult_skill_stages, fuses);
@@ -3086,7 +3099,11 @@ fn calculate_hand<B: BreakdownSink>(
             )
         }
     };
-    let projectile_hits = sequential_shots.unwrap_or(projectile_hits);
+    let projectile_hits = match sequential_shots {
+        Some(_) if fuse_explosion_time.is_some() => 1.0,
+        Some(shots) => shots,
+        None => projectile_hits,
+    };
     let whole_ticks = |t: SkillTicks| (t.duration * skill_duration_mod / t.period + 0.001).floor();
     let summoned_copies: Vec<(f64, f64)> = {
         let base_sum = |stat, sink: &mut B| store.sum(ModType::Base, stat, &ctx, sink);
@@ -3693,7 +3710,13 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     };
     let scorch = if base.game == Game::Poe1 {
-        let effect = 1.0 + store.sum(ModType::Inc, s.enemy_scorch_effect, &ailment_ctx, sink) / 100.0;
+        let mut inc = 0.0;
+        store.for_each_matching(s.enemy_scorch_effect, ModType::Inc, &ailment_ctx, |value, source| {
+            if !SKILL_SOURCES.contains(&source) {
+                inc += value;
+            }
+        });
+        let effect = 1.0 + inc / 100.0;
         let from_hits = store.largest_base(s.scorch_base, &ctx) * effect;
         let configured = if ctx.condition(conds.enemy_scorched) { base.combat.scorch_val } else { 0.0 };
         let stacks = if store.flag(s.scorch_can_stack, &ctx) { base.combat.scorch_stacks.clamp(1.0, 2.0) } else { 1.0 };
@@ -5098,6 +5121,8 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         (raw_combined, eff_hit_dps - if skill.no_hit_damage { 0.0 } else { impale_share }, total_dot_dps, eff_avg_hit)
     };
+    let mirage_share = summoned_copies / (1.0 + summoned_copies);
+    let out_impale_dps = if skill.no_hit_damage { 0.0 } else { impale_share };
     let resists_like_yours = [
         (s.enemy_fire_resist_equals_yours, fire_resist),
         (s.enemy_cold_resist_equals_yours, cold_resist),
@@ -5173,7 +5198,9 @@ fn calculate_hand<B: BreakdownSink>(
         heavy_stun_cycle,
         heavy_stun_duration,
         copied_damage,
-        impale_dps: if skill.no_hit_damage { 0.0 } else { impale_share },
+        impale_dps: out_impale_dps,
+        mirage_hit_dps: out_hit_dps * mirage_share,
+        mirage_impale_dps: out_impale_dps * mirage_share,
         mana_cost,
         life_cost,
         hit_dps: out_hit_dps,

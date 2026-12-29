@@ -78,6 +78,8 @@ pub struct CalcOutput {
     pub burning_ground_dps: f64,
     pub caustic_ground_dps: f64,
     pub total_dot_dps: f64,
+    pub mirage_hit_dps: f64,
+    pub mirage_impale_dps: f64,
     pub mirage_dot_dps: f64,
     pub combined_dps: f64,
     pub minion_combined_dps: f64,
