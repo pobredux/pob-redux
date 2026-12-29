@@ -592,7 +592,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   the item first: pick a variant, then **Add to build** without equipping, or choose a slot and
   **Add & equip**.
 - Clicking an item opens its detail in place of the database; the close button brings the database back. The detail
-  has quality, item level, prefixes and suffixes with tiers and rolls, modifiers, sockets, runes, anoints, corruption and more. Its header has **Save as
+  has quality, item level, prefixes and suffixes with tiers and rolls, modifiers, sockets, runes, anoints, corruption and more. In PoE2 it also has: **Base** on a unique that can be
+  Runeforged or Runemastered; **Catalyst** on jewels as well as rings and amulets; **Sanctify…** on a rare that is not corrupted
+  (a slider per modifier, 78% to 122%, and **Remove sanctification**); and **Vaal Unique Modifier…** on a unique, which adds one
+  of the Vaal modifiers or puts it in place of a modifier you pick, and marks the item corrupted. The game does not say which
+  unique can roll which Vaal modifier, so the list shows them all. Its header has **Save as
   template**, **Buy similar**, and a pop-out icon that opens the item in its own window. While that
   window is open, it switches to each item you click, equip or add. An equipped item has **Find
   upgrades on trade…**.

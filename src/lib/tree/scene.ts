@@ -103,6 +103,7 @@ export interface Scene {
   cmp: Set<number> | null;
   heat: TreePower | null;
   radii: JewelRadius[];
+  keystoneRadii: number[];
   unalloc: number;
 }
 
@@ -449,6 +450,21 @@ export function ringPlan(M: TreeModel | null, A: AssetStore | null, S: Scene, po
           ]
         : null;
     for (const c of centers) rings.push({ x: c.x, y: c.y, rad: radius, art: parts && { id: `${nodeId}:${c.x}:${c.y}`, parts }, color: "#e6e6ea", alpha: 0.25, width: 1 });
+  }
+  for (const index of S.keystoneRadii) {
+    const rad = S.radii[index - 1];
+    if (!rad) continue;
+    const parts: RingPart[] | null = A?.has("ShadedOuterRing")
+      ? [
+          ["ShadedOuterRing", rad.outer, -0.7],
+          ["ShadedOuterRingFlipped", rad.outer, 0.7],
+        ]
+      : null;
+    for (const id of S.alloc) {
+      const n = M.nodes.get(id);
+      if (n?.kind !== "keystone") continue;
+      rings.push({ x: n.x, y: n.y, rad: { ...rad, inner: 0 }, art: parts && { id: `keystone:${id}`, parts }, color: "#e6e6ea", alpha: 0.25, width: 1 });
+    }
   }
   // Hovered socket: the socketed jewel's radius, or every radius when empty.
   if (S.hover?.kind === "socket" && !S.hover.coin) {

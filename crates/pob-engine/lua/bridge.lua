@@ -2770,6 +2770,10 @@ M.get_tree_state = function()
 			}
 		end
 	end
+	local keystoneRadii = array({})
+	for _, leap in pairs(IS_POE2 and spec.intuitiveLeapLikeNodes or {}) do
+		if leap.from == "Keystone" then keystoneRadii[#keystoneRadii + 1] = leap.radiusIndex end
+	end
 	local coins = array({})
 	for _, slot in ipairs(build.itemsTab.orderedSlots or {}) do
 		if slot.slotName:match("^Prospero's Coin %d+$") then
@@ -2903,6 +2907,7 @@ M.get_tree_state = function()
 		overrides = overrides,
 		hiddenNodes = hiddenNodes,
 		sockets = sockets,
+		keystoneRadii = keystoneRadii,
 		coins = coins,
 		dynamicNodes = dynamic,
 		dynamicGroups = dynamicGroups,
@@ -9818,7 +9823,7 @@ function M._affix.applyEdit(item, tableName, index, modId, range, series)
 	local affix = { modId = modId, range = tonumber(range) or (main.defaultItemAffixQuality or 0.5) }
 	for _, flag in ipairs(itemLib.affixFlags or { "fractured" }) do affix[flag] = old[flag] end
 	item[tableName][index] = affix
-	item:Craft()
+	itemUtil.recraft(item)
 	itemUtil.commitItemEdit(item)
 end
 
@@ -9913,7 +9918,86 @@ function itemUtil.variantInfo(item)
 		end
 		picks[#picks + 1] = { value = slot.value and slot.value + versions or null, options = options }
 	end
-	return { names = strArray(itemUtil.choiceNames(item)), picks = picks }
+	return { names = strArray(itemUtil.choiceNames(item)), picks = picks, bases = itemUtil.baseChoices(item) }
+end
+
+-- Only database uniques carry the list, so a pasted or imported one gets it from PoB's crafts here.
+function itemUtil.baseChoices(item)
+	local source = item
+	if not (item.baseList and #item.baseList > 1) then
+		if not (IS_POE2 and item.rarity == "UNIQUE" and data.runeforgingCrafts[item.baseName]) then return null end
+		source = new("Item"):Item(item:BuildRaw())
+		itemLib.addRuneforgingBaseVariants(source)
+	end
+	if not (source.baseList and #source.baseList > 1) then return null end
+	return { value = source.selectedBase or 1, names = strArray(source.baseList) }
+end
+
+M.set_item_base_choice = function(p)
+	local item = itemUtil.requireItem(p)
+	local choices, value = itemUtil.baseChoices(item), tonumber(p.value)
+	if choices == null or not choices.names[value] then error("unknown base", 0) end
+	if not (item.baseList and #item.baseList > 1) then itemLib.addRuneforgingBaseVariants(item) end
+	item.selectedBase = value
+	item:NormaliseVariantSelections()
+	itemUtil.commitItemEdit(item)
+	return itemUtil.variantInfo(item)
+end
+
+function itemUtil.sanctifyInfo(item)
+	local lines = array({})
+	for _, section in ipairs({ "implicit", "explicit" }) do
+		for index, mod in ipairs(item[section .. "ModLines"]) do
+			local range = mod.range or main.defaultItemAffixQuality or 1
+			local rolled = itemLib.applyRange(mod.line, range, mod.valueScalar or 1)
+			if not mod.enchant and not mod.rune and not mod.line:find("^Grants Skill") and itemLib.applyRange(mod.line, range, mod.valueScalar or 1, 2) ~= rolled then
+				lines[#lines + 1] = { section = section, index = index, line = rolled, current = mod.corruptedRange or 1 }
+			end
+		end
+	end
+	return { available = IS_POE2 and item.rarity == "RARE" and not item.corrupted and not item.mirrored,
+		sanctified = item.sanctified == true, lines = lines }
+end
+
+M.sanctify_item = function(p)
+	local item = itemUtil.requireItem(p)
+	local info = itemUtil.sanctifyInfo(item)
+	if not info.available then error("only a rare item that is not corrupted or mirrored can be sanctified", 0) end
+	local known = {}
+	for _, line in ipairs(info.lines) do known[line.section .. line.index] = item[line.section .. "ModLines"][line.index] end
+	for _, roll in ipairs(p.rolls or {}) do
+		if not known[tostring(roll.section) .. tostring(roll.index)] or type(roll.value) ~= "number" or roll.value < 0.78 or roll.value > 1.22 then
+			error("invalid sanctified roll", 0)
+		end
+	end
+	for _, line in pairs(known) do line.corruptedRange = nil end
+	item.sanctified = not p.remove or nil
+	if not p.remove then
+		for _, roll in ipairs(p.rolls or {}) do
+			known[roll.section .. roll.index].corruptedRange = roll.value ~= 1 and roll.value or nil
+		end
+	end
+	itemUtil.commitItemEdit(item)
+	return { ok = true }
+end
+
+-- PoB's Craft() rebuilds the affix lines and drops their sanctified or corrupted rolls.
+function itemUtil.recraft(item)
+	local rolls = {}
+	local function key(line) return (line:gsub("[%d%.]+", "#")) end
+	for _, mod in ipairs(item.explicitModLines) do
+		if mod.corruptedRange then rolls[key(mod.line)] = mod.corruptedRange end
+	end
+	item:Craft()
+	for _, mod in ipairs(item.explicitModLines) do mod.corruptedRange = mod.corruptedRange or rolls[key(mod.line)] end
+end
+
+function itemUtil.vaalMods()
+	local out = {}
+	for modId, mod in pairs(data.itemMods.Exclusive or {}) do
+		if isValueInArray(mod.modTags or {}, "mutatedunique_vaal") and #mod > 0 and mod[1]:find("%a") then out[modId] = mod end
+	end
+	return out
 end
 
 M.item_variants = function(p)
@@ -10252,7 +10336,8 @@ end
 M.catalyst_info = function(p)
 	ensureBuild()
 	local item = itemUtil.requireItem(p)
-	local usable = (item.crafted or item.hasModTags) and item.base and (item.base.type == "Amulet" or item.base.type == "Ring")
+	local kind = item.base and item.base.type
+	local usable = (item.crafted or item.hasModTags) and (kind == "Amulet" or kind == "Ring" or (IS_POE2 and (kind == "Jewel" or item.canHaveCatalyst)))
 	return {
 		usable = usable and true or false,
 		names = strArray(itemUtil.catalystNames),
@@ -10297,6 +10382,7 @@ do
 			catalyst = M.catalyst_info(p), modifiers = lines,
 			shape = M.item_shape(p), crucible = M.item_crucible(p),
 			anoints = M.item_anoints(p), corruptions = M.item_corruptions(p),
+			sanctify = itemUtil.sanctifyInfo(item), vaalModifiers = IS_POE2 and item.rarity == "UNIQUE",
 			enchantable = M.item_enchants(p).available,
 			canCopyAnoints = item.canBeAnointed == true or item.base.type == "Amulet",
 			canCopyAugments = IS_POE2 and (item.base.socketLimit or 0) > 0,
@@ -10357,6 +10443,13 @@ do
 		local item = itemUtil.requireItem(p)
 		local words = {}
 		for word in tostring(p.query or ""):lower():gmatch("%S+") do words[#words + 1] = word end
+		if p.source == "VAAL" then
+			local result = array({})
+			for modId, mod in pairs(itemUtil.vaalMods()) do result[#result + 1] = { id = modId, label = table.concat(mod, " / "), level = null } end
+			local function words(o) return (o.label:gsub("^%A+", "")) .. "\0" .. o.id end
+			table.sort(result, function(a, b) return words(a) < words(b) end)
+			return { options = result, total = #result }
+		end
 		return M._modifierPopup(item, function(c)
 			local result = array({})
 			for i, entry in ipairs(M._modifierList(c, p.source, p.implicit == true)) do
@@ -10375,7 +10468,7 @@ do
 		local item = itemUtil.requireItem(p)
 		local setters = { props = M.set_item_props, rune = M.set_item_rune, variant = M.set_item_variant,
 			shape = M.set_item_shape, crucible = M.set_item_crucible, enchant = M.set_item_enchant,
-			anoint = M.set_item_anoint, corruption = M.corrupt_item }
+			anoint = M.set_item_anoint, corruption = M.corrupt_item, sanctify = M.sanctify_item, base = M.set_item_base_choice }
 		local selectedRolls
 		if p.operation == "affix" then
 			local tableName, index = M._affix.resolveSlot(item, p)
@@ -10432,6 +10525,22 @@ do
 						if at then item.implicitModLines[at + i - 1] = modLine else table.insert(item.implicitModLines, modLine) end
 					end
 				end
+			elseif p.operation == "vaal_modifier" then
+				local mod = itemUtil.vaalMods()[p.modId]
+				if not mod or item.rarity ~= "UNIQUE" then error("unknown Vaal modifier", 0) end
+				local at = #item.explicitModLines + 1
+				if p.replaces ~= nil then
+					at = tonumber(p.replaces)
+					if not item.explicitModLines[at] then error("unknown modifier", 0) end
+					table.remove(item.explicitModLines, at)
+				end
+				for i, line in ipairs(mod) do
+					local range = main.defaultItemAffixQuality or 0.5
+					-- A roll from minus to plus has 0 in the middle, which PoB reads as no modifier.
+					if line:find("(-", 1, true) then range = (line:find("reduced") or line:find("slower")) and 0 or 1 end
+					table.insert(item.explicitModLines, at + i - 1, { line = line, modTags = mod.modTags, mutated = true, range = range })
+				end
+				item.corrupted = true
 			elseif p.operation == "add_modifier" then
 				if p.source then
 					local entry = M._modifierPopup(item, function(c) return M._modifierList(c, p.source)[tonumber(p.modId) or 0] end)

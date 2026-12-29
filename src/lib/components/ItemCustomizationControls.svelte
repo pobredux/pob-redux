@@ -86,6 +86,12 @@
     {/each}
   {/if}
 
+  {#if data.variants.bases}
+    <label class="label" for="item-base-choice">{m.items_base_choice()}</label>
+    <select id="item-base-choice" class="select" value={data.variants.bases.value} onchange={(e) => onchange({ operation: "base", value: Number(e.currentTarget.value) })}>
+      {#each data.variants.bases.names as name, i}<option value={i + 1}>{name}</option>{/each}
+    </select>
+  {/if}
   {#if variantPicks.length > 0}
     <div class="label">{m.items_variants()}</div>
     {#each variantPicks as pick (pick.number)}

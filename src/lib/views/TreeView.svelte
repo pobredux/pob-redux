@@ -774,6 +774,7 @@
       cmp: pathView ? pathView.goal : compareAlloc,
       heat: powerOn && power !== null ? power : null,
       radii: jewelRadii,
+      keystoneRadii: build.tree?.keystoneRadii ?? [],
       unalloc: powerOn ? 1 : UNALLOC_ALPHA[ui.treeUnalloc],
     };
   }

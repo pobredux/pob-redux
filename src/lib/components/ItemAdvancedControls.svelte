@@ -5,6 +5,8 @@
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import EnchantDialog from "./EnchantDialog.svelte";
+  import SanctifyDialog from "./SanctifyDialog.svelte";
+  import VaalModifierDialog from "./VaalModifierDialog.svelte";
   import SearchSelect from "./SearchSelect.svelte";
 
   let { data, target, busy, onchange }: {
@@ -22,6 +24,8 @@
   const corruptInfo = $derived(data.corruptions);
   const enchantable = $derived(data.enchantable);
   let enchantOpen = $state(false);
+  let sanctifyOpen = $state(false);
+  let vaalOpen = $state(false);
   let error = $state<string | null>(null);
   let alive = true;
   onDestroy(() => { alive = false; });
@@ -143,6 +147,12 @@
     {/if}
     {#if corruptInfo?.corruptible || corruptInfo?.corrupted}
       <button class="btn sm" onclick={openCorrupt}>{corruptInfo.corrupted ? m.items_corrupted_modify() : m.items_corrupt()}</button>
+    {/if}
+    {#if data.sanctify.available}
+      <button class="btn sm" onclick={() => (sanctifyOpen = true)}>{data.sanctify.sanctified ? m.items_sanctified_modify() : m.items_sanctify()}</button>
+    {/if}
+    {#if data.vaalModifiers}
+      <button class="btn sm" onclick={() => (vaalOpen = true)}>{m.items_vaal_modifier()}…</button>
     {/if}
     {#if crucible && !crucibleShown}
       <button class="btn sm" onclick={() => (crucibleOpen = true)}>{m.items_crucible_open()}</button>
@@ -314,6 +324,12 @@
 {#if error}<p class="err" role="alert">{error}</p>{/if}
 {#if enchantOpen}
   <EnchantDialog {target} revision={data.raw} {busy} {onchange} onclose={() => (enchantOpen = false)} />
+{/if}
+{#if sanctifyOpen}
+  <SanctifyDialog info={data.sanctify} {busy} {onchange} onclose={() => (sanctifyOpen = false)} />
+{/if}
+{#if vaalOpen}
+  <VaalModifierDialog {target} modifiers={data.modifiers} {busy} {onchange} onclose={() => (vaalOpen = false)} />
 {/if}
 
 <style>
