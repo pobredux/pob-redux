@@ -1,4 +1,5 @@
 use redux_core::Game;
+use redux_mods::store::{BUFF_SOURCES, SKILL_SOURCES};
 use redux_mods::{
     Ally, ALLIES,
     BreakdownSink, EvalContext, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, WellKnownConds,
@@ -1958,7 +1959,7 @@ fn calculate_hand<B: BreakdownSink>(
     let character_sap_inc: f64 = {
         let mut inc = 0.0;
         store.for_each_matching(s.enemy_sap_effect, ModType::Inc, &ctx, |value, source| {
-            if !redux_mods::store::SKILL_SOURCES.contains(&source) {
+            if !SKILL_SOURCES.contains(&source) {
                 inc += value;
             }
         });
@@ -2915,7 +2916,7 @@ fn calculate_hand<B: BreakdownSink>(
                     .mod_db
                     .slice(stat)
                     .iter()
-                    .filter(|m| m.ty == ModType::Inc && !redux_mods::store::SKILL_SOURCES.contains(&m.source_id) && m.applies(&ctx))
+                    .filter(|m| m.ty == ModType::Inc && !SKILL_SOURCES.contains(&m.source_id) && m.applies(&ctx))
                     .map(|m| m.value)
                     .sum(),
             };
@@ -3205,9 +3206,13 @@ fn calculate_hand<B: BreakdownSink>(
     warcry_ctx.flags = ModFlags::empty();
     warcry_ctx.keyword_flags = redux_mods::KeywordFlags::WARCRY;
     let mut shared_warcry_speed = 0.0;
+    let mut warcry_speed_from_buffs = 0.0;
     store.for_each_matching(s.warcry_speed, ModType::Inc, &warcry_ctx, |value, source| {
-        if !(400_000..450_000).contains(&source) {
+        if !SKILL_SOURCES.contains(&source) {
             shared_warcry_speed += value;
+        }
+        if BUFF_SOURCES.contains(&source) {
+            warcry_speed_from_buffs += value;
         }
     });
     let warcry_uptime = |warcry: &crate::skill_eval::EmpoweringWarcry, required: ModFlags| {
@@ -3215,7 +3220,7 @@ fn calculate_hand<B: BreakdownSink>(
             return 0.0;
         }
         let buffed = sands_of_time_inc + if has_onslaught { (20.0 * onslaught_scale).floor() } else { 0.0 };
-        let shared = if warcry.in_other_weapon_set { 0.0 } else { shared_warcry_speed };
+        let shared = if warcry.in_other_weapon_set { warcry_speed_from_buffs } else { shared_warcry_speed };
         let warcry_speed = (1.0 + (warcry.speed_inc + shared + buffed) / 100.0) * warcry.speed_more * action_speed_mult;
         let cycle = (warcry.cooldown + warcry.cast_time / warcry_speed.max(0.05)).max(0.01);
         let speed = skill.combined_speed.unwrap_or(speed);
@@ -3683,7 +3688,7 @@ fn calculate_hand<B: BreakdownSink>(
         let own_hit_shocks = !store.flag(s.cannot_shock, &ctx) && store.flag(s.checks_highest_damage, &ctx);
         let mut inc = 0.0;
         store.for_each_matching(s.enemy_shock_effect, ModType::Inc, &unscoped, |value, source| {
-            if own_hit_shocks || !redux_mods::store::SKILL_SOURCES.contains(&source) {
+            if own_hit_shocks || !SKILL_SOURCES.contains(&source) {
                 inc += value;
             }
         });
@@ -3691,7 +3696,7 @@ fn calculate_hand<B: BreakdownSink>(
             let improved = store.highest(s.mana_shock_share, &ctx);
             let share = if improved > 0.0 { improved / 100.0 } else { 1.0 };
             store.for_each_matching(s.mana, ModType::Inc, &unscoped, |value, source| {
-                if !redux_mods::store::SKILL_SOURCES.contains(&source) {
+                if !SKILL_SOURCES.contains(&source) {
                     inc += (value * share).floor();
                 }
             });

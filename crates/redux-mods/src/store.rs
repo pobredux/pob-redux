@@ -166,6 +166,7 @@ impl ModDb {
     }
 }
 
+pub const BUFF_SOURCES: std::ops::Range<u32> = 300_000..350_000;
 pub const SKILL_SOURCES: std::ops::Range<u32> = 400_000..450_000;
 pub const TRIGGER_BONUS_SOURCE: u32 = 440_000;
 

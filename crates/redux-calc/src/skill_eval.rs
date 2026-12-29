@@ -4,6 +4,7 @@ use redux_core::{Build, Game, Item};
 use redux_data::{
     mapped_value, mod_cache::SOCKETED_GEM, HIDDEN_MINION, ActorLevel, GemInfo, GrantedEffectDef, ItemBaseDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag,
 };
+use redux_mods::store::BUFF_SOURCES;
 use redux_mods::{
     normalize_numbers, CondId, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModTag, ModType,
     Modifier, NoopBreakdown, StatId,
@@ -604,7 +605,7 @@ pub(crate) fn apply_global_auras_and_buffs(
             mod_db.add(Modifier::new(parser.stats.can_gain_rage, ModType::Flag, 1.0).with_source(350_000));
         }
         if grants_flag(build, skills, held, grp, "Condition:CanWither") {
-            mod_db.add(Modifier::new(s.can_wither, ModType::Flag, 1.0).with_source(300_000 + (g_idx as u32) * 100));
+            mod_db.add(Modifier::new(s.can_wither, ModType::Flag, 1.0).with_source(BUFF_SOURCES.start + (g_idx as u32) * 100));
         }
         let mut group_bm = global_bm;
         let mut group_res_mult = 1.0f64;
@@ -1107,7 +1108,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     );
                 }
             }
-            let src_id = 300_000 + (g_idx as u32) * 100 + gem_idx as u32;
+            let src_id = BUFF_SOURCES.start + (g_idx as u32) * 100 + gem_idx as u32;
             let granted_by_supports = active_candidates(build, skills, grp)
                 .0
                 .into_iter()
