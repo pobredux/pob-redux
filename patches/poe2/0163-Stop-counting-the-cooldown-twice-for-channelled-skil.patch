@@ -1,0 +1,137 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 20:24:11 -0800
+Subject: [PATCH] Stop counting the cooldown twice for channelled skills
+
+---
+ src/Modules/CalcOffence.lua | 36 ++++++++++++++++++++++++------------
+ 1 file changed, 24 insertions(+), 12 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 5565a3fa2..d2860e9ca 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -801,7 +801,7 @@ local function calcTimedStrikeBoosts(activeSkill, output, breakdown, strikesPerU
+ 		return
+ 	end
+ 	local mods, cfg = activeSkill.skillModList, activeSkill.skillCfg
+-	local useTime = types[SkillType.Channel] and output.ChannelTime or strikesPerUse / output.Speed
++	local useTime = types[SkillType.Channel] and (output.ChannelInterval or output.ChannelTime) or strikesPerUse / output.Speed
+ 	local function boostUptime(name)
+ 		local rate = mods:Sum("BASE", cfg, name.."BoostRate")
+ 		if rate == 0 then
+@@ -873,7 +873,7 @@ local function calcAncestorStrikes(activeSkill, output, breakdown, strikesPerUse
+ 	local repeatInterval, channelTime
+ 	local coverage = 1
+ 	if types[SkillType.Channel] then
+-		useTime = output.ChannelTime or useTime
++		useTime = output.ChannelInterval or output.ChannelTime or useTime
+ 		if types[SkillType.Sustained] and activeSkill.skillData.sustainTimeMultiplier then
+ 			local sustainTime = activeSkill.skillData.sustainTimeMultiplier * (output.ChannelAttackTime or 1 / output.Speed)
+ 			channelTime = mods:Sum("BASE", cfg, "Multiplier:ChannellingTime")
+@@ -885,7 +885,7 @@ local function calcAncestorStrikes(activeSkill, output, breakdown, strikesPerUse
+ 			end
+ 			coverage = m_min(output.AncestralSpiritChannelTime / (repeatInterval or useTime), 1)
+ 		else
+-			output.AncestralSpiritChannelTime = useTime
++			output.AncestralSpiritChannelTime = output.ChannelTime or useTime
+ 		end
+ 	end
+ 	local uptime = guaranteed and 1 or m_min((cooldown > 0 and useTime / cooldown or 0) + alternateUptime, 1)
+@@ -3862,6 +3862,11 @@ local function calcOffence(env, actor, activeSkill)
+ 			if globalOutput.Cooldown then
+ 				output.Cooldown = globalOutput.Cooldown
+ 				if not skillModList:Flag(skillCfg, "CooldownDoesNotLimitSkillSpeed") then
++					if activeSkill.skillTypes[SkillType.Channel] and not skillData.triggered then
++						-- The cooldown limits how often the skill is used, not how long each channel takes
++						output.SpeedBeforeCooldown = output.Speed
++						output.ChannelInterval = output.ChannelTime and m_max(output.ChannelTime, output.Cooldown)
++					end
+ 					output.Speed = m_min(output.Speed, 1 / output.Cooldown * output.Repeats)
+ 				end
+ 			end
+@@ -4042,11 +4047,11 @@ local function calcOffence(env, actor, activeSkill)
+ 			output.HitTime = m_max(output.Time, globalOutput.DetonationTime / globalOutput.ActiveEarthquakeLimit)
+ 			output.HitSpeed = 1 / output.HitTime
+ 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
+-			output.HitTime = output.Time * skillData.hitTimeMultiplier
++			output.HitTime = (output.SpeedBeforeCooldown and 1 / output.SpeedBeforeCooldown or output.Time) * skillData.hitTimeMultiplier
+ 			if skillFlags.channelRelease and skillData.minChannelTime then
+ 				output.HitTime = m_max(output.HitTime, skillData.minChannelTime)
+ 			end
+-			if output.Cooldown and skillData.triggered then
++			if output.Cooldown and (skillData.triggered or output.SpeedBeforeCooldown) then
+ 				output.HitSpeed = 1 / (m_max(output.HitTime, output.Cooldown))
+ 			elseif output.Cooldown and not skillFlags.channelRelease then
+ 				output.HitSpeed = 1 / (output.HitTime + output.Cooldown)
+@@ -4075,6 +4080,9 @@ local function calcOffence(env, actor, activeSkill)
+ 		combineStat("HitChance", "AVERAGE")
+ 		combineStat("AccuracyHitChanceUncapped", "AVERAGE")
+ 		combineStat("Speed", "HARMONICMEAN")
++		if (output.MainHand.SpeedBeforeCooldown or output.OffHand.SpeedBeforeCooldown) then
++			combineStat("SpeedBeforeCooldown", "HARMONICMEAN")
++		end
+ 		if skillData.sustainTimeMultiplier and skillData.castTimeOverridesAttackTime then
+ 			combineStat("ChannelAttackTime", "AVERAGE")
+ 		end
+@@ -4125,12 +4133,13 @@ local function calcOffence(env, actor, activeSkill)
+ 		end
+ 		if skillData.channelTimeMultiplier then
+ 			local minTime = skillData.minChannelTime or 0
+-			local channelTime = output.Speed
++			local channelTime = output.SpeedBeforeCooldown or output.Speed
+ 			if skillData.channelTimeOverride then
+ 				channelTime = 1 / skillData.channelTimeOverride
+ 			end
+ 			output.ChannelTime = m_max(skillData.channelTimeMultiplier / channelTime, minTime)
+-			output.ChannelSpeed = output.Speed or output.Time
++			output.ChannelSpeed = output.SpeedBeforeCooldown or output.Speed or output.Time
++			output.ChannelInterval = output.SpeedBeforeCooldown and m_max(output.ChannelTime, output.Cooldown)
+ 		end
+ 		if breakdown then
+ 			if skillFlags.bothWeaponAttack then
+@@ -4156,11 +4165,11 @@ local function calcOffence(env, actor, activeSkill)
+ 		elseif skillData.timeOverride and not skillData.triggeredOnDeath then
+ 			output.Time = skillData.timeOverride
+ 		elseif skillData.hitTimeMultiplier and output.Time and not skillData.triggeredOnDeath then
+-			output.HitTime = output.Time * skillData.hitTimeMultiplier
++			output.HitTime = (output.SpeedBeforeCooldown and 1 / output.SpeedBeforeCooldown or output.Time) * skillData.hitTimeMultiplier
+ 			if skillFlags.channelRelease and skillData.minChannelTime then
+ 				output.HitTime = m_max(output.HitTime, skillData.minChannelTime)
+ 			end
+-			if output.Cooldown and skillData.triggered then
++			if output.Cooldown and (skillData.triggered or output.SpeedBeforeCooldown) then
+ 				output.HitSpeed = 1 / (m_max(output.HitTime, output.Cooldown))
+ 			elseif output.Cooldown then
+ 				output.HitSpeed = 1 / (output.HitTime + output.Cooldown)
+@@ -4227,7 +4236,7 @@ local function calcOffence(env, actor, activeSkill)
+ 				local attackTime = output.ChannelTime or 1 / castRate
+ 				local cooldown = m_min((barrage.cooldown or 0) + attackTime * barrage.cooldownPercentOfAttackTime / 100, barrage.maximumCooldown or m_huge)
+ 				cooldown = cooldown / calcLib.mod(value.skillModList, value.skillCfg, "CooldownRecovery")
+-				uptime = m_min((output.ChannelTime or output.Time) / cooldown, 1)
++				uptime = m_min((output.ChannelInterval or output.ChannelTime or output.Time) / cooldown, 1)
+ 				break
+ 			end
+ 		end
+@@ -4264,16 +4273,19 @@ local function calcOffence(env, actor, activeSkill)
+ 			if m_floor(skillData.hitTimeMultiplier) ~= skillData.hitTimeMultiplier then
+ 				t_insert(breakdown.HitTime, s_format(colorCodes.CUSTOM.."NOTE: First stage has a %.2fx channel time multiplier", skillData.hitTimeMultiplier - m_floor(skillData.hitTimeMultiplier)))
+ 			end
++			local useTime = output.SpeedBeforeCooldown and 1 / output.SpeedBeforeCooldown or output.Time
+ 			if isAttack then
+-				t_insert(breakdown.HitTime, s_format("%.2f ^8(attack time)", output.Time))
++				t_insert(breakdown.HitTime, s_format("%.2f ^8(attack time)", useTime))
+ 			else
+-				t_insert(breakdown.HitTime, s_format("%.2f ^8(cast time)", output.Time))
++				t_insert(breakdown.HitTime, s_format("%.2f ^8(cast time)", useTime))
+ 			end
+ 			t_insert(breakdown.HitTime, s_format("x %.2f ^8(channel time multiplier)", skillData.hitTimeMultiplier))
+ 			t_insert(breakdown.HitTime, s_format("= %.2f", output.HitTime))
+ 			breakdown.HitSpeed = { }
+ 			if output.Cooldown and skillData.triggered then
+ 				t_insert(breakdown.HitSpeed, s_format("1 / min(%.2f, %.2f) ^8min(hit time, cooldown)", output.HitTime, output.Cooldown))
++			elseif output.SpeedBeforeCooldown then
++				t_insert(breakdown.HitSpeed, s_format("1 / max(%.2f, %.2f) ^8max(hit time, cooldown)", output.HitTime, output.Cooldown))
+ 			elseif output.Cooldown then
+ 				t_insert(breakdown.HitSpeed, s_format("1 / (%.2f + %.2f) ^8(hit time + cooldown)", output.HitTime, output.Cooldown))
+ 			else

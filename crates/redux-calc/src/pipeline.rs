@@ -4376,10 +4376,13 @@ fn calculate_hand<B: BreakdownSink>(
             let repeats = barrage.repeats + barrage.repeats_per_charge * spent;
             let channel_time = skill.has_own_channel_time.then(|| {
                 let casts = if let Some(HitCadence::Casts(casts)) = skill.cadence { casts } else { 1.0 };
-                (casts / speed).max(skill.min_channel_time)
+                let limited = base.game == Game::Poe2 && !skill.is_triggered && speed < raw_speed;
+                let (channel_speed, wait) = if limited { (raw_speed, use_interval) } else { (speed, 0.0) };
+                let channel_time = (casts / channel_speed).max(skill.min_channel_time);
+                (channel_time, channel_time.max(wait))
             });
-            let use_time = channel_time.unwrap_or(1.0 / speed);
-            let attack_time = channel_time.unwrap_or(1.0 / raw_speed);
+            let use_time = channel_time.map_or(1.0 / speed, |(_, interval)| interval);
+            let attack_time = channel_time.map_or(1.0 / raw_speed, |(channel, _)| channel);
             let cooldown = (barrage.cooldown + attack_time * barrage.cooldown_per_attack_time)
                 .min(barrage.max_cooldown)
                 / barrage.recovery;
