@@ -355,9 +355,9 @@
   .act.wlock.on { opacity: 1; color: var(--fg-0); }
   .cell:hover .act.wlock, .cell.keyboard .act.wlock, .act.wlock:focus-visible { opacity: 1; }
   .act.wlock:disabled { cursor: var(--cursor-arrow, default); opacity: 0.45; }
-  .cell.mini .act.wlock { left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); z-index: 1; }
+  .cell.mini .act.wlock { left: 50%; right: auto; top: auto; bottom: 2px; transform: translateX(-50%); z-index: 1; }
   @container (max-width: 40px) {
-    .act.wlock { left: 50%; top: 50%; right: auto; bottom: auto; transform: translate(-50%, -50%); z-index: 1; }
+    .act.wlock { left: 50%; right: auto; top: auto; bottom: 2px; transform: translateX(-50%); z-index: 1; }
   }
   .socket-overlay { visibility: hidden; pointer-events: none; }
   .cell:hover .socket-overlay, .cell.keyboard .socket-overlay { visibility: visible; }

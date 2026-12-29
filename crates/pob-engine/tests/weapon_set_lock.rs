@@ -73,17 +73,35 @@ fn weapon_set_lock_shares_propagates_unlocks_and_persists_in_poe2() {
     assert_eq!(find_slot(&reloaded, "Weapon 1")["itemId"], find_slot(&reloaded, "Weapon 1 Swap")["itemId"]);
     assert_eq!(find_slot(&reloaded, "Weapon 1")["lockedToAllSets"], true);
 
-    // Unlock keeps the same itemId initially, but swapping Set 2 no longer touches Set 1.
+    // Unlock keeps the item in the clicked slot and clears the shared peer slot(s).
     let unlocked = call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": false }));
     assert_eq!(find_slot(&unlocked, "Weapon 1")["lockedToAllSets"], false);
-    let w1_before = find_slot(&unlocked, "Weapon 1")["itemId"].as_i64().unwrap();
+    assert_eq!(find_slot(&unlocked, "Weapon 1")["itemId"], bow2_id);
+    assert_eq!(find_slot(&unlocked, "Weapon 1 Swap")["itemId"], 0, "unlock must remove shared item from peer slot");
+    assert_eq!(unlocked["cleared"], json!(["Weapon 1 Swap"]));
+
+    // Reloading XML after unlock stays unlocked naturally because the peer slot is empty.
+    let unlocked_xml = call(&engine, "save_build_xml", Value::Null)["xml"].as_str().unwrap().to_string();
+    call(&engine, "load_build_xml", json!({ "xml": unlocked_xml, "name": "Reloaded Unlocked" }));
+    let reloaded_unlocked = call(&engine, "list_slots", Value::Null);
+    assert_eq!(find_slot(&reloaded_unlocked, "Weapon 1")["itemId"], bow2_id);
+    assert_eq!(find_slot(&reloaded_unlocked, "Weapon 1 Swap")["itemId"], 0);
+    assert_eq!(find_slot(&reloaded_unlocked, "Weapon 1")["lockedToAllSets"], false);
+
+    // Re-lock and unlock from Weapon 1 Swap -> keeps Weapon 1 Swap, clears Weapon 1.
+    call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1", "locked": true }));
+    let unlocked_swap = call(&engine, "set_weapon_set_lock", json!({ "slot": "Weapon 1 Swap", "locked": false }));
+    assert_eq!(find_slot(&unlocked_swap, "Weapon 1")["itemId"], 0);
+    assert_eq!(find_slot(&unlocked_swap, "Weapon 1 Swap")["itemId"], bow2_id);
+    assert_eq!(find_slot(&unlocked_swap, "Weapon 1 Swap")["lockedToAllSets"], false);
+
     let set2_bow = call(
         &engine,
         "equip_item_raw",
         json!({ "slot": "Weapon 1 Swap", "text": "Rarity: Rare\nSet2 Bow\nCrude Bow\nImplicits: 0\nAdds 5 to 12 Physical Damage" }),
     );
     let after_split = call(&engine, "list_slots", Value::Null);
-    assert_eq!(find_slot(&after_split, "Weapon 1")["itemId"], w1_before);
+    assert_eq!(find_slot(&after_split, "Weapon 1")["itemId"], 0);
     assert_eq!(find_slot(&after_split, "Weapon 1 Swap")["itemId"], set2_bow["itemId"]);
 
     // New build clears session unlock overrides cleanly.

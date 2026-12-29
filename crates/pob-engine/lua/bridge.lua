@@ -5607,6 +5607,24 @@ M.set_weapon_set_lock = function(p)
 		gemUtil.dropUnusableSets(true)
 	else
 		itemUtil.unlockedWeapons[setId][canon] = true
+		local keptId = (tab.slots[slotName] and tab.slots[slotName].selItemId) or 0
+		if keptId ~= 0 then
+			for _, m in ipairs(members) do
+				local peer = tab.slots[m]
+				if m ~= slotName and peer and (peer.selItemId or 0) == keptId then
+					peer:SetSelItemId(0)
+					if tab.activeItemSet and tab.activeItemSet[m] then
+						tab.activeItemSet[m].selItemId = 0
+					end
+					cleared[#cleared + 1] = m
+				end
+			end
+			if #cleared > 0 then
+				tab:AddUndoState()
+				refresh()
+				gemUtil.dropUnusableSets(true)
+			end
+		end
 	end
 	local res = M.list_slots()
 	if #cleared > 0 then res.cleared = cleared end
