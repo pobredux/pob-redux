@@ -63,6 +63,8 @@ const intents: [string, string][] = [
   ["compare the items I copied in game", "get_copied_items"],
   ["compare my build with this other build", "compare_build"],
   ["copy the config from another build", "copy_config"],
+  ["lock my weapon to all weapon sets", "set_weapon_set_lock"],
+  ["suggest weapon swap passive nodes", "suggest_weapon_swap"],
 ];
 for (const [query, want] of intents) {
   if (!defs.some((d) => d.name === want) && !CORE.has(want)) continue;

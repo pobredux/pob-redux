@@ -92,6 +92,8 @@ class UiStore {
   newBuildOpen = $state(false);
   newBuildFolder = $state<string | null>(null);
   jump = $state<Jump | null>(null);
+  notice = $state<{ id: number; text: string } | null>(null);
+  private noticeSeq = 0;
   openFileAsked = $state(false);
 
   private systemLight = window.matchMedia("(prefers-color-scheme: light)");
@@ -415,6 +417,14 @@ class UiStore {
     document.documentElement.dataset.theme = effective;
     // Each theme has its own ramp, so the lift has to be recomputed with it.
     this.applyContrast();
+  }
+
+  notify(text: string) {
+    this.notice = { id: ++this.noticeSeq, text };
+  }
+
+  clearNotice(id?: number) {
+    if (id == null || this.notice?.id === id) this.notice = null;
   }
 
   private applyContrast() {

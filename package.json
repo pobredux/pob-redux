@@ -26,6 +26,9 @@
     "corpus:meta": "bun scripts/corpus-meta.ts",
     "mcp": "bun scripts/mcp-call.ts",
     "check:tools": "bun scripts/check-tools.ts",
+    "smoke:mcp": "bun scripts/smoke-weapon-lock.ts",
+    "test:e2e": "playwright test",
+    "verify:local": "bun run check && bun test scripts src plugins && cargo test -p pob-engine --test weapon_set_lock && cargo test -p pob-redux --lib -- tools::tests && bun run test:e2e",
     "check:plugins": "bun scripts/check-plugins.ts",
     "release:tag": "bun scripts/release.mjs",
     "regex:data": "bun scripts/regex-data.ts",
@@ -45,6 +48,7 @@
   },
   "devDependencies": {
     "@inlang/paraglide-js": "^3.5.1",
+    "@playwright/test": "^1.66.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tauri-apps/cli": "~2.13.1",
     "@types/node": "^26.6.12",

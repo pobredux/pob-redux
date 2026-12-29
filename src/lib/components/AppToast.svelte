@@ -5,6 +5,7 @@
   import { gameData } from "$lib/state/game-data.svelte";
   import { gpu } from "$lib/state/gpu.svelte";
   import { appOptions } from "$lib/state/options.svelte";
+  import { ui } from "$lib/state/ui.svelte";
   import { webview } from "$lib/state/webview.svelte";
   import Icon from "$lib/components/Icon.svelte";
   import { m } from "$lib/paraglide/messages";
@@ -90,8 +91,32 @@
   });
 
   let dismissed = $state<string | null>(null);
+  let noticeHeld = $state<number | null>(null);
+  $effect(() => {
+    const notice = ui.notice;
+    if (!notice || noticeHeld === notice.id) return;
+    const timer = setTimeout(() => ui.clearNotice(notice.id), 4500);
+    return () => clearTimeout(timer);
+  });
   const mb = (bytes: number) => (bytes / 1048576).toFixed(1);
 </script>
+
+{#if ui.notice}
+  {const notice = $derived(ui.notice)}
+  <div
+    class="toast notice"
+    role="status"
+    aria-live="polite"
+    transition:fade={{ duration: 150 }}
+    onpointerenter={() => (noticeHeld = notice.id)}
+    onpointerleave={() => (noticeHeld = null)}
+  >
+    <span class="title">{notice.text}</span>
+    <button class="toast-close" aria-label={m.download_dismiss()} title={m.download_dismiss()} onclick={() => ui.clearNotice(notice.id)}>
+      <Icon name="x" size={12} />
+    </button>
+  </div>
+{/if}
 
 {#if toast && toast.key !== dismissed}
   <div class={["toast", { failed: toast.kind === "failed" || toast.kind === "warn" }]} role="status" aria-live="polite" transition:fade={{ duration: 150 }}>
@@ -138,6 +163,10 @@
 <style>
   .toast.failed {
     border-color: color-mix(in oklab, var(--warn) 55%, var(--line-1));
+  }
+  .toast.notice {
+    grid-template-columns: 1fr auto;
+    align-items: center;
   }
   .head {
     display: flex;

@@ -736,6 +736,17 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             "Turn an equipped flask or charm on or off, like the checkbox beside its slot in PoB's Items tab. PoB applies its effect only while it is active, and a build can arrive with all of them off. To compare two flasks, equip each and turn it on.",
             obj(json!({ "slot": prop("string", "Slot name from get_items"), "active": prop("boolean", "true to apply its effect, false to leave it out") }), &["slot", "active"]),
         ).idempotent(),
+        rw(
+            "set_weapon_set_lock",
+            "PoE2 only: lock or unlock Weapon 1 or Weapon 2 across all weapon sets so equipping, replacing, or unequipping it updates Set I, Set II (and Set III) together.",
+            obj(
+                json!({
+                    "slot": prop("string", "Weapon 1 or Weapon 2"),
+                    "locked": prop("boolean", "true to share across all weapon sets, false to unlock")
+                }),
+                &["slot", "locked"],
+            ),
+        ).idempotent(),
         del("delete_item", "Remove an item from the build entirely.", obj(json!({ "item_id": prop("integer", "Item id from list_items") }), &["item_id"])),
         ro(
             "search_item_db",
@@ -1092,7 +1103,7 @@ const POE1_TEXT: &[(&str, &str)] = &[
 
 fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
     // No attribute nodes in the PoE1 tree.
-    defs.retain(|d| d.name != "set_attribute_choice");
+    defs.retain(|d| d.name != "set_attribute_choice" && d.name != "set_weapon_set_lock");
     defs.push(ToolDef {
         name: "suggest_cluster_jewels",
         description: "Suggest cluster jewels for the empty cluster jewel sockets the tree can reach. For each size it tries the enchants whose notables score best: the jewel is socketed, its notables allocated and PoB scores the build, which is then put back. Each suggestion carries `base`, `enchant` (and `alsoEnchants` that score the same), `notables`, `socket`, `points` (including the path to a socket not yet allocated), `delta`, `score`, `perPoint` and `raw` item text. Ranked by gain per point. Nothing is changed; apply one with apply_cluster_jewel. Takes a few seconds.".into(),
@@ -2389,6 +2400,13 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             let active = arg_bool(args, "active").ok_or_else(|| ToolError::Invalid("active must be true or false".into()))?;
             stats(lean_slots(ctx.call("set_slot_active", json!({ "slot": req_str(args, "slot")?, "active": active }))?))
         }
+        "set_weapon_set_lock" => {
+            if ctx.game() == Game::Poe1 {
+                return Err(ToolError::Invalid("weapon set locking is only supported in Path of Exile 2".into()));
+            }
+            let locked = arg_bool(args, "locked").ok_or_else(|| ToolError::Invalid("locked must be true or false".into()))?;
+            stats(lean_slots(ctx.call("set_weapon_set_lock", json!({ "slot": req_str(args, "slot")?, "locked": locked }))?))
+        }
         "delete_item" => {
             let id = req_i64(args, "item_id")?;
             let items = ctx.call("delete_item", json!({ "itemId": id }))?;
@@ -2923,7 +2941,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 104, "tool count changed");
+        assert_eq!(d.len(), 105, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();

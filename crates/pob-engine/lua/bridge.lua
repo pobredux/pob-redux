@@ -874,6 +874,8 @@ local function openBuild(path, name, xml)
 		end)
 	end
 	gearUtil.endOptimiserRuns()
+	local prevUnlockedWeapons = itemUtil.unlockedWeapons
+	itemUtil.unlockedWeapons = {}
 	local before = build and main.mode == "BUILD" and build.calcsTab and build.calcsTab.mainOutput
 		and { xml = build:SaveDB("code"), path = build.dbFileName or false, name = build.buildName, unsaved = build.unsaved }
 	local reason
@@ -897,6 +899,7 @@ local function openBuild(path, name, xml)
 		launch.promptMsg = nil
 		build.treeTab, build.spec = nil, nil
 		if before then
+			itemUtil.unlockedWeapons = prevUnlockedWeapons
 			main:SetMode("BUILD", before.path, before.name, before.xml)
 			frame()
 			build = main.modes["BUILD"]
@@ -4668,8 +4671,21 @@ function setUtil.kinds()
 	return {
 		{ key = "items", label = "item set", order = it.itemSetOrderList, sets = it.itemSets,
 			active = function() return it.activeItemSetId end, open = function(id) it:SetActiveItemSet(id, true) end,
-			new = function(title) return it:NewItemSet(nil, title).id end, copy = function(id, title) return it:CopyItemSet(id, title).id end,
-			rename = function(id, title) it:RenameItemSet(id, title) end, delete = function(id, index) it:DeleteItemSet(id, index) end },
+			new = function(title) return it:NewItemSet(nil, title).id end,
+			copy = function(id, title)
+				local newId = it:CopyItemSet(id, title).id
+				if itemUtil.unlockedWeapons and itemUtil.unlockedWeapons[id] then
+					local copied = {}
+					for k, v in pairs(itemUtil.unlockedWeapons[id]) do copied[k] = v end
+					itemUtil.unlockedWeapons[newId] = copied
+				end
+				return newId
+			end,
+			rename = function(id, title) it:RenameItemSet(id, title) end,
+			delete = function(id, index)
+				it:DeleteItemSet(id, index)
+				if itemUtil.unlockedWeapons then itemUtil.unlockedWeapons[id] = nil end
+			end },
 		{ key = "skills", label = "skill set", order = st.skillSetOrderList, sets = st.skillSets,
 			active = function() return st.activeSkillSetId end, open = function(id) st:SetActiveSkillSet(id, true) end,
 			new = function(title) return st:NewSkillSet(nil, title).id end, copy = function(id, title)
@@ -5278,6 +5294,10 @@ M.list_slots = function()
 		end
 		local active = null
 		if slot.controls and slot.controls.activate then active = slot.active == true end
+		local lockedToAllSets = nil
+		if IS_POE2 and itemUtil.weaponSetFamily(slot.slotName) then
+			lockedToAllSets = itemUtil.isWeaponSlotLocked(slot.slotName) == true
+		end
 		slots[#slots + 1] = {
 			slot = slot.slotName,
 			label = opt(slot.label),
@@ -5291,6 +5311,7 @@ M.list_slots = function()
 			shown = shown,
 			inactive = slot.inactive == true,
 			active = active,
+			lockedToAllSets = lockedToAllSets,
 		}
 	end
 	return {
@@ -5500,13 +5521,21 @@ M.move_item = function(p)
 	local to = tab.slots[itemUtil.resolveSlotName(p.to) or ""]
 	if not to then error("unknown slot", 0) end
 	if not tab:IsItemValidForSlot(item, to.slotName) then error(item.name .. " does not fit " .. to.slotName, 0) end
-	if p.copy then
+	local from = type(p.from) == "string" and tab.slots[itemUtil.resolveSlotName(p.from) or ""] or nil
+	local sameLocked = false
+	if IS_POE2 and from and from ~= to then
+		local fc = itemUtil.weaponSetFamily(from.slotName)
+		local tc = itemUtil.weaponSetFamily(to.slotName)
+		sameLocked = fc ~= nil and fc == tc and itemUtil.isWeaponSlotLocked(from.slotName)
+	end
+	if sameLocked then
+		-- No-op for both move and copy-drag within the same locked weapon family.
+	elseif p.copy then
 		local copy = new("Item"):Item(item:BuildRaw())
 		if not copy.base then error("could not copy " .. item.name, 0) end
 		tab:AddItem(copy, true)
 		itemUtil.fillSlot(to, copy.id)
 	else
-		local from = type(p.from) == "string" and tab.slots[itemUtil.resolveSlotName(p.from) or ""] or nil
 		local held = tab.items[to.selItemId or 0]
 		itemUtil.fillSlot(to, item.id)
 		if from and from ~= to and from.selItemId == item.id then
@@ -5534,6 +5563,72 @@ M.set_slot_active = function(p)
 	build.itemsTab:AddUndoState()
 	refresh()
 	return M.list_slots()
+end
+
+M.set_weapon_set_lock = function(p)
+	ensureBuild()
+	if not IS_POE2 then error("weapon set locking is only supported in Path of Exile 2", 0) end
+	if not p or type(p.locked) ~= "boolean" then error("params.locked (true or false) is required", 0) end
+	local slotName = itemUtil.resolveSlotName(p.slot)
+	local canon, members = itemUtil.weaponSetFamily(slotName)
+	if not canon then error(tostring(p.slot) .. " is not a Weapon 1 or Weapon 2 slot", 0) end
+	local tab = build.itemsTab
+	local setId = tab.activeItemSetId or 1
+	itemUtil.unlockedWeapons = itemUtil.unlockedWeapons or {}
+	itemUtil.unlockedWeapons[setId] = itemUtil.unlockedWeapons[setId] or {}
+	local cleared = array({})
+	if p.locked then
+		local itemId = (tab.slots[slotName] and tab.slots[slotName].selItemId) or 0
+		if itemId == 0 then
+			for _, m in ipairs(members) do
+				local mid = (tab.slots[m] and tab.slots[m].selItemId) or 0
+				if mid ~= 0 then itemId = mid break end
+			end
+		end
+		if itemId == 0 or not tab.items[itemId] then
+			error(canon .. " is empty; equip an item before locking", 0)
+		end
+		local prevUnlocked = itemUtil.unlockedWeapons[setId][canon]
+		local snap = itemUtil.snapshotWeaponFamily(canon, members)
+		itemUtil.unlockedWeapons[setId][canon] = nil
+		local item = tab.items[itemId]
+		itemUtil._syncingLock = true
+		local ok, err = pcall(function()
+			cleared = itemUtil.propagateWeaponLock(canon, members, itemId, item)
+		end)
+		itemUtil._syncingLock = false
+		if not ok then
+			itemUtil.unlockedWeapons[setId][canon] = prevUnlocked
+			itemUtil.restoreWeaponFamily(snap)
+			error(err, 0)
+		end
+		tab:AddUndoState()
+		refresh()
+		gemUtil.dropUnusableSets(true)
+	else
+		itemUtil.unlockedWeapons[setId][canon] = true
+		local keptId = (tab.slots[slotName] and tab.slots[slotName].selItemId) or 0
+		if keptId ~= 0 then
+			for _, m in ipairs(members) do
+				local peer = tab.slots[m]
+				if m ~= slotName and peer and (peer.selItemId or 0) == keptId then
+					peer:SetSelItemId(0)
+					if tab.activeItemSet and tab.activeItemSet[m] then
+						tab.activeItemSet[m].selItemId = 0
+					end
+					cleared[#cleared + 1] = m
+				end
+			end
+			if #cleared > 0 then
+				tab:AddUndoState()
+				refresh()
+				gemUtil.dropUnusableSets(true)
+			end
+		end
+	end
+	local res = M.list_slots()
+	if #cleared > 0 then res.cleared = cleared end
+	return res
 end
 
 M.delete_item = function(p)
@@ -8827,14 +8922,123 @@ function itemUtil.clusterSummary(item)
 	}
 end
 
+itemUtil.unlockedWeapons = {}
+
+function itemUtil.weaponSetFamily(slotName)
+	if not IS_POE2 or type(slotName) ~= "string" then return nil end
+	local canon
+	if slotName == "Weapon 1" or slotName == "Weapon 1 Swap" or slotName == "Weapon 1 Set 3" then
+		canon = "Weapon 1"
+	elseif slotName == "Weapon 2" or slotName == "Weapon 2 Swap" or slotName == "Weapon 2 Set 3" then
+		canon = "Weapon 2"
+	else
+		return nil
+	end
+	local members = { canon, canon .. " Swap" }
+	if itemUtil.weaponSetCount() == 3 and build.itemsTab.slots[canon .. " Set 3"] then
+		members[#members + 1] = canon .. " Set 3"
+	end
+	return canon, members
+end
+
+function itemUtil.isWeaponSlotLocked(slotName)
+	if not IS_POE2 or not build or not build.itemsTab then return false end
+	local canon, members = itemUtil.weaponSetFamily(slotName)
+	if not canon then return false end
+	local tab = build.itemsTab
+	local setId = tab.activeItemSetId or 1
+	local overrides = itemUtil.unlockedWeapons and itemUtil.unlockedWeapons[setId]
+	if overrides and overrides[canon] then return false end
+	local first = tab.slots[members[1]]
+	local itemId = first and first.selItemId or 0
+	if itemId == 0 then return false end
+	for i = 2, #members do
+		local peer = tab.slots[members[i]]
+		if not peer or (peer.selItemId or 0) ~= itemId then return false end
+	end
+	return true
+end
+
+function itemUtil.propagateWeaponLock(canon, members, itemId, item)
+	local tab = build.itemsTab
+	local cleared = array({})
+	for _, m in ipairs(members) do
+		local peer = tab.slots[m]
+		if peer then
+			if itemId ~= 0 and not tab:IsItemValidForSlot(item, m) then
+				error(item.name .. " does not fit " .. m, 0)
+			end
+			peer:SetSelItemId(itemId)
+			if tab.activeItemSet and tab.activeItemSet[m] then
+				tab.activeItemSet[m].selItemId = itemId
+			end
+			-- If locking a 2H Weapon 1 invalidates the peer Weapon 2 offhand, clear it safely.
+			if canon == "Weapon 1" and itemId ~= 0 then
+				local suffix = m:sub(#"Weapon 1" + 1)
+				local offName = "Weapon 2" .. suffix
+				local off = tab.slots[offName]
+				local offId = off and off.selItemId or 0
+				if offId ~= 0 and tab.items[offId] and not tab:IsItemValidForSlot(tab.items[offId], offName) then
+					off:SetSelItemId(0)
+					if tab.activeItemSet and tab.activeItemSet[offName] then
+						tab.activeItemSet[offName].selItemId = 0
+					end
+					cleared[#cleared + 1] = offName
+				end
+			end
+		end
+	end
+	return cleared
+end
+
+function itemUtil.snapshotWeaponFamily(canon, members)
+	local tab = build.itemsTab
+	local snap = {}
+	for _, m in ipairs(members) do
+		if tab.slots[m] then snap[m] = tab.slots[m].selItemId or 0 end
+		if canon == "Weapon 1" then
+			local offName = "Weapon 2" .. m:sub(#"Weapon 1" + 1)
+			if tab.slots[offName] then snap[offName] = tab.slots[offName].selItemId or 0 end
+		end
+	end
+	return snap
+end
+
+function itemUtil.restoreWeaponFamily(snap)
+	local tab = build.itemsTab
+	for name, prevId in pairs(snap) do
+		if tab.slots[name] then tab.slots[name]:SetSelItemId(prevId) end
+		if tab.activeItemSet and tab.activeItemSet[name] then tab.activeItemSet[name].selItemId = prevId end
+	end
+end
+
 -- For user equips only: PoB leaves a filled flask or charm slot off, the app switches an empty one on.
 function itemUtil.fillSlot(slot, itemId)
-	local wasEmpty = (slot.selItemId or 0) == 0
+	local prevId = slot.selItemId or 0
+	local wasLocked = IS_POE2 and not itemUtil._syncingLock and itemUtil.isWeaponSlotLocked(slot.slotName)
+	local wasEmpty = prevId == 0
+	local snap
+	if wasLocked then
+		local canon, members = itemUtil.weaponSetFamily(slot.slotName)
+		if canon then snap = { canon = canon, members = members, slots = itemUtil.snapshotWeaponFamily(canon, members) } end
+	end
 	slot:SetSelItemId(itemId)
 	if wasEmpty and itemId ~= 0 and slot.controls and slot.controls.activate then
 		slot.active = true
 		slot.controls.activate.state = true
 		build.itemsTab.activeItemSet[slot.slotName].active = true
+	end
+	if snap then
+		local item = itemId ~= 0 and build.itemsTab.items[itemId] or nil
+		itemUtil._syncingLock = true
+		local ok, err = pcall(function()
+			itemUtil.propagateWeaponLock(snap.canon, snap.members, itemId, item)
+		end)
+		itemUtil._syncingLock = false
+		if not ok then
+			itemUtil.restoreWeaponFamily(snap.slots)
+			error(err, 0)
+		end
 	end
 end
 
@@ -11693,6 +11897,7 @@ end
 M.import_character = function(p)
 	local character = cmpUtil.characterData(p)
 	gearUtil.endOptimiserRuns()
+	itemUtil.unlockedWeapons = {}
 	M._revision.base = M._revision.now()
 	main:SetMode("BUILD", false, (type(p.name) == "string" and p.name) or character.name or "Imported character")
 	frame()
@@ -11711,6 +11916,7 @@ M.import_character_into = function(p)
 	local character = cmpUtil.characterData(p)
 	if not p.tree and not p.gear then error("choose the passive tree, the items and skills, or both", 0) end
 	gearUtil.endOptimiserRuns()
+	itemUtil.unlockedWeapons = {}
 	cmpUtil.importCharacterParts(character,
 		p.tree and { deleteJewels = p.deleteJewels == true } or nil,
 		p.gear and { deleteEquipment = p.deleteEquipment == true, deleteSkills = p.deleteSkills == true, ignoreWeaponSwap = p.ignoreWeaponSwap == true } or nil)
@@ -18577,36 +18783,48 @@ function gearUtil.runGearOpt(p)
 	itemUtil.holdCharms(true)
 	local proposals, skipped = array({}), array({})
 	for _, name in ipairs(unknownSlots) do skipped[#skipped + 1] = { slot = name, reason = "not a gear slot" } end
+	local lockedSwap = {}
+	if IS_POE2 then
+		for _, s in ipairs(slots) do
+			if (s:match(" Swap$") or s:match(" Set 3$")) and itemUtil.isWeaponSlotLocked(s) then
+				lockedSwap[s] = itemUtil.weaponSetFamily(s)
+			end
+		end
+	end
 	local ok, err = pcall(function()
 		for i, slotName in ipairs(slots) do
 			gearUtil.optProgress(i - 1, #slots, slotName, slotName)
 			coroutine.yield()
-			local stepBefore = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
-			local title = (p.titlePrefix or "Optimized") .. " " .. slotName
-			local prop, why = gearUtil.optimiseSlot(slotName, cfg, w, before, itemLevel, range, title)
-			if prop then
-				-- Equip it for the rest of the run so the next slot is scored
-				-- against the build as it will be.
-				build.itemsTab:AddItem(prop.item, true)
-				build.itemsTab.slots[slotName]:SetSelItemId(prop.item.id)
-				build.itemsTab:PopulateSlots()
-				added[#added + 1] = prop.item
-				refresh()
-				local after = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
-				-- The slot calculator still counts skills the old item grants; equipped, they are gone.
-				if gearUtil.optScore(after, before, w, cfg) + prop.preferredGain <= gearUtil.optScore(stepBefore, before, w, cfg) + 1e-9 then
-					build.itemsTab.slots[slotName]:SetSelItemId(original[slotName])
-					build.itemsTab:PopulateSlots()
-					refresh()
-					skipped[#skipped + 1] = { slot = slotName, reason = "the current item scores higher once the new one is equipped" }
-				else
-					prop.delta = gearUtil.optDelta(stepBefore, after)
-					prop.output = after
-					prop.item, prop.preferredGain = nil, nil
-					proposals[#proposals + 1] = prop
-				end
+			if lockedSwap[slotName] then
+				skipped[#skipped + 1] = { slot = slotName, reason = "locked to " .. tostring(lockedSwap[slotName]) }
 			else
-				skipped[#skipped + 1] = { slot = slotName, reason = why }
+				local stepBefore = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
+				local title = (p.titlePrefix or "Optimized") .. " " .. slotName
+				local prop, why = gearUtil.optimiseSlot(slotName, cfg, w, before, itemLevel, range, title)
+				if prop then
+					-- Equip it for the rest of the run so the next slot is scored
+					-- against the build as it will be.
+					build.itemsTab:AddItem(prop.item, true)
+					build.itemsTab.slots[slotName]:SetSelItemId(prop.item.id)
+					build.itemsTab:PopulateSlots()
+					added[#added + 1] = prop.item
+					refresh()
+					local after = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
+					-- The slot calculator still counts skills the old item grants; equipped, they are gone.
+					if gearUtil.optScore(after, before, w, cfg) + prop.preferredGain <= gearUtil.optScore(stepBefore, before, w, cfg) + 1e-9 then
+						build.itemsTab.slots[slotName]:SetSelItemId(original[slotName])
+						build.itemsTab:PopulateSlots()
+						refresh()
+						skipped[#skipped + 1] = { slot = slotName, reason = "the current item scores higher once the new one is equipped" }
+					else
+						prop.delta = gearUtil.optDelta(stepBefore, after)
+						prop.output = after
+						prop.item, prop.preferredGain = nil, nil
+						proposals[#proposals + 1] = prop
+					end
+				else
+					skipped[#skipped + 1] = { slot = slotName, reason = why }
+				end
 			end
 		end
 	end)
