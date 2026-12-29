@@ -62,7 +62,8 @@ jobs:
           # build and nobody has asked for it.
           - os: macos-15
             bundles: app,dmg
-    runs-on: ${{ matrix.os }}
+    # Set the MAC_RUNNER repository variable to blacksmith-6vcpu-macos-15 when GitHub has no Mac free.
+    runs-on: ${{ matrix.os == 'macos-15' && vars.MAC_RUNNER || matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
