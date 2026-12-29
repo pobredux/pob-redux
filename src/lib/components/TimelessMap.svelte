@@ -10,6 +10,7 @@
   let { socket, radius, ring = true, seed, label }: { socket: number; radius: number; ring?: boolean; seed: TimelessSeed | null; label: string } = $props();
 
   const HIT = 14;
+  const MIN_SPAN = 1200;
   let model = $state.raw<TreeModel | null>(null);
   let canvas = $state<HTMLCanvasElement | null>(null);
   let width = $state(0);
@@ -42,9 +43,19 @@
     return node ? { name: node.name, was: "", stats: node.stats ?? [] } : null;
   });
 
+  const span = $derived.by(() => {
+    const centre = model?.nodes.get(socket);
+    if (ring || !model || !centre) return radius;
+    const far = [...changes.values()]
+      .filter((n) => n.allocated)
+      .map((n) => model?.nodes.get(n.id))
+      .map((n) => (n && !n.asc ? Math.hypot(n.x - centre.x, n.y - centre.y) : 0));
+    return far.length ? Math.max(MIN_SPAN, Math.max(...far) * 1.15) : radius;
+  });
+
   $effect(() => {
     if (!canvas || !model || !width || !height) return;
-    spots = drawSocketMap(canvas, model, { socket, radius, ring, width, height, allocated, labels, changed: new Set(changes.keys()) });
+    spots = drawSocketMap(canvas, model, { socket, radius: span, ring, width, height, allocated, labels, changed: new Set(changes.keys()) });
     hovered = null;
   });
 

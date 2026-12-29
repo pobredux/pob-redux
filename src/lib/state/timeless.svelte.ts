@@ -252,6 +252,20 @@ class TimelessStore {
     return e ? worth(this.goal, e) : 0;
   }
 
+  score(gain: { dps: number; ehp: number }) {
+    return worth(this.goal, gain);
+  }
+
+  async showHeld() {
+    const held = this.socketNode?.jewel;
+    if (!held) return;
+    if (held.jewelType !== this.jewelType) return this.setJewel(held.jewelType);
+    this.selected = [];
+    this.traded = 0;
+    if (held.conqueror !== this.conqueror) this.setConqueror(held.conqueror);
+    await this.check(held.seed);
+  }
+
   private clearResults() {
     this.measured = null;
     this.outcomes = null;
@@ -394,19 +408,20 @@ class TimelessStore {
   }
 
   /** A seed already added is socketed again instead of copied; PoB refuses it. */
-  async add() {
+  async add(equip: boolean) {
     const seed = this.seed;
     if (seed === null || !this.shown) return;
     const known = this.added[seed];
-    if (known !== undefined && !this.equip) return;
+    if (known !== undefined && !equip) return;
     const request = this.request();
     const label = this.jewel?.label ?? "";
+    const base = this.gain;
     const out = await build.run(() =>
       engine.timelessAddSeed({
         ...request,
         seed,
         weight: this.outcomes?.find((o) => o.seed === seed)?.weight ?? 0,
-        equip: this.equip,
+        equip,
         itemId: known,
       }),
     );
@@ -417,10 +432,15 @@ class TimelessStore {
     else
       this.note = out.socketed
         ? m.timeless_added_socketed({ name })
-        : this.equip && !out.allocated
+        : equip && !out.allocated
           ? m.timeless_added_unallocated({ name })
           : m.timeless_added({ name });
-    if (out.socketed) await this.refresh();
+    if (!out.socketed) return;
+    const against = (v: number, now: number) => (now > -100 ? ((100 + v) / (100 + now)) * 100 - 100 : v);
+    if (base && this.outcomes) {
+      this.outcomes = this.outcomes.map((o) => (o.gain ? { ...o, gain: { ...o.gain, dps: against(o.gain.dps, base.dps), ehp: against(o.gain.ehp, base.ehp) } } : o));
+    }
+    await this.refresh();
   }
 }
 

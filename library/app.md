@@ -400,17 +400,20 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   Offence/Defence, a third click goes back to both together, and **per point** / **node** picks which value the columns
   show. More rows load as you scroll. **Anointable**
   lists only notables that can be anointed.
-- **Timeless** opens the timeless jewel search in both games. Pick the jewel, the socket and the
-  conqueror. **Damage**, **Survival** and **Both** measure what each effect of the jewel gives this
-  build, then rank every seed by it; they need the socket allocated. **My weights** ranks seeds by
-  the passives you pick and the weights you set, and works in any socket. Click an effect on the left
-  to require it, with **at least** a number of times. **Find seeds** starts the search. The best seeds show the
-  exact change in DPS and effective HP against the jewel in that socket; seeds that do the same thing share one row.
-- In the timeless search, the map shows what the chosen seed changes, and hovering a Notable shows its new
-  stats. Type a number in **Seed** to check a jewel you already have. **Add** puts that seed's jewel in the items;
-  with **Socket the jewel** ticked it also goes into the socket. **Trade** searches the best seeds
-  in batches (Ctrl-click rows to choose them), and **Copy seeds** copies them. For Undying Hate you can also
-  set up to two desecrated modifiers. The setup is saved with the build.
+- **Timeless** opens the timeless jewel search in both games. It reads left to right: the setup, the best seeds, and
+  the chosen seed. On the left, pick the **Jewel**, the **Socket** and the **Conqueror**, then **What to rank seeds by**.
+  **Damage**, **Survival** and **Both** measure what each effect of the jewel gives this build, then rank every seed by
+  it; they need the socket allocated. **My weights** ranks seeds by the effects you tick and the weights you set, and
+  works in any socket. In the other modes, tick an effect under **Must have** to require it, with **at least** a number
+  of times. **Find seeds** starts the search.
+- In the timeless search, **Best seeds** shows the exact change in damage and survival against what is in the socket.
+  The jewel there now is the first row, marked **In this socket now**. Seeds that do the same thing share one row.
+  **Trade** searches the best seeds in batches (Ctrl-click rows to choose them), and **Copy seeds** copies them.
+- On the right of the timeless search, the map and the list show what the chosen seed changes; hovering a Notable on
+  the map shows its new stats. Type a number in **Seed** to check a jewel you already have. **Add to items** puts that
+  seed's jewel in the items, and **Put in socket** also puts it in the socket, replacing the jewel there; the socket
+  must be allocated. For Undying Hate you can also set up to two **Desecrated** modifiers. The setup is saved with the
+  build.
 - In PoE1 the timeless search also covers the Abyss jewels: Festering Vengeance, Extinguishing Grasp, Baleful Dominion,
   Destructive Aspiration and Reclaimed Malevolence. They have no radius: each seed picks the passives it changes around
   the socket. Reclaimed Malevolence changes the allocated path from its socket to the class start and one Notable of
