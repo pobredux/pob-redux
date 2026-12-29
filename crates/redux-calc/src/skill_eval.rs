@@ -1075,7 +1075,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     let stat = |name: &str| own_stats.get(name).copied().unwrap_or(0.0);
                     let absorbed = stat("water_djinn_water_bubble_absorb_damage_%_enemy_outside_bubble");
                     let health = stat("water_djinn_water_bubble_health_per_100_mana_on_target");
-                    let per_mana = [SkillModTag::PerStat { stat: "Mana".to_string(), div: 100.0 }];
+                    let per_mana = [SkillModTag::PerStat { stat: "Mana".to_string(), div: 100.0, div_var: None }];
                     push_skill_mod(parser, mod_db, "FrostGlobeDamageMitigation", "BASE", absorbed, 0, 0, &[], 390_014);
                     push_skill_mod(parser, mod_db, "FrostGlobeHealth", "BASE", health, 0, 0, &per_mana, 390_014);
                 }
@@ -2363,6 +2363,19 @@ fn without_part_tags(tags: &[SkillModTag]) -> Vec<SkillModTag> {
         .collect()
 }
 
+fn multiplier_from_stats(
+    skills: &SkillDatabase,
+    eff: &GrantedEffectDef,
+    stats: &rustc_hash::FxHashMap<String, f64>,
+    var: &str,
+) -> Option<f64> {
+    let wanted = format!("Multiplier:{var}");
+    stats.iter().find_map(|(stat, &amount)| {
+        let gives = |m: &SkillModMapping| matches!(m, SkillModMapping::Mod { name, .. } if *name == wanted);
+        skills.stat_mappings(eff, stat)?.iter().any(gives).then_some(amount)
+    })
+}
+
 fn in_part(tags: &[SkillModTag], part: u32) -> bool {
     tags.iter().all(|t| match t {
         SkillModTag::SkillPart { parts, neg } => parts.contains(&part) != *neg,
@@ -2610,7 +2623,7 @@ fn collect_support_exposure(
                 };
                 let limit = tags.iter().find_map(|tag| if let SkillModTag::TotalLimit(limit) = tag { Some(*limit) } else { None });
                 let div = tags.iter().find_map(|tag| match tag {
-                    SkillModTag::PerStat { stat, div } if stat == "Armour" => Some(*div),
+                    SkillModTag::PerStat { stat, div, .. } if stat == "Armour" => Some(*div),
                     _ => None,
                 });
                 let Some(div) = div.filter(|_| name == "FireExposure" && scope_allows(parser, &scope.ctx, tags)) else {
@@ -4340,7 +4353,13 @@ pub(crate) fn resolve_main_active_skill(
                 ..
             } if name != "MovementSpeed" && in_part(tags, part_no) => {
                 *own_mods.entry(name.clone()).or_default() += *v * multiplied(parser, ctx, tags);
-                push_skill_mod(parser, mod_db, name, ty, *v, *flags, *keyword_flags, &without_part_tags(tags), 400_000);
+                let mut tags = without_part_tags(tags);
+                for tag in &mut tags {
+                    if let SkillModTag::PerStat { div, div_var: Some(var), .. } = tag {
+                        *div = multiplier_from_stats(skills, main_eff, &stat_vals, var).unwrap_or(*div);
+                    }
+                }
+                push_skill_mod(parser, mod_db, name, ty, *v, *flags, *keyword_flags, &tags, 400_000);
             }
             _ => {}
         }
@@ -5264,7 +5283,7 @@ pub(crate) fn push_skill_mod(
                 let tag = if *total { ModTag::TotalLimitStat } else { ModTag::CountLimit };
                 mod_tags.extend(parser.named_multiplier(var).map(tag));
             }
-            SkillModTag::PerStat { stat, div } => {
+            SkillModTag::PerStat { stat, div, .. } => {
                 let sid = parser.resolve_pob_stat(stat, None).first().copied();
                 if let Some(sid) = sid.or_else(|| crate::cache_bridge::resolve_multiplier_stat(parser, stat)) {
                     mod_tags.push(ModTag::Multiplier {

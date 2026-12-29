@@ -99,7 +99,7 @@ pub enum SkillModTag {
     AnyCondition { vars: Vec<String>, neg: bool },
     AnySkillType(Vec<String>),
     Multiplier { var: String, div: f64, limit: Option<f64> },
-    PerStat { stat: String, div: f64 },
+    PerStat { stat: String, div: f64, div_var: Option<String> },
     TotalLimit(f64),
     LimitVar { var: String, total: bool },
     InverseMultiplier { var: String },
@@ -2152,13 +2152,15 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
             "PerStat" => {
                 let div = extract_num_field(arg, "div = ").unwrap_or(1.0).max(1e-9);
                 if let Some(stat) = extract_str_field(arg, "stat = \"") {
-                    tags.push(SkillModTag::PerStat { stat, div });
+                    let div_var = extract_str_field(arg, "divVar = \"");
+                    tags.push(SkillModTag::PerStat { stat, div, div_var });
                     let limit = extract_num_field(arg, "limit = ").filter(|_| arg.contains("limitTotal = true"));
                     tags.extend(limit.map(SkillModTag::TotalLimit));
                 } else if arg.contains("ArmourOnWeapon 2") && arg.contains("EvasionOnWeapon 2") {
                     tags.push(SkillModTag::PerStat {
                         stat: "ArmourPlusEvasionOnShield".to_string(),
                         div,
+                        div_var: None,
                     });
                 } else {
                     return None;

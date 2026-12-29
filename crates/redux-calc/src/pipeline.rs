@@ -3050,9 +3050,13 @@ fn calculate_hand<B: BreakdownSink>(
             HitCadence::Scaled(time) => {
                 (1.0 + store.sum(ModType::Inc, s.skill_cadence, &ctx, sink) / 100.0).max(0.0) / time
             }
+            HitCadence::Casts(casts)
+                if base.game == Game::Poe2 && skill.is_channeled && !skill.is_triggered && speed < raw_speed =>
+            {
+                1.0 / (casts / raw_speed.max(1e-9)).max(skill.min_channel_time).max(use_interval)
+            }
             HitCadence::Casts(casts) if skill.min_channel_time > 0.0 => {
-                let wait = if skill.is_attack && !skill.is_triggered { use_interval } else { 0.0 };
-                1.0 / ((casts / speed.max(1e-9)).max(skill.min_channel_time) + wait)
+                1.0 / (casts / speed.max(1e-9)).max(skill.min_channel_time)
             }
             HitCadence::Casts(casts) => speed / casts,
             HitCadence::CastSpeed(time) => (1.0 + speed_inc / 100.0).max(0.0) * speed_more / time,
@@ -5226,6 +5230,7 @@ fn calculate_hand<B: BreakdownSink>(
         chaos_max_hit,
         total_ehp,
         movement_speed_mod,
+        action_speed_mod: action_speed_mult,
         effective_movement_speed_mod: match base.game {
             Game::Poe1 => movement_speed_mod * action_speed_mult,
             Game::Poe2 => (movement_speed_mod * action_speed_mult * 1000.0).round() / 1000.0,

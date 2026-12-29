@@ -2,7 +2,7 @@ use std::collections::VecDeque;
 
 use redux_core::Build;
 use redux_data::{GrantedEffectDef, SkillDatabase};
-use redux_mods::{EvalContext, ModDb, ModType, NoopBreakdown};
+use redux_mods::{CondId, EvalContext, ModDb, ModType, NoopBreakdown, StatId};
 
 use crate::env::CalcedBase;
 use crate::gem_level::GemRanker;
@@ -15,6 +15,8 @@ const UNIQUE_MONSTER_POWER: f64 = 20.0;
 const FREEZE_SECONDS: f64 = 4.0;
 const FREEZE_PENALTY: f64 = 5.0;
 const FREEZE_PENALTY_SECONDS: f64 = 14.0;
+const DODGE_ROLL_METRES: f64 = 4.6;
+const DODGE_ROLL_SECONDS: f64 = 1.0;
 const ENERGY_COST_STAT: &str = "generic_ongoing_trigger_1_maximum_energy_per_Xms_total_cast_time";
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -24,6 +26,8 @@ enum EnergyEvent {
     Ailment { shock: f64, ignite: f64, freeze: f64 },
     Block(f64),
     Cast { per_second: f64 },
+    DodgeRoll { per_metre: f64, rolled_recently: Option<CondId>, cannot_roll: Option<StatId> },
+    CharmCharge { energy: f64, used_per_second: Option<StatId> },
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -75,6 +79,21 @@ impl MetaTrigger {
             EnergyEvent::Block(energy)
         } else if let Some(&energy) = stats.get("spellslinger_invocation_gain_X_centienergy_per_10ms_base_cast_time") {
             EnergyEvent::Cast { per_second: energy }
+        } else if let Some(per_metre) =
+            centi("cast_on_dodge_roll_gain_X_centienergy_per_unit_travelled_while_dodge_rolling")
+        {
+            EnergyEvent::DodgeRoll {
+                per_metre,
+                rolled_recently: parser.cond_id("DodgeRolledRecently"),
+                cannot_roll: parser.condition_flag("Condition:CannotDodgeRoll"),
+            }
+        } else if let Some(energy) =
+            centi("cast_on_using_charm_gain_X_centienergy_per_charm_charge_used_on_using_charm")
+        {
+            EnergyEvent::CharmCharge {
+                energy,
+                used_per_second: parser.named_multiplier("CharmChargesUsedPerSecond"),
+            }
         } else {
             EnergyEvent::Ailment {
                 shock: per_ailment("shock")?,
@@ -133,10 +152,20 @@ impl MetaTrigger {
                 let out = calculate(base, &[], &mut NoopBreakdown);
                 (self.gained(energy, 1.0), out.blocks_per_second)
             }
+            EnergyEvent::DodgeRoll { per_metre, rolled_recently, cannot_roll } => {
+                (self.gained(per_metre, 1.0), metres_rolled_per_second(base, rolled_recently, cannot_roll))
+            }
+            EnergyEvent::CharmCharge { energy, used_per_second } => {
+                (self.gained(energy, 1.0), used_per_second.map_or(0.0, |stat| base.ctx.stat_value(stat)))
+            }
             _ => self.best_source(build, skills, compile)?,
         };
         if energy * events_per_second <= 0.0 {
-            return (!matches!(self.event, EnergyEvent::Block(_))).then_some(0.0);
+            let from_skills = !matches!(
+                self.event,
+                EnergyEvent::Block(_) | EnergyEvent::DodgeRoll { .. } | EnergyEvent::CharmCharge { .. }
+            );
+            return from_skills.then_some(0.0);
         }
         let keeps_excess = self.invocation.is_some();
         let (mut events, mut average_cost) = (0.0, 0.0);
@@ -267,10 +296,32 @@ impl MetaTrigger {
                 }
                 (gains.iter().map(|(rate, energy)| rate * energy).sum::<f64>() / rate, rate)
             }
-            EnergyEvent::Block(_) | EnergyEvent::Cast { .. } => return None,
+            EnergyEvent::Block(_)
+            | EnergyEvent::Cast { .. }
+            | EnergyEvent::DodgeRoll { .. }
+            | EnergyEvent::CharmCharge { .. } => return None,
         };
         Some((self.gained(energy, hit.energy_more), rate))
     }
+}
+
+fn metres_rolled_per_second(base: &CalcedBase, rolled_recently: Option<CondId>, cannot_roll: Option<StatId>) -> f64 {
+    let out = calculate(base, &[], &mut NoopBreakdown);
+    let s = &base.stats;
+    let store = base.mod_db.overlay(&[]);
+    let mut ctx = base.ctx.clone();
+    if let Some(cond) = rolled_recently {
+        ctx.set_condition(cond, true);
+    }
+    let scale = |stat| (1.0 + store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown) / 100.0) * store.more(stat, &ctx, &mut NoopBreakdown);
+    let value = |stat, own: f64| (own + store.sum(ModType::Base, stat, &ctx, &mut NoopBreakdown)) * scale(stat);
+    let roll_speed = scale(s.dodge_roll_speed) * out.movement_speed_mod;
+    if roll_speed <= 0.0 || cannot_roll.is_some_and(|flag| store.flag(flag, &ctx)) {
+        return 0.0;
+    }
+    let distance = value(s.dodge_roll_distance, DODGE_ROLL_METRES) * out.movement_speed_mod.sqrt();
+    let whole_metres = ((distance * 10.0 + 1e-9).floor() / 10.0 + 1e-9).floor();
+    whole_metres * out.action_speed_mod * roll_speed.sqrt() / value(s.dodge_roll_time, DODGE_ROLL_SECONDS)
 }
 
 pub(crate) fn with_main_skill(build: &Build, group: usize, active: usize, weapon_set: u32) -> Build {
