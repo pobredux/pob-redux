@@ -1022,6 +1022,7 @@ impl ModParser {
             "Tribute" => out.push(s.tribute),
             "LightRadiusAppliesToIgniteMagnitude" => out.push(s.light_radius_applies_to_ignite),
             "LightRadiusAppliesToAccuracy" => out.push(s.light_radius_applies_to_accuracy),
+            "LightRadiusAppliesToLifeRegen" => out.push(s.light_radius_applies_to_life_regen),
             "Enemy:TemporalChainsActionSpeed" => out.push(s.enemy_temporal_chains),
             "SlowMagnitude" => out.push(s.slow_magnitude),
             "Enemy:ActionSpeed" => out.push(s.enemy_action_speed),

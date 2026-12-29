@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 02:30:36 -0800
+Subject: [PATCH] Keep the Enduring flask line local to its flask
+
+---
+ src/Classes/Item.lua | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 01c44c0bb..1d1e2069c 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -2468,14 +2468,14 @@ function ItemClass:BuildModListForSlotNum(baseList, slotNum)
+ 				flaskData.lifeGradual = flaskData.lifeBase * (1 - flaskData.instantPerc / 100)
+ 				flaskData.lifeTotal = flaskData.lifeInstant + flaskData.lifeGradual
+ 				flaskData.lifeAdditional = calcLocal(modList, "FlaskAdditionalLifeRecovery", "BASE", 0)
+-				flaskData.lifeEffectNotRemoved = calcLocal(baseList, "LifeFlaskEffectNotRemoved", "FLAG", 0)
++				flaskData.lifeEffectNotRemoved = calcLocal(modList, "LifeFlaskEffectNotRemoved", "FLAG", 0)
+ 			end
+ 			if self.base.flask.mana then
+ 				flaskData.manaBase = self.base.flask.mana * (1 + self.quality / 100) * recoveryMod
+ 				flaskData.manaInstant = flaskData.manaBase * flaskData.instantPerc / 100
+ 				flaskData.manaGradual = flaskData.manaBase * (1 - flaskData.instantPerc / 100)
+ 				flaskData.manaTotal = flaskData.manaInstant + flaskData.manaGradual
+-				flaskData.manaEffectNotRemoved = calcLocal(baseList, "ManaFlaskEffectNotRemoved", "FLAG", 0)
++				flaskData.manaEffectNotRemoved = calcLocal(modList, "ManaFlaskEffectNotRemoved", "FLAG", 0)
+ 			end
+ 		else
+ 			-- Utility flask

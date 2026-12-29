@@ -338,6 +338,64 @@ fn relevel_tree_grants(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
     }
 }
 
+pub(crate) fn add_worn_item_skills(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
+    let (Game::Poe1, Some(skill_set), Some(item_set)) = (build.game, build.active_skill_set_ref(), build.active_item_set_ref()) else {
+        return;
+    };
+    let mut missing = Vec::new();
+    let is_copied_ring = |slot: &str, item: &Item| item_set.slots.get(slot) != Some(&item.id);
+    for (slot, item) in build.equipped_items().into_iter().filter(|(slot, item)| !is_copied_ring(slot, item)) {
+        let known = |id: &str| {
+            skill_set.groups.iter().any(|group| {
+                let own = group.source.as_deref().and_then(|source| source.strip_prefix("Item:")?.split(':').next()?.parse::<u32>().ok());
+                own == Some(item.id) && group.slot.as_deref() == Some(slot) && group.gems.first().is_some_and(|gem| gem.skill_id == id)
+            })
+        };
+        for line in item.all_mod_lines() {
+            let text = line.text.trim();
+            let granted = text.strip_prefix("Grants Level ").and_then(|rest| rest.strip_suffix(" Skill")?.split_once(' '));
+            let Some((level, name)) = granted else { continue };
+            let usable = |eff: &&GrantedEffectDef| (!eff.hidden || eff.from_item) && !eff.id.ends_with("Mercenary");
+            let named = skills.effects.values().filter(usable).filter(|eff| eff.name == name);
+            let (Ok(level), Some(effect)) = (level.parse(), named.max_by_key(|eff| &eff.id)) else { continue };
+            if known(&effect.id) {
+                continue;
+            }
+            missing.push(redux_core::SocketGroup {
+                source: Some(format!("Item:{}:{}", item.id, item.name)),
+                slot: Some(slot.to_string()),
+                enabled: true,
+                main_active_skill: 1,
+                gems: vec![redux_core::Gem {
+                    skill_id: effect.id.clone(),
+                    name_spec: effect.name.clone(),
+                    level,
+                    count: 1,
+                    enabled: true,
+                    enable_global: [true, true],
+                    ..Default::default()
+                }],
+                ..Default::default()
+            });
+        }
+    }
+    if missing.is_empty() {
+        return;
+    }
+    let id = skill_set.id;
+    if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+        set.groups.extend(missing);
+    }
+}
+
+fn granted_level(build: &Build, group: &redux_core::SocketGroup, skill: &str) -> Option<u32> {
+    let id = group.source.as_deref()?.strip_prefix("Item:")?.split(':').next()?.parse().ok()?;
+    build.items.get(&id)?.all_mod_lines().find_map(|line| {
+        let (level, name) = line.text.trim().strip_prefix("Grants Skill: Level ")?.split_once(' ')?;
+        (name == skill).then(|| level.parse().ok())?
+    })
+}
+
 fn link_granted_groups(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
     let Some(skill_set) = build.active_skill_set_ref().filter(|_| build.game == Game::Poe2) else {
         return;
@@ -346,12 +404,19 @@ fn link_granted_groups(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
     let mut links: Vec<(usize, usize)> = Vec::new();
     for (own, group) in skill_set.groups.iter().enumerate().filter(|(_, group)| granted(group)) {
         let Some(gem) = group.gems.first() else { continue };
-        let from_item = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec).is_some_and(|e| e.from_item);
+        let effect_of = |gem: &redux_core::Gem| skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
+        let Some(grant) = effect_of(gem) else { continue };
+        let item_level = granted_level(build, group, &grant.name);
         let saved = skill_set.groups.iter().enumerate().find(|(index, other)| {
-            let same = |first: &redux_core::Gem| first.skill_id == gem.skill_id && first.level == gem.level;
+            let same = |first: &redux_core::Gem| {
+                if grant.support {
+                    return effect_of(first).is_some_and(|eff| eff.from_item && eff.name == grant.name);
+                }
+                first.skill_id == gem.skill_id && (first.level == gem.level || Some(first.level) == item_level)
+            };
             other.source.is_none() && other.gems.first().is_some_and(same) && links.iter().all(|(taken, _)| taken != index)
         });
-        if let Some((index, _)) = saved.filter(|_| from_item) {
+        if let Some((index, _)) = saved.filter(|_| grant.from_item || grant.support) {
             links.push((index, own));
         }
     }
@@ -367,10 +432,14 @@ fn link_granted_groups(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {
     let Some(set) = owned.skill_sets.iter_mut().find(|set| set.id == id) else { return };
     for (saved, own) in links {
         let merged = std::mem::take(&mut set.groups[own].gems);
+        let same_skill = merged[0].skill_id == set.groups[saved].gems[0].skill_id;
         set.groups[own].enabled = false;
         let (source, slot) = (set.groups[own].source.clone(), set.groups[own].slot.clone());
         let group = &mut set.groups[saved];
         (group.source, group.slot) = (source, slot);
+        if same_skill {
+            group.gems[0].level = merged[0].level;
+        }
         for gem in merged.into_iter().skip(1) {
             if group.gems.iter().all(|known| known.skill_id != gem.skill_id) {
                 group.gems.push(gem);

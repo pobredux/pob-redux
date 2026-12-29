@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 02:30:35 -0800
+Subject: [PATCH] Read the life flask line Effect is not removed when
+ Unreserved Life is Filled
+
+---
+ src/Data/ModCache.lua     | 2 +-
+ src/Modules/ModParser.lua | 3 +++
+ 2 files changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 3fc6b08f6..3ea367f7e 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -8647,7 +8647,7 @@ c["Eat a Soul when you Hit an enemy with an Open Weakness"]={{[1]={flags=0,keywo
+ c["Eat a Soul when you Hit an enemy with an Open Weakness 100% of damage taken from enemies with an Open Weakness Recouped as Life"]={nil,"Eat a Soul when you Hit an enemy with an Open Weakness 100% of damage taken from enemies with an Open Weakness Recouped as Life "}
+ c["Echoed Spells have 25% increased Area of Effect"]={{[1]={flags=2,keywordFlags=0,name="RepeatAreaOfEffect",type="INC",value=25}},nil}
+ c["Echoed Spells have 8% increased Area of Effect"]={{[1]={flags=2,keywordFlags=0,name="RepeatAreaOfEffect",type="INC",value=8}},nil}
+-c["Effect is not removed when Unreserved Life is Filled"]={nil,"Effect is not removed when Unreserved Life is Filled "}
++c["Effect is not removed when Unreserved Life is Filled"]={{[1]={flags=0,keywordFlags=0,name="LifeFlaskEffectNotRemoved",type="FLAG",value=true}},nil}
+ c["Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life"]={nil,"Effect is not removed when Unreserved Life is Filled 30% of Damage taken during effect Recouped as Life "}
+ c["Effect is not removed when Unreserved Life is Filled Cannot be Used manually"]={nil,"Effect is not removed when Unreserved Life is Filled Cannot be Used manually "}
+ c["Effect is not removed when Unreserved Mana is Filled"]={{[1]={flags=0,keywordFlags=0,name="ManaFlaskEffectNotRemoved",type="FLAG",value=true}},nil}
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 57664ff00..7e8bfe33d 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -6445,6 +6445,9 @@ local specialModList = {
+ 	["gain finality for [%d%.]+ seconds per combo expended when using skills"] = { mod("CritChance", "INC", 100, { type = "Condition", var = "FinalStrike" }, { type = "Condition", var = "Finality" }) },
+ 	["breaks (%d+) armour on hit"] = function(num) return { mod("ArmourBreakPerHit", "BASE", num, { type = "SkillType", skillType = SkillType.Attack }) } end,
+ 	["(%a+) damage of enemies hitting you is unlucky during effect"] = function(_, damageType) return { mod("Enemy" .. firstToUpper(damageType) .. "UnluckyDamageChance", "BASE", 100) } end,
++	["effect is not removed when unreserved life is filled"] = {
++		flag("LifeFlaskEffectNotRemoved")
++	},
+ 	["effect is not removed when unreserved mana is filled"] = {
+ 		flag("ManaFlaskEffectNotRemoved")
+ 	},

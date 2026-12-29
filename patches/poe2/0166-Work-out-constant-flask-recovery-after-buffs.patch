@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 02:30:36 -0800
+Subject: [PATCH] Work out constant flask recovery after buffs
+
+---
+ src/Modules/CalcPerform.lua | 15 ++++++++-------
+ 1 file changed, 8 insertions(+), 7 deletions(-)
+
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index 4cd9b3675..cdfb52895 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -2047,7 +2047,6 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 	local flasksApplyToMinion = env.minion and modDB:Flag(env.player.mainSkill.skillCfg, "FlasksApplyToMinion")
+ 	local quickSilverAppliesToAllies = env.minion and modDB:Flag(env.player.mainSkill.skillCfg, "QuickSilverAppliesToAllies")
+ 	local nonUniqueFlasksApplyToMinion = env.minion and env.minion.modDB:Flag(nil, "ParentNonUniqueFlasksAppliedToYou")
+-	local flaskTotalRateInc = modDB:Sum("INC", nil, "FlaskRecoveryRate")
+ 	local flaskDurInc = modDB:Sum("INC", nil, "FlaskDuration")
+ 
+ 	-- flask breakdown
+@@ -2085,6 +2084,8 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		local name = item.name
+ 		local base = item.flaskData[lType.."Base"]
+ 		local dur = item.flaskData.duration
++		local flaskTotalRateInc = modDB:Sum("INC", nil, "FlaskRecoveryRate")
++		local flaskDurInc = modDB:Sum("INC", nil, "FlaskDuration")
+ 		local instPerc = modDB:Flag(nil, type.."FlaskRecoveryNotInstant") and 0 or item.flaskData.instantPerc
+ 		local flaskRecInc = flaskRecoveryInc(type)
+ 		local flaskRecMore = modDB:More(nil, "Flask"..type.."Recovery")
+@@ -3512,12 +3513,6 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 		end
+ 	end
+ 
+-	if env.mode_combat then
+-		-- This needs to be done in 2 steps to account for effects affecting life recovery from flasks
+-		-- For example Sorrow of the Divine and buffs (like flask recovery watchers eye)
+-		mergeFlasks(env.flasks, true, nonUniqueFlasksApplyToMinion)
+-	end
+-
+ 	-- Calculate charges early to enable usage of stats that depend on charge count
+ 	doActorCharges(env, env.player)
+ 
+@@ -3836,6 +3831,12 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 	-- Merge keystones again to catch any that were added by buffs
+ 	mergeKeystones(env)
+ 
++	if env.mode_combat then
++		-- This needs to be done in 2 steps to account for effects affecting life recovery from flasks
++		-- For example Sorrow of the Divine and buffs (like flask recovery watchers eye)
++		mergeFlasks(env.flasks, true, nonUniqueFlasksApplyToMinion)
++	end
++
+ 	-- Special handling for Dancing Dervish
+ 	if modDB:Flag(nil, "DisableWeapons") then
+ 		env.player.weaponData1 = copyTable(env.data.unarmedWeaponData[env.classId])

@@ -598,6 +598,7 @@ pub(crate) fn apply_global_auras_and_buffs(
         .map(|(idx, group)| (idx, linked_groups[idx].as_ref().unwrap_or(group)))
         .collect();
     let [aura_slots, ally_auras] = strongest_auras(build, skills, parser, &linked, other_sets, remote_support_lines, mod_db, ctx);
+    let golem_buffs = strongest_golem_buffs(build, skills, parser, &linked, remote_support_lines, mod_db, ctx);
     let rejuvenation = config_number(build, "khatalsRejuvenationStacks").unwrap_or(0.0).min(8.0);
     let khatal = |gem: &redux_core::Gem| gem.enabled && gem.skill_id == "SupportKhatalsRejuvenationPlayer";
     if rejuvenation > 0.0 && skill_set.groups.iter().any(|group| group.enabled && group.gems.iter().any(khatal)) {
@@ -1315,7 +1316,8 @@ pub(crate) fn apply_global_auras_and_buffs(
                 if aura_slots.get(eff.id.as_str()).is_some_and(|&socket| socket != (g_idx, gem_idx)) {
                     continue;
                 }
-                if !applied_skills.insert(eff.id.as_str()) {
+                let repeated_golem = build.game == Game::Poe1 && eff.has_skill_type("Golem");
+                if !applied_skills.insert(eff.id.as_str()) && !repeated_golem {
                     continue;
                 }
             }
@@ -1728,6 +1730,9 @@ pub(crate) fn apply_global_auras_and_buffs(
             let sigil_at_maximum = stat_vals.get("circle_of_power_max_stages").is_some_and(|&most| sigil_stages >= most);
             for (stat_name, &val) in &stat_vals {
                 if stat_name.ends_with("while_accumulating_poison") && infecting {
+                    continue;
+                }
+                if golem_buffs.get(&(eff.id.as_str(), stat_name.to_string())).is_some_and(|&(_, socket)| socket != (g_idx, gem_idx)) {
                     continue;
                 }
                 let Some(mappings) = skills.stat_mappings(eff, stat_name) else {
@@ -3062,6 +3067,38 @@ fn strongest_mark(build: &Build, skills: &SkillDatabase, groups: &[redux_core::S
         }
     }
     best.map(|(_, socket)| socket)
+}
+
+type GolemBuffs<'a> = FxHashMap<(&'a str, String), (f64, (usize, usize))>;
+
+fn strongest_golem_buffs<'a>(
+    build: &Build,
+    skills: &'a SkillDatabase,
+    parser: &ModParser,
+    groups: &[(usize, &redux_core::SocketGroup)],
+    remote_supports: &[String],
+    mod_db: &ModDb,
+    ctx: &EvalContext,
+) -> GolemBuffs<'a> {
+    let mut best = GolemBuffs::default();
+    for &(g_idx, group) in groups.iter().filter(|_| build.game == Game::Poe1) {
+        let ranker = GemRanker { build, skills, parser, group, home: None, remote_supports };
+        for (gem_idx, gem) in group.gems.iter().enumerate().take(own_skill_gems(skills, group)).filter(|(_, gem)| gem.enabled) {
+            for eff in buff_effects(build.game, skills, gem).filter(|eff| eff.has_skill_type("Golem") && !eff.support) {
+                let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+                let (stats, _) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
+                let effect = SkillScope::new(&ranker, gem, eff, rank, ctx, mod_db).effect(mod_db, &[parser.stats.buff_effect]);
+                for (stat, value) in &stats {
+                    let value = value.abs() * effect;
+                    let held = best.entry((eff.id.as_str(), stat.to_string())).or_insert((value, (g_idx, gem_idx)));
+                    if held.0 < value {
+                        *held = (value, (g_idx, gem_idx));
+                    }
+                }
+            }
+        }
+    }
+    best
 }
 
 #[allow(clippy::too_many_arguments)]

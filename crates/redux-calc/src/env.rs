@@ -887,6 +887,9 @@ impl CalcedBase {
     ) -> Self {
         let mut connected = crate::passive_radius::without_orphans(build, tree);
         crate::passive_radius::drop_groups_of_unworn_items(&mut connected);
+        if let Some(skills) = skills {
+            crate::gear_state::add_worn_item_skills(&mut connected, skills);
+        }
         crate::stonefist::transform_gloves(&mut connected, tree, bases);
         if let Some(skills) = skills {
             crate::gear_state::move_to_usable_sets(&mut connected, tree, bases, skills);
@@ -1171,7 +1174,7 @@ impl CalcedBase {
                 if resolved_nodes.get(idx_node + 1).is_none_or(|(next, _)| *next != node_id) {
                     if let Some(node) = tree.node_by_id(node_id) {
                         passive_effects.apply(node, tree, &mut node_mods);
-                        RadiusScale::apply_all(&scales, node, tree, &mut node_mods);
+                        RadiusScale::apply_all(&scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut node_mods);
                     }
                     if build.game == Game::Poe1 {
                         node_attributes.insert(node_id, attribute_totals(&node_mods, parser));
@@ -2158,13 +2161,15 @@ impl CalcedBase {
         }
 
         let s = parser.stats;
+        let regen_share = mod_db.slice(s.light_radius_applies_to_life_regen).iter().map(|m| m.value / 100.0).fold(0.0, f64::max);
         for (flag, target, share, ailment) in [
+            (s.light_radius_applies_to_life_regen, s.life_regen, regen_share, KeywordFlags::empty()),
             (s.light_radius_applies_to_damage, s.damage, 1.0, KeywordFlags::empty()),
             (s.light_radius_applies_to_accuracy, s.accuracy, 1.0, KeywordFlags::empty()),
             (s.light_radius_applies_to_area, s.area_of_effect, 0.5, KeywordFlags::empty()),
             (s.light_radius_applies_to_ignite, s.ailment_magnitude, 1.0, KeywordFlags::IGNITE),
         ] {
-            if mod_db.overlay(&[]).flag(flag, &ctx) {
+            if mod_db.overlay(&[]).flag(flag, &ctx) || (target == s.life_regen && share > 0.0) {
                 let converted: Vec<Modifier> = mod_db
                     .slice(s.light_radius)
                     .iter()
@@ -4878,7 +4883,7 @@ impl RadiusScale {
         Some(1.0 + near().map(|r| r.increased).sum::<f64>() / 100.0)
     }
 
-    fn apply_all(scales: &[Self], node: &redux_core::Node, tree: &PassiveTree, mods: &mut Vec<Modifier>) {
+    fn apply_all(scales: &[Self], node: &redux_core::Node, tree: &PassiveTree, fine_bases: &[(redux_mods::StatId, i32)], mods: &mut Vec<Modifier>) {
         use redux_core::NodeKind;
         if scales.is_empty() || matches!(node.kind, NodeKind::Keystone | NodeKind::Mastery) || node.ascendancy.is_some() {
             return;
@@ -4890,7 +4895,8 @@ impl RadiusScale {
         let increased: f64 = near().map(|r| r.increased).sum();
         if increased != 0.0 {
             for m in mods.iter_mut().filter(|m| matches!(m.ty, ModType::Base | ModType::Inc | ModType::More)) {
-                m.value = crate::passive_radius::scaled(m.value, 1.0 + increased / 100.0, None);
+                let digits = fine_bases.iter().find(|(stat, _)| m.ty == ModType::Base && *stat == m.stat).map(|&(_, digits)| digits);
+                m.value = crate::passive_radius::scaled(m.value, 1.0 + increased / 100.0, digits);
             }
         }
     }
@@ -5218,7 +5224,9 @@ fn apply_radius_jewels(
                 continue;
             }
             let parsed = parser.parse_line(grant_text, 270_000 + jewel.id);
+            let fine_bases = crate::passive_radius::fine_bases(parser);
             for m in parsed.mods {
+                let digits = fine_bases.iter().find(|(stat, _)| m.ty == ModType::Base && *stat == m.stat).map(|&(_, digits)| digits);
                 if !matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                     mod_db.add(m);
                     continue;
@@ -5226,7 +5234,7 @@ fn apply_radius_jewels(
                 for &scale in &scales_reached {
                     let mut own = m.clone();
                     if scale != 1.0 {
-                        own.value = crate::passive_radius::scaled(m.value, scale, None);
+                        own.value = crate::passive_radius::scaled(m.value, scale, digits);
                     }
                     mod_db.add(own);
                 }
