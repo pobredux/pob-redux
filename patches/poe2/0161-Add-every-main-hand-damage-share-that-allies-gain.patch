@@ -1,0 +1,45 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 17:58:34 -0800
+Subject: [PATCH] Add every main hand damage share that allies gain
+
+---
+ src/Modules/CalcOffence.lua | 25 ++++++++++++++-----------
+ 1 file changed, 14 insertions(+), 11 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index de7caa3ab..5565a3fa2 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -1260,17 +1260,20 @@ local function calcOffence(env, actor, activeSkill)
+ 	end
+ 	-- Add bonus mods for Tactician's "Watch How I Do It" (technically this could be done in ModParser, but it would always add 10 mods instead of just the necessary ones)
+ 	if actor.parent and modDB:Flag(nil, "GainMainHandDmgFromParent") and actor.parent.itemList["Weapon 1"] then
+-		local modSource = ""
+-		for i, value in ipairs(modDB:Tabulate("FLAG", nil, "GainMainHandDmgFromParent")) do
+-			modSource = value.mod.source
+-		end
+-		local modValue = actor.parent.modDB:Sum("BASE", { source = modSource }, "Multiplier:MainHandDamageToAllies")
+-		for _, damageType in ipairs(dmgTypeList) do
+-			if actor.parent.weaponData1[damageType .. "Min"] then
+-				skillModList:NewMod(damageType .. "Min", "BASE", 1, modSource, { type = "PercentStat", stat = damageType .. "MinOnWeapon 1", percent = modValue, actor = "parent" }, { type = "SkillType", skillType = SkillType.Attack })
+-			end
+-			if actor.parent.weaponData1[damageType .. "Max"] then
+-				skillModList:NewMod(damageType .. "Max", "BASE", 1, modSource, { type = "PercentStat", stat = damageType .. "MaxOnWeapon 1", percent = modValue, actor = "parent" }, { type = "SkillType", skillType = SkillType.Attack })
++		local addedSources = { }
++		for _, value in ipairs(modDB:Tabulate("FLAG", nil, "GainMainHandDmgFromParent")) do
++			local modSource = value.mod.source
++			if not addedSources[modSource] then
++				addedSources[modSource] = true
++				local modValue = actor.parent.modDB:Sum("BASE", { source = modSource }, "Multiplier:MainHandDamageToAllies")
++				for _, damageType in ipairs(dmgTypeList) do
++					if actor.parent.weaponData1[damageType .. "Min"] then
++						skillModList:NewMod(damageType .. "Min", "BASE", 1, modSource, { type = "PercentStat", stat = damageType .. "MinOnWeapon 1", percent = modValue, actor = "parent" }, { type = "SkillType", skillType = SkillType.Attack })
++					end
++					if actor.parent.weaponData1[damageType .. "Max"] then
++						skillModList:NewMod(damageType .. "Max", "BASE", 1, modSource, { type = "PercentStat", stat = damageType .. "MaxOnWeapon 1", percent = modValue, actor = "parent" }, { type = "SkillType", skillType = SkillType.Attack })
++					end
++				end
+ 			end
+ 		end
+ 	end

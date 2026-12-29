@@ -584,13 +584,16 @@ impl CalcedBase {
         let Some(weapon) = summoner.main_weapon.filter(|_| !weapon_sources.is_empty()) else {
             return;
         };
-        let share: f64 = summoner
-            .mod_db
-            .slice(s.parent_weapon_share)
-            .iter()
-            .filter(|m| m.applies(summoner_ctx) && weapon_sources.contains(&m.source_id))
-            .map(|m| m.value)
-            .sum();
+        let mut shares: Vec<(u32, f64)> = Vec::new();
+        for m in summoner.mod_db.slice(s.parent_weapon_share) {
+            if !m.applies(summoner_ctx) || !weapon_sources.contains(&m.source_id) {
+                continue;
+            }
+            match shares.iter_mut().find(|(source, _)| *source == m.source_id) {
+                Some((_, share)) => *share += m.value,
+                None => shares.push((m.source_id, m.value)),
+            }
+        }
         let added = [
             (s.phys_min, weapon.phys_min),
             (s.phys_max, weapon.phys_max),
@@ -605,7 +608,8 @@ impl CalcedBase {
         ];
         let added = added.into_iter().filter(|(_, damage)| *damage > 0.0);
         self.mod_db.extend(added.map(|(stat, damage)| {
-            Modifier::new(stat, ModType::Base, (damage * share / 100.0).ceil()).with_source(BASE_SOURCE)
+            let gained = shares.iter().map(|(_, share)| (damage * share / 100.0).ceil()).sum();
+            Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE)
         }));
     }
 }
