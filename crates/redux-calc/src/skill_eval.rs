@@ -3755,9 +3755,7 @@ pub(crate) fn resolve_main_active_skill(
     } else if main_eff.id == "DarkEffigyProjectilePlayer" {
         part_dps_mult *= 1.0 + chaos_debuffs(build, skills, ctx.condition(parser.conds.enemy_poisoned));
     }
-    if stat_vals.contains_key("display_skill_poisons_without_hit")
-        || main_eff.id == "PoisonBurstArrowPlayer"
-    {
+    if stat_vals.contains_key("display_skill_poisons_without_hit") {
         mod_db.add(
             Modifier::new(parser.stats.poison_chance, ModType::Base, 100.0).with_source(405_000),
         );
@@ -4201,6 +4199,7 @@ pub(crate) fn resolve_main_active_skill(
         no_use_time: main_eff.cast_time == 0.0 && !waits_for_trigger && trigger_rate.is_none(),
         unusable: (build.game == Game::Poe2 || !main_eff.is_minion())
             && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied())),
+        ignite_from_mana: stat_vals.get("support_burning_runes_base_fire_damage_equal_to_%_maximum_mana").copied().unwrap_or(0.0),
         fake_hit_ailment,
         poison_pile,
         poison_is_skill_effect: build.game == Game::Poe2 && has_stat("poison_duration_is_skill_duration"),

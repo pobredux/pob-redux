@@ -217,11 +217,12 @@ fn unpack_table_mod(fields: &[(Option<String>, LuaVal)]) -> Vec<CachedMod> {
                 LuaVal::Str(s) if k.as_deref() == Some("type") => Some(s.as_str()),
                 _ => None,
             });
-            let (Some(kind), Some(amount), Some(chance)) = (kind, number(table, "amount"), number(table, "chance")) else {
+            let percent = number(table, "chance").map(|chance| chance * 100.0).or_else(|| number(table, "value"));
+            let (Some(kind), Some(amount), Some(percent)) = (kind, number(table, "amount"), percent) else {
                 return Vec::new();
             };
             let amount = rewritten(format!("Explode{kind}"), "BASE", amount);
-            amount.into_iter().chain(rewritten(format!("Explode{kind}Chance"), "BASE", chance * 100.0)).collect()
+            amount.into_iter().chain(rewritten(format!("Explode{kind}Chance"), "BASE", percent)).collect()
         }
         (Some("SkillData"), Some(LuaVal::Table(table)))
             if table.iter().any(|(_, v)| matches!(v, LuaVal::Str(s) if s == "decay")) =>

@@ -4660,12 +4660,14 @@ fn calculate_hand<B: BreakdownSink>(
     let hits_per_second = hit_chance * hit_rate_for_dps * skill_dps_mult * dps_mod * aftershock_mult * repeat_dps_mult;
     let hands_per_use = if base.game == Game::Poe2 && skill.hits_with_both_weapons && base.skill.off_hand.is_some() { 2.0 } else { 1.0 };
     let ailment_hits_per_second =
-        hits_per_second * hands_per_use * skill.combined_speed.map_or(1.0, |shared| shared / speed.max(1e-9));
+        hits_per_second * hands_per_use * skill.combined_speed.filter(|_| !skill.no_use_time).map_or(1.0, |shared| shared / speed.max(1e-9));
+    let single_cast = hit_chance * skill_dps_mult * dps_mod * hands_per_use;
+    let paced_by_cooldown = base.game == Game::Poe2 && hits_per_second <= 0.0 && use_interval > 0.0;
     let stacking = AilmentStacking {
         crit_chance: crit_chance / 100.0,
         crit_multiplier,
-        applications_per_second: ailment_hits_per_second * totem_count,
-        single_cast: (base.game == Game::Poe2 && hits_per_second <= 0.0).then_some(hit_chance * skill_dps_mult * dps_mod * hands_per_use),
+        applications_per_second: if paced_by_cooldown { single_cast / use_interval } else { ailment_hits_per_second } * totem_count,
+        single_cast: (base.game == Game::Poe2 && hits_per_second <= 0.0 && !paced_by_cooldown).then_some(single_cast),
     };
     let ailment_rate = |own: redux_mods::StatId, taken: redux_mods::StatId, sink: &mut B| -> f64 {
         let inc = store.sum(ModType::Inc, own, &ctx, sink) + store.sum(ModType::Inc, taken, &ctx, sink);
@@ -4723,7 +4725,7 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let mut poison_stacks_max = 1.0;
     let ignite_poe2 = if base.game == Game::Poe2 && inflicts(FakeHitAilment::Ignite) && !store.flag(s.cannot_ignite, &ctx) {
-        let source = ignite_source;
+        let source = if skill.ignite_from_mana > 0.0 { (mana * skill.ignite_from_mana / 100.0).ceil() } else { ignite_source };
         let flat = store.sum(ModType::Base, s.ignite_chance, &ctx, sink);
         let scale = (1.0 + store.sum(ModType::Inc, s.ignite_chance, &ctx, sink) / 100.0).max(0.0)
             * store.more(s.ignite_chance, &ctx, sink);
