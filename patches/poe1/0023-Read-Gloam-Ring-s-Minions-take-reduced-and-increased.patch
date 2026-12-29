@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 17:53:46 -0800
+Subject: [PATCH] Read Gloam Ring's Minions take reduced and increased Damage
+ lines
+
+---
+ src/Data/ModCache.lua     | 4 ++--
+ src/Modules/ModParser.lua | 2 ++
+ 2 files changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 093db05bf..c3e26731d 100755
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -17731,7 +17731,7 @@ c["Left ring slot: 25% of Fire Damage from Hits taken as Lightning Damage"]={{[1
+ c["Left ring slot: 25% of Lightning Damage from Hits taken as Cold Damage"]={{[1]={[1]={num=1,type="SlotNumber"},flags=0,keywordFlags=0,name="LightningDamageFromHitsTakenAsCold",type="BASE",value=25}},nil}
+ c["Left ring slot: 30% reduced Duration of Ailments on You"]={{[1]={[1]={num=1,type="SlotNumber"},flags=0,keywordFlags=0,name="SelfAilmentDuration",type="INC",value=-30}},nil}
+ c["Left ring slot: 30% reduced Effect of Curses on you"]={{[1]={[1]={num=1,type="SlotNumber"},flags=0,keywordFlags=0,name="CurseEffectOnSelf",type="INC",value=-30}},nil}
+-c["Left ring slot: Minions take 15% reduced Damage"]={nil,"Minions take 15% reduced Damage "}
++c["Left ring slot: Minions take 15% reduced Damage"]={{[1]={[1]={num=1,type="SlotNumber"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="DamageTaken",type="INC",value=-15}}}},nil}
+ c["Left ring slot: Projectiles from Spells Fork"]={{[1]={[1]={num=1,type="SlotNumber"},flags=1026,keywordFlags=0,name="ForkOnce",type="FLAG",value=true},[2]={[1]={num=1,type="SlotNumber"},flags=1026,keywordFlags=0,name="ForkCountMax",type="BASE",value=1}},nil}
+ c["Left ring slot: Projectiles from Spells cannot Chain"]={{[1]={[1]={num=1,type="SlotNumber"},flags=1026,keywordFlags=0,name="CannotChain",type="FLAG",value=true}},nil}
+ c["Left ring slot: Regenerate 40 Mana per Second"]={{[1]={[1]={num=1,type="SlotNumber"},flags=0,keywordFlags=0,name="ManaRegen",type="BASE",value=40}},nil}
+@@ -20204,7 +20204,7 @@ c["Right ring slot: 25% of Fire Damage from Hits taken as Cold Damage"]={{[1]={[
+ c["Right ring slot: 25% of Lightning Damage from Hits taken as Fire Damage"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="LightningDamageFromHitsTakenAsFire",type="BASE",value=25}},nil}
+ c["Right ring slot: 30% increased Duration of Ailments on You"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="SelfAilmentDuration",type="INC",value=30}},nil}
+ c["Right ring slot: 30% increased Effect of Curses on you"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="CurseEffectOnSelf",type="INC",value=30}},nil}
+-c["Right ring slot: Minions take 15% increased Damage"]={nil,"Minions take 15% increased Damage "}
++c["Right ring slot: Minions take 15% increased Damage"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="MinionModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="DamageTaken",type="INC",value=15}}}},nil}
+ c["Right ring slot: Projectiles from Spells Chain +1 times"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="ChainCountMax",type="BASE",value=1}},nil}
+ c["Right ring slot: Projectiles from Spells cannot Fork"]={{[1]={[1]={num=2,type="SlotNumber"},flags=1026,keywordFlags=0,name="CannotFork",type="FLAG",value=true}},nil}
+ c["Right ring slot: Regenerate 3% of Energy Shield per second"]={{[1]={[1]={num=2,type="SlotNumber"},flags=0,keywordFlags=0,name="EnergyShieldRegenPercent",type="BASE",value=3}},nil}
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 75c8b7f8a..0d90325a9 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -4859,6 +4859,8 @@ local specialModList = {
+ 	["(%d+)%% of physical damage is taken from mana before life"] = function(num) return { mod("PhysicalDamageTakenFromManaBeforeLife", "BASE", num) } end,
+ 	["minions take (%d+)%% increased damage"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("DamageTaken", "INC", num) }) } end,
+ 	["minions take (%d+)%% reduced damage"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("DamageTaken", "INC", -num) }) } end,
++	["left ring slot: minions take (%d+)%% reduced damage"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("DamageTaken", "INC", -num) }, { type = "SlotNumber", num = 1 }) } end,
++	["right ring slot: minions take (%d+)%% increased damage"] = function(num) return { mod("MinionModifier", "LIST", { mod = mod("DamageTaken", "INC", num) }, { type = "SlotNumber", num = 2 }) } end,
+ 	["you and your minions take (%d+)%% reduced reflected (%w+) damage"] = function(num, _, type) return {
+ 		mod(type:gsub("^%l", string.upper).."ReflectedDamageTaken", "INC", -tonumber(num), { type = "GlobalEffect", effectType = "Global", unscalable = true }),
+ 		mod("MinionModifier", "LIST", { mod = mod(type:gsub("^%l", string.upper).."ReflectedDamageTaken", "INC", -tonumber(num), { type = "GlobalEffect", effectType = "Global", unscalable = true }) }),
