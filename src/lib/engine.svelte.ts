@@ -2418,6 +2418,8 @@ export interface TimelessNode {
   stats: string[];
   notable: boolean;
   total: boolean;
+  /** The node has a second stat with its own roll. */
+  second?: boolean;
 }
 
 export interface TimelessRadiusNode {
@@ -2436,6 +2438,8 @@ export interface TimelessInfo {
   nodes: TimelessNode[];
   radius: TimelessRadiusNode[];
   radiusSize: number;
+  /** False for a jewel that changes passives without a radius. */
+  ring: boolean;
   devotion: { id: number; label: string }[];
   extra: TimelessExtra[];
 }
@@ -2479,6 +2483,7 @@ export interface TimelessSeed {
     id: number;
     name: string;
     keystone: boolean;
+    small: boolean;
     allocated: boolean;
     becomes: string;
     replaced: boolean;

@@ -60,6 +60,8 @@ class TimelessStore {
   readonly jewel = $derived(this.info?.jewels.find((j) => j.id === this.jewelType) ?? null);
   readonly socketNode = $derived(this.info?.sockets.find((s) => s.id === this.socket) ?? null);
   readonly measurable = $derived(this.socketNode?.allocated ?? false);
+  /** Reclaimed Malevolence follows the allocated path, so it does nothing from an unallocated socket. */
+  readonly blocked = $derived(this.jewel?.name === "abyss_special" && !this.measurable);
   readonly goal = $derived<TimelessGoal>(this.measurable ? this.pickedGoal : "weights");
   readonly effects = $derived.by(() => {
     const out = new Map<string, { dps: number; ehp: number }>();
@@ -273,7 +275,7 @@ class TimelessStore {
     this.seed = seed;
     this.gain = known;
     this.seedError = "";
-    if (!jewel || !this.socket) return;
+    if (!jewel || !this.socket || this.blocked) return;
     const outside = !Number.isInteger(seed) || seed < jewel.seedMin || seed > jewel.seedMax;
     if (outside || seed % jewel.step !== 0) {
       this.shown = null;
@@ -318,7 +320,7 @@ class TimelessStore {
 
   async run() {
     const goal = this.goal;
-    if (!this.socket || this.running || (goal === "weights" && !this.wanted.length)) return;
+    if (!this.socket || this.running || this.blocked || (goal === "weights" && !this.wanted.length)) return;
     const generation = this.generation;
     const request = this.request();
     const live = () => !this.cancelled && generation === this.current;

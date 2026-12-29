@@ -6,7 +6,7 @@
   import { drawSocketMap } from "$lib/tree/socket-map";
   import type { TreeModel } from "$lib/tree/model";
 
-  let { socket, radius, label }: { socket: number; radius: number; label: string } = $props();
+  let { socket, radius, ring = true, label }: { socket: number; radius: number; ring?: boolean; label: string } = $props();
 
   const SIZE = 240;
   let model = $state<TreeModel | null>(null);
@@ -43,7 +43,7 @@
     const labels = [...model.nodes.values()]
       .filter((n) => centre && n.kind === "keystone" && !n.asc && !n.hidden && Math.hypot(n.x - centre.x, n.y - centre.y) <= radius)
       .map((n) => ({ id: n.id, text: gameLocale.passive(n.name), strong: false }));
-    drawSocketMap(canvas, model, { socket, radius, width: SIZE, height: SIZE, allocated, labels });
+    drawSocketMap(canvas, model, { socket, radius, ring, width: SIZE, height: SIZE, allocated, labels });
   });
 </script>
 
@@ -51,7 +51,7 @@
   <canvas bind:this={canvas} style:width={`${SIZE}px`} style:height={`${SIZE}px`}></canvas>
   <div class="cap">
     <span class="name">{label}</span>
-    <span class="dim">{m.timeless_preview_taken()} <span class="num">{takenInRange}</span></span>
+    {#if ring}<span class="dim">{m.timeless_preview_taken()} <span class="num">{takenInRange}</span></span>{/if}
   </div>
 </div>
 

@@ -7,7 +7,7 @@
   import type { TreeModel } from "$lib/tree/model";
   import type { TimelessSeed } from "$lib/engine.svelte";
 
-  let { socket, radius, seed, label }: { socket: number; radius: number; seed: TimelessSeed | null; label: string } = $props();
+  let { socket, radius, ring = true, seed, label }: { socket: number; radius: number; ring?: boolean; seed: TimelessSeed | null; label: string } = $props();
 
   const HIT = 14;
   let model = $state.raw<TreeModel | null>(null);
@@ -32,7 +32,7 @@
   const allocated = $derived(new Set(build.tree?.allocatedNodes ?? []));
   const changes = $derived(new Map((seed?.nodes ?? []).map((n) => [n.id, n])));
   const labels = $derived(
-    [...changes.values()].filter((n) => n.allocated).map((n) => ({ id: n.id, text: gameLocale.passive(n.replaced ? n.becomes : n.name), strong: true })),
+    [...changes.values()].filter((n) => n.allocated && !n.small).map((n) => ({ id: n.id, text: gameLocale.passive(n.replaced ? n.becomes : n.name), strong: true })),
   );
   const tip = $derived.by(() => {
     if (!hovered) return null;
@@ -44,7 +44,7 @@
 
   $effect(() => {
     if (!canvas || !model || !width || !height) return;
-    spots = drawSocketMap(canvas, model, { socket, radius, width, height, allocated, labels, changed: new Set(changes.keys()) });
+    spots = drawSocketMap(canvas, model, { socket, radius, ring, width, height, allocated, labels, changed: new Set(changes.keys()) });
     hovered = null;
   });
 

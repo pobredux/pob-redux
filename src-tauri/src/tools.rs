@@ -1157,10 +1157,10 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
         slow: false,
         assistant: false,
     });
-    let timeless_jewel = || json!({ "type": "string", "enum": ["Glorious Vanity", "Lethal Pride", "Brutal Restraint", "Militant Faith", "Elegant Hubris", "Heroic Tragedy", "Undying Hate"], "description": "Timeless jewel. PoE2 has only Heroic Tragedy and Undying Hate; PoE1 has the rest and Heroic Tragedy" });
+    let timeless_jewel = || json!({ "type": "string", "enum": ["Glorious Vanity", "Lethal Pride", "Brutal Restraint", "Militant Faith", "Elegant Hubris", "Heroic Tragedy", "Undying Hate", "Festering Vengeance", "Extinguishing Grasp", "Baleful Dominion", "Destructive Aspiration", "Reclaimed Malevolence"], "description": "Timeless jewel. PoE2 has only Heroic Tragedy and Undying Hate; PoE1 has the rest and Heroic Tragedy. The last five are PoE1's Abyss jewels: they have no radius, and each seed picks the passives it changes. Reclaimed Malevolence changes the allocated path from its socket to the class start and one ascendancy notable, so its socket must be allocated" });
     defs.push(ToolDef {
         name: "list_timeless_options",
-        description: "What the timeless jewel search can be asked for: each jewel with its seed range and conquerors, and every jewel socket on the tree (`label` names the nearest keystone, `allocated` marks taken ones). With `jewel`, `nodes` lists the nodes and stats that jewel can make, by the names search_timeless_seeds takes. With `socket`, `radius` lists the notables and keystones in its radius, each with `cost`, the points to allocate it from the current tree (0 when allocated). Changes nothing.".into(),
+        description: "What the timeless jewel search can be asked for: each jewel with its seed range and conquerors, and every jewel socket on the tree (`label` names the nearest keystone, `allocated` marks taken ones). With `jewel`, `nodes` lists the nodes and stats that jewel can make, by the names search_timeless_seeds takes. With `socket`, `radius` lists the notables and keystones in its radius, each with `cost`, the points to allocate it from the current tree (0 when allocated); for an Abyss jewel, those that at least one seed changes. Changes nothing.".into(),
         schema: obj(json!({ "jewel": timeless_jewel(), "socket": prop("integer", "Jewel socket node id") }), &[]),
         output_schema: None,
         read_only: true,
@@ -1172,7 +1172,7 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
     });
     defs.push(ToolDef {
         name: "search_timeless_seeds",
-        description: "Search every seed of a timeless jewel in one socket, as the Tree view's timeless jewel search does, and rank the seeds by the summed weight of what they make in the radius. Each `wanted` entry names a node or stat from list_timeless_options with a `weight` per hit (default 1), `weight2` for a Glorious Vanity node's second stat, and `min`, the least summed weight a seed must reach for that entry. Each result has `seed`, `weight`, `nodes` (which passives made each wanted entry) and `changes`, one line per notable in range: \"Notable -> New notable: stats\" when the seed replaces it, \"Notable gains: stats\" when it adds to it. Each result also has `itemText`, the jewel with that seed; with conqueror any it names the first conqueror, which decides only a keystone in range. `radius` lists the notables and keystones in range with `cost`, the points to allocate each now. `tradeUrl` searches the trade site for the top 10 seeds in `tradeLeague`; give the user this link rather than building one. Equips nothing: to see the build's numbers with a seed, pass its `itemText` and the result's `slot` to equip_item_raw, never jewel text written by hand.".into(),
+        description: "Search every seed of a timeless jewel in one socket, as the Tree view's timeless jewel search does, and rank the seeds by the summed weight of what they make in the radius. Each `wanted` entry names a node or stat from list_timeless_options with a `weight` per hit (default 1), `weight2` for the second stat of a Glorious Vanity or Abyss jewel node (both multiply the stat's roll), and `min`, the least summed weight a seed must reach for that entry. Each result has `seed`, `weight`, `nodes` (which passives made each wanted entry) and `changes`, one line per notable in range: \"Notable -> New notable: stats\" when the seed replaces it, \"Notable gains: stats\" when it adds to it; for an Abyss jewel, one line per allocated passive it changes, small ones included. Each result also has `itemText`, the jewel with that seed; with conqueror any it names the first conqueror, which decides only a keystone in range. `radius` lists the notables and keystones in range with `cost`, the points to allocate each now. `tradeUrl` searches the trade site for the top 10 seeds in `tradeLeague`; give the user this link rather than building one. Equips nothing: to see the build's numbers with a seed, pass its `itemText` and the result's `slot` to equip_item_raw, never jewel text written by hand.".into(),
         schema: obj(
             json!({
                 "jewel": timeless_jewel(),
@@ -1185,14 +1185,14 @@ fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
                         "properties": {
                             "node": prop("string", "Node or stat name from list_timeless_options"),
                             "weight": prop("number", "Weight per hit (default 1)"),
-                            "weight2": prop("number", "Glorious Vanity only: weight of the node's second stat"),
+                            "weight2": prop("number", "Glorious Vanity and Abyss jewels: weight of the node's second stat"),
                             "min": prop("number", "Least summed weight a seed must reach for this entry"),
                         },
                         "required": ["node"],
                     },
                 },
                 "conqueror": prop("string", "Conqueror for the trade search, by name; leave out unless the user names one, since any conqueror finds three times the listings"),
-                "keep": { "type": "array", "items": { "type": "string" }, "description": "Militant Faith only: notables in range a seed must not replace" },
+                "keep": { "type": "array", "items": { "type": "string" }, "description": "Militant Faith and Abyss jewels: passives in range a seed must not replace" },
                 "taken_only": prop("boolean", "Count only allocated passives, plus those within `reach` points"),
                 "reach": prop("integer", "With taken_only: also count passives this many points away (default 0)"),
                 "limit": prop("integer", "How many seeds to return (default 10, at most 50)"),

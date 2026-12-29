@@ -63,6 +63,7 @@
   const info = $derived(timeless.info);
   const jewel = $derived(timeless.jewel);
   const vaal = $derived(jewel?.name === "vaal");
+  const abyss = $derived(jewel?.name.startsWith("abyss_") ?? false);
   const weighing = $derived(timeless.goal === "weights");
   const socketLabel = $derived(timeless.socketNode ? timelessSocketLabel(timeless.socketNode.label) : "");
   const socketOptions = $derived(
@@ -83,6 +84,11 @@
   const wants = $derived(new Map(timeless.wanted.map((w) => [w.id, w])));
 
   const nodeName = (n: { name: string }) => (timelessName(n.name) !== n.name ? timelessName(n.name) : gameLocale.passive(n.name));
+  const byId = $derived(new Map((info?.nodes ?? []).map((n) => [n.id, n])));
+  function effectName(n: { id: string; name: string }) {
+    const stats = abyss ? byId.get(n.id)?.stats : undefined;
+    return stats?.length === 1 ? statText(stats[0]) : nodeName(n);
+  }
   const statText = (s: string) => (timelessStat(s) !== s ? timelessStat(s) : gameLocale.statLine(s));
 
   const effects = $derived.by(() => {
@@ -94,7 +100,18 @@
     return found.map((n) => ({ n, r: rank(n) })).sort((a, b) => b.r - a.r).map((x) => x.n);
   });
 
-  const taken = $derived((timeless.shown?.nodes ?? []).filter((n) => n.allocated));
+  const taken = $derived((timeless.shown?.nodes ?? []).filter((n) => n.allocated && !n.small));
+  const smalls = $derived.by(() => {
+    const out = new Map<string, { stats: string[]; names: string[] }>();
+    for (const n of timeless.shown?.nodes ?? []) {
+      if (!n.small || !n.allocated) continue;
+      const key = n.stats.join("\n");
+      const row = out.get(key) ?? { stats: n.stats, names: [] };
+      row.names.push(gameLocale.passive(n.name));
+      out.set(key, row);
+    }
+    return [...out.values()].sort((a, b) => b.names.length - a.names.length || a.stats[0].localeCompare(b.stats[0]));
+  });
 
   function percent(v: number) {
     const rounded = Math.round(v * 10) / 10;
@@ -194,15 +211,17 @@
       <div class="socket">
         <SearchSelect value={String(timeless.socket)} options={socketOptions} label={m.timeless_socket_title()} disabled={timeless.running} onchange={(v) => timeless.setSocket(Number(v))}>
           {#snippet aside(v)}
-            <SocketPreview socket={Number(v)} radius={info?.radiusSize ?? 1800} label={timelessSocketLabel(info?.sockets.find((s) => String(s.id) === v)?.label ?? "")} />
+            <SocketPreview socket={Number(v)} radius={info?.radiusSize ?? 1800} ring={info?.ring} label={timelessSocketLabel(info?.sockets.find((s) => String(s.id) === v)?.label ?? "")} />
           {/snippet}
         </SearchSelect>
       </div>
-      <select class="select" value={timeless.conqueror} onchange={(e) => timeless.setConqueror(Number(e.currentTarget.value))} disabled={timeless.running} title={m.timeless_conqueror_title()}>
-        {#each jewel?.conquerors ?? [] as c (c.id)}
-          <option value={c.id}>{timelessOption(c.label)}</option>
-        {/each}
-      </select>
+      {#if (jewel?.conquerors.length ?? 0) > 1}
+        <select class="select" value={timeless.conqueror} onchange={(e) => timeless.setConqueror(Number(e.currentTarget.value))} disabled={timeless.running} title={m.timeless_conqueror_title()}>
+          {#each jewel?.conquerors ?? [] as c (c.id)}
+            <option value={c.id}>{timelessOption(c.label)}</option>
+          {/each}
+        </select>
+      {/if}
       <span class="sp"></span>
       <button class="btn ghost close" onclick={onclose} aria-label={m.common_close()} title={m.common_close()}><Icon name="x" size={14} /></button>
     </header>
@@ -236,13 +255,13 @@
             {const worth = $derived(timeless.effects.get(n.id))}
             <div class={["eff", { on: weighing ? want : need }]}>
               <button class="pick" aria-pressed={weighing ? !!want : need > 0} disabled={timeless.running} onclick={() => toggle(n)} title={n.stats.map(statText).join("\n")}>
-                <span class="nm">{nodeName(n)}</span>
+                <span class="nm">{effectName(n)}</span>
                 {#if !weighing && worth}{@render gainPair(worth)}{/if}
               </button>
               {#if weighing && want}
                 <div class="tune">
                   {@render weightInput(want, "weight", m.timeless_weight_title(), "")}
-                  {#if vaal}{@render weightInput(want, "weight2", m.timeless_weight2_title(), m.timeless_col_second())}{/if}
+                  {#if vaal || n.second}{@render weightInput(want, "weight2", m.timeless_weight2_title(), m.timeless_col_second())}{/if}
                   {@render weightInput(want, "minWeight", m.timeless_min_title(), m.timeless_min_placeholder())}
                 </div>
               {:else if !weighing && need}
@@ -307,13 +326,13 @@
             </div>
             <button class="btn" onclick={() => timeless.stop()}>{m.common_stop()}</button>
           {:else}
-            <button class="btn primary" onclick={() => timeless.run()} disabled={!timeless.ready || !timeless.socket || (weighing && !timeless.wanted.length)}>{m.timeless_find()}</button>
+            <button class="btn primary" onclick={() => timeless.run()} disabled={!timeless.ready || !timeless.socket || timeless.blocked || (weighing && !timeless.wanted.length)}>{m.timeless_find()}</button>
           {/if}
         </div>
       </section>
 
       <section class="view">
-        <TimelessMap socket={timeless.socket} radius={info?.radiusSize ?? 1800} seed={timeless.shown} label={socketLabel} />
+        <TimelessMap socket={timeless.socket} radius={info?.radiusSize ?? 1800} ring={info?.ring} seed={timeless.shown} label={socketLabel} />
         <div class="line seedline">
           <label class="seed">
             {m.timeless_seed_label()}
@@ -360,9 +379,15 @@
                 </div>
                 {#each n.stats as line, i (i)}<div class="st">{gameLocale.statLine(line)}</div>{/each}
               </div>
-            {:else}
-              <p class="hint">{m.timeless_none_taken()}</p>
             {/each}
+            {#each smalls as s (s.stats.join("\n"))}
+              <div class="chg" title={s.names.join(", ")}>
+                {#each s.stats as line, i (i)}
+                  <div class="st">{gameLocale.statLine(line)}{#if i === 0 && s.names.length > 1}<span class="num dim"> ×{s.names.length}</span>{/if}</div>
+                {/each}
+              </div>
+            {/each}
+            {#if !taken.length && !smalls.length}<p class="hint">{m.timeless_none_taken()}</p>{/if}
           {/if}
         </div>
       </section>
@@ -384,7 +409,7 @@
               </span>
               <span class="hits">
                 {#each made(o) as n (n.id)}
-                  <span title={n.targets.map((t) => gameLocale.passive(t)).join(", ")}>{nodeName(n)}{#if n.targets.length > 1}<span class="num dim"> ×{n.targets.length}</span>{/if}</span>
+                  <span title={n.targets.map((t) => gameLocale.passive(t)).join(", ")}>{effectName(n)}{#if n.targets.length > 1}<span class="num dim"> ×{n.targets.length}</span>{/if}</span>
                 {/each}
               </span>
             </button>

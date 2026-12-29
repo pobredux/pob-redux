@@ -173,3 +173,40 @@ fn the_search_agrees_with_a_full_calculation_and_leaves_the_build_alone() {
     assert_eq!(state(""), before);
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn abyss_jewels_show_what_the_tree_gets() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob1");
+    if !root.with_file_name("pob1-data").join("Data/TimelessJewelData/AbyssUlaman.zip.part0").is_file() {
+        eprintln!("skipping: no PoE1 timeless jewel data");
+        return;
+    }
+    let user_dir = std::env::temp_dir().join(format!("pob-engine-timeless-abyss-{}", std::process::id()));
+    let engine = Engine::boot(EngineConfig { pob_root: root, user_dir: user_dir.clone(), cache_dir: None, data_dir: None }).expect("boot");
+    let call = |method: &str, params: Value| engine.call(method, &params).unwrap_or_else(|e| panic!("{method}: {e}"));
+    call("new_build", json!({}));
+    call("set_level", json!({ "level": 90 }));
+    engine
+        .eval("local spec = launch.main.modes.BUILD.spec for _, id in ipairs({ 61834, 25411 }) do spec:AllocNode(spec.nodes[id]) end spec:BuildAllDependsAndPaths() return true")
+        .unwrap();
+    for (jewel, seed) in [(7, 100), (8, 101), (9, 101), (10, 100), (11, 100)] {
+        let request = json!({ "jewelType": jewel, "socket": 61834, "conqueror": 1, "seed": seed, "equip": true });
+        let shown = call("timeless_seed", request.clone());
+        let added = call("timeless_add_seed", request);
+        assert_eq!(added["socketed"], true, "{added}");
+        let mut changed = 0;
+        for node in shown["nodes"].as_array().unwrap().iter().filter(|n| n["allocated"] == true) {
+            let text = engine
+                .eval(&format!("return table.concat(launch.main.modes.BUILD.spec.nodes[{}].sd, '\\n')", node["id"]))
+                .unwrap();
+            for line in node["stats"].as_array().unwrap() {
+                let line = line.as_str().unwrap();
+                assert!(text.as_str().unwrap().contains(line), "jewel {jewel}: {line} is not in {text}");
+                assert!(!line.contains("-1") || !line.contains("reduced"), "{line}");
+            }
+            changed += 1;
+        }
+        assert!(changed > 3, "jewel {jewel}: {shown}");
+    }
+    let _ = std::fs::remove_dir_all(user_dir);
+}

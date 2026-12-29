@@ -9,6 +9,7 @@ export interface SocketMapLabel {
 export interface SocketMapOptions {
   socket: number;
   radius: number;
+  ring?: boolean;
   width: number;
   height: number;
   allocated: Set<number>;
@@ -24,7 +25,7 @@ export interface SocketMapSpot {
 
 const PAD = 1.12;
 
-/** Draws the passives around a socket and returns where the notables and keystones in range landed. */
+/** Draws the passives around a socket and returns where the notables, keystones and changed passives in range landed. */
 export function drawSocketMap(canvas: HTMLCanvasElement, tree: TreeModel, o: SocketMapOptions): SocketMapSpot[] {
   const dpr = window.devicePixelRatio || 1;
   canvas.width = Math.round(o.width * dpr);
@@ -42,7 +43,7 @@ export function drawSocketMap(canvas: HTMLCanvasElement, tree: TreeModel, o: Soc
   const halfH = o.height / 2 / k;
   const sx = (x: number) => (x - centre.x) * k + o.width / 2;
   const sy = (y: number) => (y - centre.y) * k + o.height / 2;
-  const inRange = (x: number, y: number) => (x - centre.x) ** 2 + (y - centre.y) ** 2 <= o.radius * o.radius;
+  const inRange = (x: number, y: number) => o.ring === false || (x - centre.x) ** 2 + (y - centre.y) ** 2 <= o.radius * o.radius;
 
   for (const pass of [false, true]) {
     g.strokeStyle = pass ? tok("--fg-2") : tok("--line-2");
@@ -84,14 +85,16 @@ export function drawSocketMap(canvas: HTMLCanvasElement, tree: TreeModel, o: Soc
       g.arc(sx(n.x), sy(n.y), r + 3, 0, Math.PI * 2);
       g.stroke();
     }
-    if (big && inside) spots.push({ id: n.id, x: sx(n.x), y: sy(n.y) });
+    if ((big || (o.changed?.has(n.id) && o.allocated.has(n.id))) && inside) spots.push({ id: n.id, x: sx(n.x), y: sy(n.y) });
   }
 
-  g.strokeStyle = tok("--focus");
-  g.lineWidth = 1.5;
-  g.beginPath();
-  g.arc(o.width / 2, o.height / 2, o.radius * k, 0, Math.PI * 2);
-  g.stroke();
+  if (o.ring !== false) {
+    g.strokeStyle = tok("--focus");
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(o.width / 2, o.height / 2, o.radius * k, 0, Math.PI * 2);
+    g.stroke();
+  }
   g.fillStyle = tok("--focus");
   g.beginPath();
   g.arc(o.width / 2, o.height / 2, 4.5 * grow, 0, Math.PI * 2);

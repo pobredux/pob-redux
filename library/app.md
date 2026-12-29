@@ -411,6 +411,10 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   with **Socket the jewel** ticked it also goes into the socket. **Trade** searches the best seeds
   in batches (Ctrl-click rows to choose them), and **Copy seeds** copies them. For Undying Hate you can also
   set up to two desecrated modifiers. The setup is saved with the build.
+- In PoE1 the timeless search also covers the Abyss jewels: Festering Vengeance, Extinguishing Grasp, Baleful Dominion,
+  Destructive Aspiration and Reclaimed Malevolence. They have no radius: each seed picks the passives it changes around
+  the socket. Reclaimed Malevolence changes the allocated path from its socket to the class start and one Notable of
+  the ascendancy, so its socket must be allocated.
 - Tree versions: a tree on an older version shows a banner with **Convert this tree** (and **Convert all** when the
   build has several trees); converting keeps the old tree as a separate entry in the tree dropdown. In
   PoE2, when the next patch's tree is out as a preview, a tree on the current version shows a banner with
