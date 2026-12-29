@@ -754,9 +754,31 @@
     build.run(() => engine.setSlotActive(slot, active));
   }
 
-  function toggleWeaponSetLock(slot: string, locked: boolean) {
+  async function toggleWeaponSetLock(slot: string, locked: boolean) {
     if (itemBusy) return;
-    build.run(() => engine.setWeaponSetLock(slot, locked));
+    const prev = slotsResp;
+    if (prev) {
+      const canon = slot.replace(/ (Swap|Set 3)$/, "");
+      const srcItemId = prev.slots.find((s) => s.slot === slot)?.itemId ?? 0;
+      const syncId = locked && srcItemId !== 0 ? srcItemId : null;
+      slotsResp = {
+        ...prev,
+        slots: prev.slots.map((s) => {
+          if (s.slot.replace(/ (Swap|Set 3)$/, "") !== canon) return s;
+          return {
+            ...s,
+            lockedToAllSets: locked,
+            ...(syncId !== null ? { itemId: syncId } : {}),
+          };
+        }),
+      };
+    }
+    const res = await build.run(async () => {
+      const r = await engine.setWeaponSetLock(slot, locked);
+      slotsResp = r;
+      return r;
+    });
+    if (!res && prev) slotsResp = prev;
   }
 
   function selectItem(id: number | null) {

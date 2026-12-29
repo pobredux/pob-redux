@@ -111,7 +111,7 @@
   {const gems = $derived(game === "poe1" ? socketedGems(slot.slot, sockets, groups) : [])}
   {const drag = $derived(ondragitem ? itemDrag.current : null)}
   {const fits = $derived(!!drag && canDrop(drag, slot.slot))}
-  <div class={["cell", { occupied: !!item, off: !!item && slot.active === false, selected: !!item && selectedItem === item.id, targeted: !item && targetSlot === slot.slot, keyboard: keyboardSlot === slot.slot, placed: !!rect, square: !rect && isSquare(slot), "drop-ok": fits, "drop-over": fits && drag?.over === slot.slot, "drop-no": !!drag && !fits && drag.from !== slot.slot, "drag-src": !!drag && !drag.copy && drag.from === slot.slot }]}
+  <div class={["cell", { occupied: !!item, off: !!item && slot.active === false, selected: !!item && selectedItem === item.id, targeted: !item && targetSlot === slot.slot, keyboard: keyboardSlot === slot.slot, placed: !!rect, square: !rect && isSquare(slot), "ws-locked": game === "poe2" && !!slot.lockedToAllSets, "drop-ok": fits, "drop-over": fits && drag?.over === slot.slot, "drop-no": !!drag && !fits && drag.from !== slot.slot, "drag-src": !!drag && !drag.copy && drag.from === slot.slot }]}
     data-drop-slot={ondragitem ? slot.slot : undefined}
     onfocusin={(event) => { if ((event.target as HTMLElement).matches(":focus-visible")) keyboardSlot = slot.slot; }}
     onfocusout={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) keyboardSlot = null; }}
@@ -151,15 +151,6 @@
       {const tip = $derived((slot.active ? m.items_slot_on : m.items_slot_off)({ slot: slotLabel(slot.label ?? slot.slot) }))}
       <button class={["act", { on: slot.active }]} aria-pressed={slot.active} aria-label={tip} title={tip}
         onclick={() => onactive(slot.slot, !slot.active)}><Icon name="power" size={12} /></button>
-    {/if}
-    {#if game === "poe2" && onweaponlock && /^(Weapon [12])( Swap| Set 3)?$/.test(slot.slot) && (item || slot.lockedToAllSets)}
-      {const locked = $derived(!!slot.lockedToAllSets)}
-      {const tip = $derived(locked ? m.items_weapon_unlock() : m.items_weapon_lock())}
-      <button class={["wlock", { on: locked }]} type="button" aria-pressed={locked} aria-label={tip} title={locked ? `${tip} (${m.items_weapon_locked_badge()})` : tip}
-        disabled={weaponLockDisabled}
-        onclick={(event) => { event.stopPropagation(); onweaponlock(slot.slot, !locked); }}>
-        <Icon name={locked ? "lock-simple" : "lock-simple-open"} size={12} />
-      </button>
     {/if}
     {#if item}
       {#if game === "poe1" && sockets.length}
@@ -242,7 +233,12 @@
       {/each}
       {#if onweaponset}
         {#each panel.weaponSwaps as rect, idx (idx)}
-          <div class="wswap" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()} style={rectStyle(weaponSwapRect(rect, swapSets.length))}>
+          {const swapRect = $derived(weaponSwapRect(rect, swapSets.length))}
+          {const canon = idx === 0 ? "Weapon 1" : "Weapon 2"}
+          {const activeSlot = $derived(body.find((s) => s.slot.replace(/ (Swap|Set 3)$/, "") === canon))}
+          {const canLock = $derived(game === "poe2" && !!onweaponlock && !!activeSlot && (activeSlot.itemId !== 0 || !!activeSlot.lockedToAllSets))}
+          {const locked = $derived(!!activeSlot?.lockedToAllSets)}
+          <div class="wswap" role="group" aria-label={m.items_weapon_set()} title={m.items_weapon_set()} style={rectStyle(swapRect)}>
             {#if panelArt.swapCombined}
               <img class="swapbg" src={panelArt.swapCombined[weaponSet === 2 ? 2 : 1]} alt="" draggable="false" />
               {#each [1, 2] as const as set (set)}
@@ -268,6 +264,22 @@
               {/each}
             {/if}
           </div>
+          {#if canLock && activeSlot && onweaponlock}
+            {const tip = $derived(locked ? m.items_weapon_unlock() : m.items_weapon_lock())}
+            {const lockRect = $derived({ x: idx === 0 ? swapRect.x + swapRect.w + 6 : swapRect.x - 38, y: swapRect.y + 5, w: 32, h: 32 })}
+            <button
+              class={["wlock", { on: locked }]}
+              type="button"
+              aria-pressed={locked}
+              aria-label={tip}
+              title={locked ? `${tip} (${m.items_weapon_locked_badge()})` : tip}
+              disabled={weaponLockDisabled}
+              style={rectStyle(lockRect)}
+              onclick={() => onweaponlock(activeSlot.slot, !locked)}
+            >
+              <Icon name={locked ? "lock-simple" : "lock-simple-open"} size={13} />
+            </button>
+          {/if}
         {/each}
       {/if}
     </div>
@@ -350,13 +362,34 @@
   .act:hover { border-color: var(--fg-2); background: var(--bg-2); color: var(--fg-0); }
   @media (hover: none) { .act.on { opacity: 1; } }
   .act:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
-  .wlock { position: absolute; right: 2px; top: 2px; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 1px solid var(--line-2); border-radius: 4px; background: color-mix(in oklab, var(--bg-0) 85%, transparent); color: var(--fg-2); cursor: var(--cursor-pointer, pointer); opacity: 0; transition: opacity 120ms; }
-  .wlock.on { opacity: 1; border-color: var(--focus); color: var(--focus); }
-  .cell:hover .wlock, .cell.keyboard .wlock, .wlock:focus-visible { opacity: 1; }
-  .wlock:hover:enabled { border-color: var(--fg-2); background: var(--bg-2); color: var(--fg-0); }
-  .wlock:disabled { cursor: var(--cursor-arrow, default); opacity: 0.5; }
-  .wlock:focus-visible { outline: 2px solid var(--fg-0); outline-offset: 2px; }
-  @media (hover: none) { .wlock { opacity: 1; } }
+  .cell.placed.ws-locked.occupied { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-currency) 68%, transparent), inset 0 0 14px color-mix(in srgb, var(--c-currency) 16%, transparent); }
+  .wlock {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border-radius: 2px;
+    border: 1px solid color-mix(in srgb, var(--c-currency) 36%, #241f18);
+    background: linear-gradient(180deg, #1d1914 0%, #0d0b09 100%);
+    box-shadow: inset 0 1px 0 rgb(255 232 180 / 0.08), 0 1px 3px rgb(0 0 0 / 0.8);
+    color: color-mix(in srgb, var(--c-currency) 62%, #7c7260);
+    cursor: var(--cursor-pointer, pointer);
+    transition: border-color 120ms, color 120ms, background 120ms, box-shadow 120ms;
+  }
+  .wlock:hover:enabled {
+    border-color: color-mix(in srgb, var(--c-currency) 72%, #3a3022);
+    color: var(--c-currency);
+    background: linear-gradient(180deg, #2b241b 0%, #14110d 100%);
+  }
+  .wlock.on {
+    border-color: var(--c-currency);
+    background: radial-gradient(ellipse at 50% 35%, color-mix(in srgb, var(--c-currency) 26%, #211a12), #100d0a 80%);
+    box-shadow: inset 0 0 6px color-mix(in srgb, var(--c-currency) 32%, transparent), 0 0 6px color-mix(in srgb, var(--c-currency) 24%, transparent);
+    color: var(--c-rare);
+  }
+  .wlock:disabled { cursor: var(--cursor-arrow, default); opacity: 0.45; }
+  .wlock:focus-visible { outline: 2px solid var(--c-currency); outline-offset: 2px; }
   .socket-overlay { visibility: hidden; pointer-events: none; }
   .cell:hover .socket-overlay, .cell.keyboard .socket-overlay { visibility: visible; }
   .sockets { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(64px, calc(100% - 6px)); width: min(calc(100cqw - 6px), calc((100cqh - 6px) * 48 / var(--h))); aspect-ratio: 48 / var(--h); filter: drop-shadow(0 1px 2px #000); }
