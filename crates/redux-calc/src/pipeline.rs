@@ -2803,6 +2803,7 @@ fn calculate_hand<B: BreakdownSink>(
         use_timing = Some((sk_speed, speed_mult, added_time));
         (own_action_speed / use_time.max(1e-9) / sequential_time).max(0.05)
     };
+    let mut use_interval = 0.0;
     let base_eff_speed = if skill.cooldown > 0.0 {
         let cdr_inc = store.sum(ModType::Inc, s.cooldown_recovery, &ctx, sink)
             + if skill.is_grenade {
@@ -2819,6 +2820,7 @@ fn calculate_hand<B: BreakdownSink>(
         if skill.stored_uses + store.sum(ModType::Base, s.additional_cooldown_uses, &ctx, sink) <= 1.0 {
             cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
         }
+        use_interval = cooldown;
         let repeats = 1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0);
         if store.override_val(s.cooldown_recovery, &ctx, sink) == Some(0.0) {
             raw_speed
@@ -4560,7 +4562,7 @@ fn calculate_hand<B: BreakdownSink>(
                 spreads,
                 extra_inc: adr_dmg_inc + minion_dmg_inc + brand_dmg_inc + ailment_exert_inc + transfig_mind_inc,
                 character_more: frenzy_more * affliction_more,
-                skill_more: skill_rule_more * ghorr_more * exert_more / exert_attack_more * repeat_avg_more,
+                skill_more: freezing_pulse_more * skill_rule_more * ghorr_more * exert_more / exert_attack_more * repeat_avg_more,
                 extra_more: pulse_more,
                 extra_ele_inc: nebulis_ele_inc,
                 extra_ele_more: eo_ele_more,
@@ -4569,8 +4571,12 @@ fn calculate_hand<B: BreakdownSink>(
                 taken_more,
                 crit_chance: crit_chance / 100.0,
                 hit_chance,
-                hit_rate: skill.combined_speed.map_or(hit_rate_for_dps, |shared| hit_rate_for_dps * shared / speed.max(1e-9)),
-                dps_mult: skill_dps_mult / skill.mirage_count * dps_mod * brand_attached_mult,
+                hit_rate: match skill.combined_speed {
+                    Some(shared) => hit_rate_for_dps * shared / speed.max(1e-9),
+                    None if hit_rate_for_dps <= 0.0 && use_interval > 0.0 => 1.0 / use_interval,
+                    None => hit_rate_for_dps,
+                },
+                dps_mult: own_dps_mult / skill.mirage_count * dps_mod * brand_attached_mult,
                 totems: totem_count,
                 duration_mult: 1.0 / expiry.max(0.25),
             }
