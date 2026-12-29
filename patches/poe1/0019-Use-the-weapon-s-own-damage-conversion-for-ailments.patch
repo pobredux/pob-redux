@@ -1,0 +1,37 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 16:46:42 -0800
+Subject: [PATCH] Use the weapon's own damage conversion for ailments
+
+---
+ src/Modules/CalcOffence.lua | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index d71177071..0681f8e29 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -4473,6 +4473,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		-- Calculate bleeding chance and damage
+ 		if canDeal.Physical and (output.BleedChanceOnHit + output.BleedChanceOnCrit) > 0 then
+ 			activeSkill[pass.label ~= "Off Hand" and "bleedCfg" or "OHbleedCfg"] = {
++				conversionTable = cfg.conversionTable,
+ 				skillName = skillCfg.skillName,
+ 				skillPart = skillCfg.skillPart,
+ 				skillTypes = skillCfg.skillTypes,
+@@ -4746,6 +4747,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		-- Calculate poison chance and damage
+ 		if canDeal.Chaos and (output.PoisonChanceOnHit + output.PoisonChanceOnCrit + output.ChaosPoisonChance) > 0 then
+ 			activeSkill[pass.label ~= "Off Hand" and "poisonCfg" or "OHpoisonCfg"] = {
++				conversionTable = cfg.conversionTable,
+ 				skillName = skillCfg.skillName,
+ 				skillPart = skillCfg.skillPart,
+ 				skillTypes = skillCfg.skillTypes,
+@@ -5051,6 +5053,7 @@ function calcs.offence(env, actor, activeSkill)
+ 		-- Calculate ignite chance and damage
+ 		if canDeal.Fire and (output.IgniteChanceOnHit + output.IgniteChanceOnCrit) > 0 then
+ 			activeSkill[pass.label ~= "Off Hand" and "igniteCfg" or "OHigniteCfg"] = {
++				conversionTable = cfg.conversionTable,
+ 				skillName = skillCfg.skillName,
+ 				skillPart = skillCfg.skillPart,
+ 				skillTypes = skillCfg.skillTypes,

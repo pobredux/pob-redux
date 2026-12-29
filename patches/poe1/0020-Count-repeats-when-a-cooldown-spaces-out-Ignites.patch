@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 16:46:43 -0800
+Subject: [PATCH] Count repeats when a cooldown spaces out Ignites
+
+---
+ src/Modules/CalcOffence.lua | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Modules/CalcOffence.lua b/src/Modules/CalcOffence.lua
+index 0681f8e29..9248c8ca3 100644
+--- a/src/Modules/CalcOffence.lua
++++ b/src/Modules/CalcOffence.lua
+@@ -5096,7 +5096,7 @@ function calcs.offence(env, actor, activeSkill)
+ 			local igniteStacks = output.HitChance / 100 * igniteChance * skillData.dpsMultiplier
+ 			if not skillData.triggeredOnDeath then
+ 				if output.Cooldown then
+-					igniteStacks = igniteStacks  * globalOutput.IgniteDuration / m_max(output.Cooldown, (output.HitTime or output.Time))
++					igniteStacks = igniteStacks  * globalOutput.IgniteDuration / m_max(output.Cooldown / (output.Repeats or 1), (output.HitTime or output.Time))
+ 				elseif (globalOutput.HitSpeed or globalOutput.Speed) > 0 then
+ 					--assume skills with no cast, attack, or cooldown time are single cast
+ 					igniteStacks = igniteStacks * globalOutput.IgniteDuration * (globalOutput.HitSpeed or globalOutput.Speed)
+@@ -5122,7 +5122,7 @@ function calcs.offence(env, actor, activeSkill)
+ 					if skillData.triggeredOnDeath then
+ 						t_insert(globalBreakdown.IgniteStackPotential, s_format("* 1 ^8Cast on Death override"))
+ 					elseif output.Cooldown then
+-						t_insert(globalBreakdown.IgniteStackPotential, s_format("* (%.2f / max(%.2f, %.2f) ^8(Ignite Duration / max(Cooldown, Cast Time))", globalOutput.IgniteDuration, output.Cooldown, (output.HitTime or output.Time)))
++						t_insert(globalBreakdown.IgniteStackPotential, s_format("* (%.2f / max(%.2f, %.2f) ^8(Ignite Duration / max(Cooldown, Cast Time))", globalOutput.IgniteDuration, output.Cooldown / (output.Repeats or 1), (output.HitTime or output.Time)))
+ 					elseif (globalOutput.HitSpeed or globalOutput.Speed) > 0 then
+ 						t_insert(globalBreakdown.IgniteStackPotential, s_format("* (%.2f / %.2f) ^8(Ignite Duration / Attack Time)", globalOutput.IgniteDuration, (globalOutput.HitTime or output.Time)))
+ 					end
