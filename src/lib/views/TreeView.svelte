@@ -584,7 +584,7 @@
           );
           settled = true;
           power = r.result;
-          powerNote = m.tree_power_elapsed({ ms: Math.round(r.elapsed_ms), engines: Math.max(1, st.ready) });
+          powerNote = m.tree_power_elapsed({ ms: Math.round(r.elapsed_ms), engines: Math.max(1, (await poolStatus()).ready) });
           scored = true;
         }
       } catch (e) {
