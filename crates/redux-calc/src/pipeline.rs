@@ -1712,6 +1712,7 @@ fn calculate_hand<B: BreakdownSink>(
         + armour * store.sum(ModType::Base, s.deflection_from_armour_pct, &ctx, sink))
         / 100.0;
     let deflection = store.calc_value(s.deflection, deflection_from, &ctx, sink);
+    ctx.set_stat_value(s.deflection, deflection);
     let single_deflect = r.deflect_chance(deflection, enemy_accuracy);
     let deflect_chance = if store.flag(s.always_deflect, &ctx) {
         100.0
@@ -1966,7 +1967,7 @@ fn calculate_hand<B: BreakdownSink>(
     let configured_sap = if ctx.condition(conds.enemy_sapped) { base.combat.enemy_sap_effect } else { 0.0 };
     let ground_sap = store.sum(ModType::Base, s.sap_base, &ctx, sink)
         * (1.0 + character_sap_inc / 100.0);
-    let sap = configured_sap.max(ground_sap).min(20.0).floor();
+    let sap = configured_sap.max(ground_sap).min(20.0).floor().max(base.combat.sapped_by_summoner);
     let mut ailment_damage_mult = 1.0 - sap / 100.0;
     let debilitated = base.combat.enemy_debilitated || base.enemy_debilitated.is_some_and(|c| ctx.condition(c));
     for weakened in [debilitated, base.combat.enemy_malignant_madness] {
@@ -5138,12 +5139,21 @@ fn calculate_hand<B: BreakdownSink>(
     ]
     .map(|(flag, own)| store.flag(flag, &ctx).then_some(own));
     let withered = (wither_hit_inc, wither_fire_hit_inc, wither_dot_inc);
-    let enemy = crate::minion::SharedEnemy { resists: resists_like_yours, withered, scorch };
+    let enemy = crate::minion::SharedEnemy {
+        resists: resists_like_yours,
+        withered,
+        scorch,
+        sap,
+        granted_resists: {
+            let share = store.sum(ModType::Base, s.resists_to_minions, &ctx, sink) / 100.0;
+            [fire_resist, cold_resist, lightning_resist, chaos_resist].map(|resist| (resist * share).floor())
+        },
+    };
     let minion = base.minion.as_ref().filter(|_| !is_off_hand).map(|minion| match sink.minion_sink() {
         Some(own) => minion.calculate(base, &ctx, &enemy, overlay, own),
         None => minion.calculate(base, &ctx, &enemy, overlay, &mut NoopBreakdown),
     });
-    let (minion_combined_dps, minion_life) = minion.map_or((0.0, 0.0), |out| (out.combined_dps, out.life));
+    let minion_combined_dps = minion.as_ref().map_or(0.0, |out| out.combined_dps);
 
     CalcOutput {
         str_stat: str_val,
@@ -5207,7 +5217,7 @@ fn calculate_hand<B: BreakdownSink>(
         mirage_dot_dps: if skill.is_minion || skill.unusable || disabled { 0.0 } else { mirage_dot_dps },
         combined_dps,
         minion_combined_dps,
-        minion_life,
+        minion: minion.map(Box::new),
         hit_source: HitSource {
             stack_limits: [1.0, ignite_stacks_max, poison_stacks_max],
             cull_multiplier: cull_mult,

@@ -4,7 +4,7 @@ use std::sync::Mutex;
 use std::time::Instant;
 
 use redux_calc::{
-    calculate, ingest_config_options, ingest_mod_cache, register_skill_vars, CalcOutput, CalcedBase, SkillInput,
+    calculate, ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars, CalcOutput, CalcedBase, SkillInput,
 };
 use redux_core::{
     parse_build_xml, share_code, write_build_xml, BackendMode, Build, EngineBackend, Error, Game,
@@ -88,6 +88,7 @@ impl ReduxEngine {
         };
         let mut interner = StatInterner::new();
         let mut parser = ModParser::new(&mut interner);
+        register_multiplier_caps(&mut parser, &mut interner, &skills);
         if let Some(cache_path) = bases_dir.and_then(|d| d.parent()).map(|p| p.join("ModCache.lua")) {
             if cache_path.is_file() {
                 if let Ok(cache) = ModCacheIndex::load_from_lua_file(&cache_path) {

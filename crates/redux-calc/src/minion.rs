@@ -1,6 +1,7 @@
 use redux_core::{Build, Game, Gem, ItemSet, PassiveTree, SocketGroup};
 use redux_data::{HIDDEN_MINION, GrantedEffectDef, ItemBaseIndex, MinionDef, SkillDatabase, SkillModMapping, SkillModTag};
-use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId};
+use redux_mods::store::SKILL_SOURCES;
+use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModTag, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId};
 use rustc_hash::FxHashMap;
 
 use crate::env::{CalcedBase, SlotDefence};
@@ -13,6 +14,7 @@ const LIFE_TO_TOUGHNESS: &str = "combined_life_+%_instead_applies_%_to_monster_d
 const BASE_SOURCE: u32 = 800_000;
 const GUARDIAN_SOURCE: u32 = 720_000;
 const ITEM_SOURCES: std::ops::Range<u32> = 100_000..150_000;
+const FROM_SUMMONER_SKILL: u32 = 100_000;
 const KEYSTONE_SOURCES: std::ops::Range<u32> = 205_000..271_000;
 pub(crate) const SHRINE_SOURCE: u32 = 730_000;
 const SHRINE_SOURCES: std::ops::Range<u32> = SHRINE_SOURCE..SHRINE_SOURCE + 100;
@@ -30,9 +32,10 @@ const CONFIG_CONDITIONS: [(&str, &str); 10] = [
     ("minionConditionOnBrineGround", "OnBrineGround"),
 ];
 
-const CONFIG_MODS: [(&str, &str, &str, f64); 4] = [
+const CONFIG_MODS: [(&str, &str, &str, f64); 5] = [
     ("feedingFrenzyFeedingFrenzyActive", "Damage", "MORE", 10.0),
     ("feedingFrenzyFeedingFrenzyActive", "Speed", "INC", 10.0),
+    ("feedingFrenzyFeedingFrenzyActive", "MovementSpeed", "INC", 10.0),
     ("minionConditionOnBrineGround", "PhysicalDamageGainAsCold", "BASE", 10.0),
     ("minionConditionOnBrineGround", "PhysicalDamageGainAsLightning", "BASE", 10.0),
 ];
@@ -253,7 +256,7 @@ fn wear(
     bare.pantheon_minor = None;
     bare.active_item_set = gear.id;
     bare.item_sets = vec![gear.clone()];
-    let mut worn = CalcedBase::compile_with_bases(&bare, None, bases, parser, 0, (0, 0, 0), SkillInput::default());
+    let mut worn = CalcedBase::compile_with_bases(&bare, tree, bases, parser, 0, (0, 0, 0), SkillInput::default());
     crate::env::apply_conditional_keystones(parser, tree, &mut worn.mod_db);
     worn
 }
@@ -277,6 +280,16 @@ fn base_life(game: Game, def: &MinionDef, skills: &SkillDatabase, summon: &Minio
         _ => &skills.ally_life,
     };
     (table.get(summon.level as usize - 1).copied().unwrap_or(0.0) * def.life).floor()
+}
+
+fn natural_energy_shield(game: Game, def: &MinionDef, skills: &SkillDatabase, summon: &MinionSummon) -> f64 {
+    const ENERGY_SHIELD_PER_LIFE: f64 = 0.4;
+    if game == Game::Poe2 {
+        return 0.0;
+    }
+    let table = if summon.monster || def.hostile { &skills.monster_life[0] } else { &skills.ally_life };
+    let life = (table.get(summon.level as usize - 1).copied().unwrap_or(0.0) * def.life).floor();
+    (life * def.energy_shield * ENERGY_SHIELD_PER_LIFE).floor()
 }
 
 fn natural_weapon(game: Game, def: &MinionDef, skills: &SkillDatabase, summon: &MinionSummon) -> LocalWeaponStats {
@@ -376,6 +389,10 @@ pub(crate) fn minion_base(
         }
     }
     mod_db.add(Modifier::new(s.cannot_be_evaded, ModType::Flag, 1.0).with_source(BASE_SOURCE));
+    if let Some(id) = parser.cond_id("OnConsecratedGround") {
+        let regen = Modifier::new(s.life_regen_pct, ModType::Base, 5.0).with_source(BASE_SOURCE);
+        mod_db.add(regen.with_tag(ModTag::Condition { id, neg: false }));
+    }
     add_chaotic_might(parser, &mut mod_db);
     if build.game == Game::Poe2 && summon.monster {
         let scaling = hidden_level_scaling(skills, summon.level);
@@ -445,10 +462,22 @@ pub(crate) fn minion_base(
     let mut rules = player.rules;
     rules.life_base = base_life(build.game, def, skills, summon);
     rules.life_per_level = 0.0;
+    rules.base_evasion = 0.0;
     if build.game == Game::Poe1 {
         rules.base_crit_multiplier_pct = 130.0;
         rules.crit_ailment_dot_multi = 0.3;
     }
+    let companion = skills.effects.get(&summon.summoner).is_some_and(|eff| eff.has_skill_type("Companion"));
+    let resists = if companion && summon.monster { def.companion_resists } else { def.resists };
+    for (stat, resist) in [s.fire_resist, s.cold_resist, s.lightning_resist, s.chaos_resist].into_iter().zip(resists) {
+        mod_db.add(Modifier::new(stat, ModType::Base, resist).with_source(BASE_SOURCE));
+    }
+    let at_level = |table: &[f64]| table.get(summon.level as usize - 1).copied().unwrap_or(0.0);
+    let natural_def = SlotDefence {
+        armour: (at_level(&skills.monster_armour) * def.armour).round(),
+        evasion: (at_level(&skills.monster_evasion) * def.evasion).round(),
+        energy_shield: natural_energy_shield(build.game, def, skills, summon),
+    };
     let player_db = std::mem::take(&mut player.mod_db);
     for chance in parser.stats.exposure_chances {
         if player_db.overlay(&[]).sum(ModType::Base, chance, &player.ctx, &mut NoopBreakdown) > 0.0 {
@@ -468,10 +497,15 @@ pub(crate) fn minion_base(
         gloves_def: slot(|worn| worn.gloves_def),
         boots_def: slot(|worn| worn.boots_def),
         shield_def: slot(|worn| worn.shield_def),
-        other_def: none,
+        other_def: natural_def,
         gear_spirit: 0.0,
         gear_ward: 0.0,
         gear_block: worn.as_ref().map_or(0.0, |worn| worn.gear_block),
+        shield_ward: 0.0,
+        movement_penalty: worn.as_ref().map_or(0.0, |worn| worn.movement_penalty),
+        ignores_movement_penalty: None,
+        resist_penalty: 0.0,
+        chaos_resist_penalty: 0.0,
         onslaught_scale: 1.0,
         combat,
         reservation: ReservationSummary {
@@ -491,11 +525,28 @@ pub(crate) fn minion_base(
     player.mod_db = player_db;
     let shared_counts = parser.named_multiplier("GrandSpectrum").into_iter().collect();
     let guardian = summon.summoner.starts_with("AnimateGuardian");
-    let companion = skills.effects.get(&summon.summoner).is_some_and(|eff| eff.has_skill_type("Companion"));
     Some(MinionBase { base, enemy_conds, shared_counts, guardian, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness })
 }
 
 impl CalcedBase {
+    fn share_worn_defences(&mut self, summoner: &CalcedBase, summoner_ctx: &EvalContext) {
+        let s = self.stats;
+        let store = summoner.mod_db.overlay(&[]);
+        if store.flag(s.self_auras_not_allies, summoner_ctx) {
+            return;
+        }
+        let worn = [summoner.body_def, summoner.helmet_def, summoner.gloves_def, summoner.boots_def, summoner.shield_def];
+        let armour = (s.armour, s.ally_armour_from_items, s.ally_armour_from_body, worn.map(|slot| slot.armour));
+        let evasion = (s.evasion, s.ally_evasion_from_items, s.ally_evasion_from_body, worn.map(|slot| slot.evasion));
+        for (stat, from_items, from_body, values) in [armour, evasion] {
+            let share = |stat| store.sum(ModType::Base, stat, summoner_ctx, &mut NoopBreakdown) / 100.0;
+            let gained = (values.iter().sum::<f64>() * share(from_items) + values[0] * share(from_body)).floor();
+            if gained > 0.0 {
+                self.mod_db.add(Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE));
+            }
+        }
+    }
+
     fn gain_from_summoner(&mut self, summoner: &CalcedBase, summoner_ctx: &EvalContext, companion: bool) {
         let s = self.stats;
         let store = self.mod_db.overlay(&[]);
@@ -509,7 +560,7 @@ impl CalcedBase {
             .slice(s.gains_parent_weapon)
             .iter()
             .filter(|m| self.skill.is_attack && m.applies(&self.ctx))
-            .map(|m| m.source_id)
+            .map(|m| m.source_id.checked_sub(FROM_SUMMONER_SKILL).filter(|id| SKILL_SOURCES.contains(id)).unwrap_or(m.source_id))
             .collect();
         if gigantic {
             self.mod_db.add(Modifier::new(s.damage, ModType::More, 20.0).with_source(BASE_SOURCE));
@@ -563,6 +614,8 @@ pub(crate) struct SharedEnemy {
     pub resists: [Option<f64>; 3],
     pub withered: (f64, f64, f64),
     pub scorch: f64,
+    pub sap: f64,
+    pub granted_resists: [f64; 4],
 }
 
 impl MinionBase {
@@ -602,6 +655,7 @@ impl MinionBase {
         minion.combat.enemy_resists = enemy.resists;
         minion.combat.withered_by_summoner = Some(enemy.withered);
         minion.combat.scorched_by_summoner = enemy.scorch;
+        minion.combat.sapped_by_summoner = enemy.sap;
         let own_auras = if self.guardian { GUARDIAN_SOURCE..GUARDIAN_SOURCE + 10_000 } else { 0..0 };
         if summoner.mod_db.overlay(&[]).flag(summoner.stats.self_auras_not_allies, ctx) {
             if let Some(id) = self.hidden {
@@ -621,20 +675,47 @@ impl MinionBase {
         let shared: Vec<StatId> = summoner.stats.enemy_side().to_vec();
         let enemy_mods = shared.iter().flat_map(|&stat| summoner.mod_db.slice(stat));
         let added = overlay.iter().filter(|m| m.stat.minion_stat().is_some() || shared.contains(&m.stat));
-        let (granted, settled): (Vec<Modifier>, Vec<Modifier>) =
+        let (granted, mut settled): (Vec<Modifier>, Vec<Modifier>) =
             summoner.mod_db.minion_mods().iter().filter(|m| !own_auras.contains(&m.source_id)).chain(enemy_mods).chain(added).filter_map(|m| m.settle(ctx)).partition(|m| m.stat.granted_condition().is_some());
         for m in granted {
             if let Some(id) = m.stat.granted_condition().filter(|_| m.applies(&minion.ctx)) {
                 minion.ctx.set_condition(id, true);
             }
         }
-        minion.mod_db.extend(settled);
+        settled.sort_by_key(|m| !SKILL_SOURCES.contains(&m.source_id));
+        minion.mod_db.extend(settled.into_iter().map(|mut m| {
+            if SKILL_SOURCES.contains(&m.source_id) && !shared.contains(&m.stat) {
+                m.source_id += FROM_SUMMONER_SKILL;
+            }
+            m
+        }));
+        let s = summoner.stats;
+        for (stat, resist) in [s.fire_resist, s.cold_resist, s.lightning_resist, s.chaos_resist].into_iter().zip(enemy.granted_resists) {
+            if resist != 0.0 {
+                minion.mod_db.add(Modifier::new(stat, ModType::Base, resist).with_source(BASE_SOURCE));
+            }
+        }
+        minion.share_worn_defences(summoner, ctx);
+        let fortification = ctx.stat_value(s.mult_fortification);
+        if fortification > 0.0 && minion.mod_db.overlay(&[]).flag(s.fortification_from_summoner, &minion.ctx) {
+            minion.ctx.set_condition(redux_mods::WellKnownConds::new().fortified, true);
+            minion.mod_db.add(Modifier::new(s.max_fortification, ModType::Base, (fortification - 20.0).max(0.0)).with_source(BASE_SOURCE));
+            minion.combat.override_fortification = Some(fortification);
+        }
         if self.life_adds_toughness {
             let life = summoner.stats.life;
             let mods = std::mem::take(&mut minion.mod_db).into_modifiers();
             minion.mod_db.extend(mods.into_iter().filter(|m| m.stat != life || m.ty != ModType::Inc));
         }
         minion.gain_from_summoner(summoner, ctx, self.companion);
+        minion.mod_db.single_skill_list = true;
+        let overcap = s.fire_resist_overcap;
+        let life_from_overcap =
+            |m: &Modifier| m.tags.iter().any(|tag| matches!(tag, ModTag::Multiplier { stat, .. } if *stat == overcap));
+        if minion.mod_db.slice(s.life).iter().any(life_from_overcap) {
+            let first = crate::pipeline::calculate(&minion, &[], &mut NoopBreakdown);
+            minion.ctx.set_stat_value(overcap, first.fire_resist_overcap);
+        }
         crate::pipeline::calculate(&minion, &[], sink)
     }
 }

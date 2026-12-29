@@ -236,7 +236,7 @@ impl PassiveEffects {
         if effect != 0.0 {
             let numeric = |m: &&mut Modifier| matches!(m.ty, ModType::Base | ModType::Inc | ModType::More);
             mods.iter_mut().filter(numeric).for_each(|m| {
-                let fine = self.fine_bases.iter().find(|(stat, _)| m.ty == ModType::Base && *stat == m.stat);
+                let fine = self.fine_bases.iter().find(|(stat, _)| m.ty == ModType::Base && *stat == m.stat.minion_stat().unwrap_or(m.stat));
                 m.value = scaled(m.value, 1.0 + effect / 100.0, fine.map(|(_, digits)| *digits));
             });
         }

@@ -472,6 +472,13 @@ impl ModParser {
             "EvasionGainAsDeflection" => out.push(s.deflection_from_evasion_pct),
             "DeflectEffect" => out.push(s.deflect_effect),
             "BlockChance" => out.push(s.block_chance),
+            "BlockEffect" => out.push(s.block_effect_taken),
+            "ResistanceAddedToMinions" => out.push(s.resists_to_minions),
+            "YourFortifyEqualToParent" => out.push(s.fortification_from_summoner),
+            "AllyGainArmourFromItems" => out.push(s.ally_armour_from_items),
+            "AllyGainArmourFromBody" => out.push(s.ally_armour_from_body),
+            "AllyGainEvasionFromItems" => out.push(s.ally_evasion_from_items),
+            "AllyGainEvasionFromBody" => out.push(s.ally_evasion_from_body),
             "SpellBlockChance" => out.push(s.spell_block_chance),
             "SpellSuppressionChance" => out.push(s.spell_suppression),
             "SpellSuppressionEffect" => out.push(s.spell_suppression_effect),
@@ -1483,7 +1490,14 @@ impl ModParser {
         }
         self.parse_skill_line(raw, source_id)
             .or_else(|| self.parse_without_to(raw, source_id))
+            .or_else(|| self.parse_spectre_line(raw, source_id))
             .unwrap_or(whole)
+    }
+
+    fn parse_spectre_line(&self, raw: &str, source_id: u32) -> Option<ParseResult> {
+        let rest = raw.trim().strip_prefix("Spectres have ")?;
+        let raised = self.parse_single_line(&format!("Raised Spectres have {rest}"), source_id);
+        raised.recognized.then_some(raised)
     }
 
     fn parse_without_to(&self, raw: &str, source_id: u32) -> Option<ParseResult> {

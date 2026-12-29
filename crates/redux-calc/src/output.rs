@@ -80,8 +80,7 @@ pub struct CalcOutput {
     pub mirage_dot_dps: f64,
     pub combined_dps: f64,
     pub minion_combined_dps: f64,
-    #[serde(skip)]
-    pub minion_life: f64,
+    pub minion: Option<Box<CalcOutput>>,
     #[serde(skip)]
     pub hit_source: HitSource,
 }

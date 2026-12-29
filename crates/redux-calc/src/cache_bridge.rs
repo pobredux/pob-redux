@@ -88,6 +88,14 @@ fn register_named_multipliers(
     }
 }
 
+pub fn register_multiplier_caps(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
+    for tag in skills.mod_tags() {
+        if let SkillModTag::LimitVar { var, .. } = tag {
+            parser.ensure_multiplier_cap(var, interner);
+        }
+    }
+}
+
 pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, skills: &SkillDatabase) {
     parser.ensure_cond("MainHandAttack");
     parser.ensure_cond("AtMaximumStages");
@@ -189,7 +197,6 @@ pub fn register_skill_vars(parser: &mut ModParser, interner: &mut StatInterner, 
             SkillModTag::Condition { var, .. } => {
                 parser.ensure_cond(var);
             }
-            SkillModTag::LimitVar { var, .. } => parser.ensure_multiplier_cap(var, interner),
             SkillModTag::Multiplier { var, .. }
             | SkillModTag::InverseMultiplier { var }
             | SkillModTag::MultiplierThreshold { var, .. }
@@ -558,12 +565,12 @@ pub fn ingest_mod_cache(
             if let Some(written) = written {
                 let varies = |t: &ModTemplate| {
                     matches!(t.value, ValueRef::Const(v) if v == 1.0)
-                        && matches!(t.tags.as_slice(), [ModTag::PercentStat { .. }])
+                        && matches!(t.tags.as_slice(), [ModTag::PercentStat { .. }] | [ModTag::MinionSide, ModTag::PercentStat { .. }])
                 };
                 if tmpls.iter().all(varies) {
                     let per_point = tmpls.iter().cloned().map(|mut t| {
                         t.value = ValueRef::Arg(written);
-                        if let Some(ModTag::PercentStat { percent, .. }) = t.tags.first_mut() {
+                        if let Some(ModTag::PercentStat { percent, .. }) = t.tags.last_mut() {
                             *percent = 1.0;
                         }
                         t

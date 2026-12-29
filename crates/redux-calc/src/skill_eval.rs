@@ -10,7 +10,7 @@ use redux_mods::{
 };
 use smallvec::SmallVec;
 
-use crate::skill_scope::{accepted_supports, fine_name, scale_buff_value, set_skill_identity, SkillScope};
+use crate::skill_scope::{accepted_supports, fine_name, scale_buff_value, scale_mod_value, set_skill_identity, SkillScope};
 use crate::env::{ChargeDamage, DotRule, FakeHitAilment, HitCadence, OffHandWeapon, PoisonPile, ProjectileRule, RepeatStrikes, SkillTicks};
 use crate::SkillInput;
 
@@ -1665,6 +1665,13 @@ pub(crate) fn apply_global_auras_and_buffs(
                 };
                 for m in mappings {
                     match m {
+                        SkillModMapping::Mod { name, ty, value, global_effect: Some(kind), div, mult, tags, .. } if kind == "MinionBuff" => {
+                            if scope_allows(parser, &scope.ctx, tags) {
+                                let base_v = value.unwrap_or(val) * (*mult) / (*div).max(1e-9);
+                                let scaled = scale_buff_value(fine_name(name, ty), base_v, minion_buff_scale);
+                                push_skill_mod(parser, mod_db, &format!("Minion:{name}"), ty, scaled, 0, 0, &[], src_id);
+                            }
+                        }
                         SkillModMapping::Mod {
                             name,
                             ty,
@@ -1675,6 +1682,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                             div,
                             mult,
                             tags,
+                            unscalable,
                             ..
                         } if matches!(ge_type.as_str(), "Aura" | "Buff" | "AuraDebuff" | "Debuff" | "Warcry")
                             || (ge_type == "Guard" && name.ends_with("DamageTaken")) =>
@@ -1691,13 +1699,14 @@ pub(crate) fn apply_global_auras_and_buffs(
                                 "Aura" if outshone => None,
                                 "Aura" => Some(minion_aura_scale),
                                 "Buff" if buffs_minions => Some(minion_buff_scale),
-                                "Warcry" => Some(
+                                "Warcry" if shares_warcry_buffs => Some(
                                     minion_buff_scale
                                         * warcry_scale(&scope, mod_db, parser, tags, (warcry_power, warcry_always), &stat_vals, lvl_row.as_ref()),
                                 ),
                                 _ => None,
                             };
                             if let Some(scale) = minion_scale {
+                                let scale = if *unscalable { 1.0 } else { scale };
                                 let scaled = scale_buff_value(fine_name(name, ty), base_v, scale);
                                 let mut shared = ModDb::default();
                                 push_skill_mod(parser, &mut shared, name, ty, scaled, *flags, *keyword_flags, tags, src_id);
@@ -1787,11 +1796,12 @@ pub(crate) fn apply_global_auras_and_buffs(
                                 }
                             } else {
                                 let scale = match ge_type.as_str() {
-                                    "Aura" => aura_scale,
+                                    "Aura" if !*unscalable => aura_scale,
                                     "Warcry" => {
                                         buff_scale
                                             * warcry_scale(&scope, mod_db, parser, tags, (warcry_power, warcry_always), &stat_vals, lvl_row.as_ref())
                                     }
+                                    _ if *unscalable => 1.0,
                                     _ => buff_scale,
                                 };
                                 let consumed = tags.iter().find_map(|tag| match tag {
@@ -1826,7 +1836,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 }
             }
             if is_buff_aura {
-                extend_aura(mod_db, &scope.ctx, (!outshone).then_some(minion_aura_scale), aura_on_self.then_some(aura_scale));
+                extend_aura(parser, mod_db, &scope.ctx, (!outshone).then_some(minion_aura_scale), aura_on_self.then_some(aura_scale));
             }
             let paired_add_id = skills
                 .gems_by_id
@@ -1917,7 +1927,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                             }
                         }
                         if grants_aura {
-                            extend_aura(mod_db, &add_scope.ctx, Some(minion_aura_scale), Some(aura_scale));
+                            extend_aura(parser, mod_db, &add_scope.ctx, Some(banner_minion_scale), Some(aura_scale));
                         }
                     }
                 }
@@ -4297,6 +4307,7 @@ pub(crate) fn resolve_main_active_skill(
                     mult,
                     added,
                     tags,
+                    ..
                 } => {
                     if name == "MovementSpeed" || !in_part(tags, part_no) {
                         continue;
@@ -4782,6 +4793,7 @@ pub(crate) fn apply_support_stat_vals(
                     mult,
                     added,
                     tags,
+                    ..
                 } => {
                     let v = mapped_value(*value, val, *mult, *div, *added);
                     push_skill_mod(parser, mod_db, name, ty, v, *flags, *keyword_flags, tags, src_id);
@@ -5002,7 +5014,7 @@ fn apply_socketed_item_local_skill_mods(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn extend_aura(mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: Option<f64>, self_scale: Option<f64>) {
+fn extend_aura(parser: &ModParser, mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: Option<f64>, self_scale: Option<f64>) {
     let mut granted: Vec<Modifier> = Vec::new();
     for m in mod_db.aura_grants().iter().filter_map(|m| m.settle(ctx)) {
         let same = |g: &&mut Modifier| {
@@ -5014,7 +5026,7 @@ fn extend_aura(mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: Option<f64>,
         }
     }
     for m in granted {
-        let scaled = |scale: f64| Modifier { value: scale_buff_value("", m.value, scale), ..m.clone() };
+        let scaled = |scale: f64| Modifier { value: scale_mod_value(parser, &m, scale), ..m.clone() };
         if let Some(scale) = minion_scale {
             mod_db.add(scaled(scale).on_minion());
         }

@@ -91,7 +91,7 @@ impl AllyLives {
                 let count = ally.limit().filter(|_| build.game == Game::Poe1).map_or(1.0, |limit| {
                     parser.named_multiplier(limit).and_then(|stat| summoner.ctx.stat_value_opt(stat)).unwrap_or(0.0)
                 });
-                let life = calculate(&summoner, &[], &mut NoopBreakdown).minion_life * count;
+                let life = calculate(&summoner, &[], &mut NoopBreakdown).minion.map_or(0.0, |minion| minion.life) * count;
                 lives.life[slot] += life;
                 let loyalty = supports.iter().filter(|(_, sup)| sup.can_support(build.game, candidate.eff)).find_map(|(_, sup)| {
                     sup.constant_stats.iter().find(|(name, _)| name == LOYALTY_STAT).map(|(_, share)| *share)

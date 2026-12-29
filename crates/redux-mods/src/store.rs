@@ -103,6 +103,7 @@ pub struct ModDb {
     buckets: Vec<Vec<Modifier>>,
     minion: Vec<Modifier>,
     aura_grants: Vec<Modifier>,
+    pub single_skill_list: bool,
 }
 
 impl ModDb {
@@ -111,6 +112,7 @@ impl ModDb {
             buckets: vec![Vec::new(); stats],
             minion: Vec::new(),
             aura_grants: Vec::new(),
+            single_skill_list: false,
         }
     }
 
@@ -275,7 +277,12 @@ impl Modifier {
         };
         Some(Self {
             stat: self.stat.minion_stat().or(self.stat.aura_grant_stat()).unwrap_or(self.stat),
-            value: self.value * tag_scale(outer, self.value, player)?,
+            value: match (self.ty, outer) {
+                (ModType::Override, [ModTag::Multiplier { stat, div, limit: None }]) => {
+                    self.value * (player.stat_value(*stat) / div).floor()
+                }
+                _ => self.value * tag_scale(outer, self.value, player)?,
+            },
             tags: inner.iter().copied().collect(),
             ..self.clone()
         })
@@ -408,7 +415,12 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
             *side *= (1.0 + v / 100.0).max(0.0);
             sink.record(stat, ModType::More, v, src);
         });
-        nearest_percent(skill) * nearest_percent(during_calc) * nearest_percent(character)
+        let from_skill = if self.base.single_skill_list {
+            nearest_percent(skill * during_calc)
+        } else {
+            nearest_percent(skill) * nearest_percent(during_calc)
+        };
+        from_skill * nearest_percent(character)
     }
 
     pub fn shared_values(&self, ty: ModType, a: StatId, b: StatId, ctx: &EvalContext) -> Vec<f64> {
@@ -545,6 +557,20 @@ mod tests {
             .overlay(&extra)
             .calc_value(life, 100.0, &ctx, &mut NoopBreakdown);
         assert!((with_node - 504.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn one_skill_list_rounds_repeat_bonus_with_supports() {
+        let mut interner = StatInterner::new();
+        let damage = interner.intern("Damage");
+        let mut db = ModDb::with_stat_capacity(interner.len());
+        db.add(Modifier::new(damage, ModType::More, 19.0).with_source(410_000));
+        db.add(Modifier::new(damage, ModType::More, -20.0).with_source(410_001));
+
+        let more = |db: &ModDb| db.overlay(&[]).more_with(damage, &EvalContext::default(), 1.33, 1.0, &mut NoopBreakdown);
+        assert!((more(&db) - 0.95 * 1.33).abs() < 1e-9);
+        db.single_skill_list = true;
+        assert!((more(&db) - 1.27).abs() < 1e-9);
     }
 
     #[test]

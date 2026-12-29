@@ -19,7 +19,7 @@ mod skill_scope;
 mod stonefist;
 mod survival;
 
-pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_skill_vars};
+pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars};
 mod minion;
 pub use env::{CalcedBase, EnemyConfig, SkillInput};
 pub use output::CalcOutput;

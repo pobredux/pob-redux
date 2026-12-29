@@ -291,6 +291,17 @@ pub(crate) fn fine_name<'a>(name: &'a str, ty: &str) -> &'a str {
     if ty == "BASE" { name } else { "" }
 }
 
+pub(crate) fn scale_mod_value(parser: &ModParser, m: &Modifier, scale: f64) -> f64 {
+    let stat = m.stat.minion_stat().unwrap_or(m.stat);
+    let digits = crate::passive_radius::fine_bases(parser).into_iter().find(|(fine, _)| m.ty == ModType::Base && *fine == stat);
+    let name = match digits {
+        Some((_, 2)) => "CritChance",
+        Some(_) => "LifeRegen",
+        None => "",
+    };
+    scale_buff_value(name, m.value, scale)
+}
+
 pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {
     if (scale - 1.0).abs() < 1e-9 {
         return value;

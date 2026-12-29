@@ -1031,6 +1031,12 @@ pub struct WellKnownStats {
     pub elemental_overload: StatId,
     pub glancing_blows: StatId,
     pub block_effect_taken: StatId,
+    pub resists_to_minions: StatId,
+    pub fortification_from_summoner: StatId,
+    pub ally_armour_from_items: StatId,
+    pub ally_armour_from_body: StatId,
+    pub ally_evasion_from_items: StatId,
+    pub ally_evasion_from_body: StatId,
     pub missing_life_before_hit: StatId,
     pub brands_attached_max: StatId,
     pub brand_damage: StatId,
@@ -1515,7 +1521,7 @@ impl WellKnownStats {
         Some(gates[kind])
     }
 
-    pub fn enemy_side(&self) -> [StatId; 60] {
+    pub fn enemy_side(&self) -> [StatId; 80] {
         [
             self.enemy_never_crit,
             self.enemy_crushed,
@@ -1577,6 +1583,26 @@ impl WellKnownStats {
             self.enemy_crit_chance_taken,
             self.enemy_crit_multi_taken,
             self.enemy_proj_taken,
+            self.enemy_always_crit,
+            self.enemy_crit_bonus,
+            self.enemy_action_speed,
+            self.enemy_temporal_chains,
+            self.enemy_phys_convert_to_lightning,
+            self.enemy_gain_as_lightning,
+            self.enemy_phys_gain_as_lightning,
+            self.enemy_phys_convert_to_cold,
+            self.enemy_gain_as_cold,
+            self.enemy_phys_gain_as_cold,
+            self.enemy_phys_convert_to_fire,
+            self.enemy_gain_as_fire,
+            self.enemy_phys_gain_as_fire,
+            self.enemy_phys_convert_to_chaos,
+            self.enemy_gain_as_chaos,
+            self.enemy_phys_gain_as_chaos,
+            self.enemy_added_phys_min,
+            self.enemy_added_phys_max,
+            self.enemy_added_lightning_min,
+            self.enemy_added_lightning_max,
         ]
     }
 
@@ -2601,6 +2627,12 @@ impl WellKnownStats {
             elemental_overload: i.intern("ElementalOverload"),
             glancing_blows: i.intern("GlancingBlows"),
             block_effect_taken: i.intern("BlockEffect"),
+            resists_to_minions: i.intern("ResistanceAddedToMinions"),
+            fortification_from_summoner: i.intern("YourFortifyEqualToParent"),
+            ally_armour_from_items: i.intern("AllyGainArmourFromItems"),
+            ally_armour_from_body: i.intern("AllyGainArmourFromBody"),
+            ally_evasion_from_items: i.intern("AllyGainEvasionFromItems"),
+            ally_evasion_from_body: i.intern("AllyGainEvasionFromBody"),
             missing_life_before_hit: i.intern("MissingLifeBeforeEnemyHit"),
             brands_attached_max: i.intern("BrandsAttachedLimit"),
             brand_damage: i.intern("BrandDamage"),

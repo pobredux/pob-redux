@@ -465,7 +465,15 @@ fn player_copy(m: &CachedMod) -> Option<CachedMod> {
 }
 
 fn ally_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
-    is_named(fields, "ExtraAura").then(|| as_minion_modifier(fields))?
+    let reserved = ["Life", "Mana"].into_iter().find(|pool| is_named(fields, &format!("GrantReserved{pool}AsAura")));
+    if reserved.is_none() && !is_named(fields, "ExtraAura") {
+        return None;
+    }
+    let mut shared = as_minion_modifier(fields)?;
+    if let Some(pool) = reserved {
+        shared.tags.insert(0, CachedTag::PerStat { stat: format!("{pool}Reserved"), div: 1.0, limit: None });
+    }
+    Some(shared)
 }
 
 fn minion_skill_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {

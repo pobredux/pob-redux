@@ -13,7 +13,7 @@ use crate::skill_eval::{
     resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats, ReservationSummary,
 };
 use crate::rules::{ClusterSize, MAX_CRITICAL_WEAKNESS, PantheonGate, PANTHEON_BONUSES, POE2_SHRINE_BUFFS, SHRINE_BUFFS};
-use crate::skill_scope::scale_buff_value;
+use crate::skill_scope::{scale_buff_value, scale_mod_value};
 use crate::GameRules;
 
 #[derive(Clone, Debug, serde::Serialize)]
@@ -370,6 +370,7 @@ pub struct CombatConfig {
     pub enemy_resists: [Option<f64>; 3],
     pub withered_by_summoner: Option<(f64, f64, f64)>,
     pub scorched_by_summoner: f64,
+    pub sapped_by_summoner: f64,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -1088,6 +1089,9 @@ impl CalcedBase {
                         }
                     }
                 }
+                if parsed.mods.is_empty() {
+                    parsed.mods = granted_to_allies(parser, line, node_id);
+                }
                 let is_mastery = tree.node_by_id(node_id).is_some_and(|n| n.kind == redux_core::NodeKind::Mastery);
                 let conversions = conversions.iter().filter(|c| {
                     !is_mastery
@@ -1471,7 +1475,7 @@ impl CalcedBase {
                         m.value *= socket_mult;
                     }
                     if effect_scale != 1.0 && !merges_first && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                        m.value = scale_buff_value("", m.value, effect_scale);
+                        m.value = scale_mod_value(parser, &m, effect_scale);
                     }
                     if is_ring || is_amulet || is_quiver || matches!(slot, "Gloves" | "Boots") {
                         item_mods_added.push(m.clone());
@@ -1486,7 +1490,7 @@ impl CalcedBase {
             if let Some(change) = held_scale {
                 for mut m in sum_alike(held_mods, parser.stats.shared_elemental_resist) {
                     if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                        let share = scale_buff_value("", m.value, change);
+                        let share = scale_mod_value(parser, &m, change);
                         m.value = if is_focus { m.value + share } else { share };
                     }
                     mod_db.add(m);
@@ -2054,10 +2058,10 @@ impl CalcedBase {
             for mut m in mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                     m.value = if m.ty == ModType::More {
-                        let scaled = scale_buff_value("", m.value, 1.0 + effect / 100.0);
+                        let scaled = scale_mod_value(parser, &m, 1.0 + effect / 100.0);
                         ((100.0 + scaled) / (100.0 + m.value) - 1.0) * 100.0
                     } else {
-                        scale_buff_value("", m.value, effect / 100.0)
+                        scale_mod_value(parser, &m, effect / 100.0)
                     };
                     mod_db.add(m);
                 }
@@ -3370,7 +3374,7 @@ fn parse_wrapped_lines(parser: &ModParser, lines: &[String], source: u32) -> Vec
         let whole = (start + 1..=lines.len())
             .map(|end| (end, parser.parse_line(&lines[start..end].join(" "), source).mods))
             .find(|(_, parsed)| !parsed.is_empty());
-        let (end, parsed) = whole.unwrap_or_else(|| (start + 1, Default::default()));
+        let (end, parsed) = whole.unwrap_or_else(|| (start + 1, granted_to_allies(parser, &lines[start], source)));
         mods.extend(parsed);
         start = end;
     }
@@ -3934,6 +3938,16 @@ fn shares_only_with_allies(line: &str) -> bool {
     ["allies within ", "nearby allies ", "nearby allies' "].iter().any(|prefix| line.starts_with(prefix))
 }
 
+fn granted_to_allies(parser: &ModParser, line: &str, source: u32) -> smallvec::SmallVec<[Modifier; 4]> {
+    let line = line.trim().to_ascii_lowercase();
+    if !shares_only_with_allies(&line) {
+        return Default::default();
+    }
+    let mut mods = parser.parse_line(&format!("{ALLY_LINE}{line}"), source).mods;
+    mods.retain(|m| m.stat.minion_stat().is_some());
+    mods
+}
+
 fn count_own_sockets(modifier: &mut Modifier, parser: &ModParser, item: &Item) {
     for (letter, colour) in [('R', "Red"), ('G', "Green"), ('B', "Blue"), ('W', "White")] {
         let own = crate::cache_bridge::resolve_multiplier_stat(parser, &format!("{colour}SocketIn{{SlotName}}"));
@@ -4052,7 +4066,7 @@ fn apply_guardian_items(build: &Build, parser: &ModParser, ctx: &EvalContext, mo
                     m.value *= 1.0 + scorch_inc / 100.0;
                 }
                 if shared && matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                    m.value = scale_buff_value("", m.value, scale);
+                    m.value = scale_mod_value(parser, &m, scale);
                 }
                 mod_db.add(m);
             }
@@ -4360,7 +4374,7 @@ fn apply_poe1_cluster_jewels(
             for grant in &cluster.small_grants {
                 for mut m in parser.parse_line(grant, 260_000 + jewel.id).mods {
                     if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
-                        m.value = scale_buff_value("", m.value, scale);
+                        m.value = scale_mod_value(parser, &m, scale);
                     }
                     mod_db.add(m);
                 }

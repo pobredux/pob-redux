@@ -124,6 +124,7 @@ pub enum SkillModMapping {
         keyword_flags: u64,
         global_effect: Option<String>,
         buff_name: Option<String>,
+        unscalable: bool,
         div: f64,
         mult: f64,
         added: f64,
@@ -216,6 +217,10 @@ pub struct MinionDef {
     pub life_per_level: Option<f64>,
     pub life_scaling: Option<String>,
     pub energy_shield: f64,
+    pub armour: f64,
+    pub evasion: f64,
+    pub resists: [f64; 4],
+    pub companion_resists: [f64; 4],
     pub damage: f64,
     pub damage_spread: f64,
     pub attack_time: f64,
@@ -543,6 +548,8 @@ pub struct SkillDatabase {
     pub ally_damage: Vec<f64>,
     pub monster_life: [Vec<f64>; 3],
     pub ally_life: Vec<f64>,
+    pub monster_armour: Vec<f64>,
+    pub monster_evasion: Vec<f64>,
     pub mercenary_builds: FxHashMap<String, crate::MercenaryStats>,
     pub skill_type_ids: FxHashMap<String, u32>,
     gem_by_effect: FxHashMap<String, String>,
@@ -607,6 +614,8 @@ impl SkillDatabase {
             db.ally_damage = number_table(&src, "data.monsterAllyDamageTable = {");
             db.monster_life = ["", "2", "3"].map(|table| number_table(&src, &format!("data.monsterLifeTable{table} = {{")));
             db.ally_life = number_table(&src, "data.monsterAllyLifeTable = {");
+            db.monster_armour = number_table(&src, "data.monsterArmourTable = {");
+            db.monster_evasion = number_table(&src, "data.monsterEvasionTable = {");
         }
 
         let skills_dir = data_dir.join("Skills");
@@ -1941,7 +1950,7 @@ fn parse_minion_modifier(inner: &str) -> Option<SkillModMapping> {
         .chain(args.iter().skip(3).map(|arg| arg.trim()).filter(|arg| arg.starts_with('{')).map(str::to_string))
         .chain(summoner.iter().map(|tag| tag.replace("actor = \"parent\", ", "").replace("ActorCondition", "Condition")))
         .collect();
-    let SkillModMapping::Mod { mut tags, global_effect, buff_name, .. } = parse_mod_call(&format!("{})", outer.join(", ")))? else {
+    let SkillModMapping::Mod { mut tags, global_effect, buff_name, unscalable, .. } = parse_mod_call(&format!("{})", outer.join(", ")))? else {
         return None;
     };
     tags.push(SkillModTag::MinionSide);
@@ -1957,6 +1966,7 @@ fn parse_minion_modifier(inner: &str) -> Option<SkillModMapping> {
         keyword_flags,
         global_effect,
         buff_name,
+        unscalable,
         div: 1.0,
         mult: 1.0,
         added: 0.0,
@@ -2197,6 +2207,7 @@ fn parse_mod_call(inner: &str) -> Option<SkillModMapping> {
         keyword_flags,
         global_effect,
         buff_name: extract_str_field(inner, "effectName = \""),
+        unscalable: inner.contains("unscalable = true"),
         div: 1.0,
         mult: 1.0,
         added: 0.0,
@@ -2235,6 +2246,9 @@ fn has_unhandled_skill_tag(s: &str) -> bool {
 fn extract_global_effect(s: &str) -> Option<String> {
     if !s.contains("GlobalEffect") {
         return None;
+    }
+    if s.contains("applyMinions = true") && s.contains("applyNotPlayer = true") && s.contains("effectType = \"Buff\"") {
+        return Some("MinionBuff".to_string());
     }
     if s.contains("applyNotPlayer = true") {
         return Some("NotPlayer".to_string());
@@ -2418,6 +2432,8 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             if let Some((id, _)) = after.split_once("\"]") {
                 cur = Some(MinionDef {
                     id: id.to_string(),
+                    armour: 1.0,
+                    evasion: 1.0,
                     damage: 1.0,
                     damage_spread: 0.2,
                     attack_time: 1.0,
@@ -2469,6 +2485,21 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             m.life_scaling = Some(v);
         } else if let Some(v) = extract_num_field(line, "energyShield = ") {
             m.energy_shield = v;
+        } else if let Some(v) = extract_num_field(line, "armour = ") {
+            m.armour = v;
+        } else if let Some(v) = extract_num_field(line, "evasion = ") {
+            m.evasion = v;
+        } else if let Some((resists, field)) = line
+            .strip_prefix("companion")
+            .map(|rest| (&mut m.companion_resists, rest))
+            .or(Some((&mut m.resists, line)))
+            .filter(|(_, field)| field.contains("Resist = "))
+        {
+            for (i, element) in ["fire", "cold", "lightning", "chaos"].into_iter().enumerate() {
+                if field.to_ascii_lowercase().starts_with(element) {
+                    resists[i] = extract_num_field(field, "Resist = ").unwrap_or(0.0);
+                }
+            }
         } else if let Some(v) = extract_num_field(line, "damage = ") {
             m.damage = v;
         } else if let Some(v) = extract_num_field(line, "damageSpread = ") {
