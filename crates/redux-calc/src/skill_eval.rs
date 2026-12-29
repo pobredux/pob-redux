@@ -1120,21 +1120,21 @@ pub(crate) fn apply_global_auras_and_buffs(
                 }
             }
             let src_id = BUFF_SOURCES.start + (g_idx as u32) * 100 + gem_idx as u32;
-            let granted_by_supports: Vec<&GrantedEffectDef> = active_candidates(build, skills, grp)
+            let granted_by_supports: Vec<[&GrantedEffectDef; 2]> = active_candidates(build, skills, grp)
                 .0
                 .into_iter()
-                .filter(|c| build.game == Game::Poe2 && std::ptr::eq(c.gem, gem) && c.inherits_level_of.is_some_and(|e| e.id == eff.id))
-                .map(|c| c.eff)
+                .filter(|c| build.game == Game::Poe2 && std::ptr::eq(c.gem, gem))
+                .filter_map(|c| Some([c.inherits_level_of?, c.eff]))
                 .collect();
-            for &granted in &granted_by_supports {
+            for &[parent, granted] in &granted_by_supports {
                 if applied_skills.insert(granted.id.as_str()) {
-                    apply_own_buffs(&ranker, gem, [eff, granted], ctx, mod_db, src_id);
+                    apply_own_buffs(&ranker, gem, [parent, granted], ctx, mod_db, src_id);
                 }
             }
             let extra_scopes: Vec<SkillScope> = skills
                 .granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id)
                 .filter(|extra| extra.id != eff.id && !extra.support && !eff.has_skill_type("Vaal"))
-                .chain(granted_by_supports)
+                .chain(granted_by_supports.into_iter().map(|[_, granted]| granted))
                 .map(|extra| {
                     SkillScope::new(&ranker, gem, extra, ranker.supported_rank(gem, extra, ctx, mod_db), ctx, mod_db)
                 })
@@ -1620,9 +1620,12 @@ pub(crate) fn apply_global_auras_and_buffs(
                 let stacks = config_number(build, "purpleFlameStacks").unwrap_or(10.0).min(10.0);
                 let rem_mult = scope.effect(mod_db, &[s.remnant_effect]).max(0.0);
                 let ally_gain = (base_gain * rem_mult).floor() * stacks;
-                if scope.flag(mod_db, s.remnants_only_allies) {
+                let only_allies = scope.flag(mod_db, s.remnants_only_allies);
+                if only_allies || scope.flag(mod_db, s.remnants_reach_allies) {
                     let shared = Modifier::new(s.all_as_extra_chaos, ModType::Base, ally_gain).with_source(src_id);
                     mod_db.add(beyond_hidden_minions(parser, shared));
+                }
+                if only_allies {
                     continue;
                 }
                 let total_gain = (base_gain * rem_mult * doubled).floor() * stacks;
@@ -4203,6 +4206,7 @@ pub(crate) fn resolve_main_active_skill(
         poison_is_skill_effect: build.game == Game::Poe2 && has_stat("poison_duration_is_skill_duration"),
         hit_interval: 0.0,
         min_hit_interval: 0.0,
+        used_by_clone: typed_any(&["UsedByClone"]) && !typed_any(&["Triggered"]),
         never_exertable: ["NeverExertable", "Retaliation"].iter().any(|ty| {
             main_eff.has_skill_type(ty) || linked_supports.iter().any(|sup| sup.add_skill_types.iter().any(|added| added == ty))
         }),

@@ -3214,7 +3214,7 @@ fn calculate_hand<B: BreakdownSink>(
         }
     });
     let warcry_uptime = |warcry: &crate::skill_eval::EmpoweringWarcry, required: ModFlags| {
-        if warcry.gain <= 0.0 || skill.is_triggered || !skill.flags.contains(required) {
+        if warcry.gain <= 0.0 || skill.is_triggered && !skill.used_by_clone || !skill.flags.contains(required) {
             return 0.0;
         }
         let buffed = sands_of_time_inc + if has_onslaught { (20.0 * onslaught_scale).floor() } else { 0.0 };

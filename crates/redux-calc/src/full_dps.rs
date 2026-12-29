@@ -159,8 +159,19 @@ fn repeats_own_gem(build: &Build, skills: &SkillDatabase, groups: &[SocketGroup]
     let same_skill = |group: &SocketGroup| {
         group.gems.first().is_some_and(|gem| gem.skill_id == first.skill_id && (weapon_attack || group.source.is_some() || gem.level == level))
     };
+    let supports = |group: &SocketGroup| -> Vec<String> {
+        let effects = group.gems.iter().filter_map(|gem| {
+            skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
+        });
+        effects.filter(|eff| eff.support).map(|eff| eff.id.clone()).collect()
+    };
+    let granted_supports = supports(granted);
+    let supported_apart = |group: &SocketGroup| {
+        let own = supports(group);
+        weapon_attack && !own.is_empty() && granted_supports.iter().any(|support| !own.contains(support))
+    };
     let earlier = groups[..index].iter().filter(|group| group.source.is_some() && group.slot == granted.slot && same_skill(group)).count();
-    groups.iter().filter(|group| group.source.is_none() && same_skill(group)).count() > earlier
+    groups.iter().filter(|group| group.source.is_none() && same_skill(group) && !supported_apart(group)).count() > earlier
 }
 
 fn shown_name(skills: &SkillDatabase, gem: &Gem, eff: &GrantedEffectDef) -> String {

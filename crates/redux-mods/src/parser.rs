@@ -1016,6 +1016,7 @@ impl ModParser {
             "Enemy:ActionSpeed" => out.push(s.enemy_action_speed),
             "HitsInvertChaosResChance" => out.push(s.invert_chaos_res_chance),
             "RemnantsAffectAllies" => out.push(s.remnants_only_allies),
+            "RemnantsAlsoAffectAllies" => out.push(s.remnants_reach_allies),
             "BreachFlameOnlyBlue" => out.push(s.breach_effect_blue),
             "BreachFlameOnlyRed" => out.push(s.breach_effect_red),
             "CannotGainSpiritFromEquipment" => out.push(s.no_gear_spirit),
