@@ -1529,7 +1529,21 @@ fn write_config_set(w: &mut XmlOut, set: &ConfigSet) {
     w.leave("ConfigSet");
 }
 
-pub fn write_build_xml(build: &Build) -> Result<String> {
+#[derive(Clone, Debug, Default)]
+pub struct SavedNumbers {
+    pub player: Vec<(&'static str, f64)>,
+    pub minion: Vec<(&'static str, f64)>,
+    pub full_dps: Vec<SavedDps>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct SavedDps {
+    pub name: String,
+    pub dps: f64,
+    pub source: String,
+}
+
+pub fn write_build_xml(build: &Build, numbers: &SavedNumbers) -> Result<String> {
     let nothing = Unread::default();
     let unread = |section: &str| build.unread.get(section).unwrap_or(&nothing);
     let root = build.game.xml_root();
@@ -1553,6 +1567,22 @@ pub fn write_build_xml(build: &Build) -> Result<String> {
         for id in ids {
             w.tag(kind);
             w.attr("id", id);
+            w.empty();
+        }
+    }
+    for line in &numbers.full_dps {
+        w.tag("FullDPSSkill");
+        w.attr("stat", &line.name);
+        w.attr("value", line.dps);
+        w.attr("skillPart", "");
+        w.attr("source", &line.source);
+        w.empty();
+    }
+    for (kind, stats) in [("PlayerStat", &numbers.player), ("MinionStat", &numbers.minion)] {
+        for (stat, value) in stats {
+            w.tag(kind);
+            w.attr("stat", stat);
+            w.attr("value", value);
             w.empty();
         }
     }
@@ -1724,9 +1754,18 @@ Implicits: 1
         assert_eq!(parsed.skill_sets[0].groups[0].gems[0].name_spec, "Arc");
         assert_eq!(parsed.notes.trim(), "Test build notes");
 
-        let written = write_build_xml(&parsed).unwrap();
+        let numbers = SavedNumbers {
+            player: vec![("Life", 5420.0)],
+            minion: vec![("Life", 310.5)],
+            full_dps: vec![SavedDps { name: "2x Arc".to_string(), dps: 1234.5, source: String::new() }],
+        };
+        let written = write_build_xml(&parsed, &numbers).unwrap();
+        assert!(written.contains(r#"<PlayerStat stat="Life" value="5420"/>"#));
+        assert!(written.contains(r#"<MinionStat stat="Life" value="310.5"/>"#));
+        assert!(written.contains(r#"<FullDPSSkill stat="2x Arc" value="1234.5" skillPart="" source=""/>"#));
         let reparsed = parse_build_xml(&written).unwrap();
         assert_eq!(reparsed.game, parsed.game);
+        assert_eq!(reparsed.player_stats.get("Life"), Some(&5420.0));
         assert_eq!(reparsed.level, parsed.level);
         assert_eq!(reparsed.specs[0].allocated, parsed.specs[0].allocated);
         assert_eq!(reparsed.specs[0].mastery_effects, parsed.specs[0].mastery_effects);
@@ -1792,7 +1831,7 @@ Amethyst Ring</Item>
         assert_eq!(build.notes, "Line one\n\"Line\" <two>");
         assert!(build.config_sets[0].inputs.is_empty());
 
-        let saved = write_build_xml(&build).unwrap();
+        let saved = write_build_xml(&build, &SavedNumbers::default()).unwrap();
         for kept in [
             r#"viewMode="TREE""#,
             r#"classInternalId="7""#,
@@ -1816,6 +1855,6 @@ Amethyst Ring</Item>
             assert!(saved.contains(kept), "{kept} is missing from\n{saved}");
         }
         assert!(saved.find("<Item id=\"9\"") < saved.find("<Item id=\"1\""));
-        assert_eq!(write_build_xml(&parse_build_xml(&saved).unwrap()).unwrap(), saved);
+        assert_eq!(write_build_xml(&parse_build_xml(&saved).unwrap(), &SavedNumbers::default()).unwrap(), saved);
     }
 }

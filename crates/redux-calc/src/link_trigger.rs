@@ -1,6 +1,7 @@
 use redux_core::{Build, Game, Gem, SocketGroup};
 use redux_data::{GrantedEffectDef, SkillDatabase};
-use redux_mods::{EvalContext, ModDb, ModFlags, ModType, NoopBreakdown, StatId};
+use redux_mods::store::TRIGGER_BONUS_SOURCE;
+use redux_mods::{EvalContext, ModDb, ModFlags, ModType, Modifier, NoopBreakdown, StatId};
 
 use crate::env::CalcedBase;
 use crate::gem_level::GemRanker;
@@ -33,6 +34,7 @@ enum LinkKind {
     Hex { overlaps: Option<f64> },
     Brand,
     Snipe,
+    QueensDemand,
     CooldownOnly,
     Allied { rate: f64 },
 }
@@ -86,6 +88,7 @@ impl EventRule {
     }
 }
 
+const JUDGEMENTS: [&str; 2] = ["AtziriUniqueStaffFlameblast", "AtziriUniqueStaffStormCall"];
 const DEALS_DAMAGE: &[&str] = &["Damage", "Attack"];
 
 fn event_of_skill(id: &str, ctx: &EvalContext, conds: &redux_mods::WellKnownConds) -> Option<EventRule> {
@@ -312,6 +315,45 @@ fn rotation_rate(cooldowns: &[f64], position: usize, source_rate: f64, chance: f
     }
 }
 
+pub(crate) fn saviour_reflection(
+    build: &Build,
+    skills: &SkillDatabase,
+    compile: impl Fn(&Build) -> Option<CalcedBase>,
+) -> Option<CalcedBase> {
+    const LESS_DAMAGE: f64 = -50.0;
+    const MIRAGES: f64 = 2.0;
+    let weapon_set = build.active_weapon_set();
+    let groups = &build.active_skill_set_ref()?.groups;
+    let sword = ModFlags::SWORD | ModFlags::ONE_HAND;
+    let mut best: Option<(f64, CalcedBase)> = None;
+    for (index, group) in groups.iter().enumerate().filter(|(_, group)| group.enabled) {
+        if group.slot.as_deref().is_some_and(|slot| is_swapped_out(slot, weapon_set)) {
+            continue;
+        }
+        for (active, candidate) in active_candidates(build, skills, group).0.iter().enumerate() {
+            if !candidate.eff.is_attack() {
+                continue;
+            }
+            let Some(compiled) = compile(&with_main_skill(build, index, active, weapon_set)) else { continue };
+            if !compiled.skill.flags.contains(sword) || compiled.skill.flags.contains(ModFlags::TOTEM) {
+                continue;
+            }
+            let out = calculate(&compiled, &[], &mut NoopBreakdown);
+            if out.crit_chance > 0.0 && best.as_ref().is_none_or(|(dps, _)| out.hit_dps > *dps) {
+                best = Some((out.hit_dps, compiled));
+            }
+        }
+    }
+    let (_, mut reflection) = best?;
+    let items = build.equipped_items();
+    let worn = |slot: &str| items.iter().find(|(place, _)| *place == slot).map(|(_, item)| &item.name);
+    let shared = worn("Weapon 1").is_some_and(|name| Some(name) == worn("Weapon 2"));
+    reflection.mod_db.add(Modifier::new(reflection.stats.damage, ModType::More, LESS_DAMAGE).with_source(TRIGGER_BONUS_SOURCE));
+    reflection.skill.has_cost = false;
+    reflection.skill.dps_multiplier *= if shared { MIRAGES / 2.0 } else { MIRAGES };
+    Some(reflection)
+}
+
 impl LinkTrigger {
     pub(crate) fn by_attack_hits(group: usize, cooldown: f64, recovery: f64, repeat_count: StatId) -> Self {
         Self {
@@ -370,6 +412,7 @@ impl LinkTrigger {
             "TempestShield" => LinkKind::CooldownOnly,
             "SupportBluntWeaponShockwave" | "TriggeredSupportVoidShockwave" => LinkKind::LinkedMelee,
             "RaiseSpiders" => LinkKind::AnyHit,
+            id if JUDGEMENTS.contains(&id) => LinkKind::QueensDemand,
             "Combust" => LinkKind::Exerted(CryTrigger::Combust),
             id if event_of_skill(id, ctx, &parser.conds).is_some() => {
                 LinkKind::Event(event_of_skill(id, ctx, &parser.conds)?)
@@ -492,6 +535,20 @@ impl LinkTrigger {
                 }
             }
         }
+        if kind == LinkKind::QueensDemand {
+            for other in groups.iter().filter(|g| same_slot(g)) {
+                let ranker = GemRanker { group: other, ..*ranker };
+                let (actives, _) = active_candidates(build, skills, other);
+                for c in actives.iter().filter(|c| JUDGEMENTS.contains(&c.eff.id.as_str())) {
+                    if c.eff.id == eff.id {
+                        position = rotation.len();
+                    }
+                    let (rank, scope) = scope_of(&ranker, c.gem, c.eff);
+                    let (_, row) = skills.eval_skill_stats(build.game, c.eff, rank.level, rank.quality, build.level);
+                    rotation.push(cycle(&scope, row.and_then(|row| row.cooldown).unwrap_or(0.0), c.eff));
+                }
+            }
+        }
         if rotation.is_empty() {
             rotation.push(cycle(&scope, row_cooldown, eff));
         }
@@ -523,6 +580,11 @@ impl LinkTrigger {
                 .flatten()
                 .map(|cooldown| cooldown / recovery / recovery),
         })
+    }
+
+    pub(crate) fn own_interval(&self) -> f64 {
+        let own = self.fixed_cooldown.unwrap_or(self.own_cooldown / self.recovery);
+        if self.ignores_ticks { own } else { up_to_tick(own) }
     }
 
     // None means PoB finds nothing that sets the trigger off and treats the skill as cast by hand.
@@ -558,7 +620,7 @@ impl LinkTrigger {
             _ => {}
         }
         let source = self.best_source(build, skills, compile)?;
-        let mut rate = source.rate;
+        let mut rate = source.rate * source.unleashed;
         let mut chance = 100.0;
         if let LinkKind::Exerted(_) = self.kind {
             let cry = source.cry?;
@@ -672,11 +734,13 @@ impl LinkTrigger {
                     && !skill.hits_with_both_weapons;
                 let speed = out.hit_source.hit_speed;
                 let placed = self.kind == LinkKind::AnySkill
-                    && ["totem", "golem", "banner", "ballista"].iter().any(|flag| candidate.eff.has_base_flag(flag));
+                    && (skill.flags.contains(ModFlags::TOTEM)
+                        || ["totem", "golem", "banner", "ballista"].iter().any(|flag| candidate.eff.has_base_flag(flag)));
                 if best.as_ref().is_none_or(|top| speed > top.speed) {
                     best = Some(TriggerSource {
                         speed,
                         rate: speed / if halved { 2.0 } else { 1.0 },
+                        unleashed: out.hit_source.unleashed.unwrap_or(1.0),
                         halved,
                         is_attack: skill.is_attack,
                         unrounded_mana_cost: out.unrounded_mana_cost,
@@ -729,6 +793,7 @@ impl LinkTrigger {
             LinkKind::Hex { .. } => is("Hex"),
             LinkKind::Brand => eff.name == "Arcanist Brand",
             LinkKind::Snipe => eff.name == "Snipe",
+            LinkKind::QueensDemand => eff.id == "QueensDemand",
             LinkKind::Channelling { .. } | LinkKind::CooldownOnly | LinkKind::OnBlock | LinkKind::Focus { .. } | LinkKind::Allied { .. } => false,
         }
     }
@@ -751,6 +816,7 @@ impl AddedCastTime {
 struct TriggerSource {
     speed: f64,
     rate: f64,
+    unleashed: f64,
     halved: bool,
     is_attack: bool,
     unrounded_mana_cost: f64,

@@ -472,7 +472,16 @@ impl GrantedEffectDef {
             && !type_expression_matches(&self.exclude_skill_types, active, false)
             && (game == Game::Poe2 || self.shares_weapon_type(active))
             && (self.require_skill_types.is_empty()
-                || type_expression_matches(&self.require_skill_types, active, !self.ignore_minion_types))
+                || type_expression_matches(&self.require_skill_types, active, !self.ignore_minion_types)
+                || game == Game::Poe2 && self.supports_totem_using(active))
+    }
+
+    fn supports_totem_using(&self, active: &GrantedEffectDef) -> bool {
+        active.has_skill_type("UsedByTotem") && !active.from_item && {
+            let mut summoning = active.clone();
+            summoning.skill_types.push("SummonsTotem".to_string());
+            type_expression_matches(&self.require_skill_types, &summoning, !self.ignore_minion_types)
+        }
     }
 
     fn shares_weapon_type(&self, active: &GrantedEffectDef) -> bool {
@@ -1915,6 +1924,15 @@ fn part_and_condition_tags(inner: &str) -> Vec<SkillModTag> {
                 var: extract_str_field(arg, "var = \"")?,
                 div: extract_num_field(arg, "div = ").unwrap_or(1.0),
                 limit: extract_num_field(arg, "limit = "),
+            }),
+            "PerStat" => Some(SkillModTag::PerStat {
+                stat: extract_str_field(arg, "stat = \"")?,
+                div: extract_num_field(arg, "div = ").unwrap_or(1.0),
+                div_var: None,
+            }),
+            "PercentStat" => Some(SkillModTag::PercentStat {
+                stat: extract_str_field(arg, "stat = \"")?,
+                percent: extract_num_field(arg, "percent = ")?,
             }),
             "Skill" => parse_skill_part(arg),
             _ => None,

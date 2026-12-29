@@ -446,6 +446,7 @@ pub struct WellKnownStats {
     pub enemy_life_reserved: StatId,
     pub cannot_use_charms: StatId,
     pub enemy_ignored_armour: StatId,
+    pub enemy_armour: StatId,
     pub partial_ignore_phys_reduction: StatId,
     pub ignore_armour_chance: StatId,
     pub ancestral_call_cooldown: StatId,
@@ -783,6 +784,7 @@ pub struct WellKnownStats {
     pub enemy_self_poison_chance: StatId,
     pub enemy_self_ignite_chance: StatId,
     pub enemy_self_bleed_chance: StatId,
+    pub enemy_elemental_ailment_immune: StatId,
     pub dot_multi_is_crit_multi: StatId,
     pub cannot_bleed: StatId,
     pub cannot_poison: StatId,
@@ -1012,6 +1014,7 @@ pub struct WellKnownStats {
     pub damage_gain_is_only_cold: StatId,
     pub hit_rate: StatId,
     pub impale_effect: StatId,
+    pub impale_effect_on_bleed: StatId,
     pub impale_stacks_max: StatId,
     pub impale_extra_duration_chance: StatId,
     pub enemy_impale_phys_reduction: StatId,
@@ -1572,7 +1575,7 @@ impl WellKnownStats {
         Some(gates[kind])
     }
 
-    pub fn enemy_side(&self) -> [StatId; 81] {
+    pub fn enemy_side(&self) -> [StatId; 83] {
         [
             self.chill_all_taken,
             self.enemy_never_crit,
@@ -1606,6 +1609,7 @@ impl WellKnownStats {
             self.enemy_ailment_threshold,
             self.enemy_stun_threshold,
             self.enemy_ignored_armour,
+            self.enemy_armour,
             self.enemy_life_reserved,
             self.enemy_self_bleed_faster,
             self.enemy_self_poison_faster,
@@ -1620,6 +1624,7 @@ impl WellKnownStats {
             self.enemy_self_poison_chance,
             self.enemy_self_ignite_chance,
             self.enemy_self_bleed_chance,
+            self.enemy_elemental_ailment_immune,
             self.enemy_malediction,
             self.enemy_maddening_presence,
             self.enemy_fire_resist,
@@ -2094,6 +2099,7 @@ impl WellKnownStats {
             enemy_life_reserved: i.intern("Enemy:LifeReservationPercent"),
             cannot_use_charms: i.intern("CannotUseCharms"),
             enemy_ignored_armour: i.intern("Enemy:IgnoreArmour"),
+            enemy_armour: i.intern("Enemy:Armour"),
             partial_ignore_phys_reduction: i.intern("PartialIgnoreEnemyPhysicalDamageReduction"),
             ignore_armour_chance: i.intern("ChanceToIgnoreEnemyArmour"),
             ancestral_call_cooldown: i.intern("AncestralCallCooldown"),
@@ -2431,6 +2437,7 @@ impl WellKnownStats {
             enemy_self_poison_chance: i.intern("Enemy:SelfPoisonChance"),
             enemy_self_ignite_chance: i.intern("Enemy:SelfIgniteChance"),
             enemy_self_bleed_chance: i.intern("Enemy:SelfBleedChance"),
+            enemy_elemental_ailment_immune: i.intern("Enemy:ElementalAilmentImmune"),
             dot_multi_is_crit_multi: i.intern("DotMultiplierIsCritMultiplier"),
             cannot_bleed: i.intern("CannotBleed"),
             cannot_poison: i.intern("CannotPoison"),
@@ -2660,6 +2667,7 @@ impl WellKnownStats {
             damage_gain_is_only_cold: i.intern("DamageGainIsOnlyCold"),
             hit_rate: i.intern("HitRate"),
             impale_effect: i.intern("ImpaleEffect"),
+            impale_effect_on_bleed: i.intern("ImpaleEffectOnBleed"),
             impale_stacks_max: i.intern("ImpaleStacksMax"),
             impale_extra_duration_chance: i.intern("ImpaleAdditionalDurationChance"),
             enemy_impale_phys_reduction: i.intern("EnemyImpalePhysicalDamageReduction"),

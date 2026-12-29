@@ -223,7 +223,7 @@ pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) 
                 continue;
             }
             let Some(count) = use_count(skills, group, candidate.eff) else { continue };
-            let is_bolt = |eff: &GrantedEffectDef| eff.id.contains("LivingLightning");
+            let is_bolt = |eff: &GrantedEffectDef| eff.id.contains("LivingLightning") && !eff.id.starts_with("Brinerot");
             if is_bolt(candidate.eff) {
                 let summons = |source: &GrantedEffectDef| {
                     let matches = if source.is_spell() { "Spell" } else { "Attack" };
@@ -234,7 +234,7 @@ pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) 
                 };
                 let deals_lightning = |source: usize| {
                     let (base, out) = evaluate(index, source);
-                    out.hit_by_type[1].max(out.off_hand_hit_by_type[1]) > 0.0 && base.skill.trigger_rate != Some(0.0)
+                    !base.skill.unusable && out.hit_by_type[1].max(out.off_hand_hit_by_type[1]) > 0.0 && base.skill.trigger_rate != Some(0.0)
                 };
                 if !candidates.iter().enumerate().any(|(source, other)| summons(other.eff) && deals_lightning(source)) {
                     continue;

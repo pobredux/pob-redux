@@ -230,15 +230,18 @@ impl Hands {
         let limits: Vec<&[String]> =
             own.chain(supports).map(|e| e.weapon_types.as_slice()).filter(|types| !types.is_empty()).collect();
         let fits = |class: &str| limits.iter().all(|types| types.iter().any(|t| t == class));
-        let main_fits = fits(&self.main)
+        let held = |class| if game == Game::Poe2 && DEALS_NO_WEAPON_DAMAGE.contains(&class) { "None" } else { class };
+        let main_fits = fits(held(&self.main))
             || self.any_one_handed && ONE_HANDED_MELEE.into_iter().any(fits)
             || self.fights_as.is_some_and(fits);
-        let off_is_weapon = weapon_type(game, &self.off).is_some();
+        let off_is_weapon = weapon_type(game, held(&self.off)).is_some();
         main_fits
             && (eff.has_skill_type("MainHandOnly")
                 || (!off_is_weapon || fits(&self.off)) && (off_is_weapon || !eff.has_skill_type("DualWieldOnly")))
     }
 }
+
+const DEALS_NO_WEAPON_DAMAGE: [&str; 3] = ["Wand", "Staff", "Sceptre"];
 
 const ONE_HANDED_MELEE: [&str; 9] = [
     "Claw",

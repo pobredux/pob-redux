@@ -178,7 +178,8 @@ fn scaled(parser: &ModParser, text: &str, bonded: Option<Bonded>, scale: f64) ->
         return None;
     }
     let line = parser.line_scaler.scale(text, scale);
-    (line != text || scale == 1.0).then(|| rune_line(line, bonded))
+    let scales = line != text || scale == 1.0 || parser.line_scaler.scale(text, 0.0) != text;
+    scales.then(|| rune_line(line, bonded))
 }
 
 fn rune_line(text: String, bonded: Option<Bonded>) -> ItemModLine {

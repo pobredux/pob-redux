@@ -534,6 +534,7 @@ pub const PANTHEON_BONUSES: &[PantheonBonus] = &[
     pantheon("Tukohama", "PhysicalDamageReduction", ModType::Base, 3.0, per("StationarySeconds", 3.0)),
     pantheon("Tukohama", "LifeRegenPercent", ModType::Base, 2.0, when("Stationary", false)),
     pantheon("Abberath", "MovementSpeed", ModType::Inc, 10.0, when("OnBurningGround", false)),
+    pantheon("Ryslatha", "FlaskLifeRecovery", ModType::Inc, 60.0, when("LowLife", false)),
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

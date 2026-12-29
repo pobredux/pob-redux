@@ -187,7 +187,7 @@ impl Summoning<'_> {
             self.enemy_level
         } else if let Some(&cap) = self.stats.get("minion_actor_level_is_user_level_up_to_maximum") {
             self.build.level.min(cap as u32)
-        } else if let Some(&(_, level)) = added.iter().find(|(added, _)| *added == kind) {
+        } else if let Some(&(_, level)) = added.iter().find(|(added, _)| *added == kind && !own.contains(added)) {
             level
         } else if self.build.game == Game::Poe2 {
             let by_gem = if self.gem_level <= 40 { 2 * self.gem_level } else { 1 };
@@ -768,6 +768,7 @@ pub(crate) struct SharedEnemy {
     pub scorch: f64,
     pub shock: f64,
     pub sap: f64,
+    pub chill: Option<f64>,
     pub granted_resists: [f64; 4],
 }
 
@@ -810,6 +811,7 @@ impl MinionBase {
         minion.combat.scorched_by_summoner = enemy.scorch;
         minion.combat.shocked_by_summoner = enemy.shock;
         minion.combat.sapped_by_summoner = enemy.sap;
+        minion.combat.chilled_by_summoner = enemy.chill;
         let own_auras = match (self.guardian, self.spectre) {
             (true, _) => GUARDIAN_SOURCE..GUARDIAN_SOURCE + 10_000,
             (_, Some(own)) => own..own + 1,

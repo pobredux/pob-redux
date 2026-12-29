@@ -374,6 +374,7 @@ pub struct CombatConfig {
     pub withered_by_summoner: Option<(f64, f64, f64)>,
     pub scorched_by_summoner: f64,
     pub shocked_by_summoner: f64,
+    pub chilled_by_summoner: Option<f64>,
     pub sapped_by_summoner: f64,
 }
 
@@ -427,6 +428,7 @@ pub struct SkillInput {
     pub base_chaos_min: f64,
     pub base_chaos_max: f64,
     pub base_phys_dot: f64,
+    pub phys_dot_life_share: f64,
     pub base_fire_dot: f64,
     pub base_cold_dot: f64,
     pub base_lightning_dot: f64,
@@ -452,12 +454,14 @@ pub struct SkillInput {
     pub is_channeled: bool,
     pub charge_time: Option<f64>,
     pub show_average: bool,
+    pub single_poison: bool,
     pub warcry_max: bool,
     pub mirage_count: f64,
     pub mirage_cooldown: Option<f64>,
     pub sequential_time_per_projectile: Option<f64>,
     pub impale_stacks: Option<f64>,
     pub cooldown: f64,
+    pub cooldown_from_supports: bool,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
     #[serde(skip)]
@@ -494,6 +498,8 @@ pub struct SkillInput {
     pub can_rapid_fire: bool,
     pub is_brand: bool,
     pub energy_blade_share: f64,
+    pub weapon_added: [[f64; 2]; 5],
+    pub own_interval: f64,
     pub energy_blade_speed: f64,
     pub brand_base_freq: f64,
     pub is_shield_skill: bool,
@@ -562,6 +568,7 @@ pub enum HitCadence {
     Scaled(f64),
     Casts(f64),
     CastSpeed(f64),
+    VineGrowth { cast_time: f64, share: f64 },
     OwnCooldown,
 }
 
@@ -617,6 +624,7 @@ impl Default for SkillInput {
             base_chaos_min: 0.0,
             base_chaos_max: 0.0,
             base_phys_dot: 0.0,
+            phys_dot_life_share: 0.0,
             base_fire_dot: 0.0,
             base_cold_dot: 0.0,
             base_lightning_dot: 0.0,
@@ -641,12 +649,14 @@ impl Default for SkillInput {
             is_channeled: false,
             charge_time: None,
             show_average: false,
+            single_poison: false,
             warcry_max: false,
             mirage_count: 1.0,
             mirage_cooldown: None,
             sequential_time_per_projectile: None,
             impale_stacks: None,
             cooldown: 0.0,
+            cooldown_from_supports: false,
             stored_uses: 1.0,
             trigger_rate: None,
             meta_trigger: None,
@@ -682,6 +692,8 @@ impl Default for SkillInput {
             can_rapid_fire: false,
             is_brand: false,
             energy_blade_share: 0.0,
+            weapon_added: Default::default(),
+            own_interval: 0.0,
             energy_blade_speed: 1.6,
             brand_base_freq: 0.0,
             is_shield_skill: false,
@@ -903,12 +915,19 @@ impl CalcedBase {
         };
         let mut base =
             stage(build).unwrap_or_else(|_| unreachable!("only a swapped weapon set stops before buffs"));
+        if let Some(skills) = skills.filter(|_| base.skill.skill_id == "UniqueMirageWarriors") {
+            match crate::link_trigger::saviour_reflection(build, skills, |source| stage(source).ok()) {
+                Some(reflection) => base = reflection,
+                None => base.skill.unusable = true,
+            }
+        }
         if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
             base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
         }
         if let (Some(link), Some(skills)) = (base.skill.link_trigger.take(), skills) {
             if let Some(rate) = link.rate(&base, build, skills, |source| stage(source).ok()) {
                 base.skill.trigger_rate = Some(rate);
+                base.skill.own_interval = link.own_interval();
                 base.skill.no_use_time = false;
                 base.skill.show_average = false;
                 base.skill.cooldown = 0.0;
@@ -1939,6 +1958,9 @@ impl CalcedBase {
                 let guards: Vec<Modifier> = guards.flatten().collect();
                 mod_db.extend(guards);
             }
+            let on_minions = |name: &str| build.game == Game::Poe1 && mod_db.overlay(&[]).flag(parser.extra_stat(name), &ctx);
+            let (all_reach_minions, quicksilver_reaches_minions) =
+                (on_minions("FlasksApplyToMinion"), on_minions("QuickSilverAppliesToAllies"));
             for (_, flask, base_def) in active_flasks {
                 if utility_disabled && !recovers(flask) && base_def.is_none_or(|b| b.item_class != "Tincture") {
                     continue;
@@ -2053,8 +2075,15 @@ impl CalcedBase {
                     format!("{}{gains_charges}", effect_key(&own_mods))
                 };
                 let base_key = base_def.map_or(&flask.base_name, |b| &b.name);
-                merge_strongest(&mut flask_buffs, base_key.clone(), flask_mods);
-                merge_strongest(&mut flask_buffs, own_key, own_mods);
+                let reaches_minions =
+                    !is_tincture && (all_reach_minions || quicksilver_reaches_minions && base_key == "Quicksilver Flask");
+                for (key, mut mods) in [(base_key.clone(), flask_mods), (own_key, own_mods)] {
+                    if reaches_minions {
+                        let shared: Vec<Modifier> = mods.iter().cloned().map(Modifier::on_minion).collect();
+                        mods.extend(shared);
+                    }
+                    merge_strongest(&mut flask_buffs, key, mods);
+                }
             }
         }
 

@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 pub struct HitSource {
     pub uses_per_second: f64,
     pub hit_speed: f64,
+    pub unleashed: Option<f64>,
     pub combined_damage: f64,
     pub crit_damage: f64,
     pub ailment_threshold: f64,

@@ -16,6 +16,8 @@ use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
+use crate::saved_numbers::saved_numbers;
+
 struct EngineState {
     build: Build,
     base: Option<CalcedBase>,
@@ -278,6 +280,17 @@ impl ReduxEngine {
         Ok(out.clone())
     }
 
+    fn saved_xml(&self) -> Result<String> {
+        let mut st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        let full_dps = self.full_dps(&st.build);
+        let (_, out) = self.ensure_calced(&mut st);
+        let numbers = saved_numbers(self.game, out, full_dps.as_ref());
+        write_build_xml(&st.build, &numbers)
+    }
+
     pub fn current_output(&self) -> Result<CalcOutput> {
         let mut st = self
             .state
@@ -444,11 +457,7 @@ impl EngineBackend for ReduxEngine {
                 Ok(serde_json::to_value(out)?)
             }
             "save_build_xml" => {
-                let st = self
-                    .state
-                    .lock()
-                    .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-                let xml = write_build_xml(&st.build)?;
+                let xml = self.saved_xml()?;
                 Ok(json!({ "xml": xml }))
             }
             "load_build_code" => {
@@ -461,11 +470,7 @@ impl EngineBackend for ReduxEngine {
                 Ok(serde_json::to_value(out)?)
             }
             "export_build_code" => {
-                let st = self
-                    .state
-                    .lock()
-                    .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-                let xml = write_build_xml(&st.build)?;
+                let xml = self.saved_xml()?;
                 let code = share_code::encode(&xml)?;
                 Ok(json!({ "code": code }))
             }
@@ -655,6 +660,9 @@ mod tests {
             let code = eng.call("export_build_code", &Value::Null).unwrap();
             let loaded = eng.call("load_build_code", &code).unwrap();
             assert!(loaded["life"].as_f64().unwrap() > 0.0);
+            let saved = eng.call("save_build_xml", &Value::Null).unwrap();
+            let life = parse_build_xml(saved["xml"].as_str().unwrap()).unwrap().player_stats["Life"];
+            assert_eq!(life, loaded["life"].as_f64().unwrap());
             let sanity = eng.call("sanity_check", &Value::Null).unwrap();
             assert!(sanity["findings"].is_array());
             let power = eng

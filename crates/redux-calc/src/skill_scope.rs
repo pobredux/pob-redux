@@ -252,12 +252,24 @@ pub(crate) fn replaced_by_later<'a>(support: &GrantedEffectDef, mut later: impl 
     later.any(|later| later.id != support.id && later.gem_families.iter().any(|family| support.gem_families.contains(family)))
 }
 
+const BLADE_ERUPTION: &str = "SupportBladeEruptionPlayer";
+const BURIED_BLADES: &str = "CreatesBuriedBlades";
+
 pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: &[&GrantedEffectDef]) -> Vec<bool> {
     let mut active = eff.clone();
+    let creates_blades = eff.has_skill_type(BURIED_BLADES);
+    let accepts = |sup: &GrantedEffectDef, active: &GrantedEffectDef| {
+        if sup.id != BLADE_ERUPTION {
+            return sup.can_support(game, active);
+        }
+        let mut before = active.clone();
+        before.skill_types.retain(|ty| ty != BURIED_BLADES || creates_blades);
+        GrantedEffectDef { ignore_minion_types: true, ..sup.clone() }.can_support(game, &before)
+    };
     loop {
         let known = active.skill_types.len();
         for sup in candidates {
-            if sup.can_support(game, &active) {
+            if accepts(sup, &active) {
                 for ty in &sup.add_skill_types {
                     if !active.has_skill_type(ty) {
                         active.skill_types.push(ty.clone());
@@ -277,7 +289,7 @@ pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: 
     candidates
         .iter()
         .enumerate()
-        .map(|(index, sup)| !replaced(index) && sup.can_support(game, &active))
+        .map(|(index, sup)| !replaced(index) && accepts(sup, &active))
         .collect()
 }
 

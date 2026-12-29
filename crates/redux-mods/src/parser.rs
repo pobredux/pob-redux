@@ -155,6 +155,8 @@ const EXTRA_STATS: &[&str] = &[
     "SoulEaterMax",
     "SpiritChargesMax",
     "WildSavagery",
+    "FlasksApplyToMinion",
+    "QuickSilverAppliesToAllies",
 ];
 
 pub fn is_minion_limit(name: &str) -> bool {
@@ -924,6 +926,7 @@ impl ModParser {
             "Enemy:SelfPoisonChance" => out.push(s.enemy_self_poison_chance),
             "Enemy:SelfIgniteChance" => out.push(s.enemy_self_ignite_chance),
             "Enemy:SelfBleedChance" => out.push(s.enemy_self_bleed_chance),
+            "Enemy:ElementalAilmentImmune" => out.push(s.enemy_elemental_ailment_immune),
             "DotMultiplierIsCritMultiplier" => out.push(s.dot_multi_is_crit_multi),
             "CannotBleed" => out.push(s.cannot_bleed),
             "CannotPoison" => out.push(s.cannot_poison),
@@ -1253,6 +1256,7 @@ impl ModParser {
             "Enemy:LifeReservationPercent" => out.push(s.enemy_life_reserved),
             "CannotUseCharms" => out.push(s.cannot_use_charms),
             "Enemy:IgnoreArmour" => out.push(s.enemy_ignored_armour),
+            "Enemy:Armour" => out.push(s.enemy_armour),
             "PartialIgnoreEnemyPhysicalDamageReduction" => out.push(s.partial_ignore_phys_reduction),
             "ChanceToIgnoreEnemyArmour" => out.push(s.ignore_armour_chance),
             "AncestralCallCooldown" => out.push(s.ancestral_call_cooldown),
@@ -1382,6 +1386,7 @@ impl ModParser {
             "HitRate" => out.push(s.hit_rate),
             "ImpaleChance" => out.push(s.impale_chance),
             "ImpaleEffect" => out.push(s.impale_effect),
+            "ImpaleEffectOnBleed" => out.push(s.impale_effect_on_bleed),
             "ImpaleStacksMax" => out.push(s.impale_stacks_max),
             "ImpaleAdditionalDurationChance" => out.push(s.impale_extra_duration_chance),
             "EnemyImpalePhysicalDamageReduction" => out.push(s.enemy_impale_phys_reduction),
@@ -2741,6 +2746,14 @@ impl ModParser {
         self.register_one(
             "can inflict # additional poisons on an enemy",
             m(s.poison_stacks_max, ModType::Base, arg0),
+        );
+        let with_this_hand = ModTag::Condition { id: self.ensure_cond("{Hand}Attack"), neg: false };
+        self.register_one(
+            "any number of poisons from this weapon can affect a target at the same time",
+            ModTemplate {
+                tags: SmallVec::from_slice(&[with_this_hand]),
+                ..m(s.poison_stacks_max, ModType::Override, ValueRef::Const(f64::INFINITY))
+            },
         );
         self.register_one("#% increased duration of damaging ailments on enemies", m(s.ailment_duration, ModType::Inc, arg0));
         self.register_one("#% increased chance to shock", m(s.shock_chance, ModType::Inc, arg0));
