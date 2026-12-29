@@ -1,0 +1,608 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 07:53:59 -0800
+Subject: [PATCH] Let traps use the skills that need any martial weapon
+
+The exporter has no name for the trap weapon class, so the list of weapons
+a skill can use never had traps in it. Heralds, Wind Dancer and others were
+off with a trap equipped. Skills made for traps had no list at all.
+From the game's ActiveSkillWeaponRequirement table.
+---
+ src/Data/Gems.lua           | 11 ++++++++
+ src/Data/Skills/act_dex.lua |  5 ++++
+ src/Data/Skills/act_int.lua | 54 +++++++++++++++++++++++++++++++++++++
+ src/Data/Skills/act_str.lua |  5 ++++
+ src/Data/Skills/other.lua   | 28 +++++++++++++++++++
+ src/Data/Skills/sup_str.lua |  1 +
+ 6 files changed, 104 insertions(+)
+
+diff --git a/src/Data/Gems.lua b/src/Data/Gems.lua
+index a1afb68..97b6b06 100644
+--- a/src/Data/Gems.lua
++++ b/src/Data/Gems.lua
+@@ -25992,6 +25992,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, AoE, Hazard",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 0,
+ 		reqInt = 0,
+@@ -26021,6 +26022,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, AoE, Fire, Chaos, Duration, Hazard",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26095,6 +26097,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, AoE, Fire, Detonator, Hazard",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26125,6 +26128,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, Projectile, AoE, Duration, Payoff, Hazard, Wind",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26155,6 +26159,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, Projectile, AoE, Cold, Hazard, Fragment",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26182,6 +26187,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, AoE, Lightning, Hazard",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26290,6 +26296,7 @@ return {
+ 		},
+ 		gemType = "Spell",
+ 		tagString = "Trap, Detonator",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26822,6 +26829,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, AoE, Chaos, Duration, Remnant, Hazard",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26850,6 +26858,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trigger, Trap, Projectile, AoE, Physical, Hazard",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -26896,6 +26905,7 @@ return {
+ 		},
+ 		gemType = "Buff",
+ 		tagString = "Trap, Duration",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+@@ -28206,6 +28216,7 @@ return {
+ 		},
+ 		gemType = "Attack",
+ 		tagString = "Trap, Hazard, Meta",
++		weaponRequirements = "Trap",
+ 		reqStr = 0,
+ 		reqDex = 50,
+ 		reqInt = 50,
+diff --git a/src/Data/Skills/act_dex.lua b/src/Data/Skills/act_dex.lua
+index e1c21c7..c51c911 100644
+--- a/src/Data/Skills/act_dex.lua
++++ b/src/Data/Skills/act_dex.lua
+@@ -3413,6 +3413,7 @@ skills["HeraldOfPlaguePlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -3548,6 +3549,7 @@ skills["HeraldOfThunderPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -11089,6 +11091,7 @@ skills["WindDancerPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -11225,6 +11228,7 @@ skills["TriggeredWindDancerPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -11571,6 +11575,7 @@ skills["BonespearFieldPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+diff --git a/src/Data/Skills/act_int.lua b/src/Data/Skills/act_int.lua
+index 9e0181e..32e30a1 100644
+--- a/src/Data/Skills/act_int.lua
++++ b/src/Data/Skills/act_int.lua
+@@ -12307,6 +12307,7 @@ skills["HeraldOfIcePlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -25021,6 +25022,7 @@ skills["EngulfedInDarknessPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -25657,6 +25659,9 @@ skills["ClusterTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throw a Trap that fires a mass of small bomb Projectiles when Triggered. The bombs explode after a delay, or when Detonated. Both the Trap and the bombs Impale enemies with shrapnel when they explode.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -25772,6 +25777,9 @@ skills["ClusterTrapPlayer"] = {
+ 	hidden = true,
+ 	icon = "Art/2DArt/SkillIcons/ShadowClusterTrap.dds",
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.Area] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Physical] = true, [SkillType.Projectile] = true, [SkillType.ProjectilesNumberModifiersNotApplied] = true, [SkillType.ProjectilesNotFromUser] = true, [SkillType.GroundTargetedProjectile] = true, [SkillType.DetonatesAfterTime] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "active_skill_impale_magnitude_+%_final", 2.5, {  } },
+@@ -26099,6 +26107,9 @@ skills["ConcussiveTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throw a Trap that emits a forceful blast wave when Triggered, causing significant Heavy Stun buildup. Frozen targets Hit have their icy coating shattered into an explosion, Ignited targets release Projectiles that explode and Spread the Ignite as Ignited Ground on impact, and any gas clouds in the area are expanded.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.Duration] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "dummy_stat_display_nothing", 0, {  } },
+@@ -26217,6 +26228,9 @@ skills["ConcussiveTrapPlayer"] = {
+ 	hidden = true,
+ 	icon = "Art/2DArt/SkillIcons/ShadowConcussiveTrap.dds",
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Area] = true, [SkillType.Duration] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Wind] = true, [SkillType.CreatesGroundEffect] = true, [SkillType.SkillConsumesFreeze] = true, [SkillType.Projectile] = true, [SkillType.ProjectilesNotFromUser] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "base_skill_area_of_effect_+%", 1, {  } },
+@@ -26478,6 +26492,9 @@ skills["ContingencyPlanPlayer"] = {
+ 	color = 3,
+ 	description = "Dip into your emergency reserves, gaining a temporary Buff that lets you throw more Traps.",
+ 	skillTypes = { [SkillType.Cooldown] = true, [SkillType.Buff] = true, [SkillType.DoesNotBreakStealth] = true, [SkillType.Duration] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 0.5,
+ 	qualityStats = {
+ 		{ "base_cooldown_speed_+%", 1, {  } },
+@@ -27152,6 +27169,7 @@ skills["EclipsePlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -27282,6 +27300,9 @@ skills["ElectrocutionTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throw a Trap that discharges a blast of electricity when Triggered, Electrocuting targets caught in the blast. Any Impale on targets Hit is Electrified, causing it to deal extra Lightning damage and also Electrocute when Extracted.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Lightning] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "dummy_stat_display_nothing", 0, {  } },
+@@ -27399,6 +27420,9 @@ skills["ElectrocutionTrapPlayer"] = {
+ 	hidden = true,
+ 	icon = "Art/2DArt/SkillIcons/ShadowParalysisTrap.dds",
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.Area] = true, [SkillType.Lightning] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "active_skill_electrocutes_as_though_dealt_damage_+%_final", 2.5, {  } },
+@@ -27734,6 +27758,9 @@ skills["FireTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throw a Trap that deals Fire damage when Triggered and is particularly effective at Igniting targets.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Fire] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -27849,6 +27876,9 @@ skills["FireTrapPlayer"] = {
+ 	hidden = true,
+ 	icon = "Art/2DArt/SkillIcons/ShadowFireTrap.dds",
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Area] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Fire] = true, [SkillType.Detonator] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "active_skill_ignite_effect_+%_final", 2, {  } },
+@@ -27970,6 +28000,9 @@ skills["FreezingTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throw a Trap that emits an icy burst followed by a series of smaller explosions when Triggered, with very high potential to Freeze targets. Extracting Impale from a target Triggers Ice Fragments.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Cold] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -28085,6 +28118,9 @@ skills["FreezingTrapPlayer"] = {
+ 	hidden = true,
+ 	icon = "Art/2DArt/SkillIcons/ShadowFreezingTrap.dds",
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.Area] = true, [SkillType.Cold] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "freezing_trap_number_of_secondary_explosions", 0.1, { 0 } },
+@@ -29354,6 +29390,9 @@ skills["NullTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throws a Trap that rips a hole in space when Triggered, dealing chaos damage and Triggering Grasp of Darkness on each target Hit.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Chaos] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -29469,6 +29508,9 @@ skills["NullTrapPlayer"] = {
+ 	hidden = true,
+ 	icon = "Art/2DArt/SkillIcons/ShadowNullTrap.dds",
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.Area] = true, [SkillType.Chaos] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "active_skill_base_all_damage_%_to_gain_as_chaos", 1, {  } },
+@@ -29883,6 +29925,9 @@ skills["PoisonTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throw a Trap that spews Poisonous gas when Triggered. The cloud will explode if hit by a Detonator Skill, creating a fiery blast.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.Chaos] = true, [SkillType.Fire] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -29998,6 +30043,9 @@ skills["PoisonTrapPlayer"] = {
+ 	hidden = true,
+ 	icon = "Art/2DArt/SkillIcons/ShadowNoxiousTrap.dds",
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Area] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.InbuiltTrigger] = true, [SkillType.Duration] = true, [SkillType.Chaos] = true, [SkillType.Fire] = true, [SkillType.CreatesGroundEffect] = true, [SkillType.Limit] = true, [SkillType.CreatesGasCloud] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 		{ "active_skill_poison_effect_+%_final", 1, { 0 } },
+@@ -32163,6 +32211,9 @@ skills["WeaverTrapThrowPlayer"] = {
+ 	color = 3,
+ 	description = "Throws all Socketed Traps at once, expending their cooldowns. Traps that Trigger immediately on arming do so in the order they are Socketed, from left to right. If a Socketed Skill has no Cooldowns available or this Skill throws more Traps than the number of Socketed Skills, the next Trap in order is thrown.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Meta] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -32655,6 +32706,9 @@ skills["DetonatePlayer"] = {
+ 	color = 3,
+ 	description = "Trigger your placed Traps within a large area, causing them to detonate in the order in which you placed them. If you use this Skill from Stealth, all of the detonations count as Ambushing, and this Skill spends your Darkness to grant its damage bonus to the Traps. ",
+ 	skillTypes = { [SkillType.Detonator] = true, [SkillType.Spell] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 0.5,
+ 	qualityStats = {
+ 		{ "machinations_area_of_effect_+%_final", 0.5, {  } },
+diff --git a/src/Data/Skills/act_str.lua b/src/Data/Skills/act_str.lua
+index 603f94f..ea0494c 100644
+--- a/src/Data/Skills/act_str.lua
++++ b/src/Data/Skills/act_str.lua
+@@ -7355,6 +7355,7 @@ skills["HeraldOfAshPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -7552,6 +7553,7 @@ skills["HeraldOfBloodPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -17588,6 +17590,7 @@ skills["ShockwaveTotemPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -17731,6 +17734,7 @@ skills["ShockwaveTotemQuakePlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -25458,6 +25462,7 @@ skills["GuillotineDropPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+diff --git a/src/Data/Skills/other.lua b/src/Data/Skills/other.lua
+index 774be87..db693d8 100644
+--- a/src/Data/Skills/other.lua
++++ b/src/Data/Skills/other.lua
+@@ -1616,6 +1616,7 @@ skills["ArchonOfChayulaPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -1753,6 +1754,7 @@ skills["ArchonOfChayulaTornadoPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -7164,6 +7166,7 @@ skills["FragmentsOfThePastPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -13574,6 +13577,7 @@ skills["RainOfBladesPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -13706,6 +13710,7 @@ skills["RainOfBladesTriggeredPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -16943,6 +16948,7 @@ skills["SmashToSmithereensPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -20573,6 +20579,7 @@ skills["VividStampedePlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -20716,6 +20723,7 @@ skills["VoidIllusionPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -20958,6 +20966,7 @@ skills["VoltaicBarrierPlayer"] = {
+ 		["One Hand Sword"] = true,
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -21100,6 +21109,7 @@ skills["VoltaicBarrierTriggeredChainLightningPlayer"] = {
+ 		["One Hand Sword"] = true,
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -23390,6 +23400,7 @@ skills["BloodstalkerPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -23533,6 +23544,7 @@ skills["BloodstalkerProjectilePlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -27434,6 +27446,7 @@ skills["AscendancyFragmentsOfThePastPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -27941,6 +27954,7 @@ skills["HeraldOfChayulaPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -28156,6 +28170,7 @@ skills["HeraldOfChayulaActivePlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -31345,6 +31360,7 @@ skills["MaligarosPerfectionPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -34405,6 +34421,7 @@ skills["ShadowIllusionPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -34875,6 +34892,9 @@ skills["ShrapnelTrapThrowPlayer"] = {
+ 	color = 4,
+ 	description = "Throw a Trap that sprays shards of metal when Triggered, damaging and Impaling nearby enemies.",
+ 	skillTypes = { [SkillType.ThrowsTrap] = true, [SkillType.Hazard] = true, [SkillType.Attack] = true, [SkillType.TriggersOtherSkill] = true, [SkillType.Limit] = true, [SkillType.Cooldown] = true, [SkillType.UsableWhileMoving] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -34991,6 +35011,9 @@ skills["ShrapnelTrapPlayer"] = {
+ 	icon = "Art/2DArt/SkillIcons/ShadowShrapnelTrap.dds",
+ 	fromItem = true, -- granted by TrapImplicitDisplayShrapnelTrap1
+ 	skillTypes = { [SkillType.TriggeredByTrap] = true, [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Area] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.InbuiltTrigger] = true, },
++	weaponTypes = {
++		["Trap"] = true,
++	},
+ 	castTime = 1,
+ 	qualityStats = {
+ 	},
+@@ -40553,6 +40576,7 @@ skills["WeaponmasterTriggeredBladePillarPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -42696,6 +42720,7 @@ skills["EngulfedInDarknessFromHitWithChaosSkillsPlayer"] = {
+ 		["Quarterstaff"] = true,
+ 		["Spear"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -44098,6 +44123,7 @@ skills["UniqueHeraldOfAshPlayer"] = {
+ 		["Spear"] = true,
+ 		["Quarterstaff"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -44288,6 +44314,7 @@ skills["UniqueHeraldOfIcePlayer"] = {
+ 		["Spear"] = true,
+ 		["Quarterstaff"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+@@ -44484,6 +44511,7 @@ skills["UniqueHeraldOfThunderPlayer"] = {
+ 		["Spear"] = true,
+ 		["Quarterstaff"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,
+diff --git a/src/Data/Skills/sup_str.lua b/src/Data/Skills/sup_str.lua
+index d1785f8..21d52a0 100644
+--- a/src/Data/Skills/sup_str.lua
++++ b/src/Data/Skills/sup_str.lua
+@@ -11401,6 +11401,7 @@ skills["ConcussiveRunesPlayer"] = {
+ 		["Spear"] = true,
+ 		["Quarterstaff"] = true,
+ 		["Talisman"] = true,
++		["Trap"] = true,
+ 		["Two Hand Axe"] = true,
+ 		["Two Hand Mace"] = true,
+ 		["Two Hand Sword"] = true,

@@ -1,0 +1,88 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 07:53:47 -0800
+Subject: [PATCH] Give Umbral Souls their 1.0 bonuses (upstream PR #3150)
+
+Umbral Well still granted the bonuses from before 1.0. Each skeleton now
+carries the stat from its row in the game's BuffDefinitions table.
+---
+ src/Data/Minions.lua        |  8 ++++++++
+ src/Modules/CalcPerform.lua | 30 +++++-------------------------
+ 2 files changed, 13 insertions(+), 25 deletions(-)
+
+diff --git a/src/Data/Minions.lua b/src/Data/Minions.lua
+index f57514d..36f875e 100644
+--- a/src/Data/Minions.lua
++++ b/src/Data/Minions.lua
+@@ -103,2 +103,3 @@ minions["RaisedSkeletonSniper"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("PierceCount", "BASE", 0.01, 0, 0),
+ 	baseMovementSpeed = 37,
+@@ -144,2 +145,3 @@ minions["RaisedSkeletonBrute"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("EnemyImmobilisationBuildup", "INC", 1, 0, 0),
+ 	baseMovementSpeed = 42,
+@@ -187,2 +189,3 @@ minions["RaisedSkeletonStormMage"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("ManaRegen", "INC", 1, 0, 0),
+ 	baseMovementSpeed = 37,
+@@ -227,2 +230,3 @@ minions["RaisedSkeletonFrostMage"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("DamageGainAsCold", "BASE", 1, 0, 0),
+ 	baseMovementSpeed = 37,
+@@ -267,2 +271,3 @@ minions["RaisedSkeletonCleric"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("EnergyShield", "INC", 1, 0, 0),
+ 	baseMovementSpeed = 37,
+@@ -308,2 +313,3 @@ minions["RaisedSkeletonArsonist"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("AilmentMagnitude", "INC", 1, 0, 8388608),
+ 	baseMovementSpeed = 37,
+@@ -350,2 +356,3 @@ minions["RaisedSkeletonReaver"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("ImpaleEffect", "INC", 1, 0, 0),
+ 	baseMovementSpeed = 42,
+@@ -392,2 +399,3 @@ minions["RaisedSkeletonWarriors"] = {
+ 	limit = "ActiveSkeletonLimit",
++	umbralWellBuff = mod("BlockChance", "INC", 1, 0, 0),
+ 	baseMovementSpeed = 42,
+diff --git a/src/Modules/CalcPerform.lua b/src/Modules/CalcPerform.lua
+index fd15d66..2a28637 100644
+--- a/src/Modules/CalcPerform.lua
++++ b/src/Modules/CalcPerform.lua
+@@ -1819,5 +1819,5 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 			end
+-			if modDB:Flag(nil, "UmbralWell") then --todo get buffs from file
+-				local variantId = activeSkill.activeEffect.gemData.variantId
+-				local buffValue = activeSkill.skillModList:Sum("BASE", env.player.mainSkill.skillCfg, "UmbralWellBuffValue")
++			local buff = activeSkill.minion.minionData.umbralWellBuff
++			if buff and modDB:Flag(nil, "UmbralWell") then
++				local buffValue = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "UmbralWellBuffValue")
+ 				if buffValue > 0 then
+@@ -1827,24 +1827,4 @@ function calcs.perform(env, skipEHP, cachedImpaleSource)
+ 					local count = calcs.getActiveSkillCount(activeSkill)
+-					local minionName = activeSkill.activeEffect.gemData.name
+-					local sourceName = "Umbral Well"
+-					if variantId == "SkeletalWarrior" then
+-						modDB:NewMod("Damage", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, ModFlag.Attack, nil, { type = "GlobalEffect", effectType = "Buff" })
+-					elseif variantId == "SkeletalSniper" then
+-						modDB:NewMod("ProjectileSpeed", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-					elseif variantId == "SkeletalCleric" then
+-						modDB:NewMod("EnergyShieldRecharge", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-					elseif variantId == "SkeletalArsonist" then
+-						modDB:NewMod("AreaOfEffect", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-					elseif variantId == "SkeletalStormMage" then
+-						modDB:NewMod("Damage", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, ModFlag.Spell, nil, { type = "GlobalEffect", effectType = "Buff" })
+-					elseif variantId == "SkeletalFrostMage" then
+-						modDB:NewMod("EnergyShield", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff"})
+-					elseif variantId == "SkeletalBrute" then
+-						modDB:NewMod("EnemyHeavyStunBuildup", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-					elseif variantId == "SkeletalReaver" then
+-						modDB:NewMod("Speed", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-						modDB:NewMod("WarcrySpeed", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-						modDB:NewMod("TotemPlacementSpeed", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-						modDB:NewMod("ReloadSpeed", "INC", buffValue * count, sourceName.." - ".. buffValue .."% per "..minionName, { type = "GlobalEffect", effectType = "Buff" })
+-					end
++					local source = "Umbral Well - "..buffValue.."% per "..activeSkill.minion.minionData.name
++					modDB:NewMod(buff.name, buff.type, buff.value * buffValue * count, source, buff.flags, buff.keywordFlags, { type = "GlobalEffect", effectType = "Buff" })
+ 				end
