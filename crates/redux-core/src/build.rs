@@ -1,5 +1,9 @@
-use quick_xml::events::{BytesDecl, BytesEnd, BytesStart, BytesText, Event};
-use quick_xml::{Reader, Writer, XmlVersion};
+use std::collections::BTreeMap;
+use std::fmt::Display;
+
+use quick_xml::events::attributes::Attribute;
+use quick_xml::events::Event;
+use quick_xml::{Reader, XmlVersion};
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 
@@ -12,6 +16,12 @@ pub enum ConfigValue {
     Bool(bool),
     Number(f64),
     String(String),
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+pub struct Unread {
+    pub attrs: Vec<(String, String)>,
+    pub xml: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -28,6 +38,8 @@ pub struct ConfigSet {
     pub inputs: FxHashMap<String, ConfigValue>,
     pub placeholders: FxHashMap<String, ConfigValue>,
     pub custom_mods: Vec<CustomModBlock>,
+    #[serde(default)]
+    pub unread: Unread,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -54,6 +66,8 @@ pub struct Gem {
     pub imbued: bool,
     #[serde(default)]
     pub borrowed_from: Option<BorrowedSocket>,
+    #[serde(default)]
+    pub unread: Unread,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -74,6 +88,8 @@ pub struct SocketGroup {
     pub main_active_skill: u32,
     pub excluded_weapon_sets: [bool; 3],
     pub gems: Vec<Gem>,
+    #[serde(default)]
+    pub unread: Unread,
 }
 
 impl SocketGroup {
@@ -97,6 +113,10 @@ pub struct SkillSet {
     pub id: u32,
     pub title: Option<String>,
     pub groups: Vec<SocketGroup>,
+    #[serde(default)]
+    pub removed_groups: Vec<SocketGroup>,
+    #[serde(default)]
+    pub unread: Unread,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -107,6 +127,10 @@ pub struct ItemSet {
     pub slots: FxHashMap<String, u32>,
     pub active_slots: FxHashMap<String, bool>,
     pub body_runes: Vec<(String, String)>,
+    #[serde(default)]
+    pub slot_unread: FxHashMap<String, Vec<(String, String)>>,
+    #[serde(default)]
+    pub unread: Unread,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -134,9 +158,32 @@ pub struct Build {
     pub party_auras: String,
     pub spectres: Vec<String>,
     pub beasts: Vec<String>,
+    #[serde(default)]
+    pub item_order: Vec<u32>,
+    #[serde(default)]
+    pub unread: BTreeMap<String, Unread>,
 }
 
 impl Build {
+    fn unread_attr(&mut self, section: &str, attr: &Attribute) {
+        let unread = self.unread.entry(section.to_string()).or_default();
+        unread.attrs.push((attr.key.as_ref().to_string(), attr_text(attr)));
+    }
+
+    fn unread_mut(&mut self, owner: Owner, removed_group: bool) -> Option<&mut Unread> {
+        match owner {
+            Owner::Root => Some(self.unread.entry(String::new()).or_default()),
+            Owner::Section(name) => Some(self.unread.entry(name.to_string()).or_default()),
+            Owner::Spec => self.specs.last_mut().map(|s| &mut s.unread),
+            Owner::ItemSet => self.item_sets.last_mut().map(|s| &mut s.unread),
+            Owner::SkillSet => self.skill_sets.last_mut().map(|s| &mut s.unread),
+            Owner::Group => last_group(self, removed_group).map(|g| &mut g.unread),
+            Owner::Gem => last_group(self, removed_group)?.gems.last_mut().map(|g| &mut g.unread),
+            Owner::ConfigSet => self.config_sets.last_mut().map(|s| &mut s.unread),
+            Owner::Item | Owner::Other => None,
+        }
+    }
+
     pub fn empty(game: Game) -> Self {
         Self {
             game,
@@ -165,6 +212,8 @@ impl Build {
             party_auras: String::new(),
             spectres: Vec::new(),
             beasts: Vec::new(),
+            item_order: Vec::new(),
+            unread: BTreeMap::new(),
         }
     }
 
@@ -504,6 +553,53 @@ fn slot_active_for_weapon_set(slot: &str, weapon_set: u32) -> bool {
     slot_set == weapon_set
 }
 
+#[derive(Clone, Copy, PartialEq)]
+enum Owner {
+    Root,
+    Section(&'static str),
+    Spec,
+    Item,
+    ItemSet,
+    SkillSet,
+    Group,
+    Gem,
+    ConfigSet,
+    Other,
+}
+
+impl Owner {
+    fn of(tag: &str, parent: Option<Owner>) -> Owner {
+        match (tag, parent) {
+            (_, None) => Owner::Root,
+            ("Sockets" | "Overrides", Some(parent)) => parent,
+            ("Spec", _) => Owner::Spec,
+            ("Item", _) => Owner::Item,
+            ("ItemSet", _) => Owner::ItemSet,
+            ("SkillSet", _) => Owner::SkillSet,
+            ("Skill", _) => Owner::Group,
+            ("Gem", _) => Owner::Gem,
+            ("ConfigSet", _) => Owner::ConfigSet,
+            ("Build", _) => Owner::Section("Build"),
+            ("Tree", _) => Owner::Section("Tree"),
+            ("Items", _) => Owner::Section("Items"),
+            ("Skills", _) => Owner::Section("Skills"),
+            ("Config", _) => Owner::Section("Config"),
+            ("Party", _) => Owner::Section("Party"),
+            _ => Owner::Other,
+        }
+    }
+}
+
+fn attr_text(attr: &Attribute) -> String {
+    let raw = attr.value.as_ref();
+    quick_xml::escape::unescape(raw).map_or_else(|_| raw.to_string(), |text| text.into_owned())
+}
+
+fn last_group(build: &mut Build, removed: bool) -> Option<&mut SocketGroup> {
+    let set = build.skill_sets.last_mut()?;
+    if removed { set.removed_groups.last_mut() } else { set.groups.last_mut() }
+}
+
 pub fn parse_build_xml(xml: &str) -> Result<Build> {
     let game = Game::of_build_xml(xml)
         .ok_or_else(|| Error::InvalidData("missing PathOfBuilding root element".into()))?;
@@ -516,10 +612,12 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
     let mut in_custom_mod = false;
     let mut legacy_custom_mods: FxHashMap<u32, String> = FxHashMap::default();
     let mut in_party_auras = false;
-    let mut current_item: Option<(u32, String, FxHashMap<u32, f64>)> = None;
+    let mut current_item: Option<(u32, String, FxHashMap<u32, f64>, Unread)> = None;
+    let mut owners: Vec<Owner> = Vec::new();
     let mut current_override: Option<(u32, NodeOverride)> = None;
 
     loop {
+        let element_start = reader.buffer_position() as usize;
         match reader.read_event()? {
             ev @ (Event::Start(_) | Event::Empty(_)) => {
                 let is_empty = matches!(ev, Event::Empty(_));
@@ -527,10 +625,12 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     Event::Start(e) | Event::Empty(e) => e,
                     _ => unreachable!(),
                 };
+                let parent = owners.last().copied();
+                let owner = Owner::of(e.name().as_ref(), parent);
                 match e.name().as_ref() {
                     "Build" => {
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
                                 "level" => build.level = v.parse().unwrap_or(1),
                                 "className" => build.class_name = v,
@@ -540,22 +640,22 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "bandit" => build.bandit = Some(v),
                                 "pantheonMajorGod" => build.pantheon_major = Some(v),
                                 "pantheonMinorGod" => build.pantheon_minor = Some(v),
-                                _ => {}
+                                _ => build.unread_attr("Build", &attr),
                             }
                         }
                     }
                     kind @ ("Spectre" | "BeastCompanion") => {
                         let list = if kind == "Spectre" { &mut build.spectres } else { &mut build.beasts };
                         for attr in e.attributes().flatten().filter(|a| a.key.as_ref() == "id") {
-                            list.push(attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned());
+                            list.push(attr_text(&attr));
                         }
                     }
                     "PlayerStat" => {
                         let (mut k, mut val) = (None, None);
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
-                                "stat" => k = Some(v.into_owned()),
+                                "stat" => k = Some(v),
                                 "value" => val = v.parse::<f64>().ok(),
                                 _ => {}
                             }
@@ -567,23 +667,24 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     "Tree" => {
                         for attr in e.attributes().flatten() {
                             if attr.key.as_ref() == "activeSpec" {
-                                build.active_spec = attr
-                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                build.active_spec = attr_text(&attr)
                                     .parse()
                                     .unwrap_or(1);
+                            } else {
+                                build.unread_attr("Tree", &attr);
                             }
                         }
                     }
                     "Spec" => {
                         let mut spec = PassiveSpec::default();
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
                                 "title" => spec.title = Some(v),
                                 "treeVersion" => spec.tree_version = Some(v),
                                 "classId" => spec.class_id = v.parse().unwrap_or(0),
                                 "ascendClassId" => spec.ascend_class_id = v.parse().unwrap_or(0),
-                                "secondaryAscendClassId" => {
+                                "secondaryAscendClassId" if v.parse::<u32>().is_ok() => {
                                     spec.secondary_ascend_class_id = v.parse().ok();
                                 }
                                 "nodes" => {
@@ -597,7 +698,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                         spec.mastery_effects.insert(n, eff);
                                     }
                                 }
-                                _ => {}
+                                _ => spec.unread.attrs.push((attr.key.as_ref().to_string(), v)),
                             }
                         }
                         build.specs.push(spec);
@@ -609,7 +710,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         if let Some(spec) = build.specs.last_mut() {
                             let (mut node, mut item) = (None, None);
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
                                     "nodeId" => node = v.parse::<u32>().ok(),
                                     "itemId" => item = v.parse::<u32>().ok(),
@@ -625,7 +726,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         if let Some(spec) = build.specs.last_mut() {
                             for attr in e.attributes().flatten() {
                                 if attr.key.as_ref() == "nodes" {
-                                    let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                    let v = attr_text(&attr);
                                     spec.weapon_set_nodes[0].extend(parse_u32_csv(&v));
                                 }
                             }
@@ -635,7 +736,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         if let Some(spec) = build.specs.last_mut() {
                             for attr in e.attributes().flatten() {
                                 if attr.key.as_ref() == "nodes" {
-                                    let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                    let v = attr_text(&attr);
                                     spec.weapon_set_nodes[1].extend(parse_u32_csv(&v));
                                 }
                             }
@@ -645,7 +746,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         if let Some(spec) = build.specs.last_mut() {
                             for attr in e.attributes().flatten() {
                                 if attr.key.as_ref() == "nodes" {
-                                    let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                    let v = attr_text(&attr);
                                     spec.weapon_set_nodes[2].extend(parse_u32_csv(&v));
                                 }
                             }
@@ -655,11 +756,11 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         let mut node = None;
                         let mut over = NodeOverride::default();
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
                                 "nodeId" => node = v.parse::<u32>().ok(),
-                                "dn" => over.name = v.into_owned(),
-                                _ => {}
+                                "dn" => over.name = v,
+                                key => over.unread.push((key.to_string(), v)),
                             }
                         }
                         current_override = node.map(|n| (n, over));
@@ -668,7 +769,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         if let Some(spec) = build.specs.last_mut() {
                             let (mut node, mut eff) = (None, None);
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
                                     "nodeId" => node = v.parse::<u32>().ok(),
                                     "effectId" => eff = v.parse::<u32>().ok(),
@@ -683,7 +784,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     "AttributeOverride" if in_spec => {
                         if let Some(spec) = build.specs.last_mut() {
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                let v = attr_text(&attr);
                                 let choice = match attr.key.as_ref() {
                                     "strNodes" => Some(AttributeChoice::Str),
                                     "dexNodes" => Some(AttributeChoice::Dex),
@@ -701,32 +802,33 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     "Items" => {
                         for attr in e.attributes().flatten() {
                             if attr.key.as_ref() == "activeItemSet" {
-                                build.active_item_set = attr
-                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                build.active_item_set = attr_text(&attr)
                                     .parse()
                                     .unwrap_or(1);
+                            } else {
+                                build.unread_attr("Items", &attr);
                             }
                         }
                     }
                     "Item" => {
                         let mut id = 0u32;
+                        let mut unread = Unread::default();
                         for attr in e.attributes().flatten() {
-                            if attr.key.as_ref() == "id" {
-                                id = attr
-                                    .normalized_value(XmlVersion::Explicit1_0)?
-                                    .parse()
-                                    .unwrap_or(0);
+                            let v = attr_text(&attr);
+                            match attr.key.as_ref() {
+                                "id" => id = v.parse().unwrap_or(0),
+                                key => unread.attrs.push((key.to_string(), v)),
                             }
                         }
                         if !is_empty {
-                            current_item = Some((id, String::new(), FxHashMap::default()));
+                            current_item = Some((id, String::new(), FxHashMap::default(), unread));
                         }
                     }
                     "ModRange" => {
-                        if let Some((_, _, ranges)) = current_item.as_mut() {
+                        if let Some((_, _, ranges, _)) = current_item.as_mut() {
                             let (mut mid, mut r) = (None, None);
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
                                     "id" => mid = v.parse::<u32>().ok(),
                                     "range" => r = v.parse::<f64>().ok(),
@@ -745,30 +847,38 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             ..Default::default()
                         };
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
                                 "id" => set.id = v.parse().unwrap_or(1),
                                 "title" => set.title = v,
                                 "weaponSet" => set.weapon_set = v.parse().unwrap_or(1),
                                 "useSecondWeaponSet" if v == "true" => set.weapon_set = 2,
-                                _ => {}
+                                _ => set.unread.attrs.push((attr.key.as_ref().to_string(), v)),
                             }
                         }
                         build.item_sets.push(set);
                     }
                     "Slot" => {
+                        if build.item_sets.is_empty() {
+                            build.item_sets.push(ItemSet { id: 1, title: "Default".into(), weapon_set: 1, ..Default::default() });
+                        }
                         if let Some(set) = build.item_sets.last_mut() {
                             let (mut name, mut item_id, mut active) = (None, 0u32, None);
+                            let mut unread = Vec::new();
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
-                                    "name" => name = Some(v.into_owned()),
+                                    "name" => name = Some(v),
                                     "itemId" => item_id = v.parse().unwrap_or(0),
                                     "active" => active = Some(v == "true"),
+                                    key if !v.is_empty() => unread.push((key.to_string(), v)),
                                     _ => {}
                                 }
                             }
                             if let Some(name) = name {
+                                if !unread.is_empty() {
+                                    set.slot_unread.insert(name.clone(), unread);
+                                }
                                 if let Some(a) = active {
                                     set.active_slots.insert(name.clone(), a);
                                 }
@@ -780,7 +890,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         if let Some(set) = build.item_sets.last_mut() {
                             let (mut slot, mut rune) = (String::new(), String::new());
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
                                     "slotName" => slot = v,
                                     "runeName" => rune = v,
@@ -793,10 +903,11 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     "Skills" => {
                         for attr in e.attributes().flatten() {
                             if attr.key.as_ref() == "activeSkillSet" {
-                                build.active_skill_set = attr
-                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                build.active_skill_set = attr_text(&attr)
                                     .parse()
                                     .unwrap_or(1);
+                            } else {
+                                build.unread_attr("Skills", &attr);
                             }
                         }
                     }
@@ -806,11 +917,11 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             ..Default::default()
                         };
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
                                 "id" => set.id = v.parse().unwrap_or(1),
                                 "title" => set.title = Some(v),
-                                _ => {}
+                                _ => set.unread.attrs.push((attr.key.as_ref().to_string(), v)),
                             }
                         }
                         build.skill_sets.push(set);
@@ -823,13 +934,14 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             });
                         }
                         in_removed_group = false;
+                        let mut third_set = None;
                         let mut grp = SocketGroup {
                             enabled: true,
                             main_active_skill: 1,
                             ..Default::default()
                         };
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
                                 "id" => grp.id = v.parse().unwrap_or(0),
                                 "label" => grp.label = v,
@@ -839,7 +951,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "includeInFullDPS" => grp.include_in_full_dps = v == "true",
                                 "set1" => grp.excluded_weapon_sets[0] = v == "false",
                                 "set2" => grp.excluded_weapon_sets[1] = v == "false",
-                                "set3" => grp.excluded_weapon_sets[2] = v == "false",
+                                "set3" => third_set = Some(v == "true"),
                                 "removed" => in_removed_group = v == "true",
                                 "mainActiveSkill" => grp.main_active_skill = v.parse().unwrap_or(1),
                                 "imbuedSupport" if !v.is_empty() => grp.gems.push(Gem {
@@ -851,20 +963,19 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     imbued: true,
                                     ..Default::default()
                                 }),
-                                _ => {}
+                                "imbuedSupport" => {}
+                                key => grp.unread.attrs.push((key.to_string(), v)),
                             }
                         }
-                        if let Some(set) = build.skill_sets.last_mut().filter(|_| !in_removed_group) {
-                            set.groups.push(grp);
+                        // Files from before weapon set 3 omit it, and PoB then allows it only for groups in both other sets.
+                        grp.excluded_weapon_sets[2] =
+                            !third_set.unwrap_or(!grp.excluded_weapon_sets[0] && !grp.excluded_weapon_sets[1]);
+                        if let Some(set) = build.skill_sets.last_mut() {
+                            if in_removed_group { &mut set.removed_groups } else { &mut set.groups }.push(grp);
                         }
                     }
                     "Gem" => {
-                        if let Some(grp) = build
-                            .skill_sets
-                            .last_mut()
-                            .filter(|_| !in_removed_group)
-                            .and_then(|s| s.groups.last_mut())
-                        {
+                        if let Some(grp) = last_group(&mut build, in_removed_group) {
                             let mut gem = Gem {
                                 level: 1,
                                 count: 1,
@@ -873,7 +984,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 ..Default::default()
                             };
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
                                     "gemId" => gem.gem_id = v,
                                     "skillId" => gem.skill_id = v,
@@ -893,23 +1004,18 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                     "skillMinionSkill" => gem.skill_minion_skill = v.parse().ok(),
                                     "skillMineCount" => gem.skill_mine_count = v.parse().ok(),
                                     "skillMinionItemSet" => gem.skill_minion_item_set = v.parse().ok(),
-                                    _ => {}
+                                    key => gem.unread.attrs.push((key.to_string(), v)),
                                 }
                             }
                             grp.gems.push(gem);
                         }
                     }
                     "StatSetIndex" => {
-                        if let Some(gem) = build
-                            .skill_sets
-                            .last_mut()
-                            .and_then(|s| s.groups.last_mut())
-                            .and_then(|g| g.gems.last_mut())
-                        {
+                        if let Some(gem) = last_group(&mut build, in_removed_group).and_then(|g| g.gems.last_mut()) {
                             let mut granted_effect = None;
                             let mut idx = None;
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
                                     "grantedEffect" => granted_effect = Some(v),
                                     "index" => idx = v.parse::<u32>().ok(),
@@ -922,10 +1028,11 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     "Config" => {
                         for attr in e.attributes().flatten() {
                             if attr.key.as_ref() == "activeConfigSet" {
-                                build.active_config_set = attr
-                                    .normalized_value(XmlVersion::Explicit1_0)?
+                                build.active_config_set = attr_text(&attr)
                                     .parse()
                                     .unwrap_or(1);
+                            } else {
+                                build.unread_attr("Config", &attr);
                             }
                         }
                     }
@@ -935,23 +1042,25 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             ..Default::default()
                         };
                         for attr in e.attributes().flatten() {
-                            let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                            let v = attr_text(&attr);
                             match attr.key.as_ref() {
                                 "id" => cs.id = v.parse().unwrap_or(1),
                                 "title" => cs.title = v,
-                                _ => {}
+                                _ => cs.unread.attrs.push((attr.key.as_ref().to_string(), v)),
                             }
                         }
                         build.config_sets.push(cs);
                     }
                     "Input" | "Placeholder" => {
+                        if build.config_sets.is_empty() {
+                            build.config_sets.push(ConfigSet { id: 1, title: "Default".into(), ..Default::default() });
+                        }
                         if let Some(cs) = build.config_sets.last_mut() {
                             let (mut name, mut val) = (None, None);
-                            let mut raw_text = String::new();
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?;
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
-                                    "name" => name = Some(v.into_owned()),
+                                    "name" => name = Some(v),
                                     "boolean" => val = Some(ConfigValue::Bool(v == "true")),
                                     "number" => {
                                         if let Ok(n) = v.parse::<f64>() {
@@ -959,14 +1068,15 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                         }
                                     }
                                     "string" => {
-                                        val = Some(ConfigValue::String(v.into_owned()));
-                                        raw_text = attr.value.to_string();
+                                        val = Some(ConfigValue::String(v));
                                     }
                                     _ => {}
                                 }
                             }
                             if name.as_deref() == Some("customMods") {
-                                legacy_custom_mods.insert(cs.id, quick_xml::escape::unescape(&raw_text).map_or(raw_text.clone(), |text| text.into_owned()));
+                                if let Some(ConfigValue::String(text)) = val {
+                                    legacy_custom_mods.insert(cs.id, text);
+                                }
                             } else if let (Some(name), Some(val)) = (name, val) {
                                 if e.name().as_ref() == "Input" {
                                     cs.inputs.insert(name, val);
@@ -983,7 +1093,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 ..Default::default()
                             };
                             for attr in e.attributes().flatten() {
-                                let v = attr.normalized_value(XmlVersion::Explicit1_0)?.into_owned();
+                                let v = attr_text(&attr);
                                 match attr.key.as_ref() {
                                     "title" => blk.title = v,
                                     "enabled" => blk.enabled = v != "false",
@@ -996,21 +1106,49 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                             }
                         }
                     }
-                    "ImportedBuffs" if !is_empty => {
-                        in_party_auras = e
-                            .attributes()
-                            .flatten()
-                            .any(|a| a.key.as_ref() == "name" && a.value.as_ref() == "Aura");
+                    "ImportedBuffs"
+                        if !is_empty
+                            && e.attributes()
+                                .flatten()
+                                .any(|a| a.key.as_ref() == "name" && a.value.as_ref() == "Aura") =>
+                    {
+                        in_party_auras = true;
                     }
-                    "Notes" if !is_empty => {
-                        in_notes = true;
+                    "Party" => {
+                        for attr in e.attributes().flatten() {
+                            build.unread_attr("Party", &attr);
+                        }
                     }
-                    _ => {}
+                    "Notes" if parent == Some(Owner::Root) => in_notes = !is_empty,
+                    "Sockets" | "Overrides" => {}
+                    // PoB prefers `nodes` over the URL, which goes stale when the passives change.
+                    "URL" if build.specs.last().is_some_and(|spec| !spec.allocated.is_empty()) => {}
+                    // Results PoB recalculates on every load.
+                    "MinionStat" | "FullDPSSkill" | "Buffs" if parent == Some(Owner::Section("Build")) => {}
+                    _ => {
+                        if let Some(parent) = parent.filter(|&p| p != Owner::Other) {
+                            if !is_empty {
+                                reader.read_to_end(e.name())?;
+                            }
+                            let raw = xml.get(element_start..reader.buffer_position() as usize);
+                            let unread = match (parent, current_item.as_mut()) {
+                                (Owner::Item, Some((_, _, _, unread))) => Some(unread),
+                                _ => build.unread_mut(parent, in_removed_group),
+                            };
+                            if let (Some(raw), Some(unread)) = (raw, unread) {
+                                unread.xml.push(raw.to_string());
+                            }
+                            continue;
+                        }
+                    }
+                }
+                if !is_empty {
+                    owners.push(owner);
                 }
             }
             Event::Text(e) => {
                 let text = e.xml_content(XmlVersion::Explicit1_0).into_owned();
-                if let Some((_, raw, _)) = current_item.as_mut() {
+                if let Some((_, raw, _, _)) = current_item.as_mut() {
                     raw.push_str(&text);
                 } else if let Some((_, over)) = current_override.as_mut() {
                     over.text.push_str(&text);
@@ -1042,7 +1180,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                         .map(|ch| ch.to_string()),
                 };
                 if let Some(s) = resolved {
-                    if let Some((_, raw, _)) = current_item.as_mut() {
+                    if let Some((_, raw, _, _)) = current_item.as_mut() {
                         raw.push_str(&s);
                     } else if let Some((_, over)) = current_override.as_mut() {
                         over.text.push_str(&s);
@@ -1061,23 +1199,29 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                     }
                 }
             }
-            Event::End(ref e) => match e.name().as_ref() {
-                "Spec" => in_spec = false,
-                "Override" => {
-                    if let (Some((node, over)), Some(spec)) = (current_override.take(), build.specs.last_mut()) {
-                        spec.node_overrides.insert(node, over);
+            Event::End(ref e) => {
+                owners.pop();
+                match e.name().as_ref() {
+                    "Spec" => in_spec = false,
+                    "Override" => {
+                        if let (Some((node, over)), Some(spec)) = (current_override.take(), build.specs.last_mut()) {
+                            spec.node_overrides.insert(node, over);
+                        }
                     }
-                }
-                "Notes" => in_notes = false,
-                "ImportedBuffs" => in_party_auras = false,
-                "CustomModifierBlock" => in_custom_mod = false,
-                "Item" => {
-                    if let Some((id, raw, ranges)) = current_item.take() {
-                        build.items.insert(id, parse_item_text(id, &raw, ranges));
+                    "Notes" => in_notes = false,
+                    "ImportedBuffs" => in_party_auras = false,
+                    "CustomModifierBlock" => in_custom_mod = false,
+                    "Item" => {
+                        if let Some((id, raw, ranges, unread)) = current_item.take() {
+                            let item = Item { unread, ..parse_item_text(id, &raw, ranges) };
+                            if build.items.insert(id, item).is_none() {
+                                build.item_order.push(id);
+                            }
+                        }
                     }
+                    _ => {}
                 }
-                _ => {}
-            },
+            }
             Event::Eof => break,
             _ => {}
         }
@@ -1093,259 +1237,409 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
     Ok(build)
 }
 
+#[derive(Default)]
+struct XmlOut {
+    out: String,
+    depth: usize,
+}
+
+impl XmlOut {
+    fn indent(&mut self) {
+        self.out.extend(std::iter::repeat_n('\t', self.depth));
+    }
+
+    // PoB's XML reader drops every entity except these five, so newlines must stay literal.
+    fn escaped(&mut self, text: &str) {
+        for c in text.chars() {
+            match c {
+                '<' => self.out.push_str("&lt;"),
+                '>' => self.out.push_str("&gt;"),
+                '&' => self.out.push_str("&amp;"),
+                '\'' => self.out.push_str("&apos;"),
+                '"' => self.out.push_str("&quot;"),
+                c => self.out.push(c),
+            }
+        }
+    }
+
+    fn tag(&mut self, name: &str) {
+        self.indent();
+        self.out.push('<');
+        self.out.push_str(name);
+    }
+
+    fn attr(&mut self, key: &str, value: impl Display) {
+        self.out.push(' ');
+        self.out.push_str(key);
+        self.out.push_str("=\"");
+        self.escaped(&value.to_string());
+        self.out.push('"');
+    }
+
+    fn some(&mut self, key: &str, value: Option<impl Display>) {
+        if let Some(value) = value {
+            self.attr(key, value);
+        }
+    }
+
+    fn attrs(&mut self, attrs: &[(String, String)]) {
+        for (key, value) in attrs {
+            self.attr(key, value);
+        }
+    }
+
+    fn empty(&mut self) {
+        self.out.push_str("/>\n");
+    }
+
+    fn enter(&mut self) {
+        self.out.push_str(">\n");
+        self.depth += 1;
+    }
+
+    fn leave(&mut self, name: &str) {
+        self.depth -= 1;
+        self.indent();
+        self.close(name);
+    }
+
+    fn close(&mut self, name: &str) {
+        self.out.push_str("</");
+        self.out.push_str(name);
+        self.out.push_str(">\n");
+    }
+
+    fn text(&mut self, name: &str, text: &str) {
+        if text.is_empty() {
+            return self.empty();
+        }
+        self.out.push('>');
+        self.escaped(text);
+        self.close(name);
+    }
+
+    fn raw(&mut self, xml: &[String]) {
+        for element in xml {
+            self.indent();
+            self.out.push_str(element);
+            self.out.push('\n');
+        }
+    }
+}
+
+fn sorted<K: Ord + Copy, V: Copy>(map: &FxHashMap<K, V>) -> Vec<(K, V)> {
+    let mut entries: Vec<(K, V)> = map.iter().map(|(&k, &v)| (k, v)).collect();
+    entries.sort_unstable_by_key(|&(k, _)| k);
+    entries
+}
+
+fn csv(nodes: impl IntoIterator<Item = NodeId>) -> String {
+    let mut nodes: Vec<NodeId> = nodes.into_iter().collect();
+    nodes.sort_unstable();
+    nodes.iter().map(u32::to_string).collect::<Vec<_>>().join(",")
+}
+
+fn write_spec(w: &mut XmlOut, spec: &PassiveSpec) {
+    w.tag("Spec");
+    w.some("title", spec.title.as_ref());
+    w.some("treeVersion", spec.tree_version.as_ref());
+    w.attr("classId", spec.class_id);
+    w.attr("ascendClassId", spec.ascend_class_id);
+    w.some("secondaryAscendClassId", spec.secondary_ascend_class_id);
+    let only_url = spec.allocated.is_empty() && spec.unread.xml.iter().any(|x| x.starts_with("<URL"));
+    if !only_url {
+        w.attr("nodes", csv(spec.allocated.iter().copied()));
+    }
+    let masteries: Vec<String> = sorted(&spec.mastery_effects).iter().map(|(n, e)| format!("{{{n},{e}}}")).collect();
+    w.attr("masteryEffects", masteries.join(","));
+    w.attrs(&spec.unread.attrs);
+    w.enter();
+    for (i, nodes) in spec.weapon_set_nodes.iter().enumerate().filter(|(_, nodes)| !nodes.is_empty()) {
+        w.tag(&format!("WeaponSet{}", i + 1));
+        w.attr("nodes", csv(nodes.iter().copied()));
+        w.empty();
+    }
+    if !spec.jewel_sockets.is_empty() {
+        w.tag("Sockets");
+        w.enter();
+        for (node, item) in sorted(&spec.jewel_sockets) {
+            w.tag("Socket");
+            w.attr("nodeId", node);
+            w.attr("itemId", item);
+            w.empty();
+        }
+        w.leave("Sockets");
+    }
+    if !(spec.node_overrides.is_empty() && spec.variant_overrides.is_empty() && spec.attribute_overrides.is_empty()) {
+        w.tag("Overrides");
+        w.enter();
+        let mut overrides: Vec<_> = spec.node_overrides.iter().collect();
+        overrides.sort_unstable_by_key(|(id, _)| **id);
+        for (id, over) in overrides {
+            w.tag("Override");
+            w.attr("nodeId", id);
+            w.attr("dn", &over.name);
+            w.attrs(&over.unread);
+            w.text("Override", &over.text);
+        }
+        for (node, effect) in sorted(&spec.variant_overrides) {
+            w.tag("VariantOverride");
+            w.attr("nodeId", node);
+            w.attr("effectId", effect);
+            w.empty();
+        }
+        if !spec.attribute_overrides.is_empty() {
+            w.tag("AttributeOverride");
+            for (key, wanted) in
+                [("strNodes", AttributeChoice::Str), ("dexNodes", AttributeChoice::Dex), ("intNodes", AttributeChoice::Int)]
+            {
+                let chosen = spec.attribute_overrides.iter().filter(|(_, &choice)| choice == wanted);
+                w.attr(key, csv(chosen.map(|(&node, _)| node)));
+            }
+            w.empty();
+        }
+        w.leave("Overrides");
+    }
+    w.raw(&spec.unread.xml);
+    w.leave("Spec");
+}
+
+fn write_item_set(w: &mut XmlOut, set: &ItemSet, game: Game) {
+    w.tag("ItemSet");
+    w.attr("id", set.id);
+    w.some("title", (!set.title.is_empty()).then_some(&set.title));
+    match game {
+        Game::Poe1 => w.attr("useSecondWeaponSet", set.weapon_set == 2),
+        Game::Poe2 => w.attr("weaponSet", set.weapon_set),
+    }
+    w.attrs(&set.unread.attrs);
+    w.enter();
+    let mut slots: Vec<(&String, &u32)> = set.slots.iter().collect();
+    slots.sort_unstable();
+    for (name, item_id) in slots {
+        w.tag("Slot");
+        w.attr("name", name);
+        w.attr("itemId", item_id);
+        w.some("active", set.active_slots.get(name));
+        w.attrs(set.slot_unread.get(name).map_or(&[], Vec::as_slice));
+        w.empty();
+    }
+    for (slot, rune) in &set.body_runes {
+        w.tag("RuneSlot");
+        w.attr("slotName", slot);
+        w.attr("runeName", rune);
+        w.empty();
+    }
+    w.raw(&set.unread.xml);
+    w.leave("ItemSet");
+}
+
+fn write_group(w: &mut XmlOut, group: &SocketGroup, removed: bool) {
+    w.tag("Skill");
+    w.some("removed", removed.then_some(true));
+    w.some("id", (group.id != 0).then_some(group.id));
+    w.attr("label", &group.label);
+    w.attr("enabled", group.enabled);
+    w.attr("includeInFullDPS", group.include_in_full_dps);
+    w.attr("mainActiveSkill", group.main_active_skill);
+    for (name, excluded) in ["set1", "set2", "set3"].into_iter().zip(group.excluded_weapon_sets) {
+        w.some(name, group.excluded_weapon_sets.contains(&true).then_some(!excluded));
+    }
+    w.some("slot", group.slot.as_ref());
+    w.some("source", group.source.as_ref());
+    w.some("imbuedSupport", group.gems.iter().find(|g| g.imbued).map(|g| &g.name_spec));
+    w.attrs(&group.unread.attrs);
+    w.enter();
+    for gem in group.gems.iter().filter(|g| !g.imbued) {
+        write_gem(w, gem);
+    }
+    w.raw(&group.unread.xml);
+    w.leave("Skill");
+}
+
+fn write_gem(w: &mut XmlOut, gem: &Gem) {
+    w.tag("Gem");
+    w.some("gemId", (!gem.gem_id.is_empty()).then_some(&gem.gem_id));
+    w.some("skillId", (!gem.skill_id.is_empty()).then_some(&gem.skill_id));
+    w.some("variantId", gem.variant_id.as_ref());
+    w.attr("nameSpec", &gem.name_spec);
+    w.attr("level", gem.level);
+    w.attr("quality", gem.quality);
+    w.some("corruptLevel", (gem.corrupt_level != 0).then_some(gem.corrupt_level));
+    w.some("corrupted", gem.corrupted.then_some(true));
+    w.attr("count", gem.count);
+    w.attr("enabled", gem.enabled);
+    w.attr("enableGlobal1", gem.enable_global[0]);
+    w.attr("enableGlobal2", gem.enable_global[1]);
+    w.some("skillPart", gem.skill_part);
+    w.some("skillStageCount", gem.skill_stage_count);
+    w.some("skillMineCount", gem.skill_mine_count);
+    w.some("skillMinion", gem.skill_minion.as_ref());
+    w.some("skillMinionItemSet", gem.skill_minion_item_set);
+    w.some("skillMinionSkill", gem.skill_minion_skill);
+    w.attrs(&gem.unread.attrs);
+    if gem.stat_sets.is_empty() && gem.unread.xml.is_empty() {
+        return w.empty();
+    }
+    w.enter();
+    for (effect, index) in &gem.stat_sets {
+        w.tag("StatSetIndex");
+        w.attr("grantedEffect", effect);
+        w.attr("index", index);
+        w.empty();
+    }
+    w.raw(&gem.unread.xml);
+    w.leave("Gem");
+}
+
+fn write_config_set(w: &mut XmlOut, set: &ConfigSet) {
+    w.tag("ConfigSet");
+    w.attr("id", set.id);
+    w.some("title", (!set.title.is_empty()).then_some(&set.title));
+    w.attrs(&set.unread.attrs);
+    w.enter();
+    for (kind, values) in [("Input", &set.inputs), ("Placeholder", &set.placeholders)] {
+        let mut values: Vec<_> = values.iter().collect();
+        values.sort_unstable_by_key(|(name, _)| *name);
+        for (name, value) in values {
+            w.tag(kind);
+            w.attr("name", name);
+            match value {
+                ConfigValue::Bool(b) => w.attr("boolean", b),
+                ConfigValue::Number(n) => w.attr("number", n),
+                ConfigValue::String(s) => w.attr("string", s),
+            }
+            w.empty();
+        }
+    }
+    for block in &set.custom_mods {
+        w.tag("CustomModifierBlock");
+        w.attr("title", &block.title);
+        w.attr("enabled", block.enabled);
+        w.text("CustomModifierBlock", &block.text);
+    }
+    w.raw(&set.unread.xml);
+    w.leave("ConfigSet");
+}
+
 pub fn write_build_xml(build: &Build) -> Result<String> {
-    let mut writer = Writer::new_with_indent(Vec::new(), b'\t', 1);
-    writer.write_event(Event::Decl(BytesDecl::new("1.0", Some("UTF-8"), None)))?;
+    let nothing = Unread::default();
+    let unread = |section: &str| build.unread.get(section).unwrap_or(&nothing);
     let root = build.game.xml_root();
-    writer.write_event(Event::Start(BytesStart::new(root)))?;
+    let mut w = XmlOut::default();
+    w.out.push_str("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    w.tag(root);
+    w.enter();
 
-    let mut b_tag = BytesStart::new("Build");
-    let level_s = build.level.to_string();
-    let msg_s = build.main_socket_group.to_string();
-    b_tag.push_attribute(("level", level_s.as_str()));
-    b_tag.push_attribute(("targetVersion", build.target_version.as_str()));
-    b_tag.push_attribute(("className", build.class_name.as_str()));
-    b_tag.push_attribute(("ascendClassName", build.ascend_class_name.as_str()));
-    b_tag.push_attribute(("mainSocketGroup", msg_s.as_str()));
-    if let Some(bandit) = &build.bandit {
-        b_tag.push_attribute(("bandit", bandit.as_str()));
-    }
-    if let Some(maj) = &build.pantheon_major {
-        b_tag.push_attribute(("pantheonMajorGod", maj.as_str()));
-    }
-    if let Some(min) = &build.pantheon_minor {
-        b_tag.push_attribute(("pantheonMinorGod", min.as_str()));
-    }
-    if build.spectres.is_empty() && build.beasts.is_empty() {
-        writer.write_event(Event::Empty(b_tag))?;
-    } else {
-        writer.write_event(Event::Start(b_tag))?;
-        for (kind, ids) in [("Spectre", &build.spectres), ("BeastCompanion", &build.beasts)] {
-            for id in ids {
-                let mut summon = BytesStart::new(kind);
-                summon.push_attribute(("id", id.as_str()));
-                writer.write_event(Event::Empty(summon))?;
-            }
+    w.tag("Build");
+    w.attr("level", build.level);
+    w.attr("targetVersion", &build.target_version);
+    w.attr("className", &build.class_name);
+    w.attr("ascendClassName", &build.ascend_class_name);
+    w.attr("mainSocketGroup", build.main_socket_group);
+    w.some("bandit", build.bandit.as_ref());
+    w.some("pantheonMajorGod", build.pantheon_major.as_ref());
+    w.some("pantheonMinorGod", build.pantheon_minor.as_ref());
+    w.attrs(&unread("Build").attrs);
+    w.enter();
+    for (kind, ids) in [("Spectre", &build.spectres), ("BeastCompanion", &build.beasts)] {
+        for id in ids {
+            w.tag(kind);
+            w.attr("id", id);
+            w.empty();
         }
-        writer.write_event(Event::End(BytesEnd::new("Build")))?;
     }
+    w.raw(&unread("Build").xml);
+    w.leave("Build");
 
-    let mut tree_tag = BytesStart::new("Tree");
-    let active_spec_s = build.active_spec.to_string();
-    tree_tag.push_attribute(("activeSpec", active_spec_s.as_str()));
-    writer.write_event(Event::Start(tree_tag))?;
+    w.tag("Tree");
+    w.attr("activeSpec", build.active_spec);
+    w.attrs(&unread("Tree").attrs);
+    w.enter();
     for spec in &build.specs {
-        let mut s_tag = BytesStart::new("Spec");
-        if let Some(t) = &spec.title {
-            s_tag.push_attribute(("title", t.as_str()));
-        }
-        if let Some(v) = &spec.tree_version {
-            s_tag.push_attribute(("treeVersion", v.as_str()));
-        }
-        let cid = spec.class_id.to_string();
-        let aid = spec.ascend_class_id.to_string();
-        s_tag.push_attribute(("classId", cid.as_str()));
-        s_tag.push_attribute(("ascendClassId", aid.as_str()));
-        let mut nodes: Vec<u32> = spec.allocated.iter().copied().collect();
-        nodes.sort_unstable();
-        let nodes_s = nodes
-            .iter()
-            .map(u32::to_string)
-            .collect::<Vec<_>>()
-            .join(",");
-        s_tag.push_attribute(("nodes", nodes_s.as_str()));
-        let mut masteries: Vec<(u32, u32)> = spec.mastery_effects.iter().map(|(&n, &e)| (n, e)).collect();
-        masteries.sort_unstable();
-        let m_s = masteries
-            .iter()
-            .map(|(n, e)| format!("{{{n},{e}}}"))
-            .collect::<Vec<_>>()
-            .join(",");
-        if !m_s.is_empty() {
-            s_tag.push_attribute(("masteryEffects", m_s.as_str()));
-        }
-        writer.write_event(Event::Start(s_tag))?;
-        if !spec.jewel_sockets.is_empty() {
-            writer.write_event(Event::Start(BytesStart::new("Sockets")))?;
-            let mut sockets: Vec<(u32, u32)> = spec.jewel_sockets.iter().map(|(&n, &i)| (n, i)).collect();
-            sockets.sort_unstable();
-            for (n, i) in sockets {
-                let mut sock = BytesStart::new("Socket");
-                let ns = n.to_string();
-                let is = i.to_string();
-                sock.push_attribute(("nodeId", ns.as_str()));
-                sock.push_attribute(("itemId", is.as_str()));
-                writer.write_event(Event::Empty(sock))?;
-            }
-            writer.write_event(Event::End(BytesEnd::new("Sockets")))?;
-        }
-        if !spec.node_overrides.is_empty() {
-            writer.write_event(Event::Start(BytesStart::new("Overrides")))?;
-            let mut overrides: Vec<_> = spec.node_overrides.iter().collect();
-            overrides.sort_unstable_by_key(|(id, _)| **id);
-            for (id, over) in overrides {
-                let mut tag = BytesStart::new("Override");
-                tag.push_attribute(("nodeId", id.to_string().as_str()));
-                tag.push_attribute(("dn", over.name.as_str()));
-                writer.write_event(Event::Start(tag))?;
-                writer.write_event(Event::Text(BytesText::new(&over.text)))?;
-                writer.write_event(Event::End(BytesEnd::new("Override")))?;
-            }
-            writer.write_event(Event::End(BytesEnd::new("Overrides")))?;
-        }
-        writer.write_event(Event::End(BytesEnd::new("Spec")))?;
+        write_spec(&mut w, spec);
     }
-    writer.write_event(Event::End(BytesEnd::new("Tree")))?;
+    w.raw(&unread("Tree").xml);
+    w.leave("Tree");
 
-    let mut items_tag = BytesStart::new("Items");
-    let ais = build.active_item_set.to_string();
-    items_tag.push_attribute(("activeItemSet", ais.as_str()));
-    writer.write_event(Event::Start(items_tag))?;
-    let mut item_ids: Vec<u32> = build.items.keys().copied().collect();
-    item_ids.sort_unstable();
-    for id in item_ids {
-        let item = &build.items[&id];
-        let mut it = BytesStart::new("Item");
-        let ids = id.to_string();
-        it.push_attribute(("id", ids.as_str()));
-        writer.write_event(Event::Start(it))?;
-        writer.write_event(Event::Text(BytesText::new(&item.raw)))?;
-        writer.write_event(Event::End(BytesEnd::new("Item")))?;
+    w.tag("Items");
+    w.attr("activeItemSet", build.active_item_set);
+    w.attrs(&unread("Items").attrs);
+    w.enter();
+    let mut unordered: Vec<u32> = build.items.keys().copied().filter(|id| !build.item_order.contains(id)).collect();
+    unordered.sort_unstable();
+    for item in build.item_order.iter().chain(&unordered).filter_map(|id| build.items.get(id)) {
+        w.tag("Item");
+        w.attr("id", item.id);
+        w.attrs(&item.unread.attrs);
+        w.out.push('>');
+        w.escaped(item.raw.trim_end());
+        w.out.push('\n');
+        w.depth += 1;
+        for (id, range) in sorted(&item.mod_ranges) {
+            w.tag("ModRange");
+            w.attr("id", id);
+            w.attr("range", range);
+            w.empty();
+        }
+        w.raw(&item.unread.xml);
+        w.leave("Item");
     }
     for set in &build.item_sets {
-        let mut iset = BytesStart::new("ItemSet");
-        let sid = set.id.to_string();
-        let ws = set.weapon_set.to_string();
-        iset.push_attribute(("id", sid.as_str()));
-        iset.push_attribute(("title", set.title.as_str()));
-        iset.push_attribute(("weaponSet", ws.as_str()));
-        writer.write_event(Event::Start(iset))?;
-        let mut slots: Vec<(&String, &u32)> = set.slots.iter().collect();
-        slots.sort_by_key(|(k, _)| *k);
-        for (name, &item_id) in slots {
-            let mut s = BytesStart::new("Slot");
-            let iid = item_id.to_string();
-            s.push_attribute(("name", name.as_str()));
-            s.push_attribute(("itemId", iid.as_str()));
-            if let Some(&active) = set.active_slots.get(name) {
-                s.push_attribute(("active", if active { "true" } else { "false" }));
-            }
-            writer.write_event(Event::Empty(s))?;
-        }
-        writer.write_event(Event::End(BytesEnd::new("ItemSet")))?;
+        write_item_set(&mut w, set, build.game);
     }
-    writer.write_event(Event::End(BytesEnd::new("Items")))?;
+    w.raw(&unread("Items").xml);
+    w.leave("Items");
 
-    let mut skills_tag = BytesStart::new("Skills");
-    let ass = build.active_skill_set.to_string();
-    skills_tag.push_attribute(("activeSkillSet", ass.as_str()));
-    writer.write_event(Event::Start(skills_tag))?;
+    w.tag("Skills");
+    w.attr("activeSkillSet", build.active_skill_set);
+    w.attrs(&unread("Skills").attrs);
+    w.enter();
     for set in &build.skill_sets {
-        let mut ss = BytesStart::new("SkillSet");
-        let sid = set.id.to_string();
-        ss.push_attribute(("id", sid.as_str()));
-        if let Some(t) = &set.title {
-            ss.push_attribute(("title", t.as_str()));
+        w.tag("SkillSet");
+        w.attr("id", set.id);
+        w.some("title", set.title.as_ref());
+        w.attrs(&set.unread.attrs);
+        w.enter();
+        for group in &set.groups {
+            write_group(&mut w, group, false);
         }
-        writer.write_event(Event::Start(ss))?;
-        for grp in &set.groups {
-            let mut sg = BytesStart::new("Skill");
-            let gid = grp.id.to_string();
-            let mas = grp.main_active_skill.to_string();
-            sg.push_attribute(("id", gid.as_str()));
-            sg.push_attribute(("label", grp.label.as_str()));
-            sg.push_attribute(("enabled", if grp.enabled { "true" } else { "false" }));
-            sg.push_attribute((
-                "includeInFullDPS",
-                if grp.include_in_full_dps { "true" } else { "false" },
-            ));
-            sg.push_attribute(("mainActiveSkill", mas.as_str()));
-            for (name, excluded) in ["set1", "set2", "set3"].into_iter().zip(grp.excluded_weapon_sets) {
-                if excluded {
-                    sg.push_attribute((name, "false"));
-                }
-            }
-            if let Some(slot) = &grp.slot {
-                sg.push_attribute(("slot", slot.as_str()));
-            }
-            if let Some(src) = &grp.source {
-                sg.push_attribute(("source", src.as_str()));
-            }
-            if let Some(gem) = grp.gems.iter().find(|g| g.imbued) {
-                sg.push_attribute(("imbuedSupport", gem.name_spec.as_str()));
-            }
-            writer.write_event(Event::Start(sg))?;
-            for gem in grp.gems.iter().filter(|g| !g.imbued) {
-                let mut g = BytesStart::new("Gem");
-                let lvl = gem.level.to_string();
-                let qual = gem.quality.to_string();
-                let cnt = gem.count.to_string();
-                g.push_attribute(("gemId", gem.gem_id.as_str()));
-                g.push_attribute(("skillId", gem.skill_id.as_str()));
-                g.push_attribute(("nameSpec", gem.name_spec.as_str()));
-                g.push_attribute(("level", lvl.as_str()));
-                g.push_attribute(("quality", qual.as_str()));
-                g.push_attribute(("count", cnt.as_str()));
-                g.push_attribute(("enabled", if gem.enabled { "true" } else { "false" }));
-                writer.write_event(Event::Empty(g))?;
-            }
-            writer.write_event(Event::End(BytesEnd::new("Skill")))?;
+        for group in &set.removed_groups {
+            write_group(&mut w, group, true);
         }
-        writer.write_event(Event::End(BytesEnd::new("SkillSet")))?;
+        w.raw(&set.unread.xml);
+        w.leave("SkillSet");
     }
-    writer.write_event(Event::End(BytesEnd::new("Skills")))?;
+    w.raw(&unread("Skills").xml);
+    w.leave("Skills");
 
-    let mut cfg_tag = BytesStart::new("Config");
-    let acs = build.active_config_set.to_string();
-    cfg_tag.push_attribute(("activeConfigSet", acs.as_str()));
-    writer.write_event(Event::Start(cfg_tag))?;
-    for cs in &build.config_sets {
-        let mut cset = BytesStart::new("ConfigSet");
-        let cid = cs.id.to_string();
-        cset.push_attribute(("id", cid.as_str()));
-        cset.push_attribute(("title", cs.title.as_str()));
-        writer.write_event(Event::Start(cset))?;
-        let mut keys: Vec<&String> = cs.inputs.keys().collect();
-        keys.sort();
-        for k in keys {
-            let mut inp = BytesStart::new("Input");
-            inp.push_attribute(("name", k.as_str()));
-            match &cs.inputs[k] {
-                ConfigValue::Bool(b) => {
-                    inp.push_attribute(("boolean", if *b { "true" } else { "false" }));
-                }
-                ConfigValue::Number(n) => {
-                    let ns = n.to_string();
-                    inp.push_attribute(("number", ns.as_str()));
-                }
-                ConfigValue::String(s) => {
-                    inp.push_attribute(("string", s.as_str()));
-                }
-            }
-            writer.write_event(Event::Empty(inp))?;
-        }
-        writer.write_event(Event::End(BytesEnd::new("ConfigSet")))?;
+    w.tag("Config");
+    w.attr("activeConfigSet", build.active_config_set);
+    w.attrs(&unread("Config").attrs);
+    w.enter();
+    for set in &build.config_sets {
+        write_config_set(&mut w, set);
     }
-    writer.write_event(Event::End(BytesEnd::new("Config")))?;
+    w.raw(&unread("Config").xml);
+    w.leave("Config");
 
+    w.tag("Party");
+    w.attrs(&unread("Party").attrs);
+    w.enter();
     if !build.party_auras.is_empty() {
-        writer.write_event(Event::Start(BytesStart::new("Party")))?;
-        let mut auras = BytesStart::new("ImportedBuffs");
-        auras.push_attribute(("name", "Aura"));
-        writer.write_event(Event::Start(auras))?;
-        writer.write_event(Event::Text(BytesText::new(&build.party_auras)))?;
-        writer.write_event(Event::End(BytesEnd::new("ImportedBuffs")))?;
-        writer.write_event(Event::End(BytesEnd::new("Party")))?;
+        w.tag("ImportedBuffs");
+        w.attr("name", "Aura");
+        w.text("ImportedBuffs", &build.party_auras);
     }
+    w.raw(&unread("Party").xml);
+    w.leave("Party");
 
-    writer.write_event(Event::Start(BytesStart::new("Notes")))?;
-    if !build.notes.is_empty() {
-        writer.write_event(Event::Text(BytesText::new(&build.notes)))?;
-    }
-    writer.write_event(Event::End(BytesEnd::new("Notes")))?;
+    w.tag("Notes");
+    w.text("Notes", &build.notes);
 
-    writer.write_event(Event::End(BytesEnd::new(root)))?;
-    Ok(String::from_utf8(writer.into_inner())?)
+    w.raw(&unread("").xml);
+    w.leave(root);
+    Ok(w.out)
 }
 
 fn parse_u32_csv(raw: &str) -> impl Iterator<Item = u32> + '_ {
@@ -1432,5 +1726,89 @@ Implicits: 1
         assert_eq!(reparsed.items[&1].explicits[0].text, "+40% to Fire Resistance");
         assert_eq!(reparsed.skill_sets[0].groups[0].gems[0].level, 20);
         assert_eq!(reparsed.notes, parsed.notes);
+    }
+
+    #[test]
+    fn saving_keeps_what_the_engine_does_not_read() {
+        let xml = r#"<PathOfBuilding2>
+	<Build level="98" viewMode="TREE"/>
+	<Tree activeSpec="1">
+		<Spec classId="2" ascendClassId="1" nodes="4,16,30" classInternalId="7">
+			<WeaponSet1 nodes="16"/>
+			<Notes><Note nodeId="4">Take first</Note></Notes>
+			<Overrides>
+				<AttributeOverride strNodes="4" dexNodes="" intNodes="30"/>
+			</Overrides>
+		</Spec>
+	</Tree>
+	<Items activeItemSet="1">
+		<Item id="9" variant="2">Rarity: RARE
+Pain Loop
+Amethyst Ring
+			<ModRange id="1" range="0.25"/>
+		</Item>
+		<Item id="1">Rarity: NORMAL
+Amethyst Ring</Item>
+		<ItemSet id="1" weaponSet="3">
+			<Slot name="Ring 1" itemId="9" note="Upgrade"/>
+			<RuneSlot slotName="Helmet Rune #1" runeName="Perfect Body Rune"/>
+		</ItemSet>
+	</Items>
+	<Skills activeSkillSet="1">
+		<SkillSet id="1">
+			<Skill id="1" enabled="true" set1="true" set2="false">
+				<Gem skillId="ArcPlayer" nameSpec="Arc" level="20" corruptLevel="1" corrupted="true" skillPartCalcs="2"/>
+			</Skill>
+			<Skill id="2" enabled="true" removed="true" removedSource="Item:8:Wand" removedSlot="Weapon 1" removedSkillId="Spark">
+				<Gem skillId="SparkPlayer" nameSpec="Spark" level="5">
+					<StatSetIndex grantedEffect="SparkPlayer" index="2"/>
+				</Gem>
+			</Skill>
+		</SkillSet>
+	</Skills>
+	<Config>
+		<ConfigSet id="1">
+			<CustomModifierBlock title="Mine" enabled="false">+5 to Strength
++6 to Dexterity</CustomModifierBlock>
+			<Placeholder name="ChillStacks" number="3"/>
+		</ConfigSet>
+	</Config>
+	<Calcs><Input name="skill_number" number="4"/></Calcs>
+	<Notes>Line one
+"Line" &lt;two&gt;</Notes>
+</PathOfBuilding2>"#;
+        let build = parse_build_xml(xml).unwrap();
+        let set = &build.skill_sets[0];
+        assert_eq!((set.groups.len(), set.removed_groups.len()), (1, 1));
+        assert!(set.groups[0].gems[0].stat_sets.is_empty());
+        assert_eq!(set.groups[0].excluded_weapon_sets, [false, true, true]);
+        assert_eq!(build.notes, "Line one\n\"Line\" <two>");
+        assert!(build.config_sets[0].inputs.is_empty());
+
+        let saved = write_build_xml(&build).unwrap();
+        for kept in [
+            r#"viewMode="TREE""#,
+            r#"classInternalId="7""#,
+            r#"<WeaponSet1 nodes="16"/>"#,
+            r#"<Note nodeId="4">Take first</Note>"#,
+            r#"strNodes="4" dexNodes="" intNodes="30""#,
+            r#"<Item id="9" variant="2">"#,
+            r#"<ModRange id="1" range="0.25"/>"#,
+            r#"weaponSet="3""#,
+            r#"note="Upgrade""#,
+            r#"runeName="Perfect Body Rune""#,
+            r#"corruptLevel="1" corrupted="true""#,
+            r#"skillPartCalcs="2""#,
+            r#"removed="true""#,
+            r#"removedSource="Item:8:Wand" removedSlot="Weapon 1" removedSkillId="Spark""#,
+            r#"<StatSetIndex grantedEffect="SparkPlayer" index="2"/>"#,
+            r#"title="Mine" enabled="false""#,
+            r#"<Placeholder name="ChillStacks" number="3"/>"#,
+            r#"<Calcs><Input name="skill_number" number="4"/></Calcs>"#,
+        ] {
+            assert!(saved.contains(kept), "{kept} is missing from\n{saved}");
+        }
+        assert!(saved.find("<Item id=\"9\"") < saved.find("<Item id=\"1\""));
+        assert_eq!(write_build_xml(&parse_build_xml(&saved).unwrap()).unwrap(), saved);
     }
 }

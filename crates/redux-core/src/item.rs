@@ -75,6 +75,8 @@ pub struct Item {
     pub implicits: Vec<ItemModLine>,
     pub explicits: Vec<ItemModLine>,
     pub mod_ranges: FxHashMap<u32, f64>,
+    #[serde(default)]
+    pub unread: crate::Unread,
 }
 
 pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> Item {

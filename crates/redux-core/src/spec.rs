@@ -16,6 +16,8 @@ pub enum AttributeChoice {
 pub struct NodeOverride {
     pub name: String,
     pub text: String,
+    #[serde(default)]
+    pub unread: Vec<(String, String)>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
@@ -33,6 +35,8 @@ pub struct PassiveSpec {
     #[serde(default)]
     pub node_overrides: FxHashMap<NodeId, NodeOverride>,
     pub jewel_sockets: FxHashMap<NodeId, u32>,
+    #[serde(default)]
+    pub unread: crate::Unread,
 }
 
 impl PassiveSpec {
