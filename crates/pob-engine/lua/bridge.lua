@@ -14668,9 +14668,9 @@ M.set_node_tattoo = function(p)
 end
 
 -- ---------------------------------------------------------------------------
--- Timeless jewel search (PoE1): TreeTab:FindTimelessJewel. Every seed of a
--- legion jewel rewrites the passives around one socket, and data.readLUT says
--- into what. The search walks the jewel's seed range, weighs each seed by the
+-- Timeless jewel search: TreeTab:FindTimelessJewel. Every seed of a legion jewel
+-- rewrites the passives around one socket; PoE1's data.readLUT or PoE2's
+-- Modules/TimelessJewel says into what. The search walks the jewel's seed range, weighs each seed by the
 -- nodes the caller asked for and ranks them. It runs in steps because a range
 -- is thousands of seeds wide.
 --
@@ -14679,7 +14679,10 @@ end
 -- does not apply to them.
 -- ---------------------------------------------------------------------------
 
-timelessUtil.TIMELESS_TYPES = {
+timelessUtil.TIMELESS_TYPES = IS_POE2 and {
+	{ id = 1, label = "Heroic Tragedy", name = "kalguur" },
+	{ id = 2, label = "Undying Hate", name = "abyss" },
+} or {
 	{ id = 1, label = "Glorious Vanity", name = "vaal" },
 	{ id = 2, label = "Lethal Pride", name = "karui" },
 	{ id = 3, label = "Brutal Restraint", name = "maraketh" },
@@ -14688,7 +14691,10 @@ timelessUtil.TIMELESS_TYPES = {
 	{ id = 6, label = "Heroic Tragedy", name = "kalguur" },
 }
 
-timelessUtil.TIMELESS_CONQUERORS = {
+timelessUtil.TIMELESS_CONQUERORS = IS_POE2 and {
+	[1] = { "Any", "Vorana (Black Scythe Training)", "Medved (Circular Teachings)", "Olroth (Knightly Tenets)" },
+	[2] = { "Any", "Amanamu (Sacrifice of Flesh)", "Kulemak (Sacrifice of Loyalty)", "Kurgal (Sacrifice of Mind)", "Tecrod (Sacrifice of Blood)", "Ulaman (Sacrifice of Sight)" },
+} or {
 	[1] = { "Any", "Doryani (Corrupted Soul)", "Xibaqua (Divine Flesh)", "Ahuana (Immortal Ambition)" },
 	[2] = { "Any", "Kaom (Strength of Blood)", "Rakiata (Tempered by War)", "Akoya (Chainbreaker)" },
 	[3] = { "Any", "Asenath (Dance with Death)", "Nasima (Second Sight)", "Balbala (The Traitor)" },
@@ -14715,10 +14721,13 @@ timelessUtil.TIMELESS_IGNORED = {
 	["Price of Glory"] = true, ["Ward"] = true,
 }
 
-timelessUtil.TIMELESS_TOTALS = { [2] = "Strength", [3] = "Dexterity", [4] = "Devotion" }
+timelessUtil.TIMELESS_TOTALS = IS_POE2 and {} or { [2] = "Strength", [3] = "Dexterity", [4] = "Devotion" }
 
 -- Must match ModParser's seed patterns, which are what set conqueredBy.
-timelessUtil.TIMELESS_ITEM_LINES = {
+timelessUtil.TIMELESS_ITEM_LINES = IS_POE2 and {
+	[1] = { "Remembrancing %d songworthy deeds by the line of %s", "Kalguur" },
+	[2] = { "Glorifying the defilement of %d souls in tribute to %s", "Abyssals" },
+} or {
 	[1] = { "Bathed in the blood of %d sacrificed in the name of %s", "Vaal" },
 	[2] = { "Commanded leadership over %d warriors under %s", "Karui" },
 	[3] = { "Denoted service of %d dekhara in the akhara of %s", "Maraketh" },
@@ -14737,9 +14746,9 @@ timelessUtil.TIMELESS_TOTAL_MEMBERS = {
 timelessUtil.TIMELESS_ATTRIBUTES = { Strength = true, Dexterity = true, Intelligence = true }
 
 function timelessUtil.timelessTree()
-	if IS_POE2 then error("the timeless jewel search is Path of Exile 1 only", 0) end
 	local tree = build.spec and build.spec.tree
 	if not tree or not tree.legion then error("this tree has no legion data", 0) end
+	if IS_POE2 and not tree.timeless then error("this tree version has no timeless jewel data", 0) end
 	return tree
 end
 
@@ -14805,12 +14814,75 @@ function timelessUtil.seedLine(jewelType, conqueror, seed)
 	return timelessUtil.TIMELESS_ITEM_LINES[jewelType][1]:format(seed, name)
 end
 
-function timelessUtil.itemText(jewelType, conqueror, seed)
-	return table.concat({
+function timelessUtil.itemText(jewelType, conqueror, seed, extraLines)
+	local lines = {
 		"Rarity: Unique", timelessUtil.timelessType(jewelType).label, "Timeless Jewel", "Limited to: 1 Historic",
-		"Radius: Large", "Implicits: 0", timelessUtil.seedLine(jewelType, conqueror, seed),
-		"Passives in radius are Conquered by the " .. timelessUtil.TIMELESS_ITEM_LINES[jewelType][2], "Historic",
-	}, "\n")
+		"Radius: " .. (IS_POE2 and "Very Large" or "Large"), "Implicits: 0", timelessUtil.seedLine(jewelType, conqueror, seed),
+	}
+	for _, line in ipairs(extraLines or {}) do
+		if type(line) == "string" and not line:find("[\r\n]") then lines[#lines + 1] = line end
+	end
+	lines[#lines + 1] = "Passives in radius are Conquered by the " .. timelessUtil.TIMELESS_ITEM_LINES[jewelType][2]
+	lines[#lines + 1] = "Historic"
+	return table.concat(lines, "\n")
+end
+
+timelessUtil.RADIUS_INDEX = IS_POE2 and 4 or 3
+
+function timelessUtil.inRadius(tree, socketId)
+	local socket = tree.nodes[socketId]
+	return socket and socket.nodesInRadius and socket.nodesInRadius[timelessUtil.RADIUS_INDEX] or {}
+end
+
+function timelessUtil.seedRange(tree, jewelType)
+	if IS_POE2 then
+		local jewel = tree.timeless.jewels[timelessUtil.timelessType(jewelType).name]
+		return jewel.seedMin, jewel.seedMax, 1
+	end
+	local step = jewelType == 5 and 20 or 1
+	return data.timelessJewelSeedMin[jewelType] * step, data.timelessJewelSeedMax[jewelType] * step, step
+end
+
+function timelessUtil.formula()
+	timelessUtil.formulaModule = timelessUtil.formulaModule or LoadModule("Modules/TimelessJewel")
+	return timelessUtil.formulaModule
+end
+
+function timelessUtil.extraOptions(tree, jewelType)
+	local out = array({})
+	if not IS_POE2 or timelessUtil.timelessType(jewelType).name ~= "abyss" then return out end
+	for _, o in ipairs(tree.timeless.overrides) do
+		out[#out + 1] = { line = "One Conquered Notable Passive Skill becomes " .. o.dn, name = o.dn, stats = strArray(o.sd), notable = true }
+	end
+	table.sort(out, function(a, b) return a.name < b.name end)
+	for _, r in ipairs(tree.timeless.rolls or {}) do
+		local line = data.describeStats({ [r.stat] = r.max }, "stat_descriptions")[1]
+		if line then out[#out + 1] = { line = line, name = line, stats = array({}), notable = false } end
+	end
+	return out
+end
+
+function timelessUtil.socketed(socketId)
+	local jewelId = build.spec.jewels[socketId]
+	local item = jewelId and build.itemsTab.items[jewelId]
+	local by = item and item.jewelData and item.jewelData.conqueredBy
+	if not by or not by.conqueror then return nil end
+	for _, t in ipairs(timelessUtil.TIMELESS_TYPES) do
+		if t.name == by.conqueror.type then
+			local extra = array({})
+			for _, ml in ipairs(item.explicitModLines or {}) do
+				if ml.line:match("^Conquered ") or ml.line:match("^One Conquered ") then extra[#extra + 1] = ml.line end
+			end
+			local conqueror = 1
+			for i, label in ipairs(timelessUtil.TIMELESS_CONQUERORS[t.id]) do
+				local name = label:match("^(%S+)")
+				for _, ml in ipairs(item.explicitModLines or {}) do
+					if i > 1 and ml.line:find(name, 1, true) then conqueror = i end
+				end
+			end
+			return { jewelType = t.id, seed = by.id, conqueror = conqueror, extra = extra }
+		end
+	end
 end
 
 function timelessUtil.pathCost(nodeId)
@@ -14825,9 +14897,23 @@ end
 function timelessUtil.timelessSockets(tree)
 	local out = array({})
 	for socketId, socketData in pairs(build.spec.nodes) do
-		if socketData.isJewelSocket and socketData.name ~= "Charm Socket" then
+		local usable = socketData.isJewelSocket and socketData.name ~= "Charm Socket"
+		if usable and (not IS_POE2 or tree.timeless.sockets[socketId]) then
 			local keystone = "Unknown"
-			if socketId == 26725 then
+			if IS_POE2 then
+				local best = math.huge
+				for nodeId in pairs(timelessUtil.inRadius(tree, socketId)) do
+					local near = tree.nodes[nodeId]
+					if near and (near.isKeystone or near.isNotable) then
+						local d = (near.x - socketData.x) ^ 2 + (near.y - socketData.y) ^ 2
+						if near.isKeystone then d = d - 1e12 end
+						if d < best then
+							keystone = near.dn
+							best = d
+						end
+					end
+				end
+			elseif socketId == 26725 then
 				keystone = "Marauder"
 			elseif socketId == 54127 then
 				keystone = "Duelist"
@@ -14850,6 +14936,8 @@ function timelessUtil.timelessSockets(tree)
 				keystone = keystone,
 				label = keystone .. ": " .. socketId,
 				allocated = build.spec.allocNodes[socketId] ~= nil,
+				cost = opt(timelessUtil.pathCost(socketId)),
+				jewel = opt(timelessUtil.socketed(socketId)),
 			}
 		end
 	end
@@ -14871,6 +14959,14 @@ function timelessUtil.timelessNodes(tree, jewelType)
 			notable = false,
 			total = true,
 		}
+	end
+	if IS_POE2 then
+		for _, entry in ipairs(tree.timeless.jewels[kind.name].pool) do
+			local node = tree.legion.nodesById[entry.id]
+			out[#out + 1] = { id = node.id, name = node.dn, stats = strArray(node.sd), notable = true, total = false }
+		end
+		table.sort(out, function(a, b) return a.name < b.name end)
+		return out
 	end
 	for _, node in pairs(tree.legion.nodes) do
 		if node.id:match("^" .. kind.name .. "_.+")
@@ -14913,7 +15009,7 @@ function timelessUtil.timelessRadius(tree, socketId)
 	if not socket or not socket.isJewelSocket then return out end
 	local roots = {}
 	for _, class in pairs(tree.classes) do roots[class.startNodeId] = true end
-	for nodeId in pairs(socket.nodesInRadius[3] or {}) do
+	for nodeId in pairs(timelessUtil.inRadius(tree, socketId)) do
 		local node = tree.nodes[nodeId]
 		if node and not roots[nodeId] and not node.isJewelSocket then
 			out[#out + 1] = {
@@ -14956,12 +15052,18 @@ M.reload_timeless_data = function()
 	return true
 end
 
+function timelessUtil.radiusSize(tree)
+	local r = data.jewelRadius[timelessUtil.RADIUS_INDEX]
+	return (r and r.outer or 1800) * (tree.scaleImage or 1)
+end
+
 M.timeless_info = function(p)
 	ensureBuild()
 	local tree = timelessUtil.timelessTree()
 	local jewelType = timelessUtil.jewelId(p and (p.jewel or p.jewelType))
 	local jewels = array({})
 	for _, t in ipairs(timelessUtil.TIMELESS_TYPES) do
+		local seedMin, seedMax, step = timelessUtil.seedRange(tree, t.id)
 		local conquerors = array({})
 		for i, label in ipairs(timelessUtil.TIMELESS_CONQUERORS[t.id]) do
 			conquerors[i] = { id = i, label = label }
@@ -14973,9 +15075,9 @@ M.timeless_info = function(p)
 			-- Elegant Hubris stores its seed divided by twenty; the number a
 			-- player reads off the jewel, and the one trade wants, is the
 			-- multiple, so the range is reported already multiplied.
-			seedMin = data.timelessJewelSeedMin[t.id] * (t.id == 5 and 20 or 1),
-			seedMax = data.timelessJewelSeedMax[t.id] * (t.id == 5 and 20 or 1),
-			step = t.id == 5 and 20 or 1,
+			seedMin = seedMin,
+			seedMax = seedMax,
+			step = step,
 			conquerors = conquerors,
 			total = opt(timelessUtil.TIMELESS_TOTALS[t.id]),
 		}
@@ -14991,8 +15093,9 @@ M.timeless_info = function(p)
 		sockets = timelessUtil.timelessSockets(tree),
 		nodes = timelessUtil.timelessNodes(tree, jewelType),
 		radius = timelessUtil.timelessRadius(tree, tonumber(p and p.socket)),
-		radiusSize = data.jewelRadius[3] and data.jewelRadius[3].outer or 1800,
+		radiusSize = timelessUtil.radiusSize(tree),
 		devotion = devotion,
+		extra = timelessUtil.extraOptions(tree, jewelType),
 	}
 end
 
@@ -15017,7 +15120,10 @@ function timelessUtil.newSearch(p)
 		local id = tostring(want.id or "")
 		if totalId and id == totalId then id = "totalStat" end
 		local name = id
-		if id ~= "totalStat" then
+		if IS_POE2 then
+			local node = tree.legion.nodesById[id]
+			name = node and node.dn or id
+		elseif id ~= "totalStat" then
 			for _, node in pairs(legionNodes) do
 				if node.id == id then name = node.dn break end
 			end
@@ -15037,8 +15143,10 @@ function timelessUtil.newSearch(p)
 				name = name,
 				order = order,
 			}
-			local min = tonumber(want.minWeight)
-			if min and min > 0 then minimums[#minimums + 1] = { id = id, weight = min } end
+			local min, count = tonumber(want.minWeight), tonumber(want.minCount)
+			if (min and min > 0) or (count and count > 0) then
+				minimums[#minimums + 1] = { id = id, weight = min or 0, count = count or 0 }
+			end
 		end
 	end
 	if not next(desired) then error("params.desired needs at least one node", 0) end
@@ -15054,7 +15162,7 @@ function timelessUtil.newSearch(p)
 	local grantedPassives = build.calcsTab.mainEnv and build.calcsTab.mainEnv.grantedPassives or {}
 
 	local targets, smalls, attributeSmalls = {}, 0, 0
-	for nodeId in pairs(socket.nodesInRadius[3] or {}) do
+	for nodeId in pairs(timelessUtil.inRadius(tree, socketId)) do
 		local node = tree.nodes[nodeId]
 		local wanted = node and not roots[nodeId] and not node.isJewelSocket and not node.isKeystone
 		if wanted and filter then
@@ -15063,7 +15171,7 @@ function timelessUtil.newSearch(p)
 			wanted = alloc or (reach > 0 and dist <= reach)
 		end
 		if wanted then
-			if node.isNotable or jewelType == 1 then
+			if node.isNotable or kind.name == "vaal" then
 				targets[#targets + 1] = nodeId
 			elseif desired.totalStat then
 				if timelessUtil.TIMELESS_ATTRIBUTES[node.dn] then
@@ -15077,7 +15185,18 @@ function timelessUtil.newSearch(p)
 	if #targets == 0 then error("no passives in that socket's radius match the filter", 0) end
 	table.sort(targets)
 
-	local step = jewelType == 5 and 20 or 1
+	local loss
+	if type(p.loss) == "table" then
+		loss = {}
+		for _, l in ipairs(p.loss) do loss[tonumber(l.id) or 0] = tonumber(l.weight) or 0 end
+	end
+	local overrides
+	if IS_POE2 and type(p.extra) == "table" and p.extra[1] then
+		local item = new("Item"):Item(timelessUtil.itemText(jewelType, 2, (timelessUtil.seedRange(tree, jewelType)), p.extra))
+		overrides = item.jewelData and item.jewelData.conqueredNotableOverrides
+	end
+
+	local seedMin, seedMax, step = timelessUtil.seedRange(tree, jewelType)
 	return {
 		tree = tree,
 		jewelType = jewelType,
@@ -15090,12 +15209,16 @@ function timelessUtil.newSearch(p)
 		smalls = smalls,
 		attributeSmalls = attributeSmalls,
 		step = step,
-		seed = data.timelessJewelSeedMin[jewelType] * step,
-		seedMax = data.timelessJewelSeedMax[jewelType] * step,
-		total = data.timelessJewelSeedMax[jewelType] - data.timelessJewelSeedMin[jewelType] + 1,
+		seed = seedMin,
+		seedMax = seedMax,
+		total = (seedMax - seedMin) / step + 1,
 		totalMinWeight = tonumber(p.totalMinWeight) or 0,
+		loss = loss,
+		overrides = overrides,
 		checked = 0,
+		found = 0,
 		results = {},
+		outcomes = {},
 	}
 end
 
@@ -15119,10 +15242,44 @@ local function timelessCredit(hits, id, amount, targetName)
 	return hits
 end
 
+function timelessUtil.accept(t, hits, weight)
+	for _, min in ipairs(t.minimums) do
+		local hit = hits and hits[min.id]
+		if not hit or hit.weight < min.weight or #hit.targets < min.count then return nil end
+	end
+	if t.loss then return hits or {}, weight end
+	if not hits or weight <= 0 or weight < t.totalMinWeight then return nil end
+	return hits, weight
+end
+
+function timelessUtil.formulaScore(t, seed)
+	local formula, timeless = timelessUtil.formula(), t.tree.timeless
+	local jewel, socket = timeless.jewels[t.kind.name], timeless.sockets[t.socket]
+	local hidden = formula.hiddenValue(jewel, socket, seed)
+	local placed = {}
+	if t.overrides then
+		local first, second = timeless.overridesByName[t.overrides[1]], timeless.overridesByName[t.overrides[2]]
+		local a, b = formula.placeOverrides(socket, hidden, first, second)
+		if a then placed[a] = first.id end
+		if b then placed[b] = second.id end
+	end
+	local hits, weight = nil, 0
+	for _, targetId in ipairs(t.targets) do
+		local id = placed[targetId] or formula.notable(jewel, hidden, targetId)
+		local want = t.desired[id]
+		if want then
+			hits = timelessCredit(hits, id, want.weight, t.tree.nodes[targetId].dn)
+			weight = weight + want.weight
+		end
+	end
+	return timelessUtil.accept(t, hits, weight)
+end
+
 function timelessUtil.timelessScore(t, seed, readFn)
 	local legionNodes, legionAdditions = t.tree.legion.nodes, t.tree.legion.additions
 	local desired, protect = t.desired, t.protect
 	local hits, weight = nil, 0
+	if IS_POE2 then return timelessUtil.formulaScore(t, seed) end
 	readFn = readFn or data.readLUT
 
 	for _, targetId in ipairs(t.targets) do
@@ -15145,6 +15302,7 @@ function timelessUtil.timelessScore(t, seed, readFn)
 				node = legionAdditions[lut[1] + 1]
 				id = node and node.id or nil
 			end
+			if t.loss and not protected and lut[1] >= data.timelessJewelAdditions then weight = weight - (t.loss[targetId] or 0) end
 			if desired.totalStat and timelessUtil.TIMELESS_TOTAL_MEMBERS[id] then id = "totalStat" end
 
 			if t.jewelType == 1 then
@@ -15197,16 +15355,35 @@ function timelessUtil.timelessScore(t, seed, readFn)
 		weight = weight + extra
 	end
 
-	for _, min in ipairs(t.minimums) do
-		if (hits and hits[min.id] and hits[min.id].weight or 0) < min.weight then return nil end
+	return timelessUtil.accept(t, hits, weight)
+end
+
+timelessUtil.KEEP_RESULTS = 500
+timelessUtil.KEEP_SEEDS = 100
+
+-- Only a measured search weighs everything a seed does, so only there do equal hits and weight mean equal seeds.
+function timelessUtil.outcomeKey(hits, weight)
+	local parts = {}
+	for id, hit in pairs(hits) do parts[#parts + 1] = id .. "*" .. #hit.targets end
+	table.sort(parts)
+	parts[#parts + 1] = string.format("%.4f", weight)
+	return table.concat(parts, "|")
+end
+
+function timelessUtil.sortResults(t)
+	table.sort(t.results, function(a, b)
+		if a.weight ~= b.weight then return a.weight > b.weight end
+		return a.seed < b.seed
+	end)
+	for i = #t.results, timelessUtil.KEEP_RESULTS + 1, -1 do
+		t.outcomes[t.results[i].key] = nil
+		t.results[i] = nil
 	end
-	if not hits or weight <= 0 or weight < t.totalMinWeight then return nil end
-	return hits, weight
 end
 
 function timelessUtil.scan(t, budget)
 	local readFn = timelessUtil.rawReadLUT or data.readLUT
-	if not t.lutChecked then
+	if not IS_POE2 and not t.lutChecked then
 		t.lutChecked = true
 		if t.targets[1] and not pcall(readFn, t.seed, t.targets[1], t.jewelType) then
 			t.seed = t.seedMax + 1
@@ -15218,7 +15395,20 @@ function timelessUtil.scan(t, budget)
 	while t.seed <= t.seedMax do
 		if budget and n > 0 and n % 256 == 0 and GetTime() - t0 >= budget then break end
 		local hits, weight = timelessUtil.timelessScore(t, t.seed, readFn)
-		if hits then t.results[#t.results + 1] = { seed = t.seed, weight = weight, hits = hits } end
+		if hits then
+			t.found = t.found + 1
+			local key = t.loss and timelessUtil.outcomeKey(hits, weight) or tostring(t.seed)
+			local same = t.outcomes[key]
+			if same then
+				same.count = same.count + 1
+				if #same.seeds < timelessUtil.KEEP_SEEDS then same.seeds[#same.seeds + 1] = t.seed end
+			else
+				same = { key = key, seed = t.seed, seeds = { t.seed }, count = 1, weight = weight, hits = hits }
+				t.outcomes[key] = same
+				t.results[#t.results + 1] = same
+			end
+			if #t.results >= timelessUtil.KEEP_RESULTS * 8 then timelessUtil.sortResults(t) end
+		end
 		t.seed = t.seed + t.step
 		t.checked = t.checked + 1
 		n = n + 1
@@ -15234,16 +15424,13 @@ M.timeless_search_step = function(p)
 		done = t.seed > t.seedMax,
 		progress = math.min(t.checked / t.total, 1),
 		checked = t.checked,
-		found = #t.results,
+		found = t.found,
 		total = t.total,
 	}
 end
 
-function timelessUtil.searchResult(t, limit)
-	table.sort(t.results, function(a, b)
-		if a.weight ~= b.weight then return a.weight > b.weight end
-		return a.seed < b.seed
-	end)
+function timelessUtil.searchResult(t, limit, seedLimit)
+	timelessUtil.sortResults(t)
 	local wanted = array({})
 	for id, want in pairs(t.desired) do
 		wanted[#wanted + 1] = { id = id, name = want.name, order = want.order }
@@ -15264,11 +15451,13 @@ function timelessUtil.searchResult(t, limit)
 				}
 			end
 		end
-		out[#out + 1] = { seed = r.seed, weight = r.weight, nodes = nodes }
+		local seeds = array({})
+		for j = 1, math.min(#r.seeds, seedLimit or #r.seeds) do seeds[j] = r.seeds[j] end
+		out[#out + 1] = { seed = r.seed, seeds = seeds, count = r.count, weight = r.weight, nodes = nodes }
 	end
 	return {
 		results = out,
-		found = #t.results,
+		found = t.found,
 		checked = t.checked,
 		total = t.total,
 		jewelType = t.jewelType,
@@ -15284,6 +15473,11 @@ M.timeless_search_result = function(p)
 	return timelessUtil.searchResult(timelessUtil.timeless, math.max(math.min(tonumber(p and p.limit) or 100, 500), 1))
 end
 
+timelessUtil.POE2_TRADE_IDS = {
+	[1] = { keystone = { "explicit.stat_3418580811|21", "explicit.stat_3418580811|22", "explicit.stat_3418580811|23" } },
+	[2] = { keystone = { "explicit.stat_3418580811|24", "explicit.stat_3418580811|25", "explicit.stat_3418580811|26", "explicit.stat_3418580811|27", "explicit.stat_3418580811|28" } },
+}
+
 --- The pathofexile.com trade search for a set of seeds, built the way
 --- TreeTab's "Open Trade URL" builds it.
 M.timeless_trade_url = function(p)
@@ -15292,14 +15486,14 @@ M.timeless_trade_url = function(p)
 	p = p or {}
 	local jewelType = tonumber(p.jewelType) or (timelessUtil.timeless and timelessUtil.timeless.jewelType) or 1
 	timelessUtil.timelessType(jewelType)
-	local tradeIds = data.timelessJewelTradeIDs[jewelType]
+	local tradeIds = IS_POE2 and timelessUtil.POE2_TRADE_IDS[jewelType] or data.timelessJewelTradeIDs and data.timelessJewelTradeIDs[jewelType]
 	if not tradeIds then error("no trade ids for that jewel type", 0) end
 	local conqueror = tonumber(p.conqueror) or 1
 	local keystones = {}
 	if conqueror > 1 then
 		keystones[1] = tradeIds.keystone[conqueror - 1]
 	else
-		keystones = { tradeIds.keystone[1], tradeIds.keystone[2], tradeIds.keystone[3] }
+		for i, id in ipairs(tradeIds.keystone) do keystones[i] = id end
 	end
 	local filters = {}
 	for _, seed in ipairs(p.seeds or {}) do
@@ -15332,8 +15526,7 @@ M.timeless_trade_url = function(p)
 	end
 	local realm = tostring(p.realm or "pc"):lower()
 	local league = tostring(p.league or "Standard")
-	local url = "https://www.pathofexile.com/trade/search/"
-		.. (realm == "pc" and "" or (realm .. "/"))
+	local url = (IS_POE2 and itemUtil.POE2_TRADE_SEARCH .. "poe2/" or "https://www.pathofexile.com/trade/search/" .. (realm == "pc" and "" or (realm .. "/")))
 		.. league:gsub("[^a-zA-Z0-9]", function(c) return string.format("%%%02X", c:byte()) end)
 		.. "/" .. itemUtil.tradeLinkState(search)
 	return { url = url, seeds = #(p.seeds or {}), jewelType = jewelType }
@@ -15432,7 +15625,7 @@ M.timeless_add_seed = function(p)
 	local added = not item
 	if added then
 		local weight = math.floor((tonumber(p.weight) or 0) * 100 + 0.5) / 100
-		local text = timelessUtil.itemText(jewelType, tonumber(p.conqueror) or 1, seed)
+		local text = timelessUtil.itemText(jewelType, tonumber(p.conqueror) or 1, seed, p.extra)
 			:gsub("\n" .. label .. "\n", string.format("\n%s [%d; %s; %s]\n", label, seed, tostring(weight), keystone), 1)
 		item = new("Item"):Item(text)
 		itemsTab:AddItem(item, true)
@@ -15475,6 +15668,16 @@ end
 function timelessUtil.timelessChanges(t, seed)
 	local legionNodes, legionAdditions = t.tree.legion.nodes, t.tree.legion.additions
 	local out = array({})
+	if IS_POE2 then
+		local conquest = timelessUtil.formula().conquest(t.tree.timeless, t.socket, t.kind.name, seed, t.overrides) or {}
+		for _, targetId in ipairs(t.targets) do
+			local node = t.tree.legion.nodesById[conquest[targetId]]
+			if node then
+				out[#out + 1] = { id = targetId, name = t.tree.nodes[targetId].dn, becomes = node.dn, replaced = true, stats = strArray(node.sd) }
+			end
+		end
+		return out
+	end
 	for _, targetId in ipairs(t.targets) do
 		local target = t.tree.nodes[targetId]
 		local lut = target.isNotable and data.readLUT(seed, targetId, t.jewelType) or {}
@@ -15528,6 +15731,252 @@ function timelessUtil.timelessChanges(t, seed)
 	return out
 end
 
+--- Runs fn with a timeless jewel in a socket and every other Historic jewel out, then puts the build back.
+function timelessUtil.trial(socketId, text, fn)
+	local spec, tab = build.spec, build.itemsTab
+	local item = new("Item"):Item(text)
+	item.id = 0
+	for id in pairs(tab.items) do item.id = math.max(item.id, id) end
+	item.id = item.id + 1
+	local saved, alloc = {}, {}
+	for id, slot in pairs(tab.sockets) do
+		local held = tab.items[spec.jewels[id] or 0]
+		if id == socketId or (held and held.limit and held.jewelData and held.jewelData.conqueredBy) then
+			saved[id] = { sel = slot.selItemId, jewel = spec.jewels[id] }
+		end
+	end
+	if not saved[socketId] then error("node " .. tostring(socketId) .. " is not a jewel socket", 0) end
+	for id, node in pairs(spec.allocNodes) do alloc[id] = node end
+	tab.items[item.id] = item
+	for id in pairs(saved) do
+		local to = id == socketId and item.id or 0
+		spec.jewels[id], tab.sockets[id].selItemId = to, to
+	end
+	local function setSeed(seedText)
+		local nextItem = new("Item"):Item(seedText)
+		nextItem.id = item.id
+		tab.items[item.id] = nextItem
+		spec:BuildAllDependsAndPaths()
+	end
+	local ok, res = pcall(function()
+		spec:BuildAllDependsAndPaths()
+		return fn(setSeed)
+	end)
+	for id, s in pairs(saved) do spec.jewels[id], tab.sockets[id].selItemId = s.jewel, s.sel end
+	tab.items[item.id] = nil
+	for id, node in pairs(spec.allocNodes) do
+		if not alloc[id] then
+			node.alloc = false
+			spec.allocNodes[id] = nil
+		end
+	end
+	for id, node in pairs(alloc) do
+		node.alloc = true
+		spec.allocNodes[id] = node
+	end
+	spec:BuildAllDependsAndPaths()
+	if not ok then error(res, 0) end
+	return res
+end
+
+function timelessUtil.numbers(out, dpsStat)
+	return { dps = gearUtil.optDpsValue(out, dpsStat), ehp = out.TotalEHP or 0, tribute = out.Tribute or 0 }
+end
+
+function timelessUtil.percent(now, base)
+	if not base or base <= 0 then return 0 end
+	return (now / base - 1) * 100
+end
+
+function timelessUtil.unmeasurable(socketId)
+	if not build.spec.allocNodes[socketId] then return "socket" end
+	local held = build.itemsTab.items[build.spec.jewels[socketId] or 0]
+	if held and held.clusterJewel then return "cluster" end
+end
+
+function timelessUtil.request(p)
+	local tree = timelessUtil.timelessTree()
+	local jewelType, socketId = tonumber(p.jewelType) or 0, tonumber(p.socket)
+	local kind = timelessUtil.timelessType(jewelType)
+	if not socketId or not build.itemsTab.sockets[socketId] then error("params.socket is not a jewel socket", 0) end
+	local blocked = timelessUtil.unmeasurable(socketId)
+	if blocked == "socket" then error("allocate the socket before measuring a jewel in it", 0) end
+	if blocked then error("take the cluster jewel out of the socket before measuring a timeless jewel in it", 0) end
+	local conqueror = tonumber(p.conqueror) or 1
+	return tree, jewelType, kind, socketId, function(seed) return timelessUtil.itemText(jewelType, conqueror, seed, p.extra) end
+end
+
+M.timeless_measure_start = function(p)
+	ensureBuild()
+	p = p or {}
+	local tree, jewelType, kind, socketId, text = timelessUtil.request(p)
+	local jobs = {}
+	for _, node in ipairs(timelessUtil.timelessNodes(tree, jewelType)) do
+		if not node.total then jobs[#jobs + 1] = { id = node.id, lines = node.stats } end
+	end
+	local total = timelessUtil.TIMELESS_TOTALS[jewelType]
+	if total then jobs[#jobs + 1] = { id = "total_" .. total:lower(), lines = { "+20 to " .. total }, per = 20 } end
+	for _, e in ipairs(timelessUtil.extraOptions(tree, jewelType)) do
+		for _, line in ipairs(p.extra or {}) do
+			if e.notable and e.line == line then jobs[#jobs + 1] = { id = tree.timeless.overridesByName[e.name:lower()].id, lines = e.stats } end
+		end
+	end
+	if kind.name == "vaal" then
+		local rolled = {}
+		for _, job in ipairs(jobs) do
+			local legion
+			for _, n in pairs(tree.legion.nodes) do if n.id == job.id then legion = n end end
+			for _, n in pairs(tree.legion.additions) do if n.id == job.id then legion = n end end
+			for i, line in ipairs(legion and legion.sd or {}) do
+				local key = legion.sortedStats and legion.sortedStats[i]
+				local stat = key and legion.stats[key]
+				if not stat then stat, key = select(2, next(legion.stats)), next(legion.stats) end
+				if i <= 2 and stat then
+					rolled[#rolled + 1] = { id = job.id, second = i == 2, per = stat.max ~= 0 and stat.max or 1, lines = { timelessUtil.rolled(line, key, stat, stat.max) } }
+				end
+			end
+		end
+		jobs = rolled
+	end
+	local keepsOriginals = not IS_POE2 and (kind.name == "karui" or kind.name == "maraketh" or kind.name == "templar")
+	local roots = {}
+	for _, class in pairs(tree.classes) do roots[class.startNodeId] = true end
+	local targets = {}
+	for nodeId in pairs(timelessUtil.inRadius(tree, socketId)) do
+		local node = tree.nodes[nodeId]
+		if node and node.isNotable and not roots[nodeId] and build.spec.allocNodes[nodeId] then
+			targets[#targets + 1] = nodeId
+			if keepsOriginals then jobs[#jobs + 1] = { target = nodeId, original = node } end
+		end
+	end
+	timelessUtil.measure = {
+		jobs = jobs, at = 1, socket = socketId, targets = targets, dpsStat = p.dpsStat,
+		text = text((timelessUtil.seedRange(tree, jewelType))), effects = array({}), loss = array({}),
+	}
+	return { done = #jobs == 0, checked = 0, total = #jobs, effects = timelessUtil.measure.effects, loss = timelessUtil.measure.loss }
+end
+
+M.timeless_measure_step = function(p)
+	ensureBuild()
+	local t = timelessUtil.measure
+	if not t then error("call timeless_measure_start first", 0) end
+	local budget = tonumber(p and p.budgetMs) or 250
+	if t.at <= #t.jobs then
+		timelessUtil.trial(t.socket, t.text, function()
+			local spec = build.spec
+			local calcFunc = build.calcsTab:GetMiscCalculator()
+			local removed, model = {}, nil
+			for _, id in ipairs(t.targets) do
+				local node = spec.allocNodes[id]
+				if node then
+					removed[node] = true
+					model = model or node
+				end
+			end
+			if not model then
+				for _, node in pairs(spec.allocNodes) do
+					if node.type == "Notable" and not node.ascendancyName then model = node break end
+				end
+			end
+			if not model then error("allocate a Notable before measuring", 0) end
+			local function run(add)
+				return timelessUtil.numbers(withoutFullDPS(calcFunc, { removeNodes = removed, addNodes = add }, t.dpsStat == "FullDPS"), t.dpsStat)
+			end
+			t.base = t.base or run(nil)
+			local started, n = GetTime(), 0
+			while t.at <= #t.jobs and (n == 0 or GetTime() - started < budget) do
+				local job = t.jobs[t.at]
+				local node = setmetatable(copyTable(model, true), getmetatable(model))
+				if job.original then
+					node.sd = false
+					spec:ReplaceNode(node, job.original)
+				else
+					spec:NodeAdditionOrReplacementFromString(node, table.concat(job.lines, "\n"), true)
+				end
+				node.id = -1
+				local now = run({ [node] = true })
+				local row = {
+					dps = timelessUtil.percent(now.dps, t.base.dps) / (job.per or 1),
+					ehp = timelessUtil.percent(now.ehp, t.base.ehp) / (job.per or 1),
+				}
+				if job.target then
+					row.id = job.target
+					t.loss[#t.loss + 1] = row
+				else
+					row.id, row.second, row.per = job.id, job.second or false, job.per or 1
+					t.effects[#t.effects + 1] = row
+				end
+				t.at, n = t.at + 1, n + 1
+			end
+		end)
+	end
+	return { done = t.at > #t.jobs, checked = t.at - 1, total = #t.jobs, effects = t.effects, loss = t.loss }
+end
+
+M.timeless_measure_seeds = function(p)
+	ensureBuild()
+	p = p or {}
+	local _, _, _, socketId, text = timelessUtil.request(p)
+	local seeds = {}
+	for _, s in ipairs(p.seeds or {}) do seeds[#seeds + 1] = tonumber(s) end
+	if not seeds[1] then error("params.seeds needs at least one seed", 0) end
+	local full = p.dpsStat == "FullDPS"
+	local before = timelessUtil.numbers(withoutFullDPS(build.calcsTab:GetMiscCalculator(), {}, full), p.dpsStat)
+	local rows = timelessUtil.trial(socketId, text(seeds[1]), function(setSeed)
+		local out = array({})
+		local calcFunc = build.calcsTab:GetMiscCalculator()
+		for i, seed in ipairs(seeds) do
+			if i > 1 then setSeed(text(seed)) end
+			local now = timelessUtil.numbers(withoutFullDPS(calcFunc, {}, full), p.dpsStat)
+			out[i] = {
+				seed = seed, dps = timelessUtil.percent(now.dps, before.dps), ehp = timelessUtil.percent(now.ehp, before.ehp),
+				tribute = now.tribute,
+			}
+		end
+		return out
+	end)
+	return { before = before, results = rows }
+end
+
+M.timeless_seed = function(p)
+	ensureBuild()
+	p = p or {}
+	local tree = timelessUtil.timelessTree()
+	local jewelType, socketId, seed = tonumber(p.jewelType) or 0, tonumber(p.socket), tonumber(p.seed)
+	local kind = timelessUtil.timelessType(jewelType)
+	if not socketId or not build.itemsTab.sockets[socketId] then error("params.socket is not a jewel socket", 0) end
+	local seedMin, seedMax, step = timelessUtil.seedRange(tree, jewelType)
+	if not seed or seed < seedMin or seed > seedMax or seed % step ~= 0 then
+		error("the seed of " .. kind.label .. " runs from " .. seedMin .. " to " .. seedMax .. (step > 1 and " in steps of " .. step or ""), 0)
+	end
+	local changed = {}
+	local t = timelessUtil.newSearch({ jewelType = jewelType, socket = socketId, desired = { { id = "none" } }, extra = p.extra })
+	for _, c in ipairs(timelessUtil.timelessChanges(t, seed)) do changed[c.id] = c end
+	local names = {}
+	for _, o in ipairs(IS_POE2 and tree.timeless.overrides or {}) do names[o.dn] = true end
+	local conqueror = math.max(tonumber(p.conqueror) or 1, 2)
+	local label = timelessUtil.TIMELESS_CONQUERORS[jewelType][conqueror]
+	local nodes = array({})
+	for _, n in ipairs(timelessUtil.timelessRadius(tree, socketId)) do
+		local c = changed[n.id]
+		if n.keystone then
+			local becomes = label and label:match("%((.+)%)$")
+			local stats = {}
+			for _, node in pairs(tree.legion.nodes) do
+				if node.dn == becomes and node.id:match("^" .. kind.name .. "_keystone") then stats = node.sd end
+			end
+			c = becomes and { becomes = becomes, replaced = true, stats = strArray(stats) }
+		end
+		if c and (n.notable or n.keystone) then
+			nodes[#nodes + 1] = {
+				id = n.id, name = n.name, keystone = n.keystone, allocated = n.allocated, cost = opt(n.cost),
+				becomes = c.becomes, replaced = c.replaced, stats = c.stats, desecrated = names[c.becomes] or false,
+			}
+		end
+	end
+	return { seed = seed, jewelType = jewelType, socket = socketId, nodes = nodes }
+end
+
 --- One whole search on its own state, so it cannot disturb a search the Tree view is stepping through.
 M.timeless_find = function(p)
 	ensureBuild()
@@ -15555,7 +16004,7 @@ M.timeless_find = function(p)
 		socketFilterDistance = p.reach,
 	})
 	timelessUtil.scan(t)
-	local out = timelessUtil.searchResult(t, math.max(math.min(tonumber(p.limit) or 10, 50), 1))
+	local out = timelessUtil.searchResult(t, math.max(math.min(tonumber(p.limit) or 10, 50), 1), 10)
 	for _, r in ipairs(out.results) do
 		r.changes = timelessUtil.timelessChanges(t, r.seed)
 		r.itemText = timelessUtil.itemText(jewelType, conqueror, r.seed)
@@ -15569,7 +16018,11 @@ M.timeless_find = function(p)
 	out.conqueror = timelessUtil.TIMELESS_CONQUERORS[jewelType][conqueror]
 	if #out.results > 0 then
 		local seeds = {}
-		for i = 1, math.min(#out.results, 10) do seeds[i] = out.results[i].seed end
+		for _, r in ipairs(out.results) do
+			for _, seed in ipairs(r.seeds) do
+				if #seeds < 10 then seeds[#seeds + 1] = seed end
+			end
+		end
 		local league = p.league or timelessUtil.currentLeague()
 		local ok, trade = pcall(M.timeless_trade_url, { jewelType = jewelType, conqueror = conqueror, seeds = seeds, league = league })
 		if ok then
