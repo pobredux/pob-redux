@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 16:50:06 -0800
+Subject: [PATCH] Keep a skill's buff effect when a support has its own buff
+
+---
+ src/Modules/CalcActiveSkill.lua | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/src/Modules/CalcActiveSkill.lua b/src/Modules/CalcActiveSkill.lua
+index bfaa5bccf..91e042b4e 100644
+--- a/src/Modules/CalcActiveSkill.lua
++++ b/src/Modules/CalcActiveSkill.lua
+@@ -897,16 +897,16 @@ function calcs.buildActiveSkillModList(env, activeSkill)
+ 					applyMinions = effectTag.applyMinions,
+ 					modList = { },
+ 				}
+-				if skillModList[i].source == activeGrantedEffect.modSource then
+-					-- Inherit buff configuration from the active skill
+-					buff.activeSkillBuff = true
+-					buff.applyNotPlayer = buff.applyNotPlayer or activeSkill.skillData.buffNotPlayer
+-					buff.applyMinions = buff.applyMinions or activeSkill.skillData.buffMinions
+-					buff.applyAllies = activeSkill.skillData.buffAllies
+-					buff.allowTotemBuff = activeSkill.skillData.allowTotemBuff
+-				end
+ 				t_insert(activeSkill.buffList, buff)
+ 			end
++			if not buff.activeSkillBuff and skillModList[i].source == activeGrantedEffect.modSource then
++				-- Inherit buff configuration from the active skill, even when a support's modifier created the buff
++				buff.activeSkillBuff = true
++				buff.applyNotPlayer = buff.applyNotPlayer or activeSkill.skillData.buffNotPlayer
++				buff.applyMinions = buff.applyMinions or activeSkill.skillData.buffMinions
++				buff.applyAllies = activeSkill.skillData.buffAllies
++				buff.allowTotemBuff = activeSkill.skillData.allowTotemBuff
++			end
+ 			local match = false
+ 			local modList = buff.modList
+ 			for d = 1, #modList do

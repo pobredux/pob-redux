@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Mon, 28 Dec 2026 16:50:06 -0800
+Subject: [PATCH] Apply Intimidate on Hit from Balance of Terror
+
+---
+ src/Data/ModCache.lua     | 2 +-
+ src/Modules/ModParser.lua | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 0abc789c7..093db05bf 100755
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -17651,7 +17651,7 @@ c["Intimidate Enemies for 4 seconds on Block while holding a Shield"]={{[1]={[1]
+ c["Intimidate Enemies for 4 seconds on Hit"]={nil,"Intimidate Enemies for 4 seconds on Hit "}
+ c["Intimidate Enemies for 4 seconds on Hit with Attacks"]={nil,"Intimidate Enemies for 4 seconds on Hit with Attacks "}
+ c["Intimidate Enemies for 4 seconds on Hit with Attacks while at maximum Endurance Charges"]={{[1]={[1]={stat="EnduranceCharges",thresholdStat="EnduranceChargesMax",type="StatThreshold"},[2]={type="Condition",var="HitRecently"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:Intimidated",type="FLAG",value=true}}}},nil}
+-c["Intimidate Enemies on Hit if you've cast Punishment in the past 10 seconds"]={{[1]={[1]={type="Condition",var="SelfCastPunishment"},flags=4,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:Intimidated",type="FLAG",value=true}}}},nil}
++c["Intimidate Enemies on Hit if you've cast Punishment in the past 10 seconds"]={{[1]={[1]={type="Condition",var="SelfCastPunishment"},flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={flags=0,keywordFlags=0,name="Condition:Intimidated",type="FLAG",value=true}}}},nil}
+ c["Intimidating Cry has 16% increased Cooldown Recovery Rate"]={{[1]={[1]={includeTransfigured=true,skillName="Intimidating Cry",type="SkillName"},flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=16}},nil}
+ c["Intimidating Cry has 19% increased Cooldown Recovery Rate"]={{[1]={[1]={includeTransfigured=true,skillName="Intimidating Cry",type="SkillName"},flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=19}},nil}
+ c["Intimidating Cry has 22% increased Cooldown Recovery Rate"]={{[1]={[1]={includeTransfigured=true,skillName="Intimidating Cry",type="SkillName"},flags=0,keywordFlags=0,name="CooldownRecovery",type="INC",value=22}},nil}
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index 9226dbbbe..75c8b7f8a 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -5215,7 +5215,7 @@ local specialModList = {
+ 	["enemies taunted by your warcries are intimidated"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated", { type = "Condition", var = "Taunted" }) }, { type = "Condition", var = "UsedWarcryRecently" }) },
+ 	["intimidate enemies for (%d+) seconds on block while holding a shield"] = { mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "Condition", var = "BlockedRecently" }, { type = "Condition", var = "UsingShield" }) },
+ 	["intimidate enemies on hit if you've cast (.-) in the past (%d+) seconds"] = function (_, curse) return {
+-		mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, nil,  ModFlag.Hit, { type = "Condition", var = "SelfCast"..curse:gsub("^%l", string.upper):gsub(" %l", string.upper):gsub(" ", "") })
++		mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "Condition", var = "SelfCast"..curse:gsub("^%l", string.upper):gsub(" %l", string.upper):gsub(" ", "") })
+ 	} end,
+ 	["intimidate enemies for (%d+) seconds on hit with attacks while at maximum endurance charges"] = {
+ 		mod("EnemyModifier", "LIST", { mod = flag("Condition:Intimidated") }, { type = "StatThreshold", stat = "EnduranceCharges", thresholdStat = "EnduranceChargesMax" }, { type = "Condition", var = "HitRecently" })
