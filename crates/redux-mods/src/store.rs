@@ -1,6 +1,6 @@
 use smallvec::SmallVec;
 
-use crate::{AilmentSteps, Buildup, BuildupSteps, CondId, DamagingAilment, DrainSteps, HitSteps, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
+use crate::{AilmentSteps, Buildup, BuildupSteps, CondId, DamagingAilment, DrainSteps, HitSteps, KeywordFlags, LeechSteps, ModFlags, ModTag, ModType, Modifier, StatId};
 
 #[derive(Clone, Debug)]
 pub struct BreakdownEntry {
@@ -44,6 +44,8 @@ pub trait BreakdownSink {
     #[inline(always)]
     fn ailment_steps(&mut self, _ailment: DamagingAilment, _steps: AilmentSteps) {}
     #[inline(always)]
+    fn leech_steps(&mut self, _steps: LeechSteps) {}
+    #[inline(always)]
     fn drain_steps(&mut self, _steps: DrainSteps) {}
     #[inline(always)]
     fn buildup_steps(&mut self, _kind: Buildup, _steps: BuildupSteps) {}
@@ -66,6 +68,7 @@ pub struct RecordingBreakdown {
     pub context: Option<EvalContext>,
     pub hit_steps: Option<Box<HitSteps>>,
     pub ailment_steps: Vec<(DamagingAilment, AilmentSteps)>,
+    pub leech_steps: Option<Box<LeechSteps>>,
     pub drain_steps: Option<Box<DrainSteps>>,
     pub buildup_steps: Vec<(Buildup, BuildupSteps)>,
     pub off_hand: Option<Box<RecordingBreakdown>>,
@@ -137,6 +140,10 @@ impl BreakdownSink for RecordingBreakdown {
 
     fn context(&mut self, ctx: &EvalContext) {
         self.context = Some(ctx.clone());
+    }
+
+    fn leech_steps(&mut self, steps: LeechSteps) {
+        self.leech_steps = Some(Box::new(steps));
     }
 
     fn drain_steps(&mut self, steps: DrainSteps) {

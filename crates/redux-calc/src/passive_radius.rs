@@ -371,9 +371,10 @@ impl TimeLostJewel {
 
 pub(crate) fn fine_bases(parser: &ModParser) -> Vec<(StatId, i32)> {
     let s = parser.stats;
-    let hundredths = [s.crit_chance, s.life_regen_pct, s.mana_regen_pct, s.es_regen_pct, s.life_leech, s.mana_leech];
+    let leech = s.leech.iter().flat_map(|own| own.of_type.into_iter().chain([own.of_damage, own.of_elements]));
+    let hundredths = [s.crit_chance, s.life_regen_pct, s.mana_regen_pct, s.es_regen_pct];
     let tenths = [s.life_regen, s.mana_regen, s.es_regen];
-    hundredths.map(|stat| (stat, 2)).into_iter().chain(tenths.map(|stat| (stat, 1))).collect()
+    hundredths.into_iter().chain(leech).map(|stat| (stat, 2)).chain(tenths.map(|stat| (stat, 1))).collect()
 }
 
 pub(crate) fn scaled(value: f64, scale: f64, digits: Option<i32>) -> f64 {

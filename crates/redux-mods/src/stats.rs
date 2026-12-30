@@ -1,8 +1,39 @@
-use crate::{CondId, StatId, StatInterner};
+use crate::{CondId, LeechStats, StatId, StatInterner, LEECHED};
 
 pub type DamageStatTable = [[StatId; 5]; 8];
 
 const DAMAGE_TYPES: [&str; 5] = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
+const RECOUPS: [&str; 28] = [
+    "LifeRecoup",
+    "ManaRecoup",
+    "EnergyShieldRecoup",
+    "PhysicalLifeRecoup",
+    "LightningLifeRecoup",
+    "ColdLifeRecoup",
+    "FireLifeRecoup",
+    "ChaosLifeRecoup",
+    "PhysicalManaRecoup",
+    "LightningManaRecoup",
+    "ColdManaRecoup",
+    "FireManaRecoup",
+    "ChaosManaRecoup",
+    "PhysicalEnergyShieldRecoup",
+    "LightningEnergyShieldRecoup",
+    "ColdEnergyShieldRecoup",
+    "FireEnergyShieldRecoup",
+    "ChaosEnergyShieldRecoup",
+    "DeflectedLifeRecoup",
+    "LoyaltyLifeRecoup",
+    "PhysicalDamagePreventedLifeRecoup",
+    "LightningDamagePreventedLifeRecoup",
+    "ColdDamagePreventedLifeRecoup",
+    "FireDamagePreventedLifeRecoup",
+    "ChaosDamagePreventedLifeRecoup",
+    "PhysicalDamageMitigatedLifePseudoRecoup",
+    "PhysicalDamageMitigatedManaPseudoRecoup",
+    "PhysicalDamageMitigatedEnergyShieldPseudoRecoup",
+];
+
 const EXPLODE_TYPES: [&str; 6] = ["Physical", "Lightning", "Cold", "Fire", "Chaos", "RandomElement"];
 const DAMAGE_SOURCES: [&str; 8] = ["Physical", "Lightning", "Cold", "Fire", "Chaos", "Elemental", "NonChaos", ""];
 
@@ -689,7 +720,12 @@ pub struct WellKnownStats {
     pub life_reserved: StatId,
     pub spell_block_max_is_block_max: StatId,
     pub spell_block_is_block: StatId,
-    pub any_recoup: StatId,
+    pub recoups: [StatId; RECOUPS.len()],
+    pub leech: [LeechStats; LEECHED.len()],
+    pub damage_leech: StatId,
+    pub immortal_ambition: StatId,
+    pub only_instant_life_leech: StatId,
+    pub mana_leech_recovers_es: StatId,
     pub es_applies_chaos: StatId,
     pub evasion_applies_chaos: StatId,
     pub es_applies_lightning: StatId,
@@ -874,6 +910,7 @@ pub struct WellKnownStats {
     pub life_leech: StatId,
     pub mana_leech: StatId,
     pub life_recoup: StatId,
+    pub loyalty_recoup: StatId,
     pub flask_life_recovery: StatId,
     pub flask_mana_recovery: StatId,
     pub flask_charges_gained: StatId,
@@ -1591,7 +1628,15 @@ impl WellKnownStats {
             Some(kind) => Some(self.explode_chance[EXPLODE_TYPES.iter().position(|k| *k == kind)?]),
             None => Some(self.explode[EXPLODE_TYPES.iter().position(|k| *k == kind)?]),
         };
-        self.ailment_gate(name).or_else(|| explosion(name.strip_prefix("Explode")?)).or_else(|| {
+        let recoup = || RECOUPS.iter().position(|recoup| *recoup == name).map(|at| self.recoups[at]);
+        let leech = || match name {
+            "DamageLeech" => Some(self.damage_leech),
+            "ImmortalAmbition" => Some(self.immortal_ambition),
+            "UnaffectedByNonInstantLifeLeech" => Some(self.only_instant_life_leech),
+            "ManaLeechRecoversEnergyShield" => Some(self.mana_leech_recovers_es),
+            _ => LEECHED.iter().zip(&self.leech).find_map(|(resource, stats)| stats.named(resource, name)),
+        };
+        self.ailment_gate(name).or_else(|| explosion(name.strip_prefix("Explode")?)).or_else(recoup).or_else(leech).or_else(|| {
             if !name.strip_suffix("Limit").unwrap_or(name).ends_with("AuraEffect") {
                 return None;
             }
@@ -2394,7 +2439,12 @@ impl WellKnownStats {
             life_reserved: i.intern("LifeReserved"),
             spell_block_max_is_block_max: i.intern("SpellBlockChanceMaxIsBlockChanceMax"),
             spell_block_is_block: i.intern("SpellBlockChanceIsBlockChance"),
-            any_recoup: i.intern("AnyRecoup"),
+            recoups: RECOUPS.map(|name| i.intern(name)),
+            leech: LEECHED.map(|resource| LeechStats::new(i, resource)),
+            damage_leech: i.intern("DamageLeech"),
+            immortal_ambition: i.intern("ImmortalAmbition"),
+            only_instant_life_leech: i.intern("UnaffectedByNonInstantLifeLeech"),
+            mana_leech_recovers_es: i.intern("ManaLeechRecoversEnergyShield"),
             es_applies_chaos: i.intern("EnergyShieldAppliesToChaosDamageTaken"),
             evasion_applies_chaos: i.intern("EvasionAppliesToChaosDamageTaken"),
             es_applies_lightning: i.intern("EnergyShieldAppliesToLightningDamageTaken"),
@@ -2579,6 +2629,7 @@ impl WellKnownStats {
             life_leech: i.intern("DamageLifeLeech"),
             mana_leech: i.intern("DamageManaLeech"),
             life_recoup: i.intern("LifeRecoup"),
+            loyalty_recoup: i.intern("LoyaltyLifeRecoup"),
             flask_life_recovery: i.intern("FlaskLifeRecovery"),
             flask_mana_recovery: i.intern("FlaskManaRecovery"),
             flask_charges_gained: i.intern("FlaskChargesGained"),

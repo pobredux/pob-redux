@@ -631,6 +631,7 @@ pub(crate) fn apply_global_auras_and_buffs(
     res.mercenary_curses = curse_slots.iter().filter(|(_, socket)| **socket == MERCENARY_CURSE).map(|(id, _)| (*id).to_string()).collect();
     let mark_slot = strongest_mark(build, skills, &skill_set.groups);
     let mut loyalty_share = 0.0f64;
+    let mut loyalty_recoup = 0.0f64;
     let linked: Vec<(usize, &redux_core::SocketGroup)> = skill_set
         .groups
         .iter()
@@ -1249,12 +1250,13 @@ pub(crate) fn apply_global_auras_and_buffs(
                     build.level,
                 );
                 let has_minion = build.game == Game::Poe1 || crate::minion::summons_minion(build, eff);
+                let first_loyal = loyalty_share <= 0.0;
                 for (stat_name, val) in sup_stats {
                     if stat_name == "support_loyalty_parent_damage_takes_%_from_companion_life" && has_minion {
                         loyalty_share = loyalty_share.max(val);
                     }
-                    if stat_name == "loyalty_%_of_redirected_damage_recouped_as_life_for_owner" && has_minion {
-                        mod_db.add(Modifier::new(s.any_recoup, ModType::Base, val).with_source(350_000));
+                    if stat_name == "loyalty_%_of_redirected_damage_recouped_as_life_for_owner" && has_minion && first_loyal {
+                        loyalty_recoup = val;
                     }
                     for m in skills.stat_mappings(sup.eff, &stat_name).unwrap_or(&[]) {
                         let lacks_shield = eff.has_skill_type("RequiresShield")
@@ -1514,6 +1516,11 @@ pub(crate) fn apply_global_auras_and_buffs(
                                 "SelfIgniteDuration" | "SelfElementalAilmentDuration" => {
                                     let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
                                     Some((s.enemy_self_ignite_duration, mty))
+                                }
+                                "SelfDamageLifeLeech" | "SelfDamageManaLeech" | "SelfLifeOnHit" | "SelfManaOnHit" => {
+                                    push_skill_mod(parser, mod_db, &format!("Enemy:{name}"), ty, scaled, *flags, *keyword_flags, &[], src_id);
+                                    applied_any = true;
+                                    None
                                 }
                                 "IgniteDpsAsBurningGround" => Some((s.ignite_as_ground, ModType::Override)),
                                 "PoisonDpsAsCausticGround" => Some((s.poison_as_ground, ModType::Override)),
@@ -2107,6 +2114,9 @@ pub(crate) fn apply_global_auras_and_buffs(
     if loyalty_share > 0.0 {
         let redirect = s.ally_redirects[redux_mods::Ally::Companion as usize];
         mod_db.add(Modifier::new(redirect, ModType::Base, loyalty_share).with_source(350_000));
+        if loyalty_recoup > 0.0 {
+            mod_db.add(Modifier::new(s.loyalty_recoup, ModType::Base, loyalty_recoup).with_source(350_000));
+        }
     }
     let summons_relics = skill_set
         .groups

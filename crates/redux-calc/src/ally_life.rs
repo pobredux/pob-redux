@@ -25,6 +25,11 @@ impl AllyLives {
         self.loyal_life + (life - self.loyal_life) * (1.0 - self.loyal_share / redirected).max(0.0)
     }
 
+    /// What companions with Loyalty take of the hits, in percent.
+    pub fn loyal_share(&self) -> f64 {
+        self.loyal_share
+    }
+
     pub(crate) fn resolve(
         mod_db: &ModDb,
         ctx: &EvalContext,

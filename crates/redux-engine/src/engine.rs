@@ -546,7 +546,10 @@ impl ReduxEngine {
         let mut recorded = RecordingBreakdown::default();
         let out = calculate(&base, &[], &mut recorded);
         let numbers = saved_numbers(self.game, &out, None);
-        let outputs = Outputs::new(&base, &out, &numbers, &recorded, &self.parser, engulfs_in_darkness(build));
+        let chosen_chill = build
+            .active_config_set_ref()
+            .is_some_and(|set| matches!(set.inputs.get("conditionEnemyChilled"), Some(redux_core::ConfigValue::Bool(true))));
+        let outputs = Outputs::new(&base, &out, &numbers, &recorded, &self.parser, engulfs_in_darkness(build), chosen_chill);
         CalcedView { base, out, outputs }
     }
 

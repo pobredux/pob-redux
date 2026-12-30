@@ -5,12 +5,14 @@ use redux_core::Game;
 use redux_mods::store::{LayeredModStore, BUFF_SOURCES, SKILL_SOURCES};
 use redux_mods::{BonusScope, EvalContext, ModFlags, ModParser, ModType, StatId};
 
+use crate::leech::{poe1, poe2, Hands, Leech, Pools};
 use crate::ActorOutputs;
 
 mod compared;
 mod degen;
 mod general;
 mod pools;
+mod recoup;
 mod skill;
 
 pub(crate) use compared::Shown;
@@ -168,7 +170,7 @@ const SHOWN: &[&str] = &[
 ];
 
 pub(crate) fn shown_stats() -> impl Iterator<Item = &'static str> {
-    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(general::RECOUP_MOVES).chain(skill::SHOWN).chain(degen::SHOWN).copied().chain(compared::names())
+    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).copied().chain(compared::names())
 }
 
 /// Reads the character's own modifiers by PoB name, without what counts for one skill only.
@@ -304,10 +306,29 @@ pub(crate) fn derived(base: &CalcedBase, known: &ActorOutputs, names: &ModParser
     if base.game == Game::Poe2 {
         general::darkness(&character, has_darkness_gem, &mut out);
     }
+    recoup::recoup(&character, base, &mut out);
     let lost = degen::degen(&character, base.game, &out);
     out.extend(lost.into_iter().flatten());
     skill::skill(&main_skill, base, &mut out);
     out
+}
+
+pub(crate) fn leech(base: &CalcedBase, known: &ActorOutputs, names: &ModParser, hands: Hands) -> Option<Leech> {
+    let character = Character {
+        names,
+        store: base.mod_db.overlay(&[]),
+        context: known.character_context.clone()?,
+        known,
+        for_skill: false,
+    };
+    let pools = Pools {
+        size: [known.get("Life")?, known.get("Mana")?, known.get("EnergyShield")?],
+        recovery: ["LifeRecoveryRate", "ManaRecoveryRate", "EnergyShieldRecoveryRate"].map(|name| character.scale(&[name])),
+    };
+    Some(match base.game {
+        Game::Poe1 => Leech::Poe1(Box::new(poe1::Leech::new(hands, pools))),
+        Game::Poe2 => Leech::Poe2(Box::new(poe2::Leech::new(hands, pools, base.rules.leech_resistance(base.enemy.level)))),
+    })
 }
 
 type Found = Vec<(&'static str, f64)>;
