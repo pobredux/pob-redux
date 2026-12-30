@@ -169,6 +169,7 @@ impl ReduxEngine {
                 ingest_config_options(&mut parser, &options);
             }
         }
+        parser.finish();
         let build = default_build(game, &tree);
         let boot_ms = t0.elapsed().as_millis();
         let pob_root = bases_dir.and_then(|dir| dir.parent()).and_then(|dir| dir.parent()).map(PathBuf::from);
