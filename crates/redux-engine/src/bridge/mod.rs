@@ -16,6 +16,7 @@ mod sidebar;
 mod leech_steps;
 mod recoup_steps;
 mod recovery_steps;
+mod reservation_rows;
 mod status_steps;
 mod steps;
 mod tables;

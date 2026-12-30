@@ -1,5 +1,5 @@
 use redux_calc::CalcedBase;
-use redux_core::{calcs_show_minion, Error, Game, Result};
+use redux_core::{calcs_show_minion, calcs_tab, Build, CalcsTab, Error, Game, Result};
 use redux_data::CalcSource;
 use redux_mods::store::SKILL_SOURCES;
 use redux_mods::{BonusScope, ModType, StatId};
@@ -18,11 +18,16 @@ pub const METHODS: &[(&str, Handler)] = &[
 ];
 
 fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
-    if params["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
+    let build = engine.current_build()?;
+    if params["actor"] == "minion" || calcs_show_minion(&build) {
         return Ok(answer);
     }
+    let build = match calcs_tab(&build) {
+        CalcsTab::Own(own) => *own,
+        _ => build,
+    };
     let view = engine.calcs_view()?;
-    let lists = Lists { engine, base: &view.base, actor: &view.outputs.player };
+    let lists = Lists { engine, build: &build, base: &view.base, actor: &view.outputs.player };
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     // Section numbers count the skill picker, which the layout file does not list.
     let section = params["section"].as_u64().and_then(|index| grid.sections.get(usize::try_from(index).ok()?.checked_sub(2)?));
@@ -38,11 +43,12 @@ fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) 
 }
 
 fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
-    if params["actor"] == "minion" || answer["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
+    let build = engine.current_build()?;
+    if params["actor"] == "minion" || answer["actor"] == "minion" || calcs_show_minion(&build) {
         return Ok(answer);
     }
     let view = engine.sidebar_view()?;
-    let lists = Lists { engine, base: &view.base, actor: &view.outputs.player };
+    let lists = Lists { engine, build: &build, base: &view.base, actor: &view.outputs.player };
     write_parts(&lists, &mut answer);
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     let cells = grid.sections.iter().flat_map(|section| &section.parts).flat_map(|part| &part.rows).flat_map(|row| &row.cells);
@@ -54,13 +60,13 @@ fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) ->
 #[cfg(test)]
 pub(crate) fn shown_steps(engine: &ReduxEngine, key: &str) -> Option<Vec<String>> {
     let view = engine.sidebar_view().unwrap();
-    steps(&Lists { engine, base: &view.base, actor: &view.outputs.player }, key)
+    steps(&Lists { engine, build: &engine.current_build().unwrap(), base: &view.base, actor: &view.outputs.player }, key)
 }
 
 #[cfg(test)]
 pub(crate) fn shown_table(engine: &ReduxEngine, key: &str) -> Option<Vec<Value>> {
     let view = engine.sidebar_view().unwrap();
-    tables::rows(&Lists { engine, base: &view.base, actor: &view.outputs.player }, key)
+    tables::rows(&Lists { engine, build: &engine.current_build().unwrap(), base: &view.base, actor: &view.outputs.player }, key)
 }
 
 fn is_modifier_table(section: &Value) -> bool {
@@ -176,7 +182,8 @@ fn is_passive(source: u32) -> bool {
 }
 
 pub(super) struct Lists<'a> {
-    engine: &'a ReduxEngine,
+    pub(super) engine: &'a ReduxEngine,
+    pub(super) build: &'a Build,
     pub(super) base: &'a CalcedBase,
     pub(super) actor: &'a ActorOutputs,
 }
@@ -285,11 +292,6 @@ impl Lists<'_> {
         }
     }
 
-    pub(super) fn is_configured(&self, input: &str) -> bool {
-        self.engine.current_build().is_ok_and(|build| build.active_config_set_ref().is_some_and(|set| set.inputs.contains_key(input)))
-    }
-
-    /// What the campaign takes away, and what levels and dexterity give.
     pub(super) fn is_checked(&self, input: &str) -> bool {
         self.chosen(input).is_some_and(|value| matches!(value, redux_core::ConfigValue::Bool(true)))
     }
@@ -307,6 +309,11 @@ impl Lists<'_> {
         config.inputs.get(input).or_else(|| config.placeholders.get(input)).cloned()
     }
 
+    pub(super) fn is_configured(&self, input: &str) -> bool {
+        self.engine.current_build().is_ok_and(|build| build.active_config_set_ref().is_some_and(|set| set.inputs.contains_key(input)))
+    }
+
+    /// What the campaign takes away, and what levels and dexterity give.
     fn added_by_level(&self, name: &str) -> Option<[f64; 2]> {
         let base = self.base;
         let accuracy = if base.game == Game::Poe2 { 6.0 } else { 2.0 };
