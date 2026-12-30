@@ -1341,7 +1341,7 @@ fn calculate_hand<B: BreakdownSink>(
 
     let es_equal_life_pct = store.sum(ModType::Base, s.es_equal_to_life_pct, &ctx, sink);
     let energy_shield = if es_equal_life_pct > 0.0 {
-        (life * es_equal_life_pct / 100.0).round()
+        (life * (es_equal_life_pct / 100.0)).ceil()
     } else {
         raw_energy_shield
     };
