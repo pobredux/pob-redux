@@ -1,10 +1,11 @@
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
+use rayon::prelude::*;
 use redux_calc::{
-    calculate, ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars, CalcOutput, CalcedBase, SkillInput,
+    calculate, ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars, CalcOutput, CalcedBase, ItemChange,
+    SkillInput, SwapBase,
 };
 use redux_core::{
     parse_build_xml, share_code, write_build_xml, BackendMode, Build, EngineBackend, Error, Game,
@@ -23,17 +24,19 @@ struct EngineState {
     base: Option<CalcedBase>,
     output: Option<CalcOutput>,
     numbers: Option<SavedNumbers>,
+    swaps: Option<Arc<SwapBase>>,
 }
 
 impl EngineState {
     fn new(build: Build) -> Self {
-        Self { build, base: None, output: None, numbers: None }
+        Self { build, base: None, output: None, numbers: None, swaps: None }
     }
 
     fn build_changed(&mut self) {
         self.base = None;
         self.output = None;
         self.numbers = None;
+        self.swaps = None;
     }
 }
 
@@ -59,6 +62,7 @@ pub struct ReduxEngine {
     interner: StatInterner,
     parser: ModParser,
     state: Mutex<EngineState>,
+    workers: OnceLock<Option<rayon::ThreadPool>>,
     started: Instant,
     pub boot_ms: u128,
 }
@@ -139,6 +143,7 @@ impl ReduxEngine {
             interner,
             parser,
             state: Mutex::new(EngineState::new(build)),
+            workers: OnceLock::new(),
             started: t0,
             boot_ms,
         })
@@ -178,6 +183,7 @@ impl ReduxEngine {
             interner,
             parser,
             state: Mutex::new(EngineState::new(build)),
+            workers: OnceLock::new(),
             started: t0,
             boot_ms,
         })
@@ -327,6 +333,42 @@ impl ReduxEngine {
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
         Ok(self.ensure_numbers(&mut st))
+    }
+
+    fn swap_base(&self) -> Result<Arc<SwapBase>> {
+        let mut st = self.state.lock().map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        if let Some(swaps) = &st.swaps {
+            return Ok(swaps.clone());
+        }
+        let bases = (!self.bases.is_empty()).then_some(&self.bases);
+        let swaps = Arc::new(SwapBase::new(&st.build, Some(self.tree_for_build(&st.build)), bases, &self.skills));
+        st.swaps = Some(swaps.clone());
+        Ok(swaps)
+    }
+
+    /// The stats of the open build after each change, calculated in parallel. The open build stays as it is.
+    pub fn numbers_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<SavedNumbers>>> {
+        let swaps = self.swap_base()?;
+        let tree = self.tree_for_build(swaps.build());
+        let attrs = self.base_attrs_for(swaps.build());
+        let bases = (!self.bases.is_empty()).then_some(&self.bases);
+        let unusable_before = self.game == Game::Poe1 && self.compile(swaps.build(), tree, attrs).skill.unusable;
+        let calculated = |change: &ItemChange| {
+            let build = swaps.with(*change, Some(tree), bases)?;
+            let base = self.compile(&build, tree, attrs);
+            if self.game == Game::Poe1 && base.skill.unusable && !unusable_before {
+                return Err(Error::Backend("the main skill cannot be used after the change".into()));
+            }
+            let out = calculate(&base, &[], &mut NoopBreakdown);
+            let full = full_dps.then(|| self.full_dps(&build)).flatten();
+            Ok(saved_numbers(self.game, &out, full.as_ref()))
+        };
+        // Calculations recurse; a default 2 MB stack is too small for the largest builds.
+        let pool = || rayon::ThreadPoolBuilder::new().stack_size(16 * 1024 * 1024).build().ok();
+        match self.workers.get_or_init(pool) {
+            Some(pool) => Ok(pool.install(|| changes.par_iter().map(calculated).collect())),
+            None => Ok(changes.iter().map(calculated).collect()),
+        }
     }
 
     pub fn set_build(&self, build: Build) -> Result<()> {

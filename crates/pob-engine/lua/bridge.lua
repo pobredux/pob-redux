@@ -8303,9 +8303,144 @@ end
 
 -- The misc calculator returns only its output; PoB's cache still holds the skill it came from.
 function itemUtil.calculatedSkill(output)
+	local own = itemUtil.overlaid[output] or output
 	for _, entry in pairs(GlobalCache.cachedData.CALCULATOR) do
-		if entry.Env and entry.Env.player.output == output then return entry.ActiveSkill end
+		if entry.Env and entry.Env.player.output == own then return entry.ActiveSkill end
 	end
+end
+
+-- For the native engine: what a method would ask PoB's calculator for, and its answer with other numbers in the outputs.
+itemUtil.overlaid = setmetatable({}, { __mode = "k" })
+
+function itemUtil.withCalculator(calcFunc, calcBase, mainOutput, method, params)
+	local tab = build.calcsTab
+	local own, ownMain = tab.miscCalculator, tab.mainOutput
+	tab.miscCalculator, tab.mainOutput = { calcFunc, calcBase }, mainOutput
+	local ok, result = pcall(M[method], params)
+	tab.miscCalculator, tab.mainOutput = own, ownMain
+	if not ok then error(result, 0) end
+	return result
+end
+
+function itemUtil.calcRequest(override)
+	local item = override.repItem or override.toggleFlask or override.toggleCharm or override.toggleTincture
+	local toggle = item ~= nil and item ~= override.repItem
+	local slotName = override.repSlotName
+	if toggle then
+		for name, slot in pairs(build.itemsTab.slots) do
+			if item.id and slot.selItemId == item.id and build.itemsTab.items[item.id] == item then slotName = name end
+		end
+	end
+	if override.repRune or override.addNodes or override.removeNodes then error("not an item change", 0) end
+	return { slot = opt(slotName), raw = item and item:BuildRaw() or null, toggle = toggle, respecs = override.spec ~= nil }
+end
+
+M.calc_requests = function(p)
+	ensureBuild()
+	local requests = array({})
+	local _, base = build.calcsTab:GetMiscCalculator()
+	itemUtil.withCalculator(function(override)
+		requests[#requests + 1] = itemUtil.calcRequest(override or {})
+		return setmetatable({}, { __index = base })
+	end, base, build.calcsTab.mainOutput, p.method, p.params)
+	return { requests = requests, fullDps = base.FullDPS ~= nil }
+end
+
+function itemUtil.overlayOutput(output, numbers)
+	local function same(a, b) return math.abs(a - b) <= 1e-9 * math.max(math.abs(a), math.abs(b)) end
+	local function merged(own, stats)
+		local out = copyTable(own, true)
+		for stat, value in pairs(stats) do
+			if own[stat] ~= nil and not (type(own[stat]) == "number" and same(own[stat], value)) then out[stat] = value end
+		end
+		-- PoB hides a row whose stat equals another, so stats that were equal must stay equal.
+		for _, stat in ipairs(itemUtil.DERIVED_DPS) do
+			if own[stat] ~= nil and stats[stat] == nil then
+				for _, source in ipairs({ "TotalDPS", "TotalDotDPS", "BleedDPS", "IgniteDPS", "PoisonDPS", "CombinedDPS" }) do
+					if own[stat] == own[source] then
+						out[stat] = out[source]
+						break
+					end
+				end
+			end
+		end
+		if own.CombinedDPS and own.CombinedDPS == (own.TotalDPS or 0) + (own.TotalDot or 0) then
+			out.CombinedDPS = (out.TotalDPS or 0) + (out.TotalDot or 0)
+		end
+		return out
+	end
+	local out = merged(output, numbers.player)
+	if output.Minion then out.Minion = merged(output.Minion, numbers.minion) end
+	itemUtil.overlaid[out] = output
+	return out
+end
+
+M.calc_with = function(p)
+	ensureBuild()
+	local calcFunc, base = build.calcsTab:GetMiscCalculator()
+	local asked = 0
+	return itemUtil.withCalculator(function(...)
+		asked = asked + 1
+		local numbers = p.results[asked]
+		if not numbers then error("the native engine did not calculate change " .. asked, 0) end
+		return itemUtil.overlayOutput(calcFunc(...), numbers)
+	end, itemUtil.overlayOutput(base, p.base), itemUtil.overlayOutput(build.calcsTab.mainOutput, p.base), p.method, p.params)
+end
+
+itemUtil.DERIVED_DPS = { "WithDotDPS", "WithBleedDPS", "WithIgniteDPS", "WithPoisonDPS", "WithImpaleDPS", "TotalDot", "TotalPoisonDPS",
+	"TotalIgniteDPS", "CausticGroundDPS", "BurningGroundDPS" }
+
+itemUtil.OUTPUT_STATS = { "TotalDPS", "Speed", "CritChance", "CritMultiplier", "HitChance", "BleedDPS", "IgniteDPS", "TotalDotDPS",
+	"CombinedDPS", "FullDPS", "FullDotDPS", "ManaCost", "LifeCost", "Str", "Dex", "Int", "TotalEHP", "PhysicalMaximumHitTaken",
+	"FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken", "Life", "LifeUnreserved",
+	"LifeRegenRecovery", "Mana", "ManaUnreserved", "ManaRegenRecovery", "EnergyShield", "EnergyShieldRegenRecovery", "Ward", "Evasion",
+	"Armour", "EffectiveMovementSpeedMod", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "ImpaleDPS", "AverageHit",
+	"PoisonDPS", "Spirit" }
+
+-- PoE1's tooltip rebuilds the passive tree for a jewel that changes it; the functions are local to its item tab.
+function itemUtil.jewelSpec(slot, item)
+	if IS_POE2 or not slot.nodeId then return nil end
+	local found = {}
+	for i = 1, 200 do
+		local name, value = debug.getupvalue(build.itemsTab.AddItemStatDifferences, i)
+		if not name then break end
+		found[name] = value
+	end
+	local changes = found.itemChangesPassiveTree
+	if not changes or not (changes(item) or changes(build.itemsTab.items[slot.selItemId])) then return nil end
+	return found.buildSpecForJewelComparison(build.itemsTab, slot, item)
+end
+
+-- The build's stats with one slot's item removed or replaced. params: { swaps = { { slot, raw } } }; without swaps, every worn item removed.
+M.item_outputs = function(p)
+	ensureBuild()
+	local tab = build.itemsTab
+	local calcFunc, base = build.calcsTab:GetMiscCalculator()
+	local swaps = p and p.swaps
+	if type(swaps) ~= "table" then
+		swaps = {}
+		for _, slot in ipairs(tab.orderedSlots) do
+			if (slot.selItemId or 0) ~= 0 and itemUtil.slotAvailable(slot) then swaps[#swaps + 1] = { slot = slot.slotName } end
+		end
+	end
+	local function stats(output)
+		local out = {}
+		for _, stat in ipairs(itemUtil.OUTPUT_STATS) do out[stat] = opt(tonumber(output[stat])) end
+		return out
+	end
+	local function both(output) return { player = stats(output), minion = output.Minion and stats(output.Minion) or null } end
+	local outputs, skipped = array({}), array({})
+	for _, swap in ipairs(swaps) do
+		local slot = tab.slots[swap.slot]
+		local item = type(swap.raw) == "string" and new("Item"):Item(swap.raw) or nil
+		if not slot or not itemUtil.slotAvailable(slot) or type(swap.raw) == "string" and not (item.base and tab:IsItemValidForSlot(item, swap.slot)) then
+			skipped[#skipped + 1] = swap.slot
+		else
+			local output = calcFunc({ repSlotName = swap.slot, repItem = item, spec = itemUtil.jewelSpec(slot, item) })
+			outputs[#outputs + 1] = { slot = swap.slot, raw = item and item:BuildRaw() or null, stats = both(output) }
+		end
+	end
+	return { base = both(base), outputs = outputs, skipped = skipped, fullDps = base.FullDPS ~= nil }
 end
 
 -- Scores an item in a slot with PoB's misc calculator; the build keeps none of it.

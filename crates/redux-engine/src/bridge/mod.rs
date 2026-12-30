@@ -1,5 +1,6 @@
 //! Bridge methods the native engine answers. One file per area; PoB answers every method not listed here.
 
+mod items;
 mod sidebar;
 
 use redux_core::Result;
@@ -7,15 +8,20 @@ use serde_json::Value;
 
 use crate::ReduxEngine;
 
+/// Asks PoB for the answer to a bridge method.
+pub type Ask<'a> = &'a dyn Fn(&str, &Value) -> Result<Value>;
+
 #[derive(Clone, Copy)]
 pub enum Handler {
     /// Answers without PoB.
     Native(fn(&ReduxEngine, &Value) -> Result<Value>),
     /// Takes PoB's answer and puts the native numbers in it.
     Overlay(fn(&ReduxEngine, &Value, Value) -> Result<Value>),
+    /// Asks PoB for the parts it needs.
+    Asking(fn(&ReduxEngine, &Value, Ask) -> Result<Value>),
 }
 
-const AREAS: &[&[(&str, Handler)]] = &[sidebar::METHODS];
+const AREAS: &[&[(&str, Handler)]] = &[items::METHODS, sidebar::METHODS];
 
 pub fn handler(method: &str) -> Option<Handler> {
     AREAS.iter().copied().flatten().find(|(name, _)| *name == method).map(|&(_, handler)| handler)
