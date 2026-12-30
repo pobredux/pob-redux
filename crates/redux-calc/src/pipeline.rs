@@ -4056,10 +4056,10 @@ fn calculate_hand<B: BreakdownSink>(
     let accuracy_check = if base.game == Game::Poe2 { accuracy_hit_chance } else { 1.0 };
     let fixed_crit = store.override_val(s.crit_chance, &ctx, sink).filter(|_| !never_crit);
     let mut crit_parts = None;
-    let raw_crit_chance = if never_crit {
+    let crit_before_accuracy = if never_crit {
         0.0
     } else if let Some(chance) = fixed_crit {
-        chance.clamp(0.0, 100.0) * if chance < 100.0 { accuracy_check } else { 1.0 }
+        chance.clamp(0.0, 100.0)
     } else {
         let sk_crit = if use_energy_blade {
             7.0
@@ -4089,8 +4089,10 @@ fn calculate_hand<B: BreakdownSink>(
         if B::RECORDS && chance <= cap && taken == 0.0 && !store.flag(s.spell_crit_eq_weapon, &ctx) {
             crit_parts = Some([sk_crit, base_c + added - sk_crit, 1.0 + inc_c / 100.0, more_c]);
         }
-        ((chance * 100.0).round() / 100.0).clamp(0.0, cap) * accuracy_check
+        ((chance * 100.0).round() / 100.0).clamp(0.0, cap)
     };
+    let always_crits = fixed_crit.is_some_and(|chance| chance >= 100.0);
+    let raw_crit_chance = crit_before_accuracy * if always_crits { 1.0 } else { accuracy_check };
     let lucky_crit = store.flag(s.crit_is_lucky, &ctx)
         || (skill.is_spell && store.flag(s.spell_crit_is_lucky, &ctx));
     let pre_bif_crit = if lucky_crit {
@@ -5559,6 +5561,7 @@ fn calculate_hand<B: BreakdownSink>(
         sink.hit_outputs([
             ("Accuracy", (accuracy_total + 1e-9).floor()),
             ("AccuracyHitChance", accuracy_hit_chance * 100.0),
+            ("PreEffectiveCritChance", crit_before_accuracy),
             ("CritChance", crit_chance),
             ("CritMultiplier", if never_crit { 0.0 } else { crit_multiplier }),
             ("CritEffect", 1.0 - crit_chance / 100.0 + crit_chance / 100.0 * crit_multiplier),
