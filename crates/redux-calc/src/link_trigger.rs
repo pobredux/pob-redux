@@ -176,8 +176,7 @@ fn event_of_item(group: &SocketGroup, build: &Build, eff: &GrantedEffectDef) -> 
 }
 
 fn worn_line(build: &Build, slot: Option<&str>, part: &str) -> Option<String> {
-    let worn = build.equipped_items();
-    let (_, item) = worn.iter().find(|(name, _)| slot.is_some_and(|slot| name.eq_ignore_ascii_case(slot)))?;
+    let item = build.equipped_in(slot?)?;
     item.all_mod_lines().map(|line| line.text.to_ascii_lowercase()).find(|line| line.contains(part))
 }
 

@@ -1,4 +1,4 @@
-use redux_core::{Build, Game, Gem, Item, SocketGroup};
+use redux_core::{contains_ignoring_case, Build, Game, Gem, Item, SocketGroup};
 use redux_data::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{normalize_numbers, GemProperty, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
@@ -111,8 +111,7 @@ impl<'a> GemRanker<'a> {
     fn item(&self, gem: &Gem) -> Option<&'a Item> {
         let home = gem.borrowed_from.as_ref().map(|from| from.slot.as_str());
         let slot = home.or(self.group.slot.as_deref()).filter(|s| !s.is_empty())?;
-        let equipped = self.build.equipped_items();
-        let find = |slot: &str| equipped.iter().find(|(s, _)| s.eq_ignore_ascii_case(slot)).map(|(_, item)| *item);
+        let find = |slot: &str| self.build.equipped_in(slot);
         find(slot).or_else(|| find(slot.strip_suffix(" Swap").filter(|_| self.build.game == Game::Poe1)?))
     }
 
@@ -228,10 +227,10 @@ impl<'a> GemRanker<'a> {
         let before_item = [level, quality];
         if let Some(item) = self.item(gem) {
             for line in item.all_mod_lines() {
-                let lower = line.text.trim().to_ascii_lowercase();
-                if !lower.contains(" of socketed ") {
+                if !contains_ignoring_case(&line.text, " of socketed ") {
                     continue;
                 }
+                let lower = line.text.trim().to_ascii_lowercase();
                 let (norm, nums) = normalize_numbers(&lower);
                 let Some(&v) = nums.first() else {
                     continue;

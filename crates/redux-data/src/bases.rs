@@ -11,12 +11,23 @@ const RENAMED_BASES: &str = include_str!("../data/renamed_bases_poe2.txt");
 pub struct ItemBaseIndex {
     by_name: FxHashMap<String, Vec<ItemBaseDef>>,
     names_desc: Vec<String>,
+    names_by_start: FxHashMap<[u8; 5], Vec<usize>>,
     cluster_notable_order: FxHashMap<String, u32>,
     pub timeless: std::sync::Arc<TimelessData>,
     pub runes: std::sync::Arc<RuneIndex>,
     pub affix_tags: std::sync::Arc<crate::AffixTags>,
     pub charm_empowerments: std::sync::Arc<FxHashMap<String, Vec<String>>>,
     pub boss_skills: std::sync::Arc<FxHashMap<String, crate::BossSkill>>,
+}
+
+fn names_by_start(names: &[String]) -> FxHashMap<[u8; 5], Vec<usize>> {
+    let mut out: FxHashMap<[u8; 5], Vec<usize>> = FxHashMap::default();
+    for (index, name) in names.iter().enumerate() {
+        if let Some(start) = name.as_bytes().first_chunk::<5>() {
+            out.entry(*start).or_default().push(index);
+        }
+    }
+    out
 }
 
 fn load_charm_empowerments(bases_dir: &Path) -> FxHashMap<String, Vec<String>> {
@@ -74,6 +85,7 @@ impl ItemBaseIndex {
             .unwrap_or_default();
         Ok(Self {
             by_name,
+            names_by_start: names_by_start(&names_desc),
             names_desc,
             cluster_notable_order,
             timeless: dir.parent().map(|data| TimelessData::load(data).into()).unwrap_or_default(),
@@ -125,12 +137,13 @@ impl ItemBaseIndex {
             return Some(exact.as_slice());
         }
         // Magic items carry prefix/suffix words around the base name (e.g. "Alchemist's Quicksilver Flask of the Cheetah").
-        for cand in &self.names_desc {
-            if cand.len() >= 5 && lower.contains(cand.as_str()) {
-                return self.by_name.get(cand).map(Vec::as_slice);
-            }
-        }
-        None
+        let starting_at = |at: usize| {
+            let rest = &lower.as_bytes()[at..];
+            let known = rest.first_chunk::<5>().and_then(|start| self.names_by_start.get(start)).map_or(&[][..], Vec::as_slice);
+            known.iter().copied().find(|&index| rest.starts_with(self.names_desc[index].as_bytes()))
+        };
+        let longest = (0..lower.len()).filter_map(starting_at).min()?;
+        self.by_name.get(&self.names_desc[longest]).map(Vec::as_slice)
     }
 
     pub fn len(&self) -> usize {

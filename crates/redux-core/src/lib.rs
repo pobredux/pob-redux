@@ -11,7 +11,7 @@ pub mod tree;
 
 pub use backend::{BackendMode, EngineBackend};
 pub use build::{
-    parse_build_xml, write_build_xml, BorrowedSocket, Build, ConfigSet, ConfigValue, CustomModBlock, Gem, ItemSet,
+    contains_ignoring_case, parse_build_xml, write_build_xml, BorrowedSocket, Build, ConfigSet, ConfigValue, CustomModBlock, Gem, ItemSet,
     MercenaryGroups, SavedDps, SavedNumbers, SkillSet, SocketGroup, Unread,
 };
 pub use build_xml::{BuildSummary, SpecSummary};

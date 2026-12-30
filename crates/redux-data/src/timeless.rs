@@ -138,6 +138,7 @@ pub struct TimelessData {
     dirs: Vec<PathBuf>,
     additions: Vec<LegionPassive>,
     nodes: Vec<LegionPassive>,
+    keystones: FxHashMap<String, usize>,
     node_index: FxHashMap<u32, (usize, usize)>,
     vaal_offsets: Vec<usize>,
     notable_count: usize,
@@ -234,6 +235,9 @@ impl TimelessData {
                 }
             }
         }
+        for (index, node) in out.nodes.iter().enumerate().filter(|(_, node)| node.id.contains("_keystone_")) {
+            out.keystones.entry(node.name.to_ascii_lowercase()).or_insert(index);
+        }
         out.read_node_index(&read("NodeIndexMapping.lua"));
         out
     }
@@ -274,10 +278,8 @@ impl TimelessData {
     }
 
     pub fn keystone_lines(&self, name: &str) -> Option<&[String]> {
-        self.nodes
-            .iter()
-            .find(|n| n.id.contains("_keystone_") && n.name.eq_ignore_ascii_case(name.trim()))
-            .map(|n| n.lines.as_slice())
+        let index = *self.keystones.get(&name.trim().to_ascii_lowercase())?;
+        self.nodes.get(index).map(|n| n.lines.as_slice())
     }
 
     pub fn passive_lines(&self, id: &str) -> Option<&[String]> {
