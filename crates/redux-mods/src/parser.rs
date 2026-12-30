@@ -1585,6 +1585,7 @@ impl ModParser {
             .or_else(|| self.parse_without_to(raw, source_id))
             .or_else(|| self.parse_spectre_line(raw, source_id))
             .or_else(|| self.parse_tribute_line(raw, source_id))
+            .or_else(|| self.parse_rolled_tag(raw, source_id))
             .unwrap_or(whole)
     }
 
@@ -1600,6 +1601,26 @@ impl ModParser {
         let mut inner = self.parse_single_line(base, source_id);
         inner.mods.iter_mut().for_each(|m| m.tags.push(tag));
         (!inner.mods.is_empty()).then_some(inner)
+    }
+
+    /// PoB's cache holds these wordings for a few rolls only.
+    fn parse_rolled_tag(&self, raw: &str, source_id: u32) -> Option<ParseResult> {
+        let lower = raw.trim().to_ascii_lowercase();
+        let (stat, ty, tags): (_, _, SmallVec<[ModTag; 2]>) = if let Some(rest) = lower.strip_prefix("recover ") {
+            let percent = rest.strip_suffix("% of mana when you kill an enemy during effect")?.parse().ok()?;
+            let mana = *self.resolve_pob_stat("Mana", None).first()?;
+            let used = ModTag::Condition { id: self.conds.using_flask, neg: false };
+            ("ManaOnKill", ModType::Base, smallvec::smallvec![ModTag::PercentStat { stat: mana, percent }, used])
+        } else {
+            let (amount, needed) = lower.strip_prefix("gain ")?.split_once(" rage when any life flask effect ends if you have at least ")?;
+            amount.parse::<f64>().ok()?;
+            let threshold = needed.strip_suffix(" strength")?.parse().ok()?;
+            let needs = ModTag::StatThreshold { stat: self.stats.str_stat, threshold, upper: false };
+            ("Condition:CanGainRage", ModType::Flag, smallvec::smallvec![needs])
+        };
+        let mut only = Modifier::new(*self.resolve_pob_stat(stat, None).first()?, ty, 1.0).with_source(source_id);
+        only.tags = tags;
+        Some(ParseResult { mods: smallvec::smallvec![only], recognized: true })
     }
 
     fn parse_spectre_line(&self, raw: &str, source_id: u32) -> Option<ParseResult> {

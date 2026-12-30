@@ -701,7 +701,14 @@ fn calculate_hand<B: BreakdownSink>(
     if let Some(cond) = base.mana_burn_possible {
         ctx.set_condition(cond, true);
     }
-    let gains_rage = store.flag(s.can_gain_rage, &ctx) || store.sum(ModType::Base, s.rage_regen, &ctx, sink) > 0.0;
+    let mut gains_rage = store.flag(s.can_gain_rage, &ctx) || store.sum(ModType::Base, s.rage_regen, &ctx, sink) > 0.0;
+    if !gains_rage {
+        let before = ctx.stat_value(s.str_stat);
+        let strength = store.calc_value(s.str_stat, base.base_str, &ctx, &mut NoopBreakdown).round();
+        ctx.set_stat_value(s.str_stat, strength);
+        gains_rage = store.flag(s.can_gain_rage, &ctx);
+        ctx.set_stat_value(s.str_stat, before);
+    }
     let min_rage = store.sum(ModType::Base, s.minimum_rage, &ctx, sink).clamp(0.0, max_rage);
     let rage_stacks = if !gains_rage {
         0.0

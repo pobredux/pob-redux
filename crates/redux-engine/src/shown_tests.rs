@@ -232,3 +232,19 @@ fn zealots_oath_says_where_excess_recovery_goes() {
         assert_eq!(steps.last().unwrap(), "Excess recovery applied to Energy Shield");
     }
 }
+
+#[test]
+fn rage_from_life_flasks_counts_at_any_roll() {
+    let rage = |line: &str| Sample { lines: &[line], ..Default::default() }.outputs()?.get("MaximumRage");
+    let Some(rolled) = rage("Gain 7 Rage when any Life Flask effect ends if you have at least 5 Strength") else { return };
+    assert_eq!(rolled, 30.0);
+    assert_eq!(rage("Gain 7 Rage when any Life Flask effect ends if you have at least 5000 Strength"), Some(0.0));
+}
+
+#[test]
+fn mana_on_kill_during_flasks_counts_at_any_roll() {
+    let lines = ["Recover 7% of Mana when you Kill an Enemy during Effect"];
+    let gained = |config: &str| Sample { game: POE1, lines: &lines, config, ..Default::default() }.outputs()?.get("ManaOnKill");
+    let Some(gained) = gained(r#"<Input name="conditionUsingFlask" boolean="true"/>"#) else { return };
+    assert!(gained > 0.0);
+}
