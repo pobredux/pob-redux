@@ -2,7 +2,13 @@ use std::path::Path;
 
 use rustc_hash::FxHashMap;
 
+use crate::skills::{read_stat_map, SkillModMapping};
+
 pub type MercenaryStats = FxHashMap<String, [f64; 3]>;
+
+pub(crate) fn load_mercenary_stat_map(data_dir: &Path) -> FxHashMap<String, Vec<SkillModMapping>> {
+    std::fs::read_to_string(data_dir.join("MercenaryBuildStatMap.lua")).map(|src| read_stat_map(&src)).unwrap_or_default()
+}
 
 pub(crate) fn load_mercenary_builds(data_dir: &Path) -> FxHashMap<String, MercenaryStats> {
     std::fs::read_to_string(data_dir.join("MercenaryBuilds.lua")).map(|src| parse(&src)).unwrap_or_default()

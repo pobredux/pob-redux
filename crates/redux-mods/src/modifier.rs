@@ -30,6 +30,7 @@ pub enum ModTag {
     Ramp { stat: StatId, from: (f32, f32), to: (f32, f32) },
     // Tags before this one are about the player, tags after it are about the minion.
     MinionSide,
+    AllySide,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]

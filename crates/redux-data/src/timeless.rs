@@ -134,6 +134,7 @@ struct LegionPassive {
 
 #[derive(Debug, Default)]
 pub struct TimelessData {
+    pub seeded: crate::SeededConquest,
     dirs: Vec<PathBuf>,
     additions: Vec<LegionPassive>,
     nodes: Vec<LegionPassive>,
@@ -214,7 +215,8 @@ impl TimelessData {
     pub fn load(data_dir: &Path) -> Self {
         let dir = data_dir.join("TimelessJewelData");
         let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
-        let mut out = Self { dirs: vec![dir.clone()], ..Self::default() };
+        let seeded = crate::SeededConquest::load(data_dir);
+        let mut out = Self { seeded, dirs: vec![dir.clone()], ..Self::default() };
         if let Some(root) = data_dir.parent() {
             if let Some(name) = root.file_name().and_then(|n| n.to_str()) {
                 out.dirs.push(root.with_file_name(format!("{name}-data")).join("Data/TimelessJewelData"));
@@ -276,6 +278,10 @@ impl TimelessData {
             .iter()
             .find(|n| n.id.contains("_keystone_") && n.name.eq_ignore_ascii_case(name.trim()))
             .map(|n| n.lines.as_slice())
+    }
+
+    pub fn passive_lines(&self, id: &str) -> Option<&[String]> {
+        self.nodes.iter().find(|n| n.id == id).map(|n| n.lines.as_slice())
     }
 
     pub fn is_empty(&self) -> bool {

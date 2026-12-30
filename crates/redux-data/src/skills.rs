@@ -61,7 +61,6 @@ impl GemInfo {
 impl GemInfo {
     pub fn is_type(&self, kind: &str) -> bool {
         let tag = |t: &str| self.tags.contains(t);
-        let name = self.name.to_ascii_lowercase();
         match kind {
             "all" => true,
             "elemental" => tag("fire") || tag("cold") || tag("lightning"),
@@ -72,16 +71,21 @@ impl GemInfo {
             }
             "non-vaal" => !tag("vaal"),
             "non-exceptional" => !tag("exceptional"),
-            "tamed companion" => name == "companion: {0}",
-            "summon spectre" => name == "spectre: {0}",
+            "tamed companion" => self.name.eq_ignore_ascii_case("companion: {0}"),
+            "summon spectre" => self.name.eq_ignore_ascii_case("spectre: {0}"),
             "reqStr" => self.attributes[0],
             "reqDex" => self.attributes[1],
             "reqInt" => self.attributes[2],
             _ => {
-                let base = name.strip_prefix("vaal ").unwrap_or(&name);
-                kind == name
-                    || kind == base
-                    || base.strip_prefix(kind).is_some_and(|rest| rest.starts_with(" of "))
+                let same = |text: Option<&str>, lower: &str| {
+                    text.is_some_and(|text| text.bytes().map(|b| b.to_ascii_lowercase()).eq(lower.bytes()))
+                };
+                let name = self.name.as_str();
+                let base = if same(name.get(..5), "vaal ") { &name[5..] } else { name };
+                let rest = || base.get(kind.len()..).filter(|_| same(base.get(..kind.len()), kind));
+                same(Some(name), kind)
+                    || same(Some(base), kind)
+                    || rest().is_some_and(|rest| same(rest.get(..4), " of "))
                     || tag("vaal")
                         && self
                             .secondary_granted_effect_id
@@ -229,9 +233,14 @@ pub struct MinionDef {
     pub weapon_type: Option<String>,
     pub damage_ignores_attack_speed: bool,
     pub hostile: bool,
+    pub mercenary: bool,
+    pub mana_per_level: f64,
+    pub accuracy_per_level: f64,
+    pub permanent_damage_penalty: f64,
     pub hidden: bool,
     pub skills: Vec<String>,
     pub mods: Vec<SkillModMapping>,
+    pub umbral_well_buff: Option<SkillModMapping>,
     pub player_buffs: Vec<SkillModMapping>,
     pub minion_buffs: Vec<SkillModMapping>,
 }
@@ -288,6 +297,9 @@ pub struct GrantedEffectDef {
     pub parts_dps_mult: Vec<f64>,
     pub base_mod_flags: Vec<String>,
     pub base_mods: Vec<SkillModMapping>,
+    pub mercenary: bool,
+    pub base_skill: Option<String>,
+    pub mercenary_supports: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -395,7 +407,7 @@ fn add_quality_stats(out: &mut FxHashMap<String, f64>, eff: &GrantedEffectDef, q
     }
 }
 
-fn type_expression_matches(expression: &[String], active: &GrantedEffectDef, with_minion_types: bool) -> bool {
+fn type_expression_matches(expression: &[String], has_type: impl Fn(&str) -> bool) -> bool {
     let mut stack: Vec<bool> = Vec::new();
     for token in expression {
         match token.as_str() {
@@ -411,10 +423,7 @@ fn type_expression_matches(expression: &[String], active: &GrantedEffectDef, wit
                 };
                 stack.push(!a);
             }
-            _ => stack.push(
-                active.has_skill_type(token)
-                    || with_minion_types && active.minion_skill_types.iter().any(|t| t == token),
-            ),
+            ty => stack.push(has_type(ty)),
         }
     }
     stack.contains(&true)
@@ -441,6 +450,11 @@ impl SkillModMapping {
 }
 
 impl GrantedEffectDef {
+    /// The player skill whose rules a mercenary's skill follows, or its own id.
+    pub fn rule_id(&self) -> &str {
+        self.base_skill.as_deref().unwrap_or(&self.id)
+    }
+
     pub fn has_skill_type(&self, ty: &str) -> bool {
         self.skill_types.iter().any(|t| t == ty)
     }
@@ -463,48 +477,37 @@ impl GrantedEffectDef {
 
     pub fn accepts_socketed(&self, active: &GrantedEffectDef) -> bool {
         !active.from_item
-            && type_expression_matches(&self.require_skill_types, active, false)
-            && !type_expression_matches(&self.exclude_skill_types, active, false)
-    }
-
-    /// A copy with only what `can_support` reads; a full copy drags every gem level along.
-    pub fn for_support_checks(&self) -> Self {
-        Self {
-            id: self.id.clone(),
-            support: self.support,
-            skill_types: self.skill_types.clone(),
-            minion_skill_types: self.minion_skill_types.clone(),
-            ignore_minion_types: self.ignore_minion_types,
-            base_flags: self.base_flags.clone(),
-            require_skill_types: self.require_skill_types.clone(),
-            exclude_skill_types: self.exclude_skill_types.clone(),
-            weapon_types: self.weapon_types.clone(),
-            cannot_be_supported: self.cannot_be_supported,
-            from_item: self.from_item,
-            ..Self::default()
-        }
+            && type_expression_matches(&self.require_skill_types, |ty| active.has_skill_type(ty))
+            && !type_expression_matches(&self.exclude_skill_types, |ty| active.has_skill_type(ty))
     }
 
     pub fn can_support(&self, game: Game, active: &GrantedEffectDef) -> bool {
-        !active.cannot_be_supported
-            && !type_expression_matches(&self.exclude_skill_types, active, false)
-            && (game == Game::Poe2 || self.shares_weapon_type(active))
-            && (self.require_skill_types.is_empty()
-                || type_expression_matches(&self.require_skill_types, active, !self.ignore_minion_types)
-                || game == Game::Poe2 && self.supports_totem_using(active))
+        self.can_support_as(game, active, &active.skill_types)
     }
 
-    fn supports_totem_using(&self, active: &GrantedEffectDef) -> bool {
-        active.has_skill_type("UsedByTotem") && !active.from_item && {
-            let mut summoning = active.for_support_checks();
-            summoning.skill_types.push("SummonsTotem".to_string());
-            type_expression_matches(&self.require_skill_types, &summoning, !self.ignore_minion_types)
+    /// As `can_support`, with the skill types `active` has once other supports added theirs.
+    pub fn can_support_as(&self, game: Game, active: &GrantedEffectDef, types: &[String]) -> bool {
+        if self.mercenary || active.mercenary {
+            return !active.cannot_be_supported && active.mercenary_supports.contains(&self.id);
         }
+        let has = |ty: &str| types.iter().any(|t| t == ty);
+        let has_or_minion = |ty: &str| has(ty) || !self.ignore_minion_types && active.minion_skill_types.iter().any(|t| t == ty);
+        let supports_totem_using = || {
+            has("UsedByTotem")
+                && !active.from_item
+                && type_expression_matches(&self.require_skill_types, |ty| ty == "SummonsTotem" || has_or_minion(ty))
+        };
+        !active.cannot_be_supported
+            && !type_expression_matches(&self.exclude_skill_types, has)
+            && (game == Game::Poe2 || self.shares_weapon_type(active, has("SkillGrantedBySupport")))
+            && (self.require_skill_types.is_empty()
+                || type_expression_matches(&self.require_skill_types, has_or_minion)
+                || game == Game::Poe2 && supports_totem_using())
     }
 
-    fn shares_weapon_type(&self, active: &GrantedEffectDef) -> bool {
+    fn shares_weapon_type(&self, active: &GrantedEffectDef, granted_by_support: bool) -> bool {
         self.weapon_types.is_empty()
-            || active.weapon_types.is_empty() && active.has_skill_type("SkillGrantedBySupport")
+            || active.weapon_types.is_empty() && granted_by_support
             || self.weapon_types.iter().any(|ty| active.weapon_types.contains(ty))
     }
 
@@ -589,6 +592,7 @@ pub struct SkillDatabase {
     pub monster_armour: Vec<f64>,
     pub monster_evasion: Vec<f64>,
     pub mercenary_builds: FxHashMap<String, crate::MercenaryStats>,
+    pub mercenary_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
     pub skill_type_ids: FxHashMap<String, u32>,
     gem_by_effect: FxHashMap<String, String>,
     gem_by_variant: FxHashMap<String, String>,
@@ -600,6 +604,7 @@ impl SkillDatabase {
         let mut db = Self {
             skill_type_ids: crate::config_options::load_skill_type_ids(&data_dir.join("Global.lua"))?,
             mercenary_builds: crate::mercenary_builds::load_mercenary_builds(data_dir),
+            mercenary_stat_map: crate::mercenary_builds::load_mercenary_stat_map(data_dir),
             ..Self::default()
         };
         let gems_path = data_dir.join("Gems.lua");
@@ -667,6 +672,24 @@ impl SkillDatabase {
                 for eff in parse_skills_lua(&src) {
                     db.effects.insert(eff.id.clone(), eff);
                 }
+            }
+        }
+        if let Ok(src) = std::fs::read_to_string(skills_dir.join("mercenary.lua")) {
+            for eff in crate::mercenary_skills::read_mercenary_skills(&src, &db.effects, &db.global_stat_map) {
+                let gem = GemInfo {
+                    id: format!("Mercenary/{}", eff.id),
+                    name: eff.name.clone(),
+                    game_id: "Mercenary".to_string(),
+                    variant_id: Some(eff.id.clone()),
+                    granted_effect_id: eff.id.clone(),
+                    is_support: eff.support,
+                    tags: ["mercenary", if eff.support { "support" } else { "grants_active_skill" }].map(str::to_string).into_iter().collect(),
+                    ..Default::default()
+                };
+                db.gem_by_variant.insert(eff.id.clone(), gem.id.clone());
+                db.gem_by_effect.insert(eff.id.clone(), gem.id.clone());
+                db.gems_by_id.insert(gem.id.clone(), gem);
+                db.effects.insert(eff.id.clone(), eff);
             }
         }
         Ok(db)
@@ -1673,6 +1696,10 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     Some((lvl, row))
 }
 
+pub(crate) fn read_stat_map(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
+    parse_stat_map_block(src, true)
+}
+
 fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<SkillModMapping>> {
     let mut map: FxHashMap<String, Vec<SkillModMapping>> = FxHashMap::default();
     let mut current_key: Option<String> = None;
@@ -2542,18 +2569,28 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             }
         } else if let Some(inner) = line.strip_prefix("mod(") {
             m.mods.extend(call_arguments(inner).and_then(|args| parse_mod_call(&format!("{args})"))));
+        } else if let Some(call) = line.strip_prefix("umbralWellBuff = mod(") {
+            m.umbral_well_buff = parse_mod_call(call);
         } else if let Some(v) = extract_str_field(line, "weaponType1 = \"") {
             m.weapon_type = Some(v);
         } else if line == "baseDamageIgnoresAttackSpeed = true," {
             m.damage_ignores_attack_speed = true;
         } else if line == "hostile = true," {
             m.hostile = true;
+        } else if line == "mercenary = true," {
+            m.mercenary = true;
         } else if let Some(v) = extract_str_field(line, "name = \"") {
             m.name = v;
         } else if let Some(v) = extract_num_field(line, "life = ") {
             m.life = v;
         } else if let Some(v) = extract_num_field(line, "lifePerLevel = ") {
             m.life_per_level = Some(v);
+        } else if let Some(v) = extract_num_field(line, "manaPerLevel = ") {
+            m.mana_per_level = v;
+        } else if let Some(v) = extract_num_field(line, "accuracyPerLevel = ") {
+            m.accuracy_per_level = v;
+        } else if let Some(v) = extract_num_field(line, "permanentDamagePenalty = ") {
+            m.permanent_damage_penalty = v;
         } else if let Some(v) = extract_str_field(line, "lifeScaling = \"") {
             m.life_scaling = Some(v);
         } else if let Some(v) = extract_num_field(line, "energyShield = ") {

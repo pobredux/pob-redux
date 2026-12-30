@@ -1,6 +1,6 @@
 use redux_core::{Build, Game, Gem, Item, SocketGroup};
 use redux_data::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillModMapping};
-use redux_mods::{normalize_numbers, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
+use redux_mods::{normalize_numbers, GemProperty, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
 use crate::skill_scope::{accepted_supports, SupportGem, best_of_each, compatible_supports};
 
@@ -176,6 +176,9 @@ impl<'a> GemRanker<'a> {
         let (ctx, mod_db) = self.home.map_or((ctx, mod_db), |home| (&home.ctx, &home.mod_db));
         let info = self.gem_info(gem, eff);
         let store = mod_db.overlay(&[]);
+        if eff.mercenary {
+            return GemRank { level: gem.level, quality: 0.into() };
+        }
         if gem.imbued {
             return GemRank {
                 level: gem.level,
@@ -188,7 +191,8 @@ impl<'a> GemRanker<'a> {
         let (level, quality) = self.granted_rank(gem, eff, ctx).unwrap_or((gem.level, gem.quality));
         let mut level = f64::from(level) + f64::from(gem.corrupt_level);
         let mut quality = f64::from(quality);
-        for property in &self.parser.gem_properties {
+        let granted = |property: &&GemProperty| !mod_db.slice(property.stat).is_empty();
+        for property in self.parser.gem_properties.iter().filter(granted) {
             let v = store.sum(ModType::Base, property.stat, ctx, &mut NoopBreakdown);
             if v == 0.0 || !property.keywords.iter().all(|k| (k == "corrupted" && gem.corrupted) || self.matches(info, eff, k)) {
                 continue;

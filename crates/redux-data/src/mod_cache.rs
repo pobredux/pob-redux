@@ -33,6 +33,7 @@ pub enum CachedTag {
     SkillName { names: Vec<String>, neg: bool },
     Item(CachedItemTest),
     MinionSide,
+    AllySide,
     Unsupported,
 }
 
@@ -388,6 +389,13 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                 inner.tags.splice(0..0, tags);
                 Some(inner)
             }
+            "MercenaryModifier" if inner.name.starts_with("Minion:") => None,
+            "MercenaryModifier" => {
+                inner.name.insert_str(0, "Mercenary:");
+                tags.push(CachedTag::MinionSide);
+                inner.tags.splice(0..0, tags);
+                Some(inner)
+            }
             "ArchonGrant" => {
                 inner.name.insert_str(0, "ArchonGrant:");
                 Some(inner)
@@ -499,6 +507,9 @@ fn ally_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
         return None;
     }
     let mut shared = as_minion_modifier(fields)?;
+    if let Some(side) = shared.tags.iter_mut().find(|tag| matches!(tag, CachedTag::MinionSide)) {
+        *side = CachedTag::AllySide;
+    }
     if let Some(pool) = reserved {
         shared.tags.insert(0, CachedTag::PerStat { stat: format!("{pool}Reserved"), div: 1.0, limit: None });
     }

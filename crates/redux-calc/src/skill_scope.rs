@@ -256,29 +256,28 @@ const BLADE_ERUPTION: &str = "SupportBladeEruptionPlayer";
 const BURIED_BLADES: &str = "CreatesBuriedBlades";
 
 pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: &[&GrantedEffectDef]) -> Vec<bool> {
-    let mut active = eff.for_support_checks();
+    let mut types = std::borrow::Cow::Borrowed(eff.skill_types.as_slice());
     let creates_blades = eff.has_skill_type(BURIED_BLADES);
-    let accepts = |sup: &GrantedEffectDef, active: &GrantedEffectDef| {
+    let accepts = |sup: &GrantedEffectDef, types: &[String]| {
         if sup.id != BLADE_ERUPTION {
-            return sup.can_support(game, active);
+            return sup.can_support_as(game, eff, types);
         }
-        let mut before = active.clone();
-        before.skill_types.retain(|ty| ty != BURIED_BLADES || creates_blades);
-        GrantedEffectDef { ignore_minion_types: true, ..sup.for_support_checks() }.can_support(game, &before)
+        let before: Vec<String> = types.iter().filter(|&ty| ty != BURIED_BLADES || creates_blades).cloned().collect();
+        GrantedEffectDef { ignore_minion_types: true, ..sup.clone() }.can_support_as(game, eff, &before)
     };
     loop {
-        let known = active.skill_types.len();
+        let known = types.len();
         for sup in candidates {
-            if accepts(sup, &active) {
+            if accepts(sup, &types) {
                 for ty in &sup.add_skill_types {
-                    if !active.has_skill_type(ty) {
-                        active.skill_types.push(ty.clone());
+                    if !types.contains(ty) {
+                        types.to_mut().push(ty.clone());
                     }
                 }
             }
         }
         // PoB's PoE1 code only ever makes one pass, so gem order matters there.
-        if game == Game::Poe1 || active.skill_types.len() == known {
+        if game == Game::Poe1 || types.len() == known {
             break;
         }
     }
@@ -289,7 +288,7 @@ pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: 
     candidates
         .iter()
         .enumerate()
-        .map(|(index, sup)| !replaced(index) && accepts(sup, &active))
+        .map(|(index, sup)| !replaced(index) && accepts(sup, &types))
         .collect()
 }
 

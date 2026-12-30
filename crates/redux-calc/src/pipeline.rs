@@ -2840,7 +2840,9 @@ fn calculate_hand<B: BreakdownSink>(
         (own_action_speed / use_time.max(1e-9) / sequential_time).max(0.05)
     };
     let mut use_interval = 0.0;
-    let base_eff_speed = if skill.cooldown > 0.0 {
+    let base_eff_speed = if skill.fixed_cast_time {
+        skill.base_speed
+    } else if skill.cooldown > 0.0 {
         let cdr_inc = store.sum(ModType::Inc, s.cooldown_recovery, &ctx, sink)
             + if skill.is_grenade {
                 store.sum(ModType::Inc, s.grenade_cdr, &ctx, sink)
@@ -3116,6 +3118,10 @@ fn calculate_hand<B: BreakdownSink>(
             }
             HitCadence::Casts(casts) if skill.min_channel_time > 0.0 => {
                 1.0 / (casts / speed.max(1e-9)).max(skill.min_channel_time)
+            }
+            HitCadence::Casts(casts) if base.game == Game::Poe1 && use_interval > 0.0 => {
+                let hit_time = casts / speed.max(1e-9);
+                1.0 / if skill.is_triggered { hit_time.max(use_interval) } else { hit_time + use_interval }
             }
             HitCadence::Casts(casts) => speed / casts,
             HitCadence::OwnCooldown if use_interval > 0.0 => 1.0 / use_interval,
@@ -3985,7 +3991,7 @@ fn calculate_hand<B: BreakdownSink>(
     let raw_crit_chance = if never_crit {
         0.0
     } else if let Some(chance) = fixed_crit {
-        chance.clamp(0.0, 100.0)
+        chance.clamp(0.0, 100.0) * if chance < 100.0 { accuracy_check } else { 1.0 }
     } else {
         let sk_crit = if use_energy_blade {
             7.0
@@ -4706,7 +4712,13 @@ fn calculate_hand<B: BreakdownSink>(
                 dps_mult: own_dps_mult / skill.mirage_count * dps_mod * brand_attached_mult,
                 copies: skill.mirage_count,
                 totems: totem_count,
-                ignite_pace: if skill.own_interval > 0.0 { (1.0 / (skill.own_interval * speed)).min(1.0) } else { 1.0 },
+                ignite_pace: if skill.own_interval > 0.0 {
+                    (1.0 / (skill.own_interval * speed)).min(1.0)
+                } else if use_interval > 0.0 && hit_rate_for_dps > speed && !throws_traps && !throws_mines && !skill.fixed_cast_time {
+                    speed / hit_rate_for_dps
+                } else {
+                    1.0
+                },
                 duration_mult: 1.0 / expiry.max(0.25),
             }
             .evaluate(
@@ -5131,7 +5143,7 @@ fn calculate_hand<B: BreakdownSink>(
             elemental: false,
             resist: eff_enemy_chaos_res,
             taken: s.enemy_chaos_taken,
-            taken_inc: if base.game == Game::Poe1 { withered_inc } else { 0.0 },
+            taken_inc: if base.game == Game::Poe1 { wither_hit_inc } else { 0.0 },
             dps_mult: if base.game == Game::Poe1 { 1.0 } else { skill_dps_mult },
         },
         SkillDot {
@@ -5142,7 +5154,7 @@ fn calculate_hand<B: BreakdownSink>(
             elemental: false,
             resist: eff_enemy_chaos_res,
             taken: s.enemy_chaos_taken,
-            taken_inc: if base.game == Game::Poe1 { withered_inc } else { 0.0 },
+            taken_inc: if base.game == Game::Poe1 { wither_hit_inc } else { 0.0 },
             dps_mult: if base.game == Game::Poe1 { skill_more } else { 1.0 },
         },
     ];
@@ -5282,7 +5294,7 @@ fn calculate_hand<B: BreakdownSink>(
     let cull_mult = 1.0 / (1.0 - cull_pct / 100.0) / (1.0 - life_reserved / 100.0);
     let eff_hit_dps = if skill.no_hit_damage { 0.0 } else { hit_dps };
     let eff_avg_hit = if skill.no_hit_damage { 0.0 } else { average_hit };
-    let raw_combined = if skill.show_average && (eff_hit_dps > 0.0 || skill.no_use_time) {
+    let raw_combined = if skill.show_average {
         (eff_avg_hit + copied_damage + eff_hit_dps * summoned_copies / (1.0 + summoned_copies)) * cull_mult
     } else {
         (eff_hit_dps + total_dot_dps + mirage_dot_dps) * cull_mult

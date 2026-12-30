@@ -140,7 +140,8 @@ pub(crate) fn from_flasks(
             .iter()
             .map(|flask| {
                 let base = if is_life { flask.life } else { flask.mana };
-                scaled(rate_of(flask, base, is_life) * share, flask.effect, None)
+                let rate = rate_of(flask, base, is_life) * share;
+                if flask.effect == 1.0 { rate } else { scaled(rate, flask.effect, None) }
             })
             .fold(0.0, f64::max)
     };

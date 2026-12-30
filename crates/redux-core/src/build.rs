@@ -77,6 +77,8 @@ pub struct BorrowedSocket {
     pub place_in_group: usize,
 }
 
+const CALL_MERCENARY: &str = "CallMercenary";
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct SocketGroup {
     pub id: u32,
@@ -89,9 +91,17 @@ pub struct SocketGroup {
     pub main_active_skill: u32,
     pub excluded_weapon_sets: [bool; 3],
     pub keeps_own_level: bool,
+    #[serde(default)]
+    pub mercenary: bool,
     pub gems: Vec<Gem>,
     #[serde(default)]
     pub unread: Unread,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct MercenaryGroups {
+    pub groups: Vec<SocketGroup>,
+    pub chosen: Option<usize>,
 }
 
 impl SocketGroup {
@@ -161,6 +171,8 @@ pub struct Build {
     pub spectres: Vec<String>,
     pub beasts: Vec<String>,
     #[serde(skip)]
+    pub mercenary_groups: Option<MercenaryGroups>,
+    #[serde(skip)]
     pub weapon_sets_settled: bool,
     /// Set for trial changes: the passives stay as listed, and each filled socket keeps these steps to the class start.
     #[serde(skip)]
@@ -219,6 +231,7 @@ impl Build {
             party_auras: String::new(),
             spectres: Vec::new(),
             beasts: Vec::new(),
+            mercenary_groups: None,
             weapon_sets_settled: false,
             settled_distances: None,
             item_order: Vec::new(),
@@ -255,6 +268,74 @@ impl Build {
     pub fn main_group_index(&self) -> usize {
         let groups = self.active_skill_set_ref().map_or(0, |set| set.groups.len());
         (self.main_socket_group as usize).min(groups).saturating_sub(1)
+    }
+
+    /// True when a hired mercenary uses skills of its own.
+    pub fn mercenary_fights(&self) -> bool {
+        let groups = self.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+        let calls = |gem: &Gem| gem.enabled && gem.skill_id == CALL_MERCENARY;
+        groups.iter().any(|group| group.mercenary && group.enabled)
+            && groups.iter().any(|group| !group.mercenary && group.enabled && group.gems.iter().any(calls))
+    }
+
+    /// The build with the mercenary's socket groups set apart from the player's.
+    pub fn without_mercenary_skills(&self) -> std::borrow::Cow<'_, Self> {
+        let calls = |group: &SocketGroup| {
+            group.gems.iter().any(|gem| gem.skill_id == CALL_MERCENARY)
+                && group.gems.iter().all(|gem| gem.skill_id == CALL_MERCENARY || gem.skill_id.starts_with("Support"))
+        };
+        let hired = self.active_skill_set_ref().is_some_and(|set| set.groups.iter().any(|group| group.mercenary));
+        if self.mercenary_groups.is_some() || !hired && !self.main_group_ref().is_some_and(calls) {
+            return std::borrow::Cow::Borrowed(self);
+        }
+        let mut own = self.clone();
+        let main = self.main_group_index();
+        let set = own.skill_sets.iter().position(|set| set.id == self.active_skill_set).unwrap_or(0);
+        let groups = &mut own.skill_sets[set].groups;
+        let mut fighting = self.mercenary_fights().then(MercenaryGroups::default);
+        if groups[main].mercenary || calls(&groups[main]) {
+            let first = groups.iter().position(|group| group.mercenary);
+            let leader = if groups[main].mercenary { Some(main) } else { first };
+            match (&mut fighting, leader) {
+                (Some(fighting), Some(leader)) => fighting.chosen = Some(leader),
+                _ => {
+                    let usable = groups.iter().position(|group| !group.mercenary && !calls(group));
+                    own.main_socket_group = usable.unwrap_or(main) as u32 + 1;
+                }
+            }
+        }
+        if let Some(fighting) = &mut fighting {
+            fighting.groups = groups.iter().map(|group| if group.mercenary { group.clone() } else { SocketGroup::default() }).collect();
+        }
+        for group in groups.iter_mut().filter(|group| group.mercenary) {
+            group.enabled = false;
+            group.include_in_full_dps = false;
+            group.gems.clear();
+        }
+        let chosen = fighting.as_ref().and_then(|fighting| fighting.chosen);
+        own.mercenary_groups = fighting;
+        std::borrow::Cow::Owned(match chosen {
+            Some(leader) => own.led_by_mercenary(leader, None),
+            None => own,
+        })
+    }
+
+    pub fn led_by_mercenary(&self, group: usize, skill: Option<u32>) -> Self {
+        let mut led = self.clone();
+        let Some(hired) = &mut led.mercenary_groups else { return led };
+        hired.chosen = Some(group);
+        if let (Some(group), Some(skill)) = (hired.groups.get_mut(group), skill) {
+            group.main_active_skill = skill;
+        }
+        let set = led.skill_sets.iter().position(|set| set.id == self.active_skill_set).unwrap_or(0);
+        let Some(set) = led.skill_sets.get_mut(set) else { return led };
+        let summons = |gem: &&Gem| gem.enabled && gem.skill_id == CALL_MERCENARY;
+        if let Some((index, own)) = set.groups.iter_mut().enumerate().find(|(_, own)| own.enabled && own.gems.iter().any(|gem| summons(&gem))) {
+            let skills = own.gems.iter().filter(|gem| gem.enabled && !gem.skill_id.starts_with("Support"));
+            own.main_active_skill = skills.take_while(|gem| !summons(gem)).count() as u32 + 1;
+            led.main_socket_group = index as u32 + 1;
+        }
+        led
     }
 
     pub fn main_group_ref(&self) -> Option<&SocketGroup> {
@@ -968,6 +1049,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "set2" => grp.excluded_weapon_sets[1] = v == "false",
                                 "set3" => third_set = Some(v == "true"),
                                 "removed" => in_removed_group = v == "true",
+                                "mercenary" => grp.mercenary = v == "true",
                                 "mainActiveSkill" => grp.main_active_skill = v.parse().unwrap_or(1),
                                 "imbuedSupport" if !v.is_empty() => grp.gems.push(Gem {
                                     name_spec: v,
@@ -1464,6 +1546,7 @@ fn write_group(w: &mut XmlOut, group: &SocketGroup, removed: bool) {
     w.some("slot", group.slot.as_ref());
     w.some("source", group.source.as_ref());
     w.some("imbuedSupport", group.gems.iter().find(|g| g.imbued).map(|g| &g.name_spec));
+    w.some("mercenary", group.mercenary.then_some(true));
     w.attrs(&group.unread.attrs);
     w.enter();
     for gem in group.gems.iter().filter(|g| !g.imbued) {
@@ -1713,6 +1796,26 @@ fn parse_masteries(raw: &str) -> Vec<(NodeId, u32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn keeps_mercenary_skills_apart_from_the_players() {
+        let xml = r#"<PathOfBuilding><Build level="90" mainSocketGroup="1"/><Skills activeSkillSet="1"><SkillSet id="1">
+<Skill enabled="true" mercenary="true"><Gem skillId="MercenaryCleave" enabled="true"/></Skill>
+<Skill enabled="true"><Gem skillId="CallMercenary" enabled="true"/></Skill>
+<Skill enabled="true"><Gem skillId="Cleave" enabled="true"/></Skill>
+</SkillSet></Skills></PathOfBuilding>"#;
+        let build = parse_build_xml(xml).unwrap();
+        assert!(build.mercenary_fights());
+        let own = build.without_mercenary_skills();
+        assert!(!own.mercenary_fights());
+        assert_eq!(own.main_group_index(), 1);
+        let hired = own.mercenary_groups.as_ref().unwrap();
+        assert_eq!(hired.chosen, Some(0));
+        assert_eq!(hired.groups[0].gems[0].skill_id, "MercenaryCleave");
+        assert!(hired.groups[2].gems.is_empty());
+        let saved = write_build_xml(&build, &SavedNumbers::default()).unwrap();
+        assert!(parse_build_xml(&saved).unwrap().mercenary_fights());
+    }
 
     #[test]
     fn round_trips_full_poe2_and_poe1_build_xml() {

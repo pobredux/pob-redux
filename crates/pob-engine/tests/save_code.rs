@@ -75,6 +75,11 @@ fn check_save(env: &str, resource: &str) {
     assert_eq!(std::fs::read_to_string(&out).unwrap(), written);
 
     engine.call("set_level", &json!({ "level": 42 })).unwrap();
+    let full = engine.call("save_build_xml", &Value::Null).unwrap()["xml"].clone();
+    for _ in 0..2 {
+        let quick = engine.call("save_build_xml", &json!({ "reuseItems": true })).unwrap()["xml"].clone();
+        assert_eq!(quick, full, "skipping unchanged items writes the same build");
+    }
     let expected = engine.call("get_build", &Value::Null).unwrap();
     assert_ne!(expected["level"], before["level"]);
     let saved = engine.call("save_build_file", &Value::Null).unwrap();

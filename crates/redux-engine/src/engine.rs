@@ -360,7 +360,12 @@ impl ReduxEngine {
             .state
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        self.calculates_mercenary(&st.build)?;
         Ok(self.ensure_numbers(&mut st))
+    }
+
+    fn calculates_mercenary(&self, build: &Build) -> Result<()> {
+        redux_calc::uncalculated_mercenary(build, &self.skills).map_or(Ok(()), |reason| Err(Error::Backend(reason.into())))
     }
 
     fn swap_base(&self) -> Result<Arc<SwapBase>> {
@@ -368,6 +373,7 @@ impl ReduxEngine {
         if let Some(swaps) = &st.swaps {
             return Ok(swaps.clone());
         }
+        self.calculates_mercenary(&st.build)?;
         let bases = (!self.bases.is_empty()).then_some(&self.bases);
         let swaps = Arc::new(SwapBase::new(&st.build, Some(self.tree_for_build(&st.build)), bases, &self.skills));
         st.swaps = Some(swaps.clone());
@@ -445,6 +451,7 @@ impl ReduxEngine {
             .state
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        self.calculates_mercenary(&st.build)?;
         Ok((st.build.clone(), st.generation))
     }
 

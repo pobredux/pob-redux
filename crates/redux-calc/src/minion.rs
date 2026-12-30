@@ -1,19 +1,20 @@
 use redux_core::{Build, Game, Gem, ItemSet, PassiveTree, SocketGroup};
 use redux_data::{HIDDEN_MINION, GrantedEffectDef, ItemBaseIndex, MinionDef, SkillDatabase, SkillModMapping, SkillModTag};
-use redux_mods::store::SKILL_SOURCES;
-use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModTag, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId};
+use redux_mods::store::{BUFF_SOURCES, SKILL_SOURCES};
+use redux_mods::{BreakdownSink, CondId, EvalContext, KeywordFlags, ModDb, ModTag, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId, WellKnownStats};
 use rustc_hash::FxHashMap;
 
 use crate::env::{CalcedBase, SlotDefence};
 use crate::gear_state::{squire_can_hold, Hands};
 use crate::gem_level::{highest_level_at, GemRanker};
 use crate::link_trigger::LinkTrigger;
+use crate::mercenary;
 use crate::skill_eval::{config_checked, config_number, push_skill_mod, resolve_main_active_skill, weapon_class_flags, LocalWeaponStats, ReservationSummary};
 use crate::skill_scope::scale_buff_value;
 use crate::{CalcOutput, SkillInput};
 
 const LIFE_TO_TOUGHNESS: &str = "combined_life_+%_instead_applies_%_to_monster_difficulty_tankiness_+%";
-const BASE_SOURCE: u32 = 800_000;
+pub(crate) const BASE_SOURCE: u32 = 800_000;
 const GUARDIAN_SOURCE: u32 = 720_000;
 const ITEM_SOURCES: std::ops::Range<u32> = 100_000..150_000;
 const FROM_SUMMONER_SKILL: u32 = 100_000;
@@ -82,6 +83,7 @@ pub struct MinionBase {
     pub hidden: Option<CondId>,
     pub life_adds_toughness: bool,
     pub claw_crit: [(StatId, StatId, ModType); 2],
+    pub mercenary: bool,
 }
 
 pub(crate) struct Summoning<'a> {
@@ -180,7 +182,10 @@ impl Summoning<'_> {
             .find(|kind| Some(kind.as_str()) == self.gem.skill_minion.as_deref())
             .or(kinds.first())?
             .to_string();
-        self.skills.minions.get(&kind)?;
+        let def = self.skills.minions.get(&kind)?;
+        if def.mercenary {
+            return mercenary::hire(self, kind);
+        }
         let level = if let Some(&offset) = self.data.get("minionPlayerLevelOffset") {
             (f64::from(self.build.level) + offset).max(1.0) as u32
         } else if self.data.contains_key("minionLevelIsEnemyLevel") {
@@ -230,7 +235,7 @@ impl Summoning<'_> {
         counts.map(|count| base + count * per_gem)
     }
 
-    fn gear(&self) -> Option<ItemSet> {
+    pub(crate) fn gear(&self) -> Option<ItemSet> {
         let worn = self.build.active_item_set_ref();
         let slots: Vec<&str> = if self.data.contains_key("minionUseBowAndQuiver") {
             vec!["Weapon 1", "Weapon 2"]
@@ -250,8 +255,17 @@ impl Summoning<'_> {
             let swapped = format!("{slot} Swap");
             set.slots.get(if second && slot.starts_with("Weapon") { swapped.as_str() } else { slot }).copied()
         };
-        let slots: FxHashMap<String, u32> =
+        let mut slots: FxHashMap<String, u32> =
             slots.into_iter().filter_map(|slot| Some((slot.to_string(), item_in(slot)?))).collect();
+        if self.eff.id == "CallMercenary" {
+            let jewels = set.slots.iter().filter_map(|(slot, id)| {
+                let (parent, socket) = slot.split_once(" Abyssal Socket ")?;
+                let held = parent.strip_suffix(" Swap").unwrap_or(parent);
+                let worn = !held.starts_with("Weapon") || second == parent.ends_with("Swap");
+                worn.then(|| (format!("{held} Abyssal Socket {socket}"), *id))
+            });
+            slots.extend(jewels);
+        }
         (!slots.is_empty()).then(|| ItemSet { id: 1, weapon_set: 1, slots, ..Default::default() })
     }
 }
@@ -395,6 +409,123 @@ fn unarmed_weapon(class: &str) -> LocalWeaponStats {
     }
 }
 
+pub(crate) struct Outfit {
+    pub mod_db: ModDb,
+    pub ctx: EvalContext,
+    pub worn: Option<CalcedBase>,
+    pub hands: Option<Hands>,
+}
+
+pub(crate) fn outfit(
+    build: &Build,
+    skills: &SkillDatabase,
+    parser: &ModParser,
+    (bases, tree): (Option<&ItemBaseIndex>, Option<&PassiveTree>),
+    summon: &MinionSummon,
+    player_ctx: &EvalContext,
+    enemy_level: u32,
+) -> Option<Outfit> {
+    let def = skills.minions.get(&summon.kind)?;
+    let summoner = skills.effects.get(&summon.summoner);
+    let s = parser.stats;
+    let checks_weapons = summoner.is_some_and(|eff| eff.minion_checks_weapons);
+    let gear = summon.gear.clone().map(|mut gear| {
+        let class = |id: &u32| build.items.get(id).and_then(|item| bases?.for_item(item)).map(|base| base.item_class.as_str());
+        gear.slots.retain(|slot, id| {
+            !checks_weapons || !slot.starts_with("Weapon") || class(id).is_some_and(|class| squire_can_hold(build.game, class))
+        });
+        gear
+    });
+    let gear = gear.map(|mut gear| {
+        gear.slots.retain(|slot, id| !def.mercenary || build.items.get(id).is_some_and(|item| mercenary::can_equip(build, tree, slot, item)));
+        gear
+    });
+    let hands = (checks_weapons || def.mercenary).then(|| {
+        let mut wearer = build.clone();
+        wearer.specs.clear();
+        wearer.item_sets = gear.iter().cloned().collect();
+        wearer.active_item_set = 1;
+        Hands::of_set(&wearer, None, bases, 1)
+    });
+    let worn = gear.as_ref().map(|gear| wear(gear, build, parser, bases, tree));
+    let mut ctx = worn.as_ref().map(|worn| worn.ctx.clone()).unwrap_or_default();
+    crate::env::set_repeat_condition(build, parser, &mut ctx);
+    if let Some(kind) = parser.cond_id(&format!("MinionType:{}", summon.kind)) {
+        ctx.set_condition(kind, true);
+    }
+    if let Some(hidden) = parser.cond_id(HIDDEN_MINION).filter(|_| def.hidden) {
+        ctx.set_condition(hidden, true);
+    }
+    if def.mercenary {
+        for stance in [parser.conds.blood_stance, parser.conds.sand_stance] {
+            ctx.set_condition(stance, false);
+        }
+    }
+    if summon.supports.iter().any(|gem| gem.skill_id == "SupportKurgalsLeashPlayer") {
+        ctx.set_condition(parser.conds.unholy_might, true);
+    }
+    ctx.set_condition(parser.conds.banner_planted, player_ctx.condition(parser.conds.banner_planted));
+    let enemy_conds = parser.enemy_conds();
+    for &id in &enemy_conds {
+        ctx.set_condition(id, player_ctx.condition(id));
+    }
+    ctx.set_stat_value(s.enemy_distance, player_ctx.stat_value(s.enemy_distance));
+
+    for (option, condition) in CONFIG_CONDITIONS {
+        if let Some(id) = parser.cond_id(condition).filter(|_| config_checked(build, option)) {
+            ctx.set_condition(id, true);
+        }
+    }
+
+    let mut mod_db = ModDb::default();
+    if let Some(worn) = &worn {
+        let mut shared_debuffs = if summon.summoner.starts_with("AnimateGuardian") { s.enemy_side().to_vec() } else { Vec::new() };
+        shared_debuffs.retain(|stat| ![s.enemy_fire_exposure, s.enemy_cold_exposure, s.enemy_lightning_exposure].contains(stat));
+        let own_mods = worn.mod_db.clone().into_modifiers().into_iter().filter(|m| {
+            [ITEM_SOURCES, KEYSTONE_SOURCES, SHRINE_SOURCES].iter().any(|own| own.contains(&m.source_id)) && m.stat.minion_stat().is_none() && !shared_debuffs.contains(&m.stat)
+        });
+        mod_db.extend(own_mods);
+    }
+    for (option, name, ty, value) in CONFIG_MODS {
+        if config_checked(build, option) && !(def.mercenary && option.starts_with("feedingFrenzy")) {
+            push_skill_mod(parser, &mut mod_db, name, ty, value, 0, 0, &[], BASE_SOURCE + 1);
+        }
+    }
+    if def.mercenary {
+        let accuracy = def.accuracy_per_level * f64::from(summon.level);
+        mod_db.add(Modifier::new(s.accuracy, ModType::Base, accuracy).with_source(BASE_SOURCE));
+        mercenary::add_own_mods(parser, build, skills, def, enemy_level, &mut ctx, &mut mod_db);
+    } else {
+        mod_db.add(Modifier::new(s.cannot_be_evaded, ModType::Flag, 1.0).with_source(BASE_SOURCE));
+    }
+    if let Some(id) = parser.cond_id("OnConsecratedGround") {
+        let regen = Modifier::new(s.life_regen_pct, ModType::Base, 5.0).with_source(BASE_SOURCE);
+        mod_db.add(regen.with_tag(ModTag::Condition { id, neg: false }));
+    }
+    add_chaotic_might(parser, &mut mod_db);
+    if build.game == Game::Poe2 && summon.monster {
+        let scaling = hidden_level_scaling(skills, summon.level);
+        push_skill_mod(parser, &mut mod_db, "Damage", "MORE", scaling, 0, 0, &[], BASE_SOURCE);
+    }
+    if build.game == Game::Poe2 {
+        let converted = def.energy_shield * 100.0;
+        push_skill_mod(parser, &mut mod_db, "LifeConvertToEnergyShield", "BASE", converted, 0, 0, &[], BASE_SOURCE);
+    }
+    for m in &def.mods {
+        if let SkillModMapping::Mod { name, value: Some(value), .. } = m {
+            if let Some(id) = name.strip_prefix("Condition:").and_then(|var| parser.cond_id(var)) {
+                ctx.set_condition(id, *value != 0.0);
+                continue;
+            }
+        }
+        if let SkillModMapping::Mod { name, ty, value: Some(value), flags, keyword_flags, tags, .. } = m {
+            push_skill_mod(parser, &mut mod_db, name, ty, *value, *flags, *keyword_flags, tags, BASE_SOURCE);
+        }
+    }
+
+    Some(Outfit { mod_db, ctx, worn, hands })
+}
+
 pub(crate) fn minion_base(
     player: &mut CalcedBase,
     build: &Build,
@@ -413,7 +544,7 @@ pub(crate) fn minion_base(
     let own_gem = socketed.get(skill_index);
     let natural = skill_index.checked_sub(socketed.len()).and_then(|index| known.get(index)).copied();
     let skill_id = own_gem.map(|gem| gem.skill_id.as_str()).or(natural).unwrap_or(fallback);
-    let idle = summon.socketed.is_some() && own_gem.is_none() && natural.is_none();
+    let idle = !def.mercenary && summon.socketed.is_some() && own_gem.is_none() && natural.is_none();
     let eff = skills.effects.get(skill_id)?;
     let summoner = skills.effects.get(&summon.summoner);
     let skill_level = if eff.levels.len() > 1 { highest_level_at(eff, summon.level) } else { 1 };
@@ -443,86 +574,15 @@ pub(crate) fn minion_base(
     own.skill_sets = vec![set];
 
     let s = parser.stats;
-    let checks_weapons = summoner.is_some_and(|eff| eff.minion_checks_weapons);
-    let gear = summon.gear.clone().map(|mut gear| {
-        let class = |id: &u32| build.items.get(id).and_then(|item| bases?.for_item(item)).map(|base| base.item_class.as_str());
-        gear.slots.retain(|slot, id| {
-            !checks_weapons || !slot.starts_with("Weapon") || class(id).is_some_and(|class| squire_can_hold(build.game, class))
-        });
-        gear
-    });
-    let hands = checks_weapons.then(|| {
-        let mut wearer = build.clone();
-        wearer.specs.clear();
-        wearer.item_sets = gear.iter().cloned().collect();
-        wearer.active_item_set = 1;
-        Hands::of_set(&wearer, None, bases, 1)
-    });
-    let worn = gear.as_ref().map(|gear| wear(gear, build, parser, bases, tree));
-    let mut ctx = worn.as_ref().map(|worn| worn.ctx.clone()).unwrap_or_default();
-    crate::env::set_repeat_condition(build, parser, &mut ctx);
-    if let Some(kind) = parser.cond_id(&format!("MinionType:{}", summon.kind)) {
-        ctx.set_condition(kind, true);
+    let Outfit { mut mod_db, mut ctx, worn, hands } = outfit(build, skills, parser, (bases, tree), summon, &player.ctx, player.combat.enemy_level)?;
+    if def.mercenary {
+        own = mercenary::fighting_build(build, skills, summon.level)?;
+        mercenary::use_skills(build, &own, skills, parser, hands.as_ref()?, player.enemy.is_boss, &[], &mut ctx, &mut mod_db);
+        let on_enemy = parser.stats.enemy_side();
+        let kept = std::mem::take(&mut mod_db).into_modifiers().into_iter().filter(|m| !on_enemy.contains(&m.stat) || !BUFF_SOURCES.contains(&m.source_id));
+        mod_db.extend(kept.collect::<Vec<_>>());
     }
-    if let Some(hidden) = parser.cond_id(HIDDEN_MINION).filter(|_| def.hidden) {
-        ctx.set_condition(hidden, true);
-    }
-    if summon.supports.iter().any(|gem| gem.skill_id == "SupportKurgalsLeashPlayer") {
-        ctx.set_condition(parser.conds.unholy_might, true);
-    }
-    ctx.set_condition(parser.conds.banner_planted, player.ctx.condition(parser.conds.banner_planted));
     let enemy_conds = parser.enemy_conds();
-    for &id in &enemy_conds {
-        ctx.set_condition(id, player.ctx.condition(id));
-    }
-    ctx.set_stat_value(s.enemy_distance, player.ctx.stat_value(s.enemy_distance));
-
-    for (option, condition) in CONFIG_CONDITIONS {
-        if let Some(id) = parser.cond_id(condition).filter(|_| config_checked(build, option)) {
-            ctx.set_condition(id, true);
-        }
-    }
-
-    let mut mod_db = ModDb::default();
-    if let Some(worn) = &worn {
-        let mut shared_debuffs = if summon.summoner.starts_with("AnimateGuardian") { s.enemy_side().to_vec() } else { Vec::new() };
-        shared_debuffs.retain(|stat| ![s.enemy_fire_exposure, s.enemy_cold_exposure, s.enemy_lightning_exposure].contains(stat));
-        let own_mods = worn.mod_db.clone().into_modifiers().into_iter().filter(|m| {
-            [ITEM_SOURCES, KEYSTONE_SOURCES, SHRINE_SOURCES].iter().any(|own| own.contains(&m.source_id)) && m.stat.minion_stat().is_none() && !shared_debuffs.contains(&m.stat)
-        });
-        mod_db.extend(own_mods);
-    }
-    for (option, name, ty, value) in CONFIG_MODS {
-        if config_checked(build, option) {
-            push_skill_mod(parser, &mut mod_db, name, ty, value, 0, 0, &[], BASE_SOURCE + 1);
-        }
-    }
-    mod_db.add(Modifier::new(s.cannot_be_evaded, ModType::Flag, 1.0).with_source(BASE_SOURCE));
-    if let Some(id) = parser.cond_id("OnConsecratedGround") {
-        let regen = Modifier::new(s.life_regen_pct, ModType::Base, 5.0).with_source(BASE_SOURCE);
-        mod_db.add(regen.with_tag(ModTag::Condition { id, neg: false }));
-    }
-    add_chaotic_might(parser, &mut mod_db);
-    if build.game == Game::Poe2 && summon.monster {
-        let scaling = hidden_level_scaling(skills, summon.level);
-        push_skill_mod(parser, &mut mod_db, "Damage", "MORE", scaling, 0, 0, &[], BASE_SOURCE);
-    }
-    if build.game == Game::Poe2 {
-        let converted = def.energy_shield * 100.0;
-        push_skill_mod(parser, &mut mod_db, "LifeConvertToEnergyShield", "BASE", converted, 0, 0, &[], BASE_SOURCE);
-    }
-    for m in &def.mods {
-        if let SkillModMapping::Mod { name, value: Some(value), .. } = m {
-            if let Some(id) = name.strip_prefix("Condition:").and_then(|var| parser.cond_id(var)) {
-                ctx.set_condition(id, *value != 0.0);
-                continue;
-            }
-        }
-        if let SkillModMapping::Mod { name, ty, value: Some(value), flags, keyword_flags, tags, .. } = m {
-            push_skill_mod(parser, &mut mod_db, name, ty, *value, *flags, *keyword_flags, tags, BASE_SOURCE);
-        }
-    }
-
     let mut combat = player.combat;
     combat.use_power_charges = config_checked(build, "minionsUsePowerCharges");
     combat.use_frenzy_charges = config_checked(build, "minionsUseFrenzyCharges");
@@ -550,7 +610,7 @@ pub(crate) fn minion_base(
     }
     let mut link = MinionLink { summoner, summon: None, socketed: own_gem.is_some() };
     let mut weapon = worn.as_ref().and_then(|worn| worn.main_weapon).or(unarmed).unwrap_or_else(|| natural_weapon(build.game, def, skills, summon));
-    if !summon.monster && player.mod_db.overlay(&[]).flag(parser.extra_stat("NonSpectreMinionsUseParentMainHandAttackTime"), &player.ctx) {
+    if !summon.monster && !def.mercenary && player.mod_db.overlay(&[]).flag(parser.extra_stat("NonSpectreMinionsUseParentMainHandAttackTime"), &player.ctx) {
         weapon.attack_rate = player.main_weapon.map(|own| own.attack_rate).filter(|&rate| rate > 0.0).unwrap_or(weapon.attack_rate);
     }
     let mut skill = resolve_main_active_skill(
@@ -581,7 +641,7 @@ pub(crate) fn minion_base(
     }
     skill.unusable |= idle;
     let summoner_db = player.mod_db.overlay(&[]);
-    if def.limit.is_some()
+    if def.umbral_well_buff.is_some()
         && summoner_db.flag(parser.stats.umbral_well, &player.ctx)
         && summoner_db.sum(ModType::Base, parser.stats.umbral_well_buff, &player.ctx, &mut NoopBreakdown) > 0.0
     {
@@ -597,6 +657,11 @@ pub(crate) fn minion_base(
     rules.life_base = base_life(build.game, def, skills, summon);
     rules.life_per_level = 0.0;
     rules.base_evasion = 0.0;
+    if def.mercenary {
+        rules.mana_base = 200.0;
+        rules.mana_per_level = def.mana_per_level;
+        rules.acc_per_level = 0.0;
+    }
     if build.game == Game::Poe1 {
         rules.base_crit_multiplier_pct = 130.0;
         rules.crit_ailment_dot_multi = 0.3;
@@ -661,7 +726,7 @@ pub(crate) fn minion_base(
     let shared_counts = parser.named_multiplier("GrandSpectrum").into_iter().collect();
     let guardian = summon.summoner.starts_with("AnimateGuardian") && summon.summoner != "AnimateGuardiansWeapon";
     let spectre = summon.summoner.starts_with("RaiseSpectre").then(|| crate::skill_eval::NOT_ON_CASTER + build.main_socket_group);
-    Some(MinionBase { base, enemy_conds, shared_counts, guardian, hostile: def.hostile, spectre, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness, claw_crit: [
+    Some(MinionBase { base, enemy_conds, shared_counts, guardian, hostile: def.hostile, spectre, companion, hidden: parser.cond_id(HIDDEN_MINION), life_adds_toughness: summon.life_adds_toughness, mercenary: def.mercenary, claw_crit: [
         (parser.extra_stat("ClawCritChanceAppliesToMinions"), parser.stats.crit_chance, ModType::Inc),
         (parser.extra_stat("ClawCritMultiplierAppliesToMinions"), parser.stats.crit_multiplier, ModType::Base),
     ] })
@@ -720,8 +785,8 @@ impl CalcedBase {
                 self.mod_db.add(Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE));
             }
         }
-        let rallied = summoner.reservation.rallied_minions;
-        let Some(weapon) = summoner.main_weapon.filter(|_| !weapon_sources.is_empty() || rallied.is_some()) else {
+        self.gain_rallied_damage(summoner);
+        let Some(weapon) = summoner.main_weapon.filter(|_| !weapon_sources.is_empty()) else {
             return;
         };
         let mut shares: Vec<(u32, f64)> = Vec::new();
@@ -734,32 +799,39 @@ impl CalcedBase {
                 None => shares.push((m.source_id, m.value)),
             }
         }
-        let added = [
-            (s.phys_min, weapon.phys_min),
-            (s.phys_max, weapon.phys_max),
-            (s.fire_min, weapon.fire_min),
-            (s.fire_max, weapon.fire_max),
-            (s.cold_min, weapon.cold_min),
-            (s.cold_max, weapon.cold_max),
-            (s.lightning_min, weapon.lightning_min),
-            (s.lightning_max, weapon.lightning_max),
-            (s.chaos_min, weapon.chaos_min),
-            (s.chaos_max, weapon.chaos_max),
-        ];
-        let added = added.into_iter().filter(|(_, damage)| *damage > 0.0);
-        if let Some(rally) = rallied {
-            self.mod_db.extend(added.clone().map(|(stat, damage)| {
-                let gained = scale_buff_value("Damage", damage * rally.weapon_damage_pct / 100.0, rally.effect);
-                Modifier::new(stat, ModType::Base, gained)
-                    .with_flags(ModFlags::empty(), KeywordFlags::ATTACK)
-                    .with_source(350_000)
-            }));
-        }
-        self.mod_db.extend(added.map(|(stat, damage)| {
+        self.mod_db.extend(weapon_damage(&s, weapon).map(|(stat, damage)| {
             let gained = shares.iter().map(|(_, share)| (damage * share / 100.0).ceil()).sum();
             Modifier::new(stat, ModType::Base, gained).with_source(BASE_SOURCE)
         }));
     }
+
+    fn gain_rallied_damage(&mut self, summoner: &CalcedBase) {
+        let Some((rally, weapon)) = summoner.reservation.rallied_minions.zip(summoner.main_weapon) else {
+            return;
+        };
+        self.mod_db.extend(weapon_damage(&summoner.stats, weapon).map(|(stat, damage)| {
+            let gained = scale_buff_value("Damage", damage * rally.weapon_damage_pct / 100.0, rally.effect);
+            Modifier::new(stat, ModType::Base, gained)
+                .with_flags(ModFlags::empty(), KeywordFlags::ATTACK)
+                .with_source(350_000)
+        }));
+    }
+}
+
+fn weapon_damage(s: &WellKnownStats, weapon: LocalWeaponStats) -> impl Iterator<Item = (StatId, f64)> {
+    let added = [
+        (s.phys_min, weapon.phys_min),
+        (s.phys_max, weapon.phys_max),
+        (s.fire_min, weapon.fire_min),
+        (s.fire_max, weapon.fire_max),
+        (s.cold_min, weapon.cold_min),
+        (s.cold_max, weapon.cold_max),
+        (s.lightning_min, weapon.lightning_min),
+        (s.lightning_max, weapon.lightning_max),
+        (s.chaos_min, weapon.chaos_min),
+        (s.chaos_max, weapon.chaos_max),
+    ];
+    added.into_iter().filter(|(_, damage)| *damage > 0.0)
 }
 
 pub(crate) struct SharedEnemy {
@@ -835,9 +907,10 @@ impl MinionBase {
         }
         let shared: Vec<StatId> = summoner.stats.enemy_side().to_vec();
         let enemy_mods = shared.iter().flat_map(|&stat| summoner.mod_db.slice(stat));
+        let hired = if self.mercenary { summoner.mod_db.mercenary_mods() } else { &[] };
         let added = overlay.iter().filter(|m| m.stat.minion_stat().is_some() || shared.contains(&m.stat));
         let (granted, mut settled): (Vec<Modifier>, Vec<Modifier>) =
-            summoner.mod_db.minion_mods().iter().filter(|m| !own_auras.contains(&m.source_id)).chain(enemy_mods).chain(added).filter_map(|m| m.settle(ctx)).partition(|m| m.stat.granted_condition().is_some());
+            summoner.mod_db.minion_mods().iter().filter(|m| !own_auras.contains(&m.source_id) && (!self.mercenary || m.reaches_allies())).chain(hired).chain(enemy_mods).chain(added).filter_map(|m| m.settle(ctx)).partition(|m| m.stat.granted_condition().is_some());
         for m in granted {
             if let Some(id) = m.stat.granted_condition().filter(|_| m.applies(&minion.ctx)) {
                 minion.ctx.set_condition(id, true);
@@ -845,7 +918,7 @@ impl MinionBase {
         }
         settled.sort_by_key(|m| !SKILL_SOURCES.contains(&m.source_id));
         for (flag, stat, ty) in self.claw_crit {
-            if summoner.mod_db.overlay(&[]).flag(flag, ctx) {
+            if !self.mercenary && summoner.mod_db.overlay(&[]).flag(flag, ctx) {
                 let on_claws = summoner.mod_db.slice(stat).iter().filter(|m| m.ty == ty && m.flags.contains(ModFlags::CLAW));
                 settled.extend(on_claws.filter_map(|m| m.settle(ctx)).map(|mut m| {
                     m.flags = ModFlags::empty();
@@ -877,7 +950,11 @@ impl MinionBase {
             let mods = std::mem::take(&mut minion.mod_db).into_modifiers();
             minion.mod_db.extend(mods.into_iter().filter(|m| m.stat != life || m.ty != ModType::Inc));
         }
-        minion.gain_from_summoner(summoner, ctx, self.companion);
+        if self.mercenary {
+            minion.gain_rallied_damage(summoner);
+        } else {
+            minion.gain_from_summoner(summoner, ctx, self.companion);
+        }
         minion.mod_db.single_skill_list = true;
         let overcap = s.fire_resist_overcap;
         let life_from_overcap =

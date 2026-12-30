@@ -1078,8 +1078,24 @@ M.open_for_tool = function(p)
 	return info
 end
 
-M.save_build_xml = function()
+-- `reuseItems` skips reading an item again when its text is unchanged since the last such save.
+M._savedItemText = setmetatable({}, { __mode = "k" })
+M.save_build_xml = function(p)
 	ensureBuild()
+	if p and p.reuseItems then
+		local items = build.itemsTab.items
+		for _, item in pairs(items) do
+			item.BuildAndParseRaw = function(self)
+				local raw = self:BuildRaw()
+				if raw ~= self.raw or raw ~= M._savedItemText[self] then self:ParseRaw(raw) end
+				M._savedItemText[self] = raw
+			end
+		end
+		local ok, xml = pcall(build.SaveDB, build, "code")
+		for _, item in pairs(items) do item.BuildAndParseRaw = nil end
+		if not ok then error(xml, 0) end
+		return { xml = xml, fileModified = null, unsaved = build.unsaved == true }
+	end
 	return { xml = build:SaveDB("code"), fileModified = build.__reduxFileModified or null, unsaved = build.unsaved == true }
 end
 

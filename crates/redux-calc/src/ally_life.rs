@@ -5,7 +5,7 @@ use redux_mods::{ALLIES, Ally, ModParser, ModType, NoopBreakdown};
 use crate::env::CalcedBase;
 use crate::meta_trigger::with_main_skill;
 use crate::pipeline::calculate;
-use crate::skill_eval::{active_candidates, config_choice, config_number, is_totem_support, socketed_item_supported_by_gems};
+use crate::skill_eval::{active_candidates, config_number, is_totem_support, socketed_item_supported_by_gems};
 
 const LOYALTY_STAT: &str = "support_loyalty_parent_damage_takes_%_from_companion_life";
 
@@ -113,16 +113,13 @@ impl AllyLives {
 }
 
 fn mercenary_life(build: &Build, tree: Option<&PassiveTree>, skills: &SkillDatabase) -> f64 {
-    const MAX_LEVEL: u32 = 84;
     let per_level = skills.minions.get("Mercenary").and_then(|def| def.life_per_level).unwrap_or(0.0);
-    let hidden = |stat: &str| {
-        let stats = skills.mercenary_builds.get(config_choice(build, "mercenaryBuild")?)?;
-        let [early, middle, late] = *stats.get(stat)?;
-        let level = f64::from(build.level.max(config_number(build, "enemyLevel").map_or(68, |level| level as u32).min(68)).clamp(24, MAX_LEVEL));
-        Some(if level > 68.0 { late.mul_add(level - 68.0, middle * (84.0 - level)) / 16.0 } else { middle.mul_add(level - 24.0, early * (68.0 - level)) / 44.0 }.floor())
-    };
+    let own_level = crate::mercenary::mercenary_level(build);
+    let enemy_level = config_number(build, "enemyLevel").map_or(68, |level| level as u32);
+    let known = crate::mercenary::mercenary_stats(build, skills, enemy_level);
+    let hidden = |stat: &str| known.get(stat).copied();
     let strength = hidden("base_strength").unwrap_or(0.0);
-    let base = (per_level * f64::from(build.level.clamp(1, MAX_LEVEL))).floor() + (strength / 2.0).floor();
+    let base = (per_level * f64::from(own_level)).floor() + (strength / 2.0).floor();
     let increased: f64 = tree
         .zip(build.active_spec_ref())
         .into_iter()

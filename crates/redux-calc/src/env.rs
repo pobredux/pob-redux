@@ -491,6 +491,7 @@ pub struct SkillInput {
     pub crossbow_reload_time: f64,
     pub crossbow_bolt_count: f64,
     pub fixed_attack_speed: bool,
+    pub fixed_cast_time: bool,
     pub use_time_override: f64,
     pub min_channel_time: f64,
     pub has_own_channel_time: bool,
@@ -685,6 +686,7 @@ impl Default for SkillInput {
             crossbow_reload_time: 0.0,
             crossbow_bolt_count: 1.0,
             fixed_attack_speed: false,
+            fixed_cast_time: false,
             use_time_override: 0.0,
             min_channel_time: 0.0,
             has_own_channel_time: false,
@@ -887,9 +889,10 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
-        let mut connected = Cow::Borrowed(build);
+        let own_skills = build.without_mercenary_skills();
+        let mut connected = Cow::Borrowed(&*own_skills);
         if !build.weapon_sets_settled {
-            connected = crate::passive_radius::without_orphans(build, tree);
+            connected = crate::passive_radius::without_orphans(&own_skills, tree);
         }
         crate::passive_radius::drop_items_the_tree_forbids(&mut connected, tree);
         if !build.weapon_sets_settled {
@@ -1736,7 +1739,6 @@ impl CalcedBase {
             }
         }
 
-        // PoB counts an empty main hand as an unarmed weapon beside the one in the off hand.
         let dual_wielding = has_weapon2_weapon;
         let mut ctx = EvalContext::with_flags(weapon_skill.flags, weapon_skill.keyword_flags);
         for (stat, count) in mastery_counts {
@@ -2299,6 +2301,8 @@ impl CalcedBase {
                 known_mana,
                 &mut mod_db,
             );
+            let hired = crate::mercenary::share_with_player(build, sk_db, parser, (bases, tree), enemy.is_boss, enemy.level, &reservation.mercenary_curses, &mut ctx, &mut mod_db);
+            reservation.exposures.extend(hired.into_iter().flatten());
             combat.self_chill = combat.self_chill.into_iter().chain(reservation.self_chill).reduce(f64::max);
             crate::pipeline::set_worn_defences(
                 &mut ctx,
@@ -3349,7 +3353,7 @@ fn apply_charm_buffs(
                     return false;
                 }
                 if m.ty != ModType::Flag {
-                    m.value = (m.value * scale).trunc();
+                    m.value = scale_mod_value(parser, m, scale);
                 }
                 true
             });
@@ -4062,10 +4066,17 @@ fn granted_to_allies(parser: &ModParser, line: &str, source: u32) -> smallvec::S
     }
     let mut mods = parser.parse_line(&format!("{ALLY_LINE}{line}"), source).mods;
     mods.retain(|m| m.stat.minion_stat().is_some());
+    for m in mods.iter_mut().filter(|m| !m.reaches_allies()) {
+        m.tags.retain(|tag| !matches!(tag, ModTag::MinionSide));
+        m.tags.push(ModTag::AllySide);
+    }
     mods
 }
 
 fn count_own_sockets(modifier: &mut Modifier, parser: &ModParser, item: &Item) {
+    if !modifier.tags.iter().any(|tag| matches!(tag, ModTag::Multiplier { .. })) {
+        return;
+    }
     for (letter, colour) in [('R', "Red"), ('G', "Green"), ('B', "Blue"), ('W', "White")] {
         let own = crate::cache_bridge::resolve_multiplier_stat(parser, &format!("{colour}SocketIn{{SlotName}}"));
         let is_own = |tag: &ModTag| matches!(tag, ModTag::Multiplier { stat, .. } if Some(*stat) == own);
@@ -4084,9 +4095,8 @@ fn count_own_gems(
     item: &Item,
     slot: &str,
 ) {
-    let (Some(skills), false) = (skills, modifier.tags.is_empty()) else {
-        return;
-    };
+    let counts = modifier.tags.iter().any(|tag| matches!(tag, ModTag::Multiplier { .. }));
+    let Some(skills) = skills.filter(|_| counts) else { return };
     for (place, colour) in ["Red", "Green", "Blue"].into_iter().enumerate() {
         let own = parser.named_multiplier(&format!("Socketed{colour}GemsIn{{SlotName}}"));
         let is_own = |tag: &ModTag| matches!(tag, ModTag::Multiplier { stat, .. } if Some(*stat) == own);
@@ -4269,7 +4279,7 @@ fn apply_party_effects(build: &Build, parser: &ModParser, ctx: &EvalContext, mod
         let scale = if unscalable { 1.0 } else { (effect.parse().unwrap_or(100.0) + inc) / 100.0 * more };
         for stat in parser.resolve_pob_stat(name, None) {
             let shared = Modifier::new(stat, ty, scale_buff_value(name, value, scale)).with_source(710_000);
-            mod_db.add(shared.clone().on_minion());
+            mod_db.add(shared.clone().on_ally());
             mod_db.add(shared);
         }
     }
@@ -4471,7 +4481,7 @@ fn apply_poe1_cluster_jewels(
             continue;
         }
         let size = ClusterSize::of_base(&jewel.base_name);
-        let Some(prefix) = cluster_subgraph_prefix(tree, socket_id, size.index()) else {
+        let Some(prefix) = cluster_subgraph_prefix(build, tree, socket_id, size.index()) else {
             continue;
         };
         let allocated = |position: u32| spec.allocated.contains(&(prefix + position));
@@ -4591,17 +4601,14 @@ pub(crate) fn cluster_links(
             continue;
         }
         let size = ClusterSize::of_base(&jewel.base_name);
-        let Some(prefix) = cluster_subgraph_prefix(tree, parent, size.index()) else {
+        let Some(prefix) = cluster_subgraph_prefix(build, tree, parent, size.index()) else {
             continue;
         };
         let cluster = ClusterLayout::read(jewel, size, tree, bases);
         let own = cluster.notable_positions.iter().chain(&cluster.small_positions).map(|&p| (p, prefix + p));
         let mut ring: Vec<(u32, u32)> = own.collect();
         ring.extend(size.socket_slots(cluster.sockets).into_iter().filter_map(|(position, slot)| {
-            let socket = tree.nodes().iter().find(|n| {
-                n.expansion_jewel.is_some_and(|e| e.parent == Some(parent) && e.index == slot)
-            })?;
-            Some((position, socket.id))
+            Some((position, cluster_socket(build, tree, parent, size, slot)?))
         }));
         ring.sort_unstable();
         let mut join = |a: u32, b: u32| {
@@ -4722,7 +4729,7 @@ impl Conquest {
         let tattoos = spec.node_overrides.iter().map(|(id, over)| (*id, over.text.clone())).collect();
         let mut found = Self { tattoos, ..Self::default() };
         if build.game == Game::Poe2 {
-            found.conquer_poe2(build, tree);
+            found.conquer_poe2(build, spec, tree, bases);
             return found;
         }
         let Some(data) = bases.map(|b| &b.timeless).filter(|d| !d.is_empty()) else {
@@ -4777,7 +4784,7 @@ impl Conquest {
         found
     }
 
-    fn conquer_poe2(&mut self, build: &Build, tree: &PassiveTree) {
+    fn conquer_poe2(&mut self, build: &Build, spec: &redux_core::PassiveSpec, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
         for (socket, item) in conquering_jewels(build) {
             if poe2_conqueror_keystone_stats(item).is_none() {
                 continue;
@@ -4788,6 +4795,7 @@ impl Conquest {
             };
             let (extra_attribute, extra_small) = (extra("Attribute"), extra("Small"));
             let by_abyss = item.all_mod_lines().any(|l| l.text.trim() == "Passives in radius are Conquered by the Abyssals");
+            let notables = bases.map(|b| seeded_notables(&b.timeless, spec, socket, item)).unwrap_or_default();
             for node in tree.nodes() {
                 let counts = matches!(node.kind, redux_core::NodeKind::Notable | redux_core::NodeKind::Normal);
                 if !counts || node.ascendancy.is_some() || tree.node_distance(node.id, socket).is_none_or(|d| d > POE2_CONQUEST_RADIUS) {
@@ -4799,6 +4807,10 @@ impl Conquest {
                     (true, true) => (false, vec!["+3 to Tribute".to_string()]),
                     (true, false) => (true, vec!["+5 to Tribute".to_string()]),
                 };
+                if let Some(seeded) = notables.get(&node.id).filter(|_| node.kind == redux_core::NodeKind::Notable) {
+                    self.nodes.insert(node.id, ConqueredNode { replaces: true, lines: seeded.clone() });
+                    continue;
+                }
                 if node.kind == redux_core::NodeKind::Normal {
                     lines.extend_from_slice(if is_attribute { &extra_attribute } else { &extra_small });
                 }
@@ -5298,17 +5310,40 @@ fn apply_radius_jewels(
     }
 }
 
-fn cluster_subgraph_prefix(tree: &PassiveTree, socket_id: u32, size_idx: u32) -> Option<u32> {
+fn socket_inside(tree: &PassiveTree, parent: u32, index: u8) -> Option<u32> {
+    let inside = |n: &&redux_core::Node| n.expansion_jewel.is_some_and(|e| e.parent == Some(parent) && e.index == index);
+    tree.nodes().iter().find(inside).map(|n| n.id)
+}
+
+fn cluster_socket(build: &Build, tree: &PassiveTree, parent: u32, size: ClusterSize, slot: u8) -> Option<u32> {
+    let direct = socket_inside(tree, parent, slot);
+    let held = tree.node_by_id(parent)?.expansion_jewel?.size;
+    if size.index() >= u32::from(held) {
+        return direct;
+    }
+    let smaller = socket_inside(tree, parent, 1).or_else(|| socket_inside(tree, parent, 0));
+    let downsized = smaller.and_then(|smaller| socket_inside(tree, smaller, slot));
+    // Builds saved before PoB matched the game keep the socket of the larger cluster.
+    let old_save = |id: &u32| build.active_spec_ref().is_some_and(|spec| spec.allocated.contains(id));
+    direct.filter(|id| old_save(id) && !downsized.is_some_and(|down| old_save(&down))).or(downsized)
+}
+
+fn cluster_subgraph_prefix(build: &Build, tree: &PassiveTree, socket_id: u32, size_idx: u32) -> Option<u32> {
     if socket_id >= 0x10000 {
         return Some((socket_id & !0x3F) | (size_idx << 4));
     }
     let mut cur = socket_id;
     let mut large_idx = None;
+    let from_small = tree.node_by_id(socket_id)?.expansion_jewel?.size == 0;
     let mut med_idx = 0u32;
     for _ in 0..4 {
         let node = tree.node_by_id(cur)?;
         let ej = node.expansion_jewel?;
         if ej.size == 2 {
+            let holds_medium = |(id, jewel): (u32, &Item)| id == cur && jewel.base_name.contains("Medium Cluster Jewel");
+            if cur != socket_id && from_small && build.active_jewels().into_iter().any(holds_medium) {
+                med_idx = 0;
+            }
             large_idx = Some(ej.index as u32);
             break;
         }
@@ -5339,6 +5374,38 @@ fn accumulate_poe2_affinity_tags(
     for stat in seen {
         *counts.entry(stat).or_insert(0.0) += 1.0;
     }
+}
+
+fn seeded_notables(
+    data: &redux_data::TimelessData,
+    spec: &redux_core::PassiveSpec,
+    socket: u32,
+    item: &Item,
+) -> rustc_hash::FxHashMap<u32, Vec<String>> {
+    let lines = || item.all_mod_lines().map(|line| line.text.trim().to_ascii_lowercase());
+    let jewel = lines().find_map(|line| {
+        let kind = match line.rsplit(' ').next()? {
+            "vorana" | "medved" | "olroth" => "kalguur",
+            "amanamu" | "kulemak" | "kurgal" | "tecrod" | "ulaman" => "abyss",
+            _ => return None,
+        };
+        Some((kind, line.split_whitespace().find_map(|word| word.parse::<u32>().ok())?))
+    });
+    let Some((kind, seed)) = jewel else {
+        return Default::default();
+    };
+    let desecrated: Vec<String> =
+        lines().filter_map(|line| line.strip_prefix("one conquered notable passive skill becomes ").map(str::to_string)).collect();
+    let version = spec.tree_version.as_deref().unwrap_or_default();
+    let notables = data.seeded.notables(version, kind, seed, socket, &desecrated).into_iter();
+    let with_lines = notables.filter_map(|(node, notable)| {
+        let lines = match notable {
+            redux_data::SeededNotable::Legion(id) => data.passive_lines(&id)?.to_vec(),
+            redux_data::SeededNotable::Desecrated(lines) => lines,
+        };
+        Some((node, lines))
+    });
+    with_lines.collect()
 }
 
 fn poe2_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {

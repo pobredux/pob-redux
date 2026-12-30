@@ -24,7 +24,7 @@ pub struct SwapBase {
 
 impl SwapBase {
     pub fn new(build: &Build, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) -> Self {
-        let mut settled = with_settled_weapon_sets(build, tree, bases, skills);
+        let mut settled = with_settled_weapon_sets(&build.without_mercenary_skills(), tree, bases, skills);
         let next_id = settled.items.keys().max().map_or(1, |id| id + 1);
         let sockets = settled.active_spec_ref().into_iter().flat_map(|spec| spec.jewel_sockets.values());
         let worn: FxHashSet<u32> = settled.item_sets.iter().flat_map(|set| set.slots.values()).chain(sockets).copied().collect();
