@@ -2295,7 +2295,11 @@ impl CalcedBase {
             }
             apply_pantheon(build, parser, &mut mod_db);
             let supports_from_afar = remote_support_lines(build, tree);
-            let usable = crate::skill_eval::without_disabled_skills(build, sk_db, parser, &supports_from_afar, &mod_db, &ctx);
+            // PoB adds the keystones of items after it decides which skills are disabled.
+            let disables = !lines_in_use(build, tree, |line| line.ends_with(" are disabled")).is_empty();
+            let usable = disables
+                .then(|| crate::skill_eval::without_disabled_skills(build, sk_db, parser, &supports_from_afar, &mod_db, &ctx))
+                .flatten();
             reservation = apply_global_auras_and_buffs(
                 usable.as_ref().unwrap_or(build),
                 sk_db,
@@ -2984,7 +2988,7 @@ fn forget_missing_flasks(build: &Build, parser: &ModParser, ctx: &mut EvalContex
     for kind in ["Amethyst", "Ruby", "Sapphire", "Topaz"] {
         let name = format!("{kind} Flask");
         let mut flasks = set.slots.iter().filter(|(slot, _)| slot.starts_with("Flask")).filter_map(|(_, id)| build.items.get(id));
-        if let Some(used) = parser.cond_id(&format!("Used{kind}FlaskRecently")).filter(|_| !flasks.any(|flask| flask.base_name == name)) {
+        if let Some(used) = parser.cond_id(&format!("Used{kind}FlaskRecently")).filter(|_| !flasks.any(|flask| flask.base_name.contains(&name) || flask.name.contains(&name))) {
             ctx.set_condition(used, false);
         }
     }
@@ -4666,6 +4670,10 @@ pub(crate) fn cluster_links(
 }
 
 fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
+    lines_in_use(build, tree, |line| line.starts_with("skills ") && line.contains(" are supported by level "))
+}
+
+fn lines_in_use(build: &Build, tree: Option<&PassiveTree>, wanted: impl Fn(&str) -> bool) -> Vec<String> {
     let nodes = tree.zip(build.active_spec_ref()).map(|(tree, spec)| {
         spec.allocated
             .iter()
@@ -4678,7 +4686,7 @@ fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String
         .flatten()
         .chain(items.iter().flat_map(|(_, item)| item.all_mod_lines().map(|line| line.text.as_str())))
         .map(|line| line.trim().trim_end_matches('.').to_ascii_lowercase())
-        .filter(|line| line.starts_with("skills ") && line.contains(" are supported by level "))
+        .filter(|line| wanted(line))
         .collect()
 }
 
