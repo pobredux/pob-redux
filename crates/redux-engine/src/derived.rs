@@ -376,7 +376,13 @@ fn recovery(c: &Character, game: Game, out: &mut Found) {
         }
         let scale = (1.0 + c.inc(&increased) / 100.0) * c.more(&["EnergyShieldRecharge"]);
         let recharge = c.known("EnergyShield") * (share / 60.0 / 100.0) * scale;
-        let recharge = recharge * c.scale(&["EnergyShieldRecoveryRate"]);
+        let rate = c.scale(&["EnergyShieldRecoveryRate"]);
+        out.extend([
+            ("StepRechargeIncreased", 1.0 + c.inc(&increased) / 100.0),
+            ("StepRechargeMore", c.more(&["EnergyShieldRecharge"])),
+            ("StepRechargeRate", rate),
+        ]);
+        let recharge = recharge * rate;
         out.push(("EnergyShieldRecharge", if game == Game::Poe1 { (recharge + 0.5).floor() } else { tenths(recharge) }));
     } else if !to_shield && !to_life {
         out.push(("EnergyShieldRecharge", 0.0));
@@ -518,9 +524,12 @@ fn stun(c: &Character, base: &CalcedBase, out: &mut Found) {
         }
     };
     out.push(("StunThreshold", threshold));
+    out.push(("StepStunThresholdBase", pool));
     if game == Game::Poe2 {
         let added = (second * c.base("AilmentThresholdFromEnergyShield") / 100.0).floor();
-        let own = (50.0 * (c.known("LifeBeforeChaosInoculation") * 0.01)).ceil() + c.base("AilmentThreshold");
+        let from_life = (50.0 * (c.known("LifeBeforeChaosInoculation") * 0.01)).ceil();
+        out.extend([("StepAilmentThresholdFromLife", from_life), ("StepAilmentThresholdOther", c.base("AilmentThreshold"))]);
+        let own = from_life + c.base("AilmentThreshold");
         out.push(("AilmentThreshold", (own + added) * c.scale(&["AilmentThreshold"])));
     }
 
@@ -532,6 +541,7 @@ fn stun(c: &Character, base: &CalcedBase, out: &mut Found) {
         not_avoided *= 1.0 - c.known("DeflectChance") / 100.0;
     }
     out.push(("StunAvoidChance", 100.0 - not_avoided));
+    out.push(("StepStunDamage", pools::stun_damage(c, game, base.combat.incoming_hits)));
     out.push(("SelfStunChance", pools::stun_chance(c, game, base.combat.incoming_hits, threshold, not_avoided)));
     if not_avoided <= 0.0 {
         out.extend([("StunDuration", 0.0), ("BlockDuration", 0.0)]);
@@ -539,6 +549,11 @@ fn stun(c: &Character, base: &CalcedBase, out: &mut Found) {
     }
     let lasting = if game == Game::Poe1 { 0.35 } else { 0.5 };
     let duration = lasting * (1.0 + c.inc(&["StunDuration"]) / 100.0);
+    out.extend([
+        ("StepStunIncreased", 1.0 + c.inc(&["StunDuration"]) / 100.0),
+        ("StepStunRecovery", 1.0 + c.inc(&["StunRecovery"]) / 100.0),
+        ("StepStunBlockRecovery", 1.0 + c.inc(&["StunRecovery", "BlockRecovery"]) / 100.0),
+    ]);
     let lasts = |recovery: f64| (duration / (1.0 + recovery / 100.0) * (1.0 / SERVER_TICK)).ceil() / (1.0 / SERVER_TICK);
     out.push(("StunDuration", lasts(c.inc(&["StunRecovery"]))));
     out.push(("BlockDuration", lasts(c.inc(&["StunRecovery", "BlockRecovery"]))));

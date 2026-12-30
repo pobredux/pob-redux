@@ -4,6 +4,7 @@ use std::sync::{Mutex, OnceLock};
 use redux_core::{EngineBackend, Game};
 use serde_json::json;
 
+use crate::bridge::breakdown::{shown_steps, shown_table};
 use crate::ReduxEngine;
 use crate::outputs::ActorOutputs;
 
@@ -34,6 +35,14 @@ struct Sample<'a> {
 
 impl Sample<'_> {
     fn outputs(&self) -> Option<ActorOutputs> {
+        self.read(|engine| engine.sidebar_view().unwrap().outputs.player.clone())
+    }
+
+    fn steps(&self, key: &str) -> Vec<String> {
+        self.read(|engine| shown_steps(engine, key)).map_or_else(Vec::new, Option::unwrap)
+    }
+
+    fn read<T>(&self, answer: impl FnOnce(&ReduxEngine) -> T) -> Option<T> {
         let game = self.game.unwrap_or(Game::Poe2);
         let engine = engine(game)?.lock().unwrap_or_else(|broken| broken.into_inner());
         let (root, class) = if game == Game::Poe1 { ("PathOfBuilding", "Scion") } else { ("PathOfBuilding2", "Warrior") };
@@ -50,7 +59,7 @@ impl Sample<'_> {
             config = self.config,
         );
         engine.call("load_build_xml", &json!({ "xml": xml })).unwrap();
-        Some(engine.sidebar_view().unwrap().outputs.player.clone())
+        Some(answer(&engine))
     }
 
     fn shows(&self, name: &str, expected: f64) {
@@ -182,4 +191,36 @@ fn efficiency_of_one_herald_is_not_the_efficiency_of_every_skill() {
     let lines = ["Herald of Agony has 39% increased Mana Reservation Efficiency", "10% increased Mana Reservation Efficiency of Skills"];
     let gems = gem("HeraldOfAgony", "HeraldOfAgony", 0);
     Sample { game: POE1, lines: &lines, gems: &gems, ..Default::default() }.shows("ManaReservationEfficiency", 10.0);
+}
+
+#[test]
+fn damage_added_to_attacks_against_you_counts_for_every_type() {
+    let hit = |lines| Sample { game: POE1, lines, ..Sample::default() }.outputs().map(|outputs| outputs.get("StepFireEnemyIn").unwrap());
+    let (Some(plain), Some(added)) = (hit(&[]), hit(&["Adds 14 to 26 Fire Damage to Attacks against you"])) else { return };
+    assert_eq!(added - plain, 20.0);
+}
+
+#[test]
+fn the_block_effect_is_shown_even_when_a_block_stops_everything() {
+    let steps = Sample::default().steps("ConfiguredDamageChance");
+    if !steps.is_empty() {
+        assert_eq!(steps[1], "x 1.00 ^8(block effect)");
+    }
+}
+
+#[test]
+fn chaos_resistance_is_shown_with_chaos_inoculation() {
+    let sample = Sample { game: POE1, lines: &["Chaos Inoculation", "+30% to Chaos Resistance"], ..Sample::default() };
+    let steps = sample.steps("ChaosTakenHitMult");
+    if !steps.is_empty() {
+        assert!(steps[0].starts_with("Resistance: "), "{steps:?}");
+    }
+}
+
+#[test]
+fn damage_taken_as_another_type_is_listed_under_both() {
+    let sample = Sample { lines: &["40% of Physical Damage from Hits taken as Fire Damage"], ..Sample::default() };
+    let Some(Some(rows)) = sample.read(|engine| shown_table(engine, "FireTakenDamage")) else { return };
+    let types: Vec<_> = rows.iter().map(|row| row["type"].as_str().unwrap()).collect();
+    assert_eq!(types, ["Fire", "Physical"]);
 }

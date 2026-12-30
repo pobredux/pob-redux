@@ -2,6 +2,7 @@ use redux_core::Game;
 use redux_mods::ModType;
 
 use super::breakdown::Lists;
+use super::defence_steps::defence_steps;
 
 /// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
 pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
@@ -18,7 +19,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
         "EffectiveMovementSpeedMod" => movement(lists),
         "Life" | "Mana" => pool(lists, name),
         "AttackDodgeChance" | "SpellDodgeChance" => dodge(lists, name),
-        "StunThreshold" => stun_threshold(lists),
+        "StunThreshold" if lists.base.game == Game::Poe1 => stun_threshold(lists),
         "CritChance" => {
             let [chance, base, added, increased, more] =
                 ["CritChance", "StepCritBase", "StepCritAdded", "StepCritIncreased", "StepCritMore"].map(of_hand);
@@ -50,17 +51,41 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
                 format!("= {damage:.1}"),
             ])
         }
+        "Accuracy" => {
+            let names = ["Accuracy", "StepAccuracyVersusEnemy", "StepAccuracyBase", "StepAccuracyIncreased", "StepAccuracyMore"];
+            let [total, versus_enemy, base, increased, more] = names.map(of_hand);
+            accuracy([total?, versus_enemy?], base?, [increased?, more?])
+        }
+        "AccuracyHitChance" if lists.base.game == Game::Poe1 => {
+            let from = if lists.is_configured("enemyLevel") { "overridden from the Configuration tab" } else { "can be overridden in the Configuration tab)" };
+            Some(vec![
+                format!("Enemy level: {} ^8({from}", lists.base.enemy.level),
+                format!("Enemy evasion: {}", general(of_hand("StepEnemyEvasion")?)),
+                format!("Approximate hit chance: {}%", general(of_hand("AccuracyHitChance")?)),
+            ])
+        }
+        "AverageHit" => {
+            let [normal, crit, chance, total] = ["StepHitAverage", "StepCritAverage", "CritChance", "AverageHit"].map(of_hand);
+            let (normal, crit, chance, total) = (normal?, crit?, chance? / 100.0, total?);
+            ends_at(normal * (1.0 - chance) + crit * chance, total)?;
+            Some(vec![
+                format!("{normal:.1} x (1 - {chance:.4}) ^8(damage from non-crits)"),
+                format!("+ {crit:.1} x {chance:.4} ^8(damage from crits)"),
+                format!("= {total:.1}"),
+            ])
+        }
         "TotalDPS" => dps(lists),
+        _ if hand.is_none() => defence_steps(lists, name),
         _ => None,
     }
 }
 
 /// The lines have to end at the engine's own number, or a part of the sum is missing.
-fn ends_at(found: f64, expected: f64) -> Option<()> {
+pub(super) fn ends_at(found: f64, expected: f64) -> Option<()> {
     ((found - expected).abs() <= expected.abs().max(1.0) * 1e-6).then_some(())
 }
 
-fn times(lines: &mut Vec<String>, multiplier: f64, text: &str) {
+pub(super) fn times(lines: &mut Vec<String>, multiplier: f64, text: &str) {
     if multiplier != 1.0 {
         lines.push(format!("x {multiplier:.2} ^8({text})"));
     }
@@ -91,9 +116,6 @@ fn dodge(lists: &Lists, name: &str) -> Option<Vec<String>> {
 }
 
 fn stun_threshold(lists: &Lists) -> Option<Vec<String>> {
-    if lists.base.game == Game::Poe2 {
-        return None;
-    }
     let [life, threshold] = [lists.actor.get("Life")?, lists.actor.get("StunThreshold")?];
     let increased = 1.0 + lists.sum("StunThreshold", ModType::Inc)? / 100.0;
     ends_at(life * increased, threshold)?;
@@ -116,6 +138,18 @@ fn crit_chance(chance: f64, [base, added]: [f64; 2], [increased, more]: [f64; 2]
     times(&mut lines, increased, "increased/reduced");
     times(&mut lines, more, "more/less");
     lines.push(format!("= {chance:.2}% ^8(crit chance)"));
+    Some(lines)
+}
+
+fn accuracy([total, versus_enemy]: [f64; 2], base: f64, [increased, more]: [f64; 2]) -> Option<Vec<String>> {
+    if total != versus_enemy {
+        return None;
+    }
+    ends_at((base * increased * more + 1e-9).floor(), total)?;
+    let mut lines = vec![format!("{} ^8(base)", general(base))];
+    times(&mut lines, increased, "increased/reduced");
+    times(&mut lines, more, "more/less");
+    lines.push(format!("= {}", general(total)));
     Some(lines)
 }
 
@@ -203,7 +237,7 @@ fn dps(lists: &Lists) -> Option<Vec<String>> {
 }
 
 /// C's `%g`: six significant digits without trailing zeros.
-fn general(value: f64) -> String {
+pub(super) fn general(value: f64) -> String {
     if value == 0.0 {
         return "0".into();
     }

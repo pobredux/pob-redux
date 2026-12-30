@@ -47,6 +47,8 @@ struct DamageType {
     taken_dot_mult: &'static str,
     total_pool: &'static str,
     dot_ehp: &'static str,
+    mana_life: &'static str,
+    dot_steps: [&'static str; 4],
     mind_over_matter: &'static str,
 }
 
@@ -59,6 +61,13 @@ macro_rules! damage_type {
             taken_dot_mult: concat!($name, "TakenDotMult"),
             total_pool: concat!($name, "TotalPool"),
             dot_ehp: concat!($name, "DotEHP"),
+            mana_life: concat!($name, "ManaEffectiveLife"),
+            dot_steps: [
+                concat!("Step", $name, "DotResist"),
+                concat!("Step", $name, "DotReduction"),
+                concat!("Step", $name, "DotIncreased"),
+                concat!("Step", $name, "DotMore"),
+            ],
             mind_over_matter: concat!($name, "MindOverMatter"),
         }
     };
@@ -119,7 +128,9 @@ pub(super) fn pools(c: &Character, game: Game, out: &mut Found) {
     for (ty, bypass) in DAMAGE_TYPES.iter().zip(bypasses) {
         let own = c.base(&format!("{}DamageTakenFromManaBeforeLife", ty.name)).min(100.0 - shared);
         out.push((ty.mind_over_matter, own));
-        let multiplier = over_time_multiplier(c, game, ty);
+        let parts = over_time_parts(c, game, ty);
+        let multiplier = parts.map(|parts| parts.iter().product::<f64>().max(0.0));
+        out.extend(parts.into_iter().flat_map(|parts| ty.dot_steps.into_iter().zip(parts)));
         out.extend(multiplier.map(|multiplier| (ty.taken_dot_mult, multiplier)));
         if overflows {
             continue;
@@ -128,6 +139,7 @@ pub(super) fn pools(c: &Character, game: Game, out: &mut Found) {
         let bypassed = if specific { bypass } else { least_bypass };
         let mind = if specific { own + shared } else { shared };
         let mut pool = life_with_mana(c, game, mind / 100.0, bypassed);
+        out.push((ty.mana_life, pool));
         let shield = if game == Game::Poe2 && ty.name == "Chaos" && !c.flag("ChaosNotDoubleESDamage") { shield / 2.0 } else { shield };
         if game == Game::Poe2 && c.flag("EternalLife") {
             pool += shield / (1.0 - bypass);
@@ -165,7 +177,7 @@ fn resistance_over_time(c: &Character, element: &str, elemental: bool) -> f64 {
 }
 
 /// None under an Arctic Armour buff, whose hit-only reduction is stored as one against all damage.
-fn over_time_multiplier(c: &Character, game: Game, ty: &DamageType) -> Option<f64> {
+fn over_time_parts(c: &Character, game: Game, ty: &DamageType) -> Option<[f64; 4]> {
     let mut buffed = false;
     c.each_with_source(ModType::More, &format!("{}DamageTaken", ty.name), |_, from| buffed |= BUFF_SOURCES.contains(&from));
     if buffed {
@@ -198,19 +210,23 @@ fn over_time_multiplier(c: &Character, game: Game, ty: &DamageType) -> Option<f6
     };
     let names = [suffixed("DamageTaken"), suffixed("DamageTakenOverTime")].concat();
     let names: Vec<&str> = names.iter().map(String::as_str).collect();
-    let taken = (1.0 + c.sum(ModType::Inc, &names) / 100.0) * c.more(&names);
-    Some(((1.0 - resist / 100.0) * (1.0 - reduction / 100.0) * taken).max(0.0))
+    let increased = 1.0 + c.sum(ModType::Inc, &names) / 100.0;
+    Some([1.0 - resist / 100.0, 1.0 - reduction / 100.0, increased, c.more(&names)])
 }
 
-pub(super) fn stun_chance(c: &Character, game: Game, hits: IncomingHits, threshold: f64, not_avoided: f64) -> f64 {
-    let mut damage = c.known("totalTakenHit") + c.known("PhysicalTakenHit") * 0.25;
+pub(super) fn stun_damage(c: &Character, game: Game, hits: IncomingHits) -> f64 {
+    let damage = c.known("totalTakenHit") + c.known("PhysicalTakenHit") * 0.25;
     let average = hits == IncomingHits::default();
-    damage *= match (game, average) {
+    damage * match (game, average) {
         (Game::Poe1, true) => 0.75,
         (Game::Poe1, false) => (1.0 + 0.75 * 3.0) / 4.0,
         (Game::Poe2, true) => PHYSICAL_STUN,
         (Game::Poe2, false) => PHYSICAL_STUN * (1.0 + MELEE_STUN * 3.0) / 4.0,
-    };
+    }
+}
+
+pub(super) fn stun_chance(c: &Character, game: Game, hits: IncomingHits, threshold: f64, not_avoided: f64) -> f64 {
+    let damage = stun_damage(c, game, hits);
     let chance = (200.0 * damage / threshold).min(100.0);
     let enough = if game == Game::Poe1 { chance > 20.0 } else { chance >= 15.0 };
     if enough { chance * not_avoided / 100.0 } else { 0.0 }

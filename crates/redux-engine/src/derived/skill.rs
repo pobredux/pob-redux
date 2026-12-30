@@ -37,6 +37,8 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     if (skill.is_attack || skill.is_spell) && !grows_with_use && !grows_in_combat {
         let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
         out.push(("AreaOfEffectMod", area_scale(1.0 + c.inc(&area) / 100.0, c.more(&area))));
+        out.push(("StepAreaIncreased", 1.0 + c.inc(&["AreaOfEffect"]) / 100.0));
+        out.push(("StepAreaMore", c.more(&["AreaOfEffect"])));
     }
     let slowed = c.scale(&["SkillMovementSpeed"]);
     let penalty = c.fixed("MovementSpeedPenalty").unwrap_or_else(|| c.scale(&["MovementSpeedPenalty"])).max(0.0);

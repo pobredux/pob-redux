@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 
 use super::calcs::{at, counts_for, reading_context};
 use super::steps::steps;
+use super::tables;
 use super::Handler;
 use crate::{ActorOutputs, ReduxEngine};
 
@@ -33,6 +34,7 @@ fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) 
         let mut keys = cell.sources.iter().filter_map(|source| source.breakdown.as_deref());
         if let (Some(key), None) = (keys.next(), keys.next()) {
             write_steps(&lists, &mut answer, key);
+            write_table(&lists, &mut answer, key);
         }
         mark_tables(&lists, &mut answer, &cell.sources);
     }
@@ -47,12 +49,25 @@ fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) ->
     let lists = Lists { engine, base: &view.base, actor: &view.outputs.player };
     if let Some(key) = params["stat"].as_str() {
         write_steps(&lists, &mut answer, key);
+        write_table(&lists, &mut answer, key);
     }
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     let cells = grid.sections.iter().flat_map(|section| &section.parts).flat_map(|part| &part.rows).flat_map(|row| &row.cells);
     let sources: Vec<CalcSource> = cells.flat_map(|cell| &cell.sources).cloned().collect();
     mark_tables(&lists, &mut answer, &sources);
     Ok(answer)
+}
+
+#[cfg(test)]
+pub(crate) fn shown_steps(engine: &ReduxEngine, key: &str) -> Option<Vec<String>> {
+    let view = engine.sidebar_view().unwrap();
+    steps(&Lists { engine, base: &view.base, actor: &view.outputs.player }, key)
+}
+
+#[cfg(test)]
+pub(crate) fn shown_table(engine: &ReduxEngine, key: &str) -> Option<Vec<Value>> {
+    let view = engine.sidebar_view().unwrap();
+    tables::rows(&Lists { engine, base: &view.base, actor: &view.outputs.player }, key)
 }
 
 fn is_modifier_table(section: &Value) -> bool {
@@ -65,6 +80,24 @@ fn write_steps(lists: &Lists, answer: &mut Value, key: &str) {
     if let Some(lines) = steps(lists, key) {
         text["lines"] = json!(lines);
         text["native"] = json!(true);
+    }
+}
+
+fn write_table(lists: &Lists, answer: &mut Value, key: &str) {
+    let sections = || answer["sections"].as_array().into_iter().flatten();
+    let one_table = sections().filter(|section| section["type"] == "table" && !is_modifier_table(section)).count() == 1;
+    for section in answer["sections"].as_array_mut().into_iter().flatten() {
+        if section["type"] == "radius" {
+            if let Some(radius) = tables::radius(lists, key) {
+                section["radius"] = json!(radius);
+                section["native"] = json!(true);
+            }
+        } else if one_table && section["type"] == "table" && !is_modifier_table(section) {
+            if let Some(rows) = tables::rows(lists, key) {
+                section["rows"] = json!(rows);
+                section["native"] = json!(true);
+            }
+        }
     }
 }
 
@@ -149,6 +182,10 @@ fn leads_to(source: u32, origin: Origin) -> bool {
 
 fn is_item(source: u32) -> bool {
     (100_000..200_000).contains(&source)
+}
+
+fn is_skill(source: u32) -> bool {
+    (300_000..450_000).contains(&source)
 }
 
 fn is_passive(source: u32) -> bool {
@@ -241,6 +278,21 @@ impl Lists<'_> {
     pub(super) fn more(&self, name: &str) -> Option<f64> {
         let product: f64 = self.of_character(name, ModType::More)?.iter().map(|row| 1.0 + row.value / 100.0).product();
         Some((product * 100.0 + 0.5).floor() / 100.0)
+    }
+
+    pub(super) fn flag(&self, name: &str) -> bool {
+        self.of_character(name, ModType::Flag).is_some_and(|rows| !rows.is_empty())
+    }
+
+    /// The base amounts from passives, items and skills.
+    pub(super) fn base_by_source(&self, name: &str) -> Option<[f64; 3]> {
+        let rows = self.of_character(name, ModType::Base)?;
+        let from = |wanted: fn(u32) -> bool| rows.iter().filter(|row| wanted(row.source)).map(|row| row.value).sum();
+        Some([from(is_passive), from(is_item), from(is_skill)])
+    }
+
+    pub(super) fn is_configured(&self, input: &str) -> bool {
+        self.engine.current_build().is_ok_and(|build| build.active_config_set_ref().is_some_and(|set| set.inputs.contains_key(input)))
     }
 
     /// What the campaign takes away, and what levels and dexterity give.
