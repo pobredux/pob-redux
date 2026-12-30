@@ -5282,7 +5282,7 @@ fn calculate_hand<B: BreakdownSink>(
     let cull_mult = 1.0 / (1.0 - cull_pct / 100.0) / (1.0 - life_reserved / 100.0);
     let eff_hit_dps = if skill.no_hit_damage { 0.0 } else { hit_dps };
     let eff_avg_hit = if skill.no_hit_damage { 0.0 } else { average_hit };
-    let raw_combined = if skill.show_average && (eff_hit_dps > 0.0 || skill.no_use_time) {
+    let raw_combined = if skill.show_average {
         (eff_avg_hit + copied_damage + eff_hit_dps * summoned_copies / (1.0 + summoned_copies)) * cull_mult
     } else {
         (eff_hit_dps + total_dot_dps + mirage_dot_dps) * cull_mult
