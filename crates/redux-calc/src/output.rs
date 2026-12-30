@@ -18,6 +18,7 @@ pub struct HitSource {
     pub cull_multiplier: f64,
     pub own_cull_multiplier: f64,
     pub poison_unmitigated: f64,
+    pub every_stack_dps: Option<[f64; 3]>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]

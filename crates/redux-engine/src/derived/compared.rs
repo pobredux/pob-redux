@@ -152,7 +152,8 @@ fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
         ("IgniteDPS", "IgniteDamage", "TotalIgniteDPS", "WithIgniteDPS", out.ignite_dps),
         ("PoisonDPS", "PoisonDamage", "TotalPoisonDPS", "WithPoisonDPS", out.poison_dps),
     ];
-    for ((name, per_hit, total, with, dps), can_stack) in ailments.into_iter().zip(can_stack) {
+    let stacked = out.hit_source.every_stack_dps.unwrap_or([out.bleed_dps, out.ignite_dps, out.poison_dps]);
+    for (((name, per_hit, total, with, dps), can_stack), every_stack) in ailments.into_iter().zip(can_stack).zip(stacked) {
         c.values.remove(name);
         if dps == 0.0 {
             c.none.extend([name, per_hit, total]);
@@ -167,10 +168,10 @@ fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
             if !can_stack {
                 c.none.push(total);
             } else if game == Game::Poe2 {
-                c.put(total, dps);
+                c.put(total, every_stack);
             }
             if !shows_average && (!can_stack || game == Game::Poe2) {
-                c.put(with, base + dps);
+                c.put(with, base + if can_stack { every_stack } else { dps });
             }
         }
     }

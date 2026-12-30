@@ -464,6 +464,7 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
             combined_damage: (main.hit_source.combined_damage + off.hit_source.combined_damage) * share,
             crit_damage: (main.hit_source.crit_damage + off.hit_source.crit_damage) * share,
             shock_chance: (main.hit_source.shock_chance + off.hit_source.shock_chance) / 2.0,
+            every_stack_dps: Some([bleed_dps, all_ignites, all_poisons]),
             poison_unmitigated: strongest(2, |o| o.hit_source.poison_unmitigated),
             uses_per_second: at_shared_speed(main.hit_source.uses_per_second, off.hit_source.uses_per_second),
             hit_speed: at_shared_speed(main.hit_source.hit_speed, off.hit_source.hit_speed),
@@ -1570,7 +1571,7 @@ fn calculate_hand<B: BreakdownSink>(
     let fire_only = fire_mod - store.sum(ModType::Base, s.shared_elemental_resist, &ctx, sink);
     let coal_extra = if coal_stoker { fire_only * 0.5 } else { 0.0 };
     let resist_inc = [s.fire_resist, s.cold_resist, s.lightning_resist].map(|stat| store.sum(ModType::Inc, stat, &ctx, sink));
-    let from_fire_inc = if coal_stoker { resist_inc[0] * 0.5 } else { 0.0 };
+    let from_fire_inc = if coal_stoker { (resist_inc[0] - store.sum(ModType::Inc, s.shared_elemental_resist, &ctx, sink)) * 0.5 } else { 0.0 };
     let mut resist_scale = |stat, inc: f64| ((1.0 + inc / 100.0) * store.more(stat, &ctx, sink)).max(0.0);
     let resist_scales = [
         resist_scale(s.fire_resist, resist_inc[0]),
@@ -5199,6 +5200,7 @@ fn calculate_hand<B: BreakdownSink>(
             cull_multiplier: 1.0,
             own_cull_multiplier: 1.0,
             poison_unmitigated: 0.0,
+            every_stack_dps: None,
         }
     } else {
         HitSource { hit_speed: hit_rate_for_dps, unleashed: seals.map(|(mult, _)| mult), ..HitSource::default() }
@@ -6134,6 +6136,7 @@ fn calculate_hand<B: BreakdownSink>(
                 Game::Poe1 => [poe1_ailments.bleed_share, poe1_ailments.ignite_share, 1.0],
                 Game::Poe2 => [1.0, 1.0 / ignite_stacks_max.max(1.0), 1.0 / poison_stacks_max.max(1.0)],
             },
+            every_stack_dps: None,
             poison_unmitigated,
             cull_multiplier: cull_mult,
             own_cull_multiplier: 1.0 / (1.0 - cull_pct / 100.0),

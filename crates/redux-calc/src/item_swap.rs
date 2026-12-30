@@ -5,7 +5,7 @@ use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::env::{drop_lost_cluster_sockets, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
 use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, tie_main_attack_to_its_weapon, weapon_hands, with_settled_weapon_sets, SHIELDS};
-use crate::passive_radius::{drop_groups_of_unworn_items, poe1_supported_nodes, without_orphans};
+use crate::passive_radius::{drop_groups_of_unworn_items, has_third_ring, poe1_supported_nodes, without_orphans};
 use crate::skill_eval::{config_checked, energy_blade_active};
 
 /// One change to the worn items. Skills that only an item grants come and go with it.
@@ -121,8 +121,12 @@ impl SwapBase {
             if let (Some(before), Some(_)) = (before, item) {
                 keep_skills_of_edited_item(&mut build, before, self.next_id);
             }
+            let slot_in_use = slot != "Ring 3" || tree.is_none_or(|tree| has_third_ring(&build, tree));
+            if !slot_in_use {
+                worn_slots(&mut build)?.remove(slot);
+            }
             build = with_granted_skills(build, skills);
-            if item.is_some() {
+            if item.is_some() && slot_in_use {
                 add_new_item_skills(&mut build, slot, self.next_id, skills);
             }
         }

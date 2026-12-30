@@ -71,20 +71,27 @@ pub(crate) fn drop_groups_of_unworn_items(build: &mut Cow<Build>) {
     }
 }
 
+pub(crate) fn has_third_ring(build: &Build, tree: &PassiveTree) -> bool {
+    let (Some(spec), Some(set)) = (build.active_spec_ref(), build.active_item_set_ref()) else { return false };
+    let mut worn = set.slots.values().chain(spec.jewel_sockets.values()).filter_map(|id| build.items.get(id));
+    spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)).any(|node| node.stats.iter().any(|line| line == "+1 Ring Slot"))
+        || worn.any(|item| item.all_mod_lines().any(|line| line.text.contains("Unseen Hand") || line.text == "+1 Ring Slot"))
+}
+
 /// Takes off what an allocated passive says "Can't use", unless the player asked to keep it.
 pub(crate) fn drop_items_the_tree_forbids(build: &mut Cow<Build>, tree: Option<&PassiveTree>) {
     let (Some(tree), Some(spec), Some(set)) = (tree, build.active_spec_ref(), build.active_item_set_ref()) else { return };
     let keeps_items = build.active_config_set_ref().and_then(|config| config.inputs.get("ignoreItemDisablers"));
-    if matches!(keeps_items, Some(redux_core::ConfigValue::Bool(true))) {
-        return;
-    }
-    let lines = spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)).flat_map(|node| &node.stats);
-    let forbidden: Vec<&str> = lines
+    let keeps_items = matches!(keeps_items, Some(redux_core::ConfigValue::Bool(true)));
+    let lines = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)).flat_map(|node| &node.stats);
+    let forbidden: Vec<&str> = lines()
+        .filter(|_| !keeps_items)
         .filter_map(|line| match line.as_str() {
             "Can't use Amulets" => Some("Amulet"),
             "Can't use Belts" => Some("Belt"),
             _ => None,
         })
+        .chain((!has_third_ring(build, tree)).then_some("Ring 3"))
         .filter(|slot| set.slots.contains_key(*slot))
         .collect();
     let id = set.id;
