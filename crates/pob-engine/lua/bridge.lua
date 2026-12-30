@@ -8987,7 +8987,7 @@ function M._compare.areaFollowsUptime()
 	local skill = build.calcsTab.mainEnv.player.mainSkill
 	for _, entry in ipairs(skill.skillModList:Tabulate("INC", skill.skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")) do
 		local source = tostring(entry.mod.source)
-		if source:find("Uptime", 1, true) or source:find("^Avg ") then return true end
+		if source:find("Uptime", 1, true) or source:find("^Avg") then return true end
 	end
 	return false
 end
@@ -9004,6 +9004,50 @@ function M._compare.grantsSkill(slotName, item)
 	return false
 end
 
+M._compare.LEECH = {}
+for _, pool in ipairs({ "Life", "Mana", "EnergyShield" }) do
+	for _, stat in ipairs({ "LeechAmountPerHit", "LeechAmountTotal", "LeechGainPerHit", "LeechGainRate", "LeechRateTotal" }) do
+		M._compare.LEECH[#M._compare.LEECH + 1] = pool .. stat
+	end
+end
+
+-- The item can change the level of the area skill's gem, or of a buff that grows its area.
+function M._compare.holdsAreaGems(slotName)
+	local skill = build.calcsTab.mainEnv.player.mainSkill
+	if skill.socketGroup and skill.socketGroup.slot == slotName then return true end
+	local buffs = {}
+	for _, entry in ipairs(skill.skillModList:Tabulate("INC", skill.skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")) do
+		local id = tostring(entry.mod.source):match("^Skill:(.+)")
+		if id then buffs[id] = true end
+	end
+	if next(buffs) == nil then return false end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		for _, gem in ipairs(group.slot == slotName and group.gemList or {}) do
+			local effect = gem.gemData and gem.gemData.grantedEffect or gem.grantedEffect
+			if effect and buffs[effect.id] then return true end
+		end
+	end
+	return false
+end
+
+-- Stats whose agreement on the open build proves too little about the changed one.
+function M._compare.unproven(own, from, changed, slotName)
+	local stats = {}
+	for _, stat in ipairs(M._compare.LEECH) do
+		local had, value = own[stat], tonumber(changed[stat])
+		if value and value ~= 0 and (had == nil or had == 0 or M._compare.agrees(had, from[stat]) == "near") then stats[#stats + 1] = stat end
+	end
+	local group = build.calcsTab.mainEnv.player.mainSkill.socketGroup
+	if group and group.slot == slotName then stats[#stats + 1] = "HitSpeed" end
+	if own.AreaOfEffectRadiusMetres and (M._compare.areaFollowsUptime() or M._compare.holdsAreaGems(slotName)) then
+		stats[#stats + 1] = "AreaOfEffectRadiusMetres"
+	end
+	if own.TotalBuildDegen and changed.TotalBuildDegen then
+		for _, stat in ipairs(M._compare.NET) do stats[#stats + 1] = stat end
+	end
+	return stats
+end
+
 -- An output that reads as PoB's after the change; `ask` has PoB calculate it for a stat the native numbers cannot settle.
 function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	local lost, same, leftOut, gone = {}, {}, {}, {}
@@ -9011,7 +9055,6 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	for _, stat in ipairs(to.same) do same[stat] = true end
 	for _, stat in ipairs(to.leftOut) do leftOut[stat] = true end
 	for _, stat in ipairs(to.gone) do gone[stat] = true end
-	if same.AreaOfEffectRadiusMetres and M._compare.areaFollowsUptime() then same.AreaOfEffectRadiusMetres = nil end
 	if grants or slotName:find("Coin", 1, true) then
 		same.SpiritUnreserved, same.SpiritUnreservedPercent, same.SpiritReservations, leftOut.DecayInflictedTotal = nil, nil, nil, nil
 	end
@@ -9023,6 +9066,9 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	if slotName:find("^Flask") then leftOut.LifeRecovery, leftOut.ManaRecovery, leftOut.EnergyShieldRecovery = nil, nil, nil end
 	if own.TotalBuildDegen then
 		for _, stat in ipairs(M._compare.NET) do same[stat], leftOut[stat] = nil, nil end
+	end
+	for _, stat in ipairs(M._compare.unproven(own, from, to.changed, slotName)) do
+		lost[stat], same[stat], leftOut[stat] = true, nil, nil
 	end
 	return setmetatable({}, { __index = function(_, stat)
 		if gone[stat] then return nil end

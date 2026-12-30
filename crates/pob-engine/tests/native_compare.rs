@@ -225,3 +225,22 @@ fn a_combo_shows_no_change_on_an_item() {
         .unwrap();
     assert_eq!(got, json!([true, true]));
 }
+
+#[test]
+fn a_stat_the_open_build_proves_too_little_about_is_left_to_pob() {
+    let Some(engine) = boot("unproven", Game::Poe1) else { return };
+    let got = engine
+        .eval(
+            "local C, player = __bridge._compare, launch.main.modes.BUILD.calcsTab.mainEnv.player
+            local kept = player.mainSkill
+            player.mainSkill = { socketGroup = { slot = 'Gloves' }, skillModList = new('ModList'):ModList() }
+            local own = { LifeLeechGainRate = 0, ManaLeechGainRate = 100, EnergyShieldLeechGainRate = 100, AreaOfEffectRadiusMetres = 2 }
+            local from = { LifeLeechGainRate = 0, ManaLeechGainRate = 100, EnergyShieldLeechGainRate = 100.5 }
+            local changed = { LifeLeechGainRate = 5, ManaLeechGainRate = 110, EnergyShieldLeechGainRate = 110 }
+            local out = { C.unproven(own, from, changed, 'Helmet'), C.unproven(own, from, {}, 'Gloves') }
+            player.mainSkill = kept
+            return out",
+        )
+        .unwrap();
+    assert_eq!(got, json!([["LifeLeechGainRate", "EnergyShieldLeechGainRate"], ["HitSpeed", "AreaOfEffectRadiusMetres"]]));
+}
