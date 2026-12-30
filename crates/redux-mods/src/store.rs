@@ -1,3 +1,5 @@
+use smallvec::SmallVec;
+
 use crate::{CondId, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
 
 #[derive(Clone, Debug)]
@@ -301,7 +303,7 @@ fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
                     scale = scale.min(cap / value.abs().max(1e-9));
                 }
             }
-            ModTag::TotalLimit(limit) | ModTag::SharedLimit(limit) => scale = scale.min(limit / value.abs().max(1e-9)),
+            ModTag::TotalLimit(limit) | ModTag::SharedLimit { limit, .. } => scale = scale.min(limit / value.abs().max(1e-9)),
             ModTag::PercentStat { stat, percent } => {
                 let v = ctx.stat_value(stat) * (percent / 100.0);
                 if v <= 0.0 {
@@ -389,7 +391,7 @@ impl Modifier {
                 }
                 _ => self.value * tag_scale(outer, self.value, player)?,
             },
-            tags: inner.iter().copied().collect(),
+            tags: outer.iter().filter(|tag| matches!(tag, ModTag::SharedLimit { .. })).chain(inner).copied().collect(),
             ..self.clone()
         })
     }
@@ -421,15 +423,19 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
     where
         F: FnMut(f64, u32),
     {
-        let mut shared_total = 0.0;
+        let mut totals: SmallVec<[(u32, f64); 2]> = SmallVec::new();
         let mut within_shared_limit = |m: &Modifier, v: f64| {
-            let limit = m.tags.iter().find_map(|tag| match tag {
-                ModTag::SharedLimit(limit) => Some(*limit),
+            let shared = m.tags.iter().find_map(|tag| match *tag {
+                ModTag::SharedLimit { limit, key } => Some((limit, key)),
                 _ => None,
             });
-            limit.map_or(v, |limit| {
-                let left = v.min((limit - shared_total).max(0.0));
-                shared_total += left;
+            shared.map_or(v, |(limit, key)| {
+                let at = totals.iter().position(|(own, _)| *own == key).unwrap_or_else(|| {
+                    totals.push((key, 0.0));
+                    totals.len() - 1
+                });
+                let left = v.min((limit - totals[at].1).max(0.0));
+                totals[at].1 += left;
                 left
             })
         };
@@ -663,6 +669,28 @@ mod tests {
             .overlay(&extra)
             .calc_value(life, 100.0, &ctx, &mut NoopBreakdown);
         assert!((with_node - 504.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_shared_limit_holds_for_every_source_and_on_the_minion() {
+        let mut interner = StatInterner::new();
+        let (dot, jewels) = (interner.intern("DotMultiplier"), interner.intern("Jewels"));
+        let mut ctx = EvalContext::default();
+        ctx.set_stat_value(jewels, 5.0);
+        let gaze = |key| {
+            Modifier::new(dot, ModType::Base, 6.0)
+                .with_tag(ModTag::Multiplier { stat: jewels, div: 1.0, limit: None })
+                .with_tag(ModTag::SharedLimit { limit: 30.0, key })
+        };
+        let total = |mods: Vec<Modifier>| {
+            let mut db = ModDb::with_stat_capacity(interner.len());
+            db.extend(mods);
+            db.overlay(&[]).sum(ModType::Base, dot, &ctx, &mut NoopBreakdown)
+        };
+        assert_eq!(total(vec![gaze(1), gaze(1)]), 30.0);
+        assert_eq!(total(vec![gaze(1), gaze(2)]), 60.0);
+        let on_minion = |m: Modifier| Modifier { tags: m.tags.into_iter().chain([ModTag::MinionSide]).collect(), ..m }.settle(&ctx).unwrap();
+        assert_eq!(total(vec![on_minion(gaze(1)), on_minion(gaze(1))]), 30.0);
     }
 
     #[test]

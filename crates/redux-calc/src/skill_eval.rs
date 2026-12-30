@@ -3077,7 +3077,7 @@ fn curse_priority(name: &str, group: &redux_core::SocketGroup, gem_idx: usize, i
     let from_item = group.source.is_some();
     let slot = group.slot.as_deref().unwrap_or_default().trim_end_matches(" Swap");
     let slot = if from_item && slot.starts_with("Ring") { "Ring 1" } else { slot };
-    let socket = if from_item { 1 } else { (gem_idx + 1).min(8) };
+    let socket = (gem_idx + 1).min(8);
     let source = match (is_aura, from_item) {
         (true, _) => 20_000,
         (false, true) => 11_000,
@@ -5056,6 +5056,9 @@ pub(crate) fn resolve_main_active_skill(
         apply_support_stat_vals(skills, parser, sup_eff, s_stats, src_id, mod_db);
         apply_support_base_mods(parser, sup_eff, src_id, mod_db);
     }
+    if build.game == Game::Poe1 {
+        sk.cost_multiplier *= socketed_item_reservation_mods(build, grp.slot.as_deref()).2;
+    }
     if is_spell {
         let own = base_hit(&sk);
         apply_weapon_damage_to_spell(&mut sk, weapon, offhand_weapon.map(|(w, _)| w), weapon_damage_shares, parser, ctx, mod_db);
@@ -6047,5 +6050,16 @@ impl Explosion {
             explosion.chance = 1.0 - (1.0 - explosion.chance) * (1.0 - chance);
         }
         explosion
+    }
+}
+
+#[cfg(test)]
+mod curse_tests {
+    use super::curse_priority;
+
+    #[test]
+    fn a_later_gem_ranks_higher_in_a_granted_group_too() {
+        let group = redux_core::SocketGroup { source: Some("Tree:1".into()), ..Default::default() };
+        assert_eq!(curse_priority("Despair", &group, 2, false), curse_priority("Despair", &group, 0, false) + 200);
     }
 }

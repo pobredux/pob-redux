@@ -20,6 +20,26 @@ pub struct HitSource {
     pub poison_unmitigated: f64,
 }
 
+#[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
+pub struct HeavyStun {
+    pub buildup: f64,
+    pub primed: Option<f64>,
+    pub hits_per_second: f64,
+    pub duration: f64,
+}
+
+impl HeavyStun {
+    /// Seconds from one Heavy Stun to the next, or none when the enemy never gets Heavy Stunned.
+    pub fn cycle(&self) -> Option<f64> {
+        if self.buildup <= 0.0 || self.hits_per_second <= 0.0 {
+            return None;
+        }
+        let filled = (1.0 / self.buildup).ceil();
+        let hits = self.primed.map_or(filled, |primed| filled.min((primed / self.buildup).ceil() + 1.0));
+        Some(hits / self.hits_per_second + self.duration)
+    }
+}
+
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct CalcOutput {
     pub str_stat: f64,
@@ -73,8 +93,7 @@ pub struct CalcOutput {
     pub average_hit: f64,
     pub hit_by_type: [f64; 5],
     pub off_hand_hit_by_type: [f64; 5],
-    pub heavy_stun_cycle: f64,
-    pub heavy_stun_duration: f64,
+    pub heavy_stun: HeavyStun,
     pub copied_damage: f64,
     pub impale_dps: f64,
     pub mana_cost: f64,

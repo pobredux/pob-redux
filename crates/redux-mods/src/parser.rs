@@ -1321,7 +1321,10 @@ impl ModParser {
             "LifeLossPrevented" => out.push(s.life_loss_prevented),
             "LifeLossBelowHalfPrevented" => out.push(s.life_loss_below_half_prevented),
             "EternalLife" => out.push(s.eternal_life),
-            "EnergyShieldBypass" | "PhysicalEnergyShieldBypass" => out.push(s.es_bypass),
+            "PhysicalEnergyShieldBypass" => out.push(s.es_bypass),
+            "LightningEnergyShieldBypass" => out.push(s.elemental_es_bypass[0]),
+            "ColdEnergyShieldBypass" => out.push(s.elemental_es_bypass[1]),
+            "FireEnergyShieldBypass" => out.push(s.elemental_es_bypass[2]),
             "ChaosEnergyShieldBypass" => out.push(s.chaos_es_bypass),
             "ChaosNotDoubleESDamage" => out.push(s.chaos_not_double_es),
             "BloodMagicReserved" => out.push(s.blood_magic_reserved),
@@ -1350,6 +1353,7 @@ impl ModParser {
             "DebuffEffect" => out.push(s.debuff_effect),
             "InevitableCriticalHits" => out.push(s.inevitable_crits),
             "LowLifePercentage" => out.push(s.low_life_percentage),
+            "LowManaPercentage" => out.push(s.low_mana_percentage),
             "SurroundedMinimum" => out.push(s.surrounded_minimum),
             "EvasionOnAllArmourItems" => out.push(s.evasion_on_all),
             "ArmourOnAllArmourItems" => out.push(s.armour_on_all),
@@ -1849,6 +1853,9 @@ impl ModParser {
             (" while on full life", self.conds.full_life, false),
             (" while on low life", self.conds.low_life, false),
             (" when on low life", self.conds.low_life, false),
+            (" while on low mana", self.conds.low_mana, false),
+            (" when on low mana", self.conds.low_mana, false),
+            (" while not on low mana", self.conds.low_mana, true),
             (" when on full life", self.conds.full_life, false),
             (" while on full energy shield", self.conds.full_es, false),
             (" while on low energy shield", self.conds.low_es, false),
@@ -2693,10 +2700,6 @@ impl ModParser {
         self.register_one(
             "arrows gain critical damage bonus as they travel farther, up to #% increased critical damage bonus after # metres",
             mf(s.crit_multiplier, ModType::Inc, arg0, ModFlags::BOW),
-        );
-        self.register_one(
-            "#% increased attack speed while not on low mana",
-            mf(s.speed, ModType::Inc, arg0, ModFlags::ATTACK),
         );
         self.register_one(
             "chance to hit with attacks can exceed 100%",

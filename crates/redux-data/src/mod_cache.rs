@@ -22,7 +22,7 @@ pub enum CachedTag {
     PerStat { stat: String, div: f64, limit: Option<f64> },
     PercentStat { stat: String, percent: f64 },
     TotalLimit(f64),
-    SharedLimit(f64),
+    SharedLimit { limit: f64, key: u32 },
     LimitVar(String),
     Ramp { from: (f32, f32), to: (f32, f32) },
     Multiplier { var: String, div: f64, limit: Option<f64> },
@@ -862,7 +862,11 @@ fn total_limit(fields: &[(Option<String>, LuaVal)]) -> Option<CachedTag> {
         (Some(LuaVal::Bool(true)), Some(LuaVal::Num(limit))) => Some(CachedTag::TotalLimit(*limit)),
         (Some(LuaVal::Bool(true)), Some(LuaVal::Str(limit))) => limit.parse().ok().map(CachedTag::TotalLimit),
         _ => match (field("type"), field("globalLimit")) {
-            (Some(LuaVal::Str(ty)), Some(LuaVal::Num(limit))) if ty == "PerStat" || ty == "Multiplier" => Some(CachedTag::SharedLimit(*limit)),
+            (Some(LuaVal::Str(ty)), Some(LuaVal::Num(limit))) if ty == "PerStat" || ty == "Multiplier" => {
+                let Some(LuaVal::Str(name)) = field("globalLimitKey") else { return None };
+                let key = name.bytes().fold(0u32, |key, byte| key.wrapping_mul(31).wrapping_add(u32::from(byte)));
+                Some(CachedTag::SharedLimit { limit: *limit, key })
+            }
             _ => None,
         },
     }

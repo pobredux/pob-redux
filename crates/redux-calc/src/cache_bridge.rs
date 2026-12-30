@@ -334,9 +334,9 @@ pub fn ingest_mod_cache(
                             neg: false,
                         });
                     }
-                    CachedTag::SharedLimit(limit) => {
+                    &CachedTag::SharedLimit { limit, key } => {
                         can_generalize = false;
-                        tags.push(ModTag::SharedLimit(*limit));
+                        tags.push(ModTag::SharedLimit { limit, key });
                     }
                     CachedTag::LimitVar(var) => {
                         can_generalize = false;

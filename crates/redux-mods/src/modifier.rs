@@ -22,7 +22,7 @@ pub enum ModTag {
     PercentStat { stat: StatId, percent: f64 },
     UnroundedPercentStat { stat: StatId, percent: f64 },
     TotalLimit(f64),
-    SharedLimit(f64),
+    SharedLimit { limit: f64, key: u32 },
     CountLimit(StatId),
     TotalLimitStat(StatId),
     StatThreshold { stat: StatId, threshold: f64, upper: bool },
