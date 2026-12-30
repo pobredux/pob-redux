@@ -3461,6 +3461,12 @@ fn calculate_hand<B: BreakdownSink>(
             warcry_speed_from_buffs += value;
         }
     });
+    let mut recovery_from_buffs = 0.0;
+    store.for_each_matching(s.cooldown_recovery, ModType::Inc, &warcry_ctx, |value, source| {
+        if BUFF_SOURCES.contains(&source) {
+            recovery_from_buffs += value;
+        }
+    });
     let warcry_uptime = |warcry: &crate::skill_eval::EmpoweringWarcry, required: ModFlags| {
         if warcry.gain <= 0.0 || skill.is_triggered && !skill.used_by_clone || !skill.flags.contains(required) {
             return 0.0;
@@ -3468,7 +3474,7 @@ fn calculate_hand<B: BreakdownSink>(
         let buffed = sands_of_time_inc + if has_onslaught { (20.0 * onslaught_scale).floor() } else { 0.0 };
         let shared = if warcry.in_other_weapon_set { warcry_speed_from_buffs } else { shared_warcry_speed };
         let warcry_speed = (1.0 + (warcry.speed_inc + shared + buffed) / 100.0) * warcry.speed_more * action_speed_mult;
-        let cycle = (warcry.cooldown + warcry.cast_time / warcry_speed.max(0.05)).max(0.01);
+        let cycle = (warcry.cooldown_with(recovery_from_buffs) + warcry.cast_time / warcry_speed.max(0.05)).max(0.01);
         let speed = skill.combined_speed.unwrap_or(speed);
         if skill.warcry_max {
             return 1.0;

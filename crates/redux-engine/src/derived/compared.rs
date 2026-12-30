@@ -1072,4 +1072,13 @@ mod tests {
         assert_eq!(c.values["CombinedDPS"], c.values["TotalDPS"]);
         assert_eq!(c.values["WithBleedDPS"], 0.4);
     }
+
+    #[test]
+    fn the_total_of_an_ailment_counts_the_stacks_of_both_hands() {
+        let mut out = CalcOutput { ignite_dps: 70.0, ..Default::default() };
+        out.hit_source.every_stack_dps = Some([0.0, 90.0, 0.0]);
+        let mut c = Compared::default();
+        damage(&mut c, &out, Game::Poe2, Damage { base: 100.0, can_stack: [true; 3], shows_average: false });
+        assert_eq!((c.values["TotalIgniteDPS"], c.values["WithIgniteDPS"]), (90.0, 190.0));
+    }
 }

@@ -348,6 +348,10 @@ pub struct EmpoweringWarcry {
     pub gain_max: f64,
     pub empowers: f64,
     pub cooldown: f64,
+    /// `None` when a fixed recovery rate ignores every bonus.
+    pub recovery_inc: Option<f64>,
+    pub recovery_from_buffs: f64,
+    pub whole_ticks: bool,
     pub cast_time: f64,
     pub speed_inc: f64,
     pub speed_more: f64,
@@ -2628,16 +2632,22 @@ fn empowering_warcry(
     };
     let extra_uses = scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses);
     let level_uses = level.and_then(|l| l.stored_uses);
-    let mut cooldown = scope.cooldown(mod_db, level.and_then(|l| l.cooldown).unwrap_or(0.0), s.cooldown_recovery);
-    if level_uses.unwrap_or(0.0) <= 1.0 && extra_uses <= 0.0 {
-        cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
-    }
+    let fixed = scope.store(mod_db).override_val(s.cooldown_recovery, &scope.ctx, &mut NoopBreakdown).is_some();
+    let mut recovery_from_buffs = 0.0;
+    scope.store(mod_db).for_each_matching(s.cooldown_recovery, ModType::Inc, &scope.ctx, |value, source| {
+        if BUFF_SOURCES.contains(&source) {
+            recovery_from_buffs += value;
+        }
+    });
     let instant = scope.flag(mod_db, s.instant_warcry);
     EmpoweringWarcry {
         gain: stat(gain_stat, 0.0),
         gain_max: stat(&gain_stat.replace("_min_", "_max_"), 0.0),
         empowers,
-        cooldown,
+        cooldown: scope.cooldown(mod_db, level.and_then(|l| l.cooldown).unwrap_or(0.0), s.cooldown_recovery),
+        recovery_inc: (!fixed).then(|| scope.sum(mod_db, ModType::Inc, s.cooldown_recovery)),
+        recovery_from_buffs,
+        whole_ticks: level_uses.unwrap_or(0.0) <= 1.0 && extra_uses <= 0.0,
         cast_time: if instant { 0.0 } else { 0.8 },
         speed_inc: if scope.is_away() {
             scope.sum(mod_db, ModType::Inc, s.warcry_speed)
@@ -2648,6 +2658,14 @@ fn empowering_warcry(
         speed_more: scope.more(mod_db, s.warcry_speed),
         // PoB leaves extra uses out for Infernal Cry only.
         stored_uses: level_uses.unwrap_or(1.0) + if gain_stat.starts_with("infernal_cry") { 0.0 } else { extra_uses },
+    }
+}
+
+impl EmpoweringWarcry {
+    pub fn cooldown_with(&self, buffs_inc: f64) -> f64 {
+        let factor = |inc: f64| (1.0 + inc / 100.0).max(0.05);
+        let cooldown = self.recovery_inc.map_or(self.cooldown, |inc| self.cooldown * factor(inc) / factor(inc - self.recovery_from_buffs + buffs_inc));
+        if self.whole_ticks { (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE } else { cooldown }
     }
 }
 
@@ -6142,5 +6160,22 @@ mod curse_tests {
     fn a_later_gem_ranks_higher_in_a_granted_group_too() {
         let group = redux_core::SocketGroup { source: Some("Tree:1".into()), ..Default::default() };
         assert_eq!(curse_priority("Despair", &group, 2, false), curse_priority("Despair", &group, 0, false) + 200);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::EmpoweringWarcry;
+
+    #[test]
+    fn a_buff_shortens_the_cooldown_of_a_warcry_that_other_skills_use() {
+        let warcry = EmpoweringWarcry { cooldown: 8.0, recovery_inc: Some(0.0), ..Default::default() };
+        assert_eq!((warcry.cooldown_with(0.0), warcry.cooldown_with(60.0)), (8.0, 5.0));
+        let counted = EmpoweringWarcry { cooldown: 5.0, recovery_inc: Some(60.0), recovery_from_buffs: 60.0, ..warcry };
+        assert_eq!(counted.cooldown_with(60.0), 5.0);
+        let fixed = EmpoweringWarcry { recovery_inc: None, ..warcry };
+        assert_eq!(fixed.cooldown_with(60.0), 8.0);
+        let ticks = EmpoweringWarcry { whole_ticks: true, ..warcry };
+        assert!((ticks.cooldown_with(60.0) - 5.016).abs() < 1e-9);
     }
 }

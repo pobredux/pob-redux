@@ -1,7 +1,7 @@
 use redux_core::{Game, Gem, SocketGroup};
 use redux_data::{GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{
-    EvalContext, KeywordFlags, LayeredModStore, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown, StatId,
+    EvalContext, KeywordFlags, LayeredModStore, ModDb, ModFlags, ModParser, ModTag, ModType, Modifier, NoopBreakdown, StatId,
 };
 
 use crate::cache_bridge::skill_name_cond;
@@ -129,7 +129,7 @@ impl<'a> SkillScope<'a> {
         scope
     }
 
-    fn store<'s>(&'s self, mod_db: &'s ModDb) -> LayeredModStore<'s, 's> {
+    pub fn store<'s>(&'s self, mod_db: &'s ModDb) -> LayeredModStore<'s, 's> {
         self.home.map_or(mod_db, |home| &home.mod_db).overlay(&self.local)
     }
 
@@ -304,6 +304,10 @@ pub(crate) fn scale_mod_value(parser: &ModParser, m: &Modifier, scale: f64) -> f
         Some(_) => "LifeRegen",
         None => "",
     };
+    // PoB scales a share of a stat as the number 1; the parser moves its percent into the value.
+    if m.tags.iter().any(|tag| matches!(tag, ModTag::PercentStat { percent, .. } if *percent == 1.0)) {
+        return m.value * scale_buff_value(name, 1.0, scale);
+    }
     scale_buff_value(name, m.value, scale)
 }
 

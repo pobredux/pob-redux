@@ -3,8 +3,7 @@ use redux_core::{Build, Error, Game, Gem, Item, Node, NodeKind, PassiveTree, Res
 use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::env::{drop_lost_cluster_sockets, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
-use crate::env::forbidden_notable;
+use crate::env::{drop_lost_cluster_sockets, forbidden_notable, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
 use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, tie_main_attack_to_its_weapon, weapon_hands, with_settled_weapon_sets, SHIELDS};
 use crate::passive_radius::{drop_groups_of_unworn_items, has_third_ring, poe1_supported_nodes, without_orphans};
 use crate::skill_eval::{config_checked, energy_blade_active};
