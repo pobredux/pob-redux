@@ -1560,6 +1560,32 @@ impl Default for WellKnownConds {
 }
 
 impl WellKnownStats {
+    pub(crate) fn taken_as(&self) -> [StatId; 21] {
+        [
+            self.phys_taken_as_fire,
+            self.phys_taken_as_cold,
+            self.phys_taken_as_lightning,
+            self.phys_taken_as_chaos,
+            self.lightning_taken_as_phys,
+            self.lightning_taken_as_cold,
+            self.light_taken_as_fire,
+            self.lightning_taken_as_chaos,
+            self.cold_taken_as_phys,
+            self.cold_taken_as_lightning,
+            self.cold_taken_as_fire,
+            self.cold_taken_as_chaos,
+            self.fire_taken_as_phys,
+            self.fire_taken_as_lightning,
+            self.fire_taken_as_cold,
+            self.fire_taken_as_chaos,
+            self.chaos_taken_as_phys,
+            self.chaos_taken_as_lightning,
+            self.chaos_taken_as_cold,
+            self.chaos_taken_as_fire,
+            self.ele_taken_as_chaos,
+        ]
+    }
+
     pub fn typed_stat(&self, name: &str) -> Option<StatId> {
         let explosion = |kind: &str| match kind.strip_suffix("Chance") {
             Some(kind) => Some(self.explode_chance[EXPLODE_TYPES.iter().position(|k| *k == kind)?]),

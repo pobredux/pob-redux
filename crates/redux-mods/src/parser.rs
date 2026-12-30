@@ -95,6 +95,7 @@ pub struct ModParser {
     named_multipliers: FxHashMap<String, StatId>,
     multiplier_caps: FxHashMap<String, StatId>,
     extra_stats: FxHashMap<&'static str, StatId>,
+    from_hits_only: FxHashMap<StatId, StatId>,
     keystone_flags: FxHashMap<String, StatId>,
     condition_flags: FxHashMap<String, (StatId, CondId)>,
     inert: FxHashSet<String>,
@@ -184,6 +185,7 @@ impl ModParser {
             named_multipliers: FxHashMap::default(),
             multiplier_caps: FxHashMap::default(),
             extra_stats: EXTRA_STATS.iter().map(|&name| (name, interner.intern(name))).collect(),
+            from_hits_only: stats.taken_as().map(|stat| (stat, interner.intern_from_hits(stat))).into_iter().collect(),
             keystone_flags: FxHashMap::default(),
             condition_flags: FxHashMap::default(),
             inert: FxHashSet::default(),
@@ -374,7 +376,21 @@ impl ModParser {
         self.exact.len()
     }
 
+    /// The part of a "taken as" stat that damage over time does not share.
+    pub fn from_hits_only(&self, stat: StatId) -> Option<StatId> {
+        self.from_hits_only.get(&stat).copied()
+    }
+
     pub fn resolve_pob_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
+        let mut found = self.resolve_shared_stat(name, slot);
+        if name.contains("DamageFromHitsTakenAs") {
+            let own: SmallVec<[StatId; 3]> = found.iter().filter_map(|&stat| self.from_hits_only(stat)).collect();
+            found.extend(own);
+        }
+        found
+    }
+
+    fn resolve_shared_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
         if let Some(inner) = name.strip_prefix("Minion:") {
             if let Some(id) = inner.strip_prefix("Condition:").filter(|&var| var != "CanWither").and_then(|var| self.cond_id(var)) {
                 return smallvec::smallvec![StatId::grants_condition(id).on_minion()];
@@ -3066,10 +3082,18 @@ impl ModParser {
             "sorcery ward's barrier can also take physical and chaos damage from hits",
             m(s.ceremonial_ablution, ModType::Flag, ValueRef::Const(1.0)),
         );
-        self.register_one("#% of physical damage from hits taken as fire damage", m(s.phys_taken_as_fire, ModType::Base, arg0));
-        self.register_one("#% of physical damage from hits taken as cold damage", m(s.phys_taken_as_cold, ModType::Base, arg0));
-        self.register_one("#% of physical damage from hits taken as lightning damage", m(s.phys_taken_as_lightning, ModType::Base, arg0));
-        self.register_one("#% of physical damage from hits taken as chaos damage", m(s.phys_taken_as_chaos, ModType::Base, arg0));
+        for (pattern, stat) in [
+            ("#% of physical damage from hits taken as fire damage", s.phys_taken_as_fire),
+            ("#% of physical damage from hits taken as cold damage", s.phys_taken_as_cold),
+            ("#% of physical damage from hits taken as lightning damage", s.phys_taken_as_lightning),
+            ("#% of physical damage from hits taken as chaos damage", s.phys_taken_as_chaos),
+            ("body armour grants #% of physical damage from hits taken as fire damage", s.phys_taken_as_fire),
+            ("#% of elemental damage from hits taken as chaos damage", s.ele_taken_as_chaos),
+        ] {
+            for stat in [Some(stat), self.from_hits_only(stat)].into_iter().flatten() {
+                self.register_one(pattern, m(stat, ModType::Base, arg0));
+            }
+        }
         self.register_one("#% of physical damage taken as fire damage", m(s.phys_taken_as_fire, ModType::Base, arg0));
         self.register_one("#% of physical damage taken as cold damage", m(s.phys_taken_as_cold, ModType::Base, arg0));
         self.register_one("#% of physical damage taken as lightning damage", m(s.phys_taken_as_lightning, ModType::Base, arg0));
@@ -3427,10 +3451,6 @@ impl ModParser {
         self.register_one(
             "body armour grants #% increased maximum life",
             m(s.life, ModType::Inc, arg0),
-        );
-        self.register_one(
-            "body armour grants #% of physical damage from hits taken as fire damage",
-            m(s.phys_taken_as_fire, ModType::Base, arg0),
         );
         self.register_one(
             "#% increased attack damage per # armour or evasion rating on shield",
@@ -3837,10 +3857,6 @@ impl ModParser {
         );
         self.register_one(
             "#% of elemental damage taken as chaos damage",
-            m(s.ele_taken_as_chaos, ModType::Base, arg0),
-        );
-        self.register_one(
-            "#% of elemental damage from hits taken as chaos damage",
             m(s.ele_taken_as_chaos, ModType::Base, arg0),
         );
         self.register_many(
