@@ -4275,13 +4275,15 @@ fn calculate_hand<B: BreakdownSink>(
                 let bonus_base = (r.base_crit_multiplier_pct - 100.0)
                     + store.sum(ModType::Base, s.crit_multiplier, &ctx, sink);
                 let bonus_inc = store.sum(ModType::Inc, s.crit_multiplier, &ctx, sink);
-                let bonus_more = store.more(s.crit_multiplier, &ctx, sink) * crit_roll_mult;
+                let bonus_more = store.more(s.crit_multiplier, &ctx, sink);
                 let bonus = match store.override_val(s.crit_multiplier, &ctx, sink) {
-                    Some(fixed) if inevitable_crit => fixed,
-                    Some(fixed) => fixed * crit_roll_mult,
-                    None => bonus_base * (1.0 + bonus_inc / 100.0).max(0.0) * bonus_more,
+                    Some(fixed) if inevitable_crit => fixed / 100.0,
+                    Some(fixed) => fixed / 100.0 * crit_roll_mult,
+                    None => bonus_base / 100.0 * (1.0 + bonus_inc / 100.0).max(0.0) * bonus_more * crit_roll_mult,
                 };
-                (1.0 + (bonus + enemy_extra_multi).round() / 100.0).max(1.0)
+                // Binary fractions decide the ties, so the sum runs in PoB's order.
+                let hundredths = ((bonus + enemy_extra_multi / 100.0) * 100.0 + 0.5).floor();
+                (1.0 + hundredths / 100.0).max(1.0)
             }
         }
     };
