@@ -256,6 +256,8 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             }
         } else if line.starts_with("spirit = ") {
             def.spirit = extract_num(line, "spirit = ");
+        } else if line.starts_with("grantedSkillsHaveNoReservation = true") {
+            def.grants_without_reservation = true;
         }
     }
     if let Some(prev) = current {

@@ -7,6 +7,8 @@ use super::drain_steps::max_hit_rows;
 use super::hit_steps::hit_rows;
 use super::leech_steps::leech_rows;
 use super::recovery_steps::degen_rows;
+use super::reservation_rows::{efficiency_rows, reservation_rows};
+use super::status_steps::status_rows;
 
 /// The rows of a table that lists no modifiers; `None` when the engine cannot fill them all.
 pub(super) fn rows(lists: &Lists, key: &str) -> Option<Vec<Value>> {
@@ -18,11 +20,17 @@ pub(super) fn rows(lists: &Lists, key: &str) -> Option<Vec<Value>> {
             .collect(),
         "totalTakenHit" => DAMAGE_TYPES.iter().map(|ty| after_mitigation(lists, ty)).collect(),
         "TotalBuildDegen" | "NetLifeRegen" | "NetManaRegen" | "NetEnergyShieldRegen" => degen_rows(lists, key),
+        "LifeReserved" | "ManaReserved" | "SpiritReserved" if !lists.of_minion => reservation_rows(lists, key),
+        "LifeReservationEfficiency" | "ManaReservationEfficiency" if !lists.of_minion => efficiency_rows(lists, key),
         _ if key.ends_with("BuildDegen") => degen_rows(lists, key),
         _ if key.ends_with("MaximumHitTaken") => max_hit_rows(lists, key),
         _ if key.contains("LeechBase") => {
             let (hand, key) = key.split_once('.').map_or((None, key), |(hand, key)| (Some(hand), key));
             leech_rows(lists, hand, key)
+        }
+        _ if key.ends_with("DPS") => {
+            let (hand, key) = key.split_once('.').map_or((None, key), |(hand, key)| (Some(hand), key));
+            status_rows(lists, hand, key)
         }
         _ if DAMAGE_TYPES.contains(&key) => hit_rows(lists, None, key),
         _ if key.starts_with("MainHand.") || key.starts_with("OffHand.") => {

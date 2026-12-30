@@ -1459,9 +1459,8 @@ impl ModParser {
             "FistOfWarDamageMultiplier" => out.push(s.fist_of_war_more),
             "AilmentChance" => out.extend([s.bleed_chance, s.poison_chance, s.ignite_chance, s.shock_chance]),
             "AilmentMagnitude" | "AilmentEffect" => out.push(s.ailment_magnitude),
-            "AilmentDuration" | "EnemyAilmentDuration" | "DamagingAilmentDuration" => {
-                out.push(s.ailment_duration)
-            }
+            "AilmentDuration" | "EnemyAilmentDuration" => out.push(s.ailment_duration),
+            "DamagingAilmentDuration" => out.extend([s.bleed_duration, s.poison_duration, s.ignite_duration]),
             "PoisonStacks" | "PoisonStacksMax" | "MaximumPoisons" => {
                 out.push(s.poison_stacks_max)
             }
@@ -2859,7 +2858,8 @@ impl ModParser {
                 ..m(s.poison_stacks_max, ModType::Override, ValueRef::Const(f64::INFINITY))
             },
         );
-        self.register_one("#% increased duration of damaging ailments on enemies", m(s.ailment_duration, ModType::Inc, arg0));
+        let damaging = [s.bleed_duration, s.poison_duration, s.ignite_duration];
+        self.register_many("#% increased duration of damaging ailments on enemies", &damaging.map(|stat| m(stat, ModType::Inc, arg0)));
         self.register_one("#% increased chance to shock", m(s.shock_chance, ModType::Inc, arg0));
         self.register_one("#% chance to shock", m(s.shock_chance, ModType::Base, arg0));
         self.register_one("#% chance to ignite", m(s.ignite_chance, ModType::Base, arg0));

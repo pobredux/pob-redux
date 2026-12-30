@@ -24,7 +24,6 @@ pub(crate) struct Leech {
     pub rate: Each,
     on_hit: Each,
     on_hit_rate: Each,
-    on_kill: Each,
 }
 
 struct Hand {
@@ -86,7 +85,6 @@ impl Leech {
         let mut instances = combined(&|steps, hand, at| hand.duration[at] * steps.hits_per_second);
         let on_hit = combined(&|steps, _, at| steps.resources[at].on_hit);
         let on_hit_rate = combined(&|steps, _, at| steps.resources[at].on_hit * steps.hits_per_second);
-        let on_kill = combined(&|steps, _, at| steps.resources[at].on_kill);
         let rate_scale = each(|at| main.resources[at].rate);
         let mut per_hit = each(|at| pools.size[at] * BASE_RATE * rate_scale[at]);
         let mut rate = each(|at| instances[at] * per_hit[at]);
@@ -118,7 +116,6 @@ impl Leech {
             instances,
             on_hit,
             on_hit_rate,
-            on_kill,
         }
     }
 
@@ -135,7 +132,6 @@ impl Leech {
         give(&mut all, of_each!("LeechRate"), self.rate);
         give(&mut all, of_each!("OnHit"), self.on_hit);
         give(&mut all, of_each!("OnHitRate"), self.on_hit_rate);
-        give(&mut all, of_each!("OnKill"), self.on_kill);
         if self.shows_average {
             give(&mut all, of_each!("LeechGainPerHit"), each(|at| self.per_hit[at] + self.on_hit[at]));
         } else {

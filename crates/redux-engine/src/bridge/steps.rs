@@ -11,6 +11,7 @@ use super::leech_steps::leech_steps;
 use super::recoup_steps::recoup_steps;
 use super::recovery_steps::recovery_steps;
 use super::skill_steps::skill_steps;
+use super::status_steps::status_steps;
 
 /// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
 pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
@@ -59,6 +60,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
                 format!("= {damage:.1}"),
             ])
         }
+        "Accuracy" if lists.of_minion => None,
         "Accuracy" => {
             let names = ["Accuracy", "StepAccuracyVersusEnemy", "StepAccuracyBase", "StepAccuracyIncreased", "StepAccuracyMore"];
             let [total, versus_enemy, base, increased, more] = names.map(of_hand);
@@ -108,7 +110,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
         _ if name.contains("Leech") || name.ends_with("OnHitRate") => {
             leech_steps(lists, hand, name).or_else(|| hand.is_none().then(|| defence_steps(lists, name)).flatten())
         }
-        _ => ailment_steps(lists, hand, name).or_else(|| {
+        _ => ailment_steps(lists, hand, name).or_else(|| status_steps(lists, hand, name)).or_else(|| {
             let of_character = || {
                 skill_steps(lists, name)
                     .or_else(|| buildup_steps(lists, name))
