@@ -1,5 +1,7 @@
 use redux_core::{Build, ConfigValue, Game, Item, ItemRarity, PassiveTree};
+use crate::item_swap::UNWORN_CHARM;
 use crate::flask_recovery::RecoveryFlask;
+use std::borrow::Cow;
 use crate::passive_radius::PassiveEffects;
 use redux_data::{AbyssJewel, ConqueredKind, ConqueredNode, ItemBaseDef, ItemBaseIndex, SkillDatabase, TimelessJewel, ALLY_LINE};
 use crate::gear_state::{attribute_conditions, AttributeOrder};
@@ -885,10 +887,13 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
-        let mut connected = crate::passive_radius::without_orphans(build, tree);
-        crate::passive_radius::drop_groups_of_unworn_items(&mut connected);
-        if let Some(skills) = skills {
-            crate::gear_state::add_worn_item_skills(&mut connected, skills);
+        let mut connected = Cow::Borrowed(build);
+        if !build.weapon_sets_settled {
+            connected = crate::passive_radius::without_orphans(build, tree);
+            crate::passive_radius::drop_groups_of_unworn_items(&mut connected);
+            if let Some(skills) = skills {
+                crate::gear_state::add_worn_item_skills(&mut connected, skills);
+            }
         }
         crate::stonefist::transform_gloves(&mut connected, tree, bases);
         if let Some(skills) = skills {
@@ -1923,7 +1928,8 @@ impl CalcedBase {
         let mut recovery_flasks: Vec<RecoveryFlask> = Vec::new();
         apply_embraced_madness(build, parser, &ctx, &mut mod_db);
         apply_damage_to_aura_effect(parser, &ctx, &mut mod_db);
-        if crate::skill_eval::config_checked(build, "buffAlchemistsGenius") {
+        let has_genius = parser.condition_flag("Condition:CanHaveAlchemistGenius").is_some_and(|flag| mod_db.overlay(&[]).flag(flag, &ctx));
+        if has_genius && crate::skill_eval::config_checked(build, "buffAlchemistsGenius") {
             let on_self = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, &ctx, &mut NoopBreakdown);
             let bonus = (10.0 * (1.0 + on_self / 100.0)).floor();
             mod_db.add(Modifier::new(parser.stats.flask_effect, ModType::Inc, bonus).with_source(390_008));
@@ -3305,10 +3311,10 @@ fn apply_charm_buffs(
         .override_val(parser.stats.charm_limit, ctx, &mut NoopBreakdown)
         .unwrap_or_else(|| store.sum(ModType::Base, parser.stats.charm_limit, ctx, &mut NoopBreakdown))
         .clamp(0.0, 6.0) as usize;
-    let unusable = store.flag(parser.stats.cannot_use_charms, ctx);
+    let unusable = slots == 0 || store.flag(parser.stats.cannot_use_charms, ctx);
     let mut charms: Vec<&(&str, &Item)> = equipped.iter().filter(|(slot, _)| slot.starts_with("Charm")).collect();
     charms.sort_by_key(|(slot, _)| *slot);
-    ctx.set_stat_value(parser.stats.empty_charms, slots.saturating_sub(charms.len()) as f64);
+    ctx.set_stat_value(parser.stats.empty_charms, slots.saturating_sub(charms.iter().filter(|(slot, _)| *slot != UNWORN_CHARM).count()) as f64);
     let effect = store.sum(ModType::Inc, parser.stats.charm_effect, ctx, &mut NoopBreakdown);
     let magic_effect = store.sum(ModType::Inc, parser.stats.magic_charm_effect, ctx, &mut NoopBreakdown);
     if unusable {
@@ -4543,6 +4549,28 @@ impl<'a> ClusterLayout<'a> {
         let notable_positions = size.notable_positions(nodes, sockets, notables.len());
         let small_positions = size.small_positions(nodes, sockets, &notable_positions);
         Self { effect_inc, small_grants, notables, keystone, sockets, notable_positions, small_positions }
+    }
+}
+
+/// Jewels in the sockets of a cluster jewel that is gone or has fewer sockets leave with them.
+pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
+    let index = build.active_spec.saturating_sub(1);
+    let index = if index < build.specs.len() { index } else { 0 };
+    let Some(spec) = build.specs.get_mut(index) else { return };
+    let mut parents = vec![socket];
+    while let Some(parent) = parents.pop() {
+        let jewel = spec.jewel_sockets.get(&parent).and_then(|id| build.items.get(id));
+        let slots = jewel.filter(|jewel| jewel.base_name.contains("Cluster Jewel")).map(|jewel| {
+            let size = ClusterSize::of_base(&jewel.base_name);
+            size.socket_slots(ClusterLayout::read(jewel, size, tree, bases).sockets)
+        });
+        let child = |id: &u32| tree.node_by_id(*id).and_then(|n| n.expansion_jewel).filter(|e| e.parent == Some(parent));
+        let has = |index: u8| slots.iter().flatten().any(|&(_, slot)| slot == index);
+        let lost: Vec<u32> = spec.jewel_sockets.keys().filter(|id| child(id).is_some_and(|e| !has(e.index))).copied().collect();
+        for id in lost {
+            spec.jewel_sockets.remove(&id);
+            parents.push(id);
+        }
     }
 }
 

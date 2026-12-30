@@ -2434,7 +2434,7 @@ fn calculate_hand<B: BreakdownSink>(
     let avoided_hits = worst_rolls(100.0 * (1.0 - hit_mix.blend(through) * (1.0 - avoid_all)), worst_of);
     let hit_through_prob = (1.0 - avoided_hits / 100.0).max(1e-6);
     let total_num_hits = num_mitigated_hits / hit_through_prob;
-    let total_ehp = if hit_mix.over_time { 0.0 } else { (total_num_hits * total_enemy_dmg_in).round() };
+    let total_ehp = if hit_mix.over_time { 0.0 } else { total_num_hits * total_enemy_dmg_in };
 
     let avoid_chill = store.sum(ModType::Base, s.avoid_chill, &ctx, sink)
         + store.sum(ModType::Base, s.avoid_elemental_ailments, &ctx, sink)

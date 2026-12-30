@@ -181,7 +181,8 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         let mut line_owned = line.to_string();
         while idx < lines.len() {
             let next = lines[idx];
-            if continues_previous_line(next) {
+            let stray = next.starts_with("also be ") && !line_owned.ends_with(" can");
+            if continues_previous_line(next) && !stray {
                 line_owned.push(' ');
                 line_owned.push_str(next);
                 idx += 1;

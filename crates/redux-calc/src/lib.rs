@@ -9,6 +9,7 @@ mod full_dps;
 mod gem_level;
 mod socketed_augments;
 mod item_scaling;
+mod item_swap;
 mod event_trigger;
 mod link_trigger;
 mod meta_trigger;
@@ -27,6 +28,7 @@ pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multipl
 mod minion;
 pub use env::{CalcedBase, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
+pub use item_swap::{ItemChange, SwapBase};
 pub use output::CalcOutput;
 pub use pipeline::calculate;
 pub use rules::GameRules;
