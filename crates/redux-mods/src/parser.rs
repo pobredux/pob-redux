@@ -95,6 +95,7 @@ pub struct ModParser {
     named_multipliers: FxHashMap<String, StatId>,
     multiplier_caps: FxHashMap<String, StatId>,
     extra_stats: FxHashMap<&'static str, StatId>,
+    from_hits_only: FxHashMap<StatId, StatId>,
     keystone_flags: FxHashMap<String, StatId>,
     condition_flags: FxHashMap<String, (StatId, CondId)>,
     inert: FxHashSet<String>,
@@ -184,6 +185,7 @@ impl ModParser {
             named_multipliers: FxHashMap::default(),
             multiplier_caps: FxHashMap::default(),
             extra_stats: EXTRA_STATS.iter().map(|&name| (name, interner.intern(name))).collect(),
+            from_hits_only: stats.taken_as().map(|stat| (stat, interner.intern_from_hits(stat))).into_iter().collect(),
             keystone_flags: FxHashMap::default(),
             condition_flags: FxHashMap::default(),
             inert: FxHashSet::default(),
@@ -374,7 +376,21 @@ impl ModParser {
         self.exact.len()
     }
 
+    /// The part of a "taken as" stat that damage over time does not share.
+    pub fn from_hits_only(&self, stat: StatId) -> Option<StatId> {
+        self.from_hits_only.get(&stat).copied()
+    }
+
     pub fn resolve_pob_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
+        let mut found = self.resolve_shared_stat(name, slot);
+        if name.contains("DamageFromHitsTakenAs") {
+            let own: SmallVec<[StatId; 3]> = found.iter().filter_map(|&stat| self.from_hits_only(stat)).collect();
+            found.extend(own);
+        }
+        found
+    }
+
+    fn resolve_shared_stat(&self, name: &str, slot: Option<&str>) -> SmallVec<[StatId; 3]> {
         if let Some(inner) = name.strip_prefix("Minion:") {
             if let Some(id) = inner.strip_prefix("Condition:").filter(|&var| var != "CanWither").and_then(|var| self.cond_id(var)) {
                 return smallvec::smallvec![StatId::grants_condition(id).on_minion()];
@@ -810,8 +826,6 @@ impl ModParser {
             "LifeReserved" => out.push(s.life_reserved),
             "SpellBlockChanceMaxIsBlockChanceMax" => out.push(s.spell_block_max_is_block_max),
             "SpellBlockChanceIsBlockChance" => out.push(s.spell_block_is_block),
-            "PhysicalDamagePreventedLifeRecoup" | "FireDamagePreventedLifeRecoup" | "ColdDamagePreventedLifeRecoup" | "LightningDamagePreventedLifeRecoup" | "ChaosDamagePreventedLifeRecoup" | "DeflectedLifeRecoup" | "LoyaltyLifeRecoup" | "PhysicalDamageMitigatedLifePseudoRecoup" | "PhysicalDamageMitigatedManaPseudoRecoup" | "PhysicalDamageMitigatedEnergyShieldPseudoRecoup" => out.push(s.any_recoup),
-            "PhysicalLifeRecoup" | "FireLifeRecoup" | "ColdLifeRecoup" | "LightningLifeRecoup" | "ChaosLifeRecoup" | "ElementalLifeRecoup" | "LifeRecoup" | "PhysicalManaRecoup" | "FireManaRecoup" | "ColdManaRecoup" | "LightningManaRecoup" | "ChaosManaRecoup" | "ElementalManaRecoup" | "ManaRecoup" | "PhysicalEnergyShieldRecoup" | "FireEnergyShieldRecoup" | "ColdEnergyShieldRecoup" | "LightningEnergyShieldRecoup" | "ChaosEnergyShieldRecoup" | "ElementalEnergyShieldRecoup" | "EnergyShieldRecoup" => out.push(s.any_recoup),
             "EnergyShieldAppliesToChaosDamageTaken" => out.push(s.es_applies_chaos),
             "EvasionAppliesToChaosDamageTaken" => out.push(s.evasion_applies_chaos),
             "EnergyShieldAppliesToLightningDamageTaken" => out.push(s.es_applies_lightning),
@@ -1424,9 +1438,8 @@ impl ModParser {
             "FistOfWarDamageMultiplier" => out.push(s.fist_of_war_more),
             "AilmentChance" => out.extend([s.bleed_chance, s.poison_chance, s.ignite_chance, s.shock_chance]),
             "AilmentMagnitude" | "AilmentEffect" => out.push(s.ailment_magnitude),
-            "AilmentDuration" | "EnemyAilmentDuration" | "DamagingAilmentDuration" => {
-                out.push(s.ailment_duration)
-            }
+            "AilmentDuration" | "EnemyAilmentDuration" => out.push(s.ailment_duration),
+            "DamagingAilmentDuration" => out.extend([s.bleed_duration, s.poison_duration, s.ignite_duration]),
             "PoisonStacks" | "PoisonStacksMax" | "MaximumPoisons" => {
                 out.push(s.poison_stacks_max)
             }
@@ -2817,7 +2830,8 @@ impl ModParser {
                 ..m(s.poison_stacks_max, ModType::Override, ValueRef::Const(f64::INFINITY))
             },
         );
-        self.register_one("#% increased duration of damaging ailments on enemies", m(s.ailment_duration, ModType::Inc, arg0));
+        let damaging = [s.bleed_duration, s.poison_duration, s.ignite_duration];
+        self.register_many("#% increased duration of damaging ailments on enemies", &damaging.map(|stat| m(stat, ModType::Inc, arg0)));
         self.register_one("#% increased chance to shock", m(s.shock_chance, ModType::Inc, arg0));
         self.register_one("#% chance to shock", m(s.shock_chance, ModType::Base, arg0));
         self.register_one("#% chance to ignite", m(s.ignite_chance, ModType::Base, arg0));
@@ -3066,10 +3080,18 @@ impl ModParser {
             "sorcery ward's barrier can also take physical and chaos damage from hits",
             m(s.ceremonial_ablution, ModType::Flag, ValueRef::Const(1.0)),
         );
-        self.register_one("#% of physical damage from hits taken as fire damage", m(s.phys_taken_as_fire, ModType::Base, arg0));
-        self.register_one("#% of physical damage from hits taken as cold damage", m(s.phys_taken_as_cold, ModType::Base, arg0));
-        self.register_one("#% of physical damage from hits taken as lightning damage", m(s.phys_taken_as_lightning, ModType::Base, arg0));
-        self.register_one("#% of physical damage from hits taken as chaos damage", m(s.phys_taken_as_chaos, ModType::Base, arg0));
+        for (pattern, stat) in [
+            ("#% of physical damage from hits taken as fire damage", s.phys_taken_as_fire),
+            ("#% of physical damage from hits taken as cold damage", s.phys_taken_as_cold),
+            ("#% of physical damage from hits taken as lightning damage", s.phys_taken_as_lightning),
+            ("#% of physical damage from hits taken as chaos damage", s.phys_taken_as_chaos),
+            ("body armour grants #% of physical damage from hits taken as fire damage", s.phys_taken_as_fire),
+            ("#% of elemental damage from hits taken as chaos damage", s.ele_taken_as_chaos),
+        ] {
+            for stat in [Some(stat), self.from_hits_only(stat)].into_iter().flatten() {
+                self.register_one(pattern, m(stat, ModType::Base, arg0));
+            }
+        }
         self.register_one("#% of physical damage taken as fire damage", m(s.phys_taken_as_fire, ModType::Base, arg0));
         self.register_one("#% of physical damage taken as cold damage", m(s.phys_taken_as_cold, ModType::Base, arg0));
         self.register_one("#% of physical damage taken as lightning damage", m(s.phys_taken_as_lightning, ModType::Base, arg0));
@@ -3427,10 +3449,6 @@ impl ModParser {
         self.register_one(
             "body armour grants #% increased maximum life",
             m(s.life, ModType::Inc, arg0),
-        );
-        self.register_one(
-            "body armour grants #% of physical damage from hits taken as fire damage",
-            m(s.phys_taken_as_fire, ModType::Base, arg0),
         );
         self.register_one(
             "#% increased attack damage per # armour or evasion rating on shield",
@@ -3837,10 +3855,6 @@ impl ModParser {
         );
         self.register_one(
             "#% of elemental damage taken as chaos damage",
-            m(s.ele_taken_as_chaos, ModType::Base, arg0),
-        );
-        self.register_one(
-            "#% of elemental damage from hits taken as chaos damage",
             m(s.ele_taken_as_chaos, ModType::Base, arg0),
         );
         self.register_many(

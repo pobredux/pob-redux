@@ -13,6 +13,7 @@ use smallvec::SmallVec;
 
 use crate::skill_scope::{compatible_supports, replaced_by_later, accepted_supports, fine_name, scale_buff_value, scale_mod_value, set_skill_identity, SkillScope};
 use crate::env::{ChargeDamage, DotRule, FakeHitAilment, HitCadence, OffHandWeapon, PoisonPile, ProjectileRule, RepeatStrikes, SkillTicks};
+use crate::reservation::{Pool, SkillReservation};
 use crate::SkillInput;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -470,6 +471,7 @@ pub struct ReservationSummary {
     pub life_reserved_flat: f64,
     pub mana_reserved_pct: f64,
     pub mana_reserved_flat: f64,
+    pub by_skill: Vec<SkillReservation>,
     pub has_petrified_blood: bool,
     pub has_pride: bool,
     pub exerting_warcry_count: u32,
@@ -631,6 +633,7 @@ pub(crate) fn apply_global_auras_and_buffs(
     res.mercenary_curses = curse_slots.iter().filter(|(_, socket)| **socket == MERCENARY_CURSE).map(|(id, _)| (*id).to_string()).collect();
     let mark_slot = strongest_mark(build, skills, &skill_set.groups);
     let mut loyalty_share = 0.0f64;
+    let mut loyalty_recoup = 0.0f64;
     let linked: Vec<(usize, &redux_core::SocketGroup)> = skill_set
         .groups
         .iter()
@@ -1077,6 +1080,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                         row.mana_reservation_flat.unwrap_or(0.0)
                     };
                     res.mana_reserved_pct += forced_pct;
+                    let written_pct = scope.support_mana_reservation.or(row.mana_reservation_percent).unwrap_or(0.0);
                     let mut l_pct = row.life_reservation_percent.unwrap_or(0.0);
                     let mut l_flat = if mined_by_support {
                         row.life_cost.unwrap_or(0.0)
@@ -1094,6 +1098,29 @@ pub(crate) fn apply_global_auras_and_buffs(
                     res.mana_reserved_flat += mines * reservation.mana(m_flat);
                     res.life_reserved_pct += mines * reservation.life(l_pct * 100.0) / 100.0;
                     res.life_reserved_flat += mines * reservation.life(l_flat);
+                    let shares = [
+                        (Pool::Life, false, l_flat, mines * reservation.life(l_flat)),
+                        (Pool::Life, true, l_pct, mines * reservation.life(l_pct * 100.0) / 100.0),
+                        (Pool::Mana, false, m_flat, mines * reservation.mana(m_flat)),
+                        (Pool::Mana, true, m_pct, mines * reservation.mana(m_pct * 100.0) / 100.0),
+                        (Pool::Mana, true, written_pct, forced_pct),
+                    ];
+                    for (pool, is_percent, base, reserved) in shares.into_iter().filter(|(.., reserved)| *reserved != 0.0) {
+                        let (efficiency, efficiency_more) = if pool == Pool::Life { reservation.life } else { reservation.mana };
+                        res.by_skill.push(SkillReservation {
+                            skill: eff.name.clone(),
+                            pool,
+                            is_percent,
+                            base,
+                            multiplier: reservation.multiplier,
+                            increased: 0.0,
+                            more: 1.0,
+                            efficiency,
+                            efficiency_more,
+                            count: None,
+                            reserved,
+                        });
+                    }
                     if is_main_name {
                         res.main_skill_life =
                             Some((mines * reservation.life(l_pct * 100.0) / 100.0, mines * reservation.life(l_flat)));
@@ -1249,12 +1276,13 @@ pub(crate) fn apply_global_auras_and_buffs(
                     build.level,
                 );
                 let has_minion = build.game == Game::Poe1 || crate::minion::summons_minion(build, eff);
+                let first_loyal = loyalty_share <= 0.0;
                 for (stat_name, val) in sup_stats {
                     if stat_name == "support_loyalty_parent_damage_takes_%_from_companion_life" && has_minion {
                         loyalty_share = loyalty_share.max(val);
                     }
-                    if stat_name == "loyalty_%_of_redirected_damage_recouped_as_life_for_owner" && has_minion {
-                        mod_db.add(Modifier::new(s.any_recoup, ModType::Base, val).with_source(350_000));
+                    if stat_name == "loyalty_%_of_redirected_damage_recouped_as_life_for_owner" && has_minion && first_loyal {
+                        loyalty_recoup = val;
                     }
                     for m in skills.stat_mappings(sup.eff, &stat_name).unwrap_or(&[]) {
                         let lacks_shield = eff.has_skill_type("RequiresShield")
@@ -1514,6 +1542,12 @@ pub(crate) fn apply_global_auras_and_buffs(
                                 "SelfIgniteDuration" | "SelfElementalAilmentDuration" => {
                                     let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
                                     Some((s.enemy_self_ignite_duration, mty))
+                                }
+                                "SelfDamageLifeLeech" | "SelfDamageManaLeech" | "SelfLifeOnHit" | "SelfManaOnHit" | "SelfShockChance"
+                                | "SelfFreezeChance" | "SelfShockDuration" | "SelfFreezeDuration" => {
+                                    push_skill_mod(parser, mod_db, &format!("Enemy:{name}"), ty, scaled, *flags, *keyword_flags, &[], src_id);
+                                    applied_any = true;
+                                    None
                                 }
                                 "IgniteDpsAsBurningGround" => Some((s.ignite_as_ground, ModType::Override)),
                                 "PoisonDpsAsCausticGround" => Some((s.poison_as_ground, ModType::Override)),
@@ -2107,6 +2141,9 @@ pub(crate) fn apply_global_auras_and_buffs(
     if loyalty_share > 0.0 {
         let redirect = s.ally_redirects[redux_mods::Ally::Companion as usize];
         mod_db.add(Modifier::new(redirect, ModType::Base, loyalty_share).with_source(350_000));
+        if loyalty_recoup > 0.0 {
+            mod_db.add(Modifier::new(s.loyalty_recoup, ModType::Base, loyalty_recoup).with_source(350_000));
+        }
     }
     let summons_relics = skill_set
         .groups
@@ -2902,7 +2939,7 @@ fn life_reserved_for_spirit(
     (pct * 100.0).round() / 100.0
 }
 
-fn unreserved_skills(build: &Build) -> Vec<(String, bool)> {
+pub(crate) fn unreserved_skills(build: &Build) -> Vec<(String, bool)> {
     let items = build.equipped_items();
     let custom = build.active_config_set_ref().into_iter().flat_map(|cs| &cs.custom_mods);
     items
@@ -2931,10 +2968,10 @@ impl ReservationCost {
             let stats = [stat, s.generic_reservation_efficiency];
             let inc: f64 = stats.iter().map(|&stat| scope.sum(mod_db, ModType::Inc, stat)).sum();
             let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
-            ((1.0 + (inc + slot_efficiency).max(-99.0) / 100.0), more)
+            ((inc + slot_efficiency).max(-99.0), more)
         };
         Self {
-            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0).floor() / 10_000.0,
+            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0 + 0.0001).floor() / 10_000.0,
             mana: pool(s.reservation_efficiency),
             life: pool(s.life_reservation_efficiency),
         }
@@ -2949,7 +2986,7 @@ impl ReservationCost {
     }
 
     fn reserved(&self, base: f64, (efficiency, more): (f64, f64)) -> f64 {
-        ((base * self.multiplier).trunc() / efficiency / more).round().max(0.0)
+        ((base * self.multiplier).trunc() / (1.0 + efficiency / 100.0) / more).round().max(0.0)
     }
 }
 
@@ -3419,7 +3456,7 @@ pub(crate) struct ActiveCandidate<'a> {
     trigger_rate: Option<f64>,
     pub is_triggered: bool,
     pub inherits_level_of: Option<&'a GrantedEffectDef>,
-    granted_by: Option<&'a redux_core::Gem>,
+    pub(crate) granted_by: Option<&'a redux_core::Gem>,
 }
 type SupportGems<'a> = Vec<(&'a redux_core::Gem, &'a GrantedEffectDef)>;
 

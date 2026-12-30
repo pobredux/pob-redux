@@ -1,6 +1,6 @@
 use smallvec::SmallVec;
 
-use crate::{AilmentSteps, Buildup, BuildupSteps, CondId, DamagingAilment, DrainSteps, HitSteps, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
+use crate::{AilmentSteps, Buildup, BuildupSteps, CondId, DamagingAilment, DrainSteps, HitSteps, KeywordFlags, LeechSteps, ModFlags, ModTag, ModType, Modifier, StatId};
 
 #[derive(Clone, Debug)]
 pub struct BreakdownEntry {
@@ -40,9 +40,13 @@ pub trait BreakdownSink {
     #[inline(always)]
     fn context(&mut self, _ctx: &EvalContext) {}
     #[inline(always)]
+    fn modifiers(&mut self, _of_minion: &ModDb) {}
+    #[inline(always)]
     fn hit_steps(&mut self, _steps: HitSteps) {}
     #[inline(always)]
     fn ailment_steps(&mut self, _ailment: DamagingAilment, _steps: AilmentSteps) {}
+    #[inline(always)]
+    fn leech_steps(&mut self, _steps: LeechSteps) {}
     #[inline(always)]
     fn drain_steps(&mut self, _steps: DrainSteps) {}
     #[inline(always)]
@@ -64,8 +68,10 @@ pub struct RecordingBreakdown {
     pub hit_outputs: Vec<(&'static str, f64)>,
     pub inherent: Vec<InherentBonus>,
     pub context: Option<EvalContext>,
+    pub modifiers: Option<Box<ModDb>>,
     pub hit_steps: Option<Box<HitSteps>>,
     pub ailment_steps: Vec<(DamagingAilment, AilmentSteps)>,
+    pub leech_steps: Option<Box<LeechSteps>>,
     pub drain_steps: Option<Box<DrainSteps>>,
     pub buildup_steps: Vec<(Buildup, BuildupSteps)>,
     pub off_hand: Option<Box<RecordingBreakdown>>,
@@ -137,6 +143,14 @@ impl BreakdownSink for RecordingBreakdown {
 
     fn context(&mut self, ctx: &EvalContext) {
         self.context = Some(ctx.clone());
+    }
+
+    fn modifiers(&mut self, of_minion: &ModDb) {
+        self.modifiers = Some(Box::new(of_minion.clone()));
+    }
+
+    fn leech_steps(&mut self, steps: LeechSteps) {
+        self.leech_steps = Some(Box::new(steps));
     }
 
     fn drain_steps(&mut self, steps: DrainSteps) {

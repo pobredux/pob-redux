@@ -7,7 +7,11 @@ use super::buildup_steps::buildup_steps;
 use super::defence_steps::{defence_steps, DAMAGE_TYPES};
 use super::drain_steps::drain_steps;
 use super::hit_steps::{hit_steps, luck_lines};
+use super::leech_steps::leech_steps;
+use super::recoup_steps::recoup_steps;
+use super::recovery_steps::recovery_steps;
 use super::skill_steps::skill_steps;
+use super::status_steps::status_steps;
 
 /// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
 pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
@@ -56,6 +60,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
                 format!("= {damage:.1}"),
             ])
         }
+        "Accuracy" if lists.of_minion => None,
         "Accuracy" => {
             let names = ["Accuracy", "StepAccuracyVersusEnemy", "StepAccuracyBase", "StepAccuracyIncreased", "StepAccuracyMore"];
             let [total, versus_enemy, base, increased, more] = names.map(of_hand);
@@ -102,11 +107,16 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
         "Time" => attack_time(of_hand("Speed")?, lists),
         "TotalDPS" => dps(lists),
         _ if is_hit(name) => hit_steps(lists, hand, name),
-        _ => ailment_steps(lists, hand, name).or_else(|| {
+        _ if name.contains("Leech") || name.ends_with("OnHitRate") => {
+            leech_steps(lists, hand, name).or_else(|| hand.is_none().then(|| defence_steps(lists, name)).flatten())
+        }
+        _ => ailment_steps(lists, hand, name).or_else(|| status_steps(lists, hand, name)).or_else(|| {
             let of_character = || {
                 skill_steps(lists, name)
                     .or_else(|| buildup_steps(lists, name))
                     .or_else(|| drain_steps(lists, name))
+                    .or_else(|| recovery_steps(lists, name))
+                    .or_else(|| recoup_steps(lists, name))
                     .or_else(|| defence_steps(lists, name))
             };
             hand.is_none().then(of_character).flatten()

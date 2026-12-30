@@ -963,6 +963,7 @@ impl MinionBase {
             let first = crate::pipeline::calculate(&minion, &[], &mut NoopBreakdown);
             minion.ctx.set_stat_value(overcap, first.fire_resist_overcap);
         }
+        sink.modifiers(&minion.mod_db);
         crate::pipeline::calculate(&minion, &[], sink)
     }
 }

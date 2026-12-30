@@ -7,12 +7,18 @@ mod gear;
 pub(crate) mod ailment_steps;
 mod buildup_steps;
 mod drain_steps;
+mod enemy_rows;
 mod hit_steps;
 mod skill_steps;
 mod items;
 mod number_text;
 pub(crate) mod power;
 mod sidebar;
+mod leech_steps;
+mod recoup_steps;
+mod recovery_steps;
+mod reservation_rows;
+mod status_steps;
 mod steps;
 mod tables;
 

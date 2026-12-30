@@ -20,7 +20,7 @@ use serde_json::{json, Value};
 
 use crate::bridge::power::ScoredChanges;
 use crate::derived::{shown_stats, Shown};
-use crate::outputs::{CalcedView, Outputs};
+use crate::outputs::{ActorOutputs, CalcedView, Chosen, Outputs};
 use crate::saved_numbers::saved_numbers;
 
 struct EngineState {
@@ -545,8 +545,17 @@ impl ReduxEngine {
         let mut recorded = RecordingBreakdown::default();
         let out = calculate(&base, &[], &mut recorded);
         let numbers = saved_numbers(self.game, &out, None);
-        let outputs = Outputs::new(&base, &out, &numbers, &recorded, &self.parser, engulfs_in_darkness(build));
-        CalcedView { base, out, outputs }
+        let input = |name: &str| build.active_config_set_ref().and_then(|set| set.inputs.get(name));
+        let chosen = Chosen {
+            chill: matches!(input("conditionEnemyChilled"), Some(redux_core::ConfigValue::Bool(true))),
+            only_crits: matches!(input("ailmentMode"), Some(redux_core::ConfigValue::String(mode)) if mode == "CRIT"),
+        };
+        let outputs = Outputs::new(&base, &out, &numbers, &recorded, &self.parser, engulfs_in_darkness(build), chosen);
+        CalcedView { base, out, outputs, chosen, minion: recorded.minion }
+    }
+
+    pub(crate) fn minion_of(&self, view: &CalcedView) -> Option<(CalcedBase, ActorOutputs)> {
+        view.minion(&self.parser)
     }
 
     /// Every modifier of a PoB name in the open build, whether or not it applies.

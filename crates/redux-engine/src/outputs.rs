@@ -2,11 +2,13 @@ use std::sync::Arc;
 
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
+use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, ModType, NoopBreakdown, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
 use crate::bridge::ailment_steps::Ailment;
-use crate::derived::derived;
+use crate::derived::{derived, leech, status_numbers, statuses, Status};
+use crate::leech::{Hands, Leech};
+use crate::saved_numbers::saved_numbers;
 
 /// Every calculated number the native engine can stand behind, under PoB's output names.
 #[derive(Clone, Debug, Default)]
@@ -29,6 +31,9 @@ pub struct ActorOutputs {
     pub(crate) off_hand_inherent: Vec<InherentBonus>,
     main_hit: Option<Box<HitSteps>>,
     off_hit: Option<Box<HitSteps>>,
+    leech: Option<Leech>,
+    /// What the main hand or the skill inflicts, then what the off hand does.
+    statuses: [Vec<Status>; 2],
     drain: Option<Box<DrainSteps>>,
     buildup: Vec<(Buildup, BuildupSteps)>,
     main_ailments: Vec<(DamagingAilment, AilmentSteps)>,
@@ -99,6 +104,54 @@ impl ActorOutputs {
         self.buildup.iter().rev().find(|(own, _)| *own == kind).map(|(_, steps)| steps)
     }
 
+    pub(crate) fn leech(&self) -> Option<&Leech> {
+        self.leech.as_ref()
+    }
+
+    fn add_leech(&mut self, base: &CalcedBase, recorded: &RecordingBreakdown, names: &ModParser) {
+        let Some(main) = recorded.leech_steps.as_deref().filter(|_| base.heavy_stun_uptime.is_none()) else { return };
+        let off = recorded.off_hand.as_ref().and_then(|off| off.leech_steps.as_deref());
+        let hands = Hands { main, off, both_hit: base.skill.hits_with_both_weapons };
+        let Some(leech) = leech(base, self, names, hands) else { return };
+        let [main_hand, off_hand] = leech.of_hands();
+        self.own.extend(leech.numbers());
+        if self.has_hands {
+            self.main_hand.extend(main_hand);
+        }
+        self.off_hand.extend(off_hand);
+        self.leech = Some(leech);
+    }
+
+    fn add_statuses(&mut self, base: &CalcedBase, recorded: &RecordingBreakdown, names: &ModParser, crits_only: bool) {
+        if base.heavy_stun_uptime.is_some() {
+            return;
+        }
+        let hands = [recorded.leech_steps.as_deref(), recorded.off_hand.as_ref().and_then(|off| off.leech_steps.as_deref())];
+        let found = statuses(base, self, names, hands, crits_only);
+        let [main, off, total] = status_numbers(&found, recorded.off_hand.is_some());
+        add_missing(&mut self.own, &total);
+        if self.has_hands {
+            self.main_hand.extend(main);
+        }
+        self.off_hand.extend(off);
+        self.statuses = found;
+    }
+
+    pub(crate) fn status(&self, hand: Option<&str>, name: &str) -> Option<&Status> {
+        let [main, off] = &self.statuses;
+        let own = match hand {
+            Some("MainHand") if self.has_hands => main,
+            Some("OffHand") => off,
+            None if !self.has_hands => main,
+            _ => return None,
+        };
+        own.iter().find(|status| status.kind.name == name)
+    }
+
+    pub(crate) fn has_hands(&self) -> bool {
+        self.has_hands
+    }
+
     pub(crate) fn drain_steps(&self) -> Option<&DrainSteps> {
         self.drain.as_deref()
     }
@@ -140,20 +193,66 @@ fn without_skill(context: &EvalContext, names: &ModParser) -> EvalContext {
     own
 }
 
+/// What the configuration says about ailments.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Chosen {
+    pub chill: bool,
+    pub only_crits: bool,
+}
+
 /// One calculated build, with everything the Calcs tab reads from it.
 pub(crate) struct CalcedView {
     pub base: Arc<CalcedBase>,
     pub out: CalcOutput,
     pub outputs: Outputs,
+    pub chosen: Chosen,
+    /// What the minion's calculation recorded.
+    pub minion: Option<Box<RecordingBreakdown>>,
+}
+
+impl CalcedView {
+    /// The minion as the Calcs tab shows it, with everything that applies to it.
+    pub(crate) fn minion(&self, names: &ModParser) -> Option<(CalcedBase, ActorOutputs)> {
+        let recorded = self.minion.as_deref()?;
+        let known = self.outputs.minion.as_ref()?;
+        let mut base = self.base.minion.as_ref()?.base.clone();
+        base.mod_db = recorded.modifiers.as_deref()?.clone();
+        let mut minion = ActorOutputs::new(recorded, base.skill.is_attack, names);
+        minion.own.extend(&known.own);
+        add_missing(&mut minion.own, &saved_numbers(base.game, self.out.minion.as_deref()?, None).player);
+        for name in FULL_DPS.iter().chain(WITHHELD_MINION) {
+            minion.own.remove(name);
+        }
+        minion.forget_heavy_stun();
+        minion.buildup.clear();
+        let derived = derived(&base, &minion, names, false);
+        add_missing(&mut minion.own, &derived);
+        for name in WITHHELD_MINION.iter().chain(WITHHELD_MINION_VIEW) {
+            minion.own.remove(name);
+        }
+        minion.own.extend([("CurrentChill", 0.0), ("CurrentShock", 0.0)]);
+        minion.add_leech(&base, recorded, names);
+        minion.add_statuses(&base, recorded, names, self.chosen.only_crits);
+        let (player, context) = (self.base.mod_db.overlay(&[]), self.outputs.player.context.as_ref()?);
+        let from_player = |status: &Status| {
+            let name = format!("Enemy:Self{}Chance", status.kind.name);
+            names.resolve_pob_stat(&name, None).iter().any(|&stat| player.sum(ModType::Base, stat, context, &mut NoopBreakdown) != 0.0)
+        };
+        minion.statuses.iter_mut().for_each(|hand| hand.retain(|status| !from_player(status)));
+        Some((base, minion))
+    }
 }
 
 const FULL_DPS: &[&str] = &["FullDPS", "FullDotDPS"];
 
 /// PoB leaves lucky block rolls out of this number, so the engine's own differs.
 const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
-/// PoB counts some chills and slows of the enemy in an order the engine does not follow.
-const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime", "enemySkillTime"];
+/// PoB counts a chill from the configuration in an order the engine does not follow.
+const WITHHELD_IF_CHILLED: &[&str] = &["EHPSurvivalTime", "enemySkillTime", "CurrentChill"];
 const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
+/// PoB counts these another way for a minion than for the player.
+const WITHHELD_MINION_VIEW: &[&str] =
+    &["enemySkillTime", "Mana", "ManaUnreserved", "ManaRegenRecovery", "NetManaRegen", "SelfStunChance", "StunAvoidChance", "StunDuration", "BlockDuration"];
 
 fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {
     for &(name, value) in saved {
@@ -174,6 +273,7 @@ impl Outputs {
         recorded: &RecordingBreakdown,
         names: &ModParser,
         has_darkness_gem: bool,
+        chosen: Chosen,
     ) -> Self {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack, names);
         if let (Some(own), Some(empowered)) = (&mut player.character_context, base.empowered) {
@@ -189,7 +289,11 @@ impl Outputs {
         for name in FULL_DPS {
             player.own.remove(name);
         }
-        let withheld = if base.game == Game::Poe2 { WITHHELD_POE2 } else { WITHHELD_POE1 };
+        let withheld = match base.game {
+            Game::Poe2 => WITHHELD_POE2,
+            Game::Poe1 if chosen.chill => WITHHELD_IF_CHILLED,
+            Game::Poe1 => &[],
+        };
         for name in withheld {
             player.own.remove(name);
         }
@@ -202,6 +306,8 @@ impl Outputs {
         add_missing(&mut player.own, &ailments);
         let derived = derived(base, &player, names, has_darkness_gem);
         add_missing(&mut player.own, &derived);
+        player.add_leech(base, recorded, names);
+        player.add_statuses(base, recorded, names, chosen.only_crits);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
             let mut minion = ActorOutputs::new(recorded, false, names);
             add_missing(&mut minion.own, &saved.minion);

@@ -41,6 +41,7 @@ pub struct EnemyConfig {
     pub cold_pen: f64,
     pub lightning_pen: f64,
     pub poise_threshold_more: f64,
+    pub ailment_threshold_more: f64,
     pub skill_time: f64,
     pub skill_converts: [f64; 5],
     pub unblockable: bool,
@@ -134,6 +135,11 @@ impl EnemyConfig {
             fire_pen: penetration,
             cold_pen: penetration,
             lightning_pen: penetration,
+            ailment_threshold_more: match (poe1, kind) {
+                (false, _) | (_, BossKind::None) => 1.0,
+                (_, BossKind::Boss) => 5.88,
+                _ => 5.04,
+            },
             poise_threshold_more: match kind {
                 BossKind::None => 1.0,
                 BossKind::Boss => 6.0 * 3.13,
@@ -2745,7 +2751,8 @@ fn is_hand_local(m: &Modifier, parser: &ModParser, game: Game) -> bool {
     }
     let becomes_local = m.stat == s.accuracy && any_skill
         || m.stat == s.crit_multiplier && any_skill && game == Game::Poe2
-        || m.stat == s.impale_chance && m.flags != ModFlags::SPELL;
+        || m.stat == s.impale_chance && m.flags != ModFlags::SPELL
+        || m.flags == ModFlags::ATTACK && s.leech[..2].iter().any(|own| m.stat == own.on_hit || m.stat == own.of_type[0]);
     becomes_local && attack_keyword && m.tags.is_empty()
 }
 
@@ -4691,7 +4698,7 @@ pub(crate) fn cluster_links(
     links
 }
 
-fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
+pub(crate) fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
     lines_in_use(build, tree, |line| line.starts_with("skills ") && line.contains(" are supported by level "))
 }
 

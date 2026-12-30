@@ -3,16 +3,21 @@ use std::ops::Range;
 use redux_calc::CalcedBase;
 use redux_core::Game;
 use redux_mods::store::{LayeredModStore, BUFF_SOURCES, SKILL_SOURCES};
-use redux_mods::{BonusScope, EvalContext, ModFlags, ModParser, ModType};
+use redux_mods::{BonusScope, EvalContext, ModFlags, ModParser, ModType, StatId};
 
+use crate::leech::{poe1, poe2, Hands, Leech, Pools};
 use crate::ActorOutputs;
 
 mod compared;
+mod degen;
 mod general;
 mod pools;
+mod recoup;
 mod skill;
+mod status;
 
 pub(crate) use compared::Shown;
+pub(crate) use status::{numbers as status_numbers, statuses, Status};
 
 pub(crate) const FLASK_SOURCES: Range<u32> = 150_000..200_000;
 const SERVER_TICK: f64 = 0.033;
@@ -103,9 +108,11 @@ const SHOWN: &[&str] = &[
     "LifeReservationEfficiency",
     "LightRadius",
     "ManaFlaskChargesGenerated",
-    "ManaReservationEfficiency",
     "ManaRegenAppliesToEnergyShieldRecharge",
+    "ManaReservationEfficiency",
+    "MinionFreeSpiritCount",
     "MovementSpeedAppliesToEnergyShieldRecharge",
+    "NoBaseReservation",
     "NoEnergyShieldRecharge",
     "PoisonImmune",
     "PowerChargesDuration",
@@ -167,7 +174,7 @@ const SHOWN: &[&str] = &[
 ];
 
 pub(crate) fn shown_stats() -> impl Iterator<Item = &'static str> {
-    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(general::RECOUP_MOVES).chain(skill::SHOWN).copied().chain(compared::names())
+    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).chain(status::SHOWN).copied().chain(compared::names())
 }
 
 /// Reads the character's own modifiers by PoB name, without what counts for one skill only.
@@ -188,6 +195,10 @@ impl Character<'_> {
     fn each_with_source(&self, ty: ModType, name: &str, mut add: impl FnMut(f64, u32)) {
         // A name for all elements is stored under each element, where its own readers find it.
         let [stat] = self.names.resolve_pob_stat(name, None)[..] else { return };
+        self.each_of(ty, stat, &mut add);
+    }
+
+    fn each_of(&self, ty: ModType, stat: StatId, add: &mut impl FnMut(f64, u32)) {
         self.store.for_each_matching(stat, ty, &self.context, |value, from| {
             if self.for_skill || !SKILL_SOURCES.contains(&from) {
                 add(value, from);
@@ -229,6 +240,16 @@ impl Character<'_> {
 
     fn base(&self, name: &str) -> f64 {
         self.sum(ModType::Base, &[name])
+    }
+
+    /// How much of a damage type is taken as another when it comes from damage over time.
+    fn taken_over_time_as(&self, name: &str) -> f64 {
+        let [stat] = self.names.resolve_pob_stat(name, None)[..] else { return 0.0 };
+        let mut total = self.base(name);
+        if let Some(from_hits) = self.names.from_hits_only(stat) {
+            self.each_of(ModType::Base, from_hits, &mut |value, _| total -= value);
+        }
+        total
     }
 
     fn inc(&self, names: &[&str]) -> f64 {
@@ -289,8 +310,29 @@ pub(crate) fn derived(base: &CalcedBase, known: &ActorOutputs, names: &ModParser
     if base.game == Game::Poe2 {
         general::darkness(&character, has_darkness_gem, &mut out);
     }
+    recoup::recoup(&character, base, &mut out);
+    let lost = degen::degen(&character, base.game, &out);
+    out.extend(lost.into_iter().flatten());
     skill::skill(&main_skill, base, &mut out);
     out
+}
+
+pub(crate) fn leech(base: &CalcedBase, known: &ActorOutputs, names: &ModParser, hands: Hands) -> Option<Leech> {
+    let character = Character {
+        names,
+        store: base.mod_db.overlay(&[]),
+        context: known.character_context.clone()?,
+        known,
+        for_skill: false,
+    };
+    let pools = Pools {
+        size: [known.get("Life")?, known.get("Mana")?, known.get("EnergyShield")?],
+        recovery: ["LifeRecoveryRate", "ManaRecoveryRate", "EnergyShieldRecoveryRate"].map(|name| character.scale(&[name])),
+    };
+    Some(match base.game {
+        Game::Poe1 => Leech::Poe1(Box::new(poe1::Leech::new(hands, pools))),
+        Game::Poe2 => Leech::Poe2(Box::new(poe2::Leech::new(hands, pools, base.rules.leech_resistance(base.enemy.level)))),
+    })
 }
 
 type Found = Vec<(&'static str, f64)>;
