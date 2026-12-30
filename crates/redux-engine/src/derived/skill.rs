@@ -34,7 +34,8 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     let skill = &base.skill;
     let grows_with_use = skill.is_slam || skill.ancestors_copy || skill.is_strike || skill.is_channeled;
     let grows_in_combat = c.flag("SandsOfTime") || base.combat.intensity_stacks.is_some();
-    if (skill.is_attack || skill.is_spell) && !grows_with_use && !grows_in_combat {
+    let grows_with_repeats = base.game == Game::Poe2 && c.base("RepeatCount") != 0.0;
+    if (skill.is_attack || skill.is_spell) && !grows_with_use && !grows_in_combat && !grows_with_repeats {
         let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
         out.push(("AreaOfEffectMod", area_scale(1.0 + c.inc(&area) / 100.0, c.more(&area))));
         out.push(("StepAreaIncreased", 1.0 + c.inc(&["AreaOfEffect"]) / 100.0));
