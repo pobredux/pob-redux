@@ -7,6 +7,7 @@ use super::buildup_steps::buildup_steps;
 use super::defence_steps::{defence_steps, DAMAGE_TYPES};
 use super::drain_steps::drain_steps;
 use super::hit_steps::{hit_steps, luck_lines};
+use super::recovery_steps::recovery_steps;
 use super::skill_steps::skill_steps;
 
 /// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
@@ -107,6 +108,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
                 skill_steps(lists, name)
                     .or_else(|| buildup_steps(lists, name))
                     .or_else(|| drain_steps(lists, name))
+                    .or_else(|| recovery_steps(lists, name))
                     .or_else(|| defence_steps(lists, name))
             };
             hand.is_none().then(of_character).flatten()

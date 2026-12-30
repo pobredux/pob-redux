@@ -72,16 +72,11 @@ pub(super) fn defence_steps(lists: &Lists, key: &str) -> Lines {
         "EnergyShieldRecharge" => recharge(lists),
         "EnergyShieldRechargeDelay" => recharge_delay(lists),
         "AreaOfEffectMod" => area(lists),
-        "LifeRegenRecovery" => regeneration(lists, "Life", "Life"),
-        "ManaRegenRecovery" => regeneration(lists, "Mana", "Mana"),
-        "EnergyShieldRegenRecovery" => regeneration(lists, "EnergyShield", "Energy Shield"),
-        "RageRegenRecovery" => regeneration(lists, "Rage", "Rage"),
-        "WardRegenRecovery" => regeneration(lists, "Ward", "Ward"),
         _ => None,
     }
 }
 
-fn known<const N: usize>(lists: &Lists, names: [&str; N]) -> Option<[f64; N]> {
+pub(super) fn known<const N: usize>(lists: &Lists, names: [&str; N]) -> Option<[f64; N]> {
     let mut values = [0.0; N];
     for (value, name) in values.iter_mut().zip(names) {
         *value = lists.actor.get(name)?;
@@ -547,43 +542,5 @@ fn recharge(lists: &Lists) -> Lines {
         times(&mut lines, rate, "recovery rate modifier");
     }
     lines.push(format!("= {total:.1} ^8per second"));
-    Some(lines)
-}
-
-fn regeneration(lists: &Lists, resource: &str, label: &str) -> Lines {
-    let total = lists.actor.get(&format!("{resource}RegenRecovery"))?;
-    let pool = lists.actor.get(resource)?;
-    let named = |suffix: &str| format!("{resource}{suffix}");
-    let [regen, rate] = [named("Regen"), named("RecoveryRate")];
-    let to_energy_shield = resource == "Life" && lists.flag("ZealotsOath");
-    let moved = to_energy_shield && lists.base.game == Game::Poe1;
-    let base = if moved || lists.flag(&format!("No{resource}Regen")) || lists.flag(&format!("CannotGain{resource}")) {
-        0.0
-    } else {
-        lists.sum(&regen, ModType::Base)? + pool * lists.sum(&named("RegenPercent"), ModType::Base)? / 100.0
-    };
-    let mut increased = 1.0 + lists.sum(&regen, ModType::Inc)? / 100.0;
-    let mut more = lists.more(&regen)?;
-    let mut recovers = 1.0;
-    let faster = lists.sum(&rate, ModType::Inc).unwrap_or(0.0) / 100.0;
-    let rate_more = lists.more(&rate).unwrap_or(1.0);
-    if lists.base.game == Game::Poe2 {
-        increased += faster;
-        more *= rate_more;
-    } else {
-        recovers = (1.0 + faster) * rate_more;
-    }
-    let found = (base * increased * more * recovers * 10.0 + 0.5).floor() / 10.0;
-    ends_at(found, total)?;
-    let mut lines = vec![format!("{label} Regeneration:"), format!("{base:.1} ^8(base)")];
-    if base != 0.0 {
-        times(&mut lines, increased, "increased/reduced");
-        times(&mut lines, more, "more/less");
-        times(&mut lines, recovers, "recovery rate modifier");
-    }
-    lines.push(format!("= {total:.1} ^8per second"));
-    if to_energy_shield && lists.base.game == Game::Poe2 {
-        lines.push("Excess recovery applied to Energy Shield".into());
-    }
     Some(lines)
 }

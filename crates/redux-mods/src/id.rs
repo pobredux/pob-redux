@@ -57,6 +57,11 @@ impl StatInterner {
         Self::default()
     }
 
+    pub fn intern_from_hits(&mut self, stat: StatId) -> StatId {
+        let name = format!("FromHits:{}", self.name(stat).unwrap_or_default());
+        self.intern(&name)
+    }
+
     pub fn intern(&mut self, name: &str) -> StatId {
         if let Some(&id) = self.to_id.get(name) {
             return id;
