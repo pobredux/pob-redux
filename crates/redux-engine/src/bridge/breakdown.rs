@@ -38,7 +38,7 @@ fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) 
 }
 
 fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
-    if params["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
+    if params["actor"] == "minion" || answer["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
         return Ok(answer);
     }
     let view = engine.sidebar_view()?;

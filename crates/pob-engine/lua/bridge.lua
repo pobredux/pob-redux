@@ -2315,7 +2315,7 @@ local function lineBreakdown(line)
 	ctl:SetBreakdownData(displayData, false, line.actorName == "minion" and "minion" or nil)
 	local sections = breakdownSections(ctl)
 	ctl:SetBreakdownData()
-	return { sections = sections, rev = M._revision.now() }
+	return { sections = sections, actor = line.actorName, rev = M._revision.now() }
 end
 
 M.sidebar_breakdown = function(p)
