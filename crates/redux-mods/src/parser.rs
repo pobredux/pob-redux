@@ -478,8 +478,6 @@ impl ModParser {
             "Armour" => out.push(s.armour),
             "Evasion" => out.push(s.evasion),
             "ArmourAndEvasion" => out.extend([s.armour, s.evasion, s.armour_with_evasion]),
-            "ArmourAndEnergyShield" => out.extend([s.armour, s.energy_shield]),
-            "EvasionAndEnergyShield" => out.extend([s.evasion, s.energy_shield]),
             "Body ArmourESAndArmour" => out.extend([s.armour_from_body, s.es_from_body]),
             "Defences" => {
                 out.extend([s.armour, s.evasion, s.energy_shield, s.ward, s.global_defences, s.armour_with_evasion]);
@@ -2087,15 +2085,15 @@ impl ModParser {
         );
         self.register_many(
             "#% increased armour and energy shield",
-            &[m(s.armour, ModType::Inc, arg0), m(s.energy_shield, ModType::Inc, arg0)],
+            &[],
         );
         self.register_many(
             "#% increased evasion and energy shield",
-            &[m(s.evasion, ModType::Inc, arg0), m(s.energy_shield, ModType::Inc, arg0)],
+            &[],
         );
         self.register_many(
             "#% increased evasion rating and energy shield",
-            &[m(s.evasion, ModType::Inc, arg0), m(s.energy_shield, ModType::Inc, arg0)],
+            &[],
         );
         self.register_many(
             "#% increased armour, evasion and energy shield",

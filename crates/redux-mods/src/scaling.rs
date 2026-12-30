@@ -29,17 +29,24 @@ impl LineScaler {
     }
 
     pub fn scale(&self, line: &str, scalar: f64) -> String {
-        if let Some(scaled) = self.listed(line, |scale, value| scale.scalable.then(|| scale.apply(value, scalar))) {
+        self.scale_rolled(line, 1.0, scalar)
+    }
+
+    pub fn scale_rolled(&self, line: &str, roll: f64, scalar: f64) -> String {
+        if let Some(scaled) = self.listed(line, |scale, value| scale.scalable.then(|| scale.apply(value, roll, scalar))) {
             return scaled;
         }
         let precision = if line.contains('.') { 10.0 } else { 1.0 };
         rewrite(line, &number_spans(line), |i, value| {
-            (i == 0).then(|| ((value * scalar * precision + 0.001).floor() / precision).to_string())
+            (i == 0).then(|| {
+                let value = if roll == 1.0 { value } else { (value * roll * precision).round() / precision };
+                ((value * scalar * precision + 0.001).floor() / precision).to_string()
+            })
         })
     }
 
     pub fn round_roll(&self, line: &str) -> Option<String> {
-        self.listed(line, |scale, value| Some(scale.apply(value, 1.0)))
+        self.listed(line, |scale, value| Some(scale.apply(value, 1.0, 1.0)))
     }
 
     fn listed(&self, line: &str, new_value: impl Fn(&ValueScale, f64) -> Option<String>) -> Option<String> {
@@ -71,8 +78,10 @@ impl<'a, I: Iterator<Item = &'a ValueScale>> NextIfOpen<'a> for I {
 }
 
 impl ValueScale {
-    fn apply(self, value: f64, scalar: f64) -> String {
-        let scaled = ((value * self.precision).round() * scalar).trunc() / self.precision;
+    fn apply(self, value: f64, roll: f64, scalar: f64) -> String {
+        let steps = (value * self.precision).round();
+        let steps = if roll == 1.0 { steps } else { (steps * roll).round() };
+        let scaled = (steps * scalar).trunc() / self.precision;
         let power = 10f64.powi(self.decimals);
         ((scaled * power).round() / power).to_string()
     }
@@ -167,6 +176,8 @@ mod tests {
         assert_eq!(scaler.scale("7% increased Damage per 10 Strength", 1.2), "8% increased Damage per 10 Strength");
         assert_eq!(scaler.scale("7% increased Damage while on Low Life", 1.2), "7% increased Damage while on Low Life");
         assert_eq!(scaler.scale("Regenerate 10.5 Life per second", 1.2), "Regenerate 12.6 Life per second");
+        assert_eq!(scaler.scale_rolled("7% increased Damage per 10 Strength", 1.22, 1.2), "10% increased Damage per 10 Strength");
+        assert_eq!(scaler.scale_rolled("7% increased Damage while on Low Life", 0.78, 1.0), "7% increased Damage while on Low Life");
         assert_eq!(scaler.scale("+11 to Something Unlisted", 1.2), "+13 to Something Unlisted");
     }
 }

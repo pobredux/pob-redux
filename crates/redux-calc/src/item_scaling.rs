@@ -26,7 +26,10 @@ pub(crate) fn with_scaled_items<'a>(
         let rolled: Vec<(usize, String)> = item
             .all_mod_lines()
             .enumerate()
-            .filter_map(|(index, line)| Some((index, parser.line_scaler.round_roll(&line.unrounded_roll()?)?)))
+            .filter_map(|(index, line)| match line.corrupted_roll {
+                Some(roll) => Some((index, parser.line_scaler.scale_rolled(&uncorrupted(line), roll, 1.0))),
+                None => Some((index, parser.line_scaler.round_roll(&line.unrounded_roll()?)?)),
+            })
             .collect();
         let differs = |(index, text): &(usize, String)| {
             item.all_mod_lines().nth(*index).is_some_and(|line| line.text != *text)
@@ -42,6 +45,10 @@ pub(crate) fn with_scaled_items<'a>(
         }
     }
     scaled
+}
+
+fn uncorrupted(line: &ItemModLine) -> String {
+    line.unrounded_roll().unwrap_or_else(|| line.plain().to_string())
 }
 
 fn set_lines(item: Option<&mut Item>, lines: Vec<(usize, String)>) {
@@ -87,7 +94,13 @@ fn scaled_lines(game: Game, item: &Item, parser: &ModParser) -> Vec<(usize, Stri
                     scale += magnitude.change / 100.0;
                 }
             }
-            (scale != 1.0).then(|| (index, parser.line_scaler.scale(&line.text, scale)))
+            (scale != 1.0).then(|| {
+                let scaled = match line.corrupted_roll {
+                    Some(roll) => parser.line_scaler.scale_rolled(&uncorrupted(line), roll, scale),
+                    None => parser.line_scaler.scale(&line.text, scale),
+                };
+                (index, scaled)
+            })
         })
         .collect()
 }

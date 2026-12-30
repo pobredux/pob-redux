@@ -3341,7 +3341,7 @@ fn apply_charm_buffs(
                     return false;
                 }
                 if m.ty != ModType::Flag {
-                    m.value = (m.value * scale).trunc();
+                    m.value = scale_mod_value(parser, m, scale);
                 }
                 true
             });

@@ -31,7 +31,13 @@ pub struct ItemModLine {
     pub tags: Vec<String>,
     pub variants: Vec<u32>,
     pub variant_groups: Vec<u32>,
+    #[serde(default)]
+    pub versions: Vec<u32>,
+    #[serde(default)]
+    pub base_variants: Vec<u32>,
     pub range: f64,
+    #[serde(default)]
+    pub corrupted_roll: Option<f64>,
     pub bonded: bool,
 }
 
@@ -51,6 +57,12 @@ pub struct Item {
     pub catalyst_quality: u32,
     pub selected_variants: Vec<u32>,
     pub selected_group_variants: Vec<(u32, u32)>,
+    #[serde(default)]
+    pub selected_version: Option<u32>,
+    #[serde(default)]
+    pub selected_base: Option<u32>,
+    #[serde(default)]
+    pub repeats_variants: bool,
     pub armour_percentile: Option<f64>,
     pub evasion_percentile: Option<f64>,
     pub es_percentile: Option<f64>,
@@ -109,6 +121,7 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         idx += 1;
     }
 
+    item.read_choices(&lines);
     let implicits_pos = lines.iter().position(|l| l.starts_with("Implicits:"));
 
     let mut title_lines = Vec::new();
@@ -135,7 +148,14 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
 
     let implicit_count = if let Some(pos) = implicits_pos {
         for &hline in &lines[idx..pos] {
-            parse_header_field(&mut item, hline);
+            if !hline.starts_with('{') {
+                parse_header_field(&mut item, hline);
+                continue;
+            }
+            let base = parse_mod_line(hline, false, None);
+            if item.copies_of(&base) > 0 {
+                item.base_name = base.text;
+            }
         }
         idx = pos + 1;
         lines[pos]
@@ -171,7 +191,7 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
             item.fractured = true;
             continue;
         }
-        if line == "Mirrored" || line == "Split" || line == "Unidentified" || line.starts_with("Foil Unique") {
+        if line == "Mirrored" || line == "Sanctified" || line == "Split" || line == "Unidentified" || line.starts_with("Foil Unique") {
             continue;
         }
         if parse_influence(&mut item, line) {
@@ -197,30 +217,55 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         }
         let override_range = mod_ranges.get(&mod_index).copied();
         let parsed = parse_mod_line(&line_owned, is_implicit, override_range);
-        if !item.selected_group_variants.is_empty() && !parsed.variants.is_empty() {
-            let chosen = |(group, variant): &(u32, u32)| {
-                parsed.variant_groups.contains(group) && parsed.variants.contains(variant)
-            };
-            if !item.selected_group_variants.iter().any(chosen) {
-                continue;
-            }
-        } else if !parsed.variants.is_empty() && !item.selected_variants.is_empty() {
-            let active = parsed
-                .variants
-                .iter()
-                .any(|v| item.selected_variants.contains(v));
-            if !active {
-                continue;
-            }
+        if line.contains("{disabled}") {
+            continue;
         }
-        if is_implicit {
-            item.implicits.push(parsed);
-        } else {
-            item.explicits.push(parsed);
-        }
+        let copies = item.copies_of(&parsed);
+        let section = if is_implicit { &mut item.implicits } else { &mut item.explicits };
+        section.extend(std::iter::repeat_n(parsed, copies));
     }
 
     item
+}
+
+impl Item {
+    fn read_choices(&mut self, lines: &[&str]) {
+        let number = |v: &str| v.trim().parse::<u32>().ok();
+        let mut versions = 0;
+        for line in lines {
+            if line.starts_with("Version: ") {
+                versions += 1;
+            } else if line.starts_with("Base Variant: ") {
+                self.selected_base = self.selected_base.or(Some(1));
+            } else if let Some(v) = line.strip_prefix("Selected Version:") {
+                self.selected_version = number(v);
+            } else if let Some(v) = line.strip_prefix("Selected Base Variant:") {
+                self.selected_base = number(v);
+            } else if *line == "Allow Duplicate Variants: true" {
+                self.repeats_variants = true;
+            }
+        }
+        self.selected_version = (versions > 0).then(|| self.selected_version.unwrap_or(versions).clamp(1, versions));
+    }
+
+    fn copies_of(&self, line: &ItemModLine) -> usize {
+        let chosen = |options: &[u32], choice: Option<u32>| options.is_empty() || choice.is_some_and(|c| options.contains(&c));
+        if !chosen(&line.versions, self.selected_version) || !chosen(&line.base_variants, self.selected_base) {
+            return 0;
+        }
+        if line.variants.is_empty() {
+            return 1;
+        }
+        if !self.selected_group_variants.is_empty() || !line.variant_groups.is_empty() {
+            let picked = |(group, variant): &(u32, u32)| line.variant_groups.contains(group) && line.variants.contains(variant);
+            return usize::from(self.selected_group_variants.iter().any(picked));
+        }
+        if self.selected_variants.is_empty() {
+            return 1;
+        }
+        let picked = self.selected_variants.iter().filter(|v| line.variants.contains(v)).count();
+        if self.repeats_variants { picked } else { picked.min(1) }
+    }
 }
 
 fn is_known_header_line(line: &str) -> bool {
@@ -310,6 +355,7 @@ fn parse_header_field(item: &mut Item, line: &str) -> bool {
         .or_else(|| line.strip_prefix("Selected Alt Variant Two:"))
         .or_else(|| line.strip_prefix("Selected Alt Variant Three:"))
         .or_else(|| line.strip_prefix("Selected Alt Variant Four:"))
+        .or_else(|| line.strip_prefix("Selected Alt Variant Five:"))
     {
         if let Ok(n) = v.trim().parse::<u32>() {
             item.selected_variants.push(n);
@@ -412,6 +458,10 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
     let mut tags = Vec::new();
     let mut variants = Vec::new();
     let mut variant_groups = Vec::new();
+    let mut versions = Vec::new();
+    let mut base_variants = Vec::new();
+    let mut corrupted_roll = None;
+    let ids = |list: &str| list.split(',').filter_map(|v| v.trim().parse::<u32>().ok()).collect::<Vec<_>>();
     let mut range = override_range.unwrap_or(0.5);
     let mut is_enchant = false;
     let mut is_rune = false;
@@ -431,9 +481,15 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
                     .map(str::to_string),
             );
         } else if let Some(var_list) = brace.strip_prefix("variant:") {
-            variants.extend(var_list.split(',').filter_map(|v| v.trim().parse::<u32>().ok()));
+            variants.extend(ids(var_list));
         } else if let Some(groups) = brace.strip_prefix("group:") {
-            variant_groups.extend(groups.split(',').filter_map(|v| v.trim().parse::<u32>().ok()));
+            variant_groups.extend(ids(groups));
+        } else if let Some(list) = brace.strip_prefix("version:") {
+            versions.extend(ids(list));
+        } else if let Some(list) = brace.strip_prefix("base:") {
+            base_variants.extend(ids(list));
+        } else if let Some(roll) = brace.strip_prefix("corruptedRange:") {
+            corrupted_roll = roll.trim().parse::<f64>().ok().filter(|roll| *roll != 1.0);
         } else if let Some(r) = brace.strip_prefix("range:") {
             if let Ok(parsed) = r.trim().parse::<f64>() {
                 range = parsed.clamp(0.0, 1.0);
@@ -477,7 +533,10 @@ pub fn parse_mod_line(line: &str, is_implicit: bool, override_range: Option<f64>
         tags,
         variants,
         variant_groups,
+        versions,
+        base_variants,
         range,
+        corrupted_roll,
         bonded,
     }
 }
@@ -536,12 +595,16 @@ fn split_numeric_range(inner: &str) -> Option<(&str, &str)> {
 }
 
 impl ItemModLine {
-    pub fn unrounded_roll(&self) -> Option<String> {
+    pub fn plain(&self) -> &str {
         let mut body = self.raw.trim();
         while let Some((_, rest)) = body.strip_prefix('{').and_then(|tag| tag.split_once('}')) {
             body = rest;
         }
-        let body = body.strip_prefix("Bonded:").unwrap_or(body).trim();
+        body.strip_prefix("Bonded:").unwrap_or(body).trim()
+    }
+
+    pub fn unrounded_roll(&self) -> Option<String> {
+        let body = self.plain();
         let rolled = resolve_ranges(body, self.range, |value, _| value.to_string());
         (rolled != body).then_some(rolled)
     }
@@ -631,5 +694,29 @@ Implicits: 2
         assert_eq!(item.runes, vec!["Hawk Idol"]);
         assert!(item.implicits[1].bonded);
         assert_eq!(item.explicits[0].text, "+23 to Dexterity");
+    }
+
+    #[test]
+    fn keeps_only_the_lines_of_the_chosen_version_and_base() {
+        let raw = "Rarity: UNIQUE
+Test Item
+Version: Old
+Version: Current
+Base Variant: Regular Base
+Base Variant: Runeforged
+Selected Base Variant: 2
+{base:1}Leather Vest
+{base:2}Runeforged Vest
+Implicits: 0
+{version:1}+10 to Strength
+{version:2}+20 to Strength
+{base:1}+5 to Dexterity
+{base:2}{corruptedRange:1.2}+15 to Dexterity
+{disabled}+99 to Intelligence
+Sanctified";
+        let item = parse_item_text(1, raw, FxHashMap::default());
+        assert_eq!(item.base_name, "Runeforged Vest");
+        let lines: Vec<_> = item.explicits.iter().map(|l| (l.text.as_str(), l.corrupted_roll)).collect();
+        assert_eq!(lines, [("+20 to Strength", None), ("+15 to Dexterity", Some(1.2))]);
     }
 }
