@@ -1457,10 +1457,14 @@ fn calculate_hand<B: BreakdownSink>(
     let fire_mod = store.sum(ModType::Base, s.fire_resist, &ctx, sink);
     let fire_only = fire_mod - store.sum(ModType::Base, s.shared_elemental_resist, &ctx, sink);
     let coal_extra = if coal_stoker { fire_only * 0.5 } else { 0.0 };
-    let mut resist_scale = |stat| {
-        ((1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0) * store.more(stat, &ctx, sink)).max(0.0)
-    };
-    let resist_scales = [s.fire_resist, s.cold_resist, s.lightning_resist].map(&mut resist_scale);
+    let resist_inc = [s.fire_resist, s.cold_resist, s.lightning_resist].map(|stat| store.sum(ModType::Inc, stat, &ctx, sink));
+    let from_fire_inc = if coal_stoker { resist_inc[0] * 0.5 } else { 0.0 };
+    let mut resist_scale = |stat, inc: f64| ((1.0 + inc / 100.0) * store.more(stat, &ctx, sink)).max(0.0);
+    let resist_scales = [
+        resist_scale(s.fire_resist, resist_inc[0]),
+        resist_scale(s.cold_resist, resist_inc[1] + from_fire_inc),
+        resist_scale(s.lightning_resist, resist_inc[2] + from_fire_inc),
+    ];
     let fixed_resists = [s.fire_resist, s.cold_resist, s.lightning_resist].map(|stat| store.override_val(stat, &ctx, sink));
     let fire_total = (base.resist_penalty + fire_mod)
         * resist_scales[0];
@@ -2620,7 +2624,7 @@ fn calculate_hand<B: BreakdownSink>(
     let weapon_acc_phys = if skill.is_attack && !skill.is_shield_skill && skill.weapon_accuracy_flat > 0.0 {
         let pct = store.sum(ModType::Base, s.weapon_acc_as_phys_pct, &ctx, sink);
         if pct > 0.0 {
-            (skill.weapon_accuracy_flat * pct / 100.0).floor() * eff
+            (skill.weapon_accuracy_flat * pct / 100.0).ceil() * eff
         } else {
             0.0
         }
@@ -5366,7 +5370,7 @@ fn calculate_hand<B: BreakdownSink>(
             ("PowerCharges", power_charges),
             ("PowerChargesMin", p_min),
             ("PowerChargesMax", p_max),
-            ("RemovablePowerCharges", if base.combat.use_power_charges { ctx.stat_value(s.mult_removable_power) } else { 0.0 }),
+            ("RemovablePowerCharges", if base.combat.use_power_charges && !store.flag(s.power_to_absorption, &ctx) { ctx.stat_value(s.mult_removable_power) } else { 0.0 }),
             ("FrenzyCharges", frenzy_charges),
             ("AfflictionCharges", affliction_charges),
             ("BrutalCharges", brutal_charges),
@@ -5553,6 +5557,7 @@ fn calculate_hand<B: BreakdownSink>(
         sink.skill_inherent([
             (s.speed, ModType::More, as_percent(eviscerate_speed_more * repeat_speed_more), "Strikes"),
             (s.damage, ModType::More, as_percent(skill_more * eviscerate_dmg_more), "Skill"),
+            (s.damage, ModType::More, as_percent(pulse_more), "Average Pulse Damage"),
         ]);
         sink.context(&ctx);
     }
