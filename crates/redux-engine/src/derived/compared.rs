@@ -303,7 +303,7 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
         c.put_or_none("MovementSpeedWhileUsingSkill", share / 100.0 * out.movement_speed_mod);
     }
     c.keep_equal();
-    if skill.unusable {
+    if skill.unusable || read.flag("DisableSkill") && !read.flag("EnableSkill") {
         c.unusable = true;
         c.put("CombinedDPS", 0.0);
     }
@@ -998,7 +998,7 @@ impl Shown {
         let minion = self.minion.as_ref().zip(after.minion.as_ref());
         json!({
             "player": self.player.changes(&after.player, &self.inputs, &after.inputs),
-            "minion": minion.map(|(from, to)| from.changes(to, &self.summoned, &after.summoned)),
+            "minion": if after.player.unusable { json!(false) } else { json!(minion.map(|(from, to)| from.changes(to, &self.summoned, &after.summoned))) },
             "sameRequirements": self.inputs.requirements == after.inputs.requirements,
             "showAverage": after.show_average,
         })
