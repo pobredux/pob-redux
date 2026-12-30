@@ -176,6 +176,9 @@ enum Cmd {
         /// Write every difference here, one JSON line each.
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Settle each difference with the answer PoB writes after really making the change.
+        #[arg(long)]
+        real: bool,
         /// Ask once per item: `worn` for each worn item, `next` for each item of the next build in the index.
         #[arg(long, value_parser = ["worn", "next"])]
         items: Option<String>,
@@ -183,8 +186,8 @@ enum Cmd {
     /// Compare the native answer for one changed item with PoB's preview and with PoB after the item is really changed.
     SwapCheck {
         index: PathBuf,
-        /// `remove` takes off each worn item, `next` puts on each item of the next build in the index.
-        #[arg(long, default_value = "remove", value_parser = ["remove", "next"])]
+        /// `remove` takes off each worn item, `worn` puts a copy of it on, `next` puts on each item of the next build in the index.
+        #[arg(long, default_value = "remove", value_parser = ["remove", "worn", "next"])]
         items: String,
         #[arg(long, default_value_t = 0.01)]
         tolerance: f64,
@@ -683,6 +686,7 @@ struct NativeCheckOpts {
     every_cell: bool,
     out: Option<PathBuf>,
     items: Option<String>,
+    real: bool,
 }
 
 /// The gear and jewels of a corpus stage as (slot, item text).
@@ -860,6 +864,23 @@ fn sort_table_rows(answer: &mut Value) {
     }
 }
 
+/// PoB's answer written from its numbers after each change is really made, or null when it cannot make or undo one.
+fn answer_after_swaps(engine: &pob_engine::EngineHandle, method: &str, params: &Value) -> Result<Value, pob_engine::Error> {
+    let asked = engine.call("compare_requests", json!({ "method": method, "params": params }))?.result;
+    let stats = ["Life", "EnergyShield", "TotalEHP", "CombinedDPS", "Str", "Dex", "Int"].map(lua_string).join(",");
+    engine.eval("__swaps = {}")?;
+    for request in asked["requests"].as_array().into_iter().flatten() {
+        let Some(slot) = request["slot"].as_str().filter(|_| request["toggle"] != true) else { return Ok(Value::Null) };
+        let raw = request["raw"].as_str().map_or("nil".into(), lua_string);
+        let got = engine.eval(&format!("return (function(...)\n{}\nend)({{{stats}}},{},{raw})", include_str!("swap_check.lua"), lua_string(slot)))?;
+        if !got["error"].is_null() || got["before"] != got["restored"] || got["before"]["skill"] != got["real"]["skill"] {
+            return Ok(Value::Null);
+        }
+        engine.eval("__swaps[#__swaps + 1] = __swapped")?;
+    }
+    engine.call("compare_with_outputs", json!({ "method": method, "params": params })).map(|r| r.result)
+}
+
 fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_engine::Error> {
     use pob_engine::hybrid::Hybrid;
     use pob_engine::{EngineHandle, Error, Game};
@@ -881,10 +902,13 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
         diffs: Vec<(String, Value, Value)>,
         error: Option<String>,
         coverage: Coverage,
+        settled: usize,
+        unsettled: usize,
         pob_ms: f64,
         both_ms: f64,
     }
     let rows = Mutex::new(Vec::<Row>::new());
+    let asked = Mutex::new(std::collections::BTreeMap::<String, u64>::new());
     std::thread::scope(|s| {
         for _ in 0..o.jobs.clamp(1, 16).min(stages.len().max(1)) {
             // Calculations recurse; the default 2 MB stack is too small for the largest builds.
@@ -902,8 +926,9 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                 let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let mut params = vec![(String::new(), o.params.clone())];
-                    let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, coverage: Coverage::new(), pob_ms: 0.0, both_ms: 0.0 };
-                    let loaded = load_stage(&engine, stage, &corpus_dir);
+                    let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, coverage: Coverage::new(), settled: 0, unsettled: 0, pob_ms: 0.0, both_ms: 0.0 };
+                    // A swap that PoB could not undo breaks the first load after it.
+                    let loaded = load_stage(&engine, stage, &corpus_dir).or_else(|_| load_stage(&engine, stage, &corpus_dir));
                     if let Some(items) = &o.items {
                         let list = if items == "worn" { stage_items(stage, &corpus_dir).unwrap_or_default() } else { next_items(stage, all, &corpus_dir) };
                         params = if o.method == "item_outputs" {
@@ -947,12 +972,31 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                             Ok(mut native) => {
                                 sort_table_rows(&mut native);
                                 count_native(&native, &mut row.coverage);
-                                answer_diff(&path, &pob, &native, o.tolerance, &mut row.diffs);
+                                let mut diffs = Vec::new();
+                                answer_diff(&path, &pob, &native, o.tolerance, &mut diffs);
+                                if o.real && !diffs.is_empty() {
+                                    let real = answer_after_swaps(&engine, &o.method, &params).unwrap_or_default();
+                                    if real.is_null() {
+                                        row.unsettled += 1;
+                                        let _ = load_stage(&engine, stage, &corpus_dir);
+                                    } else {
+                                        let mut left = Vec::new();
+                                        answer_diff(&path, &real, &native, o.tolerance, &mut left);
+                                        let before = diffs.len();
+                                        diffs.retain(|(at, ..)| left.iter().any(|(other, ..)| other == at));
+                                        row.settled += before - diffs.len();
+                                    }
+                                }
+                                row.diffs.append(&mut diffs);
                             }
                             Err(e) => row.error = Some(format!("{path} {e}")),
                         }
                     }
                     rows.lock().unwrap().push(row);
+                }
+                let counts = engine.eval("local c = __bridge._compare local out = { [\"changes calculated\"] = c.calculations, [\"changes\"] = c.changes, [\"changes refused\"] = c.refused } for k, v in pairs(c.asked) do out[k] = v end return out");
+                for (stat, count) in counts.as_ref().ok().and_then(Value::as_object).into_iter().flatten() {
+                    *asked.lock().unwrap().entry(stat.clone()).or_default() += count.as_u64().unwrap_or_default();
                 }
             });
         }
@@ -1002,7 +1046,10 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
         "coverage": coverage.iter().map(|(kind, [native, all])| ((*kind).to_string(), json!(format!("{native} of {all}")))).collect::<serde_json::Map<_, _>>(),
         "medianMs": { "pob": median(rows.iter().map(|r| r.pob_ms).collect()), "withNative": median(rows.iter().map(|r| r.both_ms).collect()) },
         "seconds": started.elapsed().as_secs_f64().round(),
+        "askedOfPob": asked.into_inner().unwrap(),
         "differingPaths": paths.len(),
+        "differencesNativeHasRight": rows.iter().map(|r| r.settled).sum::<usize>(),
+        "answersNotSettled": rows.iter().map(|r| r.unsettled).sum::<usize>(),
         "paths": paths.iter().take(40).map(|(at, (n, samples))| json!({ "path": at, "builds": n, "samples": samples })).collect::<Vec<_>>(),
         "errorCount": errors.len(),
         "errors": errors.iter().take(10).collect::<Vec<_>>(),
@@ -1052,7 +1099,8 @@ fn swap_check_build(
     let swaps: Vec<Value> = if o.items == "remove" {
         own.into_iter().filter(|(slot, _)| wanted(slot)).map(|(slot, _)| json!({ "slot": slot })).collect()
     } else {
-        next_items(stage, all, corpus_dir).into_iter().filter(|(slot, _)| wanted(slot)).map(|(slot, raw)| json!({ "slot": slot, "raw": raw })).collect()
+        let items = if o.items == "worn" { own } else { next_items(stage, all, corpus_dir) };
+        items.into_iter().filter(|(slot, _)| wanted(slot)).map(|(slot, raw)| json!({ "slot": slot, "raw": raw })).collect()
     };
     let params = json!({ "swaps": swaps });
     let preview = ask("item_outputs", &params)?;
@@ -1775,7 +1823,7 @@ fn main() {
             };
             Some(swap_check_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, items } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, items, real } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1789,6 +1837,7 @@ fn main() {
                 every_cell: *every_cell,
                 out: out.clone(),
                 items: items.clone(),
+                real: *real,
             };
             Some(native_check_cmd(cfg, opts))
         }

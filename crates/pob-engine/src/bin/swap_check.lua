@@ -64,6 +64,7 @@ local ok, result = pcall(function()
 	for name, id in pairs(worn) do
 		if name:match("^Weapon") and name ~= slotName and tab.slots[name].selItemId ~= id then after.side = "otherHandEmptied" end
 	end
+	__swapped = build.calcsTab.mainOutput
 	after.filled = raw and wasEmpty and tab.slots[slotName].active or nil
 	return after
 end)
