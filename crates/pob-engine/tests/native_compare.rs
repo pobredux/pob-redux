@@ -180,6 +180,29 @@ fn a_requirement_counts_what_the_item_adds_to_it() {
 }
 
 #[test]
+fn requirements_follow_the_weapons_pob_counts() {
+    let Some(engine) = boot("weapon-requirement", Game::Poe1) else { return };
+    let got = engine
+        .eval(
+            "local C, tab = __bridge._compare, launch.main.modes.BUILD.calcsTab
+            local rows, second = tab.mainEnv.requirementsTable, launch.main.modes.BUILD.itemsTab.activeItemSet.useSecondWeaponSet
+            local function row(slot, str) return { source = 'Item', sourceSlot = slot, Str = str } end
+            tab.mainEnv.requirementsTable = { row('Weapon 1', 40), row('Weapon 2', 70), row('Ring 1', 30) }
+            launch.main.modes.BUILD.itemsTab.activeItemSet.useSecondWeaponSet = false
+            local function required(slot, type)
+                local item = { base = { type = type, weapon = {} }, requirements = { strMod = 60 } }
+                local known, value = C.required('Str', 70, slot, item, {}, {})
+                return known and value
+            end
+            local out = { required('Weapon 1', 'Staff'), required('Weapon 1', 'Claw'), required('Weapon 1 Swap', 'Claw') }
+            tab.mainEnv.requirementsTable, launch.main.modes.BUILD.itemsTab.activeItemSet.useSecondWeaponSet = rows, second
+            return out",
+        )
+        .unwrap();
+    assert_eq!(got, json!([60, 70, 70]));
+}
+
+#[test]
 fn a_combo_shows_no_change_on_an_item() {
     let Some(engine) = boot("combo", Game::Poe2) else { return };
     let got = engine

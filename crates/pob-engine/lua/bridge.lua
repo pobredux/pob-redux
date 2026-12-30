@@ -8894,16 +8894,35 @@ function M._compare.unread(slotName, item, lists, summoned)
 	end
 end
 
+-- Whether PoB drops the off hand item when the main hand takes this one, or nil when a rule outside the items decides.
+function M._compare.dropsOffHand(slotName, item)
+	if not item or not slotName:find("^Weapon 1") then return false end
+	local type = item.base.type
+	if not IS_POE2 then return type == "Staff" or type == "Two Handed Sword" or type == "Two Handed Axe" or type == "Two Handed Mace" end
+	if slotName:find("Socket", 1, true) or (build.data.weaponTypeInfo[type] or {}).oneHand then return false end
+	local env = build.calcsTab.mainEnv
+	for _, flag in ipairs({ "GiantsBlood", "InstrumentsOfPower", "LordOfTheWilds", "ArcaneArchery" }) do
+		if env.modDB:Flag(nil, flag) then return nil end
+	end
+	for _, row in ipairs(env.requirementsTable) do
+		if row.sourceSlot == "Weapon 2" then return type ~= "Bow" or row.sourceItem.base.type ~= "Quiver" end
+	end
+	return false
+end
+
 -- What PoB requires of an attribute with another item in a slot, or false when a rule outside the items decides.
-function M._compare.required(attr, had, slotName, item)
+function M._compare.required(attr, had, slotName, item, own, result)
 	local env = build.calcsTab.mainEnv
 	local modDB = env.modDB
-	if slotName:find("Swap", 1, true) or modDB:Flag(nil, "OmniscienceRequirements") then return false end
-	for _, flag in ipairs({ "GemAttributeRequirementsSatisfiedByHighestAttribute", "StrengthSatisfiesMeleeWeaponsAndSkills", "IgnoreMainHandStrRequirement", "WayOfTheStonefist" }) do
-		if modDB:Flag(nil, flag) then return false end
-	end
+	if modDB:Flag(nil, "OmniscienceRequirements") then return false end
+	if slotName == "Gloves" and modDB:Flag(nil, "WayOfTheStonefist") then return false end
 	if modDB:Flag(nil, "IgnoreAttributeRequirements") then return had == nil, nil end
-	local types = build.data.weaponTypeInfo
+	local slot = build.itemsTab.slots[slotName]
+	local active = IS_POE2 and env.weaponSet or build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1
+	local worn = not (slot and slot.weaponSet) or slot.weaponSet == active
+	local drops = (worn or not IS_POE2) and M._compare.dropsOffHand(slotName, item)
+	if drops == nil then return false end
+	if slot and slot.weaponSet then slotName = slotName:gsub(" Swap", ""):gsub(" Set 3", "") end
 	local function scale(row)
 		if not IS_POE2 then
 			local skill = row.sourceSkill
@@ -8914,21 +8933,33 @@ function M._compare.required(attr, had, slotName, item)
 		if row.sourceItem.base.weapon then return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements") end
 		return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements")
 	end
-	local function most(before, row)
-		local own = tonumber(row[attr]) or 0
-		return own > 0 and math.max(before, math.floor(own * scale(row))) or before
+	local strengthServes = modDB:Flag(nil, "StrengthSatisfiesMeleeWeaponsAndSkills") and attr ~= "Str"
+	local highestServes = modDB:Flag(nil, "GemAttributeRequirementsSatisfiedByHighestAttribute")
+	local strengthNotNeeded = modDB:Flag(nil, "IgnoreMainHandStrRequirement") and attr == "Str"
+	local function isMelee(row)
+		if row.source == "Gem" then return row.sourceGem.gemData.tags.melee end
+		local weapon = row.source == "Item" and row.sourceItem.base.weapon
+		return weapon and build.data.weaponTypeInfo[row.sourceItem.base.type].melee
 	end
-	local twoHanded = item and slotName == "Weapon 1" and not (types[item.base.type] or {}).oneHand
+	local function most(before, row, stats)
+		local needs = tonumber(row[attr]) or 0
+		if needs <= 0 or strengthNotNeeded and row.sourceSlot == "Weapon 1" and row.sourceItem.base.weapon then return before end
+		needs = math.floor(needs * scale(row))
+		local covered = before
+		if highestServes and row.source == "Gem" then covered = math.max(stats.Str or 0, stats.Dex or 0, stats.Int or 0) end
+		if strengthServes and isMelee(row) then covered = math.max(covered, stats.Str or 0) end
+		return needs > covered and needs or before
+	end
 	local before, after = 0, 0
+	if worn and item and item.requirements then
+		after = most(after, { source = "Item", sourceItem = item, sourceSlot = slotName, [attr] = item.requirements[attr:lower() .. "Mod"] }, result)
+	end
 	for _, row in ipairs(env.requirementsTable) do
-		before = most(before, row)
-		if row.source ~= "Item" or row.sourceSlot ~= slotName then after = most(after, row) end
-		if twoHanded and row.sourceSlot == "Weapon 2" then return false end
+		before = most(before, row, own)
+		local leaves = worn and row.sourceSlot == slotName or drops and row.sourceSlot == "Weapon 2"
+		if row.source ~= "Item" or not leaves then after = most(after, row, result) end
 	end
 	if before ~= (had or 0) then return false end
-	if item and item.requirements then
-		after = most(after, { source = "Item", sourceItem = item, [attr] = item.requirements[attr:lower() .. "Mod"] })
-	end
 	return true, after > 0 and after or nil
 end
 
@@ -9063,12 +9094,16 @@ function M._compare.after(override, useFullDPS, base, change)
 			return true, (had or 0) * result.AverageDamage / own.AverageDamage
 		end
 		if stat == "AverageBurstDamage" and had == 0 and own.AverageDamage == 0 and result.AverageDamage == 0 then return true, had end
+		if stat == "WithDotDPS" and had and own.TotalDot == 0 then
+			local dealt = result[change.showAverage and "AverageDamage" or "TotalDPS"]
+			if dealt then return true, dealt + (result.TotalDot or 0) end
+		end
 		if stat == "CombinedAvgToMonsterLife" and had and (own.CombinedAvg or 0) > 0 then return true, had * result.CombinedAvg / own.CombinedAvg end
 		if not change.sameRequirements then return false end
 		local attr = M._compare.ATTRIBUTES[stat]
 		if attr then
 			if grants and not IS_POE2 then return false end
-			return M._compare.required(attr, had, slotName, override.repItem)
+			return M._compare.required(attr, had, slotName, override.repItem, own, result)
 		end
 		if type(stat) == "string" and stat:find("RequirementsOn", 1, true) then return true, had end
 		return false
