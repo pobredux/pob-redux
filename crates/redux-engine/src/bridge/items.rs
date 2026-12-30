@@ -7,6 +7,7 @@ use crate::ReduxEngine;
 
 pub const METHODS: &[(&str, Handler)] = &[
     ("item_outputs", Handler::Overlay(item_outputs)),
+    ("item_stat_names", Handler::Native(stat_names)),
     ("item_tooltip", Handler::Asking(|engine, params, ask| with_native_numbers(engine, "item_tooltip", params, ask))),
     ("preview_item", Handler::Asking(|engine, params, ask| with_native_numbers(engine, "preview_item", params, ask))),
 ];
@@ -53,6 +54,13 @@ fn overlay(stats: &mut Value, numbers: &SavedNumbers) {
             }
         }
     }
+}
+
+/// The stats `item_outputs` overlays; PoB's numbers stay in the others.
+fn stat_names(engine: &ReduxEngine, _params: &Value) -> Result<Value> {
+    let numbers = engine.numbers()?;
+    let names = |list: &[(&'static str, f64)]| list.iter().map(|&(name, _)| name).collect::<Vec<_>>();
+    Ok(json!({ "player": names(&numbers.player), "minion": names(&numbers.minion) }))
 }
 
 fn item_outputs(engine: &ReduxEngine, _params: &Value, mut answer: Value) -> Result<Value> {
