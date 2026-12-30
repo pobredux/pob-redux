@@ -3985,7 +3985,7 @@ fn calculate_hand<B: BreakdownSink>(
     let raw_crit_chance = if never_crit {
         0.0
     } else if let Some(chance) = fixed_crit {
-        chance.clamp(0.0, 100.0)
+        chance.clamp(0.0, 100.0) * if chance < 100.0 { accuracy_check } else { 1.0 }
     } else {
         let sk_crit = if use_energy_blade {
             7.0
