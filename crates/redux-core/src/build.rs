@@ -503,6 +503,9 @@ impl Build {
     }
 
     fn lacks_socket(&self, set: &ItemSet, slot: &str) -> bool {
+        if self.game == Game::Poe1 && matches!(slot, "Head" | "Body" | "Arm" | "Leg") {
+            return self.active_spec_ref().and_then(|spec| spec.tree_version.as_deref()).is_some_and(|version| !version.contains("3_30"));
+        }
         if let Some((parent, number)) = slot.split_once(" Jewel Socket ") {
             let parent = set.slots.get(parent).and_then(|id| self.items.get(id));
             let sockets = parent.map_or(0, |item| item.sockets.matches('J').count());

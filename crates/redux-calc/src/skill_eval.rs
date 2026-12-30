@@ -3431,7 +3431,7 @@ fn with_slot_supports(
             borrowed_from: Some(redux_core::BorrowedSocket {
                 slot: home.slot.clone().unwrap_or_default(),
                 place_in_slot: in_slot.into_iter().position(|g| std::ptr::eq(g, gem)).unwrap_or(usize::MAX),
-                place_in_group: place,
+                place_in_group: place - home.gems[..place].iter().filter(|g| g.imbued).count(),
             }),
             ..gem.clone()
         };

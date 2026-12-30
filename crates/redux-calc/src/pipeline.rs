@@ -2088,6 +2088,9 @@ fn calculate_hand<B: BreakdownSink>(
     let configured_sap = if ctx.condition(conds.enemy_sapped) { base.combat.enemy_sap_effect } else { 0.0 };
     let ground_sap = store.sum(ModType::Base, s.sap_base, &ctx, sink)
         * (1.0 + character_sap_inc / 100.0);
+    let sap_lands = base.game == Game::Poe2 || !store.flag(s.enemy_elemental_ailment_immune, &ctx);
+    let configured_sap = if sap_lands { configured_sap } else { 0.0 };
+    let ground_sap = if sap_lands { ground_sap } else { 0.0 };
     let sap = configured_sap.max(ground_sap).min(20.0).floor().max(base.combat.sapped_by_summoner);
     let mut ailment_damage_mult = 1.0 - sap / 100.0;
     let debilitated = base.combat.enemy_debilitated || base.enemy_debilitated.is_some_and(|c| ctx.condition(c));
@@ -3341,6 +3344,7 @@ fn calculate_hand<B: BreakdownSink>(
         ProjectileRule::AllHitPlusOne => (projectiles + 1.0, 1.0),
         ProjectileRule::Overlapping(overlap) => (projectiles.min(overlap), 1.0),
         ProjectileRule::Fusillade { more_per_previous, delay, hover } => {
+            let speed = skill.combined_speed.unwrap_or(speed);
             const SERVER_TICK: f64 = 0.033;
             let cycle = (hover + delay * (projectiles - 1.0)) * skill_duration_mod;
             let max_rate = 1.0 / ((cycle / SERVER_TICK).ceil() * SERVER_TICK).max(SERVER_TICK);
@@ -3594,7 +3598,9 @@ fn calculate_hand<B: BreakdownSink>(
     .max(0.0);
     let ailments_cannot_land = base.game == Game::Poe1 && store.flag(s.enemy_elemental_ailment_immune, &ctx);
     let guaranteed_shock = if ailments_cannot_land { 0.0 } else { guaranteed_shock };
-    let shock_inc = if is_poe1_minion && guaranteed_shock > 0.0 {
+    let shock_inc = if ailments_cannot_land {
+        0.0
+    } else if is_poe1_minion && guaranteed_shock > 0.0 {
         guaranteed_shock
     } else if guaranteed_shock > 0.0 {
         let max = store.override_val(s.shock_max, &ctx, sink).unwrap_or(if base.game == Game::Poe1 { 50.0 } else { 100.0 });
@@ -3984,7 +3990,9 @@ fn calculate_hand<B: BreakdownSink>(
     let ele_more = store.more_with(s.elemental_damage, &ctx, 1.0, eo_ele_more, sink);
     let ele_pen = store.sum(ModType::Base, s.elemental_penetration, &ctx, sink);
 
-    let scorch = if is_poe1_minion {
+    let scorch = if ailments_cannot_land {
+        0.0
+    } else if is_poe1_minion {
         base.combat.scorched_by_summoner
     } else if base.game == Game::Poe1 {
         let mut inc = 0.0;
@@ -4145,7 +4153,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let brittle_base_crit = store.largest_base(s.brittle_base, &ctx).max(base.combat.enemy_brittle_effect);
+    let brittle_base_crit = if ailments_cannot_land { 0.0 } else { store.largest_base(s.brittle_base, &ctx).max(base.combat.enemy_brittle_effect) };
     let enemy_extra_crit = store.sum(ModType::Base, s.enemy_crit_chance_taken, &ctx, sink);
     let never_crit = resolute_technique || store.flag(s.never_crit, &ctx);
     let accuracy_check = if base.game == Game::Poe2 { accuracy_hit_chance } else { 1.0 };
@@ -4858,6 +4866,7 @@ fn calculate_hand<B: BreakdownSink>(
             let taken_inc = store.sum(ModType::Inc, s.enemy_damage_taken, &hit, sink)
                 + store.sum(ModType::Inc, s.enemy_dot_taken, &hit, sink)
                 + consecrated_inc
+                + if store.flag(s.chill_all_taken, &ctx) { chill_taken } else { 0.0 }
                 + shock_inc
                 + malediction_inc;
             let taken_more = store.more(s.enemy_damage_taken, &hit, sink)
