@@ -173,6 +173,9 @@ impl Outputs {
         has_darkness_gem: bool,
     ) -> Self {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack, names);
+        if let (Some(own), Some(empowered)) = (&mut player.character_context, base.empowered) {
+            own.set_condition(empowered, base.ctx.condition(empowered));
+        }
         if base.heavy_stun_uptime.is_some() {
             player.forget_hits(recorded);
         }

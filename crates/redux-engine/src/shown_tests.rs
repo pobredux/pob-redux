@@ -417,3 +417,37 @@ fn a_cost_per_second_repeats_the_parts_of_the_cost() {
         assert!(per_second.last().unwrap().ends_with(" per second"), "{per_second:?}");
     }
 }
+
+#[test]
+fn hit_chance_falls_with_distance() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    let far = Sample { config: r#"<Input name="enemyDistance" number="70"/>"#, ..mace_attack(None, &[], &gems) };
+    if far.outputs().is_none() {
+        return;
+    }
+    let steps = far.steps("MainHand.AccuracyHitChance");
+    let chances: Vec<f64> = steps[4..]
+        .iter()
+        .map(|line| line.split_once("m: ").unwrap().1.split('%').next().unwrap().trim().parse().unwrap())
+        .collect();
+    assert_eq!(chances.len(), 4, "{steps:?}");
+    assert!(chances.is_sorted_by(|near, far| near >= far) && chances[0] > chances[3], "{steps:?}");
+    assert!(steps[6].trim_start().starts_with("7m: ") && steps[6].ends_with(" ^8(current config)"), "{steps:?}");
+}
+
+#[test]
+fn a_line_for_the_off_hand_counts_nowhere_else() {
+    let lines = ["+38% Chance to Block Spell Damage while in Off Hand"];
+    let Some(outputs) = (Sample { game: POE1, lines: &lines, ..Default::default() }).outputs() else { return };
+    assert_eq!(outputs.get("SpellBlockChance"), Some(0.0));
+}
+
+#[test]
+fn an_empowered_attack_does_not_raise_the_stun_threshold_of_the_character() {
+    let gems = [gem("Sunder", "SunderPlayer", 0), gem("FistOfWarSupport", "FistOfWarSupportPlayerTwo", 0)].concat();
+    let threshold = |lines: &[&str]| mace_attack(None, lines, &gems).outputs()?.get("StunThreshold");
+    let line = "100% increased Stun Threshold during Empowered Attacks";
+    if let Some(plain) = threshold(&[]) {
+        assert_eq!(threshold(&[line]), Some(plain));
+    }
+}

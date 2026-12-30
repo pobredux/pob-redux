@@ -61,13 +61,31 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
             let [total, versus_enemy, base, increased, more] = names.map(of_hand);
             accuracy([total?, versus_enemy?], base?, [increased?, more?])
         }
-        "AccuracyHitChance" if lists.base.game == Game::Poe1 => {
-            let from = if lists.is_configured("enemyLevel") { "overridden from the Configuration tab" } else { "can be overridden in the Configuration tab)" };
-            Some(vec![
-                format!("Enemy level: {} ^8({from}", lists.base.enemy.level),
-                format!("Enemy evasion: {}", general(of_hand("StepEnemyEvasion")?)),
-                format!("Approximate hit chance: {}%", general(of_hand("AccuracyHitChance")?)),
-            ])
+        "AccuracyHitChance" => {
+            let evasion = format!("Enemy evasion: {}", general(of_hand("StepEnemyEvasion")?));
+            let mut lines = vec![enemy_level(lists), evasion];
+            let chance = of_hand("AccuracyHitChance")?;
+            if lists.base.game == Game::Poe1 {
+                lines.push(format!("Approximate hit chance: {}%", general(chance)));
+                return Some(lines);
+            }
+            let own = of_hand("StepEnemyDistance")?;
+            let mut chances = vec![(own, chance)];
+            for (distance, name) in [(2.0, "StepHitChanceAt2m"), (5.0, "StepHitChanceAt5m"), (9.0, "StepHitChanceAt9m")] {
+                if distance != own {
+                    chances.push((distance, of_hand(name)?));
+                }
+            }
+            chances.sort_by(|a, b| a.0.total_cmp(&b.0));
+            lines.extend([String::new(), "Approximate hit chance at:".into()]);
+            lines.extend(chances.into_iter().map(|(distance, chance)| {
+                let note = if distance == own { " ^8(current config)" } else { "" };
+                let [distance, chance] = [distance, chance].map(general);
+                let indent = ["     ", "   ", "  "].get(distance.len() - 1).copied().unwrap_or_default();
+                let gap = ["    ", "  "].get(chance.len() - 1).copied().unwrap_or_default();
+                format!("{indent}{distance}m: {gap}{chance}%{note}")
+            }));
+            Some(lines)
         }
         "AverageHit" => {
             let [normal, crit, chance, total] = ["StepHitAverage", "StepCritAverage", "CritChance", "AverageHit"].map(of_hand);
@@ -292,6 +310,11 @@ fn significant(value: f64, digits: usize) -> String {
     }
     let text = format!("{value:.*}", usize::try_from(most - whole_digits).unwrap_or(0));
     if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text }
+}
+
+pub(super) fn enemy_level(lists: &Lists) -> String {
+    let from = if lists.is_configured("enemyLevel") { "overridden from the Configuration tab" } else { "can be overridden in the Configuration tab)" };
+    format!("Enemy level: {} ^8({from}", lists.base.enemy.level)
 }
 
 #[cfg(test)]

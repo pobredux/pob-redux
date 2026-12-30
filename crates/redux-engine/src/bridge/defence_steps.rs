@@ -55,6 +55,18 @@ pub(super) fn defence_steps(lists: &Lists, key: &str) -> Lines {
         "StunThreshold" if lists.base.game == Game::Poe2 => stun_threshold(lists),
         "AilmentThreshold" if lists.base.game == Game::Poe2 => ailment_threshold(lists),
         "SelfStunChance" => stun_chance(lists),
+        "StunAvoidChance" => Some(vec![
+            "^x5CF0BBNOTE: Having any energy shield when the hit occurs grants 50% chance to avoid stun.".into(),
+            "^x5CF0BBPOB only applies this modifier when ES > Total incoming damage.".into(),
+        ]),
+        "MaxLifeLeechRate" if lists.base.game == Game::Poe1 => {
+            let [life, percent] = known(lists, ["Life", "MaxLifeLeechRatePercent"])?;
+            Some(vec![
+                format!("{} ^8(maximum life)", whole(life)),
+                format!("x {}% ^8(percentage of life to maximum leech rate)", whole(percent)),
+                format!("= {:.1}", life * percent / 100.0),
+            ])
+        }
         "StunDuration" => stun_duration(lists, "StunDuration", "StepStunRecovery", "increased/reduced recovery"),
         "BlockDuration" => stun_duration(lists, "BlockDuration", "StepStunBlockRecovery", "increased/reduced block recovery"),
         "EnergyShieldRecharge" => recharge(lists),

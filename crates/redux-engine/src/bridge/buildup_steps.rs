@@ -1,7 +1,7 @@
 use redux_mods::Buildup;
 
 use super::breakdown::Lists;
-use super::steps::times;
+use super::steps::{enemy_level, times};
 
 const PRIMED_AT: i64 = 70;
 
@@ -51,9 +51,8 @@ pub(super) fn buildup_steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
 
 fn buildup(lists: &Lists, kind: Buildup, name: &str) -> Option<Vec<String>> {
     let steps = lists.actor.buildup_steps(kind)?;
-    let from = if lists.is_configured("enemyLevel") { "overridden from the Configuration tab" } else { "can be overridden in the Configuration tab)" };
     let mut lines = vec![
-        format!("Enemy level: {} ^8({from}", lists.base.enemy.level),
+        enemy_level(lists),
         format!("Enemy poise: {:.0}", steps.poise),
         String::new(),
     ];

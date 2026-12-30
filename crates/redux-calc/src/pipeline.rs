@@ -626,11 +626,12 @@ fn accuracy_at_range<B: BreakdownSink>(
     store: &redux_mods::LayeredModStore,
     s: &redux_mods::WellKnownStats,
     ctx: &EvalContext,
+    distance: f64,
     sink: &mut B,
 ) -> f64 {
     const FALLOFF_START: f64 = 20.0;
     const FALLOFF_END: f64 = 90.0;
-    let distance = ctx.stat_value_opt(s.enemy_distance).unwrap_or(FALLOFF_START).clamp(FALLOFF_START, FALLOFF_END);
+    let distance = distance.clamp(FALLOFF_START, FALLOFF_END);
     let effect = (1.0 + store.sum(ModType::Inc, s.accuracy_penalty, ctx, sink) / 100.0) * store.more(s.accuracy_penalty, ctx, sink);
     let most = (90.0 * effect).floor();
     1.0 - (distance - FALLOFF_START) / (FALLOFF_END - FALLOFF_START) * most / 100.0
@@ -978,6 +979,9 @@ fn calculate_hand<B: BreakdownSink>(
         const BASE_LEECH_RATE: f64 = 20.0;
         let leech_rate = store.calc_value(s.max_life_leech_rate, BASE_LEECH_RATE, &ctx, sink);
         ctx.set_stat_value(s.max_life_leech_rate_pct, leech_rate);
+        if B::RECORDS {
+            sink.outputs([("MaxLifeLeechRatePercent", leech_rate)]);
+        }
     }
     ctx.set_stat_value(s.total_attr, str_val + dex_val + int_val);
     ctx.set_stat_value(s.lowest_attr, str_val.min(dex_val).min(int_val));
@@ -3049,6 +3053,7 @@ fn calculate_hand<B: BreakdownSink>(
         (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.05) * store.more(stat, &ctx, sink)
     });
     let hit_interval = (skill.hit_interval / bolt_rate).max(skill.min_hit_interval);
+    let enemy_distance = ctx.stat_value_opt(s.enemy_distance).unwrap_or(0.0);
     let accuracy_hit_chance = if !skill.is_attack || skill.no_hit_damage && !skill.deals_no_damage || resolute_technique || store.flag(s.cannot_be_evaded, &ctx) {
         1.0
     } else {
@@ -3056,7 +3061,20 @@ fn calculate_hand<B: BreakdownSink>(
             * store.more(s.hit_chance_mod, &ctx, sink);
         let mut versus_enemy = accuracy_versus_enemy(&store, &s, acc_base, &ctx, sink);
         if base.game == Game::Poe2 && !store.flag(s.no_accuracy_distance_penalty, &ctx) {
-            versus_enemy = (versus_enemy * accuracy_at_range(&store, &s, &ctx, sink)).floor();
+            versus_enemy = (versus_enemy * accuracy_at_range(&store, &s, &ctx, enemy_distance, sink)).floor();
+        }
+        if B::RECORDS && base.game == Game::Poe2 && !store.flag(s.hit_chance_can_exceed_100, &ctx) {
+            let full = accuracy_versus_enemy(&store, &s, acc_base, &ctx, &mut NoopBreakdown);
+            let has_penalty = !store.flag(s.no_accuracy_distance_penalty, &ctx);
+            let chance_at = |distance: f64| {
+                let kept = if has_penalty { accuracy_at_range(&store, &s, &ctx, distance, &mut NoopBreakdown) } else { 1.0 };
+                r.hit_chance((full * kept).floor(), enemy_evasion) * scale * 100.0
+            };
+            sink.hit_outputs([
+                ("StepHitChanceAt2m", chance_at(20.0)),
+                ("StepHitChanceAt5m", chance_at(50.0)),
+                ("StepHitChanceAt9m", chance_at(90.0)),
+            ]);
         }
         (r.hit_chance(versus_enemy, enemy_evasion) * scale).min(1.0)
     };
@@ -5712,12 +5730,13 @@ fn calculate_hand<B: BreakdownSink>(
             ("StepAccuracyVersusEnemy", {
                 let near = accuracy_versus_enemy(&store, &s, acc_base, &ctx, &mut NoopBreakdown);
                 if base.game == Game::Poe2 && !store.flag(s.no_accuracy_distance_penalty, &ctx) {
-                    (near * accuracy_at_range(&store, &s, &ctx, &mut NoopBreakdown)).floor()
+                    (near * accuracy_at_range(&store, &s, &ctx, enemy_distance, &mut NoopBreakdown)).floor()
                 } else {
                     near
                 }
             }),
             ("StepEnemyEvasion", enemy_evasion.max(0.0)),
+            ("StepEnemyDistance", enemy_distance / 10.0),
         ]);
         let repeats = if skill.never_repeats { 0.0 } else { store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0) };
         sink.outputs([("StepRepeats", 1.0 + repeats), ("StepAttackTime", sequential_time)]);
@@ -5956,12 +5975,17 @@ fn calculate_hand<B: BreakdownSink>(
                 }
             }),
         });
+        // PoB keeps the multipliers of a skill whose other hits deal nothing, which these ratios cannot show.
+        if before.iter().any(|&damage| damage > 0.0) {
+            sink.hit_outputs([
+                ("PhysicalEffMult", taken[0]),
+                ("LightningEffMult", taken[1]),
+                ("ColdEffMult", taken[2]),
+                ("FireEffMult", taken[3]),
+                ("ChaosEffMult", taken[4]),
+            ]);
+        }
         sink.hit_outputs([
-            ("PhysicalEffMult", taken[0]),
-            ("LightningEffMult", taken[1]),
-            ("ColdEffMult", taken[2]),
-            ("FireEffMult", taken[3]),
-            ("ChaosEffMult", taken[4]),
             ("PhysicalMin", least[0]),
             ("PhysicalMax", most[0]),
             ("LightningMin", least[1]),
