@@ -232,6 +232,7 @@ pub struct MinionDef {
     pub hidden: bool,
     pub skills: Vec<String>,
     pub mods: Vec<SkillModMapping>,
+    pub umbral_well_buff: Option<SkillModMapping>,
     pub player_buffs: Vec<SkillModMapping>,
     pub minion_buffs: Vec<SkillModMapping>,
 }
@@ -2524,6 +2525,8 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             }
         } else if let Some(inner) = line.strip_prefix("mod(") {
             m.mods.extend(call_arguments(inner).and_then(|args| parse_mod_call(&format!("{args})"))));
+        } else if let Some(call) = line.strip_prefix("umbralWellBuff = mod(") {
+            m.umbral_well_buff = parse_mod_call(call);
         } else if let Some(v) = extract_str_field(line, "weaponType1 = \"") {
             m.weapon_type = Some(v);
         } else if line == "baseDamageIgnoresAttackSpeed = true," {

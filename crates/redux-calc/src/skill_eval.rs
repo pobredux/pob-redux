@@ -858,7 +858,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                         ctx.set_stat_value(stat, ctx.stat_value(stat) + total(&minion_counts) - before);
                     }
                     if mod_db.overlay(&[]).flag(s.umbral_well, ctx) {
-                        apply_umbral_well(parser, mod_db, &scope, gem, eff);
+                        apply_umbral_well(parser, skills, mod_db, &scope, gem, eff);
                     }
                 }
                 publish_minion_counts(build, parser, ctx, &minion_counts);
@@ -5674,22 +5674,18 @@ pub(crate) fn push_skill_mod(
     }
 }
 
-fn apply_umbral_well(parser: &ModParser, mod_db: &mut ModDb, scope: &SkillScope, gem: &redux_core::Gem, eff: &GrantedEffectDef) {
-    const ATTACK: u64 = 1;
-    const SPELL: u64 = 2;
+fn apply_umbral_well(
+    parser: &ModParser,
+    skills: &SkillDatabase,
+    mod_db: &mut ModDb,
+    scope: &SkillScope,
+    gem: &redux_core::Gem,
+    eff: &GrantedEffectDef,
+) {
     let buff = scope.sum(mod_db, ModType::Base, parser.stats.umbral_well_buff) * f64::from(gem.count.max(1));
-    let granted: &[(&str, u64)] = match gem.variant_id.as_deref().unwrap_or(&eff.id) {
-        "SkeletalWarrior" => &[("Damage", ATTACK)],
-        "SkeletalSniper" => &[("ProjectileSpeed", 0)],
-        "SkeletalCleric" => &[("EnergyShieldRecharge", 0)],
-        "SkeletalArsonist" => &[("AreaOfEffect", 0)],
-        "SkeletalStormMage" => &[("Damage", SPELL)],
-        "SkeletalFrostMage" => &[("EnergyShield", 0)],
-        "SkeletalReaver" => &[("Speed", 0), ("WarcrySpeed", 0), ("ReloadSpeed", 0)],
-        _ => &[],
-    };
-    for &(name, flags) in granted.iter().filter(|_| buff > 0.0) {
-        push_skill_mod(parser, mod_db, name, "INC", buff, flags, 0, &[], 350_000);
+    let granted = eff.minion_list.iter().find_map(|kind| skills.minions.get(kind)?.umbral_well_buff.as_ref());
+    if let Some(SkillModMapping::Mod { name, ty, value: Some(value), flags, keyword_flags, .. }) = granted.filter(|_| buff > 0.0) {
+        push_skill_mod(parser, mod_db, name, ty, value * buff, *flags, *keyword_flags, &[], 350_000);
     }
 }
 

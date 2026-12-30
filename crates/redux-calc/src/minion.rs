@@ -581,7 +581,7 @@ pub(crate) fn minion_base(
     }
     skill.unusable |= idle;
     let summoner_db = player.mod_db.overlay(&[]);
-    if def.limit.is_some()
+    if def.umbral_well_buff.is_some()
         && summoner_db.flag(parser.stats.umbral_well, &player.ctx)
         && summoner_db.sum(ModType::Base, parser.stats.umbral_well_buff, &player.ctx, &mut NoopBreakdown) > 0.0
     {
