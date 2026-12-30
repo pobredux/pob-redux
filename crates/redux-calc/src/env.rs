@@ -1255,7 +1255,6 @@ impl CalcedBase {
         let energy_blade = build.game == Game::Poe1
             && skills.is_some_and(|skills| crate::skill_eval::energy_blade_active(build, skills));
         let mut using_shield = false;
-        let mut has_weapon1 = false;
         let mut has_weapon2_weapon = false;
         let mut using_two_handed = false;
         let mut using_bow = false;
@@ -1301,7 +1300,6 @@ impl CalcedBase {
             }
 
             if matches!(slot, "Weapon 1" | "Weapon 1 Swap" | "Weapon 1 Set 3") {
-                has_weapon1 = true;
                 if let Some(b) = base_def {
                     let cls = b.item_class.as_str();
                     if cls == "Bow" {
@@ -1735,7 +1733,8 @@ impl CalcedBase {
             }
         }
 
-        let dual_wielding = has_weapon1 && has_weapon2_weapon;
+        // PoB counts an empty main hand as an unarmed weapon beside the one in the off hand.
+        let dual_wielding = has_weapon2_weapon;
         let mut ctx = EvalContext::with_flags(weapon_skill.flags, weapon_skill.keyword_flags);
         for (stat, count) in mastery_counts {
             ctx.set_stat_value(stat, count);
