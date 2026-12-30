@@ -197,6 +197,7 @@ fn slot_in_use(build: &Build, group: &SocketGroup) -> bool {
 }
 
 pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) -> CalcedBase) -> Option<FullDps> {
+    let build = &*build.without_mercenary_skills();
     let set = build.active_skill_set_ref()?;
     let main = build.main_group_index();
     let evaluate = |group: usize, active: usize| {

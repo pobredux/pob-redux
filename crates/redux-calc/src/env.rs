@@ -885,7 +885,8 @@ impl CalcedBase {
         base_attrs: (u32, u32, u32),
         skill: SkillInput,
     ) -> Self {
-        let mut connected = crate::passive_radius::without_orphans(build, tree);
+        let own_skills = build.without_mercenary_skills();
+        let mut connected = crate::passive_radius::without_orphans(&own_skills, tree);
         crate::passive_radius::drop_groups_of_unworn_items(&mut connected);
         if let Some(skills) = skills {
             crate::gear_state::add_worn_item_skills(&mut connected, skills);

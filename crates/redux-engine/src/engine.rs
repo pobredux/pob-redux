@@ -326,6 +326,9 @@ impl ReduxEngine {
             .state
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        if st.build.mercenary_fights() {
+            return Err(Error::Backend("mercenary skills are not calculated natively".into()));
+        }
         Ok(self.ensure_numbers(&mut st))
     }
 
