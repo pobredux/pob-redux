@@ -4031,7 +4031,7 @@ fn calculate_hand<B: BreakdownSink>(
         };
         let chance = (base_c + added) * (1.0 + inc_c / 100.0).max(0.0) * more_c + taken;
         let cap = store.override_val(s.crit_chance_cap, &ctx, sink).unwrap_or(100.0);
-        if B::RECORDS && chance <= cap && taken == 0.0 {
+        if B::RECORDS && chance <= cap && taken == 0.0 && !store.flag(s.spell_crit_eq_weapon, &ctx) {
             crit_parts = Some([sk_crit, base_c + added - sk_crit, 1.0 + inc_c / 100.0, more_c]);
         }
         ((chance * 100.0).round() / 100.0).clamp(0.0, cap) * accuracy_check
@@ -5376,6 +5376,9 @@ fn calculate_hand<B: BreakdownSink>(
             ("ManaReserved", mana_reserved),
             ("ManaReservedPercent", percent_of(mana_reserved, mana)),
             ("ManaUnreservedPercent", percent_of(mana - mana_reservations, mana)),
+            ("StepFireResistMax", fire_cap),
+            ("StepColdResistMax", cold_cap),
+            ("StepLightningResistMax", light_cap),
             ("FireResistOverCap", fire_resist_overcap),
             ("ColdResistOverCap", cold_resist_overcap),
             ("LightningResistOverCap", lightning_resist_overcap),

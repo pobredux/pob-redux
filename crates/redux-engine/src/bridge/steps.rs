@@ -14,11 +14,6 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
     match name {
         "Str" | "Dex" | "Int" => attribute(lists, name),
         "FireResist" | "ColdResist" | "LightningResist" | "ChaosResist" => resistance(lists, name),
-        "BlockChance" => {
-            let base = lists.base.gear_block;
-            let [max, total] = block(lists, "BlockChance")?;
-            (lists.base.game == Game::Poe1).then(|| vec![format!("Base: {}%", general(base)), max, total])
-        }
         "SpellBlockChance" => block(lists, name).map(Vec::from),
         "EffectiveMovementSpeedMod" => movement(lists),
         "Life" | "Mana" => pool(lists, name),
@@ -29,7 +24,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
                 ["CritChance", "StepCritBase", "StepCritAdded", "StepCritIncreased", "StepCritMore"].map(of_hand);
             crit_chance(chance?, [base?, added?], [increased?, more?])
         }
-        "Speed" => {
+        "Speed" if hand.is_some() || !lists.base.skill.is_attack => {
             let [speed, base, increased, more] = ["Speed", "StepSpeedBase", "StepSpeedIncreased", "StepSpeedMore"].map(of_hand);
             use_speed(lists, speed?, base?, [increased?, more?])
         }
@@ -126,6 +121,10 @@ fn crit_chance(chance: f64, [base, added]: [f64; 2], [increased, more]: [f64; 2]
 
 fn use_speed(lists: &Lists, speed: f64, base: f64, [increased, more]: [f64; 2]) -> Option<Vec<String>> {
     let action = lists.actor.get("ActionSpeedMod")?;
+    let cooldown = lists.base.skill.cooldown;
+    if cooldown > 0.0 && speed * cooldown > 1.0 {
+        return None;
+    }
     let whole = |value: f64| (value * 100.0 + 0.5).floor() / 100.0;
     ends_at(base * whole(increased * more) * action, speed)?;
     let mut lines = vec![format!("{base:.2} ^8(base)")];
@@ -158,7 +157,10 @@ fn resistance(lists: &Lists, name: &str) -> Option<Vec<String>> {
     if lists.sum(name, ModType::Override)? != 0.0 || lists.sum(&max, ModType::Override)? != 0.0 {
         return None;
     }
-    let max = lists.sum(&max, ModType::Base)?.min(90.0).trunc();
+    let max = match lists.actor.get(&format!("Step{max}")) {
+        Some(cap) => cap.trunc(),
+        None => lists.sum(&max, ModType::Base)?.min(90.0).trunc(),
+    };
     let [shown, over] = [lists.actor.get(name)?, lists.actor.get(&format!("{name}OverCap"))?];
     // Below the cap both numbers are the same; above it the shown one is the cap.
     if shown > max || (over > 0.0 && shown != max) || shown <= -200.0 {
@@ -193,7 +195,7 @@ fn dps(lists: &Lists) -> Option<Vec<String>> {
     let speed = lists.actor.get("Speed")?;
     let skill = &lists.base.skill;
     // Another multiplier or a hit rate of its own takes part, and the engine does not name it.
-    if (damage * speed - dps).abs() > dps.abs() * 1e-9 || skill.ancestors_copy || (skill.is_triggered && !skill.is_attack) {
+    if dps == 0.0 || (damage * speed - dps).abs() > dps.abs() * 1e-9 || skill.ancestors_copy || (skill.is_triggered && !skill.is_attack) {
         return None;
     }
     let (first, second) = if skill.is_attack { ("average damage", "attack rate") } else { ("average hit", "cast rate") };
