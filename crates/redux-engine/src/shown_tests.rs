@@ -8,6 +8,8 @@ use crate::bridge::breakdown::{shown_steps, shown_table};
 use crate::ReduxEngine;
 use crate::outputs::ActorOutputs;
 
+mod compared;
+
 fn engine(game: Game) -> Option<&'static Mutex<ReduxEngine>> {
     static ENGINES: [OnceLock<Option<Mutex<ReduxEngine>>>; 2] = [OnceLock::new(), OnceLock::new()];
     let (slot, tree, data) = match game {

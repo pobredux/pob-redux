@@ -1,0 +1,1050 @@
+use std::hash::{Hash, Hasher};
+
+use redux_calc::{CalcOutput, CalcedBase, FullDps, SkillInput};
+use redux_core::Game;
+use redux_mods::parser::is_minion_limit;
+use redux_mods::{ModParser, Modifier};
+use rustc_hash::{FxHashMap, FxHasher};
+use serde_json::{json, Map, Value};
+
+use super::Character;
+use crate::{ActorOutputs, Outputs};
+
+pub(super) const SHOWN: &[&str] = &[
+    "AftershockArea",
+    "AlwaysEvade",
+    "AreaOfEffectRadius",
+    "BrandAttachmentRange",
+    "ChaosDegen",
+    "ColdDegen",
+    "CooldownRecovery",
+    "Darkness",
+    "DarknessEffect",
+    "Devotion",
+    "EnergyShieldCanOverflow",
+    "EnergyShieldDegen",
+    "EnergyShieldRecovery",
+    "Every2UseManaCostRefund",
+    "ExtraSpirit",
+    "ExtraSpiritReserved",
+    "FireDegen",
+    "LifeCanOverflow",
+    "LifeDegen",
+    "LifeRecovery",
+    "LightningDegen",
+    "ManaCanOverflow",
+    "ManaDegen",
+    "ManaRecovery",
+    "MeleeEvadeChance",
+    "MeleeEvasion",
+    "MineLayingSpeed",
+    "MineThrowCount",
+    "Nightguard",
+    "PhysicalDegen",
+    "ProjectileEvadeChance",
+    "ProjectileEvasion",
+    "ReloadSpeed",
+    "RepeatCount",
+    "ReservedNightguard",
+    "SpellBlockChanceIsLucky",
+    "SpellBlockChanceIsUnlucky",
+    "ReservationMultiplier",
+    "Reserved",
+    "SealCount",
+    "SealGainFrequency",
+    "SealGainInterval",
+    "SpellEvadeChance",
+    "SpellEvasion",
+    "SpellProjectileEvadeChance",
+    "SpellProjectileEvasion",
+    "SpiritReservationEfficiency",
+    "SpiritReserved",
+    "TotemPlacementSpeed",
+    "TrapThrowCount",
+    "TrapThrowingSpeed",
+    "Tribute",
+    "UseMaxUnleash",
+    "WardRecovery",
+];
+
+/// The numbers of an actor, the stats PoB leaves out, and the flags that are set.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Compared {
+    values: FxHashMap<&'static str, f64>,
+    none: Vec<&'static str>,
+    set: Vec<&'static str>,
+    unusable: bool,
+}
+
+impl Compared {
+    fn numbers(known: &ActorOutputs) -> Self {
+        let values = known.own.iter().filter(|(name, _)| !name.starts_with("Step")).map(|(&name, &value)| (name, value)).collect();
+        Self { values, ..Self::default() }
+    }
+
+    fn put(&mut self, name: &'static str, value: f64) {
+        if !value.is_nan() {
+            self.values.insert(name, value);
+        }
+    }
+
+    /// PoB has no number at all where it would be zero.
+    fn put_or_none(&mut self, name: &'static str, value: f64) {
+        if value == 0.0 {
+            self.values.remove(name);
+            self.none.push(name);
+        } else {
+            self.put(name, value);
+        }
+    }
+
+    /// PoB hides a row whose stat equals another, so rounding must not part equal stats.
+    fn keep_equal(&mut self) {
+        let get = |c: &Self, name: &str| c.values.get(name).copied();
+        for &(name, sources) in EQUALS {
+            let Some(value) = get(self, name) else { continue };
+            let sum = get(self, "TotalDPS").map(|total| total + get(self, "TotalDot").unwrap_or(0.0)).filter(|_| name == "CombinedDPS");
+            let found = sum.into_iter().chain(sources.iter().filter_map(|source| get(self, source)));
+            let mut equal = found.filter(|other| (other - value).abs() <= 1e-9 * value.abs().max(other.abs()));
+            if let Some(other) = equal.next() {
+                self.values.insert(name, other);
+            }
+        }
+    }
+
+    fn flag(&mut self, name: &'static str, set: bool) {
+        if set {
+            self.set.push(name);
+        } else {
+            self.none.push(name);
+        }
+    }
+}
+
+const EQUALS: &[(&str, &[&str])] = &[
+    ("AverageDamage", &["TotalDPS"]),
+    ("TotalDotDPS", &["TotalDot", "TotalPoisonDPS", "CausticGroundDPS", "TotalIgniteDPS", "IgniteDPS", "BurningGroundDPS", "BleedDPS", "ImpaleDPS"]),
+    ("WithBleedDPS", &["TotalDPS"]),
+    ("WithIgniteDPS", &["TotalDPS"]),
+    ("WithPoisonDPS", &["TotalDPS"]),
+    ("WithImpaleDPS", &["TotalDPS"]),
+    ("CombinedDPS", &["WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS", "WithImpaleDPS"]),
+    ("CombinedAvg", &["AverageDamage", "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS"]),
+    ("CritChance", &["PreEffectiveCritChance"]),
+];
+
+struct Damage {
+    base: f64,
+    can_stack: [bool; 3],
+    shows_average: bool,
+}
+
+fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
+    let Damage { base, can_stack, shows_average } = dealt;
+    let total_dot = out.skill_dot_dps - out.decay_dps;
+    c.put("TotalDot", total_dot);
+    c.put_or_none("WithDotDPS", if total_dot > 0.0 { base + total_dot } else { 0.0 });
+    c.put_or_none("DecayDPS", out.decay_dps);
+    c.put_or_none("BurningGroundDPS", out.burning_ground_dps);
+    c.put_or_none("CausticGroundDPS", out.caustic_ground_dps);
+    let ailments = [
+        ("BleedDPS", "BleedDamage", "TotalBleedDPS", "WithBleedDPS", out.bleed_dps),
+        ("IgniteDPS", "IgniteDamage", "TotalIgniteDPS", "WithIgniteDPS", out.ignite_dps),
+        ("PoisonDPS", "PoisonDamage", "TotalPoisonDPS", "WithPoisonDPS", out.poison_dps),
+    ];
+    for ((name, per_hit, total, with, dps), can_stack) in ailments.into_iter().zip(can_stack) {
+        c.values.remove(name);
+        if dps == 0.0 {
+            c.none.extend([name, per_hit, total]);
+            c.put(with, base);
+        } else if name == "PoisonDPS" && game == Game::Poe1 {
+            c.put(total, dps);
+            if !shows_average {
+                c.put(with, base + dps);
+            }
+        } else {
+            c.put(name, dps);
+            if !can_stack {
+                c.none.push(total);
+            } else if game == Game::Poe2 {
+                c.put(total, dps);
+            }
+            if !shows_average && (!can_stack || game == Game::Poe2) {
+                c.put(with, base + dps);
+            }
+        }
+    }
+    let share = |multiplier: f64| if multiplier > 1.0 { multiplier } else { 1.0 };
+    let cull = share(out.hit_source.own_cull_multiplier);
+    let reserved = share(out.hit_source.cull_multiplier) / cull;
+    let before = out.combined_dps / cull / reserved;
+    c.put("CullingDPS", before * (cull - 1.0));
+    c.put("ReservationDPS", if reserved > 1.0 + 1e-12 { before * (reserved - 1.0) } else { 0.0 });
+}
+
+fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput) {
+    let skill = &base.skill;
+    let shield_pays = read.flag("EnergyShieldProtectsMana");
+    c.flag("ManaHasCost", out.mana_cost > 0.0);
+    c.flag("LifeHasCost", out.life_cost > 0.0);
+    let placed = base.skill.flags.intersects(redux_mods::ModFlags::TOTEM)
+        || base.skill.keyword_flags.intersects(redux_mods::KeywordFlags::TRAP | redux_mods::KeywordFlags::MINE);
+    if SHIELD_COSTS.iter().any(|name| read.base(name) != 0.0 || read.flag(name)) {
+        return;
+    }
+    let own_rate = skill.costs_mana_per_second || read.flag("UseMaxUnleash") || skill.crossbow_reload_time > 0.0;
+    let unsure = placed || own_rate || out.speed <= 0.0 || read.base("RepeatCount") != 0.0 || read.flag("Every2UseManaCostRefund");
+    let rate = if unsure { 1.0 } else { out.speed };
+    let (mana, life) = (out.mana_cost * rate, out.life_cost * rate);
+    let (from_mana, from_shield) = if shield_pays { (0.0, mana) } else { (mana, 0.0) };
+    for (cost, has, value) in [
+        ("ManaPerSecondCost", "ManaPerSecondHasCost", from_mana),
+        ("LifePerSecondCost", "LifePerSecondHasCost", life),
+        ("ESPerSecondCost", "ESPerSecondHasCost", from_shield),
+    ] {
+        if value == 0.0 || !unsure {
+            c.put(cost, value);
+            c.flag(has, value > 0.0);
+        }
+    }
+}
+
+fn whole(value: f64) -> f64 {
+    if (value - value.round()).abs() <= 1e-9 { value.round() } else { value }
+}
+
+fn defences(c: &mut Compared, read: &Character, game: Game, out: &CalcOutput) {
+    let kinds = ["Melee", "Projectile", "Spell", "SpellProjectile"];
+    let splits = kinds.iter().any(|kind| {
+        ["EvadeChance", "Evasion"].iter().any(|part| {
+            let name = format!("{kind}{part}");
+            read.scale(&[&name]) != 1.0 || read.base(&name) != 0.0
+        })
+    });
+    if !splits && !read.flag("AlwaysEvade") {
+        for name in ["MeleeEvadeChance", "ProjectileEvadeChance", "SpellEvadeChance", "SpellProjectileEvadeChance"] {
+            c.put(name, whole(out.evade_chance));
+        }
+        c.none.push("splitEvade");
+        c.flag("noSplitEvade", out.evade_chance > 0.0);
+    }
+    c.flag("ChaosInoculation", read.flag("ChaosInoculation"));
+    if let Some(&reduction) = c.values.get("PhysicalDamageReduction") {
+        // The tooltip cuts the decimals off, so the last bit has to be PoB's.
+        c.put("PhysicalDamageReduction", 100.0 - (1.0 - whole(reduction) / 100.0) * 100.0);
+    }
+    if let Some(evade) = c.values.get_mut("EvadeChance") {
+        *evade = whole(*evade);
+    }
+    let unusual_blocks = ["SpellBlockChanceIsLucky", "SpellBlockChanceIsUnlucky"].iter().any(|name| read.flag(name));
+    if game == Game::Poe2 && !unusual_blocks {
+        c.put("EffectiveSpellBlockChance", out.spell_block_chance);
+        let night = read.base("Nightguard") * (1.0 + read.inc(&["Nightguard"]) / 100.0);
+        c.put("Nightguard", night);
+        c.put("ReservedNightguard", read.base("ReservedNightguard").min(night));
+    }
+    if !read.flag("LifeCanOverflow") {
+        c.none.push("LifeOverflow");
+    }
+    if !read.flag("EnergyShieldCanOverflow") {
+        c.none.push("EnergyShieldOverflow");
+    }
+    if game == Game::Poe2 && !read.flag("ManaCanOverflow") {
+        c.put("ManaOverflow", 0.0);
+        c.put("ManaWithOverflow", out.mana_unreserved);
+    }
+    c.flag("CappingES", out.es_recovery_cap < out.energy_shield);
+    c.put("Devotion", read.base("Devotion"));
+    c.put("Tribute", read.base("Tribute"));
+}
+
+pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) -> Compared {
+    let skill = &base.skill;
+    let mut c = Compared::numbers(read.known);
+    if skill.is_attack {
+        c.values.remove("AverageHit");
+        c.none.push("AverageHit");
+    }
+    c.put("AverageDamage", out.average_hit);
+    for (name, value) in [
+        ("PhysicalMaximumHitTaken", out.physical_max_hit),
+        ("FireMaximumHitTaken", out.fire_max_hit),
+        ("ColdMaximumHitTaken", out.cold_max_hit),
+        ("LightningMaximumHitTaken", out.lightning_max_hit),
+        ("ChaosMaximumHitTaken", out.chaos_max_hit),
+    ] {
+        c.put(name, value);
+    }
+    let hands = ["MainHand.PreEffectiveCritChance", "OffHand.PreEffectiveCritChance"].map(|name| read.known.get(name));
+    if let [Some(main), Some(off)] = hands {
+        c.put("PreEffectiveCritChance", (main + off) / 2.0);
+    }
+    if read.base("RepeatCount") == 0.0 && !(skill.off_hand.is_some() && skill.hits_with_both_weapons) {
+        c.put("AverageBurstHits", 1.0);
+        c.put("AverageBurstDamage", out.average_hit);
+    }
+    let dealt = if skill.show_average { out.average_hit } else { out.hit_dps };
+    let stacks = out.hit_source.strongest_share.map(|share| share < 1.0);
+    damage(&mut c, out, base.game, Damage { base: dealt, can_stack: stacks, shows_average: skill.show_average });
+    c.flag("showAverage", skill.show_average);
+    let no_ailments = out.bleed_dps + out.ignite_dps + out.poison_dps + out.impale_dps == 0.0;
+    if out.copied_damage == 0.0 && (no_ailments || !skill.show_average) {
+        c.put("CombinedAvg", dealt);
+    }
+    if base.game == Game::Poe1 {
+        c.put_or_none("MirageDPS", out.mirage_hit_dps + out.mirage_dot_dps);
+        c.put_or_none("WithImpaleDPS", if out.impale_dps > 0.0 { dealt + out.impale_dps } else { 0.0 });
+        c.put_or_none("ImpaleDPS", out.impale_dps);
+    }
+    costs(&mut c, read, base, out);
+    defences(&mut c, read, base.game, out);
+    if let Some(&share) = c.values.get("MovementSpeedWhileUsingSkillPercent") {
+        c.put_or_none("MovementSpeedWhileUsingSkill", share / 100.0 * out.movement_speed_mod);
+    }
+    c.keep_equal();
+    if skill.unusable {
+        c.unusable = true;
+        c.put("CombinedDPS", 0.0);
+    }
+    for name in ["sharedGuardAbsorb", "Rage"] {
+        let value = c.values.get(name).copied().unwrap_or(0.0);
+        c.put_or_none(name, value);
+    }
+    c
+}
+
+pub(super) fn compared_minion(known: &ActorOutputs, out: &CalcOutput, game: Game) -> Compared {
+    let mut c = Compared::numbers(known);
+    let stacks = out.hit_source.strongest_share.map(|share| share < 1.0);
+    damage(&mut c, out, game, Damage { base: out.hit_dps, can_stack: stacks, shows_average: false });
+    c.put("TotalDotDPS", out.total_dot_dps);
+    c.keep_equal();
+    c
+}
+
+/// Stats PoB has only for a skill the character can use.
+const OF_USABLE_SKILL: &[&str] = &[
+    "AccuracyHitChanceUncapped",
+    "ActiveMinionLimit",
+    "AreaOfEffectRadiusMetres",
+    "AverageBurstDamage",
+    "AverageBurstHits",
+    "AverageDamage",
+    "AverageHit",
+    "BleedDPS",
+    "BleedDamage",
+    "BrandAttachmentRangeMetre",
+    "BrandTicks",
+    "BurningGroundDPS",
+    "CausticGroundDPS",
+    "ChannelTime",
+    "ChannelTimeToTrigger",
+    "CombinedAvg",
+    "CombinedAvgToMonsterLife",
+    "ComboDPS",
+    "Cooldown",
+    "CorruptingBloodDPS",
+    "CritBifurcates",
+    "CritChance",
+    "CritForks",
+    "CritMultiplier",
+    "CullingDPS",
+    "DecayDPS",
+    "ExplodeChance",
+    "FiringRate",
+    "HitChance",
+    "HitSpeed",
+    "HitTime",
+    "IgniteDPS",
+    "IgniteDamage",
+    "ImpaleDPS",
+    "KineticFusilladeMaxEffectiveAPS",
+    "LifeHasCost",
+    "LifeCost",
+    "ManaCost",
+    "ManaHasCost",
+    "MineLayingTime",
+    "MineThrowCount",
+    "MirageBurningGroundDPS",
+    "MirageCausticGroundDPS",
+    "MirageDPS",
+    "MovementSpeedWhileUsingSkill",
+    "MovementSpeedWhileUsingSkillPercent",
+    "PoisonDPS",
+    "PoisonDamage",
+    "PreEffectiveCritChance",
+    "PreciseTechnique",
+    "PvPTotalTakenHit",
+    "PvpAverageDamage",
+    "PvpAverageHit",
+    "PvpTotalDPS",
+    "QuantityMultiplier",
+    "ReloadTime",
+    "ReservationDPS",
+    "ReserveDuration",
+    "SealCooldown",
+    "SealMax",
+    "SoulGainPreventionDuration",
+    "Speed",
+    "StoredUses",
+    "StormfireDPS",
+    "SustainableTrauma",
+    "TimeMaxSeals",
+    "TotalBleedDPS",
+    "TotalDPS",
+    "TotalDot",
+    "TotalDotDPS",
+    "TotalIgniteDPS",
+    "TotalPoisonDPS",
+    "TotemPlacementTime",
+    "TrapCooldown",
+    "TrapThrowCount",
+    "TrapThrowingTime",
+    "TriggerTime",
+    "WarcryCastTime",
+    "WithBleedDPS",
+    "WithDotDPS",
+    "WithIgniteAverageDamage",
+    "WithIgniteDPS",
+    "WithImpaleDPS",
+    "WithPoisonDPS",
+    "enemyHasSpellBlock",
+    "showTotalDotDPS",
+];
+const LEECH: &[&str] = &[
+    "CannotLeechEnergyShield",
+    "CannotLeechLife",
+    "CannotLeechMana",
+    "CannotRecoverLifeOutsideLeech",
+    "ChaosDamageLifeLeech",
+    "ColdDamageLifeLeech",
+    "DamageEnergyShieldLeech",
+    "DamageLeech",
+    "DamageLifeLeech",
+    "DamageManaLeech",
+    "ElementalDamageEnergyShieldLeech",
+    "ElementalDamageLifeLeech",
+    "ElementalDamageManaLeech",
+    "EnergyShieldLeechRate",
+    "EnergyShieldOnHit",
+    "FireDamageLifeLeech",
+    "GhostReaver",
+    "InstantEnergyShieldLeech",
+    "InstantLifeLeech",
+    "InstantManaLeech",
+    "LifeLeechBasedOnChaosDamage",
+    "LifeLeechRate",
+    "LifeOnHit",
+    "LightningDamageLifeLeech",
+    "ManaLeechRate",
+    "ManaLeechRecoversEnergyShield",
+    "ManaOnHit",
+    "MaxEnergyShieldLeechInstance",
+    "MaxEnergyShieldLeechRate",
+    "MaxLifeLeechInstance",
+    "MaxLifeLeechRate",
+    "MaxManaLeechInstance",
+    "MaxManaLeechRate",
+    "PhysicalDamageLifeLeech",
+    "PhysicalDamageManaLeech",
+];
+const DEGEN: &[&str] =
+    &["LifeDegen", "ManaDegen", "EnergyShieldDegen", "PhysicalDegen", "FireDegen", "ColdDegen", "LightningDegen", "ChaosDegen"];
+const LEECH_STATS: &[&str] = &[
+    "EnergyShieldLeechAmountPerHit",
+    "EnergyShieldLeechAmountTotal",
+    "EnergyShieldLeechDuration",
+    "EnergyShieldLeechGainPerHit",
+    "EnergyShieldLeechGainRate",
+    "EnergyShieldLeechRateTotal",
+    "LifeLeechAmountPerHit",
+    "LifeLeechAmountTotal",
+    "LifeLeechDuration",
+    "LifeLeechGainPerHit",
+    "LifeLeechGainRate",
+    "LifeLeechRateTotal",
+    "ManaLeechAmountPerHit",
+    "ManaLeechAmountTotal",
+    "ManaLeechDuration",
+    "ManaLeechGainPerHit",
+    "ManaLeechGainRate",
+    "ManaLeechRateTotal",
+];
+const NET_STATS: &[&str] =
+    &["NetEnergyShieldRegen", "NetLifeRegen", "NetManaRegen", "NetWardRegen", "TotalBuildDegen", "TotalNetRegen"];
+
+const OTHER_COSTS: &[&str] = &[
+    "ESCost",
+    "ESHasCost",
+    "ESPercentCost",
+    "ESPercentHasCost",
+    "ESPercentPerSecondCost",
+    "ESPercentPerSecondHasCost",
+    "LifePercentCost",
+    "LifePercentHasCost",
+    "LifePercentPerSecondCost",
+    "LifePercentPerSecondHasCost",
+    "ManaPercentCost",
+    "ManaPercentHasCost",
+    "ManaPercentPerSecondCost",
+    "ManaPercentPerSecondHasCost",
+    "RageCost",
+    "RageHasCost",
+    "RagePerSecondCost",
+    "RagePerSecondHasCost",
+    "SoulCost",
+    "SoulHasCost",
+    "WardCost",
+    "WardHasCost",
+    "WardPerSecondCost",
+    "WardPerSecondHasCost",
+    "WardPercentCost",
+    "WardPercentHasCost",
+];
+const USE_COST_STATS: &[&str] = &[
+    "ESPerSecondCost",
+    "ESPerSecondHasCost",
+    "LifePerSecondCost",
+    "LifePerSecondHasCost",
+    "ManaPerSecondCost",
+    "ManaPerSecondHasCost",
+];
+const COST_MODS: &[&str] = &[
+    "BaseManaCostAsLifeCost",
+    "BaseManaCostOverride",
+    "Cost",
+    "CostESInsteadOfManaOrLife",
+    "ManaCostAsEnergyShieldCost",
+    "ManaCostAsLifeCost",
+    "ManaCostNoMult",
+    "SpellCostESInsteadOfMana",
+    "CostEfficiency",
+    "CostLifeInsteadOfMana",
+    "HybridManaAndLifeCost_Life",
+    "LifeCost",
+    "LifeCostBase",
+    "LifeCostEfficiency",
+    "ManaCost",
+    "ManaCostBase",
+    "ManaCostEfficiency",
+    "RepeatCount",
+    "SupportManaMultiplier",
+];
+const LEECH_DURATIONS: &[&str] = &["EnergyShieldLeechDuration", "LifeLeechDuration", "ManaLeechDuration"];
+const SHIELD_COSTS: &[&str] = &["CostESInsteadOfManaOrLife", "ManaCostAsEnergyShieldCost", "SpellCostESInsteadOfMana"];
+const OTHER_COST_MODS: &[&str] = &[
+    "CostESInsteadOfManaOrLife",
+    "CostLifeInsteadOfMana",
+    "CostRageInsteadOfSouls",
+    "ESCostBase",
+    "ESPercentCostBase",
+    "LifePercentCostBase",
+    "ManaCostAsEnergyShieldCost",
+    "ManaPercentCostBase",
+    "RageCostBase",
+    "SpellCostESInsteadOfMana",
+    "WardCostAsPercentOfLifeCost",
+    "WardCostAsPercentOfManaCost",
+    "WardCostBase",
+];
+const MINION_LIMITS: &[&str] = &[
+    "ActiveAnimatedWeaponLimit",
+    "ActiveArbalistLimit",
+    "ActiveBeastMinionLimit",
+    "ActiveGolemLimit",
+    "ActiveHivebornLimit",
+    "ActiveHolyRelicLimit",
+    "ActiveInfernalHoundLimit",
+    "ActiveLivingLightningLimit",
+    "ActiveMinionLimit",
+    "ActivePhantasmLimit",
+    "ActiveRagingSpiritLimit",
+    "ActiveReaperLimit",
+    "ActiveSentinelOfAbsolutionLimit",
+    "ActiveSentinelOfDominanceLimit",
+    "ActiveSentinelOfPurityLimit",
+    "ActiveSkeletonLimit",
+    "ActiveSkitteringStoneLimit",
+    "ActiveSpectreLimit",
+    "ActiveSpiderLimit",
+    "ActiveTigerLimit",
+    "ActiveVoidSpawnLimit",
+    "ActiveWolfLimit",
+    "ActiveZombieLimit",
+];
+const MINION_REGEN: Unnamed = Unnamed {
+    stats: &["LifeRegenRecovery", "EnergyShieldRegenRecovery"],
+    mods: &[
+        "LifeRegen",
+        "LifeRegenPercent",
+        "LifeRecoveryRate",
+        "LifeRecovery",
+        "NoLifeRegen",
+        "EnergyShieldRegen",
+        "EnergyShieldRegenPercent",
+        "EnergyShieldRecoveryRate",
+        "EnergyShieldRecovery",
+        "ManaRegen",
+        "LifeDegen",
+    ],
+    also: Also::Pools,
+};
+
+/// Any skill can inflict Decay, so PoB has none only while the skills stay the same.
+const DECAY: Unnamed = Unnamed {
+    stats: &["DecayInflictedTotal"],
+    mods: &["DecayInflicted", "DecayInflictedPerSecond", "EnemyAlwaysDecayed"],
+    also: Also::Gems,
+};
+
+#[derive(Clone, Copy, PartialEq)]
+enum Also {
+    Nothing,
+    Timing,
+    Pools,
+    Hits,
+    Gems,
+    Reservations,
+}
+
+struct Unnamed {
+    stats: &'static [&'static str],
+    mods: &'static [&'static str],
+    also: Also,
+}
+
+/// Stats the engine has no number for. PoB's own stands while everything it is made of stays the same.
+const UNNAMED: &[Unnamed] = &[
+    Unnamed {
+        stats: &["AreaOfEffectRadiusMetres"],
+        mods: &["AreaOfEffect", "AreaOfEffectPrimary", "AreaOfEffectRadius", "AftershockArea"],
+        also: Also::Nothing,
+    },
+    Unnamed { stats: &["PresenceRadiusMetres"], mods: &["PresenceArea", "PresenceRadius"], also: Also::Nothing },
+    Unnamed {
+        stats: &["SpiritUnreserved", "SpiritUnreservedPercent"],
+        mods: &[
+            "Spirit",
+            "SpiritReserved",
+            "Reserved",
+            "SpiritReservationEfficiency",
+            "ReservationEfficiency",
+            "ReservationMultiplier",
+            "ExtraSpirit",
+            "ExtraSpiritReserved",
+        ],
+        also: Also::Reservations,
+    },
+    Unnamed {
+        stats: &["SpiritReservations"],
+        mods: &[
+            "SpiritReserved",
+            "Reserved",
+            "SpiritReservationEfficiency",
+            "ReservationEfficiency",
+            "ReservationMultiplier",
+            "ExtraSpirit",
+            "ExtraSpiritReserved",
+        ],
+        also: Also::Gems,
+    },
+    Unnamed {
+        stats: &["Cooldown", "StoredUses", "TrapCooldown", "SealCooldown", "WarcryCastTime", "SealMax", "TimeMaxSeals"],
+        mods: &["CooldownRecovery", "Duration", "SealGainFrequency", "SealGainInterval", "SealCount", "AdditionalCooldownUses", "WarcrySpeed"],
+        also: Also::Timing,
+    },
+    Unnamed {
+        stats: &["HitSpeed", "HitTime", "FiringRate", "ReloadTime", "ChannelTime", "ChannelTimeToTrigger", "TriggerTime", "KineticFusilladeMaxEffectiveAPS"],
+        mods: &["Speed", "ReloadSpeed", "CooldownRecovery", "Duration", "PrimaryDuration"],
+        also: Also::Timing,
+    },
+    Unnamed {
+        stats: &["TotemPlacementTime", "TrapThrowingTime", "TrapThrowCount", "MineLayingTime", "MineThrowCount"],
+        mods: &["TotemPlacementSpeed", "TrapThrowingSpeed", "TrapThrowCount", "MineLayingSpeed", "MineThrowCount", "Speed"],
+        also: Also::Timing,
+    },
+    Unnamed {
+        stats: &["CurrentDarkness"],
+        mods: &["MaximumDarkness", "Darkness", "DarknessEffect", "Nightguard"],
+        also: Also::Pools,
+    },
+    Unnamed { stats: &["BrandAttachmentRangeMetre", "BrandTicks"], mods: &["BrandAttachmentRange", "Duration", "PrimaryDuration"], also: Also::Timing },
+    Unnamed { stats: NET_STATS, mods: DEGEN, also: Also::Pools },
+    Unnamed { stats: LEECH_STATS, mods: LEECH, also: Also::Hits },
+    Unnamed { stats: &["AverageBurstHits"], mods: &["RepeatCount", "RepeatPenalty", "SealCount", "HasSeals", "NoRepeatBonuses"], also: Also::Nothing },
+    Unnamed { stats: &["ActiveMinionLimit"], mods: MINION_LIMITS, also: Also::Nothing },
+    Unnamed { stats: &["AccuracyHitChanceUncapped"], mods: &["Accuracy", "HitChance", "HitChanceCanExceed100"], also: Also::Hits },
+    Unnamed { stats: &["Toughness"], mods: &["IncreasedLifeAppliesToToughness", "Life"], also: Also::Nothing },
+    Unnamed { stats: LEECH_DURATIONS, mods: LEECH, also: Also::Nothing },
+    Unnamed { stats: USE_COST_STATS, mods: COST_MODS, also: Also::Timing },
+    Unnamed { stats: OTHER_COSTS, mods: OTHER_COST_MODS, also: Also::Timing },
+    Unnamed {
+        stats: &["LifeRecharge"],
+        mods: &["EnergyShieldRechargeAppliesToLife", "EnergyShieldRecharge", "LifeRecoveryRate", "CannotRecoverLifeOutsideLeech"],
+        also: Also::Pools,
+    },
+];
+
+/// What PoB charges per second, when the rate of use is not known here but stays the same.
+const USE_COSTS: &[(&str, &str, &str)] = &[
+    ("ManaPerSecondCost", "ManaPerSecondHasCost", "ManaCost"),
+    ("LifePerSecondCost", "LifePerSecondHasCost", "LifeCost"),
+    ("ESPerSecondCost", "ESPerSecondHasCost", "ManaCost"),
+];
+/// What turns the regeneration of one resource into recovery of another. Flasks add theirs apart from these.
+const RECOVERY: &[&str] = &[
+    "EnergyShieldRecovery",
+    "EnergyShieldRecoveryPerRegen",
+    "LifeRecovery",
+    "LifeRecoveryPerRegen",
+    "LifeRegenerationRecoversEnergyShield",
+    "ManaRecovery",
+    "ManaRecoveryPerRegen",
+    "ManaRegenerationRecoversEnergyShield",
+    "ManaRegenerationRecoversLife",
+    "WardRecovery",
+    "WardRecoveryPerRegen",
+];
+
+const REQUIREMENTS: &[&str] = &[
+    "GemAttributeRequirementsSatisfiedByHighestAttribute",
+    "GlobalAttributeRequirements",
+    "GlobalGemAttributeRequirements",
+    "GlobalItemAttributeRequirements",
+    "GlobalWeaponAttributeRequirements",
+    "IgnoreAttributeRequirements",
+    "IgnoreMainHandStrRequirement",
+    "OmniscienceRequirements",
+    "StrengthSatisfiesMeleeWeaponsAndSkills",
+];
+
+/// Stats PoB leaves out, or keeps at zero, for as long as the skill and these modifiers stay the same.
+const LEFT_OUT: &[(&[&str], &[&str])] = &[
+    (&["LifeRecharge"], &["EnergyShieldRechargeAppliesToLife"]),
+    (&["LifeRecovery", "ManaRecovery", "EnergyShieldRecovery", "WardRecovery"], RECOVERY),
+    (&["ReqOmni"], &["OmniscienceRequirements"]),
+    (&["Toughness"], &["IncreasedLifeAppliesToToughness"]),
+    (&["CritBifurcates", "CritForks"], &["BifurcateCrit", "ForkCrit"]),
+    (&["AccuracyHitChanceUncapped"], &["HitChanceCanExceed100"]),
+    (&["CurrentDarkness"], &["PlayerHasDarkness", "MaximumDarkness"]),
+    (OTHER_COSTS, OTHER_COST_MODS),
+    (LEECH_STATS, LEECH),
+    (NET_STATS, DEGEN),
+    (
+        &[
+            "ActiveMinionLimit",
+            "BrandAttachmentRangeMetre",
+            "BrandTicks",
+            "ChannelTime",
+            "ChannelTimeToTrigger",
+            "CombinedAvgToMonsterLife",
+            "ComboDPS",
+            "Cooldown",
+            "CorruptingBloodDPS",
+            "AreaOfEffectRadiusMetres",
+            "ExplodeChance",
+            "FiringRate",
+            "HitSpeed",
+            "HitTime",
+            "KineticFusilladeMaxEffectiveAPS",
+            "MineLayingTime",
+            "MineThrowCount",
+            "MirageBurningGroundDPS",
+            "MirageCausticGroundDPS",
+            "PreciseTechnique",
+            "PvPTotalTakenHit",
+            "PvpAverageDamage",
+            "PvpAverageHit",
+            "PvpTotalDPS",
+            "QuantityMultiplier",
+            "ReloadTime",
+            "ReserveDuration",
+            "SealCooldown",
+            "SealMax",
+            "SoulGainPreventionDuration",
+            "StoredUses",
+            "StormfireDPS",
+            "SustainableTrauma",
+            "TimeMaxSeals",
+            "TotemPlacementTime",
+            "TrapCooldown",
+            "TrapThrowCount",
+            "TrapThrowingTime",
+            "TriggerTime",
+            "WarcryCastTime",
+            "WithIgniteAverageDamage",
+            "enemyHasSpellBlock",
+            "showTotalDotDPS",
+        ],
+        &[],
+    ),
+];
+
+pub(super) fn names() -> impl Iterator<Item = &'static str> {
+    let unnamed = UNNAMED.iter().map(|unnamed| unnamed.mods).filter(|&mods| mods != MINION_LIMITS).flatten();
+    let left_out = LEFT_OUT.iter().flat_map(|(_, mods)| *mods);
+    SHOWN.iter().chain(unnamed).chain(left_out).chain(MINION_REGEN.mods).chain(DECAY.mods).chain(REQUIREMENTS).copied()
+}
+
+/// What the skill is, apart from its numbers.
+fn kind(skill: &SkillInput, has_weapon: bool) -> String {
+    let parts = [
+        skill.is_attack,
+        skill.is_spell,
+        skill.is_triggered,
+        skill.is_channeled,
+        skill.is_brand,
+        skill.is_minion,
+        skill.show_average,
+        skill.has_own_channel_time,
+        skill.hits_with_both_weapons,
+        skill.crossbow_reload_time > 0.0,
+        skill.cooldown > 0.0,
+        skill.mirage_count > 0.0,
+        skill.trigger_rate.is_some(),
+        skill.explode_chance.is_some(),
+        skill.charge_time.is_some(),
+        skill.off_hand.is_some(),
+        skill.meta_trigger.is_some(),
+        skill.link_trigger.is_some(),
+        skill.event_trigger.is_some(),
+        has_weapon,
+    ];
+    format!("{} {parts:?} {:?} {:?}", skill.skill_id, skill.flags, skill.keyword_flags)
+}
+
+fn hashed<'a>(modifiers: impl Iterator<Item = &'a Modifier>) -> f64 {
+    let one = |m: &Modifier| {
+        let mut hash = FxHasher::default();
+        (m.ty as u8, m.value.to_bits(), m.flags.bits(), m.keyword_flags.bits()).hash(&mut hash);
+        if !m.tags.is_empty() {
+            format!("{:?}", m.tags).hash(&mut hash);
+        }
+        hash.finish()
+    };
+    let mut all: Vec<u64> = modifiers.map(one).collect();
+    all.sort_unstable();
+    let mut hash = FxHasher::default();
+    all.hash(&mut hash);
+    (hash.finish() >> 12) as f64
+}
+
+/// The modifiers of a name, also those that do not reach the main skill. A name the engine does not know equals nothing.
+fn fingerprint(read: &Character, base: &CalcedBase, name: &str) -> f64 {
+    let mut stats = read.names.resolve_pob_stat(name, None);
+    stats.extend(read.names.named_multiplier(name));
+    if stats.is_empty() {
+        // Every limit a modifier can raise is a named multiplier, so nothing raises this one.
+        return if is_minion_limit(name) { 0.0 } else { f64::NAN };
+    }
+    hashed(stats.iter().flat_map(|&stat| base.mod_db.slice(stat)))
+}
+
+/// Numbers that decide the stats the engine has no number for.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct Inputs {
+    unnamed: Vec<Vec<f64>>,
+    left_out: Vec<Vec<f64>>,
+    decay: Vec<f64>,
+    requirements: Vec<f64>,
+    skill: String,
+    kind: String,
+}
+
+impl Inputs {
+    pub(super) fn new(read: &Character, gems: u64, base: &CalcedBase, out: &CalcOutput) -> Self {
+        let of = |names: &[&str]| -> Vec<f64> {
+            let each = |name: &&str| {
+                let fixed = read.fixed(name).unwrap_or(f64::MAX);
+                [read.inc(&[name]), read.more(&[name]), read.base(name), fixed, f64::from(u8::from(read.flag(name)))]
+            };
+            names.iter().flat_map(each).chain(names.iter().map(|name| fingerprint(read, base, name))).collect()
+        };
+        let timing = [out.speed, out.hit_source.hit_speed, out.action_speed_mod];
+        let pools = [
+            out.life,
+            out.mana,
+            out.energy_shield,
+            out.ward,
+            out.life_regen,
+            out.mana_regen,
+            out.es_regen,
+            out.fire_resist,
+            out.cold_resist,
+            out.lightning_resist,
+            out.chaos_resist,
+            out.physical_damage_reduction,
+        ];
+        let hits = [out.average_hit, out.hit_dps, out.hit_chance, out.crit_chance, out.crit_multiplier, out.speed];
+        let unnamed = |unnamed: &Unnamed| {
+            let mut made_of = of(unnamed.mods);
+            match unnamed.also {
+                Also::Nothing => {}
+                Also::Timing => made_of.extend(timing),
+                Also::Pools => made_of.extend(pools),
+                Also::Hits => made_of.extend(hits.into_iter().chain(out.hit_by_type).chain(out.off_hand_hit_by_type).chain(pools)),
+                Also::Gems | Also::Reservations => {
+                    let levels = read.names.gem_properties.iter().map(|property| hashed(base.mod_db.slice(property.stat).iter()));
+                    made_of.extend([gems as f64].into_iter().chain(levels));
+                    if unnamed.also == Also::Reservations {
+                        made_of.push(out.spirit);
+                    }
+                }
+            }
+            made_of
+        };
+        Self {
+            unnamed: UNNAMED.iter().chain([&MINION_REGEN]).map(unnamed).collect(),
+            left_out: LEFT_OUT.iter().map(|(_, mods)| of(mods)).collect(),
+            decay: unnamed(&DECAY),
+            requirements: of(REQUIREMENTS),
+            kind: kind(&base.skill, base.main_weapon.is_some()),
+            skill: format!("{:?} {:?} {:?}", base.skill, base.main_weapon, base.off_weapon),
+        }
+    }
+
+    fn same(&self, other: &Self) -> Vec<&'static str> {
+        let same_skill = self.skill == other.skill;
+        let pairs = UNNAMED.iter().chain([&MINION_REGEN]).zip(self.unnamed.iter().zip(&other.unnamed));
+        let same = pairs.filter(|(unnamed, (from, to))| from == to && (same_skill || matches!(unnamed.also, Also::Gems | Also::Reservations)));
+        same.flat_map(|(unnamed, _)| unnamed.stats).copied().collect()
+    }
+
+    fn left_out(&self, other: &Self) -> Vec<&'static str> {
+        let same_skill = self.kind == other.kind;
+        let pairs = LEFT_OUT.iter().zip(self.left_out.iter().zip(&other.left_out));
+        let left_out = pairs.filter(|((_, mods), (from, to))| from == to && (same_skill || !mods.is_empty())).flat_map(|((stats, _), _)| *stats);
+        let no_decay = DECAY.stats.iter().filter(|_| self.decay == other.decay);
+        left_out.chain(no_decay).copied().collect()
+    }
+}
+
+/// One calculated build, ready to be compared with another.
+#[derive(Clone, Debug)]
+pub(crate) struct Shown {
+    player: Compared,
+    minion: Option<Compared>,
+    inputs: Inputs,
+    summoned: Inputs,
+    show_average: bool,
+}
+
+impl Shown {
+    pub(crate) fn new(base: &CalcedBase, out: &CalcOutput, outputs: &Outputs, names: &ModParser, gems: u64) -> Option<Self> {
+        let known = &outputs.player;
+        let read = Character {
+            names,
+            store: base.mod_db.overlay(&[]),
+            context: known.context.clone()?,
+            known,
+            for_skill: true,
+        };
+        let minion = outputs.minion.as_ref().zip(out.minion.as_deref());
+        let summoned = minion.zip(base.minion.as_deref()).and_then(|((known, out), minion)| {
+            let store = minion.base.mod_db.overlay(&[]);
+            let read = Character { names, store, context: known.context.clone()?, known, for_skill: true };
+            Some(Inputs::new(&read, gems, &minion.base, out))
+        });
+        Some(Self {
+            player: compared(&read, base, out),
+            minion: minion.map(|(known, out)| compared_minion(known, out, base.game)),
+            summoned: summoned.unwrap_or_default(),
+            inputs: Inputs::new(&read, gems, base, out),
+            show_average: base.skill.show_average,
+        })
+    }
+
+    pub(crate) fn add_full_dps(&mut self, full: Option<&FullDps>) {
+        self.player.put("FullDPS", full.map_or(0.0, |full| full.total));
+        self.player.put("FullDotDPS", full.map_or(0.0, |full| full.dot));
+    }
+
+    pub(crate) fn has_full_dps(&self) -> bool {
+        self.player.values.contains_key("FullDPS")
+    }
+
+    /// Everything by name: a number, `true` for a flag that is set, or `false` for what PoB leaves out.
+    pub(crate) fn all(&self) -> Value {
+        json!({ "player": self.player.all(), "minion": self.minion.as_ref().map(Compared::all) })
+    }
+
+    /// What `after` has different, and which stats without a number keep PoB's own.
+    pub(crate) fn changes(&self, after: &Self) -> Value {
+        let minion = self.minion.as_ref().zip(after.minion.as_ref());
+        json!({
+            "player": self.player.changes(&after.player, &self.inputs, &after.inputs),
+            "minion": minion.map(|(from, to)| from.changes(to, &self.summoned, &after.summoned)),
+            "sameRequirements": self.inputs.requirements == after.inputs.requirements,
+            "showAverage": after.show_average,
+        })
+    }
+}
+
+fn number(value: f64) -> Value {
+    if value.is_finite() { json!(value) } else { json!(value.to_string()) }
+}
+
+impl Compared {
+    fn state(&self) -> FxHashMap<&'static str, Value> {
+        let mut state: FxHashMap<_, _> = self.none.iter().map(|&name| (name, json!(false))).collect();
+        state.extend(self.values.iter().map(|(&name, &value)| (name, number(value))));
+        state.extend(self.set.iter().map(|&name| (name, json!(true))));
+        state
+    }
+
+    fn all(&self) -> Value {
+        Value::Object(self.state().into_iter().map(|(name, value)| (name.to_string(), value)).collect())
+    }
+
+    fn changes(&self, after: &Self, inputs: &Inputs, inputs_after: &Inputs) -> Value {
+        let (from, to) = (self.state(), after.state());
+        let close = |name: &str| {
+            let (Some(a), Some(b)) = (self.values.get(name), after.values.get(name)) else { return false };
+            (a - b).abs() <= 1e-9 * a.abs().max(b.abs())
+        };
+        let mut changed = Map::new();
+        for (&name, value) in &to {
+            if from.get(name) != Some(value) && !close(name) {
+                changed.insert(name.to_string(), value.clone());
+            }
+        }
+        let lost: Vec<&str> = from.keys().filter(|name| !to.contains_key(*name)).copied().collect();
+        let mut scaled = Map::new();
+        let mut same = inputs.same(inputs_after);
+        if ["Cooldown", "HitSpeed", "TotemPlacementTime"].iter().all(|stat| same.contains(stat)) {
+            for (stat, has, cost) in USE_COSTS {
+                if let (Some(a), Some(b)) = (self.values.get(cost), after.values.get(cost)) {
+                    if !to.contains_key(stat) && !from.contains_key(stat) && *a > 0.0 && *b > 0.0 {
+                        scaled.insert((*stat).to_string(), json!(b / a));
+                        same.push(has);
+                    }
+                }
+            }
+        }
+        let gone: Vec<&str> =
+            if after.unusable { [OF_USABLE_SKILL, LEECH_STATS, OTHER_COSTS, USE_COST_STATS].concat() } else { Vec::new() };
+        json!({ "changed": changed, "lost": lost, "same": same, "gone": gone, "leftOut": inputs.left_out(inputs_after), "scaled": scaled })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_whole_number_keeps_its_last_unit() {
+        assert_eq!(whole(27.999_999_999_999_9), 28.0);
+        assert_eq!(whole(27.99), 27.99);
+    }
+
+    #[test]
+    fn rounding_does_not_part_equal_stats() {
+        let mut c = Compared::default();
+        c.put("TotalDPS", 0.1 + 0.2);
+        c.put("CombinedDPS", 0.3);
+        c.put("WithBleedDPS", 0.4);
+        c.keep_equal();
+        assert_eq!(c.values["CombinedDPS"], c.values["TotalDPS"]);
+        assert_eq!(c.values["WithBleedDPS"], 0.4);
+    }
+}

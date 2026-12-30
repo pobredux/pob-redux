@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
 use redux_mods::{EvalContext, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
@@ -14,7 +16,7 @@ pub struct Outputs {
 
 #[derive(Clone, Debug, Default)]
 pub struct ActorOutputs {
-    own: FxHashMap<&'static str, f64>,
+    pub(crate) own: FxHashMap<&'static str, f64>,
     main_hand: FxHashMap<&'static str, f64>,
     off_hand: FxHashMap<&'static str, f64>,
     /// The state of the character once every buff and condition is settled.
@@ -88,7 +90,8 @@ fn without_skill(context: &EvalContext, names: &ModParser) -> EvalContext {
 
 /// One calculated build, with everything the Calcs tab reads from it.
 pub(crate) struct CalcedView {
-    pub base: CalcedBase,
+    pub base: Arc<CalcedBase>,
+    pub out: CalcOutput,
     pub outputs: Outputs,
 }
 

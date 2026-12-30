@@ -89,6 +89,25 @@ fn a_put_off_calculation_is_finished_before_anything_reads_it() {
 }
 
 #[test]
+fn a_tooltip_right_after_an_edit_shows_the_edited_build() {
+    let rows = |tooltip: &Value| -> Vec<String> {
+        tooltip["lines"].as_array().unwrap().iter().filter_map(|line| line["text"].as_str().map(String::from)).collect()
+    };
+    for game in games() {
+        let Some(pair) = Pair::start("tooltip", game) else { continue };
+        pair.beside.eval("local C = __bridge._compare local after = C.after C.after = function(o, f, b) return after(o, f, b, 'refused') end return true").unwrap();
+        let item = json!({ "raw": "Rarity: RARE\nTest Loop\nIron Ring\nImplicits: 0\n+40 to maximum Life", "slot": "Ring 1" });
+        for level in [30, 80] {
+            pair.both("set_level", json!({ "level": level }));
+            assert!(pair.put_off());
+            let shown = rows(&pair.ask("item_tooltip", item.clone()));
+            assert_eq!(shown, rows(&pair.alone.call("item_tooltip", &item).unwrap()), "{}: level {level}", game.id());
+            assert!(shown.iter().any(|row| row.contains("Life")), "{shown:?}");
+        }
+    }
+}
+
+#[test]
 fn a_correction_by_the_put_off_pass_reaches_the_native_engine() {
     for game in games() {
         let Some(pair) = Pair::start("correction", game) else { continue };

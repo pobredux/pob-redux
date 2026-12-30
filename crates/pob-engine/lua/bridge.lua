@@ -8516,13 +8516,15 @@ function itemUtil.othersShort(before, after, skipSlot)
 		return req > have, req, have
 	end
 	local rows = {}
-	for key in pairs(after) do
+	local native = M._compare.results[after] ~= nil
+	for key in pairs(native and build.calcsTab.mainOutput or after) do
 		local attr, slotName
 		if type(key) == "string" then attr, slotName = key:match("^(%u%l%l)RequirementsOn(.+)$") end
 		if (attr == "Str" or attr == "Dex" or attr == "Int") and slotName ~= skipSlot then
 			local slot = build.itemsTab.slots[slotName]
 			local item = slot and build.itemsTab.items[slot.selItemId or 0]
 			local now, req, have = short(after, slotName, attr, item)
+			if now and native and slotName:find("^Weapon") and skipSlot:find("^Weapon") then now, req, have = short(M._compare.results[after].pobOutput(), slotName, attr, item) end
 			if now and not short(before, slotName, attr, item) then
 				rows[#rows + 1] = { slot = slotName, item = item and item.name or null, attribute = attr, required = req, have = have }
 			end
@@ -8543,18 +8545,14 @@ function itemUtil.calculatedSkill(output)
 	end
 end
 
--- For the native engine: what a method would ask PoB's calculator for, and its answer with other numbers in the outputs.
-itemUtil.overlaid = setmetatable({}, { __mode = "k" })
-
-function itemUtil.withCalculator(calcFunc, calcBase, mainOutput, method, params)
-	local tab = build.calcsTab
-	local own, ownMain = tab.miscCalculator, tab.mainOutput
-	tab.miscCalculator, tab.mainOutput = { calcFunc, calcBase }, mainOutput
-	local ok, result = pcall(M[method], params)
-	tab.miscCalculator, tab.mainOutput = own, ownMain
-	if not ok then error(result, 0) end
-	return result
+function itemUtil.showsAverage(output)
+	local change = M._compare.results[output]
+	if change and change.showAverage ~= nil then return change.showAverage end
+	return cmpUtil.skillFlags(itemUtil.calculatedSkill(output)).showAverage
 end
+
+-- PoB's own output behind one written from native numbers.
+itemUtil.overlaid = setmetatable({}, { __mode = "k" })
 
 function itemUtil.calcRequest(override)
 	local item = override.repItem or override.toggleFlask or override.toggleCharm or override.toggleTincture
@@ -8566,66 +8564,268 @@ function itemUtil.calcRequest(override)
 		end
 	end
 	if override.repRune or override.addNodes or override.removeNodes then error("not an item change", 0) end
-	return { slot = opt(slotName), raw = item and item:BuildRaw() or null, toggle = toggle, respecs = override.spec ~= nil }
+	return { slot = opt(slotName), raw = item and item:BuildRaw() or null, toggle = toggle }
 end
 
-M.calc_requests = function(p)
+-- For the native engine: PoB's answers written from native numbers. `asked` counts the stats PoB had to calculate.
+M._compare = { asked = {}, calculations = 0, changes = 0, refused = 0 }
+
+-- PoB's own number and the one the native engine started from: "same", "near" when both may be right, or nil.
+function M._compare.agrees(own, from)
+	if from == false then return (own == nil or own == false or own == 0) and "same" or nil end
+	if from == true then return own == true and "same" or nil end
+	from = tonumber(from)
+	if own == nil then return from == 0 and "same" or nil end
+	if type(own) ~= "number" or not from then return nil end
+	if own == from then return "same" end
+	local gap, size = math.abs(own - from), math.max(math.abs(own), math.abs(from))
+	return gap <= 1e-6 * size and "same" or gap <= 0.01 * size and "near" or nil
+end
+
+-- PoB's output with the native number where the two are near, so that a difference comes from one engine.
+function M._compare.start(own, from)
+	return setmetatable({}, { __index = function(_, stat)
+		local had, start = own[stat], from[stat]
+		if start ~= nil and M._compare.agrees(had, start) == "near" then return tonumber(start) end
+		return had
+	end })
+end
+
+function M._compare.usesFullDps(output) return output.SkillDPS ~= nil and #output.SkillDPS > 0 end
+
+function M._compare.run(calcFunc, method, params, native)
+	local tab = build.calcsTab
+	local own = rawget(tab, "GetMiscCalculator")
+	local output = tab.mainOutput
+	-- PoB's calculator leaves these out; only its own pass for the sidebar has them.
+	local minion = native and native.minion
+	local summoned = output.Minion and type(minion) == "table" and M._compare.start(output.Minion, minion) or output.Minion
+	local start = M._compare.start(output, native and native.player or {})
+	local base = setmetatable({}, { __index = function(_, stat)
+		if type(stat) == "string" and stat:find("^Spec:") then return nil end
+		if (stat == "FullDPS" or stat == "FullDotDPS") and not M._compare.usesFullDps(output) then return nil end
+		if stat == "Minion" then return summoned end
+		return start[stat]
+	end })
+	tab.GetMiscCalculator = function() return calcFunc, base end
+	M._compare.bases[base] = output
+	local ok, result = pcall(M[method], params)
+	if M._compare.finished then own = nil end
+	tab.GetMiscCalculator, M._compare.finished = own, nil
+	if not ok then error(result, 0) end
+	return result
+end
+
+M._compare.bases = setmetatable({}, { __mode = "k" })
+
+function M._compare.pobCalculator()
+	local tab = build.calcsTab
+	local native = tab.GetMiscCalculator
+	if M._later.tab == tab then
+		M._later.calculate()
+		M._compare.finished = true
+	end
+	tab.GetMiscCalculator = nil
+	local calcFunc = tab:GetMiscCalculator()
+	tab.GetMiscCalculator = native
+	return calcFunc
+end
+
+M.compare_requests = function(p)
 	ensureBuild()
-	local requests = array({})
-	local _, base = build.calcsTab:GetMiscCalculator()
-	itemUtil.withCalculator(function(override)
-		requests[#requests + 1] = itemUtil.calcRequest(override or {})
+	local requests, base = array({}), build.calcsTab.mainOutput
+	local usesFullDps = M._compare.usesFullDps(base)
+	local answer = M._compare.run(function(override, useFullDPS)
+		local request = itemUtil.calcRequest(override or {})
+		request.fullDps = usesFullDps and useFullDPS ~= false
+		requests[#requests + 1] = request
 		return setmetatable({}, { __index = base })
-	end, base, build.calcsTab.mainOutput, p.method, p.params)
-	return { requests = requests, fullDps = base.FullDPS ~= nil }
+	end, p.method, p.params)
+	return { requests = requests, answer = #requests == 0 and answer or null }
 end
 
--- `before` is PoB's output ahead of the change: it names the stats of a skill that PoB's preview switched off.
-function itemUtil.overlayOutput(output, numbers, before)
-	local function same(a, b) return math.abs(a - b) <= 1e-9 * math.max(math.abs(a), math.abs(b)) end
-	local function merged(own, stats, had)
-		local out, filled = copyTable(own, true), false
-		for stat, value in pairs(stats) do
-			if own[stat] ~= nil and not (type(own[stat]) == "number" and same(own[stat], value)) then out[stat] = value end
-			if own[stat] == nil and had[stat] ~= nil and value ~= 0 then out[stat], filled = value, true end
+
+M._compare.ATTRIBUTES = { ReqStr = "Str", ReqDex = "Dex", ReqInt = "Int" }
+
+-- Uptimes of buffs move with stats the native engine does not list for the area.
+function M._compare.areaFollowsUptime()
+	local skill = build.calcsTab.mainEnv.player.mainSkill
+	for _, entry in ipairs(skill.skillModList:Tabulate("INC", skill.skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")) do
+		if tostring(entry.mod.source):find("Uptime", 1, true) then return true end
+	end
+	return false
+end
+
+-- Skills on the item leaving or arriving reserve Spirit and inflict Decay outside the build's gems.
+function M._compare.grantsSkill(slotName, item)
+	local function grants(it) return it and it.grantedSkills and #it.grantedSkills > 0 end
+	if grants(item) then return true end
+	local names = slotName:find("^Weapon") and { "Weapon 1", "Weapon 2", "Weapon 1 Swap", "Weapon 2 Swap" } or { slotName }
+	for _, name in ipairs(names) do
+		local slot = build.itemsTab.slots[name]
+		if slot and grants(build.itemsTab.items[slot.selItemId]) then return true end
+	end
+	return false
+end
+
+-- An output that reads as PoB's after the change; `ask` has PoB calculate it for a stat the native numbers cannot settle.
+function M._compare.output(own, from, to, ask, special, slotName, grants)
+	local lost, same, leftOut, gone = {}, {}, {}, {}
+	for _, stat in ipairs(to.lost) do lost[stat] = true end
+	for _, stat in ipairs(to.same) do same[stat] = true end
+	for _, stat in ipairs(to.leftOut) do leftOut[stat] = true end
+	for _, stat in ipairs(to.gone) do gone[stat] = true end
+	if same.AreaOfEffectRadiusMetres and M._compare.areaFollowsUptime() then same.AreaOfEffectRadiusMetres = nil end
+	if grants or slotName:find("Coin", 1, true) then
+		same.SpiritUnreserved, same.SpiritUnreservedPercent, same.SpiritReservations, leftOut.DecayInflictedTotal = nil, nil, nil, nil
+	end
+	if slotName:find("^Flask") then leftOut.LifeRecovery, leftOut.ManaRecovery = nil, nil end
+	return setmetatable({}, { __index = function(_, stat)
+		if gone[stat] then return nil end
+		local had, start = own[stat], from[stat]
+		local agrees = start ~= nil and not lost[stat] and M._compare.agrees(had, start)
+		if agrees then
+			local value = to.changed[stat]
+			if value == nil then return agrees == "near" and tonumber(start) or had end
+			if value == false then return nil end
+			if value == true then return true end
+			if had ~= nil or start == false then return tonumber(value) end
 		end
-		-- PoB hides a row whose stat equals another, so stats that were equal must stay equal.
-		local like = filled and had or own
-		for _, stat in ipairs(itemUtil.DERIVED_DPS) do
-			if like[stat] ~= nil and stats[stat] == nil then
-				for _, source in ipairs({ "TotalDPS", "TotalDotDPS", "BleedDPS", "IgniteDPS", "PoisonDPS", "CombinedDPS" }) do
-					if like[stat] == like[source] then
-						out[stat] = out[source]
-						break
-					end
+		if same[stat] or leftOut[stat] and (had == nil or had == 0 or had == false) then return had end
+		if to.scaled[stat] and type(had) == "number" then return had * to.scaled[stat] end
+		local known, value = special(stat, had)
+		if known then return value end
+		return ask(stat, start == nil and "unnamed" or lost[stat] and "lost" or "differs")
+	end })
+end
+
+function M._compare.after(override, useFullDPS, base, change)
+	local own, result = build.calcsTab.mainOutput, nil
+	local slotName = override.repSlotName or "Flask"
+	local raw
+	local function pobOutput()
+		if not raw then
+			M._compare.calculations = M._compare.calculations + 1
+			raw = M._compare.pobCalculator()(override, useFullDPS)
+			if result then itemUtil.overlaid[result] = raw end
+		end
+		return raw
+	end
+	local refused = type(change) ~= "table"
+	if refused then change = { refused = true } end
+	local minion
+	local function asker(part, own, from)
+		return function(stat, why)
+			local name = (part or "") .. stat .. " " .. why
+			M._compare.asked[name] = (M._compare.asked[name] or 0) + 1
+			local out = pobOutput()
+			if part then out = out.Minion or {} end
+			local value, reads = out[stat], part and minion or result
+			-- PoB hides a row whose stat equals another, so equal stats stay equal.
+			if type(value) == "number" and value ~= 0 then
+				for _, name in ipairs(itemUtil.EQUAL_DPS) do
+					if name == stat then break end
+					if out[name] == value then return reads[name] end
 				end
 			end
+			local had, start = own[stat], from[stat]
+			if type(value) == "number" and start ~= nil and M._compare.agrees(had, start) == "near" then return value - had + tonumber(start) end
+			return value
 		end
-		if not filled and own.CombinedDPS and own.CombinedDPS == (own.TotalDPS or 0) + (own.TotalDot or 0) then
-			out.CombinedDPS = (out.TotalDPS or 0) + (out.TotalDot or 0)
-		end
-		return out
 	end
-	local out = merged(output, numbers.player, before or {})
-	if output.Minion then out.Minion = merged(output.Minion, numbers.minion, before and before.Minion or {}) end
-	itemUtil.overlaid[out] = output
-	return out
+	local grants = M._compare.grantsSkill(slotName, override.repItem)
+	local function spiritStays()
+		if grants or slotName:find("Coin", 1, true) then return false end
+		for _, name in ipairs(change.player.same) do
+			if name == "SpiritReservations" then return true end
+		end
+		return false
+	end
+	local function special(stat, had)
+		if stat == "FullDPS" or stat == "FullDotDPS" then
+			if useFullDPS == false or not M._compare.usesFullDps(own) then return true, nil end
+			return false
+		end
+		if stat == "Minion" then
+			if not own.Minion then return true, nil end
+			if minion then return true, minion end
+			if type(base.minion) ~= "table" or type(change.minion) ~= "table" then return false end
+			minion = M._compare.output(own.Minion, base.minion, change.minion, asker("Minion.", own.Minion, base.minion), function() return false end, slotName, grants)
+			return true, minion
+		end
+		if type(stat) == "string" and stat:find("^Spec:") then return true, nil end
+		if stat == (IS_POE2 and "ImpaleDPS" or "Spirit") then return true, nil end
+		if stat == "SpiritUnreserved" and spiritStays() then
+			local player = build.calcsTab.mainEnv.player
+			local reserved = (player.reserved_SpiritBase or 0) + math.ceil(result.Spirit * (player.reserved_SpiritPercent or 0) / 100)
+			return true, result.Spirit - reserved
+		end
+		if stat == "SpiritUnreservedPercent" and (own.Spirit or 0) > 0 and result.Spirit > 0 and spiritStays() then
+			return true, result.SpiritUnreserved / result.Spirit * 100
+		end
+		if stat == "AverageBurstDamage" and own.AverageBurstHits == result.AverageBurstHits and (own.AverageDamage or 0) > 0 then
+			return true, (had or 0) * result.AverageDamage / own.AverageDamage
+		end
+		if stat == "AverageBurstDamage" and had == 0 and own.AverageDamage == 0 and result.AverageDamage == 0 then return true, had end
+		if stat == "CombinedAvgToMonsterLife" and had and (own.CombinedAvg or 0) > 0 then return true, had * result.CombinedAvg / own.CombinedAvg end
+		if not change.sameRequirements then return false end
+		local attr = M._compare.ATTRIBUTES[stat]
+		if attr then
+			local item = override.repItem and override.repItem.requirements
+			local need = math.max(had or 0, item and tonumber(item[attr:lower()]) or 0)
+			if (own[attr] or 0) >= (had or 0) and result[attr] >= need then return true, had end
+			return false
+		end
+		if type(stat) == "string" and stat:find("RequirementsOn", 1, true) then return true, had end
+		return false
+	end
+	if refused then
+		M._compare.refused = M._compare.refused + 1
+		local ask = asker(nil, own, base.player)
+		local askMinion = own.Minion and asker("Minion.", own.Minion, type(base.minion) == "table" and base.minion or {})
+		local summoned = pobOutput().Minion
+		minion = summoned and (askMinion and setmetatable({}, { __index = function(_, stat) return askMinion(stat, "refused") end }) or summoned)
+		result = setmetatable({}, { __index = function(_, stat)
+			if stat == "Minion" then return minion end
+			return ask(stat, "refused")
+		end })
+		itemUtil.overlaid[result] = raw
+	else
+		result = M._compare.output(own, base.player, change.player, asker(nil, own, base.player), special, slotName, grants)
+	end
+	change.pobOutput = pobOutput
+	M._compare.results[result] = change
+	return result
 end
 
-M.calc_with = function(p)
+M._compare.results = setmetatable({}, { __mode = "k" })
+
+M.compare_with = function(p)
 	ensureBuild()
-	local calcFunc, base = build.calcsTab:GetMiscCalculator()
-	local asked = 0
-	return itemUtil.withCalculator(function(...)
-		asked = asked + 1
-		local numbers = p.results[asked]
-		if not numbers then error("the native engine did not calculate change " .. asked, 0) end
-		return itemUtil.overlayOutput(calcFunc(...), numbers, base)
-	end, itemUtil.overlayOutput(base, p.base), itemUtil.overlayOutput(build.calcsTab.mainOutput, p.base), p.method, p.params)
+	local count = 0
+	return M._compare.run(function(override, useFullDPS)
+		count = count + 1
+		M._compare.changes = M._compare.changes + 1
+		return M._compare.after(override or {}, useFullDPS, p.base, p.changes[count])
+	end, p.method, p.params, p.base)
 end
 
-itemUtil.DERIVED_DPS = { "WithDotDPS", "WithBleedDPS", "WithIgniteDPS", "WithPoisonDPS", "WithImpaleDPS", "TotalDot", "TotalPoisonDPS",
-	"TotalIgniteDPS", "CausticGroundDPS", "BurningGroundDPS" }
+-- For checks: an answer from the outputs in `__swaps`, one for each change in the order they are asked for.
+M.compare_with_outputs = function(p)
+	ensureBuild()
+	local count, usesFullDps = 0, M._compare.usesFullDps(build.calcsTab.mainOutput)
+	return M._compare.run(function(_, useFullDPS)
+		count = count + 1
+		local output = __swaps[count]
+		return setmetatable({}, { __index = function(_, stat)
+			if type(stat) == "string" and stat:find("^Spec:") then return nil end
+			if (stat == "FullDPS" or stat == "FullDotDPS") and (useFullDPS == false or not usesFullDps) then return nil end
+			return output[stat]
+		end })
+	end, p.method, p.params)
+end
+
+itemUtil.EQUAL_DPS = { "TotalDPS", "TotalDotDPS", "BleedDPS", "IgniteDPS", "PoisonDPS", "CombinedDPS" }
 
 itemUtil.OUTPUT_STATS = { "TotalDPS", "Speed", "CritChance", "CritMultiplier", "HitChance", "BleedDPS", "IgniteDPS", "TotalDotDPS",
 	"CombinedDPS", "FullDPS", "FullDotDPS", "ManaCost", "LifeCost", "Str", "Dex", "Int", "TotalEHP", "PhysicalMaximumHitTaken",
@@ -8674,7 +8874,8 @@ M.item_outputs = function(p)
 			skipped[#skipped + 1] = swap.slot
 		else
 			local output = calcFunc({ repSlotName = swap.slot, repItem = item, spec = itemUtil.jewelSpec(slot, item) })
-			outputs[#outputs + 1] = { slot = swap.slot, raw = item and item:BuildRaw() or null, stats = both(output) }
+			local change = M._compare.results[output]
+			outputs[#outputs + 1] = { slot = swap.slot, raw = item and item:BuildRaw() or null, stats = both(output), native = change and not change.refused or nil }
 		end
 	end
 	return { base = both(base), outputs = outputs, skipped = skipped, fullDps = base.FullDPS ~= nil }
@@ -8704,8 +8905,9 @@ M.preview_item = function(p)
 	if not slotName then error(string.format("No open slot fits %s.", item.name), 0) end
 	if not build.itemsTab:IsItemValidForSlot(item, slotName) then error(item.name .. " does not fit " .. slotName, 0) end
 	local slot = build.itemsTab.slots[slotName]
-	local before = build.calcsTab.mainOutput or {}
-	local after = withoutFullDPS(build.calcsTab:GetMiscCalculator(), { repSlotName = slotName, repItem = item }, false)
+	local calcFunc, calcBase = build.calcsTab:GetMiscCalculator()
+	local before = M._compare.bases[calcBase] and calcBase or build.calcsTab.mainOutput or {}
+	local after = withoutFullDPS(calcFunc, { repSlotName = slotName, repItem = item }, false)
 	local delta = {}
 	local function compare(k, a, b)
 		if type(a) == "number" and type(b) == "number" and math.abs(b - a) > 1e-6 then delta[k] = { from = a, to = b } end
@@ -8717,8 +8919,7 @@ M.preview_item = function(p)
 	compare("TotalDotDPS", before.TotalDotDPS or 0, after.TotalDotDPS or 0)
 	-- PoE2 sets TotalPoisonDPS only when poisons can stack; PoB's TotalDotDPS falls back to PoisonDPS the same way.
 	compare("TotalPoisonDPS", before.TotalPoisonDPS or before.PoisonDPS or 0, after.TotalPoisonDPS or after.PoisonDPS or 0)
-	local skillBefore, skillAfter = build.calcsTab.mainEnv.player.mainSkill, itemUtil.calculatedSkill(after)
-	if cmpUtil.skillFlags(skillBefore).showAverage or cmpUtil.skillFlags(skillAfter).showAverage then
+	if cmpUtil.skillFlags(build.calcsTab.mainEnv.player.mainSkill).showAverage or itemUtil.showsAverage(after) then
 		compare("CombinedAvg", before.CombinedAvg or 0, after.CombinedAvg or 0)
 	end
 	local req = item.requirements or {}
