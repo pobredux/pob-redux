@@ -98,6 +98,42 @@ fn resources(s: &WellKnownStats) -> [Resource; 3] {
     ]
 }
 
+const SHOWN: [[&str; 9]; 3] = [
+    [
+        "StepManaRegenBase",
+        "StepManaRegenIncreased",
+        "StepManaRegenMore",
+        "StepManaRegenRecoveryRate",
+        "StepManaRegenRate",
+        "StepManaRegenKept",
+        "ManaDegen",
+        "ManaRecovery",
+        "StepManaOverflow",
+    ],
+    [
+        "StepLifeRegenBase",
+        "StepLifeRegenIncreased",
+        "StepLifeRegenMore",
+        "StepLifeRegenRecoveryRate",
+        "StepLifeRegenRate",
+        "StepLifeRegenKept",
+        "LifeDegen",
+        "LifeRecovery",
+        "StepLifeOverflow",
+    ],
+    [
+        "StepEnergyShieldRegenBase",
+        "StepEnergyShieldRegenIncreased",
+        "StepEnergyShieldRegenMore",
+        "StepEnergyShieldRegenRecoveryRate",
+        "StepEnergyShieldRegenRate",
+        "StepEnergyShieldRegenKept",
+        "EnergyShieldDegen",
+        "EnergyShieldRecovery",
+        "StepEnergyShieldOverflow",
+    ],
+];
+
 fn to_tenth(value: f64) -> f64 {
     (value * 10.0 + 0.5).floor() / 10.0
 }
@@ -150,6 +186,7 @@ pub(crate) fn net_recovery<B: BreakdownSink>(
             (1.0 + of_character(ModType::Inc, r.recovery_rate) / 100.0) * more(r.recovery_rate)
         };
         let mut regenerated = 0.0;
+        let mut factors = [0.0, 1.0, 1.0];
         let regenerates = !store.flag(r.no_regen, ctx) && !store.flag(r.cannot_gain, ctx);
         if regenerates && game == Game::Poe1 && i == LIFE && zealots_oath {
             extra_flat[ENERGY_SHIELD] += of_character(ModType::Base, r.regen).max(0.0);
@@ -174,7 +211,9 @@ pub(crate) fn net_recovery<B: BreakdownSink>(
                 extra_flat[ENERGY_SHIELD] += cut_to_hundredth(flat * shared);
                 extra_pct[ENERGY_SHIELD] += cut_to_hundredth(pct * shared);
             }
-            let regen = (flat + extra_flat[i] + total * (pct + extra_pct[i]) / 100.0) * (1.0 + inc / 100.0) * regen_more;
+            let regen_base = flat + extra_flat[i] + total * (pct + extra_pct[i]) / 100.0;
+            let regen = regen_base * (1.0 + inc / 100.0) * regen_more;
+            factors = [regen_base, 1.0 + inc / 100.0, regen_more];
             for &(target, flag) in &r.also_recovers {
                 if store.flag(flag, ctx) {
                     extra_recovery[target] += regen;
@@ -193,7 +232,13 @@ pub(crate) fn net_recovery<B: BreakdownSink>(
             + regenerated * of_character(ModType::Base, r.recovery_per_regen))
             * recovery_mod;
         let kept = if store.flag(r.unaffected, ctx) { 0.0 } else { regenerated };
-        net[i] = kept - degen + recovered + of_character(ModType::Base, r.overflow) + extra_overflow[i];
+        let overflow = of_character(ModType::Base, r.overflow);
+        net[i] = kept - degen + recovered + overflow + extra_overflow[i];
+        if B::RECORDS {
+            let [base, increased, more] = factors;
+            let values = [base, increased, more, recovery_mod, regenerated, kept, degen, recovered, overflow + extra_overflow[i]];
+            sink.borrow_mut().outputs(std::array::from_fn::<_, 9, _>(|at| (SHOWN[i][at], values[at])));
+        }
         if game == Game::Poe2 && i == LIFE && zealots_oath && net[i] > 0.0 {
             extra_overflow[ENERGY_SHIELD] += net[i] - recovered;
             net[i] = 0.0;
