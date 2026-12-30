@@ -455,7 +455,7 @@ impl ReduxEngine {
         })
     }
 
-    pub(crate) fn with_base<T>(&self, read: impl FnOnce(&CalcedBase) -> T) -> Result<T> {
+    pub fn with_base<T>(&self, read: impl FnOnce(&CalcedBase) -> T) -> Result<T> {
         let mut st = self
             .state
             .lock()

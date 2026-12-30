@@ -1,4 +1,5 @@
 use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Instant;
 
@@ -21,11 +22,32 @@ enum Boot {
     Failed,
 }
 
+/// Edits that read nothing of PoB's Calcs pass or item calculator, so PoB may put those off.
+const EDITS: &[&str] = &[
+    "equip_item",
+    "select_mastery",
+    "select_node_option",
+    "set_config",
+    "set_gem",
+    "set_level",
+    "set_level_auto",
+    "set_main_skill",
+    "switch_attribute",
+    "tree_click",
+    "tree_redo",
+    "tree_undo",
+    "unequip_item",
+];
+
+/// Reads the app makes after each edit, which need nothing that was put off.
+const READS: &[&str] = &["build_rev", "get_build", "get_sidebar", "get_skills", "get_stats", "get_tree_state", "list_classes", "list_specs", "ping", "version"];
+
 /// The native engine beside PoB. PoB holds the build; this one follows it by revision.
 pub struct Hybrid {
     game: Game,
     boot: Arc<(Mutex<Boot>, Condvar)>,
     synced: Mutex<Option<Value>>,
+    put_off: AtomicBool,
 }
 
 impl Hybrid {
@@ -61,7 +83,7 @@ impl Hybrid {
             log::error!("native engine boot thread: {e}");
             *boot.0.lock().unwrap() = Boot::Failed;
         }
-        Self { game, boot, synced: Mutex::new(None) }
+        Self { game, boot, synced: Mutex::new(None), put_off: AtomicBool::new(false) }
     }
 
     /// Blocks until the boot ends; true when the engine can answer.
@@ -77,7 +99,7 @@ impl Hybrid {
         self.engine().is_some()
     }
 
-    fn engine(&self) -> Option<Arc<ReduxEngine>> {
+    pub fn engine(&self) -> Option<Arc<ReduxEngine>> {
         match &*self.boot.0.lock().unwrap() {
             Boot::Ready(engine) => Some(engine.clone()),
             _ => None,
@@ -86,14 +108,25 @@ impl Hybrid {
 
     /// Answers a method, using PoB (`pob`) for what the native engine does not have or fails at.
     pub fn call(&self, method: &str, params: &Value, pob: impl Fn(&str, &Value) -> Result<Value>) -> Result<Value> {
-        let (Some(handler), Some(engine)) = (bridge::handler(method), self.engine()) else { return pob(method, params) };
+        let engine = self.engine();
+        if engine.is_some() && EDITS.contains(&method) {
+            self.put_off.store(true, Ordering::Release);
+            return Ok(pob("edit_sidebar_first", &json!({ "method": method, "params": params }))?["result"].take());
+        }
+        if !READS.contains(&method) {
+            self.finish_calculation(&pob);
+        }
+        if method == "get_sidebar" && engine.is_some() {
+            self.put_off.store(true, Ordering::Release);
+        }
+        let (Some(handler), Some(engine)) = (bridge::handler(method), engine) else { return pob(method, params) };
         match handler {
             Handler::Native(_) | Handler::Asking(_) => self.native(&engine, handler, params, None, &pob).or_else(|e| {
                 log::warn!("native {method} failed, PoB answers: {e}");
                 pob(method, params)
             }),
             Handler::Overlay(_) => {
-                let answer = pob(method, params)?;
+                let answer = pob(method, &for_overlay(method, params))?;
                 self.native(&engine, handler, params, Some(answer.clone()), &pob).or_else(|e| {
                     log::warn!("native {method} failed, PoB answers: {e}");
                     Ok(answer)
@@ -108,9 +141,26 @@ impl Hybrid {
         let engine = self.engine().ok_or_else(|| Error::Other("the native engine is not ready".into()))?;
         let answer = match handler {
             Handler::Native(_) | Handler::Asking(_) => None,
-            Handler::Overlay(_) => Some(pob(method, params)?),
+            Handler::Overlay(_) => Some(pob(method, &for_overlay(method, params))?),
         };
         self.native(&engine, handler, params, answer, &pob)
+    }
+
+    /// True while PoB has a part of its calculation to finish.
+    pub fn has_put_off(&self) -> bool {
+        self.put_off.load(Ordering::Acquire)
+    }
+
+    pub fn finish_calculation(&self, pob: impl Fn(&str, &Value) -> Result<Value>) {
+        if !self.put_off.swap(false, Ordering::AcqRel) {
+            return;
+        }
+        match pob("finish_calculation", &Value::Null) {
+            // The Calcs pass can correct a choice in the build without a new revision.
+            Ok(finished) if finished["changed"] == true => *self.synced.lock().unwrap_or_else(|e| e.into_inner()) = None,
+            Ok(_) => {}
+            Err(e) => log::warn!("PoB could not finish its calculation: {e}"),
+        }
     }
 
     fn native(
@@ -145,7 +195,7 @@ impl Hybrid {
             if held.as_ref() == Some(&rev) {
                 return Ok(());
             }
-            let saved = pob("save_build_xml", &json!({ "reuseItems": true }))?;
+            let saved = pob("save_build_xml", &json!({ "reuseItems": true, "native": true }))?;
             let xml = saved["xml"].as_str().ok_or_else(|| Error::Other("PoB returned no build XML".into()))?;
             let build = parse_build_xml(xml).map_err(|e| Error::Other(e.to_string()))?;
             let mut now = synced();
@@ -156,4 +206,8 @@ impl Hybrid {
             }
         }
     }
+}
+
+fn for_overlay(method: &str, params: &Value) -> Value {
+    if method == "get_sidebar" { json!({ "native": true }) } else { params.clone() }
 }
