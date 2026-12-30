@@ -1132,12 +1132,14 @@ fn a_tincture_that_is_not_worn_comes_before_the_worn_one() {
 
 #[test]
 fn only_a_worn_flask_has_charges_to_use() {
-    let ring = item("Quick Band", "Iron Ring", "If Diamond Flask Charges are consumed, 100% increased Critical Strike Chance");
-    let diamond = "Rarity: NORMAL\nDiamond Flask\nImplicits: 0";
+    let ring = item("Quick Band", "Iron Ring", "If Bismuth Flask Charges are consumed, Penetrate 30% Elemental Resistances");
+    let bismuth = "Rarity: NORMAL\nBismuth Flask\nImplicits: 0";
     let skills = group("", &[FIREBALL]);
-    let crit = |items: &[(&str, &str)]| turned_on(&Setup { items, skills: &skills, ..Default::default() }, diamond).map(|answer| answer.after().crit_chance / answer.before.crit_chance);
-    let (Some(plain), Some(with_line)) = (crit(&[]), crit(&[("Ring 1", &ring)])) else { return };
-    assert!((plain - with_line).abs() < 1e-9, "{plain} {with_line}");
+    let setup = Setup { items: &[("Ring 1", &ring)], skills: &skills, ..Default::default() };
+    let Some(answer) = turned_on(&setup, bismuth) else { return };
+    assert_eq!(answer.after().average_hit, answer.before.average_hit);
+    let worn = swap(Game::Poe1, &Setup { items: &[("Ring 1", &ring), ("Flask 1", bismuth)], ..setup }, "Ring 1", None).unwrap();
+    assert!(worn.before.average_hit > worn.after().average_hit);
 }
 
 #[test]
@@ -1228,4 +1230,49 @@ fn a_curse_that_an_item_casts_on_hit_costs_no_mana() {
     };
     let (Some(granted), Some(own)) = (cost("Item:1:Quick Charm, Coral Amulet"), cost("")) else { return };
     assert!(granted == 0.0 && own > 0.0, "{granted} {own}");
+}
+
+fn attack_of(slot: &str, skill: (&str, &str)) -> String {
+    group("Default Attack", &[skill]).replace("Amulet", slot).replace("<Skill ", "<Skill set2=\"false\" set3=\"false\" ")
+}
+
+#[test]
+fn a_new_trap_tool_brings_its_attack_and_needs_both_hands() {
+    let trap = "Rarity: NORMAL\nJaw Trap\nImplicits: 1\nGrants Skill: Shrapnel Trap";
+    let dagger = item("Quick Edge", "Glass Shank", "+500 to maximum Life");
+    let worn = Setup { items: &[("Weapon 1", trap)], ..Default::default() };
+    let Some(worn) = swap(Game::Poe2, &worn, "Boots", None) else { return };
+    assert!(worn.before.hit_dps > 0.0);
+    let skills = attack_of("Weapon 1", ("MeleeDaggerDaggerPlayer", "Dagger Stab"));
+    let setup = Setup { items: &[("Weapon 1", &dagger), ("Weapon 2", &dagger)], skills: &skills, ..Default::default() };
+    let answer = swap(Game::Poe2, &setup, "Weapon 1", Some(trap)).unwrap();
+    assert_eq!((answer.after().hit_dps, answer.after().life), (worn.before.hit_dps, worn.before.life));
+}
+
+#[test]
+fn the_parry_of_two_swords_leaves_when_a_shield_parries() {
+    let sword = item("Broad Edge", "Shortsword", "Adds 10 to 10 Physical Damage");
+    let shield = "Rarity: NORMAL\nStratified Targe\nImplicits: 1\nGrants Skill: Parry";
+    let fireball = group("", &[("FireballPlayer", "Fireball")]);
+    let skills = attack_of("Weapon 1", ("MeleeSwordSwordPlayer", "Sword Slash")) + &attack_of("Weapon 1", ("ParrySwordPlayer", "Parry")) + &fireball;
+    let setup = Setup { items: &[("Weapon 1", &sword), ("Weapon 2", &sword)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Weapon 2", Some(shield)) else { return };
+    let alone = Setup { items: &[("Weapon 1", &sword), ("Weapon 2", shield)], skills: &fireball, ..Default::default() };
+    let alone = swap(Game::Poe2, &alone, "Boots", None).unwrap().before;
+    assert_eq!(answer.after().hit_dps, alone.hit_dps);
+}
+
+#[test]
+fn the_skill_in_the_place_of_an_item_skill_follows_it_when_an_attack_leaves_too() {
+    let axe = item("Broad Edge", "Dull Hatchet", "Grants Skill: Level 5 Purity of Fire");
+    let maul = "Rarity: NORMAL\nFelled Greatclub\nImplicits: 0";
+    let (first, second) = (group("", &[("FireballPlayer", "Fireball")]), group("", &[("SparkPlayer", "Spark")]));
+    let aura = group("Item:1:Broad Edge, Dull Hatchet", &[("PurityOfFirePlayer", "Purity of Fire")]).replace("Amulet", "Weapon 1").replace("<Skill ", "<Skill set2=\"false\" set3=\"false\" ");
+    let skills = attack_of("Weapon 1", ("Melee1HAxePlayer", "Axe Slash")) + &aura + &first + &second;
+    let setup = Setup { items: &[("Weapon 1", &axe)], skills: &skills, main_group: 2, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Weapon 1", Some(maul)) else { return };
+    let spark = Setup { items: &[("Weapon 1", maul)], skills: &second, ..Default::default() };
+    let spark = swap(Game::Poe2, &spark, "Boots", None).unwrap().before;
+    assert!(spark.hit_dps > 0.0);
+    assert_eq!(answer.after().hit_dps, spark.hit_dps);
 }

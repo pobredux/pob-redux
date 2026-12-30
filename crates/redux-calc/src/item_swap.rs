@@ -4,7 +4,7 @@ use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::env::{drop_lost_cluster_sockets, forbidden_notable, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
-use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, tie_main_attack_to_its_weapon, weapon_hands, with_settled_weapon_sets, SHIELDS};
+use crate::gear_state::{add_worn_item_skills, is_two_handed, MainSkill, resettle_weapon_sets, tie_main_attack_to_its_weapon, weapon_hands, with_settled_weapon_sets, SHIELDS};
 use crate::passive_radius::{drop_groups_of_unworn_items, has_third_ring, poe1_supported_nodes, without_orphans};
 use crate::skill_eval::{config_checked, energy_blade_active};
 
@@ -117,6 +117,7 @@ impl SwapBase {
         if let Some(item) = item {
             build.items.insert(self.next_id, item);
         }
+        let mut main_skill = MainSkill::Stays;
         if let ItemChange::Replace { slot, item, .. } = change {
             if let (Some(before), Some(_)) = (before, item) {
                 keep_skills_of_edited_item(&mut build, before, self.next_id);
@@ -125,7 +126,7 @@ impl SwapBase {
             if !slot_in_use {
                 worn_slots(&mut build)?.remove(slot);
             }
-            build = with_granted_skills(build, skills);
+            (build, main_skill) = with_granted_skills(build, skills);
             if item.is_some() && slot_in_use {
                 add_new_item_skills(&mut build, slot, self.next_id, skills);
             }
@@ -145,7 +146,7 @@ impl SwapBase {
             drop_skills_of_lost_nodes(&mut build, &self.build, tree);
         }
         match (build.game, change) {
-            (Game::Poe2, ItemChange::Replace { .. }) => Ok(resettle_weapon_sets(build, self.build.main_group_index(), tree, bases, skills)),
+            (Game::Poe2, ItemChange::Replace { .. }) => Ok(resettle_weapon_sets(build, (self.build.main_group_index(), main_skill), tree, bases, skills)),
             _ => Ok(build),
         }
     }
@@ -298,9 +299,11 @@ fn poe2_granted_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32,
     let skill = line.trim().strip_prefix("Grants Skill: ")?;
     let (level, name) = match skill.strip_prefix("Level ") {
         Some(rest) => rest.split_once(' ')?,
+        // A weapon's or shield's own attack, which belongs to the weapon set.
+        None if matches!(skill, "Parry" | "Raise Shield" | "Shrapnel Trap" | "Spear Throw") => return None,
         None => ("1", skill),
     };
-    if matches!(name, "Sorcery Ward" | "Spear Throw") {
+    if name == "Sorcery Ward" {
         return None;
     }
     let gem = skills.resolve_effect("", "", None, name).filter(|effect| !effect.support);
@@ -342,7 +345,7 @@ fn skill_of_support<'a>(name: &str, skills: &'a SkillDatabase) -> Option<&'a Gra
 }
 
 /// Drops the skills of items that are gone and adds those of new ones. A main skill that leaves gives its place to the next.
-fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Build {
+fn with_granted_skills(build: Build, skills: &SkillDatabase) -> (Build, MainSkill) {
     let main = build.main_group_index();
     let sources = |build: &Build| -> Vec<bool> {
         let mut only_worn = std::borrow::Cow::Borrowed(build);
@@ -360,7 +363,7 @@ fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Build {
     add_worn_item_skills(&mut changed, skills);
     let mut build = changed.into_owned();
     build.main_socket_group = (main - lost_before) as u32 + 1;
-    build
+    (build, if main_leaves { MainSkill::Left } else { MainSkill::Stays })
 }
 
 pub(crate) const UNWORN_CHARM: &str = "Charm 0";
