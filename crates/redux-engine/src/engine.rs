@@ -12,7 +12,7 @@ use redux_core::{
 };
 use redux_data::{ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
 use redux_mods::{LineScaler, ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
-use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
+use redux_opt::run_sanity_check;
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
@@ -491,18 +491,6 @@ fn pack_nodes_to_tree_json(pack: &GameDataPack) -> String {
     json!({ "nodes": nodes_map, "classes": classes }).to_string()
 }
 
-fn parse_power_stat(name: Option<&str>) -> PowerStat {
-    match name.unwrap_or("CombinedDPS") {
-        "Life" => PowerStat::Life,
-        "EnergyShield" => PowerStat::EnergyShield,
-        "Mana" => PowerStat::Mana,
-        "Armour" => PowerStat::Armour,
-        "Evasion" => PowerStat::Evasion,
-        "TotalEHP" => PowerStat::TotalEhp,
-        _ => PowerStat::CombinedDps,
-    }
-}
-
 const NATIVE_METHODS: &[&str] = &[
     "export_build_code",
     "get_breakdown",
@@ -513,13 +501,11 @@ const NATIVE_METHODS: &[&str] = &[
     "load_build_code",
     "load_build_xml",
     "ping",
-    "plan_points",
     "sanity_check",
     "save_build_xml",
     "set_notes",
     "tree_alloc",
     "tree_dealloc",
-    "tree_power",
 ];
 
 impl EngineBackend for ReduxEngine {
@@ -671,42 +657,6 @@ impl EngineBackend for ReduxEngine {
                 let (_, out) = self.ensure_calced(&mut st);
                 Ok(json!({ "removed": dropped, "stats": out }))
             }
-            "tree_power" => {
-                let stat = parse_power_stat(params.get("stat").and_then(Value::as_str));
-                let max_depth = params.get("maxDepth").and_then(Value::as_u64).unwrap_or(10) as u32;
-                let mut st = self
-                    .state
-                    .lock()
-                    .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-                let (base, _) = self.ensure_calced(&mut st);
-                let base_owned = base.clone();
-                let spec = st
-                    .build
-                    .active_spec_ref()
-                    .cloned()
-                    .unwrap_or_default();
-                drop(st);
-                let res = scan_node_power(&self.tree, &spec, &base_owned, &self.parser, stat, max_depth);
-                Ok(serde_json::to_value(res)?)
-            }
-            "plan_points" => {
-                let stat = parse_power_stat(params.get("stat").and_then(Value::as_str));
-                let budget = params.get("budget").and_then(Value::as_u64).unwrap_or(10) as u32;
-                let mut st = self
-                    .state
-                    .lock()
-                    .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-                let (base, _) = self.ensure_calced(&mut st);
-                let base_owned = base.clone();
-                let spec = st
-                    .build
-                    .active_spec_ref()
-                    .cloned()
-                    .unwrap_or_default();
-                drop(st);
-                let res = plan_points(&self.tree, &spec, &base_owned, &self.parser, stat, budget);
-                Ok(serde_json::to_value(res)?)
-            }
             "sanity_check" => {
                 let mut st = self
                     .state
@@ -763,10 +713,6 @@ mod tests {
             assert_eq!(life, loaded["life"].as_f64().unwrap());
             let sanity = eng.call("sanity_check", &Value::Null).unwrap();
             assert!(sanity["findings"].is_array());
-            let power = eng
-                .call("tree_power", &json!({ "stat": "CombinedDPS", "maxDepth": 8 }))
-                .unwrap();
-            assert!(power["evaluated_nodes"].as_u64().unwrap() > 10);
         }
 
         let poe1_tree = root.join("src-tauri/resources/pob1/TreeData/3_30/tree.json");

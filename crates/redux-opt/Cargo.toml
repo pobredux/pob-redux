@@ -3,7 +3,7 @@ name = "redux-opt"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
-description = "Rayon-parallel passive node power scanner, point planner, gear affix optimiser, and sanity checks."
+description = "Rayon-parallel gear affix optimiser and sanity checks."
 
 [dependencies]
 bumpalo = { version = "3", features = ["collections"] }

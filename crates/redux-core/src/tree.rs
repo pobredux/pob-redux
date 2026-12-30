@@ -589,45 +589,6 @@ impl PassiveTree {
         dropped.sort_unstable();
         dropped
     }
-
-    pub fn reachable_within_depth(
-        &self,
-        allocated: &FxHashSet<NodeIdx>,
-        max_depth: u32,
-    ) -> Vec<(NodeIdx, u32)> {
-        let mut dist = vec![u32::MAX; self.nodes.len()];
-        let mut queue = VecDeque::new();
-        for &start in allocated {
-            let s = start.0 as usize;
-            if s < self.nodes.len() {
-                dist[s] = 0;
-                queue.push_back(start);
-            }
-        }
-        let mut out = Vec::new();
-        while let Some(curr) = queue.pop_front() {
-            let d = dist[curr.0 as usize];
-            if d >= max_depth {
-                continue;
-            }
-            for &next in &self.nodes[curr.0 as usize].neighbors {
-                let n = next.0 as usize;
-                if dist[n] != u32::MAX {
-                    continue;
-                }
-                let kind = self.nodes[n].kind;
-                if matches!(kind, NodeKind::ClassStart | NodeKind::OnlyImage) {
-                    continue;
-                }
-                dist[n] = d + 1;
-                out.push((next, d + 1));
-                if !matches!(kind, NodeKind::Mastery) {
-                    queue.push_back(next);
-                }
-            }
-        }
-        out
-    }
 }
 
 #[cfg(test)]
