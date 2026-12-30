@@ -1565,7 +1565,22 @@ impl ModParser {
         self.parse_skill_line(raw, source_id)
             .or_else(|| self.parse_without_to(raw, source_id))
             .or_else(|| self.parse_spectre_line(raw, source_id))
+            .or_else(|| self.parse_tribute_line(raw, source_id))
             .unwrap_or(whole)
+    }
+
+    fn parse_tribute_line(&self, raw: &str, source_id: u32) -> Option<ParseResult> {
+        let rest = raw.trim().strip_suffix(" Tribute")?;
+        let stat = self.stats.tribute;
+        let (base, tag) = if let Some((base, count)) = rest.rsplit_once(" if you have at least ") {
+            (base, ModTag::StatThreshold { stat, threshold: count.parse().ok()?, upper: false })
+        } else {
+            let (base, div) = rest.rsplit_once(" per ")?;
+            (base, ModTag::Multiplier { stat, div: div.parse().ok()?, limit: None })
+        };
+        let mut inner = self.parse_single_line(base, source_id);
+        inner.mods.iter_mut().for_each(|m| m.tags.push(tag));
+        (!inner.mods.is_empty()).then_some(inner)
     }
 
     fn parse_spectre_line(&self, raw: &str, source_id: u32) -> Option<ParseResult> {

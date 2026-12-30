@@ -279,7 +279,7 @@ fn describe(source: &str, stat: &str, value: f64) -> Option<String> {
             _ => value,
         };
         let signed = if shown < 0.0 { shown.to_string() } else { format!("+{shown}") };
-        return Some(text.replace("{0:+d}", &signed).replace("{0}", &shown.to_string()).replace("%%", "%"));
+        return Some(text.replace("{0:+d}", &signed).replace("{:+d}", &signed).replace("{0}", &shown.to_string()).replace("%%", "%"));
     }
     None
 }
@@ -331,5 +331,23 @@ impl SeededConquest {
             }
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_desecrated_notable_has_text() {
+        let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources/pob/Data");
+        let seeded = SeededConquest::load(&data);
+        for (path, _) in seeded.trees.values() {
+            for entry in TreeSeeds::read(path).overrides {
+                let lines = seeded.override_lines(&entry);
+                assert_eq!(lines.len(), entry.stats.len(), "{}", entry.name);
+                assert!(lines.iter().all(|line| !line.contains('{') && line.contains("Tribute")), "{lines:?}");
+            }
+        }
     }
 }
