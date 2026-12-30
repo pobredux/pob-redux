@@ -140,6 +140,26 @@ fn a_disabled_aura_gives_nothing() {
 }
 
 #[test]
+fn a_keystone_from_an_item_disables_no_aura() {
+    let skills = group("", &[FIREBALL]) + &group("", &[PURITY]);
+    let setup = Setup { skills: &skills, ..Default::default() };
+    let ring = item("Lone Band", "Two-Stone Ring", "Lone Messenger");
+    let Some(answer) = swap(Game::Poe1, &setup, "Ring 1", Some(&ring)) else { return };
+    assert_eq!(answer.before.fire_resist, answer.after().fire_resist);
+}
+
+#[test]
+fn a_magic_flask_also_counts_as_used_recently() {
+    let ring = item("Ember Band", "Two-Stone Ring", "Gain 50% of Physical Damage as Extra Fire Damage if you've used a Ruby Flask Recently");
+    let (skills, config) = (group("", &[CLEAVE]), checked("conditionUsedRubyFlaskRecently"));
+    let items = [("Weapon 1", AXE), ("Ring 1", ring.as_str())];
+    let setup = Setup { items: &items, skills: &skills, config: &config, ..Default::default() };
+    let flask = "Rarity: MAGIC\nChemist's Ruby Flask of Craft\nImplicits: 0";
+    let Some(answer) = swap(Game::Poe1, &setup, "Flask 1", Some(flask)) else { return };
+    assert!(answer.after().hit_dps > answer.before.hit_dps * 1.2);
+}
+
+#[test]
 fn a_flask_that_is_gone_was_not_used_recently() {
     let ring = item("Ember Band", "Two-Stone Ring", "Gain 50% of Physical Damage as Extra Fire Damage if you've used a Ruby Flask Recently");
     let (skills, config) = (group("", &[CLEAVE]), checked("conditionUsedRubyFlaskRecently"));
@@ -283,4 +303,36 @@ fn the_first_slot_decides_which_tincture_is_in_use() {
         assert_eq!(damage(&[(&low, &weak), (&high, &strong)]), Some(alone), "{low}");
         assert!(damage(&[(&high, &strong)]) > Some(alone));
     }
+}
+
+#[test]
+fn a_triggered_poe2_skill_without_its_weapon_is_left_to_pob() {
+    let staff = "Rarity: NORMAL\nWrapped Quarterstaff\nImplicits: 0";
+    let outcome = |skill: (&str, &str)| {
+        let skills = group("", &[skill]);
+        let setup = Setup { items: &[("Weapon 1", staff)], skills: &skills, ..Default::default() };
+        swap(Game::Poe2, &setup, "Weapon 1", None).map(|answer| answer.after.is_ok())
+    };
+    let Some(fireball) = outcome(("FireballPlayer", "Fireball")) else { return };
+    assert!(fireball);
+    assert_eq!(outcome(("ElementalExpressionTriggeredPlayer", "Elemental Expression")), Some(false));
+}
+
+#[test]
+fn a_weapon_skill_that_needs_a_shield_also_needs_its_weapon() {
+    let skills = group("", &[("Eviscerate", "Eviscerate")]);
+    let setup = Setup { items: &[("Weapon 1", AXE), ("Weapon 2", SHIELD)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", None) else { return };
+    assert!(answer.before.combined_dps > 0.0);
+    assert_eq!(answer.after().combined_dps, 0.0);
+}
+
+#[test]
+fn spells_that_crit_like_the_main_hand_do_not_crit_without_one() {
+    let ring = item("Sharp Band", "Two-Stone Ring", "Base Spell Critical Strike Chance of Spells is equal to that of Main Hand Weapon");
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Weapon 1", AXE), ("Ring 1", &ring)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", None) else { return };
+    assert!(answer.before.crit_chance > 0.0);
+    assert_eq!(answer.after().crit_chance, 0.0);
 }

@@ -63,6 +63,9 @@ impl SwapBase {
                 if build.game == Game::Poe1 && item.as_ref().is_some_and(|item| repeats_unique_flask(&build, slot, item)) {
                     return Err(Error::InvalidData("two flasks are the same unique".into()));
                 }
+                if item.is_none() && slot.starts_with("Weapon 1") && triggers_main_skill(&build, skills) {
+                    return Err(Error::InvalidData("the trigger of the main skill may need the weapon".into()));
+                }
                 if jewel_node(slot).zip(item.as_ref()).is_some_and(|(node, item)| conquers_with_another(&build, node, item, tree)) {
                     return Err(Error::InvalidData("two timeless jewels reach the same passives".into()));
                 }
@@ -158,6 +161,14 @@ fn worn_id(build: &Build, slot: &str) -> Option<u32> {
         Some(node) => build.active_spec_ref()?.jewel_sockets.get(&node).copied(),
         None => build.active_item_set_ref()?.slots.get(slot).copied(),
     }
+}
+
+fn triggers_main_skill(build: &Build, skills: &SkillDatabase) -> bool {
+    let Some(set) = build.active_skill_set_ref().filter(|_| build.game == Game::Poe2) else { return false };
+    let Some(group) = set.groups.get(build.main_group_index()) else { return false };
+    let effects = group.gems.iter().filter_map(|gem| skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec));
+    let main = effects.filter(|effect| !effect.support).nth(group.main_active_skill.saturating_sub(1) as usize);
+    main.is_some_and(|effect| effect.has_skill_type("Triggered"))
 }
 
 fn repeats_unique_flask(build: &Build, slot: &str, item: &Item) -> bool {
