@@ -4698,7 +4698,7 @@ pub(crate) fn cluster_links(
     links
 }
 
-fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
+pub(crate) fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
     lines_in_use(build, tree, |line| line.starts_with("skills ") && line.contains(" are supported by level "))
 }
 

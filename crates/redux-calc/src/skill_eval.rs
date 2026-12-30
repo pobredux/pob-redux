@@ -13,6 +13,7 @@ use smallvec::SmallVec;
 
 use crate::skill_scope::{compatible_supports, replaced_by_later, accepted_supports, fine_name, scale_buff_value, scale_mod_value, set_skill_identity, SkillScope};
 use crate::env::{ChargeDamage, DotRule, FakeHitAilment, HitCadence, OffHandWeapon, PoisonPile, ProjectileRule, RepeatStrikes, SkillTicks};
+use crate::reservation::{Pool, SkillReservation};
 use crate::SkillInput;
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -470,6 +471,7 @@ pub struct ReservationSummary {
     pub life_reserved_flat: f64,
     pub mana_reserved_pct: f64,
     pub mana_reserved_flat: f64,
+    pub by_skill: Vec<SkillReservation>,
     pub has_petrified_blood: bool,
     pub has_pride: bool,
     pub exerting_warcry_count: u32,
@@ -1078,6 +1080,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                         row.mana_reservation_flat.unwrap_or(0.0)
                     };
                     res.mana_reserved_pct += forced_pct;
+                    let written_pct = scope.support_mana_reservation.or(row.mana_reservation_percent).unwrap_or(0.0);
                     let mut l_pct = row.life_reservation_percent.unwrap_or(0.0);
                     let mut l_flat = if mined_by_support {
                         row.life_cost.unwrap_or(0.0)
@@ -1095,6 +1098,29 @@ pub(crate) fn apply_global_auras_and_buffs(
                     res.mana_reserved_flat += mines * reservation.mana(m_flat);
                     res.life_reserved_pct += mines * reservation.life(l_pct * 100.0) / 100.0;
                     res.life_reserved_flat += mines * reservation.life(l_flat);
+                    let shares = [
+                        (Pool::Life, false, l_flat, mines * reservation.life(l_flat)),
+                        (Pool::Life, true, l_pct, mines * reservation.life(l_pct * 100.0) / 100.0),
+                        (Pool::Mana, false, m_flat, mines * reservation.mana(m_flat)),
+                        (Pool::Mana, true, m_pct, mines * reservation.mana(m_pct * 100.0) / 100.0),
+                        (Pool::Mana, true, written_pct, forced_pct),
+                    ];
+                    for (pool, is_percent, base, reserved) in shares.into_iter().filter(|(.., reserved)| *reserved != 0.0) {
+                        let (efficiency, efficiency_more) = if pool == Pool::Life { reservation.life } else { reservation.mana };
+                        res.by_skill.push(SkillReservation {
+                            skill: eff.name.clone(),
+                            pool,
+                            is_percent,
+                            base,
+                            multiplier: reservation.multiplier,
+                            increased: 0.0,
+                            more: 1.0,
+                            efficiency,
+                            efficiency_more,
+                            count: None,
+                            reserved,
+                        });
+                    }
                     if is_main_name {
                         res.main_skill_life =
                             Some((mines * reservation.life(l_pct * 100.0) / 100.0, mines * reservation.life(l_flat)));
@@ -2913,7 +2939,7 @@ fn life_reserved_for_spirit(
     (pct * 100.0).round() / 100.0
 }
 
-fn unreserved_skills(build: &Build) -> Vec<(String, bool)> {
+pub(crate) fn unreserved_skills(build: &Build) -> Vec<(String, bool)> {
     let items = build.equipped_items();
     let custom = build.active_config_set_ref().into_iter().flat_map(|cs| &cs.custom_mods);
     items
@@ -2942,10 +2968,10 @@ impl ReservationCost {
             let stats = [stat, s.generic_reservation_efficiency];
             let inc: f64 = stats.iter().map(|&stat| scope.sum(mod_db, ModType::Inc, stat)).sum();
             let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
-            ((1.0 + (inc + slot_efficiency).max(-99.0) / 100.0), more)
+            ((inc + slot_efficiency).max(-99.0), more)
         };
         Self {
-            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0).floor() / 10_000.0,
+            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0 + 0.0001).floor() / 10_000.0,
             mana: pool(s.reservation_efficiency),
             life: pool(s.life_reservation_efficiency),
         }
@@ -2960,7 +2986,7 @@ impl ReservationCost {
     }
 
     fn reserved(&self, base: f64, (efficiency, more): (f64, f64)) -> f64 {
-        ((base * self.multiplier).trunc() / efficiency / more).round().max(0.0)
+        ((base * self.multiplier).trunc() / (1.0 + efficiency / 100.0) / more).round().max(0.0)
     }
 }
 
@@ -3430,7 +3456,7 @@ pub(crate) struct ActiveCandidate<'a> {
     trigger_rate: Option<f64>,
     pub is_triggered: bool,
     pub inherits_level_of: Option<&'a GrantedEffectDef>,
-    granted_by: Option<&'a redux_core::Gem>,
+    pub(crate) granted_by: Option<&'a redux_core::Gem>,
 }
 type SupportGems<'a> = Vec<(&'a redux_core::Gem, &'a GrantedEffectDef)>;
 

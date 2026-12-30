@@ -58,6 +58,8 @@ pub struct ItemBaseDef {
     pub movement_penalty: f64,
     pub spirit: Option<f64>,
     #[serde(default)]
+    pub grants_without_reservation: bool,
+    #[serde(default)]
     pub flask_buffs: Vec<String>,
     pub charm_buffs: Vec<String>,
     #[serde(default)]

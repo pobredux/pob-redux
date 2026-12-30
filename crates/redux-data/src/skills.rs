@@ -237,6 +237,8 @@ pub struct MinionDef {
     pub mana_per_level: f64,
     pub accuracy_per_level: f64,
     pub permanent_damage_penalty: f64,
+    pub companion_reservation: Option<f64>,
+    pub spectre_reservation: Option<f64>,
     pub hidden: bool,
     pub skills: Vec<String>,
     pub mods: Vec<SkillModMapping>,
@@ -1843,10 +1845,10 @@ fn finish_stat_map_entry(
 }
 
 fn apply_stat_scale(items: &mut [SkillModMapping], [div, mult, added]: [f64; 3], override_val: Option<f64>) {
-    for item in items.iter_mut() {
-        match item {
     // Readers divide by at least a tiny positive number, so the sign belongs to the multiplier.
     let (div, mult) = if div < 0.0 { (-div, -mult) } else { (div, mult) };
+    for item in items.iter_mut() {
+        match item {
             SkillModMapping::Mod {
                 value,
                 div: d,
@@ -2593,6 +2595,10 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             m.accuracy_per_level = v;
         } else if let Some(v) = extract_num_field(line, "permanentDamagePenalty = ") {
             m.permanent_damage_penalty = v;
+        } else if let Some(v) = extract_num_field(line, "companionReservation = ") {
+            m.companion_reservation = Some(v);
+        } else if let Some(v) = extract_num_field(line, "spectreReservation = ") {
+            m.spectre_reservation = Some(v);
         } else if let Some(v) = extract_str_field(line, "lifeScaling = \"") {
             m.life_scaling = Some(v);
         } else if let Some(v) = extract_num_field(line, "energyShield = ") {
