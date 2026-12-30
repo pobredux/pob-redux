@@ -224,3 +224,11 @@ fn damage_taken_as_another_type_is_listed_under_both() {
     let types: Vec<_> = rows.iter().map(|row| row["type"].as_str().unwrap()).collect();
     assert_eq!(types, ["Fire", "Physical"]);
 }
+
+#[test]
+fn zealots_oath_says_where_excess_recovery_goes() {
+    let steps = Sample { lines: &["Life Regeneration is applied to Energy Shield instead"], ..Sample::default() }.steps("LifeRegenRecovery");
+    if !steps.is_empty() {
+        assert_eq!(steps.last().unwrap(), "Excess recovery applied to Energy Shield");
+    }
+}

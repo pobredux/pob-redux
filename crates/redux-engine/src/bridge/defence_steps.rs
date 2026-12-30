@@ -111,7 +111,7 @@ fn total_pool(lists: &Lists, ty: &str) -> Lines {
         lines.push(format!("{from} through MoM: {}", whole(with_mana - life)));
     }
     if bypass < 100.0 && !shield_first {
-        lines.push(format!("Non-bypassed Energy Shield: {}", whole(total - ward - with_mana)));
+        lines.push(format!("Non-bypassed Energy Shield: {}", whole(total - ward - with_mana + 1e-6)));
     }
     if ward > 0.0 {
         lines.push(format!("Runic Ward: {}", whole(ward)));
@@ -543,7 +543,13 @@ fn regeneration(lists: &Lists, resource: &str, label: &str) -> Lines {
     let pool = lists.actor.get(resource)?;
     let named = |suffix: &str| format!("{resource}{suffix}");
     let [regen, rate] = [named("Regen"), named("RecoveryRate")];
-    let base = lists.sum(&regen, ModType::Base)? + pool * lists.sum(&named("RegenPercent"), ModType::Base)? / 100.0;
+    let to_energy_shield = resource == "Life" && lists.flag("ZealotsOath");
+    let moved = to_energy_shield && lists.base.game == Game::Poe1;
+    let base = if moved || lists.flag(&format!("No{resource}Regen")) || lists.flag(&format!("CannotGain{resource}")) {
+        0.0
+    } else {
+        lists.sum(&regen, ModType::Base)? + pool * lists.sum(&named("RegenPercent"), ModType::Base)? / 100.0
+    };
     let mut increased = 1.0 + lists.sum(&regen, ModType::Inc)? / 100.0;
     let mut more = lists.more(&regen)?;
     let mut recovers = 1.0;
@@ -564,5 +570,8 @@ fn regeneration(lists: &Lists, resource: &str, label: &str) -> Lines {
         times(&mut lines, recovers, "recovery rate modifier");
     }
     lines.push(format!("= {total:.1} ^8per second"));
+    if to_energy_shield && lists.base.game == Game::Poe2 {
+        lines.push("Excess recovery applied to Energy Shield".into());
+    }
     Some(lines)
 }
