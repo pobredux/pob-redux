@@ -41,6 +41,7 @@ pub struct EnemyConfig {
     pub cold_pen: f64,
     pub lightning_pen: f64,
     pub poise_threshold_more: f64,
+    pub ailment_threshold_more: f64,
     pub skill_time: f64,
     pub skill_converts: [f64; 5],
     pub unblockable: bool,
@@ -134,6 +135,11 @@ impl EnemyConfig {
             fire_pen: penetration,
             cold_pen: penetration,
             lightning_pen: penetration,
+            ailment_threshold_more: match (poe1, kind) {
+                (false, _) | (_, BossKind::None) => 1.0,
+                (_, BossKind::Boss) => 5.88,
+                _ => 5.04,
+            },
             poise_threshold_more: match kind {
                 BossKind::None => 1.0,
                 BossKind::Boss => 6.0 * 3.13,

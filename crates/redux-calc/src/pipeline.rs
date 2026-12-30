@@ -3584,7 +3584,7 @@ fn calculate_hand<B: BreakdownSink>(
         let magnitude = ailment_magnitude_mod(base, &store, s.enemy_shock_effect, &without_crit(&ctx), sink);
         (inflicted * magnitude).max(store.largest_base(s.shock_override, &ctx))
     };
-    let minimum_shock = if ctx.condition(conds.enemy_shocked) {
+    let least_shock = if B::RECORDS || ctx.condition(conds.enemy_shocked) {
         let effect = match base.game {
             Game::Poe1 => poe1_shock_effect,
             Game::Poe2 => ailment_magnitude_mod(base, &store, s.enemy_shock_effect, &without_crit(&ctx), sink),
@@ -3593,6 +3593,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
+    let minimum_shock = if ctx.condition(conds.enemy_shocked) { least_shock } else { 0.0 };
     let guaranteed_shock = guaranteed_shock.max(minimum_shock);
     let enemy_armour = ((base.enemy.armour + store.sum(ModType::Base, s.enemy_armour, &ctx, sink))
         * (1.0 + store.sum(ModType::Inc, s.enemy_armour, &ctx, sink) / 100.0).max(0.0)
@@ -4084,6 +4085,12 @@ fn calculate_hand<B: BreakdownSink>(
         base.combat.enemy_chill_effect
     };
     let chill_taken = base.combat.chilled_by_summoner.unwrap_or(chill_taken);
+    if B::RECORDS {
+        let most = store.override_val(s.shock_max, &ctx, sink).unwrap_or(if base.game == Game::Poe1 { 50.0 } else { 100.0 });
+        let most = most + store.sum(ModType::Base, s.shock_max, &ctx, sink);
+        let shock = if ailments_cannot_land { 0.0 } else { shock_inc.max(least_shock.min(most)) };
+        sink.outputs([("CurrentShock", shock.floor()), ("CurrentChill", chill_taken.floor())]);
+    }
     let chill_cold_inc = if store.flag(s.chill_cold_taken, &ctx) { chill_taken } else { 0.0 };
     let consecrated_inc = (store.sum(ModType::Inc, s.enemy_consecrated_taken, &ctx, sink)
         * (1.0 + store.sum(ModType::Inc, s.consecrated_effect, &ctx, sink) / 100.0))
@@ -5131,7 +5138,12 @@ fn calculate_hand<B: BreakdownSink>(
             let from = |hit: f64| (hit / ailment_threshold * 25.0 + flat) * scale;
             let [hit, crit] = [own_hits, crit_hits]
                 .map(|hits| contributing(hits, 1, s.can_shock, s.type_cannot_shock) * scaled_damage_mult);
-            weighted(from(hit), from(crit * crit_multiplier))
+            let (on_hit, on_crit) = (from(hit), from(crit * crit_multiplier));
+            if B::RECORDS {
+                let on_crit = if crit_chance > 0.0 { on_crit } else { from(0.0) };
+                sink.hit_outputs([("StepShockOnHit", on_hit.min(1.0) * 100.0), ("StepShockOnCrit", on_crit.min(1.0) * 100.0)]);
+            }
+            weighted(on_hit, on_crit)
         };
         let (ignite_chance, ignite_damage) = {
             let source = ignite_source * scaled_damage_mult;

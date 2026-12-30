@@ -1517,7 +1517,8 @@ pub(crate) fn apply_global_auras_and_buffs(
                                     let mty = if ty == "MORE" { ModType::More } else { ModType::Inc };
                                     Some((s.enemy_self_ignite_duration, mty))
                                 }
-                                "SelfDamageLifeLeech" | "SelfDamageManaLeech" | "SelfLifeOnHit" | "SelfManaOnHit" => {
+                                "SelfDamageLifeLeech" | "SelfDamageManaLeech" | "SelfLifeOnHit" | "SelfManaOnHit" | "SelfShockChance"
+                                | "SelfFreezeChance" | "SelfShockDuration" | "SelfFreezeDuration" => {
                                     push_skill_mod(parser, mod_db, &format!("Enemy:{name}"), ty, scaled, *flags, *keyword_flags, &[], src_id);
                                     applied_any = true;
                                     None

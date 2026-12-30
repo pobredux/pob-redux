@@ -1845,6 +1845,8 @@ fn finish_stat_map_entry(
 fn apply_stat_scale(items: &mut [SkillModMapping], [div, mult, added]: [f64; 3], override_val: Option<f64>) {
     for item in items.iter_mut() {
         match item {
+    // Readers divide by at least a tiny positive number, so the sign belongs to the multiplier.
+    let (div, mult) = if div < 0.0 { (-div, -mult) } else { (div, mult) };
             SkillModMapping::Mod {
                 value,
                 div: d,
