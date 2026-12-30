@@ -1,5 +1,6 @@
 pub mod bases;
 mod boss_skills;
+mod calc_sections;
 pub mod compiler;
 pub mod config_options;
 pub mod error;
@@ -14,6 +15,7 @@ pub mod timeless;
 
 pub use bases::ItemBaseIndex;
 pub use boss_skills::BossSkill;
+pub use calc_sections::{CalcCell, CalcPart, CalcRow, CalcSection, CalcSections, CalcSource};
 pub use config_options::{load_skill_type_ids, ConfigEffect, ConfigOptionIndex, ConfigValueExpr};
 pub use error::{Error, Result};
 pub use mercenary_builds::MercenaryStats;

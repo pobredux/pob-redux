@@ -595,7 +595,7 @@ impl Owner {
     }
 }
 
-fn attr_text(attr: &Attribute) -> String {
+pub(crate) fn attr_text(attr: &Attribute) -> String {
     let raw = attr.value.as_ref();
     quick_xml::escape::unescape(raw).map_or_else(|_| raw.to_string(), |text| text.into_owned())
 }
