@@ -468,9 +468,22 @@ impl ReduxEngine {
         Ok(shown)
     }
 
-    /// The build after each change, with Full DPS where it is asked for.
-    pub(crate) fn shown_with(&self, changes: &[(ItemChange, bool)]) -> Result<Vec<Result<Shown>>> {
+    /// The open build and the build after each change, with Full DPS where it is asked for.
+    pub(crate) fn shown_before_and_after(&self, changes: &[(ItemChange, bool)]) -> Result<(Arc<Shown>, Vec<Result<Shown>>)> {
         let swaps = self.swap_base()?;
+        let full_dps = changes.iter().any(|(_, full_dps)| *full_dps);
+        let threads = self.calc_threads.get_or_init(build_calc_threads).as_ref();
+        let threads = threads.ok_or_else(|| Error::Backend("no calculation threads".into()))?;
+        let mut after = Vec::new();
+        // The open build stays on this thread: a worker that holds the state lock could pick up work that needs it.
+        let now = threads.in_place_scope(|scope| {
+            scope.spawn(|_| after = self.shown_after(&swaps, changes));
+            self.shown_now(full_dps)
+        })?;
+        Ok((now, after))
+    }
+
+    fn shown_after(&self, swaps: &SwapBase, changes: &[(ItemChange, bool)]) -> Vec<Result<Shown>> {
         let tree = self.tree_for_build(swaps.build());
         let attrs = self.base_attrs_for(swaps.build());
         let bases = (!self.bases.is_empty()).then_some(&self.bases);
@@ -485,7 +498,7 @@ impl ReduxEngine {
             }
             Ok(shown)
         };
-        self.with_calc_threads(|| changes.par_iter().map(calculated).collect())
+        changes.par_iter().map(calculated).collect()
     }
 
     /// Every number the engine can name, for the sidebar.

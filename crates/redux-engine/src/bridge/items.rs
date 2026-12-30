@@ -32,8 +32,8 @@ fn compared(engine: &ReduxEngine, method: &str, params: &Value, ask: Ask) -> Res
         asked["answer"].take()
     } else {
         let wanted: Vec<_> = requests.iter().map(|request| Ok((change(request)?, request["fullDps"] == true))).collect::<Result<_>>()?;
-        let now = engine.shown_now(wanted.iter().any(|(_, full_dps)| *full_dps))?;
-        let changes: Vec<_> = engine.shown_with(&wanted)?.into_iter().map(|after| after.ok().map(|after| now.changes(&after))).collect();
+        let (now, after) = engine.shown_before_and_after(&wanted)?;
+        let changes: Vec<_> = after.into_iter().map(|after| after.ok().map(|after| now.changes(&after))).collect();
         ask("compare_with", &json!({ "method": method, "params": params, "base": now.all(), "changes": changes }))?
     };
     answer["native"] = json!(true);
