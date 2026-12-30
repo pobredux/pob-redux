@@ -1,0 +1,83 @@
+use redux_core::Game;
+use serde_json::Value;
+
+use super::{engine, Sample, POE1};
+use crate::derived::shown_stats;
+
+fn changes(from: &Sample, to: &Sample) -> Option<Value> {
+    let shown = |sample: &Sample| sample.read(|engine| engine.shown_now(false).unwrap());
+    let (from, to) = (shown(from)?, shown(to)?);
+    Some(from.changes(&to)["player"].clone())
+}
+
+fn has(changes: &Value, list: &str, stat: &str) -> bool {
+    changes[list].as_array().unwrap().iter().any(|name| name == stat)
+}
+
+#[test]
+fn a_kept_name_hides_no_multiplier() {
+    for game in [Game::Poe1, Game::Poe2] {
+        let Some(engine) = engine(game) else { continue };
+        let engine = engine.lock().unwrap_or_else(|broken| broken.into_inner());
+        let hidden: Vec<_> = shown_stats().filter(|name| engine.is_named_multiplier(name)).collect();
+        assert!(hidden.is_empty(), "{hidden:?}");
+    }
+}
+
+#[test]
+fn a_stat_without_a_number_stands_only_while_its_modifiers_stay() {
+    let plain = Sample { game: POE1, ..Default::default() };
+    let light = Sample { game: POE1, lines: &["10% increased Light Radius"], ..Default::default() };
+    let leech = Sample { game: POE1, lines: &["1% of Physical Attack Damage Leeched as Life"], ..Default::default() };
+    let Some(unmoved) = changes(&plain, &light) else { return };
+    assert!(has(&unmoved, "leftOut", "LifeLeechGainRate"));
+    let moved = changes(&plain, &leech).unwrap();
+    assert!(!has(&moved, "leftOut", "LifeLeechGainRate") && !has(&moved, "same", "LifeLeechGainRate"), "{moved}");
+}
+
+#[test]
+fn a_cost_efficiency_moves_every_kind_of_cost() {
+    let Some(moved) = changes(&Sample::default(), &Sample { lines: &["15% increased Cost Efficiency"], ..Default::default() }) else { return };
+    assert!(!has(&moved, "same", "WardCost") && !has(&moved, "same", "LifePercentCost"), "{moved}");
+    let light = changes(&Sample::default(), &Sample { lines: &["10% increased Light Radius"], ..Default::default() }).unwrap();
+    assert!(has(&light, "same", "WardCost") && has(&light, "same", "LifePercentCost"), "{light}");
+}
+
+#[test]
+fn a_modifier_that_follows_life_moves_with_it() {
+    let follows = "1% increased Spirit Reservation Efficiency of Buff Skills per 100 Maximum Life";
+    let Some(kept) = changes(&Sample::default(), &Sample { lines: &["+500 to maximum Life"], ..Default::default() }) else { return };
+    assert!(has(&kept, "same", "SpiritReservations"), "{kept}");
+    let moved = changes(&Sample { lines: &[follows], ..Default::default() }, &Sample { lines: &[follows, "+500 to maximum Life"], ..Default::default() }).unwrap();
+    assert!(!has(&moved, "same", "SpiritReservations"), "{moved}");
+}
+
+#[test]
+fn leech_can_wait_for_its_type_of_damage() {
+    let leech = "1% of Physical Attack Damage Leeched as Life";
+    let light = "10% increased Light Radius";
+    let from = Sample { game: POE1, lines: &[leech], ..Default::default() };
+    let Some(moved) = changes(&from, &Sample { game: POE1, lines: &[leech, light], ..Default::default() }) else { return };
+    assert!(!has(&moved, "leftOut", "LifeLeechGainRate"), "{moved}");
+}
+
+#[test]
+fn more_spirit_leaves_the_reservations_alone() {
+    let more = Sample { lines: &["+30 to Spirit"], ..Default::default() };
+    let Some(moved) = changes(&Sample::default(), &more) else { return };
+    assert!(has(&moved, "same", "SpiritReservations") && !has(&moved, "same", "SpiritUnreserved"), "{moved}");
+    let cheaper = Sample { lines: &["10% increased Spirit Reservation Efficiency"], ..Default::default() };
+    let moved = changes(&Sample::default(), &cheaper).unwrap();
+    assert!(!has(&moved, "same", "SpiritReservations"), "{moved}");
+}
+
+#[test]
+fn a_skill_that_cannot_be_used_has_no_damage_left() {
+    let gems = r#"<Gem gemId="Metadata/Items/Gems/SkillGemLightningArrow" skillId="LightningArrow" nameSpec="Lightning Arrow" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#;
+    let items = "<Item id=\"2\">Rarity: RARE\nTest Bow\nCrude Bow\nItem Level: 80\nImplicits: 0\n</Item>";
+    let armed = Sample { game: POE1, gems, items, slots: r#"<Slot name="Weapon 1" itemId="2"/>"#, ..Default::default() };
+    let unarmed = Sample { game: POE1, gems, ..Default::default() };
+    let Some(moved) = changes(&armed, &unarmed) else { return };
+    assert!(has(&moved, "gone", "AverageDamage"), "{moved}");
+    assert!(!has(&changes(&armed, &armed).unwrap(), "gone", "AverageDamage"));
+}

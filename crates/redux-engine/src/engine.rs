@@ -1,3 +1,4 @@
+use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
@@ -18,24 +19,25 @@ use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
 use crate::bridge::power::ScoredChanges;
-use crate::derived::shown_stats;
+use crate::derived::{shown_stats, Shown};
 use crate::outputs::{CalcedView, Outputs};
 use crate::saved_numbers::saved_numbers;
 
 struct EngineState {
     build: Build,
-    base: Option<CalcedBase>,
+    base: Option<Arc<CalcedBase>>,
     output: Option<CalcOutput>,
     numbers: Option<SavedNumbers>,
     generation: u64,
     swaps: Option<Arc<SwapBase>>,
     sidebar: Option<Arc<CalcedView>>,
     calcs_tab: Option<Arc<CalcedView>>,
+    shown: Option<Arc<Shown>>,
 }
 
 impl EngineState {
     fn new(build: Build) -> Self {
-        Self { build, base: None, output: None, numbers: None, generation: 0, swaps: None, sidebar: None, calcs_tab: None }
+        Self { build, base: None, output: None, numbers: None, generation: 0, swaps: None, sidebar: None, calcs_tab: None, shown: None }
     }
 
     fn build_changed(&mut self) {
@@ -46,6 +48,7 @@ impl EngineState {
         self.swaps = None;
         self.sidebar = None;
         self.calcs_tab = None;
+        self.shown = None;
     }
 }
 
@@ -341,11 +344,11 @@ impl ReduxEngine {
             let active_tree = self.tree_for_build(&st.build);
             let base = self.compile(&st.build, active_tree, attrs);
             let out = calculate(&base, &[], &mut NoopBreakdown);
-            st.base = Some(base);
+            st.base = Some(Arc::new(base));
             st.output = Some(out);
         }
         (
-            st.base.as_ref().expect("compiled base"),
+            st.base.as_deref().expect("compiled base"),
             st.output.as_ref().expect("calculated output"),
         )
     }
@@ -437,6 +440,53 @@ impl ReduxEngine {
         self.with_calc_threads(|| changes.par_iter().map(calculated).collect())
     }
 
+    fn shown(&self, build: &Build, view: &CalcedView) -> Result<Shown> {
+        Shown::new(&view.base, &view.out, &view.outputs, &self.parser, gems_hash(build))
+            .ok_or_else(|| Error::Backend("the calculation recorded no state".into()))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn is_named_multiplier(&self, name: &str) -> bool {
+        self.parser.named_multiplier(name).is_some()
+    }
+
+    /// The open build, ready to be compared with a changed one.
+    pub(crate) fn shown_now(&self, full_dps: bool) -> Result<Arc<Shown>> {
+        let swaps = self.swap_base()?;
+        let mut st = self.state.lock().map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        if let Some(shown) = st.shown.as_ref().filter(|shown| shown.has_full_dps() || !full_dps) {
+            return Ok(shown.clone());
+        }
+        let view = self.ensure_sidebar(&mut st)?;
+        let mut shown = self.shown(swaps.build(), &view)?;
+        if full_dps {
+            shown.add_full_dps(self.full_dps(&st.build).as_ref());
+        }
+        let shown = Arc::new(shown);
+        st.shown = Some(shown.clone());
+        Ok(shown)
+    }
+
+    /// The build after each change, with Full DPS where it is asked for.
+    pub(crate) fn shown_with(&self, changes: &[(ItemChange, bool)]) -> Result<Vec<Result<Shown>>> {
+        let swaps = self.swap_base()?;
+        let tree = self.tree_for_build(swaps.build());
+        let attrs = self.base_attrs_for(swaps.build());
+        let bases = (!self.bases.is_empty()).then_some(&self.bases);
+        let calculated = |&(change, full_dps): &(ItemChange, bool)| {
+            let build = swaps.with(change, Some(tree), bases, &self.skills)?;
+            let view = || self.recorded(&build, Arc::new(self.compile(&build, tree, attrs)));
+            let full = || full_dps.then(|| self.full_dps(&build)).flatten();
+            let (view, full) = rayon::join(view, full);
+            let mut shown = self.shown(&build, &view)?;
+            if full_dps {
+                shown.add_full_dps(full.as_ref());
+            }
+            Ok(shown)
+        };
+        self.with_calc_threads(|| changes.par_iter().map(calculated).collect())
+    }
+
     /// Every number the engine can name, for the sidebar.
     pub fn outputs(&self) -> Result<Outputs> {
         let mut outputs = self.sidebar_view()?.outputs.clone();
@@ -467,7 +517,7 @@ impl ReduxEngine {
             CalcsTab::Own(build) => {
                 self.calculates_mercenary(&build)?;
                 let base = self.compile(&build, self.tree_for_build(&build), self.base_attrs_for(&build));
-                Arc::new(self.recorded(&build, base))
+                Arc::new(self.recorded(&build, Arc::new(base)))
             }
             CalcsTab::FewerBuffs => return Err(Error::Backend("the Calcs tab counts fewer buffs than the engine does".into())),
         };
@@ -480,18 +530,23 @@ impl ReduxEngine {
             return Ok(view.clone());
         }
         self.calculates_mercenary(&st.build)?;
-        let base = self.ensure_calced(st).0.clone();
-        let view = Arc::new(self.recorded(&st.build, base));
+        let base = match &st.base {
+            Some(base) => base.clone(),
+            None => Arc::new(self.compile(&st.build, self.tree_for_build(&st.build), self.base_attrs_for(&st.build))),
+        };
+        let view = Arc::new(self.recorded(&st.build, base.clone()));
+        st.base = Some(base);
+        st.output.get_or_insert_with(|| view.out.clone());
         st.sidebar = Some(view.clone());
         Ok(view)
     }
 
-    fn recorded(&self, build: &Build, base: CalcedBase) -> CalcedView {
+    fn recorded(&self, build: &Build, base: Arc<CalcedBase>) -> CalcedView {
         let mut recorded = RecordingBreakdown::default();
         let out = calculate(&base, &[], &mut recorded);
         let numbers = saved_numbers(self.game, &out, None);
         let outputs = Outputs::new(&base, &out, &numbers, &recorded, &self.parser, engulfs_in_darkness(build));
-        CalcedView { base, outputs }
+        CalcedView { base, out, outputs }
     }
 
     /// Every modifier of a PoB name in the open build, whether or not it applies.
@@ -844,6 +899,17 @@ impl EngineBackend for ReduxEngine {
             other => Err(Error::Backend(format!("unknown native method '{other}'"))),
         }
     }
+}
+
+fn gems_hash(build: &Build) -> u64 {
+    let mut hash = rustc_hash::FxHasher::default();
+    for group in build.active_skill_set_ref().into_iter().flat_map(|set| &set.groups) {
+        (group.enabled, &group.slot, group.gems.len()).hash(&mut hash);
+        for gem in &group.gems {
+            (gem.enabled, &gem.skill_id, gem.level, gem.quality, gem.count).hash(&mut hash);
+        }
+    }
+    hash.finish() >> 12
 }
 
 #[cfg(test)]

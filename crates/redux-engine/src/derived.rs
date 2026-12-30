@@ -7,9 +7,12 @@ use redux_mods::{BonusScope, EvalContext, ModFlags, ModParser, ModType};
 
 use crate::ActorOutputs;
 
+mod compared;
 mod general;
 mod pools;
 mod skill;
+
+pub(crate) use compared::Shown;
 
 pub(crate) const FLASK_SOURCES: Range<u32> = 150_000..200_000;
 const SERVER_TICK: f64 = 0.033;
@@ -164,7 +167,7 @@ const SHOWN: &[&str] = &[
 ];
 
 pub(crate) fn shown_stats() -> impl Iterator<Item = &'static str> {
-    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(general::RECOUP_MOVES).chain(skill::SHOWN).copied()
+    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(general::RECOUP_MOVES).chain(skill::SHOWN).copied().chain(compared::names())
 }
 
 /// Reads the character's own modifiers by PoB name, without what counts for one skill only.

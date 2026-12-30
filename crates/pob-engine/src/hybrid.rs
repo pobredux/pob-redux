@@ -42,6 +42,9 @@ const EDITS: &[&str] = &[
 /// Reads the app makes after each edit, which need nothing that was put off.
 const READS: &[&str] = &["build_rev", "get_build", "get_sidebar", "get_skills", "get_stats", "get_tree_state", "list_classes", "list_specs", "ping", "version"];
 
+/// Methods that have PoB calculate only for a stat the native engine cannot name.
+const COMPARES: &[&str] = &["item_outputs", "item_tooltip", "preview_item"];
+
 /// The native engine beside PoB. PoB holds the build; this one follows it by revision.
 pub struct Hybrid {
     game: Game,
@@ -113,7 +116,8 @@ impl Hybrid {
             self.put_off.store(true, Ordering::Release);
             return Ok(pob("edit_sidebar_first", &json!({ "method": method, "params": params }))?["result"].take());
         }
-        if !READS.contains(&method) {
+        let waits = engine.is_some() && COMPARES.contains(&method);
+        if !READS.contains(&method) && !waits {
             self.finish_calculation(&pob);
         }
         if method == "get_sidebar" && engine.is_some() {
@@ -123,6 +127,7 @@ impl Hybrid {
         match handler {
             Handler::Native(_) | Handler::Asking(_) => self.native(&engine, handler, params, None, &pob).or_else(|e| {
                 log::warn!("native {method} failed, PoB answers: {e}");
+                self.finish_calculation(&pob);
                 pob(method, params)
             }),
             Handler::Overlay(_) => {
