@@ -4,6 +4,7 @@ use redux_data::{ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::env::drop_lost_cluster_sockets;
+use crate::passive_radius::without_orphans;
 use crate::skill_eval::config_checked;
 use crate::gear_state::{is_two_handed, with_settled_weapon_sets};
 
@@ -42,6 +43,12 @@ impl SwapBase {
             ItemChange::Toggle { item, .. } => Some(item),
         };
         let item = item.map(|raw| parse_item_text(self.next_id, raw, FxHashMap::default()));
+        if let (Game::Poe1, ItemChange::Replace { slot, .. }) = (build.game, change) {
+            let worn = build.active_jewels().into_iter().find(|&(node, _)| Some(node) == jewel_node(slot)).map(|(_, jewel)| jewel);
+            if worn.into_iter().chain(&item).any(allocates_unconnected) {
+                return Err(Error::InvalidData("the jewel changes which passives stay allocated".into()));
+            }
+        }
         match change {
             ItemChange::Replace { slot, .. } => {
                 if let Some(item) = &item {
@@ -97,11 +104,19 @@ impl SwapBase {
         if let (Some(node), Some(tree), Game::Poe1) = (socket, tree, build.game) {
             drop_lost_cluster_sockets(&mut build, node, tree, bases);
         }
+        if socket.is_some() {
+            return Ok(without_orphans(&build, tree).into_owned());
+        }
         Ok(build)
     }
 }
 
 pub(crate) const UNWORN_CHARM: &str = "Charm 0";
+
+fn allocates_unconnected(jewel: &Item) -> bool {
+    let lines: Vec<&str> = jewel.all_mod_lines().map(|line| line.text.trim()).collect();
+    lines.join(" ").contains("without being connected to your tree")
+}
 
 fn jewel_node(slot: &str) -> Option<u32> {
     slot.strip_prefix("Jewel ").and_then(|node| node.parse().ok())
@@ -241,6 +256,15 @@ mod tests {
         let base = base(&[("Charm 1", 1, charm)]);
         let toggled = base.with(ItemChange::Toggle { slot: None, item: charm }, None, None).unwrap();
         assert_eq!(worn(&toggled), [UNWORN_CHARM, "Charm 1"]);
+    }
+
+    #[test]
+    fn poe1_leaves_jewels_that_allocate_unconnected_passives_to_pob() {
+        let mut base = base(&[("Boots", 1, VEST)]);
+        base.build.game = Game::Poe1;
+        let leap = "Rarity: UNIQUE\nIntuitive Leap\nViridian Jewel\nRadius: Small\nImplicits: 0\nPassive Skills in Radius can be Allocated without being connected to your tree";
+        assert!(base.with(ItemChange::Replace { slot: "Jewel 26196", item: Some(leap) }, None, None).is_err());
+        assert!(base.with(ItemChange::Replace { slot: "Boots", item: None }, None, None).is_ok());
     }
 
     #[test]
