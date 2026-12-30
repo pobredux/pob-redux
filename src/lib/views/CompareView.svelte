@@ -19,7 +19,7 @@
   import { build } from "$lib/state/build.svelte";
   import { stripPobText } from "$lib/pobtext";
   import { setName } from "$lib/set-names";
-  import { slotLabel, statLabel } from "$lib/pob-labels";
+  import { configLabel, slotLabel, statLabel } from "$lib/pob-labels";
   import { compareLabel } from "$lib/engine-text";
   import PobText from "$lib/components/PobText.svelte";
   import BuySimilarDialog from "$lib/components/BuySimilarDialog.svelte";
@@ -451,7 +451,7 @@
         <div class="scroll scroll-hint" {@attach scrollHint} {@attach keepScroll("compare:config")}>
           {#each config as r (r.var)}
             <div class="srow">
-              <span class="tlabel" title={r.var}>{r.label}</span>
+              <span class="tlabel" title={r.var}><PobText text={configLabel(r.label)} /></span>
               <span class="tside num">{cfgText(r.mine)}</span>
               <span class="tside num">{cfgText(r.theirs)}</span>
             </div>
