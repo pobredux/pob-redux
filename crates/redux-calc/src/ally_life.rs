@@ -75,7 +75,7 @@ impl AllyLives {
                     let wanted = redirects[Ally::Totems as usize] || redirects[Ally::VaalRejuvenationTotem as usize];
                     if build.game == Game::Poe1 && wanted {
                         let chosen = with_main_skill(build, index, active, group.weapon_set(weapon_set));
-                        let life = compile(&chosen).map_or(0.0, |own| totem_life(&own, candidate.eff, skills, parser));
+                        let life = compile(&chosen).filter(|own| !own.skill.unusable).map_or(0.0, |own| totem_life(&own, candidate.eff, skills, parser));
                         lives.life[slot] = lives.life[slot].max(life);
                     }
                     continue;

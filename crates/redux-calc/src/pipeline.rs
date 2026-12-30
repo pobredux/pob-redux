@@ -706,7 +706,7 @@ fn calculate_hand<B: BreakdownSink>(
         ctx.set_stat_value(s.str_stat, before);
     }
     let min_rage = store.sum(ModType::Base, s.minimum_rage, &ctx, sink).clamp(0.0, max_rage);
-    let rage_stacks = if !gains_rage {
+    let mut rage_stacks = if !gains_rage {
         0.0
     } else if base.combat.rage_stacks > 0.0 {
         base.combat.rage_stacks.clamp(min_rage, max_rage)
@@ -717,7 +717,7 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let rage_effect_mult =
         (1.0 + store.sum(ModType::Inc, s.rage_effect, &ctx, sink) / 100.0).max(0.0) * store.more(s.rage_effect, &ctx, sink);
-    let rage_effect_stacks =
+    let mut rage_effect_stacks =
         store.override_val(s.rage_effect, &ctx, sink).unwrap_or_else(|| (rage_stacks * rage_effect_mult + 1e-9).floor());
     let tailwind_stacks = if base.game == Game::Poe2 {
         if base.combat.tailwind_stacks > 0.0 {
@@ -1071,6 +1071,16 @@ fn calculate_hand<B: BreakdownSink>(
     if let Some(cond) = base.mana_burn_possible {
         let burns = mana > mana_reservations && store.sum(ModType::Base, s.tinctures_no_mana_burn, &ctx, sink) < 100.0;
         ctx.set_condition(cond, burns || store.flag(s.weeping_wounds_tinctures, &ctx));
+        let still_gains_rage = store.flag(s.can_gain_rage, &ctx) || store.sum(ModType::Base, s.rage_regen, &ctx, sink) > 0.0;
+        if gains_rage && !still_gains_rage {
+            gains_rage = false;
+            (rage_stacks, rage_effect_stacks) = (0.0, 0.0);
+            ctx.set_stat_value(s.mult_rage, 0.0);
+            ctx.set_stat_value(s.mult_rage_effect, 0.0);
+            if let Some(maximum) = base.maximum_rage {
+                ctx.set_condition(maximum, false);
+            }
+        }
     }
     ctx.set_stat_value(s.mana_reserved, mana_reserved);
 
@@ -3144,6 +3154,8 @@ fn calculate_hand<B: BreakdownSink>(
         gain.max(0.05) / (own * store.sum(ModType::Base, s.seal_count, &ctx, sink)).max(1e-9)
     } else if let Some((_, Some(time))) = seals {
         1.0 / time
+    } else if skill.used_on_death {
+        speed
     } else if let Some(time) = fuse_explosion_time {
         1.0 / time.max(1e-9)
     } else if let Some(time) = rule.as_ref().and_then(|rule| rule.hit_time) {
@@ -4763,6 +4775,7 @@ fn calculate_hand<B: BreakdownSink>(
                 crit_chance: crit_chance / 100.0,
                 hit_chance,
                 hit_rate: match skill.combined_speed {
+                    _ if skill.used_on_death => 0.0,
                     Some(shared) => hit_rate_for_dps * shared / speed.max(1e-9),
                     None if hit_rate_for_dps <= 0.0 && use_interval > 0.0 => 1.0 / use_interval,
                     None => hit_rate_for_dps,

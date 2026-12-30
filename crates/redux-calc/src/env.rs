@@ -466,6 +466,7 @@ pub struct SkillInput {
     pub cooldown_from_supports: bool,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
+    pub used_on_death: bool,
     #[serde(skip)]
     pub meta_trigger: Option<Box<crate::meta_trigger::MetaTrigger>>,
     #[serde(skip)]
@@ -662,6 +663,7 @@ impl Default for SkillInput {
             cooldown_from_supports: false,
             stored_uses: 1.0,
             trigger_rate: None,
+            used_on_death: false,
             meta_trigger: None,
             link_trigger: None,
             event_trigger: None,
@@ -946,8 +948,9 @@ impl CalcedBase {
             if let Some(rate) = link.rate(&base, build, skills, |source| stage(source).ok()) {
                 base.skill.trigger_rate = Some(rate);
                 base.skill.own_interval = link.own_interval();
+                base.skill.used_on_death = link.on_death();
                 base.skill.no_use_time = false;
-                base.skill.show_average = false;
+                base.skill.show_average = base.skill.used_on_death;
                 base.skill.cooldown = 0.0;
             }
         }
@@ -1043,6 +1046,7 @@ impl CalcedBase {
         let mut conquest = Conquest::default();
         let mut passive_effects = PassiveEffects::default();
         let mut granted_passives = rustc_hash::FxHashSet::default();
+        let mut keystones = KeystonesHeld::default();
         let mut held_effect = HeldEffect { focus: 0.0, wand_more: 1.0 };
 
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
@@ -1051,6 +1055,7 @@ impl CalcedBase {
                 spec.resolved_stat_lines(tree, ws, &build.class_name, &build.ascend_class_name);
             conquest = Conquest::find(build, spec, tree, bases);
             conquest.rewrite(&mut resolved_nodes);
+            keystones.take_allocated(&resolved_nodes, tree);
             let mut granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
             if build.game == Game::Poe1 {
                 let worn_lines = build.equipped_items().into_iter().flat_map(|(_, item)| item.all_mod_lines());
@@ -1140,6 +1145,7 @@ impl CalcedBase {
                 if let Some(repl_lines) = conqueror_of(node_id) {
                     if !conquered_keystones.contains(&repl_lines) {
                         conquered_keystones.push(repl_lines);
+                        keystones.take(repl_lines);
                         for &rline in repl_lines {
                             let parsed = parser.parse_line(rline, node_id);
                             mod_db.extend(parsed.mods);
@@ -1190,7 +1196,7 @@ impl CalcedBase {
                 }
                 idx_node += 1;
             }
-            let cluster_notables = apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut mod_db);
+            let cluster_notables = apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut keystones, &mut mod_db);
             let notable_stat = parser.named_multiplier("AllocatedNotable");
             for (_, count) in mastery_counts.iter_mut().filter(|(stat, _)| Some(*stat) == notable_stat) {
                 *count += cluster_notables as f64;
@@ -1425,13 +1431,15 @@ impl CalcedBase {
                     continue;
                 }
                 if let Some(ks) = tree.and_then(|t| t.keystone_by_name(text)) {
-                    for kline in &ks.stats {
+                    let lines = if keystones.take(&ks.stats) { ks.stats.as_slice() } else { &[] };
+                    for kline in lines {
                         let parsed = parser.parse_line(kline, 205_000 + ks.id);
                         mod_db.extend(parsed.mods);
                     }
                     continue;
                 }
                 if let Some(lines) = bases.and_then(|b| b.timeless.keystone_lines(text)) {
+                    let lines = if keystones.take(lines) { lines } else { &[] };
                     for line in lines {
                         mod_db.extend(parser.parse_line(line, 100_000 + item.id).mods);
                     }
@@ -1475,9 +1483,8 @@ impl CalcedBase {
                     None
                 };
                 let lower_text = text.to_ascii_lowercase();
-                if (lower_text.ends_with(" when in main hand") && !slot.starts_with("Weapon 1"))
-                    || (lower_text.ends_with(" when in off hand") && !slot.starts_with("Weapon 2"))
-                {
+                let only_in = |hand: &str| ["when", "while"].iter().any(|word| lower_text.ends_with(&format!(" {word} in {hand}")));
+                if only_in("main hand") && !slot.starts_with("Weapon 1") || only_in("off hand") && !slot.starts_with("Weapon 2") {
                     continue;
                 }
                 let (parse_target, socket_mult) = if let Some(prefix) = lower_text
@@ -1530,7 +1537,7 @@ impl CalcedBase {
                     if build.game == Game::Poe1 {
                         count_own_gems(&mut m, parser, build, skills, item, slot);
                     }
-                    if !count_own_jewels(&mut m, parser, &equipped, slot) {
+                    if !count_own_jewels(&mut m, parser, &equipped, slot) || !crate::gear_state::other_items_allow(&mut m, parser, &equipped, slot) {
                         continue;
                     }
                     if let (Some(generic), Some(hand)) = (generic_hand, slot_hand) {
@@ -1805,12 +1812,14 @@ impl CalcedBase {
                         continue;
                     }
                     if let Some(keystone) = tree.and_then(|t| t.keystone_by_name(text)) {
-                        for line in &keystone.stats {
+                        let lines = if keystones.take(&keystone.stats) { keystone.stats.as_slice() } else { &[] };
+                        for line in lines {
                             mod_db.extend(parser.parse_line(line, 205_000 + keystone.id).mods);
                         }
                         continue;
                     }
                     if let Some(lines) = bases.and_then(|b| b.timeless.keystone_lines(text)) {
+                        let lines = if keystones.take(lines) { lines } else { &[] };
                         for line in lines {
                             mod_db.extend(parser.parse_line(line, 205_000).mods);
                         }
@@ -2025,7 +2034,8 @@ impl CalcedBase {
                         .unwrap_or(line.text.trim());
                     match tree.and_then(|t| t.keystone_by_name(stripped)) {
                         Some(keystone) => {
-                            for stat in &keystone.stats {
+                            let lines = if keystones.take(&keystone.stats) { keystone.stats.as_slice() } else { &[] };
+                            for stat in lines {
                                 mod_db.extend(parser.parse_line(stat, 150_000 + flask.id).mods);
                             }
                         }
@@ -4504,6 +4514,7 @@ fn apply_poe1_cluster_jewels(
     tree: &PassiveTree,
     bases: Option<&ItemBaseIndex>,
     parser: &ModParser,
+    keystones: &mut KeystonesHeld,
     mod_db: &mut ModDb,
 ) -> usize {
     let mut notable_count = 0;
@@ -4521,7 +4532,7 @@ fn apply_poe1_cluster_jewels(
         let allocated = |position: u32| spec.allocated.contains(&(prefix + position));
         let cluster = ClusterLayout::read(jewel, size, tree, bases);
         if let Some(node) = cluster.keystone {
-            if allocated(0) {
+            if allocated(0) && keystones.take(&node.stats) {
                 add_node_stats(node, parser, mod_db);
             }
             continue;
@@ -4730,6 +4741,26 @@ fn set_support_colour_counts(
         for (kind, holds) in [("MostNumerous", most > 0 && count == most), ("Majority", majority)] {
             if let Some(cond) = parser.cond_id(&format!("{kind}{colour}SocketedSupports")) {
                 ctx.set_condition(cond, holds);
+            }
+        }
+    }
+}
+
+/// The keystones that already count, by their lines. A second source of one adds nothing.
+#[derive(Default)]
+struct KeystonesHeld(rustc_hash::FxHashSet<String>);
+
+impl KeystonesHeld {
+    fn take<T: AsRef<str>>(&mut self, lines: &[T]) -> bool {
+        let lines: Vec<&str> = lines.iter().map(AsRef::as_ref).collect();
+        lines.is_empty() || self.0.insert(lines.join("\n").to_ascii_lowercase())
+    }
+
+    fn take_allocated(&mut self, resolved: &[(u32, String)], tree: &PassiveTree) {
+        for group in resolved.chunk_by(|a, b| a.0 == b.0) {
+            if tree.node_by_id(group[0].0).is_some_and(|node| node.kind == redux_core::NodeKind::Keystone) {
+                let lines: Vec<&str> = group.iter().map(|(_, line)| line.as_str()).collect();
+                self.take(&lines);
             }
         }
     }

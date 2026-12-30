@@ -126,9 +126,6 @@ impl SwapBase {
         }
         let disabled = disabled_slots(&build);
         worn_slots(&mut build)?.retain(|slot, _| !disabled.contains(slot));
-        if attacks_with_off_hand_only(&build, change, bases) {
-            return Err(Error::InvalidData("only the off hand holds a weapon".into()));
-        }
         let socket = match change {
             ItemChange::Replace { slot, .. } => jewel_node(slot),
             ItemChange::Toggle { .. } => None,
@@ -329,17 +326,6 @@ fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Build {
 }
 
 pub(crate) const UNWORN_CHARM: &str = "Charm 0";
-
-fn attacks_with_off_hand_only(build: &Build, change: ItemChange, bases: Option<&ItemBaseIndex>) -> bool {
-    let ItemChange::Replace { slot, .. } = change else { return false };
-    let Some(set) = build.active_item_set_ref().filter(|_| build.game == Game::Poe1 && slot.starts_with("Weapon ")) else { return false };
-    let swap = if build.active_weapon_set() == 2 { " Swap" } else { "" };
-    let class = |hand: &str| {
-        let item = set.slots.get(&format!("{hand}{swap}")).and_then(|id| build.items.get(id))?;
-        bases.and_then(|bases| bases.for_item(item)).map(|base| base.item_class.as_str())
-    };
-    class("Weapon 1").is_none() && class("Weapon 2").is_some_and(|class| !matches!(class, "Shield" | "Quiver"))
-}
 
 fn jewel_node(slot: &str) -> Option<u32> {
     slot.strip_prefix("Jewel ").and_then(|node| node.parse().ok())

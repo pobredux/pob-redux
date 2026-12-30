@@ -1098,6 +1098,33 @@ pub(crate) fn has_life_line(slot: &str, item: &Item) -> bool {
     item.all_mod_lines().any(|l| counts_as_life_line(slot, &l.text.to_ascii_lowercase()))
 }
 
+/// Settles a condition on the other worn items, such as the one on Utula's Hunger. PoB names the item's own slot `{SlotName}` there.
+pub(crate) fn other_items_allow(
+    modifier: &mut redux_mods::Modifier,
+    parser: &ModParser,
+    equipped: &[(&str, &Item)],
+    own_slot: &str,
+) -> bool {
+    let looks_elsewhere = |test: &&redux_mods::ItemTest| {
+        test.slot.eq_ignore_ascii_case("{SlotName}") && matches!(test.kind, redux_mods::ItemTestKind::Text(_))
+    };
+    for test in parser.item_tests.iter().filter(looks_elsewhere) {
+        let is_test = |tag: &redux_mods::ModTag| matches!(tag, redux_mods::ModTag::Condition { id, .. } if *id == test.cond);
+        if !modifier.tags.iter().any(is_test) {
+            continue;
+        }
+        let counted = |slot: &str, item: &Item| {
+            slot != own_slot && !["Jewel", "Abyssal", "Flask", "Graft"].iter().any(|part| slot.contains(part)) && !item.base_name.ends_with("Jewel")
+        };
+        let mut others = equipped.iter().filter(|(slot, item)| counted(slot, item));
+        if others.any(|(slot, item)| item_matches(item, canonical_slot(slot), &test.kind) == test.neg) {
+            return false;
+        }
+        modifier.tags.retain(|tag| !is_test(tag));
+    }
+    true
+}
+
 fn item_matches(item: &Item, slot: &str, kind: &redux_mods::ItemTestKind) -> bool {
     use redux_mods::ItemTestKind::{Name, Rarity, Text};
     match kind {

@@ -36,6 +36,7 @@ enum LinkKind {
     Snipe,
     QueensDemand,
     CooldownOnly,
+    OnDeath,
     Allied { rate: f64 },
 }
 
@@ -471,6 +472,7 @@ impl LinkTrigger {
             {
                 LinkKind::CooldownOnly
             }
+            _ if is("SupportCastOnDeath") => LinkKind::OnDeath,
             _ if is("SupportAutomation") || is("SupportAutoexertion") => LinkKind::CooldownOnly,
             _ if is("SupportIntuitiveLink") => LinkKind::Allied { rate: config_number(build, "linkedSourceRate").unwrap_or(0.0) },
             _ if is("SupportBrandSupport") => LinkKind::Brand,
@@ -582,6 +584,10 @@ impl LinkTrigger {
         })
     }
 
+    pub(crate) fn on_death(&self) -> bool {
+        self.kind == LinkKind::OnDeath
+    }
+
     pub(crate) fn own_interval(&self) -> f64 {
         let own = self.fixed_cooldown.unwrap_or(self.own_cooldown / self.recovery);
         if self.ignores_ticks { own } else { up_to_tick(own) }
@@ -612,6 +618,8 @@ impl LinkTrigger {
         let cap = if cooldown > 0.0 { 1.0 / cooldown } else { f64::INFINITY };
         let simulate = |rate: f64, chance: f64| rotation_rate(&self.rotation, self.position, rate, chance) * self.rate_mult;
         match self.kind {
+            // PoB takes one death every 60,000 seconds.
+            LinkKind::OnDeath => return Some(self.recovery / 60_000.0),
             LinkKind::CooldownOnly => return cap.is_finite().then_some(cap),
             LinkKind::OnBlock => return cap.is_finite().then(|| simulate(cap, 100.0)),
             LinkKind::Focus { every } => return Some(1.0 / every),
@@ -794,7 +802,7 @@ impl LinkTrigger {
             LinkKind::Brand => eff.name == "Arcanist Brand",
             LinkKind::Snipe => eff.name == "Snipe",
             LinkKind::QueensDemand => eff.id == "QueensDemand",
-            LinkKind::Channelling { .. } | LinkKind::CooldownOnly | LinkKind::OnBlock | LinkKind::Focus { .. } | LinkKind::Allied { .. } => false,
+            LinkKind::Channelling { .. } | LinkKind::CooldownOnly | LinkKind::OnDeath | LinkKind::OnBlock | LinkKind::Focus { .. } | LinkKind::Allied { .. } => false,
         }
     }
 }

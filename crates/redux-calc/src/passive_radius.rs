@@ -145,8 +145,9 @@ pub(crate) fn poe1_supported_nodes(build: &Build, tree: &PassiveTree, bases: Opt
     let mut queue: Vec<NodeId> = kept.iter().copied().collect();
     // The tree data also joins the sockets inside a cluster to each other. Only the socketed cluster joins them.
     let in_cluster = |node: &&Node| node.expansion_jewel.is_some_and(|own| own.parent.is_some());
+    let leads_on = |node: &&Node| node.kind != NodeKind::Mastery && !in_cluster(node);
     while let Some(id) = queue.pop() {
-        let around = tree.node_by_id(id).filter(|node| !in_cluster(node)).into_iter().flat_map(|node| node.neighbors.iter().map(|&index| tree.node(index)));
+        let around = tree.node_by_id(id).filter(leads_on).into_iter().flat_map(|node| node.neighbors.iter().map(|&index| tree.node(index)));
         let on_tree = around.filter(|node| !in_cluster(node)).map(|node| node.id);
         for next in on_tree.chain(links.get(&id).into_iter().flatten().copied()) {
             if spec.allocated.contains(&next) && kept.insert(next) {
