@@ -55,6 +55,9 @@ fn hit<'a>(lists: &'a Lists, hand: Option<&str>) -> Option<Hit<'a>> {
 
 pub(super) fn hit_steps(lists: &Lists, hand: Option<&str>, name: &str) -> Option<Vec<String>> {
     let hit = hit(lists, hand)?;
+    if lists.of_minion && hit.is_poe2() && hit.parts.from_weapon && [hit.parts.base_multiplier, hit.parts.added_multiplier] != [1.0; 2] {
+        return None;
+    }
     let of_hand = |name: String| lists.actor.get(&hand.map_or_else(|| name.clone(), |hand| format!("{hand}.{name}")));
     match name.strip_suffix("EffMult") {
         Some(ty) => {

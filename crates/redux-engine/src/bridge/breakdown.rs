@@ -10,6 +10,7 @@ use super::calcs::{at, counts_for, reading_context};
 use super::steps::steps;
 use super::tables;
 use super::Handler;
+use crate::outputs::CalcedView;
 use crate::{ActorOutputs, ReduxEngine};
 
 pub const METHODS: &[(&str, Handler)] = &[
@@ -18,17 +19,47 @@ pub const METHODS: &[(&str, Handler)] = &[
     ("stat_breakdown", Handler::Overlay(sidebar_breakdown)),
 ];
 
+/// Whose numbers PoB explains.
+enum Shown {
+    Player,
+    Minion(Box<(CalcedBase, ActorOutputs)>),
+}
+
+impl Shown {
+    /// `None` when the engine cannot tell or did not calculate the one that is shown.
+    fn of(engine: &ReduxEngine, build: &Build, view: &CalcedView, asks_for_minion: bool) -> Option<Self> {
+        let chosen = calcs_show_minion(build);
+        if !asks_for_minion && !chosen {
+            return Some(Self::Player);
+        }
+        // A mercenary can have a minion of its own, which PoB can show too.
+        if view.base.minion.as_ref().is_some_and(|minion| minion.mercenary && !asks_for_minion) {
+            return None;
+        }
+        match engine.minion_of(view) {
+            Some(minion) => Some(Self::Minion(Box::new(minion))),
+            None if asks_for_minion => None,
+            None => Some(Self::Player),
+        }
+    }
+
+    fn lists<'a>(&'a self, engine: &'a ReduxEngine, build: &'a Build, view: &'a CalcedView) -> Lists<'a> {
+        match self {
+            Self::Player => Lists { engine, build, base: &view.base, actor: &view.outputs.player, of_minion: false },
+            Self::Minion(minion) => Lists { engine, build, base: &minion.0, actor: &minion.1, of_minion: true },
+        }
+    }
+}
+
 fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
     let build = engine.current_build()?;
-    if params["actor"] == "minion" || calcs_show_minion(&build) {
-        return Ok(answer);
-    }
     let build = match calcs_tab(&build) {
         CalcsTab::Own(own) => *own,
         _ => build,
     };
     let view = engine.calcs_view()?;
-    let lists = Lists { engine, build: &build, base: &view.base, actor: &view.outputs.player };
+    let Some(shown) = Shown::of(engine, &build, &view, params["actor"] == "minion") else { return Ok(answer) };
+    let lists = shown.lists(engine, &build, &view);
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     // Section numbers count the skill picker, which the layout file does not list.
     let section = params["section"].as_u64().and_then(|index| grid.sections.get(usize::try_from(index).ok()?.checked_sub(2)?));
@@ -45,11 +76,9 @@ fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) 
 
 fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
     let build = engine.current_build()?;
-    if params["actor"] == "minion" || answer["actor"] == "minion" || calcs_show_minion(&build) {
-        return Ok(answer);
-    }
     let view = engine.sidebar_view()?;
-    let lists = Lists { engine, build: &build, base: &view.base, actor: &view.outputs.player };
+    let Some(shown) = Shown::of(engine, &build, &view, params["actor"] == "minion" || answer["actor"] == "minion") else { return Ok(answer) };
+    let lists = shown.lists(engine, &build, &view);
     write_parts(&lists, &mut answer);
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     let cells = grid.sections.iter().flat_map(|section| &section.parts).flat_map(|part| &part.rows).flat_map(|row| &row.cells);
@@ -61,13 +90,13 @@ fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) ->
 #[cfg(test)]
 pub(crate) fn shown_steps(engine: &ReduxEngine, key: &str) -> Option<Vec<String>> {
     let view = engine.sidebar_view().unwrap();
-    steps(&Lists { engine, build: &engine.current_build().unwrap(), base: &view.base, actor: &view.outputs.player }, key)
+    steps(&Lists { engine, build: &engine.current_build().unwrap(), base: &view.base, actor: &view.outputs.player, of_minion: false }, key)
 }
 
 #[cfg(test)]
 pub(crate) fn shown_table(engine: &ReduxEngine, key: &str) -> Option<Vec<Value>> {
     let view = engine.sidebar_view().unwrap();
-    tables::rows(&Lists { engine, build: &engine.current_build().unwrap(), base: &view.base, actor: &view.outputs.player }, key)
+    tables::rows(&Lists { engine, build: &engine.current_build().unwrap(), base: &view.base, actor: &view.outputs.player, of_minion: false }, key)
 }
 
 fn is_modifier_table(section: &Value) -> bool {
@@ -168,7 +197,7 @@ fn leads_to(source: u32, origin: Origin) -> bool {
         (200_000..300_000, Origin::Tree(node)) => PASSIVE_STARTS.iter().any(|start| start + node == source),
         (200_000..300_000, Origin::Item(item)) => JEWEL_STARTS.iter().any(|start| start + item == source),
         (200_000..300_000, _) => false,
-        (300_000..450_000, _) => origin == Origin::Skill,
+        (300_000..450_000 | 500_000..550_000, _) => origin == Origin::Skill,
         _ => origin == Origin::Other,
     }
 }
@@ -190,6 +219,7 @@ pub(super) struct Lists<'a> {
     pub(super) build: &'a Build,
     pub(super) base: &'a CalcedBase,
     pub(super) actor: &'a ActorOutputs,
+    pub(super) of_minion: bool,
 }
 
 /// How PoB looks up modifiers for damage over time.
@@ -352,6 +382,9 @@ impl Lists<'_> {
 
     /// What the campaign takes away, and what levels and dexterity give.
     fn added_by_level(&self, name: &str) -> Option<[f64; 2]> {
+        if self.of_minion {
+            return None;
+        }
         let base = self.base;
         let accuracy = if base.game == Game::Poe2 { 6.0 } else { 2.0 };
         match name {

@@ -20,8 +20,8 @@ pub(super) fn rows(lists: &Lists, key: &str) -> Option<Vec<Value>> {
             .collect(),
         "totalTakenHit" => DAMAGE_TYPES.iter().map(|ty| after_mitigation(lists, ty)).collect(),
         "TotalBuildDegen" | "NetLifeRegen" | "NetManaRegen" | "NetEnergyShieldRegen" => degen_rows(lists, key),
-        "LifeReserved" | "ManaReserved" | "SpiritReserved" => reservation_rows(lists, key),
-        "LifeReservationEfficiency" | "ManaReservationEfficiency" => efficiency_rows(lists, key),
+        "LifeReserved" | "ManaReserved" | "SpiritReserved" if !lists.of_minion => reservation_rows(lists, key),
+        "LifeReservationEfficiency" | "ManaReservationEfficiency" if !lists.of_minion => efficiency_rows(lists, key),
         _ if key.ends_with("BuildDegen") => degen_rows(lists, key),
         _ if key.ends_with("MaximumHitTaken") => max_hit_rows(lists, key),
         _ if key.contains("LeechBase") => {

@@ -2,12 +2,13 @@ use std::sync::Arc;
 
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
+use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, ModType, NoopBreakdown, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
 use crate::bridge::ailment_steps::Ailment;
 use crate::derived::{derived, leech, status_numbers, statuses, Status};
 use crate::leech::{Hands, Leech};
+use crate::saved_numbers::saved_numbers;
 
 /// Every calculated number the native engine can stand behind, under PoB's output names.
 #[derive(Clone, Debug, Default)]
@@ -204,6 +205,42 @@ pub(crate) struct CalcedView {
     pub base: Arc<CalcedBase>,
     pub out: CalcOutput,
     pub outputs: Outputs,
+    pub chosen: Chosen,
+    /// What the minion's calculation recorded.
+    pub minion: Option<Box<RecordingBreakdown>>,
+}
+
+impl CalcedView {
+    /// The minion as the Calcs tab shows it, with everything that applies to it.
+    pub(crate) fn minion(&self, names: &ModParser) -> Option<(CalcedBase, ActorOutputs)> {
+        let recorded = self.minion.as_deref()?;
+        let known = self.outputs.minion.as_ref()?;
+        let mut base = self.base.minion.as_ref()?.base.clone();
+        base.mod_db = recorded.modifiers.as_deref()?.clone();
+        let mut minion = ActorOutputs::new(recorded, base.skill.is_attack, names);
+        minion.own.extend(&known.own);
+        add_missing(&mut minion.own, &saved_numbers(base.game, self.out.minion.as_deref()?, None).player);
+        for name in FULL_DPS.iter().chain(WITHHELD_MINION) {
+            minion.own.remove(name);
+        }
+        minion.forget_heavy_stun();
+        minion.buildup.clear();
+        let derived = derived(&base, &minion, names, false);
+        add_missing(&mut minion.own, &derived);
+        for name in WITHHELD_MINION.iter().chain(WITHHELD_MINION_VIEW) {
+            minion.own.remove(name);
+        }
+        minion.own.extend([("CurrentChill", 0.0), ("CurrentShock", 0.0)]);
+        minion.add_leech(&base, recorded, names);
+        minion.add_statuses(&base, recorded, names, self.chosen.only_crits);
+        let (player, context) = (self.base.mod_db.overlay(&[]), self.outputs.player.context.as_ref()?);
+        let from_player = |status: &Status| {
+            let name = format!("Enemy:Self{}Chance", status.kind.name);
+            names.resolve_pob_stat(&name, None).iter().any(|&stat| player.sum(ModType::Base, stat, context, &mut NoopBreakdown) != 0.0)
+        };
+        minion.statuses.iter_mut().for_each(|hand| hand.retain(|status| !from_player(status)));
+        Some((base, minion))
+    }
 }
 
 const FULL_DPS: &[&str] = &["FullDPS", "FullDotDPS"];
@@ -213,6 +250,9 @@ const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
 /// PoB counts a chill from the configuration in an order the engine does not follow.
 const WITHHELD_IF_CHILLED: &[&str] = &["EHPSurvivalTime", "enemySkillTime", "CurrentChill"];
 const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
+/// PoB counts these another way for a minion than for the player.
+const WITHHELD_MINION_VIEW: &[&str] =
+    &["enemySkillTime", "Mana", "ManaUnreserved", "ManaRegenRecovery", "NetManaRegen", "SelfStunChance", "StunAvoidChance", "StunDuration", "BlockDuration"];
 
 fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {
     for &(name, value) in saved {

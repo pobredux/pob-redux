@@ -60,6 +60,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
                 format!("= {damage:.1}"),
             ])
         }
+        "Accuracy" if lists.of_minion => None,
         "Accuracy" => {
             let names = ["Accuracy", "StepAccuracyVersusEnemy", "StepAccuracyBase", "StepAccuracyIncreased", "StepAccuracyMore"];
             let [total, versus_enemy, base, increased, more] = names.map(of_hand);
