@@ -9060,9 +9060,11 @@ end
 M.compare_with_outputs = function(p)
 	ensureBuild()
 	local count, usesFullDps = 0, M._compare.usesFullDps(build.calcsTab.mainOutput)
-	return M._compare.run(function(_, useFullDPS)
+	local calculator = M._compare.pobCalculator()
+	return M._compare.run(function(override, useFullDPS)
 		count = count + 1
-		local output = __swaps[count]
+		-- Turning a flask on or off moves no item, so PoB's calculator makes the whole change.
+		local output = __swaps[count] or calculator(override, useFullDPS)
 		return setmetatable({}, { __index = function(_, stat)
 			if type(stat) == "string" and stat:find("^Spec:") then return nil end
 			if (stat == "FullDPS" or stat == "FullDotDPS") and (useFullDPS == false or not usesFullDps) then return nil end

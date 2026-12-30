@@ -869,15 +869,28 @@ fn sort_table_rows(answer: &mut Value) {
 }
 
 /// PoB's answer written from its numbers after each change is really made, or null when it cannot make or undo one.
-fn answer_after_swaps(engine: &pob_engine::EngineHandle, method: &str, params: &Value) -> Result<Value, pob_engine::Error> {
+fn answer_after_swaps(engine: &pob_engine::EngineHandle, method: &str, params: &Value, reload: &dyn Fn() -> Result<(), pob_engine::Error>) -> Result<Value, pob_engine::Error> {
     let asked = engine.call("compare_requests", json!({ "method": method, "params": params }))?.result;
     let stats = ["Life", "EnergyShield", "TotalEHP", "CombinedDPS", "Str", "Dex", "Int"].map(lua_string).join(",");
     engine.eval("__swaps = {}")?;
     for request in asked["requests"].as_array().into_iter().flatten() {
-        let Some(slot) = request["slot"].as_str().filter(|_| request["toggle"] != true) else { return Ok(Value::Null) };
+        if request["toggle"] == true {
+            engine.eval("__swaps[#__swaps + 1] = false")?;
+            continue;
+        }
+        let Some(slot) = request["slot"].as_str() else { return Ok(Value::Null) };
         let raw = request["raw"].as_str().map_or("nil".into(), lua_string);
-        let got = engine.eval(&format!("return (function(...)\n{}\nend)({{{stats}}},{},{raw})", include_str!("swap_check.lua"), lua_string(slot)))?;
-        if !got["error"].is_null() || got["before"] != got["restored"] || got["before"]["skill"] != got["real"]["skill"] {
+        let check = |change: &str| engine.eval(&format!("return (function(...)\n{}\nend)({{{stats}}}{change})", include_str!("swap_check.lua")));
+        let got = check(&format!(",{},{raw}", lua_string(slot)))?;
+        if got["before"] != got["restored"] {
+            engine.eval("__kept = { __swaps, __swapped }")?;
+            reload()?;
+            engine.eval("__swaps, __swapped = __kept[1], __kept[2]")?;
+            if check("")?["before"] != got["before"] {
+                return Ok(Value::Null);
+            }
+        }
+        if !got["error"].is_null() || got["before"]["skill"] != got["real"]["skill"] {
             return Ok(Value::Null);
         }
         engine.eval("__swaps[#__swaps + 1] = __swapped")?;
@@ -988,7 +1001,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                                 let mut left = Vec::new();
                                 let mut settled = false;
                                 if o.real && !diffs.is_empty() {
-                                    let real = answer_after_swaps(&engine, &o.method, &params).unwrap_or_default();
+                                    let real = answer_after_swaps(&engine, &o.method, &params, &|| load_stage(&engine, stage, &corpus_dir)).unwrap_or_default();
                                     if real.is_null() {
                                         row.unsettled += 1;
                                         let _ = load_stage(&engine, stage, &corpus_dir);
