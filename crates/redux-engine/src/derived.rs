@@ -3,7 +3,7 @@ use std::ops::Range;
 use redux_calc::CalcedBase;
 use redux_core::Game;
 use redux_mods::store::{LayeredModStore, BUFF_SOURCES, SKILL_SOURCES};
-use redux_mods::{BonusScope, EvalContext, KeywordFlags, ModFlags, ModParser, ModType};
+use redux_mods::{BonusScope, EvalContext, ModFlags, ModParser, ModType};
 
 use crate::ActorOutputs;
 
@@ -271,10 +271,9 @@ impl Character<'_> {
 }
 
 pub(crate) fn derived(base: &CalcedBase, known: &ActorOutputs, names: &ModParser, has_darkness_gem: bool) -> Vec<(&'static str, f64)> {
-    let Some(context) = &known.context else { return Vec::new() };
+    let (Some(context), Some(own)) = (&known.context, &known.character_context) else { return Vec::new() };
     let main_skill = Character { names, store: base.mod_db.overlay(&[]), context: context.clone(), known, for_skill: true };
-    let context = EvalContext { flags: ModFlags::empty(), keyword_flags: KeywordFlags::empty(), ..context.clone() };
-    let character = Character { names, store: base.mod_db.overlay(&[]), context, known, for_skill: false };
+    let character = Character { names, store: base.mod_db.overlay(&[]), context: own.clone(), known, for_skill: false };
     let mut out = Vec::new();
     charges(&character, base.game, &mut out);
     flasks(&character, base.game, &mut out);
@@ -395,7 +394,8 @@ fn avoidance(c: &Character, game: Game, out: &mut Found) {
     let over = |total: f64, cap: f64| (total - cap).max(0.0);
     out.push(("AttackDodgeChanceOverCap", over(c.base("AttackDodgeChance"), 75.0)));
     let cap = c.fixed("SpellDodgeChanceMax").unwrap_or_else(|| 75.0 + c.base("SpellDodgeChanceMax"));
-    out.push(("SpellDodgeChanceOverCap", over(c.base("SpellDodgeChance"), cap)));
+    let converted = if c.flag("ConvertSpellSuppressionToSpellDodge") { c.base("SpellSuppressionChance") / 2.0 } else { 0.0 };
+    out.push(("SpellDodgeChanceOverCap", over(c.base("SpellDodgeChance") + converted, cap)));
     out.push(("AvoidProjectilesChance", c.base("AvoidProjectilesChance").min(75.0)));
     out.push(("BlindAvoidChance", if c.flag("BlindImmune") { 100.0 } else { c.base("AvoidBlind").min(100.0) }));
     out.push(("CritExtraDamageReduction", c.base("ReduceCritExtraDamage").min(100.0)));
@@ -525,7 +525,7 @@ fn stun(c: &Character, base: &CalcedBase, out: &mut Found) {
     }
 
     let mut not_avoided = if c.flag("StunImmune") { 0.0 } else { 100.0 - c.base("AvoidStun").min(100.0) };
-    if shield > c.known("totalTakenHit") && !c.flag("EnergyShieldProtectsMana") {
+    if shield > c.known("totalTakenHit") && (game == Game::Poe2 || !c.flag("EnergyShieldProtectsMana")) {
         not_avoided *= 0.5;
     }
     if game == Game::Poe2 && c.flag("DeflectedHitsCannotLightStun") {

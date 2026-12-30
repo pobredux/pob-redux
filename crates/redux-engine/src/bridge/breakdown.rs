@@ -1,5 +1,5 @@
 use redux_calc::CalcedBase;
-use redux_core::{calcs_match_sidebar, calcs_show_minion, Error, Game, Result};
+use redux_core::{calcs_show_minion, Error, Game, Result};
 use redux_data::CalcSource;
 use redux_mods::store::SKILL_SOURCES;
 use redux_mods::{BonusScope, ModType, StatId};
@@ -20,9 +20,8 @@ fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) 
     if params["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
         return Ok(answer);
     }
-    if !calcs_match_sidebar(&engine.current_build()?) {
-        return Err(Error::Backend("the Calcs tab shows another skill or other buffs than the sidebar".into()));
-    }
+    let view = engine.calcs_view()?;
+    let lists = Lists { engine, base: &view.base, actor: &view.outputs.player };
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     // Section numbers count the skill picker, which the layout file does not list.
     let section = params["section"].as_u64().and_then(|index| grid.sections.get(usize::try_from(index).ok()?.checked_sub(2)?));
@@ -33,9 +32,9 @@ fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) 
     if let Some(cell) = cell {
         let mut keys = cell.sources.iter().filter_map(|source| source.breakdown.as_deref());
         if let (Some(key), None) = (keys.next(), keys.next()) {
-            write_steps(engine, &mut answer, key)?;
+            write_steps(&lists, &mut answer, key);
         }
-        mark_tables(engine, &mut answer, &cell.sources)?;
+        mark_tables(&lists, &mut answer, &cell.sources);
     }
     Ok(answer)
 }
@@ -44,13 +43,15 @@ fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) ->
     if params["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
         return Ok(answer);
     }
+    let view = engine.sidebar_view()?;
+    let lists = Lists { engine, base: &view.base, actor: &view.outputs.player };
     if let Some(key) = params["stat"].as_str() {
-        write_steps(engine, &mut answer, key)?;
+        write_steps(&lists, &mut answer, key);
     }
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     let cells = grid.sections.iter().flat_map(|section| &section.parts).flat_map(|part| &part.rows).flat_map(|row| &row.cells);
     let sources: Vec<CalcSource> = cells.flat_map(|cell| &cell.sources).cloned().collect();
-    mark_tables(engine, &mut answer, &sources)?;
+    mark_tables(&lists, &mut answer, &sources);
     Ok(answer)
 }
 
@@ -58,45 +59,38 @@ fn is_modifier_table(section: &Value) -> bool {
     section["type"] == "table" && section["cols"][0]["key"] == "displayValue"
 }
 
-fn write_steps(engine: &ReduxEngine, answer: &mut Value, key: &str) -> Result<()> {
+fn write_steps(lists: &Lists, answer: &mut Value, key: &str) {
     let mut texts = answer["sections"].as_array_mut().into_iter().flatten().filter(|section| section["type"] == "text");
-    let (Some(text), None) = (texts.next(), texts.next()) else { return Ok(()) };
-    let outputs = engine.outputs()?;
-    engine.with_base(|base| {
-        if let Some(lines) = steps(&Lists { engine, base, actor: &outputs.player }, key) {
-            text["lines"] = json!(lines);
-            text["native"] = json!(true);
-        }
-    })
+    let (Some(text), None) = (texts.next(), texts.next()) else { return };
+    if let Some(lines) = steps(lists, key) {
+        text["lines"] = json!(lines);
+        text["native"] = json!(true);
+    }
 }
 
 /// A list counts as native when the engine finds the same modifiers from the same places, and no others.
-fn mark_tables(engine: &ReduxEngine, answer: &mut Value, sources: &[CalcSource]) -> Result<()> {
-    let outputs = engine.outputs()?;
+fn mark_tables(lists: &Lists, answer: &mut Value, sources: &[CalcSource]) {
     let sources: Vec<&CalcSource> = sources.iter().filter(|source| !source.mod_names.is_empty()).collect();
     let named = |source: &CalcSource| {
-        source.mod_names.len() > 1 && source.mod_names.iter().all(|name| engine.stats_named(name).len() < 2)
+        source.mod_names.len() > 1 && source.mod_names.iter().all(|name| lists.engine.stats_named(name).len() < 2)
     };
-    engine.with_base(|base| {
-        let lists = Lists { engine, base, actor: &outputs.player };
-        let mut known: Vec<Option<Vec<Row>>> = Vec::new();
-        for table in answer["sections"].as_array_mut().into_iter().flatten().filter(|section| is_modifier_table(section)) {
-            let typed = table["cols"][0]["right"] == true;
-            let Some(shown) = shown_rows(table) else { continue };
-            let found = sources.iter().enumerate().any(|(at, source)| {
-                if source.mod_type.is_some() != typed {
-                    return false;
-                }
-                while known.len() <= at {
-                    known.push(lists.rows(sources[known.len()]));
-                }
-                known[at].as_deref().is_some_and(|rows| same_rows(rows, &shown, named(source)))
-            });
-            if found {
-                table["native"] = json!(true);
+    let mut known: Vec<Option<Vec<Row>>> = Vec::new();
+    for table in answer["sections"].as_array_mut().into_iter().flatten().filter(|section| is_modifier_table(section)) {
+        let typed = table["cols"][0]["right"] == true;
+        let Some(shown) = shown_rows(table) else { continue };
+        let found = sources.iter().enumerate().any(|(at, source)| {
+            if source.mod_type.is_some() != typed {
+                return false;
             }
+            while known.len() <= at {
+                known.push(lists.rows(sources[known.len()]));
+            }
+            known[at].as_deref().is_some_and(|rows| same_rows(rows, &shown, named(source)))
+        });
+        if found {
+            table["native"] = json!(true);
         }
-    })
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -202,7 +196,7 @@ impl Lists<'_> {
         for (name, stat) in read {
             for &ty in types {
                 let mut add = |value: f64, source: u32| rows.push(Row { name: name.clone(), ty, value, source });
-                store.for_each_matching(stat, ty, &context, |value, from| {
+                store.for_each_matching(stat, ty, context, |value, from| {
                     if value != 0.0 && counts_for(name, from) && (of_skill || !SKILL_SOURCES.contains(&from)) {
                         add(value, from);
                     }

@@ -1,0 +1,185 @@
+use std::path::Path;
+use std::sync::{Mutex, OnceLock};
+
+use redux_core::{EngineBackend, Game};
+use serde_json::json;
+
+use crate::ReduxEngine;
+use crate::outputs::ActorOutputs;
+
+fn engine(game: Game) -> Option<&'static Mutex<ReduxEngine>> {
+    static ENGINES: [OnceLock<Option<Mutex<ReduxEngine>>>; 2] = [OnceLock::new(), OnceLock::new()];
+    let (slot, tree, data) = match game {
+        Game::Poe1 => (0, "src-tauri/resources/pob1/TreeData/3_30/tree.json", "pob1"),
+        Game::Poe2 => (1, "trees/poe2/1_0/tree.json", "pob"),
+    };
+    let booted = ENGINES[slot].get_or_init(|| {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let bases = root.join("src-tauri/resources").join(data).join("Data/Bases");
+        bases.is_dir().then(|| Mutex::new(ReduxEngine::boot_from_tree_and_bases(game, &root.join(tree), Some(&bases)).unwrap()))
+    });
+    booted.as_ref()
+}
+
+#[derive(Default)]
+struct Sample<'a> {
+    game: Option<Game>,
+    lines: &'a [&'a str],
+    items: &'a str,
+    slots: &'a str,
+    gems: &'a str,
+    config: &'a str,
+    skill: usize,
+}
+
+impl Sample<'_> {
+    fn outputs(&self) -> Option<ActorOutputs> {
+        let game = self.game.unwrap_or(Game::Poe2);
+        let engine = engine(game)?.lock().unwrap_or_else(|broken| broken.into_inner());
+        let (root, class) = if game == Game::Poe1 { ("PathOfBuilding", "Scion") } else { ("PathOfBuilding2", "Warrior") };
+        let ring = format!("Rarity: RARE\nTest Loop\nIron Ring\nItem Level: 80\nImplicits: 0\n{}", self.lines.join("\n"));
+        let xml = format!(
+            r#"<{root}><Build level="90" className="{class}" mainSocketGroup="1"/>
+<Skills activeSkillSet="1"><SkillSet id="1"><Skill enabled="true" mainActiveSkill="{skill}">{gems}</Skill></SkillSet></Skills>
+<Items activeItemSet="1"><Item id="1">{ring}</Item>{items}<ItemSet id="1"><Slot name="Ring 1" itemId="1"/>{slots}</ItemSet></Items>
+<Config>{config}</Config></{root}>"#,
+            skill = self.skill.max(1),
+            gems = self.gems,
+            items = self.items,
+            slots = self.slots,
+            config = self.config,
+        );
+        engine.call("load_build_xml", &json!({ "xml": xml })).unwrap();
+        Some(engine.sidebar_view().unwrap().outputs.player.clone())
+    }
+
+    fn shows(&self, name: &str, expected: f64) {
+        let Some(outputs) = self.outputs() else { return };
+        let shown = outputs.get(name).unwrap_or(f64::NAN);
+        assert!((shown - expected).abs() < 1e-6, "{name}: {shown} instead of {expected}");
+    }
+}
+
+const POE1: Option<Game> = Some(Game::Poe1);
+
+#[test]
+fn damage_over_time_ignores_reduction_fixed_at_zero() {
+    let lines = ["15% additional Physical Damage Reduction", "Physical Damage Reduction is zero"];
+    Sample { game: POE1, lines: &lines[..1], ..Default::default() }.shows("PhysicalTakenDotMult", 0.85);
+    Sample { game: POE1, lines: &lines, ..Default::default() }.shows("PhysicalTakenDotMult", 1.0);
+}
+
+#[test]
+fn suppression_turned_into_dodge_counts_over_the_cap() {
+    let lines = [
+        "+180% chance to Suppress Spell Damage",
+        "Modifiers to Chance to Suppress Spell Damage instead apply to Chance to Dodge Spell Hits at 50% of their Value",
+    ];
+    Sample { game: POE1, lines: &lines, ..Default::default() }.shows("SpellDodgeChanceOverCap", 15.0);
+}
+
+#[test]
+fn absorption_charges_leave_no_power_charges_to_spend() {
+    let config = r#"<Input name="usePowerCharges" boolean="true"/>"#;
+    Sample { game: POE1, config, ..Default::default() }.shows("RemovablePowerCharges", 3.0);
+    let lines = ["Gain Absorption Charges instead of Power Charges", "Count as having maximum number of Power Charges"];
+    Sample { game: POE1, lines: &lines, config, ..Default::default() }.shows("RemovablePowerCharges", 0.0);
+}
+
+#[test]
+fn reduced_fire_resistance_carries_over_to_the_shared_elements() {
+    let lines = [
+        "+200% to Fire Resistance",
+        "50% reduced Fire Resistance",
+        "Modifiers to Fire Resistance also apply to Cold and Lightning Resistances at 50% of their Value",
+    ];
+    Sample { game: POE1, lines: &lines, ..Default::default() }.shows("ColdResist", 30.0);
+}
+
+#[test]
+fn quick_guard_avoids_bleeding() {
+    let gems = r#"<Gem gemId="Metadata/Items/Gems/SkillGemQuickGuard" skillId="QuickGuard" nameSpec="Vigilant Strike" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#;
+    Sample { game: POE1, gems, ..Default::default() }.shows("BleedAvoidChance", 100.0);
+}
+
+#[test]
+fn eldritch_battery_does_not_count_energy_shield_twice() {
+    let lines = ["20% of maximum Life Converted to Energy Shield", "+500 to maximum Mana", "100% of Damage is taken from Mana before Life"];
+    let plain = Sample { lines: &lines, ..Default::default() }.outputs();
+    let with = ["Eldritch Battery"].iter().chain(&lines).copied().collect::<Vec<_>>();
+    let battery = Sample { lines: &with, ..Default::default() }.outputs();
+    let (Some(plain), Some(battery)) = (plain, battery) else { return };
+    assert!(battery.get("EnergyShieldRecoveryCap") > Some(0.0));
+    assert_eq!(plain.get("PhysicalTotalPool"), battery.get("PhysicalTotalPool"));
+}
+
+#[test]
+fn geofris_sanctuary_has_no_energy_shield_of_its_own() {
+    let items = "<Item id=\"2\">Rarity: UNIQUE\nGeofri's Sanctuary\nRevered Vestments\nQuality: 20\nImplicits: 0\nZealot's Oath</Item>";
+    let slots = r#"<Slot name="Body Armour" itemId="2"/>"#;
+    Sample { items, slots, ..Default::default() }.shows("Gear:EnergyShield", 0.0);
+}
+
+const MACE: &str = "<Item id=\"2\">Rarity: RARE\nTest Song\nWooden Club\nItem Level: 80\nImplicits: 0\nACCURACY</Item>";
+const MAIN_HAND: &str = r#"<Slot name="Weapon 1" itemId="2"/>"#;
+
+#[test]
+fn damage_from_weapon_accuracy_is_rounded_up() {
+    let lines = ["Attacks using your Weapons have Added Physical Damage equal to 25% of the Accuracy Rating on the Weapon"];
+    let gems = r#"<Gem gemId="Metadata/Items/Gems/SkillGemBoneshatter" skillId="BoneshatterPlayer" nameSpec="Boneshatter" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#;
+    let least = |accuracy: u32| {
+        let items = MACE.replace("ACCURACY", &format!("+{accuracy} to Accuracy Rating"));
+        let shown = Sample { lines: &lines, items: &items, slots: MAIN_HAND, gems, ..Default::default() }.outputs()?;
+        shown.get("MainHand.PhysicalMin")
+    };
+    let (Some(rounded), Some(whole), Some(next)) = (least(169), least(172), least(173)) else { return };
+    assert!(rounded > 0.0);
+    assert_eq!(rounded, whole);
+    assert!(next > whole);
+}
+
+#[test]
+fn a_support_that_adds_glory_counts_as_a_recent_glory_skill() {
+    let lines = ["+15 maximum Rage if you've used a Skill that Requires Glory in the past 20 seconds", "Gain 1 Rage on Melee Hit"];
+    let strike = r#"<Gem gemId="Metadata/Items/Gems/SkillGemBoneshatter" skillId="BoneshatterPlayer" nameSpec="Boneshatter" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#;
+    let supported = format!(r#"{strike}<Gem gemId="ZERPHI" skillId="SupportZerphisLegacyPlayer" nameSpec="Zerphi's Infamy" level="1" quality="0" enabled="true" enableGlobal1="true"/>"#);
+    let items = MACE.replace("ACCURACY", "+10 to Strength");
+    let rage = |gems: &str| Sample { lines: &lines, items: &items, slots: MAIN_HAND, gems, ..Default::default() }.outputs()?.get("MaximumRage");
+    let (Some(plain), Some(glory)) = (rage(strike), rage(&supported)) else { return };
+    assert_eq!(glory, plain + 15.0);
+}
+
+fn gem(id: &str, skill: &str, quality: u32) -> String {
+    format!(r#"<Gem gemId="Metadata/Items/Gems/SkillGem{id}" skillId="{skill}" nameSpec="{id}" level="20" quality="{quality}" enabled="true" enableGlobal1="true" enableGlobal2="true"/>"#)
+}
+
+#[test]
+fn a_spell_cast_while_channelling_is_not_cast_by_the_player() {
+    let lines = ["If you've Cast a Spell Recently, you and nearby Allies have +10% Chance to Block Spell Damage"];
+    let block = |gems: &str| Sample { game: POE1, lines: &lines, gems, ..Default::default() }.outputs()?.get("SpellBlockChance");
+    let own = gem("VolatileDead", "VolatileDead", 0);
+    let triggered = [gem("SupportCastWhileChannelling", "SupportCastWhileChannelling", 0), own.clone(), gem("Cyclone", "Cyclone", 0)].concat();
+    let (Some(own), Some(triggered)) = (block(&own), block(&triggered)) else { return };
+    assert_eq!([own, triggered], [10.0, 0.0]);
+}
+
+#[test]
+fn a_skill_from_a_support_has_the_quality_of_the_support() {
+    let gems = [gem("Despair", "DespairPlayer", 20), gem("DoedresUndoingSupport", "SupportDoedresUndoingPlayer", 0)].concat();
+    Sample { gems: &gems, ..Default::default() }.shows("GemQuality", 20.0);
+    Sample { gems: &gems, skill: 2, ..Default::default() }.shows("GemQuality", 0.0);
+}
+
+#[test]
+fn lightning_tendrils_list_their_stronger_pulses() {
+    let gems = gem("LightningTendrilsAltX", "LightningTendrilsAltX", 0);
+    let Some(shown) = (Sample { game: POE1, gems: &gems, ..Default::default() }).outputs() else { return };
+    assert!(shown.inherent.iter().any(|bonus| bonus.source == "Average Pulse Damage" && bonus.value > 0.0));
+}
+
+#[test]
+fn efficiency_of_one_herald_is_not_the_efficiency_of_every_skill() {
+    let lines = ["Herald of Agony has 39% increased Mana Reservation Efficiency", "10% increased Mana Reservation Efficiency of Skills"];
+    let gems = gem("HeraldOfAgony", "HeraldOfAgony", 0);
+    Sample { game: POE1, lines: &lines, gems: &gems, ..Default::default() }.shows("ManaReservationEfficiency", 10.0);
+}

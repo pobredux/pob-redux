@@ -80,7 +80,7 @@ fn life_with_mana(c: &Character, game: Game, mind: f64, bypass: f64) -> f64 {
     }
     let mana = c.known("ManaUnreserved").max(0.0);
     let shield = c.known("EnergyShieldRecoveryCap");
-    let shield_first = c.flag("EnergyShieldProtectsMana") && bypass < 1.0;
+    let shield_first = game == Game::Poe1 && c.flag("EnergyShieldProtectsMana") && bypass < 1.0;
     if game == Game::Poe1 {
         let most = if mind < 1.0 { life / (1.0 - mind) - life } else { f64::INFINITY };
         let usable = mana.min(most).floor();
@@ -119,7 +119,7 @@ pub(super) fn pools(c: &Character, game: Game, out: &mut Found) {
     for (ty, bypass) in DAMAGE_TYPES.iter().zip(bypasses) {
         let own = c.base(&format!("{}DamageTakenFromManaBeforeLife", ty.name)).min(100.0 - shared);
         out.push((ty.mind_over_matter, own));
-        let multiplier = over_time_multiplier(c, ty);
+        let multiplier = over_time_multiplier(c, game, ty);
         out.extend(multiplier.map(|multiplier| (ty.taken_dot_mult, multiplier)));
         if overflows {
             continue;
@@ -165,7 +165,7 @@ fn resistance_over_time(c: &Character, element: &str, elemental: bool) -> f64 {
 }
 
 /// None under an Arctic Armour buff, whose hit-only reduction is stored as one against all damage.
-fn over_time_multiplier(c: &Character, ty: &DamageType) -> Option<f64> {
+fn over_time_multiplier(c: &Character, game: Game, ty: &DamageType) -> Option<f64> {
     let mut buffed = false;
     c.each_with_source(ModType::More, &format!("{}DamageTaken", ty.name), |_, from| buffed |= BUFF_SOURCES.contains(&from));
     if buffed {
@@ -182,10 +182,13 @@ fn over_time_multiplier(c: &Character, ty: &DamageType) -> Option<f64> {
         }
         names
     };
-    let reduction = if c.flag(&format!("SelfIgnoreBase{}DamageReduction", ty.name)) {
+    let own_reduction = format!("{}DamageReduction", ty.name);
+    let reduction = if c.flag(&format!("SelfIgnoreBase{own_reduction}")) {
         0.0
+    } else if let Some(fixed) = c.fixed(&own_reduction).filter(|_| game == Game::Poe1) {
+        fixed
     } else {
-        let mut total = c.base(&format!("{}DamageReduction", ty.name));
+        let mut total = c.base(&own_reduction);
         if ty.elemental {
             total += c.base("ElementalDamageReduction");
         }

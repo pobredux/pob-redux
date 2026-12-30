@@ -24,7 +24,8 @@ pub(super) const SHOWN: &[&str] = &[
 pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     let speed = c.known("Speed");
     out.push(("Time", if speed > 0.0 { 1.0 / speed } else { 0.0 }));
-    let empowered_alone = base.skill.is_slam || base.game == Game::Poe2 && (base.skill.is_strike || base.skill.ancestors_copy);
+    let boosted = c.flag("AncestralBoostOnHeavyStun") || c.base_with("AncestralBoostRate", ModFlags::all()) > 0.0;
+    let empowered_alone = base.skill.is_slam || base.game == Game::Poe2 && (base.skill.is_strike || base.skill.ancestors_copy || boosted);
     if base.reservation.exerting_warcries.is_empty() && !empowered_alone {
         out.extend([("TheoreticalOffensiveWarcryEffect", 1.0), ("TheoreticalMaxOffensiveWarcryEffect", 1.0)]);
     }
