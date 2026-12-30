@@ -1152,3 +1152,80 @@ fn enemies_take_more_from_the_same_flask_twice() {
     let gain = |answer: &Answer| answer.after().average_hit - answer.before.average_hit;
     assert!((gain(&both) / gain(&alone) - 1.0).abs() < 0.01, "{} {}", gain(&both), gain(&alone));
 }
+
+#[test]
+fn a_cluster_jewel_counts_nothing_once_its_own_socket_is_gone() {
+    const LARGE: u32 = 32763;
+    const INSIDE: u32 = 6910;
+    let cluster = |size: &str, lines: &str| format!("Rarity: RARE\nQuick Ornament\n{size} Cluster Jewel\nImplicits: 0\n{lines}");
+    let large = cluster("Large", "Adds 3 Jewel Socket Passive Skills\nAdds 3 Small Passive Skills which grant nothing");
+    let medium = cluster("Medium", "Adds 4 Passive Skills\n1 Added Passive Skill is a Jewel Socket\nAdded Small Passive Skills also grant: +10 to Strength");
+    if engine(Game::Poe1).is_none() {
+        return;
+    }
+    let mut nodes = joined_in(Game::Poe1, 0, &[LARGE]);
+    nodes.extend([INSIDE, 11150]);
+    nodes.extend(65808..65820);
+    nodes.extend(65824..65836);
+    let deeper = "Rarity: RARE\nQuick Iris\nCobalt Jewel\nImplicits: 0";
+    let strength = |inside: &str| {
+        let (outer, inner) = (format!("Jewel {LARGE}"), format!("Jewel {INSIDE}"));
+        let worn = [(outer.as_str(), large.as_str()), (inner.as_str(), inside), ("Jewel 11150", deeper)];
+        let setup = Setup { items: &worn, skills: &group("", &[FIREBALL]), nodes: nodes.clone(), ..Default::default() };
+        swap(Game::Poe1, &setup, &outer, Some(&medium)).unwrap().after().str_stat
+    };
+    assert_eq!(strength(&medium), strength("Rarity: RARE\nQuick Eye\nCobalt Jewel\nImplicits: 0"));
+}
+
+#[test]
+fn a_jewel_moves_into_the_socket_of_a_smaller_cluster() {
+    let cluster = |size: &str, lines: &str| format!("Rarity: RARE\nQuick Ornament\n{size} Cluster Jewel\nImplicits: 0\n{lines}");
+    let large = cluster("Large", "Adds 3 Jewel Socket Passive Skills\nAdds 3 Small Passive Skills which grant nothing");
+    let medium = cluster("Medium", "Adds 4 Passive Skills\n1 Added Passive Skill is a Jewel Socket");
+    if engine(Game::Poe1).is_none() {
+        return;
+    }
+    let mut nodes = joined_in(Game::Poe1, 0, &[32763]);
+    nodes.extend([6910, 11150]);
+    nodes.extend(65808..65820);
+    nodes.extend(65824..65836);
+    let strength = |line: &str| {
+        let inside = format!("Rarity: RARE\nQuick Eye\nCobalt Jewel\nImplicits: 0\n{line}");
+        let worn = [("Jewel 32763", large.as_str()), ("Jewel 6910", inside.as_str())];
+        let setup = Setup { items: &worn, skills: &group("", &[FIREBALL]), nodes: nodes.clone(), ..Default::default() };
+        swap(Game::Poe1, &setup, "Jewel 32763", Some(&medium)).unwrap().after().str_stat
+    };
+    assert_eq!(strength("+30 to Strength") - strength(""), 30.0);
+}
+
+#[test]
+fn two_flasks_with_the_same_curse_curse_once() {
+    let brew = "Rarity: UNIQUE\nTest Brew\nStibnite Flask\nImplicits: 0\nGrants Level 21 Vulnerability Curse Aura during Effect";
+    let skills = group("", &[CLEAVE]);
+    let gain = |items: &[(&str, &str)]| turned_on(&Setup { items, skills: &skills, ..Default::default() }, brew).map(|answer| answer.after().hit_dps / answer.before.hit_dps);
+    let Some(first) = gain(&[("Weapon 1", AXE)]) else { return };
+    assert!(first > 1.0);
+    assert_eq!(gain(&[("Weapon 1", AXE), ("Flask 1", brew)]), Some(1.0));
+}
+
+#[test]
+fn damage_over_time_of_a_skill_stops_at_the_cap() {
+    let ring = item("Long Band", "Iron Ring", "90000000% increased Damage over Time");
+    let skills = group("", &[("EssenceDrain", "Essence Drain")]);
+    let setup = Setup { items: &[], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Ring 1", Some(&ring)) else { return };
+    assert!(answer.before.skill_dot_dps > 0.0);
+    assert_eq!(answer.after().skill_dot_dps, 35_791_394.0);
+}
+
+#[test]
+fn a_curse_that_an_item_casts_on_hit_costs_no_mana() {
+    let amulet = item("Quick Charm", "Coral Amulet", "Curse Enemies with Level 1 Punishment on Hit");
+    let cost = |source: &str| {
+        let skills = group(source, &[("Punishment", "Punishment")]);
+        let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
+        swap(Game::Poe1, &setup, "Boots", None).map(|answer| answer.before.mana_cost)
+    };
+    let (Some(granted), Some(own)) = (cost("Item:1:Quick Charm, Coral Amulet"), cost("")) else { return };
+    assert!(granted == 0.0 && own > 0.0, "{granted} {own}");
+}

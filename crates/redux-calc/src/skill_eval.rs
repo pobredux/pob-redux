@@ -3289,7 +3289,9 @@ fn curses_from_flasks<'a>(
             let named = |eff: &&GrantedEffectDef| eff.is_curse() && !eff.support && eff.name.eq_ignore_ascii_case(name);
             Some((skills.effects.values().filter(named).min_by_key(|eff| eff.id.len())?, level.parse().ok()?))
         });
-        curses.extend(granted);
+        if let Some((curse, level)) = granted.filter(|(curse, _): &(&GrantedEffectDef, u32)| curses.iter().all(|(own, _): &(&GrantedEffectDef, u32)| own.id != curse.id)) {
+            curses.push((curse, level));
+        }
     }
     curses
 }
@@ -4453,7 +4455,7 @@ pub(crate) fn resolve_main_active_skill(
         is_minion,
         eviscerate_strikes_per_charge,
         repeat_strikes,
-        has_cost: lvl_row.as_ref().is_some_and(|l| l.has_cost),
+        has_cost: lvl_row.as_ref().is_some_and(|l| l.has_cost) && !(build.game == Game::Poe1 && takes_no_supports(build, grp)),
         base_mana_cost: lvl_row.as_ref().and_then(|l| l.mana_cost).unwrap_or(0.0),
         base_life_cost: lvl_row.as_ref().and_then(|l| l.life_cost).unwrap_or(0.0),
         costs_mana_per_second: lvl_row.as_ref().is_some_and(|l| l.mana_cost_per_minute.is_some()),

@@ -1998,7 +1998,7 @@ impl CalcedBase {
             let mut tinctures_left = 1.0 + gear.sum(ModType::Base, parser.stats.tincture_limit, &ctx, &mut NoopBreakdown);
             let mana_burn_possible = parser.cond_id("ManaBurnPossible");
             let fine_bases = crate::passive_radius::fine_bases(parser);
-            let enemy_taken = parser.resolve_pob_stat("Enemy:DamageTaken", None);
+            let enemy_taken = [parser.resolve_pob_stat("Enemy:DamageTaken", None), parser.resolve_pob_stat("Enemy:DamageTakenConsecratedGround", None)].concat();
             let tinctures_reach_ranged = gear.flag(parser.stats.tincture_ranged_weapons, &ctx);
             if build.game == Game::Poe2 {
                 let guards = active_flasks.iter().filter_map(|(_, flask, def)| flask_guard(flask, (*def)?, &gear, &parser.stats, &ctx));
@@ -4654,6 +4654,20 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
     let index = build.active_spec.saturating_sub(1);
     let index = if index < build.specs.len() { index } else { 0 };
     let Some(spec) = build.specs.get_mut(index) else { return };
+    let new = spec.jewel_sockets.get(&socket).and_then(|id| build.items.get(id)).filter(|jewel| jewel.base_name.contains("Cluster Jewel"));
+    let slots = new.map(|jewel| (ClusterSize::of_base(&jewel.base_name), jewel)).filter(|(size, _)| in_larger_socket(tree, socket, *size));
+    let slots = slots.map(|(size, jewel)| size.socket_slots(ClusterLayout::read(jewel, size, tree, bases).sockets));
+    let mut moved: Vec<u32> = Vec::new();
+    for (_, slot) in slots.into_iter().flatten() {
+        let (Some(from), Some(to)) = (socket_inside(tree, socket, slot), downsized_socket(tree, socket, slot)) else { continue };
+        if !spec.jewel_sockets.contains_key(&to) {
+            spec.jewel_sockets.remove(&from).map(|jewel| spec.jewel_sockets.insert(to, jewel));
+        }
+        if spec.allocated.remove(&from) {
+            spec.allocated.insert(to);
+        }
+        moved.push(to);
+    }
     let mut parents = vec![socket];
     while let Some(parent) = parents.pop() {
         let jewel = spec.jewel_sockets.get(&parent).and_then(|id| build.items.get(id));
@@ -4663,7 +4677,7 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
         });
         let child = |id: &u32| tree.node_by_id(*id).and_then(|n| n.expansion_jewel).filter(|e| e.parent == Some(parent));
         let has = |index: u8| slots.iter().flatten().any(|&(_, slot)| slot == index);
-        let lost: Vec<u32> = spec.jewel_sockets.keys().filter(|id| child(id).is_some_and(|e| !has(e.index))).copied().collect();
+        let lost: Vec<u32> = spec.jewel_sockets.keys().filter(|id| !moved.contains(id) && child(id).is_some_and(|e| !has(e.index))).copied().collect();
         for id in lost {
             spec.jewel_sockets.remove(&id);
             parents.push(id);
@@ -4677,20 +4691,24 @@ pub(crate) fn cluster_links(
     bases: Option<&ItemBaseIndex>,
 ) -> rustc_hash::FxHashMap<u32, Vec<u32>> {
     let mut links: rustc_hash::FxHashMap<u32, Vec<u32>> = rustc_hash::FxHashMap::default();
-    for (parent, jewel) in build.active_jewels() {
-        if !jewel.base_name.contains("Cluster Jewel") {
-            continue;
-        }
+    let jewels = build.active_jewels();
+    let clusters: rustc_hash::FxHashMap<u32, &Item> = jewels.into_iter().filter(|(_, jewel)| jewel.base_name.contains("Cluster Jewel")).collect();
+    let on_tree = |id: &u32| tree.node_by_id(*id).and_then(|node| node.expansion_jewel).is_none_or(|own| own.parent.is_none());
+    let mut open: Vec<u32> = clusters.keys().copied().filter(on_tree).collect();
+    let mut joined: rustc_hash::FxHashSet<u32> = rustc_hash::FxHashSet::default();
+    while let Some(parent) = open.pop() {
+        let Some(jewel) = clusters.get(&parent).filter(|_| joined.insert(parent)) else { continue };
         let size = ClusterSize::of_base(&jewel.base_name);
         let Some(prefix) = cluster_subgraph_prefix(build, tree, parent, size.index()) else {
             continue;
         };
         let cluster = ClusterLayout::read(jewel, size, tree, bases);
+        let sockets = size.socket_slots(cluster.sockets).into_iter();
+        let sockets: Vec<(u32, u32)> = sockets.filter_map(|(position, slot)| Some((position, cluster_socket(build, tree, parent, size, slot)?))).collect();
+        open.extend(sockets.iter().map(|&(_, socket)| socket));
         let own = cluster.notable_positions.iter().chain(&cluster.small_positions).map(|&p| (p, prefix + p));
         let mut ring: Vec<(u32, u32)> = own.collect();
-        ring.extend(size.socket_slots(cluster.sockets).into_iter().filter_map(|(position, slot)| {
-            Some((position, cluster_socket(build, tree, parent, size, slot)?))
-        }));
+        ring.extend(sockets);
         ring.sort_unstable();
         let mut join = |a: u32, b: u32| {
             links.entry(a).or_default().push(b);
@@ -5446,14 +5464,21 @@ fn socket_inside(tree: &PassiveTree, parent: u32, index: u8) -> Option<u32> {
     tree.nodes().iter().find(inside).map(|n| n.id)
 }
 
+fn in_larger_socket(tree: &PassiveTree, parent: u32, size: ClusterSize) -> bool {
+    tree.node_by_id(parent).and_then(|node| node.expansion_jewel).is_some_and(|held| size.index() < u32::from(held.size))
+}
+
+fn downsized_socket(tree: &PassiveTree, parent: u32, slot: u8) -> Option<u32> {
+    let smaller = socket_inside(tree, parent, 1).or_else(|| socket_inside(tree, parent, 0))?;
+    socket_inside(tree, smaller, slot)
+}
+
 fn cluster_socket(build: &Build, tree: &PassiveTree, parent: u32, size: ClusterSize, slot: u8) -> Option<u32> {
     let direct = socket_inside(tree, parent, slot);
-    let held = tree.node_by_id(parent)?.expansion_jewel?.size;
-    if size.index() >= u32::from(held) {
+    if !in_larger_socket(tree, parent, size) {
         return direct;
     }
-    let smaller = socket_inside(tree, parent, 1).or_else(|| socket_inside(tree, parent, 0));
-    let downsized = smaller.and_then(|smaller| socket_inside(tree, smaller, slot));
+    let downsized = downsized_socket(tree, parent, slot);
     // Builds saved before PoB matched the game keep the socket of the larger cluster.
     let old_save = |id: &u32| build.active_spec_ref().is_some_and(|spec| spec.allocated.contains(id));
     direct.filter(|id| old_save(id) && !downsized.is_some_and(|down| old_save(&down))).or(downsized)

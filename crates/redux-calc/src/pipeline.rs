@@ -5509,6 +5509,7 @@ fn calculate_hand<B: BreakdownSink>(
         DotRule::BurningGround => skill_ground[0] = std::mem::replace(&mut skill_dot_dps, decay_dps) - decay_dps,
         DotRule::CausticGround => skill_ground[1] = std::mem::replace(&mut skill_dot_dps, decay_dps) - decay_dps,
     }
+    skill_dot_dps = skill_dot_dps.min(DOT_DPS_CAP);
     let mirage_skill_dot_dps = mirage_dot_dps;
     let burning_ground_dps = poe1_ailments.burning_ground.max(skill_ground[0]);
     let caustic_ground_dps = poe1_ailments.caustic_ground.max(skill_ground[1]);
