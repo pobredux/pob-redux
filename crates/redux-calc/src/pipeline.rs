@@ -1,6 +1,6 @@
 use redux_core::Game;
 use redux_mods::store::{BUFF_SOURCES, SKILL_SOURCES};
-use redux_mods::{
+use redux_mods::{Buildup, BuildupSteps, 
     Ally, ALLIES,
     AilmentSteps, BreakdownSink, DamagingAilment, EnemySteps, EvalContext, HitSteps, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, TypeSteps, WellKnownConds,
 };
@@ -94,6 +94,25 @@ struct SkillCost {
     mana: f64,
     life: f64,
     unrounded_mana: f64,
+    steps: Option<CostSteps>,
+}
+
+struct CostSteps {
+    multiplier: f64,
+    without_multiplier: f64,
+    any_more: f64,
+    from_life: f64,
+    conversion: f64,
+    mana: CostPart,
+    life: CostPart,
+}
+
+struct CostPart {
+    base: f64,
+    increased: f64,
+    more: f64,
+    efficiency: f64,
+    flat: f64,
 }
 
 fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> SkillCost {
@@ -105,7 +124,7 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
     let sum = |ty, stat| store.sum(ty, stat, ctx, &mut NoopBreakdown);
     if base.combat.options.skills_cost_energy_shield.is_some_and(|stat| store.flag(stat, ctx)) {
         let any_resource = sum(ModType::Base, s.cost).max(0.0);
-        return SkillCost { mana: any_resource, life: any_resource, unrounded_mana: 0.0 };
+        return SkillCost { mana: any_resource, life: any_resource, ..SkillCost::default() };
     }
     let more = |stat| store.more(stat, ctx, &mut NoopBreakdown);
     let multiplier = (skill.cost_multiplier * 10_000.0).floor() / 10_000.0;
@@ -140,11 +159,31 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
         let cost = [increased, more(stat), more(s.cost)].into_iter().fold(cost, toward_zero_change);
         (cost / efficiency).max(0.0).round()
     };
+    let part = |base, stat, efficiency, flat| CostPart {
+        base,
+        increased: increased(stat),
+        more: more(stat),
+        efficiency: divisor(efficiency),
+        flat,
+    };
+    let own_life_base = skill.base_life_cost + sum(ModType::Base, s.life_cost_base);
+    let steps = |life_base, life_flat, mana_flat, conversion| {
+        Some(CostSteps {
+            multiplier,
+            without_multiplier: flat_base_mana,
+            any_more: more(s.cost),
+            from_life,
+            conversion,
+            mana: part(base_mana, s.mana_cost, s.mana_cost_efficiency, mana_flat),
+            life: part(life_base, s.life_cost, s.life_cost_efficiency, life_flat),
+        })
+    };
     if pays_life {
         let flat = sum(ModType::Base, s.life_cost) + sum(ModType::Base, s.cost) + sum(ModType::Base, s.mana_cost).max(0.0);
         let life = (finish(life, s.life_cost, s.life_cost_efficiency) + flat).max(0.0);
-        return SkillCost { life, ..SkillCost::default() };
+        return SkillCost { life, steps: steps(own_life_base + base_mana, flat, 0.0, 0.0), ..SkillCost::default() };
     }
+    let converts = from_life > 0.0 || extra_life > 0.0;
     let flat_mana = sum(ModType::Base, s.mana_cost) + sum(ModType::Base, s.cost);
     let flat_life = sum(ModType::Base, s.life_cost) + sum(ModType::Base, s.cost);
     let unrounded = (base_mana * multiplier + flat_base_mana) * increased(s.mana_cost) * more(s.mana_cost) * more(s.cost)
@@ -156,6 +195,7 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
         mana: (mana * (1.0 - from_life)).floor(),
         life,
         unrounded_mana: (unrounded.max(0.0) + flat_mana).max(0.0) * (1.0 - from_life),
+        steps: steps(if converts { base_mana } else { own_life_base }, flat_life + converted, flat_mana, from_life + extra_life),
     }
 }
 
@@ -1345,11 +1385,30 @@ fn calculate_hand<B: BreakdownSink>(
         ctx.set_condition(conds.low_life, true);
         ctx.set_condition(conds.full_life, false);
     }
-    let SkillCost { mana: mana_cost, life: life_cost, unrounded_mana: unrounded_mana_cost } =
+    let SkillCost { mana: mana_cost, life: life_cost, unrounded_mana: unrounded_mana_cost, steps: cost_steps } =
         if pass.mirage_share().is_some() { SkillCost::default() } else { skill_cost(base, &store, &ctx) };
     let spends_shield =
         base.combat.options.spells_cost_energy_shield.is_some_and(|stat| skill.is_spell && store.flag(stat, &ctx));
     let mana_cost = if spends_shield { 0.0 } else { mana_cost };
+    if let Some(steps) = cost_steps.filter(|_| B::RECORDS && !spends_shield) {
+        sink.outputs([
+            ("StepCostMultiplier", steps.multiplier),
+            ("StepCostMore", steps.any_more),
+            ("StepCostFromLife", steps.from_life),
+            ("StepCostConversion", steps.conversion),
+            ("StepManaCostUnmultiplied", steps.without_multiplier),
+            ("StepManaCostBase", steps.mana.base),
+            ("StepManaCostIncreased", steps.mana.increased),
+            ("StepManaCostMore", steps.mana.more),
+            ("StepManaCostEfficiency", steps.mana.efficiency),
+            ("StepManaCostFlat", steps.mana.flat),
+            ("StepLifeCostBase", steps.life.base),
+            ("StepLifeCostIncreased", steps.life.increased),
+            ("StepLifeCostMore", steps.life.more),
+            ("StepLifeCostEfficiency", steps.life.efficiency),
+            ("StepLifeCostFlat", steps.life.flat),
+        ]);
+    }
     ctx.set_stat_value(s.mana_cost, mana_cost);
     ctx.set_stat_value(s.life_cost, life_cost);
     let drains_life = skill.costs_mana_per_second
@@ -4999,6 +5058,7 @@ fn calculate_hand<B: BreakdownSink>(
         let source = (phys_hit * phys_more + light_hit + fire_hit + chaos_hit) * scaled_damage_mult * crit_effect;
         let threshold = (r.poise_threshold(base.enemy.level)
             * base.enemy.poise_threshold_more
+            * store.more(s.enemy_poise_threshold, &ctx, sink)
             * (1.0 + store.sum(ModType::Inc, s.enemy_stun_threshold, &ctx, sink) / 100.0)
             * store.more(s.enemy_stun_threshold, &ctx, sink))
         .floor();
@@ -5069,7 +5129,7 @@ fn calculate_hand<B: BreakdownSink>(
             0.0
         } else {
             contributing(hits_post_mit, 2, s.can_freeze, s.type_cannot_freeze) * scaled_damage_mult * crit_effect
-                / (r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * threshold_mods).floor()
+                / (r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * store.more(s.enemy_poise_threshold, &ctx, sink) * threshold_mods).floor()
                 * 210.0
                 * (1.0
                     + (store.sum(ModType::Inc, s.freeze_buildup, &ctx, sink)
@@ -5659,6 +5719,8 @@ fn calculate_hand<B: BreakdownSink>(
             }),
             ("StepEnemyEvasion", enemy_evasion.max(0.0)),
         ]);
+        let repeats = if skill.never_repeats { 0.0 } else { store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0) };
+        sink.outputs([("StepRepeats", 1.0 + repeats), ("StepAttackTime", sequential_time)]);
         if let Some((base, _, _)) = use_timing.filter(|_| !skill.fixed_attack_speed) {
             sink.hit_outputs([("StepSpeedBase", base), ("StepSpeedIncreased", 1.0 + speed_inc / 100.0), ("StepSpeedMore", speed_more)]);
         }
@@ -5688,6 +5750,76 @@ fn calculate_hand<B: BreakdownSink>(
                 let scaled = |i: usize| end[i] * crits[i] / crit_luck[i] / ((least[i] + most[i]) * 0.5).max(1e-9);
                 (0..5).map(scaled).sum::<f64>()
             });
+            if base.game == Game::Poe2 && skill.off_hand.is_none() && base.heavy_stun_uptime.is_none() {
+                let from_crits = !never_crit && !store.flag(s.ailments_never_from_crit, &ctx);
+                let dealt = |end: &[f64; 5], i: usize| if deals_type[i] { end[i] } else { 0.0 };
+                let per_hit = |counted: [f64; 5], poise: f64, scale: f64, crit_more: f64| {
+                    let sum = |amount: &dyn Fn(usize) -> f64| (0..5).map(|i| amount(i) * counted[i]).sum::<f64>() * scale / poise;
+                    let hit = [sum(&|i| dealt(&least, i)), sum(&|i| dealt(&most, i)), sum(&|i| normal_hits[i])];
+                    let crit = [sum(&|i| dealt(&least, i) * crit_multiplier), sum(&|i| dealt(&most, i) * crit_multiplier), sum(&|i| crits[i])].map(|crit| crit * crit_more);
+                    let share = if from_crits { crit_chance / 100.0 } else { 0.0 };
+                    let average = hit[2] * (1.0 - share) + crit[2] * share;
+                    BuildupSteps { poise, hit, crit: if from_crits { crit } else { [0.0; 3] }, average }
+                };
+                let bare = r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * store.more(s.enemy_poise_threshold, &ctx, &mut NoopBreakdown);
+                let mut crit_ctx = ctx.clone();
+                crit_ctx.set_condition(conds.crit_cond, true);
+                let read = |stats: &[StatId]| {
+                    let increased: f64 = stats.iter().map(|&stat| store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown)).sum();
+                    (1.0 + increased / 100.0) * stats.iter().map(|&stat| store.more(stat, &ctx, &mut NoopBreakdown)).product::<f64>()
+                };
+                if !store.flag(s.cannot_freeze, &ctx) {
+                    let counted = std::array::from_fn(|i| {
+                        contributing(std::array::from_fn(|kind| f64::from(kind == i)), 2, s.can_freeze, s.type_cannot_freeze)
+                    });
+                    let scale = 210.0
+                        * read(&[s.freeze_buildup, s.immobilisation_buildup])
+                        * read(&[s.enemy_freeze_buildup, s.enemy_immobilisation_buildup]);
+                    let steps = per_hit(counted, (bare * read(&[s.enemy_ailment_threshold])).floor(), scale, 1.0);
+                    sink.outputs([("FreezeBuildupAvg", steps.average)]);
+                    sink.buildup_steps(Buildup::Freeze, steps);
+                }
+                if !store.flag(s.cannot_heavy_stun, &ctx) {
+                    let crit_more = store.more(s.stun_buildup, &crit_ctx, &mut NoopBreakdown) / store.more(s.stun_buildup, &ctx, &mut NoopBreakdown);
+                    let physical = 1.5 * store.more(s.physical_stun_buildup, &ctx, &mut NoopBreakdown);
+                    let melee = if ctx.flags.contains(ModFlags::MELEE) { 1.5 } else { 1.0 };
+                    let scale = HEAVY_STUN_DAMAGE_SCALE
+                        * 100.0
+                        * melee
+                        * read(&[s.stun_buildup, s.immobilisation_buildup])
+                        * read(&[s.enemy_immobilisation_buildup]);
+                    let steps = per_hit([physical, 1.0, 0.0, 1.0, 1.0], (bare * read(&[s.enemy_stun_threshold])).floor(), scale, crit_more);
+                    sink.outputs([("HeavyStunBuildupAvg", steps.average)]);
+                    sink.buildup_steps(Buildup::HeavyStun, steps);
+                    let crushes = store.flag(s.crushing_blows, &ctx);
+                    if steps.average > 0.0 && hits_per_second > 0.0 && (base.enemy.is_boss || !crushes) {
+                        let to_fill = (100.0 / steps.average).ceil();
+                        let to_prime = (70.0 / steps.average).ceil();
+                        let hits = if crushes { to_fill.min(to_prime + 1.0) } else { to_fill };
+                        if crushes {
+                            sink.outputs([("StepStunHitsToPrime", to_prime)]);
+                        }
+                        let increased = 1.0 + store.sum(ModType::Inc, s.enemy_stun_duration, &ctx, &mut NoopBreakdown) / 100.0;
+                        let more = store.more(s.enemy_stun_duration, &ctx, &mut NoopBreakdown);
+                        let doubled = store.sum(ModType::Base, s.double_enemy_stun_duration, &ctx, &mut NoopBreakdown).min(100.0);
+                        let doubled = 1.0 + doubled / 100.0;
+                        let duration = HEAVY_STUN_SECONDS * increased * more * doubled;
+                        let wait = hits / hits_per_second;
+                        sink.outputs([
+                            ("StepStunSeconds", HEAVY_STUN_SECONDS),
+                            ("StepStunHitsToFill", to_fill),
+                            ("StepStunDurationIncreased", increased),
+                            ("StepStunDurationMore", more),
+                            ("StepStunDurationDoubled", doubled),
+                            ("StepStunHitsPerSecond", hits_per_second),
+                            ("HitsToHeavyStun", hits),
+                            ("HeavyStunDuration", duration),
+                            ("TimeToHeavyStun", wait),
+                            ("HeavyStunUptime", duration / (duration + wait) * 100.0),
+                        ]);
+                    }
+                }
+            }
             sink.hit_outputs([
                 ("StepHitAverage", normal_hits.iter().sum()),
                 ("StepCritAverage", crits.iter().sum()),

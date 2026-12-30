@@ -10,7 +10,7 @@ use redux_mods::{
     Modifier, NoopBreakdown, WellKnownStats,
 };
 
-use crate::gem_level::WeaponSetContext;
+use crate::gem_level::{GemParts, WeaponSetContext};
 use crate::skill_eval::{
     apply_global_auras_and_buffs, apply_local_weapon_mod, finalize_weapon, is_weapon_slot,
     resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats, ReservationSummary,
@@ -415,6 +415,10 @@ pub struct SkillInput {
     pub skill_id: String,
     pub gem_level: u32,
     pub gem_quality: u32,
+    #[serde(skip)]
+    pub gem_level_parts: GemParts,
+    #[serde(skip)]
+    pub gem_quality_parts: GemParts,
     pub is_attack: bool,
     pub is_spell: bool,
     pub flags: ModFlags,
@@ -618,6 +622,8 @@ impl Default for SkillInput {
             skill_id: String::new(),
             gem_level: 0,
             gem_quality: 0,
+            gem_level_parts: GemParts::default(),
+            gem_quality_parts: GemParts::default(),
             is_attack: true,
             is_spell: false,
             flags: ModFlags::ATTACK | ModFlags::HIT | ModFlags::MELEE,

@@ -358,3 +358,62 @@ fn a_hit_taken_as_another_type_is_split_over_both() {
         assert_eq!(shares, ["80% as Physical", "20% as Fire"]);
     }
 }
+
+fn percent(line: &str, prefix: &str) -> f64 {
+    line.strip_prefix(prefix).unwrap().trim_end_matches('%').parse().unwrap()
+}
+
+#[test]
+fn cold_damage_does_not_build_up_heavy_stun() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    if mace_attack(None, &[], &gems).outputs().is_none() {
+        return;
+    }
+    let average = |lines: &[&str], key: &str| {
+        let steps = mace_attack(None, lines, &gems).steps(key);
+        percent(steps.last().unwrap(), "= ")
+    };
+    let cold = ["Adds 50000 to 50000 Cold Damage to Attacks"];
+    let fire = ["Adds 50000 to 50000 Fire Damage to Attacks"];
+    assert_eq!(average(&[], "HeavyStunBuildup"), average(&cold, "HeavyStunBuildup"));
+    assert!(average(&fire, "HeavyStunBuildup") > average(&cold, "HeavyStunBuildup"));
+    assert!(average(&cold, "FreezeBuildup") > average(&fire, "FreezeBuildup"));
+}
+
+#[test]
+fn stun_buildup_of_critical_hits_leaves_other_hits_alone() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    if mace_attack(None, &[], &gems).outputs().is_none() {
+        return;
+    }
+    let base = "Adds 50000 to 50000 Fire Damage to Attacks";
+    let average = |lines: &[&str], prefix: &str| {
+        let steps = mace_attack(None, lines, &gems).steps("HeavyStunBuildup");
+        percent(steps.iter().find(|line| line.starts_with(prefix)).unwrap(), prefix)
+    };
+    let boosted = [base, "100% more Stun Buildup with Critical Hits"];
+    assert_eq!(average(&[base], "Avg: "), average(&boosted, "Avg: "));
+    assert!(average(&boosted, "Crit Avg: ") > average(&[base], "Crit Avg: ") * 1.8);
+}
+
+#[test]
+fn a_gem_level_lists_what_items_add() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let sample = mace_attack(POE1, &["+2 to Level of all Strength Skill Gems"], &gems);
+    if sample.outputs().is_some() {
+        let steps = sample.steps("GemLevel");
+        assert_eq!(steps[1..], ["+ 2 ^8(level from global modifiers)", "= 22"], "{steps:?}");
+    }
+}
+
+#[test]
+fn a_cost_per_second_repeats_the_parts_of_the_cost() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let sample = mace_attack(POE1, &["50% increased Mana Cost of Skills"], &gems);
+    if sample.outputs().is_some() {
+        let [mana, per_second] = ["ManaCost", "ManaPerSecondCost"].map(|key| sample.steps(key));
+        assert!(mana.iter().any(|line| line == "x 1.50 ^8(increased/reduced mana cost)"), "{mana:?}");
+        assert_eq!(per_second[..mana.len() - 1], mana[..mana.len() - 1]);
+        assert!(per_second.last().unwrap().ends_with(" per second"), "{per_second:?}");
+    }
+}

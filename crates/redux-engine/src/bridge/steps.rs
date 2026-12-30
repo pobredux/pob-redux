@@ -3,9 +3,11 @@ use redux_mods::ModType;
 
 use super::ailment_steps::ailment_steps;
 use super::breakdown::Lists;
+use super::buildup_steps::buildup_steps;
 use super::defence_steps::{defence_steps, DAMAGE_TYPES};
 use super::drain_steps::drain_steps;
 use super::hit_steps::{hit_steps, luck_lines};
+use super::skill_steps::skill_steps;
 
 /// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
 pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
@@ -79,13 +81,30 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
             ]);
             Some(lines)
         }
+        "Time" => attack_time(of_hand("Speed")?, lists),
         "TotalDPS" => dps(lists),
         _ if is_hit(name) => hit_steps(lists, hand, name),
         _ => ailment_steps(lists, hand, name).or_else(|| {
-            let of_character = || drain_steps(lists, name).or_else(|| defence_steps(lists, name));
+            let of_character = || {
+                skill_steps(lists, name)
+                    .or_else(|| buildup_steps(lists, name))
+                    .or_else(|| drain_steps(lists, name))
+                    .or_else(|| defence_steps(lists, name))
+            };
             hand.is_none().then(of_character).flatten()
         }),
     }
+}
+
+fn attack_time(speed: f64, lists: &Lists) -> Option<Vec<String>> {
+    if speed <= 0.0 {
+        return None;
+    }
+    let (time, longer) = (1.0 / speed, lists.actor.get("StepAttackTime")?);
+    let mut lines = vec![format!("{:.2} ^8(base)", time / longer)];
+    times(&mut lines, longer, "total modifier");
+    lines.push(format!("= {time:.2} ^8seconds per attack"));
+    Some(lines)
 }
 
 fn is_hit(name: &str) -> bool {

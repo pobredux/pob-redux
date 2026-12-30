@@ -1,4 +1,4 @@
-use crate::{AilmentSteps, CondId, DamagingAilment, DrainSteps, HitSteps, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
+use crate::{AilmentSteps, Buildup, BuildupSteps, CondId, DamagingAilment, DrainSteps, HitSteps, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
 
 #[derive(Clone, Debug)]
 pub struct BreakdownEntry {
@@ -43,6 +43,8 @@ pub trait BreakdownSink {
     fn ailment_steps(&mut self, _ailment: DamagingAilment, _steps: AilmentSteps) {}
     #[inline(always)]
     fn drain_steps(&mut self, _steps: DrainSteps) {}
+    #[inline(always)]
+    fn buildup_steps(&mut self, _kind: Buildup, _steps: BuildupSteps) {}
 }
 
 #[derive(Default, Clone, Copy)]
@@ -63,6 +65,7 @@ pub struct RecordingBreakdown {
     pub hit_steps: Option<Box<HitSteps>>,
     pub ailment_steps: Vec<(DamagingAilment, AilmentSteps)>,
     pub drain_steps: Option<Box<DrainSteps>>,
+    pub buildup_steps: Vec<(Buildup, BuildupSteps)>,
     pub off_hand: Option<Box<RecordingBreakdown>>,
     pub minion: Option<Box<RecordingBreakdown>>,
 }
@@ -136,6 +139,10 @@ impl BreakdownSink for RecordingBreakdown {
 
     fn drain_steps(&mut self, steps: DrainSteps) {
         self.drain_steps = Some(Box::new(steps));
+    }
+
+    fn buildup_steps(&mut self, kind: Buildup, steps: BuildupSteps) {
+        self.buildup_steps.push((kind, steps));
     }
 
     fn hit_steps(&mut self, steps: HitSteps) {

@@ -42,6 +42,11 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     }
     let slowed = c.scale(&["SkillMovementSpeed"]);
     let penalty = c.fixed("MovementSpeedPenalty").unwrap_or_else(|| c.scale(&["MovementSpeedPenalty"])).max(0.0);
+    out.extend([
+        ("StepMovementWhileUsing", slowed),
+        ("StepMovementPenaltyIncreased", 1.0 + c.inc(&["MovementSpeedPenalty"]) / 100.0),
+        ("StepMovementPenaltyMore", c.more(&["MovementSpeedPenalty"])),
+    ]);
     let is_type = |name: &str| c.names.skill_type_conds.get(name).is_some_and(|&id| c.context.condition(id));
     let moving = if is_type("UsableWhileMoving") { 1.0 - (1.0 - slowed) * penalty } else { 0.0 };
     out.push(("MovementSpeedWhileUsingSkillPercent", moving * 100.0));

@@ -278,6 +278,15 @@ impl Lists<'_> {
         Some([from(is_passive), from(is_item), from(is_skill)])
     }
 
+    pub(super) fn configured_choice(&self, input: &str) -> Option<String> {
+        let build = self.engine.current_build().ok()?;
+        let config = build.active_config_set_ref()?;
+        match config.inputs.get(input).or_else(|| config.placeholders.get(input))? {
+            redux_core::ConfigValue::String(choice) => Some(choice.clone()),
+            _ => None,
+        }
+    }
+
     pub(super) fn is_configured(&self, input: &str) -> bool {
         self.engine.current_build().is_ok_and(|build| build.active_config_set_ref().is_some_and(|set| set.inputs.contains_key(input)))
     }

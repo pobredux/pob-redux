@@ -2,7 +2,7 @@ use redux_core::Game;
 use redux_data::SkillModMapping;
 use redux_mods::{EvalContext, ModDb, ModType, NoopBreakdown};
 
-use crate::gem_level::{GemRank, GemRanker};
+use crate::gem_level::GemRanker;
 use crate::skill_eval::{active_candidates, config_checked, config_number};
 use crate::skill_scope::SkillScope;
 
@@ -42,8 +42,7 @@ pub(crate) fn decay_uptime(ranker: &GemRanker<'_>, ctx: &EvalContext, mod_db: &M
             });
             let Some([mut inflicted, removed]) = found else { continue };
             if inflicted > 0.0 {
-                let GemRank { level, quality } = rank;
-                let scope = SkillScope::new(&ranker, candidate.gem, eff, GemRank { level, quality }, ctx, mod_db);
+                let scope = SkillScope::new(&ranker, candidate.gem, eff, rank, ctx, mod_db);
                 inflicted *= scope.effect(mod_db, &[parser.stats.decay_inflicted]);
             }
             match totals.iter_mut().find(|(id, _)| *id == eff.id) {

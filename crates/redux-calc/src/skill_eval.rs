@@ -1,4 +1,4 @@
-use crate::gem_level::{highest_level_at, GemRank, GemRanker, WeaponSetContext};
+use crate::gem_level::{highest_level_at, GemParts, GemRank, GemRanker, WeaponSetContext};
 use rustc_hash::FxHashMap;
 use redux_core::{Build, Game, Item};
 use redux_data::{
@@ -3762,14 +3762,20 @@ pub(crate) fn resolve_main_active_skill(
     let GemRank {
         level: eff_level,
         quality: mut eff_quality,
+        mut level_parts,
+        mut quality_parts,
     } = ranker.supported_rank(main_gem, chosen.inherits_level_of.unwrap_or(main_eff), ctx, mod_db);
     if let Some(support) = chosen.granted_by {
         eff_quality.percent = eff_quality.percent.saturating_sub(main_gem.quality) + support.quality;
+        quality_parts.own += f64::from(support.quality) - f64::from(main_gem.quality);
     }
     let eff_level = match chosen.inherits_level_of {
         Some(_) => inherited_level(main_gem, eff_level),
         None => eff_level,
     };
+    if chosen.inherits_level_of.is_some() {
+        level_parts = GemParts { own: eff_level.into(), ..GemParts::default() };
+    }
     let picked_ss = main_gem.stat_sets.iter().find(|(effect, _)| *effect == main_eff.id).map(|(_, index)| *index);
     let chosen_ss = picked_ss.unwrap_or_else(|| main_eff.default_stat_set());
     let actor = if link.summoner.is_some() { ActorLevel::minion(build.level) } else { build.level.into() };
@@ -4301,6 +4307,8 @@ pub(crate) fn resolve_main_active_skill(
         skill_id: main_eff.rule_id().to_string(),
         gem_level: eff_level,
         gem_quality: eff_quality.percent,
+        gem_level_parts: level_parts,
+        gem_quality_parts: quality_parts,
         is_attack,
         is_spell,
         flags,

@@ -1017,6 +1017,7 @@ impl ModParser {
             "IntimidateEffect" => out.push(s.intimidate_effect),
             "DeflectChance" => out.push(s.stat_deflect_chance),
             "Reserved" => out.push(s.reserved),
+            "Enemy:PoiseThreshold" => out.push(s.enemy_poise_threshold),
             "Enemy:FreezeBuildup" => out.push(s.enemy_freeze_buildup),
             "Enemy:ImmobilisationBuildup" => out.push(s.enemy_immobilisation_buildup),
             "GrantedRequirementStr" => out.push(s.granted_req_str),

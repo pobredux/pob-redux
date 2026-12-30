@@ -1,6 +1,6 @@
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{AilmentSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
+use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
 use crate::bridge::ailment_steps::Ailment;
@@ -28,6 +28,7 @@ pub struct ActorOutputs {
     main_hit: Option<Box<HitSteps>>,
     off_hit: Option<Box<HitSteps>>,
     drain: Option<Box<DrainSteps>>,
+    buildup: Vec<(Buildup, BuildupSteps)>,
     main_ailments: Vec<(DamagingAilment, AilmentSteps)>,
     off_ailments: Vec<(DamagingAilment, AilmentSteps)>,
     has_hands: bool,
@@ -43,6 +44,7 @@ impl ActorOutputs {
             main_hit: recorded.hit_steps.clone(),
             off_hit: recorded.off_hand.as_ref().and_then(|off| off.hit_steps.clone()),
             drain: recorded.drain_steps.clone(),
+            buildup: recorded.buildup_steps.clone(),
             main_ailments: recorded.ailment_steps.clone(),
             off_ailments: recorded.off_hand.as_ref().map(|off| off.ailment_steps.clone()).unwrap_or_default(),
             has_hands: is_attack,
@@ -64,6 +66,13 @@ impl ActorOutputs {
     }
 
     /// The recording holds only the hits on an enemy that is not Heavy Stunned.
+    fn forget_heavy_stun(&mut self) {
+        self.buildup.retain(|(kind, _)| *kind != Buildup::HeavyStun);
+        for name in ["HeavyStunBuildupAvg", "HitsToHeavyStun", "HeavyStunDuration", "TimeToHeavyStun", "HeavyStunUptime"] {
+            self.own.remove(name);
+        }
+    }
+
     fn forget_hits(&mut self, recorded: &RecordingBreakdown) {
         (self.main_hit, self.off_hit) = (None, None);
         self.main_ailments.clear();
@@ -82,6 +91,10 @@ impl ActorOutputs {
             None if !self.has_hands => self.main_hit.as_deref(),
             _ => None,
         }
+    }
+
+    pub(crate) fn buildup_steps(&self, kind: Buildup) -> Option<&BuildupSteps> {
+        self.buildup.iter().rev().find(|(own, _)| *own == kind).map(|(_, steps)| steps)
     }
 
     pub(crate) fn drain_steps(&self) -> Option<&DrainSteps> {
@@ -162,6 +175,9 @@ impl Outputs {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack, names);
         if base.heavy_stun_uptime.is_some() {
             player.forget_hits(recorded);
+        }
+        if names.cond_id("EnemyDazed").is_some_and(|dazed| base.ctx.condition(dazed)) {
+            player.forget_heavy_stun();
         }
         add_missing(&mut player.own, &saved.player);
         for name in FULL_DPS {
