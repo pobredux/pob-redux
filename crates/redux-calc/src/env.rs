@@ -1998,6 +1998,7 @@ impl CalcedBase {
             let mut tinctures_left = 1.0 + gear.sum(ModType::Base, parser.stats.tincture_limit, &ctx, &mut NoopBreakdown);
             let mana_burn_possible = parser.cond_id("ManaBurnPossible");
             let fine_bases = crate::passive_radius::fine_bases(parser);
+            let enemy_taken = parser.resolve_pob_stat("Enemy:DamageTaken", None);
             let tinctures_reach_ranged = gear.flag(parser.stats.tincture_ranged_weapons, &ctx);
             if build.game == Game::Poe2 {
                 let guards = active_flasks.iter().filter_map(|(_, flask, def)| flask_guard(flask, (*def)?, &gear, &parser.stats, &ctx));
@@ -2125,6 +2126,10 @@ impl CalcedBase {
                 let reaches_minions =
                     !is_tincture && (all_reach_minions || quicksilver_reaches_minions && base_key == "Quicksilver Flask");
                 for (key, mut mods) in [(base_key.clone(), flask_mods), (own_key, own_mods)] {
+                    // PoB never merges what a flask does to enemies, so the same flask twice counts twice.
+                    let (on_enemies, own): (Vec<Modifier>, Vec<Modifier>) = mods.into_iter().partition(|m| enemy_taken.contains(&m.stat));
+                    mod_db.extend(on_enemies);
+                    mods = own;
                     if reaches_minions {
                         let shared: Vec<Modifier> = mods.iter().cloned().map(Modifier::on_minion).collect();
                         mods.extend(shared);

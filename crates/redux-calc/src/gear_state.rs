@@ -926,7 +926,6 @@ impl GearState<'_> {
 
     fn flask(&mut self, game: Game, base: Option<&ItemBaseDef>, item: &Item) {
         let name = base.map_or(&item.base_name, |b| &b.name).replace(' ', "");
-        self.set(&format!("Have{name}"));
         if game == Game::Poe1 && recovers_instantly(item) {
             return;
         }
@@ -960,6 +959,11 @@ pub fn apply_gear_state(
     let mut slots: FxHashMap<&str, &Item> = FxHashMap::default();
     let primordial = equipped.iter().filter(|(_, item)| item.explicits.iter().any(|line| line.text == "Primordial"));
     state.count("PrimordialItem".to_string(), primordial.count() as f64);
+    let worn_flasks = build.active_item_set_ref().into_iter().flat_map(|set| &set.slots).filter(|(slot, _)| slot.starts_with("Flask") && *slot != crate::item_swap::UNWORN_FLASK);
+    for flask in worn_flasks.filter_map(|(_, id)| build.items.get(id)) {
+        let name = bases.and_then(|b| b.for_item(flask)).map_or(&flask.base_name, |b| &b.name).replace(' ', "");
+        state.set(&format!("Have{name}"));
+    }
     for &(raw_slot, item) in &equipped {
         let base = bases.and_then(|b| b.for_item(item));
         let slot = canonical_slot(raw_slot);

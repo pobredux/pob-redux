@@ -1115,3 +1115,40 @@ fn kinetic_fusillade_waits_for_both_hands() {
     let (Some(slow), Some(fast)) = (dps(&wand(0, 100), &wand(50, 1)), dps(&wand(0, 1), &wand(50, 100))) else { return };
     assert!((slow / fast - 1.0).abs() < 1e-9, "{slow} {fast}");
 }
+
+fn turned_on(setup: &Setup, item: &str) -> Option<Answer> {
+    changed(Game::Poe1, setup, ItemChange::Toggle { slot: None, item })
+}
+
+#[test]
+fn a_tincture_that_is_not_worn_comes_before_the_worn_one() {
+    let tincture = |crit: u32| format!("Rarity: NORMAL\nRosethorn Tincture\nImplicits: 1\n{crit}% increased Critical Strike Chance with Melee Weapons");
+    let sword = item("Quick Edge", "Rusted Sword", "");
+    let skills = group("", &[("HeavyStrike", "Heavy Strike")]);
+    let setup = Setup { items: &[("Weapon 1", &sword), ("Flask 1", &tincture(200))], skills: &skills, ..Default::default() };
+    let Some(weaker) = turned_on(&setup, &tincture(100)) else { return };
+    assert!(weaker.after().crit_chance < weaker.before.crit_chance);
+}
+
+#[test]
+fn only_a_worn_flask_has_charges_to_use() {
+    let ring = item("Quick Band", "Iron Ring", "If Diamond Flask Charges are consumed, 100% increased Critical Strike Chance");
+    let diamond = "Rarity: NORMAL\nDiamond Flask\nImplicits: 0";
+    let skills = group("", &[FIREBALL]);
+    let crit = |items: &[(&str, &str)]| turned_on(&Setup { items, skills: &skills, ..Default::default() }, diamond).map(|answer| answer.after().crit_chance / answer.before.crit_chance);
+    let (Some(plain), Some(with_line)) = (crit(&[]), crit(&[("Ring 1", &ring)])) else { return };
+    assert!((plain - with_line).abs() < 1e-9, "{plain} {with_line}");
+}
+
+#[test]
+fn enemies_take_more_from_the_same_flask_twice() {
+    let urn = |taken: u32| format!("Rarity: UNIQUE\nCinderswallow Urn\nSilver Flask\nImplicits: 0\nEnemies Ignited by you during Effect take {taken}% increased Damage");
+    let skills = group("", &[FIREBALL]);
+    let config = checked("conditionEnemyIgnited");
+    let setup = |items| Setup { items, skills: &skills, config: &config, ..Default::default() };
+    let Some(alone) = turned_on(&setup(&[]), &urn(10)) else { return };
+    let worn = urn(8);
+    let both = turned_on(&setup(&[("Flask 1", &worn)]), &urn(10)).unwrap();
+    let gain = |answer: &Answer| answer.after().average_hit - answer.before.average_hit;
+    assert!((gain(&both) / gain(&alone) - 1.0).abs() < 0.01, "{} {}", gain(&both), gain(&alone));
+}

@@ -106,8 +106,8 @@ impl SwapBase {
                         return Ok(build);
                     }
                     None => {
-                        // PoB uses a charm that is not worn before the worn ones.
-                        let slot = item.as_ref().filter(|item| item.base_name.contains("Charm")).map_or("Flask 9", |_| UNWORN_CHARM).to_string();
+                        // PoB uses a charm, flask or tincture that is not worn before the worn ones.
+                        let slot = item.as_ref().filter(|item| item.base_name.contains("Charm")).map_or(UNWORN_FLASK, |_| UNWORN_CHARM).to_string();
                         set.active_slots.insert(slot.clone(), true);
                         set.slots.insert(slot, self.next_id);
                     }
@@ -364,6 +364,7 @@ fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Build {
 }
 
 pub(crate) const UNWORN_CHARM: &str = "Charm 0";
+pub(crate) const UNWORN_FLASK: &str = "Flask 0";
 
 fn jewel_node(slot: &str) -> Option<u32> {
     slot.strip_prefix("Jewel ").and_then(|node| node.parse().ok())
