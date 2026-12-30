@@ -402,12 +402,15 @@ pub(crate) fn add_worn_item_skills(build: &mut Cow<'_, Build>, skills: &SkillDat
     }
 }
 
-fn granted_level(build: &Build, group: &redux_core::SocketGroup, skill: &str) -> Option<u32> {
+pub(crate) fn granted_level(build: &Build, group: &redux_core::SocketGroup, skill: &str) -> Option<u32> {
     let id = group.source.as_deref()?.strip_prefix("Item:")?.split(':').next()?.parse().ok()?;
-    build.items.get(&id)?.all_mod_lines().find_map(|line| {
-        let (level, name) = line.text.trim().strip_prefix("Grants Skill: Level ")?.split_once(' ')?;
+    let levels = build.items.get(&id)?.all_mod_lines().filter_map(|line| {
+        let granted = line.text.trim().strip_prefix("Grants Skill: ")?;
+        let (level, name) = granted.strip_prefix("Level ").map_or(Some(("1", granted)), |rest| rest.split_once(' '))?;
         (name == skill).then(|| level.parse().ok())?
-    })
+    });
+    // The last line wins in PoB, and a line without a level grants level 1.
+    levels.last()
 }
 
 fn link_granted_groups(build: &mut Cow<'_, Build>, skills: &SkillDatabase) {

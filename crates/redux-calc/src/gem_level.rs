@@ -2,6 +2,7 @@ use redux_core::{Build, Game, Gem, Item, SocketGroup};
 use redux_data::{GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, SkillDatabase, SkillModMapping};
 use redux_mods::{normalize_numbers, GemProperty, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
+use crate::gear_state::granted_level;
 use crate::skill_scope::{accepted_supports, SupportGem, best_of_each, compatible_supports};
 
 const MATCHING_SOCKET_QUALITY: f64 = 10.0;
@@ -68,11 +69,12 @@ impl<'a> GemRanker<'a> {
         }
         let source = self.group.source.as_deref()?;
         let id = source.strip_prefix("Item:")?.split(':').next()?.parse::<u32>().ok()?;
-        let level = self.usable_level(gem, eff, ctx).unwrap_or(gem.level);
+        let given = granted_level(self.build, self.group, &eff.name).unwrap_or(gem.level);
+        let level = self.usable_level(gem, eff, given, ctx).unwrap_or(gem.level);
         Some((level, self.build.items.get(&id)?.quality))
     }
 
-    fn usable_level(&self, gem: &Gem, eff: &GrantedEffectDef, ctx: &EvalContext) -> Option<u32> {
+    fn usable_level(&self, gem: &Gem, eff: &GrantedEffectDef, given: u32, ctx: &EvalContext) -> Option<u32> {
         let info = self.gem_info(gem, eff)?;
         let s = &self.parser.stats;
         let held = [s.granted_req_str, s.granted_req_dex, s.granted_req_int].map(|stat| ctx.stat_value_opt(stat));
@@ -82,7 +84,7 @@ impl<'a> GemRanker<'a> {
                     && (0..3).all(|i| held[i].is_none_or(|h| info.attribute_requirement(i, row.level_requirement) <= h))
             })
         };
-        (1..=gem.level).rev().find(usable).or_else(|| eff.levels.keys().copied().min())
+        (1..=given).rev().find(usable).or_else(|| eff.levels.keys().copied().min())
     }
 
     fn item(&self, gem: &Gem) -> Option<&'a Item> {
