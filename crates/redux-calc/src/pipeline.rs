@@ -2575,7 +2575,12 @@ fn calculate_hand<B: BreakdownSink>(
                 chill * slow_mult * if base.enemy.is_boss { 0.5 } else { 1.0 }
             }
         };
-        chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink) - slowed_by_ailments
+        if B::RECORDS {
+            let frozen = if base.game == Game::Poe1 && ctx.condition(conds.enemy_frozen) { 70.0 } else { 0.0 };
+            sink.outputs([("StepEnemyChillSlow", slowed_by_ailments - frozen), ("StepEnemyFreezeSlow", frozen)]);
+        }
+        let maddened = if base.combat.enemy_malignant_madness { 10.0 } else { 0.0 };
+        chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink) - slowed_by_ailments - maddened
     };
     let enemy_skill_time = base.enemy.skill_time / (1.0 + enemy_slow / 100.0).max(0.0);
     let blocks_per_second = blocked * (1.0 + enemy_slow / 100.0).max(0.0) / base.enemy.skill_time.max(0.001);
@@ -3141,14 +3146,20 @@ fn calculate_hand<B: BreakdownSink>(
                 let per_armour = e.per_armour.map_or(0.0, |per| per.of(ctx.stat_value(s.armour)));
                 (e.magnitude[i].max(per_armour), e.effect_inc[i])
             })
-            .chain(configured)
-            .chain(std::iter::once(inflicted))
-            .filter(|(magnitude, _)| *magnitude > 0.0)
-            .map(|(magnitude, inc)| {
+            .map(|exposure| (exposure, 1.0))
+            .chain(configured.map(|exposure| (exposure, 0.0)))
+            .chain(std::iter::once((inflicted, 2.0)))
+            .filter(|((magnitude, _), _)| *magnitude > 0.0)
+            .map(|((magnitude, inc), kind)| {
                 let applied = (magnitude + extra_exposure) * (1.0 + (global_inc + inc) / 100.0) * exposure_on_self;
-                if base.game == Game::Poe2 { applied.floor() } else { applied }
+                (if base.game == Game::Poe2 { applied.floor() } else { applied }, kind)
             })
-            .fold(0.0, f64::max);
+            .fold((0.0, 0.0), |best, found| if found.0 > best.0 { found } else { best });
+        let (best, kind) = best;
+        if B::RECORDS {
+            let name = ["StepFireExposureKind", "StepColdExposureKind", "StepLightningExposureKind"][i];
+            sink.outputs([(name, kind)]);
+        }
         if best > 0.0 {
             -best.max(exposure_min)
         } else {
@@ -4130,6 +4141,25 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
+    if B::RECORDS {
+        sink.outputs([
+            ("StepEnemyBlind", (blind_mult - 1.0) * 100.0),
+            ("StepEnemyScorch", scorch),
+            ("StepEnemyFireExposure", fire_exposure),
+            ("StepEnemyColdExposure", cold_exposure),
+            ("StepEnemyLightningExposure", lightning_exposure),
+            ("StepEnemyChillCold", chill_cold_inc),
+            ("StepEnemyShock", shock_inc),
+            ("StepEnemyMalediction", malediction_inc),
+            ("StepEnemyUnnerve", if ctx.condition(conds.enemy_unnerved) { 10.0 } else { 0.0 }),
+            ("StepEnemyIntimidate", if ctx.condition(conds.enemy_intimidated) { intimidate } else { 0.0 }),
+            ("StepEnemyConsecrated", consecrated_inc),
+            ("StepEnemyWither", withered_inc),
+            ("StepEnemyDebilitate", if debilitated { 10.0 } else { 0.0 }),
+            ("StepEnemySap", sap),
+            ("StepEnemyOpenWeakness", (open_weakness_more - 1.0) * 100.0),
+        ]);
+    }
     let (wither_hit_inc, wither_fire_hit_inc, wither_dot_inc) = match base.game {
         Game::Poe1 => (withered_inc.max(base.combat.withered_by_summoner.unwrap_or_default().0), 0.0, 0.0),
         Game::Poe2 if base.combat.withered_by_summoner.is_some() => base.combat.withered_by_summoner.unwrap_or_default(),
