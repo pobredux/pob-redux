@@ -1,5 +1,5 @@
 use redux_core::item::parse_item_text;
-use redux_core::{Build, Error, Game, Gem, Item, ItemRarity, PassiveTree, Result, SocketGroup};
+use redux_core::{Build, Error, Game, Gem, Item, ItemRarity, Node, PassiveTree, Result, SocketGroup};
 use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -398,7 +398,7 @@ fn poe1_hands_fit(main: Option<&str>, off: &str) -> bool {
     }
 }
 
-/// Off-hand slots that a changed main hand leaves no room for.
+/// Off-hand slots that a changed item leaves no room for.
 fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>) -> Vec<String> {
     let class = |item: &Item| bases.and_then(|bases| bases.for_item(item)).map(|base| base.item_class.as_str());
     if let (Game::Poe1, Some(hand), Some(_)) = (build.game, slot.strip_prefix("Weapon 1"), bases) {
@@ -407,29 +407,42 @@ fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&Pas
         let stays = off.and_then(class).is_none_or(|off| poe1_hands_fit(item.and_then(class), off));
         return if stays { Vec::new() } else { vec![off_slot] };
     }
-    let (Some(hand), Some(_)) = (slot.strip_prefix("Weapon 1"), bases) else { return Vec::new() };
-    let off_slot = format!("Weapon 2{hand}");
-    let Some(off) = build.active_item_set_ref().and_then(|set| build.items.get(set.slots.get(&off_slot)?)) else { return Vec::new() };
+    let Some(set) = build.active_item_set_ref().filter(|_| build.game == Game::Poe2 && bases.is_some()) else { return Vec::new() };
     let lines = match (tree, build.active_spec_ref()) {
         (Some(tree), Some(spec)) => spec.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name),
         _ => Vec::new(),
     };
-    let kept = build.active_item_set_ref().into_iter().flat_map(|set| &set.slots).filter(|(name, _)| *name != slot);
-    let worn = kept.filter_map(|(_, id)| build.items.get(id)).chain(item).flat_map(Item::all_mod_lines);
-    let granted: Vec<_> = tree.map_or_else(Vec::new, |tree| {
-        worn.filter_map(|line| match line.text.trim().strip_prefix("Allocates ") {
-            Some(name) => tree.notable_by_name(name),
-            None => tree.keystone_by_name(&line.text),
-        })
-        .collect()
-    });
-    let allows = |wanted: &str| {
-        let says = |line: &str| line.to_ascii_lowercase().contains(wanted);
-        lines.iter().any(|(_, line)| says(line)) || granted.iter().any(|node| node.stats.iter().any(|line| says(line)))
+    let grants = |item: &Item| -> Vec<&Node> {
+        let named = |line: &str| match line.trim().strip_prefix("Allocates ") {
+            Some(name) => tree?.notable_by_name(name),
+            None => tree?.keystone_by_name(line),
+        };
+        item.all_mod_lines().filter_map(|line| named(&line.text)).collect()
     };
-    let common = !matches!(off.rarity, ItemRarity::Unique | ItemRarity::Relic);
-    let stays = class(off).is_none_or(|off| poe2_hands_fit(item.and_then(class), off, common, allows));
-    if stays { Vec::new() } else { vec![off_slot] }
+    let old = set.slots.get(slot).and_then(|id| build.items.get(id));
+    let kept = set.slots.iter().filter(|(name, _)| *name != slot).filter_map(|(_, id)| build.items.get(id));
+    let kept: Vec<&Node> = kept.flat_map(grants).collect();
+    let fits = |changed: Option<&Item>, main: Option<&Item>, off: &Item| {
+        let own = changed.map(grants).unwrap_or_default();
+        let allows = |wanted: &str| {
+            let says = |line: &str| line.to_ascii_lowercase().contains(wanted);
+            lines.iter().any(|(_, line)| says(line)) || kept.iter().chain(&own).any(|node| node.stats.iter().any(|line| says(line)))
+        };
+        let common = !matches!(off.rarity, ItemRarity::Unique | ItemRarity::Relic);
+        class(off).is_none_or(|off| poe2_hands_fit(main.and_then(class), off, common, allows))
+    };
+    let loses_place = |hand: &&str| {
+        let (main_slot, off_slot) = (format!("Weapon 1{hand}"), format!("Weapon 2{hand}"));
+        let worn = |slot: &str| set.slots.get(slot).and_then(|id| build.items.get(id));
+        let Some(off) = worn(&off_slot) else { return false };
+        if slot == main_slot {
+            return !fits(item, item, off);
+        }
+        // Another item can only take away the passive that gave both hands room.
+        let main = worn(&main_slot);
+        slot != off_slot && old.is_some_and(|old| !grants(old).is_empty()) && fits(old, main, off) && !fits(item, main, off)
+    };
+    ["", " Swap", " Set 3"].iter().copied().filter(loses_place).map(|hand| format!("Weapon 2{hand}")).collect()
 }
 
 /// Whether PoE2 lets an off-hand item stay beside a main-hand one. `allows` finds a passive by its text.

@@ -131,3 +131,25 @@ fn a_weapon_swap_moves_the_skill_and_empties_the_off_hand_as_a_real_change_does(
         assert!(real(stat) > 0.0 && (shown(stat) - real(stat)).abs() <= 1e-6 * real(stat), "{stat}: {} shown, {} real", shown(stat), real(stat));
     }
 }
+
+#[test]
+fn gloves_that_make_room_for_a_shield_take_it_with_them() {
+    let Some(pob_root) = root("POB_ROOT", "pob") else { return };
+    let user_dir = std::env::temp_dir().join("pob-redux-native-giants-blood");
+    let engine = Engine::boot(EngineConfig { pob_root: pob_root.clone(), user_dir, cache_dir: None, data_dir: None }).unwrap();
+    let native = Hybrid::start(Game::Poe2, &pob_root);
+    assert!(native.wait_ready());
+    engine.call("new_build", &json!({ "name": "Giant's Blood", "level": 60 })).unwrap();
+    for (slot, base, line) in [("Gloves", "Stocky Mitts", "Giant's Blood"), ("Weapon 1", "Felled Greatclub", "+10 to Strength"), ("Weapon 2", "Splintered Tower Shield", "+90 to maximum Life")] {
+        let text = format!("Rarity: RARE\nTest Item\n{base}\nImplicits: 0\n{line}");
+        engine.call("equip_item_raw", &json!({ "slot": slot, "text": text })).unwrap();
+    }
+    let off_hand = || engine.eval("local tab = launch.main.modes.BUILD.itemsTab tab:PopulateSlots() return tab.slots['Weapon 2'].selItemId").unwrap();
+    assert_ne!(off_hand(), 0, "the gloves make room for the shield");
+    let answer = native.call_strict("item_outputs", &json!({ "swaps": [{ "slot": "Gloves" }] }), |method, params| engine.call(method, params)).unwrap();
+    engine.call("unequip_item", &json!({ "slot": "Gloves" })).unwrap();
+    assert_eq!(off_hand(), 0);
+    engine.call("unequip_item", &json!({ "slot": "Weapon 2" })).unwrap();
+    let life = engine.eval("return launch.main.modes.BUILD.calcsTab.mainOutput.Life").unwrap();
+    assert_eq!(answer["outputs"][0]["stats"]["player"]["Life"].as_f64(), life.as_f64());
+}
