@@ -22,6 +22,8 @@ pub struct ActorOutputs {
     /// The same without what the main skill is or does.
     pub(crate) character_context: Option<EvalContext>,
     pub(crate) inherent: Vec<InherentBonus>,
+    pub(crate) off_hand_context: Option<EvalContext>,
+    pub(crate) off_hand_inherent: Vec<InherentBonus>,
 }
 
 impl ActorOutputs {
@@ -38,7 +40,11 @@ impl ActorOutputs {
             out.main_hand = hits.clone().collect();
         }
         match &recorded.off_hand {
-            Some(off) => out.off_hand = off.hit_outputs.iter().copied().collect(),
+            Some(off) => {
+                out.off_hand = off.hit_outputs.iter().copied().collect();
+                out.off_hand_context.clone_from(&off.context);
+                out.off_hand_inherent.clone_from(&off.inherent);
+            }
             None => out.own.extend(hits),
         }
         out

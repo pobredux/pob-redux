@@ -206,7 +206,7 @@ impl Lists<'_> {
         }
         let of_skill = match source.cfg.as_deref() {
             None => false,
-            Some("skill" | "weapon1") => true,
+            Some("skill" | "weapon1" | "weapon2") => true,
             Some(_) => return None,
         };
         let types: &[ModType] = match source.mod_type.as_deref() {
@@ -216,7 +216,11 @@ impl Lists<'_> {
             None => &[ModType::Base, ModType::Inc, ModType::More, ModType::Flag, ModType::Override],
             Some(_) => return None,
         };
-        let context = reading_context(self.actor, of_skill)?;
+        let (context, bonuses) = if source.cfg.as_deref() == Some("weapon2") {
+            (self.actor.off_hand_context.as_ref()?, &self.actor.off_hand_inherent)
+        } else {
+            (reading_context(self.actor, of_skill)?, &self.actor.inherent)
+        };
         // A name the engine does not read adds no row, so a list that needs it does not match.
         let stats: Vec<Vec<StatId>> = source.mod_names.iter().map(|name| self.engine.stats_named(name)).collect();
         // "ElementalResist" is stored under each element, where "FireResist" finds it too.
@@ -239,7 +243,7 @@ impl Lists<'_> {
                     }
                 });
                 let mut has_inherent = false;
-                for bonus in &self.actor.inherent {
+                for bonus in bonuses {
                     if bonus.stat == stat && bonus.ty == ty && (of_skill || bonus.scope == BonusScope::Character) {
                         has_inherent = true;
                         add(bonus.value, 0);
