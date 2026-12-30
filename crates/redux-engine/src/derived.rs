@@ -7,7 +7,9 @@ use redux_mods::{BonusScope, EvalContext, KeywordFlags, ModFlags, ModParser, Mod
 
 use crate::ActorOutputs;
 
+mod general;
 mod pools;
+mod skill;
 
 const FLASK_SOURCES: Range<u32> = 150_000..200_000;
 const SERVER_TICK: f64 = 0.033;
@@ -162,7 +164,7 @@ const SHOWN: &[&str] = &[
 ];
 
 pub(crate) fn shown_stats() -> impl Iterator<Item = &'static str> {
-    SHOWN.iter().chain(pools::SHOWN).copied()
+    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(general::RECOUP_MOVES).chain(skill::SHOWN).copied()
 }
 
 /// Reads the character's own modifiers by PoB name, without what counts for one skill only.
@@ -171,6 +173,8 @@ struct Character<'a> {
     store: LayeredModStore<'a, 'a>,
     context: EvalContext,
     known: &'a ActorOutputs,
+    /// Reads what counts for the main skill too.
+    for_skill: bool,
 }
 
 impl Character<'_> {
@@ -182,12 +186,12 @@ impl Character<'_> {
         // A name for all elements is stored under each element, where its own readers find it.
         let [stat] = self.names.resolve_pob_stat(name, None)[..] else { return };
         self.store.for_each_matching(stat, ty, &self.context, |value, from| {
-            if !SKILL_SOURCES.contains(&from) {
+            if self.for_skill || !SKILL_SOURCES.contains(&from) {
                 add(value, from);
             }
         });
         for bonus in &self.known.inherent {
-            if bonus.stat == stat && bonus.ty == ty && bonus.scope == BonusScope::Character {
+            if bonus.stat == stat && bonus.ty == ty && (self.for_skill || bonus.scope == BonusScope::Character) {
                 add(bonus.value, 0);
             }
         }
@@ -232,9 +236,11 @@ impl Character<'_> {
         names
             .iter()
             .map(|name| {
-                let mut product = 1.0;
-                self.each(ModType::More, name, |value| product *= 1.0 + value / 100.0);
-                (product * 100.0 + 0.5).floor() / 100.0
+                let (mut own, mut skill) = (1.0, 1.0);
+                self.each_with_source(ModType::More, name, |value, from| {
+                    *if SKILL_SOURCES.contains(&from) { &mut skill } else { &mut own } *= 1.0 + value / 100.0;
+                });
+                [own, skill].map(|product: f64| (product * 100.0 + 0.5).floor() / 100.0).iter().product::<f64>()
             })
             .product()
     }
@@ -264,10 +270,11 @@ impl Character<'_> {
     }
 }
 
-pub(crate) fn derived(base: &CalcedBase, known: &ActorOutputs, names: &ModParser) -> Vec<(&'static str, f64)> {
+pub(crate) fn derived(base: &CalcedBase, known: &ActorOutputs, names: &ModParser, has_darkness_gem: bool) -> Vec<(&'static str, f64)> {
     let Some(context) = &known.context else { return Vec::new() };
+    let main_skill = Character { names, store: base.mod_db.overlay(&[]), context: context.clone(), known, for_skill: true };
     let context = EvalContext { flags: ModFlags::empty(), keyword_flags: KeywordFlags::empty(), ..context.clone() };
-    let character = Character { names, store: base.mod_db.overlay(&[]), context, known };
+    let character = Character { names, store: base.mod_db.overlay(&[]), context, known, for_skill: false };
     let mut out = Vec::new();
     charges(&character, base.game, &mut out);
     flasks(&character, base.game, &mut out);
@@ -276,6 +283,11 @@ pub(crate) fn derived(base: &CalcedBase, known: &ActorOutputs, names: &ModParser
     effects_on_self(&character, base.game, &mut out);
     pools::pools(&character, base.game, &mut out);
     stun(&character, base, &mut out);
+    general::general(&character, base, &mut out);
+    if base.game == Game::Poe2 {
+        general::darkness(&character, has_darkness_gem, &mut out);
+    }
+    skill::skill(&main_skill, base, &mut out);
     out
 }
 
@@ -300,6 +312,8 @@ fn charges(c: &Character, game: Game, out: &mut Found) {
             let loss = if c.flag("InherentRageLossIsPrevented") { 0.0 } else { 5.0 * (1.0 + c.inc(&["InherentRageLoss"]) / 100.0) };
             out.push(("InherentRageLoss", loss));
         }
+    } else {
+        out.extend([("InherentRageLossDelay", 0.0), ("InherentRageLoss", 0.0)]);
     }
 }
 

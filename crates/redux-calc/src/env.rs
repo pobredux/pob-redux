@@ -3617,6 +3617,13 @@ fn apply_poe1_buffs(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mo
     mod_db.extend(mods.into_iter().map(|m| m.with_source(900_000)));
 }
 
+pub fn engulfs_in_darkness(build: &Build) -> bool {
+    build.active_skill_set_ref().is_some_and(|set| {
+        let gems = set.groups.iter().filter(|group| group.enabled).flat_map(|group| &group.gems);
+        gems.filter(|gem| gem.enabled).any(|gem| gem.skill_id.starts_with("EngulfedInDarkness"))
+    })
+}
+
 fn spend_darkness(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_db: &mut ModDb) {
     use crate::skill_eval::config_checked;
     let is = |name: &str, ctx: &EvalContext| parser.skill_type_conds.get(name).is_some_and(|&id| ctx.condition(id));
@@ -3635,11 +3642,7 @@ fn spend_darkness(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_
     let capacity = parser.extra_stat("MaximumDarkness");
     let maximum = ((30.0 + store.sum(ModType::Base, capacity, ctx, &mut NoopBreakdown)) * scaled(capacity, ctx)).floor();
     let gains = parser.condition_flag("Condition:CanGainDarkness").is_some_and(|flag| store.flag(flag, ctx));
-    let engulfs = build.active_skill_set_ref().is_some_and(|set| {
-        let gems = set.groups.iter().filter(|group| group.enabled).flat_map(|group| &group.gems);
-        gems.filter(|gem| gem.enabled).any(|gem| gem.skill_id.starts_with("EngulfedInDarkness"))
-    });
-    if !(gains || engulfs || maximum > 30.0) {
+    if !(gains || engulfs_in_darkness(build) || maximum > 30.0) {
         return;
     }
     let held = crate::skill_eval::config_number(build, "multiplierDarkness").filter(|_| !config_checked(build, "conditionEclipseActive"));

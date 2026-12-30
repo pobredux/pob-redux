@@ -3,6 +3,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 use redux_calc::{
+    engulfs_in_darkness,
     calculate, ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars, CalcOutput, CalcedBase, SkillInput,
 };
 use redux_core::{
@@ -359,10 +360,11 @@ impl ReduxEngine {
             return Ok(outputs.clone());
         }
         let numbers = self.ensure_numbers(&mut st);
+        let from_gem = engulfs_in_darkness(&st.build);
         let (base, _) = self.ensure_calced(&mut st);
         let mut recorded = RecordingBreakdown::default();
         let out = calculate(base, &[], &mut recorded);
-        let outputs = Arc::new(Outputs::new(base, &out, &numbers, &recorded, &self.parser));
+        let outputs = Arc::new(Outputs::new(base, &out, &numbers, &recorded, &self.parser, from_gem));
         st.outputs = Some(outputs.clone());
         Ok(outputs)
     }
@@ -371,7 +373,7 @@ impl ReduxEngine {
     pub fn modifiers_named(&self, name: &str) -> Result<Vec<String>> {
         let stats = self.parser.resolve_pob_stat(name, None);
         self.with_base(|base| {
-            stats.iter().flat_map(|&stat| base.mod_db.slice(stat)).map(|m| format!("{:?} {} from {} {:?}", m.ty, m.value, m.source_id, m.tags)).collect()
+            stats.iter().flat_map(|&stat| base.mod_db.slice(stat)).map(|m| format!("{:?} {} from {} {:?} {:?} {:?}", m.ty, m.value, m.source_id, m.tags, m.flags, m.keyword_flags)).collect()
         })
     }
 

@@ -53,6 +53,8 @@ struct Cell<'a> {
 enum Piece {
     Text(String),
     Number(f64, i32),
+    /// Keeps the decimal of a whole number.
+    Tenths(f64),
 }
 
 struct Numbers<'a> {
@@ -89,6 +91,12 @@ impl Numbers<'_> {
         let mut rest = format;
         while let Some((before, after)) = rest.split_once('{') {
             let (reference, after) = after.split_once('}')?;
+            if reference == "output:DisplayDamage" {
+                let (value, unit) = self.display_damage()?;
+                pieces.extend([Piece::Text(before.to_string()), Piece::Tenths(value), Piece::Text(unit.to_string())]);
+                rest = after;
+                continue;
+            }
             let (decimals, kind, name) = match reference.split(':').collect::<Vec<_>>()[..] {
                 [decimals, kind, name] => (decimals, kind, name.to_string()),
                 [decimals, "output", first, second] => (decimals, "output", format!("{first}:{second}")),
@@ -108,6 +116,14 @@ impl Numbers<'_> {
         }
         pieces.push(Piece::Text(rest.to_string()));
         Some(pieces)
+    }
+
+    fn display_damage(&self) -> Option<(f64, &'static str)> {
+        let skill = &self.base?.skill;
+        if !skill.show_average {
+            return Some((self.actor.get("TotalDPS")?, " DPS"));
+        }
+        (!skill.ancestors_copy).then_some((self.actor.get("AverageDamage")?, " average damage"))
     }
 
     fn modifiers(&self, list: &str, sources: &[CalcSource]) -> Option<f64> {
@@ -224,6 +240,10 @@ fn written(pieces: &[Piece], separators: Separators) -> Option<String> {
         .map(|piece| match piece {
             Piece::Text(text) => Some(text.clone()),
             Piece::Number(value, decimals) => rounded(*value, *decimals, separators),
+            Piece::Tenths(value) => {
+                let text = rounded(*value, 1, separators)?;
+                Some(if text.contains(separators.1) { text } else { format!("{text}{}0", separators.1) })
+            }
         })
         .collect()
 }

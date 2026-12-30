@@ -25,7 +25,7 @@ mod survival;
 
 pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars};
 mod minion;
-pub use env::{CalcedBase, EnemyConfig, SkillInput};
+pub use env::{engulfs_in_darkness, CalcedBase, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use output::CalcOutput;
 pub use pipeline::calculate;

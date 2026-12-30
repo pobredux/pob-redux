@@ -86,6 +86,7 @@ impl Outputs {
         saved: &SavedNumbers,
         recorded: &RecordingBreakdown,
         names: &ModParser,
+        has_darkness_gem: bool,
     ) -> Self {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack);
         if base.heavy_stun_uptime.is_some() {
@@ -96,7 +97,7 @@ impl Outputs {
         for name in withheld {
             player.own.remove(name);
         }
-        let derived = derived(base, &player, names);
+        let derived = derived(base, &player, names, has_darkness_gem);
         add_missing(&mut player.own, &derived);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
             let mut minion = ActorOutputs::new(recorded, false);

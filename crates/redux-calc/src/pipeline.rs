@@ -1143,6 +1143,13 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         (if glancing_blows { raw_spell_block * 2.0 } else { raw_spell_block }).clamp(0.0, spell_block_cap)
     };
+    let spell_block_overcap = if store.flag(s.max_spell_block_if_not_blocked, &ctx) {
+        0.0
+    } else if store.flag(s.spell_block_is_block, &ctx) {
+        block_overcap
+    } else {
+        (raw_spell_block - spell_block_cap).max(0.0)
+    };
     ctx.set_stat_value(s.spell_block_chance, base_spell_block);
     let es_spell_block_inc = if store.flag(s.es_inc_by_spell_block, &ctx) {
         base_spell_block
@@ -1779,7 +1786,8 @@ fn calculate_hand<B: BreakdownSink>(
         (base_block + extra_projectile_block * mult).clamp(0.0, block_cap)
     };
     let spell_block_chance = rolled_block(base_spell_block, spell_lucky, spell_unlucky);
-    let spell_suppression = store.calc_value(s.spell_suppression, 0.0, &ctx, sink).min(100.0);
+    let full_spell_suppression = store.calc_value(s.spell_suppression, 0.0, &ctx, sink);
+    let spell_suppression = full_spell_suppression.min(100.0);
     let worst_of = base.combat.ehp_worst_of.max(1.0);
     let unlucky_poe1 = |chance: f64| {
         let p = chance / 100.0;
@@ -4192,6 +4200,7 @@ fn calculate_hand<B: BreakdownSink>(
         let average = mixed(&raw, i);
         if average > 0.0 { mixed(&spreads, i) / average } else { 0.0 }
     });
+    let mut rolls = [[0.0; 2]; 5];
     let mut poe1_sources: Option<(TaggedBuckets, TaggedBuckets)> = None;
     let (phys_hit_pre_mit, fire_hit_pre_mit, cold_hit_pre_mit, light_hit_pre_mit, chaos_hit_pre_mit) =
         if base.game == Game::Poe1 {
@@ -4224,6 +4233,7 @@ fn calculate_hand<B: BreakdownSink>(
                 if low + high > 0.0 {
                     spread_shares[i] = (high - low) / (high + low);
                 }
+                rolls[i] = [low * keep, high * keep];
                 (low + high) * 0.5 * keep
             };
             let hits = (whole(0, &pb), whole(3, &fb), whole(2, &cb), whole(1, &lb), whole(4, &chb));
@@ -4246,9 +4256,12 @@ fn calculate_hand<B: BreakdownSink>(
                 let high = (highs[i] * scale * max_more * max_dmg_more).round();
                 let average = (low + high) * 0.5 * ancestral_boost_more;
                 spread_shares[i] = if average > 0.0 { (high - low) / (high + low) } else { 0.0 };
+                rolls[i] = [low * ancestral_boost_more, high * ancestral_boost_more];
                 average
             });
             if skill.unscalable_phys > 0.0 {
+                rolls = [[0.0; 2]; 5];
+                rolls[0] = [skill.unscalable_phys; 2];
                 (skill.unscalable_phys, 0.0, 0.0, 0.0, 0.0)
             } else {
                 (hits[0], hits[3], hits[2], hits[1], hits[4])
@@ -4325,7 +4338,7 @@ fn calculate_hand<B: BreakdownSink>(
         (1.0 + dd_chance / 100.0 + 2.0 * td_chance / 100.0) * hit_blow_more
     };
     let crushed = if store.flag(s.enemy_crushed, &ctx) { -15.0 } else { 0.0 };
-    let armour_mult = {
+    let (armour_mult, normal_hit_armour_mult) = {
         let size = if pass.is_ancestor() { 0.5 } else { 1.0 };
         let hit = phys_hit_pre_mit.max(1.0) * scaled_damage_mult * size;
         let ignored = if store.flag(s.ignore_phys_reduction, &ctx) {
@@ -4354,8 +4367,10 @@ fn calculate_hand<B: BreakdownSink>(
             let reduction = (r.armour_mitigation(armour, h) * counted + flat).clamp(least, ENEMY_PHYS_REDUCTION_CAP);
             1.0 - if ignored >= 1.0 { 0.0 } else if reduction > 0.0 { reduction * (1.0 - ignored - partly).max(0.0) } else { reduction }
         };
-        ((1.0 - crits_in_pass) * taken(hit) + crits_in_pass * crit_multiplier * taken(hit * crit_multiplier))
-            / pass_crit_effect
+        let normal = taken(hit);
+        let mixed = ((1.0 - crits_in_pass) * normal + crits_in_pass * crit_multiplier * taken(hit * crit_multiplier))
+            / pass_crit_effect;
+        (mixed, normal)
     };
     let phys_hit = phys_hit_pre_mit
         * armour_mult
@@ -4394,15 +4409,14 @@ fn calculate_hand<B: BreakdownSink>(
         ele_defence = ele_defence.map(|own| if lowest.0 < own.0 { lowest } else { own });
     }
     let [(hit_fire_res, fire_pen), (hit_cold_res, cold_pen), (hit_light_res, light_pen)] = ele_defence;
-    let fire_hit = fire_hit_pre_mit
-        * ele_res_hit_mult(hit_fire_res, fire_pen, ignore_fire, fire_kept, invert_fire)
-        * enemy_taken(s.enemy_fire_taken, wither_fire_hit_inc, sink);
-    let cold_hit = cold_hit_pre_mit
-        * ele_res_hit_mult(hit_cold_res, cold_pen, ignore_cold, cold_kept, invert_cold)
-        * enemy_taken(s.enemy_cold_taken, chill_cold_inc, sink);
-    let light_hit = light_hit_pre_mit
-        * ele_res_hit_mult(hit_light_res, light_pen, ignore_light, light_kept, invert_light)
-        * enemy_taken(s.enemy_lightning_taken, 0.0, sink);
+    let fire_effect = enemy_taken(s.enemy_fire_taken, wither_fire_hit_inc, sink)
+        * ele_res_hit_mult(hit_fire_res, fire_pen, ignore_fire, fire_kept, invert_fire);
+    let cold_effect = enemy_taken(s.enemy_cold_taken, chill_cold_inc, sink)
+        * ele_res_hit_mult(hit_cold_res, cold_pen, ignore_cold, cold_kept, invert_cold);
+    let light_effect = enemy_taken(s.enemy_lightning_taken, 0.0, sink)
+        * ele_res_hit_mult(hit_light_res, light_pen, ignore_light, light_kept, invert_light);
+    let [fire_hit, cold_hit, light_hit] =
+        [fire_hit_pre_mit * fire_effect, cold_hit_pre_mit * cold_effect, light_hit_pre_mit * light_effect];
     let chaos_hit = chaos_hit_pre_mit
         * [(hit_chaos_res, 1.0 - invert_chaos), (-hit_chaos_res, invert_chaos)]
             .map(|(res, share)| (1.0 - penetrated(res, chaos_pen, 0.0) * chaos_kept / 100.0) * share)
@@ -5367,11 +5381,13 @@ fn calculate_hand<B: BreakdownSink>(
             ("BlockChanceOverCap", block_overcap),
             ("EffectiveBlockChance", block_chance),
             ("SpellBlockChance", base_spell_block),
+            ("SpellBlockChanceOverCap", spell_block_overcap),
             ("EffectiveSpellBlockChance", spell_block_chance),
             ("DamageTakenOnBlock", 100.0 - block_mit_pct),
             ("AttackDodgeChance", atk_dodge * 100.0),
             ("SpellDodgeChance", spl_dodge * 100.0),
             ("SpellSuppressionChance", spell_suppression),
+            ("SpellSuppressionChanceOverCap", (full_spell_suppression - 100.0).max(0.0)),
             ("EffectiveSpellSuppressionChance", eff_spell_suppression),
             ("DeflectionRating", deflection),
             ("DeflectChance", deflect_chance),
@@ -5410,6 +5426,12 @@ fn calculate_hand<B: BreakdownSink>(
             ("sharedAegis", shared_aegis),
             ("ActionSpeedMod", action_speed_mult),
             ("MovementSpeedMod", movement_speed_mod),
+            (
+                "EnemyAilmentThreshold",
+                r.ailment_threshold(base.enemy.level)
+                    * (1.0 + store.sum(ModType::Inc, s.enemy_ailment_threshold, &ctx, &mut NoopBreakdown) / 100.0)
+                    * store.more(s.enemy_ailment_threshold, &ctx, &mut NoopBreakdown),
+            ),
         ]);
         if !hit_mix.over_time {
             let incoming = pools.configured_raw();
@@ -5437,6 +5459,43 @@ fn calculate_hand<B: BreakdownSink>(
         sink.hit_outputs([
             ("Accuracy", (accuracy_total + 1e-9).floor()),
             ("AccuracyHitChance", accuracy_hit_chance * 100.0),
+            ("CritChance", crit_chance),
+            ("CritMultiplier", if never_crit { 0.0 } else { crit_multiplier }),
+            ("CritEffect", 1.0 - crit_chance / 100.0 + crit_chance / 100.0 * crit_multiplier),
+            ("Speed", speed),
+        ]);
+        let before = [phys_hit_pre_mit, light_hit_pre_mit, cold_hit_pre_mit, fire_hit_pre_mit, chaos_hit_pre_mit];
+        let mut taken: [f64; 5] = std::array::from_fn(|i| if before[i] > 0.0 { own_hits[i] / before[i] } else { 0.0 });
+        if armour_mult > 0.0 {
+            taken[0] *= normal_hit_armour_mult / armour_mult;
+        }
+        for (i, effect) in [(1, light_effect), (2, cold_effect), (3, fire_effect)] {
+            if before[i] > 0.0 {
+                taken[i] = effect;
+            }
+        }
+        let [least, most] = [0, 1]
+            .map(|end| std::array::from_fn::<f64, 5, _>(|i| rolls[i][end] * deals[i] * scaled_damage_mult * taken[i]));
+        sink.hit_outputs([
+            ("PhysicalEffMult", taken[0]),
+            ("LightningEffMult", taken[1]),
+            ("ColdEffMult", taken[2]),
+            ("FireEffMult", taken[3]),
+            ("ChaosEffMult", taken[4]),
+            ("PhysicalMin", least[0]),
+            ("PhysicalMax", most[0]),
+            ("LightningMin", least[1]),
+            ("LightningMax", most[1]),
+            ("ColdMin", least[2]),
+            ("ColdMax", most[2]),
+            ("FireMin", least[3]),
+            ("FireMax", most[3]),
+            ("ChaosMin", least[4]),
+            ("ChaosMax", most[4]),
+            ("TotalMin", least.iter().sum()),
+            ("TotalMax", most.iter().sum()),
+            ("AverageHit", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect }),
+            ("AverageDamage", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * hit_chance }),
         ]);
         let as_percent = |multiplier: f64| (multiplier - 1.0) * 100.0;
         let more_of = |stat: redux_mods::StatId| store.more(stat, &ctx, &mut NoopBreakdown);
