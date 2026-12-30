@@ -1150,6 +1150,10 @@ fn calculate_hand<B: BreakdownSink>(
         store.sum(ModType::Base, s.block_per_ten_pct_mana, &ctx, sink) * (mana_held / 10.0).floor();
     let spell_block_cap = if store.flag(s.spell_block_max_is_block_max, &ctx) {
         block_cap
+    } else if base.game == Game::Poe2 {
+        let shared = store.override_val(s.block_chance_max, &ctx, sink);
+        let added = [s.spell_block_chance_max, s.block_chance_max].map(|stat| store.sum(ModType::Base, stat, &ctx, sink));
+        shared.unwrap_or(base_block_cap + added.iter().sum::<f64>()).clamp(0.0, 90.0)
     } else {
         (75.0 + store.sum(ModType::Base, s.spell_block_chance_max, &ctx, sink)).clamp(0.0, 90.0)
     };
@@ -5658,6 +5662,7 @@ fn calculate_hand<B: BreakdownSink>(
             ("BlockChanceOverCap", block_overcap),
             ("EffectiveBlockChance", block_chance),
             ("SpellBlockChance", base_spell_block),
+            ("SpellBlockChanceMax", spell_block_cap),
             ("SpellBlockChanceOverCap", spell_block_overcap),
             ("EffectiveSpellBlockChance", spell_block_chance),
             ("DamageTakenOnBlock", 100.0 - block_mit_pct),
