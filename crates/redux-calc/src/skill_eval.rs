@@ -2971,7 +2971,7 @@ impl ReservationCost {
             ((inc + slot_efficiency).max(-99.0), more)
         };
         Self {
-            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0 + 0.0001).floor() / 10_000.0,
+            multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0).floor() / 10_000.0,
             mana: pool(s.reservation_efficiency),
             life: pool(s.life_reservation_efficiency),
         }
