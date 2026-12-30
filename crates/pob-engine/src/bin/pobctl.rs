@@ -134,8 +134,14 @@ enum Cmd {
         #[arg(long)]
         check: bool,
         /// Only the stages the corpus marks as core, which between them cover every gem, unique, item mod and tree feature.
-        #[arg(long, requires = "baseline")]
+        #[arg(long)]
         core: bool,
+        /// Lua to run in place of the stat list; it returns `skill` and `stats`.
+        #[arg(long)]
+        lua: Option<PathBuf>,
+        /// Build ids to run, by prefix.
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
     },
     /// Ask PoB and the native engine the same question for every build of a corpus index and list the differences.
     NativeCheck {
@@ -466,6 +472,8 @@ struct GoldenOpts {
     all: bool,
     jobs: usize,
     core: bool,
+    lua: Option<PathBuf>,
+    ids: Vec<String>,
 }
 
 fn golden_cmd(cfg: EngineConfig, o: GoldenOpts) -> Result<Value, pob_engine::Error> {
@@ -482,7 +490,13 @@ fn golden_cmd(cfg: EngineConfig, o: GoldenOpts) -> Result<Value, pob_engine::Err
             return Err(Error::Other(format!("{} marks no core stages; run bun run merge in the corpus", o.index.display())));
         }
     }
-    let code = golden_lua(o.all);
+    if !o.ids.is_empty() {
+        stages.retain(|s| o.ids.iter().any(|want| s["id"].as_str().is_some_and(|id| id.starts_with(want.as_str()))));
+    }
+    let code = match &o.lua {
+        Some(path) => std::fs::read_to_string(path).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?,
+        None => golden_lua(o.all),
+    };
     let started = Instant::now();
     let next = AtomicUsize::new(0);
     let builds = std::sync::Mutex::new(std::collections::BTreeMap::<String, Value>::new());
@@ -1069,9 +1083,9 @@ fn main() {
             };
             Some(corpus_cmd(cfg, opts))
         }
-        Cmd::Golden { index, out, baseline, tolerance, all, jobs, core, .. } => {
+        Cmd::Golden { index, out, baseline, tolerance, all, jobs, core, lua, ids, .. } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
-            let opts = GoldenOpts { index: index.clone(), out: out.clone(), baseline: baseline.clone(), tolerance: *tolerance, all: *all, jobs: *jobs, core: *core };
+            let opts = GoldenOpts { index: index.clone(), out: out.clone(), baseline: baseline.clone(), tolerance: *tolerance, all: *all, jobs: *jobs, core: *core, lua: lua.clone(), ids: ids.clone() };
             Some(golden_cmd(cfg, opts))
         }
         Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, out } => {
