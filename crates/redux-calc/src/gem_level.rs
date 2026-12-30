@@ -189,10 +189,10 @@ impl<'a> GemRanker<'a> {
         let mut level = f64::from(level) + f64::from(gem.corrupt_level);
         let mut quality = f64::from(quality);
         for property in &self.parser.gem_properties {
-            if !property.keywords.iter().all(|k| (k == "corrupted" && gem.corrupted) || self.matches(info, eff, k)) {
+            let v = store.sum(ModType::Base, property.stat, ctx, &mut NoopBreakdown);
+            if v == 0.0 || !property.keywords.iter().all(|k| (k == "corrupted" && gem.corrupted) || self.matches(info, eff, k)) {
                 continue;
             }
-            let v = store.sum(ModType::Base, property.stat, ctx, &mut NoopBreakdown);
             match property.key.as_str() {
                 "level" => level += v,
                 "quality" => quality += v,
