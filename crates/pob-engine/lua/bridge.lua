@@ -3103,7 +3103,6 @@ function nodeUtil.powerKey(node)
 	return key
 end
 
---- Must calculate as PowerBuilder does: PoE2's reads only the Full DPS roll-up, or skips EHP unless the stat needs it.
 -- What PoB scores changes against, so another engine can check that it starts from the same numbers.
 function nodeUtil.powerBase(calcsTab)
 	local powerStat = calcsTab.powerStat
@@ -3119,6 +3118,7 @@ function nodeUtil.powerBase(calcsTab)
 	})
 end
 
+--- Must calculate as PowerBuilder does: PoE2's reads only the Full DPS roll-up, or skips EHP unless the stat needs it.
 function nodeUtil.powerCalc(calcsTab, powerStat)
 	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
 	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
