@@ -4,6 +4,7 @@ use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::env::{drop_lost_cluster_sockets, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
+use crate::env::forbidden_notable;
 use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, tie_main_attack_to_its_weapon, weapon_hands, with_settled_weapon_sets, SHIELDS};
 use crate::passive_radius::{drop_groups_of_unworn_items, has_third_ring, poe1_supported_nodes, without_orphans};
 use crate::skill_eval::{config_checked, energy_blade_active};
@@ -142,6 +143,7 @@ impl SwapBase {
         }
         if socket.is_some() {
             build = without_orphans(&build, tree).into_owned();
+            drop_skills_of_lost_nodes(&mut build, &self.build, tree);
         }
         match (build.game, change) {
             (Game::Poe2, ItemChange::Replace { .. }) => Ok(resettle_weapon_sets(build, self.build.main_group_index(), tree, bases, skills)),
@@ -195,6 +197,24 @@ fn conquers_with_another(build: &Build, node: u32, item: &Item, tree: Option<&Pa
     others.any(|(&own, id)| {
         build.items.get(id).is_some_and(is_timeless) && tree.node_distance(own, node).is_none_or(|apart| apart <= 2.0 * poe1_radius(Some("Large")))
     })
+}
+
+fn drop_skills_of_lost_nodes(build: &mut Build, before: &Build, tree: Option<&PassiveTree>) {
+    let (Some(now), Some(old)) = (build.active_spec_ref(), before.active_spec_ref()) else { return };
+    let shared = |build: &Build| forbidden_notable(build, tree?).map(|node| node.id);
+    let (had, has) = (shared(before), shared(build));
+    let lost = old.allocated.iter().copied().chain(had).filter(|id| !now.allocated.contains(id) && has != Some(*id));
+    let lost: Vec<String> = lost.map(|id| format!("Tree:{id}")).collect();
+    let is_lost = |group: &SocketGroup| group.source.as_ref().is_some_and(|source| lost.contains(source));
+    let main = build.main_group_index();
+    let Some(groups) = active_groups(build) else { return };
+    if groups.get(main).is_none_or(is_lost) {
+        groups.retain(|group| !is_lost(group));
+        return;
+    }
+    let lost_before = groups[..main].iter().filter(|group| is_lost(group)).count();
+    groups.retain(|group| !is_lost(group));
+    build.main_socket_group = (main - lost_before) as u32 + 1;
 }
 
 fn active_groups(build: &mut Build) -> Option<&mut Vec<SocketGroup>> {

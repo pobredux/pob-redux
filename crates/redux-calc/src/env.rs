@@ -2190,10 +2190,12 @@ impl CalcedBase {
             } else {
                 sum_alike(mods, parser.stats.shared_elemental_resist)
             };
+            let adds_share = matches!(index, 5 | 6);
             for mut m in mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                     m.value = if m.ty == ModType::More {
-                        let scaled = scale_mod_value(parser, &m, 1.0 + effect / 100.0);
+                        let share = effect / 100.0;
+                        let scaled = if adds_share { m.value + scale_mod_value(parser, &m, share) } else { scale_mod_value(parser, &m, 1.0 + share) };
                         ((100.0 + scaled) / (100.0 + m.value) - 1.0) * 100.0
                     } else {
                         scale_mod_value(parser, &m, effect / 100.0)
@@ -5014,7 +5016,7 @@ fn is_plain_jewel(jewel: &Item) -> bool {
     !jewel.rarity.is_unique()
 }
 
-fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
+pub(crate) fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
     let granted_by = |side: &str| {
         build.active_jewels().into_iter().find_map(|(_, jewel)| {
             jewel.all_mod_lines().find_map(|line| {
@@ -5332,8 +5334,10 @@ fn resistance_grants(jewel: &Item) -> Vec<(&'static str, &'static str, ModType, 
     grants
 }
 
+const WITH_SHIELD: &str = " while holding a Shield";
+
 fn resistance_line_value(line: &str, element: &str) -> Option<f64> {
-    let line = line.trim().trim_end_matches(" while holding a Shield");
+    let line = line.trim().trim_end_matches(WITH_SHIELD);
     let (value, rest) = line.strip_prefix('+')?.split_once("% to ").or_else(|| line.strip_prefix('+')?.split_once("% "))?;
     let applies = matches!(rest, "all Elemental Resistances" | "Elemental Resistances")
         || rest.strip_suffix(" Resistance").or_else(|| rest.strip_suffix(" Resistances")).is_some_and(|names| {
@@ -5361,15 +5365,20 @@ fn apply_radius_jewels(
     );
     for (socket_id, jewel) in build.active_jewels() {
         for (element, name, ty, percent) in resistance_grants(jewel) {
-            let granted: f64 = node_lines
-                .iter()
-                .filter(|(node, _)| !conquest.nodes.contains_key(node))
-                .filter(|(node, _)| tree.node_distance(*node, socket_id).is_some_and(|d| d <= 1800.0))
-                .filter_map(|(_, line)| resistance_line_value(line, element))
-                .map(|value| (value * percent / 100.0).floor())
-                .sum();
-            for stat in parser.resolve_pob_stat(name, None) {
-                mod_db.add(Modifier::new(stat, ty, granted).with_source(270_000 + jewel.id));
+            for with_shield in [false, true] {
+                let granted: f64 = node_lines
+                    .iter()
+                    .filter(|(node, line)| !conquest.nodes.contains_key(node) && line.trim().ends_with(WITH_SHIELD) == with_shield)
+                    .filter(|(node, _)| tree.node_distance(*node, socket_id).is_some_and(|d| d <= 1800.0))
+                    .filter_map(|(_, line)| resistance_line_value(line, element))
+                    .map(|value| (value * percent / 100.0).floor())
+                    .sum();
+                let needs = parser.cond_id("UsingShield").filter(|_| with_shield);
+                for stat in parser.resolve_pob_stat(name, None).into_iter().filter(|_| granted != 0.0) {
+                    let mut grant = Modifier::new(stat, ty, granted).with_source(270_000 + jewel.id);
+                    grant.tags.extend(needs.map(|id| ModTag::Condition { id, neg: false }));
+                    mod_db.add(grant);
+                }
             }
         }
         if build.game == Game::Poe2 {
