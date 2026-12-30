@@ -2628,6 +2628,8 @@
   "items_suffixes": "Суффиксы",
   "items_empty_suffix": "Пустой суффикс",
   "items_runes": "Руны",
+  "items_body_runes": "Руны-татуировки",
+  "items_body_rune_slot": "Руна-татуировка: {slot}",
   "items_modify": "Изменить",
   "items_enchant": "Зачаровать…",
   "items_corrupted_modify": "Изменить осквернение…",

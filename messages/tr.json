@@ -2691,6 +2691,8 @@
   "items_suffixes": "Sonekler",
   "items_empty_suffix": "Boş sonek",
   "items_runes": "Rünler",
+  "items_body_runes": "Dövme rünler",
+  "items_body_rune_slot": "Dövme rün: {slot}",
   "items_modify": "Değiştir",
   "items_enchant": "Efsunla…",
   "items_corrupted_modify": "Yozlaşmayı değiştir…",

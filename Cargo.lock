@@ -3988,7 +3988,7 @@ dependencies = [
 
 [[package]]
 name = "pob-engine"
-version = "0.9.75"
+version = "0.9.78"
 dependencies = [
  "clap",
  "crc32fast",
@@ -4009,7 +4009,7 @@ dependencies = [
 
 [[package]]
 name = "pob-redux"
-version = "0.9.75"
+version = "0.9.78"
 dependencies = [
  "auto-launch",
  "axum",
@@ -4070,7 +4070,7 @@ dependencies = [
 
 [[package]]
 name = "pob-sync"
-version = "0.9.75"
+version = "0.9.78"
 dependencies = [
  "anyhow",
  "clap",
@@ -4088,14 +4088,14 @@ dependencies = [
 
 [[package]]
 name = "pobredux-plugin-api"
-version = "0.9.75"
+version = "0.9.78"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "pobredux-plugin-atlas"
-version = "0.9.75"
+version = "0.9.78"
 dependencies = [
  "pobredux-plugin-api",
  "serde_json",
@@ -4103,7 +4103,7 @@ dependencies = [
 
 [[package]]
 name = "pobredux-plugin-loot-filter"
-version = "0.9.75"
+version = "0.9.78"
 dependencies = [
  "pobredux-plugin-api",
  "regex",
@@ -4115,7 +4115,7 @@ dependencies = [
 
 [[package]]
 name = "pobredux-plugin-stash"
-version = "0.9.75"
+version = "0.9.78"
 dependencies = [
  "pobredux-plugin-api",
  "serde",

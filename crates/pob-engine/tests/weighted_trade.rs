@@ -223,6 +223,21 @@ return true"#,
     assert_eq!(stored(json!({ "slot": "Boots" }))["rows"][0]["key"], "Boots");
     assert_eq!(stored(json!({ "sort": "Price" }))["rows"][0]["unpriced"], true, "no currency rates are loaded offline");
     assert!(engine.call("trade_results_stored", &json!({ "sort": "Cheapest" })).is_err());
+    engine
+        .eval(
+            r#"local entries = launch.main.modes.BUILD.itemsTab.tradeQuery.resultTbl.Boots
+for i, line in ipairs({ "+1 to Strength", "+40% to Fire Resistance" }) do
+    entries[i].item_string = "Rarity: Rare\nTest Stride\nRawhide Boots\nImplicits: 0\n" .. line
+    entries[i].evaluation = nil
+end
+return true"#,
+        )
+        .unwrap();
+    let taken = engine
+        .call("trade_results", &json!({ "key": "Boots", "sort": "StatValue", "statWeights": [{ "stat": "FireTakenHit", "weightMult": 1 }] }))
+        .unwrap();
+    let score = |i: usize| taken["results"][i]["score"].as_f64().unwrap();
+    assert!(score(0) > score(1), "less fire damage taken sorts first: {taken}");
     assert_eq!(snapshot(&engine), before);
 
     if game == "poe1" {

@@ -2010,6 +2010,8 @@
   "items_suffixes": "后缀",
   "items_empty_suffix": "空后缀",
   "items_runes": "符文",
+  "items_body_runes": "纹身符文",
+  "items_body_rune_slot": "纹身符文：{slot}",
   "items_modify": "修改",
   "items_enchant": "附魔…",
   "items_corrupted_modify": "修改腐化…",

@@ -2171,6 +2171,8 @@
   "items_suffixes": "ซัฟฟิกซ์",
   "items_empty_suffix": "ซัฟฟิกซ์ว่าง",
   "items_runes": "รูน",
+  "items_body_runes": "รูนรอยสัก",
+  "items_body_rune_slot": "รูนรอยสัก: {slot}",
   "items_modify": "ปรับแต่งเพิ่มเติม",
   "items_enchant": "เอนแชนต์…",
   "items_corrupted_modify": "แก้ไขคอร์รัปต์…",

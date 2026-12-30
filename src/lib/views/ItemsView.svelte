@@ -16,6 +16,7 @@
     type MercenaryState,
     type SharedItem,
     type SlotsResponse,
+    type BodyRuneSlot,
     type WeaponSet,
     type SquireSlot, type SquireStatKey,
     type SquireState,
@@ -47,6 +48,7 @@
   import CardColumns from "$lib/components/CardColumns.svelte";
   import ItemDetailActions from "$lib/components/ItemDetailActions.svelte";
   import ItemDetailPane from "$lib/components/ItemDetailPane.svelte";
+  import ItemIcon from "$lib/components/ItemIcon.svelte";
   import ItemTooltipBox from "$lib/components/ItemTooltipBox.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import PobTooltip from "$lib/components/PobTooltip.svelte";
@@ -96,6 +98,7 @@
   let restoreItem = untrack(() => hasDatabase) ? (recall<number | null>("items:selected", memoryScope) ?? null) : null;
   onDestroy(() => hasDatabase && remember("items:selected", memoryScope, selectedItem));
   let squire = $state<SquireState | null>(null);
+  let bodyRunes = $state.raw<BodyRuneSlot[]>([]);
   let doll = $state<"character" | "squire" | "wickerman" | "mercenary">("character");
   const squireOffered = $derived(game.current === "poe2" && (build.info?.ascendClassName === "Knight" || !!squire?.present));
   const squireOpen = $derived(squireOffered && doll === "squire");
@@ -530,14 +533,16 @@
     hideTip();
     let live = true;
     const squireFetch = game.current === "poe2" ? engine.getSquire().catch(() => null) : Promise.resolve(null);
+    const runeFetch = game.current === "poe2" ? engine.bodyRunes().catch(() => null) : Promise.resolve(null);
     const mercFetch = game.current === "poe1" ? engine.getMercenary().catch(() => null) : Promise.resolve(null);
-    Promise.all([engine.listSlots(), engine.getItems(), engine.listItemSets(), squireFetch, mercFetch]).then(([s, i, sets, sq, mc]) => {
+    Promise.all([engine.listSlots(), engine.getItems(), engine.listItemSets(), squireFetch, mercFetch, runeFetch]).then(([s, i, sets, sq, mc, br]) => {
       if (!live) return;
       slotsResp = s;
       items = i.items;
       itemSets = sets.itemSets;
       squire = sq;
       merc = mc;
+      bodyRunes = br?.slots ?? [];
       if (restoreItem != null && items.some((it) => it.id === restoreItem)) selectedItem = restoreItem;
       restoreItem = null;
     });
@@ -728,6 +733,29 @@
         .filter((it) => s.options.includes(it.id))
         .map((it) => ({ value: String(it.id), label: gameLocale.itemName(it.name, it.rarity), search: it.name, color: rarityColor[it.rarity ?? ""] })),
     ];
+  }
+
+  function bodyRuneLabel(s: BodyRuneSlot) {
+    const gear = slotLabel(s.gear);
+    return bodyRunes.filter((other) => other.gear === s.gear).length > 1 ? `${gear} ${s.index}` : gear;
+  }
+
+  function bodyRuneOptions(s: BodyRuneSlot) {
+    return s.options.map((rune) => {
+      if (rune.name === "None") return { value: rune.name, label: m.items_empty_socket() };
+      const stats = rune.lines.map((line) => gameLocale.statLine(line)).join(", ");
+      return { value: rune.name, label: `${gameLocale.base(rune.name)}: ${stats}`, search: `${rune.name} ${rune.lines.join(" ")}` };
+    });
+  }
+
+  function bodyRuneTip(anchor: HTMLElement, slot: string, name: string) {
+    showTip(anchor, `r${slot}:${name}`, () => engine.bodyRuneTooltip(slot, name));
+  }
+
+  async function setBodyRune(slot: string, name: string) {
+    if (itemBusy) return;
+    hideTip();
+    await build.run(() => engine.setBodyRune(slot, name));
   }
 
   function itemTip(e: MouseEvent | FocusEvent | HTMLElement, id: number) {
@@ -1003,6 +1031,29 @@
   </div>
 {/snippet}
 
+{#snippet runeArt(name: string)}
+  <span class="runeart">
+    {#if name !== "None"}<ItemIcon item={{ game: "poe2", name, baseName: name, rarity: null }} fallback="◆" />{/if}
+  </span>
+{/snippet}
+
+{#snippet bodyRuneRow(s: BodyRuneSlot)}
+  <div class="slot" role="note" onmouseenter={(e) => s.rune !== "None" && bodyRuneTip(e.currentTarget, s.slot, s.rune)} onmouseleave={hideTip}>
+    <span class="sname">{bodyRuneLabel(s)}</span>
+    <span class="pick">
+      <SearchSelect
+        value={s.rune}
+        options={bodyRuneOptions(s)}
+        label={m.items_body_rune_slot({ slot: bodyRuneLabel(s) })}
+        disabled={itemBusy}
+        lead={runeArt}
+        onchange={(name) => setBodyRune(s.slot, name)}
+        onhover={(name, anchor) => (anchor && name && name !== "None" ? bodyRuneTip(anchor, s.slot, name) : hideTip())}
+      />
+    </span>
+  </div>
+{/snippet}
+
 {#snippet equipmentCard()}
   {#if squireOffered || mercOffered || wickermanSlots.length}
     {const characterOpen = $derived(!squireOpen && !wickermanOpen && !mercOpen)}
@@ -1087,6 +1138,10 @@
       onitemhover={(event, id, slot) => slotTip(event, slot, id)}
       ongemhover={(event, group, gem) => showTip(event, `g${group}:${gem}`, () => engine.gemTooltip(group, gem))}
       onleave={hideTip} />
+    {#if bodyRunes.length}
+      <div class="subhead"><span>{m.items_body_runes()}</span></div>
+      {#each bodyRunes as s (s.slot)}{@render bodyRuneRow(s)}{/each}
+    {/if}
   {/if}
 {/snippet}
 
@@ -1586,6 +1641,13 @@
   }
   .find:disabled {
     visibility: hidden;
+  }
+  .runeart {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 18px;
+    height: 18px;
   }
   .slot.jewel .sname {
     color: var(--fg-3);

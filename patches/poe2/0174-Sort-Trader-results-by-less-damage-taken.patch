@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 19:30:00 -0800
+Subject: [PATCH] Sort Trader results by less damage taken
+
+ReduceOutput applied the "lower is better" flip and WeightedRatioOutputs
+applied it again, so listings that raise damage taken sorted first. PoB for
+PoE1 already keeps the plain value here.
+---
+ src/Classes/TradeQuery.lua | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/Classes/TradeQuery.lua b/src/Classes/TradeQuery.lua
+--- a/src/Classes/TradeQuery.lua
++++ b/src/Classes/TradeQuery.lua
+@@ -823,7 +823,7 @@ end
+ function TradeQueryClass:ReduceOutput(output)
+ 	local smallOutput = {}
+ 	for _, statTable in ipairs(self.statSortSelectionList) do
+-		smallOutput[statTable.stat] = data.powerStatList.GetFromOutput(output, statTable)
++		smallOutput[statTable.stat] = data.powerStatList.GetFromOutput(output, statTable, true)
+ 		if statTable.stat == "FullDPS" and not output.FullDPS then
+ 			smallOutput.TotalDPS = data.powerStatList.GetFromOutput(output, { stat = "TotalDPS" })
+ 			smallOutput.TotalDotDPS = data.powerStatList.GetFromOutput(output, { stat = "TotalDotDPS" })
+-- 
+2.50.0

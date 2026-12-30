@@ -45,6 +45,9 @@
   { "q": "turn on my granite flask", "need": ["set_flask_active"], "ok": ["get_items"] },
   { "q": "is my second charm actually counted? switch it off and see what changes", "need": ["set_flask_active"], "ok": ["get_items"] },
 
+  { "q": "which runes can I tattoo on my martial artist?", "need": ["get_tattooed_runes"], "ok": ["get_items"] },
+  { "q": "put a Perfect Body Rune in my helmet tattoo socket", "need": ["set_tattooed_rune"], "ok": ["get_tattooed_runes"] },
+
   { "q": "what does Astramentis do?", "need": ["search_item_db"], "ok": [] },
   { "q": "find unique amulets that give spirit", "need": ["search_item_db"], "ok": [] },
   { "q": "is there a unique helmet with energy shield and mana regen?", "need": ["search_item_db"], "ok": [] },

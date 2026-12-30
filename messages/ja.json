@@ -2189,6 +2189,8 @@
   "items_suffixes": "サフィックス",
   "items_empty_suffix": "空きサフィックス",
   "items_runes": "ルーン",
+  "items_body_runes": "タトゥーのルーン",
+  "items_body_rune_slot": "タトゥーのルーン：{slot}",
   "items_modify": "変更",
   "items_enchant": "エンチャント…",
   "items_corrupted_modify": "コラプトを変更…",
