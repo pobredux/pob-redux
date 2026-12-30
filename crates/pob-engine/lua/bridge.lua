@@ -8873,6 +8873,28 @@ function M._compare.grantsSkill(slotName, item)
 	return false
 end
 
+M._compare.EQUAL_TO = {
+	AverageDamage = { "TotalDPS" },
+	CombinedAvg = { "AverageDamage", "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS" },
+	CombinedDPS = { "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS", "WithImpaleDPS" },
+	TotalDotDPS = { "TotalDot", "TotalPoisonDPS", "CausticGroundDPS", "TotalIgniteDPS", "IgniteDPS", "BurningGroundDPS", "BleedDPS" },
+	WithBleedDPS = { "TotalDPS" },
+	WithIgniteDPS = { "TotalDPS" },
+	WithImpaleDPS = { "TotalDPS" },
+	WithPoisonDPS = { "TotalDPS" },
+}
+
+-- PoB hides a row whose stat equals another, so stats that are equal in the native numbers stay equal beside PoB's.
+function M._compare.equal(output, from, to, stat, value)
+	local function native(name) return tonumber(to.changed[name]) or tonumber(from[name]) end
+	local hit, dot = native("TotalDPS"), native("TotalDot")
+	if stat == "CombinedDPS" and hit and dot and hit + dot == value then return (output.TotalDPS or 0) + (output.TotalDot or 0) end
+	for _, name in ipairs(M._compare.EQUAL_TO[stat] or {}) do
+		if native(name) == value then return output[name] end
+	end
+	return value
+end
+
 -- An output that reads as PoB's after the change; `ask` has PoB calculate it for a stat the native numbers cannot settle.
 function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	local lost, same, leftOut, gone = {}, {}, {}, {}
@@ -8889,7 +8911,7 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	if own.TotalBuildDegen then
 		for _, stat in ipairs(M._compare.NET) do same[stat], leftOut[stat] = nil, nil end
 	end
-	return setmetatable({}, { __index = function(_, stat)
+	return setmetatable({}, { __index = function(output, stat)
 		if gone[stat] then return nil end
 		local had, start = own[stat], from[stat]
 		local agrees = start ~= nil and not lost[stat] and M._compare.agrees(had, start)
@@ -8898,7 +8920,7 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 			if value == nil then return agrees == "near" and tonumber(start) or had end
 			if value == false then return nil end
 			if value == true then return true end
-			return tonumber(value)
+			return M._compare.equal(output, from, to, stat, tonumber(value))
 		end
 		if same[stat] or leftOut[stat] and (had == nil or had == 0 or had == false) then return had end
 		if to.scaled[stat] and type(had) == "number" then return had * to.scaled[stat] end
