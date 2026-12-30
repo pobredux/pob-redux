@@ -81,3 +81,12 @@ fn a_skill_that_cannot_be_used_has_no_damage_left() {
     assert!(has(&moved, "gone", "AverageDamage"), "{moved}");
     assert!(!has(&changes(&armed, &armed).unwrap(), "gone", "AverageDamage"));
 }
+
+#[test]
+fn mana_pays_when_eldritch_battery_leaves_no_energy_shield() {
+    let gems = r#"<Gem skillId="FireballPlayer" nameSpec="Fireball" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#;
+    let lines = ["Eldritch Battery"];
+    let Some(moved) = changes(&Sample::default(), &Sample { lines: &lines, gems, ..Default::default() }) else { return };
+    assert!(moved["changed"]["ManaPerSecondCost"].as_f64() > Some(0.0), "{moved}");
+    assert!(moved["changed"]["ESPerSecondCost"].is_null(), "{moved}");
+}

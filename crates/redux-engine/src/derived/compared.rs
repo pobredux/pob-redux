@@ -185,7 +185,7 @@ fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
 
 fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput) {
     let skill = &base.skill;
-    let shield_pays = read.flag("EnergyShieldProtectsMana");
+    let shield_pays = base.game == Game::Poe1 && read.flag("EnergyShieldProtectsMana");
     c.flag("ManaHasCost", out.mana_cost > 0.0);
     c.flag("LifeHasCost", out.life_cost > 0.0);
     let placed = base.skill.flags.intersects(redux_mods::ModFlags::TOTEM)
