@@ -8993,6 +8993,7 @@ function M._compare.after(override, useFullDPS, base, change)
 		if stat == "Minion" then
 			if not own.Minion then return true, nil end
 			if minion then return true, minion end
+			if change.minion == false then return true, nil end
 			if type(base.minion) ~= "table" or type(change.minion) ~= "table" then return false end
 			minion = M._compare.output(own.Minion, base.minion, change.minion, asker("Minion.", own.Minion, base.minion), function() return false end, slotName, grants, override.repItem)
 			return true, minion
