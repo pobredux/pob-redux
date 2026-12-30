@@ -4016,7 +4016,7 @@ fn calculate_hand<B: BreakdownSink>(
         let sk_crit = if use_energy_blade {
             7.0
         } else if skill.is_spell {
-            if store.flag(s.spell_crit_eq_weapon, &ctx) && base.main_weapon_crit > 0.0 {
+            if store.flag(s.spell_crit_eq_weapon, &ctx) && (base.main_weapon_crit > 0.0 || base.game == Game::Poe1) {
                 base.main_weapon_crit
             } else {
                 store
