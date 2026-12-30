@@ -1,6 +1,6 @@
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{EvalContext, InherentBonus, ModParser, RecordingBreakdown};
+use redux_mods::{EvalContext, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
 use crate::derived::derived;
@@ -19,14 +19,19 @@ pub struct ActorOutputs {
     off_hand: FxHashMap<&'static str, f64>,
     /// The state of the character once every buff and condition is settled.
     pub(crate) context: Option<EvalContext>,
+    /// The same without what the main skill is or does.
+    pub(crate) character_context: Option<EvalContext>,
     pub(crate) inherent: Vec<InherentBonus>,
+    pub(crate) off_hand_context: Option<EvalContext>,
+    pub(crate) off_hand_inherent: Vec<InherentBonus>,
 }
 
 impl ActorOutputs {
-    fn new(recorded: &RecordingBreakdown, is_attack: bool) -> Self {
+    fn new(recorded: &RecordingBreakdown, is_attack: bool, names: &ModParser) -> Self {
         let mut out = Self {
             own: recorded.outputs.iter().copied().collect(),
             context: recorded.context.clone(),
+            character_context: recorded.context.as_ref().map(|context| without_skill(context, names)),
             inherent: recorded.inherent.clone(),
             ..Self::default()
         };
@@ -35,7 +40,11 @@ impl ActorOutputs {
             out.main_hand = hits.clone().collect();
         }
         match &recorded.off_hand {
-            Some(off) => out.off_hand = off.hit_outputs.iter().copied().collect(),
+            Some(off) => {
+                out.off_hand = off.hit_outputs.iter().copied().collect();
+                out.off_hand_context.clone_from(&off.context);
+                out.off_hand_inherent.clone_from(&off.inherent);
+            }
             None => out.own.extend(hits),
         }
         out
@@ -66,6 +75,24 @@ impl ActorOutputs {
     }
 }
 
+fn without_skill(context: &EvalContext, names: &ModParser) -> EvalContext {
+    let mut own = EvalContext { flags: ModFlags::empty(), keyword_flags: KeywordFlags::empty(), ..context.clone() };
+    let named = names.conditions_starting_with("SkillName:").map(|(_, id)| id);
+    for id in names.skill_type_conds.values().copied().chain(named) {
+        if own.condition(id) {
+            own.set_condition(id, false);
+        }
+    }
+    own
+}
+
+/// One calculated build, with everything the Calcs tab reads from it.
+pub(crate) struct CalcedView {
+    pub base: CalcedBase,
+    pub outputs: Outputs,
+}
+
+const FULL_DPS: &[&str] = &["FullDPS", "FullDotDPS"];
 
 /// PoB leaves lucky block rolls out of this number, so the engine's own differs.
 const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
@@ -80,6 +107,11 @@ fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f
 }
 
 impl Outputs {
+    pub(crate) fn add_full_dps(&mut self, saved: &SavedNumbers) {
+        let full = saved.player.iter().filter(|(name, _)| FULL_DPS.contains(name));
+        self.player.own.extend(full.copied());
+    }
+
     pub(crate) fn new(
         base: &CalcedBase,
         out: &CalcOutput,
@@ -88,11 +120,14 @@ impl Outputs {
         names: &ModParser,
         has_darkness_gem: bool,
     ) -> Self {
-        let mut player = ActorOutputs::new(recorded, base.skill.is_attack);
+        let mut player = ActorOutputs::new(recorded, base.skill.is_attack, names);
         if base.heavy_stun_uptime.is_some() {
             player.forget_hits(recorded);
         }
         add_missing(&mut player.own, &saved.player);
+        for name in FULL_DPS {
+            player.own.remove(name);
+        }
         let withheld = if base.game == Game::Poe2 { WITHHELD_POE2 } else { WITHHELD_POE1 };
         for name in withheld {
             player.own.remove(name);
@@ -100,7 +135,7 @@ impl Outputs {
         let derived = derived(base, &player, names, has_darkness_gem);
         add_missing(&mut player.own, &derived);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
-            let mut minion = ActorOutputs::new(recorded, false);
+            let mut minion = ActorOutputs::new(recorded, false, names);
             add_missing(&mut minion.own, &saved.minion);
             for name in WITHHELD_MINION {
                 minion.own.remove(name);

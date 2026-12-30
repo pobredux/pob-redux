@@ -8,7 +8,7 @@ use redux_calc::{
     CalcedBase, ItemChange, SkillInput, SwapBase,
 };
 use redux_core::{
-    parse_build_xml, share_code, write_build_xml, BackendMode, Build, EngineBackend, Error, Game,
+    calcs_tab, parse_build_xml, share_code, write_build_xml, BackendMode, Build, CalcsTab, EngineBackend, Error, Game,
     PassiveSpec, PassiveTree, Result, SavedNumbers,
 };
 use redux_data::{CalcSections, ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
@@ -19,7 +19,7 @@ use serde_json::{json, Value};
 
 use crate::bridge::power::ScoredChanges;
 use crate::derived::shown_stats;
-use crate::outputs::Outputs;
+use crate::outputs::{CalcedView, Outputs};
 use crate::saved_numbers::saved_numbers;
 
 struct EngineState {
@@ -29,12 +29,13 @@ struct EngineState {
     numbers: Option<SavedNumbers>,
     generation: u64,
     swaps: Option<Arc<SwapBase>>,
-    outputs: Option<Arc<Outputs>>,
+    sidebar: Option<Arc<CalcedView>>,
+    calcs_tab: Option<Arc<CalcedView>>,
 }
 
 impl EngineState {
     fn new(build: Build) -> Self {
-        Self { build, base: None, output: None, numbers: None, generation: 0, swaps: None, outputs: None }
+        Self { build, base: None, output: None, numbers: None, generation: 0, swaps: None, sidebar: None, calcs_tab: None }
     }
 
     fn build_changed(&mut self) {
@@ -43,7 +44,8 @@ impl EngineState {
         self.numbers = None;
         self.generation += 1;
         self.swaps = None;
-        self.outputs = None;
+        self.sidebar = None;
+        self.calcs_tab = None;
     }
 }
 
@@ -427,24 +429,61 @@ impl ReduxEngine {
         self.with_calc_threads(|| changes.par_iter().map(calculated).collect())
     }
 
-    /// Every number the engine can name, for the sidebar and the Calcs tab.
-    pub fn outputs(&self) -> Result<Arc<Outputs>> {
+    /// Every number the engine can name, for the sidebar.
+    pub fn outputs(&self) -> Result<Outputs> {
+        let mut outputs = self.sidebar_view()?.outputs.clone();
+        outputs.add_full_dps(&self.numbers()?);
+        Ok(outputs)
+    }
+
+    /// What the sidebar shows, without the total over all skills.
+    pub(crate) fn sidebar_view(&self) -> Result<Arc<CalcedView>> {
         let mut st = self
             .state
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-        if let Some(outputs) = &st.outputs {
-            return Ok(outputs.clone());
+        self.ensure_sidebar(&mut st)
+    }
+
+    /// What the Calcs tab shows, which can be another skill.
+    pub(crate) fn calcs_view(&self) -> Result<Arc<CalcedView>> {
+        let mut st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        if let Some(view) = &st.calcs_tab {
+            return Ok(view.clone());
+        }
+        let view = match calcs_tab(&st.build) {
+            CalcsTab::SameAsSidebar => self.ensure_sidebar(&mut st)?,
+            CalcsTab::Own(build) => {
+                self.calculates_mercenary(&build)?;
+                let base = self.compile(&build, self.tree_for_build(&build), self.base_attrs_for(&build));
+                Arc::new(self.recorded(&build, base))
+            }
+            CalcsTab::FewerBuffs => return Err(Error::Backend("the Calcs tab counts fewer buffs than the engine does".into())),
+        };
+        st.calcs_tab = Some(view.clone());
+        Ok(view)
+    }
+
+    fn ensure_sidebar(&self, st: &mut EngineState) -> Result<Arc<CalcedView>> {
+        if let Some(view) = &st.sidebar {
+            return Ok(view.clone());
         }
         self.calculates_mercenary(&st.build)?;
-        let numbers = self.ensure_numbers(&mut st);
-        let from_gem = engulfs_in_darkness(&st.build);
-        let (base, _) = self.ensure_calced(&mut st);
+        let base = self.ensure_calced(st).0.clone();
+        let view = Arc::new(self.recorded(&st.build, base));
+        st.sidebar = Some(view.clone());
+        Ok(view)
+    }
+
+    fn recorded(&self, build: &Build, base: CalcedBase) -> CalcedView {
         let mut recorded = RecordingBreakdown::default();
-        let out = calculate(base, &[], &mut recorded);
-        let outputs = Arc::new(Outputs::new(base, &out, &numbers, &recorded, &self.parser, from_gem));
-        st.outputs = Some(outputs.clone());
-        Ok(outputs)
+        let out = calculate(&base, &[], &mut recorded);
+        let numbers = saved_numbers(self.game, &out, None);
+        let outputs = Outputs::new(&base, &out, &numbers, &recorded, &self.parser, engulfs_in_darkness(build));
+        CalcedView { base, outputs }
     }
 
     /// Every modifier of a PoB name in the open build, whether or not it applies.

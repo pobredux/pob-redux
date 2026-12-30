@@ -636,6 +636,7 @@ fn strip_loadout_tags(title: &str) -> String {
 }
 
 fn slot_active_for_weapon_set(slot: &str, weapon_set: u32) -> bool {
+    let slot = slot.split_once(" Jewel Socket ").map_or(slot, |(parent, _)| parent);
     let slot_set = if slot.ends_with(" Set 3") {
         3
     } else if slot.ends_with(" Swap") {
@@ -1796,6 +1797,14 @@ fn parse_masteries(raw: &str) -> Vec<(NodeId, u32)> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_jewel_follows_the_weapon_set_of_the_weapon_it_is_in() {
+        assert!(slot_active_for_weapon_set("Weapon 1 Swap Jewel Socket 1", 2));
+        assert!(!slot_active_for_weapon_set("Weapon 1 Swap Jewel Socket 1", 1));
+        assert!(!slot_active_for_weapon_set("Weapon 1 Set 3 Jewel Socket 1", 1));
+        assert!(slot_active_for_weapon_set("Weapon 1 Jewel Socket 1", 1));
+    }
 
     #[test]
     fn keeps_mercenary_skills_apart_from_the_players() {

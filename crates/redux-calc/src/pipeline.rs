@@ -16,6 +16,32 @@ type TaggedBuckets = [[f64; 32]; 5];
 
 pub(crate) const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
 
+struct StepNames;
+
+impl StepNames {
+    const ENEMY_IN: [&'static str; 5] = ["StepPhysicalEnemyIn", "StepLightningEnemyIn", "StepColdEnemyIn", "StepFireEnemyIn", "StepChaosEnemyIn"];
+    const ENEMY_MULT: [&'static str; 5] = ["StepPhysicalEnemyMult", "StepLightningEnemyMult", "StepColdEnemyMult", "StepFireEnemyMult", "StepChaosEnemyMult"];
+    const UNLUCKY: [&'static str; 5] = ["StepPhysicalUnlucky", "StepLightningUnlucky", "StepColdUnlucky", "StepFireUnlucky", "StepChaosUnlucky"];
+    const PENETRATION: [&'static str; 5] = ["StepPhysicalPenetration", "StepLightningPenetration", "StepColdPenetration", "StepFirePenetration", "StepChaosPenetration"];
+    const RESIST_MULT: [&'static str; 5] = ["StepPhysicalResistMult", "StepLightningResistMult", "StepColdResistMult", "StepFireResistMult", "StepChaosResistMult"];
+    const REDUCTION: [&'static str; 5] = ["StepPhysicalReduction", "StepLightningReduction", "StepColdReduction", "StepFireReduction", "StepChaosReduction"];
+    const OVERWHELM: [&'static str; 5] = ["StepPhysicalOverwhelm", "StepLightningOverwhelm", "StepColdOverwhelm", "StepFireOverwhelm", "StepChaosOverwhelm"];
+    const ARMOUR_SHARE: [&'static str; 5] = ["StepPhysicalArmourShare", "StepLightningArmourShare", "StepColdArmourShare", "StepFireArmourShare", "StepChaosArmourShare"];
+    const ARMOUR: [&'static str; 5] = ["StepPhysicalArmourReduction", "StepLightningArmourReduction", "StepColdArmourReduction", "StepFireArmourReduction", "StepChaosArmourReduction"];
+    const OTHER_ARMOUR: [&'static str; 5] = ["StepPhysicalOtherArmour", "StepLightningOtherArmour", "StepColdOtherArmour", "StepFireOtherArmour", "StepChaosOtherArmour"];
+    const FLAT: [&'static str; 5] = ["StepPhysicalFlatTaken", "StepLightningFlatTaken", "StepColdFlatTaken", "StepFireFlatTaken", "StepChaosFlatTaken"];
+    const TAKEN: [&'static str; 5] = ["StepPhysicalOwnTaken", "StepLightningOwnTaken", "StepColdOwnTaken", "StepFireOwnTaken", "StepChaosOwnTaken"];
+    const TAKEN_AS: [[&'static str; 5]; 5] = [
+        ["StepPhysicalTakenAsPhysical", "StepPhysicalTakenAsLightning", "StepPhysicalTakenAsCold", "StepPhysicalTakenAsFire", "StepPhysicalTakenAsChaos"],
+        ["StepLightningTakenAsPhysical", "StepLightningTakenAsLightning", "StepLightningTakenAsCold", "StepLightningTakenAsFire", "StepLightningTakenAsChaos"],
+        ["StepColdTakenAsPhysical", "StepColdTakenAsLightning", "StepColdTakenAsCold", "StepColdTakenAsFire", "StepColdTakenAsChaos"],
+        ["StepFireTakenAsPhysical", "StepFireTakenAsLightning", "StepFireTakenAsCold", "StepFireTakenAsFire", "StepFireTakenAsChaos"],
+        ["StepChaosTakenAsPhysical", "StepChaosTakenAsLightning", "StepChaosTakenAsCold", "StepChaosTakenAsFire", "StepChaosTakenAsChaos"],
+    ];
+    const ARMOUR_USED: [&'static str; 5] = ["StepPhysicalArmourUsed", "StepLightningArmourUsed", "StepColdArmourUsed", "StepFireArmourUsed", "StepChaosArmourUsed"];
+    const TAKEN_HIT: [&'static str; 5] = ["StepPhysicalTakenHit", "StepLightningTakenHit", "StepColdTakenHit", "StepFireTakenHit", "StepChaosTakenHit"];
+}
+
 fn worst_rolls(chance: f64, mut worst_of: f64) -> f64 {
     let mut p = chance / 100.0;
     while worst_of > 1.0 {
@@ -675,7 +701,14 @@ fn calculate_hand<B: BreakdownSink>(
     if let Some(cond) = base.mana_burn_possible {
         ctx.set_condition(cond, true);
     }
-    let gains_rage = store.flag(s.can_gain_rage, &ctx) || store.sum(ModType::Base, s.rage_regen, &ctx, sink) > 0.0;
+    let mut gains_rage = store.flag(s.can_gain_rage, &ctx) || store.sum(ModType::Base, s.rage_regen, &ctx, sink) > 0.0;
+    if !gains_rage {
+        let before = ctx.stat_value(s.str_stat);
+        let strength = store.calc_value(s.str_stat, base.base_str, &ctx, &mut NoopBreakdown).round();
+        ctx.set_stat_value(s.str_stat, strength);
+        gains_rage = store.flag(s.can_gain_rage, &ctx);
+        ctx.set_stat_value(s.str_stat, before);
+    }
     let min_rage = store.sum(ModType::Base, s.minimum_rage, &ctx, sink).clamp(0.0, max_rage);
     let rage_stacks = if !gains_rage {
         0.0
@@ -1458,10 +1491,14 @@ fn calculate_hand<B: BreakdownSink>(
     let fire_mod = store.sum(ModType::Base, s.fire_resist, &ctx, sink);
     let fire_only = fire_mod - store.sum(ModType::Base, s.shared_elemental_resist, &ctx, sink);
     let coal_extra = if coal_stoker { fire_only * 0.5 } else { 0.0 };
-    let mut resist_scale = |stat| {
-        ((1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0) * store.more(stat, &ctx, sink)).max(0.0)
-    };
-    let resist_scales = [s.fire_resist, s.cold_resist, s.lightning_resist].map(&mut resist_scale);
+    let resist_inc = [s.fire_resist, s.cold_resist, s.lightning_resist].map(|stat| store.sum(ModType::Inc, stat, &ctx, sink));
+    let from_fire_inc = if coal_stoker { resist_inc[0] * 0.5 } else { 0.0 };
+    let mut resist_scale = |stat, inc: f64| ((1.0 + inc / 100.0) * store.more(stat, &ctx, sink)).max(0.0);
+    let resist_scales = [
+        resist_scale(s.fire_resist, resist_inc[0]),
+        resist_scale(s.cold_resist, resist_inc[1] + from_fire_inc),
+        resist_scale(s.lightning_resist, resist_inc[2] + from_fire_inc),
+    ];
     let fixed_resists = [s.fire_resist, s.cold_resist, s.lightning_resist].map(|stat| store.override_val(stat, &ctx, sink));
     let fire_total = (base.resist_penalty + fire_mod)
         * resist_scales[0];
@@ -2148,15 +2185,22 @@ fn calculate_hand<B: BreakdownSink>(
         1.0 - after / 100.0
     };
     let enemy_pen = |blocked, pen: f64| if hit_mix.over_time || store.flag(blocked, &ctx) { 0.0 } else { pen };
+    let penetration = [
+        0.0,
+        enemy_pen(s.no_lightning_pen, base.enemy.lightning_pen),
+        enemy_pen(s.no_cold_pen, base.enemy.cold_pen),
+        enemy_pen(s.no_fire_pen, base.enemy.fire_pen),
+        0.0,
+    ];
     let resist_mults = [
         1.0,
         if store.flag(s.lightning_res_ignored, &ctx) {
             1.0
         } else {
-            resist_mult(lightning_resist, enemy_pen(s.no_lightning_pen, base.enemy.lightning_pen))
+            resist_mult(lightning_resist, penetration[survival::LIGHTNING])
         },
-        resist_mult(cold_resist, enemy_pen(s.no_cold_pen, base.enemy.cold_pen)),
-        resist_mult(fire_resist, enemy_pen(s.no_fire_pen, base.enemy.fire_pen)),
+        resist_mult(cold_resist, penetration[survival::COLD]),
+        resist_mult(fire_resist, penetration[survival::FIRE]),
         if ci { 0.0 } else { resist_mult(chaos_resist, 0.0) },
     ];
 
@@ -2181,6 +2225,9 @@ fn calculate_hand<B: BreakdownSink>(
         enemy.phys_damage + (enemy_sum(s.enemy_added_phys_min) + enemy_sum(s.enemy_added_phys_max)) / 2.0;
     let enemy_lightning_in =
         enemy.lightning_damage + (enemy_sum(s.enemy_added_lightning_min) + enemy_sum(s.enemy_added_lightning_max)) / 2.0;
+    let enemy_cold_in = enemy.cold_damage + (enemy_sum(s.enemy_added_cold_min) + enemy_sum(s.enemy_added_cold_max)) / 2.0;
+    let enemy_fire_in = enemy.fire_damage + (enemy_sum(s.enemy_added_fire_min) + enemy_sum(s.enemy_added_fire_max)) / 2.0;
+    let enemy_chaos_in = enemy.chaos_damage + (enemy_sum(s.enemy_added_chaos_min) + enemy_sum(s.enemy_added_chaos_max)) / 2.0;
     let converted = [
         0.0,
         enemy_sum(s.enemy_phys_convert_to_lightning),
@@ -2215,9 +2262,9 @@ fn calculate_hand<B: BreakdownSink>(
     let enemy_damage_in = [
         enemy_phys_in,
         enemy_lightning_in,
-        enemy.cold_damage,
-        enemy.fire_damage,
-        enemy.chaos_damage,
+        enemy_cold_in,
+        enemy_fire_in,
+        enemy_chaos_in,
     ];
     let total_enemy_dmg_in = enemy_damage_in.iter().sum::<f64>().max(1.0);
     let unlucky = store.sum(ModType::Base, s.enemy_unlucky_damage, &ctx, sink);
@@ -2448,7 +2495,8 @@ fn calculate_hand<B: BreakdownSink>(
         chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink)
             - chill * slow_mult * if base.enemy.is_boss { 0.5 } else { 1.0 }
     };
-    let blocks_per_second = blocked * (1.0 + enemy_slow / 100.0) / base.enemy.skill_time.max(0.001);
+    let enemy_skill_time = base.enemy.skill_time / (1.0 + enemy_slow / 100.0).max(0.0);
+    let blocks_per_second = blocked * (1.0 + enemy_slow / 100.0).max(0.0) / base.enemy.skill_time.max(0.001);
     let avoided_hits = worst_rolls(100.0 * (1.0 - hit_mix.blend(through) * (1.0 - avoid_all)), worst_of);
     let hit_through_prob = (1.0 - avoided_hits / 100.0).max(1e-6);
     let total_num_hits = num_mitigated_hits / hit_through_prob;
@@ -2621,7 +2669,7 @@ fn calculate_hand<B: BreakdownSink>(
     let weapon_acc_phys = if skill.is_attack && !skill.is_shield_skill && skill.weapon_accuracy_flat > 0.0 {
         let pct = store.sum(ModType::Base, s.weapon_acc_as_phys_pct, &ctx, sink);
         if pct > 0.0 {
-            (skill.weapon_accuracy_flat * pct / 100.0).floor() * eff
+            (skill.weapon_accuracy_flat * pct / 100.0).ceil() * eff
         } else {
             0.0
         }
@@ -5367,7 +5415,7 @@ fn calculate_hand<B: BreakdownSink>(
             ("PowerCharges", power_charges),
             ("PowerChargesMin", p_min),
             ("PowerChargesMax", p_max),
-            ("RemovablePowerCharges", if base.combat.use_power_charges { ctx.stat_value(s.mult_removable_power) } else { 0.0 }),
+            ("RemovablePowerCharges", if base.combat.use_power_charges && !store.flag(s.power_to_absorption, &ctx) { ctx.stat_value(s.mult_removable_power) } else { 0.0 }),
             ("FrenzyCharges", frenzy_charges),
             ("AfflictionCharges", affliction_charges),
             ("BrutalCharges", brutal_charges),
@@ -5455,6 +5503,24 @@ fn calculate_hand<B: BreakdownSink>(
         ]);
         if !hit_mix.over_time {
             let incoming = pools.configured_raw();
+            let mut each_type = |names: [&'static str; 5], values: [f64; 5]| sink.outputs(std::array::from_fn::<_, 5, _>(|i| (names[i], values[i])));
+            each_type(StepNames::ENEMY_IN, enemy_damage_in);
+            each_type(StepNames::ENEMY_MULT, enemy_mults);
+            each_type(StepNames::UNLUCKY, unlucky_mults);
+            each_type(StepNames::PENETRATION, penetration);
+            each_type(StepNames::RESIST_MULT, [resist_mults[0], resist_mults[1], resist_mults[2], resist_mults[3], resist_mult(chaos_resist, 0.0)]);
+            each_type(StepNames::REDUCTION, reductions);
+            each_type(StepNames::OVERWHELM, std::array::from_fn(|i| pools.types[i].overwhelm));
+            each_type(StepNames::ARMOUR_SHARE, armour_shares);
+            each_type(StepNames::ARMOUR_USED, std::array::from_fn(|i| pools.types[i].armour));
+            each_type(StepNames::ARMOUR, std::array::from_fn(|i| pools.configured_armour_reduction(i)));
+            each_type(StepNames::OTHER_ARMOUR, std::array::from_fn(|i| other_armour[i] - (defended_armour * armour_shares[i]).max(0.0)));
+            each_type(StepNames::FLAT, flats);
+            each_type(StepNames::TAKEN, taken_mults.map(|taken| taken / (full_suppress_hit_mult * sure_deflect_mult)));
+            for (names, shares) in StepNames::TAKEN_AS.into_iter().zip(taken_as) {
+                each_type(names, shares);
+            }
+            each_type(StepNames::TAKEN_HIT, configured);
             let taken_share = |i: usize| if incoming[i] > 0.0 { configured[i] / incoming[i] } else { 0.0 };
             sink.outputs([
                 ("PhysicalTakenDamage", incoming[survival::PHYSICAL]),
@@ -5463,12 +5529,26 @@ fn calculate_hand<B: BreakdownSink>(
                 ("FireTakenDamage", incoming[survival::FIRE]),
                 ("ChaosTakenDamage", incoming[survival::CHAOS]),
                 ("totalTakenDamage", incoming.iter().sum()),
+                ("totalEnemyDamageIn", total_enemy_dmg_in),
+                ("enemySkillTime", enemy_skill_time),
+                ("StepEnemyAccuracy", enemy_accuracy),
+                ("StepBlockBase", base_shield_blk + block_from_mana),
+                ("StepEvade", evade_frac),
+                ("StepAvoidProjectiles", avoid_projectile),
+                ("StepAvoidAll", avoid_all),
+                ("StepBlocked", avg_block_frac),
+                ("StepBlockStops", block_mit_pct / 100.0),
+                ("StepSuppression", suppression_effect),
+                ("StepDeflection", deflect_effect_mult),
+                ("StepAvoided", avoided.iter().sum::<f64>() / 5.0),
+                ("StepSureSuppression", full_suppress_hit_mult),
+                ("StepSureDeflection", sure_deflect_mult),
                 ("PhysicalTakenHitMult", taken_share(survival::PHYSICAL)),
                 ("LightningTakenHitMult", taken_share(survival::LIGHTNING)),
                 ("ColdTakenHitMult", taken_share(survival::COLD)),
                 ("FireTakenHitMult", taken_share(survival::FIRE)),
                 ("ChaosTakenHitMult", taken_share(survival::CHAOS)),
-                ("EHPSurvivalTime", total_num_hits * base.enemy.skill_time / (1.0 + enemy_slow / 100.0)),
+                ("EHPSurvivalTime", total_num_hits * enemy_skill_time),
                 ("NumberOfDamagingHits", pools.damaging_hits_to_die(&configured)),
                 (
                     "ConfiguredDamageChance",
@@ -5491,6 +5571,24 @@ fn calculate_hand<B: BreakdownSink>(
                 ("StepCritIncreased", increased),
                 ("StepCritMore", more),
             ]);
+        }
+        sink.hit_outputs([
+            ("StepAccuracyBase", acc_base + store.sum(ModType::Base, s.accuracy, &ctx, &mut NoopBreakdown)),
+            ("StepAccuracyIncreased", 1.0 + store.sum(ModType::Inc, s.accuracy, &ctx, &mut NoopBreakdown) / 100.0),
+            ("StepAccuracyMore", store.more(s.accuracy, &ctx, &mut NoopBreakdown)),
+            ("StepAccuracyVersusEnemy", {
+                let near = accuracy_versus_enemy(&store, &s, acc_base, &ctx, &mut NoopBreakdown);
+                if base.game == Game::Poe2 && !store.flag(s.no_accuracy_distance_penalty, &ctx) {
+                    (near * accuracy_at_range(&store, &s, &ctx, &mut NoopBreakdown)).floor()
+                } else {
+                    near
+                }
+            }),
+            ("StepEnemyEvasion", enemy_evasion.max(0.0)),
+        ]);
+        if luck == [1.0; 5] && normal_hit_armour_mult == armour_mult && !avatar_of_fire && !skill.no_hit_damage {
+            let average = |hits: [f64; 5]| hits.iter().sum::<f64>().max(0.0) * scaled_damage_mult * pulse_more;
+            sink.hit_outputs([("StepHitAverage", average(own_hits)), ("StepCritAverage", average(crit_hits) * crit_multiplier)]);
         }
         if let Some((base, _, _)) = use_timing.filter(|_| !skill.fixed_attack_speed) {
             sink.hit_outputs([("StepSpeedBase", base), ("StepSpeedIncreased", 1.0 + speed_inc / 100.0), ("StepSpeedMore", speed_more)]);
@@ -5554,6 +5652,7 @@ fn calculate_hand<B: BreakdownSink>(
         sink.skill_inherent([
             (s.speed, ModType::More, as_percent(eviscerate_speed_more * repeat_speed_more), "Strikes"),
             (s.damage, ModType::More, as_percent(skill_more * eviscerate_dmg_more), "Skill"),
+            (s.damage, ModType::More, as_percent(pulse_more), "Average Pulse Damage"),
         ]);
         sink.context(&ctx);
     }

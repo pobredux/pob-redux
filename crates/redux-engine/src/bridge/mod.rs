@@ -1,6 +1,7 @@
 //! Bridge methods the native engine answers. One file per area; PoB answers every method not listed here.
 
-mod breakdown;
+pub(crate) mod breakdown;
+mod defence_steps;
 mod calcs;
 mod gear;
 mod items;
@@ -8,6 +9,7 @@ mod number_text;
 pub(crate) mod power;
 mod sidebar;
 mod steps;
+mod tables;
 
 pub use power::scores_stat;
 use redux_core::Result;

@@ -232,6 +232,13 @@ impl Survival {
         self.total_reduction(&self.types[kind], self.configured_raw()[kind], true)
     }
 
+    /// What armour alone takes off the configured hit, as PoB rounds it.
+    pub fn configured_armour_reduction(&self, kind: usize) -> f64 {
+        let (own, raw) = (&self.types[kind], self.configured_raw()[kind]);
+        let hit = if self.game == Game::Poe1 { raw * own.resist_mult } else { raw };
+        ((self.armour_reduction(own.armour, hit) * 100.0).round() / 100.0).min(own.reduction_max)
+    }
+
     pub fn configured_hit(&self) -> PerType {
         let raw = self.configured_raw();
         std::array::from_fn(|i| {

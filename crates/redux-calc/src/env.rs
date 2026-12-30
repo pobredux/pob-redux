@@ -1613,7 +1613,7 @@ impl CalcedBase {
                     let qual = if loc.no_quality_defences { 1.0 } else { 1.0 + item.quality as f64 / 100.0 };
                     let base_arm = interp_base(b.armour, item.armour_percentile);
                     let base_eva = interp_base(b.evasion, item.evasion_percentile);
-                    let base_es = if build.game == Game::Poe1 && WITHOUT_ENERGY_SHIELD.contains(&item.name.as_str()) {
+                    let base_es = if without_energy_shield(build.game).contains(&item.name.as_str()) {
                         0.0
                     } else {
                         interp_base(b.energy_shield, item.es_percentile)
@@ -4916,7 +4916,12 @@ impl Conquest {
     }
 }
 
-const WITHOUT_ENERGY_SHIELD: [&str; 4] = ["Tabula Rasa", "Skin of the Loyal", "Skin of the Lords", "The Apostate"];
+fn without_energy_shield(game: Game) -> &'static [&'static str] {
+    match game {
+        Game::Poe1 => &["Tabula Rasa", "Skin of the Loyal", "Skin of the Lords", "The Apostate"],
+        Game::Poe2 => &["Geofri's Sanctuary"],
+    }
+}
 
 struct RadiusConversion {
     socket: u32,
@@ -5032,7 +5037,7 @@ impl RadiusRules {
         let s = parser.stats;
         let mut conversions = radius_conversions(build, parser);
         let transformed = plain_jewel_line(lines, "Increases and Reductions to other Damage Types in a ");
-        if let Some((radius, _)) = transformed.filter(|(_, effect)| effect.ends_with("apply to Fire Damage")) {
+        if let Some((radius, _)) = transformed.filter(|(_, effect)| effect.starts_with("be Transformed to apply to Fire Damage")) {
             let from = [s.phys_damage, s.cold_damage, s.lightning_damage, s.chaos_damage, s.elemental_damage];
             conversions.extend(build.active_jewels().into_iter().filter(|(_, jewel)| is_plain_jewel(jewel)).map(
                 |(socket, _)| RadiusConversion {
@@ -5656,3 +5661,28 @@ fn strip_slot_prefix<'a>(line: &'a str, prefix: &str) -> Option<&'a str> {
     head.eq_ignore_ascii_case(prefix).then(|| &line[prefix.len()..])
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use redux_mods::StatInterner;
+
+    #[test]
+    fn a_jewel_line_joined_with_the_next_still_moves_damage_to_fire() {
+        let build = redux_core::parse_build_xml(
+            r#"<PathOfBuilding><Build level="90"/><Tree activeSpec="1"><Spec treeVersion="3_30" nodes="26725"><Sockets><Socket nodeId="26725" itemId="1"/></Sockets></Spec></Tree>
+<Items><Item id="1">Rarity: RARE
+Test Bliss
+Crimson Jewel
+Implicits: 0
+10% increased Cold Damage</Item></Items></PathOfBuilding>"#,
+        )
+        .unwrap();
+        let parser = ModParser::new(&mut StatInterner::new());
+        let alone = "Non-Unique Jewels cause Increases and Reductions to other Damage Types in a Large Radius to be Transformed to apply to Fire Damage";
+        let joined = format!("{alone} Non-Unique Jewels cause Small and Notable Passive Skills in a Large Radius to also grant +4 to Strength");
+        for line in [alone.to_string(), joined] {
+            assert_eq!(RadiusRules::read(&build, &parser, &[(1, line)]).conversions.len(), 1);
+        }
+    }
+}

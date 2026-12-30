@@ -1,10 +1,8 @@
-use std::borrow::Cow;
-
 use redux_calc::CalcedBase;
-use redux_core::{calcs_match_sidebar, Error, Result};
+use redux_core::{Error, Result};
 use redux_data::{CalcPart, CalcSource};
 use redux_mods::store::SKILL_SOURCES;
-use redux_mods::{BonusScope, EvalContext, KeywordFlags, ModFlags, ModType, NoopBreakdown};
+use redux_mods::{BonusScope, EvalContext, ModType, NoopBreakdown};
 use serde_json::{json, Value};
 
 use super::number_text::{rounded, Separators, SEPARATORS};
@@ -24,25 +22,20 @@ const WITHHELD_MODS: &[&str] = &["FlaskChargesGained", "LootRarity", "TinctureLi
 
 fn calc_sections(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
-    if !calcs_match_sidebar(&engine.current_build()?) {
-        return Err(Error::Backend("the Calcs tab shows another skill or other buffs than the sidebar".into()));
-    }
-    let outputs = engine.outputs()?;
+    let view = engine.calcs_view()?;
     let is_minion = params["actor"] == "minion";
-    let Some(actor) = (if is_minion { outputs.minion.as_ref() } else { Some(&outputs.player) }) else { return Ok(answer) };
-    engine.with_base(|base| {
-        let numbers = Numbers { engine, actor, base: (!is_minion).then_some(base) };
-        let mut cells = Vec::new();
-        for section in answer["sections"].as_array_mut().into_iter().flatten() {
-            let Some(known) = grid.sections.iter().find(|known| section["id"] == known.id.as_str()) else { continue };
-            for part in section["subSections"].as_array_mut().into_iter().flatten() {
-                if let Some(known) = at(&part["index"], &known.parts) {
-                    numbers.find_cells(part, known, &mut cells);
-                }
+    let Some(actor) = (if is_minion { view.outputs.minion.as_ref() } else { Some(&view.outputs.player) }) else { return Ok(answer) };
+    let numbers = Numbers { engine, actor, base: (!is_minion).then_some(&view.base) };
+    let mut cells = Vec::new();
+    for section in answer["sections"].as_array_mut().into_iter().flatten() {
+        let Some(known) = grid.sections.iter().find(|known| section["id"] == known.id.as_str()) else { continue };
+        for part in section["subSections"].as_array_mut().into_iter().flatten() {
+            if let Some(known) = at(&part["index"], &known.parts) {
+                numbers.find_cells(part, known, &mut cells);
             }
         }
-        write_cells(cells);
-    })?;
+    }
+    write_cells(cells);
     Ok(answer)
 }
 
@@ -52,13 +45,8 @@ pub(super) fn at<'a, T>(index: &Value, list: &'a [T]) -> Option<&'a T> {
 }
 
 /// The settled state of the character, with or without what the main skill adds to a check.
-pub(super) fn reading_context(actor: &ActorOutputs, of_skill: bool) -> Option<Cow<'_, EvalContext>> {
-    let context = actor.context.as_ref()?;
-    Some(if of_skill {
-        Cow::Borrowed(context)
-    } else {
-        Cow::Owned(EvalContext { flags: ModFlags::empty(), keyword_flags: KeywordFlags::empty(), ..context.clone() })
-    })
+pub(super) fn reading_context(actor: &ActorOutputs, of_skill: bool) -> Option<&EvalContext> {
+    if of_skill { actor.context.as_ref() } else { actor.character_context.as_ref() }
 }
 
 struct Cell<'a> {
@@ -172,7 +160,7 @@ impl Numbers<'_> {
             Some("skill" | "weapon1") => true,
             Some(_) => return None,
         };
-        let context = &*reading_context(self.actor, of_skill)?;
+        let context = reading_context(self.actor, of_skill)?;
         let ty = match source.mod_type.as_deref()? {
             "BASE" => ModType::Base,
             "INC" => ModType::Inc,

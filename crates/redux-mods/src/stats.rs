@@ -179,6 +179,12 @@ pub struct WellKnownStats {
     pub mana_reservation_forced: StatId,
     pub enemy_added_lightning_min: StatId,
     pub enemy_added_lightning_max: StatId,
+    pub enemy_added_cold_min: StatId,
+    pub enemy_added_cold_max: StatId,
+    pub enemy_added_fire_min: StatId,
+    pub enemy_added_fire_max: StatId,
+    pub enemy_added_chaos_min: StatId,
+    pub enemy_added_chaos_max: StatId,
     pub ward_bypass_below: StatId,
     pub minion_life_applies_to_player: StatId,
     pub improved_minion_life_applies_to_player: StatId,
@@ -1582,7 +1588,7 @@ impl WellKnownStats {
         Some(gates[kind])
     }
 
-    pub fn enemy_side(&self) -> [StatId; 84] {
+    pub fn enemy_side(&self) -> [StatId; 90] {
         [
             self.chill_all_taken,
             self.ramako_fire_dot_res,
@@ -1668,6 +1674,12 @@ impl WellKnownStats {
             self.enemy_added_phys_max,
             self.enemy_added_lightning_min,
             self.enemy_added_lightning_max,
+            self.enemy_added_cold_min,
+            self.enemy_added_cold_max,
+            self.enemy_added_fire_min,
+            self.enemy_added_fire_max,
+            self.enemy_added_chaos_min,
+            self.enemy_added_chaos_max,
         ]
     }
 
@@ -1840,6 +1852,12 @@ impl WellKnownStats {
             mana_reservation_forced: i.intern("ManaReservationPercentForced"),
             enemy_added_lightning_min: i.intern("Enemy:LightningMin"),
             enemy_added_lightning_max: i.intern("Enemy:LightningMax"),
+            enemy_added_cold_min: i.intern("Enemy:ColdMin"),
+            enemy_added_cold_max: i.intern("Enemy:ColdMax"),
+            enemy_added_fire_min: i.intern("Enemy:FireMin"),
+            enemy_added_fire_max: i.intern("Enemy:FireMax"),
+            enemy_added_chaos_min: i.intern("Enemy:ChaosMin"),
+            enemy_added_chaos_max: i.intern("Enemy:ChaosMax"),
             ward_bypass_below: i.intern("WardBypassBelowPercent"),
             minion_life_applies_to_player: i.intern("MinionLifeAppliesToPlayer"),
             improved_minion_life_applies_to_player: i.intern("ImprovedMinionLifeAppliesToPlayer"),
