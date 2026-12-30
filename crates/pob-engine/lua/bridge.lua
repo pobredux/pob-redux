@@ -11677,7 +11677,9 @@ end
 function cmpUtil.skillStates()
 	local states = {}
 	for i, group in ipairs(build.skillsTab.socketGroupList) do
-		states[i] = { group = group, main = i == build.mainSocketGroup, calcs = i == tonumber(build.calcsTab.input.skill_number) }
+		local picked = group.displaySkillList and group.displaySkillList[group.mainActiveSkill or 1]
+		local skillId = picked and picked.activeEffect.grantedEffect.id
+		states[i] = { group = group, skillId = skillId, main = i == build.mainSocketGroup, calcs = i == tonumber(build.calcsTab.input.skill_number) }
 	end
 	return states
 end
@@ -11761,30 +11763,34 @@ function cmpUtil.restoreSkills(states)
 	local function find(field)
 		for _, state in ipairs(states) do
 			if state[field] then
-				if state.index then return state.index, true end
+				if state.index then return state.index, state end
 				local active = state.group.mainActiveSkill or 1
 				local want = cmpUtil.activeKeys(state.group)
 				want = want[active] or want[1]
 				for i, group in ipairs(list) do
-					if want and isValueInArray(cmpUtil.activeKeys(group), want) then return i end
+					if want and isValueInArray(cmpUtil.activeKeys(group), want) then return i, state end
 				end
 			end
 		end
 	end
-	local index, restored = find("main")
-	if not restored then
-		-- PoB's guess is the group with the most gems, on its first skill: for a meta gem that deals no damage.
-		local candidates = { index }
-		if not index then
-			for i, group in ipairs(list) do
-				if group.enabled and not group.source then candidates[#candidates + 1] = i end
+	local index, old = find("main")
+	if not index or not old.index then
+		local active
+		for i, skill in ipairs(index and list[index].displaySkillList or {}) do
+			if skill.activeEffect.grantedEffect.id == old.skillId then active = i end
+		end
+		if not active then
+			-- PoB's guess is the group with the most gems, on its first skill: for a meta gem that deals no damage.
+			local candidates = { index }
+			if not index then
+				for i, group in ipairs(list) do
+					if group.enabled then candidates[#candidates + 1] = i end
+				end
 			end
+			local best = gemUtil.strongestSkill(candidates)
+			if best then index, active = best.group, best.active end
 		end
-		local best = gemUtil.strongestSkill(candidates)
-		if best then
-			index = best.group
-			calcsSelection.setMainActiveSkill(list[index], best.active)
-		end
+		if active then calcsSelection.setMainActiveSkill(list[index], active) end
 	end
 	build.mainSocketGroup = index or build.importTab:GuessMainSocketGroup() or 1
 	build.calcsTab.input.skill_number = find("calcs") or build.mainSocketGroup
