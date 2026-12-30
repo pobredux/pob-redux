@@ -44,7 +44,9 @@ pub(super) const SHOWN: &[&str] = &[
     "ProjectileEvadeChance",
     "ProjectileEvasion",
     "ReloadSpeed",
+    "CannotRepeat",
     "RepeatCount",
+    "SealRepeatPenalty",
     "ReservedNightguard",
     "SpellBlockChanceIsLucky",
     "SpellBlockChanceIsUnlucky",
@@ -159,6 +161,10 @@ fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
             c.put(with, base);
         } else if name == "PoisonDPS" && game == Game::Poe1 {
             c.put(total, dps);
+            if let Some([per_second, whole]) = out.hit_source.single_poison {
+                c.put(name, per_second);
+                c.put(per_hit, whole);
+            }
             if !shows_average {
                 c.put(with, base + dps);
             }
@@ -206,6 +212,47 @@ fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
             c.put(cost, value);
             c.flag(has, value > 0.0);
         }
+    }
+}
+
+fn burst(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput) {
+    let skill = &base.skill;
+    let both_hands = skill.off_hand.is_some() && skill.hits_with_both_weapons;
+    if base.game == Game::Poe2 {
+        if read.base("RepeatCount") == 0.0 && !both_hands {
+            c.put("AverageBurstHits", 1.0);
+            c.put("AverageBurstDamage", out.average_hit);
+        }
+        return;
+    }
+    let has_seals = read.flag("HasSeals") && skill.can_rapid_fire && !read.flag("NoRepeatBonuses");
+    let repeats = if skill.never_repeats || skill.is_channeled || read.flag("CannotRepeat") { 0.0 } else { read.base("RepeatCount") };
+    let hits = match (repeats > 0.0, has_seals) {
+        (true, _) => 1.0 + repeats,
+        (false, true) => read.base("SealCount"),
+        (false, false) => 1.0,
+    };
+    c.put("AverageBurstHits", hits);
+    // PoB overwrites the burst of the main hand with that of the off hand.
+    let hit = if skill.off_hand.is_some() { read.known.get("OffHand.AverageDamage") } else { Some(out.average_hit) };
+    if let Some(hit) = hit {
+        let kept = if has_seals { read.scale(&["SealRepeatPenalty"]) } else { 1.0 };
+        c.put("AverageBurstDamage", hit + hit * (hits - 1.0) * kept);
+    }
+}
+
+fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
+    let skill = &base.skill;
+    if skill.radius_from_weapon {
+        return;
+    }
+    match (skill.radius, read.known.get("AreaOfEffectMod")) {
+        (Some(radius), Some(area)) => {
+            let percent = ((100.0 * area.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
+            c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
+        }
+        (None, _) => c.none.push("AreaOfEffectRadiusMetres"),
+        _ => {}
     }
 }
 
@@ -279,10 +326,7 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     if let [Some(main), Some(off)] = hands {
         c.put("PreEffectiveCritChance", (main + off) / 2.0);
     }
-    if read.base("RepeatCount") == 0.0 && !(skill.off_hand.is_some() && skill.hits_with_both_weapons) {
-        c.put("AverageBurstHits", 1.0);
-        c.put("AverageBurstDamage", out.average_hit);
-    }
+    burst(&mut c, read, base, out);
     let dealt = if skill.show_average { out.average_hit } else { out.hit_dps };
     let stacks = out.hit_source.strongest_share.map(|share| share < 1.0);
     damage(&mut c, out, base.game, Damage { base: dealt, can_stack: stacks, shows_average: skill.show_average });
@@ -297,6 +341,7 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
         c.put_or_none("ImpaleDPS", out.impale_dps);
     }
     costs(&mut c, read, base, out);
+    area(&mut c, read, base);
     defences(&mut c, read, base.game, out);
     if let Some(&share) = c.values.get("MovementSpeedWhileUsingSkillPercent") {
         c.put_or_none("MovementSpeedWhileUsingSkill", share / 100.0 * out.movement_speed_mod);

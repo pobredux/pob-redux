@@ -18,6 +18,8 @@ pub struct HitSource {
     pub cull_multiplier: f64,
     pub own_cull_multiplier: f64,
     pub poison_unmitigated: f64,
+    /// Damage per second and in all of one PoE1 poison.
+    pub single_poison: Option<[f64; 2]>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]

@@ -4768,6 +4768,8 @@ pub(crate) fn resolve_main_active_skill(
         sk.hit_interval = skill_data.get("hitTimeOverride").copied().unwrap_or(0.0);
     }
     let data_flag = |key: &str| skill_data.get(key).is_some_and(|v| *v > 0.0);
+    sk.radius_from_weapon = data_flag("radiusIsWeaponRange");
+    sk.radius = skill_data.get("radius").map(|radius| radius + skill_data.get("radiusExtra").unwrap_or(&0.0));
     sk.dot_is_area = data_flag("dotIsArea");
     sk.dot_is_projectile = data_flag("dotIsProjectile");
     if let (Some(sacrificed), Some(burned)) = (skill_data.get("percentSacrificed"), skill_data.get("RFMultiplier")) {

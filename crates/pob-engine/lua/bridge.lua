@@ -8820,10 +8820,6 @@ end
 
 M._compare.NET = { "TotalBuildDegen", "TotalNetRegen", "NetLifeRegen", "NetManaRegen", "NetEnergyShieldRegen", "NetWardRegen" }
 
-function M._compare.requirementFactor()
-	return math.max(1, calcLib.mod(build.calcsTab.mainEnv.modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements"))
-end
-
 -- What the native engine may not read from an item, and the stats that PoB must calculate then.
 M._compare.UNREAD = {
 	{ "^Active.*Limit$", { "ActiveMinionLimit" } },
@@ -8847,6 +8843,44 @@ function M._compare.unread(slotName, item, lists, summoned)
 			end
 		end
 	end
+end
+
+-- What PoB requires of an attribute with another item in a slot, or false when a rule outside the items decides.
+function M._compare.required(attr, had, slotName, item)
+	local env = build.calcsTab.mainEnv
+	local modDB = env.modDB
+	if slotName:find("Swap", 1, true) or modDB:Flag(nil, "OmniscienceRequirements") then return false end
+	for _, flag in ipairs({ "GemAttributeRequirementsSatisfiedByHighestAttribute", "StrengthSatisfiesMeleeWeaponsAndSkills", "IgnoreMainHandStrRequirement", "WayOfTheStonefist" }) do
+		if modDB:Flag(nil, flag) then return false end
+	end
+	if modDB:Flag(nil, "IgnoreAttributeRequirements") then return had == nil, nil end
+	local types = build.data.weaponTypeInfo
+	local function scale(row)
+		if not IS_POE2 then
+			local skill = row.sourceSkill
+			return skill and calcLib.mod(skill.skillModList, skill.skillCfg, "GlobalAttributeRequirements") or calcLib.mod(modDB, nil, "GlobalAttributeRequirements")
+		end
+		if row.source == "Gem" then return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalGemAttributeRequirements") end
+		if row.source ~= "Item" then return 1 end
+		if row.sourceItem.base.weapon then return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements") end
+		return calcLib.mod(modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements")
+	end
+	local function most(before, row)
+		local own = tonumber(row[attr]) or 0
+		return own > 0 and math.max(before, math.floor(own * scale(row))) or before
+	end
+	local twoHanded = item and slotName == "Weapon 1" and not (types[item.base.type] or {}).oneHand
+	local before, after = 0, 0
+	for _, row in ipairs(env.requirementsTable) do
+		before = most(before, row)
+		if row.source ~= "Item" or row.sourceSlot ~= slotName then after = most(after, row) end
+		if twoHanded and row.sourceSlot == "Weapon 2" then return false end
+	end
+	if before ~= (had or 0) then return false end
+	if item and item.requirements then
+		after = most(after, { source = "Item", sourceItem = item, [attr] = item.requirements[attr:lower() .. "Mod"] })
+	end
+	return true, after > 0 and after or nil
 end
 
 M._compare.ATTRIBUTES = { ReqStr = "Str", ReqDex = "Dex", ReqInt = "Int" }
@@ -8980,11 +9014,8 @@ function M._compare.after(override, useFullDPS, base, change)
 		if not change.sameRequirements then return false end
 		local attr = M._compare.ATTRIBUTES[stat]
 		if attr then
-			if grants then return false end
-			local item = override.repItem and override.repItem.requirements
-			local need = math.max(had or 0, (item and tonumber(item[attr:lower() .. "Mod"]) or 0) * M._compare.requirementFactor())
-			if (own[attr] or 0) >= (had or 0) and result[attr] >= need then return true, had end
-			return false
+			if grants and not IS_POE2 then return false end
+			return M._compare.required(attr, had, slotName, override.repItem)
 		end
 		if type(stat) == "string" and stat:find("RequirementsOn", 1, true) then return true, had end
 		return false

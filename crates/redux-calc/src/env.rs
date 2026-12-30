@@ -542,6 +542,9 @@ pub struct SkillInput {
     pub never_exertable: bool,
     pub used_by_clone: bool,
     pub no_aftershocks: bool,
+    /// In tenths of a metre, before the area modifiers.
+    pub radius: Option<f64>,
+    pub radius_from_weapon: bool,
     pub is_strike: bool,
     pub ancestors_copy: bool,
     pub ancestral_call_boosts: bool,
@@ -743,6 +746,8 @@ impl Default for SkillInput {
             never_exertable: false,
             used_by_clone: false,
             no_aftershocks: false,
+            radius: None,
+            radius_from_weapon: false,
             is_strike: false,
             ancestors_copy: false,
             ancestral_call_boosts: false,
