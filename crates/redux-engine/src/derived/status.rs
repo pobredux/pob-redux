@@ -287,7 +287,10 @@ impl Reader<'_> {
     fn effect(&self, c: &Character, kind: &Kind) -> f64 {
         let name = kind.name;
         match self.game {
-            Game::Poe1 => c.scale(&[&format!("Enemy{name}Effect")]) * c.scale(&[&format!("Enemy:Self{name}Effect")]),
+            Game::Poe1 => {
+                let charged = 1.0 + 8.0 * self.known.get("AfflictionCharges").unwrap_or(0.0) / 100.0;
+                c.scale(&[&format!("Enemy{name}Effect")]) * charged * c.scale(&[&format!("Enemy:Self{name}Effect")])
+            }
             Game::Poe2 => {
                 let own = c.scale(&[&format!("Enemy{name}Magnitude"), "AilmentMagnitude"]);
                 own * c.scale(&[&format!("Enemy:Self{name}Magnitude"), "Enemy:AilmentMagnitude"])

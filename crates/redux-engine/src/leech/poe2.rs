@@ -208,7 +208,6 @@ pub(crate) struct Recovered {
     pub per_hit: f64,
     pub on_hit: f64,
     pub on_hit_rate: f64,
-    pub on_kill: f64,
 }
 
 #[derive(Clone, Debug)]
@@ -249,7 +248,6 @@ impl Leech {
                     let rate = |steps: &LeechSteps| steps.resources[at].on_hit * steps.hits_per_second;
                     (rate(steps) + rate(off)) / 2.0
                 }),
-                on_kill: with_off(|resource| resource.on_kill),
                 hands: [own.strongest.amount, 0.0],
                 hand_averages: [own.average, 0.0],
                 active: [own.strongest.active, 0.0],
@@ -300,7 +298,6 @@ impl Leech {
         give(&mut all, of_each!("LeechAmountPerHit"), of(|own| own.per_hit));
         give(&mut all, of_each!("OnHit"), of(|own| own.on_hit));
         give(&mut all, of_each!("OnHitRate"), of(|own| own.on_hit_rate));
-        give(&mut all, of_each!("OnKill"), of(|own| own.on_kill));
         if self.shows_average {
             give(&mut all, of_each!("LeechGainPerHit"), of(|own| own.per_hit + own.on_hit));
         } else {

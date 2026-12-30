@@ -128,7 +128,7 @@ impl ActorOutputs {
         }
         let hands = [recorded.leech_steps.as_deref(), recorded.off_hand.as_ref().and_then(|off| off.leech_steps.as_deref())];
         let found = statuses(base, self, names, hands, crits_only);
-        let [main, off, total] = status_numbers(&found, base.skill.hits_with_both_weapons);
+        let [main, off, total] = status_numbers(&found, recorded.off_hand.is_some());
         add_missing(&mut self.own, &total);
         if self.has_hands {
             self.main_hand.extend(main);
