@@ -477,6 +477,7 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
 struct DefenceSources {
     life: f64,
     mana: f64,
+    fixed_mana: f64,
     energy_shield_becomes_mana: bool,
     evasion_becomes_armour: bool,
 }
@@ -484,6 +485,7 @@ struct DefenceSources {
 struct DefencePools {
     gear: [[f64; 5]; 4],
     global: [f64; 4],
+    fixed: [f64; 4],
 }
 
 impl DefencePools {
@@ -516,6 +518,7 @@ impl DefencePools {
                 base.other_def.energy_shield + rate(s.energy_shield),
                 0.0,
             ],
+            fixed: [0.0; 4],
         };
         let to_evasion = rate(s.armour_convert_to_evasion).min(100.0);
         pools.shift(Self::ARMOUR, Some(Self::EVASION), to_evasion, to_evasion);
@@ -535,6 +538,7 @@ impl DefencePools {
         }
         for (pool, percent) in [(Self::ARMOUR, rate(s.mana_gain_as_armour)), (Self::ENERGY_SHIELD, rate(s.mana_gain_as_es))] {
             pools.global[pool] += (sources.mana * percent / 100.0).round();
+            pools.fixed[pool] += (sources.fixed_mana * percent / 100.0).round();
         }
         pools
     }
@@ -891,7 +895,7 @@ fn calculate_hand<B: BreakdownSink>(
             }
         }
     }
-    let uses_totems = skill.flags.contains(ModFlags::TOTEM) && !(base.game == Game::Poe1 && skill.unusable);
+    let uses_totems = skill.flags.contains(ModFlags::TOTEM) && !skill.unusable;
     if uses_totems || base.reservation.has_totem {
         let limit = store.sum(ModType::Base, s.active_totem_limit, &ctx, sink)
             + store.sum(ModType::Base, s.active_ballista_limit, &ctx, sink);
@@ -1090,18 +1094,18 @@ fn calculate_hand<B: BreakdownSink>(
         + store.sum(ModType::Base, s.mana, &ctx, sink);
     let mana_inc = store.sum(ModType::Inc, s.mana, &ctx, sink);
     let mana_more = store.more(s.mana, &ctx, sink);
+    let fixed_mana = if eldritch_battery && base.game == Game::Poe2 {
+        store.sum(ModType::Base, s.energy_shield_total, &ctx, sink)
+    } else {
+        0.0
+    };
     let mana = if blood_magic {
         0.0
     } else if let Some(ov) = store.override_val(s.mana, &ctx, sink) {
         ov.round()
     } else {
-        let converted = if eldritch_battery && base.game == Game::Poe2 {
-            store.sum(ModType::Base, s.energy_shield_total, &ctx, sink)
-        } else {
-            0.0
-        };
         let left = 1.0 - store.sum(ModType::Base, s.mana_convert_to_armour, &ctx, sink) / 100.0;
-        (mana_base_raw * (1.0 + mana_inc / 100.0).max(0.0) * mana_more * left + converted).round()
+        (mana_base_raw * (1.0 + mana_inc / 100.0).max(0.0) * mana_more * left + fixed_mana).round()
     };
 
     let extra_mana_res_pct = store.sum(ModType::Base, s.extra_mana_reserved, &ctx, sink).max(0.0);
@@ -1311,6 +1315,7 @@ fn calculate_hand<B: BreakdownSink>(
         let sources = DefenceSources {
             life: if ci { 1.0 } else { life_base_raw },
             mana: if blood_magic { 0.0 } else { mana_base_raw },
+            fixed_mana: if blood_magic { 0.0 } else { fixed_mana },
             energy_shield_becomes_mana: eldritch_battery,
             evasion_becomes_armour: iron_reflexes,
         };
@@ -1325,6 +1330,7 @@ fn calculate_hand<B: BreakdownSink>(
             .sum();
         let total = gear
             + es_slot_total(pools.global[DefencePools::ENERGY_SHIELD], None, sink)
+            + pools.fixed[DefencePools::ENERGY_SHIELD]
             + if eldritch_battery { 0.0 } else { store.sum(ModType::Base, s.energy_shield_total, &ctx, sink) };
         store.override_val(s.energy_shield, &ctx, sink).unwrap_or(total).max(0.0).round()
     } else {
@@ -1673,7 +1679,7 @@ fn calculate_hand<B: BreakdownSink>(
                     value * (1.0 + (inc + slot_inc) / 100.0).max(0.0) * store.more(stat, &ctx, sink)
                 })
                 .sum();
-            ((gear + pools.global[pool] * (1.0 + inc / 100.0).max(0.0)) * more).round().max(0.0)
+            ((gear + pools.global[pool] * (1.0 + inc / 100.0).max(0.0)) * more + pools.fixed[pool]).round().max(0.0)
         };
         let armour_slots =
             [s.armour_from_body, s.armour_from_helmet, s.armour_from_gloves, s.armour_from_boots, s.armour_from_shield];

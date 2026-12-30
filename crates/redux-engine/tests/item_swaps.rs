@@ -268,6 +268,26 @@ fn a_totem_skill_without_its_weapon_summons_no_totems() {
     let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", Some(wand)) else { return };
     assert!(answer.before.armour >= 500.0);
     assert_eq!(answer.after().armour, 0.0);
+
+    let ring = item("Totem Band", "Iron Ring", "10% increased Armour and Evasion Rating per Summoned Totem in your Presence\n+1000 to Armour");
+    let skills = group("", &[("SiegeBallistaPlayer", "Siege Ballista")]);
+    let items = [("Weapon 1", "Rarity: NORMAL\nMakeshift Crossbow\nImplicits: 0"), ("Ring 1", ring.as_str())];
+    let setup = Setup { items: &items, skills: &skills, ..Default::default() };
+    let answer = swap(Game::Poe2, &setup, "Weapon 1", Some("Rarity: NORMAL\nLeaden Greathammer\nImplicits: 0")).unwrap();
+    assert!(answer.before.armour >= 1100.0);
+    assert_eq!(answer.after().armour, 1000.0);
+}
+
+#[test]
+fn mana_gained_as_armour_counts_the_energy_shield_that_discipline_turned_into_mana() {
+    let ring = item("Still Band", "Iron Ring", "Eldritch Battery");
+    let skills = group("", &[("FireballPlayer", "Fireball")]) + &group("", &[("DisciplinePlayer", "Discipline")]);
+    let setup = Setup { items: &[("Ring 1", &ring)], skills: &skills, ..Default::default() };
+    let belt = item("Wave Cord", "Rawhide Belt", "Gain 40% of Maximum Mana as Armour");
+    let Some(answer) = swap(Game::Poe2, &setup, "Belt", Some(&belt)) else { return };
+    let (armour, mana) = (answer.after().armour - answer.before.armour, answer.after().mana);
+    assert!((armour - 0.4 * mana).abs() <= 1.0, "{armour} armour from {mana} mana");
+    assert_eq!(answer.after().energy_shield, 0.0);
 }
 
 #[test]
