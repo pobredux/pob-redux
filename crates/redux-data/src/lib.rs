@@ -4,6 +4,7 @@ pub mod compiler;
 pub mod config_options;
 pub mod error;
 mod mercenary_builds;
+mod mercenary_skills;
 mod seeded_conquest;
 pub mod mod_cache;
 pub mod pack;

@@ -234,6 +234,9 @@ pub struct MinionDef {
     pub damage_ignores_attack_speed: bool,
     pub hostile: bool,
     pub mercenary: bool,
+    pub mana_per_level: f64,
+    pub accuracy_per_level: f64,
+    pub permanent_damage_penalty: f64,
     pub hidden: bool,
     pub skills: Vec<String>,
     pub mods: Vec<SkillModMapping>,
@@ -294,6 +297,9 @@ pub struct GrantedEffectDef {
     pub parts_dps_mult: Vec<f64>,
     pub base_mod_flags: Vec<String>,
     pub base_mods: Vec<SkillModMapping>,
+    pub mercenary: bool,
+    pub base_skill: Option<String>,
+    pub mercenary_supports: Vec<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default)]
@@ -444,6 +450,11 @@ impl SkillModMapping {
 }
 
 impl GrantedEffectDef {
+    /// The player skill whose rules a mercenary's skill follows, or its own id.
+    pub fn rule_id(&self) -> &str {
+        self.base_skill.as_deref().unwrap_or(&self.id)
+    }
+
     pub fn has_skill_type(&self, ty: &str) -> bool {
         self.skill_types.iter().any(|t| t == ty)
     }
@@ -476,6 +487,9 @@ impl GrantedEffectDef {
 
     /// As `can_support`, with the skill types `active` has once other supports added theirs.
     pub fn can_support_as(&self, game: Game, active: &GrantedEffectDef, types: &[String]) -> bool {
+        if self.mercenary || active.mercenary {
+            return !active.cannot_be_supported && active.mercenary_supports.contains(&self.id);
+        }
         let has = |ty: &str| types.iter().any(|t| t == ty);
         let has_or_minion = |ty: &str| has(ty) || !self.ignore_minion_types && active.minion_skill_types.iter().any(|t| t == ty);
         let supports_totem_using = || {
@@ -578,6 +592,7 @@ pub struct SkillDatabase {
     pub monster_armour: Vec<f64>,
     pub monster_evasion: Vec<f64>,
     pub mercenary_builds: FxHashMap<String, crate::MercenaryStats>,
+    pub mercenary_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
     pub skill_type_ids: FxHashMap<String, u32>,
     gem_by_effect: FxHashMap<String, String>,
     gem_by_variant: FxHashMap<String, String>,
@@ -589,6 +604,7 @@ impl SkillDatabase {
         let mut db = Self {
             skill_type_ids: crate::config_options::load_skill_type_ids(&data_dir.join("Global.lua"))?,
             mercenary_builds: crate::mercenary_builds::load_mercenary_builds(data_dir),
+            mercenary_stat_map: crate::mercenary_builds::load_mercenary_stat_map(data_dir),
             ..Self::default()
         };
         let gems_path = data_dir.join("Gems.lua");
@@ -656,6 +672,24 @@ impl SkillDatabase {
                 for eff in parse_skills_lua(&src) {
                     db.effects.insert(eff.id.clone(), eff);
                 }
+            }
+        }
+        if let Ok(src) = std::fs::read_to_string(skills_dir.join("mercenary.lua")) {
+            for eff in crate::mercenary_skills::read_mercenary_skills(&src, &db.effects, &db.global_stat_map) {
+                let gem = GemInfo {
+                    id: format!("Mercenary/{}", eff.id),
+                    name: eff.name.clone(),
+                    game_id: "Mercenary".to_string(),
+                    variant_id: Some(eff.id.clone()),
+                    granted_effect_id: eff.id.clone(),
+                    is_support: eff.support,
+                    tags: ["mercenary", if eff.support { "support" } else { "grants_active_skill" }].map(str::to_string).into_iter().collect(),
+                    ..Default::default()
+                };
+                db.gem_by_variant.insert(eff.id.clone(), gem.id.clone());
+                db.gem_by_effect.insert(eff.id.clone(), gem.id.clone());
+                db.gems_by_id.insert(gem.id.clone(), gem);
+                db.effects.insert(eff.id.clone(), eff);
             }
         }
         Ok(db)
@@ -1662,6 +1696,10 @@ fn parse_level_line(line: &str) -> Option<(u32, SkillLevelDef)> {
     Some((lvl, row))
 }
 
+pub(crate) fn read_stat_map(src: &str) -> FxHashMap<String, Vec<SkillModMapping>> {
+    parse_stat_map_block(src, true)
+}
+
 fn parse_stat_map_block(src: &str, keep_empty: bool) -> FxHashMap<String, Vec<SkillModMapping>> {
     let mut map: FxHashMap<String, Vec<SkillModMapping>> = FxHashMap::default();
     let mut current_key: Option<String> = None;
@@ -2547,6 +2585,12 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             m.life = v;
         } else if let Some(v) = extract_num_field(line, "lifePerLevel = ") {
             m.life_per_level = Some(v);
+        } else if let Some(v) = extract_num_field(line, "manaPerLevel = ") {
+            m.mana_per_level = v;
+        } else if let Some(v) = extract_num_field(line, "accuracyPerLevel = ") {
+            m.accuracy_per_level = v;
+        } else if let Some(v) = extract_num_field(line, "permanentDamagePenalty = ") {
+            m.permanent_damage_penalty = v;
         } else if let Some(v) = extract_str_field(line, "lifeScaling = \"") {
             m.life_scaling = Some(v);
         } else if let Some(v) = extract_num_field(line, "energyShield = ") {

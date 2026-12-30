@@ -103,6 +103,7 @@ pub struct ModDb {
     buckets: Vec<Vec<Modifier>>,
     minion: Vec<Modifier>,
     aura_grants: Vec<Modifier>,
+    mercenary: Vec<Modifier>,
     pub single_skill_list: bool,
 }
 
@@ -112,12 +113,17 @@ impl ModDb {
             buckets: vec![Vec::new(); stats],
             minion: Vec::new(),
             aura_grants: Vec::new(),
+            mercenary: Vec::new(),
             single_skill_list: false,
         }
     }
 
     pub fn minion_mods(&self) -> &[Modifier] {
         &self.minion
+    }
+
+    pub fn mercenary_mods(&self) -> &[Modifier] {
+        &self.mercenary
     }
 
     pub fn aura_grants(&self) -> &[Modifier] {
@@ -131,6 +137,10 @@ impl ModDb {
         }
         if modifier.stat.aura_grant_stat().is_some() {
             self.aura_grants.push(modifier);
+            return;
+        }
+        if modifier.stat.mercenary_stat().is_some() {
+            self.mercenary.push(modifier);
             return;
         }
         let idx = modifier.stat.0 as usize;
@@ -241,7 +251,7 @@ fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
                     return None;
                 }
             }
-            ModTag::MinionSide => {}
+            ModTag::MinionSide | ModTag::AllySide => {}
             ModTag::Ramp { stat, from, to } => {
                 let v = ctx.stat_value_opt(stat)?;
                 let (x0, y0) = (f64::from(from.0), f64::from(from.1));
@@ -266,18 +276,28 @@ impl Modifier {
         self
     }
 
+    pub fn on_ally(mut self) -> Self {
+        self.stat = self.stat.on_minion();
+        self.tags.insert(0, ModTag::AllySide);
+        self
+    }
+
+    pub fn reaches_allies(&self) -> bool {
+        self.tags.contains(&ModTag::AllySide)
+    }
+
     pub fn applies(&self, ctx: &EvalContext) -> bool {
         tag_scale(&self.tags, self.value, ctx).is_some_and(|scale| scale != 0.0)
     }
 
     pub fn settle(&self, player: &EvalContext) -> Option<Self> {
-        let side = self.tags.iter().position(|t| matches!(t, ModTag::MinionSide));
+        let side = self.tags.iter().position(|t| matches!(t, ModTag::MinionSide | ModTag::AllySide));
         let (outer, inner) = match side {
             Some(at) => (&self.tags[..at], &self.tags[at + 1..]),
             None => (&self.tags[..], &[][..]),
         };
         Some(Self {
-            stat: self.stat.minion_stat().or(self.stat.aura_grant_stat()).unwrap_or(self.stat),
+            stat: self.stat.minion_stat().or(self.stat.aura_grant_stat()).or(self.stat.mercenary_stat()).unwrap_or(self.stat),
             value: match (self.ty, outer) {
                 (ModType::Override, [ModTag::Multiplier { stat, div, limit: None }]) => {
                     self.value * (player.stat_value(*stat) / div).floor()

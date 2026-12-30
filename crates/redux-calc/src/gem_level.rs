@@ -176,6 +176,9 @@ impl<'a> GemRanker<'a> {
         let (ctx, mod_db) = self.home.map_or((ctx, mod_db), |home| (&home.ctx, &home.mod_db));
         let info = self.gem_info(gem, eff);
         let store = mod_db.overlay(&[]);
+        if eff.mercenary {
+            return GemRank { level: gem.level, quality: 0.into() };
+        }
         if gem.imbued {
             return GemRank {
                 level: gem.level,

@@ -469,6 +469,7 @@ pub fn ingest_mod_cache(
                         to: *to,
                     }),
                     CachedTag::MinionSide => tags.push(ModTag::MinionSide),
+                    CachedTag::AllySide => tags.push(ModTag::AllySide),
                     CachedTag::Unsupported => {
                         skip_mod = true;
                         break;
@@ -575,7 +576,7 @@ pub fn ingest_mod_cache(
             if let Some(written) = written {
                 let varies = |t: &ModTemplate| {
                     matches!(t.value, ValueRef::Const(v) if v == 1.0)
-                        && matches!(t.tags.as_slice(), [ModTag::PercentStat { .. }] | [ModTag::MinionSide, ModTag::PercentStat { .. }])
+                        && matches!(t.tags.as_slice(), [ModTag::PercentStat { .. }] | [ModTag::MinionSide | ModTag::AllySide, ModTag::PercentStat { .. }])
                 };
                 if tmpls.iter().all(varies) {
                     let per_point = tmpls.iter().cloned().map(|mut t| {

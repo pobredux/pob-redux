@@ -129,6 +129,7 @@ fn slot_suffix(weapon_set: u32) -> &'static str {
 
 const SHAPESHIFT_ATTACKS: [&str; 3] = ["BearMaulPlayer", "WolfShredPlayer", "WyvernRendPlayer"];
 
+#[derive(Clone)]
 pub(crate) struct Hands {
     main: String,
     off: String,

@@ -247,7 +247,7 @@ pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) 
             }
             let name = &shown_name(skills, candidate.gem, candidate.eff);
             let mut own_count = count;
-            let fights_you = base.minion.as_ref().is_some_and(|minion| minion.hostile);
+            let fights_you = base.minion.as_ref().is_some_and(|minion| minion.hostile || minion.mercenary);
             if let Some(minion) = out.minion.as_ref().filter(|_| !fights_you) {
                 tally.add(name, minion, count, 1.0);
                 if build.game == Game::Poe2 {
@@ -284,6 +284,21 @@ pub fn full_dps(build: &Build, skills: &SkillDatabase, compile: impl Fn(&Build) 
             tally.impale += out.mirage_impale_dps * own_count;
             tally.skill_dot += out.mirage_skill_dot_dps * own_count;
             tally.poison += (out.mirage_dot_dps - out.mirage_skill_dot_dps) * own_count;
+        }
+    }
+    let hired = build.mercenary_groups.iter().flat_map(|hired| hired.groups.iter().enumerate());
+    for (index, group) in hired.filter(|(_, group)| group.mercenary && group.enabled && group.include_in_full_dps) {
+        any = true;
+        let (candidates, _) = active_candidates(build, skills, group);
+        for (candidate, place) in candidates.iter().zip(1..) {
+            let Some(count) = use_count(skills, group, candidate.eff) else { continue };
+            let base = compile(&build.led_by_mercenary(index, Some(place)));
+            let out = calculate(&base, &[], &mut NoopBreakdown);
+            let Some(own) = &out.minion else { continue };
+            let name = format!("Mercenary: {}", candidate.eff.name);
+            tally.add(&name, own, count, 1.0);
+            tally.add_poison(build.game, PoisonPile::Limited, &name, own.poison_dps, count);
+            tally.impale += own.impale_dps * count;
         }
     }
     any.then(|| tally.finish())

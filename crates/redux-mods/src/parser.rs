@@ -370,6 +370,9 @@ impl ModParser {
             }
             return self.resolve_pob_stat(inner, None).into_iter().map(StatId::on_minion).collect();
         }
+        if let Some(inner) = name.strip_prefix("Mercenary:") {
+            return self.resolve_pob_stat(inner, None).into_iter().map(StatId::on_mercenary).collect();
+        }
         if let Some(inner) = name.strip_prefix("AuraGrant:") {
             return self.resolve_pob_stat(inner, None).into_iter().map(StatId::granted_by_auras).collect();
         }

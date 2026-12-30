@@ -489,6 +489,7 @@ pub struct SkillInput {
     pub crossbow_reload_time: f64,
     pub crossbow_bolt_count: f64,
     pub fixed_attack_speed: bool,
+    pub fixed_cast_time: bool,
     pub use_time_override: f64,
     pub min_channel_time: f64,
     pub has_own_channel_time: bool,
@@ -683,6 +684,7 @@ impl Default for SkillInput {
             crossbow_reload_time: 0.0,
             crossbow_bolt_count: 1.0,
             fixed_attack_speed: false,
+            fixed_cast_time: false,
             use_time_override: 0.0,
             min_channel_time: 0.0,
             has_own_channel_time: false,
@@ -2290,6 +2292,8 @@ impl CalcedBase {
                 known_mana,
                 &mut mod_db,
             );
+            let hired = crate::mercenary::share_with_player(build, sk_db, parser, (bases, tree), enemy.is_boss, enemy.level, &reservation.mercenary_curses, &mut ctx, &mut mod_db);
+            reservation.exposures.extend(hired.into_iter().flatten());
             combat.self_chill = combat.self_chill.into_iter().chain(reservation.self_chill).reduce(f64::max);
             crate::pipeline::set_worn_defences(
                 &mut ctx,
@@ -4053,6 +4057,10 @@ fn granted_to_allies(parser: &ModParser, line: &str, source: u32) -> smallvec::S
     }
     let mut mods = parser.parse_line(&format!("{ALLY_LINE}{line}"), source).mods;
     mods.retain(|m| m.stat.minion_stat().is_some());
+    for m in mods.iter_mut().filter(|m| !m.reaches_allies()) {
+        m.tags.retain(|tag| !matches!(tag, ModTag::MinionSide));
+        m.tags.push(ModTag::AllySide);
+    }
     mods
 }
 
@@ -4262,7 +4270,7 @@ fn apply_party_effects(build: &Build, parser: &ModParser, ctx: &EvalContext, mod
         let scale = if unscalable { 1.0 } else { (effect.parse().unwrap_or(100.0) + inc) / 100.0 * more };
         for stat in parser.resolve_pob_stat(name, None) {
             let shared = Modifier::new(stat, ty, scale_buff_value(name, value, scale)).with_source(710_000);
-            mod_db.add(shared.clone().on_minion());
+            mod_db.add(shared.clone().on_ally());
             mod_db.add(shared);
         }
     }

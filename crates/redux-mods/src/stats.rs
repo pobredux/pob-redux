@@ -1579,9 +1579,10 @@ impl WellKnownStats {
         Some(gates[kind])
     }
 
-    pub fn enemy_side(&self) -> [StatId; 83] {
+    pub fn enemy_side(&self) -> [StatId; 84] {
         [
             self.chill_all_taken,
+            self.ramako_fire_dot_res,
             self.enemy_never_crit,
             self.enemy_crushed,
             self.enemy_own_phys_reduction,

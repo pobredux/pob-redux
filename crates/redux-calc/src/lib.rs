@@ -24,9 +24,11 @@ mod stonefist;
 mod survival;
 
 pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multiplier_caps, register_skill_vars};
+mod mercenary;
 mod minion;
 pub use env::{CalcedBase, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
+pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;
 pub use pipeline::calculate;
 pub use rules::GameRules;

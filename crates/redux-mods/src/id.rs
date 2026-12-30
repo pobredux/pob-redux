@@ -7,6 +7,7 @@ pub struct StatId(pub u32);
 const MINION_BIT: u32 = 1 << 31;
 const AURA_GRANT_BIT: u32 = 1 << 30;
 const CONDITION_BIT: u32 = 1 << 29;
+const MERCENARY_BIT: u32 = 1 << 28;
 
 impl StatId {
     pub fn on_minion(self) -> Self {
@@ -15,6 +16,14 @@ impl StatId {
 
     pub fn minion_stat(self) -> Option<Self> {
         (self.0 & MINION_BIT != 0).then_some(Self(self.0 & !MINION_BIT))
+    }
+
+    pub fn on_mercenary(self) -> Self {
+        Self(self.0 | MERCENARY_BIT)
+    }
+
+    pub fn mercenary_stat(self) -> Option<Self> {
+        (self.0 & MERCENARY_BIT != 0).then_some(Self(self.0 & !MERCENARY_BIT))
     }
 
     pub fn grants_condition(id: CondId) -> Self {
