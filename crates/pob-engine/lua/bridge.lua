@@ -9867,6 +9867,54 @@ M.set_item_rune = function(p)
 	return M.item_runes(p)
 end
 
+function itemUtil.bodyRune(p)
+	local slot = IS_POE2 and build.itemsTab.runeSlots[p and p.slot or ""]
+	if not slot or not itemUtil.slotShown(slot) then error("unknown body rune socket", 0) end
+	for _, rune in ipairs(slot.list) do
+		if rune.name == (p.name or "None") then return slot, rune end
+	end
+	error("rune does not fit this socket", 0)
+end
+
+M.body_runes = function()
+	ensureBuild()
+	local slots = array({})
+	for _, name in ipairs(IS_POE2 and build.itemsTab.runeSlotOrder or {}) do
+		local slot = build.itemsTab.runeSlots[name]
+		if itemUtil.slotShown(slot) then
+			local options = array({})
+			for _, rune in ipairs(slot.list) do
+				local lines = array({})
+				for _, line in ipairs(rune.lines) do
+					if not line:find("^Bonded:") then lines[#lines + 1] = line end
+				end
+				options[#options + 1] = { name = rune.name, lines = lines }
+			end
+			local gear, index = name:match("^(.-) Rune #(%d+)$")
+			slots[#slots + 1] = { slot = name, gear = gear, index = tonumber(index), rune = slot:GetSelValue().name, options = options }
+		end
+	end
+	return { slots = slots }
+end
+
+M.set_body_rune = function(p)
+	ensureBuild()
+	local slot, rune = itemUtil.bodyRune(p)
+	slot:SelByValue(rune.name, "name")
+	build.itemsTab.activeItemSet[p.slot].runeName = rune.name
+	build.itemsTab:AddUndoState()
+	refresh()
+	return M.body_runes()
+end
+
+M.body_rune_tooltip = function(p)
+	ensureBuild()
+	local slot, rune = itemUtil.bodyRune(p)
+	local tt = new("Tooltip"):Tooltip()
+	slot.tooltipFunc(tt, "HOVER", nil, rune)
+	return tooltipPayload(tt)
+end
+
 -- Catalysts (rings/amulets): same list and defaults as ItemsTab's dropdown.
 itemUtil.catalystNames = {
 	"Flesh (Life)", "Neural (Mana)", "Carapace (Defense)", "Uul-Netol's (Physical)",

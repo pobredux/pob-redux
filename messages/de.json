@@ -2193,6 +2193,8 @@
   "items_suffixes": "Suffixe",
   "items_empty_suffix": "Leeres Suffix",
   "items_runes": "Runen",
+  "items_body_runes": "Tätowierte Runen",
+  "items_body_rune_slot": "Tätowierte Rune: {slot}",
   "items_modify": "Modifizieren",
   "items_enchant": "Verzaubern…",
   "items_corrupted_modify": "Verderbnis ändern…",

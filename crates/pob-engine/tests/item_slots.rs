@@ -238,3 +238,41 @@ fn the_crafting_bench_lists_suffixes_after_a_long_run_of_prefixes() {
     assert!(crafted["raw"].as_str().unwrap().contains("{crafted}"));
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn tattooed_runes_count_once_the_passive_is_allocated() {
+    let Some((engine, user_dir)) = boot("pob") else { return };
+    engine.call("new_build", &json!({ "ascendancy": "Martial Artist", "level": 60 })).unwrap();
+    let slots = || engine.call("body_runes", &Value::Null).unwrap()["slots"].as_array().unwrap().clone();
+    let life = || engine.eval("return launch.main.modes.BUILD.calcsTab.mainOutput.Life").unwrap().as_f64().unwrap();
+    let rune = json!({ "slot": "Helmet Rune #1", "name": "Perfect Body Rune" });
+    assert!(slots().is_empty());
+    assert!(engine.call("set_body_rune", &rune).is_err());
+
+    engine.call("alloc_node", &json!({ "id": 39552 })).unwrap();
+    let names: Vec<_> = slots().iter().map(|slot| slot["slot"].as_str().unwrap().to_owned()).collect();
+    assert_eq!(names, ["Helmet Rune #1", "Body Armour Rune #1", "Body Armour Rune #2", "Gloves Rune #1", "Boots Rune #1"]);
+
+    let before = life();
+    let tip = engine.call("body_rune_tooltip", &rune).unwrap().to_string();
+    assert!(tip.contains("Adding this mod will give"), "{tip}");
+    engine.call("set_body_rune", &rune).unwrap();
+    assert!(life() > before);
+    assert!(engine.call("set_body_rune", &json!({ "slot": "Helmet Rune #1", "name": "Not a rune" })).is_err());
+
+    let xml = engine.call("save_build_xml", &Value::Null).unwrap();
+    let xml = xml["xml"].as_str().unwrap();
+    engine.call("load_build_xml", &json!({ "xml": xml, "name": "Reloaded" })).unwrap();
+    assert_eq!(slots()[0]["rune"], "Perfect Body Rune");
+
+    engine.call("set_body_rune", &json!({ "slot": "Helmet Rune #1", "name": "None" })).unwrap();
+    assert_eq!(life(), before);
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn poe1_has_no_tattooed_rune_sockets() {
+    let Some((engine, user_dir)) = boot("pob1") else { return };
+    assert_eq!(engine.call("body_runes", &Value::Null).unwrap()["slots"], json!([]));
+    let _ = std::fs::remove_dir_all(user_dir);
+}

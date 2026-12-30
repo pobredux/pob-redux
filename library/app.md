@@ -586,6 +586,9 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   Mercenary's stats in the sidebar. A build without one gets
   **Add Order: To me!**. Hovering or focusing a jewel socket row shows a
   preview of the passive tree around that socket, with the radius of every socketed jewel.
+- **Tattooed runes** (PoE2) appears under the equipment panel on the Character sub-tab when the Martial Artist passive
+  **Runic Meridians** is allocated. It has the five sockets that passive adds (Helmet, Body Armour 1 and 2, Gloves, Boots). Each
+  row picks a rune, and hovering a rune in the list shows how it would change the build's stats. Each item set keeps its own.
 - **Items in build** lists every item; hover a row for **Equip**, **Edit** and delete.
 - **Item database** has Uniques, Templates and saved templates, with search (Ctrl+F) and a type
   filter. **Equip** adds an item and equips it. Double-click a name (or press Enter on it) to open

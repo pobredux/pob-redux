@@ -2160,6 +2160,14 @@ export interface ItemRunes {
   options: RuneOption[];
 }
 
+export interface BodyRuneSlot {
+  slot: string;
+  gear: string;
+  index: number;
+  rune: string;
+  options: { name: string; lines: string[] }[];
+}
+
 export type ItemTarget = { itemId: number; raw?: never; generation?: number } | { raw: string; itemId?: never; generation: number };
 export type ItemCustomizationEdit =
   | { operation: "props"; quality?: number; itemLevel?: number; corrupted?: boolean; catalyst?: number; catalystQuality?: number }
@@ -2982,6 +2990,9 @@ export const engine = {
     call<{ tiers: AffixRollTier[] }>("item_affix_rolls", { ...target, table, index, seriesId }),
   itemRunes: (itemId: number) => call<ItemRunes>("item_runes", { itemId }),
   setItemRune: (itemId: number, index: number, name: string) => call<ItemRunes>("set_item_rune", { itemId, index, name }),
+  bodyRunes: () => call<{ slots: BodyRuneSlot[] }>("body_runes"),
+  setBodyRune: (slot: string, name: string) => call<{ slots: BodyRuneSlot[] }>("set_body_rune", { slot, name }),
+  bodyRuneTooltip: (slot: string, name: string) => call<Tooltip>("body_rune_tooltip", { slot, name }),
   setItemProps: (itemId: number, patch: { quality?: number; itemLevel?: number; corrupted?: boolean; catalyst?: number; catalystQuality?: number }) =>
     call<{ ok: boolean }>("set_item_props", { itemId, ...patch }),
   itemVariants: (itemId: number) => call<ItemVariants>("item_variants", { itemId }),

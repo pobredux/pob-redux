@@ -2189,6 +2189,8 @@
   "items_suffixes": "접미어",
   "items_empty_suffix": "빈 접미어",
   "items_runes": "룬",
+  "items_body_runes": "문신 룬",
+  "items_body_rune_slot": "문신 룬: {slot}",
   "items_modify": "변형",
   "items_enchant": "인챈트…",
   "items_corrupted_modify": "타락 수정…",

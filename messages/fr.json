@@ -2194,6 +2194,8 @@
   "items_suffixes": "Suffixes",
   "items_empty_suffix": "Suffixe vide",
   "items_runes": "Runes",
+  "items_body_runes": "Runes tatouées",
+  "items_body_rune_slot": "Rune tatouée : {slot}",
   "items_modify": "Modifier",
   "items_enchant": "Enchanter…",
   "items_corrupted_modify": "Modifier la corruption…",
