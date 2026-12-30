@@ -288,7 +288,7 @@ fn a_timeless_jewel_that_overlaps_another_is_left_to_pob() {
 fn a_new_ring_brings_its_poe2_skill() {
     let skills = group("", &[("FireballPlayer", "Fireball")]);
     let setup = Setup { skills: &skills, ..Default::default() };
-    let ring = item("Clear Band", "Iron Ring", "Grants Skill: Level 20 Purity of Fire");
+    let ring = item("Clear Band", "Iron Ring", "+500 to Intelligence\nGrants Skill: Level 20 Purity of Fire");
     let Some(answer) = swap(Game::Poe2, &setup, "Ring 1", Some(&ring)) else { return };
     assert!(answer.after().fire_resist > answer.before.fire_resist);
 }
@@ -311,6 +311,20 @@ fn the_first_slot_decides_which_tincture_is_in_use() {
         assert_eq!(damage(&[(&low, &weak), (&high, &strong)]), Some(alone), "{low}");
         assert!(damage(&[(&high, &strong)]) > Some(alone));
     }
+}
+
+#[test]
+fn a_poe2_skill_line_without_a_level_grants_level_one() {
+    let aura = group("Item:1:Clear Band, Iron Ring", &[("PurityOfFirePlayer", "Purity of Fire")]).replace("Amulet", "Ring 1");
+    let skills = group("", &[("FireballPlayer", "Fireball")]) + &aura.replace("level=\"20\"", "level=\"1\"");
+    let ring = item("Clear Band", "Iron Ring", "+500 to Intelligence\nGrants Skill: Level 20 Purity of Fire\nGrants Skill: Purity of Fire");
+    let setup = Setup { items: &[("Ring 1", &ring)], skills: &skills, ..Default::default() };
+    let Some(same) = swap(Game::Poe2, &setup, "Ring 1", Some(&ring)) else { return };
+    assert_eq!(same.before.fire_resist, same.after().fire_resist);
+    let bare = Setup { skills: &group("", &[("FireballPlayer", "Fireball")]), ..Default::default() };
+    assert_eq!(swap(Game::Poe2, &bare, "Ring 1", Some(&ring)).unwrap().after().fire_resist, same.before.fire_resist);
+    let strong = item("Clear Band", "Iron Ring", "+500 to Intelligence\nGrants Skill: Level 20 Purity of Fire");
+    assert!(swap(Game::Poe2, &bare, "Ring 1", Some(&strong)).unwrap().after().fire_resist > same.before.fire_resist);
 }
 
 #[test]

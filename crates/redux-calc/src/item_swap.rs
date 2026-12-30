@@ -198,13 +198,15 @@ fn keep_skills_of_edited_item(build: &mut Build, before: u32, after: u32) {
         return;
     }
     let lines: Vec<String> = new.all_mod_lines().map(|line| line.text.to_ascii_lowercase()).collect();
-    let (from, to) = (format!("Item:{before}:"), format!("Item:{after}:"));
+    let (from, to, game) = (format!("Item:{before}:"), format!("Item:{after}:"), build.game);
     for group in active_groups(build).into_iter().flatten() {
         let Some(name) = group.source.as_deref().and_then(|source| source.strip_prefix(&from)) else { continue };
         let Some(gem) = group.gems.first_mut() else { continue };
         let skill = gem.name_spec.to_ascii_lowercase();
-        let Some(line) = lines.iter().find(|line| line.starts_with("grants ") && line.contains(&skill)) else { continue };
-        if let Some(level) = line.split_once("level ").and_then(|(_, rest)| rest.split(' ').next()?.parse().ok()) {
+        // The last line wins in PoB, and a line without a level grants level 1.
+        let Some(line) = lines.iter().rfind(|line| line.starts_with("grants ") && line.contains(&skill)) else { continue };
+        let level = line.split_once("level ").and_then(|(_, rest)| rest.split(' ').next()?.parse().ok());
+        if let Some(level) = level.or((game == Game::Poe2).then_some(1)) {
             gem.level = level;
         }
         group.source = Some(format!("{to}{name}"));
@@ -229,7 +231,16 @@ fn add_new_item_skills(build: &mut Build, slot: &str, id: u32, skills: &SkillDat
         Game::Poe1 => poe1_triggered_skill(&line.text, skills),
         Game::Poe2 => poe2_granted_skill(&line.text, skills),
     });
+    let mut granted: Vec<(u32, &GrantedEffectDef)> = granted.collect();
+    if build.game == Game::Poe2 {
+        let all = granted.clone();
+        granted.dedup_by(|next, kept| next.1.id == kept.1.id);
+        for (level, effect) in &mut granted {
+            *level = all.iter().rfind(|(_, other)| other.id == effect.id).map_or(*level, |(last, _)| *last);
+        }
+    }
     let groups: Vec<SocketGroup> = granted
+        .into_iter()
         .map(|(level, effect)| SocketGroup {
             source: Some(source.clone()),
             slot: Some(slot.to_string()),
@@ -255,7 +266,14 @@ fn add_new_item_skills(build: &mut Build, slot: &str, id: u32, skills: &SkillDat
 }
 
 fn poe2_granted_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
-    let (level, name) = line.trim().strip_prefix("Grants Skill: Level ")?.split_once(' ')?;
+    let skill = line.trim().strip_prefix("Grants Skill: ")?;
+    let (level, name) = match skill.strip_prefix("Level ") {
+        Some(rest) => rest.split_once(' ')?,
+        None => ("1", skill),
+    };
+    if matches!(name, "Sorcery Ward" | "Spear Throw") {
+        return None;
+    }
     let gem = skills.resolve_effect("", "", None, name).filter(|effect| !effect.support);
     let effect = gem.or_else(|| skills.effects.values().find(|effect| effect.from_item && !effect.support && effect.name == name))?;
     Some((level.parse().ok()?, effect))
