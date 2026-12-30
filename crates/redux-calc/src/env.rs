@@ -3444,6 +3444,9 @@ fn apply_charm_buffs(
             })
             .collect();
         let own_key = if item.rarity.is_unique() { item.name.clone() } else { effect_key(&own) };
+        // PoB never merges what a charm does to minions, so the same charm twice counts twice.
+        let (on_minions, own): (Vec<Modifier>, Vec<Modifier>) = own.into_iter().partition(|m| m.stat.minion_stat().is_some());
+        buffs.push((String::new(), on_minions));
         merge_strongest(&mut buffs, own_key, own);
     }
     buffs.into_iter().for_each(|(_, mods)| mod_db.extend(mods));

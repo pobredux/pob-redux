@@ -1276,3 +1276,16 @@ fn the_skill_in_the_place_of_an_item_skill_follows_it_when_an_attack_leaves_too(
     assert!(spark.hit_dps > 0.0);
     assert_eq!(answer.after().hit_dps, spark.hit_dps);
 }
+
+#[test]
+fn minions_gain_from_the_same_charm_twice() {
+    let charm = "Rarity: UNIQUE\nRite of Passage\nGolden Charm\nImplicits: 0\nPossessed by Spirit Of The Primate for 20 seconds on use";
+    let skills = group("", &[("SummonSkeletalWarriorsPlayer", "Skeletal Warrior")]);
+    let hit = |out: &CalcOutput| out.minion.as_ref().unwrap().average_hit;
+    let belt = item("Wide Loop", "Rawhide Belt", "Has 3 Charm Slots");
+    let toggled = ItemChange::Toggle { slot: None, item: charm };
+    let Some(first) = changed(Game::Poe2, &Setup { items: &[("Belt", &belt)], skills: &skills, ..Default::default() }, toggled) else { return };
+    let second = changed(Game::Poe2, &Setup { items: &[("Belt", &belt), ("Charm 1", charm)], skills: &skills, ..Default::default() }, toggled).unwrap();
+    assert!(hit(first.after()) > hit(&first.before));
+    assert!(hit(second.after()) > hit(&second.before));
+}
