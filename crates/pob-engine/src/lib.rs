@@ -10,6 +10,7 @@
 
 mod cache;
 mod engine;
+pub mod hybrid;
 mod native;
 pub mod pool;
 mod pool_sync;

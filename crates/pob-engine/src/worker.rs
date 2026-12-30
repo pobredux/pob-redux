@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::hybrid::{self, Hybrid};
 use crate::{Engine, EngineConfig, Error, Result};
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -175,6 +176,8 @@ fn next(rx: &Receiver<Job>, work_left: bool, quiet: bool) -> Next {
 }
 
 fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, Condvar)>, idle_work: bool) {
+    // The app's own engine does the idle work; pool workers stay plain PoB.
+    let native_root = (idle_work && hybrid::enabled()).then(|| cfg.pob_root.clone());
     let engine = match Engine::boot(cfg) {
         Ok(e) => {
             let mut st = status.0.lock().unwrap();
@@ -207,6 +210,8 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, C
         }
     };
 
+    let native = native_root.map(|root| Hybrid::start(engine.game(), &root));
+
     let held = engine.hold_idle_work();
     let mut work_left = idle_work && held;
     let mut quiet = false;
@@ -230,7 +235,11 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, C
         match job {
             Job::Call { method, params, reply } => {
                 let t0 = Instant::now();
-                let res = engine.call(&method, &params).map(|result| CallOutcome {
+                let answer = match &native {
+                    Some(native) => native.call(&method, &params, |m, p| engine.call(m, p)),
+                    None => engine.call(&method, &params),
+                };
+                let res = answer.map(|result| CallOutcome {
                     result,
                     elapsed_ms: t0.elapsed().as_secs_f64() * 1000.0,
                 });

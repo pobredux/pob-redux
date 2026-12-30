@@ -8,7 +8,7 @@ use redux_calc::{
 };
 use redux_core::{
     parse_build_xml, share_code, write_build_xml, BackendMode, Build, EngineBackend, Error, Game,
-    PassiveSpec, PassiveTree, Result,
+    PassiveSpec, PassiveTree, Result, SavedNumbers,
 };
 use redux_data::{ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
 use redux_mods::{LineScaler, ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
@@ -22,6 +22,19 @@ struct EngineState {
     build: Build,
     base: Option<CalcedBase>,
     output: Option<CalcOutput>,
+    numbers: Option<SavedNumbers>,
+}
+
+impl EngineState {
+    fn new(build: Build) -> Self {
+        Self { build, base: None, output: None, numbers: None }
+    }
+
+    fn build_changed(&mut self) {
+        self.base = None;
+        self.output = None;
+        self.numbers = None;
+    }
 }
 
 #[derive(Debug)]
@@ -125,14 +138,26 @@ impl ReduxEngine {
             skills,
             interner,
             parser,
-            state: Mutex::new(EngineState {
-                build,
-                base: None,
-                output: None,
-            }),
+            state: Mutex::new(EngineState::new(build)),
             started: t0,
             boot_ms,
         })
+    }
+
+    /// Boots on a vendored PoB folder, with the newest standard tree it holds.
+    pub fn boot_from_pob_root(game: Game, pob_root: &Path) -> Result<Self> {
+        let version = |path: &Path| -> Option<Vec<u32>> {
+            path.file_name()?.to_str()?.split('_').map(|part| part.parse().ok()).collect()
+        };
+        let tree = std::fs::read_dir(pob_root.join("TreeData"))?
+            .flatten()
+            .map(|entry| entry.path())
+            .filter(|path| path.join("tree.json").is_file())
+            .filter_map(|path| Some((version(&path)?, path)))
+            .max()
+            .map(|(_, path)| path.join("tree.json"))
+            .ok_or_else(|| Error::InvalidData(format!("no passive tree in {}", pob_root.display())))?;
+        Self::boot_from_tree_and_bases(game, &tree, Some(&pob_root.join("Data/Bases")))
     }
 
     pub fn boot_from_pack(pack: GameDataPack) -> Result<Self> {
@@ -152,11 +177,7 @@ impl ReduxEngine {
             skills: SkillDatabase::default(),
             interner,
             parser,
-            state: Mutex::new(EngineState {
-                build,
-                base: None,
-                output: None,
-            }),
+            state: Mutex::new(EngineState::new(build)),
             started: t0,
             boot_ms,
         })
@@ -274,8 +295,7 @@ impl ReduxEngine {
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
         st.build = build;
-        st.base = None;
-        st.output = None;
+        st.build_changed();
         let (_, out) = self.ensure_calced(&mut st);
         Ok(out.clone())
     }
@@ -285,10 +305,38 @@ impl ReduxEngine {
             .state
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-        let full_dps = self.full_dps(&st.build);
-        let (_, out) = self.ensure_calced(&mut st);
-        let numbers = saved_numbers(self.game, out, full_dps.as_ref());
+        let numbers = self.ensure_numbers(&mut st);
         write_build_xml(&st.build, &numbers)
+    }
+
+    fn ensure_numbers(&self, st: &mut EngineState) -> SavedNumbers {
+        if let Some(numbers) = &st.numbers {
+            return numbers.clone();
+        }
+        let full_dps = self.full_dps(&st.build);
+        let (_, out) = self.ensure_calced(st);
+        let numbers = saved_numbers(self.game, out, full_dps.as_ref());
+        st.numbers = Some(numbers.clone());
+        numbers
+    }
+
+    /// The calculated stats under PoB's output names.
+    pub fn numbers(&self) -> Result<SavedNumbers> {
+        let mut st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        Ok(self.ensure_numbers(&mut st))
+    }
+
+    pub fn set_build(&self, build: Build) -> Result<()> {
+        let mut st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        st.build = build;
+        st.build_changed();
+        Ok(())
     }
 
     pub fn current_output(&self) -> Result<CalcOutput> {
@@ -547,8 +595,7 @@ impl EngineBackend for ReduxEngine {
                     .get_mut(idx)
                     .and_then(|s| s.allocate_path(&self.tree, id))
                     .unwrap_or_default();
-                st.base = None;
-                st.output = None;
+                st.build_changed();
                 let (_, out) = self.ensure_calced(&mut st);
                 Ok(json!({ "added": added, "stats": out }))
             }
@@ -568,8 +615,7 @@ impl EngineBackend for ReduxEngine {
                     .get_mut(idx)
                     .map(|s| s.deallocate_with_dependents(&self.tree, id))
                     .unwrap_or_default();
-                st.base = None;
-                st.output = None;
+                st.build_changed();
                 let (_, out) = self.ensure_calced(&mut st);
                 Ok(json!({ "removed": dropped, "stats": out }))
             }

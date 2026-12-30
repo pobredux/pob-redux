@@ -137,6 +137,30 @@ enum Cmd {
         #[arg(long, requires = "baseline")]
         core: bool,
     },
+    /// Ask PoB and the native engine the same question for every build of a corpus index and list the differences.
+    NativeCheck {
+        index: PathBuf,
+        /// Bridge method to compare; it must be one the native engine has.
+        method: String,
+        /// JSON params for the method.
+        params: Option<String>,
+        /// Relative difference that counts, floored at an absolute 0.01.
+        #[arg(long, default_value_t = 0.01)]
+        tolerance: f64,
+        #[arg(long, default_value_t = 4)]
+        jobs: usize,
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Only stage ids that start with one of these.
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        /// Every corpus stage, not only the core ones.
+        #[arg(long)]
+        full: bool,
+        /// Write every difference here, one JSON line each.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// Unique jewel suggestions: one engine vs the worker pool, with an equality check.
     Jewels {
         file: PathBuf,
@@ -532,6 +556,189 @@ fn golden_cmd(cfg: EngineConfig, o: GoldenOpts) -> Result<Value, pob_engine::Err
     Ok(summary)
 }
 
+struct NativeCheckOpts {
+    index: PathBuf,
+    method: String,
+    params: Value,
+    tolerance: f64,
+    jobs: usize,
+    limit: Option<usize>,
+    ids: Vec<String>,
+    full: bool,
+    out: Option<PathBuf>,
+}
+
+/// List items are named by these fields, so one missing row does not shift every row after it.
+const ITEM_NAMES: &[&str] = &["stat", "id", "key", "name", "label", "lhs"];
+
+fn item_path(item: &Value, at: usize) -> String {
+    let name = ITEM_NAMES.iter().find_map(|field| match &item[*field] {
+        Value::String(s) => Some(strip(s)),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
+    });
+    let actor = item["actor"].as_str().filter(|a| *a != "player").map(|a| format!("{a}.")).unwrap_or_default();
+    name.map_or_else(|| at.to_string(), |n| format!("{actor}{n}"))
+}
+
+/// Differences between two answers as (path, PoB, native). `native` flags mark overlaid values and are not compared.
+fn answer_diff(path: &str, pob: &Value, native: &Value, tolerance: f64, out: &mut Vec<(String, Value, Value)>) {
+    match (pob, native) {
+        (Value::Number(a), Value::Number(b)) => {
+            let (a, b) = (a.as_f64().unwrap_or_default(), b.as_f64().unwrap_or_default());
+            if (a - b).abs() > (tolerance * a.abs().max(b.abs())).max(0.01) {
+                out.push((path.into(), pob.clone(), native.clone()));
+            }
+        }
+        (Value::Object(a), Value::Object(b)) => {
+            // A written number is compared through its raw value.
+            let written = a.get("value").is_some_and(Value::is_number) && b.get("value").is_some_and(Value::is_number);
+            let keys: std::collections::BTreeSet<&String> = a.keys().chain(b.keys()).collect();
+            for key in keys.into_iter().filter(|k| *k != "native" && !(written && *k == "rhs")) {
+                let get = |m: &serde_json::Map<String, Value>| m.get(key).cloned().unwrap_or(Value::Null);
+                answer_diff(&format!("{path}.{key}"), &get(a), &get(b), tolerance, out);
+            }
+        }
+        (Value::Array(a), Value::Array(b)) => {
+            let named = |list: &[Value]| {
+                let mut seen = std::collections::HashMap::<String, usize>::new();
+                list.iter()
+                    .enumerate()
+                    .map(|(at, item)| {
+                        let name = item_path(item, at);
+                        let n = seen.entry(name.clone()).or_default();
+                        *n += 1;
+                        (if *n > 1 { format!("{name}#{n}") } else { name }, item.clone())
+                    })
+                    .collect::<std::collections::BTreeMap<String, Value>>()
+            };
+            let (a, b) = (named(a), named(b));
+            let keys: std::collections::BTreeSet<&String> = a.keys().chain(b.keys()).collect();
+            for key in keys {
+                let (x, y) = (a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null));
+                answer_diff(&format!("{path}[{key}]"), x, y, tolerance, out);
+            }
+        }
+        _ if pob == native => {}
+        _ => out.push((path.into(), pob.clone(), native.clone())),
+    }
+}
+
+fn count_native(answer: &Value) -> usize {
+    match answer {
+        Value::Object(m) => usize::from(m.get("native") == Some(&json!(true))) + m.values().map(count_native).sum::<usize>(),
+        Value::Array(a) => a.iter().map(count_native).sum(),
+        _ => 0,
+    }
+}
+
+fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_engine::Error> {
+    use pob_engine::hybrid::Hybrid;
+    use pob_engine::{EngineHandle, Error, Game};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let index = read_json(&o.index)?;
+    let index_path = std::path::absolute(&o.index).map_err(|e| Error::Other(format!("{}: {e}", o.index.display())))?;
+    let corpus_dir = index_path.parent().map(PathBuf::from).unwrap_or_default();
+    let mut stages = corpus_selection(&index, None);
+    stages.retain(|s| {
+        let id = s["id"].as_str().unwrap_or_default();
+        if o.ids.is_empty() { o.full || s["core"] == true } else { o.ids.iter().any(|want| id.starts_with(want.as_str())) }
+    });
+    stages.truncate(o.limit.unwrap_or(usize::MAX));
+    let started = Instant::now();
+    let next = AtomicUsize::new(0);
+    struct Row {
+        id: String,
+        diffs: Vec<(String, Value, Value)>,
+        error: Option<String>,
+        native_values: usize,
+        pob_ms: f64,
+        both_ms: f64,
+    }
+    let rows = Mutex::new(Vec::<Row>::new());
+    std::thread::scope(|s| {
+        for _ in 0..o.jobs.clamp(1, 16).min(stages.len().max(1)) {
+            // Calculations recurse; the default 2 MB stack is too small for the largest builds.
+            let worker = std::thread::Builder::new().stack_size(16 * 1024 * 1024);
+            let _ = worker.spawn_scoped(s, || {
+                let engine = EngineHandle::spawn(cfg.clone());
+                if engine.wait_ready().is_err() {
+                    return;
+                }
+                let is_poe2 = engine.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
+                let native = Hybrid::start(if is_poe2 { Game::Poe2 } else { Game::Poe1 }, &cfg.pob_root);
+                if !native.wait_ready() {
+                    return;
+                }
+                let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
+                while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, native_values: 0, pob_ms: 0.0, both_ms: 0.0 };
+                    let answers = load_stage(&engine, stage, &corpus_dir).and_then(|_| {
+                        let t = Instant::now();
+                        let pob = ask(&o.method, &o.params)?;
+                        row.pob_ms = t.elapsed().as_secs_f64() * 1000.0;
+                        let t = Instant::now();
+                        let native = native.call_strict(&o.method, &o.params, ask)?;
+                        row.both_ms = t.elapsed().as_secs_f64() * 1000.0;
+                        Ok((pob, native))
+                    });
+                    match answers {
+                        Ok((pob, native)) => {
+                            row.native_values = count_native(&native);
+                            answer_diff("", &pob, &native, o.tolerance, &mut row.diffs);
+                        }
+                        Err(e) => row.error = Some(e.to_string()),
+                    }
+                    rows.lock().unwrap().push(row);
+                }
+            });
+        }
+    });
+    let mut rows = rows.into_inner().unwrap();
+    rows.sort_by(|a, b| a.id.cmp(&b.id));
+    if rows.len() != stages.len() {
+        return Err(Error::Other(format!("only {} of {} builds were checked; an engine did not start", rows.len(), stages.len())));
+    }
+    if let Some(path) = &o.out {
+        let lines: String = rows
+            .iter()
+            .flat_map(|r| r.diffs.iter().map(move |(at, pob, native)| format!("{}\n", json!({ "id": r.id, "path": at, "pob": pob, "native": native }))))
+            .collect();
+        std::fs::write(path, lines).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?;
+    }
+    let mut paths = std::collections::BTreeMap::<&str, (usize, Vec<Value>)>::new();
+    for row in &rows {
+        for (at, pob, native) in &row.diffs {
+            let e = paths.entry(at.as_str()).or_default();
+            e.0 += 1;
+            if e.1.len() < 3 {
+                e.1.push(json!({ "id": row.id, "pob": pob, "native": native }));
+            }
+        }
+    }
+    let mut paths: Vec<_> = paths.into_iter().collect();
+    paths.sort_by_key(|(_, (n, _))| std::cmp::Reverse(*n));
+    let median = |mut v: Vec<f64>| {
+        v.sort_by(f64::total_cmp);
+        v.get(v.len() / 2).map(|ms| (ms * 100.0).round() / 100.0)
+    };
+    let errors: Vec<Value> = rows.iter().filter_map(|r| r.error.as_ref().map(|e| json!({ "id": r.id, "error": e }))).collect();
+    let matching = rows.iter().filter(|r| r.error.is_none() && r.diffs.is_empty()).count();
+    Ok(json!({
+        "method": o.method,
+        "builds": rows.len(),
+        "matching": matching,
+        "passed": matching == rows.len(),
+        "nativeValues": rows.iter().map(|r| r.native_values).sum::<usize>(),
+        "medianMs": { "pob": median(rows.iter().map(|r| r.pob_ms).collect()), "withNative": median(rows.iter().map(|r| r.both_ms).collect()) },
+        "seconds": started.elapsed().as_secs_f64().round(),
+        "differingPaths": paths.len(),
+        "paths": paths.iter().take(40).map(|(at, (n, samples))| json!({ "path": at, "builds": n, "samples": samples })).collect::<Vec<_>>(),
+        "errorCount": errors.len(),
+        "errors": errors.iter().take(10).collect::<Vec<_>>(),
+    }))
+}
+
 /// Every stat that moved by more than `tolerance` (relative, floored at 1) between two golden runs.
 fn golden_diff(base: &Value, new: &Value, tolerance: f64, units: &std::collections::HashMap<String, String>) -> Value {
     let empty = serde_json::Map::new();
@@ -867,6 +1074,21 @@ fn main() {
             let opts = GoldenOpts { index: index.clone(), out: out.clone(), baseline: baseline.clone(), tolerance: *tolerance, all: *all, jobs: *jobs, core: *core };
             Some(golden_cmd(cfg, opts))
         }
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, out } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let opts = NativeCheckOpts {
+                index: index.clone(),
+                method: method.clone(),
+                params: params.as_deref().map_or(Value::Null, |p| serde_json::from_str(p).expect("params must be JSON")),
+                tolerance: *tolerance,
+                jobs: *jobs,
+                limit: *limit,
+                ids: ids.clone(),
+                full: *full,
+                out: out.clone(),
+            };
+            Some(native_check_cmd(cfg, opts))
+        }
         _ => None,
     };
     if let Some(out) = pooled {
@@ -943,7 +1165,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } => {
             unreachable!("handled above")
         }
     };

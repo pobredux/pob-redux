@@ -53,6 +53,15 @@ codegen-units = 1
 panic = "abort"
 strip = true
 
+# Quick rebuilds while working on the native engine: cargo build --profile iter
+[profile.iter]
+inherits = "release"
+lto = false
+codegen-units = 16
+incremental = true
+panic = "unwind"
+strip = false
+
 [profile.dev.package."*"]
 opt-level = 1
 
