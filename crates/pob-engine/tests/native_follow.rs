@@ -73,3 +73,27 @@ fn the_native_engine_follows_edits_and_optimises_gear_in_both_games() {
         }
     }
 }
+
+#[test]
+fn a_charm_keeps_its_own_charge_gain() {
+    let Some(pob_root) = root("POB_ROOT", "pob") else { return };
+    let user_dir = std::env::temp_dir().join("pob-redux-native-charm");
+    let engine = Engine::boot(EngineConfig { pob_root: pob_root.clone(), user_dir, cache_dir: None, data_dir: None }).unwrap();
+    let native = Hybrid::start(Game::Poe2, &pob_root);
+    assert!(native.wait_ready());
+    let pob = |method: &str, params: &Value| engine.call(method, params);
+    engine.call("new_build", &json!({ "name": "Native charm", "level": 60 })).unwrap();
+    let belt = "Rarity: RARE\nTest Belt\nRawhide Belt\nImplicits: 0\nHas 1 Charm Slot";
+    let charm = "Rarity: UNIQUE\nSanguis Heroum\nStaunching Charm\nImplicits: 0\nGains 0.18 Charges per Second";
+    for (slot, text) in [("Belt", belt), ("Charm 1", charm)] {
+        engine.call("equip_item_raw", &json!({ "slot": slot, "text": text })).unwrap();
+    }
+    let flasks = |tab: Value| tab["sections"].as_array().unwrap().iter().find(|s| s["id"] == "Flasks").expect("a Flasks section")["subSections"].clone();
+    let expected = flasks(engine.call("calc_sections", &Value::Null).unwrap());
+    let answer = flasks(native.call_strict("calc_sections", &Value::Null, pob).unwrap());
+    let texts = |parts: &Value| -> Vec<Value> {
+        let rows = parts.as_array().unwrap().iter().flat_map(|part| part["rows"].as_array().unwrap());
+        rows.flat_map(|row| row["cells"].as_array().unwrap()).map(|cell| cell["text"].clone()).collect()
+    };
+    assert_eq!(texts(&answer), texts(&expected));
+}

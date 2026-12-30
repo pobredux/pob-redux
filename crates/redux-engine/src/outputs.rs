@@ -1,0 +1,112 @@
+use redux_calc::{CalcOutput, CalcedBase};
+use redux_core::{Game, SavedNumbers};
+use redux_mods::{EvalContext, InherentBonus, ModParser, RecordingBreakdown};
+use rustc_hash::FxHashMap;
+
+use crate::derived::derived;
+
+/// Every calculated number the native engine can stand behind, under PoB's output names.
+#[derive(Clone, Debug, Default)]
+pub struct Outputs {
+    pub player: ActorOutputs,
+    pub minion: Option<ActorOutputs>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct ActorOutputs {
+    own: FxHashMap<&'static str, f64>,
+    main_hand: FxHashMap<&'static str, f64>,
+    off_hand: FxHashMap<&'static str, f64>,
+    /// The state of the character once every buff and condition is settled.
+    pub(crate) context: Option<EvalContext>,
+    pub(crate) inherent: Vec<InherentBonus>,
+}
+
+impl ActorOutputs {
+    fn new(recorded: &RecordingBreakdown, is_attack: bool) -> Self {
+        let mut out = Self {
+            own: recorded.outputs.iter().copied().collect(),
+            context: recorded.context.clone(),
+            inherent: recorded.inherent.clone(),
+            ..Self::default()
+        };
+        let hits = recorded.hit_outputs.iter().copied();
+        if is_attack {
+            out.main_hand = hits.clone().collect();
+        }
+        match &recorded.off_hand {
+            Some(off) => out.off_hand = off.hit_outputs.iter().copied().collect(),
+            None => out.own.extend(hits),
+        }
+        out
+    }
+
+    /// The recording holds only the hits on an enemy that is not Heavy Stunned.
+    fn forget_hits(&mut self, recorded: &RecordingBreakdown) {
+        self.main_hand.clear();
+        self.off_hand.clear();
+        for (name, _) in &recorded.hit_outputs {
+            self.own.remove(name);
+        }
+    }
+
+    pub fn get(&self, name: &str) -> Option<f64> {
+        let (values, name) = match name.split_once('.') {
+            Some(("MainHand", name)) => (&self.main_hand, name),
+            Some(("OffHand", name)) => (&self.off_hand, name),
+            Some(_) => return None,
+            None => (&self.own, name),
+        };
+        values.get(name).copied()
+    }
+
+    pub fn iter(&self) -> impl Iterator<Item = (String, f64)> + '_ {
+        let hands = [("", &self.own), ("MainHand.", &self.main_hand), ("OffHand.", &self.off_hand)];
+        hands.into_iter().flat_map(|(hand, values)| values.iter().map(move |(name, value)| (format!("{hand}{name}"), *value)))
+    }
+}
+
+
+/// PoB leaves lucky block rolls out of this number, so the engine's own differs.
+const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
+/// PoB times the enemy before its chill counts, which the engine does not separate.
+const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime"];
+const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
+
+fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {
+    for &(name, value) in saved {
+        own.entry(name).or_insert(value);
+    }
+}
+
+impl Outputs {
+    pub(crate) fn new(
+        base: &CalcedBase,
+        out: &CalcOutput,
+        saved: &SavedNumbers,
+        recorded: &RecordingBreakdown,
+        names: &ModParser,
+        has_darkness_gem: bool,
+    ) -> Self {
+        let mut player = ActorOutputs::new(recorded, base.skill.is_attack);
+        if base.heavy_stun_uptime.is_some() {
+            player.forget_hits(recorded);
+        }
+        add_missing(&mut player.own, &saved.player);
+        let withheld = if base.game == Game::Poe2 { WITHHELD_POE2 } else { WITHHELD_POE1 };
+        for name in withheld {
+            player.own.remove(name);
+        }
+        let derived = derived(base, &player, names, has_darkness_gem);
+        add_missing(&mut player.own, &derived);
+        let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
+            let mut minion = ActorOutputs::new(recorded, false);
+            add_missing(&mut minion.own, &saved.minion);
+            for name in WITHHELD_MINION {
+                minion.own.remove(name);
+            }
+            minion
+        });
+        Self { player, minion }
+    }
+}

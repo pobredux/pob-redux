@@ -1620,7 +1620,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     .unwrap_or(75.0);
                 mod_db.add(
                     Modifier::new(parser.stats.guard_absorb_limit, ModType::Base, 1.0)
-                        .with_tag(ModTag::PercentStat {
+                        .with_tag(ModTag::UnroundedPercentStat {
                             stat: parser.stats.armour,
                             percent: pct,
                         })
@@ -4126,6 +4126,7 @@ pub(crate) fn resolve_main_active_skill(
         }
     }
     let is_channeled = main_eff.has_skill_type("Channel");
+    let used_through = flags.intersects(ModFlags::TOTEM | ModFlags::MINE | ModFlags::TRAP);
     let never_used = build.game == Game::Poe2 && is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered);
     let unusable = (build.game == Game::Poe2 || main_eff.mercenary || !main_eff.is_minion())
         && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
@@ -4138,7 +4139,7 @@ pub(crate) fn resolve_main_active_skill(
         }
     }
     let set_to_channel = config_checked(build, "conditionChannelling") || config_number(build, "multiplierChannelling").is_some_and(|n| n > 0.0);
-    ctx.set_condition(parser.conds.is_channeled, is_channeled || set_to_channel);
+    ctx.set_condition(parser.conds.is_channeled, (is_channeled && !is_triggered && !used_through) || set_to_channel);
     let cooldown = if bypasses_cooldown {
         0.0
     } else {

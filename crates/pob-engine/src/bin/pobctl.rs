@@ -134,8 +134,14 @@ enum Cmd {
         #[arg(long)]
         check: bool,
         /// Only the stages the corpus marks as core, which between them cover every gem, unique, item mod and tree feature.
-        #[arg(long, requires = "baseline")]
+        #[arg(long)]
         core: bool,
+        /// Lua to run in place of the stat list; it returns `skill` and `stats`.
+        #[arg(long)]
+        lua: Option<PathBuf>,
+        /// Build ids to run, by prefix.
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
     },
     /// Ask PoB and the native engine the same question for every build of a corpus index and list the differences.
     NativeCheck {
@@ -157,6 +163,9 @@ enum Cmd {
         /// Every corpus stage, not only the core ones.
         #[arg(long)]
         full: bool,
+        /// Ask for each cell the Calcs tab shows, for `calc_cell_breakdown`.
+        #[arg(long)]
+        every_cell: bool,
         /// Write every difference here, one JSON line each.
         #[arg(long)]
         out: Option<PathBuf>,
@@ -497,6 +506,8 @@ struct GoldenOpts {
     all: bool,
     jobs: usize,
     core: bool,
+    lua: Option<PathBuf>,
+    ids: Vec<String>,
 }
 
 fn golden_cmd(cfg: EngineConfig, o: GoldenOpts) -> Result<Value, pob_engine::Error> {
@@ -513,7 +524,13 @@ fn golden_cmd(cfg: EngineConfig, o: GoldenOpts) -> Result<Value, pob_engine::Err
             return Err(Error::Other(format!("{} marks no core stages; run bun run merge in the corpus", o.index.display())));
         }
     }
-    let code = golden_lua(o.all);
+    if !o.ids.is_empty() {
+        stages.retain(|s| o.ids.iter().any(|want| s["id"].as_str().is_some_and(|id| id.starts_with(want.as_str()))));
+    }
+    let code = match &o.lua {
+        Some(path) => std::fs::read_to_string(path).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?,
+        None => golden_lua(o.all),
+    };
     let started = Instant::now();
     let next = AtomicUsize::new(0);
     let builds = std::sync::Mutex::new(std::collections::BTreeMap::<String, Value>::new());
@@ -596,6 +613,7 @@ struct NativeCheckOpts {
     limit: Option<usize>,
     ids: Vec<String>,
     full: bool,
+    every_cell: bool,
     out: Option<PathBuf>,
     items: Option<String>,
 }
@@ -715,6 +733,46 @@ fn count_native(answer: &Value) -> usize {
     }
 }
 
+/// The parameters of `calc_cell_breakdown` for every cell on the Calcs tab that has one.
+/// The cells with a popup as (path, params).
+fn shown_cells(tab: &Value) -> Vec<(String, Value)> {
+    let list = |v: &Value, key: &str| v[key].as_array().cloned().unwrap_or_default();
+    let mut cells = Vec::new();
+    for section in list(tab, "sections") {
+        for sub in list(&section, "subSections") {
+            for row in list(&sub, "rows") {
+                for cell in list(&row, "cells").iter().filter(|cell| cell["hasBreakdown"] == true) {
+                    let path = format!("{}/{}/{}/{}", section["index"], sub["index"], row["index"], cell["index"]);
+                    cells.push((path, json!({ "section": section["index"], "sub": sub["index"], "row": row["index"], "col": cell["index"] })));
+                }
+            }
+        }
+    }
+    cells
+}
+
+/// PoB lists modifiers of equal size in any order, so a table's rows are compared sorted, each with its links.
+fn sort_table_rows(answer: &mut Value) {
+    match answer {
+        Value::Array(items) => items.iter_mut().for_each(sort_table_rows),
+        Value::Object(fields) if fields.get("type").is_some_and(|t| t == "table") => {
+            let links = fields.get("links").and_then(Value::as_array).cloned().unwrap_or_default();
+            let Some(rows) = fields.get_mut("rows").and_then(Value::as_array_mut) else { return };
+            for (at, row) in rows.iter_mut().enumerate() {
+                let mut own: Vec<Value> = links.iter().filter(|link| link["row"] == at).cloned().collect();
+                own.iter_mut().for_each(|link| link["row"] = Value::Null);
+                if let Value::Object(row) = row {
+                    row.insert("links".into(), Value::Array(own));
+                }
+            }
+            rows.sort_by_cached_key(Value::to_string);
+            fields.remove("links");
+        }
+        Value::Object(fields) => fields.values_mut().for_each(sort_table_rows),
+        _ => {}
+    }
+}
+
 fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_engine::Error> {
     use pob_engine::hybrid::Hybrid;
     use pob_engine::{EngineHandle, Error, Game};
@@ -770,13 +828,24 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                     if let Err(e) = loaded {
                         row.error = Some(e.to_string());
                         params.clear();
+                    } else if o.every_cell {
+                        match ask("calc_sections", &o.params) {
+                            Ok(tab) => params = shown_cells(&tab),
+                            Err(e) => {
+                                row.error = Some(e.to_string());
+                                params.clear();
+                            }
+                        }
                     }
                     for (path, params) in params {
                         let t = Instant::now();
                         let pob = ask(&o.method, &params);
                         row.pob_ms += t.elapsed().as_secs_f64() * 1000.0;
                         let pob = match pob {
-                            Ok(pob) => pob,
+                            Ok(mut pob) => {
+                                sort_table_rows(&mut pob);
+                                pob
+                            }
                             // PoB refuses an item that does not fit; there is nothing to compare then.
                             Err(_) if o.items.is_some() => continue,
                             Err(e) => {
@@ -788,7 +857,8 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                         let answer = native.call_strict(&o.method, &params, ask);
                         row.both_ms += t.elapsed().as_secs_f64() * 1000.0;
                         match answer {
-                            Ok(native) => {
+                            Ok(mut native) => {
+                                sort_table_rows(&mut native);
                                 row.native_values += count_native(&native);
                                 answer_diff(&path, &pob, &native, o.tolerance, &mut row.diffs);
                             }
@@ -1359,9 +1429,9 @@ fn main() {
             };
             Some(corpus_cmd(cfg, opts))
         }
-        Cmd::Golden { index, out, baseline, tolerance, all, jobs, core, .. } => {
+        Cmd::Golden { index, out, baseline, tolerance, all, jobs, core, lua, ids, .. } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
-            let opts = GoldenOpts { index: index.clone(), out: out.clone(), baseline: baseline.clone(), tolerance: *tolerance, all: *all, jobs: *jobs, core: *core };
+            let opts = GoldenOpts { index: index.clone(), out: out.clone(), baseline: baseline.clone(), tolerance: *tolerance, all: *all, jobs: *jobs, core: *core, lua: lua.clone(), ids: ids.clone() };
             Some(golden_cmd(cfg, opts))
         }
         Cmd::PowerCheck { index, nodes, depth, jobs, limit, ids, full, out } => {
@@ -1378,7 +1448,7 @@ fn main() {
             };
             Some(power_check_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, out, items } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, items } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1389,6 +1459,7 @@ fn main() {
                 limit: *limit,
                 ids: ids.clone(),
                 full: *full,
+                every_cell: *every_cell,
                 out: out.clone(),
                 items: items.clone(),
             };

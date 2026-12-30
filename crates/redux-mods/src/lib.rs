@@ -16,5 +16,5 @@ pub use scaling::LineScaler;
 pub use stats::{DamageStatTable, WellKnownConds, WellKnownStats};
 pub use store::{
     BreakdownEntry, BreakdownSink, EvalContext, LayeredModStore, ModDb, NoopBreakdown,
-    RecordingBreakdown,
+    BonusScope, InherentBonus, RecordingBreakdown,
 };

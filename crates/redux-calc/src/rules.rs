@@ -1,5 +1,5 @@
 use redux_core::Game;
-use redux_mods::ModType;
+use redux_mods::{ModFlags, ModType};
 
 #[derive(Clone, Copy, Debug)]
 pub struct GameRules {
@@ -387,6 +387,7 @@ pub struct PantheonBonus {
     pub ty: ModType,
     pub value: f64,
     pub gate: PantheonGate,
+    pub flags: ModFlags,
 }
 
 pub struct ShrineBuff {
@@ -506,7 +507,7 @@ const fn pantheon(
     value: f64,
     gate: PantheonGate,
 ) -> PantheonBonus {
-    PantheonBonus { god, stat, ty, value, gate }
+    PantheonBonus { god, stat, ty, value, gate, flags: ModFlags::empty() }
 }
 
 const fn when(cond: &'static str, neg: bool) -> PantheonGate {
@@ -518,6 +519,7 @@ const fn per(count: &'static str, limit: f64) -> PantheonGate {
 }
 
 pub const PANTHEON_BONUSES: &[PantheonBonus] = &[
+    PantheonBonus { flags: ModFlags::DOT, ..pantheon("Arakaali", "ChaosResist", ModType::Base, 40.0, PantheonGate::Always) },
     pantheon("Lunaris", "MovementSpeed", ModType::Inc, 1.0, per("NearbyEnemies", 8.0)),
     pantheon("Lunaris", "PhysicalDamageReduction", ModType::Base, 1.0, per("NearbyEnemies", 8.0)),
     pantheon("Lunaris", "AvoidProjectilesChance", ModType::Base, 10.0, PantheonGate::Always),
@@ -525,9 +527,16 @@ pub const PANTHEON_BONUSES: &[PantheonBonus] = &[
     pantheon("Solaris", "PhysicalDamageReduction", ModType::Base, 6.0, when("OnlyOneNearbyEnemy", false)),
     pantheon("Solaris", "ElementalDamageTaken", ModType::Inc, -8.0, when("BeenHitRecently", true)),
     pantheon("TheBrineKing", "SelfChillEffect", ModType::Inc, -50.0, PantheonGate::Always),
+    pantheon("TheBrineKing", "StunRecovery", ModType::Inc, 30.0, PantheonGate::Always),
+    pantheon("TheBrineKing", "AvoidFreeze", ModType::Base, 100.0, PantheonGate::Always),
+    pantheon("Arakaali", "SelfDebuffExpirationRate", ModType::Base, 20.0, PantheonGate::Always),
     pantheon("Arakaali", "DamageTakenOverTime", ModType::Inc, -10.0, PantheonGate::Always),
     pantheon("Yugul", "CurseEffectOnSelf", ModType::Inc, -30.0, PantheonGate::Always),
     pantheon("Garukhan", "SelfShockEffect", ModType::Inc, -60.0, PantheonGate::Always),
+    pantheon("Garukhan", "BlindImmune", ModType::Flag, 1.0, PantheonGate::Always),
+    pantheon("Shakari", "SelfPoisonDuration", ModType::More, -50.0, PantheonGate::Always),
+    pantheon("Abberath", "SelfIgniteDuration", ModType::More, -60.0, PantheonGate::Always),
+    pantheon("Ryslatha", "LifeFlaskChargesGenerated", ModType::Base, 1.0, PantheonGate::Always),
     pantheon("Ralakesh", "PhysicalDamageTakenOverTime", ModType::Inc, -25.0, when("Moving", false)),
     pantheon("Shakari", "ChaosDamageTaken", ModType::Inc, -5.0, PantheonGate::Always),
     pantheon("Gruthkul", "PhysicalDamageReduction", ModType::Base, 1.0, per("BeenHitRecently", 5.0)),

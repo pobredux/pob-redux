@@ -1,9 +1,13 @@
 //! Bridge methods the native engine answers. One file per area; PoB answers every method not listed here.
 
+mod breakdown;
+mod calcs;
 mod gear;
 mod items;
+mod number_text;
 pub(crate) mod power;
 mod sidebar;
+mod steps;
 
 pub use power::scores_stat;
 use redux_core::Result;
@@ -27,7 +31,8 @@ pub enum Handler {
     Asking(fn(&ReduxEngine, &Value, Ask) -> Result<Value>),
 }
 
-const AREAS: &[&[(&str, Handler)]] = &[gear::METHODS, items::METHODS, power::METHODS, sidebar::METHODS];
+const AREAS: &[&[(&str, Handler)]] =
+    &[breakdown::METHODS, calcs::METHODS, gear::METHODS, items::METHODS, power::METHODS, sidebar::METHODS];
 
 pub fn handler(method: &str) -> Option<Handler> {
     AREAS.iter().copied().flatten().find(|(name, _)| *name == method).map(|&(_, handler)| handler)

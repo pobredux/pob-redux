@@ -1160,6 +1160,9 @@ impl CalcedBase {
                     let mut joined = line.trim().to_string();
                     let following = resolved_nodes[idx_node + 1..].iter().take_while(|(id, _)| *id == node_id);
                     for (offset, (_, next)) in following.enumerate() {
+                        if !parser.parse_line(next, node_id).mods.is_empty() {
+                            break;
+                        }
                         joined = format!("{joined} {}", next.trim());
                         let joined_parsed = parser.parse_line(&joined, node_id);
                         if joined_parsed.recognized && !joined_parsed.mods.is_empty() {
@@ -2460,8 +2463,9 @@ impl CalcedBase {
             let sum = |stat| mod_db.overlay(&[]).sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown);
             let effect = 1.0 + sum(parser.stats.consecrated_effect) / 100.0;
             let accuracy = (sum(parser.stats.consecrated_accuracy) * effect).floor();
+            let curses = parser.resolve_pob_stat("CurseEffectOnSelf", None).into_iter().map(|stat| (stat, ModType::Inc, -50.0 * effect));
             for (stat, ty, value) in
-                [(parser.stats.life_regen_pct, ModType::Base, 5.0 * effect), (parser.stats.accuracy, ModType::Inc, accuracy)]
+                [(parser.stats.life_regen_pct, ModType::Base, 5.0 * effect), (parser.stats.accuracy, ModType::Inc, accuracy)].into_iter().chain(curses)
             {
                 let mut ground = Modifier::new(stat, ty, value);
                 ground.tags.push(ModTag::Condition { id, neg: false });
@@ -2557,6 +2561,7 @@ impl CalcedBase {
                         parser.stats.fire_resist,
                         parser.stats.cold_resist,
                         parser.stats.lightning_resist,
+                        parser.stats.shared_elemental_resist,
                     ] {
                         mod_db.add(Modifier::new(stat, ModType::Base, 15.0));
                     }
@@ -3329,6 +3334,7 @@ fn apply_charm_buffs(
         }
         return;
     }
+    let own_charge_gain = parser.resolve_pob_stat("FlaskChargesGenerated", None);
     for &&(_, item) in charms.iter().take(slots) {
         let Some(base) = bases.and_then(|idx| idx.for_item(item)) else { continue };
         let own_lines: Vec<String> = item
@@ -3350,6 +3356,9 @@ fn apply_charm_buffs(
             mods.retain_mut(|m| {
                 if m.stat == parser.stats.onslaught_flag {
                     ctx.set_condition(parser.conds.onslaught, true);
+                    return false;
+                }
+                if own_charge_gain.contains(&m.stat) {
                     return false;
                 }
                 if m.ty != ModType::Flag {
@@ -3493,6 +3502,7 @@ fn parse_wrapped_lines(parser: &ModParser, lines: &[String], source: u32) -> Vec
     let mut start = 0;
     while start < lines.len() {
         let whole = (start + 1..=lines.len())
+            .take_while(|&end| end == start + 1 || parser.parse_line(&lines[end - 1], source).mods.is_empty())
             .map(|end| (end, parser.parse_line(&lines[start..end].join(" "), source).mods))
             .find(|(_, parsed)| !parsed.is_empty());
         let (end, parsed) = whole.unwrap_or_else(|| (start + 1, granted_to_allies(parser, &lines[start], source)));
@@ -3623,6 +3633,13 @@ fn apply_poe1_buffs(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mo
     mod_db.extend(mods.into_iter().map(|m| m.with_source(900_000)));
 }
 
+pub fn engulfs_in_darkness(build: &Build) -> bool {
+    build.active_skill_set_ref().is_some_and(|set| {
+        let gems = set.groups.iter().filter(|group| group.enabled).flat_map(|group| &group.gems);
+        gems.filter(|gem| gem.enabled).any(|gem| gem.skill_id.starts_with("EngulfedInDarkness"))
+    })
+}
+
 fn spend_darkness(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_db: &mut ModDb) {
     use crate::skill_eval::config_checked;
     let is = |name: &str, ctx: &EvalContext| parser.skill_type_conds.get(name).is_some_and(|&id| ctx.condition(id));
@@ -3641,11 +3658,7 @@ fn spend_darkness(build: &Build, parser: &ModParser, ctx: &mut EvalContext, mod_
     let capacity = parser.extra_stat("MaximumDarkness");
     let maximum = ((30.0 + store.sum(ModType::Base, capacity, ctx, &mut NoopBreakdown)) * scaled(capacity, ctx)).floor();
     let gains = parser.condition_flag("Condition:CanGainDarkness").is_some_and(|flag| store.flag(flag, ctx));
-    let engulfs = build.active_skill_set_ref().is_some_and(|set| {
-        let gems = set.groups.iter().filter(|group| group.enabled).flat_map(|group| &group.gems);
-        gems.filter(|gem| gem.enabled).any(|gem| gem.skill_id.starts_with("EngulfedInDarkness"))
-    });
-    if !(gains || engulfs || maximum > 30.0) {
+    if !(gains || engulfs_in_darkness(build) || maximum > 30.0) {
         return;
     }
     let held = crate::skill_eval::config_number(build, "multiplierDarkness").filter(|_| !config_checked(build, "conditionEclipseActive"));
@@ -3928,7 +3941,8 @@ fn suffer_skitterbot_ailments(
     let (shock, scorch, bonechill) = {
         let store = mod_db.overlay(&[]);
         let sum = |stat| store.sum(ModType::Base, stat, ctx, &mut NoopBreakdown);
-        let shared = sum(s.avoid_elemental_ailments)
+        let shared = sum(s.avoid_ailments)
+            + sum(s.avoid_elemental_ailments)
             + if store.flag(s.suppression_avoids_ailments, ctx) { sum(s.spell_suppression) / 2.0 } else { 0.0 };
         let shock_shared = if store.flag(s.shock_avoid_is_shared, ctx) { sum(s.avoid_shock) } else { 0.0 };
         let immune = |stat| store.flag(stat, ctx) || store.flag(s.elemental_ailment_immune, ctx);
@@ -4002,6 +4016,7 @@ fn apply_pantheon(build: &Build, parser: &ModParser, mod_db: &mut ModDb) {
         for stat in parser.resolve_pob_stat(bonus.stat, None) {
             let mut m = Modifier::new(stat, bonus.ty, bonus.value).with_source(700_000);
             m.tags.extend(tag);
+            m.flags = bonus.flags;
             mod_db.add(m);
         }
     }

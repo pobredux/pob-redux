@@ -351,6 +351,15 @@ impl ModParser {
         self.extra_stats[name]
     }
 
+    /// Keeps modifiers of these PoB names that no calculation reads.
+    pub fn keep_stats(&mut self, interner: &mut StatInterner, names: impl IntoIterator<Item = &'static str>) {
+        for name in names {
+            if self.resolve_pob_stat(name, None).is_empty() {
+                self.extra_stats.insert(name, interner.intern(name));
+            }
+        }
+    }
+
     pub fn condition_flag(&self, name: &str) -> Option<StatId> {
         self.condition_flags.get(name).map(|&(stat, _)| stat)
     }
@@ -634,7 +643,8 @@ impl ModParser {
             "SpellSuppressionAppliesToAilmentAvoidance" => out.push(s.suppression_avoids_ailments),
             "SkitterbotsCannotChill" => out.push(s.skitterbots_cannot_chill),
             "ChillImmune" => out.push(s.chill_immune),
-            "AvoidAilments" | "AvoidElementalAilments" => out.push(s.avoid_elemental_ailments),
+            "AvoidAilments" => out.push(s.avoid_ailments),
+            "AvoidElementalAilments" => out.push(s.avoid_elemental_ailments),
             "AvoidChill" => out.push(s.avoid_chill),
             "Condition:CanGainConvergence" => out.push(s.can_gain_convergence),
             "CriticalCullPercent" => out.push(s.critical_cull_percent),
@@ -1438,6 +1448,8 @@ impl ModParser {
             "ArmourAndEvasionOnBody Armour" => out.push(s.armour_and_evasion_on_body),
             "EnergyShieldOnBody Armour" | "EnergyShieldOnBodyArmour" => out.push(s.es_on_body),
             "ArmourOnHelmet" => out.push(s.armour_on_helmet),
+            "LowestOfArmourAndEvasionOnHelmet" => out.push(s.lowest_defence_on_helmet),
+            "LowestOfArmourAndEvasionOnBoots" => out.push(s.lowest_defence_on_boots),
             "EvasionOnHelmet" => out.push(s.evasion_on_helmet),
             "EnergyShieldOnHelmet" => out.push(s.es_on_helmet),
             "ArmourOnGloves" => out.push(s.armour_on_gloves),
