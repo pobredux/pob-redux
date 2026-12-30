@@ -287,7 +287,7 @@ fn guardian_gem(build: &Build) -> Option<&Gem> {
         .enumerate()
         .filter(in_use)
         .flat_map(|(_, group)| &group.gems)
-        .filter(|gem| gem.enabled && gem.skill_id.starts_with("AnimateGuardian"))
+        .filter(|gem| gem.enabled && gem.skill_id.starts_with("AnimateGuardian") && gem.skill_id != "AnimateGuardiansWeapon")
         .find(|gem| gem.skill_minion.as_deref().is_none_or(|kind| kind == "AnimatedArmour"))
 }
 
@@ -964,5 +964,24 @@ impl MinionBase {
             minion.ctx.set_stat_value(overcap, first.fire_resist_overcap);
         }
         crate::pipeline::calculate(&minion, &[], sink)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_skill_of_the_guardians_weapon_is_no_guardian() {
+        let gem = |skill: &str| Gem { skill_id: skill.into(), enabled: true, ..Default::default() };
+        let guardian = |skills: &[&str]| {
+            let mut build = Build::empty(redux_core::Game::Poe1);
+            let group = SocketGroup { enabled: true, gems: skills.iter().map(|skill| gem(skill)).collect(), ..Default::default() };
+            build.skill_sets = vec![redux_core::SkillSet { id: 1, groups: vec![group], ..Default::default() }];
+            build.active_skill_set = 1;
+            guardian_gem(&build).map(|gem| gem.skill_id.clone())
+        };
+        assert_eq!(guardian(&["AnimateGuardiansWeapon"]), None);
+        assert_eq!(guardian(&["AnimateGuardiansWeapon", "AnimateGuardian"]).as_deref(), Some("AnimateGuardian"));
     }
 }

@@ -1,4 +1,4 @@
-use redux_core::{Build, Game, Item, ItemRarity, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
+use redux_core::{Build, Game, Item, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
 use redux_data::ItemBaseIndex;
 use redux_mods::{ModParser, ModType, Modifier, StatId};
 use rustc_hash::FxHashSet;
@@ -145,8 +145,9 @@ pub(crate) fn poe1_supported_nodes(build: &Build, tree: &PassiveTree, bases: Opt
     let mut queue: Vec<NodeId> = kept.iter().copied().collect();
     // The tree data also joins the sockets inside a cluster to each other. Only the socketed cluster joins them.
     let in_cluster = |node: &&Node| node.expansion_jewel.is_some_and(|own| own.parent.is_some());
+    let leads_on = |node: &&Node| node.kind != NodeKind::Mastery && !in_cluster(node);
     while let Some(id) = queue.pop() {
-        let around = tree.node_by_id(id).filter(|node| !in_cluster(node)).into_iter().flat_map(|node| node.neighbors.iter().map(|&index| tree.node(index)));
+        let around = tree.node_by_id(id).filter(leads_on).into_iter().flat_map(|node| node.neighbors.iter().map(|&index| tree.node(index)));
         let on_tree = around.filter(|node| !in_cluster(node)).map(|node| node.id);
         for next in on_tree.chain(links.get(&id).into_iter().flatten().copied()) {
             if spec.allocated.contains(&next) && kept.insert(next) {
@@ -196,7 +197,8 @@ fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxH
     }
     let mut zones: Vec<(NodeId, (f64, f64))> = Vec::new();
     let mut alternate_starts = Vec::new();
-    for (socket, jewel) in build.active_jewels() {
+    // PoB rebuilds the tree before it marks the jewels past their limit.
+    for (socket, jewel) in build.socketed_jewels() {
         let text = joined_text(jewel);
         alternate_starts.extend(alternate_start(&text).and_then(|class| tree.class_start_by_name(class)));
         let circle = || jewel.radius.as_deref().and_then(radius_of).map(|radius| (0.0, radius));
@@ -287,7 +289,7 @@ impl PassiveEffects {
             let Some(mut radius) = label.and_then(radius_of) else {
                 continue;
             };
-            if jewel.rarity != ItemRarity::Unique && widened >= 40.0 {
+            if !jewel.rarity.is_unique() && widened >= 40.0 {
                 radius *= 1.4;
             }
             let mut read = TimeLostJewel {

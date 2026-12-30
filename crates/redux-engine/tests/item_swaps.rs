@@ -120,12 +120,16 @@ fn an_edited_item_keeps_the_supports_of_its_skill() {
 }
 
 #[test]
-fn an_item_that_grants_the_main_skill_is_left_to_pob() {
+fn the_next_skill_takes_the_place_of_a_main_skill_that_leaves() {
     let amulet = item("Fire Charm", "Onyx Amulet", "Grants Level 20 Fireball Skill");
-    let skills = group("Item:1:Fire Charm, Onyx Amulet", &[FIREBALL]);
+    let others = [("Arc", "Arc"), ("IceNova", "Ice Nova")].map(|gem| group("", &[gem]));
+    let skills = group("Item:1:Fire Charm, Onyx Amulet", &[FIREBALL]) + &others.concat();
     let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
     let Some(answer) = swap(Game::Poe1, &setup, "Amulet", None) else { return };
-    assert!(answer.after.is_err());
+    let arc = Setup { skills: &others[0], ..Default::default() };
+    let arc = swap(Game::Poe1, &arc, "Amulet", None).unwrap().before;
+    assert_ne!(answer.before.hit_dps, arc.hit_dps);
+    assert_eq!(answer.after().hit_dps, arc.hit_dps);
 }
 
 #[test]
@@ -177,14 +181,16 @@ fn a_flask_that_is_gone_was_not_used_recently() {
 }
 
 #[test]
-fn the_same_unique_flask_twice_is_left_to_pob() {
-    let flask = item("Twin Draught", "Ruby Flask", "+10 to Strength");
-    let other = item("Other Draught", "Ruby Flask", "+10 to Strength");
+fn the_same_unique_flask_twice_counts_once() {
+    let flask = |name: &str, more: u32| item(name, "Ruby Flask", &format!("+{more} to Strength during Effect"));
+    let (weak, strong, other) = (flask("Twin Draught", 100), flask("Twin Draught", 150), flask("Other Draught", 150));
+    let foil = strong.replace("UNIQUE", "RELIC");
+    let config = checked("conditionUsingFlask");
     let skills = group("", &[FIREBALL]);
-    let setup = Setup { items: &[("Flask 1", &flask)], skills: &skills, ..Default::default() };
-    let Some(twice) = swap(Game::Poe1, &setup, "Flask 2", Some(&flask)) else { return };
-    assert!(twice.after.is_err());
-    assert!(swap(Game::Poe1, &setup, "Flask 2", Some(&other)).unwrap().after.is_ok());
+    let setup = Setup { items: &[("Flask 1", &weak), ("Flask 2", RUBY_FLASK)], skills: &skills, config: &config, ..Default::default() };
+    let gained = |flask: &str| swap(Game::Poe1, &setup, "Flask 2", Some(flask)).map(|answer| answer.after().str_stat - answer.before.str_stat);
+    let Some(twice) = gained(&strong) else { return };
+    assert_eq!([twice, gained(&foil).unwrap(), gained(&other).unwrap()], [50.0, 50.0, 150.0]);
 }
 
 #[test]
@@ -357,4 +363,315 @@ fn spells_that_crit_like_the_main_hand_do_not_crit_without_one() {
     let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", None) else { return };
     assert!(answer.before.crit_chance > 0.0);
     assert_eq!(answer.after().crit_chance, 0.0);
+}
+
+fn socketed(slot: &str, level: u32, gems: &[(&str, &str)]) -> String {
+    group("", gems).replace("mainActiveSkill=\"1\" ", &format!("mainActiveSkill=\"1\" slot=\"{slot}\" ")).replace("level=\"20\"", &format!("level=\"{level}\""))
+}
+
+#[test]
+fn low_mana_comes_from_what_is_reserved() {
+    let ring = item("Quick Band", "Iron Ring", "100% increased Attack Speed while not on Low Mana");
+    let speeds = |skills: &str| {
+        let setup = Setup { items: &[("Weapon 1", AXE), ("Ring 1", &ring)], skills, ..Default::default() };
+        swap(Game::Poe1, &setup, "Ring 1", None).map(|answer| (answer.before.speed, answer.after().speed))
+    };
+    let Some((with_ring, without)) = speeds(&group("", &[CLEAVE])) else { return };
+    assert!(with_ring > without * 1.5);
+    let (with_ring, without) = speeds(&(group("", &[CLEAVE]) + &group("", &[PURITY]))).unwrap();
+    assert_eq!(with_ring, without);
+}
+
+#[test]
+fn only_the_named_damage_type_bypasses_energy_shield() {
+    let shield = item("Blue Band", "Iron Ring", "+2000 to maximum Energy Shield");
+    let leak = item("Leaky Band", "Iron Ring", "Physical Damage taken bypasses Energy Shield");
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Ring 1", &shield), ("Ring 2", &leak)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Ring 2", None) else { return };
+    assert_eq!(answer.before.fire_max_hit, answer.after().fire_max_hit);
+    assert!(answer.before.physical_max_hit < answer.after().physical_max_hit);
+}
+
+#[test]
+fn a_cost_multiplier_for_socketed_skills_counts_for_mana_cost() {
+    let helmet = item("Dear Crown", "Iron Hat", "Socketed Skill Gems get a 80% Cost & Reservation Multiplier");
+    let skills = socketed("Helmet", 20, &[FIREBALL]);
+    let setup = Setup { items: &[("Helmet", &helmet)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Helmet", None) else { return };
+    assert!(answer.before.mana_cost < answer.after().mana_cost);
+}
+
+#[test]
+fn an_item_skill_rises_to_the_level_the_attributes_allow() {
+    let amulet = item("Clear Charm", "Crimson Amulet", "Grants Skill: Level 20 Purity of Fire");
+    let own = group("Item:1:Clear Charm, Crimson Amulet", &[("PurityOfFirePlayer", "Purity of Fire")]);
+    let skills = group("", &[("FireballPlayer", "Fireball")]) + &own.replace("level=\"20\"", "level=\"1\"");
+    let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
+    let ring = item("Wise Band", "Iron Ring", "+500 to Strength\n+500 to Intelligence");
+    let Some(answer) = swap(Game::Poe2, &setup, "Ring 1", Some(&ring)) else { return };
+    assert!(answer.after().fire_resist > answer.before.fire_resist);
+}
+
+const UNDYING_HATE: &str = "Rarity: UNIQUE\nUndying Hate\nTimeless Jewel\nRadius: Very Large\nImplicits: 0\n\
+     Glorifying the defilement of 6226 souls in tribute to Amanamu\nPassives in radius are Conquered by the Abyssals\nHistoric";
+
+/// The passives from the class start to `targets`.
+fn joined(targets: &[u32]) -> Vec<u32> {
+    joined_in(Game::Poe2, 6, targets)
+}
+
+fn joined_in(game: Game, class: u32, targets: &[u32]) -> Vec<u32> {
+    let tree = engine(game).unwrap().tree();
+    let start = tree.class_start(class).unwrap();
+    let mut taken = [start].into_iter().collect();
+    for &target in targets {
+        let path = tree.shortest_path(&taken, tree.idx(target).unwrap()).unwrap();
+        taken.extend(path);
+    }
+    taken.into_iter().map(|index| tree.node(index).id).collect()
+}
+
+fn poe2_keystone(name: &str) -> Option<u32> {
+    let mut nodes = engine(Game::Poe2)?.tree().nodes().iter();
+    nodes.find(|n| n.kind == NodeKind::Keystone && n.name == name).map(|n| n.id)
+}
+
+#[test]
+fn a_timeless_jewel_takes_the_keystone_that_made_room_for_a_wand() {
+    let Some(archery) = poe2_keystone("Arcane Archery") else { return };
+    let tree = engine(Game::Poe2).unwrap().tree();
+    let near = |n: &&redux_core::Node| n.kind == NodeKind::Socket && tree.node_distance(n.id, archery).is_some_and(|apart| apart < 1200.0);
+    let socket = tree.nodes().iter().find(near).unwrap().id;
+    let (slot, nodes) = (format!("Jewel {socket}"), joined(&[archery, socket]));
+    let bow = "Rarity: NORMAL\nCrude Bow\nImplicits: 0";
+    let wand = item("Calm Branch", "Withered Wand", "+1000 to maximum Life");
+    let skills = group("", &[("FireballPlayer", "Fireball")]);
+    let after = |items: &[(&str, &str)]| {
+        let setup = Setup { items, skills: &skills, nodes: nodes.clone(), ..Default::default() };
+        swap(Game::Poe2, &setup, &slot, Some(UNDYING_HATE)).unwrap()
+    };
+    let off_hand = after(&[("Weapon 1", bow), ("Weapon 2", &wand)]);
+    assert!(off_hand.before.life > off_hand.after().life + 400.0);
+    // Without the keystone the wand also gives its whole bonus.
+    let main_hand = after(&[("Weapon 1", &wand)]);
+    assert!(main_hand.after().life > main_hand.before.life + 400.0);
+}
+
+#[test]
+fn a_second_from_nothing_keeps_the_passives_of_the_first() {
+    let (Some(conduit), Some(inoculation)) = (poe2_keystone("Conduit"), poe2_keystone("Chaos Inoculation")) else { return };
+    let tree = engine(Game::Poe2).unwrap().tree();
+    let jewel = |name: &str| {
+        format!("Rarity: UNIQUE\nFrom Nothing\nDiamond\nLimited to: 1\nRadius: Small\nImplicits: 0\nPassives in Radius of {name} can be Allocated\nwithout being connected to your tree")
+    };
+    let start = [tree.class_start_by_name("Warrior").unwrap()].into_iter().collect();
+    let away = |n: &redux_core::Node| tree.shortest_path(&start, tree.idx(n.id)?).map(|path| (path.len(), n.id));
+    let mut sockets: Vec<(usize, u32)> = tree.nodes().iter().filter(|n| n.kind == NodeKind::Socket).filter_map(away).collect();
+    sockets.sort_unstable();
+    let (first, second) = (sockets[0].1.min(sockets[1].1), sockets[0].1.max(sockets[1].1));
+    let gives_attributes = |n: &&redux_core::Node| {
+        let close = |to: u32| tree.node_distance(n.id, to).is_some_and(|apart| apart <= 840.0);
+        close(conduit) && !close(inoculation) && n.stats.iter().any(|line| line.ends_with("to Intelligence"))
+    };
+    let Some(free) = tree.nodes().iter().find(gives_attributes) else { panic!("no such passive {:?} {:?}", tree.node_distance(16466, conduit), tree.node_distance(16466, inoculation)) };
+    let nodes = joined(&[first, second]).into_iter().chain([free.id]).collect();
+    let (worn, slot) = (format!("Jewel {second}"), format!("Jewel {first}"));
+    let (own, new) = (jewel("Conduit"), jewel("Chaos Inoculation"));
+    let skills = group("", &[("FireballPlayer", "Fireball")]);
+    let setup = Setup { items: &[(&worn, &own)], skills: &skills, nodes, ..Default::default() };
+    let answer = swap(Game::Poe2, &setup, &slot, Some(&new)).unwrap();
+    assert_eq!(answer.before.int_stat, answer.after().int_stat);
+    let alone = swap(Game::Poe2, &setup, &worn, None).unwrap();
+    assert!(alone.after().int_stat < alone.before.int_stat);
+}
+
+#[test]
+fn a_character_that_cannot_block_attacks_blocks_no_projectiles() {
+    let ring = item("Watchful Band", "Iron Ring", "+40% chance to Block Projectile Attack Damage");
+    let amulet = item("Open Charm", "Onyx Amulet", "Cannot Block Attack Damage");
+    let skills = group("", &[FIREBALL]);
+    let ehp = |items: &[(&str, &str)]| {
+        let setup = Setup { items, skills: &skills, ..Default::default() };
+        swap(Game::Poe1, &setup, "Ring 1", Some(&ring)).map(|answer| (answer.before.total_ehp, answer.after().total_ehp))
+    };
+    let Some((before, after)) = ehp(&[]) else { return };
+    assert!(after > before);
+    let (before, after) = ehp(&[("Amulet", &amulet)]).unwrap();
+    assert_eq!(after, before);
+}
+
+#[test]
+fn life_that_needs_no_life_on_other_items_goes_when_a_swap_adds_some() {
+    let body = item("Hungry Plate", "Majestic Plate", "Recover 1% of Life on Kill\n+1000 to maximum Life if there are no Life Modifiers on other Equipped Items");
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Body Armour", &body)], skills: &skills, ..Default::default() };
+    let gained = |line: &str| {
+        let ring = item("Plain Band", "Iron Ring", line);
+        swap(Game::Poe1, &setup, "Ring 1", Some(&ring)).map(|answer| answer.after().life - answer.before.life)
+    };
+    let Some(other) = gained("+10 to maximum Mana") else { return };
+    assert_eq!(other, 0.0);
+    assert_eq!(gained("+100 to maximum Life"), Some(-900.0));
+}
+
+#[test]
+fn an_empty_main_hand_strikes_beside_the_weapon_in_the_off_hand() {
+    let claw = item("Quick Fang", "Imperial Claw", "Adds 100 to 100 Physical Damage");
+    let skills = group("", &[("Cyclone", "Cyclone")]);
+    let without_main = |off: &[(&str, &str)]| {
+        let mut items = vec![("Weapon 1", claw.as_str())];
+        items.extend(off);
+        let setup = Setup { items: &items, skills: &skills, ..Default::default() };
+        swap(Game::Poe1, &setup, "Weapon 1", None).map(|answer| answer.after().average_hit)
+    };
+    let Some(unarmed) = without_main(&[]) else { return };
+    let both = without_main(&[("Weapon 2", &claw)]).unwrap();
+    assert!(unarmed > 0.0 && both > unarmed * 5.0, "{unarmed} {both}");
+}
+
+#[test]
+fn a_keystone_from_the_tree_and_from_an_item_counts_once() {
+    const VERSATILE_COMBATANT: u32 = 50679;
+    let shield = item("Sure Wall", "Pinnacle Tower Shield", "+200% Chance to Block Attack Damage");
+    let ring = item("Broad Band", "Iron Ring", "Versatile Combatant");
+    let skills = group("", &[FIREBALL]);
+    let block = |nodes: Vec<u32>| {
+        let setup = Setup { items: &[("Weapon 2", &shield)], skills: &skills, nodes, ..Default::default() };
+        swap(Game::Poe1, &setup, "Ring 1", Some(&ring)).map(|answer| (answer.before.block_chance, answer.after().block_chance))
+    };
+    let Some((without, from_item)) = block(vec![]) else { return };
+    assert_eq!(from_item, without - 10.0);
+    assert_eq!(block(vec![VERSATILE_COMBATANT]), Some((from_item, from_item)));
+}
+
+#[test]
+fn a_line_for_the_off_hand_does_nothing_in_the_main_hand() {
+    let dagger = item("Warding Fang", "Imperial Claw", "+38% Chance to Block Spell Damage while in Off Hand");
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Weapon 1", AXE)], skills: &skills, ..Default::default() };
+    let block = |slot: &str| swap(Game::Poe1, &setup, slot, Some(&dagger)).map(|answer| answer.after().spell_block_chance);
+    let Some(off_hand) = block("Weapon 2") else { return };
+    assert_eq!((off_hand, block("Weapon 1")), (38.0, Some(0.0)));
+}
+
+#[test]
+fn a_tincture_without_mana_to_burn_gives_no_rage() {
+    let tincture = "Rarity: MAGIC\nPrismatic Tincture\nImplicits: 0\nGain 5 Rage on Melee Weapon Hit";
+    let ring = item("Heavy Band", "Iron Ring", "1000% increased Mana Reservation Efficiency of Skills");
+    let skills = group("", &[CLEAVE]) + &group("", &[PURITY]) + &group("", &[("Determination", "Determination")]);
+    let config = "<Input name=\"multiplierRage\" number=\"30\"/>";
+    let setup = Setup { items: &[("Weapon 1", AXE), ("Flask 1", tincture), ("Ring 1", &ring)], skills: &skills, config, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Ring 1", None) else { return };
+    assert!(answer.before.hit_dps > answer.after().hit_dps, "{} {}", answer.before.hit_dps, answer.after().hit_dps);
+}
+
+#[test]
+fn a_totem_skill_without_its_weapon_guards_no_life() {
+    let ring = item("Totem Band", "Iron Ring", "50% of Damage from Hits is taken from your nearest Totem's Life before you");
+    let skills = group("", &[("ShrapnelBallista", "Shrapnel Ballista")]);
+    let bow = "Rarity: NORMAL\nThicket Bow\nImplicits: 0";
+    let config = checked("conditionHaveTotem");
+    let setup = Setup { items: &[("Weapon 1", bow), ("Ring 1", &ring)], skills: &skills, config: &config, ..Default::default() };
+    let wand = "Rarity: NORMAL\nImbued Wand\nImplicits: 0";
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", Some(wand)) else { return };
+    assert!(answer.before.fire_max_hit > answer.after().fire_max_hit);
+}
+
+#[test]
+fn a_minion_skill_that_strikes_needs_its_weapon() {
+    let skills = group("", &[("DominatingBlow", "Dominating Blow")]);
+    let setup = Setup { items: &[("Weapon 1", AXE)], skills: &skills, ..Default::default() };
+    let wand = "Rarity: NORMAL\nImbued Wand\nImplicits: 0";
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", Some(wand)) else { return };
+    assert!(answer.before.hit_dps > 0.0);
+    assert_eq!(answer.after().hit_dps, 0.0);
+}
+
+#[test]
+fn a_skill_cast_on_death_shows_one_hit() {
+    let helmet = item("Last Crown", "Iron Hat", "Socketed Gems are Supported by Level 20 Cast on Death");
+    let skills = socketed("Helmet", 20, &[FIREBALL]);
+    let setup = Setup { skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Helmet", Some(&helmet)) else { return };
+    let after = answer.after();
+    assert!(after.speed < 0.001 && after.hit_dps < 1.0);
+    assert!(after.combined_dps >= after.average_hit && after.average_hit > 0.0);
+}
+
+#[test]
+fn damage_added_to_auras_reaches_enemies_that_share_them() {
+    let shared = item("Open Band", "Iron Ring", "Auras from your Skills which affect Allies also affect Enemies");
+    let ring = item("Loud Band", "Iron Ring", "Auras from your Skills grant 50% increased Damage to you and Allies");
+    let skills = group("", &[FIREBALL]) + &group("", &[("Clarity", "Clarity")]);
+    let hit = |items: &[(&str, &str)]| {
+        let setup = Setup { items, skills: &skills, ..Default::default() };
+        swap(Game::Poe1, &setup, "Ring 1", Some(&ring)).map(|answer| (answer.before.fire_max_hit, answer.after().fire_max_hit))
+    };
+    let Some((before, after)) = hit(&[]) else { return };
+    assert_eq!(before, after);
+    let (before, after) = hit(&[("Ring 2", &shared)]).unwrap();
+    assert!(after < before);
+}
+
+#[test]
+fn a_mastery_leads_to_no_other_passive() {
+    let [socket, divine_fury, mastery, divine_judgement] = [26196, 44347, 44298, 13164];
+    let jewel = "Rarity: UNIQUE\nThread of Hope\nCrimson Jewel\nRadius: Variable\nImplicits: 0\nOnly affects Passives in Large Ring\n\
+                 Passive Skills in Radius can be Allocated without being connected to your tree";
+    if engine(Game::Poe1).is_none() {
+        return;
+    }
+    let mut nodes = joined_in(Game::Poe1, 0, &[socket, divine_judgement]);
+    assert!(!nodes.contains(&divine_fury));
+    nodes.push(mastery);
+    let damage = |nodes: Vec<u32>| {
+        let slot = format!("Jewel {socket}");
+        let setup = Setup { items: &[("Weapon 1", AXE), (&slot, jewel)], skills: &group("", &[CLEAVE]), nodes, ..Default::default() };
+        let answer = swap(Game::Poe1, &setup, &slot, None).unwrap();
+        (answer.before.hit_dps, answer.after().hit_dps)
+    };
+    let (without, unchanged) = damage(nodes.clone());
+    assert_eq!(without, unchanged);
+    nodes.push(divine_fury);
+    let (with, after) = damage(nodes);
+    assert!(with > without);
+    assert_eq!(after, without);
+}
+
+#[test]
+fn a_punch_follows_the_attack_of_a_weapon_that_leaves() {
+    let sword = item("Broad Edge", "Shortsword", "Adds 10 to 10 Physical Damage");
+    let skills = group("", &[("Melee1HSwordPlayer", "Sword Slash")]) + &group("", &[("FireballPlayer", "Fireball")]);
+    let setup = Setup { items: &[("Weapon 1", &sword)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Weapon 1", None) else { return };
+    let fireball = Setup { skills: &group("", &[("FireballPlayer", "Fireball")]), ..Default::default() };
+    let fireball = swap(Game::Poe2, &fireball, "Boots", None).unwrap().before;
+    assert!(answer.before.hit_dps > 0.0);
+    assert_eq!(answer.after().hit_dps, fireball.hit_dps);
+    let alone = Setup { items: &[("Weapon 1", &sword)], skills: &group("", &[("Melee1HSwordPlayer", "Sword Slash")]), ..Default::default() };
+    assert!(swap(Game::Poe2, &alone, "Weapon 1", None).unwrap().after().hit_dps > 0.0);
+}
+
+#[test]
+fn a_trap_tool_keeps_the_attack_its_own_line_grants() {
+    let trap = "Rarity: NORMAL\nJaw Trap\nImplicits: 1\nGrants Skill: Shrapnel Trap";
+    let skills = group("", &[("ShrapnelTrapThrowPlayer", "Shrapnel Trap")]);
+    let setup = Setup { items: &[("Weapon 1", trap)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Boots", None) else { return };
+    assert!(answer.before.hit_dps > 0.0);
+    assert_eq!(answer.after().hit_dps, answer.before.hit_dps);
+}
+
+#[test]
+fn a_shield_alone_in_the_third_weapon_set_keeps_its_skill() {
+    let shield = |armour: u32| item("Sure Wall", "Splintered Tower Shield", &format!("+{armour} to Armour"));
+    let (second, third) = (shield(100), shield(5000));
+    let block = |slot: &str| group("", &[("ShieldBlockPlayer", "Raise Shield")]).replace("mainActiveSkill=\"1\" ", &format!("mainActiveSkill=\"1\" source=\"Default Attack\" slot=\"{slot}\" "));
+    let skills = block("Weapon 2 Swap").replace("source=", "set1=\"false\" set3=\"false\" source=")
+        + &block("Weapon 2 Set 3").replace("source=", "set1=\"false\" set2=\"false\" set3=\"true\" source=");
+    let setup = Setup { items: &[("Weapon 2 Swap", &second), ("Weapon 2 Set 3", &third)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Weapon 2 Swap", None) else { return };
+    assert!(answer.before.armour < 5000.0);
+    assert!(answer.after().armour >= 5000.0);
 }

@@ -466,6 +466,7 @@ pub struct SkillInput {
     pub cooldown_from_supports: bool,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
+    pub used_on_death: bool,
     #[serde(skip)]
     pub meta_trigger: Option<Box<crate::meta_trigger::MetaTrigger>>,
     #[serde(skip)]
@@ -662,6 +663,7 @@ impl Default for SkillInput {
             cooldown_from_supports: false,
             stored_uses: 1.0,
             trigger_rate: None,
+            used_on_death: false,
             meta_trigger: None,
             link_trigger: None,
             event_trigger: None,
@@ -851,6 +853,10 @@ impl SkillInput {
 }
 
 impl CalcedBase {
+    pub fn charm_slots(&self) -> usize {
+        charm_slots(&self.mod_db, &self.stats, &self.ctx)
+    }
+
     pub fn minion_skill(&self) -> Option<(u32, &SkillInput)> {
         self.minion.as_ref().map(|minion| (minion.base.level, &minion.base.skill))
     }
@@ -942,8 +948,9 @@ impl CalcedBase {
             if let Some(rate) = link.rate(&base, build, skills, |source| stage(source).ok()) {
                 base.skill.trigger_rate = Some(rate);
                 base.skill.own_interval = link.own_interval();
+                base.skill.used_on_death = link.on_death();
                 base.skill.no_use_time = false;
-                base.skill.show_average = false;
+                base.skill.show_average = base.skill.used_on_death;
                 base.skill.cooldown = 0.0;
             }
         }
@@ -1039,6 +1046,7 @@ impl CalcedBase {
         let mut conquest = Conquest::default();
         let mut passive_effects = PassiveEffects::default();
         let mut granted_passives = rustc_hash::FxHashSet::default();
+        let mut keystones = KeystonesHeld::default();
         let mut held_effect = HeldEffect { focus: 0.0, wand_more: 1.0 };
 
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
@@ -1047,6 +1055,7 @@ impl CalcedBase {
                 spec.resolved_stat_lines(tree, ws, &build.class_name, &build.ascend_class_name);
             conquest = Conquest::find(build, spec, tree, bases);
             conquest.rewrite(&mut resolved_nodes);
+            keystones.take_allocated(&resolved_nodes, tree);
             let mut granting = apply_unnatural_instinct(build, spec, tree, &conquest, &mut resolved_nodes);
             if build.game == Game::Poe1 {
                 let worn_lines = build.equipped_items().into_iter().flat_map(|(_, item)| item.all_mod_lines());
@@ -1110,16 +1119,14 @@ impl CalcedBase {
             }));
             let mut conquered_keystones: Vec<&[&str]> = Vec::new();
             let mut small_effect_inc = 0.0f64;
-            held_effect.read(resolved_nodes.iter().map(|(_, line)| line.as_str()));
+            let conqueror_of = |node: u32| {
+                let is_keystone = || tree.node_by_id(node).is_some_and(|n| n.kind == redux_core::NodeKind::Keystone);
+                let reaches = |socket: u32| tree.node_distance(node, socket).is_some_and(|d| d <= conquest_radius);
+                timeless_sockets.iter().filter(|_| is_keystone()).find(|(socket, _)| reaches(*socket)).map(|(_, lines)| *lines)
+            };
+            held_effect.read(resolved_nodes.iter().filter(|(node, _)| conqueror_of(*node).is_none()).map(|(_, line)| line.as_str()));
             for &(node_id, ref line) in &resolved_nodes {
-                if !timeless_sockets.is_empty()
-                    && tree
-                        .node_by_id(node_id)
-                        .is_some_and(|n| n.kind == redux_core::NodeKind::Keystone)
-                    && timeless_sockets
-                        .iter()
-                        .any(|&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= conquest_radius))
-                {
+                if conqueror_of(node_id).is_some() {
                     continue;
                 }
                 let parsed = parser.parse_line(line, 0);
@@ -1135,25 +1142,17 @@ impl CalcedBase {
             let mut idx_node = 0usize;
             while idx_node < resolved_nodes.len() {
                 let (node_id, ref line) = resolved_nodes[idx_node];
-                if !timeless_sockets.is_empty()
-                    && tree
-                        .node_by_id(node_id)
-                        .is_some_and(|n| n.kind == redux_core::NodeKind::Keystone)
-                {
-                    if let Some(&(_, repl_lines)) = timeless_sockets
-                        .iter()
-                        .find(|&&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= conquest_radius))
-                    {
-                        if !conquered_keystones.contains(&repl_lines) {
-                            conquered_keystones.push(repl_lines);
-                            for &rline in repl_lines {
-                                let parsed = parser.parse_line(rline, node_id);
-                                mod_db.extend(parsed.mods);
-                            }
+                if let Some(repl_lines) = conqueror_of(node_id) {
+                    if !conquered_keystones.contains(&repl_lines) {
+                        conquered_keystones.push(repl_lines);
+                        keystones.take(repl_lines);
+                        for &rline in repl_lines {
+                            let parsed = parser.parse_line(rline, node_id);
+                            mod_db.extend(parsed.mods);
                         }
-                        idx_node += 1;
-                        continue;
                     }
+                    idx_node += 1;
+                    continue;
                 }
                 let mut parsed = parser.parse_line(line, node_id);
                 if parsed.mods.is_empty() {
@@ -1197,7 +1196,7 @@ impl CalcedBase {
                 }
                 idx_node += 1;
             }
-            let cluster_notables = apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut mod_db);
+            let cluster_notables = apply_poe1_cluster_jewels(build, spec, tree, bases, parser, &mut keystones, &mut mod_db);
             let notable_stat = parser.named_multiplier("AllocatedNotable");
             for (_, count) in mastery_counts.iter_mut().filter(|(stat, _)| Some(*stat) == notable_stat) {
                 *count += cluster_notables as f64;
@@ -1432,13 +1431,15 @@ impl CalcedBase {
                     continue;
                 }
                 if let Some(ks) = tree.and_then(|t| t.keystone_by_name(text)) {
-                    for kline in &ks.stats {
+                    let lines = if keystones.take(&ks.stats) { ks.stats.as_slice() } else { &[] };
+                    for kline in lines {
                         let parsed = parser.parse_line(kline, 205_000 + ks.id);
                         mod_db.extend(parsed.mods);
                     }
                     continue;
                 }
                 if let Some(lines) = bases.and_then(|b| b.timeless.keystone_lines(text)) {
+                    let lines = if keystones.take(lines) { lines } else { &[] };
                     for line in lines {
                         mod_db.extend(parser.parse_line(line, 100_000 + item.id).mods);
                     }
@@ -1482,9 +1483,8 @@ impl CalcedBase {
                     None
                 };
                 let lower_text = text.to_ascii_lowercase();
-                if (lower_text.ends_with(" when in main hand") && !slot.starts_with("Weapon 1"))
-                    || (lower_text.ends_with(" when in off hand") && !slot.starts_with("Weapon 2"))
-                {
+                let only_in = |hand: &str| ["when", "while"].iter().any(|word| lower_text.ends_with(&format!(" {word} in {hand}")));
+                if only_in("main hand") && !slot.starts_with("Weapon 1") || only_in("off hand") && !slot.starts_with("Weapon 2") {
                     continue;
                 }
                 let (parse_target, socket_mult) = if let Some(prefix) = lower_text
@@ -1537,7 +1537,7 @@ impl CalcedBase {
                     if build.game == Game::Poe1 {
                         count_own_gems(&mut m, parser, build, skills, item, slot);
                     }
-                    if !count_own_jewels(&mut m, parser, &equipped, slot) {
+                    if !count_own_jewels(&mut m, parser, &equipped, slot) || !crate::gear_state::other_items_allow(&mut m, parser, &equipped, slot) {
                         continue;
                     }
                     if let (Some(generic), Some(hand)) = (generic_hand, slot_hand) {
@@ -1812,12 +1812,14 @@ impl CalcedBase {
                         continue;
                     }
                     if let Some(keystone) = tree.and_then(|t| t.keystone_by_name(text)) {
-                        for line in &keystone.stats {
+                        let lines = if keystones.take(&keystone.stats) { keystone.stats.as_slice() } else { &[] };
+                        for line in lines {
                             mod_db.extend(parser.parse_line(line, 205_000 + keystone.id).mods);
                         }
                         continue;
                     }
                     if let Some(lines) = bases.and_then(|b| b.timeless.keystone_lines(text)) {
+                        let lines = if keystones.take(lines) { lines } else { &[] };
                         for line in lines {
                             mod_db.extend(parser.parse_line(line, 205_000).mods);
                         }
@@ -2032,7 +2034,8 @@ impl CalcedBase {
                         .unwrap_or(line.text.trim());
                     match tree.and_then(|t| t.keystone_by_name(stripped)) {
                         Some(keystone) => {
-                            for stat in &keystone.stats {
+                            let lines = if keystones.take(&keystone.stats) { keystone.stats.as_slice() } else { &[] };
+                            for stat in lines {
                                 mod_db.extend(parser.parse_line(stat, 150_000 + flask.id).mods);
                             }
                         }
@@ -2087,7 +2090,7 @@ impl CalcedBase {
                     }
                 }
                 let own_mods = flask_mods.split_off(base_mods);
-                let own_key = if flask.rarity == redux_core::ItemRarity::Unique {
+                let own_key = if flask.rarity.is_unique() {
                     flask.name.clone()
                 } else {
                     let gains_charges = flask.all_mod_lines().any(|line| line.text.contains("chance to gain a Flask Charge when you deal"));
@@ -3320,7 +3323,7 @@ fn add_wildwood_empowerments(
         .iter()
         .filter(|(slot, _)| slot.starts_with("Charm"))
         .filter_map(|(_, item)| match item.rarity {
-            ItemRarity::Unique => Some(item.name.to_ascii_lowercase()),
+            rarity if rarity.is_unique() => Some(item.name.to_ascii_lowercase()),
             _ => bases.get(&item.base_name).map(|base| base.name.to_ascii_lowercase()),
         })
         .collect();
@@ -3329,6 +3332,12 @@ fn add_wildwood_empowerments(
     for bonus in charms.iter().filter_map(|charm| bases.charm_empowerments.get(charm)).flatten() {
         mod_db.extend(parser.parse_line(bonus, 100_000 + source.id).mods);
     }
+}
+
+fn charm_slots(mod_db: &ModDb, stats: &WellKnownStats, ctx: &EvalContext) -> usize {
+    let store = mod_db.overlay(&[]);
+    let fixed = store.override_val(stats.charm_limit, ctx, &mut NoopBreakdown);
+    fixed.unwrap_or_else(|| store.sum(ModType::Base, stats.charm_limit, ctx, &mut NoopBreakdown)).clamp(0.0, 6.0) as usize
 }
 
 fn apply_charm_buffs(
@@ -3341,10 +3350,7 @@ fn apply_charm_buffs(
     add_wildwood_empowerments(equipped, bases, parser, mod_db);
     let mut buffs: Vec<(String, Vec<Modifier>)> = Vec::new();
     let store = mod_db.overlay(&[]);
-    let slots = store
-        .override_val(parser.stats.charm_limit, ctx, &mut NoopBreakdown)
-        .unwrap_or_else(|| store.sum(ModType::Base, parser.stats.charm_limit, ctx, &mut NoopBreakdown))
-        .clamp(0.0, 6.0) as usize;
+    let slots = charm_slots(mod_db, &parser.stats, ctx);
     let unusable = slots == 0 || store.flag(parser.stats.cannot_use_charms, ctx);
     let mut charms: Vec<&(&str, &Item)> = equipped.iter().filter(|(slot, _)| slot.starts_with("Charm")).collect();
     charms.sort_by_key(|(slot, _)| *slot);
@@ -3401,7 +3407,7 @@ fn apply_charm_buffs(
                 if whole.is_empty() { scaled(line.trim_end_matches(" during effect")) } else { whole }
             })
             .collect();
-        let own_key = if item.rarity == ItemRarity::Unique { item.name.clone() } else { effect_key(&own) };
+        let own_key = if item.rarity.is_unique() { item.name.clone() } else { effect_key(&own) };
         merge_strongest(&mut buffs, own_key, own);
     }
     buffs.into_iter().for_each(|(_, mods)| mod_db.extend(mods));
@@ -4508,6 +4514,7 @@ fn apply_poe1_cluster_jewels(
     tree: &PassiveTree,
     bases: Option<&ItemBaseIndex>,
     parser: &ModParser,
+    keystones: &mut KeystonesHeld,
     mod_db: &mut ModDb,
 ) -> usize {
     let mut notable_count = 0;
@@ -4525,7 +4532,7 @@ fn apply_poe1_cluster_jewels(
         let allocated = |position: u32| spec.allocated.contains(&(prefix + position));
         let cluster = ClusterLayout::read(jewel, size, tree, bases);
         if let Some(node) = cluster.keystone {
-            if allocated(0) {
+            if allocated(0) && keystones.take(&node.stats) {
                 add_node_stats(node, parser, mod_db);
             }
             continue;
@@ -4739,6 +4746,26 @@ fn set_support_colour_counts(
     }
 }
 
+/// The keystones that already count, by their lines. A second source of one adds nothing.
+#[derive(Default)]
+struct KeystonesHeld(rustc_hash::FxHashSet<String>);
+
+impl KeystonesHeld {
+    fn take<T: AsRef<str>>(&mut self, lines: &[T]) -> bool {
+        let lines: Vec<&str> = lines.iter().map(AsRef::as_ref).collect();
+        lines.is_empty() || self.0.insert(lines.join("\n").to_ascii_lowercase())
+    }
+
+    fn take_allocated(&mut self, resolved: &[(u32, String)], tree: &PassiveTree) {
+        for group in resolved.chunk_by(|a, b| a.0 == b.0) {
+            if tree.node_by_id(group[0].0).is_some_and(|node| node.kind == redux_core::NodeKind::Keystone) {
+                let lines: Vec<&str> = group.iter().map(|(_, line)| line.as_str()).collect();
+                self.take(&lines);
+            }
+        }
+    }
+}
+
 fn add_node_stats(node: &redux_core::Node, parser: &ModParser, mod_db: &mut ModDb) {
     for line in &node.stats {
         mod_db.extend(parser.parse_line(line, 250_000 + node.id).mods);
@@ -4746,7 +4773,7 @@ fn add_node_stats(node: &redux_core::Node, parser: &ModParser, mod_db: &mut ModD
 }
 
 const LARGE_RADIUS: f64 = 1800.0;
-const POE2_CONQUEST_RADIUS: f64 = 1260.0;
+pub(crate) const POE2_CONQUEST_RADIUS: f64 = 1260.0;
 
 /// PoB conquers passives when the tree changes, so a trial change keeps what the build's own jewels conquered.
 fn conquering_jewels(build: &Build) -> Vec<(u32, &redux_core::Item)> {
@@ -4956,7 +4983,7 @@ pub(crate) fn poe1_radius(label: Option<&str>) -> f64 {
 }
 
 fn is_plain_jewel(jewel: &Item) -> bool {
-    !matches!(jewel.rarity, redux_core::ItemRarity::Unique | redux_core::ItemRarity::Relic)
+    !jewel.rarity.is_unique()
 }
 
 fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
@@ -5465,7 +5492,7 @@ fn seeded_notables(
     with_lines.collect()
 }
 
-fn poe2_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {
+pub(crate) fn poe2_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {
     item.all_mod_lines().any(|line| line.text.contains("Passives in radius are Conquered by")).then_some(())?;
     item.all_mod_lines().find_map(|line| {
         let name = line.text.split_whitespace().next_back()?.to_ascii_lowercase();

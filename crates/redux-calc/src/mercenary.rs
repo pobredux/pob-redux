@@ -29,7 +29,7 @@ pub(crate) fn mercenary_stats(build: &Build, skills: &SkillDatabase, enemy_level
 }
 
 pub(crate) fn can_equip(build: &Build, tree: Option<&PassiveTree>, slot: &str, item: &redux_core::Item) -> bool {
-    if !matches!(item.rarity, redux_core::ItemRarity::Unique | redux_core::ItemRarity::Relic) {
+    if !item.rarity.is_unique() {
         return true;
     }
     if item.name.contains("Kalandra's Touch") {

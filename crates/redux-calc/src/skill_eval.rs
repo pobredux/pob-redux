@@ -1967,6 +1967,13 @@ pub(crate) fn apply_global_auras_and_buffs(
             }
             if is_buff_aura {
                 extend_aura(parser, mod_db, &scope.ctx, (!outshone).then_some(minion_aura_scale), aura_on_self.then_some(aura_scale));
+                if auras_affect_enemies {
+                    let scale = magnitude * scope.effect(mod_db, &[s.aura_effect, s.buff_effect]);
+                    let shared: Vec<Modifier> = aura_extras(mod_db, &scope.ctx).into_iter().filter(|m| m.stat == s.damage).collect();
+                    for m in shared {
+                        mod_db.add(Modifier { stat: s.enemy_damage, value: scale_mod_value(parser, &m, scale), ..m });
+                    }
+                }
             }
             let paired_add_id = skills
                 .gems_by_id
@@ -3077,7 +3084,7 @@ fn curse_priority(name: &str, group: &redux_core::SocketGroup, gem_idx: usize, i
     let from_item = group.source.is_some();
     let slot = group.slot.as_deref().unwrap_or_default().trim_end_matches(" Swap");
     let slot = if from_item && slot.starts_with("Ring") { "Ring 1" } else { slot };
-    let socket = if from_item { 1 } else { (gem_idx + 1).min(8) };
+    let socket = (gem_idx + 1).min(8);
     let source = match (is_aura, from_item) {
         (true, _) => 20_000,
         (false, true) => 11_000,
@@ -4180,8 +4187,7 @@ pub(crate) fn resolve_main_active_skill(
             && linked_supports.iter().any(|support| support.stats.iter().any(|stat| stat == "spell_uncastable_if_triggerable")),
         Game::Poe2 => is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered),
     };
-    let unusable = (build.game == Game::Poe2 || main_eff.mercenary || !main_eff.is_minion())
-        && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
+    let unusable = hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
     for name in recent_use_conditions(build.game, main_eff, flags, [is_attack, is_spell], never_used, gains_glory, fake_hit_ailment.is_some()) {
         if name == "UsedMinionSkillRecently" && is_triggered || unusable && NEEDS_A_USABLE_SKILL.contains(&name) {
             continue;
@@ -4585,11 +4591,13 @@ pub(crate) fn resolve_main_active_skill(
             let one_handed = !flags.contains(ModFlags::TWO_HAND);
             sk.energy_blade_speed = attack_speed(if one_handed { 1.7 } else { 1.6 });
             let main_hand_only = linked_supports.iter().any(|sup| sup.add_flags.iter().any(|flag| flag == "forceMainHand"));
-            sk.off_hand = weapon.and(offhand_weapon).filter(|_| !is_minion && !main_hand_only).and_then(|(off, class)| {
+            let main = LocalWeaponStats { mod_flags: weapon.map_or(ModFlags::UNARMED, |held| held.mod_flags), ..w };
+            let off_hand = offhand_weapon.filter(|_| weapon.is_some() || build.game == Game::Poe1);
+            sk.off_hand = off_hand.filter(|_| !is_minion && !main_hand_only).and_then(|(off, class)| {
                 let usable = main_eff.weapon_types.is_empty() || main_eff.weapon_types.iter().any(|t| t == class);
                 usable.then(|| OffHandWeapon {
                     weapon: off,
-                    main: w,
+                    main,
                     damage_mult: base_mult,
                     speed: attack_speed(off.attack_rate),
                     own_crit: own_crit.is_some(),
@@ -5055,6 +5063,9 @@ pub(crate) fn resolve_main_active_skill(
         let src_id = 420_000 + s_idx as u32;
         apply_support_stat_vals(skills, parser, sup_eff, s_stats, src_id, mod_db);
         apply_support_base_mods(parser, sup_eff, src_id, mod_db);
+    }
+    if build.game == Game::Poe1 {
+        sk.cost_multiplier *= socketed_item_reservation_mods(build, grp.slot.as_deref()).2;
     }
     if is_spell {
         let own = base_hit(&sk);
@@ -5545,7 +5556,7 @@ fn apply_socketed_item_local_skill_mods(
 }
 
 #[allow(clippy::too_many_arguments)]
-fn extend_aura(parser: &ModParser, mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: Option<f64>, self_scale: Option<f64>) {
+fn aura_extras(mod_db: &ModDb, ctx: &EvalContext) -> Vec<Modifier> {
     let mut granted: Vec<Modifier> = Vec::new();
     for m in mod_db.aura_grants().iter().filter_map(|m| m.settle(ctx)) {
         let same = |g: &&mut Modifier| {
@@ -5556,7 +5567,11 @@ fn extend_aura(parser: &ModParser, mod_db: &mut ModDb, ctx: &EvalContext, minion
             None => granted.push(m),
         }
     }
-    for m in granted {
+    granted
+}
+
+fn extend_aura(parser: &ModParser, mod_db: &mut ModDb, ctx: &EvalContext, minion_scale: Option<f64>, self_scale: Option<f64>) {
+    for m in aura_extras(mod_db, ctx) {
         let scaled = |scale: f64| Modifier { value: scale_mod_value(parser, &m, scale), ..m.clone() };
         if let Some(scale) = minion_scale {
             mod_db.add(scaled(scale).on_ally());
@@ -6047,5 +6062,16 @@ impl Explosion {
             explosion.chance = 1.0 - (1.0 - explosion.chance) * (1.0 - chance);
         }
         explosion
+    }
+}
+
+#[cfg(test)]
+mod curse_tests {
+    use super::curse_priority;
+
+    #[test]
+    fn a_later_gem_ranks_higher_in_a_granted_group_too() {
+        let group = redux_core::SocketGroup { source: Some("Tree:1".into()), ..Default::default() };
+        assert_eq!(curse_priority("Despair", &group, 2, false), curse_priority("Despair", &group, 0, false) + 200);
     }
 }

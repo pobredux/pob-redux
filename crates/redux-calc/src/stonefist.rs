@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use redux_core::item::{parse_mod_line, resolve_mod_ranges};
-use redux_core::{Build, Game, Item, ItemModLine, ItemRarity, PassiveTree};
+use redux_core::{Build, Game, Item, ItemModLine, PassiveTree};
 use redux_data::{AffixLines, ItemBaseIndex};
 
 const GRANT: &str = "gloves you equip have their base type transformed to fists of stone";
@@ -36,7 +36,7 @@ fn as_fists(item: &Item, bases: &ItemBaseIndex) -> Option<Item> {
     let mut fists = item.clone();
     fists.base_name = if runeforged { "Runeforged Fists of Stone" } else { "Fists of Stone" }.to_string();
     let base = bases.for_item(&fists)?;
-    if !matches!(item.rarity, ItemRarity::Unique | ItemRarity::Relic) {
+    if !item.rarity.is_unique() {
         let pool = bases.affix_tags.equipment_lines();
         fists.explicits = if item.crafted { from_affix_ids(item, pool) } else { from_wording(&item.explicits, pool) };
     }

@@ -157,7 +157,9 @@ fn write_outputs(game: Game, pob_root: &std::path::Path, index: &std::path::Path
                 engine.set_build(corpus_build(engine, dir, stage)?)?;
                 let outputs = engine.outputs()?;
                 let stats = mods.iter().map(|name| (name.clone(), json!(outputs_mods(engine, name)))).collect::<serde_json::Map<_, _>>();
-                let row = json!({ "mods": stats, "player": named(&outputs.player), "minion": outputs.minion.as_ref().map(named) });
+                let conds: serde_json::Map<_, _> = engine.parser().conditions_starting_with("").map(|(name, id)| (id.0.to_string(), json!(name))).collect();
+                let names: Vec<&str> = if mods.is_empty() { Vec::new() } else { (0..).map_while(|id| Some(engine.stat_name(redux_mods::StatId(id))).filter(|name| !name.is_empty())).collect() };
+                let row = json!({ "conditions": conds, "stats": names, "mods": stats, "player": named(&outputs.player), "minion": outputs.minion.as_ref().map(named) });
                 Ok((stage["id"].as_str().unwrap_or_default().to_string(), row))
             },
         )

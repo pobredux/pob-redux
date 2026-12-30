@@ -1,4 +1,4 @@
-use redux_core::{Game, Item, ItemRarity};
+use redux_core::{Game, Item};
 use redux_data::ItemBaseDef;
 use redux_mods::parser::normalize_numbers;
 use redux_mods::{EvalContext, LayeredModStore, ModType, NoopBreakdown, StatId, WellKnownStats};
@@ -72,7 +72,7 @@ impl RecoveryFlask {
             duration: (duration * 10.0).round() / 10.0,
             effect,
             shared_effect_inc,
-            unique: flask.rarity == ItemRarity::Unique,
+            unique: flask.rarity.is_unique(),
         })
     }
 }

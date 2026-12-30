@@ -12,6 +12,13 @@ pub enum ItemRarity {
     Relic,
 }
 
+impl ItemRarity {
+    /// A foil item is Relic, and counts as unique everywhere.
+    pub fn is_unique(self) -> bool {
+        matches!(self, Self::Unique | Self::Relic)
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum ModLineKind {

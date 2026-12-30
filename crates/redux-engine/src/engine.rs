@@ -419,9 +419,17 @@ impl ReduxEngine {
         let tree = self.tree_for_build(swaps.build());
         let attrs = self.base_attrs_for(swaps.build());
         let bases = (!self.bases.is_empty()).then_some(&self.bases);
+        let charm_slots = std::sync::OnceLock::new();
+        let slots_before = || *charm_slots.get_or_init(|| self.compile(swaps.build(), tree, attrs).charm_slots());
         let calculated = |change: &ItemChange| {
-            let build = swaps.with(*change, Some(tree), bases, &self.skills)?;
-            let base = self.compile(&build, tree, attrs);
+            let mut build = swaps.with(*change, Some(tree), bases, &self.skills)?;
+            let mut base = self.compile(&build, tree, attrs);
+            if self.game == Game::Poe2 && matches!(change, ItemChange::Replace { .. }) {
+                if let Some(fewer) = swaps.without_lost_charms(&build, slots_before(), base.charm_slots()) {
+                    base = self.compile(&fewer, tree, attrs);
+                    build = fewer;
+                }
+            }
             let out = calculate(&base, &[], &mut NoopBreakdown);
             let full = full_dps.then(|| self.full_dps(&build)).flatten();
             Ok((saved_numbers(self.game, &out, full.as_ref()), out))
@@ -488,9 +496,12 @@ impl ReduxEngine {
 
     /// Every modifier of a PoB name in the open build, whether or not it applies.
     pub fn modifiers_named(&self, name: &str) -> Result<Vec<String>> {
-        let stats = self.parser.resolve_pob_stat(name, None);
+        let stats = match name {
+            "*" => (0..self.interner.len() as u32).map(redux_mods::StatId).collect(),
+            _ => self.parser.resolve_pob_stat(name, None).to_vec(),
+        };
         self.with_base(|base| {
-            stats.iter().flat_map(|&stat| base.mod_db.slice(stat)).map(|m| format!("{:?} {} from {} {:?} {:?} {:?}", m.ty, m.value, m.source_id, m.tags, m.flags, m.keyword_flags)).collect()
+            stats.iter().flat_map(|&stat| base.mod_db.slice(stat)).map(|m| format!("{} {:?} {} from {} {:?} {:?} {:?}", self.stat_name(m.stat), m.ty, m.value, m.source_id, m.tags, m.flags, m.keyword_flags)).collect()
         })
     }
 
