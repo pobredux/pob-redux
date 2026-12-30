@@ -8910,12 +8910,29 @@ function M._compare.dropsOffHand(slotName, item)
 	return false
 end
 
+-- Whether an item or passive keeps PoB from using what is worn in some slot.
+function M._compare.disablesItems(item)
+	local env = build.calcsTab.mainEnv
+	for name in pairs(env.modDB.mods) do
+		if type(name) == "string" and name:find("^CanNotUse") then return true end
+	end
+	for _, it in ipairs({ item }) do
+		for _, mods in ipairs({ it.modList or false, it.slotModList and it.slotModList[1] or false }) do
+			for _, mod in ipairs(mods or {}) do
+				if mod.name:find("^CanNotUse") then return true end
+			end
+		end
+	end
+	return false
+end
+
 -- What PoB requires of an attribute with another item in a slot, or false when a rule outside the items decides.
 function M._compare.required(attr, had, slotName, item, own, result)
 	local env = build.calcsTab.mainEnv
 	local modDB = env.modDB
 	if modDB:Flag(nil, "OmniscienceRequirements") then return false end
-	if slotName == "Gloves" and modDB:Flag(nil, "WayOfTheStonefist") then return false end
+	if slotName == "Gloves" and modDB:Flag(nil, "WayOfTheStonefist") or M._compare.disablesItems(item) then return false end
+	if IS_POE2 and item and item.type == "Wand" and slotName:find("^Weapon 2") then return false end
 	if modDB:Flag(nil, "IgnoreAttributeRequirements") then return had == nil, nil end
 	local slot = build.itemsTab.slots[slotName]
 	local active = IS_POE2 and env.weaponSet or build.itemsTab.activeItemSet.useSecondWeaponSet and 2 or 1

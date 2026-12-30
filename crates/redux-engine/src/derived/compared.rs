@@ -381,6 +381,9 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
         c.none.push("AreaOfEffectRadiusMetres");
         return;
     };
+    if base.game == Game::Poe2 && read.known.get("AreaOfEffectMod").is_none() {
+        return;
+    }
     let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
     let grown = super::skill::area_scale(1.0 + read.inc(&area) / 100.0, read.more(&area));
     let percent = ((100.0 * grown.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
@@ -1266,7 +1269,12 @@ impl Compared {
                 changed.insert(name.to_string(), value.clone());
             }
         }
-        let lost: Vec<&str> = from.keys().filter(|name| !to.contains_key(*name)).copied().collect();
+        let mut lost: Vec<&str> = from.keys().filter(|name| !to.contains_key(*name)).copied().collect();
+        // A skill can get its radius from an item, which PoB may ignore.
+        if self.values.contains_key("AreaOfEffectRadiusMetres") && changed.get("AreaOfEffectRadiusMetres") == Some(&json!(false)) {
+            changed.remove("AreaOfEffectRadiusMetres");
+            lost.push("AreaOfEffectRadiusMetres");
+        }
         let mut scaled = Map::new();
         let mut same = inputs.same(inputs_after);
         if ["Cooldown", "HitSpeed", "TotemPlacementTime"].iter().all(|stat| same.contains(stat)) {
