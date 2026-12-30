@@ -1076,7 +1076,7 @@ fn swap_check_build(
         }
         let real = &got["real"];
         let mut row = json!({
-            "id": stage["id"], "slot": slot, "item": before["raw"].as_str().map(|raw| raw.lines().skip(1).take(2).collect::<Vec<_>>()), "moved": real["moved"], "filled": real["filled"], "side": real["side"], "native": after["native"] == true, "exactUndo": exact, "error": got["error"],
+            "id": stage["id"], "slot": slot, "item": before["raw"], "moved": real["moved"], "filled": real["filled"], "side": real["side"], "native": after["native"] == true, "exactUndo": exact, "error": got["error"],
             "skill": [untouched["skill"], real["skill"]], "nodes": [untouched["nodes"], real["nodes"]], "groups": [untouched["groups"], real["groups"]],
         });
         let mut diffs = serde_json::Map::new();
