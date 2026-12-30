@@ -2487,7 +2487,8 @@ fn calculate_hand<B: BreakdownSink>(
         chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink)
             - chill * slow_mult * if base.enemy.is_boss { 0.5 } else { 1.0 }
     };
-    let blocks_per_second = blocked * (1.0 + enemy_slow / 100.0) / base.enemy.skill_time.max(0.001);
+    let enemy_skill_time = base.enemy.skill_time / (1.0 + enemy_slow / 100.0).max(0.0);
+    let blocks_per_second = blocked * (1.0 + enemy_slow / 100.0).max(0.0) / base.enemy.skill_time.max(0.001);
     let avoided_hits = worst_rolls(100.0 * (1.0 - hit_mix.blend(through) * (1.0 - avoid_all)), worst_of);
     let hit_through_prob = (1.0 - avoided_hits / 100.0).max(1e-6);
     let total_num_hits = num_mitigated_hits / hit_through_prob;
@@ -5521,7 +5522,7 @@ fn calculate_hand<B: BreakdownSink>(
                 ("ChaosTakenDamage", incoming[survival::CHAOS]),
                 ("totalTakenDamage", incoming.iter().sum()),
                 ("totalEnemyDamageIn", total_enemy_dmg_in),
-                ("enemySkillTime", base.enemy.skill_time / (1.0 + enemy_slow / 100.0)),
+                ("enemySkillTime", enemy_skill_time),
                 ("StepEnemyAccuracy", enemy_accuracy),
                 ("StepBlockBase", base_shield_blk + block_from_mana),
                 ("StepEvade", evade_frac),
@@ -5539,7 +5540,7 @@ fn calculate_hand<B: BreakdownSink>(
                 ("ColdTakenHitMult", taken_share(survival::COLD)),
                 ("FireTakenHitMult", taken_share(survival::FIRE)),
                 ("ChaosTakenHitMult", taken_share(survival::CHAOS)),
-                ("EHPSurvivalTime", total_num_hits * base.enemy.skill_time / (1.0 + enemy_slow / 100.0)),
+                ("EHPSurvivalTime", total_num_hits * enemy_skill_time),
                 ("NumberOfDamagingHits", pools.damaging_hits_to_die(&configured)),
                 (
                     "ConfiguredDamageChance",
