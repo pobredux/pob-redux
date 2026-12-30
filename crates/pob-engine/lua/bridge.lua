@@ -8810,7 +8810,7 @@ end
 M._compare.UNREAD = {
 	{ "^Active.*Limit$", { "ActiveMinionLimit" } },
 	{ "RegenerationRecovers", { "LifeRecovery", "ManaRecovery", "EnergyShieldRecovery", "WardRecovery" } },
-	{ "Flask", { "LifeRecovery", "ManaRecovery", "EnergyShieldRecovery" } },
+	{ "Flask", { "LifeRecovery", "ManaRecovery", "EnergyShieldRecovery", "WardRecovery" } },
 	{ "RangeMetre$", { "AreaOfEffectRadiusMetres" } },
 	{ "^ProjectileCount", { "KineticFusilladeMaxEffectiveAPS" } },
 }

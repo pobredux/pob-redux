@@ -131,7 +131,7 @@ fn item_with(name: &str) -> String {
 fn an_item_the_native_engine_may_misread_asks_pob() {
     let Some(engine) = boot("unread", Game::Poe2) else { return };
     let plain = "{ modList = { { name = 'LightRadius' } } }";
-    for (name, stat) in [("ActiveMinionLimit", "ActiveMinionLimit"), ("LifeFlaskAppliesToEnergyShield", "EnergyShieldRecovery"), ("ManaRegenerationRecoversWard", "WardRecovery"), ("UnarmedRangeMetre", "AreaOfEffectRadiusMetres"), ("ProjectileCount", "KineticFusilladeMaxEffectiveAPS")] {
+    for (name, stat) in [("ActiveMinionLimit", "ActiveMinionLimit"), ("LifeFlaskAppliesToEnergyShield", "EnergyShieldRecovery"), ("ManaRegenerationRecoversWard", "WardRecovery"), ("LifeFlaskRecoveryAppliesToWard", "WardRecovery"), ("UnarmedRangeMetre", "AreaOfEffectRadiusMetres"), ("ProjectileCount", "KineticFusilladeMaxEffectiveAPS")] {
         let stats = format!("{{ '{stat}' }}");
         assert_eq!(asked_with(&engine, "{}", &item_with(name), &stats)[stat], true, "{name}");
         assert_ne!(asked_with(&engine, "{}", plain, &stats)[stat], true, "{name}");
