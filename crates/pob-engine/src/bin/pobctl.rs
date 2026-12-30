@@ -179,6 +179,9 @@ enum Cmd {
         /// Settle each difference with the answer PoB writes after really making the change.
         #[arg(long)]
         real: bool,
+        /// Have PoB calculate every change, and list the stats that were answered otherwise without asking it.
+        #[arg(long)]
+        audit: bool,
         /// Ask once per item: `worn` for each worn item, `next` for each item of the next build in the index.
         #[arg(long, value_parser = ["worn", "next"])]
         items: Option<String>,
@@ -687,6 +690,7 @@ struct NativeCheckOpts {
     out: Option<PathBuf>,
     items: Option<String>,
     real: bool,
+    audit: bool,
 }
 
 /// The gear and jewels of a corpus stage as (slot, item text).
@@ -899,7 +903,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
     let next = AtomicUsize::new(0);
     struct Row {
         id: String,
-        diffs: Vec<(String, Value, Value)>,
+        diffs: Vec<(String, Value, Value, Value)>,
         error: Option<String>,
         coverage: Coverage,
         settled: usize,
@@ -909,6 +913,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
     }
     let rows = Mutex::new(Vec::<Row>::new());
     let asked = Mutex::new(std::collections::BTreeMap::<String, u64>::new());
+    let audited = Mutex::new(std::collections::BTreeMap::<String, (u64, Vec<Value>)>::new());
     std::thread::scope(|s| {
         for _ in 0..o.jobs.clamp(1, 16).min(stages.len().max(1)) {
             // Calculations recurse; the default 2 MB stack is too small for the largest builds.
@@ -921,6 +926,9 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                 let is_poe2 = engine.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
                 let native = Hybrid::start(if is_poe2 { Game::Poe2 } else { Game::Poe1 }, &cfg.pob_root);
                 if !native.wait_ready() {
+                    return;
+                }
+                if o.audit && engine.eval(include_str!("compare_audit.lua")).is_err() {
                     return;
                 }
                 let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
@@ -949,6 +957,9 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                             }
                         }
                     }
+                    if o.audit {
+                        let _ = engine.eval(&format!("__audit.id = {}", lua_string(&row.id)));
+                    }
                     for (path, params) in params {
                         let t = Instant::now();
                         let pob = ask(&o.method, &params);
@@ -974,20 +985,25 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                                 count_native(&native, &mut row.coverage);
                                 let mut diffs = Vec::new();
                                 answer_diff(&path, &pob, &native, o.tolerance, &mut diffs);
+                                let mut left = Vec::new();
+                                let mut settled = false;
                                 if o.real && !diffs.is_empty() {
                                     let real = answer_after_swaps(&engine, &o.method, &params).unwrap_or_default();
                                     if real.is_null() {
                                         row.unsettled += 1;
                                         let _ = load_stage(&engine, stage, &corpus_dir);
                                     } else {
-                                        let mut left = Vec::new();
+                                        settled = true;
                                         answer_diff(&path, &real, &native, o.tolerance, &mut left);
                                         let before = diffs.len();
                                         diffs.retain(|(at, ..)| left.iter().any(|(other, ..)| other == at));
                                         row.settled += before - diffs.len();
                                     }
                                 }
-                                row.diffs.append(&mut diffs);
+                                row.diffs.extend(diffs.into_iter().map(|(at, pob, native)| {
+                                    let real = left.iter().find(|(other, ..)| *other == at).map(|(_, real, _)| real.clone());
+                                    (at, pob, native, if settled { real.unwrap_or_default() } else { json!("not settled") })
+                                }));
                             }
                             Err(e) => row.error = Some(format!("{path} {e}")),
                         }
@@ -995,6 +1011,14 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                     rows.lock().unwrap().push(row);
                 }
                 let counts = engine.eval("local c = __bridge._compare local out = { [\"changes calculated\"] = c.calculations, [\"changes\"] = c.changes, [\"changes refused\"] = c.refused } for k, v in pairs(c.asked) do out[k] = v end return out");
+                let wrong = if o.audit { engine.eval("return __audit.wrong").unwrap_or_default() } else { Value::Null };
+                for (rule, found) in wrong.as_object().into_iter().flatten() {
+                    let mut audited = audited.lock().unwrap();
+                    let (count, samples) = audited.entry(rule.clone()).or_default();
+                    *count += found["count"].as_u64().unwrap_or_default();
+                    samples.extend(found["samples"].as_array().into_iter().flatten().cloned());
+                    samples.truncate(6);
+                }
                 for (stat, count) in counts.as_ref().ok().and_then(Value::as_object).into_iter().flatten() {
                     *asked.lock().unwrap().entry(stat.clone()).or_default() += count.as_u64().unwrap_or_default();
                 }
@@ -1009,13 +1033,13 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
     if let Some(path) = &o.out {
         let lines: String = rows
             .iter()
-            .flat_map(|r| r.diffs.iter().map(move |(at, pob, native)| format!("{}\n", json!({ "id": r.id, "path": at, "pob": pob, "native": native }))))
+            .flat_map(|r| r.diffs.iter().map(move |(at, pob, native, real)| format!("{}\n", json!({ "id": r.id, "path": at, "pob": pob, "native": native, "real": real }))))
             .collect();
         std::fs::write(path, lines).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?;
     }
     let mut paths = std::collections::BTreeMap::<&str, (usize, Vec<Value>)>::new();
     for row in &rows {
-        for (at, pob, native) in &row.diffs {
+        for (at, pob, native, _) in &row.diffs {
             let e = paths.entry(at.as_str()).or_default();
             e.0 += 1;
             if e.1.len() < 3 {
@@ -1047,6 +1071,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
         "medianMs": { "pob": median(rows.iter().map(|r| r.pob_ms).collect()), "withNative": median(rows.iter().map(|r| r.both_ms).collect()) },
         "seconds": started.elapsed().as_secs_f64().round(),
         "askedOfPob": asked.into_inner().unwrap(),
+        "answeredOtherwiseThanPob": audited.into_inner().unwrap().into_iter().map(|(rule, (count, samples))| (rule, json!({ "count": count, "samples": samples }))).collect::<serde_json::Map<_, _>>(),
         "differingPaths": paths.len(),
         "differencesNativeHasRight": rows.iter().map(|r| r.settled).sum::<usize>(),
         "answersNotSettled": rows.iter().map(|r| r.unsettled).sum::<usize>(),
@@ -1823,7 +1848,7 @@ fn main() {
             };
             Some(swap_check_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, items, real } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, items, real, audit } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1838,6 +1863,7 @@ fn main() {
                 out: out.clone(),
                 items: items.clone(),
                 real: *real,
+                audit: *audit,
             };
             Some(native_check_cmd(cfg, opts))
         }
