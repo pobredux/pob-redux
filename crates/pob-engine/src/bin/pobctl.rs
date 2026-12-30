@@ -160,6 +160,9 @@ enum Cmd {
         /// Write every difference here, one JSON line each.
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Ask once per item: `worn` for each worn item, `next` for each item of the next build in the index.
+        #[arg(long, value_parser = ["worn", "next"])]
+        items: Option<String>,
     },
     /// Score a sample of nodes in corpus builds with both engines, for every power stat the native engine has.
     PowerCheck {
@@ -594,19 +597,70 @@ struct NativeCheckOpts {
     ids: Vec<String>,
     full: bool,
     out: Option<PathBuf>,
+    items: Option<String>,
+}
+
+/// The gear and jewels of a corpus stage as (slot, item text).
+fn stage_items(stage: &Value, corpus_dir: &std::path::Path) -> Option<Vec<(String, String)>> {
+    let xml = std::fs::read_to_string(corpus_dir.join(stage["xml"].as_str()?)).ok()?;
+    let mut build = redux_core::parse_build_xml(&xml).ok()?;
+    build.select_loadout(stage["loadout"].as_str(), None, None);
+    let gear = build.active_item_set_ref().into_iter().flat_map(|set| set.slots.iter().map(|(slot, id)| (slot.clone(), *id)));
+    let jewels = build.active_spec_ref().into_iter().flat_map(|spec| spec.jewel_sockets.iter().map(|(node, id)| (format!("Jewel {node}"), *id)));
+    let mut items: Vec<_> = gear.chain(jewels).filter_map(|(slot, id)| Some((slot, build.items.get(&id)?.raw.clone()))).collect();
+    items.sort();
+    Some(items)
+}
+
+/// The next build's items for the slots of this one. Its jewels go in this build's own sockets.
+fn next_items(stage: &Value, index: &[Value], corpus_dir: &std::path::Path) -> Vec<(String, String)> {
+    let at = index.iter().position(|s| s["id"] == stage["id"]).unwrap_or_default();
+    let next = index.iter().cycle().skip(at + 1).take(index.len()).find(|s| s["source"] != stage["source"]);
+    let is_jewel = |(slot, _): &(String, String)| slot.starts_with("Jewel ");
+    let (jewels, mut gear): (Vec<_>, Vec<_>) = next.and_then(|next| stage_items(next, corpus_dir)).unwrap_or_default().into_iter().partition(is_jewel);
+    let sockets = stage_items(stage, corpus_dir).unwrap_or_default().into_iter().filter(is_jewel);
+    gear.extend(sockets.zip(jewels).map(|((socket, _), (_, jewel))| (socket, jewel)));
+    gear
 }
 
 /// List items are named by these fields, so one missing row does not shift every row after it.
-const ITEM_NAMES: &[&str] = &["stat", "id", "key", "name", "label", "lhs"];
+const ITEM_NAMES: &[&str] = &["stat", "id", "key", "name", "label", "lhs", "slot", "text"];
 
 fn item_path(item: &Value, at: usize) -> String {
     let name = ITEM_NAMES.iter().find_map(|field| match &item[*field] {
+        Value::String(s) if *field == "text" => Some(strip(s).replace(|c: char| c.is_ascii_digit() || "+-.,".contains(c), "")),
         Value::String(s) => Some(strip(s)),
         Value::Number(n) => Some(n.to_string()),
         _ => None,
     });
     let actor = item["actor"].as_str().filter(|a| *a != "player").map(|a| format!("{a}.")).unwrap_or_default();
     name.map_or_else(|| at.to_string(), |n| format!("{actor}{n}"))
+}
+
+/// Whether two texts differ only in their numbers, and those only within the tolerance.
+fn same_numbers(a: &str, b: &str, tolerance: f64) -> bool {
+    let split = |text: &str| -> (String, Vec<f64>) {
+        let (mut words, mut numbers, mut number) = (String::new(), Vec::new(), String::new());
+        for c in strip(text).chars().chain(['\0']) {
+            if c.is_ascii_digit() || c == '.' || c == '-' {
+                number.push(c);
+            } else if c != ',' {
+                if !number.is_empty() {
+                    match number.parse() {
+                        Ok(n) => numbers.push(n),
+                        Err(_) => words.push_str(&number),
+                    }
+                    words.push('#');
+                    number.clear();
+                }
+                words.push(c);
+            }
+        }
+        (words, numbers)
+    };
+    let ((words_a, a), (words_b, b)) = (split(a), split(b));
+    let close = |(x, y): (&f64, &f64)| (x - y).abs() <= (tolerance * x.abs().max(y.abs())).max(0.11);
+    words_a == words_b && a.len() == b.len() && a.iter().zip(&b).all(close)
 }
 
 /// Differences between two answers as (path, PoB, native). `native` flags mark overlaid values and are not compared.
@@ -648,6 +702,7 @@ fn answer_diff(path: &str, pob: &Value, native: &Value, tolerance: f64, out: &mu
             }
         }
         _ if pob == native => {}
+        (Value::String(a), Value::String(b)) if same_numbers(a, b, tolerance) => {}
         _ => out.push((path.into(), pob.clone(), native.clone())),
     }
 }
@@ -673,6 +728,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
         if o.ids.is_empty() { o.full || s["core"] == true } else { o.ids.iter().any(|want| id.starts_with(want.as_str())) }
     });
     stages.truncate(o.limit.unwrap_or(usize::MAX));
+    let all = index["stages"].as_array().map_or(&[][..], Vec::as_slice);
     let started = Instant::now();
     let next = AtomicUsize::new(0);
     struct Row {
@@ -700,22 +756,44 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                 }
                 let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let mut params = vec![(String::new(), o.params.clone())];
                     let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, native_values: 0, pob_ms: 0.0, both_ms: 0.0 };
-                    let answers = load_stage(&engine, stage, &corpus_dir).and_then(|_| {
+                    let loaded = load_stage(&engine, stage, &corpus_dir);
+                    if let Some(items) = &o.items {
+                        let list = if items == "worn" { stage_items(stage, &corpus_dir).unwrap_or_default() } else { next_items(stage, all, &corpus_dir) };
+                        params = if o.method == "item_outputs" {
+                            vec![(String::new(), json!({ "swaps": list.iter().map(|(slot, raw)| json!({ "slot": slot, "raw": raw })).collect::<Vec<_>>() }))]
+                        } else {
+                            list.into_iter().map(|(slot, raw)| (slot.clone(), json!({ "raw": raw, "text": raw, "slot": slot, "slotName": slot, "statDifferences": true }))).collect()
+                        };
+                    }
+                    if let Err(e) = loaded {
+                        row.error = Some(e.to_string());
+                        params.clear();
+                    }
+                    for (path, params) in params {
                         let t = Instant::now();
-                        let pob = ask(&o.method, &o.params)?;
-                        row.pob_ms = t.elapsed().as_secs_f64() * 1000.0;
+                        let pob = ask(&o.method, &params);
+                        row.pob_ms += t.elapsed().as_secs_f64() * 1000.0;
+                        let pob = match pob {
+                            Ok(pob) => pob,
+                            // PoB refuses an item that does not fit; there is nothing to compare then.
+                            Err(_) if o.items.is_some() => continue,
+                            Err(e) => {
+                                row.error = Some(e.to_string());
+                                continue;
+                            }
+                        };
                         let t = Instant::now();
-                        let native = native.call_strict(&o.method, &o.params, ask)?;
-                        row.both_ms = t.elapsed().as_secs_f64() * 1000.0;
-                        Ok((pob, native))
-                    });
-                    match answers {
-                        Ok((pob, native)) => {
-                            row.native_values = count_native(&native);
-                            answer_diff("", &pob, &native, o.tolerance, &mut row.diffs);
+                        let answer = native.call_strict(&o.method, &params, ask);
+                        row.both_ms += t.elapsed().as_secs_f64() * 1000.0;
+                        match answer {
+                            Ok(native) => {
+                                row.native_values += count_native(&native);
+                                answer_diff(&path, &pob, &native, o.tolerance, &mut row.diffs);
+                            }
+                            Err(e) => row.error = Some(format!("{path} {e}")),
                         }
-                        Err(e) => row.error = Some(e.to_string()),
                     }
                     rows.lock().unwrap().push(row);
                 }
@@ -1300,7 +1378,7 @@ fn main() {
             };
             Some(power_check_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, out } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, out, items } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1312,6 +1390,7 @@ fn main() {
                 ids: ids.clone(),
                 full: *full,
                 out: out.clone(),
+                items: items.clone(),
             };
             Some(native_check_cmd(cfg, opts))
         }

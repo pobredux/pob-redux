@@ -8337,9 +8337,144 @@ end
 
 -- The misc calculator returns only its output; PoB's cache still holds the skill it came from.
 function itemUtil.calculatedSkill(output)
+	local own = itemUtil.overlaid[output] or output
 	for _, entry in pairs(GlobalCache.cachedData.CALCULATOR) do
-		if entry.Env and entry.Env.player.output == output then return entry.ActiveSkill end
+		if entry.Env and entry.Env.player.output == own then return entry.ActiveSkill end
 	end
+end
+
+-- For the native engine: what a method would ask PoB's calculator for, and its answer with other numbers in the outputs.
+itemUtil.overlaid = setmetatable({}, { __mode = "k" })
+
+function itemUtil.withCalculator(calcFunc, calcBase, mainOutput, method, params)
+	local tab = build.calcsTab
+	local own, ownMain = tab.miscCalculator, tab.mainOutput
+	tab.miscCalculator, tab.mainOutput = { calcFunc, calcBase }, mainOutput
+	local ok, result = pcall(M[method], params)
+	tab.miscCalculator, tab.mainOutput = own, ownMain
+	if not ok then error(result, 0) end
+	return result
+end
+
+function itemUtil.calcRequest(override)
+	local item = override.repItem or override.toggleFlask or override.toggleCharm or override.toggleTincture
+	local toggle = item ~= nil and item ~= override.repItem
+	local slotName = override.repSlotName
+	if toggle then
+		for name, slot in pairs(build.itemsTab.slots) do
+			if item.id and slot.selItemId == item.id and build.itemsTab.items[item.id] == item then slotName = name end
+		end
+	end
+	if override.repRune or override.addNodes or override.removeNodes then error("not an item change", 0) end
+	return { slot = opt(slotName), raw = item and item:BuildRaw() or null, toggle = toggle, respecs = override.spec ~= nil }
+end
+
+M.calc_requests = function(p)
+	ensureBuild()
+	local requests = array({})
+	local _, base = build.calcsTab:GetMiscCalculator()
+	itemUtil.withCalculator(function(override)
+		requests[#requests + 1] = itemUtil.calcRequest(override or {})
+		return setmetatable({}, { __index = base })
+	end, base, build.calcsTab.mainOutput, p.method, p.params)
+	return { requests = requests, fullDps = base.FullDPS ~= nil }
+end
+
+function itemUtil.overlayOutput(output, numbers)
+	local function same(a, b) return math.abs(a - b) <= 1e-9 * math.max(math.abs(a), math.abs(b)) end
+	local function merged(own, stats)
+		local out = copyTable(own, true)
+		for stat, value in pairs(stats) do
+			if own[stat] ~= nil and not (type(own[stat]) == "number" and same(own[stat], value)) then out[stat] = value end
+		end
+		-- PoB hides a row whose stat equals another, so stats that were equal must stay equal.
+		for _, stat in ipairs(itemUtil.DERIVED_DPS) do
+			if own[stat] ~= nil and stats[stat] == nil then
+				for _, source in ipairs({ "TotalDPS", "TotalDotDPS", "BleedDPS", "IgniteDPS", "PoisonDPS", "CombinedDPS" }) do
+					if own[stat] == own[source] then
+						out[stat] = out[source]
+						break
+					end
+				end
+			end
+		end
+		if own.CombinedDPS and own.CombinedDPS == (own.TotalDPS or 0) + (own.TotalDot or 0) then
+			out.CombinedDPS = (out.TotalDPS or 0) + (out.TotalDot or 0)
+		end
+		return out
+	end
+	local out = merged(output, numbers.player)
+	if output.Minion then out.Minion = merged(output.Minion, numbers.minion) end
+	itemUtil.overlaid[out] = output
+	return out
+end
+
+M.calc_with = function(p)
+	ensureBuild()
+	local calcFunc, base = build.calcsTab:GetMiscCalculator()
+	local asked = 0
+	return itemUtil.withCalculator(function(...)
+		asked = asked + 1
+		local numbers = p.results[asked]
+		if not numbers then error("the native engine did not calculate change " .. asked, 0) end
+		return itemUtil.overlayOutput(calcFunc(...), numbers)
+	end, itemUtil.overlayOutput(base, p.base), itemUtil.overlayOutput(build.calcsTab.mainOutput, p.base), p.method, p.params)
+end
+
+itemUtil.DERIVED_DPS = { "WithDotDPS", "WithBleedDPS", "WithIgniteDPS", "WithPoisonDPS", "WithImpaleDPS", "TotalDot", "TotalPoisonDPS",
+	"TotalIgniteDPS", "CausticGroundDPS", "BurningGroundDPS" }
+
+itemUtil.OUTPUT_STATS = { "TotalDPS", "Speed", "CritChance", "CritMultiplier", "HitChance", "BleedDPS", "IgniteDPS", "TotalDotDPS",
+	"CombinedDPS", "FullDPS", "FullDotDPS", "ManaCost", "LifeCost", "Str", "Dex", "Int", "TotalEHP", "PhysicalMaximumHitTaken",
+	"FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken", "Life", "LifeUnreserved",
+	"LifeRegenRecovery", "Mana", "ManaUnreserved", "ManaRegenRecovery", "EnergyShield", "EnergyShieldRegenRecovery", "Ward", "Evasion",
+	"Armour", "EffectiveMovementSpeedMod", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "ImpaleDPS", "AverageHit",
+	"PoisonDPS", "Spirit" }
+
+-- PoE1's tooltip rebuilds the passive tree for a jewel that changes it; the functions are local to its item tab.
+function itemUtil.jewelSpec(slot, item)
+	if IS_POE2 or not slot.nodeId then return nil end
+	local found = {}
+	for i = 1, 200 do
+		local name, value = debug.getupvalue(build.itemsTab.AddItemStatDifferences, i)
+		if not name then break end
+		found[name] = value
+	end
+	local changes = found.itemChangesPassiveTree
+	if not changes or not (changes(item) or changes(build.itemsTab.items[slot.selItemId])) then return nil end
+	return found.buildSpecForJewelComparison(build.itemsTab, slot, item)
+end
+
+-- The build's stats with one slot's item removed or replaced. params: { swaps = { { slot, raw } } }; without swaps, every worn item removed.
+M.item_outputs = function(p)
+	ensureBuild()
+	local tab = build.itemsTab
+	local calcFunc, base = build.calcsTab:GetMiscCalculator()
+	local swaps = p and p.swaps
+	if type(swaps) ~= "table" then
+		swaps = {}
+		for _, slot in ipairs(tab.orderedSlots) do
+			if (slot.selItemId or 0) ~= 0 and itemUtil.slotAvailable(slot) then swaps[#swaps + 1] = { slot = slot.slotName } end
+		end
+	end
+	local function stats(output)
+		local out = {}
+		for _, stat in ipairs(itemUtil.OUTPUT_STATS) do out[stat] = opt(tonumber(output[stat])) end
+		return out
+	end
+	local function both(output) return { player = stats(output), minion = output.Minion and stats(output.Minion) or null } end
+	local outputs, skipped = array({}), array({})
+	for _, swap in ipairs(swaps) do
+		local slot = tab.slots[swap.slot]
+		local item = type(swap.raw) == "string" and new("Item"):Item(swap.raw) or nil
+		if not slot or not itemUtil.slotAvailable(slot) or type(swap.raw) == "string" and not (item.base and tab:IsItemValidForSlot(item, swap.slot)) then
+			skipped[#skipped + 1] = swap.slot
+		else
+			local output = calcFunc({ repSlotName = swap.slot, repItem = item, spec = itemUtil.jewelSpec(slot, item) })
+			outputs[#outputs + 1] = { slot = swap.slot, raw = item and item:BuildRaw() or null, stats = both(output) }
+		end
+	end
+	return { base = both(base), outputs = outputs, skipped = skipped, fullDps = base.FullDPS ~= nil }
 end
 
 -- Scores an item in a slot with PoB's misc calculator; the build keeps none of it.
@@ -18956,6 +19091,71 @@ function gearUtil.pickBaseForSlot(slotName, level, o, defenceOverride, cfg)
 	return nil, "slot is not optimized"
 end
 
+gearUtil.NATIVE_STATS = { Life = true, EnergyShield = true, Mana = true, Armour = true, Evasion = true, Str = true, Dex = true, Int = true, Ward = true, Accuracy = true, Spirit = IS_POE2 or nil }
+
+-- Whether the native engine calculates every stat this run's score reads.
+function gearUtil.nativeScoring(cfg)
+	if not (gearUtil.gearOpt and gearUtil.gearOpt.native) then return false end
+	if cfg.dpsStat ~= "CombinedDPS" and cfg.dpsStat ~= "FullDPS" then return false end
+	for _, st in ipairs(cfg.identity and cfg.identity.stacks or {}) do
+		if not gearUtil.NATIVE_STATS[st.stat] then return false end
+	end
+	return not (cfg.keys and cfg.keys.omniReq)
+end
+
+-- PoB's output for the item so far, moved by what the native engine says a candidate changes.
+function gearUtil.movedOutput(reference, from, to)
+	local function moved(own, a, b)
+		local out = copyTable(own, true)
+		for stat, value in pairs(b) do
+			local was, now = own[stat], a[stat]
+			if type(was) == "number" and type(now) == "number" then
+				if stat:find("Resist$") or was <= 0 or now <= 0 then out[stat] = was + value - now else out[stat] = was * value / now end
+			elseif was == nil then
+				out[stat] = value
+			end
+		end
+		return out
+	end
+	local out = moved(reference, from.player, to.player)
+	if reference.SpiritUnreserved then out.SpiritUnreserved = reference.SpiritUnreserved + (out.Spirit or 0) - (reference.Spirit or 0) end
+	if reference.Minion then out.Minion = moved(reference.Minion, from.minion, to.minion) end
+	return out
+end
+
+gearUtil.CONFIRMED = 4
+
+-- The candidates PoB should confirm: the best few by native score and those it cannot score. nil when PoB must score them all.
+function gearUtil.likelyBest(item, slotName, fullDps, reference, eachCandidate, score, bestScore)
+	item:Craft()
+	local items, fams = array({ item:BuildRaw() }), {}
+	eachCandidate(function(fam)
+		item:Craft()
+		items[#items + 1] = item:BuildRaw()
+		fams[#fams + 1] = fam
+	end)
+	if #fams <= gearUtil.CONFIRMED then return nil end
+	local results = coroutine.yield({ slot = slotName, items = items, fullDps = fullDps })
+	if not results or type(results[1]) ~= "table" then return nil end
+	local likely, ranked = { scored = #fams }, {}
+	for i, fam in ipairs(fams) do
+		local result = results[i + 1]
+		-- The native engine does not calculate attribute requirements.
+		if type(result) == "table" and not (fam.label or ""):lower():find("requirement", 1, true) then
+			ranked[#ranked + 1] = { fam = fam, index = i, score = score(gearUtil.movedOutput(reference, results[1], result), fam) }
+		else
+			likely[fam] = true
+		end
+	end
+	table.sort(ranked, function(a, b)
+		if a.score ~= b.score then return a.score > b.score end
+		return a.index < b.index
+	end)
+	if not ranked[1] or ranked[1].score <= bestScore + 1e-9 then return nil end
+	for i = 1, math.min(gearUtil.CONFIRMED, #ranked) do likely[ranked[i].fam] = true end
+	return likely
+end
+
 function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local slot = build.itemsTab.slots[slotName]
 	if not slot or not itemUtil.slotAvailable(slot) then return nil, "no such slot" end
@@ -19157,21 +19357,41 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 			end
 		end
 	end
-	local bestScore = gearUtil.optScore(evaluate(), base, w, cfg)
+	local reference = evaluate()
+	local bestScore = gearUtil.optScore(reference, base, w, cfg)
 	local bestOutput = nil
+	local native = gearUtil.nativeScoring(cfg)
 	local steps = limits.prefixes + limits.suffixes
 	local evals = 0
 	for step = 1, steps do
 		local best, bestType, bestOut, bestRawScore = nil, nil, nil, nil
 		local bestPickScore = bestScore
+		local likely
+		if native then
+			likely = gearUtil.likelyBest(item, slotName, useFullDPS, reference, function(visit)
+				for _, t in ipairs({ "prefixes", "suffixes" }) do
+					local n = #chosen[t]
+					for _, fam in ipairs(n < limits[t] and pools[t] or {}) do
+						if not M._affix.blocked(used, item.affixes[fam.modId], fam.modId) and item:GetModSpawnWeight(item.affixes[fam.modId], tags) > 0 then
+							item[t][n + 1] = { modId = fam.modId, range = range }
+							item.sockets = copyTable(baseSockets)
+							visit(fam)
+							item[t][n + 1] = { modId = "None" }
+						end
+					end
+				end
+			end, function(out, fam) return gearUtil.optScore(out, base, w, cfg) + reqBonus(fam) end, bestScore)
+			evals = evals + (likely and likely.scored or 0)
+			gearUtil.optProgress(nil, nil, slotName, string.format("%s: affix %d of %d, %d candidates scored", slotName, step, steps, evals))
+		end
 		for _, t in ipairs({ "prefixes", "suffixes" }) do
 			local n = #chosen[t]
 			if n < limits[t] then
 				for _, fam in ipairs(pools[t]) do
-					if not M._affix.blocked(used, item.affixes[fam.modId], fam.modId) and item:GetModSpawnWeight(item.affixes[fam.modId], tags) > 0 then
+					if (not likely or likely[fam]) and not M._affix.blocked(used, item.affixes[fam.modId], fam.modId) and item:GetModSpawnWeight(item.affixes[fam.modId], tags) > 0 then
 						item[t][n + 1] = { modId = fam.modId, range = range }
 						local out = evaluate()
-						evals = evals + 1
+						if not likely then evals = evals + 1 end
 						local rawSc = gearUtil.optScore(out, base, w, cfg)
 						local sc = rawSc + reqBonus(fam)
 						if sc > bestPickScore + 1e-9 then best, bestType, bestPickScore, bestRawScore, bestOut = fam, t, sc, rawSc, out end
@@ -19190,6 +19410,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		item[bestType][#chosen[bestType]] = { modId = best.modId, range = range }
 		bestScore = bestRawScore
 		bestOutput = bestOut
+		reference = bestOut
 	end
 	if #chosen.prefixes + #chosen.suffixes == 0 then return nil, "no affix improved the build" end
 	-- The search starts from an empty base, so it must also beat the current item.
@@ -19444,6 +19665,7 @@ function gearUtil.runGearOpt(p)
 		proposals = proposals,
 		skipped = skipped,
 		unmatchedMods = unmatchedMods,
+		score = p.withScore and gearUtil.optScore(after, before, w, cfg) or nil,
 	}
 end
 
@@ -19514,11 +19736,20 @@ M.gear_opt_step = function(p)
 	if not run or not run.co then error("no gear optimization is running", 0) end
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
+	run.native = p and p.native == true
+	local answer = run.native and type(p.results) == "table" and p.results or nil
+	if run.request and run.native and not answer then return { done = false, progress = run.progress, request = run.request } end
+	run.request = nil
 	while gearUtil.gearOpt.co and coroutine.status(gearUtil.gearOpt.co) ~= "dead" and GetTime() - t0 < budget do
-		local ok, res = coroutine.resume(gearUtil.gearOpt.co)
+		local ok, res = coroutine.resume(gearUtil.gearOpt.co, answer)
+		answer = nil
 		if not ok then
 			gearUtil.gearOpt.co = nil
 			error(tostring(res), 0)
+		end
+		if type(res) == "table" and coroutine.status(gearUtil.gearOpt.co) ~= "dead" then
+			run.request = res
+			return { done = false, progress = run.progress, request = res }
 		end
 		if coroutine.status(gearUtil.gearOpt.co) == "dead" then
 			gearUtil.gearOpt.result = res

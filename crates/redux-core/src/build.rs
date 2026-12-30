@@ -388,7 +388,7 @@ impl Build {
             if item_id == 0 {
                 continue;
             }
-            if !slot_active_for_weapon_set(slot, ws) || self.lacks_abyssal_socket(set, slot) {
+            if !slot_active_for_weapon_set(slot, ws) || self.lacks_socket(set, slot) {
                 continue;
             }
             if slot.starts_with("Flask") || slot.starts_with("Charm") {
@@ -421,7 +421,12 @@ impl Build {
         out
     }
 
-    fn lacks_abyssal_socket(&self, set: &ItemSet, slot: &str) -> bool {
+    fn lacks_socket(&self, set: &ItemSet, slot: &str) -> bool {
+        if let Some((parent, number)) = slot.split_once(" Jewel Socket ") {
+            let parent = set.slots.get(parent).and_then(|id| self.items.get(id));
+            let sockets = parent.map_or(0, |item| item.sockets.matches('J').count());
+            return sockets < number.trim().parse().unwrap_or(1);
+        }
         let Some((parent, number)) = slot.split_once(" Abyssal Socket ") else {
             return false;
         };

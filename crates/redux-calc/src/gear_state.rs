@@ -92,6 +92,10 @@ fn weapon_type(game: Game, class: &str) -> Option<WeaponType> {
     Some(WeaponType { flag, one_hand, melee })
 }
 
+pub(crate) fn is_two_handed(game: Game, class: &str) -> bool {
+    weapon_type(game, class).is_some_and(|kind| !kind.one_hand)
+}
+
 fn canonical_slot(slot: &str) -> &str {
     match slot {
         "Weapon 1 Swap" | "Weapon 1 Set 3" => "Weapon 1",
@@ -221,6 +225,9 @@ impl Hands {
     ) -> bool {
         let needs_shield = ["RequiresShield", "ShieldSkill"].iter().any(|ty| eff.has_skill_type(ty)) || eff.has_base_flag("shieldAttack");
         if needs_shield && !SHIELDS.contains(&self.off.as_str()) {
+            return false;
+        }
+        if eff.has_skill_type("RequiresStaff") && self.main != "Staff" {
             return false;
         }
         if self.takes_no_ammunition && ["CrossbowSkill", "CrossbowAmmoSkill"].iter().any(|ty| eff.has_skill_type(ty)) {
@@ -661,7 +668,10 @@ pub fn with_settled_weapon_sets(
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
 ) -> Build {
-    let mut settled = Cow::Borrowed(build);
+    let mut settled = crate::passive_radius::without_orphans(build, tree);
+    crate::passive_radius::drop_items_the_tree_forbids(&mut settled, tree);
+    crate::passive_radius::drop_groups_of_unworn_items(&mut settled);
+    add_worn_item_skills(&mut settled, skills);
     move_to_usable_sets(&mut settled, tree, bases, skills);
     let mut settled = settled.into_owned();
     settled.weapon_sets_settled = true;

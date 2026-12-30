@@ -88,7 +88,7 @@ impl Hybrid {
     pub fn call(&self, method: &str, params: &Value, pob: impl Fn(&str, &Value) -> Result<Value>) -> Result<Value> {
         let (Some(handler), Some(engine)) = (bridge::handler(method), self.engine()) else { return pob(method, params) };
         match handler {
-            Handler::Native(_) => self.native(&engine, handler, params, None, &pob).or_else(|e| {
+            Handler::Native(_) | Handler::Asking(_) => self.native(&engine, handler, params, None, &pob).or_else(|e| {
                 log::warn!("native {method} failed, PoB answers: {e}");
                 pob(method, params)
             }),
@@ -107,7 +107,7 @@ impl Hybrid {
         let handler = bridge::handler(method).ok_or_else(|| Error::Other(format!("the native engine has no {method}")))?;
         let engine = self.engine().ok_or_else(|| Error::Other("the native engine is not ready".into()))?;
         let answer = match handler {
-            Handler::Native(_) => None,
+            Handler::Native(_) | Handler::Asking(_) => None,
             Handler::Overlay(_) => Some(pob(method, params)?),
         };
         self.native(&engine, handler, params, answer, &pob)
@@ -126,6 +126,10 @@ impl Hybrid {
             match handler {
                 Handler::Native(f) => f(engine, params),
                 Handler::Overlay(f) => f(engine, params, answer.unwrap_or_default()),
+                Handler::Asking(f) => f(engine, params, &|method, params| {
+                    let answer = if method == bridge::RESYNC { self.follow(engine, pob).map(|()| Value::Null) } else { pob(method, params) };
+                    answer.map_err(|e| redux_core::Error::Backend(e.to_string()))
+                }),
             }
             .map_err(|e| Error::Other(e.to_string()))
         };

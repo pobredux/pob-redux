@@ -4110,8 +4110,10 @@ pub(crate) fn resolve_main_active_skill(
     }
     let is_channeled = main_eff.has_skill_type("Channel");
     let never_used = build.game == Game::Poe2 && is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered);
+    let unusable = (build.game == Game::Poe2 || !main_eff.is_minion())
+        && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
     for name in recent_use_conditions(build.game, main_eff, flags, is_attack, is_spell, never_used, fake_hit_ailment.is_some()) {
-        if name == "UsedMinionSkillRecently" && is_triggered {
+        if name == "UsedMinionSkillRecently" && is_triggered || unusable && NEEDS_A_USABLE_SKILL.contains(&name) {
             continue;
         }
         if let Some(id) = parser.cond_id(name) {
@@ -4356,8 +4358,7 @@ pub(crate) fn resolve_main_active_skill(
         no_use_time: main_eff.cast_time == 0.0
             && trigger_rate.is_none()
             && (!waits_for_trigger || main_eff.stats.iter().any(|stat| stat == "triggered_by_pact_of_ghorr")),
-        unusable: (build.game == Game::Poe2 || !main_eff.is_minion())
-            && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied())),
+        unusable,
         ignite_from_mana: stat_vals.get("support_burning_runes_base_fire_damage_equal_to_%_maximum_mana").copied().unwrap_or(0.0),
         fake_hit_ailment,
         poison_pile,
@@ -5763,6 +5764,20 @@ fn count_minions(
         }
     }
 }
+
+const NEEDS_A_USABLE_SKILL: [&str; 11] = [
+    "AttackedRecently",
+    "CastSpellRecently",
+    "UsedMinionSkillRecently",
+    "HitRecently",
+    "HitSpellRecently",
+    "HaveTotem",
+    "SummonedTotemRecently",
+    "TotemsHitRecently",
+    "TotemsSpellHitRecently",
+    "DetonatedMinesRecently",
+    "TriggeredTrapsRecently",
+];
 
 fn recent_use_conditions(
     game: Game,

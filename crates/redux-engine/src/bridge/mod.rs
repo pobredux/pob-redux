@@ -1,5 +1,7 @@
 //! Bridge methods the native engine answers. One file per area; PoB answers every method not listed here.
 
+mod gear;
+mod items;
 pub(crate) mod power;
 mod sidebar;
 
@@ -9,15 +11,23 @@ use serde_json::Value;
 
 use crate::ReduxEngine;
 
+/// Asks PoB for the answer to a bridge method.
+pub type Ask<'a> = &'a dyn Fn(&str, &Value) -> Result<Value>;
+
+/// Asked for in place of a method, it makes the native engine read the build as PoB now holds it.
+pub const RESYNC: &str = "native_resync";
+
 #[derive(Clone, Copy)]
 pub enum Handler {
     /// Answers without PoB.
     Native(fn(&ReduxEngine, &Value) -> Result<Value>),
     /// Takes PoB's answer and puts the native numbers in it.
     Overlay(fn(&ReduxEngine, &Value, Value) -> Result<Value>),
+    /// Asks PoB for the parts it needs.
+    Asking(fn(&ReduxEngine, &Value, Ask) -> Result<Value>),
 }
 
-const AREAS: &[&[(&str, Handler)]] = &[power::METHODS, sidebar::METHODS];
+const AREAS: &[&[(&str, Handler)]] = &[gear::METHODS, items::METHODS, power::METHODS, sidebar::METHODS];
 
 pub fn handler(method: &str) -> Option<Handler> {
     AREAS.iter().copied().flatten().find(|(name, _)| *name == method).map(|&(_, handler)| handler)
