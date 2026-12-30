@@ -33,7 +33,7 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
     out.push(("GemQuality", f64::from(base.skill.gem_quality)));
     let skill = &base.skill;
     let grows_with_use = skill.is_slam || skill.ancestors_copy || skill.is_strike || skill.is_channeled;
-    let grows_in_combat = base.combat.sands_of_time_speed != 0.0 || base.combat.intensity_stacks.is_some();
+    let grows_in_combat = c.flag("SandsOfTime") || base.combat.intensity_stacks.is_some();
     if (skill.is_attack || skill.is_spell) && !grows_with_use && !grows_in_combat {
         let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
         out.push(("AreaOfEffectMod", area_scale(1.0 + c.inc(&area) / 100.0, c.more(&area))));

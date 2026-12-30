@@ -2949,7 +2949,11 @@ fn calculate_hand<B: BreakdownSink>(
         let throwing_time = store.more(s.trap_throwing_time, &ctx, sink);
         let speed = (skill.base_speed / throwing_time * (1.0 + t_inc / 100.0).max(0.0) * t_more * action_speed_mult)
             .clamp(0.05, SERVER_TICK_RATE);
-        speed * thrown_per_use(&store, s.trap_throw_count, skill.cooldown, &ctx)
+        let count = thrown_per_use(&store, s.trap_throw_count, skill.cooldown, &ctx);
+        if B::RECORDS {
+            sink.outputs([("StepThrowTime", 1.0 / speed), ("StepThrowCount", count)]);
+        }
+        speed * count
     } else if throws_mines {
         let m_inc = store.sum(ModType::Inc, s.mine_laying_speed, &ctx, sink);
         let m_more = store.more(s.mine_laying_speed, &ctx, sink);
@@ -2958,7 +2962,11 @@ fn calculate_hand<B: BreakdownSink>(
         let laying_speed = (1.0 + m_inc / 100.0).max(0.0) * m_more * action_speed_mult;
         let traps = if throws_traps { thrown_per_use(&store, s.trap_throw_count, skill.cooldown, &ctx) } else { 1.0 };
         let speed = skill.base_speed / throwing_time * laying_speed;
-        speed.clamp(0.05, SERVER_TICK_RATE) * count * traps
+        let speed = speed.clamp(0.05, SERVER_TICK_RATE);
+        if B::RECORDS {
+            sink.outputs([("StepThrowTime", 1.0 / speed), ("StepThrowCount", count)]);
+        }
+        speed * count * traps
     } else if let Some(charge_time) = skill.charge_time {
         let moving = if skill.flags.contains(ModFlags::TOTEM) { 1.0 } else { movement_speed_mod };
         (own_action_speed * moving / charge_time).max(0.05)
@@ -3005,6 +3013,9 @@ fn calculate_hand<B: BreakdownSink>(
             cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
         }
         use_interval = cooldown;
+        if B::RECORDS {
+            sink.outputs([("StepCooldown", cooldown)]);
+        }
         let repeats = 1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0);
         if store.override_val(s.cooldown_recovery, &ctx, sink) == Some(0.0) {
             raw_speed
@@ -3032,6 +3043,13 @@ fn calculate_hand<B: BreakdownSink>(
         } else {
             0.0
         };
+        if B::RECORDS && bolt_count > 0.0 {
+            sink.outputs([
+                ("StepFiringRate", base_eff_speed),
+                ("StepReloadTime", eff_reload),
+                ("StepReloadsPerSecond", bolts_per_second * consumed / bolt_count),
+            ]);
+        }
         for (stat, seconds) in [(s.bolts_past_four_seconds, 4.0), (s.bolts_past_eight_seconds, 8.0)] {
             if ctx.stat_value_opt(stat).is_none() {
                 ctx.set_stat_value(stat, bolts_per_second * seconds);
@@ -3202,6 +3220,9 @@ fn calculate_hand<B: BreakdownSink>(
             * store.more(s.speed, &ctx, sink)
             * if base.game == Game::Poe1 { action_speed_mult } else { 1.0 };
         let count = store.sum(ModType::Base, s.seal_count, &ctx, sink);
+        if B::RECORDS {
+            sink.outputs([("StepSealInterval", interval), ("StepSealCount", count)]);
+        }
         if store.flag(s.use_max_unleash, &ctx) {
             (1.0 + count * damage, Some((interval * count).max(casts)))
         } else {

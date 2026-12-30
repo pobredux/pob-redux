@@ -3,7 +3,7 @@ use std::hash::{Hash, Hasher};
 use redux_calc::{CalcOutput, CalcedBase, FullDps, SkillInput};
 use redux_core::Game;
 use redux_mods::parser::is_minion_limit;
-use redux_mods::{ModParser, ModTag, Modifier};
+use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
 use serde_json::{json, Map, Value};
 
@@ -76,6 +76,8 @@ pub(crate) struct Compared {
     none: Vec<&'static str>,
     set: Vec<&'static str>,
     unusable: bool,
+    /// Numbers that are PoB's times something that stays the same.
+    ratios: Vec<(&'static str, f64)>,
 }
 
 impl Compared {
@@ -188,20 +190,124 @@ fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
     c.put("ReservationDPS", if reserved > 1.0 + 1e-12 { before * (reserved - 1.0) } else { 0.0 });
 }
 
-fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput) {
+fn average(c: &mut Compared, game: Game, out: &CalcOutput, dealt: f64, shows_average: bool, can_stack: [bool; 3]) {
+    if !shows_average {
+        c.put("CombinedAvg", dealt);
+        return;
+    }
+    if game == Game::Poe1 && out.poison_dps > 0.0 {
+        return;
+    }
+    let [bleed_stacks, ignite_stacks, poison_stacks] = can_stack;
+    let mut total = dealt;
+    for (dps, whole, with, stacks) in [
+        (out.bleed_dps, "BleedDamage", "WithBleedDPS", bleed_stacks && game == Game::Poe2),
+        (out.poison_dps, "PoisonDamage", "WithPoisonDPS", poison_stacks),
+        (out.ignite_dps, "IgniteDamage", "WithIgniteDPS", ignite_stacks),
+    ] {
+        if dps == 0.0 {
+            continue;
+        }
+        let Some(&damage) = c.values.get(whole) else { return };
+        if stacks {
+            total = dealt + damage;
+        } else {
+            total += damage;
+            c.put(with, dealt + damage);
+        }
+    }
+    let impaled = if game == Game::Poe1 { out.impale_dps } else { 0.0 };
+    c.put("CombinedAvg", total + impaled);
+}
+
+fn thrown(skill: &SkillInput) -> [bool; 2] {
+    [(ModFlags::TRAP, KeywordFlags::TRAP), (ModFlags::MINE, KeywordFlags::MINE)]
+        .map(|(flag, keyword)| skill.flags.contains(flag) || skill.keyword_flags.contains(keyword))
+}
+
+fn repeats(read: &Character, skill: &SkillInput) -> f64 {
+    if skill.never_repeats || skill.is_channeled || read.flag("CannotRepeat") { 0.0 } else { read.base("RepeatCount") }
+}
+
+/// How often PoB charges the cost of the skill, or nothing when only PoB knows.
+fn uses_per_second(read: &Character, base: &CalcedBase, out: &CalcOutput) -> Option<f64> {
     let skill = &base.skill;
+    let step = |name: &str| read.known.get(name);
+    if skill.costs_mana_per_second || skill.flags.contains(ModFlags::TOTEM) {
+        return None;
+    }
+    let cooldown = step("StepCooldown").filter(|&cooldown| cooldown > 0.0);
+    if out.speed <= 0.0 && cooldown.is_none() {
+        return Some(0.0);
+    }
+    if let [_, true] | [true, _] = thrown(skill) {
+        return match (thrown(skill), cooldown) {
+            (_, Some(cooldown)) => Some(1.0 / cooldown),
+            ([true, true], None) => None,
+            _ => step("StepThrowTime").map(|time| 1.0 / time),
+        };
+    }
+    if read.flag("HasSeals") && read.flag("UseMaxUnleash") {
+        return None;
+    }
+    if skill.crossbow_reload_time > 0.0 {
+        return step("StepReloadsPerSecond");
+    }
+    let rate = if out.speed > 0.0 { out.speed } else { 1.0 / cooldown? };
+    Some(rate / (1.0 + repeats(read, skill)))
+}
+
+fn timing(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput) {
+    let skill = &base.skill;
+    let [traps, mines] = thrown(skill);
+    let step = |name: &str| read.known.get(name);
+    let mut put = |name: &'static str, value: Option<f64>| {
+        if let Some(value) = value.filter(|value| value.is_finite()) {
+            c.put(name, value);
+        }
+    };
+    put(if traps { "TrapCooldown" } else { "Cooldown" }, step("StepCooldown"));
+    if traps != mines {
+        let [time, count] = if traps { ["TrapThrowingTime", "TrapThrowCount"] } else { ["MineLayingTime", "MineThrowCount"] };
+        put(time, step("StepThrowTime"));
+        put(count, step("StepThrowCount"));
+    }
+    if out.hit_source.hit_speed > 0.0 {
+        put("HitSpeed", Some(out.hit_source.hit_speed));
+        put("HitTime", Some(1.0 / out.hit_source.hit_speed));
+    }
+    if skill.trigger_rate.is_some() && out.speed > 0.0 {
+        put("TriggerTime", Some(1.0 / out.speed));
+    }
+    put("FiringRate", step("StepFiringRate"));
+    put("ReloadTime", step("StepReloadTime"));
+    let seals = step("StepSealInterval").zip(step("StepSealCount"));
+    put("SealCooldown", seals.map(|(interval, _)| interval));
+    put("SealMax", seals.map(|(_, count)| count));
+    put("TimeMaxSeals", seals.map(|(interval, count)| interval * count));
+    if skill.flags.contains(ModFlags::TOTEM) {
+        let placed = read.scale(&["TotemPlacementSpeed"]) * out.action_speed_mod;
+        c.ratios.push(("TotemPlacementTime", 1.0 / placed));
+        if out.speed > 0.0 {
+            let per_second = placed / (1.0 + repeats(read, skill));
+            c.ratios.push(("ManaPerSecondCost", out.mana_cost * per_second));
+            c.ratios.push(("ESPerSecondCost", out.mana_cost * per_second));
+            c.ratios.push(("LifePerSecondCost", out.life_cost * per_second));
+        }
+    }
+}
+
+fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput) {
     let shield_pays = read.flag("EnergyShieldProtectsMana");
     c.flag("ManaHasCost", out.mana_cost > 0.0);
     c.flag("LifeHasCost", out.life_cost > 0.0);
-    let placed = base.skill.flags.intersects(redux_mods::ModFlags::TOTEM)
-        || base.skill.keyword_flags.intersects(redux_mods::KeywordFlags::TRAP | redux_mods::KeywordFlags::MINE);
     if SHIELD_COSTS.iter().any(|name| read.base(name) != 0.0 || read.flag(name)) {
         return;
     }
-    let own_rate = skill.costs_mana_per_second || read.flag("UseMaxUnleash") || skill.crossbow_reload_time > 0.0;
-    let unsure = placed || own_rate || out.speed <= 0.0 || read.base("RepeatCount") != 0.0 || read.flag("Every2UseManaCostRefund");
-    let rate = if unsure { 1.0 } else { out.speed };
-    let (mana, life) = (out.mana_cost * rate, out.life_cost * rate);
+    let rate = uses_per_second(read, base, out);
+    let unsure = rate.is_none();
+    let refunded = if base.game == Game::Poe1 && !shield_pays && read.flag("Every2UseManaCostRefund") { 0.5 } else { 1.0 };
+    let (mana, life) = (out.mana_cost * rate.unwrap_or(1.0) * refunded, out.life_cost * rate.unwrap_or(1.0));
     let (from_mana, from_shield) = if shield_pays { (0.0, mana) } else { (mana, 0.0) };
     for (cost, has, value) in [
         ("ManaPerSecondCost", "ManaPerSecondHasCost", from_mana),
@@ -210,8 +316,8 @@ fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
     ] {
         if value == 0.0 || !unsure {
             c.put(cost, value);
-            c.flag(has, value > 0.0);
         }
+        c.flag(has, value > 0.0);
     }
 }
 
@@ -226,7 +332,7 @@ fn burst(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
         return;
     }
     let has_seals = read.flag("HasSeals") && skill.can_rapid_fire && !read.flag("NoRepeatBonuses");
-    let repeats = if skill.never_repeats || skill.is_channeled || read.flag("CannotRepeat") { 0.0 } else { read.base("RepeatCount") };
+    let repeats = repeats(read, skill);
     let hits = match (repeats > 0.0, has_seals) {
         (true, _) => 1.0 + repeats,
         (false, true) => read.base("SealCount"),
@@ -331,18 +437,29 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     let stacks = out.hit_source.strongest_share.map(|share| share < 1.0);
     damage(&mut c, out, base.game, Damage { base: dealt, can_stack: stacks, shows_average: skill.show_average });
     c.flag("showAverage", skill.show_average);
-    let no_ailments = out.bleed_dps + out.ignite_dps + out.poison_dps + out.impale_dps == 0.0;
-    if out.copied_damage == 0.0 && (no_ailments || !skill.show_average) {
-        c.put("CombinedAvg", dealt);
+    let one_hand = hands.iter().flatten().count() < 2;
+    if one_hand {
+        for (dps, duration, whole) in [("BleedDPS", "BleedDuration", "BleedDamage"), ("IgniteDPS", "IgniteDuration", "IgniteDamage")] {
+            if let (Some(dps), Some(duration)) = (c.values.get(dps).copied(), read.known.get(duration)) {
+                c.put(whole, dps * duration);
+            }
+        }
+    }
+    if out.copied_damage == 0.0 {
+        average(&mut c, base.game, out, dealt, skill.show_average, stacks);
     }
     if base.game == Game::Poe1 {
         c.put_or_none("MirageDPS", out.mirage_hit_dps + out.mirage_dot_dps);
-        c.put_or_none("WithImpaleDPS", if out.impale_dps > 0.0 { dealt + out.impale_dps } else { 0.0 });
-        c.put_or_none("ImpaleDPS", out.impale_dps);
+        impale(&mut c, out, dealt);
     }
     costs(&mut c, read, base, out);
     area(&mut c, read, base);
+    timing(&mut c, read, base, out);
     defences(&mut c, read, base.game, out);
+    let hurts_itself = DEGEN_BASES.iter().any(|name| read.base(name) != 0.0);
+    if !hurts_itself {
+        c.none.extend(NET_STATS);
+    }
     if let Some(&share) = c.values.get("MovementSpeedWhileUsingSkillPercent") {
         c.put_or_none("MovementSpeedWhileUsingSkill", share / 100.0 * out.movement_speed_mod);
     }
@@ -358,8 +475,20 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     c
 }
 
-pub(super) fn compared_minion(known: &ActorOutputs, out: &CalcOutput, game: Game) -> Compared {
-    let mut c = Compared::numbers(known);
+fn impale(c: &mut Compared, out: &CalcOutput, dealt: f64) {
+    c.put_or_none("WithImpaleDPS", if out.impale_dps > 0.0 { dealt + out.impale_dps } else { 0.0 });
+    c.put_or_none("ImpaleDPS", out.impale_dps);
+}
+
+pub(super) fn compared_minion(read: &Character, base: &CalcedBase, out: &CalcOutput) -> Compared {
+    let game = base.game;
+    let mut c = Compared::numbers(read.known);
+    timing(&mut c, read, base, out);
+    c.put("LifeRegenRecovery", out.life_regen);
+    c.put("EnergyShieldRegenRecovery", out.es_regen);
+    if game == Game::Poe1 {
+        impale(&mut c, out, out.hit_dps);
+    }
     let stacks = out.hit_source.strongest_share.map(|share| share < 1.0);
     damage(&mut c, out, game, Damage { base: out.hit_dps, can_stack: stacks, shows_average: false });
     c.put("TotalDotDPS", out.total_dot_dps);
@@ -496,6 +625,15 @@ const LEECH: &[&str] = &[
 fn gives_leech(name: &str) -> bool {
     name.ends_with("OnHit") || name.ends_with("Leech") && !name.starts_with("Instant")
 }
+const DEGEN_BASES: &[&str] = &[
+    "PhysicalDegen",
+    "FireDegen",
+    "ColdDegen",
+    "LightningDegen",
+    "ChaosDegen",
+    "LifeAndEnergyShieldLostPerChaosSkill",
+    "SelfIgniteFromCrit",
+];
 const DEGEN: &[&str] =
     &["LifeDegen", "ManaDegen", "EnergyShieldDegen", "PhysicalDegen", "FireDegen", "ColdDegen", "LightningDegen", "ChaosDegen"];
 const LEECH_STATS: &[&str] = &[
@@ -860,7 +998,23 @@ fn kind(skill: &SkillInput, has_weapon: bool) -> String {
         skill.event_trigger.is_some(),
         has_weapon,
     ];
-    format!("{} {parts:?} {:?} {:?}", skill.skill_id, skill.flags, skill.keyword_flags)
+    let of_weapon = ModFlags::AXE
+        | ModFlags::BOW
+        | ModFlags::CLAW
+        | ModFlags::DAGGER
+        | ModFlags::MACE
+        | ModFlags::STAFF
+        | ModFlags::SWORD
+        | ModFlags::WAND
+        | ModFlags::FLAIL
+        | ModFlags::SPEAR
+        | ModFlags::QUARTERSTAFF
+        | ModFlags::TALISMAN
+        | ModFlags::WEAPON_MELEE
+        | ModFlags::WEAPON_RANGED
+        | ModFlags::ONE_HAND
+        | ModFlags::TWO_HAND;
+    format!("{} {parts:?} {:?} {:?}", skill.skill_id, skill.flags - of_weapon, skill.keyword_flags)
 }
 
 fn hashed<'a>(modifiers: impl Iterator<Item = &'a Modifier>) -> f64 {
@@ -1012,11 +1166,12 @@ impl Shown {
         let summoned = minion.zip(base.minion.as_deref()).and_then(|((known, out), minion)| {
             let store = minion.base.mod_db.overlay(&[]);
             let read = Character { names, store, context: known.context.clone()?, known, for_skill: true };
-            Some(Inputs::new(&read, gems, &minion.base, out))
+            Some((compared_minion(&read, &minion.base, out), Inputs::new(&read, gems, &minion.base, out)))
         });
+        let (minion, summoned) = summoned.unzip();
         Some(Self {
             player: compared(&read, base, out),
-            minion: minion.map(|(known, out)| compared_minion(known, out, base.game)),
+            minion,
             summoned: summoned.unwrap_or_default(),
             inputs: Inputs::new(&read, gems, base, out),
             show_average: base.skill.show_average,
@@ -1090,9 +1245,15 @@ impl Compared {
                 }
             }
         }
+        for (stat, from) in &self.ratios {
+            if let Some((_, to)) = after.ratios.iter().find(|(own, to)| own == stat && *from > 0.0 && *to > 0.0) {
+                scaled.insert((*stat).to_string(), json!(to / from));
+            }
+        }
         let gone: Vec<&str> =
             if after.unusable { [OF_USABLE_SKILL, LEECH_STATS, OTHER_COSTS, USE_COST_STATS].concat() } else { Vec::new() };
-        json!({ "changed": changed, "lost": lost, "same": same, "gone": gone, "leftOut": inputs.left_out(inputs_after), "scaled": scaled })
+        let fixed_out: Vec<&str> = LEFT_OUT.iter().filter(|(_, mods)| mods.is_empty()).flat_map(|(stats, _)| *stats).copied().collect();
+        json!({ "fixedOut": fixed_out, "changed": changed, "lost": lost, "same": same, "gone": gone, "leftOut": inputs.left_out(inputs_after), "scaled": scaled })
     }
 }
 
