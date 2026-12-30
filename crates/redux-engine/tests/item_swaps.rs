@@ -358,3 +358,120 @@ fn spells_that_crit_like_the_main_hand_do_not_crit_without_one() {
     assert!(answer.before.crit_chance > 0.0);
     assert_eq!(answer.after().crit_chance, 0.0);
 }
+
+fn socketed(slot: &str, level: u32, gems: &[(&str, &str)]) -> String {
+    group("", gems).replace("mainActiveSkill=\"1\" ", &format!("mainActiveSkill=\"1\" slot=\"{slot}\" ")).replace("level=\"20\"", &format!("level=\"{level}\""))
+}
+
+#[test]
+fn low_mana_comes_from_what_is_reserved() {
+    let ring = item("Quick Band", "Iron Ring", "100% increased Attack Speed while not on Low Mana");
+    let speeds = |skills: &str| {
+        let setup = Setup { items: &[("Weapon 1", AXE), ("Ring 1", &ring)], skills, ..Default::default() };
+        swap(Game::Poe1, &setup, "Ring 1", None).map(|answer| (answer.before.speed, answer.after().speed))
+    };
+    let Some((with_ring, without)) = speeds(&group("", &[CLEAVE])) else { return };
+    assert!(with_ring > without * 1.5);
+    let (with_ring, without) = speeds(&(group("", &[CLEAVE]) + &group("", &[PURITY]))).unwrap();
+    assert_eq!(with_ring, without);
+}
+
+#[test]
+fn only_the_named_damage_type_bypasses_energy_shield() {
+    let shield = item("Blue Band", "Iron Ring", "+2000 to maximum Energy Shield");
+    let leak = item("Leaky Band", "Iron Ring", "Physical Damage taken bypasses Energy Shield");
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Ring 1", &shield), ("Ring 2", &leak)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Ring 2", None) else { return };
+    assert_eq!(answer.before.fire_max_hit, answer.after().fire_max_hit);
+    assert!(answer.before.physical_max_hit < answer.after().physical_max_hit);
+}
+
+#[test]
+fn a_cost_multiplier_for_socketed_skills_counts_for_mana_cost() {
+    let helmet = item("Dear Crown", "Iron Hat", "Socketed Skill Gems get a 80% Cost & Reservation Multiplier");
+    let skills = socketed("Helmet", 20, &[FIREBALL]);
+    let setup = Setup { items: &[("Helmet", &helmet)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Helmet", None) else { return };
+    assert!(answer.before.mana_cost < answer.after().mana_cost);
+}
+
+#[test]
+fn an_item_skill_rises_to_the_level_the_attributes_allow() {
+    let amulet = item("Clear Charm", "Crimson Amulet", "Grants Skill: Level 20 Purity of Fire");
+    let own = group("Item:1:Clear Charm, Crimson Amulet", &[("PurityOfFirePlayer", "Purity of Fire")]);
+    let skills = group("", &[("FireballPlayer", "Fireball")]) + &own.replace("level=\"20\"", "level=\"1\"");
+    let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
+    let ring = item("Wise Band", "Iron Ring", "+500 to Strength\n+500 to Intelligence");
+    let Some(answer) = swap(Game::Poe2, &setup, "Ring 1", Some(&ring)) else { return };
+    assert!(answer.after().fire_resist > answer.before.fire_resist);
+}
+
+const UNDYING_HATE: &str = "Rarity: UNIQUE\nUndying Hate\nTimeless Jewel\nRadius: Very Large\nImplicits: 0\n\
+     Glorifying the defilement of 6226 souls in tribute to Amanamu\nPassives in radius are Conquered by the Abyssals\nHistoric";
+
+/// The passives from the Warrior's start to `targets`.
+fn joined(targets: &[u32]) -> Vec<u32> {
+    let tree = engine(Game::Poe2).unwrap().tree();
+    let start = tree.class_start_by_name("Warrior").unwrap();
+    let mut taken = [start].into_iter().collect();
+    for &target in targets {
+        let path = tree.shortest_path(&taken, tree.idx(target).unwrap()).unwrap();
+        taken.extend(path);
+    }
+    taken.into_iter().map(|index| tree.node(index).id).collect()
+}
+
+fn poe2_keystone(name: &str) -> Option<u32> {
+    let mut nodes = engine(Game::Poe2)?.tree().nodes().iter();
+    nodes.find(|n| n.kind == NodeKind::Keystone && n.name == name).map(|n| n.id)
+}
+
+#[test]
+fn a_timeless_jewel_takes_the_keystone_that_made_room_for_a_wand() {
+    let Some(archery) = poe2_keystone("Arcane Archery") else { return };
+    let tree = engine(Game::Poe2).unwrap().tree();
+    let near = |n: &&redux_core::Node| n.kind == NodeKind::Socket && tree.node_distance(n.id, archery).is_some_and(|apart| apart < 1200.0);
+    let socket = tree.nodes().iter().find(near).unwrap().id;
+    let (slot, nodes) = (format!("Jewel {socket}"), joined(&[archery, socket]));
+    let bow = "Rarity: NORMAL\nCrude Bow\nImplicits: 0";
+    let wand = item("Calm Branch", "Withered Wand", "+1000 to maximum Life");
+    let skills = group("", &[("FireballPlayer", "Fireball")]);
+    let after = |items: &[(&str, &str)]| {
+        let setup = Setup { items, skills: &skills, nodes: nodes.clone(), ..Default::default() };
+        swap(Game::Poe2, &setup, &slot, Some(UNDYING_HATE)).unwrap()
+    };
+    let off_hand = after(&[("Weapon 1", bow), ("Weapon 2", &wand)]);
+    assert!(off_hand.before.life > off_hand.after().life + 400.0);
+    // Without the keystone the wand also gives its whole bonus.
+    let main_hand = after(&[("Weapon 1", &wand)]);
+    assert!(main_hand.after().life > main_hand.before.life + 400.0);
+}
+
+#[test]
+fn a_second_from_nothing_keeps_the_passives_of_the_first() {
+    let (Some(conduit), Some(inoculation)) = (poe2_keystone("Conduit"), poe2_keystone("Chaos Inoculation")) else { return };
+    let tree = engine(Game::Poe2).unwrap().tree();
+    let jewel = |name: &str| {
+        format!("Rarity: UNIQUE\nFrom Nothing\nDiamond\nLimited to: 1\nRadius: Small\nImplicits: 0\nPassives in Radius of {name} can be Allocated\nwithout being connected to your tree")
+    };
+    let start = [tree.class_start_by_name("Warrior").unwrap()].into_iter().collect();
+    let away = |n: &redux_core::Node| tree.shortest_path(&start, tree.idx(n.id)?).map(|path| (path.len(), n.id));
+    let mut sockets: Vec<(usize, u32)> = tree.nodes().iter().filter(|n| n.kind == NodeKind::Socket).filter_map(away).collect();
+    sockets.sort_unstable();
+    let (first, second) = (sockets[0].1.min(sockets[1].1), sockets[0].1.max(sockets[1].1));
+    let gives_attributes = |n: &&redux_core::Node| {
+        let close = |to: u32| tree.node_distance(n.id, to).is_some_and(|apart| apart <= 840.0);
+        close(conduit) && !close(inoculation) && n.stats.iter().any(|line| line.ends_with("to Intelligence"))
+    };
+    let Some(free) = tree.nodes().iter().find(gives_attributes) else { panic!("no such passive {:?} {:?}", tree.node_distance(16466, conduit), tree.node_distance(16466, inoculation)) };
+    let nodes = joined(&[first, second]).into_iter().chain([free.id]).collect();
+    let (worn, slot) = (format!("Jewel {second}"), format!("Jewel {first}"));
+    let (own, new) = (jewel("Conduit"), jewel("Chaos Inoculation"));
+    let skills = group("", &[("FireballPlayer", "Fireball")]);
+    let setup = Setup { items: &[(&worn, &own)], skills: &skills, nodes, ..Default::default() };
+    let answer = swap(Game::Poe2, &setup, &slot, Some(&new)).unwrap();
+    assert_eq!(answer.before.int_stat, answer.after().int_stat);
+    let alone = swap(Game::Poe2, &setup, &worn, None).unwrap();
+    assert!(alone.after().int_stat < alone.before.int_stat);
+}

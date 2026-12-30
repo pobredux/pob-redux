@@ -1,9 +1,9 @@
 use redux_core::item::parse_item_text;
-use redux_core::{Build, Error, Game, Gem, Item, ItemRarity, Node, PassiveTree, Result, SocketGroup};
+use redux_core::{Build, Error, Game, Gem, Item, ItemRarity, Node, NodeKind, PassiveTree, Result, SocketGroup};
 use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::env::{drop_lost_cluster_sockets, poe1_radius};
+use crate::env::{drop_lost_cluster_sockets, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
 use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, weapon_hands, with_settled_weapon_sets, SHIELDS};
 use crate::passive_radius::{drop_groups_of_unworn_items, poe1_supported_nodes, without_orphans};
 use crate::skill_eval::{config_checked, energy_blade_active};
@@ -147,6 +147,19 @@ impl SwapBase {
             (Game::Poe2, ItemChange::Replace { .. }) => Ok(resettle_weapon_sets(build, tree, bases, skills)),
             _ => Ok(build),
         }
+    }
+
+    /// The build without the charms that lost their slot, when an item took charm slots away.
+    pub fn without_lost_charms(&self, build: &Build, slots_before: usize, slots_after: usize) -> Option<Build> {
+        let kept = if slots_after < slots_before { slots_after } else { slots_after.max(3) };
+        let lost = |slot: &str| slot.strip_prefix("Charm ").and_then(|index| index.parse::<usize>().ok()).is_some_and(|index| index > kept);
+        let set = build.active_item_set_ref().filter(|_| build.game == Game::Poe2)?;
+        if !set.slots.keys().any(|slot| lost(slot)) {
+            return None;
+        }
+        let mut build = build.clone();
+        worn_slots(&mut build).ok()?.retain(|slot, _| !lost(slot));
+        Some(build)
     }
 
     fn drop_unsupported_nodes(&self, build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
@@ -422,11 +435,19 @@ fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&Pas
     let old = set.slots.get(slot).and_then(|id| build.items.get(id));
     let kept = set.slots.iter().filter(|(name, _)| *name != slot).filter_map(|(_, id)| build.items.get(id));
     let kept: Vec<&Node> = kept.flat_map(grants).collect();
-    let fits = |changed: Option<&Item>, main: Option<&Item>, off: &Item| {
+    let conquered = |jewel: Option<&Item>| -> FxHashSet<u32> {
+        let jewel = jewel.filter(|jewel| poe2_conqueror_keystone_stats(jewel).is_some());
+        let Some((socket, tree)) = jewel.and(jewel_node(slot)).zip(tree) else { return FxHashSet::default() };
+        let reached = |node: &&Node| tree.node_distance(node.id, socket).is_some_and(|apart| apart <= POE2_CONQUEST_RADIUS);
+        tree.nodes().iter().filter(|node| node.kind == NodeKind::Keystone).filter(reached).map(|node| node.id).collect()
+    };
+    let old_jewel = worn_id(build, slot).and_then(|id| build.items.get(&id));
+    let (freed, lost) = (conquered(old_jewel), conquered(item));
+    let fits = |changed: Option<&Item>, taken: &FxHashSet<u32>, main: Option<&Item>, off: &Item| {
         let own = changed.map(grants).unwrap_or_default();
         let allows = |wanted: &str| {
             let says = |line: &str| line.to_ascii_lowercase().contains(wanted);
-            lines.iter().any(|(_, line)| says(line)) || kept.iter().chain(&own).any(|node| node.stats.iter().any(|line| says(line)))
+            lines.iter().any(|(node, line)| !taken.contains(node) && says(line)) || kept.iter().chain(&own).any(|node| node.stats.iter().any(|line| says(line)))
         };
         let common = !matches!(off.rarity, ItemRarity::Unique | ItemRarity::Relic);
         class(off).is_none_or(|off| poe2_hands_fit(main.and_then(class), off, common, allows))
@@ -436,11 +457,11 @@ fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&Pas
         let worn = |slot: &str| set.slots.get(slot).and_then(|id| build.items.get(id));
         let Some(off) = worn(&off_slot) else { return false };
         if slot == main_slot {
-            return !fits(item, item, off);
+            return !fits(item, &lost, item, off);
         }
         // Another item can only take away the passive that gave both hands room.
         let main = worn(&main_slot);
-        slot != off_slot && old.is_some_and(|old| !grants(old).is_empty()) && fits(old, main, off) && !fits(item, main, off)
+        slot != off_slot && (!lost.is_empty() || old.is_some_and(|old| !grants(old).is_empty())) && fits(old, &freed, main, off) && !fits(item, &lost, main, off)
     };
     ["", " Swap", " Set 3"].iter().copied().filter(loses_place).map(|hand| format!("Weapon 2{hand}")).collect()
 }
@@ -493,6 +514,19 @@ mod tests {
         let replaced = base.with(ItemChange::Replace { slot: "Boots", item: Some(VEST) }, None, None, &SkillDatabase::default()).unwrap();
         assert_eq!(replaced.item_sets[0].slots["Boots"], 90);
         assert_eq!(worn(base.build()), ["Boots", "Helmet"]);
+    }
+
+    #[test]
+    fn charms_leave_when_their_slot_does() {
+        let charm = "Rarity: NORMAL\nRuby Charm\nImplicits: 0";
+        let worn_charms: Vec<(String, u32)> = (1..=6).map(|at| (format!("Charm {at}"), at)).collect();
+        let slots: Vec<(&str, u32, &str)> = worn_charms.iter().map(|(slot, id)| (slot.as_str(), *id, charm)).collect();
+        let base = base(&slots);
+        let kept = |before, after| base.without_lost_charms(base.build(), before, after).map(|build| worn(&build).len());
+        assert_eq!(kept(6, 4), Some(4));
+        assert_eq!(kept(3, 1), Some(1));
+        assert_eq!(kept(1, 1), Some(3));
+        assert_eq!(kept(6, 6), None);
     }
 
     #[test]

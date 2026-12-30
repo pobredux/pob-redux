@@ -851,6 +851,10 @@ impl SkillInput {
 }
 
 impl CalcedBase {
+    pub fn charm_slots(&self) -> usize {
+        charm_slots(&self.mod_db, &self.stats, &self.ctx)
+    }
+
     pub fn minion_skill(&self) -> Option<(u32, &SkillInput)> {
         self.minion.as_ref().map(|minion| (minion.base.level, &minion.base.skill))
     }
@@ -1110,16 +1114,14 @@ impl CalcedBase {
             }));
             let mut conquered_keystones: Vec<&[&str]> = Vec::new();
             let mut small_effect_inc = 0.0f64;
-            held_effect.read(resolved_nodes.iter().map(|(_, line)| line.as_str()));
+            let conqueror_of = |node: u32| {
+                let is_keystone = || tree.node_by_id(node).is_some_and(|n| n.kind == redux_core::NodeKind::Keystone);
+                let reaches = |socket: u32| tree.node_distance(node, socket).is_some_and(|d| d <= conquest_radius);
+                timeless_sockets.iter().filter(|_| is_keystone()).find(|(socket, _)| reaches(*socket)).map(|(_, lines)| *lines)
+            };
+            held_effect.read(resolved_nodes.iter().filter(|(node, _)| conqueror_of(*node).is_none()).map(|(_, line)| line.as_str()));
             for &(node_id, ref line) in &resolved_nodes {
-                if !timeless_sockets.is_empty()
-                    && tree
-                        .node_by_id(node_id)
-                        .is_some_and(|n| n.kind == redux_core::NodeKind::Keystone)
-                    && timeless_sockets
-                        .iter()
-                        .any(|&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= conquest_radius))
-                {
+                if conqueror_of(node_id).is_some() {
                     continue;
                 }
                 let parsed = parser.parse_line(line, 0);
@@ -1135,25 +1137,16 @@ impl CalcedBase {
             let mut idx_node = 0usize;
             while idx_node < resolved_nodes.len() {
                 let (node_id, ref line) = resolved_nodes[idx_node];
-                if !timeless_sockets.is_empty()
-                    && tree
-                        .node_by_id(node_id)
-                        .is_some_and(|n| n.kind == redux_core::NodeKind::Keystone)
-                {
-                    if let Some(&(_, repl_lines)) = timeless_sockets
-                        .iter()
-                        .find(|&&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= conquest_radius))
-                    {
-                        if !conquered_keystones.contains(&repl_lines) {
-                            conquered_keystones.push(repl_lines);
-                            for &rline in repl_lines {
-                                let parsed = parser.parse_line(rline, node_id);
-                                mod_db.extend(parsed.mods);
-                            }
+                if let Some(repl_lines) = conqueror_of(node_id) {
+                    if !conquered_keystones.contains(&repl_lines) {
+                        conquered_keystones.push(repl_lines);
+                        for &rline in repl_lines {
+                            let parsed = parser.parse_line(rline, node_id);
+                            mod_db.extend(parsed.mods);
                         }
-                        idx_node += 1;
-                        continue;
                     }
+                    idx_node += 1;
+                    continue;
                 }
                 let mut parsed = parser.parse_line(line, node_id);
                 if parsed.mods.is_empty() {
@@ -3331,6 +3324,12 @@ fn add_wildwood_empowerments(
     }
 }
 
+fn charm_slots(mod_db: &ModDb, stats: &WellKnownStats, ctx: &EvalContext) -> usize {
+    let store = mod_db.overlay(&[]);
+    let fixed = store.override_val(stats.charm_limit, ctx, &mut NoopBreakdown);
+    fixed.unwrap_or_else(|| store.sum(ModType::Base, stats.charm_limit, ctx, &mut NoopBreakdown)).clamp(0.0, 6.0) as usize
+}
+
 fn apply_charm_buffs(
     equipped: &[(&str, &Item)],
     bases: Option<&ItemBaseIndex>,
@@ -3341,10 +3340,7 @@ fn apply_charm_buffs(
     add_wildwood_empowerments(equipped, bases, parser, mod_db);
     let mut buffs: Vec<(String, Vec<Modifier>)> = Vec::new();
     let store = mod_db.overlay(&[]);
-    let slots = store
-        .override_val(parser.stats.charm_limit, ctx, &mut NoopBreakdown)
-        .unwrap_or_else(|| store.sum(ModType::Base, parser.stats.charm_limit, ctx, &mut NoopBreakdown))
-        .clamp(0.0, 6.0) as usize;
+    let slots = charm_slots(mod_db, &parser.stats, ctx);
     let unusable = slots == 0 || store.flag(parser.stats.cannot_use_charms, ctx);
     let mut charms: Vec<&(&str, &Item)> = equipped.iter().filter(|(slot, _)| slot.starts_with("Charm")).collect();
     charms.sort_by_key(|(slot, _)| *slot);
@@ -4746,7 +4742,7 @@ fn add_node_stats(node: &redux_core::Node, parser: &ModParser, mod_db: &mut ModD
 }
 
 const LARGE_RADIUS: f64 = 1800.0;
-const POE2_CONQUEST_RADIUS: f64 = 1260.0;
+pub(crate) const POE2_CONQUEST_RADIUS: f64 = 1260.0;
 
 /// PoB conquers passives when the tree changes, so a trial change keeps what the build's own jewels conquered.
 fn conquering_jewels(build: &Build) -> Vec<(u32, &redux_core::Item)> {
@@ -5465,7 +5461,7 @@ fn seeded_notables(
     with_lines.collect()
 }
 
-fn poe2_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {
+pub(crate) fn poe2_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {
     item.all_mod_lines().any(|line| line.text.contains("Passives in radius are Conquered by")).then_some(())?;
     item.all_mod_lines().find_map(|line| {
         let name = line.text.split_whitespace().next_back()?.to_ascii_lowercase();
