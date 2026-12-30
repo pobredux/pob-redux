@@ -1091,12 +1091,188 @@ M.save_build_xml = function(p)
 				M._savedItemText[self] = raw
 			end
 		end
-		local ok, xml = pcall(build.SaveDB, build, "code")
+		local ok, xml = pcall(p.native and M._later.save or build.SaveDB, build, "code")
 		for _, item in pairs(items) do item.BuildAndParseRaw = nil end
 		if not ok then error(xml, 0) end
 		return { xml = xml, fileModified = null, unsaved = build.unsaved == true }
 	end
 	return { xml = build:SaveDB("code"), fileModified = build.__reduxFileModified or null, unsaved = build.unsaved == true }
+end
+
+-- For the native engine: an edit leaves PoB's Calcs pass and item calculator until something reads them.
+M._later = { fields = { calcsEnv = true, calcsOutput = true, miscCalculator = true }, reads = 0 }
+
+-- What a finished calculation may correct in the saved build.
+function M._later.selection()
+	local out = {}
+	local function add(value) out[#out + 1] = type(value) == "table" and "table" or tostring(value) end
+	add(build.calcsTab.input.skill_number)
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		add(group)
+		add(group.mainActiveSkill or 1)
+		add(group.mainActiveSkillCalcs)
+		for _, gem in ipairs(group.gemList) do
+			for _, twin in pairs(calcsSelection.twins) do add(gem[twin]) end
+		end
+	end
+	return table.concat(out, ",")
+end
+
+function M._later.leave(tab)
+	local later = M._later
+	local class = getmetatable(tab)
+	if tab == later.tab then class = later.class end
+	later.tab, later.class = tab, class
+	for field in pairs(later.fields) do tab[field] = nil end
+	local inner = class.__index
+	setmetatable(tab, { __index = function(t, key)
+		if later.fields[key] then
+			later.reads = later.reads + 1
+			later.calculate()
+			return rawget(t, key)
+		end
+		if type(inner) == "function" then return inner(t, key) end
+		return inner[key]
+	end })
+end
+
+-- The skills of a default attack that PoB lists only once its Impale sources were listed.
+function M._later.uninspected(group)
+	if M._later.sources ~= build or group.source ~= "Default Attack" or group.displaySkillList and group.displaySkillList[1] then return nil end
+	local env, found = build.calcsTab.mainEnv, nil
+	for _, skill in ipairs(env.player.activeSkillList) do
+		if skill.socketGroup == group and (found or getImpaleSourceId(skill, env, skill.activeEffect.statSet.index)) then
+			found = found or {}
+			found[#found + 1] = skill
+		end
+	end
+	return found
+end
+
+-- True when PoB's corrections changed what a save holds.
+function M._later.finish()
+	local later = M._later
+	later.calculate()
+	if later.sources == build then
+		local before = later.selection()
+		setUtil.impaleSources()
+		later.changed = later.changed or before ~= later.selection()
+	end
+	local changed = later.changed == true
+	later.sources, later.changed = nil, nil
+	return changed
+end
+
+function M._later.calculate()
+	local later = M._later
+	local tab = later.tab
+	if not tab then return end
+	setmetatable(tab, later.class)
+	later.tab, later.class = nil, nil
+	tab.GetMiscCalculator = nil
+	if tab ~= build.calcsTab then return end
+	local before = later.selection()
+	tab.calcsEnv = tab.calcs.buildOutput(build, "CALCS")
+	tab.calcsOutput = tab.calcsEnv.player.output
+	tab.miscCalculator = { tab.calcs.getMiscCalculator(build) }
+	build.configTab.calcFunc, build.configTab.calcBase = tab:GetMiscCalculator()
+	later.changed = later.changed or before ~= later.selection()
+end
+
+-- PoB puts item limit warnings on the environment before this one and leaves the Calcs pass to repeat them.
+function M._later.main(owner, old, buildOutput)
+	local kept, found = old.itemWarnings, {}
+	old.itemWarnings = found
+	local ok, env = pcall(buildOutput, owner, "MAIN")
+	old.itemWarnings = kept
+	if not ok then error(env, 0) end
+	for name, list in pairs(found) do env.itemWarnings[name] = env.itemWarnings[name] or list end
+	return env
+end
+
+M.finish_calculation = function()
+	return { changed = M._later.finish(), reads = M._later.reads }
+end
+
+-- params: { method, params }; an edit that recalculates only what the sidebar shows.
+M.edit_sidebar_first = function(p)
+	local tab = build and build.calcsTab
+	if not tab or not tab.calcs or tab.displayData or build.viewMode == "CALCS" or build.controls.breakdown.pinned then
+		return { result = opt(M[p.method](p.params)), later = false }
+	end
+	local later, calcs = M._later, tab.calcs
+	local buildOutput, getMiscCalculator, buildAll = calcs.buildOutput, calcs.getMiscCalculator, tab.BuildOutput
+	calcs.buildOutput = function(owner, mode)
+		if later.skip and mode == "CALCS" then return { player = { output = {} } } end
+		if later.skip and tab.mainEnv then return later.main(owner, tab.mainEnv, buildOutput) end
+		return buildOutput(owner, mode)
+	end
+	calcs.getMiscCalculator = function(owner)
+		if not later.skip then return getMiscCalculator(owner) end
+	end
+	tab.BuildOutput = function(self, ...)
+		later.skip, later.sources = true, nil
+		local ok, err = pcall(buildAll, self, ...)
+		later.skip = false
+		if not ok then error(err, 0) end
+		later.leave(self)
+		-- PoB's frame asks once, right after the calculation, only to keep it for its own Config tab.
+		self.GetMiscCalculator = function() self.GetMiscCalculator = nil end
+	end
+	local ok, result = pcall(M[p.method], p.params)
+	calcs.buildOutput, calcs.getMiscCalculator, tab.BuildOutput = buildOutput, getMiscCalculator, nil
+	if not ok then error(result, 0) end
+	return { result = opt(result), later = M._later.tab ~= nil }
+end
+
+M._later.entities = { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;", ["'"] = "&apos;", ['"'] = "&quot;" }
+
+-- Writes the same text as PoB's own ComposeXML.
+function M._later.compose(root)
+	local entities, tabs, frag, n = M._later.entities, { [0] = "" }, { '<?xml version="1.0" encoding="UTF-8"?>\n' }, 1
+	for i = 1, 12 do tabs[i] = tabs[i - 1] .. "\t" end
+	local function escape(text)
+		return text:find("[<>&'\"]") and (text:gsub("[<>&'\"]", entities)) or text
+	end
+	local function write(node, level)
+		local indent = tabs[level] or string.rep("\t", level)
+		local head = indent .. "<" .. node.elem
+		local keys = {}
+		for key, value in pairs(node.attrib or keys) do
+			if value then keys[#keys + 1] = key end
+		end
+		table.sort(keys)
+		for i, key in ipairs(keys) do keys[i] = " " .. key .. '="' .. escape(node.attrib[key]) .. '"' end
+		n = n + 1
+		frag[n] = head .. table.concat(keys) .. (node[1] and ">\n" or "/>\n")
+		if not node[1] then return end
+		for _, child in ipairs(node) do
+			if type(child) == "table" then
+				write(child, level + 1)
+			else
+				n = n + 1
+				frag[n] = (tabs[level + 1] or string.rep("\t", level + 1)) .. escape(child) .. "\n"
+			end
+		end
+		n = n + 1
+		frag[n] = indent .. "</" .. node.elem .. ">\n"
+	end
+	write(root, 0)
+	return table.concat(frag)
+end
+
+-- The build without PoB's own results, which the native engine does not read.
+function M._later.save(self, name)
+	local xml, compose = common.xml, common.xml.ComposeXML
+	local stats, extra, minion = self.displayStats, self.extraSaveStats, self.minionDisplayStats
+	local waits = M._later.tab == self.calcsTab
+	self.displayStats, self.extraSaveStats, self.minionDisplayStats, xml.ComposeXML = {}, {}, {}, M._later.compose
+	if waits then rawset(self.calcsTab, "calcsOutput", {}) end
+	local ok, text = pcall(self.SaveDB, self, name)
+	if waits then rawset(self.calcsTab, "calcsOutput", nil) end
+	self.displayStats, self.extraSaveStats, self.minionDisplayStats, xml.ComposeXML = stats, extra, minion, compose
+	if not ok then error(text, 0) end
+	return text
 end
 
 -- Replace the passive trees from a `<Tree>` section of build XML, leaving
@@ -1450,9 +1626,15 @@ M.overview_stat_catalog = function()
 end
 
 M._enemy = {
-	option = function(var)
+	known = {},
+	option = function(var, quick)
+		local known = M._enemy.known
+		if quick and known[var] then return known[var] end
 		for _, o in ipairs(M.list_config_options().options) do
-			if o.var == var then return o end
+			if o.var == var then
+				known[var] = o
+				return o
+			end
 		end
 	end,
 	campaign = function(level)
@@ -1524,7 +1706,8 @@ M._enemy = {
 			control:SelByValue(configTab.configSets[configTab.activeConfigSetId].input[var] or configTab:GetDefaultState(var), "val")
 		end
 	end,
-	summary = function()
+	-- `quick` leaves out the Impale sources, which take a calculation for each skill.
+	summary = function(quick)
 		local self = M._enemy
 		local configTab = build.configTab
 		local input = configTab.configSets[configTab.activeConfigSetId].input
@@ -1533,7 +1716,7 @@ M._enemy = {
 			for _, e in ipairs(o and o.list or {}) do out[#out + 1] = { val = e.val, label = e.label } end
 			return out
 		end
-		local bossOpt, penaltyOpt = self.option("enemyIsBoss"), self.option("resistancePenalty")
+		local bossOpt, penaltyOpt = self.option("enemyIsBoss", quick), self.option("resistancePenalty", quick)
 		local bossDefault = bossOpt and bossOpt.defaultState ~= null and bossOpt.defaultState or "None"
 		local penaltyDefault = penaltyOpt and tonumber(penaltyOpt.defaultState) or -60
 		local boss = input.enemyIsBoss or bossDefault
@@ -1607,10 +1790,11 @@ end
 -- The sidebar exactly as PoB renders it: rows carry PoB colour escapes
 -- (^7, ^xRRGGBB) which the UI parses. `h` is PoB's row height (6 = spacer).
 -- Rows with `hasBreakdown` accept `sidebar_breakdown { rowIndex }`.
-M.get_sidebar = function()
+M.get_sidebar = function(p)
 	ensureBuild()
 	local mainOut = build.calcsTab and build.calcsTab.mainOutput or {}
 	local minionOut = mainOut.Minion or {}
+	if p and p.native then M._later.sources = build end
 	local rows = array({})
 	for _, row in ipairs(build.controls.statBox.list) do
 		local rawValue = nil
@@ -1634,7 +1818,7 @@ M.get_sidebar = function()
 		}
 	end
 	local warnings = strArray(build.controls.warnings and build.controls.warnings.lines or {})
-	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(), rev = M._revision.now() }
+	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(p ~= nil and p.native == true), rev = M._revision.now() }
 end
 
 M.build_warnings = function()
@@ -5894,7 +6078,7 @@ end
 -- the build screen for the chosen skill (RefreshSkillSelectControls).
 local function groupSkills(group)
 	local skills = array({})
-	for i, activeSkill in ipairs(group.displaySkillList or {}) do
+	for i, activeSkill in ipairs(M._later.uninspected(group) or group.displaySkillList or {}) do
 		local ae = activeSkill.activeEffect
 		local ge = ae and ae.grantedEffect
 		local entry = { index = i }

@@ -225,10 +225,15 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, C
     let mut quiet = false;
     let mut spent = Duration::ZERO;
     loop {
-        let job = match next(&rx, work_left, quiet) {
+        let put_off = native.as_ref().is_some_and(|native| native.has_put_off());
+        let job = match next(&rx, work_left || put_off, quiet) {
             Next::Job(job) => job,
             Next::Idle => {
                 quiet = true;
+                if let Some(native) = native.as_ref().filter(|_| put_off) {
+                    native.finish_calculation(|m, p| engine.call(m, p));
+                    continue;
+                }
                 let t0 = Instant::now();
                 work_left = engine.idle_step();
                 spent += t0.elapsed();
@@ -257,6 +262,9 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, C
                 let _ = reply.send(res);
             }
             Job::Eval { code, reply } => {
+                if let Some(native) = &native {
+                    native.finish_calculation(|m, p| engine.call(m, p));
+                }
                 let _ = reply.send(engine.eval(&code));
             }
             Job::Shutdown => break,
