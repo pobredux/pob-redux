@@ -92,6 +92,7 @@
       cmp: null,
       heat: null,
       radii: phone.radii,
+      keystoneRadii: t?.keystoneRadii ?? [],
       unalloc: 1,
     };
   }

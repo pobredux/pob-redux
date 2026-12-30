@@ -1,7 +1,7 @@
 {
   "name": "pob-redux",
   "private": true,
-  "version": "0.9.71",
+  "version": "0.9.74",
   "description": "Path of Building for Path of Exile 1 and 2, rebuilt.",
   "type": "module",
   "license": "MIT",
@@ -29,29 +29,30 @@
     "check:plugins": "bun scripts/check-plugins.ts",
     "release:tag": "bun scripts/release.mjs",
     "regex:data": "bun scripts/regex-data.ts",
+    "timeless": "bun scripts/timeless.ts",
     "i18n:labels": "bun scripts/pob-labels.ts",
     "check:labels": "bun scripts/pob-labels.ts --check",
     "i18n": "paraglide-js compile --project ./project.inlang --output-structure locale-modules"
   },
   "dependencies": {
-    "@ai-sdk/openai-compatible": "^3.0.109",
+    "@ai-sdk/openai-compatible": "^3.0.112",
     "@tauri-apps/api": "~2.13.0",
     "@tauri-apps/plugin-clipboard-manager": "^2.5.0",
     "@tauri-apps/plugin-dialog": "^2.9.0",
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
-    "ai": "^7.1.15"
+    "ai": "^7.1.20"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "^3.5.1",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tauri-apps/cli": "~2.13.1",
     "@types/node": "^26.6.12",
-    "svelte": "^5.62.0",
-    "svelte-check": "^4.8.1",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
     "typescript": "^6.0.3",
-    "vite": "^8.4.4"
+    "vite": "^8.4.6"
   },
   "trustedDependencies": [
     "esbuild"

@@ -1084,7 +1084,7 @@
       onslotmenu={openSlotMenu}
       ondragitem={(event, slot, id) => dragItem(event, id, slot)}
       onactive={setSlotActive}
-      onitemhover={(event, id) => showTip(event, `i${id}`, () => engine.itemTooltip({ itemId: id }))}
+      onitemhover={(event, id, slot) => slotTip(event, slot, id)}
       ongemhover={(event, group, gem) => showTip(event, `g${group}:${gem}`, () => engine.gemTooltip(group, gem))}
       onleave={hideTip} />
   {/if}

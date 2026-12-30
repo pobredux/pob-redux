@@ -25,6 +25,7 @@ use tauri::{AppHandle, Manager};
 use tokio::sync::{oneshot, watch};
 
 use crate::tools::{defs, dispatch, JsonObject, ToolContext, ToolError};
+use crate::threads::{load_images, Image, ImageRef};
 use which::Launch;
 pub(crate) use which::restore_host_env;
 
@@ -647,12 +648,17 @@ pub async fn agent_send(
     on_event: Channel<AgentEvent>,
     localize: Option<bool>,
     earlier: Option<String>,
+    images: Option<Vec<ImageRef>>,
+    earlier_images: Option<Vec<ImageRef>>,
 ) -> Result<String, String> {
     let s = self::session(&app, &session)?;
+    let images = load_images(&app, &images.unwrap_or_default())?;
+    // A deleted earlier image must not block the new message.
+    let past: Vec<Image> = earlier_images.unwrap_or_default().iter().filter_map(|r| load_images(&app, std::slice::from_ref(r)).ok()).flatten().collect();
     let mut proc = s.proc.lock().await;
     let stop = s.stop.subscribe();
     s.gate.begin(on_event, localize.unwrap_or(false));
-    let out = run_turn(&s, &mut proc, &text, earlier.as_deref().unwrap_or(""), stop).await;
+    let out = run_turn(&s, &mut proc, &text, earlier.as_deref().unwrap_or(""), images, past, stop).await;
     s.gate.end();
     match out {
         Ok(Outcome::Done) => Ok("done".into()),
@@ -676,13 +682,17 @@ fn opening(cli: Cli, resumable: bool, earlier: &str, text: &str) -> String {
     }
 }
 
-async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, earlier: &str, stop: watch::Receiver<u64>) -> Result<Outcome, String> {
+async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, earlier: &str, mut images: Vec<Image>, past: Vec<Image>, stop: watch::Receiver<u64>) -> Result<Outcome, String> {
     if s.restart.swap(false, Ordering::Relaxed) {
         *proc = None;
     }
     let mut text = text.to_string();
     if proc.is_none() {
-        text = opening(s.cli, s.resume.lock().unwrap().is_some(), earlier, &text);
+        let resumable = s.resume.lock().unwrap().is_some();
+        text = opening(s.cli, resumable, earlier, &text);
+        if !(s.cli == Cli::Claude && resumable) {
+            images = past.into_iter().chain(images).collect();
+        }
         *proc = Some(match (s.cli, s.cli.acp(&s.launch)) {
             (_, Some(spec)) => Proc::Acp(acp::Proc::start(spec, s, &s.launch, s.gate.names()).await?),
             (Cli::Codex, None) => Proc::Codex(codex::Proc::start(s, &s.launch).await?),
@@ -690,9 +700,9 @@ async fn run_turn(s: &Arc<Session>, proc: &mut Option<Proc>, text: &str, earlier
         });
     }
     match proc.as_mut() {
-        Some(Proc::Claude(p)) => p.turn(s, &text, stop).await,
-        Some(Proc::Codex(p)) => p.turn(s, &text, stop).await,
-        Some(Proc::Acp(p)) => p.turn(s, &text, stop).await,
+        Some(Proc::Claude(p)) => p.turn(s, &text, &images, stop).await,
+        Some(Proc::Codex(p)) => p.turn(s, &text, &images, stop).await,
+        Some(Proc::Acp(p)) => p.turn(s, &text, &images, stop).await,
         None => unreachable!(),
     }
 }

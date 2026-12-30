@@ -14,6 +14,8 @@ import {
   type ModelInfo,
   type ProviderStatus,
 } from "$lib/ai/providers";
+import { attach, attachmentNote, imageRefs, isBuildFile, MAX_FILES, readAttachment, removeAttachment, type Attachment } from "$lib/ai/attachments";
+import { describeMentions, type Mention, type MentionName } from "$lib/ai/mentions";
 import { GameTermBridge } from "$lib/ai/game-terms";
 import { gameLocale } from "$lib/state/game-locale.svelte";
 import { unlessStopped } from "$lib/stoppable";
@@ -126,6 +128,7 @@ interface ThreadData {
   turns: Turn[];
   history: ModelMessage[];
   input: string;
+  files?: Attachment[];
   usage: ChatStore["usage"];
   contextUse: ChatStore["contextUse"];
   allowWrites: boolean;
@@ -164,6 +167,13 @@ export function quickTitle(text: string): string {
   return flat.length > QUICK_TITLE ? `${flat.slice(0, QUICK_TITLE).trimEnd()}…` : flat;
 }
 
+/** A message typed while a reply was running, sent when it ends. */
+export interface QueuedMessage {
+  id: number;
+  text: string;
+  files: Attachment[];
+}
+
 /** Everything a conversation needs to carry on in another window. */
 interface ChatSnapshot {
   thread: ThreadMeta;
@@ -173,6 +183,7 @@ interface ChatSnapshot {
   history: ModelMessage[];
   agent: string | null;
   input: string;
+  files: Attachment[];
   error: string | null;
   notice: string | null;
   canContinue: boolean;
@@ -276,7 +287,7 @@ export function lookupSite(turn: Pick<ToolTurn, "name" | "args">): string {
 
 export type Turn =
   /** `mark` is the history length before this message, so rewinding to it is exact. */
-  | { kind: "user"; text: string; mark: number; to?: { provider: string; model: string }; spoken?: boolean }
+  | { kind: "user"; text: string; mark: number; to?: { provider: string; model: string }; spoken?: boolean; files?: Attachment[] }
   | { kind: "assistant"; text: string }
   | ToolTurn;
 
@@ -293,6 +304,9 @@ type AgentEvent =
 
 /** Characters of earlier conversation a new CLI session is given. */
 const MAX_CARRIED_CHARS = 12_000;
+/** Earlier images a new CLI session is given. */
+const MAX_CARRIED_IMAGES = 5;
+const ATTACHED = "attachment:";
 
 /** Extract a human-readable provider error message from a JSON `responseBody`, if present. */
 function extractProviderMessage(detail: string): string | null {
@@ -369,6 +383,24 @@ class ChatStore {
   titling = $state<string | null>(null);
   turns = $state<Turn[]>([]);
   input = $state("");
+  /** Files on the message being written. */
+  files = $state<Attachment[]>([]);
+  attaching = $state(0);
+  attachError = $state<string | null>(null);
+  queue = $state<QueuedMessage[]>([]);
+  private names = $state.raw<MentionName[]>([]);
+  private namesFor = "";
+  /** Everything @ can name, with its name in the interface language. */
+  mentions = $derived<Mention[]>(
+    this.names.map((n) => ({
+      ...n,
+      label: n.kind === "unique" ? gameLocale.unique(n.name) : n.kind === "keystone" || n.kind === "notable" ? gameLocale.passive(n.name) : gameLocale.gem(n.name),
+    })),
+  );
+  private queued = 0;
+  /** Whether a model reads images, for providers whose model list does not say. */
+  private probed = $state<Record<string, boolean | null>>({});
+  private probes = new Map<string, Promise<void>>();
   busy = $state(false);
   error = $state<string | null>(null);
   provider = $state("claude");
@@ -474,6 +506,113 @@ class ChatStore {
 
   get isAgent() {
     return this.current?.kind === "agent";
+  }
+
+  /** Whether the chosen model reads images; null when nobody says. */
+  get readsImages(): boolean | null {
+    return this.models.find((x) => x.id === this.model)?.images ?? this.probed[`${this.provider}/${this.model}`] ?? null;
+  }
+
+  get imagesBlocked() {
+    return this.readsImages === false && this.files.some((f) => f.kind === "image");
+  }
+
+  get canSend() {
+    return (!!this.input.trim() || this.files.length > 0) && !this.attaching && !this.imagesBlocked;
+  }
+
+  async loadMentions() {
+    const key = `${game.current}:${build.tree?.treeVersion ?? ""}`;
+    if (this.namesFor === key || !build.loaded) return;
+    this.namesFor = key;
+    try {
+      const { names } = await engine.mentionNames();
+      if (this.namesFor === key) this.names = names;
+    } catch (e) {
+      if (this.namesFor === key) this.namesFor = "";
+      console.warn("mention names failed", e);
+    }
+  }
+
+  async probeImages() {
+    if (this.readsImages !== null) return;
+    const { provider, model } = this;
+    const key = `${provider}/${model}`;
+    let probe = this.probes.get(key);
+    if (!probe) {
+      probe = invoke<boolean | null>("ai_model_images", { provider, model })
+        .catch(() => null)
+        .then((reads) => void (this.probed[key] = reads));
+      this.probes.set(key, probe);
+    }
+    await probe;
+  }
+
+  /** Add pasted files, or picked and dropped paths, to the message being written. */
+  async addFiles(sources: (File | string)[]) {
+    this.attachError = null;
+    const thread = this.thread;
+    for (const source of sources) {
+      if (this.files.length + this.attaching >= MAX_FILES) {
+        this.attachError = m.chat_attach_limit({ count: MAX_FILES });
+        break;
+      }
+      this.attaching++;
+      try {
+        const file = await attach(thread, source);
+        if (this.thread.id === thread.id) this.files = [...this.files, file];
+        else void removeAttachment(thread, file.file).catch(() => {});
+      } catch (e) {
+        this.attachError = m.chat_attach_failed({ error: e instanceof Error ? e.message : String(e) });
+      } finally {
+        this.attaching--;
+      }
+    }
+  }
+
+  removeFile(file: string) {
+    this.files = this.files.filter((f) => f.file !== file);
+    this.attachError = null;
+    void removeAttachment(this.thread, file).catch(() => {});
+  }
+
+  /** Take a waiting message back into the composer. */
+  editQueued(id: number) {
+    const item = this.queue.find((q) => q.id === id);
+    if (!item) return;
+    this.queue = this.queue.filter((q) => q.id !== id);
+    this.restoreDraft([item]);
+  }
+
+  dropQueued(id: number) {
+    const item = this.queue.find((q) => q.id === id);
+    this.queue = this.queue.filter((q) => q.id !== id);
+    for (const f of item?.files ?? []) void removeAttachment(this.thread, f.file).catch(() => {});
+  }
+
+  enqueue(text: string, files: Attachment[] = []) {
+    this.queue = [...this.queue, { id: ++this.queued, text, files }];
+  }
+
+  private restoreDraft(items: QueuedMessage[]) {
+    this.input = [...items.map((q) => q.text), this.input].filter((t) => t.trim()).join("\n\n");
+    this.files = [...items.flatMap((q) => q.files), ...this.files];
+  }
+
+  /** Give waiting messages back rather than sending them after a reply that failed or was stopped. */
+  private unqueue() {
+    if (!this.queue.length) return;
+    const items = this.queue;
+    this.queue = [];
+    this.restoreDraft(items);
+  }
+
+  private async sendQueued() {
+    if (this.busy || !this.queue.length) return;
+    if (this.error) return this.unqueue();
+    const [next, ...rest] = this.queue;
+    this.queue = rest;
+    await this.send({ text: next.text, files: next.files });
   }
 
   get efforts(): Effort[] {
@@ -649,6 +788,7 @@ class ChatStore {
       history: this.history,
       agent: this.agent,
       input: this.input,
+      files: this.files,
       error: this.error,
       notice: this.notice,
       canContinue: this.canContinue,
@@ -676,6 +816,7 @@ class ChatStore {
     this.history = s.history;
     this.agent = s.agent;
     this.input = s.input;
+    this.files = s.files ?? [];
     this.error = s.error;
     this.notice = s.notice;
     this.canContinue = s.canContinue;
@@ -788,6 +929,7 @@ class ChatStore {
     this.clear();
     this.thread = meta;
     this.input = data?.input ?? "";
+    this.files = data?.files ?? [];
     this.resume = data?.resume ?? null;
     this.resumeProvider = data?.resumeProvider ?? null;
     if (!data) return;
@@ -813,7 +955,7 @@ class ChatStore {
         this.resumeProvider = this.provider;
       }
     }
-    const first = this.turns.find((t) => t.kind === "user")?.text ?? "";
+    const first = this.firstMessage();
     const meta: ThreadMeta = {
       ...this.thread,
       title: this.thread.title || quickTitle(first),
@@ -826,6 +968,7 @@ class ChatStore {
       turns: this.turns,
       history: this.history,
       input: this.input,
+      files: this.files,
       usage: this.usage,
       contextUse: this.contextUse,
       allowWrites: this.allowWrites,
@@ -838,6 +981,11 @@ class ChatStore {
     await invoke("thread_save", { game: meta.game, id: meta.id, meta: JSON.stringify(meta), data: JSON.stringify(data) }).catch((e) =>
       console.error("thread save failed", e),
     );
+  }
+
+  private firstMessage(): string {
+    const first = this.turns.find((t) => t.kind === "user");
+    return first?.text || (first?.files ?? []).map((f) => f.name).join(", ");
   }
 
   private async afterRun() {
@@ -940,7 +1088,7 @@ class ChatStore {
 
   /** Ask the model in use for a short title, in the background, once per thread. */
   private async writeTitle(id: string) {
-    const first = this.turns.find((t) => t.kind === "user")?.text;
+    const first = this.firstMessage();
     if (this.titling || !first) return;
     // Antigravity spawns a dedicated worker process per session; keep quickTitle to avoid extra worker churn.
     if (this.provider === "antigravity") {
@@ -1263,6 +1411,9 @@ class ChatStore {
 
   private clear() {
     this.turns = [];
+    this.files = [];
+    this.queue = [];
+    this.attachError = null;
     this.history = [];
     this.active.clear();
     this.elided = 0;
@@ -1287,6 +1438,7 @@ class ChatStore {
       fn(false);
     }
     this.busy = false;
+    this.unqueue();
   }
 
   /** A short snapshot of the open build, refreshed each turn. */
@@ -1333,9 +1485,13 @@ class ChatStore {
     return new GameTermBridge(await gameLocale.forAssistant(), game.current, locale.current);
   }
 
-  private async message(text: string): Promise<{ terms: GameTermBridge; content: string }> {
+  private async message(text: string, files: Attachment[]): Promise<{ terms: GameTermBridge; content: string }> {
     const terms = await this.bridge();
-    return { terms, content: terms.message(text, await this.context()) };
+    if (text.includes("@")) await this.loadMentions();
+    const tagged = describeMentions(text, this.mentions);
+    for (const tool of tagged.tools) this.active.add(tool);
+    const note = await attachmentNote(this.thread, files);
+    return { terms, content: terms.message(text, await this.context()) + tagged.note + note };
   }
 
   /** The wait before a run, under an abort that stop() can cancel; null when it did. */
@@ -1353,10 +1509,19 @@ class ChatStore {
     }
   }
 
-  async send(opts: { spoken?: boolean } = {}) {
-    const text = this.input.trim();
+  /** Send the composer, or `text` and `files` when given, which leaves the composer alone. During a reply the message waits. */
+  async send(opts: { spoken?: boolean; text?: string; files?: Attachment[] } = {}) {
+    const own = opts.text !== undefined;
+    if (!own && !this.canSend) return;
+    const text = (opts.text ?? this.input).trim();
+    const files = own ? (opts.files ?? []) : this.files;
     const threadId = this.thread.id;
-    if (!text || this.busy || this.deletingThreads.has(threadId)) return;
+    if ((!text && !files.length) || this.deletingThreads.has(threadId)) return;
+    if (this.busy) {
+      this.enqueue(text, files);
+      if (!own) this.clearDraft();
+      return;
+    }
     // A send during warm-up waits for it; the composer button is disabled
     // meanwhile, but a boot-time message must not be lost.
     if (this.warming) await this.warming;
@@ -1364,33 +1529,79 @@ class ChatStore {
     // A new message keeps whatever the last reply changed.
     this.experiment = null;
     this.undoWarning = null;
-    this.input = "";
+    if (!own) this.clearDraft();
     this.error = null;
     this.notice = null;
     this.canContinue = false;
     const resumed = this.isAgent && !this.agent && this.canResume;
     const earlier = this.isAgent ? this.transcript() : "";
-    this.turns = [...this.turns, { kind: "user", text, mark: this.history.length, to: { provider: this.provider, model: this.model }, spoken: opts.spoken || undefined }];
+    this.turns = [...this.turns, { kind: "user", text, mark: this.history.length, to: { provider: this.provider, model: this.model }, spoken: opts.spoken || undefined, files: files.length ? files : undefined }];
     const ask = opts.spoken ? `${text}\n\n${spokenNote()}` : text;
     if (this.isAgent) {
-      await this.runAgent(ask, earlier, resumed);
+      await this.runAgent(ask, earlier, files, resumed);
+      this.afterReply();
       return;
     }
-    const ready = await this.prepare(() => this.message(ask));
-    if (!ready) return;
+    const ready = await this.prepare(() => this.message(ask, files));
+    if (!ready) return this.afterReply();
     this.terms = ready.value.terms;
     // The snapshot rides with the question rather than the instructions, so the
     // cached prefix stays byte-identical between turns.
-    this.history.push({ role: "user", content: ready.value.content });
+    const images = files.filter((f) => f.kind === "image");
+    if (files.some((f) => f.kind === "text" && !isBuildFile(f.name))) this.active.add("read_local_file");
+    this.history.push({
+      role: "user",
+      content: images.length
+        ? [...images.map((f) => ({ type: "file" as const, mediaType: f.mime, data: ATTACHED + f.file })), { type: "text" as const, text: ready.value.content }]
+        : ready.value.content,
+    });
     await this.route(text);
     if (ready.abort.signal.aborted) return;
     await this.run(ready.abort);
+    this.afterReply();
+  }
+
+  // Deferred so a caller that awaited the reply still finds it as the last turn.
+  private afterReply() {
+    setTimeout(() => void this.sendQueued());
+  }
+
+  private clearDraft() {
+    this.input = "";
+    this.files = [];
+    this.attachError = null;
+  }
+
+  /** The history with its images read from disk; the saved history only names them. */
+  private async withImages(cache: Map<string, string | null>): Promise<ModelMessage[]> {
+    if (this.turns.some((t) => t.kind === "user" && t.files?.some((f) => f.kind === "image"))) await this.probeImages();
+    const readable = this.readsImages !== false;
+    const out: ModelMessage[] = [];
+    for (const msg of this.history) {
+      if (msg.role !== "user" || typeof msg.content === "string") {
+        out.push(msg);
+        continue;
+      }
+      const content = [];
+      for (const part of msg.content) {
+        if (part.type !== "file" || typeof part.data !== "string" || !part.data.startsWith(ATTACHED)) {
+          content.push(part);
+          continue;
+        }
+        const file = part.data.slice(ATTACHED.length);
+        if (readable && !cache.has(file)) cache.set(file, await readAttachment(this.thread, file).catch(() => null));
+        const data = cache.get(file);
+        content.push(data ? { ...part, data } : { type: "text" as const, text: "[An attached image is not available to this model.]" });
+      }
+      out.push({ ...msg, content });
+    }
+    return out;
   }
 
   /** The visible conversation as plain text, for a new CLI session to pick up from. */
   private transcript(upTo = this.turns.length): string {
     const lines = this.turns.slice(0, upTo).flatMap((t) =>
-      t.kind === "user" ? [`User: ${t.text}`] : t.kind === "assistant" ? [`You: ${t.text}`] : [],
+      t.kind === "user" ? [`User: ${t.text}${t.files?.length ? `\n(Attached: ${t.files.map((f) => (f.kind === "image" ? f.name : `${f.name} at ${f.path}`)).join("; ")})` : ""}`] : t.kind === "assistant" ? [`You: ${t.text}`] : [],
     );
     if (!lines.length) return "";
     let text = lines.join("\n\n");
@@ -1416,7 +1627,7 @@ class ChatStore {
   }
 
   /** One message through Claude Code or Codex. The CLI runs the loop; tools arrive as events. */
-  private async runAgent(text: string, earlier: string, resumed = false): Promise<void> {
+  private async runAgent(text: string, earlier: string, files: Attachment[], resumed = false): Promise<void> {
     this.busy = true;
     this.startedAt = Date.now();
     const run = ++this.agentRun;
@@ -1509,10 +1720,21 @@ class ChatStore {
         }
       };
       // The agent prepends the earlier turns itself when it has to start a new conversation.
-      const { terms, content } = await this.message(text);
+      const { terms, content } = await this.message(text, files);
       if (abort.signal.aborted) return;
       this.terms = terms;
-      await invoke<string>("agent_send", { session, text: content, earlier, onEvent: channel, localize: terms.enabled });
+      let asked = this.turns.length - 1;
+      while (asked > 0 && this.turns[asked].kind !== "user") asked--;
+      const past = this.readsImages === false ? [] : this.turns.slice(0, asked).flatMap((t) => (t.kind === "user" ? (t.files ?? []) : []));
+      await invoke<string>("agent_send", {
+        session,
+        text: content,
+        earlier,
+        images: imageRefs(this.thread, files),
+        earlierImages: imageRefs(this.thread, past).slice(-MAX_CARRIED_IMAGES),
+        onEvent: channel,
+        localize: terms.enabled,
+      });
       flushText();
     } catch (e) {
       flushText();
@@ -1525,7 +1747,7 @@ class ChatStore {
         let asked = this.turns.length - 1;
         while (asked > 0 && this.turns[asked].kind !== "user") asked--;
         this.turns = this.turns.slice(0, asked + 1);
-        return await this.runAgent(text, this.transcript(asked));
+        return await this.runAgent(text, this.transcript(asked), files);
       }
       this.error = String(e);
       this.lastErrorDetail = describeError(e);
@@ -1598,15 +1820,22 @@ class ChatStore {
    * being replaced.
    */
   rewindTo(index: number) {
+    const turn = this.dropFrom(index);
+    if (!turn) return;
+    this.input = turn.text;
+    this.files = turn.files ?? [];
+  }
+
+  private dropFrom(index: number) {
     const turn = this.turns[index];
-    if (turn?.kind !== "user" || this.busy) return;
+    if (turn?.kind !== "user" || this.busy) return null;
     this.stop();
     // A CLI keeps its own history, so start a new one that carries only the kept turns.
     this.closeAgent();
-    this.input = turn.text;
     this.turns = this.turns.slice(0, index);
     this.history = this.history.slice(0, turn.mark);
     this.error = null;
+    return turn;
   }
 
   /**
@@ -1621,6 +1850,7 @@ class ChatStore {
     if (!ready) return;
     this.terms = ready.value;
     await this.run(ready.abort);
+    this.afterReply();
   }
 
   /** Send the last message again, dropping whatever it produced. */
@@ -1628,8 +1858,8 @@ class ChatStore {
     if (this.busy) return;
     for (let i = this.turns.length - 1; i >= 0; i--) {
       if (this.turns[i].kind === "user") {
-        this.rewindTo(i);
-        await this.send();
+        const turn = this.dropFrom(i);
+        if (turn) await this.send({ text: turn.text, files: turn.files, spoken: turn.spoken });
         return;
       }
     }
@@ -1709,6 +1939,7 @@ class ChatStore {
       // A small model sometimes ends its turn on "I'll do X now" without doing
       // X. One nudge per run turns that into the call.
       let nudged = false;
+      const images = new Map<string, string | null>();
 
       for (let step = 0; step < MAX_STEPS; step++) {
         this.compactHistory();
@@ -1720,7 +1951,7 @@ class ChatStore {
           providerOptions,
           // v7 takes the system prompt here, not as a message.
           instructions: { role: "system", content: instructions },
-          messages: this.history,
+          messages: await this.withImages(images),
         });
 
         let at = -1;
@@ -1921,7 +2152,7 @@ class ChatStore {
     let from = this.turns.length - 1;
     while (from > 0 && this.turns[from].kind !== "user") from--;
     const turns = this.turns.slice(Math.max(0, from)).map((t) => {
-      if (t.kind === "user") return { user: t.text };
+      if (t.kind === "user") return { user: t.text, files: t.files?.map((f) => f.name) };
       if (t.kind === "assistant") return { assistant: t.text };
       return { tool: t.name, status: t.status, args: compact(t.args, 600), result: t.error ? undefined : compact(t.result), error: t.error };
     });

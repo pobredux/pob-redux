@@ -387,7 +387,7 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   `"up to" notable`, `cold|fire`, `(cold|fire).damage`, or `oil: amber` for anoint recipes; a comma means or, as in `area, stun`;
   a word found nowhere on the tree falls back to typos, initials and short forms: `atack`, `aoe`, `dmg`; matches keep their colour and get a pink ring while the rest of the tree turns grey, except the build's own nodes and paths; the x in the box clears it, as in the search boxes on the other tabs); three view icons: centre on the
   class start (h), centre on the ascendancy ring (a; greyed out until an ascendancy is chosen) and
-  **Fit** (f); **Undo**, **Redo**; the tree link menu (**Import link** for a pathofexile.com tree URL,
+  **Fit** (f); **Undo**, **Redo**; the last-change chip (shows the latest allocation, removal or weapon-set move with its node icon and opens the session history list with jump-to-node, expandable multi-node steps, stat deltas and **Clear**); the tree link menu (**Import link** for a pathofexile.com tree URL,
   **Export link**); **Stat differences** (Ctrl+D); **Power** (p) with **Report** (r); the unallocated
   nodes menu (u cycles it): **All nodes**, **Fade unallocated** or **Hide unallocated**. It hides or fades
   the nodes, lines and group art that this tree and the compared tree do not use. Hidden nodes show no
@@ -400,15 +400,24 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   Offence/Defence, a third click goes back to both together, and **per point** / **node** picks which value the columns
   show. More rows load as you scroll. **Anointable**
   lists only notables that can be anointed.
-- PoE1 only: **Timeless** opens the timeless jewel search (jewel, conqueror, socket, weighted
-  passives, **Search**, then copy or trade the best seeds). The setup is saved with the build, and
-  the results stay until another build opens. Click a result row to pick it, Ctrl-click to pick
-  more, Shift-click for a run; **Clear selection** drops the picks. **Trade** searches the picked
-  seeds, or the top 10 when none are picked, and picks them; pressed again it reads **Trade next**
-  and searches the same number of seeds that follow. **Add** on a result row, or a double-click on it, adds
-  that seed's jewel to the items; with **Socket the jewel** ticked it also goes into the searched
-  socket if that socket is allocated. On a seed already added, the button reads **Socket** and puts
-  that jewel back in the socket, so you can switch between seeds on the tree.
+- **Timeless** opens the timeless jewel search in both games. It reads left to right: the setup, the best seeds, and
+  the chosen seed. On the left, pick the **Jewel**, the **Socket** and the **Conqueror**, then **What to rank seeds by**.
+  **Damage**, **Survival** and **Both** measure what each effect of the jewel gives this build, then rank every seed by
+  it; they need the socket allocated. **My weights** ranks seeds by the effects you tick and the weights you set, and
+  works in any socket. In the other modes, tick an effect under **Must have** to require it, with **at least** a number
+  of times. **Find seeds** starts the search.
+- In the timeless search, **Best seeds** shows the exact change in damage and survival against what is in the socket.
+  The jewel there now is the first row, marked **In this socket now**. Seeds that do the same thing share one row.
+  **Trade** searches the best seeds in batches (Ctrl-click rows to choose them), and **Copy seeds** copies them.
+- On the right of the timeless search, the map and the list show what the chosen seed changes; hovering a Notable on
+  the map shows its new stats. Type a number in **Seed** to check a jewel you already have. **Add to items** puts that
+  seed's jewel in the items, and **Put in socket** also puts it in the socket, replacing the jewel there; the socket
+  must be allocated. For Undying Hate you can also set up to two **Desecrated** modifiers. The setup is saved with the
+  build.
+- In PoE1 the timeless search also covers the Abyss jewels: Festering Vengeance, Extinguishing Grasp, Baleful Dominion,
+  Destructive Aspiration and Reclaimed Malevolence. They have no radius: each seed picks the passives it changes around
+  the socket. Reclaimed Malevolence changes the allocated path from its socket to the class start and one Notable of
+  the ascendancy, so its socket must be allocated.
 - Tree versions: a tree on an older version shows a banner with **Convert this tree** (and **Convert all** when the
   build has several trees); converting keeps the old tree as a separate entry in the tree dropdown. In
   PoE2, when the next patch's tree is out as a preview, a tree on the current version shows a banner with
@@ -498,12 +507,16 @@ row has **Manage spectres…** (or **Manage beasts…**), which opens the build'
 from the left list, remove them from the right, then **Save**. A gem can only use a monster that is
 in the library. The gem adder
 ("Add a gem…") lists every gem that matches, with a **Valid only** toggle (on by default) that hides
-supports that cannot apply to the group's skill, and an order select: **By name**, or **By Full DPS**,
+supports that cannot apply to the group's skill, and an order select: **By name**, in PoE2 **By uncut gem level**
+(earliest gems first), or **By Full DPS**,
 **By Poison DPS** and the other "Sort by" stats, which scores each gem for the selected skill and
 shows the change with its percentage. Picking a stat there also sets the toolbar's "Sort by" stat. The
 gem table's worth column shows the same percentage. Hovering a gem in the list shows its tooltip at
 the level and quality it would be added at, then "Selecting this gem will give you:" with the stat
-changes, as in PoB; a support that cannot apply says so at the bottom. The toolbar's support filters
+changes, as in PoB; a support that cannot apply says so at the bottom. In PoE2 each row ends with the lowest uncut gem
+that makes it, such as "Uncut Skill Gem (Level 9)"; lineage supports say Lineage, and gems nothing cuts say active or
+support. The tooltip repeats the uncut gem with the level and attributes the gem needs at that level, or the level an
+uncut support gem starts to drop at. The toolbar's support filters
 (support type, legacy gems) also apply to it. It lists the supports that can apply to the group's skill first, then active gems (for meta gems and
 gem swaps), then supports that cannot apply; an empty group lists active gems first. In a group with a
 meta skill, the skills it can hold sort with the supports, and "Valid only" hides the rest. A group
@@ -579,7 +592,11 @@ to fit the gems, and picks the item's **Imbued support** (one per item; set Sock
   the item first: pick a variant, then **Add to build** without equipping, or choose a slot and
   **Add & equip**.
 - Clicking an item opens its detail in place of the database; the close button brings the database back. The detail
-  has quality, item level, prefixes and suffixes with tiers and rolls, modifiers, sockets, runes, anoints, corruption and more. Its header has **Save as
+  has quality, item level, prefixes and suffixes with tiers and rolls, modifiers, sockets, runes, anoints, corruption and more. In PoE2 it also has: **Base** on a unique that can be
+  Runeforged or Runemastered; **Catalyst** on jewels as well as rings and amulets; **Sanctify…** on a rare that is not corrupted
+  (a slider per modifier, 78% to 122%, and **Remove sanctification**); and **Vaal Unique Modifier…** on a unique, which adds one
+  of the Vaal modifiers or puts it in place of a modifier you pick, and marks the item corrupted. The game does not say which
+  unique can roll which Vaal modifier, so the list shows them all. Its header has **Save as
   template**, **Buy similar**, and a pop-out icon that opens the item in its own window. While that
   window is open, it switches to each item you click, equip or add. An equipped item has **Find
   upgrades on trade…**.
@@ -895,7 +912,8 @@ nothing until it closes.
   Each provider has an on/off switch; the app never starts a provider that is off and shows it as Off.
   Ollama, llama.cpp, OpenRouter and OpenAI-compatible have an Address and an API key (required for
   OpenRouter, optional for the others); OpenAI-compatible needs an Address
-  (the base URL, usually ending in /v1) before it lists models. Claude Code or Codex signed in with an
+  (the base URL, usually ending in /v1) before it lists models. An http:// address only works for this
+  computer or the local network; any other server needs https://, here and in Experimental. Claude Code or Codex signed in with an
   API key shows a warning, since its use is then billed as API credit rather than the user's Claude or
   ChatGPT plan; **Sign in with your plan** opens a terminal to sign in with the plan instead. Claude
   Code uses an `ANTHROPIC_API_KEY` in its environment even after a plan sign-in, so then the warning says
@@ -931,7 +949,13 @@ for changes; Supervised asks before each change. Every web lookup asks first. Af
 changed the build, a bar shows the stat changes with **Keep** and **Undo**. The assistant can start a new
 build with a class and ascendancy while another is open; it asks first only if that build has unsaved
 changes, and Undo brings it back. Enter sends,
-Shift+Enter adds a line, "/" lists the tools. With voice input on, the microphone button records;
+Shift+Enter adds a line, "/" lists the tools. Typing "@" and part of a name lists matching uniques, skill and support
+gems, keystones and notables; picking one tags it in the message ("@Kaom's Heart"). The paperclip button attaches
+images and text files (build files, loot filters, notes), up to 8 per message; pasting a screenshot or dropping files on
+the panel does the same. Attached files go to the chosen provider with the message, stay with the thread and are deleted
+with it; if the model cannot read images, the composer says so. A message written while a reply is running waits as
+**Next** above the box and is sent when the reply ends; click it to edit it. If the reply is stopped or fails, waiting
+messages go back into the box. With voice input on, the microphone button records;
 while it listens the box shows a live waveform, a timer and **Cancel** (Esc). With the wake word on,
 "Hey Redux" and a question sends it hands-free, even with the game focused (when it wakes on other
 speech, nothing is sent; a non-empty transcript with no wake token anywhere is learned as not the

@@ -11,6 +11,7 @@ use super::rpc::Conn;
 use super::which::Launch;
 use super::{AgentEvent, AgentStatus, Outcome, Session};
 use crate::ai::ModelInfo;
+use crate::threads::Image;
 
 const SERVER: &str = "pobredux";
 const TOKEN_ENV: &str = "POB_REDUX_MCP_TOKEN";
@@ -117,6 +118,7 @@ pub(crate) async fn models(launch: &Launch) -> Result<Vec<ModelInfo>, String> {
                 id,
                 note: None,
                 unavailable: false,
+                images: m["inputModalities"].as_array().map(|l| l.iter().any(|x| x == "image")),
             })
         })
         .collect())
@@ -212,11 +214,13 @@ impl Proc {
         AgentEvent::Usage { input: d[0], output: d[1], cache_read: d[2], cache_write: d[3] }
     }
 
-    pub async fn turn(&mut self, s: &Session, text: &str, mut stop: watch::Receiver<u64>) -> Result<Outcome, String> {
+    pub async fn turn(&mut self, s: &Session, text: &str, images: &[Image], mut stop: watch::Receiver<u64>) -> Result<Outcome, String> {
         let cfg = s.config();
+        let mut input: Vec<Value> = images.iter().map(|i| json!({ "type": "image", "url": format!("data:{};base64,{}", i.mime, i.data) })).collect();
+        input.push(json!({ "type": "text", "text": text }));
         let mut params = json!({
             "threadId": self.thread,
-            "input": [{ "type": "text", "text": text }],
+            "input": input,
             "model": cfg.model,
             "environments": [],
         });

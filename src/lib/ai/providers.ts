@@ -50,6 +50,8 @@ export interface ModelInfo {
   note?: string | null;
   /** True when the provider blocks this model over this integration. */
   unavailable?: boolean;
+  /** Whether the model reads images; missing when the provider does not say. */
+  images?: boolean;
 }
 
 export const listProviders = (refresh = false, only?: string, skip: string[] = []) =>

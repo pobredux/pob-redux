@@ -1,0 +1,29 @@
+From 9e5aa11d113cccffdc41e3c088820ca402657fed Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 08:53:15 -0800
+Subject: [PATCH] Read reduced values on Abyss timeless jewels as positive
+ numbers
+
+The jewel data stores them as negative numbers, so the lines read
+"-19% reduced" and gave the opposite effect or none.
+---
+ src/Classes/PassiveSpec.lua | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Classes/PassiveSpec.lua b/src/Classes/PassiveSpec.lua
+index 18f9523..25c385a 100644
+--- a/src/Classes/PassiveSpec.lua
++++ b/src/Classes/PassiveSpec.lua
+@@ -1287,7 +1287,8 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
+ 						end
+ 						for statIndex, statLine in ipairs(changedNode.sd) do
+ 							for statKey, statMod in pairs(changedNode.stats) do
+-								statLine = replaceHelperFunc(statLine, statKey, statMod, component.rolls[statMod.index])
++								local _, _, roll = data.getAbyssJewelComponentRoll(component, changedNode, statMod.index)
++								statLine = replaceHelperFunc(statLine, statKey, statMod, roll)
+ 							end
+ 							self:NodeAdditionOrReplacementFromString(node, (replacesNode and "" or " \n") .. statLine, replacesNode and statIndex == 1)
+ 						end
+-- 
+2.56.1.windows.2
+

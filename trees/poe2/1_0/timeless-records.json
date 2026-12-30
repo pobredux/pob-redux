@@ -1,0 +1,40 @@
+{
+  "source": "https://gist.github.com/vaisest/fc25fb8c7f139db095bd4f49196eaeb3",
+  "hidden": [
+    { "jewel": "kalguur", "seed": 5998, "socket": 26725, "value": 12545 },
+    { "jewel": "kalguur", "seed": 5998, "socket": 60735, "value": 32675 },
+    { "jewel": "kalguur", "seed": 5998, "socket": 61834, "value": -21986 },
+    { "jewel": "kalguur", "seed": 5998, "socket": 7960, "value": -7487 },
+    { "jewel": "kalguur", "seed": 5998, "socket": 55190, "value": -32132 },
+    { "jewel": "kalguur", "seed": 5998, "socket": 26196, "value": 3179 },
+    { "jewel": "abyss", "seed": 20173, "socket": 60735, "value": 29315 },
+    { "jewel": "abyss", "seed": 15242, "socket": 60735, "value": 9986 },
+    { "jewel": "abyss", "seed": 13908, "socket": 60735, "value": -1992 },
+    { "jewel": "abyss", "seed": 18204, "socket": 60735, "value": 19337 },
+    { "jewel": "abyss", "seed": 27832, "socket": 60735, "value": -11101 },
+    { "jewel": "abyss", "seed": 15340, "socket": 60735, "value": -5703 },
+    { "jewel": "abyss", "seed": 15658, "socket": 60735, "value": 18592 },
+    { "jewel": "abyss", "seed": 7717, "socket": 60735, "value": -25904 },
+    { "jewel": "abyss", "seed": 7717, "socket": 61834, "value": 29476 },
+    { "jewel": "abyss", "seed": 15340, "socket": 46882, "value": -6661 },
+    { "jewel": "abyss", "seed": 15340, "socket": 32763, "value": 2660 },
+    { "jewel": "abyss", "seed": 15340, "socket": 21984, "value": 20852 }
+  ],
+  "notables": [
+    { "jewel": "kalguur", "seed": 5998, "socket": 60735, "from": "Staggering Wounds", "to": "Natural Energies" }
+  ],
+  "overrides": [
+    { "seed": 20173, "socket": 60735, "placed": [["Certain Hand", "Catapult"], ["Unburdened Shadow", "Wasting"]] },
+    { "seed": 15242, "socket": 60735, "placed": [["Kingslayer", "Strike Fast"]] },
+    { "seed": 13908, "socket": 60735, "placed": [["Kingslayer", "Wasting"]] },
+    { "seed": 18204, "socket": 60735, "placed": [["Enduring Threats", "Counterstancing"]] },
+    { "seed": 27832, "socket": 60735, "placed": [["Terse Curses", "Prolonged Assault"], ["Heightened Shadows", "Non Lethal"]] },
+    { "seed": 15340, "socket": 60735, "placed": [["Twisted Steel", "Staggering Wounds"], ["Unburdened Shadow", "Catapult"]] },
+    { "seed": 15658, "socket": 60735, "placed": [["Kingslayer", "Non Lethal"]] },
+    { "seed": 7717, "socket": 60735, "placed": [["Unsavored Feast", "Fast Acting Toxins"]] },
+    { "seed": 7717, "socket": 61834, "placed": [["Unsavored Feast", "Explosives Expert"]] },
+    { "seed": 15340, "socket": 46882, "placed": [["Twisted Steel", "Dread Engineer's Concoction"], ["Unburdened Shadow", "Bond of the Ape"]] },
+    { "seed": 15340, "socket": 32763, "placed": [["Twisted Steel", "Inescapable Cold"], ["Unburdened Shadow", "Archon of the Blizzard"]] },
+    { "seed": 15340, "socket": 21984, "placed": [["Twisted Steel", "Bone Armour"], ["Unburdened Shadow", "Forthcoming"]] }
+  ]
+}

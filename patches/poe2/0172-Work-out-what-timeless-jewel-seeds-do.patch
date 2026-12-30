@@ -1,0 +1,398 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 08:18:09 -0800
+Subject: [PATCH] Work out what timeless jewel seeds do
+
+Heroic Tragedy and Undying Hate replaced Keystones only. The seed now picks
+every Notable, and desecrated Notables land where the game puts them.
+TreeData/<version>/timeless.lua holds the data, from scripts/timeless.ts.
+Importing a character no longer drops Tribute from chosen attributes.
+---
+ src/Classes/ImportTab.lua     |   7 +-
+ src/Classes/Item.lua          |   4 +
+ src/Classes/PassiveSpec.lua   | 102 ++++------------------
+ src/Classes/PassiveTree.lua   |  20 +++++
+ src/Modules/ModParser.lua     |   1 +
+ src/Modules/TimelessJewel.lua | 158 ++++++++++++++++++++++++++++++++++
+ 6 files changed, 200 insertions(+), 92 deletions(-)
+ create mode 100644 src/Modules/TimelessJewel.lua
+
+diff --git a/src/Classes/ImportTab.lua b/src/Classes/ImportTab.lua
+index bccea15..09da655 100644
+--- a/src/Classes/ImportTab.lua
++++ b/src/Classes/ImportTab.lua
+@@ -996,13 +996,10 @@ function ImportTabClass:ImportPassiveTreeAndJewels(charData)
+ 		
+ 		if changeAttributeIndex > 0 then
+ 			self.build.spec:SwitchAttributeNode(id, changeAttributeIndex)
+-			local node = self.build.spec.nodes[id]
+-
+-			if node then
+-				self.build.spec:ReplaceNode(node, self.build.spec.hashOverrides[id])
+-			end
+ 		end
+ 	end
++	-- Applies the attribute choices before a timeless jewel adds to them
++	self.build.spec:BuildAllDependsAndPaths()
+ 
+ 	self.build.spec:AddUndoState()
+ 	self:ImportQuestRewardConfig(charPassiveData.quest_stats)
+diff --git a/src/Classes/Item.lua b/src/Classes/Item.lua
+index 2b7c77c..ec9f9dc 100644
+--- a/src/Classes/Item.lua
++++ b/src/Classes/Item.lua
+@@ -3114,6 +3114,10 @@ function ItemClass:BuildModListForSlotNum(baseList, slotNum)
+ 		for _, value in ipairs(modList:List(nil, "JewelData")) do
+ 			jewelData[value.key] = value.value
+ 		end
++		for _, name in ipairs(modList:List(nil, "ConqueredNotableOverride")) do
++			jewelData.conqueredNotableOverrides = jewelData.conqueredNotableOverrides or { }
++			t_insert(jewelData.conqueredNotableOverrides, name)
++		end
+ 		for _, className in ipairs(modList:List(nil, "AlternateClassStart")) do
+ 			jewelData.alternateClassStart = className
+ 		end
+diff --git a/src/Classes/PassiveSpec.lua b/src/Classes/PassiveSpec.lua
+index a9bb70f..bd41c63 100644
+--- a/src/Classes/PassiveSpec.lua
++++ b/src/Classes/PassiveSpec.lua
+@@ -16,6 +16,8 @@ local b_rshift = bit.rshift
+ local band = AND64 -- bit.band
+ local bor = OR64 -- bit.bor
+ 
++local timelessJewel = LoadModule("Modules/TimelessJewel")
++
+ local legacyClassIdMap = {
+ 	["0_1"] = { [0] = 2, [1] = 6, [2] = 9, [3] = 1, [4] = 7, [5] = 10 },
+ 	["0_2"] = { [0] = 2, [1] = 8, [2] = 6, [3] = 9, [4] = 1, [5] = 7, [6] = 10 },
+@@ -1699,6 +1701,8 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
+ 
+ 	-- Check all nodes for other nodes which depend on them (i.e. are only connected to the tree through that node)
+ 	self.switchableNodes = { }
++	local conquests = { }
++	local conqueredNotables = { }
+ 	for id, node in pairs(self.nodes) do
+ 		node.depends = wipeTable(node.depends)
+ 		node.intuitiveLeapLikesAffecting = wipeTable(node.intuitiveLeapLikesAffecting)
+@@ -1734,6 +1738,13 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
+ 							end
+ 							if item.jewelData.conqueredBy then
+ 								node.conqueredBy = item.jewelData.conqueredBy
++								local conquest = conquests[nodeId]
++								if conquest == nil then
++									local conqueredBy = item.jewelData.conqueredBy
++									conquest = conqueredBy.conqueror and timelessJewel.conquest(self.tree.timeless, nodeId, conqueredBy.conqueror.type, conqueredBy.id, item.jewelData.conqueredNotableOverrides) or false
++									conquests[nodeId] = conquest
++								end
++								conqueredNotables[node.id] = conquest and conquest[node.id] or nil
+ 							end
+ 						end
+ 					end
+@@ -1844,93 +1855,10 @@ function PassiveSpecClass:BuildAllDependsAndPaths()
+ 			end
+ 
+ 			if node.type == "Notable" then
+-				-- todo: update once we get seed data
+-				--local jewelDataTbl = { }
+-				--if seed ~= m_max(m_min(seed, data.timelessJewelSeedMax[jewelType]), data.timelessJewelSeedMin[jewelType]) then
+-				--	ConPrintf("ERROR: Seed " .. seed .. " is outside of valid range [" .. data.timelessJewelSeedMin[jewelType] .. " - " .. data.timelessJewelSeedMax[jewelType] .. "] for jewel type: " .. data.timelessJewelTypes[jewelType])
+-				--else
+-				--	jewelDataTbl = data.readLUT(conqueredBy.id, node.id, jewelType)
+-				--end
+-				----print("Need to Update: " .. node.id .. " [" .. node.dn .. "]")
+-				--if not next(jewelDataTbl) then
+-				--	ConPrintf("Missing LUT: " .. data.timelessJewelTypes[jewelType])
+-				--else
+-				--	if jewelType == 1 then
+-				--		local headerSize = #jewelDataTbl
+-				--		-- FIXME: complete implementation of this. Need to set roll values for stats
+-				--		--        based on their `fmt` specification
+-				--		if headerSize == 2 or headerSize == 3 then
+-				--			self:ReplaceNode(node, legionNodes[jewelDataTbl[1] + 1 - data.timelessJewelAdditions])
+-				--
+-				--			for i, repStat in ipairs(legionNodes[jewelDataTbl[1] + 1 - data.timelessJewelAdditions].sd) do
+-				--				local statKey = legionNodes[jewelDataTbl[1] + 1 - data.timelessJewelAdditions].sortedStats[i]
+-				--				local statMod = legionNodes[jewelDataTbl[1] + 1 - data.timelessJewelAdditions].stats[statKey]
+-				--				repStat = replaceHelperFunc(repStat, statKey, statMod, jewelDataTbl[statMod.index + 1])
+-				--				self:NodeAdditionOrReplacementFromString(node, repStat, i == 1) -- wipe mods on first run
+-				--			end
+-				--			-- should fix the stat values here (note headerSize == 3 has 2 values)
+-				--		elseif headerSize == 6 or headerSize == 8 then
+-				--			local bias = 0
+-				--			for i,val in ipairs(jewelDataTbl) do
+-				--				if i > (headerSize / 2) then
+-				--					break
+-				--				elseif val <= 21 then
+-				--					bias = bias + 1
+-				--				else
+-				--					bias = bias - 1
+-				--				end
+-				--			end
+-				--			if bias >= 0 then
+-				--				self:ReplaceNode(node, legionNodes[77]) -- might of the vaal
+-				--			else
+-				--				self:ReplaceNode(node, legionNodes[78]) -- legacy of the vaal
+-				--			end
+-				--			local additions = {}
+-				--			for i,val in ipairs(jewelDataTbl) do
+-				--				if i <= (headerSize / 2) then
+-				--					local roll = jewelDataTbl[i + headerSize / 2]
+-				--					if not additions[val] then
+-				--						additions[val] = roll
+-				--					else
+-				--						additions[val] = additions[val] + roll
+-				--					end
+-				--				else
+-				--					break
+-				--				end
+-				--			end
+-				--			for add, val in pairs(additions) do
+-				--				local addition = legionAdditions[add + 1]
+-				--				for _, addStat in ipairs(addition.sd) do
+-				--					for k,statMod in pairs(addition.stats) do -- should only be 1 big, these didn't get changed so can't just grab index
+-				--						addStat = replaceHelperFunc(addStat, k, statMod, val)
+-				--					end
+-				--					self:NodeAdditionOrReplacementFromString(node, addStat)
+-				--				end
+-				--			end
+-				--		else
+-				--			ConPrintf("Unhandled Glorious Vanity headerSize: " .. headerSize)
+-				--		end
+-				--	else
+-				--		for _, jewelData in ipairs(jewelDataTbl) do
+-				--			if jewelData >= data.timelessJewelAdditions then -- replace
+-				--				jewelData = jewelData + 1 - data.timelessJewelAdditions
+-				--				local legionNode = legionNodes[jewelData]
+-				--				if legionNode then
+-				--					self:ReplaceNode(node, legionNode)
+-				--				else
+-				--					ConPrintf("Unhandled 'replace' ID: " .. jewelData)
+-				--				end
+-				--			elseif jewelData then -- add
+-				--				local addition = legionAdditions[jewelData + 1]
+-				--				for _, addStat in ipairs(addition.sd) do
+-				--					self:NodeAdditionOrReplacementFromString(node, " \n" .. addStat)
+-				--				end
+-				--			elseif next(jewelData) then
+-				--				ConPrintf("Unhandled OP: " .. jewelData + 1)
+-				--			end
+-				--		end
+-				--	end
+-				--end
++				local legionNode = self.tree.legion.nodesById and self.tree.legion.nodesById[conqueredNotables[node.id]]
++				if legionNode then
++					self:ReplaceNode(node, legionNode)
++				end
+ 			elseif node.type == "Keystone" then
+ 				local matchStr = conqueredBy.conqueror.type .. "_keystone_" .. conqueredBy.conqueror.id
+ 				for _, legionNode in ipairs(legionNodes) do
+diff --git a/src/Classes/PassiveTree.lua b/src/Classes/PassiveTree.lua
+index a80efb3..dfecbc1 100644
+--- a/src/Classes/PassiveTree.lua
++++ b/src/Classes/PassiveTree.lua
+@@ -467,6 +467,26 @@ function PassiveTreeClass:PassiveTree(treeVersion)
+ 
+ 		self:ProcessStats(node)
+ 	end
++
++	-- What timeless jewel seeds do on this tree
++	local timelessFile = io.open("TreeData/"..treeVersion.."/timeless.lua", "r")
++	if timelessFile then
++		timelessFile:close()
++		self.timeless = LoadModule("TreeData/"..treeVersion.."/timeless")
++		self.legion.nodesById = { }
++		for _, node in pairs(self.legion.nodes) do
++			self.legion.nodesById[node.id] = node
++		end
++		self.timeless.overridesByName = { }
++		for _, override in ipairs(self.timeless.overrides) do
++			override.type = "Notable"
++			override["not"] = true
++			override.sd = data.describeStats(override.stats, "passive_skill_stat_descriptions")
++			self:ProcessStats(override)
++			self.legion.nodesById[override.id] = override
++			self.timeless.overridesByName[override.dn:lower()] = override
++		end
++	end
+ 	return self
+ end
+ 
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index d700754..f57abd8 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -7239,6 +7239,7 @@ local specialModList = {
+ 		mod("JewelData", "LIST", { key = "conqueredBy", value = { id = num, conqueror = conquerorList[name:lower()] } })
+ 	} end,
+ 	["passives in radius are conquered by the (%D+)"] = { },
++	["one conquered notable passive skill becomes (.+)"] = function(_, name) return { mod("ConqueredNotableOverride", "LIST", name:lower()) } end,
+ 	["historic"] = { },
+ 	-- Display-only modifiers
+ 	["extra gore"] = { },
+diff --git a/src/Modules/TimelessJewel.lua b/src/Modules/TimelessJewel.lua
+new file mode 100644
+index 0000000..5619602
+--- /dev/null
++++ b/src/Modules/TimelessJewel.lua
+@@ -0,0 +1,158 @@
++-- Path of Building
++--
++-- Module: Timeless Jewel
++-- Works out which passives a timeless jewel's seed gives, from TreeData/<version>/timeless.lua
++--
++local ipairs = ipairs
++local m_floor = math.floor
++local bxor = bit.bxor
++local band = bit.band
++local lshift = bit.lshift
++local rshift = bit.rshift
++local tobit = bit.tobit
++
++local TWO32 = 2 ^ 32
++
++-- TinyMT32, with the game's constants
++local MAT1, MAT2, TMAT = tobit(0x8F7011EE), tobit(0xFC78FF1F), tobit(0x3793FDFF)
++
++local s0, s1, s2, s3
++
++-- The product of two 32-bit numbers does not fit in a double
++local function multiply(x, m)
++	x = x % TWO32
++	local high = m_floor(x / 65536)
++	return tobit((x - high * 65536) * m % TWO32 + high * m % 65536 * 65536)
++end
++
++local function advance()
++	local y = bxor(s3, lshift(s3, 1))
++	local x = bxor(band(s0, 0x7FFFFFFF), s1, s2)
++	x = bxor(x, rshift(x, 1), y)
++	s0 = s1
++	s1 = s2
++	s2 = bxor(y, lshift(x, 10))
++	s3 = x
++	if band(x, 1) == 1 then
++		s1 = bxor(s1, MAT1)
++		s2 = bxor(s2, MAT2)
++	end
++end
++
++local state = { }
++local function seedGenerator(keys)
++	local s = state
++	s[0], s[1], s[2], s[3] = 0, MAT1, MAT2, TMAT
++	for step = 0, 11 do
++		local i, a, b, c = step % 4, (step + 1) % 4, (step + 2) % 4, (step + 3) % 4
++		if step < 8 then
++			local r = bxor(s[i], s[a], s[c])
++			r = multiply(bxor(r, rshift(r, 27)), 1664525)
++			s[a] = tobit(s[a] + r)
++			r = tobit(r + i + (step == 0 and #keys or keys[step] or 0))
++			s[b] = tobit(s[b] + r)
++			s[i] = r
++		else
++			local r = tobit(s[i] + s[a] + s[c])
++			r = multiply(bxor(r, rshift(r, 27)), 1566083941)
++			s[a] = bxor(s[a], r)
++			r = tobit(r - i)
++			s[b] = bxor(s[b], r)
++			s[i] = r
++		end
++	end
++	s0, s1, s2, s3 = s[0], s[1], s[2], s[3]
++	for _ = 1, 8 do
++		advance()
++	end
++end
++
++local function roll(count)
++	if count <= 1 then
++		return 0
++	end
++	local limit = TWO32 - TWO32 % count
++	local value
++	repeat
++		advance()
++		local t = tobit(s0 + rshift(s2, 8))
++		value = bxor(s3, t)
++		if band(t, 1) == 1 then
++			value = bxor(value, TMAT)
++		end
++		value = value % TWO32
++	until value < limit
++	return value % count
++end
++
++local TimelessJewel = { }
++
++local hiddenKeys = { 0, 0, 0, 0, 0 }
++--- The value the game rolls for a jewel in a socket and never shows
++function TimelessJewel.hiddenValue(jewel, socket, seed)
++	hiddenKeys[1], hiddenKeys[2], hiddenKeys[3], hiddenKeys[4] = seed, jewel.version, jewel.revision, socket.slot
++	seedGenerator(hiddenKeys)
++	return bxor(roll(65536), 0x8000)
++end
++
++local notableKeys = { 0, 0, 12345 }
++--- The id of the legion notable that replaces a notable
++function TimelessJewel.notable(jewel, hidden, nodeId)
++	notableKeys[1], notableKeys[2] = nodeId, hidden
++	seedGenerator(notableKeys)
++	roll(101)
++	local total, id = 0, nil
++	for _, entry in ipairs(jewel.pool) do
++		total = total + entry.weight
++		if roll(total) < entry.weight then
++			id = entry.id
++		end
++	end
++	return id
++end
++
++local placeKeys = { 0, 0, 0 }
++--- The nodes that one or two desecrated notables land on, in the order of their lines on the jewel
++function TimelessJewel.placeOverrides(socket, hidden, first, second)
++	local count = #socket.candidates
++	if not first or count == 0 then
++		return
++	end
++	local hash = (first.hash + socket.hash) % TWO32
++	placeKeys[1], placeKeys[2], placeKeys[3] = hash, hidden, socket.key
++	seedGenerator(placeKeys)
++	local index = roll(count)
++	local secondNode
++	if second and count > 1 then
++		local offset = count == 2 and 1 or (second.hash + hash) % TWO32 % (count - 2) + 1
++		secondNode = socket.candidates[(index + offset) % count + 1]
++	end
++	return socket.candidates[index + 1], secondNode
++end
++
++--- What a jewel in a socket does to the notables in its radius, or nil if the tree has no data for it
++function TimelessJewel.conquest(timeless, socketId, conquerorType, seed, overrideNames)
++	local jewel = timeless and timeless.jewels[conquerorType]
++	local socket = timeless and timeless.sockets[socketId]
++	if not jewel or not socket or seed < jewel.seedMin or seed > jewel.seedMax or seed % 1 ~= 0 then
++		return
++	end
++	local hidden = TimelessJewel.hiddenValue(jewel, socket, seed)
++	local notables = { }
++	for _, nodeId in ipairs(socket.candidates) do
++		notables[nodeId] = TimelessJewel.notable(jewel, hidden, nodeId)
++	end
++	if overrideNames then
++		local first, second = timeless.overridesByName[overrideNames[1]], timeless.overridesByName[overrideNames[2]]
++		local firstNode, secondNode = TimelessJewel.placeOverrides(socket, hidden, first, second)
++		if firstNode then
++			notables[firstNode] = first.id
++		end
++		if secondNode then
++			notables[secondNode] = second.id
++		end
++	end
++	return notables
++end
++
++return TimelessJewel
+-- 
+2.56.1.windows.2
+

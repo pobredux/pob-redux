@@ -386,11 +386,10 @@ class HandsFree {
         return;
       }
       if (chat.busy) {
-        chat.input = text;
+        chat.enqueue(text);
         return;
       }
-      chat.input = text;
-      await chat.send({ spoken: true });
+      await chat.send({ spoken: true, text });
       const reply = chat.turns.at(-1);
       if (this.speak && reply?.kind === "assistant") await this.say(reply.text);
     } catch (e) {

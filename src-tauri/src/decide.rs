@@ -401,8 +401,8 @@ pub fn decide_configure(
         return Err("the account ID is the 32-character ID from the Cloudflare dashboard".into());
     }
     let url = base_url.trim().trim_end_matches('/').to_string();
-    if !url.is_empty() && !url.starts_with("http://") && !url.starts_with("https://") {
-        return Err("the address must start with http:// or https://".into());
+    if !url.is_empty() {
+        ai::check_address(&url)?;
     }
     let model = model.trim().to_string();
     if !b.models.is_empty() && !model.is_empty() && !b.models.iter().any(|known| known.id == model) {
@@ -425,6 +425,7 @@ pub async fn decide_ask(app: AppHandle, state: Value, questions: Value, timeout_
         let b = c.active();
         (b, c.base(b), c.model(b), c.account(b))
     };
+    ai::check_address(&base)?;
     let url = endpoint(b, &base, account.as_deref(), &model)?;
     let key = ai::stored_key(&app, b.key_id);
     if b.needs_key && key.is_none() {
@@ -505,7 +506,7 @@ mod tests {
     #[test]
     fn backends_have_absolute_bases_and_their_own_key_ids() {
         for b in BACKENDS {
-            assert!(b.default_base.starts_with("http://") || b.default_base.starts_with("https://"), "{}", b.id);
+            assert!(ai::check_address(b.default_base).is_ok(), "{}", b.id);
             assert!(!b.default_base.ends_with('/'), "{}", b.id);
             assert_eq!(b.key_id, b.id, "{} key slot", b.id);
         }

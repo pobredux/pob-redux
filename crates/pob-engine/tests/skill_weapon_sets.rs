@@ -227,3 +227,21 @@ fn poe1_skills_have_no_weapon_sets() {
     assert!(engine.call("set_socket_group", &json!({ "index": 1, "weaponSets": [1] })).is_err());
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn a_trap_weapon_can_use_skills_for_any_martial_weapon() {
+    let Some((engine, user_dir)) = boot("pob") else { return };
+    call(&engine, "new_build", json!({ "name": "Trap weapon" }));
+    call(&engine, "set_level", json!({ "level": 90 }));
+    call(&engine, "equip_item_raw", json!({ "slot": "Weapon 1", "text": "Rarity: Normal\nJaw Trap" }));
+    call(&engine, "equip_item_raw", json!({ "slot": "Weapon 1 Swap", "text": "Rarity: Normal\nGlass Shank" }));
+    for name in ["Herald of Ice", "Wind Dancer"] {
+        add_skill(&engine, name, name);
+        assert_eq!(sets(&engine, name), [1, 2], "{name}");
+    }
+    add_skill(&engine, "trap", "Fire Trap");
+    assert_eq!(sets(&engine, "trap"), [1], "Fire Trap needs a trap weapon");
+    let unreserved = engine.eval("return launch.main.modes.BUILD.calcsTab.mainOutput.SpiritUnreserved").unwrap();
+    assert_eq!(unreserved.as_f64(), Some(-60.0));
+    let _ = std::fs::remove_dir_all(user_dir);
+}

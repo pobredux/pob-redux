@@ -1,0 +1,94 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Tue, 29 Dec 2026 08:26:57 -0800
+Subject: [PATCH] Read Tribute conditions on every kind of line
+
+Lines that PoB matches as a whole lost "per N Tribute" and "if you have at
+least N Tribute", so several Abyss Notables gave nothing.
+---
+ src/Data/ModCache.lua     |  4 ----
+ src/Modules/ModParser.lua | 27 +++++++++++++++++++++++++++
+ 2 files changed, 27 insertions(+), 4 deletions(-)
+
+diff --git a/src/Data/ModCache.lua b/src/Data/ModCache.lua
+index 62b6743..fead4ec 100644
+--- a/src/Data/ModCache.lua
++++ b/src/Data/ModCache.lua
+@@ -8267,7 +8267,6 @@ c["Chaos Resistance is zero"]={{[1]={flags=0,keywordFlags=0,name="ChaosResist",t
+ c["Chaos Resistance of Enemies in your Presence is 0"]={{[1]={flags=0,keywordFlags=0,name="EnemyModifier",type="LIST",value={mod={[1]={actor="enemy",type="ActorCondition",var="EnemyInPresence"},flags=0,keywordFlags=0,name="ChaosResist",type="OVERRIDE",value=0}}}},nil}
+ c["Chaos Skills have 40% increased Skill Effect Duration"]={{[1]={flags=0,keywordFlags=256,name="Duration",type="INC",value=40}},nil}
+ c["Chaos area damage dealt when Extracting Impales inflicts Neurotoxin"]={{[1]={flags=0,keywordFlags=0,name="CanInflictNeurotoxin",type="FLAG",value=true}},nil}
+-c["Charms applied to you have 1% increased Effect per 10 Tribute"]={nil,"Charms applied to you have 1% increased Effect per 10 Tribute "}
+ c["Charms applied to you have 10% increased Effect"]={{[1]={[1]={actor="player",type="ActorCondition"},flags=0,keywordFlags=0,name="CharmEffect",type="INC",value=10}},nil}
+ c["Charms applied to you have 100% increased Effect per empty Charm slot"]={{[1]={[1]={actor="player",type="ActorCondition"},[2]={stat="EmptyCharms",type="PerStat"},flags=0,keywordFlags=0,name="CharmEffect",type="INC",value=100}},nil}
+ c["Charms applied to you have 20% increased Effect"]={{[1]={[1]={actor="player",type="ActorCondition"},flags=0,keywordFlags=0,name="CharmEffect",type="INC",value=20}},nil}
+@@ -8668,7 +8667,6 @@ c["Empowered Attacks Gain 16% of Damage as Extra Cold Damage"]={{[1]={[1]={type=
+ c["Empowered Attacks Gain 8% of Damage as Extra Physical Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="DamageGainAsPhysical",type="BASE",value=8}},nil}
+ c["Empowered Attacks deal 15% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=15}},nil}
+ c["Empowered Attacks deal 16% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=16}},nil}
+-c["Empowered Attacks deal 2% increased damage per 10 Tribute"]={nil,"Empowered Attacks deal 2% increased damage per 10 Tribute "}
+ c["Empowered Attacks deal 2% increased damage per 10 Tribute 4% increased Warcry Speed per 25 Tribute"]={nil,"Empowered Attacks deal 2% increased damage per 10 Tribute 4% increased Warcry Speed per 25 Tribute "}
+ c["Empowered Attacks deal 20% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=20}},nil}
+ c["Empowered Attacks deal 25% increased Damage"]={{[1]={[1]={type="Condition",var="Empowered"},flags=1,keywordFlags=0,name="EmpoweredIncrease",type="INC",value=25}},nil}
+@@ -11260,13 +11258,11 @@ c["Recover 0.75% of maximum Life per Poison affecting Enemies you Kill"]={nil,"R
+ c["Recover 1% of maximum Energy Shield on Kill"]={{[1]={[1]={percent=1,stat="EnergyShield",type="PercentStat"},flags=0,keywordFlags=0,name="EnergyShieldOnKill",type="BASE",value=1}},nil}
+ c["Recover 1% of maximum Life for each Endurance Charge consumed"]={nil,"Recover 1% of maximum Life for each Endurance Charge consumed "}
+ c["Recover 1% of maximum Life on Kill"]={{[1]={[1]={percent=1,stat="Life",type="PercentStat"},flags=0,keywordFlags=0,name="LifeOnKill",type="BASE",value=1}},nil}
+-c["Recover 1% of maximum Life on Kill per 50 Tribute"]={nil,"Recover 1% of maximum Life on Kill per 50 Tribute "}
+ c["Recover 1% of maximum Life over 4 seconds per Combo expended for skill use"]={nil,"Recover 1% of maximum Life over 4 seconds per Combo expended for skill use "}
+ c["Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage"]={nil,"Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage "}
+ c["Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage Feral"]={nil,"Recover 1% of maximum Life per maximum Rage over 4 seconds when you Warcry while at maximum Rage Feral "}
+ c["Recover 1% of maximum Life when you Ignite an Enemy"]={nil,"Recover 1% of maximum Life when you Ignite an Enemy "}
+ c["Recover 1% of maximum Mana on Kill"]={{[1]={[1]={percent=1,stat="Mana",type="PercentStat"},flags=0,keywordFlags=0,name="ManaOnKill",type="BASE",value=1}},nil}
+-c["Recover 1% of maximum Mana on Kill per 50 Tribute"]={nil,"Recover 1% of maximum Mana on Kill per 50 Tribute "}
+ c["Recover 1% of maximum Mana per second if you've Frozen a target in the past 8 seconds"]={nil,"Recover 1% of maximum Mana per second if you've Frozen a target in the past 8 seconds "}
+ c["Recover 1% of maximum Mana when you consume a Power Charge"]={nil,"Recover 1% of maximum Mana when you consume a Power Charge "}
+ c["Recover 1% of maximum Runic Ward on Kill"]={nil,"Recover 1% of maximum Runic Ward on Kill "}
+diff --git a/src/Modules/ModParser.lua b/src/Modules/ModParser.lua
+index f57abd8..fd90295 100644
+--- a/src/Modules/ModParser.lua
++++ b/src/Modules/ModParser.lua
+@@ -8386,6 +8386,27 @@ for k, v in pairs(jewelThresholdFuncs) do
+ 	jewelFuncList[k:lower()] = { func = v, type = "Threshold" }
+ end
+ 
++-- Lines matched as a whole take no trailing tag, so a Tribute condition is read apart from the rest
++local function parseTribute(line)
++	local base, num = line:match("^(.+) if you have at least (%d+) Tribute$")
++	local tag = num and { type = "StatThreshold", stat = "Tribute", threshold = tonumber(num) }
++	if not tag then
++		base, num = line:match("^(.+) per (%d+) Tribute$")
++		tag = num and { type = "PerStat", stat = "Tribute", actor = "parent", div = tonumber(num) }
++	end
++	if not tag then
++		return
++	end
++	local modList, extra = parseMod((base:gsub("^%d+ to ", "+%0")), 1)
++	if not modList or extra or not modList[1] then
++		return
++	end
++	for _, mod in ipairs(modList) do
++		t_insert(mod, copyTable(tag))
++	end
++	return modList
++end
++
+ local cache = { }
+ local unsupported = { }
+ local count = 0
+@@ -8403,6 +8424,12 @@ return function(line, isComb)
+ 				modList, extra = signedList, signedExtra
+ 			end
+ 		end
++		if extra or not modList then
++			local tributeList = parseTribute(line)
++			if tributeList then
++				modList, extra = tributeList, nil
++			end
++		end
+ 		cache[line] = { modList, extra }
+ 		if foo and not isComb and not cache[line][1] then
+ 			local form = line:gsub("[%+%-]?%d+%.?%d*","{num}")
+-- 
+2.56.1.windows.2
+

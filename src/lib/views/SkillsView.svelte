@@ -55,6 +55,7 @@
   let pickerBase = $state<number | null>(null);
   let pickerOpen = $state(false);
   let pickerDps = $state(false);
+  let pickerUncut = $state(false);
   let pickerScoring = $state(false);
   let pickerBusy = false;
   let pickerRetry = $state(0);
@@ -181,6 +182,7 @@
     const g = sel?.index;
     const open = pickerOpen;
     const dps = pickerDps;
+    const uncut = pickerUncut && game.isPoe2;
     const validOnly = ui.gemValidOnly;
     const loc = gameLocale.active;
     const rev = build.rev;
@@ -203,7 +205,7 @@
         const dpsKey = `${g}:${rev}:${options?.sortGemsByDPSField ?? ""}`;
         const fill = dps && dpsFilledKey !== dpsKey ? gemDpsParallel(g).then(() => (dpsFilledKey = dpsKey)).catch(() => undefined) : Promise.resolve();
         fill
-          .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, validOnly, limit: 2000, sortByDps: dps }))
+          .then(() => engine.gemSearch({ groupIndex: g, query: localFilter ? q.slice(term.length) : q, validOnly, limit: 2000, sortByDps: dps, sortByUncut: uncut }))
           .then((r) => {
             if (stamp !== pickerStamp) return;
             pickerBase = r.baseDps;
@@ -242,8 +244,9 @@
     return `${pct > 0 ? "+" : ""}${pct.toFixed(Math.abs(pct) < 10 ? 1 : 0)}%`;
   }
   function setRanking(field: string) {
-    pickerDps = field !== "";
-    if (field && field !== sortField) setOptions({ sortGemsByDPSField: field });
+    pickerUncut = field === "uncut";
+    pickerDps = field !== "" && !pickerUncut;
+    if (pickerDps && field !== sortField) setOptions({ sortGemsByDPSField: field });
   }
 
   async function copyGroup() {
@@ -916,8 +919,9 @@
               />
               {#if pickerOpen}
                 <button class={["btn sm", { on: ui.gemValidOnly }]} aria-pressed={ui.gemValidOnly} onclick={() => ui.setGemValidOnly(!ui.gemValidOnly)} title={m.skills_valid_only_title()}>{m.skills_valid_only()}</button>
-                <select class="select sm rank" aria-label={m.skills_rank_label()} title={m.skills_rank_title()} value={pickerDps ? sortField : ""} onchange={(e) => setRanking(e.currentTarget.value)}>
+                <select class="select sm rank" aria-label={m.skills_rank_label()} title={m.skills_rank_title()} value={pickerDps ? sortField : pickerUncut && game.isPoe2 ? "uncut" : ""} onchange={(e) => setRanking(e.currentTarget.value)}>
                   <option value="">{m.skills_rank_name()}</option>
+                  {#if game.isPoe2}<option value="uncut">{m.skills_rank_uncut()}</option>{/if}
                   {#each options?.sortFields ?? [] as f (f)}
                     <option value={f}>{m.skills_rank_by({ stat: SORT_LABELS[f] ?? f })}</option>
                   {/each}
@@ -941,7 +945,7 @@
                 {/if}
                 {#each pickerRows.slice(0, pickerLimit) as row (row.gemId)}
                   <button
-                    class={["prow", { invalid: !row.valid }]}
+                    class={["prow", { invalid: !row.valid, cut: game.isPoe2 }]}
                     onclick={() => {
                       hideTip();
                       addGem(row);
@@ -954,7 +958,9 @@
                     {#if pickerDps}
                       <span class="pdps num" style:color={row.dpsDiff == null ? "var(--fg-3)" : row.dpsDiff > 0 ? "var(--ok)" : row.dpsDiff < 0 ? "var(--bad)" : "var(--fg-2)"}>{fmtDps(row.dpsDiff)}{#if fmtPct(row.dpsDiff, pickerBase)}<span class="pct">{fmtPct(row.dpsDiff, pickerBase)}</span>{/if}</span>
                     {/if}
-                    <span class="pkind dim">{row.support ? (row.valid ? m.skills_kind_support() : m.skills_kind_support_invalid()) : m.skills_kind_active()}</span>
+                    <span class="pkind dim">
+                      {#if row.uncut || row.lineage}{row.uncut ? gameLocale.gem(row.uncut) : m.skills_support_lineage()}{row.support && !row.valid ? " ✕" : ""}{:else if row.support}{row.valid ? m.skills_kind_support() : m.skills_kind_support_invalid()}{:else}{m.skills_kind_active()}{/if}
+                    </span>
                   </button>
                 {/each}
                 {#if pickerRows.length === 0 && !pickerScoring}
@@ -1594,6 +1600,9 @@
     font-size: var(--fs-xs);
     align-items: baseline;
   }
+  .prow.cut {
+    grid-template-columns: 220px 1fr auto minmax(76px, max-content);
+  }
   .prow:hover {
     background: var(--bg-2);
   }
@@ -1612,6 +1621,7 @@
   }
   .pkind {
     text-align: right;
+    white-space: nowrap;
   }
   .chk {
     display: flex;

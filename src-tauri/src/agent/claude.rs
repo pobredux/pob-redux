@@ -13,6 +13,7 @@ use tokio::sync::{mpsc, watch};
 use super::which::Launch;
 use super::{AgentEvent, AgentStatus, Outcome, Session};
 use crate::ai::ModelInfo;
+use crate::threads::Image;
 
 const SERVER: &str = "pobredux";
 const TOKEN_ENV: &str = "POB_REDUX_MCP_TOKEN";
@@ -84,6 +85,7 @@ pub(crate) fn models(installed: Option<&str>) -> Vec<ModelInfo> {
             fast: m.fast,
             note: None,
             unavailable: false,
+            images: Some(true),
         })
         .collect()
 }
@@ -138,7 +140,7 @@ pub(crate) fn parse_init_models(v: &Value) -> Vec<ModelInfo> {
         let label = label_from_init(&id, m["displayName"].as_str(), m["description"].as_str());
         let recommended = default_id.as_deref().map_or(out.is_empty(), |d| d == id);
         let fast = m["supportsFastMode"].as_bool().unwrap_or(false);
-        out.push(ModelInfo { id, label, efforts, recommended, fast, note: None, unavailable: false });
+        out.push(ModelInfo { id, label, efforts, recommended, fast, note: None, unavailable: false, images: Some(true) });
     }
     if out.is_empty() {
         if let Some(m) = list.iter().find(|m| m["value"].as_str() == Some("default")) {
@@ -157,6 +159,7 @@ pub(crate) fn parse_init_models(v: &Value) -> Vec<ModelInfo> {
                 id,
                 note: None,
                 unavailable: false,
+                images: Some(true),
             });
         }
     }
@@ -357,10 +360,15 @@ impl Proc {
         }
     }
 
-    pub async fn turn(&mut self, s: &Session, text: &str, mut stop: watch::Receiver<u64>) -> Result<Outcome, String> {
+    pub async fn turn(&mut self, s: &Session, text: &str, images: &[Image], mut stop: watch::Receiver<u64>) -> Result<Outcome, String> {
+        let mut content: Vec<Value> = images
+            .iter()
+            .map(|i| json!({ "type": "image", "source": { "type": "base64", "media_type": i.mime, "data": i.data } }))
+            .collect();
+        content.push(json!({ "type": "text", "text": text }));
         self.write(&json!({
             "type": "user",
-            "message": { "role": "user", "content": [{ "type": "text", "text": text }] },
+            "message": { "role": "user", "content": content },
             "parent_tool_use_id": null,
             "session_id": "",
         }))

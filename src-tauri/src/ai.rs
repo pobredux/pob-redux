@@ -118,7 +118,38 @@ fn base_url(app: &AppHandle, p: &Provider) -> Option<String> {
 }
 
 fn require_base(app: &AppHandle, p: &Provider) -> Result<String, String> {
-    base_url(app, p).ok_or_else(|| format!("{} has no address yet. Set it in Settings > Assistant.", p.label))
+    let base = base_url(app, p).ok_or_else(|| format!("{} has no address yet. Set it in Settings > Assistant.", p.label))?;
+    check_address(&base)?;
+    Ok(base)
+}
+
+/// Keys and builds may only cross the internet encrypted, so plain http is for this computer and the local network.
+pub(crate) fn check_address(address: &str) -> Result<(), String> {
+    let url = tauri::Url::parse(address).map_err(|_| "The address must start with http:// or https://.".to_string())?;
+    match url.scheme() {
+        "https" => Ok(()),
+        "http" if is_local(&url) => Ok(()),
+        "http" => Err("Use https:// for this address. http:// only works for this computer and your local network.".into()),
+        _ => Err("The address must start with http:// or https://.".into()),
+    }
+}
+
+fn is_local(url: &tauri::Url) -> bool {
+    use std::net::{IpAddr, Ipv4Addr};
+    let v4 = |ip: Ipv4Addr| {
+        let [a, b, ..] = ip.octets();
+        // 100.64.0.0/10 is what Tailscale and similar private networks hand out.
+        ip.is_loopback() || ip.is_private() || ip.is_link_local() || (a == 100 && (64..128).contains(&b))
+    };
+    let host = url.host_str().unwrap_or_default().trim_end_matches('.').to_ascii_lowercase();
+    match host.trim_matches(['[', ']']).parse::<IpAddr>() {
+        Ok(IpAddr::V4(ip)) => v4(ip),
+        Ok(IpAddr::V6(ip)) => match ip.to_ipv4_mapped() {
+            Some(ip) => v4(ip),
+            None => ip.is_loopback() || ip.is_unique_local() || ip.is_unicast_link_local(),
+        },
+        Err(_) => !host.is_empty() && (!host.contains('.') || [".localhost", ".local", ".lan", ".internal", ".home.arpa"].iter().any(|s| host.ends_with(s))),
+    }
 }
 
 fn with_key(app: &AppHandle, p: &Provider, req: reqwest::RequestBuilder) -> reqwest::RequestBuilder {
@@ -394,8 +425,8 @@ pub(crate) fn clear_secret(app: &AppHandle, id: &str) -> Result<(), String> {
 pub fn ai_base_set(app: AppHandle, provider: String, base_url: String) -> Result<(), String> {
     let p = find(&provider)?;
     let url = base_url.trim().trim_end_matches('/').to_string();
-    if !url.is_empty() && !url.starts_with("http://") && !url.starts_with("https://") {
-        return Err("base URL must start with http:// or https://".into());
+    if !url.is_empty() {
+        check_address(&url)?;
     }
     let state = app.state::<AiState>();
     let snapshot = {
@@ -426,6 +457,9 @@ pub struct ModelInfo {
     /// True when the provider blocks this model through this integration.
     #[serde(default)]
     pub(crate) unavailable: bool,
+    /// Whether the model reads images; None when the provider does not say.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(crate) images: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -442,6 +476,14 @@ struct RawModel {
     created: Option<i64>,
     #[serde(default)]
     supported_parameters: Vec<String>,
+    #[serde(default)]
+    architecture: Option<Architecture>,
+}
+
+#[derive(Deserialize)]
+struct Architecture {
+    #[serde(default)]
+    input_modalities: Vec<String>,
 }
 
 /// Endpoints that are not chat models, such as embeddings.
@@ -513,6 +555,7 @@ fn parse_http_models(provider_id: &str, text: &str) -> Result<Vec<ModelInfo>, St
                 fast: false,
                 note,
                 unavailable: false,
+                images: m.architecture.as_ref().filter(|a| !a.input_modalities.is_empty()).map(|a| supports_param(&a.input_modalities, "image")),
                 label: m.name.filter(|s| !s.trim().is_empty()).unwrap_or_else(|| m.id.clone()),
                 id: m.id,
             }
@@ -532,6 +575,19 @@ pub async fn ai_warm_model(app: AppHandle, provider: String, model: String) -> R
 #[tauri::command]
 pub async fn ai_unload_model(app: AppHandle, provider: String, model: String) -> Result<(), String> {
     ollama_keep(&app, &provider, &model, serde_json::json!(0)).await.map(|_| ())
+}
+
+/// Whether an Ollama model reads images; its model list does not say.
+#[tauri::command]
+pub async fn ai_model_images(app: AppHandle, provider: String, model: String) -> Option<bool> {
+    let p = find(&provider).ok().filter(|p| p.id == "ollama-local")?;
+    let base = require_base(&app, p).ok()?;
+    let root = base.trim_end_matches('/').trim_end_matches("/v1").to_string();
+    let client = reqwest::Client::builder().timeout(Duration::from_secs(10)).build().ok()?;
+    let req = client.post(format!("{root}/api/show")).header("content-type", "application/json").body(serde_json::json!({ "model": model }).to_string());
+    let text = with_key(&app, p, req).send().await.ok()?.text().await.ok()?;
+    let show: serde_json::Value = serde_json::from_str(&text).ok()?;
+    show["capabilities"].as_array().map(|c| c.iter().any(|x| x == "vision"))
 }
 
 /// Ollama's `/api/generate` with no prompt loads `model` for `keep_alive`; 0 unloads it.
@@ -701,7 +757,7 @@ pub async fn ai_chat_stream(
 
 #[cfg(test)]
 mod tests {
-    use super::{effort_capable, find, PROVIDERS};
+    use super::{check_address, effort_capable, find, PROVIDERS};
 
     #[test]
     fn only_known_providers_resolve() {
@@ -715,10 +771,43 @@ mod tests {
     }
 
     #[test]
+    fn plain_http_stays_on_the_local_network() {
+        for ok in [
+            "https://api.example.com/v1",
+            "http://localhost:11434/v1",
+            "http://127.0.0.1:8080",
+            "http://[::1]:8080",
+            "http://192.168.1.20:4000/v1",
+            "http://10.0.0.2",
+            "http://100.100.4.2:8000",
+            "http://[fd00::2]:8000",
+            "http://gpu-box:8009",
+            "http://nas.local/v1",
+        ] {
+            assert!(check_address(ok).is_ok(), "{ok}");
+        }
+        for bad in [
+            "http://api.example.com/v1",
+            "http://8.8.8.8",
+            "http://100.128.0.1",
+            "http://localhost.example.com",
+            "http://localhost@example.com/v1",
+            "http://127.0.0.1.example.com",
+            "http://[2001:db8::1]",
+            "http://[::ffff:8.8.8.8]",
+            "ftp://localhost",
+            "localhost:8080",
+            "",
+        ] {
+            assert!(check_address(bad).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
     fn every_default_base_is_absolute() {
         for p in PROVIDERS {
             let Some(base) = p.default_base else { continue };
-            assert!(base.starts_with("http://") || base.starts_with("https://"), "{} has a relative base", p.id);
+            assert!(check_address(base).is_ok(), "{}", p.id);
             assert!(!base.ends_with('/'), "{} base has a trailing slash", p.id);
         }
     }

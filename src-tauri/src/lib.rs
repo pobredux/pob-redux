@@ -1717,6 +1717,7 @@ pub fn run() {
             ai::ai_key_clear,
             ai::ai_base_set,
             ai::ai_models,
+            ai::ai_model_images,
             ai::ai_warm_model,
             ai::ai_unload_model,
             ai::ai_chat_stream,
@@ -1798,6 +1799,10 @@ pub fn run() {
             threads::thread_load,
             threads::thread_save,
             threads::thread_delete,
+            threads::attachment_open,
+            threads::attachment_add,
+            threads::attachment_read,
+            threads::attachment_remove,
             #[cfg(desktop)]
             tray::tray_status,
             #[cfg(desktop)]
