@@ -8800,13 +8800,45 @@ M.compare_requests = function(p)
 end
 
 
+M._compare.NET = { "TotalBuildDegen", "TotalNetRegen", "NetLifeRegen", "NetManaRegen", "NetEnergyShieldRegen", "NetWardRegen" }
+
+function M._compare.requirementFactor()
+	return math.max(1, calcLib.mod(build.calcsTab.mainEnv.modDB, nil, "GlobalAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements"))
+end
+
+-- What the native engine may not read from an item, and the stats that PoB must calculate then.
+M._compare.UNREAD = {
+	{ "^Active.*Limit$", { "ActiveMinionLimit" } },
+	{ "RegenerationRecovers", { "LifeRecovery", "ManaRecovery", "EnergyShieldRecovery", "WardRecovery" } },
+	{ "Flask", { "LifeRecovery", "ManaRecovery", "EnergyShieldRecovery" } },
+	{ "RangeMetre$", { "AreaOfEffectRadiusMetres" } },
+	{ "^ProjectileCount", { "KineticFusilladeMaxEffectiveAPS" } },
+}
+
+function M._compare.unread(slotName, item, lists, summoned)
+	local slot = build.itemsTab.slots[slotName]
+	for _, it in pairs({ item, slot and build.itemsTab.items[slot.selItemId] }) do
+		for _, mods in ipairs({ it.modList or false, it.slotModList and it.slotModList[slot and slot.slotNum or 1] or false, it.baseModList or false }) do
+			for _, mod in ipairs(mods or {}) do
+				if summoned and (mod.name == "MinionModifier" or mod.name == "GrantedPassive") then return true end
+				for _, rule in ipairs(M._compare.UNREAD) do
+					if mod.name:find(rule[1]) then
+						for _, stat in ipairs(rule[2]) do for _, list in ipairs(lists) do list[stat] = nil end end
+					end
+				end
+			end
+		end
+	end
+end
+
 M._compare.ATTRIBUTES = { ReqStr = "Str", ReqDex = "Dex", ReqInt = "Int" }
 
 -- Uptimes of buffs move with stats the native engine does not list for the area.
 function M._compare.areaFollowsUptime()
 	local skill = build.calcsTab.mainEnv.player.mainSkill
 	for _, entry in ipairs(skill.skillModList:Tabulate("INC", skill.skillCfg, "AreaOfEffect", "AreaOfEffectPrimary")) do
-		if tostring(entry.mod.source):find("Uptime", 1, true) then return true end
+		local source = tostring(entry.mod.source)
+		if source:find("Uptime", 1, true) or source:find("^Avg ") then return true end
 	end
 	return false
 end
@@ -8824,7 +8856,7 @@ function M._compare.grantsSkill(slotName, item)
 end
 
 -- An output that reads as PoB's after the change; `ask` has PoB calculate it for a stat the native numbers cannot settle.
-function M._compare.output(own, from, to, ask, special, slotName, grants)
+function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	local lost, same, leftOut, gone = {}, {}, {}, {}
 	for _, stat in ipairs(to.lost) do lost[stat] = true end
 	for _, stat in ipairs(to.same) do same[stat] = true end
@@ -8834,7 +8866,11 @@ function M._compare.output(own, from, to, ask, special, slotName, grants)
 	if grants or slotName:find("Coin", 1, true) then
 		same.SpiritUnreserved, same.SpiritUnreservedPercent, same.SpiritReservations, leftOut.DecayInflictedTotal = nil, nil, nil, nil
 	end
-	if slotName:find("^Flask") then leftOut.LifeRecovery, leftOut.ManaRecovery = nil, nil end
+	if M._compare.unread(slotName, item, { same, leftOut }, own ~= build.calcsTab.mainOutput) then same, leftOut = {}, {} end
+	if slotName:find("^Flask") then leftOut.LifeRecovery, leftOut.ManaRecovery, leftOut.EnergyShieldRecovery = nil, nil, nil end
+	if own.TotalBuildDegen then
+		for _, stat in ipairs(M._compare.NET) do same[stat], leftOut[stat] = nil, nil end
+	end
 	return setmetatable({}, { __index = function(_, stat)
 		if gone[stat] then return nil end
 		local had, start = own[stat], from[stat]
@@ -8905,7 +8941,7 @@ function M._compare.after(override, useFullDPS, base, change)
 			if not own.Minion then return true, nil end
 			if minion then return true, minion end
 			if type(base.minion) ~= "table" or type(change.minion) ~= "table" then return false end
-			minion = M._compare.output(own.Minion, base.minion, change.minion, asker("Minion.", own.Minion, base.minion), function() return false end, slotName, grants)
+			minion = M._compare.output(own.Minion, base.minion, change.minion, asker("Minion.", own.Minion, base.minion), function() return false end, slotName, grants, override.repItem)
 			return true, minion
 		end
 		if type(stat) == "string" and stat:find("^Spec:") then return true, nil end
@@ -8918,7 +8954,7 @@ function M._compare.after(override, useFullDPS, base, change)
 		if stat == "SpiritUnreservedPercent" and (own.Spirit or 0) > 0 and result.Spirit > 0 and spiritStays() then
 			return true, result.SpiritUnreserved / result.Spirit * 100
 		end
-		if stat == "AverageBurstDamage" and own.AverageBurstHits == result.AverageBurstHits and (own.AverageDamage or 0) > 0 then
+		if stat == "AverageBurstDamage" and own.AverageBurstHits == 1 and result.AverageBurstHits == 1 and (own.AverageDamage or 0) > 0 then
 			return true, (had or 0) * result.AverageDamage / own.AverageDamage
 		end
 		if stat == "AverageBurstDamage" and had == 0 and own.AverageDamage == 0 and result.AverageDamage == 0 then return true, had end
@@ -8926,8 +8962,9 @@ function M._compare.after(override, useFullDPS, base, change)
 		if not change.sameRequirements then return false end
 		local attr = M._compare.ATTRIBUTES[stat]
 		if attr then
+			if grants then return false end
 			local item = override.repItem and override.repItem.requirements
-			local need = math.max(had or 0, item and tonumber(item[attr:lower()]) or 0)
+			local need = math.max(had or 0, (item and tonumber(item[attr:lower() .. "Mod"]) or 0) * M._compare.requirementFactor())
 			if (own[attr] or 0) >= (had or 0) and result[attr] >= need then return true, had end
 			return false
 		end
@@ -8946,7 +8983,7 @@ function M._compare.after(override, useFullDPS, base, change)
 		end })
 		itemUtil.overlaid[result] = raw
 	else
-		result = M._compare.output(own, base.player, change.player, asker(nil, own, base.player), special, slotName, grants)
+		result = M._compare.output(own, base.player, change.player, asker(nil, own, base.player), special, slotName, grants, override.repItem)
 	end
 	change.pobOutput = pobOutput
 	M._compare.results[result] = change

@@ -3,7 +3,7 @@ use std::hash::{Hash, Hasher};
 use redux_calc::{CalcOutput, CalcedBase, FullDps, SkillInput};
 use redux_core::Game;
 use redux_mods::parser::is_minion_limit;
-use redux_mods::{ModParser, Modifier};
+use redux_mods::{ModParser, ModTag, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
 use serde_json::{json, Map, Value};
 
@@ -448,6 +448,9 @@ const LEECH: &[&str] = &[
     "PhysicalDamageLifeLeech",
     "PhysicalDamageManaLeech",
 ];
+fn gives_leech(name: &str) -> bool {
+    name.ends_with("OnHit") || name.ends_with("Leech") && !name.starts_with("Instant")
+}
 const DEGEN: &[&str] =
     &["LifeDegen", "ManaDegen", "EnergyShieldDegen", "PhysicalDegen", "FireDegen", "ColdDegen", "LightningDegen", "ChaosDegen"];
 const LEECH_STATS: &[&str] = &[
@@ -532,6 +535,7 @@ const COST_MODS: &[&str] = &[
 ];
 const LEECH_DURATIONS: &[&str] = &["EnergyShieldLeechDuration", "LifeLeechDuration", "ManaLeechDuration"];
 const SHIELD_COSTS: &[&str] = &["CostESInsteadOfManaOrLife", "ManaCostAsEnergyShieldCost", "SpellCostESInsteadOfMana"];
+const USE_SPEEDS: &[&str] = &["EnergyShieldProtectsMana", "MineLayingSpeed", "TotemPlacementSpeed", "TrapThrowingSpeed", "WarcrySpeed"];
 const OTHER_COST_MODS: &[&str] = &[
     "CostESInsteadOfManaOrLife",
     "CostLifeInsteadOfMana",
@@ -601,6 +605,7 @@ const DECAY: Unnamed = Unnamed {
 enum Also {
     Nothing,
     Timing,
+    Costs,
     Pools,
     Hits,
     Gems,
@@ -671,13 +676,13 @@ const UNNAMED: &[Unnamed] = &[
     Unnamed { stats: &["BrandAttachmentRangeMetre", "BrandTicks"], mods: &["BrandAttachmentRange", "Duration", "PrimaryDuration"], also: Also::Timing },
     Unnamed { stats: NET_STATS, mods: DEGEN, also: Also::Pools },
     Unnamed { stats: LEECH_STATS, mods: LEECH, also: Also::Hits },
-    Unnamed { stats: &["AverageBurstHits"], mods: &["RepeatCount", "RepeatPenalty", "SealCount", "HasSeals", "NoRepeatBonuses"], also: Also::Nothing },
+    Unnamed { stats: &["AverageBurstHits"], mods: &["RepeatCount", "RepeatPenalty", "SealCount", "HasSeals", "NoRepeatBonuses"], also: Also::Timing },
     Unnamed { stats: &["ActiveMinionLimit"], mods: MINION_LIMITS, also: Also::Nothing },
     Unnamed { stats: &["AccuracyHitChanceUncapped"], mods: &["Accuracy", "HitChance", "HitChanceCanExceed100"], also: Also::Hits },
     Unnamed { stats: &["Toughness"], mods: &["IncreasedLifeAppliesToToughness", "Life"], also: Also::Nothing },
     Unnamed { stats: LEECH_DURATIONS, mods: LEECH, also: Also::Nothing },
-    Unnamed { stats: USE_COST_STATS, mods: COST_MODS, also: Also::Timing },
-    Unnamed { stats: OTHER_COSTS, mods: OTHER_COST_MODS, also: Also::Timing },
+    Unnamed { stats: USE_COST_STATS, mods: COST_MODS, also: Also::Costs },
+    Unnamed { stats: OTHER_COSTS, mods: OTHER_COST_MODS, also: Also::Costs },
     Unnamed {
         stats: &["LifeRecharge"],
         mods: &["EnergyShieldRechargeAppliesToLife", "EnergyShieldRecharge", "LifeRecoveryRate", "CannotRecoverLifeOutsideLeech"],
@@ -829,6 +834,12 @@ fn hashed<'a>(modifiers: impl Iterator<Item = &'a Modifier>) -> f64 {
     (hash.finish() >> 12) as f64
 }
 
+/// Stats that modifiers scale with. A modifier that follows one of them stays the same only while all of these do.
+const FOLLOWED: &[&str] = &[
+    "Life", "LifeUnreserved", "Mana", "ManaUnreserved", "EnergyShield", "Ward", "Spirit", "Str", "Dex", "Int", "Armour", "Evasion", "BlockChance",
+    "PowerCharges", "FrenzyCharges", "EnduranceCharges", "FireResist", "ColdResist", "LightningResist", "ChaosResist",
+];
+
 /// The modifiers of a name, also those that do not reach the main skill. A name the engine does not know equals nothing.
 fn fingerprint(read: &Character, base: &CalcedBase, name: &str) -> f64 {
     let mut stats = read.names.resolve_pob_stat(name, None);
@@ -837,7 +848,16 @@ fn fingerprint(read: &Character, base: &CalcedBase, name: &str) -> f64 {
         // Every limit a modifier can raise is a named multiplier, so nothing raises this one.
         return if is_minion_limit(name) { 0.0 } else { f64::NAN };
     }
-    hashed(stats.iter().flat_map(|&stat| base.mod_db.slice(stat)))
+    let modifiers = || stats.iter().flat_map(|&stat| base.mod_db.slice(stat));
+    let known = hashed(modifiers());
+    if modifiers().any(|m| m.tags.iter().any(follows_a_stat)) {
+        return (known + FOLLOWED.iter().enumerate().map(|(at, stat)| read.known(stat) * (at + 1) as f64).sum::<f64>()).floor();
+    }
+    known
+}
+
+fn follows_a_stat(tag: &ModTag) -> bool {
+    !matches!(tag, ModTag::Condition { .. } | ModTag::TotalLimit(_) | ModTag::SharedLimit(_) | ModTag::MinionSide | ModTag::AllySide)
 }
 
 /// Numbers that decide the stats the engine has no number for.
@@ -845,6 +865,8 @@ fn fingerprint(read: &Character, base: &CalcedBase, name: &str) -> f64 {
 pub(crate) struct Inputs {
     unnamed: Vec<Vec<f64>>,
     left_out: Vec<Vec<f64>>,
+    /// PoB shows no leech for a type of damage the skill does not deal, so a modifier can wait for that damage.
+    leeches: bool,
     decay: Vec<f64>,
     requirements: Vec<f64>,
     skill: String,
@@ -881,6 +903,7 @@ impl Inputs {
             match unnamed.also {
                 Also::Nothing => {}
                 Also::Timing => made_of.extend(timing),
+                Also::Costs => made_of.extend(timing.into_iter().chain(of(COST_MODS)).chain(of(USE_SPEEDS))),
                 Also::Pools => made_of.extend(pools),
                 Also::Hits => made_of.extend(hits.into_iter().chain(out.hit_by_type).chain(out.off_hand_hit_by_type).chain(pools)),
                 Also::Gems | Also::Reservations => {
@@ -896,6 +919,7 @@ impl Inputs {
         Self {
             unnamed: UNNAMED.iter().chain([&MINION_REGEN]).map(unnamed).collect(),
             left_out: LEFT_OUT.iter().map(|(_, mods)| of(mods)).collect(),
+            leeches: LEECH.iter().filter(|name| gives_leech(name)).any(|name| fingerprint(read, base, name) != hashed(std::iter::empty())),
             decay: unnamed(&DECAY),
             requirements: of(REQUIREMENTS),
             kind: kind(&base.skill, base.main_weapon.is_some()),
@@ -913,7 +937,7 @@ impl Inputs {
     fn left_out(&self, other: &Self) -> Vec<&'static str> {
         let same_skill = self.kind == other.kind;
         let pairs = LEFT_OUT.iter().zip(self.left_out.iter().zip(&other.left_out));
-        let left_out = pairs.filter(|((_, mods), (from, to))| from == to && (same_skill || !mods.is_empty())).flat_map(|((stats, _), _)| *stats);
+        let left_out = pairs.filter(|((_, mods), (from, to))| from == to && (same_skill || !mods.is_empty()) && (*mods != LEECH || !self.leeches)).flat_map(|((stats, _), _)| *stats);
         let no_decay = DECAY.stats.iter().filter(|_| self.decay == other.decay);
         left_out.chain(no_decay).copied().collect()
     }

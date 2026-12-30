@@ -105,3 +105,72 @@ fn a_stat_that_only_the_native_engine_sees_arrive_is_kept() {
     let got = after(&engine, "{}", "{}", "{ ArrivingCost = 0 }", "{ changed = { ArrivingCost = 92 } }", "{ 'ArrivingCost' }");
     assert_eq!(got, json!({ "ArrivingCost": 92, "calculations": 0 }));
 }
+
+/// Which of `stats` PoB is asked for when `item` goes on Ring 1 and the native engine calls every one of them the same.
+fn asked_with(engine: &Engine, own: &str, item: &str, stats: &str) -> Value {
+    engine
+        .eval(&format!(
+            "local C, tab, asked = __bridge._compare, launch.main.modes.BUILD.calcsTab, {{}}
+            local kept = tab.mainOutput
+            tab.mainOutput = setmetatable({own}, {{ __index = kept }})
+            local to = {{ changed = {{}}, lost = {{}}, same = {stats}, gone = {{}}, leftOut = {stats}, scaled = {{}} }}
+            local item = {item}
+            local out = C.output(tab.mainOutput, {{}}, to, function(stat) asked[stat] = true return 1 end, function() return false end, 'Ring 1', false, item)
+            for _, stat in ipairs({stats}) do local _ = out[stat] end
+            tab.mainOutput = kept
+            return asked"
+        ))
+        .unwrap()
+}
+
+fn item_with(name: &str) -> String {
+    format!("{{ modList = {{ {{ name = '{name}' }} }} }}")
+}
+
+#[test]
+fn an_item_the_native_engine_may_misread_asks_pob() {
+    let Some(engine) = boot("unread", Game::Poe2) else { return };
+    let plain = "{ modList = { { name = 'LightRadius' } } }";
+    for (name, stat) in [("ActiveMinionLimit", "ActiveMinionLimit"), ("LifeFlaskAppliesToEnergyShield", "EnergyShieldRecovery"), ("ManaRegenerationRecoversWard", "WardRecovery"), ("UnarmedRangeMetre", "AreaOfEffectRadiusMetres"), ("ProjectileCount", "KineticFusilladeMaxEffectiveAPS")] {
+        let stats = format!("{{ '{stat}' }}");
+        assert_eq!(asked_with(&engine, "{}", &item_with(name), &stats)[stat], true, "{name}");
+        assert_ne!(asked_with(&engine, "{}", plain, &stats)[stat], true, "{name}");
+    }
+}
+
+#[test]
+fn degeneration_is_never_taken_as_the_same() {
+    let Some(engine) = boot("degen", Game::Poe1) else { return };
+    let item = "{ modList = {} }";
+    assert_eq!(asked_with(&engine, "{ TotalBuildDegen = 50, NetLifeRegen = -50 }", item, "{ 'NetLifeRegen' }")["NetLifeRegen"], true);
+    assert_ne!(asked_with(&engine, "{}", item, "{ 'NetLifeRegen' }")["NetLifeRegen"], true);
+}
+
+#[test]
+fn a_minion_stat_is_asked_for_when_the_item_changes_minions() {
+    let Some(engine) = boot("minion", Game::Poe2) else { return };
+    let read = |name: &str| {
+        let code = format!("return __bridge._compare.unread('Ring 1', {}, {{}}, true) == true", item_with(name));
+        engine.eval(&code).unwrap()
+    };
+    assert_eq!((read("MinionModifier"), read("Life")), (json!(true), json!(false)));
+}
+
+#[test]
+fn a_requirement_counts_what_the_item_adds_to_it() {
+    let Some(engine) = boot("requirement", Game::Poe1) else { return };
+    let got = engine
+        .eval(
+            "local C, tab = __bridge._compare, launch.main.modes.BUILD.calcsTab
+            local kept, calculate = tab.mainOutput, C.pobCalculator
+            tab.mainOutput = setmetatable({ Str = 100, ReqStr = 50 }, { __index = kept })
+            C.pobCalculator = function() return function() return { ReqStr = 750 } end end
+            local change = { player = { changed = {}, lost = {}, same = {}, gone = {}, leftOut = {}, scaled = {} }, sameRequirements = true }
+            local function required(item) return C.after({ repSlotName = 'Ring 1', repItem = item }, false, { player = { Str = 100 } }, change).ReqStr end
+            local out = { required({ requirements = { str = 50, strMod = 750 } }), required({ requirements = { str = 50, strMod = 50 } }) }
+            tab.mainOutput, C.pobCalculator = kept, calculate
+            return out",
+        )
+        .unwrap();
+    assert_eq!(got, json!([750, 50]));
+}

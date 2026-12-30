@@ -36,6 +36,32 @@ fn a_stat_without_a_number_stands_only_while_its_modifiers_stay() {
 }
 
 #[test]
+fn a_cost_efficiency_moves_every_kind_of_cost() {
+    let Some(moved) = changes(&Sample::default(), &Sample { lines: &["15% increased Cost Efficiency"], ..Default::default() }) else { return };
+    assert!(!has(&moved, "same", "WardCost") && !has(&moved, "same", "LifePercentCost"), "{moved}");
+    let light = changes(&Sample::default(), &Sample { lines: &["10% increased Light Radius"], ..Default::default() }).unwrap();
+    assert!(has(&light, "same", "WardCost") && has(&light, "same", "LifePercentCost"), "{light}");
+}
+
+#[test]
+fn a_modifier_that_follows_life_moves_with_it() {
+    let follows = "1% increased Spirit Reservation Efficiency of Buff Skills per 100 Maximum Life";
+    let Some(kept) = changes(&Sample::default(), &Sample { lines: &["+500 to maximum Life"], ..Default::default() }) else { return };
+    assert!(has(&kept, "same", "SpiritReservations"), "{kept}");
+    let moved = changes(&Sample { lines: &[follows], ..Default::default() }, &Sample { lines: &[follows, "+500 to maximum Life"], ..Default::default() }).unwrap();
+    assert!(!has(&moved, "same", "SpiritReservations"), "{moved}");
+}
+
+#[test]
+fn leech_can_wait_for_its_type_of_damage() {
+    let leech = "1% of Physical Attack Damage Leeched as Life";
+    let light = "10% increased Light Radius";
+    let from = Sample { game: POE1, lines: &[leech], ..Default::default() };
+    let Some(moved) = changes(&from, &Sample { game: POE1, lines: &[leech, light], ..Default::default() }) else { return };
+    assert!(!has(&moved, "leftOut", "LifeLeechGainRate"), "{moved}");
+}
+
+#[test]
 fn more_spirit_leaves_the_reservations_alone() {
     let more = Sample { lines: &["+30 to Spirit"], ..Default::default() };
     let Some(moved) = changes(&Sample::default(), &more) else { return };
