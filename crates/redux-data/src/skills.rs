@@ -229,6 +229,7 @@ pub struct MinionDef {
     pub weapon_type: Option<String>,
     pub damage_ignores_attack_speed: bool,
     pub hostile: bool,
+    pub mercenary: bool,
     pub hidden: bool,
     pub skills: Vec<String>,
     pub mods: Vec<SkillModMapping>,
@@ -2533,6 +2534,8 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             m.damage_ignores_attack_speed = true;
         } else if line == "hostile = true," {
             m.hostile = true;
+        } else if line == "mercenary = true," {
+            m.mercenary = true;
         } else if let Some(v) = extract_str_field(line, "name = \"") {
             m.name = v;
         } else if let Some(v) = extract_num_field(line, "life = ") {

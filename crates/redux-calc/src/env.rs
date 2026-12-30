@@ -4459,7 +4459,7 @@ fn apply_poe1_cluster_jewels(
             continue;
         }
         let size = ClusterSize::of_base(&jewel.base_name);
-        let Some(prefix) = cluster_subgraph_prefix(tree, socket_id, size.index()) else {
+        let Some(prefix) = cluster_subgraph_prefix(build, tree, socket_id, size.index()) else {
             continue;
         };
         let allocated = |position: u32| spec.allocated.contains(&(prefix + position));
@@ -4557,17 +4557,14 @@ fn cluster_links(
             continue;
         }
         let size = ClusterSize::of_base(&jewel.base_name);
-        let Some(prefix) = cluster_subgraph_prefix(tree, parent, size.index()) else {
+        let Some(prefix) = cluster_subgraph_prefix(build, tree, parent, size.index()) else {
             continue;
         };
         let cluster = ClusterLayout::read(jewel, size, tree, bases);
         let own = cluster.notable_positions.iter().chain(&cluster.small_positions).map(|&p| (p, prefix + p));
         let mut ring: Vec<(u32, u32)> = own.collect();
         ring.extend(size.socket_slots(cluster.sockets).into_iter().filter_map(|(position, slot)| {
-            let socket = tree.nodes().iter().find(|n| {
-                n.expansion_jewel.is_some_and(|e| e.parent == Some(parent) && e.index == slot)
-            })?;
-            Some((position, socket.id))
+            Some((position, cluster_socket(build, tree, parent, size, slot)?))
         }));
         ring.sort_unstable();
         let mut join = |a: u32, b: u32| {
@@ -5248,17 +5245,40 @@ fn apply_radius_jewels(
     }
 }
 
-fn cluster_subgraph_prefix(tree: &PassiveTree, socket_id: u32, size_idx: u32) -> Option<u32> {
+fn socket_inside(tree: &PassiveTree, parent: u32, index: u8) -> Option<u32> {
+    let inside = |n: &&redux_core::Node| n.expansion_jewel.is_some_and(|e| e.parent == Some(parent) && e.index == index);
+    tree.nodes().iter().find(inside).map(|n| n.id)
+}
+
+fn cluster_socket(build: &Build, tree: &PassiveTree, parent: u32, size: ClusterSize, slot: u8) -> Option<u32> {
+    let direct = socket_inside(tree, parent, slot);
+    let held = tree.node_by_id(parent)?.expansion_jewel?.size;
+    if size.index() >= u32::from(held) {
+        return direct;
+    }
+    let smaller = socket_inside(tree, parent, 1).or_else(|| socket_inside(tree, parent, 0));
+    let downsized = smaller.and_then(|smaller| socket_inside(tree, smaller, slot));
+    // Builds saved before PoB matched the game keep the socket of the larger cluster.
+    let old_save = |id: &u32| build.active_spec_ref().is_some_and(|spec| spec.allocated.contains(id));
+    direct.filter(|id| old_save(id) && !downsized.is_some_and(|down| old_save(&down))).or(downsized)
+}
+
+fn cluster_subgraph_prefix(build: &Build, tree: &PassiveTree, socket_id: u32, size_idx: u32) -> Option<u32> {
     if socket_id >= 0x10000 {
         return Some((socket_id & !0x3F) | (size_idx << 4));
     }
     let mut cur = socket_id;
     let mut large_idx = None;
+    let from_small = tree.node_by_id(socket_id)?.expansion_jewel?.size == 0;
     let mut med_idx = 0u32;
     for _ in 0..4 {
         let node = tree.node_by_id(cur)?;
         let ej = node.expansion_jewel?;
         if ej.size == 2 {
+            let holds_medium = |(id, jewel): (u32, &Item)| id == cur && jewel.base_name.contains("Medium Cluster Jewel");
+            if cur != socket_id && from_small && build.active_jewels().into_iter().any(holds_medium) {
+                med_idx = 0;
+            }
             large_idx = Some(ej.index as u32);
             break;
         }

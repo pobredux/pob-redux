@@ -5729,7 +5729,7 @@ fn count_minions(
         let limit = if raises_spectres {
             Some("ActiveSpectreLimit")
         } else {
-            let Some(def) = skills.minions.get(kind) else { continue };
+            let Some(def) = skills.minions.get(kind).filter(|def| !def.hostile && !def.mercenary) else { continue };
             def.limit.as_deref()
         };
         let (key, count) = match limit {
