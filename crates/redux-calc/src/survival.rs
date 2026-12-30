@@ -169,6 +169,8 @@ impl Batch {
 trait Tally {
     fn lost(&mut self, _kind: usize, _from: Drained, _amount: f64) {}
     fn lost_ally(&mut self, _kind: usize, _ally: usize, _amount: f64) {}
+    fn taken(&mut self, _kind: usize, _amount: f64) {}
+    fn hit_ends(&mut self, _game: Game) {}
 }
 
 struct NoTally;
@@ -182,6 +184,35 @@ impl Tally for Drain {
 
     fn lost_ally(&mut self, kind: usize, ally: usize, amount: f64) {
         self.lost_allies[kind][ally] += amount;
+    }
+}
+
+/// What the hits up to death add up to, without what allies took.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct TakenDamage {
+    pub recoupable: PerType,
+    pub life_loss_prevented: f64,
+    pub life_loss_prevented_below_half: f64,
+}
+
+impl Tally for TakenDamage {
+    fn lost(&mut self, _kind: usize, from: Drained, amount: f64) {
+        match from {
+            Drained::LossPrevented => self.life_loss_prevented += amount,
+            Drained::LossPreventedBelowHalf => self.life_loss_prevented_below_half += amount,
+            _ => {}
+        }
+    }
+
+    fn taken(&mut self, kind: usize, amount: f64) {
+        self.recoupable[kind] += amount;
+    }
+
+    fn hit_ends(&mut self, game: Game) {
+        if game == Game::Poe1 {
+            self.life_loss_prevented = self.life_loss_prevented.ceil();
+            self.life_loss_prevented_below_half = self.life_loss_prevented_below_half.ceil();
+        }
     }
 }
 
@@ -279,6 +310,7 @@ impl Survival {
             *left = self.floor(*left - used);
             damage -= used;
         }
+        tally.taken(kind, damage);
         let used = damage.min(pools.typed_aegis[kind]);
         pools.typed_aegis[kind] -= used;
         tally.lost(kind, Drained::TypedAegis, noted(used, used));
@@ -543,10 +575,6 @@ impl Survival {
         DrainSteps { full, enemy_hit: self.drain(self.configured_hit()), max_hits }
     }
 
-    fn reduce(&self, pools: Pools, damage: &PerType) -> Pools {
-        self.reduce_with(pools, damage, &mut NoTally)
-    }
-
     fn reduce_with<T: Tally>(&self, mut pools: Pools, damage: &PerType, tally: &mut T) -> Pools {
         pools.overkill = 0.0;
         let mut after = match self.game {
@@ -565,13 +593,23 @@ impl Survival {
 
     pub fn hits_to_die(&self, damage: &PerType, gain: Option<GainWhenHit>) -> f64 {
         let gain = gain.filter(GainWhenHit::any);
-        let limited = self.prevents_loss() || self.recoups || self.mana_before_life || gain.is_some();
-        self.count_hits(damage, gain, &mut Batch::new(limited))
+        self.count_hits(damage, gain, &mut Batch::new(self.limits_batches(gain)), &mut NoTally)
+    }
+
+    fn limits_batches(&self, gain: Option<GainWhenHit>) -> bool {
+        self.prevents_loss() || self.recoups || self.mana_before_life || gain.is_some()
+    }
+
+    pub fn taken_until_dead(&self, damage: &PerType, gain: Option<GainWhenHit>) -> TakenDamage {
+        let gain = gain.filter(GainWhenHit::any);
+        let mut taken = TakenDamage::default();
+        self.count_hits(damage, gain, &mut Batch::new(self.limits_batches(gain)), &mut taken);
+        taken
     }
 
     /// PoB counts these hits before it looks at recoup, so only prevented life loss slows the batches.
     pub fn damaging_hits_to_die(&self, damage: &PerType) -> f64 {
-        self.count_hits(damage, None, &mut Batch::new(self.prevents_loss()))
+        self.count_hits(damage, None, &mut Batch::new(self.prevents_loss()), &mut NoTally)
     }
 
     fn recover(&self, pools: &mut Pools, gain: &GainWhenHit, hits: f64, cap: f64) {
@@ -591,7 +629,7 @@ impl Survival {
         }
     }
 
-    fn count_hits(&self, damage: &PerType, gain: Option<GainWhenHit>, batch: &mut Batch) -> f64 {
+    fn count_hits<T: Tally>(&self, damage: &PerType, gain: Option<GainWhenHit>, batch: &mut Batch, tally: &mut T) -> f64 {
         let per_hit: f64 = damage.iter().sum();
         if per_hit <= 0.0 {
             return f64::INFINITY;
@@ -622,7 +660,8 @@ impl Survival {
                 }
                 self.recover_missing(&mut pools, gain, 1.0, 1.0);
             }
-            pools = self.reduce(pools, &damage.map(|d| d * multiplier));
+            pools = self.reduce_with(pools, &damage.map(|d| d * multiplier), tally);
+            tally.hit_ends(self.game);
             if pools.life > 0.0 && per_hit >= MAX_DAMAGE {
                 return f64::INFINITY;
             }
@@ -646,7 +685,7 @@ impl Survival {
                     ran: false,
                     speed_up: batch.speed_up,
                 };
-                let grouped = self.count_hits(&damage.map(|d| d * batch.speed_up), repeated, &mut inner);
+                let grouped = self.count_hits(&damage.map(|d| d * batch.speed_up), repeated, &mut inner, &mut NoTally);
                 multiplier = ((grouped - 1.0) * batch.speed_up - 1.0).max(1.0);
                 if multiplier.is_infinite() {
                     return f64::INFINITY;
@@ -789,7 +828,7 @@ impl Survival {
         let mut previous: Option<f64> = None;
         for pass in 0..SMOOTHING_PASSES {
             let damage = self.taken_from(source, incoming);
-            let left = self.reduce(self.fresh(), &damage);
+            let left = self.reduce_with(self.fresh(), &damage, &mut NoTally);
             let overkill = left.overkill - left.remaining;
             let mut ratio = 0.0f64;
             for (i, pool) in hit_pools.iter().enumerate() {

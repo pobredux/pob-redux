@@ -826,8 +826,6 @@ impl ModParser {
             "LifeReserved" => out.push(s.life_reserved),
             "SpellBlockChanceMaxIsBlockChanceMax" => out.push(s.spell_block_max_is_block_max),
             "SpellBlockChanceIsBlockChance" => out.push(s.spell_block_is_block),
-            "PhysicalDamagePreventedLifeRecoup" | "FireDamagePreventedLifeRecoup" | "ColdDamagePreventedLifeRecoup" | "LightningDamagePreventedLifeRecoup" | "ChaosDamagePreventedLifeRecoup" | "DeflectedLifeRecoup" | "LoyaltyLifeRecoup" | "PhysicalDamageMitigatedLifePseudoRecoup" | "PhysicalDamageMitigatedManaPseudoRecoup" | "PhysicalDamageMitigatedEnergyShieldPseudoRecoup" => out.push(s.any_recoup),
-            "PhysicalLifeRecoup" | "FireLifeRecoup" | "ColdLifeRecoup" | "LightningLifeRecoup" | "ChaosLifeRecoup" | "ElementalLifeRecoup" | "LifeRecoup" | "PhysicalManaRecoup" | "FireManaRecoup" | "ColdManaRecoup" | "LightningManaRecoup" | "ChaosManaRecoup" | "ElementalManaRecoup" | "ManaRecoup" | "PhysicalEnergyShieldRecoup" | "FireEnergyShieldRecoup" | "ColdEnergyShieldRecoup" | "LightningEnergyShieldRecoup" | "ChaosEnergyShieldRecoup" | "ElementalEnergyShieldRecoup" | "EnergyShieldRecoup" => out.push(s.any_recoup),
             "EnergyShieldAppliesToChaosDamageTaken" => out.push(s.es_applies_chaos),
             "EvasionAppliesToChaosDamageTaken" => out.push(s.evasion_applies_chaos),
             "EnergyShieldAppliesToLightningDamageTaken" => out.push(s.es_applies_lightning),

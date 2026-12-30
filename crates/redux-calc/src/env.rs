@@ -2745,7 +2745,8 @@ fn is_hand_local(m: &Modifier, parser: &ModParser, game: Game) -> bool {
     }
     let becomes_local = m.stat == s.accuracy && any_skill
         || m.stat == s.crit_multiplier && any_skill && game == Game::Poe2
-        || m.stat == s.impale_chance && m.flags != ModFlags::SPELL;
+        || m.stat == s.impale_chance && m.flags != ModFlags::SPELL
+        || m.flags == ModFlags::ATTACK && s.leech[..2].iter().any(|own| m.stat == own.on_hit || m.stat == own.of_type[0]);
     becomes_local && attack_keyword && m.tags.is_empty()
 }
 

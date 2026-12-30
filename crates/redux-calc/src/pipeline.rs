@@ -2,12 +2,13 @@ use redux_core::Game;
 use redux_mods::store::{BUFF_SOURCES, SKILL_SOURCES};
 use redux_mods::{Buildup, BuildupSteps, 
     Ally, ALLIES,
-    AilmentSteps, BreakdownSink, DamagingAilment, EnemySteps, EvalContext, HitSteps, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, TypeSteps, WellKnownConds,
+    AilmentSteps, BreakdownSink, DamagingAilment, EnemySteps, EvalContext, HitSteps, LeechSteps, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, TypeSteps, WellKnownConds,
 };
 
 use crate::regen::{net_recovery, Pools, RegenBonus};
 use crate::conversion::{ConversionExtras, DamageConversion, CHAOS, COLD, FIRE, LIGHT, PHYS};
 use crate::env::{RepeatMode, DotRule, FakeHitAilment, HitCadence, PoisonPile, ProjectileRule, SkillInput, SkillTicks, SlotDefence};
+use crate::leech::{Hitter, Reader};
 use crate::output::{HeavyStun, HitSource};
 use crate::skill_eval::PactKind;
 use crate::{survival, CalcOutput, CalcedBase};
@@ -2384,7 +2385,7 @@ fn calculate_hand<B: BreakdownSink>(
         elemental_aegis: ele_aegis,
         guard: guard_limit,
         guard_rate: if guard_limit > 0.0 { guard_rate } else { 0.0 },
-        recoups: store.sum(ModType::Base, s.any_recoup, &ctx, sink) + store.sum(ModType::Base, s.life_recoup, &ctx, sink) > 0.0,
+        recoups: s.recoups.iter().map(|&stat| store.sum(ModType::Base, stat, &ctx, sink)).sum::<f64>() > 0.0,
         allies,
     };
     let shadowcloak = store.sum(ModType::Base, s.shadowcloak, &ctx, sink);
@@ -2474,6 +2475,21 @@ fn calculate_hand<B: BreakdownSink>(
         survives_one.then_some(gain)
     };
     let num_mitigated_hits = pools.hits_to_die(&mitigated, gain);
+    if B::RECORDS && !hit_mix.over_time && num_mitigated_hits.is_finite() {
+        let taken = pools.taken_until_dead(&mitigated, gain);
+        let companion = &pools.allies[Ally::Companion as usize];
+        sink.outputs([
+            ("PhysicalRecoupableDamageTaken", taken.recoupable[survival::PHYSICAL]),
+            ("LightningRecoupableDamageTaken", taken.recoupable[survival::LIGHTNING]),
+            ("ColdRecoupableDamageTaken", taken.recoupable[survival::COLD]),
+            ("FireRecoupableDamageTaken", taken.recoupable[survival::FIRE]),
+            ("ChaosRecoupableDamageTaken", taken.recoupable[survival::CHAOS]),
+            ("LifeLossLostOverTime", taken.life_loss_prevented),
+            ("LifeBelowHalfLossLostOverTime", taken.life_loss_prevented_below_half),
+            ("StepCompanionLife", companion.life),
+            ("StepCompanionShare", companion.share * 100.0),
+        ]);
+    }
 
     let atk_dodge = store.sum(ModType::Base, s.attack_dodge, &ctx, sink).clamp(0.0, 75.0) / 100.0;
     let dodge_from_suppression = if store.flag(s.suppression_to_dodge, &ctx) {
@@ -5753,6 +5769,12 @@ fn calculate_hand<B: BreakdownSink>(
         let deals_type: [bool; 5] = std::array::from_fn(|i| deals[i] > 0.0 && (!avatar_of_fire || i == FIRE));
         let average = |i: usize, luck: &[f64; 5]| if deals_type[i] { (least[i] + most[i]) * 0.5 * luck[i] } else { 0.0 };
         let normal_hits: [f64; 5] = std::array::from_fn(|i| average(i, &normal_luck));
+        let mut leech = LeechSteps {
+            crit_chance: crit_chance / 100.0,
+            hits_per_second: ailment_hits_per_second / (1.0 + summoned_copies) / skill.mirage_count * brand_attached_mult,
+            shows_average: skill.show_average,
+            ..LeechSteps::default()
+        };
         if !skill.no_hit_damage {
             let of_crits = |i: usize| {
                 let armour = if i == PHYS && normal_hit_armour_mult > 0.0 { crit_armour_mult / normal_hit_armour_mult } else { 1.0 };
@@ -5764,6 +5786,11 @@ fn calculate_hand<B: BreakdownSink>(
                 let scaled = |i: usize| end[i] * crits[i] / crit_luck[i] / ((least[i] + most[i]) * 0.5).max(1e-9);
                 (0..5).map(scaled).sum::<f64>()
             });
+            let of_type = |end: &[f64; 5], i: usize| if deals_type[i] { end[i] } else { 0.0 };
+            let on_crit = |end: &[f64; 5], i: usize| of_type(end, i) * crits[i] / crit_luck[i] / ((least[i] + most[i]) * 0.5).max(1e-9);
+            leech.average = [normal_hits, crits];
+            [leech.least, leech.most] =
+                [&least, &most].map(|end| [std::array::from_fn(|i| of_type(end, i)), std::array::from_fn(|i| on_crit(end, i))]);
             if base.game == Game::Poe2 && skill.off_hand.is_none() && base.heavy_stun_uptime.is_none() {
                 let from_crits = !never_crit && !store.flag(s.ailments_never_from_crit, &ctx);
                 let dealt = |end: &[f64; 5], i: usize| if deals_type[i] { end[i] } else { 0.0 };
@@ -5844,6 +5871,16 @@ fn calculate_hand<B: BreakdownSink>(
                 ("StepCritMax", ends[1]),
             ]);
         }
+        let is_ally = ModFlags::TOTEM | if base.game == Game::Poe1 { ModFlags::TRAP | ModFlags::MINE } else { ModFlags::empty() };
+        let hitter = if skill.fake_hit_ailment.is_some() {
+            Hitter::Fake
+        } else if skill.flags.intersects(is_ally) {
+            Hitter::Ally
+        } else {
+            Hitter::Player
+        };
+        let reader = Reader { store: &store, stats: &s, ctx: &ctx, is_crit: conds.crit_cond, game: base.game };
+        sink.leech_steps(reader.read(hitter, leech));
         let own_energy_blade = [eb_min, eb_max].map(|amount| amount * eb_mult);
         let weapon_part = [
             [skill.base_phys_min, skill.base_phys_max],

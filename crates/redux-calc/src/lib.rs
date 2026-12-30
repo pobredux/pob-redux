@@ -13,6 +13,7 @@ mod item_swap;
 mod event_trigger;
 mod link_trigger;
 mod meta_trigger;
+mod leech;
 pub mod output;
 mod passive_radius;
 mod regen;
