@@ -2674,16 +2674,14 @@ fn calculate_hand<B: BreakdownSink>(
     let eb_max = store.sum(ModType::Base, s.energy_blade_max, &ctx, sink);
     let uses_shield = !is_off_hand && ctx.condition(conds.off_hand_attack);
     let use_energy_blade = skill.is_attack && eb_max > 0.0 && !uses_shield;
-    let eb_mult = if use_energy_blade {
-        store.more(s.energy_blade_damage, &ctx, sink) * eff
+    let blade_damage = if eb_max > 0.0 {
+        let more = store.more(s.energy_blade_damage, &ctx, sink);
+        [eb_min, eb_max].map(|amount| (amount * more).floor())
     } else {
-        0.0
+        [0.0; 2]
     };
-    let spell_blade_mult = if eb_max > 0.0 && skill.energy_blade_share > 0.0 {
-        store.more(s.energy_blade_damage, &ctx, sink) * skill.energy_blade_share
-    } else {
-        0.0
-    };
+    let own_energy_blade = blade_damage.map(|amount| if use_energy_blade { amount * eff } else { 0.0 });
+    let spell_blade = blade_damage.map(|amount| skill.energy_blade_shares.iter().map(|share| (amount * share).floor()).sum::<f64>() * eff);
     let min_dmg_more = store.more(s.min_damage, &ctx, sink);
     let max_dmg_more = store.more(s.max_damage, &ctx, sink);
     let min_phys_more = store.more(s.min_phys_damage, &ctx, sink);
@@ -2797,7 +2795,7 @@ fn calculate_hand<B: BreakdownSink>(
             add_avg(s.phys_min, s.phys_max, 0.0, 0.0, sink),
             add_avg(s.fire_min, s.fire_max, 0.0, 0.0, sink),
             add_avg(s.cold_min, s.cold_max, 0.0, 0.0, sink),
-            add_avg(s.lightning_min, s.lightning_max, eb_min * eb_mult, eb_max * eb_mult, sink),
+            add_avg(s.lightning_min, s.lightning_max, own_energy_blade[0], own_energy_blade[1], sink),
             add_avg(s.chaos_min, s.chaos_max, mana_chaos_min, mana_chaos_max, sink),
         )
     } else {
@@ -2814,8 +2812,8 @@ fn calculate_hand<B: BreakdownSink>(
             add_avg(
                 s.lightning_min,
                 s.lightning_max,
-                skill.base_lightning_min + pool_damage[LIGHT] + eb_min * spell_blade_mult,
-                skill.base_lightning_max + pool_damage[LIGHT] + ephem_light_max + eb_max * spell_blade_mult,
+                skill.base_lightning_min + pool_damage[LIGHT] + spell_blade[0],
+                skill.base_lightning_max + pool_damage[LIGHT] + ephem_light_max + spell_blade[1],
                 sink,
             ),
             add_avg(
@@ -5869,7 +5867,6 @@ fn calculate_hand<B: BreakdownSink>(
                 ("StepCritMax", ends[1]),
             ]);
         }
-        let own_energy_blade = [eb_min, eb_max].map(|amount| amount * eb_mult);
         let weapon_part = [
             [skill.base_phys_min, skill.base_phys_max],
             [skill.base_lightning_min, skill.base_lightning_max],

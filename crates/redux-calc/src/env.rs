@@ -510,7 +510,8 @@ pub struct SkillInput {
     pub is_unleashable: bool,
     pub can_rapid_fire: bool,
     pub is_brand: bool,
-    pub energy_blade_share: f64,
+    /// The parts of the blade's damage that Battlemage and Spellblade add to spells.
+    pub energy_blade_shares: [f64; 3],
     pub weapon_added: [[f64; 2]; 5],
     /// The part of the base damage PoB counts without naming it.
     pub corpse_damage: [f64; 5],
@@ -714,7 +715,7 @@ impl Default for SkillInput {
             is_unleashable: false,
             can_rapid_fire: false,
             is_brand: false,
-            energy_blade_share: 0.0,
+            energy_blade_shares: [0.0; 3],
             weapon_added: Default::default(),
             corpse_damage: [0.0; 5],
             own_interval: 0.0,

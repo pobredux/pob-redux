@@ -4473,7 +4473,7 @@ pub(crate) fn resolve_main_active_skill(
         is_unleashable,
         can_rapid_fire,
         is_brand,
-        energy_blade_share: 0.0,
+        energy_blade_shares: [0.0; 3],
         weapon_added: Default::default(),
         corpse_damage: [0.0; 5],
         own_interval: 0.0,
@@ -6069,11 +6069,11 @@ fn apply_weapon_damage_to_spell(
         .override_val(parser.stats.spellblade_pct, ctx, &mut NoopBreakdown)
         .filter(|_| main.mod_flags.contains(ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE))
         .map_or(0.0, |pct| pct / 100.0 * if offhand.is_some() { 0.6 } else { 1.0 });
-    for (w, share) in [(Some(main), battlemage), (Some(main), spellblade), (offhand, spellblade)] {
+    for (index, (w, share)) in [(Some(main), battlemage), (Some(main), spellblade), (offhand, spellblade)].into_iter().enumerate() {
         let Some(w) = w else { continue };
         let effectiveness = sk.damage_effectiveness;
         let added = |amount: f64| (amount * share).floor() * effectiveness;
-        sk.energy_blade_share += share * effectiveness;
+        sk.energy_blade_shares[index] = share;
         sk.base_phys_min += added(w.phys_min);
         sk.base_phys_max += added(w.phys_max);
         sk.base_fire_min += added(w.fire_min);
