@@ -19224,13 +19224,48 @@ function itemUtil.holdCharms(hold)
 	if IS_POE2 then build.itemsTab.ReconcileCharmSlots = hold and function() return false end or nil end
 end
 
-function gearUtil.restoreGear(original, added)
-	for s, id in pairs(original) do
-		local slot = build.itemsTab.slots[s]
-		if slot then slot:SetSelItemId(id) end
+-- A swapped item takes the jewels in its abyssal sockets with it, and PoB drops the skill it granted.
+function gearUtil.holdGear(slots)
+	local held = { worn = {}, groups = {}, main = build.mainSocketGroup, calcs = build.calcsTab.input.skill_number }
+	for _, name in ipairs(slots) do
+		local slot = build.itemsTab.slots[name]
+		held.worn[name] = slot and slot.selItemId or 0
+		for i, socket in ipairs(slot and slot.abyssalSocketList or {}) do held.worn[socket.slotName] = socket.selItemId or 0 end
 	end
+	for i, group in ipairs(build.skillsTab.socketGroupList) do held.groups[i] = group end
+	return held
+end
+
+function gearUtil.wearHeld(held, slotName)
+	for name, id in pairs(held.worn) do
+		local slot = build.itemsTab.slots[name]
+		if slot and (not slotName or name == slotName or slot.parentSlot == build.itemsTab.slots[slotName]) then slot:SetSelItemId(id) end
+	end
+end
+
+-- Puts dropped item skills back where they were, so the main skill's number still points at it.
+function gearUtil.restoreGroups(held)
+	local list, current, known = build.skillsTab.socketGroupList, {}, {}
+	for i, group in ipairs(list) do current[i], known[group] = group, true end
+	wipeTable(list)
+	local kept = {}
+	for i, group in ipairs(held.groups) do
+		if known[group] or group.source then
+			list[#list + 1], kept[group] = group, true
+			if i == held.main then build.mainSocketGroup = #list end
+			if i == held.calcs then build.calcsTab.input.skill_number = #list end
+		end
+	end
+	for _, group in ipairs(current) do
+		if not kept[group] and not group.source then list[#list + 1] = group end
+	end
+end
+
+function gearUtil.restoreGear(held, added)
+	gearUtil.wearHeld(held)
 	for _, item in ipairs(added) do build.itemsTab:DeleteItem(item, true) end
 	build.itemsTab:PopulateSlots()
+	gearUtil.restoreGroups(held)
 	refresh()
 	itemUtil.holdCharms(false)
 end
@@ -19327,13 +19362,9 @@ function gearUtil.runGearOpt(p)
 		end
 	end
 	local before = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
-	local original = {}
-	for _, s in ipairs(slots) do
-		local slot = build.itemsTab.slots[s]
-		original[s] = slot and slot.selItemId or 0
-	end
+	local held = gearUtil.holdGear(slots)
 	local added = {}
-	if gearUtil.gearOpt then gearUtil.gearOpt.restore = { original = original, added = added, itemsTab = build.itemsTab } end
+	if gearUtil.gearOpt then gearUtil.gearOpt.restore = { held = held, added = added, itemsTab = build.itemsTab } end
 	itemUtil.holdCharms(true)
 	local proposals, skipped = array({}), array({})
 	for _, name in ipairs(unknownSlots) do skipped[#skipped + 1] = { slot = name, reason = "not a gear slot" } end
@@ -19355,7 +19386,7 @@ function gearUtil.runGearOpt(p)
 				local after = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
 				-- The slot calculator still counts skills the old item grants; equipped, they are gone.
 				if gearUtil.optScore(after, before, w, cfg) + prop.preferredGain <= gearUtil.optScore(stepBefore, before, w, cfg) + 1e-9 then
-					build.itemsTab.slots[slotName]:SetSelItemId(original[slotName])
+					gearUtil.wearHeld(held, slotName)
 					build.itemsTab:PopulateSlots()
 					refresh()
 					skipped[#skipped + 1] = { slot = slotName, reason = "the current item scores higher once the new one is equipped" }
@@ -19372,7 +19403,7 @@ function gearUtil.runGearOpt(p)
 	end)
 	local after = gearUtil.optHeadline(build.calcsTab.mainOutput or {})
 	-- Put the original gear back; the proposals live on as raw text.
-	gearUtil.restoreGear(original, added)
+	gearUtil.restoreGear(held, added)
 	if gearUtil.gearOpt then gearUtil.gearOpt.restore = nil end
 	if not ok then error("gear optimizer failed: " .. tostring(err), 0) end
 	gearUtil.optProgress(#slots, #slots, nil, "done")
@@ -19503,7 +19534,7 @@ M.gear_opt_cancel = function()
 		run.cancelled = true
 		-- A build loaded since then has its own items.
 		if run.restore and build and build.itemsTab == run.restore.itemsTab then
-			gearUtil.restoreGear(run.restore.original, run.restore.added)
+			gearUtil.restoreGear(run.restore.held, run.restore.added)
 		end
 		run.restore = nil
 	end
