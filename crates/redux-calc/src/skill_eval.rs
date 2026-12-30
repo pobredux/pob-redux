@@ -1651,6 +1651,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                     Modifier::new(parser.stats.guard_absorb_rate, ModType::Override, rate)
                         .with_source(src_id),
                 );
+                if eff.rule_id() == "QuickGuard" {
+                    push_skill_mod(parser, mod_db, "AvoidBleed", "BASE", 100.0, 0, 0, &[], src_id);
+                }
             }
 
             if eff.rule_id() == "ArchonOfChayulaPlayer" {
@@ -3718,8 +3721,11 @@ pub(crate) fn resolve_main_active_skill(
 
     let GemRank {
         level: eff_level,
-        quality: eff_quality,
+        quality: mut eff_quality,
     } = ranker.supported_rank(main_gem, chosen.inherits_level_of.unwrap_or(main_eff), ctx, mod_db);
+    if let Some(support) = chosen.granted_by {
+        eff_quality.percent = eff_quality.percent.saturating_sub(main_gem.quality) + support.quality;
+    }
     let eff_level = match chosen.inherits_level_of {
         Some(_) => inherited_level(main_gem, eff_level),
         None => eff_level,
@@ -4093,16 +4099,18 @@ pub(crate) fn resolve_main_active_skill(
     if let Some(id) = parser.cond_id("GemCorrupted").filter(|_| main_gem.corrupted && grp.source.is_none() && !main_eff.from_item) {
         ctx.set_condition(id, true);
     }
-    let granted_types = support_gems
+    let granted_types: Vec<&String> = support_gems
         .iter()
         .map(|(_, se)| *se)
         .chain(implicit_supports.iter().map(|(_, se)| *se))
-        .flat_map(|se| &se.add_skill_types);
-    for ty in granted_types {
+        .flat_map(|se| &se.add_skill_types)
+        .collect();
+    for &ty in &granted_types {
         if let Some(&id) = parser.skill_type_conds.get(ty) {
             ctx.set_condition(id, true);
         }
     }
+    let gains_glory = main_eff.has_skill_type("CanGainGlory") || granted_types.into_iter().any(|ty| ty == "CanGainGlory");
     if let Some(stat) = parser.named_multiplier("CurseApplied").filter(|_| matches!(main_eff.rule_id(), "Bane" | "BaneAltX")) {
         let hexes = grp
             .gems
@@ -4127,10 +4135,14 @@ pub(crate) fn resolve_main_active_skill(
     }
     let is_channeled = main_eff.has_skill_type("Channel");
     let used_through = flags.intersects(ModFlags::TOTEM | ModFlags::MINE | ModFlags::TRAP);
-    let never_used = build.game == Game::Poe2 && is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered);
+    let never_used = match build.game {
+        Game::Poe1 => main_eff.has_skill_type("Triggerable")
+            && linked_supports.iter().any(|support| support.stats.iter().any(|stat| stat == "spell_uncastable_if_triggerable")),
+        Game::Poe2 => is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered),
+    };
     let unusable = (build.game == Game::Poe2 || main_eff.mercenary || !main_eff.is_minion())
         && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
-    for name in recent_use_conditions(build.game, main_eff, flags, is_attack, is_spell, never_used, fake_hit_ailment.is_some()) {
+    for name in recent_use_conditions(build.game, main_eff, flags, is_attack, is_spell, never_used, gains_glory, fake_hit_ailment.is_some()) {
         if name == "UsedMinionSkillRecently" && is_triggered || unusable && NEEDS_A_USABLE_SKILL.contains(&name) {
             continue;
         }
@@ -5801,6 +5813,7 @@ fn recent_use_conditions(
     is_attack: bool,
     is_spell: bool,
     is_triggered: bool,
+    gains_glory: bool,
     fake_hit: bool,
 ) -> Vec<&'static str> {
     let mut out = Vec::new();
@@ -5814,12 +5827,12 @@ fn recent_use_conditions(
         } else if is_spell {
             out.push("CastSpellRecently");
         }
-        for (ty, name) in [
-            ("Movement", "UsedMovementSkillRecently"),
-            ("Vaal", "UsedVaalSkillRecently"),
-            ("CanGainGlory", "UsedGlorySkillInPast20Sec"),
+        for (gained, name) in [
+            (eff.has_skill_type("Movement"), "UsedMovementSkillRecently"),
+            (eff.has_skill_type("Vaal"), "UsedVaalSkillRecently"),
+            (gains_glory, "UsedGlorySkillInPast20Sec"),
         ] {
-            if eff.has_skill_type(ty) {
+            if gained {
                 out.push(name);
             }
         }
