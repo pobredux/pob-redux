@@ -145,6 +145,7 @@ pub(crate) struct Hands {
     any_one_handed: bool,
     takes_no_ammunition: bool,
     fights_as: Option<&'static str>,
+    names: Vec<(&'static str, String)>,
 }
 
 impl Hands {
@@ -165,6 +166,11 @@ impl Hands {
             |item: &Item| item.all_mod_lines().any(|line| line.text.eq_ignore_ascii_case("cannot load or fire ammunition"));
         let off = class("Weapon 2");
         let off = if main == "Bow" && off == "Wand" { String::new() } else { off };
+        let named = |hand: &'static str| {
+            let lines = worn(hand).into_iter().flat_map(|item| item.all_mod_lines());
+            lines.filter_map(move |line| Some((hand, line.text.to_ascii_lowercase().strip_prefix("grants skill: ")?.to_string())))
+        };
+        let names = named("Weapon 1").chain(named("Weapon 2")).collect();
         let fights_as = (main == "None" && off.is_empty()).then(|| unarmed_style(build, tree)).flatten();
         Self {
             main,
@@ -172,7 +178,22 @@ impl Hands {
             any_one_handed: worn("Weapon 1").is_some_and(counts_as_all),
             takes_no_ammunition: worn("Weapon 1").is_some_and(refuses_ammunition),
             fights_as,
+            names,
         }
+    }
+
+    /// The hand whose weapon gives this attack, by its class or by its own line.
+    fn hand_that_grants(&self, weapon_set: u32, effect_id: &str, skills: &SkillDatabase) -> Option<&'static str> {
+        let is_effect = |gem_id: &str| {
+            let effect = skills.resolve_effect("", &format!("Metadata/Items/Gems/SkillGem{gem_id}"), None, "");
+            effect.is_some_and(|effect| effect.id == effect_id)
+        };
+        let by_class = || self.default_attacks(weapon_set).into_iter().find(|(_, gem_id)| is_effect(gem_id)).map(|(hand, _)| hand);
+        let by_line = || {
+            let name = &skills.effects.get(effect_id)?.name;
+            self.names.iter().find(|(_, line)| line.eq_ignore_ascii_case(name)).map(|(hand, _)| *hand)
+        };
+        by_class().or_else(by_line)
     }
 
     fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
@@ -217,10 +238,7 @@ impl Hands {
     }
 
     fn grants(&self, weapon_set: u32, effect_id: &str, skills: &SkillDatabase) -> bool {
-        self.default_attacks(weapon_set).iter().any(|(_, gem_id)| {
-            let effect = skills.resolve_effect("", &format!("Metadata/Items/Gems/SkillGem{gem_id}"), None, "");
-            effect.is_some_and(|effect| effect.id == effect_id)
-        })
+        self.hand_that_grants(weapon_set, effect_id, skills).is_some()
     }
 
     pub(crate) fn can_use<'a>(
@@ -553,7 +571,7 @@ fn settle_weapon_sets(
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
     every: bool,
-) {
+) -> bool {
     rename_staff_lightning_bolt(build);
     relevel_tree_grants(build, skills);
     link_granted_groups(build, skills);
@@ -561,10 +579,10 @@ fn settle_weapon_sets(
     let (Game::Poe2, Some(skill_set), Some(item_set)) =
         (build.game, build.active_skill_set_ref(), build.active_item_set_ref())
     else {
-        return;
+        return false;
     };
     let current = build.active_weapon_set();
-    let has_third = item_set.weapon_set == 3 || item_set.slots.get("Weapon 1 Set 3").is_some_and(|id| *id != 0);
+    let has_third = item_set.weapon_set == 3 || ["Weapon 1 Set 3", "Weapon 2 Set 3"].iter().any(|slot| item_set.slots.get(*slot).is_some_and(|id| *id != 0));
     let hands: Vec<Hands> =
         (1..=if has_third { 3 } else { 2 }).map(|set| Hands::of_set(build, tree, bases, set)).collect();
     let mut moves = claimed_by_weapons(build, skill_set, &hands, skills);
@@ -613,30 +631,64 @@ fn settle_weapon_sets(
             }
         }
     }
+    let main_leaves = every && main_attack_leaves(build, &hands, skills);
     if every {
-        drop_lost_default_attacks(build, &hands, skills);
+        drop_lost_default_attacks(build, &hands, skills, main_leaves);
     }
     grant_default_attacks(build, &hands, skills);
+    main_leaves
 }
 
-/// Empties an attack that no weapon grants any more, supports included. The main skill stays, and so does every place in the list.
-fn drop_lost_default_attacks(build: &mut Cow<'_, Build>, hands: &[Hands], skills: &SkillDatabase) {
+fn still_granted(group: &redux_core::SocketGroup, hands: &[Hands], skills: &SkillDatabase) -> bool {
+    (1u32..).zip(hands).any(|(set, hands)| {
+        let form = |id: &str| hands.main == "Talisman" && SHAPESHIFT_ATTACKS.contains(&id);
+        group.weapon_set(set) == set && group.gems.first().is_some_and(|gem| form(&gem.skill_id) || hands.grants(set, &gem.skill_id, skills))
+    })
+}
+
+fn main_attack_leaves(build: &Build, hands: &[Hands], skills: &SkillDatabase) -> bool {
+    build.main_group_ref().is_some_and(|group| group.source.as_deref() == Some("Default Attack") && !still_granted(group, hands, skills))
+}
+
+/// PoB ties the player's own group for a weapon's attack to that weapon.
+pub(crate) fn tie_main_attack_to_its_weapon(build: &mut Build, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) {
+    let Some(group) = build.main_group_ref().filter(|group| build.game == Game::Poe2 && group.source.is_none()) else { return };
+    let Some(gem) = group.gems.first() else { return };
+    let grants = |set: u32| {
+        let hands = Hands::of_set(build, tree, bases, set);
+        if hands.main == "Talisman" && SHAPESHIFT_ATTACKS.contains(&gem.skill_id.as_str()) {
+            return Some("Weapon 1");
+        }
+        hands.hand_that_grants(set, &gem.skill_id, skills)
+    };
+    let own = (1..=3).filter(|&set| group.weapon_set(set) == set).find_map(|set| Some((set, grants(set)?)));
+    let (Some((set, hand)), main) = (own, build.main_group_index()) else { return };
+    let id = build.active_skill_set_ref().map(|set| set.id);
+    if let Some(group) = build.skill_sets.iter_mut().find(|set| Some(set.id) == id).and_then(|set| set.groups.get_mut(main)) {
+        group.source = Some("Default Attack".to_string());
+        group.slot = Some(format!("{hand}{}", slot_suffix(set)));
+        group.excluded_weapon_sets = [1, 2, 3].map(|other| other != set);
+    }
+}
+
+/// Empties an attack that no weapon grants any more, supports included. Every place in the list stays, unless the main skill leaves too.
+fn drop_lost_default_attacks(build: &mut Cow<'_, Build>, hands: &[Hands], skills: &SkillDatabase, main_leaves: bool) {
     let main = build.main_group_index();
     let Some(skill_set) = build.active_skill_set_ref() else { return };
-    let granted = |group: &redux_core::SocketGroup| {
-        (1u32..).zip(hands).any(|(set, hands)| {
-            let form = |id: &str| hands.main == "Talisman" && SHAPESHIFT_ATTACKS.contains(&id);
-            group.weapon_set(set) == set && group.gems.first().is_some_and(|gem| form(&gem.skill_id) || hands.grants(set, &gem.skill_id, skills))
-        })
+    let lost = |(index, group): &(usize, &redux_core::SocketGroup)| {
+        (main_leaves || *index != main) && group.source.as_deref() == Some("Default Attack") && !still_granted(group, hands, skills)
     };
-    let lost = |(index, group): &(usize, &redux_core::SocketGroup)| *index != main && group.source.as_deref() == Some("Default Attack") && !granted(group);
     let lost: Vec<usize> = skill_set.groups.iter().enumerate().filter(lost).map(|(index, _)| index).collect();
     let id = skill_set.id;
     if lost.is_empty() {
         return;
     }
     if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
-        for index in lost {
+        for index in lost.into_iter().rev() {
+            if main_leaves {
+                set.groups.remove(index);
+                continue;
+            }
             let group = &mut set.groups[index];
             group.source = None;
             group.gems.clear();
@@ -727,10 +779,21 @@ pub fn with_settled_weapon_sets(
     settled
 }
 
-pub(crate) fn resettle_weapon_sets(build: Build, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) -> Build {
+/// `main` is the place of the main skill before the change. The skill that follows takes it when the main skill leaves.
+pub(crate) fn resettle_weapon_sets(
+    build: Build,
+    main: usize,
+    tree: Option<&PassiveTree>,
+    bases: Option<&ItemBaseIndex>,
+    skills: &SkillDatabase,
+) -> Build {
     let mut settled = Cow::Owned(build);
-    settle_weapon_sets(&mut settled, tree, bases, skills, true);
-    settled.into_owned()
+    let main_left = settle_weapon_sets(&mut settled, tree, bases, skills, true);
+    let mut settled = settled.into_owned();
+    if main_left {
+        settled.main_socket_group = main as u32 + 1;
+    }
+    settled
 }
 
 struct GearState<'a> {

@@ -4,7 +4,7 @@ use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::env::{drop_lost_cluster_sockets, poe1_radius, poe2_conqueror_keystone_stats, POE2_CONQUEST_RADIUS};
-use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, weapon_hands, with_settled_weapon_sets, SHIELDS};
+use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, tie_main_attack_to_its_weapon, weapon_hands, with_settled_weapon_sets, SHIELDS};
 use crate::passive_radius::{drop_groups_of_unworn_items, poe1_supported_nodes, without_orphans};
 use crate::skill_eval::{config_checked, energy_blade_active};
 
@@ -26,6 +26,7 @@ pub struct SwapBase {
 impl SwapBase {
     pub fn new(build: &Build, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) -> Self {
         let mut settled = with_settled_weapon_sets(&build.without_mercenary_skills(), tree, bases, skills);
+        tie_main_attack_to_its_weapon(&mut settled, tree, bases, skills);
         let next_id = settled.items.keys().max().map_or(1, |id| id + 1);
         let sockets = settled.active_spec_ref().into_iter().flat_map(|spec| spec.jewel_sockets.values());
         let worn: FxHashSet<u32> = settled.item_sets.iter().flat_map(|set| set.slots.values()).chain(sockets).copied().collect();
@@ -138,7 +139,7 @@ impl SwapBase {
             build = without_orphans(&build, tree).into_owned();
         }
         match (build.game, change) {
-            (Game::Poe2, ItemChange::Replace { .. }) => Ok(resettle_weapon_sets(build, tree, bases, skills)),
+            (Game::Poe2, ItemChange::Replace { .. }) => Ok(resettle_weapon_sets(build, self.build.main_group_index(), tree, bases, skills)),
             _ => Ok(build),
         }
     }

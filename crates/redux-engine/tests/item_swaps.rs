@@ -638,3 +638,40 @@ fn a_mastery_leads_to_no_other_passive() {
     assert!(with > without);
     assert_eq!(after, without);
 }
+
+#[test]
+fn a_punch_follows_the_attack_of_a_weapon_that_leaves() {
+    let sword = item("Broad Edge", "Shortsword", "Adds 10 to 10 Physical Damage");
+    let skills = group("", &[("Melee1HSwordPlayer", "Sword Slash")]) + &group("", &[("FireballPlayer", "Fireball")]);
+    let setup = Setup { items: &[("Weapon 1", &sword)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Weapon 1", None) else { return };
+    let fireball = Setup { skills: &group("", &[("FireballPlayer", "Fireball")]), ..Default::default() };
+    let fireball = swap(Game::Poe2, &fireball, "Boots", None).unwrap().before;
+    assert!(answer.before.hit_dps > 0.0);
+    assert_eq!(answer.after().hit_dps, fireball.hit_dps);
+    let alone = Setup { items: &[("Weapon 1", &sword)], skills: &group("", &[("Melee1HSwordPlayer", "Sword Slash")]), ..Default::default() };
+    assert!(swap(Game::Poe2, &alone, "Weapon 1", None).unwrap().after().hit_dps > 0.0);
+}
+
+#[test]
+fn a_trap_tool_keeps_the_attack_its_own_line_grants() {
+    let trap = "Rarity: NORMAL\nJaw Trap\nImplicits: 1\nGrants Skill: Shrapnel Trap";
+    let skills = group("", &[("ShrapnelTrapThrowPlayer", "Shrapnel Trap")]);
+    let setup = Setup { items: &[("Weapon 1", trap)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Boots", None) else { return };
+    assert!(answer.before.hit_dps > 0.0);
+    assert_eq!(answer.after().hit_dps, answer.before.hit_dps);
+}
+
+#[test]
+fn a_shield_alone_in_the_third_weapon_set_keeps_its_skill() {
+    let shield = |armour: u32| item("Sure Wall", "Splintered Tower Shield", &format!("+{armour} to Armour"));
+    let (second, third) = (shield(100), shield(5000));
+    let block = |slot: &str| group("", &[("ShieldBlockPlayer", "Raise Shield")]).replace("mainActiveSkill=\"1\" ", &format!("mainActiveSkill=\"1\" source=\"Default Attack\" slot=\"{slot}\" "));
+    let skills = block("Weapon 2 Swap").replace("source=", "set1=\"false\" set3=\"false\" source=")
+        + &block("Weapon 2 Set 3").replace("source=", "set1=\"false\" set2=\"false\" set3=\"true\" source=");
+    let setup = Setup { items: &[("Weapon 2 Swap", &second), ("Weapon 2 Set 3", &third)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe2, &setup, "Weapon 2 Swap", None) else { return };
+    assert!(answer.before.armour < 5000.0);
+    assert!(answer.after().armour >= 5000.0);
+}
