@@ -868,9 +868,9 @@ fn sort_table_rows(answer: &mut Value) {
     }
 }
 
-/// PoB's answer written from its numbers after each change is really made, or null when it cannot make or undo one.
 const DOES_NOT_FIT: &str = "does not fit";
 
+/// PoB's answer written from its numbers after each change is really made, or null when it cannot make or undo one.
 fn answer_after_swaps(engine: &pob_engine::EngineHandle, method: &str, params: &Value, reload: &dyn Fn() -> Result<(), pob_engine::Error>) -> Result<Value, pob_engine::Error> {
     let asked = engine.call("compare_requests", json!({ "method": method, "params": params }))?.result;
     let stats = ["Life", "EnergyShield", "TotalEHP", "CombinedDPS", "Str", "Dex", "Int"].map(lua_string).join(",");
@@ -895,7 +895,7 @@ fn answer_after_swaps(engine: &pob_engine::EngineHandle, method: &str, params: &
         if got["error"].as_str().is_some_and(|e| e.contains(" does not fit ")) {
             return Ok(json!(DOES_NOT_FIT));
         }
-        if !got["error"].is_null() || got["before"]["skill"] != got["real"]["skill"] {
+        if !got["error"].is_null() {
             return Ok(Value::Null);
         }
         engine.eval("__swaps[#__swaps + 1] = __swapped")?;
