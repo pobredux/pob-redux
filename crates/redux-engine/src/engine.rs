@@ -348,6 +348,11 @@ impl ReduxEngine {
 
     /// The stats of the open build after each change, calculated in parallel. The open build stays as it is.
     pub fn numbers_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<SavedNumbers>>> {
+        Ok(self.outputs_with(changes, full_dps)?.into_iter().map(|result| result.map(|(numbers, _)| numbers)).collect())
+    }
+
+    /// As `numbers_with`, with the whole output beside the saved stats.
+    pub fn outputs_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<(SavedNumbers, CalcOutput)>>> {
         let swaps = self.swap_base()?;
         let tree = self.tree_for_build(swaps.build());
         let attrs = self.base_attrs_for(swaps.build());
@@ -361,7 +366,7 @@ impl ReduxEngine {
             }
             let out = calculate(&base, &[], &mut NoopBreakdown);
             let full = full_dps.then(|| self.full_dps(&build)).flatten();
-            Ok(saved_numbers(self.game, &out, full.as_ref()))
+            Ok((saved_numbers(self.game, &out, full.as_ref()), out))
         };
         // Calculations recurse; a default 2 MB stack is too small for the largest builds.
         let pool = || rayon::ThreadPoolBuilder::new().stack_size(16 * 1024 * 1024).build().ok();

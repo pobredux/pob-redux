@@ -1,5 +1,6 @@
 //! Bridge methods the native engine answers. One file per area; PoB answers every method not listed here.
 
+mod gear;
 mod items;
 mod sidebar;
 
@@ -11,6 +12,9 @@ use crate::ReduxEngine;
 /// Asks PoB for the answer to a bridge method.
 pub type Ask<'a> = &'a dyn Fn(&str, &Value) -> Result<Value>;
 
+/// Asked for in place of a method, it makes the native engine read the build as PoB now holds it.
+pub const RESYNC: &str = "native_resync";
+
 #[derive(Clone, Copy)]
 pub enum Handler {
     /// Answers without PoB.
@@ -21,7 +25,7 @@ pub enum Handler {
     Asking(fn(&ReduxEngine, &Value, Ask) -> Result<Value>),
 }
 
-const AREAS: &[&[(&str, Handler)]] = &[items::METHODS, sidebar::METHODS];
+const AREAS: &[&[(&str, Handler)]] = &[gear::METHODS, items::METHODS, sidebar::METHODS];
 
 pub fn handler(method: &str) -> Option<Handler> {
     AREAS.iter().copied().flatten().find(|(name, _)| *name == method).map(|&(_, handler)| handler)

@@ -117,7 +117,8 @@ impl Hybrid {
                 Handler::Native(f) => f(engine, params),
                 Handler::Overlay(f) => f(engine, params, answer.unwrap_or_default()),
                 Handler::Asking(f) => f(engine, params, &|method, params| {
-                    pob(method, params).map_err(|e| redux_core::Error::Backend(e.to_string()))
+                    let answer = if method == bridge::RESYNC { self.follow(engine, pob).map(|()| Value::Null) } else { pob(method, params) };
+                    answer.map_err(|e| redux_core::Error::Backend(e.to_string()))
                 }),
             }
             .map_err(|e| Error::Other(e.to_string()))

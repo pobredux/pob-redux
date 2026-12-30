@@ -19057,6 +19057,71 @@ function gearUtil.pickBaseForSlot(slotName, level, o, defenceOverride, cfg)
 	return nil, "slot is not optimized"
 end
 
+gearUtil.NATIVE_STATS = { Life = true, EnergyShield = true, Mana = true, Armour = true, Evasion = true, Str = true, Dex = true, Int = true, Ward = true, Accuracy = true, Spirit = IS_POE2 or nil }
+
+-- Whether the native engine calculates every stat this run's score reads.
+function gearUtil.nativeScoring(cfg)
+	if not (gearUtil.gearOpt and gearUtil.gearOpt.native) then return false end
+	if cfg.dpsStat ~= "CombinedDPS" and cfg.dpsStat ~= "FullDPS" then return false end
+	for _, st in ipairs(cfg.identity and cfg.identity.stacks or {}) do
+		if not gearUtil.NATIVE_STATS[st.stat] then return false end
+	end
+	return not (cfg.keys and cfg.keys.omniReq)
+end
+
+-- PoB's output for the item so far, moved by what the native engine says a candidate changes.
+function gearUtil.movedOutput(reference, from, to)
+	local function moved(own, a, b)
+		local out = copyTable(own, true)
+		for stat, value in pairs(b) do
+			local was, now = own[stat], a[stat]
+			if type(was) == "number" and type(now) == "number" then
+				if stat:find("Resist$") or was <= 0 or now <= 0 then out[stat] = was + value - now else out[stat] = was * value / now end
+			elseif was == nil then
+				out[stat] = value
+			end
+		end
+		return out
+	end
+	local out = moved(reference, from.player, to.player)
+	if reference.SpiritUnreserved then out.SpiritUnreserved = reference.SpiritUnreserved + (out.Spirit or 0) - (reference.Spirit or 0) end
+	if reference.Minion then out.Minion = moved(reference.Minion, from.minion, to.minion) end
+	return out
+end
+
+gearUtil.CONFIRMED = 4
+
+-- The candidates PoB should confirm: the best few by native score and those it cannot score. nil when PoB must score them all.
+function gearUtil.likelyBest(item, slotName, fullDps, reference, eachCandidate, score, bestScore)
+	item:Craft()
+	local items, fams = array({ item:BuildRaw() }), {}
+	eachCandidate(function(fam)
+		item:Craft()
+		items[#items + 1] = item:BuildRaw()
+		fams[#fams + 1] = fam
+	end)
+	if #fams <= gearUtil.CONFIRMED then return nil end
+	local results = coroutine.yield({ slot = slotName, items = items, fullDps = fullDps })
+	if not results or type(results[1]) ~= "table" then return nil end
+	local likely, ranked = { scored = #fams }, {}
+	for i, fam in ipairs(fams) do
+		local result = results[i + 1]
+		-- The native engine does not calculate attribute requirements.
+		if type(result) == "table" and not (fam.label or ""):lower():find("requirement", 1, true) then
+			ranked[#ranked + 1] = { fam = fam, index = i, score = score(gearUtil.movedOutput(reference, results[1], result), fam) }
+		else
+			likely[fam] = true
+		end
+	end
+	table.sort(ranked, function(a, b)
+		if a.score ~= b.score then return a.score > b.score end
+		return a.index < b.index
+	end)
+	if not ranked[1] or ranked[1].score <= bestScore + 1e-9 then return nil end
+	for i = 1, math.min(gearUtil.CONFIRMED, #ranked) do likely[ranked[i].fam] = true end
+	return likely
+end
+
 function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 	local slot = build.itemsTab.slots[slotName]
 	if not slot or not itemUtil.slotAvailable(slot) then return nil, "no such slot" end
@@ -19258,21 +19323,41 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 			end
 		end
 	end
-	local bestScore = gearUtil.optScore(evaluate(), base, w, cfg)
+	local reference = evaluate()
+	local bestScore = gearUtil.optScore(reference, base, w, cfg)
 	local bestOutput = nil
+	local native = gearUtil.nativeScoring(cfg)
 	local steps = limits.prefixes + limits.suffixes
 	local evals = 0
 	for step = 1, steps do
 		local best, bestType, bestOut, bestRawScore = nil, nil, nil, nil
 		local bestPickScore = bestScore
+		local likely
+		if native then
+			likely = gearUtil.likelyBest(item, slotName, useFullDPS, reference, function(visit)
+				for _, t in ipairs({ "prefixes", "suffixes" }) do
+					local n = #chosen[t]
+					for _, fam in ipairs(n < limits[t] and pools[t] or {}) do
+						if not M._affix.blocked(used, item.affixes[fam.modId], fam.modId) and item:GetModSpawnWeight(item.affixes[fam.modId], tags) > 0 then
+							item[t][n + 1] = { modId = fam.modId, range = range }
+							item.sockets = copyTable(baseSockets)
+							visit(fam)
+							item[t][n + 1] = { modId = "None" }
+						end
+					end
+				end
+			end, function(out, fam) return gearUtil.optScore(out, base, w, cfg) + reqBonus(fam) end, bestScore)
+			evals = evals + (likely and likely.scored or 0)
+			gearUtil.optProgress(nil, nil, slotName, string.format("%s: affix %d of %d, %d candidates scored", slotName, step, steps, evals))
+		end
 		for _, t in ipairs({ "prefixes", "suffixes" }) do
 			local n = #chosen[t]
 			if n < limits[t] then
 				for _, fam in ipairs(pools[t]) do
-					if not M._affix.blocked(used, item.affixes[fam.modId], fam.modId) and item:GetModSpawnWeight(item.affixes[fam.modId], tags) > 0 then
+					if (not likely or likely[fam]) and not M._affix.blocked(used, item.affixes[fam.modId], fam.modId) and item:GetModSpawnWeight(item.affixes[fam.modId], tags) > 0 then
 						item[t][n + 1] = { modId = fam.modId, range = range }
 						local out = evaluate()
-						evals = evals + 1
+						if not likely then evals = evals + 1 end
 						local rawSc = gearUtil.optScore(out, base, w, cfg)
 						local sc = rawSc + reqBonus(fam)
 						if sc > bestPickScore + 1e-9 then best, bestType, bestPickScore, bestRawScore, bestOut = fam, t, sc, rawSc, out end
@@ -19291,6 +19376,7 @@ function gearUtil.optimiseSlot(slotName, cfg, w, base, itemLevel, range, title)
 		item[bestType][#chosen[bestType]] = { modId = best.modId, range = range }
 		bestScore = bestRawScore
 		bestOutput = bestOut
+		reference = bestOut
 	end
 	if #chosen.prefixes + #chosen.suffixes == 0 then return nil, "no affix improved the build" end
 	-- The search starts from an empty base, so it must also beat the current item.
@@ -19545,6 +19631,7 @@ function gearUtil.runGearOpt(p)
 		proposals = proposals,
 		skipped = skipped,
 		unmatchedMods = unmatchedMods,
+		score = p.withScore and gearUtil.optScore(after, before, w, cfg) or nil,
 	}
 end
 
@@ -19615,11 +19702,20 @@ M.gear_opt_step = function(p)
 	if not run or not run.co then error("no gear optimization is running", 0) end
 	local budget = tonumber(p and p.budgetMs) or 150
 	local t0 = GetTime()
+	run.native = p and p.native == true
+	local answer = run.native and type(p.results) == "table" and p.results or nil
+	if run.request and run.native and not answer then return { done = false, progress = run.progress, request = run.request } end
+	run.request = nil
 	while gearUtil.gearOpt.co and coroutine.status(gearUtil.gearOpt.co) ~= "dead" and GetTime() - t0 < budget do
-		local ok, res = coroutine.resume(gearUtil.gearOpt.co)
+		local ok, res = coroutine.resume(gearUtil.gearOpt.co, answer)
+		answer = nil
 		if not ok then
 			gearUtil.gearOpt.co = nil
 			error(tostring(res), 0)
+		end
+		if type(res) == "table" and coroutine.status(gearUtil.gearOpt.co) ~= "dead" then
+			run.request = res
+			return { done = false, progress = run.progress, request = res }
 		end
 		if coroutine.status(gearUtil.gearOpt.co) == "dead" then
 			gearUtil.gearOpt.result = res

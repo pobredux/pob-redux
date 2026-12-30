@@ -14,6 +14,36 @@ fn life(sidebar: &Value) -> (f64, String, bool) {
     (row["value"].as_f64().unwrap(), row["rhs"].as_str().unwrap().into(), row["native"] == true)
 }
 
+/// A short budget stops the run at every batch it hands to the native engine.
+fn proposes_the_same_gear(game: Game, pob_root: PathBuf) {
+    let user_dir = std::env::temp_dir().join(format!("pob-redux-native-gear-{}", game.id()));
+    let engine = Engine::boot(EngineConfig { pob_root: pob_root.clone(), user_dir, cache_dir: None, data_dir: None }).unwrap();
+    let native = Hybrid::start(game, &pob_root);
+    assert!(native.wait_ready());
+    let pob = |method: &str, params: &Value| engine.call(method, params);
+    let run = json!({ "slots": ["Helmet", "Gloves"], "maxEhpDrop": false });
+    engine.call("new_build", &json!({ "name": "Native gear", "level": 60 })).unwrap();
+    if game == Game::Poe1 {
+        for (slot, base) in [("Helmet", "Iron Hat"), ("Gloves", "Iron Gauntlets")] {
+            engine.call("equip_item_raw", &json!({ "slot": slot, "text": format!("Rarity: NORMAL\n{base}") })).unwrap();
+        }
+    }
+    let mut expected = engine.call("optimise_gear", &run).unwrap();
+
+    engine.call("gear_opt_start", &run).unwrap();
+    loop {
+        let step = native.call_strict("gear_opt_step", &json!({ "budgetMs": 1 }), pob).unwrap();
+        assert!(step.get("request").is_none());
+        if step["done"] == true {
+            break;
+        }
+    }
+    let mut result = engine.call("gear_opt_result", &Value::Null).unwrap();
+    assert!(!expected["proposals"].as_array().unwrap().is_empty());
+    (expected["ms"], result["ms"]) = (Value::Null, Value::Null);
+    assert_eq!(result, expected);
+}
+
 fn follows_edits(game: Game, pob_root: PathBuf) {
     let user_dir = std::env::temp_dir().join(format!("pob-redux-native-follow-{}", game.id()));
     let engine = Engine::boot(EngineConfig { pob_root: pob_root.clone(), user_dir, cache_dir: None, data_dir: None }).unwrap();
@@ -32,10 +62,13 @@ fn follows_edits(game: Game, pob_root: PathBuf) {
 }
 
 #[test]
-fn the_native_engine_follows_edits_in_both_games() {
+fn the_native_engine_follows_edits_and_optimises_gear_in_both_games() {
     for (game, var, dir) in [(Game::Poe2, "POB_ROOT", "pob"), (Game::Poe1, "POB1_ROOT", "pob1")] {
         match root(var, dir) {
-            Some(path) => follows_edits(game, path),
+            Some(path) => {
+                follows_edits(game, path.clone());
+                proposes_the_same_gear(game, path);
+            }
             None => eprintln!("skipping {}: no vendored PoB", game.id()),
         }
     }
