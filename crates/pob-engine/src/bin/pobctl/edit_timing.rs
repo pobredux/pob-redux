@@ -1,6 +1,6 @@
 use std::cell::RefCell;
 use std::collections::BTreeMap;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
@@ -18,19 +18,19 @@ pub struct Opts {
     pub rounds: usize,
 }
 
-type Times = BTreeMap<String, Vec<f64>>;
+pub type Times = BTreeMap<String, Vec<f64>>;
 
-fn ms(since: Instant) -> f64 {
+pub fn ms(since: Instant) -> f64 {
     since.elapsed().as_secs_f64() * 1000.0
 }
 
-fn median(values: &[f64]) -> f64 {
+pub fn median(values: &[f64]) -> f64 {
     let mut values = values.to_vec();
     values.sort_by(f64::total_cmp);
     values.get(values.len() / 2).map_or(0.0, |ms| (ms * 100.0).round() / 100.0)
 }
 
-fn medians(times: &Times) -> Value {
+pub fn medians(times: &Times) -> Value {
     times.iter().map(|(step, values)| (step.clone(), json!(median(values)))).collect::<serde_json::Map<_, _>>().into()
 }
 
@@ -40,6 +40,17 @@ fn spread(mut stages: Vec<(u64, Value)>, limit: usize) -> Vec<(u64, Value)> {
     let last = stages.len().saturating_sub(1);
     let count = limit.clamp(1, stages.len().max(1));
     (0..count).filter_map(|n| stages.get(if count == 1 { last / 2 } else { n * last / (count - 1) }).cloned()).collect()
+}
+
+/// Core builds, or the named ones, with their file sizes.
+pub fn sized_stages(index: &Value, corpus_dir: &Path, ids: &[String], limit: usize) -> Vec<(u64, Value)> {
+    let sized = crate::corpus_selection(index, None)
+        .into_iter()
+        .filter(|s| s["core"] == true || !ids.is_empty())
+        .filter(|s| ids.is_empty() || ids.iter().any(|want| s["id"].as_str().is_some_and(|id| id.starts_with(want.as_str()))))
+        .filter_map(|s| Some((std::fs::metadata(corpus_dir.join(s["xml"].as_str()?)).ok()?.len(), s)))
+        .collect();
+    spread(sized, limit)
 }
 
 pub fn edits(engine: &EngineHandle) -> Result<Vec<Value>, Error> {
@@ -170,13 +181,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
     let index = crate::read_json(&o.index)?;
     let index_path = std::path::absolute(&o.index)?;
     let corpus_dir = index_path.parent().map(PathBuf::from).unwrap_or_default();
-    let sized = crate::corpus_selection(&index, None)
-        .into_iter()
-        .filter(|s| s["core"] == true || !o.ids.is_empty())
-        .filter(|s| o.ids.is_empty() || o.ids.iter().any(|want| s["id"].as_str().is_some_and(|id| id.starts_with(want.as_str()))))
-        .filter_map(|s| Some((std::fs::metadata(corpus_dir.join(s["xml"].as_str()?)).ok()?.len(), s)))
-        .collect();
-    let stages = spread(sized, o.limit);
+    let stages = sized_stages(&index, &corpus_dir, &o.ids, o.limit);
     let engine = EngineHandle::spawn(cfg.clone());
     engine.wait_ready()?;
     let is_poe2 = engine.call("build_rev", Value::Null)?.result["game"] == "poe2";
