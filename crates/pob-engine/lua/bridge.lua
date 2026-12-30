@@ -8783,6 +8783,7 @@ function M._compare.run(calcFunc, method, params, native)
 	tab.GetMiscCalculator = function() return calcFunc, base end
 	M._compare.bases[base] = output
 	local ok, result = pcall(M[method], params)
+	M._compare.reading = {}
 	if M._compare.finished then own = nil end
 	tab.GetMiscCalculator, M._compare.finished = own, nil
 	if not ok then error(result, 0) end
@@ -8886,11 +8887,23 @@ M._compare.EQUAL_TO = {
 
 -- PoB hides a row whose stat equals another, so stats that are equal in the native numbers stay equal beside PoB's.
 function M._compare.equal(output, from, to, stat, value)
+	local reading = M._compare.reading
+	if reading[stat] or not M._compare.EQUAL_TO[stat] then return value end
+	reading[stat] = true
+	value = M._compare.matched(output, from, to, stat, value)
+	reading[stat] = nil
+	return value
+end
+
+M._compare.reading = {}
+
+function M._compare.matched(output, from, to, stat, value)
 	local function native(name) return tonumber(to.changed[name]) or tonumber(from[name]) end
+	local function beside(other) return type(other) == "number" and math.abs(other - value) <= math.abs(value) * 1e-3 and other end
 	local hit, dot = native("TotalDPS"), native("TotalDot")
-	if stat == "CombinedDPS" and hit and dot and hit + dot == value then return (output.TotalDPS or 0) + (output.TotalDot or 0) end
-	for _, name in ipairs(M._compare.EQUAL_TO[stat] or {}) do
-		if native(name) == value then return output[name] end
+	if stat == "CombinedDPS" and hit and dot and hit + dot == value then return beside((output.TotalDPS or 0) + (output.TotalDot or 0)) or value end
+	for _, name in ipairs(M._compare.EQUAL_TO[stat]) do
+		if native(name) == value then return beside(output[name]) or value end
 	end
 	return value
 end
