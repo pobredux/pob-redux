@@ -25,7 +25,7 @@ fn scored(out: &CalcOutput) -> [(&'static str, f64); 4] {
 fn scores(engine: &ReduxEngine, request: &Value) -> Result<Vec<Value>> {
     let slot = request["slot"].as_str().ok_or_else(|| Error::InvalidData("no slot to score items for".into()))?;
     let items: Vec<&str> = request["items"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
-    let changes: Vec<ItemChange> = items.iter().map(|&item| ItemChange::Replace { slot, item: Some(item) }).collect();
+    let changes: Vec<ItemChange> = items.iter().map(|&item| ItemChange::Replace { slot, item: Some(item), edits: true }).collect();
     let calculated = engine.outputs_with(&changes, request["fullDps"] == true)?;
     let score = |(numbers, out): (redux_core::SavedNumbers, CalcOutput)| {
         let extra = scored(&out).into_iter().filter(|(_, value)| value.is_finite());

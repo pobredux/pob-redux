@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::OnceLock;
 
-use redux_calc::{CalcOutput, ItemChange};
+use redux_calc::{CalcOutput, ItemChange, SwapBase};
 use redux_core::{Game, NodeKind};
 use redux_engine::ReduxEngine;
 
@@ -78,11 +78,15 @@ impl Answer {
 }
 
 fn swap(game: Game, setup: &Setup, slot: &str, item: Option<&str>) -> Option<Answer> {
+    changed(game, setup, ItemChange::Replace { slot, item, edits: false })
+}
+
+fn changed(game: Game, setup: &Setup, change: ItemChange) -> Option<Answer> {
     static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let engine = engine(game)?;
     let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|held| held.into_inner());
     let before = engine.load_xml(&xml(game, setup)).unwrap();
-    let after = engine.outputs_with(&[ItemChange::Replace { slot, item }], false).unwrap().remove(0);
+    let after = engine.outputs_with(&[change], false).unwrap().remove(0);
     Some(Answer { before, after: after.map(|(_, out)| out).map_err(|e| e.to_string()) })
 }
 
@@ -115,8 +119,36 @@ fn an_edited_item_keeps_the_supports_of_its_skill() {
     let amulet = item("Pure Charm", "Onyx Amulet", "Grants Level 20 Purity of Elements Skill");
     let skills = group("", &[FIREBALL]) + &group("Item:1:Pure Charm, Onyx Amulet", &[PURITY, ("SupportGenerosity", "Generosity")]);
     let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
-    let Some(edited) = swap(Game::Poe1, &setup, "Amulet", Some(&amulet)) else { return };
+    let Some(edited) = changed(Game::Poe1, &setup, ItemChange::Replace { slot: "Amulet", item: Some(&amulet), edits: true }) else { return };
     assert_eq!(edited.before.fire_resist, edited.after().fire_resist);
+    let copy = swap(Game::Poe1, &setup, "Amulet", Some(&amulet)).unwrap();
+    assert_ne!(copy.before.fire_resist, copy.after().fire_resist);
+}
+
+/// The skills PoB would add for a new item with this line.
+fn granted(game: Game, line: &str) -> Option<Vec<String>> {
+    let engine = engine(game)?;
+    let build = redux_core::parse_build_xml(&xml(game, &Setup::default())).unwrap();
+    let base = SwapBase::new(&build, Some(engine.tree()), Some(engine.bases()), engine.skills());
+    let raw = item("New Band", "Two-Stone Ring", line);
+    let change = ItemChange::Replace { slot: "Ring 1", item: Some(&raw), edits: false };
+    let changed = base.with(change, Some(engine.tree()), Some(engine.bases()), engine.skills()).unwrap();
+    let groups = &changed.active_skill_set_ref().unwrap().groups;
+    Some(groups.iter().filter(|group| group.source.is_some()).map(|group| format!("{} {}", group.gems[0].skill_id, group.gems[0].level)).collect())
+}
+
+#[test]
+fn a_new_poe1_item_grants_the_skills_its_lines_name() {
+    for (line, skill) in [
+        ("Trigger Level 25 Summon Phantasm Skill when you Consume a corpse", "TriggeredSummonGhostOnKill 25"),
+        ("Socketed Gems are Supported by Level 30 Impending Doom", "DoomBlast 30"),
+        ("20% chance to Curse Enemies with Vulnerability on Hit", "Vulnerability 1"),
+    ] {
+        let Some(granted) = granted(Game::Poe1, line) else { return };
+        assert_eq!(granted, [skill], "{line}");
+    }
+    let sequence = "Trigger Level 20 Bone Offering, Flesh Offering, Spirit Offering every 5 seconds in sequence";
+    assert!(granted(Game::Poe1, sequence).unwrap().is_empty());
 }
 
 #[test]
@@ -456,6 +488,43 @@ fn a_timeless_jewel_takes_the_keystone_that_made_room_for_a_wand() {
     // Without the keystone the wand also gives its whole bonus.
     let main_hand = after(&[("Weapon 1", &wand)]);
     assert!(main_hand.after().life > main_hand.before.life + 400.0);
+}
+
+#[test]
+fn an_item_that_lets_a_large_weapon_fit_one_hand_keeps_the_off_hand() {
+    let Some(engine) = engine(Game::Poe2) else { return };
+    let tree = engine.tree();
+    let start = [tree.class_start(6).unwrap()].into_iter().collect();
+    let sockets = tree.nodes().iter().filter(|n| n.kind == NodeKind::Socket);
+    let socket = sockets.filter_map(|n| Some((tree.shortest_path(&start, tree.idx(n.id)?)?.len(), n.id))).min().unwrap().1;
+    let slot = format!("Jewel {socket}");
+    let hammer = "Rarity: NORMAL\nLeaden Greathammer\nImplicits: 0";
+    let shield = item("Calm Wall", "Splintered Tower Shield", "+1000 to maximum Life");
+    let crown = item("Broad Crown", "Rusted Greathelm", "You can wield Two-Handed Axes, Maces and Swords in one hand");
+    let jewel = item("Broad Heart", "Diamond", "Giant's Blood");
+    let life_lost = |giver: &[(&str, &str)]| {
+        let items: Vec<_> = [("Weapon 1", hammer), ("Weapon 2", &*shield)].iter().chain(giver).copied().collect();
+        let setup = Setup { items: &items, skills: &group("", &[("FireballPlayer", "Fireball")]), nodes: joined(&[socket]), ..Default::default() };
+        let answer = swap(Game::Poe2, &setup, "Weapon 1", Some(hammer)).unwrap();
+        answer.before.life - answer.after().life
+    };
+    assert!(life_lost(&[]) > 900.0);
+    assert_eq!(life_lost(&[("Helmet", &crown)]), 0.0);
+    assert_eq!(life_lost(&[(&slot, &jewel)]), 0.0);
+}
+
+#[test]
+fn abyssal_wasting_on_hit_needs_a_main_skill_that_hits() {
+    let ring = item("Deep Grip", "Iron Ring", "+3000 to Evasion Rating\nInflict Abyssal Wasting on Hit\nTargets affected by Abyssal Wasting you inflict are Blinded");
+    let plain = item("Plain Grip", "Iron Ring", "+3000 to Evasion Rating");
+    let gained = |skill: (&str, &str)| {
+        let setup = Setup { items: &[("Ring 1", &plain)], skills: &group("", &[skill]), ..Default::default() };
+        let answer = swap(Game::Poe2, &setup, "Ring 1", Some(&ring))?;
+        Some(answer.after().evade_chance - answer.before.evade_chance)
+    };
+    let Some(fireball) = gained(("FireballPlayer", "Fireball")) else { return };
+    assert!(fireball > 1.0);
+    assert_eq!(gained(("SummonSpectrePlayer", "Spectre")), Some(0.0));
 }
 
 #[test]
