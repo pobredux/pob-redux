@@ -108,6 +108,13 @@ fn an_aura_leaves_with_the_item_that_grants_it() {
     let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
     let Some(answer) = swap(Game::Poe1, &setup, "Amulet", None) else { return };
     assert!(answer.before.fire_resist > answer.after().fire_resist + 10.0);
+}
+
+#[test]
+fn an_edited_item_keeps_the_supports_of_its_skill() {
+    let amulet = item("Pure Charm", "Onyx Amulet", "Grants Level 20 Purity of Elements Skill");
+    let skills = group("", &[FIREBALL]) + &group("Item:1:Pure Charm, Onyx Amulet", &[PURITY, ("SupportGenerosity", "Generosity")]);
+    let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
     let Some(edited) = swap(Game::Poe1, &setup, "Amulet", Some(&amulet)) else { return };
     assert_eq!(edited.before.fire_resist, edited.after().fire_resist);
 }
@@ -232,7 +239,8 @@ fn nightblade_needs_a_claw_or_dagger_to_grant_elusive() {
     let claw = "Rarity: NORMAL\nGemini Claw\nImplicits: 0";
     let setup = Setup { items: &[("Weapon 1", claw)], skills: &skills, config: &config, ..Default::default() };
     let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", Some(AXE)) else { return };
-    assert!(answer.before.movement_speed_mod > answer.after().movement_speed_mod);
+    assert!(answer.before.movement_speed_mod > 1.0);
+    assert_eq!(answer.after().movement_speed_mod, 1.0);
 }
 
 #[test]
