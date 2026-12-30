@@ -212,7 +212,7 @@ impl Survival {
         ((armour.min(kind.reduction_max) + kind.reduction).min(kind.reduction_max) - kind.overwhelm).max(0.0)
     }
 
-    fn configured_raw(&self) -> PerType {
+    pub fn configured_raw(&self) -> PerType {
         let mut raw = [0.0; DAMAGE_TYPES];
         for source in &self.types {
             for (total, share) in raw.iter_mut().zip(source.taken_as) {

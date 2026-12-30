@@ -1,7 +1,9 @@
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{EvalContext, InherentBonus, RecordingBreakdown};
+use redux_mods::{EvalContext, InherentBonus, ModParser, RecordingBreakdown};
 use rustc_hash::FxHashMap;
+
+use crate::derived::derived;
 
 /// Every calculated number the native engine can stand behind, under PoB's output names.
 #[derive(Clone, Debug, Default)]
@@ -67,6 +69,9 @@ impl ActorOutputs {
 
 /// PoB leaves lucky block rolls out of this number, so the engine's own differs.
 const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
+/// PoB times the enemy before its chill counts, which the engine does not separate.
+const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime"];
+const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
 
 fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {
     for &(name, value) in saved {
@@ -80,19 +85,25 @@ impl Outputs {
         out: &CalcOutput,
         saved: &SavedNumbers,
         recorded: &RecordingBreakdown,
+        names: &ModParser,
     ) -> Self {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack);
         if base.heavy_stun_uptime.is_some() {
             player.forget_hits(recorded);
         }
         add_missing(&mut player.own, &saved.player);
-        let withheld = if base.game == Game::Poe2 { WITHHELD_POE2 } else { &[] };
+        let withheld = if base.game == Game::Poe2 { WITHHELD_POE2 } else { WITHHELD_POE1 };
         for name in withheld {
             player.own.remove(name);
         }
+        let derived = derived(base, &player, names);
+        add_missing(&mut player.own, &derived);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
             let mut minion = ActorOutputs::new(recorded, false);
             add_missing(&mut minion.own, &saved.minion);
+            for name in WITHHELD_MINION {
+                minion.own.remove(name);
+            }
             minion
         });
         Self { player, minion }

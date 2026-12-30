@@ -30,3 +30,4 @@ pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use output::CalcOutput;
 pub use pipeline::calculate;
 pub use rules::GameRules;
+pub use survival::IncomingHits;

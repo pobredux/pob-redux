@@ -95,6 +95,9 @@ enum Cmd {
         core: bool,
         #[arg(long, value_delimiter = ',')]
         ids: Vec<String>,
+        /// PoB modifier names whose own modifiers to list too.
+        #[arg(long, value_delimiter = ',')]
+        mods: Vec<String>,
     },
 }
 
@@ -131,7 +134,11 @@ fn corpus_build(engine: &ReduxEngine, dir: &std::path::Path, stage: &Value) -> R
     Ok(build)
 }
 
-fn write_outputs(game: Game, pob_root: &std::path::Path, index: &std::path::Path, out: &std::path::Path, core: bool, ids: &[String]) -> Result<()> {
+fn outputs_mods(engine: &ReduxEngine, name: &str) -> Vec<String> {
+    engine.modifiers_named(name).unwrap_or_default()
+}
+
+fn write_outputs(game: Game, pob_root: &std::path::Path, index: &std::path::Path, out: &std::path::Path, core: bool, ids: &[String], mods: &[String]) -> Result<()> {
     let stages: Value = serde_json::from_str(&std::fs::read_to_string(index)?)?;
     let dir = index.parent().context("index without a folder")?;
     let wanted: Vec<&Value> = stages["stages"]
@@ -152,7 +159,8 @@ fn write_outputs(game: Game, pob_root: &std::path::Path, index: &std::path::Path
                 let engine = engine.as_ref().map_err(|e| anyhow::anyhow!("{e}"))?;
                 engine.set_build(corpus_build(engine, dir, stage)?)?;
                 let outputs = engine.outputs()?;
-                let row = json!({ "player": named(&outputs.player), "minion": outputs.minion.as_ref().map(named) });
+                let stats = mods.iter().map(|name| (name.clone(), json!(outputs_mods(engine, name)))).collect::<serde_json::Map<_, _>>();
+                let row = json!({ "mods": stats, "player": named(&outputs.player), "minion": outputs.minion.as_ref().map(named) });
                 Ok((stage["id"].as_str().unwrap_or_default().to_string(), row))
             },
         )
@@ -375,9 +383,9 @@ fn main() -> Result<()> {
                 }))?
             );
         }
-        Cmd::Outputs { game, pob_root, index, out, core, ids } => {
+        Cmd::Outputs { game, pob_root, index, out, core, ids, mods } => {
             let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
-            write_outputs(game, &pob_root, &index, &out, core, &ids)?;
+            write_outputs(game, &pob_root, &index, &out, core, &ids, &mods)?;
         }
         Cmd::ParityCorpus {
             game,

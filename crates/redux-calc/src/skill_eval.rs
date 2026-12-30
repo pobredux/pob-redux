@@ -4109,6 +4109,7 @@ pub(crate) fn resolve_main_active_skill(
         }
     }
     let is_channeled = main_eff.has_skill_type("Channel");
+    let used_through = flags.intersects(ModFlags::TOTEM | ModFlags::MINE | ModFlags::TRAP);
     let never_used = build.game == Game::Poe2 && is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered);
     for name in recent_use_conditions(build.game, main_eff, flags, is_attack, is_spell, never_used, fake_hit_ailment.is_some()) {
         if name == "UsedMinionSkillRecently" && is_triggered {
@@ -4119,7 +4120,7 @@ pub(crate) fn resolve_main_active_skill(
         }
     }
     let set_to_channel = config_checked(build, "conditionChannelling") || config_number(build, "multiplierChannelling").is_some_and(|n| n > 0.0);
-    ctx.set_condition(parser.conds.is_channeled, is_channeled || set_to_channel);
+    ctx.set_condition(parser.conds.is_channeled, (is_channeled && !is_triggered && !used_through) || set_to_channel);
     let cooldown = if bypasses_cooldown {
         0.0
     } else {

@@ -15,6 +15,7 @@ use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
+use crate::derived::shown_stats;
 use crate::outputs::Outputs;
 use crate::saved_numbers::saved_numbers;
 
@@ -108,6 +109,7 @@ impl ReduxEngine {
         let mut interner = StatInterner::new();
         let mut parser = ModParser::new(&mut interner);
         register_multiplier_caps(&mut parser, &mut interner, &skills);
+        parser.keep_stats(&mut interner, shown_stats());
         if let Some(cache_path) = bases_dir.and_then(|d| d.parent()).map(|p| p.join("ModCache.lua")) {
             if cache_path.is_file() {
                 if let Ok(cache) = ModCacheIndex::load_from_lua_file(&cache_path) {
@@ -360,9 +362,17 @@ impl ReduxEngine {
         let (base, _) = self.ensure_calced(&mut st);
         let mut recorded = RecordingBreakdown::default();
         let out = calculate(base, &[], &mut recorded);
-        let outputs = Arc::new(Outputs::new(base, &out, &numbers, &recorded));
+        let outputs = Arc::new(Outputs::new(base, &out, &numbers, &recorded, &self.parser));
         st.outputs = Some(outputs.clone());
         Ok(outputs)
+    }
+
+    /// Every modifier of a PoB name in the open build, whether or not it applies.
+    pub fn modifiers_named(&self, name: &str) -> Result<Vec<String>> {
+        let stats = self.parser.resolve_pob_stat(name, None);
+        self.with_base(|base| {
+            stats.iter().flat_map(|&stat| base.mod_db.slice(stat)).map(|m| format!("{:?} {} from {} {:?}", m.ty, m.value, m.source_id, m.tags)).collect()
+        })
     }
 
     pub(crate) fn with_base<T>(&self, read: impl FnOnce(&CalcedBase) -> T) -> Result<T> {
