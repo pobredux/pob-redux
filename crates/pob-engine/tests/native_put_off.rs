@@ -110,6 +110,7 @@ fn a_tooltip_right_after_an_edit_shows_the_edited_build() {
             let shown = rows(&pair.ask("item_tooltip", item.clone()));
             assert_eq!(shown, rows(&pair.alone.call("item_tooltip", &item).unwrap()), "{}: level {level}", game.id());
             assert!(shown.iter().any(|row| row.contains("Life")), "{shown:?}");
+            assert!(pair.put_off(), "{}: the tooltip finished the calculation", game.id());
         }
     }
 }

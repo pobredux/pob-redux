@@ -8768,7 +8768,7 @@ function M._compare.usesFullDps(output) return output.SkillDPS ~= nil and #outpu
 
 function M._compare.run(calcFunc, method, params, native)
 	local tab = build.calcsTab
-	local own = rawget(tab, "GetMiscCalculator")
+	local own, waits = rawget(tab, "GetMiscCalculator"), M._later.tab == tab
 	local output = tab.mainOutput
 	-- PoB's calculator leaves these out; only its own pass for the sidebar has them.
 	local minion = native and native.minion
@@ -8783,37 +8783,86 @@ function M._compare.run(calcFunc, method, params, native)
 	tab.GetMiscCalculator = function() return calcFunc, base end
 	M._compare.bases[base] = output
 	local ok, result = pcall(M[method], params)
-	if M._compare.finished then own = nil end
-	tab.GetMiscCalculator, M._compare.finished = own, nil
+	if waits and M._later.tab ~= tab then own = nil end
+	tab.GetMiscCalculator = own
 	if not ok then error(result, 0) end
 	return result
 end
 
 M._compare.bases = setmetatable({}, { __mode = "k" })
 
+-- PoB takes these from what it calculated before the change, so its calculator needs that first.
+function M._compare.readsOldOutput(env)
+	for _, skill in ipairs(env.player.activeSkillList) do
+		if skill.activeEffect.grantedEffect.name == "Reflection" or skill.skillData.triggeredByManaforged then return true end
+	end
+	return false
+end
+
+M._compare.only = setmetatable({}, { __mode = "k" })
+
+-- PoB's calculator without its calculation of the unchanged build, which only its own item tooltips read.
+function M._compare.calculatorOnly(tab)
+	local kept = M._compare.only[tab.mainEnv]
+	if kept then return kept end
+	local calcs, skills = tab.calcs, tab.mainOutput.SkillDPS or {}
+	if M._compare.readsOldOutput(tab.mainEnv) then
+		kept = calcs.getMiscCalculator(build)
+		M._compare.only[tab.mainEnv] = kept
+		return kept
+	end
+	local initEnv, perform, calcFullDPS = calcs.initEnv, calcs.perform, calcs.calcFullDPS
+	calcs.initEnv = function() return { player = { output = {} } } end
+	calcs.perform = function() end
+	calcs.calcFullDPS = function() return { skills = skills } end
+	local ok, calcFunc = pcall(calcs.getMiscCalculator, build)
+	calcs.initEnv, calcs.perform, calcs.calcFullDPS = initEnv, perform, calcFullDPS
+	if not ok then error(calcFunc, 0) end
+	M._compare.only[tab.mainEnv] = calcFunc
+	return calcFunc
+end
+
 function M._compare.pobCalculator()
 	local tab = build.calcsTab
 	local native = tab.GetMiscCalculator
-	if M._later.tab == tab then
-		M._later.calculate()
-		M._compare.finished = true
-	end
+	if M._later.tab == tab then return M._compare.calculatorOnly(tab) end
 	tab.GetMiscCalculator = nil
 	local calcFunc = tab:GetMiscCalculator()
 	tab.GetMiscCalculator = native
 	return calcFunc
 end
 
+-- The item of a text. The second reading of one question takes the items of the first.
+function M._compare.item(raw)
+	local read, items = M._compare.read, M._compare.items
+	if read and read[raw] and read[raw][1] then return table.remove(read[raw], 1) end
+	local item = new("Item"):Item(raw)
+	if items then
+		items[raw] = items[raw] or {}
+		table.insert(items[raw], item)
+	end
+	return item
+end
+
+function M._compare.reading(from, into, run)
+	M._compare.read, M._compare.items = from, into
+	local ok, answer = pcall(run)
+	M._compare.read, M._compare.items = nil, nil
+	if not ok then error(answer, 0) end
+	return answer
+end
+
 M.compare_requests = function(p)
 	ensureBuild()
-	local requests, base = array({}), build.calcsTab.mainOutput
+	local requests, base, items = array({}), build.calcsTab.mainOutput, {}
 	local usesFullDps = M._compare.usesFullDps(base)
-	local answer = M._compare.run(function(override, useFullDPS)
+	local answer = M._compare.reading(nil, items, function() return M._compare.run(function(override, useFullDPS)
 		local request = itemUtil.calcRequest(override or {})
 		request.fullDps = usesFullDps and useFullDPS ~= false
 		requests[#requests + 1] = request
 		return setmetatable({}, { __index = base })
-	end, p.method, p.params)
+	end, p.method, p.params) end)
+	M._compare.kept = #requests > 0 and items or nil
 	return { requests = requests, answer = #requests == 0 and answer or null }
 end
 
@@ -8918,7 +8967,11 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	if grants or slotName:find("Coin", 1, true) then
 		same.SpiritUnreserved, same.SpiritUnreservedPercent, same.SpiritReservations, leftOut.DecayInflictedTotal = nil, nil, nil, nil
 	end
-	if M._compare.unread(slotName, item, { same, leftOut }, own ~= build.calcsTab.mainOutput) then same, leftOut = {}, {} end
+	if M._compare.unread(slotName, item, { same, leftOut }, own ~= build.calcsTab.mainOutput) then
+		local kept = {}
+		for _, stat in ipairs(to.fixedOut or {}) do kept[stat] = leftOut[stat] end
+		same, leftOut = {}, kept
+	end
 	if slotName:find("^Flask") then leftOut.LifeRecovery, leftOut.ManaRecovery, leftOut.EnergyShieldRecovery = nil, nil, nil end
 	if own.TotalBuildDegen then
 		for _, stat in ipairs(M._compare.NET) do same[stat], leftOut[stat] = nil, nil end
@@ -9043,12 +9096,13 @@ M._compare.results = setmetatable({}, { __mode = "k" })
 
 M.compare_with = function(p)
 	ensureBuild()
-	local count = 0
-	return M._compare.run(function(override, useFullDPS)
+	local count, kept = 0, M._compare.kept
+	M._compare.kept = nil
+	return M._compare.reading(kept, nil, function() return M._compare.run(function(override, useFullDPS)
 		count = count + 1
 		M._compare.changes = M._compare.changes + 1
 		return M._compare.after(override or {}, useFullDPS, p.base, p.changes[count])
-	end, p.method, p.params, p.base)
+	end, p.method, p.params, p.base) end)
 end
 
 -- For checks: an answer from the outputs in `__swaps`, one for each change in the order they are asked for.
@@ -9110,7 +9164,7 @@ M.item_outputs = function(p)
 	local outputs, skipped = array({}), array({})
 	for _, swap in ipairs(swaps) do
 		local slot = tab.slots[swap.slot]
-		local item = type(swap.raw) == "string" and new("Item"):Item(swap.raw) or nil
+		local item = type(swap.raw) == "string" and M._compare.item(swap.raw) or nil
 		if not slot or not itemUtil.slotAvailable(slot) or type(swap.raw) == "string" and not (item.base and tab:IsItemValidForSlot(item, swap.slot)) then
 			skipped[#skipped + 1] = swap.slot
 		else
@@ -9128,7 +9182,7 @@ M.preview_item = function(p)
 	p = p or {}
 	local item
 	if type(p.text) == "string" and p.text ~= "" then
-		item = new("Item"):Item(p.text)
+		item = M._compare.item(p.text)
 	elseif p.name then
 		itemUtil.ensureItemDb()
 		local dbItem = itemUtil.dbFor(p.db).list[p.name]
@@ -9275,7 +9329,7 @@ function itemUtil.resolveItem(p)
 		return item, true
 	end
 	if p.raw then
-		local item = new("Item"):Item(p.raw)
+		local item = M._compare.item(p.raw)
 		if not item.base then error("unrecognised item text", 0) end
 		return item, true
 	end

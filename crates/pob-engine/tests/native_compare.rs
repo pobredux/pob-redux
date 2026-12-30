@@ -163,16 +163,20 @@ fn a_requirement_counts_what_the_item_adds_to_it() {
         .eval(
             "local C, tab = __bridge._compare, launch.main.modes.BUILD.calcsTab
             local kept, calculate = tab.mainOutput, C.pobCalculator
+            local rows = tab.mainEnv.requirementsTable
             tab.mainOutput = setmetatable({ Str = 100, ReqStr = 50 }, { __index = kept })
-            C.pobCalculator = function() return function() return { ReqStr = 750 } end end
+            tab.mainEnv.requirementsTable = { { source = 'Item', sourceSlot = 'Ring 2', Str = 50 }, { source = 'Item', sourceSlot = 'Ring 1', Str = 20 } }
+            C.pobCalculator = function() return function() return { ReqStr = 'asked' } end end
             local change = { player = { changed = {}, lost = {}, same = {}, gone = {}, leftOut = {}, scaled = {} }, sameRequirements = true }
             local function required(item) return C.after({ repSlotName = 'Ring 1', repItem = item }, false, { player = { Str = 100 } }, change).ReqStr end
-            local out = { required({ requirements = { str = 50, strMod = 750 } }), required({ requirements = { str = 50, strMod = 50 } }) }
-            tab.mainOutput, C.pobCalculator = kept, calculate
+            local out = { required({ requirements = { str = 50, strMod = 750 } }), required({ requirements = { str = 40, strMod = 40 } }) }
+            tab.mainEnv.requirementsTable = {}
+            out[3] = required({ requirements = { str = 40, strMod = 40 } })
+            tab.mainOutput, C.pobCalculator, tab.mainEnv.requirementsTable = kept, calculate, rows
             return out",
         )
         .unwrap();
-    assert_eq!(got, json!([750, 50]));
+    assert_eq!(got, json!([750, 50, "asked"]));
 }
 
 #[test]
