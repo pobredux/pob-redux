@@ -598,7 +598,7 @@ impl LinkTrigger {
         base: &CalcedBase,
         build: &Build,
         skills: &SkillDatabase,
-        compile: impl Fn(&Build) -> Option<CalcedBase>,
+        compile: impl Fn(&Build) -> Option<CalcedBase> + Sync,
     ) -> Option<f64> {
         let cast_time = if self.added_cast.time > 0.0 {
             self.added_cast.seconds(calculate(base, &[], &mut NoopBreakdown).buffed_cast_speed)
@@ -676,11 +676,11 @@ impl LinkTrigger {
         &self,
         build: &Build,
         skills: &SkillDatabase,
-        compile: impl Fn(&Build) -> Option<CalcedBase>,
+        compile: impl Fn(&Build) -> Option<CalcedBase> + Sync,
     ) -> Option<TriggerSource> {
         let weapon_set = build.active_weapon_set();
         let groups = &build.active_skill_set_ref()?.groups;
-        let mut best: Option<TriggerSource> = None;
+        let mut candidates = Vec::new();
         for (index, group) in groups.iter().enumerate().filter(|(_, group)| group.enabled) {
             let linked = matches!(self.kind, LinkKind::AttackCrit { .. } | LinkKind::LinkedMelee | LinkKind::Hex { .. } | LinkKind::Brand | LinkKind::Snipe
             );
@@ -689,11 +689,11 @@ impl LinkTrigger {
                 continue;
             }
             let (actives, _) = active_candidates(build, skills, group);
-            for (active, candidate) in actives.iter().enumerate() {
+            for (active, candidate) in actives.into_iter().enumerate() {
                 if index == self.group && active + 1 == group.main_active_skill as usize {
                     continue;
                 }
-                if candidate.is_triggered || !self.accepts(candidate) || (self.kind == LinkKind::AnySkill && group.source.is_some()) {
+                if candidate.is_triggered || !self.accepts(&candidate) || (self.kind == LinkKind::AnySkill && group.source.is_some()) {
                     continue;
                 }
                 if let LinkKind::Event(rule) = self.kind {
@@ -702,75 +702,78 @@ impl LinkTrigger {
                         continue;
                     }
                 }
-                let Some(compiled) = compile(&with_main_skill(build, index, active, weapon_set)) else {
-                    continue;
-                };
-                let skill = &compiled.skill;
-                if skill.is_triggered || skill.link_trigger.is_some() {
-                    continue;
-                }
-                let weapon = match self.kind {
-                    LinkKind::WandAttack => ModFlags::WAND,
-                    LinkKind::BowAttackMana { .. } => ModFlags::BOW,
-                    _ => ModFlags::empty(),
-                };
-                let fits = !matches!(self.kind, LinkKind::Event(rule) if !rule.weapon.is_empty() && !skill.flags.intersects(rule.weapon));
-                if !fits || !skill.flags.contains(weapon) {
-                    continue;
-                }
-                let cry = match self.kind {
-                    LinkKind::Exerted(trigger) => {
-                        let cries = &compiled.reservation.exerting_warcries;
-                        let cry = cries.iter().find(|cry| cry.triggers == Some(trigger));
-                        if cry.is_none() || !skill.can_be_exerted(build.game) {
-                            continue;
-                        }
-                        cry.copied()
-                    }
-                    _ => None,
-                };
-                let out = calculate(&compiled, &[], &mut NoopBreakdown);
-                if let LinkKind::Event(rule) = self.kind {
-                    if out.mana_cost < rule.least_mana || out.life_cost < rule.least_life {
-                        continue;
-                    }
-                }
-                let halved = self.support_from_item
-                    && skill.is_attack
-                    && skill.off_hand.is_some()
-                    && !skill.hits_with_both_weapons;
-                let speed = out.hit_source.hit_speed;
-                let placed = self.kind == LinkKind::AnySkill
-                    && (skill.flags.contains(ModFlags::TOTEM)
-                        || ["totem", "golem", "banner", "ballista"].iter().any(|flag| candidate.eff.has_base_flag(flag)));
-                if best.as_ref().is_none_or(|top| speed > top.speed) {
-                    best = Some(TriggerSource {
-                        speed,
-                        rate: speed / if halved { 2.0 } else { 1.0 },
-                        unleashed: out.hit_source.unleashed.unwrap_or(1.0),
-                        halved,
-                        is_attack: skill.is_attack,
-                        unrounded_mana_cost: out.unrounded_mana_cost,
-                        hit_chance: out.hit_chance,
-                        crit_chance: out.crit_chance,
-                        action_speed: out.action_speed_mod,
-                        cry,
-                        repeats: 1.0
-                            + compiled
-                                .mod_db
-                                .overlay(&[])
-                                .sum(ModType::Base, self.repeat_count, &compiled.ctx, &mut NoopBreakdown)
-                                .max(0.0),
-                    });
-                }
-                if let Some(top) = best.as_mut().filter(|_| placed) {
-                    let speed = 1.0 / (candidate.eff.cast_time + skill.cooldown).max(0.05);
-                    top.speed = speed;
-                    top.rate = speed / if top.halved { 2.0 } else { 1.0 };
-                }
+                candidates.push((index, active, candidate));
+            }
+        }
+        let sources = crate::parallel::map(&candidates, |(index, active, candidate)| {
+            let compiled = compile(&with_main_skill(build, *index, *active, weapon_set))?;
+            self.source(build, candidate, &compiled)
+        });
+        let mut best: Option<TriggerSource> = None;
+        for (source, placed_speed) in sources.into_iter().flatten() {
+            if best.as_ref().is_none_or(|top| source.speed > top.speed) {
+                best = Some(source);
+            }
+            if let Some((top, speed)) = best.as_mut().zip(placed_speed) {
+                top.speed = speed;
+                top.rate = speed / if top.halved { 2.0 } else { 1.0 };
             }
         }
         best
+    }
+
+    /// What a skill sets off, and how often something it places does.
+    fn source(&self, build: &Build, candidate: &ActiveCandidate, compiled: &CalcedBase) -> Option<(TriggerSource, Option<f64>)> {
+        let skill = &compiled.skill;
+        if skill.is_triggered || skill.link_trigger.is_some() {
+            return None;
+        }
+        let weapon = match self.kind {
+            LinkKind::WandAttack => ModFlags::WAND,
+            LinkKind::BowAttackMana { .. } => ModFlags::BOW,
+            _ => ModFlags::empty(),
+        };
+        let fits = !matches!(self.kind, LinkKind::Event(rule) if !rule.weapon.is_empty() && !skill.flags.intersects(rule.weapon));
+        if !fits || !skill.flags.contains(weapon) {
+            return None;
+        }
+        let cry = match self.kind {
+            LinkKind::Exerted(trigger) => {
+                let cries = &compiled.reservation.exerting_warcries;
+                let cry = cries.iter().find(|cry| cry.triggers == Some(trigger));
+                if cry.is_none() || !skill.can_be_exerted(build.game) {
+                    return None;
+                }
+                cry.copied()
+            }
+            _ => None,
+        };
+        let out = calculate(compiled, &[], &mut NoopBreakdown);
+        if let LinkKind::Event(rule) = self.kind {
+            if out.mana_cost < rule.least_mana || out.life_cost < rule.least_life {
+                return None;
+            }
+        }
+        let halved = self.support_from_item && skill.is_attack && skill.off_hand.is_some() && !skill.hits_with_both_weapons;
+        let speed = out.hit_source.hit_speed;
+        let placed = self.kind == LinkKind::AnySkill
+            && (skill.flags.contains(ModFlags::TOTEM)
+                || ["totem", "golem", "banner", "ballista"].iter().any(|flag| candidate.eff.has_base_flag(flag)));
+        let repeats = compiled.mod_db.overlay(&[]).sum(ModType::Base, self.repeat_count, &compiled.ctx, &mut NoopBreakdown);
+        let source = TriggerSource {
+            speed,
+            rate: speed / if halved { 2.0 } else { 1.0 },
+            unleashed: out.hit_source.unleashed.unwrap_or(1.0),
+            halved,
+            is_attack: skill.is_attack,
+            unrounded_mana_cost: out.unrounded_mana_cost,
+            hit_chance: out.hit_chance,
+            crit_chance: out.crit_chance,
+            action_speed: out.action_speed_mod,
+            cry,
+            repeats: 1.0 + repeats.max(0.0),
+        };
+        Some((source, placed.then(|| 1.0 / (candidate.eff.cast_time + skill.cooldown).max(0.05))))
     }
 
     fn counts_hits(&self) -> bool {

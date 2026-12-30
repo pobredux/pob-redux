@@ -959,8 +959,21 @@ impl CalcedBase {
         if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
             base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
         }
-        if let (Some(link), Some(skills)) = (base.skill.link_trigger.take(), skills) {
-            if let Some(rate) = link.rate(&base, build, skills, |source| stage(source).ok()) {
+        let mut ally_ctx = base.ctx.clone();
+        let richer_mercenary = parser.cond_id("MercenaryLifeHigherThanYours");
+        if let Some(id) = richer_mercenary {
+            ally_ctx.set_condition(id, true);
+        }
+        let link = base.skill.link_trigger.take();
+        let (link_rate, ally_lives) = crate::parallel::join(
+            || link.as_ref().zip(skills).and_then(|(link, skills)| link.rate(&base, build, skills, |source| stage(source).ok())),
+            || {
+                let compile = |summoner: &Build| stage(summoner).ok();
+                skills.map(|skills| crate::ally_life::AllyLives::resolve(&base.mod_db, &ally_ctx, build, tree, skills, parser, compile))
+            },
+        );
+        if let Some(link) = link.filter(|_| skills.is_some()) {
+            if let Some(rate) = link_rate {
                 base.skill.trigger_rate = Some(rate);
                 base.skill.own_interval = link.own_interval();
                 base.skill.used_on_death = link.on_death();
@@ -985,12 +998,11 @@ impl CalcedBase {
             let active = chosen.map_or(0, |group| group.main_active_skill.saturating_sub(1) as usize);
             base.settle_event_trigger(build, skills, &[(build.main_group_index(), active)], &|source| stage(source).ok());
         }
-        if let Some(id) = parser.cond_id("MercenaryLifeHigherThanYours") {
+        if let Some(id) = richer_mercenary {
             base.ctx.set_condition(id, true);
         }
-        if let Some(skills) = skills {
-            base.ally_lives =
-                crate::ally_life::AllyLives::resolve(&base, build, tree, skills, parser, |summoner| stage(summoner).ok());
+        if let Some(lives) = ally_lives {
+            base.ally_lives = lives;
         }
         base
     }

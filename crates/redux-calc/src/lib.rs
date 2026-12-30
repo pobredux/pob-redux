@@ -14,6 +14,7 @@ mod event_trigger;
 mod link_trigger;
 mod meta_trigger;
 pub mod output;
+mod parallel;
 mod passive_radius;
 mod regen;
 pub mod pipeline;

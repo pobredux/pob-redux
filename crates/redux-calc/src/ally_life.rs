@@ -1,6 +1,6 @@
 use redux_core::{Build, Game, PassiveTree};
 use redux_data::{GrantedEffectDef, SkillDatabase};
-use redux_mods::{ALLIES, Ally, ModParser, ModType, NoopBreakdown};
+use redux_mods::{ALLIES, Ally, EvalContext, ModDb, ModParser, ModType, NoopBreakdown};
 
 use crate::env::CalcedBase;
 use crate::meta_trigger::with_main_skill;
@@ -26,7 +26,8 @@ impl AllyLives {
     }
 
     pub(crate) fn resolve(
-        base: &CalcedBase,
+        mod_db: &ModDb,
+        ctx: &EvalContext,
         build: &Build,
         tree: Option<&PassiveTree>,
         skills: &SkillDatabase,
@@ -35,11 +36,11 @@ impl AllyLives {
     ) -> Self {
         let mut lives = Self::default();
         let s = parser.stats;
-        let store = base.mod_db.overlay(&[]);
+        let store = mod_db.overlay(&[]);
         let redirects = ALLIES.map(|ally| {
-            let mut share = store.sum(ModType::Base, s.ally_redirects[ally as usize], &base.ctx, &mut NoopBreakdown);
+            let mut share = store.sum(ModType::Base, s.ally_redirects[ally as usize], ctx, &mut NoopBreakdown);
             if ally == Ally::Companion {
-                share += store.sum(ModType::Base, s.companion_taken_deflected, &base.ctx, &mut NoopBreakdown);
+                share += store.sum(ModType::Base, s.companion_taken_deflected, ctx, &mut NoopBreakdown);
             }
             share > 0.0
         });

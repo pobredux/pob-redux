@@ -4464,6 +4464,7 @@ dependencies = [
 name = "redux-calc"
 version = "0.9.79"
 dependencies = [
+ "rayon",
  "redux-core",
  "redux-data",
  "redux-mods",
