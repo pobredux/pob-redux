@@ -7,6 +7,7 @@ mod gear;
 pub(crate) mod ailment_steps;
 mod buildup_steps;
 mod drain_steps;
+mod enemy_rows;
 mod hit_steps;
 mod skill_steps;
 mod items;

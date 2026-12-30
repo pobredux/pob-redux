@@ -2,9 +2,10 @@ use redux_calc::CalcedBase;
 use redux_core::{calcs_show_minion, calcs_tab, Build, CalcsTab, Error, Game, Result};
 use redux_data::CalcSource;
 use redux_mods::store::SKILL_SOURCES;
-use redux_mods::{BonusScope, ModType, StatId};
+use redux_mods::{BonusScope, EvalContext, KeywordFlags, ModFlags, ModType, StatId, WellKnownConds};
 use serde_json::{json, Value};
 
+use super::enemy_rows::{enemy_rows, tells_apart};
 use super::calcs::{at, counts_for, reading_context};
 use super::steps::steps;
 use super::tables;
@@ -94,6 +95,9 @@ fn write_parts(lists: &Lists, answer: &mut Value) {
 fn mark_tables(lists: &Lists, answer: &mut Value, sources: &[CalcSource]) {
     let sources: Vec<&CalcSource> = sources.iter().filter(|source| !source.mod_names.is_empty()).collect();
     let named = |source: &CalcSource| {
+        if source.enemy {
+            return source.mod_names.len() > 1 && tells_apart(lists, &source.mod_names);
+        }
         source.mod_names.len() > 1 && source.mod_names.iter().all(|name| lists.engine.stats_named(name).len() < 2)
     };
     let mut known: Vec<Option<Vec<Row>>> = Vec::new();
@@ -123,11 +127,11 @@ enum Origin {
     Other,
 }
 
-struct Row {
-    name: String,
-    ty: ModType,
-    value: f64,
-    source: u32,
+pub(super) struct Row {
+    pub(super) name: String,
+    pub(super) ty: ModType,
+    pub(super) value: f64,
+    pub(super) source: u32,
 }
 
 struct ShownRow {
@@ -188,17 +192,44 @@ pub(super) struct Lists<'a> {
     pub(super) actor: &'a ActorOutputs,
 }
 
+/// How PoB looks up modifiers for damage over time.
+fn over_time(hit: &EvalContext, cfg: &str) -> Option<EvalContext> {
+    let weapons = ModFlags::from_bits_truncate(0x000F_7FFF_0000) | ModFlags::WEAPON;
+    let mut own = hit.clone();
+    own.keyword_flags.remove(KeywordFlags::HIT);
+    let ailment = match cfg.trim_start_matches("OH") {
+        "bleed" => Some(KeywordFlags::BLEED | KeywordFlags::PHYSICAL_DOT),
+        "poison" => Some(KeywordFlags::POISON | KeywordFlags::CHAOS_DOT),
+        "ignite" => Some(KeywordFlags::IGNITE | KeywordFlags::FIRE_DOT),
+        _ => None,
+    };
+    if let Some(kind) = ailment {
+        let in_melee = if hit.flags.contains(ModFlags::MELEE) { ModFlags::MELEE_HIT } else { ModFlags::empty() };
+        own.flags = (hit.flags & weapons) | in_melee | ModFlags::DOT | ModFlags::AILMENT;
+        own.keyword_flags |= kind | KeywordFlags::AILMENT;
+        own.set_condition(WellKnownConds::new().crit_cond, true);
+        return Some(own);
+    }
+    own.keyword_flags |= match cfg {
+        "dot" => KeywordFlags::empty(),
+        "dotPhysical" => KeywordFlags::PHYSICAL_DOT,
+        "dotLightning" => KeywordFlags::LIGHTNING_DOT,
+        "dotCold" => KeywordFlags::COLD_DOT,
+        "dotFire" => KeywordFlags::FIRE_DOT,
+        "dotChaos" | "decay" => KeywordFlags::CHAOS_DOT,
+        _ => return None,
+    };
+    own.flags = if cfg == "decay" { ModFlags::DOT } else { hit.flags | ModFlags::DOT };
+    Some(own)
+}
+
 impl Lists<'_> {
     /// `None` when the engine does not read one of the modifiers.
     fn rows(&self, source: &CalcSource) -> Option<Vec<Row>> {
-        if source.enemy || source.actor.is_some() {
+        if source.actor.is_some() {
             return None;
         }
-        let of_skill = match source.cfg.as_deref() {
-            None => false,
-            Some("skill" | "weapon1" | "weapon2") => true,
-            Some(_) => return None,
-        };
+        let of_skill = source.cfg.is_some();
         let types: &[ModType] = match source.mod_type.as_deref() {
             Some("BASE") => &[ModType::Base],
             Some("INC") => &[ModType::Inc],
@@ -206,11 +237,17 @@ impl Lists<'_> {
             None => &[ModType::Base, ModType::Inc, ModType::More, ModType::Flag, ModType::Override],
             Some(_) => return None,
         };
-        let (context, bonuses) = if source.cfg.as_deref() == Some("weapon2") {
+        let cfg = source.cfg.as_deref().unwrap_or_default();
+        let (context, bonuses) = if cfg == "weapon2" || cfg.starts_with("OH") {
             (self.actor.off_hand_context.as_ref()?, &self.actor.off_hand_inherent)
         } else {
             (reading_context(self.actor, of_skill)?, &self.actor.inherent)
         };
+        let over_time = if matches!(cfg, "" | "skill" | "weapon1" | "weapon2") { None } else { Some(over_time(context, cfg)?) };
+        let context = over_time.as_ref().unwrap_or(context);
+        if source.enemy {
+            return Some(enemy_rows(self, &source.mod_names, types, context));
+        }
         // A name the engine does not read adds no row, so a list that needs it does not match.
         let stats: Vec<Vec<StatId>> = source.mod_names.iter().map(|name| self.engine.stats_named(name)).collect();
         // "ElementalResist" is stored under each element, where "FireResist" finds it too.
