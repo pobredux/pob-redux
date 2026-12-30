@@ -525,6 +525,7 @@ pub struct SkillInput {
     pub base_poison_duration: f64,
     pub base_bleed_duration: f64,
     pub no_hit_damage: bool,
+    pub hits: bool,
     pub hits_for_nothing: bool,
     pub deals_no_damage: bool,
     pub unscalable_phys: f64,
@@ -726,6 +727,7 @@ impl Default for SkillInput {
             base_poison_duration: 2.0,
             base_bleed_duration: 5.0,
             no_hit_damage: false,
+            hits: true,
             hits_for_nothing: false,
             deals_no_damage: false,
             unscalable_phys: 0.0,
@@ -2570,6 +2572,10 @@ impl CalcedBase {
         }
         apply_guardian_items(build, parser, &ctx, &mut mod_db);
         apply_abyssal_wasting(parser, &ctx, &mut mod_db);
+        let mut condition_flags = parser.condition_flags();
+        if !weapon_skill.hits {
+            condition_flags.retain(|&(_, cond)| parser.cond_id("EnemyAbyssalWasted") != Some(cond));
+        }
         apply_own_blindness(parser, &ctx, &mut mod_db);
         if let Some(ConfigValue::String(element)) =
             build.active_config_set_ref().and_then(|c| c.inputs.get("elementalArmyExposureType"))
@@ -2666,7 +2672,7 @@ impl CalcedBase {
             main_hand_attack: parser.cond_id("MainHandAttack"),
             doubled_dual_wield_speed: parser.cond_id("DoubledInherentDualWieldingSpeed"),
             doubled_dual_wield_block: parser.cond_id("DoubledInherentDualWieldingBlock"),
-            condition_flags: parser.condition_flags(),
+            condition_flags,
             boosted: parser.cond_id("Boosted"),
             empowered: parser.cond_id("Empowered"),
             leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),

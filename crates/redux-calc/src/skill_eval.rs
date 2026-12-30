@@ -4029,6 +4029,7 @@ pub(crate) fn resolve_main_active_skill(
         || set_has("noHit")
         || !set_has("hit")
             && !["Attack", "Hit", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty));
+    let hits = !set_has("noHit") && (set_has("hit") || ["Attack", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)));
     let crit_recently = parser.cond_id("CritInPast8Sec").filter(|_| build.game == Game::Poe1 && !no_hit_damage);
 
     let is_shield_attack = main_eff.has_base_flag("shieldAttack");
@@ -4437,9 +4438,8 @@ pub(crate) fn resolve_main_active_skill(
         base_poison_duration,
         base_bleed_duration,
         no_hit_damage,
-        hits_for_nothing: deals_no_damage
-            && (set_has("hit") || ["Attack", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)))
-            && !set_has("noHit") && fake_hit_ailment.is_none(),
+        hits,
+        hits_for_nothing: deals_no_damage && hits && fake_hit_ailment.is_none(),
         deals_no_damage,
         unscalable_phys: 0.0,
         crit_recently,
