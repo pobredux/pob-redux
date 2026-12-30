@@ -170,7 +170,7 @@ enum Cmd {
         /// Every corpus stage, not only the core ones.
         #[arg(long)]
         full: bool,
-        /// Ask for each cell the Calcs tab shows, for `calc_cell_breakdown`.
+        /// Ask for each cell the Calcs tab shows, for `calc_cell_breakdown`, or each explained line for `sidebar_breakdown`.
         #[arg(long)]
         every_cell: bool,
         /// Write every difference here, one JSON line each.
@@ -855,6 +855,11 @@ fn list_left(answer: &Value, path: &str, id: &str, left: &mut Vec<Value>) {
 
 /// The parameters of `calc_cell_breakdown` for every cell on the Calcs tab that has one.
 /// The cells with a popup as (path, params).
+fn explained_lines(sidebar: &Value) -> Vec<(String, Value)> {
+    let rows = sidebar["rows"].as_array().into_iter().flatten().enumerate().filter(|(_, row)| row["hasBreakdown"] == true);
+    rows.map(|(at, row)| (format!("{}{}", if row["actor"] == "minion" { "Minion." } else { "" }, row["stat"].as_str().unwrap_or("line")), json!({ "rowIndex": at + 1 }))).collect()
+}
+
 fn shown_cells(tab: &Value, actor: &Value) -> Vec<(String, Value)> {
     let list = |v: &Value, key: &str| v[key].as_array().cloned().unwrap_or_default();
     let mut cells = Vec::new();
@@ -975,8 +980,9 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                         row.error = Some(e.to_string());
                         params.clear();
                     } else if o.every_cell {
-                        match ask("calc_sections", &o.params) {
-                            Ok(tab) => params = shown_cells(&tab, &o.params["actor"]),
+                        let of_sidebar = o.method == "sidebar_breakdown";
+                        match ask(if of_sidebar { "get_sidebar" } else { "calc_sections" }, &o.params) {
+                            Ok(tab) => params = if of_sidebar { explained_lines(&tab) } else { shown_cells(&tab, &o.params["actor"]) },
                             Err(e) => {
                                 row.error = Some(e.to_string());
                                 params.clear();
