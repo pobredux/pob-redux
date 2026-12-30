@@ -133,10 +133,18 @@ fn a_skill_without_a_cost_pays_an_added_cost() {
 
 #[test]
 fn a_spell_that_impales_without_impales_on_the_enemy_shows_its_damage_with_impale() {
-    let gems = poe1_gem("EtherealKnives", "Ethereal Knives");
+    let gems = poe1_gem("Fireball", "Fireball");
     let lines = ["Critical Strikes with Spells inflict Impale"];
     let config = r#"<Input name="multiplierImpalesOnEnemy" number="0"/>"#;
     let from = Sample { game: POE1, gems: &gems, config, ..Default::default() };
     let Some(moved) = changes(&from, &Sample { lines: &lines, ..from }) else { return };
     assert!(moved["changed"]["WithImpaleDPS"].as_f64() > Some(0.0), "{moved}");
+}
+
+#[test]
+fn a_poe2_skill_without_a_cost_has_no_cost_stat() {
+    let gem = |id: &str, name: &str| format!(r#"<Gem skillId="{id}" nameSpec="{name}" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#);
+    let [fireball, herald] = [gem("FireballPlayer", "Fireball"), gem("HeraldOfThunderPlayer", "Herald of Thunder")];
+    let Some(moved) = changes(&Sample { gems: &fireball, ..Default::default() }, &Sample { gems: &herald, ..Default::default() }) else { return };
+    assert_eq!(moved["changed"]["ManaCost"], false, "{moved}");
 }

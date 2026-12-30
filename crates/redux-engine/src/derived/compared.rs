@@ -188,6 +188,11 @@ fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
     let shield_pays = base.game == Game::Poe1 && read.flag("EnergyShieldProtectsMana");
     c.flag("ManaHasCost", out.mana_cost > 0.0);
     c.flag("LifeHasCost", out.life_cost > 0.0);
+    if base.game == Game::Poe2 && !skill.has_cost {
+        for name in ["ManaCost", "LifeCost"] {
+            c.put_or_none(name, 0.0);
+        }
+    }
     let placed = base.skill.flags.intersects(redux_mods::ModFlags::TOTEM)
         || base.skill.keyword_flags.intersects(redux_mods::KeywordFlags::TRAP | redux_mods::KeywordFlags::MINE);
     if SHIELD_COSTS.iter().any(|name| read.base(name) != 0.0 || read.flag(name)) {

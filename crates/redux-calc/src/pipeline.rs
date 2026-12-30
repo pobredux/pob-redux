@@ -4715,7 +4715,7 @@ fn calculate_hand<B: BreakdownSink>(
         1.0
     };
     let mut impales = false;
-    let impale_dps = if base.game == Game::Poe1 && phys_hit_pre_mit > 0.0 {
+    let impale_dps = if base.game == Game::Poe1 && deals[0] > 0.0 {
         let mut chance =
             |ctx: &EvalContext| store.sum(ModType::Base, s.impale_chance, ctx, sink).clamp(0.0, 100.0) / 100.0;
         let crit = crit_chance / 100.0;
