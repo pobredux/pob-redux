@@ -162,7 +162,7 @@ pub struct Build {
     pub beasts: Vec<String>,
     #[serde(skip)]
     pub weapon_sets_settled: bool,
-    /// Set for trial changes: the passives stay as listed, and each socket keeps these steps to the class start.
+    /// Set for trial changes: the passives stay as listed, and each filled socket keeps these steps to the class start.
     #[serde(skip)]
     pub settled_distances: Option<FxHashMap<NodeId, u32>>,
     #[serde(default)]

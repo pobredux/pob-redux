@@ -103,8 +103,8 @@ pub fn with_settled_passives(build: &Build, tree: &PassiveTree, bases: &ItemBase
     let mut settled = without_orphans(build, Some(tree)).into_owned();
     let distances = settled.active_spec_ref().map(|spec| {
         let links = crate::env::cluster_links(&settled, tree, Some(bases));
-        let taken = spec.jewel_sockets.keys().filter(|socket| spec.allocated.contains(socket));
-        taken.map(|&socket| (socket, spec.distance_to_class_start(tree, socket, &links))).collect()
+        let taken = settled.active_jewels().into_iter();
+        taken.map(|(socket, _)| (socket, spec.distance_to_class_start(tree, socket, &links))).collect()
     });
     settled.settled_distances = Some(distances.unwrap_or_default());
     settled
