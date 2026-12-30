@@ -56,6 +56,13 @@ impl Pair {
         self.ask(method, params);
     }
 
+    fn group(&self, gem: &str) -> Value {
+        self.both("add_socket_group", json!({ "label": gem }));
+        let index = self.alone.eval("return #launch.main.modes.BUILD.skillsTab.socketGroupList").unwrap();
+        self.both("add_gem", json!({ "groupIndex": index, "nameSpec": gem, "level": 1 }));
+        index
+    }
+
     fn put_off(&self) -> bool {
         self.beside.eval("return rawget(launch.main.modes.BUILD.calcsTab, 'calcsOutput') == nil").unwrap() == true
     }
@@ -176,6 +183,122 @@ fn an_edit_keeps_the_item_limit_warnings() {
         let expected = warnings(pair.alone.call("get_sidebar", &Value::Null).unwrap());
         assert!(expected.to_string().contains("too many gems"), "{expected}");
         assert_eq!(warnings(pair.ask("get_sidebar", Value::Null)), expected);
+    }
+}
+
+fn skipped(pair: &Pair) -> usize {
+    pair.beside.eval("local s = __bridge._later.cost.skipped return s and #s or 0").unwrap().as_u64().unwrap() as usize
+}
+
+#[test]
+fn a_skill_is_left_out_only_while_its_pool_can_pay() {
+    for game in games() {
+        let Some(pair) = Pair::start("costs", game) else { continue };
+        let index = pair.group("Fireball");
+        pair.both("set_main_skill", json!({ "index": index }));
+        let index = pair.group("Spark");
+        let warnings = |edit: &str, params: Value| {
+            pair.both(edit, params);
+            let expected = pair.alone.call("get_sidebar", &Value::Null).unwrap()["warnings"].clone();
+            assert_eq!(pair.ask("get_sidebar", Value::Null)["warnings"], expected, "{}: {edit}", game.id());
+            expected.to_string()
+        };
+        for level in [89, 90] {
+            assert!(!warnings("set_level", json!({ "level": level })).contains("Spark"));
+        }
+        assert!(skipped(&pair) > 0, "{}: every skill was calculated", game.id());
+        let lines: &[&str] = if game == Game::Poe2 {
+            &["10000% increased Mana Cost of Skills", "+5000 to Total Mana Cost of Skills", "99% reduced Mana Cost Efficiency", "Skills Cost Life instead of 1000000% of Mana Cost"]
+        } else {
+            &["10000% increased Mana Cost of Skills", "+5000 to Total Mana Cost of Skills", "Skills Cost Life instead of 1000000% of Mana Cost", "10000% increased Cost of Skills"]
+        };
+        let base = if game == Game::Poe2 { "Rusted Greathelm" } else { "Iron Hat" };
+        let mut warned = 0;
+        for line in lines {
+            let text = format!("Rarity: RARE\nTest Item\n{base}\nImplicits: 0\n{line}");
+            pair.both("equip_item_raw", json!({ "slot": "Helmet", "text": text }));
+            warned += usize::from(warnings("set_level", json!({ "level": 89 })).contains("Spark"));
+            warnings("set_level", json!({ "level": 90 }));
+        }
+        assert!(warned >= 2, "{}: {warned} of the lines make Spark too expensive", game.id());
+        pair.both("unequip_item", json!({ "slot": "Helmet" }));
+        pair.both("set_gem", json!({ "groupIndex": index, "gemIndex": 1, "level": 20 }));
+        assert!(warnings("set_level", json!({ "level": 1 })).contains("Spark"), "{}: level 1 pays for a level 20 gem", game.id());
+    }
+}
+
+#[test]
+fn impale_sources_are_the_same_after_an_edit_that_left_skills_out() {
+    let Some(pair) = Pair::start("impale", Game::Poe2) else { return };
+    let text = "Rarity: RARE\nTest Item\nRusted Greathelm\nImplicits: 0\n100% chance to Impale Enemies on Hit";
+    pair.both("equip_item_raw", json!({ "slot": "Helmet", "text": text }));
+    pair.ask("get_sidebar", Value::Null);
+    for gem in ["Lightning Arrow", "Spark", "Ice Shot"] {
+        pair.group(gem);
+    }
+    let read = "local out = {} for i, e in ipairs(launch.main.modes.BUILD.configTab.varControls.impaleSource.list) do out[i] = e.label end return out";
+    for level in [70, 80] {
+        pair.both("set_level", json!({ "level": level }));
+        assert!(skipped(&pair) > 0);
+        pair.both("list_config_options", Value::Null);
+        let expected = pair.alone.eval(read).unwrap();
+        assert!(expected.as_array().unwrap().len() > 2, "{expected}");
+        assert_eq!(pair.beside.eval(read).unwrap(), expected);
+        assert_eq!(pair.ask("get_skills", Value::Null), pair.alone.call("get_skills", &Value::Null).unwrap());
+    }
+}
+
+#[test]
+fn an_edit_lists_the_skills_of_the_other_weapon_set() {
+    let Some(pair) = Pair::start("other-set", Game::Poe2) else { return };
+    let main = pair.group("Fireball");
+    pair.both("equip_item_raw", json!({ "slot": "Weapon 1 Swap", "text": "Rarity: RARE\nTest Swap\nCrude Bow\nImplicits: 0" }));
+    let other = pair.group("Berserk").as_f64().unwrap() as u64;
+    pair.both("add_gem", json!({ "groupIndex": other, "nameSpec": "Scavenged Plating", "level": 1 }));
+    pair.both("set_socket_group", json!({ "index": other, "weaponSets": [2] }));
+    pair.both("set_main_skill", json!({ "index": main }));
+    let listed = |skills: &Value| skills["socketGroups"].as_array().unwrap().iter().find(|group| group["index"] == other).unwrap()["skills"].as_array().unwrap().len();
+    for enabled in [false, true, false] {
+        pair.both("set_gem", json!({ "groupIndex": other, "gemIndex": 2, "enabled": enabled }));
+        pair.both("get_sidebar", Value::Null);
+        let expected = pair.alone.call("get_skills", &Value::Null).unwrap();
+        assert_eq!(listed(&expected), 1 + usize::from(enabled));
+        assert_eq!(pair.ask("get_skills", Value::Null), expected);
+    }
+}
+
+#[test]
+fn an_edit_ends_on_the_weapon_set_pob_ends_on() {
+    let Some(pair) = Pair::start("last-set", Game::Poe2) else { return };
+    let main = pair.group("Fireball");
+    pair.both("equip_item_raw", json!({ "slot": "Weapon 1 Swap", "text": "Rarity: RARE\nTest Swap\nCrude Bow\nImplicits: 0" }));
+    let other = pair.group("Berserk");
+    pair.both("set_socket_group", json!({ "index": other, "weaponSets": [2] }));
+    let last = pair.group("Spark");
+    pair.both("set_socket_group", json!({ "index": last, "weaponSets": [1] }));
+    pair.both("set_main_skill", json!({ "index": main }));
+    let watch = "local calcs = launch.main.modes.BUILD.calcsTab.calcs local init = calcs.initEnv
+        calcs.initEnv = function(owner, mode, ...) local out = { init(owner, mode, ...) } if mode == 'MAIN' then __last = out[1].weaponSet end return unpack(out, 1, 4) end return true";
+    pair.alone.eval(watch).unwrap();
+    pair.beside.eval(watch).unwrap();
+    pair.both("set_level", json!({ "level": 70 }));
+    assert!(skipped(&pair) > 0);
+    assert_eq!(pair.alone.eval("return __last").unwrap(), 1);
+    assert_eq!(pair.beside.eval("return __last").unwrap(), 1);
+}
+
+#[test]
+fn a_skill_left_out_still_has_its_group_corrected() {
+    let Some(pair) = Pair::start("chosen", Game::Poe2) else { return };
+    let main = pair.group("Fireball");
+    let plating = pair.group("Scavenged Plating");
+    pair.both("set_main_skill", json!({ "index": main }));
+    let chosen = "local out = {} for i, g in ipairs(launch.main.modes.BUILD.skillsTab.socketGroupList) do out[i] = (g.source or g.label) .. ' ' .. tostring(g.mainActiveSkill) end return out";
+    for enabled in [false, true] {
+        pair.both("set_gem", json!({ "groupIndex": plating, "gemIndex": 1, "enabled": enabled }));
+        let expected = pair.alone.eval(chosen).unwrap();
+        assert_eq!(expected.to_string().contains("Thorns 1"), enabled, "{expected}");
+        assert_eq!(pair.beside.eval(chosen).unwrap(), expected);
     }
 }
 

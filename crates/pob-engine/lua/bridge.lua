@@ -1179,11 +1179,165 @@ function M._later.calculate()
 	later.changed = later.changed or before ~= later.selection()
 end
 
+-- PoB calculates every skill after the main one only to warn of a cost its pool cannot pay.
+M._later.cost = {
+	pools = { Mana = "ManaUnreserved", Life = "LifeUnreserved", ES = "EnergyShield", Ward = IS_POE2 and "Ward" or nil, Rage = "Rage", ManaPercent = "ManaUnreservedPercent", LifePercent = "LifeUnreservedPercent" },
+	converts = { ManaCostAsLifeCost = "Life", BaseManaCostAsLifeCost = "Life", HybridManaAndLifeCost_Life = "Life", ManaCostAsEnergyShieldCost = "ES", WardCostAsPercentOfLifeCost = "Ward", WardCostAsPercentOfManaCost = "Ward" },
+	swaps = { CostLifeInsteadOfMana = "Life", SpellCostESInsteadOfMana = "ES", CostESInsteadOfManaOrLife = "ES" },
+	gates = { Condition = true, ActorCondition = true, SkillType = true, SkillName = true, SkillId = true, SkillPart = true, SlotName = true, StatThreshold = true, MultiplierThreshold = true, GlobalEffect = true },
+	unknown = { CostRageInsteadOfSouls = true, EternalLife = true },
+}
+
+function M._later.cost.names(name)
+	return name:find("Cost") and not name:find("^Soul") or name == "SupportManaMultiplier" or M._later.cost.unknown[name]
+end
+
+-- What modifiers can add to a skill's costs at most, whatever their conditions; false when that is unknown.
+function M._later.cost.add(sum, mod)
+	local cost, name, value = M._later.cost, mod.name, mod.value
+	if cost.unknown[name] then return false end
+	if cost.swaps[name] then sum.into[cost.swaps[name]] = sum.into[cost.swaps[name]] + 1 return true end
+	local efficiency = name:find("CostEfficiency$")
+	if not (efficiency or cost.converts[name] or name == "SupportManaMultiplier" or name:find("Cost$") or name:find("CostBase$") or name:find("CostNoMult$") or name:find("CostOverride$")) then return true end
+	if type(value) ~= "number" then return false end
+	if (efficiency and -value or value) <= 0 then return true end
+	for _, tag in ipairs(mod) do
+		if not cost.gates[tag.type] then return false end
+	end
+	if efficiency then
+		if mod.type == "INC" then sum.efficiency = sum.efficiency + value / 100 else sum.moreEfficiency = sum.moreEfficiency * (1 + value / 100) end
+	elseif cost.converts[name] then
+		sum.into[cost.converts[name]] = sum.into[cost.converts[name]] + value / 100
+	elseif name == "SupportManaMultiplier" then
+		sum.support = sum.support * (1 + value / 100)
+	elseif mod.type == "INC" then
+		sum.inc = sum.inc + value / 100
+	elseif mod.type == "MORE" then
+		sum.more = sum.more * (1 + value / 100)
+	elseif mod.type == "BASE" or mod.type == "OVERRIDE" then
+		local resource = name:match("^Base(.-)CostOverride$") or name:match("^(.-)CostBase$") or name:match("^(.-)CostNoMult$") or name:match("^(.-)Cost$")
+		sum.flat[resource] = (sum.flat[resource] or 0) + value
+	end
+	return true
+end
+
+function M._later.cost.read(sum, store)
+	local cost = M._later.cost
+	while store do
+		if store.mods then
+			local known = cost.stores[store]
+			if known == nil then
+				known = {}
+				for name, list in pairs(store.mods) do
+					if cost.names(name) then
+						for _, mod in ipairs(list) do known[#known + 1] = mod end
+					end
+				end
+				cost.stores[store] = known
+			end
+			for _, mod in ipairs(known) do
+				if not cost.add(sum, mod) then return false end
+			end
+		else
+			for _, mod in ipairs(store) do
+				if cost.names(mod.name) and not cost.add(sum, mod) then return false end
+			end
+		end
+		store = store.parent
+	end
+	return true
+end
+
+-- True when the skill's costs stay at or below half of every pool, so that PoB's pass finds nothing to warn of.
+function M._later.cost.payable(env, skill)
+	local cost, group, output = M._later.cost, skill.socketGroup, env.player.output
+	if skill == env.player.mainSkill then return false end
+	local base = skill.activeEffect.grantedEffectLevel.cost
+	if IS_POE2 then
+		if not group or (env.configInput.impaleSource or "") ~= "" then return false end
+		-- A skill of the other weapon set has its own environment, and the first of them lists that set's skills.
+		local here = group.usingSkillSet == env.weaponSet
+		if not (base and next(base)) then return here or cost.listed[group.usingSkillSet] == true end
+		if not here then return false end
+	end
+	if skill.actor ~= env.player or skill.skillTypes[SkillType.ReservationBecomesCost] then return false end
+	local sum = { flat = {}, inc = 0, more = 1, support = 1, efficiency = 0, moreEfficiency = 1, into = { Life = 0, ES = 0, Ward = 0 } }
+	if not cost.read(sum, skill.skillModList) then return false end
+	local efficiency = (1 + sum.efficiency) * sum.moreEfficiency
+	if efficiency < 0.1 then return false end
+	local all, most = sum.flat[""] or 0, {}
+	for _, resource in ipairs({ "Mana", "Life", "ES", "Ward", "Rage", "ManaPercent", "LifePercent" }) do
+		local flat = base and base[resource] and base[resource] / data.costs[resource].Divisor or 0
+		flat = flat + (sum.flat[resource] or 0) + all
+		most[resource] = flat > 0 and (flat * sum.support + 2) * (1 + sum.inc) * sum.more / efficiency + 2 or 0
+	end
+	most.LifePercent = most.LifePercent + most.ManaPercent * sum.into.Life
+	most.Life = most.Life + most.Mana * sum.into.Life
+	most.ES = most.ES + (most.Mana + most.Life) * sum.into.ES
+	most.Ward = most.Ward + (most.Mana + most.Life) * sum.into.Ward
+	for resource, pool in pairs(cost.pools) do
+		if (output[pool] or 0) < 2 * most[resource] then return false end
+	end
+	return true
+end
+
+-- The Impale source list reads the calculation of every skill.
+function M._later.cost.calculate()
+	local cost = M._later.cost
+	local skipped, env = cost.skipped, build.calcsTab.mainEnv
+	cost.skipped = nil
+	if not skipped or skipped.env ~= env then return end
+	local lists = {}
+	for _, group in ipairs(build.skillsTab.socketGroupList) do lists[group] = group.displaySkillList end
+	for _, skill in ipairs(skipped) do
+		local uuid = cacheSkillUUID(skill, env)
+		if not GlobalCache.cachedData.MAIN[uuid] then build.calcsTab.calcs.buildActiveSkill(env, "MAIN", skill, uuid, nil, nil, env.impaleSource) end
+	end
+	for group, list in pairs(lists) do group.displaySkillList = list end
+end
+
+function M._later.cost.leave(owner, buildOutput)
+	local cost, calcs = M._later.cost, build.calcsTab.calcs
+	local buildActiveSkill, calcFullDPS = calcs.buildActiveSkill, calcs.calcFullDPS
+	local last, skipped, inner, ranSet, dueSet = false, {}, false, nil, nil
+	cost.stores, cost.listed = {}, {}
+	calcs.calcFullDPS = function(...)
+		local full = calcFullDPS(...)
+		last = true
+		return full
+	end
+	calcs.buildActiveSkill = function(env, mode, skill, ...)
+		if last and not inner and mode == "MAIN" and cost.payable(env, skill) then
+			skipped.env, skipped[#skipped + 1] = env, skill
+			local group = IS_POE2 and skill.socketGroup
+			-- The skill's own calculation picks its group as the main one, which corrects the group's chosen skill.
+			if group and group.displaySkillList[1] then group.mainActiveSkill = math.min(#group.displaySkillList, group.mainActiveSkill or 1) end
+			if group then dueSet, ranSet = group.usingSkillSet, ranSet or env.weaponSet end
+			return
+		end
+		local outer = inner
+		inner = true
+		local out = buildActiveSkill(env, mode, skill, ...)
+		inner = outer
+		local set = mode == "MAIN" and skill.socketGroup and skill.socketGroup.usingSkillSet
+		if set then cost.listed[set], ranSet, dueSet = true, set, nil end
+		return out
+	end
+	local ok, env = pcall(buildOutput, owner, "MAIN")
+	calcs.buildActiveSkill, calcs.calcFullDPS = buildActiveSkill, calcFullDPS
+	-- Tree nodes keep the modifiers of the weapon set that was calculated last.
+	if ok and dueSet and dueSet ~= ranSet then buildActiveSkill(env, "MAIN", table.remove(skipped), nil, nil, nil, env.impaleSource) end
+	cost.stores, cost.listed, cost.skipped = nil, nil, ok and skipped or nil
+	if not ok then error(env, 0) end
+	if skipped[1] then env.player.output.EnergyShieldProtectsMana = env.modDB:Flag(nil, "EnergyShieldProtectsMana") end
+	return env
+end
+
 -- PoB puts item limit warnings on the environment before this one and leaves the Calcs pass to repeat them.
 function M._later.main(owner, old, buildOutput)
 	local kept, found = old.itemWarnings, {}
 	old.itemWarnings = found
-	local ok, env = pcall(buildOutput, owner, "MAIN")
+	local ok, env = pcall(M._later.cost.leave, owner, buildOutput)
 	old.itemWarnings = kept
 	if not ok then error(env, 0) end
 	for name, list in pairs(found) do env.itemWarnings[name] = env.itemWarnings[name] or list end
@@ -4890,6 +5044,7 @@ end
 function setUtil.impaleSources()
 	local control = build and build.configTab and build.configTab.varControls.impaleSource
 	if not control or not build.configTab.UpdateImpaleSourceList or not (build.calcsTab and build.calcsTab.mainEnv) then return nil end
+	M._later.cost.calculate()
 	build.configTab:UpdateImpaleSourceList(true)
 	local list = array({})
 	for _, e in ipairs(control.list) do
