@@ -465,6 +465,8 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
             crit_damage: (main.hit_source.crit_damage + off.hit_source.crit_damage) * share,
             shock_chance: (main.hit_source.shock_chance + off.hit_source.shock_chance) / 2.0,
             every_stack_dps: Some([bleed_dps, all_ignites, all_poisons]),
+            cull_multiplier: off.hit_source.cull_multiplier,
+            own_cull_multiplier: off.hit_source.own_cull_multiplier,
             poison_unmitigated: strongest(2, |o| o.hit_source.poison_unmitigated),
             uses_per_second: at_shared_speed(main.hit_source.uses_per_second, off.hit_source.uses_per_second),
             hit_speed: at_shared_speed(main.hit_source.hit_speed, off.hit_source.hit_speed),
