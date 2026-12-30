@@ -1618,7 +1618,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     .unwrap_or(75.0);
                 mod_db.add(
                     Modifier::new(parser.stats.guard_absorb_limit, ModType::Base, 1.0)
-                        .with_tag(ModTag::PercentStat {
+                        .with_tag(ModTag::UnroundedPercentStat {
                             stat: parser.stats.armour,
                             percent: pct,
                         })
