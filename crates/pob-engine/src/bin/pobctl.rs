@@ -725,11 +725,31 @@ fn answer_diff(path: &str, pob: &Value, native: &Value, tolerance: f64, out: &mu
     }
 }
 
-fn count_native(answer: &Value) -> usize {
+/// Per kind of answer: how many are native, and how many there are.
+type Coverage = std::collections::BTreeMap<&'static str, [usize; 2]>;
+
+fn count_native(answer: &Value, coverage: &mut Coverage) {
     match answer {
-        Value::Object(m) => usize::from(m.get("native") == Some(&json!(true))) + m.values().map(count_native).sum::<usize>(),
-        Value::Array(a) => a.iter().map(count_native).sum(),
-        _ => 0,
+        Value::Object(m) => {
+            let is_native = m.get("native") == Some(&json!(true));
+            let has_number = |field: &str| m.get(field).and_then(Value::as_str).is_some_and(|text| strip(text).contains(|c: char| c.is_ascii_digit()));
+            let kind = match m.get("type").and_then(Value::as_str) {
+                Some("table") if m["cols"][0]["key"] == "displayValue" => Some("modifier lists"),
+                Some("table") => Some("other tables"),
+                Some("text") => Some("steps"),
+                _ if m.contains_key("rhs") => has_number("rhs").then_some("rows"),
+                _ if m.contains_key("text") => has_number("text").then_some("cells"),
+                _ => None,
+            };
+            if let Some(kind) = kind.or(is_native.then_some("other")) {
+                let count = coverage.entry(kind).or_default();
+                count[0] += usize::from(is_native);
+                count[1] += 1;
+            }
+            m.values().for_each(|value| count_native(value, coverage));
+        }
+        Value::Array(a) => a.iter().for_each(|value| count_native(value, coverage)),
+        _ => {}
     }
 }
 
@@ -793,7 +813,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
         id: String,
         diffs: Vec<(String, Value, Value)>,
         error: Option<String>,
-        native_values: usize,
+        coverage: Coverage,
         pob_ms: f64,
         both_ms: f64,
     }
@@ -815,7 +835,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                 let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let mut params = vec![(String::new(), o.params.clone())];
-                    let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, native_values: 0, pob_ms: 0.0, both_ms: 0.0 };
+                    let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, coverage: Coverage::new(), pob_ms: 0.0, both_ms: 0.0 };
                     let loaded = load_stage(&engine, stage, &corpus_dir);
                     if let Some(items) = &o.items {
                         let list = if items == "worn" { stage_items(stage, &corpus_dir).unwrap_or_default() } else { next_items(stage, all, &corpus_dir) };
@@ -859,7 +879,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                         match answer {
                             Ok(mut native) => {
                                 sort_table_rows(&mut native);
-                                row.native_values += count_native(&native);
+                                count_native(&native, &mut row.coverage);
                                 answer_diff(&path, &pob, &native, o.tolerance, &mut row.diffs);
                             }
                             Err(e) => row.error = Some(format!("{path} {e}")),
@@ -900,12 +920,19 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
     };
     let errors: Vec<Value> = rows.iter().filter_map(|r| r.error.as_ref().map(|e| json!({ "id": r.id, "error": e }))).collect();
     let matching = rows.iter().filter(|r| r.error.is_none() && r.diffs.is_empty()).count();
+    let mut coverage = Coverage::new();
+    for (kind, [native, all]) in rows.iter().flat_map(|r| &r.coverage) {
+        let total = coverage.entry(kind).or_default();
+        total[0] += native;
+        total[1] += all;
+    }
     Ok(json!({
         "method": o.method,
         "builds": rows.len(),
         "matching": matching,
         "passed": matching == rows.len(),
-        "nativeValues": rows.iter().map(|r| r.native_values).sum::<usize>(),
+        "nativeValues": coverage.values().map(|[native, _]| native).sum::<usize>(),
+        "coverage": coverage.iter().map(|(kind, [native, all])| ((*kind).to_string(), json!(format!("{native} of {all}")))).collect::<serde_json::Map<_, _>>(),
         "medianMs": { "pob": median(rows.iter().map(|r| r.pob_ms).collect()), "withNative": median(rows.iter().map(|r| r.both_ms).collect()) },
         "seconds": started.elapsed().as_secs_f64().round(),
         "differingPaths": paths.len(),
