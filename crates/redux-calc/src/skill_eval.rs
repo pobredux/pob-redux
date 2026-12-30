@@ -3454,6 +3454,22 @@ pub(crate) struct ActiveCandidate<'a> {
 }
 type SupportGems<'a> = Vec<(&'a redux_core::Gem, &'a GrantedEffectDef)>;
 
+/// A support works once: the highest level of those linked and those items give, and an Awakened gem before its plain form.
+fn keep_best_supports(linked: &mut SupportGems, granted: &mut Vec<(u32, &GrantedEffectDef)>) {
+    let mut best: Vec<(u32, &GrantedEffectDef)> = Vec::with_capacity(granted.len());
+    for &(level, sup) in granted.iter() {
+        match best.iter_mut().find(|(_, other)| other.id == sup.id) {
+            Some(other) => other.0 = other.0.max(level),
+            None => best.push((level, sup)),
+        }
+    }
+    best.retain(|&(level, sup)| {
+        !linked.iter().any(|(gem, own)| own.id == sup.id && gem.level >= level || own.id != sup.id && own.id.replacen("Awakened", "", 1) == sup.id)
+    });
+    linked.retain(|(_, own)| !best.iter().any(|(_, sup)| sup.id == own.id));
+    *granted = best;
+}
+
 pub(crate) fn active_candidates<'a>(
     build: &Build,
     skills: &'a SkillDatabase,
@@ -3706,6 +3722,7 @@ pub(crate) fn resolve_main_active_skill(
         grp.source.as_deref(),
         skills,
     ));
+    keep_best_supports(&mut support_gems, &mut implicit_supports);
     let main_gem_info = skills.gem_for_effect(&main_gem.gem_id, &main_eff.id);
     apply_socketed_item_local_skill_mods(build, grp.slot.as_deref(), main_gem_info, parser, mod_db);
     let candidates: Vec<&GrantedEffectDef> = support_gems
