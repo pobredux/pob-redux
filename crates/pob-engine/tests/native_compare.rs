@@ -244,3 +244,26 @@ fn a_stat_the_open_build_proves_too_little_about_is_left_to_pob() {
         .unwrap();
     assert_eq!(got, json!([["LifeLeechGainRate", "EnergyShieldLeechGainRate"], ["HitSpeed", "AreaOfEffectRadiusMetres"]]));
 }
+
+#[test]
+fn a_granted_skill_loses_its_supports_with_its_item() {
+    let Some(engine) = boot("granted-supports", Game::Poe2) else { return };
+    let got = engine
+        .eval(
+            "local C, build = __bridge._compare, launch.main.modes.BUILD
+            local tab, skills = build.itemsTab, build.skillsTab
+            local slot, groups = tab.slots['Weapon 1'], skills.socketGroupList
+            local worn = slot.selItemId
+            slot.selItemId, tab.items[9001] = 9001, { id = 9001 }
+            local granted = { skillId = 'PurityOfFirePlayer' }
+            local group = { slot = 'Weapon 1', source = 'Item:9001:Sceptre', gemList = { granted, {} } }
+            skills.socketGroupList = { group }
+            local out = { C.losesSupports('Weapon 1', { grantedSkills = { granted } }), C.losesSupports('Weapon 1', { grantedSkills = {} }) }
+            group.gemList[2] = nil
+            out[3] = C.losesSupports('Weapon 1', { grantedSkills = { granted } })
+            slot.selItemId, tab.items[9001], skills.socketGroupList = worn, nil, groups
+            return out",
+        )
+        .unwrap();
+    assert_eq!(got, json!([true, false, false]));
+}

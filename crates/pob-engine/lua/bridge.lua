@@ -9058,6 +9058,22 @@ function M._compare.unproven(own, from, changed, slotName)
 	return stats
 end
 
+-- PoB ties the supports of a granted skill to the item that grants it, so another item with that skill arrives without them.
+function M._compare.losesSupports(slotName, item)
+	if not IS_POE2 or not item or not item.grantedSkills then return false end
+	local slot = build.itemsTab.slots[slotName]
+	local worn = slot and build.itemsTab.items[slot.selItemId]
+	if not worn or worn.id == item.id then return false end
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		if group.slot == slotName and #group.gemList > 1 and tostring(group.source):find("Item:" .. worn.id .. ":", 1, true) == 1 then
+			for _, granted in ipairs(item.grantedSkills) do
+				if granted.skillId == group.gemList[1].skillId then return true end
+			end
+		end
+	end
+	return false
+end
+
 -- An output that reads as PoB's after the change; `ask` has PoB calculate it for a stat the native numbers cannot settle.
 function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	local lost, same, leftOut, gone = {}, {}, {}, {}
@@ -9111,7 +9127,7 @@ function M._compare.after(override, useFullDPS, base, change)
 		end
 		return raw
 	end
-	local refused = type(change) ~= "table"
+	local refused = type(change) ~= "table" or M._compare.losesSupports(slotName, override.repItem)
 	if refused then change = { refused = true } end
 	local minion
 	local function asker(part, own, from)
