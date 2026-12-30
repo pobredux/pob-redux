@@ -118,7 +118,7 @@ struct CostPart {
 fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> SkillCost {
     let s = &base.stats;
     let skill = &base.skill;
-    if !skill.has_cost || store.flag(s.has_no_cost, ctx) {
+    if !skill.has_cost && base.game == Game::Poe2 || store.flag(s.has_no_cost, ctx) {
         return SkillCost::default();
     }
     let sum = |ty, stat| store.sum(ty, stat, ctx, &mut NoopBreakdown);
@@ -130,10 +130,11 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
     let multiplier = (skill.cost_multiplier * 10_000.0).floor() / 10_000.0;
     let from_life = (sum(ModType::Base, s.hybrid_life_cost) / 100.0).min(1.0);
     let extra_life = sum(ModType::Base, s.mana_cost_as_extra_life) / 100.0;
-    let base_mana = skill.base_mana_cost + sum(ModType::Base, s.mana_cost_base);
+    let [own_mana_cost, own_life_cost] = if skill.has_cost { [skill.base_mana_cost, skill.base_life_cost] } else { [0.0, 0.0] };
+    let base_mana = own_mana_cost + sum(ModType::Base, s.mana_cost_base);
     let flat_base_mana = sum(ModType::Base, s.mana_cost_no_mult);
     let mana = (base_mana * multiplier).floor() + flat_base_mana;
-    let own_life = (skill.base_life_cost + sum(ModType::Base, s.life_cost_base)) * multiplier;
+    let own_life = (own_life_cost + sum(ModType::Base, s.life_cost_base)) * multiplier;
     let pays_life = base.game == Game::Poe1 && store.flag(s.cost_life_instead_of_mana, ctx);
     let life = if pays_life {
         own_life.floor() + mana
@@ -166,7 +167,7 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
         efficiency: divisor(efficiency),
         flat,
     };
-    let own_life_base = skill.base_life_cost + sum(ModType::Base, s.life_cost_base);
+    let own_life_base = own_life_cost + sum(ModType::Base, s.life_cost_base);
     let steps = |life_base, life_flat, mana_flat, conversion| {
         Some(CostSteps {
             multiplier,
@@ -447,6 +448,7 @@ fn combine_hands(main: CalcOutput, off: CalcOutput, both_hit: bool, off_sets_spe
         average_hit,
         hit_dps,
         impale_dps,
+        impales: main.impales || off.impales,
         mirage_hit_dps,
         mirage_impale_dps,
         heavy_stun: HeavyStun { buildup: (main.heavy_stun.buildup + off.heavy_stun.buildup) / 2.0, ..main.heavy_stun },
@@ -3415,24 +3417,27 @@ fn calculate_hand<B: BreakdownSink>(
             fanaticism_more *= 1.0 + value / 100.0;
         }
     });
-    let pact_uptime = |p: &crate::skill_eval::Pact| {
+    let pact_uptime = |p: &crate::skill_eval::Pact, ctx: &EvalContext| {
         if skill.no_use_time {
             return 1.0;
         }
+        let no_mods = redux_mods::ModDb::default();
+        let late = no_mods.overlay(&p.conditional_cast_speed);
         let cast_rate = p.base_cast_rate
-            * (1.0 + (p.cast_speed_inc + buffed_cast_speed) / 100.0).max(0.0)
+            * (1.0 + (p.cast_speed_inc + buffed_cast_speed + late.sum(ModType::Inc, s.speed, ctx, &mut NoopBreakdown)) / 100.0).max(0.0)
             * p.cast_speed_more
+            * late.more(s.speed, ctx, &mut NoopBreakdown)
             * fanaticism_more
             * action_speed_mult;
         let cycle = p.cooldown + 1.0 / cast_rate.clamp(0.05, SERVER_TICK_RATE);
         ((p.empowers / casts.max(0.05) / cycle).min(1.0) * p.stored_uses).min(1.0)
     };
-    let pact_more = |p: &crate::skill_eval::Pact| 1.0 + p.damage_more * pact_uptime(p) / 100.0;
     if skill.is_beam_chain {
         let beidat = base.reservation.pacts.iter().find(|p| p.kind == PactKind::Beidat && skill.pacts.contains(&p.kind));
-        let added = beidat.map_or(0.0, |p| p.beam_chains * pact_uptime(p)) * store.more(s.chain_count_max, &ctx, sink);
+        let added = beidat.map_or(0.0, |p| p.beam_chains * pact_uptime(p, &ctx)) * store.more(s.chain_count_max, &ctx, sink);
         ctx.set_stat_value(s.chain_remaining, ctx.stat_value(s.chain_remaining) + added);
     }
+    let pact_more = |p: &crate::skill_eval::Pact| 1.0 + p.damage_more * pact_uptime(p, &ctx) / 100.0;
     let pact_product = |skipped: PactKind| -> f64 {
         let applied = |p: &&crate::skill_eval::Pact| p.kind != skipped && skill.pacts.contains(&p.kind);
         base.reservation.pacts.iter().filter(applied).map(pact_more).product()
@@ -4709,11 +4714,13 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         1.0
     };
+    let mut impales = false;
     let impale_dps = if base.game == Game::Poe1 && phys_hit_pre_mit > 0.0 {
         let mut chance =
             |ctx: &EvalContext| store.sum(ModType::Base, s.impale_chance, ctx, sink).clamp(0.0, 100.0) / 100.0;
         let crit = crit_chance / 100.0;
         let imp_chance = chance(&ctx) * (1.0 - crit) + chance(&crit_ctx) * crit;
+        impales = chance(&ctx) + chance(&crit_ctx) > 0.0;
         if imp_chance > 0.0 {
             let while_bleeding = store.sum(ModType::Inc, s.impale_effect_on_bleed, &ctx, sink)
                 * (store.sum(ModType::Base, s.bleed_chance, &ctx, sink) / 100.0).min(1.0);
@@ -6119,6 +6126,7 @@ fn calculate_hand<B: BreakdownSink>(
         heavy_stun,
         copied_damage,
         impale_dps: out_impale_dps,
+        impales: impales && !skill.no_hit_damage,
         mirage_hit_dps: out_hit_dps * mirage_share,
         mirage_impale_dps: out_impale_dps * mirage_share,
         mana_cost,

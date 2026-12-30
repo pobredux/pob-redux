@@ -97,6 +97,7 @@ pub struct CalcOutput {
     pub heavy_stun: HeavyStun,
     pub copied_damage: f64,
     pub impale_dps: f64,
+    pub impales: bool,
     pub mana_cost: f64,
     pub unrounded_mana_cost: f64,
     pub life_cost: f64,

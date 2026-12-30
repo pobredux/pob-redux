@@ -423,7 +423,7 @@ pub struct Unleash {
     pub cooldown_per_cast_time: f64,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Pact {
     pub kind: PactKind,
     pub damage_more: f64,
@@ -433,6 +433,7 @@ pub struct Pact {
     pub base_cast_rate: f64,
     pub cast_speed_inc: f64,
     pub cast_speed_more: f64,
+    pub conditional_cast_speed: Vec<Modifier>,
     pub stored_uses: f64,
 }
 
@@ -593,6 +594,7 @@ pub(crate) fn apply_global_auras_and_buffs(
         }
     }
     let mut curses_applied = 0usize;
+    let mut pact_casts: Vec<(EvalContext, Vec<Modifier>)> = Vec::new();
     let mut chilling_skills: Vec<(EvalContext, f64, f64)> = Vec::new();
     let mut minion_counts: FxHashMap<String, MinionCount> = FxHashMap::default();
     let mut applied_skills: rustc_hash::FxHashSet<&str> = rustc_hash::FxHashSet::default();
@@ -988,6 +990,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 let cooldown = level.and_then(|l| l.cooldown).unwrap_or(4.0)
                     / scope.effect(mod_db, &[s.cooldown_recovery]).max(0.05);
                 let cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
+                pact_casts.push((scope.ctx.clone(), scope.local.clone()));
                 res.pacts.push(Pact {
                     kind,
                     damage_more: find("pact_skill_damage_+%_final")
@@ -1001,8 +1004,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                     },
                     cooldown,
                     base_cast_rate: 1.0 / eff.cast_time.max(0.05),
-                    cast_speed_inc: scope.sum(mod_db, ModType::Inc, s.speed),
-                    cast_speed_more: scope.more(mod_db, s.speed),
+                    cast_speed_inc: 0.0,
+                    cast_speed_more: 1.0,
+                    conditional_cast_speed: Vec::new(),
                     stored_uses: level.and_then(|l| l.stored_uses).unwrap_or(1.0)
                         + scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses),
                 });
@@ -2146,6 +2150,16 @@ pub(crate) fn apply_global_auras_and_buffs(
     }
     if ash > 0.0 {
         mod_db.add(Modifier::new(s.enemy_fire_taken, ModType::Inc, ash.min(20.0)).with_source(390_005));
+    }
+    for (pact, (mut own, local)) in res.pacts.iter_mut().zip(pact_casts) {
+        for (id, _) in ctx.conditions.iter().enumerate().filter(|(_, met)| **met) {
+            own.set_condition(redux_mods::CondId(id as u32), true);
+        }
+        let store = mod_db.overlay(&local);
+        pact.cast_speed_inc = store.sum(ModType::Inc, s.speed, &own, &mut NoopBreakdown);
+        pact.cast_speed_more = store.more(s.speed, &own, &mut NoopBreakdown);
+        let waits = |m: &&Modifier| m.tags.iter().any(|tag| matches!(tag, ModTag::StatThreshold { .. })) && !m.applies(&own);
+        pact.conditional_cast_speed = mod_db.slice(s.speed).iter().filter(waits).cloned().collect();
     }
     res
 }

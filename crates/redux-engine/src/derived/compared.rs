@@ -294,7 +294,7 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     }
     if base.game == Game::Poe1 {
         c.put_or_none("MirageDPS", out.mirage_hit_dps + out.mirage_dot_dps);
-        c.put_or_none("WithImpaleDPS", if out.impale_dps > 0.0 { dealt + out.impale_dps } else { 0.0 });
+        c.put_or_none("WithImpaleDPS", if out.impales { dealt + out.impale_dps } else { 0.0 });
         c.put_or_none("ImpaleDPS", out.impale_dps);
     }
     costs(&mut c, read, base, out);
