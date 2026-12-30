@@ -1,4 +1,4 @@
-use crate::{CondId, HitSteps, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
+use crate::{AilmentSteps, CondId, DamagingAilment, HitSteps, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
 
 #[derive(Clone, Debug)]
 pub struct BreakdownEntry {
@@ -39,6 +39,8 @@ pub trait BreakdownSink {
     fn context(&mut self, _ctx: &EvalContext) {}
     #[inline(always)]
     fn hit_steps(&mut self, _steps: HitSteps) {}
+    #[inline(always)]
+    fn ailment_steps(&mut self, _ailment: DamagingAilment, _steps: AilmentSteps) {}
 }
 
 #[derive(Default, Clone, Copy)]
@@ -57,6 +59,7 @@ pub struct RecordingBreakdown {
     pub inherent: Vec<InherentBonus>,
     pub context: Option<EvalContext>,
     pub hit_steps: Option<Box<HitSteps>>,
+    pub ailment_steps: Vec<(DamagingAilment, AilmentSteps)>,
     pub off_hand: Option<Box<RecordingBreakdown>>,
     pub minion: Option<Box<RecordingBreakdown>>,
 }
@@ -130,6 +133,10 @@ impl BreakdownSink for RecordingBreakdown {
 
     fn hit_steps(&mut self, steps: HitSteps) {
         self.hit_steps = Some(Box::new(steps));
+    }
+
+    fn ailment_steps(&mut self, ailment: DamagingAilment, steps: AilmentSteps) {
+        self.ailment_steps.push((ailment, steps));
     }
 }
 

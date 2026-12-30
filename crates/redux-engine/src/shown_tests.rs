@@ -294,3 +294,42 @@ fn unlucky_hits_say_which_roll_counts() {
         assert!(lucky[0].starts_with("(1/3) x "), "{lucky:?}");
     }
 }
+
+fn number_before(lines: &[String], note: &str) -> f64 {
+    let line = lines.iter().find(|line| line.ends_with(note)).unwrap_or_else(|| panic!("no {note} in {lines:?}"));
+    line.split(' ').find_map(|word| word.parse().ok()).unwrap()
+}
+
+#[test]
+fn bleeding_of_a_moving_enemy_counts_in_the_source_damage() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["Attacks have 40% chance to cause Bleeding", "100% increased Physical Damage"];
+    let [still, moving] = ["", r#"<Input name="conditionEnemyMoving" boolean="true"/>"#]
+        .map(|config| Sample { config, ..mace_attack(POE1, &lines, &gems) }.steps("MainHand.BleedDPS"));
+    if !still.is_empty() {
+        let [still, moving] = [&still, &moving].map(|lines| number_before(lines, "^8(source damage from non-crits)"));
+        assert!((moving / still - 3.0).abs() < 0.05, "{still} and {moving}");
+    }
+}
+
+#[test]
+fn a_critical_strike_brings_its_own_damage_over_time_multiplier() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["Attacks have 40% chance to cause Bleeding", "+50% to Damage over Time Multiplier for Ailments from Critical Strikes"];
+    let steps = mace_attack(POE1, &lines, &gems).steps("MainHand.BleedDotMulti");
+    if !steps.is_empty() {
+        let [normal, crit] = ["^8(dot multiplier for non-crits)", "^8(dot multiplier for crits)"].map(|note| number_before(&steps, note));
+        assert_eq!((normal, crit), (1.0, 2.0), "{steps:?}");
+    }
+}
+
+#[test]
+fn a_poison_that_overlaps_itself_uses_its_better_rolls() {
+    let gems = gem("Mace Strike", "MeleeMaceMacePlayer", 0);
+    let [often, seldom] = ["100% chance to Poison on Hit", "5% chance to Poison on Hit"]
+        .map(|line| mace_attack(None, &[line], &gems).steps("PoisonRollAverage"));
+    if !often.is_empty() {
+        assert!(often.last().unwrap().starts_with("= "), "{often:?}");
+        assert_eq!(seldom.last().unwrap(), "50% (averaging <= 1 applications)", "{seldom:?}");
+    }
+}

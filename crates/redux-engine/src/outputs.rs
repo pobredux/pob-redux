@@ -1,8 +1,9 @@
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
+use redux_mods::{AilmentSteps, DamagingAilment, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
+use crate::bridge::ailment_steps::Ailment;
 use crate::derived::derived;
 
 /// Every calculated number the native engine can stand behind, under PoB's output names.
@@ -26,6 +27,8 @@ pub struct ActorOutputs {
     pub(crate) off_hand_inherent: Vec<InherentBonus>,
     main_hit: Option<Box<HitSteps>>,
     off_hit: Option<Box<HitSteps>>,
+    main_ailments: Vec<(DamagingAilment, AilmentSteps)>,
+    off_ailments: Vec<(DamagingAilment, AilmentSteps)>,
     has_hands: bool,
 }
 
@@ -38,6 +41,8 @@ impl ActorOutputs {
             inherent: recorded.inherent.clone(),
             main_hit: recorded.hit_steps.clone(),
             off_hit: recorded.off_hand.as_ref().and_then(|off| off.hit_steps.clone()),
+            main_ailments: recorded.ailment_steps.clone(),
+            off_ailments: recorded.off_hand.as_ref().map(|off| off.ailment_steps.clone()).unwrap_or_default(),
             has_hands: is_attack,
             ..Self::default()
         };
@@ -59,6 +64,8 @@ impl ActorOutputs {
     /// The recording holds only the hits on an enemy that is not Heavy Stunned.
     fn forget_hits(&mut self, recorded: &RecordingBreakdown) {
         (self.main_hit, self.off_hit) = (None, None);
+        self.main_ailments.clear();
+        self.off_ailments.clear();
         self.main_hand.clear();
         self.off_hand.clear();
         for (name, _) in &recorded.hit_outputs {
@@ -73,6 +80,16 @@ impl ActorOutputs {
             None if !self.has_hands => self.main_hit.as_deref(),
             _ => None,
         }
+    }
+
+    pub(crate) fn ailment_steps(&self, hand: Option<&str>, ailment: DamagingAilment) -> Option<&AilmentSteps> {
+        let ailments = match hand {
+            Some("MainHand") if self.has_hands => &self.main_ailments,
+            Some("OffHand") => &self.off_ailments,
+            None if !self.has_hands => &self.main_ailments,
+            _ => return None,
+        };
+        ailments.iter().find(|(own, _)| *own == ailment).map(|(_, steps)| steps)
     }
 
     pub fn get(&self, name: &str) -> Option<f64> {
@@ -148,6 +165,13 @@ impl Outputs {
         for name in withheld {
             player.own.remove(name);
         }
+        let ailments: Vec<_> = [&player.off_ailments, &player.main_ailments]
+            .into_iter()
+            .flatten()
+            .filter_map(|(ailment, steps)| Ailment::new(base.game, *ailment, steps))
+            .flat_map(|ailment| ailment.numbers())
+            .collect();
+        add_missing(&mut player.own, &ailments);
         let derived = derived(base, &player, names, has_darkness_gem);
         add_missing(&mut player.own, &derived);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {

@@ -4,6 +4,7 @@ pub(crate) mod breakdown;
 mod defence_steps;
 mod calcs;
 mod gear;
+pub(crate) mod ailment_steps;
 mod hit_steps;
 mod items;
 mod number_text;

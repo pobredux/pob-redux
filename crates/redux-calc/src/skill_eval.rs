@@ -4357,6 +4357,7 @@ pub(crate) fn resolve_main_active_skill(
         single_poison: averaged || show_average || averaged_by_support,
         warcry_max,
         cooldown,
+        lists_cooldown: lvl_row.as_ref().is_some_and(|row| row.cooldown.is_some()),
         stored_uses: lvl_row.as_ref().and_then(|l| l.stored_uses).unwrap_or(1.0),
         trigger_rate,
         meta_trigger,
@@ -4983,6 +4984,7 @@ pub(crate) fn resolve_main_active_skill(
         if let Some(added) = row.as_ref().and_then(|row| row.cooldown).filter(|_| build.game == Game::Poe2) {
             sk.cooldown_from_supports |= sk.cooldown <= 0.0;
             sk.cooldown += added;
+            sk.lists_cooldown = true;
             sk.stored_uses = row.as_ref().and_then(|row| row.stored_uses).unwrap_or(sk.stored_uses);
         }
         sk.cost_multiplier *= 1.0 + row.and_then(|row| row.mana_multiplier).unwrap_or(0.0) / 100.0;

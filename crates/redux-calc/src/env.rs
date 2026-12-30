@@ -465,6 +465,8 @@ pub struct SkillInput {
     pub sequential_time_per_projectile: Option<f64>,
     pub impale_stacks: Option<f64>,
     pub cooldown: f64,
+    /// Kept when the skill's own cooldown does not limit it.
+    pub lists_cooldown: bool,
     pub cooldown_from_supports: bool,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
@@ -664,6 +666,7 @@ impl Default for SkillInput {
             sequential_time_per_projectile: None,
             impale_stacks: None,
             cooldown: 0.0,
+            lists_cooldown: false,
             cooldown_from_supports: false,
             stored_uses: 1.0,
             trigger_rate: None,

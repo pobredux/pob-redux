@@ -1,6 +1,7 @@
 use redux_core::Game;
 use redux_mods::ModType;
 
+use super::ailment_steps::ailment_steps;
 use super::breakdown::Lists;
 use super::defence_steps::{defence_steps, DAMAGE_TYPES};
 use super::hit_steps::{hit_steps, luck_lines};
@@ -79,8 +80,7 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
         }
         "TotalDPS" => dps(lists),
         _ if is_hit(name) => hit_steps(lists, hand, name),
-        _ if hand.is_none() => defence_steps(lists, name),
-        _ => None,
+        _ => ailment_steps(lists, hand, name).or_else(|| defence_steps(lists, name).filter(|_| hand.is_none())),
     }
 }
 
