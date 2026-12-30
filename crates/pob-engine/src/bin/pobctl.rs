@@ -342,10 +342,17 @@ fn corpus_cmd(cfg: EngineConfig, o: CorpusOpts) -> Result<Value, pob_engine::Err
     if let Some(n) = o.limit {
         stages.truncate(n);
     }
-    let engine = EngineHandle::spawn(cfg.clone());
+    // As in the app, so POB_REDUX_ENGINE=native plans with the native engine.
+    let engine = EngineHandle::spawn_with_idle_work(cfg.clone());
     let pool = EnginePool::new(cfg, o.pool);
     pool.warm();
     engine.wait_ready()?;
+    if pob_engine::hybrid::enabled() {
+        while engine.native().is_none() {
+            engine.call("build_rev", Value::Null)?;
+        }
+        engine.native().map(pob_engine::hybrid::Hybrid::wait_ready);
+    }
     let mut out = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -378,6 +385,7 @@ fn corpus_cmd(cfg: EngineConfig, o: CorpusOpts) -> Result<Value, pob_engine::Err
                             "total": p["total"],
                             "spent": p["spent"],
                             "picks": p["picks"].as_array().map_or(0, Vec::len),
+                            "nodes": p["picks"].as_array().into_iter().flatten().map(|pick| pick["id"].clone()).collect::<Vec<_>>(),
                             "ms": p["ms"],
                         }),
                         Err(e) => json!({ "error": e.to_string() }),

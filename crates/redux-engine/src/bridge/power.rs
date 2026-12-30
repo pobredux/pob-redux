@@ -168,7 +168,7 @@ impl Calced {
 /// Every tree change scored for the open build, so another stat costs no new calculation.
 #[derive(Default)]
 pub struct ScoredChanges {
-    generation: u64,
+    generation: Option<u64>,
     outcomes: FxHashMap<Change, Arc<Calced>>,
 }
 
@@ -289,6 +289,7 @@ fn node_ids(list: &Value) -> Vec<NodeId> {
 }
 
 /// PoB's node scores for the nodes `tree_power_partition` lists, in its order and with its paths.
+/// They are for the open build, or for the one in `xml`.
 fn score_nodes(engine: &ReduxEngine, params: &Value) -> Result<Value> {
     let name = params["stat"].as_str();
     let goal = Goal::find(name, engine.game()).ok_or_else(|| Error::Backend(format!("no native node power for {}", name.unwrap_or_default())))?;
@@ -298,7 +299,10 @@ fn score_nodes(engine: &ReduxEngine, params: &Value) -> Result<Value> {
     if distances.len() != ids.len() || paths.len() != ids.len() {
         return Err(Error::InvalidData("native node power needs the distance and path of every node".into()));
     }
-    let (build, generation) = engine.build_generation()?;
+    let (build, generation) = match params["xml"].as_str() {
+        Some(xml) => (redux_core::parse_build_xml(xml).map_err(|e| Error::InvalidData(e.to_string()))?, None),
+        None => engine.build_generation().map(|(build, generation)| (build, Some(generation)))?,
+    };
     let tree = engine.tree_for_build(&build);
     let build = &redux_calc::with_settled_passives(&build, tree, engine.item_bases());
     let only_paths = params["phase"] == "path";
@@ -321,7 +325,8 @@ fn score_nodes(engine: &ReduxEngine, params: &Value) -> Result<Value> {
         }
     }
 
-    let scored_changes = engine.scored_changes();
+    let own_changes = std::sync::Mutex::default();
+    let scored_changes = if generation.is_some() { engine.scored_changes() } else { &own_changes };
     let calced = |change: Change| {
         let mut known = scored_changes.lock().unwrap_or_else(|e| e.into_inner());
         if known.generation != generation {
@@ -388,7 +393,7 @@ fn node_score(node: &Candidate, singles: &[Gain], game: Game, defer_paths: bool,
     if ranked {
         row.insert("rank".into(), json!(true));
     }
-        // PoB floors a mastery at 0, since taking none of its effects is an option.
+    // PoB floors a mastery at 0, since taking none of its effects is an option.
     let mut best = |field: &str, value: f64| {
         let floor = if node.is_open_mastery { row.get(field).and_then(Value::as_f64).unwrap_or(0.0) } else { f64::NEG_INFINITY };
         row.insert(field.into(), json!(value.max(floor)));

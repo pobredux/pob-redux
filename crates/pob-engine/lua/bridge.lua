@@ -3906,6 +3906,25 @@ M.tree_power_partition = function(p)
 	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = M._revision.now(), base = p.native and nodeUtil.powerBase(calcsTab) or nil }
 end
 
+-- Where each node hangs on the tree, for the point planner to score with another engine.
+M.node_routes = function(p)
+	ensureBuild()
+	local calcsTab = build.calcsTab
+	calcsTab.powerStat = findPowerStat(p and p.stat)
+	local ids, dists, paths = array({}), array({}), array({})
+	for _, id in ipairs(p and p.ids or {}) do
+		local node = build.spec.nodes[id]
+		if node and node.path and not node.alloc and select(2, nodeUtil.mainPath(node)) == 0 then
+			local path = array({})
+			for i, pn in ipairs(node.path) do path[i] = pn.id end
+			ids[#ids + 1] = id
+			dists[#dists + 1] = node.pathDist or 1000
+			paths[#paths + 1] = path
+		end
+	end
+	return { ids = ids, dists = dists, paths = paths, base = nodeUtil.powerBase(calcsTab) }
+end
+
 -- Worker side: PowerBuilder's per-node evaluation for a subset of nodes.
 local function scoreNodes(p)
 	local calcsTab = build.calcsTab
