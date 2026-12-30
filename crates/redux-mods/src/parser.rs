@@ -11,6 +11,7 @@ pub enum ValueRef {
     Arg(usize),
     NegArg(usize),
     PercentOf(usize, usize),
+    Difference(usize, usize),
     Fraction(usize),
     PerSecondFromEach { amount: usize, each: usize, seconds: usize },
     Const(f64),
@@ -22,6 +23,7 @@ impl ValueRef {
             ValueRef::Arg(i) => numbers.get(i).copied(),
             ValueRef::NegArg(i) => numbers.get(i).map(|v| -v),
             ValueRef::PercentOf(i, j) => Some(numbers.get(i)? * numbers.get(j)? / 100.0),
+            ValueRef::Difference(i, j) => Some(numbers.get(i)? - numbers.get(j)?),
             ValueRef::Fraction(i) => numbers.get(i).map(|v| v / 100.0),
             ValueRef::PerSecondFromEach { amount, each, seconds } => {
                 Some(numbers.get(amount)? / numbers.get(each)? / numbers.get(seconds)?)

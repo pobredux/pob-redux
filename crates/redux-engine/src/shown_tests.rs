@@ -381,6 +381,21 @@ fn cold_damage_does_not_build_up_heavy_stun() {
 }
 
 #[test]
+fn gloves_that_immobilise_early_lower_the_bar_to_the_share_they_name() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    let damage = "Adds 900000 to 900000 Fire Damage to Attacks";
+    let average = |lines: &[&str]| {
+        let steps = mace_attack(None, lines, &gems).steps("HeavyStunBuildup");
+        percent(steps.iter().find(|line| line.starts_with("Avg: ")).unwrap(), "Avg: ")
+    };
+    if mace_attack(None, &[], &gems).outputs().is_none() {
+        return;
+    }
+    let early = average(&[damage, "Immobilise enemies at 60% buildup instead of 100%"]);
+    assert!((early * 0.6 / average(&[damage]) - 1.0).abs() < 0.02, "{early}");
+}
+
+#[test]
 fn buildup_of_critical_hits_leaves_other_hits_alone() {
     let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
     if mace_attack(None, &[], &gems).outputs().is_none() {
