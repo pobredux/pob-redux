@@ -248,3 +248,224 @@ fn mana_on_kill_during_flasks_counts_at_any_roll() {
     let Some(gained) = gained(r#"<Input name="conditionUsingFlask" boolean="true"/>"#) else { return };
     assert!(gained > 0.0);
 }
+
+fn mace_attack<'a>(game: Option<Game>, lines: &'a [&'a str], gems: &'a str) -> Sample<'a> {
+    let items = if game == POE1 { "<Item id=\"2\">Rarity: RARE\nTest Song\nDriftwood Club\nItem Level: 80\nImplicits: 0\n</Item>" } else { MACE };
+    Sample { game, lines, items, slots: MAIN_HAND, gems, ..Default::default() }
+}
+
+#[test]
+fn converted_damage_is_named_on_both_sides() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    let sample = mace_attack(None, &["40% of Physical Damage Converted to Fire Damage", "Damage Penetrates 10% Fire Resistance"], &gems);
+    let [physical, fire, effect] = ["MainHand.Physical", "MainHand.Fire", "MainHand.FireEffMult"].map(|key| sample.steps(key));
+    if physical.is_empty() {
+        return;
+    }
+    assert!(physical.contains(&"x 0.6 ^8(40% converted to other damage types)".to_string()), "{physical:?}");
+    assert!(fire[1].starts_with("+ ") && fire[1].ends_with("^8(damage converted from other damage types)"), "{fire:?}");
+    assert!(fire.last().unwrap().starts_with("Portion of total damage: "), "{fire:?}");
+    assert!(effect.contains(&"- 10% ^8(penetration)".to_string()), "{effect:?}");
+}
+
+#[test]
+fn poe1_damage_keeps_the_modifiers_of_the_type_it_came_from() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["50% of Physical Damage Converted to Lightning Damage", "50% of Lightning Damage Converted to Cold Damage", "100% increased Lightning Damage"];
+    let sample = mace_attack(POE1, &lines, &gems);
+    let Some(Some(rows)) = sample.read(|engine| shown_table(engine, "MainHand.Cold")) else { return };
+    let sources: Vec<_> = rows.iter().map(|row| row["source"].as_str().unwrap()).collect();
+    assert_eq!(sources, ["Physical", "Lightning", "Cold"]);
+    let increased = |row: &serde_json::Value| row["inc"].as_str().unwrap().trim_start_matches("x ").parse::<f64>().unwrap();
+    let Some(Some(own)) = sample.read(|engine| shown_table(engine, "MainHand.Physical")) else { panic!("no physical damage") };
+    let added = increased(&rows[0]) - own[0]["inc"].as_str().and_then(|text| text.trim_start_matches("x ").parse().ok()).unwrap_or(1.0);
+    assert!((added - 1.0).abs() < 1e-9, "{rows:?} {own:?}");
+    assert_eq!(rows[0]["convDst"], "50% to Lightning");
+    assert_eq!(rows[0]["gainDst"], "false");
+}
+
+#[test]
+fn unlucky_hits_say_which_roll_counts() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["Damage with Hits is Unlucky", "Your Damage with Hits is Lucky"];
+    let [unlucky, lucky] = [0, 1].map(|at| mace_attack(POE1, &lines[at..=at], &gems).steps("MainHand.AverageHit"));
+    if !unlucky.is_empty() {
+        assert!(unlucky[0].starts_with("(2/3) x "), "{unlucky:?}");
+        assert!(lucky[0].starts_with("(1/3) x "), "{lucky:?}");
+    }
+}
+
+fn number_before(lines: &[String], note: &str) -> f64 {
+    let line = lines.iter().find(|line| line.ends_with(note)).unwrap_or_else(|| panic!("no {note} in {lines:?}"));
+    line.split(' ').find_map(|word| word.parse().ok()).unwrap()
+}
+
+#[test]
+fn bleeding_of_a_moving_enemy_counts_in_the_source_damage() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["Attacks have 40% chance to cause Bleeding", "100% increased Physical Damage"];
+    let [still, moving] = ["", r#"<Input name="conditionEnemyMoving" boolean="true"/>"#]
+        .map(|config| Sample { config, ..mace_attack(POE1, &lines, &gems) }.steps("MainHand.BleedDPS"));
+    if !still.is_empty() {
+        let [still, moving] = [&still, &moving].map(|lines| number_before(lines, "^8(source damage from non-crits)"));
+        assert!((moving / still - 3.0).abs() < 0.05, "{still} and {moving}");
+    }
+}
+
+#[test]
+fn a_critical_strike_brings_its_own_damage_over_time_multiplier() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["Attacks have 40% chance to cause Bleeding", "+50% to Damage over Time Multiplier for Ailments from Critical Strikes"];
+    let steps = mace_attack(POE1, &lines, &gems).steps("MainHand.BleedDotMulti");
+    if !steps.is_empty() {
+        let [normal, crit] = ["^8(dot multiplier for non-crits)", "^8(dot multiplier for crits)"].map(|note| number_before(&steps, note));
+        assert_eq!((normal, crit), (1.0, 2.0), "{steps:?}");
+    }
+}
+
+#[test]
+fn a_poison_that_overlaps_itself_uses_its_better_rolls() {
+    let gems = gem("Mace Strike", "MeleeMaceMacePlayer", 0);
+    let [often, seldom] = ["100% chance to Poison on Hit", "5% chance to Poison on Hit"]
+        .map(|line| mace_attack(None, &[line], &gems).steps("PoisonRollAverage"));
+    if !often.is_empty() {
+        assert!(often.last().unwrap().starts_with("= "), "{often:?}");
+        assert_eq!(seldom.last().unwrap(), "50% (averaging <= 1 applications)", "{seldom:?}");
+    }
+}
+
+#[test]
+fn chaos_damage_drains_twice_as_much_energy_shield() {
+    let lines = ["+100000 to maximum Energy Shield", "+30% to Chaos Resistance"];
+    let steps = |key: &str| Sample { lines: &lines, ..Default::default() }.steps(key);
+    let (max_hit, all) = (steps("ChaosMaximumHitTaken"), steps("totalTakenHit"));
+    if max_hit.is_empty() {
+        return;
+    }
+    let used = number_before(&max_hit, "^8(used pool)");
+    let lost = max_hit.iter().find(|line| line.contains("Energy Shield")).map(|line| number_before(&[line.trim_start().to_string()], "remaining)")).unwrap();
+    let life = max_hit.iter().find(|line| line.contains("^xE05030Life ")).map(|line| number_before(&[line.trim_start().to_string()], "remaining)")).unwrap();
+    assert!((lost / 2.0 + life - used).abs() < 3.0, "{max_hit:?}");
+    assert!(all.iter().any(|line| line.contains("Energy Shield ^7(")), "{all:?}");
+}
+
+#[test]
+fn a_hit_taken_as_another_type_is_split_over_both() {
+    let lines = ["20% of Physical Damage from Hits taken as Fire Damage"];
+    let rows = Sample { lines: &lines, ..Default::default() }.read(|engine| shown_table(engine, "PhysicalMaximumHitTaken"));
+    if let Some(rows) = rows {
+        let shares: Vec<_> = rows.unwrap().iter().map(|row| row["type"].as_str().unwrap().to_string()).collect();
+        assert_eq!(shares, ["80% as Physical", "20% as Fire"]);
+    }
+}
+
+fn percent(line: &str, prefix: &str) -> f64 {
+    line.strip_prefix(prefix).unwrap().trim_end_matches('%').parse().unwrap()
+}
+
+#[test]
+fn cold_damage_does_not_build_up_heavy_stun() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    if mace_attack(None, &[], &gems).outputs().is_none() {
+        return;
+    }
+    let average = |lines: &[&str], key: &str| {
+        let steps = mace_attack(None, lines, &gems).steps(key);
+        percent(steps.last().unwrap(), "= ")
+    };
+    let cold = ["Adds 50000 to 50000 Cold Damage to Attacks"];
+    let fire = ["Adds 50000 to 50000 Fire Damage to Attacks"];
+    assert_eq!(average(&[], "HeavyStunBuildup"), average(&cold, "HeavyStunBuildup"));
+    assert!(average(&fire, "HeavyStunBuildup") > average(&cold, "HeavyStunBuildup"));
+    assert!(average(&cold, "FreezeBuildup") > average(&fire, "FreezeBuildup"));
+}
+
+#[test]
+fn gloves_that_immobilise_early_lower_the_bar_to_the_share_they_name() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    let damage = "Adds 900000 to 900000 Fire Damage to Attacks";
+    let average = |lines: &[&str]| {
+        let steps = mace_attack(None, lines, &gems).steps("HeavyStunBuildup");
+        percent(steps.iter().find(|line| line.starts_with("Avg: ")).unwrap(), "Avg: ")
+    };
+    if mace_attack(None, &[], &gems).outputs().is_none() {
+        return;
+    }
+    let early = average(&[damage, "Immobilise enemies at 60% buildup instead of 100%"]);
+    assert!((early * 0.6 / average(&[damage]) - 1.0).abs() < 0.02, "{early}");
+}
+
+#[test]
+fn buildup_of_critical_hits_leaves_other_hits_alone() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    if mace_attack(None, &[], &gems).outputs().is_none() {
+        return;
+    }
+    for (kind, damage, more) in [
+        ("HeavyStunBuildup", "Adds 50000 to 50000 Fire Damage to Attacks", "100% more Stun Buildup with Critical Hits"),
+        ("FreezeBuildup", "Adds 50000 to 50000 Cold Damage to Attacks", "100% increased Magnitude of Non-Damaging Ailments you inflict with Critical Hits"),
+    ] {
+        let average = |lines: &[&str], prefix: &str| {
+            let steps = mace_attack(None, lines, &gems).steps(kind);
+            percent(steps.iter().find(|line| line.starts_with(prefix)).unwrap(), prefix)
+        };
+        assert_eq!(average(&[damage], "Avg: "), average(&[damage, more], "Avg: "));
+        assert!(average(&[damage, more], "Crit Avg: ") > average(&[damage], "Crit Avg: ") * 1.8, "{kind}");
+    }
+}
+
+#[test]
+fn a_gem_level_lists_what_items_add() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let sample = mace_attack(POE1, &["+2 to Level of all Strength Skill Gems"], &gems);
+    if sample.outputs().is_some() {
+        let steps = sample.steps("GemLevel");
+        assert_eq!(steps[1..], ["+ 2 ^8(level from global modifiers)", "= 22"], "{steps:?}");
+    }
+}
+
+#[test]
+fn a_cost_per_second_repeats_the_parts_of_the_cost() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let sample = mace_attack(POE1, &["50% increased Mana Cost of Skills"], &gems);
+    if sample.outputs().is_some() {
+        let [mana, per_second] = ["ManaCost", "ManaPerSecondCost"].map(|key| sample.steps(key));
+        assert!(mana.iter().any(|line| line == "x 1.50 ^8(increased/reduced mana cost)"), "{mana:?}");
+        assert_eq!(per_second[..mana.len() - 1], mana[..mana.len() - 1]);
+        assert!(per_second.last().unwrap().ends_with(" per second"), "{per_second:?}");
+    }
+}
+
+#[test]
+fn hit_chance_falls_with_distance() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    let far = Sample { config: r#"<Input name="enemyDistance" number="70"/>"#, ..mace_attack(None, &[], &gems) };
+    if far.outputs().is_none() {
+        return;
+    }
+    let steps = far.steps("MainHand.AccuracyHitChance");
+    let chances: Vec<f64> = steps[4..]
+        .iter()
+        .map(|line| line.split_once("m: ").unwrap().1.split('%').next().unwrap().trim().parse().unwrap())
+        .collect();
+    assert_eq!(chances.len(), 4, "{steps:?}");
+    assert!(chances.is_sorted_by(|near, far| near >= far) && chances[0] > chances[3], "{steps:?}");
+    assert!(steps[6].trim_start().starts_with("7m: ") && steps[6].ends_with(" ^8(current config)"), "{steps:?}");
+}
+
+#[test]
+fn a_line_for_the_off_hand_counts_nowhere_else() {
+    let lines = ["+38% Chance to Block Spell Damage while in Off Hand"];
+    let Some(outputs) = (Sample { game: POE1, lines: &lines, ..Default::default() }).outputs() else { return };
+    assert_eq!(outputs.get("SpellBlockChance"), Some(0.0));
+}
+
+#[test]
+fn an_empowered_attack_does_not_raise_the_stun_threshold_of_the_character() {
+    let gems = [gem("Sunder", "SunderPlayer", 0), gem("FistOfWarSupport", "FistOfWarSupportPlayerTwo", 0)].concat();
+    let threshold = |lines: &[&str]| mace_attack(None, lines, &gems).outputs()?.get("StunThreshold");
+    let line = "100% increased Stun Threshold during Empowered Attacks";
+    if let Some(plain) = threshold(&[]) {
+        assert_eq!(threshold(&[line]), Some(plain));
+    }
+}

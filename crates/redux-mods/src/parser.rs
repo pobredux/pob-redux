@@ -11,6 +11,7 @@ pub enum ValueRef {
     Arg(usize),
     NegArg(usize),
     PercentOf(usize, usize),
+    Difference(usize, usize),
     Fraction(usize),
     PerSecondFromEach { amount: usize, each: usize, seconds: usize },
     Const(f64),
@@ -22,6 +23,7 @@ impl ValueRef {
             ValueRef::Arg(i) => numbers.get(i).copied(),
             ValueRef::NegArg(i) => numbers.get(i).map(|v| -v),
             ValueRef::PercentOf(i, j) => Some(numbers.get(i)? * numbers.get(j)? / 100.0),
+            ValueRef::Difference(i, j) => Some(numbers.get(i)? - numbers.get(j)?),
             ValueRef::Fraction(i) => numbers.get(i).map(|v| v / 100.0),
             ValueRef::PerSecondFromEach { amount, each, seconds } => {
                 Some(numbers.get(amount)? / numbers.get(each)? / numbers.get(seconds)?)
@@ -1017,6 +1019,7 @@ impl ModParser {
             "IntimidateEffect" => out.push(s.intimidate_effect),
             "DeflectChance" => out.push(s.stat_deflect_chance),
             "Reserved" => out.push(s.reserved),
+            "Enemy:PoiseThreshold" => out.push(s.enemy_poise_threshold),
             "Enemy:FreezeBuildup" => out.push(s.enemy_freeze_buildup),
             "Enemy:ImmobilisationBuildup" => out.push(s.enemy_immobilisation_buildup),
             "GrantedRequirementStr" => out.push(s.granted_req_str),

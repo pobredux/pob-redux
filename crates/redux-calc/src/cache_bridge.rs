@@ -519,6 +519,9 @@ pub fn ingest_mod_cache(
             let amount_in_words = cm.name.starts_with("Explode") && !cm.name.ends_with("Chance") && lower.contains("dealing a ");
             let vref = if is_plain_flag || value_is_fixed || amount_in_words {
                 ValueRef::Const(val_scaled)
+            } else if lower.contains(" instead of ") && matches!(nums[..], [now, before] if now - before == val_scaled) {
+                bound_numbers.extend([0, 1]);
+                ValueRef::Difference(0, 1)
             } else if let Some(idx) = matching_number(&nums, val_scaled, &bound_numbers) {
                 bound_numbers.push(idx);
                 // PoB writes "0% reduced" as -0.

@@ -1,8 +1,8 @@
 use redux_core::Game;
 use redux_mods::store::{BUFF_SOURCES, SKILL_SOURCES};
-use redux_mods::{
+use redux_mods::{Buildup, BuildupSteps, 
     Ally, ALLIES,
-    BreakdownSink, EvalContext, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, WellKnownConds,
+    AilmentSteps, BreakdownSink, DamagingAilment, EnemySteps, EvalContext, HitSteps, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, TypeSteps, WellKnownConds,
 };
 
 use crate::regen::{net_recovery, Pools, RegenBonus};
@@ -94,6 +94,25 @@ struct SkillCost {
     mana: f64,
     life: f64,
     unrounded_mana: f64,
+    steps: Option<CostSteps>,
+}
+
+struct CostSteps {
+    multiplier: f64,
+    without_multiplier: f64,
+    any_more: f64,
+    from_life: f64,
+    conversion: f64,
+    mana: CostPart,
+    life: CostPart,
+}
+
+struct CostPart {
+    base: f64,
+    increased: f64,
+    more: f64,
+    efficiency: f64,
+    flat: f64,
 }
 
 fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> SkillCost {
@@ -105,7 +124,7 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
     let sum = |ty, stat| store.sum(ty, stat, ctx, &mut NoopBreakdown);
     if base.combat.options.skills_cost_energy_shield.is_some_and(|stat| store.flag(stat, ctx)) {
         let any_resource = sum(ModType::Base, s.cost).max(0.0);
-        return SkillCost { mana: any_resource, life: any_resource, unrounded_mana: 0.0 };
+        return SkillCost { mana: any_resource, life: any_resource, ..SkillCost::default() };
     }
     let more = |stat| store.more(stat, ctx, &mut NoopBreakdown);
     let multiplier = (skill.cost_multiplier * 10_000.0).floor() / 10_000.0;
@@ -140,11 +159,31 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
         let cost = [increased, more(stat), more(s.cost)].into_iter().fold(cost, toward_zero_change);
         (cost / efficiency).max(0.0).round()
     };
+    let part = |base, stat, efficiency, flat| CostPart {
+        base,
+        increased: increased(stat),
+        more: more(stat),
+        efficiency: divisor(efficiency),
+        flat,
+    };
+    let own_life_base = skill.base_life_cost + sum(ModType::Base, s.life_cost_base);
+    let steps = |life_base, life_flat, mana_flat, conversion| {
+        Some(CostSteps {
+            multiplier,
+            without_multiplier: flat_base_mana,
+            any_more: more(s.cost),
+            from_life,
+            conversion,
+            mana: part(base_mana, s.mana_cost, s.mana_cost_efficiency, mana_flat),
+            life: part(life_base, s.life_cost, s.life_cost_efficiency, life_flat),
+        })
+    };
     if pays_life {
         let flat = sum(ModType::Base, s.life_cost) + sum(ModType::Base, s.cost) + sum(ModType::Base, s.mana_cost).max(0.0);
         let life = (finish(life, s.life_cost, s.life_cost_efficiency) + flat).max(0.0);
-        return SkillCost { life, ..SkillCost::default() };
+        return SkillCost { life, steps: steps(own_life_base + base_mana, flat, 0.0, 0.0), ..SkillCost::default() };
     }
+    let converts = from_life > 0.0 || extra_life > 0.0;
     let flat_mana = sum(ModType::Base, s.mana_cost) + sum(ModType::Base, s.cost);
     let flat_life = sum(ModType::Base, s.life_cost) + sum(ModType::Base, s.cost);
     let unrounded = (base_mana * multiplier + flat_base_mana) * increased(s.mana_cost) * more(s.mana_cost) * more(s.cost)
@@ -156,6 +195,7 @@ fn skill_cost(base: &CalcedBase, store: &LayeredModStore, ctx: &EvalContext) -> 
         mana: (mana * (1.0 - from_life)).floor(),
         life,
         unrounded_mana: (unrounded.max(0.0) + flat_mana).max(0.0) * (1.0 - from_life),
+        steps: steps(if converts { base_mana } else { own_life_base }, flat_life + converted, flat_mana, from_life + extra_life),
     }
 }
 
@@ -582,11 +622,12 @@ fn accuracy_at_range<B: BreakdownSink>(
     store: &redux_mods::LayeredModStore,
     s: &redux_mods::WellKnownStats,
     ctx: &EvalContext,
+    distance: f64,
     sink: &mut B,
 ) -> f64 {
     const FALLOFF_START: f64 = 20.0;
     const FALLOFF_END: f64 = 90.0;
-    let distance = ctx.stat_value_opt(s.enemy_distance).unwrap_or(FALLOFF_START).clamp(FALLOFF_START, FALLOFF_END);
+    let distance = distance.clamp(FALLOFF_START, FALLOFF_END);
     let effect = (1.0 + store.sum(ModType::Inc, s.accuracy_penalty, ctx, sink) / 100.0) * store.more(s.accuracy_penalty, ctx, sink);
     let most = (90.0 * effect).floor();
     1.0 - (distance - FALLOFF_START) / (FALLOFF_END - FALLOFF_START) * most / 100.0
@@ -934,6 +975,9 @@ fn calculate_hand<B: BreakdownSink>(
         const BASE_LEECH_RATE: f64 = 20.0;
         let leech_rate = store.calc_value(s.max_life_leech_rate, BASE_LEECH_RATE, &ctx, sink);
         ctx.set_stat_value(s.max_life_leech_rate_pct, leech_rate);
+        if B::RECORDS {
+            sink.outputs([("MaxLifeLeechRatePercent", leech_rate)]);
+        }
     }
     ctx.set_stat_value(s.total_attr, str_val + dex_val + int_val);
     ctx.set_stat_value(s.lowest_attr, str_val.min(dex_val).min(int_val));
@@ -1350,11 +1394,30 @@ fn calculate_hand<B: BreakdownSink>(
         ctx.set_condition(conds.low_life, true);
         ctx.set_condition(conds.full_life, false);
     }
-    let SkillCost { mana: mana_cost, life: life_cost, unrounded_mana: unrounded_mana_cost } =
+    let SkillCost { mana: mana_cost, life: life_cost, unrounded_mana: unrounded_mana_cost, steps: cost_steps } =
         if pass.mirage_share().is_some() { SkillCost::default() } else { skill_cost(base, &store, &ctx) };
     let spends_shield =
         base.combat.options.spells_cost_energy_shield.is_some_and(|stat| skill.is_spell && store.flag(stat, &ctx));
     let mana_cost = if spends_shield { 0.0 } else { mana_cost };
+    if let Some(steps) = cost_steps.filter(|_| B::RECORDS && !spends_shield) {
+        sink.outputs([
+            ("StepCostMultiplier", steps.multiplier),
+            ("StepCostMore", steps.any_more),
+            ("StepCostFromLife", steps.from_life),
+            ("StepCostConversion", steps.conversion),
+            ("StepManaCostUnmultiplied", steps.without_multiplier),
+            ("StepManaCostBase", steps.mana.base),
+            ("StepManaCostIncreased", steps.mana.increased),
+            ("StepManaCostMore", steps.mana.more),
+            ("StepManaCostEfficiency", steps.mana.efficiency),
+            ("StepManaCostFlat", steps.mana.flat),
+            ("StepLifeCostBase", steps.life.base),
+            ("StepLifeCostIncreased", steps.life.increased),
+            ("StepLifeCostMore", steps.life.more),
+            ("StepLifeCostEfficiency", steps.life.efficiency),
+            ("StepLifeCostFlat", steps.life.flat),
+        ]);
+    }
     ctx.set_stat_value(s.mana_cost, mana_cost);
     ctx.set_stat_value(s.life_cost, life_cost);
     let drains_life = skill.costs_mana_per_second
@@ -2374,6 +2437,9 @@ fn calculate_hand<B: BreakdownSink>(
         .map(|stat| store.sum(ModType::Base, stat, &ctx, sink).clamp(0.0, 75.0));
     let typed_avoidance = avoid_types.iter().any(|&chance| chance > 0.0);
     let configured = pools.configured_hit();
+    if B::RECORDS {
+        sink.drain_steps(pools.drain_steps([phys_max_hit, lightning_max_hit, cold_max_hit, fire_max_hit, chaos_max_hit]));
+    }
     let avoided: [f64; survival::DAMAGE_TYPES] = std::array::from_fn(|i| {
         if typed_avoidance {
             worst_rolls((avoid_types[i] + avoid_projectiles * hit_mix.projectiles()).min(75.0), worst_of)
@@ -2482,9 +2548,18 @@ fn calculate_hand<B: BreakdownSink>(
             }
         });
         let chains = (store.sum(ModType::Inc, s.enemy_temporal_chains, &ctx, sink) * slow_mult).max(-75.0);
-        let chill = if ctx.condition(conds.enemy_chilled) { enemy_chill_poe2(base, &store, &ctx, sink) } else { 0.0 };
-        chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink)
-            - chill * slow_mult * if base.enemy.is_boss { 0.5 } else { 1.0 }
+        let is_chilled = ctx.condition(conds.enemy_chilled);
+        let slowed_by_ailments = match base.game {
+            Game::Poe1 => {
+                let chill = if is_chilled { base.combat.enemy_chill_effect } else { 0.0 };
+                chill + if ctx.condition(conds.enemy_frozen) { 70.0 } else { 0.0 }
+            }
+            Game::Poe2 => {
+                let chill = if is_chilled { enemy_chill_poe2(base, &store, &ctx, sink) } else { 0.0 };
+                chill * slow_mult * if base.enemy.is_boss { 0.5 } else { 1.0 }
+            }
+        };
+        chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink) - slowed_by_ailments
     };
     let enemy_skill_time = base.enemy.skill_time / (1.0 + enemy_slow / 100.0).max(0.0);
     let blocks_per_second = blocked * (1.0 + enemy_slow / 100.0).max(0.0) / base.enemy.skill_time.max(0.001);
@@ -2978,6 +3053,7 @@ fn calculate_hand<B: BreakdownSink>(
         (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.05) * store.more(stat, &ctx, sink)
     });
     let hit_interval = (skill.hit_interval / bolt_rate).max(skill.min_hit_interval);
+    let enemy_distance = ctx.stat_value_opt(s.enemy_distance).unwrap_or(0.0);
     let accuracy_hit_chance = if !skill.is_attack || skill.no_hit_damage && !skill.deals_no_damage || resolute_technique || store.flag(s.cannot_be_evaded, &ctx) {
         1.0
     } else {
@@ -2985,7 +3061,20 @@ fn calculate_hand<B: BreakdownSink>(
             * store.more(s.hit_chance_mod, &ctx, sink);
         let mut versus_enemy = accuracy_versus_enemy(&store, &s, acc_base, &ctx, sink);
         if base.game == Game::Poe2 && !store.flag(s.no_accuracy_distance_penalty, &ctx) {
-            versus_enemy = (versus_enemy * accuracy_at_range(&store, &s, &ctx, sink)).floor();
+            versus_enemy = (versus_enemy * accuracy_at_range(&store, &s, &ctx, enemy_distance, sink)).floor();
+        }
+        if B::RECORDS && base.game == Game::Poe2 && !store.flag(s.hit_chance_can_exceed_100, &ctx) {
+            let full = accuracy_versus_enemy(&store, &s, acc_base, &ctx, &mut NoopBreakdown);
+            let has_penalty = !store.flag(s.no_accuracy_distance_penalty, &ctx);
+            let chance_at = |distance: f64| {
+                let kept = if has_penalty { accuracy_at_range(&store, &s, &ctx, distance, &mut NoopBreakdown) } else { 1.0 };
+                r.hit_chance((full * kept).floor(), enemy_evasion) * scale * 100.0
+            };
+            sink.hit_outputs([
+                ("StepHitChanceAt2m", chance_at(20.0)),
+                ("StepHitChanceAt5m", chance_at(50.0)),
+                ("StepHitChanceAt9m", chance_at(90.0)),
+            ]);
         }
         (r.hit_chance(versus_enemy, enemy_evasion) * scale).min(1.0)
     };
@@ -4033,6 +4122,9 @@ fn calculate_hand<B: BreakdownSink>(
         let more = enemy_taken_more_all * store.more(st, &ctx, sink);
         (1.0 + inc / 100.0).max(0.0) * more
     };
+    let over_time_increased = |st: redux_mods::StatId, extra_inc: f64, sink: &mut B| -> f64 {
+        enemy_taken_inc_all + extra_inc + store.sum(ModType::Inc, st, &ctx, sink)
+    };
     let enemy_taken_over_time = |st: redux_mods::StatId, extra_inc: f64, sink: &mut B| -> f64 {
         let own_more = store.more(st, &over_time, sink) / store.more(st, &ctx, sink).max(1e-9);
         dot_taken_more * own_more * enemy_taken(st, extra_inc, sink)
@@ -4252,6 +4344,7 @@ fn calculate_hand<B: BreakdownSink>(
         let average = mixed(&raw, i);
         if average > 0.0 { mixed(&spreads, i) / average } else { 0.0 }
     });
+    let after_rounding = ancestral_boost_more * typed_blow_more;
     let mut rolls = [[0.0; 2]; 5];
     let mut poe1_sources: Option<(TaggedBuckets, TaggedBuckets)> = None;
     let (phys_hit_pre_mit, fire_hit_pre_mit, cold_hit_pre_mit, light_hit_pre_mit, chaos_hit_pre_mit) =
@@ -4303,12 +4396,12 @@ fn calculate_hand<B: BreakdownSink>(
             let highs = conversion.summed(std::array::from_fn(|i| raw[i] + spreads[i]));
             let hits: [f64; 5] = std::array::from_fn(|i| {
                 let (inc, more, (min_more, max_more)) = types[i];
-                let scale = (1.0 + inc / 100.0).max(0.0) * gen_more * more / ancestral_boost_more;
+                let scale = (1.0 + inc / 100.0).max(0.0) * gen_more * more / after_rounding;
                 let low = (lows[i] * scale * min_more * min_dmg_more).round();
                 let high = (highs[i] * scale * max_more * max_dmg_more).round();
-                let average = (low + high) * 0.5 * ancestral_boost_more;
+                let average = (low + high) * 0.5 * after_rounding;
                 spread_shares[i] = if average > 0.0 { (high - low) / (high + low) } else { 0.0 };
-                rolls[i] = [low * ancestral_boost_more, high * ancestral_boost_more];
+                rolls[i] = [low * after_rounding, high * after_rounding];
                 average
             });
             if skill.unscalable_phys > 0.0 {
@@ -4332,7 +4425,7 @@ fn calculate_hand<B: BreakdownSink>(
         }
     }
 
-    let (luck, ailment_luck) = {
+    let (luck, ailment_luck, normal_luck, crit_luck, luck_of_last) = {
         let any = store.flag(s.lucky_hits, &ctx);
         let ele = store.flag(s.lucky_ele_hits, &ctx);
         let general = store.sum(ModType::Base, s.lucky_hits_chance, &ctx, sink);
@@ -4358,7 +4451,7 @@ fn calculate_hand<B: BreakdownSink>(
         ];
         let crit_chance_lucky = store.sum(ModType::Base, s.crit_lucky_chance, &ctx, sink);
         let crit_share = crits_in_pass * crit_multiplier / pass_crit_effect;
-        let rolled = |general: f64, crit_chance_lucky: f64| std::array::from_fn::<f64, 5, _>(|i| {
+        let rolled = |general: f64, crit_chance_lucky: f64, crit_share: f64| std::array::from_fn::<f64, 5, _>(|i| {
             let (always, chance) = by_type[i];
             let lucky = |forced: bool, extra: f64| {
                 let chance = if forced || any || always { 1.0 } else { ((chance + general + extra) / 100.0).min(1.0) };
@@ -4366,8 +4459,15 @@ fn calculate_hand<B: BreakdownSink>(
             };
             1.0 + crit_share * lucky(crits, crit_chance_lucky) + (1.0 - crit_share) * lucky(non_crit_lightning && i == 1, 0.0)
         });
-        let hit = rolled(general, crit_chance_lucky);
-        (hit, if base.game == Game::Poe2 { rolled(0.0, 0.0) } else { hit })
+        let hit = rolled(general, crit_chance_lucky, crit_share);
+        let of_ailment = if base.game == Game::Poe2 { rolled(0.0, 0.0, crit_share) } else { hit };
+        let last = (0..5).rev().find(|i| deals[*i] > 0.0).unwrap_or(CHAOS);
+        let gained = if store.flag(s.extreme_luck, &ctx) { 2.0 } else { 1.0 } * if store.flag(s.unexciting, &ctx) { 0.0 } else { 1.0 };
+        let luck_of_last = [non_crit_lightning && last == LIGHT, crits].map(|forced| {
+            let chance = if forced || any || by_type[last].0 { 1.0 } else { ((by_type[last].1 + general) / 100.0).min(1.0) };
+            (chance - unlucky) * gained
+        });
+        (hit, of_ailment, rolled(general, 0.0, 0.0), rolled(general, crit_chance_lucky, 1.0), luck_of_last)
     };
     let phys_hit_pre_mit = phys_hit_pre_mit * luck[0];
     let light_hit_pre_mit = light_hit_pre_mit * luck[1];
@@ -4390,7 +4490,7 @@ fn calculate_hand<B: BreakdownSink>(
         (1.0 + dd_chance / 100.0 + 2.0 * td_chance / 100.0) * hit_blow_more
     };
     let crushed = if store.flag(s.enemy_crushed, &ctx) { -15.0 } else { 0.0 };
-    let (armour_mult, normal_hit_armour_mult) = {
+    let (armour_mult, normal_hit_armour_mult, crit_armour_mult) = {
         let size = if pass.is_ancestor() { 0.5 } else { 1.0 };
         let hit = phys_hit_pre_mit.max(1.0) * scaled_damage_mult * size;
         let ignored = if store.flag(s.ignore_phys_reduction, &ctx) {
@@ -4420,9 +4520,9 @@ fn calculate_hand<B: BreakdownSink>(
             1.0 - if ignored >= 1.0 { 0.0 } else if reduction > 0.0 { reduction * (1.0 - ignored - partly).max(0.0) } else { reduction }
         };
         let normal = taken(hit);
-        let mixed = ((1.0 - crits_in_pass) * normal + crits_in_pass * crit_multiplier * taken(hit * crit_multiplier))
-            / pass_crit_effect;
-        (mixed, normal)
+        let crit = taken(hit * crit_multiplier);
+        let mixed = ((1.0 - crits_in_pass) * normal + crits_in_pass * crit_multiplier * crit) / pass_crit_effect;
+        (mixed, normal, crit)
     };
     let phys_hit = phys_hit_pre_mit
         * armour_mult
@@ -4721,6 +4821,10 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         1.0
     };
+    let lists_cooldown = skill.is_triggered
+        || skill.lists_cooldown
+        || use_interval > 0.0
+        || (B::RECORDS && store.sum(ModType::Base, s.cooldown_recovery, &ctx, sink) != 0.0);
     let poe1_ailments = match &poe1_sources {
         Some((sources, spreads)) if !skill.no_hit_damage => {
             let weapon_flags = ctx.flags
@@ -4769,7 +4873,8 @@ fn calculate_hand<B: BreakdownSink>(
                 extra_more: pulse_more,
                 extra_ele_inc: nebulis_ele_inc,
                 extra_ele_more: eo_ele_more,
-                effect: (1.0 + ruthless / 100.0 * ruthless_share) * fist_of_war_more * rallying_more,
+                effects: [1.0 + ruthless / 100.0 * ruthless_share, fist_of_war_more, rallying_more],
+                has_cooldown: lists_cooldown,
                 taken_inc,
                 taken_more,
                 crit_chance: crit_chance / 100.0,
@@ -4836,8 +4941,15 @@ fn calculate_hand<B: BreakdownSink>(
     let ailment_hits_per_second =
         hits_per_second * hands_per_use * skill.combined_speed.filter(|_| !skill.no_use_time).map_or(1.0, |shared| shared / speed.max(1e-9));
     let single_cast = hit_chance * skill_dps_mult * dps_mod * hands_per_use;
-    let paced_by_cooldown = base.game == Game::Poe2 && hits_per_second <= 0.0 && use_interval > 0.0;
+    let paced_by_cooldown = base.game == Game::Poe2 && hits_per_second <= 0.0 && use_interval > 0.0 && !skill.is_attack;
+    let shared_rate = skill.combined_speed.filter(|_| !skill.no_use_time).map_or(1.0, |shared| shared / speed.max(1e-9));
     let stacking = AilmentStacking {
+        hit_chance,
+        hit_rate: hit_rate_for_dps / return_mult * shared_rate,
+        has_cooldown: lists_cooldown,
+        never_from_crit: never_crit || store.flag(s.ailments_never_from_crit, &ctx),
+        dps_multiplier: skill_dps_mult * dps_mod * aftershock_mult * repeat_dps_mult * return_mult * hands_per_use,
+        totems: totem_count,
         crit_chance: crit_chance / 100.0,
         crit_multiplier,
         applications_per_second: if paced_by_cooldown { single_cast / use_interval } else { ailment_hits_per_second } * totem_count,
@@ -4913,7 +5025,7 @@ fn calculate_hand<B: BreakdownSink>(
         let average = on_hit * (1.0 - stacking.crit_chance) + on_crit * stacking.crit_chance;
         let others = average * (ailment_hits_per_second * 8.0 - 1.0).max(0.0);
         let forced = if always_ignite { 1.0 } else { 0.0 };
-        stacking.dps(&AilmentInput {
+        let input = AilmentInput {
             average: source,
             spread: ignite_spread,
             chance_on_hit: (on_hit + others).clamp(forced, 1.0),
@@ -4925,14 +5037,31 @@ fn calculate_hand<B: BreakdownSink>(
             ) / faster,
             max_stacks: ignite_stacks_max,
             active: Some(base.combat.ignites_on_enemy).filter(|&stacks| stacks > 0.0),
-        }) * 0.20
-            * faster
-            * calc_ailment_mag(&ignite_ctx, sink)
-            * if store.flag(s.ignite_to_chaos, &ctx) {
-                (1.0 - eff_enemy_chaos_res / 100.0) * enemy_taken_over_time(s.enemy_chaos_taken, wither_dot_inc - hit_only_taken, sink)
-            } else {
-                (1.0 - fire_dot_enemy_res / 100.0) * enemy_taken_over_time(s.enemy_fire_taken, wither_dot_inc - hit_only_taken, sink)
-            }
+        };
+        let (resisted_as, resist, taken_as) = if store.flag(s.ignite_to_chaos, &ctx) {
+            (CHAOS, eff_enemy_chaos_res, s.enemy_chaos_taken)
+        } else {
+            (FIRE, fire_dot_enemy_res, s.enemy_fire_taken)
+        };
+        let magnitude = calc_ailment_mag(&ignite_ctx, sink);
+        let taken = (1.0 - resist / 100.0) * enemy_taken_over_time(taken_as, wither_dot_inc - hit_only_taken, sink);
+        let dps = stacking.dps(&input) * 0.20 * faster * magnitude * taken;
+        if B::RECORDS && deals[FIRE] > 0.0 {
+            let scaling = AilmentScaling {
+                base_duration: 5.0,
+                expiry: debuff_expiry,
+                rate: faster,
+                percent_per_second: 0.20,
+                magnitude,
+                resisted_as,
+                resist,
+                taken_increased: over_time_increased(taken_as, wither_dot_inc - hit_only_taken, sink),
+                taken,
+                dps,
+            };
+            sink.ailment_steps(DamagingAilment::Ignite, stacking.steps(&input, &scaling));
+        }
+        dps
     } else {
         0.0
     };
@@ -4949,6 +5078,7 @@ fn calculate_hand<B: BreakdownSink>(
         let source = (phys_hit * phys_more + light_hit + fire_hit + chaos_hit) * scaled_damage_mult * crit_effect;
         let threshold = (r.poise_threshold(base.enemy.level)
             * base.enemy.poise_threshold_more
+            * store.more(s.enemy_poise_threshold, &ctx, sink)
             * (1.0 + store.sum(ModType::Inc, s.enemy_stun_threshold, &ctx, sink) / 100.0)
             * store.more(s.enemy_stun_threshold, &ctx, sink))
         .floor();
@@ -5009,7 +5139,7 @@ fn calculate_hand<B: BreakdownSink>(
             0.0
         } else {
             contributing(hits_post_mit, 2, s.can_freeze, s.type_cannot_freeze) * scaled_damage_mult * crit_effect
-                / (r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * threshold_mods).floor()
+                / (r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * store.more(s.enemy_poise_threshold, &ctx, sink) * threshold_mods).floor()
                 * 210.0
                 * (1.0
                     + (store.sum(ModType::Inc, s.freeze_buildup, &ctx, sink)
@@ -5057,31 +5187,44 @@ fn calculate_hand<B: BreakdownSink>(
         poe1_ailments.bleed
     } else if bleed_chance.0 + bleed_chance.1 > 0.0 {
         let faster = ailment_rate(s.bleed_faster, s.enemy_self_bleed_faster, sink);
-        stacking.dps(&AilmentInput {
+        let base_duration = store.override_val(s.bleed_duration_base, &ctx, sink).unwrap_or(8.0);
+        let input = AilmentInput {
             average: bleed_sum(ailment_sources),
             spread: bleed_sum(ailment_spreads),
             chance_on_hit: bleed_chance.0,
             chance_on_crit: bleed_chance.1,
-            duration: store.override_val(s.bleed_duration_base, &ctx, sink).unwrap_or(8.0)
+            duration: base_duration
                 * calc_ailment_dur(&bleed_ctx, &[s.ailment_duration, s.bleed_duration], sink) / faster,
             max_stacks: 1.0,
             active: Some(base.combat.bleeds_on_enemy).filter(|&stacks| stacks > 0.0),
-        }) * 0.30
-            * faster
-            * calc_ailment_mag(&bleed_ctx, sink)
-            * if skill.aggravates_bleeding
-                || ctx.condition(conds.enemy_moving)
-                || base.bleed_aggravated.is_some_and(|aggravated| ctx.condition(aggravated))
-            {
-                2.0
-            } else {
-                1.0
-            }
-            * if store.flag(s.bleed_to_fire, &ctx) {
-                (1.0 - fire_dot_enemy_res / 100.0) * enemy_taken_over_time(s.enemy_fire_taken, wither_dot_inc, sink)
-            } else {
-                enemy_taken_over_time(s.enemy_phys_taken, wither_dot_inc, sink)
-            }
+        };
+        let aggravated = skill.aggravates_bleeding
+            || ctx.condition(conds.enemy_moving)
+            || base.bleed_aggravated.is_some_and(|aggravated| ctx.condition(aggravated));
+        let magnitude = calc_ailment_mag(&bleed_ctx, sink) * if aggravated { 2.0 } else { 1.0 };
+        let (resisted_as, resist, taken_as) = if store.flag(s.bleed_to_fire, &ctx) {
+            (FIRE, fire_dot_enemy_res, s.enemy_fire_taken)
+        } else {
+            (PHYS, 0.0, s.enemy_phys_taken)
+        };
+        let taken = (1.0 - resist / 100.0) * enemy_taken_over_time(taken_as, wither_dot_inc, sink);
+        let dps = stacking.dps(&input) * 0.30 * faster * magnitude * taken;
+        if B::RECORDS && deals[PHYS] > 0.0 {
+            let scaling = AilmentScaling {
+                base_duration,
+                expiry: debuff_expiry,
+                rate: faster,
+                percent_per_second: 0.30,
+                magnitude,
+                resisted_as,
+                resist,
+                taken_increased: over_time_increased(taken_as, wither_dot_inc, sink),
+                taken,
+                dps,
+            };
+            sink.ailment_steps(DamagingAilment::Bleed, stacking.steps(&input, &scaling));
+        }
+        dps
     } else {
         0.0
     };
@@ -5109,7 +5252,7 @@ fn calculate_hand<B: BreakdownSink>(
             PoisonPile::GasCloud => Some(1.0),
             PoisonPile::Necrotic => None,
         };
-        stacking.dps(&AilmentInput {
+        let input = AilmentInput {
             average: poison_sum(ailment_sources),
             spread: poison_sum(ailment_spreads),
             chance_on_hit: poison_chance.0,
@@ -5117,9 +5260,26 @@ fn calculate_hand<B: BreakdownSink>(
             duration,
             max_stacks: poison_stacks_max,
             active,
-        }) * 0.20
-            * faster
-            * calc_ailment_mag(&poison_ctx, sink)
+        };
+        let magnitude = calc_ailment_mag(&poison_ctx, sink);
+        let dps = stacking.dps(&input) * 0.20 * faster * magnitude;
+        if B::RECORDS && deals[CHAOS] > 0.0 {
+            let taken = (1.0 - eff_enemy_chaos_res / 100.0) * dot_taken_more * enemy_taken(s.enemy_chaos_taken, wither_dot_inc, sink);
+            let scaling = AilmentScaling {
+                base_duration: skill.base_poison_duration,
+                expiry: debuff_expiry,
+                rate: faster,
+                percent_per_second: 0.20,
+                magnitude,
+                resisted_as: CHAOS,
+                resist: eff_enemy_chaos_res,
+                taken_increased: over_time_increased(s.enemy_chaos_taken, wither_dot_inc, sink),
+                taken,
+                dps: dps * taken,
+            };
+            sink.ailment_steps(DamagingAilment::Poison, stacking.steps(&input, &scaling));
+        }
+        dps
     } else {
         0.0
     };
@@ -5562,17 +5722,16 @@ fn calculate_hand<B: BreakdownSink>(
             ("StepAccuracyVersusEnemy", {
                 let near = accuracy_versus_enemy(&store, &s, acc_base, &ctx, &mut NoopBreakdown);
                 if base.game == Game::Poe2 && !store.flag(s.no_accuracy_distance_penalty, &ctx) {
-                    (near * accuracy_at_range(&store, &s, &ctx, &mut NoopBreakdown)).floor()
+                    (near * accuracy_at_range(&store, &s, &ctx, enemy_distance, &mut NoopBreakdown)).floor()
                 } else {
                     near
                 }
             }),
             ("StepEnemyEvasion", enemy_evasion.max(0.0)),
+            ("StepEnemyDistance", enemy_distance / 10.0),
         ]);
-        if luck == [1.0; 5] && normal_hit_armour_mult == armour_mult && !avatar_of_fire && !skill.no_hit_damage {
-            let average = |hits: [f64; 5]| hits.iter().sum::<f64>().max(0.0) * scaled_damage_mult * pulse_more;
-            sink.hit_outputs([("StepHitAverage", average(own_hits)), ("StepCritAverage", average(crit_hits) * crit_multiplier)]);
-        }
+        let repeats = if skill.never_repeats { 0.0 } else { store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0) };
+        sink.outputs([("StepRepeats", 1.0 + repeats), ("StepAttackTime", sequential_time)]);
         if let Some((base, _, _)) = use_timing.filter(|_| !skill.fixed_attack_speed) {
             sink.hit_outputs([("StepSpeedBase", base), ("StepSpeedIncreased", 1.0 + speed_inc / 100.0), ("StepSpeedMore", speed_more)]);
         }
@@ -5588,12 +5747,240 @@ fn calculate_hand<B: BreakdownSink>(
         }
         let [least, most] = [0, 1]
             .map(|end| std::array::from_fn::<f64, 5, _>(|i| rolls[i][end] * deals[i] * scaled_damage_mult * pulse_more * taken[i]));
+        let deals_type: [bool; 5] = std::array::from_fn(|i| deals[i] > 0.0 && (!avatar_of_fire || i == FIRE));
+        let average = |i: usize, luck: &[f64; 5]| if deals_type[i] { (least[i] + most[i]) * 0.5 * luck[i] } else { 0.0 };
+        let normal_hits: [f64; 5] = std::array::from_fn(|i| average(i, &normal_luck));
+        if !skill.no_hit_damage {
+            let of_crits = |i: usize| {
+                let armour = if i == PHYS && normal_hit_armour_mult > 0.0 { crit_armour_mult / normal_hit_armour_mult } else { 1.0 };
+                let split = if deals_type[i] { crit_hits[i] * scaled_damage_mult * pulse_more } else { 0.0 };
+                if splits_crits { split } else { average(i, &crit_luck) * armour }
+            };
+            let crits: [f64; 5] = std::array::from_fn(|i| of_crits(i) * crit_multiplier);
+            let ends = [&least, &most].map(|end| {
+                let scaled = |i: usize| end[i] * crits[i] / crit_luck[i] / ((least[i] + most[i]) * 0.5).max(1e-9);
+                (0..5).map(scaled).sum::<f64>()
+            });
+            if base.game == Game::Poe2 && skill.off_hand.is_none() && base.heavy_stun_uptime.is_none() {
+                let from_crits = !never_crit && !store.flag(s.ailments_never_from_crit, &ctx);
+                let dealt = |end: &[f64; 5], i: usize| if deals_type[i] { end[i] } else { 0.0 };
+                let per_hit = |counted: [f64; 5], poise: f64, scale: f64, crit_more: f64| {
+                    let sum = |amount: &dyn Fn(usize) -> f64| (0..5).map(|i| amount(i) * counted[i]).sum::<f64>() * scale / poise;
+                    let hit = [sum(&|i| dealt(&least, i)), sum(&|i| dealt(&most, i)), sum(&|i| normal_hits[i])];
+                    let crit = [sum(&|i| dealt(&least, i) * crit_multiplier), sum(&|i| dealt(&most, i) * crit_multiplier), sum(&|i| crits[i])].map(|crit| crit * crit_more);
+                    let share = if from_crits { crit_chance / 100.0 } else { 0.0 };
+                    let average = hit[2] * (1.0 - share) + crit[2] * share;
+                    BuildupSteps { poise, hit, crit: if from_crits { crit } else { [0.0; 3] }, average }
+                };
+                let bare = r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * store.more(s.enemy_poise_threshold, &ctx, &mut NoopBreakdown);
+                let mut crit_ctx = ctx.clone();
+                crit_ctx.set_condition(conds.crit_cond, true);
+                let read_with = |stats: &[StatId], ctx: &EvalContext| {
+                    let increased: f64 = stats.iter().map(|&stat| store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown)).sum();
+                    (1.0 + increased / 100.0) * stats.iter().map(|&stat| store.more(stat, ctx, &mut NoopBreakdown)).product::<f64>()
+                };
+                let read = |stats: &[StatId]| read_with(stats, &ctx);
+                let crit_more = |stats: &[StatId]| read_with(stats, &crit_ctx) / read(stats).max(1e-9);
+                if !store.flag(s.cannot_freeze, &ctx) {
+                    let counted = std::array::from_fn(|i| {
+                        contributing(std::array::from_fn(|kind| f64::from(kind == i)), 2, s.can_freeze, s.type_cannot_freeze)
+                    });
+                    let own = [s.freeze_buildup, s.immobilisation_buildup];
+                    let scale = 210.0
+                        * read(&own)
+                        * read(&[s.enemy_freeze_buildup, s.enemy_immobilisation_buildup]);
+                    let steps = per_hit(counted, (bare * read(&[s.enemy_ailment_threshold])).floor(), scale, crit_more(&own));
+                    sink.outputs([("FreezeBuildupAvg", steps.average)]);
+                    sink.buildup_steps(Buildup::Freeze, steps);
+                }
+                if !store.flag(s.cannot_heavy_stun, &ctx) {
+                    let own = [s.stun_buildup, s.immobilisation_buildup];
+                    let physical = 1.5 * store.more(s.physical_stun_buildup, &ctx, &mut NoopBreakdown);
+                    let melee = if ctx.flags.contains(ModFlags::MELEE) { 1.5 } else { 1.0 };
+                    let scale = HEAVY_STUN_DAMAGE_SCALE
+                        * 100.0
+                        * melee
+                        * read(&own)
+                        * read(&[s.enemy_immobilisation_buildup]);
+                    let steps = per_hit([physical, 1.0, 0.0, 1.0, 1.0], (bare * read(&[s.enemy_stun_threshold])).floor(), scale, crit_more(&own));
+                    sink.outputs([("HeavyStunBuildupAvg", steps.average)]);
+                    sink.buildup_steps(Buildup::HeavyStun, steps);
+                    let crushes = store.flag(s.crushing_blows, &ctx);
+                    if steps.average > 0.0 && hits_per_second > 0.0 && (base.enemy.is_boss || !crushes) {
+                        let to_fill = (100.0 / steps.average).ceil();
+                        let to_prime = (70.0 / steps.average).ceil();
+                        let hits = if crushes { to_fill.min(to_prime + 1.0) } else { to_fill };
+                        if crushes {
+                            sink.outputs([("StepStunHitsToPrime", to_prime)]);
+                        }
+                        let increased = 1.0 + store.sum(ModType::Inc, s.enemy_stun_duration, &ctx, &mut NoopBreakdown) / 100.0;
+                        let more = store.more(s.enemy_stun_duration, &ctx, &mut NoopBreakdown);
+                        let doubled = store.sum(ModType::Base, s.double_enemy_stun_duration, &ctx, &mut NoopBreakdown).min(100.0);
+                        let doubled = 1.0 + doubled / 100.0;
+                        let duration = HEAVY_STUN_SECONDS * increased * more * doubled;
+                        let wait = hits / hits_per_second;
+                        sink.outputs([
+                            ("StepStunSeconds", HEAVY_STUN_SECONDS),
+                            ("StepStunHitsToFill", to_fill),
+                            ("StepStunDurationIncreased", increased),
+                            ("StepStunDurationMore", more),
+                            ("StepStunDurationDoubled", doubled),
+                            ("StepStunHitsPerSecond", hits_per_second),
+                            ("HitsToHeavyStun", hits),
+                            ("HeavyStunDuration", duration),
+                            ("TimeToHeavyStun", wait),
+                            ("HeavyStunUptime", duration / (duration + wait) * 100.0),
+                        ]);
+                    }
+                }
+            }
+            sink.hit_outputs([
+                ("StepHitAverage", normal_hits.iter().sum()),
+                ("StepCritAverage", crits.iter().sum()),
+                ("StepCritMin", ends[0]),
+                ("StepCritMax", ends[1]),
+            ]);
+        }
+        let own_energy_blade = [eb_min, eb_max].map(|amount| amount * eb_mult);
+        let weapon_part = [
+            [skill.base_phys_min, skill.base_phys_max],
+            [skill.base_lightning_min, skill.base_lightning_max],
+            [skill.base_cold_min, skill.base_cold_max],
+            [skill.base_fire_min, skill.base_fire_max],
+            [skill.base_chaos_min, skill.base_chaos_max],
+        ];
+        let boost_from = |stat: StatId| store.sum(ModType::Base, stat, &ctx, &mut NoopBreakdown) > 0.0;
+        let empowered = skill.is_slam && store.flag(s.ancestral_empowerment, &ctx);
+        let is_rated = skill.heavy_stun_boost_rate > 0.0 || boost_from(s.ancestral_boost_rate);
+        let other_boosts = skill.is_slam && (boost_from(s.fist_of_war_cooldown) || (empowered && is_rated));
+        let base_multiplier = if base.game == Game::Poe1 { skill.weapon_multiplier } else { eff };
+        let mut named_pool = [0.0; 5];
+        named_pool[CHAOS] = pool_damage[CHAOS] - (life_unreserved * skill.sacrificed_life_as_chaos).floor() * eff;
+        named_pool[LIGHT] = (mana * skill.mana_as_base_lightning).ceil();
+        let from_charges: [[f64; 2]; 5] = std::array::from_fn(|i| {
+            [false, true].map(|is_max| {
+                let own = skill.charge_damage.iter().filter(|damage| damage.kind == i && damage.is_max == is_max);
+                own.map(|damage| damage.per_charge * ctx.stat_value(damage.charges)).sum()
+            })
+        });
+        let at_least = [min_dmg_more, max_dmg_more];
+        let own_more = [[min_phys_more, max_phys_more], [min_light_more, max_light_more], [1.0; 2], [1.0; 2], [1.0; 2]];
+        let defences = [
+            (PHYS, 0.0, 0.0),
+            (LIGHT, hit_light_res, light_pen),
+            (COLD, hit_cold_res, cold_pen),
+            (FIRE, hit_fire_res, fire_pen),
+            (CHAOS, hit_chaos_res, chaos_pen),
+        ];
+        let own_defences = [
+            (LIGHT, eff_enemy_light_res),
+            (COLD, eff_enemy_cold_res),
+            (FIRE, eff_enemy_fire_res),
+            (CHAOS, eff_enemy_chaos_res),
+        ];
+        let equals_yours = [
+            false,
+            store.flag(s.enemy_lightning_resist_equals_yours, &ctx),
+            store.flag(s.enemy_cold_resist_equals_yours, &ctx),
+            store.flag(s.enemy_fire_resist_equals_yours, &ctx),
+            false,
+        ];
+        let taken_stats = [
+            (s.enemy_phys_taken, if fba_all_hits { 0.0 } else { fba_inc }),
+            (s.enemy_lightning_taken, 0.0),
+            (s.enemy_cold_taken, chill_cold_inc),
+            (s.enemy_fire_taken, wither_fire_hit_inc),
+            (s.enemy_chaos_taken, wither_hit_inc),
+        ];
+        let scales = [(phys_inc, phys_more), (light_inc, light_more), (cold_inc, cold_more), (fire_inc, fire_more), (chaos_inc, chaos_more)];
+        let chances = [
+            (1.0, 0.0),
+            (if ignore_light && !unpenetrable_ele { 0.0 } else { light_kept }, invert_light),
+            (if ignore_cold && !unpenetrable_ele { 0.0 } else { cold_kept }, invert_cold),
+            (if ignore_fire && !unpenetrable_ele { 0.0 } else { fire_kept }, invert_fire),
+            (chaos_kept, invert_chaos),
+        ];
+        sink.hit_steps(HitSteps {
+            from_weapon: skill.is_attack,
+            unscalable: skill.unscalable_phys > 0.0,
+            base_multiplier,
+            added_multiplier: eff,
+            general: (gen_inc, gen_more / after_rounding),
+            elemental: (ele_inc, ele_more),
+            convert: conversion.convert,
+            gain: conversion.gain,
+            keep: conversion.keep,
+            any_more: at_least,
+            double_chance: dd_chance,
+            triple_chance: td_chance,
+            ruthless: ruthless_hit_more,
+            fist_of_war: fist_of_war_more,
+            ancestral_boost: ancestral_boost_more,
+            ancestral_boost_source: match (
+                empowered,
+                other_boosts,
+            ) {
+                (true, true) => "ancestral empowerment combined",
+                (true, false) => "ancestral empowerment",
+                (false, true) => "fist of war",
+                (false, false) => "ancestral boost",
+            },
+            warcry: rallying_more,
+            lucky_hits: store.flag(s.lucky_hits, &ctx),
+            lucky_crits: store.flag(s.lucky_crits, &ctx),
+            extra_rolls: luck_of_last,
+            types: std::array::from_fn(|i| {
+                let source = [0, 1].map(|end| match (use_energy_blade, i == LIGHT) {
+                    (true, true) => own_energy_blade[end],
+                    (true, false) => 0.0,
+                    _ => weapon_part[i][end] - skill.weapon_added[i][end] - skill.corpse_damage[i] + named_pool[i] + from_charges[i][end],
+                });
+                let unlisted = skill.corpse_damage[i] + if i == FIRE { pool_damage[FIRE] } else { 0.0 };
+                let whole = [raw[i] - spreads[i], raw[i] + spreads[i]];
+                let shared = if base.game == Game::Poe1 { [0, 1].map(|end| at_least[end] * own_more[i][end]) } else { [1.0; 2] };
+                let tidy = |amount: f64| (amount * 1e6).round() / 1e6;
+                let (resisted_as, resist, penetration) = defences[i];
+                let (stat, extra) = taken_stats[i];
+                TypeSteps {
+                    source: source.map(|amount| tidy(amount / base_multiplier)),
+                    added: [0, 1].map(|end| tidy((whole[end] / shared[end] - source[end] - unlisted) / eff)),
+                    increased: scales[i].0,
+                    more: scales[i].1,
+                    own_more: own_more[i],
+                    unlisted,
+                    dealt: deals_type[i],
+                    average: normal_hits[i],
+                    enemy: EnemySteps {
+                        resisted_as: if i == PHYS || own_defences[i - 1].1 == resist {
+                            resisted_as
+                        } else {
+                            own_defences.iter().find(|own| own.0 != i && own.1 == resist).map_or(i, |own| own.0)
+                        },
+                        equals_yours: equals_yours[i],
+                        resist: if i == PHYS { 100.0 * (1.0 - normal_hit_armour_mult) } else { resist },
+                        penetration,
+                        least_penetrated: if (LIGHT..=FIRE).contains(&i) { pen_floor } else { 0.0 },
+                        cannot_penetrate: unpenetrable_ele && (LIGHT..=FIRE).contains(&i),
+                        ignores_positive: ignore_positive_ele && (LIGHT..=FIRE).contains(&i),
+                        counted: chances[i].0,
+                        inverted: chances[i].1,
+                        taken_increased: enemy_taken_inc_all + extra + store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown),
+                        taken_more: enemy_taken_more_all * store.more(stat, &ctx, &mut NoopBreakdown),
+                    },
+                }
+            }),
+        });
+        // PoB keeps the multipliers of a skill whose other hits deal nothing, which these ratios cannot show.
+        if before.iter().any(|&damage| damage > 0.0) {
+            sink.hit_outputs([
+                ("PhysicalEffMult", taken[0]),
+                ("LightningEffMult", taken[1]),
+                ("ColdEffMult", taken[2]),
+                ("FireEffMult", taken[3]),
+                ("ChaosEffMult", taken[4]),
+            ]);
+        }
         sink.hit_outputs([
-            ("PhysicalEffMult", taken[0]),
-            ("LightningEffMult", taken[1]),
-            ("ColdEffMult", taken[2]),
-            ("FireEffMult", taken[3]),
-            ("ChaosEffMult", taken[4]),
             ("PhysicalMin", least[0]),
             ("PhysicalMax", most[0]),
             ("LightningMin", least[1]),
@@ -5636,6 +6023,7 @@ fn calculate_hand<B: BreakdownSink>(
             (s.speed, ModType::More, as_percent(eviscerate_speed_more * repeat_speed_more), "Strikes"),
             (s.damage, ModType::More, as_percent(skill_more * eviscerate_dmg_more), "Skill"),
             (s.damage, ModType::More, as_percent(pulse_more), "Average Pulse Damage"),
+            (s.phys_damage, ModType::More, 30.0 * vampiric_uptime, "Uptime Scaled Vampiric Boost"),
         ]);
         sink.context(&ctx);
     }
@@ -5850,7 +6238,9 @@ struct Poe1Ailments<'a> {
     extra_more: f64,
     extra_ele_inc: f64,
     extra_ele_more: f64,
-    effect: f64,
+    /// Ruthless blows, Fist of War and warcries.
+    effects: [f64; 3],
+    has_cooldown: bool,
     taken_inc: f64,
     taken_more: f64,
     crit_chance: f64,
@@ -5871,12 +6261,15 @@ struct AilmentKind<'a> {
     faster: redux_mods::StatId,
     extra_tag: usize,
     from: [bool; 5],
+    more: f64,
 }
 
 struct AilmentProfile {
     ctx: redux_mods::EvalContext,
     on_hit: f64,
     on_crit: f64,
+    ranges: [[f64; 2]; 2],
+    dot_multi: [f64; 2],
     spread: f64,
     duration: f64,
     rate: f64,
@@ -5923,8 +6316,8 @@ impl Poe1Ailments<'_> {
             let (mut low, mut high) = (0.0, 0.0);
             for element in (0..5).filter(|&element| kind.from[element] && self.keep[element] > 0.0) {
                 let keep = self.keep[element];
-                let average = scaling.apply(&self.sources[element], kind.extra_tag);
-                let half_range = scaling.apply(&self.spreads[element], kind.extra_tag);
+                let average = scaling.apply(&self.sources[element], kind.extra_tag) * kind.more;
+                let half_range = scaling.apply(&self.spreads[element], kind.extra_tag) * kind.more;
                 low += ((average - half_range) / keep).round() * keep;
                 high += ((average + half_range) / keep).round() * keep;
             }
@@ -5937,7 +6330,8 @@ impl Poe1Ailments<'_> {
         };
         let (hit_source, hit_half_range) = source_range(&ctx, sink);
         let spread = if hit_source > 0.0 { hit_half_range / hit_source } else { 0.0 };
-        let on_hit = hit_source * dot_multi(&ctx, sink);
+        let hit_multi = dot_multi(&ctx, sink);
+        let on_hit = hit_source * hit_multi;
         let crit_multi = if store.flag(s.ailments_never_from_crit, self.ctx) {
             dot_multi(&ctx, sink)
         } else if store.flag(s.dot_multi_is_crit_multi, self.ctx) {
@@ -5951,7 +6345,8 @@ impl Poe1Ailments<'_> {
         } else {
             self.crit_dot_multi + dot_multi(&crit, sink)
         };
-        let on_crit = source_range(&crit, sink).0 * crit_multi;
+        let (crit_source, crit_half_range) = source_range(&crit, sink);
+        let on_crit = crit_source * crit_multi;
         let rate = ((1.0 + store.sum(ModType::Inc, kind.faster, self.ctx, sink) / 100.0)
             * store.more(kind.faster, self.ctx, sink))
         .max(0.1);
@@ -5962,6 +6357,11 @@ impl Poe1Ailments<'_> {
             ctx,
             on_hit,
             on_crit,
+            ranges: [
+                [hit_source - hit_half_range, hit_source + hit_half_range],
+                [crit_source - crit_half_range, crit_source + crit_half_range],
+            ],
+            dot_multi: [hit_multi, crit_multi],
             spread,
             rate,
         }
@@ -5974,14 +6374,24 @@ impl Poe1Ailments<'_> {
         extra_inc: f64,
         sink: &mut B,
     ) -> f64 {
-        (1.0 + (self.taken_inc + extra_inc + self.store.sum(ModType::Inc, stat, ctx, sink)) / 100.0).max(0.0)
+        (1.0 + self.taken_increased(ctx, stat, extra_inc, sink) / 100.0).max(0.0)
             * self.taken_more
             * self.store.more(stat, ctx, sink)
     }
 
+    fn taken_increased<B: BreakdownSink>(
+        &self,
+        ctx: &redux_mods::EvalContext,
+        stat: redux_mods::StatId,
+        extra_inc: f64,
+        sink: &mut B,
+    ) -> f64 {
+        self.taken_inc + extra_inc + self.store.sum(ModType::Inc, stat, ctx, sink)
+    }
+
     fn magnitude<B: BreakdownSink>(&self, p: &AilmentProfile, sink: &mut B) -> f64 {
         let stat = self.s.ailment_magnitude;
-        self.effect
+        self.effects.iter().product::<f64>()
             * p.rate
             * (1.0 + self.store.sum(ModType::Inc, stat, &p.ctx, sink) / 100.0).max(0.0)
             * self.store.more(stat, &p.ctx, sink)
@@ -6002,10 +6412,7 @@ impl Poe1Ailments<'_> {
         if chance <= 0.0 {
             return (0.0, 0.0);
         }
-        let mut stacks = self.hit_chance * chance * self.dps_mult * totems;
-        if self.hit_rate > 0.0 {
-            stacks *= p.duration * self.hit_rate;
-        }
+        let stacks = self.stacks(p, chance * totems);
         let potential = stacks / max_stacks;
         let roll = if potential > 1.0 {
             (stacks - (max_stacks - 1.0) / 2.0) / (stacks + 1.0)
@@ -6015,6 +6422,49 @@ impl Poe1Ailments<'_> {
         let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf(potential.max(1.0));
         let single = self.weighted(p, chances, any_crit) * (1.0 + p.spread * (2.0 * roll - 1.0));
         (single, stacks.min(max_stacks))
+    }
+
+    fn stacks(&self, p: &AilmentProfile, chance: f64) -> f64 {
+        let applied = self.hit_chance * chance * self.dps_mult;
+        if self.hit_rate > 0.0 { applied * p.duration * self.hit_rate } else { applied }
+    }
+
+    fn steps(&self, p: &AilmentProfile, chances: (f64, f64), stacks: [f64; 2], scaling: &AilmentScaling) -> AilmentSteps {
+        let [ruthless, fist_of_war, warcry] = self.effects;
+        AilmentSteps {
+            chance: [chances.0, chances.1],
+            crit_chance: self.crit_chance,
+            ranges: p.ranges,
+            dot_multi: p.dot_multi,
+            hit_chance: self.hit_chance,
+            dps_multiplier: self.dps_mult,
+            hit_rate: self.hit_rate,
+            has_cooldown: self.has_cooldown,
+            totems: 1.0,
+            configured: None,
+            applied: 1.0,
+            stacks: stacks[0],
+            max_stacks: stacks[1],
+            base_duration: scaling.base_duration,
+            duration_multiplier: p.duration / scaling.base_duration * scaling.expiry * p.rate,
+            expiry: scaling.expiry,
+            rate: p.rate,
+            percent_per_second: scaling.percent_per_second,
+            magnitude: scaling.magnitude,
+            ruthless,
+            fist_of_war,
+            warcry,
+            resisted_as: scaling.resisted_as,
+            resist: scaling.resist,
+            taken_increased: scaling.taken_increased,
+            taken_more: scaling.taken_more(),
+            dps: scaling.dps,
+        }
+    }
+
+    /// The effect of the ailment without the hit's own part and how fast it runs out.
+    fn effect<B: BreakdownSink>(&self, p: &AilmentProfile, sink: &mut B) -> f64 {
+        self.magnitude(p, sink) / p.rate / self.effects.iter().product::<f64>()
     }
 
     fn weighted(&self, p: &AilmentProfile, chances: (f64, f64), crit: f64) -> f64 {
@@ -6061,6 +6511,7 @@ impl Poe1Ailments<'_> {
                         !store.flag(s.type_cannot_ignite[3], ctx),
                         all || store.flag(s.chaos_can_ignite, ctx),
                     ],
+                    more: 1.0,
                 },
                 false,
                 sink,
@@ -6083,16 +6534,33 @@ impl Poe1Ailments<'_> {
             } else {
                 1.0
             };
+            let chances = self.crit_rules(on_hit, on_crit);
             let (source, active) =
-                self.strongest(&p, self.crit_rules(on_hit, on_crit), max_stacks, self.ignite_pace);
-            let single = source
-                * 0.90
-                * self.magnitude(&p, sink)
-                * if store.flag(s.ignite_to_chaos, ctx) {
-                    (1.0 - rules.chaos_resist / 100.0) * self.taken(&p.ctx, s.enemy_chaos_taken, rules.wither_inc, sink)
-                } else {
-                    (1.0 - rules.fire_resist / 100.0) * self.taken(&p.ctx, s.enemy_fire_taken, 0.0, sink)
+                self.strongest(&p, chances, max_stacks, self.ignite_pace);
+            let (resisted_as, resist, taken_as, extra_inc) = if store.flag(s.ignite_to_chaos, ctx) {
+                (CHAOS, rules.chaos_resist, s.enemy_chaos_taken, rules.wither_inc)
+            } else {
+                (FIRE, rules.fire_resist, s.enemy_fire_taken, 0.0)
+            };
+            let taken = (1.0 - resist / 100.0) * self.taken(&p.ctx, taken_as, extra_inc, sink);
+            let single = source * 0.90 * self.magnitude(&p, sink) * taken;
+            if B::RECORDS {
+                let chance = chances.0 * (1.0 - self.crit_chance) + chances.1 * self.crit_chance;
+                let scaling = AilmentScaling {
+                    base_duration: seconds,
+                    expiry: 1.0 / self.duration_mult,
+                    rate: p.rate,
+                    percent_per_second: 0.90,
+                    magnitude: self.effect(&p, sink),
+                    resisted_as,
+                    resist,
+                    taken_increased: self.taken_increased(&p.ctx, taken_as, extra_inc, sink),
+                    taken,
+                    dps: single * active,
                 };
+                let stacks = [self.stacks(&p, chance * self.ignite_pace), max_stacks];
+                sink.ailment_steps(DamagingAilment::Ignite, self.steps(&p, chances, stacks, &scaling));
+            }
             (single * active, 1.0 / max_stacks, single * ground_share(s.ignite_as_ground, sink))
         };
 
@@ -6113,6 +6581,7 @@ impl Poe1Ailments<'_> {
                     faster: s.bleed_faster,
                     extra_tag: 0,
                     from: [true, false, false, false, false],
+                    more: if rules.enemy_moving { 3.0 } else { 1.0 },
                 },
                 false,
                 sink,
@@ -6126,14 +6595,27 @@ impl Poe1Ailments<'_> {
                 .override_val(s.bleed_stacks_max, ctx, sink)
                 .unwrap_or(1.0 + store.sum(ModType::Base, s.bleed_stacks_max, ctx, sink))
                 .max(1.0);
-            let base = if rules.enemy_moving { 2.10 } else { 0.70 };
             let (source, active) = self.strongest(&p, chances, max_stacks, self.totems);
-            let dps = source
-                * active
-                * base
-                * taken_as_bleed
-                * self.magnitude(&p, sink)
-                * self.taken(&p.ctx, s.enemy_phys_taken, 0.0, sink);
+            let taken = self.taken(&p.ctx, s.enemy_phys_taken, 0.0, sink);
+            let dps = source * active * 0.70 * taken_as_bleed * self.magnitude(&p, sink) * taken;
+            if B::RECORDS {
+                let chance = chances.0 * (1.0 - self.crit_chance) + chances.1 * self.crit_chance;
+                let scaling = AilmentScaling {
+                    base_duration: rules.base_bleed_duration,
+                    expiry: 1.0 / self.duration_mult,
+                    rate: p.rate,
+                    percent_per_second: 0.70,
+                    magnitude: self.effect(&p, sink),
+                    resisted_as: PHYS,
+                    resist: 0.0,
+                    taken_increased: self.taken_increased(&p.ctx, s.enemy_phys_taken, 0.0, sink),
+                    taken: taken * taken_as_bleed,
+                    dps,
+                };
+                let stacks = [self.stacks(&p, chance * self.totems), max_stacks];
+                let steps = AilmentSteps { totems: self.totems, ..self.steps(&p, chances, stacks, &scaling) };
+                sink.ailment_steps(DamagingAilment::Bleed, steps);
+            }
             (dps, active / max_stacks)
         };
 
@@ -6165,6 +6647,7 @@ impl Poe1Ailments<'_> {
                     store.flag(s.fire_can_poison, ctx),
                     true,
                 ],
+                more: 1.0,
             };
             let mut non_poisoned = ctx.condition(self.non_poisoned_only) || store.flag(s.non_poisoned_flag, ctx);
             let mut stack_ctx = ctx.clone();
@@ -6193,11 +6676,26 @@ impl Poe1Ailments<'_> {
                 stacks = stacks.min(applied);
             }
             let p = self.profile(&kind, non_poisoned, sink);
-            let single = self.weighted(&p, chances, self.crit_chance)
-                * 0.30
-                * self.magnitude(&p, sink)
-                * (1.0 - rules.chaos_resist / 100.0)
-                * self.taken(&p.ctx, s.enemy_chaos_taken, rules.wither_inc, sink);
+            let taken = (1.0 - rules.chaos_resist / 100.0) * self.taken(&p.ctx, s.enemy_chaos_taken, rules.wither_inc, sink);
+            let single = self.weighted(&p, chances, self.crit_chance) * 0.30 * self.magnitude(&p, sink) * taken;
+            if B::RECORDS {
+                let scaling = AilmentScaling {
+                    base_duration: rules.base_poison_duration,
+                    expiry: 1.0 / self.duration_mult,
+                    rate: p.rate,
+                    percent_per_second: 0.30,
+                    magnitude: self.effect(&p, sink),
+                    resisted_as: CHAOS,
+                    resist: rules.chaos_resist,
+                    taken_increased: self.taken_increased(&p.ctx, s.enemy_chaos_taken, rules.wither_inc, sink),
+                    taken,
+                    dps: single,
+                };
+                let timed = AilmentProfile { duration: p.duration * rules.base_poison_duration, ..p };
+                let steps = self.steps(&timed, chances, [stacks, f64::INFINITY], &scaling);
+                let steps = AilmentSteps { applied, dps_multiplier: self.dps_mult * self.copies, ..steps };
+                sink.ailment_steps(DamagingAilment::Poison, steps);
+            }
             let shown_stacks = if rules.single_poison { 1.0 } else { stacks };
             (single.min(DOT_DPS_CAP) * shown_stacks, single * ground_share(s.poison_as_ground, sink), chance)
         };
@@ -6216,13 +6714,74 @@ impl Poe1Ailments<'_> {
 }
 
 struct AilmentStacking {
+    hit_chance: f64,
+    hit_rate: f64,
+    has_cooldown: bool,
+    never_from_crit: bool,
+    dps_multiplier: f64,
+    totems: f64,
     crit_chance: f64,
     crit_multiplier: f64,
     applications_per_second: f64,
     single_cast: Option<f64>,
 }
 
+/// What turns the damage of one ailment into its damage per second.
+struct AilmentScaling {
+    base_duration: f64,
+    expiry: f64,
+    rate: f64,
+    percent_per_second: f64,
+    magnitude: f64,
+    resisted_as: usize,
+    resist: f64,
+    taken_increased: f64,
+    /// The enemy's resistance and damage taken together.
+    taken: f64,
+    dps: f64,
+}
+
+impl AilmentScaling {
+    fn taken_more(&self) -> f64 {
+        self.taken / (1.0 - self.resist / 100.0) / (1.0 + self.taken_increased / 100.0)
+    }
+}
+
 impl AilmentStacking {
+    fn steps(&self, a: &AilmentInput, scaling: &AilmentScaling) -> AilmentSteps {
+        let normal = [a.average - a.spread, a.average + a.spread];
+        let chance = a.chance_on_hit * (1.0 - self.crit_chance) + a.chance_on_crit * self.crit_chance;
+        AilmentSteps {
+            chance: [a.chance_on_hit, a.chance_on_crit],
+            crit_chance: self.crit_chance,
+            ranges: [normal, normal.map(|end| if self.never_from_crit { 0.0 } else { end * self.crit_multiplier })],
+            dot_multi: [1.0; 2],
+            hit_chance: self.hit_chance,
+            dps_multiplier: self.dps_multiplier,
+            hit_rate: self.hit_rate,
+            has_cooldown: self.has_cooldown,
+            totems: self.totems,
+            configured: a.active,
+            applied: 1.0,
+            stacks: a.active.unwrap_or(self.single_cast.unwrap_or(self.applications_per_second * a.duration) * chance),
+            max_stacks: a.max_stacks,
+            base_duration: scaling.base_duration,
+            duration_multiplier: a.duration / scaling.base_duration * scaling.expiry * scaling.rate,
+            expiry: scaling.expiry,
+            rate: scaling.rate,
+            percent_per_second: scaling.percent_per_second,
+            magnitude: scaling.magnitude,
+            ruthless: 1.0,
+            fist_of_war: 1.0,
+            warcry: 1.0,
+            resisted_as: scaling.resisted_as,
+            resist: scaling.resist,
+            taken_increased: scaling.taken_increased,
+            taken_more: scaling.taken_more(),
+            dps: scaling.dps,
+        }
+    }
+
     fn dps(&self, a: &AilmentInput) -> f64 {
         let chance = a.chance_on_hit * (1.0 - self.crit_chance) + a.chance_on_crit * self.crit_chance;
         if chance <= 0.0 || a.average <= 0.0 {

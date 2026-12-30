@@ -10,7 +10,7 @@ use redux_mods::{
     Modifier, NoopBreakdown, WellKnownStats,
 };
 
-use crate::gem_level::WeaponSetContext;
+use crate::gem_level::{GemParts, WeaponSetContext};
 use crate::skill_eval::{
     apply_global_auras_and_buffs, apply_local_weapon_mod, finalize_weapon, is_weapon_slot,
     resolve_main_active_skill, LocalWeaponAccum, LocalWeaponStats, ReservationSummary,
@@ -415,6 +415,10 @@ pub struct SkillInput {
     pub skill_id: String,
     pub gem_level: u32,
     pub gem_quality: u32,
+    #[serde(skip)]
+    pub gem_level_parts: GemParts,
+    #[serde(skip)]
+    pub gem_quality_parts: GemParts,
     pub is_attack: bool,
     pub is_spell: bool,
     pub flags: ModFlags,
@@ -444,6 +448,8 @@ pub struct SkillInput {
     pub dps_per_chain: bool,
     pub dot_scales_with_aura: bool,
     pub damage_effectiveness: f64,
+    /// How much of the weapon's own damage the attack deals.
+    pub weapon_multiplier: f64,
     pub base_crit_chance: f64,
     pub base_speed: f64,
     pub dps_multiplier: f64,
@@ -463,6 +469,8 @@ pub struct SkillInput {
     pub sequential_time_per_projectile: Option<f64>,
     pub impale_stacks: Option<f64>,
     pub cooldown: f64,
+    /// Kept when the skill's own cooldown does not limit it.
+    pub lists_cooldown: bool,
     pub cooldown_from_supports: bool,
     pub stored_uses: f64,
     pub trigger_rate: Option<f64>,
@@ -503,6 +511,8 @@ pub struct SkillInput {
     pub is_brand: bool,
     pub energy_blade_share: f64,
     pub weapon_added: [[f64; 2]; 5],
+    /// The part of the base damage PoB counts without naming it.
+    pub corpse_damage: [f64; 5],
     pub own_interval: f64,
     pub energy_blade_speed: f64,
     pub brand_base_freq: f64,
@@ -613,6 +623,8 @@ impl Default for SkillInput {
             skill_id: String::new(),
             gem_level: 0,
             gem_quality: 0,
+            gem_level_parts: GemParts::default(),
+            gem_quality_parts: GemParts::default(),
             is_attack: true,
             is_spell: false,
             flags: ModFlags::ATTACK | ModFlags::HIT | ModFlags::MELEE,
@@ -642,6 +654,7 @@ impl Default for SkillInput {
             dps_per_chain: false,
             dot_scales_with_aura: false,
             damage_effectiveness: 1.0,
+            weapon_multiplier: 1.0,
             base_crit_chance: 5.0,
             base_speed: 1.4,
             dps_multiplier: 1.0,
@@ -660,6 +673,7 @@ impl Default for SkillInput {
             sequential_time_per_projectile: None,
             impale_stacks: None,
             cooldown: 0.0,
+            lists_cooldown: false,
             cooldown_from_supports: false,
             stored_uses: 1.0,
             trigger_rate: None,
@@ -699,6 +713,7 @@ impl Default for SkillInput {
             is_brand: false,
             energy_blade_share: 0.0,
             weapon_added: Default::default(),
+            corpse_damage: [0.0; 5],
             own_interval: 0.0,
             energy_blade_speed: 1.6,
             brand_base_freq: 0.0,

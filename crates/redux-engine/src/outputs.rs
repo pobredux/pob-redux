@@ -1,8 +1,9 @@
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{EvalContext, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
+use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
+use crate::bridge::ailment_steps::Ailment;
 use crate::derived::derived;
 
 /// Every calculated number the native engine can stand behind, under PoB's output names.
@@ -24,6 +25,13 @@ pub struct ActorOutputs {
     pub(crate) inherent: Vec<InherentBonus>,
     pub(crate) off_hand_context: Option<EvalContext>,
     pub(crate) off_hand_inherent: Vec<InherentBonus>,
+    main_hit: Option<Box<HitSteps>>,
+    off_hit: Option<Box<HitSteps>>,
+    drain: Option<Box<DrainSteps>>,
+    buildup: Vec<(Buildup, BuildupSteps)>,
+    main_ailments: Vec<(DamagingAilment, AilmentSteps)>,
+    off_ailments: Vec<(DamagingAilment, AilmentSteps)>,
+    has_hands: bool,
 }
 
 impl ActorOutputs {
@@ -33,6 +41,13 @@ impl ActorOutputs {
             context: recorded.context.clone(),
             character_context: recorded.context.as_ref().map(|context| without_skill(context, names)),
             inherent: recorded.inherent.clone(),
+            main_hit: recorded.hit_steps.clone(),
+            off_hit: recorded.off_hand.as_ref().and_then(|off| off.hit_steps.clone()),
+            drain: recorded.drain_steps.clone(),
+            buildup: recorded.buildup_steps.clone(),
+            main_ailments: recorded.ailment_steps.clone(),
+            off_ailments: recorded.off_hand.as_ref().map(|off| off.ailment_steps.clone()).unwrap_or_default(),
+            has_hands: is_attack,
             ..Self::default()
         };
         let hits = recorded.hit_outputs.iter().copied();
@@ -51,12 +66,49 @@ impl ActorOutputs {
     }
 
     /// The recording holds only the hits on an enemy that is not Heavy Stunned.
+    fn forget_heavy_stun(&mut self) {
+        self.buildup.retain(|(kind, _)| *kind != Buildup::HeavyStun);
+        for name in ["HeavyStunBuildupAvg", "HitsToHeavyStun", "HeavyStunDuration", "TimeToHeavyStun", "HeavyStunUptime"] {
+            self.own.remove(name);
+        }
+    }
+
     fn forget_hits(&mut self, recorded: &RecordingBreakdown) {
+        (self.main_hit, self.off_hit) = (None, None);
+        self.main_ailments.clear();
+        self.off_ailments.clear();
         self.main_hand.clear();
         self.off_hand.clear();
         for (name, _) in &recorded.hit_outputs {
             self.own.remove(name);
         }
+    }
+
+    pub(crate) fn hit_steps(&self, hand: Option<&str>) -> Option<&HitSteps> {
+        match hand {
+            Some("MainHand") if self.has_hands => self.main_hit.as_deref(),
+            Some("OffHand") => self.off_hit.as_deref(),
+            None if !self.has_hands => self.main_hit.as_deref(),
+            _ => None,
+        }
+    }
+
+    pub(crate) fn buildup_steps(&self, kind: Buildup) -> Option<&BuildupSteps> {
+        self.buildup.iter().rev().find(|(own, _)| *own == kind).map(|(_, steps)| steps)
+    }
+
+    pub(crate) fn drain_steps(&self) -> Option<&DrainSteps> {
+        self.drain.as_deref()
+    }
+
+    pub(crate) fn ailment_steps(&self, hand: Option<&str>, ailment: DamagingAilment) -> Option<&AilmentSteps> {
+        let ailments = match hand {
+            Some("MainHand") if self.has_hands => &self.main_ailments,
+            Some("OffHand") => &self.off_ailments,
+            None if !self.has_hands => &self.main_ailments,
+            _ => return None,
+        };
+        ailments.iter().find(|(own, _)| *own == ailment).map(|(_, steps)| steps)
     }
 
     pub fn get(&self, name: &str) -> Option<f64> {
@@ -96,8 +148,8 @@ const FULL_DPS: &[&str] = &["FullDPS", "FullDotDPS"];
 
 /// PoB leaves lucky block rolls out of this number, so the engine's own differs.
 const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
-/// PoB times the enemy before its chill counts, which the engine does not separate.
-const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime"];
+/// PoB counts some chills and slows of the enemy in an order the engine does not follow.
+const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime", "enemySkillTime"];
 const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
 
 fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {
@@ -121,8 +173,14 @@ impl Outputs {
         has_darkness_gem: bool,
     ) -> Self {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack, names);
+        if let (Some(own), Some(empowered)) = (&mut player.character_context, base.empowered) {
+            own.set_condition(empowered, base.ctx.condition(empowered));
+        }
         if base.heavy_stun_uptime.is_some() {
             player.forget_hits(recorded);
+        }
+        if names.cond_id("EnemyDazed").is_some_and(|dazed| base.ctx.condition(dazed)) {
+            player.forget_heavy_stun();
         }
         add_missing(&mut player.own, &saved.player);
         for name in FULL_DPS {
@@ -132,6 +190,13 @@ impl Outputs {
         for name in withheld {
             player.own.remove(name);
         }
+        let ailments: Vec<_> = [&player.off_ailments, &player.main_ailments]
+            .into_iter()
+            .flatten()
+            .filter_map(|(ailment, steps)| Ailment::new(base.game, *ailment, steps))
+            .flat_map(|ailment| ailment.numbers())
+            .collect();
+        add_missing(&mut player.own, &ailments);
         let derived = derived(base, &player, names, has_darkness_gem);
         add_missing(&mut player.own, &derived);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {

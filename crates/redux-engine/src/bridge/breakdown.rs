@@ -31,26 +31,19 @@ fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) 
         .and_then(|part| at(&params["row"], &part.rows))
         .and_then(|row| at(&params["col"], &row.cells));
     if let Some(cell) = cell {
-        let mut keys = cell.sources.iter().filter_map(|source| source.breakdown.as_deref());
-        if let (Some(key), None) = (keys.next(), keys.next()) {
-            write_steps(&lists, &mut answer, key);
-            write_table(&lists, &mut answer, key);
-        }
+        write_parts(&lists, &mut answer);
         mark_tables(&lists, &mut answer, &cell.sources);
     }
     Ok(answer)
 }
 
 fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
-    if params["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
+    if params["actor"] == "minion" || answer["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
         return Ok(answer);
     }
     let view = engine.sidebar_view()?;
     let lists = Lists { engine, base: &view.base, actor: &view.outputs.player };
-    if let Some(key) = params["stat"].as_str() {
-        write_steps(&lists, &mut answer, key);
-        write_table(&lists, &mut answer, key);
-    }
+    write_parts(&lists, &mut answer);
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
     let cells = grid.sections.iter().flat_map(|section| &section.parts).flat_map(|part| &part.rows).flat_map(|row| &row.cells);
     let sources: Vec<CalcSource> = cells.flat_map(|cell| &cell.sources).cloned().collect();
@@ -74,29 +67,19 @@ fn is_modifier_table(section: &Value) -> bool {
     section["type"] == "table" && section["cols"][0]["key"] == "displayValue"
 }
 
-fn write_steps(lists: &Lists, answer: &mut Value, key: &str) {
-    let mut texts = answer["sections"].as_array_mut().into_iter().flatten().filter(|section| section["type"] == "text");
-    let (Some(text), None) = (texts.next(), texts.next()) else { return };
-    if let Some(lines) = steps(lists, key) {
-        text["lines"] = json!(lines);
-        text["native"] = json!(true);
-    }
-}
-
-fn write_table(lists: &Lists, answer: &mut Value, key: &str) {
-    let sections = || answer["sections"].as_array().into_iter().flatten();
-    let one_table = sections().filter(|section| section["type"] == "table" && !is_modifier_table(section)).count() == 1;
-    for section in answer["sections"].as_array_mut().into_iter().flatten() {
-        if section["type"] == "radius" {
-            if let Some(radius) = tables::radius(lists, key) {
-                section["radius"] = json!(radius);
-                section["native"] = json!(true);
-            }
-        } else if one_table && section["type"] == "table" && !is_modifier_table(section) {
-            if let Some(rows) = tables::rows(lists, key) {
-                section["rows"] = json!(rows);
-                section["native"] = json!(true);
-            }
+/// PoB says for each part which number it explains.
+fn write_parts(lists: &Lists, answer: &mut Value) {
+    for section in answer["sections"].as_array_mut().into_iter().flatten().filter(|section| !is_modifier_table(section)) {
+        let Some(key) = section["breakdown"].as_str() else { continue };
+        let (field, value) = match section["type"].as_str() {
+            Some("text") => ("lines", steps(lists, key).map(|lines| json!(lines))),
+            Some("table") => ("rows", tables::rows(lists, key).map(|rows| json!(rows))),
+            Some("radius") => ("radius", tables::radius(lists, key).map(|radius| json!(radius))),
+            _ => continue,
+        };
+        if let Some(value) = value {
+            section[field] = value;
+            section["native"] = json!(true);
         }
     }
 }
@@ -293,6 +276,15 @@ impl Lists<'_> {
         let rows = self.of_character(name, ModType::Base)?;
         let from = |wanted: fn(u32) -> bool| rows.iter().filter(|row| wanted(row.source)).map(|row| row.value).sum();
         Some([from(is_passive), from(is_item), from(is_skill)])
+    }
+
+    pub(super) fn configured_choice(&self, input: &str) -> Option<String> {
+        let build = self.engine.current_build().ok()?;
+        let config = build.active_config_set_ref()?;
+        match config.inputs.get(input).or_else(|| config.placeholders.get(input))? {
+            redux_core::ConfigValue::String(choice) => Some(choice.clone()),
+            _ => None,
+        }
     }
 
     pub(super) fn is_configured(&self, input: &str) -> bool {

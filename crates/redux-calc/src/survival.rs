@@ -1,5 +1,5 @@
 use redux_core::Game;
-use redux_mods::{Ally, ALLIES};
+use redux_mods::{Ally, Drain, DrainSteps, Drained, MaxHitSteps, PoolLevels, ALLIES};
 
 pub const DAMAGE_TYPES: usize = 5;
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -166,6 +166,30 @@ impl Batch {
     }
 }
 
+trait Tally {
+    fn lost(&mut self, _kind: usize, _from: Drained, _amount: f64) {}
+    fn lost_ally(&mut self, _kind: usize, _ally: usize, _amount: f64) {}
+}
+
+struct NoTally;
+
+impl Tally for NoTally {}
+
+impl Tally for Drain {
+    fn lost(&mut self, kind: usize, from: Drained, amount: f64) {
+        self.lost[kind][from as usize] += amount;
+    }
+
+    fn lost_ally(&mut self, kind: usize, ally: usize, amount: f64) {
+        self.lost_allies[kind][ally] += amount;
+    }
+}
+
+/// PoB leaves out a pool that lost less than one point.
+fn noted(used: f64, lost: f64) -> f64 {
+    if used >= 1.0 { lost } else { 0.0 }
+}
+
 fn is_elemental(kind: usize) -> bool {
     matches!(kind, LIGHTNING | COLD | FIRE)
 }
@@ -248,32 +272,37 @@ impl Survival {
         })
     }
 
-    fn drain_guards(&self, pools: &mut Pools, kind: usize, mut damage: f64) -> f64 {
-        for (left, ally) in pools.allies.iter_mut().zip(&self.allies).filter(|(left, _)| **left > 0.0) {
+    fn drain_guards<T: Tally>(&self, pools: &mut Pools, kind: usize, mut damage: f64, tally: &mut T) -> f64 {
+        for (at, (left, ally)) in pools.allies.iter_mut().zip(&self.allies).enumerate().filter(|(_, (left, _))| **left > 0.0) {
             let used = (damage * ally.share).min(*left);
+            tally.lost_ally(kind, at, noted(used, used));
             *left = self.floor(*left - used);
             damage -= used;
         }
         let used = damage.min(pools.typed_aegis[kind]);
         pools.typed_aegis[kind] -= used;
+        tally.lost(kind, Drained::TypedAegis, noted(used, used));
         damage -= used;
         if is_elemental(kind) {
             let used = damage.min(pools.elemental_aegis);
             pools.elemental_aegis -= used;
+            tally.lost(kind, Drained::ElementalAegis, noted(used, used));
             damage -= used;
         }
         let used = damage.min(pools.shared_aegis);
         pools.shared_aegis -= used;
+        tally.lost(kind, Drained::SharedAegis, noted(used, used));
         damage -= used;
         if pools.guard > 0.0 {
             let used = (damage * self.guard_rate).min(pools.guard);
             pools.guard = self.floor(pools.guard - used);
+            tally.lost(kind, Drained::Guard, noted(used, used));
             damage -= used;
         }
         damage
     }
 
-    fn prevent_loss(&self, pools: &mut Pools, mut damage: f64) -> f64 {
+    fn prevent_loss<T: Tally>(&self, pools: &mut Pools, kind: usize, mut damage: f64, tally: &mut T) -> f64 {
         if !self.prevents_loss() {
             return damage;
         }
@@ -290,19 +319,24 @@ impl Survival {
         }
         // Survival depends on the last bit of leftover life, so the rounding order has to match PoB's.
         if self.loss_prevented_below_half_pct <= 0.0 {
+            tally.lost(kind, Drained::LossPrevented, damage * self.loss_prevented_pct / 100.0);
             return damage - damage * self.loss_prevented_pct / 100.0;
         }
         let split = damage.min(above_pool);
         pools.life -= split * kept;
         damage -= split;
+        tally.lost(kind, Drained::Life, split * kept);
+        tally.lost(kind, Drained::LossPrevented, split * prevented);
         if pools.life <= half {
+            tally.lost(kind, Drained::LossPrevented, damage * prevented);
             damage -= damage * prevented;
+            tally.lost(kind, Drained::LossPreventedBelowHalf, damage * below_prevented);
             damage -= damage * below_prevented;
         }
         damage
     }
 
-    fn reduce_poe1(&self, mut pools: Pools, damage: &PerType) -> Pools {
+    fn reduce_poe1<T: Tally>(&self, mut pools: Pools, damage: &PerType, tally: &mut T) -> Pools {
         let ward_before = pools.ward;
         let total: f64 = damage.iter().sum();
         let hit_pool = self.life_hit_pool(pools.life);
@@ -331,17 +365,19 @@ impl Survival {
         }
         for i in (0..DAMAGE_TYPES).filter(|&i| damage[i] > 0.0) {
             let (share, bypass) = (self.types[i].mana_share, self.types[i].es_bypass);
-            let mut left = self.drain_guards(&mut pools, i, damage[i].ceil());
+            let mut left = self.drain_guards(&mut pools, i, damage[i].ceil(), tally);
             if pools.ward > 0.0 && total >= ward_before * self.ward_ignored_below {
                 let used = (left * (1.0 - self.ward_bypass)).min(pools.ward);
                 pools.ward -= used;
                 left -= used * pools.ward_active;
+                tally.lost(i, Drained::Ward, noted(used * pools.ward_active, used * pools.ward_active));
             }
             if pools.energy_shield > 0.0 && !self.es_protects_mana && bypass < 1.0 {
                 let used = (left * (1.0 - bypass)).min(es_left[i]);
                 es_left.iter_mut().for_each(|pool| *pool = (*pool - used).max(0.0));
                 pools.energy_shield -= used;
                 left -= used;
+                tally.lost(i, Drained::EnergyShield, noted(used, used));
             }
             if share > 0.0 {
                 let mut to_mana = (left * share).ceil();
@@ -351,16 +387,20 @@ impl Survival {
                     pools.energy_shield -= used;
                     left -= used;
                     to_mana -= used;
+                    tally.lost(i, Drained::EnergyShield, noted(used, used));
                 }
                 let used = to_mana.min(mana_left[i]).ceil();
                 mana_left.iter_mut().for_each(|pool| *pool = (*pool - used).max(0.0).floor());
                 pools.mana -= used;
                 left -= used;
+                tally.lost(i, Drained::Mana, noted(used, used));
             }
-            left = self.prevent_loss(&mut pools, left);
+            left = self.prevent_loss(&mut pools, i, left, tally);
             let used = left.min(pools.life.max(0.0));
             pools.life -= used;
             pools.overkill += left - used;
+            tally.lost(i, Drained::Life, used);
+            tally.lost(i, Drained::Overkill, noted(left - used, left - used));
         }
         let lowest = |values: &PerType| {
             let low = values.iter().copied().fold(f64::INFINITY, f64::min);
@@ -379,11 +419,11 @@ impl Survival {
         pools
     }
 
-    fn reduce_poe2(&self, mut pools: Pools, damage: &PerType) -> Pools {
+    fn reduce_poe2<T: Tally>(&self, mut pools: Pools, damage: &PerType, tally: &mut T) -> Pools {
         let mana_first = self.mana_before_life && pools.mana > pools.life;
         let mut left = [0.0; DAMAGE_TYPES];
         for i in (0..DAMAGE_TYPES).filter(|&i| damage[i] > 0.0) {
-            left[i] = self.drain_guards(&mut pools, i, damage[i]);
+            left[i] = self.drain_guards(&mut pools, i, damage[i], tally);
         }
         let mut mana_left = f64::INFINITY;
         let mut es_left = f64::INFINITY;
@@ -403,6 +443,8 @@ impl Survival {
                 pools.energy_shield -= used * (1.0 - bypass) * es_cost;
                 es_left = es_left.min(pools.energy_shield);
                 damage -= used;
+                tally.lost(i, Drained::EnergyShield, noted(used, used * (1.0 - bypass) * es_cost));
+                tally.lost(i, Drained::EternalLife, noted(used, used * bypass));
             } else if pools.energy_shield > 0.0 && bypass < 1.0 {
                 let behind = mana_pool + hit_pool;
                 let pool = if bypass > 0.0 {
@@ -414,17 +456,19 @@ impl Survival {
                 es_left = es_left.min(pool - used * es_cost);
                 pools.energy_shield -= used * es_cost;
                 damage -= used;
+                tally.lost(i, Drained::EnergyShield, noted(used, used * es_cost));
             }
             if share > 0.0 && pools.mana > 0.0 {
                 let used = (damage * share).min(mana_pool);
                 mana_left = mana_left.min(mana_pool - used);
                 pools.mana -= used;
                 damage -= used;
+                tally.lost(i, Drained::Mana, noted(used, used));
             } else {
                 mana_left = 0.0;
             }
             let overkill = pools.overkill;
-            damage = self.prevent_loss(&mut pools, damage);
+            damage = self.prevent_loss(&mut pools, i, damage, tally);
             let excess = pools.overkill - overkill;
             if self.ward_bypass <= 0.0 && pools.life > 0.0 && pools.ward > 0.0 && excess > 0.0 {
                 let to_ward = (damage - (pools.life - 1.0)).max(0.0) + excess;
@@ -435,18 +479,22 @@ impl Survival {
                 let used = damage.min(pools.life - 1.0);
                 pools.life -= used;
                 damage -= used;
+                tally.lost(i, Drained::Life, used.max(0.0));
                 if self.ward_bypass <= 0.0 {
                     let used = damage.min(pools.ward);
                     pools.ward -= used;
                     damage -= used;
+                    tally.lost(i, Drained::Ward, noted(used, used));
                 }
                 if damage > 0.0 {
                     let used = damage.min(pools.life);
                     pools.life -= used;
                     damage -= used;
+                    tally.lost(i, Drained::Life, used.max(0.0));
                 }
             }
             pools.overkill += damage;
+            tally.lost(i, Drained::Overkill, noted(pools.overkill - overkill, pools.overkill - overkill));
         }
         let finite = |value: f64| if value.is_finite() { value } else { 0.0 };
         let ward = if self.ward_bypass <= 0.0 { pools.ward } else { 0.0 };
@@ -454,11 +502,56 @@ impl Survival {
         pools
     }
 
-    fn reduce(&self, mut pools: Pools, damage: &PerType) -> Pools {
+    fn levels(pools: &Pools) -> PoolLevels {
+        PoolLevels {
+            allies: pools.allies,
+            typed_aegis: pools.typed_aegis,
+            elemental_aegis: pools.elemental_aegis,
+            shared_aegis: pools.shared_aegis,
+            guard: pools.guard,
+            ward: pools.ward,
+            energy_shield: pools.energy_shield,
+            mana: pools.mana,
+            life: pools.life,
+        }
+    }
+
+    fn drain(&self, taken: PerType) -> Drain {
+        let mut drain = Drain { taken, ..Drain::default() };
+        let after = self.reduce_with(self.fresh(), &taken, &mut drain);
+        Drain { left: Self::levels(&after), overkill: after.overkill, ..drain }
+    }
+
+    /// How the configured hit and the largest survivable hits (in PoB's rounding) empty the pools.
+    pub fn drain_steps(&self, max_hits: PerType) -> DrainSteps {
+        let pools: PerType = std::array::from_fn(|i| self.total_hit_pool(i));
+        let max_hits = std::array::from_fn(|source| {
+            let (hit, kind) = (max_hits[source], &self.types[source]);
+            hit.is_finite().then(|| MaxHitSteps {
+                hit,
+                enemy_multiplier: kind.enemy_mult,
+                taken_as: kind.taken_as,
+                pools,
+                approximate: kind.taken_as.iter().any(|&share| share > 0.0 && share != 1.0),
+                drain: self.drain(self.taken_from(source, hit * kind.enemy_mult)),
+            })
+        });
+        let mut full = Self::levels(&self.fresh());
+        for (life, ally) in full.allies.iter_mut().zip(&self.allies).filter(|(_, ally)| self.game == Game::Poe1 && ally.share <= 0.0) {
+            *life = ally.share;
+        }
+        DrainSteps { full, enemy_hit: self.drain(self.configured_hit()), max_hits }
+    }
+
+    fn reduce(&self, pools: Pools, damage: &PerType) -> Pools {
+        self.reduce_with(pools, damage, &mut NoTally)
+    }
+
+    fn reduce_with<T: Tally>(&self, mut pools: Pools, damage: &PerType, tally: &mut T) -> Pools {
         pools.overkill = 0.0;
         let mut after = match self.game {
-            Game::Poe1 => self.reduce_poe1(pools, damage),
-            Game::Poe2 => self.reduce_poe2(pools, damage),
+            Game::Poe1 => self.reduce_poe1(pools, damage, tally),
+            Game::Poe2 => self.reduce_poe2(pools, damage, tally),
         };
         if after.life.abs() < ROUNDING_RESIDUE {
             after.life = 0.0;

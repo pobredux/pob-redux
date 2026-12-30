@@ -7,10 +7,31 @@ use crate::skill_scope::{accepted_supports, SupportGem, best_of_each, compatible
 
 const MATCHING_SOCKET_QUALITY: f64 = 10.0;
 
+/// Where the levels or the quality of a gem come from.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct GemParts {
+    pub own: f64,
+    pub item: f64,
+    pub global: f64,
+    pub support: f64,
+    pub corruption: f64,
+    pub socket: f64,
+}
+
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct GemRank {
     pub level: u32,
     pub quality: GemQuality,
+    pub level_parts: GemParts,
+    pub quality_parts: GemParts,
+}
+
+impl GemRank {
+    fn new(level: u32, quality: impl Into<GemQuality>) -> Self {
+        let quality = quality.into();
+        let own = |own: u32| GemParts { own: own.into(), ..GemParts::default() };
+        Self { level, quality, level_parts: own(level), quality_parts: own(quality.percent) }
+    }
 }
 
 pub(crate) struct WeaponSetContext {
@@ -179,18 +200,15 @@ impl<'a> GemRanker<'a> {
         let info = self.gem_info(gem, eff);
         let store = mod_db.overlay(&[]);
         if eff.mercenary {
-            return GemRank { level: gem.level, quality: 0.into() };
+            return GemRank::new(gem.level, 0);
         }
         if gem.imbued {
-            return GemRank {
-                level: gem.level,
-                quality: GemQuality {
-                    percent: 0,
-                    extra_effect: store.flag(self.parser.stats.extra_quality_effect, ctx),
-                },
-            };
+            let extra_effect = store.flag(self.parser.stats.extra_quality_effect, ctx);
+            return GemRank::new(gem.level, GemQuality { percent: 0, extra_effect });
         }
         let (level, quality) = self.granted_rank(gem, eff, ctx).unwrap_or((gem.level, gem.quality));
+        let mut parts = GemRank::new(level, quality);
+        parts.level_parts.corruption = f64::from(gem.corrupt_level);
         let mut level = f64::from(level) + f64::from(gem.corrupt_level);
         let mut quality = f64::from(quality);
         let granted = |property: &&GemProperty| !mod_db.slice(property.stat).is_empty();
@@ -205,6 +223,9 @@ impl<'a> GemRanker<'a> {
                 _ => {}
             }
         }
+        parts.level_parts.global = level - parts.level_parts.own - parts.level_parts.corruption;
+        parts.quality_parts.global = quality - parts.quality_parts.own;
+        let before_item = [level, quality];
         if let Some(item) = self.item(gem) {
             for line in item.all_mod_lines() {
                 let lower = line.text.trim().to_ascii_lowercase();
@@ -243,15 +264,19 @@ impl<'a> GemRanker<'a> {
             if self.build.game == Game::Poe1 {
                 let (levels, qualities) = self.socket_colour_bonus(gem, item);
                 level += levels;
-                quality += qualities + self.socket_quality(gem, eff, item);
+                parts.quality_parts.socket = self.socket_quality(gem, eff, item);
+                quality += qualities + parts.quality_parts.socket;
             }
         }
+        parts.level_parts.item = level - before_item[0];
+        parts.quality_parts.item = quality - before_item[1] - parts.quality_parts.socket;
         GemRank {
             level: level_in_range(eff, level.clamp(1.0, 40.0).round() as u32),
             quality: GemQuality {
                 percent: quality.max(0.0) as u32,
                 extra_effect: store.flag(self.parser.stats.extra_quality_effect, ctx),
             },
+            ..parts
         }
     }
 
@@ -264,7 +289,7 @@ impl<'a> GemRanker<'a> {
         let accepted = accepted_supports(self.build.game, eff, &linked).split_off(supports.len());
         for ((level, sup), accepted) in granted.into_iter().zip(accepted) {
             if accepted && !supports.iter().any(|own| own.eff.id == sup.id) {
-                supports.push(SupportGem { eff: sup, rank: GemRank { level, quality: 0.into() } });
+                supports.push(SupportGem { eff: sup, rank: GemRank::new(level, 0) });
             }
         }
     }
@@ -336,6 +361,8 @@ impl<'a> GemRanker<'a> {
                 }
             }
         }
+        rank.level_parts.support = level;
+        rank.quality_parts.support = quality;
         rank.level = level_in_range(eff, (rank.level as f64 + level).clamp(1.0, 40.0).round() as u32);
         rank.quality.percent = (f64::from(rank.quality.percent) + quality).max(0.0) as u32;
         rank

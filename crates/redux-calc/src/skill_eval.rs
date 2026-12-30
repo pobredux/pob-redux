@@ -1,4 +1,4 @@
-use crate::gem_level::{highest_level_at, GemRank, GemRanker, WeaponSetContext};
+use crate::gem_level::{highest_level_at, GemParts, GemRank, GemRanker, WeaponSetContext};
 use rustc_hash::FxHashMap;
 use redux_core::{Build, Game, Item};
 use redux_data::{
@@ -3769,14 +3769,20 @@ pub(crate) fn resolve_main_active_skill(
     let GemRank {
         level: eff_level,
         quality: mut eff_quality,
+        mut level_parts,
+        mut quality_parts,
     } = ranker.supported_rank(main_gem, chosen.inherits_level_of.unwrap_or(main_eff), ctx, mod_db);
     if let Some(support) = chosen.granted_by {
         eff_quality.percent = eff_quality.percent.saturating_sub(main_gem.quality) + support.quality;
+        quality_parts.own += f64::from(support.quality) - f64::from(main_gem.quality);
     }
     let eff_level = match chosen.inherits_level_of {
         Some(_) => inherited_level(main_gem, eff_level),
         None => eff_level,
     };
+    if chosen.inherits_level_of.is_some() {
+        level_parts = GemParts { own: eff_level.into(), ..GemParts::default() };
+    }
     let picked_ss = main_gem.stat_sets.iter().find(|(effect, _)| *effect == main_eff.id).map(|(_, index)| *index);
     let chosen_ss = picked_ss.unwrap_or_else(|| main_eff.default_stat_set());
     let actor = if link.summoner.is_some() { ActorLevel::minion(build.level) } else { build.level.into() };
@@ -4307,6 +4313,8 @@ pub(crate) fn resolve_main_active_skill(
         skill_id: main_eff.rule_id().to_string(),
         gem_level: eff_level,
         gem_quality: eff_quality.percent,
+        gem_level_parts: level_parts,
+        gem_quality_parts: quality_parts,
         is_attack,
         is_spell,
         flags,
@@ -4339,6 +4347,7 @@ pub(crate) fn resolve_main_active_skill(
             && !main_eff.has_skill_type("RemoteMined")
             && !main_eff.has_skill_type("Banner"),
         damage_effectiveness: lvl_row.as_ref().and_then(|l| l.damage_effectiveness).unwrap_or(1.0),
+        weapon_multiplier: 1.0,
         base_crit_chance: lvl_row.as_ref().and_then(|l| l.crit_chance).unwrap_or(0.0),
         base_speed: if flags.contains(ModFlags::MINE) {
             1.0 / 0.30
@@ -4362,6 +4371,7 @@ pub(crate) fn resolve_main_active_skill(
         single_poison: averaged || show_average || averaged_by_support,
         warcry_max,
         cooldown,
+        lists_cooldown: lvl_row.as_ref().is_some_and(|row| row.cooldown.is_some()),
         stored_uses: lvl_row.as_ref().and_then(|l| l.stored_uses).unwrap_or(1.0),
         trigger_rate,
         meta_trigger,
@@ -4413,6 +4423,7 @@ pub(crate) fn resolve_main_active_skill(
         is_brand,
         energy_blade_share: 0.0,
         weapon_added: Default::default(),
+        corpse_damage: [0.0; 5],
         own_interval: 0.0,
         brand_base_freq,
         never_repeats: typed_any(&["Instant", "Triggered", "Retaliation", "NonRepeatable"]),
@@ -4473,6 +4484,7 @@ pub(crate) fn resolve_main_active_skill(
                 explosion.map(|permyriad| permyriad / -10_000.0)
             })
             .unwrap_or(1.0);
+        sk.weapon_multiplier = base_mult;
         let attack_effectiveness = match build.game {
             Game::Poe1 => lvl_row.as_ref().and_then(|l| l.damage_effectiveness).unwrap_or(1.0),
             Game::Poe2 => base_mult,
@@ -4553,8 +4565,10 @@ pub(crate) fn resolve_main_active_skill(
                 w.fire_max = base(s.facebreaker_fire_max);
             }
             let hollow_palm = parser.cond_id("HollowPalm").is_some_and(|c| ctx.condition(c));
+            let mut palm_damage = [0.0; 2];
             if hollow_palm && main_eff.weapon_types.iter().any(|t| t == "Quarterstaff") {
                 let (min, max) = rules.hollow_palm_damage(eff_level);
+                palm_damage = [min, max];
                 w.phys_min += min;
                 w.phys_max += max;
             }
@@ -4572,6 +4586,7 @@ pub(crate) fn resolve_main_active_skill(
                     (rate * as_mult).max(0.05)
                 }
             };
+            sk.weapon_added[0] = palm_damage.map(|amount| amount * base_mult);
             sk.base_phys_min = w.phys_min * base_mult;
             sk.base_phys_max = w.phys_max * base_mult;
             sk.base_fire_min = w.fire_min * base_mult;
@@ -4831,6 +4846,7 @@ pub(crate) fn resolve_main_active_skill(
             .or_else(|| skill_data.get("selfFireExplosionLifeMultiplier"));
         let life = config_number(build, "detonateDeadCorpseLife").unwrap_or(rules.monster_life(combat.enemy_level));
         let added = life * share.copied().unwrap_or(0.0);
+        let own = base_hit(&sk);
         let (min, max) = match (main_eff.rule_id(), build.game) {
             ("CorpseCloudPlayer" | "CorpsewadeCorpseCloudPlayer", _) => (&mut sk.base_chaos_min, &mut sk.base_chaos_max),
             ("TriggeredLightningDetonateDeadPlayer", _) => (&mut sk.base_lightning_min, &mut sk.base_lightning_max),
@@ -4840,6 +4856,7 @@ pub(crate) fn resolve_main_active_skill(
         };
         *min += added;
         *max += added;
+        sk.corpse_damage = std::array::from_fn(|kind| base_hit(&sk)[kind][0] - own[kind][0]);
     }
     if let (Some(per_pillar), Some(limit)) =
         (stat_vals.get("earthshatter_damage_+%_final_per_spike"), stat_vals.get("spike_slam_max_spikes"))
@@ -4983,6 +5000,7 @@ pub(crate) fn resolve_main_active_skill(
         if let Some(added) = row.as_ref().and_then(|row| row.cooldown).filter(|_| build.game == Game::Poe2) {
             sk.cooldown_from_supports |= sk.cooldown <= 0.0;
             sk.cooldown += added;
+            sk.lists_cooldown = true;
             sk.stored_uses = row.as_ref().and_then(|row| row.stored_uses).unwrap_or(sk.stored_uses);
         }
         sk.cost_multiplier *= 1.0 + row.and_then(|row| row.mana_multiplier).unwrap_or(0.0) / 100.0;

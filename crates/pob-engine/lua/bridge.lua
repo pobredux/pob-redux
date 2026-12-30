@@ -2259,9 +2259,13 @@ local function breakdownSections(ctl)
 		end
 	end
 	local sections = array({})
+	local function add(s, section)
+		section.breakdown = s.breakdown
+		sections[#sections + 1] = section
+	end
 	for _, s in ipairs(ctl.sectionList or {}) do
 		if s.type == "TEXT" then
-			sections[#sections + 1] = { type = "text", size = s.textSize or 16, lines = strArray(s.lines) }
+			add(s, { type = "text", size = s.textSize or 16, lines = strArray(s.lines) })
 		elseif s.type == "TABLE" then
 			local cols = array({})
 			for _, c in ipairs(s.colList) do
@@ -2278,12 +2282,26 @@ local function breakdownSections(ctl)
 				rows[#rows + 1] = rr
 				links[#links + 1] = rowLink(r, i - 1)
 			end
-			sections[#sections + 1] = { type = "table", label = opt(s.label), footer = opt(s.footer), cols = cols, rows = rows, links = links }
+			add(s, { type = "table", label = opt(s.label), footer = opt(s.footer), cols = cols, rows = rows, links = links })
 		elseif s.type == "RADIUS" then
-			sections[#sections + 1] = { type = "radius", radius = s.radius }
+			add(s, { type = "radius", radius = s.radius })
 		end
 	end
 	return sections
+end
+
+-- Marks each section with the output its breakdown explains.
+function M._nc.breakdownControl()
+	local ctl = build.controls.breakdown
+	if not rawget(ctl, "AddBreakdownSection") then
+		local add = ctl.AddBreakdownSection
+		ctl.AddBreakdownSection = function(self, data)
+			local first = #self.sectionList + 1
+			add(self, data)
+			for i = first, #self.sectionList do self.sectionList[i].breakdown = data.breakdown end
+		end
+	end
+	return ctl
 end
 
 -- Breakdown popup for one sidebar row, via Build's own breakdown control
@@ -2293,11 +2311,11 @@ local function lineBreakdown(line)
 		return { sections = array({}), rev = M._revision.now() }
 	end
 	local displayData = build:GetSidebarBreakdown(line.breakdown, line.modNames, line.ignoredSections, line.actorName)
-	local ctl = build.controls.breakdown
+	local ctl = M._nc.breakdownControl()
 	ctl:SetBreakdownData(displayData, false, line.actorName == "minion" and "minion" or nil)
 	local sections = breakdownSections(ctl)
 	ctl:SetBreakdownData()
-	return { sections = sections, rev = M._revision.now() }
+	return { sections = sections, actor = line.actorName, rev = M._revision.now() }
 end
 
 M.sidebar_breakdown = function(p)
@@ -2611,7 +2629,7 @@ M.calc_cell_breakdown = function(p)
 	local rowData = subSec and subSec.data[tonumber(p.row) or -1]
 	local colData = rowData and rowData[tonumber(p.col) or -1]
 	if not colData then error("unknown calc cell", 0) end
-	local ctl = build.controls.breakdown
+	local ctl = M._nc.breakdownControl()
 	local ok, sections = pcall(function()
 		ctl:SetBreakdownData(colData, false, p.actor == "minion" and "minion" or nil)
 		return breakdownSections(ctl)
