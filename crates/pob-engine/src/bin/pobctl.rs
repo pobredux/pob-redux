@@ -176,6 +176,9 @@ enum Cmd {
         /// Write every difference here, one JSON line each.
         #[arg(long)]
         out: Option<PathBuf>,
+        /// Write every number and popup part PoB still answers here, one JSON line each.
+        #[arg(long)]
+        left: Option<PathBuf>,
         /// Settle each difference with the answer PoB writes after really making the change.
         #[arg(long)]
         real: bool,
@@ -688,6 +691,7 @@ struct NativeCheckOpts {
     full: bool,
     every_cell: bool,
     out: Option<PathBuf>,
+    left: Option<PathBuf>,
     items: Option<String>,
     real: bool,
     audit: bool,
@@ -828,9 +832,30 @@ fn count_native(answer: &Value, coverage: &mut Coverage) {
     }
 }
 
+/// Every number and popup part without a native answer, named by its place in the answer.
+fn list_left(answer: &Value, path: &str, id: &str, left: &mut Vec<Value>) {
+    let mut names = Vec::new();
+    let mut counted = Coverage::new();
+    if let Value::Object(fields) = answer {
+        let whole = json!(fields.iter().filter(|(name, _)| !["sections", "subSections", "rows", "cells"].contains(&name.as_str())).collect::<std::collections::BTreeMap<_, _>>());
+        count_native(&whole, &mut counted);
+        if counted.values().any(|[native, all]| native < all) {
+            left.push(json!({ "id": id, "path": path, "part": answer }));
+        }
+        names.extend(fields.iter());
+    }
+    for (name, value) in names {
+        for (at, item) in value.as_array().into_iter().flatten().enumerate().filter(|(_, item)| item.is_object()) {
+            let place = item["index"].as_u64().unwrap_or(at as u64);
+            let label = item["label"].as_str().map(strip).unwrap_or_default();
+            list_left(item, &format!("{path}/{name}:{place}{label}"), id, left);
+        }
+    }
+}
+
 /// The parameters of `calc_cell_breakdown` for every cell on the Calcs tab that has one.
 /// The cells with a popup as (path, params).
-fn shown_cells(tab: &Value) -> Vec<(String, Value)> {
+fn shown_cells(tab: &Value, actor: &Value) -> Vec<(String, Value)> {
     let list = |v: &Value, key: &str| v[key].as_array().cloned().unwrap_or_default();
     let mut cells = Vec::new();
     for section in list(tab, "sections") {
@@ -838,7 +863,7 @@ fn shown_cells(tab: &Value) -> Vec<(String, Value)> {
             for row in list(&sub, "rows") {
                 for cell in list(&row, "cells").iter().filter(|cell| cell["hasBreakdown"] == true) {
                     let path = format!("{}/{}/{}/{}", section["index"], sub["index"], row["index"], cell["index"]);
-                    cells.push((path, json!({ "section": section["index"], "sub": sub["index"], "row": row["index"], "col": cell["index"] })));
+                    cells.push((path, json!({ "section": section["index"], "sub": sub["index"], "row": row["index"], "col": cell["index"], "actor": actor })));
                 }
             }
         }
@@ -906,6 +931,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
         diffs: Vec<(String, Value, Value, Value)>,
         error: Option<String>,
         coverage: Coverage,
+        left: Vec<Value>,
         settled: usize,
         unsettled: usize,
         pob_ms: f64,
@@ -934,7 +960,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                 let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let mut params = vec![(String::new(), o.params.clone())];
-                    let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, coverage: Coverage::new(), settled: 0, unsettled: 0, pob_ms: 0.0, both_ms: 0.0 };
+                    let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, coverage: Coverage::new(), left: Vec::new(), settled: 0, unsettled: 0, pob_ms: 0.0, both_ms: 0.0 };
                     // A swap that PoB could not undo breaks the first load after it.
                     let loaded = load_stage(&engine, stage, &corpus_dir).or_else(|_| load_stage(&engine, stage, &corpus_dir));
                     if let Some(items) = &o.items {
@@ -950,7 +976,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                         params.clear();
                     } else if o.every_cell {
                         match ask("calc_sections", &o.params) {
-                            Ok(tab) => params = shown_cells(&tab),
+                            Ok(tab) => params = shown_cells(&tab, &o.params["actor"]),
                             Err(e) => {
                                 row.error = Some(e.to_string());
                                 params.clear();
@@ -983,6 +1009,9 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                             Ok(mut native) => {
                                 sort_table_rows(&mut native);
                                 count_native(&native, &mut row.coverage);
+                                if o.left.is_some() {
+                                    list_left(&native, &path, &row.id, &mut row.left);
+                                }
                                 let mut diffs = Vec::new();
                                 answer_diff(&path, &pob, &native, o.tolerance, &mut diffs);
                                 let mut left = Vec::new();
@@ -1035,6 +1064,10 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
             .iter()
             .flat_map(|r| r.diffs.iter().map(move |(at, pob, native, real)| format!("{}\n", json!({ "id": r.id, "path": at, "pob": pob, "native": native, "real": real }))))
             .collect();
+        std::fs::write(path, lines).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?;
+    }
+    if let Some(path) = &o.left {
+        let lines: String = rows.iter().flat_map(|r| &r.left).map(|part| format!("{part}\n")).collect();
         std::fs::write(path, lines).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?;
     }
     let mut paths = std::collections::BTreeMap::<&str, (usize, Vec<Value>)>::new();
@@ -1848,7 +1881,7 @@ fn main() {
             };
             Some(swap_check_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, items, real, audit } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, left, items, real, audit } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1861,6 +1894,7 @@ fn main() {
                 full: *full,
                 every_cell: *every_cell,
                 out: out.clone(),
+                left: left.clone(),
                 items: items.clone(),
                 real: *real,
                 audit: *audit,
