@@ -4142,7 +4142,7 @@ pub(crate) fn resolve_main_active_skill(
     };
     let unusable = (build.game == Game::Poe2 || main_eff.mercenary || !main_eff.is_minion())
         && hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
-    for name in recent_use_conditions(build.game, main_eff, flags, is_attack, is_spell, never_used, gains_glory, fake_hit_ailment.is_some()) {
+    for name in recent_use_conditions(build.game, main_eff, flags, [is_attack, is_spell], never_used, gains_glory, fake_hit_ailment.is_some()) {
         if name == "UsedMinionSkillRecently" && is_triggered || unusable && NEEDS_A_USABLE_SKILL.contains(&name) {
             continue;
         }
@@ -5810,8 +5810,7 @@ fn recent_use_conditions(
     game: Game,
     eff: &GrantedEffectDef,
     flags: ModFlags,
-    is_attack: bool,
-    is_spell: bool,
+    [is_attack, is_spell]: [bool; 2],
     is_triggered: bool,
     gains_glory: bool,
     fake_hit: bool,
