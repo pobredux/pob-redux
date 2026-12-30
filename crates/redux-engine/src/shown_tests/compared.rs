@@ -101,6 +101,27 @@ fn area_widens_the_radius_in_whole_units() {
 }
 
 #[test]
+fn a_channelled_skill_has_a_radius_too() {
+    let gems = gem("Blight", "Blight", 0);
+    let radius = |lines: &[&str]| number(&Sample { game: POE1, lines, gems: &gems, ..Default::default() }, "AreaOfEffectRadiusMetres");
+    let (Some(plain), Some(wider)) = (radius(&[]), radius(&["44% increased Area of Effect"])) else { return };
+    near(wider, (plain * 10.0 * 1.2 + 1e-9).floor() / 10.0);
+}
+
+#[test]
+fn only_a_spell_repeats_within_its_burst() {
+    let hits = |skill: &str, support: &str, item: &str| {
+        let gems = [gem(skill, skill, 0), gem(support, support, 0).replace(&format!("SkillGem{support}"), item)].concat();
+        number(&Sample { game: POE1, gems: &gems, ..Default::default() }, "AverageBurstHits")
+    };
+    let spell = hits("Fireball", "SupportSpellEcho", "SupportGemMulticast");
+    let attack = hits("Cleave", "SupportMultistrike", "SupportGemMultistrike");
+    let (Some(spell), Some(attack)) = (spell, attack) else { return };
+    near(spell, 2.0);
+    near(attack, 1.0);
+}
+
+#[test]
 fn a_faster_throw_shortens_the_throwing_time_and_costs_more_each_second() {
     let gems = gem("LightningTrap", "LightningTrap", 0);
     let trap = |lines: &[&str]| Sample { game: POE1, lines, gems: &gems, ..Default::default() }.read(|engine| engine.shown_now(false).unwrap().all());

@@ -102,6 +102,15 @@ impl Compared {
         }
     }
 
+    /// PoB gives what a hit gains or what each second gains, never both.
+    fn one_of_the_gains(&mut self) {
+        for (stats, others) in [(LEECH_PER_HIT, LEECH_PER_SECOND), (LEECH_PER_SECOND, LEECH_PER_HIT)] {
+            if stats.iter().all(|stat| self.values.contains_key(stat)) {
+                self.none.extend(others);
+            }
+        }
+    }
+
     /// PoB hides a row whose stat equals another, so rounding must not part equal stats.
     fn keep_equal(&mut self) {
         let get = |c: &Self, name: &str| c.values.get(name).copied();
@@ -124,6 +133,11 @@ impl Compared {
         }
     }
 }
+
+const BRAND_RANGE_METRES: f64 = 3.0;
+
+const LEECH_PER_HIT: [&str; 3] = ["LifeLeechGainPerHit", "ManaLeechGainPerHit", "EnergyShieldLeechGainPerHit"];
+const LEECH_PER_SECOND: [&str; 3] = ["LifeLeechGainRate", "ManaLeechGainRate", "EnergyShieldLeechGainRate"];
 
 const EQUALS: &[(&str, &[&str])] = &[
     ("AverageDamage", &["TotalDPS"]),
@@ -332,6 +346,14 @@ fn burst(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
         return;
     }
     let has_seals = read.flag("HasSeals") && skill.can_rapid_fire && !read.flag("NoRepeatBonuses");
+    // PoB counts the repeats and seals of a burst for skills without a weapon only.
+    if skill.is_attack {
+        c.put("AverageBurstHits", 1.0);
+        if let Some(hit) = burst_hit(read, base, out) {
+            c.put("AverageBurstDamage", hit);
+        }
+        return;
+    }
     let repeats = repeats(read, skill);
     let hits = match (repeats > 0.0, has_seals) {
         (true, _) => 1.0 + repeats,
@@ -339,12 +361,15 @@ fn burst(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
         (false, false) => 1.0,
     };
     c.put("AverageBurstHits", hits);
-    // PoB overwrites the burst of the main hand with that of the off hand.
-    let hit = if skill.off_hand.is_some() { read.known.get("OffHand.AverageDamage") } else { Some(out.average_hit) };
-    if let Some(hit) = hit {
+    if let Some(hit) = burst_hit(read, base, out) {
         let kept = if has_seals { read.scale(&["SealRepeatPenalty"]) } else { 1.0 };
         c.put("AverageBurstDamage", hit + hit * (hits - 1.0) * kept);
     }
+}
+
+/// PoB overwrites the burst of the main hand with that of the off hand.
+fn burst_hit(read: &Character, base: &CalcedBase, out: &CalcOutput) -> Option<f64> {
+    if base.skill.off_hand.is_some() { read.known.get("OffHand.AverageDamage") } else { Some(out.average_hit) }
 }
 
 fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
@@ -352,14 +377,14 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
     if skill.radius_from_weapon {
         return;
     }
-    match (skill.radius, read.known.get("AreaOfEffectMod")) {
-        (Some(radius), Some(area)) => {
-            let percent = ((100.0 * area.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
-            c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
-        }
-        (None, _) => c.none.push("AreaOfEffectRadiusMetres"),
-        _ => {}
-    }
+    let Some(radius) = skill.radius else {
+        c.none.push("AreaOfEffectRadiusMetres");
+        return;
+    };
+    let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
+    let grown = super::skill::area_scale(1.0 + read.inc(&area) / 100.0, read.more(&area));
+    let percent = ((100.0 * grown.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
+    c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
 }
 
 fn whole(value: f64) -> f64 {
@@ -433,6 +458,7 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
         c.put("PreEffectiveCritChance", (main + off) / 2.0);
     }
     burst(&mut c, read, base, out);
+    c.one_of_the_gains();
     let dealt = if skill.show_average { out.average_hit } else { out.hit_dps };
     let stacks = out.hit_source.strongest_share.map(|share| share < 1.0);
     damage(&mut c, out, base.game, Damage { base: dealt, can_stack: stacks, shows_average: skill.show_average });
@@ -455,6 +481,13 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     costs(&mut c, read, base, out);
     area(&mut c, read, base);
     timing(&mut c, read, base, out);
+    if skill.is_brand && base.game == Game::Poe1 {
+        c.put("BrandAttachmentRangeMetre", BRAND_RANGE_METRES * read.scale(&["BrandAttachmentRange"]));
+    }
+    if base.game == Game::Poe2 && !read.flag("ManaCanOverflow") {
+        c.put("ManaOverflow", 0.0);
+        c.put("ManaWithOverflow", out.mana_unreserved);
+    }
     defences(&mut c, read, base.game, out);
     let hurts_itself = DEGEN_BASES.iter().any(|name| read.base(name) != 0.0);
     if !hurts_itself {
@@ -483,6 +516,7 @@ fn impale(c: &mut Compared, out: &CalcOutput, dealt: f64) {
 pub(super) fn compared_minion(read: &Character, base: &CalcedBase, out: &CalcOutput) -> Compared {
     let game = base.game;
     let mut c = Compared::numbers(read.known);
+    c.one_of_the_gains();
     timing(&mut c, read, base, out);
     c.put("LifeRegenRecovery", out.life_regen);
     c.put("EnergyShieldRegenRecovery", out.es_regen);

@@ -64,7 +64,7 @@ pub(super) fn skill(c: &Character, base: &CalcedBase, out: &mut Found) {
 }
 
 /// The game keeps each stage of the area as a whole percentage.
-fn area_scale(increased: f64, more: f64) -> f64 {
+pub(super) fn area_scale(increased: f64, more: f64) -> f64 {
     let whole = |value: f64| (value * 100.0).round();
     (whole(increased) * whole(more.max(0.0)) / 100.0).trunc().max(0.0) / 100.0
 }
