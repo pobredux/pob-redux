@@ -1498,7 +1498,7 @@ impl CalcedBase {
                 };
                 let lower_text = text.to_ascii_lowercase();
                 if (lower_text.ends_with(" when in main hand") && !slot.starts_with("Weapon 1"))
-                    || (lower_text.ends_with(" when in off hand") && !slot.starts_with("Weapon 2"))
+                    || ([" when in off hand", " while in off hand"].iter().any(|place| lower_text.ends_with(place)) && !slot.starts_with("Weapon 2"))
                 {
                     continue;
                 }
