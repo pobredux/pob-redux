@@ -1,6 +1,6 @@
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{AilmentSteps, DamagingAilment, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
+use redux_mods::{AilmentSteps, DamagingAilment, DrainSteps, EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
 use crate::bridge::ailment_steps::Ailment;
@@ -27,6 +27,7 @@ pub struct ActorOutputs {
     pub(crate) off_hand_inherent: Vec<InherentBonus>,
     main_hit: Option<Box<HitSteps>>,
     off_hit: Option<Box<HitSteps>>,
+    drain: Option<Box<DrainSteps>>,
     main_ailments: Vec<(DamagingAilment, AilmentSteps)>,
     off_ailments: Vec<(DamagingAilment, AilmentSteps)>,
     has_hands: bool,
@@ -41,6 +42,7 @@ impl ActorOutputs {
             inherent: recorded.inherent.clone(),
             main_hit: recorded.hit_steps.clone(),
             off_hit: recorded.off_hand.as_ref().and_then(|off| off.hit_steps.clone()),
+            drain: recorded.drain_steps.clone(),
             main_ailments: recorded.ailment_steps.clone(),
             off_ailments: recorded.off_hand.as_ref().map(|off| off.ailment_steps.clone()).unwrap_or_default(),
             has_hands: is_attack,
@@ -80,6 +82,10 @@ impl ActorOutputs {
             None if !self.has_hands => self.main_hit.as_deref(),
             _ => None,
         }
+    }
+
+    pub(crate) fn drain_steps(&self) -> Option<&DrainSteps> {
+        self.drain.as_deref()
     }
 
     pub(crate) fn ailment_steps(&self, hand: Option<&str>, ailment: DamagingAilment) -> Option<&AilmentSteps> {

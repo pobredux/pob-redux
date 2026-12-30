@@ -2383,6 +2383,9 @@ fn calculate_hand<B: BreakdownSink>(
         .map(|stat| store.sum(ModType::Base, stat, &ctx, sink).clamp(0.0, 75.0));
     let typed_avoidance = avoid_types.iter().any(|&chance| chance > 0.0);
     let configured = pools.configured_hit();
+    if B::RECORDS {
+        sink.drain_steps(pools.drain_steps([phys_max_hit, lightning_max_hit, cold_max_hit, fire_max_hit, chaos_max_hit]));
+    }
     let avoided: [f64; survival::DAMAGE_TYPES] = std::array::from_fn(|i| {
         if typed_avoidance {
             worst_rolls((avoid_types[i] + avoid_projectiles * hit_mix.projectiles()).min(75.0), worst_of)

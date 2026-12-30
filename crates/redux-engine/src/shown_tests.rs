@@ -333,3 +333,28 @@ fn a_poison_that_overlaps_itself_uses_its_better_rolls() {
         assert_eq!(seldom.last().unwrap(), "50% (averaging <= 1 applications)", "{seldom:?}");
     }
 }
+
+#[test]
+fn chaos_damage_drains_twice_as_much_energy_shield() {
+    let lines = ["+100000 to maximum Energy Shield", "+30% to Chaos Resistance"];
+    let steps = |key: &str| Sample { lines: &lines, ..Default::default() }.steps(key);
+    let (max_hit, all) = (steps("ChaosMaximumHitTaken"), steps("totalTakenHit"));
+    if max_hit.is_empty() {
+        return;
+    }
+    let used = number_before(&max_hit, "^8(used pool)");
+    let lost = max_hit.iter().find(|line| line.contains("Energy Shield")).map(|line| number_before(&[line.trim_start().to_string()], "remaining)")).unwrap();
+    let life = max_hit.iter().find(|line| line.contains("^xE05030Life ")).map(|line| number_before(&[line.trim_start().to_string()], "remaining)")).unwrap();
+    assert!((lost / 2.0 + life - used).abs() < 3.0, "{max_hit:?}");
+    assert!(all.iter().any(|line| line.contains("Energy Shield ^7(")), "{all:?}");
+}
+
+#[test]
+fn a_hit_taken_as_another_type_is_split_over_both() {
+    let lines = ["20% of Physical Damage from Hits taken as Fire Damage"];
+    let rows = Sample { lines: &lines, ..Default::default() }.read(|engine| shown_table(engine, "PhysicalMaximumHitTaken"));
+    if let Some(rows) = rows {
+        let shares: Vec<_> = rows.unwrap().iter().map(|row| row["type"].as_str().unwrap().to_string()).collect();
+        assert_eq!(shares, ["80% as Physical", "20% as Fire"]);
+    }
+}

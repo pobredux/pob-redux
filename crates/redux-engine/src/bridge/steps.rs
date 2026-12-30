@@ -4,6 +4,7 @@ use redux_mods::ModType;
 use super::ailment_steps::ailment_steps;
 use super::breakdown::Lists;
 use super::defence_steps::{defence_steps, DAMAGE_TYPES};
+use super::drain_steps::drain_steps;
 use super::hit_steps::{hit_steps, luck_lines};
 
 /// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
@@ -80,7 +81,10 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
         }
         "TotalDPS" => dps(lists),
         _ if is_hit(name) => hit_steps(lists, hand, name),
-        _ => ailment_steps(lists, hand, name).or_else(|| defence_steps(lists, name).filter(|_| hand.is_none())),
+        _ => ailment_steps(lists, hand, name).or_else(|| {
+            let of_character = || drain_steps(lists, name).or_else(|| defence_steps(lists, name));
+            hand.is_none().then(of_character).flatten()
+        }),
     }
 }
 
