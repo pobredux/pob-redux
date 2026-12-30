@@ -325,8 +325,9 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                             };
                             let var = condition.trim_start_matches("Condition:");
                             let side = if field("applyToEnemy").is_some() { "Enemy:" } else { "" };
+                            let name = if condition == "NeverCrit" { format!("{side}{var}") } else { format!("{side}Condition:{var}") };
                             wrapped = Some(CachedMod {
-                                name: format!("{side}Condition:{var}"),
+                                name,
                                 ty: "FLAG".to_string(),
                                 value: 1.0,
                                 flags: 0,
