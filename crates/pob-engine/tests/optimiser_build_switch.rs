@@ -129,6 +129,69 @@ fn a_rejected_build_gives_back_the_gear_from_before_the_run() {
     let _ = std::fs::remove_dir_all(user_dir);
 }
 
+/// What a gear run may not change: the skills in order, the main skill, the worn items and the stats.
+fn worn_and_skills(engine: &Engine) -> Value {
+    engine
+        .eval(
+            "local b = launch.main.modes.BUILD; local o = b.calcsTab.mainOutput; \
+             local out = { main = b.mainSocketGroup, life = o.Life, dps = o.CombinedDPS, groups = {}, worn = {} }; \
+             for i, g in ipairs(b.skillsTab.socketGroupList) do out.groups[i] = (g.source or 'own') .. ':' .. (g.gemList[1] and g.gemList[1].nameSpec or '') end; \
+             for n, s in pairs(b.itemsTab.slots) do if (s.selItemId or 0) ~= 0 then out.worn[n] = s.selItemId end end; return out",
+        )
+        .unwrap()
+}
+
+fn keeps_the_build(engine: &Engine, slot: &str) {
+    let before = worn_and_skills(engine);
+    let params = json!({ "slots": [slot, "Boots"], "maxEhpDrop": false, "replaceUniques": true });
+    let result = engine.call("optimise_gear", &params).unwrap();
+    assert_eq!(result["proposals"][0]["slot"], slot, "{}", result["summary"]);
+    assert_eq!(worn_and_skills(engine), before, "after a finished run");
+
+    engine.call("gear_opt_start", &params).unwrap();
+    while worn_and_skills(engine)["worn"] == before["worn"] {
+        let step = engine.call("gear_opt_step", &json!({ "budgetMs": 1 })).unwrap();
+        assert_eq!(step["done"], false, "the run ended before it equipped a proposal");
+    }
+    engine.call("gear_opt_cancel", &Value::Null).unwrap();
+    assert_eq!(worn_and_skills(engine), before, "after a cancelled run");
+}
+
+#[test]
+fn a_gear_run_keeps_the_order_of_skills_from_items() {
+    let Some((engine, user_dir)) = boot("pob", "gear-run-item-skill") else {
+        return;
+    };
+    engine.call("new_build", &json!({ "name": "First", "class": "Warrior", "level": 60 })).unwrap();
+    let helmet = "Rarity: RARE\nTest Crown\nRusted Greathelm\nImplicits: 0\nGrants Skill: Level 10 Ice Nova";
+    engine.call("equip_item_raw", &json!({ "slot": "Helmet", "text": helmet })).unwrap();
+    engine.call("add_socket_group", &Value::Null).unwrap();
+    let groups = worn_and_skills(&engine)["groups"].clone();
+    let index = |start: &str| groups.as_array().unwrap().iter().position(|group| group.as_str().unwrap().starts_with(start)).map(|at| at + 1);
+    let (from_item, own) = (index("Item:").expect("a skill from the helmet"), index("own:").expect("the added skill"));
+    assert!(from_item < own, "{groups}");
+    engine.call("set_main_skill", &json!({ "index": from_item })).unwrap();
+    keeps_the_build(&engine, "Helmet");
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
+#[test]
+fn a_poe1_gear_run_keeps_jewels_in_abyssal_sockets() {
+    let Some((engine, user_dir)) = boot("pob1", "gear-run-abyssal") else {
+        return;
+    };
+    engine.call("new_build", &json!({ "name": "First", "class": "Marauder", "level": 60 })).unwrap();
+    let helmet = "Rarity: RARE\nTest Crown\nIron Hat\nImplicits: 0\nHas 1 Abyssal Socket";
+    let jewel = "Rarity: RARE\nTest Eye\nMurderous Eye Jewel\nImplicits: 0\n+30 to maximum Life";
+    engine.call("equip_item_raw", &json!({ "slot": "Helmet", "text": helmet })).unwrap();
+    engine.call("equip_item_raw", &json!({ "slot": "Helmet Abyssal Socket 1", "text": jewel })).unwrap();
+    assert!(worn_and_skills(&engine)["worn"]["Helmet Abyssal Socket 1"].is_number());
+    keeps_the_build(&engine, "Helmet");
+
+    let _ = std::fs::remove_dir_all(user_dir);
+}
+
 #[test]
 fn a_skill_run_ends_when_another_build_opens() {
     let Some((engine, user_dir)) = boot("pob", "skill-run-switch") else {
