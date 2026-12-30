@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
+use crate::hybrid::{scores_stat, Hybrid};
 use crate::pool_sync::{plan, SyncPlan};
 use crate::{EngineConfig, EngineHandle, EngineState, Error, Result};
 
@@ -385,6 +386,13 @@ fn power_scan_guarded(
     // Both partitioning and PowerBuilder replace the main engine's selected stat and node scores.
     let _scan = pool.scan_lock.lock().map_err(|_| Error::Other("pool scan lock poisoned".into()))?;
     let _flight = pool.enter_flight();
+    if let Some(native) = engine.native() {
+        match native_power_scan(engine, native, stat, max_depth) {
+            Ok(Some(result)) => return Ok(result),
+            Ok(None) => {}
+            Err(err) => log::warn!("native power scan failed ({err}); PoB answers"),
+        }
+    }
     match power_scan_inner(engine, pool, stat, max_depth, progress, partial) {
         Err(err) if fallback => {
             log::warn!("parallel power scan failed ({err}); falling back to PowerBuilder");
@@ -392,6 +400,17 @@ fn power_scan_guarded(
         }
         result => result,
     }
+}
+
+/// Node power scored by the native engine, or `None` when it has no answer for the stat.
+pub fn native_power_scan(engine: &EngineHandle, native: &Hybrid, stat: Option<&str>, max_depth: Option<f64>) -> Result<Option<Value>> {
+    if !native.is_ready() || !scores_stat(stat, native.game()) {
+        return Ok(None);
+    }
+    let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|outcome| outcome.result);
+    let part = ask("tree_power_partition", &serde_json::json!({ "stat": stat, "maxDepth": max_depth, "native": true }))?;
+    let scored = native.call_strict("score_nodes", &part, ask)?;
+    ask("tree_power_apply", &scored).map(Some)
 }
 
 fn power_scan_inner(

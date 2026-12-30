@@ -16,6 +16,7 @@ use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
+use crate::bridge::power::ScoredChanges;
 use crate::saved_numbers::saved_numbers;
 
 struct EngineState {
@@ -23,17 +24,19 @@ struct EngineState {
     base: Option<CalcedBase>,
     output: Option<CalcOutput>,
     numbers: Option<SavedNumbers>,
+    generation: u64,
 }
 
 impl EngineState {
     fn new(build: Build) -> Self {
-        Self { build, base: None, output: None, numbers: None }
+        Self { build, base: None, output: None, numbers: None, generation: 0 }
     }
 
     fn build_changed(&mut self) {
         self.base = None;
         self.output = None;
         self.numbers = None;
+        self.generation += 1;
     }
 }
 
@@ -59,11 +62,35 @@ pub struct ReduxEngine {
     interner: StatInterner,
     parser: ModParser,
     state: Mutex<EngineState>,
+    calc_threads: OnceLock<Option<rayon::ThreadPool>>,
+    scored_changes: Mutex<ScoredChanges>,
     started: Instant,
     pub boot_ms: u128,
 }
 
+fn build_calc_threads() -> Option<rayon::ThreadPool> {
+    let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let asked = std::env::var("RAYON_NUM_THREADS").ok().and_then(|n| n.parse::<usize>().ok()).filter(|&n| n > 0);
+    // Calculations recurse; the default 2 MB stack is too small for the largest builds.
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(asked.unwrap_or(cores.saturating_sub(2).max(1)))
+        .stack_size(16 * 1024 * 1024)
+        .thread_name(|n| format!("redux-calc-{n}"))
+        .build()
+        .ok()
+}
+
 impl ReduxEngine {
+    /// Runs parallel calculations on the engine's own threads.
+    pub fn with_calc_threads<R: Send>(&self, run: impl FnOnce() -> R + Send) -> Result<R> {
+        let threads = self.calc_threads.get_or_init(build_calc_threads).as_ref();
+        threads.map(|threads| threads.install(run)).ok_or_else(|| Error::Backend("no calculation threads".into()))
+    }
+
+    pub fn calculate_build(&self, build: &Build) -> CalcOutput {
+        calculate(&self.compile(build, self.tree_for_build(build), self.base_attrs_for(build)), &[], &mut NoopBreakdown)
+    }
+
     pub fn boot_from_tree_json(game: Game, tree_json_path: &Path) -> Result<Self> {
         Self::boot_from_tree_and_bases(game, tree_json_path, None)
     }
@@ -139,6 +166,8 @@ impl ReduxEngine {
             interner,
             parser,
             state: Mutex::new(EngineState::new(build)),
+            calc_threads: OnceLock::new(),
+            scored_changes: Mutex::default(),
             started: t0,
             boot_ms,
         })
@@ -178,6 +207,8 @@ impl ReduxEngine {
             interner,
             parser,
             state: Mutex::new(EngineState::new(build)),
+            calc_threads: OnceLock::new(),
+            scored_changes: Mutex::default(),
             started: t0,
             boot_ms,
         })
@@ -355,6 +386,27 @@ impl ReduxEngine {
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
         let (base, _) = self.ensure_calced(&mut st);
         Ok(base.clone())
+    }
+
+    pub(crate) fn game(&self) -> Game {
+        self.game
+    }
+
+    pub(crate) fn item_bases(&self) -> &ItemBaseIndex {
+        &self.bases
+    }
+
+    pub(crate) fn scored_changes(&self) -> &Mutex<ScoredChanges> {
+        &self.scored_changes
+    }
+
+    /// The open build and a number that changes with it.
+    pub(crate) fn build_generation(&self) -> Result<(Build, u64)> {
+        let st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        Ok((st.build.clone(), st.generation))
     }
 
     pub fn current_build(&self) -> Result<Build> {

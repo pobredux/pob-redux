@@ -3,7 +3,7 @@
 //! it through a channel and the UI thread never blocks on Lua.
 
 use std::sync::mpsc::{sync_channel, Receiver, RecvTimeoutError, Sender, SyncSender, TryRecvError};
-use std::sync::{mpsc, Arc, Condvar, Mutex};
+use std::sync::{mpsc, Arc, Condvar, Mutex, OnceLock};
 use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
@@ -56,6 +56,7 @@ pub struct EngineHandle {
     tx: Sender<Job>,
     status: Arc<(Mutex<EngineStatus>, Condvar)>,
     thread: Arc<Mutex<Option<JoinHandle<()>>>>,
+    native: Arc<OnceLock<Arc<Hybrid>>>,
 }
 
 /// The queue must stay empty this long before background work runs, so it never sits between the calls of one burst.
@@ -85,13 +86,20 @@ impl EngineHandle {
             Condvar::new(),
         ));
         let status2 = status.clone();
+        let native = Arc::new(OnceLock::new());
+        let native2 = native.clone();
         let thread = std::thread::Builder::new()
             .name("pob-engine".into())
             // PoB's mod parser and calc code recurse deeply; give Lua headroom.
             .stack_size(64 * 1024 * 1024)
-            .spawn(move || run(cfg, rx, status2, idle_work))
+            .spawn(move || run(cfg, rx, status2, idle_work, &native2))
             .expect("spawn pob-engine thread");
-        Self { tx, status, thread: Arc::new(Mutex::new(Some(thread))) }
+        Self { tx, status, thread: Arc::new(Mutex::new(Some(thread))), native }
+    }
+
+    /// The native engine beside this one, for long work that must not hold the engine thread.
+    pub fn native(&self) -> Option<&Hybrid> {
+        self.native.get().map(Arc::as_ref)
     }
 
     pub fn status(&self) -> EngineStatus {
@@ -175,7 +183,7 @@ fn next(rx: &Receiver<Job>, work_left: bool, quiet: bool) -> Next {
     }
 }
 
-fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, Condvar)>, idle_work: bool) {
+fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, Condvar)>, idle_work: bool, shared: &OnceLock<Arc<Hybrid>>) {
     // The app's own engine does the idle work; pool workers stay plain PoB.
     let native_root = (idle_work && hybrid::enabled()).then(|| cfg.pob_root.clone());
     let engine = match Engine::boot(cfg) {
@@ -210,7 +218,7 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, C
         }
     };
 
-    let native = native_root.map(|root| Hybrid::start(engine.game(), &root));
+    let native = native_root.map(|root| shared.get_or_init(|| Arc::new(Hybrid::start(engine.game(), &root))));
 
     let held = engine.hold_idle_work();
     let mut work_left = idle_work && held;
