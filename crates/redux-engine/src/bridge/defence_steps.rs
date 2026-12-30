@@ -72,16 +72,11 @@ pub(super) fn defence_steps(lists: &Lists, key: &str) -> Lines {
         "EnergyShieldRecharge" => recharge(lists),
         "EnergyShieldRechargeDelay" => recharge_delay(lists),
         "AreaOfEffectMod" => area(lists),
-        "LifeRegenRecovery" => regeneration(lists, "Life", "Life"),
-        "ManaRegenRecovery" => regeneration(lists, "Mana", "Mana"),
-        "EnergyShieldRegenRecovery" => regeneration(lists, "EnergyShield", "Energy Shield"),
-        "RageRegenRecovery" => regeneration(lists, "Rage", "Rage"),
-        "WardRegenRecovery" => regeneration(lists, "Ward", "Ward"),
         _ => None,
     }
 }
 
-fn known<const N: usize>(lists: &Lists, names: [&str; N]) -> Option<[f64; N]> {
+pub(super) fn known<const N: usize>(lists: &Lists, names: [&str; N]) -> Option<[f64; N]> {
     let mut values = [0.0; N];
     for (value, name) in values.iter_mut().zip(names) {
         *value = lists.actor.get(name)?;
@@ -547,46 +542,5 @@ fn recharge(lists: &Lists) -> Lines {
         times(&mut lines, rate, "recovery rate modifier");
     }
     lines.push(format!("= {total:.1} ^8per second"));
-    Some(lines)
-}
-
-fn regeneration(lists: &Lists, resource: &str, label: &str) -> Lines {
-    let step = |part: &str| lists.actor.get(&format!("Step{resource}{part}"));
-    let named = |part: &str| lists.actor.get(&format!("{resource}{part}"));
-    let [base, increased, more, recovers] = ["RegenBase", "RegenIncreased", "RegenMore", "RegenRecoveryRate"].map(step);
-    let [rate, kept, overflow] = ["RegenRate", "RegenKept", "Overflow"].map(step);
-    let [total, degen, recovery] = ["RegenRecovery", "Degen", "Recovery"].map(named);
-    let (base, rate, kept, overflow) = (base?, rate?, kept?, overflow?);
-    let (total, degen, recovery) = (total?, degen?, recovery?);
-    let poe2 = lists.base.game == Game::Poe2;
-    let to_energy_shield = poe2 && resource == "Life" && lists.flag("ZealotsOath");
-    if !(to_energy_shield && total == 0.0) {
-        ends_at(kept - degen + recovery + overflow, total)?;
-    }
-    let mut lines = vec![format!("{label} Regeneration:"), format!("{base:.1} ^8(base)")];
-    if base != 0.0 {
-        times(&mut lines, increased?, "increased/reduced");
-        times(&mut lines, more?, "more/less");
-        if !poe2 {
-            times(&mut lines, recovers?, "recovery rate modifier");
-        }
-    }
-    let per_second = |value: f64| format!("= {value:.1} ^8per second");
-    lines.push(per_second(rate));
-    if lists.flag(&format!("UnaffectedBy{resource}Regen")) {
-        lines.push(format!("Unaffected by {label} Regen"));
-    }
-    if degen != 0.0 {
-        lines.extend([format!("- {degen:.1} ^8(degen)"), per_second(kept - degen)]);
-    }
-    if recovery != 0.0 {
-        lines.extend([format!("+ {recovery:.1} ^8(recovery)"), per_second(total - overflow)]);
-    }
-    if overflow != 0.0 {
-        lines.extend([format!("+ {overflow:.1} ^8(overflow recovery)"), per_second(total)]);
-    }
-    if to_energy_shield {
-        lines.push("Excess recovery applied to Energy Shield".into());
-    }
     Some(lines)
 }

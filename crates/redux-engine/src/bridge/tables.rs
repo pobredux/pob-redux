@@ -5,6 +5,7 @@ use super::breakdown::Lists;
 use super::defence_steps::{whole, DAMAGE_TYPES};
 use super::drain_steps::max_hit_rows;
 use super::hit_steps::hit_rows;
+use super::recovery_steps::degen_rows;
 
 /// The rows of a table that lists no modifiers; `None` when the engine cannot fill them all.
 pub(super) fn rows(lists: &Lists, key: &str) -> Option<Vec<Value>> {
@@ -15,6 +16,8 @@ pub(super) fn rows(lists: &Lists, key: &str) -> Option<Vec<Value>> {
             .map(|ty| Some(json!({ "type": ty, "value": whole(of_type(lists, ty, "TakenDamage")?).to_string() })))
             .collect(),
         "totalTakenHit" => DAMAGE_TYPES.iter().map(|ty| after_mitigation(lists, ty)).collect(),
+        "TotalBuildDegen" | "NetLifeRegen" | "NetManaRegen" | "NetEnergyShieldRegen" => degen_rows(lists, key),
+        _ if key.ends_with("BuildDegen") => degen_rows(lists, key),
         _ if key.ends_with("MaximumHitTaken") => max_hit_rows(lists, key),
         _ if DAMAGE_TYPES.contains(&key) => hit_rows(lists, None, key),
         _ if key.starts_with("MainHand.") || key.starts_with("OffHand.") => {
