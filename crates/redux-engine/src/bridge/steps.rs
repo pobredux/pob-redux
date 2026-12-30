@@ -1,0 +1,231 @@
+use redux_core::Game;
+use redux_mods::ModType;
+
+use super::breakdown::Lists;
+
+/// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
+pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
+    let (hand, name) = match key.split_once('.') {
+        Some((hand @ ("MainHand" | "OffHand"), name)) => (Some(hand), name),
+        Some(_) => return None,
+        None => (None, key),
+    };
+    let of_hand = |name: &str| lists.actor.get(&hand.map_or_else(|| name.to_string(), |hand| format!("{hand}.{name}")));
+    match name {
+        "Str" | "Dex" | "Int" => attribute(lists, name),
+        "FireResist" | "ColdResist" | "LightningResist" | "ChaosResist" => resistance(lists, name),
+        "BlockChance" => {
+            let base = lists.base.gear_block;
+            let [max, total] = block(lists, "BlockChance")?;
+            (lists.base.game == Game::Poe1).then(|| vec![format!("Base: {}%", general(base)), max, total])
+        }
+        "SpellBlockChance" => block(lists, name).map(Vec::from),
+        "EffectiveMovementSpeedMod" => movement(lists),
+        "Life" | "Mana" => pool(lists, name),
+        "AttackDodgeChance" | "SpellDodgeChance" => dodge(lists, name),
+        "StunThreshold" => stun_threshold(lists),
+        "CritChance" => {
+            let [chance, base, added, increased, more] =
+                ["CritChance", "StepCritBase", "StepCritAdded", "StepCritIncreased", "StepCritMore"].map(of_hand);
+            crit_chance(chance?, [base?, added?], [increased?, more?])
+        }
+        "Speed" => {
+            let [speed, base, increased, more] = ["Speed", "StepSpeedBase", "StepSpeedIncreased", "StepSpeedMore"].map(of_hand);
+            use_speed(lists, speed?, base?, [increased?, more?])
+        }
+        "CritEffect" => {
+            let [chance, multiplier, effect] = [of_hand("CritChance")? / 100.0, of_hand("CritMultiplier")?, of_hand("CritEffect")?];
+            Some(vec![
+                format!("(1 - {chance:.4}) ^8(portion of damage from non-crits)"),
+                format!("+ [ ({chance:.4} x {}) ^8(portion of damage from crits)", general(multiplier)),
+                format!("= {effect:.3}"),
+            ])
+        }
+        "AverageDamage" => {
+            let [hit, chance, damage] = [of_hand("AverageHit")?, of_hand("HitChance").or_else(|| of_hand("AccuracyHitChance"))?, of_hand("AverageDamage")?];
+            let label = match hand {
+                Some("MainHand") => "Main Hand",
+                Some(_) => "Off Hand",
+                None => return None,
+            };
+            Some(vec![
+                format!("{label}:"),
+                format!("{hit:.1} ^8(average hit)"),
+                format!("x {:.2} ^8(chance to hit)", chance / 100.0),
+                format!("= {damage:.1}"),
+            ])
+        }
+        "TotalDPS" => dps(lists),
+        _ => None,
+    }
+}
+
+/// The lines have to end at the engine's own number, or a part of the sum is missing.
+fn ends_at(found: f64, expected: f64) -> Option<()> {
+    ((found - expected).abs() <= expected.abs().max(1.0) * 1e-6).then_some(())
+}
+
+fn times(lines: &mut Vec<String>, multiplier: f64, text: &str) {
+    if multiplier != 1.0 {
+        lines.push(format!("x {multiplier:.2} ^8({text})"));
+    }
+}
+
+fn pool(lists: &Lists, name: &str) -> Option<Vec<String>> {
+    let [base, inc] = [lists.sum(name, ModType::Base)?, lists.sum(name, ModType::Inc)?];
+    let more = lists.more(name)?;
+    let total = lists.actor.get(name)?;
+    ends_at((base * (1.0 + inc / 100.0) * more + 0.5).floor(), total)?;
+    let mut lines = vec![format!("{} ^8(base)", general(base))];
+    times(&mut lines, 1.0 + inc / 100.0, "increased/reduced");
+    times(&mut lines, more, "more/less");
+    lines.push(format!("= {}", general(total)));
+    Some(lines)
+}
+
+fn dodge(lists: &Lists, name: &str) -> Option<Vec<String>> {
+    let [chance, over] = ["", "OverCap"].map(|part| lists.actor.get(&format!("{name}{part}")));
+    let total = chance? + over?;
+    ends_at(lists.sum(name, ModType::Base)?, total)?;
+    let max = if name == "SpellDodgeChance" { lists.sum("SpellDodgeChanceMax", ModType::Base)? } else { 75.0 };
+    if chance? > max || lists.sum(&format!("{name}Max"), ModType::Override).unwrap_or(0.0) != 0.0 {
+        return None;
+    }
+    let total = general(total);
+    Some(vec![format!("Base: {total}%"), format!("Max: {}%", general(max)), format!("Total: {total}%")])
+}
+
+fn stun_threshold(lists: &Lists) -> Option<Vec<String>> {
+    if lists.base.game == Game::Poe2 {
+        return None;
+    }
+    let [life, threshold] = [lists.actor.get("Life")?, lists.actor.get("StunThreshold")?];
+    let increased = 1.0 + lists.sum("StunThreshold", ModType::Inc)? / 100.0;
+    ends_at(life * increased, threshold)?;
+    let mut lines = vec![format!("{} ^8(base from Life)", life.trunc())];
+    if increased != 1.0 {
+        lines.push(format!("* {increased:.2} ^8(increased threshold)"));
+        lines.push(format!("= {}", threshold.trunc()));
+    }
+    Some(lines)
+}
+
+fn crit_chance(chance: f64, [base, added]: [f64; 2], [increased, more]: [f64; 2]) -> Option<Vec<String>> {
+    let rolled = ((base + added) * increased.max(0.0) * more * 100.0).round() / 100.0;
+    ends_at(rolled, chance)?;
+    let mut lines = vec![if added == 0.0 {
+        format!("{} ^8(base)", general(base))
+    } else {
+        format!("({} + {}) ^8(base)", general(base), general(added))
+    }];
+    times(&mut lines, increased, "increased/reduced");
+    times(&mut lines, more, "more/less");
+    lines.push(format!("= {chance:.2}% ^8(crit chance)"));
+    Some(lines)
+}
+
+fn use_speed(lists: &Lists, speed: f64, base: f64, [increased, more]: [f64; 2]) -> Option<Vec<String>> {
+    let action = lists.actor.get("ActionSpeedMod")?;
+    let whole = |value: f64| (value * 100.0 + 0.5).floor() / 100.0;
+    ends_at(base * whole(increased * more) * action, speed)?;
+    let mut lines = vec![format!("{base:.2} ^8(base)")];
+    times(&mut lines, increased, "increased/reduced");
+    times(&mut lines, more, "more/less");
+    times(&mut lines, action, "action speed modifier");
+    lines.push(format!("= {speed:.2} ^8casts per second"));
+    Some(lines)
+}
+
+fn attribute(lists: &Lists, name: &str) -> Option<Vec<String>> {
+    let [base, inc] = [lists.sum(name, ModType::Base)?, lists.sum(name, ModType::Inc)?];
+    let more = lists.more(name)?;
+    if lists.sum(name, ModType::Override)? != 0.0 {
+        return None;
+    }
+    let mut lines = vec![format!("{} ^8(base)", general(base))];
+    if inc != 0.0 {
+        lines.push(format!("x {:.2} ^8(increased/reduced)", 1.0 + inc / 100.0));
+    }
+    if more != 1.0 {
+        lines.push(format!("x {more:.2} ^8(more/less)"));
+    }
+    lines.push(format!("= {}", general(lists.actor.get(name)?)));
+    Some(lines)
+}
+
+fn resistance(lists: &Lists, name: &str) -> Option<Vec<String>> {
+    let max = format!("{name}Max");
+    if lists.sum(name, ModType::Override)? != 0.0 || lists.sum(&max, ModType::Override)? != 0.0 {
+        return None;
+    }
+    let max = lists.sum(&max, ModType::Base)?.min(90.0).trunc();
+    let [shown, over] = [lists.actor.get(name)?, lists.actor.get(&format!("{name}OverCap"))?];
+    // Below the cap both numbers are the same; above it the shown one is the cap.
+    if shown > max || (over > 0.0 && shown != max) || shown <= -200.0 {
+        return None;
+    }
+    Some(vec!["Min: -200%".into(), format!("Max: {}%", general(max)), format!("Total: {}%", general(shown + over))])
+}
+
+fn block(lists: &Lists, name: &str) -> Option<[String; 2]> {
+    let [chance, over] = ["", "OverCap"].map(|part| lists.actor.get(&format!("{name}{part}")));
+    let max = lists.actor.get(&format!("{name}Max")).or_else(|| Some(lists.sum(&format!("{name}Max"), ModType::Base)?.min(90.0)))?;
+    Some([format!("Max: {}%", general(max)), format!("Total: {}%", general(chance? + over?))])
+}
+
+fn movement(lists: &Lists) -> Option<Vec<String>> {
+    let [speed, action, total] = ["MovementSpeedMod", "ActionSpeedMod", "EffectiveMovementSpeedMod"].map(|name| lists.actor.get(name));
+    let (speed, action, total) = (speed?, action?, total?);
+    let decimals = if lists.base.game == Game::Poe2 { 3 } else { 2 };
+    let mut lines = Vec::new();
+    if speed != 1.0 {
+        lines.push(format!("x {speed:.decimals$} ^8(movement speed modifier)"));
+    }
+    if action != 1.0 {
+        lines.push(format!("x {action:.2} ^8(action speed modifier)"));
+    }
+    lines.push(format!("= {total:.decimals$} ^8(effective movement speed modifier)"));
+    Some(lines)
+}
+
+fn dps(lists: &Lists) -> Option<Vec<String>> {
+    let [damage, dps] = [lists.actor.get("AverageDamage")?, lists.actor.get("TotalDPS")?];
+    let speed = lists.actor.get("Speed")?;
+    let skill = &lists.base.skill;
+    // Another multiplier or a hit rate of its own takes part, and the engine does not name it.
+    if (damage * speed - dps).abs() > dps.abs() * 1e-9 || skill.ancestors_copy || (skill.is_triggered && !skill.is_attack) {
+        return None;
+    }
+    let (first, second) = if skill.is_attack { ("average damage", "attack rate") } else { ("average hit", "cast rate") };
+    Some(vec![format!("{damage:.1} ^8({first})"), format!("x {speed:.2} ^8({second})"), format!("= {dps:.1}")])
+}
+
+/// C's `%g`: six significant digits without trailing zeros.
+fn general(value: f64) -> String {
+    if value == 0.0 {
+        return "0".into();
+    }
+    let whole_digits = value.abs().log10().floor() as i32 + 1;
+    if !(-3..=6).contains(&whole_digits) {
+        let text = format!("{value:.5e}");
+        let (digits, power) = text.split_once('e').unwrap_or((&text, "0"));
+        let digits = if digits.contains('.') { digits.trim_end_matches('0').trim_end_matches('.') } else { digits };
+        let power: i32 = power.parse().unwrap_or(0);
+        return format!("{digits}e{}{:02}", if power < 0 { '-' } else { '+' }, power.abs());
+    }
+    let text = format!("{value:.*}", usize::try_from(6 - whole_digits).unwrap_or(0));
+    if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn writes_general_numbers_like_c() {
+        let cases = [(0.0, "0"), (75.0, "75"), (2.5, "2.5"), (1.0 / 3.0, "0.333333"), (123456.7, "123457"), (1234567.0, "1.23457e+06"), (-60.0, "-60")];
+        for (value, text) in cases {
+            assert_eq!(general(value), text);
+        }
+    }
+}

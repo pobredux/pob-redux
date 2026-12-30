@@ -5,7 +5,13 @@ use redux_mods::ModType;
 use super::{tenths, Character, Found};
 
 pub(super) const SHOWN: &[&str] = &[
+    "CharmChargesGained",
+    "CorruptedBloodImmune",
     "DeflectedLifeRecoup",
+    "LifeRecoveryRate",
+    "LootQuantity",
+    "LootRarity",
+    "ManaRecoveryRate",
     "GlobalAttributeRequirements",
     "GlobalGemAttributeRequirements",
     "GlobalItemAttributeRequirements",

@@ -163,6 +163,9 @@ enum Cmd {
         /// Every corpus stage, not only the core ones.
         #[arg(long)]
         full: bool,
+        /// Ask for each cell the Calcs tab shows, for `calc_cell_breakdown`.
+        #[arg(long)]
+        every_cell: bool,
         /// Write every difference here, one JSON line each.
         #[arg(long)]
         out: Option<PathBuf>,
@@ -579,6 +582,7 @@ struct NativeCheckOpts {
     limit: Option<usize>,
     ids: Vec<String>,
     full: bool,
+    every_cell: bool,
     out: Option<PathBuf>,
 }
 
@@ -646,6 +650,49 @@ fn count_native(answer: &Value) -> usize {
     }
 }
 
+/// The parameters of `calc_cell_breakdown` for every cell on the Calcs tab that has one.
+fn shown_cells(tab: &Value) -> Vec<Value> {
+    let list = |v: &Value, key: &str| v[key].as_array().cloned().unwrap_or_default();
+    let mut cells = Vec::new();
+    for section in list(tab, "sections") {
+        for sub in list(&section, "subSections") {
+            for row in list(&sub, "rows") {
+                for cell in list(&row, "cells").iter().filter(|cell| cell["hasBreakdown"] == true) {
+                    cells.push(json!({ "section": section["index"], "sub": sub["index"], "row": row["index"], "col": cell["index"] }));
+                }
+            }
+        }
+    }
+    cells
+}
+
+/// PoB lists modifiers of equal size in any order, so a table's rows are compared sorted, each with its links.
+fn sort_table_rows(answer: &mut Value) {
+    match answer {
+        Value::Array(items) => items.iter_mut().for_each(sort_table_rows),
+        Value::Object(fields) if fields.get("type").is_some_and(|t| t == "table") => {
+            let links = fields.get("links").and_then(Value::as_array).cloned().unwrap_or_default();
+            let Some(rows) = fields.get_mut("rows").and_then(Value::as_array_mut) else { return };
+            for (at, row) in rows.iter_mut().enumerate() {
+                let mut own: Vec<Value> = links.iter().filter(|link| link["row"] == at).cloned().collect();
+                own.iter_mut().for_each(|link| link["row"] = Value::Null);
+                if let Value::Object(row) = row {
+                    row.insert("links".into(), Value::Array(own));
+                }
+            }
+            rows.sort_by_cached_key(Value::to_string);
+            fields.remove("links");
+        }
+        Value::Object(fields) => fields.values_mut().for_each(sort_table_rows),
+        _ => {}
+    }
+}
+
+fn ask_each<E>(params: &[Value], ask: impl Fn(&Value) -> std::result::Result<Value, E>) -> std::result::Result<Value, E> {
+    let name = |p: &Value| format!("{}/{}/{}/{}", p["section"], p["sub"], p["row"], p["col"]);
+    params.iter().map(|p| Ok((name(p), ask(p)?))).collect::<std::result::Result<serde_json::Map<_, _>, E>>().map(Value::Object)
+}
+
 fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_engine::Error> {
     use pob_engine::hybrid::Hybrid;
     use pob_engine::{EngineHandle, Error, Game};
@@ -689,15 +736,19 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                     let mut row = Row { id: stage["id"].as_str().unwrap_or_default().into(), diffs: Vec::new(), error: None, native_values: 0, pob_ms: 0.0, both_ms: 0.0 };
                     let answers = load_stage(&engine, stage, &corpus_dir).and_then(|_| {
                         let t = Instant::now();
-                        let pob = ask(&o.method, &o.params)?;
+                        let shown = if o.every_cell { shown_cells(&ask("calc_sections", &o.params)?) } else { Vec::new() };
+                        let pob = if o.every_cell { ask_each(&shown, |cell| ask(&o.method, cell))? } else { ask(&o.method, &o.params)? };
                         row.pob_ms = t.elapsed().as_secs_f64() * 1000.0;
                         let t = Instant::now();
-                        let native = native.call_strict(&o.method, &o.params, ask)?;
+                        let answer = |params: &Value| native.call_strict(&o.method, params, ask);
+                        let native = if o.every_cell { ask_each(&shown, answer)? } else { answer(&o.params)? };
                         row.both_ms = t.elapsed().as_secs_f64() * 1000.0;
                         Ok((pob, native))
                     });
                     match answers {
-                        Ok((pob, native)) => {
+                        Ok((mut pob, mut native)) => {
+                            sort_table_rows(&mut pob);
+                            sort_table_rows(&mut native);
                             row.native_values = count_native(&native);
                             answer_diff("", &pob, &native, o.tolerance, &mut row.diffs);
                         }
@@ -1088,7 +1139,7 @@ fn main() {
             let opts = GoldenOpts { index: index.clone(), out: out.clone(), baseline: baseline.clone(), tolerance: *tolerance, all: *all, jobs: *jobs, core: *core, lua: lua.clone(), ids: ids.clone() };
             Some(golden_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, out } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1099,6 +1150,7 @@ fn main() {
                 limit: *limit,
                 ids: ids.clone(),
                 full: *full,
+                every_cell: *every_cell,
                 out: out.clone(),
             };
             Some(native_check_cmd(cfg, opts))

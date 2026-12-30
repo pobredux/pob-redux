@@ -15,7 +15,7 @@ pub use build::{
     SavedDps, SavedNumbers, SkillSet, SocketGroup, Unread,
 };
 pub use build_xml::{BuildSummary, SpecSummary};
-pub use calcs_view::calcs_match_sidebar;
+pub use calcs_view::{calcs_match_sidebar, calcs_show_minion};
 pub use error::{Error, Result};
 pub use game::Game;
 pub use item::{parse_item_text, parse_mod_line, resolve_mod_ranges, Item, ItemModLine, ItemRarity, ModLineKind};

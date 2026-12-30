@@ -16,6 +16,12 @@ pub fn calcs_match_sidebar(build: &Build) -> bool {
         && build.active_skill_set_ref().is_none_or(|set| set.groups.iter().all(same_choices))
 }
 
+/// PoB's Calcs tab can show the minion's numbers in place of the player's.
+pub fn calcs_show_minion(build: &Build) -> bool {
+    let inputs = build.unread.get("").map(|root| elements(root, "Input")).unwrap_or_default();
+    inputs.iter().any(|attrs| attr(attrs, "name") == Some("showMinion") && attr(attrs, "boolean") == Some("true"))
+}
+
 fn same_choices(group: &SocketGroup) -> bool {
     let skill = attr(&group.unread.attrs, "mainActiveSkillCalcs").and_then(|n| n.parse().ok()).unwrap_or(1);
     skill == group.main_active_skill && group.gems.iter().all(same_gem_choices)
@@ -85,5 +91,12 @@ mod tests {
         assert!(!calcs_match_sidebar(&build(r#"mainActiveSkillCalcs="2""#, "", shown)));
         assert!(!calcs_match_sidebar(&build("", "", r#"<Input name="skill_number" number="2"/>"#)));
         assert!(!calcs_match_sidebar(&build("", "", r#"<Input name="misc_buffMode" string="UNBUFFED"/>"#)));
+    }
+
+    #[test]
+    fn the_minion_shows_only_when_asked_for() {
+        assert!(calcs_show_minion(&build("", "", r#"<Input name="showMinion" boolean="true"/>"#)));
+        assert!(!calcs_show_minion(&build("", "", r#"<Input name="showMinion" boolean="false"/>"#)));
+        assert!(!calcs_show_minion(&build("", "", "")));
     }
 }

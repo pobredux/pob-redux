@@ -1,8 +1,10 @@
 //! Bridge methods the native engine answers. One file per area; PoB answers every method not listed here.
 
+mod breakdown;
 mod calcs;
 mod number_text;
 mod sidebar;
+mod steps;
 
 use redux_core::Result;
 use serde_json::Value;
@@ -17,7 +19,7 @@ pub enum Handler {
     Overlay(fn(&ReduxEngine, &Value, Value) -> Result<Value>),
 }
 
-const AREAS: &[&[(&str, Handler)]] = &[sidebar::METHODS, calcs::METHODS];
+const AREAS: &[&[(&str, Handler)]] = &[sidebar::METHODS, calcs::METHODS, breakdown::METHODS];
 
 pub fn handler(method: &str) -> Option<Handler> {
     AREAS.iter().copied().flatten().find(|(name, _)| *name == method).map(|&(_, handler)| handler)

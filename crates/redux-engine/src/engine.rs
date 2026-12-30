@@ -245,6 +245,11 @@ impl ReduxEngine {
         self.interner.get(name)
     }
 
+    /// A PoB name for several stats, such as all elemental resistances, gives each of them.
+    pub(crate) fn stats_named(&self, name: &str) -> Vec<redux_mods::StatId> {
+        self.parser.resolve_pob_stat(name, None).to_vec()
+    }
+
     /// The layout of the Calcs tab, read from PoB when it is first asked for.
     pub fn calc_grid(&self) -> Option<&CalcSections> {
         self.calc_grid.get_or_init(|| CalcSections::load(self.pob_root.as_deref()?).ok()).as_ref()

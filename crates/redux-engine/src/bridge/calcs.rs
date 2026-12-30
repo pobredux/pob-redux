@@ -1,3 +1,5 @@
+use std::borrow::Cow;
+
 use redux_calc::CalcedBase;
 use redux_core::{calcs_match_sidebar, Error, Result};
 use redux_data::{CalcPart, CalcSource};
@@ -7,9 +9,15 @@ use serde_json::{json, Value};
 
 use super::number_text::{rounded, Separators, SEPARATORS};
 use super::Handler;
+use crate::derived::FLASK_SOURCES;
 use crate::{ActorOutputs, ReduxEngine};
 
 pub const METHODS: &[(&str, Handler)] = &[("calc_sections", Handler::Overlay(calc_sections))];
+
+/// A flask's own charge gain is stored with the character's, and PoB keeps it on the flask.
+pub(super) fn counts_for(name: &str, source: u32) -> bool {
+    !(FLASK_SOURCES.contains(&source) && name.ends_with("FlaskChargesGenerated"))
+}
 
 /// Modifiers the engine reads only in part.
 const WITHHELD_MODS: &[&str] = &["FlaskChargesGained", "TinctureLimit"];
@@ -39,8 +47,18 @@ fn calc_sections(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Res
 }
 
 /// Lua counts from 1.
-fn at<'a, T>(index: &Value, list: &'a [T]) -> Option<&'a T> {
+pub(super) fn at<'a, T>(index: &Value, list: &'a [T]) -> Option<&'a T> {
     list.get(usize::try_from(index.as_u64()?).ok()?.checked_sub(1)?)
+}
+
+/// The settled state of the character, with or without what the main skill adds to a check.
+pub(super) fn reading_context(actor: &ActorOutputs, of_skill: bool) -> Option<Cow<'_, EvalContext>> {
+    let context = actor.context.as_ref()?;
+    Some(if of_skill {
+        Cow::Borrowed(context)
+    } else {
+        Cow::Owned(EvalContext { flags: ModFlags::empty(), keyword_flags: KeywordFlags::empty(), ..context.clone() })
+    })
 }
 
 struct Cell<'a> {
@@ -154,14 +172,7 @@ impl Numbers<'_> {
             Some("skill" | "weapon1") => true,
             Some(_) => return None,
         };
-        let context = self.actor.context.as_ref()?;
-        let unscoped;
-        let context = if of_skill {
-            context
-        } else {
-            unscoped = EvalContext { flags: ModFlags::empty(), keyword_flags: KeywordFlags::empty(), ..context.clone() };
-            &unscoped
-        };
+        let context = &*reading_context(self.actor, of_skill)?;
         let ty = match source.mod_type.as_deref()? {
             "BASE" => ModType::Base,
             "INC" => ModType::Inc,
@@ -196,7 +207,7 @@ impl Numbers<'_> {
                 total *= (on_character * 100.0 + 0.5).floor() / 100.0;
             } else {
                 store.for_each_matching(stat, ty, context, |value, from| {
-                    if of_skill || !SKILL_SOURCES.contains(&from) {
+                    if counts_for(name, from) && (of_skill || !SKILL_SOURCES.contains(&from)) {
                         total += value;
                     }
                 });

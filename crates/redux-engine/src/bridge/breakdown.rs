@@ -1,0 +1,371 @@
+use redux_calc::CalcedBase;
+use redux_core::{calcs_match_sidebar, calcs_show_minion, Error, Game, Result};
+use redux_data::CalcSource;
+use redux_mods::store::SKILL_SOURCES;
+use redux_mods::{BonusScope, ModType, StatId};
+use serde_json::{json, Value};
+
+use super::calcs::{at, counts_for, reading_context};
+use super::steps::steps;
+use super::Handler;
+use crate::{ActorOutputs, ReduxEngine};
+
+pub const METHODS: &[(&str, Handler)] = &[
+    ("calc_cell_breakdown", Handler::Overlay(calc_cell_breakdown)),
+    ("sidebar_breakdown", Handler::Overlay(sidebar_breakdown)),
+    ("stat_breakdown", Handler::Overlay(sidebar_breakdown)),
+];
+
+fn calc_cell_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
+    if params["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
+        return Ok(answer);
+    }
+    if !calcs_match_sidebar(&engine.current_build()?) {
+        return Err(Error::Backend("the Calcs tab shows another skill or other buffs than the sidebar".into()));
+    }
+    let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
+    // Section numbers count the skill picker, which the layout file does not list.
+    let section = params["section"].as_u64().and_then(|index| grid.sections.get(usize::try_from(index).ok()?.checked_sub(2)?));
+    let cell = section
+        .and_then(|section| at(&params["sub"], &section.parts))
+        .and_then(|part| at(&params["row"], &part.rows))
+        .and_then(|row| at(&params["col"], &row.cells));
+    if let Some(cell) = cell {
+        let mut keys = cell.sources.iter().filter_map(|source| source.breakdown.as_deref());
+        if let (Some(key), None) = (keys.next(), keys.next()) {
+            write_steps(engine, &mut answer, key)?;
+        }
+        mark_tables(engine, &mut answer, &cell.sources)?;
+    }
+    Ok(answer)
+}
+
+fn sidebar_breakdown(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
+    if params["actor"] == "minion" || calcs_show_minion(&engine.current_build()?) {
+        return Ok(answer);
+    }
+    if let Some(key) = params["stat"].as_str() {
+        write_steps(engine, &mut answer, key)?;
+    }
+    let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
+    let cells = grid.sections.iter().flat_map(|section| &section.parts).flat_map(|part| &part.rows).flat_map(|row| &row.cells);
+    let sources: Vec<CalcSource> = cells.flat_map(|cell| &cell.sources).cloned().collect();
+    mark_tables(engine, &mut answer, &sources)?;
+    Ok(answer)
+}
+
+fn is_modifier_table(section: &Value) -> bool {
+    section["type"] == "table" && section["cols"][0]["key"] == "displayValue"
+}
+
+fn write_steps(engine: &ReduxEngine, answer: &mut Value, key: &str) -> Result<()> {
+    let mut texts = answer["sections"].as_array_mut().into_iter().flatten().filter(|section| section["type"] == "text");
+    let (Some(text), None) = (texts.next(), texts.next()) else { return Ok(()) };
+    let outputs = engine.outputs()?;
+    engine.with_base(|base| {
+        if let Some(lines) = steps(&Lists { engine, base, actor: &outputs.player }, key) {
+            text["lines"] = json!(lines);
+            text["native"] = json!(true);
+        }
+    })
+}
+
+/// A list counts as native when the engine finds the same modifiers from the same places, and no others.
+fn mark_tables(engine: &ReduxEngine, answer: &mut Value, sources: &[CalcSource]) -> Result<()> {
+    let outputs = engine.outputs()?;
+    let sources: Vec<&CalcSource> = sources.iter().filter(|source| !source.mod_names.is_empty()).collect();
+    let named = |source: &CalcSource| {
+        source.mod_names.len() > 1 && source.mod_names.iter().all(|name| engine.stats_named(name).len() < 2)
+    };
+    engine.with_base(|base| {
+        let lists = Lists { engine, base, actor: &outputs.player };
+        let mut known: Vec<Option<Vec<Row>>> = Vec::new();
+        for table in answer["sections"].as_array_mut().into_iter().flatten().filter(|section| is_modifier_table(section)) {
+            let typed = table["cols"][0]["right"] == true;
+            let Some(shown) = shown_rows(table) else { continue };
+            let found = sources.iter().enumerate().any(|(at, source)| {
+                if source.mod_type.is_some() != typed {
+                    return false;
+                }
+                while known.len() <= at {
+                    known.push(lists.rows(sources[known.len()]));
+                }
+                known[at].as_deref().is_some_and(|rows| same_rows(rows, &shown, named(source)))
+            });
+            if found {
+                table["native"] = json!(true);
+            }
+        }
+    })
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+enum Origin {
+    Tree(u32),
+    Item(u32),
+    Skill,
+    Other,
+}
+
+struct Row {
+    name: String,
+    ty: ModType,
+    value: f64,
+    source: u32,
+}
+
+struct ShownRow {
+    name: Option<String>,
+    text: String,
+    origin: Origin,
+}
+
+/// `None` when a row names no place the engine can check.
+fn shown_rows(table: &Value) -> Option<Vec<ShownRow>> {
+    let mut rows = Vec::new();
+    for (at, row) in table["rows"].as_array()?.iter().enumerate() {
+        let link = table["links"].as_array().into_iter().flatten().find(|link| link["row"] == at && link["col"] == "sourceName");
+        let id = |key: &str| link.and_then(|link| link[key].as_u64()).and_then(|id| u32::try_from(id).ok());
+        let origin = match row["source"].as_str()? {
+            "Tree" => Origin::Tree(id("nodeId")?),
+            "Item" => Origin::Item(id("itemId")?),
+            "Skill" => Origin::Skill,
+            _ => Origin::Other,
+        };
+        rows.push(ShownRow { name: row["name"].as_str().map(str::to_string), text: row["displayValue"].as_str()?.to_string(), origin });
+    }
+    Some(rows)
+}
+
+/// The engine numbers passives and jewels it reads a second time from these starts, and the ranges overlap.
+const PASSIVE_STARTS: [u32; 4] = [200_000, 205_000, 210_000, 250_000];
+const JEWEL_STARTS: [u32; 2] = [260_000, 270_000];
+
+fn leads_to(source: u32, origin: Origin) -> bool {
+    match (source, origin) {
+        (1..100_000, _) => origin == Origin::Tree(source),
+        (100_000..200_000, _) => origin == Origin::Item(source % 50_000),
+        (200_000..300_000, Origin::Tree(node)) => PASSIVE_STARTS.iter().any(|start| start + node == source),
+        (200_000..300_000, Origin::Item(item)) => JEWEL_STARTS.iter().any(|start| start + item == source),
+        (200_000..300_000, _) => false,
+        (300_000..450_000, _) => origin == Origin::Skill,
+        _ => origin == Origin::Other,
+    }
+}
+
+fn is_item(source: u32) -> bool {
+    (100_000..200_000).contains(&source)
+}
+
+fn is_passive(source: u32) -> bool {
+    (1..100_000).contains(&source) || (200_000..300_000).contains(&source)
+}
+
+pub(super) struct Lists<'a> {
+    engine: &'a ReduxEngine,
+    pub(super) base: &'a CalcedBase,
+    pub(super) actor: &'a ActorOutputs,
+}
+
+impl Lists<'_> {
+    /// `None` when the engine does not read one of the modifiers.
+    fn rows(&self, source: &CalcSource) -> Option<Vec<Row>> {
+        if source.enemy || source.actor.is_some() {
+            return None;
+        }
+        let of_skill = match source.cfg.as_deref() {
+            None => false,
+            Some("skill" | "weapon1") => true,
+            Some(_) => return None,
+        };
+        let types: &[ModType] = match source.mod_type.as_deref() {
+            Some("BASE") => &[ModType::Base],
+            Some("INC") => &[ModType::Inc],
+            Some("MORE") => &[ModType::More],
+            None => &[ModType::Base, ModType::Inc, ModType::More, ModType::Flag, ModType::Override],
+            Some(_) => return None,
+        };
+        let context = reading_context(self.actor, of_skill)?;
+        // A name the engine does not read adds no row, so a list that needs it does not match.
+        let stats: Vec<Vec<StatId>> = source.mod_names.iter().map(|name| self.engine.stats_named(name)).collect();
+        // "ElementalResist" is stored under each element, where "FireResist" finds it too.
+        let own = |stat: &StatId| stats.iter().any(|named| named[..] == [*stat]);
+        let mut read: Vec<(&String, StatId)> = Vec::new();
+        for (name, stats) in source.mod_names.iter().zip(&stats) {
+            let [stat, ref others @ ..] = stats[..] else { continue };
+            if (others.is_empty() || !stats.iter().any(own)) && !read.iter().any(|&(_, seen)| seen == stat) {
+                read.push((name, stat));
+            }
+        }
+        let store = self.base.mod_db.overlay(&[]);
+        let mut rows = Vec::new();
+        for (name, stat) in read {
+            for &ty in types {
+                let mut add = |value: f64, source: u32| rows.push(Row { name: name.clone(), ty, value, source });
+                store.for_each_matching(stat, ty, &context, |value, from| {
+                    if value != 0.0 && counts_for(name, from) && (of_skill || !SKILL_SOURCES.contains(&from)) {
+                        add(value, from);
+                    }
+                });
+                let mut has_inherent = false;
+                for bonus in &self.actor.inherent {
+                    if bonus.stat == stat && bonus.ty == ty && (of_skill || bonus.scope == BonusScope::Character) {
+                        has_inherent = true;
+                        add(bonus.value, 0);
+                    }
+                }
+                if ty == ModType::Base {
+                    let start = if has_inherent { None } else { self.starting_value(name) };
+                    let level = self.added_by_level(name).into_iter().flatten();
+                    start.into_iter().chain(level).filter(|value| *value != 0.0).for_each(|value| add(value, 0));
+                }
+            }
+        }
+        match source.mod_source.as_deref() {
+            None => {}
+            Some("Tree") => rows.retain(|row| is_passive(row.source)),
+            Some("Item") => rows.retain(|row| is_item(row.source)),
+            Some(_) => return None,
+        }
+        Some(rows)
+    }
+
+    fn of_character(&self, name: &str, ty: ModType) -> Option<Vec<Row>> {
+        if self.engine.stats_named(name).len() != 1 {
+            return None;
+        }
+        let source = CalcSource { mod_names: vec![name.to_string()], ..CalcSource::default() };
+        let mut rows = self.rows(&source)?;
+        rows.retain(|row| row.ty == ty);
+        Some(rows)
+    }
+
+    pub(super) fn sum(&self, name: &str, ty: ModType) -> Option<f64> {
+        Some(self.of_character(name, ty)?.iter().map(|row| row.value).sum())
+    }
+
+    pub(super) fn more(&self, name: &str) -> Option<f64> {
+        let product: f64 = self.of_character(name, ModType::More)?.iter().map(|row| 1.0 + row.value / 100.0).product();
+        Some((product * 100.0 + 0.5).floor() / 100.0)
+    }
+
+    /// What the campaign takes away, and what levels and dexterity give.
+    fn added_by_level(&self, name: &str) -> Option<[f64; 2]> {
+        let base = self.base;
+        let accuracy = if base.game == Game::Poe2 { 6.0 } else { 2.0 };
+        match name {
+            "FireResist" | "ColdResist" | "LightningResist" => Some([base.resist_penalty, 0.0]),
+            "ChaosResist" => Some([base.chaos_resist_penalty, 0.0]),
+            "Accuracy" => Some([accuracy * (f64::from(base.level) - 1.0), accuracy * self.actor.get("Dex")?]),
+            _ => None,
+        }
+    }
+
+    /// What every character has before any item or passive.
+    fn starting_value(&self, name: &str) -> Option<f64> {
+        let poe2 = self.base.game == Game::Poe2;
+        let of_game = |poe1: f64, in_poe2: f64| Some(if poe2 { in_poe2 } else { poe1 });
+        match name {
+            "Str" => Some(self.base.base_str),
+            "Dex" => Some(self.base.base_dex),
+            "Int" => Some(self.base.base_int),
+            "ManaRegen" => Some(self.actor.get("Mana")? * if poe2 { 0.04 } else { 0.0175 }),
+            "FireResistMax" | "ColdResistMax" | "LightningResistMax" | "ChaosResistMax" | "SpellDodgeChanceMax" => Some(75.0),
+            "TotemFireResistMax" | "TotemColdResistMax" | "TotemLightningResistMax" | "TotemChaosResistMax" => Some(75.0),
+            "TotemFireResist" | "TotemColdResist" | "TotemLightningResist" => Some(40.0),
+            "TotemChaosResist" => Some(20.0),
+            "PowerChargesMax" | "FrenzyChargesMax" | "EnduranceChargesMax" | "ActiveBrandLimit" => Some(3.0),
+            "CritMultiplier" => of_game(50.0, 100.0),
+            "ChargeDuration" => of_game(10.0, 15.0),
+            "MaximumRage" => of_game(30.0, 30.0),
+            "EnemyCurseLimit" | "ProjectileCount" | "MineThrowCount" | "TrapThrowCount" | "BleedStacksMax" => Some(1.0),
+            "EnemyMarkLimit" | "IgniteStacksMax" | "PoisonStacksMax" if poe2 => Some(1.0),
+            "WardRegenPercent" if poe2 => Some(5.0),
+            "AilmentThreshold" if poe2 => Some(self.actor.get("Life")? * 0.5),
+            "TinctureLimit" if !poe2 => Some(1.0),
+            "WeaponSwapSpeed" if poe2 => Some(250.0),
+            "PresenceRadius" if poe2 => Some(40.0),
+            "SurroundedRadius" if poe2 => Some(30.0),
+            "MaximumDarkness" if poe2 => Some(30.0),
+            "BlockChanceMax" | "SpellBlockChanceMax" if !poe2 => Some(75.0),
+            _ => None,
+        }
+    }
+}
+
+fn same_rows(rows: &[Row], shown: &[ShownRow], named: bool) -> bool {
+    if rows.len() != shown.len() {
+        return false;
+    }
+    let mut left: Vec<&Row> = rows.iter().collect();
+    shown.iter().all(|shown| {
+        let same = |row: &&Row| {
+            leads_to(row.source, shown.origin)
+                && reads_as(row, &shown.text)
+                && (!named || shown.name.as_deref().is_none_or(|name| same_letters(name, &row.name)))
+        };
+        left.iter().position(same).map(|at| left.swap_remove(at)).is_some()
+    })
+}
+
+/// PoB puts spaces in a modifier's name.
+fn same_letters(spaced: &str, name: &str) -> bool {
+    spaced.chars().filter(|c| *c != ' ').eq(name.chars())
+}
+
+fn reads_as(row: &Row, text: &str) -> bool {
+    let (number, sign) = match row.ty {
+        ModType::Flag => return text == "True",
+        ModType::Base => (text.trim_end_matches(" base"), 1.0),
+        ModType::Override => (text.trim_start_matches("Override: "), 1.0),
+        _ => match text.split_once("% ") {
+            Some((number, "reduced" | "less")) => (number, -1.0),
+            Some((number, _)) => (number, 1.0),
+            None => (text, 1.0),
+        },
+    };
+    let hundredths = |value: f64| (value * 100.0 + 0.5).floor();
+    number.trim_start_matches('+').parse::<f64>().is_ok_and(|shown| hundredths(shown * sign) == hundredths(row.value))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row(ty: ModType, value: f64, source: u32) -> Row {
+        Row { name: "CritChance".into(), ty, value, source }
+    }
+
+    #[test]
+    fn reads_every_way_pob_writes_a_value() {
+        let own = 0;
+        assert!(reads_as(&row(ModType::Inc, 12.346, own), "12.35"));
+        assert!(reads_as(&row(ModType::Inc, -20.0, own), "20% reduced"));
+        assert!(reads_as(&row(ModType::More, 15.0, own), "15% more"));
+        assert!(reads_as(&row(ModType::Base, 5.0, own), "+5 base"));
+        assert!(reads_as(&row(ModType::Flag, 1.0, own), "True"));
+        assert!(!reads_as(&row(ModType::Inc, 20.0, own), "20% reduced"));
+    }
+
+    #[test]
+    fn a_list_needs_the_same_modifiers_from_the_same_places() {
+        let shown = |origin| ShownRow { name: Some("Crit Chance".into()), text: "10".into(), origin };
+        let rows = [row(ModType::Inc, 10.0, 7), row(ModType::Inc, 10.0, 100_003)];
+        assert!(same_rows(&rows, &[shown(Origin::Item(3)), shown(Origin::Tree(7))], true));
+        assert!(!same_rows(&rows, &[shown(Origin::Item(3)), shown(Origin::Item(3))], true));
+        assert!(!same_rows(&rows, &[shown(Origin::Item(3))], true));
+    }
+
+    #[test]
+    fn source_numbers_lead_back_to_the_item_or_passive() {
+        assert!(leads_to(55_743, Origin::Tree(55_743)));
+        assert!(leads_to(265_743, Origin::Tree(55_743)));
+        assert!(leads_to(270_012, Origin::Item(12)));
+        assert!(leads_to(100_026, Origin::Item(26)));
+        assert!(leads_to(150_004, Origin::Item(4)));
+        assert!(leads_to(410_001, Origin::Skill));
+        assert!(leads_to(0, Origin::Other));
+        assert!(!leads_to(55_743, Origin::Item(26)));
+        assert!(!leads_to(270_012, Origin::Tree(12)));
+    }
+}

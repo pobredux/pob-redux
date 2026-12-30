@@ -4000,6 +4000,7 @@ fn calculate_hand<B: BreakdownSink>(
     let never_crit = resolute_technique || store.flag(s.never_crit, &ctx);
     let accuracy_check = if base.game == Game::Poe2 { accuracy_hit_chance } else { 1.0 };
     let fixed_crit = store.override_val(s.crit_chance, &ctx, sink).filter(|_| !never_crit);
+    let mut crit_parts = None;
     let raw_crit_chance = if never_crit {
         0.0
     } else if let Some(chance) = fixed_crit {
@@ -4030,6 +4031,9 @@ fn calculate_hand<B: BreakdownSink>(
         };
         let chance = (base_c + added) * (1.0 + inc_c / 100.0).max(0.0) * more_c + taken;
         let cap = store.override_val(s.crit_chance_cap, &ctx, sink).unwrap_or(100.0);
+        if B::RECORDS && chance <= cap && taken == 0.0 {
+            crit_parts = Some([sk_crit, base_c + added - sk_crit, 1.0 + inc_c / 100.0, more_c]);
+        }
         ((chance * 100.0).round() / 100.0).clamp(0.0, cap) * accuracy_check
     };
     let lucky_crit = store.flag(s.crit_is_lucky, &ctx)
@@ -5462,8 +5466,19 @@ fn calculate_hand<B: BreakdownSink>(
             ("CritChance", crit_chance),
             ("CritMultiplier", if never_crit { 0.0 } else { crit_multiplier }),
             ("CritEffect", 1.0 - crit_chance / 100.0 + crit_chance / 100.0 * crit_multiplier),
-            ("Speed", speed),
+            ("Speed", if skill.no_use_time { 0.0 } else { speed }),
         ]);
+        if let Some([base, added, increased, more]) = crit_parts.filter(|_| accuracy_check * raw_crit_chance == crit_chance) {
+            sink.hit_outputs([
+                ("StepCritBase", base),
+                ("StepCritAdded", added),
+                ("StepCritIncreased", increased),
+                ("StepCritMore", more),
+            ]);
+        }
+        if let Some((base, _, _)) = use_timing.filter(|_| !skill.fixed_attack_speed) {
+            sink.hit_outputs([("StepSpeedBase", base), ("StepSpeedIncreased", 1.0 + speed_inc / 100.0), ("StepSpeedMore", speed_more)]);
+        }
         let before = [phys_hit_pre_mit, light_hit_pre_mit, cold_hit_pre_mit, fire_hit_pre_mit, chaos_hit_pre_mit];
         let mut taken: [f64; 5] = std::array::from_fn(|i| if before[i] > 0.0 { own_hits[i] / before[i] } else { 0.0 });
         if armour_mult > 0.0 {

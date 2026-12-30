@@ -11,7 +11,7 @@ mod general;
 mod pools;
 mod skill;
 
-const FLASK_SOURCES: Range<u32> = 150_000..200_000;
+pub(crate) const FLASK_SOURCES: Range<u32> = 150_000..200_000;
 const SERVER_TICK: f64 = 0.033;
 const OTHER_AILMENTS: &[&str] = &["Bleed", "Poison"];
 const ELEMENTAL_AILMENTS_POE1: &[&str] = &["Ignite", "Chill", "Freeze", "Shock", "Scorch", "Brittle", "Sap"];
