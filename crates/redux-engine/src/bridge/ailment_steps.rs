@@ -48,7 +48,7 @@ pub(super) fn ailment_steps(lists: &Lists, hand: Option<&str>, key: &str) -> Opt
         "RollAverage" if of_character => shown.roll_average(name),
         "EffMult" if of_character => shown.enemy_effect(lists),
         "Duration" if of_character => Some(shown.duration_lines()),
-        "Chance" => Some(shown.chance_lines(label)),
+        "Chance" => shown.chance_lines(label),
         "DotMulti" => shown.dot_multi_lines(),
         "Damage" => shown.damage_lines(name, label),
         "DPS" if !of_character => {
@@ -223,10 +223,14 @@ impl<'a> Ailment<'a> {
         lines
     }
 
-    fn chance_lines(&self, label: Option<&str>) -> Vec<String> {
+    fn chance_lines(&self, label: Option<&str>) -> Option<Vec<String>> {
+        let [normal, crit] = self.parts.chance;
+        if self.crit_present() == 0.0 && normal != crit {
+            return None;
+        }
         let mut lines: Vec<String> = label.map(|label| format!("{label}:")).into_iter().collect();
         lines.extend(chance_lines(self.parts.chance, self.crit_present()));
-        lines
+        Some(lines)
     }
 
     fn dot_multi_lines(&self) -> Option<Vec<String>> {

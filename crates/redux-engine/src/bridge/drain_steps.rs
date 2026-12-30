@@ -17,6 +17,11 @@ const CHAOS: usize = 4;
 
 pub(super) fn drain_steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
     let steps = lists.actor.drain_steps()?;
+    // The life of the nearest totem is not the one PoB finds.
+    let hits = steps.max_hits.iter().flatten().map(|max| &max.drain).chain([&steps.enemy_hit]);
+    if hits.flat_map(|drain| &drain.lost_allies).any(|lost| lost[Ally::Totems as usize] > 0.0) {
+        return None;
+    }
     let shown = Shown { game: lists.base.game, steps };
     if key == "totalTakenHit" {
         let mut lines = vec!["Such a hit would drain the following resources:".to_string()];

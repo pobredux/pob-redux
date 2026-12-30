@@ -381,19 +381,22 @@ fn cold_damage_does_not_build_up_heavy_stun() {
 }
 
 #[test]
-fn stun_buildup_of_critical_hits_leaves_other_hits_alone() {
+fn buildup_of_critical_hits_leaves_other_hits_alone() {
     let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
     if mace_attack(None, &[], &gems).outputs().is_none() {
         return;
     }
-    let base = "Adds 50000 to 50000 Fire Damage to Attacks";
-    let average = |lines: &[&str], prefix: &str| {
-        let steps = mace_attack(None, lines, &gems).steps("HeavyStunBuildup");
-        percent(steps.iter().find(|line| line.starts_with(prefix)).unwrap(), prefix)
-    };
-    let boosted = [base, "100% more Stun Buildup with Critical Hits"];
-    assert_eq!(average(&[base], "Avg: "), average(&boosted, "Avg: "));
-    assert!(average(&boosted, "Crit Avg: ") > average(&[base], "Crit Avg: ") * 1.8);
+    for (kind, damage, more) in [
+        ("HeavyStunBuildup", "Adds 50000 to 50000 Fire Damage to Attacks", "100% more Stun Buildup with Critical Hits"),
+        ("FreezeBuildup", "Adds 50000 to 50000 Cold Damage to Attacks", "100% increased Magnitude of Non-Damaging Ailments you inflict with Critical Hits"),
+    ] {
+        let average = |lines: &[&str], prefix: &str| {
+            let steps = mace_attack(None, lines, &gems).steps(kind);
+            percent(steps.iter().find(|line| line.starts_with(prefix)).unwrap(), prefix)
+        };
+        assert_eq!(average(&[damage], "Avg: "), average(&[damage, more], "Avg: "));
+        assert!(average(&[damage, more], "Crit Avg: ") > average(&[damage], "Crit Avg: ") * 1.8, "{kind}");
+    }
 }
 
 #[test]

@@ -5783,31 +5783,34 @@ fn calculate_hand<B: BreakdownSink>(
                 let bare = r.poise_threshold(base.enemy.level) * base.enemy.poise_threshold_more * store.more(s.enemy_poise_threshold, &ctx, &mut NoopBreakdown);
                 let mut crit_ctx = ctx.clone();
                 crit_ctx.set_condition(conds.crit_cond, true);
-                let read = |stats: &[StatId]| {
-                    let increased: f64 = stats.iter().map(|&stat| store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown)).sum();
-                    (1.0 + increased / 100.0) * stats.iter().map(|&stat| store.more(stat, &ctx, &mut NoopBreakdown)).product::<f64>()
+                let read_with = |stats: &[StatId], ctx: &EvalContext| {
+                    let increased: f64 = stats.iter().map(|&stat| store.sum(ModType::Inc, stat, ctx, &mut NoopBreakdown)).sum();
+                    (1.0 + increased / 100.0) * stats.iter().map(|&stat| store.more(stat, ctx, &mut NoopBreakdown)).product::<f64>()
                 };
+                let read = |stats: &[StatId]| read_with(stats, &ctx);
+                let crit_more = |stats: &[StatId]| read_with(stats, &crit_ctx) / read(stats).max(1e-9);
                 if !store.flag(s.cannot_freeze, &ctx) {
                     let counted = std::array::from_fn(|i| {
                         contributing(std::array::from_fn(|kind| f64::from(kind == i)), 2, s.can_freeze, s.type_cannot_freeze)
                     });
+                    let own = [s.freeze_buildup, s.immobilisation_buildup];
                     let scale = 210.0
-                        * read(&[s.freeze_buildup, s.immobilisation_buildup])
+                        * read(&own)
                         * read(&[s.enemy_freeze_buildup, s.enemy_immobilisation_buildup]);
-                    let steps = per_hit(counted, (bare * read(&[s.enemy_ailment_threshold])).floor(), scale, 1.0);
+                    let steps = per_hit(counted, (bare * read(&[s.enemy_ailment_threshold])).floor(), scale, crit_more(&own));
                     sink.outputs([("FreezeBuildupAvg", steps.average)]);
                     sink.buildup_steps(Buildup::Freeze, steps);
                 }
                 if !store.flag(s.cannot_heavy_stun, &ctx) {
-                    let crit_more = store.more(s.stun_buildup, &crit_ctx, &mut NoopBreakdown) / store.more(s.stun_buildup, &ctx, &mut NoopBreakdown);
+                    let own = [s.stun_buildup, s.immobilisation_buildup];
                     let physical = 1.5 * store.more(s.physical_stun_buildup, &ctx, &mut NoopBreakdown);
                     let melee = if ctx.flags.contains(ModFlags::MELEE) { 1.5 } else { 1.0 };
                     let scale = HEAVY_STUN_DAMAGE_SCALE
                         * 100.0
                         * melee
-                        * read(&[s.stun_buildup, s.immobilisation_buildup])
+                        * read(&own)
                         * read(&[s.enemy_immobilisation_buildup]);
-                    let steps = per_hit([physical, 1.0, 0.0, 1.0, 1.0], (bare * read(&[s.enemy_stun_threshold])).floor(), scale, crit_more);
+                    let steps = per_hit([physical, 1.0, 0.0, 1.0, 1.0], (bare * read(&[s.enemy_stun_threshold])).floor(), scale, crit_more(&own));
                     sink.outputs([("HeavyStunBuildupAvg", steps.average)]);
                     sink.buildup_steps(Buildup::HeavyStun, steps);
                     let crushes = store.flag(s.crushing_blows, &ctx);
