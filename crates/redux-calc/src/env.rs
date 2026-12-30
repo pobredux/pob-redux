@@ -4678,7 +4678,7 @@ impl Conquest {
         let tattoos = spec.node_overrides.iter().map(|(id, over)| (*id, over.text.clone())).collect();
         let mut found = Self { tattoos, ..Self::default() };
         if build.game == Game::Poe2 {
-            found.conquer_poe2(build, tree);
+            found.conquer_poe2(build, spec, tree, bases);
             return found;
         }
         let Some(data) = bases.map(|b| &b.timeless).filter(|d| !d.is_empty()) else {
@@ -4730,7 +4730,7 @@ impl Conquest {
         found
     }
 
-    fn conquer_poe2(&mut self, build: &Build, tree: &PassiveTree) {
+    fn conquer_poe2(&mut self, build: &Build, spec: &redux_core::PassiveSpec, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
         for (socket, item) in build.active_jewels() {
             if poe2_conqueror_keystone_stats(item).is_none() {
                 continue;
@@ -4741,6 +4741,7 @@ impl Conquest {
             };
             let (extra_attribute, extra_small) = (extra("Attribute"), extra("Small"));
             let by_abyss = item.all_mod_lines().any(|l| l.text.trim() == "Passives in radius are Conquered by the Abyssals");
+            let notables = bases.map(|b| seeded_notables(&b.timeless, spec, socket, item)).unwrap_or_default();
             for node in tree.nodes() {
                 let counts = matches!(node.kind, redux_core::NodeKind::Notable | redux_core::NodeKind::Normal);
                 if !counts || node.ascendancy.is_some() || tree.node_distance(node.id, socket).is_none_or(|d| d > POE2_CONQUEST_RADIUS) {
@@ -4752,6 +4753,10 @@ impl Conquest {
                     (true, true) => (false, vec!["+3 to Tribute".to_string()]),
                     (true, false) => (true, vec!["+5 to Tribute".to_string()]),
                 };
+                if let Some(seeded) = notables.get(&node.id).filter(|_| node.kind == redux_core::NodeKind::Notable) {
+                    self.nodes.insert(node.id, ConqueredNode { replaces: true, lines: seeded.clone() });
+                    continue;
+                }
                 if node.kind == redux_core::NodeKind::Normal {
                     lines.extend_from_slice(if is_attribute { &extra_attribute } else { &extra_small });
                 }
@@ -5284,6 +5289,38 @@ fn accumulate_poe2_affinity_tags(
     for stat in seen {
         *counts.entry(stat).or_insert(0.0) += 1.0;
     }
+}
+
+fn seeded_notables(
+    data: &redux_data::TimelessData,
+    spec: &redux_core::PassiveSpec,
+    socket: u32,
+    item: &Item,
+) -> rustc_hash::FxHashMap<u32, Vec<String>> {
+    let lines = || item.all_mod_lines().map(|line| line.text.trim().to_ascii_lowercase());
+    let jewel = lines().find_map(|line| {
+        let kind = match line.rsplit(' ').next()? {
+            "vorana" | "medved" | "olroth" => "kalguur",
+            "amanamu" | "kulemak" | "kurgal" | "tecrod" | "ulaman" => "abyss",
+            _ => return None,
+        };
+        Some((kind, line.split_whitespace().find_map(|word| word.parse::<u32>().ok())?))
+    });
+    let Some((kind, seed)) = jewel else {
+        return Default::default();
+    };
+    let desecrated: Vec<String> =
+        lines().filter_map(|line| line.strip_prefix("one conquered notable passive skill becomes ").map(str::to_string)).collect();
+    let version = spec.tree_version.as_deref().unwrap_or_default();
+    let notables = data.seeded.notables(version, kind, seed, socket, &desecrated).into_iter();
+    let with_lines = notables.filter_map(|(node, notable)| {
+        let lines = match notable {
+            redux_data::SeededNotable::Legion(id) => data.passive_lines(&id)?.to_vec(),
+            redux_data::SeededNotable::Desecrated(lines) => lines,
+        };
+        Some((node, lines))
+    });
+    with_lines.collect()
 }
 
 fn poe2_conqueror_keystone_stats(item: &Item) -> Option<&'static [&'static str]> {

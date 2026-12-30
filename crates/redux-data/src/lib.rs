@@ -4,6 +4,7 @@ pub mod compiler;
 pub mod config_options;
 pub mod error;
 mod mercenary_builds;
+mod seeded_conquest;
 pub mod mod_cache;
 pub mod pack;
 pub mod runes;
@@ -25,5 +26,6 @@ pub use schema::{
 };
 pub use affix_tags::{AffixLines, AffixTags};
 pub use runes::{AugmentKind, AugmentMods, RuneIndex};
+pub use seeded_conquest::{SeededConquest, SeededNotable};
 pub use timeless::{AbyssJewel, ConqueredKind, ConqueredNode, TimelessData, TimelessJewel};
 pub use skills::{mapped_value, ActorLevel, GemInfo, GemPropertyGate, GemQuality, GrantedEffectDef, MinionDef, SkillDatabase, SkillLevelDef, SkillModMapping, SkillModTag};
