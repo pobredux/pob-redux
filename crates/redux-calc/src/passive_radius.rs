@@ -1,4 +1,4 @@
-use redux_core::{Build, Game, Item, ItemRarity, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
+use redux_core::{Build, Game, Item, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
 use redux_data::ItemBaseIndex;
 use redux_mods::{ModParser, ModType, Modifier, StatId};
 use rustc_hash::FxHashSet;
@@ -288,7 +288,7 @@ impl PassiveEffects {
             let Some(mut radius) = label.and_then(radius_of) else {
                 continue;
             };
-            if jewel.rarity != ItemRarity::Unique && widened >= 40.0 {
+            if !jewel.rarity.is_unique() && widened >= 40.0 {
                 radius *= 1.4;
             }
             let mut read = TimeLostJewel {

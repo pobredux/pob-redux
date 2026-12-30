@@ -120,12 +120,16 @@ fn an_edited_item_keeps_the_supports_of_its_skill() {
 }
 
 #[test]
-fn an_item_that_grants_the_main_skill_is_left_to_pob() {
+fn the_next_skill_takes_the_place_of_a_main_skill_that_leaves() {
     let amulet = item("Fire Charm", "Onyx Amulet", "Grants Level 20 Fireball Skill");
-    let skills = group("Item:1:Fire Charm, Onyx Amulet", &[FIREBALL]);
+    let others = [("Arc", "Arc"), ("IceNova", "Ice Nova")].map(|gem| group("", &[gem]));
+    let skills = group("Item:1:Fire Charm, Onyx Amulet", &[FIREBALL]) + &others.concat();
     let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
     let Some(answer) = swap(Game::Poe1, &setup, "Amulet", None) else { return };
-    assert!(answer.after.is_err());
+    let arc = Setup { skills: &others[0], ..Default::default() };
+    let arc = swap(Game::Poe1, &arc, "Amulet", None).unwrap().before;
+    assert_ne!(answer.before.hit_dps, arc.hit_dps);
+    assert_eq!(answer.after().hit_dps, arc.hit_dps);
 }
 
 #[test]
@@ -177,14 +181,16 @@ fn a_flask_that_is_gone_was_not_used_recently() {
 }
 
 #[test]
-fn the_same_unique_flask_twice_is_left_to_pob() {
-    let flask = item("Twin Draught", "Ruby Flask", "+10 to Strength");
-    let other = item("Other Draught", "Ruby Flask", "+10 to Strength");
+fn the_same_unique_flask_twice_counts_once() {
+    let flask = |name: &str, more: u32| item(name, "Ruby Flask", &format!("+{more} to Strength during Effect"));
+    let (weak, strong, other) = (flask("Twin Draught", 100), flask("Twin Draught", 150), flask("Other Draught", 150));
+    let foil = strong.replace("UNIQUE", "RELIC");
+    let config = checked("conditionUsingFlask");
     let skills = group("", &[FIREBALL]);
-    let setup = Setup { items: &[("Flask 1", &flask)], skills: &skills, ..Default::default() };
-    let Some(twice) = swap(Game::Poe1, &setup, "Flask 2", Some(&flask)) else { return };
-    assert!(twice.after.is_err());
-    assert!(swap(Game::Poe1, &setup, "Flask 2", Some(&other)).unwrap().after.is_ok());
+    let setup = Setup { items: &[("Flask 1", &weak), ("Flask 2", RUBY_FLASK)], skills: &skills, config: &config, ..Default::default() };
+    let gained = |flask: &str| swap(Game::Poe1, &setup, "Flask 2", Some(flask)).map(|answer| answer.after().str_stat - answer.before.str_stat);
+    let Some(twice) = gained(&strong) else { return };
+    assert_eq!([twice, gained(&foil).unwrap(), gained(&other).unwrap()], [50.0, 50.0, 150.0]);
 }
 
 #[test]
@@ -474,4 +480,19 @@ fn a_second_from_nothing_keeps_the_passives_of_the_first() {
     assert_eq!(answer.before.int_stat, answer.after().int_stat);
     let alone = swap(Game::Poe2, &setup, &worn, None).unwrap();
     assert!(alone.after().int_stat < alone.before.int_stat);
+}
+
+#[test]
+fn a_character_that_cannot_block_attacks_blocks_no_projectiles() {
+    let ring = item("Watchful Band", "Iron Ring", "+40% chance to Block Projectile Attack Damage");
+    let amulet = item("Open Charm", "Onyx Amulet", "Cannot Block Attack Damage");
+    let skills = group("", &[FIREBALL]);
+    let ehp = |items: &[(&str, &str)]| {
+        let setup = Setup { items, skills: &skills, ..Default::default() };
+        swap(Game::Poe1, &setup, "Ring 1", Some(&ring)).map(|answer| (answer.before.total_ehp, answer.after().total_ehp))
+    };
+    let Some((before, after)) = ehp(&[]) else { return };
+    assert!(after > before);
+    let (before, after) = ehp(&[("Amulet", &amulet)]).unwrap();
+    assert_eq!(after, before);
 }

@@ -1126,11 +1126,8 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         raw_block
     };
-    let base_block = if store.flag(s.cannot_block_attacks, &ctx) {
-        0.0
-    } else {
-        uncapped_block.clamp(0.0, block_cap)
-    };
+    let blocks_attacks = !store.flag(s.cannot_block_attacks, &ctx);
+    let base_block = if blocks_attacks { uncapped_block.clamp(0.0, block_cap) } else { 0.0 };
     let block_overcap = (uncapped_block - block_cap).max(0.0);
     let luck_rolls = if store.flag(s.extreme_luck, &ctx) { 3 } else { 2 };
     let median_luck = store.flag(s.unexciting, &ctx);
@@ -1149,7 +1146,8 @@ fn calculate_hand<B: BreakdownSink>(
     let spell_unlucky = store.flag(s.spell_block_unlucky, &ctx);
     let block_chance = rolled_block(base_block, lucky_block, unlucky_block);
     let block_scale = (1.0 + store.sum(ModType::Inc, s.block_chance, &ctx, sink) / 100.0) * store.more(s.block_chance, &ctx, sink);
-    let extra_projectile_block = store.sum(ModType::Base, s.projectile_block, &ctx, sink) * block_scale;
+    let extra_projectile_block =
+        if blocks_attacks { store.sum(ModType::Base, s.projectile_block, &ctx, sink) * block_scale } else { 0.0 };
     let raw_projectile_block = (base_block + extra_projectile_block).clamp(0.0, block_cap.max(base_block));
     let projectile_block_chance = rolled_block(raw_projectile_block, lucky_block, unlucky_block);
     ctx.set_stat_value(s.block_chance, base_block);

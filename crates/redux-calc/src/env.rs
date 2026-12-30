@@ -2080,7 +2080,7 @@ impl CalcedBase {
                     }
                 }
                 let own_mods = flask_mods.split_off(base_mods);
-                let own_key = if flask.rarity == redux_core::ItemRarity::Unique {
+                let own_key = if flask.rarity.is_unique() {
                     flask.name.clone()
                 } else {
                     let gains_charges = flask.all_mod_lines().any(|line| line.text.contains("chance to gain a Flask Charge when you deal"));
@@ -3313,7 +3313,7 @@ fn add_wildwood_empowerments(
         .iter()
         .filter(|(slot, _)| slot.starts_with("Charm"))
         .filter_map(|(_, item)| match item.rarity {
-            ItemRarity::Unique => Some(item.name.to_ascii_lowercase()),
+            rarity if rarity.is_unique() => Some(item.name.to_ascii_lowercase()),
             _ => bases.get(&item.base_name).map(|base| base.name.to_ascii_lowercase()),
         })
         .collect();
@@ -3397,7 +3397,7 @@ fn apply_charm_buffs(
                 if whole.is_empty() { scaled(line.trim_end_matches(" during effect")) } else { whole }
             })
             .collect();
-        let own_key = if item.rarity == ItemRarity::Unique { item.name.clone() } else { effect_key(&own) };
+        let own_key = if item.rarity.is_unique() { item.name.clone() } else { effect_key(&own) };
         merge_strongest(&mut buffs, own_key, own);
     }
     buffs.into_iter().for_each(|(_, mods)| mod_db.extend(mods));
@@ -4952,7 +4952,7 @@ pub(crate) fn poe1_radius(label: Option<&str>) -> f64 {
 }
 
 fn is_plain_jewel(jewel: &Item) -> bool {
-    !matches!(jewel.rarity, redux_core::ItemRarity::Unique | redux_core::ItemRarity::Relic)
+    !jewel.rarity.is_unique()
 }
 
 fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {

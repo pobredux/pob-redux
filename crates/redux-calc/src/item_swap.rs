@@ -1,5 +1,5 @@
 use redux_core::item::parse_item_text;
-use redux_core::{Build, Error, Game, Gem, Item, ItemRarity, Node, NodeKind, PassiveTree, Result, SocketGroup};
+use redux_core::{Build, Error, Game, Gem, Item, Node, NodeKind, PassiveTree, Result, SocketGroup};
 use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
@@ -60,9 +60,6 @@ impl SwapBase {
         let item = item.map(|raw| parse_item_text(self.next_id, raw, FxHashMap::default()));
         match change {
             ItemChange::Replace { slot, .. } => {
-                if build.game == Game::Poe1 && item.as_ref().is_some_and(|item| repeats_unique_flask(&build, slot, item)) {
-                    return Err(Error::InvalidData("two flasks are the same unique".into()));
-                }
                 if item.is_none() && slot.starts_with("Weapon 1") && triggers_main_skill(&build, skills) {
                     return Err(Error::InvalidData("the trigger of the main skill may need the weapon".into()));
                 }
@@ -122,7 +119,7 @@ impl SwapBase {
             if let (Some(before), Some(_)) = (before, item) {
                 keep_skills_of_edited_item(&mut build, before, self.next_id);
             }
-            build = with_granted_skills(build, skills)?;
+            build = with_granted_skills(build, skills);
             if item.is_some() {
                 add_new_item_skills(&mut build, slot, self.next_id, skills);
             }
@@ -185,12 +182,6 @@ fn triggers_main_skill(build: &Build, skills: &SkillDatabase) -> bool {
     let effects = group.gems.iter().filter_map(|gem| skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec));
     let main = effects.filter(|effect| !effect.support).nth(group.main_active_skill.saturating_sub(1) as usize);
     main.is_some_and(|effect| effect.has_skill_type("Triggered"))
-}
-
-fn repeats_unique_flask(build: &Build, slot: &str, item: &Item) -> bool {
-    let Some(set) = build.active_item_set_ref().filter(|_| slot.starts_with("Flask ") && item.rarity == ItemRarity::Unique) else { return false };
-    let mut others = set.slots.iter().filter(|(name, _)| name.starts_with("Flask ") && *name != slot);
-    others.any(|(_, id)| build.items.get(id).is_some_and(|other| other.rarity == ItemRarity::Unique && other.name == item.name))
 }
 
 /// PoB lets the timeless jewel it visits last conquer a shared passive, in no fixed order.
@@ -315,8 +306,8 @@ fn poe1_triggered_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u3
     Some((level, effect))
 }
 
-/// Drops the skills of items that are gone and adds those of new ones. The main skill stays the same.
-fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Result<Build> {
+/// Drops the skills of items that are gone and adds those of new ones. A main skill that leaves gives its place to the next.
+fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Build {
     let main = build.main_group_index();
     let sources = |build: &Build| -> Vec<bool> {
         let mut only_worn = std::borrow::Cow::Borrowed(build);
@@ -327,16 +318,14 @@ fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Result<Build> {
         own.iter().map(|group| kept.next_if(|next| next.source == group.source && next.slot == group.slot).is_some()).collect()
     };
     let stays = sources(&build);
-    if stays.get(main) == Some(&false) {
-        return Err(Error::InvalidData("the item grants the main skill".into()));
-    }
-    let lost_before = stays.iter().take(main).filter(|stays| !**stays).count();
+    let main_leaves = stays.get(main) == Some(&false);
+    let lost_before = stays.iter().take(main).filter(|stays| !**stays && !main_leaves).count();
     let mut changed = std::borrow::Cow::Owned(build);
     drop_groups_of_unworn_items(&mut changed);
     add_worn_item_skills(&mut changed, skills);
     let mut build = changed.into_owned();
     build.main_socket_group = (main - lost_before) as u32 + 1;
-    Ok(build)
+    build
 }
 
 pub(crate) const UNWORN_CHARM: &str = "Charm 0";
@@ -449,7 +438,7 @@ fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&Pas
             let says = |line: &str| line.to_ascii_lowercase().contains(wanted);
             lines.iter().any(|(node, line)| !taken.contains(node) && says(line)) || kept.iter().chain(&own).any(|node| node.stats.iter().any(|line| says(line)))
         };
-        let common = !matches!(off.rarity, ItemRarity::Unique | ItemRarity::Relic);
+        let common = !off.rarity.is_unique();
         class(off).is_none_or(|off| poe2_hands_fit(main.and_then(class), off, common, allows))
     };
     let loses_place = |hand: &&str| {
