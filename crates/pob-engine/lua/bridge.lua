@@ -9033,17 +9033,20 @@ end
 -- Stats whose agreement on the open build proves too little about the changed one.
 function M._compare.unproven(own, from, changed, slotName)
 	local stats = {}
+	-- Each hand leeches by its own hits, and a new weapon changes how the two are weighed.
+	local reweighed = IS_POE2 and slotName:find("^Weapon")
 	for _, stat in ipairs(M._compare.LEECH) do
 		local had, value = own[stat], tonumber(changed[stat])
-		if value and value ~= 0 and (had == nil or had == 0 or M._compare.agrees(had, from[stat]) == "near") then stats[#stats + 1] = stat end
+		if value and value ~= 0 and (reweighed or had == nil or had == 0 or M._compare.agrees(had, from[stat]) == "near") then stats[#stats + 1] = stat end
+	end
+	if IS_POE2 and (slotName:find("^Charm") or slotName == "Flask") then
+		stats[#stats + 1] = "TotemPlacementTime"
+		stats[#stats + 1] = "ManaPerSecondCost"
 	end
 	local group = build.calcsTab.mainEnv.player.mainSkill.socketGroup
 	if group and group.slot == slotName then stats[#stats + 1] = "HitSpeed" end
 	if own.AreaOfEffectRadiusMetres and (M._compare.areaFollowsUptime() or M._compare.holdsAreaGems(slotName)) then
 		stats[#stats + 1] = "AreaOfEffectRadiusMetres"
-	end
-	if own.TotalBuildDegen and changed.TotalBuildDegen then
-		for _, stat in ipairs(M._compare.NET) do stats[#stats + 1] = stat end
 	end
 	return stats
 end
@@ -9068,7 +9071,7 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 		for _, stat in ipairs(M._compare.NET) do same[stat], leftOut[stat] = nil, nil end
 	end
 	for _, stat in ipairs(M._compare.unproven(own, from, to.changed, slotName)) do
-		lost[stat], same[stat], leftOut[stat] = true, nil, nil
+		lost[stat], same[stat], leftOut[stat], to.scaled[stat] = true, nil, nil, nil
 	end
 	return setmetatable({}, { __index = function(_, stat)
 		if gone[stat] then return nil end
