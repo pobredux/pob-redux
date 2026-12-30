@@ -314,6 +314,11 @@ impl Outputs {
             add_missing(&mut minion.own, &saved.minion);
             if let Some(own) = base.minion.as_deref() {
                 minion.add_leech(&own.base, recorded, names);
+                // PoB lowers what some minions leech by a share that is not known here.
+                if minion.own.iter().any(|(name, value)| name.contains("LeechGain") && *value != 0.0) {
+                    minion.own.retain(|name, _| !name.contains("Leech"));
+                    minion.leech = None;
+                }
             }
             for name in WITHHELD_MINION {
                 minion.own.remove(name);
