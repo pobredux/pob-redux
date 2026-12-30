@@ -196,7 +196,8 @@ fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxH
     }
     let mut zones: Vec<(NodeId, (f64, f64))> = Vec::new();
     let mut alternate_starts = Vec::new();
-    for (socket, jewel) in build.active_jewels() {
+    // PoB rebuilds the tree before it marks the jewels past their limit.
+    for (socket, jewel) in build.socketed_jewels() {
         let text = joined_text(jewel);
         alternate_starts.extend(alternate_start(&text).and_then(|class| tree.class_start_by_name(class)));
         let circle = || jewel.radius.as_deref().and_then(radius_of).map(|radius| (0.0, radius));

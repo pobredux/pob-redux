@@ -562,6 +562,22 @@ impl Build {
     }
 
     pub fn active_jewels(&self) -> Vec<(NodeId, &Item)> {
+        let mut used: FxHashMap<&str, u32> = FxHashMap::default();
+        let mut jewels = self.socketed_jewels();
+        jewels.retain(|(_, item)| {
+            let Some(limit) = item.limit else {
+                return true;
+            };
+            let key = if item.base_name.contains("Timeless") { "Historic" } else { item.name.as_str() };
+            let count = used.entry(key).or_insert(0);
+            *count += 1;
+            *count <= limit
+        });
+        jewels
+    }
+
+    /// The jewels in allocated sockets, past their own limit too.
+    pub fn socketed_jewels(&self) -> Vec<(NodeId, &Item)> {
         let Some(spec) = self.active_spec_ref() else {
             return Vec::new();
         };
@@ -577,20 +593,7 @@ impl Build {
             .map(|(&node, &item)| (node, item))
             .collect();
         sockets.sort_unstable();
-        let mut used: FxHashMap<&str, u32> = FxHashMap::default();
-        sockets
-            .into_iter()
-            .filter_map(|(node, id)| Some((node, self.items.get(&id)?)))
-            .filter(|(_, item)| {
-                let Some(limit) = item.limit else {
-                    return true;
-                };
-                let key = if item.base_name.contains("Timeless") { "Historic" } else { item.name.as_str() };
-                let count = used.entry(key).or_insert(0);
-                *count += 1;
-                *count <= limit
-            })
-            .collect()
+        sockets.into_iter().filter_map(|(node, id)| Some((node, self.items.get(&id)?))).collect()
     }
 }
 
