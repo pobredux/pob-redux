@@ -9011,6 +9011,13 @@ for _, pool in ipairs({ "Life", "Mana", "EnergyShield" }) do
 	end
 end
 
+function M._compare.offHandCounts(slotName)
+	if slotName:find("^Weapon 2") then return true end
+	local slot = build.itemsTab.slots[(slotName:gsub("^Weapon 1", "Weapon 2"))]
+	local item = slot and build.itemsTab.items[slot.selItemId]
+	return item and item.base and item.base.weapon and true or false
+end
+
 -- The item can change the level of the area skill's gem, or of a buff that grows its area.
 function M._compare.holdsAreaGems(slotName)
 	local skill = build.calcsTab.mainEnv.player.mainSkill
@@ -9033,13 +9040,13 @@ end
 -- Stats whose agreement on the open build proves too little about the changed one.
 function M._compare.unproven(own, from, changed, slotName)
 	local stats = {}
-	-- Each hand leeches by its own hits, and a new weapon changes how the two are weighed.
-	local reweighed = IS_POE2 and slotName:find("^Weapon")
+	-- Each hand leeches by its own hits, and a change of the off hand changes how the two are weighed.
+	local reweighed = IS_POE2 and slotName:find("^Weapon") and M._compare.offHandCounts(slotName)
 	for _, stat in ipairs(M._compare.LEECH) do
 		local had, value = own[stat], tonumber(changed[stat])
 		if value and value ~= 0 and (reweighed or had == nil or had == 0 or M._compare.agrees(had, from[stat]) == "near") then stats[#stats + 1] = stat end
 	end
-	if IS_POE2 and (slotName:find("^Charm") or slotName == "Flask") then
+	if IS_POE2 and own.TotemPlacementTime and (slotName:find("^Charm") or slotName == "Flask") then
 		stats[#stats + 1] = "TotemPlacementTime"
 		stats[#stats + 1] = "ManaPerSecondCost"
 	end
