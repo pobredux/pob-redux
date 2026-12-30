@@ -334,7 +334,7 @@ fn tag_scale(tags: &[ModTag], value: f64, ctx: &EvalContext) -> Option<f64> {
             ModTag::TotalLimit(limit) | ModTag::SharedLimit { limit, .. } => scale = scale.min(limit / value.abs().max(1e-9)),
             ModTag::PercentStat { stat, percent } => {
                 let v = ctx.stat_value(stat) * (percent / 100.0);
-                if v <= 0.0 {
+                if v <= 0.0 || value == 0.0 {
                     return None;
                 }
                 scale = (value * scale * v).ceil() / value;
@@ -697,6 +697,19 @@ mod tests {
             .overlay(&extra)
             .calc_value(life, 100.0, &ctx, &mut NoopBreakdown);
         assert!((with_node - 504.0).abs() < 1e-9);
+    }
+
+    #[test]
+    fn a_share_of_a_stat_scaled_down_to_nothing_adds_nothing() {
+        let mut interner = StatInterner::new();
+        let (damage, flask) = (interner.intern("PhysicalMin"), interner.intern("LifeFlaskRecovery"));
+        let mut ctx = EvalContext::default();
+        ctx.set_stat_value(flask, 900.0);
+        let mut db = ModDb::with_stat_capacity(interner.len());
+        for value in [12.0, 0.0] {
+            db.add(Modifier::new(damage, ModType::Base, value).with_tag(ModTag::PercentStat { stat: flask, percent: 1.0 }));
+        }
+        assert_eq!(db.overlay(&[]).sum(ModType::Base, damage, &ctx, &mut NoopBreakdown), 108.0);
     }
 
     #[test]
