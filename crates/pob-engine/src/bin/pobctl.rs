@@ -15,6 +15,11 @@ use clap::{Parser, Subcommand};
 use pob_engine::{Engine, EngineConfig};
 use serde_json::{json, Value};
 
+#[path = "pobctl/edit_check.rs"]
+mod edit_check;
+#[path = "pobctl/edit_timing.rs"]
+mod edit_timing;
+
 // Every Lua allocation goes through the global allocator (mlua hands LuaJIT a
 // Rust-backed allocator); the system heap is slow for that and slow to give
 // memory back.
@@ -192,6 +197,27 @@ enum Cmd {
         /// Write every difference here, one JSON line each.
         #[arg(long)]
         out: Option<PathBuf>,
+    },
+    /// Compares PoB alone with PoB behind the native engine, and the followed build with a fresh one, after each of many edits.
+    EditCheck {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 3)]
+        jobs: usize,
+    },
+    /// Times an edit and the sidebar that follows it, step by step, on builds from the smallest to the largest.
+    EditTiming {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        /// How many builds, spread over the sizes in the corpus.
+        #[arg(long, default_value_t = 9)]
+        limit: usize,
+        #[arg(long, default_value_t = 5)]
+        rounds: usize,
     },
     /// Unique jewel suggestions: one engine vs the worker pool, with an equality check.
     Jewels {
@@ -1465,6 +1491,14 @@ fn main() {
             };
             Some(native_check_cmd(cfg, opts))
         }
+        Cmd::EditCheck { index, ids, limit, jobs } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            Some(edit_check::run(cfg, edit_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs }))
+        }
+        Cmd::EditTiming { index, ids, limit, rounds } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            Some(edit_timing::run(cfg, edit_timing::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, rounds: *rounds }))
+        }
         _ => None,
     };
     if let Some(out) = pooled {
@@ -1541,7 +1575,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::PowerCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::EditTiming { .. } | Cmd::EditCheck { .. } | Cmd::PowerCheck { .. } => {
             unreachable!("handled above")
         }
     };
