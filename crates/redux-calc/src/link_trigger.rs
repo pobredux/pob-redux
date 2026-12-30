@@ -4,6 +4,7 @@ use redux_mods::store::TRIGGER_BONUS_SOURCE;
 use redux_mods::{EvalContext, ModDb, ModFlags, ModType, Modifier, NoopBreakdown, StatId};
 
 use crate::env::CalcedBase;
+use crate::gear_state::Hands;
 use crate::gem_level::GemRanker;
 use crate::meta_trigger::with_main_skill;
 use crate::pipeline::{calculate, SERVER_TICK_RATE};
@@ -382,6 +383,7 @@ impl LinkTrigger {
         ranker: &GemRanker<'a>,
         gem: &Gem,
         eff: &GrantedEffectDef,
+        hands: Option<&Hands>,
         ctx: &EvalContext,
         mod_db: &ModDb,
     ) -> Option<Self> {
@@ -432,7 +434,8 @@ impl LinkTrigger {
                     let (actives, _) = active_candidates(build, skills, group);
                     actives.iter().filter(|c| c.eff.has_skill_type("Channel")).find_map(|c| {
                         let (_, scope) = scope_of(&ranker, c.gem, c.eff);
-                        if trigger_support(&scope).is_some() {
+                        let linked = scope.supports.iter().map(|sup| sup.eff);
+                        if trigger_support(&scope).is_some() || hands.is_some_and(|hands| !hands.can_use(build.game, c.eff, linked)) {
                             return None;
                         }
                         scope.supports.iter().find_map(|sup| {

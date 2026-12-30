@@ -481,6 +481,7 @@ pub struct SkillInput {
     pub link_trigger: Option<Box<crate::link_trigger::LinkTrigger>>,
     #[serde(skip)]
     pub event_trigger: Option<Box<crate::event_trigger::EventTrigger>>,
+    pub lacks_channelling: bool,
     pub triggers_overlap: bool,
     pub is_triggered: bool,
     pub is_minion: bool,
@@ -682,6 +683,7 @@ impl Default for SkillInput {
             meta_trigger: None,
             link_trigger: None,
             event_trigger: None,
+            lacks_channelling: false,
             triggers_overlap: false,
             is_triggered: false,
             is_minion: false,
@@ -961,6 +963,9 @@ impl CalcedBase {
         if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
             base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
         }
+        if base.skill.lacks_channelling {
+            base.mod_db.drop_source(base.stats.damage, redux_mods::store::TRIGGER_BONUS_SOURCE);
+        }
         if let (Some(link), Some(skills)) = (base.skill.link_trigger.take(), skills) {
             if let Some(rate) = link.rate(&base, build, skills, |source| stage(source).ok()) {
                 base.skill.trigger_rate = Some(rate);
@@ -1204,7 +1209,9 @@ impl CalcedBase {
                 if resolved_nodes.get(idx_node + 1).is_none_or(|(next, _)| *next != node_id) {
                     if let Some(node) = tree.node_by_id(node_id) {
                         passive_effects.apply(node, tree, &mut node_mods);
-                        RadiusScale::apply_all(&scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut node_mods);
+                        if !conquest.nodes.contains_key(&node_id) {
+                            RadiusScale::apply_all(&scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut node_mods);
+                        }
                     }
                     if build.game == Game::Poe1 {
                         node_attributes.insert(node_id, attribute_totals(&node_mods, parser));
@@ -1220,7 +1227,7 @@ impl CalcedBase {
             }
             apply_radius_jewels(build, spec, tree, &conquest, &granting, &scales, parser, &mut mod_db);
             if build.game == Game::Poe1 {
-                apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &node_attributes, parser, &mut mod_db);
+                apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &scales, &node_attributes, parser, &mut mod_db);
                 apply_plain_jewel_grants(build, tree, &conquest, &granting, &jewel_rule_lines, parser, &mut mod_db);
             }
             if !conquest.nodes.is_empty() {
@@ -5184,6 +5191,7 @@ fn apply_attribute_jewels(
     tree: &PassiveTree,
     conquest: &Conquest,
     conversions: &[RadiusConversion],
+    scales: &[RadiusScale],
     allocated: &rustc_hash::FxHashMap<u32, [f64; 3]>,
     parser: &ModParser,
     mod_db: &mut ModDb,
@@ -5233,6 +5241,9 @@ fn apply_attribute_jewels(
                                 && tree.node_distance(node.id, c.socket).is_some_and(|d| d <= c.radius)
                         };
                         conversions.iter().filter(reaches).for_each(|c| c.apply(&mut mods, false));
+                        if !conquest.nodes.contains_key(&node.id) {
+                            RadiusScale::apply_all(scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut mods);
+                        }
                         attribute_totals(&mods, parser)[index]
                     })
                     .sum()

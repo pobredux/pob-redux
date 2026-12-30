@@ -1018,7 +1018,8 @@ fn calculate_hand<B: BreakdownSink>(
     let no_str_life = no_str_bonuses || store.flag(s.no_str_bonus_to_life, &ctx);
     let no_int_mana = no_int_bonuses || store.flag(s.no_int_bonus_to_mana, &ctx);
     let unscoped = EvalContext { flags: ModFlags::empty(), keyword_flags: redux_mods::KeywordFlags::empty(), ..ctx.clone() };
-    let has_onslaught = ctx.condition(conds.onslaught) || store.flag(s.onslaught_flag, &unscoped);
+    let always_onslaught = ctx.condition(conds.onslaught);
+    let mut has_onslaught = always_onslaught || store.flag(s.onslaught_flag, &unscoped);
     if has_onslaught {
         ctx.set_condition(conds.onslaught, true);
     }
@@ -1395,6 +1396,9 @@ fn calculate_hand<B: BreakdownSink>(
     let low_mana_at = low_at(store.sum(ModType::Base, s.low_mana_percentage, &ctx, sink));
     if mana > 0.0 && mana_unreserved / mana <= low_mana_at {
         ctx.set_condition(conds.low_mana, true);
+        let unscoped = EvalContext { flags: ModFlags::empty(), keyword_flags: redux_mods::KeywordFlags::empty(), ..ctx.clone() };
+        has_onslaught = always_onslaught || store.flag(s.onslaught_flag, &unscoped);
+        ctx.set_condition(conds.onslaught, has_onslaught);
     }
     if store.flag(s.count_as_low_life, &ctx) {
         ctx.set_condition(conds.low_life, true);
@@ -2493,7 +2497,7 @@ fn calculate_hand<B: BreakdownSink>(
         let mut inc = store.sum(ModType::Inc, s.elusive_effect, &ctx, sink)
             + store.sum(ModType::Inc, s.buff_effect_on_self, &ctx, sink)
             + store.highest(s.elusive_effect, &ctx);
-        if store.flag(s.supported_by_nightblade, &ctx) {
+        if !skill.unusable && store.flag(s.supported_by_nightblade, &ctx) {
             inc += store.sum(ModType::Inc, s.nightblade_elusive_effect, &ctx, sink);
         }
         let start = (1.0 + inc / 100.0).max(0.0)

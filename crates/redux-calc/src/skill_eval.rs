@@ -811,7 +811,12 @@ pub(crate) fn apply_global_auras_and_buffs(
             let reservation = ReservationCost::new(&scope, mod_db, &s, slot_res_eff, group_res_mult);
             if build.game == Game::Poe1 && eff.is_herald() {
                 let base = lvl_row.as_ref().and_then(|l| l.mana_reservation_percent).unwrap_or(0.0);
-                let reserved = if reserves_life { 0.0 } else { reservation.mana(base * 100.0) / 100.0 };
+                let forced = scope.sum(mod_db, ModType::Base, s.mana_reservation_forced);
+                let reserved = match forced > 0.0 {
+                    _ if reserves_life => 0.0,
+                    true => forced,
+                    false => reservation.mana(base * 100.0) / 100.0,
+                };
                 let mana = known_mana.unwrap_or(0.0);
                 let shown = if mana > 0.0 { (mana * reserved / 100.0).ceil() / mana * 100.0 } else { reserved };
                 scope.ctx.set_stat_value(s.mana_reserved_pct, reserved.floor() + 1.0);
@@ -1076,7 +1081,11 @@ pub(crate) fn apply_global_auras_and_buffs(
                     } else {
                         row.mana_reservation_flat.unwrap_or(0.0)
                     };
-                    res.mana_reserved_pct += forced_pct;
+                    if reserves_life {
+                        res.life_reserved_pct += forced_pct;
+                    } else {
+                        res.mana_reserved_pct += forced_pct;
+                    }
                     let mut l_pct = row.life_reservation_percent.unwrap_or(0.0);
                     let mut l_flat = if mined_by_support {
                         row.life_cost.unwrap_or(0.0)
@@ -3653,7 +3662,7 @@ pub(crate) fn resolve_main_active_skill(
         None
     };
 
-    let link_trigger = crate::link_trigger::LinkTrigger::resolve(&ranker, main_gem, main_eff, ctx, mod_db).map(Box::new);
+    let link_trigger = crate::link_trigger::LinkTrigger::resolve(&ranker, main_gem, main_eff, hands, ctx, mod_db).map(Box::new);
     let event_trigger =
         crate::event_trigger::EventTrigger::resolve(&ranker, main_gem, main_eff, ctx, mod_db).map(Box::new);
     let link_trigger_found = link_trigger.is_some();
@@ -4376,6 +4385,9 @@ pub(crate) fn resolve_main_active_skill(
         stored_uses: lvl_row.as_ref().and_then(|l| l.stored_uses).unwrap_or(1.0),
         trigger_rate,
         meta_trigger,
+        lacks_channelling: build.game == Game::Poe1
+            && !link_trigger_found
+            && linked_supports.iter().any(|sup| sup.id.ends_with("CastWhileChannellingTriggered")),
         link_trigger,
         event_trigger,
         triggers_overlap: main_eff.rule_id() == "ElementalStormPlayer",

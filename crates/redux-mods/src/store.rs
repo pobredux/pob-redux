@@ -271,6 +271,12 @@ impl ModDb {
         }
     }
 
+    pub fn drop_source(&mut self, stat: StatId, source: u32) {
+        if let Some(mods) = self.buckets.get_mut(stat.0 as usize) {
+            mods.retain(|m| m.source_id != source);
+        }
+    }
+
     pub fn into_modifiers(self) -> Vec<Modifier> {
         self.buckets.into_iter().flatten().collect()
     }
