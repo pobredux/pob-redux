@@ -821,7 +821,8 @@ fn calculate_hand<B: BreakdownSink>(
             }
         }
     }
-    if skill.flags.contains(ModFlags::TOTEM) || base.reservation.has_totem {
+    let uses_totems = skill.flags.contains(ModFlags::TOTEM) && !(base.game == Game::Poe1 && skill.unusable);
+    if uses_totems || base.reservation.has_totem {
         let limit = store.sum(ModType::Base, s.active_totem_limit, &ctx, sink)
             + store.sum(ModType::Base, s.active_ballista_limit, &ctx, sink);
         let limit = match base.game {
@@ -833,7 +834,7 @@ fn calculate_hand<B: BreakdownSink>(
         let configured = base.combat.override_totems_summoned.filter(|_| base.game == Game::Poe1);
         let configured = configured.or_else(|| store.override_val(s.totems_summoned, &ctx, sink));
         let highest = configured.unwrap_or(limit.max(base.reservation.totem_limit));
-        let uses_totems = skill.flags.contains(ModFlags::TOTEM) && !skill.uses_mortar_limit;
+        let uses_totems = uses_totems && !skill.uses_mortar_limit;
         ctx.set_stat_value(s.active_totem_limit, limit);
         ctx.set_stat_value(s.totems_near_enemy, highest);
         ctx.set_stat_value(s.totems_summoned, if uses_totems { configured.unwrap_or(limit) } else { highest });
