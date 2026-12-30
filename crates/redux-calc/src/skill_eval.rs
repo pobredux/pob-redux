@@ -86,12 +86,16 @@ fn own_skill_gems(skills: &SkillDatabase, group: &redux_core::SocketGroup) -> us
     if minion_uses_the_rest { 1 } else { group.gems.len() }
 }
 
-pub fn gem_grants_elusive(build: &Build, skills: &SkillDatabase) -> bool {
+pub(crate) fn gem_grants_elusive(build: &Build, skills: &SkillDatabase, hands: &crate::gear_state::Hands) -> bool {
+    let effect = |gem: &redux_core::Gem| skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
     build.active_skill_set_ref().is_some_and(|set| {
-        set.groups.iter().filter(|group| group.enabled).flat_map(|group| &group.gems).filter(|gem| gem.enabled).any(|gem| {
-            skills
-                .resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
-                .is_some_and(|effect| matches!(effect.id.as_str(), "WitheringStep" | "SupportNightblade"))
+        set.groups.iter().filter(|group| group.enabled).any(|group| {
+            let effects = || group.gems.iter().filter(|gem| gem.enabled).filter_map(effect);
+            effects().any(|grant| match grant.id.as_str() {
+                "WitheringStep" => true,
+                "SupportNightblade" => effects().any(|eff| !eff.support && hands.can_use(build.game, eff, std::iter::once(grant))),
+                _ => false,
+            })
         })
     })
 }
@@ -488,6 +492,42 @@ pub struct ReservationSummary {
     pub enemy_chill: f64,
     pub barrage: Option<Barrage>,
     pub unleash: Option<Unleash>,
+}
+
+pub(crate) fn without_disabled_skills(
+    build: &Build,
+    skills: &SkillDatabase,
+    parser: &ModParser,
+    remote_supports: &[String],
+    mod_db: &ModDb,
+    ctx: &EvalContext,
+) -> Option<Build> {
+    let (disable, enable) = (parser.stats.disable_skill, parser.stats.enable_skill);
+    if build.game != Game::Poe1 || mod_db.slice(disable).is_empty() {
+        return None;
+    }
+    let set = build.active_skill_set_ref()?;
+    let mut disabled = Vec::new();
+    for (g_idx, group) in set.groups.iter().enumerate().filter(|(_, group)| group.enabled) {
+        let ranker = GemRanker { build, skills, parser, group, home: None, remote_supports };
+        for (gem_idx, gem) in group.gems.iter().enumerate().filter(|(_, gem)| gem.enabled) {
+            let off = buff_effects(build.game, skills, gem).filter(|eff| !eff.support).any(|eff| {
+                let rank = ranker.supported_rank(gem, eff, ctx, mod_db);
+                let scope = SkillScope::new(&ranker, gem, eff, rank, ctx, mod_db);
+                scope.flag(mod_db, disable) && !scope.flag(mod_db, enable)
+            });
+            if off {
+                disabled.push((g_idx, gem_idx));
+            }
+        }
+    }
+    let mut usable = build.clone();
+    let at = usable.skill_sets.iter().position(|set| set.id == usable.active_skill_set).unwrap_or(0);
+    let groups = &mut usable.skill_sets[at].groups;
+    for (g_idx, gem_idx) in disabled {
+        groups[g_idx].gems[gem_idx].enabled = false;
+    }
+    Some(usable)
 }
 
 #[allow(clippy::too_many_arguments)]

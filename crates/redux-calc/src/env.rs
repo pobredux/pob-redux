@@ -1889,6 +1889,8 @@ impl CalcedBase {
             }
         }
 
+        active_flasks.sort_by_key(|&(slot, ..)| slot);
+
         if let Some(stat) = parser.named_multiplier("MergedFragments") {
             ctx.set_stat_value(stat, 1.0);
         }
@@ -1901,6 +1903,7 @@ impl CalcedBase {
             ctx.set_condition(parser.conds.enemy_burning, true);
         }
         apply_config_targets(build, parser, &mut ctx);
+        forget_missing_flasks(build, parser, &mut ctx);
         if let Some(doubled) = parser.named_multiplier("ArmourDoubled") {
             ctx.set_stat_value(doubled, 1.0);
         }
@@ -2291,8 +2294,14 @@ impl CalcedBase {
                 ctx.set_stat_value(parser.stats.impale_stacks_on_enemy, impales.floor().clamp(0.0, most.max(0.0)));
             }
             apply_pantheon(build, parser, &mut mod_db);
+            let supports_from_afar = remote_support_lines(build, tree);
+            // PoB adds the keystones of items after it decides which skills are disabled.
+            let disables = !lines_in_use(build, tree, |line| line.ends_with(" are disabled")).is_empty();
+            let usable = disables
+                .then(|| crate::skill_eval::without_disabled_skills(build, sk_db, parser, &supports_from_afar, &mod_db, &ctx))
+                .flatten();
             reservation = apply_global_auras_and_buffs(
-                build,
+                usable.as_ref().unwrap_or(build),
                 sk_db,
                 parser,
                 &mut ctx,
@@ -2300,7 +2309,7 @@ impl CalcedBase {
                 combat.pride_max_effect,
                 other_sets,
                 &[1, 2, 3].map(|set| crate::gear_state::Hands::of_set(build, tree, bases, set)),
-                &remote_support_lines(build, tree),
+                &supports_from_afar,
                 known_mana,
                 &mut mod_db,
             );
@@ -2511,7 +2520,9 @@ impl CalcedBase {
             spend_darkness(build, parser, &mut ctx, &mut mod_db);
         }
         if let Some(can_be_elusive) = parser.condition_flag("Condition:CanBeElusive") {
-            let from_gem = skills.is_some_and(|skills| crate::skill_eval::gem_grants_elusive(build, skills));
+            let from_gem = skills.is_some_and(|skills| {
+                crate::skill_eval::gem_grants_elusive(build, skills, &crate::gear_state::Hands::of_set(build, tree, bases, build.active_weapon_set()))
+            });
             if !from_gem && !mod_db.overlay(&[]).flag(can_be_elusive, &ctx) {
                 ctx.set_condition(parser.conds.elusive, false);
             }
@@ -2968,6 +2979,18 @@ fn apply_local_spirit_mod(text: &str, acc: &mut LocalItemAccum) -> bool {
             true
         }
         _ => false,
+    }
+}
+
+/// "Used a Ruby Flask recently" only counts for a character that has a Ruby Flask.
+fn forget_missing_flasks(build: &Build, parser: &ModParser, ctx: &mut EvalContext) {
+    let Some(set) = build.active_item_set_ref().filter(|_| build.game == Game::Poe1) else { return };
+    for kind in ["Amethyst", "Ruby", "Sapphire", "Topaz"] {
+        let name = format!("{kind} Flask");
+        let mut flasks = set.slots.iter().filter(|(slot, _)| slot.starts_with("Flask")).filter_map(|(_, id)| build.items.get(id));
+        if let Some(used) = parser.cond_id(&format!("Used{kind}FlaskRecently")).filter(|_| !flasks.any(|flask| flask.base_name.contains(&name) || flask.name.contains(&name))) {
+            ctx.set_condition(used, false);
+        }
     }
 }
 
@@ -4633,6 +4656,9 @@ pub(crate) fn cluster_links(
         for pair in ring.windows(2) {
             join(pair[0].1, pair[1].1);
         }
+        if cluster.keystone.is_some() {
+            join(parent, prefix);
+        }
         if let (Some(first), Some(last)) = (ring.first(), ring.last()) {
             join(parent, first.1);
             if size != ClusterSize::Small {
@@ -4644,6 +4670,10 @@ pub(crate) fn cluster_links(
 }
 
 fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String> {
+    lines_in_use(build, tree, |line| line.starts_with("skills ") && line.contains(" are supported by level "))
+}
+
+fn lines_in_use(build: &Build, tree: Option<&PassiveTree>, wanted: impl Fn(&str) -> bool) -> Vec<String> {
     let nodes = tree.zip(build.active_spec_ref()).map(|(tree, spec)| {
         spec.allocated
             .iter()
@@ -4656,7 +4686,7 @@ fn remote_support_lines(build: &Build, tree: Option<&PassiveTree>) -> Vec<String
         .flatten()
         .chain(items.iter().flat_map(|(_, item)| item.all_mod_lines().map(|line| line.text.as_str())))
         .map(|line| line.trim().trim_end_matches('.').to_ascii_lowercase())
-        .filter(|line| line.starts_with("skills ") && line.contains(" are supported by level "))
+        .filter(|line| wanted(line))
         .collect()
 }
 
@@ -4720,9 +4750,14 @@ const POE2_CONQUEST_RADIUS: f64 = 1260.0;
 
 /// PoB conquers passives when the tree changes, so a trial change keeps what the build's own jewels conquered.
 fn conquering_jewels(build: &Build) -> Vec<(u32, &redux_core::Item)> {
-    let (Some(held), Some(spec)) = (&build.settled_distances, build.active_spec_ref()) else { return build.active_jewels() };
-    let mut jewels: Vec<_> =
-        held.keys().filter_map(|socket| Some((*socket, build.items.get(spec.jewel_sockets.get(socket)?)?))).collect();
+    let Some(spec) = build.active_spec_ref() else { return Vec::new() };
+    // PoB lets every PoE1 timeless jewel conquer, past the limit of one too.
+    let sockets: Vec<u32> = match (&build.settled_distances, build.game) {
+        (Some(held), _) => held.keys().copied().collect(),
+        (None, Game::Poe1) => spec.jewel_sockets.keys().filter(|socket| spec.allocated.contains(socket)).copied().collect(),
+        (None, Game::Poe2) => return build.active_jewels(),
+    };
+    let mut jewels: Vec<_> = sockets.into_iter().filter_map(|socket| Some((socket, build.items.get(spec.jewel_sockets.get(&socket)?)?))).collect();
     jewels.sort_unstable_by_key(|(socket, _)| *socket);
     jewels
 }
@@ -4905,10 +4940,12 @@ impl RadiusConversion {
     }
 }
 
-fn poe1_radius(label: Option<&str>) -> f64 {
+pub(crate) fn poe1_radius(label: Option<&str>) -> f64 {
     match label {
         Some("Small") => 960.0,
         Some("Medium") => 1440.0,
+        Some("Very Large") => 2400.0,
+        Some("Massive") => 2880.0,
         _ => LARGE_RADIUS,
     }
 }

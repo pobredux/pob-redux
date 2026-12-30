@@ -173,6 +173,31 @@ enum Cmd {
         #[arg(long, value_parser = ["worn", "next"])]
         items: Option<String>,
     },
+    /// Compare the native answer for one changed item with PoB's preview and with PoB after the item is really changed.
+    SwapCheck {
+        index: PathBuf,
+        /// `remove` takes off each worn item, `next` puts on each item of the next build in the index.
+        #[arg(long, default_value = "remove", value_parser = ["remove", "next"])]
+        items: String,
+        #[arg(long, default_value_t = 0.01)]
+        tolerance: f64,
+        #[arg(long, default_value_t = 4)]
+        jobs: usize,
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Only stage ids that start with one of these.
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        /// Only slots that start with one of these.
+        #[arg(long, value_delimiter = ',')]
+        slots: Vec<String>,
+        /// Every corpus stage, not only the core ones.
+        #[arg(long)]
+        full: bool,
+        /// Write every differing change here, one JSON line each.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// Score a sample of nodes in corpus builds with both engines, for every power stat the native engine has.
     PowerCheck {
         index: PathBuf,
@@ -915,6 +940,224 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
     }))
 }
 
+struct SwapCheckOpts {
+    index: PathBuf,
+    items: String,
+    tolerance: f64,
+    jobs: usize,
+    limit: Option<usize>,
+    ids: Vec<String>,
+    slots: Vec<String>,
+    full: bool,
+    out: Option<PathBuf>,
+}
+
+fn lua_string(text: &str) -> String {
+    let escaped: String = text.bytes().map(|b| format!("\\{b:03}")).collect();
+    format!("\"{escaped}\"")
+}
+
+/// Which of PoB's two answers the native number equals.
+fn swap_class(preview: f64, real: f64, native: f64, tolerance: f64) -> Option<&'static str> {
+    let same = |a: f64, b: f64| (a - b).abs() <= (tolerance * a.abs().max(b.abs())).max(0.01);
+    match (same(preview, native), same(real, native), same(preview, real)) {
+        (true, true, _) => None,
+        (false, true, _) => Some("previewWrong"),
+        (true, false, _) => Some("realDiffers"),
+        (false, false, true) => Some("nativeWrong"),
+        (false, false, false) => Some("allDiffer"),
+    }
+}
+
+/// The changes of one build, and how many times PoB had to load it again to undo one.
+fn swap_check_build(
+    engine: &pob_engine::EngineHandle,
+    native: &pob_engine::hybrid::Hybrid,
+    o: &SwapCheckOpts,
+    (stage, all, corpus_dir): (&Value, &[Value], &std::path::Path),
+) -> Result<(Vec<Value>, usize), pob_engine::Error> {
+    load_stage(engine, stage, corpus_dir)?;
+    let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
+    let wanted = |slot: &str| o.slots.is_empty() || o.slots.iter().any(|s| slot.starts_with(s.as_str()));
+    let own = stage_items(stage, corpus_dir).unwrap_or_default();
+    let swaps: Vec<Value> = if o.items == "remove" {
+        own.into_iter().filter(|(slot, _)| wanted(slot)).map(|(slot, _)| json!({ "slot": slot })).collect()
+    } else {
+        next_items(stage, all, corpus_dir).into_iter().filter(|(slot, _)| wanted(slot)).map(|(slot, raw)| json!({ "slot": slot, "raw": raw })).collect()
+    };
+    let params = json!({ "swaps": swaps });
+    let preview = ask("item_outputs", &params)?;
+    let answer = native.call_strict("item_outputs", &params, ask)?;
+    let own = native.call_strict("item_stat_names", &Value::Null, ask)?;
+    let has = |actor: &str, stat: &str| own[actor].as_array().is_some_and(|names| names.iter().any(|name| name == stat));
+    let names = preview["base"]["player"].as_object().map(|stats| stats.keys().map(|k| lua_string(k)).collect::<Vec<_>>().join(",")).unwrap_or_default();
+    let real_change = |change: &str| engine.eval(&format!("return (function(...)\n{}\nend)({{{names}}}{change})", include_str!("swap_check.lua")));
+    let untouched = real_change("")?["before"].clone();
+    let number = |stats: &Value, actor: &str, stat: &str| stats[actor][stat].as_f64().unwrap_or_default();
+    let stats: Vec<(&str, &String)> = ["player", "minion"].into_iter().flat_map(|actor| preview["base"]["player"].as_object().into_iter().flat_map(move |m| m.keys().map(move |k| (actor, k)))).collect();
+    let same_state = |state: &Value| {
+        ["skill", "nodes", "groups", "level"].iter().all(|key| state[*key] == untouched[*key])
+            && stats.iter().all(|&(actor, stat)| (number(state, actor, stat) - number(&untouched, actor, stat)).abs() <= 1e-9 * number(&untouched, actor, stat).abs().max(1.0))
+    };
+    let base_wrong: std::collections::BTreeSet<_> = stats
+        .iter()
+        .filter(|&&(actor, stat)| {
+            let (preview, real) = (number(&preview["base"], actor, stat), number(&untouched, actor, stat));
+            swap_class(preview, real, number(&answer["base"], actor, stat), o.tolerance).is_some()
+        })
+        .copied()
+        .collect();
+    let (mut rows, mut reloads) = (Vec::new(), 0);
+    let lists = [&preview, &answer].map(|a| a["outputs"].as_array().cloned().unwrap_or_default());
+    for (before, after) in lists[0].iter().zip(&lists[1]) {
+        let slot = before["slot"].as_str().unwrap_or_default();
+        let raw = before["raw"].as_str().map_or("nil".into(), lua_string);
+        let got = real_change(&format!(",{},{raw}", lua_string(slot)))?;
+        let exact = same_state(&got["restored"]);
+        if !exact {
+            reloads += 1;
+            load_stage(engine, stage, corpus_dir)?;
+            if !same_state(&real_change("")?["before"]) {
+                return Err(pob_engine::Error::Other(format!("{slot}: PoB does not give the same numbers after a reload")));
+            }
+        }
+        let real = &got["real"];
+        let mut row = json!({
+            "id": stage["id"], "slot": slot, "item": before["raw"].as_str().map(|raw| raw.lines().skip(1).take(2).collect::<Vec<_>>()), "moved": real["moved"], "filled": real["filled"], "side": real["side"], "native": after["native"] == true, "exactUndo": exact, "error": got["error"],
+            "skill": [untouched["skill"], real["skill"]], "nodes": [untouched["nodes"], real["nodes"]], "groups": [untouched["groups"], real["groups"]],
+        });
+        let mut diffs = serde_json::Map::new();
+        for &(actor, stat) in stats.iter().filter(|key| !base_wrong.contains(*key)) {
+            // PoB leaves out a stat the skill does not have, and the native numbers follow the preview there.
+            if before["stats"][actor][stat].is_null() && real[actor][stat].is_null() {
+                continue;
+            }
+            let [preview, real, native] = [&before["stats"], real, &after["stats"]].map(|from| number(from, actor, stat));
+            if let Some(class) = swap_class(preview, real, native, o.tolerance).map(|class| if has(actor, stat) { class } else { "notNative" }) {
+                let name = if actor == "player" { stat.clone() } else { format!("minion.{stat}") };
+                diffs.insert(name, json!({ "class": class, "preview": preview, "real": real, "native": native }));
+            }
+        }
+        row["stats"] = Value::Object(diffs);
+        rows.push(row);
+    }
+    Ok((rows, reloads))
+}
+
+/// The worst class of a change's stats; a change PoB cannot settle comes first.
+fn swap_kind(row: &Value) -> &'static str {
+    let has = |class: &str| row["stats"].as_object().is_some_and(|stats| stats.values().any(|s| s["class"] == class));
+    if !row["error"].is_null() {
+        "realFailed"
+    } else if row["native"] != true {
+        "leftToPob"
+    } else if row["skill"][0] != row["skill"][1] {
+        "mainSkillChanged"
+    } else if row["filled"] == true {
+        // The app switches a flask on when it fills an empty slot; PoB and its preview leave it off.
+        "emptyFlaskSlot"
+    } else {
+        let worst = ["nativeWrong", "allDiffer", "realDiffers", "previewWrong"].into_iter().find(|class| has(class)).unwrap_or("match");
+        match (worst, row["side"].as_str()) {
+            ("realDiffers", Some("otherWeaponSet")) => "realMovesSkillSet",
+            ("realDiffers", Some("otherHandEmptied")) => "realEmptiesOtherHand",
+            _ => worst,
+        }
+    }
+}
+
+fn swap_check_cmd(cfg: EngineConfig, o: SwapCheckOpts) -> Result<Value, pob_engine::Error> {
+    use pob_engine::hybrid::Hybrid;
+    use pob_engine::{EngineHandle, Error, Game};
+    use std::collections::{BTreeMap, BTreeSet};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let index = read_json(&o.index)?;
+    let index_path = std::path::absolute(&o.index).map_err(|e| Error::Other(format!("{}: {e}", o.index.display())))?;
+    let corpus_dir = index_path.parent().map(PathBuf::from).unwrap_or_default();
+    let mut stages = corpus_selection(&index, None);
+    stages.retain(|s| {
+        let id = s["id"].as_str().unwrap_or_default();
+        if o.ids.is_empty() { o.full || s["core"] == true } else { o.ids.iter().any(|want| id.starts_with(want.as_str())) }
+    });
+    stages.truncate(o.limit.unwrap_or(usize::MAX));
+    let all = index["stages"].as_array().map_or(&[][..], Vec::as_slice);
+    let started = Instant::now();
+    let next = AtomicUsize::new(0);
+    let done = Mutex::new(Vec::new());
+    std::thread::scope(|s| {
+        for _ in 0..o.jobs.clamp(1, 16).min(stages.len().max(1)) {
+            let _ = std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn_scoped(s, || {
+                let engine = EngineHandle::spawn(cfg.clone());
+                if engine.wait_ready().is_err() {
+                    return;
+                }
+                let is_poe2 = engine.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
+                let native = Hybrid::start(if is_poe2 { Game::Poe2 } else { Game::Poe1 }, &cfg.pob_root);
+                if !native.wait_ready() {
+                    return;
+                }
+                while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let id = stage["id"].as_str().unwrap_or_default().to_string();
+                    let result = swap_check_build(&engine, &native, &o, (stage, all, &corpus_dir)).map_err(|e| e.to_string());
+                    let mut done = done.lock().unwrap();
+                    done.push((id, result));
+                    if done.len().is_multiple_of(20) {
+                        eprintln!("{} of {} builds in {:.0} s", done.len(), stages.len(), started.elapsed().as_secs_f64());
+                    }
+                }
+            });
+        }
+    });
+    let mut done = done.into_inner().unwrap();
+    done.sort_by(|a, b| a.0.cmp(&b.0));
+    if done.len() != stages.len() {
+        return Err(Error::Other(format!("only {} of {} builds were checked; an engine did not start", done.len(), stages.len())));
+    }
+    let (mut kinds, mut stats) = (BTreeMap::<&str, (usize, BTreeSet<&str>)>::new(), BTreeMap::<&str, usize>::new());
+    let (mut lines, mut errors) = (String::new(), Vec::new());
+    let (mut changes, mut reloads, mut clean) = (0, 0, 0);
+    for (id, result) in &done {
+        let (rows, reloaded) = match result {
+            Ok(result) => result,
+            Err(e) => {
+                errors.push(json!({ "id": id, "error": e }));
+                continue;
+            }
+        };
+        reloads += reloaded;
+        changes += rows.len();
+        clean += usize::from(rows.iter().all(|row| matches!(swap_kind(row), "match" | "previewWrong")));
+        for row in rows {
+            let kind = swap_kind(row);
+            let entry = kinds.entry(kind).or_default();
+            entry.0 += 1;
+            entry.1.insert(id);
+            for class in row["stats"].as_object().into_iter().flat_map(|s| s.values()).filter_map(|s| s["class"].as_str()) {
+                *stats.entry(class).or_default() += 1;
+            }
+            if kind != "match" {
+                let mut row = row.clone();
+                row["kind"] = json!(kind);
+                lines.push_str(&format!("{row}\n"));
+            }
+        }
+    }
+    if let Some(path) = &o.out {
+        std::fs::write(path, lines).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?;
+    }
+    Ok(json!({
+        "builds": done.len(),
+        "buildsWithoutNativeMistakes": clean,
+        "changes": changes,
+        "kinds": kinds.iter().map(|(kind, (n, builds))| (kind.to_string(), json!({ "changes": n, "builds": builds.len() }))).collect::<serde_json::Map<_, _>>(),
+        "stats": stats,
+        "reloads": reloads,
+        "seconds": started.elapsed().as_secs_f64().round(),
+        "errorCount": errors.len(),
+        "errors": errors.iter().take(10).collect::<Vec<_>>(),
+    }))
+}
+
 struct PowerCheckOpts {
     index: PathBuf,
     nodes: usize,
@@ -1448,6 +1691,21 @@ fn main() {
             };
             Some(power_check_cmd(cfg, opts))
         }
+        Cmd::SwapCheck { index, items, tolerance, jobs, limit, ids, slots, full, out } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let opts = SwapCheckOpts {
+                index: index.clone(),
+                items: items.clone(),
+                tolerance: *tolerance,
+                jobs: *jobs,
+                limit: *limit,
+                ids: ids.clone(),
+                slots: slots.clone(),
+                full: *full,
+                out: out.clone(),
+            };
+            Some(swap_check_cmd(cfg, opts))
+        }
         Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, items } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
@@ -1541,7 +1799,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::PowerCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } => {
             unreachable!("handled above")
         }
     };

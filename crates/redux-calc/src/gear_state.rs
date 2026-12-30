@@ -92,6 +92,11 @@ fn weapon_type(game: Game, class: &str) -> Option<WeaponType> {
     Some(WeaponType { flag, one_hand, melee })
 }
 
+/// The number of hands a weapon class takes; none for a class that is not a weapon.
+pub(crate) fn weapon_hands(game: Game, class: &str) -> Option<u32> {
+    weapon_type(game, class).map(|kind| if kind.one_hand { 1 } else { 2 })
+}
+
 pub(crate) fn is_two_handed(game: Game, class: &str) -> bool {
     weapon_type(game, class).is_some_and(|kind| !kind.one_hand)
 }
@@ -234,7 +239,8 @@ impl Hands {
         if self.takes_no_ammunition && ["CrossbowSkill", "CrossbowAmmoSkill"].iter().any(|ty| eff.has_skill_type(ty)) {
             return false;
         }
-        let own = std::iter::once(eff).filter(|_| !needs_shield);
+        let hits_with_shield = if game == Game::Poe1 { eff.has_base_flag("shieldAttack") } else { needs_shield };
+        let own = std::iter::once(eff).filter(|_| !hits_with_shield);
         let limits: Vec<&[String]> =
             own.chain(supports).map(|e| e.weapon_types.as_slice()).filter(|types| !types.is_empty()).collect();
         let fits = |class: &str| limits.iter().all(|types| types.iter().any(|t| t == class));

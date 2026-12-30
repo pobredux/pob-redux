@@ -417,13 +417,9 @@ impl ReduxEngine {
         let tree = self.tree_for_build(swaps.build());
         let attrs = self.base_attrs_for(swaps.build());
         let bases = (!self.bases.is_empty()).then_some(&self.bases);
-        let unusable_before = self.game == Game::Poe1 && self.compile(swaps.build(), tree, attrs).skill.unusable;
         let calculated = |change: &ItemChange| {
-            let build = swaps.with(*change, Some(tree), bases)?;
+            let build = swaps.with(*change, Some(tree), bases, &self.skills)?;
             let base = self.compile(&build, tree, attrs);
-            if self.game == Game::Poe1 && base.skill.unusable && !unusable_before {
-                return Err(Error::Backend("the main skill cannot be used after the change".into()));
-            }
             let out = calculate(&base, &[], &mut NoopBreakdown);
             let full = full_dps.then(|| self.full_dps(&build)).flatten();
             Ok((saved_numbers(self.game, &out, full.as_ref()), out))
