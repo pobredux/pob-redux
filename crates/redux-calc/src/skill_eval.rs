@@ -583,7 +583,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     Game::Poe1 => max_charges.max(0.0) as usize,
                     Game::Poe2 => curse_limit.max(4),
                 };
-            } else if l.contains("additional curse") && !l.contains("you can apply") {
+            } else if l.contains("additional curse") && !l.contains("you can apply") && !l.contains("applied to you") {
                 curse_limit += 1;
             }
         }
@@ -3375,6 +3375,25 @@ fn curses_within_limit<'a>(
     slotted.into_iter().map(|curse| (curse.id, curse.socket)).collect()
 }
 
+fn takes_no_supports(build: &Build, group: &redux_core::SocketGroup) -> bool {
+    let id = group.source.as_deref().and_then(|source| source.strip_prefix("Item:")?.split(':').next()?.parse::<u32>().ok());
+    let (Some(item), Some(gem)) = (id.and_then(|id| build.items.get(&id)), group.gems.first()) else {
+        return false;
+    };
+    let name = gem.name_spec.to_ascii_lowercase();
+    let without_level = |line: &str| {
+        let text = line.to_ascii_lowercase();
+        let Some((before, after)) = text.split_once(&name).filter(|_| !name.is_empty()) else { return false };
+        if before.contains("curse ") && before.contains("enemies with ") {
+            return true;
+        }
+        let verb = before.trim_end().trim_end_matches(" with").rsplit(' ').next().unwrap_or_default();
+        matches!(verb, "trigger" | "triggers" | "cast" | "casts" | "attack" | "attacks")
+            && [" on ", " when hit", " when your skills or minions kill", " when you take a critical strike"].iter().any(|when| after.starts_with(when))
+    };
+    item.all_mod_lines().any(|line| without_level(line.text.trim()))
+}
+
 fn with_slot_supports(
     build: &Build,
     skills: &SkillDatabase,
@@ -3382,6 +3401,9 @@ fn with_slot_supports(
     group: &redux_core::SocketGroup,
 ) -> Option<redux_core::SocketGroup> {
     let slot = group.slot.as_deref()?;
+    if build.game == Game::Poe1 && takes_no_supports(build, group) {
+        return None;
+    }
     let mut support_slots = slots_supporting(build, slot);
     let from_item = group.source.as_deref().is_some_and(|s| s.starts_with("Item:"));
     if from_item || (group.source.is_some() && build.game == Game::Poe1) {

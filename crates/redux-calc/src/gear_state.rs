@@ -5,6 +5,7 @@ use redux_mods::{CondId, EvalContext, ModParser, ModType, Modifier};
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 
+use crate::skill_eval::config_number;
 use crate::gem_level::{highest_level_at, is_default_attack, NATURAL_MAX_LEVEL};
 
 #[derive(Clone, Copy, Debug)]
@@ -903,6 +904,8 @@ impl GearState<'_> {
         for (letter, colour) in [('R', "Red"), ('G', "Green"), ('B', "Blue"), ('W', "White")] {
             let count = item.sockets.chars().filter(|&c| c == letter).count();
             self.count(format!("{colour}SocketIn{slot}"), count as f64);
+            let left = item.sockets.chars().filter(|c| c.is_ascii_alphabetic()).skip(gems).filter(|&c| c == letter).count();
+            self.count(format!("Empty{colour}SocketsInAnySlot"), left as f64);
         }
         let unlinked = item.sockets.split_whitespace().filter(|link| matches!(*link, "R" | "G" | "B" | "W" | "A")).count();
         self.count(format!("UnlinkedSocketIn{slot}"), unlinked as f64);
@@ -1051,7 +1054,12 @@ pub fn apply_gear_state(
         };
         state.ctx.set_condition(test.cond, holds);
     }
-    let GearState { ctx, counts, .. } = state;
+    let GearState { ctx, mut counts, .. } = state;
+    for colour in ["Red", "Green", "Blue", "White"] {
+        if let Some(chosen) = config_number(build, &format!("overrideEmpty{colour}Sockets")) {
+            counts.insert(format!("Empty{colour}SocketsInAnySlot"), chosen);
+        }
+    }
     for (name, n) in counts {
         if let Some(stat) = parser.named_multiplier(&name) {
             ctx.set_stat_value(stat, n);
