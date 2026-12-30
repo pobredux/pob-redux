@@ -8580,31 +8580,34 @@ M.calc_requests = function(p)
 	return { requests = requests, fullDps = base.FullDPS ~= nil }
 end
 
-function itemUtil.overlayOutput(output, numbers)
+-- `before` is PoB's output ahead of the change: it names the stats of a skill that PoB's preview switched off.
+function itemUtil.overlayOutput(output, numbers, before)
 	local function same(a, b) return math.abs(a - b) <= 1e-9 * math.max(math.abs(a), math.abs(b)) end
-	local function merged(own, stats)
-		local out = copyTable(own, true)
+	local function merged(own, stats, had)
+		local out, filled = copyTable(own, true), false
 		for stat, value in pairs(stats) do
 			if own[stat] ~= nil and not (type(own[stat]) == "number" and same(own[stat], value)) then out[stat] = value end
+			if own[stat] == nil and had[stat] ~= nil and value ~= 0 then out[stat], filled = value, true end
 		end
 		-- PoB hides a row whose stat equals another, so stats that were equal must stay equal.
+		local like = filled and had or own
 		for _, stat in ipairs(itemUtil.DERIVED_DPS) do
-			if own[stat] ~= nil and stats[stat] == nil then
+			if like[stat] ~= nil and stats[stat] == nil then
 				for _, source in ipairs({ "TotalDPS", "TotalDotDPS", "BleedDPS", "IgniteDPS", "PoisonDPS", "CombinedDPS" }) do
-					if own[stat] == own[source] then
+					if like[stat] == like[source] then
 						out[stat] = out[source]
 						break
 					end
 				end
 			end
 		end
-		if own.CombinedDPS and own.CombinedDPS == (own.TotalDPS or 0) + (own.TotalDot or 0) then
+		if not filled and own.CombinedDPS and own.CombinedDPS == (own.TotalDPS or 0) + (own.TotalDot or 0) then
 			out.CombinedDPS = (out.TotalDPS or 0) + (out.TotalDot or 0)
 		end
 		return out
 	end
-	local out = merged(output, numbers.player)
-	if output.Minion then out.Minion = merged(output.Minion, numbers.minion) end
+	local out = merged(output, numbers.player, before or {})
+	if output.Minion then out.Minion = merged(output.Minion, numbers.minion, before and before.Minion or {}) end
 	itemUtil.overlaid[out] = output
 	return out
 end
@@ -8617,7 +8620,7 @@ M.calc_with = function(p)
 		asked = asked + 1
 		local numbers = p.results[asked]
 		if not numbers then error("the native engine did not calculate change " .. asked, 0) end
-		return itemUtil.overlayOutput(calcFunc(...), numbers)
+		return itemUtil.overlayOutput(calcFunc(...), numbers, base)
 	end, itemUtil.overlayOutput(base, p.base), itemUtil.overlayOutput(build.calcsTab.mainOutput, p.base), p.method, p.params)
 end
 

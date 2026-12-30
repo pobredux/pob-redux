@@ -4,7 +4,7 @@ use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
 use crate::env::{drop_lost_cluster_sockets, poe1_radius};
-use crate::gear_state::{add_worn_item_skills, is_two_handed, weapon_hands, with_settled_weapon_sets};
+use crate::gear_state::{add_worn_item_skills, is_two_handed, resettle_weapon_sets, weapon_hands, with_settled_weapon_sets, SHIELDS};
 use crate::passive_radius::{drop_groups_of_unworn_items, poe1_supported_nodes, without_orphans};
 use crate::skill_eval::{config_checked, energy_blade_active};
 
@@ -141,9 +141,12 @@ impl SwapBase {
             self.drop_unsupported_nodes(&mut build, tree, bases);
         }
         if socket.is_some() {
-            return Ok(without_orphans(&build, tree).into_owned());
+            build = without_orphans(&build, tree).into_owned();
         }
-        Ok(build)
+        match (build.game, change) {
+            (Game::Poe2, ItemChange::Replace { .. }) => Ok(resettle_weapon_sets(build, tree, bases, skills)),
+            _ => Ok(build),
+        }
     }
 
     fn drop_unsupported_nodes(&self, build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
@@ -404,39 +407,44 @@ fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&Pas
         let stays = off.and_then(class).is_none_or(|off| poe1_hands_fit(item.and_then(class), off));
         return if stays { Vec::new() } else { vec![off_slot] };
     }
-    let Some(main) = item.and_then(class).filter(|_| slot.starts_with("Weapon 1")) else { return Vec::new() };
-    let Some(set) = build.active_item_set_ref() else { return Vec::new() };
-    let off_hands = set.slots.iter().filter(|(name, _)| name.starts_with("Weapon 2"));
-    let weapon_set = build.active_weapon_set();
-    let main_slot = match weapon_set {
-        2 => "Weapon 1 Swap",
-        3 => "Weapon 1 Set 3",
-        _ => "Weapon 1",
-    };
-    if slot != main_slot || !is_two_handed(build.game, main) {
-        return Vec::new();
-    }
+    let (Some(hand), Some(_)) = (slot.strip_prefix("Weapon 1"), bases) else { return Vec::new() };
+    let off_slot = format!("Weapon 2{hand}");
+    let Some(off) = build.active_item_set_ref().and_then(|set| build.items.get(set.slots.get(&off_slot)?)) else { return Vec::new() };
     let lines = match (tree, build.active_spec_ref()) {
-        (Some(tree), Some(spec)) => spec.resolved_stat_lines(tree, weapon_set, &build.class_name, &build.ascend_class_name),
+        (Some(tree), Some(spec)) => spec.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name),
         _ => Vec::new(),
     };
-    let allows = |wanted: &str| lines.iter().any(|(_, line)| line.to_ascii_lowercase().contains(wanted));
-    let stays = |off: &Item| {
-        let off_class = class(off).unwrap_or_default();
-        let common = !matches!(off.rarity, ItemRarity::Unique | ItemRarity::Relic);
-        match (main, off_class) {
-            ("Bow", "Quiver") => true,
-            ("Bow", "Wand") => allows("you can equip a wand while wielding a bow"),
-            ("Staff", "Focus") => allows("you can equip a focus while wielding a staff"),
-            ("Talisman", "Sceptre") => common && allows("you can equip a non-unique sceptre while wielding a talisman"),
-            _ => {
-                main.starts_with("Two Hand")
-                    && off_class != "Quiver"
-                    && allows("you can wield two-handed axes, maces and swords in one hand")
-            }
-        }
+    let kept = build.active_item_set_ref().into_iter().flat_map(|set| &set.slots).filter(|(name, _)| *name != slot);
+    let worn = kept.filter_map(|(_, id)| build.items.get(id)).chain(item).flat_map(Item::all_mod_lines);
+    let granted: Vec<_> = tree.map_or_else(Vec::new, |tree| {
+        worn.filter_map(|line| match line.text.trim().strip_prefix("Allocates ") {
+            Some(name) => tree.notable_by_name(name),
+            None => tree.keystone_by_name(&line.text),
+        })
+        .collect()
+    });
+    let allows = |wanted: &str| {
+        let says = |line: &str| line.to_ascii_lowercase().contains(wanted);
+        lines.iter().any(|(_, line)| says(line)) || granted.iter().any(|node| node.stats.iter().any(|line| says(line)))
     };
-    off_hands.filter(|(_, id)| build.items.get(id).is_none_or(|off| !stays(off))).map(|(name, _)| name.clone()).collect()
+    let common = !matches!(off.rarity, ItemRarity::Unique | ItemRarity::Relic);
+    let stays = class(off).is_none_or(|off| poe2_hands_fit(item.and_then(class), off, common, allows));
+    if stays { Vec::new() } else { vec![off_slot] }
+}
+
+/// Whether PoE2 lets an off-hand item stay beside a main-hand one. `allows` finds a passive by its text.
+fn poe2_hands_fit(main: Option<&str>, off: &str, common: bool, allows: impl Fn(&str) -> bool) -> bool {
+    let blade = |class: &str| ["Axe", "Mace", "Sword"].iter().any(|kind| class.ends_with(kind));
+    let giant = || allows("you can wield two-handed axes, maces and swords in one hand");
+    match main {
+        Some("Bow") => off == "Quiver" || off == "Wand" && allows("you can equip a wand while wielding a bow"),
+        Some("Talisman") => off == "Sceptre" && common && allows("you can equip a non-unique sceptre while wielding a talisman"),
+        Some("Staff") => off == "Focus" && allows("you can equip a focus while wielding a staff"),
+        Some(main) if is_two_handed(Game::Poe2, main) && !(blade(main) && giant()) => false,
+        _ if SHIELDS.contains(&off) || matches!(off, "Focus" | "Sceptre") => true,
+        _ if blade(off) && is_two_handed(Game::Poe2, off) => giant(),
+        _ => weapon_hands(Game::Poe2, off) == Some(1) && !matches!(off, "Wand" | "Spear") && !matches!(main, Some("Wand" | "Sceptre")),
+    }
 }
 
 #[cfg(test)]
@@ -479,6 +487,21 @@ mod tests {
         let base = base(&[("Helmet", 1, RAIN)]);
         let swapped = base.with(ItemChange::Replace { slot: "Body Armour", item: Some(VEST) }, None, None, &SkillDatabase::default()).unwrap();
         assert_eq!(worn(&swapped), ["Helmet"]);
+    }
+
+    #[test]
+    fn the_off_hand_stays_only_beside_a_weapon_that_leaves_room() {
+        let fits = |main, off, allowed: &str| poe2_hands_fit(main, off, true, |wanted| !allowed.is_empty() && wanted.contains(allowed));
+        for (main, off) in [(None, "Tower Shield"), (Some("Wand"), "Focus"), (Some("Spear"), "Buckler"), (Some("Dagger"), "Claw"), (Some("Bow"), "Quiver"), (None, "Dagger")] {
+            assert!(fits(main, off, ""), "{main:?} {off}");
+        }
+        for (main, off) in [(None, "Quiver"), (Some("Crossbow"), "Tower Shield"), (Some("Wand"), "Dagger"), (Some("Dagger"), "Spear"), (Some("Dagger"), "Quiver"), (Some("Staff"), "Focus")] {
+            assert!(!fits(main, off, ""), "{main:?} {off}");
+        }
+        assert!(fits(Some("Staff"), "Focus", "focus"));
+        assert!(fits(Some("Two Hand Mace"), "Sceptre", "two-handed axes"));
+        assert!(!fits(Some("Quarterstaff"), "Sceptre", "two-handed axes"));
+        assert!(!poe2_hands_fit(Some("Talisman"), "Sceptre", false, |_| true));
     }
 
     #[test]

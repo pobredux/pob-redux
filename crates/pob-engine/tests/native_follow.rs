@@ -97,3 +97,37 @@ fn a_charm_keeps_its_own_charge_gain() {
     };
     assert_eq!(texts(&answer), texts(&expected));
 }
+
+#[test]
+fn a_weapon_swap_moves_the_skill_and_empties_the_off_hand_as_a_real_change_does() {
+    let Some(pob_root) = root("POB_ROOT", "pob") else { return };
+    let user_dir = std::env::temp_dir().join("pob-redux-native-weapon-sets");
+    let engine = Engine::boot(EngineConfig { pob_root: pob_root.clone(), user_dir, cache_dir: None, data_dir: None }).unwrap();
+    let native = Hybrid::start(Game::Poe2, &pob_root);
+    assert!(native.wait_ready());
+    let item = |base: &str, line: &str| format!("Rarity: RARE\nTest Item\n{base}\nImplicits: 0\n{line}");
+    let bow = item("Crude Bow", "Adds 10 to 20 Physical Damage");
+    let quarterstaff = item("Wrapped Quarterstaff", "+30 to maximum Life");
+    let quiver = item("Broadhead Quiver", "+50 to maximum Life");
+    engine.call("new_build", &json!({ "name": "Weapon sets", "level": 60 })).unwrap();
+    for (slot, text) in [("Weapon 1", &bow), ("Weapon 2", &quiver), ("Weapon 1 Swap", &bow)] {
+        engine.call("equip_item_raw", &json!({ "slot": slot, "text": text })).unwrap();
+    }
+    engine.call("add_socket_group", &json!({ "label": "Main" })).unwrap();
+    let group = engine.eval("return #launch.main.modes.BUILD.skillsTab.socketGroupList").unwrap();
+    engine.call("add_gem", &json!({ "groupIndex": group, "nameSpec": "Lightning Arrow" })).unwrap();
+    engine.call("set_main_skill", &json!({ "index": group })).unwrap();
+
+    let pob = |method: &str, params: &Value| engine.call(method, params);
+    let swaps = json!({ "swaps": [{ "slot": "Weapon 1", "raw": quarterstaff }] });
+    let answer = native.call_strict("item_outputs", &swaps, pob).unwrap();
+    let shown = |stat: &str| answer["outputs"][0]["stats"]["player"][stat].as_f64().unwrap_or(0.0);
+    let tooltip = native.call_strict("item_tooltip", &json!({ "raw": quarterstaff, "slotName": "Weapon 1" }), pob).unwrap().to_string();
+    assert!(!tooltip.contains("-100.0%"), "{tooltip}");
+
+    engine.call("equip_item_raw", &json!({ "slot": "Weapon 1", "text": quarterstaff })).unwrap();
+    let real = |stat: &str| engine.eval(&format!("return launch.main.modes.BUILD.calcsTab.mainOutput.{stat}")).unwrap().as_f64().unwrap();
+    for stat in ["TotalDPS", "CritChance", "Speed", "Life"] {
+        assert!(real(stat) > 0.0 && (shown(stat) - real(stat)).abs() <= 1e-6 * real(stat), "{stat}: {} shown, {} real", shown(stat), real(stat));
+    }
+}

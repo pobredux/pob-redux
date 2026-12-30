@@ -269,7 +269,7 @@ const ONE_HANDED_MELEE: [&str; 9] = [
     "One Handed Sword",
 ];
 
-const SHIELDS: [&str; 5] = ["Shield", "Targe", "Buckler", "Crest Shield", "Tower Shield"];
+pub(crate) const SHIELDS: [&str; 5] = ["Shield", "Targe", "Buckler", "Crest Shield", "Tower Shield"];
 
 fn unarmed_style(build: &Build, tree: Option<&PassiveTree>) -> Option<&'static str> {
     let allocated = build.active_spec_ref().into_iter().flat_map(|spec| &spec.allocated);
@@ -540,6 +540,17 @@ pub(crate) fn move_to_usable_sets(
     if build.weapon_sets_settled {
         return;
     }
+    settle_weapon_sets(build, tree, bases, skills, false);
+}
+
+/// `every` also checks groups that do not use the active weapon set, as PoB does after an item changes.
+fn settle_weapon_sets(
+    build: &mut Cow<'_, Build>,
+    tree: Option<&PassiveTree>,
+    bases: Option<&ItemBaseIndex>,
+    skills: &SkillDatabase,
+    every: bool,
+) {
     rename_staff_lightning_bolt(build);
     relevel_tree_grants(build, skills);
     link_granted_groups(build, skills);
@@ -558,7 +569,7 @@ pub(crate) fn move_to_usable_sets(
     for (index, group) in skill_set.groups.iter().enumerate() {
         let from_gear = group.source.as_deref().is_some_and(|s| s == "Default Attack" || s.starts_with("Item:"));
         let locked = from_gear && group.slot.as_deref().is_some_and(|slot| slot.starts_with("Weapon"));
-        if !group.enabled || locked || claimed.contains(&index) || build.group_weapon_set(Some(group)) != current {
+        if !group.enabled || locked || claimed.contains(&index) || !every && build.group_weapon_set(Some(group)) != current {
             continue;
         }
         let active = group.gems.iter().filter(|gem| gem.enabled).flat_map(|gem| {
@@ -576,7 +587,7 @@ pub(crate) fn move_to_usable_sets(
             let supports = crate::skill_scope::compatible_supports(build.game, skills, group, gem, eff);
             hands.can_use(build.game, eff, supports.map(|(_, sup)| sup))
         };
-        if hands.get(current as usize - 1).is_none_or(usable) {
+        if !every && hands.get(current as usize - 1).is_none_or(usable) {
             continue;
         }
         let valid: Vec<bool> = hands.iter().map(usable).collect();
@@ -599,7 +610,35 @@ pub(crate) fn move_to_usable_sets(
             }
         }
     }
+    if every {
+        drop_lost_default_attacks(build, &hands, skills);
+    }
     grant_default_attacks(build, &hands, skills);
+}
+
+/// Empties an attack that no weapon grants any more, supports included. The main skill stays, and so does every place in the list.
+fn drop_lost_default_attacks(build: &mut Cow<'_, Build>, hands: &[Hands], skills: &SkillDatabase) {
+    let main = build.main_group_index();
+    let Some(skill_set) = build.active_skill_set_ref() else { return };
+    let granted = |group: &redux_core::SocketGroup| {
+        (1u32..).zip(hands).any(|(set, hands)| {
+            let form = |id: &str| hands.main == "Talisman" && SHAPESHIFT_ATTACKS.contains(&id);
+            group.weapon_set(set) == set && group.gems.first().is_some_and(|gem| form(&gem.skill_id) || hands.grants(set, &gem.skill_id, skills))
+        })
+    };
+    let lost = |(index, group): &(usize, &redux_core::SocketGroup)| *index != main && group.source.as_deref() == Some("Default Attack") && !granted(group);
+    let lost: Vec<usize> = skill_set.groups.iter().enumerate().filter(lost).map(|(index, _)| index).collect();
+    let id = skill_set.id;
+    if lost.is_empty() {
+        return;
+    }
+    if let Some(set) = build.to_mut().skill_sets.iter_mut().find(|set| set.id == id) {
+        for index in lost {
+            let group = &mut set.groups[index];
+            group.source = None;
+            group.gems.clear();
+        }
+    }
 }
 
 fn grant_default_attacks(build: &mut Cow<'_, Build>, hands: &[Hands], skills: &SkillDatabase) {
@@ -683,6 +722,12 @@ pub fn with_settled_weapon_sets(
     let mut settled = settled.into_owned();
     settled.weapon_sets_settled = true;
     settled
+}
+
+pub(crate) fn resettle_weapon_sets(build: Build, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase) -> Build {
+    let mut settled = Cow::Owned(build);
+    settle_weapon_sets(&mut settled, tree, bases, skills, true);
+    settled.into_owned()
 }
 
 struct GearState<'a> {

@@ -43,13 +43,15 @@ fn with_native_numbers(engine: &ReduxEngine, method: &str, params: &Value, ask: 
     Ok(answer)
 }
 
-fn overlay(stats: &mut Value, numbers: &SavedNumbers) {
+/// `before` holds PoB's stats ahead of the change, which name what a skill PoB switched off would have.
+fn overlay(stats: &mut Value, numbers: &SavedNumbers, before: Option<&Value>) {
     for (part, list) in [("player", &numbers.player), ("minion", &numbers.minion)] {
         let Some(stats) = stats[part].as_object_mut() else { continue };
         for (name, value) in stats.iter_mut() {
             let native = list.iter().find(|(stat, _)| stat == name).map(|&(_, native)| native);
             // PoB leaves out a stat the skill does not have.
-            if let Some(native) = native.filter(|_| !value.is_null()) {
+            let known = |native: &f64| !value.is_null() || *native != 0.0 && before.is_some_and(|before| !before[part][name].is_null());
+            if let Some(native) = native.filter(known) {
                 *value = json!(native);
             }
         }
@@ -65,11 +67,12 @@ fn stat_names(engine: &ReduxEngine, _params: &Value) -> Result<Value> {
 
 fn item_outputs(engine: &ReduxEngine, _params: &Value, mut answer: Value) -> Result<Value> {
     let calculated = engine.numbers_with(&changes(&answer["outputs"])?, answer["fullDps"] == true)?;
-    overlay(&mut answer["base"], &engine.numbers()?);
+    let before = answer["base"].clone();
+    overlay(&mut answer["base"], &engine.numbers()?, None);
     for (output, numbers) in answer["outputs"].as_array_mut().into_iter().flatten().zip(calculated) {
         // PoB keeps the answers the native engine does not have.
         let Ok(numbers) = numbers else { continue };
-        overlay(&mut output["stats"], &numbers);
+        overlay(&mut output["stats"], &numbers, Some(&before));
         output["native"] = json!(true);
     }
     Ok(answer)
