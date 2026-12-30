@@ -98,3 +98,10 @@ fn a_stat_the_game_lacks_is_not_calculated() {
         assert_eq!(got, json!({ stat: "none", "calculations": 0 }));
     }
 }
+
+#[test]
+fn a_stat_that_only_the_native_engine_sees_arrive_is_kept() {
+    let Some(engine) = boot("arrives", Game::Poe2) else { return };
+    let got = after(&engine, "{}", "{}", "{ ArrivingCost = 0 }", "{ changed = { ArrivingCost = 92 } }", "{ 'ArrivingCost' }");
+    assert_eq!(got, json!({ "ArrivingCost": 92, "calculations": 0 }));
+}

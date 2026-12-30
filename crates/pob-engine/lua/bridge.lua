@@ -8689,7 +8689,7 @@ function M._compare.output(own, from, to, ask, special, slotName, grants)
 			if value == nil then return agrees == "near" and tonumber(start) or had end
 			if value == false then return nil end
 			if value == true then return true end
-			if had ~= nil or start == false then return tonumber(value) end
+			return tonumber(value)
 		end
 		if same[stat] or leftOut[stat] and (had == nil or had == 0 or had == false) then return had end
 		if to.scaled[stat] and type(had) == "number" then return had * to.scaled[stat] end
