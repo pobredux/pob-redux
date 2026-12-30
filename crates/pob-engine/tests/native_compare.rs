@@ -174,3 +174,27 @@ fn a_requirement_counts_what_the_item_adds_to_it() {
         .unwrap();
     assert_eq!(got, json!([750, 50]));
 }
+
+#[test]
+fn a_combo_shows_no_change_on_an_item() {
+    let Some(engine) = boot("combo", Game::Poe2) else { return };
+    let got = engine
+        .eval(
+            "local C, tab = __bridge._compare, launch.main.modes.BUILD.calcsTab
+            local kept, calculate, before, after = tab.mainOutput, C.pobCalculator
+            tab.mainOutput = setmetatable({ ComboDPS = 1000 }, { __index = kept })
+            C.pobCalculator = function() error('asked') end
+            __bridge.combo_probe = function()
+                local _, base = tab:GetMiscCalculator()
+                before = base.ComboDPS
+                return {}
+            end
+            C.run(function() end, 'combo_probe', {}, { player = {} })
+            local change = { player = { changed = {}, lost = {}, same = {}, gone = {}, leftOut = {}, scaled = {} } }
+            after = C.after({ repSlotName = 'Ring 1' }, false, { player = {} }, change).ComboDPS
+            tab.mainOutput, C.pobCalculator, __bridge.combo_probe = kept, calculate, nil
+            return { before == nil, after == nil }",
+        )
+        .unwrap();
+    assert_eq!(got, json!([true, true]));
+}

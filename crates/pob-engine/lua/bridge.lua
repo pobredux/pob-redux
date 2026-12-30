@@ -8757,7 +8757,7 @@ function M._compare.run(calcFunc, method, params, native)
 	local summoned = output.Minion and type(minion) == "table" and M._compare.start(output.Minion, minion) or output.Minion
 	local start = M._compare.start(output, native and native.player or {})
 	local base = setmetatable({}, { __index = function(_, stat)
-		if type(stat) == "string" and stat:find("^Spec:") then return nil end
+		if type(stat) == "string" and (stat:find("^Spec:") or stat:find("^Combo")) then return nil end
 		if (stat == "FullDPS" or stat == "FullDotDPS") and not M._compare.usesFullDps(output) then return nil end
 		if stat == "Minion" then return summoned end
 		return start[stat]
@@ -8944,7 +8944,7 @@ function M._compare.after(override, useFullDPS, base, change)
 			minion = M._compare.output(own.Minion, base.minion, change.minion, asker("Minion.", own.Minion, base.minion), function() return false end, slotName, grants, override.repItem)
 			return true, minion
 		end
-		if type(stat) == "string" and stat:find("^Spec:") then return true, nil end
+		if type(stat) == "string" and (stat:find("^Spec:") or stat:find("^Combo")) then return true, nil end
 		if stat == (IS_POE2 and "ImpaleDPS" or "Spirit") then return true, nil end
 		if stat == "SpiritUnreserved" and spiritStays() then
 			local player = build.calcsTab.mainEnv.player
