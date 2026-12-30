@@ -7,7 +7,6 @@ use super::{tenths, Character, Found};
 pub(super) const SHOWN: &[&str] = &[
     "CharmChargesGained",
     "CorruptedBloodImmune",
-    "DeflectedLifeRecoup",
     "LifeRecoveryRate",
     "LootQuantity",
     "LootRarity",
@@ -17,7 +16,6 @@ pub(super) const SHOWN: &[&str] = &[
     "GlobalItemAttributeRequirements",
     "GlobalWeaponAttributeRequirements",
     "LifeFlaskRecoveryAppliesToWard",
-    "LoyaltyLifeRecoup",
     "ManaRegenAppliesToRageRegen",
     "ManaRegenerationRecoversWard",
     "PresenceArea",
@@ -36,56 +34,12 @@ pub(super) const SHOWN: &[&str] = &[
     "WardRecoveryRate",
     "WardRegen",
     "WardRegenPercent",
-    "PhysicalDamageMitigatedLifePseudoRecoup",
-    "PhysicalDamagePreventedLifeRecoup",
-    "LightningDamagePreventedLifeRecoup",
-    "ColdDamagePreventedLifeRecoup",
-    "FireDamagePreventedLifeRecoup",
-    "ChaosDamagePreventedLifeRecoup",
-    "PhysicalDamageMitigatedManaPseudoRecoup",
-    "PhysicalDamageMitigatedEnergyShieldPseudoRecoup",
-    "LifeLossPrevented",
-    "LifeLossBelowHalfPrevented",
     "MaximumDarkness",
     "TinctureEffect",
     "MagicTinctureEffect",
     "TinctureLimit",
     "Omniscience",
     "Condition:CanGainDarkness",
-    "DeflectedManaRecoup",
-    "DeflectedEnergyShieldRecoup",
-    "PowerChargesConvertToAbsorptionCharges",
-    "LifeRecoup",
-    "ManaRecoup",
-    "EnergyShieldRecoup",
-    "PhysicalLifeRecoup",
-    "LightningLifeRecoup",
-    "ColdLifeRecoup",
-    "FireLifeRecoup",
-    "ChaosLifeRecoup",
-    "ElementalLifeRecoup",
-    "PhysicalManaRecoup",
-    "LightningManaRecoup",
-    "ColdManaRecoup",
-    "FireManaRecoup",
-    "ChaosManaRecoup",
-    "ElementalManaRecoup",
-    "PhysicalEnergyShieldRecoup",
-    "LightningEnergyShieldRecoup",
-    "ColdEnergyShieldRecoup",
-    "FireEnergyShieldRecoup",
-    "ChaosEnergyShieldRecoup",
-    "ElementalEnergyShieldRecoup",
-];
-
-pub(super) const RECOUP_MOVES: &[&str] = &[
-    "AddLifeRecoupToManaRecoup",
-    "AddLifeRecoupToEnergyShieldRecoup",
-    "AddManaRecoupToLifeRecoup",
-    "AddManaRecoupToEnergyShieldRecoup",
-    "AddEnergyShieldRecoupToLifeRecoup",
-    "AddEnergyShieldRecoupToManaRecoup",
-    "EnergyShieldRecoupInsteadOfLife",
 ];
 
 pub(super) fn general(c: &Character, base: &CalcedBase, out: &mut Found) {
@@ -95,7 +49,6 @@ pub(super) fn general(c: &Character, base: &CalcedBase, out: &mut Found) {
     out.push(("Gear:EnergyShield", worn.iter().map(|slot| slot.energy_shield).sum()));
     out.push(("Gear:Ward", base.gear_ward));
     regeneration(c, base.game, &RAGE, [c.known("Rage"), 0.0], out);
-    recoup(c, out);
     match base.game {
         Game::Poe1 => {
             if c.inc(&["TinctureEffect", "MagicTinctureEffect"]) == 0.0 && c.base("TinctureLimit") == 0.0 {
@@ -128,32 +81,6 @@ pub(super) fn darkness(c: &Character, has_gem: bool, out: &mut Found) {
     // Skills that items grant can give Darkness too, and they are not looked up here.
     if has_gem || maximum > 30.0 || c.flag("Condition:CanGainDarkness") {
         out.push(("MaximumDarkness", maximum));
-    }
-}
-
-/// Only a character without any recoup, whose answer needs no damage taken.
-fn recoup(c: &Character, out: &mut Found) {
-    if RECOUP_MOVES.iter().any(|name| c.flag(name)) || c.flag("PowerChargesConvertToAbsorptionCharges") {
-        return;
-    }
-    let has = |resource: &str| {
-        let sources = ["", "Physical", "Lightning", "Cold", "Fire", "Chaos", "Elemental", "Deflected", "Loyalty"];
-        let prevented = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
-        sources.iter().any(|kind| c.base(&format!("{kind}{resource}Recoup")) != 0.0)
-            || prevented.iter().any(|kind| c.base(&format!("{kind}DamagePrevented{resource}Recoup")) != 0.0)
-            || c.base(&format!("PhysicalDamageMitigated{resource}PseudoRecoup")) != 0.0
-    };
-    if !has("Life") {
-        out.extend([("LifeRecoupRecoveryAvg", 0.0), ("LifeRecoupRecoveryMax", 0.0)]);
-        if c.base("LifeLossPrevented") == 0.0 && c.base("LifeLossBelowHalfPrevented") == 0.0 {
-            out.push(("netLifeRecoupAndLossLostOverTimeAvg", 0.0));
-        }
-    }
-    if !has("Mana") {
-        out.extend([("ManaRecoupRecoveryAvg", 0.0), ("ManaRecoupRecoveryMax", 0.0)]);
-    }
-    if !has("EnergyShield") {
-        out.extend([("EnergyShieldRecoupRecoveryAvg", 0.0), ("EnergyShieldRecoupRecoveryMax", 0.0)]);
     }
 }
 

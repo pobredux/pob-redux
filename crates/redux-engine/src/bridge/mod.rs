@@ -13,6 +13,8 @@ mod items;
 mod number_text;
 pub(crate) mod power;
 mod sidebar;
+mod leech_steps;
+mod recoup_steps;
 mod recovery_steps;
 mod steps;
 mod tables;

@@ -6,7 +6,8 @@ use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainStep
 use rustc_hash::FxHashMap;
 
 use crate::bridge::ailment_steps::Ailment;
-use crate::derived::derived;
+use crate::derived::{derived, leech};
+use crate::leech::{Hands, Leech};
 
 /// Every calculated number the native engine can stand behind, under PoB's output names.
 #[derive(Clone, Debug, Default)]
@@ -29,6 +30,7 @@ pub struct ActorOutputs {
     pub(crate) off_hand_inherent: Vec<InherentBonus>,
     main_hit: Option<Box<HitSteps>>,
     off_hit: Option<Box<HitSteps>>,
+    leech: Option<Leech>,
     drain: Option<Box<DrainSteps>>,
     buildup: Vec<(Buildup, BuildupSteps)>,
     main_ailments: Vec<(DamagingAilment, AilmentSteps)>,
@@ -99,6 +101,24 @@ impl ActorOutputs {
         self.buildup.iter().rev().find(|(own, _)| *own == kind).map(|(_, steps)| steps)
     }
 
+    pub(crate) fn leech(&self) -> Option<&Leech> {
+        self.leech.as_ref()
+    }
+
+    fn add_leech(&mut self, base: &CalcedBase, recorded: &RecordingBreakdown, names: &ModParser) {
+        let Some(main) = recorded.leech_steps.as_deref().filter(|_| base.heavy_stun_uptime.is_none()) else { return };
+        let off = recorded.off_hand.as_ref().and_then(|off| off.leech_steps.as_deref());
+        let hands = Hands { main, off, both_hit: base.skill.hits_with_both_weapons };
+        let Some(leech) = leech(base, self, names, hands) else { return };
+        let [main_hand, off_hand] = leech.of_hands();
+        self.own.extend(leech.numbers());
+        if self.has_hands {
+            self.main_hand.extend(main_hand);
+        }
+        self.off_hand.extend(off_hand);
+        self.leech = Some(leech);
+    }
+
     pub(crate) fn drain_steps(&self) -> Option<&DrainSteps> {
         self.drain.as_deref()
     }
@@ -151,8 +171,8 @@ const FULL_DPS: &[&str] = &["FullDPS", "FullDotDPS"];
 
 /// PoB leaves lucky block rolls out of this number, so the engine's own differs.
 const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
-/// PoB counts some chills and slows of the enemy in an order the engine does not follow.
-const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime", "enemySkillTime"];
+/// PoB counts a chill from the configuration in an order the engine does not follow.
+const WITHHELD_IF_CHILLED: &[&str] = &["EHPSurvivalTime", "enemySkillTime"];
 const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
 
 fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {
@@ -174,6 +194,7 @@ impl Outputs {
         recorded: &RecordingBreakdown,
         names: &ModParser,
         has_darkness_gem: bool,
+        chosen_chill: bool,
     ) -> Self {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack, names);
         if let (Some(own), Some(empowered)) = (&mut player.character_context, base.empowered) {
@@ -189,7 +210,11 @@ impl Outputs {
         for name in FULL_DPS {
             player.own.remove(name);
         }
-        let withheld = if base.game == Game::Poe2 { WITHHELD_POE2 } else { WITHHELD_POE1 };
+        let withheld = match base.game {
+            Game::Poe2 => WITHHELD_POE2,
+            Game::Poe1 if chosen_chill => WITHHELD_IF_CHILLED,
+            Game::Poe1 => &[],
+        };
         for name in withheld {
             player.own.remove(name);
         }
@@ -202,6 +227,7 @@ impl Outputs {
         add_missing(&mut player.own, &ailments);
         let derived = derived(base, &player, names, has_darkness_gem);
         add_missing(&mut player.own, &derived);
+        player.add_leech(base, recorded, names);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
             let mut minion = ActorOutputs::new(recorded, false, names);
             add_missing(&mut minion.own, &saved.minion);
