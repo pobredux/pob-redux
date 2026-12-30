@@ -61,7 +61,6 @@ impl GemInfo {
 impl GemInfo {
     pub fn is_type(&self, kind: &str) -> bool {
         let tag = |t: &str| self.tags.contains(t);
-        let name = self.name.to_ascii_lowercase();
         match kind {
             "all" => true,
             "elemental" => tag("fire") || tag("cold") || tag("lightning"),
@@ -72,16 +71,21 @@ impl GemInfo {
             }
             "non-vaal" => !tag("vaal"),
             "non-exceptional" => !tag("exceptional"),
-            "tamed companion" => name == "companion: {0}",
-            "summon spectre" => name == "spectre: {0}",
+            "tamed companion" => self.name.eq_ignore_ascii_case("companion: {0}"),
+            "summon spectre" => self.name.eq_ignore_ascii_case("spectre: {0}"),
             "reqStr" => self.attributes[0],
             "reqDex" => self.attributes[1],
             "reqInt" => self.attributes[2],
             _ => {
-                let base = name.strip_prefix("vaal ").unwrap_or(&name);
-                kind == name
-                    || kind == base
-                    || base.strip_prefix(kind).is_some_and(|rest| rest.starts_with(" of "))
+                let same = |text: Option<&str>, lower: &str| {
+                    text.is_some_and(|text| text.bytes().map(|b| b.to_ascii_lowercase()).eq(lower.bytes()))
+                };
+                let name = self.name.as_str();
+                let base = if same(name.get(..5), "vaal ") { &name[5..] } else { name };
+                let rest = || base.get(kind.len()..).filter(|_| same(base.get(..kind.len()), kind));
+                same(Some(name), kind)
+                    || same(Some(base), kind)
+                    || rest().is_some_and(|rest| same(rest.get(..4), " of "))
                     || tag("vaal")
                         && self
                             .secondary_granted_effect_id
@@ -397,7 +401,7 @@ fn add_quality_stats(out: &mut FxHashMap<String, f64>, eff: &GrantedEffectDef, q
     }
 }
 
-fn type_expression_matches(expression: &[String], active: &GrantedEffectDef, with_minion_types: bool) -> bool {
+fn type_expression_matches(expression: &[String], has_type: impl Fn(&str) -> bool) -> bool {
     let mut stack: Vec<bool> = Vec::new();
     for token in expression {
         match token.as_str() {
@@ -413,10 +417,7 @@ fn type_expression_matches(expression: &[String], active: &GrantedEffectDef, wit
                 };
                 stack.push(!a);
             }
-            _ => stack.push(
-                active.has_skill_type(token)
-                    || with_minion_types && active.minion_skill_types.iter().any(|t| t == token),
-            ),
+            ty => stack.push(has_type(ty)),
         }
     }
     stack.contains(&true)
@@ -465,30 +466,34 @@ impl GrantedEffectDef {
 
     pub fn accepts_socketed(&self, active: &GrantedEffectDef) -> bool {
         !active.from_item
-            && type_expression_matches(&self.require_skill_types, active, false)
-            && !type_expression_matches(&self.exclude_skill_types, active, false)
+            && type_expression_matches(&self.require_skill_types, |ty| active.has_skill_type(ty))
+            && !type_expression_matches(&self.exclude_skill_types, |ty| active.has_skill_type(ty))
     }
 
     pub fn can_support(&self, game: Game, active: &GrantedEffectDef) -> bool {
+        self.can_support_as(game, active, &active.skill_types)
+    }
+
+    /// As `can_support`, with the skill types `active` has once other supports added theirs.
+    pub fn can_support_as(&self, game: Game, active: &GrantedEffectDef, types: &[String]) -> bool {
+        let has = |ty: &str| types.iter().any(|t| t == ty);
+        let has_or_minion = |ty: &str| has(ty) || !self.ignore_minion_types && active.minion_skill_types.iter().any(|t| t == ty);
+        let supports_totem_using = || {
+            has("UsedByTotem")
+                && !active.from_item
+                && type_expression_matches(&self.require_skill_types, |ty| ty == "SummonsTotem" || has_or_minion(ty))
+        };
         !active.cannot_be_supported
-            && !type_expression_matches(&self.exclude_skill_types, active, false)
-            && (game == Game::Poe2 || self.shares_weapon_type(active))
+            && !type_expression_matches(&self.exclude_skill_types, has)
+            && (game == Game::Poe2 || self.shares_weapon_type(active, has("SkillGrantedBySupport")))
             && (self.require_skill_types.is_empty()
-                || type_expression_matches(&self.require_skill_types, active, !self.ignore_minion_types)
-                || game == Game::Poe2 && self.supports_totem_using(active))
+                || type_expression_matches(&self.require_skill_types, has_or_minion)
+                || game == Game::Poe2 && supports_totem_using())
     }
 
-    fn supports_totem_using(&self, active: &GrantedEffectDef) -> bool {
-        active.has_skill_type("UsedByTotem") && !active.from_item && {
-            let mut summoning = active.clone();
-            summoning.skill_types.push("SummonsTotem".to_string());
-            type_expression_matches(&self.require_skill_types, &summoning, !self.ignore_minion_types)
-        }
-    }
-
-    fn shares_weapon_type(&self, active: &GrantedEffectDef) -> bool {
+    fn shares_weapon_type(&self, active: &GrantedEffectDef, granted_by_support: bool) -> bool {
         self.weapon_types.is_empty()
-            || active.weapon_types.is_empty() && active.has_skill_type("SkillGrantedBySupport")
+            || active.weapon_types.is_empty() && granted_by_support
             || self.weapon_types.iter().any(|ty| active.weapon_types.contains(ty))
     }
 

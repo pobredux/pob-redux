@@ -1551,6 +1551,9 @@ impl WellKnownStats {
             None => Some(self.explode[EXPLODE_TYPES.iter().position(|k| *k == kind)?]),
         };
         self.ailment_gate(name).or_else(|| explosion(name.strip_prefix("Explode")?)).or_else(|| {
+            if !name.strip_suffix("Limit").unwrap_or(name).ends_with("AuraEffect") {
+                return None;
+            }
             DAMAGE_TYPES.iter().enumerate().find_map(|(i, kind)| {
                 let link = format!("{kind}DamageAppliesTo{kind}AuraEffect");
                 match name.split_once(link.as_str())? {

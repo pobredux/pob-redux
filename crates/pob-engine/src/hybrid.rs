@@ -5,7 +5,7 @@ use std::time::Instant;
 use redux_core::{parse_build_xml, Game};
 use redux_engine::bridge::{self, Handler};
 use redux_engine::ReduxEngine;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use crate::{Error, Result};
 
@@ -128,7 +128,7 @@ impl Hybrid {
         if synced.as_ref() == Some(&rev) {
             return Ok(());
         }
-        let saved = pob("save_build_xml", &Value::Null)?;
+        let saved = pob("save_build_xml", &json!({ "reuseItems": true }))?;
         let xml = saved["xml"].as_str().ok_or_else(|| Error::Other("PoB returned no build XML".into()))?;
         let build = parse_build_xml(xml).map_err(|e| Error::Other(e.to_string()))?;
         engine.set_build(build).map_err(|e| Error::Other(e.to_string()))?;

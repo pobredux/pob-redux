@@ -4059,6 +4059,9 @@ fn granted_to_allies(parser: &ModParser, line: &str, source: u32) -> smallvec::S
 }
 
 fn count_own_sockets(modifier: &mut Modifier, parser: &ModParser, item: &Item) {
+    if !modifier.tags.iter().any(|tag| matches!(tag, ModTag::Multiplier { .. })) {
+        return;
+    }
     for (letter, colour) in [('R', "Red"), ('G', "Green"), ('B', "Blue"), ('W', "White")] {
         let own = crate::cache_bridge::resolve_multiplier_stat(parser, &format!("{colour}SocketIn{{SlotName}}"));
         let is_own = |tag: &ModTag| matches!(tag, ModTag::Multiplier { stat, .. } if Some(*stat) == own);
@@ -4077,9 +4080,8 @@ fn count_own_gems(
     item: &Item,
     slot: &str,
 ) {
-    let (Some(skills), false) = (skills, modifier.tags.is_empty()) else {
-        return;
-    };
+    let counts = modifier.tags.iter().any(|tag| matches!(tag, ModTag::Multiplier { .. }));
+    let Some(skills) = skills.filter(|_| counts) else { return };
     for (place, colour) in ["Red", "Green", "Blue"].into_iter().enumerate() {
         let own = parser.named_multiplier(&format!("Socketed{colour}GemsIn{{SlotName}}"));
         let is_own = |tag: &ModTag| matches!(tag, ModTag::Multiplier { stat, .. } if Some(*stat) == own);
