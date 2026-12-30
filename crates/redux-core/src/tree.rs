@@ -140,6 +140,10 @@ struct RawNode {
     #[serde(default)]
     is_only_image: bool,
     #[serde(default)]
+    is_proxy: bool,
+    #[serde(default)]
+    is_blighted: bool,
+    #[serde(default)]
     options: Option<serde_json::Value>,
     #[serde(default)]
     mastery_effects: Vec<RawMasteryEffect>,
@@ -376,7 +380,9 @@ impl PassiveTree {
                 parent: ej.parent.as_deref().and_then(|s| s.parse::<u32>().ok()),
                 proxy: ej.proxy.as_deref().and_then(|s| s.parse::<u32>().ok()),
             });
-            let pos = raw_node.group.and_then(|gid| {
+            // A jewel's radius reaches neither stand-ins for cluster jewel passives nor blighted passives.
+            let on_map = raw_node.group.filter(|_| !raw_node.is_proxy && !raw_node.is_blighted);
+            let pos = on_map.and_then(|gid| {
                 let &(gx, gy) = group_pos.get(&gid)?;
                 let orb = raw_node.orbit.unwrap_or(0);
                 let oidx = raw_node.orbit_index.unwrap_or(0);
@@ -618,6 +624,14 @@ mod tests {
 
         alloc.extend([n2, n3, n4]);
         assert_eq!(tree.dependents_if_removed(n1, &alloc, n3), vec![n3, n4]);
+    }
+
+    #[test]
+    fn stand_ins_and_blighted_passives_are_out_of_reach() {
+        let node = |id: u32, more: &str| format!(r#""{id}": {{ "skill": {id}, "name": "Node", "group": 1, "orbit": 0 {more} }}"#);
+        let nodes = [node(1, ""), node(2, ""), node(3, r#", "isProxy": true"#), node(4, r#", "isBlighted": true"#)].join(",");
+        let tree = PassiveTree::from_json_str(&format!(r#"{{ "groups": {{ "1": {{ "x": 5, "y": 5 }} }}, "nodes": {{ {nodes} }} }}"#)).unwrap();
+        assert_eq!([2, 3, 4].map(|id| tree.node_distance(1, id)), [Some(0.0), None, None]);
     }
 
     #[test]
