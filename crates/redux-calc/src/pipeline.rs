@@ -4840,7 +4840,13 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let totem_count = if skill.flags.contains(ModFlags::TOTEM) {
         match base.game {
-            Game::Poe1 => (1.0 + store.sum(ModType::Base, s.active_totem_limit, &ctx, sink)).max(1.0),
+            Game::Poe1 => {
+                let configured = base.combat.override_totems_summoned.or_else(|| store.override_val(s.totems_summoned, &ctx, sink));
+                configured.unwrap_or_else(|| {
+                    let ballistas = store.sum(ModType::Base, s.active_ballista_limit, &ctx, sink);
+                    1.0 + store.sum(ModType::Base, s.active_totem_limit, &ctx, sink) + ballistas
+                })
+            }
             Game::Poe2 => ctx.stat_value(s.totems_summoned),
         }
     } else {
