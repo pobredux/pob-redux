@@ -4,6 +4,7 @@ pub(crate) mod breakdown;
 mod defence_steps;
 mod calcs;
 mod gear;
+mod hit_steps;
 mod items;
 mod number_text;
 pub(crate) mod power;

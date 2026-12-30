@@ -248,3 +248,49 @@ fn mana_on_kill_during_flasks_counts_at_any_roll() {
     let Some(gained) = gained(r#"<Input name="conditionUsingFlask" boolean="true"/>"#) else { return };
     assert!(gained > 0.0);
 }
+
+fn mace_attack<'a>(game: Option<Game>, lines: &'a [&'a str], gems: &'a str) -> Sample<'a> {
+    let items = if game == POE1 { "<Item id=\"2\">Rarity: RARE\nTest Song\nDriftwood Club\nItem Level: 80\nImplicits: 0\n</Item>" } else { MACE };
+    Sample { game, lines, items, slots: MAIN_HAND, gems, ..Default::default() }
+}
+
+#[test]
+fn converted_damage_is_named_on_both_sides() {
+    let gems = gem("Boneshatter", "BoneshatterPlayer", 0);
+    let sample = mace_attack(None, &["40% of Physical Damage Converted to Fire Damage", "Damage Penetrates 10% Fire Resistance"], &gems);
+    let [physical, fire, effect] = ["MainHand.Physical", "MainHand.Fire", "MainHand.FireEffMult"].map(|key| sample.steps(key));
+    if physical.is_empty() {
+        return;
+    }
+    assert!(physical.contains(&"x 0.6 ^8(40% converted to other damage types)".to_string()), "{physical:?}");
+    assert!(fire[1].starts_with("+ ") && fire[1].ends_with("^8(damage converted from other damage types)"), "{fire:?}");
+    assert!(fire.last().unwrap().starts_with("Portion of total damage: "), "{fire:?}");
+    assert!(effect.contains(&"- 10% ^8(penetration)".to_string()), "{effect:?}");
+}
+
+#[test]
+fn poe1_damage_keeps_the_modifiers_of_the_type_it_came_from() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["50% of Physical Damage Converted to Lightning Damage", "50% of Lightning Damage Converted to Cold Damage", "100% increased Lightning Damage"];
+    let sample = mace_attack(POE1, &lines, &gems);
+    let Some(Some(rows)) = sample.read(|engine| shown_table(engine, "MainHand.Cold")) else { return };
+    let sources: Vec<_> = rows.iter().map(|row| row["source"].as_str().unwrap()).collect();
+    assert_eq!(sources, ["Physical", "Lightning", "Cold"]);
+    let increased = |row: &serde_json::Value| row["inc"].as_str().unwrap().trim_start_matches("x ").parse::<f64>().unwrap();
+    let Some(Some(own)) = sample.read(|engine| shown_table(engine, "MainHand.Physical")) else { panic!("no physical damage") };
+    let added = increased(&rows[0]) - own[0]["inc"].as_str().and_then(|text| text.trim_start_matches("x ").parse().ok()).unwrap_or(1.0);
+    assert!((added - 1.0).abs() < 1e-9, "{rows:?} {own:?}");
+    assert_eq!(rows[0]["convDst"], "50% to Lightning");
+    assert_eq!(rows[0]["gainDst"], "false");
+}
+
+#[test]
+fn unlucky_hits_say_which_roll_counts() {
+    let gems = gem("Cleave", "Cleave", 0);
+    let lines = ["Damage with Hits is Unlucky", "Your Damage with Hits is Lucky"];
+    let [unlucky, lucky] = [0, 1].map(|at| mace_attack(POE1, &lines[at..=at], &gems).steps("MainHand.AverageHit"));
+    if !unlucky.is_empty() {
+        assert!(unlucky[0].starts_with("(2/3) x "), "{unlucky:?}");
+        assert!(lucky[0].starts_with("(1/3) x "), "{lucky:?}");
+    }
+}

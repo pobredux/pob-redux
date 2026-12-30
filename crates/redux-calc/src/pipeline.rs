@@ -2,7 +2,7 @@ use redux_core::Game;
 use redux_mods::store::{BUFF_SOURCES, SKILL_SOURCES};
 use redux_mods::{
     Ally, ALLIES,
-    BreakdownSink, EvalContext, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, WellKnownConds,
+    BreakdownSink, EnemySteps, EvalContext, HitSteps, ModFlags, LayeredModStore, ModType, Modifier, NoopBreakdown, StatId, TypeSteps, WellKnownConds,
 };
 
 use crate::regen::{net_recovery, Pools, RegenBonus};
@@ -4259,6 +4259,7 @@ fn calculate_hand<B: BreakdownSink>(
         let average = mixed(&raw, i);
         if average > 0.0 { mixed(&spreads, i) / average } else { 0.0 }
     });
+    let after_rounding = ancestral_boost_more * typed_blow_more;
     let mut rolls = [[0.0; 2]; 5];
     let mut poe1_sources: Option<(TaggedBuckets, TaggedBuckets)> = None;
     let (phys_hit_pre_mit, fire_hit_pre_mit, cold_hit_pre_mit, light_hit_pre_mit, chaos_hit_pre_mit) =
@@ -4310,12 +4311,12 @@ fn calculate_hand<B: BreakdownSink>(
             let highs = conversion.summed(std::array::from_fn(|i| raw[i] + spreads[i]));
             let hits: [f64; 5] = std::array::from_fn(|i| {
                 let (inc, more, (min_more, max_more)) = types[i];
-                let scale = (1.0 + inc / 100.0).max(0.0) * gen_more * more / ancestral_boost_more;
+                let scale = (1.0 + inc / 100.0).max(0.0) * gen_more * more / after_rounding;
                 let low = (lows[i] * scale * min_more * min_dmg_more).round();
                 let high = (highs[i] * scale * max_more * max_dmg_more).round();
-                let average = (low + high) * 0.5 * ancestral_boost_more;
+                let average = (low + high) * 0.5 * after_rounding;
                 spread_shares[i] = if average > 0.0 { (high - low) / (high + low) } else { 0.0 };
-                rolls[i] = [low * ancestral_boost_more, high * ancestral_boost_more];
+                rolls[i] = [low * after_rounding, high * after_rounding];
                 average
             });
             if skill.unscalable_phys > 0.0 {
@@ -4339,7 +4340,7 @@ fn calculate_hand<B: BreakdownSink>(
         }
     }
 
-    let (luck, ailment_luck) = {
+    let (luck, ailment_luck, normal_luck, crit_luck, luck_of_last) = {
         let any = store.flag(s.lucky_hits, &ctx);
         let ele = store.flag(s.lucky_ele_hits, &ctx);
         let general = store.sum(ModType::Base, s.lucky_hits_chance, &ctx, sink);
@@ -4365,7 +4366,7 @@ fn calculate_hand<B: BreakdownSink>(
         ];
         let crit_chance_lucky = store.sum(ModType::Base, s.crit_lucky_chance, &ctx, sink);
         let crit_share = crits_in_pass * crit_multiplier / pass_crit_effect;
-        let rolled = |general: f64, crit_chance_lucky: f64| std::array::from_fn::<f64, 5, _>(|i| {
+        let rolled = |general: f64, crit_chance_lucky: f64, crit_share: f64| std::array::from_fn::<f64, 5, _>(|i| {
             let (always, chance) = by_type[i];
             let lucky = |forced: bool, extra: f64| {
                 let chance = if forced || any || always { 1.0 } else { ((chance + general + extra) / 100.0).min(1.0) };
@@ -4373,8 +4374,15 @@ fn calculate_hand<B: BreakdownSink>(
             };
             1.0 + crit_share * lucky(crits, crit_chance_lucky) + (1.0 - crit_share) * lucky(non_crit_lightning && i == 1, 0.0)
         });
-        let hit = rolled(general, crit_chance_lucky);
-        (hit, if base.game == Game::Poe2 { rolled(0.0, 0.0) } else { hit })
+        let hit = rolled(general, crit_chance_lucky, crit_share);
+        let of_ailment = if base.game == Game::Poe2 { rolled(0.0, 0.0, crit_share) } else { hit };
+        let last = (0..5).rev().find(|i| deals[*i] > 0.0).unwrap_or(CHAOS);
+        let gained = if store.flag(s.extreme_luck, &ctx) { 2.0 } else { 1.0 } * if store.flag(s.unexciting, &ctx) { 0.0 } else { 1.0 };
+        let luck_of_last = [non_crit_lightning && last == LIGHT, crits].map(|forced| {
+            let chance = if forced || any || by_type[last].0 { 1.0 } else { ((by_type[last].1 + general) / 100.0).min(1.0) };
+            (chance - unlucky) * gained
+        });
+        (hit, of_ailment, rolled(general, 0.0, 0.0), rolled(general, crit_chance_lucky, 1.0), luck_of_last)
     };
     let phys_hit_pre_mit = phys_hit_pre_mit * luck[0];
     let light_hit_pre_mit = light_hit_pre_mit * luck[1];
@@ -4397,7 +4405,7 @@ fn calculate_hand<B: BreakdownSink>(
         (1.0 + dd_chance / 100.0 + 2.0 * td_chance / 100.0) * hit_blow_more
     };
     let crushed = if store.flag(s.enemy_crushed, &ctx) { -15.0 } else { 0.0 };
-    let (armour_mult, normal_hit_armour_mult) = {
+    let (armour_mult, normal_hit_armour_mult, crit_armour_mult) = {
         let size = if pass.is_ancestor() { 0.5 } else { 1.0 };
         let hit = phys_hit_pre_mit.max(1.0) * scaled_damage_mult * size;
         let ignored = if store.flag(s.ignore_phys_reduction, &ctx) {
@@ -4427,9 +4435,9 @@ fn calculate_hand<B: BreakdownSink>(
             1.0 - if ignored >= 1.0 { 0.0 } else if reduction > 0.0 { reduction * (1.0 - ignored - partly).max(0.0) } else { reduction }
         };
         let normal = taken(hit);
-        let mixed = ((1.0 - crits_in_pass) * normal + crits_in_pass * crit_multiplier * taken(hit * crit_multiplier))
-            / pass_crit_effect;
-        (mixed, normal)
+        let crit = taken(hit * crit_multiplier);
+        let mixed = ((1.0 - crits_in_pass) * normal + crits_in_pass * crit_multiplier * crit) / pass_crit_effect;
+        (mixed, normal, crit)
     };
     let phys_hit = phys_hit_pre_mit
         * armour_mult
@@ -5586,10 +5594,6 @@ fn calculate_hand<B: BreakdownSink>(
             }),
             ("StepEnemyEvasion", enemy_evasion.max(0.0)),
         ]);
-        if luck == [1.0; 5] && normal_hit_armour_mult == armour_mult && !avatar_of_fire && !skill.no_hit_damage {
-            let average = |hits: [f64; 5]| hits.iter().sum::<f64>().max(0.0) * scaled_damage_mult * pulse_more;
-            sink.hit_outputs([("StepHitAverage", average(own_hits)), ("StepCritAverage", average(crit_hits) * crit_multiplier)]);
-        }
         if let Some((base, _, _)) = use_timing.filter(|_| !skill.fixed_attack_speed) {
             sink.hit_outputs([("StepSpeedBase", base), ("StepSpeedIncreased", 1.0 + speed_inc / 100.0), ("StepSpeedMore", speed_more)]);
         }
@@ -5605,6 +5609,156 @@ fn calculate_hand<B: BreakdownSink>(
         }
         let [least, most] = [0, 1]
             .map(|end| std::array::from_fn::<f64, 5, _>(|i| rolls[i][end] * deals[i] * scaled_damage_mult * pulse_more * taken[i]));
+        let deals_type: [bool; 5] = std::array::from_fn(|i| deals[i] > 0.0 && (!avatar_of_fire || i == FIRE));
+        let average = |i: usize, luck: &[f64; 5]| if deals_type[i] { (least[i] + most[i]) * 0.5 * luck[i] } else { 0.0 };
+        let normal_hits: [f64; 5] = std::array::from_fn(|i| average(i, &normal_luck));
+        if !skill.no_hit_damage {
+            let of_crits = |i: usize| {
+                let armour = if i == PHYS && normal_hit_armour_mult > 0.0 { crit_armour_mult / normal_hit_armour_mult } else { 1.0 };
+                let split = if deals_type[i] { crit_hits[i] * scaled_damage_mult * pulse_more } else { 0.0 };
+                if splits_crits { split } else { average(i, &crit_luck) * armour }
+            };
+            let crits: [f64; 5] = std::array::from_fn(|i| of_crits(i) * crit_multiplier);
+            let ends = [&least, &most].map(|end| {
+                let scaled = |i: usize| end[i] * crits[i] / crit_luck[i] / ((least[i] + most[i]) * 0.5).max(1e-9);
+                (0..5).map(scaled).sum::<f64>()
+            });
+            sink.hit_outputs([
+                ("StepHitAverage", normal_hits.iter().sum()),
+                ("StepCritAverage", crits.iter().sum()),
+                ("StepCritMin", ends[0]),
+                ("StepCritMax", ends[1]),
+            ]);
+        }
+        let own_energy_blade = [eb_min, eb_max].map(|amount| amount * eb_mult);
+        let weapon_part = [
+            [skill.base_phys_min, skill.base_phys_max],
+            [skill.base_lightning_min, skill.base_lightning_max],
+            [skill.base_cold_min, skill.base_cold_max],
+            [skill.base_fire_min, skill.base_fire_max],
+            [skill.base_chaos_min, skill.base_chaos_max],
+        ];
+        let boost_from = |stat: StatId| store.sum(ModType::Base, stat, &ctx, &mut NoopBreakdown) > 0.0;
+        let empowered = skill.is_slam && store.flag(s.ancestral_empowerment, &ctx);
+        let is_rated = skill.heavy_stun_boost_rate > 0.0 || boost_from(s.ancestral_boost_rate);
+        let other_boosts = skill.is_slam && (boost_from(s.fist_of_war_cooldown) || (empowered && is_rated));
+        let base_multiplier = if base.game == Game::Poe1 { skill.weapon_multiplier } else { eff };
+        let mut named_pool = [0.0; 5];
+        named_pool[CHAOS] = pool_damage[CHAOS] - (life_unreserved * skill.sacrificed_life_as_chaos).floor() * eff;
+        named_pool[LIGHT] = (mana * skill.mana_as_base_lightning).ceil();
+        let from_charges: [[f64; 2]; 5] = std::array::from_fn(|i| {
+            [false, true].map(|is_max| {
+                let own = skill.charge_damage.iter().filter(|damage| damage.kind == i && damage.is_max == is_max);
+                own.map(|damage| damage.per_charge * ctx.stat_value(damage.charges)).sum()
+            })
+        });
+        let at_least = [min_dmg_more, max_dmg_more];
+        let own_more = [[min_phys_more, max_phys_more], [min_light_more, max_light_more], [1.0; 2], [1.0; 2], [1.0; 2]];
+        let defences = [
+            (PHYS, 0.0, 0.0),
+            (LIGHT, hit_light_res, light_pen),
+            (COLD, hit_cold_res, cold_pen),
+            (FIRE, hit_fire_res, fire_pen),
+            (CHAOS, hit_chaos_res, chaos_pen),
+        ];
+        let own_defences = [
+            (LIGHT, eff_enemy_light_res),
+            (COLD, eff_enemy_cold_res),
+            (FIRE, eff_enemy_fire_res),
+            (CHAOS, eff_enemy_chaos_res),
+        ];
+        let equals_yours = [
+            false,
+            store.flag(s.enemy_lightning_resist_equals_yours, &ctx),
+            store.flag(s.enemy_cold_resist_equals_yours, &ctx),
+            store.flag(s.enemy_fire_resist_equals_yours, &ctx),
+            false,
+        ];
+        let taken_stats = [
+            (s.enemy_phys_taken, if fba_all_hits { 0.0 } else { fba_inc }),
+            (s.enemy_lightning_taken, 0.0),
+            (s.enemy_cold_taken, chill_cold_inc),
+            (s.enemy_fire_taken, wither_fire_hit_inc),
+            (s.enemy_chaos_taken, wither_hit_inc),
+        ];
+        let scales = [(phys_inc, phys_more), (light_inc, light_more), (cold_inc, cold_more), (fire_inc, fire_more), (chaos_inc, chaos_more)];
+        let chances = [
+            (1.0, 0.0),
+            (if ignore_light && !unpenetrable_ele { 0.0 } else { light_kept }, invert_light),
+            (if ignore_cold && !unpenetrable_ele { 0.0 } else { cold_kept }, invert_cold),
+            (if ignore_fire && !unpenetrable_ele { 0.0 } else { fire_kept }, invert_fire),
+            (chaos_kept, invert_chaos),
+        ];
+        sink.hit_steps(HitSteps {
+            from_weapon: skill.is_attack,
+            unscalable: skill.unscalable_phys > 0.0,
+            base_multiplier,
+            added_multiplier: eff,
+            general: (gen_inc, gen_more / after_rounding),
+            elemental: (ele_inc, ele_more),
+            convert: conversion.convert,
+            gain: conversion.gain,
+            keep: conversion.keep,
+            any_more: at_least,
+            double_chance: dd_chance,
+            triple_chance: td_chance,
+            ruthless: ruthless_hit_more,
+            fist_of_war: fist_of_war_more,
+            ancestral_boost: ancestral_boost_more,
+            ancestral_boost_source: match (
+                empowered,
+                other_boosts,
+            ) {
+                (true, true) => "ancestral empowerment combined",
+                (true, false) => "ancestral empowerment",
+                (false, true) => "fist of war",
+                (false, false) => "ancestral boost",
+            },
+            warcry: rallying_more,
+            lucky_hits: store.flag(s.lucky_hits, &ctx),
+            lucky_crits: store.flag(s.lucky_crits, &ctx),
+            extra_rolls: luck_of_last,
+            types: std::array::from_fn(|i| {
+                let source = [0, 1].map(|end| match (use_energy_blade, i == LIGHT) {
+                    (true, true) => own_energy_blade[end],
+                    (true, false) => 0.0,
+                    _ => weapon_part[i][end] - skill.weapon_added[i][end] - skill.corpse_damage[i] + named_pool[i] + from_charges[i][end],
+                });
+                let unlisted = skill.corpse_damage[i] + if i == FIRE { pool_damage[FIRE] } else { 0.0 };
+                let whole = [raw[i] - spreads[i], raw[i] + spreads[i]];
+                let shared = if base.game == Game::Poe1 { [0, 1].map(|end| at_least[end] * own_more[i][end]) } else { [1.0; 2] };
+                let tidy = |amount: f64| (amount * 1e6).round() / 1e6;
+                let (resisted_as, resist, penetration) = defences[i];
+                let (stat, extra) = taken_stats[i];
+                TypeSteps {
+                    source: source.map(|amount| tidy(amount / base_multiplier)),
+                    added: [0, 1].map(|end| tidy((whole[end] / shared[end] - source[end] - unlisted) / eff)),
+                    increased: scales[i].0,
+                    more: scales[i].1,
+                    own_more: own_more[i],
+                    unlisted,
+                    dealt: deals_type[i],
+                    average: normal_hits[i],
+                    enemy: EnemySteps {
+                        resisted_as: if i == PHYS || own_defences[i - 1].1 == resist {
+                            resisted_as
+                        } else {
+                            own_defences.iter().find(|own| own.0 != i && own.1 == resist).map_or(i, |own| own.0)
+                        },
+                        equals_yours: equals_yours[i],
+                        resist: if i == PHYS { 100.0 * (1.0 - normal_hit_armour_mult) } else { resist },
+                        penetration,
+                        least_penetrated: if (LIGHT..=FIRE).contains(&i) { pen_floor } else { 0.0 },
+                        cannot_penetrate: unpenetrable_ele && (LIGHT..=FIRE).contains(&i),
+                        ignores_positive: ignore_positive_ele && (LIGHT..=FIRE).contains(&i),
+                        counted: chances[i].0,
+                        inverted: chances[i].1,
+                        taken_increased: enemy_taken_inc_all + extra + store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown),
+                        taken_more: enemy_taken_more_all * store.more(stat, &ctx, &mut NoopBreakdown),
+                    },
+                }
+            }),
+        });
         sink.hit_outputs([
             ("PhysicalEffMult", taken[0]),
             ("LightningEffMult", taken[1]),

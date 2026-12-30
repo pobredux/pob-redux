@@ -1,4 +1,4 @@
-use crate::{CondId, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
+use crate::{CondId, HitSteps, KeywordFlags, ModFlags, ModTag, ModType, Modifier, StatId};
 
 #[derive(Clone, Debug)]
 pub struct BreakdownEntry {
@@ -37,6 +37,8 @@ pub trait BreakdownSink {
     /// The conditions and multipliers the calculation ended with.
     #[inline(always)]
     fn context(&mut self, _ctx: &EvalContext) {}
+    #[inline(always)]
+    fn hit_steps(&mut self, _steps: HitSteps) {}
 }
 
 #[derive(Default, Clone, Copy)]
@@ -54,6 +56,7 @@ pub struct RecordingBreakdown {
     pub hit_outputs: Vec<(&'static str, f64)>,
     pub inherent: Vec<InherentBonus>,
     pub context: Option<EvalContext>,
+    pub hit_steps: Option<Box<HitSteps>>,
     pub off_hand: Option<Box<RecordingBreakdown>>,
     pub minion: Option<Box<RecordingBreakdown>>,
 }
@@ -123,6 +126,10 @@ impl BreakdownSink for RecordingBreakdown {
 
     fn context(&mut self, ctx: &EvalContext) {
         self.context = Some(ctx.clone());
+    }
+
+    fn hit_steps(&mut self, steps: HitSteps) {
+        self.hit_steps = Some(Box::new(steps));
     }
 }
 

@@ -2,7 +2,8 @@ use redux_core::Game;
 use redux_mods::ModType;
 
 use super::breakdown::Lists;
-use super::defence_steps::defence_steps;
+use super::defence_steps::{defence_steps, DAMAGE_TYPES};
+use super::hit_steps::{hit_steps, luck_lines};
 
 /// The step-by-step lines PoB shows for one number; `None` when the engine cannot write them all.
 pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
@@ -68,16 +69,23 @@ pub(super) fn steps(lists: &Lists, key: &str) -> Option<Vec<String>> {
             let [normal, crit, chance, total] = ["StepHitAverage", "StepCritAverage", "CritChance", "AverageHit"].map(of_hand);
             let (normal, crit, chance, total) = (normal?, crit?, chance? / 100.0, total?);
             ends_at(normal * (1.0 - chance) + crit * chance, total)?;
-            Some(vec![
+            let mut lines = luck_lines(lists, hand)?;
+            lines.extend([
                 format!("{normal:.1} x (1 - {chance:.4}) ^8(damage from non-crits)"),
                 format!("+ {crit:.1} x {chance:.4} ^8(damage from crits)"),
                 format!("= {total:.1}"),
-            ])
+            ]);
+            Some(lines)
         }
         "TotalDPS" => dps(lists),
+        _ if is_hit(name) => hit_steps(lists, hand, name),
         _ if hand.is_none() => defence_steps(lists, name),
         _ => None,
     }
+}
+
+fn is_hit(name: &str) -> bool {
+    DAMAGE_TYPES.contains(&name.strip_suffix("EffMult").unwrap_or(name))
 }
 
 /// The lines have to end at the engine's own number, or a part of the sum is missing.
@@ -238,18 +246,28 @@ fn dps(lists: &Lists) -> Option<Vec<String>> {
 
 /// C's `%g`: six significant digits without trailing zeros.
 pub(super) fn general(value: f64) -> String {
+    significant(value, 6)
+}
+
+/// How Lua writes a number.
+pub(super) fn lua_number(value: f64) -> String {
+    significant(value, 14)
+}
+
+fn significant(value: f64, digits: usize) -> String {
+    let most = i32::try_from(digits).unwrap_or(0);
     if value == 0.0 {
         return "0".into();
     }
     let whole_digits = value.abs().log10().floor() as i32 + 1;
-    if !(-3..=6).contains(&whole_digits) {
-        let text = format!("{value:.5e}");
+    if !(-3..=most).contains(&whole_digits) {
+        let text = format!("{value:.*e}", digits - 1);
         let (digits, power) = text.split_once('e').unwrap_or((&text, "0"));
         let digits = if digits.contains('.') { digits.trim_end_matches('0').trim_end_matches('.') } else { digits };
         let power: i32 = power.parse().unwrap_or(0);
         return format!("{digits}e{}{:02}", if power < 0 { '-' } else { '+' }, power.abs());
     }
-    let text = format!("{value:.*}", usize::try_from(6 - whole_digits).unwrap_or(0));
+    let text = format!("{value:.*}", usize::try_from(most - whole_digits).unwrap_or(0));
     if text.contains('.') { text.trim_end_matches('0').trim_end_matches('.').to_string() } else { text }
 }
 

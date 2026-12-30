@@ -444,6 +444,8 @@ pub struct SkillInput {
     pub dps_per_chain: bool,
     pub dot_scales_with_aura: bool,
     pub damage_effectiveness: f64,
+    /// How much of the weapon's own damage the attack deals.
+    pub weapon_multiplier: f64,
     pub base_crit_chance: f64,
     pub base_speed: f64,
     pub dps_multiplier: f64,
@@ -502,6 +504,8 @@ pub struct SkillInput {
     pub is_brand: bool,
     pub energy_blade_share: f64,
     pub weapon_added: [[f64; 2]; 5],
+    /// The part of the base damage PoB counts without naming it.
+    pub corpse_damage: [f64; 5],
     pub own_interval: f64,
     pub energy_blade_speed: f64,
     pub brand_base_freq: f64,
@@ -641,6 +645,7 @@ impl Default for SkillInput {
             dps_per_chain: false,
             dot_scales_with_aura: false,
             damage_effectiveness: 1.0,
+            weapon_multiplier: 1.0,
             base_crit_chance: 5.0,
             base_speed: 1.4,
             dps_multiplier: 1.0,
@@ -697,6 +702,7 @@ impl Default for SkillInput {
             is_brand: false,
             energy_blade_share: 0.0,
             weapon_added: Default::default(),
+            corpse_damage: [0.0; 5],
             own_interval: 0.0,
             energy_blade_speed: 1.6,
             brand_base_freq: 0.0,

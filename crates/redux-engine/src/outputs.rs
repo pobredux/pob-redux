@@ -1,6 +1,6 @@
 use redux_calc::{CalcOutput, CalcedBase};
 use redux_core::{Game, SavedNumbers};
-use redux_mods::{EvalContext, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
+use redux_mods::{EvalContext, HitSteps, InherentBonus, KeywordFlags, ModFlags, ModParser, RecordingBreakdown};
 use rustc_hash::FxHashMap;
 
 use crate::derived::derived;
@@ -24,6 +24,9 @@ pub struct ActorOutputs {
     pub(crate) inherent: Vec<InherentBonus>,
     pub(crate) off_hand_context: Option<EvalContext>,
     pub(crate) off_hand_inherent: Vec<InherentBonus>,
+    main_hit: Option<Box<HitSteps>>,
+    off_hit: Option<Box<HitSteps>>,
+    has_hands: bool,
 }
 
 impl ActorOutputs {
@@ -33,6 +36,9 @@ impl ActorOutputs {
             context: recorded.context.clone(),
             character_context: recorded.context.as_ref().map(|context| without_skill(context, names)),
             inherent: recorded.inherent.clone(),
+            main_hit: recorded.hit_steps.clone(),
+            off_hit: recorded.off_hand.as_ref().and_then(|off| off.hit_steps.clone()),
+            has_hands: is_attack,
             ..Self::default()
         };
         let hits = recorded.hit_outputs.iter().copied();
@@ -52,10 +58,20 @@ impl ActorOutputs {
 
     /// The recording holds only the hits on an enemy that is not Heavy Stunned.
     fn forget_hits(&mut self, recorded: &RecordingBreakdown) {
+        (self.main_hit, self.off_hit) = (None, None);
         self.main_hand.clear();
         self.off_hand.clear();
         for (name, _) in &recorded.hit_outputs {
             self.own.remove(name);
+        }
+    }
+
+    pub(crate) fn hit_steps(&self, hand: Option<&str>) -> Option<&HitSteps> {
+        match hand {
+            Some("MainHand") if self.has_hands => self.main_hit.as_deref(),
+            Some("OffHand") => self.off_hit.as_deref(),
+            None if !self.has_hands => self.main_hit.as_deref(),
+            _ => None,
         }
     }
 

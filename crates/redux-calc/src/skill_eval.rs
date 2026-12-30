@@ -4333,6 +4333,7 @@ pub(crate) fn resolve_main_active_skill(
             && !main_eff.has_skill_type("RemoteMined")
             && !main_eff.has_skill_type("Banner"),
         damage_effectiveness: lvl_row.as_ref().and_then(|l| l.damage_effectiveness).unwrap_or(1.0),
+        weapon_multiplier: 1.0,
         base_crit_chance: lvl_row.as_ref().and_then(|l| l.crit_chance).unwrap_or(0.0),
         base_speed: if flags.contains(ModFlags::MINE) {
             1.0 / 0.30
@@ -4407,6 +4408,7 @@ pub(crate) fn resolve_main_active_skill(
         is_brand,
         energy_blade_share: 0.0,
         weapon_added: Default::default(),
+        corpse_damage: [0.0; 5],
         own_interval: 0.0,
         brand_base_freq,
         never_repeats: typed_any(&["Instant", "Triggered", "Retaliation", "NonRepeatable"]),
@@ -4467,6 +4469,7 @@ pub(crate) fn resolve_main_active_skill(
                 explosion.map(|permyriad| permyriad / -10_000.0)
             })
             .unwrap_or(1.0);
+        sk.weapon_multiplier = base_mult;
         let attack_effectiveness = match build.game {
             Game::Poe1 => lvl_row.as_ref().and_then(|l| l.damage_effectiveness).unwrap_or(1.0),
             Game::Poe2 => base_mult,
@@ -4547,8 +4550,10 @@ pub(crate) fn resolve_main_active_skill(
                 w.fire_max = base(s.facebreaker_fire_max);
             }
             let hollow_palm = parser.cond_id("HollowPalm").is_some_and(|c| ctx.condition(c));
+            let mut palm_damage = [0.0; 2];
             if hollow_palm && main_eff.weapon_types.iter().any(|t| t == "Quarterstaff") {
                 let (min, max) = rules.hollow_palm_damage(eff_level);
+                palm_damage = [min, max];
                 w.phys_min += min;
                 w.phys_max += max;
             }
@@ -4566,6 +4571,7 @@ pub(crate) fn resolve_main_active_skill(
                     (rate * as_mult).max(0.05)
                 }
             };
+            sk.weapon_added[0] = palm_damage.map(|amount| amount * base_mult);
             sk.base_phys_min = w.phys_min * base_mult;
             sk.base_phys_max = w.phys_max * base_mult;
             sk.base_fire_min = w.fire_min * base_mult;
@@ -4823,6 +4829,7 @@ pub(crate) fn resolve_main_active_skill(
             .or_else(|| skill_data.get("selfFireExplosionLifeMultiplier"));
         let life = config_number(build, "detonateDeadCorpseLife").unwrap_or(rules.monster_life(combat.enemy_level));
         let added = life * share.copied().unwrap_or(0.0);
+        let own = base_hit(&sk);
         let (min, max) = match (main_eff.rule_id(), build.game) {
             ("CorpseCloudPlayer" | "CorpsewadeCorpseCloudPlayer", _) => (&mut sk.base_chaos_min, &mut sk.base_chaos_max),
             ("TriggeredLightningDetonateDeadPlayer", _) => (&mut sk.base_lightning_min, &mut sk.base_lightning_max),
@@ -4832,6 +4839,7 @@ pub(crate) fn resolve_main_active_skill(
         };
         *min += added;
         *max += added;
+        sk.corpse_damage = std::array::from_fn(|kind| base_hit(&sk)[kind][0] - own[kind][0]);
     }
     if let (Some(per_pillar), Some(limit)) =
         (stat_vals.get("earthshatter_damage_+%_final_per_spike"), stat_vals.get("spike_slam_max_spikes"))
