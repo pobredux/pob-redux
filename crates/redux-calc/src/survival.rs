@@ -160,6 +160,12 @@ struct Batch {
     speed_up: f64,
 }
 
+impl Batch {
+    fn new(limited: bool) -> Self {
+        Self { cycles: 1.0, iterations: 0, ran: false, speed_up: if limited { LIMITED_SPEED_UP } else { SPEED_UP } }
+    }
+}
+
 fn is_elemental(kind: usize) -> bool {
     matches!(kind, LIGHTNING | COLD | FIRE)
 }
@@ -460,13 +466,12 @@ impl Survival {
     pub fn hits_to_die(&self, damage: &PerType, gain: Option<GainWhenHit>) -> f64 {
         let gain = gain.filter(GainWhenHit::any);
         let limited = self.prevents_loss() || self.recoups || self.mana_before_life || gain.is_some();
-        let mut batch = Batch {
-            cycles: 1.0,
-            iterations: 0,
-            ran: false,
-            speed_up: if limited { LIMITED_SPEED_UP } else { SPEED_UP },
-        };
-        self.count_hits(damage, gain, &mut batch)
+        self.count_hits(damage, gain, &mut Batch::new(limited))
+    }
+
+    /// PoB counts these hits before it looks at recoup, so only prevented life loss slows the batches.
+    pub fn damaging_hits_to_die(&self, damage: &PerType) -> f64 {
+        self.count_hits(damage, None, &mut Batch::new(self.prevents_loss()))
     }
 
     fn recover(&self, pools: &mut Pools, gain: &GainWhenHit, hits: f64, cap: f64) {

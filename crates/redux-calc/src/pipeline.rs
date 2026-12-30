@@ -5453,7 +5453,7 @@ fn calculate_hand<B: BreakdownSink>(
                 ("FireTakenHitMult", taken_share(survival::FIRE)),
                 ("ChaosTakenHitMult", taken_share(survival::CHAOS)),
                 ("EHPSurvivalTime", total_num_hits * base.enemy.skill_time / (1.0 + enemy_slow / 100.0)),
-                ("NumberOfDamagingHits", pools.hits_to_die(&configured, None)),
+                ("NumberOfDamagingHits", pools.damaging_hits_to_die(&configured)),
                 (
                     "ConfiguredDamageChance",
                     100.0 * (block_effect * suppression_effect * deflect_effect_mult * (1.0 - avoided.iter().sum::<f64>() / 5.0 / 100.0)),
@@ -5490,7 +5490,7 @@ fn calculate_hand<B: BreakdownSink>(
             }
         }
         let [least, most] = [0, 1]
-            .map(|end| std::array::from_fn::<f64, 5, _>(|i| rolls[i][end] * deals[i] * scaled_damage_mult * taken[i]));
+            .map(|end| std::array::from_fn::<f64, 5, _>(|i| rolls[i][end] * deals[i] * scaled_damage_mult * pulse_more * taken[i]));
         sink.hit_outputs([
             ("PhysicalEffMult", taken[0]),
             ("LightningEffMult", taken[1]),
@@ -5509,8 +5509,8 @@ fn calculate_hand<B: BreakdownSink>(
             ("ChaosMax", most[4]),
             ("TotalMin", least.iter().sum()),
             ("TotalMax", most.iter().sum()),
-            ("AverageHit", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect }),
-            ("AverageDamage", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * hit_chance }),
+            ("AverageHit", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * pulse_more }),
+            ("AverageDamage", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * hit_chance * pulse_more }),
         ]);
         let as_percent = |multiplier: f64| (multiplier - 1.0) * 100.0;
         let more_of = |stat: redux_mods::StatId| store.more(stat, &ctx, &mut NoopBreakdown);

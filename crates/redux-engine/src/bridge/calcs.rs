@@ -20,7 +20,7 @@ pub(super) fn counts_for(name: &str, source: u32) -> bool {
 }
 
 /// Modifiers the engine reads only in part.
-const WITHHELD_MODS: &[&str] = &["FlaskChargesGained", "TinctureLimit"];
+const WITHHELD_MODS: &[&str] = &["FlaskChargesGained", "LootRarity", "TinctureLimit"];
 
 fn calc_sections(engine: &ReduxEngine, params: &Value, mut answer: Value) -> Result<Value> {
     let grid = engine.calc_grid().ok_or_else(|| Error::Backend("no Calcs tab layout was loaded".into()))?;
