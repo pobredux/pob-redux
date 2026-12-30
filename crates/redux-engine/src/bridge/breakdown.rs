@@ -279,10 +279,8 @@ impl Lists<'_> {
     }
 
     pub(super) fn configured_choice(&self, input: &str) -> Option<String> {
-        let build = self.engine.current_build().ok()?;
-        let config = build.active_config_set_ref()?;
-        match config.inputs.get(input).or_else(|| config.placeholders.get(input))? {
-            redux_core::ConfigValue::String(choice) => Some(choice.clone()),
+        match self.chosen(input)? {
+            redux_core::ConfigValue::String(choice) => Some(choice),
             _ => None,
         }
     }
@@ -292,6 +290,23 @@ impl Lists<'_> {
     }
 
     /// What the campaign takes away, and what levels and dexterity give.
+    pub(super) fn is_checked(&self, input: &str) -> bool {
+        self.chosen(input).is_some_and(|value| matches!(value, redux_core::ConfigValue::Bool(true)))
+    }
+
+    pub(super) fn configured_number(&self, input: &str) -> f64 {
+        match self.chosen(input) {
+            Some(redux_core::ConfigValue::Number(value)) => value,
+            _ => 0.0,
+        }
+    }
+
+    fn chosen(&self, input: &str) -> Option<redux_core::ConfigValue> {
+        let build = self.engine.current_build().ok()?;
+        let config = build.active_config_set_ref()?;
+        config.inputs.get(input).or_else(|| config.placeholders.get(input)).cloned()
+    }
+
     fn added_by_level(&self, name: &str) -> Option<[f64; 2]> {
         let base = self.base;
         let accuracy = if base.game == Game::Poe2 { 6.0 } else { 2.0 };

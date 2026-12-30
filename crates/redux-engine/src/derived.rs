@@ -14,8 +14,10 @@ mod general;
 mod pools;
 mod recoup;
 mod skill;
+mod status;
 
 pub(crate) use compared::Shown;
+pub(crate) use status::{numbers as status_numbers, statuses, Status};
 
 pub(crate) const FLASK_SOURCES: Range<u32> = 150_000..200_000;
 const SERVER_TICK: f64 = 0.033;
@@ -170,7 +172,7 @@ const SHOWN: &[&str] = &[
 ];
 
 pub(crate) fn shown_stats() -> impl Iterator<Item = &'static str> {
-    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).copied().chain(compared::names())
+    SHOWN.iter().chain(pools::SHOWN).chain(general::SHOWN).chain(recoup::SHOWN).chain(skill::SHOWN).chain(degen::SHOWN).chain(status::SHOWN).copied().chain(compared::names())
 }
 
 /// Reads the character's own modifiers by PoB name, without what counts for one skill only.

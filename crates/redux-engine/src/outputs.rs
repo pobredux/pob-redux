@@ -6,7 +6,7 @@ use redux_mods::{AilmentSteps, Buildup, BuildupSteps, DamagingAilment, DrainStep
 use rustc_hash::FxHashMap;
 
 use crate::bridge::ailment_steps::Ailment;
-use crate::derived::{derived, leech};
+use crate::derived::{derived, leech, status_numbers, statuses, Status};
 use crate::leech::{Hands, Leech};
 
 /// Every calculated number the native engine can stand behind, under PoB's output names.
@@ -31,6 +31,8 @@ pub struct ActorOutputs {
     main_hit: Option<Box<HitSteps>>,
     off_hit: Option<Box<HitSteps>>,
     leech: Option<Leech>,
+    /// What the main hand or the skill inflicts, then what the off hand does.
+    statuses: [Vec<Status>; 2],
     drain: Option<Box<DrainSteps>>,
     buildup: Vec<(Buildup, BuildupSteps)>,
     main_ailments: Vec<(DamagingAilment, AilmentSteps)>,
@@ -119,6 +121,36 @@ impl ActorOutputs {
         self.leech = Some(leech);
     }
 
+    fn add_statuses(&mut self, base: &CalcedBase, recorded: &RecordingBreakdown, names: &ModParser, crits_only: bool) {
+        if base.heavy_stun_uptime.is_some() {
+            return;
+        }
+        let hands = [recorded.leech_steps.as_deref(), recorded.off_hand.as_ref().and_then(|off| off.leech_steps.as_deref())];
+        let found = statuses(base, self, names, hands, crits_only);
+        let [main, off, total] = status_numbers(&found, base.skill.hits_with_both_weapons);
+        add_missing(&mut self.own, &total);
+        if self.has_hands {
+            self.main_hand.extend(main);
+        }
+        self.off_hand.extend(off);
+        self.statuses = found;
+    }
+
+    pub(crate) fn status(&self, hand: Option<&str>, name: &str) -> Option<&Status> {
+        let [main, off] = &self.statuses;
+        let own = match hand {
+            Some("MainHand") if self.has_hands => main,
+            Some("OffHand") => off,
+            None if !self.has_hands => main,
+            _ => return None,
+        };
+        own.iter().find(|status| status.kind.name == name)
+    }
+
+    pub(crate) fn has_hands(&self) -> bool {
+        self.has_hands
+    }
+
     pub(crate) fn drain_steps(&self) -> Option<&DrainSteps> {
         self.drain.as_deref()
     }
@@ -160,6 +192,13 @@ fn without_skill(context: &EvalContext, names: &ModParser) -> EvalContext {
     own
 }
 
+/// What the configuration says about ailments.
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct Chosen {
+    pub chill: bool,
+    pub only_crits: bool,
+}
+
 /// One calculated build, with everything the Calcs tab reads from it.
 pub(crate) struct CalcedView {
     pub base: Arc<CalcedBase>,
@@ -172,7 +211,7 @@ const FULL_DPS: &[&str] = &["FullDPS", "FullDotDPS"];
 /// PoB leaves lucky block rolls out of this number, so the engine's own differs.
 const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
 /// PoB counts a chill from the configuration in an order the engine does not follow.
-const WITHHELD_IF_CHILLED: &[&str] = &["EHPSurvivalTime", "enemySkillTime"];
+const WITHHELD_IF_CHILLED: &[&str] = &["EHPSurvivalTime", "enemySkillTime", "CurrentChill"];
 const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
 
 fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {
@@ -194,7 +233,7 @@ impl Outputs {
         recorded: &RecordingBreakdown,
         names: &ModParser,
         has_darkness_gem: bool,
-        chosen_chill: bool,
+        chosen: Chosen,
     ) -> Self {
         let mut player = ActorOutputs::new(recorded, base.skill.is_attack, names);
         if let (Some(own), Some(empowered)) = (&mut player.character_context, base.empowered) {
@@ -212,7 +251,7 @@ impl Outputs {
         }
         let withheld = match base.game {
             Game::Poe2 => WITHHELD_POE2,
-            Game::Poe1 if chosen_chill => WITHHELD_IF_CHILLED,
+            Game::Poe1 if chosen.chill => WITHHELD_IF_CHILLED,
             Game::Poe1 => &[],
         };
         for name in withheld {
@@ -228,6 +267,7 @@ impl Outputs {
         let derived = derived(base, &player, names, has_darkness_gem);
         add_missing(&mut player.own, &derived);
         player.add_leech(base, recorded, names);
+        player.add_statuses(base, recorded, names, chosen.only_crits);
         let minion = recorded.minion.as_deref().filter(|_| out.minion.is_some()).map(|recorded| {
             let mut minion = ActorOutputs::new(recorded, false, names);
             add_missing(&mut minion.own, &saved.minion);
