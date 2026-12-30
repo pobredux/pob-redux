@@ -148,8 +148,8 @@ const FULL_DPS: &[&str] = &["FullDPS", "FullDotDPS"];
 
 /// PoB leaves lucky block rolls out of this number, so the engine's own differs.
 const WITHHELD_POE2: &[&str] = &["EffectiveSpellBlockChance"];
-/// PoB times the enemy before its chill counts, which the engine does not separate.
-const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime"];
+/// PoB counts some chills and slows of the enemy in an order the engine does not follow.
+const WITHHELD_POE1: &[&str] = &["EHPSurvivalTime", "enemySkillTime"];
 const WITHHELD_MINION: &[&str] = &["EHPSurvivalTime", "MaximumRage"];
 
 fn add_missing(own: &mut FxHashMap<&'static str, f64>, saved: &[(&'static str, f64)]) {

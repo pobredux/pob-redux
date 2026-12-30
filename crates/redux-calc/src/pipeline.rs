@@ -2557,9 +2557,18 @@ fn calculate_hand<B: BreakdownSink>(
             }
         });
         let chains = (store.sum(ModType::Inc, s.enemy_temporal_chains, &ctx, sink) * slow_mult).max(-75.0);
-        let chill = if ctx.condition(conds.enemy_chilled) { enemy_chill_poe2(base, &store, &ctx, sink) } else { 0.0 };
-        chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink)
-            - chill * slow_mult * if base.enemy.is_boss { 0.5 } else { 1.0 }
+        let is_chilled = ctx.condition(conds.enemy_chilled);
+        let slowed_by_ailments = match base.game {
+            Game::Poe1 => {
+                let chill = if is_chilled { base.combat.enemy_chill_effect } else { 0.0 };
+                chill + if ctx.condition(conds.enemy_frozen) { 70.0 } else { 0.0 }
+            }
+            Game::Poe2 => {
+                let chill = if is_chilled { enemy_chill_poe2(base, &store, &ctx, sink) } else { 0.0 };
+                chill * slow_mult * if base.enemy.is_boss { 0.5 } else { 1.0 }
+            }
+        };
+        chains + store.sum(ModType::Inc, s.enemy_action_speed, &ctx, sink) - slowed_by_ailments
     };
     let enemy_skill_time = base.enemy.skill_time / (1.0 + enemy_slow / 100.0).max(0.0);
     let blocks_per_second = blocked * (1.0 + enemy_slow / 100.0).max(0.0) / base.enemy.skill_time.max(0.001);
@@ -6031,6 +6040,7 @@ fn calculate_hand<B: BreakdownSink>(
             (s.speed, ModType::More, as_percent(eviscerate_speed_more * repeat_speed_more), "Strikes"),
             (s.damage, ModType::More, as_percent(skill_more * eviscerate_dmg_more), "Skill"),
             (s.damage, ModType::More, as_percent(pulse_more), "Average Pulse Damage"),
+            (s.phys_damage, ModType::More, 30.0 * vampiric_uptime, "Uptime Scaled Vampiric Boost"),
         ]);
         sink.context(&ctx);
     }
