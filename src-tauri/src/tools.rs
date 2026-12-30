@@ -698,7 +698,7 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
         // Items
         ro(
             "get_items",
-            "Every visible equipment, flask, charm and jewel slot with the item in it (if any). Hidden and inactive slots are left out. Flask and charm slots carry `active`: PoB applies the item's effect only while it is true (set_flask_active). Pass `slot` for that item's base, mod lines, requirements and the lines PoB cannot calculate.",
+            "Every visible equipment, flask, charm and jewel slot with the item in it (if any). Hidden and inactive slots are left out. Flask and charm slots carry `active`: PoB applies the item's effect only while it is true (set_flask_active). `tattooedRunes` lists the Martial Artist's body rune sockets, when it has them (set_tattooed_rune). Pass `slot` for that item's base, mod lines, requirements and the lines PoB cannot calculate.",
             obj(json!({ "slot": prop("string", "One slot to describe in full") }), &[]),
         ),
         ro(
@@ -735,6 +735,16 @@ setting for the whole tree. It applies to nodes allocated from then on, so set i
             "set_flask_active",
             "Turn an equipped flask or charm on or off, like the checkbox beside its slot in PoB's Items tab. PoB applies its effect only while it is active, and a build can arrive with all of them off. To compare two flasks, equip each and turn it on.",
             obj(json!({ "slot": prop("string", "Slot name from get_items"), "active": prop("boolean", "true to apply its effect, false to leave it out") }), &["slot", "active"]),
+        ).idempotent(),
+        ro(
+            "get_tattooed_runes",
+            "The Martial Artist's tattooed runes: the body rune sockets Runic Meridians adds and the rune in each. Pass `slot` for every rune that fits that socket, with its stats. Empty until Runic Meridians is allocated.",
+            obj(json!({ "slot": prop("string", "One socket to list runes for, such as \"Helmet Rune #1\"") }), &[]),
+        ),
+        rw(
+            "set_tattooed_rune",
+            "Tattoo a rune onto the Martial Artist's body: put it in one of the rune sockets Runic Meridians adds, or empty the socket with \"None\". Runes socketed in gear are part of the item instead.",
+            obj(json!({ "slot": prop("string", "Socket name from get_tattooed_runes"), "rune": prop("string", "Rune name from get_tattooed_runes, or None") }), &["slot", "rune"]),
         ).idempotent(),
         del("delete_item", "Remove an item from the build entirely.", obj(json!({ "item_id": prop("integer", "Item id from list_items") }), &["item_id"])),
         ro(
@@ -1092,7 +1102,7 @@ const POE1_TEXT: &[(&str, &str)] = &[
 
 fn adapt_for_poe1(defs: &mut Vec<ToolDef>) {
     // No attribute nodes in the PoE1 tree.
-    defs.retain(|d| d.name != "set_attribute_choice");
+    defs.retain(|d| !matches!(d.name, "set_attribute_choice" | "get_tattooed_runes" | "set_tattooed_rune"));
     defs.push(ToolDef {
         name: "suggest_cluster_jewels",
         description: "Suggest cluster jewels for the empty cluster jewel sockets the tree can reach. For each size it tries the enchants whose notables score best: the jewel is socketed, its notables allocated and PoB scores the build, which is then put back. Each suggestion carries `base`, `enchant` (and `alsoEnchants` that score the same), `notables`, `socket`, `points` (including the path to a socket not yet allocated), `delta`, `score`, `perPoint` and `raw` item text. Ranked by gain per point. Nothing is changed; apply one with apply_cluster_jewel. Takes a few seconds.".into(),
@@ -1644,6 +1654,16 @@ fn lean_tree(mut state: Value) -> Value {
 fn lean_slots(mut v: Value) -> Value {
     if let Some(Value::Array(slots)) = v.get_mut("slots") {
         slots.retain(|s| s.get("shown").and_then(Value::as_bool) != Some(false));
+    }
+    v
+}
+
+fn lean_body_runes(mut v: Value, with_options: Option<&str>) -> Value {
+    if let Some(slots) = v.get_mut("slots").and_then(Value::as_array_mut) {
+        slots.retain(|s| with_options.is_none_or(|slot| s["slot"] == slot));
+        for slot in slots.iter_mut().filter_map(Value::as_object_mut) {
+            slot.retain(|k, _| k == "slot" || k == "rune" || (k == "options" && with_options.is_some()));
+        }
     }
     v
 }
@@ -2353,8 +2373,17 @@ pub(crate) fn run_tool(ctx: &ToolContext, name: &str, args: &JsonObject) -> Resu
             if let Some(slots) = v.get_mut("slots").and_then(Value::as_array_mut) {
                 slots.retain(|s| s.get("shown") != Some(&Value::Bool(false)) && s.get("inactive") != Some(&Value::Bool(true)));
             }
+            let runes = lean_body_runes(ctx.call("body_runes", Value::Null)?, None);
+            if runes["slots"].as_array().is_some_and(|s| !s.is_empty()) {
+                v["tattooedRunes"] = runes["slots"].clone();
+            }
             read(v)
         }
+        "get_tattooed_runes" => read(lean_body_runes(ctx.call("body_runes", Value::Null)?, arg_str(args, "slot").as_deref())),
+        "set_tattooed_rune" => stats(lean_body_runes(
+            ctx.call("set_body_rune", json!({ "slot": req_str(args, "slot")?, "name": req_str(args, "rune")? }))?,
+            None,
+        )),
 
         "preview_item" => {
             let variants: Vec<Value> = arg_list(args, "variants").into_iter().filter(|v| v.as_str().is_some() || v.is_number()).collect();
@@ -2923,7 +2952,7 @@ mod tests {
     #[test]
     fn registry_is_stable_and_measured() {
         let d = defs(Game::Poe2);
-        assert_eq!(d.len(), 104, "tool count changed");
+        assert_eq!(d.len(), 106, "tool count changed");
 
         let mut names: Vec<&str> = d.iter().map(|t| t.name).collect();
         names.sort_unstable();

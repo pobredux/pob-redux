@@ -9869,7 +9869,7 @@ end
 
 function itemUtil.bodyRune(p)
 	local slot = IS_POE2 and build.itemsTab.runeSlots[p and p.slot or ""]
-	if not slot or not itemUtil.slotShown(slot) then error("unknown body rune socket", 0) end
+	if not slot or not itemUtil.slotShown(slot) then error("no body rune socket called " .. tostring(p and p.slot) .. "; the sockets need Runic Meridians allocated", 0) end
 	for _, rune in ipairs(slot.list) do
 		if rune.name == (p.name or "None") then return slot, rune end
 	end
