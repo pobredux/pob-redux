@@ -9,12 +9,34 @@ pub struct BreakdownEntry {
 }
 
 pub trait BreakdownSink {
+    const RECORDS: bool = false;
     #[inline(always)]
     fn begin(&mut self, _stat: StatId, _ty: ModType) {}
     fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32);
     fn minion_sink(&mut self) -> Option<&mut Self> {
         None
     }
+    fn off_hand_sink(&mut self) -> Option<&mut Self> {
+        None
+    }
+    /// Calculated numbers under PoB's output names.
+    #[inline(always)]
+    fn outputs<const N: usize>(&mut self, _values: [(&'static str, f64); N]) {}
+    /// Like `outputs`, for numbers that each weapon has of its own.
+    #[inline(always)]
+    fn hit_outputs<const N: usize>(&mut self, _values: [(&'static str, f64); N]) {}
+    /// Bonuses every character has that are not in the store, with PoB's name for where they come from.
+    #[inline(always)]
+    fn inherent<const N: usize>(&mut self, _bonuses: [(StatId, ModType, f64, &'static str); N]) {}
+    /// Like `inherent`, for character bonuses that count for the chosen skill only.
+    #[inline(always)]
+    fn scoped_inherent<const N: usize>(&mut self, _bonuses: [(StatId, ModType, f64, &'static str); N]) {}
+    /// Like `inherent`, for bonuses PoB adds to the skill while it calculates.
+    #[inline(always)]
+    fn skill_inherent<const N: usize>(&mut self, _bonuses: [(StatId, ModType, f64, &'static str); N]) {}
+    /// The conditions and multipliers the calculation ended with.
+    #[inline(always)]
+    fn context(&mut self, _ctx: &EvalContext) {}
 }
 
 #[derive(Default, Clone, Copy)]
@@ -28,9 +50,40 @@ impl BreakdownSink for NoopBreakdown {
 #[derive(Default, Clone, Debug)]
 pub struct RecordingBreakdown {
     pub entries: Vec<BreakdownEntry>,
+    pub outputs: Vec<(&'static str, f64)>,
+    pub hit_outputs: Vec<(&'static str, f64)>,
+    pub inherent: Vec<InherentBonus>,
+    pub context: Option<EvalContext>,
+    pub off_hand: Option<Box<RecordingBreakdown>>,
+    pub minion: Option<Box<RecordingBreakdown>>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BonusScope {
+    Character,
+    CharacterForSkill,
+    Skill,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct InherentBonus {
+    pub stat: StatId,
+    pub ty: ModType,
+    pub value: f64,
+    pub source: &'static str,
+    pub scope: BonusScope,
+}
+
+impl RecordingBreakdown {
+    fn add_inherent<const N: usize>(&mut self, bonuses: [(StatId, ModType, f64, &'static str); N], scope: BonusScope) {
+        let given = bonuses.into_iter().filter(|bonus| bonus.2 != 0.0);
+        self.inherent.extend(given.map(|(stat, ty, value, source)| InherentBonus { stat, ty, value, source, scope }));
+    }
 }
 
 impl BreakdownSink for RecordingBreakdown {
+    const RECORDS: bool = true;
+
     fn record(&mut self, stat: StatId, ty: ModType, effective_value: f64, source_id: u32) {
         self.entries.push(BreakdownEntry {
             stat,
@@ -38,6 +91,38 @@ impl BreakdownSink for RecordingBreakdown {
             effective_value,
             source_id,
         });
+    }
+
+    fn minion_sink(&mut self) -> Option<&mut Self> {
+        Some(self.minion.get_or_insert_default())
+    }
+
+    fn off_hand_sink(&mut self) -> Option<&mut Self> {
+        Some(self.off_hand.get_or_insert_default())
+    }
+
+    fn outputs<const N: usize>(&mut self, values: [(&'static str, f64); N]) {
+        self.outputs.extend(values);
+    }
+
+    fn hit_outputs<const N: usize>(&mut self, values: [(&'static str, f64); N]) {
+        self.hit_outputs.extend(values);
+    }
+
+    fn inherent<const N: usize>(&mut self, bonuses: [(StatId, ModType, f64, &'static str); N]) {
+        self.add_inherent(bonuses, BonusScope::Character);
+    }
+
+    fn scoped_inherent<const N: usize>(&mut self, bonuses: [(StatId, ModType, f64, &'static str); N]) {
+        self.add_inherent(bonuses, BonusScope::CharacterForSkill);
+    }
+
+    fn skill_inherent<const N: usize>(&mut self, bonuses: [(StatId, ModType, f64, &'static str); N]) {
+        self.add_inherent(bonuses, BonusScope::Skill);
+    }
+
+    fn context(&mut self, ctx: &EvalContext) {
+        self.context = Some(ctx.clone());
     }
 }
 

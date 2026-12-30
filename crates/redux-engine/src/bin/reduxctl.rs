@@ -81,6 +81,21 @@ enum Cmd {
         #[arg(long)]
         dump: Option<PathBuf>,
     },
+    /// Writes every number the engine can name, per corpus build.
+    Outputs {
+        #[arg(long)]
+        game: String,
+        #[arg(long)]
+        pob_root: PathBuf,
+        #[arg(long)]
+        index: PathBuf,
+        #[arg(long)]
+        out: PathBuf,
+        #[arg(long)]
+        core: bool,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+    },
 }
 
 #[derive(Default)]
@@ -102,6 +117,50 @@ impl BreakdownSink for QuerySink {
     fn minion_sink(&mut self) -> Option<&mut Self> {
         Some(self.minion.get_or_insert_default())
     }
+}
+
+fn corpus_build(engine: &ReduxEngine, dir: &std::path::Path, stage: &Value) -> Result<redux_core::Build> {
+    let xml = std::fs::read_to_string(dir.join(stage["xml"].as_str().context("stage without xml")?))?;
+    let mut build = parse_build_xml(&xml)?;
+    let fixed = stage["mainSkillFixed"] == true;
+    let number = |key: &str| stage[key].as_u64().map(|v| v as u32);
+    build.select_loadout(stage["loadout"].as_str(), number("level"), number("mainSocketGroup").filter(|_| fixed));
+    if let Some(group) = stage["mainSkill"].as_str().filter(|_| fixed).and_then(|name| engine.group_with_skill(&build, name)) {
+        build.main_socket_group = group;
+    }
+    Ok(build)
+}
+
+fn write_outputs(game: Game, pob_root: &std::path::Path, index: &std::path::Path, out: &std::path::Path, core: bool, ids: &[String]) -> Result<()> {
+    let stages: Value = serde_json::from_str(&std::fs::read_to_string(index)?)?;
+    let dir = index.parent().context("index without a folder")?;
+    let wanted: Vec<&Value> = stages["stages"]
+        .as_array()
+        .context("missing stages")?
+        .iter()
+        .filter(|s| !core || s["core"] == true)
+        .filter(|s| ids.is_empty() || ids.iter().any(|id| s["id"].as_str().is_some_and(|stage| stage.starts_with(id.as_str()))))
+        .collect();
+    let named = |actor: &redux_engine::ActorOutputs| -> Value {
+        actor.iter().map(|(name, value)| (name, if value.is_finite() { json!(value) } else { json!(value.to_string()) })).collect()
+    };
+    let rows: Result<Vec<(String, Value)>> = wanted
+        .par_iter()
+        .map_init(
+            || ReduxEngine::boot_from_pob_root(game, pob_root),
+            |engine, stage| {
+                let engine = engine.as_ref().map_err(|e| anyhow::anyhow!("{e}"))?;
+                engine.set_build(corpus_build(engine, dir, stage)?)?;
+                let outputs = engine.outputs()?;
+                let row = json!({ "player": named(&outputs.player), "minion": outputs.minion.as_ref().map(named) });
+                Ok((stage["id"].as_str().unwrap_or_default().to_string(), row))
+            },
+        )
+        .collect();
+    let rows: serde_json::Map<String, Value> = rows?.into_iter().collect();
+    std::fs::write(out, serde_json::to_string(&rows)?)?;
+    println!("{} builds", rows.len());
+    Ok(())
 }
 
 fn main() -> Result<()> {
@@ -315,6 +374,10 @@ fn main() -> Result<()> {
                     "debug": debug_info,
                 }))?
             );
+        }
+        Cmd::Outputs { game, pob_root, index, out, core, ids } => {
+            let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
+            write_outputs(game, &pob_root, &index, &out, core, &ids)?;
         }
         Cmd::ParityCorpus {
             game,

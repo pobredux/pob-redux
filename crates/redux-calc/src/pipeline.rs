@@ -274,7 +274,11 @@ fn calculate_hands<B: BreakdownSink>(base: &CalcedBase, overlay: &[Modifier], si
     let speed = combined_speed(main_speed, off_speed, hand.sets_attack_time);
     let shared = |skill: &SkillInput| SkillInput { combined_speed: Some(speed), ..skill.clone() };
     let main = calculate_hand(base, &shared(main_skill), false, overlay, HitPass::Average, sink);
-    let off = calculate_hand(base, &shared(&off_skill), true, overlay, HitPass::Average, &mut NoopBreakdown);
+    let off_skill = shared(&off_skill);
+    let off = match sink.off_hand_sink() {
+        Some(own) => calculate_hand(base, &off_skill, true, overlay, HitPass::Average, own),
+        None => calculate_hand(base, &off_skill, true, overlay, HitPass::Average, &mut NoopBreakdown),
+    };
     combine_hands(main, off, base.skill.hits_with_both_weapons, hand.sets_attack_time, base.game)
 }
 
@@ -646,7 +650,8 @@ fn calculate_hand<B: BreakdownSink>(
         frenzy: [frenzy_charges, f_min, f_max],
         endurance: [endurance_charges, e_min, e_max],
     } = charges;
-    let (affliction_charges, frenzy_charges) = if store.flag(s.frenzy_to_affliction, &ctx) {
+    let converts_to_affliction = store.flag(s.frenzy_to_affliction, &ctx);
+    let (affliction_charges, frenzy_charges) = if converts_to_affliction {
         let kept = if store.flag(s.count_max_frenzy_charges, &ctx) { f_max } else { 0.0 };
         (if base.combat.use_frenzy_charges { frenzy_charges } else { 0.0 }, kept)
     } else {
@@ -1680,7 +1685,8 @@ fn calculate_hand<B: BreakdownSink>(
     let accuracy_per_dex = store.override_val(s.dex_accuracy_bonus, &ctx, sink).unwrap_or(r.acc_per_dex);
     let dex_accuracy = if no_dex_bonuses { 0.0 } else { dex_val * accuracy_per_dex * attribute_bonus_mult };
     let acc_base = dex_accuracy + ((lvl - 1.0) * r.acc_per_level);
-    let accuracy = store.calc_value(s.accuracy, acc_base, &ctx, sink).round();
+    let accuracy_total = store.calc_value(s.accuracy, acc_base, &ctx, sink);
+    let accuracy = accuracy_total.round();
     ctx.set_stat_value(s.accuracy, accuracy);
     if let Some(cond) = base.accuracy_over_life[usize::from(ctx.condition(conds.off_hand_attack))] {
         ctx.set_condition(cond, accuracy > life);
@@ -5319,6 +5325,111 @@ fn calculate_hand<B: BreakdownSink>(
         None => minion.calculate(base, &ctx, &enemy, overlay, &mut NoopBreakdown),
     });
     let minion_combined_dps = minion.as_ref().map_or(0.0, |out| out.combined_dps);
+
+    if B::RECORDS {
+        let percent_of = |part: f64, whole: f64| if whole > 0.0 { part / whole * 100.0 } else { 0.0 };
+        sink.outputs([
+            ("PowerCharges", power_charges),
+            ("PowerChargesMin", p_min),
+            ("PowerChargesMax", p_max),
+            ("RemovablePowerCharges", if base.combat.use_power_charges { ctx.stat_value(s.mult_removable_power) } else { 0.0 }),
+            ("FrenzyCharges", frenzy_charges),
+            ("AfflictionCharges", affliction_charges),
+            ("BrutalCharges", brutal_charges),
+            ("FrenzyChargesMin", f_min),
+            ("FrenzyChargesMax", f_max),
+            ("RemovableFrenzyCharges", if converts_to_affliction || !base.combat.use_frenzy_charges { 0.0 } else { (frenzy_charges - f_min).max(0.0) }),
+            ("EnduranceCharges", endurance_charges),
+            ("EnduranceChargesMin", e_min),
+            ("EnduranceChargesMax", e_max),
+            ("RemovableEnduranceCharges", if converts_to_brutal || !base.combat.use_endurance_charges { 0.0 } else { (endurance_charges - e_min).max(0.0) }),
+            ("Rage", rage_stacks),
+            ("RageEffect", rage_effect_stacks),
+            ("MaximumRage", if gains_rage { max_rage } else { 0.0 }),
+            ("LifeReserved", (life - life_unreserved).min(life)),
+            ("LifeReservedPercent", percent_of(life - life_unreserved, life).min(100.0)),
+            ("LifeUnreservedPercent", percent_of(life_unreserved, life)),
+            ("LifeRecoverable", life_recoverable),
+            ("ManaReserved", mana_reserved),
+            ("ManaReservedPercent", percent_of(mana_reserved, mana)),
+            ("ManaUnreservedPercent", percent_of(mana - mana_reservations, mana)),
+            ("FireResistOverCap", fire_resist_overcap),
+            ("ColdResistOverCap", cold_resist_overcap),
+            ("LightningResistOverCap", lightning_resist_overcap),
+            ("ChaosResistOverCap", chaos_resist_overcap),
+            ("BlockChance", base_block),
+            ("BlockChanceMax", block_cap),
+            ("BlockChanceOverCap", block_overcap),
+            ("EffectiveBlockChance", block_chance),
+            ("SpellBlockChance", base_spell_block),
+            ("EffectiveSpellBlockChance", spell_block_chance),
+            ("DamageTakenOnBlock", 100.0 - block_mit_pct),
+            ("AttackDodgeChance", atk_dodge * 100.0),
+            ("SpellDodgeChance", spl_dodge * 100.0),
+            ("SpellSuppressionChance", spell_suppression),
+            ("EffectiveSpellSuppressionChance", eff_spell_suppression),
+            ("DeflectionRating", deflection),
+            ("DeflectChance", deflect_chance),
+            ("DeflectEffect", deflect_effect),
+            ("EvadeChance", evade_frac * 100.0),
+            ("PhysicalDamageReduction", pools.configured_reduction(survival::PHYSICAL) * 100.0),
+            ("LightningDamageReduction", pools.configured_reduction(survival::LIGHTNING) * 100.0),
+            ("ColdDamageReduction", pools.configured_reduction(survival::COLD) * 100.0),
+            ("FireDamageReduction", pools.configured_reduction(survival::FIRE) * 100.0),
+            ("ChaosDamageReduction", pools.configured_reduction(survival::CHAOS) * 100.0),
+            ("PhysicalTakenHit", configured[survival::PHYSICAL]),
+            ("LightningTakenHit", configured[survival::LIGHTNING]),
+            ("ColdTakenHit", configured[survival::COLD]),
+            ("FireTakenHit", configured[survival::FIRE]),
+            ("ChaosTakenHit", configured[survival::CHAOS]),
+            ("totalTakenHit", configured.iter().sum()),
+            ("PhysicalEnemyDamage", pools.types[survival::PHYSICAL].enemy_damage * enemy_mults[survival::PHYSICAL]),
+            ("LightningEnemyDamage", pools.types[survival::LIGHTNING].enemy_damage * enemy_mults[survival::LIGHTNING]),
+            ("ColdEnemyDamage", pools.types[survival::COLD].enemy_damage * enemy_mults[survival::COLD]),
+            ("FireEnemyDamage", pools.types[survival::FIRE].enemy_damage * enemy_mults[survival::FIRE]),
+            ("ChaosEnemyDamage", pools.types[survival::CHAOS].enemy_damage * enemy_mults[survival::CHAOS]),
+            ("totalEnemyDamage", (0..5).map(|i| pools.types[i].enemy_damage * enemy_mults[i]).sum()),
+            ("EnemyCritChance", enemy_crit_chance),
+            ("EnemyCritEffect", enemy_crit_effect),
+            ("NumberOfMitigatedDamagingHits", num_mitigated_hits),
+            ("ConfiguredNotHitChance", worst_rolls(hit_mix.blend(through.map(|p| 100.0 - p * (1.0 - avoid_all) * 100.0)), worst_of)),
+            ("TotalNumberOfHits", total_num_hits),
+            ("TotalEHP", if hit_mix.over_time { 0.0 } else { total_num_hits * total_enemy_dmg_in }),
+            ("sharedGuardAbsorb", guard_limit),
+            ("sharedAegis", shared_aegis),
+            ("ActionSpeedMod", action_speed_mult),
+            ("MovementSpeedMod", movement_speed_mod),
+        ]);
+        sink.hit_outputs([
+            ("Accuracy", (accuracy_total + 1e-9).floor()),
+            ("AccuracyHitChance", accuracy_hit_chance * 100.0),
+        ]);
+        let as_percent = |multiplier: f64| (multiplier - 1.0) * 100.0;
+        let more_of = |stat: redux_mods::StatId| store.more(stat, &ctx, &mut NoopBreakdown);
+        let sum_of = |stat: redux_mods::StatId| store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown);
+        sink.inherent([
+            (s.life, ModType::Base, r.life_base + r.life_per_level * lvl, "Base"),
+            (s.life, ModType::Base, str_life_bonus, "Strength"),
+            (s.mana, ModType::Base, r.mana_base + r.mana_per_level * lvl, "Base"),
+            (s.mana, ModType::Base, int_mana_bonus, "Intelligence"),
+            (s.evasion, ModType::Base, r.base_evasion, "Base"),
+            (s.spirit, ModType::Base, r.spirit_base + gear_spirit, "Base"),
+        ]);
+        sink.scoped_inherent([
+            (s.speed, ModType::Inc, speed_inc - sum_of(s.speed), "Buffs"),
+            (s.speed, ModType::More, as_percent(speed_more / more_of(s.speed)), "Dual Wielding"),
+            (s.damage, ModType::Inc, gen_inc - sum_of(s.damage), "Buffs"),
+            (s.damage, ModType::More, as_percent(character_more), "Buffs"),
+            (s.phys_damage, ModType::Inc, melee_str_phys_inc, "Strength"),
+            (s.elemental_damage, ModType::Inc, nebulis_ele_inc, "Resistances over 75%"),
+            (s.elemental_damage, ModType::More, as_percent(eo_ele_more), "Elemental Overload"),
+        ]);
+        sink.skill_inherent([
+            (s.speed, ModType::More, as_percent(eviscerate_speed_more * repeat_speed_more), "Strikes"),
+            (s.damage, ModType::More, as_percent(skill_more * eviscerate_dmg_more), "Skill"),
+        ]);
+        sink.context(&ctx);
+    }
 
     CalcOutput {
         buffed_cast_speed,

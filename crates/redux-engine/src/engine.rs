@@ -1,6 +1,5 @@
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 use redux_calc::{
@@ -10,12 +9,13 @@ use redux_core::{
     parse_build_xml, share_code, write_build_xml, BackendMode, Build, EngineBackend, Error, Game,
     PassiveSpec, PassiveTree, Result, SavedNumbers,
 };
-use redux_data::{ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
+use redux_data::{CalcSections, ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
 use redux_mods::{LineScaler, ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
 use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
+use crate::outputs::Outputs;
 use crate::saved_numbers::saved_numbers;
 
 struct EngineState {
@@ -23,17 +23,19 @@ struct EngineState {
     base: Option<CalcedBase>,
     output: Option<CalcOutput>,
     numbers: Option<SavedNumbers>,
+    outputs: Option<Arc<Outputs>>,
 }
 
 impl EngineState {
     fn new(build: Build) -> Self {
-        Self { build, base: None, output: None, numbers: None }
+        Self { build, base: None, output: None, numbers: None, outputs: None }
     }
 
     fn build_changed(&mut self) {
         self.base = None;
         self.output = None;
         self.numbers = None;
+        self.outputs = None;
     }
 }
 
@@ -58,6 +60,8 @@ pub struct ReduxEngine {
     skills: SkillDatabase,
     interner: StatInterner,
     parser: ModParser,
+    pob_root: Option<PathBuf>,
+    calc_grid: OnceLock<Option<CalcSections>>,
     state: Mutex<EngineState>,
     started: Instant,
     pub boot_ms: u128,
@@ -129,6 +133,7 @@ impl ReduxEngine {
         }
         let build = default_build(game, &tree);
         let boot_ms = t0.elapsed().as_millis();
+        let pob_root = bases_dir.and_then(|dir| dir.parent()).and_then(|dir| dir.parent()).map(PathBuf::from);
         Ok(Self {
             game,
             tree,
@@ -138,6 +143,8 @@ impl ReduxEngine {
             skills,
             interner,
             parser,
+            pob_root,
+            calc_grid: OnceLock::new(),
             state: Mutex::new(EngineState::new(build)),
             started: t0,
             boot_ms,
@@ -177,6 +184,8 @@ impl ReduxEngine {
             skills: SkillDatabase::default(),
             interner,
             parser,
+            pob_root: None,
+            calc_grid: OnceLock::new(),
             state: Mutex::new(EngineState::new(build)),
             started: t0,
             boot_ms,
@@ -227,6 +236,15 @@ impl ReduxEngine {
 
     pub fn stat_name(&self, id: redux_mods::StatId) -> &str {
         self.interner.name(id).unwrap_or_default()
+    }
+
+    pub fn stat_id(&self, name: &str) -> Option<redux_mods::StatId> {
+        self.interner.get(name)
+    }
+
+    /// The layout of the Calcs tab, read from PoB when it is first asked for.
+    pub fn calc_grid(&self) -> Option<&CalcSections> {
+        self.calc_grid.get_or_init(|| CalcSections::load(self.pob_root.as_deref()?).ok()).as_ref()
     }
 
     pub fn stat_count(&self) -> usize {
@@ -327,6 +345,33 @@ impl ReduxEngine {
             .lock()
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
         Ok(self.ensure_numbers(&mut st))
+    }
+
+    /// Every number the engine can name, for the sidebar and the Calcs tab.
+    pub fn outputs(&self) -> Result<Arc<Outputs>> {
+        let mut st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        if let Some(outputs) = &st.outputs {
+            return Ok(outputs.clone());
+        }
+        let numbers = self.ensure_numbers(&mut st);
+        let (base, _) = self.ensure_calced(&mut st);
+        let mut recorded = RecordingBreakdown::default();
+        let out = calculate(base, &[], &mut recorded);
+        let outputs = Arc::new(Outputs::new(base, &out, &numbers, &recorded));
+        st.outputs = Some(outputs.clone());
+        Ok(outputs)
+    }
+
+    pub(crate) fn with_base<T>(&self, read: impl FnOnce(&CalcedBase) -> T) -> Result<T> {
+        let mut st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        let (base, _) = self.ensure_calced(&mut st);
+        Ok(read(base))
     }
 
     pub fn set_build(&self, build: Build) -> Result<()> {

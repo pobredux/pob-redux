@@ -1,24 +1,21 @@
-use redux_core::{Result, SavedNumbers};
+use redux_core::Result;
 use serde_json::{json, Value};
 
+use super::number_text::{push_grouped, Separators, SEPARATORS};
 use super::Handler;
-use crate::ReduxEngine;
+use crate::{Outputs, ReduxEngine};
 
 pub const METHODS: &[(&str, Handler)] = &[("get_sidebar", Handler::Overlay(get_sidebar)), ("get_stats", Handler::Overlay(get_stats))];
 
 const NEGATIVE: &str = "^xDD0022";
 
-fn lookup(stats: &[(&'static str, f64)], name: &str) -> Option<f64> {
-    stats.iter().find(|(stat, _)| *stat == name).map(|&(_, value)| value)
-}
-
 fn get_stats(engine: &ReduxEngine, _params: &Value, mut answer: Value) -> Result<Value> {
-    let numbers = engine.numbers()?;
+    let outputs = engine.outputs()?;
     if let Some(stats) = answer["stats"].as_object_mut() {
         for (name, value) in stats.iter_mut().filter(|(_, value)| value.is_number()) {
-            let native = match name.strip_prefix("Minion.") {
-                Some(minion) => lookup(&numbers.minion, minion),
-                None => lookup(&numbers.player, name),
+            let native: Option<f64> = match name.strip_prefix("Minion.") {
+                Some(name) => outputs.minion.as_ref().and_then(|minion| minion.get(name)),
+                None => outputs.player.get(name),
             };
             if let Some(native) = native {
                 *value = json!(native);
@@ -29,14 +26,14 @@ fn get_stats(engine: &ReduxEngine, _params: &Value, mut answer: Value) -> Result
 }
 
 fn get_sidebar(engine: &ReduxEngine, _params: &Value, mut answer: Value) -> Result<Value> {
-    let numbers = engine.numbers()?;
+    let outputs = engine.outputs()?;
     if let Some(rows) = answer["rows"].as_array_mut() {
-        overlay_rows(rows, &numbers);
+        overlay_rows(rows, &outputs);
     }
     Ok(answer)
 }
 
-fn overlay_rows(rows: &mut [Value], numbers: &SavedNumbers) {
+fn overlay_rows(rows: &mut [Value], outputs: &Outputs) {
     let style = rows
         .iter()
         .filter_map(|row| {
@@ -47,8 +44,8 @@ fn overlay_rows(rows: &mut [Value], numbers: &SavedNumbers) {
         .next();
     for row in rows {
         let (Some(stat), Some(text), Some(value)) = (row["stat"].as_str(), row["rhs"].as_str(), row["value"].as_f64()) else { continue };
-        let stats = if row["actor"] == "minion" { &numbers.minion } else { &numbers.player };
-        let Some(native) = lookup(stats, stat) else { continue };
+        let actor = if row["actor"] == "minion" { outputs.minion.as_ref() } else { Some(&outputs.player) };
+        let Some(native) = actor.and_then(|actor| actor.get(stat)).filter(|native| native.is_finite()) else { continue };
         let Some(mut shape) = Shape::of(text, value) else { continue };
         shape.separators = style.unwrap_or(shape.separators);
         let text = shape.write(native);
@@ -58,8 +55,6 @@ fn overlay_rows(rows: &mut [Value], numbers: &SavedNumbers) {
     }
 }
 
-type Separators = (&'static str, &'static str);
-const SEPARATORS: &[Separators] = &[(",", "."), (".", ","), ("", "."), ("", ","), (" ", "."), (" ", ","), ("'", ".")];
 const SCALES: &[(f64, f64)] = &[(1.0, 0.0), (100.0, 0.0), (100.0, -100.0)];
 
 /// How PoB wrote a number, found by writing the same number until the text matches.
@@ -112,12 +107,7 @@ impl<'a> Shape<'a> {
         } else if self.plus {
             out.push('+');
         }
-        for (at, digit) in whole.chars().enumerate() {
-            if at > 0 && (whole.len() - at).is_multiple_of(3) {
-                out.push_str(self.separators.0);
-            }
-            out.push(digit);
-        }
+        push_grouped(&mut out, whole, self.separators.0);
         if !fraction.is_empty() {
             out.push_str(self.separators.1);
             out.push_str(fraction);
