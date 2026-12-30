@@ -11,7 +11,6 @@ use redux_core::{parse_build_xml, EngineBackend, Game};
 use redux_data::{compiler::compile_tree_into_pack, read_pack, write_pack, GameDataPack};
 use redux_engine::ReduxEngine;
 use redux_mods::{normalize_numbers, BreakdownSink, ModType, NoopBreakdown, StatId};
-use redux_opt::{scan_node_power, PowerStat};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
@@ -46,8 +45,6 @@ enum Cmd {
         build: Option<PathBuf>,
         #[arg(long, default_value_t = 1000)]
         iterations: u32,
-        #[arg(long, default_value_t = 10)]
-        depth: u32,
     },
     Parity {
         #[arg(long, default_value = "poe2")]
@@ -140,7 +137,6 @@ fn main() -> Result<()> {
             tree,
             build,
             iterations,
-            depth,
         } => {
             let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
             let eng = ReduxEngine::boot_from_tree_json(game, &tree)?;
@@ -158,17 +154,6 @@ fn main() -> Result<()> {
             let calc_total_ms = t0.elapsed().as_secs_f64() * 1000.0;
             let calc_us = (calc_total_ms * 1000.0) / iterations.max(1) as f64;
 
-            let b = eng.current_build()?;
-            let spec = b.active_spec_ref().cloned().unwrap_or_default();
-            let scan = scan_node_power(
-                eng.tree(),
-                &spec,
-                &base,
-                eng.parser(),
-                PowerStat::CombinedDps,
-                depth,
-            );
-
             println!(
                 "{}",
                 serde_json::to_string_pretty(&json!({
@@ -177,9 +162,6 @@ fn main() -> Result<()> {
                     "treeNodes": eng.tree().len(),
                     "iterations": iterations,
                     "singleCalcUs": calc_us,
-                    "powerScanDepth": depth,
-                    "powerEvaluatedNodes": scan.evaluated_nodes,
-                    "powerScanMs": scan.elapsed_ms,
                     "checksum": acc,
                 }))?
             );

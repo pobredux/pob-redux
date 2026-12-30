@@ -1,7 +1,9 @@
 //! Bridge methods the native engine answers. One file per area; PoB answers every method not listed here.
 
+pub(crate) mod power;
 mod sidebar;
 
+pub use power::scores_stat;
 use redux_core::Result;
 use serde_json::Value;
 
@@ -15,7 +17,7 @@ pub enum Handler {
     Overlay(fn(&ReduxEngine, &Value, Value) -> Result<Value>),
 }
 
-const AREAS: &[&[(&str, Handler)]] = &[sidebar::METHODS];
+const AREAS: &[&[(&str, Handler)]] = &[power::METHODS, sidebar::METHODS];
 
 pub fn handler(method: &str) -> Option<Handler> {
     AREAS.iter().copied().flatten().find(|(name, _)| *name == method).map(|&(_, handler)| handler)

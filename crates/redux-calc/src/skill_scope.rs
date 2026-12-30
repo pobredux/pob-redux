@@ -256,7 +256,7 @@ const BLADE_ERUPTION: &str = "SupportBladeEruptionPlayer";
 const BURIED_BLADES: &str = "CreatesBuriedBlades";
 
 pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: &[&GrantedEffectDef]) -> Vec<bool> {
-    let mut active = eff.clone();
+    let mut active = eff.for_support_checks();
     let creates_blades = eff.has_skill_type(BURIED_BLADES);
     let accepts = |sup: &GrantedEffectDef, active: &GrantedEffectDef| {
         if sup.id != BLADE_ERUPTION {
@@ -264,7 +264,7 @@ pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: 
         }
         let mut before = active.clone();
         before.skill_types.retain(|ty| ty != BURIED_BLADES || creates_blades);
-        GrantedEffectDef { ignore_minion_types: true, ..sup.clone() }.can_support(game, &before)
+        GrantedEffectDef { ignore_minion_types: true, ..sup.for_support_checks() }.can_support(game, &before)
     };
     loop {
         let known = active.skill_types.len();

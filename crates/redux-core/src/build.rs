@@ -162,6 +162,9 @@ pub struct Build {
     pub beasts: Vec<String>,
     #[serde(skip)]
     pub weapon_sets_settled: bool,
+    /// Set for trial changes: the passives stay as listed, and each filled socket keeps these steps to the class start.
+    #[serde(skip)]
+    pub settled_distances: Option<FxHashMap<NodeId, u32>>,
     #[serde(default)]
     pub item_order: Vec<u32>,
     #[serde(default)]
@@ -217,6 +220,7 @@ impl Build {
             spectres: Vec::new(),
             beasts: Vec::new(),
             weapon_sets_settled: false,
+            settled_distances: None,
             item_order: Vec::new(),
             unread: BTreeMap::new(),
         }

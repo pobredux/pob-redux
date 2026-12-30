@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 
 use serde_json::Value;
 
+use crate::hybrid::{scores_stat, Hybrid};
 use crate::pool_sync::{plan, SyncPlan};
 use crate::{EngineConfig, EngineHandle, EngineState, Error, Result};
 
@@ -385,6 +386,13 @@ fn power_scan_guarded(
     // Both partitioning and PowerBuilder replace the main engine's selected stat and node scores.
     let _scan = pool.scan_lock.lock().map_err(|_| Error::Other("pool scan lock poisoned".into()))?;
     let _flight = pool.enter_flight();
+    if let Some(native) = engine.native() {
+        match native_power_scan(engine, native, stat, max_depth) {
+            Ok(Some(result)) => return Ok(result),
+            Ok(None) => {}
+            Err(err) => log::warn!("native power scan failed ({err}); PoB answers"),
+        }
+    }
     match power_scan_inner(engine, pool, stat, max_depth, progress, partial) {
         Err(err) if fallback => {
             log::warn!("parallel power scan failed ({err}); falling back to PowerBuilder");
@@ -392,6 +400,17 @@ fn power_scan_guarded(
         }
         result => result,
     }
+}
+
+/// Node power scored by the native engine, or `None` when it has no answer for the stat.
+pub fn native_power_scan(engine: &EngineHandle, native: &Hybrid, stat: Option<&str>, max_depth: Option<f64>) -> Result<Option<Value>> {
+    if !native.is_ready() || !scores_stat(stat, native.game()) {
+        return Ok(None);
+    }
+    let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|outcome| outcome.result);
+    let part = ask("tree_power_partition", &serde_json::json!({ "stat": stat, "maxDepth": max_depth, "native": true }))?;
+    let scored = native.call_strict("score_nodes", &part, ask)?;
+    ask("tree_power_apply", &scored).map(Some)
 }
 
 fn power_scan_inner(
@@ -583,74 +602,43 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
         pb.partial_cmp(&pa).unwrap_or(std::cmp::Ordering::Equal)
     });
     rows.truncate(PLAN_CANDIDATES);
-    // Lua numbers can arrive as floats; node ids are compared as integers.
-    let node_id = |v: Option<&Value>| v.and_then(Value::as_f64).map(|f| f as i64);
-    let mut candidates: Vec<i64> = rows.iter().filter_map(|r| node_id(r.get("id"))).collect();
+    let candidates: Vec<i64> = rows.iter().filter_map(|r| node_id(r.get("id"))).collect();
     let describe = |id: i64| report.iter().find(|r| node_id(r.get("id")) == Some(id));
 
     let _scan = pool.scan_lock.lock().unwrap();
     let _flight = pool.enter_flight();
-    let planned = (|| -> Result<(Vec<Value>, f64, i64)> {
-        let mut remaining = budget as i64;
-        let mut picks = Vec::new();
-        let mut total = 0.0;
-        let mut mutated = false;
-        while remaining > 0 && !candidates.is_empty() {
-            let chunks: Vec<Value> = chunk_ranges(candidates.len(), 6)
-                .into_iter()
-                .map(|(a, b)| serde_json::json!({ "ids": &candidates[a..b], "stat": stat, "moves": true }))
-                .collect();
-            let mut best: Option<(i64, f64, i64)> = None;
-            let scored = if mutated {
-                pool.scatter_mutated("score_nodes", chunks)?
-            } else {
-                pool.scatter("score_nodes", chunks)?
-            };
-            for r in scored {
-                for n in r.get("nodes").and_then(Value::as_array).into_iter().flatten() {
-                    let (Some(id), Some(gain), Some(dist)) = (node_id(n.get("id")), n.get("p").and_then(Value::as_f64), node_id(n.get("dist"))) else { continue };
-                    // A route through weapon set passives costs more main tree points than `dist` says.
-                    if n.get("rank").and_then(Value::as_bool) != Some(true) || n.get("moved").is_some() || gain <= 0.0 || dist < 1 || dist > remaining {
-                        continue;
-                    }
-                    let better = match &best {
-                        Some((_, g, d)) => gain / dist as f64 > g / *d as f64,
-                        None => true,
-                    };
-                    if better {
-                        best = Some((id, gain, dist));
-                    }
-                }
-            }
-            let Some((id, gain, dist)) = best else { break };
-            if !mutated {
-                pool.forget_sync();
-                mutated = true;
-            }
-            let added = pool.call_all("plan_alloc", serde_json::json!({ "id": id }))?;
-            let added: Vec<i64> = added
-                .first()
-                .and_then(|a| a.get("added"))
-                .and_then(Value::as_array)
-                .map(|a| a.iter().filter_map(|v| node_id(Some(v))).collect())
-                .unwrap_or_default();
-            candidates.retain(|c| !added.contains(c) && *c != id);
-            let row = describe(id);
-            picks.push(serde_json::json!({
-                "id": id,
+    let native = engine.native().filter(|native| native.is_ready() && scores_stat(Some(stat), native.game()));
+    let mut planned = None;
+    if let Some(native) = native {
+        planned = native_picks(engine, pool, native, stat, budget, candidates.clone())
+            .inspect_err(|err| log::warn!("native point plan failed ({err}); PoB answers"))
+            .ok();
+        pool.forget_sync();
+    }
+    let planned = match planned {
+        Some(planned) => Ok(planned),
+        None => {
+            // A native scan leaves the workers on an older build.
+            let synced = if engine.native().is_some() { sync_from(engine, pool) } else { Ok(()) };
+            synced.and_then(|()| pool_picks(pool, stat, budget, candidates))
+        }
+    };
+    pool.forget_sync();
+    let Picks { picks, total, remaining } = planned?;
+    let picks: Vec<Value> = picks
+        .into_iter()
+        .map(|pick| {
+            let row = describe(pick.id);
+            serde_json::json!({
+                "id": pick.id,
                 "name": row.and_then(|r| r.get("name")).cloned().unwrap_or(Value::Null),
                 "type": row.and_then(|r| r.get("type")).cloned().unwrap_or(Value::Null),
-                "cost": dist,
-                "gain": gain,
-                "path": added,
-            }));
-            total += gain;
-            remaining -= dist;
-        }
-        Ok((picks, total, remaining))
-    })();
-    pool.forget_sync();
-    let (picks, total, remaining) = planned?;
+                "cost": pick.cost,
+                "gain": pick.gain,
+                "path": pick.path,
+            })
+        })
+        .collect();
     Ok(serde_json::json!({
         "stat": stat,
         "label": label,
@@ -661,4 +649,95 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
         "picks": picks,
         "ms": t0.elapsed().as_secs_f64() * 1000.0,
     }))
+}
+
+// Lua numbers can arrive as floats; node ids are compared as integers.
+fn node_id(v: Option<&Value>) -> Option<i64> {
+    v.and_then(Value::as_f64).map(|f| f as i64)
+}
+
+struct Pick {
+    id: i64,
+    cost: i64,
+    gain: f64,
+    path: Vec<i64>,
+}
+
+struct Picks {
+    picks: Vec<Pick>,
+    total: f64,
+    remaining: i64,
+}
+
+/// Takes the node with the best gain per point until the budget is gone. `score` returns `score_nodes` rows, `take` the nodes allocated.
+fn pick_points(
+    budget: u32,
+    mut candidates: Vec<i64>,
+    mut score: impl FnMut(&[i64]) -> Result<Vec<Value>>,
+    mut take: impl FnMut(i64) -> Result<Vec<i64>>,
+) -> Result<Picks> {
+    let mut planned = Picks { picks: Vec::new(), total: 0.0, remaining: i64::from(budget) };
+    while planned.remaining > 0 && !candidates.is_empty() {
+        let mut best: Option<(i64, f64, i64)> = None;
+        for n in score(&candidates)? {
+            let (Some(id), Some(gain), Some(dist)) = (node_id(n.get("id")), n.get("p").and_then(Value::as_f64), node_id(n.get("dist"))) else { continue };
+            // A route through weapon set passives costs more main tree points than `dist` says.
+            if n.get("rank").and_then(Value::as_bool) != Some(true) || n.get("moved").is_some() || gain <= 0.0 || dist < 1 || dist > planned.remaining {
+                continue;
+            }
+            if best.is_none_or(|(_, g, d)| gain / dist as f64 > g / d as f64) {
+                best = Some((id, gain, dist));
+            }
+        }
+        let Some((id, gain, cost)) = best else { break };
+        let path = take(id)?;
+        candidates.retain(|c| !path.contains(c) && *c != id);
+        planned.picks.push(Pick { id, cost, gain, path });
+        planned.total += gain;
+        planned.remaining -= cost;
+    }
+    Ok(planned)
+}
+
+fn allocated_by(answer: &Value) -> Vec<i64> {
+    answer.get("added").and_then(Value::as_array).into_iter().flatten().filter_map(|v| node_id(Some(v))).collect()
+}
+
+fn pool_picks(pool: &EnginePool, stat: &str, budget: u32, candidates: Vec<i64>) -> Result<Picks> {
+    let mutated = std::cell::Cell::new(false);
+    let score = |candidates: &[i64]| {
+        let chunks: Vec<Value> = chunk_ranges(candidates.len(), 6)
+            .into_iter()
+            .map(|(a, b)| serde_json::json!({ "ids": &candidates[a..b], "stat": stat, "moves": true }))
+            .collect();
+        let scored = if mutated.get() { pool.scatter_mutated("score_nodes", chunks)? } else { pool.scatter("score_nodes", chunks)? };
+        Ok(scored.iter().flat_map(|r| r.get("nodes").and_then(Value::as_array).into_iter().flatten().cloned()).collect())
+    };
+    let take = |id: i64| {
+        if !mutated.replace(true) {
+            pool.forget_sync();
+        }
+        let added = pool.call_all("plan_alloc", serde_json::json!({ "id": id }))?;
+        Ok(added.first().map(allocated_by).unwrap_or_default())
+    };
+    pick_points(budget, candidates, score, take)
+}
+
+/// `pool_picks` with one PoB worker allocating and finding the routes, and the native engine scoring.
+fn native_picks(engine: &EngineHandle, pool: &EnginePool, native: &Hybrid, stat: &str, budget: u32, candidates: Vec<i64>) -> Result<Picks> {
+    sync_from(engine, pool)?;
+    let (workers, respawned) = pool.workers()?;
+    let worker = workers.first().filter(|_| !respawned).ok_or_else(|| Error::NotRunning("no worker holds the build".into()))?;
+    let score = |candidates: &[i64]| {
+        let mut routes = worker.call("node_routes", serde_json::json!({ "ids": candidates, "stat": stat }))?.result;
+        routes["stat"] = stat.into();
+        routes["xml"] = main_xml(worker)?.into();
+        let mut scored = native.call_strict("score_nodes", &routes, |method, params| engine.call(method, params.clone()).map(|o| o.result))?;
+        match scored["nodes"].take() {
+            Value::Array(nodes) => Ok(nodes),
+            _ => Ok(Vec::new()),
+        }
+    };
+    let take = |id: i64| Ok(allocated_by(&worker.call("plan_alloc", serde_json::json!({ "id": id }))?.result));
+    pick_points(budget, candidates, score, take)
 }

@@ -917,7 +917,7 @@ fn calculate_hand<B: BreakdownSink>(
     let eldritch_battery = store.flag(s.eldritch_battery, &ctx);
     let iron_reflexes = store.flag(s.iron_reflexes, &ctx);
     let resolute_technique = store.flag(s.resolute_technique, &ctx);
-    let crit_recently = skill.crit_recently.filter(|_| skill.base_crit_chance > 0.0 && !resolute_technique);
+    let crit_recently = skill.crit_recently.filter(|_| skill.base_crit_chance > 0.0 && !resolute_technique && !store.flag(s.never_crit, &ctx));
     let elemental_overload = store.flag(s.elemental_overload, &ctx) || {
         let mut after_crit = ctx.clone();
         if let Some(cond) = crit_recently {
@@ -1291,7 +1291,7 @@ fn calculate_hand<B: BreakdownSink>(
         Game::Poe1 => 0.50,
         Game::Poe2 => 0.35,
     };
-    if !ci && life > 0.0 && life_unreserved / life <= low_life_threshold {
+    if !(ci && base.game == Game::Poe2) && life > 0.0 && life_unreserved / life <= low_life_threshold {
         ctx.set_condition(conds.low_life, true);
     }
     if store.flag(s.count_as_low_life, &ctx) {
@@ -2434,7 +2434,7 @@ fn calculate_hand<B: BreakdownSink>(
     let avoided_hits = worst_rolls(100.0 * (1.0 - hit_mix.blend(through) * (1.0 - avoid_all)), worst_of);
     let hit_through_prob = (1.0 - avoided_hits / 100.0).max(1e-6);
     let total_num_hits = num_mitigated_hits / hit_through_prob;
-    let total_ehp = if hit_mix.over_time { 0.0 } else { (total_num_hits * total_enemy_dmg_in).round() };
+    let total_ehp = if hit_mix.over_time { 0.0 } else { total_num_hits * total_enemy_dmg_in };
 
     let avoid_chill = store.sum(ModType::Base, s.avoid_chill, &ctx, sink)
         + store.sum(ModType::Base, s.avoid_elemental_ailments, &ctx, sink)
@@ -3007,7 +3007,7 @@ fn calculate_hand<B: BreakdownSink>(
     let low_life = ctx.condition(conds.low_life);
     let from_flasks = crate::flask_recovery::from_flasks(&base.recovery_flasks, &store, &s, base.game, &regen_ctx, low_life);
     let recoverable = [Pools { mana, life, energy_shield }, from_flasks];
-    let recovery = net_recovery(&store, &s, base.game, &regen_ctx, recoverable, regen_bonus, sink);
+    let [recovery, regeneration] = net_recovery(&store, &s, base.game, &regen_ctx, recoverable, regen_bonus, sink);
     let can_be_blocked = !skill.no_hit_damage || skill.deals_no_damage;
     if let Some(cond) = crit_recently {
         ctx.set_condition(cond, true);
@@ -5335,6 +5335,10 @@ fn calculate_hand<B: BreakdownSink>(
         life_regen: recovery.life,
         mana_regen: recovery.mana,
         es_regen: recovery.energy_shield,
+        life_regen_rate: regeneration.life,
+        mana_regen_rate: regeneration.mana,
+        es_regen_rate: regeneration.energy_shield,
+        es_recovery_cap: recoverable_es,
         armour,
         evasion,
         deflection,

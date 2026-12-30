@@ -3,6 +3,7 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::time::Instant;
 
 use redux_core::{parse_build_xml, Game};
+pub use redux_engine::bridge::scores_stat;
 use redux_engine::bridge::{self, Handler};
 use redux_engine::ReduxEngine;
 use serde_json::Value;
@@ -22,11 +23,16 @@ enum Boot {
 
 /// The native engine beside PoB. PoB holds the build; this one follows it by revision.
 pub struct Hybrid {
+    game: Game,
     boot: Arc<(Mutex<Boot>, Condvar)>,
     synced: Mutex<Option<Value>>,
 }
 
 impl Hybrid {
+    pub fn game(&self) -> Game {
+        self.game
+    }
+
     /// Boots in the background; PoB answers alone until it is ready.
     pub fn start(game: Game, pob_root: &Path) -> Self {
         let boot = Arc::new((Mutex::new(Boot::Running), Condvar::new()));
@@ -55,7 +61,7 @@ impl Hybrid {
             log::error!("native engine boot thread: {e}");
             *boot.0.lock().unwrap() = Boot::Failed;
         }
-        Self { boot, synced: Mutex::new(None) }
+        Self { game, boot, synced: Mutex::new(None) }
     }
 
     /// Blocks until the boot ends; true when the engine can answer.
@@ -65,6 +71,10 @@ impl Hybrid {
             boot = self.boot.1.wait(boot).unwrap();
         }
         matches!(*boot, Boot::Ready(_))
+    }
+
+    pub fn is_ready(&self) -> bool {
+        self.engine().is_some()
     }
 
     fn engine(&self) -> Option<Arc<ReduxEngine>> {
@@ -123,16 +133,23 @@ impl Hybrid {
     }
 
     fn follow(&self, engine: &ReduxEngine, pob: &impl Fn(&str, &Value) -> Result<Value>) -> Result<()> {
-        let rev = pob("build_rev", &Value::Null)?;
-        let mut synced = self.synced.lock().unwrap_or_else(|e| e.into_inner());
-        if synced.as_ref() == Some(&rev) {
-            return Ok(());
+        // PoB's own thread can wait for this lock, so it is never held while PoB is asked.
+        let synced = || self.synced.lock().unwrap_or_else(|e| e.into_inner());
+        loop {
+            let held = synced().clone();
+            let rev = pob("build_rev", &Value::Null)?;
+            if held.as_ref() == Some(&rev) {
+                return Ok(());
+            }
+            let saved = pob("save_build_xml", &Value::Null)?;
+            let xml = saved["xml"].as_str().ok_or_else(|| Error::Other("PoB returned no build XML".into()))?;
+            let build = parse_build_xml(xml).map_err(|e| Error::Other(e.to_string()))?;
+            let mut now = synced();
+            if *now == held {
+                engine.set_build(build).map_err(|e| Error::Other(e.to_string()))?;
+                *now = Some(rev);
+                return Ok(());
+            }
         }
-        let saved = pob("save_build_xml", &Value::Null)?;
-        let xml = saved["xml"].as_str().ok_or_else(|| Error::Other("PoB returned no build XML".into()))?;
-        let build = parse_build_xml(xml).map_err(|e| Error::Other(e.to_string()))?;
-        engine.set_build(build).map_err(|e| Error::Other(e.to_string()))?;
-        *synced = Some(rev);
-        Ok(())
     }
 }

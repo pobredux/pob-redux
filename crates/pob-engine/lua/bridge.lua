@@ -3104,6 +3104,21 @@ function nodeUtil.powerKey(node)
 end
 
 --- Must calculate as PowerBuilder does: PoE2's reads only the Full DPS roll-up, or skips EHP unless the stat needs it.
+-- What PoB scores changes against, so another engine can check that it starts from the same numbers.
+function nodeUtil.powerBase(calcsTab)
+	local powerStat = calcsTab.powerStat
+	local _, output = nodeUtil.powerCalc(calcsTab, powerStat)
+	if powerStat and powerStat.stat then
+		return array({ data.powerStatList.GetFromOutput(output, powerStat) })
+	end
+	return array({
+		output.CombinedDPS + (output.Minion and output.Minion.CombinedDPS or 0),
+		output.LifeUnreserved, output.Life, output.Armour, output.Evasion,
+		output.EnergyShieldRecoveryCap or output.EnergyShield,
+		output.LifeRegenRecovery, output.EnergyShieldRegenRecovery,
+	})
+end
+
 function nodeUtil.powerCalc(calcsTab, powerStat)
 	local useFullDPS = powerStat and powerStat.stat == "FullDPS"
 	local calcFunc, calcBase = calcsTab:GetMiscCalculator()
@@ -3871,7 +3886,7 @@ M.tree_power_partition = function(p)
 	-- shortest paths can tie; ship this engine's choice so workers score the
 	-- same path PowerBuilder would here (pathPower depends on it)
 	local ids, dists, paths, fresh = array({}), array({}), array({}), array({})
-	local needPaths = calcsTab.powerStat and calcsTab.powerStat.stat ~= nil
+	local needPaths = p.native or calcsTab.powerStat and calcsTab.powerStat.stat ~= nil
 	for i, e in ipairs(list) do
 		ids[i] = e.id
 		dists[i] = e.dist
@@ -3888,7 +3903,26 @@ M.tree_power_partition = function(p)
 			paths[i] = pathIds
 		end
 	end
-	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = M._revision.now() }
+	return { ids = ids, dists = dists, paths = paths, fresh = fresh, stat = opt(calcsTab.powerStat.stat), rev = M._revision.now(), base = p.native and nodeUtil.powerBase(calcsTab) or nil }
+end
+
+-- Where each node hangs on the tree, for the point planner to score with another engine.
+M.node_routes = function(p)
+	ensureBuild()
+	local calcsTab = build.calcsTab
+	calcsTab.powerStat = findPowerStat(p and p.stat)
+	local ids, dists, paths = array({}), array({}), array({})
+	for _, id in ipairs(p and p.ids or {}) do
+		local node = build.spec.nodes[id]
+		if node and node.path and not node.alloc and select(2, nodeUtil.mainPath(node)) == 0 then
+			local path = array({})
+			for i, pn in ipairs(node.path) do path[i] = pn.id end
+			ids[#ids + 1] = id
+			dists[#dists + 1] = node.pathDist or 1000
+			paths[#paths + 1] = path
+		end
+	end
+	return { ids = ids, dists = dists, paths = paths, base = nodeUtil.powerBase(calcsTab) }
 end
 
 -- Worker side: PowerBuilder's per-node evaluation for a subset of nodes.

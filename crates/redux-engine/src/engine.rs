@@ -12,10 +12,11 @@ use redux_core::{
 };
 use redux_data::{ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
 use redux_mods::{LineScaler, ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
-use redux_opt::{plan_points, run_sanity_check, scan_node_power, PowerStat};
+use redux_opt::run_sanity_check;
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
+use crate::bridge::power::ScoredChanges;
 use crate::saved_numbers::saved_numbers;
 
 struct EngineState {
@@ -23,17 +24,19 @@ struct EngineState {
     base: Option<CalcedBase>,
     output: Option<CalcOutput>,
     numbers: Option<SavedNumbers>,
+    generation: u64,
 }
 
 impl EngineState {
     fn new(build: Build) -> Self {
-        Self { build, base: None, output: None, numbers: None }
+        Self { build, base: None, output: None, numbers: None, generation: 0 }
     }
 
     fn build_changed(&mut self) {
         self.base = None;
         self.output = None;
         self.numbers = None;
+        self.generation += 1;
     }
 }
 
@@ -59,11 +62,35 @@ pub struct ReduxEngine {
     interner: StatInterner,
     parser: ModParser,
     state: Mutex<EngineState>,
+    calc_threads: OnceLock<Option<rayon::ThreadPool>>,
+    scored_changes: Mutex<ScoredChanges>,
     started: Instant,
     pub boot_ms: u128,
 }
 
+fn build_calc_threads() -> Option<rayon::ThreadPool> {
+    let cores = std::thread::available_parallelism().map_or(4, |n| n.get());
+    let asked = std::env::var("RAYON_NUM_THREADS").ok().and_then(|n| n.parse::<usize>().ok()).filter(|&n| n > 0);
+    // Calculations recurse; the default 2 MB stack is too small for the largest builds.
+    rayon::ThreadPoolBuilder::new()
+        .num_threads(asked.unwrap_or(cores.saturating_sub(2).max(1)))
+        .stack_size(16 * 1024 * 1024)
+        .thread_name(|n| format!("redux-calc-{n}"))
+        .build()
+        .ok()
+}
+
 impl ReduxEngine {
+    /// Runs parallel calculations on the engine's own threads.
+    pub fn with_calc_threads<R: Send>(&self, run: impl FnOnce() -> R + Send) -> Result<R> {
+        let threads = self.calc_threads.get_or_init(build_calc_threads).as_ref();
+        threads.map(|threads| threads.install(run)).ok_or_else(|| Error::Backend("no calculation threads".into()))
+    }
+
+    pub fn calculate_build(&self, build: &Build) -> CalcOutput {
+        calculate(&self.compile(build, self.tree_for_build(build), self.base_attrs_for(build)), &[], &mut NoopBreakdown)
+    }
+
     pub fn boot_from_tree_json(game: Game, tree_json_path: &Path) -> Result<Self> {
         Self::boot_from_tree_and_bases(game, tree_json_path, None)
     }
@@ -139,6 +166,8 @@ impl ReduxEngine {
             interner,
             parser,
             state: Mutex::new(EngineState::new(build)),
+            calc_threads: OnceLock::new(),
+            scored_changes: Mutex::default(),
             started: t0,
             boot_ms,
         })
@@ -178,6 +207,8 @@ impl ReduxEngine {
             interner,
             parser,
             state: Mutex::new(EngineState::new(build)),
+            calc_threads: OnceLock::new(),
+            scored_changes: Mutex::default(),
             started: t0,
             boot_ms,
         })
@@ -357,6 +388,27 @@ impl ReduxEngine {
         Ok(base.clone())
     }
 
+    pub(crate) fn game(&self) -> Game {
+        self.game
+    }
+
+    pub(crate) fn item_bases(&self) -> &ItemBaseIndex {
+        &self.bases
+    }
+
+    pub(crate) fn scored_changes(&self) -> &Mutex<ScoredChanges> {
+        &self.scored_changes
+    }
+
+    /// The open build and a number that changes with it.
+    pub(crate) fn build_generation(&self) -> Result<(Build, u64)> {
+        let st = self
+            .state
+            .lock()
+            .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
+        Ok((st.build.clone(), st.generation))
+    }
+
     pub fn current_build(&self) -> Result<Build> {
         let st = self
             .state
@@ -439,18 +491,6 @@ fn pack_nodes_to_tree_json(pack: &GameDataPack) -> String {
     json!({ "nodes": nodes_map, "classes": classes }).to_string()
 }
 
-fn parse_power_stat(name: Option<&str>) -> PowerStat {
-    match name.unwrap_or("CombinedDPS") {
-        "Life" => PowerStat::Life,
-        "EnergyShield" => PowerStat::EnergyShield,
-        "Mana" => PowerStat::Mana,
-        "Armour" => PowerStat::Armour,
-        "Evasion" => PowerStat::Evasion,
-        "TotalEHP" => PowerStat::TotalEhp,
-        _ => PowerStat::CombinedDps,
-    }
-}
-
 const NATIVE_METHODS: &[&str] = &[
     "export_build_code",
     "get_breakdown",
@@ -461,13 +501,11 @@ const NATIVE_METHODS: &[&str] = &[
     "load_build_code",
     "load_build_xml",
     "ping",
-    "plan_points",
     "sanity_check",
     "save_build_xml",
     "set_notes",
     "tree_alloc",
     "tree_dealloc",
-    "tree_power",
 ];
 
 impl EngineBackend for ReduxEngine {
@@ -619,42 +657,6 @@ impl EngineBackend for ReduxEngine {
                 let (_, out) = self.ensure_calced(&mut st);
                 Ok(json!({ "removed": dropped, "stats": out }))
             }
-            "tree_power" => {
-                let stat = parse_power_stat(params.get("stat").and_then(Value::as_str));
-                let max_depth = params.get("maxDepth").and_then(Value::as_u64).unwrap_or(10) as u32;
-                let mut st = self
-                    .state
-                    .lock()
-                    .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-                let (base, _) = self.ensure_calced(&mut st);
-                let base_owned = base.clone();
-                let spec = st
-                    .build
-                    .active_spec_ref()
-                    .cloned()
-                    .unwrap_or_default();
-                drop(st);
-                let res = scan_node_power(&self.tree, &spec, &base_owned, &self.parser, stat, max_depth);
-                Ok(serde_json::to_value(res)?)
-            }
-            "plan_points" => {
-                let stat = parse_power_stat(params.get("stat").and_then(Value::as_str));
-                let budget = params.get("budget").and_then(Value::as_u64).unwrap_or(10) as u32;
-                let mut st = self
-                    .state
-                    .lock()
-                    .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
-                let (base, _) = self.ensure_calced(&mut st);
-                let base_owned = base.clone();
-                let spec = st
-                    .build
-                    .active_spec_ref()
-                    .cloned()
-                    .unwrap_or_default();
-                drop(st);
-                let res = plan_points(&self.tree, &spec, &base_owned, &self.parser, stat, budget);
-                Ok(serde_json::to_value(res)?)
-            }
             "sanity_check" => {
                 let mut st = self
                     .state
@@ -711,10 +713,6 @@ mod tests {
             assert_eq!(life, loaded["life"].as_f64().unwrap());
             let sanity = eng.call("sanity_check", &Value::Null).unwrap();
             assert!(sanity["findings"].is_array());
-            let power = eng
-                .call("tree_power", &json!({ "stat": "CombinedDPS", "maxDepth": 8 }))
-                .unwrap();
-            assert!(power["evaluated_nodes"].as_u64().unwrap() > 10);
         }
 
         let poe1_tree = root.join("src-tauri/resources/pob1/TreeData/3_30/tree.json");

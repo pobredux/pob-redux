@@ -886,6 +886,7 @@ impl CalcedBase {
         skill: SkillInput,
     ) -> Self {
         let mut connected = crate::passive_radius::without_orphans(build, tree);
+        crate::passive_radius::drop_items_the_tree_forbids(&mut connected, tree);
         crate::passive_radius::drop_groups_of_unworn_items(&mut connected);
         if let Some(skills) = skills {
             crate::gear_state::add_worn_item_skills(&mut connected, skills);
@@ -1053,8 +1054,7 @@ impl CalcedBase {
             };
             let mut node_attributes: rustc_hash::FxHashMap<u32, [f64; 3]> = rustc_hash::FxHashMap::default();
             let conquest_radius = if build.game == Game::Poe1 { LARGE_RADIUS } else { POE2_CONQUEST_RADIUS };
-            let timeless_sockets: Vec<(u32, &'static [&'static str])> = build
-                .active_jewels()
+            let timeless_sockets: Vec<(u32, &'static [&'static str])> = conquering_jewels(build)
                 .into_iter()
                 .filter(|_| build.game == Game::Poe2 || conquest.nodes.is_empty())
                 .filter_map(|(sid, item)| {
@@ -1098,7 +1098,7 @@ impl CalcedBase {
                 let var = format!("Allocated{}", name.replace(' ', ""));
                 Some((parser.named_multiplier(&var)?, *count))
             }));
-            let mut conquered_keystones: rustc_hash::FxHashSet<u32> = rustc_hash::FxHashSet::default();
+            let mut conquered_keystones: Vec<&[&str]> = Vec::new();
             let mut small_effect_inc = 0.0f64;
             held_effect.read(resolved_nodes.iter().map(|(_, line)| line.as_str()));
             for &(node_id, ref line) in &resolved_nodes {
@@ -1134,7 +1134,8 @@ impl CalcedBase {
                         .iter()
                         .find(|&&(sid, _)| tree.node_distance(node_id, sid).is_some_and(|d| d <= conquest_radius))
                     {
-                        if conquered_keystones.insert(node_id) {
+                        if !conquered_keystones.contains(&repl_lines) {
+                            conquered_keystones.push(repl_lines);
                             for &rline in repl_lines {
                                 let parsed = parser.parse_line(rline, node_id);
                                 mod_db.extend(parsed.mods);
@@ -4426,7 +4427,11 @@ fn jewel_effect_scale(
         .sum();
     if per_node > 0.0 && !sinister {
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
-            scale += f64::from(spec.distance_to_class_start(tree, socket, &cluster_links(build, tree, bases))) * per_node / 100.0;
+            let distance = match &build.settled_distances {
+                Some(settled) => settled.get(&socket).copied().unwrap_or(0),
+                None => spec.distance_to_class_start(tree, socket, &cluster_links(build, tree, bases)),
+            };
+            scale += f64::from(distance) * per_node / 100.0;
         }
     }
     scale
@@ -4546,7 +4551,7 @@ impl<'a> ClusterLayout<'a> {
     }
 }
 
-fn cluster_links(
+pub(crate) fn cluster_links(
     build: &Build,
     tree: &PassiveTree,
     bases: Option<&ItemBaseIndex>,
@@ -4662,9 +4667,19 @@ fn add_node_stats(node: &redux_core::Node, parser: &ModParser, mod_db: &mut ModD
 const LARGE_RADIUS: f64 = 1800.0;
 const POE2_CONQUEST_RADIUS: f64 = 1260.0;
 
+/// PoB conquers passives when the tree changes, so a trial change keeps what the build's own jewels conquered.
+fn conquering_jewels(build: &Build) -> Vec<(u32, &redux_core::Item)> {
+    let (Some(held), Some(spec)) = (&build.settled_distances, build.active_spec_ref()) else { return build.active_jewels() };
+    let mut jewels: Vec<_> =
+        held.keys().filter_map(|socket| Some((*socket, build.items.get(spec.jewel_sockets.get(socket)?)?))).collect();
+    jewels.sort_unstable_by_key(|(socket, _)| *socket);
+    jewels
+}
+
 #[derive(Default)]
 struct Conquest {
     nodes: rustc_hash::FxHashMap<u32, ConqueredNode>,
+    keystones: rustc_hash::FxHashSet<u32>,
     tattoos: rustc_hash::FxHashMap<u32, String>,
 }
 
@@ -4684,7 +4699,7 @@ impl Conquest {
         let Some(data) = bases.map(|b| &b.timeless).filter(|d| !d.is_empty()) else {
             return found;
         };
-        for (socket, item) in build.active_jewels() {
+        for (socket, item) in conquering_jewels(build) {
             let Some(jewel) = item.all_mod_lines().find_map(|l| AbyssJewel::from_line(&l.text)) else {
                 continue;
             };
@@ -4700,7 +4715,7 @@ impl Conquest {
                 tree.node_by_id(*id).is_some_and(|n| n.kind != redux_core::NodeKind::Mastery)
             }));
         }
-        for (socket, item) in build.active_jewels() {
+        for (socket, item) in conquering_jewels(build) {
             if !item.all_mod_lines().any(|l| l.text.starts_with("Passives in radius are Conquered by")) {
                 continue;
             }
@@ -4724,6 +4739,9 @@ impl Conquest {
                     _ => continue,
                 };
                 let change = data.conquer(jewel, node.id, kind).unwrap_or_default();
+                if kind == ConqueredKind::Keystone {
+                    found.keystones.insert(node.id);
+                }
                 found.nodes.insert(node.id, change);
             }
         }
@@ -4731,7 +4749,7 @@ impl Conquest {
     }
 
     fn conquer_poe2(&mut self, build: &Build, tree: &PassiveTree) {
-        for (socket, item) in build.active_jewels() {
+        for (socket, item) in conquering_jewels(build) {
             if poe2_conqueror_keystone_stats(item).is_none() {
                 continue;
             }
@@ -4789,8 +4807,16 @@ impl Conquest {
             return;
         }
         let old = std::mem::take(lines);
+        let mut keystones: Vec<&[String]> = Vec::new();
         for group in old.chunk_by(|a, b| a.0 == b.0) {
             let node = group[0].0;
+            if let Some(change) = self.nodes.get(&node).filter(|_| self.keystones.contains(&node)) {
+                // A keystone counts once, however many passives turned into it.
+                if keystones.contains(&change.lines.as_slice()) {
+                    continue;
+                }
+                keystones.push(&change.lines);
+            }
             if !self.nodes.get(&node).is_some_and(|change| change.replaces) {
                 lines.extend_from_slice(group);
             }

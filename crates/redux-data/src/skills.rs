@@ -467,6 +467,24 @@ impl GrantedEffectDef {
             && !type_expression_matches(&self.exclude_skill_types, active, false)
     }
 
+    /// A copy with only what `can_support` reads; a full copy drags every gem level along.
+    pub fn for_support_checks(&self) -> Self {
+        Self {
+            id: self.id.clone(),
+            support: self.support,
+            skill_types: self.skill_types.clone(),
+            minion_skill_types: self.minion_skill_types.clone(),
+            ignore_minion_types: self.ignore_minion_types,
+            base_flags: self.base_flags.clone(),
+            require_skill_types: self.require_skill_types.clone(),
+            exclude_skill_types: self.exclude_skill_types.clone(),
+            weapon_types: self.weapon_types.clone(),
+            cannot_be_supported: self.cannot_be_supported,
+            from_item: self.from_item,
+            ..Self::default()
+        }
+    }
+
     pub fn can_support(&self, game: Game, active: &GrantedEffectDef) -> bool {
         !active.cannot_be_supported
             && !type_expression_matches(&self.exclude_skill_types, active, false)
@@ -478,7 +496,7 @@ impl GrantedEffectDef {
 
     fn supports_totem_using(&self, active: &GrantedEffectDef) -> bool {
         active.has_skill_type("UsedByTotem") && !active.from_item && {
-            let mut summoning = active.clone();
+            let mut summoning = active.for_support_checks();
             summoning.skill_types.push("SummonsTotem".to_string());
             type_expression_matches(&self.require_skill_types, &summoning, !self.ignore_minion_types)
         }

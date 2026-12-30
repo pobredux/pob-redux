@@ -1,4 +1,5 @@
 use redux_core::{Build, Game, Item, ItemRarity, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
+use redux_data::ItemBaseIndex;
 use redux_mods::{ModParser, ModType, Modifier, StatId};
 use rustc_hash::FxHashSet;
 use std::borrow::Cow;
@@ -70,8 +71,50 @@ pub(crate) fn drop_groups_of_unworn_items(build: &mut Cow<Build>) {
     }
 }
 
+/// Takes off what an allocated passive says "Can't use", unless the player asked to keep it.
+pub(crate) fn drop_items_the_tree_forbids(build: &mut Cow<Build>, tree: Option<&PassiveTree>) {
+    let (Some(tree), Some(spec), Some(set)) = (tree, build.active_spec_ref(), build.active_item_set_ref()) else { return };
+    let keeps_items = build.active_config_set_ref().and_then(|config| config.inputs.get("ignoreItemDisablers"));
+    if matches!(keeps_items, Some(redux_core::ConfigValue::Bool(true))) {
+        return;
+    }
+    let lines = spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)).flat_map(|node| &node.stats);
+    let forbidden: Vec<&str> = lines
+        .filter_map(|line| match line.as_str() {
+            "Can't use Amulets" => Some("Amulet"),
+            "Can't use Belts" => Some("Belt"),
+            _ => None,
+        })
+        .filter(|slot| set.slots.contains_key(*slot))
+        .collect();
+    let id = set.id;
+    if forbidden.is_empty() {
+        return;
+    }
+    if let Some(set) = build.to_mut().item_sets.iter_mut().find(|set| set.id == id) {
+        forbidden.iter().for_each(|slot| {
+            set.slots.remove(*slot);
+        });
+    }
+}
+
+/// The build with the passives PoB would keep, and no later check, so a change to them counts even when nothing connects it.
+pub fn with_settled_passives(build: &Build, tree: &PassiveTree, bases: &ItemBaseIndex) -> Build {
+    let mut settled = without_orphans(build, Some(tree)).into_owned();
+    let distances = settled.active_spec_ref().map(|spec| {
+        let links = crate::env::cluster_links(&settled, tree, Some(bases));
+        let taken = settled.active_jewels().into_iter();
+        taken.map(|(socket, _)| (socket, spec.distance_to_class_start(tree, socket, &links))).collect()
+    });
+    settled.settled_distances = Some(distances.unwrap_or_default());
+    settled
+}
+
 pub(crate) fn without_orphans<'a>(build: &'a Build, tree: Option<&PassiveTree>) -> Cow<'a, Build> {
     let mut pruned = Cow::Borrowed(build);
+    if build.settled_distances.is_some() {
+        return pruned;
+    }
     let (Some(tree), Some(spec), Game::Poe2) = (tree, build.active_spec_ref(), build.game) else {
         return pruned;
     };

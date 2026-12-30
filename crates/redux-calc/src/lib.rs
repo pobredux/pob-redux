@@ -28,5 +28,6 @@ mod minion;
 pub use env::{CalcedBase, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use output::CalcOutput;
+pub use passive_radius::with_settled_passives;
 pub use pipeline::calculate;
 pub use rules::GameRules;

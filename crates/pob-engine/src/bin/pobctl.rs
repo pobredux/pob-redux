@@ -161,6 +161,26 @@ enum Cmd {
         #[arg(long)]
         out: Option<PathBuf>,
     },
+    /// Score a sample of nodes in corpus builds with both engines, for every power stat the native engine has.
+    PowerCheck {
+        index: PathBuf,
+        /// Nodes scored in each build, spread over the whole list.
+        #[arg(long, default_value_t = 60)]
+        nodes: usize,
+        #[arg(long)]
+        depth: Option<f64>,
+        #[arg(long, default_value_t = 4)]
+        jobs: usize,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        full: bool,
+        /// Write every difference here, one JSON line each.
+        #[arg(long)]
+        out: Option<PathBuf>,
+    },
     /// Unique jewel suggestions: one engine vs the worker pool, with an equality check.
     Jewels {
         file: PathBuf,
@@ -322,10 +342,17 @@ fn corpus_cmd(cfg: EngineConfig, o: CorpusOpts) -> Result<Value, pob_engine::Err
     if let Some(n) = o.limit {
         stages.truncate(n);
     }
-    let engine = EngineHandle::spawn(cfg.clone());
+    // As in the app, so POB_REDUX_ENGINE=native plans with the native engine.
+    let engine = EngineHandle::spawn_with_idle_work(cfg.clone());
     let pool = EnginePool::new(cfg, o.pool);
     pool.warm();
     engine.wait_ready()?;
+    if pob_engine::hybrid::enabled() {
+        while engine.native().is_none() {
+            engine.call("build_rev", Value::Null)?;
+        }
+        engine.native().map(pob_engine::hybrid::Hybrid::wait_ready);
+    }
     let mut out = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
@@ -358,6 +385,7 @@ fn corpus_cmd(cfg: EngineConfig, o: CorpusOpts) -> Result<Value, pob_engine::Err
                             "total": p["total"],
                             "spent": p["spent"],
                             "picks": p["picks"].as_array().map_or(0, Vec::len),
+                            "nodes": p["picks"].as_array().into_iter().flatten().map(|pick| pick["id"].clone()).collect::<Vec<_>>(),
                             "ms": p["ms"],
                         }),
                         Err(e) => json!({ "error": e.to_string() }),
@@ -739,6 +767,171 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
     }))
 }
 
+struct PowerCheckOpts {
+    index: PathBuf,
+    nodes: usize,
+    depth: Option<f64>,
+    jobs: usize,
+    limit: Option<usize>,
+    ids: Vec<String>,
+    full: bool,
+    out: Option<PathBuf>,
+}
+
+/// Differences in one build as (stat, node id, "single" or "path", PoB, native), with the stats whose base value already differs.
+type PowerDiffs = (std::collections::BTreeSet<String>, Vec<(String, u64, &'static str, f64, f64)>, usize);
+
+fn power_check_build(engine: &pob_engine::EngineHandle, native: &pob_engine::hybrid::Hybrid, o: &PowerCheckOpts) -> Result<PowerDiffs, pob_engine::Error> {
+    let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|r| r.result);
+    let part = ask("tree_power_partition", &json!({ "stat": "Life", "maxDepth": o.depth, "native": true }))?;
+    let all = part["ids"].as_array().map_or(0, Vec::len);
+    let step = (all as f64 / o.nodes.max(1) as f64).max(1.0);
+    let picked: Vec<usize> = (0..).map(|n| (f64::from(n) * step) as usize).take_while(|&at| at < all).take(o.nodes).collect();
+    let take = |field: &str| picked.iter().map(|&at| part[field][at].clone()).collect::<Vec<Value>>();
+    let (ids, dists, paths) = (take("ids"), take("dists"), take("paths"));
+    let lua_list = |list: &[Value]| list.iter().map(|v| v.as_f64().unwrap_or_default().to_string()).collect::<Vec<_>>().join(",");
+    let lua_paths = paths.iter().map(|p| format!("{{{}}}", lua_list(p.as_array().map_or(&[][..], Vec::as_slice)))).collect::<Vec<_>>().join(",");
+    let pob = engine.eval(&format!("return (function(...)\n{}\nend)({{{}}}, {{{lua_paths}}}, {{{}}})", include_str!("power_check.lua"), lua_list(&ids), lua_list(&dists)))?;
+
+    let mut wrong_base = std::collections::BTreeSet::new();
+    let mut diffs = Vec::new();
+    let mut compared = 0;
+    let base = pob["base"].as_object().cloned().unwrap_or_default();
+    let names: Vec<&String> = base.keys().filter(|name| pob_engine::hybrid::scores_stat(Some(name), native.game())).collect();
+    let own = native.call_strict("power_stat_values", &json!({ "stats": names }), ask)?;
+    let differs = |a: f64, b: f64, base: f64| (a - b).abs() > (0.01 * a.abs()).max(1e-4 * base.abs()).max(1e-3);
+    for name in &names {
+        // PoB's own sign for "less is better" stats is not in these values, and none of those is native.
+        let (a, b) = (base[*name].as_f64().unwrap_or_default(), own["values"][*name].as_f64().unwrap_or_default());
+        if (a - b).abs() > (1e-3 * a.abs()).max(0.011) {
+            wrong_base.insert((*name).clone());
+        }
+    }
+    let mut compare = |stat: &str, base: f64, answer: &Value, single: &str, whole: Option<&str>| {
+        for ((row, node), path) in pob["rows"].as_array().into_iter().flatten().zip(answer["nodes"].as_array().into_iter().flatten()).zip(&paths) {
+            let id = node["id"].as_f64().unwrap_or_default() as u64;
+            let mut check = |kind: &'static str, a: f64, field: &str| {
+                let Some(b) = node[field].as_f64() else { return };
+                compared += 1;
+                if differs(a, b, base) {
+                    diffs.push((stat.to_string(), id, kind, a, b));
+                }
+            };
+            let key = |stat: &str, kind: &str| row[kind][stat].as_f64().map(|v| if matches!(stat, "offence" | "defence") { v } else { v - base });
+            if let Some(a) = key(stat, "single") {
+                check("single", a, single);
+            }
+            if let (Some(a), Some(field), true) = (key(stat, "path"), whole, path.as_array().is_some_and(|p| p.len() > 1)) {
+                check("path", a, field);
+            }
+        }
+    };
+    let ask_native = |stat: Value| native.call_strict("score_nodes", &json!({ "ids": ids, "dists": dists, "paths": paths, "stat": stat }), ask);
+    for name in names {
+        compare(name, base[name].as_f64().unwrap_or_default(), &ask_native(json!(name))?, "s", Some("p"));
+    }
+    let both = ask_native(Value::Null)?;
+    compare("offence", 0.0, &both, "o", None);
+    compare("defence", 0.0, &both, "d", None);
+    Ok((wrong_base, diffs, compared))
+}
+
+fn power_check_cmd(cfg: EngineConfig, o: PowerCheckOpts) -> Result<Value, pob_engine::Error> {
+    use pob_engine::hybrid::Hybrid;
+    use pob_engine::{EngineHandle, Error, Game};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let index = read_json(&o.index)?;
+    let index_path = std::path::absolute(&o.index).map_err(|e| Error::Other(format!("{}: {e}", o.index.display())))?;
+    let corpus_dir = index_path.parent().map(PathBuf::from).unwrap_or_default();
+    let mut stages = corpus_selection(&index, None);
+    stages.retain(|s| {
+        let id = s["id"].as_str().unwrap_or_default();
+        if o.ids.is_empty() { o.full || s["core"] == true } else { o.ids.iter().any(|want| id.starts_with(want.as_str())) }
+    });
+    if let Some(limit) = o.limit.filter(|&limit| limit > 0 && limit < stages.len()) {
+        let step = stages.len() / limit;
+        stages = stages.into_iter().step_by(step).take(limit).collect();
+    }
+    let started = Instant::now();
+    let next = AtomicUsize::new(0);
+    let rows = Mutex::new(Vec::<(String, Result<PowerDiffs, String>)>::new());
+    std::thread::scope(|s| {
+        for _ in 0..o.jobs.clamp(1, 16).min(stages.len().max(1)) {
+            let _ = std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn_scoped(s, || {
+                let engine = EngineHandle::spawn(cfg.clone());
+                if engine.wait_ready().is_err() {
+                    return;
+                }
+                let is_poe2 = engine.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
+                let native = Hybrid::start(if is_poe2 { Game::Poe2 } else { Game::Poe1 }, &cfg.pob_root);
+                if !native.wait_ready() {
+                    return;
+                }
+                while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let id = stage["id"].as_str().unwrap_or_default().to_string();
+                    let row = load_stage(&engine, stage, &corpus_dir).and_then(|_| power_check_build(&engine, &native, &o)).map_err(|e| e.to_string());
+                    let mut rows = rows.lock().unwrap();
+                    rows.push((id, row));
+                    if rows.len().is_multiple_of(20) {
+                        eprintln!("{} of {} builds in {:.0} s", rows.len(), stages.len(), started.elapsed().as_secs_f64());
+                    }
+                }
+            });
+        }
+    });
+    let mut rows = rows.into_inner().unwrap();
+    rows.sort_by(|a, b| a.0.cmp(&b.0));
+    #[derive(Default)]
+    struct PerStat {
+        wrong_base: usize,
+        builds: std::collections::BTreeSet<String>,
+        nodes: usize,
+        nodes_with_right_base: usize,
+    }
+    let mut stats = std::collections::BTreeMap::<String, PerStat>::new();
+    let mut lines = String::new();
+    let (mut compared, mut matching) = (0, 0);
+    let mut errors = Vec::new();
+    for (id, row) in &rows {
+        match row {
+            Err(e) => errors.push(json!({ "id": id, "error": e })),
+            Ok((wrong_base, diffs, n)) => {
+                compared += n;
+                matching += usize::from(diffs.is_empty());
+                wrong_base.iter().for_each(|stat| stats.entry(stat.clone()).or_default().wrong_base += 1);
+                for (stat, node, kind, pob, native) in diffs {
+                    let e = stats.entry(stat.clone()).or_default();
+                    e.nodes += 1;
+                    e.nodes_with_right_base += usize::from(!wrong_base.contains(stat));
+                    e.builds.insert(id.clone());
+                    lines.push_str(&format!("{}\n", json!({ "id": id, "stat": stat, "node": node, "kind": kind, "pob": pob, "native": native, "wrongBase": wrong_base.contains(stat) })));
+                }
+            }
+        }
+    }
+    if let Some(path) = &o.out {
+        std::fs::write(path, lines).map_err(|e| Error::Other(format!("{}: {e}", path.display())))?;
+    }
+    let mut stats: Vec<_> = stats.into_iter().collect();
+    stats.sort_by_key(|(_, s)| std::cmp::Reverse(s.nodes));
+    Ok(json!({
+        "builds": rows.len(),
+        "matching": matching,
+        "scoresCompared": compared,
+        "seconds": started.elapsed().as_secs_f64().round(),
+        "stats": stats.iter().map(|(name, s)| json!({
+            "stat": name,
+            "buildsWithWrongBase": s.wrong_base,
+            "buildsDiffering": s.builds.len(),
+            "scoresDiffering": s.nodes,
+            "scoresDifferingOnRightBase": s.nodes_with_right_base,
+            "samples": s.builds.iter().take(5).collect::<Vec<_>>(),
+        })).collect::<Vec<_>>(),
+        "errorCount": errors.len(),
+        "errors": errors.iter().take(10).collect::<Vec<_>>(),
+    }))
+}
+
 /// Every stat that moved by more than `tolerance` (relative, floored at 1) between two golden runs.
 fn golden_diff(base: &Value, new: &Value, tolerance: f64, units: &std::collections::HashMap<String, String>) -> Value {
     let empty = serde_json::Map::new();
@@ -899,7 +1092,7 @@ fn gems_cmd(cfg: EngineConfig, file: PathBuf, group: u32, pool_size: usize) -> R
 
 /// Per-node power from PoB's sequential builder against the pool's: the count
 /// of nodes whose scores differ and a few examples.
-fn compare_power(sequential: &Value, parallel: &Value) -> (usize, Vec<Value>) {
+fn compare_power(sequential: &Value, parallel: &Value, tolerance: f64) -> (usize, Vec<Value>) {
     let mut mismatches = 0;
     let mut samples = Vec::new();
     let (Some(a), Some(b)) = (
@@ -917,7 +1110,7 @@ fn compare_power(sequential: &Value, parallel: &Value) -> (usize, Vec<Value>) {
                     let x = va.get(k).and_then(|v| v.as_f64());
                     let y = vb.get(k).and_then(|v| v.as_f64());
                     let differs = match (x, y) {
-                        (Some(x), Some(y)) => (x - y).abs() > 1e-6,
+                        (Some(x), Some(y)) => (x - y).abs() > (tolerance * x.abs()).max(if tolerance > 0.0 { 1e-3 } else { 1e-6 }),
                         (None, None) => false,
                         _ => true,
                     };
@@ -953,6 +1146,7 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
     use pob_engine::{EngineHandle, EnginePool};
     let t0 = Instant::now();
     let engine = EngineHandle::spawn(cfg.clone());
+    let pob_root = cfg.pob_root.clone();
     let pool = EnginePool::new(cfg, pool_size);
     pool.warm();
     engine.wait_ready()?;
@@ -982,7 +1176,24 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
     eprintln!("pool x{}: {par2_ms:.0} ms (warm), node scores after {:.0} ms", pool.status().ready, partial_ms.unwrap_or(par2_ms));
 
     let count = |v: &Value| v.get("nodes").and_then(|n| n.as_object()).map(|m| m.len()).unwrap_or(0);
-    let (mut mismatches, mut samples) = compare_power(&sequential, &parallel);
+    let (mut mismatches, mut samples) = compare_power(&sequential, &parallel, 0.0);
+
+    let is_poe2 = engine.call("build_rev", Value::Null)?.result["game"] == "poe2";
+    let native = pob_engine::hybrid::Hybrid::start(if is_poe2 { pob_engine::Game::Poe2 } else { pob_engine::Game::Poe1 }, &pob_root);
+    native.wait_ready();
+    let t = Instant::now();
+    let own = pob_engine::pool::native_power_scan(&engine, &native, stat.as_deref(), depth);
+    let native_ms = t.elapsed().as_secs_f64() * 1000.0;
+    let native_report = match &own {
+        Ok(Some(own)) => {
+            let reference = if no_sequential { &parallel } else { &sequential };
+            let (differing, samples) = compare_power(reference, own, 0.01);
+            json!({ "ms": native_ms, "nodes_off_by_1_percent": differing, "samples": samples })
+        }
+        Ok(None) => json!({ "unsupported": stat }),
+        Err(e) => json!({ "error": e.to_string() }),
+    };
+    eprintln!("native engine: {native_ms:.0} ms");
 
     // Each round allocates the best node and rescans, which takes the tree-swap
     // sync path; the sequential builder checks it every round unless skipped.
@@ -1004,7 +1215,7 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
         let mut check = String::new();
         if !no_sequential {
             let seq = engine.call("tree_power", json!({ "stat": stat, "maxDepth": depth }))?.result;
-            let (m, s) = compare_power(&seq, &scanned);
+            let (m, s) = compare_power(&seq, &scanned, 0.0);
             mismatches += m;
             if samples.len() < 8 {
                 samples.extend(s);
@@ -1022,6 +1233,7 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
         "pool_warm_ms": par2_ms,
         "pool_partial_ms": partial_ms,
         "speedup_warm": if no_sequential || par2_ms == 0.0 { Value::Null } else { json!(seq_ms / par2_ms) },
+        "native": native_report,
         "workers": pool.status().ready,
         "mismatches": if no_sequential { Value::Null } else { json!(mismatches) },
         "mismatch_samples": samples,
@@ -1073,6 +1285,20 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = GoldenOpts { index: index.clone(), out: out.clone(), baseline: baseline.clone(), tolerance: *tolerance, all: *all, jobs: *jobs, core: *core };
             Some(golden_cmd(cfg, opts))
+        }
+        Cmd::PowerCheck { index, nodes, depth, jobs, limit, ids, full, out } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let opts = PowerCheckOpts {
+                index: index.clone(),
+                nodes: *nodes,
+                depth: *depth,
+                jobs: *jobs,
+                limit: *limit,
+                ids: ids.clone(),
+                full: *full,
+                out: out.clone(),
+            };
+            Some(power_check_cmd(cfg, opts))
         }
         Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, out } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
@@ -1165,7 +1391,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::PowerCheck { .. } => {
             unreachable!("handled above")
         }
     };
