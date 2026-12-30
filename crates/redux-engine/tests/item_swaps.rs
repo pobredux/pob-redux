@@ -1,0 +1,286 @@
+use std::path::Path;
+use std::sync::OnceLock;
+
+use redux_calc::{CalcOutput, ItemChange};
+use redux_core::{Game, NodeKind};
+use redux_engine::ReduxEngine;
+
+fn engine(game: Game) -> Option<&'static ReduxEngine> {
+    static ENGINES: [OnceLock<Option<ReduxEngine>>; 2] = [OnceLock::new(), OnceLock::new()];
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let (at, tree, pob) = match game {
+        Game::Poe1 => (0, "src-tauri/resources/pob1/TreeData/3_30/tree.json", "src-tauri/resources/pob1"),
+        Game::Poe2 => (1, "trees/poe2/1_0/tree.json", "src-tauri/resources/pob"),
+    };
+    let bases = root.join(pob).join("Data/Bases");
+    let boot = || bases.is_dir().then(|| ReduxEngine::boot_from_tree_and_bases(game, &root.join(tree), Some(&bases)).unwrap());
+    ENGINES[at].get_or_init(boot).as_ref()
+}
+
+#[derive(Default)]
+struct Setup<'a> {
+    items: &'a [(&'a str, &'a str)],
+    skills: &'a str,
+    config: &'a str,
+    nodes: Vec<u32>,
+    main_group: u32,
+}
+
+fn escaped(text: &str) -> String {
+    text.replace('&', "&amp;").replace('<', "&lt;").replace('\'', "&apos;")
+}
+
+fn xml(game: Game, setup: &Setup) -> String {
+    let (root, class, class_id, version, target) = match game {
+        Game::Poe1 => ("PathOfBuilding", "Scion", 0, "3_30", "3_0"),
+        Game::Poe2 => ("PathOfBuilding2", "Warrior", 6, "1_0", "0_1"),
+    };
+    let (mut items, mut slots, mut sockets) = (String::new(), String::new(), String::new());
+    for (at, (slot, raw)) in setup.items.iter().enumerate() {
+        let id = at + 1;
+        items += &format!("<Item id=\"{id}\">{}</Item>", escaped(raw));
+        match slot.strip_prefix("Jewel ") {
+            Some(node) => sockets += &format!("<Socket nodeId=\"{node}\" itemId=\"{id}\"/>"),
+            None => slots += &format!("<Slot name=\"{slot}\" itemId=\"{id}\" active=\"true\"/>"),
+        }
+    }
+    let nodes = setup.nodes.iter().map(u32::to_string).collect::<Vec<_>>().join(",");
+    format!(
+        "<{root}><Build level=\"90\" className=\"{class}\" ascendClassName=\"None\" targetVersion=\"{target}\" mainSocketGroup=\"{}\"/>\
+         <Skills activeSkillSet=\"1\"><SkillSet id=\"1\">{}</SkillSet></Skills>\
+         <Items activeItemSet=\"1\">{items}<ItemSet id=\"1\" useSecondWeaponSet=\"false\">{slots}</ItemSet></Items>\
+         <Tree activeSpec=\"1\"><Spec treeVersion=\"{version}\" classId=\"{class_id}\" ascendClassId=\"0\" clusterHashFormatVersion=\"2\" nodes=\"{nodes}\"><Sockets>{sockets}</Sockets></Spec></Tree>\
+         <Config activeConfigSet=\"1\"><ConfigSet id=\"1\">{}</ConfigSet></Config></{root}>",
+        setup.main_group.max(1),
+        setup.skills,
+        setup.config,
+    )
+}
+
+fn group(source: &str, gems: &[(&str, &str)]) -> String {
+    let gems: String = gems
+        .iter()
+        .map(|(id, name)| format!("<Gem skillId=\"{id}\" nameSpec=\"{name}\" level=\"20\" quality=\"0\" enabled=\"true\" count=\"1\" enableGlobal1=\"true\" enableGlobal2=\"true\"/>"))
+        .collect();
+    let source = if source.is_empty() { String::new() } else { format!("source=\"{source}\" slot=\"Amulet\"") };
+    format!("<Skill enabled=\"true\" mainActiveSkill=\"1\" {source}>{gems}</Skill>")
+}
+
+struct Answer {
+    before: CalcOutput,
+    after: Result<CalcOutput, String>,
+}
+
+impl Answer {
+    fn after(&self) -> &CalcOutput {
+        self.after.as_ref().unwrap()
+    }
+}
+
+fn swap(game: Game, setup: &Setup, slot: &str, item: Option<&str>) -> Option<Answer> {
+    static ONE_AT_A_TIME: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let engine = engine(game)?;
+    let _turn = ONE_AT_A_TIME.lock().unwrap_or_else(|held| held.into_inner());
+    let before = engine.load_xml(&xml(game, setup)).unwrap();
+    let after = engine.outputs_with(&[ItemChange::Replace { slot, item }], false).unwrap().remove(0);
+    Some(Answer { before, after: after.map(|(_, out)| out).map_err(|e| e.to_string()) })
+}
+
+fn item(name: &str, base: &str, lines: &str) -> String {
+    format!("Rarity: UNIQUE\n{name}\n{base}\nImplicits: 0\n{lines}")
+}
+
+fn checked(name: &str) -> String {
+    format!("<Input name=\"{name}\" boolean=\"true\"/>")
+}
+
+const PURITY: (&str, &str) = ("PurityOfElements", "Purity of Elements");
+const FIREBALL: (&str, &str) = ("Fireball", "Fireball");
+const CLEAVE: (&str, &str) = ("Cleave", "Cleave");
+const RUBY_FLASK: &str = "Rarity: NORMAL\nRuby Flask\nImplicits: 0";
+const AXE: &str = "Rarity: NORMAL\nReaver Axe\nImplicits: 0";
+const SHIELD: &str = "Rarity: NORMAL\nPinnacle Tower Shield\nArmour: 1000\nImplicits: 0";
+
+#[test]
+fn an_aura_leaves_with_the_item_that_grants_it() {
+    let amulet = item("Pure Charm", "Onyx Amulet", "Grants Level 20 Purity of Elements Skill");
+    let skills = group("", &[FIREBALL]) + &group("Item:1:Pure Charm, Onyx Amulet", &[PURITY]);
+    let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Amulet", None) else { return };
+    assert!(answer.before.fire_resist > answer.after().fire_resist + 10.0);
+    let Some(edited) = swap(Game::Poe1, &setup, "Amulet", Some(&amulet)) else { return };
+    assert_eq!(edited.before.fire_resist, edited.after().fire_resist);
+}
+
+#[test]
+fn an_item_that_grants_the_main_skill_is_left_to_pob() {
+    let amulet = item("Fire Charm", "Onyx Amulet", "Grants Level 20 Fireball Skill");
+    let skills = group("Item:1:Fire Charm, Onyx Amulet", &[FIREBALL]);
+    let setup = Setup { items: &[("Amulet", &amulet)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Amulet", None) else { return };
+    assert!(answer.after.is_err());
+}
+
+#[test]
+fn a_new_ring_brings_its_curse() {
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { skills: &skills, ..Default::default() };
+    let ring = item("Hex Band", "Two-Stone Ring", "Curse Enemies with Flammability on Hit");
+    let Some(answer) = swap(Game::Poe1, &setup, "Ring 1", Some(&ring)) else { return };
+    assert!(answer.after().hit_dps > answer.before.hit_dps * 1.05);
+}
+
+#[test]
+fn a_disabled_aura_gives_nothing() {
+    let skills = group("", &[FIREBALL]) + &group("", &[PURITY]);
+    let setup = Setup { skills: &skills, ..Default::default() };
+    let ring = item("Lone Band", "Two-Stone Ring", "Aura Skills other than Determination are Disabled");
+    let Some(answer) = swap(Game::Poe1, &setup, "Ring 1", Some(&ring)) else { return };
+    assert!(answer.before.fire_resist > answer.after().fire_resist + 10.0);
+}
+
+#[test]
+fn a_flask_that_is_gone_was_not_used_recently() {
+    let ring = item("Ember Band", "Two-Stone Ring", "Gain 50% of Physical Damage as Extra Fire Damage if you've used a Ruby Flask Recently");
+    let (skills, config) = (group("", &[CLEAVE]), checked("conditionUsedRubyFlaskRecently"));
+    let items = [("Weapon 1", AXE), ("Ring 1", ring.as_str()), ("Flask 1", RUBY_FLASK)];
+    let setup = Setup { items: &items, skills: &skills, config: &config, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Flask 1", None) else { return };
+    assert!(answer.before.hit_dps > answer.after().hit_dps * 1.2);
+}
+
+#[test]
+fn the_same_unique_flask_twice_is_left_to_pob() {
+    let flask = item("Twin Draught", "Ruby Flask", "+10 to Strength");
+    let other = item("Other Draught", "Ruby Flask", "+10 to Strength");
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Flask 1", &flask)], skills: &skills, ..Default::default() };
+    let Some(twice) = swap(Game::Poe1, &setup, "Flask 2", Some(&flask)) else { return };
+    assert!(twice.after.is_err());
+    assert!(swap(Game::Poe1, &setup, "Flask 2", Some(&other)).unwrap().after.is_ok());
+}
+
+#[test]
+fn only_a_blade_can_stand_in_for_an_energy_blade() {
+    let skills = group("", &[FIREBALL]) + &group("", &[("EnergyBlade", "Energy Blade")]);
+    let setup = Setup { skills: &skills, ..Default::default() };
+    let Some(axe) = swap(Game::Poe1, &setup, "Weapon 1", Some(AXE)) else { return };
+    assert!(axe.after.is_err());
+    let sword = "Rarity: NORMAL\nJewelled Foil\nImplicits: 0";
+    assert!(swap(Game::Poe1, &setup, "Weapon 1", Some(sword)).unwrap().after.is_ok());
+}
+
+#[test]
+fn a_two_handed_weapon_empties_the_other_hand() {
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Weapon 1", AXE), ("Weapon 2", SHIELD)], skills: &skills, ..Default::default() };
+    let bow = "Rarity: NORMAL\nThicket Bow\nImplicits: 0";
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", Some(bow)) else { return };
+    assert!(answer.before.armour > 0.0);
+    assert_eq!(answer.after().armour, 0.0);
+    let other_set = swap(Game::Poe1, &setup, "Weapon 1 Swap", Some(bow)).unwrap();
+    assert_eq!(other_set.after().armour, other_set.before.armour);
+}
+
+#[test]
+fn a_quiver_leaves_with_the_bow() {
+    let bow = "Rarity: NORMAL\nThicket Bow\nImplicits: 0";
+    let quiver = item("Long Quiver", "Broadhead Arrow Quiver", "+500 to maximum Life");
+    let skills = group("", &[FIREBALL]);
+    let setup = Setup { items: &[("Weapon 1", bow), ("Weapon 2", &quiver)], skills: &skills, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", None) else { return };
+    assert_eq!(answer.before.life - answer.after().life, 500.0);
+}
+
+#[test]
+fn a_totem_skill_without_its_weapon_summons_no_totems() {
+    let ring = item("Totem Band", "Two-Stone Ring", "+500 Armour per Summoned Totem");
+    let skills = group("", &[("ShrapnelBallista", "Shrapnel Ballista")]);
+    let bow = "Rarity: NORMAL\nThicket Bow\nImplicits: 0";
+    let items = [("Weapon 1", bow), ("Ring 1", ring.as_str())];
+    let setup = Setup { items: &items, skills: &skills, ..Default::default() };
+    let wand = "Rarity: NORMAL\nImbued Wand\nImplicits: 0";
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", Some(wand)) else { return };
+    assert!(answer.before.armour >= 500.0);
+    assert_eq!(answer.after().armour, 0.0);
+}
+
+#[test]
+fn nightblade_needs_a_claw_or_dagger_to_grant_elusive() {
+    let skills = group("", &[("DoubleStrike", "Double Strike"), ("SupportNightblade", "Nightblade")]);
+    let config = checked("buffElusive");
+    let claw = "Rarity: NORMAL\nGemini Claw\nImplicits: 0";
+    let setup = Setup { items: &[("Weapon 1", claw)], skills: &skills, config: &config, ..Default::default() };
+    let Some(answer) = swap(Game::Poe1, &setup, "Weapon 1", Some(AXE)) else { return };
+    assert!(answer.before.movement_speed_mod > answer.after().movement_speed_mod);
+}
+
+#[test]
+fn two_timeless_jewels_far_apart_both_conquer() {
+    let Some(engine) = engine(Game::Poe1) else { return };
+    let tree = engine.tree();
+    let sockets: Vec<u32> = tree.nodes().iter().filter(|n| n.kind == NodeKind::Socket && n.expansion_jewel.is_none()).map(|n| n.id).collect();
+    let life_around = |socket: u32| -> Vec<u32> {
+        let near = |id: u32| tree.node_distance(id, socket).is_some_and(|apart| apart <= 1800.0);
+        let small = tree.nodes().iter().filter(|n| n.kind == NodeKind::Normal && n.ascendancy.is_none() && near(n.id));
+        small.filter(|n| n.stats.iter().any(|line| line.ends_with("increased maximum Life"))).map(|n| n.id).collect()
+    };
+    let apart = |a: u32, b: u32| tree.node_distance(a, b).unwrap_or_default();
+    let pairs = sockets.iter().flat_map(|&a| sockets.iter().map(move |&b| (a, b)));
+    let (first, second) = pairs.filter(|&(a, b)| a < b && !life_around(b).is_empty() && apart(a, b) > 3600.0).min().unwrap();
+    let life = life_around(second);
+    let jewel = "Rarity: UNIQUE\nElegant Hubris\nTimeless Jewel\nLimited to: 1 Historic\nRadius: Large\nImplicits: 0\n\
+                 Commissioned 100000 coins to commemorate Cadiro\nPassives in radius are Conquered by the Eternal Empire\nHistoric";
+    let skills = group("", &[FIREBALL]);
+    let worn = format!("Jewel {first}");
+    let nodes = |more: &[u32]| [first, second].into_iter().chain(more.iter().copied()).collect::<Vec<_>>();
+    let slot = format!("Jewel {second}");
+    let both = [(worn.as_str(), jewel), (slot.as_str(), jewel)];
+    let with_life = Setup { items: &both, skills: &skills, nodes: nodes(&life), ..Default::default() };
+    let without = Setup { items: &both, skills: &skills, nodes: nodes(&[]), ..Default::default() };
+    let [with_life, without] = [with_life, without].map(|setup| swap(Game::Poe1, &setup, "Boots", None).unwrap().before.life);
+    assert_eq!(with_life, without);
+}
+
+#[test]
+fn a_timeless_jewel_that_overlaps_another_is_left_to_pob() {
+    let Some(engine) = engine(Game::Poe1) else { return };
+    let tree = engine.tree();
+    let sockets: Vec<u32> = tree.nodes().iter().filter(|n| n.kind == NodeKind::Socket && n.expansion_jewel.is_none()).map(|n| n.id).collect();
+    let pairs = sockets.iter().flat_map(|&a| sockets.iter().map(move |&b| (a, b)));
+    let (first, second) = pairs.filter(|&(a, b)| a < b && tree.node_distance(a, b).is_some_and(|apart| apart < 3000.0)).min().unwrap();
+    let jewel = "Rarity: UNIQUE\nElegant Hubris\nTimeless Jewel\nRadius: Large\nImplicits: 0\n\
+                 Commissioned 100000 coins to commemorate Cadiro\nPassives in radius are Conquered by the Eternal Empire\nHistoric";
+    let (worn, slot, skills) = (format!("Jewel {first}"), format!("Jewel {second}"), group("", &[FIREBALL]));
+    let setup = Setup { items: &[(&worn, jewel)], skills: &skills, nodes: vec![first, second], ..Default::default() };
+    assert!(swap(Game::Poe1, &setup, &slot, Some(jewel)).unwrap().after.is_err());
+}
+
+#[test]
+fn a_new_ring_brings_its_poe2_skill() {
+    let skills = group("", &[("FireballPlayer", "Fireball")]);
+    let setup = Setup { skills: &skills, ..Default::default() };
+    let ring = item("Clear Band", "Iron Ring", "Grants Skill: Level 20 Purity of Fire");
+    let Some(answer) = swap(Game::Poe2, &setup, "Ring 1", Some(&ring)) else { return };
+    assert!(answer.after().fire_resist > answer.before.fire_resist);
+}
+
+#[test]
+fn the_first_slot_decides_which_tincture_is_in_use() {
+    let tincture = |lines: &str| format!("Rarity: MAGIC\nPrismatic Tincture\nImplicits: 1\n{lines}");
+    let weak = tincture("1% increased Elemental Damage with Melee Weapons");
+    let strong = tincture("500% increased Elemental Damage with Melee Weapons");
+    let ring = item("Ember Band", "Two-Stone Ring", "Adds 100 to 100 Fire Damage to Attacks");
+    let skills = group("", &[CLEAVE]);
+    for first in 1..5 {
+        let (low, high) = (format!("Flask {first}"), format!("Flask {}", first + 1));
+        let damage = |worn: &[(&str, &str)]| {
+            let items: Vec<_> = [("Weapon 1", AXE), ("Ring 1", ring.as_str())].into_iter().chain(worn.iter().copied()).collect();
+            let setup = Setup { items: &items, skills: &skills, ..Default::default() };
+            swap(Game::Poe1, &setup, "Boots", None).map(|answer| answer.before.hit_dps)
+        };
+        let Some(alone) = damage(&[(&low, &weak)]) else { return };
+        assert_eq!(damage(&[(&low, &weak), (&high, &strong)]), Some(alone), "{low}");
+        assert!(damage(&[(&high, &strong)]) > Some(alone));
+    }
+}

@@ -92,6 +92,11 @@ fn weapon_type(game: Game, class: &str) -> Option<WeaponType> {
     Some(WeaponType { flag, one_hand, melee })
 }
 
+/// The number of hands a weapon class takes; none for a class that is not a weapon.
+pub(crate) fn weapon_hands(game: Game, class: &str) -> Option<u32> {
+    weapon_type(game, class).map(|kind| if kind.one_hand { 1 } else { 2 })
+}
+
 pub(crate) fn is_two_handed(game: Game, class: &str) -> bool {
     weapon_type(game, class).is_some_and(|kind| !kind.one_hand)
 }

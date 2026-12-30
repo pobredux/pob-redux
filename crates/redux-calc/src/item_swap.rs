@@ -1,14 +1,14 @@
 use redux_core::item::parse_item_text;
-use redux_core::{Build, Error, Game, Item, ItemRarity, PassiveTree, Result};
-use redux_data::{ItemBaseIndex, SkillDatabase};
+use redux_core::{Build, Error, Game, Gem, Item, ItemRarity, PassiveTree, Result, SocketGroup};
+use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase};
 use rustc_hash::{FxHashMap, FxHashSet};
 
-use crate::env::drop_lost_cluster_sockets;
-use crate::passive_radius::without_orphans;
-use crate::skill_eval::config_checked;
-use crate::gear_state::{is_two_handed, with_settled_weapon_sets};
+use crate::env::{drop_lost_cluster_sockets, poe1_radius};
+use crate::gear_state::{add_worn_item_skills, is_two_handed, weapon_hands, with_settled_weapon_sets};
+use crate::passive_radius::{drop_groups_of_unworn_items, poe1_supported_nodes, without_orphans};
+use crate::skill_eval::{config_checked, energy_blade_active};
 
-/// One change to the worn items. The skills a build has stay as they were, as in PoB's calculator.
+/// One change to the worn items. Skills that only an item grants come and go with it.
 #[derive(Clone, Copy, Debug)]
 pub enum ItemChange<'a> {
     Replace { slot: &'a str, item: Option<&'a str> },
@@ -20,6 +20,7 @@ pub enum ItemChange<'a> {
 pub struct SwapBase {
     build: Build,
     next_id: u32,
+    supported: FxHashSet<u32>,
 }
 
 impl SwapBase {
@@ -29,30 +30,49 @@ impl SwapBase {
         let sockets = settled.active_spec_ref().into_iter().flat_map(|spec| spec.jewel_sockets.values());
         let worn: FxHashSet<u32> = settled.item_sets.iter().flat_map(|set| set.slots.values()).chain(sockets).copied().collect();
         settled.items.retain(|id, _| worn.contains(id));
-        Self { build: settled, next_id }
+        let supported = match (settled.game, tree) {
+            (Game::Poe1, Some(tree)) => poe1_supported_nodes(&settled, tree, bases),
+            _ => FxHashSet::default(),
+        };
+        Self { build: settled, next_id, supported }
     }
 
     pub fn build(&self) -> &Build {
         &self.build
     }
 
-    pub fn with(&self, change: ItemChange, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>) -> Result<Build> {
+    pub fn with(
+        &self,
+        change: ItemChange,
+        tree: Option<&PassiveTree>,
+        bases: Option<&ItemBaseIndex>,
+        skills: &SkillDatabase,
+    ) -> Result<Build> {
         let mut build = self.build.clone();
+        let before = match change {
+            ItemChange::Replace { slot, .. } => worn_id(&build, slot),
+            ItemChange::Toggle { .. } => None,
+        };
         let item = match change {
             ItemChange::Replace { item, .. } => item,
             ItemChange::Toggle { item, .. } => Some(item),
         };
         let item = item.map(|raw| parse_item_text(self.next_id, raw, FxHashMap::default()));
-        if let (Game::Poe1, ItemChange::Replace { slot, .. }) = (build.game, change) {
-            let worn = build.active_jewels().into_iter().find(|&(node, _)| Some(node) == jewel_node(slot)).map(|(_, jewel)| jewel);
-            if worn.into_iter().chain(&item).any(allocates_unconnected) {
-                return Err(Error::InvalidData("the jewel changes which passives stay allocated".into()));
-            }
-        }
         match change {
             ItemChange::Replace { slot, .. } => {
-                if let Some(item) = &item {
-                    let drops = held_beside(&build, slot, item, tree, bases);
+                if build.game == Game::Poe1 && item.as_ref().is_some_and(|item| repeats_unique_flask(&build, slot, item)) {
+                    return Err(Error::InvalidData("two flasks are the same unique".into()));
+                }
+                if jewel_node(slot).zip(item.as_ref()).is_some_and(|(node, item)| conquers_with_another(&build, node, item, tree)) {
+                    return Err(Error::InvalidData("two timeless jewels reach the same passives".into()));
+                }
+                let new_weapon = item.as_ref().filter(|_| slot.starts_with("Weapon ")).and_then(|item| bases?.for_item(item));
+                let acts_as_blade = |class: &str| matches!(class, "One Handed Sword" | "Thrusting One Handed Sword" | "Shield");
+                if new_weapon.is_some_and(|base| !acts_as_blade(&base.item_class)) && energy_blade_active(&build, skills) {
+                    return Err(Error::InvalidData("Energy Blade replaces the new weapon".into()));
+                }
+                {
+                    let drops = held_beside(&build, slot, item.as_ref(), tree, bases);
                     let slots = worn_slots(&mut build)?;
                     slots.retain(|name, _| !drops.contains(name));
                 }
@@ -95,6 +115,15 @@ impl SwapBase {
         if let Some(item) = item {
             build.items.insert(self.next_id, item);
         }
+        if let ItemChange::Replace { slot, item } = change {
+            if let (Some(before), Some(_)) = (before, item) {
+                keep_skills_of_edited_item(&mut build, before, self.next_id);
+            }
+            build = with_granted_skills(build, skills)?;
+            if item.is_some() {
+                add_new_item_skills(&mut build, slot, self.next_id, skills);
+            }
+        }
         let disabled = disabled_slots(&build);
         worn_slots(&mut build)?.retain(|slot, _| !disabled.contains(slot));
         if attacks_with_off_hand_only(&build, change, bases) {
@@ -106,20 +135,166 @@ impl SwapBase {
         };
         if let (Some(node), Some(tree), Game::Poe1) = (socket, tree, build.game) {
             drop_lost_cluster_sockets(&mut build, node, tree, bases);
+            self.drop_unsupported_nodes(&mut build, tree, bases);
         }
         if socket.is_some() {
             return Ok(without_orphans(&build, tree).into_owned());
         }
         Ok(build)
     }
+
+    fn drop_unsupported_nodes(&self, build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
+        let now = poe1_supported_nodes(build, tree, bases);
+        let index = build.active_spec.saturating_sub(1);
+        let index = if index < build.specs.len() { index } else { 0 };
+        if let Some(spec) = build.specs.get_mut(index) {
+            spec.allocated.retain(|id| now.contains(id) || !self.supported.contains(id));
+        }
+    }
+}
+
+fn worn_id(build: &Build, slot: &str) -> Option<u32> {
+    match jewel_node(slot) {
+        Some(node) => build.active_spec_ref()?.jewel_sockets.get(&node).copied(),
+        None => build.active_item_set_ref()?.slots.get(slot).copied(),
+    }
+}
+
+fn repeats_unique_flask(build: &Build, slot: &str, item: &Item) -> bool {
+    let Some(set) = build.active_item_set_ref().filter(|_| slot.starts_with("Flask ") && item.rarity == ItemRarity::Unique) else { return false };
+    let mut others = set.slots.iter().filter(|(name, _)| name.starts_with("Flask ") && *name != slot);
+    others.any(|(_, id)| build.items.get(id).is_some_and(|other| other.rarity == ItemRarity::Unique && other.name == item.name))
+}
+
+/// PoB lets the timeless jewel it visits last conquer a shared passive, in no fixed order.
+fn conquers_with_another(build: &Build, node: u32, item: &Item, tree: Option<&PassiveTree>) -> bool {
+    let is_timeless = |item: &Item| build.game == Game::Poe1 && item.base_name.contains("Timeless");
+    let Some((spec, tree)) = build.active_spec_ref().zip(tree).filter(|_| is_timeless(item)) else { return false };
+    let mut others = spec.jewel_sockets.iter().filter(|(own, _)| **own != node && spec.allocated.contains(own));
+    others.any(|(&own, id)| {
+        build.items.get(id).is_some_and(is_timeless) && tree.node_distance(own, node).is_none_or(|apart| apart <= 2.0 * poe1_radius(Some("Large")))
+    })
+}
+
+fn active_groups(build: &mut Build) -> Option<&mut Vec<SocketGroup>> {
+    let index = build.skill_sets.iter().position(|set| set.id == build.active_skill_set).unwrap_or(0);
+    build.skill_sets.get_mut(index).map(|set| &mut set.groups)
+}
+
+fn keep_skills_of_edited_item(build: &mut Build, before: u32, after: u32) {
+    let (Some(old), Some(new)) = (build.items.get(&before), build.items.get(&after)) else { return };
+    if old.name != new.name || old.base_name != new.base_name {
+        return;
+    }
+    let lines: Vec<String> = new.all_mod_lines().map(|line| line.text.to_ascii_lowercase()).collect();
+    let (from, to) = (format!("Item:{before}:"), format!("Item:{after}:"));
+    for group in active_groups(build).into_iter().flatten() {
+        let Some(name) = group.source.as_deref().and_then(|source| source.strip_prefix(&from)) else { continue };
+        let Some(gem) = group.gems.first_mut() else { continue };
+        let skill = gem.name_spec.to_ascii_lowercase();
+        let Some(line) = lines.iter().find(|line| line.starts_with("grants ") && line.contains(&skill)) else { continue };
+        if let Some(level) = line.split_once("level ").and_then(|(_, rest)| rest.split(' ').next()?.parse().ok()) {
+            gem.level = level;
+        }
+        group.source = Some(format!("{to}{name}"));
+    }
+}
+
+fn add_new_item_skills(build: &mut Build, slot: &str, id: u32, skills: &SkillDatabase) {
+    let Some(item) = build.items.get(&id) else { return };
+    let source = format!("Item:{id}:{}", item.name);
+    let known = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+    if known.iter().any(|group| group.source.as_deref().is_some_and(|own| own.starts_with(&format!("Item:{id}:")))) {
+        return;
+    }
+    let excluded_weapon_sets = match slot {
+        _ if build.game == Game::Poe1 => [false; 3],
+        "Weapon 1" | "Weapon 2" => [false, true, true],
+        "Weapon 1 Swap" | "Weapon 2 Swap" => [true, false, true],
+        "Weapon 1 Set 3" | "Weapon 2 Set 3" => [true, true, false],
+        _ => [false; 3],
+    };
+    let granted = item.all_mod_lines().filter_map(|line| match build.game {
+        Game::Poe1 => poe1_triggered_skill(&line.text, skills),
+        Game::Poe2 => poe2_granted_skill(&line.text, skills),
+    });
+    let groups: Vec<SocketGroup> = granted
+        .map(|(level, effect)| SocketGroup {
+            source: Some(source.clone()),
+            slot: Some(slot.to_string()),
+            enabled: true,
+            main_active_skill: 1,
+            excluded_weapon_sets,
+            gems: vec![Gem {
+                skill_id: effect.id.clone(),
+                name_spec: effect.name.clone(),
+                level,
+                quality: if build.game == Game::Poe2 { item.quality } else { 0 },
+                count: 1,
+                enabled: true,
+                enable_global: [true, true],
+                ..Default::default()
+            }],
+            ..Default::default()
+        })
+        .collect();
+    if let Some(own) = active_groups(build) {
+        own.extend(groups);
+    }
+}
+
+fn poe2_granted_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
+    let (level, name) = line.trim().strip_prefix("Grants Skill: Level ")?.split_once(' ')?;
+    let gem = skills.resolve_effect("", "", None, name).filter(|effect| !effect.support);
+    let effect = gem.or_else(|| skills.effects.values().find(|effect| effect.from_item && !effect.support && effect.name == name))?;
+    Some((level.parse().ok()?, effect))
+}
+
+/// Reads lines such as "Trigger Level 20 Bone Offering when Hit" and "Curse Enemies with Despair on Hit".
+fn poe1_triggered_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
+    let text = line.trim().to_ascii_lowercase();
+    let after = |words: &[&str]| words.iter().find_map(|word| text.split_once(word)).map(|(_, rest)| rest);
+    let (level, rest) = match text.strip_prefix("curse enemies with ").map(|curse| curse.strip_prefix("level ").ok_or(curse)) {
+        Some(Err(curse)) => (1, curse),
+        Some(Ok(rest)) => rest.split_once(' ').and_then(|(level, rest)| Some((level.parse().ok()?, rest)))?,
+        None => {
+            let (level, rest) = after(&["trigger level ", "triggers level ", "cast level ", "casts level ", "use level "])?.split_once(' ')?;
+            (level.parse().ok()?, rest)
+        }
+    };
+    let named = skills.effects.values().filter(|effect| {
+        let usable = (!effect.hidden || effect.from_item) && !effect.support && !effect.id.ends_with("Mercenary");
+        usable && rest.get(..effect.name.len()).is_some_and(|name| name.eq_ignore_ascii_case(&effect.name)) && rest[effect.name.len()..].starts_with([' ', ','])
+    });
+    let effect = named.max_by_key(|effect| (effect.name.len(), &effect.id))?;
+    Some((level, effect))
+}
+
+/// Drops the skills of items that are gone and adds those of new ones. The main skill stays the same.
+fn with_granted_skills(build: Build, skills: &SkillDatabase) -> Result<Build> {
+    let main = build.main_group_index();
+    let sources = |build: &Build| -> Vec<bool> {
+        let mut only_worn = std::borrow::Cow::Borrowed(build);
+        drop_groups_of_unworn_items(&mut only_worn);
+        let kept = only_worn.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+        let mut kept = kept.iter().peekable();
+        let own = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+        own.iter().map(|group| kept.next_if(|next| next.source == group.source && next.slot == group.slot).is_some()).collect()
+    };
+    let stays = sources(&build);
+    if stays.get(main) == Some(&false) {
+        return Err(Error::InvalidData("the item grants the main skill".into()));
+    }
+    let lost_before = stays.iter().take(main).filter(|stays| !**stays).count();
+    let mut changed = std::borrow::Cow::Owned(build);
+    drop_groups_of_unworn_items(&mut changed);
+    add_worn_item_skills(&mut changed, skills);
+    let mut build = changed.into_owned();
+    build.main_socket_group = (main - lost_before) as u32 + 1;
+    Ok(build)
 }
 
 pub(crate) const UNWORN_CHARM: &str = "Charm 0";
-
-fn allocates_unconnected(jewel: &Item) -> bool {
-    let lines: Vec<&str> = jewel.all_mod_lines().map(|line| line.text.trim()).collect();
-    lines.join(" ").contains("without being connected to your tree")
-}
 
 fn attacks_with_off_hand_only(build: &Build, change: ItemChange, bases: Option<&ItemBaseIndex>) -> bool {
     let ItemChange::Replace { slot, .. } = change else { return false };
@@ -180,16 +355,29 @@ fn holds_tincture(build: &Build, slot: &str) -> bool {
     id.and_then(|id| build.items.get(id)).is_some_and(|item| item.base_name.contains("Tincture"))
 }
 
-/// Off-hand slots that a new main-hand item leaves no room for.
-fn held_beside(build: &Build, slot: &str, item: &Item, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>) -> Vec<String> {
+/// Whether PoE1 lets an off-hand item stay beside a main-hand one.
+fn poe1_hands_fit(main: Option<&str>, off: &str) -> bool {
+    let one_handed = |class: &str| weapon_hands(Game::Poe1, class) == Some(1);
+    match main {
+        None => off == "Shield" || one_handed(off),
+        Some("Bow") => off == "Quiver",
+        Some(main) if one_handed(main) => off == "Shield" || one_handed(off) && (main == "Wand") == (off == "Wand"),
+        Some(_) => false,
+    }
+}
+
+/// Off-hand slots that a changed main hand leaves no room for.
+fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>) -> Vec<String> {
     let class = |item: &Item| bases.and_then(|bases| bases.for_item(item)).map(|base| base.item_class.as_str());
-    let Some(main) = class(item).filter(|_| slot.starts_with("Weapon 1")) else { return Vec::new() };
+    if let (Game::Poe1, Some(hand), Some(_)) = (build.game, slot.strip_prefix("Weapon 1"), bases) {
+        let off_slot = format!("Weapon 2{hand}");
+        let off = build.active_item_set_ref().and_then(|set| build.items.get(set.slots.get(&off_slot)?));
+        let stays = off.and_then(class).is_none_or(|off| poe1_hands_fit(item.and_then(class), off));
+        return if stays { Vec::new() } else { vec![off_slot] };
+    }
+    let Some(main) = item.and_then(class).filter(|_| slot.starts_with("Weapon 1")) else { return Vec::new() };
     let Some(set) = build.active_item_set_ref() else { return Vec::new() };
     let off_hands = set.slots.iter().filter(|(name, _)| name.starts_with("Weapon 2"));
-    if build.game == Game::Poe1 {
-        let both_hands = main == "Staff" || main.starts_with("Two Hand");
-        return off_hands.filter(|_| both_hands).map(|(name, _)| name.clone()).collect();
-    }
     let weapon_set = build.active_weapon_set();
     let main_slot = match weapon_set {
         2 => "Weapon 1 Swap",
@@ -235,7 +423,7 @@ mod tests {
         }
         build.active_item_set = 1;
         build.item_sets = vec![set];
-        SwapBase { build, next_id: 90 }
+        SwapBase { build, next_id: 90, supported: FxHashSet::default() }
     }
 
     const RAIN: &str = "Rarity: UNIQUE\nThe Bringer of Rain\nDecorated Helm\nImplicits: 0\nCan't use Body Armour";
@@ -250,9 +438,9 @@ mod tests {
     #[test]
     fn removes_and_replaces_one_slot() {
         let base = base(&[("Helmet", 1, VEST), ("Boots", 2, VEST)]);
-        let removed = base.with(ItemChange::Replace { slot: "Boots", item: None }, None, None).unwrap();
+        let removed = base.with(ItemChange::Replace { slot: "Boots", item: None }, None, None, &SkillDatabase::default()).unwrap();
         assert_eq!(worn(&removed), ["Helmet"]);
-        let replaced = base.with(ItemChange::Replace { slot: "Boots", item: Some(VEST) }, None, None).unwrap();
+        let replaced = base.with(ItemChange::Replace { slot: "Boots", item: Some(VEST) }, None, None, &SkillDatabase::default()).unwrap();
         assert_eq!(replaced.item_sets[0].slots["Boots"], 90);
         assert_eq!(worn(base.build()), ["Boots", "Helmet"]);
     }
@@ -260,7 +448,7 @@ mod tests {
     #[test]
     fn an_item_that_blocks_a_slot_keeps_it_empty() {
         let base = base(&[("Helmet", 1, RAIN)]);
-        let swapped = base.with(ItemChange::Replace { slot: "Body Armour", item: Some(VEST) }, None, None).unwrap();
+        let swapped = base.with(ItemChange::Replace { slot: "Body Armour", item: Some(VEST) }, None, None, &SkillDatabase::default()).unwrap();
         assert_eq!(worn(&swapped), ["Helmet"]);
     }
 
@@ -268,22 +456,13 @@ mod tests {
     fn an_unworn_charm_is_used_first() {
         let charm = "Rarity: NORMAL\nRuby Charm\nImplicits: 0";
         let base = base(&[("Charm 1", 1, charm)]);
-        let toggled = base.with(ItemChange::Toggle { slot: None, item: charm }, None, None).unwrap();
+        let toggled = base.with(ItemChange::Toggle { slot: None, item: charm }, None, None, &SkillDatabase::default()).unwrap();
         assert_eq!(worn(&toggled), [UNWORN_CHARM, "Charm 1"]);
     }
 
     #[test]
-    fn poe1_leaves_jewels_that_allocate_unconnected_passives_to_pob() {
-        let mut base = base(&[("Boots", 1, VEST)]);
-        base.build.game = Game::Poe1;
-        let leap = "Rarity: UNIQUE\nIntuitive Leap\nViridian Jewel\nRadius: Small\nImplicits: 0\nPassive Skills in Radius can be Allocated without being connected to your tree";
-        assert!(base.with(ItemChange::Replace { slot: "Jewel 26196", item: Some(leap) }, None, None).is_err());
-        assert!(base.with(ItemChange::Replace { slot: "Boots", item: None }, None, None).is_ok());
-    }
-
-    #[test]
     fn a_change_without_an_item_set_is_an_error() {
-        let base = SwapBase { build: Build::empty(Game::Poe2), next_id: 1 };
-        assert!(base.with(ItemChange::Replace { slot: "Boots", item: None }, None, None).is_err());
+        let base = SwapBase { build: Build::empty(Game::Poe2), next_id: 1, supported: FxHashSet::default() };
+        assert!(base.with(ItemChange::Replace { slot: "Boots", item: None }, None, None, &SkillDatabase::default()).is_err());
     }
 }

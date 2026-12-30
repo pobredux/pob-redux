@@ -131,6 +131,62 @@ pub(crate) fn without_orphans<'a>(build: &'a Build, tree: Option<&PassiveTree>) 
     pruned
 }
 
+/// The passives a PoE1 character keeps: joined to a start, or close to a jewel that needs no path.
+pub(crate) fn poe1_supported_nodes(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) -> FxHashSet<NodeId> {
+    let Some(spec) = build.active_spec_ref() else { return FxHashSet::default() };
+    let links = crate::env::cluster_links(build, tree, bases);
+    let allocated = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id));
+    let is_start = |node: &&Node| matches!(node.kind, NodeKind::ClassStart | NodeKind::AscendancyStart);
+    let no_class = !allocated().any(|node| node.kind == NodeKind::ClassStart);
+    let starts = tree.nodes().iter().filter(is_start);
+    let own = starts.filter(|node| node.kind == NodeKind::AscendancyStart || no_class || spec.allocated.contains(&node.id));
+    let mut kept: FxHashSet<NodeId> = own.map(|node| node.id).collect();
+    kept.extend(allocated().flat_map(|node| &node.stats).filter_map(|line| Some(tree.node(tree.class_start_by_name(alternate_start(line)?)?).id)));
+    let mut queue: Vec<NodeId> = kept.iter().copied().collect();
+    // The tree data also joins the sockets inside a cluster to each other. Only the socketed cluster joins them.
+    let in_cluster = |node: &&Node| node.expansion_jewel.is_some_and(|own| own.parent.is_some());
+    while let Some(id) = queue.pop() {
+        let around = tree.node_by_id(id).filter(|node| !in_cluster(node)).into_iter().flat_map(|node| node.neighbors.iter().map(|&index| tree.node(index)));
+        let on_tree = around.filter(|node| !in_cluster(node)).map(|node| node.id);
+        for next in on_tree.chain(links.get(&id).into_iter().flatten().copied()) {
+            if spec.allocated.contains(&next) && kept.insert(next) {
+                queue.push(next);
+            }
+        }
+    }
+    // PoB keeps the passives of every such jewel, past the jewel's own limit too.
+    let sockets = spec.jewel_sockets.iter().filter(|(socket, _)| spec.allocated.contains(socket));
+    for (&socket, jewel) in sockets.filter_map(|(socket, id)| Some((socket, build.items.get(id)?))) {
+        let text = joined_text(jewel).to_ascii_lowercase();
+        let Some((before, _)) = text.split_once(" can be allocated without being connected to your tree") else { continue };
+        let ring = between(&text, "ffects passives in ", " ring").and_then(poe1_ring_of);
+        let radius = ring.unwrap_or_else(|| (0.0, crate::env::poe1_radius(jewel.radius.as_deref())));
+        let around = before.rsplit_once(" in radius of ").map(|(_, name)| name);
+        let centres: Vec<NodeId> = match around {
+            Some(name) => tree.nodes().iter().filter(|n| n.kind == NodeKind::Keystone && n.name.eq_ignore_ascii_case(name)).map(|n| n.id).collect(),
+            None => vec![socket],
+        };
+        let only_keystones = before.ends_with("keystone passive skills in radius");
+        let reaches = |node: &&Node| {
+            let near = |&centre: &NodeId| tree.node_distance(node.id, centre).is_some_and(|d| (radius.0..=radius.1).contains(&d));
+            node.ascendancy.is_none() && (!only_keystones || node.kind == NodeKind::Keystone) && centres.iter().any(near)
+        };
+        kept.extend(allocated().filter(reaches).map(|node| node.id));
+    }
+    kept
+}
+
+fn poe1_ring_of(size: &str) -> Option<(f64, f64)> {
+    Some(match size {
+        "small" => (960.0, 1320.0),
+        "medium" => (1320.0, 1680.0),
+        "large" => (1680.0, 2040.0),
+        "very large" => (2040.0, 2400.0),
+        "massive" => (2400.0, 2880.0),
+        _ => return None,
+    })
+}
+
 fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxHashSet<NodeId> {
     let allocated = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id));
     let is_start = |node: &&Node| matches!(node.kind, NodeKind::ClassStart | NodeKind::AscendancyStart);
@@ -350,5 +406,30 @@ mod tests {
     fn alternate_starts_are_read_from_either_wording() {
         assert_eq!(alternate_start("Can Allocate Passives from the Warrior's starting point"), Some("Warrior"));
         assert_eq!(alternate_start("Can Allocate Passive Skills from the Shadow's starting point"), Some("Shadow"));
+    }
+
+    #[test]
+    fn only_a_socketed_cluster_joins_the_sockets_inside_it() {
+        let json = r#"{ "nodes": {
+            "1": { "skill": 1, "name": "Start", "classStartIndex": 0, "x": 0, "y": 0, "out": ["2"] },
+            "2": { "skill": 2, "name": "Path", "x": 0, "y": 100, "out": ["3"] },
+            "3": { "skill": 3, "name": "Large", "isJewelSocket": true, "x": 0, "y": 200, "out": ["4"], "expansionJewel": { "size": 2, "index": 0, "proxy": "9" } },
+            "4": { "skill": 4, "name": "Medium", "isJewelSocket": true, "x": 0, "y": 300, "out": [], "expansionJewel": { "size": 1, "index": 0, "proxy": "8", "parent": "3" } },
+            "5": { "skill": 5, "name": "Alone", "x": 9000, "y": 0, "out": [] }
+        } }"#;
+        let tree = PassiveTree::from_json_str(json).unwrap();
+        let mut build = Build::empty(redux_core::Game::Poe1);
+        build.specs = vec![PassiveSpec { allocated: [1, 2, 3, 4, 5].into_iter().collect(), ..Default::default() }];
+        build.active_spec = 1;
+        let mut kept: Vec<_> = poe1_supported_nodes(&build, &tree, None).into_iter().collect();
+        kept.sort_unstable();
+        assert_eq!(kept, [1, 2, 3]);
+    }
+
+    #[test]
+    fn massive_rings_reach_past_very_large_ones() {
+        assert_eq!(crate::env::poe1_radius(Some("Very Large")), 2400.0);
+        assert_eq!(crate::env::poe1_radius(Some("Massive")), 2880.0);
+        assert_eq!(poe1_ring_of("massive"), Some((2400.0, 2880.0)));
     }
 }
