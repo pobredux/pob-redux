@@ -4426,7 +4426,11 @@ fn jewel_effect_scale(
         .sum();
     if per_node > 0.0 && !sinister {
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
-            scale += f64::from(spec.distance_to_class_start(tree, socket, &cluster_links(build, tree, bases))) * per_node / 100.0;
+            let distance = match &build.settled_distances {
+                Some(settled) => settled.get(&socket).copied().unwrap_or(0),
+                None => spec.distance_to_class_start(tree, socket, &cluster_links(build, tree, bases)),
+            };
+            scale += f64::from(distance) * per_node / 100.0;
         }
     }
     scale
@@ -4546,7 +4550,7 @@ impl<'a> ClusterLayout<'a> {
     }
 }
 
-fn cluster_links(
+pub(crate) fn cluster_links(
     build: &Build,
     tree: &PassiveTree,
     bases: Option<&ItemBaseIndex>,

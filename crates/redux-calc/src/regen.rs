@@ -106,6 +106,7 @@ fn cut_to_hundredth(value: f64) -> f64 {
     (value * 100.0).floor() / 100.0
 }
 
+/// The net recovery of each pool, then what regeneration alone gives it.
 pub(crate) fn net_recovery<B: BreakdownSink>(
     store: &LayeredModStore<'_, '_>,
     s: &WellKnownStats,
@@ -114,7 +115,7 @@ pub(crate) fn net_recovery<B: BreakdownSink>(
     [pools, from_flasks]: [Pools; 2],
     bonus: RegenBonus,
     sink: &mut B,
-) -> Pools {
+) -> [Pools; 2] {
     let sink = RefCell::new(sink);
     let of_character = |ty: ModType, stat: StatId| {
         let mut total = 0.0;
@@ -138,6 +139,7 @@ pub(crate) fn net_recovery<B: BreakdownSink>(
     let mut extra_overflow = [0.0; 3];
     let extra_more = [bonus.mana_more, bonus.life_more, 1.0];
     let mut net = [0.0; 3];
+    let mut rates = [0.0; 3];
 
     for (i, r) in resources(s).iter().enumerate() {
         let total = totals[i];
@@ -180,6 +182,7 @@ pub(crate) fn net_recovery<B: BreakdownSink>(
             }
             regenerated = to_tenth(if game == Game::Poe1 { regen * recovery_mod } else { regen });
         }
+        rates[i] = regenerated;
         let tincture = r.tincture_degen.map_or(0.0, |stat| of_character(ModType::Base, stat));
         let degen = of_character(ModType::Base, r.degen)
             + total * of_character(ModType::Base, r.degen_pct) / 100.0
@@ -196,9 +199,5 @@ pub(crate) fn net_recovery<B: BreakdownSink>(
             net[i] = 0.0;
         }
     }
-    Pools {
-        mana: net[MANA],
-        life: net[LIFE],
-        energy_shield: net[ENERGY_SHIELD],
-    }
+    [net, rates].map(|of| Pools { mana: of[MANA], life: of[LIFE], energy_shield: of[ENERGY_SHIELD] })
 }

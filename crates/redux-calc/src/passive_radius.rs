@@ -1,4 +1,5 @@
 use redux_core::{Build, Game, Item, ItemRarity, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
+use redux_data::ItemBaseIndex;
 use redux_mods::{ModParser, ModType, Modifier, StatId};
 use rustc_hash::FxHashSet;
 use std::borrow::Cow;
@@ -70,8 +71,23 @@ pub(crate) fn drop_groups_of_unworn_items(build: &mut Cow<Build>) {
     }
 }
 
+/// The build with the passives PoB would keep, and no later check, so a change to them counts even when nothing connects it.
+pub fn with_settled_passives(build: &Build, tree: &PassiveTree, bases: &ItemBaseIndex) -> Build {
+    let mut settled = without_orphans(build, Some(tree)).into_owned();
+    let distances = settled.active_spec_ref().map(|spec| {
+        let links = crate::env::cluster_links(&settled, tree, Some(bases));
+        let taken = spec.jewel_sockets.keys().filter(|socket| spec.allocated.contains(socket));
+        taken.map(|&socket| (socket, spec.distance_to_class_start(tree, socket, &links))).collect()
+    });
+    settled.settled_distances = Some(distances.unwrap_or_default());
+    settled
+}
+
 pub(crate) fn without_orphans<'a>(build: &'a Build, tree: Option<&PassiveTree>) -> Cow<'a, Build> {
     let mut pruned = Cow::Borrowed(build);
+    if build.settled_distances.is_some() {
+        return pruned;
+    }
     let (Some(tree), Some(spec), Game::Poe2) = (tree, build.active_spec_ref(), build.game) else {
         return pruned;
     };
