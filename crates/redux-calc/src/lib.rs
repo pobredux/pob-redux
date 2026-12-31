@@ -34,7 +34,7 @@ mod minion;
 pub use gem_level::GemParts;
 pub use env::{engulfs_in_darkness, CalcedBase, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
-pub use granted::{active_skills_of, after_edit, off_hands_that_leave, Refit};
+pub use granted::{active_skills_of, adds_weapon_set, after_edit, number_groups, off_hands_that_leave, Refit};
 pub use item_swap::{ItemChange, SwapBase};
 pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;

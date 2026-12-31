@@ -169,10 +169,12 @@ impl Hands {
         let off = class("Weapon 2");
         let off = if main == "Bow" && off == "Wand" { String::new() } else { off };
         let named = |hand: &'static str| {
-            let lines = worn(hand).into_iter().flat_map(|item| item.all_mod_lines());
-            lines.filter_map(move |line| Some((hand, line.text.to_ascii_lowercase().strip_prefix("grants skill: ")?.to_string())))
+            let granted = |line: &str| Some((hand, line.to_ascii_lowercase().strip_prefix("grants skill: ")?.to_string()));
+            let own: Vec<_> = worn(hand).into_iter().flat_map(|item| item.all_mod_lines()).filter_map(|line| granted(&line.text)).collect();
+            // Imports and saved items may leave out what the base grants.
+            if own.is_empty() { base(hand).into_iter().flat_map(|base| &base.implicits).filter_map(|line| granted(line)).collect() } else { own }
         };
-        let names = named("Weapon 1").chain(named("Weapon 2")).collect();
+        let names = named("Weapon 1").into_iter().chain(named("Weapon 2")).collect();
         let fights_as = (main == "None" && off.is_empty()).then(|| unarmed_style(build, tree)).flatten();
         Self {
             main,

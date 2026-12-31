@@ -62,14 +62,18 @@ fn is_ours(source: &str) -> bool {
 
 fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
     if game == Game::Poe2 {
-        return poe2_granted_skill(line, skills);
+        // A line with a skill's older name grants nothing in PoB.
+        let text = line.trim().to_ascii_lowercase();
+        let says = |name: &str| text.ends_with(&name.to_ascii_lowercase());
+        return poe2_granted_skill(line, skills).filter(|(_, effect)| says(&effect.name) || skills.gem_for_effect("", &effect.id).is_some_and(|gem| says(&gem.name)));
     }
     let text = line.trim();
-    let Some(granted) = text.strip_prefix("Grants Level ").and_then(|rest| rest.strip_suffix(" Skill")) else {
+    let known = text.strip_prefix("Grants Level ").map(|rest| rest.strip_suffix(" Skill").unwrap_or(rest));
+    let Some(granted) = known else {
         return poe1_triggered_skill(text, skills);
     };
     let (level, name) = granted.split_once(' ')?;
-    let usable = |effect: &&GrantedEffectDef| (!effect.hidden || effect.from_item) && !effect.id.ends_with("Mercenary") && effect.name == name;
+    let usable = |effect: &&GrantedEffectDef| (!effect.hidden || effect.from_item || effect.from_tree) && !effect.id.ends_with("Mercenary") && effect.name == name;
     Some((level.parse().ok()?, skills.effects.values().filter(usable).max_by_key(|effect| &effect.id)?))
 }
 
@@ -95,9 +99,15 @@ fn worn_items(build: &Build) -> Vec<(String, &Item)> {
     worn
 }
 
-fn weapon_sets(build: &Build) -> u32 {
-    let uses_third = |set: &redux_core::ItemSet| set.weapon_set == 3 || set.slots.keys().any(|slot| slot.ends_with(" Set 3"));
-    if build.active_item_set_ref().is_some_and(uses_third) { 3 } else { 2 }
+fn weapon_sets(build: &Build, tree: &PassiveTree) -> u32 {
+    let in_use = || build.active_item_set_ref().is_some_and(|set| set.weapon_set == 3);
+    let from_tree = || build.active_spec_ref().is_some_and(|spec| spec.resolved_stat_lines(tree, build.active_weapon_set(), &build.class_name, &build.ascend_class_name).iter().any(|(_, line)| adds_weapon_set(line)));
+    let from_items = || worn_items(build).iter().flat_map(|(_, item)| item.all_mod_lines()).any(|line| adds_weapon_set(&line.text));
+    if in_use() || from_tree() || from_items() { 3 } else { 2 }
+}
+
+pub fn adds_weapon_set(line: &str) -> bool {
+    line.to_ascii_lowercase().contains("gain an additional weapon set")
 }
 
 fn shown_name(item: &Item) -> String {
@@ -111,7 +121,8 @@ fn shown_name(item: &Item) -> String {
     format!("{}, {base}", item.name)
 }
 
-fn number_groups(build: &mut Build) {
+/// Gives each group without a number its own.
+pub fn number_groups(build: &mut Build) {
     let groups = || build.skill_sets.iter().flat_map(|set| set.groups.iter().chain(&set.removed_groups));
     let mut last = groups().map(|group| group.id).max().unwrap_or(0);
     for group in build.skill_sets.iter_mut().flat_map(|set| &mut set.groups).filter(|group| group.id == 0) {
@@ -162,7 +173,7 @@ fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skil
 }
 
 fn add_default_attacks(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skills: &SkillDatabase, out: &mut Vec<Grant>) {
-    let sets = weapon_sets(build);
+    let sets = weapon_sets(build, tree);
     let worn = worn_items(build);
     for set in 1..=sets {
         for (hand, gem_id) in Hands::of_set(build, Some(tree), bases, set).default_attacks(set) {
@@ -286,7 +297,7 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, tree: &PassiveTree, bases
     let worn: Vec<(String, u32)> = worn_items(&usable).into_iter().map(|(slot, item)| (slot, item.id)).collect();
     let mut passives = passives_from_gear(&usable, tree);
     passives.extend(build.active_spec_ref().into_iter().flat_map(|spec| spec.allocated.iter().copied()));
-    let (game, sets) = (build.game, weapon_sets(build));
+    let (game, sets) = (build.game, weapon_sets(build, tree));
     let mut main = build.main_group_index();
     let index = build.skill_sets.iter().position(|set| set.id == build.active_skill_set).unwrap_or(0);
     let Some(mut own) = build.skill_sets.get_mut(index).map(std::mem::take) else { return };

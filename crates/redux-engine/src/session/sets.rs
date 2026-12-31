@@ -2,6 +2,7 @@ use redux_core::{ConfigSet, ConfigValue, Game, ItemSet, PassiveSpec, Result, Ski
 use rustc_hash::FxHashMap;
 use serde_json::{json, Map, Value};
 
+use super::gear::MAINS;
 use super::tree::TreeHistory;
 use super::{failed, or_null, place, whole, Method, Session};
 
@@ -319,6 +320,7 @@ impl Session {
         match kind {
             Kind::Items => copy_of(&mut build.item_sets, from, || ItemSet { weapon_set: 1, ..Default::default() }, |set| (set.id, set.title) = (id, title)),
             Kind::Skills => {
+                let old = groups.clone();
                 let mut next = build.skill_sets.iter().flat_map(|set| set.groups.iter().chain(&set.removed_groups)).map(|group| group.id).max().unwrap_or(0);
                 copy_of(&mut build.skill_sets, from, SkillSet::default, |set| {
                     (set.id, set.title) = (id, Some(title));
@@ -328,6 +330,11 @@ impl Session {
                         group.id = next;
                     }
                 });
+                if let Some(marks) = build.unread.get_mut(MAINS) {
+                    let copies = marks.attrs.iter().filter_map(|(group, of)| Some((groups.get(&group.parse().ok()?)?.to_string(), of.clone())));
+                    let copies: Vec<_> = copies.filter(|(group, _)| !old.values().any(|own| own.to_string() == *group)).collect();
+                    marks.attrs.extend(copies);
+                }
             }
             Kind::Config => copy_of(&mut build.config_sets, from, ConfigSet::default, |set| {
                 (set.id, set.title) = (id, title);

@@ -286,6 +286,28 @@ impl Session {
         }
     }
 
+    /// Charms leave when their set loses the slots. A set never opened before may plan with three.
+    pub(super) fn drop_charms(&mut self) -> Result<()> {
+        let Some(set) = self.build.active_item_set_ref().filter(|_| self.game() == Game::Poe2) else { return Ok(()) };
+        let id = set.id;
+        if !set.slots.iter().any(|(slot, item)| slot.starts_with("Charm ") && *item != 0) {
+            self.charm_limits.remove(&id);
+            return Ok(());
+        }
+        let limit = self.engine.charm_slots()? as u32;
+        let known = self.charm_limits.insert(id, limit);
+        let keep = if known.is_some_and(|known| limit < known) { limit } else { limit.max(3) };
+        let lost: Vec<String> = (keep + 1..=6).map(|index| format!("Charm {index}")).filter(|slot| self.held(slot) != 0).collect();
+        if lost.is_empty() {
+            return Ok(());
+        }
+        for slot in &lost {
+            self.put(slot, 0);
+            self.build.item_sets.iter_mut().filter(|set| set.id == id).for_each(|set| set.active_slots.retain(|own, _| own != slot));
+        }
+        self.engine.set_build(self.build.clone())
+    }
+
     fn equip(&mut self, params: &Value, id: u32) -> Result<Value> {
         let slot = self.slot_named(&params["slot"])?;
         if id != 0 {

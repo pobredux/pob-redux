@@ -115,7 +115,9 @@ impl Session {
             if gem.name_spec.starts_with("Companion:") || gem.name_spec.starts_with("Spectre:") {
                 continue;
             }
-            if let Some(name) = self.info_of(gem).map(|own| own.name.clone()) {
+            let known = self.engine.skills().gem_for_variant(gem.variant_id.as_deref(), &gem.skill_id);
+            let known = known.or_else(|| self.info_of(gem).filter(|own| gem.variant_id.is_none() || own.variant_id == gem.variant_id));
+            if let Some(name) = known.map(|own| own.name.clone()) {
                 gem.name_spec = name;
             }
         }

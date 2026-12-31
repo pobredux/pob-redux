@@ -83,7 +83,8 @@ fn take_mains(build: &mut Build) {
 }
 
 fn put_mains(build: &mut Build) {
-    let Some(mains) = build.unread.remove(MAINS).filter(|mains| !mains.attrs.is_empty()) else { return };
+    let Some(mut mains) = build.unread.remove(MAINS).filter(|mains| !mains.attrs.is_empty()) else { return };
+    mains.attrs.sort_by(|(_, one), (_, other)| one.cmp(other));
     let mut section = format!("{MAINS_SECTION}>");
     for set in &build.skill_sets {
         for (index, group) in set.groups.iter().enumerate() {
@@ -166,6 +167,8 @@ impl Session {
 
     fn hold(&mut self, build: Build, name: &str, file: Option<PathBuf>) -> Result<()> {
         self.build = build;
+        redux_calc::number_groups(&mut self.build);
+        self.charm_limits.clear();
         take_mains(&mut self.build);
         self.undo.clear();
         self.redo.clear();
@@ -173,7 +176,10 @@ impl Session {
         super::calcs::take_gods(&mut self.build);
         super::calcs::start_on_main_skill(&mut self.build);
         let before = self.build.clone();
-        self.settle(&before)?;
+        self.refit = redux_calc::Refit::Every;
+        let settled = self.settle(&before);
+        self.refit = redux_calc::Refit::InUse;
+        settled?;
         self.trees = self.build.specs.iter().map(TreeHistory::new).collect();
         (self.name, self.file) = (name.into(), file);
         self.attribute = redux_core::spec::AttributeChoice::Str;

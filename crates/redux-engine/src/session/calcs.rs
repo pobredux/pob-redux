@@ -1,4 +1,5 @@
 use redux_core::{Build, ConfigValue, Game, Gem};
+use redux_data::SkillDatabase;
 
 use super::set_calcs_group;
 
@@ -24,6 +25,20 @@ fn follow_gem(gem: &mut Gem) {
     gem.unread.xml.retain(|xml| !xml.starts_with("<StatSetCalcsIndex") && !xml.starts_with("<MinionSkillIndexLookupCalcs"));
     let sets = gem.stat_sets.iter().map(|(effect, index)| format!("<StatSetCalcsIndex grantedEffect=\"{effect}\" index=\"{index}\"/>"));
     gem.unread.xml.extend(sets.chain(lookups));
+}
+
+/// A gem without minions keeps no choice of one.
+pub(super) fn settle_minions(build: &mut Build, skills: &SkillDatabase) {
+    let active = build.active_skill_set;
+    let groups = build.skill_sets.iter_mut().filter(|set| set.id == active).flat_map(|set| &mut set.groups).filter(|group| group.enabled);
+    for gem in groups.flat_map(|group| &mut group.gems).filter(|gem| gem.enabled) {
+        let Some(own) = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec).filter(|own| !own.support) else { continue };
+        let grants_more = skills.gem_for_effect(&gem.gem_id, &own.id).is_some_and(|info| info.additional_granted_effect_id.is_some() || !info.further_granted_effect_ids.is_empty());
+        let summons = !own.minion_list.is_empty() || own.name.starts_with("Spectre") || own.name.starts_with("Companion") || own.id.starts_with("RaiseSpectre");
+        if !summons && !grants_more {
+            (gem.skill_minion, gem.skill_minion_item_set, gem.skill_minion_skill) = (None, None, None);
+        }
+    }
 }
 
 /// The Calcs tab shows the choices of the main view. Only its group and skill can differ.

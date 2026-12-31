@@ -451,6 +451,12 @@ impl ReduxEngine {
     }
 
     /// The stats of the open build after each change, calculated in parallel. The open build stays as it is.
+    pub fn charm_slots(&self) -> Result<usize> {
+        let swaps = self.swap_base()?;
+        let build = swaps.build();
+        Ok(self.compile(build, self.tree_for_build(build), self.base_attrs_for(build)).charm_slots())
+    }
+
     pub fn numbers_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<SavedNumbers>>> {
         Ok(self.outputs_with(changes, full_dps)?.into_iter().map(|result| result.map(|(numbers, _)| numbers)).collect())
     }

@@ -102,8 +102,7 @@ impl Session {
             return 2;
         }
         let worn = self.build.active_item_set_ref().is_some_and(|set| set.weapon_set == 3);
-        let third = |line: &str| line.eq_ignore_ascii_case("You have an additional Weapon Set");
-        let granted = self.granting_lines().iter().any(|line| third(line.trim()));
+        let granted = self.granting_lines().iter().any(|line| redux_calc::adds_weapon_set(line));
         if worn || granted || self.active_points().sets[2] > 0 { 3 } else { 2 }
     }
 

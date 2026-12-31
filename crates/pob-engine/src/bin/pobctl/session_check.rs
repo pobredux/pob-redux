@@ -43,10 +43,11 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
     let preset = [("Items.weaponSet", "1"), ("Items.useSecondWeaponSet", "false")];
     all.retain(|key, value| {
         let folded = key.contains("/Calcs/Section[") || key.contains("/SocketIdURL[") && !value.starts_with("http");
-        !folded && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
+        let spelled = key.ends_with(".secondaryAscendClassId") || key.ends_with(".socketFilterDistance") || key.contains("/TradeSearchWeights") || key.ends_with("Skills.defaultGemQuality");
+        !folded && !spelled && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
     });
     // Taking a default choice away says the same as keeping it.
-    let usual = |key: &str, value: &str| key.contains("/Input[") && matches!((key.rsplit('.').next(), value), (Some("boolean"), "false") | (Some("number"), "0") | (Some("string"), ""));
+    let usual = |key: &str, value: &str| key.contains("/Input[") && matches!((key.rsplit('.').next(), value), (Some("boolean"), "false") | (Some("number"), "0") | (Some("string"), "")) || key.contains("/Input[enemyIsBoss]") && value == "Pinnacle";
     let unsaid: Vec<String> = all.iter().filter(|(key, value)| usual(key, value)).filter_map(|(key, _)| Some(key.rsplit_once('.')?.0.to_string())).collect();
     all.retain(|key, _| !unsaid.iter().any(|own| key == own || key.starts_with(&format!("{own}."))));
     // PoB works out the defences of armour again when it reads an item.
@@ -73,6 +74,10 @@ fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>)
     for (key, text) in pob.iter().map(|entry| (entry, native)).chain(native.iter().map(|entry| (entry, pob))).filter(|((key, _), other)| !other.contains_key(*key)).map(|(entry, _)| entry) {
         let own = element(key);
         let (side, held, other) = if pob.contains_key(key) { ("PoB", pob, native) } else { ("native", native, pob) };
+        // PoB writes the first minion of a skill once a calculation reached it.
+        if side == "PoB" && key.contains(".skillMinion") {
+            continue;
+        }
         if own != *key && other.contains_key(&own) {
             out.push(format!("{}: only {side} has {} = {text}", short(&own), &key[own.len()..]));
         } else if own == *key && !alone.iter().any(|above| own.starts_with(&format!("{above}/"))) {
@@ -167,6 +172,8 @@ impl Pair {
             let method = call[0].as_str().unwrap_or_default();
             let params = if call[1].is_array() { json!({}) } else { call[1].clone() };
             let theirs = self.pob.call(method, params.clone());
+            // PoB takes an item off after the calculation that still counted it.
+            self.pob.eval("local build = main.modes.BUILD; build.buildFlag = true; runCallback('OnFrame'); return true")?;
             let ours = self.session.borrow_mut().call(method, &params);
             let mut found = Vec::new();
             match (&theirs, &ours) {

@@ -37,6 +37,8 @@ pub struct Session {
     unsaved: bool,
     attribute: redux_core::spec::AttributeChoice,
     refit: Refit,
+    /// The charm slots each item set last had.
+    charm_limits: rustc_hash::FxHashMap<u32, u32>,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -74,6 +76,7 @@ impl Session {
             unsaved: false,
             attribute: redux_core::spec::AttributeChoice::Str,
             refit: Refit::InUse,
+            charm_limits: Default::default(),
             undo: Vec::new(),
             redo: Vec::new(),
         };
@@ -162,7 +165,8 @@ impl Session {
         if self.build.level != level {
             self.follow_from(before);
         }
-        self.engine.set_build(self.build.clone())
+        self.engine.set_build(self.build.clone())?;
+        self.drop_charms()
     }
 
     fn follow_from(&mut self, before: &Build) {
@@ -172,6 +176,7 @@ impl Session {
         let mut calcs_group = calcs_input(build, "skill_number").map_or(0, |n| (n as usize).saturating_sub(1));
         redux_calc::after_edit(build, &mut calcs_group, self.refit, tree, bases, self.engine.skills());
         set_calcs_group(build, calcs_group);
+        calcs::settle_minions(build, self.engine.skills());
         calcs::follow_main_view(build);
         calcs::show_gods(build);
         tree::drop_lost_choices(build, before, tree);
