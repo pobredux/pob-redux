@@ -68,7 +68,7 @@ const FORM_ERROR: &str = "only a Talisman's default attack has forms to choose";
 
 
 /// The gems of a group with their places. An imbued support is no gem in a socket.
-fn socketed(gems: &[Gem]) -> impl Iterator<Item = (usize, &Gem)> {
+pub(super) fn socketed(gems: &[Gem]) -> impl Iterator<Item = (usize, &Gem)> {
     gems.iter().enumerate().filter(|(_, gem)| !gem.imbued)
 }
 

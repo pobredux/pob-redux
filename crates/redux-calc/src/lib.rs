@@ -32,9 +32,9 @@ pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multipl
 mod mercenary;
 mod minion;
 pub use gem_level::GemParts;
-pub use env::{cluster_passives, engulfs_in_darkness, CalcedBase, EnemyConfig, SkillInput};
+pub use env::{cluster_links, cluster_passives, engulfs_in_darkness, CalcedBase, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
-pub use granted::{active_skills_of, adds_weapon_set, after_edit, number_groups, off_hands_that_leave, shown_name, Refit};
+pub use granted::{active_skills_of, adds_weapon_set, after_edit, drop_orphans, number_groups, off_hands_that_leave, shown_name, Refit};
 pub use item_swap::{ItemChange, SwapBase};
 pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;

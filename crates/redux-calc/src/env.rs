@@ -4757,7 +4757,7 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
     }
 }
 
-pub(crate) fn cluster_links(
+pub fn cluster_links(
     build: &Build,
     tree: &PassiveTree,
     bases: Option<&ItemBaseIndex>,

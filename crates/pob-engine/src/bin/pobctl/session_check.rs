@@ -22,6 +22,7 @@ pub struct Opts {
     pub sidebar: bool,
     pub only: Vec<String>,
     pub keep: Option<std::path::PathBuf>,
+    pub data: Option<std::path::PathBuf>,
 }
 
 /// PoB and a build that the native engine owns, given the same edits.
@@ -45,7 +46,7 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
     all.retain(|key, value| {
         let folded = key.contains("/Calcs/Section[") || key.contains("/SocketIdURL[") && !value.starts_with("http");
         let spelled = key.ends_with(".secondaryAscendClassId") || key.ends_with(".socketFilterDistance") || key.contains("/TradeSearchWeights") || key.ends_with("Skills.defaultGemQuality") || key.ends_with(".skillMinionItemSetCalcs");
-        !folded && !spelled && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
+        !folded && !spelled && !key.ends_with(".skillMinionCalcs") && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
     });
     // Taking a default choice away says the same as keeping it.
     let usual = |key: &str, value: &str| key.contains("/Input[") && matches!((key.rsplit('.').next(), value), (Some("boolean"), "false") | (Some("number"), "0") | (Some("string"), "")) || key.contains("/Input[enemyIsBoss]") && value == "Pinnacle";
@@ -65,6 +66,16 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
     all.retain(|key, _| !middle.iter().any(|own| key == own || key.starts_with(&format!("{own}."))));
     let empty: Vec<String> = all.keys().filter(|key| !key.contains('.') && unset(key, &all)).cloned().collect();
     all.retain(|key, _| !ours(key) && !empty.iter().any(|slot| key == slot || key.starts_with(&format!("{slot}."))));
+    // A choice of attribute for a passive that is not taken counts for nothing.
+    let taken: BTreeMap<String, Vec<String>> = all.iter().filter(|(key, _)| key.contains("/Tree/Spec#") && key.ends_with(".nodes")).map(|(key, nodes)| (key.replace(".nodes", "/"), nodes.split(',').map(String::from).collect())).collect();
+    for (key, nodes) in all.iter_mut().filter(|(key, _)| key.contains("/Overrides/AttributeOverride.")) {
+        let Some((_, taken)) = taken.iter().find(|(spec, _)| key.starts_with(spec.as_str())) else { continue };
+        *nodes = nodes.split(',').filter(|id| taken.iter().any(|own| own == id)).collect::<Vec<_>>().join(",");
+    }
+    all.retain(|key, nodes| !(nodes.is_empty() && key.contains("/Overrides/AttributeOverride.")));
+    if !all.keys().any(|key| key.contains("LevellingPath/")) {
+        all.retain(|key, _| !key.contains("LevellingPath"));
+    }
     Ok(all)
 }
 
@@ -120,6 +131,8 @@ impl Pair {
     }
 
     fn open(&self, xml: &str) -> Result<(), Error> {
+        // The bridge keeps the ignored findings of the build before.
+        self.pob.eval("local own = main and main.modes and main.modes.BUILD if own then own.__reduxIgnored = nil end")?;
         self.pob.call("load_build_xml", json!({ "xml": xml }))?;
         self.pob.call("load_build_xml", json!({ "xml": xml }))?;
         self.session.borrow_mut().call("load_build_xml", &json!({ "xml": xml })).map_err(failed)?;
@@ -205,6 +218,9 @@ impl Pair {
             let Some(call) = self.next_edit(roll, &o.only)? else { break };
             let method = call[0].as_str().unwrap_or_default();
             let params = if call[1].is_array() { json!({}) } else { call[1].clone() };
+            if let Some(folder) = &self.keep {
+                std::fs::write(folder.join(format!("edit-{step}.txt")), format!("{method} {params}"))?;
+            }
             let theirs = self.pob.call(method, params.clone());
             // PoB takes an item off after the calculation that still counted it.
             self.pob.eval("local build = main.modes.BUILD; build.buildFlag = true; runCallback('OnFrame'); return true")?;
@@ -223,7 +239,14 @@ impl Pair {
             out.extend(found.into_iter().map(|at| format!("{step} {method}: {at}")));
             let differing = self.difference()?;
             if !differing.is_empty() {
+                if let Some(folder) = &self.keep {
+                    std::fs::copy(folder.join("pob.xml"), folder.join("pob-differs.xml"))?;
+                    std::fs::copy(folder.join("native.xml"), folder.join("native-differs.xml"))?;
+                }
                 out.extend(differing.iter().take(6).map(|at| format!("{step} {method} {params}: {at}")));
+                self.open(&self.pob_xml()?)?;
+            } else if method == "import_tree_url" {
+                // PoB keeps marks of the tree before a link, and a click on them does nothing.
                 self.open(&self.pob_xml()?)?;
             }
             if o.sidebar {
@@ -249,7 +272,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
         pob.call("idle_step", json!({ "hold": true }))?;
         pob.call("fixed_routes", json!({ "on": true }))?;
         let game = if pob.call("build_rev", Value::Null)?.result["game"] == "poe2" { Game::Poe2 } else { Game::Poe1 };
-        let engine = ReduxEngine::boot_from_pob_root(game, &cfg.pob_root).map_err(failed)?;
+        let engine = o.data.as_ref().map_or_else(|| ReduxEngine::boot_from_pob_root(game, &cfg.pob_root), |own| ReduxEngine::boot_from_data_files(game, own)).map_err(failed)?;
         Ok(Pair { keep: o.keep.clone(), pob, session: RefCell::new(Session::new(engine).map_err(failed)?) })
     };
     each_stage(&stages, o.stages.jobs, boot, |pair, stage| pair.check(stage, &corpus_dir, &o))

@@ -60,6 +60,18 @@ fn is_ours(source: &str) -> bool {
     source == DEFAULT_ATTACK || source.starts_with("Item:") || source.starts_with("Tree:")
 }
 
+/// Endings of a trigger line that PoB does not read.
+const POE1_UNREAD: [&str; 8] = [
+    "when you use a Socketed Skill",
+    "Damage, ignoring Curse Limit",
+    "when you Cast a Curse Spell",
+    "when you use a Flask",
+    "when you cast an Elemental Spell",
+    "when an enemy dies while Ignited by you",
+    "seconds in sequence",
+    "with a 0.25 second cooldown",
+];
+
 fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
     if game == Game::Poe2 {
         // A line with a skill's older name grants nothing in PoB.
@@ -74,6 +86,9 @@ fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Opt
     }
     let known = text.strip_prefix("Grants Level ").map(|rest| rest.strip_suffix(" Skill").unwrap_or(rest));
     let Some(granted) = known else {
+        if POE1_UNREAD.iter().any(|end| text.ends_with(end)) {
+            return None;
+        }
         return poe1_triggered_skill(text, skills);
     };
     let (level, name) = granted.split_once(' ')?;
@@ -160,7 +175,8 @@ fn grants(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>, skil
         }
     }
     let is_slot = |slot: &str| SLOTS.contains(&slot) || slot.starts_with("Jewel ") || slot.contains(" Socket ") || slot.starts_with("Flask") || slot.starts_with("Charm") || slot.starts_with("Graft");
-    for (slot, item) in worn_items(build).into_iter().filter(|(slot, _)| is_slot(slot)) {
+    let sets = weapon_sets(build, tree);
+    for (slot, item) in worn_items(build).into_iter().filter(|(slot, _)| is_slot(slot) && weapon_set_of(slot).is_none_or(|set| set <= sets)) {
         let source = format!("Item:{}:{}", item.id, shown_name(item));
         for line in item.all_mod_lines() {
             if game == Game::Poe1 && !wears_enough(build, &line.text) {
@@ -364,7 +380,7 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &Pass
     let has_source = |group: &SocketGroup| {
         let Some(source) = group.source.as_deref().filter(|source| is_ours(source)) else { return true };
         if let Some(node) = source.strip_prefix("Tree:") {
-            return !granted.iter().any(|grant| grant.source == source) && node.parse().is_ok_and(|node: NodeId| passives.contains(&node));
+            return game == Game::Poe1 && !granted.iter().any(|grant| grant.source == source) && node.parse().is_ok_and(|node: NodeId| passives.contains(&node));
         }
         if game == Game::Poe2 && source.starts_with("Item:") {
             return false;
@@ -437,6 +453,16 @@ pub fn after_edit(
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
 ) {
+    drop_orphans(build, tree, bases);
+    regrant(build, calcs_group, refit == Refit::Opened, tree, bases, skills);
+    number_groups(build);
+    if build.game == Game::Poe2 {
+        fit_weapon_sets(build, refit, tree, bases, skills);
+    }
+}
+
+/// Takes the passives of the open tree away that nothing connects.
+pub fn drop_orphans(build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
     if let Cow::Owned(changed) = without_orphans(build, Some(tree)) {
         *build = changed;
     }
@@ -448,11 +474,6 @@ pub fn after_edit(
             // Passives of a cluster jewel, from 65536 on, go with the jewel.
             spec.allocated.retain(|id| supported.contains(id) || *id < 1 << 16 && tree.node_by_id(*id).is_none());
         }
-    }
-    regrant(build, calcs_group, refit == Refit::Opened, tree, bases, skills);
-    number_groups(build);
-    if build.game == Game::Poe2 {
-        fit_weapon_sets(build, refit, tree, bases, skills);
     }
 }
 
@@ -480,8 +501,11 @@ fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: O
             .collect();
         let mut changed = false;
         for (group, valid) in own.groups.iter_mut().zip(&fits) {
-            let Some(valid) = valid else { continue };
             let asked = refit == Refit::Every || refit == Refit::Group(group.id);
+            if refit == Refit::Group(group.id) && group.enabled {
+                known.fill(true);
+            }
+            let Some(valid) = valid else { continue };
             if asked || valid.get(in_use as usize - 1) == Some(&false) {
                 known.fill(true);
             }

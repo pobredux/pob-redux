@@ -104,6 +104,8 @@ fn plain_name(name: &str) -> String {
     name.chars().filter(|c| !matches!(c, ' ' | '\t' | '_' | '-')).collect::<String>().to_ascii_lowercase()
 }
 
+const WEAPONS_WITHOUT_ATTACKS: [&str; 5] = ["Wand", "Staff", "Sceptre", "Trap", "Fishing Rod"];
+
 impl Session {
     fn slot_list(&self) -> Vec<Slot> {
         let (game, mut out) = (self.game(), Vec::new());
@@ -221,8 +223,7 @@ impl Session {
             let belt = self.build.items.get(&self.held("Belt"));
             return own || (life || mana) && belt.is_some_and(|belt| belt.all_mod_lines().any(|line| either(line.text.trim())));
         }
-        let sub_type = base.sub_type.as_deref().unwrap_or_default();
-        if class == kind || poe2 && sub_type.strip_prefix("Transcendent ") == Some(kind) {
+        if class == kind || class == "Transcendent Limb" && base.name.ends_with(kind) {
             return true;
         }
         if let Some((holder, _)) = slot.split_once(" Jewel Socket ") {
@@ -233,7 +234,7 @@ impl Session {
             });
         }
         if slot.contains("Abyssal Socket") {
-            return class == "Jewel" && sub_type == "Abyss";
+            return class == "Jewel" && base.name.ends_with(" Eye Jewel");
         }
         if class == "Viscera" {
             return base.tags.iter().any(|tag| *tag == format!("viscera_{}", slot.to_ascii_lowercase()));
@@ -242,8 +243,7 @@ impl Session {
             return kind == "Flask";
         }
         if slot.starts_with("Weapon 1") {
-            let tagged = |tag: &str| base.tags.iter().any(|own| own == tag);
-            return if poe2 { tagged("onehand") || tagged("twohand") } else { base.attack_rate.is_some() };
+            return base.attack_rate.is_some() || poe2 && WEAPONS_WITHOUT_ATTACKS.contains(&class);
         }
         let Some(hand) = slot.strip_prefix("Weapon 2") else { return false };
         let main = format!("Weapon 1{hand}");
@@ -259,16 +259,15 @@ impl Session {
     fn jewel_fits(&self, item: &Item, base: &ItemBaseDef, node: NodeId) -> bool {
         let Some(socket) = self.tree().node_by_id(node) else { return false };
         let special = item.rarity.is_unique();
-        let sub_type = base.sub_type.as_deref().unwrap_or_default();
-        let (charm, for_charms) = (sub_type == "Charm", socket.name == "Charm Socket");
+        let (charm, for_charms) = (base.name.ends_with(" Charm"), socket.name == "Charm Socket");
         if self.game() == Game::Poe2 {
-            return !(special && ITEM_GRANTED_SOCKETS.contains(&node)) && !(socket.contains_jewel_socket && (special || !sub_type.is_empty()));
+            return !(special && ITEM_GRANTED_SOCKETS.contains(&node)) && !(socket.contains_jewel_socket && (special || base.name.starts_with("Time")));
         }
         if charm || for_charms {
             return charm && for_charms;
         }
         let size = socket.expansion_jewel.map(|own| own.size);
-        if sub_type == "Blightcore" {
+        if base.name == "Mycelium Core" {
             return size == Some(2);
         }
         let cluster = ["Small", "Medium", "Large"].iter().position(|own| base.name == format!("{own} Cluster Jewel"));
@@ -451,7 +450,13 @@ fn delete_item(session: &mut Session, params: &Value) -> Result<Value> {
     let id = whole(&params["itemId"]).filter(|id| session.build.items.contains_key(id)).ok_or_else(|| failed("unknown item id"))?;
     session.gear_edit(|own| {
         own.build.item_sets.iter_mut().for_each(|set| set.slots.retain(|_, held| *held != id));
-        own.build.specs.iter_mut().for_each(|spec| spec.jewel_sockets.retain(|_, held| *held != id));
+        let active = own.active_spec_index();
+        for (index, spec) in own.build.specs.iter_mut().enumerate() {
+            // PoB gives the socket's own passive back with the jewel in the trees that are not shown.
+            let sockets: Vec<u32> = spec.jewel_sockets.iter().filter(|(_, held)| **held == id && index != active).map(|(socket, _)| *socket).collect();
+            spec.allocated.retain(|passive| !sockets.contains(passive));
+            spec.jewel_sockets.retain(|_, held| *held != id);
+        }
         own.build.item_order.retain(|held| *held != id);
         own.build.items.remove(&id);
     })?;

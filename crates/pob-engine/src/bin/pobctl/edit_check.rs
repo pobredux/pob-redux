@@ -111,7 +111,7 @@ fn attribute<'a>(line: &'a str, name: &str) -> Option<&'a str> {
 
 /// A saved build without the groups PoB drops and adds again to show a mechanic, and with the main skill counted without them.
 pub fn without_mechanics(xml: &str) -> String {
-    let active = xml.lines().find(|line| line.contains("<Skills ")).and_then(|line| attribute(line, "activeSkillSet"));
+    let active = xml.lines().find(|line| line.contains("<Skills ") && line.contains(" activeSkillSet=")).and_then(|line| attribute(line, "activeSkillSet"));
     let (mut kept, mut in_active, mut dropping, mut groups, mut left_out) = (Vec::new(), false, false, 0, Vec::new());
     for line in xml.lines() {
         if line.contains("<SkillSet ") {

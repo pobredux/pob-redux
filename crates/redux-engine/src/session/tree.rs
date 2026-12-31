@@ -73,19 +73,17 @@ pub(super) fn name_class(build: &mut Build, tree: &PassiveTree) {
     }
 }
 
-/// A passive that lost its route loses the choice made for it, as one the player removes does.
-pub(super) fn drop_lost_choices(build: &mut Build, before: &Build, tree: &PassiveTree) {
+/// A passive that lost its route loses its mastery and its weapon set. An attribute stays chosen for when it comes back.
+pub(super) fn drop_lost_choices(build: &mut Build, before: &Build) {
     let index = build.active_spec.saturating_sub(1);
-    let Some((spec, old)) = build.specs.get_mut(index).zip(before.specs.get(index)) else { return };
+    let same_tree = |(new, old): &(&mut PassiveSpec, &PassiveSpec)| new.tree_version == old.tree_version;
+    let Some((spec, old)) = build.specs.get_mut(index).zip(before.specs.get(index)).filter(same_tree) else { return };
     for id in old.allocated.iter().filter(|id| !spec.allocated.contains(id)) {
         spec.mastery_effects.remove(id);
         spec.variant_overrides.remove(id);
         spec.weapon_set_nodes.iter_mut().for_each(|set| {
             set.remove(id);
         });
-        if tree.node_by_id(*id).is_some_and(|node| node.traits.attribute) {
-            spec.attribute_overrides.remove(id);
-        }
     }
 }
 
@@ -108,7 +106,7 @@ fn blocks_weapon_sets(node: &Node) -> bool {
     matches!(node.kind, NodeKind::Keystone | NodeKind::Socket) || node.contains_jewel_socket
 }
 
-fn ascendancy_start(tree: &PassiveTree, key: &str) -> Option<NodeId> {
+pub(super) fn ascendancy_start(tree: &PassiveTree, key: &str) -> Option<NodeId> {
     let own = |node: &&Node| node.kind == NodeKind::AscendancyStart && node.ascendancy.as_deref() == Some(key);
     tree.nodes().iter().find(own).map(|node| node.id)
 }
@@ -144,11 +142,11 @@ impl Session {
         self.build.specs.get_mut(index).ok_or_else(|| failed("this build has no passive tree"))
     }
 
-    fn has(&self, id: NodeId) -> bool {
+    pub(super) fn has(&self, id: NodeId) -> bool {
         self.build.active_spec_ref().is_some_and(|spec| spec.allocated.contains(&id))
     }
 
-    fn mode_of(&self, id: NodeId) -> u8 {
+    pub(super) fn mode_of(&self, id: NodeId) -> u8 {
         let sets = self.build.active_spec_ref().map(|spec| &spec.weapon_set_nodes);
         sets.and_then(|sets| sets.iter().position(|set| set.contains(&id))).map_or(0, |set| set as u8 + 1)
     }
@@ -176,7 +174,7 @@ impl Session {
         Ok(self.tree_state())
     }
 
-    fn add_tree_step(&mut self) {
+    pub(super) fn add_tree_step(&mut self) {
         let index = self.active_spec_index();
         if let Some((history, spec)) = self.trees.get_mut(index).zip(self.build.specs.get(index)) {
             history.add(spec);

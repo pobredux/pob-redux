@@ -173,6 +173,7 @@ impl Session {
         self.charm_limits.clear();
         self.companion = Default::default();
         take_mains(&mut self.build);
+        super::path::take_paths(&mut self.build);
         self.undo.clear();
         self.redo.clear();
         self.name_gems();

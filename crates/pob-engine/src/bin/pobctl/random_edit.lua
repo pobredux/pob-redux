@@ -101,6 +101,51 @@ local edits = {
 	function() local id = pick(itemsTab.itemOrderList) if id then return { "delete_item", { itemId = id } } end end,
 	function() return { "set_weapon_set", { set = roll(2) } } end,
 	function() return { "set_weapon_set", { set = roll(2) } } end,
+	function() if __bridge and build.acts then return { "start_levelling_path", {} } end end,
+	function() return { "record_path_refunds", { on = roll(2) == 1 } } end,
+	function() if build.acts and roll(4) == 1 then return { "delete_levelling_path", {} } end end,
+	function()
+		local path = build.spec.__reduxPath
+		if path and path[2] then return { "path_take_next", { id = path[roll(#path)].id, after = roll(#path) - 1 } } end
+	end,
+	function()
+		local order = {}
+		for g, group in ipairs(groups) do
+			for i in ipairs(group.gemList) do if roll(4) == 1 then table.insert(order, roll(#order + 1), { group = g, gem = i }) end end
+		end
+		return { "set_gem_order", { order = order } }
+	end,
+	function()
+		local version = treeVersionList[#treeVersionList + 1 - roll(4)]
+		local tree = main:LoadTree(version)
+		for _, spec in ipairs(build.treeTab.specList) do
+			local class = spec.tree.classes[spec.curClassId]
+			if tree.classIntegerIdMap and not tree.classIntegerIdMap[class.integerId] then return end
+		end
+		return { "convert_tree", { version = version, replace = roll(2) == 1, all = roll(4) == 1 } }
+	end,
+	function()
+		-- PoB's links hold two bits for each ascendancy, and lose the choice of a PoE2 passive.
+		local spec = build.treeTab.specList[roll(#build.treeTab.specList)]
+		if build.acts or spec.curAscendClassId > 3 then return end
+		for _, own in ipairs({ spec, build.spec }) do
+			for _, node in pairs(own.allocNodes) do if node.isBloodline then return end end
+		end
+		return { "import_tree_url", { url = spec:EncodeURL("https://www.pathofexile.com/passive-skill-tree/") } }
+	end,
+	function()
+		local kinds = { "partyMemberStats", "auras", "curses", "warcries", "links", "enemyConditions", "enemyMods" }
+		return { "set_party_text", { kind = kinds[roll(7)], text = roll(3) == 1 and "" or "--- Curse Limit ---\n" .. roll(3) .. "\nA <b> & 'c' \"d\"" } }
+	end,
+	function() if roll(4) == 1 then return { "party_clear", {} } end end,
+	function()
+		local ids = {}
+		for id in pairs(build.data.minions) do ids[#ids + 1] = id end
+		table.sort(ids)
+		return { "set_minion_library", { kind = roll(2) == 1 and "beast" or "spectre", ids = { ids[roll(#ids)], ids[roll(#ids)], "none" } } }
+	end,
+	function() return { "ignore_finding", { id = "gem:" .. roll(3), severity = ({ "high", "medium", "low" })[roll(3)] } } end,
+	function() return { "restore_finding", { id = "gem:" .. roll(3) } } end,
 	function() if groups[1] then return { "paste_socket_group", { text = __bridge.copy_socket_group({ index = roll(#groups) }).text } } end end,
 	function() local g = group(1) if g then return { "optimise_sockets", { index = g } } end end,
 	function() return { "set_gem_levels", { level = roll(100), raise = roll(2) == 1 } } end,
@@ -130,8 +175,8 @@ local edits = {
 		local id = pick(sorted(spec.nodes, function(node) return node.type == "Mastery" and node.masteryEffects and (node.alloc or node.path and #node.path <= 3) end))
 		if id and spec.nodes[id].masteryEffects[1] then return { "select_mastery", { id = id, effect = pick(spec.nodes[id].masteryEffects).effect } } end
 	end,
-	function() return { "tree_undo" } end,
-	function() return { "tree_undo" } end,
+	function() if build.spec.undo[2] then return { "tree_undo" } end end,
+	function() if build.spec.undo[2] then return { "tree_undo" } end end,
 	function() return { "tree_redo" } end,
 	function() return { "tree_redo" } end,
 	function() return { "set_level", { level = roll(100) } } end,

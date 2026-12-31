@@ -6,10 +6,13 @@ mod config;
 mod file;
 mod gear;
 mod gem_sheet;
+mod party;
+mod path;
 mod progress;
 mod sets;
 mod skills;
 mod tree;
+mod tree_version;
 mod tree_view;
 
 use std::path::PathBuf;
@@ -26,7 +29,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, config::METHODS, sets::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -39,6 +42,7 @@ pub struct Session {
     unsaved: bool,
     attribute: redux_core::spec::AttributeChoice,
     refit: Refit,
+    keeps_refunds: bool,
     companion: companion::Companion,
     /// The charm slots each item set last had.
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
@@ -79,6 +83,7 @@ impl Session {
             unsaved: false,
             attribute: redux_core::spec::AttributeChoice::Str,
             refit: Refit::InUse,
+            keeps_refunds: false,
             charm_limits: Default::default(),
             companion: Default::default(),
             undo: Vec::new(),
@@ -106,7 +111,11 @@ impl Session {
 
     /// What a read command answers now. Null when no native read answers it yet.
     fn answer(&mut self, method: &str) -> Value {
-        self.call(method, &Value::Null).unwrap_or(Value::Null)
+        self.answer_with(method, &Value::Null)
+    }
+
+    fn answer_with(&mut self, method: &str, params: &Value) -> Value {
+        self.call(method, params).unwrap_or(Value::Null)
     }
 
     pub fn engine(&self) -> &ReduxEngine {
@@ -174,9 +183,12 @@ impl Session {
         if self.build.level != level {
             self.follow_from(before);
         }
+        self.follow_path()?;
         self.engine.set_build(self.build.clone())?;
         self.drop_charms()?;
-        self.settle_reactions()
+        self.settle_reactions()?;
+        path::put_paths(&mut self.build);
+        Ok(())
     }
 
     fn follow_from(&mut self, before: &Build) {
@@ -193,7 +205,7 @@ impl Session {
         calcs::settle_main_choice(build, self.engine.skills());
         calcs::follow_main_view(build);
         calcs::show_gods(build);
-        tree::drop_lost_choices(build, before, tree);
+        tree::drop_lost_choices(build, before);
         tree::name_class(build, tree);
     }
 
