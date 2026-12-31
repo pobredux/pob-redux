@@ -444,8 +444,9 @@ app remembers which are collapsed. To move a panel, drag its header, or focus th
   gives it. A reward with a choice (the tattoos, Venom Draught, the Clan Relics and others) opens the
   same option menu as a choose-one node; right-click a taken one to change its choice. Importing a character
   takes the rewards and choices it earned, and a Build Planner stage takes the ones without a choice that its
-  level has reached. A new build starts with none. **Reset** keeps the rewards. Trees before 1.0 have no such
-  nodes, and Config has no quest reward options, as in PoB: convert the tree to 1.0 to add the rewards.
+  level has reached. A new build or tree starts with none, unless a default is set in Config > **Campaign rewards**,
+  which also lists them all in one place. **Reset** keeps the rewards. Trees before 1.0 have no such
+  nodes: convert the tree to 1.0 to add the rewards.
 - Prospero's Coin sockets (PoE2 Assassin): two coin sockets sit under Prospero's Blade, as in the game. They
   light up once the Blade is allocated. Click one to pick a coin from the build's items, remove the one in it,
   or go to Items to add one; hovering shows the socketed coin. They are the Items view's Prospero's Coin slots.
@@ -622,6 +623,12 @@ hold Shift and turn the wheel.
 The config set dropdown and its menu, "Filter options…" (Ctrl+F), **Relevant only**, and PoB's options such as
 enemy, charges and conditions. **Custom Modifiers** holds mod groups with **Browse…** for a mod
 browser and **Add mod group**.
+
+In PoE2 the **Campaign rewards** card lists every campaign reward of the open tree, the same nodes that sit around the
+class start. Tick a reward, or pick an option for one with a choice. **Take all** takes the rest, with the first option
+where none is picked; **Take none** clears them. **Start new builds with these** saves the current rewards and choices as
+the default for every new build and new tree; it is an app setting, not part of the build. **Use my default** puts
+the saved set on the open tree. Builds you open or import keep their own rewards.
 
 In PoE2 the General section has three checkboxes for optional passive points. **Martyr of the First Edict**
 (`martyrPassivePoint`, on by default) counts 1 more point towards the maximum and the Auto level from level 65.

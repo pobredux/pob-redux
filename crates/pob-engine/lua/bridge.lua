@@ -1004,6 +1004,15 @@ M.new_build = function(p)
 	if classId ~= nil or ascendClassId ~= nil or secondaryId ~= nil then
 		M.select_class({ classId = classId, ascendClassId = ascendClassId, secondaryAscendClassId = secondaryId, resetTree = true })
 	end
+	if not p.withoutRewards and M._rewards.start(build.spec) then
+		build.spec:ResetUndo()
+		local unsaved = build.unsaved
+		refresh()
+		if not unsaved then
+			build:ResetModFlags()
+			frame()
+		end
+	end
 	if p.level ~= nil then
 		local lvl = tonumber(p.level)
 		if lvl then
@@ -5067,6 +5076,7 @@ function setUtil.apply(ops)
 			t.spec = new("PassiveSpec"):PassiveSpec(build, build.spec.treeVersion)
 			t.spec:SelectClass(build.spec.curClassId)
 			t.spec:SelectAscendClass(build.spec.curAscendClassId)
+			if M._rewards.start(t.spec) then t.spec:ResetUndo() end
 			table.insert(tt.specList, t.spec)
 		end
 		if t.title ~= (t.spec.title or "Default") then t.spec.title = t.title end
@@ -12829,7 +12839,7 @@ end
 function plannerUtil.importAll(parts, buildName)
 	-- finish the unique-DB parse up front; gear import reads it
 	while itemUtil.stepItemDb() do end
-	M.new_build({ name = buildName })
+	M.new_build({ name = buildName, withoutRewards = true })
 	local multi = #parts > 1
 	local issues, missing, missingSkills, hints, seen = {}, {}, {}, {}, {}
 	local function once(list, key, value)
@@ -13240,6 +13250,104 @@ function plannerUtil.allocCampaignRewards(spec, level)
 			spec.allocNodes[node.id] = node
 		end
 	end
+end
+
+M._rewards = {}
+
+function M._rewards.list(spec)
+	local out = {}
+	for _, reward in ipairs(spec.tree.campaignRewards or {}) do out[#out + 1] = reward end
+	table.sort(out, function(a, b)
+		local function rank(r)
+			local act = table.concat(r.reminderText or {}, " "):match("Unlocked in Act (%d+)")
+			return tonumber(act) or 99
+		end
+		local x, y = rank(a), rank(b)
+		if x ~= y then return x < y end
+		if a.dn ~= b.dn then return a.dn < b.dn end
+		return a.id < b.id
+	end)
+	return out
+end
+
+function M._rewards.effect(spec, id)
+	local chosen = spec.hashOverrides[id]
+	return chosen and chosen.variantEffectId
+end
+
+-- "id" or "id:effectId" per taken reward. A leading "all" also takes rewards that a later tree adds.
+function M._rewards.read(spec)
+	local parts, list = {}, M._rewards.list(spec)
+	for _, reward in ipairs(list) do
+		local node = spec.allocNodes[reward.id]
+		local effect = M._rewards.effect(spec, reward.id)
+		if node then parts[#parts + 1] = reward.id .. (effect and ":" .. effect or "") end
+	end
+	if #list > 0 and #parts == #list then table.insert(parts, 1, "all") end
+	return table.concat(parts, " ")
+end
+
+function M._rewards.write(spec, text)
+	local want, all = {}, false
+	for token in text:gmatch("%S+") do
+		local id, effect = token:match("^(%d+):?(%d*)$")
+		if token == "all" then all = true
+		elseif id then want[tonumber(id)] = tonumber(effect) or 0
+		else error("unknown campaign reward " .. token, 0) end
+	end
+	for _, reward in ipairs(M._rewards.list(spec)) do
+		local node, effect = spec.nodes[reward.id], want[reward.id] or (all and 0) or nil
+		if node and not effect then
+			if node.alloc then spec:DeallocSingleNode(node) end
+		elseif node then
+			if reward.options then
+				if effect == 0 then effect = node.alloc and M._rewards.effect(spec, reward.id) or reward.options[1].effectId end
+				if not spec:SwitchVariantNode(reward.id, effect) then spec:SwitchVariantNode(reward.id, reward.options[1].effectId) end
+			end
+			node.alloc, node.allocMode = true, 0
+			spec.allocNodes[reward.id] = node
+		end
+	end
+	spec:BuildAllDependsAndPaths()
+end
+
+function M._rewards.start(spec)
+	local text = main.campaignRewards
+	if not text or text == "" or not spec.tree.campaignRewards then return false end
+	M._rewards.write(spec, text)
+	return true
+end
+
+M.get_campaign_rewards = function()
+	ensureBuild()
+	local spec, rewards = build.spec, array({})
+	for _, reward in ipairs(M._rewards.list(spec)) do
+		local node, options = spec.allocNodes[reward.id], array({})
+		for _, o in ipairs(reward.options or {}) do
+			options[#options + 1] = { effect = o.effectId, name = opt(o.name), stats = strArray(o.stats or o.sd or {}) }
+		end
+		rewards[#rewards + 1] = {
+			id = reward.id,
+			name = reward.dn,
+			stats = strArray(reward.options and {} or reward.sd or {}),
+			source = strArray(reward.reminderText or {}),
+			options = options,
+			taken = node ~= nil,
+			effect = opt(node and M._rewards.effect(spec, reward.id)),
+		}
+	end
+	return { rewards = rewards, taken = M._rewards.read(spec) }
+end
+
+M.set_campaign_rewards = function(p)
+	ensureBuild()
+	if not p or type(p.taken) ~= "string" then error("params.taken is required", 0) end
+	local spec = build.spec
+	if not spec.tree.campaignRewards then error("this tree has no campaign rewards; convert it to the latest version first", 0) end
+	M._rewards.write(spec, p.taken)
+	spec:AddUndoState()
+	refresh()
+	return M.get_campaign_rewards()
 end
 
 M._questFlags = {
@@ -17544,6 +17652,7 @@ local appOptionKeys = {
 	defaultGemQuality = "number",
 	defaultCharLevel = "number",
 	defaultItemAffixQuality = "number",
+	campaignRewards = "string",
 }
 
 M.get_app_options = function()

@@ -2307,6 +2307,22 @@ export interface AppOptions {
   defaultGemQuality: number;
   defaultCharLevel: number;
   defaultItemAffixQuality: number;
+  campaignRewards: string | null;
+}
+
+export interface CampaignReward {
+  id: number;
+  name: string;
+  stats: string[];
+  source: string[];
+  options: { effect: number; name: string | null; stats: string[] }[];
+  taken: boolean;
+  effect: number | null;
+}
+
+export interface CampaignRewards {
+  rewards: CampaignReward[];
+  taken: string;
 }
 
 export interface GameBuildImportResult {
@@ -3125,6 +3141,8 @@ export const engine = {
   partySetExport: (enabled: boolean) => call<PartyState>("party_set_export", { enabled }),
   getAppOptions: () => call<{ options: AppOptions }>("get_app_options"),
   setAppOptions: (options: Partial<AppOptions>) => call<{ options: AppOptions }>("set_app_options", options),
+  getCampaignRewards: () => call<CampaignRewards>("get_campaign_rewards"),
+  setCampaignRewards: (taken: string) => call<CampaignRewards>("set_campaign_rewards", { taken }),
   getCustomMods: () => call<{ blocks: CustomModBlock[] }>("get_custom_mods"),
   setCustomModBlock: (index: number, patch: { title?: string; enabled?: boolean; text?: string }) =>
     call<{ blocks: CustomModBlock[] }>("set_custom_mod_block", { index, ...patch }),

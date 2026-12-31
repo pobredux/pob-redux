@@ -6,12 +6,13 @@
   import SetPicker from "$lib/components/SetPicker.svelte";
   import ConfigOptions from "./ConfigOptions.svelte";
   import ConfigCustomMods from "./ConfigCustomMods.svelte";
+  import ConfigRewards from "./ConfigRewards.svelte";
 
   let { section }: { section: string } = $props();
 
   data.use();
   const id = untrack(() => section);
-  const group = $derived(id === "controls" || id === "custom" ? null : data.groups().find((g) => g.key === id));
+  const group = $derived(id === "controls" || id === "custom" || id === "rewards" ? null : data.groups().find((g) => g.key === id));
 </script>
 
 {#if id === "controls"}
@@ -22,6 +23,8 @@
   <div class="sec scroll-hint" {@attach scrollHint}>
     {#if id === "custom"}
       <ConfigCustomMods />
+    {:else if id === "rewards"}
+      <ConfigRewards />
     {:else if group}
       <ConfigOptions items={group.items} />
     {:else if data.loaded}
