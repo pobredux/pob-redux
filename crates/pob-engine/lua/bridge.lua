@@ -11438,6 +11438,54 @@ M.trade_rates = function(p)
 	return { rates = next(rates) and rates or null, notice = opt(tq.controls.pbNotice.label) }
 end
 
+function itemUtil.weightGroup(body)
+	local search = type(body) == "string" and dkjson.decode(body)
+	for _, group in ipairs(type(search) == "table" and type(search.query) == "table" and search.query.stats or {}) do
+		if (group.type == "weight" or group.type == "weight2") and group.filters then return group, search end
+	end
+end
+
+-- PoB lists the weighted stats most useful first, so a search over the site's size limit loses its last ones.
+function itemUtil.liveTrim(live, body)
+	local limit = itemUtil.liveLimit
+	local group, search = itemUtil.weightGroup(limit and body)
+	if not group or #group.filters <= limit.weights then return body end
+	live.row.trimmed = { used = limit.weights, total = #group.filters }
+	local kept = array({})
+	for i = 1, limit.weights do kept[i] = group.filters[i] end
+	group.filters = kept
+	-- PoB's minimum is a share of the sum over every stat, which the kept ones cannot reach.
+	group.value = nil
+	return dkjson.encode(search)
+end
+
+-- A trimmed search has no minimum for PoB to adjust, so its first answer, best sums first, is the one to use.
+function itemUtil.liveSettle(live, body)
+	local response = dkjson.decode(body)
+	if type(response) ~= "table" or type(response.result) ~= "table" then return body end
+	if #response.result == 0 then
+		live.row.done, live.row.err = true, "No Matching Results Found"
+		return nil
+	end
+	response.total = math.max(live.requests.maxFetchPerSearch + 1, math.min(9999, tonumber(response.total) or 0))
+	return dkjson.encode(response)
+end
+
+-- True when the refused search goes out again with fewer weighted stats.
+function itemUtil.liveRefused(live, request, body)
+	local signIn = body:find("Logging in will increase this limit", 1, true) ~= nil
+	live.row.signIn = signIn
+	local group = itemUtil.weightGroup(request.sent)
+	local size = group and #group.filters or 0
+	if size <= 2 then
+		live.row.refusal = "complex"
+		return false
+	end
+	itemUtil.liveLimit = { weights = size <= 4 and size - 1 or math.floor(size / 2), signIn = signIn }
+	table.insert(live.requests.requestQueue.search, 1, request)
+	return true
+end
+
 -- Live results: PoB's TradeQuery queues its searches, and the host sends each one with the user's sign-in.
 function itemUtil.liveDrain(live)
 	local out = array({})
@@ -11446,7 +11494,9 @@ function itemUtil.liveDrain(live)
 			local request = table.remove(queue, 1)
 			itemUtil.liveId = (itemUtil.liveId or 0) + 1
 			live.pending[itemUtil.liveId] = request
-			out[#out + 1] = { id = itemUtil.liveId, kind = kind, url = request.url, body = opt(request.body) }
+			request.kind = kind
+			request.sent = kind == "search" and itemUtil.liveTrim(live, request.body) or request.body
+			out[#out + 1] = { id = itemUtil.liveId, kind = kind, url = request.url, body = opt(request.sent) }
 		end
 	end
 	return out
@@ -11603,11 +11653,15 @@ function itemUtil.liveState(live)
 		results = row.results or null,
 		unpriced = row.unpriced == true,
 		queryId = opt(row.queryId),
+		refusal = opt(row.refusal),
+		trimmed = opt(row.trimmed),
+		signInHelps = row.signIn == true or (row.trimmed ~= nil and itemUtil.liveLimit ~= nil and itemUtil.liveLimit.signIn),
 		equipSlot = opt(row.target.slot and row.target.slot.slotName),
 	}
 end
 
 -- `query` is a generated search, which PoB may repeat with adjusted weights; `url` prices a pasted trade link as it is.
+-- `fullSize` forgets the size limit an earlier search ran into; `similar` keeps the Trader's own listings for the slot.
 M.trade_results_start = function(p)
 	ensureBuild()
 	p = p or {}
@@ -11615,6 +11669,7 @@ M.trade_results_start = function(p)
 	if type(p.league) ~= "string" or p.league == "" then error("params.league is required", 0) end
 	local byUrl = type(p.url) == "string" and p.url ~= ""
 	if not byUrl and type(p.query) ~= "string" then error("params.query or params.url is required", 0) end
+	if p.fullSize then itemUtil.liveLimit = nil end
 	local tq = build.itemsTab.tradeQuery
 	tq.tradeQueryGenerator = itemUtil.tradeGenerator()
 	local realm = itemUtil.tradeRealm(p.realm)
@@ -11622,7 +11677,7 @@ M.trade_results_start = function(p)
 	local requests = tq.tradeQueryRequests
 	requests.requestQueue.search, requests.requestQueue.fetch = {}, {}
 	requests.maxFetchPerSearch = 10 * math.max(1, math.min(10, math.floor(tonumber(p.pages) or 2)))
-	local row = { key = target.key, target = target, done = false, sort = p.sort, byUrl = byUrl }
+	local row = { key = p.similar and "similar" or target.key, target = target, done = false, sort = p.sort, byUrl = byUrl }
 	local live = { tq = tq, requests = requests, weights = itemUtil.tradeWeights(p.statWeights), pending = {}, row = row }
 	itemUtil.live = live
 	local function finished(items, errMsg, query)
@@ -11631,7 +11686,10 @@ M.trade_results_start = function(p)
 	end
 	local ok, err
 	if byUrl then
-		ok, err = pcall(requests.SearchWithURL, requests, itemUtil.pobTradeUrl(p.url), finished)
+		local link = itemUtil.pobTradeUrl(p.url)
+		-- PoE2's PoB encodes the league again without decoding it first.
+		if IS_POE2 then link = link:gsub("%%(%x%x)", function(hex) return string.char(tonumber(hex, 16)) end) end
+		ok, err = pcall(requests.SearchWithURL, requests, link, finished)
 	else
 		ok, err = pcall(requests.SearchWithQueryWeightAdjusted, requests, realm, p.league, p.query, finished, { callbackQueryId = function(id) row.queryId = id end })
 	end
@@ -11646,8 +11704,17 @@ M.trade_results_reply = function(p)
 	if not request then error("that trade request is no longer wanted", 0) end
 	live.pending[id] = nil
 	local status = tonumber(p.status) or 0
+	if request.kind == "search" and status == 400 and type(p.body) == "string" and p.body:find("Query is too complex", 1, true)
+		and itemUtil.liveRefused(live, request, p.body) then
+		return itemUtil.liveState(live)
+	end
+	local body = type(p.body) == "string" and p.body or ""
+	if request.kind == "search" and status == 200 and request.sent ~= request.body then
+		body = itemUtil.liveSettle(live, body)
+		if not body then return itemUtil.liveState(live) end
+	end
 	local failed = status ~= 200 and ("Response code: " .. status) or nil
-	local ok, err = pcall(request.callback, type(p.body) == "string" and p.body or "", failed, unpack(request.callbackParams or {}))
+	local ok, err = pcall(request.callback, body, failed, unpack(request.callbackParams or {}))
 	if not ok then live.row.done, live.row.err = true, tostring(err) end
 	return itemUtil.liveState(live)
 end
@@ -11673,7 +11740,7 @@ M.trade_results_stored = function(p)
 	local limit = math.max(1, math.min(20, math.floor(tonumber(p.limit) or 5)))
 	local keys = {}
 	for key in pairs(tq.resultTbl or {}) do
-		if slotTables[key] and (p.slot == nil or key == p.slot or key == "special:" .. tostring(p.slot)) then keys[#keys + 1] = key end
+		if key ~= "similar" and slotTables[key] and (p.slot == nil or key == p.slot or key == "special:" .. tostring(p.slot)) then keys[#keys + 1] = key end
 	end
 	table.sort(keys)
 	local weights = itemUtil.tradeWeights(nil)
@@ -17028,8 +17095,14 @@ M.buy_similar_info = function(p)
 		listed[i] = option.label
 		listedStatus[i] = option.apiValue
 	end
+	local compareSlot = build.itemsTab.slots[slotName] and slotName
+	if not compareSlot and slotName == "Jewel" then
+		local socket = itemUtil.tradeSockets()[1]
+		compareSlot = socket and socket.slot
+	end
 	return {
 		name = item.name,
+		compareSlot = opt(compareSlot),
 		unique = isUnique,
 		category = itemUtil.buySimilarHelpers.getTradeCategoryLabel(slotName, item),
 		baseName = opt(item.baseName),

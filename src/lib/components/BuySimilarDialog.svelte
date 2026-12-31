@@ -1,15 +1,23 @@
 <script lang="ts">
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import { scrollHint } from "$lib/scroll-hint";
-  import { onMount } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import { tradeWindow } from "$lib/state/trade.svelte";
   import { writeText } from "@tauri-apps/plugin-clipboard-manager";
-  import { engine, type BuySimilarInfo, type BuySimilarTarget, type WeightedTradeLinkOptions } from "$lib/engine.svelte";
+  import { engine, gggTradeRequest, type BuySimilarInfo, type BuySimilarTarget, type TradeResult, type TradeSort, type WeightedTradeLinkOptions } from "$lib/engine.svelte";
+  import { build } from "$lib/state/build.svelte";
+  import { ggg } from "$lib/state/ggg.svelte";
+  import { runTradeSearch, TradeStopped } from "$lib/trade-search";
+  import { contactSeller } from "$lib/trade-listing";
+  import GggSignIn from "./GggSignIn.svelte";
+  import Icon from "./Icon.svelte";
+  import TradeListings from "./TradeListings.svelte";
+  import TradeNotice from "./TradeNotice.svelte";
   import { game } from "$lib/state/game.svelte";
   import PobText from "./PobText.svelte";
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
-  import { listedLabel } from "$lib/engine-text";
+  import { listedLabel, tradeErrorText } from "$lib/engine-text";
 
   let {
     target,
@@ -42,6 +50,16 @@
   let ilvlMax = $state("");
   let defences = $state<Row[]>([]);
   let mods = $state<Row[]>([]);
+  let found = $state<{ url: string; results: TradeResult[]; notice: string | null; signIn: boolean } | null>(null);
+  let searching = $state(false);
+  let waitLeft = $state(0);
+  let sort = $state<TradeSort>("Weight");
+  let openListing = $state<number | null>(null);
+  let stopped = false;
+
+  const live = $derived(ggg.account?.trade === true && info?.compareSlot != null);
+  const byBuild = $derived(weighted && !!weights?.length && "raw" in target);
+  const statWeights = $derived(weights?.length ? weights.map(({ stat, weightMult }) => ({ stat, weightMult })) : undefined);
 
   const prefsKey = () => `${KEY}:${game.current}`;
 
@@ -51,7 +69,10 @@
 
   const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
 
+  onDestroy(() => (stopped = true));
+
   onMount(async () => {
+    void ggg.sync();
     let saved: { realm?: string; league?: string; listed?: number; weighted?: boolean; maxPrice?: unknown; currency?: string } = {};
     try {
       saved = JSON.parse(localStorage.getItem(prefsKey()) ?? "{}");
@@ -94,43 +115,48 @@
     }
   });
 
-  async function openSearch() {
+  async function searchUrl(from: BuySimilarInfo): Promise<string> {
+    const url =
+      byBuild && "raw" in target
+        ? (
+            await engine.weightedTradeLink({
+              item_text: target.raw,
+              slot: target.slot,
+              league,
+              realm: TRADE_REALM[realm],
+              status: from.listedStatus[listed - 1],
+              currency,
+              max_price: maxPrice != null && maxPrice > 0 ? maxPrice : undefined,
+              stat_weights: statWeights,
+            })
+          ).tradeUrl
+        : (
+            await engine.buySimilarUrl({
+              ...target,
+              realm,
+              league,
+              listed,
+              baseType,
+              ilvlMin: num(ilvlMin),
+              ilvlMax: num(ilvlMax),
+              defences: defences.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
+              mods: mods.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
+            })
+          ).url;
+    try {
+      const prefs = weights?.length ? { realm, league, listed, weighted, maxPrice, currency } : { realm, league, listed };
+      localStorage.setItem(prefsKey(), JSON.stringify(prefs));
+    } catch {}
+    return url;
+  }
+
+  async function openSite() {
     if (!info || opening) return;
     opening = true;
     error = null;
     note = null;
     try {
-      const url =
-        weighted && weights?.length && "raw" in target
-          ? (
-              await engine.weightedTradeLink({
-                item_text: target.raw,
-                slot: target.slot,
-                league,
-                realm: TRADE_REALM[realm],
-                status: info.listedStatus[listed - 1],
-                currency,
-                max_price: maxPrice != null && maxPrice > 0 ? maxPrice : undefined,
-                stat_weights: weights.map(({ stat, weightMult }) => ({ stat, weightMult })),
-              })
-            ).tradeUrl
-          : (
-              await engine.buySimilarUrl({
-                ...target,
-                realm,
-                league,
-                listed,
-                baseType,
-                ilvlMin: num(ilvlMin),
-                ilvlMax: num(ilvlMax),
-                defences: defences.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
-                mods: mods.map((r) => ({ checked: r.checked, min: num(r.min), max: num(r.max) })),
-              })
-            ).url;
-      try {
-        const prefs = weights?.length ? { realm, league, listed, weighted, maxPrice, currency } : { realm, league, listed };
-        localStorage.setItem(prefsKey(), JSON.stringify(prefs));
-      } catch {}
+      const url = found?.url ?? (await searchUrl(info));
       await writeText(url).catch(() => {});
       await tradeWindow.open(url);
       note = m.buy_opened();
@@ -140,11 +166,75 @@
       opening = false;
     }
   }
+
+  async function search() {
+    if (!info?.compareSlot || searching) return;
+    const slotName = info.compareSlot;
+    searching = true;
+    stopped = false;
+    error = null;
+    note = null;
+    found = null;
+    openListing = null;
+    sort = byBuild ? "StatValue" : "Weight";
+    try {
+      const url = await searchUrl(info);
+      const state = await runTradeSearch({
+        start: () => engine.tradeResultsStart({ slotName, url, similar: true, fullSize: true, league, realm: TRADE_REALM[realm], sort, statWeights }),
+        reply: engine.tradeResultsReply,
+        send: gggTradeRequest,
+        stopped: () => stopped,
+        waiting: (seconds) => (waitLeft = seconds),
+      });
+      const results = state.results ?? [];
+      const empty = state.error?.includes("No Matching Results") || (state.done && !state.error && !results.length);
+      const notes: string[] = [];
+      if (state.refusal) notes.push(m.engine_trade_auth());
+      else if (empty) notes.push(m.buy_no_match());
+      else if (state.error) notes.push(tradeErrorText(friendly(state.error)));
+      else if (!state.done) notes.push(m.trader_stalled());
+      if (state.trimmed && !state.refusal) notes.push(m.trader_trimmed(state.trimmed));
+      found = { url, results, notice: notes.join("\n") || null, signIn: state.signInHelps };
+    } catch (e) {
+      if (e instanceof TradeStopped) return;
+      await ggg.sync();
+      error = friendly(e).replace(/^Error: /, "");
+    } finally {
+      searching = false;
+    }
+  }
+
+  async function relist() {
+    if (!found) return;
+    try {
+      if (sort === "Price" || sort === "StatValuePrice") await engine.tradeRates({ league, realm: TRADE_REALM[realm] });
+      const again = await engine.tradeResults({ key: "similar", sort, statWeights });
+      found = { ...found, results: again.results, notice: again.unpriced ? m.trader_unpriced() : null, signIn: false };
+    } catch (e) {
+      error = friendly(e);
+    }
+  }
+
+  async function importResult(result: TradeResult) {
+    const equipped = await build.run(() => engine.equipItemRaw(result.raw, info?.compareSlot ?? undefined));
+    if (!equipped) return;
+    note = m.trader_imported({ name: equipped.itemName });
+    await relist();
+  }
+
+  async function contact(result: TradeResult) {
+    const base = found?.url.slice(0, found.url.lastIndexOf("/"));
+    try {
+      if (await contactSeller("similar", result, (state) => `${base}/${state}`)) note = m.trader_whisper_copied();
+    } catch (e) {
+      error = friendly(e);
+    }
+  }
 </script>
 
 <div class="overlay" role="presentation" onclick={onclose}>
   <div
-    class="modal"
+    class={["modal", { wide: found }]}
     role="dialog"
     aria-modal="true"
     aria-label={m.buy_title()}
@@ -161,6 +251,35 @@
     <div class="mbody scroll-hint" {@attach scrollHint}>
       {#if !info && !error}
         <div class="dim small">{m.buy_reading()}</div>
+      {:else if found}
+        <div class="bar">
+          <button class="btn sm ghost" onclick={() => (found = null)}><Icon name="caret-left" size={10} />{m.buy_edit()}</button>
+          {#if found.results.length}
+            <span class="dim small">{m.trader_found({ count: found.results.length })}</span>
+            <label class="fld sortby">
+              <span class="label">{m.trader_sort()}</span>
+              <select class="select sm" bind:value={sort} onchange={relist}>
+                <option value="StatValue">{m.trader_sort_value()}</option>
+                <option value="StatValuePrice">{m.trader_sort_value_price()}</option>
+                <option value="Price">{m.trader_sort_price()}</option>
+                <option value="Weight">{m.trader_sort_site()}</option>
+              </select>
+            </label>
+          {/if}
+        </div>
+        {#if found.notice}<TradeNotice text={found.notice} signIn={found.signIn} onsignedin={search} />{/if}
+        {#if found.results.length}
+          <div>
+            <TradeListings
+              results={found.results}
+              slot={info?.compareSlot ?? null}
+              open={openListing}
+              onopen={(index) => (openListing = index)}
+              onimport={importResult}
+              oncontact={contact}
+            />
+          </div>
+        {/if}
       {:else if info}
         {#if weights?.length && "raw" in target}
           <div class="seg" role="radiogroup" aria-label={m.buy_title()}>
@@ -252,7 +371,21 @@
 
     <div class="foot">
       {#if error}<span class="err small">{error}</span>{:else if note}<span class="dim small">{note}</span>{/if}
-      <button class="btn sm primary" onclick={openSearch} disabled={!info || opening || !league}>{m.buy_open()}</button>
+      {#if searching}
+        <span class={["small", waitLeft > 0 ? "warn" : "dim"]} role="status">{waitLeft > 0 ? m.trader_waiting({ seconds: waitLeft }) : m.trader_searching()}</span>
+        <button class="btn sm ghost push" onclick={() => (stopped = true)}>{m.common_stop()}</button>
+      {:else}
+        {#if ggg.ready && !ggg.account?.trade}
+          <span class="dim small">{ggg.account ? m.trader_note_again() : m.trader_note_sign_in()}</span>
+          <GggSignIn />
+        {/if}
+        <button class={["btn sm push", live ? "ghost" : "primary"]} onclick={openSite} disabled={!info || opening || !league} title={m.trader_open_site_title()}>
+          {m.trader_open_site()}<Icon name="arrow-square-out" size={11} />
+        </button>
+        {#if live && !found}
+          <button class="btn sm primary" onclick={search} disabled={!league}>{m.buy_search()}</button>
+        {/if}
+      {/if}
     </div>
   </div>
 </div>
@@ -374,7 +507,21 @@
     padding: 8px 12px 10px;
     border-top: 1px solid var(--line-0);
   }
-  .foot .btn {
+  .foot .push {
+    margin-left: auto;
+  }
+  .warn {
+    color: var(--warn);
+  }
+  .modal.wide {
+    width: 860px;
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sortby {
     margin-left: auto;
   }
   .err {

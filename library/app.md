@@ -980,7 +980,15 @@ conversation until it is closed or the next answer is read.
 
 - **Trader** on the Items tab searches upgrades for every slot, weighted by the build. Live prices
   and whispers need **Sign in with Path of Exile** with trade permission; without it the Trader
-  still builds the search links.
+  still builds the search links. That sign-in is separate from the trade website's own: Redux
+  searches and lists items with it, but **Open on trade site** and **Open listing** open the website,
+  which asks for its own sign-in.
+- Signed in, **Find** searches one slot and lists the results in the Trader. **Link** on a row shows
+  its trade link, with **Price** (list and weigh the link in the box), **Copy** and **Open on trade
+  site**. The trade site limits how large a search may be. When it refuses one, the Trader repeats it
+  with only the most useful weighted stats and says how many it used. If even the smallest search is
+  refused, the row says so: remove required or blocked stats under **Stats**. **Sign in again** shows
+  when the site says a sign-in raises the limit.
 - **Weight set** loads a set of stat weights: the starter sets Damage, Defence and Balanced, or
   one saved with **Save as**. **Delete** removes a saved set. Saved sets are kept per game. The
   **Weigh by** box lists the weights two per row; each shows the build's current value of that stat
@@ -1000,10 +1008,12 @@ conversation until it is closed or the next answer is read.
   It does not see seller names.
 - Hovering a jewel socket row, or a special jewel row, shows where its socket sits on the tree.
 - **Buy similar** (Items, Compare, item windows, and **Trade** on Optimize proposals) opens a
-  dialog with league, listing status (Instant Buyout at first) and the item's mods to tick, then
-  **Open search**. From an Optimize proposal it starts on **Weighted by build**: a weighted-sum
-  search with the aim's DPS, Life and Effective HP weights, the listing status and an optional max
-  price; **Exact mods** is the tick-list search.
+  dialog with league, listing status (Instant Buyout at first) and the item's mods to tick. Signed in,
+  **Search** lists the matches in the dialog, each weighed against the build, with **Import** and
+  **Whisper** or **Open listing**; **Edit search** goes back to the choices. **Open on trade site**
+  opens the same search on the website and copies its link. From an Optimize proposal it starts on
+  **Weighted by build**: a weighted-sum search with the aim's DPS, Life and Effective HP weights, the
+  listing status and an optional max price; **Exact mods** is the tick-list search.
 - Searches open in the browser, or in an app window when Settings, General, "Open trade searches in
   the app" is on. PoE2 searches open on pathofexile2.com/trade and PoE1 searches on
   pathofexile.com/trade. The site lists a weighted search cheapest first; click the sum on a result to

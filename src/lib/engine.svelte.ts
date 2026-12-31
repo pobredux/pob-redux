@@ -672,6 +672,12 @@ export interface TradeLive {
   unpriced: boolean;
   queryId: string | null;
   equipSlot: string | null;
+  /** The trade site still refused the search at its smallest size. */
+  refusal: "complex" | null;
+  /** The search went out with only its most useful weighted stats. */
+  trimmed: { used: number; total: number } | null;
+  /** The trade site said that a sign-in raises its size limit, as it does for a signed-out search. */
+  signInHelps: boolean;
 }
 
 export type TradeSort = "StatValue" | "StatValuePrice" | "Price" | "Weight";
@@ -2617,6 +2623,8 @@ export type BuySimilarTarget = { itemId: number } | { slot: string; side: "mine"
 
 export interface BuySimilarInfo {
   name: string;
+  /** The build's slot a found item is weighed in; null when no slot takes it. */
+  compareSlot: string | null;
   unique: boolean;
   category: string;
   baseName: string | null;
@@ -3049,7 +3057,7 @@ export const engine = {
   /** `state` is the search as the trade site's links hold it. */
   tradeSearchResult: () => call<{ query: string; state: string }>("trade_search_result"),
   /** `query` runs a generated search; `url` prices a pasted trade link. */
-  tradeResultsStart: (p: TradeTarget & { query?: string; url?: string; league: string; realm?: string; pages?: number; sort?: TradeSort; statWeights?: TradeWeight[] }) =>
+  tradeResultsStart: (p: TradeTarget & { query?: string; url?: string; fullSize?: boolean; similar?: boolean; league: string; realm?: string; pages?: number; sort?: TradeSort; statWeights?: TradeWeight[] }) =>
     call<TradeLive>("trade_results_start", p),
   tradeResultsReply: (p: { id: number; status: number; body: string }) => call<TradeLive>("trade_results_reply", p),
   /** A row's listings again, weighed against the build as it is now. */
