@@ -146,3 +146,74 @@ fn the_squire_gives_an_item_back_while_its_set_is_open() {
     assert_eq!(held(call(&engine, "set_squire_item", json!({ "slot": "Helmet", "itemId": helmet }))), helmet);
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn a_jewel_added_without_a_slot_only_goes_into_a_socket_the_tree_has() {
+    for (dir, jewel) in [("pob", "Ruby"), ("pob1", "Crimson Jewel")] {
+        let Some((engine, user_dir)) = boot(dir, "socket") else { continue };
+        let worn = || {
+            engine
+                .eval(
+                    "local tab, n = (launch.main or main).modes.BUILD.itemsTab, 0
+                    for _, slot in pairs(tab.slots) do if slot.nodeId and (slot.selItemId or 0) ~= 0 then n = n + 1 end end
+                    return n",
+                )
+                .unwrap()
+        };
+        let text = format!("Rarity: NORMAL\n{jewel}");
+        let refused = engine.call("equip_item_raw", &json!({ "text": text })).unwrap_err().to_string();
+        assert!(refused.contains("allocate a jewel socket first"), "{dir}: {refused}");
+        assert_eq!(call(&engine, "get_items", json!({}))["items"].as_array().map(Vec::len), Some(0), "{dir}");
+        call(&engine, "craft_item", json!({ "type": "Jewel", "baseName": jewel, "equip": true }));
+        assert_eq!(worn(), json!(0), "{dir}");
+
+        let socket = engine
+            .eval(
+                "local build = (launch.main or main).modes.BUILD
+                local best
+                for id in pairs(build.itemsTab.sockets) do
+                    local node = build.spec.nodes[id]
+                    if node and node.path and not node.expansionJewel and #node.path > 0 and (not best or #node.path < #best.path) then best = node end
+                end
+                return best.id",
+            )
+            .unwrap();
+        call(&engine, "alloc_node", json!({ "id": socket }));
+        let slot = call(&engine, "equip_item_raw", json!({ "text": text }))["slot"].clone();
+        assert_eq!(slot, json!(format!("Jewel {socket}")), "{dir}");
+        assert_eq!(worn(), json!(1), "{dir}");
+        let _ = std::fs::remove_dir_all(user_dir);
+    }
+}
+
+#[test]
+fn a_levelling_path_brought_back_by_undo_is_saved() {
+    for dir in ["pob", "pob1"] {
+        let Some((engine, user_dir)) = boot(dir, "path") else { continue };
+        let xml = || {
+            let answer = call(&engine, "save_build_xml", json!({}));
+            answer.get("xml").unwrap_or(&answer).as_str().unwrap().to_string()
+        };
+        call(&engine, "start_levelling_path", json!({}));
+        let id = engine
+            .eval(
+                "for id, node in pairs((launch.main or main).modes.BUILD.spec.nodes) do
+                    if not node.alloc and not node.ascendancyName and node.type == 'Notable' and node.path and #node.path == 5 then return id end
+                end",
+            )
+            .unwrap();
+        call(&engine, "alloc_node", json!({ "id": id }));
+        assert!(xml().contains("<LevellingPath"), "{dir}");
+        call(&engine, "delete_levelling_path", json!({}));
+        assert!(!xml().contains("<LevellingPath"), "{dir}");
+        call(&engine, "tree_undo", json!({}));
+        let kept = xml();
+        assert!(kept.contains("<LevellingPath"), "{dir}");
+        call(&engine, "tree_redo", json!({}));
+        assert!(!xml().contains("<LevellingPath"), "{dir}");
+        call(&engine, "load_build_xml", json!({ "xml": kept }));
+        let steps = call(&engine, "get_levelling_path", json!({}))["path"]["steps"].clone();
+        assert_eq!(steps.as_array().map(Vec::len), Some(5), "{dir}");
+        let _ = std::fs::remove_dir_all(user_dir);
+    }
+}
