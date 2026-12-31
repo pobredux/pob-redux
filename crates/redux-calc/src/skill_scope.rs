@@ -279,6 +279,9 @@ pub(crate) fn accepted_supports(game: Game, eff: &GrantedEffectDef, candidates: 
         let before: Vec<String> = types.iter().filter(|&ty| ty != BURIED_BLADES || creates_blades).cloned().collect();
         GrantedEffectDef { ignore_minion_types: true, ..sup.clone() }.can_support_as(game, eff, &before)
     };
+    if let Some(alone) = candidates.iter().position(|sup| sup.id == "SupportConstriction" && accepts(sup, &types)) {
+        return (0..candidates.len()).map(|index| index == alone).collect();
+    }
     loop {
         let known = types.len();
         for sup in candidates {
