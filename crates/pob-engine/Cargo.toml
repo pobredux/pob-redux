@@ -21,6 +21,7 @@ cli = ["dep:clap", "dep:env_logger", "dep:mimalloc"]
 [dependencies]
 redux-core = { path = "../redux-core" }
 redux-engine = { path = "../redux-engine" }
+redux-items = { path = "../redux-items" }
 mlua = { version = "0.12", features = ["luajit", "vendored", "serde", "error-send"] }
 flate2 = "1"
 crc32fast = "1"

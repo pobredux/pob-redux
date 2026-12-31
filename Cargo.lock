@@ -4000,6 +4000,7 @@ dependencies = [
  "mlua",
  "redux-core",
  "redux-engine",
+ "redux-items",
  "reqwest",
  "rustls",
  "serde",

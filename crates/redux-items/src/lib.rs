@@ -1,3 +1,4 @@
+pub mod bench;
 pub mod build;
 pub mod craft;
 pub mod data;

@@ -172,6 +172,8 @@ pub struct ItemData {
     stat_orders: OnceLock<StatOrders>,
     uniques: OnceLock<BTreeMap<String, Item>>,
     rares: OnceLock<BTreeMap<String, Item>>,
+    viscera: OnceLock<BTreeMap<String, Item>>,
+    titles: OnceLock<BTreeMap<String, String>>,
     trade_templates: OnceLock<crate::trade::Templates>,
 }
 
@@ -306,6 +308,8 @@ impl ItemData {
             stat_orders: OnceLock::new(),
             uniques: OnceLock::new(),
             rares: OnceLock::new(),
+            viscera: OnceLock::new(),
+            titles: OnceLock::new(),
             trade_templates: OnceLock::new(),
         })
     }
@@ -314,6 +318,14 @@ impl ItemData {
         let mut text = Vec::new();
         zstd::Decoder::new(bytes).and_then(|mut d| d.read_to_end(&mut text)).map_err(|e| e.to_string())?;
         Self::from_json(&text)
+    }
+
+    /// The item data this crate carries, made from the game export and PoB's tables by tools/dump.lua.
+    pub fn shipped(game: Game) -> Result<Self, String> {
+        Self::from_compressed(match game {
+            Game::Poe1 => include_bytes!("../data/poe1.json.zst"),
+            Game::Poe2 => include_bytes!("../data/poe2.json.zst"),
+        })
     }
 
     pub fn is_poe2(&self) -> bool {
@@ -372,6 +384,18 @@ impl ItemData {
 
     pub fn rares(&self) -> &BTreeMap<String, Item> {
         self.rares.get_or_init(|| crate::db::load_rares(self))
+    }
+
+    pub fn viscera(&self) -> &BTreeMap<String, Item> {
+        self.viscera.get_or_init(|| crate::db::load_viscera(self))
+    }
+
+    pub fn unique_titled(&self, title: &str) -> Option<&Item> {
+        let titles = self.titles.get_or_init(|| {
+            let titled = |(name, item): (&String, &Item)| Some((item.title.as_ref()?.to_ascii_lowercase(), name.clone()));
+            self.uniques().iter().filter_map(titled).collect()
+        });
+        self.uniques().get(titles.get(title)?)
     }
 }
 

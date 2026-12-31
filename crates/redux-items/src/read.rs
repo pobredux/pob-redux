@@ -715,7 +715,7 @@ impl Reader<'_> {
                 self.stage = Stage::Explicit;
             }
             "Unreleased" => item.unreleased = value == "true",
-            "Upgrade" => {}
+            "Upgrade" => item.upgrade = true,
             "Source" => item.source = Some(value.to_string()),
             "Cluster Jewel Skill" => {
                 if item.cluster.get("skills").has(value) {

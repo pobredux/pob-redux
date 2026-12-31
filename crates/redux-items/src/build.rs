@@ -171,6 +171,7 @@ impl Item {
         let chosen = self.implicit_lines.iter().find(|l| display(l) && shell.line_active(poe2, l)).map(|l| l.line.to_ascii_lowercase());
         let mut class = None;
         let mut overrides = Vec::new();
+        let mut tagged = false;
         {
             let mut process = |line: &mut ModLine| {
                 if line.is(flag::DISABLED) {
@@ -199,6 +200,7 @@ impl Item {
                 for m in line.mods() {
                     mods.extend(std::iter::repeat_n(m, count).cloned());
                 }
+                tagged |= !line.mod_tags.is_empty();
             };
             self.enchant_lines.iter_mut().for_each(&mut process);
             if poe2 {
@@ -216,6 +218,7 @@ impl Item {
             self.explicit_lines.iter_mut().for_each(&mut process);
             self.crucible_lines.iter_mut().for_each(&mut process);
         }
+        self.has_mod_tags |= tagged;
         self.class_restriction = class.or(self.class_restriction.take());
         for (over, kind) in overrides {
             if let Some(over) = over {

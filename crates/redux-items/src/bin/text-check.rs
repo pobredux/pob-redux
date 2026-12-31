@@ -125,9 +125,31 @@ fn ordered(data: &ItemData, text: &str) -> Vec<String> {
     out
 }
 
+/// Makes the file `ItemData::shipped` reads from the output of tools/dump.lua.
+fn pack(from: &str, to: &str) -> Result<(), Box<dyn std::error::Error>> {
+    let mut data: serde_json::Value = serde_json::from_slice(&std::fs::read(from)?)?;
+    strip(&mut data);
+    std::fs::write(to, zstd::encode_all(&*serde_json::to_vec(&data)?, 19)?)?;
+    Ok(())
+}
+
+fn strip(value: &mut serde_json::Value) {
+    match value {
+        serde_json::Value::Object(map) => {
+            map.remove("tradeHashes");
+            map.values_mut().for_each(strip);
+        }
+        serde_json::Value::Array(list) => list.iter_mut().for_each(strip),
+        _ => {}
+    }
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let mut args = std::env::args().skip(1);
     let (data, expected) = (args.next().ok_or("data")?, args.next().ok_or("expected")?);
+    if data == "pack" {
+        return pack(&expected, &args.next().ok_or("packed file")?);
+    }
     let most: usize = args.next().and_then(|n| n.parse().ok()).unwrap_or(20);
     let start = std::time::Instant::now();
     let data = ItemData::from_json(&std::fs::read(data)?)?;

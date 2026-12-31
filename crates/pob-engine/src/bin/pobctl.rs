@@ -23,6 +23,8 @@ mod route_check;
 mod edit_timing;
 #[path = "pobctl/item_timing.rs"]
 mod item_timing;
+#[path = "pobctl/items_check.rs"]
+mod items_check;
 #[path = "pobctl/panic_check.rs"]
 mod panic_check;
 #[path = "pobctl/tooltip_timing.rs"]
@@ -268,6 +270,29 @@ enum Cmd {
         limit: Option<usize>,
         #[arg(long, default_value_t = 1)]
         jobs: usize,
+    },
+    /// Compares the native item commands with PoB's: lists, details, crafting options and random edits.
+    ItemsCheck {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 1)]
+        jobs: usize,
+        /// Random edits for each item.
+        #[arg(long, default_value_t = 4)]
+        edits: usize,
+        /// At most this many items of a build.
+        #[arg(long, default_value_t = usize::MAX)]
+        items: usize,
+        #[arg(long, default_value_t = 1)]
+        seed: u64,
+        /// The unique, rare and base lists instead of builds.
+        #[arg(long)]
+        lists: bool,
+        #[arg(long, default_value_t = 60)]
+        shown: usize,
     },
     /// Times an edit and the sidebar that follows it, step by step, on builds from the smallest to the largest.
     EditTiming {
@@ -1980,6 +2005,11 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(route_check::run(cfg, index.clone(), ids.clone(), *limit, *jobs))
         }
+        Cmd::ItemsCheck { index, ids, limit, jobs, edits, items, seed, lists, shown } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let opts = items_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, edits: *edits, items: *items, seed: *seed, lists: *lists, shown: *shown };
+            Some(items_check::run(cfg, opts))
+        }
         Cmd::EditTiming { index, ids, limit, rounds } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(edit_timing::run(cfg, edit_timing::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, rounds: *rounds }))
@@ -2071,7 +2101,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } => {
             unreachable!("handled above")
         }
     };

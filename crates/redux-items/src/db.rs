@@ -57,6 +57,18 @@ pub fn load_rares(data: &ItemData) -> BTreeMap<String, Item> {
     out
 }
 
+pub fn load_viscera(data: &ItemData) -> BTreeMap<String, Item> {
+    let mut out = BTreeMap::new();
+    for raw in data.rest.get("viscera").items().iter().filter_map(Val::as_str) {
+        let mut item = database_item(data, raw, "NORMAL");
+        if item.base.is_some() {
+            item.reread(data);
+            out.insert(item.name.clone(), item);
+        }
+    }
+    out
+}
+
 pub fn base_distinction(data: &ItemData, base: &Base, others: &[&Arc<Base>]) -> String {
     let lines: Vec<&str> = base.implicit_lines().collect();
     for (at, line) in lines.iter().enumerate() {
@@ -73,7 +85,7 @@ pub fn base_distinction(data: &ItemData, base: &Base, others: &[&Arc<Base>]) -> 
 }
 
 impl Item {
-    fn add_runeforging_bases(&mut self, data: &ItemData) {
+    pub(crate) fn add_runeforging_bases(&mut self, data: &ItemData) {
         let (Some(base), Some(name)) = (self.base.clone(), self.base_name.clone()) else {
             return;
         };
