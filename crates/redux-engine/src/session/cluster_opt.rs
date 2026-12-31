@@ -93,7 +93,7 @@ impl Session {
         if !held.contains(&socket) {
             self.allocate(socket, 0)?;
         }
-        let id = self.build.items.keys().max().map_or(1, |last| last + 1);
+        let id = self.free_item_id();
         self.build.items.insert(id, redux_core::parse_item_text(id, raw, Default::default()));
         self.build.item_order.push(id);
         self.put(&format!("Jewel {socket}"), id);

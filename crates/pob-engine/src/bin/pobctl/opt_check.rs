@@ -1,4 +1,7 @@
 use std::cell::RefCell;
+#[path = "timeless_check.rs"]
+mod timeless_check;
+
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::time::Instant;
@@ -70,6 +73,7 @@ fn cases(area: &str, id: &str) -> Vec<Case> {
             of("suggest_unique_jewels", vec![json!({ "preset": preset, "range": range, "limit": 10000 })])
         }
         "socketed" => of("suggest_unique_jewels", vec![json!({ "limit": 10000 })]),
+        "timeless" => of("timeless_info", vec![Value::Null]),
         "clusters" => {
             let preset = ["balanced", "defence", "damage"][turn(id) % 3];
             of("suggest_cluster_jewels", vec![json!({ "preset": preset, "limit": 100 })])
@@ -183,6 +187,26 @@ fn skill_differences(pob: &Value, own: &Value) -> Vec<String> {
 
 /// Jewels whose own passives PoB's trial leaves on the tree when another takes their socket.
 const HOLDS_PASSIVES: [&str; 7] = ["Cluster Jewel", "Timeless Jewel", "Impossible Escape", "Intuitive Leap", "Thread of Hope", "From Nothing", "Unnatural Instinct"];
+
+/// PoB orders equal cluster jewels at random, so a row only has to have a partner of the same worth.
+fn cluster_differences(pob: &Value, own: &Value) -> Vec<String> {
+    let mut out: Vec<String> = ["before", "sockets", "evaluations", "errors"].iter().flat_map(|name| all_differences(&pob[*name], &own[*name]).into_iter().map(move |own| format!("{name}{own}"))).collect();
+    let rows = |own: &Value| own["suggestions"].as_array().cloned().unwrap_or_default();
+    let mut open = rows(own);
+    let told = |row: &Value| format!("{} {} {} score {} points {}", row["base"], row["enchant"], row["notables"], row["score"], row["points"]);
+    for row in rows(pob) {
+        let is_even = |other: &Value| {
+            let score = |own: &Value| own["score"].as_f64().unwrap_or(0.0);
+            row["base"] == other["base"] && row["points"] == other["points"] && (score(&row) - score(other)).abs() <= 0.0015
+        };
+        match open.iter().position(is_even) {
+            Some(at) => drop(open.remove(at)),
+            None => out.push(format!("only in PoB: {}", told(&row))),
+        }
+    }
+    out.extend(open.iter().map(|row| format!("only native: {}", told(row))));
+    out
+}
 
 fn jewel_differences(pob: &Value, own: &Value) -> Vec<String> {
     let mut out = Vec::new();
@@ -455,6 +479,12 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
             if let Some(own) = &o.params {
                 case.params = own.clone();
             }
+            if o.area == "timeless" {
+                let session = pair.session.as_ref().ok_or_else(|| Error::Other("needs both engines".into()))?;
+                let only = o.params.as_ref().and_then(|own| own["jewelType"].as_u64());
+                found.extend(timeless_check::differences(&pair.pob, &mut session.borrow_mut(), id, only, &|| crate::load_stage(&pair.pob, stage, &corpus_dir))?);
+                continue;
+            }
             if o.area == "socketed" {
                 let session = pair.session.as_ref().ok_or_else(|| Error::Other("needs both engines".into()))?;
                 let own = session.borrow_mut().call(case.method, &case.params).map_err(failed)?;
@@ -490,9 +520,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                     "skills" => skill_differences(theirs, ours),
                     "jewels" => jewel_differences(theirs, ours),
                     "clusters" => {
-                        let mut out = all_differences(theirs, ours);
-                        out.retain(|own| !own.starts_with(".ms:"));
-                        out
+                        cluster_differences(theirs, ours)
                     }
                     "applied" => all_differences(theirs, ours),
                     _ => Vec::new(),
@@ -511,6 +539,9 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
         }
         Ok(found)
     })?;
+    if o.area == "timeless" {
+        out["times"] = timeless_check::times();
+    }
     let times = times.into_inner().unwrap_or_else(|e| e.into_inner());
     let calls = times.len().max(1) as f64;
     out["pobSecondsPerCall"] = json!(times.iter().map(|own| own.0).sum::<f64>() / calls);

@@ -23,6 +23,7 @@ redux-core = { path = "../redux-core" }
 redux-engine = { path = "../redux-engine" }
 redux-items = { path = "../redux-items" }
 mlua = { version = "0.12", features = ["luajit", "vendored", "serde", "error-send"] }
+base64 = "0.23"
 flate2 = "1"
 crc32fast = "1"
 glob = "0.3"

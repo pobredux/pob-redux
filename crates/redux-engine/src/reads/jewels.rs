@@ -19,7 +19,7 @@ const RINGS: [(&str, u32, u32); 8] = [
 ];
 
 /// The name of an item as PoB writes it, and its title when it has one.
-pub(super) fn names_of(item: &Item) -> (String, Option<&str>) {
+pub(crate) fn names_of(item: &Item) -> (String, Option<&str>) {
     let titled = matches!(item.rarity, ItemRarity::Rare | ItemRarity::Unique | ItemRarity::Relic);
     if titled && item.name != item.base_name {
         (format!("{}, {}", item.name, item.base_name.split(" (").next().unwrap_or_default()), Some(&item.name))

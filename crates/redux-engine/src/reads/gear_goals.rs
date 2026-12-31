@@ -22,7 +22,7 @@ const HEADLINE: [&str; 28] = [
     "AverageDamage", "TotalDot", "MinionDPS", "Mana", "Spirit", "SpiritUnreserved", "SpellSuppressionChance", "FireResist", "ColdResist", "LightningResist",
     "ChaosResist", "Str", "Dex", "Int", "ReqStr", "ReqDex", "ReqInt", "MovementSpeedMod",
 ];
-const OMNISCIENCE: [&str; 2] = ["Omni", "ReqOmni"];
+const UNLISTED: [&str; 3] = ["Omni", "ReqOmni", "Tribute"];
 const USUAL_CAP: f64 = 75.0;
 const PREFERRED: f64 = 0.35;
 const LEAST_GAIN: f64 = 1e-9;
@@ -158,7 +158,7 @@ impl Read<'_> {
     pub(crate) fn measure(&self, build: &Build, full: bool) -> Result<Measured> {
         let panel = if full { Panel::new(self, build)? } else { Panel::without_full_dps(self, build)? };
         let mut out: BTreeMap<&'static str, f64> = BTreeMap::new();
-        for name in HEADLINE.into_iter().chain(OMNISCIENCE) {
+        for name in HEADLINE.into_iter().chain(UNLISTED) {
             let own = match name {
                 "MinionDPS" => panel.value(true, "CombinedDPS"),
                 "Accuracy" if panel.has_skill_flag("attack") => 0.0,
@@ -298,6 +298,10 @@ pub(crate) fn measure(engine: &ReduxEngine, session: &Session, build: &Build, fu
 pub(crate) fn bench_of(engine: &ReduxEngine, session: &Session, build: &Build) -> Result<Bench> {
     let read = Read { engine, build, session, method: "", params: &Value::Null };
     super::items::bench_of(&read, build, &engine.view_of(build)?)
+}
+
+pub(crate) fn granted_passives(engine: &ReduxEngine, session: &Session, build: &Build) -> Result<BTreeSet<redux_core::NodeId>> {
+    Read { engine, build, session, method: "", params: &Value::Null }.granted_passives(engine.tree_for_build(build))
 }
 
 pub(crate) fn settled(engine: &ReduxEngine, session: &Session, build: &Build) -> Build {

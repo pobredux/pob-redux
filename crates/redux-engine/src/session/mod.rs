@@ -19,6 +19,7 @@ mod power;
 pub(crate) mod progress;
 mod restore;
 mod sets;
+mod timeless;
 mod skill_opt;
 mod skills;
 mod tree;
@@ -38,7 +39,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, power::METHODS, gear_opt::METHODS, skill_opt::METHODS, jewel_opt::METHODS, cluster_opt::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, power::METHODS, gear_opt::METHODS, skill_opt::METHODS, jewel_opt::METHODS, cluster_opt::METHODS, timeless::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -68,6 +69,8 @@ pub struct Session {
     skill_run: Option<skill_opt::SkillRun>,
     jewel_run: Option<jewel_opt::JewelRun>,
     cluster_run: Option<cluster_opt::ClusterRun>,
+    timeless_search: Option<timeless::Search>,
+    timeless_measure: Option<timeless::MeasureRun>,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -120,6 +123,8 @@ impl Session {
             skill_run: None,
             jewel_run: None,
             cluster_run: None,
+            timeless_search: None,
+            timeless_measure: None,
             undo: Vec::new(),
             redo: Vec::new(),
         };

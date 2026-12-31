@@ -22,7 +22,7 @@ const LINES: [(&str, &str); 9] = [
 const LEAST: f64 = 0.3;
 pub(super) const MINIONS: [&str; 2] = ["Minion", "CreatesMinion"];
 
-fn with_line(build: &Build, line: String) -> Build {
+pub(crate) fn with_line(build: &Build, line: String) -> Build {
     let mut out = build.clone();
     let place = out.config_sets.iter().position(|set| set.id == out.active_config_set).unwrap_or(0);
     if out.config_sets.is_empty() {

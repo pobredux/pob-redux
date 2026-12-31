@@ -3990,6 +3990,7 @@ dependencies = [
 name = "pob-engine"
 version = "0.9.80"
 dependencies = [
+ "base64 0.23.1",
  "clap",
  "crc32fast",
  "env_logger",
@@ -4509,6 +4510,7 @@ dependencies = [
  "anyhow",
  "base64 0.23.1",
  "clap",
+ "flate2",
  "mimalloc",
  "rayon",
  "redux-calc",
