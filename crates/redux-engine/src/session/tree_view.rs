@@ -55,7 +55,7 @@ impl Session {
             let name = line.trim().strip_prefix("Allocates ")?;
             tree.notable_by_name(name).or_else(|| tree.ascendancy_notable_by_name(name)).map(|node| node.id)
         };
-        let worn = self.build.equipped_items().into_iter().map(|(slot, item)| (Some(slot), item)).chain(self.build.active_jewels().into_iter().map(|(_, item)| (None, item)));
+        let worn = self.build.equipped_items().into_iter().map(|(slot, item)| (Some(slot).filter(|slot| !slot.starts_with("Jewel")), item)).chain(self.build.active_jewels().into_iter().map(|(_, item)| (None, item)));
         let mut granted: Vec<(u32, Value)> = Vec::new();
         for (slot, item) in worn {
             for id in item.all_mod_lines().filter_map(|line| names(&line.text)) {

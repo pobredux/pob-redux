@@ -439,7 +439,7 @@ impl Session {
             let in_hand = self.game() == Game::Poe2 || Self::set_of_slot(group.slot.as_deref()).is_none_or(|set| set == open_set);
             let runs = index == self.build.main_group_index() || group.enabled && in_hand;
             let active = redux_calc::active_skills_of(group, self.engine.skills());
-            let skills: Vec<Value> = active.iter().filter(|_| runs).enumerate().map(|(at, (_, effect))| json!({ "index": at + 1, "name": effect.name })).collect();
+            let skills: Vec<Value> = active.iter().filter(|_| runs).enumerate().map(|(at, (_, effect))| json!({ "index": at + 1, "name": effect.name.replace(": {0}", "").trim() })).collect();
             let forms = self.attack_forms(group).map(|forms| forms.into_iter().map(|(id, name, on)| json!({ "skillId": id, "name": name, "on": on })).collect::<Vec<_>>());
             let view = json!({
                 "index": index + 1,
