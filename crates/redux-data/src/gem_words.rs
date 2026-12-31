@@ -25,6 +25,7 @@ pub struct GemRow {
     pub variant: Option<String>,
     pub effect: String,
     pub second_effect: Option<String>,
+    pub second_name: Option<String>,
     pub tags: Vec<String>,
 }
 
@@ -115,6 +116,7 @@ fn gem_row(gem: &LuaTable) -> GemRow {
         variant: own("variantId"),
         effect: own("grantedEffectId").unwrap_or_default(),
         second_effect: own("secondaryGrantedEffectId"),
+        second_name: own("secondaryEffectName"),
         tags: tags.map(|(name, _)| name.clone()).collect(),
     }
 }

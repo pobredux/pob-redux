@@ -348,6 +348,11 @@ impl ReduxEngine {
         )
     }
 
+    /// What a build that is not the open one is calculated from.
+    pub(crate) fn base_of(&self, build: &Build) -> CalcedBase {
+        self.compile(build, self.tree_for_build(build), self.base_attrs_for(build))
+    }
+
     pub fn full_dps(&self, build: &Build) -> Option<redux_calc::FullDps> {
         let (tree, attrs) = (self.tree_for_build(build), self.base_attrs_for(build));
         let bases = (!self.bases.is_empty()).then_some(&self.bases);

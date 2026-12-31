@@ -3,6 +3,7 @@ mod boss_skills;
 mod calc_sections;
 pub mod compiler;
 pub mod config_options;
+pub mod describe;
 pub mod error;
 pub mod game_export;
 pub mod gem_words;

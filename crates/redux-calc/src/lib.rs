@@ -7,6 +7,7 @@ pub mod gear_state;
 mod flask_recovery;
 mod full_dps;
 mod gem_level;
+mod gem_ranks;
 pub mod group_skills;
 mod socketed_augments;
 mod item_scaling;
@@ -32,6 +33,7 @@ pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multipl
 mod mercenary;
 mod minion;
 pub use gem_level::GemParts;
+pub use gem_ranks::{GemStanding, GemStandings};
 pub use env::{cluster_parts, conquered_passives, engulfs_in_darkness, forbidden_notable, CalcedBase, ClusterParts, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use item_swap::{ItemChange, SwapBase};

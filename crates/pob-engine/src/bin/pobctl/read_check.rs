@@ -192,6 +192,15 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine) -> Vec<Value> {
             let sets = |id: u32| if build.game == Game::Poe2 && id % 3 == 0 { json!({ "id": id, "weaponSet": 1 + id % 2 }) } else { json!({ "id": id }) };
             some_nodes(build, native).into_iter().map(|id| if method == "node_info" { json!({ "id": id }) } else { sets(id) }).chain([json!({ "id": 1 })]).collect()
         }
+        "gem_tooltip" => {
+            let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+            let own = groups.iter().enumerate().flat_map(|(group, own)| (0..own.gems.iter().filter(|gem| !gem.imbued).count()).map(move |gem| json!({ "groupIndex": group + 1, "gemIndex": gem + 1 })));
+            let start = groups.iter().map(|group| group.gems.len()).sum::<usize>();
+            let mut ids: Vec<&String> = native.skills().gems_by_id.keys().collect();
+            ids.sort();
+            let loose = ids.iter().skip(start % 40).step_by(40).map(|id| json!({ "gemId": id }));
+            own.chain(loose).collect()
+        }
         "gem_search" => {
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len()).min(8);
             let mut calls = vec![json!({ "limit": 3000 }), json!({ "query": "fire:-spell", "limit": 3000 }), json!({ "query": "aoe", "limit": 3000, "sortByUncut": true, "onlySupports": false })];

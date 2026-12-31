@@ -10,6 +10,7 @@ use redux_data::{
     SeededConquest,
     SkillLevelDef, SkillParts, SkillRules, StatSetDef, StatSetRules, TimelessData, TimelessPassives,
 };
+use redux_data::describe::SkillTexts;
 use redux_data::gem_words::GemWords;
 use redux_data::line_uses::LineUses;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
@@ -68,6 +69,10 @@ impl WordsSource {
 
     pub fn line_uses(&self) -> Result<LineUses> {
         self.read("line_uses", LineUses::read_pob)
+    }
+
+    pub fn skill_texts(&self) -> Result<SkillTexts> {
+        self.read("skill_texts", SkillTexts::read_pob)
     }
 
     pub fn gems(&self) -> Result<GemWords> {
@@ -272,6 +277,7 @@ impl EngineData {
             out.table("words/passive_mods", &words.passive_mods()?)?;
             out.table("words/line_uses", &words.line_uses()?)?;
             out.table("words/gems", &words.gems()?)?;
+            out.table("words/skill_texts", &words.skill_texts()?)?;
             out.table("words/clusters", &words.clusters()?)?;
             out.table("words/changed_passives", &words.changed_passives()?)?;
         }

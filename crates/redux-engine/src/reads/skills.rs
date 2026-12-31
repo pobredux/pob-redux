@@ -169,7 +169,7 @@ impl<'a> Read<'a> {
         Ok(Groups { build, on, lines, list, weapon_sets, main })
     }
 
-    fn is_slot_active(&self, build: &Build, group: &SocketGroup) -> bool {
+    pub(super) fn is_slot_active(&self, build: &Build, group: &SocketGroup) -> bool {
         let active = build.active_item_set_ref().map_or(1, |set| set.weapon_set);
         self.is_poe2() || group.slot.as_deref().and_then(weapon_set_of).is_none_or(|set| set == active)
     }
