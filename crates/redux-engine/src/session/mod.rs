@@ -17,6 +17,7 @@ mod power;
 pub(crate) mod progress;
 mod restore;
 mod sets;
+mod skill_opt;
 mod skills;
 mod tree;
 mod tree_version;
@@ -35,7 +36,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, power::METHODS, gear_opt::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, power::METHODS, gear_opt::METHODS, skill_opt::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -62,6 +63,7 @@ pub struct Session {
     options: options::AppOptions,
     power: Option<power::PowerRun>,
     gear_run: Option<gear_opt::GearRun>,
+    skill_run: Option<skill_opt::SkillRun>,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -111,6 +113,7 @@ impl Session {
             options: Default::default(),
             power: None,
             gear_run: None,
+            skill_run: None,
             undo: Vec::new(),
             redo: Vec::new(),
         };

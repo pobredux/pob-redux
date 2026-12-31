@@ -4,8 +4,10 @@ use std::collections::BTreeMap;
 
 use redux_core::{Build, Result};
 use redux_data::display_stats::Answered;
+use redux_data::skills::GrantedEffectDef;
 use serde_json::{json, Value};
 
+use super::gems::ListedGem;
 use super::keystones::Profile;
 use super::progress::stage_limits;
 use super::sidebar::Panel;
@@ -69,21 +71,24 @@ impl ShownGroup<'_> {
         let is_used = self.group.enabled && read.is_slot_active(build, self.group);
         for (_, gem, own) in self.gems.iter().filter(|(_, gem, _)| gem.enabled) {
             let Some(listed) = own.listed.filter(|listed| listed.is_support) else { continue };
-            let is_dead = is_used
-                && !self.skills.is_empty()
-                && listed.effect(read).is_some_and(|effect| !self.skills.iter().any(|skill| skill.accepts(read.game(), read.engine.skills(), effect, gem.imbued)));
-            if !is_dead {
-                count += 1;
-                continue;
+            let effect = listed.effect(read).filter(|_| is_used);
+            match effect.map_or(Ok(None), |effect| self.dead_reason(read, listed, effect, gem.imbued))? {
+                Some(reason) => dead.push(DeadSupport { group: self.index + 1, gem: listed.row.name.clone(), reason }),
+                None => count += 1,
             }
-            let names: Vec<String> = self.skills.iter().map(|skill| read.skill_name(skill)).collect();
-            let texts = &read.engine.words().skill_texts()?.skills;
-            let limit = texts.get(&listed.row.effect).and_then(|own| stated_limit(own.description.as_deref()?));
-            let name = listed.row.name.clone();
-            let reason = format!("{name} cannot support {}.{}", names.join(", "), limit.map(|own| format!(" {own}")).unwrap_or_default());
-            dead.push(DeadSupport { group: self.index + 1, gem: name, reason });
         }
         Ok((count, dead))
+    }
+
+    /// Why no skill of the group can use a support, when none can.
+    pub(super) fn dead_reason(&self, read: &Read, listed: &ListedGem, effect: &GrantedEffectDef, imbued: bool) -> Result<Option<String>> {
+        if self.skills.is_empty() || self.skills.iter().any(|skill| skill.accepts(read.game(), read.engine.skills(), effect, imbued)) {
+            return Ok(None);
+        }
+        let names: Vec<String> = self.skills.iter().map(|skill| read.skill_name(skill)).collect();
+        let texts = &read.engine.words().skill_texts()?.skills;
+        let limit = texts.get(&listed.row.effect).and_then(|own| stated_limit(own.description.as_deref()?));
+        Ok(Some(format!("{} cannot support {}.{}", listed.row.name, names.join(", "), limit.map(|own| format!(" {own}")).unwrap_or_default())))
     }
 }
 

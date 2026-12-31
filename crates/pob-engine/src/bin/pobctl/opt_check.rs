@@ -59,6 +59,11 @@ fn cases(area: &str, id: &str) -> Vec<Case> {
             let preset = ["balanced", "defence", "damage"][at % 3];
             of("optimise_gear", vec![json!({ "slots": [GEAR[at % GEAR.len()], GEAR[(at / 7 + 5) % GEAR.len()]], "preset": preset, "withScore": true, "replaceUniques": at % 2 == 0 })])
         }
+        "skills" => {
+            let (kinds, levels) = (["ALL", "NORMAL"][turn(id) % 2], ["match", "max", "default"][turn(id) / 2 % 3]);
+            of("optimise_skills", vec![json!({ "supportTypes": kinds, "gemLevelMode": levels, "respectAttributes": turn(id) % 4 == 0, "preserveUtility": turn(id) % 5 == 0, "passes": 1 + turn(id) / 6 % 2 })])
+        }
+        "applied" => of("apply_skill_swaps", vec![Value::Null]),
         "bases" => of("power_stats", vec![Value::Null]),
         _ => Vec::new(),
     }
@@ -122,6 +127,51 @@ fn gear_differences(pob: &Value, own: &Value) -> Vec<String> {
         }
     }
     out
+}
+
+fn skill_differences(pob: &Value, own: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    fn walk(at: &str, pob: &Value, own: &Value, out: &mut Vec<String>) {
+        match (pob, own) {
+            (Value::Object(a), Value::Object(b)) => {
+                for name in a.keys().chain(b.keys().filter(|name| !a.contains_key(*name))).filter(|name| *name != "ms") {
+                    walk(&format!("{at}.{name}"), a.get(name).unwrap_or(&Value::Null), b.get(name).unwrap_or(&Value::Null), out);
+                }
+            }
+            (Value::Array(a), Value::Array(b)) if at.ends_with(".alternatives") => {
+                let gains = |own: &[Value]| own.iter().map(|own| (name_of(own), own["metricDelta"].to_string())).collect::<BTreeMap<_, _>>();
+                let (a, b) = (gains(a), gains(b));
+                for name in a.keys().chain(b.keys().filter(|name| !a.contains_key(*name))) {
+                    let close = a.get(name).zip(b.get(name)).is_some_and(|(x, y)| x == y || near(x.parse().unwrap_or(0.0), y.parse().unwrap_or(0.0), 1000.0));
+                    if !close {
+                        out.push(format!("{at} {name}: {:?} / {:?}", a.get(name), b.get(name)));
+                    }
+                }
+            }
+            (Value::Array(a), Value::Array(b)) => {
+                for index in 0..a.len().max(b.len()) {
+                    walk(&format!("{at}[{index}]"), a.get(index).unwrap_or(&Value::Null), b.get(index).unwrap_or(&Value::Null), out);
+                }
+            }
+            (Value::Number(a), Value::Number(b)) if near(a.as_f64().unwrap_or(0.0), b.as_f64().unwrap_or(0.0), a.as_f64().unwrap_or(0.0).abs().max(1.0)) => {}
+            _ if pob == own => {}
+            _ => out.push(format!("{at}: {} / {}", name_of(pob), name_of(own))),
+        }
+    }
+    let name_of_swaps = |own: &Value| own["swaps"].as_array().into_iter().flatten().map(|swap| format!("{}>{}", swap["id"], swap["to"]["name"])).collect::<Vec<_>>().join(" ");
+    let (a, b) = (name_of_swaps(pob), name_of_swaps(own));
+    if a != b {
+        out.push(format!("picks: {a} / {b} ({} / {})", pob["groups"][0]["metricPct"], own["groups"][0]["metricPct"]));
+        return out;
+    }
+    for name in ["metric", "supportTypes", "gemLevelMode", "groups", "preserved", "skipped", "evaluations"] {
+        walk(name, &pob[name], &own[name], &mut out);
+    }
+    out
+}
+
+fn name_of(own: &Value) -> String {
+    own.get("name").map_or_else(|| own.to_string(), Value::to_string)
 }
 
 fn base_differences(pob: &EngineHandle, session: &mut Session) -> Result<Vec<String>, Error> {
@@ -240,7 +290,44 @@ fn power_differences(pob: &Value, own: &Value) -> Vec<String> {
     out
 }
 
+fn picked_swaps(pob: &EngineHandle) -> Result<Value, Error> {
+    let found = pob.call("optimise_skills", json!({ "supportTypes": "ALL", "gemLevelMode": "match" }))?.result;
+    let groups = found["groups"].as_array().into_iter().flatten();
+    let swaps = groups.flat_map(|group| group["swaps"].as_array().into_iter().flatten()).filter_map(|swap| {
+        let (group, gem) = swap["id"].as_str()?.split_once(':')?;
+        let to = &swap["to"];
+        Some(json!({ "groupIndex": group.parse::<u32>().ok()?, "gemIndex": gem.parse::<u32>().ok()?, "gemId": to["gemId"], "level": to["level"], "quality": to["quality"] }))
+    });
+    Ok(json!({ "swaps": swaps.collect::<Vec<_>>() }))
+}
+
+fn all_differences(pob: &Value, own: &Value) -> Vec<String> {
+    fn walk(at: &str, a: &Value, b: &Value, out: &mut Vec<String>) {
+        match (a, b) {
+            (Value::Object(x), Value::Object(y)) => {
+                let names: std::collections::BTreeSet<&String> = x.keys().chain(y.keys()).collect();
+                names.into_iter().for_each(|name| walk(&format!("{at}.{name}"), &a[name], &b[name], out));
+            }
+            (Value::Array(x), Value::Array(y)) if x.len() == y.len() => {
+                x.iter().zip(y).enumerate().for_each(|(index, (x, y))| walk(&format!("{at}[{index}]"), x, y, out));
+            }
+            _ => {
+                let close = a.as_f64().zip(b.as_f64()).is_some_and(|(x, y)| near(x, y, 1.0));
+                if a != b && !close {
+                    out.push(format!("{at}: {a} / {b}"));
+                }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    walk("", pob, own, &mut out);
+    out
+}
+
 pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
+    if cases(&o.area, "0").is_empty() {
+        return Err(Error::Other(format!("no area {}", o.area)));
+    }
     let (stages, corpus_dir) = chosen_stages(&o.stages)?;
     let stages: Vec<Value> = stages.into_iter().skip(o.skip).step_by(o.every.max(1)).collect();
     let boot = || {
@@ -273,6 +360,14 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                 found.extend(base_differences(&pair.pob, &mut session.borrow_mut())?);
                 continue;
             }
+            let mut known = Vec::new();
+            if case.method == "apply_skill_swaps" {
+                if let Some(session) = &pair.session {
+                    let own = session.borrow_mut().call("get_skills", &Value::Null).map_err(failed)?;
+                    known = all_differences(&pair.pob.call("get_skills", Value::Null)?.result, &own);
+                }
+                case.params = picked_swaps(&pair.pob)?;
+            }
             let started = Instant::now();
             let theirs = if o.alone.as_deref() == Some("native") { Ok(Value::Null) } else { pair.pob.call(case.method, case.params.clone()).map(|own| own.result) };
             let pob_s = started.elapsed().as_secs_f64();
@@ -282,17 +377,21 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
             if o.alone.is_some() {
                 continue;
             }
-            let differences = match (&theirs, &ours) {
+            let mut differences = match (&theirs, &ours) {
                 (Ok(theirs), Some(Ok(ours))) => match o.area.as_str() {
                     "power" => power_differences(theirs, ours),
                     "gear" => gear_differences(theirs, ours),
+                    "skills" => skill_differences(theirs, ours),
+                    "applied" => all_differences(theirs, ours),
                     _ => Vec::new(),
                 },
                 (Err(theirs), Some(Err(ours))) if theirs.to_string().contains(&ours.to_string()) => Vec::new(),
                 (theirs, ours) => vec![format!("{:?} / {:?}", theirs.as_ref().err().map(ToString::to_string), ours.as_ref().and_then(|own| own.as_ref().err()).map(ToString::to_string))],
             };
+            differences.retain(|own| !known.contains(own));
             if let (Some(folder), false) = (&o.keep, differences.is_empty()) {
-                let name = case.params.to_string().replace(|c: char| !c.is_ascii_alphanumeric(), "");
+                let mut name = case.params.to_string().replace(|c: char| !c.is_ascii_alphanumeric(), "");
+                name.truncate(80);
                 let both = json!({ "params": case.params, "pob": theirs.as_ref().ok(), "native": ours.as_ref().and_then(|own| own.as_ref().ok()) });
                 std::fs::write(folder.join(format!("{}-{id}-{name}.json", case.method)), both.to_string())?;
             }

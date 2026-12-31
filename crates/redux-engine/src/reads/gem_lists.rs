@@ -72,7 +72,7 @@ impl ListedGem {
         read.engine.skills().effects.get(&self.row.effect)
     }
 
-    fn is_exceptional(&self) -> bool {
+    pub(super) fn is_exceptional(&self) -> bool {
         self.row.tag_text.as_deref().is_some_and(|text| text.contains("Exceptional"))
     }
 
