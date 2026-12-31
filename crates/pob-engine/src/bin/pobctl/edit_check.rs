@@ -301,13 +301,12 @@ fn steps(trio: &Trio) -> Result<Vec<(String, Vec<Value>)>, Error> {
 
 impl Trio {
     /// Edits, reads, saves, files and reopened builds in any order, each edit chosen from the build as it then is.
-    fn random_run(&self, seed: &mut u64, files: &[PathBuf; 2], diffs: &mut Vec<String>) -> Result<String, Error> {
+    fn random_run(&self, seed: &mut u64, files: &[PathBuf; 2], made: &mut Vec<String>, diffs: &mut Vec<String>) -> Result<(), Error> {
         let mut roll = |n: u64| {
             *seed = seed.wrapping_add(0x9e37_79b9_7f4a_7c15);
             let mixed = (*seed ^ (*seed >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
             ((mixed ^ (mixed >> 27)) >> 8) % n
         };
-        let mut made = Vec::new();
         for _ in 0..2 + roll(9) {
             let known = diffs.len();
             let step = roll(26);
@@ -356,7 +355,7 @@ impl Trio {
                 }
                 _ => {
                     let call = self.alone.eval(&format!("return (function(...)\n{RANDOM_LUA}\nend)({})", roll(1 << 31)))?;
-                    self.both(&call, diffs)?;
+                    self.both(&call, diffs).map_err(|e| Error::Other(format!("{call}: {e}")))?;
                     call.to_string()
                 }
             };
@@ -365,7 +364,7 @@ impl Trio {
                 break;
             }
         }
-        Ok(made.join(", "))
+        Ok(())
     }
 }
 
@@ -384,13 +383,16 @@ fn check_random(trio: &Trio, stage: &Value, corpus_dir: &std::path::Path, o: &Op
             crate::load_stage(&trio.followed, stage, corpus_dir)?;
             trio.opened.set(true);
         }
-        let mut diffs = Vec::new();
-        let made = trio.random_run(&mut seed, &files, &mut diffs)?;
-        trio.compare(&mut diffs)?;
-        if n % 2 == 0 {
-            trio.compare_later(&mut diffs)?;
-        }
-        saves(trio, &mut diffs)?;
+        let (mut made, mut diffs) = (Vec::new(), Vec::new());
+        let checked = trio.random_run(&mut seed, &files, &mut made, &mut diffs).and_then(|()| {
+            trio.compare(&mut diffs)?;
+            if n % 2 == 0 {
+                trio.compare_later(&mut diffs)?;
+            }
+            saves(trio, &mut diffs)
+        });
+        let made = made.join(", ");
+        checked.map_err(|e| Error::Other(format!("run {n}: {made}: {e}")))?;
         diffs.dedup();
         if !diffs.is_empty() {
             out.push(format!("run {n}: {made}"));
@@ -442,6 +444,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
     std::thread::scope(|s| {
         for _ in 0..o.jobs.clamp(1, 16).min(stages.len().max(1)) {
             let _ = std::thread::Builder::new().stack_size(16 * 1024 * 1024).spawn_scoped(s, || {
+                let boot = || {
                 let (alone, followed) = (EngineHandle::spawn(cfg.clone()), EngineHandle::spawn(cfg.clone()));
                 let ready = alone.wait_ready().and_then(|()| followed.wait_ready());
                 for engine in [&alone, &followed] {
@@ -451,12 +454,19 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                 let is_poe2 = alone.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
                 let game = if is_poe2 { Game::Poe2 } else { Game::Poe1 };
                 let native = Hybrid::start(game, &cfg.pob_root);
-                let (true, true, Ok(fresh)) = (ready.is_ok(), native.wait_ready(), ReduxEngine::boot_from_pob_root(game, &cfg.pob_root)) else { return };
-                let trio = Trio { alone, followed, native, fresh, opened: Cell::new(true) };
+                let (true, true, Ok(fresh)) = (ready.is_ok(), native.wait_ready(), ReduxEngine::boot_from_pob_root(game, &cfg.pob_root)) else { return None };
+                Some(Trio { alone, followed, native, fresh, opened: Cell::new(true) })
+                };
+                let Some(mut trio) = boot() else { return };
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let checked = if o.random > 0 { check_random(&trio, stage, &corpus_dir, o) } else { check_build(&trio, stage, &corpus_dir) };
+                    let broken = checked.is_err();
                     let diffs = checked.unwrap_or_else(|e| vec![format!("error: {e}")]);
                     rows.lock().unwrap().push((stage["id"].as_str().unwrap_or_default().into(), diffs));
+                    if broken {
+                        let Some(fresh) = boot() else { return };
+                        trio = fresh;
+                    }
                 }
             });
         }

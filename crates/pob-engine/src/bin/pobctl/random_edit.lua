@@ -157,7 +157,11 @@ for _, kind in ipairs({ "item", "skill", "config" }) do
 	edits[#edits + 1] = function() local _, active = sets(kind) return { "copy_" .. kind .. "_set", { id = active } } end
 	edits[#edits + 1] = function()
 		local list = sets(kind)
-		if list[2] then return { "delete_" .. kind .. "_set", { id = pick(list) } } end
+		local id = pick(list)
+		local times = 0
+		for _, one in ipairs(list) do times = times + (one == id and 1 or 0) end
+		-- PoB cannot delete a set that a build file lists twice: it breaks every later save.
+		if list[2] and times == 1 then return { "delete_" .. kind .. "_set", { id = id } } end
 	end
 end
 
