@@ -4514,6 +4514,7 @@ dependencies = [
  "redux-calc",
  "redux-core",
  "redux-data",
+ "redux-items",
  "redux-mods",
  "redux-opt",
  "rustc-hash",

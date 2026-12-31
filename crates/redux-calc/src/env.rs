@@ -1209,24 +1209,28 @@ impl CalcedBase {
                     continue;
                 }
                 let mut parsed = parser.parse_line(line, node_id);
-                if parsed.mods.is_empty() {
+                if !parser.any_counts(&parsed.mods) {
                     let mut joined = line.trim().to_string();
+                    let mut shown = None;
                     let following = resolved_nodes[idx_node + 1..].iter().take_while(|(id, _)| *id == node_id);
                     for (offset, (_, next)) in following.enumerate() {
-                        if !parser.parse_line(next, node_id).mods.is_empty() {
+                        if parser.any_counts(&parser.parse_line(next, node_id).mods) {
                             break;
                         }
                         joined = format!("{joined} {}", next.trim());
                         let joined_parsed = parser.parse_line(&joined, node_id);
-                        if joined_parsed.recognized && !joined_parsed.mods.is_empty() {
+                        if parser.any_counts(&joined_parsed.mods) {
                             parsed = joined_parsed;
                             idx_node += offset + 1;
+                            shown = None;
                             break;
                         }
+                        shown = shown.or(Some(joined_parsed.mods).filter(|mods| !mods.is_empty()));
                     }
+                    parsed.mods.extend(shown.into_iter().flatten());
                 }
-                if parsed.mods.is_empty() {
-                    parsed.mods = granted_to_allies(parser, line, node_id);
+                if !parser.any_counts(&parsed.mods) {
+                    parsed.mods.extend(granted_to_allies(parser, line, node_id));
                 }
                 let is_mastery = tree.node_by_id(node_id).is_some_and(|n| n.kind == redux_core::NodeKind::Mastery);
                 let conversions = conversions.iter().filter(|c| {
@@ -1576,14 +1580,15 @@ impl CalcedBase {
                     continue;
                 }
                 let mut parsed = parser.parse_line(parse_target, 100_000 + item.id);
-                if !parsed.recognized && lower_raw != line.text.trim().to_ascii_lowercase() {
+                if !parser.knows(parse_target, &parsed) && lower_raw != line.text.trim().to_ascii_lowercase() {
                     parsed = parser.parse_line(line.text.trim(), 100_000 + item.id);
                 }
-                if !parsed.recognized && socket_mult == 1.0 && l_idx < item_lines.len() {
+                if socket_mult == 1.0 && !parser.knows(parse_target, &parsed) && !parser.knows(line.text.trim(), &parsed) && l_idx < item_lines.len() {
                     let joined = format!("{} {}", text, item_lines[l_idx].text.trim());
                     let joined_parsed = parser.parse_line(&joined, 100_000 + item.id);
-                    let stands_alone = || parser.parse_line(item_lines[l_idx].text.trim(), 0).recognized;
-                    if joined_parsed.recognized && !joined_parsed.mods.is_empty() && !stands_alone() {
+                    let next = item_lines[l_idx].text.trim();
+                    let stands_alone = || parser.knows(next, &parser.parse_line(next, 0));
+                    if parser.any_counts(&joined_parsed.mods) && !stands_alone() {
                         parsed = joined_parsed;
                         l_idx += 1;
                     }
@@ -1889,7 +1894,7 @@ impl CalcedBase {
                     let only_allies = shares_only_with_allies(&lower) && build.game == Game::Poe1;
                     if only_allies {
                         parsed = parser.parse_line(&format!("{ALLY_LINE}{lower}"), 900_000);
-                        if !parsed.recognized {
+                        if !parser.knows(&format!("{ALLY_LINE}{lower}"), &parsed) {
                             parsed = parser.parse_line(&format!("you and {lower}"), 900_000);
                         }
                     }
@@ -2001,6 +2006,7 @@ impl CalcedBase {
             let on_self = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, &ctx, &mut NoopBreakdown);
             let bonus = (10.0 * (1.0 + on_self / 100.0)).floor();
             mod_db.add(Modifier::new(parser.stats.flask_effect, ModType::Inc, bonus).with_source(390_008));
+            mod_db.add(Modifier::new(parser.stats.flask_charges_gained, ModType::Inc, (20.0 * (1.0 + on_self / 100.0)).floor()).with_source(390_008));
         }
         if crate::skill_eval::config_checked(build, "buffLifetap") {
             mod_db.add(Modifier::new(parser.stats.flask_life_recovery, ModType::Inc, 20.0).with_source(900_000));
@@ -2118,11 +2124,16 @@ impl CalcedBase {
                 let mut flask_mods: Vec<Modifier> = Vec::new();
                 let mut base_mods = 0;
                 for (line_no, bline) in buff_lines.iter().enumerate() {
-                    let mut parsed = parser.parse_line(bline, 150_000 + flask.id);
-                    if parsed.mods.is_empty() {
-                        parsed = parser.parse_line(&format!("{bline} during Effect"), 150_000 + flask.id);
+                    let mods_of = |line: &str| {
+                        let mut mods = parser.parse_line(line, 150_000 + flask.id).mods;
+                        mods.retain(|m| !parser.is_only_noted(m.stat));
+                        mods
+                    };
+                    let mut mods = mods_of(bline);
+                    if mods.is_empty() {
+                        mods = mods_of(&format!("{bline} during Effect"));
                     }
-                    for mut m in parsed.mods {
+                    for mut m in mods {
                         if m.stat == parser.stats.onslaught_flag {
                             ctx.set_condition(parser.conds.onslaught, true);
                             flask_onslaught_scale = Some(flask_onslaught_scale.map_or(scale, |other| other.max(scale)));
@@ -3451,6 +3462,9 @@ fn apply_charm_buffs(
             }
             let mut mods = parser.parse_line(line, 100_000 + item.id).mods.into_vec();
             mods.retain_mut(|m| {
+                if parser.is_only_noted(m.stat) {
+                    return false;
+                }
                 if m.stat == parser.stats.onslaught_flag {
                     ctx.set_condition(parser.conds.onslaught, true);
                     return false;
@@ -3602,10 +3616,14 @@ fn parse_wrapped_lines(parser: &ModParser, lines: &[String], source: u32) -> Vec
     let mut start = 0;
     while start < lines.len() {
         let whole = (start + 1..=lines.len())
-            .take_while(|&end| end == start + 1 || parser.parse_line(&lines[end - 1], source).mods.is_empty())
+            .take_while(|&end| end == start + 1 || !parser.any_counts(&parser.parse_line(&lines[end - 1], source).mods))
             .map(|end| (end, parser.parse_line(&lines[start..end].join(" "), source).mods))
-            .find(|(_, parsed)| !parsed.is_empty());
-        let (end, parsed) = whole.unwrap_or_else(|| (start + 1, granted_to_allies(parser, &lines[start], source)));
+            .find(|(_, parsed)| parser.any_counts(parsed));
+        let (end, parsed) = whole.unwrap_or_else(|| {
+            let mut own = granted_to_allies(parser, &lines[start], source);
+            own.extend(parser.parse_line(&lines[start], source).mods);
+            (start + 1, own)
+        });
         mods.extend(parsed);
         start = end;
     }
@@ -4355,6 +4373,7 @@ fn apply_embraced_madness(build: &Build, parser: &ModParser, ctx: &EvalContext, 
         ("DamageTaken", 6.0),
         ("ActionSpeed", -6.0),
         ("FlaskEffect", -9.0),
+        ("FlaskChargesGained", -9.0),
         ("LifeRecoveryRate", -9.0),
         ("EnergyShieldRecoveryRate", -9.0),
     ] {

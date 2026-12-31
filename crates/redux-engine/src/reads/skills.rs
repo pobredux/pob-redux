@@ -63,6 +63,11 @@ pub(super) fn weapon_set_of(slot: &str) -> Option<u32> {
     worn.then(|| if slot.contains("Swap") { 2 } else if slot.contains("Set 3") { 3 } else { 1 })
 }
 
+/// The name PoB's calculation has for a slot: the weapons in use go by their first set.
+pub(super) fn used_slot(slot: &str) -> &str {
+    slot.strip_suffix(" Swap").or_else(|| slot.strip_suffix(" Set 3")).filter(|_| slot.starts_with("Weapon ")).unwrap_or(slot)
+}
+
 /// The sockets of an item in order: the letter of each and whether a link joins it to the one before.
 fn sockets_of(item: &Item) -> Vec<(char, bool)> {
     let mut linked = false;
@@ -184,7 +189,7 @@ impl<'a> Read<'a> {
     }
 
     /// The item that lies in a slot, also in one that the character cannot use.
-    fn item_in(&self, slot: &str) -> Option<&Item> {
+    pub(super) fn item_in(&self, slot: &str) -> Option<&Item> {
         self.build.items.get(self.build.active_item_set_ref()?.slots.get(slot)?)
     }
 
@@ -256,7 +261,7 @@ impl<'a> Read<'a> {
         Ok(json!({ "grants": grants, "needs": needs }))
     }
 
-    fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Result<Value> {
+    pub(super) fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Result<Value> {
         let build = groups.build;
         let Some(source) = group.source.as_deref() else { return Ok(Value::Null) };
         let from = |kind: &str, item: Option<String>, node: Option<String>, sources: Value| {
@@ -305,7 +310,7 @@ impl<'a> Read<'a> {
                     let (name, title) = names_of(item);
                     json!({ "name": title.map_or(name, str::to_string), "kind": "item", "rarity": rarity_of(item) })
                 }),
-                300_000..350_000 => {
+                300_000..350_000 if explodes => {
                     let (group, gem) = ((id - 300_000) / 100, (id - 300_000) % 100);
                     let gem = groups.build.active_skill_set_ref().and_then(|set| set.groups.get(group as usize)).and_then(|group| group.gems.get(gem as usize));
                     let name = gem.and_then(|gem| self.engine.skills().effects.get(&gem.skill_id)).map(|effect| effect.name.clone());
@@ -315,6 +320,16 @@ impl<'a> Read<'a> {
             };
             found.extend(row.filter(|row| !found.iter().any(|known| known["name"] == row["name"])));
         }
+        if !explodes {
+            let words = &self.gem_book()?.skills;
+            let others = groups.list.iter().filter(|own| own.group.enabled && own.group.source.as_deref() != Some("Thorns"));
+            for effect in others.flat_map(|own| &own.gems).filter(|(_, gem, _)| gem.enabled).filter_map(|(_, _, own)| own.effect) {
+                if words.get(&effect.id).is_some_and(|own| own.grants_thorns) && !found.iter().any(|known| known["name"] == effect.name.as_str()) {
+                    found.push(json!({ "name": effect.name, "kind": "skill", "rarity": null }));
+                }
+            }
+        }
+        found.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
         Ok(found.into())
     }
 
@@ -414,7 +429,7 @@ impl<'a> Read<'a> {
         json!({ "text": text, "socketable": true, "canOptimise": can_optimise })
     }
 
-    fn skill_name(&self, skill: &GroupSkill) -> String {
+    pub(super) fn skill_name(&self, skill: &GroupSkill) -> String {
         let Some(effect) = self.engine.skills().effects.get(&skill.effect) else { return "?".into() };
         let minion = skill.minion.as_ref().and_then(|kind| self.engine.skills().minions.get(kind));
         let name = plain_name(&effect.name);

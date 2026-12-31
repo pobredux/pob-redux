@@ -80,6 +80,15 @@ pub struct GemProperty {
     pub stat: StatId,
 }
 
+/// What lines say, by the whole line and by its words without numbers.
+#[derive(Default)]
+struct LineTables {
+    inert: FxHashSet<String>,
+    exact: FxHashMap<String, SmallVec<[Modifier; 3]>>,
+    leading: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
+    templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
+}
+
 pub struct ModParser {
     pub line_scaler: crate::scaling::LineScaler,
     pub stats: WellKnownStats,
@@ -102,6 +111,9 @@ pub struct ModParser {
     exact: FxHashMap<String, SmallVec<[Modifier; 3]>>,
     leading: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
     templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
+    /// Modifiers that no calculation reads. They stay apart, or their line would lose what a calculation reads of it.
+    notes: LineTables,
+    noted_stats: FxHashSet<StatId>,
     finished: u64,
     conds_by_name: Vec<(String, CondId)>,
 }
@@ -195,6 +207,8 @@ impl ModParser {
             exact: FxHashMap::default(),
             leading: FxHashMap::default(),
             templates: FxHashMap::default(),
+            notes: LineTables::default(),
+            noted_stats: FxHashSet::default(),
             finished: 0,
             conds_by_name: Vec::new(),
         };
@@ -370,13 +384,71 @@ impl ModParser {
         self.extra_stats[name]
     }
 
-    /// Keeps modifiers of these PoB names that no calculation reads.
-    pub fn keep_stats(&mut self, interner: &mut StatInterner, names: impl IntoIterator<Item = &'static str>) {
+    /// Keeps modifiers of these PoB names that no calculation reads. Returns the names that were not known before.
+    pub fn keep_stats(&mut self, interner: &mut StatInterner, names: impl IntoIterator<Item = &'static str>) -> FxHashSet<&'static str> {
+        let mut added = FxHashSet::default();
         for name in names {
             if self.resolve_pob_stat(name, None).is_empty() {
                 self.extra_stats.insert(name, interner.intern(name));
+                added.insert(name);
             }
         }
+        added
+    }
+
+    pub fn is_only_noted(&self, stat: StatId) -> bool {
+        self.noted_stats.contains(&stat)
+    }
+
+    /// Whether a calculation reads any of these modifiers.
+    pub fn any_counts(&self, mods: &[Modifier]) -> bool {
+        mods.iter().any(|m| !self.is_only_noted(m.stat))
+    }
+
+    /// Whether a calculation knows the line, also when it does nothing.
+    pub fn knows(&self, line: &str, parsed: &ParseResult) -> bool {
+        parsed.recognized && (parsed.mods.is_empty() || self.any_counts(&parsed.mods) || self.read_line(line, 0).recognized)
+    }
+
+    /// Lines that `register` teaches add to what the parser already reads of them.
+    pub fn take_notes(&mut self, names: &FxHashSet<&'static str>, register: impl FnOnce(&mut Self)) {
+        self.noted_stats.extend(names.iter().map(|name| self.extra_stats[name]));
+        let mut notes = std::mem::take(&mut self.notes);
+        self.swap_tables(&mut notes);
+        register(self);
+        self.swap_tables(&mut notes);
+        self.notes = notes;
+    }
+
+    fn swap_tables(&mut self, other: &mut LineTables) {
+        std::mem::swap(&mut self.inert, &mut other.inert);
+        std::mem::swap(&mut self.exact, &mut other.exact);
+        std::mem::swap(&mut self.leading, &mut other.leading);
+        std::mem::swap(&mut self.templates, &mut other.templates);
+    }
+
+    fn noted(&self, raw: &str, source_id: u32) -> SmallVec<[Modifier; 3]> {
+        let lower = raw.trim().trim_end_matches('.').to_ascii_lowercase();
+        let lower = if lower.ends_with("passive skill points") { lower[..lower.len() - 1].to_string() } else { lower };
+        if let Some(own) = self.notes.exact.get(&lower) {
+            return own.iter().map(|m| m.clone().with_source(source_id)).collect();
+        }
+        let from = |tmpls: &SmallVec<[ModTemplate; 3]>, numbers: &[f64]| {
+            let filled = tmpls.iter().filter_map(|t| {
+                let mut m = Modifier::new(t.stat, t.ty, t.value.read(numbers)?).with_flags(t.flags, t.keyword_flags).with_source(source_id);
+                m.tags = t.tags.clone();
+                Some(m)
+            });
+            filled.collect()
+        };
+        let leading = (1..=MAX_LEADING_NUMBERS).find_map(|count| {
+            let (key, values) = split_leading_numbers(&lower, count)?;
+            Some(from(self.notes.leading.get(&key)?, &values))
+        });
+        leading.unwrap_or_else(|| {
+            let (norm, numbers) = normalize_numbers(&lower);
+            self.notes.templates.get(&norm).map(|tmpls| from(tmpls, &numbers)).unwrap_or_default()
+        })
     }
 
     pub fn condition_flag(&self, name: &str) -> Option<StatId> {
@@ -1600,9 +1672,19 @@ impl ModParser {
 
     pub fn parse_line(&self, raw: &str, source_id: u32) -> ParseResult {
         match self.finished {
-            0 => self.read_line(raw, source_id),
-            finished => crate::memo::line(finished, raw, source_id, || self.read_line(raw, source_id)),
+            0 => self.read_whole(raw, source_id),
+            finished => crate::memo::line(finished, raw, source_id, || self.read_whole(raw, source_id)),
         }
+    }
+
+    fn read_whole(&self, raw: &str, source_id: u32) -> ParseResult {
+        let mut out = self.read_line(raw, source_id);
+        if !self.notes.exact.is_empty() && raw.len() <= LONGEST_LINE {
+            let noted = self.noted(raw, source_id);
+            out.recognized |= !noted.is_empty();
+            out.mods.extend(noted);
+        }
+        out
     }
 
     fn read_line(&self, raw: &str, source_id: u32) -> ParseResult {
@@ -4117,6 +4199,25 @@ fn shared_aura_effect(lower: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::{EvalContext, ModDb, NoopBreakdown};
+
+    #[test]
+    fn a_note_adds_to_its_line_and_does_not_count() {
+        let mut interner = StatInterner::new();
+        let mut parser = ModParser::new(&mut interner);
+        let added = parser.keep_stats(&mut interner, ["OnlyShownStat"]);
+        let stat = parser.extra_stats["OnlyShownStat"];
+        let note = || smallvec::smallvec![Modifier::new(stat, ModType::Base, 1.0)];
+        parser.take_notes(&added, |parser| {
+            parser.register_exact("+45 to maximum life", note());
+            parser.register_exact("a line that is only shown", note());
+        });
+        let life = parser.parse_line("+45 to maximum Life", 1);
+        assert_eq!(life.mods.len(), 2);
+        assert!(parser.any_counts(&life.mods) && parser.knows("+45 to maximum Life", &life));
+        let shown = parser.parse_line("A line that is only shown", 1);
+        assert_eq!(shown.mods.len(), 1);
+        assert!(shown.recognized && !parser.any_counts(&shown.mods) && !parser.knows("A line that is only shown", &shown));
+    }
 
     #[test]
     fn a_very_long_line_does_not_use_up_the_stack() {

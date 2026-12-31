@@ -261,6 +261,19 @@ fn first_true_tags(ids: &[CondId], neg: bool) -> Vec<SmallVec<[ModTag; 2]>> {
         .collect()
 }
 
+/// Keeps the modifiers of these PoB names for display. What calculations read of a line stays the same.
+pub fn keep_for_display(parser: &mut ModParser, interner: &mut StatInterner, game: Game, cache: &ModCacheIndex, names: impl IntoIterator<Item = &'static str>) {
+    let added = parser.keep_stats(interner, names);
+    let of_line = |entry: &redux_data::CachedModEntry| {
+        let mods: Vec<_> = entry.mods.iter().filter(|own| added.contains(own.name.as_str())).cloned().collect();
+        (!mods.is_empty()).then(|| redux_data::CachedModEntry { text: entry.text.clone(), mods })
+    };
+    let noted = ModCacheIndex { entries: cache.entries.iter().filter_map(of_line).collect(), inert_lines: Vec::new() };
+    parser.take_notes(&added, |parser| {
+        ingest_mod_cache(parser, interner, game, &noted);
+    });
+}
+
 pub fn ingest_mod_cache(
     parser: &mut ModParser,
     interner: &mut StatInterner,

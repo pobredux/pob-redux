@@ -31,7 +31,7 @@ impl Panel<'_> {
         if let Answered::Number(own) = self.number(minion, name) { own } else { 0.0 }
     }
 
-    fn differences(&self, after: &Self, minion: bool, points: Option<usize>) -> Vec<String> {
+    pub(super) fn differences(&self, after: &Self, minion: bool, points: Option<usize>) -> Vec<String> {
         let mut out = Vec::new();
         for row in self.rows(minion).iter().filter(|row| self.applies(row) && row.child.is_none()) {
             let Some(name) = row.stat.as_deref().filter(|name| *name != "SkillDPS" && !name.starts_with("Spec:")) else { continue };
@@ -83,11 +83,15 @@ impl Panel<'_> {
     }
 }
 
-/// The list as a tooltip shows it.
-pub(super) fn lines_between(before: &Panel, after: &Panel, header: &str) -> Vec<String> {
+pub(super) fn rows_between(before: &Panel, after: &Panel, header: &str) -> Vec<Value> {
     let mut lines = Lines { list: Vec::new() };
     before.compare(after, header, None, &mut lines);
-    lines.list.iter().filter_map(|line| line["text"].as_str()).map(str::to_string).collect()
+    lines.list
+}
+
+/// The list as a tooltip shows it.
+pub(super) fn lines_between(before: &Panel, after: &Panel, header: &str) -> Vec<String> {
+    rows_between(before, after, header).iter().filter_map(|line| line["text"].as_str()).map(str::to_string).collect()
 }
 
 fn node_compare(read: &Read) -> Result<Value> {

@@ -24,7 +24,7 @@ pub struct Opts {
 }
 
 // PoB writes these in the order of a Lua hash table, which changes from run to run.
-const UNORDERED: &[&str] = &[".gems", ".dynamicNodes", ".dynamicGroups", ".depends", ".reveal"];
+const UNORDERED: &[&str] = &[".gems", ".dynamicNodes", ".dynamicGroups", ".depends", ".reveal", ".findings", ".warnings", ".names"];
 
 #[derive(Default)]
 struct Tally {
@@ -148,8 +148,12 @@ fn check<'a>(
         for params in cases(method, &build, native, &build_file) {
             let session = session_of(&engine.call("get_build", Value::Null)?.result);
             let started = Instant::now();
-            let theirs = engine.call(method, params.clone()).map(|answer| answer.result);
+            let mut theirs = engine.call(method, params.clone()).map(|answer| answer.result);
             let pob_ms = started.elapsed().as_secs_f64() * 1000.0;
+            if let (true, Ok(theirs)) = (method == "item_preview", theirs.as_mut()) {
+                // Only the app gives PoB the number of the open build.
+                theirs["generation"] = session.generation.into();
+            }
             let started = Instant::now();
             let ours = answer(native, &session, method, &params);
             let native_ms = started.elapsed().as_secs_f64() * 1000.0;
@@ -287,6 +291,26 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len());
             (0..=groups + 1).map(|index| json!({ "groupIndex": index })).chain([json!({ "groupIndex": 1, "imbued": true })]).collect()
         }
+        "item_tooltip" | "item_preview" | "preview_item" | "item_detail" => {
+            let worn = |slot: &str, id: &u32| build.items.get(id).filter(|_| *id != 0).map(|item| (slot.to_string(), item));
+            let gear = build.active_item_set_ref().into_iter().flat_map(|set| &set.slots).filter_map(|(slot, id)| worn(slot, id));
+            let jewels = build.active_spec_ref().into_iter().flat_map(|spec| &spec.jewel_sockets).filter_map(|(node, id)| worn(&format!("Jewel {node}"), id));
+            let mut all: Vec<_> = gear.chain(jewels).collect();
+            all.sort_by(|a, b| a.0.cmp(&b.0));
+            // The next item of the build is tried in the slot that holds this one.
+            let next = |at: usize| all[(at + 1) % all.len()].1;
+            let case = |at: usize| {
+                let (slot, item) = &all[at];
+                match method {
+                    "item_detail" => vec![json!({ "slot": slot })],
+                    "item_preview" => vec![json!({ "raw": item.raw })],
+                    "preview_item" => vec![json!({ "text": item.raw, "slot": slot }), json!({ "text": next(at).raw })],
+                    _ => vec![json!({ "itemId": item.id, "slotName": slot }), json!({ "itemId": item.id }), json!({ "raw": item.raw, "slotName": slot, "dbMode": false })],
+                }
+            };
+            (0..all.len()).flat_map(case).collect()
+        }
+        "body_rune_tooltip" => vec![json!({ "slot": "Helmet Rune #1" }), json!({ "slot": "Gloves Rune #1", "name": "Iron Rune" })],
         "gem_search" => {
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len()).min(8);
             let mut calls = vec![json!({ "limit": 3000, "groupIndex": build.main_group_index() + 1, "sortByDps": true }), json!({ "limit": 3000 }), json!({ "query": "fire:-spell", "limit": 3000 }), json!({ "query": "aoe", "limit": 3000, "sortByUncut": true, "onlySupports": false })];

@@ -5,7 +5,7 @@ use redux_core::{Item, ItemRarity, NodeId, PassiveTree, Result};
 use super::Read;
 
 /// The sockets a unique opens on the PoE2 tree, in the order it opens them.
-const VOICES_SOCKETS: [NodeId; 5] = [62152, 26178, 23960, 39087, 3367];
+pub(super) const VOICES_SOCKETS: [NodeId; 5] = [62152, 26178, 23960, 39087, 3367];
 
 const RINGS: [(&str, u32, u32); 8] = [
     ("very small", 5, 0),
@@ -84,7 +84,7 @@ impl<'a> Read<'a> {
         Some(if grows && self.time_lost_radius() >= 40.0 { index + 12 } else { index })
     }
 
-    fn time_lost_radius(&self) -> f64 {
+    pub(super) fn time_lost_radius(&self) -> f64 {
         let Some(spec) = self.build.active_spec_ref() else { return 0.0 };
         let tree = self.engine.tree_for_build(self.build);
         let nodes = super::build_info::taken(spec).into_iter().filter_map(|id| tree.node_by_id(id)).filter(|node| node.ascendancy.is_some());

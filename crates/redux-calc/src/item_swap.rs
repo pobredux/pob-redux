@@ -417,7 +417,7 @@ fn worn_slots(build: &mut Build) -> Result<&mut FxHashMap<String, u32>> {
 }
 
 /// Slots that another worn item keeps empty, such as the body armour under The Bringer of Rain.
-fn disabled_slots(build: &Build) -> Vec<String> {
+pub fn disabled_slots(build: &Build) -> Vec<String> {
     let ignored = config_checked(build, "ignoreItemDisablers");
     let Some(set) = build.active_item_set_ref().filter(|_| !ignored) else { return Vec::new() };
     let mut disabled = Vec::new();

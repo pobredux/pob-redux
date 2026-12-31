@@ -384,6 +384,34 @@ impl Bench {
         Ok(Answer { value, change: Change::Equip { item: Box::new(item), slot } })
     }
 
+    /// The item that a preview is about: a text, or a listed item with its choices made.
+    pub fn previewed(&self, data: &ItemData, params: &Value) -> Result<Item, String> {
+        let item = if let Some(text) = params["text"].as_str().filter(|text| !text.is_empty()) {
+            Item::from_raw(data, text)
+        } else if let Some(name) = as_text(&params["name"]) {
+            let found = lists::named(data, params).map_err(|_| format!("unknown database item {name}; search_item_db gives the names"))?;
+            let mut item = Item::from_raw(data, &found.text(data));
+            if let Some(choices) = params["variants"].as_array().filter(|list| !list.is_empty()) {
+                item.apply_choices(data.is_poe2(), choices, false)?;
+                item.reread(data);
+            }
+            item
+        } else {
+            return Err("item_text or name is required".into());
+        };
+        item.base.as_ref().ok_or("could not parse the item (unrecognised base type or format)")?;
+        Ok(item)
+    }
+
+    /// The slot that a request means for an item, or the only one it can go in.
+    pub fn slot_for(&self, data: &ItemData, item: &Item, wanted: Option<&str>) -> Result<String, String> {
+        let slot = self.strict_slot(data, item, wanted)?.ok_or_else(|| format!("No open slot fits {}.", item.name))?;
+        if !self.item_fits(data, item, &slot) {
+            return Err(format!("{} does not fit {slot}", item.name));
+        }
+        Ok(slot)
+    }
+
     fn equip_database(&self, data: &ItemData, params: &Value) -> Result<Answer, String> {
         let poe2 = data.is_poe2();
         let mut item = Item::from_raw(data, &lists::named(data, params)?.text(data));

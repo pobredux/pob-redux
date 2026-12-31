@@ -1289,3 +1289,18 @@ fn minions_gain_from_the_same_charm_twice() {
     assert!(hit(first.after()) > hit(&first.before));
     assert!(hit(second.after()) > hit(&second.before));
 }
+
+#[test]
+fn item_commands_know_of_stone_fists_that_three_lines_describe() {
+    const WAY_OF_THE_STONEFIST: [u32; 3] = [11495, 52295, 39595];
+    let Some(engine) = engine(Game::Poe2) else { return };
+    let stonefist = |nodes: Vec<u32>| {
+        let own = xml(Game::Poe2, &Setup { nodes, ..Setup::default() });
+        let own = own.replace("Warrior", "Monk").replace("classId=\"6\" ascendClassId=\"0\"", "classId=\"10\" ascendClassId=\"1\"");
+        let build = redux_core::parse_build_xml(&own.replace("\"None\"", "\"Martial Artist\"")).unwrap();
+        engine.set_build(build).unwrap();
+        redux_engine::reads::ItemState::of(engine, &Default::default()).unwrap().bench.facts.stonefist
+    };
+    assert!(stonefist(WAY_OF_THE_STONEFIST.to_vec()));
+    assert!(!stonefist(Vec::new()));
+}

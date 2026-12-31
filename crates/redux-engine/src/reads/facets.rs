@@ -5,6 +5,7 @@ use super::tree_words::NodeType;
 use serde_json::{json, Value};
 
 use super::comparison::FIRST_CLUSTER_PASSIVE;
+use super::gems::Socketed;
 use super::skills::{weapon_set_of, ShownGroup};
 use super::tree_state::WORN_ORDER;
 use super::{Answer, Read};
@@ -12,11 +13,11 @@ use super::{Answer, Read};
 pub(super) const METHODS: &[(&str, Answer)] = &[("community_facets", community_facets)];
 
 /// A skill that a group plays, as a summary of the build names it.
-struct PlayedSkill {
-    name: String,
-    press: &'static str,
+pub(super) struct PlayedSkill {
+    pub name: String,
+    pub press: &'static str,
     /// It comes with the weapon or an effect, and is no gem.
-    comes_with: bool,
+    pub note: Option<String>,
 }
 
 #[derive(Default)]
@@ -30,8 +31,15 @@ impl Names {
     }
 }
 
+fn triggers_socketed_spells(item: &Item) -> bool {
+    item.all_mod_lines().any(|line| {
+        let line = line.text.to_ascii_lowercase();
+        line.contains("trigger a socketed spell") || line.contains("trigger socketed spell")
+    })
+}
+
 impl ShownGroup<'_> {
-    fn played(&self, read: &Read) -> Vec<PlayedSkill> {
+    pub(super) fn played(&self, read: &Read) -> Vec<PlayedSkill> {
         let mut picked = Vec::new();
         for (place, gem, own) in &self.gems {
             let is_support = own.listed.is_some_and(|listed| listed.is_support);
@@ -42,8 +50,10 @@ impl ShownGroup<'_> {
         let is_granted = self.group.source.is_some();
         let label = || Some(self.display_label()).filter(|own| !own.is_empty()).unwrap_or_else(|| "granted".into());
         if picked.is_empty() && is_granted {
-            return vec![PlayedSkill { name: label(), press: "granted", comes_with: false }];
+            return vec![PlayedSkill { name: label(), press: "granted", note: None }];
         }
+        let triggers_spells = !read.is_poe2() && self.group.slot.as_deref().and_then(|slot| read.item_in(slot)).is_some_and(triggers_socketed_spells);
+        let is_triggered = |own: &Socketed| triggers_spells && own.effect.is_some_and(|effect| effect.has_skill_type("Spell") && effect.has_skill_type("Triggerable"));
         let played = picked.into_iter().map(|(place, _, own)| {
             let skill = self.skills.iter().find(|skill| skill.gem == place);
             let name = own.listed.map_or(own.name.clone(), |listed| listed.row.name.clone());
@@ -52,10 +62,11 @@ impl ShownGroup<'_> {
                 press: match own.listed {
                     _ if self.group.mercenary => "mercenary",
                     _ if is_granted => "granted",
+                    Some(_) if is_triggered(own) => "trigger",
                     Some(listed) => read.press_of(listed, skill),
                     None => "active",
                 },
-                comes_with: own.listed.is_some_and(|listed| listed.granted_note().is_some()),
+                note: own.listed.and_then(|listed| listed.granted_note()),
             }
         });
         played.filter(|own| !own.name.is_empty()).collect()
@@ -117,7 +128,7 @@ fn community_facets(read: &Read) -> Result<Value> {
             let chosen = (shown.group.main_active_skill as usize).clamp(1, played.len().max(1));
             main_skill = played.get(chosen - 1).map(|own| own.name.clone());
         }
-        for own in played.iter().filter(|own| shown.group.enabled && own.press != "granted" && !own.comes_with) {
+        for own in played.iter().filter(|own| shown.group.enabled && own.press != "granted" && own.note.is_none()) {
             skills.add(&own.name);
             if read.is_poe2() && matches!(own.press, "persistent" | "meta") {
                 spirit.add(&own.name);

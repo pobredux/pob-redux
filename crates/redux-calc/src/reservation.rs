@@ -5,7 +5,6 @@ use redux_mods::{EvalContext, ModFlags, ModParser, ModType, StatId};
 use rustc_hash::FxHashMap;
 
 use crate::env::remote_support_lines;
-use crate::gear_state::Hands;
 use crate::gem_level::GemRanker;
 use crate::skill_eval::active_candidates;
 use crate::skill_scope::SkillScope;
@@ -112,7 +111,6 @@ pub fn skill_reservations(
     let active_set = build.active_weapon_set();
     let unreserved = crate::skill_eval::unreserved_skills(build);
     let main = build.main_group_index();
-    let hands = Hands::of_set(build, tree, Some(bases), active_set);
     let chosen_skill_nodes = nodes_without_reservation(build, tree?);
     let mut found = Vec::new();
     for (index, group) in build.active_skill_set_ref()?.groups.iter().enumerate() {
@@ -138,24 +136,16 @@ pub fn skill_reservations(
             let (gem, eff) = (candidate.gem, candidate.eff);
             let rank = ranker.supported_rank(gem, eff, &ctx, &mod_db);
             let (stats, level) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
-            if elsewhere {
-                if has_skill_data(skills, eff, &stats, "reservesInAllWeaponSets") {
-                    return None;
-                }
+            if elsewhere && !has_skill_data(skills, eff, &stats, "reservesInAllWeaponSets") {
                 continue;
             }
             let scope = SkillScope::new(&ranker, gem, eff, rank, &ctx, &mod_db);
             if scope.supports.iter().any(|sup| sup.eff.id.contains("Autoexertion")) {
                 return None;
             }
-            if scope.has_skill_type(eff, "SummonsTotem") && scope.sum(&mod_db, ModType::Base, names.extra_spirit) > 0.0 {
-                return None;
-            }
-            if !scope.has_skill_type(eff, "HasReservation") || scope.has_skill_type(eff, "ReservationBecomesCost") {
+            let reserving_totem = scope.has_skill_type(eff, "SummonsTotem") && scope.sum(&mod_db, ModType::Base, names.extra_spirit) > 0.0;
+            if !reserving_totem && (!scope.has_skill_type(eff, "HasReservation") || scope.has_skill_type(eff, "ReservationBecomesCost")) {
                 continue;
-            }
-            if !hands.can_use(build.game, eff, scope.supports.iter().map(|sup| sup.eff)) {
-                return None;
             }
             let own_level = level.as_ref()?;
             if own_level.mana_reservation_flat.or(own_level.mana_reservation_percent).is_some() {
@@ -172,17 +162,19 @@ pub fn skill_reservations(
                 .product();
             let multiplier = (multiplier * 10_000.0).floor() / 10_000.0;
 
-            let summoned = gem.skill_minion.as_deref().and_then(|id| skills.minions.get(id));
             let (companion, spectre) = (eff.name.starts_with("Companion:"), eff.name.starts_with("Spectre:"));
+            let first = build.spectres.first().filter(|_| spectre);
+            let summoned = gem.skill_minion.as_ref().or(first).and_then(|id| skills.minions.get(id));
             let free = granted_free
                 || scope.flag(&mod_db, names.no_base)
                 || follows_legacy && eff.has_skill_type("Banner")
                 || unreserved.iter().any(|(name, as_aura)| eff.name.eq_ignore_ascii_case(name) && (!as_aura || eff.has_skill_type("Aura")));
+            let own_flat = own_level.spirit_reservation_flat.unwrap_or(0.0);
             let (mut flat, mut percent) = match (free, companion, spectre) {
                 (true, ..) => (0.0, 0.0),
-                (_, true, _) => (0.0, summoned?.companion_reservation?),
-                (_, _, true) => (summoned?.spectre_reservation?, 0.0),
-                _ => (own_level.spirit_reservation_flat.unwrap_or(0.0), 0.0),
+                (_, true, _) if summoned.is_some() => (0.0, summoned.and_then(|own| own.companion_reservation).unwrap_or(0.0)),
+                (_, _, true) => (summoned.map_or(own_flat, |own| own.spectre_reservation.unwrap_or(own_flat)), 0.0),
+                _ => (own_flat, 0.0),
             };
             flat += scope.sum(&mod_db, ModType::Base, names.extra_spirit);
             flat += support_levels.iter().filter_map(|level| level.spirit_reservation_flat).sum::<f64>();
@@ -199,8 +191,7 @@ pub fn skill_reservations(
                 (flat, percent) = (0.0, 0.0);
             }
 
-            let count = eff
-                .has_skill_type("MultipleReservation")
+            let count = (reserving_totem || eff.has_skill_type("MultipleReservation"))
                 .then(|| f64::from(group.group_count.unwrap_or(if candidate.granted_by.is_some() { 1 } else { gem.count })));
             let skill = match (companion || spectre, summoned) {
                 (true, Some(minion)) => format!("{}: {}", if companion { "Companion" } else { "Spectre" }, minion.name),
