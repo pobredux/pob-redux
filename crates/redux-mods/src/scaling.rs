@@ -1,4 +1,5 @@
 use rustc_hash::FxHashMap;
+use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
 
 const PER_SECOND: f64 = 60.0;
@@ -15,17 +16,35 @@ pub struct LineScaler {
     lines: FxHashMap<Box<str>, SmallVec<[ValueScale; 2]>>,
 }
 
+/// How the game rolls and shows each number of a modifier line.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct LineNumbers {
+    pub line: String,
+    pub numbers: Vec<(bool, Vec<String>)>,
+}
+
+impl LineNumbers {
+    pub fn read_pob(src: &str) -> Vec<Self> {
+        let number = |entry: &str| {
+            let formats = entry.split('"').skip(1).step_by(2).map(str::to_string).collect();
+            (entry.starts_with("true"), formats)
+        };
+        let rows = src.lines().filter_map(|line| {
+            let (key, values) = line.trim().strip_prefix("[\"")?.split_once("\"] = ")?;
+            Some(Self { line: key.replace("\\n", " "), numbers: values.split("isScalable = ").skip(1).map(number).collect() })
+        });
+        rows.collect()
+    }
+}
+
 impl LineScaler {
     pub fn from_lua(src: &str) -> Self {
-        let lines = src
-            .lines()
-            .filter_map(|line| {
-                let (key, values) = line.trim().strip_prefix("[\"")?.split_once("\"] = ")?;
-                let values = values.split("isScalable = ").skip(1).map(value_scale).collect();
-                Some((key.replace("\\n", " ").into_boxed_str(), values))
-            })
-            .collect();
-        Self { lines }
+        Self::new(&LineNumbers::read_pob(src))
+    }
+
+    pub fn new(rows: &[LineNumbers]) -> Self {
+        let scales = |row: &LineNumbers| row.numbers.iter().map(|(scalable, formats)| value_scale(*scalable, formats)).collect();
+        Self { lines: rows.iter().map(|row| (row.line.as_str().into(), scales(row))).collect() }
     }
 
     pub fn scale(&self, line: &str, scalar: f64) -> String {
@@ -87,10 +106,10 @@ impl ValueScale {
     }
 }
 
-fn value_scale(entry: &str) -> ValueScale {
+fn value_scale(scalable: bool, formats: &[String]) -> ValueScale {
     let mut precision = 1.0;
     let mut shown = None;
-    for format in entry.split('"').skip(1).step_by(2) {
+    for format in formats.iter().map(String::as_str) {
         let base = match format {
             f if f.starts_with("per_minute_to_per_second") => PER_SECOND,
             f if f.starts_with("milliseconds_to_seconds") || f == "divide_by_one_thousand" => 1000.0,
@@ -115,7 +134,7 @@ fn value_scale(entry: &str) -> ValueScale {
         }
     }
     let decimals = shown.unwrap_or_else(|| ((precision.log10() + 0.001).floor() as i32).min(2));
-    ValueScale { scalable: entry.starts_with("true"), precision, decimals }
+    ValueScale { scalable, precision, decimals }
 }
 
 fn number_spans(line: &str) -> Vec<(usize, usize)> {

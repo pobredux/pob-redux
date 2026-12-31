@@ -32,6 +32,7 @@ pub struct CompactNode {
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
+#[serde(default)]
 pub struct ItemBaseDef {
     pub id: String,
     pub name: String,
@@ -48,29 +49,20 @@ pub struct ItemBaseDef {
     pub ward: Option<f64>,
     pub phys_min: Option<f64>,
     pub phys_max: Option<f64>,
-    #[serde(default)]
     pub innate_damage: [[f64; 2]; 4],
     pub crit_chance: Option<f64>,
     pub attack_rate: Option<f64>,
-    #[serde(default)]
     pub reload_time: Option<f64>,
     pub block: Option<u32>,
     pub movement_penalty: f64,
     pub spirit: Option<f64>,
-    #[serde(default)]
     pub grants_without_reservation: bool,
-    #[serde(default)]
     pub flask_buffs: Vec<String>,
     pub charm_buffs: Vec<String>,
-    #[serde(default)]
     pub flask_life: f64,
-    #[serde(default)]
     pub flask_mana: f64,
-    #[serde(default)]
     pub flask_charges: f64,
-    #[serde(default)]
     pub flask_duration: f64,
-    #[serde(default)]
     pub hidden: bool,
 }
 

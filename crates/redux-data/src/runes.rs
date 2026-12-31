@@ -1,10 +1,11 @@
 use std::path::Path;
 
 use rustc_hash::FxHashMap;
+use serde::{Deserialize, Serialize};
 
 use crate::mod_cache::{LuaParser, LuaVal};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum AugmentKind {
     Rune,
     SoulCore,
@@ -12,7 +13,7 @@ pub enum AugmentKind {
     Other,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct AugmentMods {
     pub slot: String,
     pub kind: AugmentKind,
@@ -21,7 +22,8 @@ pub struct AugmentMods {
     pub fits_body: bool,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(transparent)]
 pub struct RuneIndex {
     by_name: FxHashMap<String, Vec<AugmentMods>>,
 }

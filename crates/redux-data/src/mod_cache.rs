@@ -1,10 +1,12 @@
 use std::path::Path;
 
 use redux_core::Game;
+use serde::{Deserialize, Serialize};
 
 use crate::Result;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct CachedItemTest {
     pub slot: String,
     pub search: Option<String>,
@@ -14,7 +16,7 @@ pub struct CachedItemTest {
     pub neg: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum CachedTag {
     Condition { var: String, neg: bool },
     AnyCondition { vars: Vec<String>, neg: bool },
@@ -37,10 +39,11 @@ pub enum CachedTag {
     Unsupported,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CachedMod {
     pub name: String,
     pub ty: String,
+    #[serde(with = "crate::stored::endless")]
     pub value: f64,
     pub flags: u64,
     pub keyword_flags: u64,
@@ -51,13 +54,13 @@ pub struct CachedMod {
 pub const ALLY_LINE: &str = "ally: ";
 pub const HIDDEN_MINION: &str = "HiddenMonster";
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CachedModEntry {
     pub text: String,
     pub mods: Vec<CachedMod>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ModCacheIndex {
     pub entries: Vec<CachedModEntry>,
     pub inert_lines: Vec<String>,

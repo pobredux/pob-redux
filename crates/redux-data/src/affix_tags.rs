@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 
 use rustc_hash::{FxHashMap, FxHashSet};
+use serde::{Deserialize, Serialize};
 
 use crate::mod_cache::{LuaParser, LuaVal};
 
@@ -27,27 +28,72 @@ struct Forms {
     all: TagsByForm,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct Affix {
+    pub id: String,
+    pub lines: Vec<String>,
+    pub tags: Vec<String>,
+}
+
+#[derive(Debug, Default)]
+enum AffixSource {
+    #[default]
+    None,
+    Pob(PathBuf),
+    Files { equipment: PathBuf, other: PathBuf },
+}
+
+impl AffixSource {
+    fn equipment(&self) -> Vec<Affix> {
+        match self {
+            Self::None => Vec::new(),
+            Self::Pob(data_dir) => read_pob_file(data_dir, EQUIPMENT_FILE),
+            Self::Files { equipment, .. } => crate::stored::read(equipment).unwrap_or_default(),
+        }
+    }
+
+    fn other(&self) -> Vec<Affix> {
+        match self {
+            Self::None => Vec::new(),
+            Self::Pob(data_dir) => OTHER_FILES.iter().flat_map(|file| read_pob_file(data_dir, file)).collect(),
+            Self::Files { other, .. } => crate::stored::read(other).unwrap_or_default(),
+        }
+    }
+}
+
 #[derive(Debug, Default)]
 pub struct AffixTags {
-    data_dir: PathBuf,
+    source: AffixSource,
     forms: OnceLock<Forms>,
     equipment_lines: OnceLock<AffixLines>,
 }
 
 impl AffixTags {
     pub fn new(data_dir: &Path) -> Self {
-        Self { data_dir: data_dir.to_path_buf(), ..Self::default() }
+        Self { source: AffixSource::Pob(data_dir.to_path_buf()), ..Self::default() }
+    }
+
+    pub fn from_files(equipment: PathBuf, other: PathBuf) -> Self {
+        Self { source: AffixSource::Files { equipment, other }, ..Self::default() }
+    }
+
+    pub fn equipment(&self) -> Vec<Affix> {
+        self.source.equipment()
+    }
+
+    pub fn other(&self) -> Vec<Affix> {
+        self.source.other()
     }
 
     pub fn equipment_lines(&self) -> &AffixLines {
         self.equipment_lines.get_or_init(|| {
-            let src = std::fs::read_to_string(self.data_dir.join(EQUIPMENT_FILE)).unwrap_or_default();
-            affix_entries(&src).filter_map(|(id, fields)| Some((id?, stat_lines(&fields).map(str::to_string).collect()))).collect()
+            self.source.equipment().into_iter().map(|affix| (affix.id, affix.lines)).collect()
         })
     }
 
     pub fn shared_by_wording(&self, line: &str) -> impl Iterator<Item = &str> {
-        let forms = self.forms.get_or_init(|| Forms::load(&self.data_dir));
+        let forms = self.forms.get_or_init(|| Forms::load(&self.source));
         let form = line_form(line);
         let tags = forms.equipment.get(&form).or_else(|| forms.all.get(&form));
         tags.into_iter().flatten().map(String::as_str)
@@ -55,16 +101,26 @@ impl AffixTags {
 }
 
 impl Forms {
-    fn load(data_dir: &Path) -> Self {
-        let read = |file: &str| std::fs::read_to_string(data_dir.join(file)).unwrap_or_default();
+    fn load(source: &AffixSource) -> Self {
         let mut equipment = TagsByForm::default();
-        add_forms(&mut equipment, &read(EQUIPMENT_FILE));
+        add_forms(&mut equipment, &source.equipment());
         let mut all = equipment.clone();
-        for file in OTHER_FILES {
-            add_forms(&mut all, &read(file));
-        }
+        add_forms(&mut all, &source.other());
         Self { equipment, all }
     }
+}
+
+fn read_pob_file(data_dir: &Path, file: &str) -> Vec<Affix> {
+    parse_affixes(&std::fs::read_to_string(data_dir.join(file)).unwrap_or_default())
+}
+
+fn parse_affixes(src: &str) -> Vec<Affix> {
+    let affix = |(id, fields): (Option<String>, LuaFields)| Affix {
+        id: id.unwrap_or_default(),
+        lines: stat_lines(&fields).map(str::to_string).collect(),
+        tags: mod_tags(&fields),
+    };
+    affix_entries(src).map(affix).collect()
 }
 
 type LuaFields = Vec<(Option<String>, LuaVal)>;
@@ -91,25 +147,22 @@ fn stat_lines(fields: &LuaFields) -> impl Iterator<Item = &str> {
     lines.flat_map(|text| text.lines()).filter(|line| !line.is_empty())
 }
 
-fn add_forms(forms: &mut TagsByForm, src: &str) {
-    for (_, fields) in affix_entries(src) {
-        let tags: FxHashSet<String> = fields
-            .iter()
-            .find_map(|(key, value)| match value {
-                LuaVal::Table(tags) if key.as_deref() == Some("modTags") => Some(tags),
-                _ => None,
-            })
-            .into_iter()
-            .flatten()
-            .filter_map(|(_, tag)| match tag {
-                LuaVal::Str(tag) => Some(tag.clone()),
-                _ => None,
-            })
-            .collect();
-        if tags.is_empty() {
-            continue;
-        }
-        for line in stat_lines(&fields) {
+fn mod_tags(fields: &LuaFields) -> Vec<String> {
+    let tags = fields.iter().find_map(|(key, value)| match value {
+        LuaVal::Table(tags) if key.as_deref() == Some("modTags") => Some(tags),
+        _ => None,
+    });
+    let names = tags.into_iter().flatten().filter_map(|(_, tag)| match tag {
+        LuaVal::Str(tag) => Some(tag.clone()),
+        _ => None,
+    });
+    names.collect()
+}
+
+fn add_forms(forms: &mut TagsByForm, affixes: &[Affix]) {
+    for affix in affixes.iter().filter(|affix| !affix.tags.is_empty()) {
+        let tags: FxHashSet<String> = affix.tags.iter().cloned().collect();
+        for line in &affix.lines {
             forms
                 .entry(line_form(line))
                 .and_modify(|shared| shared.retain(|tag| tags.contains(tag)))
@@ -163,7 +216,7 @@ fn line_form(line: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{add_forms, line_form, TagsByForm};
+    use super::{add_forms, line_form, parse_affixes, TagsByForm};
 
     #[test]
     fn rolled_and_ranged_lines_share_a_form() {
@@ -177,7 +230,7 @@ mod tests {
         let mut forms = TagsByForm::default();
         add_forms(
             &mut forms,
-            r#"return { ["A"] = { "+(1-2) to Life", modTags = { "life", "attack" }, }, ["B"] = { "+5 to Life", modTags = { "life" }, }, }"#,
+            &parse_affixes(r#"return { ["A"] = { "+(1-2) to Life", modTags = { "life", "attack" }, }, ["B"] = { "+5 to Life", modTags = { "life" }, }, }"#),
         );
         let tags: Vec<_> = forms["# to life"].iter().map(String::as_str).collect();
         assert_eq!(tags, ["life"]);
