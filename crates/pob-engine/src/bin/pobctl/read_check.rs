@@ -239,7 +239,14 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
             let mut ids: Vec<&String> = native.skills().gems_by_id.keys().collect();
             ids.sort();
             let loose = ids.iter().skip(start % 40).step_by(40).map(|id| json!({ "gemId": id }));
-            own.chain(loose).collect()
+            let mut calls: Vec<Value> = own.chain(loose).collect();
+            if method == "gem_tooltip" {
+                let main = build.main_group_index();
+                let count = groups.get(main).map_or(0, |group| group.gems.iter().filter(|gem| !gem.imbued).count());
+                calls.extend((1..=count).map(|gem| json!({ "groupIndex": main + 1, "gemIndex": gem, "compare": true })));
+                calls.extend(ids.iter().skip(start % 90).step_by(90).map(|id| json!({ "gemId": id, "groupIndex": main + 1, "compare": true })));
+            }
+            calls
         }
         "code_game" => {
             let xml = std::fs::read_to_string(file).unwrap_or_default();

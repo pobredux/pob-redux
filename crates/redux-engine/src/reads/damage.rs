@@ -40,11 +40,26 @@ impl Ranking {
 }
 
 impl Read<'_> {
+    /// A gem as a player adds it.
+    pub(super) fn new_gem(&self, gem: &super::gems::ListedGem) -> Gem {
+        Gem {
+            gem_id: gem.row.game_id.clone(),
+            variant_id: gem.row.variant.clone(),
+            skill_id: gem.row.effect.clone(),
+            name_spec: gem.row.name.clone(),
+            level: self.default_level(gem),
+            quality: self.default_quality(),
+            count: 1,
+            enabled: true,
+            enable_global: [true, true],
+            ..Gem::default()
+        }
+    }
+
     pub(super) fn ranking(&self, build: &Build, place: usize, stat: &str) -> Result<Ranking> {
         let skills = self.engine.skills();
         let group = &build.active_skill_set_ref().ok_or_else(|| super::wrong("the build has no skill set"))?.groups[place];
         let shown = self.shown_skills(build, place, group);
-        let quality = self.default_quality();
         let mut candidates = Vec::new();
         let book = self.gem_book()?;
         for gem in book.gems.values() {
@@ -54,20 +69,7 @@ impl Read<'_> {
                 false => own.has_global_effect() || book.skills.get(&own.id).is_some_and(|words| words.has_global_effect),
             };
             if is_scored {
-                let level = self.default_level(gem);
-                let added = Gem {
-                    gem_id: gem.row.game_id.clone(),
-                    variant_id: gem.row.variant.clone(),
-                    skill_id: gem.row.effect.clone(),
-                    name_spec: gem.row.name.clone(),
-                    level,
-                    quality,
-                    count: 1,
-                    enabled: true,
-                    enable_global: [true, true],
-                    ..Gem::default()
-                };
-                candidates.push((gem.id.clone(), added));
+                candidates.push((gem.id.clone(), self.new_gem(gem)));
             }
         }
         let base = self.damage_of(build, stat)?;
@@ -77,7 +79,7 @@ impl Read<'_> {
     }
 }
 
-fn changed(build: &Build, place: usize, change: impl FnOnce(&mut SocketGroup)) -> Build {
+pub(super) fn changed(build: &Build, place: usize, change: impl FnOnce(&mut SocketGroup)) -> Build {
     let mut out = build.clone();
     let active = out.active_skill_set;
     let set = out.skill_sets.iter_mut().find(|set| set.id == active);

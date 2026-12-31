@@ -8,7 +8,7 @@ use crate::bridge::power::Change;
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("node_compare", node_compare), ("spec_compare", spec_compare)];
 
-const LINE: u32 = 14;
+pub(super) const LINE: u32 = 14;
 
 struct Lines {
     list: Vec<Value>,
@@ -81,6 +81,13 @@ impl Panel<'_> {
         lines.iter().for_each(|line| out.put(line, false));
         count + lines.len()
     }
+}
+
+/// The list as a tooltip shows it.
+pub(super) fn lines_between(before: &Panel, after: &Panel, header: &str) -> Vec<String> {
+    let mut lines = Lines { list: Vec::new() };
+    before.compare(after, header, None, &mut lines);
+    lines.list.iter().filter_map(|line| line["text"].as_str()).map(str::to_string).collect()
 }
 
 fn node_compare(read: &Read) -> Result<Value> {

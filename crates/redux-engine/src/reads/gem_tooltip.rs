@@ -8,8 +8,9 @@ use redux_data::skills::{GemQuality, GrantedEffectDef};
 use serde_json::{json, Value};
 
 use super::gems::ListedGem;
-use super::{wrong, Answer, Read};
-
+use super::sidebar::Panel;
+use super::{comparison, wrong, Answer, Read};
+use super::damage::changed;
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("gem_tooltip", gem_tooltip), ("skill_info", skill_info)];
 
@@ -103,6 +104,8 @@ struct ShownGem<'a> {
     /// The skill it gives its group, for a gem that takes part.
     skill: Option<GroupSkill>,
     is_max: bool,
+    /// Its place in the group it is socketed in.
+    at: Option<usize>,
 }
 
 impl ShownGem<'_> {
@@ -578,7 +581,7 @@ impl<'b> Read<'b> {
         let level = self.default_level(listed);
         let quality = self.default_quality();
         let gem = Gem { level, quality, name_spec: listed.row.name.clone(), skill_id: listed.row.effect.clone(), enabled: true, count: 1, ..Gem::default() };
-        Ok(ShownGem { listed, is_max: level >= listed.max_level, gem, standing: None, minion: None, skill: None })
+        Ok(ShownGem { listed, is_max: level >= listed.max_level, gem, standing: None, minion: None, skill: None, at: None })
     }
 
     fn gem_in_group(&self) -> Result<ShownGem<'b>> {
@@ -619,6 +622,7 @@ impl<'b> Read<'b> {
             standing: standing.transpose()?,
             skill: shown.into_iter().find(|own| own.gem == own_place).filter(|_| gem.enabled && is_active),
             minion: minion.map(|(name, kind)| format!("{kind}: {name}")),
+            at: Some(own_place),
         })
     }
 }
@@ -664,7 +668,7 @@ impl Read<'_> {
 fn skill_info(read: &Read) -> Result<Value> {
     let own = read.asked_gem()?;
     let (listed, level, press) = (own.listed, own.gem.level, read.press_of(&own));
-    let lines = lines_of(read, own, true)?;
+    let lines = lines_of(read, own, true, &[])?;
     let plain = lines.iter().filter_map(|line| line["text"].as_str()).map(|text| without_colours(text).trim_start().to_string());
     let mut tags = listed.row.tags.clone();
     tags.sort_unstable();
@@ -700,15 +704,31 @@ fn without_colours(text: &str) -> String {
 }
 
 fn gem_tooltip(read: &Read) -> Result<Value> {
-    if read.params.get("compare").and_then(Value::as_bool) == Some(true) {
-        return Err(wrong("the native engine does not compare the build with and without a gem here"));
-    }
     let own = read.asked_gem()?;
+    let compares = read.params.get("compare").and_then(Value::as_bool) == Some(true);
+    let changes = if compares { gem_changes(read, &own)? } else { Vec::new() };
     let is_lineage = read.gem_book()?.skills.get(&own.listed.row.effect).is_some_and(|own| own.is_lineage);
-    Ok(json!({ "lines": lines_of(read, own, false)?, "header": "GEM", "runic": false, "uniqueGem": is_lineage }))
+    Ok(json!({ "lines": lines_of(read, own, false, &changes)?, "header": "GEM", "runic": false, "uniqueGem": is_lineage }))
 }
 
-fn lines_of(read: &Read, own: ShownGem, is_plain: bool) -> Result<Vec<Value>> {
+/// What switching a socketed gem, or adding a new one to a group, changes.
+fn gem_changes(read: &Read, own: &ShownGem) -> Result<Vec<String>> {
+    let build = read.settled();
+    if own.at.is_none() && read.param_number("groupIndex").is_none() {
+        return Ok(Vec::new());
+    }
+    let place = read.group_place(&build)?;
+    let (header, after) = if let Some(at) = own.at {
+        let is_on = own.gem.enabled;
+        let header = if is_on { "^7Disabling this gem will give you:" } else { "^7Enabling this gem will give you:" };
+        (header, changed(&build, place, |group| group.gems.iter_mut().skip(at).take(1).for_each(|gem| gem.enabled = !is_on)))
+    } else {
+        ("^7Selecting this gem will give you:", changed(&build, place, |group| group.gems.push(read.new_gem(own.listed))))
+    };
+    Ok(comparison::lines_between(&Panel::new(read, &build)?, &Panel::new(read, &after)?, header))
+}
+
+fn lines_of(read: &Read, own: ShownGem, is_plain: bool, changes: &[String]) -> Result<Vec<Value>> {
     let texts = read.engine.words().skill_texts()?;
     let skills = read.engine.skills();
     let of = |id: &str| {
@@ -732,6 +752,10 @@ fn lines_of(read: &Read, own: ShownGem, is_plain: bool) -> Result<Vec<Value>> {
         for line in &text.flavour {
             writer.lines.add(BIG, &format!("{UNIQUE}{line}"), "FONTIN SC ITALIC");
         }
+    }
+    if !changes.is_empty() {
+        writer.lines.separate(10);
+        changes.iter().for_each(|line| writer.lines.add(comparison::LINE, line, "VAR"));
     }
     Ok(writer.lines.list)
 }
