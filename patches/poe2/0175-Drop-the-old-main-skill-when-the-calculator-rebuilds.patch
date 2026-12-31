@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 31 Dec 2026 12:00:00 -0800
+Subject: [PATCH] Drop the old main skill when the calculator rebuilds skills
+
+A reused environment kept the main skill of the call before it. With the only
+skill of the main group switched off, that old skill was calculated again, so
+what the gem is worth came out negative from the second call.
+---
+ src/Modules/CalcSetup.lua | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/src/Modules/CalcSetup.lua b/src/Modules/CalcSetup.lua
+--- a/src/Modules/CalcSetup.lua
++++ b/src/Modules/CalcSetup.lua
+@@ -549,6 +549,7 @@ function wipeEnv(env, accelerate)
+ 	if not accelerate.skills then
+ 		-- Player Active Skills generation
+ 		wipeTable(env.player.activeSkillList)
++		env.player.mainSkill = nil
+ 		env.sourceGemPropertyInfo = { }
+ 
+ 		-- Enhances Active Skills with skill ModFlags, KeywordFlags
+-- 
+2.50.0

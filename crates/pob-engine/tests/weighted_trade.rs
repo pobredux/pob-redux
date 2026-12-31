@@ -65,6 +65,39 @@ fn check_listed_status(engine: &Engine, params: &Value, expected_link: &str) {
     }
 }
 
+/// The link for one listing carries its seller, price, base and item level, and none of the weights that found it.
+fn check_listing_link(engine: &Engine, game: &str, search: &Value) {
+    let link = |search: &Value, currency: &str| {
+        engine
+            .eval(&format!(
+                "local tq = launch.main.modes.BUILD.itemsTab.tradeQuery\nlocal entry = tq.resultTbl.Boots[1]\nentry.currency = {currency:?}\nentry.item_string = \"Rarity: Rare\\nWeak Stride\\nRawhide Boots\\nItem Level: 81\\nImplicits: 0\\n+10 to maximum Life\"\ntq.lastQueries.Boots = {:?}\nreturn true",
+                search.to_string()
+            ))
+            .unwrap();
+        let reply = engine.call("trade_result_query", &json!({ "key": "Boots", "index": 1 })).unwrap();
+        unpack(engine, reply["state"].as_str().unwrap())
+    };
+    let query = link(search, "divine");
+    assert!(query["stats"].as_array().unwrap().iter().all(|group| group["type"] != "weight"), "{query}");
+    assert_eq!(query["status"], search["query"]["status"]);
+    assert_eq!(query["type"], "Rawhide Boots");
+    assert_eq!(query["filters"]["type_filters"]["filters"]["category"]["option"], "armour.boots");
+    let group = if game == "poe2" { "type_filters" } else { "misc_filters" };
+    assert_eq!(query["filters"][group]["disabled"], false);
+    assert_eq!(query["filters"][group]["filters"]["ilvl"], json!({ "min": 81, "max": 81 }));
+    assert_eq!(
+        query["filters"]["trade_filters"],
+        json!({ "disabled": false, "filters": { "account": { "input": "SellerAccount" }, "price": { "option": "divine", "min": 1, "max": 1 } } })
+    );
+
+    let unlisted = link(search, "not-a-currency");
+    assert_eq!(unlisted["filters"]["trade_filters"]["filters"]["price"], search["query"]["filters"]["trade_filters"]["filters"]["price"]);
+
+    let mut only_weights = search.clone();
+    only_weights["query"]["stats"].as_array_mut().unwrap().truncate(1);
+    assert_eq!(link(&only_weights, "divine")["stats"], json!([{ "type": "and", "filters": [] }]));
+}
+
 fn check_trade(game: &str, root_env: &str, resource: &str, expected_link: &str) {
     let root = std::env::var_os(root_env).map(PathBuf::from).unwrap_or_else(|| {
         PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -216,6 +249,7 @@ return true"#,
         assert_eq!(listing["currency"], "divine");
     }
     assert!(row["results"][0]["score"].as_f64().unwrap() > row["results"][1]["score"].as_f64().unwrap());
+    check_listing_link(&engine, game, &manual);
     let one = stored(json!({ "limit": 1 }));
     assert_eq!(one["rows"][0]["results"].as_array().unwrap().len(), 1);
     assert_eq!(one["rows"][0]["total"], 2);

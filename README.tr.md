@@ -187,7 +187,12 @@ Bu ürün hiçbir şekilde Grinding Gear Games ile bağlantılı değildir ve on
 - Commit atanlar ve inceleyenler: [pobredux ekibinin üyeleri](https://github.com/orgs/pobredux/people)
 - Onaylayanlar: [pobredux ekibinin sahipleri](https://github.com/orgs/pobredux/people?query=role%3Aowner)
 
-Windows yükleyicisini ve kurduğu programı imzalarız; yalnızca bu depodan derlenen dosyaları.
+Sürümler henüz imzalı değil. SignPath Foundation projeyi kabul etti ve kurulumun bize düşen kısmı
+tamamlandı. Son incelemesini ve sürüm sertifikasını bekliyoruz. O zamana kadar yükleyiciyi
+çalıştırdığınızda Windows SmartScreen bir uyarı gösterebilir.
+
+İmzalama etkin olduğunda Windows yükleyicisini ve kurduğu programı imzalayacağız; yalnızca bu depodan
+derlenen dosyaları.
 [Yayın iş akışı](.github/workflows/windows.yml) bunları GitHub'ın barındırdığı çalıştırıcılarda derler ve
 bir onaylayıcı her imzalama isteğini elle kontrol eder. Politikanın tamamı
 [pobredux.com/code-signing](https://pobredux.com/code-signing) adresinde.

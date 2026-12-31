@@ -1017,6 +1017,13 @@
     color: var(--fg-0);
     white-space: normal;
   }
+  /* The app turns selection off globally; text worth copying opts back in. */
+  .bot,
+  .tbody pre,
+  .terr,
+  .notice {
+    user-select: text;
+  }
   .botacts {
     float: right;
     display: flex;

@@ -1,5 +1,5 @@
 import { untrack } from "svelte";
-import { engine, type ConfigOption, type ConfigState, type CustomModBlock } from "$lib/engine.svelte";
+import { engine, type CampaignRewards, type ConfigOption, type ConfigState, type CustomModBlock } from "$lib/engine.svelte";
 import { build } from "$lib/state/build.svelte";
 import { game } from "$lib/state/game.svelte";
 import { moduleRegistry } from "$lib/modules.svelte";
@@ -30,6 +30,7 @@ class ConfigData {
   visibility = $state<Record<string, boolean> | null>(null);
   lists = $state<Record<string, ConfigOption["list"] | null>>({});
   customBlocks = $state<CustomModBlock[]>([]);
+  rewards = $state<CampaignRewards | null>(null);
   relevantOnly = $state(true);
   loaded = $state(false);
 
@@ -82,6 +83,10 @@ class ConfigData {
     build.run(() => engine.setConfig(o.var, value));
   }
 
+  setRewards(taken: string) {
+    build.run(() => engine.setCampaignRewards(taken));
+  }
+
   private loadOptions(current: string) {
     if (this.optionsGame === current) return;
     this.optionsGame = current;
@@ -116,6 +121,10 @@ class ConfigData {
       .then((r) => seq === this.seq && (this.customBlocks = r.blocks))
       .catch(() => seq === this.seq && (this.customBlocks = []));
     engine
+      .getCampaignRewards()
+      .then((r) => seq === this.seq && (this.rewards = r))
+      .catch(() => seq === this.seq && (this.rewards = null));
+    engine
       .configVisibility()
       .then((r) => {
         if (seq !== this.seq) return;
@@ -134,6 +143,7 @@ class ConfigData {
     moduleRegistry.set("config", [
       { id: "config.controls", title: m.layout_config_sets() },
       { id: "config.custom", title: m.config_custom_mods() },
+      ...(game.current === "poe2" ? [{ id: "config.rewards", title: m.config_rewards() }] : []),
       ...[...seen].map(([key, title]) => ({ id: `config.${key}`, title })),
     ]);
   }

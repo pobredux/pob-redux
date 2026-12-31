@@ -13,6 +13,8 @@
   import SetPicker from "$lib/components/SetPicker.svelte";
   import ConfigOptions from "$lib/config/ConfigOptions.svelte";
   import ConfigCustomMods from "$lib/config/ConfigCustomMods.svelte";
+  import ConfigRewards from "$lib/config/ConfigRewards.svelte";
+  import { gameLocale } from "$lib/state/game-locale.svelte";
 
   data.use();
 
@@ -23,7 +25,16 @@
     collapsed = new Set(JSON.parse(localStorage.getItem(COLLAPSED_KEY) ?? "[]"));
   } catch {}
 
-  const sections = $derived(data.groups(filter));
+  const REWARDS = "__rewards";
+  const rewards = $derived(data.rewards?.rewards ?? []);
+  const rewardsShown = $derived.by(() => {
+    if (!rewards.length) return false;
+    const q = filter.trim().toLowerCase();
+    if (!q) return true;
+    const lines = rewards.flatMap((r) => [r.name, gameLocale.passive(r.name), ...[...r.stats, ...r.options.flatMap((o) => o.stats)].flatMap((s) => [s, gameLocale.statLine(s)])]);
+    return [m.config_rewards(), ...lines].some((l) => l.toLowerCase().includes(q));
+  });
+  const sections = $derived([...(rewardsShown ? [{ name: REWARDS, key: "rewards", items: [] }] : []), ...data.groups(filter)]);
 
   const CARD_MIN = 380;
   const GAP = 8;
@@ -152,10 +163,12 @@
         <section class="card" bind:offsetHeight={heights[sec.name]} style:width={`${layout.width}px`} style:left={`${p.x}px`} style:top={`${p.y}px`}>
           <button class="chead" aria-expanded={!collapsed.has(sec.name)} onclick={() => toggle(sec.name)}>
             <span class={["caret", { open: !collapsed.has(sec.name) }]}>▸</span>
-            <span class="cname">{configLabel(sec.name)}</span>
-            {#if changed}<span class="cset">{m.config_set_count({ count: changed, total: sec.items.length })}</span>{:else}<span class="ccount num">{sec.items.length}</span>{/if}
+            <span class="cname">{sec.name === REWARDS ? m.config_rewards() : configLabel(sec.name)}</span>
+            {#if sec.name === REWARDS}<span class="cset">{m.config_rewards_count({ count: rewards.filter((r) => r.taken).length, total: rewards.length })}</span>{:else if changed}<span class="cset">{m.config_set_count({ count: changed, total: sec.items.length })}</span>{:else}<span class="ccount num">{sec.items.length}</span>{/if}
           </button>
-          {#if !collapsed.has(sec.name)}<ConfigOptions items={sec.items} />{/if}
+          {#if !collapsed.has(sec.name)}
+            {#if sec.name === REWARDS}<ConfigRewards />{:else}<ConfigOptions items={sec.items} />{/if}
+          {/if}
         </section>
       {/each}
     </div>

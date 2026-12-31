@@ -103,6 +103,13 @@ class AppStore {
     const linked = first ? await links.init().catch(() => false) : false;
     let opened = true;
     let nothingSaved = false;
+    const blank = () =>
+      build.run(
+        async () => {
+          if (appOptions.values?.campaignRewards) await engine.newBuild();
+        },
+        { sync: true },
+      );
     if (kept) {
       await build.run(async () => {}, { sync: true });
       build.resumeBlank();
@@ -112,19 +119,19 @@ class AppStore {
     } else if (first && this.paths?.open_on_start) {
       await build.loadFile(this.paths.open_on_start);
     } else if (session?.safeMode) {
-      await build.run(async () => {}, { sync: true });
+      await blank();
       build.say(m.app_safe_mode());
       opened = false;
     } else if (session?.uncleanExit && (await this.declineRecovery())) {
-      await build.run(async () => {}, { sync: true });
+      await blank();
       opened = false;
     } else if (first && ui.startEmpty && !session?.uncleanExit) {
       // The untouched blank is not autosaved, so the Builds tab can still offer the last session.
-      await build.run(async () => {}, { sync: true });
+      await blank();
       opened = false;
       nothingSaved = true;
     } else if (!(await build.reopenLast())) {
-      await build.run(async () => {}, { sync: true });
+      await blank();
       opened = false;
       nothingSaved = true;
     }
