@@ -5,6 +5,7 @@ mod companion;
 mod config;
 mod file;
 mod gear;
+mod gem_sheet;
 mod progress;
 mod sets;
 mod skills;
@@ -25,7 +26,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, config::METHODS, sets::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, config::METHODS, sets::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -101,6 +102,11 @@ impl Session {
             return run(&self.engine, params);
         }
         Err(failed(format!("the native build does not answer {method} yet")))
+    }
+
+    /// What a read command answers now. Null when no native read answers it yet.
+    fn answer(&mut self, method: &str) -> Value {
+        self.call(method, &Value::Null).unwrap_or(Value::Null)
     }
 
     pub fn engine(&self) -> &ReduxEngine {

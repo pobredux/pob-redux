@@ -353,6 +353,9 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &Pass
         if let Some(node) = source.strip_prefix("Tree:") {
             return !granted.iter().any(|grant| grant.source == source) && node.parse().is_ok_and(|node: NodeId| passives.contains(&node));
         }
+        if game == Game::Poe2 && source.starts_with("Item:") {
+            return false;
+        }
         let id = source.strip_prefix("Item:").and_then(|own| own.split(':').next()?.parse::<u32>().ok());
         let own_grants = granted.iter().any(|grant| grant.source == source && grant.slot == group.slot);
         let paired = |grant: &Grant| grant.held.as_deref() == Some(source) && grant.slot == group.slot && group.gems.first().is_some_and(|gem| gem.skill_id == grant.skill_id);

@@ -101,6 +101,15 @@ local edits = {
 	function() local id = pick(itemsTab.itemOrderList) if id then return { "delete_item", { itemId = id } } end end,
 	function() return { "set_weapon_set", { set = roll(2) } } end,
 	function() return { "set_weapon_set", { set = roll(2) } } end,
+	function() if groups[1] then return { "paste_socket_group", { text = __bridge.copy_socket_group({ index = roll(#groups) }).text } } end end,
+	function() local g = group(1) if g then return { "optimise_sockets", { index = g } } end end,
+	function() return { "set_gem_levels", { level = roll(100), raise = roll(2) == 1 } } end,
+	function() return { "set_skills_options", { defaultGemQuality = roll(24) - 1, sortGemsByDPS = roll(2) == 1, showLegacyGems = roll(2) == 1 } } end,
+	function()
+		local g, i = gem()
+		local own = g and groups[g].gemList[i]
+		if own and own.gemData then return { "add_gem", { groupIndex = g, nameSpec = own.gemData.name:gsub("(%a)%l+", "%1"):gsub(" ", "") } } end
+	end,
 	function()
 		local id = pick(sorted(spec.nodes, function(node) return not node.alloc and node.path and #node.path <= 6 and node.type ~= "Mastery" and not node.isMultipleChoice end))
 		if id then return { "tree_click", { id = id } } end

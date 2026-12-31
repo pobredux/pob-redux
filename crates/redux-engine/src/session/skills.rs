@@ -86,11 +86,11 @@ fn set_active(group: &mut SocketGroup, index: u32) {
     group.main_active_skill = index;
 }
 
-fn flag(value: &Value) -> Option<bool> {
+pub(super) fn flag(value: &Value) -> Option<bool> {
     if value.is_null() { None } else { Some(value != &Value::Bool(false)) }
 }
 
-fn natural_max(info: &GemInfo, effect: Option<&GrantedEffectDef>) -> u32 {
+pub(super) fn natural_max(info: &GemInfo, effect: Option<&GrantedEffectDef>) -> u32 {
     let levels = effect.map_or(0, |effect| effect.levels.len() as u32);
     info.natural_max_level.unwrap_or(if levels > 20 { levels - 20 } else if levels >= 3 { 3 } else { 1 })
 }
@@ -145,11 +145,11 @@ impl Session {
         Ok(())
     }
 
-    fn effect_of(&self, gem: &Gem) -> Option<&GrantedEffectDef> {
+    pub(super) fn effect_of(&self, gem: &Gem) -> Option<&GrantedEffectDef> {
         self.engine.skills().resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec)
     }
 
-    fn info_of(&self, gem: &Gem) -> Option<&GemInfo> {
+    pub(super) fn info_of(&self, gem: &Gem) -> Option<&GemInfo> {
         let skills = self.engine.skills();
         skills.gem_for_variant(gem.variant_id.as_deref(), &gem.skill_id).or_else(|| skills.gem_for_effect(&gem.gem_id, &self.effect_of(gem)?.id))
     }
@@ -192,7 +192,7 @@ impl Session {
         self.remember_main();
     }
 
-    fn group_place(&self, index: &Value, skill: &Value) -> Result<usize> {
+    pub(super) fn group_place(&self, index: &Value, skill: &Value) -> Result<usize> {
         let groups = &self.skill_set()?.groups;
         if number(index).is_none() && !skill.is_null() {
             let name = skill.as_str().unwrap_or_default().trim();
@@ -213,7 +213,7 @@ impl Session {
         Ok((group, index.ok_or_else(|| failed("unknown gem index"))?))
     }
 
-    fn skill_edit(&mut self, change: impl FnOnce(&mut Self) -> Result<()>) -> Result<Value> {
+    pub(super) fn skill_edit(&mut self, change: impl FnOnce(&mut Self) -> Result<()>) -> Result<Value> {
         self.edit(change)?;
         Ok(self.skills())
     }
@@ -250,14 +250,10 @@ impl Session {
             return Ok(skills.gem_for_effect("", id));
         }
         let Some(name) = params["nameSpec"].as_str().map(str::trim).filter(|name| !name.is_empty()) else { return Ok(None) };
-        let id = skills.gems_by_name.get(&name.to_lowercase());
-        let found = skills.gems_by_id.values().filter(|info| info.name.eq_ignore_ascii_case(name));
-        let effect = |info: &&GemInfo| skills.effects.get(&info.granted_effect_id).is_none_or(|effect| !effect.from_item && !effect.from_tree && !effect.mercenary);
-        let own = found.filter(effect).min_by_key(|info| (id != Some(&info.granted_effect_id), info.id.as_str()));
-        own.map(Some).ok_or_else(|| failed(format!("Unrecognised gem name '{name}'")))
+        self.named_gem(name, false).map(Some)
     }
 
-    fn become_gem(&self, gem: &mut Gem, info: &GemInfo) {
+    pub(super) fn become_gem(&self, gem: &mut Gem, info: &GemInfo) {
         gem.gem_id = if info.game_id.is_empty() { info.id.clone() } else { info.game_id.clone() };
         gem.variant_id.clone_from(&info.variant_id);
         gem.skill_id.clone_from(&info.granted_effect_id);
@@ -266,7 +262,7 @@ impl Session {
         }
     }
 
-    fn check_level(&self, gem: &mut Gem) {
+    pub(super) fn check_level(&self, gem: &mut Gem) {
         let Some(effect) = self.effect_of(gem).filter(|effect| !effect.levels.is_empty() && !effect.levels.contains_key(&gem.level)) else { return };
         let last = (1..).take_while(|level| effect.levels.contains_key(level)).last().unwrap_or(0);
         gem.level = gem.level.clamp(1, last.max(1));
@@ -274,6 +270,29 @@ impl Session {
             let natural = self.info_of(gem).map(|info| natural_max(info, Some(effect))).filter(|level| effect.levels.contains_key(level));
             gem.level = natural.or_else(|| effect.levels.keys().min().copied()).unwrap_or(1);
         }
+    }
+
+    /// Why a strict caller cannot have this gem.
+    fn check_strictly(&self, params: &Value, gem: &Gem) -> std::result::Result<(), String> {
+        if params["strict"] != true {
+            return Ok(());
+        }
+        let Some((info, effect)) = self.info_of(gem).zip(self.effect_of(gem)) else {
+            return Err(format!("No gem matches {}. list_gems gives the ids.", gem.name_spec));
+        };
+        let most = natural_max(info, Some(effect)) + u32::from(gem.corrupted);
+        if let Some(level) = number(&params["level"]).filter(|level| *level > f64::from(most)) {
+            return Err(format!("{} goes to level {most} at most, not {level}.", info.name));
+        }
+        let finest = if self.game() == Game::Poe1 && gem.corrupted { 23 } else { 20 };
+        if let Some(quality) = number(&params["quality"]).filter(|own| *own < 0.0 || *own > f64::from(finest)) {
+            return Err(format!("Quality must be 0 to {finest}, not {quality}."));
+        }
+        let (needed, own) = (effect.levels.get(&gem.level).map_or(0, |row| row.level_requirement), self.build.level);
+        if needed > own {
+            return Err(format!("{} requires character level {needed} (gem level {}), but the build is level {own}. Use list_gems or list_valid_supports for gems obtainable at level {own}, or call set_level first.", info.name, gem.level));
+        }
+        Ok(())
     }
 
     fn can_corrupt(&self, group: &SocketGroup, gem: &Gem) -> bool {
@@ -409,7 +428,7 @@ impl Session {
             "corrupted": gem.corrupted,
             "corruptLevel": gem.corrupt_level,
             "corruptible": self.can_corrupt(group, gem),
-            "errMsg": if effect.is_none() && !gem.name_spec.is_empty() { json!(format!("Unrecognised gem name '{}'", gem.name_spec)) } else { Value::Null },
+            "errMsg": if effect.is_none() && !gem.name_spec.is_empty() { self.named_gem(&gem.name_spec, group.mercenary).err().map(|e| e.to_string().trim_start_matches("invalid data: ").to_string()) } else { None },
         })
     }
 
@@ -634,7 +653,9 @@ fn add_gem(session: &mut Session, params: &Value) -> Result<Value> {
         return Err(failed("params.groupIndex and params.gemId (or skillId/nameSpec) are required"));
     }
     let group = session.group_place(&params["groupIndex"], &Value::Null)?;
-    let info = session.wanted_gem(params)?;
+    // A gem that nothing names stays in the group, so the user can correct it.
+    let by_name = params["gemId"].is_null() && params["skillId"].is_null() && params["strict"] != true;
+    let info = if by_name { session.wanted_gem(params).unwrap_or_default() } else { session.wanted_gem(params)? };
     let usual = |name: &str| session.build.unread.get("Skills").and_then(|own| own.attrs.iter().find(|(own, _)| own == name)).map(|(_, value)| value.as_str());
     let usual_quality = usual("defaultGemQuality").and_then(|value| value.parse::<f64>().ok()).unwrap_or(0.0).clamp(0.0, 23.0) as u32;
     let mut gem = Gem {
@@ -655,6 +676,7 @@ fn add_gem(session: &mut Session, params: &Value) -> Result<Value> {
         gem.level = level;
     }
     session.check_level(&mut gem);
+    session.check_strictly(params, &gem).map_err(|why| failed(format!("Nothing was added. {why}")))?;
     session.group_edit(group, |own| {
         own.groups_mut()?[group].gems.push(gem);
         Ok(())
@@ -716,6 +738,7 @@ fn set_gem(session: &mut Session, params: &Value) -> Result<Value> {
         }
     }
     session.check_level(&mut gem);
+    session.check_strictly(params, &gem).map_err(|why| failed(format!("The gem was not changed. {why}")))?;
     session.group_edit(group, |own| {
         own.groups_mut()?[group].gems[index] = gem;
         Ok(())

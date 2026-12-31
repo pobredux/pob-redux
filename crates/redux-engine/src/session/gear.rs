@@ -11,6 +11,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("equip_item", |s, p| s.equip(p, whole(&p["itemId"]).unwrap_or(0))),
     ("unequip_item", |s, p| s.equip(p, 0)),
     ("move_item", move_item),
+    ("delete_item", delete_item),
     ("set_slot_active", set_slot_active),
     ("set_weapon_set", set_weapon_set),
 ];
@@ -140,7 +141,7 @@ impl Session {
         out
     }
 
-    fn held(&self, slot: &str) -> u32 {
+    pub(super) fn held(&self, slot: &str) -> u32 {
         let id = match slot.strip_prefix("Jewel ").and_then(|node| node.parse::<NodeId>().ok()) {
             Some(node) => self.build.active_spec_ref().and_then(|spec| spec.jewel_sockets.get(&node)),
             None => self.build.active_item_set_ref().and_then(|set| set.slots.get(slot)),
@@ -444,6 +445,17 @@ fn move_item(session: &mut Session, params: &Value) -> Result<Value> {
             own.put(&from, if back { held } else { 0 });
         }
     })
+}
+
+fn delete_item(session: &mut Session, params: &Value) -> Result<Value> {
+    let id = whole(&params["itemId"]).filter(|id| session.build.items.contains_key(id)).ok_or_else(|| failed("unknown item id"))?;
+    session.gear_edit(|own| {
+        own.build.item_sets.iter_mut().for_each(|set| set.slots.retain(|_, held| *held != id));
+        own.build.specs.iter_mut().for_each(|spec| spec.jewel_sockets.retain(|_, held| *held != id));
+        own.build.item_order.retain(|held| *held != id);
+        own.build.items.remove(&id);
+    })?;
+    Ok(session.answer("get_items"))
 }
 
 fn set_slot_active(session: &mut Session, params: &Value) -> Result<Value> {
