@@ -17,6 +17,7 @@ pub struct GroupSkill {
     pub supports: Vec<String>,
     /// The weapons of the group's weapon set cannot use it.
     pub is_disabled: bool,
+    pub why_disabled: Option<&'static str>,
     pub has_stages: bool,
     pub uses_mines: bool,
     pub minions: Vec<String>,
@@ -81,11 +82,12 @@ impl GroupReader<'_> {
                 gem: place,
                 effect: eff.id.clone(),
                 is_from_item: eff.from_item || group.source.as_deref().is_some_and(|own| own.starts_with("Item:")),
-                is_disabled: !hands.can_use(self.build.game, eff, supports.iter().copied()),
+                why_disabled: hands.why_unusable(self.build.game, eff, supports.iter().copied()),
                 has_stages: stage_limit(self.skills, eff, &stats, part) > 0.0 || has_buff_stages(self.skills, eff, &stats),
                 uses_mines: eff.has_base_flag("mine") || supports.iter().any(|support| support.add_flags.iter().any(|flag| flag == "mine")),
                 ..GroupSkill::default()
             };
+            skill.is_disabled = skill.why_disabled.is_some();
             if self.build.game == Game::Poe1 {
                 (skill.is_disabled, skill.has_stages, skill.uses_mines) = (false, false, false);
             }

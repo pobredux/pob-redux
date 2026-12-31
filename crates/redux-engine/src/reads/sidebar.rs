@@ -9,9 +9,10 @@ use crate::bridge::number_text::push_grouped;
 use crate::derived::Shown;
 use crate::outputs::CalcedView;
 
-pub(super) const METHODS: &[(&str, Answer)] = &[("get_sidebar", get_sidebar)];
+pub(super) const METHODS: &[(&str, Answer)] = &[("get_sidebar", get_sidebar), ("build_warnings", build_warnings)];
 
 const DOT_CAP: f64 = 35_791_394.0;
+const ANOINTED: [&str; 12] = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots", "Amulet", "Ring 1", "Ring 2", "Ring 3", "Belt", "Graft 1"];
 const SKILL_SLOTS: f64 = 9.0;
 
 /// Rows that PoB has no explanation for.
@@ -359,8 +360,34 @@ fn add_point_warnings(read: &Read, out: &mut Rows) -> Result<()> {
     Ok(())
 }
 
+/// The slot, and how many more passives the item in it can be anointed with.
+fn missing_anoints(read: &Read, build: &Build, slot: &str) -> Option<String> {
+    let (_, item) = build.equipped_items().into_iter().find(|(own, _)| *own == slot)?;
+    let base = read.engine.bases().for_item(item);
+    let lines: Vec<String> = item.all_mod_lines().map(|line| line.text.to_ascii_lowercase()).collect();
+    let is_amulet = base.is_some_and(|own| own.item_class == "Amulet");
+    if item.base_name.ends_with("Talisman") || !(is_amulet || lines.iter().any(|line| line.contains("can be anointed"))) {
+        return None;
+    }
+    let more = |line: &String| match line.as_str() {
+        "can have a second enchantment modifier" => Some(1),
+        line => line.strip_prefix("can have ")?.strip_suffix(" additional enchantment modifiers")?.parse::<usize>().ok(),
+    };
+    let most = 1 + lines.iter().filter_map(more).max().unwrap_or(0);
+    let held = lines.iter().filter(|line| line.contains("allocates ") || line.starts_with("1 added passive skill is ") && base.is_some_and(|own| own.sub_type.as_deref() == Some("Blightcore"))).count();
+    match most.saturating_sub(held) {
+        0 => None,
+        1 => Some(slot.into()),
+        own => Some(format!("{slot} ({own} missing)")),
+    }
+}
+
 fn add_gear_warnings(read: &Read, build: &Build, panel: &Panel, out: &mut Rows) {
     if !read.is_poe2() {
+        let missing: Vec<String> = ANOINTED.iter().filter_map(|slot| missing_anoints(read, build, slot)).collect();
+        if !missing.is_empty() {
+            out.warn(format!("You have eligible items missing an anoint: {}", missing.join(", ")));
+        }
         return;
     }
     let is_worn_charm = |slot: &str, id: u32| build.items.get(&id).is_some_and(|item| item.base_name.contains("Charm")) && slot.starts_with("Charm");
@@ -375,7 +402,7 @@ fn add_gear_warnings(read: &Read, build: &Build, panel: &Panel, out: &mut Rows) 
     let skills = read.engine.skills();
     let takes_a_slot = |gem: &redux_core::Gem| {
         let effect = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
-        gem.enabled && !effect.is_some_and(|own| own.support || own.from_item)
+        gem.enabled && !effect.is_some_and(|own| own.support || own.from_item || own.from_tree)
     };
     let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
     let used = groups.iter().filter(|group| group.enabled && group.source.is_none() && group.gems.iter().any(takes_a_slot)).count();
@@ -470,9 +497,8 @@ fn not_counted(read: &Read, build: &Build) -> Result<Value> {
     Ok(json!({ "count": count, "items": items, "nodes": nodes }))
 }
 
-fn get_sidebar(read: &Read) -> Result<Value> {
-    let build = read.settled();
-    let panel = Panel::new(read, &build)?;
+fn rows(read: &Read, build: &Build) -> Result<Rows> {
+    let panel = Panel::new(read, build)?;
     let mut out = Rows::default();
     if panel.view.outputs.minion.is_some() {
         out.put(18, Some("^7Minion:".into()), None, Value::Null);
@@ -481,8 +507,36 @@ fn get_sidebar(read: &Read) -> Result<Value> {
         out.put(18, Some("^7Player:".into()), None, Value::Null);
     }
     panel.add(&mut out, false);
-    add_gear_warnings(read, &build, &panel, &mut out);
+    add_gear_warnings(read, build, &panel, &mut out);
     add_point_warnings(read, &mut out)?;
+    Ok(out)
+}
+
+fn plain(text: &str) -> String {
+    let mut parts = text.split('^');
+    let mut out = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        let colour = part.strip_prefix('x').and_then(|rest| Some(rest.split_at_checked(6)?)).filter(|(code, _)| code.bytes().all(|c| c.is_ascii_hexdigit()));
+        match (colour, part.strip_prefix(|c: char| c.is_ascii_digit())) {
+            (Some((_, rest)), _) | (None, Some(rest)) => out += rest,
+            _ => out.extend(["^", part]),
+        }
+    }
+    out
+}
+
+fn build_warnings(read: &Read) -> Result<Value> {
+    let build = read.settled();
+    let warnings: Vec<String> = rows(read, &build)?.warnings.iter().map(|line| plain(line)).collect();
+    let index = build.main_group_index();
+    let group = build.active_skill_set_ref().and_then(|set| set.groups.get(index));
+    let main = group.and_then(|group| read.shown_skills(&build, index, group).into_iter().nth(group.main_active_skill.max(1) as usize - 1));
+    Ok(json!({ "warnings": warnings, "mainSkillDisabled": main.and_then(|own| own.why_disabled) }))
+}
+
+fn get_sidebar(read: &Read) -> Result<Value> {
+    let build = read.settled();
+    let out = rows(read, &build)?;
     Ok(json!({ "rows": out.rows, "warnings": out.warnings, "notCounted": not_counted(read, &build)?, "enemy": enemy(read)?, "rev": read.session.rev }))
 }
 

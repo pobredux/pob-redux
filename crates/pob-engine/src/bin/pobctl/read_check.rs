@@ -239,6 +239,10 @@ fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, metho
         let (Ok(theirs), Some(Ok(ours))) = (engine.call(method, params.clone()), answer(native, session, method, params)) else { return Ok(None) };
         return Ok(same_gems(theirs.result, ours));
     }
+    if method == "build_warnings" {
+        let (Ok(theirs), Some(Ok(ours))) = (engine.call(method, params.clone()), answer(native, session, method, params)) else { return Ok(None) };
+        return Ok(same_warnings(theirs.result, ours));
+    }
     if !ROUTED.contains(&method) {
         return Ok(None);
     }
@@ -255,6 +259,20 @@ fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, metho
         reasons.insert("PoB settles equally short routes by the order of a Lua table");
         reasons
     }))
+}
+
+/// The same warnings, but for the explosion that PoB counts as one more gem group.
+fn same_warnings(mut theirs: Value, mut ours: Value) -> Option<BTreeSet<&'static str>> {
+    let counted = |answer: &mut Value| {
+        let lines = answer["warnings"].as_array_mut()?;
+        let at = lines.iter().position(|line| line.as_str().is_some_and(|line| line.starts_with("You have too many gem groups")))?;
+        let line = lines.remove(at).as_str()?.to_string();
+        let numbers: Vec<i64> = line.split(|c: char| !c.is_ascii_digit()).filter_map(|own| own.parse().ok()).collect();
+        Some((numbers[0], numbers[1]))
+    };
+    let (theirs_most, theirs_used) = counted(&mut theirs)?;
+    let is_one_more = counted(&mut ours).map_or(theirs_used == theirs_most + 1, |(most, used)| most == theirs_most && used + 1 == theirs_used);
+    (is_one_more && theirs == ours).then(|| BTreeSet::from(["PoB counts the explosion skill it adds itself as a gem group"]))
 }
 
 /// The same gems with the same numbers, in an order that only rounding or an unread global effect changes.
