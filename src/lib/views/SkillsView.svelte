@@ -19,6 +19,7 @@
   import { setName } from "$lib/set-names";
   import { skillChoiceText } from "$lib/skill-choices";
   import GemOrder from "$lib/components/GemOrder.svelte";
+  import { moved } from "$lib/gem-order";
   import MinionLibrary from "$lib/components/MinionLibrary.svelte";
   import { parsePobText, stripPobText } from "$lib/pobtext";
   import { slotLabel } from "$lib/pob-labels";
@@ -345,6 +346,60 @@
     if (to < 1 || to > groups.length) return;
     build.run(() => engine.moveSocketGroup(from, to)).then(() => (selectedIdx = to));
   }
+
+  const DRAG_START = 5;
+  const STACK_BELOW = 860;
+  let pageW = $state(0);
+  let drag = $state<{ from: number; to: number; startY: number; mids: number[]; moving: boolean } | null>(null);
+  let dropped = false;
+  const shownGroups = $derived(drag?.moving ? moved(groups, drag.from, drag.to) : groups);
+
+  function onRowDown(e: PointerEvent, index: number) {
+    dropped = false;
+    if (e.button !== 0 || e.pointerType === "touch" || groups.length < 2 || build.busy > 0 || drag) return;
+    if ((e.target as HTMLElement).closest(".ops, .mainmark")) return;
+    const from = groups.findIndex((g) => g.index === index);
+    const mids = [...listEl!.querySelectorAll(".grow-row")].map((row) => {
+      const box = row.getBoundingClientRect();
+      return box.top + box.height / 2 + listEl!.scrollTop;
+    });
+    drag = { from, to: from, startY: e.clientY, mids, moving: false };
+  }
+  function onRowMove(e: PointerEvent) {
+    if (!drag || !listEl) return;
+    if (!drag.moving) {
+      if (Math.abs(e.clientY - drag.startY) < DRAG_START) return;
+      drag.moving = true;
+      hideTip();
+    }
+    const box = listEl.getBoundingClientRect();
+    if (e.clientY < box.top + 24) listEl.scrollTop -= 12;
+    else if (e.clientY > box.bottom - 24) listEl.scrollTop += 12;
+    const y = e.clientY + listEl.scrollTop;
+    drag.to = drag.mids.filter((mid, i) => i !== drag!.from && mid < y).length;
+  }
+  async function onRowUp() {
+    if (!drag) return;
+    const { from, to, moving } = drag;
+    dropped = moving;
+    if (moving && from !== to) {
+      const order = moved(groups, from, to);
+      const picked = order.findIndex((g) => g.index === sel?.index) + 1;
+      if (await build.run(() => engine.moveSocketGroup(from + 1, to + 1))) selectedIdx = picked;
+    }
+    drag = null;
+  }
+  function onRowClick(e: MouseEvent) {
+    if (!dropped) return;
+    dropped = false;
+    e.stopPropagation();
+  }
+  function onDragKey(e: KeyboardEvent) {
+    if (e.key !== "Escape" || !drag?.moving) return;
+    e.preventDefault();
+    drag = null;
+    dropped = true;
+  }
   function addGem(row: GemSearchRow) {
     if (!sel) return;
     pickerQuery = "";
@@ -479,9 +534,9 @@
   }
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydown={onKey} onkeydowncapture={onDragKey} onpointermove={onRowMove} onpointerup={onRowUp} onpointercancel={() => (drag = null)} />
 
-<div class="page">
+<div class={["page", { stacked: pageW > 0 && pageW < STACK_BELOW }]} bind:clientWidth={pageW}>
   <div class="toolbar">
     <SetPicker kind="skills" sets={skillSets} />
     <span class="vr"></span>
@@ -533,13 +588,13 @@
 
   <div class="cols">
     <section class="col list scroll-hint" {@attach scrollHint} {@attach keepScroll("skills:list")} bind:this={listEl}>
-      {#each groups as g (g.index)}
+      {#each shownGroups as g (g.index)}
         {const gmark = $derived(markOf(g))}
         {const gslot = $derived(g.mercenary ? m.mercenary_title() : groupSlot(g))}
         {const icon = $derived(groupArt(g))}
         {const first = $derived(g.gems.find((x) => !x.support))}
-        <div class={["grow-row", { sel: sel?.index === g.index, off: !g.enabled || !g.slotEnabled, dup: !!g.duplicateOf }]} {@attach onContextMenu((e) => groupMenu(e, g))}>
-          <button class="gname" onclick={() => { selectedIdx = g.index; orderOn = false; }} onmouseenter={(e) => showGroupTip(e, g)} onmouseleave={hideTip}>
+        <div class={["grow-row", { sel: sel?.index === g.index, off: !g.enabled || !g.slotEnabled, dup: !!g.duplicateOf, held: drag?.moving && groups[drag.from]?.index === g.index }]} role="presentation" onpointerdown={(e) => onRowDown(e, g.index)} onclickcapture={onRowClick} {@attach onContextMenu((e) => groupMenu(e, g))}>
+          <button class="gname" onclick={() => { selectedIdx = g.index; orderOn = false; }} onmouseenter={(e) => !drag?.moving && showGroupTip(e, g)} onmouseleave={hideTip}>
             <span class={["gicon", { main: g.isMainSkill }]}>
               {#if icon}
                 <img src={icon} alt="" />
@@ -1027,6 +1082,13 @@
   .list {
     border-right: 1px solid var(--line-0);
   }
+  .stacked .cols {
+    grid-template: fit-content(40%) minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .stacked .list {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-0);
+  }
   .grow-row {
     position: relative;
     display: flex;
@@ -1037,6 +1099,12 @@
   }
   .grow-row.sel {
     background: var(--bg-active);
+  }
+  .grow-row.held {
+    background: var(--bg-hover);
+  }
+  .grow-row.held .gname {
+    cursor: grabbing;
   }
   .grow-row.sel::before {
     content: "";

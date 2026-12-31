@@ -481,7 +481,8 @@ The skill set dropdown and its menu (New, Copy, Rename, Delete set, **Manage set
 group**, default gem level and quality, a sort stat, and support filters. The left list holds the
 socket groups, each with its skill's icon. A filled star marks the main skill's group; to change
 it, hover another group and click its hollow star, or right-click it and pick **Set as main
-skill**. The arrows reorder groups; right-click or Delete removes one. Groups PoB adds for a
+skill**. Drag a group, or use its arrows, to reorder; Escape cancels a drag. In a narrow pane the list sits above the gems.
+Right-click or Delete removes one. Groups PoB adds for a
 mechanic, such as Thorns or the enemy explosion, show **Mechanic** in place of gem dots. Selecting
 one lists the items, passives and skills that grant it, in place of the gem table; such a group
 takes no gems and cannot be deleted. A weapon's default attack (Mace Strike, Bow Shot) carries the
