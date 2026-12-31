@@ -985,6 +985,8 @@ conversation until it is closed or the next answer is read.
   the open build so reopening re-scores them locally without hitting the trade API again. Clicking a
   listing's stat changes opens how each weight adds up to the score. Clicking the name picks the
   listing for the total. **Import** and **Whisper** (or **Open listing**) act on that listing.
+  **Open listing** searches the trade site for that seller, base type, item level and exact price. A
+  second item from the seller that matches all of them shows too.
 - The assistant can read those pulled listings, scored against the build as it is now, but it
   never starts a trade search. To have it compare listings, run the search in the Trader first.
   It does not see seller names.

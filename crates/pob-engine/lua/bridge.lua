@@ -11672,7 +11672,7 @@ M.trade_results_stored = function(p)
 	return { rows = rows, weights = used }
 end
 
--- The search that finds one listing again, as PoB's Trader builds it for a listing with no whisper.
+-- The search that finds one listing again. The weights PoB keeps here leave the trade site's page empty.
 M.trade_result_query = function(p)
 	ensureBuild()
 	local tq = build.itemsTab.tradeQuery
@@ -11680,16 +11680,37 @@ M.trade_result_query = function(p)
 	local entry = tq.resultTbl[key] and tq.resultTbl[key][tonumber(p.index) or 0]
 	local exact = entry and type(tq.lastQueries[key]) == "string" and dkjson.decode(tq.lastQueries[key])
 	if not exact or type(exact.query) ~= "table" then error("no such trade result", 0) end
-	local weighted = exact.query.stats and exact.query.stats[1]
-	if weighted and weighted.type == "weight" then
-		local weight = tonumber(entry.weight) or 0
-		weighted.value = { min = floor(weight, 1) - 1, max = round(weight, 1) + 1 }
+	local stats = array({})
+	for _, group in ipairs(exact.query.stats or {}) do
+		if group.type ~= "weight" and group.type ~= "weight2" then stats[#stats + 1] = group end
 	end
+	if #stats == 0 then stats[1] = { type = "and", filters = array({}) } end
+	exact.query.stats = stats
 	exact.query.filters = exact.query.filters or {}
 	local trade = exact.query.filters.trade_filters or {}
+	trade.disabled = false
 	trade.filters = trade.filters or {}
 	trade.filters.account = { input = entry.trader }
+	local amount = tonumber(entry.amount)
+	for _, currency in ipairs(itemUtil.tradeCurrencies(itemUtil.tradeGenerator())) do
+		if amount and currency.id ~= "" and currency.id == entry.currency then
+			trade.filters.price = { option = currency.id, min = amount, max = amount }
+		end
+	end
 	exact.query.filters.trade_filters = trade
+	local item = new("Item"):Item(entry.item_string)
+	if item.base and not exact.query.type then
+		-- PoB tells variants of a base apart with a suffix in brackets that the site does not know.
+		exact.query.type = item.baseName:gsub("%s+%b()$", "")
+	end
+	if item.itemLevel then
+		local group = IS_POE2 and "type_filters" or "misc_filters"
+		local filters = exact.query.filters[group] or {}
+		filters.disabled = false
+		filters.filters = filters.filters or {}
+		filters.filters.ilvl = { min = item.itemLevel, max = item.itemLevel }
+		exact.query.filters[group] = filters
+	end
 	return { state = itemUtil.tradeLinkState(exact.query) }
 end
 
