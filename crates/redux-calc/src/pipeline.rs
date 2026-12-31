@@ -6181,6 +6181,9 @@ fn calculate_hand<B: BreakdownSink>(
                 ("ChaosEffMult", taken[4]),
             ]);
         }
+        // A half that a sum leaves just below itself would show one lower.
+        let least = least.map(settled);
+        let most = most.map(settled);
         sink.hit_outputs([
             ("PhysicalMin", least[0]),
             ("PhysicalMax", most[0]),
@@ -6192,8 +6195,8 @@ fn calculate_hand<B: BreakdownSink>(
             ("FireMax", most[3]),
             ("ChaosMin", least[4]),
             ("ChaosMax", most[4]),
-            ("TotalMin", least.iter().sum()),
-            ("TotalMax", most.iter().sum()),
+            ("TotalMin", settled(least.iter().sum())),
+            ("TotalMax", settled(most.iter().sum())),
             ("AverageHit", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * pulse_more }),
             ("AverageDamage", if skill.no_hit_damage { 0.0 } else { base_hit * crit_effect * hit_chance * pulse_more }),
         ]);

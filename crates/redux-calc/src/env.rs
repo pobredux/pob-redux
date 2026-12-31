@@ -2115,6 +2115,8 @@ impl CalcedBase {
                 let amount = local_recovery(flask);
                 recovery_flasks.extend(base_def.and_then(|base| RecoveryFlask::new(flask, base, amount, scale, global_flask_inc)));
                 let mut flask_mods: Vec<Modifier> = Vec::new();
+                let of_flask = ["FlaskChargesGained", "FlaskChargesUsed", "TinctureManaBurnRate", "TinctureCooldownRecovery"]
+                    .map(|name| parser.resolve_pob_stat(name, None));
                 let mut base_mods = 0;
                 for (line_no, bline) in buff_lines.iter().enumerate() {
                     let mut parsed = parser.parse_line(bline, 150_000 + flask.id);
@@ -2122,6 +2124,9 @@ impl CalcedBase {
                         parsed = parser.parse_line(&format!("{bline} during Effect"), 150_000 + flask.id);
                     }
                     for mut m in parsed.mods {
+                        if of_flask.iter().any(|stats| stats.contains(&m.stat)) {
+                            continue;
+                        }
                         if m.stat == parser.stats.onslaught_flag {
                             ctx.set_condition(parser.conds.onslaught, true);
                             flask_onslaught_scale = Some(flask_onslaught_scale.map_or(scale, |other| other.max(scale)));

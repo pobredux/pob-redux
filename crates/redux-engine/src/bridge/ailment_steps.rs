@@ -90,7 +90,7 @@ impl<'a> Ailment<'a> {
     pub(crate) fn numbers(&self) -> Vec<(&'static str, f64)> {
         let potential = self.potential();
         let [duration, effect, roll] = [self.duration(), self.effect(), self.roll() * 100.0];
-        let (chance, magnitude) = (self.chance_per_hit() * 100.0, self.parts.magnitude);
+        let (chance, magnitude) = ((self.chance_per_hit() * 1e11).round() / 1e9, self.parts.magnitude);
         match (self.ailment, self.is_poe1()) {
             (DamagingAilment::Bleed, true) => {
                 vec![("BleedStackPotential", potential), ("BleedRollAverage", roll), ("BleedEffMult", effect), ("BleedDuration", duration)]

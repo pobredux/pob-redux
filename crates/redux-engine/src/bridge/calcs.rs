@@ -35,8 +35,12 @@ pub(crate) const SHOWN: &[&str] = &[
     "FlaskChargesGained",
     "FlaskChargesUsed",
     "HinderChance",
+    "LifeFlaskChargesGained",
+    "LifeFlaskChargesUsed",
     "LootRarity",
     "MaimChance",
+    "ManaFlaskChargesGained",
+    "ManaFlaskChargesUsed",
     "TinctureCooldownRecovery",
     "TinctureLimit",
     "TinctureManaBurnRate",
@@ -223,7 +227,8 @@ impl Numbers<'_> {
                 None => products.push((place, factor)),
             }
         }
-        Some(products.iter().map(|(_, product)| (product * 100.0 + 0.5).floor() / 100.0).product())
+        let total: f64 = products.iter().map(|(_, product)| (product * 100.0 + 0.5 + 1e-9).floor() / 100.0).product();
+        Some((total * 1e9).round() / 1e9)
     }
 
     fn added_total(&self, base: &CalcedBase, source: &CalcSource) -> Option<f64> {

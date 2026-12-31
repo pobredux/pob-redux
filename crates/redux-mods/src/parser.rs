@@ -2403,7 +2403,6 @@ impl ModParser {
         self.register_one("#% increased life recovery from flasks", m(s.flask_life_recovery, ModType::Inc, arg0));
         self.register_one("#% increased mana recovery from flasks", m(s.flask_mana_recovery, ModType::Inc, arg0));
         self.register_one("#% increased flask charges gained", m(s.flask_charges_gained, ModType::Inc, arg0));
-        self.register_one("#% increased life flask charges gained", m(s.flask_charges_gained, ModType::Inc, arg0));
         self.register_one(
             "every # seconds, recover # life for every # life recovery per second from regeneration",
             m(s.life_recovery_per_regen, ModType::Base, ValueRef::PerSecondFromEach { amount: 1, each: 2, seconds: 0 }),
