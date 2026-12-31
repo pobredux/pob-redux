@@ -68,7 +68,7 @@ impl Item {
         }
     }
 
-    fn set_picks(&mut self, poe2: bool, picks: &[u32]) -> bool {
+    pub(super) fn set_picks(&mut self, poe2: bool, picks: &[u32]) -> bool {
         let slots = self.variant_slots();
         if picks.len() > slots.len() {
             return false;

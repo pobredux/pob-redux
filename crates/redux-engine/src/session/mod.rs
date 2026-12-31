@@ -6,6 +6,8 @@ mod config;
 mod file;
 mod gear;
 mod gear_opt;
+mod cluster_opt;
+mod jewel_opt;
 mod gem_sheet;
 pub(crate) use gem_sheet::named_gem;
 mod items;
@@ -36,7 +38,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, power::METHODS, gear_opt::METHODS, skill_opt::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, power::METHODS, gear_opt::METHODS, skill_opt::METHODS, jewel_opt::METHODS, cluster_opt::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -64,6 +66,8 @@ pub struct Session {
     power: Option<power::PowerRun>,
     gear_run: Option<gear_opt::GearRun>,
     skill_run: Option<skill_opt::SkillRun>,
+    jewel_run: Option<jewel_opt::JewelRun>,
+    cluster_run: Option<cluster_opt::ClusterRun>,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -114,6 +118,8 @@ impl Session {
             power: None,
             gear_run: None,
             skill_run: None,
+            jewel_run: None,
+            cluster_run: None,
             undo: Vec::new(),
             redo: Vec::new(),
         };

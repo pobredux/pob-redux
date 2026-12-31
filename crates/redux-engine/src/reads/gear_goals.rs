@@ -475,6 +475,14 @@ impl GearGoals {
         out
     }
 
+    pub fn pays_mana_with_es(&self) -> bool {
+        self.profile.es_to_mana > 0.0
+    }
+
+    pub fn is_chaos_immune(&self) -> bool {
+        self.profile.chaos_immune
+    }
+
     pub fn beats(&self, new: f64, old: f64) -> bool {
         new > old + LEAST_GAIN
     }

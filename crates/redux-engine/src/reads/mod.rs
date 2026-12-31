@@ -31,6 +31,7 @@ mod requirements;
 mod sanity;
 mod scaling;
 pub(crate) mod gear_goals;
+pub(crate) mod jewel_needs;
 pub(crate) mod support_swaps;
 mod sets;
 mod sidebar;

@@ -63,6 +63,17 @@ fn cases(area: &str, id: &str) -> Vec<Case> {
             let (kinds, levels) = (["ALL", "NORMAL"][turn(id) % 2], ["match", "max", "default"][turn(id) / 2 % 3]);
             of("optimise_skills", vec![json!({ "supportTypes": kinds, "gemLevelMode": levels, "respectAttributes": turn(id) % 4 == 0, "preserveUtility": turn(id) % 5 == 0, "passes": 1 + turn(id) / 6 % 2 })])
         }
+        "jewels" => {
+            let at = turn(id);
+            let preset = ["balanced", "defence", "damage"][at % 3];
+            let range = [0.5, 1.0, 0.25][at / 3 % 3];
+            of("suggest_unique_jewels", vec![json!({ "preset": preset, "range": range, "limit": 10000 })])
+        }
+        "socketed" => of("suggest_unique_jewels", vec![json!({ "limit": 10000 })]),
+        "clusters" => {
+            let preset = ["balanced", "defence", "damage"][turn(id) % 3];
+            of("suggest_cluster_jewels", vec![json!({ "preset": preset, "limit": 100 })])
+        }
         "applied" => of("apply_skill_swaps", vec![Value::Null]),
         "bases" => of("power_stats", vec![Value::Null]),
         _ => Vec::new(),
@@ -166,6 +177,49 @@ fn skill_differences(pob: &Value, own: &Value) -> Vec<String> {
     }
     for name in ["metric", "supportTypes", "gemLevelMode", "groups", "preserved", "skipped", "evaluations"] {
         walk(name, &pob[name], &own[name], &mut out);
+    }
+    out
+}
+
+/// Jewels whose own passives PoB's trial leaves on the tree when another takes their socket.
+const HOLDS_PASSIVES: [&str; 7] = ["Cluster Jewel", "Timeless Jewel", "Impossible Escape", "Intuitive Leap", "Thread of Hope", "From Nothing", "Unnatural Instinct"];
+
+fn jewel_differences(pob: &Value, own: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    for name in ["preset", "range", "sockets", "baseline", "notes", "evaluations"] {
+        out.extend(all_differences(&pob[name], &own[name]).into_iter().map(|own| format!("{name}{own}")));
+    }
+    let sockets = || pob["sockets"].as_array().into_iter().flatten().filter(|own| own["sinister"] != true);
+    let holds = |own: &Value| HOLDS_PASSIVES.iter().any(|name| own["item"].as_str().is_some_and(|item| item.contains(name)));
+    let is_unsure = |row: &Value| match row["slot"].as_str() {
+        _ if !row["copies"].is_null() => sockets().any(holds),
+        Some(slot) => sockets().any(|own| own["slot"] == slot && holds(own)),
+        None => sockets().next().is_some_and(holds),
+    };
+    let listed = |own: &Value, list: &str, fields: &[&str]| -> BTreeMap<String, Value> {
+        let key = |row: &Value| fields.iter().map(|field| row[*field].to_string()).collect::<Vec<_>>().join(" ");
+        own[list].as_array().into_iter().flatten().map(|row| (key(row), row.clone())).collect()
+    };
+    for (list, fields) in [("suggestions", &["name", "slot", "copies"][..]), ("notScored", &["name"]), ("errors", &["name"])] {
+        let (a, b) = (listed(pob, list, fields), listed(own, list, fields));
+        for key in a.keys().chain(b.keys().filter(|key| !a.contains_key(*key))) {
+            let (Some(theirs), Some(ours)) = (a.get(key), b.get(key)) else {
+                let row = a.get(key).or(b.get(key)).cloned().unwrap_or_default();
+                out.push(format!("{list} {key}: only {} {} {}", if a.contains_key(key) { "in PoB" } else { "native" }, row["score"], row["reason"]));
+                continue;
+            };
+            if list == "suggestions" && is_unsure(theirs) {
+                continue;
+            }
+            let names_none = !theirs["copies"].is_null() && theirs["variants"].as_array().is_some_and(Vec::is_empty);
+            if list == "suggestions" && !names_none && theirs["variants"] != ours["variants"] {
+                out.push(format!("{list} {key} variants: {} {} / {} {}", theirs["variants"], theirs["score"], ours["variants"], ours["score"]));
+                continue;
+            }
+            if list != "errors" {
+                out.extend(all_differences(theirs, ours).into_iter().filter(|own| !(names_none && own.starts_with(".variants"))).map(|own| format!("{list} {key} {own}")));
+            }
+        }
     }
     out
 }
@@ -290,6 +344,52 @@ fn power_differences(pob: &Value, own: &Value) -> Vec<String> {
     out
 }
 
+const SOCKETED: usize = 24;
+
+/// Compares what a jewel does natively with PoB's build after it holds that jewel, which counts passives that PoB's own trial leaves as they were.
+fn socketed_differences(pob: &EngineHandle, own: &Value, seed: usize, reload: &dyn Fn() -> Result<(), Error>) -> Result<Vec<String>, Error> {
+    let sockets: Vec<&Value> = own["sockets"].as_array().into_iter().flatten().filter(|own| own["sinister"] != true).collect();
+    let every: Vec<&Value> = sockets.iter().map(|own| &own["slot"]).collect();
+    let holds = |slot: &str| sockets.iter().any(|own| own["slot"] == slot && HOLDS_PASSIVES.iter().any(|name| own["item"].as_str().is_some_and(|item| item.contains(name))));
+    let rows: Vec<&Value> = own["suggestions"].as_array().into_iter().flatten().filter(|row| row["copies"].is_null()).collect();
+    let step = (rows.len() / SOCKETED).max(1);
+    let mut out = Vec::new();
+    for row in rows.iter().skip(seed % step).step_by(step) {
+        let slots = if row["slot"].is_null() { every.clone() } else { vec![&row["slot"]] };
+        let names: Vec<&str> = row["delta"].as_object().into_iter().flatten().map(|(name, _)| name.as_str()).chain(["CombinedDPS", "TotalEHP", "Life", "EnergyShield"]).collect();
+        let code = format!(
+            "local B=__bridge; local b=launch.main.modes.BUILD; local p={}; local slot, held; local function read() local o=b.calcsTab.mainOutput; local r={{}}; for _,k in ipairs(p.names) do r[k]=o[k] or 0 end; r.MinionDPS=o.Minion and o.Minion.CombinedDPS or 0; return r end; local before=read(); local item=new('Item'):Item(p.raw); b.itemsTab:AddItem(item,true); local ok,why; for _,own in ipairs(p.slots) do slot=own; held=b.itemsTab.slots[own].selItemId; ok,why=pcall(B.equip_item,{{slot=own,itemId=item.id}}); if ok then break end end; local after=ok and read(); if ok then B.equip_item({{slot=slot,itemId=held}}) end; b.itemsTab:DeleteItem(item,true); if not ok then error(why,0) end; local d={{}}; for k,v in pairs(after) do d[k]=v-before[k] end; return {{slot=slot,change=d}}",
+            lua_table(&json!({ "slots": slots, "raw": row["raw"], "names": names }))
+        );
+        let what = format!("{} {} {}", row["item"], row["variants"], row["slot"]);
+        match pob.eval(&code) {
+            Err(why) => out.push(format!("{what}: {}", why.to_string().lines().next().unwrap_or_default())),
+            Ok(theirs) => {
+                if theirs["slot"].as_str().is_some_and(holds) {
+                    reload()?;
+                }
+                for (name, theirs) in theirs["change"].as_object().into_iter().flatten() {
+                    let (x, y) = (theirs.as_f64().unwrap_or(0.0), row["delta"][name].as_f64().unwrap_or(0.0));
+                    let base = own["baseline"][name].as_f64().unwrap_or(0.0);
+                    if (x - y).abs() > 0.011 && !near(x, y, base) {
+                        out.push(format!("{what} {name}: {x:.2} / {y}"));
+                    }
+                }
+            }
+        }
+    }
+    Ok(out)
+}
+
+fn lua_table(value: &Value) -> String {
+    match value {
+        Value::Object(own) => format!("{{{}}}", own.iter().map(|(name, own)| format!("[{name:?}]={}", lua_table(own))).collect::<Vec<_>>().join(",")),
+        Value::Array(own) => format!("{{{}}}", own.iter().map(lua_table).collect::<Vec<_>>().join(",")),
+        Value::String(own) => format!("[==[\n{own}]==]"),
+        other => other.to_string(),
+    }
+}
+
 fn picked_swaps(pob: &EngineHandle) -> Result<Value, Error> {
     let found = pob.call("optimise_skills", json!({ "supportTypes": "ALL", "gemLevelMode": "match" }))?.result;
     let groups = found["groups"].as_array().into_iter().flatten();
@@ -355,6 +455,12 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
             if let Some(own) = &o.params {
                 case.params = own.clone();
             }
+            if o.area == "socketed" {
+                let session = pair.session.as_ref().ok_or_else(|| Error::Other("needs both engines".into()))?;
+                let own = session.borrow_mut().call(case.method, &case.params).map_err(failed)?;
+                found.extend(socketed_differences(&pair.pob, &own, turn(id), &|| crate::load_stage(&pair.pob, stage, &corpus_dir))?);
+                continue;
+            }
             if case.method == "power_stats" {
                 let session = pair.session.as_ref().ok_or_else(|| Error::Other("needs both engines".into()))?;
                 found.extend(base_differences(&pair.pob, &mut session.borrow_mut())?);
@@ -382,6 +488,12 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                     "power" => power_differences(theirs, ours),
                     "gear" => gear_differences(theirs, ours),
                     "skills" => skill_differences(theirs, ours),
+                    "jewels" => jewel_differences(theirs, ours),
+                    "clusters" => {
+                        let mut out = all_differences(theirs, ours);
+                        out.retain(|own| !own.starts_with(".ms:"));
+                        out
+                    }
                     "applied" => all_differences(theirs, ours),
                     _ => Vec::new(),
                 },

@@ -145,7 +145,7 @@ impl Session {
         self.tree().node_by_id(id).map_or_else(|| id.to_string(), |node| node.name.clone())
     }
 
-    fn routes(&self) -> Option<Routes<'_>> {
+    pub(super) fn routes(&self) -> Option<Routes<'_>> {
         self.engine.routes(&self.build)
     }
 
@@ -202,7 +202,7 @@ impl Session {
         }
     }
 
-    fn allocate(&mut self, id: NodeId, mode: u8) -> Result<()> {
+    pub(super) fn allocate(&mut self, id: NodeId, mode: u8) -> Result<()> {
         let tree = self.engine.tree_for_build(&self.build);
         let Some(allocation) = redux_calc::allocation(&self.build, tree, Some(self.engine.bases())) else { return Ok(()) };
         let leapt = allocation.leapt.contains(&id);

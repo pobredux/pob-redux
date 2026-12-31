@@ -21,8 +21,12 @@ mod show;
 mod special;
 mod stonefist;
 mod tooltip;
+mod cluster_jewels;
+mod unique_jewels;
 mod variants;
 
+pub use cluster_jewels::{cluster_notables, ClusterEnchant, ClusterKind, ClusterNotable, CLUSTER_KINDS};
+pub use unique_jewels::{unique_jewels, JewelNeeds, UniqueJewel, Unscored};
 pub use tooltip::{Tooltip, TooltipLine};
 pub use edit::{answer, Answer, Change};
 pub use optimise::{base_name, Family, Pick, PickedBase, Wearer, Workpiece};
