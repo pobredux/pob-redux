@@ -283,7 +283,20 @@ impl Numbers<'_> {
     fn unlisted(&self, base: &CalcedBase, source: &CalcSource) -> Option<f64> {
         let [name, others @ ..] = &source.mod_names[..] else { return Some(0.0) };
         match (source.mod_source.as_deref(), name.as_str()) {
-            (Some("Item"), "Spirit") => Some(base.gear_spirit),
+            (Some("Item"), "Spirit") => {
+                let (store, s) = (base.mod_db.overlay(&[]), &base.stats);
+                let context = reading_context(self.actor, false)?;
+                if !store.flag(s.no_gear_spirit, context) {
+                    return Some(base.gear_spirit);
+                }
+                let mut worn = 0.0;
+                store.for_each_matching(s.spirit, ModType::Base, context, |value, from| {
+                    if (100_000..150_000).contains(&from) {
+                        worn += value;
+                    }
+                });
+                Some(-worn)
+            }
             _ if source.cfg.as_deref().is_some_and(|cfg| cfg.starts_with("dot")) && !source.enemy => {
                 let names = &source.mod_names;
                 let own = self.actor.inherent.iter().filter(|bonus| {
