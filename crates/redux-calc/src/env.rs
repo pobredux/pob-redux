@@ -1203,6 +1203,7 @@ impl CalcedBase {
                 let mut parsed = parser.parse_line(line, node_id);
                 if !parser.any_counts(&parsed.mods) {
                     let mut joined = line.trim().to_string();
+                    let mut shown = None;
                     let following = resolved_nodes[idx_node + 1..].iter().take_while(|(id, _)| *id == node_id);
                     for (offset, (_, next)) in following.enumerate() {
                         if parser.any_counts(&parser.parse_line(next, node_id).mods) {
@@ -1213,9 +1214,12 @@ impl CalcedBase {
                         if parser.any_counts(&joined_parsed.mods) {
                             parsed = joined_parsed;
                             idx_node += offset + 1;
+                            shown = None;
                             break;
                         }
+                        shown = shown.or(Some(joined_parsed.mods).filter(|mods| !mods.is_empty()));
                     }
+                    parsed.mods.extend(shown.into_iter().flatten());
                 }
                 if !parser.any_counts(&parsed.mods) {
                     parsed.mods.extend(granted_to_allies(parser, line, node_id));
