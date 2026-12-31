@@ -4,7 +4,7 @@ use std::path::Path;
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde::Deserialize;
 
-use crate::{Error, Result};
+use crate::{Allocation, Error, Result, Routes};
 
 pub type NodeId = u32;
 
@@ -46,6 +46,14 @@ pub struct Node {
     pub class_options: FxHashMap<String, Vec<String>>,
     pub is_free_allocate: bool,
     pub apply_to_armour: bool,
+    /// Part of the tree itself, unlike a stand-in for the passives a jewel adds.
+    pub is_placed: bool,
+    pub contains_jewel_socket: bool,
+    /// The passives that must be allocated first.
+    pub unlocked_by: Vec<NodeId>,
+    /// The choice passive this one belongs to, and the option that shows it.
+    pub variant_of: Option<(NodeId, Option<u32>)>,
+    pub proxy_key: Option<String>,
     pub neighbors: Vec<NodeIdx>,
 }
 
@@ -142,6 +150,14 @@ struct RawNode {
     #[serde(default)]
     is_proxy: bool,
     #[serde(default)]
+    proxy_key: Option<String>,
+    #[serde(default)]
+    contain_jewel_socket: bool,
+    #[serde(default)]
+    unlock_constraint: Option<RawUnlock>,
+    #[serde(default)]
+    variant_requirement: Option<RawVariant>,
+    #[serde(default)]
     is_blighted: bool,
     #[serde(default)]
     options: Option<serde_json::Value>,
@@ -161,6 +177,19 @@ struct RawNode {
     orbit: Option<usize>,
     #[serde(default)]
     orbit_index: Option<u32>,
+}
+
+#[derive(Deserialize)]
+struct RawUnlock {
+    #[serde(default)]
+    nodes: Vec<u32>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawVariant {
+    node_id: u32,
+    effect_id: Option<u32>,
 }
 
 #[derive(Deserialize)]
@@ -194,6 +223,12 @@ impl PassiveTree {
     pub fn from_json_str(json: &str) -> Result<Self> {
         let raw: RawTree = serde_json::from_str(json)?;
         let mut group_pos: FxHashMap<u32, (f64, f64)> = FxHashMap::default();
+        let is_proxy = |group: &serde_json::Value| group.get("isProxy").and_then(serde_json::Value::as_bool).unwrap_or(false);
+        let proxy_groups: FxHashSet<u32> = match &raw.groups {
+            Some(serde_json::Value::Object(map)) => map.iter().filter(|(_, v)| is_proxy(v)).filter_map(|(k, _)| k.parse().ok()).collect(),
+            Some(serde_json::Value::Array(list)) => list.iter().zip(1..).filter(|(v, _)| is_proxy(v)).map(|(_, id)| id).collect(),
+            _ => FxHashSet::default(),
+        };
         if let Some(gval) = &raw.groups {
             match gval {
                 serde_json::Value::Object(map) => {
@@ -409,6 +444,11 @@ impl PassiveTree {
                 class_options,
                 is_free_allocate: raw_node.is_free_allocate,
                 apply_to_armour: raw_node.apply_to_armour,
+                is_placed: raw_node.group.map_or(raw.groups.is_none(), |group| !proxy_groups.contains(&group)) && !raw_node.is_proxy,
+                contains_jewel_socket: raw_node.contain_jewel_socket,
+                unlocked_by: raw_node.unlock_constraint.as_ref().map(|own| own.nodes.clone()).unwrap_or_default(),
+                variant_of: raw_node.variant_requirement.as_ref().map(|own| (own.node_id, own.effect_id)),
+                proxy_key: raw_node.proxy_key.clone(),
                 neighbors: Vec::new(),
             });
         }
@@ -518,50 +558,12 @@ impl PassiveTree {
         &self.nodes
     }
 
+    /// The shortest route from the allocated passives, the first new passive first.
     pub fn shortest_path(&self, allocated: &FxHashSet<NodeIdx>, target: NodeIdx) -> Option<Vec<NodeIdx>> {
-        if allocated.contains(&target) {
-            return Some(Vec::new());
-        }
-        let mut parent = vec![None; self.nodes.len()];
-        let mut visited = vec![false; self.nodes.len()];
-        let mut queue = VecDeque::new();
-
-        for &start in allocated {
-            let s = start.0 as usize;
-            if s < self.nodes.len() {
-                visited[s] = true;
-                queue.push_back(start);
-            }
-        }
-
-        while let Some(curr) = queue.pop_front() {
-            for &next in &self.nodes[curr.0 as usize].neighbors {
-                let n = next.0 as usize;
-                if visited[n] {
-                    continue;
-                }
-                let kind = self.nodes[n].kind;
-                if matches!(kind, NodeKind::ClassStart | NodeKind::OnlyImage) {
-                    continue;
-                }
-                visited[n] = true;
-                parent[n] = Some(curr);
-                if next == target {
-                    let mut path = Vec::new();
-                    let mut cur = target;
-                    while !allocated.contains(&cur) {
-                        path.push(cur);
-                        cur = parent[cur.0 as usize]?;
-                    }
-                    path.reverse();
-                    return Some(path);
-                }
-                if !matches!(kind, NodeKind::Mastery) {
-                    queue.push_back(next);
-                }
-            }
-        }
-        None
+        let taken = allocated.iter().map(|&idx| (self.node(idx).id, 0)).collect();
+        let mut path = Routes::new(self, &Allocation { taken, ..Default::default() }).path(self.node(target).id)?;
+        path.reverse();
+        Some(path.into_iter().filter_map(|id| self.idx(id)).collect())
     }
 
     pub fn dependents_if_removed(

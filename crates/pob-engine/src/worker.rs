@@ -218,6 +218,11 @@ fn run(cfg: EngineConfig, rx: Receiver<Job>, status: Arc<(Mutex<EngineStatus>, C
         }
     };
 
+    if hybrid::enabled() {
+        if let Err(e) = engine.call("fixed_routes", &serde_json::json!({ "on": true })) {
+            log::warn!("PoB keeps its own choice between equal routes: {e}");
+        }
+    }
     let native = native_root.map(|root| shared.get_or_init(|| Arc::new(Hybrid::start(engine.game(), &root))));
 
     let held = engine.hold_idle_work();

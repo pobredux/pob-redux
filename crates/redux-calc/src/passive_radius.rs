@@ -1,7 +1,7 @@
-use redux_core::{Build, Game, Item, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
+use redux_core::{Allocation, Build, Game, Item, Node, NodeId, NodeKind, PassiveSpec, PassiveTree};
 use redux_data::ItemBaseIndex;
 use redux_mods::{ModParser, ModType, Modifier, StatId};
-use rustc_hash::FxHashSet;
+use rustc_hash::{FxHashMap, FxHashSet};
 use std::borrow::Cow;
 
 const DISTANCE_SCALE: f64 = 0.84;
@@ -164,24 +164,128 @@ pub(crate) fn poe1_supported_nodes(build: &Build, tree: &PassiveTree, bases: Opt
     }
     // PoB keeps the passives of every such jewel, past the jewel's own limit too.
     let sockets = spec.jewel_sockets.iter().filter(|(socket, _)| spec.allocated.contains(socket));
-    for (&socket, jewel) in sockets.filter_map(|(socket, id)| Some((socket, build.items.get(id)?))) {
-        let text = joined_text(jewel).to_ascii_lowercase();
-        let Some((before, _)) = text.split_once(" can be allocated without being connected to your tree") else { continue };
-        let ring = between(&text, "ffects passives in ", " ring").and_then(poe1_ring_of);
-        let radius = ring.unwrap_or_else(|| (0.0, crate::env::poe1_radius(jewel.radius.as_deref())));
-        let around = before.rsplit_once(" in radius of ").map(|(_, name)| name);
-        let centres: Vec<NodeId> = match around {
-            Some(name) => tree.nodes().iter().filter(|n| n.kind == NodeKind::Keystone && n.name.eq_ignore_ascii_case(name)).map(|n| n.id).collect(),
-            None => vec![socket],
-        };
-        let only_keystones = before.ends_with("keystone passive skills in radius");
-        let reaches = |node: &&Node| {
-            let near = |&centre: &NodeId| tree.node_distance(node.id, centre).is_some_and(|d| (radius.0..=radius.1).contains(&d));
-            node.ascendancy.is_none() && (!only_keystones || node.kind == NodeKind::Keystone) && centres.iter().any(near)
-        };
-        kept.extend(allocated().filter(reaches).map(|node| node.id));
+    for zone in sockets.filter_map(|(&socket, id)| poe1_zone(socket, build.items.get(id)?, tree)) {
+        kept.extend(allocated().filter(|node| zone.reaches(node, tree)).map(|node| node.id));
     }
     kept
+}
+
+/// Where passives need no route to the tree.
+struct Zone {
+    centres: Vec<NodeId>,
+    inner: f64,
+    outer: f64,
+    only_keystones: bool,
+}
+
+impl Zone {
+    fn reaches(&self, node: &Node, tree: &PassiveTree) -> bool {
+        let near = |&centre: &NodeId| tree.node_distance(node.id, centre).is_some_and(|d| (self.inner..=self.outer).contains(&d));
+        node.ascendancy.is_none() && (!self.only_keystones || node.kind == NodeKind::Keystone) && self.centres.iter().any(near)
+    }
+}
+
+fn poe1_zone(socket: NodeId, jewel: &Item, tree: &PassiveTree) -> Option<Zone> {
+    let text = joined_text(jewel).to_ascii_lowercase();
+    let (before, _) = text.split_once(" can be allocated without being connected to your tree")?;
+    let ring = between(&text, "ffects passives in ", " ring").and_then(poe1_ring_of);
+    let (inner, outer) = ring.unwrap_or_else(|| (0.0, crate::env::poe1_radius(jewel.radius.as_deref())));
+    let around = before.rsplit_once(" in radius of ").map(|(_, name)| name);
+    let centres: Vec<NodeId> = match around {
+        Some(name) => tree.nodes().iter().filter(|n| n.kind == NodeKind::Keystone && n.name.eq_ignore_ascii_case(name)).map(|n| n.id).collect(),
+        None => vec![socket],
+    };
+    let only_keystones = before.ends_with("keystone passive skills in radius");
+    Some(Zone { centres, inner, outer, only_keystones })
+}
+
+fn poe2_zone(socket: NodeId, jewel: &Item, tree: &PassiveTree) -> Option<Zone> {
+    let text = joined_text(jewel);
+    let circle = || jewel.radius.as_deref().and_then(radius_of).map(|radius| (0.0, radius));
+    let (inner, outer) = ring_of(&text).or_else(circle)?;
+    let centres = if let Some(name) = between(&text, "Passives in Radius of ", " can be Allocated") {
+        let is_named = |n: &&Node| n.kind == NodeKind::Keystone && n.name.eq_ignore_ascii_case(name);
+        tree.nodes().iter().filter(is_named).map(|n| n.id).collect()
+    } else if text.contains("Passives in Radius can be Allocated without") {
+        vec![socket]
+    } else {
+        return None;
+    };
+    Some(Zone { centres, inner, outer, only_keystones: false })
+}
+
+fn around_keystones(line: &str) -> Option<f64> {
+    between(line, "Non-Keystone Passive Skills in ", " Radius of allocated Keystone").and_then(radius_of)
+}
+
+/// What the build says about routes on its tree.
+pub fn allocation(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) -> Option<Allocation> {
+    let spec = build.active_spec_ref()?;
+    let mut taken: FxHashMap<NodeId, u8> = spec.allocated.iter().map(|&id| (id, 0)).collect();
+    for (set, mode) in spec.weapon_set_nodes.iter().zip(1..) {
+        taken.extend(set.iter().map(|&id| (id, mode)));
+    }
+    let is_start = |id: &NodeId| tree.node_by_id(*id).is_some_and(|node| node.kind == NodeKind::ClassStart);
+    if !taken.keys().any(is_start) {
+        taken.extend(tree.class_start(spec.class_id).map(|start| (tree.node(start).id, 0)));
+    }
+    let nodes = || taken.keys().filter_map(|&id| tree.node_by_id(id));
+    let jewels = build.active_jewels();
+    let own = |start: &str| Some(tree.node(tree.class_start_by_name(start)?).id);
+    let mut extra_starts: Vec<NodeId> = nodes().flat_map(|node| &node.stats).filter_map(|line| own(alternate_start(line)?)).collect();
+    let mut leapt: FxHashSet<NodeId> = FxHashSet::default();
+    let zone = |&(socket, jewel): &(NodeId, &Item)| match build.game {
+        Game::Poe1 => poe1_zone(socket, jewel, tree),
+        Game::Poe2 => poe2_zone(socket, jewel, tree),
+    };
+    let mut zones: Vec<Zone> = jewels.iter().filter_map(zone).collect();
+    let mut links = FxHashMap::default();
+    match build.game {
+        Game::Poe1 => {
+            links = crate::env::cluster_links(build, tree, bases);
+            for (socket, jewel) in &jewels {
+                if jewel.base_name == "Mycelium Core" {
+                    link_growths(*socket, tree, &mut links);
+                }
+            }
+        }
+        Game::Poe2 => {
+            extra_starts.extend(build.socketed_jewels().iter().filter_map(|(_, jewel)| own(alternate_start(&joined_text(jewel))?)));
+            let lines = || nodes().filter(|node| node.ascendancy.is_some()).flat_map(|node| &node.stats);
+            if let Some(outer) = lines().find_map(|line| around_keystones(line)) {
+                let centres = nodes().filter(|node| node.kind == NodeKind::Keystone).map(|node| node.id).collect();
+                let zone = Zone { centres, inner: 0.0, outer, only_keystones: false };
+                let small = |node: &&Node| matches!(node.kind, NodeKind::Notable | NodeKind::Normal) && zone.reaches(node, tree) && !zone.centres.contains(&node.id);
+                leapt.extend(tree.nodes().iter().filter(small).map(|node| node.id));
+            }
+        }
+    }
+    zones.retain(|zone| !zone.centres.is_empty());
+    let leaps = |node: &&Node| {
+        !matches!(node.kind, NodeKind::ClassStart | NodeKind::Socket | NodeKind::Mastery) && zones.iter().any(|zone| !zone.centres.contains(&node.id) && zone.reaches(node, tree))
+    };
+    if !zones.is_empty() {
+        leapt.extend(tree.nodes().iter().filter(leaps).map(|node| node.id));
+    }
+    Some(Allocation { taken, leapt, extra_starts, picked_variants: spec.variant_overrides.clone(), links })
+}
+
+/// Joins the passives that a Putrid Seed grows from its socket.
+fn link_growths(socket: NodeId, tree: &PassiveTree, links: &mut FxHashMap<NodeId, Vec<NodeId>>) {
+    let next_to = |node: &Node| node.neighbors.iter().map(|&at| tree.node(at)).collect::<Vec<_>>();
+    let Some(own) = tree.node_by_id(socket) else { return };
+    let is_growth = |node: &&&Node| node.proxy_key.as_deref().is_some_and(|key| key.starts_with("Blightcore"));
+    let Some(key) = next_to(own).iter().find(is_growth).and_then(|node| node.proxy_key.clone()) else { return };
+    for node in tree.nodes().iter().filter(|node| node.proxy_key.as_deref() == Some(&key)) {
+        for other in next_to(node) {
+            if other.id == socket {
+                links.entry(socket).or_default().push(node.id);
+            }
+            if other.id == socket || other.proxy_key.as_deref() == Some(&key) {
+                links.entry(node.id).or_default().push(other.id);
+            }
+        }
+    }
 }
 
 fn poe1_ring_of(size: &str) -> Option<(f64, f64)> {
@@ -214,40 +318,26 @@ fn supported_without(build: &Build, spec: &PassiveSpec, tree: &PassiveTree, lost
     if starts.is_empty() {
         starts = tree.nodes().iter().filter(is_start).collect();
     }
-    let mut zones: Vec<(NodeId, (f64, f64))> = Vec::new();
+    let mut zones: Vec<Zone> = Vec::new();
     let mut alternate_starts = Vec::new();
     // PoB rebuilds the tree before it marks the jewels past their limit.
     for (socket, jewel) in build.socketed_jewels().into_iter().filter(|(socket, _)| !lost.contains(socket)) {
         let text = joined_text(jewel);
         alternate_starts.extend(alternate_start(&text).and_then(|class| tree.class_start_by_name(class)));
-        let circle = || jewel.radius.as_deref().and_then(radius_of).map(|radius| (0.0, radius));
-        let Some(radius) = ring_of(&text).or_else(circle) else {
-            continue;
-        };
-        if let Some(name) = between(&text, "Passives in Radius of ", " can be Allocated") {
-            let is_named = |n: &&Node| n.kind == NodeKind::Keystone && n.name.eq_ignore_ascii_case(name);
-            zones.extend(tree.nodes().iter().filter(is_named).map(|n| (n.id, radius)));
-        } else if text.contains("Passives in Radius can be Allocated without") {
-            zones.push((socket, radius));
-        }
+        zones.extend(poe2_zone(socket, jewel, tree));
     }
     for line in allocated().flat_map(|node| &node.stats) {
         alternate_starts.extend(alternate_start(line).and_then(|class| tree.class_start_by_name(class)));
-        let label = between(line, "Non-Keystone Passive Skills in ", " Radius of allocated Keystone");
-        if let Some(radius) = label.and_then(radius_of) {
+        if let Some(outer) = around_keystones(line) {
             // PoB keeps passives near any keystone, taken or not.
-            zones.extend(tree.nodes().iter().filter(|n| n.kind == NodeKind::Keystone).map(|n| (n.id, (0.0, radius))));
+            let centres = tree.nodes().iter().filter(|n| n.kind == NodeKind::Keystone).map(|n| n.id).collect();
+            zones.push(Zone { centres, inner: 0.0, outer, only_keystones: false });
         }
     }
     starts.extend(alternate_starts.into_iter().map(|index| tree.node(index)));
 
     let mut kept: FxHashSet<NodeId> = allocated()
-        .filter(|node| {
-            let in_zone = |&(centre, (inner, outer)): &(NodeId, (f64, f64))| {
-                tree.node_distance(node.id, centre).is_some_and(|d| (inner..=outer).contains(&d))
-            };
-            node.is_free_allocate || node.ascendancy.is_none() && zones.iter().any(in_zone)
-        })
+        .filter(|node| node.is_free_allocate || zones.iter().any(|zone| zone.reaches(node, tree)))
         .map(|node| node.id)
         .collect();
     let set_only = |id: &NodeId| spec.weapon_set_nodes.iter().any(|set| set.contains(id));

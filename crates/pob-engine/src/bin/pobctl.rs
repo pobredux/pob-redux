@@ -17,6 +17,8 @@ use serde_json::{json, Value};
 
 #[path = "pobctl/edit_check.rs"]
 mod edit_check;
+#[path = "pobctl/route_check.rs"]
+mod route_check;
 #[path = "pobctl/edit_timing.rs"]
 mod edit_timing;
 #[path = "pobctl/item_timing.rs"]
@@ -242,6 +244,16 @@ enum Cmd {
         #[arg(long)]
         limit: Option<usize>,
         #[arg(long, default_value_t = 3)]
+        jobs: usize,
+    },
+    /// Compares the native routes over the passive tree with PoB's.
+    RouteCheck {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 1)]
         jobs: usize,
     },
     /// Times an edit and the sidebar that follows it, step by step, on builds from the smallest to the largest.
@@ -1937,6 +1949,10 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(edit_check::run(cfg, edit_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs }))
         }
+        Cmd::RouteCheck { index, ids, limit, jobs } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            Some(route_check::run(cfg, index.clone(), ids.clone(), *limit, *jobs))
+        }
         Cmd::EditTiming { index, ids, limit, rounds } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(edit_timing::run(cfg, edit_timing::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, rounds: *rounds }))
@@ -2021,7 +2037,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::ItemTiming { .. } | Cmd::EditCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemTiming { .. } | Cmd::EditCheck { .. } => {
             unreachable!("handled above")
         }
     };

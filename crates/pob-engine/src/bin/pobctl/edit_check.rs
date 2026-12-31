@@ -242,6 +242,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                 let ready = alone.wait_ready().and_then(|()| followed.wait_ready());
                 for engine in [&alone, &followed] {
                     let _ = engine.call("idle_step", json!({ "hold": true }));
+                    let _ = engine.call("fixed_routes", json!({ "on": true }));
                 }
                 let is_poe2 = alone.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
                 let game = if is_poe2 { Game::Poe2 } else { Game::Poe1 };
