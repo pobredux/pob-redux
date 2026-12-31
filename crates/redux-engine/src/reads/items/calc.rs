@@ -44,7 +44,15 @@ impl<'a> Calculated<'a> {
     fn switched(&self, item: &Item) -> Result<Build> {
         let text = item.text(self.data);
         let slot = item.id.and_then(|id| self.bench.slots.iter().find(|slot| slot.item == id));
+        if let Some(slot) = slot.filter(|slot| self.in_use(&slot.name)) {
+            return self.wearing(&slot.name, None);
+        }
         self.read.engine.changed(ItemChange::Toggle { slot: slot.map(|slot| slot.name.as_str()), item: &text })
+    }
+
+    /// Some flasks work with their switch off, so only taking them away stops them.
+    fn in_use(&self, slot: &str) -> bool {
+        self.build.equipped_in(slot).is_some()
     }
 
     pub fn panel(&self, build: &Build) -> Result<Panel<'a>> {
@@ -92,7 +100,7 @@ impl Calculation for Calculated<'_> {
     }
 
     fn active(&self, item: &Item) -> bool {
-        item.id.is_some_and(|id| self.bench.slots.iter().any(|slot| slot.item == id && slot.active == Some(true)))
+        item.id.is_some_and(|id| self.bench.slots.iter().any(|slot| slot.item == id && self.in_use(&slot.name)))
     }
 
     fn with(&self, change: Trial) -> std::result::Result<Outcome, String> {
