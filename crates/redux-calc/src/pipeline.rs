@@ -2879,6 +2879,9 @@ fn calculate_hand<B: BreakdownSink>(
         repeat.base + repeat.per_power_charge * consumed
     });
     let strikes_per_use = if sequence_strikes > 0.0 { sequence_strikes } else { 1.0 };
+    if B::RECORDS {
+        sink.outputs([("StepStrikes", strikes_per_use)]);
+    }
     let repeat_speed_more = skill
         .repeat_strikes
         .filter(|_| strikes_per_use > 1.0)
@@ -3088,7 +3091,7 @@ fn calculate_hand<B: BreakdownSink>(
             sink.outputs([
                 ("StepFiringRate", base_eff_speed),
                 ("StepReloadTime", eff_reload),
-                ("StepReloadsPerSecond", bolts_per_second * consumed / bolt_count),
+                ("StepReloadsPerSecond", bolts_per_second / bolt_count),
             ]);
         }
         for (stat, seconds) in [(s.bolts_past_four_seconds, 4.0), (s.bolts_past_eight_seconds, 8.0)] {
@@ -4759,6 +4762,9 @@ fn calculate_hand<B: BreakdownSink>(
             let sustained = if growth < 1.0 { per_use * (1.0 + 0.05 * from_projectiles) / (1.0 - growth) } else { most };
             (sustained.min(most), 0.05)
         };
+        if B::RECORDS {
+            sink.outputs([("SealRepeats", seals * repeats_per_seal + from_projectiles)]);
+        }
         Some((seals * repeats_per_seal + from_projectiles, slowdown))
     } else {
         None

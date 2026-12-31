@@ -4601,7 +4601,7 @@ fn apply_poe1_cluster_jewels(
         let cluster = ClusterLayout::read(jewel, size, tree, bases);
         if let Some(node) = cluster.keystone {
             if allocated(0) && keystones.take(&node.stats) {
-                add_node_stats(node, parser, mod_db);
+                add_node_stats(node, prefix, parser, mod_db);
             }
             continue;
         }
@@ -4609,14 +4609,13 @@ fn apply_poe1_cluster_jewels(
         for (node, &position) in cluster.notables.iter().zip(&cluster.notable_positions) {
             if allocated(position) {
                 notable_count += 1;
-                add_node_stats(node, parser, mod_db);
+                add_node_stats(node, prefix + position, parser, mod_db);
             }
         }
-        let small_count = cluster.small_positions.iter().filter(|&&p| allocated(p)).count();
         let scale = 1.0 + cluster.effect_inc / 100.0;
-        for _ in 0..small_count {
+        for &position in cluster.small_positions.iter().filter(|&&position| allocated(position)) {
             for grant in &cluster.small_grants {
-                for mut m in parser.parse_line(grant, 260_000 + jewel.id).mods {
+                for mut m in parser.parse_line(grant, prefix + position).mods {
                     if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         m.value = scale_mod_value(parser, &m, scale);
                     }
@@ -4852,9 +4851,9 @@ impl KeystonesHeld {
     }
 }
 
-fn add_node_stats(node: &redux_core::Node, parser: &ModParser, mod_db: &mut ModDb) {
+fn add_node_stats(node: &redux_core::Node, source: u32, parser: &ModParser, mod_db: &mut ModDb) {
     for line in &node.stats {
-        mod_db.extend(parser.parse_line(line, 250_000 + node.id).mods);
+        mod_db.extend(parser.parse_line(line, source).mods);
     }
 }
 

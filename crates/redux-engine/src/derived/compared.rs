@@ -3,11 +3,12 @@ use std::hash::{Hash, Hasher};
 use redux_calc::{CalcOutput, CalcedBase, FullDps, RepeatMode, SkillInput};
 use redux_core::Game;
 use redux_mods::parser::is_minion_limit;
-use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, Modifier};
+use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, ModType, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
 use serde_json::{json, Map, Value};
 
 use super::Character;
+use crate::bridge::breakdown::is_passive;
 use crate::{ActorOutputs, Outputs};
 
 pub(super) const SHOWN: &[&str] = &[
@@ -352,10 +353,27 @@ fn burst(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
     let skill = &base.skill;
     let both_hands = skill.off_hand.is_some() && skill.hits_with_both_weapons;
     if base.game == Game::Poe2 {
-        if read.base("RepeatCount") == 0.0 && !both_hands {
-            c.put("AverageBurstHits", 1.0);
-            c.put("AverageBurstDamage", out.average_hit);
+        let strikes = read.known.get("StepStrikes").unwrap_or(1.0);
+        if strikes > 1.0 && skill.ancestors_copy {
+            return;
         }
+        let repeats = repeats(read, skill);
+        let sealed = read.flag("HasSeals") && read.flag("DamageSeal") && !read.flag("NoRepeatBonuses");
+        let hits = if strikes > 1.0 {
+            strikes
+        } else if repeats > 0.0 {
+            1.0 + repeats
+        } else if let Some(repeats) = read.known.get("SealRepeats") {
+            1.0 + repeats
+        } else if sealed {
+            read.base("SealCount")
+        } else {
+            1.0
+        };
+        let hits = if both_hands { hits * 2.0 } else { hits };
+        let kept = if sealed { read.scale(&["SealRepeatPenalty"]) } else { 1.0 };
+        c.put("AverageBurstHits", hits);
+        c.put("AverageBurstDamage", out.average_hit * (1.0 + (hits - 1.0) * kept));
         return;
     }
     let has_seals = read.flag("HasSeals") && skill.can_rapid_fire && !read.flag("NoRepeatBonuses");
@@ -1211,6 +1229,43 @@ impl Inputs {
     }
 }
 
+fn increased_on_tree(character: &Character, game: Game) -> [(&'static str, f64); 5] {
+    let increased = |name: &str, from_tree: bool| {
+        let mut total = 0.0;
+        character.each_with_source(ModType::Inc, name, |value, source| {
+            if !from_tree || is_passive(source) {
+                total += value;
+            }
+        });
+        total
+    };
+    let shield_from: f64 = [
+        ("EnergyShieldIncreasedByChanceToBlockSpellDamage", "SpellBlockChance"),
+        ("EnergyShieldIncreasedByChaosResistance", "ChaosResist"),
+    ]
+    .iter()
+    .map(|(flag, chance)| {
+        let mut on_tree = false;
+        character.each_with_source(ModType::Flag, flag, |_, source| on_tree |= is_passive(source));
+        if on_tree { character.known(chance) } else { 0.0 }
+    })
+    .sum();
+    // PoB leaves "increased Global Defences" out of these rows.
+    let mut of_all = 0.0;
+    character.each_of(ModType::Inc, character.names.stats.global_defences, &mut |value, source| {
+        if is_passive(source) {
+            of_all += value;
+        }
+    });
+    [
+        ("Spec:LifeInc", increased("Life", game == Game::Poe1)),
+        ("Spec:ManaInc", increased("Mana", true)),
+        ("Spec:ArmourInc", increased("Armour", true) - of_all),
+        ("Spec:EvasionInc", increased("Evasion", true) - of_all),
+        ("Spec:EnergyShieldInc", increased("EnergyShield", true) + shield_from - of_all),
+    ]
+}
+
 /// One calculated build, ready to be compared with another.
 #[derive(Clone, Debug)]
 pub(crate) struct Shown {
@@ -1219,7 +1274,8 @@ pub(crate) struct Shown {
     inputs: Inputs,
     summoned: Inputs,
     show_average: bool,
-    costs: Vec<(&'static str, f64)>,
+    /// Numbers with a row in the sidebar that no comparison shows.
+    sidebar_only: Vec<(&'static str, f64)>,
 }
 
 impl Shown {
@@ -1239,13 +1295,18 @@ impl Shown {
             Some((compared_minion(&read, &minion.base, out), Inputs::new(&read, gems, &minion.base, out)))
         });
         let (minion, summoned) = summoned.unzip();
+        let mut sidebar_only = super::costs::costs(&read, base, out, uses_per_second(&read, base, out));
+        if let Some(context) = &known.character_context {
+            let character = Character { names, store: base.mod_db.overlay(&[]), context: context.clone(), known, for_skill: false };
+            sidebar_only.extend(increased_on_tree(&character, base.game));
+        }
         Some(Self {
             player: compared(&read, base, out),
             minion,
             summoned: summoned.unwrap_or_default(),
             inputs: Inputs::new(&read, gems, base, out),
             show_average: base.skill.show_average,
-            costs: super::costs::costs(&read, base, out, uses_per_second(&read, base, out)),
+            sidebar_only,
         })
     }
 
@@ -1254,14 +1315,21 @@ impl Shown {
         self.player.put("FullDotDPS", full.map_or(0.0, |full| full.dot));
     }
 
+    pub(crate) fn add_spirit(&mut self, spirit: f64, reserved: f64) {
+        self.sidebar_only.push(("SpiritUnreserved", spirit - reserved));
+        if spirit > 0.0 {
+            self.sidebar_only.push(("SpiritUnreservedPercent", (spirit - reserved) / spirit * 100.0));
+        }
+    }
+
     pub(crate) fn has_full_dps(&self) -> bool {
         self.player.values.contains_key("FullDPS")
     }
 
     pub(crate) fn number(&self, of_minion: bool, name: &str) -> Option<f64> {
         let actor = if of_minion { self.minion.as_ref()? } else { &self.player };
-        let cost = self.costs.iter().find(|(cost, _)| !of_minion && *cost == name).map(|(_, value)| *value);
-        cost.or_else(|| actor.values.get(name).copied())
+        let own = self.sidebar_only.iter().find(|(own, _)| !of_minion && *own == name).map(|(_, value)| *value);
+        own.or_else(|| actor.values.get(name).copied())
     }
 
     /// Everything by name: a number, `true` for a flag that is set, or `false` for what PoB leaves out.

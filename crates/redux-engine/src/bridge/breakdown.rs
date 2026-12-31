@@ -187,15 +187,15 @@ fn shown_rows(table: &Value) -> Option<Vec<ShownRow>> {
 }
 
 /// The engine numbers passives and jewels it reads a second time from these starts, and the ranges overlap.
-const PASSIVE_STARTS: [u32; 4] = [200_000, 205_000, 210_000, 250_000];
-const JEWEL_STARTS: [u32; 2] = [260_000, 270_000];
+const PASSIVE_STARTS: [u32; 3] = [200_000, 205_000, 210_000];
+const JEWEL_START: u32 = 270_000;
 
 fn leads_to(source: u32, origin: Origin) -> bool {
     match (source, origin) {
         (1..100_000, _) => origin == Origin::Tree(source),
         (100_000..200_000, _) => origin == Origin::Item(source % 50_000),
         (200_000..300_000, Origin::Tree(node)) => PASSIVE_STARTS.iter().any(|start| start + node == source),
-        (200_000..300_000, Origin::Item(item)) => JEWEL_STARTS.iter().any(|start| start + item == source),
+        (200_000..300_000, Origin::Item(item)) => JEWEL_START + item == source,
         (200_000..300_000, _) => false,
         (300_000..450_000 | 500_000..550_000, _) => origin == Origin::Skill,
         _ => origin == Origin::Other,
@@ -210,7 +210,7 @@ fn is_skill(source: u32) -> bool {
     (300_000..450_000).contains(&source)
 }
 
-fn is_passive(source: u32) -> bool {
+pub(crate) fn is_passive(source: u32) -> bool {
     (1..100_000).contains(&source) || (200_000..300_000).contains(&source)
 }
 

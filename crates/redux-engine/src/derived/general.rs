@@ -81,6 +81,8 @@ pub(super) fn darkness(c: &Character, has_gem: bool, out: &mut Found) {
     // Skills that items grant can give Darkness too, and they are not looked up here.
     if has_gem || maximum > 30.0 || c.flag("Condition:CanGainDarkness") {
         out.push(("MaximumDarkness", maximum));
+        let held = if c.condition("EclipseActive") { None } else { c.fixed("Darkness") };
+        out.push(("CurrentDarkness", held.unwrap_or(maximum).clamp(0.0, maximum.max(0.0))));
     }
 }
 

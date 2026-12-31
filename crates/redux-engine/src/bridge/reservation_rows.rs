@@ -1,9 +1,11 @@
 use redux_calc::{skill_reservations, Pool, SkillReservation};
-use redux_core::Game;
+use redux_core::{Build, Game};
 use serde_json::{json, Value};
 
 use super::breakdown::Lists;
 use super::steps::lua_number;
+use crate::outputs::CalcedView;
+use crate::ReduxEngine;
 
 const NEUTRAL: &str = "false";
 
@@ -24,6 +26,17 @@ fn reserved_of(lists: &Lists, key: &str) -> Option<Vec<SkillReservation>> {
         }
     };
     Some(all.into_iter().filter(|share| share.pool == pool).collect())
+}
+
+pub(super) fn reserved_spirit(engine: &ReduxEngine, build: &Build, view: &CalcedView) -> Option<f64> {
+    let context = view.outputs.player.character_context.as_ref()?;
+    let tree = engine.tree_for_build(build);
+    let shares = skill_reservations(build, Some(tree), engine.skills(), engine.item_bases(), engine.parser(), &view.base, context)?;
+    let of_spirit = |is_percent: bool| {
+        let shares = shares.iter().filter(|share| share.pool == Pool::Spirit && share.is_percent == is_percent);
+        shares.map(|share| share.reserved).sum::<f64>()
+    };
+    Some(of_spirit(false) + (view.out.spirit * of_spirit(true) / 100.0).ceil())
 }
 
 fn times(factor: f64, neutral: f64) -> String {

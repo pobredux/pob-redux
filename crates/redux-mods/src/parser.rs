@@ -1130,6 +1130,7 @@ impl ModParser {
             "MovementSpeedFromEvasion" => out.push(s.speed_from_evasion),
             "EnergyShieldIncreasedByUncappedColdRes" => out.push(s.es_by_uncapped_cold),
             "EnergyShieldIncreasedByOvercappedColdRes" => out.push(s.es_by_overcapped_cold),
+            "EnergyShieldIncreasedByChanceToBlockSpellDamage" => out.push(s.es_inc_by_spell_block),
             "EnergyShieldIncreasedByChaosResistance" => out.push(s.es_by_chaos),
             "ArmourIncreasedByUncappedFireRes" => out.push(s.armour_by_uncapped_fire),
             "EvasionRatingIncreasedByUncappedColdRes" => out.push(s.evasion_by_uncapped_cold),

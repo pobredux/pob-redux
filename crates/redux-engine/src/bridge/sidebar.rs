@@ -1,7 +1,8 @@
-use redux_core::Result;
+use redux_core::{Game, Result};
 use serde_json::{json, Value};
 
 use super::number_text::{push_grouped, Separators, SEPARATORS};
+use super::reservation_rows::reserved_spirit;
 use super::Handler;
 use crate::derived::Shown;
 use crate::{Outputs, ReduxEngine};
@@ -41,7 +42,14 @@ struct Numbers {
 
 impl Numbers {
     fn of(engine: &ReduxEngine) -> Result<Self> {
-        Ok(Self { outputs: engine.outputs()?, shown: engine.sidebar_numbers().ok() })
+        let mut shown = engine.sidebar_numbers().ok();
+        if let Some(shown) = shown.as_mut().filter(|_| engine.game() == Game::Poe2) {
+            let (build, view) = (engine.current_build()?, engine.sidebar_view()?);
+            if let Some(reserved) = reserved_spirit(engine, &build, &view) {
+                shown.add_spirit(view.out.spirit, reserved);
+            }
+        }
+        Ok(Self { outputs: engine.outputs()?, shown })
     }
 
     fn get(&self, of_minion: bool, name: &str) -> Option<f64> {
