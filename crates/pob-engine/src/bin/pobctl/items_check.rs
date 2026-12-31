@@ -36,6 +36,10 @@ struct Tally {
 struct Random(u64);
 
 impl Random {
+    fn of(text: &str, seed: u64) -> Self {
+        Random(text.bytes().fold(0xcbf2_9ce4_8422_2325_u64 ^ seed, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3)))
+    }
+
     fn next(&mut self) -> u64 {
         self.0 = self.0.wrapping_add(0x9e37_79b9_7f4a_7c15);
         let mixed = (self.0 ^ (self.0 >> 30)).wrapping_mul(0xbf58_476d_1ce4_e5b9);
@@ -337,7 +341,7 @@ impl Check<'_> {
         for at in 0..self.o.compared.min(worn.len()) {
             self.compared(&bench, id, worn[(first + at * worn.len() / self.o.compared) % worn.len()])?;
         }
-        self.beside(&bench, id)?;
+        let theirs = self.beside(&bench, id)?;
         let mut count = 0;
         for item_id in bench.order.clone() {
             let Some(item) = bench.items.get(&item_id) else {
@@ -348,21 +352,21 @@ impl Check<'_> {
                 continue;
             }
             count += 1;
-            let hash = key.bytes().fold(0xcbf2_9ce4_8422_2325_u64 ^ self.o.seed, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
-            self.item(&bench, &format!("{id}#{item_id}"), item_id, &mut Random(hash));
+            self.item(&bench, &format!("{id}#{item_id}"), item_id, &mut Random::of(&key, self.o.seed));
         }
-        let mut random = Random(id.len() as u64 ^ self.o.seed);
+        let mut random = Random::of(id, self.o.seed);
         for _ in 0..2 {
             let slot = &bench.slots[random.below(bench.slots.len())].name;
             self.ask(&bench, id, "item_regex_pool", &json!({ "slot": slot }));
         }
-        self.changes(&bench, id, &mut random);
+        self.changes(&bench, theirs.as_ref(), id, &mut random);
+        self.engine.call("compare_clear", Value::Null)?;
         self.beside = Some((path, self.spec.take(), bench));
         Ok(())
     }
 
     /// The commands that change the build, each on an item of its own, because PoB keeps the change.
-    fn changes(&mut self, bench: &Bench, id: &str, random: &mut Random) {
+    fn changes(&mut self, bench: &Bench, theirs: Option<&Bench>, id: &str, random: &mut Random) {
         const EDITS: [(&str, &str); 10] = [
             ("rune", "set_item_rune"),
             ("props", "set_item_props"),
@@ -398,6 +402,16 @@ impl Check<'_> {
         let Some(item) = bench.order.iter().rev().nth(random.below(bench.order.len().max(1))).and_then(|id| bench.items.get(id)) else {
             return;
         };
+        let method = match random.below(7) {
+            0 => "item_db_equip",
+            1 => "equip_shared_item",
+            2 if theirs.is_some() => "compare_copy_item",
+            _ => "",
+        };
+        if !method.is_empty() {
+            self.brought(bench, theirs, id, method, item, random);
+            return;
+        }
         let (method, params) = match random.below(4) {
             0 => ("item_edit", json!({ "text": item.text(self.data) })),
             1 => ("craft_item", json!({ "type": item.kind(), "baseName": item.base_name, "equip": true })),
@@ -408,12 +422,51 @@ impl Check<'_> {
 
     fn changed(&mut self, bench: &Bench, id: &str, method: &str, params: &Value) {
         let native = answer(self.data, bench, method, params);
-        let text = match &native {
-            Some(Ok(Answer { change: Change::Item(item) | Change::Equip { item, .. }, .. })) => Some(item.text(self.data)),
-            _ => None,
+        self.left(id, method, native, params);
+    }
+
+    /// The commands that bring in an item from a list, from the shared items or from the comparison build.
+    fn brought(&mut self, bench: &Bench, theirs: Option<&Bench>, id: &str, method: &str, item: &Item, random: &mut Random) {
+        let mut slot = bench.slots[random.below(bench.slots.len())].name.clone();
+        let native = match method {
+            "item_db_equip" => {
+                let listed = answer(self.data, bench, "item_db_list", &json!({ "db": "unique", "slot": slot, "limit": 1000 })).and_then(Result::ok);
+                let listed = listed.map(|a| a.value["items"].clone()).unwrap_or_default();
+                let Some(row) = random.pick(&listed) else {
+                    return;
+                };
+                let params = json!({ "db": "unique", "name": row["name"], "slotName": slot, "strict": random.below(3) == 0 });
+                return self.changed(bench, id, method, &params);
+            }
+            "equip_shared_item" => {
+                if self.engine.call("add_shared_item", json!({ "raw": item.text(self.data) })).is_err() {
+                    return;
+                }
+                let shared = [Item::from_raw(self.data, &item.text(self.data))];
+                let params = json!({ "index": 1 });
+                let native = answer_shared(self.data, bench, &shared, method, &params).map(|a| a.map(|a| a.0));
+                self.left(id, method, native, &params);
+                self.engine.call("remove_shared_item", params).ok();
+                return;
+            }
+            _ => {
+                let filled: Vec<&Slot> = theirs.iter().flat_map(|b| b.slots.iter().filter(|s| b.items.contains_key(&s.item))).collect();
+                if !filled.is_empty() && random.below(5) > 0 {
+                    slot.clone_from(&filled[random.below(filled.len())].name);
+                }
+                answer_beside(self.data, bench, theirs, method, &json!({ "slot": slot }))
+            }
+        };
+        self.left(id, method, native, &json!({ "slot": slot }));
+    }
+
+    fn left(&mut self, id: &str, method: &str, native: Option<Result<Answer, String>>, params: &Value) {
+        let (text, own_id) = match &native {
+            Some(Ok(Answer { change: Change::Item(item) | Change::Equip { item, .. }, .. })) => (Some(item.text(self.data)), item.id),
+            _ => (None, None),
         };
         let made = self.settle(id, method, native, method, params, params);
-        let item_id = made.map(|made| if made["itemId"].is_null() { params["itemId"].clone() } else { made["itemId"].clone() });
+        let item_id = made.map(|made| [&made["itemId"], &params["itemId"]].into_iter().find(|v| !v.is_null()).cloned().unwrap_or(own_id.into()));
         if let (Some(text), Some(item_id)) = (text, item_id) {
             let native = Some(Ok(Answer::from(json!({ "raw": text }))));
             self.settle(id, "item_raw", native, &format!("{method} result"), params, &json!({ "itemId": item_id }));
@@ -421,7 +474,7 @@ impl Check<'_> {
     }
 
     /// The commands that read a comparison build, the shared items and the body's rune sockets.
-    fn beside(&mut self, bench: &Bench, id: &str) -> Result<(), Error> {
+    fn beside(&mut self, bench: &Bench, id: &str) -> Result<Option<Bench>, Error> {
         self.ask(bench, id, "body_runes", &json!({}));
         for (slot, rune) in &bench.body_sockets {
             let params = json!({ "slot": slot, "name": rune });
@@ -446,7 +499,7 @@ impl Check<'_> {
             self.settle(id, "remove_shared_item", native, "remove_shared_item", &params, &params);
         }
         let Some((path, spec, theirs)) = self.beside.take() else {
-            return Ok(());
+            return Ok(None);
         };
         self.engine.call("compare_clear", Value::Null)?;
         self.engine.call("compare_add", json!({ "path": path }))?;
@@ -463,8 +516,7 @@ impl Check<'_> {
                 self.settle(id, "compare_item_text", native, "compare_item_text", &params, &params);
             }
         }
-        self.engine.call("compare_clear", Value::Null)?;
-        Ok(())
+        Ok(Some(theirs))
     }
 
     fn item(&mut self, bench: &Bench, id: &str, item_id: i64, random: &mut Random) {
