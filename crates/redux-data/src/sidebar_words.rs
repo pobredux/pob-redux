@@ -20,6 +20,8 @@ pub struct SidebarWords {
     /// The lowest area level of each act.
     pub act_starts: BTreeMap<i64, i64>,
     pub last_story_level: i64,
+    /// The gold for a refunded passive at each character level.
+    pub refund_prices: Vec<f64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -45,6 +47,7 @@ impl SidebarWords {
             player_rows: display_stats(&source, "local displayStats = {"),
             minion_rows: display_stats(&source, "local minionDisplayStats = {"),
             colours: colour_texts(&globals),
+            refund_prices: refund_prices(root)?,
             ..story_levels(root)?
         };
         if own.player.is_empty() || own.minion.is_empty() || own.player_rows.is_empty() || own.minion_rows.is_empty() {
@@ -52,6 +55,13 @@ impl SidebarWords {
         }
         Ok(own)
     }
+}
+
+fn refund_prices(root: &Path) -> Result<Vec<f64>> {
+    let path = root.join("Data/Misc.lua");
+    let source = std::fs::read_to_string(&path).map_err(|e| Error::InvalidPack(format!("{}: {e}", path.display())))?;
+    let list = source.split_once("data.goldRespecPrices = {").and_then(|(_, rest)| rest.split_once('}')).map_or("", |(list, _)| list);
+    Ok(list.split(',').filter_map(|own| own.trim().parse().ok()).collect())
 }
 
 /// Story areas are named after their act: PoE2 `G<act>_`, PoE1 `<part>_<act>_`.

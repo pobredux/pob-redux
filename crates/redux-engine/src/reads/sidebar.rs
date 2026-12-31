@@ -1,7 +1,7 @@
 use redux_core::{Build, Game, Result};
 use redux_data::display_stats::{Answered, DisplayStat};
 use redux_data::sidebar_words::SidebarWords;
-use rustc_hash::FxHashSet;
+use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{json, Map, Value};
 
 use super::{Answer, Read};
@@ -12,6 +12,19 @@ use crate::outputs::CalcedView;
 pub(super) const METHODS: &[(&str, Answer)] = &[("get_sidebar", get_sidebar)];
 
 const DOT_CAP: f64 = 35_791_394.0;
+const SKILL_SLOTS: f64 = 9.0;
+
+/// Rows that PoB has no explanation for.
+const NOT_EXPLAINED: &[&str] = &[
+    "ActiveMinionLimit", "CombinedAvg", "CombinedDPS", "CritMultiplier", "CullingDPS", "FullDPS", "FullDotDPS", "Rage", "ReservationDPS",
+    "TotalDot", "TotalDotDPS", "WithBleedDPS", "WithDotDPS", "WithIgniteDPS", "WithPoisonDPS", "minion.AverageDamage",
+];
+const NOT_EXPLAINED_POE1: &[&str] = &[
+    "CombinedAvgToMonsterLife", "Devotion", "Dex", "EnergyShieldLeechGainPerHit", "EnergyShieldLeechGainRate", "EnergyShieldRecoveryCap", "ExplodeChance",
+    "Int", "LifeLeechGainPerHit", "LifeUnreserved", "LifeUnreservedPercent", "ManaLeechGainRate", "ManaUnreserved", "MineThrowCount", "MirageDPS", "Str",
+    "minion.CombinedDPS", "minion.CullingDPS", "minion.LifeLeechGainRate", "minion.WithIgniteDPS",
+];
+const NOT_EXPLAINED_POE2: &[&str] = &["CurrentDarkness", "IgniteDamage", "PresenceRadiusMetres"];
 
 /// A build with every number that the sidebar can show.
 pub(super) struct Panel<'a> {
@@ -21,6 +34,8 @@ pub(super) struct Panel<'a> {
     shown: Shown,
     full: Option<redux_calc::FullDps>,
     flags: FxHashSet<String>,
+    /// Numbers that only the sidebar has.
+    own: FxHashMap<&'static str, Answered>,
 }
 
 #[derive(Default)]
@@ -53,7 +68,7 @@ impl Rows {
 }
 
 /// A number the way C's `printf` writes it for a sidebar format, with a comma between thousands.
-fn number_text(game: Game, format: &str, value: f64, signed: bool) -> String {
+pub(super) fn number_text(game: Game, format: &str, value: f64, signed: bool) -> String {
     let (plus, format) = format.strip_prefix('+').map_or((signed, format), |format| (true, format));
     let end = format.find(|letter: char| letter.is_ascii_alphabetic()).unwrap_or(format.len());
     let (width, rest) = format.split_at(end);
@@ -76,6 +91,10 @@ fn number_text(game: Game, format: &str, value: f64, signed: bool) -> String {
     out + &suffix
 }
 
+/// The same without a comma between thousands, and with every decimal.
+pub(super) fn plain_number_text(format: &str, value: f64) -> String {
+    number_text(Game::Poe2, format, value, true).replace(',', "")
+}
 
 impl<'a> Panel<'a> {
     pub(super) fn new(read: &Read<'a>, build: &Build) -> Result<Self> {
@@ -102,15 +121,56 @@ impl<'a> Panel<'a> {
                 flags.remove(name);
             }
         }
-        Ok(Self { game: read.game(), words: read.engine.words().sidebar()?, view, shown, full, flags })
+        let mut own = from_the_tree(read, &view);
+        own.extend(unreserved_spirit(read, build, &view));
+        if let Some(guard) = read.engine.parser().cond_id("AffectedByGuardSkill") {
+            own.insert("GuardSkillActive", Answered::Is(view.base.ctx.condition(guard)));
+        }
+        Ok(Self { game: read.game(), words: read.engine.words().sidebar()?, view, shown, full, flags, own })
     }
 
-    fn number(&self, minion: bool, name: &str) -> Answered {
+    pub(super) fn game(&self) -> Game {
+        self.game
+    }
+
+    /// Every name with a number or a flag, in PoB's output or in the sidebar only.
+    pub(super) fn names(&self) -> Vec<String> {
+        let mut out: Vec<String> = self.shown.names().chain(self.own.keys().copied()).map(str::to_string).collect();
+        out.extend(self.view.outputs.player.iter().map(|(name, _)| name).filter(|name| !name.contains('.') && !name.starts_with("Step")));
+        out.sort_unstable();
+        out.dedup();
+        out
+    }
+
+    pub(super) fn has_minion(&self) -> bool {
+        self.shown.has_minion()
+    }
+
+    pub(super) fn rows(&self, minion: bool) -> &'a [DisplayStat] {
+        if minion { &self.words.minion_rows } else { &self.words.player_rows }
+    }
+
+    pub(super) fn number(&self, minion: bool, name: &str) -> Answered {
         if name == "DotDpsCap" {
             return Answered::Number(DOT_CAP);
         }
+        if let Some(own) = self.own.get(name).filter(|_| !minion) {
+            return own.clone();
+        }
+        match (name, self.known(minion, name)) {
+            // PoB counts rage only for a build that gains it, and a minion's spells always hit.
+            ("MaximumRage", Answered::Number(0.0)) => Answered::Nothing,
+            ("Rage", Answered::Nothing) if self.number(minion, "MaximumRage") != Answered::Nothing => Answered::Number(0.0),
+            ("HitChance", Answered::Nothing) if minion && self.known(true, "Speed") != Answered::Nothing => Answered::Number(100.0),
+            (_, own) => own,
+        }
+    }
+
+    fn known(&self, minion: bool, name: &str) -> Answered {
         match self.shown.stat(minion, name) {
-            Answered::Nothing if name.contains('.') => {
+            // PoB has a hit rate only for a skill that does not hit once with each use.
+            own if name == "HitSpeed" && own == self.shown.stat(minion, "Speed") => Answered::Nothing,
+            Answered::Nothing if !self.shown.knows(minion, name) => {
                 let known = if minion { self.view.outputs.minion.as_ref() } else { Some(&self.view.outputs.player) };
                 known.and_then(|own| own.get(name)).map_or(Answered::Nothing, Answered::Number)
             }
@@ -118,11 +178,11 @@ impl<'a> Panel<'a> {
         }
     }
 
-    fn colour<'b>(&'b self, name: &'b str) -> &'b str {
+    pub(super) fn colour<'b>(&'b self, name: &'b str) -> &'b str {
         self.words.colours.get(name).map_or("^7", String::as_str)
     }
 
-    fn applies(&self, row: &DisplayStat) -> bool {
+    pub(super) fn applies(&self, row: &DisplayStat) -> bool {
         row.flag.as_ref().is_none_or(|flag| self.flags.contains(flag)) && row.not_flag.as_ref().is_none_or(|flag| !self.flags.contains(flag))
     }
 
@@ -143,10 +203,9 @@ impl<'a> Panel<'a> {
     }
 
     fn add(&self, out: &mut Rows, minion: bool) {
-        let rows = if minion { &self.words.minion_rows } else { &self.words.player_rows };
         let actor = if minion { "minion" } else { "player" };
         let stat = |name: &str| self.number(minion, name);
-        for row in rows.iter().filter(|row| self.applies(row)) {
+        for row in self.rows(minion).iter().filter(|row| self.applies(row)) {
             let label = |colour: &str| Some(format!("{colour}{}:", row.label));
             let colour = row.colour.as_deref().map_or("^7", |name| self.colour(name));
             let Some(name) = &row.stat else {
@@ -154,10 +213,13 @@ impl<'a> Panel<'a> {
                 match (&row.fixed, &row.value_of) {
                     (Some(fixed), Some(of)) if holds => {
                         let value = if let Answered::Number(own) = stat(of) { own } else { 0.0 };
-                        out.put(16, label(colour), Some(format!("^7{value}%^x808080 ({fixed})")), json!({ "stat": of, "actor": actor }));
+                        out.put(16, label(colour), Some(format!("^7{value}%^x808080 ({fixed})")), json!({ "stat": of, "actor": actor, "value": value }));
                     }
                     _ if out.ends_with_gap() => {}
-                    _ => out.put(6, None, None, json!({ "actor": actor })),
+                    (_, of) => {
+                        let value = of.as_ref().and_then(|of| if let Answered::Number(own) = stat(of) { Some(own) } else { None });
+                        out.put(6, None, None, json!({ "stat": of, "actor": actor, "value": value }));
+                    }
                 }
                 continue;
             };
@@ -184,10 +246,28 @@ impl<'a> Panel<'a> {
                     text += &format!("^x808080 ({suffix})");
                 }
                 let raw = row.child.is_none().then_some(value).filter(|own| own.is_finite());
-                out.put(16, label(colour), Some(text), json!({ "stat": name, "actor": actor, "value": raw }));
+                let breakdown = self.breakdown(row, name, minion);
+                let is_open = breakdown.is_some() || row.lists_mods;
+                out.put(16, label(colour), Some(text), json!({ "stat": name, "actor": actor, "value": raw, "breakdown": breakdown, "hasBreakdown": is_open }));
             }
             self.warn(out, row, value, &stat);
         }
+    }
+
+    fn breakdown(&self, row: &DisplayStat, name: &str, minion: bool) -> Option<String> {
+        let actor = if minion { "minion." } else { "" };
+        let game = if self.game == Game::Poe1 { NOT_EXPLAINED_POE1 } else { NOT_EXPLAINED_POE2 };
+        let is_plain = |list: &[&str]| list.iter().any(|own| own.strip_prefix(actor) == Some(name));
+        let is_certain = match name {
+            "AverageDamage" => matches!(self.number(minion, "HitChance"), Answered::Number(own) if own < 100.0),
+            "PhysicalDamageReduction" => self.number(minion, name) != Answered::Number(0.0),
+            _ => true,
+        };
+        if !is_certain || name.starts_with("Spec:") || is_plain(NOT_EXPLAINED) || is_plain(game) {
+            return None;
+        }
+        let own = row.breakdown.clone().or_else(|| row.child.as_ref().map(|child| format!("{name}.{child}")));
+        Some(own.unwrap_or_else(|| name.to_string()))
     }
 
     fn warn(&self, out: &mut Rows, row: &DisplayStat, value: f64, stat: &dyn Fn(&str) -> Answered) {
@@ -212,6 +292,96 @@ impl<'a> Panel<'a> {
                 out.put(14, Some(format!("{faded}from {source}")), None, own);
             }
         }
+    }
+}
+
+/// Increases that come from passives.
+fn from_the_tree(read: &Read, view: &CalcedView) -> FxHashMap<&'static str, Answered> {
+    let Some(context) = view.outputs.player.context.as_ref() else { return FxHashMap::default() };
+    let store = view.base.mod_db.overlay(&[]);
+    let sum = |names: &[&str], everywhere: bool| {
+        let mut sum = 0.0;
+        for stat in names.iter().flat_map(|name| read.engine.parser().resolve_pob_stat(name, None)) {
+            store.for_each_matching(stat, redux_mods::ModType::Inc, context, |value, source| {
+                sum += if everywhere || crate::bridge::breakdown::is_passive(source) { value } else { 0.0 };
+            });
+        }
+        Answered::Number(sum)
+    };
+    [
+        ("Spec:LifeInc", sum(&["Life"], read.is_poe2())),
+        ("Spec:ManaInc", sum(&["Mana"], false)),
+        ("Spec:ArmourInc", sum(&["Armour"], false)),
+        ("Spec:EvasionInc", sum(&["Evasion"], false)),
+        ("Spec:EnergyShieldInc", sum(&["EnergyShield"], false)),
+    ]
+    .into_iter()
+    .collect()
+}
+
+fn unreserved_spirit(read: &Read, build: &Build, view: &CalcedView) -> Vec<(&'static str, Answered)> {
+    if !read.is_poe2() {
+        return Vec::new();
+    }
+    let engine = read.engine;
+    let tree = engine.tree_for_build(build);
+    let Some(context) = view.outputs.player.character_context.as_ref() else { return Vec::new() };
+    let shares = redux_calc::skill_reservations(build, Some(tree), engine.skills(), engine.bases(), engine.parser(), &view.base, context);
+    let most = view.out.spirit;
+    let of = |percent: bool| shares.iter().flatten().filter(|own| own.pool == redux_calc::Pool::Spirit && own.is_percent == percent).map(|own| own.reserved).sum::<f64>();
+    let left = most - of(false) - (most * of(true) / 100.0).ceil();
+    let percent = if most == 0.0 { Answered::Nothing } else { Answered::Number(left / most * 100.0) };
+    vec![("SpiritUnreserved", Answered::Number(left)), ("SpiritUnreservedPercent", percent)]
+}
+
+fn add_point_warnings(read: &Read, out: &mut Rows) -> Result<()> {
+    let points = &super::build_info::get_build(read)?["points"];
+    let number = |name: &str| points[name].as_f64().unwrap_or(0.0);
+    for (used, most, what) in [("used", "max", "passive"), ("ascUsed", "ascMax", "ascendancy")] {
+        if number(used) > number(most) {
+            out.warn(format!("You have too many {what} points allocated"));
+        }
+    }
+    if !read.is_poe2() {
+        return Ok(());
+    }
+    let sets = number("weaponSetCount") as usize;
+    let used: Vec<f64> = (1..=sets).map(|set| number(&format!("weaponSet{set}Used"))).collect();
+    let most = number("weaponSetMax");
+    let (highest, too_many) = (used.iter().copied().fold(0.0, f64::max), used.iter().any(|own| *own > most));
+    for (set, own) in used.iter().enumerate().map(|(place, own)| (place + 1, *own)) {
+        if own > most {
+            out.warn(format!("You have allocated {} too many weapon set {set} passives", own - most));
+        } else if !too_many && own < highest {
+            out.warn(format!("You have {} Weapon set {set} passives available", highest - own));
+        }
+    }
+    Ok(())
+}
+
+fn add_gear_warnings(read: &Read, build: &Build, panel: &Panel, out: &mut Rows) {
+    if !read.is_poe2() {
+        return;
+    }
+    let is_worn_charm = |slot: &str, id: u32| build.items.get(&id).is_some_and(|item| item.base_name.contains("Charm")) && slot.starts_with("Charm");
+    let charms = build.active_item_set_ref().map_or(0, |set| {
+        set.slots.iter().filter(|(slot, id)| is_worn_charm(slot, **id) && set.active_slots.get(*slot) == Some(&true)).count()
+    });
+    if let Answered::Number(most) = panel.number(false, "CharmLimit") {
+        if charms as f64 > most {
+            out.warn(format!("Enabled charms exceed available charm slots ({charms} enabled, {most} available)."));
+        }
+    }
+    let skills = read.engine.skills();
+    let takes_a_slot = |gem: &redux_core::Gem| {
+        let effect = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
+        gem.enabled && !effect.is_some_and(|own| own.support || own.from_item)
+    };
+    let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+    let used = groups.iter().filter(|group| group.enabled && group.source.is_none() && group.gems.iter().any(takes_a_slot)).count();
+    let most = SKILL_SLOTS + read.total("SkillSlots").unwrap_or(0.0);
+    if used as f64 > most {
+        out.warn(format!("You have too many gem groups allocated. Max allowed is {most}. You have {used} non-item/non-granted gem groups allocated."));
     }
 }
 
@@ -279,7 +449,10 @@ fn not_counted(read: &Read, build: &Build) -> Result<Value> {
     for id in ids {
         let Some(node) = tree.node(id) else { continue };
         let lines = tree.unread_in(read, &node);
-        if !lines.is_empty() {
+        if node.lists_choices && read.is_poe2() {
+            count += 1;
+            nodes.push(json!({ "id": id, "name": node.name, "lines": [], "choose": true }));
+        } else if !lines.is_empty() {
             count += lines.len();
             nodes.push(json!({ "id": id, "name": node.name, "lines": lines }));
         }
@@ -308,6 +481,8 @@ fn get_sidebar(read: &Read) -> Result<Value> {
         out.put(18, Some("^7Player:".into()), None, Value::Null);
     }
     panel.add(&mut out, false);
+    add_gear_warnings(read, &build, &panel, &mut out);
+    add_point_warnings(read, &mut out)?;
     Ok(json!({ "rows": out.rows, "warnings": out.warnings, "notCounted": not_counted(read, &build)?, "enemy": enemy(read)?, "rev": read.session.rev }))
 }
 

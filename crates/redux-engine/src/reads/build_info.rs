@@ -173,7 +173,7 @@ fn progress(poe2: bool, points: &PointsUsed, weapon_sets: u32, extra: i64, optio
     }
 }
 
-fn get_build(read: &Read) -> Result<Value> {
+pub(super) fn get_build(read: &Read) -> Result<Value> {
     let (spec, poe2, session) = (read.spec()?, read.is_poe2(), read.session);
     let points = read.points_used(spec)?;
     let ExtraPoints { always: extra, optional, to_weapon_sets, .. } = read.extra_points()?;

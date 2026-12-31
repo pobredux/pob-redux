@@ -199,6 +199,16 @@ fn check<'a>(
     Ok(whole)
 }
 
+/// What the overview page asks for.
+const OVERVIEW_FIELDS: &[&str] = &[
+    "FullDPS", "CombinedDPS", "TotalDPS", "TotalDotDPS", "AverageDamage", "AverageHit", "Speed", "CritChance", "CritMultiplier", "HitChance", "Life",
+    "EnergyShield", "Mana", "Spirit", "TotalEHP", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "PhysicalMaximumHitTaken",
+    "FireMaximumHitTaken", "ColdMaximumHitTaken", "LightningMaximumHitTaken", "ChaosMaximumHitTaken", "Armour", "Evasion", "MeleeEvadeChance",
+    "EffectiveBlockChance", "EffectiveSpellBlockChance", "EffectiveSpellSuppressionChance", "LifeRegenRecovery", "ManaRegenRecovery",
+    "EnergyShieldRegenRecovery", "EffectiveMovementSpeedMod", "Rage", "MaximumRage", "CurrentDarkness", "MaximumDarkness", "Nightguard", "Ward",
+    "Minion.CombinedDPS", "Minion.TotalDPS", "Minion.Speed", "Minion.CritChance", "Minion.CritMultiplier", "Minion.HitChance",
+];
+
 /// Every kind of passive, spread over the tree, and more of those the build takes.
 fn some_nodes(build: &Build, native: &ReduxEngine) -> Vec<u32> {
     let Some(spec) = build.active_spec_ref() else { return Vec::new() };
@@ -244,6 +254,19 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
             let nodes = some_nodes(build, native).into_iter();
             nodes.map(|id| json!({ "node": id, "legacy": id % 2 == 0 })).chain([json!({}), json!({ "node": 1 })]).collect()
         }
+        "node_compare" => {
+            let way = |id: u32| {
+                let hover = answer(native, &Session::default(), "node_hover", &json!({ "id": id }))?.ok()?;
+                hover["path"].as_array().filter(|own| !own.is_empty()).cloned()
+            };
+            some_nodes(build, native).into_iter().map(|id| json!({ "id": id, "path": way(id) })).collect()
+        }
+        "spec_compare" => {
+            let count = build.specs.len();
+            (1..=count + 1).map(|index| json!({ "index": index })).chain((2..=count).map(|index| json!({ "index": index, "base": index - 1 }))).collect()
+        }
+        "get_overview_stats" => vec![json!({ "fields": OVERVIEW_FIELDS }), json!({})],
+        "get_stats" => vec![json!({ "fields": OVERVIEW_FIELDS }), json!({ "fields": ["life", "fire_resist", "lightning resistance", "ehp", "resist"] }), json!({})],
         "gem_toggle_dps" | "skill_choice_damage" => {
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len());
             (0..=groups).map(|index| json!({ "groupIndex": index })).collect()

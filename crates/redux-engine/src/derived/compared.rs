@@ -1238,6 +1238,20 @@ impl Shown {
         }
     }
 
+    /// Whether the stat has a number, a flag, or a reason to have none.
+    pub(crate) fn knows(&self, minion: bool, name: &str) -> bool {
+        let own = if minion { self.minion.as_ref() } else { Some(&self.player) };
+        own.is_some_and(|own| own.values.contains_key(name) || own.set.contains(&name) || own.none.contains(&name))
+    }
+
+    pub(crate) fn names(&self) -> impl Iterator<Item = &'static str> + '_ {
+        self.player.values.keys().chain(self.player.set.iter()).copied()
+    }
+
+    pub(crate) fn has_minion(&self) -> bool {
+        self.minion.is_some()
+    }
+
     pub(crate) fn has_full_dps(&self) -> bool {
         self.player.values.contains_key("FullDPS")
     }

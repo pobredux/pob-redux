@@ -175,6 +175,45 @@ impl Walk<'_> {
     }
 }
 
+/// A passive that is taken or given back to see what that changes.
+pub(super) struct ComparedNode {
+    pub id: NodeId,
+    pub is_taken: bool,
+    pub is_granted: bool,
+    pub is_socket: bool,
+    /// A jewel lets it be taken without a way to it.
+    pub stands_alone: bool,
+    pub path: Vec<NodeId>,
+}
+
+impl Read<'_> {
+    pub(super) fn compared_node(&self) -> Result<ComparedNode> {
+        let walk = self.walk()?;
+        let node = walk.on.node(self.node_param(&walk.on)?.id).ok_or_else(|| wrong("unknown passive"))?;
+        let mode = self.weapon_set_param()?;
+        let is_taken = walk.is_taken(node.id);
+        let given: Vec<NodeId> = self.params["path"].as_array().into_iter().flatten().filter_map(Value::as_f64).map(|id| id as NodeId).filter(|id| walk.on.is_shown(*id)).collect();
+        let path = if !given.is_empty() {
+            given
+        } else if is_taken {
+            let mut lost: BTreeSet<NodeId> = redux_calc::lost_without(self.build, walk.on.tree, self.engine.bases(), node.id);
+            lost.insert(node.id);
+            lost.into_iter().collect()
+        } else {
+            walk.route_in(node.id, mode).or_else(|| walk.routes.path(node.id)).unwrap_or_default()
+        };
+        let own = walk.routes.allocation(node.id, mode).unwrap_or_default();
+        Ok(ComparedNode {
+            id: node.id,
+            is_taken,
+            is_socket: node.kind == NodeType::Socket,
+            is_granted: self.granted_passives(walk.on.tree)?.contains(&node.id),
+            stands_alone: own.len() == 1 && path.len() > 1,
+            path,
+        })
+    }
+}
+
 fn node_info(read: &Read) -> Result<Value> {
     let walk = read.walk()?;
     let node = read.node_param(&walk.on)?;
