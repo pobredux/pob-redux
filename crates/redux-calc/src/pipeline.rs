@@ -3452,7 +3452,7 @@ fn calculate_hand<B: BreakdownSink>(
             )
         }
     };
-    let projectile_hits = match sequential_shots {
+    let projectile_hits = match sequential_shots.filter(|_| !skill.fires_at_once) {
         Some(_) if fuse_explosion_time.is_some() => 1.0,
         Some(shots) => shots,
         None => projectile_hits,

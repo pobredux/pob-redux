@@ -530,6 +530,7 @@ pub struct SkillInput {
     pub mirage_count: f64,
     pub mirage_cooldown: Option<f64>,
     pub sequential_time_per_projectile: Option<f64>,
+    pub fires_at_once: bool,
     pub impale_stacks: Option<f64>,
     pub cooldown: f64,
     /// Kept when the skill's own cooldown does not limit it.
@@ -744,6 +745,7 @@ impl Default for SkillInput {
             mirage_count: 1.0,
             mirage_cooldown: None,
             sequential_time_per_projectile: None,
+            fires_at_once: false,
             impale_stacks: None,
             cooldown: 0.0,
             lists_cooldown: false,

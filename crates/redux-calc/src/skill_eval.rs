@@ -2665,6 +2665,9 @@ fn scope_allows(parser: &ModParser, ctx: &EvalContext, tags: &[SkillModTag]) -> 
 
 const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
 
+/// Flags of skills whose projectiles never come one after the other.
+const FIRES_AT_ONCE: [&str; 3] = ["NoAdditionalProjectiles", "OneShotProj", "TriggeredBySnipe"];
+
 #[derive(Clone, Copy, Debug)]
 pub struct Barrage {
     pub repeats: f64,
@@ -3887,9 +3890,6 @@ pub(crate) fn resolve_main_active_skill(
         if build.game == Game::Poe1 && link.summoner.is_none() && (sup_eff.id == "SupportArcaneSurge" || sup_gem.name_spec == "Arcane Surge") {
             ctx.set_condition(parser.conds.arcane_surge, true);
         }
-        if sup_eff.id == "SupportTrinity" && link.summoner.is_none() && combat.resonance_count <= 0.0 {
-            combat.resonance_count = 50.0;
-        }
         if sup_eff.add_flags.iter().any(|f| f == "mine") {
             sup_adds_mine = true;
         }
@@ -4400,11 +4400,10 @@ pub(crate) fn resolve_main_active_skill(
     } else {
         0.0
     };
-    let is_barrageable = main_eff.has_skill_type("Barrageable")
-        && !stat_vals.keys().filter_map(|name| skills.stat_mappings(main_eff, name)).flatten().any(|m| {
-            matches!(m, SkillModMapping::Flag { name, .. }
-                if matches!(name.as_str(), "NoAdditionalProjectiles" | "OneShotProj" | "TriggeredBySnipe"))
-        });
+    let fires_at_once = stat_vals.keys().filter_map(|name| skills.stat_mappings(main_eff, name)).flatten().any(|m| {
+        matches!(m, SkillModMapping::Flag { name, .. } if FIRES_AT_ONCE.contains(&name.as_str()))
+    });
+    let is_barrageable = main_eff.has_skill_type("Barrageable") && !fires_at_once;
     let can_rapid_fire = main_eff.has_skill_type("CanRapidFire");
     let is_unleashable = main_eff.is_spell()
         && main_eff.has_skill_type("Unleashable")
@@ -5038,6 +5037,7 @@ pub(crate) fn resolve_main_active_skill(
         let sequential = linked_supports.iter().find(|sup| sup.id == "SupportBarrage");
         let shoots = sk.flags.intersects(ModFlags::BOW | ModFlags::WAND);
         sk.sequential_time_per_projectile = sequential.filter(|_| is_attack && shoots).map(|_| 10.0);
+        sk.fires_at_once = fires_at_once || main_eff.base_mod_flags.iter().any(|name| FIRES_AT_ONCE.contains(&name.as_str()));
         let is_self_cast = !is_thrown && !is_totem && !is_triggered;
         let has_fanaticism = config_checked(build, "buffFanaticism")
             && parser
