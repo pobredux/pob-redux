@@ -295,7 +295,7 @@ pub(crate) fn add_worn_curse_effect(build: &Build, skills: &SkillDatabase, parse
     let guardian = guardian_gem(build);
     let weapon = build
         .main_group_ref()
-        .and_then(|group| group.gems.iter().find(|gem| gem.enabled && gem.skill_id.starts_with("AnimateWeapon")));
+        .and_then(|group| group.gems.iter().find(|gem| gem.enabled && gem.skill_id.trim_start_matches("Vaal").starts_with("AnimateWeapon")));
     for gem in guardian.into_iter().chain(weapon) {
         let Some(eff) = skills.effects.get(&gem.skill_id) else {
             continue;
