@@ -162,7 +162,7 @@ impl Profile {
             let (hit_keep, dot_keep) = (kept(at, true), kept(at, false));
             let is_ignored = flag(&format!("SelfIgnore{}Resistance", ELEMENTS[at]));
             let value = stat(&name);
-            let max = panel.has(false, &format!("Missing{name}")).then(|| value + stat(&format!("Missing{name}"))).unwrap_or(USUAL_MAX);
+            let max = if panel.has(false, &format!("Missing{name}")) { value + stat(&format!("Missing{name}")) } else { USUAL_MAX };
             let skip = at == CHAOS && chaos_immune || is_ignored || numbers.set_to(&name).is_some() || hit_keep <= 0.0 && dot_keep <= 0.0;
             Resist { hit_keep, dot_keep, is_ignored, value, target: max.min(USUAL_MAX), skip, dot_only: !skip && hit_keep <= 0.0 && dot_keep > 0.0 }
         });
