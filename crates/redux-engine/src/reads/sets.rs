@@ -98,6 +98,10 @@ impl LineStatus {
 }
 
 impl Read<'_> {
+    pub(super) fn is_unread(&self, line: &str) -> bool {
+        !matches!(self.line_status(line), Ok(LineStatus::Read | LineStatus::Empty))
+    }
+
     /// How much of a modifier line has a meaning for the calculations.
     pub(super) fn line_status(&self, line: &str) -> Result<LineStatus> {
         let line = line.trim();
@@ -108,6 +112,8 @@ impl Read<'_> {
             LineStatus::Partly
         } else if known.unread.contains(line) {
             LineStatus::Unread
+        } else if self.engine.words().passive_mods()?.0.contains_key(line) {
+            LineStatus::Read
         } else if self.engine.parser().parse_line(line, 0).recognized {
             LineStatus::Read
         } else {

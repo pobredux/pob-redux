@@ -19,10 +19,12 @@ pub struct Opts {
     pub every: usize,
     pub full: bool,
     pub jobs: usize,
+    /// Where the answers that differ are written.
+    pub keep: Option<PathBuf>,
 }
 
 // PoB writes these in the order of a Lua hash table, which changes from run to run.
-const UNORDERED: &[&str] = &[];
+const UNORDERED: &[&str] = &[".dynamicNodes", ".dynamicGroups", ".depends", ".reveal"];
 
 #[derive(Default)]
 struct Tally {
@@ -64,7 +66,7 @@ pub fn run(cfg: EngineConfig, opts: Opts) -> Result<Value, Error> {
                 };
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let id = stage["id"].as_str().unwrap_or("?");
-                    match check(&engine, &native, stage, &corpus_dir, &chosen, &tallies) {
+                    match check(&engine, &native, stage, &corpus_dir, &chosen, &tallies, opts.keep.as_deref()) {
                         Ok(alike) => drop(whole.fetch_add(usize::from(alike), Ordering::Relaxed)),
                         Err(e) => failed.lock().unwrap().push(format!("{id} {e}")),
                     }
@@ -109,6 +111,7 @@ fn check<'a>(
     corpus_dir: &Path,
     methods: &[&'a str],
     tallies: &Mutex<BTreeMap<&'a str, Tally>>,
+    keep: Option<&Path>,
 ) -> Result<bool, Error> {
     let id = stage["id"].as_str().unwrap_or("?");
     crate::load_stage(engine, stage, corpus_dir)?;
@@ -127,6 +130,7 @@ fn check<'a>(
             let ours = answer(native, &session, method, &params);
             let native_ms = started.elapsed().as_secs_f64() * 1000.0;
             let mut found = Vec::new();
+            let both = keep.map(|_| json!({ "params": params, "pob": theirs.as_ref().ok(), "native": ours.as_ref().and_then(|own| own.as_ref().ok()) }));
             match (theirs, ours) {
                 (Ok(theirs), Some(Ok(ours))) => compare(&mut String::new(), &theirs, &ours, &mut found),
                 (Err(theirs), Some(Err(ours))) => {
@@ -137,6 +141,10 @@ fn check<'a>(
                 (Ok(_), Some(Err(ours))) => found.push(("error".into(), format!("PoB answers / {ours}"))),
                 (Err(theirs), Some(Ok(_))) => found.push(("error".into(), format!("{theirs} / the native engine answers"))),
                 (_, None) => found.push(("error".into(), "not answered".into())),
+            }
+            if let (Some(dir), Some(both), false) = (keep, both, found.is_empty()) {
+                let case = params.to_string().replace(|c: char| !c.is_ascii_alphanumeric(), "");
+                let _ = std::fs::write(dir.join(format!("{method}-{id}-{case}.json")), both.to_string());
             }
             let mut tallies = tallies.lock().unwrap();
             let own = tallies.entry(method).or_default();
@@ -161,10 +169,35 @@ fn check<'a>(
     Ok(whole)
 }
 
-fn cases(method: &str, build: &Build, _native: &ReduxEngine) -> Vec<Value> {
+/// Every kind of passive, spread over the tree, and more of those the build takes.
+fn some_nodes(build: &Build, native: &ReduxEngine) -> Vec<u32> {
+    let Some(spec) = build.active_spec_ref() else { return Vec::new() };
+    let mut taken: Vec<u32> = spec.allocated.iter().copied().collect();
+    let mut all: Vec<u32> = native.tree_for_build(build).nodes().iter().map(|node| node.id).collect();
+    taken.sort_unstable();
+    all.sort_unstable();
+    let shift = build.level as usize;
+    let mut out: Vec<u32> = taken.iter().copied().skip(shift % 5).step_by(12).collect();
+    out.extend(all.iter().copied().skip(shift).step_by(310));
+    out.extend(spec.jewel_sockets.keys().copied().min());
+    out.extend(spec.mastery_effects.keys().copied().min());
+    out
+}
+
+fn cases(method: &str, build: &Build, native: &ReduxEngine) -> Vec<Value> {
     match method {
         "spec_alloc" => (1..=build.specs.len() + 1).map(|index| json!({ "index": index })).collect(),
         "list_classes" => vec![json!({}), json!({ "version": if build.game == Game::Poe2 { "0_5" } else { "3_28" } }), json!({ "version": "9_9" })],
+        "node_info" | "node_path" | "alloc_cost" | "node_hover" => {
+            let sets = |id: u32| if build.game == Game::Poe2 && id % 3 == 0 { json!({ "id": id, "weaponSet": 1 + id % 2 }) } else { json!({ "id": id }) };
+            some_nodes(build, native).into_iter().map(|id| if method == "node_info" { json!({ "id": id }) } else { sets(id) }).chain([json!({ "id": 1 })]).collect()
+        }
+        "search_tree" => vec![json!({ "query": "life", "limit": 40 }), json!({ "type": "Keystone" }), json!({ "query": "chaos", "type": "Notable", "ascendancyName": "" })],
+        "socket_nodes" => {
+            let tree = native.tree_for_build(build);
+            let sockets = tree.nodes().iter().filter(|node| node.kind == redux_core::NodeKind::Socket).map(|node| node.id);
+            sockets.enumerate().step_by(6).map(|(at, id)| json!({ "id": id, "radiusIndex": at % 9 + 1 })).chain([json!({ "id": 3 })]).collect()
+        }
         _ => vec![json!({})],
     }
 }

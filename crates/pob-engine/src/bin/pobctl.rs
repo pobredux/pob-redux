@@ -291,6 +291,9 @@ enum Cmd {
         full: bool,
         #[arg(long, default_value_t = 1)]
         jobs: usize,
+        /// A folder for the answers that differ.
+        #[arg(long)]
+        keep: Option<PathBuf>,
     },
     /// Times an edit and the sidebar that follows it, step by step, on builds from the smallest to the largest.
     EditTiming {
@@ -2003,9 +2006,9 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(route_check::run(cfg, index.clone(), ids.clone(), *limit, *jobs))
         }
-        Cmd::ReadCheck { index, data, ids, methods, limit, every, full, jobs } => {
+        Cmd::ReadCheck { index, data, ids, methods, limit, every, full, jobs, keep } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
-            let opts = read_check::Opts { index: index.clone(), data: data.clone(), ids: ids.clone(), methods: methods.clone(), limit: *limit, every: *every, full: *full, jobs: *jobs };
+            let opts = read_check::Opts { index: index.clone(), data: data.clone(), ids: ids.clone(), methods: methods.clone(), limit: *limit, every: *every, full: *full, jobs: *jobs, keep: keep.clone() };
             Some(read_check::run(cfg, opts))
         }
         Cmd::EditTiming { index, ids, limit, rounds } => {

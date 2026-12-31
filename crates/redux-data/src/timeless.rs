@@ -115,6 +115,20 @@ pub enum ConqueredKind {
 pub struct ConqueredNode {
     pub replaces: bool,
     pub lines: Vec<String>,
+    /// The id of the passive this one becomes.
+    pub becomes: Option<String>,
+    /// How many of the lines that passive has itself. The others are added to it.
+    pub own_lines: usize,
+}
+
+impl ConqueredNode {
+    fn into_passive(passive: &LegionPassive, lines: Vec<String>) -> Self {
+        Self { replaces: true, becomes: Some(passive.id.clone()), own_lines: lines.len(), lines }
+    }
+
+    fn with_added(lines: Vec<String>) -> Self {
+        Self { lines, ..Self::default() }
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -290,8 +304,9 @@ impl TimelessData {
         self.passives.nodes.get(index).map(|n| n.lines.as_slice())
     }
 
-    pub fn passive_lines(&self, id: &str) -> Option<&[String]> {
-        self.passives.nodes.iter().find(|n| n.id == id).map(|n| n.lines.as_slice())
+    /// A passive that turns into the one with this id.
+    pub fn turned_into(&self, id: &str) -> Option<ConqueredNode> {
+        self.passives.nodes.iter().find(|n| n.id == id).map(|n| ConqueredNode::into_passive(n, n.lines.clone()))
     }
 
     pub fn is_empty(&self) -> bool {
@@ -400,10 +415,12 @@ impl TimelessData {
             at += 3 + count * 2;
             let id = self.global_ids.get(&(FIRST_ABYSS_TYPE + lord, local)).copied().unwrap_or(local);
             let passive = if is_replacement { self.replacement(id)? } else { self.passives.additions.get(id)? };
+            let lines = passive.with_rolls(|stat| rolls.get(stat.index.checked_sub(1)?).copied());
             if is_replacement {
-                change = ConqueredNode { replaces: true, lines: Vec::new() };
+                change = ConqueredNode::into_passive(passive, lines);
+            } else {
+                change.lines.extend(lines);
             }
-            change.lines.extend(passive.with_rolls(|stat| rolls.get(stat.index.checked_sub(1)?).copied()));
         }
         Some(change)
     }
@@ -451,41 +468,42 @@ impl TimelessData {
     }
 
     pub fn conquer(&self, jewel: TimelessJewel, node: u32, kind: ConqueredKind) -> Option<ConqueredNode> {
-        let added = |line: &str| Some(ConqueredNode { replaces: false, lines: vec![line.to_string()] });
-        let replaced = |lines: Vec<String>| Some(ConqueredNode { replaces: true, lines });
+        let added = |line: &str| Some(ConqueredNode::with_added(vec![line.to_string()]));
+        let becomes = |passive: &LegionPassive| Some(ConqueredNode::into_passive(passive, passive.lines.clone()));
+        let named = |id: &str| self.passives.nodes.iter().find(|n| n.id == id);
         let is_attribute = kind == ConqueredKind::Attribute;
         match (kind, jewel.conqueror) {
             (ConqueredKind::Keystone, _) => {
-                let keystone = self.passives.nodes.iter().find(|n| n.id == jewel.keystone)?;
-                replaced(keystone.lines.clone())
+                becomes(named(jewel.keystone)?)
             }
             (ConqueredKind::Notable, Conqueror::Vaal) => self.vaal_notable(&self.seed_bytes(jewel, node)?),
             (ConqueredKind::Notable, _) => {
                 let id = *self.seed_bytes(jewel, node)?.first()?;
                 if id >= ADDITION_COUNT {
-                    replaced(self.replacement(id)?.lines.clone())
+                    becomes(self.replacement(id)?)
                 } else {
-                    Some(ConqueredNode { replaces: false, lines: self.passives.additions.get(id)?.lines.clone() })
+                    Some(ConqueredNode::with_added(self.passives.additions.get(id)?.lines.clone()))
                 }
             }
             (_, Conqueror::Vaal) => {
                 let row = self.seed_bytes(jewel, node)?;
                 let roll = *row.get(1)? as f64;
-                replaced(self.replacement(row[0])?.with_rolls(|_| Some(roll)))
+                let passive = self.replacement(row[0])?;
+                Some(ConqueredNode::into_passive(passive, passive.with_rolls(|_| Some(roll))))
             }
             (_, Conqueror::Karui) => added(if is_attribute { "+2 to Strength" } else { "+4 to Strength" }),
             (_, Conqueror::Maraketh) => added(if is_attribute { "+2 to Dexterity" } else { "+4 to Dexterity" }),
             (_, Conqueror::Kalguur) => added(if is_attribute { "1% increased Ward" } else { "2% increased Ward" }),
-            (_, Conqueror::Templar) if is_attribute => replaced(vec!["+10 to Devotion".to_string()]),
+            (_, Conqueror::Templar) if is_attribute => becomes(named("templar_devotion_node")?),
             (_, Conqueror::Templar) => added("+5 to Devotion"),
-            (_, Conqueror::Eternal) => replaced(Vec::new()),
+            (_, Conqueror::Eternal) => becomes(named("eternal_small_blank")?),
         }
     }
 
     fn vaal_notable(&self, row: &[usize]) -> Option<ConqueredNode> {
         if matches!(row.len(), 2 | 3) {
-            let lines = self.replacement(row[0])?.with_rolls(|stat| row.get(stat.index).map(|&v| v as f64));
-            return Some(ConqueredNode { replaces: true, lines });
+            let passive = self.replacement(row[0])?;
+            return Some(ConqueredNode::into_passive(passive, passive.with_rolls(|stat| row.get(stat.index).map(|&v| v as f64))));
         }
         if !matches!(row.len(), 6 | 8) {
             return None;
@@ -493,7 +511,8 @@ impl TimelessData {
         let (ids, rolls) = row.split_at(row.len() / 2);
         let offensive = ids.iter().filter(|&&id| id <= LAST_OFFENSIVE_ADDITION).count();
         let base = if offensive * 2 >= ids.len() { MIGHT_OF_THE_VAAL } else { LEGACY_OF_THE_VAAL };
-        let mut lines = self.passives.nodes.get(base)?.lines.clone();
+        let base = self.passives.nodes.get(base)?;
+        let mut lines = base.lines.clone();
         let mut totals: std::collections::BTreeMap<usize, usize> = std::collections::BTreeMap::new();
         for (&id, &roll) in ids.iter().zip(rolls) {
             *totals.entry(id).or_default() += roll;
@@ -501,7 +520,7 @@ impl TimelessData {
         for (id, total) in totals {
             lines.extend(self.passives.additions.get(id)?.with_rolls(|_| Some(total as f64)));
         }
-        Some(ConqueredNode { replaces: true, lines })
+        Some(ConqueredNode::into_passive(base, lines))
     }
 }
 

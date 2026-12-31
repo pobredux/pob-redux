@@ -347,7 +347,11 @@ impl Reader<'_> {
                 _ => match self.key() {
                     Some(key) => {
                         let value = self.value()?;
-                        out.fields.push((key, value));
+                        if key.parse() == Ok(out.list.len() + 1) {
+                            out.list.push(value);
+                        } else {
+                            out.fields.push((key, value));
+                        }
                     }
                     None => {
                         let value = self.value()?;

@@ -10,7 +10,7 @@ use redux_data::{
     SeededConquest,
     SkillLevelDef, SkillParts, SkillRules, StatSetDef, StatSetRules, TimelessData, TimelessPassives,
 };
-use redux_data::words::{ConfigWords, UnreadLines};
+use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -58,6 +58,18 @@ impl WordsSource {
 
     pub fn unread_lines(&self) -> Result<UnreadLines> {
         self.read("unread_lines", UnreadLines::read_pob)
+    }
+
+    pub fn changed_passives(&self) -> Result<ChangedPassives> {
+        self.read("changed_passives", ChangedPassives::read_pob)
+    }
+
+    pub fn clusters(&self) -> Result<ClusterWords> {
+        self.read("clusters", ClusterWords::read_pob)
+    }
+
+    pub fn passive_mods(&self) -> Result<PassiveMods> {
+        self.read("passive_mods", PassiveMods::read_pob)
     }
 
     pub fn config(&self) -> Result<ConfigWords> {
@@ -247,6 +259,9 @@ impl EngineData {
         if let Some(words) = &self.words {
             out.table("words/unread_lines", &words.unread_lines()?)?;
             out.table("words/config", &words.config()?)?;
+            out.table("words/passive_mods", &words.passive_mods()?)?;
+            out.table("words/clusters", &words.clusters()?)?;
+            out.table("words/changed_passives", &words.changed_passives()?)?;
         }
         for (version, tree) in &self.trees {
             out.copy(tree, &format!("trees/{version}/tree.json"))?;

@@ -31,12 +31,12 @@ pub use cache_bridge::{ingest_config_options, ingest_mod_cache, register_multipl
 mod mercenary;
 mod minion;
 pub use gem_level::GemParts;
-pub use env::{engulfs_in_darkness, CalcedBase, EnemyConfig, SkillInput};
+pub use env::{cluster_parts, conquered_passives, engulfs_in_darkness, forbidden_notable, CalcedBase, ClusterParts, EnemyConfig, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use item_swap::{ItemChange, SwapBase};
 pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;
-pub use passive_radius::{allocation, with_settled_passives};
+pub use passive_radius::{allocation, lost_without, with_settled_passives};
 pub use pipeline::calculate;
 pub use reservation::{skill_reservations, Pool, SkillReservation};
 pub use rules::GameRules;

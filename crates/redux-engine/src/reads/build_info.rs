@@ -89,18 +89,20 @@ impl Read<'_> {
     }
 }
 
-struct ExtraPoints {
-    always: f64,
-    optional: f64,
-    to_weapon_sets: f64,
+pub(super) struct ExtraPoints {
+    pub always: f64,
+    pub optional: f64,
+    pub to_weapon_sets: f64,
+    /// Holds the PoE1 point for killing all bandits.
+    pub for_bandits: bool,
 }
 
 impl Read<'_> {
-    fn extra_points(&self) -> Result<ExtraPoints> {
+    pub(super) fn extra_points(&self) -> Result<ExtraPoints> {
         let always = self.total("ExtraPoints")?;
         if !self.is_poe2() {
             let kept_all_alive = matches!(self.config_text("bandit")?.as_deref(), Some("Alira" | "Kraityn" | "Oak"));
-            return Ok(ExtraPoints { always: always + if kept_all_alive { 0.0 } else { 1.0 }, optional: 0.0, to_weapon_sets: 0.0 });
+            return Ok(ExtraPoints { always: always + if kept_all_alive { 0.0 } else { 1.0 }, optional: 0.0, to_weapon_sets: 0.0, for_bandits: !kept_all_alive });
         }
         let on = |name: &str| Ok::<_, redux_core::Error>(if self.config_is_on(name)? { 1.0 } else { 0.0 });
         let logbook = on("logbookPassivePoint")?;
@@ -108,23 +110,24 @@ impl Read<'_> {
             always: always + logbook + on("fishPassivePoint")?,
             optional: on("martyrPassivePoint")?,
             to_weapon_sets: self.total("PassivePointsToWeaponSetPoints")? + logbook,
+            for_bandits: false,
         })
     }
 }
 
-struct Act {
-    level: i64,
-    quest_points: i64,
+pub(super) struct Act {
+    pub level: i64,
+    pub quest_points: i64,
 }
 
 const fn act(level: i64, quest_points: i64) -> Act {
     Act { level, quest_points }
 }
 
-const POE1_ACTS: [Act; 11] =
+pub(super) const POE1_ACTS: [Act; 11] =
     [act(1, 0), act(12, 2), act(22, 4), act(32, 6), act(40, 7), act(44, 9), act(50, 12), act(54, 15), act(60, 18), act(64, 20), act(67, 23)];
 const POE2_ACTS: [Act; 7] = [act(1, 0), act(16, 4), act(33, 8), act(46, 12), act(54, 16), act(61, 20), act(65, 24)];
-const POE2_WEAPON_SET_POINTS: f64 = 24.0;
+pub(super) const POE2_WEAPON_SET_POINTS: f64 = 24.0;
 
 fn lab_advice(level: i64) -> &'static str {
     match level {
@@ -173,14 +176,14 @@ fn progress(poe2: bool, points: &PointsUsed, weapon_sets: u32, extra: i64, optio
 fn get_build(read: &Read) -> Result<Value> {
     let (spec, poe2, session) = (read.spec()?, read.is_poe2(), read.session);
     let points = read.points_used(spec)?;
-    let ExtraPoints { always: extra, optional, to_weapon_sets } = read.extra_points()?;
+    let ExtraPoints { always: extra, optional, to_weapon_sets, .. } = read.extra_points()?;
     let weapon_sets = read.weapon_set_count(&points)?;
     let (text, act) = progress(poe2, &points, weapon_sets, extra as i64, optional as i64);
     let own_points = if poe2 { POE2_WEAPON_SET_POINTS } else { 0.0 };
     let (class, ascendancy) = read.class_names(spec)?;
     let secondary = spec.secondary_ascend_class_id.unwrap_or(0);
     let words = read.words_of(spec)?;
-    let secondary_name = words.alternates.iter().find(|(id, _)| *id == secondary).map(|(_, name)| name.as_str());
+    let secondary_name = words.alternates.iter().find(|own| own.place == secondary).map(|own| own.name.as_str());
     let mut shown = if spec.ascend_class_id == 0 { class.as_deref().unwrap_or_default() } else { &ascendancy }.to_string();
     if let Some(name) = secondary_name.filter(|_| !poe2) {
         shown.push_str(&format!(" + {name}"));
@@ -235,7 +238,7 @@ fn list_classes(read: &Read) -> Result<Value> {
             class.ascendancies.iter().zip(1..).map(|(own, id)| json!({ "id": id, "name": own.name, "internalId": own.internal_id })).collect();
         json!({ "id": class.id, "name": class.name, "ascendancies": ascendancies, "str": strength, "dex": dexterity, "int": intelligence })
     });
-    let secondary: Vec<Value> = words.alternates.iter().map(|(id, name)| json!({ "id": id, "name": name })).collect();
+    let secondary: Vec<Value> = words.alternates.iter().map(|own| json!({ "id": own.place, "name": own.name })).collect();
     Ok(json!({ "classes": classes.collect::<Vec<_>>(), "secondaryAscendancies": secondary }))
 }
 
@@ -262,7 +265,10 @@ fn spec_alloc(read: &Read) -> Result<Value> {
         let given = read.params.get("index").map_or_else(|| "nil".to_string(), |own| own.as_str().map_or_else(|| own.to_string(), str::to_string));
         return Err(wrong(format!("unknown spec index {given}")));
     };
-    let ids = taken(spec);
+    let mut ids = taken(spec);
+    if index as usize == read.build.active_spec.max(1) {
+        ids.extend(read.granted_sockets(read.engine.tree_for_build(read.build)));
+    }
     let mut masteries: Vec<_> = spec.mastery_effects.iter().filter(|(id, _)| ids.contains(id)).collect();
     masteries.sort();
     let masteries: Vec<Value> = masteries.into_iter().map(|(id, effect)| json!({ "id": id, "effect": effect })).collect();
@@ -345,15 +351,26 @@ const POE1_OLD_RADII: [Radius; 8] = [
     radius(1750.0, 2000.0, "^xC100FF", "Variable"),
 ];
 
-fn jewel_radii(read: &Read) -> Result<Value> {
-    let version = read.version_of(read.spec()?);
+fn radii_of(poe2: bool, version: &str) -> (&'static [Radius], f64) {
     let mut parts = version.split('_').map(|part| part.parse::<u32>().unwrap_or(0));
     let before_3_16 = (parts.next().unwrap_or(0), parts.next().unwrap_or(0)) < (3, 16);
-    let (radii, scale): (&[Radius], f64) = match (read.is_poe2(), before_3_16) {
+    match (poe2, before_3_16) {
         (true, _) => (&POE2_RADII, POE2_DISTANCE_SCALE),
         (false, true) => (&POE1_OLD_RADII, 1.0),
         (false, false) => (&POE1_RADII, 1.0),
-    };
+    }
+}
+
+impl Read<'_> {
+    /// The nearest and farthest distance of a jewel radius, counted from 1.
+    pub(super) fn radius_at(&self, index: usize) -> Option<(f64, f64)> {
+        let (radii, scale) = radii_of(self.is_poe2(), self.version_of(self.build.active_spec_ref()?));
+        radii.get(index.checked_sub(1)?).map(|own| (own.inner * scale, own.outer * scale))
+    }
+}
+
+fn jewel_radii(read: &Read) -> Result<Value> {
+    let (radii, scale) = radii_of(read.is_poe2(), read.version_of(read.spec()?));
     let rows: Vec<Value> =
         radii.iter().map(|own| json!({ "inner": own.inner * scale, "outer": own.outer * scale, "color": own.colour, "label": own.label })).collect();
     Ok(json!({ "radii": rows }))

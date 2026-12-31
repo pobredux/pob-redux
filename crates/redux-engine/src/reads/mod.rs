@@ -3,14 +3,19 @@
 
 mod build_info;
 mod loadouts;
+mod clusters;
+mod jewels;
+mod node_reads;
+mod nodes;
 mod sets;
+mod tree_state;
 mod tree_words;
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
 
 use redux_core::{Build, Error, Game, PassiveSpec, Result};
-use redux_data::words::{ConfigWords, UnreadLines};
+use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use rustc_hash::FxHashMap;
 use serde_json::Value;
 
@@ -42,7 +47,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, tree_state::METHODS, node_reads::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)
@@ -61,6 +66,9 @@ pub(crate) struct Words {
     trees: Mutex<FxHashMap<String, Arc<TreeWords>>>,
     unread_lines: OnceLock<UnreadLines>,
     config: OnceLock<ConfigWords>,
+    passive_mods: OnceLock<PassiveMods>,
+    clusters: OnceLock<ClusterWords>,
+    changed_passives: OnceLock<ChangedPassives>,
 }
 
 /// The value of a cell, filled when it is empty. A failure is not kept.
@@ -79,6 +87,18 @@ impl Words {
 
     fn config(&self) -> Result<&ConfigWords> {
         filled(&self.config, self.source.as_ref(), WordsSource::config)
+    }
+
+    fn changed_passives(&self) -> Result<&ChangedPassives> {
+        filled(&self.changed_passives, self.source.as_ref(), WordsSource::changed_passives)
+    }
+
+    fn clusters(&self) -> Result<&ClusterWords> {
+        filled(&self.clusters, self.source.as_ref(), WordsSource::clusters)
+    }
+
+    fn passive_mods(&self) -> Result<&PassiveMods> {
+        filled(&self.passive_mods, self.source.as_ref(), WordsSource::passive_mods)
     }
 
     fn unread_lines(&self) -> Result<&UnreadLines> {
