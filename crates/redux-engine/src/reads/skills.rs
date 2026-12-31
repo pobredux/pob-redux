@@ -189,7 +189,7 @@ impl<'a> Read<'a> {
     }
 
     /// The item that lies in a slot, also in one that the character cannot use.
-    fn item_in(&self, slot: &str) -> Option<&Item> {
+    pub(super) fn item_in(&self, slot: &str) -> Option<&Item> {
         self.build.items.get(self.build.active_item_set_ref()?.slots.get(slot)?)
     }
 
@@ -261,7 +261,7 @@ impl<'a> Read<'a> {
         Ok(json!({ "grants": grants, "needs": needs }))
     }
 
-    fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Result<Value> {
+    pub(super) fn granted_by(&self, groups: &Groups, group: &SocketGroup) -> Result<Value> {
         let build = groups.build;
         let Some(source) = group.source.as_deref() else { return Ok(Value::Null) };
         let from = |kind: &str, item: Option<String>, node: Option<String>, sources: Value| {

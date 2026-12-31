@@ -4,6 +4,7 @@ use redux_data::sidebar_words::SidebarWords;
 use rustc_hash::{FxHashMap, FxHashSet};
 use serde_json::{json, Map, Value};
 
+use super::skills::Groups;
 use super::{Answer, Read};
 use crate::bridge::number_text::push_grouped;
 use crate::derived::Shown;
@@ -36,6 +37,7 @@ pub(super) struct Panel<'a> {
     flags: FxHashSet<String>,
     /// Numbers that only the sidebar has.
     own: FxHashMap<&'static str, Answered>,
+    shields_mana: bool,
 }
 
 #[derive(Default)]
@@ -126,9 +128,25 @@ impl<'a> Panel<'a> {
         if let Some(guard) = read.engine.parser().cond_id("AffectedByGuardSkill") {
             own.insert("GuardSkillActive", Answered::Is(view.base.ctx.condition(guard)));
         }
-        let needs = read.attribute_needs(build, &super::items::Numbers::new(read.engine, &view, build))?;
+        let numbers = super::items::Numbers::new(read.engine, &view, build);
+        let needs = read.attribute_needs(build, &numbers)?;
         own.extend(needs.iter().flat_map(super::requirements::Highest::answers));
-        Ok(Self { game: read.game(), words: read.engine.words().sidebar()?, view, shown, full, flags, own })
+        let shields_mana = read.game() == Game::Poe1 && numbers.flag("EnergyShieldProtectsMana");
+        let mut panel = Self { game: read.game(), words: read.engine.words().sidebar()?, view, shown, full, flags, own, shields_mana };
+        for (pool, cost, warning) in [("Life", "LifeCost", "LifeCostWarning"), ("Mana", "ManaCost", "ManaCostWarning")] {
+            if panel.value(false, cost) > panel.left_to_pay(pool) {
+                panel.own.insert(warning, Answered::Is(true));
+            }
+        }
+        Ok(panel)
+    }
+
+    pub(super) fn shields_mana(&self) -> bool {
+        self.shields_mana
+    }
+
+    pub(super) fn skill_slots(&self) -> f64 {
+        SKILL_SLOTS
     }
 
     pub(super) fn game(&self) -> Game {
@@ -340,12 +358,14 @@ fn unreserved_spirit(read: &Read, build: &Build, view: &CalcedView) -> Vec<(&'st
     let engine = read.engine;
     let tree = engine.tree_for_build(build);
     let Some(context) = view.outputs.player.character_context.as_ref() else { return Vec::new() };
-    let shares = redux_calc::skill_reservations(build, Some(tree), engine.skills(), engine.bases(), engine.parser(), &view.base, context);
+    let Some(shares) = redux_calc::skill_reservations(build, Some(tree), engine.skills(), engine.bases(), engine.parser(), &view.base, context) else {
+        return Vec::new();
+    };
     let most = view.out.spirit;
-    let of = |percent: bool| shares.iter().flatten().filter(|own| own.pool == redux_calc::Pool::Spirit && own.is_percent == percent).map(|own| own.reserved).sum::<f64>();
+    let of = |percent: bool| shares.iter().filter(|own| own.pool == redux_calc::Pool::Spirit && own.is_percent == percent).map(|own| own.reserved).sum::<f64>();
     let left = most - of(false) - (most * of(true) / 100.0).ceil();
     let percent = if most == 0.0 { Answered::Nothing } else { Answered::Number(left / most * 100.0) };
-    vec![("SpiritUnreserved", Answered::Number(left)), ("SpiritUnreservedPercent", percent)]
+    vec![("SpiritUnreserved", Answered::Number(left)), ("SpiritUnreservedPercent", percent), ("SpiritReserved", Answered::Number((most - left).min(most)))]
 }
 
 fn add_point_warnings(read: &Read, out: &mut Rows) -> Result<()> {
@@ -386,20 +406,9 @@ fn add_gear_warnings(read: &Read, build: &Build, panel: &Panel, out: &mut Rows) 
             out.warn(format!("Enabled charms exceed available charm slots ({charms} enabled, {most} available)."));
         }
     }
-    let skills = read.engine.skills();
-    let takes_a_slot = |gem: &redux_core::Gem| {
-        let effect = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
-        gem.enabled && !effect.is_some_and(|own| own.support || own.from_item)
-    };
-    let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
-    let used = groups.iter().filter(|group| group.enabled && group.source.is_none() && group.gems.iter().any(takes_a_slot)).count();
-    let most = SKILL_SLOTS + read.total("SkillSlots").unwrap_or(0.0);
-    if used as f64 > most {
-        out.warn(format!("You have too many gem groups allocated. Max allowed is {most}. You have {used} non-item/non-granted gem groups allocated."));
-    }
 }
 
-fn enemy(read: &Read) -> Result<Value> {
+pub(super) fn enemy(read: &Read) -> Result<Value> {
     let options = super::config_options::list_config_options(read)?;
     let find = |var: &str| options["options"].as_array().into_iter().flatten().find(|own| own["var"] == var).cloned().unwrap_or_default();
     let (boss_option, penalty_option) = (find("enemyIsBoss"), find("resistancePenalty"));
@@ -487,6 +496,28 @@ fn not_counted(read: &Read, build: &Build) -> Result<Value> {
     Ok(json!({ "count": count, "items": items, "nodes": nodes }))
 }
 
+fn add_warnings(read: &Read, build: &Build, panel: &Panel, groups: &Groups, out: &mut Rows) -> Result<()> {
+    for line in read.cost_warnings(build, panel, groups)? {
+        out.warn(line);
+    }
+    add_gear_warnings(read, build, panel, out);
+    for line in read.item_warnings(build, panel, groups)? {
+        out.warn(line);
+    }
+    add_point_warnings(read, out)
+}
+
+/// The warnings of the sidebar.
+pub(super) fn warnings(read: &Read, build: &Build, panel: &Panel, groups: &Groups) -> Result<Vec<String>> {
+    let mut out = Rows::default();
+    if panel.view.outputs.minion.is_some() {
+        panel.add(&mut out, true);
+    }
+    panel.add(&mut out, false);
+    add_warnings(read, build, panel, groups, &mut out)?;
+    Ok(out.warnings)
+}
+
 fn get_sidebar(read: &Read) -> Result<Value> {
     let build = read.settled();
     let panel = Panel::new(read, &build)?;
@@ -498,10 +529,11 @@ fn get_sidebar(read: &Read) -> Result<Value> {
         out.put(18, Some("^7Player:".into()), None, Value::Null);
     }
     panel.add(&mut out, false);
-    add_gear_warnings(read, &build, &panel, &mut out);
-    add_point_warnings(read, &mut out)?;
+    add_warnings(read, &build, &panel, &read.groups(&build)?, &mut out)?;
     Ok(json!({ "rows": out.rows, "warnings": out.warnings, "notCounted": not_counted(read, &build)?, "enemy": enemy(read)?, "rev": read.session.rev }))
 }
+
+pub(super) use super::gem_tooltip::without_colours;
 
 #[cfg(test)]
 mod tests {

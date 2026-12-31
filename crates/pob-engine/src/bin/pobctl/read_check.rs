@@ -24,7 +24,7 @@ pub struct Opts {
 }
 
 // PoB writes these in the order of a Lua hash table, which changes from run to run.
-const UNORDERED: &[&str] = &[".gems", ".dynamicNodes", ".dynamicGroups", ".depends", ".reveal"];
+const UNORDERED: &[&str] = &[".gems", ".dynamicNodes", ".dynamicGroups", ".depends", ".reveal", ".findings", ".warnings"];
 
 #[derive(Default)]
 struct Tally {

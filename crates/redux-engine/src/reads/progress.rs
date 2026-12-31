@@ -31,7 +31,7 @@ pub(super) fn expected_ascendancy(poe2: bool, level: i64) -> u32 {
     2 * steps.iter().filter(|&&own| own <= level).count() as u32
 }
 
-fn stage_limits(read: &Read) -> Result<Value> {
+pub(super) fn stage_limits(read: &Read) -> Result<Value> {
     let level = read.param_number("level").map_or(i64::from(read.build.level), |own| own.floor() as i64).clamp(1, 100);
     let quests = read.quest_points(&read.extra_points()?, level);
     let from_levels = (level - 1) as f64;

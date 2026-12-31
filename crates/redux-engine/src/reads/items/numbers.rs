@@ -51,7 +51,7 @@ impl<'a> Numbers<'a> {
         }
         own
     }
-    fn context(&self) -> &EvalContext {
+    pub fn context(&self) -> &EvalContext {
         let own = &self.view.outputs.player;
         own.character_context.as_ref().or(own.context.as_ref()).unwrap_or(&self.view.base.ctx)
     }

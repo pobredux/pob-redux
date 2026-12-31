@@ -169,7 +169,7 @@ impl ReduxEngine {
         let mut interner = StatInterner::new();
         let mut parser = ModParser::new(&mut interner);
         register_multiplier_caps(&mut parser, &mut interner, &skills);
-        parser.keep_stats(&mut interner, shown_stats().chain(crate::reads::STATS.iter().chain(crate::reads::ITEM_STATS).copied()));
+        parser.keep_stats(&mut interner, shown_stats().chain(crate::reads::STATS.iter().chain(crate::reads::ITEM_STATS).chain(crate::reads::KEYSTONE_STATS).copied()));
         ingest_mod_cache(&mut parser, &mut interner, game, &data.lines);
         parser.line_scaler = LineScaler::new(data.line_numbers.iter().map(|row| (row.line.as_str(), row.numbers.as_slice())));
         register_skill_vars(&mut parser, &mut interner, &skills);

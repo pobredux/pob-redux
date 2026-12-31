@@ -15,6 +15,7 @@ mod gem_lists;
 mod gem_tooltip;
 mod gems;
 mod items;
+mod keystones;
 mod jewels;
 mod minions;
 mod node_reads;
@@ -25,12 +26,15 @@ mod plan;
 mod planner;
 mod progress;
 mod requirements;
+mod sanity;
 mod sets;
 mod sidebar;
 mod skills;
+mod summary;
 mod tattoos;
 mod tree_state;
 mod tree_words;
+mod warnings;
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -70,14 +74,15 @@ pub(crate) struct Read<'a> {
 }
 
 /// Modifiers these commands count, which calculations do not need.
-pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "ExtraPoints", "PassivePointsToWeaponSetPoints"];
+pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "ExtraPoints", "MaxLineageCount", "PassivePointsToWeaponSetPoints", "SkillSlots"];
 
 pub(crate) use items::STATS as ITEM_STATS;
+pub(crate) use keystones::STATS as KEYSTONE_STATS;
 pub use items::ItemState;
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)
