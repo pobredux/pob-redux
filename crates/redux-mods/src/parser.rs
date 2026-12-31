@@ -400,6 +400,16 @@ impl ModParser {
         self.noted_stats.contains(&stat)
     }
 
+    /// Whether a calculation reads any of these modifiers.
+    pub fn any_counts(&self, mods: &[Modifier]) -> bool {
+        mods.iter().any(|m| !self.is_only_noted(m.stat))
+    }
+
+    /// Whether a calculation knows the line, also when it does nothing.
+    pub fn knows(&self, line: &str, parsed: &ParseResult) -> bool {
+        parsed.recognized && (parsed.mods.is_empty() || self.any_counts(&parsed.mods) || self.read_line(line, 0).recognized)
+    }
+
     /// Lines that `register` teaches add to what the parser already reads of them.
     pub fn take_notes(&mut self, names: &FxHashSet<&'static str>, register: impl FnOnce(&mut Self)) {
         self.noted_stats.extend(names.iter().map(|name| self.extra_stats[name]));
@@ -4189,6 +4199,25 @@ fn shared_aura_effect(lower: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::{EvalContext, ModDb, NoopBreakdown};
+
+    #[test]
+    fn a_note_adds_to_its_line_and_does_not_count() {
+        let mut interner = StatInterner::new();
+        let mut parser = ModParser::new(&mut interner);
+        let added = parser.keep_stats(&mut interner, ["OnlyShownStat"]);
+        let stat = parser.extra_stats["OnlyShownStat"];
+        let note = || smallvec::smallvec![Modifier::new(stat, ModType::Base, 1.0)];
+        parser.take_notes(&added, |parser| {
+            parser.register_exact("+45 to maximum life", note());
+            parser.register_exact("a line that is only shown", note());
+        });
+        let life = parser.parse_line("+45 to maximum Life", 1);
+        assert_eq!(life.mods.len(), 2);
+        assert!(parser.any_counts(&life.mods) && parser.knows("+45 to maximum Life", &life));
+        let shown = parser.parse_line("A line that is only shown", 1);
+        assert_eq!(shown.mods.len(), 1);
+        assert!(shown.recognized && !parser.any_counts(&shown.mods) && !parser.knows("A line that is only shown", &shown));
+    }
 
     #[test]
     fn a_very_long_line_does_not_use_up_the_stack() {

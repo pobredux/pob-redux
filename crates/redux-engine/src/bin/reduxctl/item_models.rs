@@ -8,6 +8,8 @@ use redux_engine::reads::{compare_models, ModelComparison};
 use redux_engine::ReduxEngine;
 use serde_json::Value;
 
+type Shapes<'a> = BTreeMap<(String, String), (usize, &'a str, u32)>;
+
 const EXAMPLES: usize = 60;
 
 pub fn run(game: Game, pob_root: &Path, index: &Path) -> Result<()> {
@@ -30,7 +32,7 @@ pub fn run(game: Game, pob_root: &Path, index: &Path) -> Result<()> {
     let found = found?;
     let total = |of: fn(&ModelComparison) -> usize| found.iter().map(|(_, own)| of(own)).sum::<usize>();
     println!("{} builds, {} items, {} lines, {} items alike", found.len(), total(|own| own.items), total(|own| own.lines), total(|own| own.items_alike));
-    let mut kinds: BTreeMap<&str, BTreeMap<(String, String), (usize, &str, u32)>> = BTreeMap::new();
+    let mut kinds: BTreeMap<&str, Shapes> = BTreeMap::new();
     for (id, own) in &found {
         for (item, own) in &own.differences {
             let shape = |text: &str| redux_mods::normalize_numbers(text).0;
