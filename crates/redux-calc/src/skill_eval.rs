@@ -660,7 +660,14 @@ pub(crate) fn apply_global_auras_and_buffs(
         let (actives, _) = active_candidates(build, skills, group);
         Some(actives.get(group.main_active_skill.saturating_sub(1) as usize)?.eff.name.as_str())
     });
-    for (g_idx, grp) in skill_set.groups.iter().enumerate() {
+    // A warcry lasts longer with buffs of other skills, so those come first.
+    let holds_warcry = |group: &redux_core::SocketGroup| {
+        let mut effects = group.gems.iter().filter(|gem| gem.enabled).flat_map(|gem| buff_effects(build.game, skills, gem));
+        effects.any(|eff| eff.has_skill_type("Warcry"))
+    };
+    let mut in_order: Vec<_> = skill_set.groups.iter().enumerate().collect();
+    in_order.sort_by_key(|(_, group)| holds_warcry(group));
+    for (g_idx, grp) in in_order {
         let is_main = build.game == Game::Poe1 && g_idx == build.main_group_index();
         if !grp.enabled && !is_main {
             continue;
@@ -695,12 +702,14 @@ pub(crate) fn apply_global_auras_and_buffs(
             group_res_mult *= item_mult;
         }
         let own_skills = own_skill_gems(skills, grp);
-        let applied_effects = grp
+        let mut applied_effects: Vec<_> = grp
             .gems
             .iter()
             .enumerate()
             .filter(|(_, gem)| gem.enabled)
-            .flat_map(|(gem_idx, gem)| buff_effects(build.game, skills, gem).map(move |eff| (gem_idx, gem, eff)));
+            .flat_map(|(gem_idx, gem)| buff_effects(build.game, skills, gem).map(move |eff| (gem_idx, gem, eff)))
+            .collect();
+        applied_effects.sort_by_key(|(_, _, eff)| eff.has_skill_type("Warcry"));
         for (gem_idx, gem, eff) in applied_effects {
             if gem_idx >= own_skills && !eff.is_curse() && !eff.is_mark() {
                 if !eff.support && build.game == Game::Poe2 {
