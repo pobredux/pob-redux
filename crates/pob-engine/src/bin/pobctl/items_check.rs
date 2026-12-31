@@ -753,7 +753,15 @@ impl Check<'_> {
                     None => (0, None),
                     Some(_) if first_difference(&sorted(&value), &sorted(&theirs), String::new()).is_none() => (1, None),
                     Some(found) if found.starts_with(".crucible.selected") || found.matches("\"^xAF6025").count() == 2 || equal_rolls(&found, params) => (4, None),
-                    _ if lost_custom(&value, &theirs) => (4, None),
+                    // The bridge drops the mark of a modifier from a list, so PoB answers for the item that keeps it.
+                    _ if lost_custom(&value, &theirs) => {
+                        let kept = self.engine.call("item_customization", json!({ "raw": value["raw"] })).map(|r| r.result).unwrap_or_default();
+                        match first_difference(&sorted(&value), &sorted(&kept), String::new()) {
+                            None => (4, None),
+                            Some(found) if found.starts_with(".crucible.selected") || equal_rolls(&found, params) => (4, None),
+                            found => (3, found),
+                        }
+                    }
                     found => (3, found),
                 }
             }
