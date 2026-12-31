@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Judd <ipajudd@gmail.com>
+Date: Thu, 31 Dec 2026 12:00:00 -0800
+Subject: [PATCH] Offer essences on quarterstaves, traps and tower and crest
+ shields
+
+The essence data names these item types by the game's class ids, which no
+longer match the names the bases use, so the Essence source was missing.
+---
+ src/Classes/ItemsTab.lua | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/src/Classes/ItemsTab.lua b/src/Classes/ItemsTab.lua
+--- a/src/Classes/ItemsTab.lua
++++ b/src/Classes/ItemsTab.lua
+@@ -3664,7 +3664,8 @@ function ItemsTabClass:AddModifierToDisplayItem()
+ 				return modA.level > modB.level
+ 			end)
+ 		elseif sourceId == "ESSENCE" then
+-			local itemType = self.displayItem.type
++			local classIds = { Quarterstaff = "Warstaff", Trap = "TrapTool", ["Tower Shield"] = "TowerShield", ["Crest Shield"] = "CrestShield" }
++			local itemType = classIds[self.displayItem.type] or self.displayItem.type
+ 			for _, essence in pairs(self.build.data.essences) do
+ 				local modId = essence.mods[itemType]
+ 				if modId then
+-- 
+2.50.0

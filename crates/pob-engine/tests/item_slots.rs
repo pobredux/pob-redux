@@ -276,3 +276,22 @@ fn poe1_has_no_tattooed_rune_sockets() {
     assert_eq!(engine.call("body_runes", &Value::Null).unwrap()["slots"], json!([]));
     let _ = std::fs::remove_dir_all(user_dir);
 }
+
+#[test]
+fn essences_are_offered_on_every_base_type_they_work_on() {
+    let Some((engine, user_dir)) = boot("pob") else { return };
+    let missing = engine
+        .eval(
+            "local out, seen = {}, {} \
+             for _, base in pairs(data.itemBases) do if not base.hidden then seen[base.type] = seen[base.type] or base.name end end \
+             for _, kind in ipairs({ 'Quarterstaff', 'Trap', 'Tower Shield', 'Crest Shield', 'Bow', 'Targe' }) do \
+                 local item = new('Item'):Item('Rarity: RARE\\nTest\\n' .. seen[kind] .. '\\nItem Level: 82') \
+                 local found = false \
+                 for _, s in ipairs(__bridge._modifierSources(item) or {}) do found = found or s.id == 'ESSENCE' end \
+                 if not found then out[#out + 1] = kind end \
+             end return table.concat(out, ', ')",
+        )
+        .unwrap();
+    assert_eq!(missing, "");
+    let _ = std::fs::remove_dir_all(&user_dir);
+}
