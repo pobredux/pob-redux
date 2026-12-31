@@ -43,6 +43,13 @@ const KINDS: [(&str, &str); 7] = [
     ("enemyConditions", "EnemyConditions"),
     ("enemyMods", "EnemyMods"),
 ];
+
+impl crate::reads::Party {
+    pub fn of(build: &Build) -> Self {
+        Self { texts: KINDS.iter().map(|(kind, name)| (*kind, text_of(build, name).trim().to_string())).collect(), ..Self::default() }
+    }
+}
+
 const FINDINGS: &str = "<IgnoredFindings";
 const ESCAPES: [(&str, &str); 5] = [("&lt;", "<"), ("&gt;", ">"), ("&quot;", "\""), ("&apos;", "'"), ("&amp;", "&")];
 
@@ -184,11 +191,7 @@ impl Session {
     }
 
     pub(super) fn party_texts(&self) -> crate::reads::Party {
-        crate::reads::Party {
-            texts: KINDS.iter().map(|(kind, name)| (*kind, text_of(&self.build, name))).collect(),
-            is_off: self.party_is_off,
-            exports_buffs: self.exports_buffs,
-        }
+        crate::reads::Party { is_off: self.party_is_off, exports_buffs: self.exports_buffs, ..crate::reads::Party::of(&self.build) }
     }
 
     fn judge_finding(&mut self, params: &Value, severity: Option<String>) -> Result<Value> {
