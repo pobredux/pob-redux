@@ -251,12 +251,17 @@ impl PassiveSpec {
         let mut bytes = Vec::with_capacity(9 + nodes.len() * 2 + self.mastery_effects.len() * 4);
         bytes.extend_from_slice(&6u32.to_be_bytes());
         bytes.push(self.class_id as u8);
-        bytes.push(self.ascend_class_id as u8);
+        bytes.push((self.secondary_ascend_class_id.unwrap_or(0) << 2) as u8 | self.ascend_class_id as u8);
         bytes.push(nodes.len().min(u8::MAX as usize) as u8);
         for id in nodes.iter().take(u8::MAX as usize) {
             bytes.extend_from_slice(&id.to_be_bytes());
         }
-        bytes.push(0u8);
+        let mut in_clusters: Vec<u16> = self.allocated.iter().filter_map(|id| u16::try_from(id.checked_sub(1 << 16)?).ok()).collect();
+        in_clusters.sort_unstable();
+        bytes.push(in_clusters.len().min(u8::MAX as usize) as u8);
+        for id in in_clusters.iter().take(u8::MAX as usize) {
+            bytes.extend_from_slice(&id.to_be_bytes());
+        }
         let mut masteries: Vec<(u16, u16)> = self
             .mastery_effects
             .iter()

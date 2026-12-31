@@ -16,7 +16,7 @@ required-features = ["cli"]
 
 [features]
 default = ["cli"]
-cli = ["dep:clap", "dep:env_logger", "dep:mimalloc"]
+cli = ["dep:clap", "dep:env_logger", "dep:mimalloc", "dep:quick-xml"]
 
 [dependencies]
 redux-core = { path = "../redux-core" }
@@ -34,6 +34,7 @@ log.workspace = true
 clap = { workspace = true, optional = true }
 env_logger = { workspace = true, optional = true }
 mimalloc = { workspace = true, optional = true }
+quick-xml = { version = "0.42", optional = true }
 
 [lints]
 workspace = true

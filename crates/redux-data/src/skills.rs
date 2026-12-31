@@ -18,6 +18,7 @@ pub struct GemInfo {
     pub additional_granted_effect_id: Option<String>,
     pub further_granted_effect_ids: Vec<String>,
     pub granted_effect_display_order: Vec<usize>,
+    pub natural_max_level: Option<u32>,
     pub is_support: bool,
     pub is_vaal: bool,
     pub attributes: [bool; 3],
@@ -1259,6 +1260,8 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
         } else if let Some(order) = line.strip_prefix("grantedEffectDisplayOrder = {") {
             g.granted_effect_display_order =
                 order.split(['}', ',']).filter_map(|index| index.trim().parse().ok()).collect();
+        } else if let Some(v) = extract_num_field(line, "naturalMaxLevel = ") {
+            g.natural_max_level = Some(v as u32);
         } else if let Some(v) = extract_num_field(line, "reqStr = ") {
             g.attributes[0] = v > 0.0;
             g.attribute_shares[0] = v;

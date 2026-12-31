@@ -130,7 +130,7 @@ pub(crate) fn squire_can_hold(game: Game, class: &str) -> bool {
     SHIELDS.contains(&class) || class != "Talisman" && weapon_type(game, class).is_some_and(|kind| kind.melee)
 }
 
-fn slot_suffix(weapon_set: u32) -> &'static str {
+pub(crate) fn slot_suffix(weapon_set: u32) -> &'static str {
     match weapon_set {
         2 => " Swap",
         3 => " Set 3",
@@ -138,7 +138,7 @@ fn slot_suffix(weapon_set: u32) -> &'static str {
     }
 }
 
-const SHAPESHIFT_ATTACKS: [&str; 3] = ["BearMaulPlayer", "WolfShredPlayer", "WyvernRendPlayer"];
+pub const SHAPESHIFT_ATTACKS: [&str; 3] = ["BearMaulPlayer", "WolfShredPlayer", "WyvernRendPlayer"];
 
 #[derive(Clone)]
 pub(crate) struct Hands {
@@ -169,10 +169,12 @@ impl Hands {
         let off = class("Weapon 2");
         let off = if main == "Bow" && off == "Wand" { String::new() } else { off };
         let named = |hand: &'static str| {
-            let lines = worn(hand).into_iter().flat_map(|item| item.all_mod_lines());
-            lines.filter_map(move |line| Some((hand, line.text.to_ascii_lowercase().strip_prefix("grants skill: ")?.to_string())))
+            let granted = |line: &str| Some((hand, line.to_ascii_lowercase().strip_prefix("grants skill: ")?.to_string()));
+            let own: Vec<_> = worn(hand).into_iter().flat_map(|item| item.all_mod_lines()).filter_map(|line| granted(&line.text)).collect();
+            // Imports and saved items may leave out what the base grants.
+            if own.is_empty() { base(hand).into_iter().flat_map(|base| &base.implicits).filter_map(|line| granted(line)).collect() } else { own }
         };
-        let names = named("Weapon 1").chain(named("Weapon 2")).collect();
+        let names = named("Weapon 1").into_iter().chain(named("Weapon 2")).collect();
         let fights_as = (main == "None" && off.is_empty()).then(|| unarmed_style(build, tree)).flatten();
         Self {
             main,
@@ -193,7 +195,7 @@ impl Hands {
         self.default_attacks(weapon_set).into_iter().find(|(_, gem_id)| is_effect(gem_id)).map(|(hand, _)| hand)
     }
 
-    fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
+    pub(crate) fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
         let kind = |class: &str| weapon_type(Game::Poe2, class).map(|class| class.flag);
         let (main_kind, off_kind) = (kind(&self.main), kind(&self.off));
         let paired = main_kind.is_some() && main_kind == off_kind;
@@ -603,33 +605,12 @@ fn settle_weapon_sets(
         if !group.enabled || locked || claimed.contains(&index) || !every && build.group_weapon_set(Some(group)) != current {
             continue;
         }
-        let active = group.gems.iter().filter(|gem| gem.enabled).flat_map(|gem| {
-            let effect = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
-            effect
-                .into_iter()
-                .flat_map(|eff| skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id))
-                .filter(|eff| !eff.support)
-                .map(move |eff| (gem, eff))
-        });
-        let Some((gem, eff)) = active.into_iter().nth(group.main_active_skill.saturating_sub(1) as usize) else {
-            continue;
-        };
-        let usable = |hands: &Hands| {
-            let supports = crate::skill_scope::compatible_supports(build.game, skills, group, gem, eff);
-            hands.can_use(build.game, eff, supports.map(|(_, sup)| sup))
-        };
-        if !every && hands.get(current as usize - 1).is_none_or(usable) {
+        let Some(valid) = usable_with(build.game, group, &hands, skills) else { continue };
+        if !every && valid.get(current as usize - 1).is_none_or(|valid| *valid) {
             continue;
         }
-        let valid: Vec<bool> = hands.iter().map(usable).collect();
-        let excluded = group.excluded_weapon_sets;
-        let any_valid = valid.contains(&true);
-        let any_allowed = valid.iter().zip(excluded).any(|(ok, out)| *ok && !out);
-        let mut next = excluded;
-        for (out, ok) in next.iter_mut().zip(&valid) {
-            *out = any_valid && !(*ok && (!*out || !any_allowed));
-        }
-        if next != excluded {
+        let next = excluded_after(group.excluded_weapon_sets, &valid);
+        if next != group.excluded_weapon_sets {
             moves.push((index, next));
         }
     }
@@ -647,6 +628,34 @@ fn settle_weapon_sets(
     }
     grant_default_attacks(build, &hands, skills);
     main_leaves
+}
+
+/// Whether the main skill of a group works with each pair of hands.
+pub(crate) fn usable_with(game: Game, group: &redux_core::SocketGroup, hands: &[Hands], skills: &SkillDatabase) -> Option<Vec<bool>> {
+    let mut active = group.gems.iter().filter(|gem| gem.enabled).flat_map(|gem| {
+        let effect = skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec);
+        effect
+            .into_iter()
+            .flat_map(|eff| skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id))
+            .filter(|eff| !eff.support)
+            .map(move |eff| (gem, eff))
+    });
+    let (gem, eff) = active.nth(group.main_active_skill.saturating_sub(1) as usize)?;
+    let usable = |hands: &Hands| {
+        let supports = crate::skill_scope::compatible_supports(game, skills, group, gem, eff);
+        hands.can_use(game, eff, supports.map(|(_, sup)| sup))
+    };
+    Some(hands.iter().map(usable).collect())
+}
+
+pub(crate) fn excluded_after(excluded: [bool; 3], valid: &[bool]) -> [bool; 3] {
+    let any_valid = valid.contains(&true);
+    let any_allowed = valid.iter().zip(excluded).any(|(ok, out)| *ok && !out);
+    let mut next = excluded;
+    for (out, ok) in next.iter_mut().zip(valid) {
+        *out = any_valid && !(*ok && (!*out || !any_allowed));
+    }
+    next
 }
 
 fn still_granted(group: &redux_core::SocketGroup, hands: &[Hands], skills: &SkillDatabase) -> bool {

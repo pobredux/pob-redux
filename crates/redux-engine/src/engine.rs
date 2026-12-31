@@ -248,12 +248,17 @@ impl ReduxEngine {
     }
 
     pub fn tree_for_build(&self, build: &Build) -> &PassiveTree {
-        if let Some(ver) = build.active_spec_ref().and_then(|s| s.tree_version.as_deref()) {
-            if let Some(t) = self.alt_trees.get(ver).and_then(VersionedTree::get) {
-                return t;
-            }
-        }
-        &self.tree
+        self.tree_of_version(build.active_spec_ref().and_then(|s| s.tree_version.as_deref()))
+    }
+
+    pub(crate) fn tree_of_version(&self, version: Option<&str>) -> &PassiveTree {
+        version.and_then(|version| self.alt_trees.get(version)?.get()).unwrap_or(&self.tree)
+    }
+
+    /// The name of the newest standard tree.
+    pub(crate) fn latest_tree_version(&self) -> Option<&str> {
+        let numbers = |version: &str| version.split('_').map(|part| part.parse().ok()).collect::<Option<Vec<u32>>>();
+        self.alt_trees.keys().filter_map(|version| Some((numbers(version)?, version))).max().map(|(_, version)| version.as_str())
     }
 
     pub fn group_with_skill(&self, build: &Build, name: &str) -> Option<u32> {
@@ -421,6 +426,12 @@ impl ReduxEngine {
     }
 
     /// The stats of the open build after each change, calculated in parallel. The open build stays as it is.
+    pub fn charm_slots(&self) -> Result<usize> {
+        let swaps = self.swap_base()?;
+        let build = swaps.build();
+        Ok(self.compile(build, self.tree_for_build(build), self.base_attrs_for(build)).charm_slots())
+    }
+
     pub fn numbers_with(&self, changes: &[ItemChange], full_dps: bool) -> Result<Vec<Result<SavedNumbers>>> {
         Ok(self.outputs_with(changes, full_dps)?.into_iter().map(|result| result.map(|(numbers, _)| numbers)).collect())
     }

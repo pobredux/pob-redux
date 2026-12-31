@@ -245,6 +245,7 @@ fn gem((id, row): (String, Fields)) -> GemInfo {
         is_vaal: is_set(&row, "vaalGem"),
         attributes: shares.map(|share| share > 0.0),
         attribute_shares: shares,
+        natural_max_level: number(&row, "naturalMaxLevel").map(|level| level as u32),
         tags: set_names(row.get("tags")).into_iter().collect(),
     }
 }

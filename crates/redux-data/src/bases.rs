@@ -219,6 +219,10 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             def.name = v;
         } else if let Some(v) = extract_str(line, "type = \"") {
             def.item_class = v;
+        } else if line.starts_with("subType = \"") {
+            def.sub_type = extract_str(line, "subType = \"");
+        } else if let Some(tags) = line.strip_prefix("tags = {") {
+            def.tags = tags.split(',').filter_map(|tag| tag.trim().strip_suffix(" = true")).map(str::to_string).collect();
         } else if line.starts_with("req = {") {
             def.req_str = extract_num(line, " str = ").map_or(0, |v| v as u32);
             def.req_level = extract_num(line, " level = ").map_or(0, |v| v as u32);
