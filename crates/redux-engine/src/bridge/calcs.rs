@@ -2,10 +2,10 @@ use redux_calc::CalcedBase;
 use redux_core::{Error, Result};
 use redux_data::{CalcPart, CalcSource};
 use redux_mods::store::{SHIELD_FROM_DEFENCES, SKILL_SOURCES};
-use redux_mods::{BonusScope, EvalContext, ModType, NoopBreakdown, StatId};
+use redux_mods::{BonusScope, EvalContext, InherentBonus, ModType, NoopBreakdown, StatId};
 use serde_json::{json, Value};
 
-use super::breakdown::{is_passive, is_skill, Lists};
+use super::breakdown::{is_passive, Lists};
 use super::number_text::{rounded, Separators, SEPARATORS};
 use super::Handler;
 use crate::derived::FLASK_SOURCES;
@@ -194,6 +194,7 @@ impl Numbers<'_> {
             "ignite" => ["StepIgniteIncreased", "StepIgniteMore"],
             "bleed" => ["StepBleedIncreased", "StepBleedMore"],
             "poison" => ["StepPoisonIncreased", "StepPoisonMore"],
+            "decay" => ["StepDecayIncreased", "StepDecayMore"],
             _ => return None,
         };
         match source.mod_type.as_deref()? {
@@ -218,16 +219,21 @@ impl Numbers<'_> {
             let own: f64 = rows.iter().map(|row| row.value).sum();
             return Some(own + self.unlisted(lists.base, source)?);
         }
-        let mut products: Vec<((&str, bool), f64)> = Vec::new();
+        let bonuses = if source.cfg.as_deref() == Some("weapon2") { &self.actor.off_hand_inherent } else { &self.actor.inherent };
+        let mut products: Vec<((&str, bool, bool), f64)> = Vec::new();
         for row in &rows {
-            let place = (row.name.as_str(), is_skill(row.source));
+            let from_skill = |bonus: &InherentBonus| bonus.scope == BonusScope::Skill && bonus.ty == ModType::More && bonus.value == row.value;
+            let during_calc = row.source == 0 && bonuses.iter().any(from_skill);
+            let one_list = lists.base.mod_db.single_skill_list;
+            let place = (row.name.as_str(), SKILL_SOURCES.contains(&row.source) || during_calc && one_list, during_calc && !one_list);
             let factor = (1.0 + row.value / 100.0).max(0.0);
+            let factor = if row.source == 0 { (factor * 1e9).round() / 1e9 } else { factor };
             match products.iter_mut().find(|(seen, _)| *seen == place) {
                 Some((_, product)) => *product *= factor,
                 None => products.push((place, factor)),
             }
         }
-        let total: f64 = products.iter().map(|(_, product)| (product * 100.0 + 0.5 + 1e-9).floor() / 100.0).product();
+        let total: f64 = products.iter().map(|(_, product)| (product * 100.0 + 0.5).floor() / 100.0).product();
         Some((total * 1e9).round() / 1e9)
     }
 
@@ -240,15 +246,26 @@ impl Numbers<'_> {
             }
         }
         let store = base.mod_db.overlay(&[]);
+        let kinds = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
+        let (as_lightning, as_cold) = (base.stats.added_damage_as_lightning, base.stats.added_damage_as_cold);
+        let gathers = |flag: StatId| store.flag(flag, &context);
+        let gathered = if gathers(as_lightning) { Some("Lightning") } else { gathers(as_cold).then_some("Cold") };
+        let mut names = source.mod_names.clone();
+        if let (Some(into), [name]) = (gathered, &source.mod_names[..]) {
+            let end = &name[name.len() - 3..];
+            names = if name.starts_with(into) { kinds.map(|kind| format!("{kind}{end}")).to_vec() } else { Vec::new() };
+        }
         let mut total = 0.0;
-        for name in &source.mod_names {
+        for name in &names {
             let [stat] = self.engine.stats_named(name)[..] else { return None };
             total += store.sum(ModType::Base, stat, &context, &mut NoopBreakdown);
             let end = usize::from(name.ends_with("Max"));
-            let kinds = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
             if let Some(kind) = kinds.iter().position(|kind| name.strip_prefix(kind).is_some_and(|rest| rest.len() == 3)) {
                 let of_energy_blade = (kind == 1).then_some(["StepBladeMin", "StepBladeMax"][end]).and_then(|name| self.actor.get(name));
                 total += of_energy_blade.unwrap_or(base.skill.blade_added[kind][end]);
+                if kind == 4 {
+                    total += self.actor.get("StepSacrificedLife").unwrap_or(0.0);
+                }
                 if kind == 0 {
                     total += self.actor.get(["StepWeaponPhysicalMin", "StepWeaponPhysicalMax"][end]).unwrap_or(0.0);
                 }

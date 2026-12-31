@@ -2831,7 +2831,11 @@ fn calculate_hand<B: BreakdownSink>(
     let mut pool_damage = [0.0; 5];
     pool_damage[CHAOS] = life * skill.life_as_base_chaos + energy_shield * skill.es_as_base_chaos;
     pool_damage[LIGHT] = (mana * skill.mana_as_base_lightning).ceil();
-    pool_damage[CHAOS] += (life_unreserved * skill.sacrificed_life_as_chaos).floor() * eff;
+    let sacrificed_life = (life_unreserved * skill.sacrificed_life_as_chaos).floor();
+    pool_damage[CHAOS] += sacrificed_life * eff;
+    if B::RECORDS {
+        sink.outputs([("StepSacrificedLife", sacrificed_life)]);
+    }
     if let Some(rule) = &skill.rule {
         let (kind, amount) = rule.added_base(&skill.skill_id, life, mana_unreserved);
         pool_damage[kind] += amount;
@@ -5646,6 +5650,9 @@ fn calculate_hand<B: BreakdownSink>(
             * dot.dps_mult;
         skill_dot_dps += dps;
         if is_decay {
+            if B::RECORDS {
+                sink.outputs([("StepDecayIncreased", inc), ("StepDecayMore", more * dot.dps_mult)]);
+            }
             decay_dps = dps;
         }
     }
@@ -6230,6 +6237,7 @@ fn calculate_hand<B: BreakdownSink>(
         let as_percent = |multiplier: f64| (multiplier - 1.0) * 100.0;
         let more_of = |stat: redux_mods::StatId| store.more(stat, &ctx, &mut NoopBreakdown);
         let sum_of = |stat: redux_mods::StatId| store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown);
+        let crit_by_resist = if store.flag(s.crit_by_overcapped_lightning, &ctx) { lightning_resist_overcap } else { 0.0 };
         sink.inherent([
             (s.life, ModType::Base, r.life_base + r.life_per_level * lvl, "Base"),
             (s.life, ModType::Base, str_life_bonus, "Strength"),
@@ -6243,6 +6251,7 @@ fn calculate_hand<B: BreakdownSink>(
             (s.energy_shield, ModType::Inc, int_es_inc, "Intelligence"),
             (s.energy_shield, ModType::Inc, es_spell_block_inc + es_resist_inc, SHIELD_FROM_DEFENCES),
             (s.crit_chance, ModType::Inc, power_crit_inc, "Base"),
+            (s.crit_chance, ModType::Inc, crit_by_resist, "Overcapped Lightning Resistance"),
             (s.phys_damage_reduction, ModType::Base, end_pdr, "Base"),
             (s.phys_damage_reduction, ModType::Base, adr_pdr, "Adrenaline"),
             (s.ele_damage_reduction, ModType::Base, end_edr, "Base"),

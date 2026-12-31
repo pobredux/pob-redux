@@ -5118,6 +5118,7 @@ pub(crate) fn resolve_main_active_skill(
             let added = life_flask_recovery * (pct / 100.0);
             sk.base_chaos_min += added;
             sk.base_chaos_max += added;
+            sk.blade_added[4] = sk.blade_added[4].map(|listed| listed + added);
         }
     }
     if main_eff.rule_id() == "EssenceDrainPlayer" && chosen_ss == 2 {
