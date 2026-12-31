@@ -1,7 +1,7 @@
 use std::collections::BTreeSet;
 
 use redux_calc::group_skills::{GroupReader, GroupSkill};
-use redux_core::{Build, Gem, Item, Result, SocketGroup};
+use redux_core::{Build, Gem, Item, ItemSet, Result, SocketGroup};
 use redux_data::gem_words::plain_name;
 use redux_data::skills::GrantedEffectDef;
 use redux_mods::{ModFlags, ModType};
@@ -10,6 +10,7 @@ use serde_json::{json, Value};
 use super::gems::{is_generated, Socketed};
 use super::jewels::{names_of, rarity_of};
 use super::nodes::ShownTree;
+use super::companions::CALL_MERCENARY;
 use super::{Answer, Read};
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("get_skills", get_skills)];
@@ -17,7 +18,6 @@ pub(super) const METHODS: &[(&str, Answer)] = &[("get_skills", get_skills)];
 pub(super) const STRENGTH: &str = "^xE05030";
 pub(super) const DEXTERITY: &str = "^x70FF70";
 pub(super) const INTELLIGENCE: &str = "^x7070FF";
-const CALL_MERCENARY: &str = "CallMercenary";
 
 const NORMAL: &str = "^xC8C8C8";
 const SCION: &str = "^xFFF0F0";
@@ -135,6 +135,10 @@ impl<'a> Read<'a> {
 
     fn group_reader<'b>(&'b self, build: &'b Build, lines: &'b [String]) -> GroupReader<'b> {
         GroupReader { build, lines, tree: Some(self.engine.tree_for_build(self.build)), bases: Some(self.engine.bases()), skills: self.engine.skills() }
+    }
+
+    pub(super) fn companion_problem(&self, build: &Build, set: Option<&ItemSet>, effect: &GrantedEffectDef, summon: &GroupSkill) -> Option<&'static str> {
+        self.group_reader(build, &[]).companion_problem(set, effect, summon)
     }
 
     pub(super) fn shown_skills(&self, build: &Build, index: usize, group: &SocketGroup) -> Vec<GroupSkill> {

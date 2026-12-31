@@ -14,6 +14,30 @@ pub(crate) fn text_of(path: &Path) -> Result<String> {
     std::fs::read_to_string(path).map_err(|e| Error::InvalidPack(format!("{}: {e}", path.display())))
 }
 
+/// A type of Mercenary with the skills it can use.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct MercenaryKind {
+    pub id: String,
+    pub name: String,
+    pub skills: Vec<String>,
+    pub primary_skills: Vec<String>,
+}
+
+fn mercenary_rows(root: &Path) -> Result<Vec<LuaTable>> {
+    let file = root.join("Data/MercenaryBuilds.lua");
+    let builds = if file.is_file() { LuaLiteral::table_after(&text_of(&file)?, "\nreturn ").unwrap_or_default() } else { LuaTable::default() };
+    Ok(builds.list.iter().filter_map(LuaLiteral::as_table).cloned().collect())
+}
+
+impl MercenaryKind {
+    pub fn read_pob(root: &Path) -> Result<Vec<Self>> {
+        let texts = |own: &LuaTable, name: &str| own.table(name).into_iter().flat_map(|own| own.texts()).map(str::to_string).collect();
+        let text = |own: &LuaTable, name: &str| own.text(name).unwrap_or_default().to_string();
+        let kind = |own: LuaTable| Self { id: text(&own, "id"), name: text(&own, "name"), skills: texts(&own, "skills"), primary_skills: texts(&own, "primarySkills") };
+        Ok(mercenary_rows(root)?.into_iter().map(kind).collect())
+    }
+}
+
 /// Modifier lines that calculations read in part or not at all.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct UnreadLines {
@@ -451,8 +475,7 @@ impl<'a> Facts<'a> {
             "data.mapMods.Prefix" => self.list("Data/ModMap.lua", "\tPrefix ="),
             "data.mapMods.Suffix" => self.list("Data/ModMap.lua", "\tSuffix ="),
             "mercenaryBuildList" => {
-                let builds = LuaLiteral::table_after(&text_of(&self.root.join("Data/MercenaryBuilds.lua"))?, "\nreturn ").unwrap_or_default();
-                let rows = builds.list.iter().filter_map(LuaLiteral::as_table).map(|own| json!({ "val": own.text("id"), "label": own.text("name") }));
+                let rows = mercenary_rows(&self.root)?.into_iter().map(|own| json!({ "val": own.text("id"), "label": own.text("name") }));
                 Ok(Some(std::iter::once(json!({ "val": "NONE", "label": "None" })).chain(rows).collect()))
             }
             "data.enemyIsBossTooltip" => {

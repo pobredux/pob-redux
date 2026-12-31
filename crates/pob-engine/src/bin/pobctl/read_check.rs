@@ -106,6 +106,7 @@ fn session_of(pob: &Value) -> Session {
         checkpoint_scope: pob["checkpointScope"].clone(),
         unsaved: pob["unsaved"] == true,
         findings_rev: pob["findingsRev"].as_u64().unwrap_or_default(),
+        companion_set: None,
     }
 }
 

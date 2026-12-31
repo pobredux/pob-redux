@@ -3,24 +3,9 @@ use serde_json::Value;
 
 use super::sets::Kind;
 use super::{failed, whole, Method, Session};
+use crate::reads::{squire_takes, worn_key, SQUIRE_SLOTS};
 
 pub(super) const METHODS: &[(&str, Method)] = &[("set_squire_item", set_squire_item)];
-
-const SQUIRE_SLOTS: [&str; 6] = ["Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots"];
-
-const MELEE: [&str; 12] = [
-    "Claw", "Dagger", "Spear", "Flail", "Quarterstaff", "One Hand Axe", "One Hand Mace", "One Hand Sword", "Thrusting One Hand Sword", "Two Hand Axe",
-    "Two Hand Mace", "Two Hand Sword",
-];
-
-fn squire_key(set: &ItemSet, slot: &str) -> String {
-    let ending = match set.weapon_set {
-        2 => " Swap",
-        3 => " Set 3",
-        _ => "",
-    };
-    if slot.starts_with("Weapon") { format!("{slot}{ending}") } else { slot.into() }
-}
 
 fn set_squire_item(session: &mut Session, params: &Value) -> Result<Value> {
     let slot = SQUIRE_SLOTS.into_iter().find(|slot| params["slot"] == *slot);
@@ -48,13 +33,13 @@ fn set_squire_item(session: &mut Session, params: &Value) -> Result<Value> {
         let Some(set) = own.build.item_sets.iter_mut().find(|own| own.id == set) else { return Ok(()) };
         if id != 0 {
             for name in SQUIRE_SLOTS {
-                let key = squire_key(set, name);
+                let key = worn_key(set, name);
                 if set.slots.get(&key) == Some(&id) {
                     set.slots.remove(&key);
                 }
             }
         }
-        let key = squire_key(set, slot);
+        let key = worn_key(set, slot);
         if id == 0 { set.slots.remove(&key) } else { set.slots.insert(key, id) };
         Ok(())
     })?;
@@ -64,7 +49,7 @@ fn set_squire_item(session: &mut Session, params: &Value) -> Result<Value> {
 /// What a session knows of the item set that a hired Mercenary or a Squire wears.
 #[derive(Clone, Default)]
 pub(super) struct Companion {
-    set: Option<u32>,
+    pub(super) set: Option<u32>,
     made: Option<u32>,
     known: bool,
 }
@@ -82,15 +67,11 @@ fn calls(build: &mut Build) -> impl Iterator<Item = &mut Gem> {
 impl Session {
     fn squire_takes(&self, item: &Item, slot: &str) -> bool {
         let Some(base) = self.engine.bases().for_item(item) else { return false };
-        match slot {
-            "Weapon 2" if base.tags.iter().any(|tag| tag == "shield") => true,
-            "Weapon 1" | "Weapon 2" => MELEE.contains(&base.item_class.as_str()),
-            _ => base.item_class == slot,
-        }
+        squire_takes(&base.item_class, base.tags.iter().any(|tag| tag == "shield"), slot)
     }
 
     /// The sets that a character wears, now or in another loadout.
-    fn character_sets(&self) -> Vec<u32> {
+    pub(super) fn character_sets(&self) -> Vec<u32> {
         let mut used = vec![self.build.active_item_set];
         if self.build.specs.len() > 1 {
             used.extend(self.wanted().iter().filter_map(|uses| uses[Kind::Items as usize]));
@@ -130,10 +111,19 @@ impl Session {
         if let Some(own) = own {
             return own;
         }
+        let id = self.add_companion_set(title.into());
+        self.companion.made = Some(id);
+        id
+    }
+
+    pub(super) fn dress_every_call(&mut self, set: u32) {
+        calls(&mut self.build).for_each(|gem| gem.skill_minion_item_set = Some(set));
+    }
+
+    pub(super) fn add_companion_set(&mut self, title: String) -> u32 {
         let want = self.wanted();
         let id = (1..).find(|id| self.build.item_sets.iter().all(|set| set.id != *id)).unwrap_or(1);
-        self.build.item_sets.push(ItemSet { id, title: title.into(), ..super::gear::empty_set(self.build.game) });
-        self.companion.made = Some(id);
+        self.build.item_sets.push(ItemSet { id, title, ..super::gear::empty_set(self.build.game) });
         self.keep(&want, false);
         id
     }

@@ -11,7 +11,7 @@ use crate::skill_eval::{ExposureSource, GUARD_SKILLS, config_checked, config_cho
 
 const MERCENARY_LEVEL: u32 = 84;
 
-pub(crate) fn mercenary_level(build: &Build) -> u32 {
+pub fn mercenary_level(build: &Build) -> u32 {
     config_number(build, "mercenaryLevel").map_or(MERCENARY_LEVEL, |level| level as u32).clamp(1, 100)
 }
 

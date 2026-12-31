@@ -527,7 +527,11 @@ fn add_warnings(read: &Read, build: &Build, panel: &Panel, groups: &Groups, out:
     for line in read.item_warnings(build, panel, groups)? {
         out.warn(line);
     }
-    add_point_warnings(read, out)
+    add_point_warnings(read, out)?;
+    for line in read.mercenary_warnings(groups)? {
+        out.warn(line);
+    }
+    Ok(())
 }
 
 /// The warnings of the sidebar.

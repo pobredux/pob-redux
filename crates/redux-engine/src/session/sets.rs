@@ -833,6 +833,12 @@ impl Session {
             let last = shared.and_then(|tag| (0..self.build.specs.len()).rev().find(|&index| tags(self.tree_title(index)).contains(&tag)));
             return Ok(last.unwrap_or(*index));
         }
+        // The list writes the tree's version before the name only while every kind has a single set.
+        let unlabelled = name.strip_prefix('[').and_then(|rest| rest.split_once(']')).map(|(_, rest)| rest.trim_start());
+        let is_older = |index: usize| self.build.specs[index].tree_version.as_deref().is_some_and(|version| Some(version) != self.engine.latest_tree_version());
+        if let Some((_, index)) = names.iter().find(|(own, index)| Some(own.as_str()) == unlabelled && is_older(*index)) {
+            return Ok(*index);
+        }
         let mut close = names.iter().filter(|(own, _)| bare(Some(own)) == name);
         match (close.next(), close.next()) {
             (Some((_, index)), None) => Ok(*index),

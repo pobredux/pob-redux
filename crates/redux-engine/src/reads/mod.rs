@@ -7,6 +7,7 @@ mod calcs_tab;
 mod loadouts;
 mod clusters;
 mod codes;
+mod companions;
 mod comparison;
 mod config_options;
 mod config_visibility;
@@ -49,7 +50,7 @@ use redux_data::line_uses::LineUses;
 use redux_data::monster_words::MonsterWords;
 use redux_data::sidebar_words::SidebarWords;
 use redux_items::data::ItemData;
-use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
+use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, MercenaryKind, PassiveMods, UnreadLines};
 use rustc_hash::FxHashMap;
 use serde_json::Value;
 
@@ -67,6 +68,8 @@ pub struct Session {
     pub checkpoint_scope: Value,
     pub unsaved: bool,
     pub findings_rev: u64,
+    /// The item set that the Squire or the Mercenary last wore.
+    pub companion_set: Option<u32>,
 }
 
 pub(crate) struct Read<'a> {
@@ -80,6 +83,7 @@ pub(crate) struct Read<'a> {
 /// Modifiers these commands count, which calculations do not need.
 pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "ExtraPoints", "MaxLineageCount", "PassivePointsToWeaponSetPoints", "SkillSlots"];
 
+pub(crate) use companions::{bench_wearing, squire_takes, why_not_worn, worn_key, CALL_MERCENARY, SQUIRE_SLOTS};
 pub(crate) use gem_tooltip::without_colours;
 pub(crate) use items::STATS as ITEM_STATS;
 pub(crate) use keystones::STATS as KEYSTONE_STATS;
@@ -87,7 +91,7 @@ pub use items::{compare_models, ItemState, ModelComparison, ModelDifference};
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS, host::METHODS, calcs_tab::METHODS, rewards::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS, host::METHODS, calcs_tab::METHODS, rewards::METHODS, companions::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)
@@ -115,6 +119,7 @@ pub(crate) struct Words {
     monsters: OnceLock<MonsterWords>,
     sidebar: OnceLock<SidebarWords>,
     items: OnceLock<ItemData>,
+    mercenaries: OnceLock<Vec<MercenaryKind>>,
     read_items: Mutex<FxHashMap<String, Option<Arc<redux_items::item::Item>>>>,
 }
 
@@ -136,6 +141,10 @@ impl Words {
 
     pub(crate) fn config(&self) -> Result<&ConfigWords> {
         filled(&self.config, self.source.as_ref(), WordsSource::config)
+    }
+
+    pub(crate) fn mercenaries(&self) -> Result<&Vec<MercenaryKind>> {
+        filled(&self.mercenaries, self.source.as_ref(), WordsSource::mercenaries)
     }
 
     fn monsters(&self) -> Result<&MonsterWords> {

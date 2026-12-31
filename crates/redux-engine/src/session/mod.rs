@@ -8,6 +8,7 @@ mod gear;
 mod gem_sheet;
 pub(crate) use gem_sheet::named_gem;
 mod items;
+mod mercenary;
 mod merge;
 mod options;
 mod party;
@@ -16,6 +17,7 @@ pub(crate) mod progress;
 mod restore;
 mod rewards;
 mod sets;
+mod shared;
 mod shown;
 mod skills;
 mod trace;
@@ -36,7 +38,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS, restore::METHODS, options::METHODS, rewards::METHODS, shown::METHODS, trace::METHODS, mercenary::METHODS, shared::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -61,6 +63,7 @@ pub struct Session {
     /// The charm slots each item set last had.
     charm_limits: rustc_hash::FxHashMap<u32, u32>,
     options: options::AppOptions,
+    shared: Vec<redux_items::item::Item>,
     undo: Vec<Build>,
     redo: Vec<Build>,
 }
@@ -108,6 +111,7 @@ impl Session {
             charm_limits: Default::default(),
             companion: Default::default(),
             options: Default::default(),
+            shared: Vec::new(),
             undo: Vec::new(),
             redo: Vec::new(),
         };
@@ -156,6 +160,7 @@ impl Session {
             checkpoint_scope: self.root.into(),
             unsaved: self.unsaved,
             findings_rev: self.findings_rev,
+            companion_set: self.companion.set,
         }
     }
 
