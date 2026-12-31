@@ -12,6 +12,7 @@ mod bases;
 mod edit;
 mod lists;
 mod modifiers;
+mod compare;
 mod others;
 mod regex_pool;
 mod runes;
@@ -22,6 +23,7 @@ mod variants;
 
 pub use tooltip::{Tooltip, TooltipLine};
 pub use edit::{answer, Answer, Change};
+pub use compare::{Calculation, Outcome, Total, Trial};
 pub use others::{answer_beside, answer_shared, SharedChange};
 pub use runes::{body_rune_fits, body_rune_text};
 

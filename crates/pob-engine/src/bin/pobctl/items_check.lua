@@ -60,6 +60,7 @@ if known ~= spec.treeVersion then
 end
 local held = B.get_squire and slots and select(2, pcall(B.get_squire))
 out.squire = type(held) == "table" and type(held.itemSet) == "table" and held.itemSet.id or false
+out.spec = build.treeTab.activeSpec
 out.level = build.characterLevel or 1
 local o = build.calcsTab and build.calcsTab.mainOutput
 if o then out.attributes = list({ o.Str or 0, o.Dex or 0, o.Int or 0 }) end

@@ -37,7 +37,7 @@ fn names(lines: &[ModLine]) -> Val {
             .mods()
             .iter()
             .map(|m| match &m.value {
-                Val::Num(n) => format!("{}={}", m.name, redux_items::number::text((n * 1e8).round() / 1e8)),
+                Val::Num(n) => format!("{}={}", m.name, redux_items::number::text(format!("{n:.7e}").parse().unwrap_or(*n))),
                 Val::Bool(_) => format!("{}=boolean", m.name),
                 Val::Str(_) => format!("{}=string", m.name),
                 Val::Nil => format!("{}=nil", m.name),

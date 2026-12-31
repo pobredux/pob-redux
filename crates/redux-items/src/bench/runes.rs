@@ -177,7 +177,7 @@ pub fn body_rune_text(data: &ItemData, slot: &str, rune: &str) -> Option<Value> 
         if found.level > 1.0 {
             lines.push(line(14, format!("^7Requires: Level {}", found.level.trunc())));
         }
-        lines.extend(found.lines.iter().filter(|l| !l.starts_with("Bonded:")).map(|l| line(14, format!("^x8888FF{l}^7"))));
+        lines.extend(found.lines.iter().filter(|l| !l.starts_with("Bonded:")).map(|l| line(14, format!("^x8888FF{l}"))));
     }
     Some(json!({ "lines": lines, "header": null, "runic": false, "uniqueGem": false }))
 }

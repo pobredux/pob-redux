@@ -61,7 +61,7 @@ pub fn answer(data: &ItemData, bench: &Bench, method: &str, params: &Value) -> O
         "item_raw" => bench.held(params).map(|i| json!({ "raw": i.text(data) })),
         "item_prepare_preview" => bench.prepare(data, params),
         "body_runes" => Ok(runes::body_runes(data, bench)),
-        "item_tooltip" => bench.tooltip_row(data, params),
+        "item_tooltip" => bench.tooltip_row(data, params, None),
         "craft_bases" => bench.craft_bases(data, params),
         "list_bases" => bench.list_bases(data, params),
         "list_affixes" => bench.list_affixes(data, params),

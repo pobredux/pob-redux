@@ -123,7 +123,7 @@ impl<'de> Visitor<'de> for ValVisitor {
     }
 
     fn visit_f64<E>(self, v: f64) -> Result<Val, E> {
-        Ok(Val::Num(v))
+        Ok(Val::Num(if v >= 1e308 { f64::INFINITY } else { v }))
     }
 
     fn visit_str<E>(self, v: &str) -> Result<Val, E> {

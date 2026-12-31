@@ -1,5 +1,6 @@
 use serde_json::{json, Value};
 
+use super::compare::Calculation;
 use super::{lists, Bench, Slot};
 use crate::data::ItemData;
 use crate::item::{flag, Item, ModLine, Stats};
@@ -21,7 +22,7 @@ const SOURCE: &str = "^x88FFFF";
 const CRAFTED: &str = "^xB8DAF1";
 const FRACTURED: &str = "^xA29160";
 const UNSUPPORTED: &str = "^xF05050";
-const TIP: &str = "^x80A080";
+pub(super) const TIP: &str = "^x80A080";
 const STRENGTH: &str = "^xE05030";
 const DEXTERITY: &str = "^x70FF70";
 const INTELLIGENCE: &str = "^x7070FF";
@@ -135,7 +136,7 @@ impl Tooltip {
     }
 }
 
-fn rarity_colour(rarity: &str) -> &'static str {
+pub(super) fn rarity_colour(rarity: &str) -> &'static str {
     match rarity {
         "MAGIC" => MAGIC,
         "RARE" => "^xFFFF77",
@@ -161,7 +162,7 @@ fn needed(value: f64, base: Option<f64>, limit: f64) -> &'static str {
     }
 }
 
-fn whole(value: f64) -> String {
+pub(super) fn whole(value: f64) -> String {
     format!("{}", value.trunc() as i64)
 }
 
@@ -175,7 +176,7 @@ fn plain_base_name(name: &str) -> String {
     gsub(name, " %(.+%)", "").into_owned()
 }
 
-fn stat(stats: &Stats, key: &str) -> Option<f64> {
+pub(super) fn stat(stats: &Stats, key: &str) -> Option<f64> {
     stats.get(key).and_then(Val::as_num)
 }
 
@@ -553,13 +554,17 @@ impl Bench {
         out.separate(10.0);
     }
 
-    pub(super) fn tooltip_row(&self, data: &ItemData, params: &Value) -> Result<Value, String> {
-        if params["statDifferences"] != false {
+    /// The answer to `item_tooltip`; without a calculation only for a tooltip that has no comparison.
+    pub fn tooltip_row(&self, data: &ItemData, params: &Value, calc: Option<&dyn Calculation>) -> Result<Value, String> {
+        let compared = params["statDifferences"] != false;
+        if compared && calc.is_none() {
             return Err("the comparison lines of an item tooltip need the calculation".into());
         }
+        let mut own = None;
         let made;
         let (item, stored) = if !params["itemId"].is_null() {
             let id = super::as_number(&params["itemId"]).map(|id| id as i64);
+            own = id;
             (id.and_then(|id| self.items.get(&id)).ok_or_else(|| format!("unknown item id {}", super::as_text(&params["itemId"]).unwrap_or_default()))?, false)
         } else if !params["db"].is_null() && !params["name"].is_null() {
             (lists::named(data, params).map_err(|_| format!("unknown database item {}", super::as_text(&params["name"]).unwrap_or_default()))?, true)
@@ -572,7 +577,9 @@ impl Bench {
         };
         let slot = super::as_text(&params["slotName"]).and_then(|name| self.slot(&name));
         let mut out = self.tooltip(data, item, slot, stored && params["dbMode"] != false);
-        if item.base.is_some() {
+        if let Some(calc) = calc.filter(|_| compared) {
+            self.add_comparison(data, &mut out, item, own, slot, calc)?;
+        } else if item.base.is_some() {
             out.separate(14.0);
             out.add(14.0, format!("{TIP}Tip: Press Ctrl+D in the Items tab to enable the display of stat differences."), None);
         }

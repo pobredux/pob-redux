@@ -286,6 +286,9 @@ enum Cmd {
         /// At most this many items of a build.
         #[arg(long, default_value_t = usize::MAX)]
         items: usize,
+        /// How many worn items of a build also get the tooltip that compares them.
+        #[arg(long, default_value_t = 2)]
+        compared: usize,
         #[arg(long, default_value_t = 1)]
         seed: u64,
         /// The unique, rare and base lists instead of builds.
@@ -2005,9 +2008,9 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(route_check::run(cfg, index.clone(), ids.clone(), *limit, *jobs))
         }
-        Cmd::ItemsCheck { index, ids, limit, jobs, edits, items, seed, lists, shown } => {
+        Cmd::ItemsCheck { index, ids, limit, jobs, edits, items, compared, seed, lists, shown } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
-            let opts = items_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, edits: *edits, items: *items, seed: *seed, lists: *lists, shown: *shown };
+            let opts = items_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, edits: *edits, items: *items, compared: *compared, seed: *seed, lists: *lists, shown: *shown };
             Some(items_check::run(cfg, opts))
         }
         Cmd::EditTiming { index, ids, limit, rounds } => {

@@ -112,7 +112,10 @@ end
 for _, list in pairs(data.uniques) do
 	for _, raw in pairs(list) do for line in raw:gmatch("[^\r\n]+") do addRanged(line:gsub("^%s+", "")) end end
 end
-for line in pairs(data.modScalability) do addLine((line:gsub("#", "10"))) end
+for text in pairs(data.modScalability) do
+	addLine((text:gsub("#", "10")))
+	for line in text:gmatch("[^\n]+") do addLine((line:gsub("#", "10"))) end
+end
 local function addAll(t)
 	for _, v in pairs(t) do
 		if type(v) == "table" then addAll(v) elseif type(v) == "string" and v:find(" ") then addRanged(v) end
@@ -128,6 +131,21 @@ local function upvalue(f, name, depth)
 		if found then return found end
 	end
 end
+local function shared(name)
+	for _, v in pairs(tables.specialModList) do
+		local found = type(v) == "function" and upvalue(v, name, 1)
+		if found then return found end
+	end
+	return {}
+end
+for name in pairs(shared("gemIdLookup")) do
+	for _, before in ipairs(IS_POE2 and { "Grants Skill: Level 10 ", "Grants Skill: " } or { "Grants Level 10 ", "Grants " }) do
+		addLine(before .. name)
+		if not IS_POE2 then addLine(before .. name .. " Skill") end
+	end
+	addLine("Socketed Gems are Supported by Level 10 " .. name)
+end
+local function complete(pattern) return pattern:find("^%^?grants ") or pattern:find("supported by level", 1, true) end
 local conquerors = {}
 for _, v in pairs(tables.specialModList) do
 	conquerors = type(v) == "function" and upvalue(v, "conquerorList", 1) or conquerors
@@ -322,6 +340,17 @@ local function encodeList(list, listName)
 				if t then
 					if not entry.default then entry.default = generalise(t, s.caps) end
 					if s.key ~= "" then entry.by[s.key] = t end
+				end
+			end
+			for _, s in ipairs(rec.samples) do
+				if s.key ~= "" and complete(pattern) then
+					local caps = {}
+					for i, c in pairs(s.caps) do caps[i] = type(c) == "string" and not tonumber(c) and "zqxv" or c end
+					local ok, unknown = callWith(rec, caps)
+					if ok and (unknown[1] == nil or type(unknown[1]) == "table" and next(unknown[1]) == nil) then
+						entry.default = { r = unknown[1], x = unknown[2] }
+					end
+					break
 				end
 			end
 			if not entry.default then

@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use pob_engine::{EngineConfig, EngineHandle, Error};
-use redux_items::bench::{answer, answer_beside, answer_shared, body_rune_text, Answer, Bench, Facts, Passive, Slot, Socket, WeaponRules};
+use redux_items::bench::{answer, answer_beside, answer_shared, body_rune_text, Answer, Bench, Calculation, Facts, Outcome, Total, Trial, Passive, Slot, Socket, WeaponRules};
 use redux_items::data::{Game, ItemData};
 use redux_items::item::Item;
 use redux_items::load::{SavedItem, SavedPart};
@@ -14,6 +14,7 @@ pub struct Opts {
     pub index: PathBuf,
     pub ids: Vec<String>,
     pub limit: Option<usize>,
+    pub compared: usize,
     pub jobs: usize,
     pub edits: usize,
     pub items: usize,
@@ -81,7 +82,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                     Err(e) => return tally.lock().unwrap().differences.push(e),
                 };
                 engine.call("item_db_list", json!({ "limit": 1 })).ok();
-                let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0, beside: None, stonefist: false };
+                let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0, beside: None, spec: Value::Null, stonefist: false };
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let id = stage["id"].as_str().unwrap_or("?");
                     check.wrong = 0;
@@ -124,7 +125,8 @@ struct Check<'a> {
     o: &'a Opts,
     tree: Tree,
     wrong: usize,
-    beside: Option<(PathBuf, Bench)>,
+    beside: Option<(PathBuf, Value, Bench)>,
+    spec: Value,
     stonefist: bool,
 }
 
@@ -151,7 +153,67 @@ fn saved(row: &Value) -> SavedItem {
     out
 }
 
+/// PoB's own numbers for one item, so that only the text of a comparison is compared.
+struct Seen(Value);
+
+impl Calculation for Seen {
+    fn total(&self, kind: Total, name: &str) -> f64 {
+        let key = match kind {
+            Total::Base => "base",
+            Total::Increased => "inc",
+            Total::More => "more",
+        };
+        self.0[key][name].as_f64().unwrap_or(f64::NAN)
+    }
+
+    fn flag(&self, name: &str) -> bool {
+        self.0["flags"][name] == true
+    }
+
+    fn stat(&self, name: &str) -> f64 {
+        self.0["stats"][name].as_f64().unwrap_or(f64::NAN)
+    }
+
+    fn always_full_life(&self) -> bool {
+        self.0["fullLife"] == true
+    }
+
+    fn active(&self, _: &Item) -> bool {
+        self.0["active"] == true
+    }
+
+    fn with(&self, change: Trial) -> Result<Outcome, String> {
+        let row = match change {
+            Trial::Worn { slot, .. } => &self.0["slots"][&slot.name],
+            Trial::Switched(_) => &self.0["switched"],
+        };
+        if row.is_null() {
+            return Err("PoB does not compare this slot".into());
+        }
+        let number = |key: &str| row[key].as_f64();
+        let minion = row["minion"].is_array().then(|| texts(&row["minion"]));
+        Ok(Outcome { full_dps: number("full"), combined_dps: number("combined"), effective_life: number("ehp"), minion, player: texts(&row["player"]) })
+    }
+}
+
 impl Check<'_> {
+    /// Item tooltips with their comparison, in one slot and in every slot that takes the item.
+    fn compared(&mut self, bench: &Bench, id: &str, slot: &Slot) -> Result<(), Error> {
+        for only in [Some(&slot.name), None] {
+            let name = only.map_or("nil".into(), |name| format!("{name:?}"));
+            let call = format!("return (function(...)\n{}\nend)({}, {name})", include_str!("items_compare.lua"), slot.item);
+            let calc = Seen(self.engine.eval(&call)?);
+            let mut params = json!({ "itemId": slot.item, "statDifferences": true });
+            if let Some(name) = only {
+                params["slotName"] = name.as_str().into();
+            }
+            let native = Some(bench.tooltip_row(self.data, &params, Some(&calc)).map(Answer::from));
+            let name = if self.stonefist { "item_tooltip stonefist" } else { "item_tooltip compared" };
+            self.settle(id, "item_tooltip", native, name, &params, &params);
+        }
+        Ok(())
+    }
+
     fn bench(&mut self, path: &Path) -> Result<Bench, Error> {
         let data = self.data;
         let call = format!("return (function(...)\n{}\nend)({}, [==[{}]==])", include_str!("items_check.lua"), self.tree.version, path.to_string_lossy());
@@ -184,6 +246,7 @@ impl Check<'_> {
             radius_attributes: seen["radius"].as_array().into_iter().flatten().map(|r| ((count(&r[0]) as i64, count(&r[1]) as u32), [count(&r[2]), count(&r[3]), count(&r[4])])).collect(),
         };
         self.stonefist = seen["stonefist"] == true;
+        self.spec = seen["spec"].clone();
         let sockets: BTreeMap<u32, Socket> = seen["sockets"]
             .as_array()
             .into_iter()
@@ -256,6 +319,11 @@ impl Check<'_> {
             self.ask(&bench, id, "item_detail", &json!({ "slot": slot.name }));
             self.tooltip(&bench, id, &json!({ "itemId": slot.item, "slotName": slot.name }));
         }
+        let worn: Vec<&Slot> = bench.slots.iter().filter(|s| bench.items.contains_key(&s.item)).collect();
+        let first = id.bytes().map(usize::from).sum::<usize>();
+        for at in 0..self.o.compared.min(worn.len()) {
+            self.compared(&bench, id, worn[(first + at * worn.len() / self.o.compared) % worn.len()])?;
+        }
         self.beside(&bench, id)?;
         let mut count = 0;
         for item_id in bench.order.clone() {
@@ -275,7 +343,7 @@ impl Check<'_> {
             let slot = &bench.slots[random.below(bench.slots.len())].name;
             self.ask(&bench, id, "item_regex_pool", &json!({ "slot": slot }));
         }
-        self.beside = Some((path, bench));
+        self.beside = Some((path, self.spec.take(), bench));
         Ok(())
     }
 
@@ -304,12 +372,12 @@ impl Check<'_> {
             shared.remove(0);
             self.settle(id, "remove_shared_item", native, "remove_shared_item", &params, &params);
         }
-        let Some((path, theirs)) = self.beside.take() else {
+        let Some((path, spec, theirs)) = self.beside.take() else {
             return Ok(());
         };
         self.engine.call("compare_clear", Value::Null)?;
         self.engine.call("compare_add", json!({ "path": path }))?;
-        self.engine.call("compare_set_loadout", json!({ "itemSet": theirs.item_set }))?;
+        self.engine.call("compare_set_loadout", json!({ "spec": spec, "itemSet": theirs.item_set }))?;
         for different in [false, true] {
             let params = json!({ "onlyDifferences": different });
             let native = answer_beside(self.data, bench, Some(&theirs), "compare_items", &params);
