@@ -177,6 +177,7 @@ impl Session {
         redux_calc::after_edit(build, &mut calcs_group, self.refit, tree, bases, self.engine.skills());
         set_calcs_group(build, calcs_group);
         calcs::settle_minions(build, self.engine.skills());
+        calcs::settle_main_choice(build, self.engine.skills());
         calcs::follow_main_view(build);
         calcs::show_gods(build);
         tree::drop_lost_choices(build, before, tree);

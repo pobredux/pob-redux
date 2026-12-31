@@ -46,10 +46,26 @@ impl Session {
         sockets.sort_unstable();
         let jewel = |(node, id): (u32, u32)| {
             let item = self.build.items.get(&id)?;
+            let title = Some(&item.name).filter(|name| **name != item.base_name);
             let base = Some(item.base_name.clone()).filter(|name| !name.is_empty());
-            Some(json!({ "nodeId": node, "itemId": id, "name": item.name, "baseName": base, "rarity": format!("{:?}", item.rarity).to_uppercase(), "radiusLabel": item.radius }))
+            Some(json!({ "nodeId": node, "itemId": id, "name": redux_calc::shown_name(item), "title": title, "baseName": base, "rarity": format!("{:?}", item.rarity).to_uppercase(), "radiusLabel": item.radius }))
         };
         let sockets: Vec<Value> = sockets.into_iter().filter_map(jewel).collect();
+        let names = |line: &str| {
+            let name = line.trim().strip_prefix("Allocates ")?;
+            tree.notable_by_name(name).or_else(|| tree.ascendancy_notable_by_name(name)).map(|node| node.id)
+        };
+        let worn = self.build.equipped_items().into_iter().map(|(slot, item)| (Some(slot), item)).chain(self.build.active_jewels().into_iter().map(|(_, item)| (None, item)));
+        let mut granted: Vec<(u32, Value)> = Vec::new();
+        for (slot, item) in worn {
+            for id in item.all_mod_lines().filter_map(|line| names(&line.text)) {
+                if granted.iter().all(|(own, _)| *own != id) {
+                    granted.push((id, json!({ "id": id, "source": item.name, "rarity": format!("{:?}", item.rarity).to_uppercase(), "slot": slot })));
+                }
+            }
+        }
+        granted.sort_by_key(|(id, _)| *id);
+        let granted: Vec<Value> = granted.into_iter().map(|(_, view)| view).collect();
         let (points, extra) = (self.active_points(), self.extra_points());
         let class = self.class_names(self.active_spec_index());
         let [quest_low, quest_high, extra_low, extra_high] = self.quest_points(&extra);
@@ -64,6 +80,7 @@ impl Session {
             "ascendClassName": or_null(ascended),
             "allocatedNodes": sorted(&spec.allocated),
             "allocatedNodeCount": spec.allocated.len(),
+            "grantedNodes": granted,
             "weaponSet1Nodes": sorted(&spec.weapon_set_nodes[0]),
             "weaponSet2Nodes": sorted(&spec.weapon_set_nodes[1]),
             "weaponSet3Nodes": sorted(&spec.weapon_set_nodes[2]),

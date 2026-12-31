@@ -368,7 +368,7 @@ impl Session {
                 "slot": slot.name,
                 "label": label,
                 "itemId": id,
-                "itemName": item.map(|item| &item.name),
+                "itemName": item.map(redux_calc::shown_name),
                 "itemRarity": item.map(|item| format!("{:?}", item.rarity).to_uppercase()),
                 "nodeId": slot.node,
                 "weaponSet": slot.weapon_set,

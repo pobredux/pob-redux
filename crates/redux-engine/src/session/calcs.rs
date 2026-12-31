@@ -45,6 +45,20 @@ pub(super) fn settle_minions(build: &mut Build, skills: &SkillDatabase) {
     }
 }
 
+/// The main group cannot keep a skill it lost.
+pub(super) fn settle_main_choice(build: &mut Build, skills: &SkillDatabase) {
+    let (active, main) = (build.active_skill_set, build.main_group_index());
+    let Some(group) = build.skill_sets.iter_mut().find(|set| set.id == active).and_then(|set| set.groups.get_mut(main)) else { return };
+    let last = redux_calc::active_skills_of(group, skills).len() as u32;
+    if last == 0 || group.main_active_skill <= last {
+        return;
+    }
+    group.main_active_skill = last;
+    for (_, value) in group.unread.attrs.iter_mut().filter(|(name, _)| name == CALCS_SKILL) {
+        *value = last.to_string();
+    }
+}
+
 /// The Calcs tab shows the choices of the main view. Only its group and skill can differ.
 pub(super) fn follow_main_view(build: &mut Build) {
     let active = build.active_skill_set;

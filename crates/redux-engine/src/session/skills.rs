@@ -347,7 +347,7 @@ impl Session {
             "index": index + 1,
             "nameSpec": gem.name_spec,
             "name": info.map(|info| info.name.as_str()).or(Some(gem.name_spec.as_str()).filter(|name| !name.is_empty())).or(effect.map(|effect| effect.name.as_str())),
-            "gemId": info.filter(|_| !gem.gem_id.is_empty()).map(|info| &info.id),
+            "gemId": info.filter(|_| !generated && !gem.gem_id.is_empty()).map(|info| &info.id),
             "skillId": Some(&gem.skill_id).filter(|id| !id.is_empty()),
             "level": gem.level,
             "levelCap": null,
@@ -369,7 +369,7 @@ impl Session {
 
     fn granted_by(&self, group: &SocketGroup) -> Value {
         let Some(source) = &group.source else { return Value::Null };
-        let item = |id: u32| self.build.items.get(&id).map(|item| item.name.clone());
+        let item = |id: u32| self.build.items.get(&id).map(redux_calc::shown_name);
         if source == "Default Attack" {
             let weapon = group.slot.as_deref().and_then(|slot| self.build.active_item_set_ref()?.slots.get(slot)).and_then(|&id| item(id));
             let title = weapon.map(|name| name.split(", ").next().unwrap_or_default().to_string());
@@ -470,7 +470,7 @@ impl Session {
             }
         }
         let (sets, active) = self.skill_set_list();
-        let item_in = |slot: &str| self.build.active_item_set_ref().and_then(|set| self.build.items.get(set.slots.get(slot)?)).map(|item| &item.name);
+        let item_in = |slot: &str| self.build.active_item_set_ref().and_then(|set| self.build.items.get(set.slots.get(slot)?)).map(redux_calc::shown_name);
         let slots = (self.game() == Game::Poe1).then(|| SLOTS_WITH_GEMS.map(|(slot, label)| json!({ "slot": slot, "label": label, "item": item_in(slot) })));
         json!({
             "socketGroups": answer,

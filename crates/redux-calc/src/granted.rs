@@ -111,7 +111,8 @@ pub fn adds_weapon_set(line: &str) -> bool {
     line.to_ascii_lowercase().contains("gain an additional weapon set")
 }
 
-fn shown_name(item: &Item) -> String {
+/// The full name of an item: its title and its base.
+pub fn shown_name(item: &Item) -> String {
     if item.name == item.base_name {
         return item.name.clone();
     }
@@ -447,11 +448,11 @@ fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: O
         }
         fits.extend(usable_with(game, group, &hands, skills).map(|valid| (place, valid)));
     }
-    let asked = |place: usize| refit == Refit::Every || own.groups.get(place).is_some_and(|group| refit == Refit::Group(group.id));
-    if fits.iter().any(|(place, valid)| asked(*place) || valid.get(in_use) == Some(&false)) {
-        for (place, valid) in fits {
-            own.groups[place].excluded_weapon_sets = excluded_after(own.groups[place].excluded_weapon_sets, &valid);
-        }
+    let all = refit == Refit::Every || fits.iter().any(|(_, valid)| valid.get(in_use) == Some(&false));
+    let asked = own.groups.iter().position(|group| group.enabled && refit == Refit::Group(group.id));
+    let Some(from) = (if all { Some(0) } else { asked }) else { return };
+    for (place, valid) in fits.into_iter().filter(|(place, _)| *place >= from) {
+        own.groups[place].excluded_weapon_sets = excluded_after(own.groups[place].excluded_weapon_sets, &valid);
     }
 }
 
