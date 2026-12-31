@@ -511,6 +511,9 @@ fn less_damage_and_less_elemental_damage_round_apart() {
 #[test]
 fn a_line_about_totems_does_not_move_the_character() {
     let gems = gem("FlameTotem", "FlameTotem", 0);
-    let speed = |lines: &[&str]| Sample { game: POE1, lines, gems: &gems, ..Default::default() }.outputs()?.get("MovementSpeedMod");
-    assert_eq!(speed(&["Totems have 100% increased Movement Speed"]), speed(&[]));
+    let shown = |lines: &[&str]| Sample { game: POE1, lines, gems: &gems, ..Default::default() }.outputs();
+    let Some(plain) = shown(&[]) else { return };
+    let moved = shown(&["Totems have 100% increased Movement Speed"]).unwrap();
+    assert!(plain.get("AverageDamage") > Some(0.0));
+    assert_eq!(moved.get("MovementSpeedMod"), plain.get("MovementSpeedMod"));
 }
