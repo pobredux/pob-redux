@@ -126,6 +126,9 @@ jobs:
       - name: Test
         run: cargo test -p pob-redux --lib && cargo test -p pob-engine
 
+      - name: Test the native engine
+        run: cargo test -p redux-core -p redux-data -p redux-mods -p redux-calc -p redux-opt -p redux-engine
+
       # Private because it holds player names; see CLAUDE.md "Verifying a change".
       # The baseline names the corpus commit it was made from, so a corpus refresh
       # changes nothing here until the baseline is accepted again.
