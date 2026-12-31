@@ -1,10 +1,12 @@
 use std::path::Path;
 
 use redux_core::Game;
+use serde::{Deserialize, Serialize};
 
 use crate::Result;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct CachedItemTest {
     pub slot: String,
     pub search: Option<String>,
@@ -14,7 +16,7 @@ pub struct CachedItemTest {
     pub neg: bool,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum CachedTag {
     Condition { var: String, neg: bool },
     AnyCondition { vars: Vec<String>, neg: bool },
@@ -37,10 +39,11 @@ pub enum CachedTag {
     Unsupported,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CachedMod {
     pub name: String,
     pub ty: String,
+    #[serde(with = "crate::stored::endless")]
     pub value: f64,
     pub flags: u64,
     pub keyword_flags: u64,
@@ -51,13 +54,13 @@ pub struct CachedMod {
 pub const ALLY_LINE: &str = "ally: ";
 pub const HIDDEN_MINION: &str = "HiddenMonster";
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct CachedModEntry {
     pub text: String,
     pub mods: Vec<CachedMod>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct ModCacheIndex {
     pub entries: Vec<CachedModEntry>,
     pub inert_lines: Vec<String>,
@@ -898,6 +901,33 @@ pub(crate) enum LuaVal {
     Num(f64),
     Bool(bool),
     Nil,
+}
+
+/// Reads the export's tables, which hold the entries of a list under "1", "2" and so on.
+impl From<&serde_json::Value> for LuaVal {
+    fn from(value: &serde_json::Value) -> Self {
+        use serde_json::Value;
+        match value {
+            Value::Null => Self::Nil,
+            Value::Bool(on) => Self::Bool(*on),
+            Value::Number(number) => number.as_f64().map_or(Self::Nil, Self::Num),
+            Value::String(text) => Self::Str(text.clone()),
+            Value::Array(items) => Self::Table(items.iter().map(|item| (None, item.into())).collect()),
+            Value::Object(fields) => {
+                let mut listed: Vec<(u64, Self)> = Vec::new();
+                let mut out = Vec::new();
+                for (key, value) in fields {
+                    match key.parse() {
+                        Ok(at) => listed.push((at, value.into())),
+                        Err(_) => out.push((Some(key.clone()), value.into())),
+                    }
+                }
+                listed.sort_by_key(|(at, _)| *at);
+                out.extend(listed.into_iter().map(|(_, value)| (None, value)));
+                Self::Table(out)
+            }
+        }
+    }
 }
 
 pub(crate) struct LuaParser<'a> {

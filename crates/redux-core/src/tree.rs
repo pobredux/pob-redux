@@ -43,6 +43,8 @@ pub struct Node {
     pub pos: Option<(f64, f64)>,
     pub stats: Vec<String>,
     pub effect_options: FxHashMap<u32, Vec<String>>,
+    /// The options of a passive that shows one of several texts, in the order of the tree.
+    pub variant_names: Vec<(u32, String)>,
     pub class_options: FxHashMap<String, Vec<String>>,
     pub is_free_allocate: bool,
     pub apply_to_armour: bool,
@@ -54,11 +56,42 @@ pub struct Node {
     /// The choice passive this one belongs to, and the option that shows it.
     pub variant_of: Option<(NodeId, Option<u32>)>,
     pub proxy_key: Option<String>,
+    pub traits: NodeTraits,
     pub neighbors: Vec<NodeIdx>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct NodeTraits {
+    pub attribute: bool,
+    pub campaign_reward: bool,
+    pub choice: bool,
+    pub choice_option: bool,
+    /// The option of a passive that shows one of several texts, when it has any.
+    pub first_variant: Option<u32>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct TreeAscendancy {
+    pub id: u32,
+    pub key: String,
+    pub name: String,
+    pub internal_id: Option<String>,
+    /// The ascendancy whose passives this one uses.
+    pub replaces: Option<String>,
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct TreeClass {
+    pub id: u32,
+    pub name: String,
+    pub attributes: [Option<u32>; 3],
+    pub ascendancies: Vec<TreeAscendancy>,
 }
 
 #[derive(Clone, Debug)]
 pub struct PassiveTree {
+    pub classes: Vec<TreeClass>,
+    pub secondary_ascendancies: Vec<TreeAscendancy>,
     nodes: Vec<Node>,
     by_id: FxHashMap<NodeId, NodeIdx>,
     by_string_id: FxHashMap<String, NodeIdx>,
@@ -94,6 +127,8 @@ struct RawTree {
     #[serde(default)]
     classes: Vec<RawClassMeta>,
     #[serde(default)]
+    alternate_ascendancies: Vec<RawAscendancy>,
+    #[serde(default)]
     groups: Option<serde_json::Value>,
     #[serde(default)]
     constants: Option<RawConstants>,
@@ -114,6 +149,32 @@ struct RawClassMeta {
     name: String,
     #[serde(rename = "integerId")]
     integer_id: Option<u32>,
+    base_str: Option<u32>,
+    base_dex: Option<u32>,
+    base_int: Option<u32>,
+    #[serde(default)]
+    ascendancies: Vec<RawAscendancy>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RawAscendancy {
+    id: Option<String>,
+    #[serde(default)]
+    name: String,
+    internal_id: Option<String>,
+    replace: Option<String>,
+}
+
+fn ascendancies(raw: &[RawAscendancy]) -> Vec<TreeAscendancy> {
+    let read = |(own, id): (&RawAscendancy, u32)| TreeAscendancy {
+        id,
+        key: own.id.clone().unwrap_or_else(|| own.name.clone()),
+        name: own.name.clone(),
+        internal_id: own.internal_id.clone(),
+        replaces: own.replace.clone(),
+    };
+    raw.iter().zip(1..).map(read).collect()
 }
 
 #[derive(Deserialize)]
@@ -143,6 +204,14 @@ struct RawNode {
     is_free_allocate: bool,
     #[serde(default)]
     apply_to_armour: bool,
+    #[serde(default)]
+    is_attribute: bool,
+    #[serde(default)]
+    is_campaign_reward: bool,
+    #[serde(default)]
+    is_multiple_choice: bool,
+    #[serde(default)]
+    is_multiple_choice_variant: bool,
     #[serde(default)]
     is_multiple_choice_option: bool,
     #[serde(default)]
@@ -332,6 +401,13 @@ impl PassiveTree {
             } else {
                 NodeKind::Normal
             };
+            let variants = raw_node.options.as_ref().filter(|_| raw_node.is_multiple_choice_variant).and_then(serde_json::Value::as_array);
+            let variant = |option: &serde_json::Value| {
+                let id = u32::try_from(option.get("effectId")?.as_u64()?).ok()?;
+                Some((id, option.get("name").and_then(serde_json::Value::as_str).unwrap_or_default().to_string()))
+            };
+            let variant_names: Vec<(u32, String)> = variants.into_iter().flatten().filter_map(variant).collect();
+            let first_variant = variant_names.first().map(|(id, _)| *id);
             let mut effect_options = FxHashMap::default();
             let mut class_options = FxHashMap::default();
             if let Some(opts) = &raw_node.options {
@@ -441,6 +517,7 @@ impl PassiveTree {
                     .map(str::to_string)
                     .collect(),
                 effect_options,
+                variant_names,
                 class_options,
                 is_free_allocate: raw_node.is_free_allocate,
                 apply_to_armour: raw_node.apply_to_armour,
@@ -449,6 +526,13 @@ impl PassiveTree {
                 unlocked_by: raw_node.unlock_constraint.as_ref().map(|own| own.nodes.clone()).unwrap_or_default(),
                 variant_of: raw_node.variant_requirement.as_ref().map(|own| (own.node_id, own.effect_id)),
                 proxy_key: raw_node.proxy_key.clone(),
+                traits: NodeTraits {
+                    attribute: raw_node.is_attribute,
+                    campaign_reward: raw_node.is_campaign_reward,
+                    choice: raw_node.is_multiple_choice,
+                    choice_option: raw_node.is_multiple_choice_option,
+                    first_variant,
+                },
                 neighbors: Vec::new(),
             });
         }
@@ -484,7 +568,21 @@ impl PassiveTree {
             node.neighbors.sort_unstable();
         }
 
+        let own_attributes = |class: &RawClassMeta| [class.base_str, class.base_dex, class.base_int];
+        let classes = raw.classes.iter().zip(0..).map(|(class, index)| TreeClass {
+            id: class.integer_id.unwrap_or(index),
+            name: class.name.clone(),
+            attributes: own_attributes(class),
+            ascendancies: ascendancies(&class.ascendancies),
+        });
+        let mut classes: Vec<TreeClass> = classes.collect();
+        classes.sort_by_key(|class| class.id);
+        let mut secondary_ascendancies = ascendancies(&raw.alternate_ascendancies);
+        // No player can get these any more, so PoB hides them.
+        secondary_ascendancies.retain(|own| !matches!(own.key.as_str(), "Warden" | "Warlock" | "Primalist"));
         Ok(Self {
+            classes,
+            secondary_ascendancies,
             nodes,
             by_id,
             by_string_id,

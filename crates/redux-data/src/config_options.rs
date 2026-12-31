@@ -1,23 +1,29 @@
 use std::path::Path;
 
 use rustc_hash::FxHashMap;
+use serde::{Deserialize, Serialize};
 
 use crate::Result;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ConfigValueExpr {
     Fixed(f64),
     Input { max: Option<f64> },
     Offset { min: f64, max: f64, sign: f64, offset: f64 },
 }
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum ConfigEffect {
-    Condition { var: String, range: Option<(f64, f64)> },
+    Condition {
+        var: String,
+        #[serde(with = "crate::stored::open_range")]
+        range: Option<(f64, f64)>,
+    },
     Multiplier { var: String, value: ConfigValueExpr },
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct ConfigOptionIndex {
     pub effects: FxHashMap<String, Vec<ConfigEffect>>,
     pub choices: FxHashMap<String, Vec<(String, ConfigEffect)>>,

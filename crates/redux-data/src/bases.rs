@@ -45,55 +45,83 @@ fn load_charm_empowerments(bases_dir: &Path) -> FxHashMap<String, Vec<String>> {
     out
 }
 
+/// Everything an `ItemBaseIndex` is built from.
+#[derive(Debug, Default)]
+pub struct BaseParts {
+    pub bases: Vec<ItemBaseDef>,
+    pub renamed: Vec<(String, String)>,
+    pub cluster_notable_order: FxHashMap<String, u32>,
+    pub charm_empowerments: FxHashMap<String, Vec<String>>,
+    pub boss_skills: FxHashMap<String, crate::BossSkill>,
+    pub runes: RuneIndex,
+    pub affix_tags: crate::AffixTags,
+    pub timeless: TimelessData,
+}
+
+impl BaseParts {
+    pub fn read_pob(dir: &Path) -> Result<Self> {
+        let renamed = RENAMED_BASES.lines().filter_map(|line| line.split_once('\t'));
+        let mut parts = Self {
+            renamed: renamed.map(|(old_name, id)| (old_name.to_string(), id.to_string())).collect(),
+            charm_empowerments: load_charm_empowerments(dir),
+            ..Self::default()
+        };
+        let mut files: Vec<_> = std::fs::read_dir(dir)?.map(|entry| Ok(entry?.path())).collect::<Result<_>>()?;
+        files.retain(|path| path.extension().is_some_and(|ext| ext == "lua"));
+        files.sort();
+        for path in files {
+            parts.bases.extend(parse_bases_lua(&std::fs::read_to_string(&path)?));
+        }
+        if let Some(data) = dir.parent() {
+            let clusters = std::fs::read_to_string(data.join("ClusterJewels.lua")).unwrap_or_default();
+            parts.cluster_notable_order = parse_cluster_notable_order(&clusters);
+            parts.boss_skills = crate::boss_skills::load_boss_skills(data);
+            parts.runes = RuneIndex::load(data);
+            parts.affix_tags = crate::AffixTags::new(data);
+            parts.timeless = TimelessData::load(data);
+        }
+        Ok(parts)
+    }
+}
+
 impl ItemBaseIndex {
     pub fn load_from_bases_dir(dir: &Path) -> Result<Self> {
-        let mut by_name: FxHashMap<String, Vec<ItemBaseDef>> = FxHashMap::default();
         if !dir.is_dir() {
-            return Ok(Self {
-                by_name,
-                ..Self::default()
-            });
+            return Ok(Self::default());
         }
-        for entry in std::fs::read_dir(dir)? {
-            let path = entry?.path();
-            if path.extension().and_then(|s| s.to_str()) != Some("lua") {
-                continue;
-            }
-            let src = std::fs::read_to_string(&path)?;
-            for def in parse_bases_lua(&src) {
-                by_name.entry(def.name.to_ascii_lowercase()).or_default().push(def);
-            }
+        Ok(Self::from_parts(BaseParts::read_pob(dir)?))
+    }
+
+    pub fn from_parts(parts: BaseParts) -> Self {
+        let mut by_name: FxHashMap<String, Vec<ItemBaseDef>> = FxHashMap::default();
+        for def in parts.bases {
+            by_name.entry(def.name.to_ascii_lowercase()).or_default().push(def);
         }
         for same_name in by_name.values_mut() {
             same_name.sort_by(|a, b| (a.hidden, a.req_level, &a.id).cmp(&(b.hidden, b.req_level, &b.id)));
         }
-        for (old_name, id) in RENAMED_BASES.lines().filter_map(|line| line.split_once('\t')) {
+        for (old_name, id) in &parts.renamed {
             let old_name = old_name.to_ascii_lowercase();
             if by_name.contains_key(&old_name) {
                 continue;
             }
-            if let Some(base) = by_name.values().flatten().find(|base| base.id == id).cloned() {
+            if let Some(base) = by_name.values().flatten().find(|base| base.id == *id).cloned() {
                 by_name.insert(old_name, vec![base]);
             }
         }
         let mut names_desc: Vec<String> = by_name.keys().cloned().collect();
         names_desc.sort_by_key(|k| std::cmp::Reverse(k.len()));
-        let cluster_notable_order = dir
-            .parent()
-            .and_then(|data| std::fs::read_to_string(data.join("ClusterJewels.lua")).ok())
-            .map(|src| parse_cluster_notable_order(&src))
-            .unwrap_or_default();
-        Ok(Self {
+        Self {
             by_name,
             names_by_start: names_by_start(&names_desc),
             names_desc,
-            cluster_notable_order,
-            timeless: dir.parent().map(|data| TimelessData::load(data).into()).unwrap_or_default(),
-            boss_skills: dir.parent().map(|data| crate::boss_skills::load_boss_skills(data).into()).unwrap_or_default(),
-            runes: dir.parent().map(|data| RuneIndex::load(data).into()).unwrap_or_default(),
-            affix_tags: dir.parent().map(|data| crate::AffixTags::new(data).into()).unwrap_or_default(),
-            charm_empowerments: load_charm_empowerments(dir).into(),
-        })
+            cluster_notable_order: parts.cluster_notable_order,
+            timeless: parts.timeless.into(),
+            boss_skills: parts.boss_skills.into(),
+            runes: parts.runes.into(),
+            affix_tags: parts.affix_tags.into(),
+            charm_empowerments: parts.charm_empowerments.into(),
+        }
     }
 
     pub fn cluster_notable_order(&self, notable: &str) -> Option<u32> {
@@ -191,6 +219,10 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
             def.name = v;
         } else if let Some(v) = extract_str(line, "type = \"") {
             def.item_class = v;
+        } else if line.starts_with("subType = \"") {
+            def.sub_type = extract_str(line, "subType = \"");
+        } else if let Some(tags) = line.strip_prefix("tags = {") {
+            def.tags = tags.split(',').filter_map(|tag| tag.trim().strip_suffix(" = true")).map(str::to_string).collect();
         } else if line.starts_with("req = {") {
             def.req_str = extract_num(line, " str = ").map_or(0, |v| v as u32);
             def.req_level = extract_num(line, " level = ").map_or(0, |v| v as u32);
@@ -235,10 +267,11 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
                 def.movement_penalty = if mp > 0.0 && mp < 1.0 { mp * 100.0 } else { mp };
             }
         } else if line.starts_with("weapon = {") {
+            let last_num = |prefix: &str| extract_num(&line[line.rfind(prefix)?..], prefix);
             def.phys_min = extract_num(line, "PhysicalMin = ");
             def.phys_max = extract_num(line, "PhysicalMax = ");
             def.innate_damage = ["Fire", "Cold", "Lightning", "Chaos"]
-                .map(|ty| ["Min", "Max"].map(|end| extract_num(line, &format!("{ty}{end} = ")).unwrap_or(0.0)));
+                .map(|ty| ["Min", "Max"].map(|end| last_num(&format!("{ty}{end} = ")).unwrap_or(0.0)));
             def.crit_chance = extract_num(line, "CritChanceBase = ");
             def.attack_rate = extract_num(line, "AttackRateBase = ");
             def.reload_time = extract_num(line, "ReloadTimeBase = ");
@@ -333,6 +366,12 @@ fn parse_cluster_notable_order(src: &str) -> FxHashMap<String, u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_damage_listed_twice_counts_as_the_last_one() {
+        let src = "itemBases[\"Crossbow\"] = {\n\ttype = \"Crossbow\",\n\tweapon = { LightningMin = 1, LightningMax = 230, LightningMin = 4, LightningMax = 67, },\n}\n";
+        assert_eq!(parse_bases_lua(src)[0].innate_damage[2], [4.0, 67.0]);
+    }
 
     #[test]
     fn loads_real_poe2_and_poe1_item_bases_without_lua() {

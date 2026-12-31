@@ -22,4 +22,4 @@ pub use game::Game;
 pub use item::{parse_item_text, parse_mod_line, resolve_mod_ranges, Item, ItemModLine, ItemRarity, ModLineKind};
 pub use route::{Allocation, Routes};
 pub use spec::{NodeOverride, PassiveSpec};
-pub use tree::{ExpansionJewelMeta, Node, NodeId, NodeIdx, NodeKind, PassiveTree};
+pub use tree::{ExpansionJewelMeta, Node, NodeId, NodeIdx, NodeKind, NodeTraits, PassiveTree, TreeAscendancy, TreeClass};

@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::OnceLock;
 
 use rustc_hash::FxHashMap;
+use serde::{Deserialize, Serialize};
 
 use crate::mod_cache::{LuaParser, LuaVal};
 
@@ -116,33 +117,50 @@ pub struct ConqueredNode {
     pub lines: Vec<String>,
 }
 
-#[derive(Clone, Debug, Default)]
-struct LegionStat {
-    index: usize,
-    min: f64,
-    max: f64,
-    is_decimal: bool,
-    key: String,
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LegionStat {
+    pub index: usize,
+    pub min: f64,
+    pub max: f64,
+    pub is_decimal: bool,
+    pub key: String,
 }
 
-#[derive(Clone, Debug, Default)]
-struct LegionPassive {
-    id: String,
-    name: String,
-    lines: Vec<String>,
-    stats: Vec<LegionStat>,
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct LegionPassive {
+    pub id: String,
+    pub name: String,
+    pub lines: Vec<String>,
+    pub stats: Vec<LegionStat>,
+}
+
+/// The passives that timeless jewels put on the tree, in the order the seed archives count them.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TimelessPassives {
+    pub additions: Vec<LegionPassive>,
+    pub nodes: Vec<LegionPassive>,
+}
+
+/// Where each passive and each jewel's own numbering sits in the seed archives.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SeedIndex {
+    pub notable_count: usize,
+    pub nodes: std::collections::BTreeMap<u32, (usize, usize)>,
+    pub shared_ids: Vec<(usize, usize, usize)>,
 }
 
 #[derive(Debug, Default)]
 pub struct TimelessData {
     pub seeded: crate::SeededConquest,
     dirs: Vec<PathBuf>,
-    additions: Vec<LegionPassive>,
-    nodes: Vec<LegionPassive>,
+    passives: TimelessPassives,
     keystones: FxHashMap<String, usize>,
-    node_index: FxHashMap<u32, (usize, usize)>,
+    seed_index: SeedIndex,
     vaal_offsets: Vec<usize>,
-    notable_count: usize,
     global_ids: FxHashMap<(usize, usize), usize>,
     seeds: [OnceLock<Vec<u8>>; 6],
     abyss: [OnceLock<Option<AbyssTable>>; 5],
@@ -219,77 +237,65 @@ impl TimelessData {
         let dir = data_dir.join("TimelessJewelData");
         let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
         let seeded = crate::SeededConquest::load(data_dir);
-        let mut out = Self { seeded, dirs: vec![dir.clone()], ..Self::default() };
+        let mut dirs = vec![dir.clone()];
         if let Some(root) = data_dir.parent() {
             if let Some(name) = root.file_name().and_then(|n| n.to_str()) {
-                out.dirs.push(root.with_file_name(format!("{name}-data")).join("Data/TimelessJewelData"));
+                dirs.push(root.with_file_name(format!("{name}-data")).join("Data/TimelessJewelData"));
             }
         }
-        let passives = read("LegionPassives.lua");
-        let table = passives.find("return").and_then(|at| LuaParser::new(&passives.as_bytes()[at + 6..]).parse_val());
-        if let Some(LuaVal::Table(sections)) = table {
-            for (key, section) in sections {
-                let entries = passives_in(section);
-                match key.as_deref() {
-                    Some("additions") => out.additions = entries,
-                    Some("nodes") => out.nodes = entries,
-                    _ => {}
-                }
-            }
-        }
-        for (index, node) in out.nodes.iter().enumerate().filter(|(_, node)| node.id.contains("_keystone_")) {
-            out.keystones.entry(node.name.to_ascii_lowercase()).or_insert(index);
-        }
-        out.read_node_index(&read("NodeIndexMapping.lua"));
-        out
+        let source = read("LegionPassives.lua");
+        let table = source.find("return").and_then(|at| LuaParser::new(&source.as_bytes()[at + 6..]).parse_val());
+        let passives = table.map(passives_of).unwrap_or_default();
+        Self::from_parts(passives, read_seed_index(&read("NodeIndexMapping.lua")), seeded, dirs)
     }
 
-    fn read_node_index(&mut self, src: &str) {
-        let mut sizes: Vec<(usize, usize)> = Vec::new();
-        for line in src.lines() {
-            let Some((left, right)) = line.split_once(" = ") else {
-                continue;
-            };
-            let keys: Vec<&str> = left.split('[').skip(1).map(|k| k.trim_end_matches(']').trim_matches('"')).collect();
-            match keys[..] {
-                ["sizeNotable"] => self.notable_count = right.trim().parse().unwrap_or(0),
-                ["localIdToGlobalId", jewel, local] => {
-                    if let (Ok(jewel), Ok(local), Ok(global)) = (jewel.parse(), local.parse(), right.trim().parse()) {
-                        self.global_ids.insert((jewel, local), global);
-                    }
-                }
-                [node] => {
-                    let field = |name: &str| -> Option<usize> {
-                        let rest = right.split_once(name)?.1;
-                        rest.split(|c: char| !c.is_ascii_digit()).find(|s| !s.is_empty())?.parse().ok()
-                    };
-                    if let (Ok(node), Some(index), Some(size)) = (node.parse(), field("index"), field("size")) {
-                        self.node_index.insert(node, (index, size));
-                        sizes.push((index, size));
-                    }
-                }
-                _ => {}
-            }
+    pub fn from_parts(passives: TimelessPassives, seed_index: SeedIndex, seeded: crate::SeededConquest, dirs: Vec<PathBuf>) -> Self {
+        let mut out = Self { seeded, dirs, passives, seed_index, ..Self::default() };
+        for (index, node) in out.passives.nodes.iter().enumerate().filter(|(_, node)| node.id.contains("_keystone_")) {
+            out.keystones.entry(node.name.to_ascii_lowercase()).or_insert(index);
         }
+        out.global_ids = out.seed_index.shared_ids.iter().map(|&(jewel, local, global)| ((jewel, local), global)).collect();
+        let mut sizes: Vec<(usize, usize)> = out.seed_index.nodes.values().copied().collect();
         sizes.sort_unstable();
         let mut offset = 0;
         for (_, size) in sizes {
-            self.vaal_offsets.push(offset);
+            out.vaal_offsets.push(offset);
             offset += size;
         }
+        out
+    }
+
+    pub fn with_passives(self, passives: TimelessPassives) -> Self {
+        Self::from_parts(passives, self.seed_index, self.seeded, self.dirs)
+    }
+
+    pub fn passives(&self) -> &TimelessPassives {
+        &self.passives
+    }
+
+    pub fn seed_index(&self) -> &SeedIndex {
+        &self.seed_index
+    }
+
+    pub fn archive_names() -> impl Iterator<Item = &'static str> {
+        JEWEL_FILES.iter().map(|file| file.0).chain(ABYSS_LORDS.iter().map(|lord| lord.1))
+    }
+
+    pub fn archive_folders(&self) -> &[PathBuf] {
+        &self.dirs
     }
 
     pub fn keystone_lines(&self, name: &str) -> Option<&[String]> {
         let index = *self.keystones.get(&name.trim().to_ascii_lowercase())?;
-        self.nodes.get(index).map(|n| n.lines.as_slice())
+        self.passives.nodes.get(index).map(|n| n.lines.as_slice())
     }
 
     pub fn passive_lines(&self, id: &str) -> Option<&[String]> {
-        self.nodes.iter().find(|n| n.id == id).map(|n| n.lines.as_slice())
+        self.passives.nodes.iter().find(|n| n.id == id).map(|n| n.lines.as_slice())
     }
 
     pub fn is_empty(&self) -> bool {
-        self.nodes.is_empty()
+        self.passives.nodes.is_empty()
     }
 
     /// The app keeps the archives it downloads outside the PoB folder, laid out by their PoB path.
@@ -347,11 +353,11 @@ impl TimelessData {
         }
         let offset = (seed - min) as usize;
         let seed_count = (max - min) as usize + 1;
-        let &(index, _) = self.node_index.get(&node)?;
+        let &(index, _) = self.seed_index.nodes.get(&node)?;
         let table = self.seed_table(kind);
         let global = |local: usize| self.global_ids.get(&(kind + 1, local)).copied().unwrap_or(local);
         if jewel.conqueror != Conqueror::Vaal {
-            return (index <= self.notable_count)
+            return (index <= self.seed_index.notable_count)
                 .then(|| table.get(index * seed_count + offset))
                 .flatten()
                 .map(|&id| vec![global(usize::from(id))]);
@@ -393,7 +399,7 @@ impl TimelessData {
                 .collect::<Option<_>>()?;
             at += 3 + count * 2;
             let id = self.global_ids.get(&(FIRST_ABYSS_TYPE + lord, local)).copied().unwrap_or(local);
-            let passive = if is_replacement { self.replacement(id)? } else { self.additions.get(id)? };
+            let passive = if is_replacement { self.replacement(id)? } else { self.passives.additions.get(id)? };
             if is_replacement {
                 change = ConqueredNode { replaces: true, lines: Vec::new() };
             }
@@ -441,7 +447,7 @@ impl TimelessData {
     }
 
     fn replacement(&self, global_id: usize) -> Option<&LegionPassive> {
-        self.nodes.get(global_id.checked_sub(ADDITION_COUNT)?)
+        self.passives.nodes.get(global_id.checked_sub(ADDITION_COUNT)?)
     }
 
     pub fn conquer(&self, jewel: TimelessJewel, node: u32, kind: ConqueredKind) -> Option<ConqueredNode> {
@@ -450,7 +456,7 @@ impl TimelessData {
         let is_attribute = kind == ConqueredKind::Attribute;
         match (kind, jewel.conqueror) {
             (ConqueredKind::Keystone, _) => {
-                let keystone = self.nodes.iter().find(|n| n.id == jewel.keystone)?;
+                let keystone = self.passives.nodes.iter().find(|n| n.id == jewel.keystone)?;
                 replaced(keystone.lines.clone())
             }
             (ConqueredKind::Notable, Conqueror::Vaal) => self.vaal_notable(&self.seed_bytes(jewel, node)?),
@@ -459,7 +465,7 @@ impl TimelessData {
                 if id >= ADDITION_COUNT {
                     replaced(self.replacement(id)?.lines.clone())
                 } else {
-                    Some(ConqueredNode { replaces: false, lines: self.additions.get(id)?.lines.clone() })
+                    Some(ConqueredNode { replaces: false, lines: self.passives.additions.get(id)?.lines.clone() })
                 }
             }
             (_, Conqueror::Vaal) => {
@@ -487,16 +493,45 @@ impl TimelessData {
         let (ids, rolls) = row.split_at(row.len() / 2);
         let offensive = ids.iter().filter(|&&id| id <= LAST_OFFENSIVE_ADDITION).count();
         let base = if offensive * 2 >= ids.len() { MIGHT_OF_THE_VAAL } else { LEGACY_OF_THE_VAAL };
-        let mut lines = self.nodes.get(base)?.lines.clone();
+        let mut lines = self.passives.nodes.get(base)?.lines.clone();
         let mut totals: std::collections::BTreeMap<usize, usize> = std::collections::BTreeMap::new();
         for (&id, &roll) in ids.iter().zip(rolls) {
             *totals.entry(id).or_default() += roll;
         }
         for (id, total) in totals {
-            lines.extend(self.additions.get(id)?.with_rolls(|_| Some(total as f64)));
+            lines.extend(self.passives.additions.get(id)?.with_rolls(|_| Some(total as f64)));
         }
         Some(ConqueredNode { replaces: true, lines })
     }
+}
+
+fn read_seed_index(src: &str) -> SeedIndex {
+    let mut out = SeedIndex::default();
+    for line in src.lines() {
+        let Some((left, right)) = line.split_once(" = ") else {
+            continue;
+        };
+        let keys: Vec<&str> = left.split('[').skip(1).map(|k| k.trim_end_matches(']').trim_matches('"')).collect();
+        match keys[..] {
+            ["sizeNotable"] => out.notable_count = right.trim().parse().unwrap_or(0),
+            ["localIdToGlobalId", jewel, local] => {
+                if let (Ok(jewel), Ok(local), Ok(global)) = (jewel.parse(), local.parse(), right.trim().parse()) {
+                    out.shared_ids.push((jewel, local, global));
+                }
+            }
+            [node] => {
+                let field = |name: &str| -> Option<usize> {
+                    let rest = right.split_once(name)?.1;
+                    rest.split(|c: char| !c.is_ascii_digit()).find(|s| !s.is_empty())?.parse().ok()
+                };
+                if let (Ok(node), Some(index), Some(size)) = (node.parse(), field("index"), field("size")) {
+                    out.nodes.insert(node, (index, size));
+                }
+            }
+            _ => {}
+        }
+    }
+    out
 }
 
 impl LegionPassive {
@@ -529,6 +564,21 @@ impl LegionPassive {
         }
         lines
     }
+}
+
+pub(crate) fn passives_of(table: LuaVal) -> TimelessPassives {
+    let mut passives = TimelessPassives::default();
+    let LuaVal::Table(sections) = table else {
+        return passives;
+    };
+    for (key, section) in sections {
+        match key.as_deref() {
+            Some("additions") => passives.additions = passives_in(section),
+            Some("nodes") => passives.nodes = passives_in(section),
+            _ => {}
+        }
+    }
+    passives
 }
 
 fn passives_in(section: LuaVal) -> Vec<LegionPassive> {

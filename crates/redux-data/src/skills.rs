@@ -2,10 +2,12 @@ use std::path::Path;
 
 use redux_core::Game;
 use rustc_hash::{FxHashMap, FxHashSet};
+use serde::{Deserialize, Serialize};
 
 use crate::Result;
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct GemInfo {
     pub id: String,
     pub name: String,
@@ -16,10 +18,12 @@ pub struct GemInfo {
     pub additional_granted_effect_id: Option<String>,
     pub further_granted_effect_ids: Vec<String>,
     pub granted_effect_display_order: Vec<usize>,
+    pub natural_max_level: Option<u32>,
     pub is_support: bool,
     pub is_vaal: bool,
     pub attributes: [bool; 3],
     pub attribute_shares: [f64; 3],
+    #[serde(serialize_with = "crate::stored::sorted")]
     pub tags: FxHashSet<String>,
 }
 
@@ -97,7 +101,7 @@ impl GemInfo {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SkillModTag {
     Condition { var: String, neg: bool },
     AnyCondition { vars: Vec<String>, neg: bool },
@@ -118,7 +122,7 @@ pub enum SkillModTag {
     SkillPart { parts: Vec<u32>, neg: bool },
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum SkillModMapping {
     Mod {
         name: String,
@@ -163,7 +167,7 @@ pub fn mapped_value(value: Option<f64>, stat: f64, mult: f64, div: f64, added: f
     value.unwrap_or(stat * mult / div.max(1e-9) + added)
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum GemPropertyGate {
     Always,
     AnyGemTag(Vec<String>),
@@ -191,7 +195,8 @@ pub const COSTS: [&str; 17] = [
     "ESPercentPerMinute",
 ];
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct SkillLevelDef {
     pub values: Vec<f64>,
     pub stat_interpolation: Vec<u8>,
@@ -220,7 +225,8 @@ pub struct SkillLevelDef {
     pub has_cost: bool,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct StatSetDef {
     pub label: String,
     pub base_effectiveness: f64,
@@ -235,7 +241,8 @@ pub struct StatSetDef {
     pub dps_mult: Option<f64>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct MinionDef {
     pub id: String,
     pub name: String,
@@ -269,7 +276,8 @@ pub struct MinionDef {
     pub minion_buffs: Vec<SkillModMapping>,
 }
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
 pub struct GrantedEffectDef {
     pub id: String,
     pub name: String,
@@ -602,6 +610,146 @@ impl GrantedEffectDef {
     }
 }
 
+/// The part of a skill that the game files do not hold.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct SkillRules {
+    pub base_flags: Vec<String>,
+    pub add_flags: Vec<String>,
+    pub base_mod_flags: Vec<String>,
+    pub base_mods: Vec<SkillModMapping>,
+    pub local_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
+    pub minion_list: Vec<String>,
+    pub added_minions: Vec<String>,
+    pub minion_uses: Vec<String>,
+    pub minion_has_item_set: bool,
+    pub minion_skill_support: Option<String>,
+    pub minion_unarmed_class: Option<String>,
+    pub minion_checks_weapons: bool,
+    pub minion_hollow_palm: bool,
+    pub first_part_area: Option<bool>,
+    pub first_part_dps_mult: Option<f64>,
+    pub parts_area: Vec<Option<bool>>,
+    pub parts_melee: Vec<Option<bool>>,
+    pub parts_projectile: Vec<Option<bool>>,
+    pub parts_spell: Vec<Option<bool>>,
+    pub parts_dps_mult: Vec<f64>,
+    pub stat_sets: Vec<StatSetRules>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct StatSetRules {
+    pub base_flags: Vec<String>,
+    pub base_mods: Vec<SkillModMapping>,
+    pub local_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
+    pub dps_mult: Option<f64>,
+}
+
+impl SkillRules {
+    fn exchange(&mut self, skill: &mut GrantedEffectDef) {
+        use std::mem::swap;
+        swap(&mut self.base_flags, &mut skill.base_flags);
+        swap(&mut self.add_flags, &mut skill.add_flags);
+        swap(&mut self.base_mod_flags, &mut skill.base_mod_flags);
+        swap(&mut self.base_mods, &mut skill.base_mods);
+        swap(&mut self.local_stat_map, &mut skill.local_stat_map);
+        swap(&mut self.minion_list, &mut skill.minion_list);
+        swap(&mut self.added_minions, &mut skill.added_minions);
+        swap(&mut self.minion_uses, &mut skill.minion_uses);
+        swap(&mut self.minion_has_item_set, &mut skill.minion_has_item_set);
+        swap(&mut self.minion_skill_support, &mut skill.minion_skill_support);
+        swap(&mut self.minion_unarmed_class, &mut skill.minion_unarmed_class);
+        swap(&mut self.minion_checks_weapons, &mut skill.minion_checks_weapons);
+        swap(&mut self.minion_hollow_palm, &mut skill.minion_hollow_palm);
+        swap(&mut self.first_part_area, &mut skill.first_part_area);
+        swap(&mut self.parts_area, &mut skill.parts_area);
+        swap(&mut self.parts_melee, &mut skill.parts_melee);
+        swap(&mut self.parts_projectile, &mut skill.parts_projectile);
+        swap(&mut self.parts_spell, &mut skill.parts_spell);
+        swap(&mut self.parts_dps_mult, &mut skill.parts_dps_mult);
+        for (own, set) in self.stat_sets.iter_mut().zip(&mut skill.extra_stat_sets) {
+            swap(&mut own.base_flags, &mut set.base_flags);
+            swap(&mut own.base_mods, &mut set.base_mods);
+            swap(&mut own.local_stat_map, &mut set.local_stat_map);
+            swap(&mut own.dps_mult, &mut set.dps_mult);
+        }
+    }
+
+    /// Takes the rules out of `skill` and leaves what the game files hold.
+    pub fn take_from(skill: &mut GrantedEffectDef) -> Self {
+        let mut rules = Self { stat_sets: vec![StatSetRules::default(); skill.extra_stat_sets.len()], ..Self::default() };
+        rules.exchange(skill);
+        rules.first_part_dps_mult = Some(std::mem::take(&mut skill.first_part_dps_mult)).filter(|&mult| mult != 1.0);
+        if rules.stat_sets.iter().all(|set| *set == StatSetRules::default()) {
+            rules.stat_sets.clear();
+        }
+        rules
+    }
+
+    pub fn give_to(mut self, skill: &mut GrantedEffectDef) {
+        self.exchange(skill);
+        skill.first_part_dps_mult = self.first_part_dps_mult.unwrap_or(1.0);
+    }
+}
+
+/// The part of a minion that the game files do not hold.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MinionRules {
+    pub hidden: bool,
+    pub mods: Vec<SkillModMapping>,
+    pub umbral_well_buff: Option<SkillModMapping>,
+    pub player_buffs: Vec<SkillModMapping>,
+    pub minion_buffs: Vec<SkillModMapping>,
+}
+
+impl MinionRules {
+    fn exchange(&mut self, minion: &mut MinionDef) {
+        use std::mem::swap;
+        swap(&mut self.hidden, &mut minion.hidden);
+        swap(&mut self.mods, &mut minion.mods);
+        swap(&mut self.umbral_well_buff, &mut minion.umbral_well_buff);
+        swap(&mut self.player_buffs, &mut minion.player_buffs);
+        swap(&mut self.minion_buffs, &mut minion.minion_buffs);
+    }
+
+    pub fn take_from(minion: &mut MinionDef) -> Self {
+        let mut rules = Self::default();
+        rules.exchange(minion);
+        rules
+    }
+
+    pub fn give_to(mut self, minion: &mut MinionDef) {
+        self.exchange(minion);
+    }
+}
+
+/// Everything a `SkillDatabase` is built from, in the order it was read.
+#[derive(Clone, Debug, Default)]
+pub struct SkillParts {
+    pub gems: Vec<GemInfo>,
+    pub skills: Vec<GrantedEffectDef>,
+    pub mercenary_skills: Vec<GrantedEffectDef>,
+    pub minions: Vec<MinionDef>,
+    pub stat_map: FxHashMap<String, Vec<SkillModMapping>>,
+    pub monster_levels: MonsterLevels,
+    pub mercenary_builds: FxHashMap<String, crate::MercenaryStats>,
+    pub mercenary_stat_map: FxHashMap<String, Vec<SkillModMapping>>,
+    pub skill_type_ids: FxHashMap<String, u32>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct MonsterLevels {
+    pub damage: Vec<f64>,
+    pub ally_damage: Vec<f64>,
+    pub life: [Vec<f64>; 3],
+    pub ally_life: Vec<f64>,
+    pub armour: Vec<f64>,
+    pub evasion: Vec<f64>,
+}
+
 #[derive(Clone, Debug, Default)]
 pub struct SkillDatabase {
     pub gems_by_id: FxHashMap<String, GemInfo>,
@@ -625,98 +773,65 @@ pub struct SkillDatabase {
 
 impl SkillDatabase {
     pub fn load_from_data_dir(data_dir: &Path) -> Result<Self> {
+        Ok(Self::from_parts(SkillParts::read_pob(data_dir)?))
+    }
+
+    pub fn from_parts(parts: SkillParts) -> Self {
+        let levels = parts.monster_levels;
         let mut db = Self {
-            skill_type_ids: crate::config_options::load_skill_type_ids(&data_dir.join("Global.lua"))?,
-            mercenary_builds: crate::mercenary_builds::load_mercenary_builds(data_dir),
-            mercenary_stat_map: crate::mercenary_builds::load_mercenary_stat_map(data_dir),
+            skill_type_ids: parts.skill_type_ids,
+            mercenary_builds: parts.mercenary_builds,
+            mercenary_stat_map: parts.mercenary_stat_map,
+            global_stat_map: parts.stat_map,
+            monster_damage: levels.damage,
+            ally_damage: levels.ally_damage,
+            monster_life: levels.life,
+            ally_life: levels.ally_life,
+            monster_armour: levels.armour,
+            monster_evasion: levels.evasion,
+            minions: parts.minions.into_iter().map(|minion| (minion.id.clone(), minion)).collect(),
+            effects: parts.skills.into_iter().map(|skill| (skill.id.clone(), skill)).collect(),
             ..Self::default()
         };
-        let gems_path = data_dir.join("Gems.lua");
-        if gems_path.is_file() {
-            let src = std::fs::read_to_string(&gems_path)?;
-            for g in parse_gems_lua(&src) {
+        for g in parts.gems {
+            db.gems_by_name
+                .entry(g.name.to_ascii_lowercase())
+                .or_insert_with(|| g.granted_effect_id.clone());
+            if let Some(vid) = &g.variant_id {
+                db.gem_by_variant.entry(vid.clone()).or_insert_with(|| g.id.clone());
                 db.gems_by_name
-                    .entry(g.name.to_ascii_lowercase())
+                    .entry(vid.to_ascii_lowercase())
                     .or_insert_with(|| g.granted_effect_id.clone());
-                if let Some(vid) = &g.variant_id {
-                    db.gem_by_variant.entry(vid.clone()).or_insert_with(|| g.id.clone());
-                    db.gems_by_name
-                        .entry(vid.to_ascii_lowercase())
-                        .or_insert_with(|| g.granted_effect_id.clone());
-                }
-                for effect in std::iter::once(&g.granted_effect_id)
-                    .chain(&g.secondary_granted_effect_id)
-                    .chain(&g.additional_granted_effect_id)
-                    .chain(&g.further_granted_effect_ids)
-                {
-                    db.gem_by_effect
-                        .entry(effect.clone())
-                        .or_insert_with(|| g.id.clone());
-                }
-                db.gems_by_game_id.entry(g.game_id.clone()).or_default().push(g.id.clone());
-                db.gems_by_id.insert(g.id.clone(), g);
             }
-        }
-
-        let stat_map_path = data_dir.join("SkillStatMap.lua");
-        if stat_map_path.is_file() {
-            let src = std::fs::read_to_string(&stat_map_path)?;
-            db.global_stat_map = parse_stat_map_block(&src, false);
-        }
-
-        for (file, limit) in [("Minions.lua", None), ("Spectres.lua", Some("ActiveSpectreLimit"))] {
-            let path = data_dir.join(file);
-            if !path.is_file() {
-                continue;
+            for effect in std::iter::once(&g.granted_effect_id)
+                .chain(&g.secondary_granted_effect_id)
+                .chain(&g.additional_granted_effect_id)
+                .chain(&g.further_granted_effect_ids)
+            {
+                db.gem_by_effect
+                    .entry(effect.clone())
+                    .or_insert_with(|| g.id.clone());
             }
-            for mut m in parse_minions_lua(&std::fs::read_to_string(&path)?) {
-                m.limit = limit.map(str::to_string).or(m.limit);
-                db.minions.insert(m.id.clone(), m);
-            }
+            db.gems_by_game_id.entry(g.game_id.clone()).or_default().push(g.id.clone());
+            db.gems_by_id.insert(g.id.clone(), g);
         }
-        let misc_path = data_dir.join("Misc.lua");
-        if misc_path.is_file() {
-            let src = std::fs::read_to_string(&misc_path)?;
-            db.monster_damage = number_table(&src, "data.monsterDamageTable = {");
-            db.ally_damage = number_table(&src, "data.monsterAllyDamageTable = {");
-            db.monster_life = ["", "2", "3"].map(|table| number_table(&src, &format!("data.monsterLifeTable{table} = {{")));
-            db.ally_life = number_table(&src, "data.monsterAllyLifeTable = {");
-            db.monster_armour = number_table(&src, "data.monsterArmourTable = {");
-            db.monster_evasion = number_table(&src, "data.monsterEvasionTable = {");
+        for eff in crate::mercenary_skills::with_player_rules(parts.mercenary_skills, &db.effects, &db.global_stat_map) {
+            let gem = GemInfo {
+                id: format!("Mercenary/{}", eff.id),
+                name: eff.name.clone(),
+                game_id: "Mercenary".to_string(),
+                variant_id: Some(eff.id.clone()),
+                granted_effect_id: eff.id.clone(),
+                is_support: eff.support,
+                tags: ["mercenary", if eff.support { "support" } else { "grants_active_skill" }].map(str::to_string).into_iter().collect(),
+                ..Default::default()
+            };
+            db.gem_by_variant.insert(eff.id.clone(), gem.id.clone());
+            db.gem_by_effect.insert(eff.id.clone(), gem.id.clone());
+            db.gems_by_id.insert(gem.id.clone(), gem);
+            db.effects.insert(eff.id.clone(), eff);
         }
-
-        let skills_dir = data_dir.join("Skills");
-        if skills_dir.is_dir() {
-            for entry in std::fs::read_dir(&skills_dir)? {
-                let path = entry?.path();
-                if path.extension().and_then(|s| s.to_str()) != Some("lua") {
-                    continue;
-                }
-                let src = std::fs::read_to_string(&path)?;
-                for eff in parse_skills_lua(&src) {
-                    db.effects.insert(eff.id.clone(), eff);
-                }
-            }
-        }
-        if let Ok(src) = std::fs::read_to_string(skills_dir.join("mercenary.lua")) {
-            for eff in crate::mercenary_skills::read_mercenary_skills(&src, &db.effects, &db.global_stat_map) {
-                let gem = GemInfo {
-                    id: format!("Mercenary/{}", eff.id),
-                    name: eff.name.clone(),
-                    game_id: "Mercenary".to_string(),
-                    variant_id: Some(eff.id.clone()),
-                    granted_effect_id: eff.id.clone(),
-                    is_support: eff.support,
-                    tags: ["mercenary", if eff.support { "support" } else { "grants_active_skill" }].map(str::to_string).into_iter().collect(),
-                    ..Default::default()
-                };
-                db.gem_by_variant.insert(eff.id.clone(), gem.id.clone());
-                db.gem_by_effect.insert(eff.id.clone(), gem.id.clone());
-                db.gems_by_id.insert(gem.id.clone(), gem);
-                db.effects.insert(eff.id.clone(), eff);
-            }
-        }
-        Ok(db)
+        db
     }
 
     pub fn is_empty(&self) -> bool {
@@ -1065,6 +1180,49 @@ impl SkillDatabase {
     }
 }
 
+impl SkillParts {
+    pub fn read_pob(data_dir: &Path) -> Result<Self> {
+        let read = |file: &str| -> Result<String> {
+            let path = data_dir.join(file);
+            Ok(if path.is_file() { std::fs::read_to_string(path)? } else { String::new() })
+        };
+        let mut parts = Self {
+            gems: parse_gems_lua(&read("Gems.lua")?),
+            stat_map: parse_stat_map_block(&read("SkillStatMap.lua")?, false),
+            skill_type_ids: crate::config_options::load_skill_type_ids(&data_dir.join("Global.lua"))?,
+            mercenary_builds: crate::mercenary_builds::load_mercenary_builds(data_dir),
+            mercenary_stat_map: crate::mercenary_builds::load_mercenary_stat_map(data_dir),
+            mercenary_skills: crate::mercenary_skills::read_mercenary_skills(&read("Skills/mercenary.lua")?),
+            ..Self::default()
+        };
+        for (file, limit) in [("Minions.lua", None), ("Spectres.lua", Some("ActiveSpectreLimit"))] {
+            for mut m in parse_minions_lua(&read(file)?) {
+                m.limit = limit.map(str::to_string).or(m.limit);
+                parts.minions.push(m);
+            }
+        }
+        let misc = read("Misc.lua")?;
+        parts.monster_levels = MonsterLevels {
+            damage: number_table(&misc, "data.monsterDamageTable = {"),
+            ally_damage: number_table(&misc, "data.monsterAllyDamageTable = {"),
+            life: ["", "2", "3"].map(|table| number_table(&misc, &format!("data.monsterLifeTable{table} = {{"))),
+            ally_life: number_table(&misc, "data.monsterAllyLifeTable = {"),
+            armour: number_table(&misc, "data.monsterArmourTable = {"),
+            evasion: number_table(&misc, "data.monsterEvasionTable = {"),
+        };
+        let skills_dir = data_dir.join("Skills");
+        if skills_dir.is_dir() {
+            let mut files: Vec<_> = std::fs::read_dir(&skills_dir)?.map(|entry| Ok(entry?.path())).collect::<Result<_>>()?;
+            files.retain(|path| path.extension().is_some_and(|ext| ext == "lua"));
+            files.sort();
+            for path in files {
+                parts.skills.extend(parse_skills_lua(&std::fs::read_to_string(&path)?));
+            }
+        }
+        Ok(parts)
+    }
+}
+
 fn closest_level(map: &FxHashMap<u32, SkillLevelDef>, level: u32) -> Option<&SkillLevelDef> {
     if let Some(exact) = map.get(&level) {
         return Some(exact);
@@ -1126,6 +1284,8 @@ fn parse_gems_lua(src: &str) -> Vec<GemInfo> {
         } else if let Some(order) = line.strip_prefix("grantedEffectDisplayOrder = {") {
             g.granted_effect_display_order =
                 order.split(['}', ',']).filter_map(|index| index.trim().parse().ok()).collect();
+        } else if let Some(v) = extract_num_field(line, "naturalMaxLevel = ") {
+            g.natural_max_level = Some(v as u32);
         } else if let Some(v) = extract_num_field(line, "reqStr = ") {
             g.attributes[0] = v > 0.0;
             g.attribute_shares[0] = v;
@@ -1203,7 +1363,7 @@ fn parse_skills_lua(src: &str) -> Vec<GrantedEffectDef> {
     out
 }
 
-fn plain_letters(name: &str) -> String {
+pub(crate) fn plain_letters(name: &str) -> String {
     name.replace('ä', "a").replace('ö', "o")
 }
 
@@ -2583,7 +2743,7 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             }
             continue;
         }
-        let Some(m) = cur.as_mut() else {
+        let Some(m) = cur.as_mut().filter(|_| !line.starts_with("--")) else {
             continue;
         };
         if line.contains("\"HiddenMonster\"") {
@@ -2677,6 +2837,13 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_number_in_a_comment_does_not_change_a_monster() {
+        let src = "minions[\"Elemental\"] = {\n\tname = \"Cinder Elemental\",\n\tdamage = 2.55,\n\tmodList = {\n\t\t-- MonsterImmuneToLava [immune_to_lava_damage = 1]\n\t},\n}\n";
+        let minions = parse_minions_lua(src);
+        assert_eq!(minions.iter().map(|minion| minion.damage).collect::<Vec<_>>(), [2.55]);
+    }
 
     #[test]
     fn loads_real_poe1_and_poe2_skill_databases_without_lua() {
