@@ -61,7 +61,7 @@ impl Bench {
                 "implicits": item.active_lines(poe2, &item.implicit_lines),
                 "mods": item.active_lines(poe2, &item.explicit_lines),
                 "notCounted": item.lines_not_counted(poe2),
-                "upgrade": item.upgrade,
+                "upgrade": !item.upgrade_paths.is_empty(),
             });
             item.variant_rows(&mut out);
             out

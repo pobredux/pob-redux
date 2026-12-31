@@ -144,24 +144,42 @@ const BODY_SLOTS: [(&str, &str); 5] =
     [("Helmet Rune #1", "helmet"), ("Body Armour Rune #1", "body armour"), ("Body Armour Rune #2", "body armour"), ("Gloves Rune #1", "gloves"), ("Boots Rune #1", "boots")];
 
 /// The rune sockets of the body: `open` names the sockets the tree unlocked, `worn` the rune in each.
-pub fn body_runes(data: &ItemData, open: &dyn Fn(&str) -> bool, worn: &dyn Fn(&str) -> String) -> Value {
-    if !data.is_poe2() {
-        return json!({ "slots": [] });
-    }
+pub(super) fn body_runes(data: &ItemData, bench: &Bench) -> Value {
     let slots: Vec<Value> = BODY_SLOTS
         .iter()
-        .filter(|(name, _)| open(name))
-        .map(|(name, kind)| {
+        .filter(|_| data.is_poe2())
+        .filter_map(|(name, kind)| {
+            let worn = bench.body_sockets.get(*name)?;
             let mut options = vec![json!({ "name": "None", "lines": ["None"] })];
             options.extend(body_choices(data, kind).iter().map(|rune| {
                 let lines: Vec<&String> = rune.lines.iter().filter(|l| !l.starts_with("Bonded:")).collect();
                 json!({ "name": rune.name, "lines": lines })
             }));
             let (gear, index) = name.split_once(" Rune #").unwrap_or((name, "1"));
-            json!({ "slot": name, "gear": gear, "index": index.parse::<u32>().unwrap_or(1), "rune": worn(name), "options": options })
+            Some(json!({ "slot": name, "gear": gear, "index": index.parse::<u32>().unwrap_or(1), "rune": worn, "options": options }))
         })
         .collect();
     json!({ "slots": slots })
+}
+
+/// The tooltip of a body rune above its comparison with the build.
+pub fn body_rune_text(data: &ItemData, slot: &str, rune: &str) -> Option<Value> {
+    let (_, kind) = BODY_SLOTS.iter().find(|(name, _)| *name == slot)?;
+    let line = |size: u32, text: String| json!({ "size": size, "text": text, "center": false, "sep": false, "font": "VAR" });
+    let mut lines = Vec::new();
+    if rune != "None" {
+        let choices = body_choices(data, kind);
+        let found = choices.iter().find(|r| r.name == rune)?;
+        lines.push(line(16, format!("^7{rune}")));
+        if let Some(limit) = found.raw.get("limit").as_num() {
+            lines.push(line(14, format!("^7Limited to: {}", limit.trunc())));
+        }
+        if found.level > 1.0 {
+            lines.push(line(14, format!("^7Requires: Level {}", found.level.trunc())));
+        }
+        lines.extend(found.lines.iter().filter(|l| !l.starts_with("Bonded:")).map(|l| line(14, format!("^x8888FF{l}^7"))));
+    }
+    Some(json!({ "lines": lines, "header": null, "runic": false, "uniqueGem": false }))
 }
 
 fn body_choices<'a>(data: &'a ItemData, kind: &str) -> Vec<Entry<'a>> {

@@ -12,14 +12,18 @@ mod bases;
 mod edit;
 mod lists;
 mod modifiers;
+mod others;
 mod regex_pool;
 mod runes;
 mod show;
 mod special;
+mod tooltip;
 mod variants;
 
+pub use tooltip::{Tooltip, TooltipLine};
 pub use edit::{answer, Answer, Change};
-pub use runes::{body_rune_fits, body_runes};
+pub use others::{answer_beside, answer_shared, SharedChange};
+pub use runes::{body_rune_fits, body_rune_text};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Socket {
@@ -67,6 +71,23 @@ pub struct Passive {
     pub recipe: Vec<String>,
 }
 
+/// Calculated values that a tooltip shows.
+#[derive(Clone, Debug, Default)]
+pub struct Facts {
+    /// The share of an attribute that Omniscience asks for, with the Omni the build has.
+    pub omniscience: Option<(f64, f64)>,
+    /// The weapon set that the main skill uses.
+    pub used_weapon_set: Option<u32>,
+    pub time_lost_radius: f64,
+    /// Items with a modifier of each affinity tag.
+    pub affinity_items: BTreeMap<String, f64>,
+    pub charm_empowerments: Vec<String>,
+    /// The effect of a jewel socket on its jewel, by node.
+    pub socket_effect: BTreeMap<u32, f64>,
+    /// Strength, dexterity and intelligence in the radius of a jewel, by item and node.
+    pub radius_attributes: BTreeMap<(i64, u32), [f64; 3]>,
+}
+
 /// What the item commands read of the build that holds the items.
 #[derive(Clone, Debug, Default)]
 pub struct Bench {
@@ -85,7 +106,14 @@ pub struct Bench {
     pub anoints: Vec<Passive>,
     pub node_names: BTreeMap<u32, String>,
     pub cluster_passives: BTreeMap<String, Passive>,
+    /// The lines of each notable, keystone and named jewel socket, by its name in lower case.
+    pub passive_stats: BTreeMap<String, Vec<String>>,
+    /// The lines of each Sinister Jewel Socket, in the order an item grants them.
+    pub sinister_sockets: Vec<Vec<String>>,
     pub allocated: BTreeSet<u32>,
+    /// The open rune sockets of the body, with the rune each one holds.
+    pub body_sockets: BTreeMap<String, String>,
+    pub facts: Facts,
 }
 
 #[derive(Clone, Copy)]

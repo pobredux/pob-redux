@@ -169,7 +169,7 @@ fn enchantments<'a>(data: &'a ItemData, item: &Item) -> &'a Val {
 }
 
 fn enchant_slots(item: &Item) -> usize {
-    usize::from(item.extra_enchants).max(1)
+    1 + usize::from(item.extra_enchants)
 }
 
 pub(super) fn enchants(data: &ItemData, item: &Item, params: &Value) -> Value {
@@ -359,7 +359,7 @@ pub(super) fn can_anoint(item: &Item) -> bool {
 
 fn anoint_slots(item: &Item) -> usize {
     let enchants = item.enchant_lines.len();
-    (2..=usize::from(item.extra_enchants)).rev().find(|n| enchants >= n - 1).unwrap_or(1)
+    (2..=1 + usize::from(item.extra_enchants)).rev().find(|n| enchants >= n - 1).unwrap_or(1)
 }
 
 pub(super) fn anointed(item: &Item, poe2: bool) -> Vec<String> {

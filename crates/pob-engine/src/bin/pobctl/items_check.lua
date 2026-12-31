@@ -66,4 +66,58 @@ if o then out.attributes = list({ o.Str or 0, o.Dex or 0, o.Int or 0 }) end
 local env = build.calcsTab and build.calcsTab.mainEnv
 local function flag(name) return not env or not env.modDB or env.modDB:Flag(nil, name) == true end
 out.rules = list({ flag("GiantsBlood"), flag("InstrumentsOfPower"), flag("LordOfTheWilds"), flag("ArcaneArchery") })
+out.class = spec.curClassName
+local mods = env and env.modDB
+if mods then
+	if mods:Flag(nil, "OmniscienceRequirements") then out.omni = list({ mods:Sum("INC", nil, "OmniAttributeRequirements"), o.Omni or 0 }) end
+	out.timeLost = mods:Sum("INC", nil, "NonUniqueTimeLostJewelRadius")
+	out.affinities = {}
+	for _, affinity in pairs(data.affinities or {}) do
+		if type(affinity) == "table" and affinity.tag then out.affinities[affinity.tag] = mods:GetMultiplier("AffinityItem" .. affinity.tag) or 0 end
+	end
+	out.stonefist = mods:Flag(nil, "WayOfTheStonefist") == true
+end
+out.runes = list({})
+for i, slot in ipairs(B.body_runes().slots) do out.runes[i] = list({ slot.slot, slot.rune }) end
+out.used = env and env.weaponSet or false
+out.charms = list({})
+for _, name in pairs(env and env.charmEmpowerments or {}) do out.charms[#out.charms + 1] = name end
+out.effects, out.radius = list({}), list({})
+for _, slot in ipairs(tab.orderedSlots) do
+	local node = slot.nodeId and spec.nodes[slot.nodeId]
+	if node and node.containJewelSocket then out.effects[#out.effects + 1] = list({ slot.nodeId, node.modList:Sum("INC", nil, "SocketedJewelEffect") }) end
+end
+for id, item in pairs(tab.items) do
+	for node, at in pairs(item.jewelRadiusData or {}) do
+		out.radius[#out.radius + 1] = list({ id, node, at.Str or 0, at.Dex or 0, at.Int or 0 })
+	end
+end
+out.passives, out.clusters = list({}), list({})
+local function shown(node)
+	local stats = list({})
+	for i, line in ipairs(node.sd or {}) do stats[i] = line end
+	if not stats[1] and node.isJewelSocket then stats[1] = node.name or "Jewel Socket" end
+	return stats
+end
+if known ~= spec.treeVersion then
+	for _, map in ipairs({ spec.tree.notableMap, spec.tree.keystoneMap }) do
+		for name, node in pairs(map) do
+			out.passives[#out.passives + 1] = list({ name:lower(), shown(spec.nodes[node.id] or node) })
+		end
+	end
+	for _, node in pairs(spec.tree.sockets) do
+		if node.dn then out.passives[#out.passives + 1] = list({ node.dn:lower(), shown(spec.nodes[node.id] or node) }) end
+	end
+	out.sinister = list({})
+	for i, alias in ipairs({ "voices_jewel_slot1", "voices_jewel_slot2", "voices_jewel_slot3__", "voices_jewel_slot4", "voices_jewel_slot5" }) do
+		for _, node in pairs(spec.tree.sockets) do
+			if node.sinister and node.aliasPassiveSocket == alias then out.sinister[i] = shown(spec.nodes[node.id] or node) end
+		end
+	end
+	for name, node in pairs(spec.tree.clusterNodeMap or {}) do
+		local stats = list({})
+		for i, line in ipairs(node.sd or {}) do stats[i] = line end
+		out.clusters[#out.clusters + 1] = list({ name, node.dn or name, stats })
+	end
+end
 return out

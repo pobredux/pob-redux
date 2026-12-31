@@ -60,6 +60,8 @@ pub fn answer(data: &ItemData, bench: &Bench, method: &str, params: &Value) -> O
         "item_db_raw" => lists::named(data, params).map(|i| json!({ "raw": i.raw })),
         "item_raw" => bench.held(params).map(|i| json!({ "raw": i.text(data) })),
         "item_prepare_preview" => bench.prepare(data, params),
+        "body_runes" => Ok(runes::body_runes(data, bench)),
+        "item_tooltip" => bench.tooltip_row(data, params),
         "craft_bases" => bench.craft_bases(data, params),
         "list_bases" => bench.list_bases(data, params),
         "list_affixes" => bench.list_affixes(data, params),
@@ -289,7 +291,7 @@ impl Bench {
         Ok(json!({ "raw": item.text(data) }))
     }
 
-    fn next_id(&self) -> i64 {
+    pub(super) fn next_id(&self) -> i64 {
         (1..).find(|id| !self.items.contains_key(id)).unwrap_or(1)
     }
 

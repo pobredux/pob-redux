@@ -52,6 +52,15 @@ pub(super) fn summary(poe2: bool, item: &Item) -> Value {
 }
 
 impl Bench {
+    /// The slots that the item editor offers for an item.
+    pub fn preview_slots(&self, data: &ItemData, item: &Item) -> Value {
+        let set = self.facts.used_weapon_set.unwrap_or(self.weapon_set);
+        let open = |s: &&super::Slot| !s.inactive && s.weapon_set.map_or(s.shown, |own| own == set);
+        let fits = |s: &&super::Slot| super::Fit::item(item).is_some_and(|fit| self.fits(data, fit, &s.name));
+        let row = |s: &super::Slot| json!({ "slot": s.name, "label": s.label.as_ref().unwrap_or(&s.name) });
+        self.slots.iter().filter(open).filter(fits).map(row).collect()
+    }
+
     pub(super) fn slot_rows(&self) -> Value {
         let row = |slot: &super::Slot| {
             let item = self.items.get(&slot.item);

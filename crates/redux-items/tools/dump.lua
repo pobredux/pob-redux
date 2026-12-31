@@ -112,6 +112,37 @@ end
 for _, list in pairs(data.uniques) do
 	for _, raw in pairs(list) do for line in raw:gmatch("[^\r\n]+") do addRanged(line:gsub("^%s+", "")) end end
 end
+for line in pairs(data.modScalability) do addLine((line:gsub("#", "10"))) end
+local function addAll(t)
+	for _, v in pairs(t) do
+		if type(v) == "table" then addAll(v) elseif type(v) == "string" and v:find(" ") then addRanged(v) end
+	end
+end
+if data.enchantments then addAll(data.enchantments) end
+local function upvalue(f, name, depth)
+	for i = 1, 250 do
+		local n, v = debug.getupvalue(f, i)
+		if not n then return end
+		if n == name then return v end
+		local found = depth > 0 and type(v) == "function" and upvalue(v, name, depth - 1)
+		if found then return found end
+	end
+end
+local conquerors = {}
+for _, v in pairs(tables.specialModList) do
+	conquerors = type(v) == "function" and upvalue(v, "conquerorList", 1) or conquerors
+end
+for _, list in pairs(data.uniques) do
+	for _, raw in pairs(list) do
+		for line in raw:gmatch("[^\r\n]+") do
+			local first, name = line:match("^(.*%d.* )(%S+)$")
+			local known = name and conquerors[name:lower()]
+			for other, conqueror in pairs(known and conquerors or {}) do
+				if conqueror.type == known.type then addRanged(first .. other:gsub("^%l", string.upper)) end
+			end
+		end
+	end
+end
 local extra = os.getenv("REDUX_ITEMS_LINES")
 if extra then for line in io.lines(extra) do addLine(line) end end
 table.sort(lines)
@@ -429,6 +460,8 @@ d.itemTagSpecialExclusionPattern = data.itemTagSpecialExclusionPattern
 d.weaponTypes = data.weaponTypeInfo
 d.keystones = data.keystones
 d.modFamilies = (__mod_families or {})[IS_POE2 and "poe2" or "poe1"]
+d.affinities = data.affinities
+d.charmEmpowerments = data.charmEmpowerments
 d.flavour = {}
 for _, entry in pairs(data.flavourText) do
 	if entry.name and entry.id and entry.text then

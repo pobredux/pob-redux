@@ -210,8 +210,7 @@ impl Item {
             }
             self.class_lines.iter_mut().for_each(&mut process);
             for line in &mut self.implicit_lines {
-                let lower = line.line.to_ascii_lowercase();
-                if chosen.is_none() || chosen.as_ref() == Some(&lower) || !displays.has(&lower) {
+                if chosen.as_deref() != Some(&line.line.to_ascii_lowercase()) {
                     process(line);
                 }
             }

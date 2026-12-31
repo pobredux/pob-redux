@@ -77,7 +77,7 @@ pub fn is_zero_value_line(line: &str) -> bool {
         || pattern::is_match(line, " 0 to 0 ")
 }
 
-fn is_zero_display_line(data: &ItemData, line: &str) -> bool {
+pub fn is_zero_display_line(data: &ItemData, line: &str) -> bool {
     if data.is_poe2() {
         return is_zero_value_line(line);
     }

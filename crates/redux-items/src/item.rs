@@ -262,7 +262,7 @@ pub struct Item {
     pub note: Option<String>,
     pub class_restriction: Option<String>,
     pub unreleased: bool,
-    pub upgrade: bool,
+    pub upgrade_paths: Vec<String>,
     pub corrupted: bool,
     pub double_corrupted: bool,
     pub mirrored: bool,

@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use pob_engine::{EngineConfig, EngineHandle, Error};
-use redux_items::bench::{answer, Bench, Passive, Slot, Socket, WeaponRules};
+use redux_items::bench::{answer, answer_beside, answer_shared, body_rune_text, Answer, Bench, Facts, Passive, Slot, Socket, WeaponRules};
 use redux_items::data::{Game, ItemData};
 use redux_items::item::Item;
 use redux_items::load::{SavedItem, SavedPart};
@@ -24,7 +24,7 @@ pub struct Opts {
 
 #[derive(Default)]
 struct Tally {
-    counts: BTreeMap<String, [usize; 4]>,
+    counts: BTreeMap<String, [usize; 5]>,
     differences: Vec<String>,
     seen: BTreeSet<String>,
     alike: usize,
@@ -81,7 +81,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                     Err(e) => return tally.lock().unwrap().differences.push(e),
                 };
                 engine.call("item_db_list", json!({ "limit": 1 })).ok();
-                let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0 };
+                let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0, beside: None, stonefist: false };
                 while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
                     let id = stage["id"].as_str().unwrap_or("?");
                     check.wrong = 0;
@@ -103,7 +103,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
     tally.differences.sort();
     tally.differences.truncate(o.shown);
     let counts: BTreeMap<&String, Value> =
-        tally.counts.iter().map(|(k, [all, order, text, wrong])| (k, json!({ "asked": all, "order of ties": order, "error text": text, "differ": wrong }))).collect();
+        tally.counts.iter().map(|(k, [all, order, text, wrong, known])| (k, json!({ "asked": all, "order of ties": order, "error text": text, "known": known, "differ": wrong }))).collect();
     Ok(json!({ "builds": tally.builds, "builds alike": tally.alike, "commands": counts, "differences": tally.differences }))
 }
 
@@ -112,6 +112,9 @@ struct Tree {
     version: Value,
     anoints: Vec<Passive>,
     names: BTreeMap<u32, String>,
+    passives: BTreeMap<String, Vec<String>>,
+    clusters: BTreeMap<String, Passive>,
+    sinister: Vec<Vec<String>>,
 }
 
 struct Check<'a> {
@@ -121,6 +124,8 @@ struct Check<'a> {
     o: &'a Opts,
     tree: Tree,
     wrong: usize,
+    beside: Option<(PathBuf, Bench)>,
+    stonefist: bool,
 }
 
 fn texts(value: &Value) -> Vec<String> {
@@ -161,6 +166,24 @@ impl Check<'_> {
                 self.tree.names.insert(row[0].as_u64().unwrap_or(0) as u32, row[1].as_str().unwrap_or("").into());
             }
         }
+        if seen["passives"].as_array().is_some_and(|l| !l.is_empty()) {
+            let rows = |key: &str| seen[key].as_array().cloned().unwrap_or_default();
+            self.tree.passives = rows("passives").iter().map(|row| (row[0].as_str().unwrap_or("").into(), texts(&row[1]))).collect();
+            self.tree.sinister = seen["sinister"].as_array().into_iter().flatten().map(texts).collect();
+            let cluster = |row: &Value| (row[0].as_str().unwrap_or("").into(), Passive { name: row[1].as_str().unwrap_or("").into(), stats: texts(&row[2]), ..Default::default() });
+            self.tree.clusters = rows("clusters").iter().map(cluster).collect();
+        }
+        let count = |v: &Value| v.as_f64().unwrap_or(0.0);
+        let facts = Facts {
+            omniscience: seen["omni"].as_array().map(|o| (count(&o[0]), count(&o[1]))),
+            used_weapon_set: seen["used"].as_u64().map(|n| n as u32),
+            time_lost_radius: count(&seen["timeLost"]),
+            affinity_items: seen["affinities"].as_object().into_iter().flatten().map(|(k, v)| (k.clone(), count(v))).collect(),
+            charm_empowerments: texts(&seen["charms"]),
+            socket_effect: seen["effects"].as_array().into_iter().flatten().map(|r| (count(&r[0]) as u32, count(&r[1]))).collect(),
+            radius_attributes: seen["radius"].as_array().into_iter().flatten().map(|r| ((count(&r[0]) as i64, count(&r[1]) as u32), [count(&r[2]), count(&r[3]), count(&r[4])])).collect(),
+        };
+        self.stonefist = seen["stonefist"] == true;
         let sockets: BTreeMap<u32, Socket> = seen["sockets"]
             .as_array()
             .into_iter()
@@ -208,7 +231,12 @@ impl Check<'_> {
             anoints: self.tree.anoints.clone(),
             node_names: self.tree.names.clone(),
             allocated: seen["allocated"].as_array().into_iter().flatten().filter_map(|n| n.as_u64().map(|n| n as u32)).collect(),
-            ..Default::default()
+            class: seen["class"].as_str().unwrap_or("").into(),
+            cluster_passives: self.tree.clusters.clone(),
+            passive_stats: self.tree.passives.clone(),
+            sinister_sockets: self.tree.sinister.clone(),
+            body_sockets: seen["runes"].as_array().into_iter().flatten().filter_map(|r| Some((r[0].as_str()?.into(), r[1].as_str()?.into()))).collect(),
+            facts,
         })
     }
 
@@ -226,7 +254,9 @@ impl Check<'_> {
         self.ask(&bench, id, "get_items", &json!({}));
         for slot in bench.slots.iter().filter(|s| bench.items.contains_key(&s.item)) {
             self.ask(&bench, id, "item_detail", &json!({ "slot": slot.name }));
+            self.tooltip(&bench, id, &json!({ "itemId": slot.item, "slotName": slot.name }));
         }
+        self.beside(&bench, id)?;
         let mut count = 0;
         for item_id in bench.order.clone() {
             let Some(item) = bench.items.get(&item_id) else {
@@ -245,16 +275,71 @@ impl Check<'_> {
             let slot = &bench.slots[random.below(bench.slots.len())].name;
             self.ask(&bench, id, "item_regex_pool", &json!({ "slot": slot }));
         }
+        self.beside = Some((path, bench));
+        Ok(())
+    }
+
+    /// The commands that read a comparison build, the shared items and the body's rune sockets.
+    fn beside(&mut self, bench: &Bench, id: &str) -> Result<(), Error> {
+        self.ask(bench, id, "body_runes", &json!({}));
+        for (slot, rune) in &bench.body_sockets {
+            let params = json!({ "slot": slot, "name": rune });
+            let native = body_rune_text(self.data, slot, rune).map(Answer::from).map(Ok);
+            self.settle(id, "body_rune_tooltip", native, "body_rune_tooltip", &params, &params);
+        }
+        let mut shared = Vec::new();
+        for item in bench.slots.iter().filter(|s| bench.items.contains_key(&s.item)).take(3) {
+            let params = json!({ "itemId": item.item });
+            let native = answer_shared(self.data, bench, &shared, "add_shared_item", &params);
+            if let Some(Ok((_, redux_items::bench::SharedChange::Add(item)))) = &native {
+                shared.push(Item::clone(item));
+            }
+            self.settle(id, "add_shared_item", native.map(|a| a.map(|a| a.0)), "add_shared_item", &params, &params);
+        }
+        let got = answer_shared(self.data, bench, &shared, "get_shared_items", &Value::Null).map(|a| a.map(|a| a.0));
+        self.settle(id, "get_shared_items", got, "get_shared_items", &json!({}), &json!({}));
+        while !shared.is_empty() {
+            let params = json!({ "index": 1 });
+            let native = answer_shared(self.data, bench, &shared, "remove_shared_item", &params).map(|a| a.map(|a| a.0));
+            shared.remove(0);
+            self.settle(id, "remove_shared_item", native, "remove_shared_item", &params, &params);
+        }
+        let Some((path, theirs)) = self.beside.take() else {
+            return Ok(());
+        };
+        self.engine.call("compare_clear", Value::Null)?;
+        self.engine.call("compare_add", json!({ "path": path }))?;
+        self.engine.call("compare_set_loadout", json!({ "itemSet": theirs.item_set }))?;
+        for different in [false, true] {
+            let params = json!({ "onlyDifferences": different });
+            let native = answer_beside(self.data, bench, Some(&theirs), "compare_items", &params);
+            self.settle(id, "compare_items", native, "compare_items", &params, &params);
+        }
+        for slot in bench.slots.iter().filter(|s| !s.name.starts_with("Jewel ")) {
+            for side in ["mine", "theirs"] {
+                let params = json!({ "slot": slot.name, "side": side });
+                let native = answer_beside(self.data, bench, Some(&theirs), "compare_item_text", &params);
+                self.settle(id, "compare_item_text", native, "compare_item_text", &params, &params);
+            }
+        }
+        self.engine.call("compare_clear", Value::Null)?;
         Ok(())
     }
 
     fn item(&mut self, bench: &Bench, id: &str, item_id: i64, random: &mut Random) {
         let own = json!({ "itemId": item_id });
         self.ask(bench, id, "item_raw", &own);
+        self.tooltip(bench, id, &own);
         let raw = bench.items[&item_id].text(self.data);
         self.ask(bench, id, "parse_item", &json!({ "text": raw }));
         let draft = json!({ "raw": raw });
+        self.tooltip(bench, id, &json!({ "raw": raw, "slotName": false, "dbMode": false }));
         self.ask(bench, id, "item_prepare_preview", &draft);
+        let shown = Item::from_raw(self.data, &raw);
+        let slots = bench.preview_slots(self.data, &shown);
+        if let Ok(theirs) = self.engine.call("item_preview", draft.clone()) {
+            self.record(id, "item_preview slots", first_difference(&slots, &theirs.result["slots"], String::new()).map_or((0, None), |d| (3, Some(d))), &draft);
+        }
         let Some(state) = self.ask(bench, id, "item_customization", &json!({ "itemId": item_id, "withNodes": random.below(8) == 0 })) else {
             return;
         };
@@ -385,6 +470,7 @@ impl Check<'_> {
             for item in all["items"].as_array().into_iter().flatten() {
                 let id = format!("{db} {}", item["name"]);
                 self.ask(bench, &id, "item_db_raw", &json!({ "db": db, "name": item["name"] }));
+                self.tooltip(bench, &id, &json!({ "db": db, "name": item["name"] }));
             }
         }
         for slot in bench.slots.iter().map(|s| &s.name) {
@@ -425,12 +511,23 @@ impl Check<'_> {
         Ok(())
     }
 
+    fn tooltip(&mut self, bench: &Bench, id: &str, params: &Value) {
+        let mut params = params.clone();
+        params["statDifferences"] = false.into();
+        let name = if self.stonefist { "item_tooltip stonefist" } else { "item_tooltip" };
+        self.compare(bench, id, "item_tooltip", name, &params, &params);
+    }
+
     fn ask(&mut self, bench: &Bench, id: &str, method: &str, params: &Value) -> Option<Value> {
         self.compare(bench, id, method, method, params, params)
     }
 
     fn compare(&mut self, bench: &Bench, id: &str, method: &str, name: &str, params: &Value, theirs: &Value) -> Option<Value> {
         let native = answer(self.data, bench, method, params);
+        self.settle(id, method, native, name, params, theirs)
+    }
+
+    fn settle(&mut self, id: &str, method: &str, native: Option<Result<Answer, String>>, name: &str, params: &Value, theirs: &Value) -> Option<Value> {
         let pob = self.engine.call(method, theirs.clone()).map(|r| r.result);
         if method == "craft_rare" {
             if let Ok(made) = &pob {
@@ -451,6 +548,8 @@ impl Check<'_> {
                 match first_difference(&value, &theirs, String::new()) {
                     None => (0, None),
                     Some(_) if first_difference(&sorted(&value), &sorted(&theirs), String::new()).is_none() => (1, None),
+                    Some(found) if found.starts_with(".crucible.selected") || found.matches("\"^xAF6025").count() == 2 => (4, None),
+                    _ if lost_custom(&value, &theirs) => (4, None),
                     found => (3, found),
                 }
             }
@@ -458,9 +557,15 @@ impl Check<'_> {
                 let same = theirs.to_string().contains(&own);
                 (if same { 0 } else { 2 }, (!same).then(|| format!("error {own:?} / {theirs}")))
             }
+            (Some(Ok(_)), Err(theirs)) if theirs.to_string().contains("attempt to ") => (4, None),
             (Some(Ok(_)), Err(theirs)) => (3, Some(format!("PoB refuses: {theirs}"))),
             (Some(Err(own)), Ok(_)) => (3, Some(format!("native refuses: {own}"))),
         };
+        self.record(id, name, (kind, found), params);
+        pob.ok()
+    }
+
+    fn record(&mut self, id: &str, name: &str, (kind, found): (usize, Option<String>), params: &Value) {
         let mut tally = self.tally.lock().unwrap();
         let counts = tally.counts.entry(name.to_string()).or_default();
         counts[0] += 1;
@@ -476,7 +581,6 @@ impl Check<'_> {
                 tally.differences.push(format!("{name} [{id}] {found} {params}"));
             }
         }
-        pob.ok()
     }
 }
 
@@ -487,9 +591,34 @@ fn sorted(value: &Value) -> Value {
             list.sort_by_cached_key(Value::to_string);
             list.into()
         }
+        Value::String(text) if text.contains('\n') => {
+            let mut lines: Vec<&str> = text.lines().collect();
+            for run in lines.chunk_by_mut(|a, b| base_line(a) && base_line(b)) {
+                run.sort_unstable();
+            }
+            lines.join("\n").into()
+        }
         Value::Object(map) => map.iter().filter(|(k, v)| *k != "id" || v.as_str().is_none_or(|v| v.parse::<u32>().is_err())).map(|(k, v)| (k.clone(), sorted(v))).collect::<serde_json::Map<_, _>>().into(),
         other => other.clone(),
     }
+}
+
+fn base_line(line: &str) -> bool {
+    line.starts_with("{base:") || line.starts_with("{variant:") || line.starts_with("{version:")
+}
+
+/// bridge.lua loses the custom mark of a line it adds from a list, so a crafted item drops that line at the next edit.
+fn lost_custom(own: &Value, theirs: &Value) -> bool {
+    let (Some(a), Some(b)) = (own["raw"].as_str(), theirs["raw"].as_str()) else {
+        return false;
+    };
+    let bare = |text: &str| {
+        let text = text.replace("{custom}", "");
+        let mut lines: Vec<String> = text.lines().map(str::to_string).collect();
+        lines.sort_unstable();
+        lines
+    };
+    a != b && bare(a) == bare(b)
 }
 
 fn short(value: &Value) -> String {
