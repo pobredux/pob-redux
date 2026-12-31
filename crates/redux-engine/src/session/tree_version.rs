@@ -80,11 +80,12 @@ fn convert_tree(session: &mut Session, params: &Value) -> Result<Value> {
             let at = if all { index } else { own.active_spec_index() };
             own.build.active_spec = at + 1;
             redux_calc::drop_orphans(&mut own.build, own.engine.tree_of_version(Some(version)), Some(own.engine.bases()));
-            own.build.active_spec = shown;
             let spec = &mut own.build.specs[at];
             let allocated = &spec.allocated;
             spec.weapon_set_nodes.iter_mut().for_each(|set| set.retain(|id| allocated.contains(id)));
-            own.trees[at] = TreeHistory::new(spec);
+            own.follow_path()?;
+            own.trees[at] = TreeHistory::new(&own.build.specs[at]);
+            own.build.active_spec = shown;
         }
         Ok(())
     })?;
