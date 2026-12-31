@@ -232,7 +232,9 @@ fn read_skills(source: &str, found: &mut BTreeMap<String, Found>) {
         }
         let Some(LuaLiteral::Table(body)) = LuaLiteral::parse(&body) else { continue };
         let uses = found.entry(skill.clone()).or_default().entry(stat.to_string()).or_default();
-        for call in &body.list {
+        // A stat can give several groups of modifiers, each with a value of its own.
+        let grouped = body.list.iter().filter_map(LuaLiteral::as_table).flat_map(|group| &group.list);
+        for call in body.list.iter().chain(grouped) {
             if let LuaLiteral::Code(call) = call {
                 if let Some(row) = made_by(call) {
                     let effects = row.list.iter().filter_map(LuaLiteral::as_table).filter_map(|tag| tag.text("effectType"));
