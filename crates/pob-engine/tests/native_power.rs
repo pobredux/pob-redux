@@ -1,6 +1,5 @@
 use std::path::PathBuf;
 
-use pob_engine::hybrid::Hybrid;
 use pob_engine::pool::{plan_points, power_scan};
 use pob_engine::{EngineConfig, EngineHandle, EnginePool};
 use serde_json::{json, Value};
