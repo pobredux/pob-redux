@@ -784,12 +784,13 @@ impl Survival {
         }
         let scale = share * kind.resist_mult;
         let reachable = (pool / kind.taken_mult - kind.flat) / scale;
+        let unreduced = pool / share / kind.resist_mult / kind.taken_mult * (1.0 - kind.flat * kind.taken_mult / pool);
         let ratio = self.armour_ratio * if self.game == Game::Poe1 { scale } else { share };
         let a = ratio * kept;
         let b = kind.armour * (kept - 1.0) - reachable * ratio;
         let c = -reachable * kind.armour;
         let raw = ((b * b - 4.0 * a * c).max(0.0).sqrt() - b) / (2.0 * a);
-        raw.min(reachable / (1.0 - kind.reduction_max + kind.overwhelm)).max(reachable).floor()
+        raw.min(unreduced / (1.0 - kind.reduction_max + kind.overwhelm)).max(unreduced).floor()
     }
 
     fn taken_from(&self, source: usize, raw: f64) -> PerType {
@@ -829,7 +830,7 @@ impl Survival {
         for pass in 0..SMOOTHING_PASSES {
             let damage = self.taken_from(source, incoming);
             let left = self.reduce_with(self.fresh(), &damage, &mut NoTally);
-            let overkill = left.overkill - left.remaining;
+            let overkill = left.overkill - left.remaining.floor();
             let mut ratio = 0.0f64;
             for (i, pool) in hit_pools.iter().enumerate() {
                 let present = damage[i] > 0.0 || (self.game == Game::Poe2 && self.types[source].taken_as[i] > 0.0);
