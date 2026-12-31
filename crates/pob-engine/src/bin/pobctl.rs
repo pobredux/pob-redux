@@ -1796,7 +1796,7 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
     let native = pob_engine::hybrid::Hybrid::start(if is_poe2 { pob_engine::Game::Poe2 } else { pob_engine::Game::Poe1 }, &pob_root);
     native.wait_ready();
     let t = Instant::now();
-    let own = pob_engine::pool::native_power_scan(&engine, &native, stat.as_deref(), depth);
+    let own = pob_engine::pool::native_power_scan(&engine, &pool, &native, stat.as_deref(), depth);
     let native_ms = t.elapsed().as_secs_f64() * 1000.0;
     let native_report = match &own {
         Ok(Some(own)) => {
