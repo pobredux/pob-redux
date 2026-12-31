@@ -827,23 +827,27 @@ pub(crate) fn apply_global_auras_and_buffs(
                     .supports
                     .iter()
                     .any(|sup| matches!(sup.eff.id.as_str(), "SupportArrogance" | "SupportBloodMagic"));
+            let reserves_life = reserves_life && !has_skill_data(eff, "requiresManaReservation");
             let reservation = ReservationCost::new(&scope, mod_db, &s, slot_res_eff, group_res_mult);
-            if build.game == Game::Poe1 && eff.is_herald() {
-                let base = lvl_row.as_ref().and_then(|l| l.mana_reservation_percent).unwrap_or(0.0);
+            if build.game == Game::Poe1 && (eff.is_herald() || scope.has_skill_type(eff, "Aura")) {
+                let effect = if eff.is_herald() { s.buff_effect } else { s.aura_effect };
+                let base = scope.support_mana_reservation.or(lvl_row.as_ref().and_then(|l| l.mana_reservation_percent)).unwrap_or(0.0);
                 let forced = scope.sum(mod_db, ModType::Base, s.mana_reservation_forced);
                 let reserved = match forced > 0.0 {
                     _ if reserves_life => 0.0,
                     true => forced,
                     false => reservation.mana(base * 100.0) / 100.0,
                 };
+                let flat = lvl_row.as_ref().and_then(|l| l.mana_reservation_flat).filter(|_| !reserves_life && forced == 0.0);
+                let flat = flat.map_or(0.0, |flat| reservation.mana(flat));
                 let mana = known_mana.unwrap_or(0.0);
-                let shown = if mana > 0.0 { (mana * reserved / 100.0).ceil() / mana * 100.0 } else { reserved };
-                scope.ctx.set_stat_value(s.mana_reserved_pct, reserved.floor() + 1.0);
-                let rounded_up = scope.more(mod_db, s.buff_effect);
+                let shown = if mana > 0.0 { ((mana * reserved / 100.0).ceil() + flat) / mana * 100.0 } else { reserved };
+                scope.ctx.set_stat_value(s.mana_reserved_pct, if flat > 0.0 { 100.0 } else { reserved.floor() + 1.0 });
+                let rounded_up = scope.more(mod_db, effect);
                 scope.ctx.set_stat_value(s.mana_reserved_pct, shown.floor().min(100.0));
                 res.needs_mana |= known_mana.is_none()
-                    && reserved.fract() > 0.0
-                    && rounded_up != scope.more(mod_db, s.buff_effect);
+                    && (reserved.fract() > 0.0 || flat > 0.0)
+                    && rounded_up != scope.more(mod_db, effect);
             }
             if build.game == Game::Poe1 && eff.has_skill_type("Warcry") {
                 res.exerting_warcries
@@ -1134,14 +1138,15 @@ pub(crate) fn apply_global_auras_and_buffs(
                     ];
                     for (pool, is_percent, base, reserved) in shares.into_iter().filter(|(.., reserved)| *reserved != 0.0) {
                         let (efficiency, efficiency_more) = if pool == Pool::Life { reservation.life } else { reservation.mana };
+                        let scale = if pool == Pool::Life { reservation.life_scale } else { reservation.mana_scale };
                         res.by_skill.push(SkillReservation {
                             skill: eff.name.clone(),
                             pool,
                             is_percent,
                             base,
                             multiplier: reservation.multiplier,
-                            increased: 0.0,
-                            more: 1.0,
+                            increased: scale[0],
+                            more: scale[1] * scale[2],
                             efficiency,
                             efficiency_more,
                             count: None,
@@ -1434,19 +1439,21 @@ pub(crate) fn apply_global_auras_and_buffs(
                 if curse_slot.is_none() && (build.game == Game::Poe1 || !is_mark) {
                     continue;
                 }
+                let as_aura = build.game == Game::Poe1
+                    && scope.has_skill_type(eff, "Aura")
+                    && !scope.has_skill_type(eff, "RemoteMined");
+                let only_on_self = as_aura
+                    && (mod_db.overlay(&[]).flag(s.self_auras_only_you, ctx) || scope.flag(mod_db, s.self_auras_linked_only));
                 let stops_crits = scope.supports.iter().any(|sup| {
                     sup.eff.stats.iter().filter_map(|stat| skills.stat_mappings(sup.eff, stat)).flatten().any(|m| {
                         matches!(m, SkillModMapping::Flag { name, global_effect: Some(kind), .. } if name == "NeverCrit" && kind == "Curse")
                     })
                 });
-                if stops_crits {
+                if stops_crits && !only_on_self {
                     mod_db.add(Modifier::new(s.enemy_never_crit, ModType::Flag, 1.0).with_source(src_id));
                 }
                 let buff_only = build.game == Game::Poe2 && is_mark && mark_slot != Some((g_idx, gem_idx));
                 let mut applied_any = false;
-                let as_aura = build.game == Game::Poe1
-                    && scope.has_skill_type(eff, "Aura")
-                    && !scope.has_skill_type(eff, "RemoteMined");
                 let aura_inc = if as_aura { scope.sum(mod_db, ModType::Inc, s.aura_effect) } else { 0.0 };
                 let profaned = build.game == Game::Poe1 && config_checked(build, "conditionEnemyOnProfaneGround");
                 let by_minion = gem_idx >= own_skills;
@@ -1457,6 +1464,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 };
                 let curse_inc = own_inc + aura_inc + if profaned { 10.0 } else { 0.0 };
                 let scale = magnitude
+                    * f64::from(!only_on_self)
                     * (1.0 + curse_inc / 100.0).max(0.0)
                     * scope.more(mod_db, s.curse_effect)
                     * if is_mark { 1.0 } else { boss_curse_mult };
@@ -3012,6 +3020,8 @@ struct ReservationCost {
     multiplier: f64,
     mana: (f64, f64),
     life: (f64, f64),
+    mana_scale: [f64; 3],
+    life_scale: [f64; 3],
 }
 
 impl ReservationCost {
@@ -3022,7 +3032,13 @@ impl ReservationCost {
             let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
             ((inc + slot_efficiency).max(-99.0), more)
         };
+        let scale = |stat| {
+            let increased = [stat, s.reserved].iter().map(|&stat| scope.sum(mod_db, ModType::Inc, stat)).sum();
+            [increased, scope.more(mod_db, stat), scope.more(mod_db, s.reserved)]
+        };
         Self {
+            mana_scale: scale(s.mana_reserved),
+            life_scale: scale(s.life_reserved),
             multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0).floor() / 10_000.0,
             mana: pool(s.reservation_efficiency),
             life: pool(s.life_reservation_efficiency),
@@ -3030,15 +3046,19 @@ impl ReservationCost {
     }
 
     fn mana(&self, base: f64) -> f64 {
-        self.reserved(base, self.mana)
+        self.reserved(base, self.mana, self.mana_scale)
     }
 
     fn life(&self, base: f64) -> f64 {
-        self.reserved(base, self.life)
+        self.reserved(base, self.life, self.life_scale)
     }
 
-    fn reserved(&self, base: f64, (efficiency, more): (f64, f64)) -> f64 {
-        ((base * self.multiplier).trunc() / (1.0 + efficiency / 100.0) / more).round().max(0.0)
+    fn reserved(&self, base: f64, (efficiency, more): (f64, f64), [increased, resource_more, generic_more]: [f64; 3]) -> f64 {
+        let mut whole = (base * self.multiplier).trunc();
+        whole += (whole * increased / 100.0).trunc();
+        whole += (whole * (resource_more - 1.0)).trunc();
+        whole += (whole * (generic_more - 1.0)).trunc();
+        (whole / (1.0 + efficiency / 100.0) / more).round().max(0.0)
     }
 }
 

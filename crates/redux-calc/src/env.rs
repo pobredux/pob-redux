@@ -2518,6 +2518,10 @@ impl CalcedBase {
             let count = jewels.iter().filter(|(_, j)| j.name.contains("Grand Spectrum")).count();
             ctx.set_stat_value(stat, count as f64);
         }
+        if let Some(stat) = parser.named_multiplier("GraspingVinesCount") {
+            let vines = mod_db.overlay(&[]).sum(ModType::Base, stat, &ctx, &mut NoopBreakdown);
+            ctx.set_stat_value(stat, vines);
+        }
         if let Some(stat) = parser.named_multiplier("MissingBarkskinStacks") {
             let has_barkskin = build
                 .active_skill_set_ref()
@@ -3113,8 +3117,13 @@ fn apply_config_map(
             ("conditionMoving", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.moving, *b);
             }
-            ("conditionStationary", ConfigValue::Bool(b)) => ctx.set_condition(c.stationary, *b),
-            ("conditionStationary", ConfigValue::Number(n)) => ctx.set_condition(c.stationary, *n > 0.0),
+            ("conditionStationary", ConfigValue::Bool(_) | ConfigValue::Number(_)) => {
+                let seconds = if let ConfigValue::Number(n) = v { n.max(0.0) } else { f64::from(matches!(v, ConfigValue::Bool(true))) };
+                ctx.set_condition(c.stationary, seconds > 0.0);
+                if let Some(stat) = parser.named_multiplier("StationarySeconds") {
+                    ctx.set_stat_value(stat, seconds);
+                }
+            }
             ("conditionUsedWarcryRecently", ConfigValue::Bool(b)) => {
                 ctx.set_condition(c.used_warcry_recently, *b)
             }

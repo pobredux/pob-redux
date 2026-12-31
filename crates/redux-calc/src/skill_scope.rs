@@ -97,6 +97,7 @@ impl<'a> SkillScope<'a> {
             support_mana_reservation = row.and_then(|r| r.mana_reservation_percent).or(support_mana_reservation);
         }
         for (ty, kw) in [
+            ("Aura", KeywordFlags::AURA),
             ("RemoteMined", KeywordFlags::MINE),
             ("Trapped", KeywordFlags::TRAP),
             ("ThrowsTrap", KeywordFlags::TRAP),

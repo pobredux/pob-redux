@@ -147,6 +147,7 @@ const EXTRA_STATS: &[&str] = &[
     "Mysticism",
     "MysticismEffect",
     "Multiplier:BrineCharge",
+    "Multiplier:GraspingVinesCount",
     "ParryDebuffMagnitude",
     "ElementalEquilibrium",
     "PierceAllTargets",

@@ -4025,7 +4025,8 @@ fn calculate_hand<B: BreakdownSink>(
         && skill.flags.contains(ModFlags::PROJECTILE)
         && store.flag(s.point_blank, &ctx)
     {
-        1.30
+        let distance = ctx.stat_value_opt(s.enemy_distance).unwrap_or(40.0);
+        1.0 + 0.3 * if distance < 35.0 { ((35.0 - distance) / 25.0).min(1.0) } else { -((distance - 35.0) / 85.0).min(1.0) }
     } else {
         1.0
     };
@@ -5204,6 +5205,7 @@ fn calculate_hand<B: BreakdownSink>(
             ) / faster,
             max_stacks: ignite_stacks_max,
             active: Some(base.combat.ignites_on_enemy).filter(|&stacks| stacks > 0.0),
+            crits_of_all: base.game == Game::Poe1,
         };
         let (resisted_as, resist, taken_as) = if store.flag(s.ignite_to_chaos, &ctx) {
             (CHAOS, eff_enemy_chaos_res, s.enemy_chaos_taken)
@@ -5370,6 +5372,7 @@ fn calculate_hand<B: BreakdownSink>(
             duration: base_duration
                 * calc_ailment_dur(&bleed_ctx, &[s.ailment_duration, s.bleed_duration], sink) / faster,
             max_stacks: 1.0,
+            crits_of_all: false,
             active: Some(base.combat.bleeds_on_enemy).filter(|&stacks| stacks > 0.0),
         };
         let aggravated = skill.aggravates_bleeding
@@ -5433,6 +5436,7 @@ fn calculate_hand<B: BreakdownSink>(
             chance_on_crit: poison_chance.1,
             duration,
             max_stacks: poison_stacks_max,
+            crits_of_all: false,
             active,
         };
         let magnitude = calc_ailment_mag(&poison_ctx, sink);
@@ -6355,6 +6359,7 @@ struct AilmentInput {
     duration: f64,
     max_stacks: f64,
     active: Option<f64>,
+    crits_of_all: bool,
 }
 
 struct DamageScaling {
@@ -7043,7 +7048,7 @@ impl AilmentStacking {
             0.5
         };
         let hit = a.average * (1.0 + a.spread / a.average * (2.0 * roll - 1.0));
-        let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf(potential.max(1.0));
+        let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf(if a.crits_of_all { stacks } else { potential }.max(1.0));
         let from_hit = a.chance_on_hit * (1.0 - any_crit);
         let from_crit = a.chance_on_crit * any_crit;
         hit * (from_hit + from_crit * self.crit_multiplier) / (from_hit + from_crit)
