@@ -169,11 +169,13 @@ impl ReduxEngine {
         let mut interner = StatInterner::new();
         let mut parser = ModParser::new(&mut interner);
         register_multiplier_caps(&mut parser, &mut interner, &skills);
-        parser.keep_stats(&mut interner, shown_stats().chain(crate::reads::STATS.iter().chain(crate::reads::ITEM_STATS).chain(crate::reads::KEYSTONE_STATS).copied()));
+        parser.keep_stats(&mut interner, shown_stats());
         ingest_mod_cache(&mut parser, &mut interner, game, &data.lines);
         parser.line_scaler = LineScaler::new(data.line_numbers.iter().map(|row| (row.line.as_str(), row.numbers.as_slice())));
         register_skill_vars(&mut parser, &mut interner, &skills);
         ingest_config_options(&mut parser, &data.config);
+        let for_reads = crate::reads::STATS.iter().chain(crate::reads::ITEM_STATS).chain(crate::reads::KEYSTONE_STATS).copied();
+        redux_calc::keep_for_display(&mut parser, &mut interner, game, &data.lines, for_reads);
         parser.finish();
         let build = default_build(game, &tree);
         Ok(Self {
