@@ -123,7 +123,7 @@ impl<'a> Panel<'a> {
                 flags.remove(name);
             }
         }
-        let mut own = from_the_tree(read, &view);
+        let mut own = from_the_tree(read, build, &view);
         own.extend(unreserved_spirit(read, build, &view));
         if let Some(guard) = read.engine.parser().cond_id("AffectedByGuardSkill") {
             own.insert("GuardSkillActive", Answered::Is(view.base.ctx.condition(guard)));
@@ -327,15 +327,33 @@ impl<'a> Panel<'a> {
     }
 }
 
+/// Passives with an increase to several defences at once, which PoB does not add to the increase of each.
+fn shared_defences(read: &Read, build: &Build) -> Result<Vec<(u32, f64, String)>> {
+    let data = read.engine.words().items(read.game())?;
+    let Some(spec) = build.active_spec_ref() else { return Ok(Vec::new()) };
+    let lines = spec.resolved_stat_lines(read.engine.tree_for_build(build), build.active_weapon_set(), &build.class_name, &build.ascend_class_name);
+    let of_line = |(node, line): (u32, String)| {
+        let parsed = data.parse(&line);
+        let shared = parsed.mods.iter().flatten().filter(|m| &*m.kind == "INC" && matches!(&*m.name, "Defences" | "ArmourAndEnergyShield" | "EvasionAndEnergyShield"));
+        shared.filter_map(|m| Some((node, m.value.as_num()?, m.name.to_string()))).collect::<Vec<_>>()
+    };
+    Ok(lines.into_iter().flat_map(of_line).collect())
+}
+
 /// Increases that come from passives.
-fn from_the_tree(read: &Read, view: &CalcedView) -> FxHashMap<&'static str, Answered> {
-    let Some(context) = view.outputs.player.context.as_ref() else { return FxHashMap::default() };
+fn from_the_tree(read: &Read, build: &Build, view: &CalcedView) -> FxHashMap<&'static str, Answered> {
+    let Some(context) = view.outputs.player.character_context.as_ref() else { return FxHashMap::default() };
     let store = view.base.mod_db.overlay(&[]);
+    let shared = shared_defences(read, build).unwrap_or_default();
+    let tree = read.engine.tree_for_build(build);
+    let is_cluster_notable = |source: u32| !read.is_poe2() && source.checked_sub(250_000).and_then(|id| tree.node_by_id(id)).is_some_and(|node| node.kind == redux_core::NodeKind::Notable);
     let sum = |names: &[&str], everywhere: bool| {
+        let covers = |name: &str| names.iter().any(|own| ["Armour", "Evasion", "EnergyShield"].contains(own) && (name == "Defences" || name.contains(own)));
         let mut sum = 0.0;
         for stat in names.iter().flat_map(|name| read.engine.parser().resolve_pob_stat(name, None)) {
             store.for_each_matching(stat, redux_mods::ModType::Inc, context, |value, source| {
-                sum += if everywhere || crate::bridge::breakdown::is_passive(source) { value } else { 0.0 };
+                let left_out = shared.iter().any(|(node, own, name)| *node == source && *own == value && covers(name));
+                sum += if everywhere || !left_out && (crate::bridge::breakdown::is_passive(source) || is_cluster_notable(source)) { value } else { 0.0 };
             });
         }
         Answered::Number(sum)
