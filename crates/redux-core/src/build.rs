@@ -291,7 +291,7 @@ impl Build {
     /// The mercenary's group that is the main skill, which counts even when it is turned off.
     pub fn mercenary_leader(&self) -> Option<usize> {
         let (main, groups) = (self.main_group_index(), &self.active_skill_set_ref()?.groups);
-        let own = groups.get(main)?;
+        let own = groups.get(main).filter(|_| self.mercenary_groups.is_none())?;
         if own.mercenary { Some(main) } else { groups.iter().position(|group| group.mercenary).filter(|_| only_calls_mercenary(own)) }
     }
 

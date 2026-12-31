@@ -160,7 +160,7 @@ fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, Strin
         (Value::Array(a), Value::Array(b)) if a.len() == b.len() => a.iter().zip(b).for_each(|(a, b)| answer_paths(&format!("{at}[]"), a, b, out)),
         _ if a == b || a.as_f64().zip(b.as_f64()).is_some_and(|(a, b)| (a - b).abs() < 1e-9) => {}
         _ => {
-            let short = |value: &Value| value.to_string().chars().take(6000).collect::<String>();
+            let short = |value: &Value| value.to_string().chars().take(160).collect::<String>();
             out.entry(at.into()).or_insert_with(|| format!("{} / {}", short(a), short(b)));
         }
     }
