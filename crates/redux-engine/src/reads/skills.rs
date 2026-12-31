@@ -429,7 +429,7 @@ impl<'a> Read<'a> {
         json!({ "text": text, "socketable": true, "canOptimise": can_optimise })
     }
 
-    fn skill_name(&self, skill: &GroupSkill) -> String {
+    pub(super) fn skill_name(&self, skill: &GroupSkill) -> String {
         let Some(effect) = self.engine.skills().effects.get(&skill.effect) else { return "?".into() };
         let minion = skill.minion.as_ref().and_then(|kind| self.engine.skills().minions.get(kind));
         let name = plain_name(&effect.name);

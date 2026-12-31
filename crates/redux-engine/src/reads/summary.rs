@@ -67,7 +67,6 @@ impl ShownGroup<'_> {
         let mut dead = Vec::new();
         let mut count = 0;
         let is_used = self.group.enabled && read.is_slot_active(build, self.group);
-        let effects = &read.engine.skills().effects;
         for (_, gem, own) in self.gems.iter().filter(|(_, gem, _)| gem.enabled) {
             let Some(listed) = own.listed.filter(|listed| listed.is_support) else { continue };
             let is_dead = is_used
@@ -77,7 +76,7 @@ impl ShownGroup<'_> {
                 count += 1;
                 continue;
             }
-            let names: Vec<&str> = self.skills.iter().map(|skill| effects.get(&skill.effect).map_or("?", |effect| effect.name.as_str())).collect();
+            let names: Vec<String> = self.skills.iter().map(|skill| read.skill_name(skill)).collect();
             let texts = &read.engine.words().skill_texts()?.skills;
             let limit = texts.get(&listed.row.effect).and_then(|own| stated_limit(own.description.as_deref()?));
             let name = listed.row.name.clone();

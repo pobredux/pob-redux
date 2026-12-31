@@ -37,11 +37,11 @@ impl Read<'_> {
         let is_used = |own: &&ShownGroup| own.index == groups.main || own.group.enabled && self.is_slot_active(build, own.group);
         let is_bare_attack = |own: &ShownGroup| own.group.source.as_deref() == Some("Default Attack") && own.gems.len() == 1 && !own.group.include_in_full_dps;
         let used = groups.list.iter().filter(is_used).filter(|own| own.index == groups.main || !is_bare_attack(own));
-        let of_group = |own: &ShownGroup| -> Vec<_> { own.skills.iter().enumerate().map(|(place, skill)| (own.index, place, effects.get(&skill.effect))).collect() };
+        let of_group = |own: &ShownGroup| -> Vec<_> { own.skills.iter().enumerate().map(|(place, skill)| (own.index, place, self.skill_name(skill), effects.get(&skill.effect))).collect() };
         let skills: Vec<_> = used.flat_map(of_group).collect();
         let set = build.active_skill_set_ref().map(|set| set.id);
         self.engine.with_calc_threads(|| {
-            let one = |(group, place, effect): (usize, usize, Option<&GrantedEffectDef>)| {
+            let one = |(group, place, skill, effect): (usize, usize, String, Option<&GrantedEffectDef>)| {
                 let mut chosen = build.clone();
                 chosen.main_socket_group = group as u32 + 1;
                 if let Some(own) = chosen.skill_sets.iter_mut().find(|own| Some(own.id) == set).and_then(|own| own.groups.get_mut(group)) {
@@ -49,7 +49,7 @@ impl Read<'_> {
                 }
                 let out = self.engine.calculate_build(&chosen);
                 let reserves_share = effect.is_some_and(|effect| effect.levels.values().any(|row| row.mana_reservation_percent.or(row.life_reservation_percent).is_some()));
-                Cost { skill: effect.map_or_else(String::new, |effect| effect.name.clone()), life: out.life_cost, mana: out.mana_cost, reserves_share }
+                Cost { skill, life: out.life_cost, mana: out.mana_cost, reserves_share }
             };
             skills.into_par_iter().map(one).collect()
         })
