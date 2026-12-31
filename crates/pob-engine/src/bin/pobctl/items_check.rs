@@ -4,6 +4,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use pob_engine::{EngineConfig, EngineHandle, Error};
+use redux_engine::reads::{ItemState, Session};
+use redux_engine::ReduxEngine;
 use redux_items::bench::{answer, answer_beside, answer_shared, body_rune_text, Answer, Bench, Calculation, Change, Facts, Outcome, Total, Trial, Passive, Slot, Socket, WeaponRules};
 use redux_items::data::{Game, ItemData};
 use redux_items::item::Item;
@@ -21,6 +23,7 @@ pub struct Opts {
     pub items: usize,
     pub seed: u64,
     pub lists: bool,
+    pub native: Option<PathBuf>,
     pub shown: usize,
 }
 
@@ -89,7 +92,13 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                         Err(e) => return tally.lock().unwrap().differences.push(e),
                     };
                     engine.call("item_db_list", json!({ "limit": 1 })).ok();
-                    let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0, beside: None, spec: Value::Null, stonefist: false };
+                    let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0, beside: None, spec: Value::Null, stonefist: false, native: None };
+                    if let Some(files) = &o.native {
+                        match ReduxEngine::boot_from_data_files(if data.is_poe2() { pob_engine::Game::Poe2 } else { pob_engine::Game::Poe1 }, files) {
+                            Ok(native) => check.native = Some(native),
+                            Err(e) => return tally.lock().unwrap().differences.push(e.to_string()),
+                        }
+                    }
                     let mut retried = again.is_some();
                     loop {
                         let Some(stage) = again.take().or_else(|| stages.get(next.fetch_add(1, Ordering::Relaxed))) else {
@@ -149,6 +158,7 @@ struct Check<'a> {
     beside: Option<(PathBuf, Value, Bench)>,
     spec: Value,
     stonefist: bool,
+    native: Option<ReduxEngine>,
 }
 
 fn texts(value: &Value) -> Vec<String> {
@@ -217,7 +227,84 @@ impl Calculation for Seen {
     }
 }
 
+/// Each field of a bench as text, with one row for each entry of a list.
+fn fields(bench: &Bench) -> BTreeMap<String, String> {
+    let mut out = BTreeMap::new();
+    let mut put = |kind: &str, key: String, own: String| drop(out.insert(format!("{kind}|{key}"), own));
+    for slot in &bench.slots {
+        put("slot", slot.name.clone(), format!("{slot:?}"));
+    }
+    let mut order: Vec<&str> = bench.slots.iter().map(|slot| slot.name.as_str()).collect();
+    put("slots", String::new(), order.join(","));
+    order.clear();
+    bench.items.iter().for_each(|(id, item)| put("item", id.to_string(), format!("{} {:?}", item.name, item.raw)));
+    bench.anoints.iter().for_each(|own| put("anoint", own.id.to_string(), format!("{own:?}")));
+    bench.node_names.iter().for_each(|(id, own)| put("node", id.to_string(), own.clone()));
+    bench.cluster_passives.iter().for_each(|(name, own)| put("cluster", name.clone(), format!("{own:?}")));
+    bench.passive_stats.iter().for_each(|(name, own)| put("passive", name.clone(), format!("{own:?}")));
+    bench.facts.affinity_items.iter().for_each(|(name, own)| put("affinity", name.clone(), own.to_string()));
+    bench.facts.socket_effect.iter().for_each(|(name, own)| put("socket effect", name.to_string(), own.to_string()));
+    bench.facts.radius_attributes.iter().for_each(|(name, own)| put("radius", format!("{name:?}"), format!("{own:?}")));
+    bench.body_sockets.iter().for_each(|(name, own)| put("body", name.clone(), own.clone()));
+    let mut sinister = bench.sinister_sockets.clone();
+    sinister.sort();
+    let mut charms = bench.facts.charm_empowerments.clone();
+    charms.sort();
+    charms.dedup();
+    let facts = &bench.facts;
+    put("sinister", String::new(), format!("{sinister:?}"));
+    put("charms", String::new(), format!("{charms:?}"));
+    put("order", String::new(), format!("{:?}", bench.order));
+    put("allocated", String::new(), format!("{:?}", bench.allocated));
+    put("sets", String::new(), format!("{} {} {} {:?} {:?}", bench.item_set, bench.weapon_set, bench.weapon_set_count, bench.other_sets, bench.squire_set));
+    put("character", String::new(), format!("{} {} {:?}", bench.level, bench.class, bench.attributes));
+    put("rules", String::new(), format!("{:?}", bench.weapon_rules));
+    put("facts", String::new(), format!("{:?} {:?} {} {}", facts.omniscience, facts.used_weapon_set, facts.stonefist, facts.time_lost_radius));
+    out
+}
+
 impl Check<'_> {
+    fn same_state(&mut self, id: &str, theirs: &Bench) -> Result<(), Error> {
+        let text = |e: &dyn std::fmt::Display| Error::Other(e.to_string());
+        let xml = self.engine.call("save_build_xml", json!({ "native": true }))?.result;
+        let build = redux_core::parse_build_xml(xml["xml"].as_str().unwrap_or_default()).map_err(|e| text(&e))?;
+        let Some(native) = &self.native else { return Ok(()) };
+        native.set_build(build).map_err(|e| text(&e))?;
+        let state = ItemState::of(native, &Session::default()).map_err(|e| text(&e))?;
+        let names: Vec<String> = ItemState::names().iter().map(|name| format!("{name:?}")).collect();
+        let call = format!(
+            "local env, out = launch.main.modes.BUILD.calcsTab.mainEnv, {{}} for _, name in ipairs({{ {} }}) do local db, own = env.modDB, name:find(\"Effect$\") and {{ actor = \"player\" }} or name:find(\"^Tincture\") and {{ actor = \"player\" }} or nil \
+             out[name] = {{ db:Sum(\"BASE\", nil, name), db:Sum(\"INC\", own, name), db:More(own, name), db:Flag(nil, name) == true }} end return out",
+            names.join(", ")
+        );
+        let totals = self.engine.eval(&call)?;
+        let mut rows = vec![(fields(theirs), fields(&state.bench))];
+        let number = |own: f64| format!("{own:.4}");
+        let total = |name: &&str| {
+            let own = state.totals(native, name);
+            let pob = &totals[*name];
+            let pob: Vec<String> = (0..4).map(|at| pob[at].as_f64().map_or_else(|| pob[at].to_string(), number)).collect();
+            ((format!("total|{name}"), pob.join(" ")), (format!("total|{name}"), format!("{} {} {} {}", number(own.0), number(own.1), number(own.2), own.3)))
+        };
+        rows.push(ItemState::names().iter().map(total).unzip());
+        let mut tally = self.tally.lock().unwrap();
+        for (theirs, ours) in rows {
+            let keys: BTreeSet<&String> = theirs.keys().chain(ours.keys()).collect();
+            // PoB leaves the passives of jewels and the masteries out of its names.
+            for key in keys.into_iter().filter(|key| !key.starts_with("node|") || theirs.contains_key(*key)) {
+                let kind = key.split('|').next().unwrap_or_default();
+                let count = tally.counts.entry(kind.to_string()).or_default();
+                count[0] += 1;
+                if theirs.get(key) != ours.get(key) {
+                    count[3] += 1;
+                    self.wrong += 1;
+                    tally.differences.push(format!("{key} {id}: {:?} / {:?}", theirs.get(key), ours.get(key)));
+                }
+            }
+        }
+        Ok(())
+    }
+
     /// Item tooltips with their comparison, in one slot and in every slot that takes the item.
     fn compared(&mut self, bench: &Bench, id: &str, slot: &Slot) -> Result<(), Error> {
         for only in [Some(&slot.name), None] {
@@ -342,6 +429,9 @@ impl Check<'_> {
             None => corpus_dir.join("xml").join(format!("{}.xml", stage["source"].as_str().unwrap_or_default())),
         };
         let bench = self.bench(&path)?;
+        if self.native.is_some() {
+            return self.same_state(id, &bench);
+        }
         if self.o.lists {
             return self.lists(&bench);
         }

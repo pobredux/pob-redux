@@ -142,6 +142,18 @@ impl<'a> Panel<'a> {
         out
     }
 
+    pub(super) fn view(&self) -> &CalcedView {
+        &self.view
+    }
+
+    pub(super) fn shows_average(&self) -> bool {
+        self.view.base.skill.show_average
+    }
+
+    pub(super) fn has_full_dps(&self) -> bool {
+        self.full.is_some()
+    }
+
     pub(super) fn has_minion(&self) -> bool {
         self.shown.has_minion()
     }

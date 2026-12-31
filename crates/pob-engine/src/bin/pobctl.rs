@@ -366,6 +366,9 @@ enum Cmd {
         /// The unique, rare and base lists instead of builds.
         #[arg(long)]
         lists: bool,
+        /// Our data files; compares what the native engine tells the item commands about a build with what PoB tells them.
+        #[arg(long)]
+        native: Option<PathBuf>,
         #[arg(long, default_value_t = 60)]
         shown: usize,
     },
@@ -2094,9 +2097,9 @@ fn main() {
             let opts = read_check::Opts { index: index.clone(), data: data.clone(), ids: ids.clone(), methods: methods.clone(), limit: *limit, every: *every, full: *full, jobs: *jobs, keep: keep.clone() };
             Some(read_check::run(cfg, opts))
         }
-        Cmd::ItemsCheck { index, ids, limit, jobs, edits, items, compared, changes, seed, lists, shown } => {
+        Cmd::ItemsCheck { index, ids, limit, jobs, edits, items, compared, changes, seed, lists, native, shown } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
-            let opts = items_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, edits: *edits, items: *items, compared: *compared, changes: *changes, seed: *seed, lists: *lists, shown: *shown };
+            let opts = items_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, edits: *edits, items: *items, compared: *compared, changes: *changes, seed: *seed, lists: *lists, native: native.clone(), shown: *shown };
             Some(items_check::run(cfg, opts))
         }
         Cmd::EditTiming { index, ids, limit, rounds } => {

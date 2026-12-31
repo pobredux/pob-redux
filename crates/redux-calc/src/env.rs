@@ -1993,6 +1993,7 @@ impl CalcedBase {
             let on_self = mod_db.overlay(&[]).sum(ModType::Inc, parser.stats.buff_effect_on_self, &ctx, &mut NoopBreakdown);
             let bonus = (10.0 * (1.0 + on_self / 100.0)).floor();
             mod_db.add(Modifier::new(parser.stats.flask_effect, ModType::Inc, bonus).with_source(390_008));
+            mod_db.add(Modifier::new(parser.stats.flask_charges_gained, ModType::Inc, (20.0 * (1.0 + on_self / 100.0)).floor()).with_source(390_008));
         }
         if crate::skill_eval::config_checked(build, "buffLifetap") {
             mod_db.add(Modifier::new(parser.stats.flask_life_recovery, ModType::Inc, 20.0).with_source(900_000));
@@ -4347,6 +4348,7 @@ fn apply_embraced_madness(build: &Build, parser: &ModParser, ctx: &EvalContext, 
         ("DamageTaken", 6.0),
         ("ActionSpeed", -6.0),
         ("FlaskEffect", -9.0),
+        ("FlaskChargesGained", -9.0),
         ("LifeRecoveryRate", -9.0),
         ("EnergyShieldRecoveryRate", -9.0),
     ] {

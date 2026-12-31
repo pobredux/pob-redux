@@ -14,6 +14,7 @@ mod facets;
 mod gem_lists;
 mod gem_tooltip;
 mod gems;
+mod items;
 mod jewels;
 mod minions;
 mod node_reads;
@@ -38,6 +39,7 @@ use redux_data::describe::SkillTexts;
 use redux_data::line_uses::LineUses;
 use redux_data::monster_words::MonsterWords;
 use redux_data::sidebar_words::SidebarWords;
+use redux_items::data::ItemData;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use rustc_hash::FxHashMap;
 use serde_json::Value;
@@ -62,15 +64,19 @@ pub(crate) struct Read<'a> {
     engine: &'a ReduxEngine,
     build: &'a Build,
     session: &'a Session,
+    method: &'a str,
     params: &'a Value,
 }
 
 /// Modifiers these commands count, which calculations do not need.
 pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "ExtraPoints", "PassivePointsToWeaponSetPoints"];
 
+pub(crate) use items::STATS as ITEM_STATS;
+pub use items::ItemState;
+
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)
@@ -79,7 +85,7 @@ pub fn methods() -> impl Iterator<Item = &'static str> {
 /// The answer to a reading command about the open build, or None for a command that is not answered here.
 pub fn answer(engine: &ReduxEngine, session: &Session, method: &str, params: &Value) -> Option<Result<Value>> {
     let (_, answer) = AREAS.iter().copied().flatten().find(|(name, _)| *name == method)?;
-    Some(engine.current_build().and_then(|build| answer(&Read { engine, build: &build, session, params })))
+    Some(engine.current_build().and_then(|build| answer(&Read { engine, build: &build, session, method, params })))
 }
 
 /// Display words, read when a command first needs them.
@@ -97,6 +103,7 @@ pub(crate) struct Words {
     skill_texts: OnceLock<SkillTexts>,
     monsters: OnceLock<MonsterWords>,
     sidebar: OnceLock<SidebarWords>,
+    items: OnceLock<ItemData>,
 }
 
 /// The value of a cell, filled when it is empty. A failure is not kept.
@@ -119,6 +126,18 @@ impl Words {
 
     fn monsters(&self) -> Result<&MonsterWords> {
         filled(&self.monsters, self.source.as_ref(), WordsSource::monsters)
+    }
+
+    fn items(&self, game: Game) -> Result<&ItemData> {
+        if let Some(own) = self.items.get() {
+            return Ok(own);
+        }
+        let own = ItemData::shipped(match game {
+            Game::Poe1 => redux_items::data::Game::Poe1,
+            Game::Poe2 => redux_items::data::Game::Poe2,
+        });
+        let own = own.map_err(wrong)?;
+        Ok(self.items.get_or_init(|| own))
     }
 
     fn sidebar(&self) -> Result<&SidebarWords> {
