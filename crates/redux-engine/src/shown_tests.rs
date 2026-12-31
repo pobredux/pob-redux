@@ -498,3 +498,19 @@ fn guaranteed_scorch_grows_with_more_effect() {
     let scorch = |lines: &[&str]| Sample { game: POE1, lines, config, ..Default::default() }.outputs()?.get("StepEnemyScorch");
     assert_eq!((scorch(&lines[..1]), scorch(&lines)), (Some(10.0), Some(20.0)));
 }
+
+#[test]
+fn less_damage_and_less_elemental_damage_round_apart() {
+    let lines = ["Nearby Enemies deal 4% less Damage", "Nearby Enemies deal 8% less Elemental Damage"];
+    let damage = |lines: &[&str]| Sample { game: POE1, lines, ..Default::default() }.outputs()?.get("FireEnemyDamage");
+    let Some(plain) = damage(&[]) else { return };
+    let less = damage(&lines).unwrap();
+    assert!((less / plain - 0.96 * 0.92).abs() < 1e-9, "{less} of {plain}");
+}
+
+#[test]
+fn a_line_about_totems_does_not_move_the_character() {
+    let gems = gem("FlameTotem", "FlameTotem", 0);
+    let speed = |lines: &[&str]| Sample { game: POE1, lines, gems: &gems, ..Default::default() }.outputs()?.get("MovementSpeedMod");
+    assert_eq!(speed(&["Totems have 100% increased Movement Speed"]), speed(&[]));
+}

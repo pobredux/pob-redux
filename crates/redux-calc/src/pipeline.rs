@@ -1328,12 +1328,12 @@ fn calculate_hand<B: BreakdownSink>(
         if es_to_ward {
             return val * es_more;
         }
-        val * (1.0 + (es_inc_global + slot_inc) / 100.0).max(0.0) * es_more
+        val * ((1.0 + (es_inc_global + slot_inc) / 100.0).max(0.0) * es_more)
     };
-    let raw_energy_shield = (es_slot_total(base.body_def.energy_shield, Some(s.es_from_body), sink)
-        + es_slot_total(base.helmet_def.energy_shield, Some(s.es_from_helmet), sink)
+    let raw_energy_shield = (es_slot_total(base.helmet_def.energy_shield, Some(s.es_from_helmet), sink)
         + es_slot_total(base.gloves_def.energy_shield, Some(s.es_from_gloves), sink)
         + es_slot_total(base.boots_def.energy_shield, Some(s.es_from_boots), sink)
+        + es_slot_total(base.body_def.energy_shield, Some(s.es_from_body), sink)
         + es_slot_total(base.shield_def.energy_shield, Some(s.es_from_shield), sink)
         + es_slot_total(es_flat_global, None, sink)
         + es_from_mana
@@ -2146,12 +2146,13 @@ fn calculate_hand<B: BreakdownSink>(
     let intimidated_less = if base.game == Game::Poe2 && ctx.condition(conds.enemy_intimidated) { intimidate } else { 0.0 };
     let mut enemy_damage_mult = |stats: &[redux_mods::StatId]| -> f64 {
         let mut inc = -malediction_less - maddening_less - intimidated_less;
-        let mut more = ailment_damage_mult;
+        let mut more = 1.0;
         for &stat in stats {
             inc += store.sum(ModType::Inc, stat, &ctx, sink);
-            more *= store.more(stat, &ctx, sink);
+            let to_enemy = if stat == s.enemy_damage { ailment_damage_mult } else { 1.0 };
+            more *= store.more_with(stat, &ctx, 1.0, to_enemy, sink);
         }
-        ((1.0 + inc / 100.0) * (more * 100.0).round() / 100.0).max(0.0)
+        ((1.0 + inc / 100.0) * more).max(0.0)
     };
     let enemy_phys_mult = enemy_damage_mult(&[s.enemy_damage, s.enemy_phys_damage]);
     let enemy_ele_mult = enemy_damage_mult(&[s.enemy_damage, s.enemy_ele_damage]);
@@ -2689,9 +2690,10 @@ fn calculate_hand<B: BreakdownSink>(
         0.0
     };
     let lasting_ms = store.sum(ModType::Inc, s.speed_from_evasion, &ctx, sink);
+    let on_foot = EvalContext { flags: ModFlags::empty(), keyword_flags: redux_mods::KeywordFlags::empty(), ..ctx.clone() };
     let ms_inc =
-        store.sum(ModType::Inc, s.movement_speed, &ctx, sink) + lasting_ms + onslaught_ms + adr_ms + tailwind_ms + elusive_ms + surge_ms;
-    let ms_more = store.more(s.movement_speed, &ctx, sink);
+        store.sum(ModType::Inc, s.movement_speed, &on_foot, sink) + lasting_ms + onslaught_ms + adr_ms + tailwind_ms + elusive_ms + surge_ms;
+    let ms_more = store.more(s.movement_speed, &on_foot, sink);
     let movement_penalty =
         if base.ignores_movement_penalty.is_some_and(|c| ctx.condition(c)) { 0.0 } else { base.movement_penalty };
     let movement_speed_mod = match base.game {

@@ -1151,12 +1151,12 @@ impl CalcedBase {
             mastery_counts.extend(
                 parser.named_multiplier("AllocatedMastery").map(|stat| (stat, masteries.values().sum::<f64>())),
             );
-            let notables = resolved_nodes
+            let worn_set = &spec.weapon_set_nodes[ws.clamp(1, 3) as usize - 1];
+            let notables = spec
+                .allocated
                 .iter()
-                .map(|(id, _)| *id)
-                .collect::<std::collections::BTreeSet<_>>()
-                .into_iter()
-                .filter(|&id| tree.node_by_id(id).is_some_and(|n| n.kind == redux_core::NodeKind::Notable))
+                .filter(|&id| worn_set.contains(id) || !spec.weapon_set_nodes.iter().any(|set| set.contains(id)))
+                .filter(|&&id| tree.node_by_id(id).is_some_and(|n| n.kind == redux_core::NodeKind::Notable))
                 .count() as f64;
             mastery_counts.extend(parser.named_multiplier("AllocatedNotable").map(|stat| (stat, notables)));
             let connected = spec
@@ -1628,7 +1628,7 @@ impl CalcedBase {
                 }
             }
             if let Some(change) = held_scale {
-                for mut m in sum_alike(held_mods, parser.stats.shared_elemental_resist) {
+                for mut m in sum_alike(held_mods, parser) {
                     if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                         let share = scale_mod_value(parser, &m, change);
                         m.value = if is_focus { m.value + share } else { share };
@@ -2236,7 +2236,7 @@ impl CalcedBase {
             let mods = if separate_pools.contains(&index) {
                 mods
             } else {
-                sum_alike(mods, parser.stats.shared_elemental_resist)
+                sum_alike(mods, parser)
             };
             let adds_share = matches!(index, 5 | 6);
             for mut m in mods {
@@ -3386,7 +3386,8 @@ impl HeldEffect {
     }
 }
 
-fn sum_alike(mods: Vec<Modifier>, all_resists: redux_mods::StatId) -> Vec<Modifier> {
+fn sum_alike(mods: Vec<Modifier>, parser: &ModParser) -> Vec<Modifier> {
+    let all_resists = parser.stats.shared_elemental_resist;
     let mut out: Vec<(String, Modifier)> = Vec::with_capacity(mods.len());
     let mut shared = Vec::new();
     for (index, m) in mods.iter().enumerate() {
@@ -3395,6 +3396,10 @@ fn sum_alike(mods: Vec<Modifier>, all_resists: redux_mods::StatId) -> Vec<Modifi
         }
     }
     for (index, m) in mods.into_iter().enumerate() {
+        if parser.gem_properties.iter().any(|property| property.stat == m.stat) {
+            out.push((String::new(), m));
+            continue;
+        }
         let key = format!("{:?}", (shared.contains(&index), m.stat, m.ty, m.flags, m.keyword_flags, &m.tags));
         match out.iter_mut().find(|(k, _)| *k == key) {
             Some((_, same)) if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) => same.value += m.value,

@@ -829,7 +829,15 @@ pub(crate) fn apply_global_auras_and_buffs(
                     .any(|sup| matches!(sup.eff.id.as_str(), "SupportArrogance" | "SupportBloodMagic"));
             let reserves_life = reserves_life && !has_skill_data(eff, "requiresManaReservation");
             let reservation = ReservationCost::new(&scope, mod_db, &s, slot_res_eff, group_res_mult);
-            if build.game == Game::Poe1 && (eff.is_herald() || scope.has_skill_type(eff, "Aura")) {
+            let reserves = scope.has_skill_type(eff, "HasReservation")
+                && !unreserved.iter().any(|(name, as_aura)| {
+                    eff.name.eq_ignore_ascii_case(name) && (!as_aura || scope.has_skill_type(eff, "Aura"))
+                })
+                && !scope.has_skill_type(eff, "ReservationBecomesCost")
+                && !scope.supports.iter().any(|sup| {
+                    matches!(sup.eff.id.as_str(), "SupportEternalBlessing" | "SupportGuardiansBlessing") && scope.has_skill_type(eff, "Aura")
+                });
+            if build.game == Game::Poe1 && reserves && (eff.is_herald() || scope.has_skill_type(eff, "Aura")) {
                 let effect = if eff.is_herald() { s.buff_effect } else { s.aura_effect };
                 let base = scope.support_mana_reservation.or(lvl_row.as_ref().and_then(|l| l.mana_reservation_percent)).unwrap_or(0.0);
                 let forced = scope.sum(mod_db, ModType::Base, s.mana_reservation_forced);
@@ -1082,16 +1090,7 @@ pub(crate) fn apply_global_auras_and_buffs(
             if is_main_name && scope.has_skill_type(eff, "HasReservation") {
                 res.main_skill_life = Some((0.0, 0.0));
             }
-            if build.game == Game::Poe1
-                && scope.has_skill_type(eff, "HasReservation")
-                && !unreserved.iter().any(|(name, as_aura)| {
-                    eff.name.eq_ignore_ascii_case(name) && (!as_aura || scope.has_skill_type(eff, "Aura"))
-                })
-                && !scope.has_skill_type(eff, "ReservationBecomesCost")
-                && !scope.supports.iter().any(|sup| {
-                    matches!(sup.eff.id.as_str(), "SupportEternalBlessing" | "SupportGuardiansBlessing") && scope.has_skill_type(eff, "Aura")
-                })
-            {
+            if build.game == Game::Poe1 && reserves {
                 if let Some(row) = lvl_row.as_ref() {
                     let forced_pct = stat_vals
                         .get("active_skill_always_reserves_unmodifiable_X%_of_mana")
@@ -4338,7 +4337,7 @@ pub(crate) fn resolve_main_active_skill(
         Game::Poe2 => is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered),
     };
     let unusable = hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
-    for name in recent_use_conditions(build.game, main_eff, flags, [is_attack, is_spell], never_used, gains_glory, fake_hit_ailment.is_some()) {
+    for name in recent_use_conditions(build.game, main_eff, flags, [is_attack, is_spell], never_used, gains_glory, [hits, fake_hit_ailment.is_some()]) {
         if name == "UsedMinionSkillRecently" && is_triggered || unusable && NEEDS_A_USABLE_SKILL.contains(&name) {
             continue;
         }
@@ -6033,13 +6032,12 @@ fn recent_use_conditions(
     [is_attack, is_spell]: [bool; 2],
     is_triggered: bool,
     gains_glory: bool,
-    fake_hit: bool,
+    [hits, fake_hit]: [bool; 2],
 ) -> Vec<&'static str> {
     let mut out = Vec::new();
     let totem = flags.contains(ModFlags::TOTEM);
     let mine = flags.contains(ModFlags::MINE);
     let trap = flags.contains(ModFlags::TRAP);
-    let hits = is_attack || ["Damage", "Hit", "Projectile"].iter().any(|ty| eff.has_skill_type(ty)) || eff.has_base_flag("hit");
     if !is_triggered && !totem && !mine && !trap {
         if is_attack {
             out.push("AttackedRecently");
