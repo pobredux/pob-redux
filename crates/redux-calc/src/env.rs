@@ -1,4 +1,5 @@
 use redux_core::{Build, ConfigValue, Game, Item, ItemRarity, PassiveTree};
+use crate::radius_jewels::{PerAttribute, ToBow};
 use crate::item_swap::UNWORN_CHARM;
 use crate::flask_recovery::RecoveryFlask;
 use std::borrow::Cow;
@@ -1175,6 +1176,7 @@ impl CalcedBase {
         let mut conquest = Conquest::default();
         let mut passive_effects = PassiveEffects::default();
         let mut granted_passives = rustc_hash::FxHashSet::default();
+        let mut radius_rules = RadiusRules::default();
         let mut keystones = KeystonesHeld::default();
         let mut held_effect = HeldEffect { focus: 0.0, wand_more: 1.0, wand_beside_bow: false };
 
@@ -1195,11 +1197,9 @@ impl CalcedBase {
             if let Some(node) = forbidden_notable(build, tree) {
                 jewel_rule_lines.extend(node.stats.iter().map(|line| (node.id, line.clone())));
             }
-            let RadiusRules { conversions, scales } = if build.game == Game::Poe1 {
-                RadiusRules::read(build, parser, &jewel_rule_lines)
-            } else {
-                RadiusRules::default()
-            };
+            if build.game == Game::Poe1 {
+                radius_rules = RadiusRules::read(build, parser, &jewel_rule_lines);
+            }
             let mut node_attributes: rustc_hash::FxHashMap<u32, [f64; 3]> = rustc_hash::FxHashMap::default();
             let conquest_radius = if build.game == Game::Poe1 { LARGE_RADIUS } else { POE2_CONQUEST_RADIUS };
             let timeless_sockets: Vec<(u32, &'static [&'static str])> = conquering_jewels(build)
@@ -1308,23 +1308,18 @@ impl CalcedBase {
                     parsed.mods.extend(granted_to_allies(parser, line, node_id));
                 }
                 let is_mastery = tree.node_by_id(node_id).is_some_and(|n| n.kind == redux_core::NodeKind::Mastery);
-                let conversions = conversions.iter().filter(|c| {
-                    !is_mastery
-                        && !conquest.nodes.contains_key(&node_id)
-                        && tree.node_distance(node_id, c.socket).is_some_and(|d| d <= c.radius)
-                });
-                for conversion in conversions {
-                    conversion.apply(&mut parsed.mods, spec.node_overrides.contains_key(&node_id));
+                if !is_mastery && !conquest.nodes.contains_key(&node_id) {
+                    radius_rules.convert(node_id, spec.node_overrides.contains_key(&node_id), tree, parser, &mut parsed.mods);
                 }
                 node_mods.extend(parsed.mods);
                 if resolved_nodes.get(idx_node + 1).is_none_or(|(next, _)| *next != node_id) {
                     if let Some(node) = tree.node_by_id(node_id) {
                         passive_effects.apply(node, tree, &mut node_mods);
                         if !conquest.nodes.contains_key(&node_id) {
-                            RadiusScale::apply_all(&scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut node_mods);
+                            RadiusScale::apply_all(&radius_rules.scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut node_mods);
                         }
                     }
-                    if build.game == Game::Poe1 {
+                    if build.game == Game::Poe1 && spec.allocated.contains(&node_id) {
                         node_attributes.insert(node_id, attribute_totals(&node_mods, parser));
                     }
                     mod_db.extend(node_mods.drain(..));
@@ -1336,9 +1331,14 @@ impl CalcedBase {
             for (_, count) in mastery_counts.iter_mut().filter(|(stat, _)| Some(*stat) == notable_stat) {
                 *count += cluster_notables as f64;
             }
-            apply_radius_jewels(build, spec, tree, &conquest, &granting, &scales, parser, &mut mod_db);
+            apply_radius_jewels(build, spec, tree, &conquest, &granting, &radius_rules.scales, parser, &mut mod_db);
             if build.game == Game::Poe1 {
-                apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &scales, &node_attributes, parser, &mut mod_db);
+                for node in granting.iter().filter(|id| !spec.allocated.contains(id)).filter_map(|&id| tree.node_by_id(id)).filter(|node| node.kind == redux_core::NodeKind::Notable) {
+                    let mut mods = parse_wrapped_lines(parser, &conquest.granted_by(node), 200_000 + node.id);
+                    radius_rules.apply(node, &conquest, tree, parser, &mut mods);
+                    node_attributes.entry(node.id).or_insert_with(|| attribute_totals(&mods, parser));
+                }
+                apply_attribute_jewels(build, spec, tree, &conquest, &radius_rules, &node_attributes, parser, &mut mod_db);
                 apply_plain_jewel_grants(build, tree, &conquest, &granting, &jewel_rule_lines, parser, &mut mod_db);
             }
             if !conquest.nodes.is_empty() {
@@ -1566,6 +1566,7 @@ impl CalcedBase {
                             let lines = conquest.granted_by(node);
                             let mut mods = parse_wrapped_lines(parser, &lines, 200_000 + node.id);
                             passive_effects.apply(node, tree, &mut mods);
+                            radius_rules.apply(node, &conquest, tree, parser, &mut mods);
                             mod_db.extend(mods);
                         }
                     }
@@ -1945,6 +1946,7 @@ impl CalcedBase {
                             let lines = conquest.granted_by(node);
                             let mut mods = parse_wrapped_lines(parser, &lines, 200_000 + node.id);
                             passive_effects.apply(node, tree, &mut mods);
+                            radius_rules.apply(node, &conquest, tree, parser, &mut mods);
                             mod_db.extend(mods);
                         }
                         continue;
@@ -5298,13 +5300,16 @@ struct RadiusConversion {
 }
 
 impl RadiusConversion {
-    fn apply(&self, mods: &mut [Modifier], is_tattoo: bool) {
-        if is_tattoo && self.of_attribute {
-            return;
-        }
-        for m in mods.iter_mut().filter(|m| m.ty == self.ty && self.from.contains(&m.stat)) {
-            m.stat = self.to;
-            m.value = if self.factor == 1.0 { m.value } else { (m.value * self.factor).floor() };
+    fn takes(&self, own: &Modifier, is_tattoo: bool) -> bool {
+        own.ty == self.ty && self.from.contains(&own.stat) && !(is_tattoo && self.of_attribute)
+    }
+
+    /// Each modifier turns once, so two jewels that swap a pair of stats do not undo each other.
+    fn apply_all<'a>(all: impl Iterator<Item = &'a Self> + Clone, mods: &mut [Modifier], is_tattoo: bool) {
+        for m in mods {
+            let Some(own) = all.clone().find(|own| own.takes(m, is_tattoo)) else { continue };
+            m.stat = own.to;
+            m.value = if own.factor == 1.0 { m.value } else { (m.value * own.factor).floor() };
         }
     }
 }
@@ -5360,12 +5365,20 @@ struct RadiusScale {
     radius: f64,
     increased: f64,
     silences_notables: bool,
+    /// What notables grant in place of their own lines.
+    notables_grant: Option<Vec<Modifier>>,
+    /// The only passives it counts for.
+    only: Option<rustc_hash::FxHashSet<u32>>,
 }
 
 impl RadiusScale {
+    fn reaches(&self, node: &redux_core::Node, tree: &PassiveTree) -> bool {
+        self.only.as_ref().is_none_or(|only| only.contains(&node.id)) && tree.node_distance(node.id, self.socket).is_some_and(|d| d <= self.radius)
+    }
+
     fn effect_on(scales: &[Self], node: &redux_core::Node, tree: &PassiveTree) -> Option<f64> {
-        let near = || scales.iter().filter(|r| tree.node_distance(node.id, r.socket).is_some_and(|d| d <= r.radius));
-        if node.kind == redux_core::NodeKind::Notable && near().any(|r| r.silences_notables) {
+        let near = || scales.iter().filter(|r| r.reaches(node, tree));
+        if node.kind == redux_core::NodeKind::Notable && near().any(|r| r.silences_notables || r.notables_grant.is_some()) {
             return None;
         }
         Some(1.0 + near().map(|r| r.increased).sum::<f64>() / 100.0)
@@ -5376,9 +5389,15 @@ impl RadiusScale {
         if scales.is_empty() || matches!(node.kind, NodeKind::Keystone | NodeKind::Mastery) || node.ascendancy.is_some() {
             return;
         }
-        let near = || scales.iter().filter(|r| tree.node_distance(node.id, r.socket).is_some_and(|d| d <= r.radius));
+        let near = || scales.iter().filter(|r| r.reaches(node, tree));
         if node.kind == NodeKind::Notable && near().any(|r| r.silences_notables) {
             mods.clear();
+            return;
+        }
+        if node.kind == NodeKind::Notable && near().any(|r| r.notables_grant.is_some()) {
+            mods.clear();
+            mods.extend(near().filter_map(|r| r.notables_grant.as_ref()).flatten().cloned());
+            return;
         }
         let increased: f64 = near().map(|r| r.increased).sum();
         if increased != 0.0 {
@@ -5394,6 +5413,7 @@ impl RadiusScale {
 struct RadiusRules {
     conversions: Vec<RadiusConversion>,
     scales: Vec<RadiusScale>,
+    bows: Vec<ToBow>,
 }
 
 impl RadiusRules {
@@ -5427,12 +5447,40 @@ impl RadiusRules {
             let silences_notables = jewel
                 .all_mod_lines()
                 .any(|line| line.text.trim() == "Notable Passive Skills in Radius grant nothing");
-            if increased != 0.0 || silences_notables {
-                let radius = poe1_radius(jewel.radius.as_deref());
-                scales.push(RadiusScale { socket, radius, increased, silences_notables });
+            let radius = poe1_radius(jewel.radius.as_deref());
+            let notables_grant = crate::radius_jewels::notables_grant(jewel, parser);
+            if increased != 0.0 || silences_notables || notables_grant.is_some() {
+                scales.push(RadiusScale { socket, radius, increased, silences_notables, notables_grant, only: None });
+            }
+            let of_tattoos = jewel.all_mod_lines().filter_map(|line| line.text.trim().strip_suffix("% increased effect of Tattoos in Radius")?.parse::<f64>().ok());
+            for increased in of_tattoos {
+                let only = build.active_spec_ref().map(|spec| spec.node_overrides.keys().copied().collect());
+                scales.push(RadiusScale { socket, radius, increased, silences_notables: false, notables_grant: None, only });
             }
         }
-        Self { conversions, scales }
+        let bows = build.active_jewels().into_iter().filter_map(|(socket, jewel)| ToBow::read(socket, jewel)).collect();
+        Self { conversions, scales, bows }
+    }
+
+    fn convert(&self, node: u32, is_tattoo: bool, tree: &PassiveTree, parser: &ModParser, mods: &mut [Modifier]) {
+        let near = self.conversions.iter().filter(|own| tree.node_distance(node, own.socket).is_some_and(|d| d <= own.radius));
+        RadiusConversion::apply_all(near, mods, is_tattoo);
+        if self.bows.iter().any(|own| own.reaches(tree, node)) {
+            ToBow::apply(mods, parser);
+        }
+    }
+
+    /// The modifiers of a passive that is no part of the resolved tree.
+    fn apply(&self, node: &redux_core::Node, conquest: &Conquest, tree: &PassiveTree, parser: &ModParser, mods: &mut Vec<Modifier>) {
+        if conquest.nodes.contains_key(&node.id) || self.is_empty() {
+            return;
+        }
+        self.convert(node.id, false, tree, parser, mods);
+        RadiusScale::apply_all(&self.scales, node, tree, &crate::passive_radius::fine_bases(parser), mods);
+    }
+
+    fn is_empty(&self) -> bool {
+        self.conversions.is_empty() && self.scales.is_empty() && self.bows.is_empty()
     }
 }
 
@@ -5499,8 +5547,7 @@ fn apply_attribute_jewels(
     spec: &redux_core::PassiveSpec,
     tree: &PassiveTree,
     conquest: &Conquest,
-    conversions: &[RadiusConversion],
-    scales: &[RadiusScale],
+    rules: &RadiusRules,
     allocated: &rustc_hash::FxHashMap<u32, [f64; 3]>,
     parser: &ModParser,
     mod_db: &mut ModDb,
@@ -5518,24 +5565,12 @@ fn apply_attribute_jewels(
                 mod_db.extend(mods);
                 continue;
             }
-            let Some((granted, rest)) = line.text.trim().split_once(" per ") else {
-                continue;
-            };
-            let Some(((per, attribute), place)) = rest
-                .strip_suffix("llocated Passives in Radius")
-                .and_then(|rest| rest.split_once(" on "))
-                .and_then(|(amount, place)| Some((amount.split_once(' ')?, place)))
-            else {
-                continue;
-            };
-            let Some(index) = ["Strength", "Dexterity", "Intelligence"].iter().position(|name| *name == attribute) else {
-                continue;
-            };
-            let Ok(per) = per.parse::<f64>() else {
-                continue;
-            };
             let near = |id: u32| tree.node_distance(id, socket).is_some_and(|d| d <= radius);
-            let total: f64 = if place == "A" {
+            let totals = allocated.iter().filter(|(id, _)| near(**id)).map(|(_, totals)| *totals);
+            mod_db.extend(crate::radius_jewels::melee_bonus(line.text.trim(), parser, 270_000 + jewel.id, totals));
+            let Some(own) = PerAttribute::read(line.text.trim()) else { continue };
+            let index = own.attribute;
+            let total: f64 = if own.is_allocated {
                 allocated.iter().filter(|(id, _)| near(**id)).map(|(_, totals)| totals[index]).sum()
             } else {
                 tree.nodes()
@@ -5545,26 +5580,12 @@ fn apply_attribute_jewels(
                     .map(|node| {
                         let mut mods: Vec<Modifier> =
                             conquest.granted_by(node).iter().flat_map(|text| parser.parse_line(text, node.id).mods).collect();
-                        let reaches = |c: &&RadiusConversion| {
-                            !conquest.nodes.contains_key(&node.id)
-                                && tree.node_distance(node.id, c.socket).is_some_and(|d| d <= c.radius)
-                        };
-                        conversions.iter().filter(reaches).for_each(|c| c.apply(&mut mods, false));
-                        if !conquest.nodes.contains_key(&node.id) {
-                            RadiusScale::apply_all(scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut mods);
-                        }
+                        rules.apply(node, conquest, tree, parser, &mut mods);
                         attribute_totals(&mods, parser)[index]
                     })
                     .sum()
             };
-            let granted = match granted.split_once(' ') {
-                Some((value, name)) if name == attribute => format!("{value} to {name}"),
-                _ => granted.to_string(),
-            };
-            mod_db.extend(parser.parse_line(&granted, 270_000 + jewel.id).mods.into_iter().map(|mut m| {
-                m.value = (m.value * total / per).floor();
-                m
-            }));
+            mod_db.extend(own.mods(parser, 270_000 + jewel.id, total));
         }
     }
 }

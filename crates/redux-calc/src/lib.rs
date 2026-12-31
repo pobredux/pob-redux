@@ -20,6 +20,7 @@ mod leech;
 pub mod output;
 mod parallel;
 mod passive_radius;
+mod radius_jewels;
 mod regen;
 mod reservation;
 pub mod pipeline;
