@@ -334,7 +334,8 @@ fn repeated_edits_keep_no_more_memory_than_pob_alone() {
     for game in games() {
         let Some(pair) = Pair::start("heap", game) else { continue };
         let grown = |engine: &Engine, edit: &dyn Fn(&str, Value)| {
-            let heap = || engine.eval("collectgarbage() collectgarbage() return collectgarbage('count')").unwrap().as_f64().unwrap();
+            // LuaJIT counts its compiled traces, which come and go with timing.
+            let heap = || engine.eval("jit.flush() collectgarbage() collectgarbage() return collectgarbage('count')").unwrap().as_f64().unwrap();
             engine.call("idle_step", &json!({ "hold": true })).unwrap();
             let run = |times: u32| {
                 (0..times).for_each(|n| {
