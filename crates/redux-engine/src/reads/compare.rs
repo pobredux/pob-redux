@@ -16,7 +16,9 @@ use crate::ReduxEngine;
 /// The Impale source names a skill group of the build it was set in.
 const OF_ONE_BUILD: &str = "impaleSource";
 
-const SECTIONS: [(&str, fn(&Side, &Side) -> Result<Value>); 5] =
+type Report = fn(&Side, &Side) -> Result<Value>;
+
+const SECTIONS: [(&str, Report); 5] =
     [("stats", report_stats), ("tree", report_tree), ("items", report_items), ("skills", report_skills), ("config", report_config)];
 
 pub(crate) struct Side<'a> {

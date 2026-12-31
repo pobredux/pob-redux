@@ -256,7 +256,7 @@ impl Page<'_> {
             "Armour" | "Evasion" => &[key, "ArmourAndEvasion", "Defences"],
             _ => &[key, "Defences"],
         };
-        let mut pieces: Vec<(f64, String, Option<(u32, String)>)> = Vec::new();
+        let mut pieces: Vec<Piece> = Vec::new();
         for (slot, item) in self.build.equipped_items() {
             let slot = slot.trim_end_matches(" Swap").to_string();
             let Some(own) = self.read.read_item(item).ok().flatten() else { continue };
@@ -568,6 +568,9 @@ fn flag_names(own: &Modifier, game: Game) -> Vec<String> {
     names.sort();
     names
 }
+
+/// An amount, where it comes from, and the item that gives it.
+type Piece = (f64, String, Option<(u32, String)>);
 
 const DEFENCES: [&str; 4] = ["Armour", "Evasion", "EnergyShield", "Ward"];
 
