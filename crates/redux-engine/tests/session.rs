@@ -55,3 +55,29 @@ fn a_section_the_engine_does_not_know_is_kept() {
     let Some(session) = opened() else { return };
     assert!(session.saved_xml().unwrap().contains("<Later kept=\"yes\"/>"));
 }
+
+#[test]
+fn another_build_lends_its_items_and_skills() {
+    let Some(mut session) = opened() else { return };
+    let other = "<PathOfBuilding2><Build level=\"62\" className=\"Warrior\" targetVersion=\"0_1\" mainSocketGroup=\"1\"/>\
+         <Skills activeSkillSet=\"1\"><SkillSet id=\"1\"><Skill enabled=\"true\"><Gem skillId=\"SparkPlayer\" gemId=\"Metadata/Items/Gem/SkillGemSpark\" nameSpec=\"Spark\" level=\"9\" enabled=\"true\"/></Skill></SkillSet></Skills>\
+         <Items activeItemSet=\"1\"><Item id=\"1\">Rarity: RARE\nBattle: Gloves\nStocky Mitts\nImplicits: 0\n+20 to Strength</Item>\
+         <ItemSet id=\"1\" title=\"Default\"><Slot name=\"Gloves\" itemId=\"1\"/></ItemSet></Items></PathOfBuilding2>";
+    assert!(session.call("merge_build", &json!({ "xml": other })).is_err());
+    session.call("merge_build", &json!({ "xml": other, "gear": true })).unwrap();
+    let build = session.build();
+    let slots = &build.active_item_set_ref().unwrap().slots;
+    let gloves = &build.items[&slots["Gloves"]];
+    assert_eq!((build.level, slots["Helmet"], gloves.id, gloves.base_name.as_str()), (62, 1, 2, "Stocky Mitts"));
+    assert!(build.active_skill_set_ref().unwrap().groups.iter().any(|group| group.gems.iter().any(|gem| gem.name_spec == "Spark" && gem.level == 9)));
+}
+
+#[test]
+fn a_tree_moves_to_another_version_and_keeps_the_old_one() {
+    let Some(mut session) = opened() else { return };
+    assert!(session.call("convert_tree", &json!({ "version": "9_9" })).is_err());
+    session.call("convert_tree", &json!({ "version": "0_5" })).unwrap();
+    let build = session.build();
+    let versions: Vec<_> = build.specs.iter().map(|spec| spec.tree_version.as_deref().unwrap_or_default()).collect();
+    assert_eq!((versions, build.active_spec), (vec!["1_0", "0_5"], 2));
+}
