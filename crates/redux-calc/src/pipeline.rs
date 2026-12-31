@@ -5205,7 +5205,6 @@ fn calculate_hand<B: BreakdownSink>(
             ) / faster,
             max_stacks: ignite_stacks_max,
             active: Some(base.combat.ignites_on_enemy).filter(|&stacks| stacks > 0.0),
-            crits_of_all: base.game == Game::Poe1,
         };
         let (resisted_as, resist, taken_as) = if store.flag(s.ignite_to_chaos, &ctx) {
             (CHAOS, eff_enemy_chaos_res, s.enemy_chaos_taken)
@@ -5372,7 +5371,6 @@ fn calculate_hand<B: BreakdownSink>(
             duration: base_duration
                 * calc_ailment_dur(&bleed_ctx, &[s.ailment_duration, s.bleed_duration], sink) / faster,
             max_stacks: 1.0,
-            crits_of_all: false,
             active: Some(base.combat.bleeds_on_enemy).filter(|&stacks| stacks > 0.0),
         };
         let aggravated = skill.aggravates_bleeding
@@ -5436,7 +5434,6 @@ fn calculate_hand<B: BreakdownSink>(
             chance_on_crit: poison_chance.1,
             duration,
             max_stacks: poison_stacks_max,
-            crits_of_all: false,
             active,
         };
         let magnitude = calc_ailment_mag(&poison_ctx, sink);
@@ -6359,7 +6356,6 @@ struct AilmentInput {
     duration: f64,
     max_stacks: f64,
     active: Option<f64>,
-    crits_of_all: bool,
 }
 
 struct DamageScaling {
@@ -6657,7 +6653,7 @@ impl Poe1Ailments<'_> {
         }
     }
 
-    fn strongest(&self, p: &AilmentProfile, chances: (f64, f64), max_stacks: f64, totems: f64) -> (f64, f64) {
+    fn strongest(&self, p: &AilmentProfile, chances: (f64, f64), max_stacks: f64, totems: f64, crit_stacks: f64) -> (f64, f64) {
         let chance = chances.0 * (1.0 - self.crit_chance) + chances.1 * self.crit_chance;
         if chance <= 0.0 {
             return (0.0, 0.0);
@@ -6669,7 +6665,7 @@ impl Poe1Ailments<'_> {
         } else {
             0.5
         };
-        let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf(potential.max(1.0));
+        let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf((stacks / crit_stacks).max(1.0));
         let single = self.weighted(p, chances, any_crit) * (1.0 + p.spread * (2.0 * roll - 1.0));
         (single, stacks.min(max_stacks))
     }
@@ -6786,7 +6782,7 @@ impl Poe1Ailments<'_> {
             };
             let chances = self.crit_rules(on_hit, on_crit);
             let (source, active) =
-                self.strongest(&p, chances, max_stacks, self.ignite_pace);
+                self.strongest(&p, chances, max_stacks, self.ignite_pace, 1.0);
             let (resisted_as, resist, taken_as, extra_inc) = if store.flag(s.ignite_to_chaos, ctx) {
                 (CHAOS, rules.chaos_resist, s.enemy_chaos_taken, rules.wither_inc)
             } else {
@@ -6845,7 +6841,7 @@ impl Poe1Ailments<'_> {
                 .override_val(s.bleed_stacks_max, ctx, sink)
                 .unwrap_or(1.0 + store.sum(ModType::Base, s.bleed_stacks_max, ctx, sink))
                 .max(1.0);
-            let (source, active) = self.strongest(&p, chances, max_stacks, self.totems);
+            let (source, active) = self.strongest(&p, chances, max_stacks, self.totems, max_stacks);
             let taken = self.taken(&p.ctx, s.enemy_phys_taken, 0.0, sink);
             let dps = source * active * 0.70 * taken_as_bleed * self.magnitude(&p, sink) * taken;
             if B::RECORDS {
@@ -7048,7 +7044,7 @@ impl AilmentStacking {
             0.5
         };
         let hit = a.average * (1.0 + a.spread / a.average * (2.0 * roll - 1.0));
-        let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf(if a.crits_of_all { stacks } else { potential }.max(1.0));
+        let any_crit = 1.0 - (1.0 - self.crit_chance).max(0.0).powf(potential.max(1.0));
         let from_hit = a.chance_on_hit * (1.0 - any_crit);
         let from_crit = a.chance_on_crit * any_crit;
         hit * (from_hit + from_crit * self.crit_multiplier) / (from_hit + from_crit)
