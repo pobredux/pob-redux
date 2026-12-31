@@ -227,12 +227,27 @@ fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, metho
     let theirs = engine.call(method, params.clone());
     engine.call("fixed_routes", json!({ "on": false }))?;
     let (Ok(theirs), Some(Ok(ours))) = (theirs, answer(native, session, method, params)) else { return Ok(None) };
+    if method == "path_plan" && same_worth(&theirs.result, &ours) {
+        return Ok(Some(BTreeSet::from(["PoB settles routes of the same length and score by the order of a Lua table"])));
+    }
     let mut left = Vec::new();
     compare(&mut String::new(), &theirs.result, &ours, &mut left);
     Ok(known(&left).map(|mut reasons| {
         reasons.insert("PoB settles equally short routes by the order of a Lua table");
         reasons
     }))
+}
+
+/// Two plans of the same length and score, each with steps that add up to that score.
+fn same_worth(theirs: &Value, ours: &Value) -> bool {
+    let adds_up = |plan: &Value| {
+        let steps = plan["path"].as_array().map_or(&[][..], Vec::as_slice);
+        let ids: BTreeSet<Option<u64>> = steps.iter().map(|step| step["id"].as_u64()).collect();
+        let worth: f64 = steps.iter().filter_map(|step| step["value"].as_f64()).sum();
+        steps.len() as f64 == plan["points"].as_f64().unwrap_or(-1.0) && worth == plan["score"].as_f64().unwrap_or(-1.0) && ids.contains(&plan["id"].as_u64())
+    };
+    let same = |name: &str| theirs[name].is_number() && theirs[name].as_f64() == ours[name].as_f64();
+    ["id", "points", "shortest", "extra", "score"].iter().all(|name| same(name)) && adds_up(theirs) && adds_up(ours)
 }
 
 fn reason(field: &str, sample: &str) -> Option<&'static str> {

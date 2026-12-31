@@ -138,8 +138,7 @@ pub(crate) fn without_orphans<'a>(build: &'a Build, tree: Option<&PassiveTree>) 
     pruned
 }
 
-/// The passives a PoE1 character keeps: joined to a start, or close to a jewel that needs no path.
-pub(crate) fn poe1_supported_nodes(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) -> FxHashSet<NodeId> {
+fn poe1_joined_nodes(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) -> FxHashSet<NodeId> {
     let Some(spec) = build.active_spec_ref() else { return FxHashSet::default() };
     let links = crate::env::cluster_links(build, tree, bases);
     let allocated = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id));
@@ -162,6 +161,14 @@ pub(crate) fn poe1_supported_nodes(build: &Build, tree: &PassiveTree, bases: Opt
             }
         }
     }
+    kept
+}
+
+/// The passives a PoE1 character keeps: joined to a start, or close to a jewel that needs no path.
+pub(crate) fn poe1_supported_nodes(build: &Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) -> FxHashSet<NodeId> {
+    let Some(spec) = build.active_spec_ref() else { return FxHashSet::default() };
+    let mut kept = poe1_joined_nodes(build, tree, bases);
+    let allocated = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id));
     // PoB keeps the passives of every such jewel, past the jewel's own limit too.
     let sockets = spec.jewel_sockets.iter().filter(|(socket, _)| spec.allocated.contains(socket));
     for zone in sockets.filter_map(|(&socket, id)| poe1_zone(socket, build.items.get(id)?, tree)) {
@@ -505,9 +512,12 @@ pub fn lost_without(build: &Build, tree: &PassiveTree, bases: &ItemBaseIndex, id
     let mut without = build.clone();
     // PoB only looks at the normal tree and the weapon set of the passive itself.
     let own = active.weapon_set_nodes.iter().position(|set| set.contains(&id));
-    if build.game == Game::Poe2 && active.weapon_set_nodes.iter().any(|set| !set.is_empty()) {
-        let every_socket = build.socketed_jewels().into_iter().map(|(socket, _)| socket).collect();
-        let joined = supported_without(build, active, tree, &every_socket);
+    let joined = |build: &Build| match (build.game, build.active_spec_ref()) {
+        (Game::Poe2, Some(spec)) => supported_without(build, spec, tree, &build.socketed_jewels().into_iter().map(|(socket, _)| socket).collect()),
+        _ => poe1_joined_nodes(build, tree, Some(bases)),
+    };
+    if active.weapon_set_nodes.iter().any(|set| !set.is_empty()) {
+        let joined = joined(build);
         let spec = &mut without.specs[index];
         for (_, set) in active.weapon_set_nodes.iter().enumerate().filter(|(at, _)| Some(*at) != own) {
             spec.allocated.retain(|taken| !set.contains(taken) || !joined.contains(taken));
@@ -524,11 +534,12 @@ pub fn lost_without(build: &Build, tree: &PassiveTree, bases: &ItemBaseIndex, id
     without.specs[index].allocated.remove(&id);
     let taken = without.specs[index].allocated.clone();
     let after = loop {
-        let after = kept(&without);
+        // A jewel never holds a socket without a way to it, so its passives go with that way.
+        let joined = joined(&without);
         let spec = &mut without.specs[index];
-        let sockets: Vec<NodeId> = spec.jewel_sockets.keys().copied().filter(|socket| spec.allocated.contains(socket) && !after.contains(socket)).collect();
+        let sockets: Vec<NodeId> = spec.jewel_sockets.keys().copied().filter(|socket| spec.allocated.contains(socket) && !joined.contains(socket)).collect();
         if sockets.is_empty() {
-            break after;
+            break kept(&without);
         }
         spec.allocated.retain(|taken| !sockets.contains(taken));
     };
