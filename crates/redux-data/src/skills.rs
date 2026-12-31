@@ -477,8 +477,8 @@ impl GrantedEffectDef {
     }
 
     pub fn has_global_effect(&self) -> bool {
-        // The stats of these shields map to nothing here because their own rule reads them.
-        matches!(self.id.as_str(), "MoltenShell" | "VaalMoltenShell")
+        // The stats of these skills map to nothing here: their own rule reads them, or no number depends on them.
+        matches!(self.id.as_str(), "MoltenShell" | "VaalMoltenShell" | "VaalDiscipline" | "RallyingCry")
             || std::iter::once(&self.local_stat_map)
             .chain(self.extra_stat_sets.iter().map(|set| &set.local_stat_map))
             .flat_map(|map| map.values().flatten())

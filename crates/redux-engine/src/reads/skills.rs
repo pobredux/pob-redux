@@ -111,12 +111,16 @@ impl ShownGroup<'_> {
         let named = |(_, gem, own): &(usize, &Gem, Socketed)| {
             let effect = own.effect.filter(|effect| gem.enabled && !effect.support)?;
             let summons = effect.name.starts_with("Companion:") || effect.name.starts_with("Spectre:");
-            Some(if summons { own.name.clone() } else { own.listed.map_or_else(|| plain_name(&effect.name), |gem| gem.row.name.clone()) })
+            Some(if summons { own.name.clone() } else { own.listed.filter(|_| !effect.name.starts_with("Vaal ")).map_or_else(|| plain_name(&effect.name), |gem| gem.row.name.clone()) })
         };
         let names: Vec<String> = self.gems.iter().filter_map(named).collect();
         if names.is_empty() { "<No active skills>".into() } else { names.join(", ") }
     }
 }
+
+/// Where the calculation numbers the passives of cluster jewels and the chosen effects of masteries from.
+const OF_CLUSTER_NOTABLE: u32 = 200_000;
+const OF_MASTERY: u32 = 250_000;
 
 impl<'a> Read<'a> {
     pub(super) fn settled(&self) -> Build {
@@ -179,8 +183,9 @@ impl<'a> Read<'a> {
         self.is_poe2() || group.slot.as_deref().and_then(weapon_set_of).is_none_or(|set| set == active)
     }
 
-    fn item_in<'b>(&self, build: &'b Build, slot: &str) -> Option<&'b Item> {
-        build.items.get(build.active_item_set_ref()?.slots.get(slot)?)
+    /// The item that lies in a slot, also in one that the character cannot use.
+    fn item_in(&self, slot: &str) -> Option<&Item> {
+        self.build.items.get(self.build.active_item_set_ref()?.slots.get(slot)?)
     }
 
     fn gem_json(&self, shown: &ShownGroup, place: usize) -> Result<Value> {
@@ -258,7 +263,7 @@ impl<'a> Read<'a> {
             json!({ "kind": kind, "item": item, "node": node, "slot": group.slot, "source": source, "sources": sources })
         };
         if source == "Default Attack" {
-            let weapon = group.slot.as_deref().and_then(|slot| self.item_in(build, slot));
+            let weapon = group.slot.as_deref().and_then(|slot| self.item_in(slot));
             let name = weapon.map(names_of).map(|(name, title)| title.map_or(name, str::to_string));
             return Ok(from("attack", name, None, Value::Null));
         }
@@ -290,8 +295,12 @@ impl<'a> Read<'a> {
         })?;
         let mut found: Vec<Value> = Vec::new();
         for id in ids {
+            let named = |id: u32| groups.on.words.nodes.get(&id).map(|node| node.name.clone());
+            let of_passive = |name: Option<String>| name.map(|name| json!({ "name": name, "kind": "node", "rarity": null }));
             let row = match id {
-                1..100_000 => groups.on.node(id).map(|node| json!({ "name": node.name, "kind": "node", "rarity": null })),
+                1..100_000 => of_passive(groups.on.node(id).map(|node| node.name)),
+                OF_CLUSTER_NOTABLE..OF_MASTERY => of_passive(named(id - OF_CLUSTER_NOTABLE)),
+                OF_MASTERY..300_000 => of_passive(named(id - OF_MASTERY).or_else(|| named(id - OF_CLUSTER_NOTABLE))),
                 100_000..200_000 => groups.build.items.get(&(id % 50_000)).map(|item| {
                     let (name, title) = names_of(item);
                     json!({ "name": title.map_or(name, str::to_string), "kind": "item", "rarity": rarity_of(item) })
@@ -357,7 +366,7 @@ impl<'a> Read<'a> {
 
     fn item_sockets(&self, groups: &Groups, group: &SocketGroup) -> Value {
         let slot = group.slot.as_deref().filter(|_| !self.is_poe2() && group.source.is_none());
-        let Some((slot, item)) = slot.and_then(|slot| Some((slot, self.item_in(groups.build, slot)?))) else { return Value::Null };
+        let Some((slot, item)) = slot.and_then(|slot| Some((slot, self.item_in(slot)?))) else { return Value::Null };
         let Some(base) = self.engine.bases().for_item(item) else { return Value::Null };
         let limit = match base.item_class.as_str() {
             "Body Armour" => 6,
@@ -368,7 +377,8 @@ impl<'a> Read<'a> {
             _ => return json!({ "text": null, "socketable": false, "canOptimise": false }),
         };
         let sockets = sockets_of(item);
-        let always_fits = item.all_mod_lines().any(|line| line.text.to_lowercase().contains("ignoring socket colour"));
+        let fits_all = |line: &str| ["ignoring socket colour", "always have the quality bonus from socket colour"].iter().any(|words| line.contains(words));
+        let always_fits = item.all_mod_lines().any(|line| fits_all(&line.text.to_lowercase()));
         let mut free = limit - sockets.iter().filter(|(letter, _)| *letter == 'A').count() as i64;
         let (mut offset, mut can_optimise) = (0, false);
         for other in groups.list.iter().filter(|other| other.group.slot.as_deref() == Some(slot)) {
@@ -488,11 +498,11 @@ impl<'a> Read<'a> {
         Ok(())
     }
 
-    fn socket_slots(&self, build: &Build) -> Value {
+    fn socket_slots(&self) -> Value {
         if self.is_poe2() {
             return Value::Null;
         }
-        let row = |(slot, label): &(&str, &str)| json!({ "slot": slot, "label": label, "item": self.item_in(build, slot).map(|item| names_of(item).0) });
+        let row = |(slot, label): &(&str, &str)| json!({ "slot": slot, "label": label, "item": self.item_in(slot).map(|item| names_of(item).0) });
         SOCKET_SLOTS.iter().map(row).collect()
     }
 
@@ -587,7 +597,7 @@ fn get_skills(read: &Read) -> Result<Value> {
         "mainSocketGroup": groups.main + 1,
         "skillSets": sets["skillSets"].take(),
         "activeSkillSet": sets["activeSkillSet"].take(),
-        "socketSlots": read.socket_slots(&build),
+        "socketSlots": read.socket_slots(),
         "weaponSetMains": read.main_of_each_weapon_set(&groups),
     }))
 }
