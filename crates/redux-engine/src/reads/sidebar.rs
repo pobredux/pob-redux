@@ -360,7 +360,6 @@ fn add_point_warnings(read: &Read, out: &mut Rows) -> Result<()> {
     Ok(())
 }
 
-/// The slot, and how many more passives the item in it can be anointed with.
 fn missing_anoints(read: &Read, build: &Build, slot: &str) -> Option<String> {
     let (_, item) = build.equipped_items().into_iter().find(|(own, _)| *own == slot)?;
     let base = read.engine.bases().for_item(item);
@@ -525,7 +524,6 @@ fn plain(text: &str) -> String {
     out
 }
 
-/// The pool each cost is paid from, by the name a warning gives it.
 const COSTS: [(&str, &str, &str); 7] = [
     ("Life", "LifeCost", "LifeUnreserved"),
     ("Mana", "ManaCost", "ManaUnreserved"),

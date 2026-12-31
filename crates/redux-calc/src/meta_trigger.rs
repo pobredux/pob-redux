@@ -317,7 +317,6 @@ impl MetaTrigger {
     }
 }
 
-/// How good a source is, with the energy of one use and the uses per second.
 type ScoredEnergy = (f64, (f64, f64));
 
 /// The groups PoB makes for explosions and Thorns, whose skills the player never uses.

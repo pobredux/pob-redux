@@ -483,7 +483,6 @@ pub struct SkillInput {
     pub used_on_death: bool,
     #[serde(skip)]
     pub meta_trigger: Option<Box<crate::meta_trigger::MetaTrigger>>,
-    /// The skills that can trigger this one, by id.
     pub trigger_sources: Vec<String>,
     #[serde(skip)]
     pub link_trigger: Option<Box<crate::link_trigger::LinkTrigger>>,

@@ -46,11 +46,9 @@ const MAXROLL_CLASSES: [(&str, &str); 10] = [
     ("StrIntFourb", "Druid"),
 ];
 
-/// One loadout of an import: a Build Planner file, or a stage of a planner in the same shape.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Part {
     pub name: String,
-    /// The character level the loadout is taken at.
     pub level: f64,
     pub file: Value,
     pub problems: Vec<String>,
@@ -90,7 +88,6 @@ fn is_filled(value: &Value) -> bool {
     value.as_array().is_some_and(|own| !own.is_empty()) || value.as_object().is_some_and(|own| !own.is_empty())
 }
 
-/// A Build Planner file, and what is wrong with it but does not stop an import.
 pub fn read_planner_file(text: &str, label: Option<&str>) -> Result<(Value, Vec<String>)> {
     let place = label.map(|label| format!("{label}: ")).unwrap_or_default();
     let mut file: Value = serde_json::from_str(text.trim_start_matches('\u{feff}')).map_err(|e| wrong(format!("{place}not a valid .build file: {e}")))?;
@@ -121,7 +118,6 @@ fn interval(entry: &Value) -> (f64, f64) {
     }
 }
 
-/// The highest level that the entries reach.
 pub fn final_level(file: &Value) -> f64 {
     let entries = list(file, "passives").iter().chain(list(file, "skills")).filter(|own| own.is_object());
     let most = entries.map(|own| interval(own).1).fold(0.0, f64::max);
@@ -135,7 +131,6 @@ fn follows_path(file: &Value) -> bool {
     starts.len() > 2 && passives.len() < starts.len() * 4
 }
 
-/// The order that the passives are taken and refunded in up to a level.
 pub fn path_in(file: &Value, level: f64, id_of: impl Fn(&str) -> Option<NodeId>) -> Option<Vec<PathStep>> {
     if !follows_path(file) {
         return None;
@@ -157,7 +152,6 @@ pub fn path_in(file: &Value, level: f64, id_of: impl Fn(&str) -> Option<NodeId>)
     Some(events.into_iter().map(|(_, _, step)| step).collect())
 }
 
-/// The level ranges in which a file lists the same things.
 pub fn stages(file: &Value) -> Vec<Stage> {
     let from = usize::from(follows_path(file));
     let mut entries = Vec::new();
@@ -200,7 +194,6 @@ pub fn stages(file: &Value) -> Vec<Stage> {
     found.into_iter().map(named).collect()
 }
 
-/// The start that every name shares.
 fn shared_start(names: &[&str]) -> String {
     let mut shared = names.first().copied().unwrap_or_default();
     while !names.iter().all(|name| name.starts_with(shared)) {
@@ -210,13 +203,11 @@ fn shared_start(names: &[&str]) -> String {
     shared.to_string()
 }
 
-/// "Titan - " as "Titan", when a separator ends it.
 fn before_separator(text: &str) -> Option<&str> {
     let own = text.trim_end().strip_suffix(['-', ':', '|'])?.trim_end();
     (!own.is_empty()).then_some(own)
 }
 
-/// "Act 1 - Titan" as "Act 1" and "Titan".
 fn split_at_dash(name: &str) -> Option<(&str, &str)> {
     name.match_indices('-').find_map(|(at, _)| {
         let (head, tail) = (&name[..at], &name[at + 1..]);
@@ -226,7 +217,6 @@ fn split_at_dash(name: &str) -> Option<(&str, &str)> {
     })
 }
 
-/// Several Build Planner files as the loadouts of one build, with the name they share.
 pub fn planner_files(files: &[(&str, Option<&str>)], name: Option<&str>) -> Result<(Vec<Part>, String)> {
     if files.is_empty() {
         return Err(wrong("params.files is required"));
@@ -243,7 +233,6 @@ pub fn planner_files(files: &[(&str, Option<&str>)], name: Option<&str>) -> Resu
     Ok((parts, name))
 }
 
-/// Leaves in each name what sets it apart, and gives what they share.
 fn name_apart(parts: &mut [Part]) -> Option<String> {
     let names: Vec<&str> = parts.iter().map(|part| part.name.as_str()).collect();
     let start = shared_start(&names);
@@ -274,7 +263,6 @@ struct Taken {
     weapon_set: u64,
 }
 
-/// The passives a Maxroll tree ends with, and each click on the way there.
 fn maxroll_tree(history: &[Value]) -> (Vec<(u64, u64)>, Vec<Value>) {
     let (mut taken, mut order, mut path) = (BTreeMap::new(), Vec::new(), Vec::new());
     let mut add = |entry: &Value, taken: &mut BTreeMap<u64, Taken>, path: &mut Vec<Value>| {
@@ -357,7 +345,6 @@ fn maxroll_part(planner: &Value, profile: &Value, tree: &Value, step: &Value, ge
     Value::Object(part)
 }
 
-/// The stages of a Maxroll planner's builds, or of the build at one place, in the shape of Build Planner files.
 pub fn maxroll_planner(text: &str, link: Option<&str>, only: Option<usize>, name: Option<&str>) -> Result<(Vec<Part>, String)> {
     let planner: Value = serde_json::from_str(text).map_err(|_| wrong("not a Maxroll planner"))?;
     let profiles = list(&planner, "profiles");

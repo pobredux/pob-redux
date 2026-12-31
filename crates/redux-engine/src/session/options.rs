@@ -5,7 +5,6 @@ use super::{failed, Method, Session};
 
 pub(super) const METHODS: &[(&str, Method)] = &[("get_app_options", get), ("set_app_options", set)];
 
-/// What the app sets for every build.
 #[derive(Clone, Debug)]
 pub(super) struct AppOptions {
     shows_thousands: bool,
