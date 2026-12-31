@@ -16,9 +16,25 @@ pub struct Opts {
     pub data: Option<PathBuf>,
 }
 
+/// PoB writes the bases of a unique in the order of its hash table.
+fn bases_sorted(xml: &str) -> String {
+    let mut lines: Vec<&str> = xml.lines().collect();
+    let is_base = |line: &str| line.starts_with("{base:") || line.starts_with("{version:");
+    let mut at = 0;
+    while at < lines.len() {
+        at += 1;
+        if lines[at - 1].starts_with("Selected ") {
+            let count = lines[at..].iter().take_while(|line| is_base(line)).count();
+            lines[at..at + count].sort_unstable();
+        }
+    }
+    lines.join("\n")
+}
+
 /// The save with a number for each item that comes from its text. PoB reuses numbers in the order of its hash tables.
 fn renumbered(xml: &str) -> String {
     let id_of = |text: &str| text.split('"').next().unwrap_or_default().to_string();
+    let xml = &bases_sorted(xml);
     let mut items: Vec<(String, String)> = xml.split("<Item ").skip(1).filter_map(|item| {
         let id = id_of(item.split_once("id=\"")?.1);
         let text = item.split_once('>')?.1.split("</Item>").next()?;
@@ -64,7 +80,7 @@ fn saves(pair: &Pair) -> Result<[String; 2], Error> {
     Ok(all)
 }
 
-fn difference(pair: &Pair) -> Result<Vec<String>, Error> {
+pub fn difference(pair: &Pair) -> Result<Vec<String>, Error> {
     let [pob, native] = saves(pair)?;
     Ok(by_element(&saved("PoB", &renumbered(&pob))?, &saved("native", &renumbered(&native))?))
 }
@@ -90,7 +106,9 @@ pub fn compare(pair: &Pair, method: &str, params: &Value, label: &str, known: &[
         (Ok(theirs), Ok(ours)) => {
             let mut paths = BTreeMap::new();
             answer_paths("", &theirs.result, ours, &mut paths);
-            paths.remove(".title");
+            for title in [".title", ".info.title"] {
+                paths.remove(title);
+            }
             out.extend(paths.into_iter().take(6).map(|(at, values)| format!("{label}: answer{at}: {values}")));
         }
         (Ok(_), Err(e)) => out.push(format!("{label}: only the native engine refuses: {e}")),

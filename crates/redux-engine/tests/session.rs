@@ -188,3 +188,39 @@ fn app_options_shape_the_next_new_build() {
         assert_eq!(session.call("new_build", &json!({ "level": 5 })).unwrap()["level"], 5);
     }
 }
+
+#[test]
+fn a_planner_file_comes_back_as_it_was_written() {
+    let Some(mut session) = session(Game::Poe2) else { return };
+    let nova = "Metadata/Items/Gems/SkillGemIceNova";
+    let file = json!({
+        "name": "Test build", "ascendancy": "Monk2", "author": "Tester",
+        "passives": [{ "id": "unknown_passive" }],
+        "skills": [{ "id": nova, "level_interval": [1, 40] }, { "id": "Metadata/Items/Gems/SkillGemSpark", "level_interval": [41, 100] }],
+        "inventory_slots": [
+            { "inventory_id": "Helm1", "additional_text": "<b>{Rusted Greathelm}\n+# to maximum Life\n#% to Fire Resistance" },
+            { "inventory_id": "Ring1", "additional_text": "No such base" },
+        ],
+    });
+    let answer = session.call("import_game_build", &json!({ "json": file.to_string() })).unwrap();
+    assert_eq!((&answer["loadouts"], &answer["gearItems"], &answer["gearHints"]), (&json!(2), &json!(1), &json!(1)), "{answer}");
+    assert_eq!(answer["missingPassives"], json!(["unknown_passive"]));
+    assert_eq!(answer["info"]["ascendClassName"], "Invoker", "{answer}");
+    let out = session.call("export_game_build", &json!({ "mode": "levelling" })).unwrap();
+    let written: Value = serde_json::from_str(out["files"][0]["json"].as_str().unwrap()).unwrap();
+    assert_eq!(written["ascendancy"], "Monk2");
+    let skills: Vec<&Value> = written["skills"].as_array().unwrap().iter().collect();
+    assert_eq!(skills[0], &json!({ "id": nova, "level_interval": skills[0]["level_interval"] }), "{written}");
+    assert_eq!(skills.len(), 2);
+    assert_eq!(written["inventory_slots"][0]["inventory_id"], "Helm1");
+}
+
+#[test]
+fn a_planner_of_another_kind_is_refused() {
+    let Some(mut session) = opened() else { return };
+    let start = session.saved_xml().unwrap();
+    assert!(session.call("import_game_build", &json!({ "json": "[1]" })).is_err());
+    assert!(session.call("import_maxroll_planner", &json!({ "json": "{}" })).is_err());
+    assert!(session.call("export_game_build", &json!({ "mode": "all" })).is_err());
+    assert_eq!(session.saved_xml().unwrap(), start);
+}

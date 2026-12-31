@@ -191,7 +191,7 @@ fn label(poe2: bool, data: &ItemData, item: &Item) -> String {
 }
 
 /// The text of a modifier with its colour, or None for a line that has no value.
-pub(crate) fn mod_text(data: &ItemData, line: &ModLine, stored: bool) -> Option<String> {
+pub fn mod_text(data: &ItemData, line: &ModLine, stored: bool) -> Option<String> {
     let poe2 = data.is_poe2();
     let scalar = match line.display_scalar.filter(|_| poe2) {
         Some(shown) => Some(line.value_scalar.unwrap_or(1.0) * shown),

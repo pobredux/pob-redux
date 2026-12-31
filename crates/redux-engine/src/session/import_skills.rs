@@ -217,8 +217,8 @@ impl Session {
         redux_calc::number_groups(&mut self.build);
         self.drop_misfits();
         self.settle_groups();
-        if self.game() == Game::Poe2 {
-            self.merge_granted()?;
+        if self.game() == Game::Poe2 && self.merge_granted()? {
+            self.settle_groups();
         }
         if !before.is_empty() {
             self.restore_skills(&mut before)?;
@@ -563,7 +563,7 @@ impl Session {
     }
 
     /// Joins an imported skill that an item or passive gives with the group that is already there for it.
-    fn merge_granted(&mut self) -> Result<()> {
+    pub(super) fn merge_granted(&mut self) -> Result<bool> {
         let main = self.build.main_group_index();
         let given = |gem: &Gem| self.effect_of(gem).is_some_and(|own| own.from_item || own.from_tree);
         let groups = self.skill_set()?.groups.clone();
@@ -576,7 +576,7 @@ impl Session {
             into[at] = groups.iter().enumerate().find(fits).map(|(place, _)| place);
         }
         if into.iter().all(Option::is_none) {
-            return Ok(());
+            return Ok(false);
         }
         let mut out = groups.clone();
         for (at, target) in into.iter().enumerate() {
@@ -590,8 +590,7 @@ impl Session {
         out.retain(|_| merged.next().is_some_and(Option::is_none));
         *self.groups_mut()? = out;
         self.build.main_socket_group = left as u32 + 1;
-        self.settle_groups();
-        Ok(())
+        Ok(true)
     }
 
     /// Finds each old group again by its skills, so that a changed support does not lose the user's settings.

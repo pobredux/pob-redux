@@ -11,6 +11,7 @@ mod config_options;
 mod config_visibility;
 mod damage;
 mod facets;
+mod facts;
 mod gem_lists;
 mod gem_tooltip;
 mod gems;
@@ -79,6 +80,10 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 pub(crate) use gem_tooltip::without_colours;
 pub(crate) use clusters::{cluster_places, ClusterPlace};
+pub(crate) use facts::{attribute_gaps, granted_passives, planned_groups, PlannedGroup};
+#[cfg(test)]
+pub(crate) use facts::PlannedGem;
+pub(crate) use loadouts::bare as bare_title;
 pub(crate) use gems::ListedGem;
 pub(crate) use items::STATS as ITEM_STATS;
 pub(crate) use keystones::STATS as KEYSTONE_STATS;
@@ -142,7 +147,7 @@ impl Words {
         filled(&self.monsters, self.source.as_ref(), WordsSource::monsters)
     }
 
-    fn read_item(&self, data: &ItemData, item: &redux_core::Item) -> Result<Option<Arc<redux_items::item::Item>>> {
+    pub(crate) fn read_item(&self, data: &ItemData, item: &redux_core::Item) -> Result<Option<Arc<redux_items::item::Item>>> {
         let saved = items::saved(item);
         let key = format!("{saved:?}");
         let mut known = self.read_items.lock().map_err(|_| wrong("the list of read items is broken"))?;

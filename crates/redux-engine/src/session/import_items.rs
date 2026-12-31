@@ -591,16 +591,22 @@ impl Session {
         Ok(Reader { data: words.items(self.game())?, stats: words.item_stats()?, jewel_slots, first_weapons_only })
     }
 
+    /// Stores an item under the number of the same item, or under a free one.
+    pub(super) fn store(&mut self, item: &mut Item) -> Result<u32> {
+        let held = item.unique_id.as_ref().and_then(|own| self.build.items.values().filter(|held| super::merge::unique_id(held) == Some(own)).map(|held| held.id).min());
+        let id = held.or_else(|| (1..).find(|id| !self.build.items.contains_key(id))).unwrap_or(1);
+        item.id = Some(id.into());
+        let own = saved(item, self.engine.words().items(self.game())?)?;
+        if self.build.items.insert(id, own).is_none() {
+            self.build.item_order.push(id);
+        }
+        Ok(id)
+    }
+
     /// Stores the items and puts each in its slot, or in that slot of another item set.
     pub(super) fn receive(&mut self, arrived: Vec<Arrived>, set: Option<u32>) -> Result<()> {
         for Arrived { mut item, slot } in arrived {
-            let held = item.unique_id.as_ref().and_then(|own| self.build.items.values().filter(|held| super::merge::unique_id(held) == Some(own)).map(|held| held.id).min());
-            let id = held.or_else(|| (1..).find(|id| !self.build.items.contains_key(id))).unwrap_or(1);
-            item.id = Some(id.into());
-            let own = saved(&item, self.engine.words().items(self.game())?)?;
-            if self.build.items.insert(id, own).is_none() {
-                self.build.item_order.push(id);
-            }
+            let id = self.store(&mut item)?;
             match set.filter(|set| *set != self.build.active_item_set) {
                 Some(set) => {
                     if let Some(set) = self.build.item_sets.iter_mut().find(|own| own.id == set) {

@@ -40,6 +40,14 @@ pub(super) struct Highest {
 }
 
 impl Highest {
+    pub(super) fn is_of(&self, attribute: &str) -> bool {
+        self.attribute == attribute
+    }
+
+    pub(super) fn need(&self) -> f64 {
+        self.need
+    }
+
     /// The names under which the sidebar looks for this need.
     pub(super) fn answers(&self) -> Vec<(&'static str, Answered)> {
         let Some(by) = &self.by else { return Vec::new() };

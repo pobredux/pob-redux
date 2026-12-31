@@ -140,7 +140,7 @@ fn attribute_named(name: &Value) -> Option<AttributeChoice> {
 }
 
 /// The class and ascendancy with this name.
-fn class_named(tree: &PassiveTree, name: &str) -> Option<(u32, u32)> {
+pub(super) fn class_named(tree: &PassiveTree, name: &str) -> Option<(u32, u32)> {
     let class = tree.classes.iter().find(|class| class.name == name).map(|class| (class.id, 0));
     class.or_else(|| {
         let named = |by_id: bool| {
