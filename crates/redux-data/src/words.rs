@@ -204,6 +204,18 @@ pub struct PassiveWords {
     pub reminder: Vec<String>,
     /// The kind of tattoo or runegraft.
     pub family: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub replaces: Option<TattooTarget>,
+}
+
+/// Which passives a tattoo can take the place of.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct TattooTarget {
+    pub kind: String,
+    pub value: String,
+    pub least_linked: u32,
+    pub legacy: bool,
 }
 
 /// The passives of timeless jewels by id or name, and tattoos and runegrafts by name.
@@ -305,6 +317,12 @@ fn passive_of(row: &LuaTable) -> PassiveWords {
         lines: lines("sd"),
         reminder: lines("reminderText"),
         family: own("overrideType"),
+        replaces: own("targetType").map(|kind| TattooTarget {
+            kind,
+            value: own("targetValue").unwrap_or_default(),
+            least_linked: row.number("MinimumConnected").unwrap_or(0.0) as u32,
+            legacy: row.is_true("legacy"),
+        }),
     }
 }
 

@@ -1,5 +1,6 @@
 use std::collections::{BTreeMap, BTreeSet};
 
+use redux_calc::group_skills::GroupSkill;
 use redux_calc::{CalcedBase, GemStanding, GemStandings};
 use redux_core::{Build, Gem, Result};
 use redux_data::describe::{six_digits, LevelNumbers, SkillPartText, SkillText, SkillTexts};
@@ -10,7 +11,7 @@ use super::gems::ListedGem;
 use super::{wrong, Answer, Read};
 
 
-pub(super) const METHODS: &[(&str, Answer)] = &[("gem_tooltip", gem_tooltip)];
+pub(super) const METHODS: &[(&str, Answer)] = &[("gem_tooltip", gem_tooltip), ("skill_info", skill_info)];
 
 const BIG: u32 = 18;
 const TITLE: u32 = 24;
@@ -99,6 +100,8 @@ struct ShownGem<'a> {
     standing: Option<GemStanding>,
     /// The name of the minion it brings, for a gem that is named after it.
     minion: Option<String>,
+    /// The skill it gives its group, for a gem that takes part.
+    skill: Option<GroupSkill>,
     is_max: bool,
 }
 
@@ -117,6 +120,8 @@ struct Writer<'a, 'b> {
     texts: &'a SkillTexts,
     own: ShownGem<'a>,
     extra_quality: bool,
+    /// Without what the app adds to PoB's tooltip.
+    is_plain: bool,
     lines: Lines,
 }
 
@@ -186,6 +191,9 @@ impl Writer<'_, '_> {
     fn tier(&mut self) {
         let listed = self.own.listed;
         let Some(tier) = listed.row.tier.filter(|tier| *tier > 0) else { return };
+        if self.is_plain {
+            return self.info("Tier", &tier.to_string());
+        }
         let Some(uncut) = listed.uncut() else { return };
         self.info("Cut from", &uncut);
         if listed.is_support {
@@ -566,7 +574,7 @@ impl<'b> Read<'b> {
         let level = self.default_level(listed);
         let quality = self.unread_attr("Skills", "defaultGemQuality").and_then(|own| own.parse::<f64>().ok()).unwrap_or(0.0).clamp(0.0, 23.0) as u32;
         let gem = Gem { level, quality, name_spec: listed.row.name.clone(), skill_id: listed.row.effect.clone(), enabled: true, count: 1, ..Gem::default() };
-        Ok(ShownGem { listed, is_max: level >= listed.max_level, gem, standing: None, minion: None })
+        Ok(ShownGem { listed, is_max: level >= listed.max_level, gem, standing: None, minion: None, skill: None })
     }
 
     fn gem_in_group(&self) -> Result<ShownGem<'b>> {
@@ -605,19 +613,98 @@ impl<'b> Read<'b> {
             is_max: gem.level >= listed.max_level,
             gem: gem.clone(),
             standing: standing.transpose()?,
+            skill: shown.into_iter().find(|own| own.gem == own_place).filter(|_| gem.enabled && is_active),
             minion: minion.map(|(name, kind)| format!("{kind}: {name}")),
         })
     }
+}
+
+/// How a player uses a PoE1 skill: these stay on and have no type that says so.
+const TOGGLED: [&str; 6] = ["Righteous Fire", "Righteous Fire of Arcane Devotion", "Blood Rage", "Arctic Armour", "Tempest Shield", "Petrified Blood"];
+
+impl Read<'_> {
+    fn press_of(&self, own: &ShownGem) -> &'static str {
+        if self.is_poe2() {
+            let tag = |name: &str| own.listed.row.tags.iter().any(|tag| tag == name);
+            return match () {
+                () if tag("warcry") => "active",
+                () if tag("meta") => "meta",
+                () if tag("trigger") => "trigger",
+                () if tag("persistent") => "persistent",
+                () => "active",
+            };
+        }
+        let effects = &self.engine.skills().effects;
+        let supports: Vec<&GrantedEffectDef> = own.skill.iter().flat_map(|skill| &skill.supports).filter_map(|id| effects.get(id)).collect();
+        let effect = effects.get(own.skill.as_ref().map_or(&own.listed.row.effect, |skill| &skill.effect));
+        if own.skill.is_some() && supports.iter().copied().chain(effect).any(|own| matches!(own.name.as_str(), "Automation" | "Autoexertion")) {
+            return "trigger";
+        }
+        let has = |kind: &str| effect.is_some_and(|own| own.has_skill_type(kind)) || supports.iter().any(|own| own.add_skill_types.iter().any(|added| added == kind));
+        match () {
+            () if TOGGLED.contains(&effect.map_or(own.listed.row.name.as_str(), |own| own.name.as_str())) => "persistent",
+            () if has("Triggered") => "trigger",
+            () if has("HasReservation") || has("Stance") => "persistent",
+            () => "active",
+        }
+    }
+
+    fn asked_gem(&self) -> Result<ShownGem<'_>> {
+        match self.param_text("gemId") {
+            Some(name) => self.loose_gem(name),
+            None => self.gem_in_group(),
+        }
+    }
+}
+
+fn skill_info(read: &Read) -> Result<Value> {
+    let own = read.asked_gem()?;
+    let (listed, level, press) = (own.listed, own.gem.level, read.press_of(&own));
+    let lines = lines_of(read, own, true)?;
+    let plain = lines.iter().filter_map(|line| line["text"].as_str()).map(|text| without_colours(text).trim_start().to_string());
+    let mut tags = listed.row.tags.clone();
+    tags.sort_unstable();
+    Ok(json!({
+        "name": listed.row.name,
+        "gemId": listed.id,
+        "level": level,
+        "support": listed.is_support,
+        "press": press,
+        "tags": tags,
+        "lines": plain.filter(|text| !text.is_empty()).collect::<Vec<_>>(),
+    }))
+}
+
+fn without_colours(text: &str) -> String {
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some((before, after)) = rest.split_once('^') {
+        out.push_str(before);
+        let hex = after.strip_prefix('x').and_then(|own| own.get(..6)).filter(|own| own.bytes().all(|b| b.is_ascii_hexdigit()));
+        let skipped = match hex {
+            Some(_) => 7,
+            None if after.starts_with(|next: char| next.is_ascii_digit()) => 1,
+            None => 0,
+        };
+        if skipped == 0 {
+            out.push('^');
+        }
+        rest = &after[skipped..];
+    }
+    out.push_str(rest);
+    out
 }
 
 fn gem_tooltip(read: &Read) -> Result<Value> {
     if read.params.get("compare").and_then(Value::as_bool) == Some(true) {
         return Err(wrong("the native engine does not compare the build with and without a gem here"));
     }
-    let own = match read.param_text("gemId") {
-        Some(name) => read.loose_gem(name)?,
-        None => read.gem_in_group()?,
-    };
+    let own = read.asked_gem()?;
+    let is_lineage = read.gem_book()?.skills.get(&own.listed.row.effect).is_some_and(|own| own.is_lineage);
+    Ok(json!({ "lines": lines_of(read, own, false)?, "header": "GEM", "runic": false, "uniqueGem": is_lineage }))
+}
+
+fn lines_of(read: &Read, own: ShownGem, is_plain: bool) -> Result<Vec<Value>> {
     let texts = read.engine.words().skill_texts()?;
     let skills = read.engine.skills();
     let of = |id: &str| {
@@ -630,8 +717,7 @@ fn gem_tooltip(read: &Read) -> Result<Value> {
     ids.extend(own.listed.effects.iter().filter(|id| **id != own.listed.row.effect && !ids.contains(id)).collect::<Vec<_>>());
     let more: Vec<_> = ids.into_iter().filter_map(|id| of(id)).collect();
     let extra_quality = read.is_poe2() && read.has_flag("GemlingQuality")?;
-    let listed = own.listed;
-    let mut writer = Writer { read, texts, own, extra_quality, lines: Lines { list: Vec::new(), is_centered: false, carries_colour: read.is_poe2() } };
+    let mut writer = Writer { read, texts, own, extra_quality, is_plain, lines: Lines { list: Vec::new(), is_centered: false, carries_colour: read.is_poe2() } };
     if read.is_poe2() {
         writer.write_poe2(effect, text, &more);
     } else {
@@ -643,6 +729,5 @@ fn gem_tooltip(read: &Read) -> Result<Value> {
             writer.lines.add(BIG, &format!("{UNIQUE}{line}"), "FONTIN SC ITALIC");
         }
     }
-    let is_lineage = read.gem_book()?.skills.get(&listed.row.effect).is_some_and(|own| own.is_lineage);
-    Ok(json!({ "lines": writer.lines.list, "header": "GEM", "runic": false, "uniqueGem": is_lineage }))
+    Ok(writer.lines.list)
 }

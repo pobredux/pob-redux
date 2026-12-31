@@ -15,16 +15,15 @@ const WORN_ORDER: [&str; 24] = [
     "Charm 4", "Charm 5", "Charm 6", "Flask 1", "Flask 2", "Flask 3", "Flask 4", "Flask 5", "Arm 1", "Arm 2",
 ];
 
-struct QuestPoints {
-    low: f64,
-    high: f64,
-    extra_low: f64,
-    extra_high: f64,
+pub(super) struct QuestPoints {
+    pub low: f64,
+    pub high: f64,
+    pub extra_low: f64,
+    pub extra_high: f64,
 }
 
 impl Read<'_> {
-    fn quest_points(&self, extra: &ExtraPoints) -> QuestPoints {
-        let level = i64::from(self.build.level.max(1));
+    pub(super) fn quest_points(&self, extra: &ExtraPoints, level: i64) -> QuestPoints {
         if self.is_poe2() {
             let done = |by: i64| POE2_QUEST_LEVELS.iter().filter(|&&own| own <= by).count() as f64 * 2.0;
             let optional = if level >= 65 { extra.optional } else { 0.0 };
@@ -167,7 +166,7 @@ fn get_tree_state(read: &Read) -> Result<Value> {
     let groups = on.clusters.iter().map(|own| json!({ "x": own.centre.0, "y": own.centre.1, "orbits": own.orbits }));
     let points = read.points_used(spec)?;
     let extra = read.extra_points()?;
-    let quests = read.quest_points(&extra);
+    let quests = read.quest_points(&extra, i64::from(read.build.level.max(1)));
     let level = read.build.level.max(1);
     let from_levels = f64::from(level - 1);
     let (class, ascendancy) = read.class_names(spec)?;

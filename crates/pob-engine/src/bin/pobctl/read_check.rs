@@ -118,10 +118,14 @@ fn check<'a>(
     let xml = engine.call("save_build_xml", json!({ "native": true }))?.result;
     let build = parse_build_xml(xml["xml"].as_str().unwrap_or_default()).map_err(|e| Error::Other(e.to_string()))?;
     native.set_build(build.clone()).map_err(|e| Error::Other(e.to_string()))?;
+    let build_file = std::env::temp_dir().join(format!("read-check-{}-{id}.xml", std::process::id()));
+    if methods.iter().any(|method| matches!(*method, "code_game" | "build_file_code")) {
+        std::fs::write(&build_file, xml["xml"].as_str().unwrap_or_default())?;
+    }
     let mut whole = true;
     for &method in methods {
         let mut build_alike = true;
-        for params in cases(method, &build, native) {
+        for params in cases(method, &build, native, &build_file) {
             let session = session_of(&engine.call("get_build", Value::Null)?.result);
             let started = Instant::now();
             let theirs = engine.call(method, params.clone()).map(|answer| answer.result);
@@ -132,6 +136,12 @@ fn check<'a>(
             let mut found = Vec::new();
             let both = keep.map(|_| json!({ "params": params, "pob": theirs.as_ref().ok(), "native": ours.as_ref().and_then(|own| own.as_ref().ok()) }));
             match (theirs, ours) {
+                (Ok(theirs), Some(Ok(ours))) if method == "build_file_code" => {
+                    let xml = |own: &Value| redux_core::share_code::decode(own["code"].as_str().unwrap_or_default()).ok();
+                    if xml(&theirs).is_none() || xml(&theirs) != xml(&ours) {
+                        found.push((".code".into(), "another build".into()));
+                    }
+                }
                 (Ok(theirs), Some(Ok(ours))) => compare(&mut String::new(), &theirs, &ours, &mut found),
                 (Err(theirs), Some(Err(ours))) => {
                     if !theirs.to_string().contains(ours.to_string().trim_start_matches("invalid data: ")) {
@@ -184,7 +194,7 @@ fn some_nodes(build: &Build, native: &ReduxEngine) -> Vec<u32> {
     out
 }
 
-fn cases(method: &str, build: &Build, native: &ReduxEngine) -> Vec<Value> {
+fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<Value> {
     match method {
         "spec_alloc" => (1..=build.specs.len() + 1).map(|index| json!({ "index": index })).collect(),
         "list_classes" => vec![json!({}), json!({ "version": if build.game == Game::Poe2 { "0_5" } else { "3_28" } }), json!({ "version": "9_9" })],
@@ -192,7 +202,7 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine) -> Vec<Value> {
             let sets = |id: u32| if build.game == Game::Poe2 && id % 3 == 0 { json!({ "id": id, "weaponSet": 1 + id % 2 }) } else { json!({ "id": id }) };
             some_nodes(build, native).into_iter().map(|id| if method == "node_info" { json!({ "id": id }) } else { sets(id) }).chain([json!({ "id": 1 })]).collect()
         }
-        "gem_tooltip" => {
+        "gem_tooltip" | "skill_info" => {
             let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
             let own = groups.iter().enumerate().flat_map(|(group, own)| (0..own.gems.iter().filter(|gem| !gem.imbued).count()).map(move |gem| json!({ "groupIndex": group + 1, "gemIndex": gem + 1 })));
             let start = groups.iter().map(|group| group.gems.len()).sum::<usize>();
@@ -200,6 +210,19 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine) -> Vec<Value> {
             ids.sort();
             let loose = ids.iter().skip(start % 40).step_by(40).map(|id| json!({ "gemId": id }));
             own.chain(loose).collect()
+        }
+        "code_game" => {
+            let xml = std::fs::read_to_string(file).unwrap_or_default();
+            let code = |xml: &str| redux_core::share_code::encode(xml).unwrap_or_default();
+            vec![json!({}), json!({ "code": code(&xml) }), json!({ "code": code(&xml).trim_end_matches('=') }), json!({ "code": code("<Other>") })]
+        }
+        "build_file_code" => vec![json!({}), json!({ "path": file }), json!({ "path": file.with_extension("none") })],
+        "stage_limits" => [json!({})].into_iter().chain([1, 9, 24, 36, 55, 64, 66, 90, 100].map(|level| json!({ "level": level }))).collect(),
+        "class_change_check" => (0..8).map(|class| json!({ "classId": class })).collect(),
+        "minion_library" => vec![json!({}), json!({ "kind": "beast" })],
+        "node_tattoos" => {
+            let nodes = some_nodes(build, native).into_iter();
+            nodes.map(|id| json!({ "node": id, "legacy": id % 2 == 0 })).chain([json!({}), json!({ "node": 1 })]).collect()
         }
         "gem_search" => {
             let groups = build.active_skill_set_ref().map_or(0, |set| set.groups.len()).min(8);
