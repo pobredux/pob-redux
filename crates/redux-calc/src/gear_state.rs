@@ -130,7 +130,7 @@ pub(crate) fn squire_can_hold(game: Game, class: &str) -> bool {
     SHIELDS.contains(&class) || class != "Talisman" && weapon_type(game, class).is_some_and(|kind| kind.melee)
 }
 
-fn slot_suffix(weapon_set: u32) -> &'static str {
+pub(crate) fn slot_suffix(weapon_set: u32) -> &'static str {
     match weapon_set {
         2 => " Swap",
         3 => " Set 3",
@@ -138,7 +138,7 @@ fn slot_suffix(weapon_set: u32) -> &'static str {
     }
 }
 
-const SHAPESHIFT_ATTACKS: [&str; 3] = ["BearMaulPlayer", "WolfShredPlayer", "WyvernRendPlayer"];
+pub(crate) const SHAPESHIFT_ATTACKS: [&str; 3] = ["BearMaulPlayer", "WolfShredPlayer", "WyvernRendPlayer"];
 
 #[derive(Clone)]
 pub(crate) struct Hands {
@@ -193,7 +193,7 @@ impl Hands {
         self.default_attacks(weapon_set).into_iter().find(|(_, gem_id)| is_effect(gem_id)).map(|(hand, _)| hand)
     }
 
-    fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
+    pub(crate) fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
         let kind = |class: &str| weapon_type(Game::Poe2, class).map(|class| class.flag);
         let (main_kind, off_kind) = (kind(&self.main), kind(&self.off));
         let paired = main_kind.is_some() && main_kind == off_kind;

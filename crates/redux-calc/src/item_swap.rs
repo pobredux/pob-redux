@@ -295,7 +295,7 @@ fn add_new_item_skills(build: &mut Build, slot: &str, id: u32, skills: &SkillDat
     }
 }
 
-fn poe2_granted_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
+pub(crate) fn poe2_granted_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
     let skill = line.trim().strip_prefix("Grants Skill: ")?;
     let (level, name) = match skill.strip_prefix("Level ") {
         Some(rest) => rest.split_once(' ')?,
@@ -312,7 +312,7 @@ fn poe2_granted_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32,
 }
 
 /// Reads lines such as "Trigger Level 20 Bone Offering when Hit" and "Curse Enemies with Despair on Hit".
-fn poe1_triggered_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
+pub(crate) fn poe1_triggered_skill<'a>(line: &str, skills: &'a SkillDatabase) -> Option<(u32, &'a GrantedEffectDef)> {
     let text = line.trim().to_ascii_lowercase();
     if let Some((level, support)) = text.strip_prefix("socketed gems are supported by level ").and_then(|rest| rest.split_once(' ')) {
         return Some((level.parse().ok()?, skill_of_support(support, skills)?));
@@ -429,7 +429,7 @@ fn poe1_hands_fit(main: Option<&str>, off: &str) -> bool {
 }
 
 /// Off-hand slots that a changed item leaves no room for.
-fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>) -> Vec<String> {
+pub(crate) fn held_beside(build: &Build, slot: &str, item: Option<&Item>, tree: Option<&PassiveTree>, bases: Option<&ItemBaseIndex>) -> Vec<String> {
     let class = |item: &Item| bases.and_then(|bases| bases.for_item(item)).map(|base| base.item_class.as_str());
     if let (Game::Poe1, Some(hand), Some(_)) = (build.game, slot.strip_prefix("Weapon 1"), bases) {
         let off_slot = format!("Weapon 2{hand}");
