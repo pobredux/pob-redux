@@ -5,6 +5,7 @@ pub mod compiler;
 pub mod config_options;
 pub mod error;
 pub mod game_export;
+pub mod lua_literal;
 mod mercenary_builds;
 mod mercenary_skills;
 mod seeded_conquest;
@@ -16,6 +17,7 @@ mod affix_tags;
 pub mod schema;
 pub mod skills;
 pub mod timeless;
+pub mod words;
 
 pub use bases::{BaseParts, ItemBaseIndex};
 pub use boss_skills::BossSkill;

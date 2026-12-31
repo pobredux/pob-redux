@@ -10,6 +10,7 @@ use redux_data::{
     SeededConquest,
     SkillLevelDef, SkillParts, SkillRules, StatSetDef, StatSetRules, TimelessData, TimelessPassives,
 };
+use redux_data::words::{ConfigWords, UnreadLines};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -39,6 +40,31 @@ impl CalcsTabSource {
     }
 }
 
+/// Where the words to show are, which are read when a command first needs them.
+#[derive(Clone, Debug)]
+pub enum WordsSource {
+    Pob(PathBuf),
+    Files(PathBuf),
+}
+
+impl WordsSource {
+    fn read<T: serde::de::DeserializeOwned>(&self, name: &str, from_pob: fn(&Path) -> redux_data::Result<T>) -> Result<T> {
+        match self {
+            Self::Pob(root) => from_pob(root),
+            Self::Files(root) => read(&root.join(format!("words/{name}.json"))),
+        }
+        .map_err(invalid)
+    }
+
+    pub fn unread_lines(&self) -> Result<UnreadLines> {
+        self.read("unread_lines", UnreadLines::read_pob)
+    }
+
+    pub fn config(&self) -> Result<ConfigWords> {
+        self.read("config", ConfigWords::read_pob)
+    }
+}
+
 /// What the game export says, by file and row key, before our own changes.
 pub type GameRows = BTreeMap<String, BTreeMap<String, Value>>;
 
@@ -52,6 +78,7 @@ pub struct EngineData {
     pub line_numbers: Vec<LineNumbers>,
     pub config: ConfigOptionIndex,
     pub calcs_tab: Option<CalcsTabSource>,
+    pub words: Option<WordsSource>,
     pub trees: Vec<(String, PathBuf)>,
     /// Empty while every fact still comes from PoB.
     pub game_rows: GameRows,
@@ -85,6 +112,7 @@ impl EngineData {
             line_numbers: Vec::new(),
             config: ConfigOptionIndex::default(),
             calcs_tab: None,
+            words: None,
             trees: Vec::new(),
             game_rows: GameRows::new(),
             unlisted_skills: BTreeSet::new(),
@@ -102,6 +130,7 @@ impl EngineData {
             line_numbers: redux_mods::read_line_numbers(&scaling).into_iter().map(|(line, numbers)| LineNumbers { line, numbers }).collect(),
             config: ConfigOptionIndex::load_from_lua_file(&root.join("Modules/ConfigOptions.lua")).map_err(invalid)?,
             calcs_tab: Some(CalcsTabSource::Pob(root.to_path_buf())),
+            words: Some(WordsSource::Pob(root.to_path_buf())),
             trees: trees_in(&root.join("TreeData")),
             game_rows: GameRows::new(),
             unlisted_skills: BTreeSet::new(),
@@ -160,6 +189,7 @@ impl EngineData {
             line_numbers: folder.rows("line_numbers", line_key)?,
             config: folder.read("rules/config_options")?,
             calcs_tab: Some(CalcsTabSource::File(folder.path("rules/calcs_tab"))),
+            words: Some(WordsSource::Files(root.to_path_buf())),
             trees,
             game_rows: GameRows::new(),
             unlisted_skills: BTreeSet::new(),
@@ -213,6 +243,10 @@ impl EngineData {
         out.table("rules/config_options", &self.config)?;
         if let Some(calcs_tab) = &self.calcs_tab {
             out.table("rules/calcs_tab", &calcs_tab.read().map_err(invalid)?)?;
+        }
+        if let Some(words) = &self.words {
+            out.table("words/unread_lines", &words.unread_lines()?)?;
+            out.table("words/config", &words.config()?)?;
         }
         for (version, tree) in &self.trees {
             out.copy(tree, &format!("trees/{version}/tree.json"))?;

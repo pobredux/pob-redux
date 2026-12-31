@@ -22,6 +22,7 @@ use crate::bridge::power::ScoredChanges;
 use crate::data_files::{CalcsTabSource, EngineData};
 use crate::derived::{shown_stats, Shown};
 use crate::outputs::{ActorOutputs, CalcedView, Chosen, Outputs};
+use crate::reads::Words;
 use crate::saved_numbers::saved_numbers;
 
 struct EngineState {
@@ -79,6 +80,8 @@ pub struct ReduxEngine {
     state: Mutex<EngineState>,
     calc_threads: OnceLock<Option<rayon::ThreadPool>>,
     scored_changes: Mutex<ScoredChanges>,
+    newest_tree: String,
+    words: Words,
     started: Instant,
     pub boot_ms: u128,
 }
@@ -157,6 +160,7 @@ impl ReduxEngine {
     fn boot_from_data(data: EngineData, tree_json_path: &Path, started: Instant) -> Result<Self> {
         let game = data.game;
         let tree = PassiveTree::from_json_file(tree_json_path)?;
+        let newest_tree = data.trees.iter().find(|(_, path)| path.as_path() == tree_json_path).map(|(version, _)| version.clone()).unwrap_or_default();
         let alt_trees = data.trees.into_iter().map(|(version, path)| (version, VersionedTree { path, tree: OnceLock::new() })).collect();
         let mut pack = GameDataPack::empty(game);
         let _ = redux_data::compiler::compile_tree_into_pack(&mut pack, "local", tree_json_path);
@@ -165,7 +169,7 @@ impl ReduxEngine {
         let mut interner = StatInterner::new();
         let mut parser = ModParser::new(&mut interner);
         register_multiplier_caps(&mut parser, &mut interner, &skills);
-        parser.keep_stats(&mut interner, shown_stats());
+        parser.keep_stats(&mut interner, shown_stats().chain(crate::reads::STATS.iter().copied()));
         ingest_mod_cache(&mut parser, &mut interner, game, &data.lines);
         parser.line_scaler = LineScaler::new(data.line_numbers.iter().map(|row| (row.line.as_str(), row.numbers.as_slice())));
         register_skill_vars(&mut parser, &mut interner, &skills);
@@ -186,6 +190,8 @@ impl ReduxEngine {
             state: Mutex::new(EngineState::new(build)),
             calc_threads: OnceLock::new(),
             scored_changes: Mutex::default(),
+            newest_tree,
+            words: Words::new(data.words),
             started,
             boot_ms: started.elapsed().as_millis(),
         })
@@ -232,6 +238,8 @@ impl ReduxEngine {
             state: Mutex::new(EngineState::new(build)),
             calc_threads: OnceLock::new(),
             scored_changes: Mutex::default(),
+            newest_tree: String::new(),
+            words: Words::default(),
             started: t0,
             boot_ms,
         })
@@ -626,6 +634,18 @@ impl ReduxEngine {
             .map_err(|_| Error::Backend("engine state lock poisoned".into()))?;
         let (base, _) = self.ensure_calced(&mut st);
         Ok(base.clone())
+    }
+
+    pub(crate) fn newest_tree(&self) -> &str {
+        &self.newest_tree
+    }
+
+    pub(crate) fn tree_file(&self, version: &str) -> Option<&Path> {
+        self.alt_trees.get(version).map(|tree| tree.path.as_path())
+    }
+
+    pub(crate) fn words(&self) -> &Words {
+        &self.words
     }
 
     pub(crate) fn game(&self) -> Game {

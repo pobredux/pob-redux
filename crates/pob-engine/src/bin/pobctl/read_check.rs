@@ -1,0 +1,220 @@
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::Mutex;
+use std::time::Instant;
+
+use pob_engine::{EngineConfig, EngineHandle, Error, Game};
+use redux_core::{parse_build_xml, Build};
+use redux_engine::reads::{answer, methods, Session};
+use redux_engine::ReduxEngine;
+use serde_json::{json, Value};
+
+pub struct Opts {
+    pub index: PathBuf,
+    pub data: PathBuf,
+    pub ids: Vec<String>,
+    pub methods: Vec<String>,
+    pub limit: Option<usize>,
+    pub every: usize,
+    pub full: bool,
+    pub jobs: usize,
+}
+
+// PoB writes these in the order of a Lua hash table, which changes from run to run.
+const UNORDERED: &[&str] = &[];
+
+#[derive(Default)]
+struct Tally {
+    calls: usize,
+    alike: usize,
+    builds: usize,
+    builds_alike: usize,
+    native_ms: f64,
+    pob_ms: f64,
+    fields: BTreeMap<String, (usize, String)>,
+}
+
+/// Compares the whole JSON of every reading command the native engine answers with PoB's. The native engine starts from our data files and reads no Lua.
+pub fn run(cfg: EngineConfig, opts: Opts) -> Result<Value, Error> {
+    let data = crate::read_json(&opts.index)?;
+    let corpus_dir = std::path::absolute(&opts.index)?.parent().map(PathBuf::from).unwrap_or_default();
+    let mut stages = crate::corpus_selection(&data, None);
+    stages.retain(|s| match opts.ids.is_empty() {
+        true => opts.full || s["core"] == true,
+        false => opts.ids.iter().any(|id| s["id"].as_str().is_some_and(|own| own.starts_with(id.as_str()))),
+    });
+    let stages: Vec<Value> = stages.into_iter().step_by(opts.every.max(1)).take(opts.limit.unwrap_or(usize::MAX)).collect();
+    if let Some(unknown) = opts.methods.iter().find(|name| !methods().any(|own| own == name.as_str())) {
+        return Err(Error::Other(format!("the native engine does not answer {unknown}")));
+    }
+    let chosen: Vec<&str> = methods().filter(|name| opts.methods.is_empty() || opts.methods.iter().any(|own| own == name)).collect();
+    let next = AtomicUsize::new(0);
+    let tallies: Mutex<BTreeMap<&str, Tally>> = Mutex::default();
+    let failed: Mutex<Vec<String>> = Mutex::default();
+    let whole = AtomicUsize::new(0);
+    std::thread::scope(|scope| {
+        for _ in 0..opts.jobs {
+            let spawned = std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(scope, || {
+                let engine = EngineHandle::spawn(cfg.clone());
+                let poe2 = engine.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
+                let native = match ReduxEngine::boot_from_data_files(if poe2 { Game::Poe2 } else { Game::Poe1 }, &opts.data) {
+                    Ok(native) => native,
+                    Err(e) => return failed.lock().unwrap().push(e.to_string()),
+                };
+                while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
+                    let id = stage["id"].as_str().unwrap_or("?");
+                    match check(&engine, &native, stage, &corpus_dir, &chosen, &tallies) {
+                        Ok(alike) => drop(whole.fetch_add(usize::from(alike), Ordering::Relaxed)),
+                        Err(e) => failed.lock().unwrap().push(format!("{id} {e}")),
+                    }
+                }
+            });
+            if let Err(e) = spawned {
+                failed.lock().unwrap().push(e.to_string());
+            }
+        }
+    });
+    let rows: BTreeMap<&str, Value> = tallies.into_inner().unwrap().into_iter().map(|(name, own)| (name, row(own))).collect();
+    Ok(json!({ "builds": stages.len(), "buildsAlike": whole.into_inner(), "methods": rows, "failed": failed.into_inner().unwrap() }))
+}
+
+fn row(own: Tally) -> Value {
+    let mut fields: Vec<_> = own.fields.into_iter().collect();
+    fields.sort_by_key(|(_, (count, _))| std::cmp::Reverse(*count));
+    let shown: Vec<String> = fields.iter().take(25).map(|(field, (count, sample))| format!("{count}x {field}: {sample}")).collect();
+    let calls = own.calls.max(1) as f64;
+    json!({
+        "calls": own.calls, "alike": own.alike, "builds": own.builds, "buildsAlike": own.builds_alike,
+        "nativeMs": own.native_ms / calls, "pobMs": own.pob_ms / calls, "differentFields": fields.len(), "differences": shown,
+    })
+}
+
+fn session_of(pob: &Value) -> Session {
+    Session {
+        name: pob["name"].as_str().unwrap_or_default().to_string(),
+        file: pob["file"].as_str().map(str::to_string),
+        rev: pob["rev"].as_u64().unwrap_or_default(),
+        generation: pob["generation"].as_u64().unwrap_or_default(),
+        checkpoint_scope: pob["checkpointScope"].clone(),
+        unsaved: pob["unsaved"] == true,
+        findings_rev: pob["findingsRev"].as_u64().unwrap_or_default(),
+    }
+}
+
+fn check<'a>(
+    engine: &EngineHandle,
+    native: &ReduxEngine,
+    stage: &Value,
+    corpus_dir: &Path,
+    methods: &[&'a str],
+    tallies: &Mutex<BTreeMap<&'a str, Tally>>,
+) -> Result<bool, Error> {
+    let id = stage["id"].as_str().unwrap_or("?");
+    crate::load_stage(engine, stage, corpus_dir)?;
+    let xml = engine.call("save_build_xml", json!({ "native": true }))?.result;
+    let build = parse_build_xml(xml["xml"].as_str().unwrap_or_default()).map_err(|e| Error::Other(e.to_string()))?;
+    native.set_build(build.clone()).map_err(|e| Error::Other(e.to_string()))?;
+    let mut whole = true;
+    for &method in methods {
+        let mut build_alike = true;
+        for params in cases(method, &build, native) {
+            let session = session_of(&engine.call("get_build", Value::Null)?.result);
+            let started = Instant::now();
+            let theirs = engine.call(method, params.clone()).map(|answer| answer.result);
+            let pob_ms = started.elapsed().as_secs_f64() * 1000.0;
+            let started = Instant::now();
+            let ours = answer(native, &session, method, &params);
+            let native_ms = started.elapsed().as_secs_f64() * 1000.0;
+            let mut found = Vec::new();
+            match (theirs, ours) {
+                (Ok(theirs), Some(Ok(ours))) => compare(&mut String::new(), &theirs, &ours, &mut found),
+                (Err(theirs), Some(Err(ours))) => {
+                    if !theirs.to_string().contains(ours.to_string().trim_start_matches("invalid data: ")) {
+                        found.push(("error".into(), format!("{theirs} / {ours}")));
+                    }
+                }
+                (Ok(_), Some(Err(ours))) => found.push(("error".into(), format!("PoB answers / {ours}"))),
+                (Err(theirs), Some(Ok(_))) => found.push(("error".into(), format!("{theirs} / the native engine answers"))),
+                (_, None) => found.push(("error".into(), "not answered".into())),
+            }
+            let mut tallies = tallies.lock().unwrap();
+            let own = tallies.entry(method).or_default();
+            own.calls += 1;
+            own.alike += usize::from(found.is_empty());
+            own.native_ms += native_ms;
+            own.pob_ms += pob_ms;
+            build_alike &= found.is_empty();
+            let mut counted = BTreeSet::new();
+            for (field, sample) in found {
+                if counted.insert(field.clone()) {
+                    own.fields.entry(field).or_insert_with(|| (0, format!("{id} {params} {sample}"))).0 += 1;
+                }
+            }
+        }
+        let mut tallies = tallies.lock().unwrap();
+        let own = tallies.entry(method).or_default();
+        own.builds += 1;
+        own.builds_alike += usize::from(build_alike);
+        whole &= build_alike;
+    }
+    Ok(whole)
+}
+
+fn cases(method: &str, build: &Build, _native: &ReduxEngine) -> Vec<Value> {
+    match method {
+        "spec_alloc" => (1..=build.specs.len() + 1).map(|index| json!({ "index": index })).collect(),
+        "list_classes" => vec![json!({}), json!({ "version": if build.game == Game::Poe2 { "0_5" } else { "3_28" } }), json!({ "version": "9_9" })],
+        _ => vec![json!({})],
+    }
+}
+
+fn short(value: &Value) -> String {
+    let text = value.to_string();
+    match text.char_indices().nth(160) {
+        Some((end, _)) => format!("{}...", &text[..end]),
+        None => text,
+    }
+}
+
+fn same_number(a: f64, b: f64) -> bool {
+    a == b || (a - b).abs() <= 1e-9 * a.abs().max(b.abs()).max(1e-3)
+}
+
+fn compare(path: &mut String, theirs: &Value, ours: &Value, found: &mut Vec<(String, String)>) {
+    let length = path.len();
+    match (theirs, ours) {
+        (Value::Object(a), Value::Object(b)) => {
+            for name in a.keys().chain(b.keys().filter(|name| !a.contains_key(*name))) {
+                path.push('.');
+                // Keyed by passive or variable: one row for all of them.
+                path.push_str(if name.bytes().all(|b| b.is_ascii_digit()) { "#" } else { name });
+                match (a.get(name), b.get(name)) {
+                    (Some(a), Some(b)) => compare(path, a, b, found),
+                    (Some(a), None) => found.push((path.clone(), format!("{name}: {} / no field", short(a)))),
+                    (_, b) => found.push((path.clone(), format!("{name}: no field / {}", b.map(short).unwrap_or_default()))),
+                }
+                path.truncate(length);
+            }
+        }
+        (Value::Array(a), Value::Array(b)) => {
+            let sorted = |list: &[Value]| {
+                let mut list: Vec<Value> = list.to_vec();
+                list.sort_by_cached_key(Value::to_string);
+                list
+            };
+            let (a, b) = if UNORDERED.contains(&path.as_str()) { (sorted(a), sorted(b)) } else { (a.clone(), b.clone()) };
+            path.push_str("[]");
+            if a.len() != b.len() {
+                let extra = |list: &[Value], other: &[Value]| list.iter().find(|own| !other.contains(own)).map(short).unwrap_or_default();
+                found.push((format!("{path} count"), format!("{} / {}, such as {} / {}", a.len(), b.len(), extra(&a, &b), extra(&b, &a))));
+            } else {
+                a.iter().zip(&b).for_each(|(a, b)| compare(path, a, b, found));
+            }
+            path.truncate(length);
+        }
+        (Value::Number(a), Value::Number(b)) if same_number(a.as_f64().unwrap_or(f64::NAN), b.as_f64().unwrap_or(f64::NAN)) => {}
+        _ if theirs == ours => {}
+        _ => found.push((path.clone(), format!("{} / {}", short(theirs), short(ours)))),
+    }
+}
