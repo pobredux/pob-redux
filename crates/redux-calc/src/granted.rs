@@ -425,6 +425,7 @@ pub fn after_edit(
         *build = changed;
     }
     if build.game == Game::Poe1 {
+        crate::env::move_old_cluster_sockets(build, tree, bases);
         let supported = poe1_supported_nodes(build, tree, bases);
         let index = build.active_spec.saturating_sub(1);
         if let Some(spec) = build.specs.get_mut(index) {

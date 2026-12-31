@@ -4684,6 +4684,33 @@ impl<'a> ClusterLayout<'a> {
     }
 }
 
+/// A cluster in a larger socket has its sockets on the smaller ring. Older saves hold them on the larger one.
+pub(crate) fn move_old_cluster_sockets(build: &mut Build, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
+    let index = build.active_spec.saturating_sub(1);
+    let Some(spec) = build.specs.get_mut(index) else { return };
+    let taken = |id: &&u32| spec.allocated.contains(id) && tree.node_by_id(**id).is_some_and(|node| node.expansion_jewel.is_some());
+    let mut parents: Vec<u32> = spec.jewel_sockets.keys().filter(taken).copied().collect();
+    parents.sort_unstable_by_key(|id| (std::cmp::Reverse(tree.node_by_id(*id).and_then(|node| node.expansion_jewel).map(|own| own.size)), *id));
+    for parent in parents {
+        let jewel = spec.jewel_sockets.get(&parent).and_then(|id| build.items.get(id)).filter(|jewel| jewel.base_name.contains("Cluster Jewel"));
+        let Some((jewel, size)) = jewel.map(|jewel| (jewel, ClusterSize::of_base(&jewel.base_name))).filter(|(_, size)| in_larger_socket(tree, parent, *size)) else { continue };
+        for (_, slot) in size.socket_slots(ClusterLayout::read(jewel, size, tree, bases).sockets) {
+            move_socket(spec, socket_inside(tree, parent, slot), downsized_socket(tree, parent, slot));
+        }
+    }
+}
+
+fn move_socket(spec: &mut redux_core::PassiveSpec, from: Option<u32>, to: Option<u32>) -> Option<u32> {
+    let (from, to) = (from?, to?);
+    if !spec.jewel_sockets.contains_key(&to) {
+        spec.jewel_sockets.remove(&from).map(|jewel| spec.jewel_sockets.insert(to, jewel));
+    }
+    if spec.allocated.remove(&from) {
+        spec.allocated.insert(to);
+    }
+    Some(to)
+}
+
 /// Jewels in the sockets of a cluster jewel that is gone or has fewer sockets leave with them.
 pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &PassiveTree, bases: Option<&ItemBaseIndex>) {
     let index = build.active_spec.saturating_sub(1);
@@ -4694,14 +4721,7 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
     let slots = slots.map(|(size, jewel)| size.socket_slots(ClusterLayout::read(jewel, size, tree, bases).sockets));
     let mut moved: Vec<u32> = Vec::new();
     for (_, slot) in slots.into_iter().flatten() {
-        let (Some(from), Some(to)) = (socket_inside(tree, socket, slot), downsized_socket(tree, socket, slot)) else { continue };
-        if !spec.jewel_sockets.contains_key(&to) {
-            spec.jewel_sockets.remove(&from).map(|jewel| spec.jewel_sockets.insert(to, jewel));
-        }
-        if spec.allocated.remove(&from) {
-            spec.allocated.insert(to);
-        }
-        moved.push(to);
+        moved.extend(move_socket(spec, socket_inside(tree, socket, slot), downsized_socket(tree, socket, slot)));
     }
     let mut parents = vec![socket];
     while let Some(parent) = parents.pop() {
