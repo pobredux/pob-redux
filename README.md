@@ -189,8 +189,12 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 - Committers and reviewers: [members of the pobredux team](https://github.com/orgs/pobredux/people)
 - Approvers: [owners of the pobredux team](https://github.com/orgs/pobredux/people?query=role%3Aowner)
 
-We sign the Windows installer and the program it installs, and only files built from this
-repository. The [release workflow](.github/workflows/windows.yml) builds them on GitHub-hosted runners,
+Releases are not signed yet. SignPath Foundation has accepted the project and our side of the setup is
+done. We are waiting for its final review and the release certificate. Until then, Windows SmartScreen
+may show a warning when you run the installer.
+
+Once signing is active, we will sign the Windows installer and the program it installs, and only files
+built from this repository. The [release workflow](.github/workflows/windows.yml) builds them on GitHub-hosted runners,
 and an approver checks each signing request by hand. The full policy is at
 [pobredux.com/code-signing](https://pobredux.com/code-signing).
 
