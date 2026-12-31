@@ -693,6 +693,22 @@ mod tests {
     use rayon::prelude::*;
 
     #[test]
+    fn one_type_gathers_added_damage_but_not_the_hit_of_the_skill() {
+        let mut interner = StatInterner::new();
+        let [fire, cold] = ["FireMin", "ColdMin"].map(|name| interner.intern(name));
+        let mut db = ModDb::with_stat_capacity(interner.len());
+        for (stat, value, source) in [(fire, 600.0, SKILL_SOURCES.start), (fire, 12.0, 1), (cold, 500.0, SKILL_SOURCES.start), (cold, 5.0, 1)] {
+            db.add(Modifier::new(stat, ModType::Base, value).with_source(source));
+        }
+        let ctx = EvalContext::default();
+        let store = db.overlay(&[]);
+        assert_eq!(store.gathered_added(cold, &[fire, cold], true, true, &ctx), 517.0);
+        assert_eq!(store.gathered_added(fire, &[fire], false, true, &ctx), 600.0);
+        assert_eq!(store.gathered_added(cold, &[fire, cold], true, false, &ctx), 1117.0);
+        assert_eq!(store.gathered_added(fire, &[fire], false, false, &ctx), 0.0);
+    }
+
+    #[test]
     fn aggregates_base_inc_more_conditions_and_overlay() {
         let mut interner = StatInterner::new();
         let life = interner.intern("Life");
