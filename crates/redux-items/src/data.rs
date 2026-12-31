@@ -172,6 +172,7 @@ pub struct ItemData {
     stat_orders: OnceLock<StatOrders>,
     uniques: OnceLock<BTreeMap<String, Item>>,
     rares: OnceLock<BTreeMap<String, Item>>,
+    trade_templates: OnceLock<crate::trade::Templates>,
 }
 
 #[derive(Deserialize)]
@@ -305,6 +306,7 @@ impl ItemData {
             stat_orders: OnceLock::new(),
             uniques: OnceLock::new(),
             rares: OnceLock::new(),
+            trade_templates: OnceLock::new(),
         })
     }
 
@@ -358,6 +360,10 @@ impl ItemData {
             }
             out
         })
+    }
+
+    pub fn trade_templates(&self) -> &crate::trade::Templates {
+        self.trade_templates.get_or_init(|| crate::trade::Templates::new(self))
     }
 
     pub fn uniques(&self) -> &BTreeMap<String, Item> {

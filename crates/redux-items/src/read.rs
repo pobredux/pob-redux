@@ -745,7 +745,8 @@ impl Reader<'_> {
             }
             "Critical Strike Range" | "Critical Strike Chance" if !self.poe2 => {}
             _ => {
-                if let Some(kind) = capture(name, "Quality %(([%a%s]+) Modifiers%)") {
+                let pattern = if self.poe2 { "Quality %((%a+) Modifiers%)" } else { "Quality %(([%a%s]+) Modifiers%)" };
+                if let Some(kind) = capture(name, pattern) {
                     item.catalyst_quality = capture(value, "(%d+)%%").and_then(spec_number);
                     if let Some(at) = catalysts(self.poe2).iter().position(|(_, shown, _)| *shown == kind) {
                         item.catalyst = Some(at + 1);

@@ -646,6 +646,18 @@ impl Item {
 
     fn jewel_stats(&mut self, locals: &mut Locals, base: &Base, poe2: bool) {
         overrides(&mut self.jewel, locals.list("JewelData"));
+        if let Some(class) = locals.list("AlternateClassStart").pop() {
+            self.jewel.insert("alternateClassStart".into(), class);
+        }
+        let notables = locals.list("ConqueredNotableOverride");
+        if !notables.is_empty() {
+            self.jewel.insert("conqueredNotableOverrides".into(), Val::list(notables));
+        }
+        let mut keystones = Stats::new();
+        overrides(&mut keystones, locals.list("FromNothingKeystones"));
+        let mut names = Val::table([]);
+        keystones.into_iter().for_each(|(k, v)| names.set(&k, v));
+        self.jewel.insert("fromNothingKeystones".into(), names);
         if base.sub_type.as_deref() == Some("Blightcore") {
             self.jewel.insert("blightcoreNotables".into(), Val::list(locals.list("BlightcoreNotable")));
         }

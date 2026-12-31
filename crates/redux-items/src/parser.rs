@@ -223,6 +223,16 @@ fn fill(v: &Val, caps: &[String]) -> Val {
         }
         return Val::Num(sum);
     }
+    if let Some(terms) = table.map.get("$q") {
+        let mut product = table.map.get("$k").and_then(Val::as_num).unwrap_or(0.0);
+        for term in terms.items() {
+            if let [Val::Num(index), Val::Num(power)] = term.items() {
+                let value = caps.get(*index as usize - 1).and_then(|c| to_number(c)).unwrap_or(0.0);
+                product *= value.powf(*power);
+            }
+        }
+        return Val::Num(product);
+    }
     if let Some(Val::Str(text)) = table.map.get("$s") {
         let mut parts = text.split('\u{1}');
         let mut out = parts.next().unwrap_or("").to_string();

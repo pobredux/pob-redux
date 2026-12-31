@@ -178,8 +178,33 @@ end
 
 local function same(a, b) return math.abs(a - b) <= 1e-9 * math.max(1, math.abs(a), math.abs(b)) end
 local opaque = 0
+local function fitProduct(base, shifted)
+	local terms, scale = {}, base
+	for i, pair in pairs(shifted) do
+		if base == 0 or pair.at == 0 or type(pair[1]) ~= "number" or type(pair[2]) ~= "number" then return nil end
+		if not (same(pair[1], base) and same(pair[2], base)) then
+			local power
+			for _, p in ipairs({ 1, -1 }) do
+				if same(pair[1], base * ((pair.at + 1) / pair.at) ^ p) and same(pair[2], base * ((pair.at + 3) / pair.at) ^ p) then power = p end
+			end
+			if not power then return nil end
+			terms[#terms + 1] = { i, power }
+			scale = scale / pair.at ^ power
+		end
+	end
+	return { ["$q"] = terms, ["$k"] = scale }
+end
 local function fit(base, shifted, depth)
 	if type(base) == "number" then
+		local linear, moving = true, 0
+		for _, pair in pairs(shifted) do
+			if type(pair[1]) == "number" and type(pair[2]) == "number" then
+				if not same(pair[2] - base, 3 * (pair[1] - base)) then linear = false end
+				if not same(pair[1], base) then moving = moving + 1 end
+			end
+		end
+		local product = (not linear or moving > 1) and fitProduct(base, shifted)
+		if product then return product end
 		local terms, sum = {}, base
 		for i, pair in pairs(shifted) do
 			if type(pair[1]) ~= "number" or type(pair[2]) ~= "number" then opaque = opaque + 1 return base end
@@ -228,7 +253,7 @@ local function generalise(v, caps)
 			end
 		end
 		return v
-	elseif type(v) == "table" and not v["$n"] and not v["$s"] then
+	elseif type(v) == "table" and not v["$n"] and not v["$s"] and not v["$q"] then
 		local out = {}
 		for k, x in pairs(v) do out[k] = generalise(x, caps) end
 		return out
@@ -403,6 +428,27 @@ d.itemTagSpecial = data.itemTagSpecial
 d.itemTagSpecialExclusionPattern = data.itemTagSpecialExclusionPattern
 d.weaponTypes = data.weaponTypeInfo
 d.keystones = data.keystones
+d.modFamilies = (__mod_families or {})[IS_POE2 and "poe2" or "poe1"]
+d.flavour = {}
+for _, entry in pairs(data.flavourText) do
+	if entry.name and entry.id and entry.text then
+		local text = type(entry.text) == "table" and entry.text or { entry.text }
+		d.flavour[entry.name] = d.flavour[entry.name] or {}
+		d.flavour[entry.name][entry.id] = { text = text, origin = entry.origin }
+	end
+end
+for _, list in pairs(d.flavour) do
+	for id in pairs(list) do list.first = id break end
+end
+if not IS_POE2 then
+	local function categories(name)
+		local out = {}
+		for id, entry in pairs(require(name)) do out[id] = entry.categories end
+		return out
+	end
+	d.delveDrop = categories("Data.DelveDropOnly")
+	d.incursionDrop = categories("Data.IncursionDropOnly")
+end
 
 local f = assert(io.open(OUT, "wb"))
 f:write(toJson(d))

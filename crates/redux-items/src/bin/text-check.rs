@@ -147,7 +147,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         total += 1;
         let item = match input.items() {
             [] => source.split_once(':').and_then(|(list, name)| (if list == "uniqueDB" { data.uniques() } else { data.rares() }).get(name).cloned()),
-            [Val::Str(raw)] => Some(Item::from_raw(&data, raw)).filter(|i| i.base.is_some()),
+            [Val::Str(raw)] => Some(Item::from_text(&data, raw)).filter(|i| i.base.is_some()),
             _ => Item::load(&data, &saved(input)),
         };
         let mut item = item.unwrap_or_default();

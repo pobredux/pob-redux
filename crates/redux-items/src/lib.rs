@@ -9,5 +9,6 @@ pub mod parser;
 pub mod pattern;
 pub mod range;
 pub mod read;
+pub mod trade;
 pub mod val;
 pub mod write;

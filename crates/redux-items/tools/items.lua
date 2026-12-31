@@ -38,7 +38,7 @@ end
 local function numbers(t)
 	local r = { ["?"] = true }
 	for k, v in pairs(t or {}) do
-		if type(k) == "string" and (type(v) == "number" or type(v) == "boolean" or type(v) == "string") then r[k] = v end
+		if type(k) == "string" and (type(v) == "number" or type(v) == "boolean" or type(v) == "string") then r[k] = k == "clusterJewelValid" and (v and true or false) or v end
 	end
 	return r
 end
@@ -46,7 +46,7 @@ local function modNames(list)
 	local r = {}
 	for _, line in ipairs(list or {}) do
 		local names = {}
-		for _, m in ipairs(line.modList or {}) do names[#names + 1] = m.name .. "=" .. (type(m.value) == "number" and fmt("%.10g", m.value) or type(m.value)) end
+		for _, m in ipairs(line.modList or {}) do names[#names + 1] = m.name .. "=" .. (type(m.value) == "number" and fmt("%.8g", m.value) or type(m.value)) end
 		r[#r + 1] = concat(names, "|")
 	end
 	return r
@@ -168,10 +168,12 @@ else
 			end
 		end
 	else
-		for path in io.lines(LIST) do
-			local file = assert(io.open(path, "rb"))
-			local raw = file:read("*a")
-			file:close()
+		local file = assert(io.open(LIST, "rb"))
+		local all, n = file:read("*a"), 0
+		file:close()
+		for raw in all:gmatch("([^\1]+)\1") do
+			n = n + 1
+			local path = "text" .. n
 			local item
 			local ok, text = pcall(function() item = new("Item"):Item(raw) return item.base and item:BuildRaw() or "" end)
 			emit(path, { raw }, ok, item, text)

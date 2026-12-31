@@ -1,6 +1,5 @@
 use crate::data::ItemData;
 use crate::item::{flag, Item, ModLine};
-use crate::read::sanitise;
 
 pub enum SavedPart {
     Text(String),
@@ -32,7 +31,7 @@ impl Item {
         for part in &saved.parts {
             match part {
                 SavedPart::Text(text) => {
-                    item.read(data, &sanitise(text, poe2), None, false, None);
+                    item.read(data, text, None, false, None);
                     let others = item.scourge_lines.len() + item.implicit_lines.len() + item.explicit_lines.len() + item.crucible_lines.len();
                     ignore = !poe2 && ranges > saved_lines(&item.enchant_lines, false) + others;
                 }
