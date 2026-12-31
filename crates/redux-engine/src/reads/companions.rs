@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 use super::sidebar::Panel;
 use super::skills::{Groups, ShownGroup};
 use super::{wrong, Answer, Read};
+use crate::saved_numbers::saved_numbers;
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("get_squire", get_squire), ("get_mercenary", get_mercenary)];
 
@@ -26,6 +27,8 @@ const MERCENARY_STATS: [&str; 14] = [
     "Life", "EnergyShield", "Mana", "Armour", "Evasion", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "TotalDPS", "CombinedDPS", "Speed",
     "CritChance", "HitChance",
 ];
+/// PoB always has these for a minion, though its sidebar shows none of them.
+const OF_EVERY_MINION: [&str; 10] = ["Mana", "Armour", "Evasion", "FireResist", "ColdResist", "LightningResist", "ChaosResist", "Str", "Dex", "Int"];
 const MELEE: [&str; 13] = [
     "Claw", "Dagger", "Spear", "Flail", "Quarterstaff", "One Hand Axe", "One Hand Mace", "One Hand Sword", "Thrusting One Hand Sword", "Two Hand Axe",
     "Two Hand Mace", "Two Hand Sword", "Fishing Rod",
@@ -77,7 +80,11 @@ fn number_of(panel: &Panel, name: &str) -> Value {
         Answered::Number(own) => json!(own),
         Answered::Is(own) => json!(own),
         Answered::Text(own) => json!(own),
-        Answered::Nothing => Value::Null,
+        Answered::Nothing => {
+            let own = panel.view().out.minion.as_deref().filter(|_| OF_EVERY_MINION.contains(&name));
+            let known = own.map(|own| saved_numbers(panel.game(), own, None).player).unwrap_or_default();
+            known.iter().find(|(own, _)| *own == name).map_or(Value::Null, |(_, value)| json!(value))
+        }
     }
 }
 
@@ -135,7 +142,7 @@ impl Read<'_> {
 }
 
 fn get_squire(read: &Read) -> Result<Value> {
-    let (data, bench) = (read.item_data()?, read.item_bench()?);
+    let bench = read.item_bench()?;
     let set = read.squire_set();
     let in_slot = |slot: &str| set.and_then(|set| set.slots.get(&worn_key(set, slot))).map(|id| i64::from(*id)).filter(|id| bench.items.contains_key(id));
     let held: FxHashMap<i64, &str> = SQUIRE_SLOTS.iter().filter_map(|slot| Some((in_slot(slot)?, *slot))).collect();
@@ -151,7 +158,6 @@ fn get_squire(read: &Read) -> Result<Value> {
             slot_row(slot, in_slot(slot).and_then(|id| bench.items.get(&id)), bench.order.iter().filter(offered).copied().collect())
         })
         .collect();
-    debug_assert!(data.is_poe2() == read.is_poe2());
     let build = read.settled();
     let groups = read.groups(&build)?;
     let summon = gems_of(&build, SQUIRE).next();
@@ -315,11 +321,17 @@ impl Read<'_> {
         Ok((out, added))
     }
 
-    fn mercenary_numbers(&self, build: &Build) -> Result<Value> {
+    fn mercenary_numbers(&self, build: &Build, groups: &Groups) -> Result<Value> {
         let panel = Panel::new(self, build)?;
-        let Some(minion) = panel.view().base.minion.as_deref().filter(|own| own.mercenary) else { return Ok(Value::Null) };
+        if !panel.view().base.minion.as_deref().is_some_and(|own| own.mercenary) {
+            return Ok(Value::Null);
+        }
+        let fights = |own: &&ShownGroup| own.group.mercenary && own.group.enabled;
+        let leader = build.mercenary_leader().and_then(|index| groups.list.get(index)).or_else(|| groups.list.iter().find(fights));
+        let used = leader.and_then(|own| own.skills.get((own.group.main_active_skill.max(1) as usize).min(own.skills.len()).checked_sub(1)?));
+        let effect = used.map_or("Melee", |own| own.effect.as_str());
         let mut out: Map<String, Value> = MERCENARY_STATS.iter().map(|name| (name.to_string(), number_of(&panel, name))).collect();
-        out.insert("skill".into(), self.engine.skills().effects.get(&minion.base.skill.skill_id).map(|own| own.name.clone()).into());
+        out.insert("skill".into(), self.engine.skills().effects.get(effect).map(|own| own.name.clone()).into());
         Ok(out.into())
     }
 }
@@ -361,7 +373,7 @@ fn get_mercenary(read: &Read) -> Result<Value> {
         "slots": set.map_or(Ok(Vec::new()), |set| read.mercenary_slots(set, &allowed))?,
         "skills": skills.collect::<Vec<_>>(),
         "groups": rows,
-        "stats": read.mercenary_numbers(&build)?,
+        "stats": read.mercenary_numbers(&build, &groups)?,
         "warnings": read.mercenary_warnings(&groups)?,
     }))
 }

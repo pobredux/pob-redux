@@ -612,6 +612,7 @@ pub(super) fn compared_minion(read: &Character, base: &CalcedBase, out: &CalcOut
     damage(&mut c, out, game, Damage { base: out.hit_dps, can_stack: stacks, shows_average: false });
     c.put("TotalDotDPS", out.total_dot_dps);
     c.keep_equal();
+    c.unusable = base.skill.unusable;
     c
 }
 
@@ -1359,7 +1360,7 @@ impl Shown {
         let Some(own) = (if minion { self.minion.as_ref() } else { Some(&self.player) }) else { return Answered::Nothing };
         match own.values.get(name) {
             _ if own.set.contains(&name) => Answered::Is(true),
-            _ if own.none.contains(&name) => Answered::Nothing,
+            _ if own.none.contains(&name) || own.unusable && OF_USABLE_SKILL.contains(&name) => Answered::Nothing,
             Some(&value) => Answered::Number(value),
             None => Answered::Nothing,
         }
@@ -1368,7 +1369,7 @@ impl Shown {
     /// Whether the stat has a number, a flag, or a reason to have none.
     pub(crate) fn knows(&self, minion: bool, name: &str) -> bool {
         let own = if minion { self.minion.as_ref() } else { Some(&self.player) };
-        own.is_some_and(|own| own.values.contains_key(name) || own.set.contains(&name) || own.none.contains(&name))
+        own.is_some_and(|own| own.unusable && OF_USABLE_SKILL.contains(&name) || own.values.contains_key(name) || own.set.contains(&name) || own.none.contains(&name))
     }
 
     pub(crate) fn names(&self) -> impl Iterator<Item = &'static str> + '_ {

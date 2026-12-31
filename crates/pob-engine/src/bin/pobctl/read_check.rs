@@ -107,6 +107,7 @@ fn session_of(pob: &Value) -> Session {
         unsaved: pob["unsaved"] == true,
         findings_rev: pob["findingsRev"].as_u64().unwrap_or_default(),
         companion_set: None,
+        party: Default::default(),
     }
 }
 

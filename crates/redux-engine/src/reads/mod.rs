@@ -25,6 +25,7 @@ mod names;
 mod node_reads;
 mod nodes;
 pub(crate) mod overview;
+mod party;
 mod path;
 mod plan;
 mod planner;
@@ -70,6 +71,7 @@ pub struct Session {
     pub findings_rev: u64,
     /// The item set that the Squire or the Mercenary last wore.
     pub companion_set: Option<u32>,
+    pub party: Party,
 }
 
 pub(crate) struct Read<'a> {
@@ -86,12 +88,13 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 pub(crate) use companions::{bench_wearing, squire_takes, why_not_worn, worn_key, CALL_MERCENARY, SQUIRE_SLOTS};
 pub(crate) use gem_tooltip::without_colours;
 pub(crate) use items::STATS as ITEM_STATS;
+pub use party::Party;
 pub(crate) use keystones::STATS as KEYSTONE_STATS;
 pub use items::{compare_models, ItemState, ModelComparison, ModelDifference};
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS, host::METHODS, calcs_tab::METHODS, rewards::METHODS, companions::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS, damage::METHODS, sidebar::METHODS, comparison::METHODS, facets::METHODS, plan::METHODS, items::METHODS, summary::METHODS, sanity::METHODS, names::METHODS, host::METHODS, calcs_tab::METHODS, rewards::METHODS, companions::METHODS, party::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)

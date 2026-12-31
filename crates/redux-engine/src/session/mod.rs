@@ -161,6 +161,7 @@ impl Session {
             unsaved: self.unsaved,
             findings_rev: self.findings_rev,
             companion_set: self.companion.set,
+            party: self.party_texts(),
         }
     }
 

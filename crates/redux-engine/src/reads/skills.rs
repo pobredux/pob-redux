@@ -174,13 +174,16 @@ impl<'a> Read<'a> {
         let lines: Vec<String> = Self::lines_on(&on, build).map(|line| line.to_lowercase()).collect();
         let reader = self.group_reader(build, &lines);
         let own = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+        let mut is_hired = false;
         let list = own.iter().enumerate().map(|(index, group)| {
             let mut gems = Vec::with_capacity(group.gems.len());
             for (place, gem) in group.gems.iter().enumerate().filter(|(_, gem)| !gem.imbued) {
                 gems.push((place, gem, self.socketed(group, gems.len(), gem)?));
             }
             let used = index == main || group.enabled && self.is_slot_active(build, group);
-            Ok(ShownGroup { index, group, gems, skills: if used { reader.skills_of(group) } else { Vec::new() } })
+            let mut skills = if used { reader.skills_of(group) } else { Vec::new() };
+            skills.retain(|skill| skill.effect != CALL_MERCENARY || !std::mem::replace(&mut is_hired, true));
+            Ok(ShownGroup { index, group, gems, skills })
         });
         let weapon_sets = self.weapon_set_count(&super::build_info::PointsUsed::default())?;
         let list = list.collect::<Result<_>>()?;
@@ -480,7 +483,11 @@ impl<'a> Read<'a> {
 
     fn add_choices(&self, groups: &Groups, shown: &ShownGroup, skill: &GroupSkill, row: &mut Value) -> Result<()> {
         let (Some(effect), Some(gem)) = (self.engine.skills().effects.get(&skill.effect), shown.group.gems.get(skill.gem)) else { return Ok(()) };
-        let words = self.gem_book()?.skills.get(&skill.effect).cloned().unwrap_or_default();
+        let book = self.gem_book()?;
+        let mut words = book.skills.get(&skill.effect).cloned().unwrap_or_default();
+        if let Some(base) = effect.base_skill.as_ref().and_then(|own| book.skills.get(own)).filter(|_| words.parts.is_empty()) {
+            words.parts = base.parts.clone();
+        }
         let part = gem.skill_part.unwrap_or(1);
         if words.parts.len() > 1 {
             row["parts"] = words.parts.iter().map(|part| json!({ "name": part.name, "stages": part.stages })).collect();

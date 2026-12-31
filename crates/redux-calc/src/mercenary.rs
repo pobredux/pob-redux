@@ -4,6 +4,7 @@ use redux_mods::store::BUFF_SOURCES;
 use redux_mods::{CondId, EvalContext, KeywordFlags, ModDb, ModFlags, ModParser, ModType, Modifier, NoopBreakdown};
 use rustc_hash::FxHashMap;
 
+use crate::full_dps::slot_in_use;
 use crate::gear_state::Hands;
 use crate::gem_level::highest_level_at;
 use crate::minion::{outfit, MinionSummon, SocketedSkills, Summoning, BASE_SOURCE};
@@ -191,7 +192,7 @@ fn usable_skills(build: &Build, own: &Build, skills: &SkillDatabase, curses: &[S
     let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
     let used: Vec<&str> = groups
         .iter()
-        .filter(|group| group.enabled && !group.mercenary)
+        .filter(|group| group.enabled && !group.mercenary && slot_in_use(build, group))
         .flat_map(|group| &group.gems)
         .filter(|gem| gem.enabled)
         .filter_map(|gem| effect(gem).map(|eff| eff.name.as_str()))
@@ -220,7 +221,7 @@ pub fn uncalculated_mercenary(build: &Build, skills: &SkillDatabase) -> Option<&
     }
     let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
     let used = |mercenary: bool, wanted: &dyn Fn(&SocketGroup, &GrantedEffectDef) -> bool| {
-        groups.iter().filter(|group| group.enabled && group.mercenary == mercenary).any(|group| {
+        groups.iter().filter(|group| group.enabled && group.mercenary == mercenary && slot_in_use(build, group)).any(|group| {
             group.gems.iter().filter(|gem| gem.enabled).any(|gem| {
                 skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec).is_some_and(|eff| wanted(group, eff))
             })
@@ -249,7 +250,7 @@ fn calling_gem(build: &Build) -> Option<&Gem> {
 }
 
 fn called_by(build: &Build) -> Option<&Gem> {
-    let groups = build.active_skill_set_ref()?.groups.iter().filter(|group| group.enabled);
+    let groups = build.active_skill_set_ref()?.groups.iter().filter(|group| group.enabled && slot_in_use(build, group));
     groups.flat_map(|group| &group.gems).find(|gem| gem.enabled && gem.skill_id == "CallMercenary")
 }
 

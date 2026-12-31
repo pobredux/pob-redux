@@ -195,6 +195,15 @@ local function sets(kind)
 	return kinds[kind][1], kinds[kind][2]
 end
 
+local PARTY_TEXT = {
+	partyMemberStats = "Life=5000\nMovementSpeedMod|percent|max=130\nMainHand.CritChance=7.5\nPartyMemberFortifyEqualToYours",
+	auras = "Grace\n112.5\n1200|Skill:Grace|Evasion|BASE|-|-|type=GlobalEffect/effectType=Aura/effectName=Grace\n---\nDespair Aura_Debuff\n130\n-20|Skill:None|ChaosResist|BASE|-|-|type=GlobalEffect/effectType=AuraDebuff\n---\nVaal Haste\n100\n36|Skill:Haste|Speed|INC|Attack|-|type=GlobalEffect/effectType=Aura\n---\nextraAura\n15|Item:4:The Ring, Gold Ring|Damage|INC|-|Fire|type=Condition/var=LowLife/neg=true\ntrue|Tree:4|Condition:Tailwind|FLAG|-|-|-\n---\notherEffects\nRallying Cry|120|10|Skill:RallyingCry|Damage|INC|Attack|-|type=Multiplier/var=NearbyAlly/threshold=3\n---",
+	curses = "--- Curse Limit ---\n2\nPoacher's Mark\n130\ntrue\n-40|Skill:PoachersMark|Evasion|INC|-|-|type=GlobalEffect/effectType=Curse\n---\nDespair\n90\nfalse\n-25|Skill:Despair|ChaosResist|BASE|-|-|type=GlobalEffect/effectType=Curse\n---",
+	warcries = "Enduring Cry\n120\n10|Skill:EnduringCry|PhysicalDamageReduction|BASE|-|-|type=GlobalEffect/effectType=Buff\n---",
+	links = "Vampiric Link\n140\n5|Skill:VampiricLink|ParentLifeLeech|BASE|-|-|type=PerStat/stat=Life/actor=parent/div=100\n---",
+	enemyConditions = "Condition:Shocked\nCondition:Shocked\nBlinded",
+	enemyMods = "DamageTaken\n15|Skill:X|DamageTaken|INC|-|-|type=Condition/var=Shocked\nCondition:Maimed\ntrue|Tree:4|Condition:Maimed|FLAG|-|-|-",
+}
 local edits = {
 	function() local g = group(1) local id = anyGem() if g and id then return { "add_gem", { groupIndex = g, gemId = id } } end end,
 	function() local g, i = gem() if g then return { "set_gem", { groupIndex = g, gemIndex = i, level = roll(20) } } end end,
@@ -270,7 +279,8 @@ local edits = {
 	end,
 	function()
 		local kinds = { "partyMemberStats", "auras", "curses", "warcries", "links", "enemyConditions", "enemyMods" }
-		return { "set_party_text", { kind = kinds[roll(7)], text = roll(3) == 1 and "" or "--- Curse Limit ---\n" .. roll(3) .. "\nA <b> & 'c' \"d\"" } }
+		local k = roll(7)
+		return { "set_party_text", { kind = kinds[k], text = roll(4) == 1 and "" or roll(3) == 1 and "--- Curse Limit ---\n" .. roll(3) .. "\nA <b> & 'c' \"d\"" or PARTY_TEXT[kinds[k]] } }
 	end,
 	function() if roll(4) == 1 then return { "party_clear", {} } end end,
 	function()
@@ -281,7 +291,7 @@ local edits = {
 	end,
 	function() return spec.tree.campaignRewards and { "set_campaign_rewards", { taken = pick({ "all", "none" }) } } end,
 	function() return { "calc_skill", { group = groups[1] and roll(#groups) or nil } } end,
-	function() return { "set_overview_stats", { columns = { [pick({ "damage", "defence" })] = roll(3) == 1 and "default" or { "Life", "TotalDPS", "Speed" } } } } end,
+	function() return { "set_overview_stats", { columns = { [pick({ "offence", "resources", "resists", "defences" })] = roll(3) == 1 and "default" or { "Life", "TotalDPS", "Speed" } } } } end,
 	function()
 		local ids = {}
 		local id = pick(sorted(spec.nodes, function(node) return not node.alloc and node.path and #node.path <= 6 and node.type ~= "Mastery" and not node.isMultipleChoice end))

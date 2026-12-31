@@ -189,6 +189,10 @@ pub struct Build {
     pub unread: BTreeMap<String, Unread>,
 }
 
+fn only_calls_mercenary(group: &SocketGroup) -> bool {
+    group.gems.iter().any(|gem| gem.skill_id == CALL_MERCENARY) && group.gems.iter().all(|gem| gem.skill_id == CALL_MERCENARY || gem.skill_id.starts_with("Support"))
+}
+
 impl Build {
     fn unread_attr(&mut self, section: &str, attr: &Attribute) {
         let unread = self.unread.entry(section.to_string()).or_default();
@@ -280,16 +284,20 @@ impl Build {
     pub fn mercenary_fights(&self) -> bool {
         let groups = self.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
         let calls = |gem: &Gem| gem.enabled && gem.skill_id == CALL_MERCENARY;
-        groups.iter().any(|group| group.mercenary && group.enabled)
+        (groups.iter().any(|group| group.mercenary && group.enabled) || self.mercenary_leader().is_some())
             && groups.iter().any(|group| !group.mercenary && group.enabled && group.gems.iter().any(calls))
+    }
+
+    /// The mercenary's group that is the main skill, which counts even when it is turned off.
+    pub fn mercenary_leader(&self) -> Option<usize> {
+        let (main, groups) = (self.main_group_index(), &self.active_skill_set_ref()?.groups);
+        let own = groups.get(main)?;
+        if own.mercenary { Some(main) } else { groups.iter().position(|group| group.mercenary).filter(|_| only_calls_mercenary(own)) }
     }
 
     /// The build with the mercenary's socket groups set apart from the player's.
     pub fn without_mercenary_skills(&self) -> std::borrow::Cow<'_, Self> {
-        let calls = |group: &SocketGroup| {
-            group.gems.iter().any(|gem| gem.skill_id == CALL_MERCENARY)
-                && group.gems.iter().all(|gem| gem.skill_id == CALL_MERCENARY || gem.skill_id.starts_with("Support"))
-        };
+        let calls = only_calls_mercenary;
         let hired = self.active_skill_set_ref().is_some_and(|set| set.groups.iter().any(|group| group.mercenary));
         if self.mercenary_groups.is_some() || !hired && !self.main_group_ref().is_some_and(calls) {
             return std::borrow::Cow::Borrowed(self);
@@ -300,9 +308,7 @@ impl Build {
         let groups = &mut own.skill_sets[set].groups;
         let mut fighting = self.mercenary_fights().then(MercenaryGroups::default);
         if groups[main].mercenary || calls(&groups[main]) {
-            let first = groups.iter().position(|group| group.mercenary);
-            let leader = if groups[main].mercenary { Some(main) } else { first };
-            match (&mut fighting, leader) {
+            match (&mut fighting, self.mercenary_leader()) {
                 (Some(fighting), Some(leader)) => fighting.chosen = Some(leader),
                 _ => {
                     let usable = groups.iter().position(|group| !group.mercenary && !calls(group));
@@ -312,6 +318,9 @@ impl Build {
         }
         if let Some(fighting) = &mut fighting {
             fighting.groups = groups.iter().map(|group| if group.mercenary { group.clone() } else { SocketGroup::default() }).collect();
+            if let Some(leader) = fighting.chosen.and_then(|leader| fighting.groups.get_mut(leader)) {
+                leader.enabled = true;
+            }
         }
         for group in groups.iter_mut().filter(|group| group.mercenary) {
             group.enabled = false;

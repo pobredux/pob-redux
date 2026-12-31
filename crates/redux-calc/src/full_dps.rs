@@ -187,7 +187,7 @@ fn shown_name(skills: &SkillDatabase, gem: &Gem, eff: &GrantedEffectDef) -> Stri
     }
 }
 
-fn slot_in_use(build: &Build, group: &SocketGroup) -> bool {
+pub(crate) fn slot_in_use(build: &Build, group: &SocketGroup) -> bool {
     let swapped = match group.slot.as_deref() {
         Some("Weapon 1 Swap" | "Weapon 2 Swap") => true,
         Some("Weapon 1" | "Weapon 2") => false,

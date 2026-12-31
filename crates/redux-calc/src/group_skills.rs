@@ -117,7 +117,8 @@ impl GroupReader<'_> {
     /// The skills that the groups of the mercenary hold, or its plain attack.
     fn mercenary_skills(&self) -> Vec<String> {
         let groups = self.build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
-        let own = groups.iter().filter(|group| group.mercenary && group.enabled).flat_map(|group| self.skills_of(group));
+        let leader = self.build.mercenary_leader();
+        let own = groups.iter().enumerate().filter(|(index, group)| group.mercenary && (group.enabled || leader == Some(*index))).flat_map(|(_, group)| self.skills_of(group));
         let own: Vec<String> = own.map(|skill| skill.effect).collect();
         if own.is_empty() { vec!["Melee".into()] } else { own }
     }
