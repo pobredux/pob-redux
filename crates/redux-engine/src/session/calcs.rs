@@ -46,7 +46,7 @@ pub(super) fn settle_gems(build: &mut Build, skills: &SkillDatabase) {
             (gem.skill_minion, gem.skill_minion_item_set, gem.skill_minion_skill) = (None, None, None);
         }
         if !summons && gem.skill_minion.is_some() {
-            let granted: Vec<&String> = skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &own.id).into_iter().flat_map(|own| &own.minion_list).collect();
+            let granted: Vec<&String> = skills.granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &own.id).flat_map(|own| &own.minion_list).collect();
             if !granted.is_empty() && !granted.iter().any(|id| gem.skill_minion.as_ref() == Some(id)) {
                 gem.skill_minion = granted.first().map(|id| id.to_string());
             }

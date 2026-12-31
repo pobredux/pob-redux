@@ -326,7 +326,7 @@ impl PassiveSpec {
             }
             if pos < bytes.len() {
                 let cluster_count = bytes[pos] as usize;
-                let clusters = bytes[pos + 1..].chunks_exact(2).take(cluster_count);
+                let clusters = bytes[pos + 1..].as_chunks::<2>().0.iter().take(cluster_count);
                 spec.allocated.extend(clusters.map(|id| (1 << 16) + u32::from(u16::from_be_bytes([id[0], id[1]]))));
                 pos += 1 + cluster_count * 2;
             }
