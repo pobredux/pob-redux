@@ -100,14 +100,24 @@ local function shown(node)
 	if not stats[1] and node.isJewelSocket then stats[1] = node.name or "Jewel Socket" end
 	return stats
 end
+-- A timeless jewel or a choice gives a passive other text in this build alone.
+out.changed = list({})
+local function change(name, node)
+	local own = spec.nodes[node.id]
+	if own and table.concat(shown(own), "\n") ~= table.concat(shown(node), "\n") then out.changed[#out.changed + 1] = list({ name:lower(), shown(own) }) end
+end
+for _, map in ipairs({ spec.tree.notableMap, spec.tree.keystoneMap }) do
+	for name, node in pairs(map) do change(name, node) end
+end
+for _, node in pairs(spec.tree.sockets) do if node.dn then change(node.dn, node) end end
 if known ~= spec.treeVersion then
 	for _, map in ipairs({ spec.tree.notableMap, spec.tree.keystoneMap }) do
 		for name, node in pairs(map) do
-			out.passives[#out.passives + 1] = list({ name:lower(), shown(spec.nodes[node.id] or node) })
+			out.passives[#out.passives + 1] = list({ name:lower(), shown(node) })
 		end
 	end
 	for _, node in pairs(spec.tree.sockets) do
-		if node.dn then out.passives[#out.passives + 1] = list({ node.dn:lower(), shown(spec.nodes[node.id] or node) }) end
+		if node.dn then out.passives[#out.passives + 1] = list({ node.dn:lower(), shown(node) }) end
 	end
 	out.sinister = list({})
 	for i, alias in ipairs({ "voices_jewel_slot1", "voices_jewel_slot2", "voices_jewel_slot3__", "voices_jewel_slot4", "voices_jewel_slot5" }) do

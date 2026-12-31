@@ -251,6 +251,8 @@ impl Check<'_> {
             let cluster = |row: &Value| (row[0].as_str().unwrap_or("").into(), Passive { name: row[1].as_str().unwrap_or("").into(), stats: texts(&row[2]), ..Default::default() });
             self.tree.clusters = rows("clusters").iter().map(cluster).collect();
         }
+        let mut passive_stats = self.tree.passives.clone();
+        passive_stats.extend(seen["changed"].as_array().into_iter().flatten().map(|row| (row[0].as_str().unwrap_or("").into(), texts(&row[1]))));
         let count = |v: &Value| v.as_f64().unwrap_or(0.0);
         let facts = Facts {
             omniscience: seen["omni"].as_array().map(|o| (count(&o[0]), count(&o[1]))),
@@ -313,7 +315,7 @@ impl Check<'_> {
             allocated: seen["allocated"].as_array().into_iter().flatten().filter_map(|n| n.as_u64().map(|n| n as u32)).collect(),
             class: seen["class"].as_str().unwrap_or("").into(),
             cluster_passives: self.tree.clusters.clone(),
-            passive_stats: self.tree.passives.clone(),
+            passive_stats,
             sinister_sockets: self.tree.sinister.clone(),
             body_sockets: seen["runes"].as_array().into_iter().flatten().filter_map(|r| Some((r[0].as_str()?.into(), r[1].as_str()?.into()))).collect(),
             facts,
