@@ -491,7 +491,26 @@ pub fn after_edit(
     number_groups(build);
     if build.game == Game::Poe2 {
         fit_weapon_sets(build, refit, tree, bases, skills);
+    } else {
+        build.main_socket_group = usable_main(build, build.main_group_index(), skills) as u32 + 1;
+        *calcs_group = usable_main(build, *calcs_group, skills);
     }
+}
+
+/// PoE1 uses the skill that calls a mercenary through the mercenary's own groups.
+fn usable_main(build: &Build, index: usize, skills: &SkillDatabase) -> usize {
+    let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+    let is_call = |gem: &Gem| gem.skill_id == "CallMercenary";
+    let supports = |gem: &Gem| skills.effects.get(&gem.skill_id).is_none_or(|own| own.support);
+    let calls = |group: &SocketGroup| group.gems.iter().any(is_call) && group.gems.iter().all(|gem| is_call(gem) || supports(gem));
+    let summoned = groups.iter().any(|group| group.enabled && group.gems.iter().any(|gem| gem.enabled && is_call(gem)));
+    let Some(group) = groups.get(index).filter(|group| group.mercenary || calls(group)) else { return index };
+    if group.mercenary && summoned {
+        return index;
+    }
+    let others = || groups.iter().enumerate().filter(|(_, group)| !calls(group));
+    let hired = others().find(|(_, group)| group.mercenary).filter(|_| summoned);
+    hired.or_else(|| others().find(|(_, group)| !group.mercenary)).map_or(index, |(at, _)| at)
 }
 
 /// Takes the passives of the open tree away that nothing connects.
