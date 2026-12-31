@@ -537,7 +537,9 @@ fn read_seed_index(src: &str) -> SeedIndex {
 impl LegionPassive {
     fn with_rolls(&self, roll: impl Fn(&LegionStat) -> Option<f64>) -> Vec<String> {
         let mut lines = self.lines.clone();
-        for stat in &self.stats {
+        let mut stats: Vec<&LegionStat> = self.stats.iter().collect();
+        stats.sort_by_key(|stat| stat.index);
+        for stat in stats {
             let Some(mut value) = roll(stat) else {
                 continue;
             };
@@ -550,14 +552,17 @@ impl LegionPassive {
                     value /= 1000.0;
                 }
             }
-            let shown = if stat.min == stat.max {
-                if stat.min == value {
-                    continue;
+            if stat.min != stat.max {
+                let range = format!("({}-{})", stat.min, stat.max);
+                if let Some(line) = lines.iter_mut().find(|line| line.contains(&range)) {
+                    *line = line.replace(&range, &value.to_string());
                 }
-                stat.min.to_string()
-            } else {
-                format!("({}-{})", stat.min, stat.max)
-            };
+                continue;
+            }
+            if stat.min == value {
+                continue;
+            }
+            let shown = stat.min.to_string();
             for line in &mut lines {
                 *line = line.replace(&shown, &value.to_string());
             }
@@ -634,6 +639,18 @@ fn legion_stat(key: String, stat: LuaVal) -> Option<LegionStat> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn two_lines_with_one_range_each_take_their_own_roll() {
+        let stat = |index, key: &str| LegionStat { index, min: 8.0, max: 10.0, key: key.to_string(), ..LegionStat::default() };
+        let passive = LegionPassive {
+            lines: vec!["(8-10)% chance to Avoid Elemental Ailments".to_string(), "(8-10)% chance to Avoid being Stunned".to_string()],
+            stats: vec![stat(2, "stun"), stat(1, "ailments")],
+            ..LegionPassive::default()
+        };
+        let lines = passive.with_rolls(|stat| Some(if stat.index == 1 { 9.0 } else { 8.0 }));
+        assert_eq!(lines, ["9% chance to Avoid Elemental Ailments", "8% chance to Avoid being Stunned"]);
+    }
 
     #[test]
     fn reads_the_seed_and_conqueror_from_a_jewel_line() {
