@@ -1153,6 +1153,16 @@ function M._later.uninspected(group)
 	return found
 end
 
+-- A selection the Calcs pass would move: a later edit can make it valid again and hide that PoB moved it.
+function M._later.misplaced()
+	local skillsTab, index = build.skillsTab, build.calcsTab.input.skill_number or 1
+	local group = skillsTab.socketGroupList[index]
+	if not group then return index > 1 end
+	if group.mercenary or skillsTab.IsCallMercenaryGroup and skillsTab:IsCallMercenaryGroup(group) then return true end
+	local listed = group.displaySkillList and #group.displaySkillList or 0
+	return listed > 0 and (group.mainActiveSkillCalcs or 1) > listed
+end
+
 -- True when PoB's corrections changed what a save holds.
 function M._later.finish()
 	local later = M._later
@@ -1364,7 +1374,7 @@ M.edit_sidebar_first = function(p)
 	if not tab or not tab.calcs or tab.displayData or build.viewMode == "CALCS" or build.controls.breakdown.pinned then
 		return { result = opt(M[p.method](p.params)), later = false }
 	end
-	local later, calcs = M._later, tab.calcs
+	local later, calcs, moved = M._later, tab.calcs, false
 	local buildOutput, getMiscCalculator, buildAll = calcs.buildOutput, calcs.getMiscCalculator, tab.BuildOutput
 	calcs.buildOutput = function(owner, mode)
 		if later.skip and mode == "CALCS" then return { player = { output = {} } } end
@@ -1392,9 +1402,11 @@ M.edit_sidebar_first = function(p)
 		later.leave(self)
 		-- PoB's frame asks once, right after the calculation, only to keep it for its own Config tab.
 		self.GetMiscCalculator = function() self.GetMiscCalculator = nil end
+		moved = later.misplaced()
 	end
 	local ok, result = pcall(M[p.method], p.params)
 	calcs.buildOutput, calcs.getMiscCalculator, tab.BuildOutput = buildOutput, getMiscCalculator, nil
+	if moved then later.calculate() end
 	if not ok then error(result, 0) end
 	return { result = opt(result), later = M._later.tab ~= nil }
 end

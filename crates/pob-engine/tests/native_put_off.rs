@@ -202,6 +202,29 @@ fn the_thorns_group_keeps_its_place_and_stays_the_main_skill() {
 }
 
 #[test]
+fn the_calcs_tab_keeps_the_skill_pob_moved_it_to() {
+    for game in games() {
+        let Some(pair) = Pair::start("moved", game) else { continue };
+        for gem in ["Fireball", "Spark"] {
+            pair.group(gem);
+        }
+        pair.alone.eval("local c = launch.main.modes.BUILD.calcsTab c.input.skill_number = #launch.main.modes.BUILD.skillsTab.socketGroupList return true").unwrap();
+        pair.beside.eval("local c = launch.main.modes.BUILD.calcsTab c.input.skill_number = #launch.main.modes.BUILD.skillsTab.socketGroupList return true").unwrap();
+        let hide = "local b = launch.main.modes.BUILD held = table.remove(b.skillsTab.socketGroupList) return true";
+        let show = "local b = launch.main.modes.BUILD table.insert(b.skillsTab.socketGroupList, held) return true";
+        for (step, level) in [(hide, 31), (show, 32)] {
+            pair.alone.eval(step).unwrap();
+            pair.beside.eval(step).unwrap();
+            pair.both("set_level", json!({ "level": level }));
+        }
+        let read = "local b = launch.main.modes.BUILD return { b.calcsTab.input.skill_number, #b.skillsTab.socketGroupList }";
+        let (alone, beside) = (pair.alone.eval(read).unwrap(), pair.beside.eval(read).unwrap());
+        assert_ne!(alone[0], alone[1], "{}: PoB moved nothing", game.id());
+        assert_eq!(beside, alone, "{}", game.id());
+    }
+}
+
+#[test]
 fn an_edit_keeps_the_item_limit_warnings() {
     let Some(pair) = Pair::start("warnings", Game::Poe2) else { return };
     pair.both("add_socket_group", json!({ "label": "Crowded" }));

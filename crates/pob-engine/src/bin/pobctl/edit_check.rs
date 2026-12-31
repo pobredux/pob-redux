@@ -312,7 +312,7 @@ impl Trio {
         let mut made = Vec::new();
         for _ in 0..2 + roll(9) {
             let known = diffs.len();
-            let step = roll(24);
+            let step = roll(26);
             let name = match step {
                 0..=3 => {
                     let read = ["get_sidebar", "get_tree_state", "get_skills", "finish_calculation"][step as usize];
@@ -346,6 +346,15 @@ impl Trio {
                     self.native.call("load_build_xml", &json!({ "xml": xml, "name": "reopened" }), |m, p| self.ask(m, p))?;
                     self.opened.set(true);
                     "reopen".into()
+                }
+                7 | 8 => {
+                    let worn = "local t, out = launch.main.modes.BUILD.itemsTab, {} for _, s in ipairs(t.orderedSlots) do local i = t.items[s.selItemId or 0] if i and i.grantedSkills and i.grantedSkills[1] then out[#out + 1] = { s.slotName, s.selItemId } end end return out";
+                    let worn = self.alone.eval(worn)?;
+                    let Some(worn) = worn.as_array().filter(|worn| !worn.is_empty()) else { continue };
+                    let item = &worn[roll(worn.len() as u64) as usize];
+                    self.both(&json!(["unequip_item", { "slot": item[0] }]), diffs)?;
+                    self.both(&json!(["equip_item", { "slot": item[0], "itemId": item[1] }]), diffs)?;
+                    format!("take off and put back {}", item[0])
                 }
                 _ => {
                     let call = self.alone.eval(&format!("return (function(...)\n{RANDOM_LUA}\nend)({})", roll(1 << 31)))?;
