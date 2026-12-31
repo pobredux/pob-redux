@@ -159,12 +159,12 @@ fn one_poison_deals_its_damage_over_its_duration() {
 }
 
 #[test]
-fn the_area_of_a_spell_that_repeats_stays_with_pob() {
+fn a_repeat_with_more_area_counts_for_its_share_of_the_casts() {
     let bomb = gem("FrostBomb", "FrostBombPlayer", 0);
     let echoed = [bomb.clone(), gem("SupportSpellEcho", "SupportSpellEchoPlayer", 0).replace("SkillGemSupport", "SupportGem")].concat();
     let area = |gems: &str| Sample { gems, ..Default::default() }.read(|engine| engine.sidebar_view().unwrap().outputs.player.get("AreaOfEffectMod"));
     let (Some(plain), Some(echoed)) = (area(&bomb), area(&echoed)) else { return };
-    assert_eq!((plain, echoed), (Some(1.0), None));
+    assert_eq!((plain, echoed), (Some(1.0), Some(1.2)));
 }
 
 #[test]
