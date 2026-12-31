@@ -41,6 +41,7 @@ pub struct SkillRow {
     pub is_legacy: bool,
     pub is_unlisted: bool,
     pub grants_thorns: bool,
+    pub has_global_effect: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -91,7 +92,8 @@ impl GemWords {
             for chunk in source.split("\nskills[\"").skip(1) {
                 let Some((id, body)) = chunk.split_once("\"] = {") else { continue };
                 let Some(skill) = LuaLiteral::table_after(&format!("{{{body}"), "") else { continue };
-                skills.insert(id.to_string(), skill_row(&skill));
+                let has_global_effect = body.contains("type = \"GlobalEffect\"");
+                skills.insert(id.to_string(), SkillRow { has_global_effect, ..skill_row(&skill) });
             }
         }
         Ok(Self { gems, skills })
@@ -135,5 +137,6 @@ fn skill_row(skill: &LuaTable) -> SkillRow {
         is_legacy: skill.is_true("legacy"),
         is_unlisted: skill.is_true("hideFromGemList"),
         grants_thorns: skill.is_true("grantsThornsDamage"),
+        has_global_effect: false,
     }
 }

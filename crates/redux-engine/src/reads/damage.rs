@@ -46,9 +46,13 @@ impl Read<'_> {
         let shown = self.shown_skills(build, place, group);
         let quality = self.default_quality();
         let mut candidates = Vec::new();
-        for gem in self.gem_book()?.gems.values() {
+        let book = self.gem_book()?;
+        for gem in book.gems.values() {
             let Some(own) = gem.effect(self).filter(|own| !own.hidden) else { continue };
-            let is_scored = if own.support { shown.iter().any(|skill| skill.accepts(self.game(), skills, own, false)) } else { own.has_global_effect() };
+            let is_scored = match own.support {
+                true => shown.iter().any(|skill| skill.accepts(self.game(), skills, own, false)),
+                false => own.has_global_effect() || book.skills.get(&own.id).is_some_and(|words| words.has_global_effect),
+            };
             if is_scored {
                 let level = self.default_level(gem);
                 let added = Gem {
