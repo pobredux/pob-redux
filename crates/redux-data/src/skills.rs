@@ -1336,7 +1336,7 @@ fn parse_skills_lua(src: &str) -> Vec<GrantedEffectDef> {
     out
 }
 
-fn plain_letters(name: &str) -> String {
+pub(crate) fn plain_letters(name: &str) -> String {
     name.replace('ä', "a").replace('ö', "o")
 }
 
@@ -2704,7 +2704,7 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
             }
             continue;
         }
-        let Some(m) = cur.as_mut() else {
+        let Some(m) = cur.as_mut().filter(|_| !line.starts_with("--")) else {
             continue;
         };
         if line.contains("\"HiddenMonster\"") {
@@ -2798,6 +2798,13 @@ fn parse_minions_lua(src: &str) -> Vec<MinionDef> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_number_in_a_comment_does_not_change_a_monster() {
+        let src = "minions[\"Elemental\"] = {\n\tname = \"Cinder Elemental\",\n\tdamage = 2.55,\n\tmodList = {\n\t\t-- MonsterImmuneToLava [immune_to_lava_damage = 1]\n\t},\n}\n";
+        let minions = parse_minions_lua(src);
+        assert_eq!(minions.iter().map(|minion| minion.damage).collect::<Vec<_>>(), [2.55]);
+    }
 
     #[test]
     fn loads_real_poe1_and_poe2_skill_databases_without_lua() {

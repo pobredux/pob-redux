@@ -263,10 +263,11 @@ pub fn parse_bases_lua(src: &str) -> Vec<ItemBaseDef> {
                 def.movement_penalty = if mp > 0.0 && mp < 1.0 { mp * 100.0 } else { mp };
             }
         } else if line.starts_with("weapon = {") {
+            let last_num = |prefix: &str| extract_num(&line[line.rfind(prefix)?..], prefix);
             def.phys_min = extract_num(line, "PhysicalMin = ");
             def.phys_max = extract_num(line, "PhysicalMax = ");
             def.innate_damage = ["Fire", "Cold", "Lightning", "Chaos"]
-                .map(|ty| ["Min", "Max"].map(|end| extract_num(line, &format!("{ty}{end} = ")).unwrap_or(0.0)));
+                .map(|ty| ["Min", "Max"].map(|end| last_num(&format!("{ty}{end} = ")).unwrap_or(0.0)));
             def.crit_chance = extract_num(line, "CritChanceBase = ");
             def.attack_rate = extract_num(line, "AttackRateBase = ");
             def.reload_time = extract_num(line, "ReloadTimeBase = ");
@@ -361,6 +362,12 @@ fn parse_cluster_notable_order(src: &str) -> FxHashMap<String, u32> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_damage_listed_twice_counts_as_the_last_one() {
+        let src = "itemBases[\"Crossbow\"] = {\n\ttype = \"Crossbow\",\n\tweapon = { LightningMin = 1, LightningMax = 230, LightningMin = 4, LightningMax = 67, },\n}\n";
+        assert_eq!(parse_bases_lua(src)[0].innate_damage[2], [4.0, 67.0]);
+    }
 
     #[test]
     fn loads_real_poe2_and_poe1_item_bases_without_lua() {
