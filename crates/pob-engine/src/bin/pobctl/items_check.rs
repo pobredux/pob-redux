@@ -94,7 +94,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                     let mut tally = tally.lock().unwrap();
                     tally.builds += 1;
                     tally.alike += usize::from(check.wrong == 0);
-                    if tally.builds % 100 == 0 {
+                    if tally.builds.is_multiple_of(100) {
                         eprintln!("{} of {} builds, {} alike", tally.builds, stages.len(), tally.alike);
                     }
                 }
@@ -707,7 +707,7 @@ impl Check<'_> {
                 let same = theirs.to_string().contains(&own);
                 (if same { 0 } else { 2 }, (!same).then(|| format!("error {own:?} / {theirs}")))
             }
-            (Some(Ok(_)), Err(theirs)) if theirs.to_string().contains("attempt to ") => (4, None),
+            (Some(Ok(_)), Err(theirs)) if ["attempt to ", "ran out of sockets"].iter().any(|crash| theirs.to_string().contains(crash)) => (4, None),
             (Some(Ok(_)), Err(theirs)) => (3, Some(format!("PoB refuses: {theirs}"))),
             (Some(Err(own)), Ok(_)) => (3, Some(format!("native refuses: {own}"))),
         };

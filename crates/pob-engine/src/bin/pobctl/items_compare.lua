@@ -50,8 +50,13 @@ if kind then
 end
 if only and weaponSetSlotName and tab.slots[only].weaponSet then only = weaponSetSlotName(only, calcs.mainEnv.weaponSet) end
 local shapes, rebuilt = upvalue(tab.AddItemStatDifferences or print, "itemChangesPassiveTree"), upvalue(tab.AddItemStatDifferences or print, "buildSpecForJewelComparison")
+-- The same slots in the same order as PoB: a calculation can change what a later one gives.
+local set = weaponSetSlotName and calcs.mainEnv.weaponSet or not weaponSetSlotName and (tab.activeItemSet.useSecondWeaponSet and 2 or 1)
+local function open(slot)
+	return not slot.inactive and (not slot.weaponSet or slot.weaponSet == set) and (weaponSetSlotName and slot.weaponSet or slot.shown())
+end
 for name, slot in pairs(tab.slots) do
-	if only == name or not only and tab:IsItemValidForSlot(item, name) and not slot.inactive then
+	if only == name or not only and tab:IsItemValidForSlot(item, name) and open(slot) then
 		local worn = tab.items[slot.selItemId]
 		local override = { repSlotName = name, repItem = item ~= worn and item or nil }
 		if shapes and slot.nodeId and (shapes(worn) or shapes(item)) then override.spec = rebuilt(tab, slot, override.repItem) end
