@@ -3611,6 +3611,18 @@ fn calculate_hand<B: BreakdownSink>(
     let vampiric_uptime = strike_boost_uptime(s.vampiric_boost_rate);
     let holyflame_uptime = strike_boost_uptime(s.holyflame_boost_rate);
     let strike_boost_uptime = vampiric_uptime.max(holyflame_uptime);
+    if B::RECORDS && base.game == Game::Poe2 {
+        sink.outputs([
+            ("StepInfernalUptime", infernal_uptime),
+            ("StepInfernalCount", if infernal.gain > 0.0 { infernal.empowers } else { 0.0 }),
+            ("StepWhispersUptime", whispers_uptime),
+            ("StepWhispersCount", if whispers.gain > 0.0 { whispers.empowers } else { 0.0 }),
+            ("StepHowlUptime", howl_uptime),
+            ("StepHowlCount", if howl.gain > 0.0 { howl.empowers } else { 0.0 }),
+            ("StepVampiricUptime", vampiric_uptime),
+            ("StepHolyflameUptime", holyflame_uptime),
+        ]);
+    }
     let empowered_uptime = infernal_uptime.max(whispers_uptime).max(strike_boost_uptime);
     let whispers_chaos = whispers.gain * whispers_uptime / 100.0;
     let infernal_fire = infernal.gain * infernal_uptime / 100.0;
@@ -4015,7 +4027,7 @@ fn calculate_hand<B: BreakdownSink>(
         if pass.is_ancestor() { (1.0, 1.0) } else { (boost_uptime, empowered_uptime) };
     if B::RECORDS && base.game == Game::Poe2 {
         let area = if skill.is_strike { 0.0 } else { 25.0 * boost_effect * boost_uptime };
-        sink.outputs([("StepBoostedUptime", boost_uptime), ("StepBoostedArea", area)]);
+        sink.outputs([("StepBoostedUptime", boost_uptime), ("StepBoostedArea", area), ("StepBoostEffect", boost_effect), ("StepEmpoweredUptime", empowered_uptime)]);
     }
     let any_boost_uptime = boost_uptime.max(strike_boost_uptime);
     let boosted_inc = if any_boost_uptime > 0.0 {
@@ -5678,6 +5690,11 @@ fn calculate_hand<B: BreakdownSink>(
             * store.more(s.enemy_dot_taken, &dot_ctx, sink)
             * dot.dps_mult;
         skill_dot_dps += dps;
+        if B::RECORDS {
+            if let Some(name) = element.filter(|_| !is_decay).map(|i| ["StepDotPhysical", "StepDotLightning", "StepDotCold", "StepDotFire", "StepDotChaos"][i]) {
+                sink.outputs([(name, dps)]);
+            }
+        }
         if is_decay {
             if B::RECORDS {
                 sink.outputs([("StepDecayIncreased", inc), ("StepDecayMore", more * dot.dps_mult)]);
@@ -5707,6 +5724,9 @@ fn calculate_hand<B: BreakdownSink>(
     match skill.dot_rule {
         DotRule::Single | DotRule::Sustained { .. } | DotRule::RisingBrand { .. } | DotRule::CorruptingBlood => {}
         DotRule::PerUse => {
+            if B::RECORDS {
+                sink.outputs([("StepDotUses", speed * skill_duration * own_dps_mult)]);
+            }
             skill_dot_dps *= speed * skill_duration * own_dps_mult;
             mirage_dot_dps = (skill_dot_dps * summoned_copies).min(DOT_DPS_CAP);
         }

@@ -1,6 +1,5 @@
 //! The Calcs tab.
 
-use redux_calc::SkillInput;
 use redux_core::{calcs_tab, Build, CalcsTab, Result};
 use redux_data::display_stats::Answered;
 use redux_data::CalcGate;
@@ -37,7 +36,8 @@ impl<'a> Tab<'a> {
         let is_kind = |flag: ModFlags, keyword: KeywordFlags| skill.flags.contains(flag) || skill.keyword_flags.contains(keyword);
         let from_shield = flags.contains("shieldAttack");
         let has_off_hand = skill.off_hand.is_some() || from_shield;
-        let ailment = |name: &str| ["Chance", "ChancePerHit"].iter().any(|kind| number(&format!("{name}{kind}")) > 0.0);
+        let inflicts = |name: &str| number(&format!("{name}DPS")) > 0.0;
+        let applies = |name: &str| number(&format!("{name}EffectMod")) > 0.0;
         let leech = |pool: &str| ["Rate", "RateTotal", "AmountPerHit"].iter().any(|kind| number(&format!("{pool}Leech{kind}")) > 0.0);
         for (flag, is_on) in [
             ("effective", true),
@@ -47,21 +47,21 @@ impl<'a> Tab<'a> {
             ("weapon1Attack", skill.is_attack && !from_shield),
             ("weapon2Attack", skill.is_attack && has_off_hand),
             ("bothWeaponAttack", skill.is_attack && has_off_hand && !from_shield),
-            ("triggered", is_triggered(skill)),
+            ("triggered", skill.trigger_rate.is_some()),
             ("totem", skill.flags.contains(ModFlags::TOTEM)),
             ("trap", is_kind(ModFlags::TRAP, KeywordFlags::TRAP)),
             ("mine", is_kind(ModFlags::MINE, KeywordFlags::MINE)),
             ("brand", skill.is_brand),
-            ("dot", number("TotalDotInstance") > 0.0 || number("TotalDot") > 0.0),
-            ("bleed", ailment("Bleed")),
-            ("poison", ailment("Poison")),
-            ("ignite", ailment("Ignite")),
-            ("shock", ailment("Shock")),
-            ("chill", ailment("Chill")),
-            ("freeze", ailment("Freeze")),
-            ("scorch", ailment("Scorch")),
-            ("sap", ailment("Sap")),
-            ("brittle", ailment("Brittle")),
+            ("dot", ["StepDotPhysical", "StepDotLightning", "StepDotCold", "StepDotFire", "StepDotChaos"].iter().any(|kind| number(kind) > 0.0)),
+            ("bleed", inflicts("Bleed")),
+            ("poison", inflicts("Poison")),
+            ("ignite", inflicts("Ignite")),
+            ("shock", applies("Shock")),
+            ("chill", applies("Chill")),
+            ("freeze", number("FreezeChance") + number("FreezeBuildupAvg") > 0.0 && number("ColdMax").max(number("MainHand.ColdMax")).max(number("OffHand.ColdMax")) > 0.0),
+            ("scorch", applies("Scorch")),
+            ("sap", applies("Sap")),
+            ("brittle", applies("Brittle")),
             ("leechLife", leech("Life")),
             ("leechMana", leech("Mana")),
             ("leechES", leech("EnergyShield")),
@@ -99,10 +99,6 @@ impl Tab<'_> {
         }
         Ok(own)
     }
-}
-
-fn is_triggered(skill: &SkillInput) -> bool {
-    skill.is_triggered
 }
 
 fn shows(gate: &CalcGate, flags: &FxHashSet<String>, number: &dyn Fn(&str) -> Option<f64>) -> bool {

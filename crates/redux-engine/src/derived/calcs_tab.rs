@@ -11,6 +11,8 @@ pub(super) const SHOWN: &[&str] = &[
     "AdditionalFissureCount",
     "AdditionalStrikeTarget",
     "AegisValue",
+    "AncestralBoostDamage",
+    "AncestralEmpowerment",
     "ArchonDuration",
     "AreaOfEffectRadius",
     "BlockEffect",
@@ -38,6 +40,7 @@ pub(super) const SHOWN: &[&str] = &[
     "ElementalAegisValue",
     "EnemyStunDuration",
     "EnemyStunDurationOnCrit",
+    "EmpoweredIncrease",
     "EnemyStunThreshold",
     "EnergyShieldOnBlock",
     "EnergyShieldOnKill",
@@ -47,7 +50,11 @@ pub(super) const SHOWN: &[&str] = &[
     "FireDamageTakenFromManaBeforeLife",
     "FireEnergyShieldBypass",
     "FireGuardAbsorbRate",
+    "BleedStacksMax",
     "FissureBranchChance",
+    "FistOfWarCooldown",
+    "IgniteStacksMax",
+    "PoisonStacksMax",
     "FissureBranches",
     "FissureCount",
     "GuardAbsorbLimit",
@@ -86,6 +93,7 @@ pub(super) const SHOWN: &[&str] = &[
 
 const TYPES: [&str; 5] = ["Physical", "Lightning", "Cold", "Fire", "Chaos"];
 const RECOUPED: [&str; 3] = ["Life", "Mana", "EnergyShield"];
+const BASE_SHADES: f64 = 3.0;
 const STUN_DURATION: f64 = 0.35;
 const STRIKE_SPLASH_RADIUS: f64 = 15.0;
 
@@ -124,6 +132,10 @@ impl CalcsTabNumbers {
         out.reach(&skill, base, radius_metres);
         out.projectiles(&skill, base);
         out.gains(&skill, base);
+        out.over_time(&skill, base);
+        if base.game == Game::Poe2 {
+            out.empowered(&skill, base);
+        }
         out.stun(&skill, "");
         out.stun(&skill, "MainHand.");
         if let Some(context) = &known.off_hand_context {
@@ -165,9 +177,9 @@ impl CalcsTabNumbers {
                     self.put(format!("{name}Mod"), scaled);
                 }
             }
-            let archon = c.scale(&["ArchonDuration"]);
-            self.put_if_any("ShadeLimit", (c.base("ShadeLimit") * c.more(&["ShadeLimit"])).floor());
-            self.put("StepArchonScale", archon);
+            if c.known.get("MaximumDarkness").is_some() {
+                self.put_if_any("ShadeLimit", ((BASE_SHADES + c.base("ShadeLimit")) * c.more(&["ShadeLimit"])).floor());
+            }
         }
     }
 
@@ -265,10 +277,10 @@ impl CalcsTabNumbers {
             _ if c.flag("NoAdditionalProjectiles") => 1.0,
             Game::Poe1 if c.flag("SingleProjectile") => 1.0,
             Game::Poe1 => {
-                let own = (c.base("ProjectileCount") * c.more(&["ProjectileCount"]) + 1e-9).floor();
+                let own = ((1.0 + c.base("ProjectileCount")) * c.more(&["ProjectileCount"]) + 1e-9).floor();
                 own.min(c.fixed("ProjectileCountMaximum").unwrap_or(f64::INFINITY)).max(c.base("ProjectileCountMinimum"))
             }
-            Game::Poe2 => (c.base("ProjectileCount") + 2.0 * two / 100.0 + c.base("SurpassingProjectileChance") / 100.0) * c.more(&["ProjectileCount"]),
+            Game::Poe2 => (1.0 + c.base("ProjectileCount") + 2.0 * two / 100.0 + c.base("SurpassingProjectileChance") / 100.0) * c.more(&["ProjectileCount"]),
         };
         self.put("ProjectileCount", count);
         if base.game == Game::Poe2 {
@@ -301,6 +313,87 @@ impl CalcsTabNumbers {
         }
         if base.game == Game::Poe1 {
             self.put_if_any("CullPercent", ["CullPercent", "CriticalCullPercent"].iter().filter_map(|name| c.highest(name)).fold(0.0, f64::max));
+        }
+    }
+
+    fn over_time(&mut self, c: &Character, base: &CalcedBase) {
+        for ailment in ["Ignite", "Bleed", "Poison"] {
+            let most = format!("{ailment}StacksMax");
+            self.put(&*most, c.fixed(&most).unwrap_or_else(|| ((1.0 + c.base(&most)) * c.more(&[&most])).floor()));
+        }
+        let mut total = 0.0;
+        for kind in TYPES {
+            if let Some(own) = c.known.get(&format!("StepDot{kind}")) {
+                self.put(format!("{kind}Dot"), own);
+                total += own;
+            }
+        }
+        self.put("TotalDotInstance", total);
+        self.put("TotalDotCalcSection", total * c.known.get("StepDotUses").unwrap_or(1.0));
+        if let Some(rate) = base.skill.trigger_rate {
+            self.put("SkillTriggerRate", rate);
+            if base.game == Game::Poe2 {
+                self.put("TriggerRateCap", f64::INFINITY);
+                self.put("EffectiveSourceRate", rate);
+            }
+        }
+    }
+
+    fn empowered(&mut self, c: &Character, base: &CalcedBase) {
+        let step = |name: &str| c.known(name);
+        let mut has_any = false;
+        for (name, uptime, count) in [
+            ("InfernalCry", "StepInfernalUptime", "StepInfernalCount"),
+            ("Whispers", "StepWhispersUptime", "StepWhispersCount"),
+            ("ArcticHowl", "StepHowlUptime", "StepHowlCount"),
+            ("VampiricBoost", "StepVampiricUptime", ""),
+            ("HolyflameBoost", "StepHolyflameUptime", ""),
+        ] {
+            let uptime = step(uptime) * 100.0;
+            if uptime > 0.0 {
+                has_any = true;
+                self.put(format!("{name}UptimeRatio"), uptime);
+                self.put(format!("{}EmpoweredCount", name.trim_end_matches("Cry")), step(count));
+            }
+        }
+        let [boosted, empowered] = ["StepBoostedUptime", "StepEmpoweredUptime"].map(step);
+        for (name, uptime, scale) in [("Exerted", empowered, "EmpoweredIncrease"), ("Boosted", boosted, "AncestralBoostDamage")] {
+            if uptime > 0.0 {
+                has_any = true;
+                let each = c.scale(&[scale]);
+                self.put(format!("{name}AttackUptimeRatio"), uptime * 100.0);
+                self.put(format!("{name}AttackAvgDmg"), each);
+                self.put(format!("{name}AttackHitEffect"), each * uptime);
+                self.put(format!("{name}AttackMaxHitEffect"), each);
+            }
+        }
+        let mut impact = [1.0, 1.0];
+        if base.skill.ancestors_copy && boosted > 0.0 {
+            self.put("AncestralSpiritCount", 2.0);
+            self.put("AncestralCallUptimeRatio", boosted * 100.0);
+        } else if !base.skill.is_strike && boosted > 0.0 {
+            let more = 0.3 * c.known.get("StepBoostEffect").unwrap_or(1.0);
+            impact = [1.0 + more * boosted, 1.0 + more];
+            let name = match (c.flag("AncestralEmpowerment"), base.skill.is_slam) {
+                (true, true) if c.base("FistOfWarCooldown") > 0.0 => "AncestralEmpowermentCombined",
+                (true, true) => "AncestralEmpowerment",
+                (false, true) if c.base("FistOfWarCooldown") > 0.0 => "FistOfWar",
+                _ => "AncestralBoost",
+            };
+            self.put(format!("{name}UptimeRatio"), boosted * 100.0);
+            self.put(format!("Avg{name}Damage"), more);
+            self.put(format!("Avg{name}DamageEffect"), impact[0]);
+            self.put(format!("Max{name}DamageEffect"), impact[1]);
+        }
+        if !(base.skill.ancestors_copy && boosted > 0.0) {
+            self.put("TheoreticalOffensiveWarcryEffect", impact[0]);
+            self.put("TheoreticalMaxOffensiveWarcryEffect", impact[1]);
+        }
+        self.set("CreateWarcryOffensiveCalcSection", has_any);
+        if base.skill.is_strike && base.skill.ancestors_copy && boosted > 0.0 {
+            if let Some(targets) = self.numbers.get_mut("StrikeTargets") {
+                *targets += 2.0;
+            }
         }
     }
 
