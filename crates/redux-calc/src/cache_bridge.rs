@@ -269,7 +269,7 @@ pub fn keep_for_display(parser: &mut ModParser, interner: &mut StatInterner, gam
         (!mods.is_empty()).then(|| redux_data::CachedModEntry { text: entry.text.clone(), mods })
     };
     let noted = ModCacheIndex { entries: cache.entries.iter().filter_map(of_line).collect(), inert_lines: Vec::new() };
-    parser.take_notes(|parser| {
+    parser.take_notes(&added, |parser| {
         ingest_mod_cache(parser, interner, game, &noted);
     });
 }
