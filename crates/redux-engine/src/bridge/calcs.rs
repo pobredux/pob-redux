@@ -253,6 +253,11 @@ impl Numbers<'_> {
         let mut names = source.mod_names.clone();
         if let (Some(into), [name]) = (gathered, &source.mod_names[..]) {
             let end = &name[name.len() - 3..];
+            if base.skill.skill_id.starts_with("ElementalHit") {
+                let stats_of = |name: &str| self.engine.stats_named(name).first().copied();
+                let types = kinds.iter().map(|kind| stats_of(&format!("{kind}{end}"))).collect::<Option<Vec<_>>>()?;
+                return Some(store.gathered_added(stats_of(name)?, &types, name.starts_with(into), true, &context));
+            }
             names = if name.starts_with(into) { kinds.map(|kind| format!("{kind}{end}")).to_vec() } else { Vec::new() };
         }
         let mut total = 0.0;

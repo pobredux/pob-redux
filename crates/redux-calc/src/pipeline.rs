@@ -1136,7 +1136,11 @@ fn calculate_hand<B: BreakdownSink>(
     let mana_reserved = mana_reservations.clamp(0.0, mana.max(0.0));
     if let Some(cond) = base.mana_burn_possible {
         let burns = mana > mana_reservations && store.sum(ModType::Base, s.tinctures_no_mana_burn, &ctx, sink) < 100.0;
-        ctx.set_condition(cond, burns || store.flag(s.weeping_wounds_tinctures, &ctx));
+        let applies = burns || store.flag(s.weeping_wounds_tinctures, &ctx);
+        ctx.set_condition(cond, applies);
+        if let Some(active) = base.tincture_needs_mana_burn.filter(|_| !applies) {
+            ctx.set_condition(active, false);
+        }
         let still_gains_rage = store.flag(s.can_gain_rage, &ctx) || store.sum(ModType::Base, s.rage_regen, &ctx, sink) > 0.0;
         if gains_rage && !still_gains_rage {
             gains_rage = false;
@@ -2779,8 +2783,10 @@ fn calculate_hand<B: BreakdownSink>(
         let maxima = [s.phys_max, s.lightning_max, s.cold_max, s.fire_max, s.chaos_max];
         let mut added = |own, all: [redux_mods::StatId; 5]| match added_as {
             None => store.sum(ModType::Base, own, &ctx, sink),
-            Some(target) if target == min_stat => all.into_iter().map(|stat| store.sum(ModType::Base, stat, &ctx, sink)).sum(),
-            Some(_) => 0.0,
+            Some(target) => {
+                let types = if target == min_stat { &all[..] } else { &[own][..] };
+                store.gathered_added(own, types, target == min_stat, skill.skill_id.starts_with("ElementalHit"), &ctx)
+            }
         };
         let lo = (base_min + added(min_stat, types) * eff) * min_dmg_more;
         let hi = (base_max + added(max_stat, maxima) * eff) * max_dmg_more;
@@ -3803,7 +3809,7 @@ fn calculate_hand<B: BreakdownSink>(
         } else {
             1.0 + step * (total - 1.0) / 200.0
         };
-        (listed * growing * (1.0 + (last - 1.0) / total) * 1e9).round() / 1e9
+        (growing * (listed + (last - 1.0) / total) * 1e9).round() / 1e9
     };
     let adr_dmg_inc = if has_adrenaline { 100.0 } else { 0.0 };
 

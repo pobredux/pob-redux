@@ -871,6 +871,7 @@ pub struct CalcedBase {
     pub exposure_applied: Option<CondId>,
     pub chill_multiplier: Option<redux_mods::StatId>,
     pub mana_burn_possible: Option<CondId>,
+    pub tincture_needs_mana_burn: Option<CondId>,
     pub minion: Option<Box<crate::minion::MinionBase>>,
     pub ally_lives: crate::ally_life::AllyLives,
     pub recovery_flasks: Vec<RecoveryFlask>,
@@ -2750,6 +2751,10 @@ impl CalcedBase {
             shock_multiplier: parser.named_multiplier("ShockEffect").filter(|_| build.game == Game::Poe1),
             chill_multiplier: parser.named_multiplier("ChillEffect").filter(|_| build.game == Game::Poe2),
             mana_burn_possible: parser.cond_id("ManaBurnPossible"),
+            tincture_needs_mana_burn: parser.cond_id("UsingTincture").filter(|_| {
+                let config = build.active_config_set_ref().and_then(|config| config.inputs.get("conditionUsingTincture"));
+                !matches!(config, Some(ConfigValue::Bool(true)))
+            }),
             minion: None,
             ally_lives: Default::default(),
             recovery_flasks,

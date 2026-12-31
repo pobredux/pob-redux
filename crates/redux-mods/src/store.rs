@@ -586,6 +586,20 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         from_skill * nearest_percent(character)
     }
 
+    /// Added damage of `types` when one type gathers it all. The hit of a skill with `keeps_own` stays with its own type.
+    pub fn gathered_added(&self, own: StatId, types: &[StatId], gathers: bool, keeps_own: bool, ctx: &EvalContext) -> f64 {
+        let mut total = 0.0;
+        for &stat in types {
+            self.for_each_matching(stat, ModType::Base, ctx, |value, source| {
+                let of_skill = keeps_own && source == SKILL_SOURCES.start;
+                if of_skill && stat == own || !of_skill && gathers {
+                    total += value;
+                }
+            });
+        }
+        total
+    }
+
     pub fn shared_values(&self, ty: ModType, a: StatId, b: StatId, ctx: &EvalContext) -> Vec<f64> {
         let mut from_a = Vec::new();
         self.for_each_matching(a, ty, ctx, |v, src| from_a.push((v, src)));
