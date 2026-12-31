@@ -50,7 +50,6 @@ mimalloc = "3.7"
 opt-level = 3
 lto = "thin"
 codegen-units = 1
-panic = "abort"
 strip = true
 
 # Quick rebuilds while working on the native engine: cargo build --profile iter
@@ -59,7 +58,6 @@ inherits = "release"
 lto = false
 codegen-units = 16
 incremental = true
-panic = "unwind"
 strip = false
 
 [profile.dev.package."*"]

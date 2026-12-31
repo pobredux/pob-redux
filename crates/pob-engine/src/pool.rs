@@ -5,7 +5,7 @@
 //! pool goes idle.
 
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
@@ -25,6 +25,7 @@ pub struct EnginePool {
     last_used: Mutex<Instant>,
     in_flight: AtomicUsize,
     scan_lock: Mutex<()>,
+    fixed_routes: AtomicBool,
 }
 
 struct InFlightGuard<'a>(&'a EnginePool);
@@ -53,7 +54,19 @@ impl EnginePool {
             last_used: Mutex::new(Instant::now()),
             in_flight: AtomicUsize::new(0),
             scan_lock: Mutex::new(()),
+            fixed_routes: AtomicBool::new(crate::hybrid::enabled()),
         }
+    }
+
+    /// Workers pick routes as the main engine does, which depends on whether it has the native engine beside it.
+    pub fn set_native(&self, on: bool) {
+        if self.fixed_routes.swap(on, Ordering::AcqRel) != on {
+            self.release();
+        }
+    }
+
+    fn worker(&self) -> EngineHandle {
+        EngineHandle::spawn_worker(self.cfg.clone(), self.fixed_routes.load(Ordering::Acquire))
     }
 
     fn enter_flight(&self) -> InFlightGuard<'_> {
@@ -68,7 +81,7 @@ impl EnginePool {
 
     /// A new engine on the pool's PoB that is not a worker, so one-off work cannot change a worker's build mid-scan.
     pub fn spare(&self) -> EngineHandle {
-        EngineHandle::spawn(self.cfg.clone())
+        self.worker()
     }
 
     /// Spawn every worker now; boots run concurrently on their own threads.
@@ -80,7 +93,7 @@ impl EnginePool {
         let mut ws = self.workers.lock().unwrap();
         let before = ws.len();
         while ws.len() < self.size {
-            ws.push(EngineHandle::spawn(self.cfg.clone()));
+            ws.push(self.worker());
         }
         ws.len() > before
     }
@@ -102,7 +115,7 @@ impl EnginePool {
             for w in ws.iter_mut() {
                 if matches!(w.status().state, EngineState::Error | EngineState::Stopped) {
                     log::warn!("pool: replacing a worker that {}", w.status().message.unwrap_or_else(|| "stopped".into()));
-                    *w = EngineHandle::spawn(self.cfg.clone());
+                    *w = self.worker();
                     respawned = true;
                 }
             }
@@ -384,10 +397,10 @@ fn power_scan_guarded(
     fallback: bool,
 ) -> Result<Value> {
     // Both partitioning and PowerBuilder replace the main engine's selected stat and node scores.
-    let _scan = pool.scan_lock.lock().map_err(|_| Error::Other("pool scan lock poisoned".into()))?;
+    let _scan = pool.scan_lock.lock().unwrap_or_else(|e| e.into_inner());
     let _flight = pool.enter_flight();
     if let Some(native) = engine.native() {
-        match native_power_scan(engine, native, stat, max_depth) {
+        match native_power_scan(engine, &native, stat, max_depth) {
             Ok(Some(result)) => return Ok(result),
             Ok(None) => {}
             Err(err) => log::warn!("native power scan failed ({err}); PoB answers"),
@@ -517,7 +530,7 @@ pub fn gem_dps_fill(engine: &EngineHandle, pool: &EnginePool, group_index: u32) 
     let gem_ids = cands.get("gemIds").and_then(|v| v.as_array()).cloned().unwrap_or_default();
     let key = cands.get("key").cloned().unwrap_or(Value::Null);
     let dps_field = cands.get("dpsField").cloned().unwrap_or(Value::Null);
-    let _scan = pool.scan_lock.lock().unwrap();
+    let _scan = pool.scan_lock.lock().unwrap_or_else(|e| e.into_inner());
     let _flight = pool.enter_flight();
     sync_from(engine, pool)?;
     let chunks: Vec<Value> = chunk_ranges(gem_ids.len(), 12)
@@ -546,7 +559,7 @@ pub fn gem_dps_fill(engine: &EngineHandle, pool: &EnginePool, group_index: u32) 
 /// the main engine (`jewel_finish`), so the result matches the one-engine
 /// `suggest_unique_jewels`.
 pub fn jewel_scan(engine: &EngineHandle, pool: &EnginePool, params: Value) -> Result<Value> {
-    let _scan = pool.scan_lock.lock().unwrap();
+    let _scan = pool.scan_lock.lock().unwrap_or_else(|e| e.into_inner());
     let _flight = pool.enter_flight();
     let plan = engine.call("jewel_plan", params)?.result;
     let jobs = plan.get("jobs").and_then(|v| v.as_array()).cloned().unwrap_or_default();
@@ -605,11 +618,11 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
     let candidates: Vec<i64> = rows.iter().filter_map(|r| node_id(r.get("id"))).collect();
     let describe = |id: i64| report.iter().find(|r| node_id(r.get("id")) == Some(id));
 
-    let _scan = pool.scan_lock.lock().unwrap();
+    let _scan = pool.scan_lock.lock().unwrap_or_else(|e| e.into_inner());
     let _flight = pool.enter_flight();
     let native = engine.native().filter(|native| native.is_ready() && scores_stat(Some(stat), native.game()));
     let mut planned = None;
-    if let Some(native) = native {
+    if let Some(native) = &native {
         planned = native_picks(engine, pool, native, stat, budget, candidates.clone())
             .inspect_err(|err| log::warn!("native point plan failed ({err}); PoB answers"))
             .ok();

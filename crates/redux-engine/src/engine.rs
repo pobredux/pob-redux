@@ -205,7 +205,36 @@ impl ReduxEngine {
             .max()
             .map(|(_, path)| path.join("tree.json"))
             .ok_or_else(|| Error::InvalidData(format!("no passive tree in {}", pob_root.display())))?;
-        Self::boot_from_tree_and_bases(game, &tree, Some(&pob_root.join("Data/Bases")))
+        // The loaders below read a missing file as empty data, which would calculate wrong numbers without an error.
+        for file in ["Data/ModCache.lua", "Data/ModScalability.lua", "Data/Gems.lua", "Data/SkillStatMap.lua", "Data/Misc.lua", "Modules/ConfigOptions.lua"] {
+            std::fs::File::open(pob_root.join(file)).map_err(|e| Error::InvalidData(format!("{file}: {e}")))?;
+        }
+        let engine = Self::boot_from_tree_and_bases(game, &tree, Some(&pob_root.join("Data/Bases")))?;
+        if engine.bases.is_empty() || engine.skills.is_empty() {
+            return Err(Error::InvalidData(format!("no item bases or skills in {}", pob_root.display())));
+        }
+        Ok(engine)
+    }
+
+    /// Also reads the data files the app downloads instead of shipping.
+    pub fn with_data_dir(mut self, data_dir: &Path) -> Self {
+        if let Some(timeless) = Arc::get_mut(&mut self.bases.timeless) {
+            timeless.also_read_from(data_dir);
+        }
+        self
+    }
+
+    /// Reads the downloaded data files that were not there before.
+    pub fn look_for_data_again(&self) {
+        self.bases.timeless.look_again();
+    }
+
+    /// Makes the engine usable after a panic, which can leave a calculation half done.
+    pub fn recover(&self) {
+        self.state.clear_poison();
+        self.state.lock().unwrap_or_else(|e| e.into_inner()).build_changed();
+        self.scored_changes.clear_poison();
+        *self.scored_changes.lock().unwrap_or_else(|e| e.into_inner()) = ScoredChanges::default();
     }
 
     pub fn boot_from_pack(pack: GameDataPack) -> Result<Self> {

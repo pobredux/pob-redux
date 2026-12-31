@@ -23,6 +23,10 @@ mod route_check;
 mod edit_timing;
 #[path = "pobctl/item_timing.rs"]
 mod item_timing;
+#[path = "pobctl/panic_check.rs"]
+mod panic_check;
+#[path = "pobctl/tooltip_timing.rs"]
+mod tooltip_timing;
 
 // Every Lua allocation goes through the global allocator (mlua hands LuaJIT a
 // Rust-backed allocator); the system heap is slow for that and slow to give
@@ -281,6 +285,18 @@ enum Cmd {
         #[arg(long, default_value_t = 4)]
         items: usize,
     },
+    /// Times the first item tooltip 0, 100, 300 and 1000 ms after an edit, as the app asks for it, with the native engine off and on.
+    TooltipTiming {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long, default_value_t = 5)]
+        limit: usize,
+        #[arg(long, default_value_t = 3)]
+        rounds: usize,
+    },
+    /// Panics on purpose where the native engine runs, and checks that PoB answers. Meant for a release build.
+    PanicCheck,
     /// Unique jewel suggestions: one engine vs the worker pool, with an equality check.
     Jewels {
         file: PathBuf,
@@ -451,7 +467,7 @@ fn corpus_cmd(cfg: EngineConfig, o: CorpusOpts) -> Result<Value, pob_engine::Err
         while engine.native().is_none() {
             engine.call("build_rev", Value::Null)?;
         }
-        engine.native().map(pob_engine::hybrid::Hybrid::wait_ready);
+        engine.native().map(|native| native.wait_ready());
     }
     let mut out = std::fs::OpenOptions::new()
         .create(true)
@@ -1961,6 +1977,13 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(item_timing::run(cfg, item_timing::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, rounds: *rounds, items: *items }))
         }
+        Cmd::TooltipTiming { index, ids, limit, rounds } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            Some(tooltip_timing::run(cfg, tooltip_timing::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, rounds: *rounds }))
+        }
+        Cmd::PanicCheck => {
+            Some(panic_check::run(EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None }))
+        }
         _ => None,
     };
     if let Some(out) = pooled {
@@ -2037,7 +2060,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemTiming { .. } | Cmd::EditCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } => {
             unreachable!("handled above")
         }
     };

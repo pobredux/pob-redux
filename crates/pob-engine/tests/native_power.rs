@@ -29,7 +29,7 @@ fn a_native_scan_and_plan_match_pob_in_both_games() {
             engine.wait_ready().unwrap();
             engine.call("new_build", json!({ "name": "Native power", "level": 60 })).unwrap();
         }
-        assert!(app.native().is_some_and(Hybrid::wait_ready));
+        assert!(app.native().is_some_and(|native| native.wait_ready()));
 
         let pools = [EnginePool::new(config.clone(), 1), EnginePool::new(config, 1)];
         let scans = [(&pob, &pools[0]), (&app, &pools[1])].map(|(engine, pool)| power_scan(engine, pool, Some("Life"), Some(6.0)).unwrap());
