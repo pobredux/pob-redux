@@ -475,7 +475,7 @@ impl<'a> Facts<'a> {
             "data.mapMods.Prefix" => self.list("Data/ModMap.lua", "\tPrefix ="),
             "data.mapMods.Suffix" => self.list("Data/ModMap.lua", "\tSuffix ="),
             "mercenaryBuildList" => {
-                let rows = mercenary_rows(&self.root)?.into_iter().map(|own| json!({ "val": own.text("id"), "label": own.text("name") }));
+                let rows = mercenary_rows(self.root)?.into_iter().map(|own| json!({ "val": own.text("id"), "label": own.text("name") }));
                 Ok(Some(std::iter::once(json!({ "val": "NONE", "label": "None" })).chain(rows).collect()))
             }
             "data.enemyIsBossTooltip" => {
