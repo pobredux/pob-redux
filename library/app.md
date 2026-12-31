@@ -885,8 +885,10 @@ nothing until it closes.
   then **Snap dividers** while it is on; see Custom layout under Tabs).
 - **Build and tree**: **Passive tree** (in PoE2 "Ascendancy in the tree center", and "Draw the
   passive tree on the GPU", on by default and greyed out when unsupported), **Number format**
-  (thousands and decimal separators), and **Defaults** (default gem quality, default level for new
-  builds, default affix roll).
+  (thousands and decimal separators), **Defaults** (default gem quality, default level for new
+  builds, default affix roll), and **Engine** ("New calculation engine", on by default: a faster
+  engine calculates most numbers beside Path of Building; off, Path of Building calculates all of
+  them. Turn it off if a number looks wrong. The change applies at once and the open build stays open).
 - **Audio**: **Speech input** (voice input on this computer with a choice of Whisper speech models
   and, for multilingual models, the language you speak), **Wake word** ("Hey Redux" with **Your
   voice**, a two-minute setup: say it eight times, read a paragraph, say it three more), and **Read

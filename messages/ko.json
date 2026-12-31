@@ -155,6 +155,8 @@
   "settings_affix_best": "최고 수치",
   "settings_numbers_note": "계산 엔진에 지금 적용되고 시작할 때마다 다시 적용됩니다. Path of Building 자체 설정 파일은 건드리지 않습니다.",
   "settings_numbers_waiting": "이 설정은 계산 엔진이 시작된 뒤에 사용할 수 있습니다.",
+  "settings_native_engine": "새 계산 엔진",
+  "settings_native_engine_hint": "더 빠릅니다. 숫자가 잘못된 것 같으면 끄세요.",
 
   "settings_mcp_enable": "MCP 서버 사용",
   "settings_mcp_enable_hint": "AI 클라이언트(Claude Code, Claude Desktop, Cursor)가 열려 있는 빌드를 읽고 편집할 수 있습니다. 로컬 전용입니다.",

@@ -155,6 +155,8 @@
   "settings_affix_best": "最高ロール",
   "settings_numbers_note": "計算エンジンに今すぐ適用され、起動のたびに再適用されます。Path of Building 自身の設定ファイルは変更しません。",
   "settings_numbers_waiting": "これらの設定は計算エンジンの起動後に利用できます。",
+  "settings_native_engine": "新しい計算エンジン",
+  "settings_native_engine_hint": "より高速です。数値がおかしいと感じたらオフにしてください。",
 
   "settings_mcp_enable": "MCPサーバーを有効にする",
   "settings_mcp_enable_hint": "AIクライアント（Claude Code、Claude Desktop、Cursor）が開いているビルドを読み書きできます。ローカルのみ。",

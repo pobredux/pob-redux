@@ -144,6 +144,15 @@ impl Timer<'_> {
         Ok(())
     }
 
+    fn pob_sidebar(&self, edit: &Value, row: &mut Vec<(String, f64)>) -> Result<(), Error> {
+        let start = Instant::now();
+        self.native.call(edit[0].as_str().unwrap_or_default(), &edit[1], |m, p| self.ask(m, p))?;
+        self.native.call("get_sidebar", &Value::Null, |m, p| self.ask(m, p))?;
+        row.push(("4 put off, PoB's sidebar: edit and sidebar".into(), ms(start)));
+        self.native.finish_calculation(|m, p| self.ask(m, p));
+        Ok(())
+    }
+
     fn build(&self, rounds: usize, times: &mut Times, totals: &mut Times) -> Result<(), Error> {
         self.engine.call("idle_step", json!({ "hold": true }))?;
         for round in 0..=rounds {
@@ -152,12 +161,13 @@ impl Timer<'_> {
                 if !["node", "level", "item", "gem", "config"].contains(&name) {
                     continue;
                 }
-                for way in 0..3 {
+                for way in 0..4 {
                     for step in ["there", "back"] {
                         let mut row = Vec::new();
-                        match (way + round) % 3 {
+                        match (way + round) % 4 {
                             0 => self.pob_alone(&edit[step], &mut row)?,
                             1 => self.nothing_put_off(&edit[step], &mut row)?,
+                            2 => self.pob_sidebar(&edit[step], &mut row)?,
                             _ => self.put_off(&edit[step], &mut row)?,
                         }
                         if round == 0 {

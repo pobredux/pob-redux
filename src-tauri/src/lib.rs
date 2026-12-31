@@ -25,6 +25,7 @@ mod sites;
 mod source_net;
 mod source_reader;
 mod mobalytics;
+mod native_engine;
 mod maxroll;
 mod character;
 mod ggg;
@@ -148,6 +149,7 @@ async fn export_diagnostics(app: tauri::AppHandle, state: State<'_, AppState>, p
         ("Game", state.game().id().to_string()),
         ("Path of Building", pob),
         ("Engine", format!("{:?}, boot {} ms{}", engine.state, engine.boot_ms.unwrap_or(0), engine.message.map(|m| format!(", {m}")).unwrap_or_default())),
+        ("Native engine", state.engine().native().map_or("off", |native| native.state()).into()),
         ("Worker pool", format!("{} of {} ready", pool.ready, pool.size)),
         ("Updates", update_method().to_string()),
         ("MCP server", if mcp.running { format!("on, port {}", mcp.port) } else { "off".into() }),
@@ -1276,11 +1278,14 @@ fn boot_runtime(app: &tauri::AppHandle, game: Game, user_dir: &Path) -> Runtime 
     // Safe mode compiles PoB from source, so a bad cache cannot keep the app from starting.
     let cache_dir = if safe_mode() { None } else { app.path().app_cache_dir().ok().map(|d| d.join("engine")) };
     let cfg = EngineConfig { pob_root: pob_root.clone(), user_dir: user_dir.to_path_buf(), cache_dir, data_dir: game_data::dir(app, game) };
-    let engine = EngineHandle::spawn_with_idle_work(cfg.clone());
+    let native = native_engine::on_at_start(app);
+    log::info!("native engine: {}", if native { "on" } else { "off" });
+    let engine = EngineHandle::spawn_for_app(cfg.clone(), native);
     // Workers boot on the first scan and are released again once the pool
     // goes idle. Warming them here cost every session ~240 MB per worker for
     // a feature most sessions never reach.
     let pool = Arc::new(EnginePool::new(cfg, pool_size()));
+    pool.set_native(native);
     Runtime { game, engine, pool, pob_root }
 }
 
@@ -1303,13 +1308,15 @@ fn game_status(state: State<'_, AppState>) -> GameStatus {
     game_status_of(&state)
 }
 
+/// Held while the engine is replaced or changed over.
+pub(crate) static ENGINE_SWITCH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
 /// Choose the game. A change swaps the engine and pool for ones booted on the
 /// other PoB; the caller polls `engine_status` until it is ready. The choice
 /// is saved for the next start.
 #[tauri::command]
 async fn set_game(app: tauri::AppHandle, state: State<'_, AppState>, game: Game) -> Result<GameStatus, String> {
-    static SWITCH: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-    let _switch = SWITCH.lock().await;
+    let _switch = ENGINE_SWITCH.lock().await;
     state.first_run.store(false, std::sync::atomic::Ordering::Relaxed);
     let switching = state.game() != game;
     if switching && find_pob_root(&app, game).is_none() {
@@ -1804,6 +1811,8 @@ pub fn run() {
             threads::attachment_read,
             threads::attachment_remove,
             #[cfg(desktop)]
+            native_engine::native_engine_status,
+            native_engine::native_engine_set,
             tray::tray_status,
             #[cfg(desktop)]
             tray::tray_set,

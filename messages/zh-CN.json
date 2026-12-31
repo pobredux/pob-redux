@@ -155,6 +155,8 @@
   "settings_affix_best": "最佳",
   "settings_numbers_note": "立即应用于计算引擎，并在每次启动时重新应用。Path of Building 自己的设置文件不会被改动。",
   "settings_numbers_waiting": "计算引擎启动后这些设置才可用。",
+  "settings_native_engine": "新计算引擎",
+  "settings_native_engine_hint": "速度更快。如果某个数字看起来不对，请关闭此项。",
 
   "settings_mcp_enable": "启用 MCP 服务器",
   "settings_mcp_enable_hint": "AI 客户端（Claude Code、Claude Desktop、Cursor）可读取和编辑当前打开的构筑。仅限本机。",

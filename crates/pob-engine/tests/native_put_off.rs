@@ -51,6 +51,10 @@ impl Pair {
         self.native.call(method, &params, |m, p| self.pob(m, p)).unwrap()
     }
 
+    fn native_sidebar(&self) -> Value {
+        self.native.call_strict("get_sidebar", &Value::Null, |m, p| self.pob(m, p)).unwrap()
+    }
+
     fn both(&self, method: &str, params: Value) {
         self.alone.call(method, &params).unwrap();
         self.ask(method, params);
@@ -107,10 +111,18 @@ fn a_tooltip_right_after_an_edit_shows_the_edited_build() {
         for level in [30, 80] {
             pair.both("set_level", json!({ "level": level }));
             assert!(pair.put_off());
-            let shown = rows(&pair.ask("item_tooltip", item.clone()));
-            assert_eq!(shown, rows(&pair.alone.call("item_tooltip", &item).unwrap()), "{}: level {level}", game.id());
-            assert!(shown.iter().any(|row| row.contains("Life")), "{shown:?}");
-            assert!(pair.put_off(), "{}: the tooltip finished the calculation", game.id());
+            let expected = rows(&pair.alone.call("item_tooltip", &item).unwrap());
+            assert!(expected.iter().any(|row| row.contains("Life")), "{expected:?}");
+            let native = pair.native.call_strict("item_tooltip", &item, |m, p| pair.pob(m, p)).unwrap();
+            for shown in [native, pair.ask("item_tooltip", item.clone())] {
+                assert_eq!(rows(&shown), expected, "{}: level {level}", game.id());
+                assert!(pair.put_off(), "{}: the tooltip finished the calculation", game.id());
+            }
+            let preview = json!({ "text": item["raw"], "slot": "Ring 1" });
+            assert_eq!(pair.ask("preview_item", preview.clone()), pair.alone.call("preview_item", &preview).unwrap(), "{}: level {level}", game.id());
+            assert!(pair.put_off(), "{}: the preview finished the calculation", game.id());
+            pair.ask("list_config_options", Value::Null);
+            assert_eq!(rows(&pair.ask("item_tooltip", item.clone())), expected, "{}: level {level}, finished", game.id());
         }
     }
 }
@@ -121,11 +133,11 @@ fn a_correction_by_the_put_off_pass_reaches_the_native_engine() {
         let Some(pair) = Pair::start("correction", game) else { continue };
         for (corrected, saves) in [(false, 0), (true, 1)] {
             pair.both("set_level", json!({ "level": 40 }));
-            pair.ask("get_sidebar", Value::Null);
+            pair.native_sidebar();
             pair.corrected.set(corrected);
             pair.native.finish_calculation(|m, p| pair.pob(m, p));
             let before = pair.saves.get();
-            pair.ask("get_sidebar", Value::Null);
+            pair.native_sidebar();
             assert_eq!(pair.saves.get() - before, saves, "{}: corrected {corrected}", game.id());
         }
     }
@@ -380,7 +392,8 @@ fn repeated_edits_keep_no_more_memory_than_pob_alone() {
     for game in games() {
         let Some(pair) = Pair::start("heap", game) else { continue };
         let grown = |engine: &Engine, edit: &dyn Fn(&str, Value)| {
-            let heap = || engine.eval("collectgarbage() collectgarbage() return collectgarbage('count')").unwrap().as_f64().unwrap();
+            // LuaJIT counts its compiled traces, which come and go with timing.
+            let heap = || engine.eval("jit.flush() collectgarbage() collectgarbage() return collectgarbage('count')").unwrap().as_f64().unwrap();
             engine.call("idle_step", &json!({ "hold": true })).unwrap();
             let run = |times: u32| {
                 (0..times).for_each(|n| {

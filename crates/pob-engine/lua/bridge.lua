@@ -8945,6 +8945,25 @@ function M._compare.calculatorOnly(tab)
 	return calcFunc
 end
 
+M._compare.whole = setmetatable({}, { __mode = "k" })
+
+-- params: { method, params }; PoB's own answer to a comparison soon after an edit, with the Calcs pass still put off.
+M.compare_before_finish = function(p)
+	local tab, C = build and build.calcsTab, M._compare
+	if not tab or M._later.tab ~= tab then return M[p.method](p.params) end
+	local own = rawget(tab, "GetMiscCalculator")
+	tab.GetMiscCalculator = function()
+		local env = tab.mainEnv
+		C.whole[env] = C.whole[env] or { tab.calcs.getMiscCalculator(build) }
+		return unpack(C.whole[env], 1, 2)
+	end
+	local ok, result = pcall(M[p.method], p.params)
+	if M._later.tab ~= tab then own = nil end
+	tab.GetMiscCalculator = own
+	if not ok then error(result, 0) end
+	return result
+end
+
 function M._compare.pobCalculator()
 	local tab = build.calcsTab
 	local native = tab.GetMiscCalculator

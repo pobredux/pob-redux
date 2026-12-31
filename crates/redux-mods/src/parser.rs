@@ -1703,7 +1703,7 @@ impl ModParser {
 
     fn parse_single_line(&self, raw: &str, source_id: u32) -> ParseResult {
         let cleaned = raw.trim().trim_end_matches('.');
-        if cleaned.is_empty() {
+        if cleaned.is_empty() || cleaned.len() > LONGEST_LINE {
             return ParseResult {
                 mods: SmallVec::new(),
                 recognized: false,
@@ -4020,6 +4020,9 @@ fn parse_per_stat(tail: &str, stats: &WellKnownStats) -> Option<ModTag> {
     })
 }
 
+// A line is read again without its first words, so its length bounds the stack a pasted item can use.
+const LONGEST_LINE: usize = 4096;
+
 const ENEMY_PRESENCE: [(&str, &str); 2] = [
     ("while a unique enemy is in your presence, ", "EnemyRareOrUnique"),
     ("while a pinnacle atlas boss is in your presence, ", "EnemyPinnacleBoss"),
@@ -4114,6 +4117,18 @@ fn shared_aura_effect(lower: &str) -> Option<String> {
 mod tests {
     use super::*;
     use crate::{EvalContext, ModDb, NoopBreakdown};
+
+    #[test]
+    fn a_very_long_line_does_not_use_up_the_stack() {
+        let read = |repeats: usize| {
+            let line = format!("{}+45 to maximum Life", ENEMY_PRESENCE[0].0.repeat(repeats));
+            let parser = ModParser::new(&mut StatInterner::new());
+            let thread = std::thread::Builder::new().stack_size(2 << 20);
+            thread.spawn(move || parser.parse_line(&line, 1).recognized).unwrap().join().unwrap()
+        };
+        assert!(read(1) && read(90));
+        assert!(!read(200_000));
+    }
 
     #[test]
     fn parses_positive_negative_conditional_and_per_stat_mods() {

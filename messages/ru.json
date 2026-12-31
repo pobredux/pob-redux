@@ -172,6 +172,8 @@
   "settings_affix_best": "Лучший ролл",
   "settings_numbers_note": "Применяется к расчётному движку сразу и заново при каждом запуске. Собственный файл настроек Path of Building не изменяется.",
   "settings_numbers_waiting": "Эти настройки станут доступны, когда запустится расчётный движок.",
+  "settings_native_engine": "Новый расчётный движок",
+  "settings_native_engine_hint": "Быстрее. Выключите, если какое-то число кажется неверным.",
 
   "settings_mcp_enable": "Включить сервер MCP",
   "settings_mcp_enable_hint": "ИИ-клиент (Claude Code, Claude Desktop, Cursor) сможет читать и изменять открытую сборку. Только локально.",

@@ -53,9 +53,11 @@ fn follows_edits(game: Game, pob_root: PathBuf) {
     let ask = |method: &str, params: Value| native.call(method, &params, pob).unwrap();
 
     ask("new_build", json!({ "name": "Native follow", "level": 20 }));
-    let before = life(&ask("get_sidebar", Value::Null));
+    let native_sidebar = || native.call_strict("get_sidebar", &Value::Null, pob).unwrap();
+    let before = life(&native_sidebar());
     ask("set_level", json!({ "level": 60 }));
-    let after = life(&ask("get_sidebar", Value::Null));
+    let after = life(&native_sidebar());
+    assert_eq!(ask("get_sidebar", Value::Null)["rows"], engine.call("get_sidebar", &Value::Null).unwrap()["rows"]);
     let (value, text, _) = life(&engine.call("get_sidebar", &Value::Null).unwrap());
     assert!(before.2 && after.2 && after.0 > before.0, "{before:?} {after:?}");
     assert_eq!(after, (value, text, true));

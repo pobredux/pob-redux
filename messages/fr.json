@@ -155,6 +155,8 @@
   "settings_affix_best": "Meilleur jet",
   "settings_numbers_note": "Appliqué immédiatement au moteur de calcul et réappliqué à chaque démarrage. Le fichier de paramètres propre à Path of Building n'est jamais modifié.",
   "settings_numbers_waiting": "Ces paramètres seront disponibles une fois le moteur de calcul démarré.",
+  "settings_native_engine": "Nouveau moteur de calcul",
+  "settings_native_engine_hint": "Plus rapide. Désactivez-le si un nombre semble faux.",
 
   "settings_mcp_enable": "Activer le serveur MCP",
   "settings_mcp_enable_hint": "Un client IA (Claude Code, Claude Desktop, Cursor) peut lire et modifier le build ouvert. En local uniquement.",

@@ -986,7 +986,7 @@ fn poe1_identity_constraints_and_keystone_interactions() {
         .collect();
     assert!(dead.iter().any(|s| s.contains("Chaos Resistance")), "CI deadStats: {dead:?}");
     assert!(dead.iter().any(|s| s.contains("Energy Shield Recharge")), "ZO disables ES recharge: {dead:?}");
-    assert!(!dead.iter().any(|s| *s == "Life Regeneration"), "CI + ZO must keep Life Regeneration active: {dead:?}");
+    assert!(!dead.contains(&"Life Regeneration"), "CI + ZO must keep Life Regeneration active: {dead:?}");
     let rules_text = sum["keystoneRules"].to_string();
     assert!(rules_text.contains("NOT bleeding"), "PoE1 CI rule must note bleed is not immune: {rules_text}");
     assert!(rules_text.contains("Zealot's Oath"), "PoE1 CI+ZO must name ZO exception: {rules_text}");
