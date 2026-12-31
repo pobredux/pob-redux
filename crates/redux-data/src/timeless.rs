@@ -1,5 +1,6 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::OnceLock;
 
 use rustc_hash::FxHashMap;
@@ -145,6 +146,7 @@ pub struct TimelessData {
     global_ids: FxHashMap<(usize, usize), usize>,
     seeds: [OnceLock<Vec<u8>>; 6],
     abyss: [OnceLock<Option<AbyssTable>>; 5],
+    missing: AtomicU32,
 }
 
 #[derive(Debug)]
@@ -290,8 +292,35 @@ impl TimelessData {
         self.nodes.is_empty()
     }
 
+    /// The app keeps the archives it downloads outside the PoB folder, laid out by their PoB path.
+    pub fn also_read_from(&mut self, data_root: &Path) {
+        self.dirs.push(data_root.join("Data/TimelessJewelData"));
+    }
+
+    /// Looks again for the archives that were not there before.
+    pub fn look_again(&self) {
+        self.missing.store(0, Ordering::Release);
+    }
+
+    fn found(&self, archive: usize, name: &str) -> Option<Vec<u8>> {
+        let bit = 1 << archive;
+        if self.missing.load(Ordering::Acquire) & bit != 0 {
+            return None;
+        }
+        let table = Some(self.unpack(name)).filter(|table| !table.is_empty());
+        if table.is_none() {
+            self.missing.fetch_or(bit, Ordering::AcqRel);
+        }
+        table
+    }
+
     fn seed_table(&self, jewel: usize) -> &[u8] {
-        self.seeds[jewel].get_or_init(|| self.unpack(JEWEL_FILES[jewel].0))
+        if self.seeds[jewel].get().is_none() {
+            if let Some(table) = self.found(jewel, JEWEL_FILES[jewel].0) {
+                let _ = self.seeds[jewel].set(table);
+            }
+        }
+        self.seeds[jewel].get().map_or(&[], Vec::as_slice)
     }
 
     fn unpack(&self, name: &str) -> Vec<u8> {
@@ -344,7 +373,12 @@ impl TimelessData {
     }
 
     fn abyss_table(&self, lord: usize) -> Option<&AbyssTable> {
-        self.abyss[lord].get_or_init(|| AbyssTable::parse(self.unpack(ABYSS_LORDS[lord].1))).as_ref()
+        if self.abyss[lord].get().is_none() {
+            if let Some(table) = self.found(JEWEL_FILES.len() + lord, ABYSS_LORDS[lord].1) {
+                let _ = self.abyss[lord].set(AbyssTable::parse(table));
+            }
+        }
+        self.abyss[lord].get()?.as_ref()
     }
 
     fn abyss_change(&self, lord: usize, bytes: &[u8], mut at: usize) -> Option<ConqueredNode> {
@@ -574,6 +608,24 @@ mod tests {
         let at = table.record(table.blocks[&9], 101, skip_socket_record).unwrap();
         assert_eq!(table.bytes[at..at + 3], [1, 5, 0]);
         assert_eq!(table.record(table.blocks[&9], 102, skip_socket_record), None);
+    }
+
+    #[test]
+    fn an_archive_downloaded_later_is_read_from_the_apps_folder() {
+        let folder = std::env::temp_dir().join(format!("redux-timeless-{}", std::process::id()));
+        let archives = folder.join("Data/TimelessJewelData");
+        let _ = std::fs::remove_dir_all(&folder);
+        let mut data = TimelessData::load(&folder.join("pob1/Data"));
+        data.also_read_from(&folder);
+        assert!(data.seed_table(1).is_empty());
+        std::fs::create_dir_all(&archives).unwrap();
+        let mut packed = flate2::write::ZlibEncoder::new(Vec::new(), flate2::Compression::fast());
+        std::io::Write::write_all(&mut packed, b"seeds").unwrap();
+        std::fs::write(archives.join(format!("{}.zip", JEWEL_FILES[1].0)), packed.finish().unwrap()).unwrap();
+        assert!(data.seed_table(1).is_empty());
+        data.look_again();
+        assert_eq!(data.seed_table(1), b"seeds");
+        std::fs::remove_dir_all(&folder).unwrap();
     }
 
     #[test]
