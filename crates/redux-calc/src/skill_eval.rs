@@ -4272,6 +4272,7 @@ pub(crate) fn resolve_main_active_skill(
     }
 
     set_skill_identity(ctx, parser, skills, main_eff);
+    crate::skill_scope::set_detonator(ctx, parser, main_eff, mod_db);
     if let Some(id) = parser.cond_id("GemCorrupted").filter(|_| main_gem.corrupted && grp.source.is_none() && !main_eff.from_item) {
         ctx.set_condition(id, true);
     }

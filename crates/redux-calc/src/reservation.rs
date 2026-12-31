@@ -1,4 +1,4 @@
-use redux_core::{Build, Game, Gem, PassiveTree};
+use redux_core::{Build, Game, Gem, PassiveTree, SocketGroup};
 use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase, SkillModMapping};
 use redux_mods::store::SKILL_SOURCES;
 use redux_mods::{EvalContext, ModFlags, ModParser, ModType, StatId};
@@ -7,6 +7,7 @@ use rustc_hash::FxHashMap;
 use crate::env::remote_support_lines;
 use crate::gear_state::Hands;
 use crate::gem_level::GemRanker;
+use crate::minion::raised_spectre;
 use crate::skill_eval::active_candidates;
 use crate::skill_scope::SkillScope;
 use crate::CalcedBase;
@@ -138,13 +139,15 @@ pub fn skill_reservations(
             let (gem, eff) = (candidate.gem, candidate.eff);
             let rank = ranker.supported_rank(gem, eff, &ctx, &mod_db);
             let (stats, level) = skills.eval_skill_stats(build.game, eff, rank.level, rank.quality, build.level);
-            if elsewhere {
-                if has_skill_data(skills, eff, &stats, "reservesInAllWeaponSets") {
-                    return None;
-                }
+            if elsewhere && !has_skill_data(skills, eff, &stats, "reservesInAllWeaponSets") {
                 continue;
             }
-            let scope = SkillScope::new(&ranker, gem, eff, rank, &ctx, &mod_db);
+            let without_supports;
+            let mut scope = SkillScope::new(&ranker, gem, eff, rank, &ctx, &mod_db);
+            if !hands.can_use(build.game, eff, scope.supports.iter().map(|sup| sup.eff)) {
+                without_supports = SocketGroup { gems: vec![gem.clone()], ..group.clone() };
+                scope = SkillScope::new(&GemRanker { group: &without_supports, ..ranker }, gem, eff, rank, &ctx, &mod_db);
+            }
             if scope.supports.iter().any(|sup| sup.eff.id.contains("Autoexertion")) {
                 return None;
             }
@@ -153,9 +156,6 @@ pub fn skill_reservations(
             }
             if !scope.has_skill_type(eff, "HasReservation") || scope.has_skill_type(eff, "ReservationBecomesCost") {
                 continue;
-            }
-            if !hands.can_use(build.game, eff, scope.supports.iter().map(|sup| sup.eff)) {
-                return None;
             }
             let own_level = level.as_ref()?;
             if own_level.mana_reservation_flat.or(own_level.mana_reservation_percent).is_some() {
@@ -172,7 +172,8 @@ pub fn skill_reservations(
                 .product();
             let multiplier = (multiplier * 10_000.0).floor() / 10_000.0;
 
-            let summoned = gem.skill_minion.as_deref().and_then(|id| skills.minions.get(id));
+            let summoned = raised_spectre(build, skills, gem, eff)
+                .or_else(|| gem.skill_minion.as_deref().and_then(|id| skills.minions.get(id)));
             let (companion, spectre) = (eff.name.starts_with("Companion:"), eff.name.starts_with("Spectre:"));
             let free = granted_free
                 || scope.flag(&mod_db, names.no_base)

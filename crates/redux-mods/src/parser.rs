@@ -1031,6 +1031,7 @@ impl ModParser {
             "MaximumValour" => out.push(s.maximum_valour),
             "AdditionalCooldownUses" => out.push(s.additional_cooldown_uses),
             "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
+            "FireAreaSkillsAreDetonators" => out.push(s.fire_areas_detonate),
             "Multiplier:ConsumedFrenzyChargeEffect" => out.push(s.consumed_frenzy_charge_effect),
             "Multiplier:ConsumedPowerChargeEffect" => out.push(s.consumed_power_charge_effect),
             "AttackCritIsEqualToParentMainHand" => out.push(s.attack_crit_from_summoner),

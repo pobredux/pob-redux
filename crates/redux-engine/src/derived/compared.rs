@@ -14,6 +14,7 @@ use crate::{ActorOutputs, Outputs};
 pub(super) const SHOWN: &[&str] = &[
     "AftershockArea",
     "AlwaysEvade",
+    "AncestralBoostAreaOfEffect",
     "AreaOfEffectRadius",
     "BrandAttachmentRange",
     "ChaosDegen",
@@ -51,6 +52,7 @@ pub(super) const SHOWN: &[&str] = &[
     "CannotRepeat",
     "RepeatCount",
     "RepeatFinalAreaOfEffect",
+    "RepeatAreaOfEffect",
     "RepeatPerRepeatAreaOfEffect",
     "SealRepeatPenalty",
     "ReservedNightguard",
@@ -412,9 +414,6 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
         c.none.push("AreaOfEffectRadiusMetres");
         return;
     };
-    if base.game == Game::Poe2 && read.known.get("AreaOfEffectMod").is_none() {
-        return;
-    }
     let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
     let step = |name: &str| read.known.get(name).unwrap_or(0.0);
     let mut context = read.context.clone();
@@ -423,20 +422,37 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
         context.set_stat_value(added, (read.base(paces) + 10.0 * read.base(metres)).round());
     }
     let read = &Character { context, ..*read };
-    let increased = read.inc(&area) + (read.base("FistOfWarIncAoE") * step("StepBoostedUptime") + 1e-9).floor() + repeated_area(read, base);
+    let boosted = if base.game == Game::Poe2 { step("StepBoostedUptime") } else { 0.0 };
+    let increased = read.inc(&area) + (read.base("FistOfWarIncAoE") * step("StepBoostedUptime") + 1e-9).floor() + repeated_area(read, base)
+        + step("StepBoostedArea") + step("StepBoostedSkillArea") + step("StepTimeArea") + sealed_area(read, base) + read.inc(&["AncestralBoostAreaOfEffect"]) * boosted;
     let grown = super::skill::area_scale(1.0 + increased / 100.0, read.more(&area) * (1.0 + step("StepExertedArea") / 100.0));
     let percent = ((100.0 * grown.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
     c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
 }
 
+fn gains_seals(read: &Character) -> bool {
+    read.flag("HasSeals") && !read.flag("NoRepeatBonuses")
+}
+
+fn sealed_area(read: &Character, base: &CalcedBase) -> f64 {
+    let Some(cooldown) = read.known.get("StepSealCooldown").filter(|_| gains_seals(read) && read.flag("AreaSeal")) else { return 0.0 };
+    let each = (read.scale(&["SealRepeatPenalty"]) - 1.0) * 100.0;
+    if read.flag("UseMaxUnleash") {
+        return read.base("SealCount") * each;
+    }
+    let casts = base.skill.base_speed * read.scale(&["Speed"]);
+    (each / cooldown / casts * 100.0).round() / 100.0
+}
+
 fn repeated_area(read: &Character, base: &CalcedBase) -> f64 {
     let repeats = repeats(read, &base.skill);
+    let always = read.inc(&["RepeatAreaOfEffect"]);
     let [each, last] = [read.inc(&["RepeatPerRepeatAreaOfEffect"]) * repeats, read.inc(&["RepeatFinalAreaOfEffect"])];
     match base.combat.options.repeats {
         RepeatMode::None => 0.0,
         _ if repeats <= 0.0 => 0.0,
-        RepeatMode::Average => each / 2.0 + last / (1.0 + repeats),
-        _ => each + last,
+        RepeatMode::Average => each / 2.0 + (last + always * repeats) / (1.0 + repeats),
+        _ => each + last + always,
     }
 }
 
@@ -533,6 +549,12 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     }
     costs(&mut c, read, base, out);
     area(&mut c, read, base);
+    if let Some(cooldown) = read.known.get("StepSealCooldown").filter(|_| gains_seals(read)) {
+        let most = read.base("SealCount");
+        c.put("SealCooldown", cooldown);
+        c.put("SealMax", most);
+        c.put("TimeMaxSeals", cooldown * most);
+    }
     timing(&mut c, read, base, out);
     if skill.is_brand && base.game == Game::Poe1 {
         c.put("BrandAttachmentRangeMetre", BRAND_RANGE_METRES * read.scale(&["BrandAttachmentRange"]));

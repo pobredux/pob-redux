@@ -2899,6 +2899,9 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let sands_of_time_inc = if store.flag(s.sands_of_time, &ctx) {
         let effect = 1.0 + store.sum(ModType::Inc, s.buff_effect_on_self, &ctx, sink) / 100.0;
+        if B::RECORDS {
+            sink.outputs([("StepTimeArea", ((61.0 - base.combat.sands_of_time_speed) * effect).floor())]);
+        }
         (base.combat.sands_of_time_speed * effect).floor()
     } else {
         0.0
@@ -3962,6 +3965,10 @@ fn calculate_hand<B: BreakdownSink>(
     let empowered_uptime = empowered_uptime.max(boost_uptime);
     let (boost_uptime, empowered_uptime) =
         if pass.is_ancestor() { (1.0, 1.0) } else { (boost_uptime, empowered_uptime) };
+    if B::RECORDS && base.game == Game::Poe2 {
+        let area = if skill.is_strike { 0.0 } else { 25.0 * boost_effect * boost_uptime };
+        sink.outputs([("StepBoostedUptime", boost_uptime), ("StepBoostedArea", area)]);
+    }
     let any_boost_uptime = boost_uptime.max(strike_boost_uptime);
     let boosted_inc = if any_boost_uptime > 0.0 {
         let attack_inc = store.sum(ModType::Inc, s.ancestral_boost_damage, &ctx, sink);
@@ -3969,6 +3976,10 @@ fn calculate_hand<B: BreakdownSink>(
             Some(cond) if !ctx.condition(cond) => {
                 let mut boosted_ctx = ctx.clone();
                 boosted_ctx.set_condition(cond, true);
+                if B::RECORDS {
+                    let area = |ctx: &EvalContext| store.sum(ModType::Inc, s.area_of_effect, ctx, &mut NoopBreakdown);
+                    sink.outputs([("StepBoostedSkillArea", (area(&boosted_ctx) - area(&ctx)) * any_boost_uptime)]);
+                }
                 store.sum(ModType::Inc, s.damage, &boosted_ctx, sink) - store.sum(ModType::Inc, s.damage, &ctx, sink)
             }
             _ => 0.0,
@@ -4746,6 +4757,9 @@ fn calculate_hand<B: BreakdownSink>(
         / ((1.0 + store.sum(ModType::Inc, s.seal_gain_frequency, &ctx, sink) / 100.0)
             * store.more(s.seal_gain_frequency, &ctx, sink))
         .max(0.05);
+    if B::RECORDS && base.game == Game::Poe2 {
+        sink.outputs([("StepSealCooldown", seal_cooldown)]);
+    }
     let seal_repeats = if repeats_per_seal > 0.0 && speed > 0.0 && seal_cooldown > 0.0 && !skill.is_channeled && !skill.is_triggered {
         let from_projectiles = if store.flag(s.projectiles_add_repeats, &ctx) {
             let count = 1.0 + added_projectiles(&ctx, sink);
