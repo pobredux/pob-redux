@@ -2111,11 +2111,16 @@ impl CalcedBase {
                 let mut flask_mods: Vec<Modifier> = Vec::new();
                 let mut base_mods = 0;
                 for (line_no, bline) in buff_lines.iter().enumerate() {
-                    let mut parsed = parser.parse_line(bline, 150_000 + flask.id);
-                    if parsed.mods.is_empty() {
-                        parsed = parser.parse_line(&format!("{bline} during Effect"), 150_000 + flask.id);
+                    let mods_of = |line: &str| {
+                        let mut mods = parser.parse_line(line, 150_000 + flask.id).mods;
+                        mods.retain(|m| !parser.is_only_noted(m.stat));
+                        mods
+                    };
+                    let mut mods = mods_of(bline);
+                    if mods.is_empty() {
+                        mods = mods_of(&format!("{bline} during Effect"));
                     }
-                    for mut m in parsed.mods {
+                    for mut m in mods {
                         if m.stat == parser.stats.onslaught_flag {
                             ctx.set_condition(parser.conds.onslaught, true);
                             flask_onslaught_scale = Some(flask_onslaught_scale.map_or(scale, |other| other.max(scale)));

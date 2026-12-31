@@ -113,6 +113,7 @@ pub struct ModParser {
     templates: FxHashMap<String, SmallVec<[ModTemplate; 3]>>,
     /// Modifiers that no calculation reads. They stay apart, or their line would lose what a calculation reads of it.
     notes: LineTables,
+    noted_stats: FxHashSet<StatId>,
     finished: u64,
     conds_by_name: Vec<(String, CondId)>,
 }
@@ -207,6 +208,7 @@ impl ModParser {
             leading: FxHashMap::default(),
             templates: FxHashMap::default(),
             notes: LineTables::default(),
+            noted_stats: FxHashSet::default(),
             finished: 0,
             conds_by_name: Vec::new(),
         };
@@ -394,8 +396,13 @@ impl ModParser {
         added
     }
 
+    pub fn is_only_noted(&self, stat: StatId) -> bool {
+        self.noted_stats.contains(&stat)
+    }
+
     /// Lines that `register` teaches add to what the parser already reads of them.
-    pub fn take_notes(&mut self, register: impl FnOnce(&mut Self)) {
+    pub fn take_notes(&mut self, names: &FxHashSet<&'static str>, register: impl FnOnce(&mut Self)) {
+        self.noted_stats.extend(names.iter().map(|name| self.extra_stats[name]));
         let mut notes = std::mem::take(&mut self.notes);
         self.swap_tables(&mut notes);
         register(self);
