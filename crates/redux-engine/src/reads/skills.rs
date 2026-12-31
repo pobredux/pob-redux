@@ -137,9 +137,14 @@ impl<'a> Read<'a> {
 
     /// The lines of the taken passives and of the worn items.
     fn lines_on<'b>(on: &'b ShownTree, build: &'b Build) -> impl Iterator<Item = String> + 'b {
-        let taken = on.taken.iter().filter_map(|&id| on.node(id)).flat_map(|node| node.lines);
-        let worn = build.equipped_items().into_iter().flat_map(|(_, item)| item.all_mod_lines().map(|line| line.text.clone()));
-        taken.chain(worn)
+        let taken: Vec<String> = on.taken.iter().filter_map(|&id| on.node(id)).flat_map(|node| node.lines).collect();
+        let says = |line: &str, words: &str| line.to_ascii_lowercase().contains(words);
+        let uses_bonded = taken.iter().any(|line| says(line, "gain the benefits of bonded modifiers"));
+        let worn = build.equipped_items().into_iter().flat_map(move |(_, item)| {
+            let counts_bonded = uses_bonded || item.all_mod_lines().any(|line| says(&line.text, "gain the benefits of their bonded modifiers"));
+            item.all_mod_lines().filter(move |line| counts_bonded || !line.bonded).map(|line| line.text.clone())
+        });
+        taken.into_iter().chain(worn)
     }
 
     /// Those lines and the custom modifiers that are on.
