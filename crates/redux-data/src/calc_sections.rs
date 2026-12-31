@@ -70,6 +70,12 @@ pub struct CalcSource {
     pub mod_source: Option<String>,
     pub actor: Option<String>,
     pub enemy: bool,
+    pub label: Option<String>,
+    pub gate: CalcGate,
+    /// PoB writes the name of the modifier in each row when the cell gives a list of names.
+    pub names_rows: bool,
+    pub gear_only: bool,
+    pub not_for_sidebar: bool,
 }
 
 impl CalcSections {
@@ -174,6 +180,11 @@ fn source(table: &Table) -> CalcSource {
         mod_source: table.text("modSource"),
         actor: table.text("actor"),
         enemy: matches!(table.get("enemy"), Some(Value::True)),
+        label: table.text("label"),
+        gate: gate(table),
+        names_rows: matches!(table.get("modName"), Some(Value::Table(_))),
+        gear_only: matches!(table.get("gearOnly"), Some(Value::True)),
+        not_for_sidebar: matches!(table.get("skipSideBarIndex"), Some(Value::True)),
     }
 }
 

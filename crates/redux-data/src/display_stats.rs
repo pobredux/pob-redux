@@ -31,7 +31,8 @@ pub struct DisplayStat {
     pub suffix: Option<Rule>,
     pub suffix_if: Option<Rule>,
     pub breakdown: Option<String>,
-    pub lists_mods: bool,
+    pub mod_names: Option<Vec<String>>,
+    pub ignored_sections: Vec<String>,
     /// What a row without a number of its own says, after the number of `value_of`.
     pub fixed: Option<String>,
     pub value_of: Option<String>,
@@ -47,6 +48,11 @@ fn row(own: &LuaTable) -> DisplayStat {
     let rule = |name: &str| match own.get(name) {
         Some(LuaLiteral::Code(code)) => Rule::read(code),
         Some(LuaLiteral::Text(text)) => Some(Rule::Text(text.clone())),
+        _ => None,
+    };
+    let texts = |name: &str| match own.get(name)? {
+        LuaLiteral::Table(own) => Some(own.list.iter().filter_map(|one| if let LuaLiteral::Text(text) = one { Some(text.clone()) } else { None }).collect()),
+        LuaLiteral::Code(name) if name == "defenseIgnoredSections" => Some(["Base from Gear", "Inc. from Tree"].map(str::to_string).to_vec()),
         _ => None,
     };
     let colour = match own.get("color") {
@@ -75,7 +81,8 @@ fn row(own: &LuaTable) -> DisplayStat {
         suffix: rule("suffix"),
         suffix_if: rule("suffixCondFunc"),
         breakdown: text("breakdown"),
-        lists_mods: own.get("modNames").is_some(),
+        mod_names: texts("modNames"),
+        ignored_sections: texts("ignoredSections").unwrap_or_default(),
         fixed: text("val"),
         value_of: text("labelStat"),
     }

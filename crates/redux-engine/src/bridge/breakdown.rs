@@ -2,7 +2,7 @@ use redux_calc::{CalcedBase, SkillInput};
 use redux_core::{calcs_show_minion, calcs_tab, Build, CalcsTab, Error, Game, Result};
 use redux_data::CalcSource;
 use redux_mods::store::SKILL_SOURCES;
-use redux_mods::{BonusScope, EvalContext, KeywordFlags, ModFlags, ModType, StatId, WellKnownConds};
+use redux_mods::{BonusScope, EvalContext, KeywordFlags, ModFlags, ModType, Modifier, StatId, WellKnownConds};
 use serde_json::{json, Value};
 
 use super::enemy_rows::{enemy_rows, tells_apart};
@@ -20,14 +20,14 @@ pub const METHODS: &[(&str, Handler)] = &[
 ];
 
 /// Whose numbers PoB explains.
-enum Shown {
+pub(crate) enum Shown {
     Player,
     Minion(Box<(CalcedBase, ActorOutputs)>),
 }
 
 impl Shown {
     /// `None` when the engine cannot tell or did not calculate the one that is shown.
-    fn of(engine: &ReduxEngine, build: &Build, view: &CalcedView, asks_for_minion: bool) -> Option<Self> {
+    pub(crate) fn of(engine: &ReduxEngine, build: &Build, view: &CalcedView, asks_for_minion: bool) -> Option<Self> {
         let chosen = calcs_show_minion(build);
         if !asks_for_minion && !chosen {
             return Some(Self::Player);
@@ -43,7 +43,7 @@ impl Shown {
         }
     }
 
-    fn lists<'a>(&'a self, engine: &'a ReduxEngine, build: &'a Build, view: &'a CalcedView) -> Lists<'a> {
+    pub(crate) fn lists<'a>(&'a self, engine: &'a ReduxEngine, build: &'a Build, view: &'a CalcedView) -> Lists<'a> {
         match self {
             Self::Player => Lists { engine, build, base: &view.base, actor: &view.outputs.player, of_minion: false },
             Self::Minion(minion) => Lists { engine, build, base: &minion.0, actor: &minion.1, of_minion: true },
@@ -103,6 +103,11 @@ fn is_modifier_table(section: &Value) -> bool {
     section["type"] == "table" && section["cols"][0]["key"] == "displayValue"
 }
 
+/// The parts that explain one number: its lines, its table and its circle.
+pub(crate) fn parts(lists: &Lists, key: &str) -> (Option<Vec<String>>, Option<Vec<Value>>, Option<f64>) {
+    (steps(lists, key), tables::rows(lists, key), tables::radius(lists, key))
+}
+
 /// PoB says for each part which number it explains.
 fn write_parts(lists: &Lists, answer: &mut Value) {
     for section in answer["sections"].as_array_mut().into_iter().flatten().filter(|section| !is_modifier_table(section)) {
@@ -156,11 +161,14 @@ enum Origin {
     Other,
 }
 
-pub(super) struct Row {
-    pub(super) name: String,
-    pub(super) ty: ModType,
-    pub(super) value: f64,
-    pub(super) source: u32,
+pub(crate) struct Row {
+    pub(crate) name: String,
+    pub(crate) ty: ModType,
+    pub(crate) value: f64,
+    pub(crate) source: u32,
+    pub(crate) own: Option<Box<Modifier>>,
+    /// What PoB calls the source of a modifier that no item, passive or skill gives.
+    pub(crate) cause: Option<&'static str>,
 }
 
 struct ShownRow {
@@ -188,7 +196,7 @@ fn shown_rows(table: &Value) -> Option<Vec<ShownRow>> {
 
 /// The engine numbers passives and jewels it reads a second time from these starts, and the ranges overlap.
 const PASSIVE_STARTS: [u32; 3] = [200_000, 205_000, 210_000];
-const JEWEL_START: u32 = 270_000;
+pub(crate) const JEWEL_START: u32 = 270_000;
 
 fn leads_to(source: u32, origin: Origin) -> bool {
     match (source, origin) {
@@ -202,11 +210,11 @@ fn leads_to(source: u32, origin: Origin) -> bool {
     }
 }
 
-fn is_item(source: u32) -> bool {
+pub(crate) fn is_item(source: u32) -> bool {
     (100_000..200_000).contains(&source)
 }
 
-pub(super) fn is_skill(source: u32) -> bool {
+pub(crate) fn is_skill(source: u32) -> bool {
     (300_000..450_000).contains(&source)
 }
 
@@ -214,12 +222,12 @@ pub(crate) fn is_passive(source: u32) -> bool {
     (1..100_000).contains(&source) || (200_000..300_000).contains(&source)
 }
 
-pub(super) struct Lists<'a> {
-    pub(super) engine: &'a ReduxEngine,
-    pub(super) build: &'a Build,
-    pub(super) base: &'a CalcedBase,
-    pub(super) actor: &'a ActorOutputs,
-    pub(super) of_minion: bool,
+pub(crate) struct Lists<'a> {
+    pub(crate) engine: &'a ReduxEngine,
+    pub(crate) build: &'a Build,
+    pub(crate) base: &'a CalcedBase,
+    pub(crate) actor: &'a ActorOutputs,
+    pub(crate) of_minion: bool,
 }
 
 /// How PoB looks up modifiers for damage over time.
@@ -265,7 +273,7 @@ fn over_time(hit: &EvalContext, cfg: &str, skill: &SkillInput) -> Option<EvalCon
 
 impl Lists<'_> {
     /// `None` when the engine does not read one of the modifiers.
-    pub(super) fn rows(&self, source: &CalcSource) -> Option<Vec<Row>> {
+    pub(crate) fn rows(&self, source: &CalcSource) -> Option<Vec<Row>> {
         if source.actor.as_deref().is_some_and(|actor| actor != "player" || self.of_minion) {
             return None;
         }
@@ -303,24 +311,26 @@ impl Lists<'_> {
         let mut rows = Vec::new();
         for (name, stat) in read {
             for &ty in types {
-                let mut add = |value: f64, source: u32| rows.push(Row { name: name.clone(), ty, value, source });
-                store.for_each_matching(stat, ty, context, |value, from| {
+                store.each_modifier(stat, ty, context, |own, value| {
+                    let from = own.source_id;
                     if value != 0.0 && counts_for(name, from) && (of_skill || !SKILL_SOURCES.contains(&from)) {
-                        add(value, from);
+                        rows.push(Row { name: name.clone(), ty, value, source: from, own: Some(Box::new(own.clone())), cause: None });
                     }
                 });
+                let mut add = |value: f64, cause: &'static str| rows.push(Row { name: name.clone(), ty, value, source: 0, own: None, cause: Some(cause) });
                 let mut has_inherent = false;
                 // A bonus of hits is not told apart from one of damage over time.
                 for bonus in bonuses.iter().filter(|_| over_time.is_none()) {
                     if bonus.stat == stat && bonus.ty == ty && (of_skill || bonus.scope == BonusScope::Character) {
                         has_inherent = true;
-                        add(bonus.value, 0);
+                        add(bonus.value, bonus.source);
                     }
                 }
                 if ty == ModType::Base {
                     let start = if has_inherent { None } else { self.starting_value(name) };
-                    let level = self.added_by_level(name).into_iter().flatten();
-                    start.into_iter().chain(level).filter(|value| *value != 0.0).for_each(|value| add(value, 0));
+                    let causes = ["Base", if name == "Accuracy" { "Dexterity" } else { "Base" }];
+                    let level = self.added_by_level(name).into_iter().flatten().zip(causes);
+                    start.map(|value| (value, "Base")).into_iter().chain(level).filter(|(value, _)| *value != 0.0).for_each(|(value, cause)| add(value, cause));
                 }
             }
         }
@@ -478,7 +488,7 @@ mod tests {
     use super::*;
 
     fn row(ty: ModType, value: f64, source: u32) -> Row {
-        Row { name: "CritChance".into(), ty, value, source }
+        Row { name: "CritChance".into(), ty, value, source, own: None, cause: None }
     }
 
     #[test]

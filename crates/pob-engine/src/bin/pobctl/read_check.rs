@@ -161,7 +161,10 @@ fn check<'a>(
                 theirs["generation"] = session.generation.into();
             }
             let started = Instant::now();
-            let ours = answer(native, &session, method, &params);
+            let mut ours = answer(native, &session, method, &params);
+            if method.ends_with("_breakdown") {
+                theirs.iter_mut().chain(ours.iter_mut().flatten()).for_each(crate::sort_table_rows);
+            }
             let native_ms = started.elapsed().as_secs_f64() * 1000.0;
             let mut found = Vec::new();
             let both = keep.map(|_| json!({ "params": params, "pob": theirs.as_ref().ok(), "native": ours.as_ref().and_then(|own| own.as_ref().ok()) }));
@@ -380,6 +383,19 @@ fn cases(method: &str, build: &Build, native: &ReduxEngine, file: &Path) -> Vec<
                 calls.extend(ids.iter().skip(start % 90).step_by(90).map(|id| json!({ "gemId": id, "groupIndex": main + 1, "compare": true })));
             }
             calls
+        }
+        "calc_cell_breakdown" => {
+            let tab = answer(native, &Session::default(), "calc_sections", &json!({})).and_then(|own| own.ok()).unwrap_or_default();
+            crate::shown_cells(&tab, &Value::Null).into_iter().map(|(_, params)| params).collect()
+        }
+        "sidebar_breakdown" | "stat_breakdown" => {
+            let sidebar = answer(native, &Session::default(), "get_sidebar", &json!({})).and_then(|own| own.ok()).unwrap_or_default();
+            let lines = crate::explained_lines(&sidebar).into_iter().map(|(_, params)| params);
+            let of_stat = |params: Value| {
+                let row = &sidebar["rows"][params["rowIndex"].as_u64().unwrap_or(1) as usize - 1];
+                json!({ "stat": row["stat"], "actor": row["actor"] })
+            };
+            if method == "stat_breakdown" { lines.map(of_stat).collect() } else { lines.collect() }
         }
         "code_game" => {
             let xml = std::fs::read_to_string(file).unwrap_or_default();

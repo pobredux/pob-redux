@@ -325,14 +325,14 @@ impl<'a> Panel<'a> {
                 }
                 let raw = row.child.is_none().then_some(value).filter(|own| own.is_finite());
                 let breakdown = self.breakdown(row, name, minion);
-                let is_open = breakdown.is_some() || row.lists_mods;
+                let is_open = breakdown.is_some() || row.mod_names.is_some();
                 out.put(16, label(colour), Some(text), json!({ "stat": name, "actor": actor, "value": raw, "breakdown": breakdown, "hasBreakdown": is_open }));
             }
             self.warn(out, row, value, &stat);
         }
     }
 
-    fn breakdown(&self, row: &DisplayStat, name: &str, minion: bool) -> Option<String> {
+    pub(super) fn breakdown(&self, row: &DisplayStat, name: &str, minion: bool) -> Option<String> {
         let actor = if minion { "minion." } else { "" };
         let game = if self.game == Game::Poe1 { NOT_EXPLAINED_POE1 } else { NOT_EXPLAINED_POE2 };
         let is_plain = |list: &[&str]| list.iter().any(|own| own.strip_prefix(actor) == Some(name));
@@ -605,7 +605,7 @@ fn build_warnings(read: &Read) -> Result<Value> {
     Ok(json!({ "warnings": warnings, "mainSkillDisabled": main.and_then(|own| own.why_disabled) }))
 }
 
-fn get_sidebar(read: &Read) -> Result<Value> {
+pub(super) fn get_sidebar(read: &Read) -> Result<Value> {
     let build = read.settled();
     let panel = Panel::new(read, &build)?;
     let mut out = Rows::default();

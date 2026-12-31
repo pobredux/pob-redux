@@ -19,8 +19,8 @@ pub(super) const ATTRIBUTES: [&str; 3] = ["Str", "Dex", "Int"];
 
 #[derive(Clone)]
 enum Asks {
-    Item { name: String, slot: String },
-    Gem { name: String, level: u32 },
+    Item { name: String, slot: String, colour: String },
+    Gem { name: String, level: u32, quality: u32, colour: u8 },
     Supports(usize),
 }
 
@@ -65,8 +65,8 @@ impl Highest {
 
     fn row(&self, have: f64) -> Value {
         let from = self.by.as_ref().map(|by| match by {
-            Asks::Item { name, slot } => format!("item {name} ({slot})"),
-            Asks::Gem { name, level } => format!("gem {name} {level}"),
+            Asks::Item { name, slot, .. } => format!("item {name} ({slot})"),
+            Asks::Gem { name, level, .. } => format!("gem {name} {level}"),
             Asks::Supports(count) => format!("{count} {} support gems (5 each, one shared source)", self.attribute),
         });
         json!({ "need": self.need, "have": have, "met": have >= self.need, "from": from })
@@ -80,7 +80,7 @@ impl ShownGroup<'_> {
         gems.filter_map(|(_, (_, gem, own))| {
             let listed = own.listed?;
             Some(Asking {
-                by: Asks::Gem { name: own.name.clone(), level: gem.level },
+                by: Asks::Gem { name: own.name.clone(), level: gem.level, quality: gem.quality, colour: own.effect.map_or(0, |effect| effect.color) },
                 needs: listed.needed_attributes(read, gem.level),
                 is_weapon: false,
                 is_melee: listed.row.tags.iter().any(|tag| tag == "melee"),
@@ -93,6 +93,7 @@ impl ShownGroup<'_> {
 impl<'a> Read<'a> {
     fn asked_by_items(&self, build: &Build, stonefist: bool) -> Result<Vec<Asking>> {
         let data = self.item_data()?;
+        let colours = &self.engine.words().sidebar()?.colours;
         let mut worn: Vec<_> = build.equipped_items().into_iter().map(|(slot, item)| (used_slot(slot), item)).collect();
         worn.sort_by_key(|(slot, _)| WORN_ORDER.iter().position(|own| own == slot).unwrap_or(WORN_ORDER.len()));
         let mut out = Vec::new();
@@ -102,7 +103,7 @@ impl<'a> Read<'a> {
             let needs = &item.requirements;
             let is_weapon = base.has("weapon");
             out.push(Asking {
-                by: Asks::Item { name: item.name.clone(), slot: slot.to_string() },
+                by: Asks::Item { name: item.name.clone(), slot: slot.to_string(), colour: colours.get(&item.rarity).cloned().unwrap_or_default() },
                 needs: [needs.str_mod, needs.dex_mod, needs.int_mod],
                 is_weapon,
                 is_melee: is_weapon && data.rest.get("weaponTypes").get(&base.kind).get("melee").truthy(),
@@ -126,6 +127,41 @@ impl<'a> Read<'a> {
             }
         }
         Ok(out)
+    }
+
+    /// What asks for an attribute, and how much of it.
+    pub(super) fn need_rows(&self, build: &Build, numbers: &Numbers, attribute: &str) -> Result<Vec<Value>> {
+        let words = self.engine.words().sidebar()?;
+        let colour = |name: &str| words.colours.get(name).map_or("", String::as_str);
+        let Some(place) = ATTRIBUTES.iter().position(|own| *own == attribute) else { return Ok(Vec::new()) };
+        let long = ["Strength", "Dexterity", "Intelligence"];
+        let poe2 = self.is_poe2();
+        let mut asked = self.asked_by_items(build, poe2 && numbers.flag("WayOfTheStonefist"))?;
+        asked.extend(self.asked_by_gems(build)?);
+        let everything = numbers.scaled(&["GlobalAttributeRequirements"]);
+        let scale = |own: &Asking| match (&own.by, poe2) {
+            (_, false) => everything,
+            (Asks::Supports(_), _) => 1.0,
+            (Asks::Gem { .. }, _) => numbers.scaled(&["GlobalAttributeRequirements", "GlobalGemAttributeRequirements"]),
+            (Asks::Item { .. }, _) if own.is_weapon => numbers.scaled(&["GlobalAttributeRequirements", "GlobalItemAttributeRequirements", "GlobalWeaponAttributeRequirements"]),
+            _ => numbers.scaled(&["GlobalAttributeRequirements", "GlobalItemAttributeRequirements"]),
+        };
+        let have = numbers.stat(attribute);
+        let mut rows: Vec<(f64, Value)> = asked.iter().filter(|own| own.needs[place] > 0.0).map(|own| {
+            let need = (own.needs[place] * scale(own)).floor();
+            let (source, name) = match &own.by {
+                Asks::Item { name, colour, .. } => ("Item", format!("{colour}{name}")),
+                Asks::Gem { name, level, quality, colour: kind } => {
+                    let kind = usize::from(*kind).checked_sub(1).and_then(|at| long.get(at)).map_or("NORMAL".to_string(), |own| own.to_uppercase());
+                    ("Gem", format!("{}{name} ^7{level}/{quality}", colour(&kind)))
+                }
+                Asks::Supports(count) => ("Support Gems", format!("{count} {}{} Support Gems", colour(&long[place].to_uppercase()), long[place])),
+            };
+            let shown = if need > have { format!("{}{need}", colour("NEGATIVE")) } else { need.to_string() };
+            (need, json!({ "req": shown, "source": source, "sourceName": name }))
+        }).collect();
+        rows.sort_by(|a, b| b.0.total_cmp(&a.0));
+        Ok(rows.into_iter().map(|(_, row)| row).collect())
     }
 
     /// The highest need for each attribute; needs do not add up.

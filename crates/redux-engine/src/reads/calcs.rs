@@ -11,12 +11,13 @@ use super::sidebar::Panel;
 use super::{wrong, Answer, Read};
 use crate::bridge::calcs::CellTexts;
 use crate::derived::CalcsTabNumbers;
+use crate::outputs::CalcedView;
 
 pub(super) const METHODS: &[(&str, Answer)] = &[("calc_sections", calc_sections)];
 
 const SERVER_TICK_RATE: f64 = 1.0 / 0.033;
 
-struct Tab<'a> {
+pub(super) struct Tab<'a> {
     panel: Panel<'a>,
     build: Build,
 }
@@ -27,10 +28,30 @@ impl<'a> Tab<'a> {
             CalcsTab::Own(own) => *own,
             _ => read.build.clone(),
         };
+        Self::of(read, build)
+    }
+
+    pub(super) fn of(read: &Read<'a>, build: Build) -> Result<Self> {
         Ok(Self { panel: Panel::new(read, &build)?, build })
     }
 
-    fn flags(&self) -> FxHashSet<String> {
+    pub(super) fn view(&self) -> &CalcedView {
+        self.panel.view()
+    }
+
+    /// The supports of the main skill, in the order the engine numbers them.
+    pub(super) fn supports(&self, read: &Read) -> Vec<String> {
+        let place = self.build.main_group_index();
+        let Some(group) = self.build.active_skill_set_ref().and_then(|set| set.groups.get(place)) else { return Vec::new() };
+        let own = read.shown_skills(&self.build, place, group);
+        own.get(group.main_active_skill.max(1) as usize - 1).map(|own| own.supports.iter().map(ToString::to_string).collect()).unwrap_or_default()
+    }
+
+    pub(super) fn number(&self, name: &str) -> Option<f64> {
+        if let Answered::Number(own) = self.panel.number(false, name) { Some(own) } else { None }
+    }
+
+    pub(super) fn flags(&self) -> FxHashSet<String> {
         let view = self.panel.view();
         let skill = &view.base.skill;
         let mut flags = self.panel.flags().clone();
@@ -102,7 +123,7 @@ impl Tab<'_> {
     }
 }
 
-fn shows(gate: &CalcGate, flags: &FxHashSet<String>, number: &dyn Fn(&str) -> Option<f64>) -> bool {
+pub(super) fn shows(gate: &CalcGate, flags: &FxHashSet<String>, number: &dyn Fn(&str) -> Option<f64>) -> bool {
     gate.flags.iter().chain(&gate.player_flag).all(|flag| flags.contains(flag))
         && !gate.not_flags.iter().any(|flag| flags.contains(flag))
         && gate.skill_data.is_none()

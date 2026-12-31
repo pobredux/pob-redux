@@ -16,15 +16,15 @@ pub(super) fn enemy_rows(lists: &Lists, names: &[String], types: &[ModType], con
         if let Some(stat) = first.filter(|stat| !read.contains(stat)) {
             read.push(stat);
             for &ty in types {
-                store.for_each_matching(stat, ty, context, |value, source| {
+                store.each_modifier(stat, ty, context, |own, value| {
                     if value != 0.0 {
-                        rows.push(Row { name: name.clone(), ty, value, source });
+                        rows.push(Row { name: name.clone(), ty, value, source: own.source_id, own: Some(Box::new(own.clone())), cause: None });
                     }
                 });
             }
         }
-        let given = given(lists, name, context).into_iter().filter(|(ty, value)| *value != 0.0 && types.contains(ty));
-        rows.extend(given.map(|(ty, value)| Row { name: name.clone(), ty, value, source: 0 }));
+        let given = given(lists, name, context).into_iter().filter(|(ty, value, _)| *value != 0.0 && types.contains(ty));
+        rows.extend(given.map(|(ty, value, cause)| Row { name: name.clone(), ty, value, source: 0, own: None, cause: Some(cause) }));
         let element = name.strip_suffix("Resist").filter(|_| types.contains(&ModType::Base));
         if let Some(value) = element.and_then(|element| lists.actor.get(&format!("StepEnemy{element}Exposure"))).filter(|value| *value != 0.0) {
             let element = element.unwrap_or_default();
@@ -33,7 +33,7 @@ pub(super) fn enemy_rows(lists: &Lists, names: &[String], types: &[ModType], con
                 Some(2.0) => inflicted_by(lists, element, context),
                 _ => 0,
             };
-            rows.push(Row { name: name.clone(), ty: ModType::Base, value, source });
+            rows.push(Row { name: name.clone(), ty: ModType::Base, value, source, own: None, cause: None });
         }
     }
     rows
@@ -71,45 +71,45 @@ fn own_stats(lists: &Lists, name: &str) -> Vec<StatId> {
     }
 }
 
-fn given(lists: &Lists, name: &str, context: &EvalContext) -> Vec<(ModType, f64)> {
+fn given(lists: &Lists, name: &str, context: &EvalContext) -> Vec<(ModType, f64, &'static str)> {
     let enemy = &lists.base.enemy;
     let poe2 = lists.base.game == Game::Poe2;
     let from = |cause: &str| lists.actor.get(&format!("StepEnemy{cause}")).unwrap_or(0.0);
     let hits_with = |flag: ModFlags| context.flags.contains(flag);
     let maddened = if lists.base.combat.enemy_malignant_madness { -10.0 } else { 0.0 };
-    let base = |value: f64| vec![(ModType::Base, value)];
+    let base = |value: f64| vec![(ModType::Base, value, "EnemyConfig")];
     match name {
         "FireResist" => base(enemy.fire_resist),
         "ColdResist" => base(enemy.cold_resist),
         "LightningResist" => base(enemy.lightning_resist),
         "ChaosResist" => base(enemy.chaos_resist),
-        "ElementalResist" => base(-from("Scorch")),
-        "Armour" => base(enemy.armour),
-        "Accuracy" => vec![(ModType::Base, enemy.accuracy), (ModType::More, from("Blind"))],
-        "Evasion" => vec![(ModType::Base, enemy.evasion), (ModType::More, from("Blind"))],
-        "ActionSpeed" => vec![(ModType::Inc, -from("ChillSlow")), (ModType::Inc, -from("FreezeSlow")), (ModType::Inc, maddened)],
-        "ColdDamageTaken" if !poe2 => vec![(ModType::Inc, from("ChillCold"))],
-        "DamageTakenOverTime" if poe2 => vec![(ModType::Inc, from("Wither"))],
-        "ChaosDamageTaken" if !poe2 => vec![(ModType::Inc, from("Wither"))],
-        "CurseEffectOnSelf" if poe2 && enemy.is_boss => vec![(ModType::More, -50.0)],
+        "ElementalResist" => vec![(ModType::Base, -from("Scorch"), "Scorch")],
+        "Armour" => vec![(ModType::Base, enemy.armour, "Base")],
+        "Accuracy" => vec![(ModType::Base, enemy.accuracy, "Base"), (ModType::More, from("Blind"), "Blind")],
+        "Evasion" => vec![(ModType::Base, enemy.evasion, "Base"), (ModType::More, from("Blind"), "Blind")],
+        "ActionSpeed" => vec![(ModType::Inc, -from("ChillSlow"), "Chill"), (ModType::Inc, -from("FreezeSlow"), "Freeze"), (ModType::Inc, maddened, "Malignant Madness")],
+        "ColdDamageTaken" if !poe2 => vec![(ModType::Inc, from("ChillCold"), "Chill")],
+        "DamageTakenOverTime" if poe2 => vec![(ModType::Inc, from("Wither"), "Withered")],
+        "ChaosDamageTaken" if !poe2 => vec![(ModType::Inc, from("Wither"), "Withered")],
+        "CurseEffectOnSelf" if poe2 && enemy.is_boss => vec![(ModType::More, -50.0, "Unique")],
         "PoiseThreshold" if enemy.is_boss => {
             let of_boss = (enemy.poise_threshold_more / 6.0 - 1.0) * 100.0;
-            vec![(ModType::More, 500.0), (ModType::More, of_boss)]
+            vec![(ModType::More, 500.0, "Unique"), (ModType::More, of_boss, "Boss")]
         }
         "Damage" => vec![
-            (ModType::Inc, -from("Malediction")),
-            (ModType::Inc, if poe2 { -from("Intimidate") } else { 0.0 }),
-            (ModType::More, -from("Debilitate")),
-            (ModType::More, -from("Sap")),
-            (ModType::More, maddened),
+            (ModType::Inc, -from("Malediction"), "Malediction"),
+            (ModType::Inc, if poe2 { -from("Intimidate") } else { 0.0 }, "Intimidate"),
+            (ModType::More, -from("Debilitate"), "Debilitate"),
+            (ModType::More, -from("Sap"), "Sap"),
+            (ModType::More, maddened, "Malignant Madness"),
         ],
         "DamageTaken" => vec![
-            (ModType::Inc, from("Shock")),
-            (ModType::Inc, from("Malediction")),
-            (ModType::Inc, from("Consecrated")),
-            (ModType::Inc, if poe2 || hits_with(ModFlags::ATTACK) { from("Intimidate") } else { 0.0 }),
-            (ModType::Inc, if hits_with(ModFlags::SPELL) { from("Unnerve") } else { 0.0 }),
-            (ModType::More, from("OpenWeakness")),
+            (ModType::Inc, from("Shock"), "Shock"),
+            (ModType::Inc, from("Malediction"), "Malediction"),
+            (ModType::Inc, from("Consecrated"), "Consecrated Ground"),
+            (ModType::Inc, if poe2 || hits_with(ModFlags::ATTACK) { from("Intimidate") } else { 0.0 }, "Intimidate"),
+            (ModType::Inc, if hits_with(ModFlags::SPELL) { from("Unnerve") } else { 0.0 }, "Unnerve"),
+            (ModType::More, from("OpenWeakness"), "Open Weakness"),
         ],
         _ => Vec::new(),
     }

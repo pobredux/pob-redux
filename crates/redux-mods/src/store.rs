@@ -479,6 +479,14 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
     where
         F: FnMut(f64, u32),
     {
+        self.each_modifier(stat, ty, ctx, |m, value| f(value, m.source_id));
+    }
+
+    #[inline]
+    pub fn each_modifier<F>(&self, stat: StatId, ty: ModType, ctx: &EvalContext, mut f: F)
+    where
+        F: FnMut(&Modifier, f64),
+    {
         let mut totals: SmallVec<[(u32, f64); 2]> = SmallVec::new();
         let mut within_shared_limit = |m: &Modifier, v: f64| {
             let shared = m.tags.iter().find_map(|tag| match *tag {
@@ -498,14 +506,14 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         for m in self.base.slice(stat) {
             if m.ty == ty {
                 if let Some(v) = Self::eval_mod(m, ctx) {
-                    f(within_shared_limit(m, v), m.source_id);
+                    f(m, within_shared_limit(m, v));
                 }
             }
         }
         for m in self.overlay {
             if m.stat == stat && m.ty == ty {
                 if let Some(v) = Self::eval_mod(m, ctx) {
-                    f(within_shared_limit(m, v), m.source_id);
+                    f(m, within_shared_limit(m, v));
                 }
             }
         }
