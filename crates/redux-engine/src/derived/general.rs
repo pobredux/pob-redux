@@ -129,10 +129,14 @@ const WARD: Regenerated = Regenerated {
 
 fn regeneration(c: &Character, game: Game, of: &Regenerated, [pool, inherent]: [f64; 2], out: &mut Found) {
     let name = of.name;
-    let from_elsewhere = c.flag("ManaRegenerationRecoversWard") || c.base("LifeFlaskRecoveryAppliesToWard") != 0.0;
-    if name == "Ward" && from_elsewhere {
-        return;
-    }
+    let from_flask = if name == "Ward" { c.base("LifeFlaskRecoveryAppliesToWard") / 100.0 * c.known("StepLifeFlaskRate") } else { 0.0 };
+    let from_mana = if name == "Ward" && c.flag("ManaRegenerationRecoversWard") {
+        let steps = ["StepManaRegenBase", "StepManaRegenIncreased", "StepManaRegenMore"].map(|step| c.known.get(step));
+        steps.into_iter().try_fold(1.0, |rate, step| Some(rate * step?))
+    } else {
+        Some(0.0)
+    };
+    let Some(from_mana) = from_mana else { return };
     let part = |part: &str| format!("{name}{part}");
     let regen = part("Regen");
     let recovers = c.scale(&[&part("RecoveryRate")]);
@@ -144,7 +148,7 @@ fn regeneration(c: &Character, game: Game, of: &Regenerated, [pool, inherent]: [
     let rate_after = if game == Game::Poe1 { recovers } else { 1.0 };
     let rate = tenths(base * increased * more * rate_after);
     let degen = (c.base(&part("Degen")) + pool * c.base(&part("DegenPercent")) / 100.0).max(0.0) * c.scale(&[&part("Degen")]);
-    let recovery = (c.base(&part("Recovery")) + rate * c.base(&part("RecoveryPerRegen"))) * recovers;
+    let recovery = (c.base(&part("Recovery")) + from_mana + from_flask + rate * c.base(&part("RecoveryPerRegen"))) * recovers;
     let total = rate - degen + recovery;
     out.push((of.recovery, total));
     out.push((of.percent, if pool > 0.0 { tenths(total / pool * 100.0) } else { 0.0 }));

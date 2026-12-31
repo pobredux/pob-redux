@@ -146,7 +146,7 @@ pub(super) fn costs(read: &Character, base: &CalcedBase, out: &CalcOutput, uses:
     if uses <= 0.0 {
         return found;
     }
-    let shield_pays = read.flag("EnergyShieldProtectsMana");
+    let shield_pays = poe1 && read.flag("EnergyShieldProtectsMana");
     let get = |found: &[(&'static str, f64)], name: &str| found.iter().find(|(known, _)| *known == name).map(|(_, cost)| *cost);
     for resource in RESOURCES.iter().filter(|resource| resource.upfront) {
         let (Some(cost), Some(own)) = (get(&found, resource.cost), resource.per_second) else { continue };

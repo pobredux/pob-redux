@@ -1,5 +1,7 @@
 //! Trees that come from another tree version or from a link.
 
+use std::collections::BTreeMap;
+
 use redux_core::{NodeKind, PassiveSpec, PassiveTree, Result};
 use serde_json::Value;
 
@@ -37,6 +39,16 @@ fn converted(old: &PassiveSpec, from: &PassiveTree, to: &PassiveTree, version: &
     spec
 }
 
+/// A choice that a list of passives does not name follows from the passives that need it.
+fn restore_choices(spec: &mut PassiveSpec, tree: &PassiveTree) {
+    let needed = spec.allocated.iter().filter_map(|id| tree.node_by_id(*id)?.variant_of).filter_map(|(id, effect)| Some((id, effect?)));
+    let mut found: BTreeMap<u32, Option<u32>> = BTreeMap::new();
+    for (id, effect) in needed.filter(|(id, _)| spec.allocated.contains(id) && !spec.variant_overrides.contains_key(id)) {
+        found.entry(id).and_modify(|own| *own = own.filter(|own| *own == effect)).or_insert(Some(effect));
+    }
+    spec.variant_overrides.extend(found.into_iter().filter_map(|(id, effect)| Some((id, effect?))));
+}
+
 /// Drops passives that the tree lacks and starts that belong to another class, and adds the own ones.
 pub(super) fn settle_starts(spec: &mut PassiveSpec, tree: &PassiveTree) {
     let stays = |id: &u32| match tree.node_by_id(*id) {
@@ -51,6 +63,7 @@ pub(super) fn settle_starts(spec: &mut PassiveSpec, tree: &PassiveTree) {
     let second = tree.secondary_ascendancies.iter().find(|own| Some(own.id) == spec.secondary_ascend_class_id);
     let keys = own.map(|own| own.replaces.as_ref().unwrap_or(&own.key)).into_iter().chain(second.map(|own| &own.key));
     spec.allocated.extend(keys.filter_map(|key| super::tree::ascendancy_start(tree, key)));
+    restore_choices(spec, tree);
 }
 
 fn convert_tree(session: &mut Session, params: &Value) -> Result<Value> {

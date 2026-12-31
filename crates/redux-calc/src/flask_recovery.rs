@@ -84,6 +84,7 @@ struct Kind {
     instant: StatId,
 }
 
+/// What flasks recover without end, and the life among it that other pools take a share of.
 pub(crate) fn from_flasks(
     flasks: &[RecoveryFlask],
     store: &LayeredModStore<'_, '_>,
@@ -91,10 +92,10 @@ pub(crate) fn from_flasks(
     game: Game,
     ctx: &EvalContext,
     low_life: bool,
-) -> Pools {
+) -> (Pools, f64) {
     let mut total = Pools { mana: 0.0, life: 0.0, energy_shield: 0.0 };
     if flasks.is_empty() {
-        return total;
+        return (total, 0.0);
     }
     let sum = |ty: ModType, stat: StatId| store.sum(ty, stat, ctx, &mut NoopBreakdown);
     let more = |stat: StatId| store.more(stat, ctx, &mut NoopBreakdown);
@@ -160,5 +161,5 @@ pub(crate) fn from_flasks(
         total.life += strongest(false, 1.0);
     }
     total.life += strongest(false, sum(ModType::Base, s.mana_flask_pct_to_life) / 100.0);
-    total
+    (total, strongest(true, 1.0))
 }

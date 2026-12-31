@@ -546,7 +546,8 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     c.flag("showAverage", skill.show_average);
     let one_hand = hands.iter().flatten().count() < 2;
     if one_hand {
-        for (dps, duration, whole) in [("BleedDPS", "BleedDuration", "BleedDamage"), ("IgniteDPS", "IgniteDuration", "IgniteDamage")] {
+        let poison = (base.game == Game::Poe2).then_some(("PoisonDPS", "PoisonDuration", "PoisonDamage"));
+        for (dps, duration, whole) in [("BleedDPS", "BleedDuration", "BleedDamage"), ("IgniteDPS", "IgniteDuration", "IgniteDamage")].into_iter().chain(poison) {
             if let (Some(dps), Some(duration)) = (c.values.get(dps).copied(), read.known.get(duration)) {
                 c.put(whole, dps * duration);
             }

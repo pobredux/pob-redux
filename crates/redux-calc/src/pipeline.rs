@@ -3261,7 +3261,10 @@ fn calculate_hand<B: BreakdownSink>(
     }
     let regen_ctx = EvalContext { flags: ModFlags::empty(), keyword_flags: redux_mods::KeywordFlags::empty(), ..ctx.clone() };
     let low_life = ctx.condition(conds.low_life);
-    let from_flasks = crate::flask_recovery::from_flasks(&base.recovery_flasks, &store, &s, base.game, &regen_ctx, low_life);
+    let (from_flasks, from_life_flask) = crate::flask_recovery::from_flasks(&base.recovery_flasks, &store, &s, base.game, &regen_ctx, low_life);
+    if B::RECORDS {
+        sink.outputs([("StepLifeFlaskRate", from_life_flask)]);
+    }
     let recoverable = [Pools { mana, life, energy_shield }, from_flasks];
     let [recovery, regeneration] = net_recovery(&store, &s, base.game, &regen_ctx, recoverable, regen_bonus, sink);
     let can_be_blocked = !skill.no_hit_damage || skill.deals_no_damage;
@@ -3360,6 +3363,9 @@ fn calculate_hand<B: BreakdownSink>(
     } else if let Some(time) = rule.as_ref().and_then(|rule| rule.hit_time) {
         1.0 / time
     } else if let Some(cadence) = skill.cadence {
+        if let (true, HitCadence::Casts(casts)) = (B::RECORDS && base.game == Game::Poe2, cadence) {
+            sink.outputs([("StepChannelTime", (casts / raw_speed.max(1e-9)).max(skill.min_channel_time))]);
+        }
         match cadence {
             HitCadence::Fixed(time) => 1.0 / time,
             HitCadence::FasterPer100Mana(time, inc) => (1.0 + inc * (mana / 100.0).floor() / 100.0) / time,
@@ -3373,15 +3379,9 @@ fn calculate_hand<B: BreakdownSink>(
             HitCadence::Casts(casts)
                 if base.game == Game::Poe2 && skill.is_channeled && !skill.is_triggered && speed < raw_speed =>
             {
-                if B::RECORDS {
-                    sink.outputs([("StepChannelTime", (casts / raw_speed.max(1e-9)).max(skill.min_channel_time))]);
-                }
                 1.0 / (casts / raw_speed.max(1e-9)).max(skill.min_channel_time).max(use_interval)
             }
             HitCadence::Casts(casts) if skill.min_channel_time > 0.0 => {
-                if B::RECORDS {
-                    sink.outputs([("StepChannelTime", (casts / speed.max(1e-9)).max(skill.min_channel_time))]);
-                }
                 1.0 / (casts / speed.max(1e-9)).max(skill.min_channel_time)
             }
             HitCadence::Casts(casts) if base.game == Game::Poe1 && use_interval > 0.0 => {
@@ -3410,7 +3410,11 @@ fn calculate_hand<B: BreakdownSink>(
         let b_more = store.more(s.brand_activation_freq, &ctx, sink);
         ((1.0 / skill.brand_base_freq) * (1.0 + b_inc / 100.0).max(0.05) * b_more).max(0.05)
     } else if skill.min_channel_time > 0.0 && skill.is_channeled && !(skill.has_own_channel_time && skill.no_hit_damage) {
-        1.0 / skill.min_channel_time.max(1.0 / speed.max(0.05))
+        let time = skill.min_channel_time.max(1.0 / speed.max(0.05));
+        if B::RECORDS && base.game == Game::Poe2 && skill.has_own_channel_time {
+            sink.outputs([("StepChannelTime", time)]);
+        }
+        1.0 / time
     } else if skill.no_use_time {
         0.0
     } else {
