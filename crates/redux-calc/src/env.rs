@@ -1371,7 +1371,7 @@ impl CalcedBase {
                         using_two_handed = true;
                     } else if cls == "Wand" {
                         using_wand = true;
-                    } else if cls.starts_with("Two Hand") || cls == "Crossbow" {
+                    } else if crate::gear_state::is_two_handed(build.game, cls) {
                         using_two_handed = true;
                     }
                 }
