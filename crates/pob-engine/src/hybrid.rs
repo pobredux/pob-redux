@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use redux_core::{parse_build_xml, Game};
 pub use redux_engine::bridge::scores_stat;
-use redux_engine::bridge::{self, Handler};
+use redux_engine::bridge::{self, guard, Handler};
 use redux_engine::ReduxEngine;
 use serde_json::{json, Value};
 
@@ -132,7 +132,7 @@ impl Hybrid {
             }),
             Handler::Overlay(_) => {
                 let answer = pob(method, &for_overlay(method, params))?;
-                self.native(&engine, handler, params, Some(answer.clone()), &pob).or_else(|e| {
+                self.native(&engine, handler, params, Some(answer.clone()), &pob).map(|native| settled(method, answer.clone(), &native)).or_else(|e| {
                     log::warn!("native {method} failed, PoB answers: {e}");
                     Ok(answer)
                 })
@@ -211,6 +211,15 @@ impl Hybrid {
             }
         }
     }
+}
+
+/// PoB has calculated these answers already, so its number is shown wherever the two differ.
+fn settled(method: &str, pob: Value, native: &Value) -> Value {
+    let (shown, found) = guard::settle(pob, native);
+    if !found.is_empty() {
+        log::info!("PoB's numbers shown for {method}, {}", guard::summary(&found));
+    }
+    shown
 }
 
 fn for_overlay(method: &str, params: &Value) -> Value {

@@ -184,6 +184,9 @@ enum Cmd {
         /// Settle each difference with the answer PoB writes after really making the change.
         #[arg(long)]
         real: bool,
+        /// Compare what the app shows, where PoB has the last word on numbers it has calculated itself.
+        #[arg(long)]
+        shown: bool,
         /// Have PoB calculate every change, and list the stats that were answered otherwise without asking it.
         #[arg(long)]
         audit: bool,
@@ -706,6 +709,7 @@ struct NativeCheckOpts {
     left: Option<PathBuf>,
     items: Option<String>,
     real: bool,
+    shown: bool,
     audit: bool,
 }
 
@@ -1040,7 +1044,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                             }
                         };
                         let t = Instant::now();
-                        let answer = native.call_strict(&o.method, &params, ask);
+                        let answer = if o.shown { native.call(&o.method, &params, ask) } else { native.call_strict(&o.method, &params, ask) };
                         row.both_ms += t.elapsed().as_secs_f64() * 1000.0;
                         match answer {
                             Ok(mut native) => {
@@ -1925,7 +1929,7 @@ fn main() {
             };
             Some(swap_check_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, left, items, real, audit } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, left, items, real, shown, audit } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1941,6 +1945,7 @@ fn main() {
                 left: left.clone(),
                 items: items.clone(),
                 real: *real,
+                shown: *shown,
                 audit: *audit,
             };
             Some(native_check_cmd(cfg, opts))
