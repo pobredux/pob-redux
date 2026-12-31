@@ -707,7 +707,7 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
     let native = engine.native().filter(|native| native.is_ready() && scores_stat(Some(stat), native.game()));
     let mut planned = None;
     if let Some(native) = native {
-        let known: HashMap<i64, &Value> = rows.iter().filter_map(|r| Some((node_id(r.get("id"))?, r.get("pathPower")?))).collect();
+        let known: HashMap<i64, f64> = rows.iter().filter_map(|r| Some((node_id(r.get("id"))?, r.get("pathPower")?.as_f64()?))).collect();
         planned = native_picks(engine, pool, native, stat, budget, candidates.clone(), &known)
             .inspect_err(|err| log::warn!("native point plan failed ({err}); PoB answers"))
             .ok();
@@ -822,7 +822,7 @@ fn pool_picks(pool: &EnginePool, stat: &str, budget: u32, candidates: Vec<i64>) 
 }
 
 /// `pool_picks` with one PoB worker allocating, finding the routes and confirming each pick, and the native engine scoring.
-/// `known` holds the gains of the checked scan, which the first round must repeat.
+/// `known` holds the gains per point of the checked scan, which the first round must repeat.
 fn native_picks(
     engine: &EngineHandle,
     pool: &EnginePool,
@@ -830,7 +830,7 @@ fn native_picks(
     stat: &str,
     budget: u32,
     candidates: Vec<i64>,
-    known: &HashMap<i64, &Value>,
+    known: &HashMap<i64, f64>,
 ) -> Result<Picks> {
     sync_from(engine, pool)?;
     let (workers, respawned) = pool.workers()?;
@@ -845,8 +845,12 @@ fn native_picks(
         let Value::Array(nodes) = scored["nodes"].take() else { return Ok(Vec::new()) };
         let first = gains.borrow().is_empty();
         let now: HashMap<i64, Value> = nodes.iter().filter_map(|n| Some((node_id(n.get("id"))?, n["p"].clone()))).collect();
-        if let Some((id, own)) = now.iter().find(|(id, own)| first && known.get(id).is_some_and(|pob| !same_gain(own, pob))) {
-            return Err(differs(*id, own, known[id]));
+        for node in nodes.iter().filter(|_| first) {
+            let Some((id, dist)) = node_id(node.get("id")).zip(node["dist"].as_f64()) else { continue };
+            let Some(pob) = known.get(&id).map(|per_point| Value::from(per_point * dist)) else { continue };
+            if !same_gain(&node["p"], &pob) {
+                return Err(differs(id, &node["p"], &pob));
+            }
         }
         gains.replace(now);
         Ok(nodes)
