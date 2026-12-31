@@ -147,12 +147,12 @@ fn without_thorns(xml: &str) -> String {
 }
 
 /// PoB lists the skills of the weapon set not in use, and of default attacks, only once another calculation reached them.
-fn unlisted(a: &mut Value, b: &mut Value) {
+fn unlisted(a: &mut Value, b: &mut Value, settled: bool) {
     let groups = |answer: &mut Value| answer.get_mut("socketGroups").and_then(Value::as_array_mut).map(std::mem::take);
     let (Some(mut left), Some(mut right)) = (groups(a), groups(b)) else { return };
     for (left, right) in left.iter_mut().zip(&mut right) {
         let none = |group: &Value| group["skills"].as_array().is_some_and(Vec::is_empty);
-        if none(left) != none(right) {
+        if none(left) != none(right) && !(settled && none(right)) {
             left["skills"] = Value::Null;
             right["skills"] = Value::Null;
         }
@@ -216,7 +216,7 @@ impl Trio {
         let followed = self.native.call(method, params, |m, p| self.ask(m, p));
         match (alone, followed) {
             (Ok(mut a), Ok(mut b)) => {
-                unlisted(&mut a, &mut b);
+                unlisted(&mut a, &mut b, false);
                 self.opened.set(method == "rollback" || self.opened.get() && matches!(method, "checkpoint" | "set_notes"));
                 differences(method, &a, &b, diffs);
             }
@@ -231,7 +231,7 @@ impl Trio {
             let a = self.alone.call(method, Value::Null)?.result;
             let params = if *method == "get_sidebar" { json!({ "native": true }) } else { Value::Null };
             let (mut a, mut b) = (settled(a), settled(self.ask(method, &params)?));
-            unlisted(&mut a, &mut b);
+            unlisted(&mut a, &mut b, !self.opened.get());
             differences(method, &a, &b, diffs);
         }
         self.native.call("get_sidebar", &Value::Null, |m, p| self.ask(m, p))?;
@@ -259,9 +259,7 @@ impl Trio {
             self.native.finish_calculation(|m, p| self.ask(m, p));
             whole = self.ask(method, &Value::Null)?;
             let (mut a, mut b) = (settled(a), settled(whole.clone()));
-            if self.opened.get() {
-                unlisted(&mut a, &mut b);
-            }
+            unlisted(&mut a, &mut b, !self.opened.get());
             differences(&format!("later {method}"), &a, &b, diffs);
         }
         self.fresh.set_build(parse_build_xml(whole["xml"].as_str().unwrap_or_default()).map_err(failed)?).map_err(failed)?;
