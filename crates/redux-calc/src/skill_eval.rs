@@ -1976,6 +1976,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                                         mod_db.add(Modifier::new(s.enemy_stun_threshold, mty, scaled).with_source(src_id));
                                     }
                                     "BlindEffect" => mod_db.add(Modifier::new(s.enemy_blind_effect, mty, scaled).with_source(src_id)),
+                                    "MovementSpeed" => mod_db.add(Modifier::new(s.enemy_movement_speed, mty, scaled).with_source(src_id)),
                                     "Accuracy" => mod_db.add(Modifier::new(s.enemy_accuracy_mod, mty, scaled).with_source(src_id)),
                                     "SelfCritChance" => mod_db.add(Modifier::new(s.enemy_crit_chance_taken, mty, scaled).with_source(src_id)),
                                     "FireResist" => mod_db.add(Modifier::new(s.enemy_fire_resist, ModType::Base, scaled).with_source(src_id)),

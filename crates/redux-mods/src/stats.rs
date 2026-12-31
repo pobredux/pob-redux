@@ -255,6 +255,7 @@ pub struct WellKnownStats {
     pub enemy_temporal_chains: StatId,
     pub slow_magnitude: StatId,
     pub enemy_action_speed: StatId,
+    pub enemy_movement_speed: StatId,
     pub invert_chaos_res_chance: StatId,
     pub remnants_only_allies: StatId,
     pub remnants_reach_allies: StatId,
@@ -750,6 +751,7 @@ pub struct WellKnownStats {
     pub phys_reduction_when_hit: StatId,
     pub damage_reduction_max: StatId,
     pub enemy_crit_inc: StatId,
+    pub enemy_own_crit_inc: StatId,
     pub missing_mana_before_hit: StatId,
     pub ward_keep: StatId,
     pub ward_bypass: StatId,
@@ -1669,8 +1671,9 @@ impl WellKnownStats {
         Some(gates[kind])
     }
 
-    pub fn enemy_side(&self) -> [StatId; 90] {
+    pub fn enemy_side(&self) -> [StatId; 91] {
         [
+            self.enemy_own_crit_inc,
             self.chill_all_taken,
             self.ramako_fire_dot_res,
             self.enemy_never_crit,
@@ -1978,6 +1981,7 @@ impl WellKnownStats {
             enemy_temporal_chains: i.intern("Enemy:TemporalChainsActionSpeed"),
             slow_magnitude: i.intern("SlowMagnitude"),
             enemy_action_speed: i.intern("Enemy:ActionSpeed"),
+            enemy_movement_speed: i.intern("Enemy:MovementSpeed"),
             invert_chaos_res_chance: i.intern("HitsInvertChaosResChance"),
             remnants_only_allies: i.intern("RemnantsAffectAllies"),
             remnants_reach_allies: i.intern("RemnantsAlsoAffectAllies"),
@@ -2473,6 +2477,7 @@ impl WellKnownStats {
             phys_reduction_when_hit: i.intern("PhysicalDamageReductionWhenHit"),
             damage_reduction_max: i.intern("DamageReductionMax"),
             enemy_crit_inc: i.intern("EnemyCritChance"),
+            enemy_own_crit_inc: i.intern("Enemy:CritChance"),
             missing_mana_before_hit: i.intern("MissingManaBeforeEnemyHit"),
             ward_keep: i.intern("WardAvoidBreakChance"),
             ward_bypass: i.intern("WardBypass"),

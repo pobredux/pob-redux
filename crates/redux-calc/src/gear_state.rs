@@ -1091,10 +1091,16 @@ pub fn apply_gear_state(
 
 fn strength_needed(item: &Item, base: &ItemBaseDef) -> f64 {
     let (mut added, mut increased) = (0.0, 0.0);
+    let [str_needed, dex_needed, int_needed] = [base.req_str, base.req_dex, base.req_int].map(f64::from);
     for line in item.all_mod_lines() {
         let text = line.text.trim().to_ascii_lowercase();
         if text == "no attribute requirements" || text == "has no attribute requirements" {
             return 0.0;
+        }
+        let converted = text.strip_prefix("convert ").and_then(|line| line.split_once("% of requirements to "));
+        if let Some((share, attribute)) = converted.and_then(|(share, attribute)| Some((share.parse::<f64>().ok()? / 100.0, attribute))) {
+            added += if attribute == "strength" { share * (dex_needed + int_needed) } else { -share * str_needed };
+            continue;
         }
         let Some((amount, rest)) = text.split_once(' ') else { continue };
         let number = |s: &str| s.trim_start_matches('+').trim_end_matches('%').parse::<f64>().unwrap_or(0.0);
@@ -1105,7 +1111,7 @@ fn strength_needed(item: &Item, base: &ItemBaseDef) -> f64 {
             _ => {}
         }
     }
-    ((f64::from(base.req_str) + added) * (1.0 + increased / 100.0)).floor()
+    ((str_needed + added) * (1.0 + increased / 100.0)).floor()
 }
 
 pub(crate) fn recovers_instantly(flask: &Item) -> bool {

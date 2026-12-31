@@ -961,7 +961,7 @@ fn calculate_hand<B: BreakdownSink>(
             .into_iter()
             .filter(|&c| ctx.condition(c))
             .count() as f64;
-    let slows_enemy = [s.enemy_temporal_chains, s.enemy_action_speed]
+    let slows_enemy = [s.enemy_temporal_chains, s.enemy_action_speed, s.enemy_movement_speed]
         .into_iter()
         .any(|stat| store.sum(ModType::Inc, stat, &ctx, &mut NoopBreakdown) < 0.0);
     let slowed_by_effect = slows_enemy || ctx.condition(conds.enemy_chilled) || ctx.condition(conds.enemy_maimed);
@@ -2204,7 +2204,8 @@ fn calculate_hand<B: BreakdownSink>(
 
     let avg_evade_raw = hit_mix.blend(evade_kinds);
     let avg_evade_not_hit = worst_rolls(avg_evade_raw * 100.0, worst_of) / 100.0;
-    let enemy_crit_inc = store.sum(ModType::Inc, s.enemy_crit_inc, &ctx, sink);
+    let enemy_crit_inc =
+        store.sum(ModType::Inc, s.enemy_crit_inc, &ctx, sink) + store.sum(ModType::Inc, s.enemy_own_crit_inc, &ctx, sink);
     let enemy_crit_chance =
         (base.enemy.crit_chance * (1.0 + enemy_crit_inc / 100.0) * (1.0 - avg_evade_not_hit)).clamp(0.0, 100.0);
     let enemy_crit_chance = if store.flag(s.enemy_never_crit, &ctx) {
@@ -4444,8 +4445,9 @@ fn calculate_hand<B: BreakdownSink>(
     };
     let pass_crit_effect = 1.0 + crits_in_pass * (crit_multiplier - 1.0);
     let pulse_more = skill.crit_pulse.map_or(1.0, |(interval, more)| {
-        let normal = (interval - 1.0) * (1.0 + base_crit_share * (crit_multiplier - 1.0));
-        let pulse = (normal + (1.0 + more / 100.0) * crit_multiplier) / (interval * crit_effect);
+        let multiplier = if never_crit { 1.0 } else { crit_multiplier };
+        let normal = (interval - 1.0) * (1.0 + base_crit_share * (multiplier - 1.0));
+        let pulse = (normal + (1.0 + more / 100.0) * multiplier) / (interval * crit_effect);
         store.more_with(s.damage, &ctx, skill_more * pulse, character_more, &mut NoopBreakdown)
             / store.more_with(s.damage, &ctx, skill_more, character_more, &mut NoopBreakdown)
     });
@@ -5700,8 +5702,8 @@ fn calculate_hand<B: BreakdownSink>(
     }
     skill_dot_dps = skill_dot_dps.min(DOT_DPS_CAP);
     let mirage_skill_dot_dps = mirage_dot_dps;
-    let burning_ground_dps = poe1_ailments.burning_ground.max(skill_ground[0]);
-    let caustic_ground_dps = poe1_ailments.caustic_ground.max(skill_ground[1]);
+    let burning_ground_dps = (deals[3] * poe1_ailments.burning_ground).max(skill_ground[0]);
+    let caustic_ground_dps = (deals[4] * poe1_ailments.caustic_ground).max(skill_ground[1]);
     let [ignite_dps, bleed_dps, poison_dps, burning_ground_dps, caustic_ground_dps] =
         [ignite_dps, bleed_dps, poison_dps, burning_ground_dps, caustic_ground_dps].map(|dps| if deals_dot { dps } else { 0.0 });
     if base.game == Game::Poe1 {
@@ -5718,12 +5720,12 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         35.0
     };
-    let cull_threshold = |percent, flag, sink: &mut B| {
+    let cull_threshold = |percent, flag| {
         let strike = if store.flag(flag, &ctx) { culling_strike } else { 0.0 };
-        store.override_val(percent, &ctx, sink).unwrap_or(strike)
+        Some(store.highest(percent, &ctx)).filter(|best| *best > 0.0).unwrap_or(strike)
     };
-    let regular_cull = cull_threshold(s.cull_percent, s.can_cull, sink);
-    let critical_cull = cull_threshold(s.critical_cull_percent, s.crit_can_cull, sink);
+    let regular_cull = cull_threshold(s.cull_percent, s.can_cull);
+    let critical_cull = cull_threshold(s.critical_cull_percent, s.crit_can_cull);
     let critical_cull = critical_cull * (1.0 - (1.0 - crit_chance / 100.0).clamp(0.0, 1.0).powf(ailment_hits_per_second / (1.0 + summoned_copies)));
     let cull_pct = if skill.fake_hit_ailment.is_some() || base.game == Game::Poe2 && skill.is_minion {
         0.0
@@ -6841,7 +6843,9 @@ impl Poe1Ailments<'_> {
                 let stacks = [self.stacks(&p, chance * self.ignite_pace), max_stacks];
                 sink.ailment_steps(DamagingAilment::Ignite, self.steps(&p, chances, stacks, &scaling));
             }
-            (single * active, 1.0 / max_stacks, single * ground_share(s.ignite_as_ground, sink))
+            let burning = (1.0 - rules.fire_resist / 100.0) * self.taken(&p.ctx, s.enemy_fire_taken, 0.0, sink);
+            let on_ground = source * 0.90 * self.magnitude(&p, sink) * burning;
+            (single * active, 1.0 / max_stacks, on_ground * ground_share(s.ignite_as_ground, sink))
         };
 
         let (bleed, bleed_share) = if !rules.is_attack || store.flag(s.cannot_bleed, ctx) {

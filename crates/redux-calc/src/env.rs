@@ -1100,7 +1100,7 @@ impl CalcedBase {
         let mut passive_effects = PassiveEffects::default();
         let mut granted_passives = rustc_hash::FxHashSet::default();
         let mut keystones = KeystonesHeld::default();
-        let mut held_effect = HeldEffect { focus: 0.0, wand_more: 1.0 };
+        let mut held_effect = HeldEffect { focus: 0.0, wand_more: 1.0, wand_beside_bow: false };
 
         if let (Some(tree), Some(spec)) = (tree, build.active_spec_ref()) {
             let ws = build.active_weapon_set();
@@ -1292,7 +1292,13 @@ impl CalcedBase {
             }
         }
 
-        let equipped = build.equipped_items();
+        let mut equipped = build.equipped_items();
+        if build.game == Game::Poe2 && !held_effect.wand_beside_bow {
+            let class = |item: &Item| bases.and_then(|bases| bases.for_item(item)).map(|base| base.item_class.as_str());
+            let holds_bow = |slot: &str| equipped.iter().any(|&(other, item)| other == slot && class(item) == Some("Bow"));
+            let bows = ["", " Swap", " Set 3"].map(|hand| (format!("Weapon 2{hand}"), holds_bow(&format!("Weapon 1{hand}"))));
+            equipped.retain(|&(slot, item)| class(item) != Some("Wand") || !bows.iter().any(|(off, bow)| *bow && off == slot));
+        }
         let jewels = build.active_jewels();
         let first_jewel = equipped.len() - jewels.len();
         let has_third_ring = mod_db.overlay(&[]).flag(parser.stats.additional_ring_slot, &EvalContext::default());
@@ -3366,11 +3372,13 @@ const POSSESSED: &str = "possessed by spirit of the ";
 struct HeldEffect {
     focus: f64,
     wand_more: f64,
+    wand_beside_bow: bool,
 }
 
 impl HeldEffect {
     fn read<'a>(&mut self, lines: impl Iterator<Item = &'a str>) {
         for line in lines {
+            self.wand_beside_bow |= line == "You can equip a Wand while wielding a Bow";
             let Some((percent, rest)) = line.split_once("% ") else {
                 continue;
             };
