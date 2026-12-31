@@ -803,9 +803,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "treeVersion" => spec.tree_version = Some(v),
                                 "classId" => spec.class_id = v.parse().unwrap_or(0),
                                 "ascendClassId" => spec.ascend_class_id = v.parse().unwrap_or(0),
-                                "secondaryAscendClassId" if v.parse::<u32>().is_ok() => {
-                                    spec.secondary_ascend_class_id = v.parse().ok();
-                                }
+                                "secondaryAscendClassId" => spec.secondary_ascend_class_id = v.parse().ok(),
                                 "nodes" => {
                                     spec.allocated = v
                                         .split(',')
@@ -971,7 +969,7 @@ pub fn parse_build_xml(xml: &str) -> Result<Build> {
                                 "id" => set.id = v.parse().unwrap_or(1),
                                 "title" => set.title = v,
                                 "weaponSet" => set.weapon_set = v.parse().unwrap_or(1),
-                                "useSecondWeaponSet" if v == "true" => set.weapon_set = 2,
+                                "useSecondWeaponSet" => set.weapon_set = if v == "true" { 2 } else { 1 },
                                 _ => set.unread.attrs.push((attr.key.as_ref().to_string(), v)),
                             }
                         }

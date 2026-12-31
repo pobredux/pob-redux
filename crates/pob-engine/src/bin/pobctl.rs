@@ -19,6 +19,10 @@ use serde_json::{json, Value};
 mod edit_check;
 #[path = "pobctl/route_check.rs"]
 mod route_check;
+#[path = "pobctl/save_check.rs"]
+mod save_check;
+#[path = "pobctl/saved_xml.rs"]
+mod saved_xml;
 #[path = "pobctl/edit_timing.rs"]
 mod edit_timing;
 #[path = "pobctl/item_timing.rs"]
@@ -258,6 +262,18 @@ enum Cmd {
         limit: Option<usize>,
         #[arg(long, default_value_t = 3)]
         jobs: usize,
+    },
+    /// Opens and saves builds natively, then compares what PoB and the native engine read back.
+    SaveCheck {
+        index: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 4)]
+        jobs: usize,
+        #[arg(long)]
+        full: bool,
     },
     /// Compares the native routes over the passive tree with PoB's.
     RouteCheck {
@@ -1976,6 +1992,10 @@ fn main() {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(edit_check::run(cfg, edit_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, random: *random, seed: *seed }))
         }
+        Cmd::SaveCheck { index, ids, limit, jobs, full } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            Some(save_check::run(cfg, save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full }))
+        }
         Cmd::RouteCheck { index, ids, limit, jobs } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             Some(route_check::run(cfg, index.clone(), ids.clone(), *limit, *jobs))
@@ -2071,7 +2091,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } => {
             unreachable!("handled above")
         }
     };
