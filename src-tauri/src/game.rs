@@ -135,6 +135,8 @@ pub struct Settings {
     pub gpu_rule: Option<u32>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub tray: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub native_engine_off: bool,
 }
 
 fn settings_path(app: &tauri::AppHandle) -> Option<PathBuf> {
@@ -176,6 +178,16 @@ mod tests {
         assert_eq!(Game::of_build_xml("<!-- x -->\n<PathOfBuilding>"), Some(Game::Poe1));
         assert_eq!(Game::of_build_xml("<Build>"), None);
         assert_eq!(Game::of_build_xml("no xml"), None);
+    }
+
+    #[test]
+    fn the_native_engine_is_on_until_it_is_turned_off() {
+        let mut settings: Settings = serde_json::from_str(r#"{"game":"poe1","tray":true}"#).unwrap();
+        assert!(!settings.native_engine_off);
+        assert!(!serde_json::to_string(&settings).unwrap().contains("native_engine_off"));
+        settings.native_engine_off = true;
+        let back: Settings = serde_json::from_str(&serde_json::to_string(&settings).unwrap()).unwrap();
+        assert!(back.native_engine_off && back.tray);
     }
 
     #[test]

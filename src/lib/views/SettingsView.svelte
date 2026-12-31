@@ -9,7 +9,7 @@
   import { AUTO_SAVE_MINUTES, FONTS, ui, type Theme, type UiFont } from "$lib/state/ui.svelte";
   import { CURSORS, cursorImage, cursorValue } from "$lib/cursors";
   import { open as openDialog, save } from "@tauri-apps/plugin-dialog";
-  import { exportDiagnostics, linkHandlers, openUrl, poolStatus, readTextFile, revealLogs, setAutostart, setLinkHandler, setTray, telemetry, trayStatus, writeTextFile, type GpuMode, type LinkHandler, type PoolStatus, type TrayStatus } from "$lib/engine.svelte";
+  import { exportDiagnostics, linkHandlers, nativeEngineStatus, openUrl, poolStatus, readTextFile, revealLogs, setAutostart, setLinkHandler, setNativeEngine, setTray, telemetry, trayStatus, writeTextFile, type GpuMode, type LinkHandler, type NativeEngineStatus, type PoolStatus, type TrayStatus } from "$lib/engine.svelte";
   import { gpu } from "$lib/state/gpu.svelte";
   import { treeSpeed } from "$lib/state/tree-speed.svelte";
   import { app } from "$lib/state/app.svelte";
@@ -159,6 +159,24 @@
       tray = await trayStatus().catch(() => tray);
     } finally {
       trayBusy = false;
+    }
+  }
+
+  let nativeEngine = $state<NativeEngineStatus | null>(null);
+  let nativeEngineBusy = $state(false);
+  let nativeEngineNote = $state("");
+  nativeEngineStatus().then((v) => (nativeEngine = v)).catch(() => {});
+  async function changeNativeEngine(on: boolean) {
+    nativeEngineBusy = true;
+    nativeEngineNote = "";
+    try {
+      nativeEngine = await setNativeEngine(on);
+      await build.run(async () => {}, { user: false });
+    } catch (e) {
+      nativeEngineNote = m.settings_tray_failed({ error: String(e) });
+      nativeEngine = await nativeEngineStatus().catch(() => nativeEngine);
+    } finally {
+      nativeEngineBusy = false;
     }
   }
 
@@ -924,6 +942,26 @@
           <p class="note">{m.settings_numbers_note()}</p>
         {:else}
           <p class="note">{m.settings_numbers_waiting()}</p>
+        {/if}
+        {#if nativeEngine}
+          <h2 class="label ghead">{m.settings_diag_engine()}</h2>
+          <div class="rows">
+            <label class="opt">
+              <span>
+                {m.settings_native_engine()}
+                <span class="hint">{m.settings_native_engine_hint()}</span>
+                {#if nativeEngineNote}<span class="hint warn">{nativeEngineNote}</span>{/if}
+              </span>
+              <input
+                class="switch"
+                type="checkbox"
+                role="switch"
+                checked={nativeEngine.on}
+                disabled={nativeEngineBusy || nativeEngine.forced}
+                onchange={(e) => changeNativeEngine((e.target as HTMLInputElement).checked)}
+              />
+            </label>
+          </div>
         {/if}
       {:else if active === "audio"}
         {@render head(m.settings_audio(), m.settings_audio_desc())}

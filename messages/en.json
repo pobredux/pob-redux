@@ -180,6 +180,8 @@
   "settings_affix_best": "Best roll",
   "settings_numbers_note": "Applied to the calculation engine now and re-applied on every start. Path of Building's own settings file is never touched.",
   "settings_numbers_waiting": "These settings are available once the calculation engine has started.",
+  "settings_native_engine": "New calculation engine",
+  "settings_native_engine_hint": "Faster. Turn this off if a number looks wrong.",
 
   "settings_mcp_enable": "Enable MCP server",
   "settings_mcp_enable_hint": "An AI client (Claude Code, Claude Desktop, Cursor) can read and edit the open build. Local only.",

@@ -155,6 +155,8 @@
   "settings_affix_best": "Bester Wurf",
   "settings_numbers_note": "Wird sofort auf die Berechnungs-Engine angewendet und bei jedem Start erneut gesetzt. Die eigene Einstellungsdatei von Path of Building wird nie verändert.",
   "settings_numbers_waiting": "Diese Einstellungen stehen zur Verfügung, sobald die Berechnungs-Engine gestartet ist.",
+  "settings_native_engine": "Neue Berechnungs-Engine",
+  "settings_native_engine_hint": "Schneller. Schalte sie aus, wenn eine Zahl falsch aussieht.",
 
   "settings_mcp_enable": "MCP-Server aktivieren",
   "settings_mcp_enable_hint": "Ein KI-Client (Claude Code, Claude Desktop, Cursor) kann den geöffneten Build lesen und bearbeiten. Nur lokal.",

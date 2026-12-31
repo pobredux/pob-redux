@@ -155,6 +155,8 @@
   "settings_affix_best": "ค่าสูงสุด",
   "settings_numbers_note": "นำไปใช้กับเอนจินคำนวณทันที และตั้งใหม่ทุกครั้งที่เปิดโปรแกรม ไฟล์การตั้งค่าของ Path of Building เองจะไม่ถูกแก้ไข",
   "settings_numbers_waiting": "การตั้งค่าเหล่านี้จะใช้ได้เมื่อเอนจินคำนวณเริ่มทำงานแล้ว",
+  "settings_native_engine": "เอนจินคำนวณใหม่",
+  "settings_native_engine_hint": "เร็วกว่าเดิม ปิดตัวเลือกนี้หากตัวเลขดูไม่ถูกต้อง",
 
   "settings_mcp_enable": "เปิดใช้เซิร์ฟเวอร์ MCP",
   "settings_mcp_enable_hint": "ไคลเอนต์ AI (Claude Code, Claude Desktop, Cursor) จะอ่านและแก้ไขบิลด์ที่เปิดอยู่ได้ ใช้ได้เฉพาะในเครื่อง",

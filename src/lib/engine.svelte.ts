@@ -354,6 +354,19 @@ export function setAutostart(on: boolean): Promise<TrayStatus> {
   return invoke<TrayStatus>("autostart_set", { on });
 }
 
+export interface NativeEngineStatus {
+  on: boolean;
+  forced: boolean;
+}
+
+export function nativeEngineStatus(): Promise<NativeEngineStatus> {
+  return invoke<NativeEngineStatus>("native_engine_status");
+}
+
+export function setNativeEngine(on: boolean): Promise<NativeEngineStatus> {
+  return invoke<NativeEngineStatus>("native_engine_set", { on });
+}
+
 export function setTrayLabels(show: string, quit: string): Promise<void> {
   return invoke("tray_labels", { show, quit });
 }

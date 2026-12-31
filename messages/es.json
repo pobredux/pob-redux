@@ -155,6 +155,8 @@
   "settings_affix_best": "Mejor tirada",
   "settings_numbers_note": "Se aplica al motor de cálculo ahora y se vuelve a aplicar en cada inicio. El archivo de ajustes propio de Path of Building nunca se toca.",
   "settings_numbers_waiting": "Estos ajustes estarán disponibles una vez que el motor de cálculo haya arrancado.",
+  "settings_native_engine": "Nuevo motor de cálculo",
+  "settings_native_engine_hint": "Más rápido. Desactívalo si algún número parece incorrecto.",
 
   "settings_mcp_enable": "Activar el servidor MCP",
   "settings_mcp_enable_hint": "Un cliente de IA (Claude Code, Claude Desktop, Cursor) puede leer y editar la build abierta. Solo en local.",
