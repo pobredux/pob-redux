@@ -1025,6 +1025,7 @@
   "common_open": "Abrir",
   "common_stop": "Detener",
 
+  "engine_trade_auth": "El sitio de comercio rechazó esta búsqueda. Vuelve a iniciar sesión con Path of Exile o usa menos estadísticas obligatorias y excluidas.",
   "trader_title": "Comerciante",
   "trader_subtitle": "Una búsqueda de comercio ponderada para cada ranura, con anuncios en vivo cuando has iniciado sesión.",
   "trader_league": "Liga",

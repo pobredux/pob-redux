@@ -916,6 +916,7 @@
   "common_open": "打开",
   "common_stop": "停止",
 
+  "engine_trade_auth": "交易网站拒绝了此搜索。请重新使用 Path of Exile 登录，或减少必需和排除的词缀。",
   "trader_title": "交易助手",
   "trader_subtitle": "为每个槽位进行加权交易搜索，登录后显示实时挂单。",
   "trader_league": "赛季",

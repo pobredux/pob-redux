@@ -410,6 +410,7 @@ const TRADE_ERRORS = [
   rule("Failed to Get Trade response", () => m.engine_trade_failed_response()),
   rule("Encountered unknown error, check console for details.", () => m.engine_trade_unknown()),
   rule("Authorization is invalid. Please Re-Log and reset", () => m.engine_trade_auth()),
+  rule("[ {code}: Query is too complex{rest} ]", () => m.engine_trade_auth()),
   rule("JSON Parse Error: {detail}", (p) => m.engine_trade_json({ detail: p.detail })),
   rule("Failed to Get Trade Items: {detail}", (p) => m.engine_trade_items_failed({ detail: p.detail })),
   rule("Failed to parse trade leagues JSON", () => m.engine_trade_leagues()),
@@ -418,7 +419,6 @@ const TRADE_ERRORS = [
 
 /** A trade row error; PoB puts a hint on its own line after some of them. */
 export function tradeErrorText(text: string): string {
-  if (english()) return text;
   return text
     .split("\n")
     .map((line) => apply(TRADE_ERRORS, line) ?? line)

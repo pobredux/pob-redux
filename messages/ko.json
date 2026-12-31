@@ -1020,6 +1020,7 @@
   "common_open": "열기",
   "common_stop": "중지",
 
+  "engine_trade_auth": "거래 사이트가 이 검색을 거부했습니다. Path of Exile로 다시 로그인하거나 필수 및 제외 능력치를 줄이세요.",
   "trader_title": "거래소 검색기",
   "trader_subtitle": "모든 장비 슬롯에 대한 가중치 기반 거래소 검색입니다. 로그인하면 실시간 매물을 볼 수 있습니다.",
   "trader_league": "리그",

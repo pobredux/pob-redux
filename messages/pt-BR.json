@@ -1025,6 +1025,7 @@
   "common_open": "Abrir",
   "common_stop": "Parar",
 
+  "engine_trade_auth": "O site de trocas recusou esta busca. Entre novamente com o Path of Exile ou use menos atributos obrigatórios e bloqueados.",
   "trader_title": "Comerciante",
   "trader_subtitle": "Uma pesquisa de trocas ponderada para cada espaço, com anúncios ao vivo quando você está conectado.",
   "trader_league": "Liga",

@@ -1024,6 +1024,7 @@
   "common_open": "Öffnen",
   "common_stop": "Stoppen",
 
+  "engine_trade_auth": "Die Handelsseite hat diese Suche abgelehnt. Melden Sie sich erneut mit Path of Exile an oder verwenden Sie weniger erforderliche und ausgeschlossene Werte.",
   "trader_title": "Händler",
   "trader_subtitle": "Eine gewichtete Handelssuche für jeden Ausrüstungsplatz, mit Live-Angeboten bei Anmeldung.",
   "trader_league": "Liga",

@@ -1020,6 +1020,7 @@
   "common_open": "開く",
   "common_stop": "停止",
 
+  "engine_trade_auth": "トレードサイトがこの検索を拒否しました。Path of Exile でもう一度サインインするか、必須と除外のステータスを減らしてください。",
   "trader_title": "トレーダー",
   "trader_subtitle": "すべてのスロットに対応する重み付けトレード検索。サインイン中は出品情報を直接取得できます。",
   "trader_league": "リーグ",

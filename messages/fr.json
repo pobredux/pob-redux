@@ -1025,6 +1025,7 @@
   "common_open": "Ouvrir",
   "common_stop": "Arrêter",
 
+  "engine_trade_auth": "Le site d’échange a refusé cette recherche. Reconnectez-vous avec Path of Exile, ou utilisez moins de statistiques requises et exclues.",
   "trader_title": "Marchand",
   "trader_subtitle": "Une recherche d'échange pondérée pour chaque emplacement, avec des offres en direct lorsque vous êtes connecté.",
   "trader_league": "Ligue",

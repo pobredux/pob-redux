@@ -665,7 +665,7 @@
   "engine_trade_not_wanted": "o ticaret isteğine artık gerek yok",
   "engine_trade_failed_response": "Ticaret yanıtı alınamadı",
   "engine_trade_unknown": "Bilinmeyen bir hata oluştu, ayrıntılar için konsola bakın.",
-  "engine_trade_auth": "Yetkilendirme geçersiz. Yeniden oturum açıp sıfırlayın",
+  "engine_trade_auth": "Ticaret sitesi bu aramayı reddetti. Path of Exile ile yeniden oturum açın veya daha az zorunlu ve engellenen özellik kullanın.",
   "engine_trade_json": "JSON ayrıştırma hatası: {detail}",
   "engine_trade_items_failed": "Ticaret eşyaları alınamadı: {detail}",
   "engine_trade_leagues": "Ticaret ligleri JSON'u ayrıştırılamadı",
