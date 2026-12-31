@@ -80,26 +80,39 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
     std::thread::scope(|scope| {
         for _ in 0..o.jobs {
             let spawned = std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(scope, || {
-                let engine = EngineHandle::spawn(cfg.clone());
-                let poe2 = engine.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
-                let data = match ItemData::shipped(if poe2 { Game::Poe2 } else { Game::Poe1 }) {
-                    Ok(data) => data,
-                    Err(e) => return tally.lock().unwrap().differences.push(e),
-                };
-                engine.call("item_db_list", json!({ "limit": 1 })).ok();
-                let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0, beside: None, spec: Value::Null, stonefist: false };
-                while let Some(stage) = stages.get(next.fetch_add(1, Ordering::Relaxed)) {
-                    let id = stage["id"].as_str().unwrap_or("?");
-                    check.wrong = 0;
-                    if let Err(e) = check.stage(id, stage, &corpus_dir) {
-                        tally.lock().unwrap().differences.push(format!("{id} {e}"));
-                        check.wrong += 1;
-                    }
-                    let mut tally = tally.lock().unwrap();
-                    tally.builds += 1;
-                    tally.alike += usize::from(check.wrong == 0);
-                    if tally.builds.is_multiple_of(100) {
-                        eprintln!("{} of {} builds, {} alike", tally.builds, stages.len(), tally.alike);
+                let mut again: Option<&Value> = None;
+                loop {
+                    let engine = EngineHandle::spawn(cfg.clone());
+                    let poe2 = engine.call("build_rev", Value::Null).is_ok_and(|r| r.result["game"] == "poe2");
+                    let data = match ItemData::shipped(if poe2 { Game::Poe2 } else { Game::Poe1 }) {
+                        Ok(data) => data,
+                        Err(e) => return tally.lock().unwrap().differences.push(e),
+                    };
+                    engine.call("item_db_list", json!({ "limit": 1 })).ok();
+                    let mut check = Check { engine: &engine, data: &data, tally: &tally, o: &o, tree: Tree::default(), wrong: 0, beside: None, spec: Value::Null, stonefist: false };
+                    let mut retried = again.is_some();
+                    loop {
+                        let Some(stage) = again.take().or_else(|| stages.get(next.fetch_add(1, Ordering::Relaxed))) else {
+                            return;
+                        };
+                        let id = stage["id"].as_str().unwrap_or("?");
+                        check.wrong = 0;
+                        if let Err(e) = check.stage(id, stage, &corpus_dir) {
+                            // After some of its own crashes, PoB cannot load another build.
+                            if !retried {
+                                again = Some(stage);
+                                break;
+                            }
+                            tally.lock().unwrap().differences.push(format!("{id} {e}"));
+                            check.wrong += 1;
+                        }
+                        retried = false;
+                        let mut tally = tally.lock().unwrap();
+                        tally.builds += 1;
+                        tally.alike += usize::from(check.wrong == 0);
+                        if tally.builds.is_multiple_of(100) {
+                            eprintln!("{} of {} builds, {} alike", tally.builds, stages.len(), tally.alike);
+                        }
                     }
                 }
             });
@@ -752,7 +765,7 @@ impl Check<'_> {
                 match first_difference(&value, &theirs, String::new()) {
                     None => (0, None),
                     Some(_) if first_difference(&sorted(&value), &sorted(&theirs), String::new()).is_none() => (1, None),
-                    Some(found) if found.starts_with(".crucible.selected") || found.matches("\"^xAF6025").count() == 2 || equal_rolls(&found, params) => (4, None),
+                    Some(found) if found.starts_with(".crucible.selected") || method == "set_item_crucible" && found.starts_with(".selected") || found.matches("\"^xAF6025").count() == 2 || equal_rolls(&found, params) => (4, None),
                     // The bridge drops the mark of a modifier from a list, so PoB answers for the item that keeps it.
                     _ if lost_custom(&value, &theirs) => {
                         let kept = self.engine.call("item_customization", json!({ "raw": value["raw"] })).map(|r| r.result).unwrap_or_default();
