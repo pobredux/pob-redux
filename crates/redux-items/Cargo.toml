@@ -6,7 +6,6 @@ license.workspace = true
 description = "Item text, crafting and item data for Path of Exile 1 and 2."
 
 [dependencies]
-redux-core = { path = "../redux-core" }
 rustc-hash = "2"
 serde.workspace = true
 serde_json.workspace = true
