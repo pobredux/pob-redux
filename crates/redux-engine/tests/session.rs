@@ -10,7 +10,7 @@ const HELMET: &str = "Rarity: RARE\nTest Crown\nRusted Greathelm\nImplicits: 0\n
 /// `REDUX_DATA` names a folder that `reduxctl data-write` made. Without it the tests read PoB's files.
 fn session(game: Game) -> Option<Session> {
     if let Some(root) = std::env::var_os("REDUX_DATA") {
-        return Some(Session::new(ReduxEngine::boot_from_data_files(game, Path::new(&root)).unwrap()).unwrap());
+        return Some(Session::new(ReduxEngine::boot_from_data_files(game, &Path::new(&root).join(game.id())).unwrap()).unwrap());
     }
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../src-tauri/resources").join(if game == Game::Poe2 { "pob" } else { "pob1" });
     root.join("Launch.lua").is_file().then(|| Session::new(ReduxEngine::boot_from_pob_root(game, &root).unwrap()).unwrap())
@@ -84,6 +84,94 @@ fn a_tree_moves_to_another_version_and_keeps_the_old_one() {
     let build = session.build();
     let versions: Vec<_> = build.specs.iter().map(|spec| spec.tree_version.as_deref().unwrap_or_default()).collect();
     assert_eq!((versions, build.active_spec), (vec!["1_0", "0_5"], 2));
+    let trees = session.call("convert_tree", &json!({ "version": "0_1" })).unwrap();
+    assert!(trees["specs"].as_array().unwrap().iter().all(|spec| spec["className"] == "Warrior"));
+}
+
+#[test]
+fn a_pasted_item_is_worn_saved_and_undone() {
+    let Some(mut session) = opened() else { return };
+    let start = session.saved_xml().unwrap();
+    let answer = session.call("equip_item_raw", &json!({ "text": "Rarity: RARE\nTest Mitts\nStocky Mitts\nImplicits: 0\n+20 to Strength" })).unwrap();
+    assert_eq!((&answer["slot"], &answer["itemId"]), (&json!("Gloves"), &json!(2)));
+    session.call("set_item_props", &json!({ "itemId": 2, "quality": 12 })).unwrap();
+    let worn = session.saved_xml().unwrap();
+    assert!(worn.contains("Test Mitts") && worn.contains("Quality: 12"));
+    session.call("load_build_xml", &json!({ "xml": worn })).unwrap();
+    assert_eq!(session.build().active_item_set_ref().unwrap().slots["Gloves"], 2);
+    session.call("load_build_xml", &json!({ "xml": start })).unwrap();
+    session.call("equip_item_raw", &json!({ "text": "Rarity: NORMAL\nStocky Mitts" })).unwrap();
+    session.call("undo", &Value::Null).unwrap();
+    assert_eq!(session.build().items.len(), 1);
+    assert!(session.call("equip_item_raw", &json!({ "text": "no item at all" })).is_err());
+}
+
+#[test]
+fn a_chosen_boss_stays_after_the_build_is_saved() {
+    let Some(mut session) = opened() else { return };
+    let bosses = session.call("list_bosses", &Value::Null).unwrap();
+    let boss = bosses["bosses"][0]["id"].clone();
+    session.call("set_enemy", &json!({ "monster": boss })).unwrap();
+    let xml = session.saved_xml().unwrap();
+    session.call("load_build_xml", &json!({ "xml": xml })).unwrap();
+    assert_eq!(session.call("get_sidebar", &Value::Null).unwrap()["enemy"]["monster"]["id"], boss);
+}
+
+#[test]
+fn the_damage_type_of_a_boss_skill_leaves_with_it() {
+    let Some(mut session) = opened() else { return };
+    let kind = |session: &Session| session.build().active_config_set_ref().unwrap().inputs.get("enemyDamageType").map(|own| format!("{own:?}"));
+    session.call("set_config", &json!({ "var": "presetBossSkills", "value": "Shaper Beam" })).unwrap();
+    assert_eq!(kind(&session), Some("String(\"DamageOverTime\")".to_string()));
+    session.call("set_config", &json!({ "var": "presetBossSkills", "value": "None" })).unwrap();
+    assert_eq!(kind(&session), Some("String(\"Average\")".to_string()));
+    assert!(!session.saved_xml().unwrap().contains("enemyDamageType"));
+}
+
+#[test]
+fn a_kept_build_comes_back_with_its_state() {
+    let Some(mut session) = opened() else { return };
+    let start = session.saved_xml().unwrap();
+    session.call("checkpoint", &json!({ "label": "before" })).unwrap();
+    session.call("unequip_item", &json!({ "slot": "Helmet" })).unwrap();
+    assert_eq!(session.call("rollback", &Value::Null).unwrap()["restored"], "before");
+    assert_eq!((session.build().active_item_set_ref().unwrap().slots["Helmet"], session.is_unsaved()), (1, false));
+    session.call("open_for_tool", &json!({ "method": "new_build", "params": {} })).unwrap();
+    session.call("rollback", &json!({ "label": "before" })).unwrap();
+    assert_eq!(session.build().level, 40);
+    session.call("load_build_xml", &json!({ "xml": start })).unwrap();
+    assert!(session.call("rollback", &json!({ "label": "before" })).is_err());
+}
+
+#[test]
+fn options_come_over_from_another_build() {
+    let Some(mut session) = opened() else { return };
+    let other = "<PathOfBuilding2><Build level=\"1\" className=\"Warrior\" targetVersion=\"0_1\"/>\
+         <Config activeConfigSet=\"1\"><ConfigSet id=\"1\"><Input name=\"usePowerCharges\" boolean=\"true\"/></ConfigSet></Config></PathOfBuilding2>";
+    let changes = session.call("copy_config", &json!({ "xml": other })).unwrap();
+    assert_eq!(changes["changes"], json!([{ "var": "usePowerCharges", "label": "Do you use Power Charges?", "from": null, "to": true }]));
+    assert_eq!(session.call("copy_config", &json!({ "xml": other })).unwrap()["changes"], json!([]));
+    assert!(session.call("copy_config", &Value::Null).is_err());
+}
+
+#[test]
+fn a_method_without_a_native_answer_says_so() {
+    let Some(mut session) = opened() else { return };
+    let error = session.call("no_such_method", &Value::Null).unwrap_err();
+    assert_eq!(error.to_string(), "the native engine does not answer no_such_method yet");
+}
+
+#[test]
+fn a_tattoo_takes_the_place_of_a_passive() {
+    let Some(mut session) = session(Game::Poe1) else { return };
+    session.call("new_build", &json!({ "class": "Marauder" })).unwrap();
+    let nodes: Vec<u32> = session.engine().tree().nodes().iter().map(|node| node.id).collect();
+    let options = |session: &mut Session, node: u32| session.call("node_tattoos", &json!({ "node": node })).ok().filter(|own| own["available"] == true);
+    let (node, choices) = nodes.into_iter().find_map(|node| Some((node, options(&mut session, node)?))).unwrap();
+    session.call("set_node_tattoo", &json!({ "node": node, "tattoo": choices["options"][0]["id"] })).unwrap();
+    assert!(session.saved_xml().unwrap().contains(&format!("nodeId=\"{node}\"")));
+    session.call("set_node_tattoo", &json!({ "node": node, "remove": true })).unwrap();
+    assert!(!session.saved_xml().unwrap().contains(&format!("nodeId=\"{node}\"")));
 }
 
 #[test]

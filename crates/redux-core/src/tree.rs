@@ -90,6 +90,11 @@ pub struct TreeClass {
 
 const POE2_CLASS_IDS: [(&str, u32); 7] = [("Witch", 1), ("Ranger", 2), ("Warrior", 6), ("Sorceress", 7), ("Huntress", 8), ("Mercenary", 9), ("Monk", 10)];
 
+/// The id of a PoE2 class, for the oldest trees, which give none.
+pub fn poe2_class_id(name: &str) -> Option<u32> {
+    POE2_CLASS_IDS.iter().find(|(own, _)| *own == name).map(|(_, id)| *id)
+}
+
 #[derive(Clone, Debug)]
 pub struct PassiveTree {
     pub classes: Vec<TreeClass>,
@@ -352,10 +357,9 @@ impl PassiveTree {
         }
         entries.sort_unstable_by_key(|(id, _)| *id);
 
-        // The oldest PoE2 trees give no class ids.
         if raw.classes.iter().any(|class| class.name == "Monk") {
             for class in raw.classes.iter_mut().filter(|class| class.integer_id.is_none()) {
-                class.integer_id = POE2_CLASS_IDS.iter().find(|(name, _)| *name == class.name).map(|(_, id)| *id);
+                class.integer_id = poe2_class_id(&class.name);
             }
         }
 

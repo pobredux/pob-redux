@@ -241,6 +241,11 @@ fn removed_key(group: &SocketGroup) -> [&str; 3] {
     REMOVED.map(|key| group.unread.attrs.iter().find(|(own, _)| own == key).map_or("", |(_, value)| value.as_str()))
 }
 
+/// Puts the groups of removed skills in the order PoB saves them in.
+pub fn order_removed_groups(build: &mut Build) {
+    build.skill_sets.iter_mut().for_each(|set| set.removed_groups.sort_by(|a, b| removed_key(a).cmp(&removed_key(b))));
+}
+
 fn customised(group: &SocketGroup, opened: bool) -> bool {
     let locked = group.slot.as_deref().and_then(weapon_set_of).is_some() && !(opened && group.source.as_deref() != Some(DEFAULT_ATTACK));
     group.gems.len() > 1
@@ -275,7 +280,12 @@ fn restored(set: &mut SkillSet, grant: &Grant, skills: &SkillDatabase) -> Option
     Some(group)
 }
 
-/// The group a grant takes, and the group that goes because that one replaces it.
+/// As many minions as a granted skill asks for and gives without Spirit.
+fn free_minions(effect: &GrantedEffectDef) -> Option<u32> {
+    let constant = |name: &str| effect.constant_stats.iter().find(|(stat, _)| stat == name).map(|(_, value)| *value as u32);
+    effect.has_skill_type("MultipleReservation").then(|| Some(constant("skill_desired_initial_amount")?.min(constant("first_X_minions_have_0_base_spirit_reservation")?)))?
+}
+
 fn level_in_table(effect: &GrantedEffectDef, level: u32) -> u32 {
     if effect.levels.contains_key(&level) {
         return level;
@@ -284,6 +294,7 @@ fn level_in_table(effect: &GrantedEffectDef, level: u32) -> u32 {
     if known > 0 { level.clamp(1, known) } else { effect.levels.keys().min().copied().unwrap_or(level) }
 }
 
+/// The group a grant takes, and the group that goes because that one replaces it.
 fn matching(build: &Build, set: &SkillSet, grant: &Grant, taken: &[bool], (sets, opened): (u32, bool), skills: &SkillDatabase) -> (Option<usize>, Option<usize>) {
     let same_skill = |group: &SocketGroup| group.gems.first().is_some_and(|gem| gem.skill_id == grant.skill_id);
     let owned = |group: &SocketGroup| group.source.as_deref() == Some(&grant.source) && group.slot == grant.slot && same_skill(group);
@@ -370,7 +381,8 @@ fn regrant(build: &mut Build, calcs_group: &mut usize, opened: bool, tree: &Pass
         }
         let at = found.unwrap_or_else(|| {
             let known = (game == Game::Poe2).then(|| restored(set, grant, skills)).flatten();
-            set.groups.push(known.unwrap_or_else(|| SocketGroup { enabled: true, main_active_skill: 1, ..Default::default() }));
+            let group_count = skills.effects.get(&grant.skill_id).and_then(free_minions).filter(|_| game == Game::Poe2);
+            set.groups.push(known.unwrap_or_else(|| SocketGroup { enabled: true, main_active_skill: 1, group_count, ..Default::default() }));
             kept.push(false);
             set.groups.len() - 1
         });
@@ -479,7 +491,26 @@ pub fn after_edit(
     number_groups(build);
     if build.game == Game::Poe2 {
         fit_weapon_sets(build, refit, tree, bases, skills);
+    } else {
+        build.main_socket_group = usable_main(build, build.main_group_index(), skills) as u32 + 1;
+        *calcs_group = usable_main(build, *calcs_group, skills);
     }
+}
+
+/// PoE1 uses the skill that calls a mercenary through the mercenary's own groups.
+fn usable_main(build: &Build, index: usize, skills: &SkillDatabase) -> usize {
+    let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+    let is_call = |gem: &Gem| gem.skill_id == "CallMercenary";
+    let supports = |gem: &Gem| skills.effects.get(&gem.skill_id).is_none_or(|own| own.support);
+    let calls = |group: &SocketGroup| group.gems.iter().any(is_call) && group.gems.iter().all(|gem| is_call(gem) || supports(gem));
+    let summoned = groups.iter().any(|group| group.enabled && group.gems.iter().any(|gem| gem.enabled && is_call(gem)));
+    let Some(group) = groups.get(index).filter(|group| group.mercenary || calls(group)) else { return index };
+    if group.mercenary && summoned {
+        return index;
+    }
+    let others = || groups.iter().enumerate().filter(|(_, group)| !calls(group));
+    let hired = others().find(|(_, group)| group.mercenary).filter(|_| summoned);
+    hired.or_else(|| others().find(|(_, group)| !group.mercenary)).map_or(index, |(at, _)| at)
 }
 
 /// Takes the passives of the open tree away that nothing connects.
@@ -510,24 +541,24 @@ fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: O
         held && group.slot.as_deref().is_some_and(|slot| weapon_set_of(slot).is_some())
     };
     let fits: Vec<Option<Vec<bool>>> = own.groups.iter().map(|group| usable_with(game, group, &hands, skills).filter(|_| group.enabled && !locked(group))).collect();
-    let mut refit = refit;
-    for _ in 0..4 {
-        let in_use = own.groups.get(main).map_or(selected, |group| group.weapon_set(selected));
+    let sets = hands.len() as u32;
+    let calculated = |groups: &[SocketGroup]| -> (u32, Vec<bool>) {
+        let in_use = groups.get(main).map_or(selected, |group| group.weapon_set(selected));
         // PoB calculates another set only for a skill that is limited to it.
-        let mut known: Vec<bool> = (1..=hands.len() as u32)
-            .map(|set| set == in_use || own.groups.iter().any(|group| {
-                let counts = group.source.as_deref() != Some(DEFAULT_ATTACK) || group.gems.len() > 1 || group.include_in_full_dps;
-                group.enabled && counts && group.weapon_set(selected) == set
-            }))
-            .collect();
+        let is_known = |set| set == in_use || groups.iter().any(|group| {
+            let counts = group.source.as_deref() != Some(DEFAULT_ATTACK) || group.gems.len() > 1 || group.include_in_full_dps;
+            group.enabled && counts && group.weapon_set(selected) == set
+        });
+        (in_use, (1..=sets).map(is_known).collect())
+    };
+    let pass = |groups: &mut [SocketGroup], refit: Refit, in_use: u32, known: &mut Vec<bool>| {
         let mut changed = false;
-        for (group, valid) in own.groups.iter_mut().zip(&fits) {
-            let asked = refit == Refit::Every || refit == Refit::Group(group.id);
+        for (group, valid) in groups.iter_mut().zip(&fits) {
             if refit == Refit::Group(group.id) && group.enabled {
                 known.fill(true);
             }
             let Some(valid) = valid else { continue };
-            if asked || valid.get(in_use as usize - 1) == Some(&false) {
+            if refit == Refit::Every || valid.get(in_use as usize - 1) == Some(&false) {
                 known.fill(true);
             }
             if known.contains(&false) {
@@ -537,10 +568,22 @@ fn fit_weapon_sets(build: &mut Build, refit: Refit, tree: &PassiveTree, bases: O
             changed |= next != group.excluded_weapon_sets;
             group.excluded_weapon_sets = next;
         }
-        if !changed {
+        changed
+    };
+    let (in_use, mut known) = calculated(&own.groups);
+    let mut changed = pass(&mut own.groups, Refit::InUse, in_use, &mut known);
+    // PoB calculates a build it opens more than once.
+    for _ in 0..3 {
+        if !changed || refit != Refit::Opened {
             break;
         }
-        refit = Refit::InUse;
+        let (in_use, mut known) = calculated(&own.groups);
+        changed = pass(&mut own.groups, Refit::InUse, in_use, &mut known);
+    }
+    // What the first pass found out still counts in the one for the edited group.
+    if matches!(refit, Refit::Every | Refit::Group(_)) && pass(&mut own.groups, refit, in_use, &mut known) {
+        let (in_use, mut known) = calculated(&own.groups);
+        pass(&mut own.groups, Refit::InUse, in_use, &mut known);
     }
 }
 

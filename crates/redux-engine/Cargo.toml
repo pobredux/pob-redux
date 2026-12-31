@@ -13,6 +13,10 @@ path = "src/lib.rs"
 name = "reduxctl"
 path = "src/bin/reduxctl.rs"
 
+[[bin]]
+name = "native-call"
+path = "src/bin/native_call.rs"
+
 [dependencies]
 anyhow.workspace = true
 base64 = "0.23"

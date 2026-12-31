@@ -58,7 +58,7 @@ fn set_squire_item(session: &mut Session, params: &Value) -> Result<Value> {
         if id == 0 { set.slots.remove(&key) } else { set.slots.insert(key, id) };
         Ok(())
     })?;
-    Ok(session.answer("get_squire"))
+    session.answer("get_squire")
 }
 
 /// What a session knows of the item set that a hired Mercenary or a Squire wears.

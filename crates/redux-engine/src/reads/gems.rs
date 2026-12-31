@@ -252,7 +252,8 @@ impl<'a> Read<'a> {
         if let Some(listed) = book.named(gem.name_spec.trim()).filter(|_| !gem.name_spec.trim().is_empty()) {
             return Ok(of_gem(listed));
         }
-        let error = (!gem.name_spec.trim().is_empty()).then(|| format!("Unrecognised gem name '{}'", gem.name_spec));
+        let named = (!gem.name_spec.trim().is_empty()).then(|| crate::session::named_gem(skills, self.game(), &gem.name_spec, false));
+        let error = named.and_then(|own| own.err()).map(|error| error.to_string());
         Ok(Socketed { listed: None, effect: None, name: gem.name_spec.clone(), error })
     }
 }

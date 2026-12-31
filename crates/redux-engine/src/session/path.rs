@@ -147,7 +147,7 @@ impl Session {
             Ok(())
         })?;
         self.add_tree_step();
-        Ok(self.answer("get_levelling_path"))
+        self.answer("get_levelling_path")
     }
 
     /// The steps that count: those of passives on this tree, without refunds of passives never taken.

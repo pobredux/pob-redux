@@ -353,6 +353,16 @@ impl ConfigWords {
         self.0.iter().filter_map(|row| Some((row.get("var")?.as_str()?, default_in(row)?)))
     }
 
+    pub fn default_placeholders(&self) -> impl Iterator<Item = (&str, &Value)> {
+        self.0.iter().filter_map(|row| Some((row.get("var")?.as_str()?, row.get("defaultPlaceholderState")?)))
+    }
+
+    /// The choice that a list shows when it names no default.
+    pub fn first_choice(&self, name: &str) -> Option<&Value> {
+        let row = self.0.iter().find(|row| row.get("var").and_then(Value::as_str) == Some(name))?;
+        row.get("list")?.get(0)?.get("val")
+    }
+
     pub fn default_of(&self, name: &str) -> Option<&Value> {
         self.defaults().find(|(own, _)| *own == name).map(|(_, value)| value)
     }

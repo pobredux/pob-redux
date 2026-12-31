@@ -73,7 +73,18 @@ pub fn entries(xml: &str) -> Result<BTreeMap<String, String>, Error> {
     for text in out.values_mut() {
         *text = text.lines().map(str::trim).filter(|line| !line.is_empty()).collect::<Vec<_>>().join("\n");
     }
+    out.values_mut().filter(|text| text.contains(BASE_LINE)).for_each(|text| *text = base_lines_sorted(text));
     Ok(out)
+}
+
+const BASE_LINE: &str = "{base:";
+
+/// PoB writes the bases of an item in the order of its hash table.
+pub fn base_lines_sorted(text: &str) -> String {
+    let mut bases: Vec<&str> = text.lines().filter(|line| line.starts_with(BASE_LINE)).collect();
+    bases.sort_unstable();
+    let mut bases = bases.into_iter();
+    text.lines().filter_map(|line| if line.starts_with(BASE_LINE) { bases.next() } else { Some(line) }).collect::<Vec<_>>().join("\n")
 }
 
 fn add(out: &mut BTreeMap<String, String>, path: &[String], text: &str) {

@@ -80,7 +80,7 @@ fn merge_build(session: &mut Session, params: &Value) -> Result<Value> {
             *history = TreeHistory::new(spec);
         }
     }
-    Ok(session.summary())
+    session.answer("get_build")
 }
 
 impl Session {

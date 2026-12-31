@@ -77,6 +77,7 @@ pub(crate) struct Read<'a> {
 /// Modifiers these commands count, which calculations do not need.
 pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins", "ExtraPoints", "MaxLineageCount", "PassivePointsToWeaponSetPoints", "SkillSlots"];
 
+pub(crate) use gem_tooltip::without_colours;
 pub(crate) use items::STATS as ITEM_STATS;
 pub(crate) use keystones::STATS as KEYSTONE_STATS;
 pub use items::{compare_models, ItemState, ModelComparison, ModelDifference};
@@ -130,7 +131,7 @@ impl Words {
         Self { source, ..Self::default() }
     }
 
-    fn config(&self) -> Result<&ConfigWords> {
+    pub(crate) fn config(&self) -> Result<&ConfigWords> {
         filled(&self.config, self.source.as_ref(), WordsSource::config)
     }
 
@@ -153,7 +154,7 @@ impl Words {
         Ok(own)
     }
 
-    fn items(&self, game: Game) -> Result<&ItemData> {
+    pub(crate) fn items(&self, game: Game) -> Result<&ItemData> {
         if let Some(own) = self.items.get() {
             return Ok(own);
         }
@@ -177,7 +178,7 @@ impl Words {
         filled(&self.line_uses, self.source.as_ref(), WordsSource::line_uses)
     }
 
-    fn changed_passives(&self) -> Result<&ChangedPassives> {
+    pub(crate) fn changed_passives(&self) -> Result<&ChangedPassives> {
         filled(&self.changed_passives, self.source.as_ref(), WordsSource::changed_passives)
     }
 

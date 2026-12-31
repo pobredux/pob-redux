@@ -25,6 +25,8 @@ pub struct Boss {
 pub struct BossLibrary {
     pub version: Option<String>,
     pub bosses: Vec<Boss>,
+    /// The resistance penalty from an area level on.
+    pub penalties: Vec<(u32, f64)>,
 }
 
 fn boss(row: &LuaTable) -> Option<Boss> {
@@ -52,7 +54,12 @@ pub fn bosses(game: Game) -> BossLibrary {
     let Some(own) = LuaLiteral::table_after(SOURCE, if game == Game::Poe2 { "poe2 = " } else { "poe1 = " }) else { return BossLibrary::default() };
     let rows = own.table("bosses").map_or(&[][..], |table| &table.list);
     let list = rows.iter().filter_map(LuaLiteral::as_table).filter_map(boss).collect();
-    BossLibrary { version: own.text("version").map(str::to_string), bosses: list }
+    let steps = own.table("penalties").map_or(&[][..], |table| &table.list);
+    let penalties = steps.iter().filter_map(|step| match step.as_table()?.list[..] {
+        [LuaLiteral::Number(level), LuaLiteral::Number(penalty)] => Some((level as u32, penalty)),
+        _ => None,
+    });
+    BossLibrary { version: own.text("version").map(str::to_string), bosses: list, penalties: penalties.collect() }
 }
 
 #[cfg(test)]
@@ -64,6 +71,7 @@ mod tests {
         let own = bosses(Game::Poe2);
         assert!(own.version.is_some() && own.bosses.len() > 50);
         assert!(own.bosses.iter().all(|boss| boss.level > 0 && !boss.id.is_empty()));
+        assert_eq!(own.penalties.last(), Some(&(65, -60.0)));
         assert_eq!(bosses(Game::Poe1), BossLibrary::default());
     }
 }

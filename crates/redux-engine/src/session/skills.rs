@@ -1,18 +1,12 @@
 use redux_calc::Refit;
 use redux_core::{Game, Gem, Result, SocketGroup};
 use redux_data::{GemInfo, GrantedEffectDef};
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use super::calcs::CALCS_SKILL;
-use super::sets::listed;
-use super::{calcs_input, failed, number, or_null, place, set_calcs_group, whole, Method, Session};
+use super::{calcs_input, failed, number, place, set_calcs_group, whole, Method, Session};
 
 pub(super) const METHODS: &[(&str, Method)] = &[
-    ("get_skills", |s, _| Ok(s.skills())),
-    ("list_skill_sets", |s, _| {
-        let (sets, active) = s.skill_set_list();
-        Ok(json!({ "skillSets": sets, "activeSkillSet": active }))
-    }),
     ("add_socket_group", add_group),
     ("remove_socket_group", remove_group),
     ("set_socket_group", set_group),
@@ -131,7 +125,7 @@ impl Session {
         if after.eq(before) {
             return Ok(());
         }
-        self.engine.set_build(self.build.clone())
+        self.hand_over()
     }
 
     fn drop_group(&mut self, index: usize) -> Result<()> {
@@ -215,7 +209,7 @@ impl Session {
 
     pub(super) fn skill_edit(&mut self, change: impl FnOnce(&mut Self) -> Result<()>) -> Result<Value> {
         self.edit(change)?;
-        Ok(self.skills())
+        self.answer("get_skills")
     }
 
     /// An edit to one group, whose weapon sets are then checked again.
@@ -395,43 +389,6 @@ impl Session {
         forms.iter().any(|(_, _, on)| *on).then_some(forms)
     }
 
-    fn gem_view(&self, group: &SocketGroup, index: usize, gem: &Gem) -> Value {
-        let (effect, info) = (self.effect_of(gem), self.info_of(gem));
-        let skills = self.engine.skills();
-        let color = effect.map(|effect| effect.color as usize);
-        let shades = ["^xE05030", "^x70FF70", "^x7070FF"];
-        let effects: Vec<&GrantedEffectDef> = match info {
-            Some(info) => info.displayed_effect_ids().into_iter().filter_map(|id| skills.effects.get(id)).collect(),
-            None => effect.into_iter().collect(),
-        };
-        let generated = self.game() == Game::Poe2 && index == 0 && group.source.is_some();
-        let counts = |(at, own): (usize, &&GrantedEffectDef)| !own.support && !own.hidden && (!own.has_global_effect() || gem.enable_global.get(at).copied().unwrap_or(false));
-        let globals: Vec<Value> = effects.iter().take(2).enumerate().filter(|(_, own)| !own.support).map(|(at, own)| json!({ "index": at + 1, "name": own.name, "enabled": gem.enable_global[at] })).collect();
-        let vaal = self.game() == Game::Poe1 && info.is_some_and(|info| info.is_vaal) && !globals.is_empty();
-        json!({
-            "index": index + 1,
-            "nameSpec": gem.name_spec,
-            "name": info.map(|info| info.name.as_str()).or(Some(gem.name_spec.as_str()).filter(|name| !name.is_empty())).or(effect.map(|effect| effect.name.as_str())),
-            "gemId": info.filter(|_| !generated && !gem.gem_id.is_empty()).map(|info| &info.id),
-            "skillId": Some(&gem.skill_id).filter(|id| !id.is_empty()),
-            "level": gem.level,
-            "levelCap": null,
-            "maxLevel": info.map_or(20, |info| natural_max(info, effect)),
-            "quality": gem.quality,
-            "enabled": gem.enabled,
-            "support": info.is_some() && effect.is_some_and(|effect| effect.support),
-            "color": color.map_or("^8", |color| shades.get(color.wrapping_sub(1)).copied().unwrap_or("^xC8C8C8")),
-            "socketColour": color.filter(|_| info.is_some()).and_then(|color| ["R", "G", "B", "W"].get(color.wrapping_sub(1)).copied()),
-            "count": gem.count,
-            "countable": !generated && effects.iter().enumerate().any(counts),
-            "globalEffects": if vaal { json!(globals) } else { Value::Null },
-            "corrupted": gem.corrupted,
-            "corruptLevel": gem.corrupt_level,
-            "corruptible": self.can_corrupt(group, gem),
-            "errMsg": if effect.is_none() && !gem.name_spec.is_empty() { self.named_gem(&gem.name_spec, group.mercenary).err().map(|e| e.to_string().trim_start_matches("invalid data: ").to_string()) } else { None },
-        })
-    }
-
     fn granted_by(&self, group: &SocketGroup) -> Value {
         let Some(source) = &group.source else { return Value::Null };
         let item = |id: u32| self.build.items.get(&id).map(redux_calc::shown_name);
@@ -447,18 +404,6 @@ impl Session {
         json!({ "kind": kind, "item": item, "node": node, "slot": group.slot, "source": source, "sources": if kind == "mechanic" { json!([]) } else { Value::Null } })
     }
 
-    fn weapon_sets_of(&self, group: &SocketGroup) -> Value {
-        if self.game() == Game::Poe1 || group.mercenary {
-            return Value::Null;
-        }
-        let locked = group.source.is_some() && Self::set_of_slot(group.slot.as_deref()).is_some();
-        let sets = (0..self.weapon_set_count() as usize).map(|set| {
-            let on = !group.excluded_weapon_sets[set];
-            json!({ "set": set + 1, "on": on, "usable": on || !locked })
-        });
-        json!({ "sets": sets.collect::<Vec<_>>(), "lock": if locked { Some("item") } else { None } })
-    }
-
     fn imbued_of(&self, group: &SocketGroup, groups: &[SocketGroup]) -> Value {
         if self.game() == Game::Poe2 || group.source.is_some() {
             return Value::Null;
@@ -472,81 +417,6 @@ impl Session {
             "gemId": info.map(|info| &info.id),
             "color": color,
             "editable": group.slot.is_some() && (!taken || own.is_some()),
-        })
-    }
-
-    fn weapon_set_mains(&self) -> Value {
-        let count = self.weapon_set_count();
-        let Some(set) = self.build.active_item_set_ref() else { return Value::Null };
-        let filled = |(slot, id): (&String, &u32)| *id != 0 && Self::set_of_slot(Some(slot)).is_some_and(|set| set > 1);
-        if count < 3 && !set.slots.iter().any(filled) {
-            return Value::Null;
-        }
-        let main = self.build.main_group_index();
-        let sets = (1..=count).map(|own| {
-            let current = (own == set.weapon_set && self.usable_in(main, own)).then_some(main);
-            json!({ "set": own, "group": current.or_else(|| self.main_for(own)).map(|index| index + 1) })
-        });
-        json!({ "active": set.weapon_set, "sets": sets.collect::<Vec<_>>() })
-    }
-
-    fn skill_set_list(&self) -> (Value, u32) {
-        listed(self.build.skill_sets.iter().map(|set| (set.id, set.title.as_deref())), self.build.active_skill_set)
-    }
-
-    fn skills(&self) -> Value {
-        let groups = self.skill_set().map_or(&[][..], |set| &set.groups);
-        let first_skill = |group: &SocketGroup| group.gems.iter().find(|gem| self.effect_of(gem).is_some_and(|effect| !effect.support)).and_then(|gem| self.info_of(gem)).map(|info| info.name.clone());
-        let mut answer: Vec<Map<String, Value>> = Vec::new();
-        for (index, group) in groups.iter().enumerate() {
-            let gems: Vec<Value> = socketed(&group.gems).enumerate().map(|(index, (_, gem))| self.gem_view(group, index, gem)).collect();
-            let open_set = self.build.active_item_set_ref().map_or(1, |set| set.weapon_set);
-            let in_hand = self.game() == Game::Poe2 || Self::set_of_slot(group.slot.as_deref()).is_none_or(|set| set == open_set);
-            let runs = index == self.build.main_group_index() || group.enabled && in_hand;
-            let active = redux_calc::active_skills_of(group, self.engine.skills());
-            let skills: Vec<Value> = active.iter().filter(|_| runs).enumerate().map(|(at, (_, effect))| json!({ "index": at + 1, "name": effect.name.replace(": {0}", "").trim() })).collect();
-            let forms = self.attack_forms(group).map(|forms| forms.into_iter().map(|(id, name, on)| json!({ "skillId": id, "name": name, "on": on })).collect::<Vec<_>>());
-            let view = json!({
-                "index": index + 1,
-                "label": group.label,
-                "displayLabel": self.group_name(group),
-                "enabled": group.enabled,
-                "includeInFullDPS": group.include_in_full_dps,
-                "slot": group.slot,
-                "slotEnabled": in_hand,
-                "itemSockets": null,
-                "imbued": self.imbued_of(group, groups),
-                "source": group.source,
-                "groupCount": group.source.as_ref().map(|_| group.group_count.unwrap_or(1).max(1)),
-                "grantedBy": self.granted_by(group),
-                "mercenary": group.mercenary,
-                "weaponSets": self.weapon_sets_of(group),
-                "attackForms": forms,
-                "mainActiveSkill": group.main_active_skill,
-                "gems": gems,
-                "skills": skills,
-                "isMainSkill": index == self.build.main_group_index(),
-            });
-            answer.extend(if let Value::Object(view) = view { Some(view) } else { None });
-        }
-        for (index, group) in groups.iter().enumerate() {
-            let granted = group.source.as_deref().is_some_and(|source| source.starts_with("Item:"));
-            let Some(name) = first_skill(group).filter(|_| granted) else { continue };
-            if let Some(twin) = groups.iter().position(|other| other.source.is_none() && first_skill(other).as_ref() == Some(&name)) {
-                answer[index].insert("duplicateOf".into(), json!(twin + 1));
-                answer[twin].insert("grantedCopy".into(), json!(index + 1));
-            }
-        }
-        let (sets, active) = self.skill_set_list();
-        let item_in = |slot: &str| self.build.active_item_set_ref().and_then(|set| self.build.items.get(set.slots.get(slot)?)).map(redux_calc::shown_name);
-        let slots = (self.game() == Game::Poe1).then(|| SLOTS_WITH_GEMS.map(|(slot, label)| json!({ "slot": slot, "label": label, "item": item_in(slot) })));
-        json!({
-            "socketGroups": answer,
-            "mainSocketGroup": self.build.main_socket_group,
-            "skillSets": sets,
-            "activeSkillSet": active,
-            "socketSlots": or_null(slots.map(|slots| slots.to_vec())),
-            "weaponSetMains": self.weapon_set_mains(),
         })
     }
 }
@@ -569,7 +439,7 @@ fn add_group(session: &mut Session, params: &Value) -> Result<Value> {
         }
         Ok(())
     })?;
-    let mut answer = session.skills();
+    let mut answer = session.answer("get_skills")?;
     answer["ok"] = json!(true);
     answer["groupIndex"] = json!(session.skill_set()?.groups.len());
     Ok(answer)
