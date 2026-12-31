@@ -39,7 +39,11 @@ impl RuneIndex {
         let table = src
             .split_once("return ")
             .and_then(|(_, body)| LuaParser::new(body.as_bytes()).parse_val());
-        let Some(LuaVal::Table(runes)) = table else {
+        table.map(Self::from_table).unwrap_or_default()
+    }
+
+    pub(crate) fn from_table(table: LuaVal) -> Self {
+        let LuaVal::Table(runes) = table else {
             return Self::default();
         };
         let by_name = runes

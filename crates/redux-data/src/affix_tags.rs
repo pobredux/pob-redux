@@ -6,8 +6,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::mod_cache::{LuaParser, LuaVal};
 
-const EQUIPMENT_FILE: &str = "ModItem.lua";
-const OTHER_FILES: [&str; 9] = [
+pub(crate) const EQUIPMENT_FILE: &str = "ModItem.lua";
+pub(crate) const OTHER_FILES: [&str; 9] = [
     "ModFlask.lua",
     "ModCharm.lua",
     "ModAssassinCoin.lua",
@@ -41,7 +41,8 @@ enum AffixSource {
     #[default]
     None,
     Pob(PathBuf),
-    Files { equipment: PathBuf, other: PathBuf },
+    Files { equipment: Vec<PathBuf>, other: Vec<PathBuf> },
+    Rows { equipment: Vec<Affix>, other: Vec<Affix> },
 }
 
 impl AffixSource {
@@ -49,7 +50,8 @@ impl AffixSource {
         match self {
             Self::None => Vec::new(),
             Self::Pob(data_dir) => read_pob_file(data_dir, EQUIPMENT_FILE),
-            Self::Files { equipment, .. } => crate::stored::read(equipment).unwrap_or_default(),
+            Self::Files { equipment, .. } => read_files(equipment),
+            Self::Rows { equipment, .. } => equipment.clone(),
         }
     }
 
@@ -57,7 +59,8 @@ impl AffixSource {
         match self {
             Self::None => Vec::new(),
             Self::Pob(data_dir) => OTHER_FILES.iter().flat_map(|file| read_pob_file(data_dir, file)).collect(),
-            Self::Files { other, .. } => crate::stored::read(other).unwrap_or_default(),
+            Self::Files { other, .. } => read_files(other),
+            Self::Rows { other, .. } => other.clone(),
         }
     }
 }
@@ -74,8 +77,12 @@ impl AffixTags {
         Self { source: AffixSource::Pob(data_dir.to_path_buf()), ..Self::default() }
     }
 
-    pub fn from_files(equipment: PathBuf, other: PathBuf) -> Self {
+    pub fn from_files(equipment: Vec<PathBuf>, other: Vec<PathBuf>) -> Self {
         Self { source: AffixSource::Files { equipment, other }, ..Self::default() }
+    }
+
+    pub fn from_rows(equipment: Vec<Affix>, other: Vec<Affix>) -> Self {
+        Self { source: AffixSource::Rows { equipment, other }, ..Self::default() }
     }
 
     pub fn equipment(&self) -> Vec<Affix> {
@@ -110,27 +117,33 @@ impl Forms {
     }
 }
 
+fn read_files(paths: &[PathBuf]) -> Vec<Affix> {
+    paths.iter().flat_map(|path| crate::stored::read::<Vec<Affix>>(path).unwrap_or_default()).collect()
+}
+
 fn read_pob_file(data_dir: &Path, file: &str) -> Vec<Affix> {
     parse_affixes(&std::fs::read_to_string(data_dir.join(file)).unwrap_or_default())
 }
 
 fn parse_affixes(src: &str) -> Vec<Affix> {
+    let table = src.split_once("return ").and_then(|(_, body)| LuaParser::new(body.as_bytes()).parse_val());
+    table.map(affixes_in).unwrap_or_default()
+}
+
+pub(crate) fn affixes_in(table: LuaVal) -> Vec<Affix> {
     let affix = |(id, fields): (Option<String>, LuaFields)| Affix {
         id: id.unwrap_or_default(),
         lines: stat_lines(&fields).map(str::to_string).collect(),
         tags: mod_tags(&fields),
     };
-    affix_entries(src).map(affix).collect()
+    affix_entries(table).map(affix).collect()
 }
 
 type LuaFields = Vec<(Option<String>, LuaVal)>;
 
-fn affix_entries(src: &str) -> impl Iterator<Item = (Option<String>, LuaFields)> {
-    let table = src
-        .split_once("return ")
-        .and_then(|(_, body)| LuaParser::new(body.as_bytes()).parse_val());
+fn affix_entries(table: LuaVal) -> impl Iterator<Item = (Option<String>, LuaFields)> {
     let mods = match table {
-        Some(LuaVal::Table(mods)) => mods,
+        LuaVal::Table(mods) => mods,
         _ => Vec::new(),
     };
     mods.into_iter().filter_map(|(id, affix)| match affix {

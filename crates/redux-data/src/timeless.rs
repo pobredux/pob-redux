@@ -245,17 +245,7 @@ impl TimelessData {
         }
         let source = read("LegionPassives.lua");
         let table = source.find("return").and_then(|at| LuaParser::new(&source.as_bytes()[at + 6..]).parse_val());
-        let mut passives = TimelessPassives::default();
-        if let Some(LuaVal::Table(sections)) = table {
-            for (key, section) in sections {
-                let entries = passives_in(section);
-                match key.as_deref() {
-                    Some("additions") => passives.additions = entries,
-                    Some("nodes") => passives.nodes = entries,
-                    _ => {}
-                }
-            }
-        }
+        let passives = table.map(passives_of).unwrap_or_default();
         Self::from_parts(passives, read_seed_index(&read("NodeIndexMapping.lua")), seeded, dirs)
     }
 
@@ -273,6 +263,10 @@ impl TimelessData {
             offset += size;
         }
         out
+    }
+
+    pub fn with_passives(self, passives: TimelessPassives) -> Self {
+        Self::from_parts(passives, self.seed_index, self.seeded, self.dirs)
     }
 
     pub fn passives(&self) -> &TimelessPassives {
@@ -570,6 +564,21 @@ impl LegionPassive {
         }
         lines
     }
+}
+
+pub(crate) fn passives_of(table: LuaVal) -> TimelessPassives {
+    let mut passives = TimelessPassives::default();
+    let LuaVal::Table(sections) = table else {
+        return passives;
+    };
+    for (key, section) in sections {
+        match key.as_deref() {
+            Some("additions") => passives.additions = passives_in(section),
+            Some("nodes") => passives.nodes = passives_in(section),
+            _ => {}
+        }
+    }
+    passives
 }
 
 fn passives_in(section: LuaVal) -> Vec<LegionPassive> {

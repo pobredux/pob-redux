@@ -1,6 +1,7 @@
 pub mod bridge;
 pub mod engine;
 pub mod data_files;
+pub mod game_facts;
 mod derived;
 mod leech;
 mod outputs;

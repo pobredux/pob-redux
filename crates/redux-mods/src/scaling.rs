@@ -1,5 +1,4 @@
 use rustc_hash::FxHashMap;
-use serde::{Deserialize, Serialize};
 use smallvec::SmallVec;
 
 const PER_SECOND: f64 = 60.0;
@@ -16,35 +15,30 @@ pub struct LineScaler {
     lines: FxHashMap<Box<str>, SmallVec<[ValueScale; 2]>>,
 }
 
-/// How the game rolls and shows each number of a modifier line.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-pub struct LineNumbers {
-    pub line: String,
-    pub numbers: Vec<(bool, Vec<String>)>,
-}
+/// Whether a number of a modifier line scales, and how the game shows it.
+pub type NumberFormat = (bool, Vec<String>);
 
-impl LineNumbers {
-    pub fn read_pob(src: &str) -> Vec<Self> {
-        let number = |entry: &str| {
-            let formats = entry.split('"').skip(1).step_by(2).map(str::to_string).collect();
-            (entry.starts_with("true"), formats)
-        };
-        let rows = src.lines().filter_map(|line| {
-            let (key, values) = line.trim().strip_prefix("[\"")?.split_once("\"] = ")?;
-            Some(Self { line: key.replace("\\n", " "), numbers: values.split("isScalable = ").skip(1).map(number).collect() })
-        });
-        rows.collect()
-    }
+/// Reads the rows of PoB's `ModScalability.lua`.
+pub fn read_line_numbers(src: &str) -> Vec<(String, Vec<NumberFormat>)> {
+    let number = |entry: &str| {
+        let formats = entry.split('"').skip(1).step_by(2).map(str::to_string).collect();
+        (entry.starts_with("true"), formats)
+    };
+    let rows = src.lines().filter_map(|line| {
+        let (key, values) = line.trim().strip_prefix("[\"")?.split_once("\"] = ")?;
+        Some((key.replace("\\n", " "), values.split("isScalable = ").skip(1).map(number).collect()))
+    });
+    rows.collect()
 }
 
 impl LineScaler {
     pub fn from_lua(src: &str) -> Self {
-        Self::new(&LineNumbers::read_pob(src))
+        Self::new(read_line_numbers(src).iter().map(|(line, numbers)| (line.as_str(), numbers.as_slice())))
     }
 
-    pub fn new(rows: &[LineNumbers]) -> Self {
-        let scales = |row: &LineNumbers| row.numbers.iter().map(|(scalable, formats)| value_scale(*scalable, formats)).collect();
-        Self { lines: rows.iter().map(|row| (row.line.as_str().into(), scales(row))).collect() }
+    pub fn new<'a>(rows: impl Iterator<Item = (&'a str, &'a [NumberFormat])>) -> Self {
+        let scales = |numbers: &[NumberFormat]| numbers.iter().map(|(scalable, formats)| value_scale(*scalable, formats)).collect();
+        Self { lines: rows.map(|(line, numbers)| (line.into(), scales(numbers))).collect() }
     }
 
     pub fn scale(&self, line: &str, scalar: f64) -> String {

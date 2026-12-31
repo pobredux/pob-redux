@@ -903,6 +903,33 @@ pub(crate) enum LuaVal {
     Nil,
 }
 
+/// Reads the export's tables, which hold the entries of a list under "1", "2" and so on.
+impl From<&serde_json::Value> for LuaVal {
+    fn from(value: &serde_json::Value) -> Self {
+        use serde_json::Value;
+        match value {
+            Value::Null => Self::Nil,
+            Value::Bool(on) => Self::Bool(*on),
+            Value::Number(number) => number.as_f64().map_or(Self::Nil, Self::Num),
+            Value::String(text) => Self::Str(text.clone()),
+            Value::Array(items) => Self::Table(items.iter().map(|item| (None, item.into())).collect()),
+            Value::Object(fields) => {
+                let mut listed: Vec<(u64, Self)> = Vec::new();
+                let mut out = Vec::new();
+                for (key, value) in fields {
+                    match key.parse() {
+                        Ok(at) => listed.push((at, value.into())),
+                        Err(_) => out.push((Some(key.clone()), value.into())),
+                    }
+                }
+                listed.sort_by_key(|(at, _)| *at);
+                out.extend(listed.into_iter().map(|(_, value)| (None, value)));
+                Self::Table(out)
+            }
+        }
+    }
+}
+
 pub(crate) struct LuaParser<'a> {
     bytes: &'a [u8],
     pos: usize,

@@ -101,6 +101,8 @@ enum Cmd {
     },
     /// Writes our own data files from a vendored PoB folder.
     DataWrite(data::Write),
+    /// Writes the game files of a data folder again from a new export. Needs no PoB.
+    DataRefresh(data::Refresh),
     /// Compares every number of the corpus builds between PoB's files and our own.
     DataCheck(data::Check),
     /// Starts an engine and reports how long it took.
@@ -377,6 +379,7 @@ fn main() -> Result<()> {
             );
         }
         Cmd::DataWrite(args) => data::write(args)?,
+        Cmd::DataRefresh(args) => data::refresh(args)?,
         Cmd::DataCheck(args) => data::check(args)?,
         Cmd::DataBoot(args) => data::boot(args)?,
         Cmd::Outputs { game, pob_root, index, out, core, ids, mods } => {
