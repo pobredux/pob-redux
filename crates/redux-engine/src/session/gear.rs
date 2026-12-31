@@ -1,6 +1,6 @@
 use redux_calc::Refit;
 use redux_core::build::ITEM_GRANTED_SOCKETS;
-use redux_core::{Game, Item, Node, NodeId, NodeKind, Result};
+use redux_core::{Game, Item, ItemSet, Node, NodeId, NodeKind, Result};
 use redux_data::ItemBaseDef;
 use serde_json::{json, Value};
 
@@ -82,6 +82,13 @@ impl Slot {
 
 fn takes_activation(slot: &str) -> bool {
     slot.contains("Flask") || slot.contains("Charm")
+}
+
+const BODY_RUNES: [&str; 5] = ["Helmet Rune #1", "Body Armour Rune #1", "Body Armour Rune #2", "Gloves Rune #1", "Boots Rune #1"];
+
+pub(super) fn empty_set(game: Game) -> ItemSet {
+    let body_runes = if game == Game::Poe2 { BODY_RUNES.map(|slot| (slot.into(), "None".into())).into() } else { Vec::new() };
+    ItemSet { weapon_set: 1, body_runes, ..Default::default() }
 }
 
 /// The type a numbered slot takes, and its number.

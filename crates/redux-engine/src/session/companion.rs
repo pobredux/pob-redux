@@ -65,7 +65,7 @@ impl Session {
         }
         let want = self.wanted();
         let id = (1..).find(|id| self.build.item_sets.iter().all(|set| set.id != *id)).unwrap_or(1);
-        self.build.item_sets.push(ItemSet { id, title: title.into(), weapon_set: 1, ..Default::default() });
+        self.build.item_sets.push(ItemSet { id, title: title.into(), ..super::gear::empty_set(self.build.game) });
         self.companion.made = Some(id);
         self.keep(&want, false);
         id

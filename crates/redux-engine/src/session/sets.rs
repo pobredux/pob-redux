@@ -1,4 +1,4 @@
-use redux_core::{ConfigSet, ConfigValue, Game, ItemSet, PassiveSpec, Result, SkillSet};
+use redux_core::{ConfigSet, ConfigValue, Game, PassiveSpec, Result, SkillSet};
 use rustc_hash::FxHashMap;
 use serde_json::{json, Map, Value};
 
@@ -317,9 +317,10 @@ impl Session {
         let free = (1..).find(|id| !ids.contains(id)).unwrap_or(1);
         let id = if from.is_some() { ids.iter().max().map_or(free, |last| last + 1) } else { free };
         let from = from.and_then(|from| ids.iter().position(|id| *id == from));
+        let game = self.build.game;
         let build = &mut self.build;
         match kind {
-            Kind::Items => copy_of(&mut build.item_sets, from, || ItemSet { weapon_set: 1, ..Default::default() }, |set| (set.id, set.title) = (id, title)),
+            Kind::Items => copy_of(&mut build.item_sets, from, || super::gear::empty_set(game), |set| (set.id, set.title) = (id, title)),
             Kind::Skills => {
                 let old = groups.clone();
                 let mut next = build.skill_sets.iter().flat_map(|set| set.groups.iter().chain(&set.removed_groups)).map(|group| group.id).max().unwrap_or(0);
