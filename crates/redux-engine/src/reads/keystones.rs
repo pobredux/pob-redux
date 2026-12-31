@@ -24,7 +24,7 @@ pub(crate) const STATS: &[&str] = &[
 
 pub(super) const ELEMENTS: [&str; 4] = ["Fire", "Cold", "Lightning", "Chaos"];
 const LIGHTNING: usize = 2;
-const CHAOS: usize = 3;
+pub(super) const CHAOS: usize = 3;
 const USUAL_MAX: f64 = 75.0;
 
 pub(super) struct Resist {
@@ -33,6 +33,7 @@ pub(super) struct Resist {
     pub is_ignored: bool,
     pub value: f64,
     pub target: f64,
+    pub most: f64,
     /// The build has no use for this resistance.
     pub skip: bool,
     pub dot_only: bool,
@@ -165,7 +166,7 @@ impl Profile {
             let value = stat(&name);
             let max = if panel.has(false, &format!("Missing{name}")) { value + stat(&format!("Missing{name}")) } else { USUAL_MAX };
             let skip = at == CHAOS && chaos_immune || is_ignored || numbers.set_to(&name).is_some() || hit_keep <= 0.0 && dot_keep <= 0.0;
-            Resist { hit_keep, dot_keep, is_ignored, value, target: max.min(USUAL_MAX), skip, dot_only: !skip && hit_keep <= 0.0 && dot_keep > 0.0 }
+            Resist { hit_keep, dot_keep, is_ignored, value, target: max.min(USUAL_MAX), most: max, skip, dot_only: !skip && hit_keep <= 0.0 && dot_keep > 0.0 }
         });
         let ele_to_chaos = (0..CHAOS).flat_map(|from| [taken_as(from, "Chaos", true), taken_as(from, "Chaos", false)]).fold(0.0, f64::max);
         let bypassed = ["Physical", "Fire", "Cold", "Lightning", "Chaos"].into_iter().filter(|kind| !(chaos_immune && *kind == "Chaos"));

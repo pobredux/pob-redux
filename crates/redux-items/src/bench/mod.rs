@@ -12,6 +12,7 @@ mod bases;
 mod edit;
 mod lists;
 mod modifiers;
+mod optimise;
 mod compare;
 mod others;
 mod regex_pool;
@@ -24,6 +25,7 @@ mod variants;
 
 pub use tooltip::{Tooltip, TooltipLine};
 pub use edit::{answer, Answer, Change};
+pub use optimise::{base_name, Family, Pick, PickedBase, Wearer, Workpiece};
 pub use compare::{Calculation, Outcome, Total, Trial};
 pub use others::{answer_beside, answer_shared, SharedChange};
 pub use runes::{body_rune_fits, body_rune_text, body_socket_names};
@@ -50,6 +52,13 @@ pub struct Slot {
     pub active: Option<bool>,
     pub group: Option<String>,
     pub item: i64,
+}
+
+impl Slot {
+    /// Slots of the other weapon set count too.
+    pub fn is_available(&self) -> bool {
+        !self.inactive && (self.weapon_set.is_some() || self.shown)
+    }
 }
 
 #[derive(Clone, Copy, Debug)]

@@ -105,6 +105,10 @@ impl ReduxEngine {
         threads.map(|threads| threads.install(run)).ok_or_else(|| Error::Backend("no calculation threads".into()))
     }
 
+    pub(crate) fn thread_count(&self) -> Result<usize> {
+        self.with_calc_threads(rayon::current_num_threads)
+    }
+
     pub fn calculate_build(&self, build: &Build) -> CalcOutput {
         calculate(&self.compile(build, self.tree_for_build(build), self.base_attrs_for(build)), &[], &mut NoopBreakdown)
     }
@@ -504,7 +508,19 @@ impl ReduxEngine {
 
     /// The open build after a change of gear.
     pub(crate) fn changed(&self, change: ItemChange) -> Result<Build> {
-        let swaps = self.swap_base()?;
+        self.changed_from(&*self.swap_base()?, change)
+    }
+
+    pub(crate) fn swaps_of(&self, build: &Build) -> SwapBase {
+        SwapBase::new(build, Some(self.tree_for_build(build)), (!self.bases.is_empty()).then_some(&self.bases), &self.skills)
+    }
+
+    /// Strength, dexterity and intelligence of the class.
+    pub(crate) fn base_attributes(&self, build: &Build) -> [u32; 3] {
+        self.base_attrs_for(build).into()
+    }
+
+    pub(crate) fn changed_from(&self, swaps: &SwapBase, change: ItemChange) -> Result<Build> {
         let (tree, attrs) = (self.tree_for_build(swaps.build()), self.base_attrs_for(swaps.build()));
         let build = swaps.with(change, Some(tree), (!self.bases.is_empty()).then_some(&self.bases), &self.skills)?;
         let wears_charms = build.active_item_set_ref().is_some_and(|set| set.slots.keys().any(|slot| slot.starts_with("Charm ")));

@@ -44,6 +44,8 @@ const STATS: &[&str] = &[
     "LightRadiusMod", "PoisonDPS",
 ];
 
+const GEAR: &[&str] = &["Helmet", "Body Armour", "Gloves", "Boots", "Belt", "Amulet", "Ring 1", "Ring 2", "Weapon 1", "Weapon 2"];
+
 fn cases(area: &str, id: &str) -> Vec<Case> {
     let of = |method: &'static str, all: Vec<Value>| all.into_iter().map(|params| Case { method, params }).collect::<Vec<_>>();
     match area {
@@ -51,6 +53,11 @@ fn cases(area: &str, id: &str) -> Vec<Case> {
             let at = turn(id);
             let own = json!({ "stat": STATS[at % STATS.len()], "maxDepth": 12 });
             of("tree_power", vec![json!({}), json!({ "stat": "CombinedDPS" }), json!({ "stat": "Identity", "maxDepth": 6 }), own])
+        }
+        "gear" => {
+            let at = turn(id);
+            let preset = ["balanced", "defence", "damage"][at % 3];
+            of("optimise_gear", vec![json!({ "slots": [GEAR[at % GEAR.len()], GEAR[(at / 7 + 5) % GEAR.len()]], "preset": preset, "withScore": true, "replaceUniques": at % 2 == 0 })])
         }
         "bases" => of("power_stats", vec![Value::Null]),
         _ => Vec::new(),
@@ -64,6 +71,57 @@ fn near(a: f64, b: f64, scale: f64) -> bool {
 fn is_same(a: &Value, b: &Value) -> bool {
     let (a, b) = (a.as_f64().unwrap_or(0.0), b.as_f64().unwrap_or(0.0));
     (a - b).abs() <= 1e-9 * a.abs().max(b.abs())
+}
+
+fn gear_differences(pob: &Value, own: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    for name in ["preset", "dpsStat", "weights", "itemLevel", "slots", "unmatchedMods"] {
+        if pob[name] != own[name] && !(pob[name].is_number() && near(pob[name].as_f64().unwrap_or(0.0), own[name].as_f64().unwrap_or(0.0), 1.0)) && name != "weights" {
+            out.push(format!("{name}: {} / {}", pob[name], own[name]));
+        }
+    }
+    let list = |own: &Value, name: &str| -> BTreeMap<String, Value> {
+        own[name].as_array().into_iter().flatten().map(|row| (row["slot"].as_str().unwrap_or_default().to_string(), row.clone())).collect()
+    };
+    let score = format!("score {:.4} / {:.4}", pob["score"].as_f64().unwrap_or(0.0), own["score"].as_f64().unwrap_or(0.0));
+    let (a, b) = (list(pob, "proposals"), list(own, "proposals"));
+    let (skipped, ours_skipped) = (list(pob, "skipped"), list(own, "skipped"));
+    for slot in pob["slots"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+        let why = |skipped: &BTreeMap<String, Value>| skipped.get(slot).map(|row| row["reason"].as_str().unwrap_or_default().to_string());
+        match (a.get(slot), b.get(slot)) {
+            (Some(theirs), Some(ours)) => {
+                let groups = |own: &Value| own["affixes"].as_array().into_iter().flatten().map(|own| own["modId"].as_str().unwrap_or_default().to_string()).collect::<std::collections::BTreeSet<_>>();
+                let (x, y) = (groups(theirs), groups(ours));
+                if theirs["base"] != ours["base"] {
+                    out.push(format!("{slot} base: {} / {}", theirs["base"], ours["base"]));
+                } else if x != y {
+                    let only = |a: &std::collections::BTreeSet<String>, b: &std::collections::BTreeSet<String>| a.difference(b).cloned().collect::<Vec<_>>().join(" ");
+                    out.push(format!("{slot} affixes: {} / {} ({score})", only(&x, &y), only(&y, &x)));
+                } else {
+                    for field in ["type", "title", "replaces", "baseReason", "implicit", "carried", "runes", "lookFor", "requirements"] {
+                        let sorted = |own: &Value| {
+                            let mut own: Vec<String> = own.as_array().map_or_else(|| vec![own.to_string()], |own| own.iter().map(Value::to_string).collect());
+                            own.sort();
+                            own
+                        };
+                        if sorted(&theirs[field]) != sorted(&ours[field]) {
+                            out.push(format!("{slot} {field}: {} / {}", theirs[field], ours[field]));
+                        }
+                    }
+                    for (name, value) in theirs["output"].as_object().into_iter().flatten() {
+                        let (x, y) = (value.as_f64().unwrap_or(0.0), ours["output"][name].as_f64().unwrap_or(0.0));
+                        if !near(x, y, x) {
+                            out.push(format!("{slot} output {name}: {x} / {y}"));
+                        }
+                    }
+                }
+            }
+            (theirs, ours) if theirs.is_some() != ours.is_some() => out.push(format!("{slot} proposed: {:?} / {:?} ({score})", why(&skipped), why(&ours_skipped))),
+            _ if why(&skipped) != why(&ours_skipped) => out.push(format!("{slot} skipped: {:?} / {:?}", why(&skipped), why(&ours_skipped))),
+            _ => {}
+        }
+    }
+    out
 }
 
 fn base_differences(pob: &EngineHandle, session: &mut Session) -> Result<Vec<String>, Error> {
@@ -227,6 +285,7 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
             let differences = match (&theirs, &ours) {
                 (Ok(theirs), Some(Ok(ours))) => match o.area.as_str() {
                     "power" => power_differences(theirs, ours),
+                    "gear" => gear_differences(theirs, ours),
                     _ => Vec::new(),
                 },
                 (Err(theirs), Some(Err(ours))) if theirs.to_string().contains(&ours.to_string()) => Vec::new(),

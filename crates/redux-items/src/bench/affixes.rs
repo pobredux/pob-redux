@@ -28,7 +28,7 @@ pub(super) struct Tier {
     row: Value,
 }
 
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(super) struct Families(BTreeSet<String>);
 
 fn families(data: &ItemData, affix: &Affix) -> Vec<String> {

@@ -30,6 +30,7 @@ mod progress;
 mod requirements;
 mod sanity;
 mod scaling;
+pub(crate) mod gear_goals;
 mod sets;
 mod sidebar;
 mod skills;
