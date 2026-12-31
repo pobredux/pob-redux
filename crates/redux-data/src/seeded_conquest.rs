@@ -94,6 +94,8 @@ struct Socket {
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 struct Override {
+    id: String,
+    label: String,
     name: String,
     hash: u32,
     stats: Vec<(String, f64)>,
@@ -106,6 +108,37 @@ pub struct TreeSeeds {
     jewels: FxHashMap<String, Jewel>,
     sockets: FxHashMap<u32, Socket>,
     overrides: Vec<Override>,
+    /// The other lines such a jewel can have, at their highest roll.
+    grants: Vec<String>,
+}
+
+/// A notable that a line on the jewel puts among the conquered ones.
+pub struct Desecrated<'a> {
+    pub id: &'a str,
+    pub name: &'a str,
+    pub lines: &'a [String],
+}
+
+impl TreeSeeds {
+    pub fn seeds(&self, kind: &str) -> Option<(u32, u32)> {
+        self.jewels.get(kind).map(|jewel| jewel.seeds)
+    }
+
+    pub fn made_by(&self, kind: &str) -> impl Iterator<Item = &str> {
+        self.jewels.get(kind).into_iter().flat_map(|jewel| jewel.pool.iter().map(|(id, _)| id.as_str()))
+    }
+
+    pub fn has_socket(&self, socket: u32) -> bool {
+        self.sockets.contains_key(&socket)
+    }
+
+    pub fn desecrated(&self) -> impl Iterator<Item = Desecrated<'_>> {
+        self.overrides.iter().map(|own| Desecrated { id: &own.id, name: &own.label, lines: &own.lines })
+    }
+
+    pub fn grants(&self) -> &[String] {
+        &self.grants
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -199,7 +232,8 @@ fn read_override(value: LuaVal) -> Override {
     let mut out = Override::default();
     for (key, value) in fields(value) {
         match (key.as_deref(), value) {
-            (Some("dn"), LuaVal::Str(name)) => out.name = name.to_ascii_lowercase(),
+            (Some("id"), LuaVal::Str(id)) => out.id = id,
+            (Some("dn"), LuaVal::Str(name)) => (out.name, out.label) = (name.to_ascii_lowercase(), name),
             (Some("hash"), LuaVal::Num(hash)) => out.hash = hash as u32,
             (Some("stats"), stats) => {
                 out.stats = fields(stats).into_iter().filter_map(|(key, value)| Some((key?, number(&value)?))).collect();
@@ -213,7 +247,7 @@ fn read_override(value: LuaVal) -> Override {
 impl TreeSeeds {
     fn read_pob(path: &Path, descriptions: &Path) -> Self {
         let source = std::fs::read_to_string(path).unwrap_or_default();
-        let mut out = Self::default();
+        let (mut out, mut rolls) = (Self::default(), Vec::new());
         let table = source.find("return").and_then(|at| LuaParser::new(&source.as_bytes()[at + 6..]).parse_val());
         for (key, section) in table.map(fields).unwrap_or_default() {
             match key.as_deref() {
@@ -221,12 +255,21 @@ impl TreeSeeds {
                     let jewels = fields(section).into_iter();
                     out.jewels = jewels.filter_map(|(kind, jewel)| Some((kind?, read_jewel(jewel)))).collect();
                 }
+                Some("rolls") => rolls.extend(fields(section).into_iter().map(|(_, entry)| fields(entry))),
                 Some("overrides") => out.overrides = fields(section).into_iter().map(|(_, entry)| read_override(entry)).collect(),
                 _ => {}
             }
         }
         out.sockets = source.lines().filter_map(read_socket).collect();
         let descriptions = std::fs::read_to_string(descriptions).unwrap_or_default();
+        let described = rolls.into_iter().filter_map(|roll| {
+            let field = |name: &str| roll.iter().find(|(key, _)| key.as_deref() == Some(name)).map(|(_, value)| value);
+            match (field("stat")?, field("max")?) {
+                (LuaVal::Str(stat), LuaVal::Num(most)) => describe(&descriptions, stat, *most),
+                _ => None,
+            }
+        });
+        out.grants = described.filter_map(|text| text.lines().next().map(str::to_string)).collect();
         for entry in &mut out.overrides {
             let described = entry.stats.iter().filter_map(|(stat, value)| describe(&descriptions, stat, *value));
             entry.lines = described.flat_map(|text| text.lines().map(str::to_string).collect::<Vec<_>>()).collect();
@@ -324,6 +367,10 @@ impl SeededConquest {
 
     pub fn trees(&self) -> impl Iterator<Item = (&str, &TreeSeeds)> {
         self.trees.iter().map(|(version, source)| (version.as_str(), source.seeds()))
+    }
+
+    pub fn tree(&self, version: &str) -> Option<&TreeSeeds> {
+        self.trees.get(version).map(SeedSource::seeds)
     }
 
     pub fn notables(&self, version: &str, kind: &str, seed: u32, socket_id: u32, desecrated: &[String]) -> FxHashMap<u32, SeededNotable> {

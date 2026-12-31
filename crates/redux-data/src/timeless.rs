@@ -1,14 +1,15 @@
 use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU32, Ordering};
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock, RwLock};
 
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 
 use crate::mod_cache::{LuaParser, LuaVal};
+use crate::timeless_search::SeedPart;
 
-const JEWEL_FILES: [(&str, u32, u32); 6] = [
+pub(crate) const JEWEL_FILES: [(&str, u32, u32); 6] = [
     ("GloriousVanity", 100, 8000),
     ("LethalPride", 10000, 18000),
     ("BrutalRestraint", 500, 8000),
@@ -23,8 +24,8 @@ const ABYSS_LORDS: [(&str, &str); 5] = [
     ("amanamu", "AbyssAmanamu"),
     ("zorath", "AbyssZorath"),
 ];
-const FIRST_ABYSS_TYPE: usize = 7;
-const ADDITION_COUNT: usize = 337;
+pub(crate) const FIRST_ABYSS_TYPE: usize = 7;
+pub(crate) const ADDITION_COUNT: usize = 337;
 const MIGHT_OF_THE_VAAL: usize = 76;
 const LEGACY_OF_THE_VAAL: usize = 77;
 const LAST_OFFENSIVE_ADDITION: usize = 21;
@@ -166,46 +167,48 @@ pub struct SeedIndex {
     pub notable_count: usize,
     pub nodes: std::collections::BTreeMap<u32, (usize, usize)>,
     pub shared_ids: Vec<(usize, usize, usize)>,
+    /// What the Abyss notables are called, by their first stat. The game only numbers them.
+    pub abyss_names: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Debug, Default)]
 pub struct TimelessData {
     pub seeded: crate::SeededConquest,
     dirs: Vec<PathBuf>,
-    passives: TimelessPassives,
+    pub(crate) passives: TimelessPassives,
     keystones: FxHashMap<String, usize>,
-    seed_index: SeedIndex,
-    vaal_offsets: Vec<usize>,
-    global_ids: FxHashMap<(usize, usize), usize>,
+    pub(crate) seed_index: SeedIndex,
+    pub(crate) vaal_offsets: Vec<usize>,
+    pub(crate) global_ids: FxHashMap<(usize, usize), usize>,
     seeds: [OnceLock<Vec<u8>>; 6],
-    abyss: [OnceLock<Option<AbyssTable>>; 5],
+    pub(crate) abyss: [RwLock<Option<Arc<AbyssTable>>>; 5],
     missing: AtomicU32,
 }
 
 #[derive(Debug)]
-struct AbyssTable {
-    bytes: Vec<u8>,
-    seeds: std::ops::RangeInclusive<usize>,
-    seed_step: usize,
-    blocks: FxHashMap<u32, usize>,
-    ascendancies: Vec<usize>,
+pub(crate) struct AbyssTable {
+    pub(crate) bytes: Vec<u8>,
+    pub(crate) seeds: std::ops::RangeInclusive<usize>,
+    pub(crate) seed_step: usize,
+    pub(crate) blocks: FxHashMap<u32, usize>,
+    pub(crate) ascendancies: Vec<(String, usize)>,
 }
 
-type SkipRecord = fn(&[u8], usize) -> Option<usize>;
+pub(crate) type SkipRecord = fn(&[u8], usize) -> Option<usize>;
 
-fn read_u16(bytes: &[u8], at: usize) -> Option<usize> {
+pub(crate) fn read_u16(bytes: &[u8], at: usize) -> Option<usize> {
     Some(usize::from(u16::from_le_bytes(bytes.get(at..at + 2)?.try_into().ok()?)))
 }
 
-fn skip_modification(bytes: &[u8], at: usize) -> Option<usize> {
+pub(crate) fn skip_modification(bytes: &[u8], at: usize) -> Option<usize> {
     (0..*bytes.get(at)?).try_fold(at + 1, |at, _| Some(at + 3 + usize::from(*bytes.get(at + 2)?) * 2))
 }
 
-fn skip_socket_record(bytes: &[u8], at: usize) -> Option<usize> {
+pub(crate) fn skip_socket_record(bytes: &[u8], at: usize) -> Option<usize> {
     (0..*bytes.get(at)?).try_fold(at + 1, |at, _| skip_modification(bytes, at + 2))
 }
 
-fn skip_ascendancy_record(bytes: &[u8], at: usize) -> Option<usize> {
+pub(crate) fn skip_ascendancy_record(bytes: &[u8], at: usize) -> Option<usize> {
     Some(at + 1 + usize::from(*bytes.get(at)?) * 2)
 }
 
@@ -230,8 +233,9 @@ impl AbyssTable {
             let count = u16_at(at + 4)?;
             at += 6;
             for _ in 0..count {
-                at += 1 + usize::from(*bytes.get(at)?);
-                ascendancies.push(at);
+                let end = at + 1 + usize::from(*bytes.get(at)?);
+                ascendancies.push((String::from_utf8_lossy(bytes.get(at + 1..end)?).into_owned(), end));
+                at = end;
                 at = skip_seeds(at, skip_ascendancy_record)?;
             }
         }
@@ -261,7 +265,10 @@ impl TimelessData {
         let source = read("LegionPassives.lua");
         let table = source.find("return").and_then(|at| LuaParser::new(&source.as_bytes()[at + 6..]).parse_val());
         let passives = table.map(passives_of).unwrap_or_default();
-        Self::from_parts(passives, read_seed_index(&read("NodeIndexMapping.lua")), seeded, dirs)
+        let mut seed_index = read_seed_index(&read("NodeIndexMapping.lua"));
+        let names = read("AbyssNotableNames.lua");
+        seed_index.abyss_names = names.lines().filter_map(|line| line.trim().strip_prefix("[\"")?.strip_suffix("\",")?.split_once("\"] = \"")).map(|(stat, name)| (stat.to_string(), name.to_string())).collect();
+        Self::from_parts(passives, seed_index, seeded, dirs)
     }
 
     pub fn from_parts(passives: TimelessPassives, seed_index: SeedIndex, seeded: crate::SeededConquest, dirs: Vec<PathBuf>) -> Self {
@@ -286,6 +293,17 @@ impl TimelessData {
 
     pub fn passives(&self) -> &TimelessPassives {
         &self.passives
+    }
+
+    /// The name a passive shows, because the game only numbers the Abyss ones.
+    pub fn shown_name<'a>(&'a self, passive: &'a LegionPassive) -> &'a str {
+        let is_numbered = passive.name.strip_prefix("Notable ").is_some_and(|own| own.parse::<u32>().is_ok());
+        if !is_numbered || !passive.id.starts_with("abyss_") || !self.passives.additions.iter().any(|own| own.id == passive.id) {
+            return passive.name.trim_end();
+        }
+        let first = passive.stats.iter().min_by_key(|stat| stat.order);
+        let own = first.and_then(|stat| self.seed_index.abyss_names.get(&stat.key));
+        own.or(passive.lines.first()).map_or(passive.name.as_str(), String::as_str).trim_end()
     }
 
     pub fn seed_index(&self) -> &SeedIndex {
@@ -336,7 +354,7 @@ impl TimelessData {
         table
     }
 
-    fn seed_table(&self, jewel: usize) -> &[u8] {
+    pub(crate) fn seed_table(&self, jewel: usize) -> &[u8] {
         if self.seeds[jewel].get().is_none() {
             if let Some(table) = self.found(jewel, JEWEL_FILES[jewel].0) {
                 let _ = self.seeds[jewel].set(table);
@@ -394,31 +412,48 @@ impl TimelessData {
         Some(row)
     }
 
-    fn abyss_table(&self, lord: usize) -> Option<&AbyssTable> {
-        if self.abyss[lord].get().is_none() {
-            if let Some(table) = self.found(JEWEL_FILES.len() + lord, ABYSS_LORDS[lord].1) {
-                let _ = self.abyss[lord].set(AbyssTable::parse(table));
-            }
+    pub(crate) fn abyss_table(&self, lord: usize) -> Option<Arc<AbyssTable>> {
+        let own = self.abyss.get(lord)?;
+        if let Some(table) = own.read().ok()?.as_ref() {
+            return Some(table.clone());
         }
-        self.abyss[lord].get()?.as_ref()
+        let mut own = own.write().ok()?;
+        if own.is_none() {
+            *own = AbyssTable::parse(self.found(JEWEL_FILES.len() + lord, ABYSS_LORDS[lord].1)?).map(Arc::new);
+        }
+        own.clone()
     }
 
-    fn abyss_change(&self, lord: usize, bytes: &[u8], mut at: usize) -> Option<ConqueredNode> {
-        let mut change = ConqueredNode::default();
+    pub(crate) fn abyss_parts(&self, lord: usize, bytes: &[u8], mut at: usize) -> Option<Vec<SeedPart<'_>>> {
+        let mut out = Vec::new();
         let parts = *bytes.get(at)?;
         at += 1;
         for _ in 0..parts {
             let (is_replacement, local) = (*bytes.get(at)? == 1, usize::from(*bytes.get(at + 1)?));
             let count = usize::from(*bytes.get(at + 2)?);
-            let rolls: Vec<f64> = (0..count)
+            let mut rolls: Vec<f64> = (0..count)
                 .map(|n| Some(f64::from(read_u16(bytes, at + 3 + n * 2)? as u16 as i16)))
                 .collect::<Option<_>>()?;
             at += 3 + count * 2;
             let id = self.global_ids.get(&(FIRST_ABYSS_TYPE + lord, local)).copied().unwrap_or(local);
             let passive = if is_replacement { self.replacement(id)? } else { self.passives.additions.get(id)? };
-            let lines = passive.with_rolls(|stat| rolls.get(stat.index.checked_sub(1)?).copied());
-            if is_replacement {
-                change = ConqueredNode::into_passive(passive, lines);
+            // The archives store what a "reduced" line shows as a negative number.
+            for stat in passive.stats.iter().filter(|stat| stat.min >= 0.0) {
+                if let Some(roll) = stat.index.checked_sub(1).and_then(|at| rolls.get_mut(at)) {
+                    *roll = roll.abs();
+                }
+            }
+            out.push(SeedPart { passive, replaces: is_replacement, rolls });
+        }
+        Some(out)
+    }
+
+    fn abyss_change(&self, lord: usize, bytes: &[u8], at: usize) -> Option<ConqueredNode> {
+        let mut change = ConqueredNode::default();
+        for part in self.abyss_parts(lord, bytes, at)? {
+            let lines = part.passive.with_rolls(|stat| part.roll(stat.index));
+            if part.replaces {
+                change = ConqueredNode::into_passive(part.passive, lines);
             } else {
                 change.lines.extend(lines);
             }
@@ -449,7 +484,7 @@ impl TimelessData {
             return changes;
         }
         let mut nodes = path.to_vec();
-        for &block in &table.ascendancies {
+        for &(_, block) in &table.ascendancies {
             let Some(at) = table.record(block, jewel.seed, skip_ascendancy_record) else {
                 continue;
             };
@@ -464,7 +499,7 @@ impl TimelessData {
         changes
     }
 
-    fn replacement(&self, global_id: usize) -> Option<&LegionPassive> {
+    pub(crate) fn replacement(&self, global_id: usize) -> Option<&LegionPassive> {
         self.passives.nodes.get(global_id.checked_sub(ADDITION_COUNT)?)
     }
 
@@ -555,7 +590,7 @@ fn read_seed_index(src: &str) -> SeedIndex {
 }
 
 impl LegionPassive {
-    fn with_rolls(&self, roll: impl Fn(&LegionStat) -> Option<f64>) -> Vec<String> {
+    pub fn with_rolls(&self, roll: impl Fn(&LegionStat) -> Option<f64>) -> Vec<String> {
         let mut lines = self.lines.clone();
         let one_each = lines.len() == self.stats.len();
         for stat in &self.stats {
