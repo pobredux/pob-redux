@@ -12,6 +12,8 @@ export interface TraderRowSaved {
   url: string;
   error: string | null;
   hint: string | null;
+  signIn: boolean;
+  linkOpen: boolean;
   results: TradeResult[] | null;
   picked: number;
   more: boolean;

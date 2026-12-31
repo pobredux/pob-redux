@@ -8,7 +8,6 @@
     gggTradeRequest,
     type ItemSetInfo,
     type PowerStat,
-    type Tooltip,
     type TradeOptions,
     type TradeQueryOptions,
     type TradeResult,
@@ -20,7 +19,9 @@
   import { build } from "$lib/state/build.svelte";
   import { game } from "$lib/state/game.svelte";
   import { ggg } from "$lib/state/ggg.svelte";
-  import PobTooltip from "$lib/components/PobTooltip.svelte";
+  import TradeListings from "$lib/components/TradeListings.svelte";
+  import TradeNotice from "$lib/components/TradeNotice.svelte";
+  import GggSignIn from "$lib/components/GggSignIn.svelte";
   import SocketViewer from "$lib/components/SocketViewer.svelte";
   import SearchSelect from "$lib/components/SearchSelect.svelte";
   import Icon from "$lib/components/Icon.svelte";
@@ -29,6 +30,8 @@
   import { m } from "$lib/paraglide/messages";
   import { gameLocale } from "$lib/state/game-locale.svelte";
   import { tradeErrorText } from "$lib/engine-text";
+  import { runTradeSearch, TradeStopped } from "$lib/trade-search";
+  import { contactSeller } from "$lib/trade-listing";
 
   let { onclose, focusSlot = null }: { onclose: () => void; focusSlot?: string | null } = $props();
 
@@ -166,8 +169,6 @@
   let note = $state("");
   let cancel = false;
   let waitLeft = $state(0);
-  let tip = $state<{ tt: Tooltip; x: number; y: number; width: number } | null>(null);
-  let tipFor = "";
 
   const live = $derived(ggg.account?.trade === true);
   const realmId = $derived(game.isPoe2 ? "poe2" : realm);
@@ -270,6 +271,8 @@
         url: r.url,
         error: r.error,
         hint: r.hint,
+        signIn: r.signIn,
+        linkOpen: r.linkOpen,
         results: r.results,
         picked: r.picked,
         more: r.more,
@@ -319,6 +322,8 @@
           url: "",
           error: null,
           hint: null,
+          signIn: false,
+          linkOpen: false,
           results: null,
           picked: 0,
           more: false,
@@ -491,60 +496,46 @@
     };
   }
 
-  const STOPPED = "stopped";
   const RESULT_INDENT = 148;
 
-  async function pause(seconds: number) {
-    for (let left = seconds; left > 0; left--) {
-      if (cancel) throw new Error(STOPPED);
-      waitLeft = left;
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-    waitLeft = 0;
-  }
-
-  /** PoB decides which searches and listings to ask for; each one is sent with the user's sign-in. */
-  async function listings(r: Row, source: { query: string } | { url: string }) {
+  async function listings(r: Row, source: { query: string } | { url: string }, fullSize: boolean) {
     if (sort === "Price" || sort === "StatValuePrice") await loadRates();
-    let state = await engine.tradeResultsStart({ ...target(r), ...source, league, realm: realmId, pages, sort, statWeights: activeWeights });
-    const queue = [...state.requests];
-    while (!state.done) {
-      if (cancel) throw new Error(STOPPED);
-      const request = queue.shift();
-      if (!request) throw new Error(m.trader_stalled());
-      let reply = await gggTradeRequest(request.url, request.body);
-      while (reply.kind === "wait") {
-        await pause(reply.seconds);
-        reply = await gggTradeRequest(request.url, request.body);
-      }
-      state = await engine.tradeResultsReply({ id: request.id, status: reply.status, body: reply.body });
-      queue.push(...state.requests);
-    }
-    if (state.error) throw new Error(state.error);
-    const results = state.results ?? [];
-    if (!results.length) throw new Error(m.trader_no_listings());
-    const change: Partial<Row> = { results, picked: 0, equipSlot: state.equipSlot, hint: state.unpriced ? m.trader_unpriced() : null };
-    if ("query" in source && state.queryId) change.url = `${searchBase}/${encodeURIComponent(league)}/${state.queryId}`;
-    patch(r.key, change);
+    const state = await runTradeSearch({
+      start: () => engine.tradeResultsStart({ ...target(r), ...source, fullSize, league, realm: realmId, pages, sort, statWeights: activeWeights }),
+      reply: engine.tradeResultsReply,
+      send: gggTradeRequest,
+      stopped: () => cancel,
+      waiting: (seconds) => (waitLeft = seconds),
+    });
+    if ("query" in source && state.queryId) patch(r.key, { url: `${searchBase}/${encodeURIComponent(league)}/${state.queryId}` });
+    const results = state.results?.length ? state.results : null;
+    const notes: string[] = [];
+    if (state.refusal) notes.push(m.engine_trade_auth());
+    else if (!state.done) notes.push(m.trader_stalled());
+    else if (state.error) notes.push(friendly(state.error));
+    else if (!results) notes.push(m.trader_no_listings());
+    if (state.trimmed && !state.refusal) notes.push(m.trader_trimmed(state.trimmed));
+    if (state.unpriced) notes.push(m.trader_unpriced());
+    patch(r.key, { results, picked: 0, equipSlot: state.equipSlot, hint: notes.join("\n") || null, signIn: state.signInHelps });
   }
 
   /** Runs one row with the listings step guarded, so a failed lookup still leaves the search link. */
-  async function withListings(r: Row, source: { query: string } | { url: string }): Promise<boolean> {
+  async function withListings(r: Row, source: { query: string } | { url: string }, fullSize: boolean): Promise<boolean> {
     try {
-      await listings(r, source);
+      await listings(r, source, fullSize);
     } catch (e) {
-      if (String(e).includes(STOPPED)) return false;
-      patch(r.key, { hint: friendly(e) });
+      if (e instanceof TradeStopped) return false;
       await ggg.sync();
+      patch(r.key, { hint: friendly(e) });
     }
     return true;
   }
 
-  async function generate(key: string): Promise<boolean> {
+  async function generate(key: string, fullSize = true): Promise<boolean> {
     const r = rows.find((row) => row.key === key);
     if (!r) return false;
     busyKey = key;
-    patch(key, { error: null, hint: null, results: null, picked: 0, collapsed: false, open: null });
+    patch(key, { error: null, hint: null, signIn: false, results: null, picked: 0, collapsed: false, open: null });
     try {
       await engine.tradeSearchStart(queryOptions(r));
       for (let i = 0; i < 600; i++) {
@@ -553,7 +544,7 @@
       }
       const { query, state } = await engine.tradeSearchResult();
       patch(key, { url: urlFor(state) });
-      return live ? await withListings(r, { query }) : true;
+      return live ? await withListings(r, { query }, fullSize) : true;
     } catch (e) {
       patch(key, { url: "", error: friendly(e) });
       return false;
@@ -578,9 +569,9 @@
     note = "";
     cancel = false;
     busyKey = key;
-    patch(key, { error: null, hint: null, results: null, picked: 0, collapsed: false, open: null });
+    patch(key, { error: null, hint: null, signIn: false, results: null, picked: 0, collapsed: false, open: null });
     try {
-      await withListings(r, { url: r.url.trim() });
+      await withListings(r, { url: r.url.trim() }, true);
     } finally {
       busyKey = null;
       waitLeft = 0;
@@ -598,7 +589,7 @@
     const todo = slotRows.map((r) => r.key);
     for (const key of todo) {
       if (cancel) break;
-      if (await generate(key)) ok++;
+      if (await generate(key, done === 0)) ok++;
       done++;
     }
     runAll = false;
@@ -611,7 +602,7 @@
       if (!r.results) continue;
       try {
         const again = await engine.tradeResults({ key: r.key, sort, statWeights: activeWeights });
-        patch(r.key, { results: again.results, picked: 0, hint: again.unpriced ? m.trader_unpriced() : null });
+        patch(r.key, { results: again.results, picked: 0, hint: again.unpriced ? m.trader_unpriced() : null, signIn: false });
       } catch (e) {
         patch(r.key, { hint: friendly(e) });
       }
@@ -653,15 +644,10 @@
     await loadRows(false);
   }
 
-  async function signIn() {
-    try {
-      if (await ggg.signIn()) {
-        await privateLeagues();
-        await loadRates();
-      }
-    } catch (e) {
-      build.error = String(e);
-    }
+  async function signedIn(again?: string) {
+    await privateLeagues();
+    await loadRates();
+    if (again && live && !busyKey) await one(again);
   }
 
   async function importResult(r: Row, result: TradeResult) {
@@ -675,18 +661,9 @@
     await relist();
   }
 
-  const whispers = (result: TradeResult | undefined) => !!result?.whisper && result.priceType !== "~b/o";
-
-  /** A listing with no whisper is bought on the trade site, so that opens a search for the one listing. */
   async function contact(r: Row, result: TradeResult) {
     try {
-      if (whispers(result)) {
-        await writeText(result.whisper ?? "");
-        note = m.trader_whisper_copied();
-      } else {
-        const { state } = await engine.tradeResultQuery({ key: r.key, index: result.index });
-        await tradeWindow.open(urlFor(state));
-      }
+      if (await contactSeller(r.key, result, urlFor)) note = m.trader_whisper_copied();
     } catch (e) {
       build.error = String(e);
     }
@@ -705,25 +682,6 @@
 
   function setFilters(r: Row, kind: FilterKind, list: Filter[]) {
     patch(r.key, kind === "required" ? { required: list } : { blocked: list });
-  }
-
-  function showTip(e: MouseEvent, r: Row, result: TradeResult) {
-    const key = `${r.key}/${result.index}`;
-    tipFor = key;
-    const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const room = box.left - 16;
-    const width = Math.min(540, Math.max(320, room));
-    engine
-      .itemTooltip({ raw: result.raw, slotName: r.equipSlot ?? r.slot ?? undefined })
-      .then((tt) => {
-        if (tipFor === key) tip = { tt, x: Math.max(8, room - width), y: box.top, width };
-      })
-      .catch(() => {});
-  }
-
-  function hideTip() {
-    tipFor = "";
-    tip = null;
   }
 
   const weightOptions = $derived([
@@ -752,7 +710,6 @@
   const tone = (change: number | null) => (change === null || change === 0 ? undefined : change > 0 ? "var(--ok)" : "var(--bad)");
   // PoB's power list negates these, so less damage taken counts as the gain.
   const lowerIsBetter = (stat: string) => stat.endsWith("TakenHit");
-  const weightTotal = (result: TradeResult) => result.stats.reduce((sum, s) => sum + s.weight, 0);
 
   function fmt(value: number | null | undefined) {
     if (value == null) return "–";
@@ -763,7 +720,7 @@
   const SHOWN = 3;
 
   function shown(r: Row) {
-    return (r.results ?? []).map((result, i) => ({ result, i })).filter(({ i }) => r.more || i < SHOWN || i === r.picked);
+    return (r.results ?? []).filter((_, i) => r.more || i < SHOWN || i === r.picked);
   }
 
   const sortLabel = $derived<Record<TradeSort, string>>({
@@ -807,6 +764,24 @@
   const ready = $derived(rows.filter((r) => r.url).length);
   const busy = $derived(busyKey !== null || runAll);
 </script>
+
+{#snippet linkBar(r: Row)}
+  <input
+    class="input sm link mono"
+    value={r.url}
+    placeholder={live ? m.trader_url_placeholder() : ""}
+    aria-label={m.trader_link()}
+    oninput={(e) => patch(r.key, { url: (e.target as HTMLInputElement).value })}
+    onfocus={(e) => (e.target as HTMLInputElement).select()}
+  />
+  {#if live}
+    <button class="btn sm ghost" onclick={() => price(r.key)} disabled={busy || !priceable(r.url)} title={m.trader_price_title()}>{m.trader_price()}</button>
+  {/if}
+  <button class="btn sm ghost" onclick={() => copy(r.url)} disabled={!r.url}>{m.common_copy_button()}</button>
+  <button class="btn sm ghost" onclick={() => tradeWindow.open(r.url)} disabled={!r.url} title={m.trader_open_site_title()}>
+    {m.trader_open_site()}<Icon name="arrow-square-out" size={11} />
+  </button>
+{/snippet}
 
 <div class="modal">
   <div class={["panel dialog trdlg", { tall: slotsOpen }]}>
@@ -1106,19 +1081,17 @@
             {:else}
               <span class="iname" style:color={rarityColor[r.itemRarity ?? ""] ?? "var(--fg-2)"}>{r.itemName ?? m.trader_empty_slot()}</span>
             {/if}
-            {#if live || r.url}
-              <input
-                class="input sm grow mono"
-                value={r.url}
-                placeholder={live ? m.trader_url_placeholder() : ""}
-                oninput={(e) => patch(r.key, { url: (e.target as HTMLInputElement).value })}
-                onfocus={(e) => (e.target as HTMLInputElement).select()}
-              />
-              {#if live}
-                <button class="btn sm ghost" onclick={() => price(r.key)} disabled={busy || !priceable(r.url)} title={m.trader_price_title()}>{m.trader_price()}</button>
-              {/if}
-              <button class="btn sm ghost" onclick={() => copy(r.url)} disabled={!r.url}>{m.common_copy_button()}</button>
-              <button class="btn sm" onclick={() => tradeWindow.open(r.url)} disabled={!r.url}>{m.common_open()}</button>
+            {#if live}
+              <span class="grow state small" role="status">
+                {#if busyKey === r.key}
+                  {#if waitLeft > 0}<span class="warn">{m.trader_waiting({ seconds: waitLeft })}</span>{:else}<span class="dim">{m.trader_searching()}</span>{/if}
+                {:else if r.results?.length}
+                  <span class="dim">{m.trader_found({ count: r.results.length })}</span>
+                {/if}
+              </span>
+              <button class={["btn sm ghost", { on: r.linkOpen }]} aria-expanded={r.linkOpen} onclick={() => patch(r.key, { linkOpen: !r.linkOpen })} title={m.trader_link_title()}>{m.trader_link()}</button>
+            {:else if r.url}
+              {@render linkBar(r)}
             {:else}
               <span class="grow"></span>
             {/if}
@@ -1133,7 +1106,7 @@
               </button>
             {/if}
             <button
-              class="btn sm ghost find"
+              class="btn sm find"
               onclick={() => one(r.key)}
               disabled={busy || (r.needs === "socket" && !socketList.length) || (r.needs === "ring" && !ringList.length)}
               title={r.needs === "socket" && !socketList.length ? m.trader_needs_socket() : undefined}
@@ -1141,6 +1114,9 @@
               {busyKey === r.key ? "…" : r.url ? m.trader_redo() : m.trader_find()}
             </button>
           </div>
+          {#if live && r.linkOpen}
+            <div class="rrow" style:padding-left={`${RESULT_INDENT}px`}>{@render linkBar(r)}</div>
+          {/if}
           {#if r.filtersOpen}
             <div class="filters" style:padding-left={`${RESULT_INDENT}px`}>
               {#each FILTER_KINDS as kind (kind)}
@@ -1186,46 +1162,16 @@
             <div class="rrow small bad" style:padding-left={`${RESULT_INDENT}px`}>{tradeErrorText(r.error)}</div>
           {:else if r.results?.length && !r.collapsed}
             <div class="lists" style:padding-left={`${RESULT_INDENT}px`}>
-              {#each shown(r) as { result, i } (result.index)}
-                {const open = $derived(r.open === result.index)}
-                <!-- svelte-ignore a11y_no_static_element_interactions -->
-                <div class={["lrow", { picked: i === r.picked }]} onmouseenter={(e) => showTip(e, r, result)} onmouseleave={hideTip}>
-                  <button class="lpick" onclick={() => patch(r.key, { picked: i })} title={m.trader_pick_title()}>
-                    <span class="lname" style:color={rarityColor[result.rarity ?? ""] ?? "var(--fg-1)"}>{gameLocale.itemName(result.name, result.rarity)}</span>
-                    <span class="lprice num">{formatNumber(result.amount)} {gameLocale.base(result.currency)}</span>
-                    <span class="lscore num" style:color={tone(result.score)} title={m.trader_score_title()}>{result.score === null ? "" : signed(result.score)}</span>
-                  </button>
-                  <button class="lstats" onclick={() => patch(r.key, { open: open ? null : result.index })} aria-expanded={open} title={m.trader_why_title()}>
-                    <span class="caret"><Icon name={open ? "caret-down" : "caret-right"} size={9} /></span>
-                    {#each result.stats as s, j (j)}
-                      <span class="chip">{s.label} <span class="num" style:color={tone(s.change)}>{signed(s.change)}</span></span>
-                    {/each}
-                  </button>
-                  <span class="lacts">
-                    <button class="btn sm" onclick={() => importResult(r, result)} disabled={build.busy > 0} title={m.trader_import_title()}>{m.trader_import()}</button>
-                    <button class="btn sm ghost contact" onclick={() => contact(r, result)} title={whispers(result) ? m.trader_whisper_title() : m.trader_listing_title()}>
-                      {whispers(result) ? m.trader_whisper() : m.trader_listing()}
-                    </button>
-                  </span>
-                </div>
-                {#if open}
-                  {const sum = $derived(weightTotal(result))}
-                  <div class="why small">
-                    <span class="dim">{m.trader_why_stat()}</span>
-                    <span class="dim">{m.trader_why_change()}</span>
-                    <span class="dim">{m.trader_why_weight()}</span>
-                    <span class="dim">{m.trader_why_counts()}</span>
-                    {#each result.stats as s, j (j)}
-                      <span>{s.label}</span>
-                      <span class="num" style:color={tone(s.change)}>{signed(s.change)}</span>
-                      <span class="num">{formatNumber(s.weight)}</span>
-                      <span class="num">{sum > 0 ? signed((s.change * s.weight) / sum) : "–"}</span>
-                    {/each}
-                    <span class="wsum dim">{m.trader_why_note({ total: formatNumber(sum) })}</span>
-                    <span class="num" style:color={tone(result.score)}>{result.score === null ? "–" : signed(result.score)}</span>
-                  </div>
-                {/if}
-              {/each}
+              <TradeListings
+                results={shown(r)}
+                slot={r.equipSlot ?? r.slot}
+                picked={r.results[r.picked]?.index ?? null}
+                open={r.open}
+                onpick={(result) => patch(r.key, { picked: r.results!.indexOf(result) })}
+                onopen={(index) => patch(r.key, { open: index })}
+                onimport={(result) => importResult(r, result)}
+                oncontact={(result) => contact(r, result)}
+              />
               <div class="lfoot">
                 {#if r.results.length > SHOWN}
                   <button class="btn sm ghost more" onclick={() => patch(r.key, { more: !r.more })}>
@@ -1237,9 +1183,11 @@
                 </button>
               </div>
             </div>
-            {#if r.hint}<div class="rrow dim small" style:padding-left={`${RESULT_INDENT}px`}>{r.hint}</div>{/if}
-          {:else if r.hint && !r.results?.length}
-            <div class="rrow dim small" style:padding-left={`${RESULT_INDENT}px`}>{r.hint}</div>
+          {/if}
+          {#if r.hint && !r.error && !(r.collapsed && r.results?.length)}
+            <div class="rrow" style:padding-left={`${RESULT_INDENT}px`}>
+              <TradeNotice text={r.hint} signIn={r.signIn} url={live && !r.linkOpen && !r.results?.length ? r.url : ""} onsignedin={() => signedIn(r.key)} />
+            </div>
           {/if}
         {:else}
           <div class="dim small pad">{m.trader_no_slots()}</div>
@@ -1250,15 +1198,7 @@
     {#if !live}
       <p class="note dim small">
         {ggg.account ? m.trader_note_again() : m.trader_note_sign_in()}
-        {#if ggg.signingIn}
-          <span>{m.import_ggg_waiting()}</span>
-          {#if ggg.link}
-            <button class="btn sm ghost" title={m.ggg_copy_link_title()} onclick={() => ggg.copyLink().catch((e) => (build.error = String(e)))}>{ggg.linkCopied ? m.common_copied() : m.ggg_copy_link()}</button>
-          {/if}
-          <button class="btn sm ghost" onclick={() => ggg.cancel()}>{m.common_cancel()}</button>
-        {:else}
-          <button class="btn sm" onclick={signIn}>{m.import_ggg_sign_in()}</button>
-        {/if}
+        <GggSignIn onsignedin={() => signedIn()} />
       </p>
     {/if}
 
@@ -1290,10 +1230,6 @@
 
 {#if viewer && viewerNode != null}
   <SocketViewer nodeId={viewerNode} anchor={viewer.anchor} />
-{/if}
-
-{#if tip}
-  <PobTooltip lines={tip.tt.lines} header={tip.tt.header} runic={tip.tt.runic} uniqueGem={tip.tt.uniqueGem} itemArt={tip.tt.itemArt} x={tip.x} y={tip.y} width={tip.width} />
 {/if}
 
 <style>
@@ -1510,6 +1446,18 @@
     width: 58px;
     flex: none;
   }
+  .link {
+    flex: 1;
+    min-width: 0;
+  }
+  .state {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .warn {
+    color: var(--warn);
+  }
   .rrow {
     display: flex;
     align-items: center;
@@ -1602,94 +1550,6 @@
     flex-direction: column;
     padding: 0 10px 6px;
   }
-  .lrow {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    border-radius: var(--r-1);
-  }
-  .lrow:hover {
-    background: var(--bg-hover);
-  }
-  .lrow.picked {
-    background: var(--bg-active);
-  }
-  .lpick,
-  .lstats {
-    display: flex;
-    align-items: center;
-    background: none;
-    border: 0;
-    padding: 3px 4px;
-    font: inherit;
-    font-size: var(--fs-xs);
-    color: var(--fg-1);
-    text-align: left;
-    cursor: var(--cursor-pointer, pointer);
-  }
-  .lpick {
-    flex: none;
-    gap: 8px;
-  }
-  .lname {
-    width: 170px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .lprice {
-    width: 96px;
-    text-align: right;
-    white-space: nowrap;
-  }
-  .lscore {
-    width: 58px;
-    text-align: right;
-  }
-  .lstats {
-    flex: 1;
-    min-width: 0;
-    flex-wrap: wrap;
-    gap: 2px 10px;
-    color: var(--fg-2);
-  }
-  .caret {
-    display: inline-flex;
-    color: var(--fg-3);
-  }
-  .chip {
-    white-space: nowrap;
-  }
-  .lacts {
-    display: flex;
-    flex: none;
-    gap: 6px;
-    opacity: 0;
-    transition: opacity 80ms linear;
-  }
-  .lrow:hover .lacts,
-  .lrow:focus-within .lacts,
-  .lrow.picked .lacts {
-    opacity: 1;
-  }
-  .why {
-    display: grid;
-    grid-template-columns: minmax(0, 200px) 64px 56px 72px;
-    gap: 2px 14px;
-    padding: 4px 4px 8px;
-  }
-  .why .num {
-    text-align: right;
-  }
-  .wsum {
-    grid-column: 1 / 4;
-    padding-top: 3px;
-    border-top: 1px solid var(--line-0);
-  }
-  .wsum + .num {
-    padding-top: 3px;
-    border-top: 1px solid var(--line-0);
-  }
   .lfoot {
     display: flex;
     align-items: center;
@@ -1698,11 +1558,6 @@
   }
   .more {
     align-self: flex-start;
-  }
-  .contact {
-    width: 96px;
-    flex: none;
-    justify-content: center;
   }
   .filters {
     display: grid;
