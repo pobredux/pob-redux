@@ -525,9 +525,67 @@ fn plain(text: &str) -> String {
     out
 }
 
+/// The pool each cost is paid from, by the name a warning gives it.
+const COSTS: [(&str, &str, &str); 7] = [
+    ("Life", "LifeCost", "LifeUnreserved"),
+    ("Mana", "ManaCost", "ManaUnreserved"),
+    ("Runic Ward", "WardCost", "Ward"),
+    ("Rage", "RageCost", "Rage"),
+    ("Energy Shield", "ESCost", "EnergyShield"),
+    ("Unreserved life%", "LifePercentCost", "LifeUnreservedPercent"),
+    ("Unreserved Mana%", "ManaPercentCost", "ManaUnreservedPercent"),
+];
+
+/// Names the skills that cost more than the character has. Every skill of the build is calculated for it.
+fn cost_warnings(read: &Read, build: &Build) -> Result<Vec<String>> {
+    let panel = Panel::new(read, build)?;
+    let pool = |name: &str| match panel.number(false, name) {
+        Answered::Number(own) => own,
+        _ => 0.0,
+    };
+    let names = read.engine.parser();
+    let is_on = |name: &str| names.resolve_pob_stat(name, None).into_iter().any(|stat| panel.view.base.mod_db.overlay(&[]).flag(stat, &panel.view.base.ctx));
+    let shielded = !read.is_poe2() && is_on("EnergyShieldProtectsMana");
+    let mut lacking: [Vec<String>; COSTS.len()] = Default::default();
+    let groups = build.active_skill_set_ref().map_or(&[][..], |set| &set.groups);
+    for (index, group) in groups.iter().enumerate() {
+        for (place, skill) in read.shown_skills(build, index, group).iter().enumerate().filter(|(_, skill)| !skill.is_disabled) {
+            let Some(effect) = read.engine.skills().effects.get(&skill.effect) else { continue };
+            let mut chosen = build.clone();
+            chosen.main_socket_group = index as u32 + 1;
+            let active = build.active_skill_set_ref().map(|set| set.id);
+            if let Some(own) = chosen.skill_sets.iter_mut().find(|set| Some(set.id) == active).and_then(|set| set.groups.get_mut(index)) {
+                own.main_active_skill = place as u32 + 1;
+            }
+            let view = read.engine.view_of(&chosen)?;
+            let level = group.gems.get(skill.gem).and_then(|gem| effect.levels.get(&gem.level));
+            let reserved = |cost: &str| match cost {
+                "ManaCost" => level.and_then(|own| own.mana_reservation_percent).map(|share| (pool("Mana") * share / 100.0).ceil()),
+                "LifeCost" => level.and_then(|own| own.life_reservation_percent).map(|share| (pool("Life") * share / 100.0).ceil()),
+                _ => None,
+            };
+            let costs = &view.outputs.player;
+            for ((_, cost, from), out) in COSTS.iter().zip(&mut lacking) {
+                let shield = if shielded && *cost == "ManaCost" { pool("EnergyShield") } else { 0.0 };
+                // PoB gives a share of the pool as a cost of zero to every skill with a cost.
+                let needs = costs.get(cost).or_else(|| cost.strip_suffix("PercentCost").and_then(|pool| costs.get(&format!("{pool}Cost"))).map(|_| 0.0));
+                if needs.is_some_and(|needs| shield + pool(from) + reserved(cost).unwrap_or(0.0) < needs) {
+                    out.push(effect.name.clone());
+                }
+            }
+        }
+    }
+    let line = |((name, ..), skills): (&(&str, &str, &str), Vec<String>)| {
+        let name = if shielded && *name == "Mana" { "Energy Shield and Mana" } else { name };
+        (!skills.is_empty()).then(|| format!("You do not have enough {name} to use: {}", skills.join(", ")))
+    };
+    Ok(COSTS.iter().zip(lacking).filter_map(line).collect())
+}
+
 fn build_warnings(read: &Read) -> Result<Value> {
     let build = read.settled();
-    let warnings: Vec<String> = rows(read, &build)?.warnings.iter().map(|line| plain(line)).collect();
+    let mut warnings: Vec<String> = rows(read, &build)?.warnings.iter().map(|line| plain(line)).collect();
+    warnings.extend(cost_warnings(read, &build)?);
     let index = build.main_group_index();
     let group = build.active_skill_set_ref().and_then(|set| set.groups.get(index));
     let main = group.and_then(|group| read.shown_skills(&build, index, group).into_iter().nth(group.main_active_skill.max(1) as usize - 1));
