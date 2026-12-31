@@ -516,7 +516,7 @@ fn plain(text: &str) -> String {
     let mut parts = text.split('^');
     let mut out = parts.next().unwrap_or_default().to_string();
     for part in parts {
-        let colour = part.strip_prefix('x').and_then(|rest| Some(rest.split_at_checked(6)?)).filter(|(code, _)| code.bytes().all(|c| c.is_ascii_hexdigit()));
+        let colour = part.strip_prefix('x').and_then(|rest| rest.split_at_checked(6)).filter(|(code, _)| code.bytes().all(|c| c.is_ascii_hexdigit()));
         match (colour, part.strip_prefix(|c: char| c.is_ascii_digit())) {
             (Some((_, rest)), _) | (None, Some(rest)) => out += rest,
             _ => out.extend(["^", part]),

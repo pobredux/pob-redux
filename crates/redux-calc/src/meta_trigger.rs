@@ -226,7 +226,7 @@ impl MetaTrigger {
     ) -> Option<(f64, f64)> {
         let weapon_set = build.active_weapon_set();
         let groups = &build.active_skill_set_ref()?.groups;
-        let mut found: Vec<(&str, Option<(f64, (f64, f64))>)> = Vec::new();
+        let mut found: Vec<(&str, Option<ScoredEnergy>)> = Vec::new();
         for (index, group) in groups.iter().enumerate() {
             if !group.enabled || is_triggered_group(group) || build.group_weapon_set(Some(group)) != weapon_set {
                 continue;
@@ -254,7 +254,7 @@ impl MetaTrigger {
             }
         }
         let scored = picked_sources(build, found, sources);
-        let mut best: Option<(f64, (f64, f64))> = None;
+        let mut best: Option<ScoredEnergy> = None;
         for (score, own) in scored {
             if best.is_none_or(|(top, _)| score > top) {
                 best = Some((score, own));
@@ -316,6 +316,9 @@ impl MetaTrigger {
         Some((self.gained(energy, hit.energy_more), rate))
     }
 }
+
+/// How good a source is, with the energy of one use and the uses per second.
+type ScoredEnergy = (f64, (f64, f64));
 
 /// The groups PoB makes for explosions and Thorns, whose skills the player never uses.
 pub(crate) fn is_triggered_group(group: &redux_core::SocketGroup) -> bool {
