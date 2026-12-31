@@ -93,7 +93,10 @@ pub(super) fn settle_main_choice(build: &mut Build, skills: &SkillDatabase) {
         group.main_active_skill = if last == 0 { group.main_active_skill } else { group.main_active_skill.min(last) };
     }
     let Some(group) = set.groups.get_mut(main) else { return };
-    let last = last_of(group).max(1);
+    let last = last_of(group);
+    if last == 0 {
+        return;
+    }
     group.main_active_skill = group.main_active_skill.min(last);
     for (_, value) in group.unread.attrs.iter_mut().filter(|(name, value)| name == CALCS_SKILL && value.parse().is_ok_and(|own: u32| own > last)) {
         *value = last.to_string();
