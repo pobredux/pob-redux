@@ -90,11 +90,13 @@ fn class_change_check(read: &Read) -> Result<Value> {
         return Ok(out);
     }
     out["connected"] = json!(false);
+    // The passives of one weapon set cannot carry a way that both sets use.
+    let shared: BTreeSet<NodeIdx> = spec.allocated.iter().filter_map(|&id| tree.idx(id)).collect();
     let mut way = std::collections::BTreeMap::from([(target, target)]);
     let mut waiting = VecDeque::from([target]);
     let mut found = None;
     while let Some(at) = waiting.pop_front() {
-        if touches(at) {
+        if touches(at) && shared.contains(&at) {
             found = Some(at);
             break;
         }
