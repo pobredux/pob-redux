@@ -1732,11 +1732,14 @@ function M._path.load()
 end
 
 function M._path.levelFor(used, shared)
+	local acts = IS_POE2 and build.acts or POE1_ACTS
+	local extra = not IS_POE2 and build.calcsTab.mainOutput and build.calcsTab.mainOutput.ExtraPoints or 0
 	local act, level = 0, 1
 	repeat
 		act = act + 1
-		level = math.min(math.max(used + 1 - build.acts[act].questPoints - shared, build.acts[act].level), 100)
-	until act == build.maxActs or level <= build.acts[act + 1].level
+		local gained = acts[act].questPoints + (act > 2 and extra or 0)
+		level = math.min(math.max(used + 1 - gained - shared, acts[act].level), 100)
+	until act == #acts or level <= acts[act + 1].level
 	return level
 end
 
