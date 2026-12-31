@@ -239,6 +239,12 @@ enum Cmd {
     /// Compares PoB alone with PoB behind the native engine, and the followed build with a fresh one, after each of many edits.
     EditCheck {
         index: PathBuf,
+        /// Check this many random runs of edits per build in place of the fixed ones.
+        #[arg(long, default_value_t = 0)]
+        random: usize,
+        /// Another seed gives other random runs.
+        #[arg(long, default_value_t = 0)]
+        seed: u64,
         #[arg(long, value_delimiter = ',')]
         ids: Vec<String>,
         #[arg(long)]
@@ -1945,9 +1951,9 @@ fn main() {
             };
             Some(native_check_cmd(cfg, opts))
         }
-        Cmd::EditCheck { index, ids, limit, jobs } => {
+        Cmd::EditCheck { index, ids, limit, jobs, random, seed } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
-            Some(edit_check::run(cfg, edit_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs }))
+            Some(edit_check::run(cfg, edit_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, random: *random, seed: *seed }))
         }
         Cmd::RouteCheck { index, ids, limit, jobs } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };

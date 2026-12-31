@@ -200,7 +200,7 @@ impl Hybrid {
             if held.as_ref() == Some(&rev) {
                 return Ok(());
             }
-            let saved = pob("save_build_xml", &json!({ "reuseItems": true, "native": true }))?;
+            let saved = pob("save_build_xml", &json!({ "native": true }))?;
             let xml = saved["xml"].as_str().ok_or_else(|| Error::Other("PoB returned no build XML".into()))?;
             let build = parse_build_xml(xml).map_err(|e| Error::Other(e.to_string()))?;
             let mut now = synced();

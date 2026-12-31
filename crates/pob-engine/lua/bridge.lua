@@ -1078,21 +1078,17 @@ M.open_for_tool = function(p)
 	return info
 end
 
--- `reuseItems` skips reading an item again when its text is unchanged since the last such save.
-M._savedItemText = setmetatable({}, { __mode = "k" })
+-- `native` leaves the build as it was. PoB's own save reads every item again from its text, which can change the item.
 M.save_build_xml = function(p)
 	ensureBuild()
-	if p and p.reuseItems then
-		local items = build.itemsTab.items
+	if p and p.native then
+		local items, texts = build.itemsTab.items, {}
 		for _, item in pairs(items) do
-			item.BuildAndParseRaw = function(self)
-				local raw = self:BuildRaw()
-				if raw ~= self.raw or raw ~= M._savedItemText[self] then self:ParseRaw(raw) end
-				M._savedItemText[self] = raw
-			end
+			texts[item] = item.raw
+			item.BuildAndParseRaw = function(self) self.raw = self:BuildRaw() end
 		end
-		local ok, xml = pcall(p.native and M._later.save or build.SaveDB, build, "code")
-		for _, item in pairs(items) do item.BuildAndParseRaw = nil end
+		local ok, xml = pcall(M._later.save, build, "code")
+		for _, item in pairs(items) do item.BuildAndParseRaw, item.raw = nil, texts[item] end
 		if not ok then error(xml, 0) end
 		return { xml = xml, fileModified = null, unsaved = build.unsaved == true }
 	end
@@ -1136,6 +1132,14 @@ function M._later.leave(tab)
 	end })
 end
 
+-- PoB drops its Thorns group and adds it again while it calculates other skills, so its place depends on every calculation.
+function M._later.whole()
+	for _, group in ipairs(build.skillsTab.socketGroupList) do
+		if group.source == "Thorns" then build.__reduxThorns = true end
+	end
+	return build.__reduxThorns == true
+end
+
 -- The skills of a default attack that PoB lists only once its Impale sources were listed.
 function M._later.uninspected(group)
 	if M._later.sources ~= build or group.source ~= "Default Attack" or group.displaySkillList and group.displaySkillList[1] then return nil end
@@ -1147,6 +1151,16 @@ function M._later.uninspected(group)
 		end
 	end
 	return found
+end
+
+-- A selection the Calcs pass would move: a later edit can make it valid again and hide that PoB moved it.
+function M._later.misplaced()
+	local skillsTab, index = build.skillsTab, build.calcsTab.input.skill_number or 1
+	local group = skillsTab.socketGroupList[index]
+	if not group then return index > 1 end
+	if group.mercenary or skillsTab.IsCallMercenaryGroup and skillsTab:IsCallMercenaryGroup(group) then return true end
+	local listed = group.displaySkillList and #group.displaySkillList or 0
+	return listed > 0 and (group.mainActiveSkillCalcs or 1) > listed
 end
 
 -- True when PoB's corrections changed what a save holds.
@@ -1163,14 +1177,20 @@ function M._later.finish()
 	return changed
 end
 
-function M._later.calculate()
+function M._later.restore()
 	local later = M._later
 	local tab = later.tab
-	if not tab then return end
+	if not tab then return nil end
 	setmetatable(tab, later.class)
 	later.tab, later.class = nil, nil
 	tab.GetMiscCalculator = nil
-	if tab ~= build.calcsTab then return end
+	return tab
+end
+
+function M._later.calculate()
+	local later = M._later
+	local tab = later.restore()
+	if not tab or tab ~= build.calcsTab then return end
 	local before = later.selection()
 	tab.calcsEnv = tab.calcs.buildOutput(build, "CALCS")
 	tab.calcsOutput = tab.calcsEnv.player.output
@@ -1354,7 +1374,7 @@ M.edit_sidebar_first = function(p)
 	if not tab or not tab.calcs or tab.displayData or build.viewMode == "CALCS" or build.controls.breakdown.pinned then
 		return { result = opt(M[p.method](p.params)), later = false }
 	end
-	local later, calcs = M._later, tab.calcs
+	local later, calcs, moved = M._later, tab.calcs, false
 	local buildOutput, getMiscCalculator, buildAll = calcs.buildOutput, calcs.getMiscCalculator, tab.BuildOutput
 	calcs.buildOutput = function(owner, mode)
 		if later.skip and mode == "CALCS" then return { player = { output = {} } } end
@@ -1365,16 +1385,28 @@ M.edit_sidebar_first = function(p)
 		if not later.skip then return getMiscCalculator(owner) end
 	end
 	tab.BuildOutput = function(self, ...)
-		later.skip, later.sources = true, nil
+		later.skip, later.sources = not later.whole(), nil
+		if not later.skip then later.restore() end
 		local ok, err = pcall(buildAll, self, ...)
+		local skipped = later.skip
 		later.skip = false
 		if not ok then error(err, 0) end
+		if later.whole() then
+			if skipped then
+				later.restore()
+				wipeGlobalCache()
+				buildAll(self, ...)
+			end
+			return
+		end
 		later.leave(self)
 		-- PoB's frame asks once, right after the calculation, only to keep it for its own Config tab.
 		self.GetMiscCalculator = function() self.GetMiscCalculator = nil end
+		moved = later.misplaced()
 	end
 	local ok, result = pcall(M[p.method], p.params)
 	calcs.buildOutput, calcs.getMiscCalculator, tab.BuildOutput = buildOutput, getMiscCalculator, nil
+	if moved then later.calculate() end
 	if not ok then error(result, 0) end
 	return { result = opt(result), later = M._later.tab ~= nil }
 end
@@ -1948,7 +1980,8 @@ M.get_sidebar = function(p)
 	ensureBuild()
 	local mainOut = build.calcsTab and build.calcsTab.mainOutput or {}
 	local minionOut = mainOut.Minion or {}
-	if p and p.native then M._later.sources = build end
+	local later = p ~= nil and p.native == true and not M._later.whole()
+	if later then M._later.sources = build end
 	local rows = array({})
 	for _, row in ipairs(build.controls.statBox.list) do
 		local rawValue = nil
@@ -1972,7 +2005,7 @@ M.get_sidebar = function(p)
 		}
 	end
 	local warnings = strArray(build.controls.warnings and build.controls.warnings.lines or {})
-	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(p ~= nil and p.native == true), rev = M._revision.now() }
+	return { rows = rows, warnings = warnings, notCounted = M._nc.list(), enemy = M._enemy.summary(later), rev = M._revision.now() }
 end
 
 M.build_warnings = function()

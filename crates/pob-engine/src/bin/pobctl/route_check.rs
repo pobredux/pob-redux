@@ -58,7 +58,7 @@ fn check(engine: &EngineHandle, native: &ReduxEngine, stage: &Value, corpus_dir:
     let fixed = step("{ on = true }")?;
     let turned = step("{ reverse = true }")?;
     step("{ on = false }")?;
-    let xml = engine.call("save_build_xml", json!({ "reuseItems": true, "native": true }))?.result;
+    let xml = engine.call("save_build_xml", json!({ "native": true }))?.result;
     let build = parse_build_xml(xml["xml"].as_str().unwrap_or_default()).map_err(|e| Error::Other(e.to_string()))?;
     let routes = native.routes(&build).ok_or_else(|| Error::Other("no passive tree".into()))?;
     let taken: BTreeSet<u32> = build.active_spec_ref().into_iter().flat_map(|spec| spec.allocated.iter().chain(spec.weapon_set_nodes.iter().flatten()).copied()).collect();

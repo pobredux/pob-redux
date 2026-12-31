@@ -115,7 +115,7 @@ impl Timer<'_> {
         self.engine.call("get_sidebar", Value::Null)?;
         self.engine.call("build_rev", Value::Null)?;
         let t = Instant::now();
-        let saved = self.engine.call("save_build_xml", json!({ "reuseItems": true }))?.result;
+        let saved = self.engine.call("save_build_xml", json!({ "native": true }))?.result;
         row.push(("2a nothing put off: save".into(), ms(t)));
         native_steps(&self.fresh, saved["xml"].as_str().unwrap_or_default(), row)?;
         row.push(("2 nothing put off: edit and sidebar".into(), ms(start)));
