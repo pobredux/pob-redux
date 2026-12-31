@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
 use pob_engine::{EngineConfig, EngineHandle, Error};
-use redux_items::bench::{answer, answer_beside, answer_shared, body_rune_text, Answer, Bench, Calculation, Facts, Outcome, Total, Trial, Passive, Slot, Socket, WeaponRules};
+use redux_items::bench::{answer, answer_beside, answer_shared, body_rune_text, Answer, Bench, Calculation, Change, Facts, Outcome, Total, Trial, Passive, Slot, Socket, WeaponRules};
 use redux_items::data::{Game, ItemData};
 use redux_items::item::Item;
 use redux_items::load::{SavedItem, SavedPart};
@@ -15,6 +15,7 @@ pub struct Opts {
     pub ids: Vec<String>,
     pub limit: Option<usize>,
     pub compared: usize,
+    pub changes: usize,
     pub jobs: usize,
     pub edits: usize,
     pub items: usize,
@@ -93,6 +94,9 @@ pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
                     let mut tally = tally.lock().unwrap();
                     tally.builds += 1;
                     tally.alike += usize::from(check.wrong == 0);
+                    if tally.builds % 100 == 0 {
+                        eprintln!("{} of {} builds, {} alike", tally.builds, stages.len(), tally.alike);
+                    }
                 }
             });
             if let Err(e) = spawned {
@@ -343,8 +347,68 @@ impl Check<'_> {
             let slot = &bench.slots[random.below(bench.slots.len())].name;
             self.ask(&bench, id, "item_regex_pool", &json!({ "slot": slot }));
         }
+        self.changes(&bench, id, &mut random);
         self.beside = Some((path, self.spec.take(), bench));
         Ok(())
+    }
+
+    /// The commands that change the build, each on an item of its own, because PoB keeps the change.
+    fn changes(&mut self, bench: &Bench, id: &str, random: &mut Random) {
+        const EDITS: [(&str, &str); 10] = [
+            ("rune", "set_item_rune"),
+            ("props", "set_item_props"),
+            ("base", "set_item_base_choice"),
+            ("sanctify", "sanctify_item"),
+            ("variant", "set_item_variant"),
+            ("shape", "set_item_shape"),
+            ("enchant", "set_item_enchant"),
+            ("crucible", "set_item_crucible"),
+            ("anoint", "set_item_anoint"),
+            ("corruption", "corrupt_item"),
+        ];
+        for item_id in bench.order.iter().take(self.o.changes) {
+            let Some(item) = bench.items.get(item_id) else {
+                continue;
+            };
+            let raw = item.text(self.data);
+            let native = |method: &str| answer(self.data, bench, method, &json!({ "raw": raw })).and_then(Result::ok).map(|a| a.value);
+            let (Some(state), enchants) = (native("item_customization"), native("item_enchants")) else {
+                continue;
+            };
+            let edits = (0..20).filter_map(|_| {
+                let edit = self.edit(bench, &raw, &state, enchants.as_ref().filter(|_| state["enchantable"] == true), random)?;
+                let method = EDITS.iter().find(|(operation, _)| edit["operation"] == *operation)?.1;
+                Some((method, edit))
+            });
+            let Some((method, mut edit)) = edits.into_iter().next() else {
+                continue;
+            };
+            edit["itemId"] = (*item_id).into();
+            self.changed(bench, &format!("{id}#{item_id}"), method, &edit);
+        }
+        let Some(item) = bench.order.iter().rev().nth(random.below(bench.order.len().max(1))).and_then(|id| bench.items.get(id)) else {
+            return;
+        };
+        let (method, params) = match random.below(4) {
+            0 => ("item_edit", json!({ "text": item.text(self.data) })),
+            1 => ("craft_item", json!({ "type": item.kind(), "baseName": item.base_name, "equip": true })),
+            _ => ("equip_item_raw", json!({ "text": item.text(self.data) })),
+        };
+        self.changed(bench, id, method, &params);
+    }
+
+    fn changed(&mut self, bench: &Bench, id: &str, method: &str, params: &Value) {
+        let native = answer(self.data, bench, method, params);
+        let text = match &native {
+            Some(Ok(Answer { change: Change::Item(item) | Change::Equip { item, .. }, .. })) => Some(item.text(self.data)),
+            _ => None,
+        };
+        let made = self.settle(id, method, native, method, params, params);
+        let item_id = made.map(|made| if made["itemId"].is_null() { params["itemId"].clone() } else { made["itemId"].clone() });
+        if let (Some(text), Some(item_id)) = (text, item_id) {
+            let native = Some(Ok(Answer::from(json!({ "raw": text }))));
+            self.settle(id, "item_raw", native, &format!("{method} result"), params, &json!({ "itemId": item_id }));
+        }
     }
 
     /// The commands that read a comparison build, the shared items and the body's rune sockets.
@@ -412,6 +476,11 @@ impl Check<'_> {
             return;
         };
         let enchants = if state["enchantable"] == true { self.ask(bench, id, "item_enchants", &draft) } else { None };
+        for method in ["item_affixes", "item_runes", "item_variants", "item_shape", "item_crucible", "catalyst_info", "item_anoints", "item_corruptions"] {
+            self.ask(bench, id, method, &own);
+        }
+        let table = if random.below(2) == 0 { "prefixes" } else { "suffixes" };
+        self.ask(bench, id, "item_affix_rolls", &json!({ "itemId": item_id, "table": table, "index": random.below(4) + 1 }));
         for (key, implicit) in [("modifierSources", false), ("implicitSources", true)] {
             if let Some(source) = random.pick(&state[key]) {
                 self.ask(bench, id, "item_modifier_options", &json!({ "raw": raw, "source": source["id"], "implicit": implicit }));
@@ -610,6 +679,10 @@ impl Check<'_> {
                     theirs.as_object_mut().map(|o| o.remove(*key));
                 }
                 let mut value = own.value;
+                // The build session adds these after it calculates the change.
+                if method.contains("equip") {
+                    theirs.as_object_mut().map(|o| o.remove("requirementWarnings"));
+                }
                 if method == "craft_rare" {
                     value.as_object_mut().map(|o| o.remove("itemId"));
                 }
