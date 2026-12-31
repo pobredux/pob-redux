@@ -267,3 +267,34 @@ fn a_granted_skill_loses_its_supports_with_its_item() {
         .unwrap();
     assert_eq!(got, json!([true, false, false]));
 }
+
+#[test]
+fn a_stat_equal_to_another_in_the_native_numbers_stays_equal() {
+    let Some(engine) = boot("beside", Game::Poe1) else { return };
+    let shown = |hit: f64| {
+        let own = format!("{{ TotalDPS = {hit}, CombinedDPS = 1100, WithImpaleDPS = 1100 }}");
+        after(&engine, &own, "{}", "{ TotalDPS = 1000, CombinedDPS = 1100, WithImpaleDPS = 1100 }", "{ changed = { CombinedDPS = 1000, WithImpaleDPS = 1000 }, same = { 'TotalDPS' } }", "{ 'CombinedDPS' }")["CombinedDPS"].as_f64()
+    };
+    assert_eq!((shown(1000.0005), shown(2000.0)), (Some(1000.0005), Some(1000.0)));
+}
+
+#[test]
+fn an_unusable_skill_leaves_no_minion() {
+    let Some(engine) = boot("nominion", Game::Poe1) else { return };
+    let read = |minion: &str| {
+        engine
+            .eval(&format!(
+                "local C, tab = __bridge._compare, launch.main.modes.BUILD.calcsTab
+                local kept, calculate = tab.mainOutput, C.pobCalculator
+                tab.mainOutput = setmetatable({{ Minion = {{ TotalDPS = 5 }} }}, {{ __index = kept }})
+                C.pobCalculator = function() return function() return {{ Minion = {{ TotalDPS = 7 }} }} end end
+                local player = {{ changed = {{}}, lost = {{}}, same = {{}}, gone = {{}}, leftOut = {{}}, scaled = {{}} }}
+                local ok, out = pcall(function() return C.after({{ repSlotName = 'Ring 1' }}, false, {{ player = {{}} }}, {{ player = player, minion = {minion} }}).Minion == nil end)
+                tab.mainOutput, C.pobCalculator = kept, calculate
+                if not ok then error(out, 0) end
+                return out"
+            ))
+            .unwrap()
+    };
+    assert_eq!((read("false"), read("nil")), (json!(true), json!(false)));
+}

@@ -25,7 +25,8 @@ local function read()
 end
 
 local before = read()
-local group = skills.socketGroupList[build.mainSocketGroup]
+local mainPlace = build.mainSocketGroup
+local group = skills.socketGroupList[mainPlace]
 if not slotName then return { before = before } end
 local slot = tab.slots[slotName]
 local items, passives, sets = tab:CreateUndoState(), spec:CreateUndoState(), skills:CreateUndoState()
@@ -54,6 +55,11 @@ local ok, result = pcall(function()
 	local moved = at and at ~= build.mainSocketGroup
 	if moved then
 		build.mainSocketGroup = at
+		B.equip_item({ slot = slotName, itemId = tab.slots[slotName].selItemId })
+	end
+	-- The first calculation above may have followed it before the second one took it away.
+	if not at and build.mainSocketGroup ~= mainPlace then
+		build.mainSocketGroup = mainPlace
 		B.equip_item({ slot = slotName, itemId = tab.slots[slotName].selItemId })
 	end
 	local after = read()

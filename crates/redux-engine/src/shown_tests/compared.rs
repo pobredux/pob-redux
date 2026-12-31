@@ -166,3 +166,70 @@ fn the_area_of_a_spell_that_repeats_stays_with_pob() {
     let (Some(plain), Some(echoed)) = (area(&bomb), area(&echoed)) else { return };
     assert_eq!((plain, echoed), (Some(1.0), None));
 }
+
+#[test]
+fn mana_pays_when_eldritch_battery_leaves_no_energy_shield() {
+    let gems = r#"<Gem skillId="FireballPlayer" nameSpec="Fireball" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#;
+    let lines = ["Eldritch Battery"];
+    let Some(moved) = changes(&Sample::default(), &Sample { lines: &lines, gems, ..Default::default() }) else { return };
+    assert!(moved["changed"]["ManaPerSecondCost"].as_f64() > Some(0.0), "{moved}");
+    assert!(moved["changed"]["ESPerSecondCost"].is_null(), "{moved}");
+}
+
+fn poe1_gem(id: &str, name: &str) -> String {
+    format!(r#"<Gem skillId="{id}" nameSpec="{name}" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#)
+}
+
+#[test]
+fn the_uptime_of_a_pact_counts_cast_speed_that_a_later_aura_unlocks() {
+    let [fireball, pact, zealotry] = [("Fireball", "Fireball"), ("PactOfBeidat", "Pact of Beidat"), ("Zealotry", "Zealotry")].map(|(id, name)| poe1_gem(id, name));
+    let lines = ["60% increased Cast Speed while affected by Zealotry"];
+    let read = |gems: String| {
+        let sample = Sample { game: POE1, lines: &lines, gems: &gems, ..Default::default() };
+        sample.read(|engine| engine.outputs().unwrap().player.get("AverageDamage").unwrap())
+    };
+    let Some(aura_first) = read(format!("{fireball}{zealotry}{pact}")) else { return };
+    assert_eq!(read(format!("{fireball}{pact}{zealotry}")), Some(aura_first));
+    assert_ne!(read(format!("{fireball}{zealotry}")), Some(aura_first));
+}
+
+#[test]
+fn the_uptime_of_a_pact_counts_the_cast_speed_of_righteous_fire() {
+    let [fireball, pact, fire] = [("Fireball", "Fireball"), ("PactOfBeidat", "Pact of Beidat"), ("RighteousFireAltX", "Righteous Fire of Arcane Devotion")].map(|(id, name)| poe1_gem(id, name));
+    let read = |lines: &[&str], gems: String| {
+        let sample = Sample { game: POE1, lines, gems: &gems, ..Default::default() };
+        sample.read(|engine| ["AverageDamage", "Speed"].map(|stat| engine.outputs().unwrap().player.get(stat).unwrap()))
+    };
+    let Some([with_fire, fire_speed]) = read(&[], format!("{fireball}{pact}{fire}")) else { return };
+    let [slower, slow_speed] = read(&[], format!("{fireball}{pact}")).unwrap();
+    let [with_line, line_speed] = read(&[&format!("{:.0}% more Cast Speed", (fire_speed / slow_speed - 1.0) * 100.0)], format!("{fireball}{pact}")).unwrap();
+    assert_eq!((with_fire, fire_speed), (with_line, line_speed));
+    assert_ne!(with_fire, slower);
+}
+
+#[test]
+fn a_skill_without_a_cost_pays_an_added_cost() {
+    let gems = poe1_gem("EnemyExplode", "On Kill Monster Explosion");
+    let lines = ["Non-Channelling Skills Cost +11 Mana"];
+    let from = Sample { game: POE1, gems: &gems, ..Default::default() };
+    let Some(moved) = changes(&from, &Sample { lines: &lines, ..from }) else { return };
+    assert_eq!(moved["changed"]["ManaCost"].as_f64(), Some(11.0), "{moved}");
+}
+
+#[test]
+fn a_spell_that_impales_without_impales_on_the_enemy_shows_its_damage_with_impale() {
+    let gems = poe1_gem("Fireball", "Fireball");
+    let lines = ["Critical Strikes with Spells inflict Impale"];
+    let config = r#"<Input name="multiplierImpalesOnEnemy" number="0"/>"#;
+    let from = Sample { game: POE1, gems: &gems, config, ..Default::default() };
+    let Some(moved) = changes(&from, &Sample { lines: &lines, ..from }) else { return };
+    assert!(moved["changed"]["WithImpaleDPS"].as_f64() > Some(0.0), "{moved}");
+}
+
+#[test]
+fn a_poe2_skill_without_a_cost_has_no_cost_stat() {
+    let gem = |id: &str, name: &str| format!(r#"<Gem skillId="{id}" nameSpec="{name}" level="20" quality="0" enabled="true" enableGlobal1="true"/>"#);
+    let [fireball, herald] = [gem("FireballPlayer", "Fireball"), gem("HeraldOfThunderPlayer", "Herald of Thunder")];
+    let Some(moved) = changes(&Sample { gems: &fireball, ..Default::default() }, &Sample { gems: &herald, ..Default::default() }) else { return };
+    assert_eq!(moved["changed"]["ManaCost"], false, "{moved}");
+}

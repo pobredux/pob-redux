@@ -170,7 +170,8 @@ fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
         ("IgniteDPS", "IgniteDamage", "TotalIgniteDPS", "WithIgniteDPS", out.ignite_dps),
         ("PoisonDPS", "PoisonDamage", "TotalPoisonDPS", "WithPoisonDPS", out.poison_dps),
     ];
-    for ((name, per_hit, total, with, dps), can_stack) in ailments.into_iter().zip(can_stack) {
+    let stacked = out.hit_source.every_stack_dps.unwrap_or([out.bleed_dps, out.ignite_dps, out.poison_dps]);
+    for (((name, per_hit, total, with, dps), can_stack), every_stack) in ailments.into_iter().zip(can_stack).zip(stacked) {
         c.values.remove(name);
         if dps == 0.0 {
             c.none.extend([name, per_hit, total]);
@@ -189,10 +190,10 @@ fn damage(c: &mut Compared, out: &CalcOutput, game: Game, dealt: Damage) {
             if !can_stack {
                 c.none.push(total);
             } else if game == Game::Poe2 {
-                c.put(total, dps);
+                c.put(total, every_stack);
             }
             if !shows_average && (!can_stack || game == Game::Poe2) {
-                c.put(with, base + dps);
+                c.put(with, base + if can_stack { every_stack } else { dps });
             }
         }
     }
@@ -312,9 +313,14 @@ fn timing(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutpu
 }
 
 fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput) {
-    let shield_pays = read.flag("EnergyShieldProtectsMana");
+    let shield_pays = base.game == Game::Poe1 && read.flag("EnergyShieldProtectsMana");
     c.flag("ManaHasCost", out.mana_cost > 0.0);
     c.flag("LifeHasCost", out.life_cost > 0.0);
+    if base.game == Game::Poe2 && !base.skill.has_cost {
+        for name in ["ManaCost", "LifeCost"] {
+            c.put_or_none(name, 0.0);
+        }
+    }
     if SHIELD_COSTS.iter().any(|name| read.base(name) != 0.0 || read.flag(name)) {
         return;
     }
@@ -500,7 +506,7 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
         c.put_or_none("MovementSpeedWhileUsingSkill", share / 100.0 * out.movement_speed_mod);
     }
     c.keep_equal();
-    if skill.unusable {
+    if skill.unusable || read.flag("DisableSkill") && !read.flag("EnableSkill") {
         c.unusable = true;
         c.put("CombinedDPS", 0.0);
     }
@@ -512,7 +518,7 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
 }
 
 fn impale(c: &mut Compared, out: &CalcOutput, dealt: f64) {
-    c.put_or_none("WithImpaleDPS", if out.impale_dps > 0.0 { dealt + out.impale_dps } else { 0.0 });
+    c.put_or_none("WithImpaleDPS", if out.impales { dealt + out.impale_dps } else { 0.0 });
     c.put_or_none("ImpaleDPS", out.impale_dps);
 }
 
@@ -1234,7 +1240,7 @@ impl Shown {
         let minion = self.minion.as_ref().zip(after.minion.as_ref());
         json!({
             "player": self.player.changes(&after.player, &self.inputs, &after.inputs),
-            "minion": minion.map(|(from, to)| from.changes(to, &self.summoned, &after.summoned)),
+            "minion": if after.player.unusable { json!(false) } else { json!(minion.map(|(from, to)| from.changes(to, &self.summoned, &after.summoned))) },
             "sameRequirements": self.inputs.requirements == after.inputs.requirements,
             "showAverage": after.show_average,
         })
@@ -1318,5 +1324,14 @@ mod tests {
         c.keep_equal();
         assert_eq!(c.values["CombinedDPS"], c.values["TotalDPS"]);
         assert_eq!(c.values["WithBleedDPS"], 0.4);
+    }
+
+    #[test]
+    fn the_total_of_an_ailment_counts_the_stacks_of_both_hands() {
+        let mut out = CalcOutput { ignite_dps: 70.0, ..Default::default() };
+        out.hit_source.every_stack_dps = Some([0.0, 90.0, 0.0]);
+        let mut c = Compared::default();
+        damage(&mut c, &out, Game::Poe2, Damage { base: 100.0, can_stack: [true; 3], shows_average: false });
+        assert_eq!((c.values["TotalIgniteDPS"], c.values["WithIgniteDPS"]), (90.0, 190.0));
     }
 }

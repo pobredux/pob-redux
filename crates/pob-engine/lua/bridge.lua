@@ -8783,6 +8783,7 @@ function M._compare.run(calcFunc, method, params, native)
 	tab.GetMiscCalculator = function() return calcFunc, base end
 	M._compare.bases[base] = output
 	local ok, result = pcall(M[method], params)
+	M._compare.equalling = {}
 	if waits and M._later.tab ~= tab then own = nil end
 	tab.GetMiscCalculator = own
 	if not ok then error(result, 0) end
@@ -9074,6 +9075,40 @@ function M._compare.losesSupports(slotName, item)
 	return false
 end
 
+M._compare.EQUAL_TO = {
+	AverageDamage = { "TotalDPS" },
+	CombinedAvg = { "AverageDamage", "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS" },
+	CombinedDPS = { "WithPoisonDPS", "WithIgniteDPS", "WithBleedDPS", "WithImpaleDPS" },
+	TotalDotDPS = { "TotalDot", "TotalPoisonDPS", "CausticGroundDPS", "TotalIgniteDPS", "IgniteDPS", "BurningGroundDPS", "BleedDPS" },
+	WithBleedDPS = { "TotalDPS" },
+	WithIgniteDPS = { "TotalDPS" },
+	WithImpaleDPS = { "TotalDPS" },
+	WithPoisonDPS = { "TotalDPS" },
+}
+
+-- PoB hides a row whose stat equals another, so stats that are equal in the native numbers stay equal beside PoB's.
+function M._compare.equal(output, from, to, stat, value)
+	local reading = M._compare.equalling
+	if reading[stat] or not M._compare.EQUAL_TO[stat] then return value end
+	reading[stat] = true
+	value = M._compare.matched(output, from, to, stat, value)
+	reading[stat] = nil
+	return value
+end
+
+M._compare.equalling = {}
+
+function M._compare.matched(output, from, to, stat, value)
+	local function native(name) return tonumber(to.changed[name]) or tonumber(from[name]) end
+	local function beside(other) return type(other) == "number" and math.abs(other - value) <= math.abs(value) * 1e-3 and other end
+	local hit, dot = native("TotalDPS"), native("TotalDot")
+	if stat == "CombinedDPS" and hit and dot and hit + dot == value then return beside((output.TotalDPS or 0) + (output.TotalDot or 0)) or value end
+	for _, name in ipairs(M._compare.EQUAL_TO[stat]) do
+		if native(name) == value then return beside(output[name]) or value end
+	end
+	return value
+end
+
 -- An output that reads as PoB's after the change; `ask` has PoB calculate it for a stat the native numbers cannot settle.
 function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	local lost, same, leftOut, gone = {}, {}, {}, {}
@@ -9096,7 +9131,7 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 	for _, stat in ipairs(M._compare.unproven(own, from, to.changed, slotName)) do
 		lost[stat], same[stat], leftOut[stat], to.scaled[stat] = true, nil, nil, nil
 	end
-	return setmetatable({}, { __index = function(_, stat)
+	return setmetatable({}, { __index = function(output, stat)
 		if gone[stat] then return nil end
 		local had, start = own[stat], from[stat]
 		local agrees = start ~= nil and not lost[stat] and M._compare.agrees(had, start)
@@ -9105,7 +9140,7 @@ function M._compare.output(own, from, to, ask, special, slotName, grants, item)
 			if value == nil then return agrees == "near" and tonumber(start) or had end
 			if value == false then return nil end
 			if value == true then return true end
-			return tonumber(value)
+			return M._compare.equal(output, from, to, stat, tonumber(value))
 		end
 		if same[stat] or leftOut[stat] and (had == nil or had == 0 or had == false) then return had end
 		if to.scaled[stat] and type(had) == "number" then return had * to.scaled[stat] end
@@ -9165,6 +9200,7 @@ function M._compare.after(override, useFullDPS, base, change)
 		if stat == "Minion" then
 			if not own.Minion then return true, nil end
 			if minion then return true, minion end
+			if change.minion == false then return true, nil end
 			if type(base.minion) ~= "table" or type(change.minion) ~= "table" then return false end
 			minion = M._compare.output(own.Minion, base.minion, change.minion, asker("Minion.", own.Minion, base.minion), function() return false end, slotName, grants, override.repItem)
 			return true, minion
@@ -9233,9 +9269,11 @@ end
 M.compare_with_outputs = function(p)
 	ensureBuild()
 	local count, usesFullDps = 0, M._compare.usesFullDps(build.calcsTab.mainOutput)
-	return M._compare.run(function(_, useFullDPS)
+	local calculator = M._compare.pobCalculator()
+	return M._compare.run(function(override, useFullDPS)
 		count = count + 1
-		local output = __swaps[count]
+		-- Turning a flask on or off moves no item, so PoB's calculator makes the whole change.
+		local output = __swaps[count] or calculator(override, useFullDPS)
 		return setmetatable({}, { __index = function(_, stat)
 			if type(stat) == "string" and stat:find("^Spec:") then return nil end
 			if (stat == "FullDPS" or stat == "FullDotDPS") and (useFullDPS == false or not usesFullDps) then return nil end

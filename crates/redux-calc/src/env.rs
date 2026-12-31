@@ -487,6 +487,7 @@ pub struct SkillInput {
     pub link_trigger: Option<Box<crate::link_trigger::LinkTrigger>>,
     #[serde(skip)]
     pub event_trigger: Option<Box<crate::event_trigger::EventTrigger>>,
+    pub lacks_channelling: bool,
     pub triggers_overlap: bool,
     pub is_triggered: bool,
     pub is_minion: bool,
@@ -515,7 +516,8 @@ pub struct SkillInput {
     pub is_unleashable: bool,
     pub can_rapid_fire: bool,
     pub is_brand: bool,
-    pub energy_blade_share: f64,
+    /// The parts of the blade's damage that Battlemage and Spellblade add to spells.
+    pub energy_blade_shares: [f64; 3],
     pub weapon_added: [[f64; 2]; 5],
     /// The part of the base damage PoB counts without naming it.
     pub corpse_damage: [f64; 5],
@@ -531,6 +533,7 @@ pub struct SkillInput {
     pub base_poison_duration: f64,
     pub base_bleed_duration: f64,
     pub no_hit_damage: bool,
+    pub hits: bool,
     pub hits_for_nothing: bool,
     pub deals_no_damage: bool,
     pub unscalable_phys: f64,
@@ -690,6 +693,7 @@ impl Default for SkillInput {
             meta_trigger: None,
             link_trigger: None,
             event_trigger: None,
+            lacks_channelling: false,
             triggers_overlap: false,
             is_triggered: false,
             is_minion: false,
@@ -720,7 +724,7 @@ impl Default for SkillInput {
             is_unleashable: false,
             can_rapid_fire: false,
             is_brand: false,
-            energy_blade_share: 0.0,
+            energy_blade_shares: [0.0; 3],
             weapon_added: Default::default(),
             corpse_damage: [0.0; 5],
             own_interval: 0.0,
@@ -735,6 +739,7 @@ impl Default for SkillInput {
             base_poison_duration: 2.0,
             base_bleed_duration: 5.0,
             no_hit_damage: false,
+            hits: true,
             hits_for_nothing: false,
             deals_no_damage: false,
             unscalable_phys: 0.0,
@@ -969,6 +974,9 @@ impl CalcedBase {
         }
         if let (Some(meta), Some(skills)) = (base.skill.meta_trigger.take(), skills) {
             base.skill.trigger_rate = meta.rate(&base, build, skills, |source| stage(source).ok());
+        }
+        if base.skill.lacks_channelling {
+            base.mod_db.drop_source(base.stats.damage, redux_mods::store::TRIGGER_BONUS_SOURCE);
         }
         let mut ally_ctx = base.ctx.clone();
         let richer_mercenary = parser.cond_id("MercenaryLifeHigherThanYours");
@@ -1225,7 +1233,9 @@ impl CalcedBase {
                 if resolved_nodes.get(idx_node + 1).is_none_or(|(next, _)| *next != node_id) {
                     if let Some(node) = tree.node_by_id(node_id) {
                         passive_effects.apply(node, tree, &mut node_mods);
-                        RadiusScale::apply_all(&scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut node_mods);
+                        if !conquest.nodes.contains_key(&node_id) {
+                            RadiusScale::apply_all(&scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut node_mods);
+                        }
                     }
                     if build.game == Game::Poe1 {
                         node_attributes.insert(node_id, attribute_totals(&node_mods, parser));
@@ -1241,7 +1251,7 @@ impl CalcedBase {
             }
             apply_radius_jewels(build, spec, tree, &conquest, &granting, &scales, parser, &mut mod_db);
             if build.game == Game::Poe1 {
-                apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &node_attributes, parser, &mut mod_db);
+                apply_attribute_jewels(build, spec, tree, &conquest, &conversions, &scales, &node_attributes, parser, &mut mod_db);
                 apply_plain_jewel_grants(build, tree, &conquest, &granting, &jewel_rule_lines, parser, &mut mod_db);
             }
             if !conquest.nodes.is_empty() {
@@ -2011,6 +2021,7 @@ impl CalcedBase {
             let mut tinctures_left = 1.0 + gear.sum(ModType::Base, parser.stats.tincture_limit, &ctx, &mut NoopBreakdown);
             let mana_burn_possible = parser.cond_id("ManaBurnPossible");
             let fine_bases = crate::passive_radius::fine_bases(parser);
+            let enemy_taken = [parser.resolve_pob_stat("Enemy:DamageTaken", None), parser.resolve_pob_stat("Enemy:DamageTakenConsecratedGround", None)].concat();
             let tinctures_reach_ranged = gear.flag(parser.stats.tincture_ranged_weapons, &ctx);
             if build.game == Game::Poe2 {
                 let guards = active_flasks.iter().filter_map(|(_, flask, def)| flask_guard(flask, (*def)?, &gear, &parser.stats, &ctx));
@@ -2138,6 +2149,10 @@ impl CalcedBase {
                 let reaches_minions =
                     !is_tincture && (all_reach_minions || quicksilver_reaches_minions && base_key == "Quicksilver Flask");
                 for (key, mut mods) in [(base_key.clone(), flask_mods), (own_key, own_mods)] {
+                    // PoB never merges what a flask does to enemies, so the same flask twice counts twice.
+                    let (on_enemies, own): (Vec<Modifier>, Vec<Modifier>) = mods.into_iter().partition(|m| enemy_taken.contains(&m.stat));
+                    mod_db.extend(on_enemies);
+                    mods = own;
                     if reaches_minions {
                         let shared: Vec<Modifier> = mods.iter().cloned().map(Modifier::on_minion).collect();
                         mods.extend(shared);
@@ -2204,10 +2219,12 @@ impl CalcedBase {
             } else {
                 sum_alike(mods, parser.stats.shared_elemental_resist)
             };
+            let adds_share = matches!(index, 5 | 6);
             for mut m in mods {
                 if matches!(m.ty, ModType::Base | ModType::Inc | ModType::More) {
                     m.value = if m.ty == ModType::More {
-                        let scaled = scale_mod_value(parser, &m, 1.0 + effect / 100.0);
+                        let share = effect / 100.0;
+                        let scaled = if adds_share { m.value + scale_mod_value(parser, &m, share) } else { scale_mod_value(parser, &m, 1.0 + share) };
                         ((100.0 + scaled) / (100.0 + m.value) - 1.0) * 100.0
                     } else {
                         scale_mod_value(parser, &m, effect / 100.0)
@@ -2593,6 +2610,10 @@ impl CalcedBase {
         }
         apply_guardian_items(build, parser, &ctx, &mut mod_db);
         apply_abyssal_wasting(parser, &ctx, &mut mod_db);
+        let mut condition_flags = parser.condition_flags();
+        if !weapon_skill.hits {
+            condition_flags.retain(|&(_, cond)| parser.cond_id("EnemyAbyssalWasted") != Some(cond));
+        }
         apply_own_blindness(parser, &ctx, &mut mod_db);
         if let Some(ConfigValue::String(element)) =
             build.active_config_set_ref().and_then(|c| c.inputs.get("elementalArmyExposureType"))
@@ -2689,7 +2710,7 @@ impl CalcedBase {
             main_hand_attack: parser.cond_id("MainHandAttack"),
             doubled_dual_wield_speed: parser.cond_id("DoubledInherentDualWieldingSpeed"),
             doubled_dual_wield_block: parser.cond_id("DoubledInherentDualWieldingBlock"),
-            condition_flags: parser.condition_flags(),
+            condition_flags,
             boosted: parser.cond_id("Boosted"),
             empowered: parser.cond_id("Empowered"),
             leeching_energy_shield: parser.cond_id("LeechingEnergyShield"),
@@ -3447,6 +3468,9 @@ fn apply_charm_buffs(
             })
             .collect();
         let own_key = if item.rarity.is_unique() { item.name.clone() } else { effect_key(&own) };
+        // PoB never merges what a charm does to minions, so the same charm twice counts twice.
+        let (on_minions, own): (Vec<Modifier>, Vec<Modifier>) = own.into_iter().partition(|m| m.stat.minion_stat().is_some());
+        buffs.push((String::new(), on_minions));
         merge_strongest(&mut buffs, own_key, own);
     }
     buffs.into_iter().for_each(|(_, mods)| mod_db.extend(mods));
@@ -4657,6 +4681,20 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
     let index = build.active_spec.saturating_sub(1);
     let index = if index < build.specs.len() { index } else { 0 };
     let Some(spec) = build.specs.get_mut(index) else { return };
+    let new = spec.jewel_sockets.get(&socket).and_then(|id| build.items.get(id)).filter(|jewel| jewel.base_name.contains("Cluster Jewel"));
+    let slots = new.map(|jewel| (ClusterSize::of_base(&jewel.base_name), jewel)).filter(|(size, _)| in_larger_socket(tree, socket, *size));
+    let slots = slots.map(|(size, jewel)| size.socket_slots(ClusterLayout::read(jewel, size, tree, bases).sockets));
+    let mut moved: Vec<u32> = Vec::new();
+    for (_, slot) in slots.into_iter().flatten() {
+        let (Some(from), Some(to)) = (socket_inside(tree, socket, slot), downsized_socket(tree, socket, slot)) else { continue };
+        if !spec.jewel_sockets.contains_key(&to) {
+            spec.jewel_sockets.remove(&from).map(|jewel| spec.jewel_sockets.insert(to, jewel));
+        }
+        if spec.allocated.remove(&from) {
+            spec.allocated.insert(to);
+        }
+        moved.push(to);
+    }
     let mut parents = vec![socket];
     while let Some(parent) = parents.pop() {
         let jewel = spec.jewel_sockets.get(&parent).and_then(|id| build.items.get(id));
@@ -4666,7 +4704,7 @@ pub(crate) fn drop_lost_cluster_sockets(build: &mut Build, socket: u32, tree: &P
         });
         let child = |id: &u32| tree.node_by_id(*id).and_then(|n| n.expansion_jewel).filter(|e| e.parent == Some(parent));
         let has = |index: u8| slots.iter().flatten().any(|&(_, slot)| slot == index);
-        let lost: Vec<u32> = spec.jewel_sockets.keys().filter(|id| child(id).is_some_and(|e| !has(e.index))).copied().collect();
+        let lost: Vec<u32> = spec.jewel_sockets.keys().filter(|id| !moved.contains(id) && child(id).is_some_and(|e| !has(e.index))).copied().collect();
         for id in lost {
             spec.jewel_sockets.remove(&id);
             parents.push(id);
@@ -4680,20 +4718,24 @@ pub(crate) fn cluster_links(
     bases: Option<&ItemBaseIndex>,
 ) -> rustc_hash::FxHashMap<u32, Vec<u32>> {
     let mut links: rustc_hash::FxHashMap<u32, Vec<u32>> = rustc_hash::FxHashMap::default();
-    for (parent, jewel) in build.active_jewels() {
-        if !jewel.base_name.contains("Cluster Jewel") {
-            continue;
-        }
+    let jewels = build.active_jewels();
+    let clusters: rustc_hash::FxHashMap<u32, &Item> = jewels.into_iter().filter(|(_, jewel)| jewel.base_name.contains("Cluster Jewel")).collect();
+    let on_tree = |id: &u32| tree.node_by_id(*id).and_then(|node| node.expansion_jewel).is_none_or(|own| own.parent.is_none());
+    let mut open: Vec<u32> = clusters.keys().copied().filter(on_tree).collect();
+    let mut joined: rustc_hash::FxHashSet<u32> = rustc_hash::FxHashSet::default();
+    while let Some(parent) = open.pop() {
+        let Some(jewel) = clusters.get(&parent).filter(|_| joined.insert(parent)) else { continue };
         let size = ClusterSize::of_base(&jewel.base_name);
         let Some(prefix) = cluster_subgraph_prefix(build, tree, parent, size.index()) else {
             continue;
         };
         let cluster = ClusterLayout::read(jewel, size, tree, bases);
+        let sockets = size.socket_slots(cluster.sockets).into_iter();
+        let sockets: Vec<(u32, u32)> = sockets.filter_map(|(position, slot)| Some((position, cluster_socket(build, tree, parent, size, slot)?))).collect();
+        open.extend(sockets.iter().map(|&(_, socket)| socket));
         let own = cluster.notable_positions.iter().chain(&cluster.small_positions).map(|&p| (p, prefix + p));
         let mut ring: Vec<(u32, u32)> = own.collect();
-        ring.extend(size.socket_slots(cluster.sockets).into_iter().filter_map(|(position, slot)| {
-            Some((position, cluster_socket(build, tree, parent, size, slot)?))
-        }));
+        ring.extend(sockets);
         ring.sort_unstable();
         let mut join = |a: u32, b: u32| {
             links.entry(a).or_default().push(b);
@@ -5025,7 +5067,7 @@ fn is_plain_jewel(jewel: &Item) -> bool {
     !jewel.rarity.is_unique()
 }
 
-fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
+pub(crate) fn forbidden_notable<'a>(build: &Build, tree: &'a PassiveTree) -> Option<&'a redux_core::Node> {
     let granted_by = |side: &str| {
         build.active_jewels().into_iter().find_map(|(_, jewel)| {
             jewel.all_mod_lines().find_map(|line| {
@@ -5202,6 +5244,7 @@ fn apply_attribute_jewels(
     tree: &PassiveTree,
     conquest: &Conquest,
     conversions: &[RadiusConversion],
+    scales: &[RadiusScale],
     allocated: &rustc_hash::FxHashMap<u32, [f64; 3]>,
     parser: &ModParser,
     mod_db: &mut ModDb,
@@ -5251,6 +5294,9 @@ fn apply_attribute_jewels(
                                 && tree.node_distance(node.id, c.socket).is_some_and(|d| d <= c.radius)
                         };
                         conversions.iter().filter(reaches).for_each(|c| c.apply(&mut mods, false));
+                        if !conquest.nodes.contains_key(&node.id) {
+                            RadiusScale::apply_all(scales, node, tree, &crate::passive_radius::fine_bases(parser), &mut mods);
+                        }
                         attribute_totals(&mods, parser)[index]
                     })
                     .sum()
@@ -5339,8 +5385,10 @@ fn resistance_grants(jewel: &Item) -> Vec<(&'static str, &'static str, ModType, 
     grants
 }
 
+const WITH_SHIELD: &str = " while holding a Shield";
+
 fn resistance_line_value(line: &str, element: &str) -> Option<f64> {
-    let line = line.trim().trim_end_matches(" while holding a Shield");
+    let line = line.trim().trim_end_matches(WITH_SHIELD);
     let (value, rest) = line.strip_prefix('+')?.split_once("% to ").or_else(|| line.strip_prefix('+')?.split_once("% "))?;
     let applies = matches!(rest, "all Elemental Resistances" | "Elemental Resistances")
         || rest.strip_suffix(" Resistance").or_else(|| rest.strip_suffix(" Resistances")).is_some_and(|names| {
@@ -5368,15 +5416,20 @@ fn apply_radius_jewels(
     );
     for (socket_id, jewel) in build.active_jewels() {
         for (element, name, ty, percent) in resistance_grants(jewel) {
-            let granted: f64 = node_lines
-                .iter()
-                .filter(|(node, _)| !conquest.nodes.contains_key(node))
-                .filter(|(node, _)| tree.node_distance(*node, socket_id).is_some_and(|d| d <= 1800.0))
-                .filter_map(|(_, line)| resistance_line_value(line, element))
-                .map(|value| (value * percent / 100.0).floor())
-                .sum();
-            for stat in parser.resolve_pob_stat(name, None) {
-                mod_db.add(Modifier::new(stat, ty, granted).with_source(270_000 + jewel.id));
+            for with_shield in [false, true] {
+                let granted: f64 = node_lines
+                    .iter()
+                    .filter(|(node, line)| !conquest.nodes.contains_key(node) && line.trim().ends_with(WITH_SHIELD) == with_shield)
+                    .filter(|(node, _)| tree.node_distance(*node, socket_id).is_some_and(|d| d <= 1800.0))
+                    .filter_map(|(_, line)| resistance_line_value(line, element))
+                    .map(|value| (value * percent / 100.0).floor())
+                    .sum();
+                let needs = parser.cond_id("UsingShield").filter(|_| with_shield);
+                for stat in parser.resolve_pob_stat(name, None).into_iter().filter(|_| granted != 0.0) {
+                    let mut grant = Modifier::new(stat, ty, granted).with_source(270_000 + jewel.id);
+                    grant.tags.extend(needs.map(|id| ModTag::Condition { id, neg: false }));
+                    mod_db.add(grant);
+                }
             }
         }
         if build.game == Game::Poe2 {
@@ -5438,14 +5491,21 @@ fn socket_inside(tree: &PassiveTree, parent: u32, index: u8) -> Option<u32> {
     tree.nodes().iter().find(inside).map(|n| n.id)
 }
 
+fn in_larger_socket(tree: &PassiveTree, parent: u32, size: ClusterSize) -> bool {
+    tree.node_by_id(parent).and_then(|node| node.expansion_jewel).is_some_and(|held| size.index() < u32::from(held.size))
+}
+
+fn downsized_socket(tree: &PassiveTree, parent: u32, slot: u8) -> Option<u32> {
+    let smaller = socket_inside(tree, parent, 1).or_else(|| socket_inside(tree, parent, 0))?;
+    socket_inside(tree, smaller, slot)
+}
+
 fn cluster_socket(build: &Build, tree: &PassiveTree, parent: u32, size: ClusterSize, slot: u8) -> Option<u32> {
     let direct = socket_inside(tree, parent, slot);
-    let held = tree.node_by_id(parent)?.expansion_jewel?.size;
-    if size.index() >= u32::from(held) {
+    if !in_larger_socket(tree, parent, size) {
         return direct;
     }
-    let smaller = socket_inside(tree, parent, 1).or_else(|| socket_inside(tree, parent, 0));
-    let downsized = smaller.and_then(|smaller| socket_inside(tree, smaller, slot));
+    let downsized = downsized_socket(tree, parent, slot);
     // Builds saved before PoB matched the game keep the socket of the larger cluster.
     let old_save = |id: &u32| build.active_spec_ref().is_some_and(|spec| spec.allocated.contains(id));
     direct.filter(|id| old_save(id) && !downsized.is_some_and(|down| old_save(&down))).or(downsized)

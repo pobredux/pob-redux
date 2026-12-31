@@ -349,6 +349,10 @@ pub struct EmpoweringWarcry {
     pub gain_max: f64,
     pub empowers: f64,
     pub cooldown: f64,
+    /// `None` when a fixed recovery rate ignores every bonus.
+    pub recovery_inc: Option<f64>,
+    pub recovery_from_buffs: f64,
+    pub whole_ticks: bool,
     pub cast_time: f64,
     pub speed_inc: f64,
     pub speed_more: f64,
@@ -420,7 +424,7 @@ pub struct Unleash {
     pub cooldown_per_cast_time: f64,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub struct Pact {
     pub kind: PactKind,
     pub damage_more: f64,
@@ -430,6 +434,7 @@ pub struct Pact {
     pub base_cast_rate: f64,
     pub cast_speed_inc: f64,
     pub cast_speed_more: f64,
+    pub conditional_cast_speed: Vec<Modifier>,
     pub stored_uses: f64,
 }
 
@@ -585,12 +590,13 @@ pub(crate) fn apply_global_auras_and_buffs(
                     Game::Poe1 => max_charges.max(0.0) as usize,
                     Game::Poe2 => curse_limit.max(4),
                 };
-            } else if l.contains("additional curse") && !l.contains("you can apply") {
+            } else if l.contains("additional curse") && !l.contains("you can apply") && !l.contains("applied to you") {
                 curse_limit += 1;
             }
         }
     }
     let mut curses_applied = 0usize;
+    let mut pact_casts: Vec<(EvalContext, Vec<Modifier>)> = Vec::new();
     let mut chilling_skills: Vec<(EvalContext, f64, f64)> = Vec::new();
     let mut minion_counts: FxHashMap<String, MinionCount> = FxHashMap::default();
     let mut applied_skills: rustc_hash::FxHashSet<&str> = rustc_hash::FxHashSet::default();
@@ -814,7 +820,12 @@ pub(crate) fn apply_global_auras_and_buffs(
             let reservation = ReservationCost::new(&scope, mod_db, &s, slot_res_eff, group_res_mult);
             if build.game == Game::Poe1 && eff.is_herald() {
                 let base = lvl_row.as_ref().and_then(|l| l.mana_reservation_percent).unwrap_or(0.0);
-                let reserved = if reserves_life { 0.0 } else { reservation.mana(base * 100.0) / 100.0 };
+                let forced = scope.sum(mod_db, ModType::Base, s.mana_reservation_forced);
+                let reserved = match forced > 0.0 {
+                    _ if reserves_life => 0.0,
+                    true => forced,
+                    false => reservation.mana(base * 100.0) / 100.0,
+                };
                 let mana = known_mana.unwrap_or(0.0);
                 let shown = if mana > 0.0 { (mana * reserved / 100.0).ceil() / mana * 100.0 } else { reserved };
                 scope.ctx.set_stat_value(s.mana_reserved_pct, reserved.floor() + 1.0);
@@ -982,6 +993,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 let cooldown = level.and_then(|l| l.cooldown).unwrap_or(4.0)
                     / scope.effect(mod_db, &[s.cooldown_recovery]).max(0.05);
                 let cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
+                pact_casts.push((scope.ctx.clone(), scope.local.clone()));
                 res.pacts.push(Pact {
                     kind,
                     damage_more: find("pact_skill_damage_+%_final")
@@ -995,8 +1007,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                     },
                     cooldown,
                     base_cast_rate: 1.0 / eff.cast_time.max(0.05),
-                    cast_speed_inc: scope.sum(mod_db, ModType::Inc, s.speed),
-                    cast_speed_more: scope.more(mod_db, s.speed),
+                    cast_speed_inc: 0.0,
+                    cast_speed_more: 1.0,
+                    conditional_cast_speed: Vec::new(),
                     stored_uses: level.and_then(|l| l.stored_uses).unwrap_or(1.0)
                         + scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses),
                 });
@@ -1079,7 +1092,11 @@ pub(crate) fn apply_global_auras_and_buffs(
                     } else {
                         row.mana_reservation_flat.unwrap_or(0.0)
                     };
-                    res.mana_reserved_pct += forced_pct;
+                    if reserves_life {
+                        res.life_reserved_pct += forced_pct;
+                    } else {
+                        res.mana_reserved_pct += forced_pct;
+                    }
                     let written_pct = scope.support_mana_reservation.or(row.mana_reservation_percent).unwrap_or(0.0);
                     let mut l_pct = row.life_reservation_percent.unwrap_or(0.0);
                     let mut l_flat = if mined_by_support {
@@ -2171,6 +2188,16 @@ pub(crate) fn apply_global_auras_and_buffs(
     if ash > 0.0 {
         mod_db.add(Modifier::new(s.enemy_fire_taken, ModType::Inc, ash.min(20.0)).with_source(390_005));
     }
+    for (pact, (mut own, local)) in res.pacts.iter_mut().zip(pact_casts) {
+        for (id, _) in ctx.conditions.iter().enumerate().filter(|(_, met)| **met) {
+            own.set_condition(redux_mods::CondId(id as u32), true);
+        }
+        let store = mod_db.overlay(&local);
+        pact.cast_speed_inc = store.sum(ModType::Inc, s.speed, &own, &mut NoopBreakdown);
+        pact.cast_speed_more = store.more(s.speed, &own, &mut NoopBreakdown);
+        let waits = |m: &&Modifier| m.tags.iter().any(|tag| matches!(tag, ModTag::StatThreshold { .. })) && !m.applies(&own);
+        pact.conditional_cast_speed = mod_db.slice(s.speed).iter().filter(waits).cloned().collect();
+    }
     res
 }
 
@@ -2656,16 +2683,22 @@ fn empowering_warcry(
     };
     let extra_uses = scope.sum(mod_db, ModType::Base, s.additional_cooldown_uses);
     let level_uses = level.and_then(|l| l.stored_uses);
-    let mut cooldown = scope.cooldown(mod_db, level.and_then(|l| l.cooldown).unwrap_or(0.0), s.cooldown_recovery);
-    if level_uses.unwrap_or(0.0) <= 1.0 && extra_uses <= 0.0 {
-        cooldown = (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE;
-    }
+    let fixed = scope.store(mod_db).override_val(s.cooldown_recovery, &scope.ctx, &mut NoopBreakdown).is_some();
+    let mut recovery_from_buffs = 0.0;
+    scope.store(mod_db).for_each_matching(s.cooldown_recovery, ModType::Inc, &scope.ctx, |value, source| {
+        if BUFF_SOURCES.contains(&source) {
+            recovery_from_buffs += value;
+        }
+    });
     let instant = scope.flag(mod_db, s.instant_warcry);
     EmpoweringWarcry {
         gain: stat(gain_stat, 0.0),
         gain_max: stat(&gain_stat.replace("_min_", "_max_"), 0.0),
         empowers,
-        cooldown,
+        cooldown: scope.cooldown(mod_db, level.and_then(|l| l.cooldown).unwrap_or(0.0), s.cooldown_recovery),
+        recovery_inc: (!fixed).then(|| scope.sum(mod_db, ModType::Inc, s.cooldown_recovery)),
+        recovery_from_buffs,
+        whole_ticks: level_uses.unwrap_or(0.0) <= 1.0 && extra_uses <= 0.0,
         cast_time: if instant { 0.0 } else { 0.8 },
         speed_inc: if scope.is_away() {
             scope.sum(mod_db, ModType::Inc, s.warcry_speed)
@@ -2676,6 +2709,14 @@ fn empowering_warcry(
         speed_more: scope.more(mod_db, s.warcry_speed),
         // PoB leaves extra uses out for Infernal Cry only.
         stored_uses: level_uses.unwrap_or(1.0) + if gain_stat.starts_with("infernal_cry") { 0.0 } else { extra_uses },
+    }
+}
+
+impl EmpoweringWarcry {
+    pub fn cooldown_with(&self, buffs_inc: f64) -> f64 {
+        let factor = |inc: f64| (1.0 + inc / 100.0).max(0.05);
+        let cooldown = self.recovery_inc.map_or(self.cooldown, |inc| self.cooldown * factor(inc) / factor(inc - self.recovery_from_buffs + buffs_inc));
+        if self.whole_ticks { (cooldown * SERVER_TICK_RATE).ceil() / SERVER_TICK_RATE } else { cooldown }
     }
 }
 
@@ -3295,7 +3336,9 @@ fn curses_from_flasks<'a>(
             let named = |eff: &&GrantedEffectDef| eff.is_curse() && !eff.support && eff.name.eq_ignore_ascii_case(name);
             Some((skills.effects.values().filter(named).min_by_key(|eff| eff.id.len())?, level.parse().ok()?))
         });
-        curses.extend(granted);
+        if let Some((curse, level)) = granted.filter(|(curse, _): &(&GrantedEffectDef, u32)| curses.iter().all(|(own, _): &(&GrantedEffectDef, u32)| own.id != curse.id)) {
+            curses.push((curse, level));
+        }
     }
     curses
 }
@@ -3399,6 +3442,25 @@ fn curses_within_limit<'a>(
     slotted.into_iter().map(|curse| (curse.id, curse.socket)).collect()
 }
 
+fn takes_no_supports(build: &Build, group: &redux_core::SocketGroup) -> bool {
+    let id = group.source.as_deref().and_then(|source| source.strip_prefix("Item:")?.split(':').next()?.parse::<u32>().ok());
+    let (Some(item), Some(gem)) = (id.and_then(|id| build.items.get(&id)), group.gems.first()) else {
+        return false;
+    };
+    let name = gem.name_spec.to_ascii_lowercase();
+    let without_level = |line: &str| {
+        let text = line.to_ascii_lowercase();
+        let Some((before, after)) = text.split_once(&name).filter(|_| !name.is_empty()) else { return false };
+        if before.contains("curse ") && before.contains("enemies with ") {
+            return true;
+        }
+        let verb = before.trim_end().trim_end_matches(" with").rsplit(' ').next().unwrap_or_default();
+        matches!(verb, "trigger" | "triggers" | "cast" | "casts" | "attack" | "attacks")
+            && [" on ", " when hit", " when your skills or minions kill", " when you take a critical strike"].iter().any(|when| after.starts_with(when))
+    };
+    item.all_mod_lines().any(|line| without_level(line.text.trim()))
+}
+
 fn with_slot_supports(
     build: &Build,
     skills: &SkillDatabase,
@@ -3406,6 +3468,9 @@ fn with_slot_supports(
     group: &redux_core::SocketGroup,
 ) -> Option<redux_core::SocketGroup> {
     let slot = group.slot.as_deref()?;
+    if build.game == Game::Poe1 && takes_no_supports(build, group) {
+        return None;
+    }
     let mut support_slots = slots_supporting(build, slot);
     let from_item = group.source.as_deref().is_some_and(|s| s.starts_with("Item:"));
     if from_item || (group.source.is_some() && build.game == Game::Poe1) {
@@ -3433,7 +3498,7 @@ fn with_slot_supports(
             borrowed_from: Some(redux_core::BorrowedSocket {
                 slot: home.slot.clone().unwrap_or_default(),
                 place_in_slot: in_slot.into_iter().position(|g| std::ptr::eq(g, gem)).unwrap_or(usize::MAX),
-                place_in_group: place,
+                place_in_group: place - home.gems[..place].iter().filter(|g| g.imbued).count(),
             }),
             ..gem.clone()
         };
@@ -3455,6 +3520,22 @@ pub(crate) struct ActiveCandidate<'a> {
     pub(crate) granted_by: Option<&'a redux_core::Gem>,
 }
 type SupportGems<'a> = Vec<(&'a redux_core::Gem, &'a GrantedEffectDef)>;
+
+/// A support works once: the highest level of those linked and those items give, and an Awakened gem before its plain form.
+fn keep_best_supports(linked: &mut SupportGems, granted: &mut Vec<(u32, &GrantedEffectDef)>) {
+    let mut best: Vec<(u32, &GrantedEffectDef)> = Vec::with_capacity(granted.len());
+    for &(level, sup) in granted.iter() {
+        match best.iter_mut().find(|(_, other)| other.id == sup.id) {
+            Some(other) => other.0 = other.0.max(level),
+            None => best.push((level, sup)),
+        }
+    }
+    best.retain(|&(level, sup)| {
+        !linked.iter().any(|(gem, own)| own.id == sup.id && gem.level >= level || own.id != sup.id && own.id.replacen("Awakened", "", 1) == sup.id)
+    });
+    linked.retain(|(_, own)| !best.iter().any(|(_, sup)| sup.id == own.id));
+    *granted = best;
+}
 
 pub(crate) fn active_candidates<'a>(
     build: &Build,
@@ -3686,7 +3767,7 @@ pub(crate) fn resolve_main_active_skill(
         None
     };
 
-    let link_trigger = crate::link_trigger::LinkTrigger::resolve(&ranker, main_gem, main_eff, ctx, mod_db).map(Box::new);
+    let link_trigger = crate::link_trigger::LinkTrigger::resolve(&ranker, main_gem, main_eff, hands, ctx, mod_db).map(Box::new);
     let event_trigger =
         crate::event_trigger::EventTrigger::resolve(&ranker, main_gem, main_eff, ctx, mod_db).map(Box::new);
     let link_trigger_found = link_trigger.is_some();
@@ -3708,6 +3789,7 @@ pub(crate) fn resolve_main_active_skill(
         grp.source.as_deref(),
         skills,
     ));
+    keep_best_supports(&mut support_gems, &mut implicit_supports);
     let main_gem_info = skills.gem_for_effect(&main_gem.gem_id, &main_eff.id);
     apply_socketed_item_local_skill_mods(build, grp.slot.as_deref(), main_gem_info, parser, mod_db);
     let candidates: Vec<&GrantedEffectDef> = support_gems
@@ -4062,6 +4144,7 @@ pub(crate) fn resolve_main_active_skill(
         || set_has("noHit")
         || !set_has("hit")
             && !["Attack", "Hit", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty));
+    let hits = !set_has("noHit") && (set_has("hit") || ["Attack", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)));
     let crit_recently = parser.cond_id("CritInPast8Sec").filter(|_| build.game == Game::Poe1 && !no_hit_damage);
 
     let is_shield_attack = main_eff.has_base_flag("shieldAttack");
@@ -4408,6 +4491,9 @@ pub(crate) fn resolve_main_active_skill(
         stored_uses: lvl_row.as_ref().and_then(|l| l.stored_uses).unwrap_or(1.0),
         trigger_rate,
         meta_trigger,
+        lacks_channelling: build.game == Game::Poe1
+            && !link_trigger_found
+            && linked_supports.iter().any(|sup| sup.id.ends_with("CastWhileChannellingTriggered")),
         link_trigger,
         event_trigger,
         triggers_overlap: main_eff.rule_id() == "ElementalStormPlayer",
@@ -4416,7 +4502,7 @@ pub(crate) fn resolve_main_active_skill(
         is_minion,
         eviscerate_strikes_per_charge,
         repeat_strikes,
-        has_cost: lvl_row.as_ref().is_some_and(|l| l.has_cost),
+        has_cost: lvl_row.as_ref().is_some_and(|l| l.has_cost) && !(build.game == Game::Poe1 && takes_no_supports(build, grp)),
         base_mana_cost: lvl_row.as_ref().and_then(|l| l.mana_cost).unwrap_or(0.0),
         base_life_cost: lvl_row.as_ref().and_then(|l| l.life_cost).unwrap_or(0.0),
         costs_mana_per_second: lvl_row.as_ref().is_some_and(|l| l.mana_cost_per_minute.is_some()),
@@ -4454,7 +4540,7 @@ pub(crate) fn resolve_main_active_skill(
         is_unleashable,
         can_rapid_fire,
         is_brand,
-        energy_blade_share: 0.0,
+        energy_blade_shares: [0.0; 3],
         weapon_added: Default::default(),
         corpse_damage: [0.0; 5],
         own_interval: 0.0,
@@ -4470,9 +4556,8 @@ pub(crate) fn resolve_main_active_skill(
         base_poison_duration,
         base_bleed_duration,
         no_hit_damage,
-        hits_for_nothing: deals_no_damage
-            && (set_has("hit") || ["Attack", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)))
-            && !set_has("noHit") && fake_hit_ailment.is_none(),
+        hits,
+        hits_for_nothing: deals_no_damage && hits && fake_hit_ailment.is_none(),
         deals_no_damage,
         unscalable_phys: 0.0,
         crit_recently,
@@ -6044,11 +6129,11 @@ fn apply_weapon_damage_to_spell(
         .override_val(parser.stats.spellblade_pct, ctx, &mut NoopBreakdown)
         .filter(|_| main.mod_flags.contains(ModFlags::ONE_HAND | ModFlags::WEAPON_MELEE))
         .map_or(0.0, |pct| pct / 100.0 * if offhand.is_some() { 0.6 } else { 1.0 });
-    for (w, share) in [(Some(main), battlemage), (Some(main), spellblade), (offhand, spellblade)] {
+    for (index, (w, share)) in [(Some(main), battlemage), (Some(main), spellblade), (offhand, spellblade)].into_iter().enumerate() {
         let Some(w) = w else { continue };
         let effectiveness = sk.damage_effectiveness;
         let added = |amount: f64| (amount * share).floor() * effectiveness;
-        sk.energy_blade_share += share * effectiveness;
+        sk.energy_blade_shares[index] = share;
         sk.base_phys_min += added(w.phys_min);
         sk.base_phys_max += added(w.phys_max);
         sk.base_fire_min += added(w.fire_min);
@@ -6117,5 +6202,22 @@ mod curse_tests {
     fn a_later_gem_ranks_higher_in_a_granted_group_too() {
         let group = redux_core::SocketGroup { source: Some("Tree:1".into()), ..Default::default() };
         assert_eq!(curse_priority("Despair", &group, 2, false), curse_priority("Despair", &group, 0, false) + 200);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::EmpoweringWarcry;
+
+    #[test]
+    fn a_buff_shortens_the_cooldown_of_a_warcry_that_other_skills_use() {
+        let warcry = EmpoweringWarcry { cooldown: 8.0, recovery_inc: Some(0.0), ..Default::default() };
+        assert_eq!((warcry.cooldown_with(0.0), warcry.cooldown_with(60.0)), (8.0, 5.0));
+        let counted = EmpoweringWarcry { cooldown: 5.0, recovery_inc: Some(60.0), recovery_from_buffs: 60.0, ..warcry };
+        assert_eq!(counted.cooldown_with(60.0), 5.0);
+        let fixed = EmpoweringWarcry { recovery_inc: None, ..warcry };
+        assert_eq!(fixed.cooldown_with(60.0), 8.0);
+        let ticks = EmpoweringWarcry { whole_ticks: true, ..warcry };
+        assert!((ticks.cooldown_with(60.0) - 5.016).abs() < 1e-9);
     }
 }

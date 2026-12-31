@@ -5,6 +5,7 @@ use redux_mods::{CondId, EvalContext, ModParser, ModType, Modifier};
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;
 
+use crate::skill_eval::config_number;
 use crate::gem_level::{highest_level_at, is_default_attack, NATURAL_MAX_LEVEL};
 
 #[derive(Clone, Copy, Debug)]
@@ -78,6 +79,7 @@ fn weapon_type(game: Game, class: &str) -> Option<WeaponType> {
         "Sceptre" if game == Game::Poe1 => ("Mace", true, true),
         "Fishing Rod" => ("Fishing", false, true),
         "Talisman" => ("Talisman", false, true),
+        "Trap" if game == Game::Poe2 => ("Trap", false, false),
         _ => {
             let one_hand = class.contains("One Hand");
             if !one_hand && !class.starts_with("Two Hand") {
@@ -188,12 +190,7 @@ impl Hands {
             let effect = skills.resolve_effect("", &format!("Metadata/Items/Gems/SkillGem{gem_id}"), None, "");
             effect.is_some_and(|effect| effect.id == effect_id)
         };
-        let by_class = || self.default_attacks(weapon_set).into_iter().find(|(_, gem_id)| is_effect(gem_id)).map(|(hand, _)| hand);
-        let by_line = || {
-            let name = &skills.effects.get(effect_id)?.name;
-            self.names.iter().find(|(_, line)| line.eq_ignore_ascii_case(name)).map(|(hand, _)| *hand)
-        };
-        by_class().or_else(by_line)
+        self.default_attacks(weapon_set).into_iter().find(|(_, gem_id)| is_effect(gem_id)).map(|(hand, _)| hand)
     }
 
     fn default_attacks(&self, weapon_set: u32) -> Vec<(&'static str, &'static str)> {
@@ -226,15 +223,21 @@ impl Hands {
             Some("Sword") if main_kind.is_some() && off_in_use => vec!["PlayerDefaultSwordShield"],
             Some("Sword") => vec!["PlayerDefault1HSword"],
             Some("Talisman") => vec!["WolfShred"],
+            Some("Trap") => vec!["ShrapnelTrap"],
             _ if self.main == "None" => vec!["PlayerDefaultUnarmed"],
             _ => vec![],
         };
+        let says = |hand: &str, skill: &str| self.names.iter().any(|(own, line)| *own == hand && line == skill);
         let off_hand = match self.off.as_str() {
+            "Targe" if says("Weapon 2", "raise shield") => Some("ShieldBlock"),
+            "Tower Shield" if says("Weapon 2", "parry") => Some("Parry"),
             "Buckler" | "Targe" => Some("Parry"),
             "Crest Shield" | "Tower Shield" => Some("ShieldBlock"),
+            "Dagger" if says("Weapon 2", "parry") => Some("ParryDagger"),
             _ => None,
         };
-        main.into_iter().map(|gem| ("Weapon 1", gem)).chain(off_hand.map(|gem| ("Weapon 2", gem))).collect()
+        let own = (self.main == "Two Hand Sword" && says("Weapon 1", "parry")).then_some("ParrySwordTwoHand");
+        main.into_iter().chain(own).map(|gem| ("Weapon 1", gem)).chain(off_hand.map(|gem| ("Weapon 2", gem))).collect()
     }
 
     fn grants(&self, weapon_set: u32, effect_id: &str, skills: &SkillDatabase) -> bool {
@@ -561,17 +564,24 @@ pub(crate) fn move_to_usable_sets(
     if build.weapon_sets_settled {
         return;
     }
-    settle_weapon_sets(build, tree, bases, skills, false);
+    settle_weapon_sets(build, tree, bases, skills, None);
 }
 
-/// `every` also checks groups that do not use the active weapon set, as PoB does after an item changes.
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum MainSkill {
+    Stays,
+    Left,
+}
+
+/// After an item `changed`, PoB also checks groups that do not use the active weapon set.
 fn settle_weapon_sets(
     build: &mut Cow<'_, Build>,
     tree: Option<&PassiveTree>,
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
-    every: bool,
+    changed: Option<MainSkill>,
 ) -> bool {
+    let every = changed.is_some();
     rename_staff_lightning_bolt(build);
     relevel_tree_grants(build, skills);
     link_granted_groups(build, skills);
@@ -631,7 +641,7 @@ fn settle_weapon_sets(
             }
         }
     }
-    let main_leaves = every && main_attack_leaves(build, &hands, skills);
+    let main_leaves = changed == Some(MainSkill::Left) || every && main_attack_leaves(build, &hands, skills);
     if every {
         drop_lost_default_attacks(build, &hands, skills, main_leaves);
     }
@@ -782,13 +792,13 @@ pub fn with_settled_weapon_sets(
 /// `main` is the place of the main skill before the change. The skill that follows takes it when the main skill leaves.
 pub(crate) fn resettle_weapon_sets(
     build: Build,
-    main: usize,
+    (main, state): (usize, MainSkill),
     tree: Option<&PassiveTree>,
     bases: Option<&ItemBaseIndex>,
     skills: &SkillDatabase,
 ) -> Build {
     let mut settled = Cow::Owned(build);
-    let main_left = settle_weapon_sets(&mut settled, tree, bases, skills, true);
+    let main_left = settle_weapon_sets(&mut settled, tree, bases, skills, Some(state));
     let mut settled = settled.into_owned();
     if main_left {
         settled.main_socket_group = main as u32 + 1;
@@ -903,6 +913,8 @@ impl GearState<'_> {
         for (letter, colour) in [('R', "Red"), ('G', "Green"), ('B', "Blue"), ('W', "White")] {
             let count = item.sockets.chars().filter(|&c| c == letter).count();
             self.count(format!("{colour}SocketIn{slot}"), count as f64);
+            let left = item.sockets.chars().filter(|c| c.is_ascii_alphabetic()).skip(gems).filter(|&c| c == letter).count();
+            self.count(format!("Empty{colour}SocketsInAnySlot"), left as f64);
         }
         let unlinked = item.sockets.split_whitespace().filter(|link| matches!(*link, "R" | "G" | "B" | "W" | "A")).count();
         self.count(format!("UnlinkedSocketIn{slot}"), unlinked as f64);
@@ -923,7 +935,6 @@ impl GearState<'_> {
 
     fn flask(&mut self, game: Game, base: Option<&ItemBaseDef>, item: &Item) {
         let name = base.map_or(&item.base_name, |b| &b.name).replace(' ', "");
-        self.set(&format!("Have{name}"));
         if game == Game::Poe1 && recovers_instantly(item) {
             return;
         }
@@ -957,6 +968,11 @@ pub fn apply_gear_state(
     let mut slots: FxHashMap<&str, &Item> = FxHashMap::default();
     let primordial = equipped.iter().filter(|(_, item)| item.explicits.iter().any(|line| line.text == "Primordial"));
     state.count("PrimordialItem".to_string(), primordial.count() as f64);
+    let worn_flasks = build.active_item_set_ref().into_iter().flat_map(|set| &set.slots).filter(|(slot, _)| slot.starts_with("Flask") && *slot != crate::item_swap::UNWORN_FLASK);
+    for flask in worn_flasks.filter_map(|(_, id)| build.items.get(id)) {
+        let name = bases.and_then(|b| b.for_item(flask)).map_or(&flask.base_name, |b| &b.name).replace(' ', "");
+        state.set(&format!("Have{name}"));
+    }
     for &(raw_slot, item) in &equipped {
         let base = bases.and_then(|b| b.for_item(item));
         let slot = canonical_slot(raw_slot);
@@ -1051,7 +1067,12 @@ pub fn apply_gear_state(
         };
         state.ctx.set_condition(test.cond, holds);
     }
-    let GearState { ctx, counts, .. } = state;
+    let GearState { ctx, mut counts, .. } = state;
+    for colour in ["Red", "Green", "Blue", "White"] {
+        if let Some(chosen) = config_number(build, &format!("overrideEmpty{colour}Sockets")) {
+            counts.insert(format!("Empty{colour}SocketsInAnySlot"), chosen);
+        }
+    }
     for (name, n) in counts {
         if let Some(stat) = parser.named_multiplier(&name) {
             ctx.set_stat_value(stat, n);

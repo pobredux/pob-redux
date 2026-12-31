@@ -325,8 +325,9 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
                             };
                             let var = condition.trim_start_matches("Condition:");
                             let side = if field("applyToEnemy").is_some() { "Enemy:" } else { "" };
+                            let name = if condition == "NeverCrit" { format!("{side}{var}") } else { format!("{side}Condition:{var}") };
                             wrapped = Some(CachedMod {
-                                name: format!("{side}Condition:{var}"),
+                                name,
                                 ty: "FLAG".to_string(),
                                 value: 1.0,
                                 flags: 0,
@@ -423,7 +424,8 @@ fn extract_cached_mod(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> 
             }
             "GrantReservedLifeAsAura" | "GrantReservedManaAsAura" => {
                 let stat = if name.contains("Life") { "LifeReserved" } else { "ManaReserved" };
-                inner.tags.push(CachedTag::PerStat { stat: stat.into(), div: 1.0, limit: None });
+                let share = share_of(stat, &mut inner);
+                inner.tags.push(share);
                 inner.tags.extend(tags);
                 Some(inner)
             }
@@ -501,6 +503,12 @@ fn player_copy(m: &CachedMod) -> Option<CachedMod> {
     Some(CachedMod { name: name.into(), tags, ..m.clone() })
 }
 
+// Counting whole units rounds the share down, as PoB does before it hands the aura out.
+fn share_of(stat: &str, grant: &mut CachedMod) -> CachedTag {
+    let share = std::mem::replace(&mut grant.value, 1.0);
+    CachedTag::PerStat { stat: stat.into(), div: 1.0 / share, limit: None }
+}
+
 fn ally_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
     let reserved = ["Life", "Mana"].into_iter().find(|pool| is_named(fields, &format!("GrantReserved{pool}AsAura")));
     if reserved.is_none() && !is_named(fields, "ExtraAura") {
@@ -511,7 +519,8 @@ fn ally_copy(fields: &[(Option<String>, LuaVal)]) -> Option<CachedMod> {
         *side = CachedTag::AllySide;
     }
     if let Some(pool) = reserved {
-        shared.tags.insert(0, CachedTag::PerStat { stat: format!("{pool}Reserved"), div: 1.0, limit: None });
+        let share = share_of(&format!("{pool}Reserved"), &mut shared);
+        shared.tags.insert(0, share);
     }
     Some(shared)
 }

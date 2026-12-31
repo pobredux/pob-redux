@@ -20,6 +20,7 @@ pub struct HitSource {
     pub poison_unmitigated: f64,
     /// Damage per second and in all of one PoE1 poison.
     pub single_poison: Option<[f64; 2]>,
+    pub every_stack_dps: Option<[f64; 3]>,
 }
 
 #[derive(Clone, Copy, Debug, Default, Serialize, Deserialize)]
@@ -98,6 +99,7 @@ pub struct CalcOutput {
     pub heavy_stun: HeavyStun,
     pub copied_damage: f64,
     pub impale_dps: f64,
+    pub impales: bool,
     pub mana_cost: f64,
     pub unrounded_mana_cost: f64,
     pub life_cost: f64,

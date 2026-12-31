@@ -20,7 +20,7 @@ fn change(request: &Value) -> Result<ItemChange<'_>> {
         return Ok(ItemChange::Toggle { slot, item });
     }
     let slot = slot.ok_or_else(|| Error::InvalidData("PoB asked for a change that is not an item".into()))?;
-    Ok(ItemChange::Replace { slot, item })
+    Ok(ItemChange::Replace { slot, item, edits: false })
 }
 
 /// PoB says which changes it would calculate, then writes its answer from the native numbers.

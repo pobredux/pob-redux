@@ -137,7 +137,7 @@ impl<'a> GemRanker<'a> {
     }
 
     fn socket_colour_bonus(&self, gem: &Gem, item: &Item) -> (f64, f64) {
-        let own_place = || self.group.gems.iter().position(|g| std::ptr::eq(g, gem));
+        let own_place = || self.group.gems.iter().filter(|g| !g.imbued).position(|g| std::ptr::eq(g, gem));
         let index = gem.borrowed_from.as_ref().map(|from| from.place_in_group).or_else(own_place);
         let Some(colour) = index.and_then(|i| item.sockets.chars().filter(char::is_ascii_alphabetic).nth(i)) else {
             return (0.0, 0.0);

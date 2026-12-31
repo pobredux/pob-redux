@@ -71,20 +71,27 @@ pub(crate) fn drop_groups_of_unworn_items(build: &mut Cow<Build>) {
     }
 }
 
+pub(crate) fn has_third_ring(build: &Build, tree: &PassiveTree) -> bool {
+    let (Some(spec), Some(set)) = (build.active_spec_ref(), build.active_item_set_ref()) else { return false };
+    let mut worn = set.slots.values().chain(spec.jewel_sockets.values()).filter_map(|id| build.items.get(id));
+    spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)).any(|node| node.stats.iter().any(|line| line == "+1 Ring Slot"))
+        || worn.any(|item| item.all_mod_lines().any(|line| line.text.contains("Unseen Hand") || line.text == "+1 Ring Slot"))
+}
+
 /// Takes off what an allocated passive says "Can't use", unless the player asked to keep it.
 pub(crate) fn drop_items_the_tree_forbids(build: &mut Cow<Build>, tree: Option<&PassiveTree>) {
     let (Some(tree), Some(spec), Some(set)) = (tree, build.active_spec_ref(), build.active_item_set_ref()) else { return };
     let keeps_items = build.active_config_set_ref().and_then(|config| config.inputs.get("ignoreItemDisablers"));
-    if matches!(keeps_items, Some(redux_core::ConfigValue::Bool(true))) {
-        return;
-    }
-    let lines = spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)).flat_map(|node| &node.stats);
-    let forbidden: Vec<&str> = lines
+    let keeps_items = matches!(keeps_items, Some(redux_core::ConfigValue::Bool(true)));
+    let lines = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id)).flat_map(|node| &node.stats);
+    let forbidden: Vec<&str> = lines()
+        .filter(|_| !keeps_items)
         .filter_map(|line| match line.as_str() {
             "Can't use Amulets" => Some("Amulet"),
             "Can't use Belts" => Some("Belt"),
             _ => None,
         })
+        .chain((!has_third_ring(build, tree)).then_some("Ring 3"))
         .filter(|slot| set.slots.contains_key(*slot))
         .collect();
     let id = set.id;
@@ -189,6 +196,18 @@ fn poe1_ring_of(size: &str) -> Option<(f64, f64)> {
 }
 
 fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxHashSet<NodeId> {
+    let mut lost = FxHashSet::default();
+    loop {
+        let kept = supported_without(build, spec, tree, &lost);
+        let before = lost.len();
+        lost.extend(build.socketed_jewels().into_iter().map(|(socket, _)| socket).filter(|socket| !kept.contains(socket)));
+        if lost.len() == before {
+            return kept;
+        }
+    }
+}
+
+fn supported_without(build: &Build, spec: &PassiveSpec, tree: &PassiveTree, lost: &FxHashSet<NodeId>) -> FxHashSet<NodeId> {
     let allocated = || spec.allocated.iter().filter_map(|&id| tree.node_by_id(id));
     let is_start = |node: &&Node| matches!(node.kind, NodeKind::ClassStart | NodeKind::AscendancyStart);
     let mut starts: Vec<&Node> = allocated().filter(is_start).collect();
@@ -198,7 +217,7 @@ fn supported_nodes(build: &Build, spec: &PassiveSpec, tree: &PassiveTree) -> FxH
     let mut zones: Vec<(NodeId, (f64, f64))> = Vec::new();
     let mut alternate_starts = Vec::new();
     // PoB rebuilds the tree before it marks the jewels past their limit.
-    for (socket, jewel) in build.socketed_jewels() {
+    for (socket, jewel) in build.socketed_jewels().into_iter().filter(|(socket, _)| !lost.contains(socket)) {
         let text = joined_text(jewel);
         alternate_starts.extend(alternate_start(&text).and_then(|class| tree.class_start_by_name(class)));
         let circle = || jewel.radius.as_deref().and_then(radius_of).map(|radius| (0.0, radius));
