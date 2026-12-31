@@ -3725,6 +3725,9 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
+    // A chance to shock, unlike a fixed shock, does not make the enemy shocked.
+    let is_shocked = is_poe1_minion || ctx.condition(conds.enemy_shocked) || store.largest_base(s.shock_override, &ctx) > 0.0;
+    let shock_taken = if is_shocked { shock_inc } else { 0.0 };
     if let Some(stat) = base.shock_multiplier {
         ctx.set_stat_value(stat, shock_inc);
     }
@@ -4223,7 +4226,7 @@ fn calculate_hand<B: BreakdownSink>(
         + if store.flag(s.chill_all_taken, &ctx) { chill_taken } else { 0.0 }
         + enemy_proj_inc
         + enemy_trap_mine_inc
-        + shock_inc
+        + shock_taken
         + malediction_inc
         + unnerve_inc
         + intimidate_inc
@@ -5034,7 +5037,7 @@ fn calculate_hand<B: BreakdownSink>(
                 + store.sum(ModType::Inc, s.enemy_dot_taken, &hit, sink)
                 + consecrated_inc
                 + if store.flag(s.chill_all_taken, &ctx) { chill_taken } else { 0.0 }
-                + shock_inc
+                + shock_taken
                 + malediction_inc;
             let taken_more = store.more(s.enemy_damage_taken, &hit, sink)
                 * store.more(s.enemy_dot_taken, &hit, sink)
@@ -5761,7 +5764,7 @@ fn calculate_hand<B: BreakdownSink>(
         resists: resists_like_yours,
         withered,
         scorch,
-        shock: if base.game == Game::Poe1 { shock_inc } else { 0.0 },
+        shock: if base.game == Game::Poe1 { shock_taken } else { 0.0 },
         sap,
         chill: (base.game == Game::Poe2).then_some(chill_taken),
         granted_resists: {
