@@ -158,6 +158,10 @@ impl Session {
         id.copied().filter(|id| self.build.items.contains_key(id)).unwrap_or(0)
     }
 
+    pub(super) fn is_worn(&self, item: u32) -> bool {
+        self.slot_list().iter().any(|slot| self.held(&slot.name) == item)
+    }
+
     pub(super) fn put(&mut self, slot: &str, item: u32) {
         if let Some(node) = slot.strip_prefix("Jewel ").and_then(|node| node.parse::<NodeId>().ok()) {
             let index = self.active_spec_index();

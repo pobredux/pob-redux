@@ -26,6 +26,18 @@ local function sorted(map, keep)
 	table.sort(ids)
 	return ids
 end
+if os.getenv("REDUX_SQUIRE") and seed % 2 == 1 then
+	local worn = {}
+	for name, slot in pairs(itemsTab.slots) do worn[slot.selItemId] = name end
+	local slot = pick({ "Weapon 1", "Weapon 2", "Helmet", "Body Armour", "Gloves", "Boots" })
+	local ids = sorted(itemsTab.items, function(item)
+		local base = item.base or {}
+		return item.type == slot or slot:find("^Weapon") and (base.weapon or base.tags and base.tags.shield)
+	end)
+	local id = roll(4) > 1 and pick(ids) or 0
+	if worn[id] and id ~= 0 and roll(8) > 1 then return { "unequip_item", { slot = worn[id] } } end
+	return { "set_squire_item", { slot = slot, itemId = id } }
+end
 local function other(list, active)
 	local ids = {}
 	for _, id in ipairs(list) do
