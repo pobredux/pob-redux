@@ -32,6 +32,7 @@ fn a_panic_gives_pobs_answer_and_the_next_call_is_native() {
         pob.call("new_build", &json!({ "name": "Panic", "level": 40 })).unwrap();
         let ask = |handler: Option<Handler>| match handler {
             Some(handler) => native.call_with(Some(handler), "get_sidebar", &Value::Null, |m, p| pob.call(m, p)).unwrap(),
+            None if native.is_ready() => native.call_strict("get_sidebar", &Value::Null, |m, p| pob.call(m, p)).unwrap(),
             None => native.call("get_sidebar", &Value::Null, |m, p| pob.call(m, p)).unwrap(),
         };
         for handler in [while_locked, on_a_calculation_thread] {
@@ -66,13 +67,17 @@ fn the_native_engine_turns_on_and_off_under_an_open_build() {
         let engine = EngineHandle::spawn_for_app(cfg, false);
         engine.wait_ready().unwrap();
         let call = |method: &str, params: Value| -> Result<Value, Error> { engine.call(method, params).map(|r| r.result) };
+        let native_sidebar = || {
+            let answer = engine.native()?.call_strict("get_sidebar", &Value::Null, |m, p| call(m, p.clone())).unwrap();
+            Some(is_native(&answer))
+        };
         call("new_build", json!({ "name": "Kept", "level": 33 })).unwrap();
-        assert!(engine.native().is_none() && !is_native(&call("get_sidebar", Value::Null).unwrap()));
+        assert_eq!(native_sidebar(), None);
         for on in [true, false, true] {
             engine.set_native(on).unwrap();
             assert_eq!(engine.native().is_some_and(|native| native.wait_ready()), on);
             call("set_level", json!({ "level": 34 })).unwrap();
-            assert_eq!(is_native(&call("get_sidebar", Value::Null).unwrap()), on, "{}", game.id());
+            assert_eq!(native_sidebar(), on.then_some(true), "{}", game.id());
             assert_eq!(call("get_build", Value::Null).unwrap()["level"], 34);
         }
     }

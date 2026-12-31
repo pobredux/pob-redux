@@ -35,6 +35,7 @@ impl Check<'_> {
         native.call("set_level", &json!({ "level": self.level.get() }), |m, p| self.pob(m, p))?;
         let answer = match handler {
             Some(handler) => native.call_with(Some(handler), "get_sidebar", &Value::Null, |m, p| self.pob(m, p))?,
+            None if native.is_ready() => native.call_strict("get_sidebar", &Value::Null, |m, p| self.pob(m, p))?,
             None => native.call("get_sidebar", &Value::Null, |m, p| self.pob(m, p))?,
         };
         Ok((answer, self.pob("get_sidebar", &Value::Null)?))
@@ -43,6 +44,11 @@ impl Check<'_> {
 
 fn is_native(sidebar: &Value) -> bool {
     sidebar["rows"].as_array().is_some_and(|rows| rows.iter().any(|row| row["native"] == true))
+}
+
+fn native_sidebar(app: &EngineHandle) -> bool {
+    let answer = app.native().map(|native| native.call_strict("get_sidebar", &Value::Null, |m, p| app.call(m, p.clone()).map(|r| r.result)));
+    answer.is_some_and(|answer| answer.is_ok_and(|sidebar| is_native(&sidebar)))
 }
 
 fn numbers(sidebar: &Value) -> Vec<(&Value, &Value)> {
@@ -82,13 +88,13 @@ pub fn run(cfg: EngineConfig) -> Result<Value, Error> {
     while !app.native().is_some_and(|native| native.wait_ready()) && started.elapsed() < Duration::from_secs(60) {
         std::thread::sleep(Duration::from_millis(20));
     }
-    check.step("the app's engine is native", is_native(&app.call("get_sidebar", Value::Null)?.result));
+    check.step("the app's engine is native", native_sidebar(&app));
     let failed = app.eval("error('panic check: a Lua error')").is_err() && app.call("no_such_method", Value::Null).is_err();
-    check.step("a Lua error is an error, and the engine still answers", failed && is_native(&app.call("get_sidebar", Value::Null)?.result));
+    check.step("a Lua error is an error, and the engine still answers", failed && native_sidebar(&app));
     app.set_native(false)?;
-    check.step("turned off, PoB answers alone", app.native().is_none() && !is_native(&app.call("get_sidebar", Value::Null)?.result));
+    check.step("turned off, PoB answers alone", app.native().is_none() && !native_sidebar(&app));
     app.set_native(true)?;
-    check.step("turned on again", app.native().is_some_and(|native| native.wait_ready()) && is_native(&app.call("get_sidebar", Value::Null)?.result));
+    check.step("turned on again", app.native().is_some_and(|native| native.wait_ready()) && native_sidebar(&app));
 
     if let Some(failed) = check.steps.iter().find(|step| step["passed"] == false) {
         return Err(Error::Other(format!("panic check failed: {}", failed["step"])));

@@ -115,7 +115,7 @@ impl Timer<'_> {
         self.engine.call("get_sidebar", Value::Null)?;
         self.engine.call("build_rev", Value::Null)?;
         let t = Instant::now();
-        let saved = self.engine.call("save_build_xml", json!({ "reuseItems": true }))?.result;
+        let saved = self.engine.call("save_build_xml", json!({ "native": true }))?.result;
         row.push(("2a nothing put off: save".into(), ms(t)));
         native_steps(&self.fresh, saved["xml"].as_str().unwrap_or_default(), row)?;
         row.push(("2 nothing put off: edit and sidebar".into(), ms(start)));
@@ -144,6 +144,15 @@ impl Timer<'_> {
         Ok(())
     }
 
+    fn pob_sidebar(&self, edit: &Value, row: &mut Vec<(String, f64)>) -> Result<(), Error> {
+        let start = Instant::now();
+        self.native.call(edit[0].as_str().unwrap_or_default(), &edit[1], |m, p| self.ask(m, p))?;
+        self.native.call("get_sidebar", &Value::Null, |m, p| self.ask(m, p))?;
+        row.push(("4 put off, PoB's sidebar: edit and sidebar".into(), ms(start)));
+        self.native.finish_calculation(|m, p| self.ask(m, p));
+        Ok(())
+    }
+
     fn build(&self, rounds: usize, times: &mut Times, totals: &mut Times) -> Result<(), Error> {
         self.engine.call("idle_step", json!({ "hold": true }))?;
         for round in 0..=rounds {
@@ -152,12 +161,13 @@ impl Timer<'_> {
                 if !["node", "level", "item", "gem", "config"].contains(&name) {
                     continue;
                 }
-                for way in 0..3 {
+                for way in 0..4 {
                     for step in ["there", "back"] {
                         let mut row = Vec::new();
-                        match (way + round) % 3 {
+                        match (way + round) % 4 {
                             0 => self.pob_alone(&edit[step], &mut row)?,
                             1 => self.nothing_put_off(&edit[step], &mut row)?,
+                            2 => self.pob_sidebar(&edit[step], &mut row)?,
                             _ => self.put_off(&edit[step], &mut row)?,
                         }
                         if round == 0 {

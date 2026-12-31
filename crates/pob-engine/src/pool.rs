@@ -400,7 +400,7 @@ fn power_scan_guarded(
     let _scan = pool.scan_lock.lock().unwrap_or_else(|e| e.into_inner());
     let _flight = pool.enter_flight();
     if let Some(native) = engine.native() {
-        match native_power_scan(engine, &native, stat, max_depth) {
+        match native_power_scan(engine, pool, &native, stat, max_depth) {
             Ok(Some(result)) => return Ok(result),
             Ok(None) => {}
             Err(err) => log::warn!("native power scan failed ({err}); PoB answers"),
@@ -415,15 +415,112 @@ fn power_scan_guarded(
     }
 }
 
-/// Node power scored by the native engine, or `None` when it has no answer for the stat.
-pub fn native_power_scan(engine: &EngineHandle, native: &Hybrid, stat: Option<&str>, max_depth: Option<f64>) -> Result<Option<Value>> {
+/// Node power scored by the native engine and checked by PoB, or `None` when it has no answer for the stat.
+pub fn native_power_scan(engine: &EngineHandle, pool: &EnginePool, native: &Hybrid, stat: Option<&str>, max_depth: Option<f64>) -> Result<Option<Value>> {
     if !native.is_ready() || !scores_stat(stat, native.game()) {
         return Ok(None);
     }
     let ask = |method: &str, params: &Value| engine.call(method, params.clone()).map(|outcome| outcome.result);
     let part = ask("tree_power_partition", &serde_json::json!({ "stat": stat, "maxDepth": max_depth, "native": true }))?;
-    let scored = native.call_strict("score_nodes", &part, ask)?;
-    ask("tree_power_apply", &scored).map(Some)
+    let mut scored = native.call_strict("score_nodes", &part, ask)?;
+    let Value::Array(mut nodes) = scored["nodes"].take() else { return Err(Error::Other("no native scores".into())) };
+    if nodes.len() != part["ids"].as_array().map_or(0, Vec::len) {
+        return Err(Error::Other(format!("{} native scores for {} nodes", nodes.len(), part["ids"].as_array().map_or(0, Vec::len))));
+    }
+    if nodes.is_empty() {
+        return ask("tree_power_apply", &serde_json::json!({ "nodes": [] })).map(Some);
+    }
+
+    sync_from(engine, pool)?;
+    let kinds = rule_kinds(&part, &nodes);
+    let checked: Vec<usize> = checked_rows(&nodes).into_iter().collect();
+    let mut chunks = node_chunks(&part, &kinds.iter().map(|kind| kind[0]).collect::<Vec<_>>());
+    chunks.iter_mut().for_each(|chunk| chunk["phase"] = "single".into());
+    let singles = chunks.len();
+    chunks.extend(node_chunks(&part, &checked));
+    let answers = pool.scatter("score_nodes", chunks)?;
+    let (singles, full) = (rows_by_id(&answers[..singles]), rows_by_id(&answers[singles..]));
+
+    let mut for_pob = Vec::new();
+    for kind in &kinds {
+        let own = &nodes[kind[0]];
+        let differs = differing(own, row_of(&singles, own), &["s", "o", "d"]).is_some();
+        if differs || kind.iter().any(|at| checked.contains(at) && differing(&nodes[*at], row_of(&full, &nodes[*at]), &GAINS).is_some()) {
+            for_pob.extend(kind);
+        }
+    }
+    for at in checked.into_iter().filter(|&at| part["rules"][at] != true) {
+        let own = &nodes[at];
+        if let Some(field) = differing(own, row_of(&full, own), &GAINS) {
+            return Err(Error::Other(format!("PoB does not confirm {field} = {} of node {}", own[field], own["id"])));
+        }
+    }
+    if !for_pob.is_empty() {
+        let answers = pool.scatter("score_nodes", node_chunks(&part, &for_pob))?;
+        let answers = rows_by_id(&answers);
+        for at in for_pob {
+            let pob = row_of(&answers, &nodes[at]).ok_or_else(|| Error::Other(format!("PoB has no score for node {}", nodes[at]["id"])))?;
+            nodes[at] = pob.clone();
+        }
+    }
+    ask("tree_power_apply", &serde_json::json!({ "nodes": nodes })).map(Some)
+}
+
+const GAINS: [&str; 4] = ["s", "o", "d", "p"];
+const CHECK_CHUNK: usize = 6;
+const CHECKED_BEST: usize = 16;
+const CHECKED_SPREAD: usize = 16;
+
+fn node_chunks(part: &Value, at: &[usize]) -> Vec<Value> {
+    at.chunks(CHECK_CHUNK)
+        .map(|at| {
+            let take = |list: &Value| at.iter().map(|&i| list[i].clone()).collect::<Value>();
+            serde_json::json!({ "ids": take(&part["ids"]), "dists": take(&part["dists"]), "paths": take(&part["paths"]), "stat": part["stat"] })
+        })
+        .collect()
+}
+
+fn rows_by_id(answers: &[Value]) -> HashMap<i64, &Value> {
+    answers.iter().filter_map(|r| r["nodes"].as_array()).flatten().filter_map(|n| Some((node_id(n.get("id"))?, n))).collect()
+}
+
+fn row_of<'a>(rows: &HashMap<i64, &'a Value>, node: &Value) -> Option<&'a Value> {
+    rows.get(&node_id(node.get("id"))?).copied()
+}
+
+/// The nodes that change rules, grouped by what they do, so that one check covers every copy of a mastery.
+fn rule_kinds(part: &Value, nodes: &[Value]) -> Vec<Vec<usize>> {
+    let mut kinds: Vec<Vec<usize>> = Vec::new();
+    for at in (0..nodes.len()).filter(|&at| part["rules"][at] == true) {
+        let same = |last: usize| last + 1 == at && part["fresh"][at] == false && differing(&nodes[last], Some(&nodes[at]), &["s", "o", "d"]).is_none();
+        match kinds.last_mut() {
+            Some(kind) if kind.last().is_some_and(|&last| same(last)) => kind.push(at),
+            _ => kinds.push(vec![at]),
+        }
+    }
+    kinds
+}
+
+fn differing<'a>(own: &Value, pob: Option<&Value>, fields: &[&'a str]) -> Option<&'a str> {
+    fields.iter().copied().find(|&field| !same_gain(&own[field], pob.map_or(&Value::Null, |pob| &pob[field])))
+}
+
+/// The native scores PoB confirms: the best of each kind, and some spread over the rest.
+fn checked_rows(nodes: &[Value]) -> std::collections::BTreeSet<usize> {
+    let mut rows: std::collections::BTreeSet<usize> = (0..nodes.len()).step_by((nodes.len() / CHECKED_SPREAD).max(1)).collect();
+    for field in ["s", "d", "p"] {
+        let mut scored: Vec<(f64, usize)> = nodes.iter().enumerate().filter_map(|(at, node)| Some((node[field].as_f64()?, at))).collect();
+        scored.sort_by(|a, b| b.0.total_cmp(&a.0));
+        rows.extend(scored.iter().take(CHECKED_BEST).map(|&(_, at)| at));
+    }
+    rows
+}
+
+fn same_gain(own: &Value, pob: &Value) -> bool {
+    match (own.as_f64(), pob.as_f64()) {
+        (Some(own), Some(pob)) => (own - pob).abs() <= (0.01 * own.abs().max(pob.abs())).max(1e-3),
+        (own, pob) => own.is_none() && pob.is_none(),
+    }
 }
 
 fn power_scan_inner(
@@ -623,7 +720,8 @@ pub fn plan_points(engine: &EngineHandle, pool: &EnginePool, stat: &str, budget:
     let native = engine.native().filter(|native| native.is_ready() && scores_stat(Some(stat), native.game()));
     let mut planned = None;
     if let Some(native) = &native {
-        planned = native_picks(engine, pool, native, stat, budget, candidates.clone())
+        let known: HashMap<i64, f64> = rows.iter().filter_map(|r| Some((node_id(r.get("id"))?, r.get("pathPower")?.as_f64()?))).collect();
+        planned = native_picks(engine, pool, native, stat, budget, candidates.clone(), &known)
             .inspect_err(|err| log::warn!("native point plan failed ({err}); PoB answers"))
             .ok();
         pool.forget_sync();
@@ -736,21 +834,77 @@ fn pool_picks(pool: &EnginePool, stat: &str, budget: u32, candidates: Vec<i64>) 
     pick_points(budget, candidates, score, take)
 }
 
-/// `pool_picks` with one PoB worker allocating and finding the routes, and the native engine scoring.
-fn native_picks(engine: &EngineHandle, pool: &EnginePool, native: &Hybrid, stat: &str, budget: u32, candidates: Vec<i64>) -> Result<Picks> {
+/// `pool_picks` with one PoB worker allocating, finding the routes and confirming each pick, and the native engine scoring.
+/// `known` holds the gains per point of the checked scan, which the first round must repeat.
+fn native_picks(
+    engine: &EngineHandle,
+    pool: &EnginePool,
+    native: &Hybrid,
+    stat: &str,
+    budget: u32,
+    candidates: Vec<i64>,
+    known: &HashMap<i64, f64>,
+) -> Result<Picks> {
     sync_from(engine, pool)?;
     let (workers, respawned) = pool.workers()?;
     let worker = workers.first().filter(|_| !respawned).ok_or_else(|| Error::NotRunning("no worker holds the build".into()))?;
+    let gains = std::cell::RefCell::new(HashMap::<i64, Value>::new());
+    let differs = |id: i64, own: &Value, pob: &Value| Error::Other(format!("node {id} gains {own} natively and {pob} in PoB"));
     let score = |candidates: &[i64]| {
         let mut routes = worker.call("node_routes", serde_json::json!({ "ids": candidates, "stat": stat }))?.result;
         routes["stat"] = stat.into();
         routes["xml"] = main_xml(worker)?.into();
         let mut scored = native.call_strict("score_nodes", &routes, |method, params| engine.call(method, params.clone()).map(|o| o.result))?;
-        match scored["nodes"].take() {
-            Value::Array(nodes) => Ok(nodes),
-            _ => Ok(Vec::new()),
+        let Value::Array(nodes) = scored["nodes"].take() else { return Ok(Vec::new()) };
+        let first = gains.borrow().is_empty();
+        let now: HashMap<i64, Value> = nodes.iter().filter_map(|n| Some((node_id(n.get("id"))?, n["p"].clone()))).collect();
+        for node in nodes.iter().filter(|_| first) {
+            let Some((id, dist)) = node_id(node.get("id")).zip(node["dist"].as_f64()) else { continue };
+            let Some(pob) = known.get(&id).map(|per_point| Value::from(per_point * dist)) else { continue };
+            if !same_gain(&node["p"], &pob) {
+                return Err(differs(id, &node["p"], &pob));
+            }
         }
+        gains.replace(now);
+        Ok(nodes)
     };
-    let take = |id: i64| Ok(allocated_by(&worker.call("plan_alloc", serde_json::json!({ "id": id }))?.result));
+    let take = |id: i64| {
+        let pob = worker.call("score_nodes", serde_json::json!({ "ids": [id], "stat": stat, "phase": "path" }))?.result["nodes"][0]["p"].take();
+        let own = gains.borrow().get(&id).cloned().unwrap_or_default();
+        if !same_gain(&own, &pob) {
+            return Err(differs(id, &own, &pob));
+        }
+        Ok(allocated_by(&worker.call("plan_alloc", serde_json::json!({ "id": id }))?.result))
+    };
     pick_points(budget, candidates, score, take)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    #[test]
+    fn copies_of_a_mastery_share_one_check_and_keystones_do_not() {
+        let part = json!({ "rules": [true, true, false, true, true, true], "fresh": [true, false, true, true, true, false] });
+        let nodes: Vec<Value> = [1.0, 1.0, 5.0, 2.0, 3.0, 4.0].iter().map(|s| json!({ "s": s })).collect();
+        assert_eq!(rule_kinds(&part, &nodes), [vec![0, 1], vec![3], vec![4], vec![5]]);
+    }
+
+    #[test]
+    fn a_missing_or_different_gain_is_not_confirmed() {
+        let own = json!({ "s": 100.0, "p": 200.0 });
+        assert_eq!(differing(&own, Some(&json!({ "s": 100.9, "p": 200.0 })), &GAINS), None);
+        assert_eq!(differing(&own, Some(&json!({ "s": 100.0, "p": 210.0 })), &GAINS), Some("p"));
+        assert_eq!(differing(&own, Some(&json!({ "s": 100.0 })), &GAINS), Some("p"));
+        assert_eq!(differing(&own, None, &GAINS), Some("s"));
+    }
+
+    #[test]
+    fn the_best_native_gains_are_always_checked() {
+        let mut nodes = vec![json!({ "s": 0.0, "p": 0.0 }); 1000];
+        nodes[777] = json!({ "s": 0.0, "p": 9.0 });
+        let checked = checked_rows(&nodes);
+        assert!(checked.contains(&777) && checked.len() < 100);
+    }
 }

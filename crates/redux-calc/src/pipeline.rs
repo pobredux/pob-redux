@@ -2809,7 +2809,7 @@ fn calculate_hand<B: BreakdownSink>(
     let ephem_light_max = if skill.is_attack {
         let pct = store.sum(ModType::Base, s.weapon_max_light_pct_of_es, &ctx, sink);
         if pct > 0.0 {
-            (energy_shield * pct / 100.0).floor() * eff
+            (energy_shield * (pct / 100.0)).ceil() * eff
         } else {
             0.0
         }

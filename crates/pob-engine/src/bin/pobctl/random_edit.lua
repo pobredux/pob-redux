@@ -1,0 +1,172 @@
+-- One edit for the open build, chosen by `seed`, as { method, params }.
+local seed = ...
+local build = launch.main.modes["BUILD"]
+local spec, itemsTab, skillsTab, configTab = build.spec, build.itemsTab, build.skillsTab, build.configTab
+local groups = skillsTab.socketGroupList
+
+local function roll(n)
+	seed = (seed * 1103515245 + 12345) % 2147483648
+	return math.floor(seed / 65536) % n + 1
+end
+local function pick(list) return list[roll(math.max(#list, 1))] end
+local function sorted(map, keep)
+	local ids = {}
+	for id, value in pairs(map) do
+		if type(id) == "number" and keep(value, id) then ids[#ids + 1] = id end
+	end
+	table.sort(ids)
+	return ids
+end
+local function other(list, active)
+	local ids = {}
+	for _, id in ipairs(list) do
+		if id ~= active then ids[#ids + 1] = id end
+	end
+	return pick(ids)
+end
+local function group(needed)
+	local own = {}
+	for i, g in ipairs(groups) do
+		if not g.source and #g.gemList >= needed then own[#own + 1] = i end
+	end
+	return pick(own)
+end
+local function gem()
+	local g = group(1)
+	if g then return g, roll(#groups[g].gemList) end
+end
+local function anyGem()
+	local ids = {}
+	for _, g in ipairs(groups) do
+		for _, one in ipairs(g.gemList) do
+			if not g.source and one.gemId then ids[#ids + 1] = one.gemId end
+		end
+	end
+	return pick(ids)
+end
+local function filled(keep)
+	local names = {}
+	for _, slot in ipairs(itemsTab.orderedSlots) do
+		if (slot.selItemId or 0) ~= 0 and (not keep or keep(slot)) then names[#names + 1] = slot.slotName end
+	end
+	return pick(names)
+end
+local function sets(kind)
+	local kinds = {
+		item = { itemsTab.itemSetOrderList, itemsTab.activeItemSetId },
+		skill = { skillsTab.skillSetOrderList, skillsTab.activeSkillSetId },
+		config = { configTab.configSetOrderList, configTab.activeConfigSetId },
+	}
+	return kinds[kind][1], kinds[kind][2]
+end
+
+local edits = {
+	function() local g = group(1) local id = anyGem() if g and id then return { "add_gem", { groupIndex = g, gemId = id } } end end,
+	function() local g, i = gem() if g then return { "set_gem", { groupIndex = g, gemIndex = i, level = roll(20) } } end end,
+	function() local g, i = gem() if g then return { "set_gem", { groupIndex = g, gemIndex = i, quality = roll(21) - 1 } } end end,
+	function() local g, i = gem() if g then return { "set_gem", { groupIndex = g, gemIndex = i, enabled = not groups[g].gemList[i].enabled } } end end,
+	function() local g, i = gem() local id = anyGem() if g and id then return { "set_gem", { groupIndex = g, gemIndex = i, gemId = id } } end end,
+	function() local g, i = gem() if g then return { "remove_gem", { groupIndex = g, gemIndex = i } } end end,
+	function() local g = group(2) if g then return { "move_gem", { groupIndex = g, from = roll(#groups[g].gemList), to = roll(#groups[g].gemList) } } end end,
+	function() if #groups > 1 then return { "move_socket_group", { from = roll(#groups), to = roll(#groups) } } end end,
+	function() return { "add_socket_group", { label = "Added" } } end,
+	function() local g = group(0) if g then return { "remove_socket_group", { index = g } } end end,
+	function() local g = group(1) if g then return { "set_socket_group", { index = g, enabled = not groups[g].enabled } } end end,
+	function() local g = group(1) if g then return { "set_socket_group", { index = g, includeInFullDPS = not groups[g].includeInFullDPS } } end end,
+	function() if groups[1] then return { "set_main_skill", { index = roll(#groups) } } end end,
+	function() if groups[1] then return { "set_main_skill", { index = roll(#groups) } } end end,
+	function() local slot = filled() if slot then return { "unequip_item", { slot = slot } } end end,
+	function() local slot = filled() if slot then return { "unequip_item", { slot = slot } } end end,
+	function()
+		local slot = pick(itemsTab.orderedSlots)
+		local ids = {}
+		for _, id in ipairs(itemsTab.itemOrderList) do
+			if itemsTab:IsItemValidForSlot(itemsTab.items[id], slot.slotName) then ids[#ids + 1] = id end
+		end
+		if ids[1] then return { "equip_item", { slot = slot.slotName, itemId = pick(ids) } } end
+	end,
+	function()
+		local slot = filled(function(s) return not s.nodeId end)
+		if slot then return { "equip_item", { slot = slot, itemId = itemsTab.slots[slot].selItemId } } end
+	end,
+	function()
+		local slot = filled(function(s) return s.controls and s.controls.activate end)
+		if slot then return { "set_slot_active", { slot = slot, active = not itemsTab.slots[slot].active } } end
+	end,
+	function()
+		local id = pick(itemsTab.itemOrderList)
+		if id then return { "item_edit", { itemId = id, text = itemsTab.items[id]:BuildRaw() } } end
+	end,
+	function() local id = pick(itemsTab.itemOrderList) if id then return { "set_item_props", { itemId = id, quality = roll(21) - 1 } } end end,
+	function() local id = pick(itemsTab.itemOrderList) if id then return { "delete_item", { itemId = id } } end end,
+	function() return { "set_weapon_set", { set = roll(2) } } end,
+	function() return { "set_weapon_set", { set = roll(2) } } end,
+	function()
+		local id = pick(sorted(spec.nodes, function(node) return not node.alloc and node.path and #node.path <= 6 and node.type ~= "Mastery" and not node.isMultipleChoice end))
+		if id then return { "tree_click", { id = id } } end
+	end,
+	function()
+		local id = pick(sorted(spec.allocNodes, function(node) return node.type ~= "ClassStart" and node.type ~= "AscendClassStart" and #(node.depends or {}) <= 4 end))
+		if id then return { "tree_click", { id = id } } end
+	end,
+	function()
+		local id = pick(sorted(spec.allocNodes, function(node) return node.isAttribute end))
+		if id then return { "switch_attribute", { id = id, attribute = roll(3) } } end
+	end,
+	function()
+		local id = pick(sorted(spec.allocNodes, function(_, id) return (spec.tree.nodes[id] or {}).isMultipleChoiceVariant and spec.tree.nodes[id].options end))
+		if id then return { "select_node_option", { id = id, option = pick(spec.tree.nodes[id].options).effectId } } end
+	end,
+	function()
+		local id = pick(sorted(spec.nodes, function(node) return node.type == "Mastery" and node.masteryEffects and (node.alloc or node.path and #node.path <= 3) end))
+		if id and spec.nodes[id].masteryEffects[1] then return { "select_mastery", { id = id, effect = pick(spec.nodes[id].masteryEffects).effect } } end
+	end,
+	function() return { "tree_undo" } end,
+	function() return { "tree_undo" } end,
+	function() return { "tree_redo" } end,
+	function() return { "tree_redo" } end,
+	function() return { "set_level", { level = roll(100) } } end,
+	function() return { "set_level_auto", { auto = roll(2) == 1 } } end,
+	function()
+		local var = pick({ "usePowerCharges", "useFrenzyCharges", "useEnduranceCharges", "conditionLowLife", "conditionFullLife", "buffOnslaught", "conditionEnemyShocked", "conditionEnemyChilled", "conditionMoving" })
+		return { "set_config", { var = var, value = roll(2) == 1 } }
+	end,
+	function() return { "set_config", { var = pick({ "enemyLevel", "enemyFireResist", "overridePowerCharges", "multiplierNearbyEnemies" }), value = roll(60) } } end,
+	function() return { "set_config", { var = "enemyIsBoss", value = pick({ "None", "Boss", "Pinnacle" }) } } end,
+	function() return { "add_custom_mod_block", { title = "Added" } } end,
+	function() local list = configTab.configSets[configTab.activeConfigSetId].customModsList if list and list[1] then return { "set_custom_mod_block", { index = #list, text = "+" .. roll(50) .. " to maximum Life" } } end end,
+	function() return { "set_notes", { text = "Note " .. roll(1000) } } end,
+	function() if build.treeTab.specList[2] then return { "select_spec", { index = roll(#build.treeTab.specList) } } end end,
+	function() return { "copy_spec", {} } end,
+	function() if build.treeTab.specList[2] then return { "delete_spec", { index = roll(#build.treeTab.specList) } } end end,
+	function()
+		local names = __bridge.get_loadouts().loadouts
+		if names[1] then return { "select_loadout", { name = pick(names) } } end
+	end,
+	function() return { "checkpoint", { label = "edits" } } end,
+	function() return { "rollback", { label = "edits" } } end,
+	function() return { "set_level", {} } end,
+	function() return { "equip_item", { slot = "Helmet", itemId = 99999 } } end,
+}
+for _, kind in ipairs({ "item", "skill", "config" }) do
+	edits[#edits + 1] = function()
+		local list, active = sets(kind)
+		local id = other(list, active)
+		if id then return { "select_" .. kind .. "_set", { id = id } } end
+	end
+	edits[#edits + 1] = function() local _, active = sets(kind) return { "copy_" .. kind .. "_set", { id = active } } end
+	edits[#edits + 1] = function()
+		local list = sets(kind)
+		local id = pick(list)
+		local times = 0
+		for _, one in ipairs(list) do times = times + (one == id and 1 or 0) end
+		-- PoB cannot delete a set that a build file lists twice: it breaks every later save.
+		if list[2] and times == 1 then return { "delete_" .. kind .. "_set", { id = id } } end
+	end
+end
+
+for _ = 1, 40 do
+	local call = pick(edits)()
+	if call then return call end
+end
+return { "set_level", { level = roll(100) } }

@@ -5,7 +5,7 @@ use std::time::Instant;
 
 use redux_core::{parse_build_xml, Game};
 pub use redux_engine::bridge::scores_stat;
-use redux_engine::bridge::{self, Handler};
+use redux_engine::bridge::{self, guard, Handler};
 use redux_engine::ReduxEngine;
 use serde_json::{json, Value};
 
@@ -30,7 +30,16 @@ pub fn enabled() -> bool {
 }
 
 /// Native methods that PoB answers all the same. Add a name to hand a method back to PoB.
-const POB_ANSWERS: &[&str] = &["item_tooltip", "preview_item"];
+const POB_ANSWERS: &[&str] = &[
+    "calc_cell_breakdown",
+    "calc_sections",
+    "get_sidebar",
+    "get_stats",
+    "item_tooltip",
+    "preview_item",
+    "sidebar_breakdown",
+    "stat_breakdown",
+];
 
 /// The native engine stays off for the rest of the session after this many panics.
 const MAX_PANICS: usize = 3;
@@ -175,8 +184,9 @@ impl Hybrid {
         if method == "get_sidebar" && engine.is_some() {
             self.put_off.store(true, Ordering::Release);
         }
+        let waiting = engine.is_some();
         let (Some(handler), Some(engine)) = (handler, engine) else {
-            let answer = pob(method, params);
+            let answer = if waiting { pob(method, &for_overlay(method, params)) } else { pob(method, params) };
             if method == "reload_timeless_data" {
                 self.look_for_data_again();
             }
@@ -191,7 +201,12 @@ impl Hybrid {
             }),
             Handler::Overlay(_) => {
                 let answer = pob(method, &for_overlay(method, params))?;
-                self.native(&engine, handler, params, Some(answer.clone()), &pob).or_else(|e| {
+                let native = self.native(&engine, handler, params, Some(answer.clone()), &pob);
+                let shown = native.and_then(|native| {
+                    let settle = std::panic::AssertUnwindSafe(|| settled(method, answer.clone(), &native));
+                    std::panic::catch_unwind(settle).map_err(|_| Error::Other("the comparison panicked".into()))
+                });
+                shown.or_else(|e| {
                     log::warn!("native {method} failed, PoB answers: {e}");
                     self.stop_after_panics();
                     Ok(answer)
@@ -287,7 +302,7 @@ impl Hybrid {
             if held.as_ref() == Some(&rev) {
                 return Ok(());
             }
-            let saved = pob("save_build_xml", &json!({ "reuseItems": true, "native": true }))?;
+            let saved = pob("save_build_xml", &json!({ "native": true }))?;
             let xml = saved["xml"].as_str().ok_or_else(|| Error::Other("PoB returned no build XML".into()))?;
             let build = parse_build_xml(xml).map_err(|e| Error::Other(e.to_string()))?;
             let mut now = synced();
@@ -298,6 +313,15 @@ impl Hybrid {
             }
         }
     }
+}
+
+/// PoB has calculated these answers already, so its number is shown wherever the two differ.
+fn settled(method: &str, pob: Value, native: &Value) -> Value {
+    let (shown, found) = guard::settle(pob, native);
+    if !found.is_empty() {
+        log::info!("PoB's numbers shown for {method}, {}", guard::summary(&found));
+    }
+    shown
 }
 
 fn for_overlay(method: &str, params: &Value) -> Value {

@@ -51,6 +51,10 @@ impl Pair {
         self.native.call(method, &params, |m, p| self.pob(m, p)).unwrap()
     }
 
+    fn native_sidebar(&self) -> Value {
+        self.native.call_strict("get_sidebar", &Value::Null, |m, p| self.pob(m, p)).unwrap()
+    }
+
     fn both(&self, method: &str, params: Value) {
         self.alone.call(method, &params).unwrap();
         self.ask(method, params);
@@ -129,11 +133,11 @@ fn a_correction_by_the_put_off_pass_reaches_the_native_engine() {
         let Some(pair) = Pair::start("correction", game) else { continue };
         for (corrected, saves) in [(false, 0), (true, 1)] {
             pair.both("set_level", json!({ "level": 40 }));
-            pair.ask("get_sidebar", Value::Null);
+            pair.native_sidebar();
             pair.corrected.set(corrected);
             pair.native.finish_calculation(|m, p| pair.pob(m, p));
             let before = pair.saves.get();
-            pair.ask("get_sidebar", Value::Null);
+            pair.native_sidebar();
             assert_eq!(pair.saves.get() - before, saves, "{}: corrected {corrected}", game.id());
         }
     }
@@ -165,7 +169,7 @@ fn the_short_save_and_sidebar_hold_the_same_build() {
         let edits = [("set_level", json!({ "level": 50 })), ("set_level", json!({ "level": 20 })), ("unequip_item", json!({ "slot": "Helmet" })), ("set_enemy", json!({ "boss": "Pinnacle" })), ("set_enemy", json!({ "boss": "None", "penalty": 0 }))];
         for (method, params) in edits {
             pair.both(method, params);
-            let short = pair.pob("save_build_xml", &json!({ "reuseItems": true, "native": true })).unwrap();
+            let short = pair.pob("save_build_xml", &json!({ "native": true })).unwrap();
             let read = |xml: &Value| {
                 let mut build = parse_build_xml(xml["xml"].as_str().unwrap()).unwrap();
                 build.player_stats.clear();
@@ -175,6 +179,60 @@ fn the_short_save_and_sidebar_hold_the_same_build() {
             let (a, b) = (pair.alone.call("get_sidebar", &Value::Null).unwrap(), pair.pob("get_sidebar", &json!({ "native": true })).unwrap());
             assert_eq!((&a["rows"], &a["enemy"], &a["notCounted"]), (&b["rows"], &b["enemy"], &b["notCounted"]), "{} {method}", game.id());
         }
+    }
+}
+
+#[test]
+fn the_thorns_group_keeps_its_place_and_stays_the_main_skill() {
+    let Some(pair) = Pair::start("thorns", Game::Poe2) else { return };
+    let groups = |engine: &Engine| {
+        engine.eval("local b, out = launch.main.modes.BUILD, {} for i, g in ipairs(b.skillsTab.socketGroupList) do out[i] = g.source or g.label end return { b.mainSocketGroup, out }").unwrap()
+    };
+    for index in 0..2 {
+        pair.group(["Spark", "Fireball"][index]);
+    }
+    let plain = pair.put_off();
+    pair.both("equip_item", json!({ "slot": "Helmet", "itemId": 0 }));
+    assert!(!plain && pair.put_off(), "an edit without Thorns is put off");
+    pair.both("equip_item_raw", json!({ "slot": "Body Armour", "text": "Rarity: RARE\nTest Coat\nRusted Cuirass\nImplicits: 0\n20 to 30 Physical Thorns damage" }));
+    pair.both("add_socket_group", json!({ "label": "Empty" }));
+    let thorns = 1 + groups(&pair.alone)[1].as_array().unwrap().iter().position(|group| group == "Thorns").expect("a Thorns group");
+    for (method, params) in [
+        ("set_level", json!({ "level": 61 })),
+        ("set_main_skill", json!({ "index": thorns })),
+        ("set_level", json!({ "level": 62 })),
+        ("unequip_item", json!({ "slot": "Body Armour" })),
+        ("tree_undo", Value::Null),
+        ("equip_item", json!({ "slot": "Body Armour", "itemId": 3 })),
+    ] {
+        pair.both(method, params);
+        assert_eq!(groups(&pair.beside), groups(&pair.alone), "{method}");
+        pair.alone.call("get_sidebar", &Value::Null).unwrap();
+        pair.ask("get_sidebar", Value::Null);
+        assert_eq!(groups(&pair.beside), groups(&pair.alone), "sidebar after {method}");
+    }
+}
+
+#[test]
+fn the_calcs_tab_keeps_the_skill_pob_moved_it_to() {
+    for game in games() {
+        let Some(pair) = Pair::start("moved", game) else { continue };
+        for gem in ["Fireball", "Spark"] {
+            pair.group(gem);
+        }
+        pair.alone.eval("local c = launch.main.modes.BUILD.calcsTab c.input.skill_number = #launch.main.modes.BUILD.skillsTab.socketGroupList return true").unwrap();
+        pair.beside.eval("local c = launch.main.modes.BUILD.calcsTab c.input.skill_number = #launch.main.modes.BUILD.skillsTab.socketGroupList return true").unwrap();
+        let hide = "local b = launch.main.modes.BUILD held = table.remove(b.skillsTab.socketGroupList) return true";
+        let show = "local b = launch.main.modes.BUILD table.insert(b.skillsTab.socketGroupList, held) return true";
+        for (step, level) in [(hide, 31), (show, 32)] {
+            pair.alone.eval(step).unwrap();
+            pair.beside.eval(step).unwrap();
+            pair.both("set_level", json!({ "level": level }));
+        }
+        let read = "local b = launch.main.modes.BUILD return { b.calcsTab.input.skill_number, #b.skillsTab.socketGroupList }";
+        let (alone, beside) = (pair.alone.eval(read).unwrap(), pair.beside.eval(read).unwrap());
+        assert_ne!(alone[0], alone[1], "{}: PoB moved nothing", game.id());
+        assert_eq!(beside, alone, "{}", game.id());
     }
 }
 

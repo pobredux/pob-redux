@@ -116,3 +116,20 @@ fn the_tree_list_counts_only_the_points_a_tree_uses() {
         }
     });
 }
+
+#[test]
+fn a_set_listed_twice_opens_once_and_can_be_deleted() {
+    each_game(|engine| {
+        call(engine, "create_item_set", json!({ "title": "Second" }));
+        let xml = call(engine, "save_build_xml", json!({}))["xml"].as_str().unwrap().to_string();
+        let start = xml.find("<ItemSet id=\"2\"").or_else(|| xml.match_indices("<ItemSet ").nth(1).map(|(at, _)| at)).unwrap();
+        let end = start + xml[start..].find("</ItemSet>").unwrap() + "</ItemSet>".len();
+        let twice = format!("{}{}{}", &xml[..end], &xml[start..end], &xml[end..]);
+        call(engine, "load_build_xml", json!({ "xml": twice }));
+        let sets = call(engine, "list_item_sets", json!({}));
+        assert_eq!(sets["itemSets"].as_array().unwrap().len(), 2, "{sets}");
+        call(engine, "delete_item_set", json!({ "id": 2 }));
+        call(engine, "save_build_xml", json!({}));
+        call(engine, "load_build_xml", json!({ "xml": xml }));
+    });
+}

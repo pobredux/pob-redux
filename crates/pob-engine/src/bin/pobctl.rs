@@ -188,6 +188,9 @@ enum Cmd {
         /// Settle each difference with the answer PoB writes after really making the change.
         #[arg(long)]
         real: bool,
+        /// Compare what the app shows, where PoB has the last word on numbers it has calculated itself.
+        #[arg(long)]
+        shown: bool,
         /// Have PoB calculate every change, and list the stats that were answered otherwise without asking it.
         #[arg(long)]
         audit: bool,
@@ -243,6 +246,12 @@ enum Cmd {
     /// Compares PoB alone with PoB behind the native engine, and the followed build with a fresh one, after each of many edits.
     EditCheck {
         index: PathBuf,
+        /// Check this many random runs of edits per build in place of the fixed ones.
+        #[arg(long, default_value_t = 0)]
+        random: usize,
+        /// Another seed gives other random runs.
+        #[arg(long, default_value_t = 0)]
+        seed: u64,
         #[arg(long, value_delimiter = ',')]
         ids: Vec<String>,
         #[arg(long)]
@@ -722,6 +731,7 @@ struct NativeCheckOpts {
     left: Option<PathBuf>,
     items: Option<String>,
     real: bool,
+    shown: bool,
     audit: bool,
 }
 
@@ -1056,7 +1066,7 @@ fn native_check_cmd(cfg: EngineConfig, o: NativeCheckOpts) -> Result<Value, pob_
                             }
                         };
                         let t = Instant::now();
-                        let answer = native.call_strict(&o.method, &params, ask);
+                        let answer = if o.shown { native.call(&o.method, &params, ask) } else { native.call_strict(&o.method, &params, ask) };
                         row.both_ms += t.elapsed().as_secs_f64() * 1000.0;
                         match answer {
                             Ok(mut native) => {
@@ -1808,7 +1818,7 @@ fn power_cmd(cfg: EngineConfig, file: PathBuf, stat: Option<String>, depth: Opti
     let native = pob_engine::hybrid::Hybrid::start(if is_poe2 { pob_engine::Game::Poe2 } else { pob_engine::Game::Poe1 }, &pob_root);
     native.wait_ready();
     let t = Instant::now();
-    let own = pob_engine::pool::native_power_scan(&engine, &native, stat.as_deref(), depth);
+    let own = pob_engine::pool::native_power_scan(&engine, &pool, &native, stat.as_deref(), depth);
     let native_ms = t.elapsed().as_secs_f64() * 1000.0;
     let native_report = match &own {
         Ok(Some(own)) => {
@@ -1941,7 +1951,7 @@ fn main() {
             };
             Some(swap_check_cmd(cfg, opts))
         }
-        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, left, items, real, audit } => {
+        Cmd::NativeCheck { index, method, params, tolerance, jobs, limit, ids, full, every_cell, out, left, items, real, shown, audit } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = NativeCheckOpts {
                 index: index.clone(),
@@ -1957,13 +1967,14 @@ fn main() {
                 left: left.clone(),
                 items: items.clone(),
                 real: *real,
+                shown: *shown,
                 audit: *audit,
             };
             Some(native_check_cmd(cfg, opts))
         }
-        Cmd::EditCheck { index, ids, limit, jobs } => {
+        Cmd::EditCheck { index, ids, limit, jobs, random, seed } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
-            Some(edit_check::run(cfg, edit_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs }))
+            Some(edit_check::run(cfg, edit_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, random: *random, seed: *seed }))
         }
         Cmd::RouteCheck { index, ids, limit, jobs } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
