@@ -517,3 +517,11 @@ fn a_line_about_totems_does_not_move_the_character() {
     assert!(plain.get("AverageDamage") > Some(0.0));
     assert_eq!(moved.get("MovementSpeedMod"), plain.get("MovementSpeedMod"));
 }
+
+#[test]
+fn skills_used_through_totems_give_no_mana_on_kill() {
+    let lines = ["Gain 20 Mana per Enemy Killed"];
+    let gained = |gems: &str| Sample { game: POE1, lines: &lines, gems, ..Default::default() }.outputs()?.get("ManaOnKill");
+    let Some(own) = gained(&gem("Fireball", "Fireball", 0)) else { return };
+    assert_eq!((own, gained(&gem("FlameTotem", "FlameTotem", 0))), (20.0, Some(0.0)));
+}

@@ -6264,7 +6264,17 @@ mod curse_tests {
 
 #[cfg(test)]
 mod tests {
-    use super::EmpoweringWarcry;
+    use super::{finalize_weapon, EmpoweringWarcry, LocalWeaponAccum};
+    use redux_core::{Game, Item};
+    use redux_data::ItemBaseDef;
+
+    #[test]
+    fn weapon_damage_is_scaled_before_quality() {
+        let base = ItemBaseDef { phys_min: Some(74.0), phys_max: Some(155.0), attack_rate: Some(1.3), ..Default::default() };
+        let item = Item { quality: 20, ..Default::default() };
+        let rolled = LocalWeaponAccum { phys_max: 70.0, phys_inc: 165.0, ..Default::default() };
+        assert_eq!(finalize_weapon(Game::Poe1, &item, Some(&base), &rolled).phys_max, 716.0);
+    }
 
     #[test]
     fn a_buff_shortens_the_cooldown_of_a_warcry_that_other_skills_use() {
