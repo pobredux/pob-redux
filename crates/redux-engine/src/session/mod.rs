@@ -6,6 +6,7 @@ mod config;
 mod file;
 mod gear;
 mod gem_sheet;
+mod items;
 mod merge;
 mod party;
 mod path;
@@ -14,7 +15,6 @@ mod sets;
 mod skills;
 mod tree;
 mod tree_version;
-mod tree_view;
 
 use std::path::PathBuf;
 
@@ -30,7 +30,7 @@ const UNDO_STEPS: usize = 50;
 type Method = fn(&mut Session, &Value) -> Result<Value>;
 
 const AREAS: &[&[(&str, Method)]] =
-    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS];
+    &[file::METHODS, progress::METHODS, tree::METHODS, gear::METHODS, skills::METHODS, gem_sheet::METHODS, items::METHODS, config::METHODS, sets::METHODS, path::METHODS, tree_version::METHODS, party::METHODS, merge::METHODS, companion::METHODS];
 
 pub struct Session {
     engine: ReduxEngine,
@@ -40,6 +40,7 @@ pub struct Session {
     file: Option<PathBuf>,
     revision: u64,
     generation: u64,
+    findings_rev: u64,
     unsaved: bool,
     attribute: redux_core::spec::AttributeChoice,
     refit: Refit,
@@ -51,8 +52,12 @@ pub struct Session {
     redo: Vec<Build>,
 }
 
+fn not_native(method: &str) -> Error {
+    Error::NotNative(method.into())
+}
+
 fn failed(text: impl Into<String>) -> Error {
-    Error::InvalidData(text.into())
+    Error::Refused(text.into())
 }
 
 fn number(value: &Value) -> Option<f64> {
@@ -67,10 +72,6 @@ fn place(value: &Value, count: usize) -> Option<usize> {
     whole(value).map(|n| n as usize).filter(|n| (1..=count).contains(n)).map(|n| n - 1)
 }
 
-fn or_null<T: Into<Value>>(value: Option<T>) -> Value {
-    value.map_or(Value::Null, Into::into)
-}
-
 impl Session {
     pub fn new(engine: ReduxEngine) -> Result<Self> {
         let mut session = Self {
@@ -81,6 +82,7 @@ impl Session {
             file: None,
             revision: 0,
             generation: 0,
+            findings_rev: 0,
             unsaved: false,
             attribute: redux_core::spec::AttributeChoice::Str,
             refit: Refit::InUse,
@@ -95,7 +97,9 @@ impl Session {
     }
 
     pub fn methods() -> impl Iterator<Item = &'static str> {
-        AREAS.iter().copied().flatten().map(|&(name, _)| name)
+        let native = |name: &&str| matches!(crate::bridge::handler(name), Some(crate::bridge::Handler::Native(_)));
+        let from_bridge = crate::bridge::methods().filter(native);
+        AREAS.iter().copied().flatten().map(|&(name, _)| name).chain(items::COMMANDS).chain(crate::reads::methods()).chain(from_bridge)
     }
 
     /// Answers a bridge method. A failed edit leaves the build as it was.
@@ -104,19 +108,36 @@ impl Session {
         if let Some((_, run)) = known {
             return run(self, params);
         }
+        if items::COMMANDS.contains(&method) {
+            return self.item_command(method, params);
+        }
+        if let Some(answer) = crate::reads::answer(&self.engine, &self.known(), method, params) {
+            return answer;
+        }
         if let Some(crate::bridge::Handler::Native(run)) = crate::bridge::handler(method) {
             return run(&self.engine, params);
         }
-        Err(failed(format!("the native build does not answer {method} yet")))
+        Err(not_native(method))
     }
 
-    /// What a read command answers now. Null when no native read answers it yet.
-    fn answer(&mut self, method: &str) -> Value {
+    fn answer(&self, method: &str) -> Result<Value> {
         self.answer_with(method, &Value::Null)
     }
 
-    fn answer_with(&mut self, method: &str, params: &Value) -> Value {
-        self.call(method, params).unwrap_or(Value::Null)
+    fn answer_with(&self, method: &str, params: &Value) -> Result<Value> {
+        crate::reads::answer(&self.engine, &self.known(), method, params).unwrap_or_else(|| Err(not_native(method)))
+    }
+
+    fn known(&self) -> crate::reads::Session {
+        crate::reads::Session {
+            name: self.name.clone(),
+            file: self.file.as_ref().map(|path| path.to_string_lossy().into_owned()),
+            rev: self.revision,
+            generation: self.generation,
+            checkpoint_scope: self.generation.into(),
+            unsaved: self.unsaved,
+            findings_rev: self.findings_rev,
+        }
     }
 
     pub fn engine(&self) -> &ReduxEngine {
@@ -183,7 +204,7 @@ impl Session {
         }
         self.follow_from(before);
         if self.level_is_auto() {
-            self.build.level = self.progress().level;
+            self.build.level = self.needed_level();
         }
         if self.build.level != level {
             self.follow_from(before);
@@ -223,7 +244,7 @@ impl Session {
             self.revision += 1;
             self.engine.set_build(self.build.clone())?;
         }
-        Ok(self.summary())
+        self.answer("get_build")
     }
 
     fn skill_set(&self) -> Result<&SkillSet> {

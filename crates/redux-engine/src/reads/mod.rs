@@ -152,7 +152,7 @@ impl Words {
         Ok(own)
     }
 
-    fn items(&self, game: Game) -> Result<&ItemData> {
+    pub(crate) fn items(&self, game: Game) -> Result<&ItemData> {
         if let Some(own) = self.items.get() {
             return Ok(own);
         }

@@ -2,12 +2,11 @@ use redux_calc::Refit;
 use redux_core::build::ITEM_GRANTED_SOCKETS;
 use redux_core::{Game, Item, ItemSet, Node, NodeId, NodeKind, Result};
 use redux_data::ItemBaseDef;
-use serde_json::{json, Value};
+use serde_json::Value;
 
-use super::{failed, or_null, whole, Method, Session};
+use super::{failed, whole, Method, Session};
 
 pub(super) const METHODS: &[(&str, Method)] = &[
-    ("list_slots", |s, _| Ok(s.slots())),
     ("equip_item", |s, p| s.equip(p, whole(&p["itemId"]).unwrap_or(0))),
     ("unequip_item", |s, p| s.equip(p, 0)),
     ("move_item", move_item),
@@ -55,24 +54,21 @@ pub(super) const MAINS: &str = "weapon set mains";
 
 struct Slot {
     name: String,
-    label: String,
     node: Option<NodeId>,
     weapon_set: Option<u32>,
     /// The slot whose item has this socket, and the number of the socket.
     held_by: Option<(String, u32)>,
-    group: Option<&'static str>,
 }
 
 impl Slot {
     fn plain(name: &str) -> Self {
-        Self { name: name.into(), label: name.into(), node: None, weapon_set: None, held_by: None, group: None }
+        Self { name: name.into(), node: None, weapon_set: None, held_by: None }
     }
 
     fn sockets(&self, kind: &str) -> impl Iterator<Item = Slot> + use<'_> {
-        let (short, full) = if kind == "Abyssal" { ("Abyssal", "Abyssal Socket") } else { ("Jewel", "Jewel Socket") };
+        let full = if kind == "Abyssal" { "Abyssal Socket" } else { "Jewel Socket" };
         (1..=6).map(move |index| Slot {
             name: format!("{} {full} {index}", self.name),
-            label: format!("{short} #{index}"),
             weapon_set: self.weapon_set,
             held_by: Some((self.name.clone(), index)),
             ..Slot::plain("")
@@ -141,12 +137,12 @@ impl Session {
             out.extend(sockets);
         }
         if game == Game::Poe1 {
-            out.extend(POE1_WICKERMAN.map(|name| Slot { group: Some("wickerman"), ..Slot::plain(name) }));
+            out.extend(POE1_WICKERMAN.map(|name| Slot::plain(name)));
         }
         let holds = |node: &&Node| node.kind == NodeKind::Socket || node.contains_jewel_socket;
         let mut sockets: Vec<NodeId> = self.tree().nodes().iter().filter(holds).map(|node| node.id).collect();
         sockets.sort_unstable();
-        out.extend(sockets.into_iter().map(|id| Slot { name: format!("Jewel {id}"), label: "Socket".into(), node: Some(id), ..Slot::plain("") }));
+        out.extend(sockets.into_iter().map(|id| Slot { name: format!("Jewel {id}"), node: Some(id), ..Slot::plain("") }));
         out
     }
 
@@ -343,56 +339,7 @@ impl Session {
             own.refit = Refit::Every;
             Ok(())
         })?;
-        Ok(self.slots())
-    }
-
-    fn slots(&self) -> Value {
-        let build = &self.build;
-        let set = build.active_item_set_ref();
-        let open_set = set.map_or(1, |set| set.weapon_set);
-        let third_ring = self.engine.modifiers_named("AdditionalRingSlot").is_ok_and(|found| !found.is_empty());
-        let coins = self.granting_lines().iter().any(|line| line.trim().eq_ignore_ascii_case("You can equip up to 2 Prospero's Coins"));
-        let player = self.engine.numbers().map(|numbers| numbers.player).unwrap_or_default();
-        let charms = player.iter().find(|(name, _)| *name == "CharmLimit").map_or(0, |(_, limit)| *limit as u32);
-        let version = build.active_spec_ref().and_then(|spec| spec.tree_version.as_deref()).unwrap_or_default();
-        let mut sockets = 0;
-        let mut answer = Vec::new();
-        for slot in self.slot_list() {
-            let id = self.held(&slot.name);
-            let item = build.items.get(&id);
-            let inactive = self.is_inactive(&slot);
-            let (kind, index) = slot_kind(&slot.name);
-            let holder = slot.held_by.as_ref().map(|(holder, _)| holder.as_str());
-            let shown = !inactive
-                && slot.weapon_set.is_none_or(|set| set == open_set)
-                && match kind {
-                    "Charm" => index.is_none_or(|index| index <= 3 || index <= charms),
-                    "Graft" => version.contains("3_27"),
-                    "Prospero's Coin" => coins,
-                    _ => slot.group.is_none() || version.contains("3_30"),
-                }
-                && (slot.name != "Ring 3" && holder != Some("Ring 3") || third_ring);
-            let mut label = slot.label;
-            if slot.node.is_some() && !inactive {
-                sockets += 1;
-                label = format!("Socket #{sockets}");
-            }
-            let active = takes_activation(&slot.name).then(|| set.and_then(|set| set.active_slots.get(&slot.name)).copied().unwrap_or(false));
-            answer.push(json!({
-                "slot": slot.name,
-                "label": label,
-                "itemId": id,
-                "itemName": item.map(redux_calc::shown_name),
-                "itemRarity": item.map(|item| format!("{:?}", item.rarity).to_uppercase()),
-                "nodeId": slot.node,
-                "weaponSet": slot.weapon_set,
-                "group": slot.group,
-                "shown": shown,
-                "inactive": inactive,
-                "active": or_null(active),
-            }));
-        }
-        json!({ "slots": answer, "activeItemSet": build.active_item_set, "weaponSet": open_set, "weaponSetCount": self.weapon_set_count() })
+        self.answer("list_slots")
     }
 
     pub(super) fn set_of_slot(slot: Option<&str>) -> Option<u32> {
@@ -478,7 +425,7 @@ impl Session {
 fn delete_item(session: &mut Session, params: &Value) -> Result<Value> {
     let id = whole(&params["itemId"]).filter(|id| session.build.items.contains_key(id)).ok_or_else(|| failed("unknown item id"))?;
     session.gear_edit(|own| own.lose_item(id))?;
-    Ok(session.answer("get_items"))
+    session.answer("get_items")
 }
 
 fn set_slot_active(session: &mut Session, params: &Value) -> Result<Value> {
@@ -497,13 +444,13 @@ fn set_slot_active(session: &mut Session, params: &Value) -> Result<Value> {
         }
         Ok(())
     })?;
-    Ok(session.slots())
+    session.answer("list_slots")
 }
 
 fn set_weapon_set(session: &mut Session, params: &Value) -> Result<Value> {
     let to = whole(&params["set"]).filter(|&set| set == 2 || set == 3 && session.weapon_set_count() == 3).unwrap_or(1);
     let set = session.build.active_item_set_ref().map(|set| (set.id, set.weapon_set));
-    let Some((id, _)) = set.filter(|&(_, own)| own != to) else { return Ok(session.slots()) };
+    let Some((id, _)) = set.filter(|&(_, own)| own != to) else { return session.answer("list_slots") };
     session.edit(|own| {
         own.remember_main();
         own.build.item_sets.iter_mut().filter(|set| set.id == id).for_each(|set| set.weapon_set = to);
@@ -512,5 +459,5 @@ fn set_weapon_set(session: &mut Session, params: &Value) -> Result<Value> {
         }
         Ok(())
     })?;
-    Ok(session.slots())
+    session.answer("list_slots")
 }

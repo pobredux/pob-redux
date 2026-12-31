@@ -1,13 +1,12 @@
 use redux_core::{ConfigSet, ConfigValue, Game, PassiveSpec, Result, SkillSet};
 use rustc_hash::FxHashMap;
-use serde_json::{json, Map, Value};
+use serde_json::{json, Value};
 
 use super::gear::MAINS;
 use super::tree::TreeHistory;
-use super::{failed, or_null, place, whole, Method, Session};
+use super::{failed, place, whole, Method, Session};
 
 pub(super) const METHODS: &[(&str, Method)] = &[
-    ("list_specs", |s, _| Ok(s.specs())),
     ("select_spec", |s, p| {
         let index = place(&p["index"], s.build.specs.len()).ok_or_else(|| failed("unknown spec index"))?;
         s.edit(|own| {
@@ -15,7 +14,7 @@ pub(super) const METHODS: &[(&str, Method)] = &[
             own.follow(None);
             Ok(())
         })?;
-        Ok(s.specs())
+        s.answer("list_specs")
     }),
     ("create_spec", |s, p| s.new_tree(p, "new", "New Tree".into())),
     ("copy_spec", |s, p| {
@@ -26,13 +25,12 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("rename_spec", |s, p| {
         let title = p["title"].as_str().ok_or_else(|| failed("params.title is required"))?;
         s.manage(&[json!({ "op": "rename", "tree": p["index"], "name": title, "any": true })])?;
-        Ok(s.specs())
+        s.answer("list_specs")
     }),
     ("delete_spec", |s, p| {
         s.manage(&[json!({ "op": "drop", "kind": "tree", "tree": p["index"] })])?;
-        Ok(s.specs())
+        s.answer("list_specs")
     }),
-    ("list_item_sets", |s, _| Ok(s.item_sets())),
     ("select_item_set", |s, p| s.set_edit(Kind::Items, "select", p)),
     ("create_item_set", |s, p| s.set_edit(Kind::Items, "create", p)),
     ("copy_item_set", |s, p| s.set_edit(Kind::Items, "copy", p)),
@@ -48,7 +46,6 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("copy_config_set", |s, p| s.set_edit(Kind::Config, "copy", p)),
     ("rename_config_set", |s, p| s.set_edit(Kind::Config, "rename", p)),
     ("delete_config_set", |s, p| s.set_edit(Kind::Config, "delete", p)),
-    ("get_loadouts", |s, _| Ok(s.loadouts())),
     ("select_loadout", |s, p| {
         let tree = s.loadout_tree(p, "name")?;
         s.edit(|own| {
@@ -56,22 +53,22 @@ pub(super) const METHODS: &[(&str, Method)] = &[
             own.follow(None);
             Ok(())
         })?;
-        Ok(s.loadouts())
+        s.answer("get_loadouts")
     }),
     ("new_loadout", |s, p| {
         let name = s.new_loadout_name(p, "name")?;
         s.manage(&[json!({ "op": "new", "name": name, "sets": "own", "open": true })])?;
-        Ok(s.loadouts())
+        s.answer("get_loadouts")
     }),
     ("copy_loadout", |s, p| {
         let (tree, name) = (s.loadout_tree(p, "source")? + 1, s.new_loadout_name(p, "name")?);
         s.manage(&[json!({ "op": "copy", "tree": tree, "name": name, "sets": "own", "open": true })])?;
-        Ok(s.loadouts())
+        s.answer("get_loadouts")
     }),
     ("rename_loadout", |s, p| {
         let (tree, name) = (s.loadout_tree(p, "name")? + 1, s.new_loadout_name(p, "newName")?);
         s.manage(&[json!({ "op": "rename", "tree": tree, "name": name })])?;
-        Ok(s.loadouts())
+        s.answer("get_loadouts")
     }),
     ("delete_loadout", |s, p| {
         let tree = s.loadout_tree(p, "name")? + 1;
@@ -79,13 +76,12 @@ pub(super) const METHODS: &[(&str, Method)] = &[
             return Err(failed("cannot delete the only loadout"));
         }
         s.manage(&[json!({ "op": "delete", "tree": tree })])?;
-        Ok(s.loadouts())
+        s.answer("get_loadouts")
     }),
-    ("loadout_table", |s, _| Ok(s.loadout_table())),
     ("manage_loadouts", |s, p| {
         let ops = p["ops"].as_array().ok_or_else(|| failed("params.ops is required"))?;
         let moved = s.manage(ops)?;
-        Ok(json!({ "loadouts": s.loadouts(), "table": s.loadout_table(), "trees": moved }))
+        Ok(json!({ "loadouts": s.answer("get_loadouts")?, "table": s.answer("loadout_table")?, "trees": moved }))
     }),
 ];
 
@@ -113,11 +109,6 @@ impl Kind {
     fn of(value: &Value) -> Result<Self> {
         KINDS.into_iter().find(|kind| value.as_str() == Some(kind.key())).ok_or_else(|| failed(format!("unknown set kind {value}")))
     }
-}
-
-pub(super) fn listed<'a>(sets: impl Iterator<Item = (u32, Option<&'a str>)>, active: u32) -> (Value, u32) {
-    let view = |(id, title): (u32, Option<&str>)| json!({ "id": id, "title": shown(title), "active": id == active });
-    (sets.map(view).collect(), active)
 }
 
 fn tag_text(title: &str) -> Option<(usize, usize)> {
@@ -490,9 +481,9 @@ impl Session {
     fn set_edit(&mut self, kind: Kind, op: &str, params: &Value) -> Result<Value> {
         self.edit(|own| own.change_set(kind, op, params))?;
         match kind {
-            Kind::Items => Ok(self.item_sets()),
-            Kind::Skills => self.call("get_skills", &Value::Null),
-            Kind::Config => self.call("get_config", &Value::Null),
+            Kind::Items => self.answer("list_item_sets"),
+            Kind::Skills => self.answer("get_skills"),
+            Kind::Config => self.answer("get_config"),
         }
     }
 
@@ -776,30 +767,7 @@ impl Session {
         let name = params["title"].as_str().map_or_else(|| free_name(titles, &name), str::to_string);
         let tree = if params["index"].is_null() { json!(self.active_spec_index() + 1) } else { params["index"].clone() };
         self.manage(&[json!({ "op": op, "tree": tree, "name": name, "sets": "open", "open": true, "any": true })])?;
-        Ok(self.specs())
-    }
-
-    fn specs(&self) -> Value {
-        let active = self.active_spec_index();
-        let spec = |(index, spec): (usize, &PassiveSpec)| {
-            let class = self.class_names(index);
-            json!({
-                "index": index + 1,
-                "title": self.tree_title(index),
-                "className": class.name,
-                "ascendClassName": or_null(Some(class.ascendancy).filter(|name| name != "None" && !name.is_empty())),
-                "pointsUsed": self.points(index).used,
-                "treeVersion": spec.tree_version,
-                "active": index == active,
-            })
-        };
-        json!({ "specs": self.build.specs.iter().enumerate().map(spec).collect::<Vec<_>>(), "activeSpec": active + 1 })
-    }
-
-    fn item_sets(&self) -> Value {
-        let active = self.active(Kind::Items);
-        let set = |id: u32| json!({ "id": id, "title": self.title(Kind::Items, id), "active": id == active });
-        json!({ "itemSets": self.ids(Kind::Items).into_iter().map(set).collect::<Vec<_>>(), "activeItemSet": active })
+        self.answer("list_specs")
     }
 
     /// The loadouts by name, each with its tree: titles first, then one for each tag.
@@ -849,18 +817,6 @@ impl Session {
         parts.next().map_or(number.clone(), |kind| format!("{number} ({})", kind.replace('_', " ")))
     }
 
-    fn loadouts(&self) -> Value {
-        let (names, active) = (self.loadout_names(), self.active_spec_index());
-        let open = KINDS.map(|kind| Some(self.active(kind)));
-        let is_open = self.links().get(active) == Some(&open);
-        let name = names.iter().find(|(_, index)| is_open && *index == active).map(|(name, _)| name);
-        json!({
-            "loadouts": names.iter().map(|(name, _)| name).collect::<Vec<_>>(),
-            "active": name,
-            "tree": bare(Some(self.tree_title(active))),
-        })
-    }
-
     fn loadout_tree(&self, params: &Value, key: &str) -> Result<usize> {
         let name = params[key].as_str().filter(|name| !name.trim().is_empty()).ok_or_else(|| failed(format!("params.{key} is required")))?;
         let names = self.loadout_names();
@@ -883,51 +839,6 @@ impl Session {
             return Err(failed(format!("a loadout named {name} already exists")));
         }
         Ok(name.into())
-    }
-
-    fn loadout_table(&self) -> Value {
-        let (want, worn, active) = (self.wanted(), self.worn_by_minions(), self.active_spec_index());
-        let latest = self.engine.latest_tree_version();
-        let tree = |index: usize| {
-            let class = self.class_names(index);
-            let version = self.build.specs[index].tree_version.as_deref().filter(|version| Some(*version) != latest);
-            let [items, skills, config] = want[index];
-            json!({
-                "index": index + 1,
-                "title": self.tree_title(index),
-                "name": bare(Some(self.tree_title(index))),
-                "version": version,
-                "className": class.name,
-                "ascendancy": or_null(Some(class.ascendancy).filter(|name| name != "None" && !name.is_empty())),
-                "points": self.points(index).used,
-                "active": index == active,
-                "items": items,
-                "skills": skills,
-                "config": config,
-            })
-        };
-        let mut out = Map::new();
-        out.insert("trees".into(), (0..self.build.specs.len()).map(tree).collect());
-        for kind in KINDS {
-            let set = |id: u32| {
-                let size = match kind {
-                    Kind::Items => self.build.item_sets.iter().find(|set| set.id == id).map_or(0, |set| set.slots.values().filter(|item| **item != 0).count()),
-                    Kind::Skills => self.build.skill_sets.iter().find(|set| set.id == id).map_or(0, |set| set.groups.len()),
-                    Kind::Config => 0,
-                };
-                json!({
-                    "id": id,
-                    "title": self.title(kind, id),
-                    "name": bare(Some(self.title(kind, id))),
-                    "size": size,
-                    "users": want.iter().filter(|row| row[kind as usize] == Some(id)).count(),
-                    "active": id == self.active(kind),
-                    "wornBy": worn.get(&id).filter(|_| kind == Kind::Items),
-                })
-            };
-            out.insert(kind.key().into(), self.ids(kind).into_iter().map(set).collect());
-        }
-        out.into()
     }
 }
 

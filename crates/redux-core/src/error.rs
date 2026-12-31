@@ -16,6 +16,10 @@ pub enum Error {
     Backend(String),
     #[error("invalid data: {0}")]
     InvalidData(String),
+    #[error("{0}")]
+    Refused(String),
+    #[error("the native engine does not answer {0} yet")]
+    NotNative(String),
 }
 
 pub type Result<T> = std::result::Result<T, Error>;

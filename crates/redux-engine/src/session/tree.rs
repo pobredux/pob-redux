@@ -7,9 +7,7 @@ use super::{failed, number, whole, Method, Session};
 use crate::ReduxEngine;
 
 pub(super) const METHODS: &[(&str, Method)] = &[
-    ("list_classes", |s, _| Ok(s.classes())),
     ("select_class", select_class),
-    ("class_change_check", class_change_check),
     ("tree_click", tree_click),
     ("alloc_node", alloc_node),
     ("dealloc_node", |s, p| s.tree_edit(|own| {
@@ -24,7 +22,6 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("tree_undo", |s, _| s.tree_step(true)),
     ("tree_redo", |s, _| s.tree_step(false)),
     ("reset_tree", reset_tree),
-    ("get_tree_state", |s, _| Ok(s.tree_state())),
 ];
 
 const TREE_STEPS: usize = 101;
@@ -49,28 +46,12 @@ impl TreeHistory {
     }
 }
 
-#[derive(Default)]
-pub(super) struct ClassNames {
-    pub name: String,
-    pub ascendancy: String,
-    pub secondary: Option<String>,
-}
-
-fn class_names(spec: &PassiveSpec, tree: &PassiveTree) -> Option<ClassNames> {
-    let class = tree.classes.iter().find(|class| class.id == spec.class_id)?;
-    let own = class.ascendancies.iter().find(|own| own.id == spec.ascend_class_id);
-    let secondary = tree.secondary_ascendancies.iter().find(|own| Some(own.id) == spec.secondary_ascend_class_id);
-    Some(ClassNames {
-        name: class.name.clone(),
-        ascendancy: own.map_or_else(|| "None".into(), |own| own.name.clone()),
-        secondary: secondary.map(|own| own.name.clone()),
-    })
-}
-
 pub(super) fn name_class(build: &mut Build, tree: &PassiveTree) {
-    if let Some(names) = build.active_spec_ref().and_then(|spec| class_names(spec, tree)) {
-        (build.class_name, build.ascend_class_name) = (names.name, names.ascendancy);
-    }
+    let Some(spec) = build.active_spec_ref() else { return };
+    let Some(class) = tree.classes.iter().find(|class| class.id == spec.class_id) else { return };
+    let ascendancy = class.ascendancies.iter().find(|own| own.id == spec.ascend_class_id);
+    let names = (class.name.clone(), ascendancy.map_or_else(|| "None".into(), |own| own.name.clone()));
+    (build.class_name, build.ascend_class_name) = names;
 }
 
 /// A passive that lost its route loses its mastery and its weapon set. An attribute stays chosen for when it comes back.
@@ -124,11 +105,6 @@ impl ReduxEngine {
 }
 
 impl Session {
-    pub(super) fn class_names(&self, spec: usize) -> ClassNames {
-        let spec = self.build.specs.get(spec);
-        spec.and_then(|spec| class_names(spec, self.engine.tree_for_spec(spec))).unwrap_or_default()
-    }
-
     pub(super) fn tree(&self) -> &PassiveTree {
         self.engine.tree_for_build(&self.build)
     }
@@ -171,7 +147,7 @@ impl Session {
     fn tree_edit(&mut self, change: impl FnOnce(&mut Self) -> Result<()>) -> Result<Value> {
         self.edit(change)?;
         self.add_tree_step();
-        Ok(self.tree_state())
+        self.answer("get_tree_state")
     }
 
     pub(super) fn add_tree_step(&mut self) {
@@ -184,18 +160,18 @@ impl Session {
 
     fn tree_step(&mut self, back: bool) -> Result<Value> {
         let index = self.active_spec_index();
-        let Some(history) = self.trees.get(index) else { return Ok(self.tree_state()) };
+        let Some(history) = self.trees.get(index) else { return self.answer("get_tree_state") };
         let mut history = history.clone();
         let next = if back {
             if history.past.len() < 2 {
-                return Ok(self.tree_state());
+                return self.answer("get_tree_state");
             }
             history.undone.extend(history.past.pop());
             history.past.pop()
         } else {
             history.undone.pop()
         };
-        let Some(next) = next else { return Ok(self.tree_state()) };
+        let Some(next) = next else { return self.answer("get_tree_state") };
         self.edit(|own| {
             let spec = own.spec_mut()?;
             let kept = std::mem::replace(spec, next);
@@ -206,7 +182,7 @@ impl Session {
         })?;
         history.add(&self.build.specs[index]);
         self.trees[index] = history;
-        Ok(self.tree_state())
+        self.answer("get_tree_state")
     }
 
     fn deallocate(&mut self, id: NodeId) {
@@ -366,19 +342,6 @@ impl Session {
         Ok(path.len())
     }
 
-    fn classes(&self) -> Value {
-        let tree = self.tree();
-        let ascendancies = |list: &[redux_core::TreeAscendancy]| {
-            list.iter().map(|own| json!({ "id": own.id, "name": own.name, "internalId": own.internal_id })).collect::<Vec<_>>()
-        };
-        let class = |class: &redux_core::TreeClass| {
-            let [strength, dexterity, intelligence] = class.attributes;
-            json!({ "id": class.id, "name": class.name, "ascendancies": ascendancies(&class.ascendancies), "str": strength, "dex": dexterity, "int": intelligence })
-        };
-        let secondary = tree.secondary_ascendancies.iter().map(|own| json!({ "id": own.id, "name": own.name }));
-        json!({ "classes": tree.classes.iter().map(class).collect::<Vec<_>>(), "secondaryAscendancies": secondary.collect::<Vec<_>>() })
-    }
-
     fn weapon_set(&self, params: &Value) -> u8 {
         let own = whole(&params["weaponSet"]).filter(|_| self.game() == Game::Poe2).unwrap_or(0);
         if (1..=self.weapon_set_count()).contains(&own) { own as u8 } else { 0 }
@@ -516,21 +479,12 @@ fn select_class(session: &mut Session, params: &Value) -> Result<Value> {
         Ok(connected)
     })?;
     session.add_tree_step();
-    let mut answer = session.summary();
+    let mut answer = session.answer("get_build")?;
     if is_set("strict") {
         answer["nodesDropped"] = json!((before + connected.unwrap_or(0)).saturating_sub(session.spec()?.allocated.len()));
     }
     answer["nodesConnected"] = json!(connected);
     Ok(answer)
-}
-
-fn class_change_check(session: &mut Session, params: &Value) -> Result<Value> {
-    let class = whole(&params["classId"]).filter(|id| session.tree().classes.iter().any(|class| class.id == *id));
-    let class = class.ok_or_else(|| failed(format!("No class {}; list_classes gives the ids.", params["classId"])))?;
-    let points = session.active_points();
-    let connected = class == session.spec()?.class_id || points.used == 0 || session.reaches_class(class);
-    let path = if connected { Some(0) } else { session.path_to_class(class).map(|path| path.len()) };
-    Ok(json!({ "classId": class, "used": points.used, "ascUsed": points.ascendancy, "connected": connected, "pathNodes": path }))
 }
 
 fn tree_click(session: &mut Session, params: &Value) -> Result<Value> {
@@ -599,7 +553,7 @@ fn tree_click(session: &mut Session, params: &Value) -> Result<Value> {
         return Ok(question);
     }
     session.add_tree_step();
-    Ok(session.tree_state())
+    session.answer("get_tree_state")
 }
 
 fn alloc_node(session: &mut Session, params: &Value) -> Result<Value> {

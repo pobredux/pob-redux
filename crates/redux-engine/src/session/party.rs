@@ -156,7 +156,7 @@ fn set_minion_library(session: &mut Session, params: &Value) -> Result<Value> {
         *if beasts { &mut own.build.beasts } else { &mut own.build.spectres } = library;
         Ok(())
     })?;
-    Ok(session.answer_with("minion_library", params))
+    session.answer_with("minion_library", params)
 }
 
 impl Session {
@@ -165,7 +165,7 @@ impl Session {
             change(&mut own.build);
             Ok(())
         })?;
-        Ok(self.answer("get_party"))
+        self.answer("get_party")
     }
 
     fn judge_finding(&mut self, params: &Value, severity: Option<String>) -> Result<Value> {
@@ -185,7 +185,8 @@ impl Session {
                 own.xml.push(format!("{FINDINGS}>{each}</IgnoredFindings>"));
             }
         });
-        Ok(self.answer("sanity_check"))
+        self.findings_rev += 1;
+        self.answer("sanity_check")
     }
 }
 

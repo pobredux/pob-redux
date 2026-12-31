@@ -111,7 +111,8 @@ fn by_element(pob: &BTreeMap<String, String>, native: &BTreeMap<String, String>)
 fn answer_paths(at: &str, a: &Value, b: &Value, out: &mut BTreeMap<String, String>) {
     match (a, b) {
         (Value::Object(a), Value::Object(b)) => {
-            for key in a.keys().chain(b.keys().filter(|key| !a.contains_key(*key))) {
+            let counted = |key: &&String| !["rev", "generation", "checkpointScope", "findingsRev"].contains(&key.as_str());
+            for key in a.keys().chain(b.keys().filter(|key| !a.contains_key(*key))).filter(counted) {
                 answer_paths(&format!("{at}.{key}"), a.get(key).unwrap_or(&Value::Null), b.get(key).unwrap_or(&Value::Null), out);
             }
         }

@@ -315,7 +315,7 @@ fn set_skills_options(session: &mut Session, params: &Value) -> Result<Value> {
             }
         }
     });
-    Ok(session.answer("get_skills_options"))
+    session.answer("get_skills_options")
 }
 
 #[cfg(test)]

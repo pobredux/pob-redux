@@ -24,9 +24,8 @@ pub(super) const METHODS: &[(&str, Method)] = &[
     ("set_build_file", |s, p| {
         let path = absolute(&p["path"])?;
         (s.name, s.file) = (name_of(&path), Some(path));
-        Ok(s.summary())
+        s.answer("get_build")
     }),
-    ("get_notes", |s, _| Ok(json!({ "text": s.build.notes }))),
     ("set_notes", |s, p| {
         let notes = p["text"].as_str().unwrap_or_default().to_string();
         s.note(|build| build.notes = notes);
@@ -164,7 +163,7 @@ impl Session {
         build.player_stats.clear();
         fill_gaps(&mut build, self.engine.latest_tree_version());
         self.hold(build, name, file)?;
-        Ok(self.summary())
+        self.answer("get_build")
     }
 
     fn hold(&mut self, build: Build, name: &str, file: Option<PathBuf>) -> Result<()> {
@@ -241,7 +240,7 @@ fn new_build(session: &mut Session, params: &Value) -> Result<Value> {
     if !params["level"].is_null() {
         session.call("set_level", params)?;
     }
-    Ok(session.summary())
+    session.answer("get_build")
 }
 
 fn save_file(session: &mut Session, params: &Value) -> Result<Value> {
@@ -283,5 +282,5 @@ fn set_name(session: &mut Session, params: &Value) -> Result<Value> {
         }
     }
     session.name = name.into();
-    Ok(session.summary())
+    session.answer("get_build")
 }

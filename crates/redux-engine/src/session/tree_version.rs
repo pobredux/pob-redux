@@ -88,7 +88,7 @@ fn convert_tree(session: &mut Session, params: &Value) -> Result<Value> {
         }
         Ok(())
     })?;
-    Ok(session.answer("list_specs"))
+    session.answer("list_specs")
 }
 
 fn import_tree_url(session: &mut Session, params: &Value) -> Result<Value> {
@@ -117,5 +117,5 @@ fn import_tree_url(session: &mut Session, params: &Value) -> Result<Value> {
         Ok(())
     })?;
     session.add_tree_step();
-    Ok(session.answer("get_tree_state"))
+    session.answer("get_tree_state")
 }
