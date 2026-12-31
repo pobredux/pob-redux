@@ -1,11 +1,13 @@
-use redux_core::{Build, Game, Gem, PassiveTree};
+use redux_core::{Build, Game, Gem, PassiveTree, SocketGroup};
 use redux_data::{GrantedEffectDef, ItemBaseIndex, SkillDatabase, SkillModMapping};
 use redux_mods::store::SKILL_SOURCES;
 use redux_mods::{EvalContext, ModFlags, ModParser, ModType, StatId};
 use rustc_hash::FxHashMap;
 
 use crate::env::remote_support_lines;
+use crate::gear_state::Hands;
 use crate::gem_level::GemRanker;
+use crate::minion::raised_spectre;
 use crate::skill_eval::active_candidates;
 use crate::skill_scope::SkillScope;
 use crate::CalcedBase;
@@ -111,6 +113,7 @@ pub fn skill_reservations(
     let active_set = build.active_weapon_set();
     let unreserved = crate::skill_eval::unreserved_skills(build);
     let main = build.main_group_index();
+    let hands = Hands::of_set(build, tree, Some(bases), active_set);
     let chosen_skill_nodes = nodes_without_reservation(build, tree?);
     let mut found = Vec::new();
     for (index, group) in build.active_skill_set_ref()?.groups.iter().enumerate() {
@@ -139,7 +142,12 @@ pub fn skill_reservations(
             if elsewhere && !has_skill_data(skills, eff, &stats, "reservesInAllWeaponSets") {
                 continue;
             }
-            let scope = SkillScope::new(&ranker, gem, eff, rank, &ctx, &mod_db);
+            let without_supports;
+            let mut scope = SkillScope::new(&ranker, gem, eff, rank, &ctx, &mod_db);
+            if !hands.can_use(build.game, eff, scope.supports.iter().map(|sup| sup.eff)) {
+                without_supports = SocketGroup { gems: vec![gem.clone()], ..group.clone() };
+                scope = SkillScope::new(&GemRanker { group: &without_supports, ..ranker }, gem, eff, rank, &ctx, &mod_db);
+            }
             if scope.supports.iter().any(|sup| sup.eff.id.contains("Autoexertion")) {
                 return None;
             }
@@ -162,9 +170,9 @@ pub fn skill_reservations(
                 .product();
             let multiplier = (multiplier * 10_000.0).floor() / 10_000.0;
 
+            let summoned = raised_spectre(build, skills, gem, eff)
+                .or_else(|| gem.skill_minion.as_deref().and_then(|id| skills.minions.get(id)));
             let (companion, spectre) = (eff.name.starts_with("Companion:"), eff.name.starts_with("Spectre:"));
-            let first = build.spectres.first().filter(|_| spectre);
-            let summoned = gem.skill_minion.as_ref().or(first).and_then(|id| skills.minions.get(id));
             let free = granted_free
                 || scope.flag(&mod_db, names.no_base)
                 || follows_legacy && eff.has_skill_type("Banner")

@@ -659,6 +659,18 @@ mod tests {
     use super::*;
 
     #[test]
+    fn two_lines_with_one_range_each_take_their_own_roll() {
+        let stat = |index, key: &str| LegionStat { index, order: index, min: 8.0, max: 10.0, key: key.to_string(), ..LegionStat::default() };
+        let passive = LegionPassive {
+            lines: vec!["(8-10)% chance to Avoid Elemental Ailments".to_string(), "(8-10)% chance to Avoid being Stunned".to_string()],
+            stats: vec![stat(2, "stun"), stat(1, "ailments")],
+            ..LegionPassive::default()
+        };
+        let lines = passive.with_rolls(|stat| Some(if stat.index == 1 { 9.0 } else { 8.0 }));
+        assert_eq!(lines, ["9% chance to Avoid Elemental Ailments", "8% chance to Avoid being Stunned"]);
+    }
+
+    #[test]
     fn reads_the_seed_and_conqueror_from_a_jewel_line() {
         let jewel = TimelessJewel::from_line("Commanded leadership over 14500 warriors under Rakiata").unwrap();
         assert_eq!(

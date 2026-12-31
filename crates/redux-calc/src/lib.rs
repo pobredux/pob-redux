@@ -35,7 +35,7 @@ mod mercenary;
 mod minion;
 pub use gem_level::GemParts;
 pub use gem_ranks::{GemStanding, GemStandings};
-pub use env::{cluster_links, cluster_parts, cluster_passives, conquered_passives, engulfs_in_darkness, forbidden_notable, CalcedBase, ClusterParts, EnemyConfig, SkillInput};
+pub use env::{cluster_links, cluster_parts, cluster_passives, conquered_passives, engulfs_in_darkness, forbidden_notable, CalcedBase, ClusterParts, EnemyConfig, RepeatMode, SkillInput};
 pub use full_dps::{full_dps, FullDps, FullDpsLine};
 pub use granted::{active_skills_of, adds_weapon_set, after_edit, drop_orphans, number_groups, off_hands_that_leave, shown_name, Refit};
 pub use item_swap::{disabled_slots, ItemChange, SwapBase};

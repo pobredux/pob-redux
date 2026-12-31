@@ -99,7 +99,7 @@ impl Goal {
             ("PoisonDPS", Game::Poe1) => return None,
             // PoB leaves the number out while nothing impales.
             ("WithImpaleDPS", Game::Poe1) => {
-                let read: Read = |o| if o.impale_dps > 0.0 { o.hit_dps + o.impale_dps } else { 0.0 };
+                let read: Read = |o| if o.impales { o.hit_dps + o.impale_dps } else { 0.0 };
                 return Some(Goal::Stat(stat("WithImpaleDPS", Scope::Both, read)));
             }
             _ => {}
@@ -183,7 +183,7 @@ fn offence_and_defence(new: &CalcOutput, old: &CalcOutput) -> Gain {
     let share = |new: f64, old: f64, least: f64| (new - old) / old.max(least);
     let defence = (new.life_unreserved - old.life_unreserved) / old.life.max(3000.0)
         + share(new.armour, old.armour, 10000.0)
-        + (new.es_recovery_cap - old.es_recovery_cap) / old.energy_shield.max(3000.0)
+        + share(new.es_recovery_cap, old.es_recovery_cap, 3000.0)
         + share(new.evasion, old.evasion, 10000.0)
         + (new.life_regen - old.life_regen) / 500.0
         + (new.es_regen - old.es_regen) / 1000.0;
@@ -252,7 +252,8 @@ impl Candidate {
         let in_ascendancy = node.is_some_and(|node| node.ascendancy.is_some());
         let listed = |kind| matches!(kind, NodeKind::Normal | NodeKind::Keystone | NodeKind::Notable);
         let mut effects = Vec::new();
-        let is_open_mastery = build.game == Game::Poe1 && !allocated && node.is_some_and(|node| node.kind == NodeKind::Mastery);
+        let replaced = spec.is_some_and(|spec| spec.node_overrides.contains_key(&id));
+        let is_open_mastery = build.game == Game::Poe1 && !allocated && !replaced && node.is_some_and(|node| node.kind == NodeKind::Mastery);
         if let (true, Some(node), Some(spec)) = (is_open_mastery, node, spec) {
             let taken: FxHashSet<u32> = spec.mastery_effects.values().copied().collect();
             effects.extend(node.effect_options.keys().filter(|effect| !taken.contains(effect)));

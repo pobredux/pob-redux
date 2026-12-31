@@ -85,6 +85,9 @@ pub enum BonusScope {
     Skill,
 }
 
+/// Energy Shield that the character gains from its block chance or its resistances.
+pub const SHIELD_FROM_DEFENCES: &str = "Defences";
+
 #[derive(Clone, Copy, Debug)]
 pub struct InherentBonus {
     pub stat: StatId,
@@ -318,6 +321,7 @@ impl ModDb {
 pub const BUFF_SOURCES: std::ops::Range<u32> = 300_000..350_000;
 pub const SKILL_SOURCES: std::ops::Range<u32> = 400_000..450_000;
 pub const TRIGGER_BONUS_SOURCE: u32 = 440_000;
+pub const BONUS_EFFECT_SOURCE: u32 = 960_000;
 
 fn nearest_percent(multiplier: f64) -> f64 {
     (multiplier * 100.0 + 0.5).floor() / 100.0
@@ -587,6 +591,20 @@ impl<'base, 'ov> LayeredModStore<'base, 'ov> {
         from_skill * nearest_percent(character)
     }
 
+    /// Added damage of `types` when one type gathers it all. The hit of a skill with `keeps_own` stays with its own type.
+    pub fn gathered_added(&self, own: StatId, types: &[StatId], gathers: bool, keeps_own: bool, ctx: &EvalContext) -> f64 {
+        let mut total = 0.0;
+        for &stat in types {
+            self.for_each_matching(stat, ModType::Base, ctx, |value, source| {
+                let of_skill = keeps_own && source == SKILL_SOURCES.start;
+                if of_skill && stat == own || !of_skill && gathers {
+                    total += value;
+                }
+            });
+        }
+        total
+    }
+
     pub fn shared_values(&self, ty: ModType, a: StatId, b: StatId, ctx: &EvalContext) -> Vec<f64> {
         let mut from_a = Vec::new();
         self.for_each_matching(a, ty, ctx, |v, src| from_a.push((v, src)));
@@ -678,6 +696,22 @@ mod tests {
     use crate::StatInterner;
     use bumpalo::Bump;
     use rayon::prelude::*;
+
+    #[test]
+    fn one_type_gathers_added_damage_but_not_the_hit_of_the_skill() {
+        let mut interner = StatInterner::new();
+        let [fire, cold] = ["FireMin", "ColdMin"].map(|name| interner.intern(name));
+        let mut db = ModDb::with_stat_capacity(interner.len());
+        for (stat, value, source) in [(fire, 600.0, SKILL_SOURCES.start), (fire, 12.0, 1), (cold, 500.0, SKILL_SOURCES.start), (cold, 5.0, 1)] {
+            db.add(Modifier::new(stat, ModType::Base, value).with_source(source));
+        }
+        let ctx = EvalContext::default();
+        let store = db.overlay(&[]);
+        assert_eq!(store.gathered_added(cold, &[fire, cold], true, true, &ctx), 517.0);
+        assert_eq!(store.gathered_added(fire, &[fire], false, true, &ctx), 600.0);
+        assert_eq!(store.gathered_added(cold, &[fire, cold], true, false, &ctx), 1117.0);
+        assert_eq!(store.gathered_added(fire, &[fire], false, false, &ctx), 0.0);
+    }
 
     #[test]
     fn aggregates_base_inc_more_conditions_and_overlay() {

@@ -209,7 +209,8 @@ pub fn parse_item_text(id: u32, raw: &str, mod_ranges: FxHashMap<u32, f64>) -> I
         let mut line_owned = line.to_string();
         while idx < lines.len() {
             let next = lines[idx];
-            let stray = next.starts_with("also be ") && !line_owned.ends_with(" can");
+            let stray = next.starts_with("also be ") && !line_owned.ends_with(" can")
+                || next.starts_with("grant ") && line_owned.contains('%');
             if continues_previous_line(next) && !stray {
                 line_owned.push(' ');
                 line_owned.push_str(next);
@@ -575,6 +576,9 @@ fn resolve_ranges(text: &str, range: f64, shown: impl Fn(f64, bool) -> String) -
         if let Some((lo_s, hi_s)) = split_numeric_range(inner) {
             if let (Ok(lo), Ok(hi)) = (lo_s.parse::<f64>(), hi_s.parse::<f64>()) {
                 let interp = lo + (hi - lo) * range;
+                if interp <= 0.0 && out.ends_with('+') {
+                    out.pop();
+                }
                 out.push_str(&shown(interp, lo_s.contains('.') || hi_s.contains('.')));
                 rest = &after_open[close + 1..];
                 continue;
@@ -636,6 +640,19 @@ fn continues_previous_line(line: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_roll_below_zero_drops_the_plus_sign() {
+        assert_eq!(resolve_mod_ranges("+(-30-30)% to Cold Resistance", 0.28), "-13% to Cold Resistance");
+        assert_eq!(resolve_mod_ranges("+(-30-30)% to Cold Resistance", 0.75), "+15% to Cold Resistance");
+    }
+
+    #[test]
+    fn a_line_with_its_own_value_takes_no_wrapped_half_of_another() {
+        let raw = "Rarity: UNIQUE\nRing\nAbyssal Signet\nImplicits: 0\n+(17-23)% to Chaos Resistance\ngrant 100% increased Flask Charges";
+        let item = parse_item_text(1, raw, FxHashMap::default());
+        assert_eq!(item.explicits.len(), 2);
+    }
 
     #[test]
     fn resolves_item_tags_ranges_and_runes() {

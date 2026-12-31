@@ -46,6 +46,7 @@ impl<'a> SkillScope<'a> {
         } = *ranker;
         let mut ctx = home.map_or(ctx, |home| &home.ctx).clone();
         set_skill_identity(&mut ctx, parser, skills, eff);
+        set_detonator(&mut ctx, parser, eff, mod_db);
         ctx.keyword_flags = KeywordFlags::empty();
         for (ty, kw) in [
             ("Attack", KeywordFlags::ATTACK),
@@ -96,6 +97,7 @@ impl<'a> SkillScope<'a> {
             support_mana_reservation = row.and_then(|r| r.mana_reservation_percent).or(support_mana_reservation);
         }
         for (ty, kw) in [
+            ("Aura", KeywordFlags::AURA),
             ("RemoteMined", KeywordFlags::MINE),
             ("Trapped", KeywordFlags::TRAP),
             ("ThrowsTrap", KeywordFlags::TRAP),
@@ -201,6 +203,15 @@ pub(crate) fn set_skill_identity(
         .and_then(|id| skills.effects.get(id));
     for name in std::iter::once(&eff.name).chain(base.map(|b| &b.name)) {
         if let Some(id) = parser.cond_id(&skill_name_cond(&name.to_ascii_lowercase())) {
+            ctx.set_condition(id, true);
+        }
+    }
+}
+
+pub(crate) fn set_detonator(ctx: &mut EvalContext, parser: &ModParser, eff: &GrantedEffectDef, mod_db: &ModDb) {
+    let burns_area = eff.has_skill_type("Area") && eff.has_skill_type("Fire") && !eff.has_skill_type("Persistent");
+    if burns_area && mod_db.overlay(&[]).flag(parser.stats.fire_areas_detonate, ctx) {
+        if let Some(&id) = parser.skill_type_conds.get("Detonator") {
             ctx.set_condition(id, true);
         }
     }
@@ -333,5 +344,5 @@ pub(crate) fn scale_buff_value(name: &str, value: f64, scale: f64) -> f64 {
         _ => return ((value * scale * 100.0).round() / 100.0).trunc(),
     };
     let power = 10f64.powi(precision);
-    (value * scale * power + 1e-9).floor() / power
+    (value * scale * power).floor() / power
 }

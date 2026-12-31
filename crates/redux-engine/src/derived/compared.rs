@@ -1,19 +1,21 @@
 use std::hash::{Hash, Hasher};
 
-use redux_calc::{CalcOutput, CalcedBase, FullDps, SkillInput};
+use redux_calc::{CalcOutput, CalcedBase, FullDps, RepeatMode, SkillInput};
 use redux_core::Game;
 use redux_data::display_stats::Answered;
 use redux_mods::parser::is_minion_limit;
-use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, Modifier};
+use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, ModType, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
 use serde_json::{json, Map, Value};
 
 use super::Character;
+use crate::bridge::breakdown::is_passive;
 use crate::{ActorOutputs, Outputs};
 
 pub(super) const SHOWN: &[&str] = &[
     "AftershockArea",
     "AlwaysEvade",
+    "AncestralBoostAreaOfEffect",
     "AreaOfEffectRadius",
     "BrandAttachmentRange",
     "ChaosDegen",
@@ -29,6 +31,7 @@ pub(super) const SHOWN: &[&str] = &[
     "ExtraSpirit",
     "ExtraSpiritReserved",
     "FireDegen",
+    "FistOfWarIncAoE",
     "LifeCanOverflow",
     "LifeDegen",
     "LifeRecovery",
@@ -38,6 +41,8 @@ pub(super) const SHOWN: &[&str] = &[
     "ManaRecovery",
     "MeleeEvadeChance",
     "MeleeEvasion",
+    "MeleeWeaponRange",
+    "MeleeWeaponRangeMetre",
     "MineLayingSpeed",
     "MineThrowCount",
     "Nightguard",
@@ -47,6 +52,11 @@ pub(super) const SHOWN: &[&str] = &[
     "ReloadSpeed",
     "CannotRepeat",
     "RepeatCount",
+    "RepeatFinalAreaOfEffect",
+    "LightRadius",
+    "LightRadiusAppliesToAreaOfEffect",
+    "RepeatAreaOfEffect",
+    "RepeatPerRepeatAreaOfEffect",
     "SealRepeatPenalty",
     "ReservedNightguard",
     "SpellBlockChanceIsLucky",
@@ -66,6 +76,8 @@ pub(super) const SHOWN: &[&str] = &[
     "TrapThrowCount",
     "TrapThrowingSpeed",
     "Tribute",
+    "UnarmedRange",
+    "UnarmedRangeMetre",
     "UseMaxUnleash",
     "WardRecovery",
 ];
@@ -249,10 +261,10 @@ fn repeats(read: &Character, skill: &SkillInput) -> f64 {
 fn uses_per_second(read: &Character, base: &CalcedBase, out: &CalcOutput) -> Option<f64> {
     let skill = &base.skill;
     let step = |name: &str| read.known.get(name);
-    if skill.costs_mana_per_second || skill.flags.contains(ModFlags::TOTEM) {
+    let cooldown = step("StepCooldown").filter(|&cooldown| cooldown > 0.0);
+    if skill.flags.contains(ModFlags::TOTEM) {
         return None;
     }
-    let cooldown = step("StepCooldown").filter(|&cooldown| cooldown > 0.0);
     if out.speed <= 0.0 && cooldown.is_none() {
         return Some(0.0);
     }
@@ -325,7 +337,7 @@ fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
     if SHIELD_COSTS.iter().any(|name| read.base(name) != 0.0 || read.flag(name)) {
         return;
     }
-    let rate = uses_per_second(read, base, out);
+    let rate = uses_per_second(read, base, out).filter(|_| !base.skill.costs_mana_per_second);
     let unsure = rate.is_none();
     let refunded = if base.game == Game::Poe1 && !shield_pays && read.flag("Every2UseManaCostRefund") { 0.5 } else { 1.0 };
     let (mana, life) = (out.mana_cost * rate.unwrap_or(1.0) * refunded, out.life_cost * rate.unwrap_or(1.0));
@@ -335,7 +347,7 @@ fn costs(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
         ("LifePerSecondCost", "LifePerSecondHasCost", life),
         ("ESPerSecondCost", "ESPerSecondHasCost", from_shield),
     ] {
-        if value == 0.0 || !unsure {
+        if !unsure || value == 0.0 && !base.skill.costs_mana_per_second {
             c.put(cost, value);
         }
         c.flag(has, value > 0.0);
@@ -346,10 +358,27 @@ fn burst(c: &mut Compared, read: &Character, base: &CalcedBase, out: &CalcOutput
     let skill = &base.skill;
     let both_hands = skill.off_hand.is_some() && skill.hits_with_both_weapons;
     if base.game == Game::Poe2 {
-        if read.base("RepeatCount") == 0.0 && !both_hands {
-            c.put("AverageBurstHits", 1.0);
-            c.put("AverageBurstDamage", out.average_hit);
+        let strikes = read.known.get("StepStrikes").unwrap_or(1.0);
+        if strikes > 1.0 && skill.ancestors_copy {
+            return;
         }
+        let repeats = repeats(read, skill);
+        let sealed = read.flag("HasSeals") && read.flag("DamageSeal") && !read.flag("NoRepeatBonuses");
+        let hits = if strikes > 1.0 {
+            strikes
+        } else if repeats > 0.0 {
+            1.0 + repeats
+        } else if let Some(repeats) = read.known.get("SealRepeats") {
+            1.0 + repeats
+        } else if sealed {
+            read.base("SealCount")
+        } else {
+            1.0
+        };
+        let hits = if both_hands { hits * 2.0 } else { hits };
+        let kept = if sealed { read.scale(&["SealRepeatPenalty"]) } else { 1.0 };
+        c.put("AverageBurstHits", hits);
+        c.put("AverageBurstDamage", out.average_hit * (1.0 + (hits - 1.0) * kept));
         return;
     }
     let has_seals = read.flag("HasSeals") && skill.can_rapid_fire && !read.flag("NoRepeatBonuses");
@@ -388,13 +417,56 @@ fn area(c: &mut Compared, read: &Character, base: &CalcedBase) {
         c.none.push("AreaOfEffectRadiusMetres");
         return;
     };
-    if base.game == Game::Poe2 && read.known.get("AreaOfEffectMod").is_none() {
-        return;
-    }
-    let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
-    let grown = super::skill::area_scale(1.0 + read.inc(&area) / 100.0, read.more(&area));
+    let (increased, more) = area_growth(read, base);
+    let grown = super::skill::area_scale(increased, more);
     let percent = ((100.0 * grown.sqrt()).floor() * read.scale(&["AreaOfEffectRadius"])).floor();
     c.put("AreaOfEffectRadiusMetres", ((radius + read.base("AreaOfEffect")) * percent / 100.0).floor() / 10.0);
+}
+
+pub(super) fn area_growth(read: &Character, base: &CalcedBase) -> (f64, f64) {
+    let area = ["AreaOfEffect", "AreaOfEffectPrimary"];
+    let step = |name: &str| read.known.get(name).unwrap_or(0.0);
+    let mut context = read.context.clone();
+    if let Some(added) = read.names.named_multiplier("AdditionalMeleeRange") {
+        let [paces, metres] = if !base.skill.flags.contains(ModFlags::UNARMED) { ["MeleeWeaponRange", "MeleeWeaponRangeMetre"] } else { ["UnarmedRange", "UnarmedRangeMetre"] };
+        context.set_stat_value(added, (read.base(paces) + 10.0 * read.base(metres)).round());
+    }
+    let read = &Character { context, ..*read };
+    let boosted = if base.game == Game::Poe2 { step("StepBoostedUptime") } else { 0.0 };
+    let light_share = read.base("LightRadiusAppliesToAreaOfEffect") / 100.0;
+    let mut from_light = 0.0;
+    if light_share != 0.0 {
+        read.each_with_source(ModType::Inc, "LightRadius", |value, _| from_light += (value * light_share).floor());
+    }
+    let increased = read.inc(&area) + from_light + (read.base("FistOfWarIncAoE") * step("StepBoostedUptime") + 1e-9).floor() + repeated_area(read, base)
+        + step("StepBoostedArea") + step("StepBoostedSkillArea") + step("StepTimeArea") + sealed_area(read, base) + read.inc(&["AncestralBoostAreaOfEffect"]) * boosted;
+    (1.0 + increased / 100.0, read.more(&area) * (1.0 + step("StepExertedArea") / 100.0))
+}
+
+fn gains_seals(read: &Character) -> bool {
+    read.flag("HasSeals") && !read.flag("NoRepeatBonuses")
+}
+
+fn sealed_area(read: &Character, base: &CalcedBase) -> f64 {
+    let Some(cooldown) = read.known.get("StepSealCooldown").filter(|_| gains_seals(read) && read.flag("AreaSeal")) else { return 0.0 };
+    let each = (read.scale(&["SealRepeatPenalty"]) - 1.0) * 100.0;
+    if read.flag("UseMaxUnleash") {
+        return read.base("SealCount") * each;
+    }
+    let casts = base.skill.base_speed * read.scale(&["Speed"]);
+    (each / cooldown / casts * 100.0).round() / 100.0
+}
+
+fn repeated_area(read: &Character, base: &CalcedBase) -> f64 {
+    let repeats = repeats(read, &base.skill);
+    let always = read.inc(&["RepeatAreaOfEffect"]);
+    let [each, last] = [read.inc(&["RepeatPerRepeatAreaOfEffect"]) * repeats, read.inc(&["RepeatFinalAreaOfEffect"])];
+    match base.combat.options.repeats {
+        RepeatMode::None => 0.0,
+        _ if repeats <= 0.0 => 0.0,
+        RepeatMode::Average => each / 2.0 + (last + always * repeats) / (1.0 + repeats),
+        _ => each + last + always,
+    }
 }
 
 fn whole(value: f64) -> f64 {
@@ -402,19 +474,16 @@ fn whole(value: f64) -> f64 {
 }
 
 fn defences(c: &mut Compared, read: &Character, game: Game, out: &CalcOutput) {
-    let kinds = ["Melee", "Projectile", "Spell", "SpellProjectile"];
-    let splits = kinds.iter().any(|kind| {
-        ["EvadeChance", "Evasion"].iter().any(|part| {
-            let name = format!("{kind}{part}");
-            read.scale(&[&name]) != 1.0 || read.base(&name) != 0.0
-        })
-    });
-    if !splits && !read.flag("AlwaysEvade") {
-        for name in ["MeleeEvadeChance", "ProjectileEvadeChance", "SpellEvadeChance", "SpellProjectileEvadeChance"] {
-            c.put(name, whole(out.evade_chance));
-        }
-        c.none.push("splitEvade");
-        c.flag("noSplitEvade", out.evade_chance > 0.0);
+    let against = ["StepMeleeEvade", "StepProjectileEvade", "StepSpellEvade", "StepSpellProjectileEvade"];
+    let against = against.map(|name| whole(read.known.get(name).unwrap_or(0.0) * 100.0));
+    for (name, chance) in ["MeleeEvadeChance", "ProjectileEvadeChance", "SpellEvadeChance", "SpellProjectileEvadeChance"].into_iter().zip(against) {
+        c.put(name, chance);
+    }
+    let [melee, others @ ..] = against;
+    let splits = if game == Game::Poe1 { others[0] != melee } else { others.iter().all(|&other| other != melee) };
+    if !read.flag("AlwaysEvade") {
+        c.flag("splitEvade", splits);
+        c.flag("noSplitEvade", !splits && out.evade_chance > 0.0);
     }
     c.flag("ChaosInoculation", read.flag("ChaosInoculation"));
     if let Some(&reduction) = c.values.get("PhysicalDamageReduction") {
@@ -490,6 +559,12 @@ pub(super) fn compared(read: &Character, base: &CalcedBase, out: &CalcOutput) ->
     }
     costs(&mut c, read, base, out);
     area(&mut c, read, base);
+    if let Some(cooldown) = read.known.get("StepSealCooldown").filter(|_| gains_seals(read)) {
+        let most = read.base("SealCount");
+        c.put("SealCooldown", cooldown);
+        c.put("SealMax", most);
+        c.put("TimeMaxSeals", cooldown * most);
+    }
     timing(&mut c, read, base, out);
     if skill.is_brand && base.game == Game::Poe1 {
         c.put("BrandAttachmentRangeMetre", BRAND_RANGE_METRES * read.scale(&["BrandAttachmentRange"]));
@@ -1186,6 +1261,43 @@ impl Inputs {
     }
 }
 
+fn increased_on_tree(character: &Character, game: Game) -> [(&'static str, f64); 5] {
+    let increased = |name: &str, from_tree: bool| {
+        let mut total = 0.0;
+        character.each_with_source(ModType::Inc, name, |value, source| {
+            if !from_tree || is_passive(source) {
+                total += value;
+            }
+        });
+        total
+    };
+    let shield_from: f64 = [
+        ("EnergyShieldIncreasedByChanceToBlockSpellDamage", "SpellBlockChance"),
+        ("EnergyShieldIncreasedByChaosResistance", "ChaosResist"),
+    ]
+    .iter()
+    .map(|(flag, chance)| {
+        let mut on_tree = false;
+        character.each_with_source(ModType::Flag, flag, |_, source| on_tree |= is_passive(source));
+        if on_tree { character.known(chance) } else { 0.0 }
+    })
+    .sum();
+    // PoB leaves "increased Global Defences" out of these rows.
+    let mut of_all = 0.0;
+    character.each_of(ModType::Inc, character.names.stats.global_defences, &mut |value, source| {
+        if is_passive(source) {
+            of_all += value;
+        }
+    });
+    [
+        ("Spec:LifeInc", increased("Life", game == Game::Poe1)),
+        ("Spec:ManaInc", increased("Mana", true)),
+        ("Spec:ArmourInc", increased("Armour", true) - of_all),
+        ("Spec:EvasionInc", increased("Evasion", true) - of_all),
+        ("Spec:EnergyShieldInc", increased("EnergyShield", true) + shield_from - of_all),
+    ]
+}
+
 /// One calculated build, ready to be compared with another.
 #[derive(Clone, Debug)]
 pub(crate) struct Shown {
@@ -1194,6 +1306,8 @@ pub(crate) struct Shown {
     inputs: Inputs,
     summoned: Inputs,
     show_average: bool,
+    /// Numbers with a row in the sidebar that no comparison shows.
+    sidebar_only: Vec<(&'static str, f64)>,
 }
 
 impl Shown {
@@ -1213,18 +1327,31 @@ impl Shown {
             Some((compared_minion(&read, &minion.base, out), Inputs::new(&read, gems, &minion.base, out)))
         });
         let (minion, summoned) = summoned.unzip();
+        let mut sidebar_only = super::costs::costs(&read, base, out, uses_per_second(&read, base, out));
+        if let Some(context) = &known.character_context {
+            let character = Character { names, store: base.mod_db.overlay(&[]), context: context.clone(), known, for_skill: false };
+            sidebar_only.extend(increased_on_tree(&character, base.game));
+        }
         Some(Self {
             player: compared(&read, base, out),
             minion,
             summoned: summoned.unwrap_or_default(),
             inputs: Inputs::new(&read, gems, base, out),
             show_average: base.skill.show_average,
+            sidebar_only,
         })
     }
 
     pub(crate) fn add_full_dps(&mut self, full: Option<&FullDps>) {
         self.player.put("FullDPS", full.map_or(0.0, |full| full.total));
         self.player.put("FullDotDPS", full.map_or(0.0, |full| full.dot));
+    }
+
+    pub(crate) fn add_spirit(&mut self, spirit: f64, reserved: f64) {
+        self.sidebar_only.push(("SpiritUnreserved", spirit - reserved));
+        if spirit > 0.0 {
+            self.sidebar_only.push(("SpiritUnreservedPercent", (spirit - reserved) / spirit * 100.0));
+        }
     }
 
     /// A number or a flag as PoB's sidebar rules read it.
@@ -1254,6 +1381,12 @@ impl Shown {
 
     pub(crate) fn has_full_dps(&self) -> bool {
         self.player.values.contains_key("FullDPS")
+    }
+
+    pub(crate) fn number(&self, of_minion: bool, name: &str) -> Option<f64> {
+        let actor = if of_minion { self.minion.as_ref()? } else { &self.player };
+        let own = self.sidebar_only.iter().find(|(own, _)| !of_minion && *own == name).map(|(_, value)| *value);
+        own.or_else(|| actor.values.get(name).copied())
     }
 
     /// Everything by name: a number, `true` for a flag that is set, or `false` for what PoB leaves out.

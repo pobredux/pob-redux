@@ -298,8 +298,8 @@ pub fn finalize_weapon(
         let hi = base_phys_max + acc.phys_max;
         let _ = game;
         let phys_qual = if acc.no_quality_phys { 0.0 } else { qual };
-        let mult = (1.0 + acc.phys_inc / 100.0).max(0.0) * (1.0 + phys_qual / 100.0);
-        ((lo * mult).round(), (hi * mult).round())
+        let scaled = |damage: f64| (damage * (1.0 + acc.phys_inc / 100.0).max(0.0) * (1.0 + phys_qual / 100.0)).round();
+        (scaled(lo), scaled(hi))
     } else {
         (base_phys_min, base_phys_max)
     };
@@ -369,6 +369,7 @@ pub struct ExertingWarcry {
     pub stored_uses: f64,
     pub intimidating: bool,
     pub rallying_pct_per_ally: f64,
+    pub area_more: f64,
     pub duration: f64,
     pub triggers: Option<CryTrigger>,
 }
@@ -660,7 +661,14 @@ pub(crate) fn apply_global_auras_and_buffs(
         let (actives, _) = active_candidates(build, skills, group);
         Some(actives.get(group.main_active_skill.saturating_sub(1) as usize)?.eff.name.as_str())
     });
-    for (g_idx, grp) in skill_set.groups.iter().enumerate() {
+    // A warcry lasts longer with buffs of other skills, so those come first.
+    let holds_warcry = |group: &redux_core::SocketGroup| {
+        let mut effects = group.gems.iter().filter(|gem| gem.enabled).flat_map(|gem| buff_effects(build.game, skills, gem));
+        effects.any(|eff| eff.has_skill_type("Warcry"))
+    };
+    let mut in_order: Vec<_> = skill_set.groups.iter().enumerate().collect();
+    in_order.sort_by_key(|(_, group)| holds_warcry(group));
+    for (g_idx, grp) in in_order {
         let is_main = build.game == Game::Poe1 && g_idx == build.main_group_index();
         if !grp.enabled && !is_main {
             continue;
@@ -695,12 +703,14 @@ pub(crate) fn apply_global_auras_and_buffs(
             group_res_mult *= item_mult;
         }
         let own_skills = own_skill_gems(skills, grp);
-        let applied_effects = grp
+        let mut applied_effects: Vec<_> = grp
             .gems
             .iter()
             .enumerate()
             .filter(|(_, gem)| gem.enabled)
-            .flat_map(|(gem_idx, gem)| buff_effects(build.game, skills, gem).map(move |eff| (gem_idx, gem, eff)));
+            .flat_map(|(gem_idx, gem)| buff_effects(build.game, skills, gem).map(move |eff| (gem_idx, gem, eff)))
+            .collect();
+        applied_effects.sort_by_key(|(_, _, eff)| eff.has_skill_type("Warcry"));
         for (gem_idx, gem, eff) in applied_effects {
             if gem_idx >= own_skills && !eff.is_curse() && !eff.is_mark() {
                 if !eff.support && build.game == Game::Poe2 {
@@ -817,23 +827,35 @@ pub(crate) fn apply_global_auras_and_buffs(
                     .supports
                     .iter()
                     .any(|sup| matches!(sup.eff.id.as_str(), "SupportArrogance" | "SupportBloodMagic"));
+            let reserves_life = reserves_life && !has_skill_data(eff, "requiresManaReservation");
             let reservation = ReservationCost::new(&scope, mod_db, &s, slot_res_eff, group_res_mult);
-            if build.game == Game::Poe1 && eff.is_herald() {
-                let base = lvl_row.as_ref().and_then(|l| l.mana_reservation_percent).unwrap_or(0.0);
+            let reserves = scope.has_skill_type(eff, "HasReservation")
+                && !unreserved.iter().any(|(name, as_aura)| {
+                    eff.name.eq_ignore_ascii_case(name) && (!as_aura || scope.has_skill_type(eff, "Aura"))
+                })
+                && !scope.has_skill_type(eff, "ReservationBecomesCost")
+                && !scope.supports.iter().any(|sup| {
+                    matches!(sup.eff.id.as_str(), "SupportEternalBlessing" | "SupportGuardiansBlessing") && scope.has_skill_type(eff, "Aura")
+                });
+            if build.game == Game::Poe1 && reserves && (eff.is_herald() || scope.has_skill_type(eff, "Aura")) {
+                let effect = if eff.is_herald() { s.buff_effect } else { s.aura_effect };
+                let base = scope.support_mana_reservation.or(lvl_row.as_ref().and_then(|l| l.mana_reservation_percent)).unwrap_or(0.0);
                 let forced = scope.sum(mod_db, ModType::Base, s.mana_reservation_forced);
                 let reserved = match forced > 0.0 {
                     _ if reserves_life => 0.0,
                     true => forced,
                     false => reservation.mana(base * 100.0) / 100.0,
                 };
+                let flat = lvl_row.as_ref().and_then(|l| l.mana_reservation_flat).filter(|_| !reserves_life && forced == 0.0);
+                let flat = flat.map_or(0.0, |flat| reservation.mana(flat));
                 let mana = known_mana.unwrap_or(0.0);
-                let shown = if mana > 0.0 { (mana * reserved / 100.0).ceil() / mana * 100.0 } else { reserved };
-                scope.ctx.set_stat_value(s.mana_reserved_pct, reserved.floor() + 1.0);
-                let rounded_up = scope.more(mod_db, s.buff_effect);
+                let shown = if mana > 0.0 { ((mana * reserved / 100.0).ceil() + flat) / mana * 100.0 } else { reserved };
+                scope.ctx.set_stat_value(s.mana_reserved_pct, if flat > 0.0 { 100.0 } else { reserved.floor() + 1.0 });
+                let rounded_up = scope.more(mod_db, effect);
                 scope.ctx.set_stat_value(s.mana_reserved_pct, shown.floor().min(100.0));
                 res.needs_mana |= known_mana.is_none()
-                    && reserved.fract() > 0.0
-                    && rounded_up != scope.more(mod_db, s.buff_effect);
+                    && (reserved.fract() > 0.0 || flat > 0.0)
+                    && rounded_up != scope.more(mod_db, effect);
             }
             if build.game == Game::Poe1 && eff.has_skill_type("Warcry") {
                 res.exerting_warcries
@@ -930,7 +952,9 @@ pub(crate) fn apply_global_auras_and_buffs(
                     mod_db,
                     &[s.aura_effect, s.aura_effect_on_self, s.own_aura_effect_on_self, s.buff_effect, s.buff_effect_on_self],
                 );
-            let aura_debuff_scale = magnitude
+            let auras_reach_enemies = f64::from(!mod_db.overlay(&[]).flag(s.self_auras_only_you, ctx));
+            let aura_debuff_scale = auras_reach_enemies
+                * magnitude
                 * scope.effect(
                     mod_db,
                     &[s.aura_effect, s.buff_effect, s.debuff_effect],
@@ -1066,16 +1090,7 @@ pub(crate) fn apply_global_auras_and_buffs(
             if is_main_name && scope.has_skill_type(eff, "HasReservation") {
                 res.main_skill_life = Some((0.0, 0.0));
             }
-            if build.game == Game::Poe1
-                && scope.has_skill_type(eff, "HasReservation")
-                && !unreserved.iter().any(|(name, as_aura)| {
-                    eff.name.eq_ignore_ascii_case(name) && (!as_aura || scope.has_skill_type(eff, "Aura"))
-                })
-                && !scope.has_skill_type(eff, "ReservationBecomesCost")
-                && !scope.supports.iter().any(|sup| {
-                    matches!(sup.eff.id.as_str(), "SupportEternalBlessing" | "SupportGuardiansBlessing") && scope.has_skill_type(eff, "Aura")
-                })
-            {
+            if build.game == Game::Poe1 && reserves {
                 if let Some(row) = lvl_row.as_ref() {
                     let forced_pct = stat_vals
                         .get("active_skill_always_reserves_unmodifiable_X%_of_mana")
@@ -1124,14 +1139,15 @@ pub(crate) fn apply_global_auras_and_buffs(
                     ];
                     for (pool, is_percent, base, reserved) in shares.into_iter().filter(|(.., reserved)| *reserved != 0.0) {
                         let (efficiency, efficiency_more) = if pool == Pool::Life { reservation.life } else { reservation.mana };
+                        let scale = if pool == Pool::Life { reservation.life_scale } else { reservation.mana_scale };
                         res.by_skill.push(SkillReservation {
                             skill: eff.name.clone(),
                             pool,
                             is_percent,
                             base,
                             multiplier: reservation.multiplier,
-                            increased: 0.0,
-                            more: 1.0,
+                            increased: scale[0],
+                            more: scale[1] * scale[2],
                             efficiency,
                             efficiency_more,
                             count: None,
@@ -1424,19 +1440,21 @@ pub(crate) fn apply_global_auras_and_buffs(
                 if curse_slot.is_none() && (build.game == Game::Poe1 || !is_mark) {
                     continue;
                 }
+                let as_aura = build.game == Game::Poe1
+                    && scope.has_skill_type(eff, "Aura")
+                    && !scope.has_skill_type(eff, "RemoteMined");
+                let only_on_self = as_aura
+                    && (mod_db.overlay(&[]).flag(s.self_auras_only_you, ctx) || scope.flag(mod_db, s.self_auras_linked_only));
                 let stops_crits = scope.supports.iter().any(|sup| {
                     sup.eff.stats.iter().filter_map(|stat| skills.stat_mappings(sup.eff, stat)).flatten().any(|m| {
                         matches!(m, SkillModMapping::Flag { name, global_effect: Some(kind), .. } if name == "NeverCrit" && kind == "Curse")
                     })
                 });
-                if stops_crits {
+                if stops_crits && !only_on_self {
                     mod_db.add(Modifier::new(s.enemy_never_crit, ModType::Flag, 1.0).with_source(src_id));
                 }
                 let buff_only = build.game == Game::Poe2 && is_mark && mark_slot != Some((g_idx, gem_idx));
                 let mut applied_any = false;
-                let as_aura = build.game == Game::Poe1
-                    && scope.has_skill_type(eff, "Aura")
-                    && !scope.has_skill_type(eff, "RemoteMined");
                 let aura_inc = if as_aura { scope.sum(mod_db, ModType::Inc, s.aura_effect) } else { 0.0 };
                 let profaned = build.game == Game::Poe1 && config_checked(build, "conditionEnemyOnProfaneGround");
                 let by_minion = gem_idx >= own_skills;
@@ -1447,6 +1465,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                 };
                 let curse_inc = own_inc + aura_inc + if profaned { 10.0 } else { 0.0 };
                 let scale = magnitude
+                    * f64::from(!only_on_self)
                     * (1.0 + curse_inc / 100.0).max(0.0)
                     * scope.more(mod_db, s.curse_effect)
                     * if is_mark { 1.0 } else { boss_curse_mult };
@@ -1599,7 +1618,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                     }
                 }
                 let counts = match build.game {
-                    Game::Poe1 => true,
+                    Game::Poe1 => !only_on_self,
                     Game::Poe2 => applied_any && !is_mark,
                 };
                 if counts {
@@ -1790,10 +1809,8 @@ pub(crate) fn apply_global_auras_and_buffs(
                     "physical_damage_aura_nearby_enemies_physical_damage_taken_+%"
                 };
                 if let Some(&v) = stat_vals.get(key) {
-                    let p_scale = scope.effect(
-                        mod_db,
-                        &[s.aura_effect, s.buff_effect, s.debuff_effect, s.pride_aura_effect],
-                    );
+                    let p_scale = auras_reach_enemies
+                        * scope.effect(mod_db, &[s.aura_effect, s.buff_effect, s.debuff_effect, s.pride_aura_effect]);
                     mod_db.add(
                         Modifier::new(parser.stats.enemy_phys_taken, ModType::More, scale_buff_value("", v, p_scale))
                             .with_source(src_id),
@@ -1959,6 +1976,7 @@ pub(crate) fn apply_global_auras_and_buffs(
                                         mod_db.add(Modifier::new(s.enemy_stun_threshold, mty, scaled).with_source(src_id));
                                     }
                                     "BlindEffect" => mod_db.add(Modifier::new(s.enemy_blind_effect, mty, scaled).with_source(src_id)),
+                                    "MovementSpeed" => mod_db.add(Modifier::new(s.enemy_movement_speed, mty, scaled).with_source(src_id)),
                                     "Accuracy" => mod_db.add(Modifier::new(s.enemy_accuracy_mod, mty, scaled).with_source(src_id)),
                                     "SelfCritChance" => mod_db.add(Modifier::new(s.enemy_crit_chance_taken, mty, scaled).with_source(src_id)),
                                     "FireResist" => mod_db.add(Modifier::new(s.enemy_fire_resist, ModType::Base, scaled).with_source(src_id)),
@@ -2769,6 +2787,7 @@ fn exerting_warcry(
             .copied()
             .filter(|_| !instant)
             .unwrap_or(0.0),
+        area_more: stats.get("seismic_cry_base_slam_skill_area_+%_final").copied().unwrap_or(0.0),
         duration: (stats.get("base_skill_effect_duration").copied().unwrap_or(0.0) / 1000.0
             * scope.effect(mod_db, &[s.duration])
             * SERVER_TICK_RATE)
@@ -2838,6 +2857,7 @@ fn collect_exposure(
             if beam_at_full_stages || scope_allows(parser, &scope.ctx, tags) {
                 let base = value.unwrap_or(*val) * mult / div.max(1e-9);
                 let effect = match kind.as_str() {
+                    "AuraDebuff" if mod_db.overlay(&[]).flag(s.self_auras_only_you, &scope.ctx) => 0.0,
                     "AuraDebuff" => scope.effect(mod_db, &[s.aura_effect, s.buff_effect, s.debuff_effect]),
                     "Debuff" => scope.effect(mod_db, &[s.debuff_effect]),
                     _ => 1.0,
@@ -3001,6 +3021,8 @@ struct ReservationCost {
     multiplier: f64,
     mana: (f64, f64),
     life: (f64, f64),
+    mana_scale: [f64; 3],
+    life_scale: [f64; 3],
 }
 
 impl ReservationCost {
@@ -3011,7 +3033,13 @@ impl ReservationCost {
             let more: f64 = stats.iter().map(|&stat| scope.more(mod_db, stat)).product();
             ((inc + slot_efficiency).max(-99.0), more)
         };
+        let scale = |stat| {
+            let increased = [stat, s.reserved].iter().map(|&stat| scope.sum(mod_db, ModType::Inc, stat)).sum();
+            [increased, scope.more(mod_db, stat), scope.more(mod_db, s.reserved)]
+        };
         Self {
+            mana_scale: scale(s.mana_reserved),
+            life_scale: scale(s.life_reserved),
             multiplier: (scope.mana_multiplier * slot_multiplier * 10_000.0).floor() / 10_000.0,
             mana: pool(s.reservation_efficiency),
             life: pool(s.life_reservation_efficiency),
@@ -3019,15 +3047,19 @@ impl ReservationCost {
     }
 
     fn mana(&self, base: f64) -> f64 {
-        self.reserved(base, self.mana)
+        self.reserved(base, self.mana, self.mana_scale)
     }
 
     fn life(&self, base: f64) -> f64 {
-        self.reserved(base, self.life)
+        self.reserved(base, self.life, self.life_scale)
     }
 
-    fn reserved(&self, base: f64, (efficiency, more): (f64, f64)) -> f64 {
-        ((base * self.multiplier).trunc() / (1.0 + efficiency / 100.0) / more).round().max(0.0)
+    fn reserved(&self, base: f64, (efficiency, more): (f64, f64), [increased, resource_more, generic_more]: [f64; 3]) -> f64 {
+        let mut whole = (base * self.multiplier).trunc();
+        whole += (whole * increased / 100.0).trunc();
+        whole += (whole * (resource_more - 1.0)).trunc();
+        whole += (whole * (generic_more - 1.0)).trunc();
+        (whole / (1.0 + efficiency / 100.0) / more).round().max(0.0)
     }
 }
 
@@ -3860,11 +3892,6 @@ pub(crate) fn resolve_main_active_skill(
         if sup_eff.id == "SupportTrinity" && link.summoner.is_none() && combat.resonance_count <= 0.0 {
             combat.resonance_count = 50.0;
         }
-        if matches!(sup_eff.id.as_str(), "SupportIntensify" | "SupportPinpoint")
-            && combat.intensity_stacks.is_none()
-        {
-            combat.intensity_stacks = Some(3.0);
-        }
         if sup_eff.add_flags.iter().any(|f| f == "mine") {
             sup_adds_mine = true;
         }
@@ -4153,7 +4180,7 @@ pub(crate) fn resolve_main_active_skill(
         || set_has("noHit")
         || !set_has("hit")
             && !["Attack", "Hit", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty));
-    let hits = !set_has("noHit") && (set_has("hit") || ["Attack", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)));
+    let hits = !set_has("noHit") && (set_has("hit") || ["Attack", "Hit", "Damage", "Projectile"].iter().any(|ty| main_eff.has_skill_type(ty)));
     let crit_recently = parser.cond_id("CritInPast8Sec").filter(|_| build.game == Game::Poe1 && !no_hit_damage);
 
     let is_shield_attack = main_eff.has_base_flag("shieldAttack");
@@ -4170,8 +4197,7 @@ pub(crate) fn resolve_main_active_skill(
         .flatten()
         .unwrap_or(build.game == Game::Poe2 || set_has("spell"));
     let is_spell = main_eff.is_spell() && !main_eff.is_attack() && part_is_spell;
-    let mut flags = ModFlags::HIT;
-    let mut kw = KeywordFlags::HIT;
+    let (mut flags, mut kw) = if hits { (ModFlags::HIT, KeywordFlags::HIT) } else { Default::default() };
     if ignores_weapon {
         flags |= ModFlags::ATTACK;
         kw |= KeywordFlags::ATTACK;
@@ -4242,7 +4268,8 @@ pub(crate) fn resolve_main_active_skill(
         ("Movement", KeywordFlags::MOVEMENT),
         ("Vaal", KeywordFlags::VAAL),
     ] {
-        if main_eff.has_skill_type(ty) {
+        let added = |sup: &&GrantedEffectDef| sup.add_skill_types.iter().any(|added| added == ty);
+        if main_eff.has_skill_type(ty) || linked_supports.iter().any(added) {
             kw |= keyword;
         }
     }
@@ -4274,6 +4301,7 @@ pub(crate) fn resolve_main_active_skill(
     }
 
     set_skill_identity(ctx, parser, skills, main_eff);
+    crate::skill_scope::set_detonator(ctx, parser, main_eff, mod_db);
     if let Some(id) = parser.cond_id("GemCorrupted").filter(|_| main_gem.corrupted && grp.source.is_none() && !main_eff.from_item) {
         ctx.set_condition(id, true);
     }
@@ -4319,7 +4347,7 @@ pub(crate) fn resolve_main_active_skill(
         Game::Poe2 => is_triggered && (is_meta_triggered || link_trigger_found || marked_as_triggered),
     };
     let unusable = hands.is_some_and(|hands| !hands.can_use(build.game, main_eff, linked_supports.iter().copied()));
-    for name in recent_use_conditions(build.game, main_eff, flags, [is_attack, is_spell], never_used, gains_glory, fake_hit_ailment.is_some()) {
+    for name in recent_use_conditions(build.game, main_eff, flags, [is_attack, is_spell], never_used, gains_glory, [hits, fake_hit_ailment.is_some()]) {
         if name == "UsedMinionSkillRecently" && is_triggered || unusable && NEEDS_A_USABLE_SKILL.contains(&name) {
             continue;
         }
@@ -4514,6 +4542,7 @@ pub(crate) fn resolve_main_active_skill(
         has_cost: lvl_row.as_ref().is_some_and(|l| l.has_cost) && !(build.game == Game::Poe1 && takes_no_supports(build, grp)),
         base_mana_cost: lvl_row.as_ref().and_then(|l| l.mana_cost).unwrap_or(0.0),
         base_life_cost: lvl_row.as_ref().and_then(|l| l.life_cost).unwrap_or(0.0),
+        costs: lvl_row.as_ref().map(|l| l.costs).filter(|_| !(build.game == Game::Poe1 && takes_no_supports(build, grp))).unwrap_or_default(),
         costs_mana_per_second: lvl_row.as_ref().is_some_and(|l| l.mana_cost_per_minute.is_some()),
         cost_multiplier: 1.0,
         rf_life_mult: 0.0,
@@ -4550,11 +4579,12 @@ pub(crate) fn resolve_main_active_skill(
         can_rapid_fire,
         is_brand,
         energy_blade_shares: [0.0; 3],
+        blade_added: [[0.0; 2]; 5],
         weapon_added: Default::default(),
         corpse_damage: [0.0; 5],
         own_interval: 0.0,
         brand_base_freq,
-        never_repeats: typed_any(&["Instant", "Triggered", "Retaliation", "NonRepeatable"]),
+        never_repeats: typed_any(&["Instant", "Channel", "Triggered", "Retaliation", "NonRepeatable"]),
         is_shield_skill: main_eff.has_skill_type("ShieldSkill")
             || main_eff.has_base_flag("shieldAttack"),
         is_grenade: main_eff.has_skill_type("Grenade"),
@@ -4696,6 +4726,7 @@ pub(crate) fn resolve_main_active_skill(
             if hollow_palm && main_eff.weapon_types.iter().any(|t| t == "Quarterstaff") {
                 let (min, max) = rules.hollow_palm_damage(eff_level);
                 palm_damage = [min, max];
+                sk.blade_added[0] = [sk.blade_added[0][0] + min, sk.blade_added[0][1] + max];
                 w.phys_min += min;
                 w.phys_max += max;
             }
@@ -4816,7 +4847,11 @@ pub(crate) fn resolve_main_active_skill(
                         sk.charge_damage.push(damage);
                         continue;
                     }
-                    let v = value.unwrap_or(val) / (*div).max(1e-9) * multiplied(parser, ctx, tags);
+                    let v = tags.iter().fold(value.unwrap_or(val) / (*div).max(1e-9) * multiplied(parser, ctx, tags), |v, tag| match tag {
+                        SkillModTag::TotalLimit(limit) => v.min(*limit),
+                        SkillModTag::LimitVar { var, total: true } => v.min(multiplier_from_stats(skills, main_eff, &stat_vals, var).unwrap_or(0.0)),
+                        _ => v,
+                    });
                     let grows = sk.mana_as_base_lightning <= 0.0
                         && tags.iter().any(|tag| matches!(tag, SkillModTag::PerStat { .. } | SkillModTag::PercentStat { .. }));
                     if grows && (key.ends_with("Min") || key.ends_with("Max")) {
@@ -5093,6 +5128,7 @@ pub(crate) fn resolve_main_active_skill(
             let added = life_flask_recovery * (pct / 100.0);
             sk.base_chaos_min += added;
             sk.base_chaos_max += added;
+            sk.blade_added[4] = sk.blade_added[4].map(|listed| listed + added);
         }
     }
     if main_eff.rule_id() == "EssenceDrainPlayer" && chosen_ss == 2 {
@@ -6006,13 +6042,12 @@ fn recent_use_conditions(
     [is_attack, is_spell]: [bool; 2],
     is_triggered: bool,
     gains_glory: bool,
-    fake_hit: bool,
+    [hits, fake_hit]: [bool; 2],
 ) -> Vec<&'static str> {
     let mut out = Vec::new();
     let totem = flags.contains(ModFlags::TOTEM);
     let mine = flags.contains(ModFlags::MINE);
     let trap = flags.contains(ModFlags::TRAP);
-    let hits = is_attack || ["Damage", "Hit", "Projectile"].iter().any(|ty| eff.has_skill_type(ty)) || eff.has_base_flag("hit");
     if !is_triggered && !totem && !mine && !trap {
         if is_attack {
             out.push("AttackedRecently");
@@ -6128,6 +6163,9 @@ fn apply_weapon_damage_to_spell(
         for (base, extra) in bases.into_iter().zip(added) {
             *base += extra;
         }
+        for (listed, extra) in sk.blade_added.iter_mut().flatten().zip(added) {
+            *listed += extra / sk.damage_effectiveness.max(1e-9);
+        }
     }
     let Some(main) = weapon else {
         return;
@@ -6143,6 +6181,16 @@ fn apply_weapon_damage_to_spell(
         let effectiveness = sk.damage_effectiveness;
         let added = |amount: f64| (amount * share).floor() * effectiveness;
         sk.energy_blade_shares[index] = share;
+        let of_blade = [
+            [w.phys_min, w.phys_max],
+            [w.lightning_min, w.lightning_max],
+            [w.cold_min, w.cold_max],
+            [w.fire_min, w.fire_max],
+            [w.chaos_min, w.chaos_max],
+        ];
+        for (added, own) in sk.blade_added.iter_mut().flatten().zip(of_blade.into_iter().flatten()) {
+            *added += (own * share).floor();
+        }
         sk.base_phys_min += added(w.phys_min);
         sk.base_phys_max += added(w.phys_max);
         sk.base_fire_min += added(w.fire_min);
@@ -6216,7 +6264,17 @@ mod curse_tests {
 
 #[cfg(test)]
 mod tests {
-    use super::EmpoweringWarcry;
+    use super::{finalize_weapon, EmpoweringWarcry, LocalWeaponAccum};
+    use redux_core::{Game, Item};
+    use redux_data::ItemBaseDef;
+
+    #[test]
+    fn weapon_damage_is_scaled_before_quality() {
+        let base = ItemBaseDef { phys_min: Some(74.0), phys_max: Some(155.0), attack_rate: Some(1.3), ..Default::default() };
+        let item = Item { quality: 20, ..Default::default() };
+        let rolled = LocalWeaponAccum { phys_max: 70.0, phys_inc: 165.0, ..Default::default() };
+        assert_eq!(finalize_weapon(Game::Poe1, &item, Some(&base), &rolled).phys_max, 716.0);
+    }
 
     #[test]
     fn a_buff_shortens_the_cooldown_of_a_warcry_that_other_skills_use() {

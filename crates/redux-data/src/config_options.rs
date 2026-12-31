@@ -29,6 +29,7 @@ pub struct ConfigOptionIndex {
     pub choices: FxHashMap<String, Vec<(String, ConfigEffect)>>,
     pub default_on: Vec<String>,
     pub default_values: Vec<(String, f64)>,
+    pub default_choices: Vec<(String, String)>,
 }
 
 impl ConfigOptionIndex {
@@ -50,6 +51,9 @@ impl ConfigOptionIndex {
             if header.contains("type = \"list\"") {
                 let choices = list_effects(rest);
                 if !choices.is_empty() {
+                    if let Some(value) = default_choice(rest) {
+                        out.default_choices.push((var.to_string(), value));
+                    }
                     out.choices.insert(var.to_string(), choices);
                 }
                 continue;
@@ -94,7 +98,7 @@ fn list_effects(block: &str) -> Vec<(String, ConfigEffect)> {
     let Some((list, body)) = block.split_once("apply = function(") else {
         return Vec::new();
     };
-    let values: Vec<String> = list.split("{val=").skip(1).filter_map(first_value).collect();
+    let values = list_values(list);
     let mut out = Vec::new();
     let mut chosen: Vec<String> = Vec::new();
     let mut depth = 0usize;
@@ -114,6 +118,17 @@ fn list_effects(block: &str) -> Vec<(String, ConfigEffect)> {
         }
     }
     out
+}
+
+fn list_values(list: &str) -> Vec<String> {
+    list.split("{val=").skip(1).filter_map(first_value).collect()
+}
+
+fn default_choice(block: &str) -> Option<String> {
+    let (list, _) = block.split_once("apply = function(")?;
+    let (_, place) = list.split_once("defaultIndex")?;
+    let place = leading_number(place.trim_start_matches([' ', '=']))? as usize;
+    list_values(list).into_iter().nth(place.checked_sub(1)?)
 }
 
 fn first_value(text: &str) -> Option<String> {

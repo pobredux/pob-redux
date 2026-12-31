@@ -520,9 +520,19 @@ impl ReduxEngine {
             .ok_or_else(|| Error::Backend("the calculation recorded no state".into()))
     }
 
+    pub(crate) fn condition_named(&self, name: &str) -> Option<redux_mods::CondId> {
+        self.parser.cond_id(name)
+    }
+
     #[cfg(test)]
     pub(crate) fn is_named_multiplier(&self, name: &str) -> bool {
         self.parser.named_multiplier(name).is_some()
+    }
+
+    /// Every number of the open build that has a name for the sidebar only, not ready to be compared.
+    pub(crate) fn sidebar_numbers(&self) -> Result<Shown> {
+        let view = self.sidebar_view()?;
+        Shown::new(&view.base, &view.out, &view.outputs, &self.parser, 0).ok_or_else(|| Error::Backend("the calculation recorded no state".into()))
     }
 
     /// The open build, ready to be compared with a changed one.

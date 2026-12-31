@@ -413,7 +413,8 @@ impl LinkTrigger {
             },
             "TempestShield" => LinkKind::CooldownOnly,
             "SupportBluntWeaponShockwave" | "TriggeredSupportVoidShockwave" => LinkKind::LinkedMelee,
-            "RaiseSpiders" => LinkKind::AnyHit,
+            "RaiseSpiders" if group.source.as_deref().is_some_and(|source| source.starts_with("Item:")) => LinkKind::AnyHit,
+            "RaiseSpiders" => LinkKind::CooldownOnly,
             id if JUDGEMENTS.contains(&id) => LinkKind::QueensDemand,
             "Combust" => LinkKind::Exerted(CryTrigger::Combust),
             id if event_of_skill(id, ctx, &parser.conds).is_some() => {

@@ -1,4 +1,4 @@
-use redux_calc::CalcedBase;
+use redux_calc::{CalcedBase, SkillInput};
 use redux_core::{calcs_show_minion, calcs_tab, Build, CalcsTab, Error, Game, Result};
 use redux_data::CalcSource;
 use redux_mods::store::SKILL_SOURCES;
@@ -187,15 +187,15 @@ fn shown_rows(table: &Value) -> Option<Vec<ShownRow>> {
 }
 
 /// The engine numbers passives and jewels it reads a second time from these starts, and the ranges overlap.
-const PASSIVE_STARTS: [u32; 4] = [200_000, 205_000, 210_000, 250_000];
-const JEWEL_STARTS: [u32; 2] = [260_000, 270_000];
+const PASSIVE_STARTS: [u32; 3] = [200_000, 205_000, 210_000];
+const JEWEL_START: u32 = 270_000;
 
 fn leads_to(source: u32, origin: Origin) -> bool {
     match (source, origin) {
         (1..100_000, _) => origin == Origin::Tree(source),
         (100_000..200_000, _) => origin == Origin::Item(source % 50_000),
         (200_000..300_000, Origin::Tree(node)) => PASSIVE_STARTS.iter().any(|start| start + node == source),
-        (200_000..300_000, Origin::Item(item)) => JEWEL_STARTS.iter().any(|start| start + item == source),
+        (200_000..300_000, Origin::Item(item)) => JEWEL_START + item == source,
         (200_000..300_000, _) => false,
         (300_000..450_000 | 500_000..550_000, _) => origin == Origin::Skill,
         _ => origin == Origin::Other,
@@ -206,7 +206,7 @@ fn is_item(source: u32) -> bool {
     (100_000..200_000).contains(&source)
 }
 
-fn is_skill(source: u32) -> bool {
+pub(super) fn is_skill(source: u32) -> bool {
     (300_000..450_000).contains(&source)
 }
 
@@ -223,7 +223,7 @@ pub(super) struct Lists<'a> {
 }
 
 /// How PoB looks up modifiers for damage over time.
-fn over_time(hit: &EvalContext, cfg: &str) -> Option<EvalContext> {
+fn over_time(hit: &EvalContext, cfg: &str, skill: &SkillInput) -> Option<EvalContext> {
     let weapons = ModFlags::from_bits_truncate(0x000F_7FFF_0000) | ModFlags::WEAPON;
     let mut own = hit.clone();
     own.keyword_flags.remove(KeywordFlags::HIT);
@@ -250,13 +250,23 @@ fn over_time(hit: &EvalContext, cfg: &str) -> Option<EvalContext> {
         _ => return None,
     };
     own.flags = if cfg == "decay" { ModFlags::DOT } else { hit.flags | ModFlags::DOT };
+    let applies = [
+        (ModFlags::AREA, skill.dot_is_area),
+        (ModFlags::PROJECTILE, skill.dot_is_projectile),
+        (ModFlags::SPELL, skill.spell_damage_applies_to_dot),
+        (ModFlags::ATTACK, false),
+        (ModFlags::HIT, false),
+    ];
+    for (flag, _) in applies.into_iter().filter(|(_, applies)| !applies) {
+        own.flags.remove(flag);
+    }
     Some(own)
 }
 
 impl Lists<'_> {
     /// `None` when the engine does not read one of the modifiers.
-    fn rows(&self, source: &CalcSource) -> Option<Vec<Row>> {
-        if source.actor.is_some() {
+    pub(super) fn rows(&self, source: &CalcSource) -> Option<Vec<Row>> {
+        if source.actor.as_deref().is_some_and(|actor| actor != "player" || self.of_minion) {
             return None;
         }
         let of_skill = source.cfg.is_some();
@@ -273,7 +283,7 @@ impl Lists<'_> {
         } else {
             (reading_context(self.actor, of_skill)?, &self.actor.inherent)
         };
-        let over_time = if matches!(cfg, "" | "skill" | "weapon1" | "weapon2") { None } else { Some(over_time(context, cfg)?) };
+        let over_time = if matches!(cfg, "" | "skill" | "weapon1" | "weapon2") { None } else { Some(over_time(context, cfg, &self.base.skill)?) };
         let context = over_time.as_ref().unwrap_or(context);
         if source.enemy {
             return Some(enemy_rows(self, &source.mod_names, types, context));
@@ -300,7 +310,8 @@ impl Lists<'_> {
                     }
                 });
                 let mut has_inherent = false;
-                for bonus in bonuses {
+                // A bonus of hits is not told apart from one of damage over time.
+                for bonus in bonuses.iter().filter(|_| over_time.is_none()) {
                     if bonus.stat == stat && bonus.ty == ty && (of_skill || bonus.scope == BonusScope::Character) {
                         has_inherent = true;
                         add(bonus.value, 0);

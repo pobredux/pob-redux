@@ -239,8 +239,16 @@ pub fn uncalculated_mercenary(build: &Build, skills: &SkillDatabase) -> Option<&
     None
 }
 
+pub(crate) fn is_called(build: &Build) -> bool {
+    called_by(build).is_some()
+}
+
 fn calling_gem(build: &Build) -> Option<&Gem> {
     build.mercenary_groups.as_ref()?;
+    called_by(build)
+}
+
+fn called_by(build: &Build) -> Option<&Gem> {
     let groups = build.active_skill_set_ref()?.groups.iter().filter(|group| group.enabled);
     groups.flat_map(|group| &group.gems).find(|gem| gem.enabled && gem.skill_id == "CallMercenary")
 }

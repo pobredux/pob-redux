@@ -471,3 +471,67 @@ fn an_empowered_attack_does_not_raise_the_stun_threshold_of_the_character() {
         assert_eq!(threshold(&[line]), Some(plain));
     }
 }
+
+#[test]
+fn an_aura_that_only_affects_you_leaves_enemies_alone() {
+    let attack = gem("Cleave", "Cleave", 0);
+    let with_pride = [attack.as_str(), &gem("Pride", "Pride", 0)].concat();
+    let damage = |lines: &[&str], gems: &str| mace_attack(POE1, lines, gems).outputs()?.get("AverageDamage");
+    let line = "Auras from your Skills can only affect you";
+    let Some(plain) = damage(&[], &attack) else { return };
+    assert!(damage(&[], &with_pride) > Some(plain * 1.05));
+    assert_eq!(damage(&[line], &with_pride), Some(plain));
+}
+
+#[test]
+fn a_mercenary_who_was_not_called_takes_no_damage_for_you() {
+    let lines = ["If your Mercenary's Life is higher than your own, 20% of Damage from Hits is taken from your Mercenary's Life before you", "+500 to maximum Life"];
+    let pool = |lines: &[&str]| Sample { game: POE1, lines, ..Default::default() }.outputs()?.get("PhysicalMaximumHitTaken");
+    assert_eq!(pool(&lines), pool(&lines[1..]));
+}
+
+#[test]
+fn guaranteed_scorch_grows_with_more_effect() {
+    let base = "Drops Scorched Ground while moving, lasting 10 seconds";
+    let config = r#"<Input name="conditionEnemyOnScorchedGround" boolean="true"/>"#;
+    let lines = [base, "Non-Damaging Elemental Ailments you inflict have 100% more Effect"];
+    let scorch = |lines: &[&str]| Sample { game: POE1, lines, config, ..Default::default() }.outputs()?.get("StepEnemyScorch");
+    assert_eq!((scorch(&lines[..1]), scorch(&lines)), (Some(10.0), Some(20.0)));
+}
+
+#[test]
+fn less_damage_and_less_elemental_damage_round_apart() {
+    let lines = ["Nearby Enemies deal 4% less Damage", "Nearby Enemies deal 8% less Elemental Damage"];
+    let damage = |lines: &[&str]| Sample { game: POE1, lines, ..Default::default() }.outputs()?.get("FireEnemyDamage");
+    let Some(plain) = damage(&[]) else { return };
+    let less = damage(&lines).unwrap();
+    assert!((less / plain - 0.96 * 0.92).abs() < 1e-9, "{less} of {plain}");
+}
+
+#[test]
+fn a_line_about_totems_does_not_move_the_character() {
+    let gems = gem("FlameTotem", "FlameTotem", 0);
+    let shown = |lines: &[&str]| Sample { game: POE1, lines, gems: &gems, ..Default::default() }.outputs();
+    let Some(plain) = shown(&[]) else { return };
+    let moved = shown(&["Totems have 100% increased Movement Speed"]).unwrap();
+    assert!(plain.get("AverageDamage") > Some(0.0));
+    assert_eq!(moved.get("MovementSpeedMod"), plain.get("MovementSpeedMod"));
+}
+
+#[test]
+fn skills_used_through_totems_give_no_mana_on_kill() {
+    let lines = ["Gain 20 Mana per Enemy Killed"];
+    let gained = |gems: &str| Sample { game: POE1, lines: &lines, gems, ..Default::default() }.outputs()?.get("ManaOnKill");
+    let Some(own) = gained(&gem("Fireball", "Fireball", 0)) else { return };
+    assert_eq!((own, gained(&gem("FlameTotem", "FlameTotem", 0))), (20.0, Some(0.0)));
+}
+
+#[test]
+fn an_arrow_that_only_poisons_keeps_its_damage_range() {
+    let burst = r#"><StatSetIndex grantedEffect="PoisonBurstArrowPlayer" index="2"/></Gem>"#;
+    let gems = gem("PoisonBurstArrow", "PoisonBurstArrowPlayer", 0).replace("/>", burst);
+    let bow = "<Item id=\"2\">Rarity: RARE\nTest Song\nCrude Bow\nItem Level: 80\nImplicits: 0\n</Item>";
+    let Some(outputs) = (Sample { items: bow, slots: MAIN_HAND, gems: &gems, ..Default::default() }).outputs() else { return };
+    assert_eq!(outputs.get("AverageHit"), Some(0.0));
+    assert!(outputs.get("MainHand.TotalMax") > Some(0.0));
+}

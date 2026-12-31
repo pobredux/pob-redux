@@ -110,7 +110,9 @@ impl AllyLives {
         }
         let [nearest, rejuvenation] = [Ally::Totems, Ally::VaalRejuvenationTotem].map(|ally| ally as usize);
         lives.life[nearest] = lives.life[nearest].max(lives.life[rejuvenation]);
-        lives.life[Ally::Mercenary as usize] = mercenary_life(build, tree, skills);
+        if crate::mercenary::is_called(build) {
+            lives.life[Ally::Mercenary as usize] = mercenary_life(build, tree, skills);
+        }
         for (life, chosen) in lives.life.iter_mut().zip(configured) {
             *life = chosen.unwrap_or(*life);
         }

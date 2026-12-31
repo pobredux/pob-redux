@@ -281,6 +281,7 @@ fn level(row: &Fields) -> SkillLevelDef {
         mana_cost: cost_of("Mana"),
         life_cost: cost_of("Life"),
         mana_cost_per_minute: cost_of("ManaPerMinute"),
+        costs: crate::skills::COSTS.map(|name| cost_of(name).unwrap_or(0.0)),
         has_cost: cost.is_some(),
     }
 }

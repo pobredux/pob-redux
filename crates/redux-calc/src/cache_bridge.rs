@@ -241,6 +241,7 @@ pub fn ingest_config_options(parser: &mut ModParser, options: &ConfigOptionIndex
     }
     parser.config_default_on = options.default_on.clone();
     parser.config_default_values = options.default_values.clone();
+    parser.config_default_choices = options.default_choices.clone();
 }
 
 fn first_true_tags(ids: &[CondId], neg: bool) -> Vec<SmallVec<[ModTag; 2]>> {

@@ -97,6 +97,7 @@ pub struct ModParser {
     pub config_choices: FxHashMap<String, Vec<(String, ConfigTarget)>>,
     pub config_default_on: Vec<String>,
     pub config_default_values: Vec<(String, f64)>,
+    pub config_default_choices: Vec<(String, String)>,
     pub item_tests: Vec<ItemTest>,
     pub gem_properties: Vec<GemProperty>,
     pub skill_type_conds: FxHashMap<String, CondId>,
@@ -158,6 +159,7 @@ const EXTRA_STATS: &[&str] = &[
     "Mysticism",
     "MysticismEffect",
     "Multiplier:BrineCharge",
+    "Multiplier:GraspingVinesCount",
     "ParryDebuffMagnitude",
     "ElementalEquilibrium",
     "PierceAllTargets",
@@ -193,6 +195,7 @@ impl ModParser {
             config_choices: FxHashMap::default(),
             config_default_on: Vec::new(),
             config_default_values: Vec::new(),
+            config_default_choices: Vec::new(),
             item_tests: Vec::new(),
             gem_properties: Vec::new(),
             skill_type_conds: FxHashMap::default(),
@@ -942,7 +945,8 @@ impl ModParser {
             "SlowEffectOnSelf" => out.push(s.slow_effect_on_self),
             "PhysicalDamageReductionWhenHit" => out.push(s.phys_reduction_when_hit),
             "DamageReductionMax" => out.push(s.damage_reduction_max),
-            "EnemyCritChance" | "Enemy:CritChance" => out.push(s.enemy_crit_inc),
+            "EnemyCritChance" => out.push(s.enemy_crit_inc),
+            "Enemy:CritChance" => out.push(s.enemy_own_crit_inc),
             "MissingManaBeforeEnemyHit" => out.push(s.missing_mana_before_hit),
             "WardAvoidBreakChance" => out.push(s.ward_keep),
             "WardBypass" => out.push(s.ward_bypass),
@@ -1003,6 +1007,7 @@ impl ModParser {
             "ScorchCanStack" => out.push(s.scorch_can_stack),
             "ScorchingSkitterbot" => out.push(s.scorching_skitterbot),
             "EnemyScorchEffect" => out.push(s.enemy_scorch_effect),
+            "EnemyBrittleEffect" => out.push(s.enemy_brittle_effect),
             "ScorchOverride" => out.push(s.scorch_override),
             "ScorchBase" => out.push(s.scorch_base),
             "BrittleBase" => out.push(s.brittle_base),
@@ -1101,6 +1106,7 @@ impl ModParser {
             "MaximumValour" => out.push(s.maximum_valour),
             "AdditionalCooldownUses" => out.push(s.additional_cooldown_uses),
             "ExtraExertedAttacks" => out.push(s.extra_exerted_attacks),
+            "FireAreaSkillsAreDetonators" => out.push(s.fire_areas_detonate),
             "Multiplier:ConsumedFrenzyChargeEffect" => out.push(s.consumed_frenzy_charge_effect),
             "Multiplier:ConsumedPowerChargeEffect" => out.push(s.consumed_power_charge_effect),
             "AttackCritIsEqualToParentMainHand" => out.push(s.attack_crit_from_summoner),
@@ -1154,6 +1160,7 @@ impl ModParser {
             "Enemy:TemporalChainsActionSpeed" => out.push(s.enemy_temporal_chains),
             "SlowMagnitude" => out.push(s.slow_magnitude),
             "Enemy:ActionSpeed" => out.push(s.enemy_action_speed),
+            "Enemy:MovementSpeed" => out.push(s.enemy_movement_speed),
             "HitsInvertChaosResChance" => out.push(s.invert_chaos_res_chance),
             "RemnantsAffectAllies" => out.push(s.remnants_only_allies),
             "RemnantsAlsoAffectAllies" => out.push(s.remnants_reach_allies),
@@ -1200,6 +1207,7 @@ impl ModParser {
             "MovementSpeedFromEvasion" => out.push(s.speed_from_evasion),
             "EnergyShieldIncreasedByUncappedColdRes" => out.push(s.es_by_uncapped_cold),
             "EnergyShieldIncreasedByOvercappedColdRes" => out.push(s.es_by_overcapped_cold),
+            "EnergyShieldIncreasedByChanceToBlockSpellDamage" => out.push(s.es_inc_by_spell_block),
             "EnergyShieldIncreasedByChaosResistance" => out.push(s.es_by_chaos),
             "ArmourIncreasedByUncappedFireRes" => out.push(s.armour_by_uncapped_fire),
             "EvasionRatingIncreasedByUncappedColdRes" => out.push(s.evasion_by_uncapped_cold),
@@ -2481,7 +2489,6 @@ impl ModParser {
         self.register_one("#% increased life recovery from flasks", m(s.flask_life_recovery, ModType::Inc, arg0));
         self.register_one("#% increased mana recovery from flasks", m(s.flask_mana_recovery, ModType::Inc, arg0));
         self.register_one("#% increased flask charges gained", m(s.flask_charges_gained, ModType::Inc, arg0));
-        self.register_one("#% increased life flask charges gained", m(s.flask_charges_gained, ModType::Inc, arg0));
         self.register_one(
             "every # seconds, recover # life for every # life recovery per second from regeneration",
             m(s.life_recovery_per_regen, ModType::Base, ValueRef::PerSecondFromEach { amount: 1, each: 2, seconds: 0 }),
