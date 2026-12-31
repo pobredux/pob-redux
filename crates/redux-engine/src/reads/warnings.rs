@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use rayon::prelude::*;
 use redux_core::{Build, Result};
+use redux_data::GrantedEffectDef;
 
 use super::sidebar::Panel;
 use super::skills::{Groups, ShownGroup};
@@ -16,6 +17,8 @@ struct Cost {
     skill: String,
     life: f64,
     mana: f64,
+    /// A skill that reserves a share of the pool pays its cost with that share.
+    reserves_share: bool,
 }
 
 impl Panel<'_> {
@@ -34,19 +37,19 @@ impl Read<'_> {
         let is_used = |own: &&ShownGroup| own.index == groups.main || own.group.enabled && self.is_slot_active(build, own.group);
         let is_bare_attack = |own: &ShownGroup| own.group.source.as_deref() == Some("Default Attack") && own.gems.len() == 1 && !own.group.include_in_full_dps;
         let used = groups.list.iter().filter(is_used).filter(|own| own.index == groups.main || !is_bare_attack(own));
-        let skills: Vec<(usize, usize, String)> = used
-            .flat_map(|own| own.skills.iter().enumerate().map(|(place, skill)| (own.index, place, effects.get(&skill.effect).map_or_else(String::new, |effect| effect.name.clone()))))
-            .collect();
+        let of_group = |own: &ShownGroup| -> Vec<_> { own.skills.iter().enumerate().map(|(place, skill)| (own.index, place, effects.get(&skill.effect))).collect() };
+        let skills: Vec<_> = used.flat_map(of_group).collect();
         let set = build.active_skill_set_ref().map(|set| set.id);
         self.engine.with_calc_threads(|| {
-            let one = |(group, place, skill): (usize, usize, String)| {
+            let one = |(group, place, effect): (usize, usize, Option<&GrantedEffectDef>)| {
                 let mut chosen = build.clone();
                 chosen.main_socket_group = group as u32 + 1;
                 if let Some(own) = chosen.skill_sets.iter_mut().find(|own| Some(own.id) == set).and_then(|own| own.groups.get_mut(group)) {
                     own.main_active_skill = place as u32 + 1;
                 }
                 let out = self.engine.calculate_build(&chosen);
-                Cost { skill, life: out.life_cost, mana: out.mana_cost }
+                let reserves_share = effect.is_some_and(|effect| effect.levels.values().any(|row| row.mana_reservation_percent.or(row.life_reservation_percent).is_some()));
+                Cost { skill: effect.map_or_else(String::new, |effect| effect.name.clone()), life: out.life_cost, mana: out.mana_cost, reserves_share }
             };
             skills.into_par_iter().map(one).collect()
         })
@@ -57,10 +60,16 @@ impl Read<'_> {
         let mut out = Vec::new();
         for (pool, cost) in [("Life", (|own: &Cost| own.life) as fn(&Cost) -> f64), ("Mana", |own| own.mana)] {
             let left = panel.left_to_pay(pool);
-            let short: Vec<&str> = costs.iter().filter(|own| cost(own) > left).map(|own| own.skill.as_str()).collect();
+            let short: Vec<&str> = costs.iter().filter(|own| cost(own) > left && !own.reserves_share).map(|own| own.skill.as_str()).collect();
             if !short.is_empty() {
                 let pool = if pool == "Mana" && panel.shields_mana() { "Energy Shield and Mana" } else { pool };
                 out.push(format!("You do not have enough {pool} to use: {}", short.join(", ")));
+            }
+        }
+        for (pool, share) in [("life", "LifeUnreservedPercent"), ("Mana", "ManaUnreservedPercent")] {
+            if !self.is_poe2() && panel.value(false, share) < 0.0 && !costs.is_empty() {
+                let all: Vec<&str> = costs.iter().map(|own| own.skill.as_str()).collect();
+                out.push(format!("You do not have enough Unreserved {pool}% to use: {}", all.join(", ")));
             }
         }
         Ok(out)

@@ -693,7 +693,9 @@ impl<'a> Check<'a> {
                 &["set_gem_levels", "set_level"];
         }
         let mut wasted = Vec::new();
-        for (slot, item) in self.build.equipped_items().into_iter().map(|(slot, item)| (super::skills::used_slot(slot), item)) {
+        let disabled = redux_calc::disabled_slots(self.build);
+        let slots = self.build.active_item_set_ref().into_iter().flat_map(|set| &set.slots).filter(|(slot, _)| !disabled.contains(slot));
+        for (slot, item) in slots.filter_map(|(slot, id)| Some((slot.as_str(), self.build.items.get(id)?))) {
             if matches!(item.rarity, ItemRarity::Unique | ItemRarity::Relic) || self.keys.giants_blood && matches!(slot, "Weapon 1" | "Weapon 2") {
                 continue;
             }

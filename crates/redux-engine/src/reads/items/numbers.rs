@@ -39,6 +39,15 @@ impl<'a> Numbers<'a> {
         Self { engine, view, used_up }
     }
 
+    /// The part of a "taken as" stat that counts for hits only.
+    pub fn for_hits(&self, name: &str) -> f64 {
+        let parser = self.engine.parser();
+        let store = self.view.base.mod_db.overlay(&[]);
+        let stats = parser.resolve_pob_stat(name, None);
+        let on_hits = stats.iter().filter_map(|&stat| parser.from_hits_only(stat));
+        on_hits.map(|stat| store.sum(ModType::Base, stat, self.context(), &mut redux_mods::NoopBreakdown)).sum()
+    }
+
     fn shared(&self, kind: ModType, name: &str) -> Shared<'_> {
         let store = self.view.base.mod_db.overlay(&[]);
         let mut own = Shared { used_up: &self.used_up, sum: 0.0, product: 1.0 };

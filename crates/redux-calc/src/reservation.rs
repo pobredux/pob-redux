@@ -169,8 +169,9 @@ pub fn skill_reservations(
                 .product();
             let multiplier = (multiplier * 10_000.0).floor() / 10_000.0;
 
-            let summoned = gem.skill_minion.as_deref().and_then(|id| skills.minions.get(id));
             let (companion, spectre) = (eff.name.starts_with("Companion:"), eff.name.starts_with("Spectre:"));
+            let first = build.spectres.first().filter(|_| spectre);
+            let summoned = gem.skill_minion.as_ref().or(first).and_then(|id| skills.minions.get(id));
             let free = granted_free
                 || scope.flag(&mod_db, names.no_base)
                 || follows_legacy && eff.has_skill_type("Banner")

@@ -147,9 +147,10 @@ impl Profile {
 
         let chaos_immune = holds("Chaos Inoculation");
         let taken_as = |from: usize, to: &str, on_hit: bool| {
-            let mut own = base(&format!("{}DamageTakenAs{to}", ELEMENTS[from]));
+            let past_hits = |name: &str| base(name) - numbers.for_hits(name);
+            let mut own = past_hits(&format!("{}DamageTakenAs{to}", ELEMENTS[from]));
             if from != CHAOS {
-                own += base(&format!("ElementalDamageTakenAs{to}"));
+                own += past_hits(&format!("ElementalDamageTakenAs{to}"));
             }
             if on_hit { stat(&format!("Step{}TakenAs{to}", ELEMENTS[from])) * 100.0 } else { own }
         };
