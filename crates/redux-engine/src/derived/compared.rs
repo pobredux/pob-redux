@@ -473,19 +473,16 @@ fn whole(value: f64) -> f64 {
 }
 
 fn defences(c: &mut Compared, read: &Character, game: Game, out: &CalcOutput) {
-    let kinds = ["Melee", "Projectile", "Spell", "SpellProjectile"];
-    let splits = kinds.iter().any(|kind| {
-        ["EvadeChance", "Evasion"].iter().any(|part| {
-            let name = format!("{kind}{part}");
-            read.scale(&[&name]) != 1.0 || read.base(&name) != 0.0
-        })
-    });
-    if !splits && !read.flag("AlwaysEvade") {
-        for name in ["MeleeEvadeChance", "ProjectileEvadeChance", "SpellEvadeChance", "SpellProjectileEvadeChance"] {
-            c.put(name, whole(out.evade_chance));
-        }
-        c.none.push("splitEvade");
-        c.flag("noSplitEvade", out.evade_chance > 0.0);
+    let against = ["StepMeleeEvade", "StepProjectileEvade", "StepSpellEvade", "StepSpellProjectileEvade"];
+    let against = against.map(|name| whole(read.known.get(name).unwrap_or(0.0) * 100.0));
+    for (name, chance) in ["MeleeEvadeChance", "ProjectileEvadeChance", "SpellEvadeChance", "SpellProjectileEvadeChance"].into_iter().zip(against) {
+        c.put(name, chance);
+    }
+    let [melee, others @ ..] = against;
+    let splits = if game == Game::Poe1 { others[0] != melee } else { others.iter().all(|&other| other != melee) };
+    if !read.flag("AlwaysEvade") {
+        c.flag("splitEvade", splits);
+        c.flag("noSplitEvade", !splits && out.evade_chance > 0.0);
     }
     c.flag("ChaosInoculation", read.flag("ChaosInoculation"));
     if let Some(&reduction) = c.values.get("PhysicalDamageReduction") {

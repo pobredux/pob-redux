@@ -1892,17 +1892,37 @@ fn calculate_hand<B: BreakdownSink>(
         .clamp(0.0, 90.0)
         / 100.0;
 
-    let evade_frac = if store.flag(s.cannot_evade, &ctx) || base.enemy.unevadable {
+    let evasion_against = s.evasion_against.map(|stat| {
+        let scale = (1.0 + store.sum(ModType::Inc, stat, &ctx, sink) / 100.0).max(0.0) * store.more(stat, &ctx, sink);
+        if scale == 1.0 { evasion } else { (evasion * scale).round().max(0.0) }
+    });
+    let mut evades = |evasion: f64, own: &[StatId]| if store.flag(s.cannot_evade, &ctx) || base.enemy.unevadable {
         0.0
     } else if store.flag(s.always_evade, &ctx) {
         1.0
     } else {
         let chance = r.evade_chance(evasion, enemy_accuracy) + store.sum(ModType::Base, s.evade_chance, &ctx, sink) / 100.0;
-        let scale = (1.0 + store.sum(ModType::Inc, s.evade_chance, &ctx, sink) / 100.0) * store.more(s.evade_chance, &ctx, sink);
+        let mut increased = store.sum(ModType::Inc, s.evade_chance, &ctx, sink);
+        let mut more = store.more(s.evade_chance, &ctx, sink);
+        for &stat in own {
+            increased += store.sum(ModType::Inc, stat, &ctx, sink);
+            more *= store.more(stat, &ctx, sink);
+        }
+        let scale = (1.0 + increased / 100.0) * more;
         let cap = Some(store.highest(s.evade_chance_cap, &ctx)).filter(|cap| *cap > 0.0).map_or(0.95, |cap| cap / 100.0);
         let chance = (chance * scale).clamp(0.0, cap);
         if store.flag(s.evade_unlucky, &ctx) { chance * chance } else { chance }
     };
+    let evade_frac = evades(evasion, &[]);
+    let [melee, projectile, spell, spell_projectile] = s.evade_chance_against;
+    let evade_against = [
+        evades(evasion_against[0], &[melee]),
+        evades(evasion_against[1], &[projectile]),
+        evades(evasion_against[2], &[spell]),
+        evades(evasion_against[3], &[projectile, spell_projectile]),
+    ];
+    let spells_evaded = f64::from(base.game == Game::Poe2);
+    let evade_kinds = [evade_against[0], evade_against[1], evade_against[2] * spells_evaded, evade_against[3] * spells_evaded, 0.0];
     let base_spell_block = if base.game == Game::Poe2 {
         let mult = (1.0 + store.sum(ModType::Inc, s.block_chance, &ctx, sink) / 100.0) * store.more(s.block_chance, &ctx, sink);
         let cap = block_cap + store.sum(ModType::Base, s.spell_block_chance_max, &ctx, sink);
@@ -2177,11 +2197,8 @@ fn calculate_hand<B: BreakdownSink>(
         row.iter_mut().for_each(|share| *share /= 100.0);
     }
 
-    let avg_evade_not_hit = match base.game {
-        Game::Poe1 => evade_frac * hit_mix.attacks(),
-        Game::Poe2 => evade_frac * (1.0 - hit_mix.untyped),
-    };
-    let avg_evade_not_hit = worst_rolls(avg_evade_not_hit * 100.0, worst_of) / 100.0;
+    let avg_evade_raw = hit_mix.blend(evade_kinds);
+    let avg_evade_not_hit = worst_rolls(avg_evade_raw * 100.0, worst_of) / 100.0;
     let enemy_crit_inc = store.sum(ModType::Inc, s.enemy_crit_inc, &ctx, sink);
     let enemy_crit_chance =
         (base.enemy.crit_chance * (1.0 + enemy_crit_inc / 100.0) * (1.0 - avg_evade_not_hit)).clamp(0.0, 100.0);
@@ -2560,24 +2577,13 @@ fn calculate_hand<B: BreakdownSink>(
         .clamp(0.0, 75.0)
         / 100.0;
     let avoid_projectile = if typed_avoidance { 0.0 } else { avoid_projectiles / 100.0 };
-    let spell_evade = if base.game == Game::Poe2 { evade_frac } else { 0.0 };
     let [atk_dodge, spl_dodge] = [atk_dodge, spl_dodge].map(|dodge| if base.enemy.undodgeable { 0.0 } else { dodge });
-    let attack_through = (1.0 - evade_frac) * (1.0 - atk_dodge);
-    let spell_through = (1.0 - spell_evade) * (1.0 - spl_dodge);
-    let through = [
-        attack_through,
-        attack_through * (1.0 - avoid_projectile),
-        spell_through,
-        spell_through * (1.0 - avoid_projectile),
-        1.0,
-    ];
-    let blocked = hit_mix.blend([
-        attack_through * block_kinds[0],
-        attack_through * block_kinds[1],
-        spell_through * block_kinds[2],
-        spell_through * block_kinds[3],
-        block_kinds[4],
-    ]) / 100.0;
+    let dodge_kinds = [atk_dodge, atk_dodge, spl_dodge, spl_dodge, 0.0];
+    let not_evaded: [f64; 5] = std::array::from_fn(|kind| (1.0 - evade_kinds[kind]) * (1.0 - dodge_kinds[kind]));
+    let mut through = not_evaded;
+    through[1] *= 1.0 - avoid_projectile;
+    through[3] *= 1.0 - avoid_projectile;
+    let blocked = hit_mix.blend(std::array::from_fn(|kind| not_evaded[kind] * block_kinds[kind])) / 100.0;
     let enemy_slow = {
         let mut slow_mult = 1.0;
         store.for_each_matching(s.slow_magnitude, ModType::Inc, &ctx, |value, source| {
@@ -5856,7 +5862,13 @@ fn calculate_hand<B: BreakdownSink>(
                 ("enemySkillTime", enemy_skill_time),
                 ("StepEnemyAccuracy", enemy_accuracy),
                 ("StepBlockBase", base_shield_blk + block_from_mana),
-                ("StepEvade", evade_frac),
+                ("StepEvade", avg_evade_raw / if base.game == Game::Poe1 { hit_mix.attacks() } else { 1.0 - hit_mix.untyped }.max(1e-9)),
+                ("StepMeleeEvasion", evasion_against[0]),
+                ("StepProjectileEvasion", evasion_against[1]),
+                ("StepMeleeEvade", evade_against[0]),
+                ("StepProjectileEvade", evade_against[1]),
+                ("StepSpellEvade", evade_against[2]),
+                ("StepSpellProjectileEvade", evade_against[3]),
                 ("StepAvoidProjectiles", avoid_projectile),
                 ("StepAvoidAll", avoid_all),
                 ("StepBlocked", avg_block_frac),
