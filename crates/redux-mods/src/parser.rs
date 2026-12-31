@@ -934,6 +934,7 @@ impl ModParser {
             "ScorchCanStack" => out.push(s.scorch_can_stack),
             "ScorchingSkitterbot" => out.push(s.scorching_skitterbot),
             "EnemyScorchEffect" => out.push(s.enemy_scorch_effect),
+            "EnemyBrittleEffect" => out.push(s.enemy_brittle_effect),
             "ScorchOverride" => out.push(s.scorch_override),
             "ScorchBase" => out.push(s.scorch_base),
             "BrittleBase" => out.push(s.brittle_base),

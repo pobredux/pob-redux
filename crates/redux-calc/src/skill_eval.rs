@@ -4575,7 +4575,7 @@ pub(crate) fn resolve_main_active_skill(
         corpse_damage: [0.0; 5],
         own_interval: 0.0,
         brand_base_freq,
-        never_repeats: typed_any(&["Instant", "Triggered", "Retaliation", "NonRepeatable"]),
+        never_repeats: typed_any(&["Instant", "Channel", "Triggered", "Retaliation", "NonRepeatable"]),
         is_shield_skill: main_eff.has_skill_type("ShieldSkill")
             || main_eff.has_base_flag("shieldAttack"),
         is_grenade: main_eff.has_skill_type("Grenade"),

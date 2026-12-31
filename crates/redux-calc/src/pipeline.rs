@@ -77,6 +77,14 @@ fn ailment_magnitude_mod<B: BreakdownSink>(
     (1.0 + inc / 100.0).max(0.0) * store.more(ailment, ctx, sink) * store.more(any, ctx, sink)
 }
 
+fn character_effect(store: &LayeredModStore, stat: StatId, ctx: &EvalContext) -> f64 {
+    let (mut inc, mut more) = (0.0, 1.0);
+    let own = |source: &u32| !SKILL_SOURCES.contains(source);
+    store.for_each_matching(stat, ModType::Inc, ctx, |value, source| inc += if own(&source) { value } else { 0.0 });
+    store.for_each_matching(stat, ModType::More, ctx, |value, source| more *= if own(&source) { 1.0 + value / 100.0 } else { 1.0 });
+    (1.0 + inc / 100.0) * more
+}
+
 fn enemy_chill_poe2<B: BreakdownSink>(
     base: &CalcedBase,
     store: &LayeredModStore,
@@ -2115,18 +2123,9 @@ fn calculate_hand<B: BreakdownSink>(
         [armour_fire_pct, armour_cold_pct, armour_light_pct].map(cap_applies);
     let malediction_less = if store.flag(s.enemy_malediction, &ctx) { 10.0 } else { 0.0 };
     let maddening_less = if store.flag(s.enemy_maddening_presence, &ctx) { 10.0 } else { 0.0 };
-    let character_sap_inc: f64 = {
-        let mut inc = 0.0;
-        store.for_each_matching(s.enemy_sap_effect, ModType::Inc, &ctx, |value, source| {
-            if !SKILL_SOURCES.contains(&source) {
-                inc += value;
-            }
-        });
-        inc
-    };
     let configured_sap = if ctx.condition(conds.enemy_sapped) { base.combat.enemy_sap_effect } else { 0.0 };
     let ground_sap = store.sum(ModType::Base, s.sap_base, &ctx, sink)
-        * (1.0 + character_sap_inc / 100.0);
+        * character_effect(&store, s.enemy_sap_effect, &ctx);
     let sap_lands = base.game == Game::Poe2 || !store.flag(s.enemy_elemental_ailment_immune, &ctx);
     let configured_sap = if sap_lands { configured_sap } else { 0.0 };
     let ground_sap = if sap_lands { ground_sap } else { 0.0 };
@@ -3090,7 +3089,7 @@ fn calculate_hand<B: BreakdownSink>(
         if B::RECORDS {
             sink.outputs([("StepCooldown", cooldown)]);
         }
-        let repeats = 1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0);
+        let repeats = if skill.never_repeats { 1.0 } else { 1.0 + store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0) };
         if store.override_val(s.cooldown_recovery, &ctx, sink) == Some(0.0) {
             raw_speed
         } else {
@@ -3674,7 +3673,13 @@ fn calculate_hand<B: BreakdownSink>(
                 }
             });
         }
-        1.0 + inc / 100.0
+        let mut more = 1.0;
+        store.for_each_matching(s.enemy_shock_effect, ModType::More, &unscoped, |value, source| {
+            if own_hit_shocks || !SKILL_SOURCES.contains(&source) {
+                more *= 1.0 + value / 100.0;
+            }
+        });
+        (1.0 + inc / 100.0) * more
     };
     let guaranteed_shock = if is_poe1_minion {
         base.combat.shocked_by_summoner
@@ -3782,7 +3787,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         1.0
     };
-    let repeat_count = store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0);
+    let repeat_count = if skill.never_repeats { 0.0 } else { store.sum(ModType::Base, s.repeat_count, &ctx, sink).max(0.0) };
     let repeats = base.combat.options.repeats;
     let repeat_avg_more = if repeat_count < 1.0 || repeats == RepeatMode::None {
         1.0
@@ -4116,14 +4121,7 @@ fn calculate_hand<B: BreakdownSink>(
     } else if is_poe1_minion {
         base.combat.scorched_by_summoner
     } else if base.game == Game::Poe1 {
-        let mut inc = 0.0;
-        store.for_each_matching(s.enemy_scorch_effect, ModType::Inc, &ailment_ctx, |value, source| {
-            if !SKILL_SOURCES.contains(&source) {
-                inc += value;
-            }
-        });
-        let effect = 1.0 + inc / 100.0;
-        let from_hits = store.largest_base(s.scorch_base, &ctx) * effect;
+        let from_hits = store.largest_base(s.scorch_base, &ctx) * character_effect(&store, s.enemy_scorch_effect, &ailment_ctx);
         let configured = if ctx.condition(conds.enemy_scorched) { base.combat.scorch_val } else { 0.0 };
         let stacks = if store.flag(s.scorch_can_stack, &ctx) { base.combat.scorch_stacks.clamp(1.0, 2.0) } else { 1.0 };
         from_hits
@@ -4299,7 +4297,10 @@ fn calculate_hand<B: BreakdownSink>(
     } else {
         0.0
     };
-    let brittle_base_crit = if ailments_cannot_land { 0.0 } else { store.largest_base(s.brittle_base, &ctx).max(base.combat.enemy_brittle_effect) };
+    let brittle_base_crit = if ailments_cannot_land { 0.0 } else {
+        let inflicted = store.largest_base(s.brittle_base, &ctx) * character_effect(&store, s.enemy_brittle_effect, &unscoped);
+        inflicted.max(base.combat.enemy_brittle_effect)
+    };
     let enemy_extra_crit = store.sum(ModType::Base, s.enemy_crit_chance_taken, &ctx, sink);
     let never_crit = resolute_technique || store.flag(s.never_crit, &ctx);
     let accuracy_check = if base.game == Game::Poe2 { accuracy_hit_chance } else { 1.0 };
