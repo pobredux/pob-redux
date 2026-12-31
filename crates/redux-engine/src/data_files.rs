@@ -14,6 +14,7 @@ use redux_data::describe::SkillTexts;
 use redux_data::gem_words::GemWords;
 use redux_data::line_uses::LineUses;
 use redux_data::monster_words::MonsterWords;
+use redux_data::sidebar_words::SidebarWords;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -74,6 +75,10 @@ impl WordsSource {
 
     pub fn skill_texts(&self) -> Result<SkillTexts> {
         self.read("skill_texts", SkillTexts::read_pob)
+    }
+
+    pub fn sidebar(&self) -> Result<SidebarWords> {
+        self.read("sidebar", SidebarWords::read_pob)
     }
 
     pub fn monsters(&self) -> Result<MonsterWords> {
@@ -282,6 +287,7 @@ impl EngineData {
             out.table("words/passive_mods", &words.passive_mods()?)?;
             out.table("words/line_uses", &words.line_uses()?)?;
             out.table("words/monsters", &words.monsters()?)?;
+            out.table("words/sidebar", &words.sidebar()?)?;
             out.table("words/gems", &words.gems()?)?;
             out.table("words/skill_texts", &words.skill_texts()?)?;
             out.table("words/clusters", &words.clusters()?)?;

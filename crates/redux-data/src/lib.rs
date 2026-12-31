@@ -20,6 +20,7 @@ pub mod runes;
 pub mod stored;
 mod affix_tags;
 pub mod schema;
+pub mod sidebar_words;
 pub mod skills;
 pub mod timeless;
 pub mod words;

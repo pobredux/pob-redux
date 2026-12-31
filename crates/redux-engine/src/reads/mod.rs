@@ -15,6 +15,7 @@ mod jewels;
 mod minions;
 mod node_reads;
 mod nodes;
+mod overview;
 mod path;
 mod planner;
 mod progress;
@@ -31,6 +32,7 @@ use redux_core::{Build, Error, Game, PassiveSpec, Result};
 use redux_data::describe::SkillTexts;
 use redux_data::line_uses::LineUses;
 use redux_data::monster_words::MonsterWords;
+use redux_data::sidebar_words::SidebarWords;
 use redux_data::words::{ChangedPassives, ClusterWords, ConfigWords, PassiveMods, UnreadLines};
 use rustc_hash::FxHashMap;
 use serde_json::Value;
@@ -63,7 +65,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 type Answer = fn(&Read) -> Result<Value>;
 
-const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS];
+const AREAS: &[&[(&str, Answer)]] = &[build_info::METHODS, loadouts::METHODS, sets::METHODS, config_options::METHODS, config_visibility::METHODS, skills::METHODS, gem_lists::METHODS, gem_tooltip::METHODS, tree_state::METHODS, node_reads::METHODS, codes::METHODS, progress::METHODS, minions::METHODS, tattoos::METHODS, bosses::METHODS, path::METHODS, planner::METHODS, overview::METHODS];
 
 pub fn methods() -> impl Iterator<Item = &'static str> {
     AREAS.iter().copied().flatten().map(|&(name, _)| name)
@@ -89,6 +91,7 @@ pub(crate) struct Words {
     line_uses: OnceLock<LineUses>,
     skill_texts: OnceLock<SkillTexts>,
     monsters: OnceLock<MonsterWords>,
+    sidebar: OnceLock<SidebarWords>,
 }
 
 /// The value of a cell, filled when it is empty. A failure is not kept.
@@ -111,6 +114,10 @@ impl Words {
 
     fn monsters(&self) -> Result<&MonsterWords> {
         filled(&self.monsters, self.source.as_ref(), WordsSource::monsters)
+    }
+
+    fn sidebar(&self) -> Result<&SidebarWords> {
+        filled(&self.sidebar, self.source.as_ref(), WordsSource::sidebar)
     }
 
     fn skill_texts(&self) -> Result<&SkillTexts> {
