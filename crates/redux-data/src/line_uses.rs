@@ -70,6 +70,11 @@ pub fn implied_enemy_conditions(name: &str) -> impl Iterator<Item = &'static str
     ["Ignited", "Burning"].into_iter().filter(move |_| fire).chain(["Frozen"].into_iter().filter(move |_| cold))
 }
 
+/// Whether a skill gives this kind of effect to the enemy.
+pub fn is_on_enemy(effect: &str) -> bool {
+    matches!(effect, "Curse" | "Debuff" | "AuraDebuff")
+}
+
 fn names(tag: &LuaTable, one: &str, many: &str) -> Vec<String> {
     match tag.table(many) {
         Some(list) => list.list.iter().filter_map(LuaLiteral::as_text).map(str::to_string).collect(),
@@ -139,7 +144,11 @@ impl LineUses {
         for file in files.iter().filter(|file| file.extension().is_some_and(|kind| kind == "lua")) {
             read_skills(&crate::words::text_of(file)?, &mut skills);
         }
-        let mut out = Self::of(&lines_of(&read("Data/ModCache.lua")?), &skills);
+        let mut lines = lines_of(&read("Data/ModCache.lua")?);
+        for (line, uses) in lines_of(crate::words::live_lines(root)) {
+            lines.entry(line).or_insert(uses);
+        }
+        let mut out = Self::of(&lines, &skills);
         if root.join("Data/Pantheons.lua").is_file() {
             out.gods = gods_of(&read("Data/Pantheons.lua")?);
         }
@@ -226,7 +235,9 @@ fn read_skills(source: &str, found: &mut BTreeMap<String, Found>) {
         for call in &body.list {
             if let LuaLiteral::Code(call) = call {
                 if let Some(row) = made_by(call) {
-                    uses_of(&row, Side::Player, uses);
+                    let effects = row.list.iter().filter_map(LuaLiteral::as_table).filter_map(|tag| tag.text("effectType"));
+                    let side = if effects.into_iter().any(is_on_enemy) { Side::Enemy } else { Side::Player };
+                    uses_of(&row, side, uses);
                 }
             }
         }
@@ -235,7 +246,7 @@ fn read_skills(source: &str, found: &mut BTreeMap<String, Found>) {
 
 fn lines_of(source: &str) -> Found {
     let mut found = Found::new();
-    for row in source.lines().filter_map(|row| row.strip_prefix("c[\"")) {
+    for row in source.lines().filter_map(|row| row.strip_prefix("c[\"").or(row.strip_prefix("j[\""))) {
         let Some((line, entry)) = row.split_once("\"]=").filter(|(_, entry)| entry.trim_end().ends_with(",nil}")) else { continue };
         let line = line.replace("\\\"", "\"").replace("\\n", "\n").replace("\\\\", "\\");
         let Some(entry) = LuaLiteral::parse(entry) else { continue };

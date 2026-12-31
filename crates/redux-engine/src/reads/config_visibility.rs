@@ -1,6 +1,6 @@
 use redux_calc::CalcedBase;
 use redux_core::{Game, Result};
-use redux_data::line_uses::{implied_enemy_conditions, Use};
+use redux_data::line_uses::{implied_enemy_conditions, is_on_enemy, Use};
 use redux_data::skills::{GrantedEffectDef, SkillModMapping, SkillModTag};
 use redux_mods::{CondId, ModTag, Modifier, StatId};
 use rustc_hash::FxHashSet;
@@ -52,8 +52,10 @@ impl Used {
     }
 
     fn add_mapping(&mut self, mapping: &SkillModMapping) {
+        let mut is_enemy = false;
         let tags = match mapping {
-            SkillModMapping::Mod { name, tags, .. } | SkillModMapping::Flag { name, tags, .. } => {
+            SkillModMapping::Mod { name, tags, global_effect, .. } | SkillModMapping::Flag { name, tags, global_effect } => {
+                is_enemy = global_effect.as_deref().is_some_and(is_on_enemy);
                 self.add_use(&Use::Modifier(name.clone()));
                 tags
             }
@@ -65,6 +67,9 @@ impl Used {
         };
         for tag in tags {
             match tag {
+                SkillModTag::Condition { var, .. } if is_enemy => {
+                    self.uses.insert(Use::EnemyCondition(var.clone()));
+                }
                 SkillModTag::Condition { var, .. } => self.add_condition(var),
                 SkillModTag::AnyCondition { vars, .. } => vars.iter().for_each(|var| self.add_condition(var)),
                 SkillModTag::Multiplier { var, .. } | SkillModTag::MultiplierThreshold { var, .. } | SkillModTag::InverseMultiplier { var } => {
@@ -275,10 +280,17 @@ impl Read<'_> {
         let god = |option: &str, saved: &Option<String>| -> Result<_> { Ok(self.config_text(option)?.or_else(|| saved.clone())) };
         let gods = [god("pantheonMajorGod", &build.pantheon_major)?, god("pantheonMinorGod", &build.pantheon_minor)?];
         let gods = gods.iter().flatten().filter_map(|god| known.gods.get(god)).flatten().cloned();
-        for line in self.active_lines(&build)?.into_iter().chain(gods) {
-            match known.of_line(&line) {
+        let on = self.shown_tree()?;
+        let granted: Vec<String> = self.granted_passives(on.tree)?.into_iter().filter_map(|id| on.node(id)).flat_map(|node| node.lines).collect();
+        let lines: Vec<String> = self.active_lines(&build)?.into_iter().chain(granted).chain(gods).collect();
+        for (at, line) in lines.iter().enumerate() {
+            let joined = || (2..=3).filter_map(|count| known.of_line(&lines.get(at..at + count)?.join(" "))).next();
+            match known.of_line(line) {
                 Some(uses) => uses.for_each(|own| used.add_use(own)),
-                None => used.add_modifiers(&self.engine.parser().parse_line(&line, 1).mods),
+                None => match joined() {
+                    Some(uses) => uses.for_each(|own| used.add_use(own)),
+                    None => used.add_modifiers(&self.engine.parser().parse_line(line, 1).mods),
+                },
             }
         }
         let skills = self.engine.skills();

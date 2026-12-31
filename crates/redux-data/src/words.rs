@@ -27,7 +27,7 @@ pub struct UnreadLines {
 impl UnreadLines {
     pub fn read_pob(root: &Path) -> Result<Self> {
         let mut out = Self::of_mod_cache(&text_of(&root.join("Data/ModCache.lua"))?);
-        out.joined.extend(older_lines(is_poe1(root))?.joined.into_keys());
+        out.joined.extend(live_rows(root, "j[\"").filter_map(|row| Some(line_in(row)?.0)));
         Ok(out)
     }
 
@@ -78,20 +78,23 @@ impl UnreadLines {
     }
 }
 
-/// Passive lines that PoB's cache does not hold, because it reads them live.
-#[derive(Deserialize)]
-struct OlderLines {
-    read: BTreeMap<String, Vec<Value>>,
-    joined: BTreeMap<String, Vec<Value>>,
-}
-
 fn is_poe1(root: &Path) -> bool {
     root.join("Data/TattooPassives.lua").is_file()
 }
 
-fn older_lines(poe1: bool) -> Result<OlderLines> {
-    let source = if poe1 { include_str!("../data/passive_lines_poe1.json") } else { include_str!("../data/passive_lines_poe2.json") };
-    serde_json::from_str(source).map_err(|e| Error::InvalidPack(e.to_string()))
+/// Lines of passives and of the Pantheon that PoB's cache does not hold, because it reads them live. `j` marks those it joins with the next line.
+pub(crate) fn live_lines(root: &Path) -> &'static str {
+    if is_poe1(root) { include_str!("../data/passive_lines_poe1.lua") } else { include_str!("../data/passive_lines_poe2.lua") }
+}
+
+fn live_rows(root: &Path, mark: &'static str) -> impl Iterator<Item = &'static str> {
+    live_lines(root).lines().filter_map(move |row| row.strip_prefix(mark))
+}
+
+/// A line of a cache row and what it is read as, when all of it is read.
+fn line_in(row: &str) -> Option<(String, &str)> {
+    let (line, entry) = row.split_once("\"]={").filter(|(_, entry)| entry.trim_end().ends_with(",nil}"))?;
+    Some((line.replace("\\\"", "\"").replace("\\n", "\n").replace("\\\\", "\\"), entry))
 }
 
 /// The modifiers of every passive line, as PoB names them.
@@ -154,12 +157,10 @@ impl PassiveMods {
         lines.extend(["+5 to Devotion", "1% increased Ward", "2% increased Ward"].map(str::to_string));
         lines.extend(cache.split("Added Small Passive Skills also grant: ").skip(1).filter_map(|own| own.split_once('"')).map(|(line, _)| line.to_string()));
         lines.extend(UnreadLines::read_pob(root)?.joined);
-        let older_mods = older_lines(poe1)?;
-        let mut out = older_mods.read;
-        out.extend(older_mods.joined);
-        for row in cache.lines().chain(older.lines()).filter_map(|row| row.strip_prefix("c[\"")) {
-            let Some((line, entry)) = row.split_once("\"]={").filter(|(_, entry)| entry.trim_end().ends_with(",nil}")) else { continue };
-            let line = line.replace("\\\"", "\"").replace("\\n", "\n").replace("\\\\", "\\");
+        let live = || live_rows(root, "c[\"").chain(live_rows(root, "j[\"")).filter_map(line_in);
+        lines.extend(live().map(|(line, _)| line));
+        let mut out = BTreeMap::new();
+        for (line, entry) in live().map(|(line, entry)| -> (String, &str) { (line, entry) }).chain(cache.lines().chain(older.lines()).filter_map(|row| line_in(row.strip_prefix("c[\"")?))) {
             if !lines.contains(&line) {
                 continue;
             }
