@@ -1282,6 +1282,7 @@ pub(crate) fn apply_global_auras_and_buffs(
             let extra_scopes: Vec<SkillScope> = skills
                 .granted_effects(&gem.gem_id, gem.variant_id.as_deref(), &eff.id)
                 .filter(|extra| extra.id != eff.id && !extra.support && !eff.has_skill_type("Vaal"))
+                .filter(|extra| gem.enable_global[0] || !(extra.has_skill_type("Vaal") && extra.has_global_effect()))
                 .chain(granted_by_supports.into_iter().map(|[_, granted]| granted))
                 .map(|extra| {
                     SkillScope::new(&ranker, gem, extra, ranker.supported_rank(gem, extra, ctx, mod_db), ctx, mod_db)
@@ -4522,6 +4523,8 @@ pub(crate) fn resolve_main_active_skill(
         single_poison: averaged || show_average || averaged_by_support,
         warcry_max,
         cooldown,
+        own_cooldown: lvl_row.as_ref().and_then(|row| row.cooldown),
+        is_ballista: main_eff.has_base_flag("ballista") || linked_supports.iter().any(|sup| sup.add_flags.iter().any(|flag| flag == "ballista")),
         lists_cooldown: lvl_row.as_ref().is_some_and(|row| row.cooldown.is_some()),
         stored_uses: lvl_row.as_ref().and_then(|l| l.stored_uses).unwrap_or(1.0),
         trigger_rate,
@@ -5145,6 +5148,7 @@ pub(crate) fn resolve_main_active_skill(
         }
     }
     if chaos_dot_if_decay > 0.0 {
+        sk.removes_decay = true;
         sk.base_chaos_dot += chaos_dot_if_decay * crate::decay::decay_uptime(&ranker, ctx, mod_db);
     }
 
@@ -5163,6 +5167,7 @@ pub(crate) fn resolve_main_active_skill(
         if let Some(added) = row.as_ref().and_then(|row| row.cooldown).filter(|_| build.game == Game::Poe2) {
             sk.cooldown_from_supports |= sk.cooldown <= 0.0;
             sk.cooldown += added;
+            sk.own_cooldown = Some(sk.own_cooldown.unwrap_or(0.0) + added);
             sk.lists_cooldown = true;
             sk.stored_uses = row.as_ref().and_then(|row| row.stored_uses).unwrap_or(sk.stored_uses);
         }

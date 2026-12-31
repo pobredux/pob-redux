@@ -3373,9 +3373,15 @@ fn calculate_hand<B: BreakdownSink>(
             HitCadence::Casts(casts)
                 if base.game == Game::Poe2 && skill.is_channeled && !skill.is_triggered && speed < raw_speed =>
             {
+                if B::RECORDS {
+                    sink.outputs([("StepChannelTime", (casts / raw_speed.max(1e-9)).max(skill.min_channel_time))]);
+                }
                 1.0 / (casts / raw_speed.max(1e-9)).max(skill.min_channel_time).max(use_interval)
             }
             HitCadence::Casts(casts) if skill.min_channel_time > 0.0 => {
+                if B::RECORDS {
+                    sink.outputs([("StepChannelTime", (casts / speed.max(1e-9)).max(skill.min_channel_time))]);
+                }
                 1.0 / (casts / speed.max(1e-9)).max(skill.min_channel_time)
             }
             HitCadence::Casts(casts) if base.game == Game::Poe1 && use_interval > 0.0 => {

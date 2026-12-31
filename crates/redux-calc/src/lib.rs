@@ -43,6 +43,7 @@ pub use mercenary::uncalculated_mercenary;
 pub use output::CalcOutput;
 pub use passive_radius::{allocation, dependents, lost_without, with_settled_passives};
 pub use pipeline::calculate;
+pub use decay::decay_of_build;
 pub use reservation::{skill_reservations, Pool, SkillReservation};
 pub use rules::GameRules;
 pub use survival::IncomingHits;

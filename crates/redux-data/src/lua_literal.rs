@@ -21,7 +21,7 @@ pub struct LuaTable {
 
 impl LuaTable {
     pub fn get(&self, name: &str) -> Option<&LuaLiteral> {
-        self.fields.iter().find(|(own, _)| own == name).map(|(_, value)| value)
+        self.fields.iter().rev().find(|(own, _)| own == name).map(|(_, value)| value)
     }
 
     pub fn text(&self, name: &str) -> Option<&str> {

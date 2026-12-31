@@ -8,7 +8,7 @@ use redux_mods::{KeywordFlags, ModFlags, ModParser, ModTag, ModType, Modifier};
 use rustc_hash::{FxHashMap, FxHasher};
 use serde_json::{json, Map, Value};
 
-use super::extras::{totem_placement_time, totem_uses};
+use super::extras::{totem_placement_time, totem_uses, traps_of_mines, unused_cooldown};
 use super::Character;
 use crate::bridge::breakdown::is_passive;
 use crate::{ActorOutputs, Outputs};
@@ -1333,6 +1333,9 @@ impl Shown {
         let mut sidebar_only = super::costs::costs(&read, base, out, uses_per_second(&read, base, out).or_else(|| totem_uses(&read, base, out)));
         let has_costs = super::costs::with_a_cost(&read, base, &sidebar_only);
         sidebar_only.extend(totem_placement_time(&read, base, out).map(|time| ("TotemPlacementTime", time)));
+        sidebar_only.extend(traps_of_mines(&read, base, out));
+        sidebar_only.extend(unused_cooldown(&read, base).map(|cooldown| (if thrown(&base.skill)[0] { "TrapCooldown" } else { "Cooldown" }, cooldown)));
+        sidebar_only.extend(known.get("StepChannelTime").map(|time| ("ChannelTime", time)));
         sidebar_only.extend(known.get("StepFusilladeRate").map(|rate| ("KineticFusilladeMaxEffectiveAPS", rate)));
         if let Some(context) = &known.character_context {
             let character = Character { names, store: base.mod_db.overlay(&[]), context: context.clone(), known, for_skill: false };
