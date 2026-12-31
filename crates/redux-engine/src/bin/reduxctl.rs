@@ -1,3 +1,6 @@
+#[path = "reduxctl/data.rs"]
+mod data;
+
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -96,6 +99,12 @@ enum Cmd {
         #[arg(long, value_delimiter = ',')]
         mods: Vec<String>,
     },
+    /// Writes our own data files from a vendored PoB folder.
+    DataWrite(data::Write),
+    /// Compares every number of the corpus builds between PoB's files and our own.
+    DataCheck(data::Check),
+    /// Starts an engine and reports how long it took.
+    DataBoot(data::Boot),
 }
 
 #[derive(Default)]
@@ -367,6 +376,9 @@ fn main() -> Result<()> {
                 }))?
             );
         }
+        Cmd::DataWrite(args) => data::write(args)?,
+        Cmd::DataCheck(args) => data::check(args)?,
+        Cmd::DataBoot(args) => data::boot(args)?,
         Cmd::Outputs { game, pob_root, index, out, core, ids, mods } => {
             let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
             write_outputs(game, &pob_root, &index, &out, core, &ids, &mods)?;

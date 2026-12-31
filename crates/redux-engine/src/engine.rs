@@ -12,13 +12,14 @@ use redux_core::{
     calcs_tab, parse_build_xml, share_code, write_build_xml, BackendMode, Build, CalcsTab, EngineBackend, Error, Game,
     PassiveSpec, PassiveTree, Result, Routes, SavedNumbers,
 };
-use redux_data::{CalcSections, ClassDef, ConfigOptionIndex, GameDataPack, ItemBaseIndex, ModCacheIndex, SkillDatabase};
+use redux_data::{CalcSections, ClassDef, GameDataPack, ItemBaseIndex, SkillDatabase};
 use redux_mods::{LineScaler, ModParser, NoopBreakdown, RecordingBreakdown, StatInterner};
 use redux_opt::run_sanity_check;
 use rustc_hash::FxHashMap;
 use serde_json::{json, Value};
 
 use crate::bridge::power::ScoredChanges;
+use crate::data_files::{CalcsTabSource, EngineData};
 use crate::derived::{shown_stats, Shown};
 use crate::outputs::{ActorOutputs, CalcedView, Chosen, Outputs};
 use crate::saved_numbers::saved_numbers;
@@ -73,7 +74,7 @@ pub struct ReduxEngine {
     skills: SkillDatabase,
     interner: StatInterner,
     parser: ModParser,
-    pob_root: Option<PathBuf>,
+    calcs_tab_source: Option<CalcsTabSource>,
     calc_grid: OnceLock<Option<CalcSections>>,
     state: Mutex<EngineState>,
     calc_threads: OnceLock<Option<rayon::ThreadPool>>,
@@ -114,65 +115,63 @@ impl ReduxEngine {
         tree_json_path: &Path,
         bases_dir: Option<&Path>,
     ) -> Result<Self> {
-        let t0 = Instant::now();
-        let tree = PassiveTree::from_json_file(tree_json_path)?;
-        let mut alt_trees = FxHashMap::default();
-        if let Some(tree_data_dir) = bases_dir
-            .and_then(|d| d.parent())
-            .and_then(|d| d.parent())
-            .map(|p| p.join("TreeData"))
-        {
-            for entry in std::fs::read_dir(tree_data_dir).into_iter().flatten().flatten() {
-                let path = entry.path().join("tree.json");
-                if path.is_file() {
-                    let version = entry.file_name().to_string_lossy().into_owned();
-                    alt_trees.insert(version, VersionedTree { path, tree: OnceLock::new() });
-                }
-            }
+        let started = Instant::now();
+        let root = bases_dir.and_then(|dir| dir.parent()).and_then(|dir| dir.parent());
+        let data = root.map(|root| EngineData::read_pob(game, root)).transpose()?.unwrap_or_else(|| EngineData::empty(game));
+        Self::boot_from_data(data, tree_json_path, started)
+    }
+
+    /// Boots on a vendored PoB folder, with the newest standard tree it holds.
+    pub fn boot_from_pob_root(game: Game, pob_root: &Path) -> Result<Self> {
+        let started = Instant::now();
+        Self::boot_on_newest_tree(EngineData::read_pob(game, pob_root)?, pob_root, started)
+    }
+
+    /// Boots on a folder of our own data files.
+    pub fn boot_from_data_files(game: Game, root: &Path) -> Result<Self> {
+        let started = Instant::now();
+        Self::boot_on_newest_tree(EngineData::read_files(game, root)?, root, started)
+    }
+
+    fn boot_on_newest_tree(data: EngineData, root: &Path, started: Instant) -> Result<Self> {
+        let number = |version: &str| version.split('_').map(|part| part.parse().ok()).collect::<Option<Vec<u32>>>();
+        let newest = data.trees.iter().filter_map(|(version, path)| Some((number(version)?, path))).max();
+        let tree = newest.map(|(_, path)| path.clone()).ok_or_else(|| Error::InvalidData(format!("no passive tree in {}", root.display())))?;
+        // An engine without these would calculate wrong numbers without an error.
+        let missing = [
+            ("item bases", data.bases.bases.is_empty()),
+            ("skills", data.skills.skills.is_empty()),
+            ("gems", data.skills.gems.is_empty()),
+            ("skill stat rules", data.skills.stat_map.is_empty()),
+            ("monster levels", data.skills.monster_levels.damage.is_empty()),
+            ("modifier lines", data.lines.entries.is_empty()),
+            ("line numbers", data.line_numbers.is_empty()),
+            ("config options", data.config.effects.is_empty()),
+        ];
+        if let Some((name, _)) = missing.iter().find(|(_, empty)| *empty) {
+            return Err(Error::InvalidData(format!("no {name} in {}", root.display())));
         }
+        Self::boot_from_data(data, &tree, started)
+    }
+
+    fn boot_from_data(data: EngineData, tree_json_path: &Path, started: Instant) -> Result<Self> {
+        let game = data.game;
+        let tree = PassiveTree::from_json_file(tree_json_path)?;
+        let alt_trees = data.trees.into_iter().map(|(version, path)| (version, VersionedTree { path, tree: OnceLock::new() })).collect();
         let mut pack = GameDataPack::empty(game);
         let _ = redux_data::compiler::compile_tree_into_pack(&mut pack, "local", tree_json_path);
-        let bases = match bases_dir {
-            Some(dir) if dir.is_dir() => ItemBaseIndex::load_from_bases_dir(dir).unwrap_or_default(),
-            _ => ItemBaseIndex::default(),
-        };
-        let skills = match bases_dir.and_then(|d| d.parent()) {
-            Some(data_dir) if data_dir.is_dir() => {
-                SkillDatabase::load_from_data_dir(data_dir).unwrap_or_default()
-            }
-            _ => SkillDatabase::default(),
-        };
+        let bases = ItemBaseIndex::from_parts(data.bases);
+        let skills = SkillDatabase::from_parts(data.skills);
         let mut interner = StatInterner::new();
         let mut parser = ModParser::new(&mut interner);
         register_multiplier_caps(&mut parser, &mut interner, &skills);
         parser.keep_stats(&mut interner, shown_stats());
-        if let Some(cache_path) = bases_dir.and_then(|d| d.parent()).map(|p| p.join("ModCache.lua")) {
-            if cache_path.is_file() {
-                if let Ok(cache) = ModCacheIndex::load_from_lua_file(&cache_path) {
-                    ingest_mod_cache(&mut parser, &mut interner, game, &cache.with_older_lines(game));
-                }
-            }
-        }
-        if let Some(source) = bases_dir
-            .and_then(|d| d.parent())
-            .and_then(|d| std::fs::read_to_string(d.join("ModScalability.lua")).ok())
-        {
-            parser.line_scaler = LineScaler::from_lua(&source);
-        }
+        ingest_mod_cache(&mut parser, &mut interner, game, &data.lines);
+        parser.line_scaler = LineScaler::new(&data.line_numbers);
         register_skill_vars(&mut parser, &mut interner, &skills);
-        if let Some(options_path) = bases_dir
-            .and_then(|d| d.parent())
-            .and_then(|d| d.parent())
-            .map(|p| p.join("Modules/ConfigOptions.lua"))
-        {
-            if let Ok(options) = ConfigOptionIndex::load_from_lua_file(&options_path) {
-                ingest_config_options(&mut parser, &options);
-            }
-        }
+        ingest_config_options(&mut parser, &data.config);
         parser.finish();
         let build = default_build(game, &tree);
-        let boot_ms = t0.elapsed().as_millis();
-        let pob_root = bases_dir.and_then(|dir| dir.parent()).and_then(|dir| dir.parent()).map(PathBuf::from);
         Ok(Self {
             game,
             tree,
@@ -182,38 +181,14 @@ impl ReduxEngine {
             skills,
             interner,
             parser,
-            pob_root,
+            calcs_tab_source: data.calcs_tab,
             calc_grid: OnceLock::new(),
             state: Mutex::new(EngineState::new(build)),
             calc_threads: OnceLock::new(),
             scored_changes: Mutex::default(),
-            started: t0,
-            boot_ms,
+            started,
+            boot_ms: started.elapsed().as_millis(),
         })
-    }
-
-    /// Boots on a vendored PoB folder, with the newest standard tree it holds.
-    pub fn boot_from_pob_root(game: Game, pob_root: &Path) -> Result<Self> {
-        let version = |path: &Path| -> Option<Vec<u32>> {
-            path.file_name()?.to_str()?.split('_').map(|part| part.parse().ok()).collect()
-        };
-        let tree = std::fs::read_dir(pob_root.join("TreeData"))?
-            .flatten()
-            .map(|entry| entry.path())
-            .filter(|path| path.join("tree.json").is_file())
-            .filter_map(|path| Some((version(&path)?, path)))
-            .max()
-            .map(|(_, path)| path.join("tree.json"))
-            .ok_or_else(|| Error::InvalidData(format!("no passive tree in {}", pob_root.display())))?;
-        // The loaders below read a missing file as empty data, which would calculate wrong numbers without an error.
-        for file in ["Data/ModCache.lua", "Data/ModScalability.lua", "Data/Gems.lua", "Data/SkillStatMap.lua", "Data/Misc.lua", "Modules/ConfigOptions.lua"] {
-            std::fs::File::open(pob_root.join(file)).map_err(|e| Error::InvalidData(format!("{file}: {e}")))?;
-        }
-        let engine = Self::boot_from_tree_and_bases(game, &tree, Some(&pob_root.join("Data/Bases")))?;
-        if engine.bases.is_empty() || engine.skills.is_empty() {
-            return Err(Error::InvalidData(format!("no item bases or skills in {}", pob_root.display())));
-        }
-        Ok(engine)
     }
 
     pub fn with_data_dir(mut self, data_dir: &Path) -> Self {
@@ -252,7 +227,7 @@ impl ReduxEngine {
             skills: SkillDatabase::default(),
             interner,
             parser,
-            pob_root: None,
+            calcs_tab_source: None,
             calc_grid: OnceLock::new(),
             state: Mutex::new(EngineState::new(build)),
             calc_threads: OnceLock::new(),
@@ -323,9 +298,9 @@ impl ReduxEngine {
         self.parser.resolve_pob_stat(name, None).to_vec()
     }
 
-    /// The layout of the Calcs tab, read from PoB when it is first asked for.
+    /// The layout of the Calcs tab, read when it is first asked for.
     pub fn calc_grid(&self) -> Option<&CalcSections> {
-        self.calc_grid.get_or_init(|| CalcSections::load(self.pob_root.as_deref()?).ok()).as_ref()
+        self.calc_grid.get_or_init(|| self.calcs_tab_source.as_ref()?.read().ok()).as_ref()
     }
 
     pub fn stat_count(&self) -> usize {
