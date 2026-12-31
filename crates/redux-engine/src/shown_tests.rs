@@ -471,3 +471,30 @@ fn an_empowered_attack_does_not_raise_the_stun_threshold_of_the_character() {
         assert_eq!(threshold(&[line]), Some(plain));
     }
 }
+
+#[test]
+fn an_aura_that_only_affects_you_leaves_enemies_alone() {
+    let attack = gem("Cleave", "Cleave", 0);
+    let with_pride = [attack.as_str(), &gem("Pride", "Pride", 0)].concat();
+    let damage = |lines: &[&str], gems: &str| mace_attack(POE1, lines, gems).outputs()?.get("AverageDamage");
+    let line = "Auras from your Skills can only affect you";
+    let Some(plain) = damage(&[], &attack) else { return };
+    assert!(damage(&[], &with_pride) > Some(plain * 1.05));
+    assert_eq!(damage(&[line], &with_pride), Some(plain));
+}
+
+#[test]
+fn a_mercenary_who_was_not_called_takes_no_damage_for_you() {
+    let lines = ["If your Mercenary's Life is higher than your own, 20% of Damage from Hits is taken from your Mercenary's Life before you", "+500 to maximum Life"];
+    let pool = |lines: &[&str]| Sample { game: POE1, lines, ..Default::default() }.outputs()?.get("PhysicalMaximumHitTaken");
+    assert_eq!(pool(&lines), pool(&lines[1..]));
+}
+
+#[test]
+fn guaranteed_scorch_grows_with_more_effect() {
+    let base = "Drops Scorched Ground while moving, lasting 10 seconds";
+    let config = r#"<Input name="conditionEnemyOnScorchedGround" boolean="true"/>"#;
+    let lines = [base, "Non-Damaging Elemental Ailments you inflict have 100% more Effect"];
+    let scorch = |lines: &[&str]| Sample { game: POE1, lines, config, ..Default::default() }.outputs()?.get("StepEnemyScorch");
+    assert_eq!((scorch(&lines[..1]), scorch(&lines)), (Some(10.0), Some(20.0)));
+}
