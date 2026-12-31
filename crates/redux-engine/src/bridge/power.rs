@@ -183,7 +183,7 @@ fn offence_and_defence(new: &CalcOutput, old: &CalcOutput) -> Gain {
     let share = |new: f64, old: f64, least: f64| (new - old) / old.max(least);
     let defence = (new.life_unreserved - old.life_unreserved) / old.life.max(3000.0)
         + share(new.armour, old.armour, 10000.0)
-        + (new.es_recovery_cap - old.es_recovery_cap) / old.energy_shield.max(3000.0)
+        + share(new.es_recovery_cap, old.es_recovery_cap, 3000.0)
         + share(new.evasion, old.evasion, 10000.0)
         + (new.life_regen - old.life_regen) / 500.0
         + (new.es_regen - old.es_regen) / 1000.0;

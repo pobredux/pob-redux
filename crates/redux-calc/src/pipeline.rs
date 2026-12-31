@@ -5358,7 +5358,18 @@ fn calculate_hand<B: BreakdownSink>(
         HitSource { hit_speed: hit_rate_for_dps, unleashed: seals.map(|(mult, _)| mult), ..HitSource::default() }
     };
     let ignite_dps = deals[3] * if base.game == Game::Poe2 { ignite_poe2 } else { poe1_ailments.ignite };
-    let bleed_dps = deals[0] * if base.game == Game::Poe1 {
+    let bleeds_as = if deals[PHYS] > 0.0 || base.game == Game::Poe1 {
+        Some(PHYS)
+    } else {
+        [(CHAOS, s.chaos_can_bleed), (FIRE, s.fire_can_bleed), (COLD, s.cold_can_bleed), (LIGHT, s.lightning_can_bleed)]
+            .into_iter()
+            .find(|&(kind, can)| deals[kind] > 0.0 && store.flag(can, &ctx))
+            .map(|(kind, _)| kind)
+    };
+    if bleeds_as == Some(FIRE) {
+        bleed_ctx.keyword_flags |= redux_mods::KeywordFlags::FIRE_DOT;
+    }
+    let bleed_dps = bleeds_as.map_or(0.0, |kind| deals[kind]) * if base.game == Game::Poe1 {
         poe1_ailments.bleed
     } else if bleed_chance.0 + bleed_chance.1 > 0.0 {
         let faster = ailment_rate(s.bleed_faster, s.enemy_self_bleed_faster, sink);
@@ -5377,14 +5388,17 @@ fn calculate_hand<B: BreakdownSink>(
             || ctx.condition(conds.enemy_moving)
             || base.bleed_aggravated.is_some_and(|aggravated| ctx.condition(aggravated));
         let magnitude = calc_ailment_mag(&bleed_ctx, sink) * if aggravated { 2.0 } else { 1.0 };
-        let (resisted_as, resist, taken_as) = if store.flag(s.bleed_to_fire, &ctx) {
-            (FIRE, fire_dot_enemy_res, s.enemy_fire_taken)
-        } else {
-            (PHYS, 0.0, s.enemy_phys_taken)
+        let (resisted_as, resist, taken_as) = match bleeds_as {
+            _ if store.flag(s.bleed_to_fire, &ctx) => (FIRE, fire_dot_enemy_res, s.enemy_fire_taken),
+            Some(FIRE) => (FIRE, fire_dot_enemy_res, s.enemy_fire_taken),
+            Some(COLD) => (COLD, eff_enemy_cold_res, s.enemy_cold_taken),
+            Some(LIGHT) => (LIGHT, eff_enemy_light_res, s.enemy_lightning_taken),
+            Some(CHAOS) => (CHAOS, eff_enemy_chaos_res, s.enemy_chaos_taken),
+            _ => (PHYS, 0.0, s.enemy_phys_taken),
         };
         let taken = (1.0 - resist / 100.0) * enemy_taken_over_time(taken_as, wither_dot_inc, sink);
         let dps = stacking.dps(&input) * 0.30 * faster * magnitude * taken;
-        if B::RECORDS && deals[PHYS] > 0.0 {
+        if B::RECORDS && bleeds_as.is_some_and(|kind| deals[kind] > 0.0) {
             let scaling = AilmentScaling {
                 base_duration,
                 expiry: debuff_expiry,

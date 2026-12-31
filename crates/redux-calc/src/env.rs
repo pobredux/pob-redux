@@ -1915,6 +1915,11 @@ impl CalcedBase {
                 mod_db.add(Modifier::new(parser.stats.enemy_damage_taken, ModType::More, -0.8 * percent).with_source(BOSS_SOURCE + 1));
                 mod_db.add(Modifier::new(parser.stats.enemy_damage, ModType::Inc, 0.3 * percent).with_source(BOSS_SOURCE + 1));
             }
+            if let Some(cond) = parser.cond_id("UsingLifeFlask") {
+                if mod_db.overlay(&[]).flag(parser.stats.no_life_outside_leech, &ctx) {
+                    ctx.set_condition(cond, false);
+                }
+            }
             apply_config_map(
                 &cs.placeholders,
                 rules,
