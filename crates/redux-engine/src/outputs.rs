@@ -110,7 +110,11 @@ impl ActorOutputs {
 
     fn add_leech(&mut self, base: &CalcedBase, recorded: &RecordingBreakdown, names: &ModParser) {
         let Some(main) = recorded.leech_steps.as_deref().filter(|_| base.heavy_stun_uptime.is_none()) else { return };
-        let off = recorded.off_hand.as_ref().and_then(|off| off.leech_steps.as_deref());
+        let holds = |name: &str| names.cond_id(name).zip(self.context.as_ref()).is_some_and(|(id, context)| context.condition(id));
+        let off = match &recorded.off_hand {
+            Some(off) => off.leech_steps.as_deref(),
+            None => Some(main).filter(|_| self.has_hands && holds("HollowPalm")),
+        };
         let hands = Hands { main, off, both_hit: base.skill.hits_with_both_weapons };
         let Some(leech) = leech(base, self, names, hands) else { return };
         let [main_hand, off_hand] = leech.of_hands();

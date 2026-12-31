@@ -6005,7 +6005,7 @@ fn calculate_hand<B: BreakdownSink>(
         } else {
             Hitter::Player
         };
-        let reader = Reader { store: &store, stats: &s, ctx: &ctx, is_crit: conds.crit_cond, game: base.game };
+        let reader = Reader { store: &store, stats: &s, ctx: &ctx, is_crit: conds.crit_cond, game: base.game, life_from_physical: 30.0 * vampiric_uptime };
         sink.leech_steps(reader.read(hitter, leech));
         let weapon_part = [
             [skill.base_phys_min, skill.base_phys_max],

@@ -15,6 +15,8 @@ pub(crate) struct Reader<'a> {
     pub ctx: &'a EvalContext,
     pub is_crit: CondId,
     pub game: Game,
+    /// What the uses of the skill add, in percent.
+    pub life_from_physical: f64,
 }
 
 #[derive(Clone, Copy)]
@@ -51,7 +53,10 @@ impl Reader<'_> {
             return Some([self.base(own.to_player, ctx); 5]);
         }
         let from_any = self.base(own.of_damage, ctx) + self.base(own.of_enemy, ctx) / 100.0;
-        let of_type = own.of_type.map(|stat| self.base(stat, ctx));
+        let mut of_type = own.of_type.map(|stat| self.base(stat, ctx));
+        if own.of_damage == self.stats.leech[0].of_damage {
+            of_type[0] += self.life_from_physical;
+        }
         let of_elements = self.base(own.of_elements, ctx);
         let is_elemental = |i: usize| i != 0 && i != CHAOS;
         Some(match self.game {
