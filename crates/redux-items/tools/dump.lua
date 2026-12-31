@@ -19,7 +19,7 @@ function encode(v, buf, depth)
 	elseif t == "number" then buf[#buf + 1] = num(v)
 	elseif t == "boolean" then buf[#buf + 1] = tostring(v)
 	elseif t == "table" then
-		if depth > 12 then buf[#buf + 1] = "null" return end
+		if depth > 24 then buf[#buf + 1] = "null" return end
 		local n = #v
 		local keys = {}
 		for k in pairs(v) do
@@ -45,7 +45,7 @@ function encode(v, buf, depth)
 		end
 		for _, k in ipairs(keys) do
 			local x = v[k]
-			if type(x) ~= "function" and type(x) ~= "userdata" then
+			if type(x) ~= "function" and type(x) ~= "userdata" and k ~= "_grantedEffect" then
 				if not first then buf[#buf + 1] = "," end
 				first = false
 				buf[#buf + 1] = str(type(k) == "number" and "@" .. num(k) or tostring(k)) .. ":"
@@ -165,12 +165,17 @@ local extra = os.getenv("REDUX_ITEMS_LINES")
 if extra then for line in io.lines(extra) do addLine(line) end end
 table.sort(lines)
 
+local function fullKey(caps)
+	local out = {}
+	for i = 1, 5 do if type(caps[i]) == "string" then out[#out + 1] = caps[i] end end
+	return concat(out, "\1")
+end
 local records = {}
 local originals = {}
 local function wrap(list, listName)
 	for pattern, fn in pairs(list) do
 		if type(fn) == "function" then
-			local rec = { fn = fn, samples = {}, seen = {} }
+			local rec = { fn = fn, samples = {}, seen = {}, calls = {} }
 			records[listName .. "\0" .. pattern] = rec
 			originals[#originals + 1] = { list, pattern, fn }
 			rec.numericFirst = listName ~= "preFlagList"
@@ -184,6 +189,7 @@ local function wrap(list, listName)
 					if type(c) == "string" and not tonumber(c) then shape[#shape + 1] = c end
 				end
 				local key = concat(shape, "\1")
+				if #shape < #caps then rec.calls[fullKey(caps)] = { key = key, caps = caps } end
 				if not rec.seen[key] then
 					rec.seen[key] = true
 					rec.samples[#rec.samples + 1] = { key = key, caps = caps }
@@ -327,6 +333,51 @@ local function template(rec, caps)
 	local out = fit(base, shifted, 0)
 	return { r = out[1], x = out[2] }
 end
+local function filled(v, caps)
+	if type(v) ~= "table" then return v end
+	if v["$n"] then
+		local sum = v["$b"]
+		for _, term in ipairs(v["$n"]) do sum = sum + term[2] * tonumber(caps[term[1]]) end
+		return sum
+	elseif v["$q"] then
+		local product = v["$k"]
+		for _, term in ipairs(v["$q"]) do product = product * tonumber(caps[term[1]]) ^ term[2] end
+		return product
+	elseif v["$s"] then return (v["$s"]:gsub("\1(%d)r\1", function(i) return caps[tonumber(i)] end))
+	end
+	local out = {}
+	for k, x in pairs(v) do out[k] = filled(x, caps) end
+	return out
+end
+local function alike(a, b)
+	if type(a) == "number" and type(b) == "number" then return a == b or same(a, b) end
+	if type(a) ~= "table" or type(b) ~= "table" then return a == b end
+	for k, v in pairs(a) do if not alike(v, b[k]) then return false end end
+	for k in pairs(b) do if a[k] == nil then return false end end
+	return true
+end
+local exact = 0
+local function exceptions(rec, templates)
+	for _, s in ipairs(rec.samples) do
+		local at
+		for i = 1, 5 do if type(s.caps[i]) == "string" and tonumber(s.caps[i]) then at = not at and i or 0 end end
+		for n = 1, at and at > 0 and 100 or 0 do
+			local caps = {}
+			for i, c in pairs(s.caps) do caps[i] = i == at and tostring(n) or c end
+			rec.calls[fullKey(caps)] = { key = s.key, caps = caps }
+		end
+	end
+	local out = {}
+	for full, call in pairs(rec.calls) do
+		local t = templates[call.key]
+		local ok, result = callWith(rec, call.caps)
+		if ok and t then
+			local real = fit({ r = result[1], x = result[2] }, {}, 0)
+			if not alike(filled(t, call.caps), real) then out[full] = real exact = exact + 1 end
+		end
+	end
+	return next(out) and out
+end
 local unsampled, uncallable = 0, 0
 local function encodeList(list, listName)
 	local out = {}
@@ -335,9 +386,11 @@ local function encodeList(list, listName)
 			local rec = records[listName .. "\0" .. pattern]
 			rec.tag = listName == "modTagList"
 			local entry = { p = pattern, by = {} }
+			local templates = {}
 			for _, s in ipairs(rec.samples) do
 				local t = template(rec, s.caps)
 				if t then
+					templates[s.key] = t
 					if not entry.default then entry.default = generalise(t, s.caps) end
 					if s.key ~= "" then entry.by[s.key] = t end
 				end
@@ -365,6 +418,7 @@ local function encodeList(list, listName)
 				end
 				if not entry.default then uncallable = uncallable + 1 entry.default = { r = { { name = "Unknown", type = "LIST", value = pattern, flags = 0, keywordFlags = 0 } } } end
 			end
+			entry.at = exceptions(rec, templates) or nil
 			if next(entry.by) == nil then entry.by = nil end
 			out[#out + 1] = entry
 		else
@@ -529,4 +583,4 @@ if expected then
 	end
 	e:close()
 end
-return { lines = #lines, failures = failures, unsampled = unsampled, uncallable = uncallable, opaque = opaque }
+return { lines = #lines, failures = failures, unsampled = unsampled, uncallable = uncallable, opaque = opaque, exact = exact }

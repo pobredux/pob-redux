@@ -88,6 +88,8 @@ struct RawEntry {
     default: Option<Outcome>,
     #[serde(default)]
     by: FxHashMap<String, Outcome>,
+    #[serde(default)]
+    at: FxHashMap<String, Outcome>,
 }
 
 #[derive(Clone, Default, Deserialize)]
@@ -103,7 +105,14 @@ struct Entry {
     prefix: String,
     anchored: bool,
     value: Val,
-    call: Option<(Outcome, FxHashMap<String, Outcome>)>,
+    call: Option<Call>,
+}
+
+struct Call {
+    default: Outcome,
+    by_words: FxHashMap<String, Outcome>,
+    /// Whole answers for captures that no straight line through the numbers gives.
+    by_captures: FxHashMap<String, Outcome>,
 }
 
 #[derive(Default)]
@@ -116,7 +125,7 @@ impl<'de> Deserialize<'de> for List {
             raw.into_iter()
                 .map(|e| {
                     let (anchored, prefix) = literal_prefix(&e.p);
-                    Entry { prefix, anchored, pattern: e.p, value: e.v, call: e.default.map(|d| (d, e.by)) }
+                    Entry { prefix, anchored, pattern: e.p, value: e.v, call: e.default.map(|default| Call { default, by_words: e.by, by_captures: e.at }) }
                 })
                 .collect(),
         ))
@@ -195,9 +204,12 @@ impl Hit<'_> {
     }
 
     fn call(&self) -> (Val, Val) {
-        let Some((default, by)) = &self.entry.call else {
+        let Some(call) = &self.entry.call else {
             return (self.entry.value.clone(), Val::Nil);
         };
+        if let Some(whole) = call.by_captures.get(&self.caps.join("\u{1}")) {
+            return (whole.r.clone(), whole.x.clone());
+        }
         let mut key = String::new();
         for cap in self.caps.iter().filter(|c| to_number(c).is_none()) {
             if !key.is_empty() {
@@ -205,7 +217,7 @@ impl Hit<'_> {
             }
             key.push_str(cap);
         }
-        let outcome = if key.is_empty() { default } else { by.get(&key).unwrap_or(default) };
+        let outcome = if key.is_empty() { &call.default } else { call.by_words.get(&key).unwrap_or(&call.default) };
         (fill(&outcome.r, &self.caps), fill(&outcome.x, &self.caps))
     }
 }
