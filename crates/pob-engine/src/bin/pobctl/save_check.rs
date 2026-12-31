@@ -80,6 +80,10 @@ pub fn stage_file(stage: &Value, corpus_dir: &Path) -> PathBuf {
 fn read_natively(xml: &str) -> Result<Build, Error> {
     let mut build = parse_build_xml(xml).map_err(failed)?;
     build.player_stats.clear();
+    // A save repeats the weapon set of the open item set here, also for a file that left it out.
+    if let Some(items) = build.unread.get_mut("Items") {
+        items.attrs.retain(|(name, _)| name != "weaponSet" && name != "useSecondWeaponSet");
+    }
     Ok(build)
 }
 
