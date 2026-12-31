@@ -417,7 +417,7 @@ fn add_quality_stats(out: &mut FxHashMap<String, f64>, eff: &GrantedEffectDef, q
     }
 }
 
-fn type_expression_matches(expression: &[String], has_type: impl Fn(&str) -> bool) -> bool {
+pub fn type_expression_matches(expression: &[String], has_type: impl Fn(&str) -> bool) -> bool {
     let mut stack: Vec<bool> = Vec::new();
     for token in expression {
         match token.as_str() {
@@ -473,10 +473,18 @@ impl GrantedEffectDef {
         self.base_flags.iter().any(|t| t == f)
     }
 
+    pub fn is_awakened_form_of(&self, other: &Self) -> bool {
+        self.id != other.id && self.id.replacen("Awakened", "", 1) == other.id
+    }
+
     pub fn has_global_effect(&self) -> bool {
-        std::iter::once(&self.local_stat_map)
+        // The stats of these skills map to nothing here: their own rule reads them, or no number depends on them.
+        matches!(self.id.as_str(), "MoltenShell" | "VaalMoltenShell" | "VaalDiscipline" | "RallyingCry")
+            || std::iter::once(&self.local_stat_map)
             .chain(self.extra_stat_sets.iter().map(|set| &set.local_stat_map))
             .flat_map(|map| map.values().flatten())
+            .chain(&self.base_mods)
+            .chain(self.extra_stat_sets.iter().flat_map(|set| &set.base_mods))
             .any(|m| {
                 matches!(
                     m,

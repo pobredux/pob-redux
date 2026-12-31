@@ -66,7 +66,7 @@ pub(crate) fn is_default_attack(eff: &GrantedEffectDef) -> bool {
     id.starts_with("Melee") || id.starts_with("Parry") || EQUIPMENT_DEFAULT_SKILLS.contains(&id)
 }
 
-fn level_in_range(eff: &GrantedEffectDef, level: u32) -> u32 {
+pub(crate) fn level_in_range(eff: &GrantedEffectDef, level: u32) -> u32 {
     let known = |level: u32| eff.levels.contains_key(&level);
     if eff.levels.is_empty() || known(level) {
         return level;

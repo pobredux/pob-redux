@@ -2614,7 +2614,7 @@ fn in_part(tags: &[SkillModTag], part: u32) -> bool {
     })
 }
 
-fn stage_limit(
+pub(crate) fn stage_limit(
     skills: &SkillDatabase,
     eff: &GrantedEffectDef,
     stat_vals: &rustc_hash::FxHashMap<String, f64>,
@@ -3461,7 +3461,7 @@ fn takes_no_supports(build: &Build, group: &redux_core::SocketGroup) -> bool {
     item.all_mod_lines().any(|line| without_level(line.text.trim()))
 }
 
-fn with_slot_supports(
+pub(crate) fn with_slot_supports(
     build: &Build,
     skills: &SkillDatabase,
     groups: &[redux_core::SocketGroup],
@@ -3523,6 +3523,15 @@ type SupportGems<'a> = Vec<(&'a redux_core::Gem, &'a GrantedEffectDef)>;
 
 /// A support works once: the highest level of those linked and those items give, and an Awakened gem before its plain form.
 fn keep_best_supports(linked: &mut SupportGems, granted: &mut Vec<(u32, &GrantedEffectDef)>) {
+    let mut kept: SupportGems = Vec::with_capacity(linked.len());
+    for &(gem, sup) in linked.iter() {
+        match kept.iter_mut().find(|(_, other)| other.id == sup.id) {
+            Some(other) if (gem.level, gem.quality) > (other.0.level, other.0.quality) => *other = (gem, sup),
+            Some(_) => {}
+            None => kept.push((gem, sup)),
+        }
+    }
+    *linked = kept.iter().filter(|(_, sup)| !kept.iter().any(|(_, other)| other.is_awakened_form_of(sup))).copied().collect();
     let mut best: Vec<(u32, &GrantedEffectDef)> = Vec::with_capacity(granted.len());
     for &(level, sup) in granted.iter() {
         match best.iter_mut().find(|(_, other)| other.id == sup.id) {
@@ -3531,7 +3540,7 @@ fn keep_best_supports(linked: &mut SupportGems, granted: &mut Vec<(u32, &Granted
         }
     }
     best.retain(|&(level, sup)| {
-        !linked.iter().any(|(gem, own)| own.id == sup.id && gem.level >= level || own.id != sup.id && own.id.replacen("Awakened", "", 1) == sup.id)
+        !linked.iter().any(|(gem, own)| own.id == sup.id && gem.level >= level || own.is_awakened_form_of(sup))
     });
     linked.retain(|(_, own)| !best.iter().any(|(_, sup)| sup.id == own.id));
     *granted = best;

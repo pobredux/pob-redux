@@ -210,7 +210,7 @@ fn is_skill(source: u32) -> bool {
     (300_000..450_000).contains(&source)
 }
 
-fn is_passive(source: u32) -> bool {
+pub(crate) fn is_passive(source: u32) -> bool {
     (1..100_000).contains(&source) || (200_000..300_000).contains(&source)
 }
 

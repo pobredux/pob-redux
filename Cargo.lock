@@ -4506,6 +4506,7 @@ name = "redux-engine"
 version = "0.9.79"
 dependencies = [
  "anyhow",
+ "base64 0.23.1",
  "clap",
  "mimalloc",
  "rayon",
