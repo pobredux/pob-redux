@@ -214,11 +214,26 @@ fn check<'a>(
 
 const ROUTED: &[&str] = &["node_info", "node_hover", "node_path", "node_compare", "path_plan", "search_tree", "alloc_cost"];
 
+const LEVELLED: &[&str] = &["gem_tooltip", "skill_info"];
+
 /// Why an answer differs although neither is wrong, or although PoB's is. None when any field has no such reason.
 fn explain(engine: &EngineHandle, native: &ReduxEngine, session: &Session, method: &str, params: &Value, found: &[(String, String)]) -> Result<Option<BTreeSet<&'static str>>, Error> {
     let known = |found: &[(String, String)]| found.iter().map(|(field, sample)| reason(field, sample)).collect::<Option<BTreeSet<_>>>();
     if let Some(reasons) = known(found) {
         return Ok(Some(reasons));
+    }
+    if LEVELLED.contains(&method) {
+        let shown = |on: bool| engine.eval(&format!("return (function(...)\n{}\nend)({on})", include_str!("shown_levels.lua")));
+        shown(true)?;
+        let theirs = engine.call(method, params.clone());
+        shown(false)?;
+        let (Ok(theirs), Some(Ok(ours))) = (theirs, answer(native, session, method, params)) else { return Ok(None) };
+        let mut left = Vec::new();
+        compare(&mut String::new(), &theirs.result, &ours, &mut left);
+        return Ok(known(&left).map(|mut reasons| {
+            reasons.insert("PoB shows a gem at another level than it calculates with");
+            reasons
+        }));
     }
     if !ROUTED.contains(&method) {
         return Ok(None);

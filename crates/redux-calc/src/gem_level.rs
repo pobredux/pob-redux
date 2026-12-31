@@ -86,7 +86,9 @@ impl<'a> GemRanker<'a> {
         let given_by_weapon = gem.gem_id.contains("SkillGemPlayerDefault");
         let from_equipment = is_default_attack(eff) && !eff.id.starts_with("Melee");
         if given_by_weapon || from_equipment && !self.group.keeps_own_level {
-            return Some((highest_level_at(eff, self.build.level).min(NATURAL_MAX_LEVEL), 0));
+            // Every skill of a gem has the level that its first skill allows.
+            let first = self.skills.resolve_effect(&gem.skill_id, &gem.gem_id, gem.variant_id.as_deref(), &gem.name_spec).unwrap_or(eff);
+            return Some((highest_level_at(first, self.build.level).min(NATURAL_MAX_LEVEL), 0));
         }
         let source = self.group.source.as_deref()?;
         let id = source.strip_prefix("Item:")?.split(':').next()?.parse::<u32>().ok()?;
