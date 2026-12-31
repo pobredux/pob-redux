@@ -79,7 +79,7 @@ pub(crate) const STATS: &[&str] = &["AdditionalWeaponSet", "EnableProsperosCoins
 
 pub(crate) use items::STATS as ITEM_STATS;
 pub(crate) use keystones::STATS as KEYSTONE_STATS;
-pub use items::ItemState;
+pub use items::{compare_models, ItemState, ModelComparison, ModelDifference};
 
 type Answer = fn(&Read) -> Result<Value>;
 

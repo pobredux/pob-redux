@@ -1,5 +1,7 @@
 #[path = "reduxctl/data.rs"]
 mod data;
+#[path = "reduxctl/item_models.rs"]
+mod item_models;
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
@@ -80,6 +82,15 @@ enum Cmd {
         diagnose: Option<String>,
         #[arg(long)]
         dump: Option<PathBuf>,
+    },
+    /// Lists where the two item models read the items of the corpus builds differently.
+    ItemModels {
+        #[arg(long)]
+        game: String,
+        #[arg(long)]
+        pob_root: PathBuf,
+        #[arg(long)]
+        index: PathBuf,
     },
     /// Writes every number the engine can name, per corpus build.
     Outputs {
@@ -382,6 +393,7 @@ fn main() -> Result<()> {
         Cmd::DataRefresh(args) => data::refresh(args)?,
         Cmd::DataCheck(args) => data::check(args)?,
         Cmd::DataBoot(args) => data::boot(args)?,
+        Cmd::ItemModels { game, pob_root, index } => item_models::run(Game::from_id(&game).context("game must be poe1 or poe2")?, &pob_root, &index)?,
         Cmd::Outputs { game, pob_root, index, out, core, ids, mods } => {
             let game = Game::from_id(&game).context("game must be poe1 or poe2")?;
             write_outputs(game, &pob_root, &index, &out, core, &ids, &mods)?;

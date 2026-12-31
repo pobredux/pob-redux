@@ -2,6 +2,7 @@
 
 mod bench;
 mod calc;
+mod models;
 mod numbers;
 mod slots;
 
@@ -38,6 +39,8 @@ pub(super) const METHODS: &[(&str, Answer)] = &[
 ];
 
 /// Modifiers that only item tooltips count.
+pub use models::{compare_models, ModelComparison, ModelDifference};
+
 pub(crate) const STATS: &[&str] = &[
     "AdditionalRingSlot", "CannotRecoverLifeOutsideLeech", "EnergyShieldRecoveryRate", "LifeRecoveryRate", "ManaRecoveryRate", "ArcaneArchery", "CharmDuration", "CharmEffect", "FlaskChanceNotConsumeCharges", "FlaskChargesGained", "FlaskChargesGenerated",
     "FlaskChargesGeneratedPerEmptyFlask", "FlaskChargesUsed", "FlaskDuration", "FlaskEffect", "FlaskInstantRecovery", "FlaskLifeRecovery",

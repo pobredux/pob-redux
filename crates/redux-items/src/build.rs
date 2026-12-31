@@ -25,6 +25,21 @@ pub(crate) fn ranged_mods(data: &ItemData, line: &ModLine) -> Option<Option<Arc<
     parsed.understood().then_some(Some(parsed))
 }
 
+impl Item {
+    /// The lines that count for the chosen version, with their rolls filled in.
+    pub fn rolled_lines(&self, data: &ItemData) -> Vec<String> {
+        let lists = [&self.enchant_lines, &self.scourge_lines, &self.implicit_lines, &self.rune_lines, &self.explicit_lines, &self.crucible_lines];
+        let active = lists.into_iter().flatten().filter(|line| self.line_active(data.is_poe2(), line) && !line.is(crate::item::flag::DISABLED));
+        let rolled = active.map(|line| apply_range(data, &line.line.replace('\n', " "), &Range::One(line.range.unwrap_or(data.default_range)), line.value_scalar, line.corrupted_range));
+        rolled.collect()
+    }
+
+    pub fn has_scaled_lines(&self) -> bool {
+        let lists = [&self.enchant_lines, &self.scourge_lines, &self.implicit_lines, &self.rune_lines, &self.explicit_lines, &self.crucible_lines];
+        lists.into_iter().flatten().any(|line| line.value_scalar.is_some_and(|scalar| scalar != 1.0) || line.corrupted_range.is_some())
+    }
+}
+
 fn local(m: &Mod, name: &str, kind: &str, flags: u64) -> bool {
     &*m.name == name
         && &*m.kind == kind
