@@ -15,7 +15,6 @@ pub struct Opts {
 
 const DELAYS: [u64; 4] = [0, 100, 300, 1000];
 
-/// What the app asks for after each edit.
 const READS: [&str; 5] = ["get_build", "get_sidebar", "get_tree_state", "get_skills", "list_specs"];
 
 fn settle(engine: &EngineHandle) -> Result<(), Error> {

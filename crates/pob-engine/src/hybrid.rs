@@ -159,7 +159,6 @@ impl Hybrid {
         self.call_with(handler, method, params, pob)
     }
 
-    /// As `call`, with the handler given.
     pub fn call_with(&self, handler: Option<Handler>, method: &str, params: &Value, pob: impl Fn(&str, &Value) -> Result<Value>) -> Result<Value> {
         let engine = self.engine();
         if engine.is_some() && EDITS.contains(&method) {

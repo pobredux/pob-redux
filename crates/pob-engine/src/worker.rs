@@ -65,7 +65,6 @@ pub struct EngineHandle {
 
 type SharedNative = Arc<RwLock<Option<Arc<Hybrid>>>>;
 
-/// What an engine thread does beside answering calls.
 #[derive(Clone, Copy)]
 struct Work {
     idle: bool,
@@ -92,7 +91,6 @@ impl EngineHandle {
         Self::spawn_for_app(cfg, hybrid::enabled())
     }
 
-    /// As `spawn_with_idle_work`, with the native engine on or off.
     pub fn spawn_for_app(cfg: EngineConfig, native: bool) -> Self {
         Self::start(cfg, Work { idle: true, native, fixed_routes: native })
     }

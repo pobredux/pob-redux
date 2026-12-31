@@ -216,7 +216,6 @@ impl ReduxEngine {
         Ok(engine)
     }
 
-    /// Also reads the data files the app downloads instead of shipping.
     pub fn with_data_dir(mut self, data_dir: &Path) -> Self {
         if let Some(timeless) = Arc::get_mut(&mut self.bases.timeless) {
             timeless.also_read_from(data_dir);
@@ -224,7 +223,6 @@ impl ReduxEngine {
         self
     }
 
-    /// Reads the downloaded data files that were not there before.
     pub fn look_for_data_again(&self) {
         self.bases.timeless.look_again();
     }
