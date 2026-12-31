@@ -202,10 +202,17 @@ impl<'a> ShownTree<'a> {
 
     /// Whether the build cannot see the passive yet: its option is not chosen, or what unlocks it is not taken.
     pub fn is_hidden(&self, id: NodeId) -> bool {
-        self.tree.node_by_id(id).is_some_and(|node| {
-            let chosen = |parent: NodeId| self.spec.variant_overrides.get(&parent).filter(|_| self.taken.contains(&parent)).copied();
-            node.variant_of.is_some_and(|(parent, option)| chosen(parent) != option) || node.unlocked_by.iter().any(|id| !self.taken.contains(id))
-        })
+        self.is_other_option(id) || self.locks(id).next().is_some()
+    }
+
+    pub fn is_other_option(&self, id: NodeId) -> bool {
+        let chosen = |parent: NodeId| self.spec.variant_overrides.get(&parent).filter(|_| self.taken.contains(&parent)).copied();
+        self.tree.node_by_id(id).and_then(|node| node.variant_of).is_some_and(|(parent, option)| chosen(parent) != option)
+    }
+
+    /// The passives that must be taken before the build can see this one.
+    pub fn locks(&self, id: NodeId) -> impl Iterator<Item = NodeId> + '_ {
+        self.tree.node_by_id(id).into_iter().flat_map(|node| node.unlocked_by.iter().copied()).filter(|id| !self.taken.contains(id))
     }
 
     pub fn weapon_set(&self, id: NodeId) -> u32 {

@@ -170,6 +170,10 @@ impl<'a> Panel<'a> {
         self.view.base.skill.show_average
     }
 
+    pub(super) fn has_skill_flag(&self, name: &str) -> bool {
+        self.flags.contains(name)
+    }
+
     pub(super) fn has_full_dps(&self) -> bool {
         self.full.is_some()
     }

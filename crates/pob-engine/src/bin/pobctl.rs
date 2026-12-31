@@ -33,6 +33,8 @@ mod item_timing;
 mod items_check;
 #[path = "pobctl/panic_check.rs"]
 mod panic_check;
+#[path = "pobctl/opt_check.rs"]
+mod opt_check;
 #[path = "pobctl/read_check.rs"]
 mod read_check;
 #[path = "pobctl/tooltip_timing.rs"]
@@ -345,6 +347,36 @@ enum Cmd {
         /// A folder for the answers that differ.
         #[arg(long)]
         keep: Option<PathBuf>,
+    },
+    /// Compares the optimisers, node power and timeless jewels of a native session with PoB's.
+    OptCheck {
+        index: PathBuf,
+        #[arg(long)]
+        area: String,
+        /// Our data files for this game; the native engine reads nothing else.
+        #[arg(long)]
+        data: PathBuf,
+        #[arg(long, value_delimiter = ',')]
+        ids: Vec<String>,
+        #[arg(long)]
+        limit: Option<usize>,
+        #[arg(long, default_value_t = 1)]
+        every: usize,
+        #[arg(long, default_value_t = 0)]
+        skip: usize,
+        #[arg(long)]
+        full: bool,
+        #[arg(long, default_value_t = 1)]
+        jobs: usize,
+        /// JSON parameters in place of the usual cases.
+        #[arg(long)]
+        params: Option<String>,
+        /// A folder for the answers that differ.
+        #[arg(long)]
+        keep: Option<PathBuf>,
+        /// Asks only `pob` or only `native`, to time it.
+        #[arg(long)]
+        alone: Option<String>,
     },
     /// Compares the native item commands with PoB's: lists, details, crafting options and random edits.
     ItemsCheck {
@@ -2103,6 +2135,15 @@ fn main() {
             let opts = read_check::Opts { index: index.clone(), data: data.clone(), ids: ids.clone(), methods: methods.clone(), limit: *limit, every: *every, full: *full, jobs: *jobs, keep: keep.clone() };
             Some(read_check::run(cfg, opts))
         }
+        Cmd::OptCheck { index, area, data, ids, limit, every, skip, full, jobs, params, keep, alone } => {
+            let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
+            let stages = save_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, full: *full };
+            let params = params.as_deref().map(serde_json::from_str).transpose().map_err(|e| pob_engine::Error::Other(format!("--params: {e}")));
+            Some(params.and_then(|params| {
+                let opts = opt_check::Opts { stages, area: area.clone(), data: data.clone(), params, every: *every, skip: *skip, keep: keep.clone(), alone: alone.clone() };
+                opt_check::run(cfg, opts)
+            }))
+        }
         Cmd::ItemsCheck { index, ids, limit, jobs, edits, items, compared, changes, seed, lists, native, shown } => {
             let cfg = EngineConfig { pob_root: cli.pob_root.clone(), user_dir: user_dir.clone(), cache_dir: cli.cache_dir.clone(), data_dir: None };
             let opts = items_check::Opts { index: index.clone(), ids: ids.clone(), limit: *limit, jobs: *jobs, edits: *edits, items: *items, compared: *compared, changes: *changes, seed: *seed, lists: *lists, native: native.clone(), shown: *shown };
@@ -2199,7 +2240,7 @@ fn main() {
                 Ok(json!({ "iterations": iterations, "avg_ms": avg, "min_ms": min, "boot_ms": engine.boot_ms }))
             }),
         Cmd::Eval { code } => engine.eval(&code),
-        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ReadCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } => {
+        Cmd::Power { .. } | Cmd::Gems { .. } | Cmd::Jewels { .. } | Cmd::Plan { .. } | Cmd::Corpus { .. } | Cmd::Golden { .. } | Cmd::NativeCheck { .. } | Cmd::SwapCheck { .. } | Cmd::PowerCheck { .. } | Cmd::EditTiming { .. } | Cmd::RouteCheck { .. } | Cmd::ReadCheck { .. } | Cmd::OptCheck { .. } | Cmd::ItemsCheck { .. } | Cmd::ItemTiming { .. } | Cmd::TooltipTiming { .. } | Cmd::PanicCheck | Cmd::EditCheck { .. } | Cmd::SaveCheck { .. } | Cmd::SessionCheck { .. } => {
             unreachable!("handled above")
         }
     };

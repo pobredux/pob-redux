@@ -1,0 +1,249 @@
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+use std::path::PathBuf;
+use std::time::Instant;
+
+use pob_engine::{EngineConfig, EngineHandle, Error};
+use redux_core::Game;
+use redux_engine::session::Session;
+use redux_engine::ReduxEngine;
+use serde_json::{json, Value};
+
+use crate::save_check::{chosen_stages, each_stage, failed};
+
+pub struct Opts {
+    pub stages: crate::save_check::Opts,
+    pub area: String,
+    pub data: PathBuf,
+    /// Parameters for every call, in place of the usual ones.
+    pub params: Option<Value>,
+    pub every: usize,
+    pub skip: usize,
+    pub keep: Option<PathBuf>,
+    /// Asks only this engine, to measure it alone.
+    pub alone: Option<String>,
+}
+
+struct Pair {
+    pob: EngineHandle,
+    session: Option<RefCell<Session>>,
+}
+
+struct Case {
+    method: &'static str,
+    params: Value,
+}
+
+fn turn(id: &str) -> usize {
+    id.bytes().fold(7usize, |own, byte| own.wrapping_mul(31).wrapping_add(byte.into()))
+}
+
+const STATS: &[&str] = &[
+    "FullDPS", "TotalDPS", "AverageDamage", "Speed", "TotalDot", "IgniteDPS", "LifeRegen", "Armour", "Evasion", "EnergyShield", "Mana", "Str", "TotalAttr", "TotalEHP",
+    "SecondMinimalMaximumHitTaken", "PhysicalTakenHit", "CritChance", "CritMultiplier", "EffectiveMovementSpeedMod", "BlockChance", "MeleeAvoidChance", "AreaOfEffectMod",
+    "LightRadiusMod", "PoisonDPS",
+];
+
+fn cases(area: &str, id: &str) -> Vec<Case> {
+    let of = |method: &'static str, all: Vec<Value>| all.into_iter().map(|params| Case { method, params }).collect::<Vec<_>>();
+    match area {
+        "power" => {
+            let at = turn(id);
+            let own = json!({ "stat": STATS[at % STATS.len()], "maxDepth": 12 });
+            of("tree_power", vec![json!({}), json!({ "stat": "CombinedDPS" }), json!({ "stat": "Identity", "maxDepth": 6 }), own])
+        }
+        "bases" => of("power_stats", vec![Value::Null]),
+        _ => Vec::new(),
+    }
+}
+
+fn near(a: f64, b: f64, scale: f64) -> bool {
+    (a - b).abs() <= (1e-3 * a.abs().max(b.abs())).max(2e-6 * scale.abs()).max(1e-6)
+}
+
+fn is_same(a: &Value, b: &Value) -> bool {
+    let (a, b) = (a.as_f64().unwrap_or(0.0), b.as_f64().unwrap_or(0.0));
+    (a - b).abs() <= 1e-9 * a.abs().max(b.abs())
+}
+
+fn base_differences(pob: &EngineHandle, session: &mut Session) -> Result<Vec<String>, Error> {
+    let stats = pob.call("power_stats", Value::Null)?.result;
+    let names: Vec<&str> = stats["stats"].as_array().into_iter().flatten().filter_map(|own| own["stat"].as_str()).collect();
+    let values = pob.call("power_stat_values", json!({ "stats": names }))?.result;
+    let mut out = Vec::new();
+    for name in names {
+        session.call("tree_power_start", &json!({ "stat": name, "maxDepth": 0 })).map_err(failed)?;
+        let own = session.call("tree_power_result", &Value::Null).map_err(failed)?["base"].as_f64().unwrap_or(0.0).abs();
+        let theirs = values["values"][name].as_f64().unwrap_or(0.0).abs();
+        if !near(theirs, own, theirs) {
+            out.push(format!("{name}: {theirs} / {own}"));
+        }
+    }
+    Ok(out)
+}
+
+/// Rows where PoB is known to be wrong: it keeps the last stat's scores of cluster passives, leaves a mastery out of what hangs on a passive,
+/// cannot switch auras off in a trial, and does not read what a recovery mastery gives.
+fn is_pob_slip(stat: &Value, theirs: &Value, ours: &Value) -> bool {
+    let is_cluster = theirs["pathDist"] == "Cluster";
+    let hangs_more = theirs["allocated"] == true && ours["pathDist"].as_f64() > theirs["pathDist"].as_f64();
+    is_cluster && (stat == "Identity" || theirs["name"] == "Lone Messenger") || hangs_more
+}
+
+/// One effect of these turns regeneration into recovery every 4 seconds, which PoB does not count.
+const RECOVERY_MASTERIES: [&str; 7] = ["10141", "10414", "24481", "27193", "27235", "53517", "61529"];
+
+fn power_differences(pob: &Value, own: &Value) -> Vec<String> {
+    let mut out = Vec::new();
+    let scale = pob["base"].as_f64().unwrap_or(1.0);
+    for name in ["stat", "label"] {
+        if pob[name] != own[name] {
+            out.push(format!("{name}: {} / {}", pob[name], own[name]));
+        }
+    }
+    if !near(pob["base"].as_f64().unwrap_or(0.0), own["base"].as_f64().unwrap_or(0.0), scale) {
+        out.push(format!("base: {} / {}", pob["base"], own["base"]));
+    }
+    let rows = |own: &Value| -> BTreeMap<String, Value> {
+        own["report"].as_array().into_iter().flatten().map(|row| (format!("{} {} {}", row["id"], row["name"], row["pathDist"] == "Cluster"), row.clone())).collect()
+    };
+    let (rows_pob, rows_own) = (rows(pob), rows(own));
+    let slips: std::collections::BTreeSet<String> = rows_pob
+        .iter()
+        .filter(|(key, theirs)| rows_own.get(*key).is_some_and(|ours| is_pob_slip(&pob["stat"], theirs, ours)))
+        .map(|(_, theirs)| theirs["id"].to_string())
+        .collect();
+    let (a, b) = (&pob["nodes"], &own["nodes"]);
+    let empty = serde_json::Map::new();
+    let (a, b) = (a.as_object().unwrap_or(&empty), b.as_object().unwrap_or(&empty));
+    let mut counts: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    let mut add = |what: &str, sample: String| counts.entry(what.into()).or_insert((0, sample)).0 += 1;
+    let mut recovers = false;
+    for (id, theirs) in a {
+        let Some(ours) = b.get(id) else {
+            add("node only in PoB", format!("{id} {theirs}"));
+            continue;
+        };
+        for field in ["s", "o", "d", "p", "dist"] {
+            match (theirs[field].as_f64(), ours[field].as_f64()) {
+                (Some(x), Some(y)) if near(x, y, if matches!(field, "o" | "d" | "dist") { 1.0 } else { scale }) => {}
+                (None, None) => {}
+                (None, Some(_)) if field == "dist" => {}
+                (Some(x), Some(y)) if field == "d" && y > x && RECOVERY_MASTERIES.contains(&id.as_str()) => recovers = true,
+                _ if field == "p" && slips.contains(id) => {}
+                (x, y) => add(&format!("node {field}"), format!("{id} {x:?} / {y:?}")),
+            }
+        }
+    }
+    let own_rows = || own["report"].as_array().into_iter().flatten();
+    let is_mastery: std::collections::BTreeSet<String> = own_rows().filter(|row| row["type"] == "Mastery").map(|row| row["id"].to_string()).collect();
+    for (id, ours) in b.iter().filter(|(id, _)| !a.contains_key(*id)) {
+        if pob["stat"] == "Identity" || !is_mastery.contains(id) {
+            add("node only native", format!("{id} {ours}"));
+        }
+    }
+    let (a, b) = (rows_pob, rows_own);
+    for (key, theirs) in &a {
+        let Some(ours) = b.get(key) else {
+            add("row only in PoB", format!("{key} {}", theirs["power"]));
+            continue;
+        };
+        if is_pob_slip(&pob["stat"], theirs, ours) {
+            continue;
+        }
+        for field in ["power", "pathPower"] {
+            if !near(theirs[field].as_f64().unwrap_or(0.0), ours[field].as_f64().unwrap_or(0.0), scale) {
+                add(&format!("row {field}"), format!("{key} {} / {}", theirs[field], ours[field]));
+            } else if is_same(&theirs[field], &ours[field]) && theirs[format!("{field}Str")] != ours[format!("{field}Str")] {
+                add(&format!("row {field}Str"), format!("{key} {} / {} ({} / {})", theirs[format!("{field}Str")], ours[format!("{field}Str")], theirs[field], ours[field]));
+            }
+        }
+        for field in ["allocated", "pathDist", "type", "stats"] {
+            if theirs[field] != ours[field] {
+                add(&format!("row {field}"), format!("{key} {} / {}", theirs[field], ours[field]));
+            }
+        }
+    }
+    for (key, ours) in b.iter().filter(|(key, _)| !a.contains_key(*key)) {
+        if pob["stat"] != "Identity" || ours["type"] != "Mastery" {
+            add("row only native", format!("{key} {}", ours["power"]));
+        }
+    }
+    for name in ["singleStat", "offence", "defence", "offencePerPoint", "defencePerPoint"] {
+        if recovers && name.starts_with("defence") {
+            continue;
+        }
+        let (x, y) = (pob["max"][name].as_f64().unwrap_or(0.0), own["max"][name].as_f64().unwrap_or(0.0));
+        if !near(x, y, if name == "singleStat" { scale } else { 1.0 }) {
+            out.push(format!("max {name}: {x} / {y}"));
+        }
+    }
+    out.extend(counts.into_iter().map(|(what, (count, sample))| format!("{count}x {what}: {sample}")));
+    out
+}
+
+pub fn run(cfg: EngineConfig, o: Opts) -> Result<Value, Error> {
+    let (stages, corpus_dir) = chosen_stages(&o.stages)?;
+    let stages: Vec<Value> = stages.into_iter().skip(o.skip).step_by(o.every.max(1)).collect();
+    let boot = || {
+        let pob = EngineHandle::spawn(cfg.clone());
+        pob.wait_ready()?;
+        pob.call("idle_step", json!({ "hold": true }))?;
+        pob.call("fixed_routes", json!({ "on": true }))?;
+        let game = if pob.call("build_rev", Value::Null)?.result["game"] == "poe2" { Game::Poe2 } else { Game::Poe1 };
+        let session = match o.alone.as_deref() {
+            Some("pob") => None,
+            _ => Some(RefCell::new(Session::new(ReduxEngine::boot_from_data_files(game, &o.data).map_err(failed)?).map_err(failed)?)),
+        };
+        Ok(Pair { pob, session })
+    };
+    let times = std::sync::Mutex::new(Vec::<(f64, f64)>::new());
+    let mut out = each_stage(&stages, o.stages.jobs, boot, |pair, stage| {
+        let id = stage["id"].as_str().unwrap_or_default();
+        crate::load_stage(&pair.pob, stage, &corpus_dir)?;
+        let xml = pair.pob.call("save_build_xml", json!({ "native": true }))?.result;
+        if let Some(session) = &pair.session {
+            session.borrow_mut().call("load_build_xml", &json!({ "xml": xml["xml"] })).map_err(failed)?;
+        }
+        let mut found = Vec::new();
+        for mut case in cases(&o.area, id) {
+            if let Some(own) = &o.params {
+                case.params = own.clone();
+            }
+            if case.method == "power_stats" {
+                let session = pair.session.as_ref().ok_or_else(|| Error::Other("needs both engines".into()))?;
+                found.extend(base_differences(&pair.pob, &mut session.borrow_mut())?);
+                continue;
+            }
+            let started = Instant::now();
+            let theirs = if o.alone.as_deref() == Some("native") { Ok(Value::Null) } else { pair.pob.call(case.method, case.params.clone()).map(|own| own.result) };
+            let pob_s = started.elapsed().as_secs_f64();
+            let started = Instant::now();
+            let ours = pair.session.as_ref().map(|session| session.borrow_mut().call(case.method, &case.params));
+            times.lock().unwrap_or_else(|e| e.into_inner()).push((pob_s, started.elapsed().as_secs_f64()));
+            if o.alone.is_some() {
+                continue;
+            }
+            let differences = match (&theirs, &ours) {
+                (Ok(theirs), Some(Ok(ours))) => match o.area.as_str() {
+                    "power" => power_differences(theirs, ours),
+                    _ => Vec::new(),
+                },
+                (Err(theirs), Some(Err(ours))) if theirs.to_string().contains(&ours.to_string()) => Vec::new(),
+                (theirs, ours) => vec![format!("{:?} / {:?}", theirs.as_ref().err().map(ToString::to_string), ours.as_ref().and_then(|own| own.as_ref().err()).map(ToString::to_string))],
+            };
+            if let (Some(folder), false) = (&o.keep, differences.is_empty()) {
+                let name = case.params.to_string().replace(|c: char| !c.is_ascii_alphanumeric(), "");
+                let both = json!({ "params": case.params, "pob": theirs.as_ref().ok(), "native": ours.as_ref().and_then(|own| own.as_ref().ok()) });
+                std::fs::write(folder.join(format!("{}-{id}-{name}.json", case.method)), both.to_string())?;
+            }
+            found.extend(differences.into_iter().map(|own| format!("{} {}: {own}", case.method, case.params)));
+        }
+        Ok(found)
+    })?;
+    let times = times.into_inner().unwrap_or_else(|e| e.into_inner());
+    let calls = times.len().max(1) as f64;
+    out["pobSecondsPerCall"] = json!(times.iter().map(|own| own.0).sum::<f64>() / calls);
+    out["nativeSecondsPerCall"] = json!(times.iter().map(|own| own.1).sum::<f64>() / calls);
+    Ok(out)
+}
