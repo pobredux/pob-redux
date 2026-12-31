@@ -315,7 +315,7 @@ impl Session {
     fn add_set(&mut self, kind: Kind, from: Option<u32>, title: String, groups: &mut FxHashMap<u32, u32>) -> u32 {
         let ids = self.ids(kind);
         let free = (1..).find(|id| !ids.contains(id)).unwrap_or(1);
-        let id = if kind == Kind::Items && from.is_some() { ids.iter().max().map_or(free, |last| last + 1) } else { free };
+        let id = if from.is_some() { ids.iter().max().map_or(free, |last| last + 1) } else { free };
         let from = from.and_then(|from| ids.iter().position(|id| *id == from));
         let build = &mut self.build;
         match kind {
@@ -371,7 +371,7 @@ impl Session {
     }
 
     /// The sets each tree uses. A build's only tree uses the open sets when no title joins it.
-    fn wanted(&self) -> Vec<Uses> {
+    pub(super) fn wanted(&self) -> Vec<Uses> {
         let mut links = self.links();
         if let [only] = &mut links[..] {
             for kind in KINDS {
@@ -382,7 +382,7 @@ impl Session {
     }
 
     /// Adds tags where a title would no longer join a tree to its sets, and to every tree that shares those sets.
-    fn keep(&mut self, want: &[Uses], even_alone: bool) {
+    pub(super) fn keep(&mut self, want: &[Uses], even_alone: bool) {
         let count = self.build.specs.len();
         if count < 2 && !even_alone {
             return;

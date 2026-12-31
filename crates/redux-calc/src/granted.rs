@@ -69,6 +69,9 @@ fn granted_by_line<'a>(game: Game, line: &str, skills: &'a SkillDatabase) -> Opt
         return poe2_granted_skill(line, skills);
     }
     let text = line.trim();
+    if text.eq_ignore_ascii_case("You can hire a Mercenary permanently") {
+        return Some((1, skills.effects.get("CallMercenary")?));
+    }
     let known = text.strip_prefix("Grants Level ").map(|rest| rest.strip_suffix(" Skill").unwrap_or(rest));
     let Some(granted) = known else {
         return poe1_triggered_skill(text, skills);

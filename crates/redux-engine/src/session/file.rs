@@ -169,6 +169,7 @@ impl Session {
         self.build = build;
         redux_calc::number_groups(&mut self.build);
         self.charm_limits.clear();
+        self.companion = Default::default();
         take_mains(&mut self.build);
         self.undo.clear();
         self.redo.clear();

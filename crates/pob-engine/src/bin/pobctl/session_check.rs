@@ -43,7 +43,7 @@ fn saved(what: &str, xml: &str) -> Result<BTreeMap<String, String>, Error> {
     let preset = [("Items.weaponSet", "1"), ("Items.useSecondWeaponSet", "false")];
     all.retain(|key, value| {
         let folded = key.contains("/Calcs/Section[") || key.contains("/SocketIdURL[") && !value.starts_with("http");
-        let spelled = key.ends_with(".secondaryAscendClassId") || key.ends_with(".socketFilterDistance") || key.contains("/TradeSearchWeights") || key.ends_with("Skills.defaultGemQuality");
+        let spelled = key.ends_with(".secondaryAscendClassId") || key.ends_with(".socketFilterDistance") || key.contains("/TradeSearchWeights") || key.ends_with("Skills.defaultGemQuality") || key.ends_with(".skillMinionItemSetCalcs");
         !folded && !spelled && !(key.ends_with("].title") && value == "Default") && !preset.iter().any(|(own, usual)| key.ends_with(own) && value == usual)
     });
     // Taking a default choice away says the same as keeping it.
